@@ -421,3 +421,13 @@
   w przewijaniu stoi o grubość ramki od jego krawędzi, bo przewijanie ucina wszystko poza sobą, a lista, która na niskim
   telefonie nie mieści dwóch wierszy, dostaje niższe wiersze z funkcji widoku w `GearLayout` (jak
   `GearLayout.smithCraft` z rozmiaru widoku w `UI/ViewSize`).
+- **Efekt z siatki Blender** (2026-12-07): siatka efektu umiejętności to jeden MeshPart w
+  `ReplicatedStorage.Assets.Vfx.<nazwa>` (może siedzieć w Modelu z Import 3D; bez obrotu, Y w górę, przód -Z, rozmiar
+  około jednostkowy). Nowa siatka: wpis w `Data/VfxMeshes.meshes` (`axis` i `span`: która oś mierzy promień / długość
+  i ile jej przypada na studs wywołującego, `anchor` `centre`/`base`/`front`, domyślny materiał, przezroczystość,
+  krzywa z `timing`) i nazwa na liście `tests/vfxmesh.spec.luau`. W elemencie (`Vfx/Library`, `WkFx`, `Lm*`,
+  `HazardFx`) najpierw `MeshFx.play(nazwa, ramka, { measure = studs, color, seconds, … })` (sam rośnie, obraca się,
+  gaśnie, może iść za `follow`) albo `MeshFx.take` + `MeshFx.place` dla części, którą element rusza sam (pocisk,
+  spadająca skała); `nil` = brak siatki albo limit urządzenia (`VfxMeshes.maxLive`), wtedy zostaje stary wygląd.
+  Dodatkowa warstwa (nie zamiennik) dostaje `optional = true` i `simple` (znika daleko i na niskiej jakości). Zwrot
+  części zawsze przez `Pool.release` / `Pool.later` (trafia do `MeshFx`). Liczby elementu w `VfxMeshes.pieces`.

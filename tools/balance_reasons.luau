@@ -221,6 +221,7 @@ return {
 		["Data/PetModels"] = "wygląd", -- 2026-12-07: Blender pet models, mesh name scheme and fixed colours
 		["Data/NpcLooks"] = "wygląd", -- W31: the outfits of the NPCs without the owner's model
 		["Data/GatherLooks"] = "wygląd", -- owner 2026-12-07: ore and herb node looks (Logic/GatherLayout)
+		["Data/VfxMeshes"] = "wygląd", -- owner 2026-12-07: Blender skill-effect meshes (client/Vfx/MeshFx)
 		["Data/NpcStyles"] = "wygląd", -- NPC animation 2026-10-26: the roles' moves and timings
 		["Data/NpcRigs"] = "wygląd", -- NPC animation 2026-10-26: what each NPC model's rig needs
 		["Data/Emotes"] = "wygląd", -- S123: emote motions (Data/SkillMotions format), aliases, cooldown

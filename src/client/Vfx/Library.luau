@@ -22,6 +22,9 @@
 -- a thrown "snare" shape, `snare` (a trap lying on the ground, plain parts), `stormCloud` (smoke puffs over a circle),
 -- `meteor` with `bare` (the falling rock only), the falcon reaching its target 0.06 s after the strike event (the core
 -- plays in VfxController with the event) and the aiming line pulsing faster as the aim runs out.
+-- Owner 2026-12-07 (Data/VfxMeshes, Vfx/MeshFx): Blender meshes from ReplicatedStorage.Assets.Vfx come first where a
+-- piece has one (slash arcs, shock rings, cracks, light pillars, runes, the shield dome, the aura spiral, meteors, ice
+-- and fire projectiles, the hit star, ice crystals, leaves); every piece keeps its look above when the mesh is missing.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,10 +33,13 @@ local RunService = game:GetService("RunService")
 local AttackMotions = require(ReplicatedStorage.Shared.Data.AttackMotions)
 local Clock = require(script.Parent.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
+local MeshFx = require(script.Parent.MeshFx)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
 local Textures = require(script.Parent.Textures)
+local VfxMesh = require(ReplicatedStorage.Shared.Logic.VfxMesh)
+local VfxMeshes = require(ReplicatedStorage.Shared.Data.VfxMeshes)
 
 local Library = {}
 
@@ -65,6 +71,7 @@ local SURFACE_LIFT = 0.1 -- studs a ground image floats over the ground
 -- W05: the painted swoosh that replaces each old arc, and the keys that are swooshes (a glint, no neon edges)
 local BOLD_ARC: { [string]: string } = { slashWide = "slashBold", slashNarrow = "slashBoldNarrow" }
 local BOLD_KEYS: { [string]: boolean } = { slashBold = true, slashBoldNarrow = true }
+local MESH = VfxMeshes.pieces -- owner 2026-12-07: sizes and counts of the Blender mesh layers
 
 local function tween(
 	instance: Instance,
@@ -362,8 +369,36 @@ end
 
 -- S112 E1: the core of a hit (0.05-0.1 s): a star flash and a soft glow from textured holders, a short light; without
 -- the texture a neon ball growing 0.3 -> size in 0.08 s.
+local function softGlow(at: Vector3, size: number, color: Color3)
+	local glow = textured("glow", CFrame.new(at))
+	if glow then
+		burstFrom(glow, "glow", color, 1, {
+			exact = true,
+			lifeMin = 0.12,
+			lifeMax = 0.12,
+			sizeSeq = NumberSequence.new(size * 1.6),
+			transparency = NumberSequence.new({ kp(0, 0.35), kp(1, 1) }),
+			emission = 1,
+		})
+	end
+end
+
 function Library.impactFlash(at: Vector3, size: number, color: Color3, opts: FxOpts?)
 	local o: FxOpts = opts or {}
+	-- owner 2026-12-07: the Blender sunburst facing the camera, turning a little, with the soft glow and the light
+	local starStop, starMesh = MeshFx.play("fx_star", MeshFx.facingCamera(at), {
+		measure = size * MESH.star.scale,
+		color = color,
+		seconds = MESH.star.seconds,
+		spin = rng:NextNumber(-3, 3),
+	})
+	if starStop and starMesh then
+		softGlow(at, size, color)
+		if not o.simple and not lowQuality() then
+			flashLight(starMesh, color, size * 3, 3, 0.1)
+		end
+		return
+	end
 	local key = o.key or "star"
 	local star = textured(key, CFrame.new(at))
 	if not star then
@@ -383,17 +418,7 @@ function Library.impactFlash(at: Vector3, size: number, color: Color3, opts: FxO
 		zOffset = 1,
 		emission = 1,
 	})
-	local glow = textured("glow", CFrame.new(at))
-	if glow then
-		burstFrom(glow, "glow", color, 1, {
-			exact = true,
-			lifeMin = 0.12,
-			lifeMax = 0.12,
-			sizeSeq = NumberSequence.new(size * 1.6),
-			transparency = NumberSequence.new({ kp(0, 0.35), kp(1, 1) }),
-			emission = 1,
-		})
-	end
+	softGlow(at, size, color)
 	if not o.simple and not lowQuality() then
 		flashLight(star, color, size * 3, 3, 0.1)
 	end
@@ -436,8 +461,22 @@ local function surfaceAt(key: string, frame: CFrame, size: number, color: Color3
 	return holder, image
 end
 
+-- Owner 2026-12-07: the Blender shock ring (fx_ring) running out over the ground to `radius`; false without it.
+local function ringMesh(at: Vector3, radius: number, color: Color3, seconds: number): boolean
+	local base = ground(at) + Vector3.new(0, SURFACE_LIFT + 0.02, 0)
+	return MeshFx.play("fx_ring", CFrame.new(base) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), {
+		measure = radius,
+		color = color,
+		seconds = seconds,
+	}) ~= nil
+end
+
 -- The textured ring of a shock wave: grows from 0.3 r to RING_END r wide in `seconds`, fading. False without it.
+-- Owner 2026-12-07: the Blender ring first for the plain ring (not for other keys such as the dust ring).
 local function ringSurface(at: Vector3, radius: number, color: Color3, seconds: number, key: string?): boolean
+	if (key == nil or key == "ring") and ringMesh(at, radius, color, seconds) then
+		return true
+	end
 	local base = ground(at) + Vector3.new(0, SURFACE_LIFT + 0.02, 0)
 	local holder, image = surfaceAt(key or "ring", CFrame.new(base), radius * 0.3, color)
 	if not holder or not image then
@@ -462,6 +501,9 @@ function Library.shockwave(
 	always: boolean?
 )
 	local s = seconds or 0.45
+	if ringMesh(at, radius, color, s) then
+		return -- owner 2026-12-07: the Blender ring is the whole wave
+	end
 	local ringed = ringSurface(at, radius, color, s)
 	if ringed and lowQuality() and not always then
 		return
@@ -497,6 +539,14 @@ end
 -- part cracks for "cracks", nothing for other keys (a new layer, not a replacement).
 local decalQueue: { () -> () } = {} -- stop functions of the live marks, oldest first
 
+-- Owner 2026-12-07: the Blender ground cracks (fx_crack) `radius` across the ground in `tint` for `seconds`, turned by
+-- `yaw` or at random; their stop function, nil without the mesh.
+local function crackMesh(at: Vector3, radius: number, tint: Color3, seconds: number, yaw: number?): (() -> ())?
+	local frame = CFrame.new(ground(at) + Vector3.new(0, 0.06, 0))
+		* CFrame.Angles(0, yaw or rng:NextNumber(0, math.pi * 2), 0)
+	return (MeshFx.play("fx_crack", frame, { measure = radius, color = tint, seconds = seconds }))
+end
+
 local crackParts: (Vector3, number, Color3, number?, boolean?) -> ()
 
 function Library.groundDecal(
@@ -508,6 +558,12 @@ function Library.groundDecal(
 	opts: FxOpts?
 ): () -> ()
 	local o: FxOpts = opts or {}
+	if key == "cracks" then
+		local stop = crackMesh(at, radius, color, seconds, o.yaw)
+		if stop then
+			return stop
+		end
+	end
 	if not Textures.id(key) then
 		if key == "cracks" then
 			crackParts(at, radius / 1.05, color, seconds, o.simple)
@@ -568,6 +624,9 @@ end
 -- radius * 2.1 wide and two Slate slabs for depth (only the decal when simple, no neon core).
 function Library.cracks(at: Vector3, radius: number, color: Color3, seconds: number?, simple: boolean?)
 	local s = seconds or 1.4
+	if crackMesh(at, radius * 1.05, Library.crackTint(color), s) then
+		return
+	end
 	if not Textures.id("cracks") then
 		crackParts(at, radius, color, s, simple)
 		return
@@ -614,6 +673,29 @@ crackParts = function(at: Vector3, radius: number, color: Color3, seconds: numbe
 	end
 end
 
+-- Owner 2026-12-07: the Blender crescents (fx_slash) laid side by side over the sweep (Logic/VfxMesh.arcs), each drawn
+-- when the blade passes its middle; false without the mesh.
+local function slashMesh(frame: CFrame, radius: number, from: number, to: number, color: Color3, sweep: number): boolean
+	if not MeshFx.has("fx_slash") then
+		return false
+	end
+	local arcs = VfxMesh.arcs(from, to, MESH.slashArc)
+	local function arcAt(angle: number): boolean
+		return MeshFx.play("fx_slash", frame * CFrame.Angles(0, math.rad(angle), 0), {
+			measure = radius,
+			color = color,
+			seconds = sweep + 0.3,
+		}) ~= nil
+	end
+	if not arcAt(arcs[1].angle) then
+		return false
+	end
+	for i = 2, #arcs do
+		Clock.after(sweep * arcs[i].at, arcAt, arcs[i].angle)
+	end
+	return true
+end
+
 -- Cutting arc: segments along an arc in front of `origin` appear in a sweep from `from` to `to` degrees (0 = straight
 -- ahead, + = to the left), then fade. `tilt` rolls the arc (0 = horizontal).
 function Library.slash(
@@ -629,6 +711,9 @@ function Library.slash(
 	local count = if simple then 6 else 12
 	local sweep = 0.12
 	local roll = CFrame.Angles(0, 0, math.rad(tilt or 0))
+	if slashMesh(origin * roll, radius, from, to, color, sweep) then
+		return
+	end
 	-- S112: a flat Beam with the arc texture in the arc's plane (slashWide from 120 degrees, else slashNarrow), the
 	-- beam running forwards from the origin through the middle of the arc; it appears over the sweep and fades in 0.25 s.
 	-- Beside it every second segment (an edge), none on low quality. S114: `textureKey` picks the arc (SkillVfx.tex).
@@ -757,7 +842,23 @@ local function arrowPart(color: Color3, size: number, simple: boolean?): BasePar
 	return shaft
 end
 
-local function projectilePart(shape: Shape, color: Color3, size: number, simple: boolean?): BasePart
+-- Owner 2026-12-07: the Blender ice shard, fire orb and rock of a projectile (nil without the mesh).
+local function projectileMesh(shape: Shape, color: Color3, size: number, flame: boolean?): BasePart?
+	if shape == "shard" then
+		return MeshFx.take("fx_ice", CFrame.identity, MESH.shard * size, color)
+	elseif shape == "orb" and flame then
+		return MeshFx.take("fx_fireorb", CFrame.identity, MESH.fireorb * size, color:Lerp(Color3.new(1, 1, 1), 0.25))
+	elseif shape == "rock" then
+		return MeshFx.take("fx_meteor", CFrame.identity, 0.8 * size, color)
+	end
+	return nil
+end
+
+local function projectilePart(shape: Shape, color: Color3, size: number, simple: boolean?, flame: boolean?): BasePart
+	local mesh = projectileMesh(shape, color, size, flame)
+	if mesh then
+		return mesh
+	end
 	if shape == "arrow" then
 		return arrowPart(color, size, simple)
 	elseif shape == "shard" then
@@ -817,8 +918,8 @@ function Library.projectile(
 	local o: ProjectileOpts = options or {}
 	local size = o.size or 1
 	local speed = o.speed or 90
-	local p = projectilePart(shape, color, size, o.simple)
-	p.CFrame = CFrame.new(from)
+	local p = projectilePart(shape, color, size, o.simple, o.flame)
+	MeshFx.place(p, CFrame.new(from))
 	if not o.simple then
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0.25 * size, 0)
@@ -904,11 +1005,11 @@ function Library.projectile(
 		local u = math.min(1, elapsed / total)
 		local at = from:Lerp(to, u) + Vector3.new(0, arc * 4 * u * (1 - u), 0)
 		if spinning then
-			p.CFrame = CFrame.new(at) * CFrame.Angles(0, elapsed * 14, 0.3)
+			MeshFx.place(p, CFrame.new(at) * CFrame.Angles(0, elapsed * 14, 0.3))
 		elseif (to - at).Magnitude > 0.05 then
-			p.CFrame = CFrame.lookAt(at, to)
+			MeshFx.place(p, CFrame.lookAt(at, to))
 		else
-			p.CFrame = CFrame.new(at) * p.CFrame.Rotation
+			MeshFx.place(p, CFrame.new(at) * p.CFrame.Rotation)
 		end
 		if u >= 1 then
 			connection:Disconnect()
@@ -1001,6 +1102,19 @@ function Library.pillar(at: Vector3, radius: number, height: number, color: Colo
 		Clock.after(s * 0.35, fadeBeam, beam, 0.1, 1, s * 0.65)
 		Pool.holderLater(holder, s + 0.05)
 	end
+	-- owner 2026-12-07: the Blender column with its spiral bands, turning as it rises
+	local _, column = MeshFx.play("fx_pillar", CFrame.new(base), {
+		measure = radius,
+		height = height,
+		color = color,
+		seconds = s,
+		transparency = if beam then 0.55 else 0.35,
+		spin = 2,
+	})
+	if column then
+		light(column, color, radius * 4 + 6, 2.5)
+		return
+	end
 	local col = Pool.part(
 		"Cylinder",
 		color,
@@ -1071,9 +1185,35 @@ end
 
 local runeParts: (Vector3, number, Color3, number, boolean?) -> ()
 
+-- Owner 2026-12-07: the Blender rune circle (fx_rune) lying on the ground, turning at `spin` (following `follow`);
+-- its stop function, nil without the mesh.
+local function runeMesh(
+	at: Vector3,
+	radius: number,
+	color: Color3,
+	seconds: number,
+	spin: number,
+	follow: BasePart?
+): (() -> ())?
+	local base = ground(at) + Vector3.new(0, SURFACE_LIFT, 0)
+	local frame = if follow then CFrame.new(base - follow.Position) else CFrame.new(base)
+	return (
+		MeshFx.play("fx_rune", frame * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), {
+			measure = radius,
+			color = color,
+			seconds = seconds,
+			spin = spin,
+			follow = follow,
+		})
+	)
+end
+
 -- Rune: a glowing circle on the ground with a turning pattern, for `seconds`. S112: the textured circle of `key`
 -- (a class rune, Data/VfxTextures.RUNE_OF_CLASS; default magicCircle) turning at 1.2 rad/s like the old spokes.
 function Library.rune(at: Vector3, radius: number, color: Color3, seconds: number, simple: boolean?, key: string?)
+	if runeMesh(at, radius, color, seconds, 1.2) then
+		return
+	end
 	if not circleSurface(at, radius, color, seconds, key or "magicCircle", 1.2) then
 		runeParts(at, radius, color, seconds, simple)
 	end
@@ -1085,6 +1225,10 @@ end
 -- itself, in place).
 function Library.magicCircle(at: Vector3, radius: number, color: Color3, seconds: number, opts: FxOpts?): () -> ()
 	local o: FxOpts = opts or {}
+	local meshStop = runeMesh(at, radius, color, seconds, o.spin or Config.Vfx.spinStep, o.follow)
+	if meshStop then
+		return meshStop
+	end
 	local stop =
 		circleSurface(at, radius, color, seconds, o.key or "magicCircle", o.spin or Config.Vfx.spinStep, o.follow)
 	if stop then
@@ -1243,6 +1387,20 @@ end
 
 -- Shield bubble (ForceField material, no Highlight).
 function Library.shield(model: Model, color: Color3, seconds: number)
+	-- owner 2026-12-07: the Blender faceted dome standing round the feet
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if
+		root
+		and root:IsA("BasePart")
+		and MeshFx.play("fx_shield", CFrame.new(0, -MESH.feet, 0), {
+			measure = MESH.shield,
+			color = color,
+			seconds = math.max(0.4, seconds) + 0.3,
+			follow = root,
+		})
+	then
+		return
+	end
 	local bubble = Pool.part("Ball", color, Vector3.one * 7.5, Enum.Material.ForceField, 0.1)
 	if attach(model, bubble) then
 		detachLater(bubble, math.max(0.4, seconds))
@@ -1255,6 +1413,20 @@ function Library.aura(model: Model, color: Color3, seconds: number, simple: bool
 	local holder = Pool.part("Block", color, Vector3.new(3, 5, 3), Enum.Material.Neon, 1)
 	if not attach(model, holder) then
 		return
+	end
+	-- owner 2026-12-07: the Blender spiral ribbons turning round the body (not for a dark cloud aura)
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if key ~= "smoke" and root and root:IsA("BasePart") then
+		MeshFx.play("fx_spiral", CFrame.new(0, -MESH.feet, 0), {
+			measure = MESH.aura.radius,
+			height = MESH.aura.height,
+			color = color,
+			seconds = math.max(0.5, seconds) + 0.3,
+			spin = MESH.aura.spin,
+			follow = root,
+			optional = true,
+			simple = simple,
+		})
 	end
 	if not simple then
 		local e = Instance.new("ParticleEmitter")
@@ -1379,14 +1551,12 @@ end
 -- lists its own landing pieces, SkillVfx landsAfter).
 function Library.meteor(at: Vector3, radius: number, delay: number, color: Color3, simple: boolean?, bare: boolean?)
 	local landing = ground(at)
-	local rock = Pool.part(
-		"Ball",
-		Color3.fromHex("#3A2A22"),
-		Vector3.one * math.clamp(radius * 0.4, 1.5, 4),
-		Enum.Material.Basalt,
-		0
-	)
-	rock.CFrame = CFrame.new(landing + Vector3.new(-16, 42, -8))
+	local rockSize = math.clamp(radius * 0.4, 1.5, 4)
+	-- owner 2026-12-07: the Blender rock (fx_meteor), tumbling as it falls
+	local rock = MeshFx.take("fx_meteor", CFrame.identity, rockSize / 2, Color3.fromHex("#3A2A22"))
+		or Pool.part("Ball", Color3.fromHex("#3A2A22"), Vector3.one * rockSize, Enum.Material.Basalt, 0)
+	local tumble = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6))
+	rock.CFrame = CFrame.new(landing + Vector3.new(-16, 42, -8)) * tumble
 	if not simple then
 		local e = Instance.new("ParticleEmitter")
 		e.Color = ColorSequence.new(color, Color3.fromHex("#3A2A22"))
@@ -1407,9 +1577,15 @@ function Library.meteor(at: Vector3, radius: number, delay: number, color: Color
 	-- S115: a fall shorter than 0.2 s (a wave's rock) starts lower, so it still reads as a fall
 	local fall = if bare then math.max(0.08, delay) else math.max(0.2, delay)
 	if fall < 0.2 then
-		rock.CFrame = CFrame.new(landing + Vector3.new(-6, 16, -3))
+		rock.CFrame = CFrame.new(landing + Vector3.new(-6, 16, -3)) * tumble
 	end
-	tween(rock, fall, { CFrame = CFrame.new(landing) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	tween(
+		rock,
+		fall,
+		{ CFrame = CFrame.new(landing) * tumble * CFrame.Angles(2.5, 0, 1.2) },
+		Enum.EasingStyle.Quad,
+		Enum.EasingDirection.In
+	)
 	Clock.after(fall, function()
 		Pool.release(rock)
 		if bare then
@@ -1755,9 +1931,17 @@ end
 -- cold mist rolling low (barely lit) and a few sharp glints. Without the ice texture a plain burst.
 function Library.frostBlast(at: Vector3, size: number, color: Color3, opts: FxOpts?)
 	local o: FxOpts = opts or {}
+	-- owner 2026-12-07: the Blender ice crystals bursting from the ground under the blow
+	local crystals = MeshFx.play("fx_burst", CFrame.new(ground(at)), {
+		measure = MESH.burst.radius * size,
+		color = color:Lerp(Color3.new(1, 1, 1), 0.35),
+		seconds = MESH.burst.seconds,
+	})
 	local shards = textured("iceShard", CFrame.new(at + Vector3.new(0, 0.6 * size, 0)))
 	if not shards then
-		Library.burst(at, size * 2, color, 0.4, o.simple)
+		if not crystals then
+			Library.burst(at, size * 2, color, 0.4, o.simple)
+		end
 		return
 	end
 	burstFrom(shards, "iceShard", color:Lerp(Color3.new(1, 1, 1), 0.35), 14, {
@@ -2030,8 +2214,72 @@ end
 
 -- W06: leaves whirled up from the ground and fluttering down (the Hunter's traps, camouflage, nature shots).
 local LEAF_GREEN = Color3.fromHex("#7FA04A")
+
+-- Owner 2026-12-07: Blender pieces (fx_leaf, fx_feather) thrown up from `at` (or falling from over it: `fall`) and
+-- fluttering down, turning, fading at the end. False when the first one has no mesh (the caller keeps its look).
+export type FlutterOpts = {
+	count: number,
+	length: number,
+	rise: number, -- studs thrown up (negative: start that high and fall)
+	spread: number,
+	life: number,
+	from: Color3,
+	to: Color3,
+}
+function Library.flutter(name: string, at: Vector3, o: FlutterOpts): boolean
+	for i = 1, o.count do
+		local tint = o.from:Lerp(o.to, rng:NextNumber())
+		local turn = CFrame.Angles(rng:NextNumber(0, 6), rng:NextNumber(0, 6), rng:NextNumber(0, 6))
+		local p = MeshFx.take(name, CFrame.new(at) * turn, o.length * rng:NextNumber(0.8, 1.2), tint)
+		if not p then
+			return i > 1
+		end
+		local a = rng:NextNumber(0, math.pi * 2)
+		local out = Vector3.new(math.cos(a), 0, math.sin(a)) * o.spread * rng:NextNumber(0.5, 1)
+		local up = o.rise * rng:NextNumber(0.7, 1.1)
+		local floor = ground(at + out).Y + 0.1
+		local top = at + out * 0.5 + Vector3.new(0, math.max(0, up), 0)
+		local land = Vector3.new(at.X + out.X, math.max(floor, at.Y + math.min(0, up)), at.Z + out.Z)
+		local life = o.life * rng:NextNumber(0.85, 1.15)
+		local first = if up > 0 then life * 0.3 else 0
+		if up <= 0 then
+			p.CFrame = CFrame.new(at + Vector3.new(0, -up, 0)) * turn
+		end
+		local spin = CFrame.Angles(rng:NextNumber(-2, 2), rng:NextNumber(-3, 3), rng:NextNumber(-2, 2))
+		if first > 0 then
+			tween(p, first, { CFrame = CFrame.new(top) * turn * spin }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		end
+		Clock.after(first, function()
+			if p.Parent then
+				tween(p, life - first, { CFrame = CFrame.new(land) * turn * spin * spin }, Enum.EasingStyle.Sine)
+				Clock.after((life - first) * 0.7, function()
+					if p.Parent then
+						tween(p, (life - first) * 0.3, { Transparency = 1 })
+					end
+				end)
+			end
+		end)
+		Pool.later(p, life + 0.05)
+	end
+	return true
+end
+
 function Library.leafBurst(at: Vector3, size: number, color: Color3, opts: FxOpts?)
 	local o: FxOpts = opts or {}
+	local leaf = MESH.leaves
+	if
+		Library.flutter("fx_leaf", ground(at) + Vector3.new(0, 0.5, 0), {
+			count = math.max(1, math.floor((if o.simple then leaf.simple else leaf.count) * math.max(0.5, size))),
+			length = leaf.length * size,
+			rise = leaf.rise * size,
+			spread = leaf.spread * size,
+			life = leaf.life,
+			from = LEAF_GREEN:Lerp(color, 0.25),
+			to = LEAF_GREEN:Lerp(Color3.fromHex("#C9A45A"), 0.4),
+		})
+	then
+		return
+	end
 	local leaves = textured("leaf", CFrame.new(ground(at) + Vector3.new(0, 0.5, 0)))
 	if not leaves then
 		return

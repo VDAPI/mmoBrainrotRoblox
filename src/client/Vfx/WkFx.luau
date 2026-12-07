@@ -28,14 +28,20 @@
 -- Costs (holders and lights at the peak) are in tests/SkillLooks.PIECE_COST; tests/wkfx.spec checks that every `wk`
 -- name of Data/SkillVfx is a piece here and has a layer and a cost. Low quality / far away (`simple`): fewer chunks,
 -- spikes and links, no loop emitters, no lights.
+-- Owner 2026-12-07 (Data/VfxMeshes, Vfx/MeshFx): Blender meshes first where they are imported: the slam's spikes
+-- (fx_spikes), the star of fissures (fx_crack), the nova's dome (fx_shield), the holy beam's column (fx_pillar), the
+-- standing rings (fx_ring), the feathers (fx_feather) and the loops' rune, flames, spiral and dome; the old look stays
+-- without them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Clock = require(script.Parent.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Library = require(script.Parent.Library)
+local MeshFx = require(script.Parent.MeshFx)
 local Pool = require(script.Parent.Pool)
 local Textures = require(script.Parent.Textures)
+local VfxMeshes = require(ReplicatedStorage.Shared.Data.VfxMeshes)
 
 local kit = Library.kit
 local kp = kit.kp
@@ -66,6 +72,7 @@ local ROCK = Color3.fromHex("#6E6256")
 local ROCK_DARK = Color3.fromHex("#4A4038")
 local CRACK = Color3.fromHex("#241E1A")
 local GRAVITY = 70 -- studs/s² of the rock chunks (heavier than the particle chips: they read as stone)
+local MESH = VfxMeshes.pieces
 
 -- Low quality (Library's rule: settings.quality == "low").
 local function low(): boolean
@@ -192,6 +199,21 @@ end
 -- held a moment, sunk back.
 local function spikes(base: Vector3, radius: number, count: number, height: number, tint: Color3, after: number?)
 	local function raise()
+		-- owner 2026-12-07: the Blender ring of rock spikes thrust up from under the ground, held, sunk back
+		if
+			MeshFx.play(
+				"fx_spikes",
+				CFrame.new(kit.ground(base)) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
+				{
+					measure = radius,
+					height = height * 1.2,
+					color = ROCK:Lerp(tint, 0.12),
+					seconds = 0.95,
+				}
+			)
+		then
+			return
+		end
 		local turn0 = rng:NextNumber(0, math.pi * 2)
 		for i = 1, count do
 			local a = turn0 + (i / count) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
@@ -358,6 +380,18 @@ pieces.wkFissureStar = function(ctx: Ctx)
 	local count = if ctx.simple then 3 else 6
 	local turn = rng:NextNumber(0, math.pi * 2)
 	local base = kit.ground(at)
+	-- owner 2026-12-07: the Blender radial cracks glowing in the skill's colour
+	if
+		MeshFx.play("fx_crack", CFrame.new(base + Vector3.new(0, 0.06, 0)) * CFrame.Angles(0, turn, 0), {
+			measure = radius,
+			color = ctx.color,
+			material = Enum.Material.Neon,
+			transparency = 0.15,
+			seconds = 1.4,
+		})
+	then
+		return
+	end
 	for i = 1, count do
 		local a = turn + (i / count) * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
@@ -450,6 +484,17 @@ end
 
 -- A ring of force standing up at `at`, its face towards `towards` (the attacker / the camera side).
 local function standingRing(at: Vector3, towards: Vector3, size: number, color: Color3, seconds: number, key: string?)
+	-- owner 2026-12-07: the Blender ring stood up facing the attacker (its band where the image's band was)
+	if
+		(key == nil or key == "ring")
+		and MeshFx.play("fx_ring", MeshFx.facing(at, towards), {
+			measure = size * 0.4,
+			color = color,
+			seconds = seconds,
+		})
+	then
+		return
+	end
 	local d = towards - at
 	local look = if d.Magnitude > 0.05 then d.Unit else Vector3.zAxis
 	-- the holder's top face (the image) turned to look at the attacker: +Y onto `look`
@@ -666,16 +711,28 @@ pieces.wkNova = function(ctx: Ctx)
 	end
 	local radius = math.max(3, ctx.radius)
 	local base = kit.ground(at)
-	local dome = Pool.part("Ball", lerpWhite(ctx.color, 0.35), Vector3.one * 1.5, Enum.Material.Neon, 0.35)
-	dome.CFrame = CFrame.new(base)
-	tween(
-		dome,
-		0.45,
-		{ Size = Vector3.one * radius * 2, Transparency = 1 },
-		Enum.EasingStyle.Quart,
-		Enum.EasingDirection.Out
-	)
-	Pool.later(dome, 0.5)
+	-- owner 2026-12-07: the Blender faceted dome of light, else the neon ball
+	if
+		not MeshFx.play("fx_shield", CFrame.new(base), {
+			measure = radius,
+			color = lerpWhite(ctx.color, 0.35),
+			material = Enum.Material.Neon,
+			transparency = 0.35,
+			seconds = 0.45,
+			timing = "wave",
+		})
+	then
+		local dome = Pool.part("Ball", lerpWhite(ctx.color, 0.35), Vector3.one * 1.5, Enum.Material.Neon, 0.35)
+		dome.CFrame = CFrame.new(base)
+		tween(
+			dome,
+			0.45,
+			{ Size = Vector3.one * radius * 2, Transparency = 1 },
+			Enum.EasingStyle.Quart,
+			Enum.EasingDirection.Out
+		)
+		Pool.later(dome, 0.5)
+	end
 	local shell = Pool.part("Ball", ctx.color, Vector3.one * 2, Enum.Material.ForceField, 0)
 	shell.CFrame = CFrame.new(base)
 	tween(
@@ -715,6 +772,20 @@ pieces.wkHolyBeam = function(ctx: Ctx)
 	local top = base + Vector3.new(0, 42, 0)
 	local width = 2.4 + 2.2 * ctx.scale
 	local function column(key: string, w: number, color: Color3, seconds: number, speed: number)
+		-- owner 2026-12-07: the wide column is the Blender fluted pillar turning, when it is imported
+		if
+			key == "beamHoly"
+			and MeshFx.play("fx_pillar", CFrame.new(base), {
+				measure = w * 0.3,
+				height = 42,
+				color = color,
+				seconds = seconds,
+				transparency = 0.4,
+				spin = 3,
+			})
+		then
+			return
+		end
 		local holder = if Textures.id(key) then Pool.holder("beam", key) else nil
 		local beam = if holder then kit.setupBeam(holder, color, w * 0.1, true, ctx.simple) else nil
 		if not holder or not beam then
@@ -878,6 +949,21 @@ pieces.wkFeathers = function(ctx: Ctx)
 	local model = modelOf(ctx)
 	local where = if model then kit.centre(model) else ctx.at
 	if not where then
+		return
+	end
+	-- owner 2026-12-07: Blender feathers drifting down from over the head
+	local feather = MESH.feathers
+	if
+		Library.flutter("fx_feather", where, {
+			count = if ctx.simple then feather.simple else feather.count,
+			length = feather.length,
+			rise = -feather.fall,
+			spread = feather.spread,
+			life = feather.life,
+			from = lerpWhite(ctx.color, 0.6),
+			to = ctx.color,
+		})
+	then
 		return
 	end
 	local holder = kit.textured("feather", CFrame.new(where + Vector3.new(0, 4, 0)))
@@ -1173,7 +1259,35 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 	local color = ctx.color
 	local full = not ctx.simple and not low()
 	local rune: BasePart?, runeImage: ImageLabel? = nil, nil
-	if style ~= "guard" then
+	-- owner 2026-12-07: the Blender rune under the feet, flames (rage), spiral (holy) or dome (guard) round the body
+	-- (they end by themselves after `seconds`, or when the root goes)
+	local runeStop: (() -> ())? = nil
+	local root = rootOf(model)
+	if root then
+		local feet = CFrame.new(0, -MESH.feet, 0)
+		local loop = MESH.loop
+		if style ~= "guard" then
+			runeStop = MeshFx.play("fx_rune", feet * CFrame.new(0, 0.1, 0), {
+				measure = loop.rune,
+				color = color,
+				seconds = seconds,
+				spin = if style == "rage" then -0.8 else 0.5,
+				follow = root,
+			})
+		end
+		local name = if style == "rage" then "fx_flames" elseif style == "holy" then "fx_spiral" else "fx_shield"
+		MeshFx.play(name, feet, {
+			measure = if style == "rage" then loop.flames elseif style == "holy" then loop.spiral else loop.dome,
+			height = if style == "rage" then loop.flameHeight elseif style == "holy" then loop.spiralHeight else nil,
+			color = color,
+			seconds = seconds,
+			spin = if style == "guard" then 0 else 1.2,
+			follow = root,
+			optional = true,
+			simple = ctx.simple,
+		})
+	end
+	if style ~= "guard" and not runeStop then
 		rune, runeImage = footRune(if style == "rage" then "runeWarrior" else "runeCleric", 5, color)
 	end
 	local plates: { BasePart } = {}

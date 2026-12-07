@@ -10,6 +10,8 @@
 -- force field, a few textured holders of Library.kit) moved by the effect clock (Vfx/Clock), so AnimLab freezes them.
 -- `simple` (far away or low quality) halves the parts and drops trails; the graphics level (W29, Logic/GraphicsLevel
 -- `particles`) scales the counts. Looks only.
+-- Owner 2026-12-07 (Data/VfxMeshes, Vfx/MeshFx): hail falls as Blender ice shards (fx_ice) and ice spikes burst as the
+-- Blender crystals (fx_burst) and spike rings (fx_spikes) when they are imported; the parts below stay without them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,7 +20,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Library = require(script.Parent.Library)
 local LmKit = require(script.Parent.LmKit)
 local LmTypes = require(script.Parent.LmTypes)
+local MeshFx = require(script.Parent.MeshFx)
 local Pool = require(script.Parent.Pool)
+local VfxMeshes = require(ReplicatedStorage.Shared.Data.VfxMeshes)
 
 type Ctx = LmTypes.Ctx
 type Piece = LmTypes.Piece
@@ -1238,9 +1242,10 @@ pieces.lmHail = function(ctx: Ctx)
 			local d = math.sqrt(rng:NextNumber()) * r
 			local spot = ground(at + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d))
 			local size = rng:NextNumber(0.5, 1)
-			local chunk = part("Block", ICE:Lerp(ctx.color, 0.3), Vector3.new(size, size * 1.4, size), GLASS, 0.1)
 			local start = spot + Vector3.new(-3, 18, -2)
-			chunk.CFrame = CFrame.lookAt(start, spot)
+			local chunk = MeshFx.take("fx_ice", CFrame.lookAt(start, spot), size * 1.6, ICE:Lerp(ctx.color, 0.3))
+				or part("Block", ICE:Lerp(ctx.color, 0.3), Vector3.new(size, size * 1.4, size), GLASS, 0.1)
+			MeshFx.place(chunk, CFrame.lookAt(start, spot))
 			if not ctx.simple and i % 2 == 0 then
 				trailOn(chunk, ICE, 0.25, 0.12, "trailStreak")
 			end
@@ -1363,7 +1368,39 @@ pieces.lmIceSpikes = function(ctx: Ctx)
 			})
 		end
 	end
-	for _, s in spikes do
+	-- owner 2026-12-07: the Blender rings of spikes racing out (ring) or one burst of crystals (the other modes)
+	local meshTint = ICE:Lerp(ctx.color, 0.35)
+	local meshLife = 0.09 + hold + 0.3
+	local function meshAt(name: string, radius: number, delay: number): boolean
+		if not MeshFx.has(name) then
+			return false
+		end
+		Clock.after(delay, function()
+			MeshFx.play(name, CFrame.new(base) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), {
+				measure = radius,
+				height = if name == "fx_spikes" then 2.2 * size else nil,
+				color = meshTint,
+				material = GLASS,
+				transparency = 0.05,
+				seconds = meshLife,
+				timing = "rise",
+			})
+		end)
+		return true
+	end
+	local meshed = false
+	if mode == "ring" then
+		local r = math.max(3, ctx.radius)
+		if MeshFx.has("fx_spikes") then
+			for _, share in { 0.4, 0.75, 1 } do
+				meshAt("fx_spikes", r * share, share * 0.14)
+			end
+			meshed = true
+		end
+	else
+		meshed = meshAt("fx_burst", VfxMeshes.pieces.burst.radius * size * (if mode == "encase" then 1.2 else 1), 0)
+	end
+	for _, s in (if meshed then {} else spikes) :: { Spike } do
 		Clock.after(s.delay, function()
 			local tilt = CFrame.lookAt(s.spot, s.spot + s.out) * CFrame.Angles(-s.lean, 0, 0)
 			local w = 0.35 * size + s.height * 0.12

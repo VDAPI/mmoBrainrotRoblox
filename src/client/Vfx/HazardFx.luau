@@ -27,6 +27,9 @@
 -- own colour elsewhere; the bodies (orbs, rocks, meteors) keep the pattern's colour.
 -- S162m: a monster's regular shot carries its release point (`rl`, the caster's Muzzle, Data/MonsterRelease): the bolt
 -- leaves the mouth, the beak or the hand and drops to its flight height over its first RELEASE_DROP studs.
+-- Owner 2026-12-07 (Data/VfxMeshes, Vfx/MeshFx): a fire or magma orb is the Blender fire orb (fx_fireorb, no shell),
+-- an icicle and a falling ice shard the Blender ice shard (fx_ice), a meteor the Blender rock (fx_meteor), when they
+-- are imported; the parts stay without them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -40,9 +43,11 @@ local HazardGesture = require(ReplicatedStorage.Shared.Logic.HazardGesture)
 local HazardPatterns = require(ReplicatedStorage.Shared.Data.HazardPatterns)
 local Hazards = require(ReplicatedStorage.Shared.Logic.Hazards)
 local Library = require(script.Parent.Library)
+local MeshFx = require(script.Parent.MeshFx)
 local MotionFx = require(ReplicatedStorage.Shared.Data.MotionFx)
 local Pool = require(script.Parent.Pool)
 local Textures = require(script.Parent.Textures)
+local VfxMeshes = require(ReplicatedStorage.Shared.Data.VfxMeshes)
 
 local HazardFx = {}
 
@@ -228,10 +233,27 @@ local function boltBody(inst: Hazards.Inst, live: Live): Piece
 		table.insert(piece.parts, ball)
 		piece.spin = if snow then 6 else 9
 	elseif look == "icicle" then
-		local spike = part("Block", color, v3(0.7, 0.7, 3.8), Enum.Material.Glass, 0.1)
+		local spike = MeshFx.take("fx_ice", CFrame.identity, VfxMeshes.pieces.icicle, color)
+			or part("Block", color, v3(0.7, 0.7, 3.8), Enum.Material.Glass, 0.1)
 		table.insert(piece.parts, spike)
 		addTrail(piece, spike, color, 0.9, live)
 		addLight(piece, spike, color, 9, live)
+	elseif
+		(look == "fireball" or look == "magma")
+		and MeshFx.has("fx_fireorb")
+		and MeshFx.liveCount() < MeshFx.limit()
+	then
+		-- owner 2026-12-07: the Blender fire orb as wide as the hit radius, its tongues trailing (no shell)
+		local orb = MeshFx.take(
+			"fx_fireorb",
+			CFrame.identity,
+			math.max(0.45, r * VfxMeshes.pieces.hazardOrb),
+			color:Lerp(WHITE, 0.2)
+		) or part("Ball", color:Lerp(WHITE, 0.45), Vector3.one * math.max(0.9, r * 1.4), Enum.Material.Neon)
+		table.insert(piece.parts, orb)
+		addGlow(piece, orb, color, r * 2.2, live, if Textures.id("flame") then "flame" else "glow")
+		addTrail(piece, orb, color, r * 1.8, live)
+		addLight(piece, orb, color, 10 + r * 3, live)
 	else
 		-- orbs: soul, frost, fire, magma, a magic bolt
 		-- S160: a bright core (0.9 -> 1.4 x the radius) in a glowing shell as wide as the hit radius
@@ -268,7 +290,7 @@ local function placeBolt(piece: Piece, inst: Hazards.Inst, x: number, z: number,
 		piece.parts[1].CFrame = (base + v3(0, lift, 0)) * CFrame.Angles(-t * piece.spin, 0, 0)
 	else
 		for _, p in piece.parts do
-			p.CFrame = base
+			MeshFx.place(p, base)
 		end
 	end
 end
@@ -372,13 +394,15 @@ local function begin(live: Live, i: number, inst: Hazards.Inst, t: number)
 				Vector3.one * 4,
 				Enum.Material.Slate
 			)
-			elseif look == "meteor" then part(
-				"Ball",
-				Color3.fromHex("#4A2A1A"),
-				Vector3.one * 3.4,
-				Enum.Material.Basalt
+			elseif look == "meteor" then MeshFx.take("fx_meteor", CFrame.identity, 1.7, Color3.fromHex("#4A2A1A"))
+				or part("Ball", Color3.fromHex("#4A2A1A"), Vector3.one * 3.4, Enum.Material.Basalt)
+			else MeshFx.take("fx_ice", CFrame.identity, VfxMeshes.pieces.iceLob, color) or part(
+				"Block",
+				color,
+				v3(1.2, 4.5, 1.2),
+				Enum.Material.Glass,
+				0.1
 			)
-			else part("Block", color, v3(1.2, 4.5, 1.2), Enum.Material.Glass, 0.1)
 		table.insert(piece.parts, body)
 		if look == "meteor" or look == "bomb" then
 			addGlow(piece, body, Color3.fromHex("#FF8A2A"), if look == "bomb" then 0.8 else 2.4, live, "flame")
@@ -509,7 +533,7 @@ local function draw(live: Live, i: number, inst: Hazards.Inst, st: Hazards.State
 		if look == "meteor" or look == "iceShard" then
 			local from = to + v3(-SKY_HEIGHT * 0.25, SKY_HEIGHT, -SKY_HEIGHT * 0.25)
 			at = from:Lerp(to, k * k)
-			body.CFrame = CFrame.lookAt(at, at + (to - from).Unit)
+			MeshFx.place(body, CFrame.lookAt(at, at + (to - from).Unit))
 		else
 			-- S159a: held over the caster until its flight, then the arc (the gesture throws it then)
 			local from = v3(inst.x, inst.y + 6, inst.z)

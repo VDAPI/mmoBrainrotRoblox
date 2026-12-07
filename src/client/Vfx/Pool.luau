@@ -83,13 +83,24 @@ function Pool.part(
 	return p
 end
 
--- Returns a part to the pool (children such as lights and emitters are destroyed; a holder goes to releaseHolder).
+-- Owner 2026-12-07: gives a Blender mesh part (attribute VfxMesh, Vfx/MeshFx) back to its own pool; set by MeshFx when
+-- it loads (until then such a part is only destroyed).
+Pool.releaseMesh = function(p: BasePart)
+	p:Destroy()
+end :: (BasePart) -> ()
+
+-- Returns a part to the pool (children such as lights and emitters are destroyed; a holder goes to releaseHolder, a
+-- mesh part to releaseMesh).
 function Pool.release(p: BasePart)
 	if not p.Parent then
 		return
 	end
 	if p:GetAttribute("VfxHolder") ~= nil then
 		Pool.releaseHolder(p)
+		return
+	end
+	if p:GetAttribute("VfxMesh") ~= nil then
+		Pool.releaseMesh(p)
 		return
 	end
 	p:ClearAllChildren()

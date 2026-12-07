@@ -15894,3 +15894,28 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Util/MarkerFrame` (nowy), `Util/AvatarBuild`, `Logic/GatherMesh` (nowy), `Data/GatherLooks`,
   `GatherService`, `tests/gathermesh.spec.luau`.
 - **Niedokończone:** import 10 modeli do `Assets.Gather` w Studio (właściciel); do tego czasu węzły proceduralne.
+## Poprawki właściciela 2026-12-07 (efekty umiejętności z siatek Blendera)
+- `Vfx/MeshFx` (nowy) szuka `ReplicatedStorage.Assets.Vfx.<nazwa>` (MeshPart albo pierwszy MeshPart w Modelu), czyści
+  szablon (tekstury, dzieci, kolizje), trzyma klony w puli na siatkę i limit żywych siatek na urządzenie
+  (`Data/VfxMeshes.maxLive`); `take`/`place` dla części ruszanych przez element, `play` z krzywą życia (urośnięcie,
+  trzymanie, zgaśnięcie, wynurzenie spod ziemi), obrotem i podążaniem za częścią, na zegarze efektów (AnimLab je
+  zamraża). `Pool.release` oddaje części z atrybutem `VfxMesh` do `MeshFx`. Brakująca siatka sprawdzana co 5 s.
+- `Logic/VfxMesh` (nowy, czysty): rozmiar i przesunięcie z własnego rozmiaru siatki dla studs wywołującego (`fit`),
+  krzywa życia (`sample`, `alpha`), łuki pokrywające zamach (`arcs`); `tests/vfxmesh.spec.luau` (9 testów).
+- Elementy z siatką (bez niej stary wygląd): `Library.slash` / `cone` / `whirl` (fx_slash, kilka łuków obok siebie po
+  144°), `shockwave` i pierścienie `ringSurface` bez innego klucza (fx_ring), `cracks` i `groundDecal("cracks")`
+  (fx_crack), `pillar` (fx_pillar), `rune` / `magicCircle` (fx_rune, także za `follow`), `shield` (fx_shield od stóp),
+  `aura` (fx_spiral jako dodatkowa warstwa, nie dla dymu), `meteor` (fx_meteor), `projectile` (odłamek → fx_ice,
+  kula z `flame` → fx_fireorb, skała → fx_meteor), `impactFlash` (fx_star przodem do kamery, poświata i światło
+  zostają), `frostBlast` (fx_burst), `leafBurst` (fx_leaf przez `Library.flutter`); `WkFx`: kolce uderzenia
+  (fx_spikes), gwiazda szczelin (fx_crack w neonie), kopuła Novy (fx_shield w neonie), kolumna Świętego Promienia
+  (fx_pillar), stojące pierścienie (fx_ring), pióra (fx_feather), pętle buffów (fx_rune pod stopami, fx_flames
+  szału, fx_spiral świętej, fx_shield straży); `LmHunterMage`: grad (fx_ice), kolce lodu (fx_spikes w rzędach
+  pierścienia, fx_burst w pozostałych trybach); `LmShots`: odpryski lodowego czaru (fx_ice); `HazardFx`: kula ognia
+  i magmy (fx_fireorb, bez powłoki), sopel i spadający odłamek (fx_ice), meteor (fx_meteor).
+- **Pliki:** `Vfx/MeshFx` (nowy), `Vfx/Pool`, `Vfx/Library`, `Vfx/WkFx`, `Vfx/LmHunterMage`, `Vfx/LmShots`,
+  `Vfx/HazardFx`, `Data/VfxMeshes` (nowy), `Logic/VfxMesh` (nowy), `tests/vfxmesh.spec.luau`,
+  `tools/balance_reasons.luau` (`Data/VfxMeshes` jako wygląd), `docs/JAK-DODAC.md` („Efekt z siatki Blender”).
+- **Niedokończone:** import 16 siatek do `Assets.Vfx` w Studio (właściciel); nieobejrzane w Studio (kierunek otwarcia
+  łuku fx_slash względem źródła ciosu, wielkości z `VfxMeshes.pieces`, kopuła tarczy nad głową, pętle buffów na
+  stopach).

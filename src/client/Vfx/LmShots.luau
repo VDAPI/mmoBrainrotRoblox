@@ -6,10 +6,12 @@
 -- hit throws wood splinters back, a bolt's sparks and a chip of iron, a spell's hit bursts by its element (fire: embers
 -- and a hot pop, ice: chips of ice, lightning: small arcs, poison: drops, none: a ring of force). The projectiles
 -- themselves (and their trails) stay in CombatFxController. Looks only; `simple` (far away or low quality) keeps the
--- core of each. Vfx/LmKit parts on the effect clock.
+-- core of each. Vfx/LmKit parts on the effect clock. Owner 2026-12-07: an ice spell's chips are Blender ice shards
+-- (fx_ice, Vfx/MeshFx) when they are imported.
 
 local Library = require(script.Parent.Library)
 local LmKit = require(script.Parent.LmKit)
+local MeshFx = require(script.Parent.MeshFx)
 
 local kit = Library.kit
 local kp = kit.kp
@@ -167,13 +169,9 @@ function LmShots.arrive(
 		end
 	elseif element == "ice" then
 		throw(4, function()
-			return LmKit.part(
-				"Block",
-				LmKit.ICE:Lerp(color, 0.3),
-				Vector3.one * rng:NextNumber(0.15, 0.3) * s,
-				LmKit.GLASS,
-				0.05
-			)
+			local size = rng:NextNumber(0.15, 0.3) * s
+			return MeshFx.take("fx_ice", CFrame.new(at), size * 2, LmKit.ICE:Lerp(color, 0.3))
+				or LmKit.part("Block", LmKit.ICE:Lerp(color, 0.3), Vector3.one * size, LmKit.GLASS, 0.05)
 		end, 11, 0.55, 45)
 		LmKit.shockDisc(LmKit.facingDisc(at, back), 0.3, 2 * s, color, 0.18)
 	elseif element == "lightning" then
