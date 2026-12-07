@@ -1835,7 +1835,7 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		end
 		local q = if a then jointTransform(joint, a, ref, rig.r6, skillPose or pose) else CFrame.identity
 		if fromRest and a == fromRest and restWeight < 1 then
-			q = CFrame.identity:Lerp(q, restWeight)
+			q = CFrame.new():Lerp(q, restWeight)
 		end
 		if f then
 			q = jointTransform(joint, f, ref, rig.r6, nil) * q
