@@ -163,7 +163,9 @@ print(string.format("%d columns in %.2f s (%.1f us each) -> %s", n, elapsed, ela
 print(string.format("groups: %d in %.2f s", #groups, spawnElapsed))
 for _, area in data.areas do
 	local got = perArea[area.id] or 0
-	print(string.format("  %-24s %d/%d%s", area.id, got, area.groups, if got ~= area.groups then "  <- MISSING" else ""))
+	print(
+		string.format("  %-24s %d/%d%s", area.id, got, area.groups, if got ~= area.groups then "  <- MISSING" else "")
+	)
 end
 if withBuilds then
 	print(string.format("builds %d, trees %d, nodes %d, life %d", #builds, #trees, #nodes, #life))

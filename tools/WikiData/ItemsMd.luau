@@ -112,10 +112,7 @@ function ItemsMd.generate(ctx: any): string
 	table.insert(out, "|---|---|---|---|---|---|---|")
 	for _, e in (d.items and d.items.effects or {}) do
 		local tier = if e.tier == "mythic" then "Mityczny" else "Legendarny"
-		table.insert(
-			out,
-			`| {e.class} | {tier} | {e.name.pl} | {e.skillName.pl} | {e.role} | {e.pool} | {e.line.pl} |`
-		)
+		table.insert(out, `| {e.class} | {tier} | {e.name.pl} | {e.skillName.pl} | {e.role} | {e.pool} | {e.line.pl} |`)
 	end
 	table.insert(out, "")
 	table.insert(out, "Źródła dropu: szansa przedmiotu na zabicie, liczba i najwyższa możliwa rzadkość (sufit).")

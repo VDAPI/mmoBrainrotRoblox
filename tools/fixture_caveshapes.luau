@@ -40,9 +40,9 @@ for _, id in CaveDress.maps() do
 			local liquid = c.liquid
 			table.insert(
 				lines,
-				`\t\t\{ {x}, {z}, {if c.open then n(c.floor) else "false"}, {if c.open
-					then n(c.ceiling)
-					else "false"}, {if liquid then n(liquid.level) else "false"}, "{c.floorMat}" \},`
+				`\t\t\{ {x}, {z}, {if c.open then n(c.floor) else "false"}, {if c.open then n(c.ceiling) else "false"}, {if liquid
+					then n(liquid.level)
+					else "false"}, "{c.floorMat}" \},`
 			)
 		end
 	end

@@ -24,7 +24,10 @@ for i = 0, 19 do
 		local z = -780 + k * 82 + (i % 4) * 5
 		local h = T.height(x, z)
 		local w = T.water(x, z)
-		table.insert(lines, string.format('\t\t{ %d, %d, %.4f, %s, "%s" },', x, z, h, if w then "true" else "false", T.material(x, z)))
+		table.insert(
+			lines,
+			string.format('\t\t{ %d, %d, %.4f, %s, "%s" },', x, z, h, if w then "true" else "false", T.material(x, z))
+		)
 		n += 1
 	end
 end

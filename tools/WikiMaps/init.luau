@@ -347,14 +347,11 @@ local function region(ctx: Ctx, mapId: string): string
 			table.insert(
 				out,
 				layer("forest", {
-					Svg.el(
-						"path",
-						{
-							{ "class", "m-s m-s-forest" },
-							{ "d", table.concat(patches) },
-							{ "style", `fill:{color(ctx, "forest")}` },
-						}
-					),
+					Svg.el("path", {
+						{ "class", "m-s m-s-forest" },
+						{ "d", table.concat(patches) },
+						{ "style", `fill:{color(ctx, "forest")}` },
+					}),
 				})
 			)
 		end
@@ -560,7 +557,9 @@ local function cave(ctx: Ctx, caveId: string): string
 		for _, rect in engine.outline(8) do
 			table.insert(
 				d,
-				`M{Svg.n(rect.x - rect.w / 2)} {Svg.n(rect.z - rect.d / 2)}h{Svg.n(rect.w)}v{Svg.n(rect.d)}h{Svg.n(-rect.w)}z`
+				`M{Svg.n(rect.x - rect.w / 2)} {Svg.n(rect.z - rect.d / 2)}h{Svg.n(rect.w)}v{Svg.n(rect.d)}h{Svg.n(
+					-rect.w
+				)}z`
 			)
 		end
 		table.insert(floor, Svg.el("path", { { "class", "m-floor" }, { "d", table.concat(d) } }))
@@ -582,7 +581,10 @@ local function cave(ctx: Ctx, caveId: string): string
 			table.insert(water, Svg.el("path", { { "class", "m-water" }, { "d", table.concat(wd) } }))
 		end
 		if #lava > 0 then
-			table.insert(water, Svg.el("path", { { "class", "m-water" }, { "style", "fill:#E8541A" }, { "d", table.concat(lava) } }))
+			table.insert(
+				water,
+				Svg.el("path", { { "class", "m-water" }, { "style", "fill:#E8541A" }, { "d", table.concat(lava) } })
+			)
 		end
 		for _, l in lavaLines do
 			table.insert(

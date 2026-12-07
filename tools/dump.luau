@@ -70,20 +70,17 @@ for _, b in builds do
 					wr[i * 3 + j + 1] = R[i * 3 + 1] * m[j + 1] + R[i * 3 + 2] * m[j + 4] + R[i * 3 + 3] * m[j + 7]
 				end
 			end
-			table.insert(
-				pieces,
-				{
-					s = p.s,
-					size = p.size,
-					p = { wx, at.y + py, wz },
-					r = wr,
-					c = p.c,
-					m = p.m,
-					lod = p.lod,
-					t = p.t,
-					tag = p.tag,
-				}
-			)
+			table.insert(pieces, {
+				s = p.s,
+				size = p.size,
+				p = { wx, at.y + py, wz },
+				r = wr,
+				c = p.c,
+				m = p.m,
+				lod = p.lod,
+				t = p.t,
+				tag = p.tag,
+			})
 		end
 		table.insert(stats, {
 			id = b.name,

@@ -10,9 +10,9 @@ local PACK = "Meadows" -- folder (and file) name of this batch of models
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local WeaponLooks = (require :: any)(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Data"):WaitForChild(
-	"WeaponLooks"
-))
+local WeaponLooks = (require :: any)(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Data"):WaitForChild("WeaponLooks")
+)
 
 local function folder(parent: Instance, name: string): Instance
 	local found = parent:FindFirstChild(name)

@@ -58,6 +58,7 @@ local Workspace = game:GetService("Workspace")
 local Anatomy = require(ReplicatedStorage.Shared.Logic.Anatomy)
 local AnatomyPlans = require(ReplicatedStorage.Shared.Logic.Anatomy.Plans)
 local AttackMotions = require(ReplicatedStorage.Shared.Data.AttackMotions)
+local AttackBody = require(ReplicatedStorage.Shared.Logic.AttackBody)
 local AttackPose = require(ReplicatedStorage.Shared.Logic.AttackPose)
 local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
@@ -1578,7 +1579,8 @@ local function jointTransform(joint: string, a: { number }, ref: JointRef, r6: b
 		q = CFrame.fromEulerAnglesYXZ(math.rad(x), math.rad(y), math.rad(z))
 	end
 	if joint == "root" then
-		q = CFrame.new(0, a[4] or 0, 0) * q
+		-- owner 2026-12-07: a fifth value steps the body forward (Data/AttackBody)
+		q = CFrame.new(0, a[4] or 0, -(a[5] or 0)) * q
 	end
 	return ref.rot:Inverse() * q * ref.rot
 end
@@ -1777,6 +1779,15 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	local busy = pose ~= nil or skillPose ~= nil or attackClip or skillClip
 	-- 2026-12-07: the living layer (lean, bank, landing, combat stance, head; Logic/CharacterLife)
 	local life, stanceArms, stanceWeight = lifeOf(model, now, dt, busy, ride, hold)
+	-- owner 2026-12-07: the whole body takes part in a basic attack (anticipation, lunge; Logic/AttackBody)
+	if attack and pose and not ride then
+		local t = hold or (attack.frozenAt or now) - attack.start
+		local hrp = model:FindFirstChild("HumanoidRootPart")
+		local v = if hrp and hrp:IsA("BasePart") then hrp.AssemblyLinearVelocity else Vector3.zero
+		local share = AttackBody.scale(Vector3.new(v.X, 0, v.Z).Magnitude)
+		local timing = AttackPose.timing(attack.motion, attack.interval, attack.step)
+		life = AttackBody.add(life, AttackBody.pose(attack.motion, attack.step or 1, t, timing, share))
+	end
 	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends); the
 	-- combat stance's arms blend over it (or stand alone, unarmed)
 	local grip = if busy or hold then nil else restPoseOf(model)

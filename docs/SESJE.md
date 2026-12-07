@@ -15980,3 +15980,4 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Rojo: duplikaty plików brały się z dwóch pluginów Rojo w Studio (lokalny RojoManagedPlugin.rbxm i z marketplace); lokalny przeniesiony do `D:\backup\rojo-plugin-2026-12-07`, po restarcie Studio zostaje jeden.
 - Śmierć potworów, awans, łup: `MonsterViewController.deathPuff`, `Config.MonsterLook.deathPuff`; `EffectsController.levelUpFx` (wspólny błysk, gwiazdy, pierścień); `LootController.dropIn`.
 - Warstwowe szaty: `Data/LayeredLooks`, `Logic/LayeredLook`, `AvatarBuild` (`layeredTemplate`, `placeLayered`, `placeKit` pomija zakryte kawałki), `tests/layeredlook.spec.luau`; FBX + palety w `Downloads\do_wgrania\warstwowe`.
+- Ciało w ataku: `Data/AttackBody`, `Logic/AttackBody`, `AnimationController` (piąta wartość korzenia = krok do przodu), `tests/attackbody.spec.luau`.
