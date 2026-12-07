@@ -438,7 +438,7 @@ TextScan.OWNERS = table.freeze({
 			"src/client/UI/",
 			{ "QuestText", "NpcQuests", "AreaProfileText", "BloodMoonView", "ContractActions", "MailDraft" }
 		),
-		expandOwners("src/client/UI/Components/", { "QuestRewards", "QuestItemIcons" }),
+		expandOwners("src/client/UI/Components/", { "QuestRewards", "QuestItemIcons", "QuestCard" }),
 		expandOwners("src/client/Controllers/", {
 			"NpcController",
 			"QuestController",

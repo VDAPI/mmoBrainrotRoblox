@@ -33,7 +33,9 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
+local QuestCard = require(script.Parent.Parent.Components.QuestCard)
 local QuestRewards = require(script.Parent.Parent.Components.QuestRewards)
+local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Section = require(script.Parent.Parent.Components.Section)
@@ -175,7 +177,7 @@ type Card = {
 	id: string,
 	order: number,
 	title: string,
-	line: string,
+	row: QuestRows.Row, -- the objective's checklist row (QuestCard.objectiveRow)
 	done: boolean,
 	claimed: boolean,
 	reward: Quests.Reward,
@@ -189,6 +191,13 @@ type Card = {
 -- The buttons' column at a card's right: "Collect" (CLAIM wide, 10 from the edge) and, on a phone's card, "Swap"
 -- (REROLL wide) left of it.
 local CLAIM, REROLL = 150, 120
+
+-- The checklist row of a card's one objective (QuestCard.objectiveRow); `text` replaces the objective's own label.
+local function rowOf(use: Fusion.Use, objective: any, have: number, text: string?): QuestRows.Row
+	return QuestRows.build({ objective }, { have }, nil, function(o: any, n: number): string
+		return text or QuestText.objective(use, o, n)
+	end).rows[1]
+end
 
 -- S159: runs a board action and shows its error.
 local function act(fn: () -> (boolean, string?), after: (() -> ())?)
@@ -218,33 +227,24 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 		[Children] = {
 			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			s:New("UIPadding")({ PaddingLeft = UDim.new(0, 12), PaddingTop = UDim.new(0, 8) }),
+			-- owner 2026-12-07 (Components/QuestCard): the title in the cards' font and size, one line cut at the end, and
+			-- the objective as the journal's checklist row (the kind's mark, the name, the count in its own column)
 			s:New("TextLabel")({
 				Size = UDim2.new(1, -(right + (if c.info then 30 else 0)), 0, 26),
 				BackgroundTransparency = 1,
 				Text = c.title,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = Theme.Paper.Heading,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = if c.claimed then Theme.Paper.TextMuted else Theme.Paper.Heading,
 				TextXAlignment = Enum.TextXAlignment.Left,
-				[Children] = s:New("UITextSizeConstraint")({
-					MaxTextSize = Theme.TextSize.Body,
-					MinTextSize = Theme.TextSize.Small,
-				}),
 			}),
-			s:New("TextLabel")({
-				Position = UDim2.fromOffset(0, if compact then 26 else 28),
-				Size = UDim2.new(1, -right, 0, if compact then 22 else 28),
+			s:New("Frame")({
+				Position = UDim2.fromOffset(0, if compact then 24 else 28),
+				Size = UDim2.new(1, -right, 0, QuestCard.ROW),
 				BackgroundTransparency = 1,
-				Text = c.line,
-				TextWrapped = true,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyMedium,
-				TextColor3 = if c.done then Theme.Paper.Success else Theme.Paper.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				[Children] = s:New("UITextSizeConstraint")({
-					MaxTextSize = Theme.TextSize.Small,
-					MinTextSize = Theme.TextSize.Small,
-				}),
+				ClipsDescendants = true,
+				[Children] = QuestCard.objectiveRow(s, c.row, 1),
 			}),
 			if c.info
 				then InfoTip.new(s, {
@@ -440,7 +440,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 						compact = compact,
 						touch = touch,
 						title = Text.get(use, `daily.{entry.template}.title`),
-						line = QuestText.objective(use, entry.objective, entry.progress),
+						row = rowOf(use, entry.objective, entry.progress),
 						done = entry.progress >= entry.objective.n,
 						claimed = entry.claimed,
 						reward = reward,
@@ -490,7 +490,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					compact = compact,
 					touch = touch,
 					title = Text.get(use, `weekly.{entry.template}.title`),
-					line = QuestText.objective(use, entry.objective, entry.progress),
+					row = rowOf(use, entry.objective, entry.progress),
 					done = entry.progress >= entry.objective.n,
 					claimed = entry.claimed,
 					reward = reward,
@@ -520,9 +520,13 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					compact = compact,
 					touch = touch,
 					title = `{Text.get(use, "quest.bossContract.title")}: {bossName}`,
-					line = Text.get(use, "quest.bossContract.text.short", { boss = bossName, n = n })
-						.. "  "
-						.. `{math.min(contract.progress, n)}/{n}`,
+					row = rowOf(
+						use,
+						{ type = "boss", n = n, boss = contract.boss },
+						contract.progress,
+						Text.get(use, "quest.bossContract.text.short", { boss = bossName, n = n })
+							.. ` {math.min(contract.progress, n)}/{n}`
+					),
 					info = Text.get(use, "quest.bossContract.text", { boss = bossName, n = n }),
 					done = contract.progress >= n,
 					claimed = contract.claimed == true,

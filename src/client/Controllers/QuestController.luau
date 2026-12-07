@@ -176,6 +176,17 @@ function QuestController.Init(registry)
 				OpenShop = function()
 					WindowManager.Open("huntshop") -- S134k: registered by NpcController
 				end,
+				-- owner 2026-12-07: a quest card's "⌖ Map" opens the world map on the quest's target (an NPC's card)
+				ShowOnMap = function(target: QuestText.Target)
+					NavTarget.MapFocus:set({
+						map = target.map,
+						x = target.x,
+						z = target.z,
+						zoom = 3,
+						card = if target.npc then { kind = "npc", id = target.npc } else nil,
+					})
+					WindowManager.Open("map")
+				end,
 				-- S102: watch a story cutscene again (CutsceneController from the registry: no Deps cycle)
 				Replay = function(sceneId: string)
 					local cutscenes = registry.Get("CutsceneController")

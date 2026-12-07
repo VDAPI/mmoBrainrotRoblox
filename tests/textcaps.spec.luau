@@ -360,7 +360,8 @@ describe("textcaps T2: universal rules", function()
 		end
 		fail(problems, "a word the glossary replaced")
 		-- a quest is masculine
-		expect(string.find(pl["quest.getFrom"], "aby go rozpocząć", 1, true) ~= nil).toBe(true)
+		-- (owner 2026-12-07: the quest card's "Weź u: {npc}" has no pronoun left; it must not come back neuter)
+		expect(string.find(pl["quest.getFrom"], "aby je", 1, true)).toBeNil()
 		expect(string.find(pl["quest.nextAt"], "^Dostępny od poziomu") ~= nil).toBe(true)
 		expect(string.find(en["mount.empty"], "task", 1, true)).toBeNil()
 	end)

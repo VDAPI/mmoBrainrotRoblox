@@ -15739,3 +15739,19 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Controllers/NavController|TargetController|WindowManager|ScreenController`, `UI/NavTarget`,
   `UI/Screens/Hud/WalkPill` (nowy), `UI/Screens/Hud/init`, `Util/PathAgent` (nowy), `Logic/WalkStall` (nowy),
   `Config.Nav`, `Data/Localization/pl|en`, `tests/walkstall.spec.luau`.
+## Poprawki właściciela 2026-12-07 (questy: jedna karta dla każdego rodzaju questu)
+- Nowy komponent `UI/Components/QuestCard`: znacznik kategorii i tytuł (jedna linia), jedna linia „co teraz” (otwarty
+  krok albo „✔ Wróć do: NPC”), cele jako lista z ikoną rodzaju (⚔ ◆ ✦ ➤, ✔ zielone) i licznikiem w osobnej kolumnie,
+  obrazki przedmiotów questa, nagrody w jednym rzędzie ikon, „Od: NPC” / „Weź u: NPC”, przycisk „⌖ Mapa” (mapa świata
+  na celu questa albo na NPC, `QuestController` → `NavTarget.MapFocus`), przyciski karty i zwinięta „Opowieść ▸”
+  (tekst fabuły, „Przypomnij rozmowę”).
+- Dziennik (`Screens/QuestJournal`): każda zakładka (fabuła, poboczne, bossowie, łowieckie, dzienne, tygodniowe,
+  zlecenie na bossa, nagroda za komplet) rysuje questy tą kartą; questy do wzięcia to wyciszone karty z „Weź u” i mapą.
+- Rozmowa z NPC (`Screens/QuestDialog`): cele i nagrody na ostatniej stronie to części tej samej karty; tytuł bez
+  `TextScaled`. Tablica zleceń (`Screens/QuestBoard`): tytuł w kroju kart i cel jako wiersz listy celów karty.
+- Teksty: nowe `quest.card.*`; krótsze `quest.getFrom` („Weź u: {npc}”), `quest.journal.giver` („Od: {npc}”),
+  `quest.boss.takeAt`; usunięte nieużywane `quest.claimAtBoard`, `contract.levelTag` (pl i en).
+- Tropiciel w HUD zostaje linią na wpis (limity HUD z UI-ZASADY §2); jego „➤” prowadzi jak dotąd.
+- Pliki: `Components/QuestCard.luau` (nowy), `Screens/QuestJournal.luau`, `Screens/QuestDialog.luau`,
+  `Screens/QuestBoard.luau`, `Controllers/QuestController.luau`, `Localization/pl|en.luau`, `tests/TextScan.luau`,
+  `tests/textcaps.spec.luau`, `docs/UI-ZASADY.md`.

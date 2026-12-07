@@ -36,7 +36,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Preview = require(script.Parent.WorldMap.Preview)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
-local QuestRewards = require(script.Parent.Parent.Components.QuestRewards)
+local QuestCard = require(script.Parent.Parent.Components.QuestCard)
 local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SelectableSlot = require(script.Parent.Parent.Components.SelectableSlot)
@@ -404,28 +404,27 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 		return Text.get(use, key, resolveWith(use, v.pageArgs))
 	end)
 
-	-- Objectives and rewards show on the last page.
-	local details = scope:Computed(function(use): string
-		local v = use(view)
-		if not v or not use(lastPage) or v.mode == "later" then
-			return ""
-		end
-		local lines = { `<b>{Text.get(use, "quest.objectives")}</b>` }
-		-- S29: the same rows as the tracker (finished objectives stay green; "Return to" when talking to another NPC).
-		for _, line in
-			QuestText.richRows(use, QuestText.rows(use, v.objectives, v.progress, v.turnIn), v.mode == "active")
-		do
-			table.insert(lines, line)
-		end
-		return table.concat(lines, "\n")
-	end)
-	-- S31: rewards as icons and item slots with tooltips (on the last page, under the objectives).
-	local rewards = scope:Computed(function(use, s: Scope): Instance?
+	-- Objectives and rewards show on the last page: the same card parts as the journal (owner 2026-12-07,
+	-- Components/QuestCard: the open step, the checklist with counts, the quest items, the rewards in one row; "Return
+	-- to: <NPC>" while talking to another NPC).
+	local card = scope:Computed(function(use, s: Scope): Instance?
 		local v = use(view)
 		if not v or not use(lastPage) or v.mode == "later" then
 			return nil
 		end
-		return QuestRewards(s, { Id = v.row.id, Reward = v.reward, ShowTitle = true, LayoutOrder = 4 })
+		local rows = QuestText.rows(use, v.objectives, v.progress, v.turnIn)
+		return QuestCard.new(s, use, {
+			Id = v.row.id,
+			Title = "",
+			NoHead = true,
+			Plain = true,
+			Rows = rows,
+			Summary = if rows.complete and v.mode ~= "active" then "" else nil,
+			Where = if rows.complete and v.mode == "active" then QuestText.returnTo(use, rows) else nil,
+			Objectives = v.objectives,
+			Reward = v.reward,
+			LayoutOrder = 3,
+		})
 	end)
 
 	-- S101b: the answers under the page, or the given answer and the NPC's reply
@@ -604,15 +603,12 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 				local v = use(view)
 				return if v then Text.get(use, v.title, resolveWith(use, v.titleArgs)) else ""
 			end),
-			TextWrapped = true,
-			TextScaled = true,
+			-- owner 2026-12-07: one size (no TextScaled), cut at the end on one line like the journal's cards
+			TextTruncate = Enum.TextTruncate.AtEnd,
 			FontFace = Theme.Fonts.Display,
+			TextSize = Theme.TextSize.Body,
 			TextColor3 = Theme.Paper.Heading,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			[Children] = scope:New("UITextSizeConstraint")({
-				MaxTextSize = Theme.TextSize.Large,
-				MinTextSize = Theme.TextSize.Small,
-			}),
 		}),
 		scope:New("TextLabel")({
 			Name = "Speaker",
@@ -681,24 +677,7 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 					TextYAlignment = Enum.TextYAlignment.Top,
 				}),
 				answers :: any,
-				scope:New("TextLabel")({
-					LayoutOrder = 3,
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundTransparency = 1,
-					TextWrapped = true,
-					RichText = true,
-					Text = details,
-					Visible = scope:Computed(function(use): boolean
-						return use(details) ~= ""
-					end),
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextYAlignment = Enum.TextYAlignment.Top,
-				}),
-				rewards :: any,
+				card :: any,
 			},
 		}),
 		scope:New("Frame")({

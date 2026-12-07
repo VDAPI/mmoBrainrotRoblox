@@ -12,6 +12,7 @@
 - Wejścia do szczegółów (tylko te):
   - (i), `InfoTip`: zasady, wzory, wyjątki, progi, szanse, skąd to wziąć, fabuła. Jedno (i) na blok.
   - „Więcej ▸”, `Details`: dłuższe wyjaśnienie pod krótką linią w oknie albo modalu. Na start zamknięte.
+    Karta questa (`Components/QuestCard`) nazywa ten nagłówek „Opowieść ▸” (tekst fabuły questa).
   - „▸ Tytuł”, `Section`: zwinięta część okna. Stan jest zapisany na koncie.
   - Alt na PC (klawisz „Szczegóły”, `item_details`, domyślnie lewy Alt): pełny dymek przedmiotu i umiejętności.
     Shift steruje kamerą, nie szczegółami. Na dotyku: „Więcej ▸” w dymku albo dłuższe przytrzymanie.
@@ -205,6 +206,9 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - odbijają się nad albo pod kotwicę (`Logic/Popover`);
   - nigdy nie stoją na kotwicy ani na przycisku akcji;
   - na dotyku stoją po drugiej stronie niż dotknięty slot.
+
+- Quest ma jeden wygląd: `Components/QuestCard` (znacznik kategorii i tytuł, jedna linia „co teraz”, cele z
+  licznikami, rząd nagród, „⌖ Mapa”, zwinięta „Opowieść ▸”) w dzienniku, rozmowie z NPC i na tablicy.
 
 ## 8. Rozmiary (Theme)
 
