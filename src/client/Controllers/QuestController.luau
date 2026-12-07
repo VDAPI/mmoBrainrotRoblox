@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestBoard = require(script.Parent.Parent.UI.Screens.QuestBoard)
 local QuestDialog = require(script.Parent.Parent.UI.Screens.QuestDialog)
@@ -188,7 +189,7 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "questnpc",
 		titleKey = "window.questnpc.title",
-		size = Vector2.new(640, 560),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return QuestDialog(s, {
 				NpcId = dialogNpc,
@@ -212,7 +213,7 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "questboard",
 		titleKey = "window.questboard.title",
-		size = Vector2.new(640, 600), -- S99: the hunting contract over the tabs
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return QuestBoard(s, {
 				Tracked = QuestTrack.Tracked,

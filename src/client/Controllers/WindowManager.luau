@@ -12,6 +12,8 @@
 -- screen, a service and its backpack swap places from their title bars ("Plecak" / "◂ <service>",
 -- WindowRules.partner). A build function may return Components/Window's Parts (content, Footer, Scroll,
 -- HeaderAction) instead of its bare content.
+-- Owner 2026-12-07 ("NPC windows jump and keep changing size"): every NPC window (WindowRules.NPC) has one size
+-- (UI/NpcWindow) and on desktop opens at one place (WindowFrame.npcPlace), with or without the backpack beside it.
 -- Hotkeys only work while enabled (ScreenController enables them in the "playing" phase).
 -- S23: `overlay` windows (the dev panel) neither close other windows nor get closed by them; on desktop they
 -- open at the right edge. Esc closes the normal windows first and overlays last. Overlay hotkeys win over
@@ -238,6 +240,14 @@ local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	return Vector2.new(left.x, left.y), Vector2.new(right.x, right.y)
 end
 
+-- Owner 2026-12-07: the desktop offset of every NPC window (Logic/WindowFrame.npcPlace), the service's side of the pair.
+local function npcOffset(): Vector2
+	local inventory = defs[INVENTORY]
+	local bag = if inventory then inventory.size else Vector2.zero
+	local place = WindowFrame.npcPlace({ w = bag.X, h = bag.Y })
+	return Vector2.new(place.x, place.y)
+end
+
 local function topService(): string?
 	for i = #rules.open, 1, -1 do
 		local id = rules.open[i]
@@ -288,6 +298,10 @@ function WindowManager.Open(id: string)
 				backpack.place:set(invOffset)
 			end
 			offset = serviceOffset
+		elseif desktop and WindowRules.isNpc(openId) then
+			-- Owner 2026-12-07 ("NPC windows jump"): the NPC windows without the backpack (the dialogue, a quest page,
+			-- the vault) stand where a service does next to it, so going between them never moves the frame.
+			offset = npcOffset()
 		elseif desktop and openId == INVENTORY then
 			-- Next to the service opening with it, else next to the open one, which steps aside to make room.
 			local service: string? = nil

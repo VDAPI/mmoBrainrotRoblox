@@ -17,6 +17,7 @@ local DepositWindow = require(script.Parent.Parent.UI.Screens.DepositWindow)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local PortalShopWindow = require(script.Parent.Parent.UI.Screens.PortalShopWindow)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -387,7 +388,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "npc",
 		titleKey = "window.npc.title",
-		size = Vector2.new(580, 520),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return NpcDialog(s, {
 				NpcId = NpcController.Current,
@@ -416,7 +417,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "shop",
 		titleKey = "window.shop.title",
-		size = Vector2.new(720, 640),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return ShopWindow(s, {
 				NpcId = NpcController.Current,
@@ -428,7 +429,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "deposit",
 		titleKey = "window.deposit.title",
-		size = Vector2.new(900, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return DepositWindow(s)
 		end,
@@ -436,7 +437,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "blacksmith",
 		titleKey = "window.blacksmith.title",
-		size = Vector2.new(860, 660),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return BlacksmithWindow(s, {
 				UpgradeTarget = NpcController.UpgradeTarget,
@@ -451,7 +452,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "backpacks",
 		titleKey = "window.backpacks.title",
-		size = Vector2.new(640, 640),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return BackpackShop(s, NpcController.Current)
 		end,
@@ -459,7 +460,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "alchemy",
 		titleKey = "window.alchemy.title",
-		size = Vector2.new(1000, 680),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return AlchemyWindow(s, { NpcId = NpcController.Current })
 		end,
@@ -468,7 +469,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "huntshop",
 		titleKey = "huntshop.title",
-		size = Vector2.new(720, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return HuntShopWindow(s, { NpcId = NpcController.Current, ShowModal = WindowManager.ShowModal })
 		end,
@@ -477,7 +478,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "wanderer",
 		titleKey = "wanderer.title",
-		size = Vector2.new(720, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return WanderingMerchantWindow(s, { NpcId = NpcController.Current, ShowModal = WindowManager.ShowModal })
 		end,
@@ -486,7 +487,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "portalshop",
 		titleKey = "portalshop.title",
-		size = Vector2.new(720, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return PortalShopWindow(s, { NpcId = NpcController.Current, ShowModal = WindowManager.ShowModal })
 		end,
@@ -494,7 +495,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "unbind",
 		titleKey = "window.unbind.title",
-		size = Vector2.new(520, 420),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = UnbindPicker,
 	})
 end

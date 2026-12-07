@@ -22,6 +22,7 @@ local ArenaPanel = require(script.Parent.Parent.UI.Screens.Hud.ArenaPanel)
 local ArenaTeams = require(script.Parent.Parent.UI.Screens.Hud.ArenaTeams)
 local ArenaWindow = require(script.Parent.Parent.UI.Screens.ArenaWindow)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -267,7 +268,7 @@ function ArenaController.Init(registry)
 	WindowManager.Register({
 		id = "arena",
 		titleKey = "window.arena.title",
-		size = Vector2.new(940, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		hotkey = Enum.KeyCode.U, -- a fallback: WindowManager follows the win_arena action
 		build = function(s: any)
 			pollWhileOpen()

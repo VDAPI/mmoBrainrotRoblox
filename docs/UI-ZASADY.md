@@ -181,6 +181,11 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   najmniej 8 pod paskiem i co najmniej 80 px na ekranie.
 - Usługa i plecak: na PC stoją obok siebie. Na dotyku (telefon i tablet) usługa ma w nagłówku przycisk „Plecak”, a
   plecak przycisk „◂ <usługa>”.
+- Okna NPC (właściciel 2026-12-07: „skaczą przy zmianach okien i ciągle zmieniają wielkość”): każde okno z listy
+  `WindowRules.NPC` (rozmowa, quest, tablica, sklepy, kowal, alchemik, skrytka, poczta, aukcja, stajnia, arena,
+  fryzjer, ...) ma jeden rozmiar `WindowFrame.NPC` (1080×700, w kontrolerze `size = NpcWindow.SIZE`) i na PC jedno
+  miejsce `WindowFrame.npcPlace` (miejsce usługi obok plecaka, także bez plecaka). Zmiana okna, zakładki ani strony nie
+  rusza ramki; treść, która się nie mieści, przewija się w niej. Nowe okno NPC: dopisz id do `WindowRules.NPC`.
 - Treść:
   - odstęp od brzegu 22 na PC, 14 na telefonie;
   - 8 między elementami, 14 między sekcjami;

@@ -39,19 +39,19 @@ local WindowFrame = require("../src/shared/Logic/WindowFrame")
 type Rect = GearLayout.Rect
 type Size = GearLayout.Size
 
--- The registered sizes (ScreenController, NpcController, MarketController, PremiumController, SocialController).
+-- The registered sizes (the NPC windows: UI/NpcWindow = WindowFrame.NPC, owner 2026-12-07) (ScreenController, NpcController, MarketController, PremiumController, SocialController).
 local WINDOWS: { [string]: Size } = {
 	character = { w = 1240, h = 720 },
 	inventory = { w = 560, h = 640 },
 	skills = { w = 920, h = 640 },
-	blacksmith = { w = 860, h = 660 },
-	auction = { w = 1080, h = 700 },
-	alchemy = { w = 1000, h = 680 },
-	look = { w = 820, h = 600 },
-	backpacks = { w = 640, h = 640 },
+	blacksmith = WindowFrame.NPC,
+	auction = WindowFrame.NPC,
+	alchemy = WindowFrame.NPC,
+	look = WindowFrame.NPC,
+	backpacks = WindowFrame.NPC,
 	trade = { w = 640, h = 520 },
 	wardrobe = { w = 980, h = 640 },
-	shop = { w = 720, h = 640 },
+	shop = WindowFrame.NPC,
 }
 
 -- Each case: the window's content area as the view gets it (`tabs`: under the window's own tab strip).

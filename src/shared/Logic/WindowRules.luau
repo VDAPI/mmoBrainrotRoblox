@@ -34,6 +34,30 @@ WindowRules.SERVICES = {
 	mail = true,
 } :: { [string]: boolean }
 
+-- Owner 2026-12-07 ("NPC windows jump and keep changing size"): the windows of an NPC. All have one size
+-- (Logic/WindowFrame.NPC, UI/NpcWindow) and on PC one place (WindowFrame.npcPlace); tests/uiframe.spec holds every id
+-- here to it.
+WindowRules.NPC = table.freeze({
+	npc = true, -- the dialogue
+	questnpc = true, -- a quest's offer and hand-in
+	questboard = true, -- the notice board
+	shop = true,
+	deposit = true,
+	blacksmith = true,
+	backpacks = true,
+	alchemy = true,
+	unbind = true,
+	huntshop = true,
+	wanderer = true,
+	portalshop = true,
+	guildfound = true,
+	auction = true,
+	mail = true,
+	mounts = true, -- the stablemaster (J opens it anywhere, same frame)
+	arena = true, -- the Arena Master (U opens it anywhere, same frame)
+	look = true, -- the barber (the wardrobe opens it anywhere, same frame)
+}) :: { [string]: boolean }
+
 -- Services WITHOUT the companion backpack: the vault window has its own backpack grid next to the vault.
 WindowRules.OWN_BACKPACK = {
 	deposit = true,
@@ -65,6 +89,10 @@ end
 
 function WindowRules.isService(id: string): boolean
 	return WindowRules.SERVICES[id] == true
+end
+
+function WindowRules.isNpc(id: string): boolean
+	return WindowRules.NPC[id] == true
 end
 
 function WindowRules.bringsBackpack(id: string): boolean

@@ -15710,3 +15710,14 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Data/GatherLooks` (nowy: wygląd każdego rodzaju), `Logic/GatherLayout` (nowy: układ części),
   `Services/GatherService` (budowa modelu z układu), `tools/balance_reasons.luau` (`Data/GatherLooks` w NOT_BALANCE),
   `tests/gatherlayout.spec.luau`.
+
+## Poprawki właściciela 2026-12-07 (okna NPC: stały rozmiar i miejsce)
+
+- Rozmowa, strona questu, tablica ogłoszeń, sklepy (kupiec, plecaki, Łowczy, wędrowny kupiec, Mistrz Portali),
+  kowal, odwiązanie, alchemik, skrytka, poczta, aukcja, zakładanie gildii, stajnia, arena i fryzjer mają jeden rozmiar
+  1080×700 (wcześniej od 520×420 do 1080×700) i na PC otwierają się w jednym miejscu: tam, gdzie usługa stoi obok
+  plecaka. Przejście rozmowa → sklep → quest → z powrotem nie przesuwa ani nie zmienia ramki; zakładki nigdy jej nie
+  zmieniały. Treść tych okien już przewija się w ScrollingFrame, większa ramka daje jej więcej miejsca.
+- **Pliki:** `Logic/WindowFrame` (`NPC`, `npcPlace`), `Logic/WindowRules` (`NPC`, `isNpc`), `UI/NpcWindow` (nowy),
+  `Controllers/WindowManager` (miejsce okien NPC), kontrolery Npc, Quest, Guild, Market, Mount, Arena, Premium
+  (`size = NpcWindow.SIZE`), `tests/uiframe.spec`, `tests/worldlayout.spec`, `tests/gearlayout.spec`, `docs/UI-ZASADY.md` §7.

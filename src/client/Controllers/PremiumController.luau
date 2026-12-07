@@ -16,6 +16,7 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 
 local LookWindow = require(script.Parent.Parent.UI.Screens.LookWindow)
 
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local PremiumConfirm = require(script.Parent.Parent.UI.PremiumConfirm)
 local PremiumShop = require(script.Parent.Parent.UI.Screens.PremiumShop)
 local VipWindow = require(script.Parent.Parent.UI.Screens.VipWindow)
@@ -118,7 +119,7 @@ function PremiumController.Init(registry)
 	WindowManager.Register({
 		id = "look",
 		titleKey = "window.look.title",
-		size = Vector2.new(820, 600),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return LookWindow(s)
 		end,

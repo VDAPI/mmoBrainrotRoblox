@@ -91,7 +91,8 @@ local function screens(): { Screen }
 	return out
 end
 
--- The registered size of a window id (the first `id = "<id>",` followed by its `size = Vector2.new(W, H)`).
+-- The registered size of a window id (the first `id = "<id>",` followed by its `size = Vector2.new(W, H)` or
+-- `size = NpcWindow.SIZE`).
 local function windowSize(id: string): Size
 	local function walk(dir: string): Size?
 		local names = fs.readDir(dir)
@@ -108,6 +109,10 @@ local function windowSize(id: string): Size
 				for line in string.gmatch(fs.readFile(path), "[^\n]+") do
 					current = string.match(line, '^%s*id = "([%w_]+)",') or current
 					local w, h = string.match(line, "^%s*size = Vector2%.new%((%d+), (%d+)%)")
+					-- owner 2026-12-07: the NPC windows' one size (UI/NpcWindow = Logic/WindowFrame.NPC)
+					if string.match(line, "^%s*size = NpcWindow%.SIZE,") then
+						w, h = tostring(WindowFrame.NPC.w), tostring(WindowFrame.NPC.h)
+					end
 					if w and h then
 						if current == id then
 							return { w = assert(tonumber(w)), h = assert(tonumber(h)) }

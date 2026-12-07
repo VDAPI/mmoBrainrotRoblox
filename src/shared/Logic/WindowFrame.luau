@@ -40,6 +40,14 @@ WindowFrame.TOP_GAP = 8
 -- WindowManager: a service and its companion backpack stand this far apart.
 WindowFrame.PAIR_GAP = 12
 
+-- Owner 2026-12-07 ("NPC windows jump and keep changing size when the windows change; they may be fairly large, and
+-- scroll when there is no room"): every window of an NPC (WindowRules.NPC: the dialogue, quests, shops, forge,
+-- alchemist, vault, stables, arena, ...) has this one size, the largest NPC window's (the auction's), and on PC stands
+-- in one place, `npcPlace`: the service's side of the pair with the companion backpack, so going from the dialogue to
+-- a shop, a tab or a quest page never moves or resizes the frame. Its content scrolls inside it. On a touch screen
+-- every window covers the screen anyway.
+WindowFrame.NPC = table.freeze({ w = 1080, h = 700 })
+
 local function box(left: number, top: number, w: number, h: number): Rect
 	return { left = left, top = top, right = left + w, bottom = top + h }
 end
@@ -104,6 +112,13 @@ end
 function WindowFrame.pair(service: Size, backpack: Size): (Point, Point)
 	local half = (backpack.w + service.w + WindowFrame.PAIR_GAP) / 2
 	return { x = -half + backpack.w / 2, y = 0 }, { x = half - service.w / 2, y = 0 }
+end
+
+-- Owner 2026-12-07: the PC offset of every NPC window (WindowFrame.NPC): where a service stands next to the companion
+-- `backpack`, also for the NPC windows that bring none (the dialogue, a quest page), so the frame stays put.
+function WindowFrame.npcPlace(backpack: Size): Point
+	local _, service = WindowFrame.pair(WindowFrame.NPC, backpack)
+	return service
 end
 
 -- UI package C: the part of a window's content above its pinned footer (Components/Window's Footer), FOOTER_GAP over

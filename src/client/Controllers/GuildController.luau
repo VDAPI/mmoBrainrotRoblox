@@ -13,6 +13,7 @@ local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildFound = require(script.Parent.Parent.UI.Screens.GuildFound)
 local GuildWindow = require(script.Parent.Parent.UI.Screens.GuildWindow)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -100,7 +101,7 @@ function GuildController.Init(registry)
 	WindowManager.Register({
 		id = "guildfound",
 		titleKey = "window.guildfound.title",
-		size = Vector2.new(600, 560),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s, close)
 			return GuildFound(s, function()
 				close()

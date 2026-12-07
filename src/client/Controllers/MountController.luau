@@ -16,6 +16,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local MountWindow = require(script.Parent.Parent.UI.Screens.MountWindow)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
@@ -117,7 +118,7 @@ function MountController.Init(registry)
 	WindowManager.Register({
 		id = "mounts",
 		titleKey = "window.mounts.title",
-		size = Vector2.new(900, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		hotkey = Enum.KeyCode.J,
 		enabled = function(): boolean
 			return Fusion.peek(MountController.Access)

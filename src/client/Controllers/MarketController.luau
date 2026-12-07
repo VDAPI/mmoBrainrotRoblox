@@ -11,6 +11,7 @@ local AuctionWindow = require(script.Parent.Parent.UI.Screens.AuctionWindow)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MailCompose = require(script.Parent.Parent.UI.Screens.MailCompose)
 local MailWindow = require(script.Parent.Parent.UI.Screens.MailWindow)
+local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 
 local MarketController = {
@@ -47,7 +48,7 @@ function MarketController.Init(registry)
 	WindowManager.Register({
 		id = "auction",
 		titleKey = "window.auction.title",
-		size = Vector2.new(1080, 700),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return AuctionWindow(s, { ShowModal = WindowManager.ShowModal, Tab = auctionTab })
 		end,
@@ -55,7 +56,7 @@ function MarketController.Init(registry)
 	WindowManager.Register({
 		id = "mail",
 		titleKey = "window.mail.title",
-		size = Vector2.new(900, 620),
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
 		build = function(s)
 			return MailWindow(s, {
 				ResolveArgs = NotificationController.ResolveArgs,
