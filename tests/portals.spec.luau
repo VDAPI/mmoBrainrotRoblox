@@ -581,7 +581,7 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 		-- between the stele and the arch ("a gate with no teleport in it, the field weirdly in between")
 		local lo, hi = { -8, -1.5, -10.45 }, { 8, 16.5, 10.45 }
 		local entry = Portals.MODEL_OPENING.common_portal_02
-		expect(entry ~= nil and entry.turn == false and entry.scan == true).toBe(true)
+		expect(entry ~= nil and entry.turn == false and entry.scan == false).toBe(true)
 		local fit = ArchFit.fit(lo, hi, "common_portal_02")
 		expect(fit.turn).toBe(false)
 		expect(fit.scale).toBe(1)
@@ -590,10 +590,10 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 		local back = Portals.ARCH.model.d / 2
 		expect(math.abs(fit.shift - (back - hi[3])) < 1e-6 and fit.shift < 0).toBe(true)
 		local front = lo[3] + fit.shift
-		-- the fallback field (the rays found no opening): in the arch, over the slab, under the arch's top, inside the
-		-- box across, never back in the gap before the stele
+		-- owner 2026-12-07: the field on the stele's dark door at the shrine's back (its face 18.4 studs behind the
+		-- shrine's front at 18 studs), over the slab, under the door's round top, inside the box across
 		local f = fit.field
-		expect(f.z > front and f.z < front + 6.7).toBe(true)
+		expect(f.z > front + 17.5 and f.z < front + 18.6).toBe(true)
 		expect(f.y - f.h / 2 >= lo[2] + 3.78 + 0.2).toBe(true)
 		expect(f.y + f.h / 2 <= hi[2] - 1).toBe(true)
 		expect(f.x - f.w / 2 >= lo[1] and f.x + f.w / 2 <= hi[1]).toBe(true)

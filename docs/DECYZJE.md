@@ -6204,3 +6204,8 @@
 - 2026-12-07: nowe opcje rysowane z części (`Data/FaceParts`): 7 bród, ozdoba głowy (nowe pole `detail`, 7 + brak; ozdoby „na czubku” znikają pod kapturem), 4 malunki bez obrazków; +2 naturalne i +2 płatne fantastyczne odcienie skóry. Twarz bez głowy dynamicznej bierze głowę domyślnej twarzy (nowa twarz = wpis w `FACES` + `BodyLooks.blockFaces` + Locale).
 
 - 2026-12-07 (promo): kody TIKTOK i DISCORD (300 zł, blessing_fortune_1, 5 mikstur); `Analytics.custom` ma opcjonalne pole CustomField01, RedeemCode loguje nazwę kodu, żeby Creator Hub pokazywał wejścia z każdego kanału.
+
+## 2026-12-07 (stroje do sklepu, brama miasta)
+- Właściciel: „im więcej strojów do kupienia, tym lepiej”. 8 nowych zestawów Blender (`tools/kits/kit_warrior_knight`, `_berserk`, `kit_cleric_oracle`, `_warden`, `kit_hunter_ranger`, `_scout`, `kit_mage_warlock`, `_druid`), po 2 stroje sklepowe na zestaw (16, 650–1200 odłamków, w puli oferty tygodnia); klasa ma teraz 7 strojów sklepowych + 2 z gry.
+- Brama miasta (Play 2026-12-07: okrągłe pole i jego światło wisiały 7 kratek w głębi 12-kratkowego przejścia): pole i światło stoją kratkę za wewnętrznym wylotem przejścia (`TownGen/Structures.gatehouse`, `fieldZ`).
+- Kapliczka-portal na mapach (common_portal_02; właściciel 2026-12-07, karta „Kapliczka na mapie do miasta”, szósta poprawka): portalem jest ciemne łukowe drzwi na steli z tyłu, nie kamienny łuk z przodu. Pole i światło stoją 0,15 przed licem steli (zmierzone na siatce EditableMesh), bez promieni (`MODEL_OPENING.scan = false`).

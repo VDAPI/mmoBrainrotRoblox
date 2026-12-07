@@ -682,6 +682,22 @@ local OUTFIT_KITS: { [string]: string } = {
 	outfit_mage_ember = "kit_mage_arcane",
 	outfit_mage_frostweave = "kit_mage_arcane",
 	outfit_mage_ashen = "kit_mage_arcane",
+	outfit_warrior_knight = "kit_warrior_knight",
+	outfit_warrior_bannerlord = "kit_warrior_knight",
+	outfit_warrior_berserk = "kit_warrior_berserk",
+	outfit_warrior_frostborn = "kit_warrior_berserk",
+	outfit_cleric_oracle = "kit_cleric_oracle",
+	outfit_cleric_starseer = "kit_cleric_oracle",
+	outfit_cleric_warden = "kit_cleric_warden",
+	outfit_cleric_dawnguard = "kit_cleric_warden",
+	outfit_hunter_ranger = "kit_hunter_ranger",
+	outfit_hunter_greenwarden = "kit_hunter_ranger",
+	outfit_hunter_scout = "kit_hunter_scout",
+	outfit_hunter_dunerunner = "kit_hunter_scout",
+	outfit_mage_warlock = "kit_mage_warlock",
+	outfit_mage_voidcaller = "kit_mage_warlock",
+	outfit_mage_druid = "kit_mage_druid",
+	outfit_mage_autumn = "kit_mage_druid",
 }
 
 local function classOutfit(
@@ -992,6 +1008,202 @@ classOutfit("outfit_mage_ashen", "Mage", 0, "♨", {
 	wear("belt_book", "leather"),
 	wear("shoulder_mantle", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
+
+-- Owner 2026-12-07 ("the more outfits to buy the better"): two shop outfits per new Blender kit (tools/kits), 4 per class.
+classOutfit("outfit_warrior_knight", "Warrior", 800, "⛨", {
+	main = "#B9BEC6",
+	second = "#7A1E22",
+	trim = "#C9A45C",
+	leather = "#4A3020",
+	metal = "#B4BCC6",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("tabard", "main"),
+	wear("cape", "second"),
+})
+classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "⛨", {
+	main = "#1E2E5A",
+	second = "#D8C080",
+	trim = "#E0C060",
+	leather = "#3A2A1E",
+	metal = "#C8CCD2",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("tabard", "main"),
+	wear("cape", "second"),
+})
+classOutfit("outfit_warrior_berserk", "Warrior", 650, "⚔", {
+	main = "#5A4632",
+	second = "#3A2A1E",
+	trim = "#8A3A22",
+	leather = "#6B4A2B",
+	metal = "#8A8C90",
+}, {
+	wear("chain_mail", "metal"),
+	wear("fur_collar", "leather"),
+	wear("belt", "leather"),
+	wear("bracers", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_warrior_frostborn", "Warrior", 1000, "❄", {
+	main = "#5E6E7E",
+	second = "#2A3A4A",
+	trim = "#9EC8E8",
+	leather = "#4A3A2E",
+	metal = "#A8B6C4",
+}, {
+	wear("chain_mail", "metal"),
+	wear("fur_collar", "leather"),
+	wear("belt", "leather"),
+	wear("bracers", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_cleric_oracle", "Cleric", 750, "◉", {
+	main = "#E6E0D2",
+	second = "#4A5A8A",
+	trim = "#C9A45C",
+	leather = "#6B4A2B",
+	metal = "#C9A45C",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_cleric_starseer", "Cleric", 1100, "✦", {
+	main = "#22264A",
+	second = "#5A4A8A",
+	trim = "#D8C27A",
+	leather = "#3A2A1E",
+	metal = "#D8C27A",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_cleric_warden", "Cleric", 850, "⛨", {
+	main = "#D8D2C4",
+	second = "#3E5A7A",
+	trim = "#C9A45C",
+	leather = "#5A4030",
+	metal = "#C2C8CE",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "✦", {
+	main = "#F0E6D0",
+	second = "#B07A2A",
+	trim = "#F2C860",
+	leather = "#6B4A2B",
+	metal = "#E2C47A",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_hunter_ranger", "Hunter", 700, "➶", {
+	main = "#4A5A3A",
+	second = "#2E3E26",
+	trim = "#C9A45C",
+	leather = "#5A4028",
+	metal = "#7A7468",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("cape", "main"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_hunter_greenwarden", "Hunter", 1000, "❦", {
+	main = "#2E4A2A",
+	second = "#3E5A2E",
+	trim = "#B8D27A",
+	leather = "#4A3424",
+	metal = "#6A7A5A",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("cape", "main"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_hunter_scout", "Hunter", 650, "➶", {
+	main = "#6B5A44",
+	second = "#3A4A5A",
+	trim = "#B0503A",
+	leather = "#5A4030",
+	metal = "#7A7A80",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("cape", "main"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_hunter_dunerunner", "Hunter", 1000, "☼", {
+	main = "#C8A878",
+	second = "#8A5A2E",
+	trim = "#3A7A8A",
+	leather = "#7A5A3A",
+	metal = "#B89A6A",
+}, {
+	wear("leather_vest", "leather"),
+	wear("hood", "main"),
+	wear("cape", "main"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+})
+classOutfit("outfit_mage_warlock", "Mage", 900, "✶", {
+	main = "#2A1E2E",
+	second = "#141018",
+	trim = "#8A4AC8",
+	leather = "#2A1E1A",
+	metal = "#4A4450",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_mage_voidcaller", "Mage", 1200, "✶", {
+	main = "#141A2A",
+	second = "#0A0E18",
+	trim = "#3AC8C0",
+	leather = "#1E1A22",
+	metal = "#3A4250",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_mage_druid", "Mage", 700, "❦", {
+	main = "#4A5A34",
+	second = "#6B4A2B",
+	trim = "#6E9A3A",
+	leather = "#5A4028",
+	metal = "#7A6A4A",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
+classOutfit("outfit_mage_autumn", "Mage", 1000, "❦", {
+	main = "#7A3A1E",
+	second = "#5A3A22",
+	trim = "#D88A2A",
+	leather = "#4A2E1E",
+	metal = "#8A6A3A",
+}, {
+	wear("robe_skirt", "main"),
+	wear("hood", "second"),
+	wear("sash", "trim"),
+})
 
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.

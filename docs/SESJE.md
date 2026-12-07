@@ -15950,3 +15950,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Creator`, `LookWindow`, `Wardrobe`, Locale, `tools/balance_reasons.luau`, `docs/JAK-DODAC.md`.
 - **Niedokończone:** nowe twarze i fryzury czekają na sprawdzone id od prowadzącego; brody, ozdoby i malunki z części
   nieobejrzane w Studio (położenie na głowie klockowej).
+
+## 2026-12-07: stroje do sklepu z Blendera, pole bramy miasta
+- Blender (`stroje_klas.blend`, bloki `varkit.py`, `vkshapes.py`, `*_add`): 8 zestawów z wariantów bazowych (zamiana prefiksu, usunięcie, nowe części: surkot, futrzana narzuta, pelerynka z falbaną, skrzydlate naramienniki i latarnia, długi płaszcz z kapturem, półpeleryna, rogi i postrzępiona peleryna, płaszcz z liści). GLB w `Downloads\do_wgrania\stroje`.
+- Kod: `tools/kits/*.json` → `Data/ClassKitPieces` (gen_kits.py), `ClassKits.SWAY` (KNIGHT_F, ORACLE_F i wpisy nowych części), `Cosmetics` 16 strojów + `OUTFIT_KITS`, nazwy PL/EN, wiki przeliczona.
+- Brama miasta: `Logic/TownGen/Structures.luau` (pole przy wewnętrznym wylocie).
+- Kapliczka-portal: `Data/Portals.MODEL_OPENING.common_portal_02` na drzwi steli (pomiar siatki w Studio, podgląd w Edit), `tests/portals.spec`.

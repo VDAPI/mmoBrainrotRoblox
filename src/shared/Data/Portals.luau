@@ -206,9 +206,23 @@ local ARCH = table.freeze({
 --   the server's rays found on 2026-10-31 (3.75 studs left of the box's centre to 8.5 right, turned) was the gap
 --   between the stele and the arch. It stands as made now, 2.2 studs forward; the fallback field is a guess at the
 --   arch's opening (about 8.6 wide, from the slab to 14.7 over the foot) for when the rays find none.
+--   Owner 2026-12-07 (Play, card "Kapliczka na mapie do miasta": the light and the portal still in the wrong place,
+--   the sixth time): the shrine's portal is the dark arched door on its stele, not the rune arch in front of it (one
+--   walks up the steps, through the arch, to the door). Measured on the mesh (EditableMesh, 0.5-stud voxels): the
+--   stele's flat face 9.0 studs behind the mesh's middle at its 20-stud size, 7 wide (centre 0.25 left), from 4.5 over
+--   the foot to its round top at 16. The field (no rays) stands 0.15 before that face at 18 studs: 6.7 x 10.4 (the
+--   veil 6 x 9.8 under the round top), its bottom 4.05 over the foot.
 export type Opening = { turn: boolean, scan: boolean, x: number, foot: number, w: number, h: number, z: number }
 local MODEL_OPENING: { [string]: Opening } = {
-	common_portal_02 = table.freeze({ turn = false, scan = true, x = 0, foot = 0.227, w = 0.556, h = 0.613, z = 0.16 }),
+	common_portal_02 = table.freeze({
+		turn = false,
+		scan = false,
+		x = -0.0125,
+		foot = 0.225,
+		w = 0.417,
+		h = 0.578,
+		z = 0.881,
+	}),
 }
 table.freeze(MODEL_OPENING)
 -- W31: what a frame round a cave mouth keeps free (tests/portals.spec "cave mouths"): the painted arch (`model` and a

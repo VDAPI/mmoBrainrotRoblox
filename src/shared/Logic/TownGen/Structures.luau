@@ -280,8 +280,11 @@ local function gatehouse(gate: any, ground: Ground): Build
 	for _, y in { arch - 0.8, arch + 1.6 } do
 		bp:box(pw - 1, 0.35, 0.35, 0, y, -depth / 2 + 1.2, o(Palette.metal[1]))
 	end
-	-- portal field fills the passage; collision off, clickable
-	bp:box(pw - 0.6, arch - floor - 0.4, 0.5, 0, floor + (arch - floor) / 2, -1, {
+	-- portal field fills the passage; collision off, clickable. Owner 2026-12-07 (Play: the round veil and its light
+	-- hung 7 studs deep in the 12-deep passage, half hidden by its walls from the city): it stands a stud inside the
+	-- passage's inner mouth, where the players come from, so the veil fills the doorway they see
+	local fieldZ = depth / 2 - 1
+	bp:box(pw - 0.6, arch - floor - 0.4, 0.5, 0, floor + (arch - floor) / 2, fieldZ, {
 		c = "#7A5CFF",
 		m = "Neon",
 		lod = "shell",
@@ -291,7 +294,7 @@ local function gatehouse(gate: any, ground: Ground): Build
 		tag = "portal",
 		jitter = 0,
 	})
-	bp:light(0, floor + 6, -1, "#8A6CFF", 22, 1.2, "portal")
+	bp:light(0, floor + 6, fieldZ, "#8A6CFF", 22, 1.2, "portal")
 	-- invisible barrier at the outer end of the passage: players never leave the city on foot (the field is the exit)
 	bp:box(pw, arch - floor + 6, 0.4, 0, floor + (arch - floor + 6) / 2, -depth / 2 + 0.6, {
 		c = "#000000",
