@@ -77,9 +77,16 @@ function Analytics.funnel(player: Player, funnel: string, sessionId: string, ste
 	end)
 end
 
-function Analytics.custom(player: Player, name: string, value: number?)
+function Analytics.custom(player: Player, name: string, value: number?, field: string?)
 	call(function()
-		service:LogCustomEvent(player, name, value or 1)
+		if field then
+			-- CustomField01 splits the event per value in the Creator Hub dashboard (e.g. per reward code).
+			service:LogCustomEvent(player, name, value or 1, {
+				[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = field,
+			})
+		else
+			service:LogCustomEvent(player, name, value or 1)
+		end
 	end)
 end
 

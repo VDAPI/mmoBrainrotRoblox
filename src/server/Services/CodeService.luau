@@ -72,7 +72,7 @@ local function redeem(player: Player, text: string): (boolean, string?)
 		end)
 		Analytics.shards(player, def.shards :: number, total, "code")
 	end
-	Analytics.custom(player, "RedeemCode", nil)
+	Analytics.custom(player, "RedeemCode", nil, def.code)
 	DataService.Save(player)
 	busy[player] = nil
 	MailService.Refresh(player)

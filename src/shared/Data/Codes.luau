@@ -15,6 +15,17 @@ local list: { CodeDef } = {
 	{ code = "VAELTHORN", gold = 500, items = { { id = "potion_hp_1", n = 10 }, { id = "potion_mana_1", n = 5 } } },
 	{ code = "WITAJ", gold = 300, items = { { id = "potion_hp_1", n = 5 } } },
 	{ code = "WELCOME", gold = 300, items = { { id = "potion_hp_1", n = 5 } } },
+	-- Promo codes: one per channel, so Creator Hub (custom event RedeemCode, field = code) shows where players came from.
+	{
+		code = "TIKTOK",
+		gold = 300,
+		items = { { id = "blessing_fortune_1", n = 1 }, { id = "potion_hp_1", n = 5 } },
+	},
+	{
+		code = "DISCORD",
+		gold = 300,
+		items = { { id = "blessing_fortune_1", n = 1 }, { id = "potion_hp_1", n = 5 } },
+	},
 }
 
 local byCode: { [string]: CodeDef } = {}
