@@ -171,10 +171,13 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 	end
 	local accessories = spec.accessories
 	if spec.kit and spec.kitDrop and AvatarBuild.hasKit(spec.kit) then
-		-- owner 2026-12-07: the Blender kit replaces the garments' catalog pieces (the hair stays)
+		-- owner 2026-12-07: the Blender kit replaces the garments' catalog pieces; the hair stays, unless the kit wears
+		-- a piece on the head (the NPC kits' hats and hoods, ClassKit.coversHair)
+		local hairId = if spec.hair and ClassKit.coversHair(spec.kit) then spec.hair.catalog else 0
 		local kept = {}
 		for _, piece in accessories do
-			if not spec.kitDrop[piece.id] then
+			local hair = hairId ~= 0 and piece.id == hairId and piece.type == "Hair"
+			if not spec.kitDrop[piece.id] and not hair then
 				table.insert(kept, piece)
 			end
 		end
@@ -1127,11 +1130,6 @@ local function kitTemplate(kit: string): Instance?
 	return folder and folder:FindFirstChild(kit)
 end
 
--- Whether the model of `kit` is in the place (ReplicatedStorage.Assets.ClassLooks.<kit>).
-function AvatarBuild.hasKit(kit: string): boolean
-	return kitTemplate(kit) ~= nil
-end
-
 local function marker(model: Instance, suffix: string): BasePart?
 	for _, item in model:GetDescendants() do
 		local name = string.gsub(item.Name, "%.%d+$", "")
@@ -1140,6 +1138,16 @@ local function marker(model: Instance, suffix: string): BasePart?
 		end
 	end
 	return nil
+end
+
+-- Whether the model of `kit` is in the place (ReplicatedStorage.Assets.ClassLooks.<kit>) with its three markers, so
+-- placeKit wears it (owner 2026-12-07, NPC kits: the description drops the hair under a head kit only then).
+function AvatarBuild.hasKit(kit: string): boolean
+	local template = kitTemplate(kit)
+	return template ~= nil
+		and marker(template, ClassKits.MARKERS.ref) ~= nil
+		and marker(template, ClassKits.MARKERS.up) ~= nil
+		and marker(template, ClassKits.MARKERS.fwd) ~= nil
 end
 
 local function vec(t: { number }): Vector3
@@ -1380,12 +1388,14 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	}
 	-- owner 2026-12-07: the outfit's Blender kit replaces its garments and their catalog pieces
 	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors)
+	local hatted = kitWorn and ClassKit.coversHair(spec.kit)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
-			local covered = kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true
+			local covered = (kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true)
+				or (hatted and item.type == "Hair")
 			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
@@ -1414,8 +1424,8 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		ctx.color = foot.Color:Lerp(Color3.new(), 0.45)
 		shoes(ctx)
 	end
-	-- (f) hairstyle
-	local hair = spec.hair
+	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair)
+	local hair = if hatted then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]

@@ -30,6 +30,22 @@ function ClassKit.known(kit: string?): boolean
 	return kit ~= nil and ClassKitPieces[kit] ~= nil
 end
 
+-- Owner 2026-12-07 (NPC kits): whether `kit` has a piece on the Head (a hat, a hood, a helmet): the hair is not worn
+-- under it once the kit's model is placed (Util/AvatarBuild); a beard stays.
+local headKits: { [string]: boolean } = {}
+for kit, pieces in ClassKitPieces do
+	for _, piece in pieces do
+		if piece.attach == "Head" then
+			headKits[kit] = true
+			break
+		end
+	end
+end
+
+function ClassKit.coversHair(kit: string?): boolean
+	return kit ~= nil and headKits[kit] == true
+end
+
 -- Role -> hex for an outfit's colours (missing outfit colours fall back to grey).
 function ClassKit.colors(colors: { [string]: string? }): { [string]: string }
 	local out: { [string]: string } = {}

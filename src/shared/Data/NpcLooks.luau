@@ -22,6 +22,7 @@ export type Npc = {
 	old: boolean?, -- grey or white hair
 	north: boolean?, -- fair or red hair (Frostpeak)
 	add: { Garment }?, -- garments over the role's
+	kit: string?, -- owner 2026-12-07: a Blender kit instead of the role's (NpcLooks.KITS)
 	-- fixed look fields (Data/ClassLooks ids: face, skin, hair, hairColor, beard, build), the rest is picked
 	look: { [string]: string }?,
 }
@@ -83,6 +84,31 @@ NpcLooks.outfits = table.freeze({
 NpcLooks.over = table.freeze({
 	guard = { { g = "helm_crest", catalog = 5858010220, role = "metal", type = "Hat" } }, -- Chainmail Hood
 } :: { [string]: { any } })
+
+-- Owner 2026-12-07 ("NPCs look unfinished, dress them like the players"): the Blender kit (Data/ClassKits,
+-- Data/ClassKitPieces) each role wears over its pair once the kit's model is in Assets.ClassLooks, the same way a
+-- player's outfit wears its kit (the catalog `over` helmet drops, the Shirt / Pants stay under it); an NPC may name its
+-- own (`kit`). A kit with a piece on the head hides the hair (Logic/ClassKit.coversHair). The owner's models
+-- (Assets.Npcs, USE_MODELS) are not touched: an NPC that stands as one keeps it.
+NpcLooks.KITS = table.freeze({
+	guard = "npc_guard",
+	soldier = "kit_warrior_mail",
+	knight = "kit_warrior",
+	merchant = "npc_merchant",
+	noble = "npc_noble",
+	priest = "kit_cleric",
+	monk = "npc_monk",
+	mage = "kit_mage",
+	scholar = "kit_mage_scholar",
+	smith = "npc_smith",
+	hunter = "kit_hunter",
+	scout = "kit_hunter_shadow",
+	worker = "npc_worker",
+	dress = "npc_dress",
+	witch = "npc_shaman",
+	shaman = "npc_shaman",
+	north = "kit_hunter_fur",
+} :: { [string]: string })
 
 NpcLooks.roles = table.freeze({
 	-- city watch: mail under the city's tabard, a crested helmet
@@ -231,6 +257,7 @@ local function npc(
 		old: boolean?,
 		north: boolean?,
 		add: { Garment }?,
+		kit: string?,
 		look: { [string]: string }?,
 	}?
 ): Npc
@@ -243,6 +270,7 @@ local function npc(
 		old = extra.old,
 		north = extra.north,
 		add = extra.add,
+		kit = extra.kit,
 		look = extra.look,
 	}
 end
@@ -258,7 +286,7 @@ NpcLooks.npcs = table.freeze({
 		{ add = { g("gauntlets", "metal") }, look = { beard = "beard_full", hair = "hair_shaved" } }
 	),
 	vendor_warrior = npc("knight", { look = { beard = "beard_short" } }),
-	vendor_cleric = npc("priest", F),
+	vendor_cleric = npc("priest", { female = true, kit = "kit_cleric_templar" }),
 	vendor_hunter = npc("hunter", { add = { g("cape", "second") } }),
 	vendor_mage = npc("mage", F),
 	fence = npc("merchant"),
@@ -266,7 +294,7 @@ NpcLooks.npcs = table.freeze({
 	merchant = npc("merchant", { look = { build = "build_strong" } }),
 	backpacker = npc("dress", { female = true, add = { g("belt_book", "leather") } }),
 	banker = npc("noble", { add = { g("spectacles", "metal") } }),
-	teacher = npc("mage", { old = true, look = { beard = "beard_long" } }),
+	teacher = npc("mage", { old = true, kit = "kit_mage_scholar", look = { beard = "beard_long" } }),
 	guildmaster = npc("noble", { look = { build = "build_strong", beard = "beard_short" } }),
 	auctioneer = npc("noble", F),
 	captain = npc("knight", { look = { beard = "beard_moustache" } }),
@@ -280,9 +308,12 @@ NpcLooks.npcs = table.freeze({
 	stablemaster = npc("worker", { add = { g("bracers", "leather") } }),
 	sergeant = npc("soldier", { look = { beard = "beard_moustache" } }),
 	barber = npc("merchant", { look = { beard = "beard_moustache", hair = "hair_slicked" } }),
-	arenamaster = npc("knight", { look = { beard = "beard_short" } }),
-	huntmaster = npc("hunter", { add = { g("cape", "second") } }),
-	portalmaster = npc("mage", { add = { g("glow_seams", "trim") }, look = { beard = "beard_goatee" } }),
+	arenamaster = npc("knight", { kit = "kit_warrior_dark", look = { beard = "beard_short" } }),
+	huntmaster = npc("hunter", { add = { g("cape", "second") }, kit = "kit_hunter_fur" }),
+	portalmaster = npc(
+		"mage",
+		{ add = { g("glow_seams", "trim") }, kit = "kit_mage_arcane", look = { beard = "beard_goatee" } }
+	),
 	wanderer = npc("merchant", { add = { g("cape", "main") }, look = { beard = "beard_short" } }),
 	-- regions: the scouts
 	scout_meadows = npc("scout", F),
@@ -307,16 +338,16 @@ NpcLooks.npcs = table.freeze({
 	herbalist_dobrawa = npc("shaman", { female = true, add = { g("belt_book", "leather") } }),
 	warden_zbyszko = npc("soldier", { add = { g("cape", "trim") } }),
 	ferryman_oldrzych = npc("worker", { old = true, add = { g("hood", "main") } }),
-	exorcist_kalina = npc("monk", F),
+	exorcist_kalina = npc("monk", { female = true, kit = "kit_cleric_templar" }),
 	mason_wojslaw = npc("smith"),
 	-- the Ashen Wastes
 	runesmith_brokk = npc("smith", { add = { g("glow_seams", "trim") }, look = { beard = "beard_long" } }),
 	shaman_ghasha = npc("shaman", F),
-	hermit_kaspar = npc("monk", { old = true }),
+	hermit_kaspar = npc("monk", { old = true, kit = "kit_cleric_pilgrim" }),
 	waterkeeper_orren = npc("worker"),
 	prospector_dragan = npc("worker", { add = { g("bracers", "leather") } }),
 	wyvernhunter_wieslawa = npc("hunter", F),
-	tombwarden_ezra = npc("soldier", { add = { g("hood", "second") } }),
+	tombwarden_ezra = npc("soldier", { add = { g("hood", "second") }, kit = "kit_warrior_dark" }),
 	wagoner_bogna = npc("worker", F),
 	-- Frostpeak
 	trapper_sigrun = npc("hunter", { female = true, north = true, add = { g("fur_collar", "second") } }),

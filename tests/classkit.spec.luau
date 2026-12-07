@@ -85,4 +85,19 @@ describe("class kits", function()
 		end
 		expect(count >= 20).toBe(true)
 	end)
+
+	it("a kit with a piece on the head covers the hair: the NPC hats and hoods, no class kit", function()
+		local npc = 0
+		for kit in ClassKitPieces do
+			if string.sub(kit, 1, 4) == "npc_" then
+				npc += 1
+				expect({ kit, ClassKit.coversHair(kit) }).toEqual({ kit, true })
+			elseif string.sub(kit, 1, 4) == "kit_" then
+				expect({ kit, ClassKit.coversHair(kit) }).toEqual({ kit, false })
+			end
+		end
+		expect(npc >= 8).toBe(true)
+		expect(ClassKit.coversHair(nil)).toBe(false)
+		expect(ClassKit.coversHair("kit_none")).toBe(false)
+	end)
 end)

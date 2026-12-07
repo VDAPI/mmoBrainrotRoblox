@@ -109,13 +109,24 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 	})
 end
 
--- The NPC's outfit: the role's garments and its own in the NPC's colours, nil without an entry.
+-- The Blender kit the NPC wears (its own, else its role's; Data/NpcLooks.KITS), nil without an entry.
+function NpcLook.kit(id: string): string?
+	local entry = NpcLook.entry(id)
+	if not entry then
+		return nil
+	end
+	return entry.kit or NpcLooks.KITS[entry.role]
+end
+
+-- The NPC's outfit: the role's garments and its own in the NPC's colours, and its kit (owner 2026-12-07: worn over
+-- them like a player's, Logic/CharacterLook.resolve), nil without an entry.
 function NpcLook.outfit(def: Def): ClassLooks.OutfitSpec?
 	local entry = NpcLook.entry(def.id)
 	local role = entry and NpcLooks.roles[entry.role]
 	if not entry or not role then
 		return nil
 	end
+	local kit = NpcLook.kit(def.id)
 	local sets = NpcLooks.outfits[entry.role]
 	if sets and #sets > 0 then
 		local set = sets[math.clamp(math.floor(NpcLook.roll(def.id, "outfit") * #sets) + 1, 1, #sets)]
@@ -136,6 +147,7 @@ function NpcLook.outfit(def: Def): ClassLooks.OutfitSpec?
 			garments = over,
 			shirt = set[1],
 			pants = set[2],
+			kit = kit,
 		}
 	end
 	local garments = table.clone(role.garments)
@@ -154,6 +166,7 @@ function NpcLook.outfit(def: Def): ClassLooks.OutfitSpec?
 		garments = garments,
 		shirt = 0,
 		pants = 0,
+		kit = kit,
 	}
 end
 

@@ -15860,3 +15860,21 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `UI/Components/Slider` (nowy), `UI/Components/LookPicker`, `Creator`, `LookWindow`, `CharacterService`,
   `CosmeticService`, `Net/Definitions` (`CreateCharacter`, `SetCharacterLook` + `body?`), lokalizacja,
   `tests/bodylooks.spec.luau`.
+## Poprawki właściciela 2026-12-07 (stroje NPC z Blendera)
+- Właściciel: „NPC wyglądają niedokończenie, ubierz ich jak graczy, bez podmiany modeli z Tripo”. Każda rola NPC nosi
+  zestaw z Blendera (`NpcLooks.KITS`): strażnik `npc_guard`, żołnierz `kit_warrior_mail`, rycerz `kit_warrior`, kupiec
+  `npc_merchant`, szlachcic `npc_noble`, kapłan `kit_cleric`, mnich `npc_monk`, mag `kit_mage`, uczony
+  `kit_mage_scholar`, kowal `npc_smith`, łowca `kit_hunter`, zwiadowca `kit_hunter_shadow`, robotnik `npc_worker`,
+  suknia `npc_dress`, wiedźma i szaman `npc_shaman`, północ `kit_hunter_fur`. Własne `kit` w `npcs`: arenamaster
+  i tombwarden_ezra `kit_warrior_dark`, portalmaster `kit_mage_arcane`, vendor_cleric i exorcist_kalina
+  `kit_cleric_templar`, teacher `kit_mage_scholar`, hermit_kaspar `kit_cleric_pilgrim`, huntmaster `kit_hunter_fur`.
+- `NpcLook.outfit` wkłada `kit` do stroju, więc `CharacterLook.resolve` robi to samo co u gracza: kolory ról z
+  main/second/trim/leather/metal NPC, katalogowy hełm `over` strażnika wypada (`kitDrop`), koszula i spodnie z
+  katalogu zostają pod zestawem (jak u gracza), proceduralne części i buty nie rysują się.
+- Włosy: `ClassKit.coversHair(kit)` (jakaś część na `Head`, liczone z `ClassKitPieces`); gdy taki zestaw jest
+  założony, `AvatarBuild` nie zakłada włosów (opis bez akcesorium Hair, podgląd i fryzura proceduralna pominięte).
+  Brody zostają. Bez modelu zestawu (lub bez znaczników) włosy są jak dotąd: `hasKit` sprawdza teraz też znaczniki.
+  Zestawy klas graczy nie mają części na głowie, więc u graczy nic się nie zmienia. Modele `Assets.Npcs` nietknięte.
+- **Pliki:** `Data/NpcLooks`, `Logic/NpcLook`, `Logic/ClassKit`, `Util/AvatarBuild`, `tests/npclook.spec.luau`,
+  `tests/classkit.spec.luau`.
+- **Niedokończone:** import modeli `npc_*` do `Assets.ClassLooks` w Studio (właściciel); do tego czasu NPC bez zmian.

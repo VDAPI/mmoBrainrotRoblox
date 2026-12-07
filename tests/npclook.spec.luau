@@ -3,6 +3,7 @@
 -- its own colours (Data/NpcLooks, Logic/NpcLook), within the piece budget, the same on every server.
 
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
+local ClassKit = require("../src/shared/Logic/ClassKit")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local NpcLook = require("../src/shared/Logic/NpcLook")
 local NpcLooks = require("../src/shared/Data/NpcLooks")
@@ -134,6 +135,30 @@ T.describe("NPC looks (W31)", function()
 		-- the helmet hides the hair
 		T.expect(guard.hair).toBe(nil)
 		T.expect(ClassLooks.BODY_ROLES.LeftLowerLeg).toBe("leather")
+	end)
+
+	T.it("wears a known Blender kit on every role and NPC, coloured in every kit role", function()
+		for role in NpcLooks.roles do
+			T.expect({ role, ClassKit.known(NpcLooks.KITS[role]) }).toEqual({ role, true })
+		end
+		for id, entry in NpcLooks.npcs do
+			if entry.kit then
+				T.expect({ id, ClassKit.known(entry.kit) }).toEqual({ id, true })
+			end
+		end
+		for _, def in figures() do
+			local spec = NpcLook.resolve(def)
+			local kit = spec and spec.kit
+			T.expect({ def.id, kit ~= nil, kit == NpcLook.kit(def.id) }).toEqual({ def.id, true, true })
+			for name, hex in (spec and spec.kitColors or {}) :: { [string]: string } do
+				T.expect({ def.id, name, string.match(hex, HEX) ~= nil }).toEqual({ def.id, name, true })
+			end
+			-- the role's catalog helmet goes under the kit
+			for _, item in (NpcLooks.over[(assert(NpcLook.entry(def.id))).role] or {}) :: { any } do
+				local dropped = spec ~= nil and spec.kitDrop ~= nil and spec.kitDrop[item.catalog] == true
+				T.expect({ def.id, dropped }).toEqual({ def.id, true })
+			end
+		end
 	end)
 end)
 
