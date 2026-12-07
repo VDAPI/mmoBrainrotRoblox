@@ -26,6 +26,12 @@
 -- guild's protection never are outside our own duel (DuelId) or arena match, whatever PvP flag or zone they show. A
 -- click or tap straight on such a teammate (or a fighter of our side in a match) selects them without attacking, even
 -- with an enemy drawn right next to them (the tank in front of the boss), and the hover outline shows that pick.
+-- Owner 2026-12-07 ("un-clicking the run to a monster does not work; it blocks on trees"): every end of the run (a click
+-- on the ground, Esc, Q, movement, the HUD pill's ✕) cancels the last MoveTo too (`Halt`: also once the movement keys
+-- are released, so the character never walks on to the old spot), and a click on the ground tells the guide's walk
+-- (`OnGroundClick`). While the run goes on, NavTarget.Approach names the enemy for the HUD pill (Hud/WalkPill). When
+-- something collides between the character and the enemy (Util/PathAgent.clear) the run follows a path round it, and a
+-- stalled run gets out of it (Logic/WalkStall: jump, new path, step aside, new path, give up with a short note).
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -36,17 +42,22 @@ local Workspace = game:GetService("Workspace")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Combat = require(ReplicatedStorage.Shared.Data.Combat)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
+local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
+local NavTarget = require(script.Parent.Parent.UI.NavTarget)
+local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
 
 local TargetController = {
 	Name = "TargetController",
@@ -79,6 +90,37 @@ local controls: any = nil
 local retaliating = false -- S134d: fighting back in place (no approach), also for the next attacker
 local serverDriven = false -- S134d: Auto Hunt picks the targets on the server
 local onManual: (() -> ())? = nil -- S134d: called when the player takes over during Auto Hunt
+-- Owner 2026-12-07: stopping and the path round obstacles
+local NAV = Config.Nav
+local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
+local haltArmed = false -- cancel the MoveTo again once the movement keys are released
+local groundListeners: { () -> () } = {}
+local detour: { NavPath.Point }? = nil -- path round an obstacle to the enemy
+local detourIndex = 2
+local detourFor: Vector3? = nil -- the spot the detour leads to
+local detourComputing = false
+local detourAt = -math.huge
+local detourToken = 0
+local detourVersion = 0
+local approachStall = WalkStall.new()
+local approachMoved = 0 -- studs walked by the run (progress of a run without a detour)
+local approachLast: Vector3? = nil
+local approachSideUntil = -math.huge
+local approachFlip = false
+
+-- Forgets the run's detour and stall watch (a new target, a new run, the end of a run).
+local function resetApproach()
+	detourToken += 1
+	detour = nil
+	detourFor = nil
+	detourComputing = false
+	detourAt = -math.huge
+	WalkStall.reset(approachStall)
+	approachMoved = 0
+	approachLast = nil
+	approachSideUntil = -math.huge
+	NavTarget.Approach:set(nil)
+end
 
 local function entityModel(instance: Instance?): Model?
 	local node = instance
@@ -229,7 +271,8 @@ end
 
 -- Selects `model` (highlight), sets the attack flags and, with `send`, tells the server.
 local function apply(model: Model?, engage: boolean, approach: boolean, send: boolean)
-	if Fusion.peek(TargetController.Target) ~= model then
+	local changed = Fusion.peek(TargetController.Target) ~= model
+	if changed then
 		TargetController.Target:set(model)
 		highlight.Adornee = model
 		highlight.Enabled = model ~= nil
@@ -240,8 +283,15 @@ local function apply(model: Model?, engage: boolean, approach: boolean, send: bo
 				else Theme.Brass.Bright
 		end
 	end
+	local wasApproaching = approaching
 	approaching = engage and approach
 	attacking = engage
+	if approaching ~= wasApproaching or changed then
+		resetApproach()
+	end
+	if wasApproaching and not approaching and not serverDriven then
+		TargetController.Halt()
+	end
 	if send then
 		-- Always resend: the server may have dropped the target (death, distance, a previous stop).
 		Net.Send("SetTarget", if model then model:GetAttribute("EntityId") else nil, engage)
@@ -324,9 +374,14 @@ function TargetController.Stop()
 		return
 	end
 	local model = Fusion.peek(TargetController.Target)
+	local wasApproaching = approaching
 	approaching = false
 	attacking = false
 	retaliating = false
+	resetApproach()
+	if wasApproaching then
+		TargetController.Halt()
+	end
 	Net.Send("SetTarget", if model then model:GetAttribute("EntityId") else nil, false)
 end
 
@@ -556,7 +611,13 @@ local function click(screenPosition: Vector2)
 	if model then
 		manualTakeover()
 		TargetController.SetTarget(model)
-	elseif Fusion.peek(TargetController.Target) then
+		return
+	end
+	-- Owner 2026-12-07: the ground ends the guide's walk and the run to the target (apply halts it)
+	for _, listener in groundListeners do
+		task.spawn(listener)
+	end
+	if Fusion.peek(TargetController.Target) then
 		TargetController.Clear()
 	end
 end
@@ -604,6 +665,22 @@ end
 -- Movement input of the player (WASD / joystick), also read by the guide's walk (S25).
 function TargetController.MoveInput(): Vector3
 	return moveInput()
+end
+
+-- Owner 2026-12-07: cancels the character's MoveTo (the end of the guide's walk or of the run to a target). While the
+-- movement keys are held it is cancelled again on their release, so the character does not walk on to the old spot.
+function TargetController.Halt()
+	local humanoid = myHumanoid()
+	local root = myRoot()
+	if humanoid and root then
+		humanoid:MoveTo(root.Position)
+	end
+	haltArmed = moveInput().Magnitude > 0.1
+end
+
+-- Owner 2026-12-07: `listener` runs on every click or tap on the ground (no enemy picked there).
+function TargetController.OnGroundClick(listener: () -> ())
+	table.insert(groundListeners, listener)
 end
 
 -- Next target after the current one died: a monster fighting us, or (holding LMB) the one near the cursor.
@@ -664,6 +741,43 @@ local function retaliateStep()
 	end
 end
 
+local function flat(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- Owner 2026-12-07: a path round what stands between the character and `to` (at most once every
+-- Config.Nav.approachRepath seconds unless `now`); the run walks straight on meanwhile.
+local function requestDetour(from: Vector3, to: Vector3, force: boolean?)
+	if detourComputing or (not force and os.clock() - detourAt < NAV.approachRepath) then
+		return
+	end
+	detourComputing = true
+	detourAt = os.clock()
+	detourToken += 1
+	local mine = detourToken
+	task.spawn(function()
+		local found = PathAgent.compute(from, to)
+		if mine ~= detourToken then
+			return
+		end
+		detourComputing = false
+		detourFor = to
+		detour = found
+		detourIndex = 2
+		detourVersion += 1
+	end)
+end
+
+-- What the run to the target is called on the HUD pill.
+local function targetName(model: Model): string
+	local key = model:GetAttribute("NameKey")
+	if type(key) == "string" then
+		return Text.now(key)
+	end
+	local name = model:GetAttribute("CharName")
+	return if type(name) == "string" then name else model.Name
+end
+
 local function approachStep()
 	local target = Fusion.peek(TargetController.Target)
 	if not target then
@@ -684,11 +798,102 @@ local function approachStep()
 	local targetPosition = target:GetPivot().Position
 	local offset = flatOffset(root.Position, targetPosition)
 	local reach = attackRange() + radiusOf(target) - 1
-	if offset.Magnitude > reach then
-		-- Walk to a point just inside the reach, so a moving target is followed every step.
-		humanoid:MoveTo(targetPosition - offset.Unit * math.max(1, reach - 1.5))
-	elseif humanoid.MoveDirection.Magnitude > 0.1 then
-		humanoid:MoveTo(root.Position)
+	if offset.Magnitude <= reach then
+		NavTarget.Approach:set(nil)
+		WalkStall.reset(approachStall)
+		approachLast = nil
+		detour = nil
+		if humanoid.MoveDirection.Magnitude > 0.1 then
+			humanoid:MoveTo(root.Position)
+		end
+		return
+	end
+	NavTarget.Approach:set(targetName(target))
+	local now = os.clock()
+	if approachLast then
+		approachMoved += flat(root.Position, approachLast)
+	end
+	approachLast = root.Position
+	if now < approachSideUntil then
+		return -- stepping aside (stuck); a new path follows
+	end
+	-- Walk to a point just inside the reach, so a moving target is followed every step.
+	local goal = targetPosition - offset.Unit * math.max(1, reach - 1.5)
+	local path = detour
+	if path and detourFor and flat(detourFor, goal) > NAV.approachMoved then
+		path = nil -- the target moved away from the detour's end
+		detour = nil
+	end
+	if not path and not PathAgent.clear(root.Position, targetPosition, target) then
+		requestDetour(root.Position, goal)
+	end
+	local moveTo = goal
+	if path then
+		while detourIndex < #path do
+			local here = path[detourIndex]
+			local nextPoint = path[detourIndex + 1]
+			local wp = Vector3.new(here.x, here.y, here.z)
+			local np = Vector3.new(nextPoint.x, nextPoint.y, nextPoint.z)
+			local along = Vector3.new(np.X - wp.X, 0, np.Z - wp.Z)
+			local beyond = along.Magnitude > 0.1
+				and (root.Position - wp):Dot(along) > 0
+				and flat(root.Position, np) < along.Magnitude
+			if flat(root.Position, wp) < NAV.waypointReach or beyond then
+				detourIndex += 1
+			else
+				break
+			end
+		end
+		local point = path[detourIndex]
+		local at = Vector3.new(point.x, point.y, point.z)
+		if detourIndex >= #path and flat(root.Position, at) < NAV.waypointReach then
+			detour = nil -- walked it; straight on from here
+		else
+			moveTo = at
+			if point.jump and flat(root.Position, at) < 6 then
+				humanoid.Jump = true
+			end
+		end
+	end
+	humanoid:MoveTo(moveTo)
+	-- the stall watch: a detour's waypoint, else the studs walked (the target may move)
+	local action = if detour
+		then WalkStall.step(
+			approachStall,
+			now,
+			detourVersion * 10000 + detourIndex,
+			flat(root.Position, moveTo),
+			offset.Magnitude,
+			STALL
+		)
+		else WalkStall.step(approachStall, now, "direct", -approachMoved, offset.Magnitude, STALL)
+	if action == "jump" then
+		humanoid.Jump = true
+	elseif action == "repath" then
+		detourComputing = false
+		requestDetour(root.Position, goal, true)
+	elseif action == "sidestep" then
+		approachFlip = not approachFlip
+		local aside = PathAgent.sidestep(root.Position, moveTo, approachFlip)
+		if aside then
+			approachSideUntil = now + NAV.sidestepTime
+			humanoid:MoveTo(aside)
+			detour = nil
+			task.delay(NAV.sidestepTime, function()
+				local r = myRoot()
+				if approaching and r then
+					detourComputing = false
+					requestDetour(r.Position, goal, true)
+				end
+			end)
+		else
+			humanoid.Jump = true
+			detourComputing = false
+			requestDetour(root.Position, goal, true)
+		end
+	elseif action == "giveup" then
+		TargetController.Stop()
+		Toast.push(Text.now("nav.stuck"), "warning", 3)
 	end
 end
 
@@ -758,7 +963,7 @@ function TargetController.Init(registry)
 	hoverHighlight.Enabled = false
 	hoverHighlight.Parent = playerGui
 
-	registry.Get("WindowManager").SetEscapeHandler(function(): boolean
+	registry.Get("WindowManager").AddEscapeHandler(function(): boolean
 		if Fusion.peek(TargetController.Target) then
 			TargetController.Clear()
 			return true
@@ -838,12 +1043,15 @@ function TargetController.Start()
 		if moveInput().Magnitude > 0.1 then
 			movedAt = os.clock()
 			if approaching or attacking then
-				local humanoid = myHumanoid()
-				local root = myRoot()
-				if humanoid and root and approaching then
-					humanoid:MoveTo(root.Position)
-				end
-				TargetController.Stop()
+				TargetController.Stop() -- halts the run (TargetController.Halt)
+			end
+		elseif haltArmed then
+			-- Owner 2026-12-07: the keys are released after a stop: no walking on to the old MoveTo spot
+			haltArmed = false
+			local humanoid = myHumanoid()
+			local root = myRoot()
+			if humanoid and root then
+				humanoid:MoveTo(root.Position)
 			end
 		end
 		local ok = pcall(faceStep, dt)

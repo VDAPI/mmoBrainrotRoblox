@@ -565,12 +565,17 @@ function WindowManager.SetEscapeOverride(handler: (() -> ())?)
 	escapeOverride = handler
 end
 
--- Extra Escape step between "close the top window" and "open the menu" (e.g. clear the combat target).
--- Returns true when it consumed the key.
-local escapeHandler: (() -> boolean)? = nil
+-- Extra Escape steps between "close the top window" and "open the menu" (e.g. clear the combat target); the first one
+-- that returns true consumed the key. Owner 2026-12-07: several (the guide's walk stops before the target clears);
+-- `first` puts a step ahead of the others.
+local escapeHandlers: { () -> boolean } = {}
 
-function WindowManager.SetEscapeHandler(handler: () -> boolean)
-	escapeHandler = handler
+function WindowManager.AddEscapeHandler(handler: () -> boolean, first: boolean?)
+	if first then
+		table.insert(escapeHandlers, 1, handler)
+	else
+		table.insert(escapeHandlers, handler)
+	end
 end
 
 local function onEscape()
@@ -589,8 +594,10 @@ local function onEscape()
 	if WindowManager.CloseTop() then
 		return
 	end
-	if escapeHandler and escapeHandler() then
-		return
+	for _, handler in escapeHandlers do
+		if handler() then
+			return
+		end
 	end
 	if hotkeysEnabled and defs[WindowManager.MenuWindowId] then
 		WindowManager.Open(WindowManager.MenuWindowId)

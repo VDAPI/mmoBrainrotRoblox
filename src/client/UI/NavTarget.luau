@@ -40,6 +40,9 @@ return {
 	-- Studs to the target (or to the portal on the way) and the next map when the target is elsewhere.
 	Distance = scope:Value(nil :: number?),
 	Via = scope:Value(nil :: string?),
+	-- Owner 2026-12-07: the enemy the character runs to after a click (TargetController), for the HUD pill; nil when
+	-- no run goes on.
+	Approach = scope:Value(nil :: string?),
 	-- /navdebug line (points, recomputes per minute); nil = off.
 	Debug = scope:Value(nil :: string?),
 	MapFocus = scope:Value(nil :: Focus?),

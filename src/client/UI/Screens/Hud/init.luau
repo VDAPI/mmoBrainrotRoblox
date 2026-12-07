@@ -66,6 +66,7 @@ local ChatDock = require(script.ChatDock)
 local EffectIcons = require(script.EffectIcons)
 local MobileSkills = require(script.MobileSkills)
 local PoolLabel = require(script.PoolLabel)
+local WalkPill = require(script.WalkPill)
 local PvpToggle = require(script.PvpToggle)
 local SeasonButton = require(script.SeasonButton) -- S152b
 local StackChip = require(script.StackChip) -- UI plan package A
@@ -96,6 +97,7 @@ export type Props = {
 	OpenWindow: (id: string) -> (),
 	ShowWindow: (id: string) -> (), -- S25: opens (never toggles) a window
 	StopGuide: () -> (), -- S25: clears the guide target
+	StopWalk: (() -> ())?, -- owner 2026-12-07: stops the automatic walk (the guide's walk, the run to an enemy)
 	IsOpen: (id: string) -> Fusion.Value<boolean>,
 	Target: Fusion.Value<Model?>,
 	OnAttack: () -> (),
@@ -783,6 +785,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			casting:set(cast.Visible)
 		end)
 	)
+	local walkLabel = WalkPill.label(scope)
 	local phoneCastLine = scope:Computed(function(use): UDim2
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y + place.h)
@@ -860,7 +863,20 @@ local function Hud(scope: Scope, props: Props): Instance
 			PoolLabel(
 				scope,
 				PhoneLayout.Pick(scope, phoneCastLine, HudSlots.point(scope, "castLine", 0.5, 1)),
-				casting
+				scope:Computed(function(use): boolean
+					return use(casting) or use(walkLabel) ~= nil
+				end)
+			),
+			-- owner 2026-12-07: "Idź: <target> ✕" while the character walks by itself (the cast bar wins the line)
+			WalkPill.new(
+				scope,
+				PhoneLayout.Pick(scope, phoneCastLine, HudSlots.point(scope, "castLine", 0.5, 1)),
+				casting,
+				function()
+					if props.StopWalk then
+						props.StopWalk()
+					end
+				end
 			),
 			expBar(scope),
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),

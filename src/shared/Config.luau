@@ -511,7 +511,22 @@ local Config = {
 	-- studs in front of the player from a pool of `pool` parts. Pathfinding goes at most `pathRange` studs at once
 	-- (the client only knows the streamed world); farther goals get a partial path towards them. `maxMarks`
 	-- own map marks per character.
+	-- Owner 2026-12-07 (automatic walks stuck on trees): the pathfinding agent (`agentRadius`, `agentHeight`, water
+	-- `waterCost`); a walk that gets less than `stallGain` studs nearer its waypoint in `stallTime` seconds is stuck
+	-- (Logic/WalkStall: jump, new path, a `sidestep`-stud step aside for `sidestepTime` s, new path, give up), and
+	-- `stallRecover` studs nearer the goal forget the earlier stalls. The run to a clicked enemy takes a path round
+	-- what stands between (at most once every `approachRepath` s, again when the enemy moved `approachMoved` studs).
 	Nav = {
+		agentRadius = 2,
+		agentHeight = 5,
+		waterCost = 20,
+		stallTime = 0.6,
+		stallGain = 0.5,
+		stallRecover = 8,
+		sidestep = 5,
+		sidestepTime = 0.6,
+		approachRepath = 0.5,
+		approachMoved = 6,
 		arrive = 6,
 		arriveNpc = 9,
 		deviate = 10,

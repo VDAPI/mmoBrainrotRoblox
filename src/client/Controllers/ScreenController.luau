@@ -379,6 +379,10 @@ local function show(screen: "select" | "hud")
 			StopGuide = function()
 				NavController.Clear()
 			end,
+			StopWalk = function()
+				NavController.StopWalk()
+				TargetController.Stop()
+			end,
 			IsOpen = WindowManager.IsOpen,
 			Target = TargetController.Target,
 			OnPlayerMenu = function(player: Player, at: Vector2)

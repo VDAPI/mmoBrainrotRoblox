@@ -15721,3 +15721,21 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Logic/WindowFrame` (`NPC`, `npcPlace`), `Logic/WindowRules` (`NPC`, `isNpc`), `UI/NpcWindow` (nowy),
   `Controllers/WindowManager` (miejsce okien NPC), kontrolery Npc, Quest, Guild, Market, Mount, Arena, Premium
   (`size = NpcWindow.SIZE`), `tests/uiframe.spec`, `tests/worldlayout.spec`, `tests/gearlayout.spec`, `docs/UI-ZASADY.md` §7.
+## Poprawki właściciela 2026-12-07 (wyłączanie „Idź”, odklikiwanie biegu, drzewa)
+- **Pigułka „Idź: <cel> ✕”** w linii rzucania (`Hud/WalkPill`, miejsce paska rzucania / nazwy puli; pasek rzucania
+  wygrywa): widać ją, gdy postać idzie sama („Idź” z mapy, „Podążaj”) albo biegnie do klikniętego wroga
+  (`NavTarget.Approach`). Klik zatrzymuje marsz (`ScreenController` → `NavController.StopWalk` + `TargetController.Stop`).
+- **Zatrzymanie naprawdę zatrzymuje:** `TargetController.Halt` anuluje ostatnie `MoveTo` (także po puszczeniu klawiszy
+  ruchu), więc postać nie dobiega do starego punktu. Klik / tap w ziemię kończy marsz i bieg do celu
+  (`OnGroundClick`), Esc najpierw kończy marsz (`WindowManager.AddEscapeHandler`, kilka kroków Esc), potem cel, potem
+  menu; WASD, strzałki, gałka i skok jak dotąd, teraz z `Halt`.
+- **Drzewa i przeszkody:** wspólny agent ścieżek `Util/PathAgent` (promień 2, wysokość 5, skoki, droga przez wodę
+  droga; `Config.Nav`). Marsz pomija minięte punkty, a utknięcie (`Logic/WalkStall`: < 0,5 studa postępu w 0,6 s)
+  leczy po kolei: skok, nowa ścieżka, krok w bok + nowa ścieżka, nowa ścieżka, a potem stop z krótkim „Utknąłem…”.
+  Bieg do wroga idzie prosto, a gdy coś kolidującego stoi między postacią a wrogiem (spherecast z `RespectCanCollide`,
+  bo kolizja drzew z kitu nie przyjmuje zapytań), idzie ścieżką dookoła; ta sama drabina przy utknięciu.
+- Kolizja drzew była już spójna: pień koliduje (navmesh go widzi), korony nie; modele kitu mają niewidzialną kolizję
+  części „shell”. Bez `PathfindingModifier`. `Prefabs.tree` nie jest nigdzie wołane.
+- **Pliki:** `Controllers/NavController|TargetController|WindowManager|ScreenController`, `UI/NavTarget`,
+  `UI/Screens/Hud/WalkPill` (nowy), `UI/Screens/Hud/init`, `Util/PathAgent` (nowy), `Logic/WalkStall` (nowy),
+  `Config.Nav`, `Data/Localization/pl|en`, `tests/walkstall.spec.luau`.

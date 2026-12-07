@@ -20,9 +20,16 @@
 --     tablet has no E: it reads the `.touch` text without the key, and the prompt over the NPC, the portal or the
 --     gate is the button to tap (UI-ZASADY §3, seams 2026-11-11).
 -- /nav and /navdebug (admin) arrive through AdminClient.
+-- Owner 2026-12-07 ("let me switch off Go from the game view; un-clicking the run does not work; it blocks on trees"):
+--   * The walk shows a pill over the cast line (Hud/WalkPill, "Idź: <target> ✕"): a click stops it. So do Esc (before
+--     the target and the menu, WindowManager.AddEscapeHandler), a click or a tap on the ground (TargetController
+--     .OnGroundClick) and every movement key; a stop also cancels the last MoveTo (TargetController.Halt), so the
+--     character never walks on to the old waypoint.
+--   * The path comes from Util/PathAgent (agent radius 2, height 5, jumps). The walk skips waypoints it already passed
+--     and watches for stalls (Logic/WalkStall): jump once, a new path, a step aside and a new path, then a new path
+--     again; one more stall stops the walk with a short note.
 
 local Players = game:GetService("Players")
-local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -38,15 +45,17 @@ local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
+local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
+local WalkStall = require(ReplicatedStorage.Shared.Logic.WalkStall)
 
 local NavController = {
 	Name = "NavController",
-	Deps = { "TargetController" },
+	Deps = { "TargetController", "WindowManager" },
 }
 
 local NAV = Config.Nav
@@ -58,6 +67,7 @@ local DEBUG_POOL = 80
 
 local scope = Fusion.scoped(Fusion)
 local TargetController: any
+local WindowManager: any
 local player = Players.LocalPlayer
 
 type Point = NavPath.Point
@@ -84,6 +94,11 @@ local rawPoints: { Vector3 } = {}
 local walkIndex = 2
 local walkIssuedAt = -math.huge
 local walkIssuedIndex = 0
+local pathVersion = 0 -- a new path is progress for the stall watch
+local stall = WalkStall.new()
+local sidestepUntil = -math.huge -- stepping aside (stuck), no waypoint MoveTo until then
+local sidestepFlip = false
+local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
 
 local folder: Folder? = nil
 local pool: { BasePart } = {}
@@ -285,11 +300,10 @@ function NavController.StopWalk(quiet: boolean?)
 		return
 	end
 	NavTarget.Walking:set(false)
+	WalkStall.reset(stall)
+	sidestepUntil = -math.huge
 	if not quiet then
-		local h, r = humanoid(), root()
-		if h and r then
-			h:MoveTo(r.Position)
-		end
+		TargetController.Halt()
 	end
 end
 
@@ -343,6 +357,8 @@ function NavController.Walk(target: NavTarget.Target): boolean
 	NavController.Guide(target)
 	-- Leave a fight's approach and auto-attack (like WASD would); the target stays selected.
 	TargetController.Stop()
+	WalkStall.reset(stall)
+	sidestepUntil = -math.huge
 	NavTarget.Walking:set(true)
 	return true
 end
@@ -418,30 +434,13 @@ local function compute(from: Vector3, goal: Vector3)
 			target = from + direction * NAV.pathRange
 			isPartial = true
 		end
-		local h = humanoid()
-		local r = root()
-		local radius = if r then math.max(r.Size.X, r.Size.Z) / 2 + 0.5 else 2
-		local height = if h and r then h.HipHeight + r.Size.Y + 1.5 else 5
-		local path = PathfindingService:CreatePath({
-			AgentRadius = radius,
-			AgentHeight = height,
-			AgentCanJump = true,
-			AgentCanClimb = false,
-			WaypointSpacing = 4,
-			Costs = { Water = 20 },
-		})
 		local raw: { Point } = {}
 		local function attempt(to: Vector3): boolean
-			local ok = pcall(function()
-				path:ComputeAsync(from, to)
-			end)
-			if not ok or path.Status ~= Enum.PathStatus.Success then
-				return false
+			local found = PathAgent.compute(from, to)
+			if found then
+				raw = found
 			end
-			for _, waypoint in path:GetWaypoints() do
-				table.insert(raw, toPoint(waypoint.Position, waypoint.Action == Enum.PathWaypointAction.Jump))
-			end
-			return true
+			return found ~= nil
 		end
 		-- A partial goal may land in a hill or a lake: try a closer one before the straight line.
 		if not attempt(target) and isPartial and myToken == token then
@@ -467,6 +466,7 @@ local function compute(from: Vector3, goal: Vector3)
 		segment = 1
 		walkIndex = 2
 		walkIssuedIndex = 0
+		pathVersion += 1
 		markersDirty = true
 		showDebug()
 	end)
@@ -534,27 +534,90 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	return nil
 end
 
-local function walkStep(r: BasePart, h: Humanoid)
+-- Whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
+local function passed(position: Vector3, waypoint: Point, nextPoint: Point?): boolean
+	if not nextPoint then
+		return false
+	end
+	local w, n = toVector(waypoint), toVector(nextPoint)
+	local along = Vector3.new(n.X - w.X, 0, n.Z - w.Z)
+	local from = Vector3.new(position.X - w.X, 0, position.Z - w.Z)
+	return along.Magnitude > 0.1 and from:Dot(along) > 0 and flat(position, n) < along.Magnitude
+end
+
+local function stuck(text: string)
+	NavController.StopWalk()
+	Toast.push(Text.now(text), "warning", 4)
+end
+
+local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 	if #points < 2 then
 		return
 	end
+	local now = os.clock()
+	if now < sidestepUntil then
+		return -- stepping aside; a new path follows
+	end
 	walkIndex = math.max(walkIndex, segment + 1)
 	local waypoint = points[walkIndex]
-	while waypoint and flat(r.Position, toVector(waypoint)) < NAV.waypointReach and walkIndex < #points do
+	while
+		waypoint
+		and walkIndex < #points
+		and (
+			flat(r.Position, toVector(waypoint)) < NAV.waypointReach
+			or passed(r.Position, waypoint, points[walkIndex + 1])
+		)
+	do
 		walkIndex += 1
 		waypoint = points[walkIndex]
 	end
 	if not waypoint then
 		return
 	end
-	local now = os.clock()
+	local target = toVector(waypoint)
 	if walkIndex ~= walkIssuedIndex or now - walkIssuedAt > MOVE_TO_REFRESH then
 		walkIssuedIndex = walkIndex
 		walkIssuedAt = now
-		h:MoveTo(toVector(waypoint))
+		h:MoveTo(target)
 	end
-	if waypoint.jump and flat(r.Position, toVector(waypoint)) < 6 then
+	if waypoint.jump and flat(r.Position, target) < 6 then
 		h.Jump = true
+	end
+	-- Owner 2026-12-07: a walk pushing into a tree or a fence gets out of it (Logic/WalkStall)
+	local action = WalkStall.step(
+		stall,
+		now,
+		pathVersion * 10000 + walkIndex,
+		flat(r.Position, target),
+		flat(r.Position, goal),
+		STALL
+	)
+	if action == "jump" then
+		h.Jump = true
+	elseif action == "repath" then
+		computing = false
+		compute(r.Position, goal)
+	elseif action == "sidestep" then
+		sidestepFlip = not sidestepFlip
+		local aside = PathAgent.sidestep(r.Position, target, sidestepFlip)
+		if aside then
+			sidestepUntil = now + NAV.sidestepTime
+			h:MoveTo(aside)
+			walkIssuedIndex = 0
+			task.delay(NAV.sidestepTime, function()
+				local rr = root()
+				if Fusion.peek(NavTarget.Walking) and rr then
+					computing = false
+					compute(rr.Position, goal)
+				end
+			end)
+		else
+			h.Jump = true
+			computing = false
+			compute(r.Position, goal)
+		end
+	elseif action == "giveup" then
+		stuck("nav.stuck")
 	end
 end
 
@@ -664,7 +727,7 @@ local function step()
 			placeMarkers(r.Position)
 		end
 		if Fusion.peek(NavTarget.Walking) and finalGoal then
-			walkStep(r, h)
+			walkStep(r, h, goal)
 		end
 	end
 	if debugOn then
@@ -716,6 +779,15 @@ end
 
 function NavController.Init(registry)
 	TargetController = registry.Get("TargetController")
+	WindowManager = registry.Get("WindowManager")
+	-- Owner 2026-12-07: Esc stops the walk first (the next Esc clears the target, then opens the menu)
+	WindowManager.AddEscapeHandler(function(): boolean
+		if Fusion.peek(NavTarget.Walking) then
+			NavController.StopWalk()
+			return true
+		end
+		return false
+	end, true)
 end
 
 function NavController.Start()
@@ -723,7 +795,7 @@ function NavController.Start()
 	RunService.Heartbeat:Connect(function(dt)
 		-- Manual movement takes over at once (every frame, cheap).
 		if Fusion.peek(NavTarget.Walking) and TargetController.MoveInput().Magnitude > 0.1 then
-			NavController.StopWalk(true)
+			NavController.StopWalk()
 		end
 		elapsed += dt
 		if elapsed < TICK then
@@ -736,7 +808,11 @@ function NavController.Start()
 		end
 	end)
 	UserInputService.JumpRequest:Connect(function()
-		NavController.StopWalk(true)
+		NavController.StopWalk()
+	end)
+	-- Owner 2026-12-07: a click or a tap on the ground (no enemy there) stops the walk
+	TargetController.OnGroundClick(function()
+		NavController.StopWalk()
 	end)
 	-- Picking an attack target ends the walk.
 	scope:Observer(TargetController.Target):onChange(function()
