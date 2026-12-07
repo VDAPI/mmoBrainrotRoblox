@@ -218,6 +218,7 @@ return {
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
 		["Data/ClassKits"] = "wygląd", -- 2026-12-07: Blender class kits, colour roles and the block figure
 		["Data/ClassKitPieces"] = "wygląd", -- 2026-12-07: generated piece list of the Blender class kits
+		["Data/PetModels"] = "wygląd", -- 2026-12-07: Blender pet models, mesh name scheme and fixed colours
 		["Data/NpcLooks"] = "wygląd", -- W31: the outfits of the NPCs without the owner's model
 		["Data/GatherLooks"] = "wygląd", -- owner 2026-12-07: ore and herb node looks (Logic/GatherLayout)
 		["Data/NpcStyles"] = "wygląd", -- NPC animation 2026-10-26: the roles' moves and timings

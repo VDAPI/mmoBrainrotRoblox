@@ -15804,3 +15804,13 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `tools/kits/<kit>.json`), `Logic/ClassKit`, `Logic/CharacterLook` (`kit`, `kitColors`, `kitDrop`), `Util/AvatarBuild`
   (`placeKit`, `hasKit`), `Data/ClassLooks` (`kit`), `tools/balance_reasons.luau`, `tests/classkit.spec.luau`.
 - **Niedokończone:** import czterech GLB w Studio (właściciel) i przegląd na postaci.
+## Poprawki właściciela 2026-12-07 (pety z Blendera)
+- **Siedem petów** zrobionych w Blenderze (`stroje_klas.blend`, teksty `petkit.py`, `pet_<id>.py`): lis (też zimowy lis
+  sezonu), kot z obrożą i dzwonkiem, pies z oklapniętymi uszami, sowa, smoczek ze skrzydłami nietoperza, ognik i żaba z
+  koroną liści; 16–38 tys. trójkątów. GLB w `Downloads/do_wgrania/pety/pet_<id>.glb`.
+- **Podpięcie**: model w `Assets.Pets.<model>` ze znacznikami `__ref/__up/__fwd` czyta `Util/CosmeticLook` (`blenderPet`):
+  skala i osie ze znaczników, kolor każdej siatki z nazwy `<część>-<kolor>[-<ruch>]` (kolory looku peta, potem
+  `PetModels.FIXED`), ogon / skrzydła / iskry dostają `Role`, `Pivot`, `Side` z `-pivot`, więc `PetController` macha nimi
+  jak dotąd. Bez modelu zostaje wygląd z `Logic/Anatomy`.
+- **Pliki:** `Data/PetModels`, `Logic/PetMesh`, `Util/CosmeticLook`, `tools/balance_reasons.luau`, `tests/petmesh.spec.luau`.
+- **Niedokończone:** import siedmiu GLB w Studio (właściciel).

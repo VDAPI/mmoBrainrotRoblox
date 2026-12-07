@@ -1,0 +1,51 @@
+--!strict
+-- Owner 2026-12-07: pets modelled in Blender (Graphics/blender/pety.blend, GLB from Downloads/do_wgrania/pety) and
+-- imported as one Model per pet into ReplicatedStorage.Assets.Pets.<model>. Util/PetModel reads them:
+--   * markers `<name>__ref` (a 1-stud cube on the ground under the pet), `<name>__up` (2 studs up) and `<name>__fwd`
+--     (2 studs forward) give the import's scale and axes, the pet stands on the ref;
+--   * every mesh is named `<piece>-<colour>[-<motion>]`: the colour is a key of the pet's look colours (base, accent,
+--     detail, eye) or a fixed colour below, the motion one of Controllers/PetController's (tail, flapL, flapR, orbit);
+--   * a moving piece has a marker `<piece>-pivot` (a small cube) where it turns.
+-- A pet without a model of its own keeps its generated look (Logic/Anatomy).
+
+local PetModels = {}
+
+PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pivot = "-pivot" })
+
+-- Pet id -> model name in Assets.Pets (a pet not listed uses its own id).
+PetModels.MODEL = table.freeze({
+	pet_s1_snowfox = "pet_fox",
+} :: { [string]: string })
+
+-- Colours no look sets (look colours win when the look has the key).
+PetModels.FIXED = table.freeze({
+	eye = "#16120F",
+	iris = "#D9B23A",
+	pupil = "#100C0A",
+	leather = "#6A4A30",
+	nose = "#1E1714",
+	claw = "#E8E0D0",
+	horn = "#E8DCC8",
+	tongue = "#B8545A",
+	white = "#F2EEE6",
+	gold = "#E8C25A",
+} :: { [string]: string })
+
+-- Material of a colour key when the look's `materials` does not name it.
+PetModels.MATERIAL = table.freeze({
+	eye = "Glass",
+	nose = "SmoothPlastic",
+	claw = "SmoothPlastic",
+	horn = "SmoothPlastic",
+	gold = "Metal",
+} :: { [string]: string })
+
+-- Motion name in the mesh name -> PetController role and side.
+PetModels.MOTION = table.freeze({
+	tail = { role = "tail", side = 0 },
+	flapL = { role = "flap", side = 1 },
+	flapR = { role = "flap", side = -1 },
+	orbit = { role = "orbit", side = 0 },
+} :: { [string]: { role: string, side: number } })
+
+return PetModels

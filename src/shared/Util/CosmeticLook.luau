@@ -12,6 +12,8 @@ local CharacterLook = require("../Logic/CharacterLook")
 local CosmeticRules = require("../Logic/CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
+local PetMesh = require("../Logic/PetMesh")
+local PetModels = require("../Data/PetModels")
 
 local CosmeticLook = {}
 
@@ -294,6 +296,101 @@ end
 -- Cosmetics.PET_SCALE). PrimaryPart "LookRoot"; attribute PetLift = height of the LookRoot centre above the
 -- ground, Flies = whether the pet flies. A model in ReplicatedStorage.Assets.Pets.<id> replaces the
 -- generated look (anchored, scripts removed).
+local function petMarker(model: Instance, suffix: string): BasePart?
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") and string.sub(PetMesh.clean(item.Name), -#suffix) == suffix then
+			return item
+		end
+	end
+	return nil
+end
+
+-- Owner 2026-12-07: a Blender pet (Data/PetModels): the markers give the frame and scale, every mesh is coloured from
+-- the look and the moving pieces get PetController's Role / Pivot / Side. The pet stands on its pivot (lift 0). Nil
+-- when the markers are missing.
+local function blenderPet(template: Model, look: any): Model?
+	local ref = petMarker(template, PetModels.MARKERS.ref)
+	local up = petMarker(template, PetModels.MARKERS.up)
+	local fwd = petMarker(template, PetModels.MARKERS.fwd)
+	if not ref or not up or not fwd then
+		return nil
+	end
+	local scale = 1 / math.max(1e-3, ref.Size.X)
+	local yAxis = (up.Position - ref.Position).Unit
+	local zAxis = -(fwd.Position - ref.Position).Unit
+	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
+	local colors = if type(look) == "table" then look.colors else nil
+	local materials = if type(look) == "table" then look.materials else nil
+	local clone = template:Clone()
+	LookBuild.stripScripts(clone)
+	local pivots: { [string]: Vector3 } = {}
+	local pieces: { { part: BasePart, motion: string?, piece: string } } = {}
+	for _, item in clone:GetDescendants() do
+		if not item:IsA("BasePart") then
+			continue
+		end
+		local localCf = frame:ToObjectSpace(item.CFrame)
+		local at = localCf.Position * scale
+		local pivotOf = PetMesh.pivotOf(item.Name)
+		if pivotOf then
+			pivots[pivotOf] = at
+			item:Destroy()
+			continue
+		end
+		local parsed = PetMesh.parse(item.Name)
+		if not parsed then
+			item:Destroy() -- a marker or an unnamed mesh
+			continue
+		end
+		item.Size *= scale
+		item.CFrame = CFrame.new(at) * localCf.Rotation
+		item.Anchored = true
+		item.CanCollide = false
+		item.CanTouch = false
+		item.CanQuery = false
+		item.CastShadow = false
+		item.Color = Color3.fromHex(PetMesh.color(parsed.color, colors))
+		local ok, material = pcall(function()
+			return (Enum.Material :: any)[PetMesh.material(parsed.color, materials)]
+		end)
+		item.Material = if ok and material then material else Enum.Material.SmoothPlastic
+		if item:IsA("MeshPart") then
+			item.TextureID = ""
+		end
+		for _, child in item:GetChildren() do
+			if child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") then
+				child:Destroy()
+			end
+		end
+		table.insert(pieces, { part = item, motion = parsed.motion, piece = parsed.piece })
+	end
+	local first: BasePart? = nil
+	for _, entry in pieces do
+		first = first or entry.part
+		local motion = entry.motion and PetModels.MOTION[entry.motion]
+		if motion then
+			entry.part:SetAttribute("Role", motion.role)
+			entry.part:SetAttribute("Side", motion.side)
+			entry.part:SetAttribute("Pivot", pivots[entry.piece] or entry.part.Position)
+		end
+	end
+	if not first then
+		clone:Destroy()
+		return nil
+	end
+	local glow = if type(look) == "table" then look.glow else nil
+	if type(glow) == "string" then
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromHex(glow)
+		light.Range = 8
+		light.Brightness = 1.2
+		light.Parent = first
+	end
+	clone.PrimaryPart = first
+	clone.WorldPivot = CFrame.new()
+	return clone
+end
+
 function CosmeticLook.buildPet(id: string): Model?
 	local def = Cosmetics.get(id)
 	if not def or def.kind ~= "pet" then
@@ -303,8 +400,12 @@ function CosmeticLook.buildPet(id: string): Model?
 	local lift = 0.5
 	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Pets")
-	local template = folder and folder:FindFirstChild(id)
-	if template and template:IsA("Model") then
+	local template = folder and (folder:FindFirstChild(PetMesh.model(id)) or folder:FindFirstChild(id))
+	local blender = if template and template:IsA("Model") then blenderPet(template, def.look) else nil
+	if blender then
+		model = blender
+		lift = 0
+	elseif template and template:IsA("Model") then
 		local clone = template:Clone()
 		if LookBuild.stripScripts(clone) > 0 then
 			warn(`[CosmeticLook] removed scripts from Assets.Pets.{id}`)

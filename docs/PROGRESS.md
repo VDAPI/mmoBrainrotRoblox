@@ -50,7 +50,8 @@
 ## Niedokończone (kod)
 
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`
-  czekają na import GLB do `ReplicatedStorage.Assets.ClassLooks`; do tego czasu postaci noszą stare stroje.
+  czekają na import GLB do `ReplicatedStorage.Assets.ClassLooks`; do tego czasu postaci noszą stare stroje. Pety z
+  Blendera (7 GLB) czekają na import do `Assets.Pets`.
 - **Plan UI 2026-11-10, pakiet A (HUD):** elementy HUD na PC i tablecie w strefach `Logic/HudZones` (linia rzucania
   wspólna z nazwą puli, „Auto” na prawo, 9 efektów i „+N”, panel areny w paśmie celu, cel pod paskiem bossa lochu, czat
   skrócony pod miejscem kwestii NPC), kolumna bez wychodzenia za podłogę (zwijanie do nagłówka, „+N” z listą,
