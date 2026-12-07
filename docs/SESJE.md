@@ -15878,3 +15878,19 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Data/NpcLooks`, `Logic/NpcLook`, `Logic/ClassKit`, `Util/AvatarBuild`, `tests/npclook.spec.luau`,
   `tests/classkit.spec.luau`.
 - **Niedokończone:** import modeli `npc_*` do `Assets.ClassLooks` w Studio (właściciel); do tego czasu NPC bez zmian.
+## Poprawki właściciela 2026-12-07 (żyły rud i zioła z Blendera)
+- Węzeł rudy / zioła używa modelu z Blendera, gdy jest w miejscu: `ReplicatedStorage.Assets.Gather.<kindId>` (10 modeli:
+  `vein_copper…adamantite`, `bush_meadowsweet…frostleaf`), z trzema znacznikami jak zestawy klas (`__ref`, `__up`,
+  `__fwd`). Bez modelu albo bez znaczników zostają części proceduralne (`GatherLayout`); łowiska bez zmian.
+- Części siatki nazywają się `<rola>_<n>`; `Logic/GatherMesh.style(kindId, rola)` daje kolor, materiał, przezroczystość,
+  kolizję i neon z looku (`Data/GatherLooks`). Ruda: `rock` (kolizja, PrimaryPart), `side` (ciemniejsza, kolizja),
+  `cap`, `vein`, `streak` (bez pasm w looku: kolor skały przyciemniony), `glint` (Neon); zioło: `stem` (Grass,
+  PrimaryPart), `leaf`, `petal`, `centre`, `bud`, `ground` (liść przyciemniony, Grass); zioła bez kolizji. Nieznana
+  rola wypada. Światło looku na pierwszy `glint`/`vein` (ruda) albo `centre`/`petal` (zioło).
+- Ustawienie: zakotwiczone w punkcie węzła, obrót i skala 0,9–1,1 z ziarna węzła, opadnięcie do terenu jak części
+  `grounded`; tekstury i SurfaceAppearance zdjęte, atrybuty `BaseTransparency`/`Solid`, więc ukrywanie, odradzanie
+  i podpowiedź działają jak dotąd. Odcienie i zakres skali w `GatherLooks.mesh`.
+- Ramka ze znaczników wyjęta z `AvatarBuild.placeKit` do `Util/MarkerFrame` (zestawy klas używają jej tak samo).
+- **Pliki:** `Util/MarkerFrame` (nowy), `Util/AvatarBuild`, `Logic/GatherMesh` (nowy), `Data/GatherLooks`,
+  `GatherService`, `tests/gathermesh.spec.luau`.
+- **Niedokończone:** import 10 modeli do `Assets.Gather` w Studio (właściciel); do tego czasu węzły proceduralne.

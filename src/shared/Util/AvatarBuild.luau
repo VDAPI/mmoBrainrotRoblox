@@ -17,6 +17,7 @@ local ClassKits = require("../Data/ClassKits")
 local ClassLooks = require("../Data/ClassLooks")
 local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
+local MarkerFrame = require("./MarkerFrame")
 
 local AvatarBuild = {}
 
@@ -1130,24 +1131,11 @@ local function kitTemplate(kit: string): Instance?
 	return folder and folder:FindFirstChild(kit)
 end
 
-local function marker(model: Instance, suffix: string): BasePart?
-	for _, item in model:GetDescendants() do
-		local name = string.gsub(item.Name, "%.%d+$", "")
-		if item:IsA("BasePart") and string.sub(name, -#suffix) == suffix then
-			return item
-		end
-	end
-	return nil
-end
-
 -- Whether the model of `kit` is in the place (ReplicatedStorage.Assets.ClassLooks.<kit>) with its three markers, so
 -- placeKit wears it (owner 2026-12-07, NPC kits: the description drops the hair under a head kit only then).
 function AvatarBuild.hasKit(kit: string): boolean
 	local template = kitTemplate(kit)
-	return template ~= nil
-		and marker(template, ClassKits.MARKERS.ref) ~= nil
-		and marker(template, ClassKits.MARKERS.up) ~= nil
-		and marker(template, ClassKits.MARKERS.fwd) ~= nil
+	return template ~= nil and MarkerFrame.has(template, ClassKits.MARKERS)
 end
 
 local function vec(t: { number }): Vector3
@@ -1162,17 +1150,11 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 	if not template then
 		return false
 	end
-	local ref = marker(template, ClassKits.MARKERS.ref)
-	local up = marker(template, ClassKits.MARKERS.up)
-	local fwd = marker(template, ClassKits.MARKERS.fwd)
-	if not ref or not up or not fwd then
+	local frame, scale = MarkerFrame.read(template, ClassKits.MARKERS)
+	if not frame then
 		warnOnce(`kit:{kit}`, `Assets.ClassLooks.{kit} has no __ref / __up / __fwd markers: procedural look instead`)
 		return false
 	end
-	local scale = 1 / math.max(1e-3, ref.Size.X)
-	local yAxis = (up.Position - ref.Position).Unit
-	local zAxis = -(fwd.Position - ref.Position).Unit
-	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
 	local clone = template:Clone()
 	LookBuild.stripScripts(clone)
 	local placed = 0

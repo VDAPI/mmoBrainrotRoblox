@@ -14,8 +14,13 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local ClassKits = require(Shared.Data.ClassKits)
 local FishingSpots = require(Shared.Logic.FishingSpots)
 local GatherLayout = require(Shared.Logic.GatherLayout)
+local GatherLooks = require(Shared.Data.GatherLooks)
+local GatherMesh = require(Shared.Logic.GatherMesh)
+local LookBuild = require(Shared.Util.LookBuild)
+local MarkerFrame = require(Shared.Util.MarkerFrame)
 local GatherNodes = require(Shared.Data.GatherNodes)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -114,6 +119,131 @@ local function terrainDrop(at: Vector3, offset: Vector3): number
 	return if hit then math.clamp(hit.Position.Y - at.Y, -GROUND_REACH, GROUND_REACH) else 0
 end
 
+local function addLight(p: BasePart, light: GatherLooks.Light)
+	local l = Instance.new("PointLight")
+	l.Color = Color3.fromHex(light.color)
+	l.Brightness = light.brightness
+	l.Range = light.range
+	l.Shadows = false
+	l.Parent = p
+end
+
+-- Blender meshes of ores and herbs (owner 2026-12-07): ReplicatedStorage.Assets.Gather.<kindId>, a Model of pieces
+-- named `<role>_<n>` with the __ref / __up / __fwd markers of the class kits (Util/MarkerFrame). The frame and scale
+-- of a template are read once per kind; a kind without a usable model keeps the procedural parts.
+type MeshTemplate = { model: Instance, frame: CFrame, scale: number }
+local meshTemplates: { [string]: MeshTemplate } = {}
+local noMesh: { [string]: boolean } = {}
+
+local function meshTemplate(kindId: string): MeshTemplate?
+	if meshTemplates[kindId] or noMesh[kindId] then
+		return meshTemplates[kindId]
+	end
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("Gather")
+	local model = folder and folder:FindFirstChild(kindId)
+	if model then
+		local frame, scale = MarkerFrame.read(model, ClassKits.MARKERS)
+		if frame then
+			meshTemplates[kindId] = { model = model, frame = frame, scale = scale }
+			return meshTemplates[kindId]
+		end
+		warn(`[GatherService] Assets.Gather.{kindId} has no __ref / __up / __fwd markers: procedural look instead`)
+	end
+	noMesh[kindId] = true
+	return nil
+end
+
+type MeshPiece = { part: BasePart, role: string, n: number }
+
+-- Fills `model` with the Blender pieces of the kind, placed at `at` with a seeded yaw and scale; false (and nothing
+-- added) when the kind has no model or none of its pieces has a known role.
+local function buildMesh(model: Model, kind: GatherNodes.NodeKind, at: Vector3, seed: number): boolean
+	local category = GatherMesh.category(kind.id)
+	local template = category and meshTemplate(kind.id)
+	if not category or not template then
+		return false
+	end
+	local rng = Rng.new(seed)
+	local mesh = GatherLooks.mesh
+	local yaw = rng:float(0, 2 * math.pi)
+	local s = template.scale * rng:float(mesh.scale[1], mesh.scale[2])
+	local base = CFrame.new(at + Vector3.new(0, terrainDrop(at, Vector3.zero), 0)) * CFrame.Angles(0, yaw, 0)
+	local clone = template.model:Clone()
+	LookBuild.stripScripts(clone)
+	local pieces: { MeshPiece } = {}
+	for _, item in clone:GetDescendants() do
+		if not item:IsA("BasePart") or MarkerFrame.isMarker(item.Name, ClassKits.MARKERS) then
+			continue
+		end
+		local role, n = GatherMesh.parse(item.Name)
+		local style = GatherMesh.style(kind.id, role)
+		if not style then
+			continue -- an unknown role: the piece is dropped with the clone
+		end
+		local local0 = template.frame:ToObjectSpace(item.CFrame)
+		local size = item.Size * s
+		item.Anchored = true
+		item.CFrame = base * CFrame.new(local0.Position * s) * local0.Rotation
+		item.Size = size
+		item.Color = Color3.fromHex(GatherLayout.shade(style.color, rng:float(mesh.pieceShade[1], mesh.pieceShade[2])))
+		local ok, material = pcall(function()
+			return (Enum.Material :: any)[style.material]
+		end)
+		item.Material = if ok and material then material else Enum.Material.SmoothPlastic
+		item.Transparency = style.transparency
+		item.CanCollide = style.solid
+		item.CastShadow = style.solid or size.X * size.Y * size.Z > 0.5
+		if item:IsA("MeshPart") then
+			item.TextureID = ""
+		end
+		for _, child in item:GetChildren() do
+			if child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") or child:IsA("Light") then
+				child:Destroy()
+			end
+		end
+		item.Name = MarkerFrame.baseName(item.Name)
+		item:SetAttribute("BaseTransparency", item.Transparency)
+		item:SetAttribute("Solid", item.CanCollide)
+		table.insert(pieces, { part = item, role = role, n = n })
+	end
+	if #pieces == 0 then
+		clone:Destroy()
+		return false
+	end
+	-- grouped by role, then by number: rock_1 before rock_2 (the primary piece, the light)
+	table.sort(pieces, function(a, b)
+		if a.role ~= b.role then
+			return a.role < b.role
+		end
+		return a.n < b.n
+	end)
+	local function first(role: string): BasePart?
+		for _, piece in pieces do
+			if piece.role == role then
+				return piece.part
+			end
+		end
+		return nil
+	end
+	for _, piece in pieces do
+		piece.part.Parent = model
+	end
+	clone:Destroy()
+	model.PrimaryPart = first(GatherMesh.PRIMARY[category]) or pieces[1].part
+	local light = GatherMesh.light(kind.id)
+	if light then
+		for _, role in GatherMesh.LIGHT[category] do
+			local p = first(role)
+			if p then
+				addLight(p, light)
+				break
+			end
+		end
+	end
+	return true
+end
+
 -- Owner 2026-12-07: ores and herbs are procedural rock clusters and plants (Logic/GatherLayout, Data/GatherLooks),
 -- seeded by the node's kind and place so a node always looks the same; fishing spots keep their sign post and buoys.
 local function buildModel(kind: GatherNodes.NodeKind, at: Vector3, seed: number, buoys: { Vector3 }?): Model
@@ -121,7 +251,11 @@ local function buildModel(kind: GatherNodes.NodeKind, at: Vector3, seed: number,
 	model.Name = kind.id
 	local color = Color3.fromHex(kind.look.color)
 	local accent = Color3.fromHex(kind.look.accent)
+	-- owner 2026-12-07: the Blender model of the kind when it is imported, the procedural parts otherwise
 	local layout = if kind.category ~= "fishing" then GatherLayout.build(kind.id, seed) else nil
+	if layout and buildMesh(model, kind, at, seed) then
+		return model
+	end
 	if layout then
 		for _, s in layout do
 			local offset = Vector3.new(s.pos[1], s.pos[2], s.pos[3])
@@ -143,12 +277,7 @@ local function buildModel(kind: GatherNodes.NodeKind, at: Vector3, seed: number,
 				model.PrimaryPart = p
 			end
 			if s.light then
-				local light = Instance.new("PointLight")
-				light.Color = Color3.fromHex(s.light.color)
-				light.Brightness = s.light.brightness
-				light.Range = s.light.range
-				light.Shadows = false
-				light.Parent = p
+				addLight(p, s.light)
 			end
 		end
 	else

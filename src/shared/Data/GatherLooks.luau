@@ -345,8 +345,19 @@ local looks: { [string]: Look } = {
 	},
 }
 
+-- Blender meshes of the nodes (owner 2026-12-07, Logic/GatherMesh): shading of the roles derived from the look, the
+-- seeded per-piece variation and the node's seeded uniform scale.
+local mesh = table.freeze({
+	sideShade = 0.86, -- smaller rocks: the rock colour a touch darker
+	streakShade = 0.72, -- a look without a streak: the rock colour shaded
+	groundShade = 0.62, -- a herb's moss / grass tuft: the leaf colour darker
+	pieceShade = table.freeze({ 0.94, 1.06 }), -- seeded per piece
+	scale = table.freeze({ 0.9, 1.1 }), -- seeded per node
+})
+
 return table.freeze({
 	looks = looks,
+	mesh = mesh,
 	get = function(id: string): Look?
 		return looks[id]
 	end,
