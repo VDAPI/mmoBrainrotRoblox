@@ -14,6 +14,8 @@ local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
 local ClassKit = require("../Logic/ClassKit")
 local ClassKits = require("../Data/ClassKits")
+local LayeredLook = require("../Logic/LayeredLook")
+local LayeredLooks = require("../Data/LayeredLooks")
 local ClassLooks = require("../Data/ClassLooks")
 local FaceParts = require("../Data/FaceParts")
 local HairTint = require("../Logic/HairTint")
@@ -1202,7 +1204,7 @@ end
 -- Welds every mesh of the kit to its part of `ctx.model`: the markers give the kit's frame and scale (whatever the
 -- import did), a piece keeps its offset from where its part stood in Blender and grows with the part. False when the
 -- model or its markers are missing (the procedural garments are drawn instead).
-local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): boolean
+local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, layered: { string }?): boolean
 	local template = kitTemplate(kit)
 	if not template then
 		return false
@@ -1225,6 +1227,10 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 		local to = piece and ctx.part(piece.attach)
 		if not piece or not rest or not to then
 			item:Destroy() -- a marker, or a mesh without a listed part
+			continue
+		end
+		if layered and LayeredLook.covers(layered, item.Name) then
+			item:Destroy() -- owner 2026-12-07: a layered robe or cape wears this cloth instead
 			continue
 		end
 		-- the piece in the kit's frame (studs), then relative to where its part stood
@@ -1286,6 +1292,37 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 	end
 	clone:Destroy()
 	return placed > 0
+end
+
+-- Owner 2026-12-07: a layered robe or cape (Data/LayeredLooks) in the place: ReplicatedStorage.Assets.Layered.<id>, an
+-- Accessory whose Handle carries a WrapLayer.
+local function layeredTemplate(id: string): Accessory?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild(LayeredLooks.FOLDER)
+	local template = folder and folder:FindFirstChild(id)
+	local handle = template and template:FindFirstChild("Handle")
+	if template and template:IsA("Accessory") and handle and handle:FindFirstChildOfClass("WrapLayer") then
+		return template
+	end
+	return nil
+end
+
+-- Wears the layered pieces over the body, the handle in the colour of the piece's kit role (the texture's transparent
+-- main cell shows it).
+local function placeLayered(ctx: Ctx, worn: { string }, colors: { [string]: string })
+	for _, id in worn do
+		local template = layeredTemplate(id)
+		local item = LayeredLooks.ITEMS[id]
+		if template and item then
+			local clone = template:Clone()
+			LookBuild.stripScripts(clone)
+			local handle = clone:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				handle.Color = Color3.fromHex(colors[item.role] or "#808080")
+			end
+			wear(ctx, clone)
+		end
+	end
 end
 
 -- The Roblox hairstyle of the look (Data/BodyLooks.hairs, loaded by the server), tinted with the hair colour; false
@@ -1426,7 +1463,14 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		part = part,
 	}
 	-- owner 2026-12-07: the outfit's Blender kit replaces its garments and their catalog pieces
-	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors)
+	-- owner 2026-12-07: a base kit's layered robe or cape covers its rigid cloth pieces (never in a preview)
+	local layered = LayeredLook.worn(spec.kit, preview == true, function(id: string): boolean
+		return layeredTemplate(id) ~= nil
+	end)
+	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors, layered)
+	if kitWorn and spec.kitColors and #layered > 0 then
+		placeLayered(ctx, layered, spec.kitColors)
+	end
 	local hatted = kitWorn and ClassKit.coversHair(spec.kit)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then

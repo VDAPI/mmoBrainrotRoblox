@@ -217,6 +217,7 @@ return {
 		["Data/Cosmetics"] = "wygląd",
 		["Data/FaceParts"] = "wygląd", -- owner 2026-12-07: beards, head details and paints drawn from parts
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
+		["Data/LayeredLooks"] = "wygląd", -- 2026-12-07: layered robes and capes over the base class kits
 		["Data/ClassKits"] = "wygląd", -- 2026-12-07: Blender class kits, colour roles and the block figure
 		["Data/ClassKitPieces"] = "wygląd", -- 2026-12-07: generated piece list of the Blender class kits
 		["Data/PetModels"] = "wygląd", -- 2026-12-07: Blender pet models, mesh name scheme and fixed colours

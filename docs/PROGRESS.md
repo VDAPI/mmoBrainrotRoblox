@@ -49,6 +49,7 @@
 
 ## Niedokończone (kod)
 
+- **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`
