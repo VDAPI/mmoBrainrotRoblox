@@ -15919,3 +15919,34 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Niedokończone:** import 16 siatek do `Assets.Vfx` w Studio (właściciel); nieobejrzane w Studio (kierunek otwarcia
   łuku fx_slash względem źródła ciosu, wielkości z `VfxMeshes.pieces`, kopuła tarczy nad głową, pętle buffów na
   stopach).
+
+## Poprawki właściciela 2026-12-07 (wygląd do kupienia w edytorze)
+
+- Płatne opcje kreatora: `paid(wpis, cena, weekly?)` w `Data/ClassLooks` ustawia `cosmetic`, `price`, `weekly`;
+  `Data/Cosmetics` robi z nich kosmetyki rodzaju `look` (`unlock = { field, choice }`, ikona i kolor pola), w grupie
+  szafy „Wygląd” (zakładka „Rysy postaci”) i w sklepie Smoka (zakładka Kosmetyki, „Przymierz” otwiera szafę).
+- `Logic/CharacterLook`: `FIELDS` = `ClassLooks.FIELDS` (nowe pole `detail`), `WIRE` / `toWire` / `fromWire` (kolejność
+  argumentów remote), `choiceCosmetic`, `locked(look, owned, keep?)`, `unlocked`, `random` tylko z bezpłatnych,
+  `NATURAL_SKINS = 12`, ozdoba „top” znika pod kapturem, twarz bez głowy dynamicznej bierze domyślną.
+- Serwer: `CharacterService` (CreateCharacter: varargi w kolejności WIRE, odmowa `look.error.locked` przed rezerwacją
+  imienia), `CosmeticService.setLook` (WIRE, brak pola = obecna wartość, opcja noszona zostaje). `Net/Definitions`:
+  +1 argument `detail?` w obu remote.
+- UI: `LookPicker` (kłódka i cena przy zablokowanej opcji i kafelku skóry, wiersz „Zablokowane: … ◆ cena” z „Kup”
+  przez `PremiumConfirm`, rząd „Ozdoba” na karcie Twarz, `Keep` = obecny wygląd), `Creator` (toast zamiast wysyłki z
+  zablokowaną opcją), `LookWindow` (powód `look.error.locked`), `Wardrobe` (przymierzenie opcji na manekinie, posiadana
+  otwiera okno wyglądu).
+- Nowe opcje: brody `beard_stubble`, `beard_chinstrap` (darmowe), `beard_handlebar` 150, `beard_muttonchops` 150,
+  `beard_forked` 200, `beard_braided` 250, `beard_twinbraids` 300; ozdoby `detail_headband` (darmowa),
+  `detail_earrings` 150, `detail_eyepatch` 200, `detail_feather` 200, `detail_beads` 250, `detail_monocle` 250,
+  `detail_circlet` 350; malunki `paint_band`, `paint_cheeks` (darmowe), `paint_chin` 150, `paint_half` 250, istniejące
+  `paint_rune` 200 i `paint_tribal` 200 płatne; skóry `skin_11`, `skin_12` (naturalne, darmowe), `skin_frost` 300,
+  `skin_dusk` 350.
+- `Data/FaceParts` (nowy): brody, ozdoby, malunki z części i ich kolory (z `Util/AvatarBuild`); `NpcLooks`: nowe brody
+  i ozdoby części NPC (`DETAILED = 0.2`).
+- Testy: `tests/lookshop.spec.luau` (nowy), poprawione liczności w `classlooks`, `premium`, `paywall`, `wikidump`.
+  Wiki: `cos.kind.look` w `wiki/src/i18n`, dane z `tools/wikidump.luau`.
+- **Pliki:** `Data/ClassLooks`, `Data/Cosmetics`, `Data/FaceParts`, `Data/NpcLooks`, `Logic/CharacterLook`,
+  `Logic/NpcLook`, `Util/AvatarBuild`, `Net/Definitions`, `CharacterService`, `CosmeticService`, `LookPicker`,
+  `Creator`, `LookWindow`, `Wardrobe`, Locale, `tools/balance_reasons.luau`, `docs/JAK-DODAC.md`.
+- **Niedokończone:** nowe twarze i fryzury czekają na sprawdzone id od prowadzącego; brody, ozdoby i malunki z części
+  nieobejrzane w Studio (położenie na głowie klockowej).

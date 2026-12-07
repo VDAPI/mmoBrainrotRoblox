@@ -23,7 +23,7 @@ export type Npc = {
 	north: boolean?, -- fair or red hair (Frostpeak)
 	add: { Garment }?, -- garments over the role's
 	kit: string?, -- owner 2026-12-07: a Blender kit instead of the role's (NpcLooks.KITS)
-	-- fixed look fields (Data/ClassLooks ids: face, skin, hair, hairColor, beard, build), the rest is picked
+	-- fixed look fields (Data/ClassLooks ids: face, skin, hair, hairColor, beard, build, detail), the rest is picked
 	look: { [string]: string }?,
 }
 
@@ -373,8 +373,23 @@ NpcLooks.HAIR_COLORS =
 	{ "hc_black", "hc_dark", "hc_brown", "hc_chestnut", "hc_auburn", "hc_darkblond", "hc_blond", "hc_copper" }
 NpcLooks.HAIR_COLORS_NORTH = { "hc_blond", "hc_paleblond", "hc_darkblond", "hc_red", "hc_copper" }
 NpcLooks.HAIR_COLORS_OLD = { "hc_grey", "hc_white" }
-NpcLooks.BEARDS = { "beard_moustache", "beard_goatee", "beard_short", "beard_full" }
+-- owner 2026-12-07: the new beards of the creator too (the look shop's ones as well: an NPC owns nothing)
+NpcLooks.BEARDS = {
+	"beard_moustache",
+	"beard_goatee",
+	"beard_short",
+	"beard_full",
+	"beard_stubble",
+	"beard_chinstrap",
+	"beard_muttonchops",
+	"beard_forked",
+	"beard_braided",
+}
 -- Share of the men the id gives a beard to (the older ones all have one).
 NpcLooks.BEARDED = 0.55
+-- Owner 2026-12-07: head details some townsfolk wear (Data/ClassLooks.DETAILS), and the share of them that wear one.
+NpcLooks.DETAILS = { "detail_headband", "detail_earrings", "detail_beads", "detail_eyepatch" }
+NpcLooks.DETAILS_FEMALE = { "detail_headband", "detail_earrings", "detail_circlet" }
+NpcLooks.DETAILED = 0.2
 
 return table.freeze(NpcLooks)

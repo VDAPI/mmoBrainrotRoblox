@@ -601,28 +601,29 @@ end
 
 -- S132: the look change (SetCharacterLook): free once from anywhere, then gold next to the barber. The gold, the free
 -- flag and the look are written in one step without a yield.
-local function setLook(player: Player, face: string, skin: string, hair: string, ...: string?): (boolean, string?)
+local function setLook(player: Player, ...: string?): (boolean, string?)
 	local char = PlayerStateService.GetCharacter(player)
 	if not char then
 		return false, "error.wrongPhase"
 	end
-	-- W10: the fields after hair in CharacterLook.FIELDS order; a missing one keeps the character's value
+	-- the fields in CharacterLook.WIRE order (owner 2026-12-07); a missing one keeps the character's value
 	local current = CharacterLook.normalize(char.look) :: any
-	local look: any = { face = face, skin = skin, hair = hair }
-	local rest = { ... }
-	for i = 4, #CharacterLook.FIELDS do
-		local key = CharacterLook.FIELDS[i].key
-		local value = rest[i - 3]
-		look[key] = if value ~= nil then value else current[key]
+	local look: any = CharacterLook.fromWire({ ... })
+	for _, key in CharacterLook.WIRE do
+		if look[key] == nil then
+			look[key] = current[key]
+		end
 	end
-	-- owner 2026-12-07: the body editor's code after the fields (missing = keep)
-	local body = rest[#CharacterLook.FIELDS - 2]
-	look.body = if body ~= nil then body else current.body
 	local valid, bad = CharacterLook.isValid(look)
 	if not valid then
 		return false, bad
 	end
 	look = CharacterLook.normalize(look) -- sanitized: canonical body code, an old build folded into it
+	-- owner 2026-12-07 (look shop): a premium choice needs its cosmetic, unless the character wears it already
+	local data = account(player)
+	if #CharacterLook.locked(look, if data then data.cosmetics.owned else nil, char.look) > 0 then
+		return false, "look.error.locked"
+	end
 	local near = NpcService.NearService(player, "look") ~= nil
 	local ok, err, cost = CharacterLook.canChange(char, look, near)
 	if not ok then

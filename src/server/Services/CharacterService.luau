@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local CharacterFactory = require(Shared.Logic.CharacterFactory)
+local CharacterLook = require(Shared.Logic.CharacterLook)
 local Classes = require(Shared.Data.Classes)
 local Log = require(Shared.Util.Log)
 local MapTerrain = require(Shared.Logic.MapTerrain)
@@ -384,6 +385,11 @@ local function createCharacter(
 	if not class then
 		return false, "error.badRequest"
 	end
+	-- owner 2026-12-07 (look shop): a premium choice needs its "look" cosmetic on the account
+	local cosmetics = (data :: any).cosmetics
+	if #CharacterLook.locked(look, if type(cosmetics) == "table" then cosmetics.owned else nil) > 0 then
+		return false, "look.error.locked"
+	end
 
 	local validName, nameErr = NameService.Validate(player, name)
 	if not validName then
@@ -567,45 +573,17 @@ function CharacterService.Start()
 	Net.Handle("CheckName", function(player: Player, name: string)
 		return checkName(player, name)
 	end)
-	-- S132: face, skin and hair are optional (an old client sends none: the default look)
-	Net.Handle(
-		"CreateCharacter",
-		function(
-			player: Player,
-			slot: number,
-			classId: string,
-			name: string,
-			face: string?,
-			skin: string?,
-			hair: string?,
-			hairColor: string?,
-			brows: string?,
-			beard: string?,
-			build: string?,
-			paint: string?,
-			paintColor: string?,
-			body: string?
-		)
-			if not ServerMode.isWorld() then
-				return false, "arena.net.error.notHere" -- S127: the arena server picks the character itself
-			end
-			local look = {
-				face = face,
-				skin = skin,
-				hair = hair,
-				hairColor = hairColor,
-				brows = brows,
-				beard = beard,
-				build = build,
-				paint = paint,
-				paintColor = paintColor,
-				body = body,
-			}
-			return withLock(player, function()
-				return createCharacter(player, slot, classId, name, look)
-			end)
+	-- S132: face, skin and hair are optional (an old client sends none: the default look); owner 2026-12-07: the look's
+	-- fields in Logic/CharacterLook.WIRE order
+	Net.Handle("CreateCharacter", function(player: Player, slot: number, classId: string, name: string, ...: string?)
+		if not ServerMode.isWorld() then
+			return false, "arena.net.error.notHere" -- S127: the arena server picks the character itself
 		end
-	)
+		local look = CharacterLook.fromWire({ ... })
+		return withLock(player, function()
+			return createCharacter(player, slot, classId, name, look)
+		end)
+	end)
 	Net.Handle("DeleteCharacter", function(player: Player, slot: number, confirmName: string)
 		if not ServerMode.isWorld() then
 			return false, "arena.net.error.notHere"

@@ -107,6 +107,10 @@ local function LookWindow(scope: Scope): Window.Parts
 	end)
 	local check = scope:Computed(function(use): { ok: boolean, err: string?, cost: number }
 		local ok, err, cost = CharacterLook.canChange(use(character), use(choice), use(near))
+		-- owner 2026-12-07 (look shop): a premium choice the account does not own (the picker offers to buy it)
+		if ok and #CharacterLook.locked(use(choice), use(owned) or {}, use(look)) > 0 then
+			ok, err = false, "look.error.locked"
+		end
 		return { ok = ok, err = err, cost = cost }
 	end)
 	local outfitId = scope:Computed(function(use): string?
@@ -124,19 +128,8 @@ local function LookWindow(scope: Scope): Window.Parts
 		local picked = CharacterLook.normalize(Fusion.peek(choice)) :: any
 		busy:set(true)
 		task.spawn(function()
-			local ok, err = Net.Invoke(
-				"SetCharacterLook",
-				picked.face,
-				picked.skin,
-				picked.hair,
-				picked.hairColor,
-				picked.brows,
-				picked.beard,
-				picked.build,
-				picked.paint,
-				picked.paintColor,
-				picked.body
-			)
+			local wire = CharacterLook.toWire(picked)
+			local ok, err = Net.Invoke("SetCharacterLook", table.unpack(wire, 1, wire.n))
 			busy:set(false)
 			if ok then
 				Sounds.play("levelUp")
@@ -181,7 +174,7 @@ local function LookWindow(scope: Scope): Window.Parts
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, Theme.Padding.Medium),
 			}),
-			LookPicker(scope, { Look = choice, Tab = tab, LayoutOrder = 1 }), -- S135: still the legacy dark look
+			LookPicker(scope, { Look = choice, Tab = tab, LayoutOrder = 1, Keep = look }), -- S135: still the legacy dark look
 			-- 2026-10-21 (owner: too many detailed descriptions): one short line, what the avatar hides behind the "i"
 			scope:New("Frame")({
 				Name = "AvatarOn",

@@ -92,6 +92,7 @@ local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	title = "looks only, DESIGN-17 §4: a name over the head, nothing else",
 	emote = "looks only, DESIGN-17 §4: a gesture, never in combat",
 	levelup = "looks only, DESIGN-17 §4: the level-up picture",
+	look = "looks only (owner 2026-12-07): a premium face, skin, beard, head detail or paint of the creator",
 }
 -- S123: passes a starter pack may grant in the profile (comfort, DESIGN-17 §0.2).
 local PACK_PASSES_ALLOWED: { [string]: string } = { pockets = "space: +10 backpack slots" }
@@ -119,6 +120,7 @@ local COSMETIC_FIELDS = {
 	dye = true,
 	weekly = true,
 	free = true,
+	unlock = true, -- owner 2026-12-07: the creator choice a "look" cosmetic unlocks
 	-- S132: looks only (the class that may wear an outfit, the outfit's colours and procedural garments)
 	class = true,
 	outfit = true,

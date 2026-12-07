@@ -7,6 +7,7 @@ local BodyLooks = require("../src/shared/Data/BodyLooks")
 local Bosses = require("../src/shared/Data/Bosses")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
+local FaceParts = require("../src/shared/Data/FaceParts")
 local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
 local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
@@ -117,13 +118,13 @@ T.describe("Class looks: data (S132)", function()
 
 	T.it("2. the creator (W10): every choice list, its ids unique, its names in both languages", function()
 		T.expect(#ClassLooks.FACES).toBe(8)
-		T.expect(#ClassLooks.SKINS).toBe(12)
+		T.expect(#ClassLooks.SKINS).toBe(16) -- owner 2026-12-07: + two natural, two premium fantasy
 		T.expect(#ClassLooks.HAIRS).toBe(12)
 		T.expect(#ClassLooks.HAIR_COLORS).toBe(12)
 		T.expect(#ClassLooks.BROWS).toBe(6)
-		T.expect(#ClassLooks.BEARDS).toBe(6)
+		T.expect(#ClassLooks.BEARDS).toBe(13) -- owner 2026-12-07: + seven
 		T.expect(#ClassLooks.BUILDS).toBe(3)
-		T.expect(#ClassLooks.PAINTS).toBe(6)
+		T.expect(#ClassLooks.PAINTS).toBe(10) -- owner 2026-12-07: + four drawn from parts
 		T.expect(#ClassLooks.PAINT_COLORS).toBe(6)
 		local seen: { [string]: boolean } = {}
 		local function unique(id: string)
@@ -165,7 +166,9 @@ T.describe("Class looks: data (S132)", function()
 		end
 		for _, p in ClassLooks.PAINTS do
 			unique(p.id)
-			T.expect({ p.id, p.id == "paint_none" or BodyLooks.paints[p.id] ~= nil }).toEqual({ p.id, true })
+			-- owner 2026-12-07: or drawn from parts (Data/FaceParts)
+			local drawn = p.id == "paint_none" or BodyLooks.paints[p.id] ~= nil or FaceParts.PAINT_SHAPES[p.id] ~= nil
+			T.expect({ p.id, drawn }).toEqual({ p.id, true })
 		end
 		for _, b in ClassLooks.BEARDS do
 			unique(b.id)

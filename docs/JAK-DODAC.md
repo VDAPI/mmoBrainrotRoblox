@@ -431,3 +431,11 @@
   spadająca skała); `nil` = brak siatki albo limit urządzenia (`VfxMeshes.maxLive`), wtedy zostaje stary wygląd.
   Dodatkowa warstwa (nie zamiennik) dostaje `optional = true` i `simple` (znika daleko i na niskiej jakości). Zwrot
   części zawsze przez `Pool.release` / `Pool.later` (trafia do `MeshFx`). Liczby elementu w `VfxMeshes.pieces`.
+- **Wygląd do kupienia w edytorze** (2026-12-07): opcja kreatora (twarz, skóra, fryzura, broda, ozdoba, malunek) staje
+  się płatna przez `paid(wpis, cena, weekly?)` w `Data/ClassLooks` (cena w Smoczych Odłamkach, 150–400); kosmetyk
+  `look_<id>` rodzaju `look` robi się sam (`Data/Cosmetics`), potrzebna tylko nazwa `cosmetic.look_<id>` w obu Locale.
+  Nowa twarz: wpis w `FACES`, obraz klasycznej twarzy w `BodyLooks.blockFaces`, `look.face.<id>`; nowa fryzura: wpis w
+  `HAIRS` (`hair(id, styl)`), włosy Roblox w `BodyLooks.hairs` (z `tone`, chyba że tekstura jasna), `look.hair.<id>`.
+  Nowa broda / ozdoba / malunek z części: rysunek w `Data/FaceParts`, wpis w `BEARDS` / `DETAILS` / `PAINTS`, nazwa w
+  Locale. Nowe pole wyglądu: `ClassLooks.FIELDS`, `DEFAULT_LOOK`, koniec `CharacterLook.WIRE` i `"string?"` na końcu
+  `CreateCharacter` / `SetCharacterLook`. Potem `lune run tools/wikidump.luau`; `tests/lookshop.spec` sprawdza resztę.

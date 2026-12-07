@@ -1695,7 +1695,7 @@ T.describe("Wiki export: class looks (S132)", function()
 		end
 		T.expect(looks.faces).toBe(8)
 		T.expect(looks.hairs).toBe(12)
-		T.expect(#looks.skins).toBe(12)
+		T.expect(#looks.skins).toBe(16) -- owner 2026-12-07: two natural tones and two premium fantasy ones
 		local classOf: { [string]: string } = {}
 		for _, c in d.cosmetics.cosmetics do
 			if c.class then

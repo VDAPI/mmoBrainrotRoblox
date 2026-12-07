@@ -215,6 +215,7 @@ return {
 		["Data/DamageNumbers"] = "wygląd",
 		["Data/Elements"] = "wygląd",
 		["Data/Cosmetics"] = "wygląd",
+		["Data/FaceParts"] = "wygląd", -- owner 2026-12-07: beards, head details and paints drawn from parts
 		["Data/ClassLooks"] = "wygląd", -- S132: class looks, creator choices, catalog hooks (DESIGN-17 §9a)
 		["Data/ClassKits"] = "wygląd", -- 2026-12-07: Blender class kits, colour roles and the block figure
 		["Data/ClassKitPieces"] = "wygląd", -- 2026-12-07: generated piece list of the Blender class kits

@@ -24,6 +24,8 @@
 -- filter on another class) shows on the mannequin with the character's face, skin and hair. Over the preview of the
 -- look group: "Change appearance" (the look window; "free" while the free change is left) and the mode line (class
 -- look or the Roblox avatar). A saved look says which class it was saved on.
+-- Owner 2026-12-07 (look shop): the "Features" tab (kind "look") sells the premium choices of the creator; a tried
+-- one shows on the character's look (the mannequin), an owned one opens the look window ("Change appearance").
 -- S154: the "Weapon looks" tab (a group without kinds, UI/Screens/WardrobeTransmog): the collection of item looks to
 -- look through and the way to the blacksmith, who puts them on (weapon effects stay on their own tab).
 -- 2026-10-21 (owner: too many detailed descriptions): the hint under the preview is one short line, "looks only" (and
@@ -385,7 +387,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				if def.class ~= nil and def.class ~= mine then
 					otherClass = def.class
 				end
-			else
+			elseif def.kind ~= "look" then -- owner 2026-12-07: a "look" one goes over the character's look (below)
 				look[def.kind] = def.id
 			end
 		end
@@ -399,6 +401,15 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 		local avatar = acc.settings.robloxAvatar == true
+		-- owner 2026-12-07: a tried "look" cosmetic: its choice over the character's look, in the class look
+		local shownLook: any = Fusion.peek(charLook)
+		if def and def.kind == "look" and def.unlock then
+			local withChoice = table.clone(CharacterLook.normalize(shownLook)) :: any
+			withChoice[def.unlock.field] = def.unlock.choice
+			withChoice.hairColor = CharacterLook.fitHairColor(withChoice.hair, withChoice.hairColor)
+			shownLook = withChoice
+			avatar = false
+		end
 		if otherClass then
 			-- another class: the mannequin in that class's look with the character's face, skin and hair
 			local figure = AvatarBuild.previewFigure()
@@ -407,7 +418,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				figure,
 				CharacterLook.resolve({
 					classId = otherClass,
-					look = Fusion.peek(charLook),
+					look = shownLook,
 					outfitId = outfitId,
 					dye = look.dye,
 					robloxAvatar = false,
@@ -423,7 +434,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			if mine then
 				local spec = CharacterLook.resolve({
 					classId = mine,
-					look = Fusion.peek(charLook),
+					look = shownLook,
 					outfitId = outfitId,
 					dye = look.dye,
 					robloxAvatar = avatar,
@@ -629,6 +640,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			local action = if isOn
 				then "wardrobe.takeOff"
 				elseif isOwned and k == "emote" then "wardrobe.preview"
+				elseif isOwned and k == "look" then "wardrobe.changeLook"
 				elseif isOwned then "wardrobe.wear"
 				else nil
 			-- S97: earned in the game (or S123: in a starter pack), not for sale: no button until owned
@@ -645,7 +657,12 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				Visible = not earned,
 				Disabled = if action then otherClass and isOwned else (use(shards) or 0) < price,
 				OnClick = function()
-					if k == "emote" and isOwned then
+					if k == "look" and isOwned then
+						local open = props and props.OpenLook -- owner 2026-12-07: worn through the look window
+						if open then
+							open()
+						end
+					elseif k == "emote" and isOwned then
 						preview(def)
 					elseif k == "title" and isOn then
 						invoke("SetTitle", nil) -- hides the title (Titles.NONE)

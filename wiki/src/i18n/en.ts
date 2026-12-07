@@ -1099,6 +1099,7 @@ export const en: Record<Key, string> = {
   "cos.kind.title": "Title over your character",
   "cos.kind.emote": "Character gesture",
   "cos.kind.levelup": "Effect when you level up",
+  "cos.kind.look": "Look option for the character creator",
   "cos.part.hood": "hood",
   "cos.part.crown": "crown",
   "cos.part.cape": "cape",

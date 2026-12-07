@@ -107,7 +107,24 @@
     {"class":"Mage","color":"#5A1414","color2":"#2A1010","icon":"♨","id":"outfit_mage_ember","kind":"outfit","name":{"en":"Ember","pl":"Żar"}},
     {"class":"Mage","color":"#E4F0F6","color2":"#7FB8E8","icon":"❄","id":"outfit_mage_frostweave","kind":"outfit","name":{"en":"Frostweave","pl":"Szronowa Tkanina"}},
     {"class":"Mage","color":"#24361E","color2":"#4A3A2A","icon":"❦","id":"outfit_mage_duskwood","kind":"outfit","name":{"en":"Witch-Garb of the Wood","pl":"Wiedźmi Strój Boru"}},
-    {"class":"Mage","color":"#141214","color2":"#2A2628","icon":"♨","id":"outfit_mage_ashen","kind":"outfit","name":{"en":"Ashen Archmage","pl":"Popielny Arcymag"}}
+    {"class":"Mage","color":"#141214","color2":"#2A2628","icon":"♨","id":"outfit_mage_ashen","kind":"outfit","name":{"en":"Ashen Archmage","pl":"Popielny Arcymag"}},
+    {"color":"#A8BCCB","icon":"◐","id":"look_skin_frost","kind":"look","name":{"en":"Skin: Frost","pl":"Skóra: mroźna"}},
+    {"color":"#6A5A7E","icon":"◐","id":"look_skin_dusk","kind":"look","name":{"en":"Skin: Dusk","pl":"Skóra: zmierzchowa"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_handlebar","kind":"look","name":{"en":"Beard: Handlebar moustache","pl":"Zarost: podkręcone wąsy"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_muttonchops","kind":"look","name":{"en":"Beard: Mutton chops","pl":"Zarost: bokobrody"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_forked","kind":"look","name":{"en":"Beard: Forked beard","pl":"Zarost: rozwidlona broda"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_braided","kind":"look","name":{"en":"Beard: Braided beard","pl":"Zarost: broda z warkoczem"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_twinbraids","kind":"look","name":{"en":"Beard: Twin-braided beard","pl":"Zarost: broda w dwa warkocze"}},
+    {"color":"#C08A3A","icon":"✎","id":"look_paint_chin","kind":"look","name":{"en":"Face paint: Chin stripes","pl":"Malunek: pasy na brodzie"}},
+    {"color":"#C08A3A","icon":"✎","id":"look_paint_rune","kind":"look","name":{"en":"Face paint: Brow rune","pl":"Malunek: runa na czole"}},
+    {"color":"#C08A3A","icon":"✎","id":"look_paint_tribal","kind":"look","name":{"en":"Face paint: Tribal pattern","pl":"Malunek: wzór plemienny"}},
+    {"color":"#C08A3A","icon":"✎","id":"look_paint_half","kind":"look","name":{"en":"Face paint: Half face","pl":"Malunek: pół twarzy"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_earrings","kind":"look","name":{"en":"Head detail: Earrings","pl":"Ozdoba: kolczyki"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_eyepatch","kind":"look","name":{"en":"Head detail: Eyepatch","pl":"Ozdoba: opaska na oko"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_feather","kind":"look","name":{"en":"Head detail: Feather","pl":"Ozdoba: pióro za uchem"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_beads","kind":"look","name":{"en":"Head detail: Braid beads","pl":"Ozdoba: paciorki we włosach"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_monocle","kind":"look","name":{"en":"Head detail: Monocle","pl":"Ozdoba: monokl"}},
+    {"color":"#C9A45C","icon":"✧","id":"look_detail_circlet","kind":"look","name":{"en":"Head detail: Circlet","pl":"Ozdoba: diadem"}}
   ],
   "kinds": [
     {"id":"outfit","name":{"en":"Outfits","pl":"Stroje"}},
@@ -121,7 +138,8 @@
     {"id":"chatframe","name":{"en":"Chat frames","pl":"Ramki czatu"}},
     {"id":"title","name":{"en":"Titles","pl":"Tytuły"}},
     {"id":"emote","name":{"en":"Emotes","pl":"Emotki"}},
-    {"id":"levelup","name":{"en":"Level-up FX","pl":"Efekt awansu"}}
+    {"id":"levelup","name":{"en":"Level-up FX","pl":"Efekt awansu"}},
+    {"id":"look","name":{"en":"Features","pl":"Rysy postaci"}}
   ],
   "texts": {
     "hint": {"en":"Click an item to try it on. Looks only, no stats.","pl":"Kliknij przedmiot, by go przymierzyć. Tylko wygląd, bez statystyk."},

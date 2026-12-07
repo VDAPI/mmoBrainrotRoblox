@@ -15,6 +15,7 @@ local CharacterLook = require("../Logic/CharacterLook")
 local ClassKit = require("../Logic/ClassKit")
 local ClassKits = require("../Data/ClassKits")
 local ClassLooks = require("../Data/ClassLooks")
+local FaceParts = require("../Data/FaceParts")
 local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
 local MarkerFrame = require("./MarkerFrame")
@@ -709,32 +710,81 @@ AvatarBuild.DRAW = DRAW
 
 -- Face ----------------------------------------------------------------------------------------------
 
--- W10: facial hair from parts in the hair colour, placed from the face's front attachment (FaceFrontAttachment: the
--- nose tip; +Y up, -Z out of the face): { width, height, depth, x, y, z, shape } in head widths.
-local BEARDS: { [string]: { { any } } } = {
-	beard_moustache = {
-		{ 0.34, 0.07, 0.12, 0, -0.15, 0.02, "block" },
-	},
-	beard_goatee = {
-		{ 0.3, 0.07, 0.1, 0, -0.15, 0.02, "block" },
-		{ 0.18, 0.2, 0.14, 0, -0.33, 0.04, "ball" },
-	},
-	beard_short = {
-		{ 0.34, 0.07, 0.12, 0, -0.15, 0.02, "block" },
-		{ 0.6, 0.24, 0.3, 0, -0.32, 0.17, "ball" },
-	},
-	beard_full = {
-		{ 0.36, 0.08, 0.12, 0, -0.15, 0.02, "block" },
-		{ 0.74, 0.32, 0.4, 0, -0.32, 0.22, "ball" },
-		{ 0.5, 0.26, 0.26, 0, -0.44, 0.12, "ball" },
-	},
-	beard_long = {
-		{ 0.36, 0.08, 0.12, 0, -0.15, 0.02, "block" },
-		{ 0.72, 0.3, 0.38, 0, -0.32, 0.21, "ball" },
-		{ 0.38, 0.55, 0.22, 0, -0.62, 0.12, "ball" },
-	},
-}
+-- W10: facial hair from parts; owner 2026-12-07: the head details and the paints drawn from parts (Data/FaceParts).
+local BEARDS = FaceParts.BEARDS
 AvatarBuild.BEARDS = BEARDS
+local DETAIL_COLORS = FaceParts.DETAIL_COLORS
+local DETAILS = FaceParts.DETAILS
+AvatarBuild.DETAILS = DETAILS
+local PAINT_SHAPES = FaceParts.PAINT_SHAPES
+AvatarBuild.PAINT_SHAPES = PAINT_SHAPES
+
+-- A part of a beard, a detail or a paint shape (see the tables above) on `head` at `offset`.
+local function facePiece(
+	ctx: Ctx,
+	head: BasePart,
+	size: Vector3,
+	offset: CFrame,
+	shape: any,
+	color: Color3,
+	material: Enum.Material,
+	alpha: any
+): BasePart?
+	local part: BasePart?
+	if shape == "round" then
+		part = blob(ctx, head, size, offset, color, material)
+	else
+		part = piece(
+			ctx,
+			head,
+			size,
+			offset,
+			color,
+			material,
+			if shape == "ball" then Enum.PartType.Ball else Enum.PartType.Block
+		)
+	end
+	if part then
+		part.Name = "FacePiece"
+		if type(alpha) == "number" and alpha > 0 then
+			part.Transparency = alpha
+		end
+	end
+	return part
+end
+
+-- Owner 2026-12-07: the parts of a DETAILS / PAINT_SHAPES list on the head (head-size units from its centre).
+local function headParts(ctx: Ctx, head: BasePart, list: { { any } }, face: CharacterLook.FaceSpec)
+	local hair = Color3.fromHex(face.hair)
+	local paint = Color3.fromHex(face.paintColor)
+	for _, p in list do
+		local role = p[8]
+		local color = if role == "hair"
+			then hair
+			elseif role == "paint" then paint
+			else Color3.fromHex(DETAIL_COLORS[role] or DETAIL_COLORS.gold)
+		local material = if role == "hair"
+				or role == "cloth"
+				or role == "quill"
+				or role == "tip"
+			then Enum.Material.Fabric
+			elseif role == "leather" then Enum.Material.Leather
+			elseif role == "lens" then Enum.Material.Glass
+			elseif role == "paint" then Enum.Material.SmoothPlastic
+			else Enum.Material.Metal
+		local tilt = if type(p[10]) == "number" then p[10] else 0
+		facePiece(
+			ctx,
+			head,
+			rel(head, p[1], p[2], p[3]),
+			at(head, p[4], p[5], p[6]) * CFrame.Angles(0, 0, tilt),
+			p[7],
+			color,
+			material,
+			p[9]
+		)
+	end
+end
 
 -- Owner 2026-11-01: the chosen classic face on the block head (Data/BodyLooks.blockFaces): a decal on the head's mesh
 -- stretches over its texture map, so the texture goes and the image sits on an unseen sheet before the head.
@@ -771,18 +821,25 @@ local function drawFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 	local hair = Color3.fromHex(face.hair)
 	local beard: { { any } } = BEARDS[face.beard] or {}
 	for _, p in beard do
-		local part = piece(
+		facePiece(
 			ctx,
 			head,
 			Vector3.new(p[1] * w, p[2] * w, p[3] * w),
 			front.CFrame * CFrame.new(p[4] * w, p[5] * w, p[6] * w),
+			p[7],
 			hair,
 			Enum.Material.Fabric,
-			if p[7] == "ball" then Enum.PartType.Ball else Enum.PartType.Block
+			p[8]
 		)
-		if part then
-			part.Name = "FacePiece"
-		end
+	end
+	-- owner 2026-12-07: the head detail and a paint drawn from parts
+	local detail = DETAILS[face.detail]
+	if detail then
+		headParts(ctx, head, detail, face)
+	end
+	local shapes = PAINT_SHAPES[face.paint]
+	if shapes then
+		headParts(ctx, head, shapes, face)
 	end
 	local image = BodyLooks.paints[face.paint]
 	if image and image ~= 0 then

@@ -2,6 +2,7 @@
 -- W31 (owner 2026-10-21): the look of an NPC without the owner's model (Data/NpcLooks) as Logic/CharacterLook's
 -- LookSpec for Util/AvatarBuild (NpcService): the face, skin, hair, beard and build fixed in the data or picked from the
 -- NPC's id (the same on every server and in every test), and the role's garments in the NPC's colours. Pure.
+-- Owner 2026-12-07: the new beards and a head detail for some (premium choices too: an NPC buys nothing).
 
 local CharacterLook = require("./CharacterLook")
 local ClassLooks = require("../Data/ClassLooks")
@@ -95,6 +96,11 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		math.round((NpcLook.roll(id, "head") - 0.5) * 4),
 		math.round((NpcLook.roll(id, "frame") - 0.5) * 8),
 	})
+	-- owner 2026-12-07: some wear a head detail
+	local detail = "detail_none"
+	if NpcLook.roll(id, "detailed") < NpcLooks.DETAILED then
+		detail = pick(if female then NpcLooks.DETAILS_FEMALE else NpcLooks.DETAILS, NpcLook.roll(id, "detail"))
+	end
 	return CharacterLook.normalize({
 		face = fixed.face or pick(if female then NpcLooks.FACES_FEMALE else NpcLooks.FACES, NpcLook.roll(id, "face")),
 		skin = fixed.skin or pick(skins, NpcLook.roll(id, "skin")),
@@ -106,6 +112,7 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		paint = "paint_none",
 		paintColor = "pc_ochre",
 		body = fixed.body or body,
+		detail = fixed.detail or detail,
 	})
 end
 

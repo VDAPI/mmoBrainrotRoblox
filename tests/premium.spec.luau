@@ -471,7 +471,7 @@ end)
 
 T.describe("S128 arena cosmetics", function()
 	T.it("adds no cosmetic kind and sells no arena cosmetic for shards", function()
-		T.expect(#Cosmetics.kinds).toBe(12)
+		T.expect(#Cosmetics.kinds).toBe(13) -- owner 2026-12-07: "look"
 		T.expect({ Premium.canBuyCosmetic("aura_gladiator", {}, 99999) }).toEqual({ false, "premium.error.notForSale" })
 		for _, def in Cosmetics.list do
 			if def.obtain and def.obtain.arena then

@@ -24,6 +24,10 @@
 -- garments of Logic/CharacterLook.GARMENTS, catalog ids; without it Logic/CharacterLook.outfitSpec builds one from
 -- color / color2 / parts). obtain.bossWin = every character of the outfit's class among the winners of that boss gets
 -- it; obtain.quest on a class outfit = the character of that class handing the quest in gets it.
+-- Owner 2026-12-07 (look shop):
+--   look     : unlocks a premium choice of the character creator and the look change (Data/ClassLooks `paid`: face,
+--              skin, hairstyle, beard, head detail, face paint) for every character of the account; no slot, the
+--              choice is worn through the look. Made below from the choice lists, `unlock` = { field, choice }.
 
 local ClassLooks = require("./ClassLooks")
 
@@ -40,6 +44,7 @@ export type Kind =
 	| "title"
 	| "emote"
 	| "levelup"
+	| "look"
 
 -- S97: a mount skin over the mount's look (Logic/Mounts.lookWith): colour roles (base, accent, detail, eye, cloth,
 -- trim) and material roles (base, accent, detail) win over the mount's, parts are added, glow replaces its glow.
@@ -113,6 +118,8 @@ export type Def = {
 	-- S132 (DESIGN-17 §9a): outfits only
 	class: string?, -- the class that may wear it (nil = every class)
 	outfit: ClassLooks.OutfitSpec?, -- the full look (nil: built from color / color2 / parts)
+	-- owner 2026-12-07: kind "look" only, the creator choice it unlocks (Logic/CharacterLook.FIELDS key, choice id)
+	unlock: { field: string, choice: string }?,
 }
 
 local LIST: { Def } = {}
@@ -1014,6 +1021,28 @@ add("dye_caravan_rust", "dye", 0, "◐", "#9A4A2A", {
 	dye = { main = "#9A4A2A", second = "#3A3A3E" },
 })
 
+-- Owner 2026-12-07 (look shop): one "look" cosmetic per premium creator choice (Data/ClassLooks `paid`), its price
+-- and weekly flag from the choice; the swatch is the choice's own colour (a skin tone) or the field's.
+local LOOK_ICONS: { [string]: { icon: string, color: string } } = {
+	face = { icon = "☺", color = "#D6A57C" },
+	skin = { icon = "◐", color = "#D6A57C" },
+	hair = { icon = "✂", color = "#5A3A24" },
+	beard = { icon = "✂", color = "#4A3020" },
+	detail = { icon = "✧", color = "#C9A45C" },
+	paint = { icon = "✎", color = "#C08A3A" },
+}
+for _, field in ClassLooks.FIELDS do
+	for _, choice in field.list do
+		if type(choice.cosmetic) == "string" then
+			local style = LOOK_ICONS[field.key] or LOOK_ICONS.detail
+			add(choice.cosmetic, "look", choice.price or 0, style.icon, choice.color or style.color, {
+				weekly = choice.weekly,
+				unlock = { field = field.key, choice = choice.id },
+			})
+		end
+	end
+end
+
 local byId: { [string]: Def } = {}
 for _, def in LIST do
 	byId[def.id] = def
@@ -1032,12 +1061,13 @@ local KINDS: { Kind } = {
 	"title",
 	"emote",
 	"levelup",
+	"look",
 }
 
 -- Wardrobe groups (S123): two-level tabs, every kind in exactly one group (tests/cosmetics2.spec).
 export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
-	{ id = "look", kinds = { "outfit", "dye", "aura", "trail", "weapon" } },
+	{ id = "look", kinds = { "outfit", "dye", "aura", "trail", "weapon", "look" } },
 	{ id = "companions", kinds = { "pet", "mountskin" } },
 	{ id = "marks", kinds = { "title", "frame", "chatframe" } },
 	{ id = "gestures", kinds = { "emote", "levelup" } },

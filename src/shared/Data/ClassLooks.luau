@@ -57,12 +57,33 @@ export type ClassLook = {
 }
 -- W10: a face is a dynamic head of Data/BodyLooks (its own eyes, nose and mouth, its lashes); `beard` / `paint` = what the
 -- face of the same id meant before W10 (a save without those fields gets them)
-export type Face = { id: string, catalog: number?, legacyBeard: string?, legacyPaint: string? }
-export type Skin = { id: string, color: string }
+-- Owner 2026-12-07 (look shop): any creator choice may be premium: `cosmetic` = the Data/Cosmetics id of kind "look"
+-- that unlocks it for the account (bought with Dragon Shards), `price` its shards, `weekly` = in the pool of the offer
+-- of the week. `paid(entry, price, weekly?)` below sets them; Data/Cosmetics makes the cosmetic from them. A choice
+-- without `cosmetic` is free.
+export type Face = {
+	id: string,
+	catalog: number?,
+	legacyBeard: string?,
+	legacyPaint: string?,
+	cosmetic: string?,
+	price: number?,
+	weekly: boolean?,
+}
+export type Skin = { id: string, color: string, cosmetic: string?, price: number?, weekly: boolean? }
 -- W10: a hairstyle (the colour is its own choice, HAIR_COLORS); `style` = the procedural hairstyle drawn when the Roblox
 -- one (Data/BodyLooks.hairs) is missing
-export type Hair = { id: string, catalog: number?, asset: string?, style: string }
-export type Choice = { id: string, color: string? }
+export type Hair = {
+	id: string,
+	catalog: number?,
+	asset: string?,
+	style: string,
+	cosmetic: string?,
+	price: number?,
+	weekly: boolean?,
+}
+-- `top` (head details): worn on the crown of the head, not drawn under a hood or a helmet that covers the hair
+export type Choice = { id: string, color: string?, cosmetic: string?, price: number?, weekly: boolean?, top: boolean? }
 -- An owner's model: ReplicatedStorage.Assets.ClassLooks.<model>. An Accessory is put on with Humanoid:AddAccessory
 -- (server), a Model / MeshPart is welded to the part `attach` (default UpperTorso), moved by `offset` studs and scaled.
 export type Asset = { model: string, attach: string?, offset: { number }?, scale: number? }
@@ -81,6 +102,8 @@ export type Look = {
 	-- owner 2026-12-07, the body editor: "height,width,depth,head,proportion" notches (Data/BodyLooks.sliders,
 	-- Logic/CharacterLook.body); missing = all 0
 	body: string?,
+	-- owner 2026-12-07 (look shop): a head detail drawn from parts (DETAILS); missing = "detail_none"
+	detail: string?,
 }
 
 local CATALOG_TYPES: { [string]: CatalogType } = {
@@ -265,12 +288,25 @@ local classes: { [string]: ClassLook } = {
 	}),
 }
 
+-- Owner 2026-12-07 (look shop): makes a choice premium: the cosmetic "look_<id>" of `price` Dragon Shards unlocks it
+-- for the account (Data/Cosmetics adds it, kind "look"); `weekly` = in the pool of the offer of the week.
+local function paid<T>(entry: T, price: number, weekly: boolean?): T
+	local e = entry :: any
+	e.cosmetic = `look_{e.id}`
+	e.price = price
+	e.weekly = weekly
+	return entry
+end
+
 local function face(id: string, legacyBeard: string?, legacyPaint: string?): Face
 	return { id = id, catalog = 0, legacyBeard = legacyBeard, legacyPaint = legacyPaint }
 end
 
 -- W10: eight faces = eight dynamic heads (Data/BodyLooks.heads); the ids are those of the S132 faces, so a saved face
 -- stays a face (the beard and the freckles of two old faces became their own choices).
+-- Owner 2026-12-07: a new face needs only its entry here (`face("face_x")`, or `paid(face("face_x"), 250)`), the
+-- image of a classic Roblox face in Data/BodyLooks.blockFaces and its name in Locale (look.face.<id>); without a
+-- dynamic head in BodyLooks.heads the old previews use the first face's head.
 local FACES: { Face } = {
 	face("face_calm"),
 	face("face_stern"),
@@ -282,7 +318,8 @@ local FACES: { Face } = {
 	face("face_sharp"),
 }
 
--- Light to dark, then two fantasy tones (W10: ashen, olive grey).
+-- Light to dark, then the fantasy tones (W10: ashen, olive grey; owner 2026-12-07: two more natural tones, numbered
+-- with the others (Logic/CharacterLook.NATURAL_SKINS), and two premium fantasy tones, frost and dusk).
 local SKINS: { Skin } = {
 	{ id = "skin_1", color = "#F6DCC6" },
 	{ id = "skin_2", color = "#EFCDAF" },
@@ -294,8 +331,12 @@ local SKINS: { Skin } = {
 	{ id = "skin_8", color = "#6E442C" },
 	{ id = "skin_9", color = "#553323" },
 	{ id = "skin_10", color = "#3E2519" },
+	{ id = "skin_11", color = "#D9B48A" }, -- golden (owner 2026-12-07)
+	{ id = "skin_12", color = "#2C1A12" }, -- the deepest (owner 2026-12-07)
 	{ id = "skin_ash", color = "#A9A7A2" },
 	{ id = "skin_olive", color = "#8E9478" },
+	paid({ id = "skin_frost", color = "#A8BCCB" }, 300, true),
+	paid({ id = "skin_dusk", color = "#6A5A7E" }, 350, true),
 }
 
 local function hair(id: string, style: string): Hair
@@ -304,6 +345,9 @@ end
 
 -- W10: the hairstyles; the Roblox hair of each in Data/BodyLooks.hairs. Hair fixes 2026-10-31: twelve, short cuts
 -- first, then long and tied ones, the bare head last (the creator's order).
+-- Owner 2026-12-07: a new hairstyle needs only its entry here (`hair(id, style)`, `style` = the procedural fallback,
+-- or `paid(hair(id, style), 250)`), its Roblox hair in Data/BodyLooks.hairs (with its `tone` unless the texture is
+-- light) and its name in Locale (look.hair.<id>).
 local HAIRS: { Hair } = {
 	hair("hair_short", "swept"),
 	hair("hair_fringe", "short"),
@@ -345,14 +389,35 @@ local BROWS: { Choice } = {
 	{ id = "brows_6" },
 }
 
--- W10: facial hair, drawn from parts in the hair colour (Util/AvatarBuild BEARDS).
+-- W10: facial hair, drawn from parts in the hair colour (Util/AvatarBuild BEARDS). Owner 2026-12-07: seven more
+-- (stubble and the chin strap free, the rest premium).
 local BEARDS: { Choice } = {
 	{ id = "beard_none" },
+	{ id = "beard_stubble" },
 	{ id = "beard_moustache" },
 	{ id = "beard_goatee" },
+	{ id = "beard_chinstrap" },
 	{ id = "beard_short" },
 	{ id = "beard_full" },
 	{ id = "beard_long" },
+	paid({ id = "beard_handlebar" }, 150),
+	paid({ id = "beard_muttonchops" }, 150),
+	paid({ id = "beard_forked" }, 200, true),
+	paid({ id = "beard_braided" }, 250, true),
+	paid({ id = "beard_twinbraids" }, 300, true),
+}
+
+-- Owner 2026-12-07 (look shop): a detail on the head, drawn from parts (Util/AvatarBuild DETAILS); `top` ones are not
+-- drawn under a hood or a helmet.
+local DETAILS: { Choice } = {
+	{ id = "detail_none" },
+	{ id = "detail_headband", top = true },
+	paid({ id = "detail_earrings" }, 150),
+	paid({ id = "detail_eyepatch" }, 200, true),
+	paid({ id = "detail_feather", top = true }, 200),
+	paid({ id = "detail_beads" }, 250, true),
+	paid({ id = "detail_monocle" }, 250),
+	paid({ id = "detail_circlet", top = true }, 350, true),
 }
 
 -- W10: build: width and depth of the body (the height and the hitbox stay; Data/BodyLooks.builds, at most 5%).
@@ -362,14 +427,20 @@ local BUILDS: { Choice } = {
 	{ id = "build_strong" },
 }
 
--- W10: face paint (Data/BodyLooks.paints: a decal on the face), no blood or wounds.
+-- W10: face paint (Data/BodyLooks.paints: a decal on the face), no blood or wounds. Owner 2026-12-07: four drawn
+-- from parts in the paint colour (Util/AvatarBuild PAINT_SHAPES: the eye band, cheek marks, chin stripes, half the
+-- face); the rune and the tribal marks premium (a character that wears one already keeps it, Logic/CharacterLook.locked).
 local PAINTS: { Choice } = {
 	{ id = "paint_none" },
 	{ id = "paint_freckles" },
 	{ id = "paint_stripes" },
-	{ id = "paint_rune" },
-	{ id = "paint_tribal" },
+	{ id = "paint_band" },
+	{ id = "paint_cheeks" },
 	{ id = "paint_ash" },
+	paid({ id = "paint_chin" }, 150),
+	paid({ id = "paint_rune" }, 200),
+	paid({ id = "paint_tribal" }, 200, true),
+	paid({ id = "paint_half" }, 250, true),
 }
 
 local PAINT_COLORS: { Choice } = {
@@ -437,7 +508,23 @@ local DEFAULT_LOOK: Look = table.freeze({
 	paint = "paint_none",
 	paintColor = "pc_ochre",
 	body = "0,0,0,0,0",
+	detail = "detail_none",
 })
+
+-- The choice lists of a look (Logic/CharacterLook.FIELDS reads them; Data/Cosmetics makes the "look" cosmetics of
+-- their premium entries). `build` is the W10 field folded into the body (kept so old saves stay valid).
+local FIELDS: { { key: string, list: { any } } } = {
+	{ key = "face", list = FACES },
+	{ key = "skin", list = SKINS },
+	{ key = "hair", list = HAIRS },
+	{ key = "hairColor", list = HAIR_COLORS },
+	{ key = "brows", list = BROWS },
+	{ key = "beard", list = BEARDS },
+	{ key = "build", list = BUILDS },
+	{ key = "paint", list = PAINTS },
+	{ key = "paintColor", list = PAINT_COLORS },
+	{ key = "detail", list = DETAILS },
+}
 
 return table.freeze({
 	classes = classes,
@@ -450,12 +537,15 @@ return table.freeze({
 	HAIR_COLORS = HAIR_COLORS,
 	BROWS = BROWS,
 	BEARDS = BEARDS,
+	DETAILS = DETAILS,
 	BUILDS = BUILDS,
 	PAINTS = PAINTS,
 	PAINT_COLORS = PAINT_COLORS,
 	hairColorById = index(HAIR_COLORS),
 	browsById = index(BROWS),
 	beardById = index(BEARDS),
+	detailById = index(DETAILS),
+	FIELDS = FIELDS,
 	buildById = index(BUILDS),
 	paintById = index(PAINTS),
 	paintColorById = index(PAINT_COLORS),

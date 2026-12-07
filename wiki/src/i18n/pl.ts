@@ -1097,6 +1097,7 @@ export const pl = {
   "cos.kind.title": "Tytuł nad postacią",
   "cos.kind.emote": "Gest postaci",
   "cos.kind.levelup": "Efekt przy awansie",
+  "cos.kind.look": "Opcja wyglądu w kreatorze postaci",
   "cos.part.hood": "kaptur",
   "cos.part.crown": "korona",
   "cos.part.cape": "peleryna",

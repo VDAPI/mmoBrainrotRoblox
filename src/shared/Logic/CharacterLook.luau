@@ -87,18 +87,45 @@ local HANDS = { LeftHand = true, RightHand = true }
 
 export type Look = ClassLooks.Look
 
--- W10: the fields of a look, each with the list of its choices (Data/ClassLooks).
-CharacterLook.FIELDS = table.freeze({
-	{ key = "face", list = ClassLooks.FACES },
-	{ key = "skin", list = ClassLooks.SKINS },
-	{ key = "hair", list = ClassLooks.HAIRS },
-	{ key = "hairColor", list = ClassLooks.HAIR_COLORS },
-	{ key = "brows", list = ClassLooks.BROWS },
-	{ key = "beard", list = ClassLooks.BEARDS },
-	{ key = "build", list = ClassLooks.BUILDS },
-	{ key = "paint", list = ClassLooks.PAINTS },
-	{ key = "paintColor", list = ClassLooks.PAINT_COLORS },
-} :: { { key: string, list: { any } } })
+-- W10: the fields of a look, each with the list of its choices (Data/ClassLooks.FIELDS; owner 2026-12-07: the head
+-- detail last).
+CharacterLook.FIELDS = ClassLooks.FIELDS
+
+-- Owner 2026-12-07: the order of the look's fields in the arguments of CreateCharacter (after slot, class, name) and
+-- SetCharacterLook (Net/Definitions): the W10 fields, the body code, the head detail (a new field goes at the end).
+CharacterLook.WIRE = table.freeze({
+	"face",
+	"skin",
+	"hair",
+	"hairColor",
+	"brows",
+	"beard",
+	"build",
+	"paint",
+	"paintColor",
+	"body",
+	"detail",
+})
+
+-- The look's fields in WIRE order (a list of strings or nils, `n` = #WIRE) for Net.Invoke(..., table.unpack(t, 1, t.n)).
+function CharacterLook.toWire(look: any): { n: number, [number]: string? }
+	local src: any = if type(look) == "table" then look else {}
+	local out: any = { n = #CharacterLook.WIRE }
+	for i, key in CharacterLook.WIRE do
+		out[i] = if type(src[key]) == "string" then src[key] else nil
+	end
+	return out
+end
+
+-- The look of the arguments in WIRE order (`args[i]`); a missing field is nil (a caller fills it).
+function CharacterLook.fromWire(args: { any }): { [string]: any }
+	local out: { [string]: any } = {}
+	for i, key in CharacterLook.WIRE do
+		local value = args[i]
+		out[key] = if type(value) == "string" then value else nil
+	end
+	return out
+end
 
 local function known(field: { key: string, list: { any } }, value: any): boolean
 	if type(value) ~= "string" then
@@ -332,11 +359,17 @@ end
 
 -- W10: a random valid look (`roll()` in [0, 1), Logic/Rng in the game): a natural skin tone, a painted face one time
 -- in three.
+-- Owner 2026-12-07: only free choices (a premium one is bought first).
 function CharacterLook.random(roll: () -> number): Look
 	local out: any = {}
 	for _, field in CharacterLook.FIELDS do
-		local list = field.list
-		local count = if field.key == "skin" then CharacterLook.NATURAL_SKINS else #list
+		local list: { any } = {}
+		for i, entry in field.list do
+			if entry.cosmetic == nil and (field.key ~= "skin" or i <= CharacterLook.NATURAL_SKINS) then
+				table.insert(list, entry)
+			end
+		end
+		local count = #list
 		out[field.key] = list[math.clamp(math.floor(roll() * count) + 1, 1, count)].id
 	end
 	if roll() >= 1 / 3 then
@@ -347,8 +380,61 @@ function CharacterLook.random(roll: () -> number): Look
 	return CharacterLook.normalize(out)
 end
 
--- The first skins of Data/ClassLooks.SKINS are natural tones (the fantasy ones follow).
-CharacterLook.NATURAL_SKINS = 10
+-- The first skins of Data/ClassLooks.SKINS are natural tones (the fantasy ones follow; owner 2026-12-07: twelve).
+CharacterLook.NATURAL_SKINS = 12
+
+-- Owner 2026-12-07 (look shop) ---------------------------------------------------------------------------------
+
+local choiceIndex: { [string]: { [string]: any } } = {}
+for _, field in ClassLooks.FIELDS do
+	local byId: { [string]: any } = {}
+	for _, entry in field.list do
+		byId[entry.id] = entry
+	end
+	choiceIndex[field.key] = byId
+end
+
+-- The "look" cosmetic that unlocks the choice `id` of `field` (Data/ClassLooks `paid`), nil for a free choice.
+function CharacterLook.choiceCosmetic(field: string, id: any): Def?
+	local byId = choiceIndex[field]
+	local entry = if byId and type(id) == "string" then byId[id] else nil
+	local cosmetic = if entry then entry.cosmetic else nil
+	return if type(cosmetic) == "string" then Cosmetics.get(cosmetic) else nil
+end
+
+export type Locked = { field: string, choice: string, cosmetic: string }
+
+-- The premium choices of `look` the account does not own (`owned` = account.cosmetics.owned), in FIELDS order.
+-- `keep` (the character's current look): a choice it wears already stays allowed (a save from before the choice was
+-- premium keeps it). A premium choice whose cosmetic is missing counts as locked.
+function CharacterLook.locked(look: any, owned: { [string]: boolean }?, keep: any?): { Locked }
+	local src: any = if type(look) == "table" then look else {}
+	local current: any = if type(keep) == "table" then CharacterLook.normalize(keep) else nil
+	local out: { Locked } = {}
+	for _, field in CharacterLook.FIELDS do
+		local id = src[field.key]
+		local byId = choiceIndex[field.key]
+		local entry = if type(id) == "string" then byId[id] else nil
+		if entry and type(entry.cosmetic) == "string" and not (current and current[field.key] == id) then
+			local def = Cosmetics.get(entry.cosmetic)
+			if not def or not CosmeticRules.ownsIn(def, owned) then
+				table.insert(out, { field = field.key, choice = id, cosmetic = entry.cosmetic })
+			end
+		end
+	end
+	return out
+end
+
+-- `look` (normalized) with every locked choice (CharacterLook.locked) set back to the default one.
+function CharacterLook.unlocked(look: any, owned: { [string]: boolean }?, keep: any?): Look
+	local out = table.clone(CharacterLook.normalize(look)) :: any
+	local d = ClassLooks.DEFAULT_LOOK :: any
+	for _, lock in CharacterLook.locked(out, owned, keep) do
+		out[lock.field] = d[lock.field]
+	end
+	out.hairColor = CharacterLook.fitHairColor(out.hair, out.hairColor)
+	return out :: Look
+end
 
 -- Whether `def` is an outfit the class `classId` may wear (a shared one, or one of that class).
 function CharacterLook.allowed(def: Def?, classId: string?): boolean
@@ -448,6 +534,8 @@ export type FaceSpec = {
 	paint: string,
 	paintColor: string,
 	hair: string,
+	-- owner 2026-12-07: the head detail (Data/ClassLooks.DETAILS id; "detail_none" under a hood for a `top` one)
+	detail: string,
 }
 export type HairSpec = { id: string, catalog: number, asset: string?, style: string, color: string }
 -- `hidden`: not worn (covered by a catalog item of the outfit, `Garment.hides`, or taken off by a trial); previews still
@@ -676,7 +764,8 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		local skin = ClassLooks.skinById[look.skin]
 		skinHex = skin and skin.color
 		hairDef = ClassLooks.hairById[look.hair]
-		local head = BodyLooks.heads[look.face]
+		-- owner 2026-12-07: a face without a dynamic head (added with its block face only) takes the default face's
+		local head = BodyLooks.heads[look.face] or BodyLooks.heads[ClassLooks.DEFAULT_LOOK.face]
 		if head then
 			face = {
 				id = look.face,
@@ -688,6 +777,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 				paint = look.paint,
 				paintColor = ClassLooks.paintColorById[look.paintColor].color :: string,
 				hair = hairHex,
+				detail = look.detail,
 			}
 		end
 	else
@@ -780,6 +870,11 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		shirt, pants = int(spec.shirt), int(spec.pants)
 	end
 
+	-- owner 2026-12-07: a detail on the crown of the head is not drawn under a hood or a helmet
+	local detail = ClassLooks.detailById[look.detail]
+	if face and hidesHair and detail and detail.top then
+		face.detail = ClassLooks.DEFAULT_LOOK.detail :: string
+	end
 	local hair: HairSpec? = nil
 	if hairDef and not hidesHair and not (trial ~= nil and trial.hideHair == true) then
 		local h: HairSpec = {

@@ -29,8 +29,10 @@ local LookPreview = require(script.Parent.Parent.Parent.Components.LookPreview)
 local NameRules = require(ReplicatedStorage.Shared.Logic.NameRules)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
+local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -238,6 +240,7 @@ local function Creator(scope: Scope, props: Props): Instance
 		end)
 	end)
 
+	local owned = State.Value({ "account", "cosmetics", "owned" })
 	local canCreate = scope:Computed(function(use): boolean
 		return use(localValid) and not use(busy) and use(errorKey) == nil
 	end)
@@ -247,25 +250,18 @@ local function Creator(scope: Scope, props: Props): Instance
 			return
 		end
 		local text = Fusion.peek(name)
+		-- owner 2026-12-07 (look shop): a premium choice is bought first (the picker's buy row)
+		if #CharacterLook.locked(Fusion.peek(look), Fusion.peek(owned) or {}) > 0 then
+			Sounds.play("error")
+			Toast.push(Text.now("look.error.locked"), "error")
+			return
+		end
 		busy:set(true)
 		task.spawn(function()
 			local picked = CharacterLook.normalize(Fusion.peek(look)) :: any
-			local ok, err = Net.Invoke(
-				"CreateCharacter",
-				props.Slot,
-				Fusion.peek(selected),
-				text,
-				picked.face,
-				picked.skin,
-				picked.hair,
-				picked.hairColor,
-				picked.brows,
-				picked.beard,
-				picked.build,
-				picked.paint,
-				picked.paintColor,
-				picked.body
-			)
+			local wire = CharacterLook.toWire(picked)
+			local ok, err =
+				Net.Invoke("CreateCharacter", props.Slot, Fusion.peek(selected), text, table.unpack(wire, 1, wire.n))
 			busy:set(false)
 			if ok then
 				props.OnDone(text)
