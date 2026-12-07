@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local FishingSpots = require(Shared.Logic.FishingSpots)
+local GatherLayout = require(Shared.Logic.GatherLayout)
 local GatherNodes = require(Shared.Data.GatherNodes)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -73,6 +74,8 @@ local function setVisible(node: Node, visible: boolean)
 			local base = part:GetAttribute("BaseTransparency")
 			part.Transparency = if visible then (if type(base) == "number" then base else 0) else 1
 			part.CanCollide = visible and part:GetAttribute("Solid") == true
+		elseif part:IsA("Light") then
+			part.Enabled = visible
 		end
 	end
 end
@@ -91,60 +94,62 @@ local function part(model: Model, props: { [string]: any }): Part
 	return p
 end
 
--- Placeholder looks: rock with coloured ore chunks, bush with flowers, pond.
-local function buildModel(kind: GatherNodes.NodeKind, at: Vector3, buoys: { Vector3 }?): Model
+local SHAPES: { [string]: Enum.PartType } = {
+	Block = Enum.PartType.Block,
+	Ball = Enum.PartType.Ball,
+	Cylinder = Enum.PartType.Cylinder,
+	Wedge = Enum.PartType.Wedge,
+}
+
+-- How far a grounded piece (a rock beside an ore's main rock) may move up or down to sit on the terrain under it.
+local GROUND_REACH = 1.5
+
+local function terrainDrop(at: Vector3, offset: Vector3): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = true
+	local from = at + Vector3.new(offset.X, GROUND_REACH + 2, offset.Z)
+	local hit = Workspace:Raycast(from, Vector3.new(0, -(2 * GROUND_REACH + 4), 0), params)
+	return if hit then math.clamp(hit.Position.Y - at.Y, -GROUND_REACH, GROUND_REACH) else 0
+end
+
+-- Owner 2026-12-07: ores and herbs are procedural rock clusters and plants (Logic/GatherLayout, Data/GatherLooks),
+-- seeded by the node's kind and place so a node always looks the same; fishing spots keep their sign post and buoys.
+local function buildModel(kind: GatherNodes.NodeKind, at: Vector3, seed: number, buoys: { Vector3 }?): Model
 	local model = Instance.new("Model")
 	model.Name = kind.id
 	local color = Color3.fromHex(kind.look.color)
 	local accent = Color3.fromHex(kind.look.accent)
-	if kind.look.shape == "rock" then
-		local rock = part(model, {
-			Name = "Rock",
-			Size = Vector3.new(6, 4.5, 5),
-			CFrame = CFrame.new(at + Vector3.new(0, 2.2, 0)) * CFrame.Angles(0, math.rad(rng:int(0, 90)), 0.15),
-			Color = color,
-			Material = Enum.Material.Slate,
-			CanCollide = true,
-		})
-		model.PrimaryPart = rock
-		for i = 1, 4 do
-			local angle = i * math.pi / 2 + rng:float(0, 0.6)
-			part(model, {
-				Name = "Ore",
-				Shape = Enum.PartType.Ball,
-				Size = Vector3.new(1.4, 1.4, 1.4),
-				CFrame = CFrame.new(
-					at + Vector3.new(math.cos(angle) * 2.6, 2 + rng:float(0, 2), math.sin(angle) * 2.2)
-				),
-				Color = accent,
-				Material = Enum.Material.Neon,
-				CanCollide = false,
+	local layout = if kind.category ~= "fishing" then GatherLayout.build(kind.id, seed) else nil
+	if layout then
+		for _, s in layout do
+			local offset = Vector3.new(s.pos[1], s.pos[2], s.pos[3])
+			if s.grounded then
+				offset += Vector3.new(0, terrainDrop(at, offset), 0)
+			end
+			local p = part(model, {
+				Name = s.name,
+				Shape = SHAPES[s.shape] or Enum.PartType.Block,
+				Size = Vector3.new(s.size[1], s.size[2], s.size[3]),
+				CFrame = CFrame.new(at + offset) * CFrame.fromEulerAnglesYXZ(s.rot[1], s.rot[2], s.rot[3]),
+				Color = Color3.fromHex(s.color),
+				Material = (Enum.Material :: any)[s.material] or Enum.Material.Rock,
+				Transparency = s.transparency,
+				CanCollide = s.solid,
+				CastShadow = s.solid or s.size[1] * s.size[2] * s.size[3] > 0.5,
 			})
-		end
-	elseif kind.look.shape == "bush" then
-		local bush = part(model, {
-			Name = "Bush",
-			Shape = Enum.PartType.Ball,
-			Size = Vector3.new(4.5, 3.5, 4.5),
-			CFrame = CFrame.new(at + Vector3.new(0, 1.6, 0)),
-			Color = color,
-			Material = Enum.Material.Grass,
-			CanCollide = false,
-		})
-		model.PrimaryPart = bush
-		for i = 1, 6 do
-			local angle = i * math.pi / 3
-			part(model, {
-				Name = "Flower",
-				Shape = Enum.PartType.Ball,
-				Size = Vector3.new(0.8, 0.8, 0.8),
-				CFrame = CFrame.new(
-					at + Vector3.new(math.cos(angle) * 1.8, 2.6 + rng:float(0, 0.8), math.sin(angle) * 1.8)
-				),
-				Color = accent,
-				Material = Enum.Material.Neon,
-				CanCollide = false,
-			})
+			if s.primary then
+				model.PrimaryPart = p
+			end
+			if s.light then
+				local light = Instance.new("PointLight")
+				light.Color = Color3.fromHex(s.light.color)
+				light.Brightness = s.light.brightness
+				light.Range = s.light.range
+				light.Shadows = false
+				light.Parent = p
+			end
 		end
 	else
 		-- Fishing spot marker at the water's edge (the layout provides the lake): sign post and buoys.
@@ -232,7 +237,8 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	end
 	local at = groundAt(Vector3.new(map.offset.x + x, map.offset.y, map.offset.z + z), MapTerrain.height(mapId, x, z))
 	local uid = HttpService:GenerateGUID(false)
-	local model = buildModel(kind, at, if kind.category == "fishing" then fishingBuoys(map, x, z, at) else nil)
+	local seed = Rng.seedOf(`{kind.id}:{mapId}:{math.floor(x)}:{math.floor(z)}`)
+	local model = buildModel(kind, at, seed, if kind.category == "fishing" then fishingBuoys(map, x, z, at) else nil)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kind", kind.id)
 	model:SetAttribute("Uid", uid)

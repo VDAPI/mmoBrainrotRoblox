@@ -15694,3 +15694,19 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   się jak dotąd na zoomie 1 (`Canvas.BASE`), a prośby HUD / questów / wyszukiwarki o zoom idą przez `Canvas.step`.
 - **Pliki:** `UI/Screens/WorldMap/Canvas|Panels|init`, `Logic/MapMarkers`, `Data/UiPalette`, `Data/Folds/World`,
   `Data/Localization/pl|en`, wiki (`docs/PRZEDMIOTY.md`, `wiki/src/data`).
+## Poprawki właściciela 2026-12-07 (wątek „Grafiki rud i ziół do zbierania”)
+- **Żyły rud** (miedź, żelazo, srebro, mithril, adamantyt) nie są już skałą-kostką z neonowymi kulkami: to kępa skał
+  (główny głaz z klinową czapą, 3 mniejsze kamienie, każdy osadzony na terenie pod sobą i wpuszczony w ziemię), z której
+  wyrastają samorodki albo kryształy rudy, z pasami na ścianach głazu. Miedź: pomarańczowe samorodki i zielona
+  patyna; żelazo: bazalt, ciemne bryły i rdzawe zacieki; srebro: jasny granit, srebrne kryształy, kwarcowe żyłki
+  i iskra; mithril: wysokie bladoniebieskie szklane kryształy z poświatą; adamantyt: czarny bazalt i fioletowe
+  kryształy z fioletową poświatą. 13–14 części, kolizję ma tylko główny głaz (jak wcześniej).
+- **Zioła** to rośliny: rozeta liści przy ziemi, łodyga z parą liści, boczne łodyżki z pąkami i kwiat z 5–8 płatkami
+  wokół środka. Wiązówka: kremowe okrągłe płatki i pąki; psianka: fioletowa gwiazda odgięta wokół żółtego
+  środka; Księżycowy Płatek: 8 srebrzystych płatków i lekka poświata; ogniokwiat: pomarańczowy kielich
+  z żarzącym się środkiem; szronolist: lodowe liście-ostrza i szklisty niebieski kwiat. 16–17 części, bez kolizji.
+- Wygląd zależy od rodzaju i miejsca węzła (ziarno z `Logic/Rng.seedOf`), więc ta sama żyła zawsze wygląda tak samo,
+  a sąsiednie się różnią. Ukrycie po zebraniu gasi też światła (`setVisible`). Łowiska bez zmian.
+- **Pliki:** `Data/GatherLooks` (nowy: wygląd każdego rodzaju), `Logic/GatherLayout` (nowy: układ części),
+  `Services/GatherService` (budowa modelu z układu), `tools/balance_reasons.luau` (`Data/GatherLooks` w NOT_BALANCE),
+  `tests/gatherlayout.spec.luau`.
