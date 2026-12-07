@@ -5,6 +5,7 @@ local ClassKit = require("../src/shared/Logic/ClassKit")
 local ClassKitPieces = require("../src/shared/Data/ClassKitPieces")
 local ClassKits = require("../src/shared/Data/ClassKits")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
+local Cosmetics = require("../src/shared/Data/Cosmetics")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -67,5 +68,21 @@ describe("class kits", function()
 		expect(ClassKit.shade("#808080", -1)).toBe("#000000")
 		expect(ClassKit.shade("#808080", 1)).toBe("#FFFFFF")
 		expect(ClassKit.shade("#808080", 0.5)).toBe("#C0C0C0")
+	end)
+
+	it("every wardrobe class outfit wears a known kit of its own class", function()
+		local count = 0
+		for _, def in Cosmetics.list do
+			local e = def :: any
+			if def.kind == "outfit" and e.outfit and e.class then
+				local kit = e.outfit.kit
+				expect(ClassKit.known(kit)).toBe(true)
+				local prefix = ({ Warrior = "w", Cleric = "c", Hunter = "h", Mage = "m" })[e.class]
+				local first = next(ClassKitPieces[kit]) :: string
+				expect(string.sub(first, 1, 1)).toBe(prefix)
+				count += 1
+			end
+		end
+		expect(count >= 20).toBe(true)
 	end)
 end)

@@ -15829,3 +15829,19 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   róg myśliwski, sprzączki, sznurowanie karwaszy, nosek butów, pióra przy kapturze; Wojownik nity na płytach, grzbiet i
   rytowania napierśnika, rękawice z płytkami i kostkami, grzbiety naramienników, skrzydełka nakolanników, ostrogi,
   sztylet, gwiazda na pelerynie. Detale na tabardach, stule, kapturze i pelerynie ruszają się razem z nimi.
+## Poprawki właściciela 2026-12-07 (warianty strojów do szafy)
+- Osiem nowych strojów z Blendera (teksty `warrior_mail.py`, `warrior_dark.py`, `cleric_pilgrim.py`,
+  `cleric_templar.py`, `hunter_fur.py`, `hunter_shadow.py`, `mage_scholar.py`, `mage_arcane.py` w `stroje_klas.blend`):
+  Wojownik kolczuga z przeszywanicą, tabardem i futrzanym kołnierzem; Wojownik ciemna płyta z kolcami, świecącymi
+  szwami i postrzępioną peleryną; Kapłan pielgrzym (płaszczyk na ramiona, kaptur, torba, bukłak, posłanie, drewniany
+  wisior, łaty); Kapłan templariusz (napierśnik, obojczyk, naramienniki z gwiazdą, karwasze, tabard przód/tył, krótka
+  peleryna); Łowca w wilczym futrze (trzy warstwy futra z kosmykami, wisior z kłów, rogowe kołki, futrzane mankiety);
+  Łowca cień (długi płaszcz z połami, wysoki kołnierz, szal, głęboki kaptur, bandolier z nożami); Mag uczony (otwarta
+  toga z tyłem do kostek, stuła z chwostami, torba ze zwojami, pióro, kałamarz, soczewka); Mag arkanista (kryształy na
+  ramionach, kolce kołnierza, krąg run za plecami, kryształowy wisior, runy na szarfie).
+- Każdy strój w szafie nosi zestaw: `Data/Cosmetics` `OUTFIT_KITS` (warianty), reszta podstawowy zestaw klasy; poły,
+  tabardy, peleryny, kaptury i szale wariantów są w `ClassKits.SWAY`. JSON-y zestawów zapisuje teraz sam eksport w
+  Blenderze (`rbkit.py` → `.git/kitjson` w checkoutcie na PC).
+- **Pliki:** `tools/kits/kit_*.json` (8 nowych), `Data/ClassKitPieces` (generowany), `Data/ClassKits`, `Data/Cosmetics`,
+  `tests/classkit.spec.luau`.
+- **Niedokończone:** import ośmiu nowych GLB z `Downloads/do_wgrania/stroje` w Studio (właściciel).

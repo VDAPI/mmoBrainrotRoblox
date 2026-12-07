@@ -658,6 +658,25 @@ local ROBE_BODY: { [string]: string } = {
 	RightLowerLeg = "main",
 }
 
+-- Variant Blender kits per wardrobe outfit (tools/kits/<kit>.json); an outfit missing here wears its class's base kit.
+local OUTFIT_KITS: { [string]: string } = {
+	outfit_warrior_blackiron = "kit_warrior_dark",
+	outfit_warrior_ashen = "kit_warrior_dark",
+	outfit_warrior_duskwood = "kit_warrior_mail",
+	outfit_cleric_pilgrim = "kit_cleric_pilgrim",
+	outfit_cleric_duskwood = "kit_cleric_pilgrim",
+	outfit_cleric_inquisitor = "kit_cleric_templar",
+	outfit_cleric_ashen = "kit_cleric_templar",
+	outfit_hunter_wolfpelt = "kit_hunter_fur",
+	outfit_hunter_nightstalker = "kit_hunter_shadow",
+	outfit_hunter_ashen = "kit_hunter_shadow",
+	outfit_mage_scholar = "kit_mage_scholar",
+	outfit_mage_duskwood = "kit_mage_scholar",
+	outfit_mage_ember = "kit_mage_arcane",
+	outfit_mage_frostweave = "kit_mage_arcane",
+	outfit_mage_ashen = "kit_mage_arcane",
+}
+
 local function classOutfit(
 	id: string,
 	class: string,
@@ -676,6 +695,8 @@ local function classOutfit(
 			garments = garments,
 			shirt = 0,
 			pants = 0,
+			-- owner 2026-12-07: every wardrobe outfit wears a Blender kit; the class's base kit unless `extra.kit` names a variant
+			kit = OUTFIT_KITS[id] or "kit_" .. string.lower(class),
 		} :: ClassLooks.OutfitSpec,
 	}
 	if price > 0 then
