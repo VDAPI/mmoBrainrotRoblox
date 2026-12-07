@@ -152,6 +152,120 @@ function CharacterLook.fitHairColor(hairId: string, colorId: string): string
 	return best
 end
 
+-- Owner 2026-12-07, the body editor ----------------------------------------------------------------------------
+
+-- The body notches of a look ("height,width,depth,head,proportion", Data/BodyLooks.sliders): every field a whole
+-- number in -BODY_STEPS..BODY_STEPS. The code of the standard body:
+CharacterLook.BODY_DEFAULT = "0,0,0,0,0"
+local BODY_MAX_LEN = 40
+
+local function splitBody(value: any): { string }?
+	if type(value) ~= "string" or #value > BODY_MAX_LEN then
+		return nil
+	end
+	local parts = string.split(value, ",")
+	return if #parts == #BodyLooks.sliders then parts else nil
+end
+
+-- The notches of `value` (a body code), sanitized: a malformed code is the standard body, a field is rounded and
+-- clamped to -BODY_STEPS..BODY_STEPS. Always a new list of #BodyLooks.sliders numbers.
+function CharacterLook.bodyNotches(value: any): { number }
+	local steps = BodyLooks.BODY_STEPS
+	local parts = splitBody(value)
+	local out: { number } = {}
+	for i = 1, #BodyLooks.sliders do
+		local n = if parts then tonumber(parts[i]) else nil
+		if n == nil or n ~= n or n == math.huge or n == -math.huge then
+			n = 0
+		end
+		out[i] = math.clamp(math.round(n :: number), -steps, steps) + 0 -- + 0: never -0
+	end
+	return out
+end
+
+-- The canonical code of a list of notches (sanitized like bodyNotches).
+function CharacterLook.bodyCode(notches: { any }): string
+	local steps = BodyLooks.BODY_STEPS
+	local parts: { string } = {}
+	for i = 1, #BodyLooks.sliders do
+		local n = if type(notches) == "table" then tonumber(notches[i]) else nil
+		if n == nil or n ~= n or n == math.huge or n == -math.huge then
+			n = 0
+		end
+		parts[i] = tostring(math.clamp(math.round(n :: number), -steps, steps) + 0) -- + 0: never "-0"
+	end
+	return table.concat(parts, ",")
+end
+
+-- Whether `value` is a body code a client may send: nil (keep / the standard body) or exactly #sliders whole numbers
+-- inside the range.
+function CharacterLook.bodyValid(value: any): boolean
+	if value == nil then
+		return true
+	end
+	local parts = splitBody(value)
+	if not parts then
+		return false
+	end
+	for _, part in parts do
+		local n = tonumber(part)
+		if n == nil or n ~= math.floor(n) or math.abs(n) > BodyLooks.BODY_STEPS then
+			return false
+		end
+	end
+	return true
+end
+
+local function sliderIndex(key: string): number
+	for i, slider in BodyLooks.sliders do
+		if slider.key == key then
+			return i
+		end
+	end
+	error(`CharacterLook: no body slider {key}`)
+end
+local HEIGHT, WIDTH, DEPTH, HEAD, PROPORTION =
+	sliderIndex("height"), sliderIndex("width"), sliderIndex("depth"), sliderIndex("head"), sliderIndex("proportion")
+
+-- A scale to 4 decimals (1 + 5 x 0.01 is the same number as 1.05 in the data; stable catalog keys).
+local function round4(x: number): number
+	return math.round(x * 10000) / 10000
+end
+
+local function factor(notches: { number }, i: number): number
+	local slider = BodyLooks.sliders[i]
+	return 1 + notches[i] * slider.range / BodyLooks.BODY_STEPS
+end
+
+export type BodyScales = { height: number, width: number, depth: number, head: number }
+
+-- The scales of a body code over the standard body: height, width x proportion, depth x proportion (inside
+-- BodyLooks.limits), head.
+function CharacterLook.bodyScales(value: any): BodyScales
+	local notches = CharacterLook.bodyNotches(value)
+	local proportion = factor(notches, PROPORTION)
+	local limits = BodyLooks.limits
+	return {
+		height = round4(factor(notches, HEIGHT)),
+		width = round4(math.clamp(factor(notches, WIDTH) * proportion, limits.width[1], limits.width[2])),
+		depth = round4(math.clamp(factor(notches, DEPTH) * proportion, limits.depth[1], limits.depth[2])),
+		head = round4(factor(notches, HEAD)),
+	}
+end
+
+-- The body code with an old `build` (W10, Data/BodyLooks.builds) folded into its width and depth notches.
+local function foldBuild(code: string, buildId: string): string
+	local build = BodyLooks.builds[buildId]
+	if not build or (build.width == 1 and build.depth == 1) then
+		return code
+	end
+	local notches = CharacterLook.bodyNotches(code)
+	local steps = BodyLooks.BODY_STEPS
+	notches[WIDTH] += math.round((build.width - 1) * steps / BodyLooks.sliders[WIDTH].range)
+	notches[DEPTH] += math.round((build.depth - 1) * steps / BodyLooks.sliders[DEPTH].range)
+	return CharacterLook.bodyCode(notches)
+end
+
 -- A valid look: every field an existing id of Data/ClassLooks, else the default one. Always a new table, every field
 -- set. W10: a save from before W10 has an S132 hair id (style and colour, Data/ClassLooks.LEGACY_HAIRS) and no
 -- beard / paint: the beard and the freckles of its face become those choices; nothing else changes. Hair fixes
@@ -179,6 +293,9 @@ function CharacterLook.normalize(look: any): Look
 	if face and src.paint == nil and face.legacyPaint then
 		out.paint = face.legacyPaint
 	end
+	-- owner 2026-12-07: the body code, sanitized; an old build lives on in the notches (the same scales)
+	out.body = foldBuild(CharacterLook.bodyCode(CharacterLook.bodyNotches(src.body)), out.build)
+	out.build = d.build
 	return out :: Look
 end
 
@@ -196,6 +313,9 @@ function CharacterLook.isValid(look: any): (boolean, string?)
 	if not table.find(CharacterLook.hairColors(look.hair), look.hairColor) then
 		return false, "look.error.bad"
 	end
+	if not CharacterLook.bodyValid(look.body) then
+		return false, "look.error.bad"
+	end
 	return true, nil
 end
 
@@ -207,7 +327,7 @@ function CharacterLook.same(a: any, b: any): boolean
 			return false
 		end
 	end
-	return true
+	return x.body == y.body
 end
 
 -- W10: a random valid look (`roll()` in [0, 1), Logic/Rng in the game): a natural skin tone, a painted face one time
@@ -223,7 +343,8 @@ function CharacterLook.random(roll: () -> number): Look
 		out.paint = "paint_none"
 	end
 	out.hairColor = CharacterLook.fitHairColor(out.hair, out.hairColor)
-	return out :: Look
+	-- the rolled build becomes body notches (normalize), the rest of the body stays standard
+	return CharacterLook.normalize(out)
 end
 
 -- The first skins of Data/ClassLooks.SKINS are natural tones (the fantasy ones follow).
@@ -346,7 +467,9 @@ export type LookSpec = {
 	accessories: { CatalogPiece },
 	catalogKey: string, -- stable text of every catalog id: the server re-applies the description only when it changes
 	pieces: number, -- procedural parts drawn (Config.CharacterLook.maxPieces)
-	build: { width: number, depth: number }, -- W10: width and depth of the body (Data/BodyLooks.builds)
+	-- W10: width and depth of the body; owner 2026-12-07: the body editor's scales (CharacterLook.bodyScales, the old
+	-- build folded in), all 1 in avatar mode
+	build: BodyScales,
 	shoes: boolean, -- plain shoes drawn (owner 2026-10-21: a class look without boots or catalog shoes)
 	bodyParts: { [string]: number }?, -- a trial's body (nil = the game's body, Data/BodyLooks.parts)
 	-- owner 2026-12-07: the outfit's Blender kit (Data/ClassKits), its role colours and the catalog ids of the garments
@@ -433,6 +556,9 @@ function CharacterLook.catalogKey(spec: LookSpec): string
 	end
 	local key =
 		`f{faceKey}|w{spec.build.width},{spec.build.depth}|s{spec.shirt}|p{spec.pants}|a{table.concat(items, ",")}`
+	if spec.build.height ~= 1 or spec.build.head ~= 1 then
+		key ..= `|h{spec.build.height},{spec.build.head}` -- owner 2026-12-07 (the key of a standard body is unchanged)
+	end
 	local body = spec.bodyParts
 	if body then
 		local ids = {}
@@ -545,7 +671,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	local face: FaceSpec? = nil
 	local hairDef: ClassLooks.Hair? = nil
 	local hairHex = ClassLooks.hairColorById[look.hairColor].color :: string
-	local build = BodyLooks.builds[look.build] or BodyLooks.builds.build_medium
+	local build = CharacterLook.bodyScales(look.body)
 	if not avatar then
 		local skin = ClassLooks.skinById[look.skin]
 		skinHex = skin and skin.color
@@ -565,7 +691,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 			}
 		end
 	else
-		build = BodyLooks.builds.build_medium
+		build = CharacterLook.bodyScales(nil)
 	end
 
 	-- colours of the roles, the dye over main and second (S123 rule, CosmeticRules.dyed)
@@ -699,7 +825,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		accessories = accessories,
 		catalogKey = "",
 		pieces = pieces,
-		build = { width = build.width, depth = build.depth },
+		build = build,
 		shoes = not avatar and not shod and not bare,
 		bodyParts = bodyParts,
 	}

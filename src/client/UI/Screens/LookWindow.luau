@@ -134,7 +134,8 @@ local function LookWindow(scope: Scope): Window.Parts
 				picked.beard,
 				picked.build,
 				picked.paint,
-				picked.paintColor
+				picked.paintColor,
+				picked.body
 			)
 			busy:set(false)
 			if ok then

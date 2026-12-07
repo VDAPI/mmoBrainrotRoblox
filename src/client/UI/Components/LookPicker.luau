@@ -2,18 +2,23 @@
 -- Look picker (S132, DESIGN-17 §9a; W10: the character creator's tabs). Four tabs: Face (face, brows, facial hair),
 -- Hair (hairstyle, hair colour), Body (skin, build), Paint (face paint, its colour); a list choice is "◀ name ▶", a
 -- colour choice a grid of tiles (they wrap on a narrow frame). "Random" (Logic/CharacterLook.random) and "Default"
--- under the tabs. It only sets props.Look (and props.Tab, which the preview follows); the creator and the look window
+-- under the tabs. Owner 2026-12-07, the body editor: the Body tab has one-click silhouettes, a slider per body notch
+-- (Data/BodyLooks.sliders: height, width, depth, head, slim <-> broad) and a reset; the old build stepper is gone (a
+-- build is folded into the notches, Logic/CharacterLook.normalize). It only sets props.Look (and props.Tab, which the preview follows); the creator and the look window
 -- send the look to the server. Every target is at least 44 px. Hair fixes 2026-10-31: a hairstyle with its own colour
 -- range (Logic/CharacterLook.hairColors) dims the colours it does not offer and shows the nearest one it does; the
 -- colour picked last comes back on the next hairstyle that has it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BodyLooks = require(ReplicatedStorage.Shared.Data.BodyLooks)
 local Button = require(script.Parent.Button)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local InfoTip = require(script.Parent.InfoTip)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
+local Slider = require(script.Parent.Slider)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -228,6 +233,162 @@ local function tiles(scope: Scope, order: number, props: Props, memory: Memory, 
 	})
 end
 
+-- Owner 2026-12-07, the body editor ------------------------------------------------------------------------------
+
+local function bodyOf(look: Look): { number }
+	return CharacterLook.bodyNotches(CharacterLook.normalize(look).body)
+end
+
+local function withBody(look: Look, notches: { number }): Look
+	local out = table.clone(CharacterLook.normalize(look)) :: any
+	out.body = CharacterLook.bodyCode(notches)
+	return out
+end
+
+-- The silhouettes and the reset under the sliders' row label.
+local function bodyPresets(scope: Scope, order: number, props: Props): Instance
+	local cells: { any } = {
+		scope:New("UIGridLayout")({
+			CellSize = UDim2.new(1 / 3, -4, 0, ROW),
+			CellPadding = UDim2.fromOffset(6, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	}
+	for i, preset in BodyLooks.presets do
+		table.insert(
+			cells,
+			Button(scope, {
+				LayoutOrder = i,
+				Variant = scope:Computed(function(use): Button.Variant
+					return if CharacterLook.normalize(use(props.Look)).body
+							== CharacterLook.bodyCode(preset.notches)
+						then "primary"
+						else "secondary"
+				end) :: any,
+				Surface = props.Surface,
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, `look.body.{preset.id}`),
+				OnClick = function()
+					Sounds.play("click")
+					props.Look:set(withBody(Fusion.peek(props.Look), table.clone(preset.notches)))
+				end,
+			})
+		)
+	end
+	return scope:New("Frame")({
+		Name = "bodyPresets",
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			label(scope, "look.row.bodyPreset"),
+			scope:New("Frame")({
+				Name = "Presets",
+				Position = UDim2.fromOffset(LABEL, 0),
+				Size = UDim2.new(1, -LABEL, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = cells :: any,
+			}),
+		},
+	})
+end
+
+local VALUE = 40 -- the "+3" after a slider
+
+-- One body slider: its name, the track, the notch.
+local function bodySlider(scope: Scope, order: number, props: Props, index: number): Instance
+	local steps = BodyLooks.BODY_STEPS
+	local key = BodyLooks.sliders[index].key
+	local notch = scope:Computed(function(use): number
+		return bodyOf(use(props.Look))[index]
+	end)
+	return scope:New("Frame")({
+		Name = `body_{key}`,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, ROW),
+		BackgroundTransparency = 1,
+		[Children] = {
+			label(scope, `look.row.body.{key}`),
+			Slider(scope, {
+				Position = UDim2.fromOffset(LABEL, 0),
+				Size = UDim2.new(1, -(LABEL + VALUE + 8), 1, 0),
+				Value = notch,
+				Min = -steps,
+				Max = steps,
+				Mid = 0,
+				OnChange = function(value: number)
+					local notches = bodyOf(Fusion.peek(props.Look))
+					notches[index] = value
+					props.Look:set(withBody(Fusion.peek(props.Look), notches))
+				end,
+			}),
+			scope:New("TextLabel")({
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(VALUE, ROW),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local n = use(notch)
+					return if n > 0 then `+{n}` else tostring(n)
+				end),
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Right,
+			}),
+		},
+	})
+end
+
+-- "Reset body" and the "i" with the ranges.
+local function bodyReset(scope: Scope, order: number, props: Props): Instance
+	local percent: { [string]: number } = {}
+	for _, slider in BodyLooks.sliders do
+		percent[slider.key] = math.round(slider.range * 100)
+	end
+	return scope:New("Frame")({
+		Name = "bodyReset",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, ROW),
+		BackgroundTransparency = 1,
+		[Children] = {
+			Button(scope, {
+				Position = UDim2.fromOffset(LABEL, 0),
+				Size = UDim2.new(1, -(LABEL + ROW + 8), 1, 0),
+				Variant = "ghost",
+				Surface = props.Surface,
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, "look.body.reset"),
+				OnClick = function()
+					Sounds.play("click")
+					props.Look:set(withBody(Fusion.peek(props.Look), {}))
+				end,
+			}),
+			scope:New("Frame")({
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(ROW, ROW),
+				BackgroundTransparency = 1,
+				[Children] = {
+					InfoTip.new(scope, {
+						Text = Text.T(scope, "look.bodyInfo", {
+							h = percent.height,
+							w = percent.width,
+							d = percent.depth,
+							e = percent.head,
+						}),
+						Surface = props.Surface,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+					}),
+				},
+			}),
+		},
+	})
+end
+
 local function page(scope: Scope, tab: Fusion.Value<string>, id: string, rows: { Instance }): Instance
 	local children: { any } = {
 		scope:New("UIListLayout")({
@@ -308,10 +469,22 @@ local function LookPicker(scope: Scope, props: Props): Instance
 				stepper(scope, 1, props, memory, "hair", ClassLooks.HAIRS),
 				tiles(scope, 2, props, memory, "hairColor", ClassLooks.HAIR_COLORS),
 			}),
-			page(scope, tab, "body", {
-				tiles(scope, 1, props, memory, "skin", ClassLooks.SKINS),
-				stepper(scope, 2, props, memory, "build", ClassLooks.BUILDS),
-			}),
+			page(
+				scope,
+				tab,
+				"body",
+				(function(): { Instance }
+					local rows = {
+						tiles(scope, 1, props, memory, "skin", ClassLooks.SKINS),
+						bodyPresets(scope, 2, props),
+					}
+					for i in BodyLooks.sliders do
+						table.insert(rows, bodySlider(scope, 2 + i, props, i))
+					end
+					table.insert(rows, bodyReset(scope, 3 + #BodyLooks.sliders, props))
+					return rows
+				end)()
+			),
 			page(scope, tab, "paint", {
 				stepper(scope, 1, props, memory, "paint", ClassLooks.PAINTS),
 				tiles(scope, 2, props, memory, "paintColor", ClassLooks.PAINT_COLORS),

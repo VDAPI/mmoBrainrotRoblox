@@ -33,7 +33,7 @@ local Definitions: { [string]: Definition } = {
 	-- Character selection
 	CheckName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- (slot, classId, name, face?, skin?, hair?), S132 look; W10: (..., hairColor?, brows?, beard?, build?, paint?,
-	-- paintColor?)
+	-- paintColor?); owner 2026-12-07: (..., body?) the body editor's code (Logic/CharacterLook.bodyValid)
 	CreateCharacter = {
 		kind = "function",
 		dir = "c2s",
@@ -42,6 +42,7 @@ local Definitions: { [string]: Definition } = {
 			"integer",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",
@@ -388,12 +389,24 @@ local Definitions: { [string]: Definition } = {
 	PremiumRename = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (new character name)
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (kind, id | nil)
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
-	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value
+	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
+	-- owner 2026-12-07: (..., body?) the body editor's code
 	SetCharacterLook = {
 		kind = "function",
 		dir = "c2s",
 		rate = 1,
-		args = { "string", "string", "string", "string?", "string?", "string?", "string?", "string?", "string?" },
+		args = {
+			"string",
+			"string",
+			"string",
+			"string?",
+			"string?",
+			"string?",
+			"string?",
+			"string?",
+			"string?",
+			"string?",
+		},
 	},
 	PlayEmote = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (emote cosmetic id) S123
 	-- S155: the hands-on tutorial (TutorialService): a client step (Tutorial.clientAllowed: move, backpack; the server

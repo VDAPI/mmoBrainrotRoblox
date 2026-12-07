@@ -615,10 +615,14 @@ local function setLook(player: Player, face: string, skin: string, hair: string,
 		local value = rest[i - 3]
 		look[key] = if value ~= nil then value else current[key]
 	end
+	-- owner 2026-12-07: the body editor's code after the fields (missing = keep)
+	local body = rest[#CharacterLook.FIELDS - 2]
+	look.body = if body ~= nil then body else current.body
 	local valid, bad = CharacterLook.isValid(look)
 	if not valid then
 		return false, bad
 	end
+	look = CharacterLook.normalize(look) -- sanitized: canonical body code, an old build folded into it
 	local near = NpcService.NearService(player, "look") ~= nil
 	local ok, err, cost = CharacterLook.canChange(char, look, near)
 	if not ok then
@@ -659,7 +663,7 @@ function CosmeticService.AdminSetLook(player: Player, look: ClassLooks.Look): bo
 	if not PlayerStateService.GetCharacter(player) or not CharacterLook.isValid(look) then
 		return false
 	end
-	PlayerStateService.Set(player, { "character", "look" }, table.clone(look))
+	PlayerStateService.Set(player, { "character", "look" }, CharacterLook.normalize(look))
 	CosmeticService.RefreshAppearance(player)
 	return true
 end

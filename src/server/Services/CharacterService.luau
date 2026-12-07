@@ -583,7 +583,8 @@ function CharacterService.Start()
 			beard: string?,
 			build: string?,
 			paint: string?,
-			paintColor: string?
+			paintColor: string?,
+			body: string?
 		)
 			if not ServerMode.isWorld() then
 				return false, "arena.net.error.notHere" -- S127: the arena server picks the character itself
@@ -598,6 +599,7 @@ function CharacterService.Start()
 				build = build,
 				paint = paint,
 				paintColor = paintColor,
+				body = body,
 			}
 			return withLock(player, function()
 				return createCharacter(player, slot, classId, name, look)

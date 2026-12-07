@@ -87,7 +87,15 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		end
 	end
 	local hair = fixed.hair or pick(if #hairs > 0 then hairs else all, NpcLook.roll(id, "hair"))
-	return {
+	-- owner 2026-12-07 (body editor): townsfolk differ in height and frame a little (normalize folds the build in)
+	local body = CharacterLook.bodyCode({
+		math.round((NpcLook.roll(id, "height") - 0.5) * 12),
+		0,
+		0,
+		math.round((NpcLook.roll(id, "head") - 0.5) * 4),
+		math.round((NpcLook.roll(id, "frame") - 0.5) * 8),
+	})
+	return CharacterLook.normalize({
 		face = fixed.face or pick(if female then NpcLooks.FACES_FEMALE else NpcLooks.FACES, NpcLook.roll(id, "face")),
 		skin = fixed.skin or pick(skins, NpcLook.roll(id, "skin")),
 		hair = hair,
@@ -97,7 +105,8 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		build = fixed.build or role.build or "build_medium",
 		paint = "paint_none",
 		paintColor = "pc_ochre",
-	}
+		body = fixed.body or body,
+	})
 end
 
 -- The NPC's outfit: the role's garments and its own in the NPC's colours, nil without an entry.

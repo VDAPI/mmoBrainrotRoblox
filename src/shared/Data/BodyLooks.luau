@@ -145,11 +145,41 @@ BodyLooks.hairs = table.freeze({
 } :: { [string]: Hair })
 
 -- W10: build (Data/ClassLooks.BUILDS id) -> width and depth scale of the body (height and hitbox unchanged, within 5%).
+-- Owner 2026-12-07: Logic/CharacterLook.normalize folds a build into the body notches (`sliders`), the creator sets
+-- the body only.
 BodyLooks.builds = table.freeze({
 	build_slim = { width = 0.95, depth = 0.96 },
 	build_medium = { width = 1, depth = 1 },
 	build_strong = { width = 1.05, depth = 1.04 },
 } :: { [string]: { width: number, depth: number } })
+
+-- Owner 2026-12-07, the body editor (Roblox's own body sliders, the outfit keeps fitting): a look's body is five
+-- notches (Logic/CharacterLook.body), each -STEPS..STEPS, notch n = a scale of 1 + n x range / STEPS. Order = the order
+-- of the stored code ("height,width,depth,head,proportion"). `proportion` = slim <-> broad: width and depth together.
+-- Ranges stay small for fair play (hitboxes, the nameplate and the camera read the live body): height 8%, width and
+-- depth 10% (12% at most with proportion and an old `build`, `limits`), head 10%.
+BodyLooks.BODY_STEPS = 10
+BodyLooks.sliders = table.freeze({
+	table.freeze({ key = "height", range = 0.08 }),
+	table.freeze({ key = "width", range = 0.10 }),
+	table.freeze({ key = "depth", range = 0.10 }),
+	table.freeze({ key = "head", range = 0.10 }),
+	table.freeze({ key = "proportion", range = 0.05 }),
+} :: { { key: string, range: number } })
+-- The final width and depth (width x proportion, depth x proportion) stay inside these.
+BodyLooks.limits = table.freeze({
+	width = table.freeze({ 0.88, 1.12 }),
+	depth = table.freeze({ 0.88, 1.12 }),
+} :: { [string]: { number } })
+
+-- One-click silhouettes of the creator (notches in the order of `sliders`).
+BodyLooks.presets = table.freeze({
+	table.freeze({ id = "body_slim", notches = table.freeze({ 2, -6, -5, 0, -6 }) }),
+	table.freeze({ id = "body_average", notches = table.freeze({ 0, 0, 0, 0, 0 }) }),
+	table.freeze({ id = "body_broad", notches = table.freeze({ 0, 7, 5, 0, 6 }) }),
+	table.freeze({ id = "body_tall", notches = table.freeze({ 10, -2, -2, -3, 0 }) }),
+	table.freeze({ id = "body_stocky", notches = table.freeze({ -8, 6, 7, 2, 5 }) }),
+} :: { { id: string, notches: { number } } })
 
 -- W10: face paint (Data/ClassLooks.PAINTS id) -> image of a decal on the front of the head (white on transparent,
 -- tinted with the paint colour; art/paint, tools/paint/make_paints.py, uploaded through Studio MCP); 0 = no image

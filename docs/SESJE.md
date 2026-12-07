@@ -15845,3 +15845,18 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `tools/kits/kit_*.json` (8 nowych), `Data/ClassKitPieces` (generowany), `Data/ClassKits`, `Data/Cosmetics`,
   `tests/classkit.spec.luau`.
 - **Niedokończone:** import ośmiu nowych GLB z `Downloads/do_wgrania/stroje` w Studio (właściciel).
+## Poprawki właściciela 2026-12-07 (edytor ciała)
+- Właściciel: „w Roblox kształt modelu można zmieniać, a strój się dopasowuje”. W kreatorze i u fryzjera zakładka Ciało
+  ma teraz gotowe sylwetki (szczupła, średnia, barczysta, wysoka, krępa), suwaki wzrostu (±8%), szerokości i grubości
+  (±10%, razem z budową najwyżej ±12%), głowy (±10%) i budowy (szczupła ↔ barczysta), przycisk zerowania i (i) z
+  zakresami. Wygląd w zapisie postaci to kod `body` („wzrost,szerokość,grubość,głowa,budowa”, kroki −10..10);
+  stary `build` przechodzi w kroki szerokości i grubości (`CharacterLook.normalize`), serwer sprawdza kod
+  (`bodyValid`) i zapisuje go w postaci kanonicznej. Skale idą do HumanoidDescription (wzrost, szerokość, grubość,
+  głowa); podgląd skaluje części tak samo (stopy na ziemi, głowa na szyi, przyczepienia włosów z nią).
+- Stroje z Blendera rosną razem z częścią ciała także w obróconych elementach (`placeKit`), zawiasy peleryn też.
+  NPC dostają z ziarna lekko różny wzrost, głowę i budowę (`Logic/NpcLook`).
+- **Pliki:** `Data/BodyLooks` (`sliders`, `limits`, `presets`, `BODY_STEPS`), `Data/ClassLooks` (`body`),
+  `Logic/CharacterLook` (`bodyNotches`, `bodyCode`, `bodyValid`, `bodyScales`), `Logic/NpcLook`, `Util/AvatarBuild`,
+  `UI/Components/Slider` (nowy), `UI/Components/LookPicker`, `Creator`, `LookWindow`, `CharacterService`,
+  `CosmeticService`, `Net/Definitions` (`CreateCharacter`, `SetCharacterLook` + `body?`), lokalizacja,
+  `tests/bodylooks.spec.luau`.

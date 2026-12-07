@@ -280,3 +280,123 @@ describe("Hair tint (W09)", function()
 		end
 	end)
 end)
+
+describe("Body editor (owner 2026-12-07)", function()
+	local Localization = {
+		pl = require("../src/shared/Data/Localization/pl"),
+		en = require("../src/shared/Data/Localization/en"),
+	}
+
+	it("gives an old look without a body the standard body", function()
+		local look = CharacterLook.normalize({ face = "face_calm", skin = "skin_4", hair = "hair_short" }) :: any
+		expect(look.body).toBe(CharacterLook.BODY_DEFAULT)
+		local scales = CharacterLook.bodyScales(look.body)
+		expect(`{scales.height} {scales.width} {scales.depth} {scales.head}`).toBe("1 1 1 1")
+		expect(CharacterLook.normalize(ClassLooks.DEFAULT_LOOK).body).toBe(CharacterLook.BODY_DEFAULT)
+		expect(CharacterLook.isValid(ClassLooks.DEFAULT_LOOK)).toBe(true)
+	end)
+
+	it("sanitizes a body code: malformed is standard, numbers rounded and clamped", function()
+		local steps = BodyLooks.BODY_STEPS
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches("1,2,3,4,5"))).toBe("1,2,3,4,5")
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches(`99,-99,2.6,-0.4,x`))).toBe(`{steps},{-steps},3,0,0`)
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches("1,2,3"))).toBe(CharacterLook.BODY_DEFAULT)
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches(42))).toBe(CharacterLook.BODY_DEFAULT)
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches(string.rep("1,", 40) .. "1"))).toBe(
+			CharacterLook.BODY_DEFAULT
+		)
+		expect(CharacterLook.bodyCode(CharacterLook.bodyNotches("nan,inf,-inf,0,0"))).toBe(CharacterLook.BODY_DEFAULT)
+		local normalized = CharacterLook.normalize({ face = "face_calm", body = "50,0,0,0,0" }) :: any
+		expect(normalized.body).toBe(`{steps},0,0,0,0`)
+	end)
+
+	it("lets a client send only a well-formed body inside the range", function()
+		local function valid(body: any): boolean
+			local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
+			look.body = body
+			return (CharacterLook.isValid(look))
+		end
+		expect(valid(nil)).toBe(true)
+		expect(valid("0,0,0,0,0")).toBe(true)
+		expect(valid(`{BodyLooks.BODY_STEPS},-3,0,1,-{BodyLooks.BODY_STEPS}`)).toBe(true)
+		expect(valid(`{BodyLooks.BODY_STEPS + 1},0,0,0,0`)).toBe(false)
+		expect(valid("1.5,0,0,0,0")).toBe(false)
+		expect(valid("0,0,0,0")).toBe(false)
+		expect(valid("a,b,c,d,e")).toBe(false)
+		expect(valid(5)).toBe(false)
+	end)
+
+	it("keeps the scales inside the fair ranges", function()
+		local steps = BodyLooks.BODY_STEPS
+		local top = CharacterLook.bodyScales(`{steps},{steps},{steps},{steps},{steps}`)
+		local bottom = CharacterLook.bodyScales(`{-steps},{-steps},{-steps},{-steps},{-steps}`)
+		expect(top.height <= 1.08 + 1e-9 and bottom.height >= 0.92 - 1e-9).toBe(true)
+		expect(top.head <= 1.1 + 1e-9 and bottom.head >= 0.9 - 1e-9).toBe(true)
+		expect(top.width).toBe(BodyLooks.limits.width[2])
+		expect(bottom.depth).toBe(BodyLooks.limits.depth[1])
+		local tall = CharacterLook.bodyScales(`{steps},0,0,0,0`)
+		expect(tall.height).toBe(1 + BodyLooks.sliders[1].range)
+	end)
+
+	it("folds an old build into the notches with the same scales", function()
+		for id, build in BodyLooks.builds do
+			local look = CharacterLook.normalize({ face = "face_calm", build = id }) :: any
+			expect(look.build).toBe(ClassLooks.DEFAULT_LOOK.build)
+			local scales = CharacterLook.bodyScales(look.body)
+			expect(`{id} {scales.width} {scales.depth}`).toBe(`{id} {build.width} {build.depth}`)
+			-- normalizing again changes nothing
+			expect(CharacterLook.normalize(look).body).toBe(look.body)
+		end
+		local strong = CharacterLook.normalize({ face = "face_calm", build = "build_strong" })
+		local same = CharacterLook.normalize({ face = "face_calm", body = strong.body })
+		expect(CharacterLook.same(strong, same)).toBe(true)
+	end)
+
+	it("tells looks with another body apart and re-applies the description", function()
+		local a = CharacterLook.normalize(nil) :: any
+		local b = table.clone(a)
+		b.body = "4,0,0,0,0"
+		expect(CharacterLook.same(a, b)).toBe(false)
+		local specA = CharacterLook.resolve({ classId = "Warrior", look = a, robloxAvatar = false })
+		local specB = CharacterLook.resolve({ classId = "Warrior", look = b, robloxAvatar = false })
+		expect(specB.build.height > 1).toBe(true)
+		expect(specA.catalogKey ~= specB.catalogKey).toBe(true)
+		local avatar = CharacterLook.resolve({ classId = "Warrior", look = b, robloxAvatar = true })
+		expect(`{avatar.build.height} {avatar.build.head}`).toBe("1 1")
+	end)
+
+	it("has valid presets with names in both languages", function()
+		local seen: { [string]: boolean } = {}
+		for _, preset in BodyLooks.presets do
+			expect(seen[preset.id] == nil).toBe(true)
+			seen[preset.id] = true
+			expect(#preset.notches).toBe(#BodyLooks.sliders)
+			local code = CharacterLook.bodyCode(preset.notches)
+			local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
+			look.body = code
+			expect(CharacterLook.isValid(look)).toBe(true)
+			for _, lang in { "pl", "en" } do
+				expect(`{lang} {preset.id} {type((Localization :: any)[lang][`look.body.{preset.id}`])}`).toBe(
+					`{lang} {preset.id} string`
+				)
+			end
+		end
+		for _, slider in BodyLooks.sliders do
+			for _, lang in { "pl", "en" } do
+				expect(`{lang} {slider.key} {type((Localization :: any)[lang][`look.row.body.{slider.key}`])}`).toBe(
+					`{lang} {slider.key} string`
+				)
+			end
+		end
+	end)
+
+	it("keeps a random look's body inside the range", function()
+		local rng = Rng.new(7)
+		for _ = 1, 50 do
+			local look = CharacterLook.random(function()
+				return rng:next()
+			end)
+			expect(CharacterLook.isValid(look)).toBe(true)
+		end
+	end)
+end)

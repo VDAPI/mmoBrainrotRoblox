@@ -105,10 +105,11 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 		scales = table.clone(scales)
 		scales.height *= style.scales.height
 	end
-	desc.HeightScale = scales.height
+	-- owner 2026-12-07: the body editor's scales (Logic/CharacterLook.bodyScales; all 1 in avatar mode)
+	desc.HeightScale = scales.height * spec.build.height
 	desc.WidthScale = scales.width * spec.build.width
 	desc.DepthScale = scales.depth * spec.build.depth
-	desc.HeadScale = scales.head
+	desc.HeadScale = scales.head * spec.build.head
 	desc.BodyTypeScale = scales.bodyType
 	desc.ProportionScale = scales.proportion
 	for _, field in BodyLooks.PART_FIELDS do
@@ -983,13 +984,19 @@ local function swapHead(model: Model, faceId: string)
 end
 
 -- W10, previews only: the build's width and depth on the body parts (the server scales the real body through the
--- description). Each part keeps its size and its place against the root at scale 1 in attributes.
-local function scaleBuild(model: Model, build: { width: number, depth: number })
+-- description). Each part keeps its size and its place against the root at scale 1 in attributes (its attachments
+-- their positions). Owner 2026-12-07, the body editor: the height too (the feet stay on the ground: heights grow from
+-- the lowest point of the figure) and the head (it grows by itself and stays on the neck), as a description scales
+-- them on the server.
+local REST_ATTACHMENT = "VaelthornAttachAt"
+local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local k = Vector3.new(build.width, 1, build.depth)
+	type Rest = { part: BasePart, size: Vector3, at: CFrame }
+	local rests: { Rest } = {}
+	local ground = math.huge
 	for _, p in model:GetChildren() do
 		if p:IsA("BasePart") and p ~= root then
 			local size = p:GetAttribute("VaelthornSize")
@@ -999,9 +1006,40 @@ local function scaleBuild(model: Model, build: { width: number, depth: number })
 				p:SetAttribute("VaelthornSize", size)
 				p:SetAttribute("VaelthornAt", at)
 			end
-			local where = at :: CFrame
-			p.Size = (size :: Vector3) * k
-			p.CFrame = root.CFrame * (CFrame.new(where.Position * k) * where.Rotation)
+			local rest: Rest = { part = p, size = size :: Vector3, at = at :: CFrame }
+			table.insert(rests, rest)
+			ground = math.min(ground, rest.at.Position.Y - rest.size.Y / 2)
+		end
+	end
+	if ground == math.huge then
+		return
+	end
+	local k = Vector3.new(build.width, build.height, build.depth)
+	local function placed(pos: Vector3): Vector3
+		return Vector3.new(pos.X * k.X, ground + (pos.Y - ground) * k.Y, pos.Z * k.Z)
+	end
+	for _, rest in rests do
+		local p = rest.part
+		local partK = k
+		local position = placed(rest.at.Position)
+		if p.Name == "Head" then
+			-- the head scales evenly by itself; its bottom stays on the scaled neck
+			partK = Vector3.one * build.head
+			local neck = placed(rest.at.Position - Vector3.new(0, rest.size.Y / 2, 0))
+			position = neck + Vector3.new(0, rest.size.Y * build.head / 2, 0)
+		end
+		p.Size = rest.size * partK
+		p.CFrame = root.CFrame * (CFrame.new(position) * rest.at.Rotation)
+		-- attachments (hair, hats) move with the part's surface
+		for _, att in p:GetChildren() do
+			if att:IsA("Attachment") then
+				local home = att:GetAttribute(REST_ATTACHMENT)
+				if typeof(home) ~= "Vector3" then
+					home = att.Position
+					att:SetAttribute(REST_ATTACHMENT, home)
+				end
+				att.Position = (home :: Vector3) * partK
+			end
 		end
 	end
 end
@@ -1146,7 +1184,14 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 		local local0 = frame:ToObjectSpace(item.CFrame)
 		local offset = CFrame.new(local0.Position * scale - vec(rest.at)) * local0.Rotation
 		local grow = to.Size / vec(rest.size)
-		item.Size = item.Size * scale * grow
+		-- owner 2026-12-07 (body editor): a turned piece grows along its own axes as much as the part does along them
+		local turn = local0.Rotation
+		local along = Vector3.new(
+			(turn.XVector * grow).Magnitude,
+			(turn.YVector * grow).Magnitude,
+			(turn.ZVector * grow).Magnitude
+		)
+		item.Size = item.Size * scale * along
 		item.Anchored = false
 		item.CanCollide = false
 		item.CanQuery = false

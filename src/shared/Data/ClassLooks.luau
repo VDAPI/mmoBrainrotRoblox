@@ -78,6 +78,9 @@ export type Look = {
 	build: string?,
 	paint: string?,
 	paintColor: string?,
+	-- owner 2026-12-07, the body editor: "height,width,depth,head,proportion" notches (Data/BodyLooks.sliders,
+	-- Logic/CharacterLook.body); missing = all 0
+	body: string?,
 }
 
 local CATALOG_TYPES: { [string]: CatalogType } = {
@@ -433,6 +436,7 @@ local DEFAULT_LOOK: Look = table.freeze({
 	build = "build_medium",
 	paint = "paint_none",
 	paintColor = "pc_ochre",
+	body = "0,0,0,0,0",
 })
 
 return table.freeze({
