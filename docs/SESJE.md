@@ -15978,3 +15978,4 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - `Data/HitFx`: błysk dla wszystkich materiałów, więcej iskier, `marks` (półksiężyc cięcia na celu), `markWhite`, `markCritScale`; `CombatFxController.hitMark`.
 - `Data/SkillJuice.WEIGHTS`: większe rozbłyski, uderzenia, pierścienie i światła, więcej cząstek.
 - Rojo: duplikaty plików brały się z dwóch pluginów Rojo w Studio (lokalny RojoManagedPlugin.rbxm i z marketplace); lokalny przeniesiony do `D:\backup\rojo-plugin-2026-12-07`, po restarcie Studio zostaje jeden.
+- Śmierć potworów, awans, łup: `MonsterViewController.deathPuff`, `Config.MonsterLook.deathPuff`; `EffectsController.levelUpFx` (wspólny błysk, gwiazdy, pierścień); `LootController.dropIn`.

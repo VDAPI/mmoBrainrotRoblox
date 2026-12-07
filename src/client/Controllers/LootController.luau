@@ -22,6 +22,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local Library = require(script.Parent.Parent.Vfx.Library)
 local LegendReveal = require(script.Parent.Parent.UI.Screens.LegendReveal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Notify = require(script.Parent.Parent.UI.Notify)
@@ -168,6 +169,46 @@ local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 	end
 end
 
+-- Owner 2026-12-07 ("dynamiczne"): a new bag drops in from above with a bounce, rings the ground in its rarity colour
+-- as it lands (Heroic and better throw up stars too) and its knot then bobs and turns; on low quality it just lies there.
+local DROP = { height = 3.5, seconds = 0.45, land = 0.3, ring = 2.6, bob = 0.25, bobSeconds = 1.2 }
+local function dropIn(bag: BasePart, knot: BasePart, position: Vector3, color: Color3, rare: boolean)
+	if State.Get({ "account", "settings", "quality" }) == "low" then
+		return
+	end
+	local bagAt, knotAt, size = bag.CFrame, knot.CFrame, bag.Size
+	local lift = CFrame.new(0, DROP.height, 0)
+	bag.CFrame = lift * bagAt
+	knot.CFrame = lift * knotAt
+	bag.Size = size * 0.4
+	local fall = TweenInfo.new(DROP.seconds, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+	TweenService:Create(bag, fall, { CFrame = bagAt, Size = size }):Play()
+	TweenService:Create(knot, fall, { CFrame = knotAt }):Play()
+	task.delay(DROP.land, function()
+		if not bag.Parent then
+			return
+		end
+		Library.ringWave(position + Vector3.new(0, 0.1, 0), DROP.ring, color, { seconds = 0.45 })
+		if rare then
+			Library.sparks(position + Vector3.new(0, 1, 0), color, {
+				key = "star",
+				count = 10,
+				speed = { 3, 8 },
+				life = { 0.5, 1 },
+				gravity = -2,
+			})
+		end
+	end)
+	task.delay(DROP.seconds, function()
+		if knot.Parent then
+			local bob = TweenInfo.new(DROP.bobSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+			TweenService
+				:Create(knot, bob, { CFrame = knotAt * CFrame.new(0, DROP.bob, 0) * CFrame.Angles(0, math.pi / 2, 0) })
+				:Play()
+		end
+	end)
+end
+
 local function spawnBag(data: { [string]: any })
 	if bags[data.id] then
 		return
@@ -297,6 +338,7 @@ local function spawnBag(data: { [string]: any })
 
 	model.Parent = folder
 	bags[data.id] = { id = data.id, model = model, label = label, position = position, items = items }
+	dropIn(bag, knot, position, color, best ~= nil and best.rarity >= Rarities.HEROIC)
 end
 
 local function removeBag(id: string)

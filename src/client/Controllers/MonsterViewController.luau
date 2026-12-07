@@ -377,6 +377,41 @@ local function buildFar(view: View)
 	end
 end
 
+local function lowQuality(): boolean
+	return State.Get({ "account", "settings", "quality" }) == "low"
+end
+
+-- Owner 2026-12-07 ("dynamiczne"): the puff of an ordinary monster's death near the camera (Config.MonsterLook.deathPuff):
+-- grey smoke the size of its body, a pale ring on the ground and motes rising; bosses keep their long death.
+local function deathPuff(model: Model)
+	local cfg = LOOK.deathPuff
+	local camera = Workspace.CurrentCamera
+	if lowQuality() or not camera then
+		return
+	end
+	local ok, frame, extent = pcall(model.GetBoundingBox, model)
+	if not ok then
+		return
+	end
+	local at = (frame :: CFrame).Position
+	if (at - camera.CFrame.Position).Magnitude > cfg.range then
+		return
+	end
+	local width = math.max((extent :: Vector3).X, (extent :: Vector3).Z)
+	local size = math.clamp(width / 2, cfg.sizeMin, cfg.sizeMax)
+	local feet = at - Vector3.new(0, (extent :: Vector3).Y / 2 - 0.2, 0)
+	Library.smokePuff(at, size, Color3.fromHex(cfg.smoke))
+	Library.ringWave(feet, size * 1.6, Color3.fromHex(cfg.ring), { seconds = cfg.ringSeconds })
+	Library.sparks(at, Color3.fromHex(cfg.motes), {
+		key = "star",
+		dir = Vector3.yAxis,
+		count = cfg.count,
+		speed = { 2, 7 },
+		life = { 0.7, 1.3 },
+		gravity = -6,
+	})
+end
+
 local function track(model: Instance)
 	if not model:IsA("Model") or views[model] then
 		return
@@ -464,6 +499,9 @@ local function track(model: Instance)
 		if model:GetAttribute("Dead") == true and not view.deadAt then
 			view.deadAt = os.clock()
 			dying[view] = true
+			if not view.bossId then
+				deathPuff(model)
+			end
 			if view.bossId then
 				for _, fn in bossDeathListeners do
 					task.spawn(fn, model, view.bossId)
@@ -497,10 +535,6 @@ local function untrack(model: Instance)
 			table.remove(queue, index)
 		end
 	end
-end
-
-local function lowQuality(): boolean
-	return State.Get({ "account", "settings", "quality" }) == "low"
 end
 
 -- Every checkEvery seconds: distances, LOD decisions and the build queue.

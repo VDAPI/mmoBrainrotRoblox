@@ -114,6 +114,17 @@ local function levelUpFx(model: Model, look: CosmeticRules.LevelUpLook)
 			end)
 		end
 	end
+	-- owner 2026-12-07 ("dynamiczne"): every style opens with a flash at the chest and a fountain of stars rising round
+	-- the body in its second colour, so a level-up reads at a glance whatever its own pieces
+	Library.impactFlash(root.Position + Vector3.new(0, 0.5, 0), 5, main:Lerp(Color3.new(1, 1, 1), 0.35))
+	Library.sparks(feet + Vector3.new(0, 0.5, 0), second, {
+		key = "star",
+		count = 24,
+		speed = { 6, 15 },
+		life = { 0.9, 1.6 },
+		gravity = -3,
+	})
+	Library.ringWave(feet, 7, main, { seconds = 0.6 })
 	if look.style == "rings" then
 		rings()
 		return

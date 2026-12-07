@@ -404,6 +404,18 @@ local Config = {
 	-- partsPerFrame parts are created per frame, and at most maxAnimated looks (the nearest) are animated.
 	CorpseSeconds = 1.6,
 	MonsterLook = {
+		-- owner 2026-12-07 ("dynamiczne"): a monster that dies near the camera lets out a puff of grey smoke, a ring on
+		-- the ground and pale motes rising (no blood); sizes scale with its width (studs, clamped), none on low quality
+		deathPuff = {
+			range = 90,
+			smoke = "#6E6A66",
+			motes = "#FFE8B0",
+			ring = "#D8D0C0",
+			sizeMin = 1.2,
+			sizeMax = 4,
+			count = 12,
+			ringSeconds = 0.5,
+		},
 		fullIn = 160,
 		fullOut = 180,
 		fullInLow = 110,
