@@ -1,15 +1,18 @@
 --!strict
--- Studio helper (2026-12-07): after Import 3D of every file in Downloads\do_wgrania\DO_IMPORTU at once (models land
--- in Workspace, one Model per file, named after the file), copy this whole file into View -> Command Bar and press
--- Enter (Edit mode, not Play). It moves each imported model by name prefix into the folder the game reads:
+-- Studio helper (2026-12-07): after Import 3D of the files in Downloads\do_wgrania\DO_IMPORTU (any number at once),
+-- copy this whole file into View -> Command Bar and press Enter (Edit mode, not Play). It finds every imported model in
+-- Workspace and moves it, under its file name, into the folder the game reads:
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
---   fx_*           -> ReplicatedStorage.Assets.Vfx
+--   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
---   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat (.fbx, imported as layered clothing, i.e. an
---                     Accessory with a WrapLayer) -> ReplicatedStorage.Assets.Layered.<id> (the Accessory itself)
--- A model of the same name already there is replaced; scripts inside are removed. Anything else stays in Workspace.
--- Then save the place. One undo step (Ctrl+Z) reverts the whole move.
+--   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat -> ReplicatedStorage.Assets.Layered.<id>
+--                     (an Accessory whose MeshPart "Handle" keeps the WrapLayer; made here from the imported model)
+-- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
+-- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
+-- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
+-- the folder is replaced; scripts inside are removed. Anything else stays in Workspace and is listed. Then save the
+-- place. One undo step (Ctrl+Z) reverts the whole move.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,16 +26,8 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "bush_", folder = "Gather" },
 }
 
--- Layered clothing (Data/LayeredLooks): the game wants an Accessory named <id> in Assets.Layered; Import 3D may wrap
--- it in a Model named after the file.
+-- Layered clothing (Data/LayeredLooks).
 local LAYERED = { cape_long = true, cleric_robe = true, hunter_coat = true, mage_robe = true, warrior_surcoat = true }
-
-local function layeredAccessory(item: Instance): Instance?
-	if item:IsA("Accessory") then
-		return item
-	end
-	return item:FindFirstChildWhichIsA("Accessory", true)
-end
 
 local function folder(parent: Instance, name: string): Instance
 	local found = parent:FindFirstChild(name)
@@ -54,66 +49,174 @@ local function route(name: string): string?
 	return nil
 end
 
-local recording = ChangeHistoryService:TryBeginRecording("Vaelthorn: sort imported models")
-local assets = folder(ReplicatedStorage, "Assets")
-local moved: { [string]: number } = {}
-local noAccessory: { string } = {}
-for _, item in workspace:GetChildren() do
-	if LAYERED[item.Name] then
-		local accessory = layeredAccessory(item)
-		if not accessory then
-			table.insert(noAccessory, item.Name)
-			continue
+-- "ClericOracle" -> "cleric_oracle"
+local function snake(camel: string): string
+	return string.lower((string.gsub(camel, "(%l)(%u)", "%1_%2")))
+end
+
+-- The file name of an imported model: its own name when it already is one, else from its marker or its only mesh.
+local function fileName(item: Instance): string?
+	if route(item.Name) or LAYERED[item.Name] then
+		return item.Name
+	end
+	local meshes: { MeshPart } = {}
+	for _, d in item:GetDescendants() do
+		if d:IsA("BasePart") then
+			local base = string.gsub(d.Name, "%.%d+$", "")
+			local prefix = string.match(base, "^(.-)__ref$")
+			if prefix then
+				if string.find(prefix, "_", 1, true) then
+					return prefix -- pet_cat, vein_copper, bush_firebloom
+				elseif string.sub(prefix, 1, 3) == "Npc" then
+					return "npc_" .. snake(string.sub(prefix, 4))
+				end
+				return "kit_" .. snake(prefix)
+			end
+			if d:IsA("MeshPart") then
+				table.insert(meshes, d)
+			end
 		end
-		local dest = folder(assets, "Layered")
-		local old = dest:FindFirstChild(item.Name)
-		if old and old ~= accessory then
-			old:Destroy()
+	end
+	-- An effect: the shortest fx_* mesh name (Import 3D may add extra pieces such as "fx_fireorb2").
+	local best: string? = nil
+	for _, mesh in meshes do
+		local base = string.gsub(string.gsub(mesh.Name, "%.%d+$", ""), "_Node$", "")
+		if LAYERED[base] and #meshes == 1 then
+			return base
 		end
-		accessory.Name = item.Name
-		accessory.Parent = dest
-		if item ~= accessory then
-			item:Destroy()
+		if string.sub(base, 1, 3) == "fx_" and (best == nil or #base < #(best :: string)) then
+			best = base
 		end
-		moved.Layered = (moved.Layered or 0) + 1
-		continue
 	end
-	if not (item:IsA("Model") or item:IsA("MeshPart")) then
-		continue
+	return best
+end
+
+-- The MeshPart of an imported effect called `name`.
+local function effectMesh(item: Instance, name: string): MeshPart?
+	for _, d in item:GetDescendants() do
+		if d:IsA("MeshPart") and string.gsub(d.Name, "%.%d+$", "") == name then
+			return d
+		end
 	end
-	local target = route(item.Name)
-	if not target then
-		continue
-	end
-	local dest = folder(assets, target)
-	local old = dest:FindFirstChild(item.Name)
-	if old and old ~= item then
-		old:Destroy()
-	end
+	return nil
+end
+
+local function stripScripts(item: Instance)
 	for _, d in item:GetDescendants() do
 		if d:IsA("LuaSourceContainer") then
 			d:Destroy()
 		end
 	end
+end
+
+local function place(dest: Instance, item: Instance, name: string)
+	local old = dest:FindFirstChild(name)
+	if old and old ~= item then
+		old:Destroy()
+	end
+	item.Name = name
 	item.Parent = dest
-	moved[target] = (moved[target] or 0) + 1
+end
+
+-- An Accessory "<id>" with the imported MeshPart as "Handle" (WrapLayer kept, rig leftovers dropped).
+local function toAccessory(item: Instance, id: string): Instance?
+	if item:IsA("Accessory") then
+		return item
+	end
+	local inner = item:FindFirstChildWhichIsA("Accessory", true)
+	if inner then
+		return inner
+	end
+	local handle: MeshPart? = nil
+	for _, d in item:GetDescendants() do
+		if d:IsA("MeshPart") and d:FindFirstChildWhichIsA("WrapLayer") then
+			handle = d
+			break
+		end
+	end
+	if not handle then
+		return nil
+	end
+	local accessory = Instance.new("Accessory")
+	accessory.Name = id
+	for _, c in handle:GetChildren() do
+		if not (c:IsA("WrapLayer") or c:IsA("SurfaceAppearance") or c:IsA("Attachment")) then
+			c:Destroy()
+		end
+	end
+	handle.Name = "Handle"
+	handle.Anchored = false
+	handle.CanCollide = false
+	handle.CanQuery = false
+	handle.CanTouch = false
+	handle.Massless = true
+	if not handle:FindFirstChild("BodyFrontAttachment") then
+		local attachment = Instance.new("Attachment")
+		attachment.Name = "BodyFrontAttachment"
+		attachment.Parent = handle
+	end
+	handle.Parent = accessory
+	return accessory
+end
+
+local recording = ChangeHistoryService:TryBeginRecording("Vaelthorn: sort imported models")
+local assets = folder(ReplicatedStorage, "Assets")
+local moved: { [string]: { string } } = {}
+local left: { string } = {}
+for _, item in workspace:GetChildren() do
+	if not (item:IsA("Model") or item:IsA("MeshPart") or item:IsA("Accessory")) then
+		continue
+	end
+	local name = fileName(item)
+	if not name then
+		if item.Name == "Scene" then
+			table.insert(left, item.Name)
+		end
+		continue
+	end
+	local target = if LAYERED[name] then "Layered" else route(name)
+	if not target then
+		continue
+	end
+	local dest = folder(assets, target)
+	if target == "Layered" then
+		local accessory = toAccessory(item, name)
+		if not accessory then
+			table.insert(left, `{item.Name} ({name}: no WrapLayer, import it as layered clothing)`)
+			continue
+		end
+		place(dest, accessory, name)
+		if item ~= accessory then
+			item:Destroy()
+		end
+	elseif target == "Vfx" and not item:IsA("MeshPart") then
+		local mesh = effectMesh(item, name)
+		if not mesh then
+			table.insert(left, item.Name)
+			continue
+		end
+		for _, c in mesh:GetChildren() do
+			c:Destroy()
+		end
+		place(dest, mesh, name)
+		item:Destroy()
+	else
+		stripScripts(item)
+		place(dest, item, name)
+	end
+	moved[target] = moved[target] or {}
+	table.insert(moved[target], name)
 end
 if recording then
 	ChangeHistoryService:FinishRecording(recording, Enum.FinishRecordingOperation.Commit)
 end
-local parts = {}
-for name, n in moved do
-	table.insert(parts, `{name} {n}`)
+local lines = {}
+for target, names in moved do
+	table.sort(names)
+	table.insert(lines, `{target} {#names}: {table.concat(names, ", ")}`)
 end
-table.sort(parts)
-print(
-	`[sort_imports] moved: {table.concat(parts, ", ")} (expected ClassLooks 28, Gather 10, Layered 5, Pets 7, Vfx 16)`
-)
-if #noAccessory > 0 then
-	warn(
-		`[sort_imports] not imported as layered clothing (no Accessory inside), left in Workspace: {table.concat(
-			noAccessory,
-			", "
-		)}`
-	)
+table.sort(lines)
+print(`[sort_imports] moved:\n  {table.concat(lines, "\n  ")}`)
+if #left > 0 then
+	warn(`[sort_imports] left in Workspace: {table.concat(left, "; ")}`)
 end
