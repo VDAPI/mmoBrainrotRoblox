@@ -680,4 +680,52 @@ return Build.class("Warrior", "energy", "phys", {
 		passive = { hooks = { unstoppable = "immune", furyGuard = "guard" } },
 		glyph = "▲",
 	},
+	-- 2026-12-07 (owner: too many skill points): the common passives C5-C8 (Data/SkillPools COMMON_LADDER), 10 ranks
+	-- each; C5 / C6 comfort (out-of-combat regeneration, gold or potions), C7 / C8 power for the points left over.
+	{
+		id = "battleHardened", -- 2026-12-07 (C5: out-of-combat health regeneration)
+		pool = "common",
+		role = "C5",
+		unlock = 2,
+		maxLevel = 10,
+		rankStep = 2, -- 2026-12-07: a rank every 2 levels (Logic/Skills.rankLevel)
+		type = "passive",
+		values = { restRegen = { 5, 50 } },
+		passive = { pct = { hpRegen = "restRegen" } },
+		glyph = "✚",
+	},
+	{
+		id = "spoilsOfWar", -- 2026-12-07 (C6: gold from monsters)
+		pool = "common",
+		role = "C6",
+		unlock = 5,
+		maxLevel = 10,
+		rankStep = 2, -- 2026-12-07: a rank every 2 levels (Logic/Skills.rankLevel)
+		type = "passive",
+		values = { gold = { 1, 8 } },
+		passive = { flat = { goldBonus = "gold" } },
+		glyph = "⛀",
+	},
+	{
+		id = "warriorStamina", -- 2026-12-07 (C7: maximum energy)
+		pool = "common",
+		role = "C7",
+		unlock = 25,
+		maxLevel = 10,
+		type = "passive",
+		values = { energy = { 2, 20 } },
+		passive = { flat = { maxEnergy = "energy" } },
+		glyph = "♒",
+	},
+	{
+		id = "weaponMastery", -- 2026-12-07 (C8: physical attack)
+		pool = "common",
+		role = "C8",
+		unlock = 55,
+		maxLevel = 10,
+		type = "passive",
+		values = { atk = { 1, 6 } },
+		passive = { pct = { physAtk = "atk" } },
+		glyph = "⚒",
+	},
 })

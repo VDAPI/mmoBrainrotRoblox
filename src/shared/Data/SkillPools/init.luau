@@ -36,6 +36,13 @@ local COMMON_LADDER: { Rung } = {
 	{ code = "C2", level = 12 },
 	{ code = "C3", level = 30 },
 	{ code = "C4", level = 45, passive = true },
+	-- 2026-12-07 (owner: too many skill points): four more common passives of 10 ranks, so a pool always has more
+	-- ranks open than points (C5 / C6 a rank every 2 levels, Data/Skills rankStep). `extra`: outside the old automatic
+	-- ranks (SkillPoints.legacy) and bought last by the balance model (tests/SkillModel.rankOrder)
+	{ code = "C5", level = 2, passive = true, extra = true },
+	{ code = "C6", level = 5, passive = true, extra = true },
+	{ code = "C7", level = 25, passive = true, extra = true },
+	{ code = "C8", level = 55, passive = true, extra = true },
 }
 
 local byClass: { [string]: ClassPools } = {

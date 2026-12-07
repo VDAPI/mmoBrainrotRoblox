@@ -8,7 +8,7 @@ local Types = require("./Types")
 local pools: Types.ClassPools = {
 	-- S138: 2 (directions without the main path). S143: 3 (both pools on the ladder, the directions' new nodes: a free
 	-- reset, DESIGN-18 §10)
-	version = 3,
+	version = 4, -- 2026-12-07: 3 -> 4 (common passives C5-C8: a free reset)
 	defaultPool = "onehand", -- the starting sword1h_1
 	pools = {
 		-- S143: the ladder order (DESIGN-18 §5), actives before passives
@@ -33,6 +33,10 @@ local pools: Types.ClassPools = {
 				"fortitude",
 				"steelSkin",
 				"riposte",
+				"battleHardened",
+				"spoilsOfWar",
+				"warriorStamina",
+				"weaponMastery",
 			},
 		},
 		{
@@ -56,10 +60,23 @@ local pools: Types.ClassPools = {
 				"rage",
 				"steelSkin",
 				"unstoppable",
+				"battleHardened",
+				"spoilsOfWar",
+				"warriorStamina",
+				"weaponMastery",
 			},
 		},
 	},
-	commonPlan = { "charge", "taunt", "battleCry", "steelSkin" },
+	commonPlan = {
+		"charge",
+		"taunt",
+		"battleCry",
+		"steelSkin",
+		"battleHardened",
+		"spoilsOfWar",
+		"warriorStamina",
+		"weaponMastery",
+	},
 }
 
 return pools

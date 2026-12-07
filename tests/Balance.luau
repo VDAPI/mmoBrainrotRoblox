@@ -4356,7 +4356,7 @@ Balance.S146 = {
 	pools = { { "Warrior", "onehand" }, { "Warrior", "twohand" }, { "Cleric", "light" }, { "Cleric", "hammer" } },
 	-- R8 (§13): 8 actives at rank 10 and every passive of the pool within SkillPoints.pointsAt(100); at most 10 actives
 	-- at rank 10; at 45 the points at most this share of the sum of the pool's rank limits
-	r8 = { bar = 8, maxTen = 10, budget45 = 0.75 },
+	r8 = { bar = 8, maxTen = 10, budget45 = 0.75, fill100 = { 0.55, 0.65 } }, -- 2026-12-07: fill100
 	-- R9 Warrior (§6.2): the two-handed / the one-handed pool's damage (one target 60 s, 3 targets 8 s; the damage
 	-- builds of the pools, as S143), the one-handed tank's EHP / the two-handed pool's
 	twohand = "berserker.fury",
@@ -4480,15 +4480,21 @@ function Balance.targetsS146(): { TargetRow }
 	for _, pair in S.pools do
 		local classId, poolId = pair[1], pair[2]
 		do
-			local actives, passiveRanks, cap45 = 0, 0, 0
+			local actives, passiveRanks, cap45, cap100 = 0, 0, 0, 0
 			for _, id in SkillPools.members(classId, poolId) do
 				local def = SkillData.get(id) :: any
+				-- 2026-12-07: the extra passives (C5-C8) are the scarce rest, outside the bar budget
 				if def.type == "passive" then
-					passiveRanks += def.maxLevel
+					if not SkillPools.isExtra(def) then
+						passiveRanks += def.maxLevel
+					end
 				else
 					actives += 1
 				end
 				cap45 += SkillPoints.cap(def, 45)
+				if def.path == nil then
+					cap100 += SkillPoints.cap(def, 100)
+				end
 			end
 			local points = SkillPoints.pointsAt(100)
 			add(
@@ -4517,6 +4523,16 @@ function Balance.targetsS146(): { TargetRow }
 				S.r8.budget45,
 				classId,
 				45
+			)
+			-- 2026-12-07 (owner: choices must matter): points on 100 fill 55-65 % of the pool's base ranks
+			add(
+				`S146.r8.{poolId}.fill100`,
+				`R8 {poolId}: punkty na 100 / suma limitów rang puli`,
+				points / math.max(1, cap100),
+				S.r8.fill100[1],
+				S.r8.fill100[2],
+				classId,
+				100
 			)
 		end
 	end
@@ -4714,7 +4730,7 @@ Balance.S147 = {
 		{ "Mage", "lightning" },
 	},
 	-- R8 (§13) as S146
-	r8 = { bar = 8, maxTen = 10, budget45 = 0.75 },
+	r8 = { bar = 8, maxTen = 10, budget45 = 0.75, fill100 = { 0.55, 0.65 } }, -- 2026-12-07: fill100
 	-- R9 Mage (§6.1): the Arcanist's element variants on one target 60 s, the Destroyer's on 3 targets 8 s (fire with
 	-- its burn), the ice variants' control of the Elite and Deep Chill on the boss, damage taken in the Elite fight
 	-- (SkillModel.chillReport) ice < fire < lightning, both directions
@@ -4865,15 +4881,21 @@ function Balance.targetsS147(): { TargetRow }
 	-- R8: the pool's points against its ranks
 	for _, pair in S.pools do
 		local classId, poolId = pair[1], pair[2]
-		local actives, passiveRanks, cap45 = 0, 0, 0
+		local actives, passiveRanks, cap45, cap100 = 0, 0, 0, 0
 		for _, id in SkillPools.members(classId, poolId) do
 			local def = SkillData.get(id) :: any
+			-- 2026-12-07: the extra passives (C5-C8) are the scarce rest, outside the bar budget
 			if def.type == "passive" then
-				passiveRanks += def.maxLevel
+				if not SkillPools.isExtra(def) then
+					passiveRanks += def.maxLevel
+				end
 			else
 				actives += 1
 			end
 			cap45 += SkillPoints.cap(def, 45)
+			if def.path == nil then
+				cap100 += SkillPoints.cap(def, 100)
+			end
 		end
 		local points = SkillPoints.pointsAt(100)
 		add(
@@ -4902,6 +4924,16 @@ function Balance.targetsS147(): { TargetRow }
 			S.r8.budget45,
 			classId,
 			45
+		)
+		-- 2026-12-07 (owner: choices must matter): points on 100 fill 55-65 % of the pool's base ranks
+		add(
+			`S147.r8.{poolId}.fill100`,
+			`R8 {poolId}: punkty na 100 / suma limitów rang puli`,
+			points / math.max(1, cap100),
+			S.r8.fill100[1],
+			S.r8.fill100[2],
+			classId,
+			100
 		)
 	end
 	local function mage(key: string): any
@@ -8498,7 +8530,12 @@ end
 -- Session number of "S<n>" (nil for anything else). S134b: a follow-up session "S<n><letter>" ("S134b") counts as <n>.
 function Balance.sessionNumber(session: string?): number?
 	local n = session and string.match(session, "^S(%d+)%l?$")
-	return if n then tonumber(n) else nil
+	if n then
+		return tonumber(n)
+	end
+	-- 2026-12-07: a dated session ("2026-12-07", work after the numbered series) comes after every S<n>
+	local y, m, d = string.match(session or "", "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
+	return if y then 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number else nil
 end
 
 -- The reasons of `key`: its own entries and those of the longest matching prefix ending in "*" (a newer bulk shift

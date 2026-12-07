@@ -308,7 +308,7 @@ T.describe("Skill points: legacy ranks, cleaning, bars (S137)", function()
 		local all = SkillPoints.legacy("Mage", 10, "ice", {}, nil)
 		for _, id in SkillPools.members("Mage", "ice") do
 			local skill = SkillData.get(id) :: any
-			if skill.path == nil then
+			if skill.path == nil and not SkillPools.isExtra(skill) then -- 2026-12-07: the extra passives get none
 				local auto = Skills.rankAt(skill, 10)
 				T.expect({ id, all[id] }).toEqual({ id, if auto > 0 then auto else nil })
 			end
@@ -423,7 +423,8 @@ T.describe("Skill points: legacy ranks, cleaning, bars (S137)", function()
 		local c = char("Warrior", 3)
 		T.expect(PathView.attention(c).skills).toBe(true)
 		T.expect(PathView.attention(c).any).toBe(true)
-		c.ranks = { onehand = { mightyStrike = 1, shieldSweep = 1 } } -- S143: the one-handed A1 at 3
+		-- S143: the one-handed A1 at 3; 2026-12-07: Battle-Hardened (C5) rank 1 at 2
+		c.ranks = { onehand = { mightyStrike = 1, shieldSweep = 1, battleHardened = 1 } }
 		local limited = PathView.attention(c)
 		T.expect(limited.skills).toBe(false) -- free points, but every limit reached
 		c.ranks = { onehand = { mightyStrike = SkillPoints.pointsAt(3) } }

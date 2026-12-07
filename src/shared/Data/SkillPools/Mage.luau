@@ -22,7 +22,7 @@ local pools: Types.ClassPools = {
 	-- S138: 2 (directions without the main path). S140: 3 (the fire pool, the common skills, the directions' new
 	-- nodes: a free reset, DESIGN-18 §10). S141: 4 (the ice pool). S142: 5 (the lightning pool, Fire Bolt in the fire
 	-- pool only)
-	version = 5,
+	version = 6, -- 2026-12-07: 5 -> 6 (common passives C5-C8: a free reset)
 	defaultPool = "fire", -- Data/Elements.DEFAULT, the starting wand
 	pools = {
 		-- S140: the ladder order (DESIGN-18 §5), actives before passives
@@ -42,6 +42,10 @@ local pools: Types.ClassPools = {
 			"kindling",
 			"focus",
 			"phoenixHeart",
+			"calmMind",
+			"potionLore",
+			"deepWell",
+			"arcaneMastery",
 		}),
 		-- S141: the ice pool in the ladder order
 		pool("ice", "❄", {
@@ -60,6 +64,10 @@ local pools: Types.ClassPools = {
 			"wintersGrip",
 			"focus",
 			"iceBlood",
+			"calmMind",
+			"potionLore",
+			"deepWell",
+			"arcaneMastery",
 		}),
 		-- S142: the lightning pool in the ladder order
 		pool("lightning", "ϟ", {
@@ -78,9 +86,13 @@ local pools: Types.ClassPools = {
 			"overcharge",
 			"focus",
 			"conductor",
+			"calmMind",
+			"potionLore",
+			"deepWell",
+			"arcaneMastery",
 		}),
 	},
-	commonPlan = { "blink", "manaShield", "evocation", "focus" },
+	commonPlan = { "blink", "manaShield", "evocation", "focus", "calmMind", "potionLore", "deepWell", "arcaneMastery" },
 }
 
 return pools

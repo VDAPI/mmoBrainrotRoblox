@@ -117,6 +117,7 @@ function Build.class(
 			role = spec.role,
 			unlock = spec.unlock,
 			maxLevel = spec.maxLevel,
+			rankStep = spec.rankStep, -- 2026-12-07
 			type = spec.type,
 			target = spec.target or DEFAULT_TARGET[spec.type] or "none",
 			delivery = spec.delivery,

@@ -6057,6 +6057,10 @@ return {
 				session = "S142",
 				why = "4 -> 5 (DESIGN-18 §10): the lightning pool, Fire Bolt fire only, a free reset",
 			},
+			{
+				session = "2026-12-07",
+				why = "pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay",
+			},
 		},
 		["Paths/Mage:[destroyer].reference[destroyerLightning]*"] = {
 			{
@@ -6269,6 +6273,10 @@ return {
 			{
 				session = "S143",
 				why = "2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset",
+			},
+			{
+				session = "2026-12-07",
+				why = "pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay",
 			},
 		},
 		["Paths/Warrior:[guardian].rows[1].nodes[guardian_fortitude]*"] = {
@@ -6581,6 +6589,10 @@ return {
 			{
 				session = "S144",
 				why = "2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset",
+			},
+			{
+				session = "2026-12-07",
+				why = "pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay",
 			},
 		},
 		["Paths/Hunter:[marksman].rows[1].nodes[marksman_piercingArrow]*"] = {
@@ -6900,6 +6912,10 @@ return {
 			{
 				session = "S145",
 				why = "2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset",
+			},
+			{
+				session = "2026-12-07",
+				why = "pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay",
 			},
 		},
 		["Paths/Cleric:[healer].rows[1].nodes[healer_renew]*"] = {
@@ -7646,6 +7662,126 @@ return {
 			{
 				session = "S162t",
 				why = "S162t (owner 2026-11-01, DESIGN §13a): the level 78 main quest also gives one Everlasting Map Stone (unset, set by the character on its first use, rests 30 min after a teleport); travel comfort, no EXP, gold or power",
+			},
+		},
+		["Skills/Warrior:[battleHardened]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C5 (owner 2026-12-07: too many skill points, too few passives): out-of-combat health regeneration +5..50 %, 10 ranks, a rank every 2 levels from 2; comfort, no fight change; the balance model buys it only with points left over",
+			},
+		},
+		["Skills/Warrior:[spoilsOfWar]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C6 (owner 2026-12-07: too many skill points): gold from monsters +1..8 % (Warrior, Hunter) or potions -1..10 % (Mage, Cleric), 10 ranks, a rank every 2 levels from 5; economy comfort, no fight change",
+			},
+		},
+		["Skills/Warrior:[warriorStamina]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last",
+			},
+		},
+		["Skills/Warrior:[weaponMastery]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C8 (owner 2026-12-07: points must be scarce): +1..6 % attack (physical / magic), +2..15 % crit damage (Hunter) or +1..6 % healing (Cleric), 10 ranks from 55 (rank 10 at 91); with 107 points on 100 a pool fills ~61 % of its 175 base ranks",
+			},
+		},
+		["Skills/Hunter:[fieldDressing]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C5 (owner 2026-12-07: too many skill points, too few passives): out-of-combat health regeneration +5..50 %, 10 ranks, a rank every 2 levels from 2; comfort, no fight change; the balance model buys it only with points left over",
+			},
+		},
+		["Skills/Hunter:[skinning]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C6 (owner 2026-12-07: too many skill points): gold from monsters +1..8 % (Warrior, Hunter) or potions -1..10 % (Mage, Cleric), 10 ranks, a rank every 2 levels from 5; economy comfort, no fight change",
+			},
+		},
+		["Skills/Hunter:[trackerStamina]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last",
+			},
+		},
+		["Skills/Hunter:[deadlyAim]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C8 (owner 2026-12-07: points must be scarce): +1..6 % attack (physical / magic), +2..15 % crit damage (Hunter) or +1..6 % healing (Cleric), 10 ranks from 55 (rank 10 at 91); with 107 points on 100 a pool fills ~61 % of its 175 base ranks",
+			},
+		},
+		["Skills/Mage:[calmMind]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C5 (owner 2026-12-07: too many skill points, too few passives): out-of-combat health regeneration +5..50 %, 10 ranks, a rank every 2 levels from 2; comfort, no fight change; the balance model buys it only with points left over",
+			},
+		},
+		["Skills/Mage:[potionLore]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C6 (owner 2026-12-07: too many skill points): gold from monsters +1..8 % (Warrior, Hunter) or potions -1..10 % (Mage, Cleric), 10 ranks, a rank every 2 levels from 5; economy comfort, no fight change",
+			},
+		},
+		["Skills/Mage:[deepWell]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last",
+			},
+		},
+		["Skills/Mage:[arcaneMastery]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C8 (owner 2026-12-07: points must be scarce): +1..6 % attack (physical / magic), +2..15 % crit damage (Hunter) or +1..6 % healing (Cleric), 10 ranks from 55 (rank 10 at 91); with 107 points on 100 a pool fills ~61 % of its 175 base ranks",
+			},
+		},
+		["Skills/Cleric:[serenity]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C5 (owner 2026-12-07: too many skill points, too few passives): out-of-combat health regeneration +5..50 %, 10 ranks, a rank every 2 levels from 2; comfort, no fight change; the balance model buys it only with points left over",
+			},
+		},
+		["Skills/Cleric:[pilgrimsGift]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C6 (owner 2026-12-07: too many skill points): gold from monsters +1..8 % (Warrior, Hunter) or potions -1..10 % (Mage, Cleric), 10 ranks, a rank every 2 levels from 5; economy comfort, no fight change",
+			},
+		},
+		["Skills/Cleric:[innerLight]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last",
+			},
+		},
+		["Skills/Cleric:[blessedHands]*"] = {
+			{
+				session = "2026-12-07",
+				why = "new common passive C8 (owner 2026-12-07: points must be scarce): +1..6 % attack (physical / magic), +2..15 % crit damage (Hunter) or +1..6 % healing (Cleric), 10 ranks from 55 (rank 10 at 91); with 107 points on 100 a pool fills ~61 % of its 175 base ranks",
+			},
+		},
+		["SkillPools/init:COMMON_LADDER[5].level"] = {
+			{
+				session = "2026-12-07",
+				why = "new rung C5 at level 2: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER)",
+			},
+		},
+		["SkillPools/init:COMMON_LADDER[6].level"] = {
+			{
+				session = "2026-12-07",
+				why = "new rung C6 at level 5: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER)",
+			},
+		},
+		["SkillPools/init:COMMON_LADDER[7].level"] = {
+			{
+				session = "2026-12-07",
+				why = "new rung C7 at level 25: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER)",
+			},
+		},
+		["SkillPools/init:COMMON_LADDER[8].level"] = {
+			{
+				session = "2026-12-07",
+				why = "new rung C8 at level 55: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER)",
 			},
 		},
 	} :: { [string]: { Reason } },

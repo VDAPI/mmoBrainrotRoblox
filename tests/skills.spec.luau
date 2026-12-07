@@ -4,6 +4,7 @@ local Build = require("../src/shared/Data/Skills/Build")
 local Classes = require("../src/shared/Data/Classes")
 local SkillData = require("../src/shared/Data/Skills")
 local SkillGeom = require("../src/shared/Logic/SkillGeom")
+local SkillPools = require("../src/shared/Logic/SkillPools")
 local Skills = require("../src/shared/Logic/Skills")
 local StatCalc = require("../src/shared/Logic/StatCalc")
 local RankFill = require("./RankFill")
@@ -59,7 +60,9 @@ T.describe("Data: Skills", function()
 				end
 			end
 			check(VALID_TYPES[skill.type] == true, `unknown type {skill.type}`)
-			check(skill.maxLevel == (if skill.type == "passive" then 5 else 10), "maxLevel")
+			-- 2026-12-07: the extra common passives (C5-C8) have 10 ranks
+			local passiveMax = if SkillPools.isExtra(skill) then 10 else 5
+			check(skill.maxLevel == (if skill.type == "passive" then passiveMax else 10), "maxLevel")
 			check(skill.unlock >= 1 and skill.unlock <= 100, "unlock")
 			if skill.type == "passive" then
 				check(skill.passive ~= nil, "passive without modifiers")
@@ -324,9 +327,11 @@ T.describe("S56 ranks from the level and the bar", function()
 
 	T.it("newlyUnlocked", function()
 		-- S143: the Warrior's pools on the ladder (DESIGN-18 §6.2)
+		-- 2026-12-07: Spoils of War (C6) at 5
 		T.expect(ids(Skills.newlyUnlocked("Warrior", 2, 6, "onehand")))
-			.toEqual({ "shieldSweep", "charge", "shieldBash" })
-		T.expect(ids(Skills.newlyUnlocked("Warrior", 2, 6, "twohand"))).toEqual({ "cleave", "charge", "sunder" })
+			.toEqual({ "shieldSweep", "charge", "spoilsOfWar", "shieldBash" })
+		T.expect(ids(Skills.newlyUnlocked("Warrior", 2, 6, "twohand")))
+			.toEqual({ "cleave", "charge", "spoilsOfWar", "sunder" })
 		T.expect(ids(Skills.newlyUnlocked("Warrior", 44, 45, "twohand"))).toEqual({ "steelSkin" })
 		T.expect(ids(Skills.newlyUnlocked("Warrior", 6, 6))).toEqual({})
 	end)
@@ -1193,6 +1198,9 @@ T.describe("S71 Cleric base and paths", function()
 		local passives = 0
 		local actives = 0
 		for _, def in SkillData.byClass.Cleric do
+			if SkillPools.isExtra(def) then
+				continue -- 2026-12-07: the extra common passives (C5-C8) are checked in skillpools.spec
+			end
 			if def.path == nil then
 				if def.type == "passive" then
 					passives += 1
@@ -1833,6 +1841,9 @@ T.describe("S75 Warrior base and path skills", function()
 		local base, onPath = {}, {}
 		local actives = 0
 		for _, def in SkillData.byClass.Warrior do
+			if SkillPools.isExtra(def) then
+				continue -- 2026-12-07: the extra common passives (C5-C8) are checked in skillpools.spec
+			end
 			if def.path == nil then
 				table.insert(base, `{def.id}:{def.unlock}`)
 			else
@@ -2037,6 +2048,9 @@ T.describe("S78 Hunter base, B options and nodes", function()
 		local base, onPath = {}, {}
 		local actives, passives = 0, 0
 		for _, def in SkillData.byClass.Hunter do
+			if SkillPools.isExtra(def) then
+				continue -- 2026-12-07: the extra common passives (C5-C8) are checked in skillpools.spec
+			end
 			if def.path == nil then
 				table.insert(base, `{def.id}:{def.unlock}`)
 				passives += if def.type == "passive" then 1 else 0
@@ -2356,6 +2370,9 @@ T.describe("S81 Mage base, B options and nodes", function()
 		local base, onPath = {}, {}
 		local actives, passives = 0, 0
 		for _, def in SkillData.byClass.Mage do
+			if SkillPools.isExtra(def) then
+				continue -- 2026-12-07: the extra common passives (C5-C8) are checked in skillpools.spec
+			end
 			if def.path == nil then
 				table.insert(base, `{def.id}:{def.unlock}`)
 				passives += if def.type == "passive" then 1 else 0

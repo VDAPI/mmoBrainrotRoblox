@@ -299,7 +299,8 @@ end
 
 -- Migration 12 (DESIGN-18 §10 pt 1): the old automatic rank (Skills.rankAt) of every member of the pool, cut to the
 -- pool's points in this order: the skills of the old bar (by slot), the passives, the rest (pool order). A path skill
--- counts only with its node (`path` = the set's path state). Partial ranks are kept.
+-- counts only with its node (`path` = the set's path state). Partial ranks are kept. 2026-12-07: the extra passives
+-- (SkillPools.isExtra) never had an automatic rank, so they get none.
 function SkillPoints.legacy(classId: string, level: number, poolId: string, oldBar: any, path: any?): Ranks
 	local out: Ranks = {}
 	if not SkillPools.valid(classId, poolId) then
@@ -309,7 +310,7 @@ function SkillPoints.legacy(classId: string, level: number, poolId: string, oldB
 	local members = SkillPoints.order(classId, poolId)
 	local isMember: { [string]: boolean } = {}
 	for _, id in members do
-		isMember[id] = true
+		isMember[id] = not SkillPools.isExtra(SkillData.get(id))
 	end
 	local ordered: { string } = {}
 	local seen: { [string]: boolean } = {}

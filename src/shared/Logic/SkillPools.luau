@@ -165,6 +165,12 @@ function SkillPools.ladderOf(def: SkillDef): PoolData.Rung?
 	return nil
 end
 
+-- 2026-12-07: a skill on an `extra` rung (the common passives C5-C8 added for scarce points)
+function SkillPools.isExtra(def: SkillDef?): boolean
+	local rung = if def then SkillPools.ladderOf(def) else nil
+	return rung ~= nil and rung.extra == true
+end
+
 -- A pool id that belongs to the class (a client may send anything).
 function SkillPools.valid(classId: string, poolId: any): boolean
 	return type(poolId) == "string" and SkillPools.def(classId, poolId) ~= nil

@@ -189,6 +189,9 @@ Szkoła (każda pula, 9 aktywnych + 2 pasywki):
 | `U` | 60 | zwieńczenie | wielki ruch szkoły |
 
 Wspólne klasy (w każdej puli tej klasy): `C1` 4 (ruch / znak klasy), `C2` 12, `C3` 30 (aktywne), `C4` 45 (pasywka).
+2026-12-07 (właściciel: za dużo punktów): dodatkowe pasywki wspólne po 10 rang (`extra` w `COMMON_LADDER`): `C5` 2 i
+`C6` 5 (wygoda: regeneracja poza walką, złoto albo tańsze mikstury; ranga co 2 poziomy, `SkillDef.rankStep`), `C7` 25 i
+`C8` 55 (siła: energia / mana, atak, krytyki, leczenie). Pula ma na 100. 175 rang podstawy przy 107 punktach (61%).
 
 - Na 20. poziomie pula ma 7 aktywnych i 1 pasywkę (S1, A1, C1, K1, O1, C2, S2, P1); limity rang na 20. dają razem 28
   rang przy 27 punktach (S137: `bonus` 7). Od 40. aktywnych jest więcej niż 8 miejsc na pasku (12 + do 2 z kierunków).
@@ -498,6 +501,8 @@ Idempotentna, z ochroną typów jak S30/S56, dla każdej postaci i obu zestawów
   rang na 19.–20. (podstawa + umiejętności ścieżek), więc `skillPoints.bonus` = 7 (przy 6 zostawały 4 różnice fixture);
   model kupuje rangi poziomu L jedną rezerwacją od zera w kolejności rotacja → pasywki → reszta puli.
 - **Nowe cele (S146 / S147, wiersze asertowane w `tests/balance.spec.luau`):**
+  - R8 (2026-12-07): pasywki `extra` (C5–C8) nie wchodzą do „pasek + pasywki”; nowy wiersz `fill100` = punkty na 100 /
+    limity rang podstawy puli w 0,55–0,65. Model kupuje C5–C8 na końcu (tylko z resztek punktów).
   - R8 „kierunkowanie”: na 100. poziomie 8 aktywnych na pasku z rangą 10 i wszystkie pasywki puli mieszczą się w
     budżecie; maksymalnie 10 aktywnych z rangą 10 (więcej się nie da); na 45. budżet ≤ 75% sumy limitów puli.
   - R9 tożsamość pul: Mag (§6.1), Wojownik (§6.2), Łowca (§6.3), Kapłan (§6.4); każda pula na 20., 45., 70., 100.

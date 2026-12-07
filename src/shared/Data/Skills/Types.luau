@@ -262,7 +262,9 @@ export type SkillDef = {
 	pool: string?,
 	role: string?,
 	unlock: number, -- character level for rank 1
-	maxLevel: number, -- explicit in the data: 10 active, 5 passive (ROZWOJ 2.5)
+	maxLevel: number, -- explicit in the data: 10 active, 5 passive (ROZWOJ 2.5; 2026-12-07: common C5-C8 passives 10)
+	-- 2026-12-07: levels between two ranks (Logic/Skills.rankLevel); nil = the shared RANKS curve
+	rankStep: number?,
 	type: SkillType,
 	target: TargetMode,
 	-- S64 (STATY 6): kind of blow for melee / ranged protection; required on every non-passive skill (data.spec)

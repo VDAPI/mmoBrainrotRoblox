@@ -1787,7 +1787,13 @@ function SkillModel.rankOrder(build: Build, pool: string): { string }
 	local members = SkillPools.members(build.classId, pool)
 	for _, id in members do
 		local def = SkillData.get(id)
-		if def and def.type == "passive" then
+		if def and def.type == "passive" and not SkillPools.isExtra(def) then
+			push(id)
+		end
+	end
+	-- 2026-12-07: the extra passives (C5-C8) last, with the points left over
+	for _, id in members do
+		if not SkillPools.isExtra(SkillData.get(id)) then
 			push(id)
 		end
 	end

@@ -15772,3 +15772,20 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Logic/Companion`, `Services/CompanionService`, `Controllers/CompanionController`, `UI/QuestText`,
   `Config.Companion` (`leadWait`, `leadResume`, `stuckHop`), `Data/Quests/Main`, `Localization/pl|en`,
   `tests/companion.spec.luau`.
+## Poprawki właściciela 2026-12-07 (za dużo punktów umiejętności, za mało pasywek)
+- **Pomiar** (`lune run tools/points_diag.luau`, nowy): punkty puli (1 na poziom + 7) do sumy limitów rang podstawy puli
+  (każda pula każdej klasy tak samo). Przed: 10. 17/10 (1,70), 20. 0,96, 30. 0,76, 40. 0,63, 50. 0,59, 70. 0,63, 90. 0,73,
+  100. 107/135 (0,79); na 1.–19. zawsze zostawały wolne punkty. Po: 10. 17/18 (0,94), 20. 0,59, 30. 0,52, 40. 0,47,
+  50. 0,46, 70. 0,49, 90. 0,56, 100. 107/175 (0,61). Talenty kierunków bez zmian (0,26–0,52).
+- **Cztery nowe pasywki wspólne każdej klasy** (10 rang, `COMMON_LADDER` C5–C8 z `extra`): C5 (2) regeneracja życia poza
+  walką +5–50%, C6 (5) złoto z potworów +1–8% (Wojownik, Łowca) albo mikstury −1–10% (Mag, Kapłan), obie z rangą co 2
+  poziomy (`SkillDef.rankStep`, `Skills.rankLevel`); C7 (25) energia +2–20 / mana +1–10%; C8 (55) atak fizyczny /
+  magiczny +1–6%, obrażenia krytyczne +2–15% (Łowca), leczenie +1–6% (Kapłan). Teksty pl/en (`skill.<id>.*`,
+  `skills.field.*`).
+- **Zapisy:** dochód punktów bez zmian, kupione rangi zostają; wersja pul +1 w każdej klasie daje raz darmowy reset
+  (`respecFree`, istniejący mechanizm). Migracja 12 i `RankFill` nie dają rang C5–C8 (`SkillPools.isExtra`).
+- **Balans:** 1–20 bez różnic (C5/C6 to wygoda, model kupuje C5–C8 tylko z resztek), 21–100 bez zmian; R8 liczy „pasek +
+  pasywki” bez C5–C8, nowy wiersz `fill100` 0,55–0,65. `Balance.sessionNumber` przyjmuje sesję z datą.
+- **Pliki:** `Data/Skills/*` (+`Build`, `Types`), `Data/SkillPools/*`, `Logic/Skills|SkillPools|SkillPoints`,
+  `Data/Localization/pl|en`, `tools/points_diag.luau`, `tools/balance_reasons.luau`, testy (`Balance`, `SkillModel`,
+  `RankFill`, `skillpools|skillpoints|skills|pathview.spec`), wiki (`wiki/src/data`, `docs/PRZEDMIOTY.md`), DESIGN-18 §5, §13.

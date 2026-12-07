@@ -9,7 +9,7 @@ local Types = require("./Types")
 local pools: Types.ClassPools = {
 	-- S138: 2 (directions without the main path). S144: 3 (both pools on the ladder, the directions' new nodes: a free
 	-- reset, DESIGN-18 §10)
-	version = 3,
+	version = 4, -- 2026-12-07: 3 -> 4 (common passives C5-C8: a free reset)
 	defaultPool = "bow", -- the starting bow_1
 	pools = {
 		-- S144: the ladder order (DESIGN-18 §5), actives before passives
@@ -34,6 +34,10 @@ local pools: Types.ClassPools = {
 				"hawkEye",
 				"predatorInstinct",
 				"agility",
+				"fieldDressing",
+				"skinning",
+				"trackerStamina",
+				"deadlyAim",
 			},
 		},
 		{
@@ -57,10 +61,23 @@ local pools: Types.ClassPools = {
 				"toxicTips",
 				"predatorInstinct",
 				"quickReload",
+				"fieldDressing",
+				"skinning",
+				"trackerStamina",
+				"deadlyAim",
 			},
 		},
 	},
-	commonPlan = { "disengage", "huntersMark", "drawBead", "predatorInstinct" },
+	commonPlan = {
+		"disengage",
+		"huntersMark",
+		"drawBead",
+		"predatorInstinct",
+		"fieldDressing",
+		"skinning",
+		"trackerStamina",
+		"deadlyAim",
+	},
 }
 
 return pools

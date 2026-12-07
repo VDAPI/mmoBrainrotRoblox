@@ -360,8 +360,9 @@ function Skills.rankLevel(skill: SkillDef, r: number): number
 		return skill.unlock
 	end
 	local ranks = SkillData.RANKS
-	-- nine steps: an active skill's ranks 1..10
-	local span = math.max(0, math.min(9 * ranks.step, ranks.capLevel - skill.unlock))
+	-- nine steps: an active skill's ranks 1..10; 2026-12-07: a skill with rankStep gets a rank every rankStep levels
+	local full = if skill.rankStep then (skill.maxLevel - 1) * skill.rankStep else 9 * ranks.step
+	local span = math.max(0, math.min(full, ranks.capLevel - skill.unlock))
 	local n = math.min(r, skill.maxLevel)
 	return skill.unlock + math.floor((n - 1) * span / (skill.maxLevel - 1) + 0.5)
 end

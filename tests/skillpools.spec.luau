@@ -104,7 +104,7 @@ T.describe("Skill pools: data (S137)", function()
 	-- S145: every class fills the ladder (the transitional state ended with the Cleric's pools)
 	T.it("the shared ladder (DESIGN-18 §5): every class fills every rung once", function()
 		T.expect(#PoolData.LADDER).toBe(11)
-		T.expect(#PoolData.COMMON_LADDER).toBe(4)
+		T.expect(#PoolData.COMMON_LADDER).toBe(8) -- 2026-12-07: C5-C8, the extra passives
 		local levels: { [string]: number } = {}
 		for _, rung in PoolData.LADDER do
 			levels[rung.code] = rung.level
@@ -128,6 +128,10 @@ T.describe("Skill pools: data (S137)", function()
 			C2 = 12,
 			C3 = 30,
 			C4 = 45,
+			C5 = 2,
+			C6 = 5,
+			C7 = 25,
+			C8 = 55,
 		})
 		for _, classId in Classes.order do
 			local def = PoolData.get(classId) :: PoolData.ClassPools
@@ -146,7 +150,9 @@ T.describe("Skill pools: data (S137)", function()
 						T.expect({ skill.id, skill.unlock }).toEqual({ skill.id, rung.level })
 						T.expect({ skill.id, skill.type == "passive" }).toEqual({ skill.id, rung.passive == true })
 						if rung.passive then
-							T.expect({ skill.id, skill.maxLevel }).toEqual({ skill.id, 5 })
+							-- 2026-12-07: the extra passives (C5-C8) have 10 ranks
+							local max = if rung.extra then 10 else 5
+							T.expect({ skill.id, skill.maxLevel }).toEqual({ skill.id, max })
 						end
 						T.expect(SkillPools.ladderOf(skill)).toEqual(rung)
 					end
@@ -198,7 +204,16 @@ T.describe("Skill pools: the Mage's fire pool and common skills (S140)", functio
 				T.expect(SkillPools.inPool("Mage", "ice", expected)).toBe(false)
 			end
 		end
-		local common = { C1 = "blink", C2 = "manaShield", C3 = "evocation", C4 = "focus" }
+		local common = {
+			C1 = "blink",
+			C2 = "manaShield",
+			C3 = "evocation",
+			C4 = "focus",
+			C5 = "calmMind",
+			C6 = "potionLore",
+			C7 = "deepWell",
+			C8 = "arcaneMastery",
+		}
 		for _, rung in PoolData.COMMON_LADDER do
 			local skill = SkillData.get(common[rung.code]) :: any
 			T.expect({ skill.id, skill.pool, skill.role, skill.unlock, skill.path })
@@ -212,7 +227,7 @@ T.describe("Skill pools: the Mage's fire pool and common skills (S140)", functio
 		T.expect({ bolt.pool, bolt.adaptive, bolt.role, bolt.element }).toEqual({ "fire", nil, "S1", "fire" })
 		T.expect((PoolData.get("Mage") :: any).transitional).toBeNil()
 		-- S141: 3 -> 4; S142: 4 -> 5
-		T.expect(PoolData.get("Mage") and (PoolData.get("Mage") :: any).version).toBe(5)
+		T.expect(PoolData.get("Mage") and (PoolData.get("Mage") :: any).version).toBe(6) -- 2026-12-07: 5 -> 6 (C5-C8)
 	end)
 end)
 
@@ -395,7 +410,8 @@ T.describe("Skill pools: the Mage's three pools on one ladder (S142)", function(
 
 	T.it("the plans: every pool's and common skill once, in ladder order, actives before passives", function()
 		local mage = PoolData.get("Mage") :: any
-		T.expect(mage.commonPlan).toEqual({ "blink", "manaShield", "evocation", "focus" })
+		T.expect(mage.commonPlan)
+			.toEqual({ "blink", "manaShield", "evocation", "focus", "calmMind", "potionLore", "deepWell", "arcaneMastery" })
 		for _, p in mage.pools do
 			local members: { [string]: boolean } = {}
 			for _, skill in SkillData.byClass.Mage do
@@ -484,7 +500,16 @@ T.describe("Skill pools: the Warrior's two pools (S143)", function()
 				end
 			end
 		end
-		local common = { C1 = "charge", C2 = "taunt", C3 = "battleCry", C4 = "steelSkin" }
+		local common = {
+			C1 = "charge",
+			C2 = "taunt",
+			C3 = "battleCry",
+			C4 = "steelSkin",
+			C5 = "battleHardened",
+			C6 = "spoilsOfWar",
+			C7 = "warriorStamina",
+			C8 = "weaponMastery",
+		}
 		for _, rung in PoolData.COMMON_LADDER do
 			local skill = SkillData.get(common[rung.code]) :: any
 			T.expect({ skill.id, skill.pool, skill.role, skill.unlock, skill.path })
@@ -494,7 +519,7 @@ T.describe("Skill pools: the Warrior's two pools (S143)", function()
 			end
 		end
 		-- S143: 2 -> 3 (a free reset)
-		T.expect((PoolData.get("Warrior") :: any).version).toBe(3)
+		T.expect((PoolData.get("Warrior") :: any).version).toBe(4) -- 2026-12-07: 3 -> 4 (C5-C8)
 	end)
 
 	T.it("every Warrior skill has a pool or a path; the directions keep only their capstones", function()
@@ -517,7 +542,16 @@ T.describe("Skill pools: the Warrior's two pools (S143)", function()
 
 	T.it("the plans: every pool's and common skill once, in ladder order, actives before passives", function()
 		local warrior = PoolData.get("Warrior") :: any
-		T.expect(warrior.commonPlan).toEqual({ "charge", "taunt", "battleCry", "steelSkin" })
+		T.expect(warrior.commonPlan).toEqual({
+			"charge",
+			"taunt",
+			"battleCry",
+			"steelSkin",
+			"battleHardened",
+			"spoilsOfWar",
+			"warriorStamina",
+			"weaponMastery",
+		})
 		for _, p in warrior.pools do
 			local members: { [string]: boolean } = {}
 			for _, skill in SkillData.byClass.Warrior do
@@ -606,7 +640,16 @@ T.describe("Skill pools: the Hunter's two pools (S144)", function()
 				end
 			end
 		end
-		local common = { C1 = "disengage", C2 = "huntersMark", C3 = "drawBead", C4 = "predatorInstinct" }
+		local common = {
+			C1 = "disengage",
+			C2 = "huntersMark",
+			C3 = "drawBead",
+			C4 = "predatorInstinct",
+			C5 = "fieldDressing",
+			C6 = "skinning",
+			C7 = "trackerStamina",
+			C8 = "deadlyAim",
+		}
 		for _, rung in PoolData.COMMON_LADDER do
 			local skill = SkillData.get(common[rung.code]) :: any
 			T.expect({ skill.id, skill.pool, skill.role, skill.unlock, skill.path })
@@ -616,7 +659,7 @@ T.describe("Skill pools: the Hunter's two pools (S144)", function()
 			end
 		end
 		-- S144: 2 -> 3 (a free reset)
-		T.expect((PoolData.get("Hunter") :: any).version).toBe(3)
+		T.expect((PoolData.get("Hunter") :: any).version).toBe(4) -- 2026-12-07: 3 -> 4 (C5-C8)
 	end)
 
 	T.it(
@@ -652,7 +695,16 @@ T.describe("Skill pools: the Hunter's two pools (S144)", function()
 
 	T.it("the plans: every pool's and common skill once, in ladder order, actives before passives", function()
 		local hunter = PoolData.get("Hunter") :: any
-		T.expect(hunter.commonPlan).toEqual({ "disengage", "huntersMark", "drawBead", "predatorInstinct" })
+		T.expect(hunter.commonPlan).toEqual({
+			"disengage",
+			"huntersMark",
+			"drawBead",
+			"predatorInstinct",
+			"fieldDressing",
+			"skinning",
+			"trackerStamina",
+			"deadlyAim",
+		})
 		for _, p in hunter.pools do
 			local members: { [string]: boolean } = {}
 			for _, skill in SkillData.byClass.Hunter do
@@ -741,7 +793,16 @@ T.describe("Skill pools: the Cleric's two pools (S145)", function()
 				end
 			end
 		end
-		local common = { C1 = "heal", C2 = "circleOfLight", C3 = "resurrection", C4 = "devotion" }
+		local common = {
+			C1 = "heal",
+			C2 = "circleOfLight",
+			C3 = "resurrection",
+			C4 = "devotion",
+			C5 = "serenity",
+			C6 = "pilgrimsGift",
+			C7 = "innerLight",
+			C8 = "blessedHands",
+		}
 		for _, rung in PoolData.COMMON_LADDER do
 			local skill = SkillData.get(common[rung.code]) :: any
 			T.expect({ skill.id, skill.pool, skill.role, skill.unlock, skill.path })
@@ -751,7 +812,7 @@ T.describe("Skill pools: the Cleric's two pools (S145)", function()
 			end
 		end
 		-- S145: 2 -> 3 (a free reset)
-		T.expect((PoolData.get("Cleric") :: any).version).toBe(3)
+		T.expect((PoolData.get("Cleric") :: any).version).toBe(4) -- 2026-12-07: 3 -> 4 (C5-C8)
 	end)
 
 	T.it(
@@ -798,7 +859,16 @@ T.describe("Skill pools: the Cleric's two pools (S145)", function()
 
 	T.it("the plans: every pool's and common skill once, in ladder order, actives before passives", function()
 		local cleric = PoolData.get("Cleric") :: any
-		T.expect(cleric.commonPlan).toEqual({ "heal", "circleOfLight", "resurrection", "devotion" })
+		T.expect(cleric.commonPlan).toEqual({
+			"heal",
+			"circleOfLight",
+			"resurrection",
+			"devotion",
+			"serenity",
+			"pilgrimsGift",
+			"innerLight",
+			"blessedHands",
+		})
 		for _, p in cleric.pools do
 			local members: { [string]: boolean } = {}
 			for _, skill in SkillData.byClass.Cleric do

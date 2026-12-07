@@ -281,7 +281,8 @@ T.describe("PathView pool tree (S139)", function()
 				table.insert(levels, row.level)
 			end
 		end
-		T.expect(levels).toEqual({ 1, 3, 4, 6, 10, 12, 15, 20, 26, 30, 33, 40, 45, 50, 60 })
+		-- 2026-12-07: the extra passive rungs C5-C8 at 2, 5, 25, 55
+		T.expect(levels).toEqual({ 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 25, 26, 30, 33, 40, 45, 50, 55, 60 })
 		local function ladderRow(level: number): any
 			for _, row in rows do
 				if row.kind == "ladder" and row.level == level then
@@ -295,10 +296,10 @@ T.describe("PathView pool tree (S139)", function()
 		T.expect({ ladderRow(20).column, ladderRow(20).skills[1].id }).toEqual({ "P", "p1" })
 		T.expect({ ladderRow(60).column, ladderRow(60).skills[1].id }).toEqual({ "U", "u" })
 		T.expect(#ladderRow(3).skills).toBe(0)
-		T.expect(rows[16].kind).toBe("paths")
-		T.expect(rows[16].skills[1].id).toBe("dir")
-		T.expect(rows[17].kind).toBe("other")
-		T.expect({ rows[17].skills[1].id, rows[17].skills[2].id }).toEqual({ "early", "late" })
+		T.expect(rows[20].kind).toBe("paths")
+		T.expect(rows[20].skills[1].id).toBe("dir")
+		T.expect(rows[21].kind).toBe("other")
+		T.expect({ rows[21].skills[1].id, rows[21].skills[2].id }).toEqual({ "early", "late" })
 		T.expect(PathView.COLUMNS).toEqual({ "S", "A", "K", "O", "P", "U", "C" })
 	end)
 
@@ -316,8 +317,8 @@ T.describe("PathView pool tree (S139)", function()
 				T.expect(#row.tiles).toBe(1)
 			end
 		end
-		T.expect(ladder).toBe(15)
-		T.expect(filled).toBe(15)
+		T.expect(ladder).toBe(19) -- 2026-12-07: + C5-C8
+		T.expect(filled).toBe(19)
 		T.expect(rowOf(view, "paths")).toBeNil()
 		T.expect(rowOf(view, "other")).toBeNil()
 		T.expect(view.points).toBe(SkillPoints.pointsAt(10))

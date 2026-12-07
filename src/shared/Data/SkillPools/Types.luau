@@ -24,6 +24,7 @@ export type ClassPools = {
 }
 
 -- One rung of the shared ladder: the role code and its unlock level.
-export type Rung = { code: string, level: number, passive: boolean? }
+-- 2026-12-07: extra = a passive rung added for scarce points (C5-C8): never in the old automatic ranks (migration 12)
+export type Rung = { code: string, level: number, passive: boolean?, extra: boolean? }
 
 return nil

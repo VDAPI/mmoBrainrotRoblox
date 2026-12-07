@@ -906,4 +906,52 @@ return Build.class("Mage", "mana", "magic", {
 		),
 		glyph = "🌩",
 	},
+	-- 2026-12-07 (owner: too many skill points): the common passives C5-C8 (Data/SkillPools COMMON_LADDER), 10 ranks
+	-- each; C5 / C6 comfort (out-of-combat regeneration, gold or potions), C7 / C8 power for the points left over.
+	{
+		id = "calmMind", -- 2026-12-07 (C5: out-of-combat health regeneration)
+		pool = "common",
+		role = "C5",
+		unlock = 2,
+		maxLevel = 10,
+		rankStep = 2, -- 2026-12-07: a rank every 2 levels (Logic/Skills.rankLevel)
+		type = "passive",
+		values = { restRegen = { 5, 50 } },
+		passive = { pct = { hpRegen = "restRegen" } },
+		glyph = "✚",
+	},
+	{
+		id = "potionLore", -- 2026-12-07 (C6: cheaper potions)
+		pool = "common",
+		role = "C6",
+		unlock = 5,
+		maxLevel = 10,
+		rankStep = 2, -- 2026-12-07: a rank every 2 levels (Logic/Skills.rankLevel)
+		type = "passive",
+		values = { discount = { 1, 10 } },
+		passive = { flat = { potionDiscount = "discount" } },
+		glyph = "⚗",
+	},
+	{
+		id = "deepWell", -- 2026-12-07 (C7: maximum mana)
+		pool = "common",
+		role = "C7",
+		unlock = 25,
+		maxLevel = 10,
+		type = "passive",
+		values = { maxMana = { 1, 10 } },
+		passive = { pct = { maxMana = "maxMana" } },
+		glyph = "◉",
+	},
+	{
+		id = "arcaneMastery", -- 2026-12-07 (C8: magic attack)
+		pool = "common",
+		role = "C8",
+		unlock = 55,
+		maxLevel = 10,
+		type = "passive",
+		values = { magAtk = { 1, 6 } },
+		passive = { pct = { magAtk = "magAtk" } },
+		glyph = "✷",
+	},
 })

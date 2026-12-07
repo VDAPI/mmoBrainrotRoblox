@@ -19,7 +19,8 @@ function RankFill.auto(classId: string, level: number, extra: { any }?): { [stri
 	for _, poolId in SkillPools.ids(classId) do
 		local own: { [string]: number } = {}
 		for _, skill in list do
-			if skill.class == classId then
+			-- 2026-12-07: the extra passives (C5-C8) never had an automatic rank
+			if skill.class == classId and not SkillPools.isExtra(skill) then
 				local rank = Skills.rankAt(skill, level)
 				if rank > 0 then
 					own[skill.id] = rank
