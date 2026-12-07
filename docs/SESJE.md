@@ -15821,3 +15821,11 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Config.Cloth`), stosuje `Controllers/ClothController` u każdego klienta dla postaci do 90 studów (najwyżej 24).
 - **Pliki:** `Data/ClassKits`, `Logic/ClothSway`, `Controllers/ClothController`, `Util/AvatarBuild`, `Config`,
   `tests/clothsway.spec.luau`.
+## Poprawki właściciela 2026-12-07 (więcej detali w strojach)
+- Właściciel: modele mają być bardziej szczegółowe, z większej liczby elementów. Każdy strój dostał drobne elementy
+  łączone w siatki według części ciała i koloru (tekst `detkit.py` w `stroje_klas.blend`): Mag hafty i nity na rąbku i
+  mankietach, frędzle, fiolki z korkami, tuba na zwoje, łańcuszek i okucia księgi, haft i gwiazda na tabardach; Kapłan
+  słoneczka na rąbku, paciorki, modlitewnik, klamry naramienne, haft stuły, słońce na kapturze; Łowca szwy, nity,
+  róg myśliwski, sprzączki, sznurowanie karwaszy, nosek butów, pióra przy kapturze; Wojownik nity na płytach, grzbiet i
+  rytowania napierśnika, rękawice z płytkami i kostkami, grzbiety naramienników, skrzydełka nakolanników, ostrogi,
+  sztylet, gwiazda na pelerynie. Detale na tabardach, stule, kapturze i pelerynie ruszają się razem z nimi.
