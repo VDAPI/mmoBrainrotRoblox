@@ -16,6 +16,8 @@ return table.freeze({
 	-- "Legenda" line) and an NPC card's shop list
 	mapLegend = { pc = true, phone = false },
 	mapShop = false,
+	-- owner 2026-12-07 ("filtry da się zwijać"): the world map's filter panel (WorldMap/Panels.filters)
+	mapFilters = { pc = true, phone = false },
 	-- the guild window (GuildWindow): the guild's chronicle, the banner pickers and the ranks' rights table
 	guildLog = false,
 	guildBanner = false,

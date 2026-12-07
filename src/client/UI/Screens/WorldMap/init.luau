@@ -47,6 +47,7 @@ local QuestTrack = require(script.Parent.Parent.QuestTrack)
 local Overlay = require(script.Overlay)
 local Preview = require(script.Preview)
 local Scale = require(script.Parent.Parent.Scale)
+local Section = require(script.Parent.Parent.Components.Section)
 local Search = require(script.Search)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -84,14 +85,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local marksState = State.Value({ "character", "mapMarks" })
 	local touch = Device.Touch
 	local selected = scope:Value(Fusion.peek(mapId) or "city")
-	local zoomIndex = scope:Value(1)
+	local zoomIndex = scope:Value(Canvas.BASE)
 	local center = scope:Value(Vector2.new(Canvas.SIZE / 2, Canvas.SIZE / 2)) -- canvas pixel in the view middle
 	local onlyRecommended = scope:Value(false)
 	local showProfiles = scope:Value(true) -- S33: hunting ground profile icons on the areas
 	local highlight = scope:Value(nil :: string?)
-	-- Hidden symbol categories (Logic/MapMarkers), from the account setting; the panel starts closed on touch.
+	-- Hidden symbol categories (Logic/MapMarkers), from the account setting. Owner 2026-12-07 ("filtry da się
+	-- zwijać"): the panel's fold is the account's (Section "mapFilters": open on PC, folded on a phone).
 	local hidden = scope:Value(MapMarkers.hiddenSet(State.Get({ "account", "settings", "mapHide" })))
-	local filterOpen = scope:Value(not Fusion.peek(touch))
+	local filterOpen, setFilterOpen = Section.state(scope, "mapFilters")
 	local labels = scope:Value(false) -- the Labels switch (names under the symbols where they fit), off by default
 	local staticCounts = scope:Value({} :: { [string]: number }) -- symbols per category on the shown map (Canvas)
 	local partyState = State.Value({ "party" })
@@ -184,10 +186,21 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return if Fusion.peek(touch) then Canvas.HIT_TOUCH else Canvas.HIT
 	end
 
+	-- What a symbol selects: an EXP spot opens its monster area's card.
+	local function selectionOf(mapOf: string, icon: Canvas.Icon): Selection
+		if icon.kind == "node" then
+			return { kind = "node", id = icon.id, extra = { map = mapOf, x = icon.x, z = icon.z } }
+		elseif icon.kind == "exp" then
+			return { kind = "area", id = icon.id, extra = { map = mapOf } }
+		end
+		return { kind = icon.kind, id = icon.id }
+	end
+
 	local placeRing: () -> ()
 	local function applyNames(cached: Canvas.Cached)
 		Canvas.applyNames(cached, function(entry: Canvas.Icon): string
-			return (Cards.hint(entry.kind, entry.id, Fusion.peek(level) or 1, nil))
+			local selection = selectionOf(cached.mapId, entry)
+			return (Cards.hint(selection.kind, selection.id, Fusion.peek(level) or 1, selection.extra))
 		end)
 	end
 	local function applyLayout()
@@ -270,7 +283,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			selected:set(map)
 		end
 		if zoomTo then
-			zoomIndex:set(math.max(Fusion.peek(zoomIndex), zoomTo))
+			zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(zoomTo)))
 		end
 		local p = pixelOf(x, z)
 		if p then
@@ -467,8 +480,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				table.insert(names, "…")
 				break
 			end
-			local name = Cards.hint(icon.kind, icon.id, Fusion.peek(level) or 1, nil)
-			table.insert(names, name)
+			table.insert(names, if icon.name ~= "" then icon.name else icon.id)
 		end
 		return Text.now("worldmap.cluster.title", { count = #members }),
 			`{table.concat(names, ", ")}\n{Text.now("worldmap.cluster.hint")}`
@@ -591,9 +603,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			)
 		end
 		for _, icon in cached.icons do
-			local entry: Selection = if icon.kind == "node"
-				then { kind = "node", id = icon.id, extra = { map = cached.mapId, x = icon.x, z = icon.z } }
-				else { kind = icon.kind, id = icon.id }
+			local entry = selectionOf(cached.mapId, icon)
 			hook(icon.button, entry, function()
 				return icon.shown
 			end)
@@ -774,7 +784,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 		local cx, cz = AreaAdvice.centre(area)
 		highlight:set(area.id)
-		zoomIndex:set(math.max(Fusion.peek(zoomIndex), 2))
+		zoomIndex:set(math.max(Fusion.peek(zoomIndex), Canvas.step(2)))
 		local p = pixelOf(cx, cz)
 		if p then
 			center:set(p)
@@ -793,7 +803,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			selected:set(map)
 		end
 		if focus.zoom then
-			zoomIndex:set(math.clamp(focus.zoom, 1, #ZOOMS))
+			zoomIndex:set(Canvas.step(focus.zoom))
 		end
 		if focus.x and focus.z then
 			local p = pixelOf(focus.x, focus.z)
@@ -956,6 +966,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			Hidden = hidden,
 			Counts = counts,
 			Open = filterOpen,
+			SetOpen = setFilterOpen,
 			Labels = labels,
 			Touch = touch,
 		}),

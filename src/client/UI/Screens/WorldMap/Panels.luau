@@ -340,7 +340,8 @@ export type FilterProps = {
 	RightGap: number, -- space kept free on the right (the card) on desktop
 	Hidden: Fusion.Value<{ [string]: boolean }>, -- hidden categories (Logic/MapMarkers)
 	Counts: Fusion.UsedAs<{ [string]: number }>, -- symbols per category on the shown map
-	Open: Fusion.Value<boolean>,
+	Open: Fusion.UsedAs<boolean>, -- Section "mapFilters" (Data/Folds/World), kept on the account
+	SetOpen: (open: boolean) -> (),
 	Labels: Fusion.Value<boolean>, -- names under the symbols where they fit (owner's session 2026-10-21)
 	Touch: Fusion.UsedAs<boolean>,
 }
@@ -348,7 +349,8 @@ export type FilterProps = {
 -- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (☰ Filters, how many categories
 -- show, All, None) and, while open, one chip per category present on the shown map: its symbol (the map's shape and
 -- colour), name and count; a tap hides or shows the category. Collapsible (closed by default on touch); the hidden
--- set is saved on the account by the window.
+-- set is saved on the account by the window. Owner 2026-12-07 ("filtry da się zwijać"): the fold is the account's
+-- (Section.state "mapFilters"), and folded the panel is the header button alone (no full-width bar over the map).
 function Panels.filters(scope: Scope, props: FilterProps): Instance
 	local function height(use: Fusion.Use): number
 		return if use(props.Touch) then Theme.Size.MinTouch else 34
@@ -515,9 +517,14 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 		AnchorPoint = Vector2.new(0, 1),
 		Position = props.Position,
 		Size = scope:Computed(function(use): UDim2
+			if not use(props.Open) then
+				return UDim2.fromOffset(0, 0) -- folded: as wide as the header button
+			end
 			return UDim2.new(1, -(props.Position.X.Offset + (if use(props.Touch) then 20 else props.RightGap)), 0, 0)
 		end),
-		AutomaticSize = Enum.AutomaticSize.Y,
+		AutomaticSize = scope:Computed(function(use): Enum.AutomaticSize
+			return if use(props.Open) then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
+		end),
 		BackgroundColor3 = Theme.Paper.Surface,
 		BackgroundTransparency = 0.12,
 		ZIndex = 20,
@@ -534,14 +541,18 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			scope:New("Frame")({
 				Name = "Header",
 				LayoutOrder = 1,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
+				Size = scope:Computed(function(use): UDim2
+					return if use(props.Open) then UDim2.fromScale(1, 0) else UDim2.fromOffset(0, 0)
+				end),
+				AutomaticSize = scope:Computed(function(use): Enum.AutomaticSize
+					return if use(props.Open) then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
+				end),
 				BackgroundTransparency = 1,
 				ZIndex = 21,
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
-						Wraps = true,
+						Wraps = props.Open, -- folded: one button, the frame takes its width
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						Padding = UDim.new(0, 6),
@@ -565,7 +576,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 							)}`
 						end),
 						function()
-							props.Open:set(not Fusion.peek(props.Open))
+							props.SetOpen(not Fusion.peek(props.Open))
 						end,
 						true
 					),
@@ -583,7 +594,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						function()
 							props.Labels:set(not Fusion.peek(props.Labels))
 						end,
-						true
+						props.Open
 					),
 				},
 			}),

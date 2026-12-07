@@ -3534,6 +3534,8 @@ return {
 	["worldmap.cat.lair"] = "Elite hideouts",
 	["worldmap.cat.worldboss"] = "World boss",
 	["worldmap.cat.area"] = "Hunting grounds",
+	["worldmap.cat.exp"] = "EXP spots",
+	["worldmap.exp.lv"] = "Lv {min}–{max}",
 	["worldmap.cat.node"] = "Gathering",
 	["worldmap.cat.party"] = "Party",
 	["worldmap.cat.mark"] = "My marks",

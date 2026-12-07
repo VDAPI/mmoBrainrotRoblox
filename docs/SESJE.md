@@ -15681,3 +15681,16 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   od nowa (opis podmieniał / skalował dłonie i broń zostawała przy starej dłoni).
 - **Pierwsza osoba:** `Controllers/FirstPersonController` pokazuje przedramiona, dłonie i trzymaną broń, gdy kamera
   jest w głowie (Roblox chowa w FP wszystkie części postaci).
+
+## Poprawki właściciela 2026-12-07 (mapa: zwijane filtry, expowiska, dalszy zoom)
+- **Filtry mapy:** panel filtrów zwija się nagłówkiem „☰ Filtry ▸/▾”; stan jest na koncie (Section `mapFilters` w
+  `Data/Folds/World`: otwarty na PC, zwinięty na telefonie), zostaje po zamknięciu okna i relogu. Zwinięty panel to sam
+  przycisk nagłówka (bez paska na całą szerokość mapy, bez „Podpisy”).
+- **Expowiska:** nowa kategoria `exp` (`Logic/MapMarkers`, kolor `catExp`, chip „Expowiska” z własnym przełącznikiem).
+  Każdy obszar potworów z `Data/Areas` dostaje znacznik w środku z podpisem „Lv 12–15” w kolorze pasma poziomu
+  gracza; polecany ma ★ i grubszą obwódkę, przy „tylko polecane” reszta jest przygaszona. Klik otwiera kartę obszaru.
+  Gdy expowiska są widoczne, tabliczki poziomów samych obszarów się chowają (bez dublowania tekstu).
+- **Zoom:** `Canvas.ZOOMS` ma dwa dalsze stopnie (0,45 i 0,7), cały region mieści się na ekranie telefonu; okno otwiera
+  się jak dotąd na zoomie 1 (`Canvas.BASE`), a prośby HUD / questów / wyszukiwarki o zoom idą przez `Canvas.step`.
+- **Pliki:** `UI/Screens/WorldMap/Canvas|Panels|init`, `Logic/MapMarkers`, `Data/UiPalette`, `Data/Folds/World`,
+  `Data/Localization/pl|en`, wiki (`docs/PRZEDMIOTY.md`, `wiki/src/data`).

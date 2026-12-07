@@ -263,6 +263,7 @@ UiPalette.map = {
 	catDungeon = "#E0453A",
 	catLair = "#FF9F1C",
 	catArea = "#D8C27A",
+	catExp = "#9FE36B", -- owner 2026-12-07: EXP spot markers (the marker itself takes its level band colour)
 	plate = "#17110C", -- the dark disc behind every map symbol (reads on any terrain)
 	cluster = "#F2E28A", -- the ring of a cluster badge (several symbols in one)
 }

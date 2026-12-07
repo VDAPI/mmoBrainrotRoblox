@@ -3532,6 +3532,8 @@ return {
 	["worldmap.cat.lair"] = "Kryjówki Elit",
 	["worldmap.cat.worldboss"] = "Boss świata",
 	["worldmap.cat.area"] = "Łowiska",
+	["worldmap.cat.exp"] = "Expowiska",
+	["worldmap.exp.lv"] = "Lv {min}–{max}",
 	["worldmap.cat.node"] = "Zbieractwo",
 	["worldmap.cat.party"] = "Grupa",
 	["worldmap.cat.mark"] = "Moje znaczniki",

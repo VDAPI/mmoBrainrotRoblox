@@ -32,6 +32,8 @@ MapMarkers.CATEGORIES = {
 	{ id = "lair", glyph = "☠", color = "catLair", shape = "square" },
 	{ id = "worldboss", glyph = "♛", color = "worldBoss", shape = "square" },
 	{ id = "area", glyph = "⚔", color = "catArea", shape = "square" },
+	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas)
+	{ id = "exp", glyph = "✦", color = "catExp", shape = "square" },
 	{ id = "node", glyph = "●", color = "node", shape = "round" },
 	{ id = "party", glyph = "●", color = "party", shape = "round", overlay = true },
 	{ id = "mark", glyph = "⚑", color = "flag", shape = "round", overlay = true },

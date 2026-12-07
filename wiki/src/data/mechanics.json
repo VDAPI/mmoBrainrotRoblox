@@ -66,6 +66,7 @@
     {"color":"#FF9F1C","glyph":"☠","id":"lair","live":false,"name":{"en":"Elite hideouts","pl":"Kryjówki Elit"},"shape":"square"},
     {"color":"#8FD8FF","glyph":"♛","id":"worldboss","live":false,"name":{"en":"World boss","pl":"Boss świata"},"shape":"square"},
     {"color":"#D8C27A","glyph":"⚔","id":"area","live":false,"name":{"en":"Hunting grounds","pl":"Łowiska"},"shape":"square"},
+    {"color":"#9FE36B","glyph":"✦","id":"exp","live":false,"name":{"en":"EXP spots","pl":"Expowiska"},"shape":"square"},
     {"color":"#E8C25A","glyph":"●","id":"node","live":false,"name":{"en":"Gathering","pl":"Zbieractwo"},"shape":"round"},
     {"color":"#4A8FE7","glyph":"●","id":"party","live":true,"name":{"en":"Party","pl":"Grupa"},"shape":"round"},
     {"color":"#E8C25A","glyph":"⚑","id":"mark","live":true,"name":{"en":"My marks","pl":"Moje znaczniki"},"shape":"round"},

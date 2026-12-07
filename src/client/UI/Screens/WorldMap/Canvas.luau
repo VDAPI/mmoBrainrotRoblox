@@ -17,6 +17,10 @@
 -- a painted picture (Logic/UiArt.map, frame from the wiki SVG viewBox) shows it instead of the sketch's terrain once
 -- loaded (the sketch is not drawn when the picture is already there; otherwise it hides when the picture arrives).
 -- S134i: Elite II hideouts, S149b: the world boss's barrow (WorldMap/Overlay adds the boss's live state).
+-- Owner 2026-12-07 ("oznaczenie expowisk", "da się bardziej oddalać"): an EXP spot marker per monster area (category
+-- "exp", Data/Areas: the area's centre) with its level range always under it where it fits ("Lv 12–15", band colour
+-- of the player's level); while the markers show, the areas' own level plates stay hidden (no double text). Two
+-- farther zooms (ZOOMS before BASE) fit a whole region map on a phone; symbols keep their screen size.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -44,8 +48,9 @@ local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 local Canvas = {}
 
 Canvas.SIZE = 760 -- base canvas size in pixels (zoom 1)
-Canvas.ZOOMS = { 1, 1.6, 2.5, 4 }
-Canvas.DETAIL_ZOOM = 2 -- gathering nodes from this zoom index
+Canvas.ZOOMS = { 0.45, 0.7, 1, 1.6, 2.5, 4 }
+Canvas.BASE = 3 -- index of zoom 1: where the window opens; the indices before it only zoom farther out
+Canvas.DETAIL_ZOOM = Canvas.BASE + 1 -- gathering nodes from this zoom index
 Canvas.HIT = 40 -- symbol hit area (and spacing) in screen pixels at every zoom (UI scale 1), PC
 Canvas.HIT_TOUCH = 46 -- the same on touch (>= 44 px tap targets)
 Canvas.PLATE = 34 -- the dark plate of a symbol
@@ -54,7 +59,13 @@ local CLUSTER_PLATE = 40
 local ART = 22 -- silhouette size on a plate
 local NODE_ART = 16
 
-export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss"
+-- Zoom index of a step counted from the opening zoom (1 = zoom 1, 4 = the closest); the HUD, quests and search ask
+-- for steps (NavTarget.MapFocus.zoom), so the farther zooms never shift what they mean.
+function Canvas.step(step: number): number
+	return math.clamp(Canvas.BASE + step - 1, 1, #Canvas.ZOOMS)
+end
+
+export type IconKind = "npc" | "portal" | "cave" | "dungeon" | "node" | "lair" | "worldboss" | "exp"
 
 export type Icon = {
 	kind: IconKind,
@@ -79,6 +90,7 @@ export type Icon = {
 	hidden: boolean?, -- S104: an NPC the character does not see yet (NpcMarkState.Hidden)
 	services: { string }?, -- NPCs
 	art: string?,
+	area: Areas.Area?, -- EXP spots: the monster area (its card opens on a click)
 }
 
 export type AreaEntry = {
@@ -113,7 +125,7 @@ export type Cached = {
 }
 
 local PRIORITY: { [IconKind]: number } =
-	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, npc = 20, node = 10 }
+	{ portal = 40, cave = 40, worldboss = 35, dungeon = 30, lair = 30, exp = 25, npc = 20, node = 10 }
 local MAP = UiPalette.map
 local PLATE_COLOR = Theme.tint(MAP.plate)
 local CLUSTER_COLOR = Theme.tint(MAP.cluster)
@@ -321,6 +333,17 @@ local function worldBossIcon(cached: Cached, layers: { [string]: Frame })
 	end
 	local spot = WorldBoss.spot()
 	icon(cached, layers.icons, "worldboss", spot.id, spot.x, spot.z, "♛", "worldboss", UiArt.mapIcon("worldboss"))
+end
+
+-- Owner 2026-12-07: an EXP spot per monster area of the map (Data/Areas), at the area's centre; colour, glyph and the
+-- level caption come from Canvas.refresh (the band follows the player's level).
+local function expIcons(cached: Cached, layers: { [string]: Frame })
+	local data = Areas.byMap[cached.mapId]
+	for _, area in (if data then data.areas else {}) :: { Areas.Area } do
+		local x, z = AreaAdvice.centre(area)
+		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "✦", "exp", nil)
+		entry.area = area
+	end
 end
 
 local function npcIcons(cached: Cached, layers: { [string]: Frame })
@@ -562,7 +585,7 @@ end
 function Canvas.applyNames(cached: Cached, nameOf: (entry: Icon) -> string)
 	for _, entry in cached.icons do
 		entry.name = nameOf(entry)
-		if entry.caption then
+		if entry.caption and entry.kind ~= "exp" then -- an EXP spot's caption is its levels (Canvas.refresh)
 			entry.caption.Text = entry.name
 		end
 	end
@@ -641,7 +664,8 @@ function Canvas.applyLayout(
 	for _, entry in cached.icons do
 		if entry.caption then
 			entry.caption.Visible = false
-			if labels and entry.button.Visible and entry.name ~= "" then
+			-- EXP spots show their levels without the switch
+			if (labels or entry.kind == "exp") and entry.button.Visible and entry.caption.Text ~= "" then
 				table.insert(named, entry)
 			end
 		end
@@ -654,7 +678,8 @@ function Canvas.applyLayout(
 	end)
 	local captionH = Theme.TextSize.Caption + 6
 	for _, entry in named do
-		local w = MapMarkers.textWidth(entry.name, Theme.TextSize.Caption) + 10
+		local caption = entry.caption :: TextLabel
+		local w = MapMarkers.textWidth(caption.Text, Theme.TextSize.Caption) + 10
 		local cx, top = entry.shown.X * zoom, entry.shown.Y * zoom + Canvas.PLATE / 2 + 2
 		local box = { x0 = cx - w / 2, y0 = top, x1 = cx + w / 2, y1 = top + captionH }
 		local free = true
@@ -683,9 +708,7 @@ function Canvas.applyLayout(
 		end
 		if free then
 			table.insert(taken, box)
-			if entry.caption then
-				entry.caption.Visible = true
-			end
+			caption.Visible = true
 		end
 	end
 	-- Area plates: name and levels, else the levels alone, else nothing (room comes with the zoom).
@@ -703,7 +726,8 @@ function Canvas.applyLayout(
 			spot, cx, cy = MapMarkers.placeLabel(rect, fullW, fullH, zoom, obstacles, hit)
 		end
 		local withName = spot ~= nil
-		if not spot then
+		-- the levels alone only while the EXP spots (which carry them) are hidden
+		if not spot and hidden.exp then
 			spot, cx, cy = MapMarkers.placeLabel(rect, levelsWidth, levelSize + 8, zoom, obstacles, hit)
 		end
 		entry.pill.Visible = spot ~= nil
@@ -753,6 +777,30 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 		entry.levels.Text = `{area.lv[1]}–{area.lv[2]}`
 		entry.levels.TextColor3 = color
 		entry.levels.TextTransparency = if dim then 0.6 else 0
+	end
+	-- EXP spots: the band colour, a thicker ring when recommended, the level caption, dimmed like the areas.
+	for _, entry in cached.icons do
+		local area = entry.area
+		if entry.kind ~= "exp" or not area then
+			continue
+		end
+		local color = Theme.tint(LevelBand.COLORS[AreaAdvice.bandOf(area, level)])
+		local recommended = AreaAdvice.isRecommended(area, level)
+		local dim = view.onlyRecommended and not recommended
+		entry.color = color
+		entry.stroke.Color = color
+		entry.stroke.Thickness = if recommended then 3.5 else 2
+		entry.stroke.Transparency = if dim then 0.6 else 0
+		entry.plate.BackgroundTransparency = if dim then 0.6 else 0.08
+		entry.glyph.Text = if recommended then "★" else "✦"
+		entry.glyph.TextColor3 = color
+		entry.glyph.TextTransparency = if dim then 0.6 else 0
+		local caption = entry.caption
+		if caption then
+			caption.Text = Text.now("worldmap.exp.lv", { min = area.lv[1], max = area.lv[2] })
+			caption.TextColor3 = color
+			caption.TextTransparency = if dim then 0.6 else 0
+		end
 	end
 end
 
@@ -856,6 +904,7 @@ function Canvas.get(mapId: string): Cached?
 	portalIcons(cached, layers)
 	lairIcons(cached, layers) -- S134i
 	worldBossIcon(cached, layers) -- S149b
+	expIcons(cached, layers) -- owner 2026-12-07
 	npcIcons(cached, layers)
 	nodeIcons(cached, layers)
 	local count = #canvas:GetDescendants()
