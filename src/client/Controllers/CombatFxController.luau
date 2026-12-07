@@ -1122,10 +1122,28 @@ local function materialOf(model: Model): string
 	return if model:GetAttribute("MonsterId") ~= nil then HitFx.default else HitFx.player
 end
 
+-- Owner 2026-12-07 ("dynamiczne"): a blade's basic hit cuts a crescent across the target along the blow (HitFx.marks
+-- by the attacker's weapon motion): the arc's middle on the hit point, sweeping either way, rolled at random.
+local function hitMark(attacker: Model?, at: Vector3, d: Vector3, crit: boolean, simple: boolean)
+	local weapon = if attacker then weaponOf(attacker) else nil
+	local kind = weapon and weapon:GetAttribute("WeaponType")
+	local mark = if type(kind) == "string" then HitFx.marks[AttackPose.motionFor(kind)] else nil
+	if not mark or not weapon or d.Magnitude < 0.05 then
+		return
+	end
+	local radius = mark.radius * (if crit then HitFx.markCritScale else 1)
+	local half = mark.arc / 2
+	local left = math.random() < 0.5
+	local origin = CFrame.lookAt(at - d * radius, at)
+	local color = accentOf(weapon):Lerp(Color3.new(1, 1, 1), HitFx.markWhite)
+	local tilt = (math.random() * 2 - 1) * mark.tilt
+	Library.slash(origin, radius, if left then -half else half, if left then half else -half, color, tilt, simple)
+end
+
 -- Sparks of a basic hit by the target's material, sprayed back towards the attacker and up from the target's surface
 -- on the attacker's side; a gold flash on a critical. Returns false when the texture is missing (the caller keeps
 -- the old impact burst).
-local function hitSparks(model: Model, from: Vector3?, material: string, crit: boolean): boolean
+local function hitSparks(model: Model, from: Vector3?, material: string, crit: boolean, attacker: Model?): boolean
 	local spark = HitFx.byMaterial[material] or HitFx.byMaterial[HitFx.default]
 	if not Textures.id(spark.key) then
 		return false
@@ -1157,6 +1175,7 @@ local function hitSparks(model: Model, from: Vector3?, material: string, crit: b
 	if spark.puff and not simple then
 		Library.smokePuff(at, HitFx.puffSize, Color3.fromHex(spark.color))
 	end
+	hitMark(attacker, middle, d, crit, simple)
 	return true
 end
 
@@ -1941,7 +1960,7 @@ local function onDamage(event: { [string]: any })
 		local near = not camera or (centre(model) - camera.CFrame.Position).Magnitude <= Config.EffectRadius
 		local sparked = false
 		if event.sk == nil and near then
-			sparked = hitSparks(model, from, materialOf(model), event.c == true)
+			sparked = hitSparks(model, from, materialOf(model), event.c == true, attacker)
 		end
 		if not sparked then
 			impact(model, event.c == true)

@@ -15973,3 +15973,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Klient: `Controllers/StatusAuraController` (kto i które aury, `Logic/StatusAuraPick`), `Vfx/StatusAura` (runa, siatka Blender, cząsteczki, krążące elementy, łuki, światło), `WkFx.loop` (pętle bez końca do zatrzymania), `MeshFx` `lasting`, `VfxController.SkillColor`.
 - `AnimationController`: staw szyi, warstwa `CharacterLife` dla każdej postaci gracza w zasięgu, trafienie ustawia `VaelthornActionAt`.
 - Testy: `tests/statusauras.spec.luau`, `tests/characterlife.spec.luau`, `tests/wkfx.spec` (pętle używane przez aury).
+
+## 2026-12-07: mocniejsze trafienia i efekty umiejętności
+- `Data/HitFx`: błysk dla wszystkich materiałów, więcej iskier, `marks` (półksiężyc cięcia na celu), `markWhite`, `markCritScale`; `CombatFxController.hitMark`.
+- `Data/SkillJuice.WEIGHTS`: większe rozbłyski, uderzenia, pierścienie i światła, więcej cząstek.
+- Rojo: duplikaty plików brały się z dwóch pluginów Rojo w Studio (lokalny RojoManagedPlugin.rbxm i z marketplace); lokalny przeniesiony do `D:\backup\rojo-plugin-2026-12-07`, po restarcie Studio zostaje jeden.

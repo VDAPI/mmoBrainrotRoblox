@@ -277,18 +277,29 @@ local STYLES: { [string]: Style } = {
 	},
 }
 
+-- Owner 2026-12-07 ("dynamiczne", hits barely visible on a mid graphics level): bigger and denser than the first pass
 local WEIGHTS: { [string]: Weight } = {
-	light = { flare = 0.85, punch = 0.75, motes = 7, burst = 10, puff = 3, chips = 0, ring = 4, light = 9, shake = 0 },
-	medium = { flare = 1, punch = 1, motes = 10, burst = 16, puff = 5, chips = 0, ring = 6, light = 12, shake = 0 },
+	light = { flare = 0.95, punch = 0.85, motes = 9, burst = 14, puff = 4, chips = 0, ring = 5, light = 11, shake = 0 },
+	medium = {
+		flare = 1.15,
+		punch = 1.15,
+		motes = 13,
+		burst = 22,
+		puff = 6,
+		chips = 0,
+		ring = 7,
+		light = 15,
+		shake = 0,
+	},
 	heavy = {
-		flare = 1.25,
-		punch = 1.4,
-		motes = 14,
-		burst = 24,
-		puff = 7,
-		chips = 9,
-		ring = 9,
-		light = 18,
+		flare = 1.4,
+		punch = 1.6,
+		motes = 18,
+		burst = 26,
+		puff = 9,
+		chips = 12,
+		ring = 10,
+		light = 22,
 		shake = 0.45,
 	},
 }
