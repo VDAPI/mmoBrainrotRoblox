@@ -5661,6 +5661,7 @@ return {
 	["quest.frostRuins.bark.death1"] = "Get up. The crows are already queuing.",
 	["quest.frostRuins.comp.join1"] = "Mirela sent you? Come, I know a shortcut through the Old Forest.",
 	["quest.frostRuins.comp.wait1"] = "Do not fall behind. The forest does not like loners.",
+	["quest.frostRuins.comp.arrive1"] = "This is it. Look at the crest, I will watch the road.",
 	["quest.frostRuins.comp.back1"] = "I lost you. I am going back to the gate, find me there.",
 	["quest.frostSign.bark.accept1"] = "Dobroslav stands by the east gate. Do not let him get going about drill.",
 	["quest.frostSign.bark.half1"] = "The temple is past the fountain. Not far now.",

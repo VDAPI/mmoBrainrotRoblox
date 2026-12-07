@@ -15755,3 +15755,20 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Pliki: `Components/QuestCard.luau` (nowy), `Screens/QuestJournal.luau`, `Screens/QuestDialog.luau`,
   `Screens/QuestBoard.luau`, `Controllers/QuestController.luau`, `Localization/pl|en.luau`, `tests/TextScan.luau`,
   `tests/textcaps.spec.luau`, `docs/UI-ZASADY.md`.
+
+
+
+## Poprawki właściciela 2026-12-07 (Mira w „Szron w środku lata” prowadzi, a nie goni gracza)
+
+- **Szron w środku lata** (`frostRuins`): Mira miała tryb `follow`, więc chodziła za graczem. Teraz cel 1 to
+  `escort` z trasą od bramy obok kapliczki przez południowy stok Wilczych Wzgórz do ruin wieży, a towarzyszka ma tryb
+  `lead` (nowa kwestia „przybycie” pl+en). Po dojściu stoi chwilę, potem zostaje przy graczu jak towarzysz przy herbie
+  (cel 2) i odchodzi po nim.
+- **Prowadzenie (wszystkie questy `lead`)**: idzie przodem; gdy gracz zostaje ~16 studów w tyle, staje, obraca się do
+  niego, macha (animacja u klienta) i mówi kwestię czekania; rusza, gdy gracz podejdzie na 9 studów. Zablokowana
+  najpierw liczy nową ścieżkę, potem przeskakuje 6 studów do przodu po trasie (przy samym graczu dopiero na końcu).
+- **Błąd naprawiony**: prowadzący z dalszymi celami w `during` (Torvi w `side_fp_boat`) po dojściu znikał i prowadził
+  od nowa od startu; teraz zostaje jako towarzysz, a po powrocie do questu (relog, inna mapa) dołącza jako towarzysz.
+- **Pliki:** `Logic/Companion`, `Services/CompanionService`, `Controllers/CompanionController`, `UI/QuestText`,
+  `Config.Companion` (`leadWait`, `leadResume`, `stuckHop`), `Data/Quests/Main`, `Localization/pl|en`,
+  `tests/companion.spec.luau`.

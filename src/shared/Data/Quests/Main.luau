@@ -240,7 +240,8 @@ q({
 	reward = { exp = exp(7, 1.55), gold = gold(7) * 2, items = { { id = "potion_hp_2", n = 10 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 })
--- S102 chapter I: the frost on the tower ruins in the Old Forest (Mira walks along to the ruins)
+-- S102 chapter I: the frost on the tower ruins in the Old Forest (Mira leads the player from the gate to the ruins
+-- and stays with them at the crest)
 q({
 	id = "frostRuins",
 	level = 7,
@@ -248,7 +249,13 @@ q({
 	turnIn = "scout_meadows",
 	pages = 3,
 	objectives = {
-		reach("meadows", -150, -380, 25, "place.towerRuins"),
+		-- from Mira's place by the gate past the wayside shrine and across the Wolf Hills' south slope (gentle ground,
+		-- no water; every leg under Config.Companion.legMax)
+		Talk.escort("scout_meadows", "meadows", -150, -380, 25, "place.towerRuins", {
+			{ x = -560, z = -120 },
+			{ x = -420, z = -250 },
+			{ x = -280, z = -330 },
+		}),
 		use("tower_crest", "quest.use.crest", 2, "frost"),
 		kill(6, "carrionCrow", "meadows_oldforest"),
 	},
@@ -260,7 +267,7 @@ q({
 		Talk.answer("exaggerate"),
 		Talk.answer("supplies", Talk.gift("potion_hp_1", 2)),
 	}),
-	companion = Talk.follow("scout_meadows", "meadows", { 1, 2 }, { join = 1, wait = 1, back = 1 }),
+	companion = Talk.lead("scout_meadows", "meadows", { 1, 2 }, { join = 1, wait = 1, arrive = 1, back = 1 }),
 })
 
 -- Whispering Meadows and Mosshollow Cave ----------------------------------------------------------------

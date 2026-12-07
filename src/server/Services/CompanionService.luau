@@ -145,10 +145,14 @@ local function publish(player: Player, entry: Entry?)
 		return
 	end
 	entry.published = entry.state.phase
+	if entry.model then
+		-- the owner's client turns it into a gesture (CompanionController: a wave when it starts waiting)
+		entry.model:SetAttribute("CompanionPhase", entry.state.phase)
+	end
 	PlayerStateService.Set(player, { "companion" }, {
 		npc = entry.def.npc,
 		quest = entry.quest,
-		mode = entry.def.mode,
+		mode = entry.state.mode, -- a leader whose escort is done stays on as a follower
 		phase = entry.state.phase,
 	})
 end
@@ -247,13 +251,14 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 			part.CollisionGroup = GROUP
 		end
 	end
-	humanoid.WalkSpeed = if entry.def.mode == "lead" then C.speedLead else C.speedFollow
+	humanoid.WalkSpeed = if entry.state.mode == "lead" then C.speedLead else C.speedFollow
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
 	humanoid.BreakJointsOnDeath = false
 	model.Name = `Companion_{player.UserId}`
 	model:SetAttribute("CompanionOf", player.UserId)
 	model:SetAttribute("CompanionNpc", entry.def.npc)
 	model:SetAttribute("CompanionQuest", entry.quest)
+	model:SetAttribute("CompanionPhase", entry.state.phase)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local ground = toWorld(point, entry.def.map)
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
@@ -263,7 +268,7 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	end)
 	entry.model, entry.humanoid, entry.root = model, humanoid, root
 	entry.lastPos = root.Position
-	if entry.def.mode == "lead" then
+	if entry.state.mode == "lead" then
 		buildRoute(player, entry)
 	end
 end
@@ -396,10 +401,22 @@ local function followTo(entry: Entry, target: Vector3)
 	steerTo(entry, target)
 end
 
-local function stand(entry: Entry)
+-- Stops; with `face` (map-relative) it turns towards that point (a leader waiting for the player).
+local function stand(entry: Entry, face: { x: number, z: number }?)
 	local root, humanoid = entry.root, entry.humanoid
-	if root and humanoid then
-		humanoid:MoveTo(root.Position)
+	if not root or not humanoid then
+		return
+	end
+	humanoid:MoveTo(root.Position)
+	if face then
+		local offset = offsetOf(entry.def.map)
+		local look = Vector3.new(face.x + offset.X - root.Position.X, 0, face.z + offset.Z - root.Position.Z)
+		if look.Magnitude > 0.5 then
+			local wanted = CFrame.lookAt(root.Position, root.Position + look)
+			if root.CFrame.LookVector:Dot(wanted.LookVector) < 0.98 then
+				root.CFrame = wanted
+			end
+		end
 	end
 end
 
@@ -423,12 +440,14 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 	end
 	local quest = questOf(want.quest)
 	local objective = if def.mode == "lead" and quest then Companion.escortOf(quest) else nil
+	-- back for the objectives after a done escort (relog, another map): it joins as a follower, never leads again
+	local escortDone = objective ~= nil and Companion.escortDone(quest, progressOf(char, want.quest))
 	tokens += 1
 	local entry: Entry = {
 		quest = want.quest,
 		kind = want.kind,
 		def = def,
-		state = Companion.newState(def, from, objective),
+		state = Companion.newState(def, from, objective, escortDone),
 		pathIndex = 1,
 		pathAt = 0,
 		computing = false,
@@ -490,7 +509,7 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	local point = action.to
 	if kind == "walk" and point then
 		local target = toWorld(point, entry.def.map)
-		if entry.def.mode == "follow" or entry.state.phase == "arrived" then
+		if entry.state.mode == "follow" or entry.state.phase == "arrived" or action.repath then
 			followTo(entry, target)
 		else
 			steerTo(entry, target)
@@ -511,7 +530,7 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 			publish(player, nil)
 		end
 	else
-		stand(entry)
+		stand(entry, action.face)
 	end
 end
 
@@ -550,8 +569,10 @@ local function tick(player: Player, entry: Entry, now: number)
 	local quest = questOf(entry.quest)
 	local progress = progressOf(char, entry.quest)
 	local finished = quest ~= nil
-		and entry.def.mode == "follow"
+		and entry.state.mode == "follow"
 		and Companion.duringDone(entry.def, quest.objectives, progress)
+	local more = quest ~= nil and entry.state.mode == "lead" and Companion.moreAfterEscort(quest, progress)
+	local mode = entry.state.mode
 	local state, action = Companion.step(entry.state, {
 		figure = if figureRoot then toFlat(figureRoot.Position, entry.def.map) else nil,
 		player = if root then toFlat(root.Position, entry.def.map) else { x = 0, z = 0 },
@@ -561,8 +582,12 @@ local function tick(player: Player, entry: Entry, now: number)
 		inCombat = ResourceService.InCombat(player),
 		now = now,
 		finished = finished,
+		more = more,
 	})
 	entry.state = state
+	if state.mode ~= mode and entry.humanoid then
+		entry.humanoid.WalkSpeed = if state.mode == "lead" then C.speedLead else C.speedFollow
+	end
 	-- without a figure (none could be built) movement does nothing; the quest goes on
 	apply(player, entry, action)
 	if entries[player] == entry and entry.published ~= entry.state.phase then

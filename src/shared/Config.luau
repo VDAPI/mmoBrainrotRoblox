@@ -598,8 +598,9 @@ local Config = {
 	},
 	-- Quest companion (S101b, Logic/Companion + CompanionService; studs and seconds): stands `followDist` from the
 	-- player and walks once they are farther than `walkFrom`; teleports next to them past `catchUp` or after
-	-- `stuckSeconds` without moving while walking; a leading companion waits once the player is farther than
-	-- `waitDist` and walks on under `resumeDist` (a following one hurries past `waitDist`); lost = the player farther
+	-- `stuckSeconds` without moving while walking; a leading companion stops, turns to the player and waits once
+	-- they are farther than `leadWait` and walks on under `leadResume` (a following one hurries past `waitDist`, calm
+	-- again under `resumeDist`); a stuck leader first repaths, then hops `stuckHop` studs along its route; lost = the player farther
 	-- than `failDist` for `failSeconds` (back to the start, rejoined within `rejoin` of it); stays `arriveLinger`
 	-- seconds after arriving; path legs at most `legMax` long; walk speeds `speedFollow` (at least the player's 16
 	-- on foot, at most 2x: riding and sprinting players are caught up by teleport) and `speedLead`; the server loop
@@ -612,6 +613,9 @@ local Config = {
 		stuckSeconds = 4,
 		waitDist = 28,
 		resumeDist = 16,
+		leadWait = 16,
+		leadResume = 9,
+		stuckHop = 6,
 		failDist = 150,
 		failSeconds = 20,
 		rejoin = 20,

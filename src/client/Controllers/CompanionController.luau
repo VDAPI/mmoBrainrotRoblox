@@ -23,9 +23,17 @@ local CompanionController = {
 -- Roblox's default R15 animations (catalogue assets, the same every avatar uses).
 local WALK_ANIMATION = "rbxassetid://507777826"
 local IDLE_ANIMATION = "rbxassetid://507766388"
+local WAVE_ANIMATION = "rbxassetid://507770239" -- a leader waiting for the player waves them on
 local WALKING_SPEED = 1 -- studs per second over which the walk plays
 
-type Figure = { model: Model, scope: any, walk: AnimationTrack?, idle: AnimationTrack?, walking: boolean }
+type Figure = {
+	model: Model,
+	scope: any,
+	walk: AnimationTrack?,
+	idle: AnimationTrack?,
+	wave: AnimationTrack?,
+	walking: boolean,
+}
 
 local scope = Fusion.scoped(Fusion)
 local figures: { [Model]: Figure } = {}
@@ -117,6 +125,20 @@ local function add(model: Instance)
 			if figure.idle then
 				figure.idle:Play()
 			end
+			-- the server's phase (CompanionService): a leader that stops for the player turns and waves once
+			local wave = load(animator, WAVE_ANIMATION, Enum.AnimationPriority.Action)
+			if wave then
+				wave.Looped = false
+				figure.wave = wave
+				table.insert(
+					figureScope,
+					model:GetAttributeChangedSignal("CompanionPhase"):Connect(function()
+						if model:GetAttribute("CompanionPhase") == "wait" and not wave.IsPlaying then
+							wave:Play(0.15)
+						end
+					end)
+				)
+			end
 		end
 	end
 end
@@ -129,6 +151,9 @@ local function remove(model: Instance)
 		end
 		if figure.idle then
 			figure.idle:Stop()
+		end
+		if figure.wave then
+			figure.wave:Stop()
 		end
 		Fusion.doCleanup(figure.scope)
 		figures[model :: Model] = nil

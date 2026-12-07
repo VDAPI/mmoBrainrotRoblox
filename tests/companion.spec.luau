@@ -263,11 +263,18 @@ describe("Companion.step: lead (S101b T7)", function()
 			Companion.step(s1, input({ figure = { x = 40, z = 0 }, player = { x = 0, z = 0 }, now = 2 }))
 		expect(waiting.phase).toBe("wait")
 		expect(a2.kind).toBe("stand")
-		local still =
-			Companion.step(waiting, input({ figure = { x = 40, z = 0 }, player = { x = 20, z = 0 }, now = 3 }))
+		-- waiting, it turns to the player
+		local face = assert(a2.face, "expected a value")
+		expect(face.x).toBe(0)
+		local still = Companion.step(
+			waiting,
+			input({ figure = { x = 40, z = 0 }, player = { x = 40 - C.leadResume - 2, z = 0 }, now = 3 })
+		)
 		expect(still.phase).toBe("wait")
-		local going, a3 =
-			Companion.step(waiting, input({ figure = { x = 40, z = 0 }, player = { x = 30, z = 0 }, now = 4 }))
+		local going, a3 = Companion.step(
+			waiting,
+			input({ figure = { x = 40, z = 0 }, player = { x = 40 - C.leadResume + 2, z = 0 }, now = 4 })
+		)
 		expect(going.phase).toBe("lead")
 		expect(a3.kind).toBe("walk")
 	end)
@@ -308,6 +315,70 @@ describe("Companion.step: lead (S101b T7)", function()
 		expect(action.kind).toBe("reset")
 		expect(state.phase).toBe("back")
 		expect(t - 1 >= C.failSeconds).toBe(true)
+	end)
+
+	it("stays ahead: waits once the player is ~15 studs behind", function()
+		expect(C.leadWait <= 20 and C.leadResume < C.leadWait).toBe(true)
+		local s = leadState()
+		local waiting = Companion.step(
+			s,
+			input({ figure = { x = 30, z = 0 }, player = { x = 30 - C.leadWait - 1, z = 0 }, now = 1 })
+		)
+		expect(waiting.phase).toBe("wait")
+	end)
+
+	it("stuck: first a fresh path, then a short hop along the route", function()
+		local state = leadState()
+		local action: Companion.Action = { kind = "stand" }
+		local t = 1
+		state, action =
+			Companion.step(state, input({ figure = { x = 20, z = 0 }, player = { x = 10, z = 0 }, now = t }))
+		local kinds: { string } = {}
+		while t < 3 * C.stuckSeconds + 4 and action.kind ~= "teleport" do
+			t += 1
+			state, action = Companion.step(
+				state,
+				input({ figure = { x = 20, z = 0 }, player = { x = 10, z = 0 }, moved = 0, now = t })
+			)
+			if action.repath then
+				table.insert(kinds, "repath")
+			end
+		end
+		expect(#kinds > 0).toBe(true)
+		expect(action.kind).toBe("teleport")
+		local to = assert(action.to, "expected a value")
+		expect(to.x).toBeNear(20 + C.stuckHop, 1e-6)
+		-- walking again clears it
+		local moving, walk = Companion.step(
+			state,
+			input({ figure = { x = 26, z = 0 }, player = { x = 18, z = 0 }, moved = 3, now = t + 1 })
+		)
+		expect(moving.stuck).toBe(0)
+		expect(walk.repath).toBe(false)
+	end)
+
+	it("with objectives of `during` left it stays after the arrival as a follower", function()
+		local s = leadState()
+		local there = Companion.step(s, input({ figure = { x = 96, z = 0 }, player = { x = 90, z = 0 }, now = 1 }))
+		expect(there.phase).toBe("arrived")
+		local _, a1 = Companion.step(
+			there,
+			input({ figure = { x = 96, z = 0 }, player = { x = 90, z = 0 }, more = true, now = 2 })
+		)
+		expect(a1.kind).toBe("stand")
+		local after, a2 = Companion.step(
+			there,
+			input({ figure = { x = 96, z = 0 }, player = { x = 90, z = 0 }, more = true, now = 1 + C.arriveLinger })
+		)
+		expect(a2.kind).toBe("stand")
+		expect(after.mode).toBe("follow")
+		expect(after.phase).toBe("follow")
+		local _, a3 = Companion.step(after, input({ figure = { x = 96, z = 0 }, player = { x = 60, z = 0 }, now = 9 }))
+		expect(a3.kind).toBe("walk")
+		-- joining again with the escort done: a follower from the start
+		local again = Companion.newState(LEAD.companion, { x = 0, z = 0 }, Companion.escortOf(LEAD), true)
+		expect(again.mode).toBe("follow")
+		expect(#again.route).toBe(0)
 	end)
 
 	it("without a figure the escort counts when the player reaches the goal", function()
@@ -426,16 +497,32 @@ describe("Companions of story chapter I (S102 T12)", function()
 		end
 	)
 
-	it("frostRuins: Mira follows during the objectives 1 and 2", function()
+	it("frostRuins: Mira leads to the ruins, then stays for the crest (owner 2026-12-07)", function()
 		local function want(progress: { number }): any
 			return Companion.want(quests({ main = { id = "frostRuins", progress = progress } }))
 		end
 		for _, progress in { { 0, 0, 0 }, { 1, 0, 0 } } do
 			local w = want(progress)
 			expect(w and w.def.npc).toBe("scout_meadows")
-			expect(w and w.def.mode).toBe("follow")
+			expect(w and w.def.mode).toBe("lead")
 		end
 		expect(want({ 1, 1, 0 })).toBeNil()
+		local quest = assert(Quests.Main.get("frostRuins"))
+		expect(Companion.escortDone(quest, { 0, 0, 0 })).toBe(false)
+		expect(Companion.escortDone(quest, { 1, 0, 0 })).toBe(true)
+		expect(Companion.moreAfterEscort(quest, { 1, 0, 0 })).toBe(true)
+		expect(Companion.moreAfterEscort(quest, { 1, 1, 0 })).toBe(false)
+		-- the route: walkable and dry, legs <= legMax
+		local MapTerrain = require("../src/shared/Logic/MapTerrain")
+		local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+		local def = assert(quest.companion, "companion")
+		local route = Companion.route(def, assert(Companion.escortOf(quest)), assert(Companion.fromOf(def)))
+		expect(#route >= 3).toBe(true)
+		for i, point in route do
+			expect(`{i} {MapTerrain.walkable("meadows", point.x, point.z, 4)}`).toBe(`{i} true`)
+			expect(MeadowsTerrain.isWater(point.x, point.z)).toBe(false)
+		end
+		expect(Companion.validate()).toEqual({})
 	end)
 end)
 

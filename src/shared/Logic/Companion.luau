@@ -2,8 +2,9 @@
 -- Quest companions (S101b, DESIGN-15 §3.5). Pure (Lune tests); CompanionService runs it on the server. A quest with
 -- `companion` has an NPC walk with the player while one of the objectives of `during` is the current one: `follow`
 -- (stays next to the player, hurries after them, never fights) or `lead` (walks the route of the quest's `escort`
--- objective, waits for the player and counts the objective when both arrive). At most one companion at a time (the
--- story before side quests); one map. Failing (the player dead or lost while led) sends it back to its start; it
+-- objective ahead of the player, waits facing them when they fall behind and counts the objective when both arrive;
+-- with more objectives of `during` left it then stays with the player like a follower). At most one companion at a
+-- time (the story before side quests); one map. Failing (the player dead or lost while led) sends it back to its start; it
 -- never dies. Positions are map-relative flat points (y = 0).
 
 local CavePlan = require("./CavePlan")
@@ -33,6 +34,7 @@ export type State = {
 	segment: number, -- lead: route segment reached (NavPath.progress)
 	walking: boolean,
 	stillFor: number, -- seconds walking without moving
+	stuck: number, -- lead: stuck spells in a row (the first one finds a new path, the next ones teleport forward)
 	farFor: number, -- lead: seconds with the player past failDist
 	arrivedAt: number?,
 	waitingDead: boolean, -- follow: the player died, show up next to them after the respawn
@@ -48,10 +50,13 @@ export type Input = {
 	inCombat: boolean,
 	now: number,
 	finished: boolean?, -- every objective of `during` is done while the quest is still active (the follow end)
+	more: boolean?, -- lead: an objective of `during` after the escort is still open (it stays on as a follower)
 }
 
 export type ActionKind = "walk" | "stand" | "teleport" | "arrived" | "reset" | "despawn" | "spawn"
-export type Action = { kind: ActionKind, to: Point? }
+-- `face`: stand turned towards the point (a leader waiting for the player); `repath`: walk there along a fresh path
+-- (a leader got stuck on the pathfound route).
+export type Action = { kind: ActionKind, to: Point?, face: Point?, repath: boolean? }
 
 local Companion = {}
 
@@ -158,6 +163,28 @@ function Companion.escortOf(quest: any): (Objective?, number?)
 	return nil, nil
 end
 
+-- Whether the leading companion's escort objective is done (it then only stays with the player as a follower).
+function Companion.escortDone(quest: any, progress: { number }?): boolean
+	local objective, index = Companion.escortOf(quest)
+	return objective ~= nil and index ~= nil and ((progress or {})[index] or 0) >= objective.n
+end
+
+-- Whether an objective of `during` other than the escort is still open (a leader stays on after the arrival).
+function Companion.moreAfterEscort(quest: any, progress: { number }?): boolean
+	local def = quest.companion
+	if not def then
+		return false
+	end
+	local _, escort = Companion.escortOf(quest)
+	for _, i in def.during do
+		local objective = quest.objectives[i]
+		if i ~= escort and objective and ((progress or {})[i] or 0) < objective.n then
+			return true
+		end
+	end
+	return false
+end
+
 -- Where the companion joins: `from`, else the NPC's own place when it stands on the companion's map.
 function Companion.fromOf(def: CompanionDef): Flat?
 	if def.from then
@@ -186,23 +213,26 @@ function Companion.route(def: CompanionDef, objective: Objective?, start: Flat):
 	return out
 end
 
--- A fresh state at the join (phase "join").
-function Companion.newState(def: CompanionDef, from: Flat, objective: Objective?): State
-	local goal = if def.mode == "lead"
+-- A fresh state at the join (phase "join"). `escortDone`: a leader whose escort is already done joins as a follower
+-- (the player came back for the objectives after it).
+function Companion.newState(def: CompanionDef, from: Flat, objective: Objective?, escortDone: boolean?): State
+	local mode: "follow" | "lead" = if escortDone then "follow" else def.mode
+	local goal = if mode == "lead"
 			and objective
 			and objective.x
 			and objective.z
 		then { x = objective.x, z = objective.z, radius = objective.radius or 20 }
 		else nil
 	return {
-		mode = def.mode,
+		mode = mode,
 		phase = "join",
 		from = { x = from.x, z = from.z },
-		route = Companion.route(def, objective, from),
+		route = if mode == "lead" then Companion.route(def, objective, from) else {},
 		goal = goal,
 		segment = 1,
 		walking = false,
 		stillFor = 0,
+		stuck = 0,
 		farFor = 0,
 		arrivedAt = nil,
 		waitingDead = false,
@@ -229,11 +259,17 @@ local function act(kind: ActionKind, to: Point?): Action
 	return { kind = kind, to = to }
 end
 
+-- Stands turned towards `toward`.
+local function face(toward: Flat): Action
+	return { kind = "stand", face = flat(toward.x, toward.z) }
+end
+
 -- Back to the start (gone): the route starts again when the player comes back within `rejoin` of it.
 local function goBack(s: State): (State, Action)
 	s.phase = "back"
 	s.walking = false
 	s.stillFor = 0
+	s.stuck = 0
 	s.farFor = 0
 	s.segment = 1
 	s.waitingDead = false
@@ -317,18 +353,25 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 	else
 		s.farFor = 0
 	end
-	if goal and distance(figure, goal) <= goal.radius and d <= c.waitDist then
+	if goal and distance(figure, goal) <= goal.radius and d <= c.leadWait then
 		s.phase = "arrived"
 		s.arrivedAt = input.now
 		s.walking = false
 		return s, act("arrived")
 	end
-	if s.phase ~= "wait" and d > c.waitDist then
+	-- the leader keeps ahead: past leadWait it stops, turns to the player (the wait line) and goes on once they are
+	-- within leadResume
+	if s.phase ~= "wait" and d > c.leadWait then
 		s.phase = "wait"
-	elseif s.phase == "wait" and d < c.resumeDist then
+	elseif s.phase == "wait" and d < c.leadResume then
 		s.phase = "lead"
 	end
-	if s.phase == "wait" or input.inCombat or #s.route == 0 then
+	if s.phase == "wait" then
+		s.walking = false
+		s.stillFor = 0
+		return s, face(input.player)
+	end
+	if input.inCombat or #s.route == 0 then
 		s.walking = false
 		s.stillFor = 0
 		return s, act("stand")
@@ -341,18 +384,26 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 		return s, act("stand")
 	end
 	s.walking = true
+	local point = NavPath.at(s.route, progress.along + c.lookAhead)
 	if input.moved < STILL then
 		s.stillFor += dt
 		if s.stillFor >= c.stuckSeconds then
 			s.stillFor = 0
-			local point = NavPath.at(s.route, progress.along + c.lookAhead)
-			return s, act("teleport", flat(point.x, point.z))
+			s.stuck += 1
+			-- first a fresh path around whatever blocks the route; still stuck: a short hop forward along the route,
+			-- out of the player's sight when they lag a little (right next to them only as the last resort)
+			if s.stuck >= 2 and (d > c.leadResume or s.stuck >= 3) then
+				local ahead = NavPath.at(s.route, progress.along + c.stuckHop)
+				return s, act("teleport", flat(ahead.x, ahead.z))
+			end
 		end
 	else
 		s.stillFor = 0
+		if input.moved >= STILL * 4 then
+			s.stuck = 0
+		end
 	end
-	local point = NavPath.at(s.route, progress.along + c.lookAhead)
-	return s, act("walk", flat(point.x, point.z))
+	return s, { kind = "walk", to = flat(point.x, point.z), repath = s.stuck > 0 }
 end
 
 -- One step of the companion. Phases: join (the first step), follow, lead, wait (lead: waiting for the player;
@@ -368,6 +419,24 @@ function Companion.step(state: State, input: Input): (State, Action)
 	if s.phase == "arrived" then
 		if not s.arrivedAt then
 			s.arrivedAt = input.now
+		end
+		if s.mode == "lead" and input.more and input.sameMap then
+			-- objectives of `during` left after the escort: a moment at the goal, then it stays with the player
+			if input.now - (s.arrivedAt :: number) >= c.arriveLinger then
+				s.mode = "follow"
+				s.phase = "follow"
+				s.route = {}
+				s.goal = nil
+				s.arrivedAt = nil
+				s.walking = false
+				s.stillFor = 0
+				s.stuck = 0
+				return s, act("stand")
+			end
+			if input.figure then
+				return s, face(input.player)
+			end
+			return s, act("stand")
 		end
 		if input.now - (s.arrivedAt :: number) >= c.arriveLinger or not input.sameMap then
 			return s, act("despawn")
@@ -396,6 +465,7 @@ function Companion.step(state: State, input: Input): (State, Action)
 			s.phase = "join"
 			s.segment = 1
 			s.stillFor = 0
+			s.stuck = 0
 			s.farFor = 0
 			return s, act("spawn", Companion.spawnPoint(s, input.player))
 		end

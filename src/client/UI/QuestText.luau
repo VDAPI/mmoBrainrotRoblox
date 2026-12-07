@@ -207,7 +207,7 @@ local function companionFigure(): BasePart?
 	return nil
 end
 
--- S101b: an escort objective points at the companion while it is farther than Config.Companion.waitDist from the
+-- S101b: an escort objective points at the companion while it is farther than Config.Companion.leadWait from the
 -- player, else at the goal; when the companion went back, at its start.
 local function escortTarget(quest: any, objective: Objective): Target?
 	local map = Maps.get(objective.map or "")
@@ -219,7 +219,7 @@ local function escortTarget(quest: any, objective: Objective): Target?
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if figure and root then
 		local gap = Vector3.new(figure.Position.X - root.Position.X, 0, figure.Position.Z - root.Position.Z)
-		if gap.Magnitude > Config.Companion.waitDist then
+		if gap.Magnitude > Config.Companion.leadWait then
 			return {
 				map = map.id,
 				x = figure.Position.X - map.offset.x,

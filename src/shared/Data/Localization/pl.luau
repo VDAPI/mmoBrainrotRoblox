@@ -5659,6 +5659,7 @@ return {
 	["quest.frostRuins.bark.death1"] = "Wstawaj. Kruki już ustawiają się w kolejce.",
 	["quest.frostRuins.comp.join1"] = "Mirela cię przysłała? Chodź, znam skrót przez Stary Las.",
 	["quest.frostRuins.comp.wait1"] = "Nie zostawaj w tyle. Las nie lubi samotnych.",
+	["quest.frostRuins.comp.arrive1"] = "To tu. Obejrzyj herb, ja pilnuję drogi.",
 	["quest.frostRuins.comp.back1"] = "Zgubiłam cię. Wracam do bramy, tam mnie znajdziesz.",
 	["quest.frostSign.bark.accept1"] = "Dobiesław stoi przy wschodniej bramie. Nie daj mu się rozgadać o musztrze.",
 	["quest.frostSign.bark.half1"] = "Świątynia za fontanną. Jeszcze kawałek.",
