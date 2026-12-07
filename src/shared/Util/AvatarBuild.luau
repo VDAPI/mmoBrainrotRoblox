@@ -11,6 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
+local ClassKit = require("../Logic/ClassKit")
+local ClassKits = require("../Data/ClassKits")
 local ClassLooks = require("../Data/ClassLooks")
 local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
@@ -164,7 +166,18 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 			desc.Pants = spec.pants
 		end
 	end
-	if #spec.accessories > 0 then
+	local accessories = spec.accessories
+	if spec.kit and spec.kitDrop and AvatarBuild.hasKit(spec.kit) then
+		-- owner 2026-12-07: the Blender kit replaces the garments' catalog pieces (the hair stays)
+		local kept = {}
+		for _, piece in accessories do
+			if not spec.kitDrop[piece.id] then
+				table.insert(kept, piece)
+			end
+		end
+		accessories = kept
+	end
+	if #accessories > 0 then
 		-- the description's own entries (the face's brows and lashes, an avatar's clothing) by type name, then every
 		-- catalog item of the look; in avatar mode an outfit's layered item takes the place of the avatar's of its kind
 		local ok, why = pcall(function()
@@ -176,7 +189,7 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 				table.insert(existing, copy)
 			end
 			local list = {}
-			for _, entry in CharacterLook.accessoryList(existing, spec.accessories, spec.mode == "avatar") do
+			for _, entry in CharacterLook.accessoryList(existing, accessories, spec.mode == "avatar") do
 				local copy: any = table.clone(entry)
 				copy.AccessoryType = (Enum.AccessoryType :: any)[entry.AccessoryType]
 				table.insert(list, copy)
@@ -186,7 +199,7 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 		if not ok then
 			-- rigid items through their accessory fields; layered clothing has no field
 			warnOnce("accessories", `SetAccessories failed ({tostring(why)}): only the rigid catalog items`)
-			for _, piece in spec.accessories do
+			for _, piece in accessories do
 				local def = ClassLooks.CATALOG_TYPES[piece.type]
 				local field = if def then def.field else nil
 				if field then
@@ -1066,6 +1079,104 @@ local function placeAsset(ctx: Ctx, key: string, color: Color3): boolean
 	return true
 end
 
+-- Blender class kits (owner 2026-12-07, Data/ClassKits) ------------------------------------------------------------
+
+local function kitTemplate(kit: string): Instance?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("ClassLooks")
+	return folder and folder:FindFirstChild(kit)
+end
+
+-- Whether the model of `kit` is in the place (ReplicatedStorage.Assets.ClassLooks.<kit>).
+function AvatarBuild.hasKit(kit: string): boolean
+	return kitTemplate(kit) ~= nil
+end
+
+local function marker(model: Instance, suffix: string): BasePart?
+	for _, item in model:GetDescendants() do
+		local name = string.gsub(item.Name, "%.%d+$", "")
+		if item:IsA("BasePart") and string.sub(name, -#suffix) == suffix then
+			return item
+		end
+	end
+	return nil
+end
+
+local function vec(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+-- Welds every mesh of the kit to its part of `ctx.model`: the markers give the kit's frame and scale (whatever the
+-- import did), a piece keeps its offset from where its part stood in Blender and grows with the part. False when the
+-- model or its markers are missing (the procedural garments are drawn instead).
+local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): boolean
+	local template = kitTemplate(kit)
+	if not template then
+		return false
+	end
+	local ref = marker(template, ClassKits.MARKERS.ref)
+	local up = marker(template, ClassKits.MARKERS.up)
+	local fwd = marker(template, ClassKits.MARKERS.fwd)
+	if not ref or not up or not fwd then
+		warnOnce(`kit:{kit}`, `Assets.ClassLooks.{kit} has no __ref / __up / __fwd markers: procedural look instead`)
+		return false
+	end
+	local scale = 1 / math.max(1e-3, ref.Size.X)
+	local yAxis = (up.Position - ref.Position).Unit
+	local zAxis = -(fwd.Position - ref.Position).Unit
+	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
+	local clone = template:Clone()
+	LookBuild.stripScripts(clone)
+	local placed = 0
+	for _, item in clone:GetDescendants() do
+		if not item:IsA("BasePart") then
+			continue
+		end
+		local piece = ClassKit.piece(kit, item.Name)
+		local rest = piece and ClassKits.REST[piece.attach]
+		local to = piece and ctx.part(piece.attach)
+		if not piece or not rest or not to then
+			item:Destroy() -- a marker, or a mesh without a listed part
+			continue
+		end
+		-- the piece in the kit's frame (studs), then relative to where its part stood
+		local local0 = frame:ToObjectSpace(item.CFrame)
+		local offset = CFrame.new(local0.Position * scale - vec(rest.at)) * local0.Rotation
+		local grow = to.Size / vec(rest.size)
+		item.Size = item.Size * scale * grow
+		item.Anchored = false
+		item.CanCollide = false
+		item.CanQuery = false
+		item.CanTouch = false
+		item.Massless = true
+		item.CastShadow = true
+		local role = ClassKits.ROLES[piece.role]
+		item.Color = Color3.fromHex(colors[piece.role] or "#808080")
+		if role then
+			local ok, material = pcall(function()
+				return (Enum.Material :: any)[role.material]
+			end)
+			item.Material = if ok and material then material else Enum.Material.SmoothPlastic
+		end
+		if item:IsA("MeshPart") then
+			item.TextureID = ""
+		end
+		for _, child in item:GetChildren() do
+			if child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") then
+				child:Destroy()
+			end
+		end
+		if string.find(item.Name, "cape", 1, true) then
+			item.Name = OUTFIT_CAPE -- S122: the lure's cape hides an outfit's cape
+		end
+		item.Parent = ctx.folder
+		weld(item, to, CFrame.new(offset.Position * grow) * offset.Rotation)
+		placed += 1
+	end
+	clone:Destroy()
+	return placed > 0
+end
+
 -- The Roblox hairstyle of the look (Data/BodyLooks.hairs, loaded by the server), tinted with the hair colour; false
 -- when there is none (the procedural hairstyle is drawn instead).
 local function placeHair(ctx: Ctx, hairId: string, hex: string, preview: boolean?): boolean
@@ -1203,12 +1314,15 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		lower = part("LowerTorso") or part("Torso"),
 		part = part,
 	}
+	-- owner 2026-12-07: the outfit's Blender kit replaces its garments and their catalog pieces
+	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors)
 	-- owner 2026-11-01: and the look's catalog pieces (cape, pauldrons, hood), so a preview is the character in the game
 	if clothed then
 		local clothes = ReplicatedStorage:FindFirstChild(AvatarBuild.CLOTHES)
 		for _, item in spec.accessories do
 			local template = clothes and clothes:FindFirstChild(`a{item.id}`)
-			if template and template:IsA("Accessory") then
+			local covered = kitWorn and spec.kitDrop ~= nil and spec.kitDrop[item.id] == true
+			if template and template:IsA("Accessory") and not covered then
 				local worn = template:Clone()
 				worn:SetAttribute(ASSET_ATTRIBUTE, true)
 				wear(ctx, worn)
@@ -1217,7 +1331,8 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	end
 	-- (c, d) garments; the quiver from the equipment replaces the procedural one
 	local quiver = hasQuiver(model)
-	for _, item in spec.garments do
+	local garments: { CharacterLook.GarmentSpec } = if kitWorn then {} else spec.garments
+	for _, item in garments do
 		local draw = DRAW[item.g]
 		local worn = item.catalog == 0 and item.hidden ~= true
 		local stand = preview == true and not clothed
@@ -1231,7 +1346,7 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	-- owner 2026-10-21: no bare feet; a look without boots (or catalog shoes) wears plain shoes a shade darker than
 	-- its feet
 	local foot = part("LeftFoot")
-	if spec.shoes and foot then
+	if spec.shoes and foot and not kitWorn then
 		ctx.color = foot.Color:Lerp(Color3.new(), 0.45)
 		shoes(ctx)
 	end

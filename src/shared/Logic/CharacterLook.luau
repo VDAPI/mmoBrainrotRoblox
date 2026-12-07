@@ -8,6 +8,7 @@
 
 local BodyLooks = require("../Data/BodyLooks")
 local ClassLooks = require("../Data/ClassLooks")
+local ClassKit = require("./ClassKit")
 local Config = require("../Config")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
@@ -348,6 +349,11 @@ export type LookSpec = {
 	build: { width: number, depth: number }, -- W10: width and depth of the body (Data/BodyLooks.builds)
 	shoes: boolean, -- plain shoes drawn (owner 2026-10-21: a class look without boots or catalog shoes)
 	bodyParts: { [string]: number }?, -- a trial's body (nil = the game's body, Data/BodyLooks.parts)
+	-- owner 2026-12-07: the outfit's Blender kit (Data/ClassKits), its role colours and the catalog ids of the garments
+	-- it replaces (dropped from the description while the kit's model is in the place)
+	kit: string?,
+	kitColors: { [string]: string }?,
+	kitDrop: { [number]: boolean }?,
 }
 
 local function int(n: any): number
@@ -584,6 +590,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 	local hidesHair = false
 	local shod = false
 	local shirt, pants = 0, 0
+	local kitDrop: { [number]: boolean } = {}
 	if spec then
 		local roles = spec.body
 		for part, defaultRole in ClassLooks.BODY_ROLES do
@@ -629,6 +636,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 					local worn = CharacterLook.garmentPieces(item)
 					for _, piece in worn do
 						table.insert(accessories, piece)
+						kitDrop[piece.id] = true
 					end
 					if #worn == 0 then
 						pieces += def.pieces
@@ -695,6 +703,12 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		shoes = not avatar and not shod and not bare,
 		bodyParts = bodyParts,
 	}
+	local kit = if spec and not bare and ClassKit.known(spec.kit) then spec.kit else nil
+	if kit then
+		out.kit = kit
+		out.kitColors = ClassKit.colors(colors :: any)
+		out.kitDrop = kitDrop
+	end
 	-- the head, lashes and brows come from the description too: a change re-applies it
 	out.catalogKey = CharacterLook.catalogKey(out)
 	return out

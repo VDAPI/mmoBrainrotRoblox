@@ -1,0 +1,71 @@
+--!strict
+-- Owner 2026-12-07: Blender class kits (Data/ClassKits, Data/ClassKitPieces, Logic/ClassKit).
+
+local ClassKit = require("../src/shared/Logic/ClassKit")
+local ClassKitPieces = require("../src/shared/Data/ClassKitPieces")
+local ClassKits = require("../src/shared/Data/ClassKits")
+local ClassLooks = require("../src/shared/Data/ClassLooks")
+local Test = require("./Test")
+
+local describe, it, expect = Test.describe, Test.it, Test.expect
+
+describe("class kits", function()
+	it("every class outfit kit is listed", function()
+		for class, look in ClassLooks.classes do
+			local kit = look.outfit.kit
+			if kit then
+				expect(ClassKit.known(kit)).toBe(true)
+			end
+			expect(class ~= "").toBe(true)
+		end
+	end)
+
+	it("every piece sits on a block part and has a colour role", function()
+		for kit, pieces in ClassKitPieces do
+			local count = 0
+			for name, piece in pieces do
+				count += 1
+				expect(ClassKits.REST[piece.attach] ~= nil).toBe(true)
+				expect(ClassKits.ROLES[piece.role] ~= nil).toBe(true)
+				expect(string.find(name, "%.%d+$") == nil).toBe(true)
+			end
+			expect(count > 10).toBe(true)
+			expect(kit ~= "").toBe(true)
+		end
+	end)
+
+	it("left and right pieces come in pairs on mirrored parts", function()
+		for _, pieces in ClassKitPieces do
+			for name, piece in pieces do
+				local base = string.match(name, "^(.*)_R$")
+				if base then
+					local left = pieces[base .. "_L"]
+					expect(left ~= nil).toBe(true)
+					if left then
+						expect(left.attach).toBe((string.gsub(piece.attach, "^Right", "Left")))
+					end
+				end
+			end
+		end
+	end)
+
+	it("piece names survive the importer's numeric suffix", function()
+		for kit, pieces in ClassKitPieces do
+			for name in pieces do
+				expect(ClassKit.piece(kit, name .. ".003")).toBe(pieces[name])
+			end
+		end
+		expect(ClassKit.piece("kit_none", "x")).toBe(nil)
+	end)
+
+	it("colours every role from the outfit, shading towards black and white", function()
+		local colors = ClassKit.colors({ main = "#806040", second = "#204060", trim = "#C0C0C0" })
+		for role in ClassKits.ROLES do
+			expect(colors[role] ~= nil).toBe(true)
+		end
+		expect(colors.cloth2).toBe("#806040")
+		expect(ClassKit.shade("#808080", -1)).toBe("#000000")
+		expect(ClassKit.shade("#808080", 1)).toBe("#FFFFFF")
+		expect(ClassKit.shade("#808080", 0.5)).toBe("#C0C0C0")
+	end)
+end)

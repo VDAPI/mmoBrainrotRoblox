@@ -35,6 +35,9 @@ export type OutfitSpec = {
 	garments: { Garment },
 	shirt: number?, -- Roblox classic Shirt id (0 = the procedural body colours show)
 	pants: number?, -- Roblox classic Pants id
+	-- owner 2026-12-07: a Blender kit (Data/ClassKits) worn instead of the garments and their catalog pieces once its
+	-- model is in Assets.ClassLooks
+	kit: string?,
 }
 export type Layers = {
 	chest: OutfitSpec?,
@@ -177,6 +180,7 @@ local classes: { [string]: ClassLook } = {
 		-- owner 2026-11-01: fancy catalog sets on the block body, the procedural pieces stay for the previews
 		shirt = 6962895458,
 		pants = 6962898847,
+		kit = "kit_warrior", -- owner 2026-12-07: the Blender plate armour
 	}),
 	-- A long white robe with a hood, the holy symbol and a stole.
 	Cleric = look("Cleric", {
@@ -202,6 +206,7 @@ local classes: { [string]: ClassLook } = {
 		},
 		shirt = 88459025813113,
 		pants = 16104137810,
+		kit = "kit_cleric", -- owner 2026-12-07: the Blender robe with the stole and the sun medallion
 	}),
 	-- Leathers, a hood and the quiver on the back. Owner 2026-10-21: green trousers under the brown vest (all brown read
 	-- as bare skin).
@@ -227,6 +232,7 @@ local classes: { [string]: ClassLook } = {
 		},
 		shirt = 6856612123,
 		pants = 6856612978,
+		kit = "kit_hunter", -- owner 2026-12-07: the Blender leathers, hooded capelet and quiver
 	}),
 	-- A robe to the ground, a high collar and a book at the belt.
 	-- owner 2026-10-21: violet sleeves and mantle (the pale second colour read as bare arms)
@@ -252,6 +258,7 @@ local classes: { [string]: ClassLook } = {
 		},
 		shirt = 92407930233991,
 		pants = 84545186380755,
+		kit = "kit_mage", -- owner 2026-12-07: the Blender robe (skirt panels ride the legs)
 	}),
 }
 

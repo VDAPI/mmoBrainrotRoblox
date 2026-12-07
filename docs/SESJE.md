@@ -15789,3 +15789,18 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Pliki:** `Data/Skills/*` (+`Build`, `Types`), `Data/SkillPools/*`, `Logic/Skills|SkillPools|SkillPoints`,
   `Data/Localization/pl|en`, `tools/points_diag.luau`, `tools/balance_reasons.luau`, testy (`Balance`, `SkillModel`,
   `RankFill`, `skillpools|skillpoints|skills|pathview.spec`), wiki (`wiki/src/data`, `docs/PRZEDMIOTY.md`), DESIGN-18 §5, §13.
+## Poprawki właściciela 2026-12-07 (stroje klas z Blendera)
+- **Cztery stroje** zrobione w Blenderze 5.3 przez MCP (`Graphics/blender/stroje_klas.blend`, skrypty w tekstach
+  `rbkit.py`, `warrior.py`, `mage.py`, `cleric.py`, `hunter.py`): Wojownik zbroja płytowa (napierśnik, naramienniki,
+  tasety, nagolenniki, peleryna, 61 części), Mag szata z wysokim kołnierzem, mantlą, rękawami-dzwonami, tabardem i
+  księgą (35), Kapłan biała szata ze stułą, medalionem słońca, kapturem na plecach i sznurem (37), Łowca kurtka
+  sznurowana, kapturek z kapturem, kołczan ze strzałami, karwasze, wysokie buty, sakwy i nóż (58). 45–85 tys. trójkątów
+  na strój, GLB w `Downloads/do_wgrania/stroje/kit_<klasa>.glb`.
+- **Podpięcie**: każda część jest spawana do swojej części ciała R15 (spódnica szaty to panele na udach i łydkach, więc
+  rusza się z nogami), kolor z roli (`Data/ClassKits.ROLES`, kolory stroju i barwnik), znaczniki `__ref/__up/__fwd`
+  ustalają skalę i osie importu. Strój zastępuje proceduralne części i ich elementy katalogowe; dopóki modelu nie ma w
+  `ReplicatedStorage.Assets.ClassLooks.<kit>`, nic się nie zmienia.
+- **Pliki:** `Data/ClassKits`, `Data/ClassKitPieces` (generowany: `python3 tools/kits/gen_kits.py` z
+  `tools/kits/<kit>.json`), `Logic/ClassKit`, `Logic/CharacterLook` (`kit`, `kitColors`, `kitDrop`), `Util/AvatarBuild`
+  (`placeKit`, `hasKit`), `Data/ClassLooks` (`kit`), `tools/balance_reasons.luau`, `tests/classkit.spec.luau`.
+- **Niedokończone:** import czterech GLB w Studio (właściciel) i przegląd na postaci.

@@ -1,0 +1,57 @@
+--!strict
+-- Owner 2026-12-07: class outfits modelled in Blender (Graphics/blender/stroje_klas.blend) and imported as one Model
+-- per kit into ReplicatedStorage.Assets.ClassLooks.<kit> (GLB from Downloads/do_wgrania/stroje). A look whose outfit
+-- names a kit (Data/ClassLooks `kit`) wears it instead of its procedural garments and their catalog pieces, as soon as
+-- the model is in the place; until then nothing changes. Pieces and their parts: Data/ClassKitPieces (generated).
+-- The kit was modelled on the block R15 figure below (Roblox axes, the root at the origin) with three markers:
+-- `<name>__ref` (a 1-stud cube at the origin), `<name>__up` (2 studs up) and `<name>__fwd` (2 studs forward), so
+-- the import's scale and axes do not matter (Util/AvatarBuild.placeKit).
+
+export type Role = {
+	from: string?, -- colour role of the outfit (ClassLooks.Colors key); nil = `hex`
+	hex: string?,
+	shade: number?, -- -1..1: towards black / white
+	material: string, -- Enum.Material name
+}
+
+local ClassKits = {}
+
+-- Colour roles of the kit pieces: they follow the outfit's colours (and its dye), metal stays metal.
+ClassKits.ROLES = table.freeze({
+	metal = { from = "metal", material = "Metal" },
+	steel = { from = "metal", shade = 0.3, material = "Metal" },
+	dark = { from = "metal", shade = -0.55, material = "Metal" },
+	gold = { hex = "#C9A04A", material = "Metal" },
+	gem = { from = "trim", shade = 0.15, material = "Glass" },
+	leather = { from = "leather", material = "Leather" },
+	darkleather = { from = "leather", shade = -0.4, material = "Leather" },
+	cloth = { from = "trim", material = "Fabric" },
+	cloth2 = { from = "main", material = "Fabric" },
+	cloth3 = { from = "second", material = "Fabric" },
+	fur = { hex = "#7A6650", material = "Fabric" },
+	wood = { hex = "#6B4A2B", material = "Wood" },
+} :: { [string]: Role })
+
+-- Where each part of the block R15 figure stood in Blender (studs from the root, Util/AvatarBuild BLOCK_PARTS) and its
+-- size: a piece keeps its place on its part and grows with the part (the creator's build).
+ClassKits.REST = table.freeze({
+	Head = { at = { 0, 1.85, 0 }, size = { 1.2, 1.2, 1.2 } },
+	UpperTorso = { at = { 0, 0.45, 0 }, size = { 2, 1.6, 1 } },
+	LowerTorso = { at = { 0, -0.55, 0 }, size = { 2, 0.4, 1 } },
+	LeftUpperArm = { at = { -1.5, 0.66, 0 }, size = { 1, 1.17, 1 } },
+	RightUpperArm = { at = { 1.5, 0.66, 0 }, size = { 1, 1.17, 1 } },
+	LeftLowerArm = { at = { -1.5, -0.45, 0 }, size = { 1, 1.05, 1 } },
+	RightLowerArm = { at = { 1.5, -0.45, 0 }, size = { 1, 1.05, 1 } },
+	LeftHand = { at = { -1.5, -1.12, 0 }, size = { 1, 0.3, 1 } },
+	RightHand = { at = { 1.5, -1.12, 0 }, size = { 1, 0.3, 1 } },
+	LeftUpperLeg = { at = { -0.5, -1.35, 0 }, size = { 1, 1.2, 1 } },
+	RightUpperLeg = { at = { 0.5, -1.35, 0 }, size = { 1, 1.2, 1 } },
+	LeftLowerLeg = { at = { -0.5, -2.55, 0 }, size = { 1, 1.2, 1 } },
+	RightLowerLeg = { at = { 0.5, -2.55, 0 }, size = { 1, 1.2, 1 } },
+	LeftFoot = { at = { -0.5, -3.3, 0 }, size = { 1, 0.3, 1 } },
+	RightFoot = { at = { 0.5, -3.3, 0 }, size = { 1, 0.3, 1 } },
+} :: { [string]: { at: { number }, size: { number } } })
+
+ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
+
+return table.freeze(ClassKits)
