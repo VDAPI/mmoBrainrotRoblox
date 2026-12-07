@@ -1379,7 +1379,9 @@ local function runLoop(
 		end
 		return stop
 	end
-	if not ctx.simple then
+	-- owner 2026-12-07: the motes show on low quality and far away too (fewer: loopEmitter scales them), so a buff is
+	-- always visible while it lasts; only the light needs the full look
+	do
 		if style == "rage" then
 			loopEmitter(holder, "spark", lerpWhite(color, 0.35), 18, {
 				to = color,
@@ -1418,7 +1420,9 @@ local function runLoop(
 				sizeSeq = NumberSequence.new({ kp(0, 0.35), kp(1, 0) }),
 			})
 		end
-		light = loopLight(holder, color, if style == "guard" then 8 else 12)
+		if not ctx.simple then
+			light = loopLight(holder, color, if style == "guard" then 8 else 12)
+		end
 	end
 	return stop
 end

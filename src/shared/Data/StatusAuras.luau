@@ -295,10 +295,10 @@ StatusAuras.styles = table.freeze({
 		motes = {
 			{
 				key = "fire",
-				rate = 10,
+				rate = 14,
 				motion = "rise",
 				where = "body",
-				size = 1,
+				size = 1.6,
 				life = { 0.35, 0.6 },
 				white = 0,
 				speed = { 2, 4 },

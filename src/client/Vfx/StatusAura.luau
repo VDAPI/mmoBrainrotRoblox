@@ -3,7 +3,7 @@
 -- (a rune under the feet, a Blender shell round the body, particle emitters, pieces circling, arcs, a light), it
 -- follows the model's root every frame until the returned stop is called, then fades out. The Warrior's and Cleric's
 -- loop styles are WkFx's loops (the look the owner liked). Pooled parts and the effect clock (Vfx/Clock) only; far
--- away or on low quality (`simple`) no emitters' second layer, no arcs and no light.
+-- away or on low quality (`simple`) fewer motes (owner 2026-12-07: still visible), no arcs and no light.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -80,7 +80,7 @@ local function emitter(
 	local motion = MOTION[m.motion] or MOTION.rise
 	local e = Instance.new("ParticleEmitter")
 	e.Color = ColorSequence.new(tint(color, m.white), color)
-	e.Rate = m.rate * (if low then 0.4 else 1) * math.sqrt(scale)
+	e.Rate = m.rate * (if low then 0.5 else 1) * math.sqrt(scale)
 	e.Lifetime = NumberRange.new(m.life[1], m.life[2])
 	e.Speed = NumberRange.new(m.speed[1] * scale, m.speed[2] * scale)
 	e.SpreadAngle = Vector2.new(motion.spread, motion.spread)
@@ -126,7 +126,24 @@ local function orbitPiece(shape: string, color: Color3, size: number): BasePart
 	elseif shape == "shard" then
 		return Pool.part("Block", color, Vector3.new(size * 0.28, size, size * 0.28), Enum.Material.Glass, 0.25)
 	elseif shape == "star" then
-		return Pool.part("Block", color, Vector3.one * size * 0.6, Enum.Material.Neon, 0.05)
+		-- a small glowing core that twinkles with star sprites (a bare neon cube read as a white box)
+		local core = Pool.part("Ball", color, Vector3.one * size * 0.35, Enum.Material.Neon, 0.1)
+		if Textures.id("star") then
+			local e = Instance.new("ParticleEmitter")
+			e.Color = ColorSequence.new(color:Lerp(WHITE, 0.3), color)
+			e.Rate = 7
+			e.Lifetime = NumberRange.new(0.25, 0.4)
+			e.Speed = NumberRange.new(0)
+			e.LockedToPart = true
+			e.Size = NumberSequence.new({ kp(0, size * 0.9), kp(1, size * 0.2) })
+			e.Transparency = NumberSequence.new({ kp(0, 0.05), kp(1, 1) })
+			e.Rotation = NumberRange.new(0, 360)
+			e.RotSpeed = NumberRange.new(-120, 120)
+			Textures.particle(e, "star")
+			e.Parent = core
+			Clock.track(e)
+		end
+		return core
 	end
 	return Pool.part("Ball", color, Vector3.one * size, Enum.Material.Neon, 0.1)
 end
@@ -198,10 +215,7 @@ function StatusAura.start(model: Model, styleName: string, color: Color3, simple
 	-- emitters: on a holder that follows the root (body, feet, head) or on the hands themselves
 	local holders: { { part: BasePart, at: CFrame } } = {}
 	local motes: { StatusAuras.Motes } = style.motes or {}
-	for i, m in motes do
-		if simple and i > 1 then
-			break -- far away / low quality: the first layer only
-		end
+	for _, m in motes do
 		if m.where == "hands" then
 			local list = hands(model)
 			if #list > 0 then
