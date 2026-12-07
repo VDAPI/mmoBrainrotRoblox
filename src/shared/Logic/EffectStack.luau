@@ -387,6 +387,52 @@ function EffectStack.decode(raw: any, now: number): { Shown }
 	return out
 end
 
+-- Owner 2026-12-07 (lasting auras, client/Vfx/StatusAura): the model attribute "EffectSources" names the skill behind
+-- each shown kind, "kind=skillId" joined by ";", sorted by kind: the skill of the entry that ends last (a tie: the
+-- first listed). Entries without a skill id, from items or ended are left out; nil when nothing is named.
+export type Sourced = { kind: string, expiresAt: number, skillId: string? }
+
+function EffectStack.encodeSources(list: { Sourced }, now: number): string?
+	local best: { [string]: Sourced } = {}
+	local kinds: { string } = {}
+	for _, effect in list do
+		local skill = effect.skillId
+		if effect.expiresAt > now and skill and skill ~= EffectStack.ITEM and string.match(skill, "^%w+$") then
+			local held = best[effect.kind]
+			if held == nil then
+				table.insert(kinds, effect.kind)
+				best[effect.kind] = effect
+			elseif effect.expiresAt > held.expiresAt then
+				best[effect.kind] = effect
+			end
+		end
+	end
+	if #kinds == 0 then
+		return nil
+	end
+	table.sort(kinds)
+	local parts = table.create(#kinds)
+	for _, kind in kinds do
+		table.insert(parts, `{kind}={best[kind].skillId}`)
+	end
+	return table.concat(parts, ";")
+end
+
+-- The skill id behind each kind of "EffectSources" (malformed parts are skipped).
+function EffectStack.decodeSources(raw: any): { [string]: string }
+	local out: { [string]: string } = {}
+	if type(raw) ~= "string" then
+		return out
+	end
+	for part in string.gmatch(raw, "[^;]+") do
+		local kind, skill = string.match(part, "^(%a+)=(%w+)$")
+		if kind and skill then
+			out[kind] = skill
+		end
+	end
+	return out
+end
+
 -- S80: stacks of the shown entry of `kind` in the attribute (1 when the text has no count, 0 without the kind):
 -- Arcane Charges on the skill bar, the tooltip and the orbs around the mage.
 function EffectStack.stacksOf(raw: any, kind: string, now: number): number

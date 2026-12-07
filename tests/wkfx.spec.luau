@@ -8,6 +8,7 @@ local fs = require("@lune/fs")
 local SkillData = require("../src/shared/Data/Skills")
 local SkillLooks = require("./SkillLooks")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
+local StatusAuras = require("../src/shared/Data/StatusAuras")
 local SkillVfx = require("../src/shared/Data/SkillVfx")
 local Test = require("./Test")
 
@@ -51,6 +52,12 @@ describe("Warrior and Cleric wk pieces (walka-wk)", function()
 		for _, entry in SkillVfx do
 			for _, name in wkPiecesOf(entry) do
 				used[name] = true
+			end
+		end
+		-- owner 2026-12-07: the loops also last with the buffs (Data/StatusAuras styles with `wk`)
+		for _, style in StatusAuras.styles do
+			if style.wk then
+				used[`wk{string.upper(string.sub(style.wk, 1, 1))}{string.sub(style.wk, 2)}Loop`] = true
 			end
 		end
 		local count = 0

@@ -49,6 +49,8 @@
 
 ## Niedokończone (kod)
 
+- **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
+  (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`
   czekają na import GLB do `ReplicatedStorage.Assets.ClassLooks`; do tego czasu postaci noszą stare stroje. Pety z
   Blendera (7 GLB) czekają na import do `Assets.Pets`.

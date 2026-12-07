@@ -73,6 +73,7 @@ local BoneClips = require(script.Parent.Parent.Anim.BoneClips)
 local BoneGait = require(script.Parent.Parent.Anim.BoneGait)
 local BoneOverlay = require(script.Parent.Parent.Anim.BoneOverlay)
 local CharacterClips = require(script.Parent.Parent.Anim.CharacterClips)
+local CharacterLife = require(ReplicatedStorage.Shared.Logic.CharacterLife)
 local ClipFit = require(ReplicatedStorage.Shared.Logic.ClipFit)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -1472,6 +1473,8 @@ local JOINT_NAMES: { [AttackPose.Joint]: { string } } = {
 	lHip = { "LeftHip", "Left Hip" },
 	rKnee = { "RightKnee" },
 	lKnee = { "LeftKnee" },
+	-- owner 2026-12-07: the living layer turns the head (Logic/CharacterLife)
+	neck = { "Neck" },
 }
 -- Joints the basic attack poses own (the skill motions add the rest).
 local ATTACK_JOINTS = { "rShoulder", "rElbow", "rWrist", "lShoulder", "lElbow", "lWrist", "waist" }
@@ -1501,6 +1504,8 @@ local combos: { [Model]: AttackPose.ComboState } = {}
 local labHeld: { [Model]: number } = {}
 -- 2026-12-07: how far a held weapon's rest grip is blended in (poseCharacter)
 local restWeights: { [Model]: number } = {}
+-- 2026-12-07: the living layer of each character (lean, bank, landing, combat stance, head; Logic/CharacterLife)
+local lifeStates: { [Model]: CharacterLife.State } = {}
 local labWarned = false
 -- Guard against stacking: the last Transform we wrote and the animation's own value under it.
 local written: { [any]: CFrame } = {}
@@ -1541,6 +1546,7 @@ local function rigOf(model: Model): Rig?
 		labHeld[model] = nil
 		combos[model] = nil
 		restWeights[model] = nil
+		lifeStates[model] = nil
 	end)
 	return created
 end
@@ -1637,6 +1643,60 @@ local function releaseJoint(ref: JointRef)
 	under[motor] = nil
 end
 
+-- 2026-12-07: the living layer this frame: the additive pose, the stance's arms and their weight (nil, nil, 0 for a
+-- rider, an AnimLab hold, a preview copy or a character without a root).
+local function lifeOf(
+	model: Model,
+	now: number,
+	dt: number,
+	busy: boolean,
+	ride: AttackPose.Pose?,
+	hold: number?
+): (AttackPose.Pose?, AttackPose.Pose?, number)
+	if hold or model:GetAttribute("VaelthornPreview") == true then
+		lifeStates[model] = nil
+		return nil, nil, 0
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or not root:IsA("BasePart") then
+		return nil, nil, 0
+	end
+	local state = lifeStates[model]
+	if not state then
+		state = CharacterLife.new()
+		lifeStates[model] = state
+	end
+	local free = ride == nil and humanoid.Health > 0 and not humanoid.Sit and not NO_REST_STATES[humanoid:GetState()]
+	local cf = root.CFrame
+	local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
+	local facing = if look.Magnitude > 1e-3 then look.Unit else Vector3.new(0, 0, -1)
+	local velocity = root.AssemblyLinearVelocity
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	local lookAngles: { number }? = nil
+	local camera = Workspace.CurrentCamera
+	if camera and model == Players.LocalPlayer.Character then
+		local v = cf:VectorToObjectSpace(camera.CFrame.LookVector)
+		lookAngles = { math.deg(math.atan2(-v.X, -v.Z)), math.deg(math.asin(math.clamp(v.Y, -1, 1))) }
+	end
+	local actionAt = model:GetAttribute("VaelthornActionAt")
+	local weapon = model:FindFirstChild("VaelthornWeapon")
+	local kind = weapon and weapon:GetAttribute("WeaponType")
+	return CharacterLife.step(state, {
+		now = now,
+		dt = dt,
+		forward = flat:Dot(facing),
+		speed = flat.Magnitude,
+		yaw = math.atan2(-facing.X, -facing.Z),
+		vertical = velocity.Y,
+		grounded = humanoid.FloorMaterial ~= Enum.Material.Air,
+		free = free,
+		fightAgo = if type(actionAt) == "number" then now - actionAt else nil,
+		busy = busy,
+		look = lookAngles,
+	}, CharacterLife.familyOf(if type(kind) == "string" then kind else nil))
+end
+
 local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPose.Pose?, dt: number)
 	-- A skill motion owns its joints; the basic attack the rest of the arms (S28).
 	local skillPose: AttackPose.Pose? = nil
@@ -1715,22 +1775,34 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		end
 	end
 	local busy = pose ~= nil or skillPose ~= nil or attackClip or skillClip
-	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends)
-	local rest = if busy or hold then nil else restPoseOf(model)
+	-- 2026-12-07: the living layer (lean, bank, landing, combat stance, head; Logic/CharacterLife)
+	local life, stanceArms, stanceWeight = lifeOf(model, now, dt, busy, ride, hold)
+	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends); the
+	-- combat stance's arms blend over it (or stand alone, unarmed)
+	local grip = if busy or hold then nil else restPoseOf(model)
+	local rest = grip
+	if stanceArms and stanceWeight > 0 and not busy and not hold then
+		rest = if grip then CharacterLife.blend(grip, stanceArms, stanceWeight) else stanceArms
+	end
 	local restWeight = 0
 	if rest then
 		restWeight = math.min(1, (restWeights[model] or 0) + dt / REST_BLEND)
 		restWeights[model] = restWeight
+		if not grip then
+			restWeight = math.min(restWeight, stanceWeight)
+		end
 	else
 		restWeights[model] = nil
 	end
-	if not busy and not flinchPose and not ride and not rest then
+	if not busy and not flinchPose and not ride and not rest and not life then
 		release(rig)
 		return
 	end
 	for joint, ref in rig.joints do
 		local fromRest = if rest then rest[joint] else nil
 		local fromSkill = skillPose and skillPose[joint]
+		-- the living layer adds to whatever else poses the joint (never under a skill's own motion of it)
+		local lifeA = if life and not fromSkill then life[joint] else nil
 		-- S96: the rider's legs and body lift (a skill dismounts, so the two meet only for a frame)
 		local fromRide = if ride and not fromSkill and table.find(RiderPose.JOINTS, joint) then ride[joint] else nil
 		local a = fromSkill or fromRide or (if pose then pose[joint] else nil)
@@ -1750,15 +1822,15 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		elseif fromRest then
 			a = fromRest
 			own = restWeight * (RestShare[joint] or 1)
-		elseif f then
+		elseif f or lifeA then
 			own = 0 -- on top of the default animation (or of a clip)
 		else
-			if rest then
+			if rest or life then
 				releaseJoint(ref) -- a joint the last motion left behind
 			end
 			continue -- not moved by anything now (legs and root outside skill motions; arms under a clip)
 		end
-		if (attackClip or skillClip) and isAttackJoint and not fromSkill and not f then
+		if (attackClip or skillClip) and isAttackJoint and not fromSkill and not f and not lifeA then
 			continue -- S113: the clip's track poses these joints
 		end
 		local q = if a then jointTransform(joint, a, ref, rig.r6, skillPose or pose) else CFrame.identity
@@ -1767,6 +1839,9 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		end
 		if f then
 			q = jointTransform(joint, f, ref, rig.r6, nil) * q
+		end
+		if lifeA then
+			q = q * jointTransform(joint, lifeA, ref, rig.r6, nil)
 		end
 		local motor = ref.motor
 		local anim = motor.Transform
@@ -1807,9 +1882,10 @@ local function stepCharacters(dt: number)
 	for model in restWeights do
 		active[model] = true
 	end
+	-- 2026-12-07: every player character (the living layer), not only those holding a weapon
 	for _, player in Players:GetPlayers() do
 		local model = player.Character
-		if model and model:FindFirstChild("VaelthornWeapon") and rigOf(model) then
+		if model and rigOf(model) then
 			active[model] = true
 		end
 	end
@@ -1847,6 +1923,7 @@ local function stepCharacters(dt: number)
 			skills[model] = nil
 			riders[model] = nil
 			restWeights[model] = nil
+			lifeStates[model] = nil
 			release(rig)
 		else
 			local ride = riderPose(model)
@@ -2188,6 +2265,8 @@ function AnimationController.CharacterHit(model: Model, from: Vector3?, crit: bo
 	if not rigOf(model) then
 		return
 	end
+	-- 2026-12-07: a hit raises the combat stance too (Logic/CharacterLife; W08 Animate reads the same attribute)
+	model:SetAttribute("VaelthornActionAt", os.clock())
 	local push = { x = 0, z = 1 }
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if from and root and root:IsA("BasePart") then

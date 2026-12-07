@@ -15967,3 +15967,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Serwer: `SettingsService` „hudBar”; `AccountSchema`/`Types` `hudBar = {}`. Locale `hud.bar.more`, `hud.bar.hint`.
 - Testy: `tests/hudbar.spec.luau` (nowy), `hudzones.spec`, `hudmenu.spec`.
 - **Niedokończone:** nieobejrzane w Studio (lista „⋯” na PC i telefonie, przytrzymanie na dotyku).
+
+## 2026-12-07: aury efektów na czas trwania, żywy ruch postaci
+- Serwer: `StatusEffectService` publikuje `EffectSources` („rodzaj=umiejętność”, `EffectStack.encodeSources/decodeSources`).
+- Klient: `Controllers/StatusAuraController` (kto i które aury, `Logic/StatusAuraPick`), `Vfx/StatusAura` (runa, siatka Blender, cząsteczki, krążące elementy, łuki, światło), `WkFx.loop` (pętle bez końca do zatrzymania), `MeshFx` `lasting`, `VfxController.SkillColor`.
+- `AnimationController`: staw szyi, warstwa `CharacterLife` dla każdej postaci gracza w zasięgu, trafienie ustawia `VaelthornActionAt`.
+- Testy: `tests/statusauras.spec.luau`, `tests/characterlife.spec.luau`, `tests/wkfx.spec` (pętle używane przez aury).

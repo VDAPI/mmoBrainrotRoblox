@@ -1761,6 +1761,15 @@ local function previewLoop(skill: SkillData.SkillDef, def: SkillData.SkillDef): 
 	return if (def.castTime or 0) > 0 then def.castTime else nil
 end
 
+-- Owner 2026-12-07: the colour a skill's effects take (lasting status auras, StatusAuraController); nil for an unknown id.
+function VfxController.SkillColor(skillId: string): Color3?
+	local skill = SkillData.get(skillId)
+	if not skill then
+		return nil
+	end
+	return colorOf(skill, SkillVfx[skill.id], nil)
+end
+
 -- AnimLab (S110): the loopUntil Preview plays the skill's motion with, for its control frames.
 function VfxController.PreviewLoopUntil(skillId: string): number?
 	local skill = SkillData.get(skillId)

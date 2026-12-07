@@ -1161,7 +1161,8 @@ local function follower(
 	model: Model?,
 	seconds: number,
 	step: ((root: BasePart, t: number, holder: BasePart) -> ())?,
-	finish: () -> ()
+	finish: () -> (),
+	ended: { stop: boolean }?
 ): BasePart?
 	local root = rootOf(model)
 	if not root then
@@ -1172,7 +1173,7 @@ local function follower(
 	local started = Clock.now()
 	kit.animate(function(now: number): boolean
 		local t = now - started
-		if not root.Parent or not holder.Parent or t >= seconds then
+		if not root.Parent or not holder.Parent or t >= seconds or (ended and ended.stop) then
 			finish()
 			if holder.Parent then
 				-- emitters stop and their particles live out before the part goes back
@@ -1253,11 +1254,22 @@ local function footRune(key: string, size: number, color: Color3): (BasePart?, I
 	return holder, image
 end
 
-local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
-	local model = modelOf(ctx)
-	local seconds = math.max(1, ctx.seconds)
-	local color = ctx.color
+-- A loop on `model` for `seconds`, or (`lasting`) until the returned stop is called: the stop fades it out over
+-- Data/StatusAuras.fadeOut (owner 2026-12-07: the loops last as long as the buff, client/Vfx/StatusAura).
+local function runLoop(
+	model: Model?,
+	seconds: number,
+	color: Color3,
+	simple: boolean,
+	style: "rage" | "holy" | "guard",
+	lasting: boolean?
+): () -> ()
+	local ctx = { simple = simple }
 	local full = not ctx.simple and not low()
+	-- lasting: the body runs "forever" and fades out from the stop on
+	local ended = { stop = false }
+	local stoppedAt: number? = nil
+	local meshStops: { () -> () } = {}
 	local rune: BasePart?, runeImage: ImageLabel? = nil, nil
 	-- owner 2026-12-07: the Blender rune under the feet, flames (rage), spiral (holy) or dome (guard) round the body
 	-- (they end by themselves after `seconds`, or when the root goes)
@@ -1270,22 +1282,30 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 			runeStop = MeshFx.play("fx_rune", feet * CFrame.new(0, 0.1, 0), {
 				measure = loop.rune,
 				color = color,
-				seconds = seconds,
+				seconds = if lasting then 0.35 else seconds,
 				spin = if style == "rage" then -0.8 else 0.5,
 				follow = root,
+				lasting = lasting,
 			})
+			if runeStop then
+				table.insert(meshStops, runeStop)
+			end
 		end
 		local name = if style == "rage" then "fx_flames" elseif style == "holy" then "fx_spiral" else "fx_shield"
-		MeshFx.play(name, feet, {
+		local shellStop = MeshFx.play(name, feet, {
 			measure = if style == "rage" then loop.flames elseif style == "holy" then loop.spiral else loop.dome,
 			height = if style == "rage" then loop.flameHeight elseif style == "holy" then loop.spiralHeight else nil,
 			color = color,
-			seconds = seconds,
+			seconds = if lasting then 0.35 else seconds,
 			spin = if style == "guard" then 0 else 1.2,
 			follow = root,
 			optional = true,
 			simple = ctx.simple,
+			lasting = lasting,
 		})
+		if shellStop then
+			table.insert(meshStops, shellStop)
+		end
 	end
 	if style ~= "guard" and not runeStop then
 		rune, runeImage = footRune(if style == "rage" then "runeWarrior" else "runeCleric", 5, color)
@@ -1298,9 +1318,18 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 		end
 	end
 	local light: PointLight? = nil
-	local holder = follower(model, seconds, function(root: BasePart, t: number, _holder: BasePart)
+	local life = if lasting then math.huge else seconds
+	local holder = follower(model, life, function(root: BasePart, t: number, _holder: BasePart)
 		local fadeIn = math.clamp(t / 0.3, 0, 1)
-		local fadeOut = math.clamp((seconds - t) / 0.4, 0, 1)
+		local fadeOut = if lasting then 1 else math.clamp((seconds - t) / 0.4, 0, 1)
+		local stopAt = stoppedAt
+		if stopAt then
+			local gone = math.clamp((Clock.now() - stopAt) / 0.4, 0, 1)
+			fadeOut = 1 - gone
+			if gone >= 1 then
+				ended.stop = true
+			end
+		end
 		local alpha = fadeIn * fadeOut
 		if rune and runeImage then
 			local feet = root.Position - Vector3.new(0, 2.9, 0)
@@ -1329,7 +1358,18 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 		for _, plate in plates do
 			Pool.release(plate)
 		end
-	end)
+	end, ended)
+	local function stop()
+		if stoppedAt == nil then
+			stoppedAt = Clock.now()
+			for _, meshStop in meshStops do
+				meshStop()
+			end
+			if not holder then
+				ended.stop = true
+			end
+		end
+	end
 	if not holder then
 		if rune then
 			Pool.releaseHolder(rune)
@@ -1337,7 +1377,7 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 		for _, plate in plates do
 			Pool.release(plate)
 		end
-		return
+		return stop
 	end
 	if not ctx.simple then
 		if style == "rage" then
@@ -1380,18 +1420,27 @@ local function runLoop(ctx: Ctx, style: "rage" | "holy" | "guard")
 		end
 		light = loopLight(holder, color, if style == "guard" then 8 else 12)
 	end
+	return stop
 end
 
 pieces.wkRageLoop = function(ctx: Ctx)
-	runLoop(ctx, "rage")
+	runLoop(modelOf(ctx), math.max(1, ctx.seconds), ctx.color, ctx.simple, "rage")
 end
 
 pieces.wkHolyLoop = function(ctx: Ctx)
-	runLoop(ctx, "holy")
+	runLoop(modelOf(ctx), math.max(1, ctx.seconds), ctx.color, ctx.simple, "holy")
 end
 
 pieces.wkGuardLoop = function(ctx: Ctx)
-	runLoop(ctx, "guard")
+	runLoop(modelOf(ctx), math.max(1, ctx.seconds), ctx.color, ctx.simple, "guard")
+end
+
+-- Owner 2026-12-07: a loop that lasts until the returned stop (client/Vfx/StatusAura: as long as the buff).
+function WkFx.loop(model: Model, style: string, color: Color3, simple: boolean): () -> ()
+	if style ~= "rage" and style ~= "holy" and style ~= "guard" then
+		return function() end
+	end
+	return runLoop(model, 0, color, simple, style :: any, true)
 end
 
 pieces.wkGroundGlow = function(ctx: Ctx)

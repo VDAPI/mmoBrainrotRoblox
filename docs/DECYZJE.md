@@ -6217,3 +6217,8 @@
   można 6 przycisków `HudMenu.BAR`, każdy kafelek menu i Ustawienia; kafelki zostają w menu (☰), czekają na koniec samouczka.
 - Miejsce paska = `HudZones.menuSpace(w)`: od GAP za pasmem celu (szerokość paska bossa, 720, także bez bossa) do marginesu;
   co się nie mieści, idzie do „⋯” (`HudBar.fit`). Telefon: szuflada do 9 komórek z „⋯”. Ostatniej przypiętej nie da się odpiąć.
+
+## 2026-12-07 (aury efektów, żywy ruch postaci)
+- Właściciel: Aura Wytrwałości „podczas trwania widać, że jest użyta i jest wizualnie fajna”; tak mają wyglądać wszystkie efekty, a ruch ma być „dynamiczny”. Każde wzmocnienie i osłabienie z `Data/StatusAuras` ma aurę na czas trwania, na każdym, kogo dotyczy (gracze, sojusznicy, potwory), w kolorze umiejętności (`EffectSources`), najwyżej 2 na model, 18 modeli (niska jakość 1 i 6). Krwawienia nie rysujemy; kamuflaż tylko na własnej postaci.
+- Pętle Wojownika i Kapłana (`wkRageLoop`, `wkHolyLoop`, `wkGuardLoop`) grają już ze statusu, nie z rzutu (Okrzyk, Żądza krwi, Rzeź, Ostatni Bastion, Tarcza Wiary, Odnowa, Aura Wytrwałości); rzut dostał w zamian krótki błysk wk. Modlitwa (kanał bez efektu) zostaje przy pętli z rzutu.
+- Żywa warstwa postaci (`Data/CharacterLife`, `Logic/CharacterLife`): przechył w biegu i przy starcie / hamowaniu, przechył w zakręcie, przysiad po upadku od 22 st/s, postawa bojowa broni przez 7 s po walce (ramiona zamiast chwytu spoczynkowego), głowa własnej postaci za kamerą (do 55°).

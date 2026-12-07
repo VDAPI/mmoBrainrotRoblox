@@ -41,6 +41,9 @@ export type PlayOpts = {
 	follow: BasePart?, -- the frame is then relative to this part's position (it ends when the part goes)
 	optional: boolean?,
 	simple: boolean?,
+	-- owner 2026-12-07 (lasting auras): grows in over `seconds` (the curve's grow), then holds without fading until the
+	-- returned stop function is called
+	lasting: boolean?,
 }
 
 type Template = { part: MeshPart, native: VfxMesh.Vec }
@@ -275,7 +278,14 @@ function MeshFx.play(name: string, frame: CFrame, o: PlayOpts): ((() -> ())?, Ba
 			return true
 		end
 		local elapsed = now - started
-		local scale, fade, sink, done = VfxMesh.sample(timing, life, elapsed)
+		local scale, fade, sink, done
+		if o.lasting then
+			-- the grow part of the curve over `life` seconds, then held (never past the grow share)
+			local u = math.min(elapsed / life, 1) * math.min(timing.grow, timing.fadeAt)
+			scale, fade, sink, done = VfxMesh.sample(timing, 1, u)
+		else
+			scale, fade, sink, done = VfxMesh.sample(timing, life, elapsed)
+		end
 		local stopAt = stoppedAt
 		if stopAt then
 			local early = math.clamp((now - stopAt) / VfxMeshes.stopFade, 0, 1)

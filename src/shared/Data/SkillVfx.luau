@@ -94,8 +94,8 @@ local SkillVfx: { [string]: Entry } = {
 	-- walka-wk (Vfx/WkFx): heavy blows raise a ring of force at the target (wkShockRing), slams erupt rock spikes, throw
 	-- chunks that bounce and crack the ground in a star (wkSlam, wkFissureStar), charges leave dust, scuffs and speed
 	-- lines (wkChargeTrail), shields punch a disc of force (wkShieldBash), whirls drag blade streaks round the body
-	-- (wkVortex), shouts expand spheres of force (wkShout), buffs keep a loop for their whole time (wkRageLoop,
-	-- wkGuardLoop), finishers show the critical star (wkCrit)
+	-- (wkVortex), shouts expand spheres of force (wkShout), buffs keep a loop for their whole time (owner 2026-12-07:
+	-- Data/StatusAuras plays it on everyone the buff reaches while it lasts), finishers show the critical star (wkCrit)
 	mightyStrike = e({
 		color = "class",
 		sound = "",
@@ -109,7 +109,7 @@ local SkillVfx: { [string]: Entry } = {
 	battleCry = e({
 		color = "#FF6A3A",
 		sound = "",
-		impact = { "impactFlash", "warCry", "wkRageLoop", "sparks" }, -- wk: the flare, embers and the rune for the whole buff
+		impact = { "impactFlash", "warCry", "wkShout", "sparks" }, -- the flare; the rage loop lasts with the buff (StatusAuras)
 		flash = 4,
 		shake = 0.2,
 	}),
@@ -158,7 +158,7 @@ local SkillVfx: { [string]: Entry } = {
 		shake = 0.6,
 		hitstop = 0.08,
 	}),
-	bloodlust = e({ color = "#C21F2A", sound = "", impact = { "burst", "wkRageLoop", "smokePuff" }, size = 0.8 }),
+	bloodlust = e({ color = "#C21F2A", sound = "", impact = { "burst", "wkShockRing", "smokePuff" }, size = 0.8 }),
 	crushingBlow = e({
 		color = "class",
 		sound = "",
@@ -174,7 +174,7 @@ local SkillVfx: { [string]: Entry } = {
 	lastBastion = e({
 		color = "#E8C25A",
 		sound = "",
-		impact = { "impactFlash", "shield", "wkGuardLoop", "dust", "groundDecal" },
+		impact = { "impactFlash", "shield", "wkShockRing", "dust", "groundDecal" },
 		allies = { "shield" }, -- S73 bastionCover: allies behind the back (al of the buff event)
 		size = 0.5,
 	}),
@@ -221,7 +221,7 @@ local SkillVfx: { [string]: Entry } = {
 	carnage = e({
 		color = "#8E1B1B",
 		sound = "",
-		impact = { "burst", "wkRageLoop", "smokePuff", "sparks" },
+		impact = { "burst", "wkShockRing", "smokePuff", "sparks" },
 		sparks = "darkSpark",
 	}),
 	warBanner = e({
@@ -992,7 +992,7 @@ local SkillVfx: { [string]: Entry } = {
 		color = "heal",
 		sound = "",
 		glow = { hand = "both", dur = 0.35 },
-		impact = { "impactFlash", "wkHealBurst", "wkHolyLoop", "sparkle" },
+		impact = { "impactFlash", "wkHealBurst", "sparkle" },
 		size = 0.5,
 	}),
 	radiance = e({
@@ -1018,7 +1018,7 @@ local SkillVfx: { [string]: Entry } = {
 	auraOfEndurance = e({
 		color = "holy",
 		sound = "",
-		impact = { "impactFlash", "holyBurst", "wkHolyLoop", "sparks" },
+		impact = { "impactFlash", "wkHealBurst", "sparks" },
 	}),
 	resurrection = e({
 		color = "holy",
@@ -1030,7 +1030,7 @@ local SkillVfx: { [string]: Entry } = {
 	shieldOfFaith = e({
 		color = "holy",
 		sound = "",
-		impact = { "impactFlash", "shield", "wkGuardLoop", "sparkle" },
+		impact = { "impactFlash", "shield", "wkHealBurst", "sparkle" },
 		size = 0.6,
 	}),
 	judgement = e({
