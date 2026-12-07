@@ -6,8 +6,10 @@
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   fx_*           -> ReplicatedStorage.Assets.Vfx
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
--- A model of the same name already there is replaced; scripts inside are removed. Anything else (e.g. the layered
--- clothing .fbx files) stays in Workspace. Then save the place. One undo step (Ctrl+Z) reverts the whole move.
+--   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat (.fbx, imported as layered clothing, i.e. an
+--                     Accessory with a WrapLayer) -> ReplicatedStorage.Assets.Layered.<id> (the Accessory itself)
+-- A model of the same name already there is replaced; scripts inside are removed. Anything else stays in Workspace.
+-- Then save the place. One undo step (Ctrl+Z) reverts the whole move.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +22,17 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 }
+
+-- Layered clothing (Data/LayeredLooks): the game wants an Accessory named <id> in Assets.Layered; Import 3D may wrap
+-- it in a Model named after the file.
+local LAYERED = { cape_long = true, cleric_robe = true, hunter_coat = true, mage_robe = true, warrior_surcoat = true }
+
+local function layeredAccessory(item: Instance): Instance?
+	if item:IsA("Accessory") then
+		return item
+	end
+	return item:FindFirstChildWhichIsA("Accessory", true)
+end
 
 local function folder(parent: Instance, name: string): Instance
 	local found = parent:FindFirstChild(name)
@@ -44,7 +57,27 @@ end
 local recording = ChangeHistoryService:TryBeginRecording("Vaelthorn: sort imported models")
 local assets = folder(ReplicatedStorage, "Assets")
 local moved: { [string]: number } = {}
+local noAccessory: { string } = {}
 for _, item in workspace:GetChildren() do
+	if LAYERED[item.Name] then
+		local accessory = layeredAccessory(item)
+		if not accessory then
+			table.insert(noAccessory, item.Name)
+			continue
+		end
+		local dest = folder(assets, "Layered")
+		local old = dest:FindFirstChild(item.Name)
+		if old and old ~= accessory then
+			old:Destroy()
+		end
+		accessory.Name = item.Name
+		accessory.Parent = dest
+		if item ~= accessory then
+			item:Destroy()
+		end
+		moved.Layered = (moved.Layered or 0) + 1
+		continue
+	end
 	if not (item:IsA("Model") or item:IsA("MeshPart")) then
 		continue
 	end
@@ -73,4 +106,14 @@ for name, n in moved do
 	table.insert(parts, `{name} {n}`)
 end
 table.sort(parts)
-print(`[sort_imports] moved: {table.concat(parts, ", ")} (expected ClassLooks 28, Gather 10, Pets 7, Vfx 16)`)
+print(
+	`[sort_imports] moved: {table.concat(parts, ", ")} (expected ClassLooks 28, Gather 10, Layered 5, Pets 7, Vfx 16)`
+)
+if #noAccessory > 0 then
+	warn(
+		`[sort_imports] not imported as layered clothing (no Accessory inside), left in Workspace: {table.concat(
+			noAccessory,
+			", "
+		)}`
+	)
+end
