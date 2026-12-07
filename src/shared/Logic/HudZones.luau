@@ -17,7 +17,7 @@
 -- layer (Screens, which starts under Roblox's top bar), measured from its top-left corner; w x h is that layer's size
 -- (`layer`).
 
-local HudMenu = require("./HudMenu")
+local HudBar = require("./HudBar")
 local HudStack = require("./HudStack")
 local PhoneHud = require("./PhoneHud")
 local UiScale = require("./UiScale")
@@ -306,6 +306,14 @@ local function band(w: number, state: State): Band
 	return out
 end
 
+-- Z4: the room of the HUD bar over the minimap on a layer `w` wide (PC and a tablet; owner 2026-12-07, Logic/HudBar):
+-- from GAP right of the target band (as wide as the boss bar whether or not one shows, so the bar never jumps and
+-- never meets the boss bar, the target frame or its 'Actions' button) to the right MARGIN. The minimap stands under
+-- the bar, so it only bounds the bar from below.
+function HudZones.menuSpace(w: number): number
+	return math.max(0, (w - MARGIN) - (w / 2 + HudZones.BOSS_BAR.w / 2 + GAP))
+end
+
 -- Z3: the target band of a layer `w` wide: as wide as the boss bar, from MARGIN down to the lowest of its parts.
 function HudZones.targetBand(w: number, state: State): Rect
 	return band(w, state).rect
@@ -454,8 +462,10 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		table.insert(party, partyRow(i))
 	end
 
-	local buttons = #HudMenu.BAR
-	local menuW = buttons * HudStack.ICON + (buttons - 1) * GAP
+	-- owner 2026-12-07: the default pinned views (Logic/HudBar) as the bar fits them in its room, the "⋯" counted
+	local shownBar, _, more =
+		HudBar.fit(HudBar.DEFAULT, HudZones.menuSpace(w), HudStack.ICON, GAP, #HudBar.VIEWS - #HudBar.DEFAULT)
+	local menuW = HudBar.width(#shownBar + (if more then 1 else 0), HudStack.ICON, GAP)
 	local minimap = minimapRect(w)
 	local guide = if state.guide
 		then {

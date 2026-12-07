@@ -1379,6 +1379,8 @@ return {
 	["hud.skillSlot"] = "Pusty slot {n}",
 	["hud.targetButton"] = "Cel",
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
+	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
+	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
 	["hud.page"] = "Umiejętności {page}/2",
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",

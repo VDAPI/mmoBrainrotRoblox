@@ -6209,3 +6209,11 @@
 - Właściciel: „im więcej strojów do kupienia, tym lepiej”. 8 nowych zestawów Blender (`tools/kits/kit_warrior_knight`, `_berserk`, `kit_cleric_oracle`, `_warden`, `kit_hunter_ranger`, `_scout`, `kit_mage_warlock`, `_druid`), po 2 stroje sklepowe na zestaw (16, 650–1200 odłamków, w puli oferty tygodnia); klasa ma teraz 7 strojów sklepowych + 2 z gry.
 - Brama miasta (Play 2026-12-07: okrągłe pole i jego światło wisiały 7 kratek w głębi 12-kratkowego przejścia): pole i światło stoją kratkę za wewnętrznym wylotem przejścia (`TownGen/Structures.gatehouse`, `fieldZ`).
 - Kapliczka-portal na mapach (common_portal_02; właściciel 2026-12-07, karta „Kapliczka na mapie do miasta”, szósta poprawka): portalem jest ciemne łukowe drzwi na steli z tyłu, nie kamienny łuk z przodu. Pole i światło stoją 0,15 przed licem steli (zmierzone na siatce EditableMesh), bez promieni (`MODEL_OPENING.scan = false`).
+
+## 2026-12-07: pasek HUD z przypinaniem i „⋯” (właściciel: „trzeba się przekopywać”)
+- Pasek nad minimapą pokazuje przypięte widoki gracza (`Logic/HudBar`, `account.settings.hudBar`, SetSetting „hudBar”,
+  walidacja `HudBar.valid`, `{}` = domyślny), na końcu „⋯” z listą reszty. PPM lub przytrzymanie (0,55 s) przypina/odpina.
+- Domyślnie: Plecak (B: postać, ekwipunek, statystyki), Umiejętności, Questy, Mapa, Drużyna, Gildia, Sklep, ☰. Przypiąć
+  można 6 przycisków `HudMenu.BAR`, każdy kafelek menu i Ustawienia; kafelki zostają w menu (☰), czekają na koniec samouczka.
+- Miejsce paska = `HudZones.menuSpace(w)`: od GAP za pasmem celu (szerokość paska bossa, 720, także bez bossa) do marginesu;
+  co się nie mieści, idzie do „⋯” (`HudBar.fit`). Telefon: szuflada do 9 komórek z „⋯”. Ostatniej przypiętej nie da się odpiąć.

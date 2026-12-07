@@ -54,6 +54,8 @@
   Blendera (7 GLB) czekają na import do `Assets.Pets`.
 - **Efekty umiejętności z Blendera (2026-12-07):** kod gotowy (`Vfx/MeshFx`, `Data/VfxMeshes`), 16 siatek `fx_*` czeka
   na import do `ReplicatedStorage.Assets.Vfx`; do tego czasu efekty mają stary wygląd. Nieobejrzane w Studio.
+- **Pasek HUD z przypinaniem (2026-12-07):** kod gotowy (`Logic/HudBar`, „⋯” z listą, PPM / przytrzymanie);
+  nieobejrzane w Studio (lista na PC i telefonie, przytrzymanie na dotyku).
 - **Plan UI 2026-11-10, pakiet A (HUD):** elementy HUD na PC i tablecie w strefach `Logic/HudZones` (linia rzucania
   wspólna z nazwą puli, „Auto” na prawo, 9 efektów i „+N”, panel areny w paśmie celu, cel pod paskiem bossa lochu, czat
   skrócony pod miejscem kwestii NPC), kolumna bez wychodzenia za podłogę (zwijanie do nagłówka, „+N” z listą,

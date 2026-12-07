@@ -1379,6 +1379,8 @@ return {
 	["hud.skillSlot"] = "Empty slot {n}",
 	["hud.targetButton"] = "Target",
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
+	["hud.bar.more"] = "More", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
+	["hud.bar.hint"] = "RMB / hold: pin", -- owner 2026-12-07: the "⋯" dropdown's hint
 	["hud.page"] = "Skills {page}/2",
 	["menu.quickCast"] = "Cast at cursor",
 	["admin.usage.cd"] = "/cd off|on: disable / enable your skill cooldowns",

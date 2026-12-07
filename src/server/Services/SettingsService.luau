@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Keybinds = require(Shared.Logic.Keybinds)
+local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
 local Locale = require(Shared.Util.Locale)
 local MapMarkers = require(Shared.Logic.MapMarkers)
@@ -135,6 +136,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	-- S156: the HUD layout (moved and sized elements; {} = the built-in places)
 	hud = function(value)
 		return HudLayout.valid(value)
+	end,
+	-- Owner 2026-12-07: the pinned views of the HUD bar in order (Logic/HudBar; {} = the default bar)
+	hudBar = function(value)
+		return HudBar.valid(value)
 	end,
 	-- Owner 2026-10-21: the folded groups of the quest tracker (Logic/TrackerFold)
 	trackerFold = function(value)

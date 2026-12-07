@@ -195,21 +195,18 @@ end
 -- for the owner.
 local KNOWN: { [string]: boolean } = {
 	-- Tablets ("PC zones apply" in the plan): 1210..1280 wide, so the 720-wide target band and boss bar do not fit
-	-- between Z1 (to x 414) and the menu (from w - 374); a player target's 'Actions' button reaches the menu; 1210 wide,
+	-- between Z1 (to x 414) and the minimap (the HUD bar keeps its own room, Logic/HudBar, owner 2026-12-07); 1210 wide,
 	-- not even the 420-wide target frame and its effects clear the Auto button and the effects row
 	["tablet auto/targetBand"] = true,
 	["tablet effects/targetBand"] = true,
 	["tablet portrait/targetBand"] = true,
-	["tablet menuBar/targetBand"] = true,
 	["tablet minimap/targetBand"] = true,
 	["tablet column/targetBand"] = true,
 	["tablet party1/targetBand"] = true,
 	["tablet party2/targetBand"] = true,
 	["tablet auto/bossBar"] = true,
 	["tablet bossBar/portrait"] = true,
-	["tablet bossBar/menuBar"] = true,
 	["tablet bossBar/minimap"] = true,
-	["tablet menuBar/targetActions"] = true,
 	["tablet auto/target"] = true,
 	["tablet auto/targetEffects"] = true,
 	["tablet effects/targetEffects"] = true,
@@ -431,7 +428,8 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.bark).toEqual(rect(22, 460, 402, 536))
 		T.expect(busy.target).toEqual(rect(750, 22, 1170, 114))
 		T.expect((assert(busy.targetEffects, "target effects")).bottom).toBe(164)
-		T.expect(busy.menuBar).toEqual(rect(1546, 22, 1898, 74))
+		-- owner 2026-12-07: the default bar of Logic/HudBar (eight views and the "⋯"), clear of the target band (to 1320)
+		T.expect(busy.menuBar).toEqual(rect(1366, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		T.expect(busy.column).toEqual(rect(1598, 356 + 52 + 52, 1898, 830))

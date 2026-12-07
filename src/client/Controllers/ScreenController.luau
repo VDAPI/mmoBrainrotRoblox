@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GameMenu = require(script.Parent.Parent.UI.Screens.GameMenu)
 local BackpackPanel = require(script.Parent.Parent.UI.Screens.BackpackPanel)
+local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
 local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
@@ -233,6 +234,34 @@ local MENU: { Hud.MenuEntry } = {
 	{ id = "menu", icon = "☰", hotkey = nil, tooltipKey = "hud.menu.menu", badge = tilesBadge },
 }
 
+-- Owner 2026-12-07 (Logic/HudBar): every view the HUD bar can pin, the six above, then each tile of the game menu (with
+-- its picture, name, "!" and click; it waits for the end of the tutorial like the bar's late buttons, its key stays)
+-- and the settings window. The bar shows the player's pinned ones, the "⋯" dropdown the rest.
+local BAR_VIEWS: { Hud.MenuEntry } = table.clone(MENU)
+for _, tile in TILES do
+	local tileVisible = tile.visible
+	local shown = revealed(tile.id)
+	table.insert(BAR_VIEWS, {
+		id = tile.id,
+		icon = tile.icon,
+		art = tile.art,
+		tooltipKey = tile.labelKey,
+		badge = tile.badge,
+		open = tile.open,
+		visible = function(use: Fusion.Use): boolean
+			return shown(use) and (tileVisible == nil or tileVisible(use))
+		end,
+	})
+end
+table.insert(BAR_VIEWS, { id = "settings", icon = "⚙", tooltipKey = "menu.settings", visible = revealed("settings") })
+for _, id in HudBar.VIEWS do
+	local found = false
+	for _, entry in BAR_VIEWS do
+		found = found or entry.id == id
+	end
+	assert(found, `no HUD bar view {id}`)
+end
+
 -- The default keys of the windows registered here (Data/Keybinds `win_<id>` decides; WindowManager).
 local HOTKEYS: { [string]: Enum.KeyCode } = {
 	inventory = Enum.KeyCode.B,
@@ -373,7 +402,7 @@ local function show(screen: "select" | "hud")
 		WindowManager.SetHotkeysEnabled(true)
 		gameCamera()
 		Hud(scope, {
-			Menu = MENU,
+			Menu = BAR_VIEWS,
 			OpenWindow = WindowManager.Toggle,
 			ShowWindow = WindowManager.Open,
 			StopGuide = function()

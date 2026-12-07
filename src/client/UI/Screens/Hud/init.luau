@@ -36,9 +36,12 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.HudSlots)
+local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
+local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local IconButton = require(script.Parent.Parent.Components.IconButton)
 local Keybinds = require(script.Parent.Parent.Keybinds)
 local LoginButton = require(script.LoginButton)
+local LongPress = require(script.Parent.Parent.LongPress)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LowHpVignette = require(script.LowHpVignette) -- S134f
 local MailButton = require(script.MailButton) -- owner 2026-10-21
@@ -60,6 +63,7 @@ local BlessingBadge = require(script.BlessingBadge)
 local BlessingIcon = require(script.BlessingIcon)
 local Minimap = require(script.Minimap)
 local MountButton = require(script.MountButton)
+local Net = require(ReplicatedStorage.Shared.Net)
 local NavBar = require(script.NavBar)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
@@ -90,6 +94,8 @@ export type MenuEntry = {
 	tooltipKey: string,
 	badge: ((scope: Scope) -> Fusion.UsedAs<boolean>)?, -- S59: "!" on the button (skills window)
 	visible: ((use: Fusion.Use) -> boolean)?, -- S97: the button shows only while this is true (nil: always)
+	art: string?, -- owner 2026-12-07: the picture (Logic/UiArt key; nil: UiArt.menu(id))
+	open: (() -> ())?, -- owner 2026-12-07: what a click does (nil: opens the window `id`)
 }
 
 export type Props = {
@@ -402,19 +408,139 @@ local function portrait(scope: Scope): Instance
 	})
 end
 
+-- Owner 2026-12-07 (Logic/HudBar): the bar's model, one per HUD. `pinned` is the account's bar (the click shows at once
+-- and holds until the save comes back), `layout` what stands on the bar now (the pinned views the room holds, in
+-- order), what the "⋯" dropdown lists and whether the "⋯" shows; the room is the bar's on PC and a tablet
+-- (Logic/HudZones.menuSpace: never into the target band, the boss bar or the minimap) and the drawer's cells on a phone.
+type BarLayout = { onBar: { [string]: number }, rows: { string }, more: boolean }
+type BarModel = {
+	entries: { [string]: MenuEntry },
+	pinned: Fusion.Computed<{ string }>,
+	layout: Fusion.Computed<BarLayout>,
+	badges: { [string]: Fusion.UsedAs<boolean> },
+	open: Fusion.Value<boolean>,
+	toggle: (id: string) -> (),
+	activate: (entry: MenuEntry) -> (),
+}
+
+local function barModel(scope: Scope, props: Props): BarModel
+	local entries: { [string]: MenuEntry } = {}
+	local badges: { [string]: Fusion.UsedAs<boolean> } = {}
+	for _, entry in props.Menu do
+		entries[entry.id] = entry
+		if entry.badge then
+			badges[entry.id] = entry.badge(scope)
+		end
+	end
+	local saved = State.Value({ "account", "settings", "hudBar" })
+	local live = scope:Value(nil :: { string }?)
+	scope:Observer(saved):onChange(function()
+		local now = Fusion.peek(live)
+		if now and HudBar.same(now, Fusion.peek(saved)) then
+			live:set(nil)
+		end
+	end)
+	local pinned = scope:Computed(function(use): { string }
+		local now = use(live)
+		return HudBar.pinned(if now then now else use(saved))
+	end)
+	local function shown(use: Fusion.Use, id: string): boolean
+		local entry = entries[id]
+		if not entry then
+			return false
+		end
+		local visible = entry.visible
+		return visible == nil or visible(use)
+	end
+	local layout = scope:Computed(function(use): BarLayout
+		local pins = use(pinned)
+		local shownPins: { string } = {}
+		for _, id in pins do
+			if shown(use, id) then
+				table.insert(shownPins, id)
+			end
+		end
+		local others = 0
+		for _, entry in props.Menu do
+			if not table.find(pins, entry.id) and shown(use, entry.id) then
+				others += 1
+			end
+		end
+		local size: Vector2 = use(Scale.HudSize)
+		local width = if use(PhoneLayout.Compact)
+			then HudBar.width(HudBar.PHONE_SLOTS, Theme.Size.IconButton, Theme.Padding.Small)
+			else HudZones.menuSpace(size.X)
+		local visible, overflow, more = HudBar.fit(shownPins, width, Theme.Size.IconButton, Theme.Padding.Small, others)
+		local onBar: { [string]: number } = {}
+		for i, id in visible do
+			onBar[id] = i
+		end
+		local rows = HudBar.dropdown(overflow, pins, function(id: string): boolean
+			return shown(use, id)
+		end)
+		return { onBar = onBar, rows = rows, more = more }
+	end)
+	local open = scope:Value(false)
+	scope:Observer(layout):onChange(function()
+		if not Fusion.peek(layout).more then
+			open:set(false)
+		end
+	end)
+	local function toggle(id: string)
+		local nextBar = HudBar.toggle(Fusion.peek(pinned), id)
+		live:set(nextBar)
+		Net.Send("SetSetting", "hudBar", nextBar)
+	end
+	local function activate(entry: MenuEntry)
+		open:set(false)
+		local custom = entry.open
+		if custom then
+			custom()
+		else
+			props.OpenWindow(entry.id)
+		end
+	end
+	return {
+		entries = entries,
+		pinned = pinned,
+		layout = layout,
+		badges = badges,
+		open = open,
+		toggle = toggle,
+		activate = activate,
+	}
+end
+
+-- The "!" of the dropdown's rows (the "⋯" shows it while any row has one).
+local function dropdownBadge(scope: Scope, model: BarModel): Fusion.Computed<boolean>
+	return scope:Computed(function(use): boolean
+		for _, id in use(model.layout).rows do
+			local badge = model.badges[id]
+			if badge and use(badge) == true then
+				return true
+			end
+		end
+		return false
+	end)
+end
+
 -- The menu's buttons (one set in the menu over the minimap, W29: another in the phone drawer; `after` runs after a
--- click: the drawer closes).
-local function menuButtons(scope: Scope, props: Props, after: (() -> ())?): { Instance }
+-- click: the drawer closes). Owner 2026-12-07: every view of Logic/HudBar, shown while it stands on the bar, in the
+-- bar's order, then the "⋯"; a right click or a held touch pins or unpins.
+local function menuButtons(scope: Scope, props: Props, model: BarModel, after: (() -> ())?): { Instance }
 	local buttons = {}
-	for index, entry in props.Menu do
+	for _, entry in props.Menu do
+		local action = HudMenu.KEYS[entry.id]
 		table.insert(
 			buttons,
 			IconButton(scope, {
 				Name = entry.id,
-				LayoutOrder = index,
+				LayoutOrder = scope:Computed(function(use): number
+					return use(model.layout).onBar[entry.id] or 0
+				end),
 				Icon = entry.icon,
-				ArtKey = UiArt.menu(entry.id), -- S119
-				Hotkey = if entry.hotkey then Keybinds.Label(scope, `win_{entry.id}`) else nil,
+				ArtKey = entry.art or UiArt.menu(entry.id), -- S119
+				Hotkey = if action then Keybinds.Label(scope, action) else nil,
 				Tooltip = Text.T(scope, entry.tooltipKey),
 				-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
 				Active = if entry.id == "inventory"
@@ -422,10 +548,16 @@ local function menuButtons(scope: Scope, props: Props, after: (() -> ())?): { In
 						return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
 					end)
 					else props.IsOpen(entry.id),
-				Badge = if entry.badge then entry.badge(scope) else nil,
-				Visible = if entry.visible then scope:Computed(entry.visible) else nil,
+				Badge = model.badges[entry.id],
+				Visible = scope:Computed(function(use): boolean
+					return use(model.layout).onBar[entry.id] ~= nil
+				end),
+				OnSecondary = function()
+					model.toggle(entry.id)
+				end,
+				SecondaryHold = HudBar.HOLD,
 				OnClick = function()
-					props.OpenWindow(entry.id)
+					model.activate(entry)
 					if after then
 						after()
 					end
@@ -433,11 +565,205 @@ local function menuButtons(scope: Scope, props: Props, after: (() -> ())?): { In
 			})
 		)
 	end
+	table.insert(
+		buttons,
+		IconButton(scope, {
+			Name = "More",
+			LayoutOrder = #HudBar.VIEWS + 1,
+			Icon = "⋯",
+			Tooltip = Text.T(scope, "hud.bar.more"),
+			Active = model.open,
+			Badge = dropdownBadge(scope, model),
+			Visible = scope:Computed(function(use): boolean
+				return use(model.layout).more
+			end),
+			OnClick = function()
+				local wasOpen = Fusion.peek(model.open)
+				if after then
+					after()
+				end
+				model.open:set(not wasOpen)
+			end,
+		})
+	)
 	return buttons
 end
 
-local function menu(scope: Scope, props: Props): Instance
-	local buttons = menuButtons(scope, props)
+-- Owner 2026-12-07: the "⋯" dropdown: the pinned views without room on the bar, then the unpinned ones (icon, name,
+-- key, "!"); a click opens the view, a right click or a held touch pins or unpins it. Under the bar's right end on PC
+-- and a tablet, left of the drawer's button on a phone; it scrolls where the screen is short.
+local DROPDOWN = table.freeze({ w = 270, row = 40, pad = 6, hint = 26 })
+
+local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Instance
+	local action = HudMenu.KEYS[entry.id]
+	local hovered = scope:Value(false)
+	local pinnedNow = scope:Computed(function(use): boolean
+		return table.find(use(model.pinned), entry.id) ~= nil
+	end)
+	local swallow: (() -> boolean)? = nil
+	local row = scope:New("TextButton")({
+		Name = entry.id,
+		AutoButtonColor = false,
+		Text = "",
+		Size = UDim2.new(1, 0, 0, DROPDOWN.row),
+		BackgroundColor3 = Theme.Iron.Raised,
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(hovered) then 0 else 1
+		end),
+		LayoutOrder = scope:Computed(function(use): number
+			return table.find(use(model.layout).rows, entry.id) or 0
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return table.find(use(model.layout).rows, entry.id) ~= nil
+		end),
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			if swallow and swallow() then
+				return
+			end
+			model.activate(entry)
+		end,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			ArtIcon(scope, {
+				Key = entry.art or UiArt.menu(entry.id),
+				Glyph = entry.icon,
+				GlyphColor = Theme.Iron.Heading,
+				ImageScale = 0.8,
+				Position = UDim2.fromOffset(4, 4),
+				Size = UDim2.fromOffset(DROPDOWN.row - 8, DROPDOWN.row - 8),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
+			}),
+			scope:New("TextLabel")({
+				Name = "Label",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(DROPDOWN.row + 2, 0),
+				Size = UDim2.new(1, -DROPDOWN.row - 70, 1, 0),
+				Text = Text.T(scope, entry.tooltipKey),
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(pinnedNow) then Theme.Brass.Bright else Theme.Iron.Text
+				end),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			scope:New("TextLabel")({
+				Name = "Key",
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -30, 0, 0),
+				Size = UDim2.fromOffset(36, DROPDOWN.row),
+				Text = if action then Keybinds.Label(scope, action) else "",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Right,
+			}),
+			scope:New("TextLabel")({
+				Name = "Badge",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -6, 0.5, 0),
+				Size = UDim2.fromOffset(18, 18),
+				BackgroundColor3 = Theme.Iron.Danger,
+				Text = "!",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.DangerText,
+				Visible = model.badges[entry.id] or false,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			}),
+		},
+	}) :: TextButton
+	swallow = LongPress.bind(scope, row, HudBar.HOLD, function()
+		model.toggle(entry.id)
+	end)
+	return row
+end
+
+local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fusion.UsedAs<boolean>): Instance
+	local rows: { Instance } = {}
+	for _, entry in props.Menu do
+		table.insert(rows, dropdownRow(scope, model, entry))
+	end
+	local compact = PhoneLayout.Compact
+	-- PC and a tablet: under the bar's right end; a phone: left of the drawer's button, top-aligned with it
+	local top = scope:Computed(function(use): number
+		if use(compact) then
+			return use(PhoneLayout.Places).menuToggle.y
+		end
+		return HudStack.MARGIN + Theme.Size.IconButton + Theme.Padding.Small
+	end)
+	local barRight = HudSlots.point(scope, "menuBar", 1, 0)
+	local position = scope:Computed(function(use): UDim2
+		if use(compact) then
+			local place = use(PhoneLayout.Places).menuToggle
+			local xs, xo, ys, yo = PhoneHud.udim(place)
+			return UDim2.new(xs, xo - place.w - Theme.Padding.Small, ys, yo)
+		end
+		local at: UDim2 = use(barRight)
+		return UDim2.fromOffset(at.X.Offset, use(top))
+	end)
+	local height = scope:Computed(function(use): number
+		local size: Vector2 = use(Scale.HudSize)
+		local want = DROPDOWN.hint + #use(model.layout).rows * DROPDOWN.row + 2 * DROPDOWN.pad
+		return math.max(DROPDOWN.row * 2, math.min(want, size.Y - use(top) - HudStack.MARGIN))
+	end)
+	return scope:New("Frame")({
+		Name = "BarDropdown",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = position,
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(DROPDOWN.w, use(height))
+		end),
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = Theme.HudAlpha,
+		ZIndex = 6,
+		Visible = scope:Computed(function(use): boolean
+			return use(model.open) and use(model.layout).more and (use(compact) or use(covered) ~= true)
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+			scope:New("TextLabel")({
+				Name = "Hint",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(DROPDOWN.pad + 4, DROPDOWN.pad),
+				Size = UDim2.new(1, -2 * DROPDOWN.pad - 8, 0, DROPDOWN.hint - 4),
+				Text = Text.T(scope, "hud.bar.hint"),
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			scope:New("ScrollingFrame")({
+				Name = "Rows",
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(DROPDOWN.pad, DROPDOWN.pad + DROPDOWN.hint),
+				Size = UDim2.new(1, -2 * DROPDOWN.pad, 1, -2 * DROPDOWN.pad - DROPDOWN.hint),
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = Theme.Brass.Line,
+				[Children] = {
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
+					rows :: any,
+				},
+			}),
+		},
+	})
+end
+
+local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Instance)
+	local buttons = menuButtons(scope, props, model)
 	-- UI plan phase 2: the buttons step out of sight under an open window (UI/HudCover); their frame keeps its height,
 	-- so the minimap under it never moves
 	local row = scope:New("Frame")({
@@ -458,6 +784,10 @@ local function menu(scope: Scope, props: Props): Instance
 	local covered = HudCover.covered(scope, row)
 	scope:Observer(covered):onBind(function()
 		row.Visible = not Fusion.peek(covered)
+		-- owner 2026-12-07: a window over the bar closes its "⋯" dropdown (a phone's drawer keeps it)
+		if Fusion.peek(covered) and not Fusion.peek(PhoneLayout.Compact) then
+			model.open:set(false)
+		end
 	end)
 	local root = scope:New("Frame")({
 		Name = "Menu",
@@ -507,7 +837,7 @@ local function menu(scope: Scope, props: Props): Instance
 	}) :: Frame
 	-- Studio check 2026-10-31: the PC column starts under the menu's real bottom edge (UI/HudSlots.MenuBottom)
 	HudSlots.SetMenu(scope, root)
-	return root
+	return root, dropdown(scope, props, model, covered)
 end
 
 local function actionBar(scope: Scope, props: Props): Instance
@@ -666,7 +996,7 @@ end
 local DRAWER_PER_ROW = 3
 local DRAWER_EXTRA = 100 -- LayoutOrder of the reward buttons: after the bar's
 
-local function drawer(scope: Scope, props: Props): { Instance }
+local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 	local open = scope:Value(false)
 	local compact = PhoneLayout.Compact
 	scope:Observer(compact):onChange(function()
@@ -677,7 +1007,7 @@ local function drawer(scope: Scope, props: Props): { Instance }
 	local function close()
 		open:set(false)
 	end
-	local cells: { Instance } = menuButtons(scope, props, close)
+	local cells: { Instance } = menuButtons(scope, props, model, close)
 	local login: any = LoginButton(scope, {
 		Status = props.LoginStatus,
 		Badge = props.LoginBadge,
@@ -698,13 +1028,8 @@ local function drawer(scope: Scope, props: Props): { Instance }
 	})
 	season.LayoutOrder = DRAWER_EXTRA + 1
 	table.insert(cells, season)
-	-- the "!" of the drawer's buttons (the ☰'s own covers every tile, the login reward and the season pass among them)
-	local badges: { Fusion.UsedAs<boolean> } = {}
-	for _, entry in props.Menu do
-		if entry.badge then
-			table.insert(badges, entry.badge(scope))
-		end
-	end
+	-- the "!" of the drawer's buttons and of its "⋯" dropdown (owner 2026-12-07: the views on the drawer's bar)
+	local hidden = dropdownBadge(scope, model)
 	local cell = Theme.Size.IconButton
 	local toggle = PhoneHud.PLACES.menuToggle
 	-- package A: the drawer opens left of its button, top-aligned with it (under it, it covered the PvP toggle)
@@ -726,15 +1051,17 @@ local function drawer(scope: Scope, props: Props): { Instance }
 				if use(props.LoginBadge) == true then
 					return true
 				end
-				for _, badge in badges do
-					if use(badge) == true then
+				for id in use(model.layout).onBar do
+					local badge = model.badges[id]
+					if badge and use(badge) == true then
 						return true
 					end
 				end
-				return false
+				return use(hidden)
 			end),
 			Visible = compact,
 			OnClick = function()
+				model.open:set(false)
 				open:set(not Fusion.peek(open))
 			end,
 		}),
@@ -786,6 +1113,9 @@ local function Hud(scope: Scope, props: Props): Instance
 		end)
 	)
 	local walkLabel = WalkPill.label(scope)
+	-- owner 2026-12-07: the HUD bar's pinned views and its "⋯" dropdown (Logic/HudBar)
+	local model = barModel(scope, props)
+	local menuRoot, barDropdown = menu(scope, props, model)
 	local phoneCastLine = scope:Computed(function(use): UDim2
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y + place.h)
@@ -854,8 +1184,9 @@ local function Hud(scope: Scope, props: Props): Instance
 				AimMove = props.AimMove,
 				AimEnd = props.AimEnd,
 			}),
-			menu(scope, props),
-			drawer(scope, props) :: any,
+			menuRoot,
+			drawer(scope, props, model) :: any,
+			barDropdown,
 			actionBar(scope, props),
 			-- S139: the weapon pool's name over the bar for a moment after a weapon change (owner 2026-10-21: over
 			-- the slots' cost plates too)

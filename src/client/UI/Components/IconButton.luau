@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.ArtIcon)
+local LongPress = require(script.Parent.Parent.LongPress)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
@@ -29,6 +30,9 @@ export type Props = {
 	Visible: UsedAs<boolean>?, -- S97: hidden while false (the mounts entry below the mount level)
 	Name: string?,
 	ArtKey: UsedAs<string?>?, -- S119
+	-- owner 2026-12-07 (Logic/HudBar): a right click, or a touch held SecondaryHold seconds, runs this instead of a click
+	OnSecondary: (() -> ())?,
+	SecondaryHold: number?,
 }
 
 local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
@@ -36,6 +40,7 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 	local pressed = scope:Value(false)
 	local size = Theme.Size.IconButton
 	local artShown = ArtIcon.Shown(scope, props.ArtKey)
+	local swallow: (() -> boolean)? = nil
 
 	local button = scope:New("TextButton")({
 		Name = props.Name or "IconButton",
@@ -78,6 +83,9 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 			pressed:set(false)
 		end,
 		[OnEvent("Activated")] = function()
+			if swallow and swallow() then
+				return
+			end
 			Sounds.play("click")
 			if props.OnClick then
 				props.OnClick()
@@ -153,6 +161,10 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 		},
 	})
 
+	local onSecondary = props.OnSecondary
+	if onSecondary then
+		swallow = LongPress.bind(scope, button :: GuiButton, props.SecondaryHold or 0.55, onSecondary)
+	end
 	if props.Tooltip then
 		Tooltip.attach(scope, button :: GuiObject, props.Tooltip)
 	end

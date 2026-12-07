@@ -15956,3 +15956,14 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Kod: `tools/kits/*.json` → `Data/ClassKitPieces` (gen_kits.py), `ClassKits.SWAY` (KNIGHT_F, ORACLE_F i wpisy nowych części), `Cosmetics` 16 strojów + `OUTFIT_KITS`, nazwy PL/EN, wiki przeliczona.
 - Brama miasta: `Logic/TownGen/Structures.luau` (pole przy wewnętrznym wylocie).
 - Kapliczka-portal: `Data/Portals.MODEL_OPENING.common_portal_02` na drzwi steli (pomiar siatki w Studio, podgląd w Edit), `tests/portals.spec`.
+
+## 2026-12-07: pasek HUD z przypinaniem widoków i listą „⋯”
+- Właściciel: więcej ikon w prawym górnym rogu, bez zasłaniania paska bossa / potwora, lista rozwijana na resztę.
+- `Logic/HudBar` (nowy): `VIEWS`, `DEFAULT`, `valid`, `pinned`, `toggle`, `fit`, `dropdown`; `HudZones.menuSpace` i
+  `menuBar` z domyślnego paska (z tabletów zniknęły kolizje menuBar z pasmem celu i paskiem bossa w `hudzones.spec`).
+- Klient: `Hud/init` (model paska, przyciski wszystkich widoków z kolejnością przypięcia, „⋯” z „!”, lista z ikoną, nazwą,
+  klawiszem i „!”, przewijana na niskim ekranie; szuflada telefonu tak samo), `IconButton.OnSecondary`, `UI/LongPress`
+  (PPM i przytrzymanie), `ScreenController.BAR_VIEWS` (kafelki menu i Ustawienia jako widoki paska).
+- Serwer: `SettingsService` „hudBar”; `AccountSchema`/`Types` `hudBar = {}`. Locale `hud.bar.more`, `hud.bar.hint`.
+- Testy: `tests/hudbar.spec.luau` (nowy), `hudzones.spec`, `hudmenu.spec`.
+- **Niedokończone:** nieobejrzane w Studio (lista „⋯” na PC i telefonie, przytrzymanie na dotyku).
