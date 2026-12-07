@@ -1,7 +1,7 @@
 --!strict
 -- Item icon atlases on the client (S35, S52): which sheets (Data/ItemIconSheets) are uploaded and loaded, and the
 -- admin switch between pictures and the old glyphs (/icons art | glyph, not saved). Components draw the atlas only
--- when IconState.Art is true (every code-drawn sheet 1..SVG_SHEETS loaded); otherwise every icon is a glyph. Picture
+-- when IconState.Art is true (some sheet loaded); an icon whose sheet did not load stays a glyph. Picture
 -- sheets (S52, after the code-drawn ones) count one by one: an icon uses its picture once that sheet is loaded and
 -- the code-drawn icon until then (IconState.readyIn).
 
@@ -16,7 +16,7 @@ local scope = Fusion.scoped(Fusion)
 
 local IconState = {}
 
--- The code-drawn sheets loaded (PreloadAsync said Success for each).
+-- At least one sheet loaded (each icon still waits for its own sheets, Logic/ItemIcons.iconOf).
 IconState.Ok = scope:Value(false)
 -- Sheets that loaded, by number (code-drawn and picture sheets).
 IconState.Loaded = scope:Value({} :: { [number]: boolean })
@@ -76,36 +76,61 @@ function IconState.load()
 	end
 	-- Preload ImageLabels, not the id strings: PreloadAsync on a bare "rbxassetid://" string reports Failure for
 	-- images that load fine (checked in Studio for these sheets and public assets); an instance fetches the image.
-	local labels: { Instance } = {}
-	for _, id in ids do
-		local label = Instance.new("ImageLabel")
-		label.Image = id
-		table.insert(labels, label)
-	end
+	-- (owner 2026-12-07, "items lost their pictures": one sheet that failed once used to switch every icon of the
+	-- session to glyphs. Now every sheet counts on its own (Logic/ItemIcons checks each layer's sheet) and a failed
+	-- sheet is tried again a few times.)
 	local loaded: { [number]: boolean } = {}
-	local ok = pcall(function()
-		ContentProvider:PreloadAsync(labels, function(contentId: string, status: Enum.AssetFetchStatus)
-			for n, id in ids do
-				if id == contentId then
-					IconState.Status[n] = status.Name
-					if status == Enum.AssetFetchStatus.Success then
-						loaded[n] = true
-					else
-						warn(`[ItemIcons] sheet {n}: {status.Name}`)
+	local function attempt(wanted: { [number]: string })
+		local labels: { Instance } = {}
+		for _, id in wanted do
+			local label = Instance.new("ImageLabel")
+			label.Image = id
+			table.insert(labels, label)
+		end
+		local ok, err = pcall(function()
+			ContentProvider:PreloadAsync(labels, function(contentId: string, status: Enum.AssetFetchStatus)
+				for n, id in wanted do
+					if id == contentId then
+						IconState.Status[n] = status.Name
+						if status == Enum.AssetFetchStatus.Success then
+							loaded[n] = true
+						end
 					end
 				end
-			end
+			end)
 		end)
-	end)
-	for _, label in labels do
-		label:Destroy()
+		for _, label in labels do
+			label:Destroy()
+		end
+		if not ok then
+			warn(`[ItemIcons] preload: {err}`)
+		end
+		IconState.Loaded:set(table.clone(loaded))
+		IconState.Ok:set(next(loaded) ~= nil)
 	end
-	local base = ok
-	for n = 1, ItemIcons.SVG_SHEETS do
-		base = base and loaded[n] == true
+	local waits = { 0, 4, 12, 30, 90 }
+	for round, delay in waits do
+		local wanted: { [number]: string } = {}
+		for n, id in ids do
+			if not loaded[n] then
+				wanted[n] = id
+			end
+		end
+		if next(wanted) == nil then
+			return
+		end
+		if delay > 0 then
+			task.wait(delay)
+		end
+		attempt(wanted)
+		if round == #waits then
+			for n in wanted do
+				if not loaded[n] then
+					warn(`[ItemIcons] sheet {n}: {IconState.Status[n]}`)
+				end
+			end
+		end
 	end
-	IconState.Loaded:set(if ok then loaded else {})
-	IconState.Ok:set(base)
 end
 
 return IconState

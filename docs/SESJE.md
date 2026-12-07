@@ -15669,3 +15669,15 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `UI/Components/FightTable`, `Util/Format`, `Data/Localization/pl|en`,
   `tests/textcaps|textargs|noticequeue|panelheader|format.spec.luau`, `docs/UI-ZASADY.md`, `DESIGN.md`, `DECYZJE.md`,
   wiki (`docs/PRZEDMIOTY.md`, `wiki/src/data`).
+
+## Poprawki właściciela 2026-12-07 (wątek „Popraw broń w ręce i skiny postaci”)
+- **Ikony przedmiotów:** jeden atlas, który raz się nie wczytał, przełączał wszystkie ikony na glify do końca sesji.
+  `UI/IconState` liczy każdy atlas osobno (ikona czeka na swoje atlasy, `Logic/ItemIcons.iconOf`) i ponawia nieudane
+  (0, 4, 12, 30, 90 s); ostrzeżenie `[ItemIcons] sheet N` dopiero po ostatniej próbie.
+- **Broń w ręce:** chwyt spoczynkowy ręki z bronią (`Data/WeaponLooks.REST_POSES` / `restOf`, `AnimationController`
+  `poseCharacter`): przedramię do przodu, broń jednoręczna uniesiona ok. 40°, dwuręczna wyżej, kostur pionowo w pięści
+  (wcześniej broń sterczała z nadgarstka opuszczonej ręki, a kostur szedł przez przedramię). Wchodzi w 0,3 s po ciosie,
+  nie działa przy wspinaniu, pływaniu, siedzeniu i śmierci. `CosmeticService` po `ApplyDescription` zawsze buduje broń
+  od nowa (opis podmieniał / skalował dłonie i broń zostawała przy starej dłoni).
+- **Pierwsza osoba:** `Controllers/FirstPersonController` pokazuje przedramiona, dłonie i trzymaną broń, gdy kamera
+  jest w głowie (Roblox chowa w FP wszystkie części postaci).

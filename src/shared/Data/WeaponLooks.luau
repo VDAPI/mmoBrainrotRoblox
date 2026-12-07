@@ -518,6 +518,43 @@ WeaponLooks.MOUNTS = {
 	quiver = { y = "+Y", x = "-Z", at = { 0.4, 0.2, 0.75 }, tilt = { 0, 0, -20 } }, -- on the back, strap side in
 } :: { [string]: Mount }
 
+-- Owner 2026-12-07 ("weapons do not stay in the hand"): with the arm hanging in the idle and walk clips a weapon on
+-- the FORWARD mount stuck straight out of the wrist and a staff ran up through the forearm. While nothing else poses
+-- the arm (client AnimationController), a held weapon bends the right arm into a rest grip. Degrees like
+-- AttackMotions poses; a FORWARD weapon's pitch above level is shoulder + elbow + wrist, an UPRIGHT one stands
+-- straight when that sum is 0 (forearm forward, the shaft upright through the fist).
+WeaponLooks.REST_POSES = table.freeze({
+	-- one-handed: forearm forward and down, the blade raised about 40 degrees, held a little away from the hip
+	ready = { rShoulder = { 12, 0, 8 }, rElbow = { 55, 0, 0 }, rWrist = { -27, 0, 0 } },
+	-- two-handed and spears: higher, the weight on the forearm
+	heavy = { rShoulder = { 14, 0, 10 }, rElbow = { 62, 0, 0 }, rWrist = { -24, 0, 0 } },
+	-- staffs: the hand in front of the hip, the shaft upright (tilted back a little)
+	upright = { rShoulder = { 8, 0, 10 }, rElbow = { 82, 0, 0 }, rWrist = { -80, 0, 0 } },
+} :: { [string]: { [string]: { number } } })
+
+local REST_OF: { [string]: string } = {
+	sword2h = "heavy",
+	axe2h = "heavy",
+	hammer2h = "heavy",
+	spear2h = "heavy",
+}
+
+-- Rest grip of a held right-hand weapon type (a key of REST_POSES), or nil (off-hands, the back, unknown types).
+function WeaponLooks.restOf(itemType: string): string?
+	local look = looks[itemType]
+	local mount = WeaponLooks.MOUNTS[itemType]
+	if not look or not mount or look.hand ~= "right" then
+		return nil
+	end
+	if REST_OF[itemType] then
+		return REST_OF[itemType]
+	end
+	if mount.y == "+Y" then
+		return "upright"
+	end
+	return "ready"
+end
+
 -- Turn (degrees about +Y) of every imported mesh: 0 when Studio keeps the axes of the .glb files. If every shield
 -- shows its back and every axe its spike after the import, set 180 (one switch for all models).
 WeaponLooks.IMPORT_YAW = 0

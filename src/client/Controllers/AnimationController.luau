@@ -85,6 +85,7 @@ local LookAnim = require(ReplicatedStorage.Shared.Logic.LookAnim)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MonsterMotions = require(ReplicatedStorage.Shared.Data.MonsterMotions)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
+local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 local MotionFx = require(script.Parent.Parent.Vfx.MotionFx)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
 local Library = require(script.Parent.Parent.Vfx.Library)
@@ -1498,6 +1499,8 @@ local flinches: { [Model]: Flinch } = {}
 local combos: { [Model]: AttackPose.ComboState } = {}
 -- S110 AnimLab: preview models held at a motion time (seconds from the start of their attack / skill).
 local labHeld: { [Model]: number } = {}
+-- 2026-12-07: how far a held weapon's rest grip is blended in (poseCharacter)
+local restWeights: { [Model]: number } = {}
 local labWarned = false
 -- Guard against stacking: the last Transform we wrote and the animation's own value under it.
 local written: { [any]: CFrame } = {}
@@ -1537,6 +1540,7 @@ local function rigOf(model: Model): Rig?
 		skills[model] = nil
 		labHeld[model] = nil
 		combos[model] = nil
+		restWeights[model] = nil
 	end)
 	return created
 end
@@ -1597,7 +1601,43 @@ local function emoteClipOver(play: SkillPlay, clip: CharacterClips.Play, now: nu
 	return track.Length > 0 and track.TimePosition >= track.Length - (play.fadeOut or 0)
 end
 
-local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPose.Pose?)
+-- 2026-12-07: the rest grip of a held weapon (Data/WeaponLooks.REST_POSES) and how far it is blended in (0..1).
+local RestShare = { rShoulder = 0.65, rElbow = 1, rWrist = 1 } :: { [string]: number }
+local REST_BLEND = 0.3 -- seconds to settle into the grip after an attack, a skill or an emote
+local NO_REST_STATES = {
+	[Enum.HumanoidStateType.Climbing] = true,
+	[Enum.HumanoidStateType.Swimming] = true,
+	[Enum.HumanoidStateType.Seated] = true,
+	[Enum.HumanoidStateType.Dead] = true,
+	[Enum.HumanoidStateType.Ragdoll] = true,
+	[Enum.HumanoidStateType.FallingDown] = true,
+}
+
+-- The rest grip a character's held weapon asks for now, or nil.
+local function restPoseOf(model: Model): AttackPose.Pose?
+	local weapon = model:FindFirstChild("VaelthornWeapon")
+	local kind = weapon and weapon:GetAttribute("WeaponType")
+	if type(kind) ~= "string" then
+		return nil
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid and NO_REST_STATES[humanoid:GetState()] then
+		return nil
+	end
+	local name = WeaponLooks.restOf(kind)
+	return if name then WeaponLooks.REST_POSES[name] :: any else nil
+end
+
+local function releaseJoint(ref: JointRef)
+	local motor = ref.motor
+	if written[motor] and motor.Transform == written[motor] then
+		motor.Transform = under[motor] or CFrame.identity
+	end
+	written[motor] = nil
+	under[motor] = nil
+end
+
+local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPose.Pose?, dt: number)
 	-- A skill motion owns its joints; the basic attack the rest of the arms (S28).
 	local skillPose: AttackPose.Pose? = nil
 	local skillWeight = 0
@@ -1675,11 +1715,21 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		end
 	end
 	local busy = pose ~= nil or skillPose ~= nil or attackClip or skillClip
-	if not busy and not flinchPose and not ride then
+	-- 2026-12-07: a held weapon's rest grip while nothing else poses the arm (blended in after a motion ends)
+	local rest = if busy or hold then nil else restPoseOf(model)
+	local restWeight = 0
+	if rest then
+		restWeight = math.min(1, (restWeights[model] or 0) + dt / REST_BLEND)
+		restWeights[model] = restWeight
+	else
+		restWeights[model] = nil
+	end
+	if not busy and not flinchPose and not ride and not rest then
 		release(rig)
 		return
 	end
 	for joint, ref in rig.joints do
+		local fromRest = if rest then rest[joint] else nil
 		local fromSkill = skillPose and skillPose[joint]
 		-- S96: the rider's legs and body lift (a skill dismounts, so the two meet only for a frame)
 		local fromRide = if ride and not fromSkill and table.find(RiderPose.JOINTS, joint) then ride[joint] else nil
@@ -1697,15 +1747,24 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 			own = 1
 		elseif isAttackJoint and pose then
 			own = if joint == "waist" then weight * 0.6 else weight
+		elseif fromRest then
+			a = fromRest
+			own = restWeight * (RestShare[joint] or 1)
 		elseif f then
 			own = 0 -- on top of the default animation (or of a clip)
 		else
+			if rest then
+				releaseJoint(ref) -- a joint the last motion left behind
+			end
 			continue -- not moved by anything now (legs and root outside skill motions; arms under a clip)
 		end
 		if (attackClip or skillClip) and isAttackJoint and not fromSkill and not f then
 			continue -- S113: the clip's track poses these joints
 		end
 		local q = if a then jointTransform(joint, a, ref, rig.r6, skillPose or pose) else CFrame.identity
+		if fromRest and a == fromRest and restWeight < 1 then
+			q = CFrame.identity:Lerp(q, restWeight)
+		end
 		if f then
 			q = jointTransform(joint, f, ref, rig.r6, nil) * q
 		end
@@ -1736,13 +1795,23 @@ local function dropClips(model: Model)
 	end
 end
 
-local function stepCharacters()
+local function stepCharacters(dt: number)
 	local camera = Workspace.CurrentCamera
 	local eye = if camera then camera.CFrame.Position else Vector3.zero
 	local now = os.clock()
 	local active: { [Model]: boolean } = {}
 	for model in attacks do
 		active[model] = true
+	end
+	-- 2026-12-07: characters holding a weapon (the rest grip) and those that just put it away (released once)
+	for model in restWeights do
+		active[model] = true
+	end
+	for _, player in Players:GetPlayers() do
+		local model = player.Character
+		if model and model:FindFirstChild("VaelthornWeapon") and rigOf(model) then
+			active[model] = true
+		end
 	end
 	-- S96: riders (the mount's parent) and riders who just dismounted
 	for mount in mounts do
@@ -1768,6 +1837,7 @@ local function stepCharacters()
 			flinches[model] = nil
 			skills[model] = nil
 			riders[model] = nil
+			restWeights[model] = nil
 		elseif
 			model:GetAttribute("VaelthornPreview") ~= true and (root.Position - eye).Magnitude > Config.EffectRadius
 		then
@@ -1776,6 +1846,7 @@ local function stepCharacters()
 			flinches[model] = nil
 			skills[model] = nil
 			riders[model] = nil
+			restWeights[model] = nil
 			release(rig)
 		else
 			local ride = riderPose(model)
@@ -1784,7 +1855,7 @@ local function stepCharacters()
 			else
 				riders[model] = nil
 			end
-			poseCharacter(model, rig, now, ride)
+			poseCharacter(model, rig, now, ride, dt)
 		end
 	end
 end
@@ -2233,7 +2304,7 @@ function AnimationController.Start()
 	RunService.PreSimulation:Connect(function(dt: number)
 		step(dt)
 		stepMounts(dt)
-		stepCharacters()
+		stepCharacters(dt)
 	end)
 	RunService.PreRender:Connect(renderStep)
 	-- S96: mounts arrive with their rider (one frame lets the attributes settle)

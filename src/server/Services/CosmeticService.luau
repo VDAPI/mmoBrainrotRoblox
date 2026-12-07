@@ -294,16 +294,12 @@ local function refreshNow(player: Player)
 			if riding then
 				mounts.Ride(player, true)
 			end
-			-- D4: the held models (main hand and off hand) again when the description took them
+			-- D4: the held models (main hand and off hand) again after the description. 2026-12-07: always, not only
+			-- when it took them: a description that swaps or rescales the hands leaves the old weld on a hand that is
+			-- gone or a grip measured on the old hand, and the weapon hangs beside the fist.
 			local char = PlayerStateService.GetCharacter(player)
 			local equipment = if char then char.equipment :: any else nil
-			if
-				equipment
-				and (
-					(equipment.weapon and not model:FindFirstChild("VaelthornWeapon", true))
-					or (equipment.offhand and not model:FindFirstChild("VaelthornOffhand", true))
-				)
-			then
+			if equipment and (equipment.weapon or equipment.offhand) then
 				equipmentService().RefreshHeld(player)
 			end
 		end
