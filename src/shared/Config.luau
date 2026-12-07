@@ -739,8 +739,8 @@ local Config = {
 			shakeRange = 40,
 			othersShake = 0.5,
 			ownFloor = 0.6,
-			lightTime = 0.24,
-			lightBrightness = 4,
+			lightTime = 0.34, -- owner 2026-12-07: lights carry the skills (was 0.24 s, 4)
+			lightBrightness = 6,
 			-- owner 2026-11-10 (DECYZJE: fewer particles on lower graphics, on a phone and for other players; in group
 			-- fights on a phone the juice took the shared pools, so skill pieces, hit sparks and boss breaths were
 			-- dropped): a juice layer takes an emitter, a beam or ground image, or a light only while `reserve` x the

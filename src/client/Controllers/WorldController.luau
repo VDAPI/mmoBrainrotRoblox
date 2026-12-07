@@ -39,6 +39,7 @@ local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
+local Textures = require(script.Parent.Parent.Vfx.Textures)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
@@ -618,6 +619,57 @@ local function retryPortal(model: Model)
 	)
 end
 
+-- Owner 2026-12-07 ("światła / partikle najważniejsze"): a portal lights its arch and the ground in its core's colour,
+-- breathing slowly, and mist curls out over its threshold (Data/Portals.LOOK glow / mist); none on low quality.
+local function portalGlow(model: Model, anchor: BasePart)
+	if State.Get({ "account", "settings", "quality" }) == "low" or anchor:FindFirstChild("VaelthornPortalGlow") then
+		return
+	end
+	local core = model:FindFirstChild("Core", true)
+	local color = if core and core:IsA("BasePart") then core.Color else Color3.fromHex(Portals.LOOK.core.color)
+	local g, m = Portals.LOOK.glow, Portals.LOOK.mist
+	local light = Instance.new("PointLight")
+	light.Name = "VaelthornPortalGlow"
+	light.Color = color
+	light.Range = g.range
+	light.Brightness = g.brightness
+	light.Shadows = false
+	light.Parent = anchor
+	TweenService:Create(
+		light,
+		TweenInfo.new(g.seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+		{ Brightness = g.peak }
+	):Play()
+	local at = Instance.new("Attachment")
+	at.Name = "VaelthornPortalMist"
+	at.Position = Vector3.new(0, -anchor.Size.Y / 2 + 0.5, 0)
+	at.Parent = anchor
+	local mist = Instance.new("ParticleEmitter")
+	mist.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.3))
+	mist.LightEmission = 0.4
+	mist.LightInfluence = 0.3
+	mist.Rate = m.rate
+	mist.Lifetime = NumberRange.new(m.life[1], m.life[2])
+	mist.Size = NumberSequence.new(m.size[1], m.size[2])
+	mist.Speed = NumberRange.new(m.rise * 0.5, m.rise)
+	mist.SpreadAngle = Vector2.new(70, 70)
+	mist.EmissionDirection = Enum.NormalId.Top
+	mist.Acceleration = Vector3.new(0, 0.1, 0)
+	mist.Drag = 0.8
+	mist.Rotation = NumberRange.new(0, 360)
+	mist.RotSpeed = NumberRange.new(-12, 12)
+	mist.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.3, m.t),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	if Textures.particle(mist, "smoke") then
+		mist.Parent = at
+	else
+		mist:Destroy()
+	end
+end
+
 decoratePortal = function(instance: Instance)
 	if not instance:IsA("Model") then
 		return
@@ -652,6 +704,7 @@ decoratePortal = function(instance: Instance)
 			elseif target.zone == "yellow" then Theme.ZoneText.Yellow
 			else Theme.ZoneText.Green
 	)
+	portalGlow(model, anchor)
 	local gui, title, sub = label.gui, label.title, label.sub
 	local prompt = Instance.new("ProximityPrompt")
 	Keybinds.bindPrompt(prompt, "interact")

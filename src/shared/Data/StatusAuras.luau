@@ -71,6 +71,10 @@ StatusAuras.recheck = 0.5
 -- Seconds of the fade in and the fade out.
 StatusAuras.fadeIn = 0.35
 StatusAuras.fadeOut = 0.4
+-- Owner 2026-12-07 ("światła / partikle najważniejsze"): every aura's light this much brighter and wider than its
+-- style's own numbers.
+StatusAuras.lightGain = 1.6
+StatusAuras.lightReach = 1.3
 
 StatusAuras.styles = table.freeze({
 	-- the Warrior's war cry, bloodlust, carnage (WkFx: flames, a red rune, a heartbeat light)

@@ -275,7 +275,7 @@ function StatusAura.start(model: Model, styleName: string, color: Color3, simple
 		lightAnchor = Pool.part("Block", WHITE, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
 		local l = Instance.new("PointLight")
 		l.Color = paint
-		l.Range = lightDef.range * math.sqrt(scale)
+		l.Range = lightDef.range * StatusAuras.lightReach * math.sqrt(scale)
 		l.Brightness = 0
 		l.Shadows = false
 		l.Parent = lightAnchor
@@ -375,7 +375,7 @@ function StatusAura.start(model: Model, styleName: string, color: Color3, simple
 			elseif lightDef.beat == "flicker" then
 				beat = 0.6 + 0.4 * rng:NextNumber()
 			end
-			l.Brightness = lightDef.brightness * beat * alpha
+			l.Brightness = lightDef.brightness * StatusAuras.lightGain * beat * alpha
 		end
 		if crackle and alpha > 0.5 and now >= nextArc then
 			nextArc = now + crackle.every * (0.6 + 0.8 * rng:NextNumber())

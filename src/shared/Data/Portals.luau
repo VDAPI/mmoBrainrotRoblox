@@ -266,6 +266,11 @@ local LOOK = table.freeze({
 	thick = 0.08,
 	swirl = table.freeze({ share = 0.95, life = 3, rate = 1, spin = { 20, 45 }, color = "#C9B8FF" }), -- of core width
 	sparkle = table.freeze({ speed = { 0.2, 0.6 }, life = { 0.8, 1.4 }, size = 0.3, rate = 14 }),
+	-- owner 2026-12-07 ("światła / partikle najważniejsze"): on the client a portal glows on its surroundings (a light
+	-- in the core's colour breathing between `brightness` and `peak` every `seconds`, no shadows, none on low quality)
+	-- and mist curls out over the threshold (`mist`: rate, life, size start / end, rise studs/s, transparency)
+	glow = table.freeze({ range = 20, brightness = 1.4, peak = 2.4, seconds = 2.2 }),
+	mist = table.freeze({ rate = 3, life = { 3, 4.5 }, size = { 2.5, 6 }, rise = 0.6, t = 0.72 }),
 	-- W31 (Studio review: the light purple was lost on pale ice and snow): on the Frost Peaks and in their caves a
 	-- deeper violet, less see-through
 	deep = table.freeze({
