@@ -50,9 +50,10 @@ CharacterLife.stance = table.freeze({
 	breathHz = 0.9,
 })
 
--- Head: the local character looks where the camera looks, up to `yaw` / `pitch` degrees, `share` of the way, smoothed
--- at `rate`; turned away more than `back` degrees it eases back to the front.
-CharacterLife.head = table.freeze({ yaw = 55, pitch = 25, share = 0.6, rate = 6, back = 120 })
+-- Head: the local character turns its head where the camera looks, up to `yaw` degrees, `share` of the way, smoothed
+-- at `rate`; turned away more than `back` degrees it eases back to the front. `pitch` 0: the third-person camera
+-- looks down at the character, so following its pitch bowed every head (seen in Play 2026-12-07).
+CharacterLife.head = table.freeze({ yaw = 55, pitch = 0, share = 0.6, rate = 6, back = 120 })
 
 -- The stance family of a held weapon type (the main hand's VaelthornWeapon; nil = unarmed).
 CharacterLife.FAMILY = table.freeze({
