@@ -606,6 +606,24 @@ local Config = {
 	-- on foot, at most 2x: riding and sprinting players are caught up by teleport) and `speedLead`; the server loop
 	-- ticks every `tick` seconds; companion lines at most every `lineGap` seconds; a leading companion aims
 	-- `lookAhead` studs ahead along its route; a following one recomputes its path at most every `pathEvery` seconds.
+	-- Owner 2026-12-07 ("animations are boring"): capes, tabards, stoles and cords of the Blender class kits swing with
+	-- the character (Logic/ClothSway, Controllers/ClothController; pieces in Data/ClassKits.SWAY). Angles in radians:
+	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
+	-- front, `roll` at full side speed, `flutter` the idle wave at `flutterHz`, `stiffness` = spring per second;
+	-- characters further than `radius` studs from the camera stay still, at most `budget` characters per frame.
+	Cloth = {
+		pitch = 0.6,
+		runSpeed = 18,
+		fall = 0.7,
+		fallSpeed = 45,
+		front = 0.35,
+		roll = 0.16,
+		flutter = 0.05,
+		flutterHz = 2.1,
+		stiffness = 7,
+		radius = 90,
+		budget = 24,
+	},
 	Companion = {
 		followDist = 6,
 		walkFrom = 10,

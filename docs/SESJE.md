@@ -15814,3 +15814,10 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   jak dotąd. Bez modelu zostaje wygląd z `Logic/Anatomy`.
 - **Pliki:** `Data/PetModels`, `Logic/PetMesh`, `Util/CosmeticLook`, `tools/balance_reasons.luau`, `tests/petmesh.spec.luau`.
 - **Niedokończone:** import siedmiu GLB w Studio (właściciel).
+## Poprawki właściciela 2026-12-07 (ruch peleryn i tkanin)
+- Peleryna Wojownika, tabardy i szarfa Maga, stuła, sznury i kaptur Kapłana oraz poły kurtki Łowcy wiszą na zawiasie
+  (`Data/ClassKits.SWAY`, `Weld` z tagiem `VaelthornCloth`) i ruszają się: odchylają do tyłu w biegu, unoszą przy
+  spadaniu, zostają w tyle przy ruchu w bok, a w miejscu falują lekko. Liczy `Logic/ClothSway` (wartości
+  `Config.Cloth`), stosuje `Controllers/ClothController` u każdego klienta dla postaci do 90 studów (najwyżej 24).
+- **Pliki:** `Data/ClassKits`, `Logic/ClothSway`, `Controllers/ClothController`, `Util/AvatarBuild`, `Config`,
+  `tests/clothsway.spec.luau`.

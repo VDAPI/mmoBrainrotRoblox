@@ -52,6 +52,42 @@ ClassKits.REST = table.freeze({
 	RightFoot = { at = { 0.5, -3.3, 0 }, size = { 1, 0.3, 1 } },
 } :: { [string]: { at: { number }, size: { number } } })
 
+-- Pieces that swing with the character's motion (Controllers/ClothController, Logic/ClothSway): the hinge in the kit's
+-- frame (studs from the root, like REST), `back` = hangs behind the body (swings out backwards when running), `front` =
+-- hangs in front (pushed back gently), `amp` scales the swing. Pieces of one panel share one hinge.
+export type Sway = { hinge: { number }, side: string, amp: number }
+local function sway(hinge: { number }, side: string, amp: number): Sway
+	return { hinge = hinge, side = side, amp = amp }
+end
+local CAPE = sway({ 0, 1.28, 0.76 }, "back", 1)
+local TABARD_F = sway({ 0, -0.55, -0.89 }, "front", 0.8)
+local TABARD_B = sway({ 0, -0.55, 0.89 }, "back", 0.8)
+local STOLE_R = sway({ 0.38, -0.4, -0.75 }, "front", 0.7)
+local STOLE_L = sway({ -0.38, -0.4, -0.75 }, "front", 0.7)
+local CORD = sway({ 0.57, -0.6, -0.72 }, "front", 1)
+ClassKits.SWAY = table.freeze({
+	w_cape = CAPE,
+	w_cape_hem = CAPE,
+	m_tabard_f = TABARD_F,
+	m_tabard_f_hem = TABARD_F,
+	m_tabard_f_gem = TABARD_F,
+	m_tabard_b = TABARD_B,
+	m_tabard_b_hem = TABARD_B,
+	m_tabard_b_gem = TABARD_B,
+	m_sash_tail = sway({ 0.35, -0.6, -0.74 }, "front", 1),
+	c_stole_lo_R = STOLE_R,
+	c_stole_end_R = STOLE_R,
+	c_stole_sun_R = STOLE_R,
+	c_stole_lo_L = STOLE_L,
+	c_stole_end_L = STOLE_L,
+	c_stole_sun_L = STOLE_L,
+	c_cord1 = CORD,
+	c_cord2 = CORD,
+	c_hood_back = sway({ 0, 1.55, 0.74 }, "back", 0.35),
+	h_skirt_f = sway({ 0, -0.3, -0.67 }, "front", 0.5),
+	h_skirt_b = sway({ 0, -0.3, 0.67 }, "back", 0.6),
+} :: { [string]: Sway })
+
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
 
 return table.freeze(ClassKits)

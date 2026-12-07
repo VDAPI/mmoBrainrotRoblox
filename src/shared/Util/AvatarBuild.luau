@@ -8,6 +8,7 @@
 -- while the model's attribute LureCape is true.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 
 local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
@@ -32,6 +33,7 @@ local HIDDEN = "VaelthornHiddenClothes"
 local COLOR_ATTRIBUTE = "VaelthornColor"
 local ASSET_ATTRIBUTE = "VaelthornClassLook" -- an owner's accessory put on through Humanoid:AddAccessory
 local OUTFIT_CAPE = "OutfitCape"
+local CLOTH_TAG = "VaelthornCloth" -- owner 2026-12-07: swinging kit pieces (Controllers/ClothController)
 local LURE_ATTRIBUTE = "LureCape"
 local QUIVER_GARMENTS = { quiver_back = true, ember_arrows = true }
 -- W10: the face accessories of the dynamic heads by name (description: Eyebrows / Lashes, loaded asset: Brows / Lashes)
@@ -1133,6 +1135,7 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 			continue
 		end
 		local piece = ClassKit.piece(kit, item.Name)
+		local swing = ClassKits.SWAY[(string.gsub(item.Name, "%.%d+$", ""))]
 		local rest = piece and ClassKits.REST[piece.attach]
 		local to = piece and ctx.part(piece.attach)
 		if not piece or not rest or not to then
@@ -1170,7 +1173,23 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }): bo
 			item.Name = OUTFIT_CAPE -- S122: the lure's cape hides an outfit's cape
 		end
 		item.Parent = ctx.folder
-		weld(item, to, CFrame.new(offset.Position * grow) * offset.Rotation)
+		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
+		if swing then
+			-- owner 2026-12-07: a hanging piece swings around its hinge (Controllers/ClothController moves C0)
+			item.CFrame = to.CFrame * seat
+			local joint = Instance.new("Weld")
+			joint.Name = "ClothSway"
+			joint.Part0 = to
+			joint.Part1 = item
+			joint.C0 = seat
+			joint:SetAttribute("Hinge", (vec(swing.hinge) - vec(rest.at)) * grow)
+			joint:SetAttribute("Side", swing.side)
+			joint:SetAttribute("Amp", swing.amp)
+			joint.Parent = item
+			CollectionService:AddTag(joint, CLOTH_TAG)
+		else
+			weld(item, to, seat)
+		end
 		placed += 1
 	end
 	clone:Destroy()
