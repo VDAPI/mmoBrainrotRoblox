@@ -520,9 +520,16 @@ local shape: Types.Shape = {
 		{ lobes = { { x = 24, z = 384, rx = 32, rz = 24, rot = 0 } }, ice = 25, depth = 10, ragged = 4, shore = 8 },
 	},
 	glaciers = {
-		-- the little glacier the Ice Brook flows from (north-west corner)
+		-- the little glacier the Ice Brook flows from: it fills the north-western valley from the cirque wall at its head
 		{
-			pts = { { -700, -880, 70, 42 }, { -672, -780, 56, 28 }, { -646, -712, 42, 20 } },
+			pts = {
+				{ -716, -1012, 60, 47 },
+				{ -710, -950, 66, 45 },
+				{ -700, -880, 70, 42 },
+				{ -672, -780, 56, 28 },
+				{ -646, -712, 42, 20 },
+			},
+			underRim = true,
 			bulge = 4,
 			side = 10,
 			front = 8,
@@ -553,7 +560,7 @@ local shape: Types.Shape = {
 			moraine = 4,
 			moraineW = 14,
 		},
-	},
+	} :: { Types.Glacier },
 	crevasses = {
 		{ points = { 770, -112, 800, -82, 836, -92 }, width = 10, depth = 10 },
 		{ points = { 770, 104, 804, 82, 842, 92 }, width = 10, depth = 10 },

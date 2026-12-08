@@ -16027,3 +16027,5 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: kuźnia z Blendera
 - `Data/Kit` (`prop:anvil`, `prop:quenchTub`, `prop:grindstone`), `TownGen/Specials` (forge), `tools/kit/build_props.py` (`staves`, 3 modele, kolor wody). Pliki: `Downloads\do_wgrania\DO_IMPORTU_10`, `INSTRUKCJA_10.txt`.
+## 2026-12-08: przegląd brzegów regionów w Play, lodowiec w dolinie
+- Obejrzane w Play: wąwozy portali, Czarny Ząb i jar do Popielisk (Mroczny Bór), kaniony szczelinowe, Kowadło i wydmy (Popieliska), przełęcze ze Strażnikiem i dolina lodowca (Mroźne Szczyty). Poprawione: `Logic/RegionTerrain` (`glacierAt` z `lift`, `underRim`, `VALLEY_FADE`), `Data/Terrain/Types` (`Glacier.underRim`), `Data/Terrain/frostpeak` (lodowiec od kotła).

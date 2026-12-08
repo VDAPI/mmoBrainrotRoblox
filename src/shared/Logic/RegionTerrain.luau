@@ -305,6 +305,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 	local LAKE = shape.lakeLevel
 	local VALLEY = if shape.valley then shape.valley.slope else 0.17
 	local VALLEY_REACH = if shape.valley then shape.valley.reach else 50
+	-- the valley slope eases back into the ground over the last studs of its reach (higher ground there is not cut
+	-- off at the edge of the stream index's cells: a straight step across a glacier, 2026-12-08)
+	local VALLEY_FADE = math.min(20, VALLEY_REACH / 2)
 
 	-- Roads
 	local ROADS = areas.roads
@@ -996,8 +999,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 		return best, fi
 	end
 
-	-- Glacier ice over the ground `g`: surface (nil off the ice) and the moraine height added there.
-	local function glacierAt(x: number, z: number, g: number): (number?, number)
+	-- Glacier ice over the ground `g`: surface (nil off the ice) and the moraine height added there. `lift` (the free
+	-- edge's mountains) is added to the result later: a glacier `underRim` keeps its own surface, buried where the
+	-- mountains rise over it.
+	local function glacierAt(x: number, z: number, g: number, lift: number): (number?, number)
 		local surface: number? = nil
 		local moraine = 0
 		for gi, gl in glaciers do
@@ -1037,6 +1042,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				end
 				if ice and over > 0 then
 					ice = if over < src.front then lerp(ice :: number, g, smoothstep(over / src.front)) else nil
+				end
+				if ice and src.underRim then
+					ice -= lift
 				end
 				if ice and ice > g + 0.4 and (surface == nil or ice > surface :: number) then
 					surface = ice
@@ -1182,9 +1190,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				end
 			end
 		end
+		-- the free edge's mountains (Logic/MapRim): added last, so the ice and the lakes rise with them
+		local lift = if RIM then RIM.liftAt(x, z, rimAt(x, z)) else 0
 		-- S47: glacier ice over the ground, moraines beside it, frozen lakes (flat ice, ice holes), crevasses
 		if #GLACIERS > 0 then
-			local ice, moraine = glacierAt(x, z, h)
+			local ice, moraine = glacierAt(x, z, h, lift)
 			if ice then
 				h = ice
 				lastGlacier = true
@@ -1228,10 +1238,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				h -= CRACKS[ci].depth * (1 - smoothstep(math.max(cd, 0) / 3))
 			end
 		end
-		if RIM then
-			h += RIM.liftAt(x, z, rimAt(x, z))
-		end
-		return h
+		return h + lift
 	end
 
 	for i, dl in DRYLAKES do
@@ -1691,7 +1698,14 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				end
 			else
 				local over = sd - shalf
-				local target = if inGorge or stream.centreOnly then math.huge else sw + 0.2 + over * VALLEY
+				local target = if inGorge
+						or stream.centreOnly
+						or over >= VALLEY_REACH
+					then math.huge
+					else sw + 0.2 + over * VALLEY
+				if over > VALLEY_REACH - VALLEY_FADE and target < h then
+					target = lerp(target, h, smoothstep((over - VALLEY_REACH + VALLEY_FADE) / VALLEY_FADE))
+				end
 				if over < stream.bank then
 					target = math.min(target, lerp(sw + 0.2, h, smoothstep(over / stream.bank)))
 				end

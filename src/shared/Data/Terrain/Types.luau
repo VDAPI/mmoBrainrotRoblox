@@ -328,6 +328,7 @@ export type Glacier = {
 	seracReach: number?,
 	moraine: number?,
 	moraineW: number?,
+	underRim: boolean?, -- the free edge's mountains (Logic/MapRim) rise over the ice instead of lifting it with them
 }
 
 -- Crevasse along points { x1, z1, ... }: `width` studs (8-16), `depth` studs (<= 14) with a flat floor; both ends
