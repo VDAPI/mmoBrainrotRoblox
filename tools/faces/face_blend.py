@@ -135,6 +135,8 @@ def markers():
         bpy.ops.mesh.primitive_cube_add(size=size, location=loc)
         ob = bpy.context.active_object
         ob.name = f"face_kit{suffix}"
+        # Import 3D names the MeshPart after the mesh and its Model after the node: both carry the marker's name
+        ob.data.name = ob.name
         out.append(ob)
     return out
 

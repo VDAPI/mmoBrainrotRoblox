@@ -77,6 +77,12 @@ local function fileName(item: Instance): string?
 		if d:IsA("BasePart") then
 			local base = string.gsub(d.Name, "%.%d+$", "")
 			local prefix = string.match(base, "^(.-)__ref$")
+			-- 2026-12-08: a marker whose mesh kept Blender's name ("Cube") sits in a Model named after its node
+			local holder = d.Parent
+			if not prefix and holder and holder ~= item and holder:IsA("Model") then
+				local node = string.gsub(string.gsub(holder.Name, "%.%d+$", ""), "_Node$", "")
+				prefix = string.match(node, "^(.-)__ref$")
+			end
 			if prefix then
 				if string.find(prefix, "_", 1, true) then
 					return prefix -- pet_cat, vein_copper, bush_firebloom

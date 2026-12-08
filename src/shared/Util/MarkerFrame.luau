@@ -24,14 +24,26 @@ function MarkerFrame.isMarker(name: string, markers: Markers): boolean
 	return endsWith(base, markers.ref) or endsWith(base, markers.up) or endsWith(base, markers.fwd)
 end
 
--- The first part under `model` whose name ends with `suffix`.
+-- The first part under `model` whose name ends with `suffix`. Owner 2026-12-08 (face kit import): or the part of a
+-- Model with that name (Import 3D names a node's Model after the node, "<node>_Node" when its mesh has the node's
+-- name, and the MeshPart after the mesh, which Blender may call "Cube").
 function MarkerFrame.find(model: Instance, suffix: string): BasePart?
+	local wrapped: BasePart? = nil
 	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") and endsWith(MarkerFrame.baseName(item.Name), suffix) then
-			return item
+		if item:IsA("BasePart") then
+			if endsWith(MarkerFrame.baseName(item.Name), suffix) then
+				return item
+			end
+			local parent = item.Parent
+			if wrapped == nil and parent and parent ~= model and parent:IsA("Model") then
+				local node = string.gsub(MarkerFrame.baseName(parent.Name), "_Node$", "")
+				if endsWith(node, suffix) then
+					wrapped = item
+				end
+			end
 		end
 	end
-	return nil
+	return wrapped
 end
 
 -- Whether all three markers are under `model`.
