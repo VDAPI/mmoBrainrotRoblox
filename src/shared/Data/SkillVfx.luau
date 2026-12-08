@@ -350,265 +350,229 @@ local SkillVfx: { [string]: Entry } = {
 	}),
 	-- Hunter (S115): the class colour, forest green and brown; arrows with a thin bright streak (trailStreak), sparks,
 	-- dust and feathers; magic light only on Storm Arrow and the marks. Arrows leave the bow in the left hand.
-	-- W06: arrows are wooden shafts with a glowing head and vanes (Vfx/Library), every arrow and bolt hit shows the
-	-- jagged impact star, the woodland skills whirl leaves up (leafBurst), heavy bolts bite the ground (rockBurst)
+	-- Owner 2026-12-08 (skill signatures, Vfx/SgHunter, Data/SgVfxHunter): every skill draws its own wind-up, its
+	-- shot's streak (a release piece riding the arrow's flight) and its blow from textured particles, beams, trails and
+	-- ground images: wind, leaves, feathers, wood splinters; venom bubbles for the poison, iron and debris for the
+	-- crossbow. The arrows (Vfx/Library.projectile, arrowRain, fan), the snares and the falcon stay; the old flashes,
+	-- sparks, rings and the lm pieces of plain parts are gone.
 	aimedShot = e({
 		color = "class",
 		sound = "",
-		glow = { hand = "l", dur = 0.55 },
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "sparks", "dust", "lmStuckArrow", "lmSplinters" },
-		tex = { projectile = "trailStreak", impactFlash = "hitStar" },
-		flash = 1.8,
+		impact = { "sghAimedHit", "sghAimedSplinters" },
+		tex = { projectile = "trailStreak" },
 		size = 0.6,
-		castFx = { "lmCharge" }, -- W30
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmCharge = { count = 3, size = 0.7, reach = 1.4 }, lmMuzzle = { size = 1.2, puff = true } }, -- W30
+		castFx = { "sghAimedDraw" },
+		releaseFx = { "sghAimedRelease" },
+		sg = true,
 	}),
 	doubleShot = e({
 		color = "class",
 		sound = "",
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "sparks", "lmSplinters" },
-		tex = { projectile = "trailStreak", impactFlash = "hitStar" },
-		flash = 1.2,
+		impact = { "sghTwinHit", "sghTwinChips" },
+		tex = { projectile = "trailStreak" },
 		size = 0.4,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmMuzzle = { size = 0.8 }, lmSplinters = { count = 4 } }, -- W30
+		releaseFx = { "sghTwinRelease" },
+		sg = true,
 	}),
 	disengage = e({
 		color = "class",
 		sound = "",
-		impact = { "dash", "impactFlash", "sparks", "leafBurst", "lmAfterimage" },
-		land = { "dust" },
-		tex = { dash = "trailStreak" },
-		sparks = "feather",
-		flash = 1.5,
+		impact = { "sghLeapKick", "sghLeapArc", "sghLeapLand" },
+		sg = true,
 	}),
 	arrowRain = e({
 		color = "class",
 		sound = "",
-		impact = { "arrowRain", "impactFlash", "dust", "leafBurst", "lmRainShadow" },
-		tex = { impactFlash = "hitStar" },
+		impact = { "arrowRain", "sghRainBite", "sghRainShower" },
 		coreDelay = 0.15, -- the first arrows reach the ground (Vfx/Library.projectile, ARROW_FALL)
 		telegraph = "circle",
-		flash = 2,
-		releaseFx = { "lmSkyVolley" }, -- W30
+		releaseFx = { "sghRainLoose" },
+		sg = true,
 	}),
 	venomArrow = e({
 		color = "element",
 		sound = "",
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "cloud", "lmVenomSplash" },
+		impact = { "sghVenomPop", "sghVenomBubbles" },
 		tex = { projectile = "beamPoison" },
-		flash = 1.6,
 		size = 0.6,
-		releaseFx = { "lmMuzzle" }, -- W30
+		releaseFx = { "sghVenomRelease" },
+		sg = true,
 	}),
 	frostTrap = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "snare", "rune", "lmTrapArm" },
-		trigger = { "impactFlash", "ringWave", "sparks", "groundDecal", "lmIceSpikes" },
+		impact = { "snare", "sghFrostArm" },
+		trigger = { "impactFlash", "sghFrostBloom", "sghFrostMist" },
 		tex = { snare = "iceShard" },
-		sparks = "iceShard",
 		flash = 1.5,
 		size = 0.5,
-		lmOpts = { lmIceSpikes = { mode = "cluster", size = 0.8 } }, -- W30
+		sg = true,
 	}),
 	piercingArrow = e({
 		color = "class",
 		sound = "",
-		glow = { hand = "l", dur = 0.4 },
-		impact = { "impactFlash", "lineBeam", "groundDecal", "sparks", "lmShockRings" },
-		tex = { lineBeam = "trailStreak", impactFlash = "hitStar" },
+		impact = { "sghPierceFlash", "sghPierceTear", "sghPierceLeaves" },
 		telegraph = "line",
-		markRadius = 2.5,
-		flash = 2,
 		shake = 0.2,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmMuzzle = { size = 1.3 } }, -- W30
+		castFx = { "sghPierceDraw" },
+		sg = true,
 	}),
 	huntersMark = e({
 		color = "#E2483A",
 		sound = "",
-		impact = { "impactFlash", "pillar", "sparkle", "lmReticle" },
-		pillar = { radius = 0.5, height = 10 },
-		flash = 1.5,
+		impact = { "sghMarkFlash", "sghMarkReticle", "sghMarkMotes" },
 		size = 0.5,
-		lmOpts = { lmReticle = { seconds = 2.5 } }, -- W30
+		sg = true,
 	}),
 	volley = e({
 		color = "class",
 		sound = "",
-		impact = { "fan", "impactFlash", "sparks", "lmGust" },
-		tex = { impactFlash = "hitStar" },
+		impact = { "fan", "sghVolleyBurst", "sghVolleyStreaks", "sghVolleyDust" },
 		coreDelay = 0.12, -- the first arrows reach the cone
 		telegraph = "cone",
-		flash = 1.6,
-		releaseFx = { "lmMuzzle" }, -- W30
+		sg = true,
 	}),
 	camouflage = e({
 		color = "#5F7A4A",
 		sound = "",
-		impact = { "smokePuff", "aura", "leafBurst", "lmAfterimage" },
-		tex = { aura = "smoke" },
-		lmOpts = { lmAfterimage = { count = 1 } }, -- W30
+		impact = { "sghCamoSwirl", "sghCamoSmoke" },
+		castFx = { "sghCamoGather" },
+		sg = true,
 	}),
 	stormArrow = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "l", dur = 0.6 },
-		projectile = "bolt",
+		projectile = "arrow", -- owner 2026-12-08: an arrow wrapped in lightning (sghStormWrap), not a neon bar
 		launch = "l",
-		impact = { "impactFlash", "sparks", "lmForkBolt", "lmArcCrawl" },
+		impact = { "sghStormBlast", "sghStormForks", "sghStormCrackle" },
 		tex = { projectile = "beamLightning" },
-		flash = 2.4,
 		shake = 0.35,
-		castFx = { "lmCharge" }, -- W30
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmCharge = { crackle = true, size = 0.8 }, lmForkBolt = { mode = "sky", width = 0.32, forks = 3 } }, -- W30
+		castFx = { "sghStormCall" },
+		releaseFx = { "sghStormWrap" },
+		sg = true,
 	}),
 	-- S77 (ROZWOJ 11.3-11.5): path skills of the Hunter
 	drawBead = e({
 		color = "#E2483A",
 		sound = "",
-		impact = { "impactFlash", "rune", "sparkle", "lmReticle" },
-		flash = 1.2,
+		impact = { "sghBeadGlint", "sghBeadCross", "sghBeadMotes" },
 		size = 0.5,
-		lmOpts = { lmReticle = { reach = 6, seconds = 1.2 } }, -- W30
+		castFx = { "sghBeadAim" },
+		sg = true,
 	}),
 	heartseeker = e({
 		color = "#E2483A",
 		sound = "",
-		glow = { hand = "l", dur = 1.5 }, -- an aimed cast lasts the event's `ct` instead
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "beam", "sparks", "lmStuckArrow", "lmShockRings" },
-		tex = { projectile = "trailStreak", beam = "trailStreak", impactFlash = "hitStar" },
-		sparks = "darkSpark",
-		flash = 3,
+		impact = { "sghHeartBurst", "sghHeartRing", "sghHeartMotes" },
+		tex = { projectile = "trailStreak" },
 		shake = 0.3,
 		size = 0.8,
-		castFx = { "lmCharge" }, -- W30
-		releaseFx = { "lmSpiral", "lmMuzzle" }, -- W30
-		lmOpts = {
-			lmCharge = { count = 5, reach = 2.2 },
-			lmMuzzle = { size = 1.4 },
-			lmStuckArrow = { size = 1.2, seconds = 1.6 },
-		}, -- W30
+		castFx = { "sghHeartFocus" },
+		releaseFx = { "sghHeartSpiral" },
+		sg = true,
 	}),
 	venomSnare = e({
 		color = "element",
 		sound = "",
 		toss = { from = 0.14, to = 0.14 },
-		impact = { "impactFlash", "snare", "rune", "lmTrapArm" },
-		trigger = { "impactFlash", "cloud", "sparks", "lmVenomSplash" },
+		impact = { "snare", "sghVenomArm" },
+		trigger = { "impactFlash", "sghVenomGeyser", "sghVenomPool" },
 		flash = 1.4,
 		size = 0.5,
+		sg = true,
 	}),
 	snarefield = e({
 		color = "class",
 		sound = "",
 		toss = { from = 0.2, to = 0.4 },
-		impact = { "impactFlash", "snare", "rune", "lmTrapArm" },
-		trigger = { "impactFlash", "groundDecal", "sparks", "leafBurst", "lmSpringJaws" },
+		impact = { "snare", "sghFieldArm" },
+		trigger = { "impactFlash", "sghFieldSnap", "sghFieldDust" },
 		flash = 1.2,
 		size = 0.4,
-		lmOpts = { lmTrapArm = { reach = 2 } }, -- W30
+		sg = true,
 	}),
 	falcon = e({
 		color = "#C8A060",
 		sound = "",
-		impact = { "impactFlash", "falcon", "sparks", "leafBurst", "lmWindRibbons" },
-		sparks = "feather",
-		flash = 1.2,
+		impact = { "falcon", "sghFalconLift", "sghFalconWake" },
+		sparks = "feather", -- the strikes' feathers (VfxController falconStrike)
+		flash = 1.2, -- the strikes' flash
 		size = 0.6,
-		lmOpts = { lmWindRibbons = { feathers = true, height = 6 } }, -- W30
+		castFx = { "sghFalconPerch" },
+		sg = true,
 	}),
 	drive = e({
 		color = "class",
 		sound = "",
 		rim = true,
-		impact = { "arrowRain", "impactFlash", "ringWave", "dust", "lmRainShadow" },
-		tex = { impactFlash = "hitStar" },
+		impact = { "arrowRain", "sghDriveFlashes", "sghDriveWall" },
 		coreDelay = 0.15,
 		telegraph = "circle",
-		flash = 2.4,
 		shake = 0.25,
-		releaseFx = { "lmSkyVolley" }, -- W30
-		lmOpts = { lmSkyVolley = { count = 8 } }, -- W30
+		releaseFx = { "sghDriveLoose" },
+		sg = true,
 	}),
-	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills from the existing pieces: the Bow's in the class colour and the
-	-- wind's pale green, the Crossbow's in iron brown and the poison's green
+	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills: the Bow's in the class colour and the wind's pale green, the
+	-- Crossbow's in iron brown and the poison's green
 	heavyBolt = e({
 		color = "#7A5C3A",
 		sound = "",
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "sparks", "rockBurst", "lmShockRings", "lmSplinters" },
-		tex = { projectile = "trailStreak", impactFlash = "hitStar" },
-		markRadius = 1.5,
-		flash = 2.2,
+		impact = { "sghHeavyThud", "sghHeavyDebris" },
+		tex = { projectile = "trailStreak" },
 		size = 0.7,
 		shake = 0.15,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = {
-			lmMuzzle = { size = 1.4, puff = true },
-			lmShockRings = { count = 3, size = 0.8 },
-			lmSplinters = { metal = true },
-		}, -- W30
+		castFx = { "sghHeavyBrace" },
+		releaseFx = { "sghHeavyRecoil" },
+		sg = true,
 	}),
 	pinningShot = e({
 		color = "class",
 		sound = "",
 		projectile = "arrow",
 		launch = "l",
-		impact = { "impactFlash", "groundDecal", "sparks", "leafBurst", "lmPinRing", "lmStuckArrow" },
-		tex = { projectile = "trailStreak", impactFlash = "hitStar" },
-		markRadius = 1.5,
-		flash = 1.4,
+		impact = { "sghPinFlash", "sghPinStakes", "sghPinBind" },
+		tex = { projectile = "trailStreak" },
 		size = 0.5,
-		releaseFx = { "lmMuzzle" }, -- W30
+		releaseFx = { "sghPinRelease" },
+		sg = true,
 	}),
 	windstep = e({
 		color = "#A8D8C0",
 		sound = "",
-		impact = { "impactFlash", "dash", "smokePuff", "leafBurst", "lmWindRibbons", "lmAfterimage" },
-		land = { "dust" },
-		tex = { dash = "trailStreak" },
-		flash = 1.2,
-		lmOpts = { lmAfterimage = { count = 2 } }, -- W30
+		impact = { "sghWindPush", "sghWindGust", "sghWindTrail" },
+		sg = true,
 	}),
 	netShot = e({
 		color = "#7A5C3A",
 		sound = "",
-		impact = { "impactFlash", "ringWave", "groundDecal", "lmNet" },
-		tex = { impactFlash = "hitStar" },
+		impact = { "sghNetCore", "sghNetMesh", "sghNetLand" },
 		telegraph = "circle",
-		flash = 1.6,
 		shake = 0.1,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmMuzzle = { puff = true } }, -- W30
+		releaseFx = { "sghNetThunk" },
+		sg = true,
 	}),
 	deadlyBolt = e({
 		color = "#5E8C2A",
 		sound = "",
-		glow = { hand = "l", dur = 0.45 },
 		projectile = "arrow",
 		launch = "l",
-		impact = { "burst", "cloud", "sparks", "lmVenomSplash", "lmStuckArrow" },
+		impact = { "sghDeadlyBurst", "sghDeadlySplash", "sghDeadlyFumes" },
 		tex = { projectile = "beamPoison" },
-		sparks = "darkSpark",
-		flash = 2.6,
 		size = 0.7,
 		shake = 0.3,
-		castFx = { "lmCharge" }, -- W30
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmCharge = { count = 3, size = 0.8 }, lmStuckArrow = { bolt = true } }, -- W30
+		castFx = { "sghDeadlyCoat" },
+		releaseFx = { "sghDeadlyRelease" },
+		sg = true,
 	}),
 	-- Mage (S115): the weapon's element (adaptive) or the skill's, arcane violet and blue; energy gathers in the hands or
 	-- at the weapon's tip and the bolt leaves from there
