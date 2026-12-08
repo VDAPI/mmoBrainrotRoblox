@@ -125,6 +125,8 @@ local data: Types.MapAreas = {
 		-- the merchant road: city portal -> Wolf Hills saddle -> stone bridge -> bandit crossroads -> Bear Ravine
 		{
 			points = {
+				-878, -- 2026-12-08: from the city portal at the end of the canyon (Data/Terrain/meadows)
+				0,
 				-790,
 				0,
 				-640,
@@ -204,8 +206,15 @@ local data: Types.MapAreas = {
 				-560,
 				705,
 				-640,
-				722,
-				-695,
+				728,
+				-702,
+				-- 2026-12-08: up the pass to the Duskwood portal (Data/Terrain/meadows)
+				770,
+				-752,
+				806,
+				-800,
+				828,
+				-828,
 			},
 			width = 12,
 			material = "Ground",
@@ -450,6 +459,8 @@ local data: Types.MapAreas = {
 	npcSpots = NPC_SPOTS,
 	questAnchors = QUEST_ANCHORS,
 	sites = SITES,
+	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
+	spawnFrame = 1600,
 	-- S134i: Elite II hideouts, the poachers' camps (Logic/WorldGen/Lairs "poachers"); places picked off roads, water,
 	-- buildings and every area group (no group moved), facing the nearest road. Two, not three: the other open
 	-- Meadows kinds with Elites (wolf, lynx, brown bear) are too strong as an Elite II for the S32 targets (DECYZJE S134i).

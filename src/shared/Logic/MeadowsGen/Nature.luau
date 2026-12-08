@@ -659,7 +659,8 @@ end
 
 -- Ground a tree can stand on: dry, off roads and banks, not on a cliff, not in the quarry pit.
 local function treeGround(x: number, z: number): boolean
-	if math.abs(x) > 790 or math.abs(z) > 790 then
+	-- 2026-12-08: inside the land's edge (Logic/MapRim), off the cliff's foot
+	if not MeadowsTerrain.rim.inside(x, z, 10) then
 		return false
 	end
 	if MeadowsTerrain.roadDistance(x, z) < 4 or MeadowsTerrain.streamDistance(x, z) < 3 then
@@ -707,74 +708,104 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 		end
 		return tile :: Kit.Build
 	end
+	local step = 17
+	-- one candidate of the jittered grid (the draws come in a fixed order, so a pass keeps its trees)
+	local function candidate(rng: Rng.Rng, x: number, z: number)
+		local px = x + rng:float(-0.42, 0.42) * step
+		local pz = z + rng:float(-0.42, 0.42) * step
+		local roll = rng:next()
+		local kindRoll = rng:next()
+		local scaleRoll = rng:next()
+		local theme = MeadowsTerrain.themeAt(px, pz)
+		local rule = RULES[theme] or RULES.meadow
+		-- sparser themes use a coarser grid: skip candidates to match their spacing
+		local thin = (step / rule.spacing) ^ 2
+		local clump = TerrainLayers.fbm(px, pz, 95, 77, 2)
+		local p = (if clump > rule.clump then rule.dense else rule.sparse) * thin
+		if roll < p and clear(avoid, px, pz, 0) and treeGround(px, pz) then
+			local weights = rule.kinds
+			-- willows lean over the water
+			if (theme == "meadow" or theme == "road") and MeadowsTerrain.streamDistance(px, pz) < 14 then
+				weights = { willow = 70, birch = 30 }
+			end
+			local r = Rng.new(math.floor(kindRoll * 1e6) + 1)
+			local kind = pick(r, weights) :: TreeKind
+			local s = 0.85 + scaleRoll * 0.45
+			if kind == "giantOak" then
+				s = 1.25 + scaleRoll * 0.35
+			end
+			local tile = tileFor(px, pz)
+			local y = MeadowsTerrain.height(px, pz)
+			local nest = (kind == "oak" or kind == "giantOak") and theme == "forest" and r:chance(0.1)
+			Nature.tree(tile.bp, kind :: any, px - tile.at.x, y, pz - tile.at.z, s, nest)
+			table.insert(trees, { x = px, z = pz, kind = kind })
+		end
+	end
 	local rng = Rng.new(2604)
 	local half = 800
 	-- big trees on a jittered grid; the grid spacing follows the theme (dense forest closer)
-	local step = 17
 	local x = -half + step / 2
 	while x < half do
 		local z = -half + step / 2
 		while z < half do
-			local px = x + rng:float(-0.42, 0.42) * step
-			local pz = z + rng:float(-0.42, 0.42) * step
-			local roll = rng:next()
-			local kindRoll = rng:next()
-			local scaleRoll = rng:next()
-			local theme = MeadowsTerrain.themeAt(px, pz)
-			local rule = RULES[theme] or RULES.meadow
-			-- sparser themes use a coarser grid: skip candidates to match their spacing
-			local thin = (step / rule.spacing) ^ 2
-			local clump = TerrainLayers.fbm(px, pz, 95, 77, 2)
-			local p = (if clump > rule.clump then rule.dense else rule.sparse) * thin
-			if roll < p and clear(avoid, px, pz, 0) and treeGround(px, pz) then
-				local weights = rule.kinds
-				-- willows lean over the water
-				if (theme == "meadow" or theme == "road") and MeadowsTerrain.streamDistance(px, pz) < 14 then
-					weights = { willow = 70, birch = 30 }
-				end
-				local r = Rng.new(math.floor(kindRoll * 1e6) + 1)
-				local kind = pick(r, weights) :: TreeKind
-				local s = 0.85 + scaleRoll * 0.45
-				if kind == "giantOak" then
-					s = 1.25 + scaleRoll * 0.35
-				end
-				local tile = tileFor(px, pz)
-				local y = MeadowsTerrain.height(px, pz)
-				local nest = (kind == "oak" or kind == "giantOak") and theme == "forest" and r:chance(0.1)
-				Nature.tree(tile.bp, kind :: any, px - tile.at.x, y, pz - tile.at.z, s, nest)
-				table.insert(trees, { x = px, z = pz, kind = kind })
+			candidate(rng, x, z)
+			z += step
+		end
+		x += step
+	end
+	-- 2026-12-08: the land past the old square (Logic/MapRim: the gully, the shelf, the bays), its own draws
+	local outer = Rng.new(2614)
+	local big = MeadowsTerrain.HALF
+	x = -big + step / 2
+	while x < big do
+		local z = -big + step / 2
+		while z < big do
+			if math.abs(x) > half or math.abs(z) > half then
+				candidate(outer, x, z)
 			end
 			z += step
 		end
 		x += step
 	end
 	-- undergrowth: a fixed number of tries per tile, by the theme at each point
+	local function undergrowthTile(rng: Rng.Rng, tx: number, tz: number)
+		local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
+		local theme = MeadowsTerrain.themeAt(cx, cz)
+		local under = UNDER[theme] or UNDER.meadow
+		for _ = 1, under.n do
+			local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
+			local localTheme = MeadowsTerrain.themeAt(px, pz)
+			local spec = UNDER[localTheme] or under
+			local kind = pick(rng, spec.kinds)
+			local wet = kind == "reedbed"
+			local ok = clear(avoid, px, pz, -4)
+			if ok then
+				if wet then
+					-- reeds only on banks and shores, just out of the water
+					local sd, ld = MeadowsTerrain.streamDistance(px, pz), MeadowsTerrain.lakeDistance(px, pz)
+					ok = (sd > -1 and sd < 5) or (ld > -2 and ld < 6) or MeadowsTerrain.marshWeight(px, pz) > 0.5
+					ok = ok and not MeadowsTerrain.isWater(px, pz)
+				else
+					ok = treeGround(px, pz)
+				end
+			end
+			if ok then
+				local tile = tileFor(px, pz)
+				Nature.undergrowth(tile.bp, kind, px - tile.at.x, MeadowsTerrain.height(px, pz), pz - tile.at.z)
+			end
+		end
+	end
 	for tx = -7, 6 do
 		for tz = -7, 6 do
-			local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
-			local theme = MeadowsTerrain.themeAt(cx, cz)
-			local under = UNDER[theme] or UNDER.meadow
-			for _ = 1, under.n do
-				local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
-				local localTheme = MeadowsTerrain.themeAt(px, pz)
-				local spec = UNDER[localTheme] or under
-				local kind = pick(rng, spec.kinds)
-				local wet = kind == "reedbed"
-				local ok = clear(avoid, px, pz, -4)
-				if ok then
-					if wet then
-						-- reeds only on banks and shores, just out of the water
-						local sd, ld = MeadowsTerrain.streamDistance(px, pz), MeadowsTerrain.lakeDistance(px, pz)
-						ok = (sd > -1 and sd < 5) or (ld > -2 and ld < 6) or MeadowsTerrain.marshWeight(px, pz) > 0.5
-						ok = ok and not MeadowsTerrain.isWater(px, pz)
-					else
-						ok = treeGround(px, pz)
-					end
-				end
-				if ok then
-					local tile = tileFor(px, pz)
-					Nature.undergrowth(tile.bp, kind, px - tile.at.x, MeadowsTerrain.height(px, pz), pz - tile.at.z)
-				end
+			undergrowthTile(rng, tx, tz)
+		end
+	end
+	-- 2026-12-08: the tiles past the old square, their own draws
+	local tiles = math.ceil(MeadowsTerrain.HALF / TILE)
+	for tx = -tiles, tiles - 1 do
+		for tz = -tiles, tiles - 1 do
+			if tx < -7 or tx > 6 or tz < -7 or tz > 6 then
+				undergrowthTile(outer, tx, tz)
 			end
 		end
 	end
@@ -804,6 +835,7 @@ function Nature.rocks(): { Kit.Build }
 				and MeadowsTerrain.roadDistance(x, z) > 6
 				and MeadowsTerrain.streamDistance(x, z) > 3
 				and MeadowsTerrain.quarryRadius(x, z) > 1.1
+				and MeadowsTerrain.rim.inside(x, z, 6)
 			then
 				placed[theme] = (placed[theme] or 0) + 1
 				local b = Kit.build(`Rocks_{theme}_{placed[theme]}`, "rocks", x, z, rng:float(0, 360))
@@ -821,6 +853,42 @@ function Nature.rocks(): { Kit.Build }
 				end
 				if theme == "ravine" or theme == "forest" then
 					b.bp:box(size * 0.9, 0.3, size * 0.7, 0, size * 0.62, 0, o(Kit.moss, "fine", { col = false }))
+				end
+				table.insert(out, b)
+			end
+		end
+	end
+	-- 2026-12-08: fallen boulders along the foot of the edge's cliff (Logic/MapRim), mossy under the forest
+	local scree = Rng.new(2615)
+	local big = MeadowsTerrain.HALF
+	local fallen: { { number } } = {}
+	tries = 0
+	while #fallen < 70 and tries < 20000 do
+		tries += 1
+		local x, z = scree:float(-big, big), scree:float(-big, big)
+		local s = MeadowsTerrain.rim.signed(x, z)
+		if s > -16 and s < -3 and clear(avoid, x, z, 6) then
+			local ok = not MeadowsTerrain.isWater(x, z)
+				and MeadowsTerrain.roadDistance(x, z) > 10
+				and MeadowsTerrain.streamDistance(x, z) > 4
+				and MeadowsTerrain.slope(x, z, 3) < 0.9
+			for _, f in fallen do
+				if ok and (f[1] - x) ^ 2 + (f[2] - z) ^ 2 < 40 * 40 then
+					ok = false
+				end
+			end
+			if ok then
+				table.insert(fallen, { x, z })
+				local theme = MeadowsTerrain.themeAt(x, z)
+				local b = Kit.build(`Rocks_edge_{#fallen}`, "rocks", x, z, scree:float(0, 360))
+				local sw = if theme == "ravine" or theme == "forest" then Kit.mossyStone else Kit.stone
+				local size = scree:float(4.5, 9)
+				Kit.rock(b.bp, 0, -0.8, 0, size, sw, "shell")
+				for _ = 1, scree:int(2, 4) do
+					local a = scree:float(0, math.pi * 2)
+					local d = size * scree:float(0.7, 1.5)
+					local lx, lz = math.cos(a) * d, math.sin(a) * d
+					Kit.rock(b.bp, lx, Kit.gy(b, lx, lz) - 0.3, lz, size * scree:float(0.25, 0.5), sw, "detail")
 				end
 				table.insert(out, b)
 			end

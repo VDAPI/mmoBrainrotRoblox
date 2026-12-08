@@ -197,8 +197,9 @@ describe("Meadows generator (S26)", function()
 
 	it("builds every Build on the ground and inside the map", function()
 		for _, b in MeadowsGen.all() do
-			-- (tree tiles are framed on a 128-stud grid, their trees stay inside the map)
-			expect(math.abs(b.at.x) <= 840 and math.abs(b.at.z) <= 840).toBe(true)
+			-- (tree tiles are framed on a 128-stud grid, their trees stay inside the map; 2026-12-08 the free edge)
+			local half = MeadowsTerrain.HALF + 40
+			expect(math.abs(b.at.x) <= half and math.abs(b.at.z) <= half).toBe(true)
 			expect(b.at.y == b.at.y and b.at.y > -24 and b.at.y < 48).toBe(true)
 			expect(#b.bp.pieces > 0).toBe(true)
 		end

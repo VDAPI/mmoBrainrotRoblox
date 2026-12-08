@@ -16005,3 +16005,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: małe rekwizyty z Blendera
 - `Data/Kit` (`prop:bench`, `prop:stoneBench`, `prop:haystack`, `prop:cart`, `prop:woodpile`), `TownGen/Parts` (bench, haystack, cart, woodpile), `MeadowsGen/Dressing` (stoneBench), `tools/kit/build_props.py` (5 nowych modeli `common_*`). Pliki: `Downloads\do_wgrania\DO_IMPORTU_6`, `INSTRUKCJA_6.txt`.
+
+## 2026-12-08: swobodny brzeg Łąk (koniec kwadratu)
+- Nowe: `Logic/MapRim` (kontur, kaniony, podpisana odległość, wzrost brzegu, kontury i ściany), `Build.rimWalls`, `TerrainWriter` opcja `topOf`, `MeadowsTerrain.blockTop`.
+- Zmienione: `Data/Terrain/meadows` (`rim`, portale), `Logic/MeadowsTerrain` (wzrost, materiał gór, `walkable`, `HALF`), `MeadowsGen/Nature` (drzewa i runo także poza starym kwadratem, osobne losowania; głazy u stóp klifu), `Data/Portals`, `Data/Areas/meadows` (drogi do portali, `spawnFrame`), `AreaSpawns` (`spawnFrame`), `Data/Maps` (2016), `Data/Horizons`, `Layouts/meadows` (szkic brzegu na minimapie), testy terenu i generatora, dane wiki.

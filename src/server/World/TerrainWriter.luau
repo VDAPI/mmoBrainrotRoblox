@@ -16,6 +16,9 @@ export type Options = {
 	margin: number, -- terrain continues this far past the map edge
 	yields: boolean?, -- task.wait() between blocks (rebuilds; the world build at start must not yield)
 	pace: (() -> ())?, -- S45: called after every block (a background build yields when its time slice is used)
+	-- 2026-12-08: map-relative y of the top of one block (x0, z0, side), at least `top` (Logic/MapRim: the mountains
+	-- of the edge stand higher than the land, a tall top everywhere would write mostly air)
+	topOf: ((x0: number, z0: number, side: number) -> number)?,
 }
 
 -- Writes the square [-half - margin, half + margin] of a map. `origin` is the map offset (on the 4-stud grid).
@@ -34,13 +37,17 @@ function TerrainWriter.write(
 	local B = TerrainWriter.BLOCK
 	local n = B // VOXEL
 	local bottom = options.bottom
-	local ny = (options.top - bottom) // VOXEL
 	local from = -half - options.margin
 	local to = half + options.margin
 	local count = 0
 	local writing = 0
 	for bx = from, to - 1, B do
 		for bz = from, to - 1, B do
+			local top = options.top
+			if options.topOf then
+				top = math.max(top, options.topOf(bx, bz, B))
+			end
+			local ny = (top - bottom) // VOXEL
 			local block = voxels(bx, bz, n, n, bottom, ny)
 			local mats: { { { Enum.Material } } } = table.create(n)
 			for i = 1, n do

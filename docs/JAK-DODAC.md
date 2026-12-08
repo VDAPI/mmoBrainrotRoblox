@@ -82,6 +82,11 @@
   generator `Logic/<Mapa>Gen` w `Logic/WorldGen`; jaskinia = wpis w `Data/CaveShapes` (obowiązkowy) + ubiór
   `Logic/CaveDress/<Motyw>`. Po zmianie dróg/wody/terenu `python tools/arrivals_apply.py`; zmiana kształtu = świadomie
   `lune run tools/fixture_*.luau`.
+- **Brzeg mapy** (2026-12-08, Łąki): `rim` w `Data/Terrain/<mapa>` (punkty konturu, `canyons` do portali, `calm` przy
+  portalach i jaskiniach, profil podnóża/klifu/szczytów) → `Logic/MapRim`; funkcja wysokości dodaje `rim.lift`, materiał
+  ma gałąź `info.rim > 2`, generatory sadzą tylko gdy `rim.inside`, warstwa mapy stawia `Build.rimWalls(rim.walls())`,
+  zapis terenu z `topOf` (`blockTop`). `Maps.size` = 2 × `HALF`; `spawnFrame` w `Data/Areas` trzyma stare grupy potworów.
+  Podgląd: `lune run tools/regiondump.luau <mapa> m.json 8 builds` + `python tools/regionmap.py m.json m.png --overlay`.
 - **Quest poboczny** (S27): wpis w `Data/Quests/Side.luau` (`side(...)`: giver, turnIn, arc, pages, requires,
   cele `use`/`deliver`/`kill` z `area`…) + teksty `quest.<id>.title/.p1..pN/.progress/.done` (PL i EN); nowy NPC w
   `Data/Npcs` (`townsfolk` / `meadowsfolk`, miejsce w mieście w `Data/Town/npcExtra`); interakcja = kotwica

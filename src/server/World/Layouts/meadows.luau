@@ -2,7 +2,8 @@
 -- Whispering Meadows (1–20, yellow), rebuilt in S26. Everything comes from data and pure generators:
 --   * terrain: Logic/MeadowsTerrain (hills, the Wolf Hills ridge, the Whispering Brook and its forest tributary,
 --     Toad Pond and its marsh, Bear Ravine with the waterfall, the Old Quarry terraces, flattened roads and building
---     places) written by World/TerrainWriter; mountains outside the edge as before (Build.border),
+--     places) written by World/TerrainWriter; 2026-12-08 the cliffs and mountains of the free edge (Logic/MapRim)
+--     are terrain too, with invisible walls along them (Build.rimWalls),
 --   * buildings, camps, bridges, rocks and trees: the "shell" level of every Logic/MeadowsGen Build (the client adds
 --     "detail" and "fine" near the camera, TownDetailController), in Meadows/<tag> folders,
 --   * portals (Data/Portals), cave mouths (Data/Areas), signposts and road lanterns (Prefabs.areaFeatures), gathering
@@ -32,6 +33,12 @@ local log = Log.new("Meadows")
 local AREAS = Areas.byMap.meadows
 
 local function sketch(ctx: Build.Context)
+	-- 2026-12-08: the cliffs and mountains of the edge (Logic/MapRim) as broad bands past it
+	for _, band in { { 50, 100 }, { 140, 100 }, { 230, 100 }, { 320, 100 } } do
+		for _, line in MeadowsTerrain.rim.contour(band[1], 16) do
+			Build.sketchLine(ctx, line, band[2], "ravineWall")
+		end
+	end
 	-- terrain first (drawn under everything by MapSketch's order)
 	local m = TerrainShape.marsh
 	for _, c in { { 0, 0, 0.75 }, { -0.35, 0.3, 0.45 }, { 0.3, -0.25, 0.45 }, { 0.35, 0.35, 0.4 } } do
@@ -85,7 +92,7 @@ end
 
 return function(ctx: Build.Context)
 	local started = os.clock()
-	local half = ctx.map.size.x / 2
+	local half = MeadowsTerrain.HALF
 	-- numbers of this build (admin /meadowsstats)
 	local stats: BuildStats.Stats =
 		{ parts = 0, ms = 0, terrainMs = 0, writeMs = 0, blocks = 0, shellMs = 0, builds = 0, nodes = 0 }
@@ -97,13 +104,14 @@ return function(ctx: Build.Context)
 		bottom = -24,
 		top = 48,
 		margin = 64,
+		topOf = MeadowsTerrain.blockTop,
 	})
 	stats.terrainMs = (os.clock() - t0) * 1000
 	stats.writeMs = writing * 1000
 	stats.blocks = blocks
 	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, os.clock() - t0, writing)
-	-- Mountains past the edge and the invisible boundary (balls over the written margin).
-	Build.border(ctx, Enum.Material.Rock, 55)
+	-- 2026-12-08: the cliffs and mountains of the edge are terrain (Logic/MapRim); invisible walls follow them
+	Build.rimWalls(ctx, MeadowsTerrain.rim.walls())
 	ctx.height = MeadowsTerrain.height
 	ctx.wet = function(x: number, z: number): boolean
 		return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5

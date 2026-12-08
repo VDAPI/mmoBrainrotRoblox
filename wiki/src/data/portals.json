@@ -1,8 +1,8 @@
 {
   "portals": [
-    {"arrive":{"x":270,"z":0},"id":"meadows_city","kind":"portal","map":"meadows","rot":270,"target":"city","x":-770,"z":0},
-    {"id":"meadows_duskwood","kind":"portal","map":"meadows","rot":135,"target":"duskwood","x":730,"z":-720},
-    {"arrive":{"x":690,"z":-690},"id":"duskwood_meadows","kind":"portal","map":"duskwood","rot":270,"target":"meadows","x":-770,"z":0},
+    {"arrive":{"x":270,"z":0},"id":"meadows_city","kind":"portal","map":"meadows","rot":270,"target":"city","x":-890,"z":0},
+    {"id":"meadows_duskwood","kind":"portal","map":"meadows","rot":135,"target":"duskwood","x":842,"z":-842},
+    {"arrive":{"x":808,"z":-808},"id":"duskwood_meadows","kind":"portal","map":"duskwood","rot":270,"target":"meadows","x":-770,"z":0},
     {"arrive":{"x":60,"z":-273},"id":"duskwood_city","kind":"portal","map":"duskwood","rot":270,"target":"city","x":-770,"z":160},
     {"id":"duskwood_ashen","kind":"portal","map":"duskwood","rot":135,"target":"ashen","x":740,"z":-740},
     {"arrive":{"x":690,"z":-690},"id":"ashen_duskwood","kind":"portal","map":"ashen","rot":270,"target":"duskwood","x":-770,"z":0},

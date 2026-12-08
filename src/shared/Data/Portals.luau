@@ -9,6 +9,7 @@ local Areas = require("./Areas")
 local CaveGen = require("../Logic/CaveGen")
 local CavePlan = require("../Logic/CavePlan")
 local Maps = require("./Maps")
+local MeadowsShape = require("./Terrain/meadows")
 local Town = require("./Town")
 
 export type Kind =
@@ -67,9 +68,12 @@ end
 -- W31 (Studio review: the corner arches showed their back to the path and their face to the void past the border):
 -- every arch faces into its map (local -z, the veil's bright side and the painted model's front): the west arches
 -- east (270), the north-east corner arches south-west (135, towards the map's middle and the road coming up to them).
-region("meadows_city", "meadows", "city", -770, 0, 270)
-region("meadows_duskwood", "meadows", "duskwood", 730, -720, 135)
-region("duskwood_meadows", "duskwood", "meadows", -770, 0, 270, { x = 690, z = -690 })
+-- 2026-12-08: the Meadows' portals stand at the end of the city canyon and on top of the Duskwood pass
+-- (Data/Terrain/meadows); who comes from Duskwood lands in the pass, in front of the arch.
+local CITY, DUSK = MeadowsShape.cityPortal, MeadowsShape.duskwoodPortal
+region("meadows_city", "meadows", "city", CITY[1], CITY[2], 270)
+region("meadows_duskwood", "meadows", "duskwood", DUSK[1], DUSK[2], 135)
+region("duskwood_meadows", "duskwood", "meadows", -770, 0, 270, { x = DUSK[1] - 34, z = DUSK[2] + 34 })
 region("duskwood_city", "duskwood", "city", -770, 160, 270)
 region("duskwood_ashen", "duskwood", "ashen", 740, -740, 135)
 region("ashen_duskwood", "ashen", "duskwood", -770, 0, 270, { x = 690, z = -690 })

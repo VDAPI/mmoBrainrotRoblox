@@ -13,6 +13,7 @@
 
 local AreaTypes = require("../Data/Areas/Types")
 local Areas = require("../Data/Areas/meadows")
+local MapRim = require("./MapRim")
 local Portals = require("../Data/Portals")
 local Shape = require("../Data/Terrain/meadows")
 local TerrainLayers = require("./TerrainLayers")
@@ -40,7 +41,10 @@ local CELL = 64
 
 MeadowsTerrain.VOXEL = TerrainLayers.VOXEL
 MeadowsTerrain.LAKE_LEVEL = LAKE
-MeadowsTerrain.HALF = 800 -- half the map size
+-- 2026-12-08: the land ends at a free outline (Logic/MapRim, Data/Terrain/meadows `rim`), no longer a square
+local Rim = MapRim.new(Shape.rim)
+MeadowsTerrain.rim = Rim
+MeadowsTerrain.HALF = math.ceil(Rim.half / 16) * 16 -- half side of the square holding the land
 MeadowsTerrain.MATERIALS = {
 	"Grass",
 	"LeafyGrass",
@@ -281,7 +285,8 @@ local function raw(x: number, z: number): number
 		local target = m.level + m.amp * (fbm(x, z, m.scale, SEED + 9, 2) - 0.5) * 2
 		h = lerp(h, target, mw * m.strength)
 	end
-	return h
+	-- 2026-12-08: foothills, the cliff and the mountains of the map's edge
+	return h + Rim.lift(x, z)
 end
 
 local flatTargets: { number } = {}
@@ -637,6 +642,7 @@ export type Info = {
 	ravine: boolean, -- inside Bear Ravine (floor or walls)
 	quarry: number, -- normalised quarry radius (1 = rim)
 	plunge: number, -- weight of the plunge pool's cut (0: outside it)
+	rim: number, -- signed distance to the land's edge (Logic/MapRim: > 0 in the cliffs and mountains)
 }
 
 -- Height and the column record.
@@ -692,6 +698,7 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 		ravine = rv ~= nil and rv < ravineHalf + RAVINE.wall + 2,
 		quarry = quarryE(x, z),
 		plunge = plunge,
+		rim = Rim.signed(x, z),
 	}
 	return h, info
 end
@@ -741,6 +748,10 @@ MeadowsTerrain.WALKABLE_SLOPE = math.tan(math.rad(32))
 -- Dry ground a monster group or a player can stand on: no water and gentle slope at the point and 4 studs
 -- around it (cliffs of the ravine and the quarry are not walkable).
 function MeadowsTerrain.walkable(x: number, z: number): boolean
+	-- 2026-12-08: never in the cliffs of the edge nor on their foot (Logic/MapRim)
+	if not Rim.inside(x, z, 4) then
+		return false
+	end
 	if MeadowsTerrain.isWater(x, z) then
 		return false
 	end
@@ -829,6 +840,13 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 	if info.road < -0.6 + 1.6 * (n - 0.5) then
 		return "Ground"
 	end
+	-- 2026-12-08: the cliffs and mountains past the edge: rock and slate, grassy ledges and tops, barer higher up
+	if info.rim > 2 then
+		if slope > ROCKY or n > 0.7 - math.min(info.rim, 120) / 400 then
+			return if n > 0.55 then "Slate" else "Rock"
+		end
+		return if n < 0.3 then "LeafyGrass" else "Grass"
+	end
 	if slope > STEEP then
 		return if info.ravine or info.quarry < 1.1 then "Slate" else "Rock"
 	end
@@ -866,6 +884,18 @@ function MeadowsTerrain.material(x: number, z: number): string
 	local h, info = MeadowsTerrain.sample(x, z)
 	local s = MeadowsTerrain.slope(x, z, 2)
 	return MeadowsTerrain.materialAt(x, z, h, s, info)
+end
+
+-- 2026-12-08: map-relative top of a terrain block (World/TerrainWriter `topOf`): the highest ground on a 16-stud grid
+-- over the block (its edges included) and 12 studs of headroom, on the 4-stud grid.
+function MeadowsTerrain.blockTop(x0: number, z0: number, side: number): number
+	local top = -math.huge
+	for i = 0, side, 16 do
+		for k = 0, side, 16 do
+			top = math.max(top, MeadowsTerrain.height(x0 + i, z0 + k))
+		end
+	end
+	return math.ceil((top + 12) / 4) * 4
 end
 
 -- Voxel block for Terrain:WriteVoxels (see TerrainLayers.voxels).

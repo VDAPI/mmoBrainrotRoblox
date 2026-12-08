@@ -488,7 +488,8 @@ map({
 	minLevel = 1,
 	maxLevel = 20,
 	offset = { x = 4000, y = 0, z = 0 },
-	size = { x = 1600, z = 1600 },
+	-- 2026-12-08: the square holding the free edge (Logic/MapRim; tests/maprim.spec: 2 * MeadowsTerrain.HALF)
+	size = { x = 2016, z = 2016 },
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "grass",
 	lighting = LIGHT.meadows,

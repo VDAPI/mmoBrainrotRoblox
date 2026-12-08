@@ -101,6 +101,9 @@ export type MapAreas = {
 	questAnchors: { QuestAnchor }?, -- S26
 	sites: { [string]: Site }?, -- S26: buildings and landmarks of the layout (also terrain flats)
 	lairs: { Lair }?, -- S134i: Elite II hideouts (2-3 a region map)
+	-- 2026-12-08: side of the square the monster groups are rolled in (default the map's size); a map that grew past
+	-- its old square (Logic/MapRim) keeps the old one so its groups, arrivals and contracts stay where they were
+	spawnFrame: number?,
 }
 
 export type Room = { x: number, z: number, r: number, h: number }

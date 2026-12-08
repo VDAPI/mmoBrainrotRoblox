@@ -96,16 +96,17 @@ local Horizons: { [string]: Horizon } = {
 	-- Whispering Meadows (laki.md 1.7 c): north beyond the forest the snowy border peaks (the "lord from the north"),
 	-- north-east the dark wall of the Duskwood, west behind the gate the walls of Vaelthorn, south golden hills; the
 	-- east is closed by the map's own mountains, beyond them higher grey rock.
+	-- 2026-12-08: pushed out ~260 studs past the free edge of the land and its mountains (Logic/MapRim)
 	meadows = {
 		groundY = -2,
-		ground = { 820, 1500 },
+		ground = { 1080, 1760 },
 		groundColor = "#7C8F45",
 		arcs = {
 			{
 				from = 300,
 				to = 395,
 				kind = "peaks",
-				dist = { 1250, 1480 },
+				dist = { 1520, 1760 },
 				height = { 220, 380 },
 				color = "#8A919A",
 				color2 = "#F2F5F7",
@@ -115,7 +116,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 395,
 				to = 440,
 				kind = "pines",
-				dist = { 920, 1120 },
+				dist = { 1160, 1360 },
 				height = { 70, 120 },
 				color = "#1C2C1E",
 				color2 = "#283C26",
@@ -125,7 +126,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 80,
 				to = 165,
 				kind = "rocks",
-				dist = { 1050, 1350 },
+				dist = { 1300, 1600 },
 				height = { 90, 200 },
 				color = "#7E7A72",
 				color2 = "#5A5650",
@@ -135,7 +136,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 165,
 				to = 255,
 				kind = "hills",
-				dist = { 950, 1300 },
+				dist = { 1220, 1540 },
 				height = { 50, 120 },
 				color = "#8E9A48",
 				color2 = "#C8A85A",
@@ -145,7 +146,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 262,
 				to = 292,
 				kind = "walls",
-				dist = { 1000, 1000 },
+				dist = { 1260, 1260 },
 				height = { 34, 34 },
 				color = "#B9AE98",
 				color2 = "#8E8676",
@@ -155,7 +156,7 @@ local Horizons: { [string]: Horizon } = {
 				from = 255,
 				to = 300,
 				kind = "hills",
-				dist = { 1150, 1400 },
+				dist = { 1400, 1660 },
 				height = { 40, 80 },
 				color = "#7F9446",
 				color2 = "#A9A256",
@@ -164,7 +165,7 @@ local Horizons: { [string]: Horizon } = {
 		},
 		-- W12: the castle of Vaelthorn behind the walls (the owner's Tripo model)
 		landmarks = {
-			{ model = "city_castle_01", deg = 277, dist = 1060, height = 110, turn = 90 },
+			{ model = "city_castle_01", deg = 277, dist = 1320, height = 110, turn = 90 },
 		},
 	},
 	-- Duskwood (MAPY.md): dark wooded hills all round under the grey sky, east the red cliffs toward the Ashen Wastes,

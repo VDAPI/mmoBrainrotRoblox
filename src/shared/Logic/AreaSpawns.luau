@@ -175,7 +175,8 @@ end
 function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number }): { Spawner }
 	local spawners: { Spawner } = {}
 	local placed: { { number } } = {}
-	local hx, hz = size.x / 2 - AreaSpawns.EDGE, size.z / 2 - AreaSpawns.EDGE
+	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
+	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
 	local caves: { AreaTypes.Circle } = {}
 	for _, entrance in def.caves do
 		table.insert(caves, { x = entrance.x, z = entrance.z, r = AreaSpawns.CAVE_CLEARANCE })

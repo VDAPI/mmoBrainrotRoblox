@@ -198,6 +198,28 @@ function Build.boundary(ctx: Context)
 	end
 end
 
+-- 2026-12-08: invisible walls along a free edge (Logic/MapRim `walls`: segments { ax, az, bx, bz } on the contour a few
+-- studs into its cliffs), 300 tall like the square's walls, slightly overlapping so no gap opens at a bend.
+function Build.rimWalls(ctx: Context, segments: { { number } })
+	for _, seg in segments do
+		local ax, az, bx, bz = seg[1], seg[2], seg[3], seg[4]
+		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
+		if len < 0.5 then
+			continue
+		end
+		local p = Instance.new("Part")
+		p.Name = "Boundary"
+		p.Anchored = true
+		p.Transparency = 1
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Size = Vector3.new(4, 300, len + 3)
+		local mid = Build.at(ctx, (ax + bx) / 2, 140, (az + bz) / 2)
+		p.CFrame = CFrame.lookAt(mid, mid + Vector3.new(bx - ax, 0, bz - az))
+		p.Parent = ctx.folder
+	end
+end
+
 -- Gameplay markers ---------------------------------------------------------------------------------
 
 -- Zone volume read by ZoneService (smallest containing volume wins).

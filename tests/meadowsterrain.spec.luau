@@ -38,10 +38,25 @@ end
 
 describe("Meadows terrain", function()
 	it("has a finite height everywhere, inside the writer's range", function()
-		for x = -860, 860, 20 do
-			for z = -860, 860, 20 do
+		-- 2026-12-08: the land under 48 (the writer's base top), the mountains of the edge under the block tops
+		local half = MeadowsTerrain.HALF + 64
+		for x = -half, half, 20 do
+			for z = -half, half, 20 do
 				local h = MeadowsTerrain.height(x, z)
-				expect(h == h and h > -24 and h < 48).toBe(true)
+				expect(h == h and h > -24).toBe(true)
+				if MeadowsTerrain.rim.inside(x, z) then
+					expect(h < 48).toBe(true)
+				end
+			end
+		end
+		for bx = -half, half - 64, 64 do
+			for bz = -half, half - 64, 64 do
+				local top = MeadowsTerrain.blockTop(bx, bz, 64)
+				for i = 0, 64, 8 do
+					for k = 0, 64, 8 do
+						expect(MeadowsTerrain.height(bx + i, bz + k) < top - 4).toBe(true)
+					end
+				end
 			end
 		end
 	end)

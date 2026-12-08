@@ -30,8 +30,8 @@ local function site(name: string, r: number, blend: number, y: number?): Flat
 end
 
 local flats: { Flat } = {
-	{ x = -770, z = 0, r = 18, blend = 24 }, -- city portal
-	{ x = 730, z = -720, r = 18, blend = 24 }, -- Duskwood portal
+	{ x = -890, z = 0, r = 18, blend = 24 }, -- city portal (end of the canyon, rim below)
+	{ x = 842, z = -842, r = 18, blend = 24 }, -- Duskwood portal (top of the pass)
 	{ x = 60, z = 735, r = 24, blend = 22 }, -- Smugglers' Hideout
 	{ x = 420, z = -745, r = 24, blend = 22 }, -- Goblin Warren
 	-- Mosshollow Cave (W31, Studio: the bowl's wall stood up to 10 studs in front of the dark hole, a beige slope behind
@@ -59,8 +59,122 @@ for _, s in assert(Areas.npcSpots, "meadows npc spots") do
 	table.insert(flats, { x = s.x, z = s.z, r = 8, blend = 10 })
 end
 
+-- Owner 2026-12-08 ("the maps are square, make them more interesting, portals in canyons or at real cave mouths"):
+-- the land ends at a free outline (Logic/MapRim) instead of the old 1600-stud square. Every site keeps its place;
+-- the north-west corner is cut, the Old Forest runs on into a wooded gully in the north, a rock shelf opens east of
+-- the quarry, the south bulges past the bandit road. The city portal stands at the end of a canyon behind the timber
+-- gate, the Duskwood portal at the top of a pass in the north-east, the Smugglers' Hideout and the Goblin Warren open
+-- at the foot of the cliff.
+local CITY_PORTAL = { -890, 0 }
+local DUSKWOOD_PORTAL = { 842, -842 }
+local rim = {
+	seed = 2612,
+	outline = {
+		-- west (city canyon at z = 0)
+		{ -810, -60 },
+		-- a side valley north of the canyon
+		{ -846, -130 },
+		{ -930, -176 },
+		{ -956, -262 },
+		{ -900, -330 },
+		{ -836, -380 },
+		-- the north-west corner cut
+		{ -792, -470 },
+		{ -700, -600 },
+		{ -560, -722 },
+		{ -420, -800 },
+		-- north: the wooded gully past the Old Forest
+		{ -330, -832 },
+		{ -224, -852 },
+		{ -156, -930 },
+		{ -84, -1006 },
+		{ -8, -958 },
+		{ 40, -864 },
+		{ 160, -846 },
+		{ 280, -822 },
+		-- the Goblin Warren at the cliff foot
+		{ 372, -788 },
+		{ 420, -774 },
+		{ 474, -790 },
+		-- north-east (the Duskwood pass leaves at the corner)
+		{ 560, -816 },
+		{ 650, -822 },
+		{ 742, -800 },
+		{ 800, -742 },
+		-- east and the rock shelf past the quarry
+		{ 834, -660 },
+		{ 842, -540 },
+		{ 852, -420 },
+		{ 884, -310 },
+		{ 960, -228 },
+		{ 990, -124 },
+		{ 952, -30 },
+		{ 872, 30 },
+		{ 846, 150 },
+		{ 850, 270 },
+		{ 850, 420 },
+		{ 852, 560 },
+		{ 846, 700 },
+		-- south-east
+		{ 804, 800 },
+		{ 724, 846 },
+		-- south: the bulge past the bandit road
+		{ 600, 864 },
+		{ 484, 884 },
+		{ 400, 950 },
+		{ 300, 968 },
+		{ 210, 934 },
+		{ 156, 856 },
+		-- the Smugglers' Hideout at the cliff foot
+		{ 104, 778 },
+		{ 60, 768 },
+		{ 16, 780 },
+		-- south-west, round Toad Pond
+		{ -80, 830 },
+		{ -200, 852 },
+		{ -330, 862 },
+		{ -480, 872 },
+		{ -620, 870 },
+		-- the reed lobe west of Toad Pond
+		{ -760, 900 },
+		{ -880, 840 },
+		{ -900, 720 },
+		{ -840, 610 },
+		{ -820, 470 },
+		{ -804, 360 },
+		{ -790, 260 },
+		-- a bay of the cliff south of the canyon
+		{ -776, 170 },
+		{ -800, 90 },
+	},
+	canyons = {
+		-- behind the timber gate (site "gate" at x -736) to the city portal
+		{ half = 15, pts = { { -730, 0 }, { -800, -4 }, { -860, 3 }, { CITY_PORTAL[1] - 14, CITY_PORTAL[2] } } },
+		-- the Duskwood pass
+		{
+			half = 15,
+			pts = { { 716, -686 }, { 760, -740 }, { 800, -792 }, { DUSKWOOD_PORTAL[1] + 10, DUSKWOOD_PORTAL[2] - 10 } },
+		},
+	},
+	calm = {
+		{ CITY_PORTAL[1], CITY_PORTAL[2], 90 },
+		{ DUSKWOOD_PORTAL[1], DUSKWOOD_PORTAL[2], 90 },
+		{ 60, 735, 70 }, -- Smugglers' Hideout
+		{ 420, -745, 70 }, -- Goblin Warren
+	},
+	wobble = { amp = 30, scale = 150 },
+	foot = { band = 42, h = 7 },
+	cliff = { width = 30, h = 28, vary = 10 },
+	peaks = { rise = 0.5, max = 32, amp = 8, scale = 110 },
+	wall = 7,
+}
+
 return table.freeze({
 	seed = 26,
+	-- the edge of the land (Logic/MapRim) and the two portals' places (Data/Portals reads them)
+	rim = rim,
+	cityPortal = CITY_PORTAL,
+	duskwoodPortal = DUSKWOOD_PORTAL,
 	-- Lake and marsh water surface (Toad Pond, the bandits' pond, marsh pools).
 	lakeLevel = -1,
 	lakeDepth = 7,
