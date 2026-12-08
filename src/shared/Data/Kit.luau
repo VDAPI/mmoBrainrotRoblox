@@ -273,6 +273,14 @@ Kit.slots = {
 	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
 	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
 	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
+	-- 2026-12-08: the city cemetery's graves (TownGen/Props): the marker at the back (Roblox -Z), the mound toward +Z
+	["prop:graveStone"] = {
+		fit = "height",
+		size = 3,
+		default = { fixed("common_gravestone_01", 0), fixed("common_gravestone_02", 0) },
+	},
+	["prop:graveStele"] = { fit = "height", size = 3, default = { fixed("common_gravestele_01", 0) } },
+	["prop:graveWood"] = { fit = "height", size = 2.6, default = { fixed("common_gravewood_01", 0) } },
 	["prop:tent"] = { fit = "height", size = 4.75, default = { fixed("common_tent_01", 0) } },
 	-- 2026-10-18, the owner's Tripo models: the Old Tree of the Duskwood (bor.md A2, crown over the forest), the Meadows
 	-- gate, the wayside shrine, the goblin totem, Grimrok's throne and the Moss Cave's mushrooms (cave maps: default)
