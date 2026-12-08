@@ -34,6 +34,7 @@ local Mouths = require("@self/Mouths")
 local Pass = require("@self/Pass")
 local Props = require("@self/Props")
 local Rng = require("./Rng")
+local RimScree = require("./WorldGen/RimScree")
 local Scenery = require("@self/Scenery")
 local Shapes = require("../Data/Terrain")
 local SideCamps = require("@self/SideCamps")
@@ -71,6 +72,10 @@ end
 -- Clearings that come from data: portals, cave mouths, respawn points, the scout, crossings, monster groups.
 local function dataClearings(e: Env.Env)
 	for _, p in { { -770, 0 }, { -770, 160 } } do
+		Env.clear(e, p[1], p[2], 22)
+	end
+	-- 2026-12-08: the arches at the ends of the rim's canyons (Data/Terrain `portals`)
+	for _, p in (SHAPE.portals or {}) :: { [string]: { number } } do
 		Env.clear(e, p[1], p[2], 22)
 	end
 	for _, c in e.areas.caves do
@@ -151,6 +156,7 @@ local function rocks(e: Env.Env, out: { Build })
 		local spec = ROCKS[theme]
 		if
 			spec
+			and e.T.inside(x, z, 6)
 			and (placed[theme] or 0) < spec.n
 			and Env.isClear(e, x, z, 4)
 			and e.T.slope(x, z, 3) < 0.9
@@ -286,6 +292,24 @@ function FrostpeakGen.all(): { Build }
 	end
 	poles(e, out)
 	rocks(e, out)
+	-- 2026-12-08: boulders fallen at the foot of the free edge (Logic/MapRim)
+	for _, b in
+		RimScree.place(e.ctx, e.T :: any, {
+			seed = 4715,
+			count = 70,
+			swatch = function(_theme: string): Kit.Swatch
+				return Props.frostStone
+			end,
+			clear = function(x: number, z: number, r: number): boolean
+				return Env.isClear(e, x, z, r) and Env.safe(e, x, z, 10) and not e.T.glacierAt(x, z)
+			end,
+			placed = function(x: number, z: number, r: number)
+				Env.clear(e, x, z, r)
+			end,
+		})
+	do
+		table.insert(out, b :: any)
+	end
 	-- S108: the side arc NPCs' camps after the rocks (a clearing before them would reshuffle every later rock) and
 	-- before the trees, which keep out of their clearings
 	SideCamps.all(e, out)
@@ -318,6 +342,8 @@ function FrostpeakGen.all(): { Build }
 		default = SHAPE.defaultTheme,
 		seed = 4704,
 		half = 800,
+		outer = e.T.HALF, -- 2026-12-08: the ring past the old square (Logic/MapRim)
+		rimTrees = SHAPE.rimTrees,
 		waterKinds = { snowPine = 80, frozenDead = 20 },
 		clear = function(x: number, z: number, extra: number): boolean
 			if not Env.isClear(e, x, z, extra) or not Env.safe(e, x, z, 8) then

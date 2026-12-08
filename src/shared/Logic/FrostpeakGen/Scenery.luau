@@ -44,6 +44,9 @@ local function keepOut(env: Env.Env): { { x: number, z: number, r: number } }
 	for _, p in { { -770, 0 }, { -770, 160 } } do
 		table.insert(out, { x = p[1], z = p[2], r = 24 })
 	end
+	for _, p in (Shapes.byMap.frostpeak.portals or {}) :: { [string]: { number } } do
+		table.insert(out, { x = p[1], z = p[2], r = 24 })
+	end
 	for _, c in env.areas.caves do
 		table.insert(out, { x = c.x, z = c.z, r = 28 })
 	end

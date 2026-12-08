@@ -45,8 +45,9 @@ local respawns: { Types.Respawn } = {
 }
 
 local flats: { Types.Flat } = {
-	{ x = -770, z = 0, r = 20, blend = 24 }, -- Ashen portal
-	{ x = -770, z = 160, r = 20, blend = 24 }, -- city portal
+	-- 2026-12-08: the portals at the ends of their passes (`rim` below)
+	{ x = -904, z = 2, r = 18, blend = 22 }, -- Ashen portal
+	{ x = -904, z = 160, r = 18, blend = 22 }, -- city portal
 	{ x = -690, z = -36, r = 9, blend = 12 }, -- the scout
 	{ x = -300, z = -736, r = 24, blend = 12 }, -- Ice Grotto (top bench)
 	-- the Frozen Hold: a niche cut into the glacier's front, open to the south
@@ -117,10 +118,135 @@ local lifts: { Types.Lift } = {
 	{ rect = { 650, -164, 900, 164 }, blend = 8, y = TOP_Y },
 }
 
+-- 2026-12-08 (owner: "the maps are all square"): the land ends at a free edge (Logic/MapRim): high snowy mountains
+-- with slate walls, taller still round the Wyrm Spire, lower by the lake; two passes to the west portals meeting behind
+-- a lone rock tower, the little glacier in its own valley, icefalls cut into the south. Calm spots { x, z, r, foot? },
+-- moods { x, z, r, height, width } (Logic/MapRim Config).
+local rim = {
+	seed = 47,
+	outline = {
+		-- west, from the south: the valley wall rises into high snowy mountains
+		{ -880, 860 },
+		{ -860, 740 },
+		{ -850, 620 },
+		{ -835, 500 },
+		{ -845, 380 },
+		{ -862, 280 },
+		{ -805, 222 },
+		{ -764, 200 },
+		{ -756, 80 },
+		{ -766, -60 },
+		{ -812, -140 },
+		-- NW: the mountains step in round the little glacier
+		{ -800, -262 },
+		{ -764, -380 },
+		{ -726, -480 },
+		{ -708, -580 },
+		{ -716, -680 },
+		{ -660, -770 },
+		{ -560, -800 },
+		{ -460, -832 },
+		-- the Glacier Grotto at the cliff foot
+		{ -350, -776 },
+		{ -300, -765 },
+		{ -250, -776 },
+		-- north over the tundra
+		{ -180, -822 },
+		{ -90, -800 },
+		{ 0, -792 },
+		{ 100, -826 },
+		{ 190, -800 },
+		-- the Frozen Hold under its glacier
+		{ 250, -776 },
+		{ 300, -765 },
+		{ 350, -776 },
+		-- NE: the massif of the Wyrm Spire
+		{ 420, -805 },
+		{ 520, -812 },
+		{ 620, -825 },
+		{ 720, -792 },
+		{ 800, -722 },
+		{ 842, -620 },
+		{ 852, -500 },
+		{ 852, -400 },
+		{ 790, -310 },
+		{ 812, -200 },
+		{ 800, -90 },
+		-- the Glacier Heart under the great glacier
+		{ 782, -45 },
+		{ 765, 0 },
+		{ 782, 45 },
+		-- east past the temple and the Ice Watch
+		{ 812, 110 },
+		{ 852, 210 },
+		{ 830, 320 },
+		{ 850, 420 },
+		{ 852, 520 },
+		{ 862, 630 },
+		{ 872, 760 },
+		{ 840, 872 },
+		-- south: two icefalls cut in between the lake and the harpies
+		{ 760, 884 },
+		{ 640, 862 },
+		{ 540, 852 },
+		{ 492, 836 },
+		{ 458, 724 },
+		{ 430, 690 },
+		{ 404, 724 },
+		{ 388, 834 },
+		{ 300, 842 },
+		{ 160, 832 },
+		{ 40, 834 },
+		{ -80, 852 },
+		{ -200, 842 },
+		{ -238, 836 },
+		{ -268, 704 },
+		{ -298, 642 },
+		{ -330, 704 },
+		{ -352, 836 },
+		{ -420, 842 },
+		{ -540, 862 },
+		{ -660, 862 },
+		{ -770, 880 },
+	},
+	canyons = {
+		-- to the Ashen Wastes: a broad glacier-carved pass
+		{ half = 18, pts = { { -728, 6 }, { -790, 0 }, { -852, 4 }, { -918, 2 } } },
+		-- to the city: a narrower pass
+		{ half = 14, pts = { { -736, 140 }, { -790, 160 }, { -852, 158 }, { -918, 160 } } },
+		-- the two passes meet behind the Sentinel, a lone rock tower between them
+		{ half = 16, pts = { { -866, 0 }, { -864, 80 }, { -866, 160 } } },
+		-- the little glacier comes down its own valley
+		{ half = 44, pts = { { -646, -700 }, { -672, -780 }, { -700, -880 }, { -712, -940 } } },
+	},
+	calm = {
+		{ -904, 2, 90 },
+		{ -904, 160, 90 },
+		{ -300, -752, 70, 6 },
+		{ 300, -752, 70, 6 },
+		{ 752, 0, 70, 6 },
+	},
+	moods = {
+		{ 740, -700, 260, 1.6, 1 },
+		{ 300, 820, 260, 0.7, 1.3 },
+	},
+	wobble = { amp = 34, scale = 170 },
+	foot = { band = 40, h = 8 },
+	cliff = { width = 40, h = 44, vary = 16 },
+	peaks = { rise = 0.8, max = 80, amp = 18, scale = 140 },
+	wall = 7,
+}
+
 local shape: Types.Shape = {
 	map = "frostpeak",
 	seed = 47,
 	writer = { bottom = -24, top = 168, margin = 64 },
+	rim = rim,
+	portals = {
+		frostpeak_ashen = { -904, 2 },
+		frostpeak_city = { -904, 160 },
+	},
+	rimTrees = 40,
 	lakeLevel = -2,
 	lakeDepth = 3,
 	lakeShore = 10,
@@ -136,8 +262,7 @@ local shape: Types.Shape = {
 	},
 	lifts = lifts,
 	hills = {
-		-- the valley's west wall behind the portals
-		{ x = -840, z = 40, rx = 60, rz = 520, rot = 0, h = 18, flat = 0.2 },
+		-- (2026-12-08: the valley's west wall behind the portals is the free edge's mountains now, `rim`)
 		-- the avalanche cone at the gully's mouth
 		{ x = -86, z = -560, rx = 40, rz = 24, rot = 20, h = 4, flat = 0.1 },
 		-- the Ice Watch's knoll
@@ -251,6 +376,12 @@ local shape: Types.Shape = {
 		{ glacier = true, minNoise = 0.68, mat = "Ice" },
 		{ glacier = true, mat = "Glacier" },
 		{ moraine = true, mat = "Salt" },
+		-- 2026-12-08: the free edge: banded walls, slate and rock on the steep, glacier streaks, deep snow
+		{ minRim = 1, minSlope = 46, mat = "@strata" },
+		{ minRim = 1, minSlope = 30, minNoise = 0.5, mat = "Slate" },
+		{ minRim = 1, minSlope = 30, mat = "Rock" },
+		{ minRim = 1, maxNoise = 0.14, mat = "Glacier" },
+		{ minRim = 1, mat = "Snow" },
 		-- the white horn of the Wyrm Spire (and the highest crests): snow but on the sheerest faces, glacier streaks
 		{ mountain = true, minY = 104, maxSlope = 66, maxNoise = 0.16, mat = "Glacier" },
 		{ mountain = true, minY = 104, maxSlope = 66, mat = "Snow" },

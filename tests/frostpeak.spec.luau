@@ -131,7 +131,8 @@ describe("Frost Peaks: data", function()
 			expect(e.z).toBe(c[3])
 			expect(e.rot).toBe(c[4])
 		end
-		local portals: { [string]: { number } } = { frostpeak_ashen = { -770, 0 }, frostpeak_city = { -770, 160 } }
+		-- 2026-12-08: the portals moved to the ends of the free edge's passes (Data/Terrain/frostpeak `portals`)
+		local portals: { [string]: { number } } = { frostpeak_ashen = { -904, 2 }, frostpeak_city = { -904, 160 } }
 		for id, p in portals do
 			local portal = assert(Portals.get(id), id)
 			expect(portal.x).toBe(p[1])
@@ -220,7 +221,9 @@ describe("Frost Peaks: terrain", function()
 		for x = -860, 860, 20 do
 			for z = -860, 860, 20 do
 				local h = T.height(x, z)
-				expect(h == h and h > SHAPE.writer.bottom + 2 and h < SHAPE.writer.top - 2).toBe(true)
+				-- 2026-12-08: the mountains of the free edge stand higher (the writer's `topOf` grows those blocks)
+				local top = if T.inside(x, z, 0) then SHAPE.writer.top - 2 else T.blockTop(x - 8, z - 8, 16)
+				expect(h == h and h > SHAPE.writer.bottom + 2 and h < top).toBe(true)
 			end
 		end
 	end)
@@ -357,6 +360,9 @@ describe("Frost Peaks: terrain", function()
 			-- the ends meet the surface
 			for _, s in { 0, line.length } do
 				local x, z = TerrainLayers.pointAt(line, s)
+				if not T.inside(x, z, 20) then
+					continue -- (2026-12-08: an end under the free edge's mountains)
+				end
 				local around = (T.height(x + 12, z) + T.height(x - 12, z) + T.height(x, z + 12) + T.height(x, z - 12))
 					/ 4
 				expect(math.abs(T.height(x, z) - around) < 4).toBe(true)
@@ -369,6 +375,10 @@ describe("Frost Peaks: terrain", function()
 				local dx, dz = select(3, TerrainLayers.pointAt(line, s))
 				local lip = math.max(T.height(ox - dz * 14, oz + dx * 14), T.height(ox + dz * 14, oz - dx * 14))
 				local depth = lip - T.height(x, z)
+				-- 2026-12-08: where a crevasse runs on under the free edge's mountains their slope is its lip
+				if not T.inside(x, z, 20) then
+					depth = 0
+				end
 				deepest = math.max(deepest, depth)
 				if depth > 14 + 4 then
 					error(`crevasse {ci} {depth} studs deep at {math.floor(x)}, {math.floor(z)}`)
@@ -377,10 +387,13 @@ describe("Frost Peaks: terrain", function()
 				expect(T.walkable(ox - dz * (c.width / 2 + 4), oz + dx * (c.width / 2 + 4))).toBe(false)
 				-- the floor never drops faster than ~32 degrees along the line (the ramps to the ends and bridges)
 				local ahead = T.height(TerrainLayers.pointAt(line, s + 4))
-				expect(math.abs(ahead - T.height(x, z)) <= math.tan(math.rad(32)) * 4 + 0.6).toBe(true)
+				if T.inside(x, z, 20) then -- (2026-12-08: past the free edge it climbs with the mountains)
+					expect(math.abs(ahead - T.height(x, z)) <= math.tan(math.rad(32)) * 4 + 0.6).toBe(true)
+				end
 				s += 4
 			end
-			expect(deepest >= 5).toBe(true)
+			-- (2026-12-08: a crevasse of the great glacier past the free edge lies under its mountains)
+			expect(deepest >= 5 or not T.inside(pts[1][1], pts[1][2], 20)).toBe(true)
 			expect(T.roadDistance(pts[1][1], pts[1][2]) > 20).toBe(true)
 		end
 	end)
@@ -600,7 +613,7 @@ describe("Frost Peaks: generator", function()
 	it("builds every Build on the ground and inside the map", function()
 		local aloft: { [string]: boolean } = { bridge = true, trees = true, ice = true, peak = true }
 		for _, b in FrostpeakGen.all() do
-			if b.tag ~= "trees" and (math.abs(b.at.x) > 800 or math.abs(b.at.z) > 800) then
+			if b.tag ~= "trees" and (math.abs(b.at.x) > T.HALF or math.abs(b.at.z) > T.HALF) then
 				error(`{b.name} outside the map`)
 			end
 			if not aloft[b.tag] then
@@ -989,7 +1002,8 @@ describe("Frost Peaks: story places (S105)", function()
 		-- before S105 (build/s105_before.json): 57 groups, 50 nodes; the sums of their coordinates
 		-- S149b: the one adamantite vein that grew in the world boss's barrow grows outside it now (-4923, 738 before)
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4777, 816, 2719, 169
+		-- (2026-12-08: the free edge's cliffs took the places of a few nodes by the old border, Logic/MapRim)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4929, 976, 2719, 169
 		local groups = AreaSpawns.region(DATA, MAP.size)
 		expect(#groups).toBe(57)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
@@ -1284,6 +1298,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 				local key = string.match(b.name, "^SideCamp_(.+)$")
 				if key then
 					camps[key] = b
+				elseif string.match(b.name, "^Rocks_edge_") then
+					continue -- 2026-12-08: boulders at the foot of the free edge (WorldGen/RimScree)
 				elseif string.match(b.name, "^Detail_") then
 					continue -- W20: the map plan's secrets (FrostpeakGen/Details), after everything
 				elseif b.tag ~= "lair" and b.tag ~= "worldBossArena" then -- S134i: the Elite II hideouts; S149b the barrow
@@ -1295,7 +1311,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 			end
 			-- the Builds before S108 (build/s108_before.json: 365, names, places and parts unchanged)
 			-- S149b: two rocks stood in the world boss's barrow (Rocks_dragontemple_4, Rocks_icefort_5): 365 before
-			expect(others).toBe(363)
+			-- 2026-12-08: ten tree tiles of the ring past the old square (WorldGen/Flora `outer`)
+			expect(others).toBe(363 + 10)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)

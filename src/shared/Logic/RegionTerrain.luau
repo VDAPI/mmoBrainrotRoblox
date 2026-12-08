@@ -13,6 +13,7 @@
 
 local AreaTypes = require("../Data/Areas/Types")
 local Areas = require("../Data/Areas")
+local MapRim = require("./MapRim")
 local Shapes = require("../Data/Terrain")
 local TerrainLayers = require("./TerrainLayers")
 local ShapeTypes = require("../Data/Terrain/Types")
@@ -111,6 +112,7 @@ export type Info = {
 	mountain: boolean, -- on a peak or a noGroups ridge (it adds more than 4 studs here)
 	glacier: boolean, -- on a glacier tongue's ice
 	moraine: boolean, -- on its moraine
+	rim: number, -- 2026-12-08: signed distance to the land's free edge (> 0 in its cliffs; -math.huge without a rim)
 	crevasse: number, -- distance past the lip of the nearest crevasse (negative inside)
 	frozen: number, -- signed distance to the nearest frozen lake's shore (negative on the ice)
 	ice: number?, -- top of the ice of a frozen lake or stream here
@@ -139,6 +141,11 @@ export type Terrain = {
 	areas: AreaTypes.MapAreas,
 	VOXEL: number,
 	HALF: number,
+	-- 2026-12-08: the free edge of the land (Logic/MapRim; nil on a square map), inside it with a margin (always true
+	-- without a rim), the map-relative top of a terrain block (World/TerrainWriter `topOf`)
+	rim: MapRim.Rim?,
+	inside: (x: number, z: number, margin: number?) -> boolean,
+	blockTop: (x0: number, z0: number, side: number) -> number,
 	WALKABLE_SLOPE: number,
 	MATERIALS: { string },
 	sample: (x: number, z: number) -> (number, Info),
@@ -1080,6 +1087,20 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 	local lastMountain, lastGlacier, lastMoraine, lastCrev = false, false, false, math.huge
 	local lastFrozen, lastFrozenI, lastHole = math.huge, 0, math.huge
 
+	-- 2026-12-08: the foothills, cliffs and mountains of the free edge (Logic/MapRim) are part of the raw ground (the
+	-- flats of the portals in its canyons and of the cave mouths at its foot level them like any other ground)
+	local RIM: MapRim.Rim? = if shape.rim then MapRim.new(shape.rim) else nil
+	local lastRim, lastRimX, lastRimZ = -math.huge, math.huge, math.huge
+	local function rimAt(x: number, z: number): number
+		if RIM == nil then
+			return -math.huge
+		end
+		if x ~= lastRimX or z ~= lastRimZ then
+			lastRim, lastRimX, lastRimZ = RIM.signed(x, z), x, z
+		end
+		return lastRim
+	end
+
 	-- Ground before flats, roads and water.
 	local dryFloor: { number } = {}
 	local function raw(x: number, z: number, noDry: boolean?): number
@@ -1206,6 +1227,9 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 			if ci > 0 and cd < 3 then
 				h -= CRACKS[ci].depth * (1 - smoothstep(math.max(cd, 0) / 3))
 			end
+		end
+		if RIM then
+			h += RIM.liftAt(x, z, rimAt(x, z))
 		end
 		return h
 	end
@@ -1606,13 +1630,28 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 	T.shape = shape
 	T.areas = areas
 	T.VOXEL = RegionTerrain.VOXEL
-	T.HALF = RegionTerrain.HALF
+	T.HALF = if RIM then math.ceil(RIM.half / 16) * 16 else RegionTerrain.HALF
+	T.rim = RIM
+	function T.inside(x: number, z: number, margin: number?): boolean
+		return RIM == nil or RIM.inside(x, z, margin)
+	end
+	-- the highest ground on a 16-stud grid over the block (its edges included) and 12 studs of headroom
+	function T.blockTop(x0: number, z0: number, side: number): number
+		local top = -math.huge
+		for i = 0, side, 16 do
+			for k = 0, side, 16 do
+				top = math.max(top, T.height(x0 + i, z0 + k))
+			end
+		end
+		return math.ceil((top + 12) / 4) * 4
+	end
 	T.WALKABLE_SLOPE = RegionTerrain.WALKABLE_SLOPE
 	T.MATERIALS = RegionTerrain.MATERIALS
 
 	function T.sample(x: number, z: number): (number, Info)
 		local rd, rhalf, _, rli = roadAt(x, z)
 		local h = roads(x, z, preRoad(x, z))
+		local rimS = rimAt(x, z)
 		local rock, cap, dune, duneMat = lastRock, lastCap, lastDune, lastDuneMat
 		local dry, dryE, dryI, crack, crackI = lastDry, lastDryE, lastDryI, lastCrack, lastCrackI
 		local mountain, glacier, moraine, crev = lastMountain, lastGlacier, lastMoraine, lastCrev
@@ -1704,6 +1743,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 			mountain = mountain,
 			glacier = glacier,
 			moraine = moraine,
+			rim = rimS,
 			crevasse = crev,
 			frozen = frozenD,
 			ice = iceTop,
@@ -1807,6 +1847,10 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 
 	-- Dry, gentle ground at the point and 4 studs around it (S46: and LAVA_CLEARANCE from lava and glowing cracks).
 	function T.walkable(x: number, z: number): boolean
+		-- 2026-12-08: never in the cliffs of the free edge nor on their foot
+		if RIM and not RIM.inside(x, z, 4) then
+			return false
+		end
 		if T.isWater(x, z) then
 			return false
 		end
@@ -2015,6 +2059,12 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				continue
 			end
 			if rule.mountain ~= nil and rule.mountain ~= info.mountain then
+				continue
+			end
+			if rule.minRim and info.rim < rule.minRim then
+				continue
+			end
+			if rule.maxRim and info.rim > rule.maxRim then
 				continue
 			end
 			if rule.theme then

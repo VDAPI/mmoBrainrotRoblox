@@ -38,6 +38,7 @@ local Oasis = require("@self/Oasis")
 local Props = require("@self/Props")
 local Quest = require("@self/Quest")
 local Rng = require("./Rng")
+local RimScree = require("./WorldGen/RimScree")
 local Road = require("@self/Road")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
@@ -72,6 +73,10 @@ end
 -- S104 the story NPCs' places and the quest anchors, crossings, monster groups.
 local function dataClearings(e: Env.Env)
 	for _, p in { { -770, 0 }, { -770, 160 }, { 740, -740 }, { 690, -690 } } do
+		Env.clear(e, p[1], p[2], 22)
+	end
+	-- 2026-12-08: the arches at the ends of the rim's canyons (Data/Terrain `portals`)
+	for _, p in (SHAPE.portals or {}) :: { [string]: { number } } do
 		Env.clear(e, p[1], p[2], 22)
 	end
 	for _, c in e.areas.caves do
@@ -170,6 +175,7 @@ local function rocks(e: Env.Env, out: { Build })
 		local spec = ROCKS[theme]
 		if
 			spec
+			and e.T.inside(x, z, 6)
 			and (placed[theme] or 0) < spec.n
 			and Env.isClear(e, x, z, 4)
 			and e.T.slope(x, z, 3) < 0.9
@@ -260,6 +266,27 @@ function AshenGen.all(): { Build }
 	Structures.bridges(e.ctx, e.T, out, Props.EMBER)
 	braziers(e, out)
 	rocks(e, out)
+	-- 2026-12-08: boulders fallen at the foot of the free edge (Logic/MapRim)
+	for _, b in
+		RimScree.place(e.ctx, e.T :: any, {
+			seed = 4615,
+			count = 70,
+			swatch = function(theme: string): Kit.Swatch
+				return if theme == "dunes" or theme == "necropolis"
+					then Props.sandstone
+					elseif theme == "crags" or theme == "royalroad" then Props.rust
+					else Props.basalt
+			end,
+			clear = function(x: number, z: number, r: number): boolean
+				return Env.isClear(e, x, z, r) and Env.safe(e, x, z, 6) and not e.T.rockAt(x, z)
+			end,
+			placed = function(x: number, z: number, r: number)
+				Env.clear(e, x, z, r)
+			end,
+		})
+	do
+		table.insert(out, b :: any)
+	end
 	-- S134i: the Elite II hideouts after the rocks (the few rocks inside one go; every other rock stays) and before the
 	-- trees, which keep out of their circles
 	Lairs.prune(e.areas, out, 4, nil, function(b: Build): boolean
@@ -278,6 +305,8 @@ function AshenGen.all(): { Build }
 		default = SHAPE.defaultTheme,
 		seed = 4604,
 		half = 800,
+		outer = e.T.HALF, -- 2026-12-08: the ring past the old square (Logic/MapRim)
+		rimTrees = SHAPE.rimTrees,
 		clear = function(x: number, z: number, extra: number): boolean
 			return Env.isClear(e, x, z, extra) and not e.T.rockAt(x, z)
 		end,

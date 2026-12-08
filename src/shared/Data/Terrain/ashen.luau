@@ -41,9 +41,10 @@ local respawns: { Types.Respawn } = {
 }
 
 local flats: { Types.Flat } = {
-	{ x = -770, z = 0, r = 18, blend = 24 }, -- Duskwood portal
-	{ x = -770, z = 160, r = 18, blend = 24 }, -- city portal
-	{ x = 740, z = -740, r = 18, blend = 24 }, -- Frost Peaks portal
+	-- 2026-12-08: the portals at the ends of their slot canyons and gorge (`rim` below)
+	{ x = -902, z = 0, r = 16, blend = 20 }, -- Duskwood portal
+	{ x = -902, z = 160, r = 16, blend = 20 }, -- city portal
+	{ x = 866, z = -856, r = 16, blend = 20 }, -- Frost Peaks portal
 	{ x = 690, z = -690, r = 14, blend = 16 }, -- landing from the Frost Peaks
 	-- the Abandoned Mine and the Wyvern Lair in front of their walls; W31 (Studio: the walls' foot buried the lower
 	-- part of the dark hole 9 studs behind the portal): flat to the hole (tests/portals.spec)
@@ -151,10 +152,142 @@ local spires: { Types.Spire } = {
 	{ x = 574, z = -362, r = 8, h = 9, top = 0.4 },
 }
 
+-- 2026-12-08 (owner: "the maps are all square"): the land ends at a free edge (Logic/MapRim): steep layered
+-- escarpments stepping up in flat-topped tiers (`terrace`), a terraced mesa tongue (the Anvil) deep into the north,
+-- winding slot canyons to the west portals, towering dunes past the dune sea. Calm spots { x, z, r, foot? }, moods
+-- { x, z, r, height, width } (Logic/MapRim Config).
+local rim = {
+	seed = 46,
+	outline = {
+		-- west, from the south: layered escarpments, two slot canyons behind a rib
+		{ -860, 860 },
+		{ -850, 740 },
+		{ -835, 620 },
+		{ -850, 500 },
+		{ -800, 420 },
+		{ -830, 330 },
+		{ -790, 250 },
+		{ -762, 215 },
+		{ -752, 80 },
+		{ -768, -60 },
+		{ -800, -150 },
+		{ -822, -250 },
+		-- NW: the scarp steps back behind the Flats
+		{ -800, -330 },
+		{ -768, -420 },
+		{ -720, -500 },
+		{ -680, -585 },
+		{ -650, -680 },
+		{ -620, -760 },
+		-- the Abandoned Mine in its ridge
+		{ -600, -774 },
+		{ -560, -768 },
+		{ -520, -774 },
+		-- north behind the warcamp
+		{ -470, -800 },
+		{ -380, -822 },
+		{ -280, -790 },
+		{ -170, -805 },
+		{ -80, -790 },
+		{ -5, -770 },
+		-- the Anvil: a terraced mesa tongue deep into the ash plain
+		{ 28, -690 },
+		{ 44, -560 },
+		{ 70, -452 },
+		{ 110, -372 },
+		{ 160, -346 },
+		{ 214, -380 },
+		{ 248, -468 },
+		{ 262, -590 },
+		{ 262, -690 },
+		{ 285, -790 },
+		-- the Wyvern Lair in its mesa
+		{ 375, -774 },
+		{ 420, -766 },
+		{ 465, -774 },
+		-- NE: the gorge to the Frost Peaks cuts through
+		{ 530, -800 },
+		{ 600, -836 },
+		{ 670, -810 },
+		{ 760, -790 },
+		{ 830, -720 },
+		{ 852, -610 },
+		{ 845, -500 },
+		{ 862, -400 },
+		{ 850, -300 },
+		{ 830, -200 },
+		{ 808, -90 },
+		-- Deepforge in the Forge Mountain
+		{ 790, -40 },
+		{ 772, 0 },
+		{ 790, 40 },
+		-- east and south-east: the dune sea climbs into towering dunes
+		{ 810, 100 },
+		{ 845, 200 },
+		{ 865, 300 },
+		{ 885, 410 },
+		{ 915, 530 },
+		{ 930, 660 },
+		{ 905, 780 },
+		{ 840, 885 },
+		-- south
+		{ 720, 905 },
+		{ 600, 885 },
+		{ 480, 866 },
+		{ 380, 852 },
+		{ 290, 845 },
+		{ 180, 838 },
+		{ 60, 834 },
+		{ -60, 850 },
+		{ -170, 830 },
+		-- a dry wadi leaves to the south
+		{ -230, 845 },
+		{ -262, 940 },
+		{ -300, 962 },
+		{ -340, 930 },
+		{ -362, 850 },
+		{ -420, 815 },
+		{ -520, 858 },
+		{ -640, 872 },
+		{ -760, 866 },
+	},
+	canyons = {
+		-- to the Duskwood: a winding slot canyon
+		{ half = 11, pts = { { -722, 0 }, { -790, 0 }, { -818, 10 }, { -850, -8 }, { -878, 6 }, { -916, 0 } } },
+		-- to the city: another slot, its twin
+		{ half = 11, pts = { { -740, 134 }, { -790, 160 }, { -826, 150 }, { -858, 172 }, { -916, 160 } } },
+		-- to the Frost Peaks: a gorge up from the crags road
+		{ half = 12, pts = { { 720, -700 }, { 752, -748 }, { 796, -782 }, { 836, -826 }, { 876, -866 } } },
+	},
+	calm = {
+		{ -902, 0, 80 },
+		{ -902, 160, 80 },
+		{ 866, -856, 80 },
+		{ -560, -752, 70, 6 },
+		{ 420, -752, 70, 6 },
+		{ 752, 0, 70, 6 },
+	},
+	moods = {
+		{ 740, 640, 340, 0.55, 3.2 },
+		{ 150, -520, 200, 1.35, 0.8 },
+	},
+	wobble = { amp = 22, scale = 120 },
+	foot = { band = 30, h = 3 },
+	cliff = { width = 16, h = 30, vary = 12 },
+	peaks = { rise = 0.3, max = 26, amp = 6, scale = 160, terrace = 9 },
+	wall = 7,
+}
+
 local shape: Types.Shape = {
 	map = "ashen",
 	seed = 46,
 	writer = { bottom = -24, top = 72, margin = 64 },
+	rim = rim,
+	portals = {
+		ashen_duskwood = { -902, 0 },
+		ashen_city = { -902, 160 },
+		ashen_frostpeak = { 866, -856 },
+	},
 	lakeLevel = -2.5,
 	lakeDepth = 3,
 	lakeShore = 10,
@@ -277,6 +410,15 @@ local shape: Types.Shape = {
 		{ x = sites.caravanGrave.x, z = sites.caravanGrave.z, r = 18, material = "Ground" },
 	},
 	materialRules = {
+		-- 2026-12-08: the free edge: banded walls, dune sand climbing the south-east, ash and basalt scree on the tiers
+		{ minRim = 1, theme = "dunes", maxSlope = 48, mat = "Sand" },
+		{ minRim = 1, minSlope = 38, mat = "@strata" },
+		{ minRim = 1, minSlope = 22, minNoise = 0.55, mat = "Basalt" },
+		{ minRim = 1, minSlope = 22, mat = "Rock" },
+		{ minRim = 1, theme = "flats", mat = "Basalt" },
+		{ minRim = 1, minNoise = 0.6, mat = "Sandstone" },
+		{ minRim = 1, maxNoise = 0.3, mat = "Sand" },
+		{ minRim = 1, mat = "Ground" },
 		{ minSlope = 40, rock = true, mat = "@strata" }, -- mesa and spire walls
 		{ minSlope = 40, plateau = true, theme = "warcamp", mat = "Basalt" },
 		{ minSlope = 40, plateau = true, mat = "Sandstone" },

@@ -16021,3 +16021,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: wiatrak, poroża i gaik majowy z Blendera
 - `Data/Kit` (`prop:postMill`, `prop:antlers`, `prop:maypole`), `TownGen/Outside` (windmill: filary osobno, kozły w slocie, dyszel przed śmigłami), `TownGen/ClassHalls` (antlers), `TownGen/Spring` (maypole), `tests/kit.spec.luau` (sloty wiosny), `tools/kit/build_props.py` (3 modele, paleta: wstążki, kwiaty, kość). Pliki: `Downloads\do_wgrania\DO_IMPORTU_9`, `INSTRUKCJA_9.txt`.
+## 2026-12-08: swobodny brzeg Mrocznego Boru, Popielisk i Mroźnych Szczytów
+- Nowe: `WorldGen/RimScree`, `tests/regionrim.spec`. `Logic/MapRim` (`moods`, `peaks.terrace`, `calm` w wyniku), `Logic/RegionTerrain` (`rim`, `inside`, `blockTop`, `info.rim`, reguły `minRim`/`maxRim`), `WorldGen/Flora` (`outer`, `rimTrees`, `Ground.inside`), `World/RegionLayout` (ściany brzegu, `topOf`, szkic).
+- Dane: `Data/Terrain/{duskwood,ashen,frostpeak}` (`rim`, `portals`, `rimTrees`, reguły materiału), `Data/Areas/*` (drogi do portali, `spawnFrame`), `Data/Portals`, `Data/Maps`, `Data/Horizons` (+260), generatory regionów (skały w lądzie, głazy brzegu, polany portali), testy regionów, `tests/PerfBudgets` (Mroczny Bór +105 części), dane wiki.

@@ -8,6 +8,8 @@
 -- -> marshes -> flats -> roads -> ramps -> lakes -> streams. Later sessions add their own optional fields (S46:
 -- dunes, lava, mesas, cracks; S47: snow, ice, frozen lakes, crevasses); every field here keeps its meaning.
 
+local MapRim = require("../../Logic/MapRim")
+
 -- Soft rectangle { x1, z1, x2, z2 } where the detail noise has amplitude `amp` (blended over `blend` studs).
 export type Zone = { rect: { number }, blend: number, amp: number }
 
@@ -123,6 +125,9 @@ export type MaterialRule = {
 	crevasse: boolean?,
 	ice: boolean?,
 	mountain: boolean?,
+	-- 2026-12-08: signed distance to the free edge of the land (Logic/MapRim, > 0 in its cliffs and mountains)
+	minRim: number?,
+	maxRim: number?,
 }
 
 -- Plants of a theme: big trees on a jittered grid (`spacing`, probability `dense` where the clump noise is over
@@ -383,6 +388,12 @@ export type Shape = {
 	frozenLakes: { FrozenLake }?,
 	glaciers: { Glacier }?,
 	crevasses: { Crevasse }?,
+	-- 2026-12-08 (owner: "the maps are all square"): the free edge of the land (Logic/MapRim) and where the map's
+	-- region portals stand (`portals[<portal id>] = { x, z }`, read by Data/Portals; a canyon of the rim leads there)
+	rim: MapRim.Config?,
+	portals: { [string]: { number } }?,
+	-- trees keep growing this far up the rim's slopes (studs past the edge; default none)
+	rimTrees: number?,
 }
 
 return nil

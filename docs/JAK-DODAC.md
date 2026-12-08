@@ -87,6 +87,11 @@
   ma gałąź `info.rim > 2`, generatory sadzą tylko gdy `rim.inside`, warstwa mapy stawia `Build.rimWalls(rim.walls())`,
   zapis terenu z `topOf` (`blockTop`). `Maps.size` = 2 × `HALF`; `spawnFrame` w `Data/Areas` trzyma stare grupy potworów.
   Podgląd: `lune run tools/regiondump.luau <mapa> m.json 8 builds` + `python tools/regionmap.py m.json m.png --overlay`.
+  Regiony (Mroczny Bór, Popieliska, Mroźne Szczyty): to samo przez `Logic/RegionTerrain` (`rim` w kształcie, wzrost w
+  `raw`, więc płaskie miejsca poziomują też kanion), `portals` w kształcie (czyta `Data/Portals`), `rimTrees` (drzewa na
+  zboczach), reguły materiału `minRim`/`maxRim`, `moods` (wyższy/niższy brzeg w kółku), `peaks.terrace` (tarasy mes),
+  `calm` z czwartą liczbą (wąskie podnóże przy jaskini), `WorldGen/RimScree` (głazy u stóp), `Flora` `outer` (drzewa
+  pierścienia bez ruszania starego kwadratu). Test `tests/regionrim.spec` wypisuje wszystko, co wyszło poza ląd.
 - **Quest poboczny** (S27): wpis w `Data/Quests/Side.luau` (`side(...)`: giver, turnIn, arc, pages, requires,
   cele `use`/`deliver`/`kill` z `area`…) + teksty `quest.<id>.title/.p1..pN/.progress/.done` (PL i EN); nowy NPC w
   `Data/Npcs` (`townsfolk` / `meadowsfolk`, miejsce w mieście w `Data/Town/npcExtra`); interakcja = kotwica

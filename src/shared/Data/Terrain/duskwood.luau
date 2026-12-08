@@ -34,9 +34,10 @@ local respawns: { Types.Respawn } = {
 }
 
 local flats: { Types.Flat } = {
-	{ x = -770, z = 0, r = 18, blend = 24 }, -- Meadows portal
-	{ x = -770, z = 160, r = 18, blend = 24 }, -- city portal
-	{ x = 740, z = -740, r = 18, blend = 24 }, -- Ashen portal
+	-- 2026-12-08: the portals at the ends of their ravines and gorge (`rim` below)
+	{ x = -900, z = 0, r = 18, blend = 24 }, -- Meadows portal
+	{ x = -900, z = 166, r = 18, blend = 24 }, -- city portal
+	{ x = 856, z = -856, r = 18, blend = 24 }, -- Ashen portal
 	{ x = -420, z = -745, r = 24, blend = 22 }, -- Wolf Den
 	{ x = 180, z = -745, r = 24, blend = 22 }, -- Cultists' Barrow
 	{ x = 742, z = 0, r = 28, blend = 14, y = CLIFF_Y }, -- Crypt of the Forgotten (courtyard on the plateau)
@@ -78,10 +79,148 @@ for i, a in { 20, 95, 160, 230, 300 } do
 	})
 end
 
+-- 2026-12-08 (owner: "the maps are all square"): the land ends at a free edge (Logic/MapRim): wooded ridges with dark
+-- slate cliffs, trees climbing their gentle slopes, low mossy banks past the swamp and a tall spur (the Black Tooth)
+-- deep in the north. The portals stand at the ends of ravines and a gorge; the caves open at the cliff foot. Calm
+-- spots { x, z, r, foot? }, moods { x, z, r, height, width } (Logic/MapRim Config).
+local rim = {
+	seed = 45,
+	outline = {
+		-- west, from the south: wooded ridges, two ravines with a rock rib between them
+		{ -870, 860 },
+		{ -860, 740 },
+		{ -850, 620 },
+		{ -835, 500 },
+		{ -860, 400 },
+		{ -875, 300 },
+		{ -820, 232 },
+		{ -770, 205 },
+		{ -762, 120 },
+		{ -758, 60 },
+		{ -770, -40 },
+		{ -795, -130 },
+		-- NW: a craggy shoulder cuts the corner off
+		{ -770, -250 },
+		{ -705, -365 },
+		{ -610, -445 },
+		{ -525, -525 },
+		{ -500, -630 },
+		{ -490, -715 },
+		-- the Wolf Den at the cliff foot
+		{ -470, -774 },
+		{ -420, -765 },
+		{ -370, -774 },
+		-- north: a gully past the ruins
+		{ -310, -830 },
+		{ -250, -870 },
+		{ -205, -950 },
+		{ -150, -870 },
+		{ -80, -832 },
+		{ 0, -845 },
+		{ 70, -822 },
+		-- the Barrow at the cliff foot
+		{ 130, -778 },
+		{ 180, -765 },
+		{ 228, -778 },
+		-- the Black Tooth: a rock spur deep into the forest
+		{ 244, -660 },
+		{ 252, -540 },
+		{ 272, -445 },
+		{ 300, -380 },
+		{ 330, -428 },
+		{ 342, -540 },
+		{ 345, -660 },
+		{ 365, -790 },
+		{ 450, -840 },
+		{ 560, -858 },
+		{ 650, -842 },
+		{ 720, -815 },
+		-- NE: the gorge to the Ashen Wastes cuts through
+		{ 800, -770 },
+		{ 848, -690 },
+		{ 852, -590 },
+		{ 790, -450 },
+		{ 832, -330 },
+		{ 850, -200 },
+		-- the Crypt at the foot of the red cliffs
+		{ 804, -60 },
+		{ 787, 0 },
+		{ 800, 62 },
+		-- a bay of the cliffs east of the swamp
+		{ 830, 110 },
+		{ 760, 170 },
+		{ 708, 232 },
+		{ 740, 300 },
+		{ 800, 345 },
+		{ 840, 430 },
+		-- the bog lobe: low mossy banks past the Troll Swamp
+		{ 895, 520 },
+		{ 960, 620 },
+		{ 950, 740 },
+		{ 880, 830 },
+		-- south
+		{ 770, 860 },
+		{ 640, 858 },
+		{ 540, 875 },
+		{ 430, 840 },
+		{ 320, 850 },
+		{ 230, 835 },
+		{ 180, 760 },
+		{ 145, 700 },
+		{ 110, 780 },
+		{ 40, 830 },
+		{ -50, 815 },
+		{ -112, 760 },
+		-- the southern inlet between Bear Hollow and the Heart
+		{ -130, 640 },
+		{ -152, 530 },
+		{ -200, 452 },
+		{ -243, 520 },
+		{ -268, 640 },
+		{ -292, 790 },
+		{ -380, 840 },
+		{ -500, 820 },
+		{ -620, 830 },
+		{ -740, 850 },
+	},
+	canyons = {
+		-- to the Meadows: a ravine west of the Dusk Gate
+		{ half = 15, pts = { { -720, 4 }, { -790, -4 }, { -850, 6 }, { -914, 0 } } },
+		-- to the city: its twin, behind a rock rib
+		{ half = 15, pts = { { -740, 140 }, { -790, 160 }, { -850, 160 }, { -914, 168 } } },
+		-- to the Ashen Wastes: a dark gorge up from the cult road
+		{ half = 14, pts = { { 726, -700 }, { 760, -752 }, { 806, -792 }, { 838, -830 }, { 866, -866 } } },
+	},
+	calm = {
+		{ -900, 0, 90 },
+		{ -900, 166, 90 },
+		{ 856, -856, 90 },
+		{ -420, -752, 70, 6 },
+		{ 180, -752, 70, 6 },
+		{ 758, 0, 70, 6 },
+	},
+	moods = {
+		{ 900, 660, 260, 0.35, 1.8 },
+		{ 300, -560, 200, 1.4, 0.8 },
+	},
+	wobble = { amp = 26, scale = 140 },
+	foot = { band = 50, h = 6 },
+	cliff = { width = 34, h = 24, vary = 10 },
+	peaks = { rise = 0.4, max = 30, amp = 10, scale = 120 },
+	wall = 7,
+}
+
 local shape: Types.Shape = {
 	map = "duskwood",
 	seed = 45,
 	writer = { bottom = -24, top = 48, margin = 64 },
+	rim = rim,
+	portals = {
+		duskwood_meadows = { -900, 0 },
+		duskwood_city = { -900, 166 },
+		duskwood_ashen = { 856, -856 },
+	},
+	rimTrees = 70,
 	lakeLevel = -1,
 	lakeDepth = 6,
 	lakeShore = 14,
@@ -235,6 +374,14 @@ local shape: Types.Shape = {
 		{ x = 742, z = 0, r = 24, material = "Sandstone" }, -- the Crypt's courtyard
 	},
 	materialRules = {
+		-- 2026-12-08: the free edge: red faces by the Blood Cliffs, dark slate elsewhere, mossy ledges and leaf litter
+		{ minRim = 1, minSlope = 38, theme = "cliffs", mat = "Sandstone" },
+		{ minRim = 1, minSlope = 38, minNoise = 0.6, mat = "Rock" },
+		{ minRim = 1, minSlope = 38, mat = "Slate" },
+		{ minRim = 1, minSlope = 24, minNoise = 0.45, mat = "Rock" },
+		{ minRim = 1, minSlope = 24, mat = "Ground" },
+		{ minRim = 1, maxNoise = 0.34, mat = "Mud" },
+		{ minRim = 1, mat = "LeafyGrass" },
 		{ minSlope = 40, plateau = true, mat = "Sandstone" },
 		{ minSlope = 40, theme = "cliffs", mat = "Sandstone" },
 		{ minSlope = 40, gorge = true, mat = "Slate" },

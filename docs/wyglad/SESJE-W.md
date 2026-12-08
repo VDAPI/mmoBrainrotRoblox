@@ -563,3 +563,4 @@ pod szronem oparta o ołtarz, wieko na posadzce, zimne światło; nakrycie ołta
 - Walka: ładowanie, iskry obszaru, salwy i efekty uderzeń bossów (AnimLab Morvane, Hrimvald), ciosy zwykłych potworów.
 - Mapa świata bez nachodzących napisów (przełącznik „Napisy”, podpis po najechaniu), symbole na krążkach.
 - Wysoka trawa to dekoracja terenu Roblox (`Terrain.Decoration`, nieskryptowalne): właściciel wyłącza w Studio.
+- 2026-12-08: budżet części Mrocznego Boru 2490 → 2720: głazy u stóp nowego brzegu i drzewa pierścienia poza starym kwadratem (mapa urosła o połowę).

@@ -796,6 +796,8 @@ export type Ground = {
 	lakeDistance: (x: number, z: number) -> number,
 	marshWeight: (x: number, z: number) -> number,
 	lavaDistance: ((x: number, z: number) -> number)?, -- S46: nothing grows within 6 studs of lava
+	-- 2026-12-08: inside the free edge of the land with a margin (Logic/MapRim; Logic/RegionTerrain `inside`)
+	inside: ((x: number, z: number, margin: number?) -> boolean)?,
 }
 
 export type Options = {
@@ -811,10 +813,19 @@ export type Options = {
 	waterKinds: { [string]: number }?,
 	-- W15: false drops a tree of `kind` the placement chose at (x, z) (`big`: a server tree; view corridors)
 	keep: ((x: number, z: number, kind: string, big: boolean) -> boolean)?,
+	-- 2026-12-08: a map grown past its old square (Logic/MapRim): the old square (`half`) keeps its trees as they
+	-- were, a second pass (own random numbers) plants the ring out to `outer`; `rimTrees` lets trees climb that far
+	-- past the edge (gentle slopes only), else they stop 10 studs inside it
+	outer: number?,
+	rimTrees: number?,
 }
 
-local function treeGround(g: Ground, half: number, x: number, z: number, maxSlope: number): boolean
+local function treeGround(g: Ground, half: number, x: number, z: number, maxSlope: number, rimTrees: number?): boolean
 	if math.abs(x) > half - 10 or math.abs(z) > half - 10 then
+		return false
+	end
+	local inside = g.inside
+	if inside and not inside(x, z, if rimTrees then -rimTrees else 10) then
 		return false
 	end
 	if g.roadDistance(x, z) < 4 or g.streamDistance(x, z) < 3 or g.lakeDistance(x, z) < 3 then
@@ -856,94 +867,108 @@ function Flora.forest(opts: Options): ({ Kit.Build }, { TreeInfo })
 	local function ruleOf(theme: string): ShapeTypes.FloraRule
 		return opts.rules[theme] or opts.rules[opts.default]
 	end
-	local rng = Rng.new(opts.seed)
-	local half = opts.half
-	local step = 17
-	local x = -half + step / 2
-	while x < half do
-		local z = -half + step / 2
-		while z < half do
-			local px = x + rng:float(-0.42, 0.42) * step
-			local pz = z + rng:float(-0.42, 0.42) * step
-			local roll = rng:next()
-			local kindRoll = rng:next()
-			local scaleRoll = rng:next()
-			local theme = g.themeAt(px, pz)
-			local rule = ruleOf(theme)
-			local thin = (step / rule.spacing) ^ 2
-			local clump = TerrainLayers.fbm(px, pz, 95, opts.seed + 77, 2)
-			local p = (if clump > rule.clump then rule.dense else rule.sparse) * thin
-			if roll < p and opts.clear(px, pz, 0) and treeGround(g, half, px, pz, 0.75) then
-				local r = Rng.new(math.floor(kindRoll * 1e6) + 1)
-				local weights = rule.kinds
-				-- willows lean over the water, mushrooms ring the rot
-				if g.streamDistance(px, pz) < 14 or g.marshWeight(px, pz) > 0.2 then
-					weights = opts.waterKinds or { mossWillow = 55, blackDead = 45 }
-				end
-				local kind = r:weighted(weights)
-				local keep = opts.keep
-				if not keep or keep(px, pz, kind, true) then
-					local fn = Flora.species[kind] or Flora.species.gnarledOak
-					local s = 0.85 + scaleRoll * 0.4
-					if kind == "giantOak" then
-						s = 1.2 + scaleRoll * 0.3
-					end
-					local tile = tileFor(px, pz)
-					fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z, s, true, opts.ctx)
-					table.insert(trees, { x = px, z = pz, kind = kind })
-				end
-			end
-			z += step
+	-- one planting pass over the square [-half, half] (`hole`: skip the points of the centred square of that half)
+	local function plant(rng: Rng.Rng, half: number, hole: number?)
+		local function skip(px: number, pz: number): boolean
+			return hole ~= nil and math.abs(px) < hole and math.abs(pz) < hole
 		end
-		x += step
-	end
-	-- filler trees and undergrowth: a fixed number of tries per tile, by the theme at each point
-	local tilesAcross = math.ceil(half / TILE)
-	for tx = -tilesAcross, tilesAcross - 1 do
-		for tz = -tilesAcross, tilesAcross - 1 do
-			local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
-			local rule = ruleOf(g.themeAt(cx, cz))
-			for _ = 1, rule.filler or 0 do
-				local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
-				local local_ = ruleOf(g.themeAt(px, pz))
-				local kinds = local_.fillerKinds or local_.kinds
-				local kind = rng:weighted(kinds)
-				local s = rng:float(0.7, 1.05)
-				local keep = opts.keep
+		local step = 17
+		local x = -half + step / 2
+		while x < half do
+			local z = -half + step / 2
+			while z < half do
+				local px = x + rng:float(-0.42, 0.42) * step
+				local pz = z + rng:float(-0.42, 0.42) * step
+				local roll = rng:next()
+				local kindRoll = rng:next()
+				local scaleRoll = rng:next()
+				local theme = g.themeAt(px, pz)
+				local rule = ruleOf(theme)
+				local thin = (step / rule.spacing) ^ 2
+				local clump = TerrainLayers.fbm(px, pz, 95, opts.seed + 77, 2)
+				local p = (if clump > rule.clump then rule.dense else rule.sparse) * thin
 				if
-					opts.clear(px, pz, -2)
-					and treeGround(g, half, px, pz, 0.7)
-					and (not keep or keep(px, pz, kind, false))
+					roll < p
+					and not skip(px, pz)
+					and opts.clear(px, pz, 0)
+					and treeGround(g, half, px, pz, 0.75, opts.rimTrees)
 				then
-					local tile = tileFor(px, pz)
-					local fn = Flora.species[kind] or Flora.species.gnarledOak
-					fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z, s, false, opts.ctx)
+					local r = Rng.new(math.floor(kindRoll * 1e6) + 1)
+					local weights = rule.kinds
+					-- willows lean over the water, mushrooms ring the rot
+					if g.streamDistance(px, pz) < 14 or g.marshWeight(px, pz) > 0.2 then
+						weights = opts.waterKinds or { mossWillow = 55, blackDead = 45 }
+					end
+					local kind = r:weighted(weights)
+					local keep = opts.keep
+					if not keep or keep(px, pz, kind, true) then
+						local fn = Flora.species[kind] or Flora.species.gnarledOak
+						local s = 0.85 + scaleRoll * 0.4
+						if kind == "giantOak" then
+							s = 1.2 + scaleRoll * 0.3
+						end
+						local tile = tileFor(px, pz)
+						fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z, s, true, opts.ctx)
+						table.insert(trees, { x = px, z = pz, kind = kind })
+					end
 				end
+				z += step
 			end
-			local under = rule.under
-			if under then
-				for _ = 1, under.n do
+			x += step
+		end
+		-- filler trees and undergrowth: a fixed number of tries per tile, by the theme at each point
+		local tilesAcross = math.ceil(half / TILE)
+		for tx = -tilesAcross, tilesAcross - 1 do
+			for tz = -tilesAcross, tilesAcross - 1 do
+				local cx, cz = (tx + 0.5) * TILE, (tz + 0.5) * TILE
+				local rule = ruleOf(g.themeAt(cx, cz))
+				for _ = 1, rule.filler or 0 do
 					local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
-					local spec = ruleOf(g.themeAt(px, pz)).under or under
-					local kind = rng:weighted(spec.kinds)
-					local ok = opts.clear(px, pz, -4)
-					if ok then
-						if kind == "reedbed" then
-							local sd, ld = g.streamDistance(px, pz), g.lakeDistance(px, pz)
-							ok = (sd > -1 and sd < 5) or (ld > -2 and ld < 6) or g.marshWeight(px, pz) > 0.3
-							ok = ok and not g.isWater(px, pz)
-						else
-							ok = treeGround(g, half, px, pz, 0.8)
+					local local_ = ruleOf(g.themeAt(px, pz))
+					local kinds = local_.fillerKinds or local_.kinds
+					local kind = rng:weighted(kinds)
+					local s = rng:float(0.7, 1.05)
+					local keep = opts.keep
+					if
+						opts.clear(px, pz, -2)
+						and not skip(px, pz)
+						and treeGround(g, half, px, pz, 0.7, opts.rimTrees)
+						and (not keep or keep(px, pz, kind, false))
+					then
+						local tile = tileFor(px, pz)
+						local fn = Flora.species[kind] or Flora.species.gnarledOak
+						fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z, s, false, opts.ctx)
+					end
+				end
+				local under = rule.under
+				if under then
+					for _ = 1, under.n do
+						local px, pz = cx + rng:float(-TILE / 2, TILE / 2), cz + rng:float(-TILE / 2, TILE / 2)
+						local spec = ruleOf(g.themeAt(px, pz)).under or under
+						local kind = rng:weighted(spec.kinds)
+						local ok = opts.clear(px, pz, -4)
+						if ok then
+							if kind == "reedbed" then
+								local sd, ld = g.streamDistance(px, pz), g.lakeDistance(px, pz)
+								ok = (sd > -1 and sd < 5) or (ld > -2 and ld < 6) or g.marshWeight(px, pz) > 0.3
+								ok = ok and not g.isWater(px, pz) and not skip(px, pz)
+							else
+								ok = not skip(px, pz) and treeGround(g, half, px, pz, 0.8, opts.rimTrees)
+							end
+						end
+						local fn = Flora.under[kind]
+						if ok and fn then
+							local tile = tileFor(px, pz)
+							fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z)
 						end
 					end
-					local fn = Flora.under[kind]
-					if ok and fn then
-						local tile = tileFor(px, pz)
-						fn(tile.bp, px - tile.at.x, g.height(px, pz), pz - tile.at.z)
-					end
 				end
 			end
 		end
+	end
+	plant(Rng.new(opts.seed), opts.half, nil)
+	if opts.outer and opts.outer > opts.half then
+		plant(Rng.new(opts.seed + 911), opts.outer, opts.half)
 	end
 	return order, trees
 end

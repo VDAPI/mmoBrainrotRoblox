@@ -32,6 +32,7 @@ local Maps = require("../Data/Maps")
 local _Nature = require("@self/Nature") -- W15: registers the Duskwood's dead trees and undergrowth into Flora
 local Quest = require("@self/Quest")
 local Rng = require("./Rng")
+local RimScree = require("./WorldGen/RimScree")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
@@ -64,6 +65,10 @@ end
 -- Clearings that come from data: portals, cave mouths, respawn points, the scout, crossings, monster groups.
 local function dataClearings(e: Env.Env)
 	for _, p in { { -770, 0 }, { -770, 160 }, { 740, -740 } } do
+		Env.clear(e, p[1], p[2], 22)
+	end
+	-- 2026-12-08: the arches at the ends of the rim's canyons (Data/Terrain `portals`)
+	for _, p in (SHAPE.portals or {}) :: { [string]: { number } } do
 		Env.clear(e, p[1], p[2], 22)
 	end
 	for _, c in e.areas.caves do
@@ -139,6 +144,7 @@ local function rocks(e: Env.Env, out: { Build })
 		local want = wanted[theme]
 		if
 			want
+			and e.T.inside(x, z, 6)
 			and (placed[theme] or 0) < want
 			and Env.isClear(e, x, z, 4)
 			and e.T.slope(x, z, 3) < 0.9
@@ -251,6 +257,27 @@ function DuskwoodGen.all(): { Build }
 	Structures.banks(e.ctx, e.T, out, 1, 80, Kit.mossyStone)
 	lanterns(e, out)
 	rocks(e, out)
+	-- 2026-12-08: boulders fallen at the foot of the free edge (Logic/MapRim)
+	for _, b in
+		RimScree.place(e.ctx, e.T :: any, {
+			seed = 4515,
+			count = 60,
+			swatch = function(theme: string): Kit.Swatch
+				return if theme == "cliffs"
+					then Kit.redRock
+					elseif theme == "swamp" then Kit.darkStone
+					else Kit.mossyStone
+			end,
+			clear = function(x: number, z: number, r: number): boolean
+				return Env.isClear(e, x, z, r)
+			end,
+			placed = function(x: number, z: number, r: number)
+				Env.clear(e, x, z, r)
+			end,
+		})
+	do
+		table.insert(out, b :: any)
+	end
 	-- S134i: the Elite II hideouts after the rocks (the few rocks inside one go; every other rock stays) and before the
 	-- trees, which keep out of their circles
 	Lairs.prune(e.areas, out, 4, nil, function(b: Build): boolean
@@ -270,6 +297,8 @@ function DuskwoodGen.all(): { Build }
 		default = SHAPE.defaultTheme,
 		seed = 4504,
 		half = 800,
+		outer = e.T.HALF, -- 2026-12-08: the ring past the old square (Logic/MapRim)
+		rimTrees = SHAPE.rimTrees,
 		clear = function(x: number, z: number, extra: number): boolean
 			return Env.isClear(e, x, z, extra) and Env.decorClear(e, x, z, extra)
 		end,

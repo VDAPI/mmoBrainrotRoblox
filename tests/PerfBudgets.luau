@@ -87,7 +87,7 @@ local MAPS: { [string]: Budget } = {
 		lowParts = 420,
 	},
 	["duskwood"] = {
-		shell = 2490,
+		shell = 2720, -- 2026-12-08: the free edge's boulders and the trees of the ring past the old square (+105)
 		cellShell = 60,
 		cellClient = 770,
 		cellLights = 10,

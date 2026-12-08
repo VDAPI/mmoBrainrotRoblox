@@ -201,6 +201,10 @@ local data: Types.MapAreas = {
 		-- the main road: Meadows portal -> dusk gate -> forest -> crossroads -> cut up the Blood Cliffs -> Crypt
 		{
 			points = {
+				-888, -- 2026-12-08: from the arch at the end of the ravine (Data/Terrain/duskwood `rim`)
+				0,
+				-850,
+				6,
 				-790,
 				0,
 				-640,
@@ -231,11 +235,17 @@ local data: Types.MapAreas = {
 			width = 12,
 			material = "Ground",
 		},
-		{ points = { -790, 160, -620, 92, -480, 20 }, width = 10, material = "Ground" }, -- from the city portal
+		-- from the city portal (2026-12-08: through its ravine)
+		{ points = { -888, 166, -850, 160, -790, 160, -620, 92, -480, 20 }, width = 10, material = "Ground" },
 		{ points = { -200, -60, -170, -200, -134, -346 }, width = 10, material = "Ground" }, -- up to the manor
 		{ points = { 360, -40, 392, -150, 446, -330, 500, -462 }, width = 10, material = "Ground" }, -- the village
 		{ points = { 80, 0, 150, 96, 240, 120, 330, 180, 400, 262, 430, 310 }, width = 8, material = "Mud" }, -- swamp path
-		{ points = { 560, 0, 554, -150, 574, -300, 640, -430, 700, -566, 736, -720 }, width = 10, material = "Ground" },
+		-- (2026-12-08: up the gorge to the Ashen Wastes' arch)
+		{
+			points = { 560, 0, 554, -150, 574, -300, 640, -430, 700, -566, 736, -720, 762, -754, 806, -792, 842, -838 },
+			width = 10,
+			material = "Ground",
+		},
 		{ points = { -480, 20, -452, -150, -420, -400, -420, -718 }, width = 8, material = "Ground" }, -- Wolf Den
 		{ points = { -170, -200, 30, -300, 116, -470, 176, -720 }, width = 8, material = "Ground" }, -- the barrow
 		{ points = { -620, 92, -612, 260, -566, 420 }, width = 8, material = "Ground" }, -- into Bear Hollow
@@ -401,6 +411,8 @@ local data: Types.MapAreas = {
 	},
 	-- S134i: Elite II hideouts, the hanged men's rings (Logic/WorldGen/Lairs "gallows"); places picked off roads, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
+	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
+	spawnFrame = 1600,
 	lairs = {
 		{
 			id = "duskwood_hangedring", -- a clearing at the Heart's edge, above the Witch Marsh

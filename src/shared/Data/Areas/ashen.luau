@@ -168,14 +168,44 @@ local data: Types.MapAreas = {
 	roads = {
 		-- the main road: portals -> Ribcage Gate -> warcamp junction -> golem fields -> tombs -> Deepforge
 		{
-			points = { -790, 0, -480, 0, -240, -60, 0, -60, 260, -20, 520, 0, 720, 0 },
+			-- 2026-12-08: from the arch at the end of the slot canyon (Data/Terrain/ashen `rim`)
+			points = {
+				-890,
+				2,
+				-878,
+				6,
+				-850,
+				-8,
+				-818,
+				10,
+				-790,
+				0,
+				-480,
+				0,
+				-240,
+				-60,
+				0,
+				-60,
+				260,
+				-20,
+				520,
+				0,
+				720,
+				0,
+			},
 			width = 14,
 			material = "Pavement",
 		},
-		{ points = { -790, 160, -480, 0 }, width = 10, material = "Pavement" }, -- from the city portal
+		-- from the city portal (2026-12-08: through its slot canyon)
+		{ points = { -890, 165, -858, 172, -826, 150, -790, 160, -480, 0 }, width = 10, material = "Pavement" },
 		{ points = { -240, -60, -200, -420 }, width = 10, material = "Pavement" }, -- to the warcamp
 		{ points = { 260, -20, 420, 360 }, width = 10, material = "Sand" }, -- up to the dunes (a cut in the scarp)
-		{ points = { 520, 0, 590, -310, 620, -440, 690, -620, 740, -740 }, width = 10, material = "Pavement" },
+		-- (2026-12-08: up the gorge to the Frost Peaks' arch)
+		{
+			points = { 520, 0, 590, -310, 620, -440, 690, -620, 740, -740, 760, -756, 796, -782, 852, -840 },
+			width = 10,
+			material = "Pavement",
+		},
 		-- to the mine at the foot of the plateau
 		{ points = { -200, -420, -320, -396, -430, -420, -476, -560, -560, -720 }, width = 8, material = "Pavement" },
 		{ points = { 620, -440, 420, -600, 420, -720 }, width = 8, material = "Pavement" }, -- to the lair
@@ -363,6 +393,8 @@ local data: Types.MapAreas = {
 	},
 	-- S134i: Elite II hideouts, the bone pits (Logic/WorldGen/Lairs "bonepit"); places picked off roads, lava, water,
 	-- buildings and every area group (no group moved), facing the nearest road.
+	-- 2026-12-08: the groups keep the old 1600 square's draws (the land grew past it, Logic/MapRim)
+	spawnFrame = 1600,
 	lairs = {
 		{
 			id = "ashen_bonepit", -- a cold patch between the golem fields' cracks, by the ash road

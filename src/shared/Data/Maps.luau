@@ -536,7 +536,7 @@ map({
 	minLevel = 20,
 	maxLevel = 45,
 	offset = { x = 8000, y = 0, z = 0 },
-	size = { x = 1600, z = 1600 },
+	size = { x = 1952, z = 1952 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "forest",
 	lighting = LIGHT.duskwood,
@@ -584,7 +584,7 @@ map({
 	minLevel = 45,
 	maxLevel = 70,
 	offset = { x = 12000, y = 0, z = 0 },
-	size = { x = 1600, z = 1600 },
+	size = { x = 1952, z = 1952 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "desert",
 	lighting = LIGHT.ashen,
@@ -629,7 +629,7 @@ map({
 	minLevel = 70,
 	maxLevel = 100,
 	offset = { x = 16000, y = 0, z = 0 },
-	size = { x = 1600, z = 1600 },
+	size = { x = 1984, z = 1984 }, -- 2026-12-08: the land and its free edge (Logic/MapRim; Logic/RegionTerrain HALF)
 	spawn = { x = -700, y = 4, z = 0 },
 	biome = "snow",
 	lighting = LIGHT.frostpeak,

@@ -67,7 +67,9 @@ describe("Duskwood terrain", function()
 		for x = -860, 860, 20 do
 			for z = -860, 860, 20 do
 				local h = T.height(x, z)
-				expect(h == h and h > SHAPE.writer.bottom + 2 and h < SHAPE.writer.top - 2).toBe(true)
+				-- 2026-12-08: the mountains of the free edge stand higher (the writer's `topOf` grows those blocks)
+				local top = if T.inside(x, z, 0) then SHAPE.writer.top - 2 else T.blockTop(x - 8, z - 8, 16)
+				expect(h == h and h > SHAPE.writer.bottom + 2 and h < top).toBe(true)
 			end
 		end
 	end)
@@ -288,6 +290,10 @@ describe("Duskwood terrain", function()
 
 	it("matches the frozen heights of S45 (S46 and S47 extend the engine without changing Duskwood)", function()
 		for _, p in Fixture.points do
+			-- 2026-12-08: the free edge (Logic/MapRim) reshaped the ground near it; the rest of the map stays as it was
+			if not T.inside(p[1], p[2], 70) then
+				continue
+			end
 			local h = T.height(p[1], p[2])
 			if math.abs(h - p[3]) > 0.01 then
 				error(`height at {p[1]}, {p[2]}: {h}, fixture {p[3]}`)

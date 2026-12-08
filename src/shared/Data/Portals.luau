@@ -10,6 +10,7 @@ local CaveGen = require("../Logic/CaveGen")
 local CavePlan = require("../Logic/CavePlan")
 local Maps = require("./Maps")
 local MeadowsShape = require("./Terrain/meadows")
+local Shapes = require("./Terrain")
 local Town = require("./Town")
 
 export type Kind =
@@ -70,17 +71,31 @@ end
 -- east (270), the north-east corner arches south-west (135, towards the map's middle and the road coming up to them).
 -- 2026-12-08: the Meadows' portals stand at the end of the city canyon and on top of the Duskwood pass
 -- (Data/Terrain/meadows); who comes from Duskwood lands in the pass, in front of the arch.
+-- The other regions likewise (Data/Terrain/<map> `portals`: canyons and passes of their free edge); the landings
+-- in front of the arches stay where they were.
 local CITY, DUSK = MeadowsShape.cityPortal, MeadowsShape.duskwoodPortal
+local function shaped(map: string, id: string, x: number, z: number): (number, number)
+	local shape = Shapes.byMap[map]
+	local at = if shape and shape.portals then shape.portals[id] else nil
+	if at then
+		return at[1], at[2]
+	end
+	return x, z
+end
+local function shapedRegion(id: string, map: string, target: string, x: number, z: number, rot: number, arrive: any?)
+	local px, pz = shaped(map, id, x, z)
+	region(id, map, target, px, pz, rot, arrive)
+end
 region("meadows_city", "meadows", "city", CITY[1], CITY[2], 270)
 region("meadows_duskwood", "meadows", "duskwood", DUSK[1], DUSK[2], 135)
-region("duskwood_meadows", "duskwood", "meadows", -770, 0, 270, { x = DUSK[1] - 34, z = DUSK[2] + 34 })
-region("duskwood_city", "duskwood", "city", -770, 160, 270)
-region("duskwood_ashen", "duskwood", "ashen", 740, -740, 135)
-region("ashen_duskwood", "ashen", "duskwood", -770, 0, 270, { x = 690, z = -690 })
-region("ashen_city", "ashen", "city", -770, 160, 270)
-region("ashen_frostpeak", "ashen", "frostpeak", 740, -740, 135)
-region("frostpeak_ashen", "frostpeak", "ashen", -770, 0, 270, { x = 690, z = -690 })
-region("frostpeak_city", "frostpeak", "city", -770, 160, 270)
+shapedRegion("duskwood_meadows", "duskwood", "meadows", -770, 0, 270, { x = DUSK[1] - 34, z = DUSK[2] + 34 })
+shapedRegion("duskwood_city", "duskwood", "city", -770, 160, 270)
+shapedRegion("duskwood_ashen", "duskwood", "ashen", 740, -740, 135)
+shapedRegion("ashen_duskwood", "ashen", "duskwood", -770, 0, 270, { x = 690, z = -690 })
+shapedRegion("ashen_city", "ashen", "city", -770, 160, 270)
+shapedRegion("ashen_frostpeak", "ashen", "frostpeak", 740, -740, 135)
+shapedRegion("frostpeak_ashen", "frostpeak", "ashen", -770, 0, 270, { x = 690, z = -690 })
+shapedRegion("frostpeak_city", "frostpeak", "city", -770, 160, 270)
 
 -- City gates (S21, the city plan).
 for _, gate in Town.city.gates do

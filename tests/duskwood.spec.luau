@@ -149,7 +149,7 @@ describe("Duskwood", function()
 	it("builds every Build on the ground and inside the map", function()
 		for _, b in DuskwoodGen.all() do
 			-- tree tiles are 128-stud cells (their frame may lie past the edge, their trees do not)
-			if b.tag ~= "trees" and (math.abs(b.at.x) > 800 or math.abs(b.at.z) > 800) then
+			if b.tag ~= "trees" and (math.abs(b.at.x) > T.HALF or math.abs(b.at.z) > T.HALF) then
 				error(`{b.name} outside the map`)
 			end
 			if b.tag ~= "trees" and b.tag ~= "bridge" and b.tag ~= "jetty" and b.tag ~= "cliff" then

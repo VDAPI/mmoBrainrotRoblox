@@ -40,8 +40,9 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 	local started = os.clock()
 	local mapId = ctx.map.id
 	local log = Log.new(options.name)
-	local half = ctx.map.size.x / 2
 	local T = assert(RegionTerrain.get(mapId), `no shaped terrain for {mapId}`)
+	-- 2026-12-08: a map with a free edge (Logic/MapRim) writes the square holding its land and its mountains
+	local half = if T.rim then T.HALF else ctx.map.size.x / 2
 	local gen = assert(WorldGen.get(mapId), `no generator for {mapId}`)
 	local areas = Areas.byMap[mapId]
 	local pace = ctx.pace or function() end
@@ -57,12 +58,19 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		top = writer.top,
 		margin = writer.margin,
 		pace = ctx.pace,
+		topOf = if T.rim then T.blockTop else nil,
 	})
 	stats.terrainMs = (os.clock() - t0) * 1000
 	stats.writeMs = writing * 1000
 	stats.blocks = blocks
 	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, os.clock() - t0, writing)
-	Build.border(ctx, options.border, options.borderHeight)
+	local rim = T.rim
+	if rim then
+		-- 2026-12-08: the cliffs and mountains of the free edge are terrain; invisible walls follow them
+		Build.rimWalls(ctx, rim.walls())
+	else
+		Build.border(ctx, options.border, options.borderHeight)
+	end
 	ctx.height = T.height
 	-- S46: lava and glowing cracks count as wet (signposts and lanterns keep off them)
 	ctx.wet = function(x: number, z: number): boolean
@@ -133,7 +141,15 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		Build.questAnchor(ctx, anchor.id, anchor.x, anchor.z, anchor.y)
 	end
 
-	-- Sketch: the generator's terrain shapes and buildings.
+	-- Sketch: the cliffs and mountains of the free edge as broad bands past it, then the generator's terrain shapes
+	-- and buildings.
+	if rim then
+		for _, band in { { 50, 100 }, { 140, 100 }, { 230, 100 }, { 320, 100 } } do
+			for _, line in rim.contour(band[1], 16) do
+				Build.sketchLine(ctx, line, band[2], "ravineWall")
+			end
+		end
+	end
 	for _, shape in gen.sketch() do
 		table.insert(ctx.sketch.shapes, shape :: any)
 	end

@@ -30,12 +30,17 @@ export type Config = {
 	wobble: { amp: number, scale: number }, -- noise on the edge (studs)
 	foot: { band: number, h: number }, -- foothills: rise of `h` over `band` studs inside the edge
 	cliff: { width: number, h: number, vary: number }, -- cliff: `h` (+- vary) over `width` studs past the edge
-	peaks: { rise: number, max: number, amp: number, scale: number }, -- past the cliff: slope, cap and ridge noise
+	-- past the cliff: slope, cap and ridge noise; `terrace` (studs) steps the mountains into flat-topped tiers
+	peaks: { rise: number, max: number, amp: number, scale: number, terrace: number? },
+	-- { x, z, r, h, w }: within r (smooth falloff) the cliff and the mountains stand `h` times as tall and the cliff is
+	-- `w` times as wide (low mossy banks by a swamp, a towering wall by a glacier); one map, many faces
+	moods: { { number } }?,
 	wall: number, -- the invisible wall stands this far past the edge
 }
 
 export type Rim = {
 	config: Config,
+	calm: { { number } }, -- the config's calm spots { x, z, r, foot? }
 	signed: (x: number, z: number) -> number,
 	lift: (x: number, z: number) -> number,
 	liftAt: (x: number, z: number, s: number) -> number,
@@ -281,6 +286,19 @@ function MapRim.new(config: Config): Rim
 		end
 		return band
 	end
+	local moods: { { number } } = config.moods or {}
+	local function moodAt(x: number, z: number): (number, number)
+		local mh, mw = 1, 1
+		for _, m in moods do
+			local dx, dz = x - m[1], z - m[2]
+			if math.abs(dx) < m[3] and math.abs(dz) < m[3] then
+				local k = 1 - smoothstep(math.sqrt(dx * dx + dz * dz) / m[3])
+				mh += (m[4] - 1) * k
+				mw += (m[5] - 1) * k
+			end
+		end
+		return math.max(mh, 0.1), math.max(mw, 0.2)
+	end
 	local function liftAt(x: number, z: number, s: number): number
 		if s <= -foot.band then
 			return 0
@@ -292,16 +310,29 @@ function MapRim.new(config: Config): Rim
 			end
 			return foot.h * smoothstep((s + band) / band)
 		end
-		local top = foot.h + cliff.h + cliff.vary * (fbm(x, z, 140, seed + 3, 2) - 0.5) * 2
-		if s < cliff.width then
+		local mh, mw = 1, 1
+		if #moods > 0 then
+			mh, mw = moodAt(x, z)
+		end
+		local top = foot.h + (cliff.h + cliff.vary * (fbm(x, z, 140, seed + 3, 2) - 0.5) * 2) * mh
+		local width = cliff.width * mw
+		if s < width then
 			-- the cliff: a steep face with a few ledges (terraces from the noise)
-			local t = s / cliff.width
+			local t = s / width
 			local ledge = 0.12 * (fbm(x, z, 24, seed + 4, 2) - 0.5)
 			return foot.h + (top - foot.h) * smootherstep(math.clamp(t + ledge, 0, 1))
 		end
-		local over = s - cliff.width
+		local over = s - width
 		local ridge = 1 - math.abs(fbm(x, z, peaks.scale, seed + 5, 3) - 0.5) * 2 -- 1 on ridge lines
-		return top + math.min(peaks.max, over * peaks.rise) * (0.55 + 0.45 * ridge) + peaks.amp * (ridge - 0.5)
+		local up = (math.min(peaks.max, over * peaks.rise) * (0.55 + 0.45 * ridge) + peaks.amp * (ridge - 0.5)) * mh
+		local step = peaks.terrace
+		if step and up > 0 then
+			-- tiers: flat treads, short steep risers (a mesa escarpment)
+			local f = up / step
+			local base = math.floor(f)
+			up = (base + smootherstep(math.clamp((f - base - 0.75) / 0.25, 0, 1))) * step
+		end
+		return top + up
 	end
 
 	local function lift(x: number, z: number): number
@@ -518,6 +549,7 @@ function MapRim.new(config: Config): Rim
 
 	return {
 		config = config,
+		calm = calm,
 		signed = signed,
 		lift = lift,
 		liftAt = liftAt,
