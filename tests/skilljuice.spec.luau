@@ -190,7 +190,12 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 		expect(plan("heal").anchor).toBe("l")
 		expect(plan("fireball").anchor).toBe("both") -- SkillVfx launch
 		expect(plan("aimedShot").flareAt).toBe("release") -- lmCharge gathers first
-		expect(plan("mightyStrike").flareAt).toBe("start")
+		-- owner 2026-12-08: Mighty Strike's signature winds up first (castFx), so its flare waits the blow; a look
+		-- without a gathering flares at the start
+		expect(plan("mightyStrike").flareAt).toBe("release")
+		local bare = table.clone(SkillVfx.mightyStrike :: any)
+		bare.castFx = nil
+		expect(SkillJuice.plan(skill("mightyStrike"), bare, nil).flareAt).toBe("start")
 	end)
 end)
 
