@@ -99,14 +99,19 @@ return function(ctx: Build.Context)
 		{ parts = 0, ms = 0, terrainMs = 0, writeMs = 0, blocks = 0, shellMs = 0, builds = 0, nodes = 0 }
 	BuildStats[ctx.map.id] = stats
 
-	-- Terrain. The world is built from WorldService.Init, which must not yield: write without pauses.
+	-- Terrain. Owner 2026-12-08 (live server: "Script timeout: exhausted allowed execution time" in the Meadows
+	-- terrain, 1156 blocks without a pause): the write pauses a frame whenever the build's time slice is used
+	-- (ctx.pace from WorldBuilder.build, as RegionLayout does).
+	local pace = ctx.pace or function() end
 	local t0 = os.clock()
 	local blocks, writing = TerrainWriter.write(ctx.origin, half, MeadowsTerrain.voxels, MeadowsTerrain.MATERIALS, {
 		bottom = -24,
 		top = 48,
 		margin = 64,
 		topOf = MeadowsTerrain.blockTop,
+		pace = ctx.pace,
 	})
+	pace()
 	stats.terrainMs = (os.clock() - t0) * 1000
 	stats.writeMs = writing * 1000
 	stats.blocks = blocks
@@ -121,6 +126,7 @@ return function(ctx: Build.Context)
 			tunnel,
 			MeadowsTerrain.tunnelFloors[tunnel.id] or MeadowsTerrain.height(tunnel.mouth.x, tunnel.mouth.z)
 		)
+		pace()
 	end
 	Build.rimWalls(ctx, MeadowsTerrain.rim.walls(), Build.tunnelWallBottom(tunnels, MeadowsTerrain.tunnelFloors))
 	ctx.height = MeadowsTerrain.height
@@ -151,6 +157,7 @@ return function(ctx: Build.Context)
 	for _, build in builds do
 		local result = BlueprintBuild.build(build :: any, ctx.origin, { shell = true }, folderFor(build.tag), nil, kit)
 		shell += result.parts
+		pace()
 	end
 	ctx.parts += shell
 	for _, tree in MeadowsGen.trees() do

@@ -16,13 +16,15 @@ TownTerrainWriter.TOP = 64 -- map-relative y of the top of the highest layer (hi
 TownTerrainWriter.MARGIN = 64 -- terrain continues this far past the map edge, so the horizon is not a cliff
 
 -- Writes the whole city. `origin` is the map offset (must lie on the 4-stud grid), `half` the half map size.
--- Yields between blocks when `yields` is true. Returns the number of blocks written.
-function TownTerrainWriter.write(origin: Vector3, half: number, yields: boolean?): number
+-- Yields between blocks when `yields` is true; `pace` (2026-12-08) is called after every block (the startup build
+-- pauses when its time slice is used). Returns the number of blocks written.
+function TownTerrainWriter.write(origin: Vector3, half: number, yields: boolean?, pace: (() -> ())?): number
 	local count = TerrainWriter.write(origin, half, TownTerrain.voxels, TownTerrain.MATERIALS, {
 		bottom = TownTerrainWriter.BOTTOM,
 		top = TownTerrainWriter.TOP,
 		margin = TownTerrainWriter.MARGIN,
 		yields = yields,
+		pace = pace,
 	})
 	return count
 end
