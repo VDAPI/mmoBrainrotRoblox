@@ -267,6 +267,12 @@ Kit.slots = {
 		size = 1,
 		default = { v("common_crate_01", 2, 0.95, 1.05), v("common_crate_02", 1, 0.95, 1.05) },
 	},
+	-- 2026-12-08: fences (TownGen/Parts.fence): one span between two posts, its post at the span's -X end and the
+	-- posts a stud deep under the slot's foot; stretched to the span (4 to 8 studs); the last post of a fence alone
+	["prop:fenceRail"] = { fit = "height", size = 3.8, default = { fixed("common_fencerail_01", 0) } },
+	["prop:fencePicket"] = { fit = "height", size = 3.8, default = { fixed("common_fencepicket_01", 0) } },
+	["prop:fenceWattle"] = { fit = "height", size = 3.8, default = { fixed("common_fencewattle_01", 0) } },
+	["prop:fencePost"] = { fit = "height", size = 3.8, default = { fixed("common_fencepost_01", 0) } },
 	["prop:tent"] = { fit = "height", size = 4.75, default = { fixed("common_tent_01", 0) } },
 	-- 2026-10-18, the owner's Tripo models: the Old Tree of the Duskwood (bor.md A2, crown over the forest), the Meadows
 	-- gate, the wayside shrine, the goblin totem, Grimrok's throne and the Moss Cave's mushrooms (cave maps: default)
