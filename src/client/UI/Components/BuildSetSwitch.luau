@@ -1,6 +1,6 @@
 --!strict
 -- Build set switch (S58, ROZWOJ 2.9, 4): "Set 1" / "Set 2" and, with ShowModal, "Copy" with a confirmation. The server
--- checks every rule (place, combat, death, dungeon run, cooldown) and sends the success toast and the path weapon
+-- checks every rule (combat, death, cooldown; anywhere since owner 2026-12-08) and sends the success toast and the path weapon
 -- warning; here only an error toast. Used in the skills window header (S59 full window: Height 44 on a phone) and in
 -- the character window. S135: the two sets are drawn as tab cards (the active one with an iron frame), "Copy" stays
 -- a secondary button.

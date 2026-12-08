@@ -16122,3 +16122,13 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Testy: `meadows.spec` (latarnie), `meadowsterrain.spec` (misa, brzeg, skalne ściany), `waterfall.spec` (krawędź
   uskoku, próg); dane wiki (łowisko przy sadzawce o 1 stud).
 
+## 2026-12-08: zwierzaki na ziemi i chodzące, zestawy wszędzie, Mnich Zapomnienia
+- Właściciel (POPRAWKI1 #4, #13, #14): zmiana zestawu umiejętności kiedy się chce; towarzysze w połowie pod ziemią i
+  sztywni; NPC do cofania postępu doświadczenia w obecnym poziomie za złoto.
+- Nowe: `Logic/PetWander` (pierścień wokół właściciela, przystanki, spojrzenia; `tests/petwander.spec`),
+  `Logic/ExpReset` (cena, warunki; `tests/expreset.spec`), `Services/ExpResetService` (remote `ResetLevelExp`).
+- Zmienione: `Controllers/PetController` (grunt promieniem, przechył na zboczu, trucht za właścicielem, spacer, oddech,
+  ogon szybciej w biegu), `Util/CosmeticLook` (zwierzak z Blendera na łapach), `Logic/Paths.canEdit` (zestaw wszędzie poza
+  walką), `PathService` (bez `inRun`), `Data/Npcs` (usługa `expreset`, `oblivion_monk`), `Data/Town/npcExtra` (240, 10),
+  `Data/NpcLooks`, `Data/NpcStyles`, `Logic/MapMarkers`, `WorldMap/Cards`, `NpcController` (okno potwierdzenia z poziomem,
+  procentem i ceną), `Config.ExpReset`, `tools/balance_reasons`, Locale, `docs/ROZWOJ.md` 2.9, `docs/DESIGN.md`, dane wiki.

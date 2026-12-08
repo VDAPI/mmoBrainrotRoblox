@@ -315,6 +315,8 @@ NpcLooks.npcs = table.freeze({
 		{ add = { g("glow_seams", "trim") }, kit = "kit_mage_arcane", look = { beard = "beard_goatee" } }
 	),
 	wanderer = npc("merchant", { add = { g("cape", "main") }, look = { beard = "beard_short" } }),
+	-- owner 2026-12-08: the Monk of Oblivion (EXP of the current level back to 0 for gold)
+	oblivion_monk = npc("monk", { old = true, add = { g("sash", "trim") }, look = { beard = "beard_long" } }),
 	-- regions: the scouts
 	scout_meadows = npc("scout", F),
 	scout_duskwood = npc("scout"),

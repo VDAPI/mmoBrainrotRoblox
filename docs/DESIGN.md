@@ -787,8 +787,8 @@ nim `docs/DECYZJE.md`. Liczby stroją sesje balansu (S146, S147).
   drużynowe rzędów 1–2 w pełni od 6 punktów w kierunku. Broni kierunku nie ma; wymóg broni mają pojedyncze węzły.
 - **Przełomy (wybór A albo B).** Ranga 5 i 10 aktywnej umiejętności zmienia działanie; wybór jest wspólny dla pul
   zestawu, otwiera go kupiona ranga. Siła: przełom 5 ok. +10–15%, przełom 10 ok. +20–25%.
-- **Dwa zestawy.** Zestaw pamięta rangi pul, paski, węzły, przełomy i statystyki (nie ekwipunek); przełączanie w mieście
-  albo przy wejściu do lochu, poza walką.
+- **Dwa zestawy.** Zestaw pamięta rangi pul, paski, węzły, przełomy i statystyki (nie ekwipunek); przełączanie wszędzie
+  (także w lochu), poza walką, raz na 5 s.
 - **Działanie umiejętności.** Koszt zasobu, odnowienie, globalne odnowienie 0,5 s, zasięg. Typy: pojedynczy cel, stożek,
   okrąg wokół siebie, okrąg w punkcie celu, pocisk, linia, szarża, teleport, wzmocnienie, osłabienie, leczenie, leczenie w
   czasie, tarcza, kanał, pułapka, wskrzeszenie, pasywka. Wartości to pary `{ranga 1, ranga 10}` liczone liniowo;

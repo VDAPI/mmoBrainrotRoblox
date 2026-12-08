@@ -135,6 +135,7 @@ local Definitions: { [string]: Definition } = {
 	Sell = { kind = "function", dir = "c2s", rate = 8, args = { "string", "table" } }, -- (npcId, { index }); S134f: 4 → 8
 	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
 	BuyBackpack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (npcId, itemId)
 	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inv index, vault index?)
 	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (vault index, inv index?)

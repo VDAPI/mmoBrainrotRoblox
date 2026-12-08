@@ -317,8 +317,8 @@ Broń każdej ścieżki (uzasadnienie i pokrycie w sekcjach klas):
   flagę `path.freeUsed`; nie pamięta ekwipunku ani paska mikstur.
 - Aktywny zestaw leży w polach postaci (`stats`, `statPoints`, `hotbar`, `path`), więc StatService i HUD działają jak
   dziś; nieaktywny w `buildOther`. Przełączenie zamienia je miejscami (`buildSlot` 1 ↔ 2).
-- Przełączanie: w mieście albo do 52 st. od bramy lochu bossa (nowa `DungeonService.NearAnyEntrance(player)` z
-  dzisiejszego lokalnego `nearEntrance`, 30 + 22 st.), poza walką, żywy, nie w przebiegu lochu, najwyżej raz na 5 s.
+- Przełączanie: wszędzie (właściciel 2026-12-08, POPRAWKI1 #4; wcześniej tylko w mieście albo do 52 st. od bramy lochu
+  i nie w przebiegu lochu), poza walką, żywy, najwyżej raz na 5 s.
   Odnowienia zostają; HP i zasoby przycinają się do nowych maksimów.
 - Drugi zestaw zaczyna pusty (bez ścieżki, `freeUsed = false`, statystyki startowe z wolnymi punktami, pasek z
   podstawy). „Kopiuj zestaw” kopiuje aktywny do drugiego (potwierdzenie, za darmo): ścieżkę główną, węzły, przełomy,

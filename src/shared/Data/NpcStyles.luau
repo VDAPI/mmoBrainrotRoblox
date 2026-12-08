@@ -1771,6 +1771,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	arenamaster = { role = "captain", pace = false },
 	huntmaster = { role = "hunter" },
 	portalmaster = { role = "mage" },
+	oblivion_monk = { role = "priest", pace = false },
 	farmer_bartosz = { role = "laborer" },
 	fisher_wit = { role = "fisher" },
 	woodcutter_gerwazy = { role = "laborer" },

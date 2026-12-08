@@ -339,6 +339,10 @@ local Config = {
 	-- max(goldMin, goldPerLevel x character level) gold (Logic/CharacterLook.changeCost): 2-15% of a level's income
 	-- on 20 / 45 / 70 / 100 (tests/balance.spec "S132 look change"); goldMin covers levels 1-20.
 	LookChange = { goldPerLevel = 15, goldMin = 300 },
+	-- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion takes the EXP of the current level back to 0 (never a level
+	-- down) for goldPerLevel x level gold, at least goldMin (Logic/ExpReset, ExpResetService). A gold sink outside the
+	-- pace model (it only takes progress away).
+	ExpReset = { goldPerLevel = 60, goldMin = 600 },
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item

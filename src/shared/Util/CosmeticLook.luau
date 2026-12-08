@@ -305,9 +305,16 @@ local function petMarker(model: Instance, suffix: string): BasePart?
 	return nil
 end
 
+-- The lowest world Y of a part's box.
+local function lowestY(cf: CFrame, size: Vector3): number
+	local half = 0.5
+		* (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z)
+	return cf.Position.Y - half
+end
+
 -- Owner 2026-12-07: a Blender pet (Data/PetModels): the markers give the frame and scale, every mesh is coloured from
--- the look and the moving pieces get PetController's Role / Pivot / Side. The pet stands on its pivot (lift 0). Nil
--- when the markers are missing.
+-- the look and the moving pieces get PetController's Role / Pivot / Side. The pet stands on its pivot (lift 0), at its
+-- paws. Nil when the markers are missing.
 local function blenderPet(template: Model, look: any): Model?
 	local ref = petMarker(template, PetModels.MARKERS.ref)
 	local up = petMarker(template, PetModels.MARKERS.up)
@@ -364,19 +371,37 @@ local function blenderPet(template: Model, look: any): Model?
 		end
 		table.insert(pieces, { part = item, motion = parsed.motion, piece = parsed.piece })
 	end
-	local first: BasePart? = nil
+	if #pieces == 0 then
+		clone:Destroy()
+		return nil
+	end
+	-- Owner 2026-12-08 (POPRAWKI1 #13, pets half in the ground): the pet stands on its lowest point (the paws), not on
+	-- the ref marker, and the model's pivot is that point: with a PrimaryPart the pivot is the PrimaryPart's own, so it
+	-- gets a PivotOffset down to the paws (before, the first mesh's centre was the pivot and sat on the ground).
+	local bottom = math.huge
 	for _, entry in pieces do
-		first = first or entry.part
+		if entry.motion ~= "orbit" then
+			bottom = math.min(bottom, lowestY(entry.part.CFrame, entry.part.Size))
+		end
+	end
+	if bottom == math.huge then
+		bottom = 0
+	end
+	local drop = CFrame.new(0, -bottom, 0)
+	for _, entry in pieces do
+		entry.part.CFrame = drop * entry.part.CFrame
+	end
+	for piece, at in pivots do
+		pivots[piece] = at - Vector3.new(0, bottom, 0)
+	end
+	local first = pieces[1].part
+	for _, entry in pieces do
 		local motion = entry.motion and PetModels.MOTION[entry.motion]
 		if motion then
 			entry.part:SetAttribute("Role", motion.role)
 			entry.part:SetAttribute("Side", motion.side)
 			entry.part:SetAttribute("Pivot", pivots[entry.piece] or entry.part.Position)
 		end
-	end
-	if not first then
-		clone:Destroy()
-		return nil
 	end
 	local glow = if type(look) == "table" then look.glow else nil
 	if type(glow) == "string" then
@@ -387,7 +412,7 @@ local function blenderPet(template: Model, look: any): Model?
 		light.Parent = first
 	end
 	clone.PrimaryPart = first
-	clone.WorldPivot = CFrame.new()
+	first.PivotOffset = first.CFrame:Inverse()
 	return clone
 end
 
