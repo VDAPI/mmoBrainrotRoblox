@@ -583,69 +583,86 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 		expect(string.find(body, "fit.scale", 1, true) ~= nil).toBe(true)
 	end)
 
-	it("stands the shrine as made, its rune arch to the path and a little forward (owner 2026-11-10)", function()
-		-- common_portal_02 as made (16 x 18 x 20.9 at the arch's height, its slab sunk 1.5 studs): steps up to a rune
-		-- arch at its front (local -z, the front 6.7 studs), a slab 3.78 over its foot behind it, a stele at its back.
-		-- W28 turned it for being deeper than wide: the arch looked sideways and the 10-31 field stood in the gap
-		-- between the stele and the arch ("a gate with no teleport in it, the field weirdly in between")
-		local lo, hi = { -8, -1.5, -10.45 }, { 8, 16.5, 10.45 }
-		local entry = Portals.MODEL_OPENING.common_portal_02
-		expect(entry ~= nil and entry.turn == false and entry.scan == false).toBe(true)
-		local fit = ArchFit.fit(lo, hi, "common_portal_02")
-		expect(fit.turn).toBe(false)
-		expect(fit.scale).toBe(1)
-		-- forward until its back is where the arch's footprint ends: the frames round the cave mouths and exits keep
-		-- the same room behind it, its steps reach into the view before it
-		local back = Portals.ARCH.model.d / 2
-		expect(math.abs(fit.shift - (back - hi[3])) < 1e-6 and fit.shift < 0).toBe(true)
-		local front = lo[3] + fit.shift
-		-- owner 2026-12-07: the field on the stele's dark door at the shrine's back (its face 18.4 studs behind the
-		-- shrine's front at 18 studs), over the slab, under the door's round top, inside the box across
-		local f = fit.field
-		expect(f.z > front + 17.5 and f.z < front + 18.6).toBe(true)
-		expect(f.y - f.h / 2 >= lo[2] + 3.78 + 0.2).toBe(true)
-		expect(f.y + f.h / 2 <= hi[2] - 1).toBe(true)
-		expect(f.x - f.w / 2 >= lo[1] and f.x + f.w / 2 <= hi[1]).toBe(true)
-		expect(f.w <= Portals.ARCH.field.w and f.h <= Portals.ARCH.field.h).toBe(true)
-		-- a model without an entry keeps W28's rule: turned when deeper than wide, the box-centred field, no shift
-		local generic = ArchFit.fit(lo, hi, "common_portal_01")
-		expect(generic.turn).toBe(true)
-		expect(generic.shift).toBe(0)
-		expect(math.abs(generic.field.x) < 1e-6 and math.abs(generic.field.z) < 1e-6).toBe(true)
-		-- an entry moves a model only forward
-		expect(ArchFit.shift({ 8, 16.5, 6 })).toBe(0)
-		-- every entry stays inside its model's box
-		for name, o in Portals.MODEL_OPENING do
-			if math.abs(o.x) + o.w / 2 > 0.5 or o.foot < 0 or o.foot + o.h > 1 or o.z <= 0 or o.z >= 1 then
-				error(`Data/Portals.MODEL_OPENING.{name} reaches out of its model's box`)
+	it(
+		"stands the shrine as made, its rune arch to the path, the field in that arch (owner 2026-11-10, 12-08)",
+		function()
+			-- common_portal_02 as made (16 x 18 x 20.9 at the arch's height, its slab sunk 1.5 studs): steps up to a rune
+			-- arch at its front (local -z, the front 6.7 studs), a slab 3.78 over its foot behind it, a stele at its back.
+			-- W28 turned it for being deeper than wide: the arch looked sideways and the 10-31 field stood in the gap
+			-- between the stele and the arch ("a gate with no teleport in it, the field weirdly in between")
+			local lo, hi = { -8, -1.5, -10.45 }, { 8, 16.5, 10.45 }
+			local entry = Portals.MODEL_OPENING.common_portal_02
+			expect(entry ~= nil and entry.turn == false and entry.scan == false).toBe(true)
+			local fit = ArchFit.fit(lo, hi, "common_portal_02")
+			expect(fit.turn).toBe(false)
+			expect(fit.scale).toBe(1)
+			-- forward until its back is where the arch's footprint ends: the frames round the cave mouths and exits keep
+			-- the same room behind it, its steps reach into the view before it
+			local back = Portals.ARCH.model.d / 2
+			expect(math.abs(fit.shift - (back - hi[3])) < 1e-6 and fit.shift < 0).toBe(true)
+			local front = lo[3] + fit.shift
+			-- owner 2026-12-08 (POPRAWKI1 #5: "the portal in the gate, not outside it"): the field in the rune arch, not on
+			-- the stele's round door at the back (12-07). Measured on the mesh (in game x0.9): the arch's pillars 3.24..6.84
+			-- behind the shrine's front, its opening 5.4 wide centred across, from the slab (2.25..2.7 over the foot) to the
+			-- crown (13.95 over the foot); the stele's face about 18.4 behind the front
+			local f = fit.field
+			local foot = lo[2]
+			expect(f.z > front + 3.24 and f.z < front + 6.84).toBe(true)
+			expect(f.z < front + 17).toBe(true) -- nowhere near the stele
+			expect(math.abs(f.x) < 0.05).toBe(true)
+			-- a little wider than the opening (the pillars hide its edges), never as wide as the arch's outside
+			expect(f.w >= 5.4 and f.w <= 6.6).toBe(true)
+			local bottom, top = f.y - f.h / 2, f.y + f.h / 2
+			expect(bottom >= foot + 2.25 and bottom <= foot + 2.8).toBe(true)
+			expect(top >= foot + 13.5 and top <= foot + 14.6).toBe(true)
+			expect(f.w <= Portals.ARCH.field.w and f.h <= Portals.ARCH.field.h).toBe(true)
+			-- the veil (the visible ellipse) stays in the opening where it is full width (5.4 wide from 4.5 to 9.9 over
+			-- the foot) and under the crown
+			local look = Portals.look(f.w, f.h)
+			expect(look.veil.w / 2 <= 2.7 + 1e-6).toBe(true)
+			expect(f.y + look.veil.h / 2 <= foot + 13.95).toBe(true)
+			-- the server takes the data's field (no rays: they meet the mesh's collision, not its look)
+			expect(entry.scan).toBe(false)
+			-- a model without an entry keeps W28's rule: turned when deeper than wide, the box-centred field, no shift
+			local generic = ArchFit.fit(lo, hi, "common_portal_01")
+			expect(generic.turn).toBe(true)
+			expect(generic.shift).toBe(0)
+			expect(math.abs(generic.field.x) < 1e-6 and math.abs(generic.field.z) < 1e-6).toBe(true)
+			-- an entry moves a model only forward
+			expect(ArchFit.shift({ 8, 16.5, 6 })).toBe(0)
+			-- every entry stays inside its model's box
+			for name, o in Portals.MODEL_OPENING do
+				if math.abs(o.x) + o.w / 2 > 0.5 or o.foot < 0 or o.foot + o.h > 1 or o.z <= 0 or o.z >= 1 then
+					error(`Data/Portals.MODEL_OPENING.{name} reaches out of its model's box`)
+				end
+			end
+			-- the arches outside the city (every exit) stand on common_portal_02 and pass its name to the fit; the server
+			-- measures its arch with rays once (its parts answer rays only meanwhile); the light, the sparkles, the "E"
+			-- prompt and the server's range hang on the field, the zone label over the model, the unseen pillars in the arch
+			local prefabs = read("src/server/World/Prefabs.luau")
+			for _, needle in
+				{
+					'PORTAL_MODEL_WILD = "common_portal_02"',
+					"ArchFit.fit({ lo.X, lo.Y, lo.Z }, { hi.X, hi.Y, hi.Z }, modelId)",
+					"ArchFit.field({ lo.X, lo.Y, lo.Z }, { hi.X, hi.Y, hi.Z }, modelId)",
+					"ArchFit.shift({ hi.X, hi.Y, hi.Z })",
+					"measureOpening(arch, base, lo, hi)",
+					"measured[modelId] = result",
+					"local opening = ArchFit.opening(grid, blocked)",
+					"field = ArchFit.inOpening(opening, sum / count)",
+					"params.FilterType = Enum.RaycastFilterType.Include",
+					"item.CanQuery = false",
+					"labelHeight = top + 2.5",
+					"local top, sides = fitModel(painted, base, field, modelId)",
+					"item.CFrame = base * CFrame.new(across, at.Y, fieldZ)",
+				}
+			do
+				if not string.find(prefabs, needle, 1, true) then
+					error(`Prefabs.luau: missing {needle}`)
+				end
 			end
 		end
-		-- the arches outside the city (every exit) stand on common_portal_02 and pass its name to the fit; the server
-		-- measures its arch with rays once (its parts answer rays only meanwhile); the light, the sparkles, the "E"
-		-- prompt and the server's range hang on the field, the zone label over the model, the unseen pillars in the arch
-		local prefabs = read("src/server/World/Prefabs.luau")
-		for _, needle in
-			{
-				'PORTAL_MODEL_WILD = "common_portal_02"',
-				"ArchFit.fit({ lo.X, lo.Y, lo.Z }, { hi.X, hi.Y, hi.Z }, modelId)",
-				"ArchFit.field({ lo.X, lo.Y, lo.Z }, { hi.X, hi.Y, hi.Z }, modelId)",
-				"ArchFit.shift({ hi.X, hi.Y, hi.Z })",
-				"measureOpening(arch, base, lo, hi)",
-				"measured[modelId] = result",
-				"local opening = ArchFit.opening(grid, blocked)",
-				"field = ArchFit.inOpening(opening, sum / count)",
-				"params.FilterType = Enum.RaycastFilterType.Include",
-				"item.CanQuery = false",
-				"labelHeight = top + 2.5",
-				"local top, sides = fitModel(painted, base, field, modelId)",
-				"item.CFrame = base * CFrame.new(across, at.Y, fieldZ)",
-			}
-		do
-			if not string.find(prefabs, needle, 1, true) then
-				error(`Prefabs.luau: missing {needle}`)
-			end
-		end
-	end)
+	)
 
 	it("finds a rune arch's opening in the rays and puts the veil into it (owner 2026-11-10)", function()
 		-- the shrine where it stands (moved forward), its arch drawn as the rays would meet it: the steps and the slab

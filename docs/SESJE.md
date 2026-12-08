@@ -16101,3 +16101,11 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Paczka: 93 pliki OGG (79 dźwięków, 14 utworów) w `Downloads\do_wgrania` właściciela; przed wgraniem gra brzmi jak dotąd.
 - Dla właściciela: klucz API Open Cloud (Assets Read + Write) i `py tools\audio\wgraj_dzwieki.py --user-id <ID> --git`
   (`docs/DZWIEKI.md` → „Wgrywanie”); limit Roblox 100 audio / 30 dni z weryfikacją ID.
+## Noc 2026-12-08: Mistrz Portali i portale w bramach (POPRAWKI1 #5, #6)
+- Mistrz Portali: `Data/PortalShop` (pole `gold`, nowe ceny wiecznych), `Logic/PortalShop` (tryby `gold` / `piece` /
+  `perm`, `amount`, `counted`, `currency`; bez `claim` i `owned`), `Services/PortalShopService` (złoto albo odłamki,
+  wiązanie „premium” dla wszystkiego), `UI/Screens/PortalShopWindow` (trzy przyciski, okno ilości z ceną na żywo),
+  `UI/Components/Modal` (`Input.Initial`, `Input.OnChange`), `Services/DepositService` (wieczne kamienie wchodzą),
+  Locale (nowe klucze, usunięte `portalshop.claim*`, `owned*`, `error.*`, `deposit.error.stone`, kwestie Teodora),
+  `tests/portalshop.spec`, `tests/teleportstone.spec`, `tests/uifit.spec`.
+- Portale: `Data/Portals.MODEL_OPENING.common_portal_02` (pole w runicznym łuku, pomiar siatki), `tests/portals.spec`.
