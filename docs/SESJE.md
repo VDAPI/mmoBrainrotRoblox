@@ -16071,3 +16071,15 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Logic/NpcLook`, `tools/studio/sort_imports.luau` (`face_` → `Assets.FaceLooks`), Locale, testy ciała, dane wiki.
 - Do zrobienia w Studio: import `art/face/face_kit.glb`, wgranie obrazków `art/face`, ustawienie `BodyLooks.faceLayout`.
 - Przegląd w Studio Play: Łąki i Mroźne Szczyty w oknie M i na minimapie (pierwszy obraz po ~9 s); góry za brzegiem krainy przyciemnione do jednej szarości kamienia (`MapRelief` `EDGE_TONE`, `MOUNTAIN`), bo śnieg i skała dawały tam szum.
+
+## 2026-12-08: podpisy umiejętności (efekty każdej umiejętności osobno)
+- Właściciel: umiejętności „na jedno kopyto”, mało cząsteczek, „kwadraty pobugowane”. Przyczyny: każde trafienie to ta
+  sama paczka (gwiazda trafienia, iskry, pierścień, wspólny sok), a błyskawice, odłamki, kolce i drzazgi to świecące klocki.
+- Nowe: `Vfx/SgKit` (spray, ring, stream, gather, ribbon, beam, bolt, disc, flash, core, ścieżki helix / arc / line),
+  `Vfx/SgWarrior` (24 umiejętności), `Vfx/SgCleric` (25), `Vfx/SgHunter` (22), `Vfx/SgMage` (34), `Data/SgVfxPieces` +
+  `Data/SgVfxWarrior` / `Cleric` / `Hunter` / `Mage`, `tests/sgvfx.spec`.
+- Zmienione: `Data/SkillVfx` (każda aktywna umiejętność `sg = true`, własne `castFx` / `releaseFx` / kawałki trafienia,
+  bez klockowych wk / lm i bez wspólnych błysków), `Vfx/Juice` (`bare`), `VfxController` (`bare`, pcall kawałków,
+  `immediate` kawałków sg), `Vfx/LmPieces` (rejestr klas), `Config.Vfx` (limity), `Logic/SkillPose` (`snap`, `back`),
+  testy `skillmotion`, `lmvfx`, `wkfx`, `skilljuice`, `SkillLooks`, `tools/balance_reasons`.
+- Bez przeglądu w Studio (nikt tego jeszcze nie oglądał w grze).

@@ -1200,7 +1200,8 @@ pieces.sgwCleaveDust = function(ctx: Ctx)
 	local g = SgKit.ground(frame.Position)
 	dustPuff(ctx, g + UP * 0.6 + frame.LookVector * 1.5, DUST, 22, 1.8, {
 		dir = frame.LookVector,
-		spreadXY = Vector2.new(8, angle / 2),
+		yawSpread = angle / 2,
+		spread = 8,
 		speed = { r * 0.8, r * 1.4 },
 		drag = 3,
 	})
@@ -1819,7 +1820,8 @@ pieces.sgwShieldSweepDust = function(ctx: Ctx)
 	local g = SgKit.ground(frame.Position)
 	dustPuff(ctx, g + UP * 0.4 + frame.LookVector * r * 0.5, DUST, 16, 1.5, {
 		dir = frame.LookVector,
-		spreadXY = Vector2.new(5, angle / 2),
+		yawSpread = angle / 2,
+		spread = 5,
 		speed = { 4, 9 },
 	})
 	spray(ctx, CFrame.lookAt(g + UP * 1.4 + frame.LookVector * r * 0.6, g + UP * 1.4), "glow", GOLD, 14, {

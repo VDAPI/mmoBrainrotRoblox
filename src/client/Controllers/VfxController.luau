@@ -247,6 +247,9 @@ local function launchPoint(caster: Model, entry: SkillVfx.Entry?): Vector3
 	return pointAt(caster, if entry then entry.launch or (if entry.glow then entry.glow.hand else nil) else nil)
 end
 
+-- Pieces that already failed once (lmPiece warns once per name).
+local pieceErrors: { [string]: boolean } = {}
+
 -- W30: plays a registered piece (Vfx/LmPieces) of `phase` with its context; false when no such piece exists.
 local function lmPiece(
 	name: string,
@@ -289,7 +292,13 @@ local function lmPiece(
 		launch = x.launch,
 		cancelled = x.cancelled,
 	}
-	fn(ctx)
+	-- owner 2026-12-08 (skill signatures): one piece that fails never takes the rest of the skill's look (or its sound)
+	-- with it; reported once per piece
+	local ok, err = pcall(fn :: any, ctx)
+	if not ok and not pieceErrors[name] then
+		pieceErrors[name] = true
+		warn(`[VfxController] {name}: {tostring(err)}`)
+	end
 	return true
 end
 

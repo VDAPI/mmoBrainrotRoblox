@@ -195,6 +195,11 @@ return {
 		["Data/SkillMotions"] = "wygląd",
 		["Data/SkillVfx"] = "wygląd",
 		["Data/LmVfxPieces"] = "wygląd", -- W30: the Hunter and Mage skill pieces (layer, phase, cost)
+		["Data/SgVfxPieces"] = "wygląd", -- owner 2026-12-08: the skill signatures of every class (layer, phase, cost)
+		["Data/SgVfxWarrior"] = "wygląd",
+		["Data/SgVfxCleric"] = "wygląd",
+		["Data/SgVfxHunter"] = "wygląd",
+		["Data/SgVfxMage"] = "wygląd",
 		["Data/SkillJuice"] = "wygląd", -- owner 2026-11-10: the shared flare / punch / camera kick of every skill
 		["Data/AttackMotions"] = "wygląd",
 		["Data/Ambience"] = "wygląd",

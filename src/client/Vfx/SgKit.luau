@@ -8,7 +8,7 @@
 -- Vfx/Pool (the device limits) and is put back clean (rate, shape and lock reset), every animation runs on the effect
 -- clock (AnimLab freezes it), counts scale with the graphics level and halve far away (`simple`).
 --   spray     one burst of a texture at a point (or a frame: `dir` aims it), every particle property in the options
---   ring      a flat ring thrown out over the ground (smoke, dust, sparks, frost): Front + spread (tilt, 180) on a level frame
+--   ring      a flat ring thrown out over the ground (smoke, dust, sparks, frost): one emitter turned in yaw steps
 --   stream    particles poured for `seconds` at a point that moves (a hand, a weapon's tip, a path); returns stop
 --   gather    motes converging from a sphere's surface on a moving point (a spell gathering); returns stop
 --   ribbon    a glowing trail drawn by an invisible carrier moving along a path (spirals, arcs, comets)
@@ -19,6 +19,7 @@
 -- Paths: helix (round a moving centre), arc (a lob from a to b), line. Points of a model: hand, tip, root, feet, head.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Clock = require(script.Parent.Clock)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
@@ -32,6 +33,20 @@ local kp = kit.kp
 local tween = kit.tween
 
 local SgKit = {}
+
+-- kit.animate with a clean-up: a step that errors is reported once and `cleanup` puts its holders back (a stream that
+-- kept pouring or a carrier left in the world would otherwise stay for good).
+local function animate(step: (now: number) -> boolean, cleanup: () -> ())
+	kit.animate(function(now: number): boolean
+		local ok, finished = pcall(step, now)
+		if not ok then
+			warn(`[Vfx.SgKit] {tostring(finished)}`)
+			pcall(cleanup)
+			return true
+		end
+		return finished == true
+	end)
+end
 
 local rng = Random.new()
 SgKit.rng = rng
@@ -76,6 +91,10 @@ export type EmitOpts = {
 	locked: boolean?, -- particles move with the holder (an aura on a hand)
 	inherit: number?, -- VelocityInheritance
 	exact: boolean?, -- the count as given (no level scaling)
+	-- a horizontal fan of this many degrees each side of the frame's look (rings: 180): the one emitter is turned in
+	-- yaw steps between Emits (particles keep the direction they left with), so the fan lies flat whatever the
+	-- engine's spread axes are; `spread` is then the small symmetric spread of each step
+	yawSpread: number?,
 }
 
 -- Parts of a piece at this graphics level: `n` on high, x0.7 medium, x1/3 low, halved far away.
@@ -200,10 +219,30 @@ function SgKit.spray(at: Point, key: string, color: Color3, n: number, opts: Emi
 	if not holder or not e then
 		return
 	end
-	holder.CFrame = frameOf(at, o.dir)
+	local base = frameOf(at, o.dir)
+	holder.CFrame = base
 	dress(holder, e, key, color, o)
-	local count = if o.exact then n else SgKit.amount(n, o.simple)
-	e:Emit(math.max(1, math.floor(count)))
+	local count = math.max(1, math.floor(if o.exact then n else SgKit.amount(n, o.simple)))
+	local yaw = o.yawSpread
+	if yaw and yaw > 0 then
+		local steps = math.clamp(math.ceil(yaw / 10), 2, 18)
+		local step = (2 * yaw) / steps
+		local s = o.spread or math.max(4, step * 0.5)
+		e.SpreadAngle = Vector2.new(s, s)
+		-- whole particles per step, the remainder spread over the first steps
+		local per = count // steps
+		local extra = count - per * steps
+		local offset = rng:NextNumber(0, step)
+		for i = 0, steps - 1 do
+			local k = per + (if i < extra then 1 else 0)
+			if k > 0 then
+				holder.CFrame = base * CFrame.Angles(0, math.rad(-yaw + offset + step * i), 0)
+				e:Emit(k)
+			end
+		end
+	else
+		e:Emit(count)
+	end
 	-- the shape only decides where particles start: the next user gets a plain box at once
 	local _, lifeMax = pair(o.life, 0.4, 0.8)
 	if not o.locked then
@@ -214,12 +253,14 @@ function SgKit.spray(at: Point, key: string, color: Color3, n: number, opts: Emi
 	giveBack(holder, e, lifeMax + 0.1)
 end
 
--- A flat ring thrown out over the ground at `at` (a level frame): smoke, dust, frost, sparks rolling outwards. `tilt`
--- lifts the ring off the ground (degrees of spread above the plane).
+-- A flat ring thrown out over the ground at `at` (a level frame): smoke, dust, frost, sparks rolling outwards (yaw
+-- steps of one emitter, EmitOpts.yawSpread). `spread` (default 6) lifts the ring off the plane a little.
 function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: number, opts: EmitOpts?)
 	local o: EmitOpts = table.clone(opts or {})
 	o.dir = Vector3.new(0, 0, -1)
-	o.spreadXY = Vector2.new((o.spread or 6), 180)
+	o.yawSpread = 180
+	o.spreadXY = nil
+	o.spread = o.spread or 6
 	o.speed = o.speed or { speed * 0.85, speed * 1.1 }
 	o.drag = o.drag or 3
 	SgKit.spray(CFrame.new(at), key, color, n, o)
@@ -261,7 +302,7 @@ function SgKit.stream(
 		giveBack(h, em, lifeMax + 0.1)
 	end
 	local started = Clock.now()
-	kit.animate(function(now: number): boolean
+	animate(function(now: number): boolean
 		if stopped then
 			return true
 		end
@@ -272,7 +313,7 @@ function SgKit.stream(
 		end
 		h.CFrame = frame
 		return false
-	end)
+	end, stop)
 	return stop
 end
 
@@ -361,29 +402,38 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 	end
 	local started = Clock.now()
 	local ease = o.ease
-	kit.animate(function(now: number): boolean
+	local ended = false
+	-- the carrier goes back once, whatever happens to the path or onEnd
+	local function finish()
+		if ended then
+			return
+		end
+		ended = true
+		if stopEmit then
+			stopEmit()
+		end
+		if trail then
+			trail.Enabled = false
+		end
+		Pool.later(carrier, (o.life or 0.35) + 0.05)
+	end
+	animate(function(now: number): boolean
 		local u = if seconds > 0 then math.clamp((now - started) / seconds, 0, 1) else 1
-		local k = if ease then game:GetService("TweenService"):GetValue(u, ease, Enum.EasingDirection.Out) else u
+		local k = if ease then TweenService:GetValue(u, ease, Enum.EasingDirection.Out) else u
 		local p = path(k)
 		if p then
 			carrier.CFrame = CFrame.new(p)
 			last = p
 		end
 		if u >= 1 or not p then
-			if stopEmit then
-				stopEmit()
-			end
+			finish()
 			if o.onEnd then
 				o.onEnd(last)
 			end
-			if trail then
-				trail.Enabled = false
-			end
-			Pool.later(carrier, (o.life or 0.35) + 0.05)
 			return true
 		end
 		return false
-	end)
+	end, finish)
 end
 
 export type BeamOpts = {
@@ -445,7 +495,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local hold = seconds * (o.hold or 0.3)
 	local started = Clock.now()
 	local follow = o.follow
-	kit.animate(function(now: number): boolean
+	animate(function(now: number): boolean
 		local t = now - started
 		if follow then
 			local p, q = follow()
@@ -466,6 +516,8 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			beam.Transparency = NumberSequence.new(alpha + (1 - alpha) * fade * fade)
 		end
 		return false
+	end, function()
+		Pool.releaseHolder(holder)
 	end)
 	return holder
 end
@@ -607,7 +659,7 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 	local started = Clock.now()
 	local stopped = false
 	local h, img = holder, image
-	kit.animate(function(now: number): boolean
+	animate(function(now: number): boolean
 		local t = now - started
 		if stopped or t >= seconds then
 			Pool.releaseHolder(h)
@@ -625,6 +677,8 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 			else alpha
 		img.ImageTransparency = a
 		return false
+	end, function()
+		Pool.releaseHolder(h)
 	end)
 	return function()
 		stopped = true
@@ -645,18 +699,26 @@ end
 -- A ticker over `seconds` (u 0..1) on the effect clock; `step` returning false stops it early.
 function SgKit.over(seconds: number, step: (u: number, t: number) -> boolean?, done: (() -> ())?)
 	local started = Clock.now()
-	kit.animate(function(now: number): boolean
+	local finished = false
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		if done then
+			done()
+		end
+	end
+	animate(function(now: number): boolean
 		local t = now - started
 		local u = if seconds > 0 then math.clamp(t / seconds, 0, 1) else 1
 		local go = step(u, t)
 		if u >= 1 or go == false then
-			if done then
-				done()
-			end
+			finish()
 			return true
 		end
 		return false
-	end)
+	end, finish)
 end
 
 SgKit.after = Clock.after
