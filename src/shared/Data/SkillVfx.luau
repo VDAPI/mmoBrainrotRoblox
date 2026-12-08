@@ -583,392 +583,339 @@ local SkillVfx: { [string]: Entry } = {
 		lmOpts = { lmCharge = { count = 3, size = 0.8 }, lmStuckArrow = { bolt = true } }, -- W30
 	}),
 	-- Mage (S115): the weapon's element (adaptive) or the skill's, arcane violet and blue; energy gathers in the hands or
-	-- at the weapon's tip and the bolt leaves from there
+	-- at the weapon's tip and the bolt leaves from there. Owner 2026-12-08 (skill signatures, Vfx/SgMage, Data/SgVfxMage):
+	-- every skill gathers in its own way (castFx) and lands its own shape; four schools that read at a glance: fire
+	-- (flames, embers, black smoke: sgmHeatFlash / sgmCinders), ice (shards, frost mist, crystals: sgmFrostFlash /
+	-- sgmRime), lightning (textured bolts, sparks, violet-white flashes: sgmStormCore / sgmStatic), arcane (stars, runes,
+	-- magic circles: sgmArcaneCore / sgmMotes); element-adaptive skills take the weapon's school (sgmElemCore /
+	-- sgmElemAsh). The old neon-part lm pieces and the glowing hand orbs gave way (the gathering hand of a cast: SgMage.HAND).
 	firebolt = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.18 },
 		projectile = "orb",
 		launch = "weapon",
-		impact = { "impactFlash", "fireBlast", "lmEmbers" },
-		flash = 2,
+		impact = { "sgmHeatFlash", "sgmFireboltHit", "sgmCinders" },
 		size = 0.7,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmEmbers = { count = 10 } }, -- W30
+		castFx = { "sgmFireboltCast" },
+		releaseFx = { "sgmFireboltShot" },
+		sg = true,
 	}),
 	iceShard = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.28 },
 		projectile = "shard",
 		launch = "both",
-		impact = { "impactFlash", "frostBlast", "groundDecal", "lmIceSpikes" },
-		sparks = "iceShard",
-		markRadius = 2,
-		flash = 2,
+		impact = { "sgmFrostFlash", "sgmIceShardBurst", "sgmRime" },
 		size = 0.7,
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = { lmIceSpikes = { mode = "cluster", size = 0.6, count = 5 } }, -- W30
+		castFx = { "sgmIceShardCast" },
+		releaseFx = { "sgmIceShardShot" },
+		sg = true,
 	}),
 	blink = e({
 		color = "#B07CFF",
 		sound = "",
-		impact = { "dash", "impactFlash", "sparks", "smokePuff", "lmRift", "lmAfterimage" },
-		tex = { dash = "beamArcane" },
-		flash = 2,
+		impact = { "sgmArcaneCore", "sgmBlink", "sgmMotes" },
+		castFx = { "sgmBlinkCast" },
+		sg = true,
 	}),
 	fireball = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.4 },
 		projectile = "orb",
 		launch = "both",
-		-- W03: the ball of flame (fireBlast) is the body of the blow, the smoke and the embers its trail
-		impact = { "impactFlash", "lmExplosion", "fireBlast", "ringWave", "groundDecal", "lmEmbers", "lmDebris" },
+		impact = { "sgmHeatFlash", "sgmFireballBlast", "sgmCinders" },
 		landsAfter = true, -- the orb flies the event's `d` (Offense.circleTarget, CIRCLE_PROJECTILE_SPEED)
 		telegraph = "circle",
-		flash = 4,
 		shake = 0.35,
 		size = 1.4,
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = { lmCharge = { count = 4, size = 1.1 }, lmExplosion = { size = 0.8 }, lmDebris = { count = 6 } }, -- W30
+		castFx = { "sgmFireballCast" },
+		releaseFx = { "sgmFireballShot" },
+		sg = true,
 	}),
-	-- the body is the lightning of every link (VfxController chain branch); these pieces play on every target
+	-- the link's lightning comes from the VfxController chain branch; these pieces play on every target
 	chainLightning = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "r", dur = 0.27 },
-		impact = { "impactFlash", "sparks", "lmForkBolt", "lmArcCrawl" },
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = { lmCharge = { crackle = true, count = 2, size = 0.7 }, lmForkBolt = { mode = "link", width = 0.18 } }, -- W30
+		impact = { "sgmStormCore", "sgmChainLink", "sgmStatic" },
+		castFx = { "sgmChainLightningCast" },
+		sg = true,
 	}),
 	manaShield = e({
 		color = "#6FA8FF",
 		sound = "",
-		impact = { "impactFlash", "shield", "sparkle", "lmBubble" },
-		flash = 2,
+		impact = { "sgmArcaneCore", "sgmManaShield", "sgmMotes" },
+		castFx = { "sgmManaShieldCast" },
+		sg = true,
 	}),
 	frostNova = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "frostBlast", "ringWave", "groundDecal", "lmIceSpikes" },
-		sparks = "iceShard",
+		impact = { "sgmFrostFlash", "sgmFrostNova", "sgmRime" },
 		telegraph = "circle",
-		flash = 3,
 		shake = 0.3,
-		lmOpts = { lmIceSpikes = { mode = "ring" } }, -- W30
+		castFx = { "sgmFrostNovaCast" },
+		sg = true,
 	}),
 	meteor = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.9 },
-		impact = {
-			"magicCircle",
-			"lmSkyRift",
-			"meteor",
-			"lmExplosion",
-			"fireBlast",
-			"ringWave",
-			"groundDecal",
-			"lmDebris",
-		},
+		impact = { "sgmMeteorRift", "meteor", "sgmHeatFlash", "sgmMeteorCrash", "sgmCinders" },
 		landsAfter = true, -- the rock falls the event's `d` (1 s, 0.5 s with 5A): the blow, the shake and the sound then
 		telegraph = "circle",
-		flash = 5,
 		shake = 0.8,
-		lmOpts = { lmExplosion = { size = 1.6 }, lmDebris = { count = 12, size = 1.3, molten = 0.5 } }, -- W30
+		castFx = { "sgmMeteorCast" },
+		sg = true,
 	}),
+	-- Thunderstorm (id firewall): the cloud over the circle, a bolt from it on a random enemy every wave (strike)
 	firewall = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.4 },
-		impact = { "stormCloud", "magicCircle" },
-		strike = { "impactFlash", "groundDecal", "sparks", "lmForkBolt" },
+		impact = { "stormCloud", "sgmThunderstormField" },
+		strike = { "sgmStormCore", "sgmThunderstormBolt", "sgmStatic" },
 		telegraph = "circle",
-		markRadius = 2.5,
-		flash = 2,
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = { lmCharge = { crackle = true }, lmForkBolt = { mode = "cloud", forks = 1 } }, -- W30
+		castFx = { "sgmThunderstormCast" },
+		sg = true,
 	}),
 	evocation = e({
 		color = "#6FA8FF",
 		sound = "",
-		impact = { "impactFlash", "magicCircle", "aura", "sparkle", "lmRuneRings" },
-		flash = 1.5,
+		impact = { "sgmArcaneCore", "sgmEvocation", "sgmMotes" },
+		sg = true,
 	}),
 	meteorStorm = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.55 },
-		impact = { "magicCircle", "lmSkyRift" },
-		strike = { "lmExplosion", "fireBlast", "ringWave", "groundDecal", "lmDebris" },
+		impact = { "sgmStormRift" },
+		strike = { "sgmHeatFlash", "sgmStormRock", "sgmCinders" },
 		leadStrike = true,
 		telegraph = "circle",
-		flash = 3,
 		shake = 0.5,
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = {
-			lmSkyRift = { overhead = true, size = 1.6, seconds = 3 },
-			lmExplosion = { size = 0.8 },
-			lmDebris = { count = 5 },
-		}, -- W30
+		castFx = { "sgmMeteorStormCast" },
+		sg = true,
 	}),
-	-- S140 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the fire pool's new skills from the existing pieces in the fire colour
-	-- (Elements.COLORS.fire through color "element"); a full review in W03-W07
+	-- S140 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the fire pool's new skills in the fire colour (Elements.COLORS.fire
+	-- through color "element")
 	flameWave = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "r", dur = 0.25 },
-		impact = { "impactFlash", "lmFlameJet", "groundDecal", "lmEmbers" },
+		impact = { "sgmHeatFlash", "sgmFlameWave", "sgmCinders" },
 		telegraph = "cone",
-		flash = 2.5,
 		shake = 0.2,
+		castFx = { "sgmFlameWaveCast" },
+		sg = true,
 	}),
 	emberShield = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "shield", "aura", "sparks", "lmBubble" },
-		flash = 2,
+		impact = { "sgmHeatFlash", "sgmEmberRing", "sgmCinders" },
+		castFx = { "sgmEmberShieldCast" },
+		sg = true,
 	}),
 	pyroblast = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 1 },
 		projectile = "orb",
 		launch = "both",
-		impact = { "lmExplosion", "fireBlast", "ringWave", "groundDecal", "lmDebris", "lmEmbers" },
-		flash = 4.5,
+		impact = { "sgmHeatFlash", "sgmPyroblastBlast", "sgmCinders" },
 		shake = 0.4,
 		size = 1.7,
-		castFx = { "lmCharge" }, -- W30
-		releaseFx = { "lmMuzzle" }, -- W30
-		lmOpts = {
-			lmCharge = { count = 6, size = 1.6, reach = 2.4 },
-			lmMuzzle = { size = 1.6 },
-			lmExplosion = { size = 1.3 },
-		}, -- W30
+		castFx = { "sgmPyroblastCast" },
+		releaseFx = { "sgmPyroblastShot" },
+		sg = true,
 	}),
 	combustion = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.25 },
-		impact = { "fireBlast", "ringWave", "cracks", "impactFlash", "lmExplosion" },
-		markRadius = 3,
+		impact = { "sgmHeatFlash", "sgmCombustion", "sgmCinders" },
 		shake = 0.3,
-		lmOpts = { lmExplosion = { size = 0.7 } }, -- W30
+		castFx = { "sgmCombustionCast" },
+		sg = true,
 	}),
 	immolate = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.16 },
-		impact = { "impactFlash", "pillar", "fireBlast", "groundDecal", "lmEmbers" },
-		pillar = { radius = 1.4, height = 10 },
-		markRadius = 2.5,
-		flash = 2.5,
+		impact = { "sgmHeatFlash", "sgmImmolatePillar", "sgmCinders" },
+		castFx = { "sgmImmolateCast" },
+		sg = true,
 	}),
-	-- S141 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the ice pool's new skills from the existing pieces in the ice colour
-	-- (Elements.COLORS.ice through color "element", ice splinters `sparks = "iceShard"`); a full review in W03-W07
+	-- S141 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the ice pool's new skills in the ice colour (Elements.COLORS.ice through
+	-- color "element")
 	hailstorm = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.42 },
-		impact = { "impactFlash", "frostBlast", "shockwave", "groundDecal", "sparks", "lmHail" },
-		everyWave = { "shockwave", "sparks", "lmHail" },
+		impact = { "sgmFrostFlash", "sgmHail", "sgmRime" },
+		everyWave = { "sgmHail" },
 		waves = true,
-		sparks = "iceShard",
 		telegraph = "circle",
-		flash = 2,
 		shake = 0.15,
+		castFx = { "sgmHailCast" },
+		sg = true,
 	}),
 	iceBarrier = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "shield", "aura", "sparkle", "lmBubble", "lmIceSpikes" },
-		flash = 2,
-		lmOpts = { lmIceSpikes = { mode = "encase", size = 0.7, count = 6 } }, -- W30
+		impact = { "sgmFrostFlash", "sgmIceBarrier", "sgmRime" },
+		castFx = { "sgmIceBarrierCast" },
+		sg = true,
 	}),
 	glacialSpike = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.8 },
 		projectile = "shard",
 		launch = "both",
-		impact = { "impactFlash", "frostBlast", "ringWave", "cracks", "lmIceSpikes" },
-		sparks = "iceShard",
-		markRadius = 2.5,
-		flash = 4,
+		impact = { "sgmFrostFlash", "sgmGlacialBurst", "sgmRime" },
 		shake = 0.35,
 		size = 1.6,
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = { lmCharge = { count = 5, size = 1.4 }, lmIceSpikes = { mode = "cluster", size = 1.4, count = 9 } }, -- W30
+		castFx = { "sgmGlacialSpikeCast" },
+		releaseFx = { "sgmGlacialSpikeShot" },
+		sg = true,
 	}),
 	frozenOrb = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.38 },
-		impact = { "impactFlash", "frostBlast", "ringWave", "sparks", "lmOrbPulse" },
-		everyWave = { "ringWave", "sparks", "lmOrbPulse" },
+		impact = { "sgmFrostFlash", "sgmFrozenOrb", "sgmRime" },
+		everyWave = { "sgmFrozenOrb" },
 		waves = true,
-		sparks = "iceShard",
 		telegraph = "circle",
-		flash = 2,
 		size = 0.8,
+		castFx = { "sgmFrozenOrbCast" },
+		sg = true,
 	}),
 	deepFreeze = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.34 },
-		impact = { "impactFlash", "pillar", "frostBlast", "cracks", "lmIceSpikes" },
-		pillar = { radius = 1.6, height = 7 },
-		sparks = "iceShard",
-		markRadius = 2.5,
-		flash = 3,
+		impact = { "sgmFrostFlash", "sgmDeepFreeze", "sgmRime" },
 		shake = 0.2,
-		lmOpts = { lmIceSpikes = { mode = "encase", hold = 0.9 } }, -- W30
+		castFx = { "sgmDeepFreezeCast" },
+		sg = true,
 	}),
 	shatter = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "r", dur = 0.26 },
-		impact = { "frostBlast", "shockwave", "cracks", "impactFlash", "lmIceSpikes" },
-		sparks = "iceShard",
-		markRadius = 2.5,
-		flash = 3,
+		impact = { "sgmFrostFlash", "sgmShatter", "sgmRime" },
 		shake = 0.3,
-		lmOpts = { lmIceSpikes = { mode = "burst", count = 9 } }, -- W30
+		castFx = { "sgmShatterCast" },
+		sg = true,
 	}),
 	blizzard = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.55 },
-		impact = { "magicCircle", "impactFlash", "frostBlast", "ringWave", "groundDecal", "sparks", "lmHail" },
-		everyWave = { "ringWave", "sparks", "lmHail" },
+		impact = { "sgmFrostFlash", "sgmBlizzard", "sgmRime" },
+		everyWave = { "sgmBlizzard" },
 		waves = true,
-		sparks = "iceShard",
 		telegraph = "circle",
-		flash = 3,
 		shake = 0.4,
-		lmOpts = { lmHail = { count = 10 } }, -- W30
+		castFx = { "sgmBlizzardCast" },
+		sg = true,
 	}),
-	-- S142 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the lightning pool's new skills from the existing pieces in the lightning
-	-- colour (Elements.COLORS.lightning through color "element"); a full review in W03-W07
+	-- S142 (DESIGN-18 §6.1, docs/WYGLAD.md §3): the lightning pool's new skills in the lightning colour
+	-- (Elements.COLORS.lightning through color "element")
 	lightningBolt = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.18 },
 		projectile = "bolt",
 		launch = "weapon",
-		impact = { "impactFlash", "arcBurst", "cracks", "lmArcCrawl" },
-		markRadius = 1.5,
-		flash = 2,
+		impact = { "sgmStormCore", "sgmLightningBoltHit", "sgmStatic" },
 		size = 0.6,
-		releaseFx = { "lmMuzzle" }, -- W30
+		castFx = { "sgmLightningBoltCast" },
+		releaseFx = { "sgmLightningBoltShot" },
+		sg = true,
 	}),
 	staticShock = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "r", dur = 0.26 },
-		impact = { "impactFlash", "tether", "arcBurst", "sparks", "lmArcCrawl", "lmForkBolt" },
-		tex = { tether = "beamLightning" },
-		flash = 2,
+		impact = { "sgmStormCore", "sgmStaticShock", "sgmStatic" },
 		shake = 0.15,
-		lmOpts = { lmForkBolt = { mode = "link", width = 0.16, forks = 1 } }, -- W30
+		castFx = { "sgmStaticShockCast" },
+		sg = true,
 	}),
 	stormArmor = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "aura", "arcBurst", "sparks", "lmArcCrawl" },
-		flash = 2,
-		lmOpts = { lmArcCrawl = { seconds = 1.5, every = 0.1 } }, -- W30
+		impact = { "sgmStormCore", "sgmStormArmor", "sgmStatic" },
+		castFx = { "sgmStormArmorCast" },
+		sg = true,
 	}),
 	thunderStrike = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.42 },
-		impact = { "magicCircle", "lmForkBolt", "impactFlash", "arcBurst", "groundDecal" },
+		impact = { "sgmThunderMark", "sgmStormCore", "sgmThunderStrike", "sgmStatic" },
 		landsAfter = true, -- the bolt falls the event's `d` (0.5 s): the blow, the shake and the sound then
-		markRadius = 3,
-		flash = 4,
 		shake = 0.45,
-		castFx = { "lmCharge" }, -- W30
-		lmOpts = { lmCharge = { crackle = true }, lmForkBolt = { mode = "sky", width = 0.45, forks = 3 } }, -- W30
+		castFx = { "sgmThunderStrikeCast" },
+		sg = true,
 	}),
 	ballLightning = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.38 },
-		impact = { "impactFlash", "arcBurst", "shockwave", "sparks", "lmOrbPulse" },
-		everyWave = { "shockwave", "sparks", "lmOrbPulse" },
+		impact = { "sgmStormCore", "sgmBallLightning", "sgmStatic" },
+		everyWave = { "sgmBallLightning" },
 		waves = true,
 		telegraph = "circle",
 		size = 0.7,
-		lmOpts = { lmOrbPulse = { arcs = true, size = 2.6 } }, -- W30
+		castFx = { "sgmBallLightningCast" },
+		sg = true,
 	}),
 	lightningLance = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.26 },
-		impact = { "impactFlash", "lmForkBolt", "lmShockRings", "arcBurst", "cracks" },
+		impact = { "sgmStormCore", "sgmLightningLance", "sgmStatic" },
 		telegraph = "line",
-		flash = 3,
 		shake = 0.35,
-		lmOpts = { lmForkBolt = { mode = "line", width = 0.35, forks = 3 } }, -- W30
+		castFx = { "sgmLightningLanceCast" },
+		sg = true,
 	}),
 	tempest = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.55 },
-		impact = { "stormCloud", "ringWave" },
-		strike = { "impactFlash", "lmForkBolt", "groundDecal", "sparks" },
+		impact = { "stormCloud", "sgmTempestEye" },
+		strike = { "sgmStormCore", "sgmTempestBolt", "sgmStatic" },
 		leadStrike = true,
 		telegraph = "circle",
-		markRadius = 2.5,
-		flash = 2.5,
 		shake = 0.5,
-		lmOpts = { lmForkBolt = { mode = "cloud" } }, -- W30
+		castFx = { "sgmTempestCast" },
+		sg = true,
 	}),
 	-- S80 (ROZWOJ 12.4, 12.5)
 	elementalVortex = e({
 		color = "element",
 		sound = "",
-		impact = { "impactFlash", "whirl", "aura", "sparks", "lmVortex" },
-		everyWave = { "whirl", "sparks" },
-		tex = { whirl = "slashBold" },
-		flash = 2,
+		impact = { "sgmElemCore", "sgmVortex", "sgmElemAsh" },
+		everyWave = { "sgmVortex" },
+		castFx = { "sgmVortexCast" },
+		sg = true,
 	}),
 	cataclysm = e({
 		color = "element",
 		sound = "",
-		glow = { hand = "both", dur = 0.8 },
-		impact = { "magicCircle", "lmSkyRift", "meteor", "impactFlash", "ringWave", "cracks", "smokePuff", "lmDebris" },
-		everyWave = { "ringWave", "cracks", "lmDebris" },
+		impact = { "sgmCataclysmRift", "meteor", "sgmElemCore", "sgmCataclysmBlow", "sgmElemAsh" },
+		everyWave = { "meteor", "sgmElemCore", "sgmCataclysmBlow", "sgmElemAsh" },
 		telegraph = "circle",
 		waves = true,
 		landsAfter = true, -- every wave's rock falls the wave event's `d` (0.2 s)
-		flash = 5,
 		shake = 0.7,
-		lmOpts = { lmSkyRift = { low = true }, lmDebris = { count = 6 } }, -- W30
+		castFx = { "sgmCataclysmCast" },
+		sg = true,
 	}),
 	arcaneDischarge = e({
 		color = "#B07CFF",
 		sound = "",
-		glow = { hand = "weapon", dur = 0.4 },
 		projectile = "orb",
 		launch = "weapon",
 		size = 0.8,
 		chargeSize = 0.15,
-		impact = { "impactFlash", "ringWave", "sparks", "lmExplosion" },
-		flash = 2.4,
-		releaseFx = { "lmMuzzle" }, -- W30
-		flight = "lmMissiles", -- W30
-		lmOpts = { lmExplosion = { size = 0.6 } }, -- W30
+		impact = { "sgmArcaneCore", "sgmArcaneBurst", "sgmMotes" },
+		castFx = { "sgmArcaneDischargeCast" },
+		releaseFx = { "sgmArcaneMissiles" },
+		sg = true,
 	}),
+	-- the ray itself comes from the VfxController beam branch (tex.beam); the sg pieces play every tick
 	arcaneTorrent = e({
 		color = "#B07CFF",
 		sound = "",
-		impact = { "impactFlash", "beam", "sparkle", "sparks", "lmHelix" },
+		impact = { "sgmArcaneCore", "beam", "sgmArcaneTorrent", "sgmMotes" },
 		tex = { beam = "beamArcane" },
-		flash = 0.9,
+		sg = true,
 	}),
 	-- Cleric (S114): light from above and from the hands, little dust; holy gold, heal green, the Cleric's rune
 	-- walka-wk (Vfx/WkFx): columns of light from the sky (wkHolyBeam), heals raise a halo with motes spiralling up
