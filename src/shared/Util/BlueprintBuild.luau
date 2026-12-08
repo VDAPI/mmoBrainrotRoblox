@@ -157,7 +157,13 @@ function BlueprintBuild.build(
 			continue
 		end
 		local hidden = piece.k ~= nil and placed[piece.k] ~= nil
-		if hidden and not (piece.col and piece.lod == "shell") then
+		-- 2026-12-08: a prop's fire or lamp piece stays as the invisible anchor of its effect (Blueprint.beginProp)
+		local anchor = hidden
+			and piece.tag ~= nil
+			and piece.tag ~= "barrier"
+			and slots ~= nil
+			and (slots :: any)[piece.k].fx == true
+		if hidden and not (piece.col and piece.lod == "shell") and not anchor then
 			continue -- W02: drawn by the kit model
 		end
 		local part = makePart(piece)

@@ -40,7 +40,19 @@ export type Piece = {
 -- studs the model is stretched to along the slot's local X (a wall piece's length, a house's front), Util/KitAssets.
 -- 2026-10-31: `skirt` (optional) the depth in studs of a stone skirt under the model's foot, down to the lowest
 -- ground round it (a house on a slope, Logic/TownGen/Houses).
-export type KitSlot = { key: string, p: { number }, s: number, lod: Lod, x: number?, skirt: number? }
+-- 2026-12-08: a prop slot (beginProp) also keeps `ry`, the turn in degrees of the frame it was drawn in, so a model
+-- with a fixed turn (a tent, a wagon, a lantern on its arm) faces the way the generator's pieces faced, and `fx`:
+-- its tagged pieces (a fire, a lamp) stay as invisible anchors of their effects (Util/BlueprintBuild).
+export type KitSlot = {
+	key: string,
+	p: { number },
+	s: number,
+	lod: Lod,
+	x: number?,
+	skirt: number?,
+	ry: number?,
+	fx: boolean?,
+}
 
 export type Light = { p: { number }, color: string, range: number, brightness: number, tag: string? }
 
@@ -276,6 +288,20 @@ function Blueprint.beginKit(
 		{ key = key, p = { top.o[1] + dx, top.o[2] + dy, top.o[3] + dz }, s = s, lod = lod, x = stretch, skirt = skirt }
 	)
 	self.slot = #self.kits
+end
+
+-- 2026-12-08: a kit slot for a small prop (a campfire, a barrel, a tent...): like beginKit, and it keeps the turn of
+-- the current frame (`ry`) and the prop's effect pieces (`fx`). A nested begin is ignored like beginKit's.
+function Blueprint.beginProp(self: Blueprint, key: string, x: number, y: number, z: number, s: number, lod: Lod)
+	local nested = self.kitDepth > 0
+	self:beginKit(key, x, y, z, s, lod)
+	if nested then
+		return
+	end
+	local r = self.frames[#self.frames].r
+	local slot = self.kits[#self.kits]
+	slot.ry = math.deg(math.atan2(r[3], r[1]))
+	slot.fx = true
 end
 
 function Blueprint.endKit(self: Blueprint)

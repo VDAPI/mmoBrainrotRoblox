@@ -287,10 +287,12 @@ function Kit.crate(bp: BP, x: number, y: number, z: number, s: number, yaw: numb
 end
 
 function Kit.barrel(bp: BP, x: number, y: number, z: number, s: number, lod: any?)
+	bp:beginProp("prop:barrel", x, y, z, 3 * s / 2.2, lod or "shell") -- 2026-12-08: Blender barrel (Data/Kit)
 	bp:add("cyl", 3 * s, 2.2 * s, 2.2 * s, x, y + 1.5 * s, z, 0, 0, 90, o(Kit.wood, lod or "shell", { q = false }))
 	for _, h in { 0.5, 2.5 } do
 		bp:add("cyl", 0.25, 2.3 * s, 2.3 * s, x, y + h * s, z, 0, 0, 90, o(Kit.iron, "fine", { col = false }))
 	end
+	bp:endKit()
 end
 
 function Kit.ropeCoil(bp: BP, x: number, y: number, z: number)

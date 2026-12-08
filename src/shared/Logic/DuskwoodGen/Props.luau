@@ -63,8 +63,10 @@ function Props.clawedStump(bp: BP, x: number, y: number, z: number, h: number, y
 end
 
 function Props.crate(bp: BP, x: number, y: number, z: number, s: number, yaw: number, lod: any?)
+	bp:beginProp("prop:crate", x, y, z, s, lod or "detail") -- 2026-12-08: Blender crate (Data/Kit)
 	bp:rbox(s, s, s, x, y + s / 2, z, 0, yaw, 0, o(Kit.planks, lod or "detail", { col = false }))
 	bp:rbox(s + 0.1, 0.2, s * 0.2, x, y + s * 0.8, z, 0, yaw, 0, o(Kit.timber, "fine"))
+	bp:endKit()
 end
 
 function Props.sack(bp: BP, x: number, y: number, z: number, coins: boolean?)

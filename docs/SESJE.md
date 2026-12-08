@@ -15982,3 +15982,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Warstwowe szaty: `Data/LayeredLooks`, `Logic/LayeredLook`, `AvatarBuild` (`layeredTemplate`, `placeLayered`, `placeKit` pomija zakryte kawałki), `tests/layeredlook.spec.luau`; FBX + palety w `Downloads\do_wgrania\warstwowe`.
 - Ciało w ataku: `Data/AttackBody`, `Logic/AttackBody`, `AnimationController` (piąta wartość korzenia = krok do przodu), `tests/attackbody.spec.luau`.
 - Światła: `Config.Vfx.juice.lightTime/lightBrightness`, `StatusAuras.lightGain/lightReach`, `WorldController.portalGlow`, `Portals.LOOK.glow/mist`.
+
+## 2026-12-08: miejsca na rekwizyty mapy z Blendera
+- `Blueprint.beginProp` (pola `ry`, `fx` w `KitSlot`), `KitAssets` (stały obrót modelu + `slot.ry`), `BlueprintBuild` (oznaczone kawałki slotu `fx` zostają niewidzialne).
+- `Data/Kit`: `prop:campfire`, `prop:lantern`, `prop:barrel`, `prop:crate`, `prop:tent` (modele `common_*`); wywołania w `MeadowsGen/Kit` (campfire, lantern), `TownGen/Parts` (barrel, crate), `CaveDress/Kit.barrel`, `DuskwoodGen/Props.crate`, `AshenGen/Props.crate`, `MeadowsGen/Camps.tent`.
+- `tools/studio/sort_imports.luau`: `<folder>_<prop>_NN` → `Assets.Kit.<folder>`. Specyfikacja modeli: `docs/wyglad/BLENDER-MAPA.md`.

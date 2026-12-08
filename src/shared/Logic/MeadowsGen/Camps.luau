@@ -113,6 +113,7 @@ end
 
 local function tent(bp: BP, x: number, y: number, z: number, yaw: number, cloth: Kit.Swatch)
 	bp:push(x, y, z, 0, yaw, 0)
+	bp:beginProp("prop:tent", 0, 0, 0, 1, "shell") -- 2026-12-08: Blender tent (Data/Kit), ridge along local X
 	for _, side in { -1, 1 } do
 		bp:rbox(8.5, 0.3, 5.6, 0, 2.4, side * 2.05, side * 52, 0, 0, o(cloth, "shell", { q = true }))
 	end
@@ -123,6 +124,7 @@ local function tent(bp: BP, x: number, y: number, z: number, yaw: number, cloth:
 		bp:beam(side * 4, 4.6, 0, side * 6.5, 0, 0, 0.1, o(Kit.rope, "fine"))
 		bp:box(0.3, 0.6, 0.3, side * 6.5, 0.2, 0, o(Kit.timber, "fine"))
 	end
+	bp:endKit()
 	bp:pop()
 end
 

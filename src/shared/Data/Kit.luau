@@ -239,6 +239,27 @@ Kit.slots = {
 	["prop:lamp"] = { fit = "height", size = 9, default = { v("city_lamp_01", 1, 1, 1) } },
 	["prop:well"] = { fit = "height", size = 7.6, default = { v("common_well_01", 1, 0.95, 1.05) } },
 	["prop:stallFruit"] = { fit = "height", size = 9, city = { fixed("city_stall_01", 0) } },
+	-- 2026-12-08, the owner's Blender props (docs/wyglad/BLENDER-MAPA.md): the small props every region's generator
+	-- draws (Blueprint.beginProp keeps a tent's or a lantern's turn and a campfire's or a lantern's effect pieces). Sizes
+	-- are the generators' own: the campfire's stone ring, a lantern post of 6 (scaled by its height), a barrel of 2.2,
+	-- a crate of 1 (scaled by its side), the camp tent's ridge.
+	["prop:campfire"] = {
+		fit = "width",
+		size = 4.7,
+		default = { v("common_campfire_01", 2, 0.95, 1.05), v("common_campfire_02", 1, 0.95, 1.05) },
+	},
+	["prop:lantern"] = { fit = "height", size = 6, default = { fixed("common_lantern_01", 0) } },
+	["prop:barrel"] = {
+		fit = "height",
+		size = 2.2,
+		default = { v("common_barrel_01", 2, 0.95, 1.05), v("common_barrel_02", 1, 0.95, 1.05) },
+	},
+	["prop:crate"] = {
+		fit = "height",
+		size = 1,
+		default = { v("common_crate_01", 2, 0.95, 1.05), v("common_crate_02", 1, 0.95, 1.05) },
+	},
+	["prop:tent"] = { fit = "height", size = 4.75, default = { fixed("common_tent_01", 0) } },
 	-- 2026-10-18, the owner's Tripo models: the Old Tree of the Duskwood (bor.md A2, crown over the forest), the Meadows
 	-- gate, the wayside shrine, the goblin totem, Grimrok's throne and the Moss Cave's mushrooms (cave maps: default)
 	["landmark:elderTree"] = { fit = "height", size = 80, forest = { fixed("forest_landmark_03", 0) } },

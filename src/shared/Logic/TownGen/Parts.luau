@@ -469,13 +469,17 @@ end
 -- Small props shared by special buildings, gardens, the market and the farms. All stand on y in the current frame.
 
 function Parts.barrel(bp: BP, x: number, y: number, z: number)
+	bp:beginProp("prop:barrel", x, y, z, 1, "detail") -- 2026-12-08: Blender barrel (Data/Kit)
 	bp:add("cyl", 2.2, 1.8, 1.8, x, y + 1.1, z, 0, 0, 90, o(Palette.pick(bp.rng, Palette.planks)))
 	bp:add("cyl", 0.25, 1.9, 1.9, x, y + 0.5, z, 0, 0, 90, o(Palette.metal[1], "fine"))
 	bp:add("cyl", 0.25, 1.9, 1.9, x, y + 1.7, z, 0, 0, 90, o(Palette.metal[1], "fine"))
+	bp:endKit()
 end
 
 function Parts.crate(bp: BP, x: number, y: number, z: number, s: number)
+	bp:beginProp("prop:crate", x, y, z, s, "detail") -- 2026-12-08: Blender crate (Data/Kit)
 	bp:rbox(s, s, s, x, y + s / 2, z, 0, bp.rng:float(-15, 15), 0, o(Palette.pick(bp.rng, Palette.planks)))
+	bp:endKit()
 end
 
 -- Plank bench along local X, turned by `ry` degrees.

@@ -1,0 +1,26 @@
+# Elementy mapy z Blendera (2026-12-08)
+
+Model, który leży w `ReplicatedStorage.Assets.Kit.<folder>.<nazwa>`, sam zastępuje klocki generatora. Folder to
+pierwszy człon nazwy (`common_barrel_01` → `Kit.common`). Wpisy są w `src/shared/Data/Kit.luau`, a wywołania
+`bp:beginProp` / `bp:beginKit` w generatorach. Gdy modelu brak, zostają klocki, a Output pokazuje jedno ostrzeżenie
+`[Kit] no model ...`.
+
+Każdy model jest skalowany do rozmiaru generatora (`fit`: wysokość albo najszerszy bok w poziomie). Proporcje mają
+więc znaczenie, a skala bezwzględna nie. Punkt odniesienia to środek dolnej krawędzi bryły modelu (pivot liczy gra).
+Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryptów. Ogień i światło latarni robi gra
+(niewidzialny klocek efektu zostaje w miejscu płomienia), więc model ma tylko żar, polana i szkło latarni.
+
+| Nazwa | Gdzie | Fit | Rozmiar generatora | Kierunek i kształt |
+|---|---|---|---|---|
+| `common_campfire_01`, `_02` | ogniska w obozach (wszystkie regiony) | szerokość | krąg kamieni Ø 4,7 | losowy obrót; kamienie w kręgu, polana w środku |
+| `common_lantern_01` | latarnie na słupie (obozy, wieże) | wysokość | słup 6 | słup w środku, ramię do **+X** z latarnią na końcu (ok. 1,5 od słupa przy wysokości 6) |
+| `common_barrel_01`, `_02` | beczki (wieś, obozy, kopalnie, kuźnia) | wysokość | 2,2 (średnica ok. 1,9) | losowy obrót, stoi pionowo |
+| `common_crate_01`, `_02` | skrzynie (wieś, Popieliska, Mroczna Puszcza) | wysokość | sześcian, bok 1 (skala z boku skrzyni) | losowy obrót |
+| `common_tent_01` | namioty obozu bandytów (Łąki) | wysokość | kalenica 4,75, długość 8,6, szerokość ok. 7 | kalenica wzdłuż **X**, wejście z boku ±X; linki z kołkami do ±6,5 na X |
+| `city_wall_01` | odcinek muru miasta | wysokość | od ziemi do blanków (mur 16 + blanki), grubość 6 | mur wzdłuż **X**, zewnętrzna strona do **−Z**; rozciągany 0,6–1,6× na długość odcinka |
+| `city_tower_01` | okrągła wieża muru | wysokość | Ø 15, ok. 6 wyżej niż mur | symetryczna |
+| `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry |
+
+Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
+`<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`
+sortowanie musi kłaść model do `Assets.Kit.<folder>`.

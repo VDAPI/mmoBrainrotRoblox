@@ -6,6 +6,7 @@
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
+--   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props)
 --   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat -> ReplicatedStorage.Assets.Layered.<id>
 --                     (an Accessory whose MeshPart "Handle" keeps the WrapLayer; made here from the imported model)
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
@@ -45,6 +46,11 @@ local function route(name: string): string?
 		if string.sub(name, 1, #r.prefix) == r.prefix then
 			return r.folder
 		end
+	end
+	-- 2026-12-08: map props of the asset kit (docs/wyglad/BLENDER-MAPA.md): `common_barrel_01` -> Kit/common
+	local kitFolder = string.match(name, "^(%l+)_%l+_%d%d$")
+	if kitFolder then
+		return `Kit/{kitFolder}`
 	end
 	return nil
 end
@@ -178,7 +184,10 @@ for _, item in workspace:GetChildren() do
 	if not target then
 		continue
 	end
-	local dest = folder(assets, target)
+	local dest = assets
+	for _, part in string.split(target, "/") do
+		dest = folder(dest, part)
+	end
 	if target == "Layered" then
 		local accessory = toAccessory(item, name)
 		if not accessory then

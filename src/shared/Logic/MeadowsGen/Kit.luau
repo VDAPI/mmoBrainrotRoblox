@@ -95,6 +95,7 @@ Kit.flame = { c = "#FF8A3A", m = "Neon" }
 -- (client flames and flicker) with a light.
 function Kit.campfire(bp: BP, x: number, y: number, z: number, lod: Blueprint.Lod?)
 	local l: Blueprint.Lod = lod or "detail"
+	bp:beginProp("prop:campfire", x, y, z, 1, l) -- 2026-12-08: Blender campfire (Data/Kit)
 	for i = 0, 7 do
 		local a = i * math.pi / 4
 		bp:rbox(
@@ -114,6 +115,7 @@ function Kit.campfire(bp: BP, x: number, y: number, z: number, lod: Blueprint.Lo
 		bp:add("cyl", 3.2, 0.6, 0.6, x, y + 0.45, z, 0, i * 60, 12, Kit.o(Kit.charred, l, { col = false }))
 	end
 	bp:box(1.4, 0.4, 1.4, x, y + 0.5, z, Kit.o(Kit.flame, l, { col = false, tag = "fire", jitter = 0 }))
+	bp:endKit()
 	bp:light(x, y + 2.2, z, "#FF8A3A", 22, 1.4, "fire")
 end
 
@@ -121,6 +123,8 @@ end
 function Kit.lantern(bp: BP, x: number, y: number, z: number, color: string?, height: number?, lod: Blueprint.Lod?)
 	local h = height or 6
 	local l: Blueprint.Lod = lod or "detail"
+	-- 2026-12-08: Blender lantern post (Data/Kit), its foot at the middle between the post and the lamp
+	bp:beginProp("prop:lantern", x + 0.65, y, z, h / 6, l)
 	bp:box(0.4, h, 0.4, x, y + h / 2, z, Kit.o(Kit.timber, l, { col = false }))
 	bp:box(1.4, 0.3, 0.3, x + 0.5, y + h - 0.2, z, Kit.o(Kit.timber, l, { col = false }))
 	bp:box(0.8, 1, 0.8, x + 1.1, y + h - 1, z, {
@@ -131,6 +135,7 @@ function Kit.lantern(bp: BP, x: number, y: number, z: number, color: string?, he
 		tag = "lamp",
 		jitter = 0,
 	})
+	bp:endKit()
 	bp:light(x + 1.1, y + h - 1, z, color or "#FFC46E", 16, 1, "lamp")
 end
 

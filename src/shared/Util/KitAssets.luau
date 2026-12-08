@@ -19,7 +19,16 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 
 local KitAssets = {}
 
-export type Slot = { key: string, p: { number }, s: number, lod: string, x: number?, skirt: number? }
+export type Slot = {
+	key: string,
+	p: { number },
+	s: number,
+	lod: string,
+	x: number?,
+	skirt: number?,
+	ry: number?, -- 2026-12-08: a prop's frame turn (Blueprint.beginProp)
+	fx: boolean?,
+}
 export type Placement = {
 	template: Model,
 	cframe: CFrame,
@@ -191,7 +200,7 @@ function KitAssets.resolver(mapId: string): Resolver?
 				then CFrame.new(foot - Vector3.new(0, drop, 0)) * CFrame.Angles(0, math.rad(choice.yaw), 0)
 				else CFrame.new(foot - Vector3.new(0, drop, 0)) * base.Rotation * CFrame.Angles(
 					0,
-					math.rad(choice.yaw),
+					math.rad(choice.yaw + (slot.ry or 0)),
 					0
 				),
 			scale = scale,

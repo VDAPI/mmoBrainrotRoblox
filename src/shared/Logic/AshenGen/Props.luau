@@ -246,7 +246,9 @@ function Props.crate(bp: BP, x: number, y: number, z: number, s: number, broken:
 		end
 		bp:add("ball", s * 0.9, s * 0.4, s * 0.8, x + 1, y + 0.2, z - 0.8, 0, 0, 0, o(Kit.cloth, "fine"))
 	else
+		bp:beginProp("prop:crate", x, y, z, s, l) -- 2026-12-08: Blender crate (Data/Kit)
 		bp:box(s, s, s, x, y + s / 2, z, o(Kit.planks, l, { col = l == "shell", q = false }))
+		bp:endKit()
 	end
 end
 
