@@ -1,27 +1,30 @@
 --!strict
 -- S160k (owner 2026-10-21, docs/DESIGN.md §13a): the Portal Master's shop in the capital. Every teleport stone of the
--- game for Dragon Shards: by the piece (`piece`, the ordinary consumable stone, at most MAX_PIECES in one purchase) or
--- forever (`perm`, once per account: account.portalStones[itemId]; every character takes its everlasting copy
--- `permId` from him for free, the copy is never used up, Data/Items/Consumables). Convenience only: the same stones
--- are bought for gold from the alchemist and the merchants (tests/paywall.spec 2e). Rules: Logic/PortalShop.
+-- game. Owner 2026-12-08 (POPRAWKI1 #6, "three options, no free copy"): by the piece for gold (`gold`) or for Dragon
+-- Shards (`piece`), the player typing how many (1..MAX_PIECES), and the everlasting stone (`permId`, never used up,
+-- Data/Items/Consumables) for `perm` shards, bought one by one for each character (the old once-per-account purchase
+-- with a free copy for every character is gone; account.portalStones stays only in old saves). Everything bought here
+-- binds on pickup (Data/Binding "premium"): it goes through the account deposit to another character, never through a
+-- trade, the mail, the auction house or the guild vault. Rules: Logic/PortalShop.
 
 export type Entry = {
 	itemId: string, -- the consumable stone sold by the piece
 	permId: string, -- its everlasting copy
+	gold: number, -- gold for one stone
 	piece: number, -- Dragon Shards for one stone
-	perm: number, -- Dragon Shards for the everlasting stone (once per account)
-	-- owner 2026-11-01: bought as many times as wanted, each set to its own place (the Everlasting Map Stone)
-	many: boolean?,
+	-- Dragon Shards for one everlasting stone. Owner 2026-12-08 ("set a fitting price"): about 40-50 single stones,
+	-- since one everlasting stone now serves every character of the account through the deposit (one at a time)
+	perm: number,
 }
 
 local LIST: { Entry } = {
-	{ itemId = "stone_return", permId = "stone_return_perm", piece = 5, perm = 300 },
-	{ itemId = "stone_map", permId = "stone_map_perm", piece = 10, perm = 600, many = true },
-	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", piece = 15, perm = 600 },
-	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", piece = 10, perm = 250 },
-	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", piece = 10, perm = 250 },
-	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", piece = 10, perm = 250 },
-	{ itemId = "stone_dungeon_frostpeak", permId = "stone_dungeon_frostpeak_perm", piece = 10, perm = 250 },
+	{ itemId = "stone_return", permId = "stone_return_perm", gold = 20, piece = 5, perm = 250 },
+	{ itemId = "stone_map", permId = "stone_map_perm", gold = 200, piece = 10, perm = 500 },
+	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", gold = 600, piece = 15, perm = 700 },
+	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 400, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 400, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 400, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_frostpeak", permId = "stone_dungeon_frostpeak_perm", gold = 400, piece = 10, perm = 400 },
 }
 
 local byItem: { [string]: Entry } = {}
@@ -36,6 +39,6 @@ return table.freeze({
 		return byItem[itemId]
 	end,
 	NPC = "portalmaster", -- the Portal Master (Data/Npcs, service "portalshop")
-	MAX_PIECES = 50, -- stones in one purchase by the piece
+	MAX_PIECES = 50, -- stones in one purchase by the piece (the amount the player types is clamped to it)
 	COOLDOWN = 30 * 60, -- owner 2026-11-01: seconds an everlasting stone rests after a use, each its own
 })

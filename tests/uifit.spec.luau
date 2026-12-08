@@ -141,27 +141,20 @@ describe("uifit", function()
 	it("F2 the Portal Master's price buttons hold every label on one line in both languages", function()
 		local path = "src/client/UI/Screens/PortalShopWindow.luau"
 		local buttonWidth = number(path, "local buttonWidth = (%d+)")
-		local pack = number(path, "local PACK = (%d+)")
 		local room = buttonWidth - 2 * PADDING.Medium
 		local bad = {}
 		for _, lang in LANGS do
 			for _, entry in PortalData.list do
 				local labels = {
-					Locale.T("portalshop.buyOne", { n = 1, price = entry.piece }, lang),
-					Locale.T("portalshop.buyMany", { n = pack, price = entry.piece * pack }, lang),
+					Locale.T("portalshop.buyGold", { price = entry.gold }, lang),
+					Locale.T("portalshop.buyShards", { price = entry.piece }, lang),
 					Locale.T("portalshop.perm", { price = entry.perm }, lang),
-					Locale.T("portalshop.claim", nil, lang),
 				}
 				for _, label in labels do
 					if width(label, TEXT.Small) > room then
 						table.insert(bad, `{lang} "{label}"`)
 					end
 				end
-			end
-			-- the "owned" plate takes the button's place without padding
-			local owned = Locale.T("portalshop.owned", nil, lang)
-			if width(owned, TEXT.Small) > buttonWidth then
-				table.insert(bad, `{lang} "{owned}"`)
 			end
 		end
 		expect(table.concat(bad, "\n")).toBe("")

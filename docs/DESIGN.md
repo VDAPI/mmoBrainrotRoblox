@@ -729,12 +729,16 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 - **Kamień Mapy (X)**: teleport na wybraną odwiedzoną mapę (region z wyborem obszaru, jaskinia, krypta, stolica; bez
   lochów bossów i map trybów serwera), cel wybierany przy każdym użyciu.
 - **Kamień Lochu (X)**: teleport przed wejście do konkretnego lochu bossa.
-- **Mistrz Portali Teodor** (S160k, właściciel 2026-10-21; przy wschodniej bramie stolicy, `Data/PortalShop`,
-  `PortalShopService`): każdy kamień teleportu gry za Smoczą Walutę, na sztuki (1 lub 10, do 50 naraz) albo **na stałe**
-  (raz na konto, `account.portalStones`): wieczny kamień (`<kamień>_perm`, `use.keep`) działa jak zwykły i nigdy się nie
-  zużywa; każda postać konta odbiera u Mistrza swoją kopię za darmo (jedną naraz). Ceny: Powrotu 5 / 300, Mapy 10 / 600,
-  Lochu 15 / 600, Lochu regionu 10 / 250. Wygoda: te same kamienie są za złoto u alchemika i kupców (bez pay2win).
-  Wieczne kamienie odpoczywają po teleporcie, a Wieczny Kamień Mapy kupuje się wiele razy (§13a).
+- **Mistrz Portali Teodor** (S160k, właściciel 2026-10-21, zmiana 2026-12-08 POPRAWKI1 #6; przy wschodniej bramie
+  stolicy, `Data/PortalShop`, `Logic/PortalShop`, `PortalShopService`): każdy kamień teleportu gry na trzy sposoby:
+  **za złoto** i **za Smoczą Walutę** na sztuki (gracz klika „Kup” i wpisuje ilość 1–50, cena łączna liczy się na żywo)
+  oraz **na stałe** za Smoczą Walutę (wieczny kamień `<kamień>_perm`, `use.keep`, działa jak zwykły i nigdy się nie
+  zużywa). Każdy wieczny kamień kupuje się osobno, tyle razy, ile gracz chce; darmowych kopii dla innych postaci już nie
+  ma (`account.portalStones` zostaje tylko w starych zapisach). Wszystko od Mistrza jest związane przy odbiorze: przechodzi
+  przez depozyt do innej postaci konta, nigdy przez wymianę, pocztę, dom aukcyjny ani skarbiec gildii. Ceny złoto / ◆ za
+  sztukę / ◆ na stałe: Powrotu 20 / 5 / 250, Mapy 200 / 10 / 500, Lochu 600 / 15 / 700, Lochu regionu 400 / 10 / 400
+  (wieczny ≈ 40–50 kamieni na sztuki, bo jeden służy przez depozyt wszystkim postaciom). Te same zwykłe kamienie są też
+  za złoto u alchemika i kupców (wolne, bez wiązania). Wieczne kamienie odpoczywają po teleporcie (§13a).
 - **Zwój Zapomnienia** (reset statów), **Zwój Odnowy Umiejętności** (pełny reset rang pul i węzłów kierunków, S138), **Zwój Rozwiązania**, **Zwój Ochrony**.
 
 ### 13a. Wieczne kamienie: odpoczynek i stałe miejsce (właściciel 2026-11-01)
@@ -754,10 +758,9 @@ czytają jedną regułę), liczba w `Data/PortalShop.COOLDOWN`.
   postać stoi, zapisuje się bez teleportu i bez odpoczynku. Wieczny kamień bez miejsca (kupiony przed zmianą) wybiera je
   przy następnym użyciu. Miejsce zapisuje każda postać w swoim kamieniu (pole `at` przedmiotu: mapa albo region lochu).
 - **Wiele kamieni.** Postać może mieć kilka Wiecznych Kamieni Mapy z różnymi miejscami, każdy z własnym odpoczynkiem.
-  Wieczne kamienie nigdy się nie łączą w stos i nie trafiają do depozytu (zostają przy postaci, inaczej darmowe kopie
-  od Mistrza omijałyby odpoczynek). Wieczny Kamień Mapy kupuje się u Mistrza Portali wiele razy (600 Smoczej Waluty za
-  każdy; kolejny trafia do plecaka kupującej postaci, pytanie o zakup to mówi; pierwszy zakup daje też darmową kopię
-  każdej postaci konta), pozostałe wieczne kamienie raz na konto jak dotąd.
+  Wieczne kamienie nigdy się nie łączą w stos. Od 2026-12-08 trafiają do depozytu i wychodzą inną postacią konta z
+  miejscem i odpoczynkiem (`at`, `cd`); kamień ustawiony na mapę, której ta postać nie odwiedziła, odmawia
+  („teleport.notVisited”), dopóki tam nie dotrze. Każdy wieczny kamień kupuje się u Mistrza Portali osobno.
 - **Nagroda.** Zadanie główne „Gniazda harpii” (`harpyRocks`, poziom 78) daje jeden Wieczny Kamień Mapy bez miejsca.
   Produktu za Robux nie ma: sklep nie ma rodzaju produktu z przedmiotem.
 - Zwykłe kamienie bez zmian: zużywają się, cel wybiera się przy każdym użyciu, bez odpoczynku.

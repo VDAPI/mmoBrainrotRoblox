@@ -34,6 +34,8 @@ export type InputSpec = {
 	-- When set, the confirm button stays disabled until the text equals this exactly.
 	MustMatch: string?,
 	MaxLength: number?,
+	Initial: string?, -- owner 2026-12-08 (the Portal Master's amount): the text the field starts with
+	OnChange: ((text: string) -> ())?, -- every change of the text (a live price in the message)
 }
 
 export type CheckSpec = {
@@ -63,7 +65,13 @@ export type Props = Spec & {
 local DIM = 0.45 -- overlay transparency once the dialog is in place
 
 local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
-	local text = scope:Value("")
+	local text = scope:Value(if props.Input and props.Input.Initial then props.Input.Initial else "")
+	if props.Input and props.Input.OnChange then
+		local onChange = props.Input.OnChange
+		scope:Observer(text):onChange(function()
+			onChange(Fusion.peek(text))
+		end)
+	end
 	local busy = scope:Value(false)
 	local errorText = scope:Value(nil :: string?)
 	local closeHovered = scope:Value(false)
