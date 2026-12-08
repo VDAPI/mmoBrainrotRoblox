@@ -149,8 +149,15 @@ local function onFrame()
 	local job = entry.job :: MapRelief.Job
 	local started = os.clock()
 	local slice = if entry.urgent and entry.side == 0 then MapReliefState.URGENT_SLICE else MapReliefState.SLICE
-	local done = MapRelief.step(job, started + slice)
+	local ok, done = pcall(MapRelief.step, job, started + slice)
 	entry.work += os.clock() - started
+	if not ok then
+		-- a terrain that cannot be read here: the sketch stays, once (no error every frame)
+		warn(`[MapRelief] {entry.mapId}: {done}`)
+		entry.job = nil
+		entry.failed = entry.side == 0
+		return
+	end
 	if not done then
 		return
 	end
