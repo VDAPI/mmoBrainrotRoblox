@@ -16070,3 +16070,4 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   jednostronne, procent przy suwaku, rząd brwi tylko z obrazkami), `Data/ClassLooks` / `FaceParts` / `NpcLooks` (3 brody),
   `Logic/NpcLook`, `tools/studio/sort_imports.luau` (`face_` → `Assets.FaceLooks`), Locale, testy ciała, dane wiki.
 - Do zrobienia w Studio: import `art/face/face_kit.glb`, wgranie obrazków `art/face`, ustawienie `BodyLooks.faceLayout`.
+- Przegląd w Studio Play: Łąki i Mroźne Szczyty w oknie M i na minimapie (pierwszy obraz po ~9 s); góry za brzegiem krainy przyciemnione do jednej szarości kamienia (`MapRelief` `EDGE_TONE`, `MOUNTAIN`), bo śnieg i skała dawały tam szum.

@@ -4,7 +4,7 @@
 -- terrain the server writes (Logic/MeadowsTerrain, Logic/RegionTerrain): every pixel gets the map's colour of its
 -- surface material (Data/MapLooks.terrainColorsOf, softened over its neighbours so the dithered materials read as
 -- mottled ground, not as noise), light from the north-west by its slope, water by its depth, and the cliffs and
--- mountains past the land's free edge (Logic/MapRim) dimmed and greyed under a dark outline, so the shape of the land,
+-- mountains past the land's free edge (Logic/MapRim) toned to one dim stone grey under a dark outline, so the shape of the land,
 -- its canyons, lakes and peaks read at a glance. Pure (Lune): the client spreads a job over frames
 -- (UI/MapReliefState) and shows the bytes in an EditableImage; tools can render a whole map at once.
 -- The picture is the square of the map's sketch (map-relative, centred; row 0 = north, -Z), RGBA bytes.
@@ -57,9 +57,11 @@ local FLAT = AMBIENT + (1 - AMBIENT) * LY -- light of flat ground: brightness 1
 local SHALLOW = { 0.33, 0.55, 0.73 }
 local DEEP = { 0.14, 0.29, 0.47 }
 local DEEP_AT = 8 -- studs of water for the deep colour
-local EDGE_DIM = 0.4 -- the cliffs and mountains past the edge: darker by this much far from it
-local EDGE_GREY = 0.7 -- and greyer
-local EDGE_FADE = 48 -- studs past the edge where both are full
+local EDGE_TONE = 0.72 -- the cliffs and mountains past the edge: their ground this much towards one stone grey (the
+-- relief still shows their shape; snow, rock and grass patches there would only be noise)
+local MOUNTAIN = { 0.5, 0.5, 0.49 }
+local EDGE_DIM = 0.36 -- and darker by this much far from the edge
+local EDGE_FADE = 36 -- studs past the edge where both are full
 local OUTLINE = 0.68 -- brightness of the outline pixels along the edge
 local TONE_LIFT, TONE_SPAN = 0.05, 0.88 -- tone curve: no pure black nor white under the map's symbols
 local FALLBACK = { 0.42, 0.42, 0.42 }
@@ -189,6 +191,8 @@ local function shadePixel(job: Job, q: number)
 	local ground = job.ground :: buffer
 	local water = job.water :: buffer
 	local depth = buffer.readf32(water, p * 4)
+	local rim = buffer.readf32(job.rim :: buffer, p * 4)
+	local edge = if rim > 0 then smoothstep(rim / EDGE_FADE) else 0
 	local r, g, b
 	if depth > 0 then
 		local t = smoothstep(depth / DEEP_AT)
@@ -209,6 +213,10 @@ local function shadePixel(job: Job, q: number)
 			end
 		end
 		r, g, b = sr / sw / 255, sg / sw / 255, sb / sw / 255
+		if edge > 0 then
+			local k = EDGE_TONE * edge
+			r, g, b = r + (MOUNTAIN[1] - r) * k, g + (MOUNTAIN[2] - g) * k, b + (MOUNTAIN[3] - b) * k
+		end
 		local step = job.step
 		local gx = (buffer.readf32(heights, (p + 1) * 4) - buffer.readf32(heights, (p - 1) * 4)) / (2 * step)
 		local gz = (buffer.readf32(heights, (p + n) * 4) - buffer.readf32(heights, (p - n) * 4)) / (2 * step)
@@ -217,15 +225,10 @@ local function shadePixel(job: Job, q: number)
 		local light = math.clamp((AMBIENT + (1 - AMBIENT) * math.max(dot, 0)) / FLAT, 0.42, 1.32)
 		r, g, b = r * light, g * light, b * light
 	end
-	-- past the free edge: the cliffs and mountains go dark and grey; the edge itself gets an outline
-	local rim = buffer.readf32(job.rim :: buffer, p * 4)
-	if rim > 0 then
-		local t = smoothstep(rim / EDGE_FADE)
-		local grey = (r + g + b) / 3
-		local dim = 1 - EDGE_DIM * t
-		r = (r + (grey - r) * EDGE_GREY * t) * dim
-		g = (g + (grey - g) * EDGE_GREY * t) * dim
-		b = (b + (grey - b) * EDGE_GREY * t) * dim
+	-- past the free edge: the cliffs and mountains go dark (grey above); the edge itself gets an outline
+	if edge > 0 then
+		local dim = 1 - EDGE_DIM * edge
+		r, g, b = r * dim, g * dim, b * dim
 	end
 	if math.abs(rim) < job.step * 0.75 then
 		r, g, b = r * OUTLINE, g * OUTLINE, b * OUTLINE

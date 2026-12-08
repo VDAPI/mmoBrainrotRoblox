@@ -50,8 +50,8 @@
 ## Niedokończone (kod)
 
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
-  Boru, Pustkowi i Szczytów; nieobejrzane w Studio (wygląd, czas rysowania na kliencie, EditableImage w opublikowanej
-  grze). Nowe malowane obrazy tych map (kadr z aktualnego SVG wiki) mogą je kiedyś zastąpić.
+  Boru, Pustkowi i Szczytów (obejrzane w Studio Play: Łąki i Szczyty, okno M i minimapa, pierwszy obraz po ~9 s);
+  niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki nadal pokazuje te mapy jako kwadraty.
 - **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
   `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
   czasu brody i ozdoby rysują się po staremu z części. Do wgrania 15 obrazków `art/face` (6 brwi → `FaceKit.BROWS`, 9
