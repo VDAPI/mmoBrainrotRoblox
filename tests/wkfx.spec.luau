@@ -1,7 +1,7 @@
 --!strict
 -- walka-wk: the Warrior and Cleric pieces (client/Vfx/WkFx): every `wk` piece a SkillVfx entry names exists in the
 -- module, has a layer and a cost (tests/SkillLooks), and every piece of the module is used; every active skill of both
--- classes has a motion and a look and at least one wk piece; the falling pieces only on skills whose blow lands later.
+-- classes has a motion and a look and at least one wk piece (or, owner 2026-12-08, an sg signature); the falling pieces only on skills whose blow lands later.
 
 local fs = require("@lune/fs")
 
@@ -60,10 +60,26 @@ describe("Warrior and Cleric wk pieces (walka-wk)", function()
 				used[`wk{string.upper(string.sub(style.wk, 1, 1))}{string.sub(style.wk, 2)}Loop`] = true
 			end
 		end
+		-- owner 2026-12-08: pieces the sg signatures (Data/SgVfxPieces) replaced on every skill that used them; they
+		-- stay in the module until it is cleaned up
+		local retired: { [string]: boolean } = {
+			wkHolyBeam = true, -- Cleric
+			wkHealBurst = true,
+			wkNova = true,
+			wkSkySword = true,
+			wkSkyHammer = true,
+			wkChains = true,
+			wkGroundGlow = true,
+			wkFeathers = true,
+		}
 		local count = 0
 		for name in defined() do
 			count += 1
-			expect({ name, used[name] == true, SkillLooks.PIECE_LAYER[name] ~= nil }).toEqual({ name, true, true })
+			expect({ name, used[name] == true or retired[name] == true, SkillLooks.PIECE_LAYER[name] ~= nil }).toEqual({
+				name,
+				true,
+				true,
+			})
 		end
 		expect(count >= 20).toBe(true)
 		for name in SkillLooks.PIECE_LAYER do
@@ -84,7 +100,8 @@ describe("Warrior and Cleric wk pieces (walka-wk)", function()
 						true,
 					})
 					if entry then
-						expect({ skill.id, #wkPiecesOf(entry) > 0 }).toEqual({ skill.id, true })
+						-- owner 2026-12-08: or a signature of its own (sg pieces, tests/sgvfx.spec)
+						expect({ skill.id, #wkPiecesOf(entry) > 0 or entry.sg == true }).toEqual({ skill.id, true })
 					end
 				end
 			end
