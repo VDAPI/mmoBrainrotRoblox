@@ -332,6 +332,69 @@ Kit.slots = {
 			painted(v("forest_deadtree_02", 1, 0.9, 1.15), "#64584E", "Wood"),
 		},
 	},
+	-- 2026-12-08 (owner: "map elements are still blocks"): the undergrowth and region flora the generators still drew
+	-- from parts. Plants from the CC0 Quaternius Stylized Nature MegaKit (tools/kit/prepare_plants.py), the stumps,
+	-- the log, the twig bush, the snowed shrub, the ice spikes, the dead palm and the giant toadstool modelled in
+	-- Blender (tools/kit/build_props.py)
+	["under:poppies"] = {
+		fit = "height",
+		size = 1.1,
+		grass = { v("grass_flowers_01", 1, 0.85, 1.15) },
+	},
+	["under:wildflowers"] = {
+		fit = "height",
+		size = 0.95,
+		grass = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
+	},
+	["under:mushrooms"] = {
+		fit = "height",
+		size = 0.7,
+		grass = { v("common_mushroom_01", 2, 0.8, 1.2), v("common_mushroom_02", 1, 0.8, 1.1) },
+		forest = { v("common_mushroom_01", 2, 0.8, 1.2), v("common_mushroom_02", 1, 0.8, 1.1) },
+	},
+	-- the Duskwood's toadstools keep their glow: the small mushrooms painted in the old neon
+	["under:toadstools"] = {
+		fit = "height",
+		size = 1.3,
+		forest = {
+			painted(v("common_mushroom_01", 2, 0.8, 1.2), "#7CFFC0", "Neon"),
+			painted(v("common_mushroom_01", 1, 0.7, 1), "#B8F0FF", "Neon"),
+		},
+	},
+	["under:stump"] = {
+		fit = "height",
+		size = 1.6,
+		grass = { v("common_stump_01", 2, 0.85, 1.15, 0.05), v("common_stump_02", 1, 0.85, 1.15, 0.05) },
+		forest = { v("common_stump_01", 1, 0.9, 1.2, 0.05), v("common_stump_02", 1, 0.9, 1.2, 0.05) },
+	},
+	["under:reedbed"] = {
+		fit = "height",
+		size = 3.6,
+		grass = { painted(v("common_reeds_01", 1, 0.85, 1.15), "#7A7E48", "Grass") },
+		forest = { painted(v("common_reeds_01", 1, 0.85, 1.15), "#6E7244", "Grass") },
+		desert = { painted(v("common_reeds_01", 1, 0.85, 1.15), "#8A8248", "Grass") },
+	},
+	["under:fern"] = { fit = "width", size = 3, forest = { v("forest_fern_01", 1, 0.8, 1.2) } },
+	["under:deadfall"] = { fit = "width", size = 5, forest = { v("forest_log_01", 1, 0.85, 1.15, 0.1) } },
+	["under:thorns"] = {
+		fit = "height",
+		size = 2.4,
+		forest = { painted(v("common_twigs_01", 1, 0.85, 1.15), "#3A2A26", "Wood") },
+		desert = { painted(v("common_twigs_01", 1, 0.85, 1.15), "#4A3A2E", "Wood") },
+	},
+	["under:deadBush"] = {
+		fit = "height",
+		size = 1.8,
+		desert = { painted(v("common_twigs_01", 1, 0.8, 1.15), "#6A5A48", "Wood") },
+	},
+	["under:snowShrub"] = { fit = "width", size = 3.2, snow = { v("snow_shrub_01", 1, 0.85, 1.15, 0.1) } },
+	["tree:giantMushroom"] = {
+		fit = "height",
+		size = 8.5,
+		forest = { v("forest_giantmushroom_01", 1, 0.9, 1.15) },
+	},
+	["tree:deadPalm"] = { fit = "height", size = 13, desert = { v("desert_deadpalm_01", 1, 0.9, 1.1) } },
+	["tree:iceSpike"] = { fit = "height", size = 10, snow = { v("snow_icespike_01", 1, 0.85, 1.15, 0.05) } },
 	["tree:burntTree"] = {
 		fit = "height",
 		size = 11,
@@ -340,7 +403,15 @@ Kit.slots = {
 			painted(v("desert_deadtree_02", 1, 0.9, 1.15), "#2C2420", "Wood"),
 		},
 	},
-	["tree:charredStump"] = { fit = "height", size = 4, desert = { v("desert_stump_01", 1, 0.8, 1.2, 0.05) } },
+	-- 2026-12-08: desert_stump_01 is the tall broken snag modelled in Blender (tools/kit/build_props.py), painted charred
+	["tree:charredStump"] = {
+		fit = "height",
+		size = 4,
+		desert = {
+			painted(v("desert_stump_01", 2, 0.8, 1.2, 0.05), "#221C1A", "Wood"),
+			painted(v("desert_stump_01", 1, 0.7, 1, 0.05), "#2C2420", "Wood"),
+		},
+	},
 	["tree:frozenDead"] = {
 		fit = "height",
 		size = 10.5,

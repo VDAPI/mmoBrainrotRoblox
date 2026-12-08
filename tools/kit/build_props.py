@@ -1,0 +1,634 @@
+"""Builds the hand-made map props of the asset kit in Blender (owner 2026-12-08: "map elements still blocky"), each one
+mesh painted from a small palette texture (every part takes a palette cell, shaded darker towards its bottom), exported
+as FBX with the texture embedded for Assets.Kit.<biome> (Data/Kit slots; base centre at the origin, front -Y in Blender
+= -Z in Roblox). Shapes are procedural (bmesh) with a fixed seed, so a rebuild gives the same models.
+
+"D:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python tools/kit/build_props.py --
+    <out_dir> [name ...]
+
+Without names it builds them all. `--preview <png>` renders a contact sheet of the built models instead of nothing.
+"""
+import bpy, bmesh, sys, os, math, random
+from mathutils import Vector, Matrix, noise
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+PREVIEW = None
+if '--preview' in argv:
+    i = argv.index('--preview')
+    PREVIEW = argv[i + 1]
+    del argv[i:i + 2]
+OUT = argv[0] if argv else os.path.join(os.path.expanduser('~'), 'kit_props')
+ONLY = set(argv[1:])
+os.makedirs(OUT, exist_ok=True)
+
+# ---------------------------------------------------------------------------------------------------- palette
+
+PALETTE = {
+    'bark': (0.29, 0.21, 0.15),
+    'bark_dark': (0.17, 0.12, 0.09),
+    'bark_grey': (0.42, 0.38, 0.34),
+    'wood_cut': (0.78, 0.62, 0.42),
+    'wood_ring': (0.60, 0.44, 0.28),
+    'wood_heart': (0.47, 0.32, 0.20),
+    'moss': (0.30, 0.42, 0.16),
+    'moss_light': (0.45, 0.56, 0.22),
+    'twig': (0.30, 0.24, 0.19),
+    'thorn': (0.55, 0.50, 0.42),
+    'snow': (0.92, 0.95, 0.98),
+    'snow_shade': (0.74, 0.82, 0.90),
+    'ice': (0.70, 0.86, 0.95),
+    'ice_deep': (0.42, 0.65, 0.84),
+    'palm_bark': (0.50, 0.42, 0.32),
+    'palm_ring': (0.36, 0.29, 0.22),
+    'frond_dry': (0.66, 0.56, 0.36),
+    'frond_dead': (0.48, 0.40, 0.27),
+    'mush_stem': (0.86, 0.82, 0.72),
+    'mush_cap': (0.42, 0.20, 0.46),
+    'mush_cap_edge': (0.62, 0.34, 0.62),
+    'mush_spot': (0.82, 0.95, 0.80),
+    'mush_gill': (0.70, 0.62, 0.66),
+    'fungus': (0.80, 0.62, 0.36),
+    'stone': (0.52, 0.50, 0.47),
+}
+KEYS = list(PALETTE)
+GRID = 8  # 8 x 8 cells
+TEX = 256
+CELL = TEX // GRID
+
+
+def make_palette():
+    img = bpy.data.images.new('kit_palette', TEX, TEX, alpha=False)
+    px = [0.0] * (TEX * TEX * 4)
+    for k, key in enumerate(KEYS):
+        r, g, b = PALETTE[key]
+        cx, cy = (k % GRID) * CELL, (k // GRID) * CELL
+        for y in range(CELL):
+            t = y / (CELL - 1)
+            shade = 0.62 + 0.38 * t  # bottom of the cell darker (the part's bottom)
+            for x in range(CELL):
+                i = ((cy + y) * TEX + cx + x) * 4
+                px[i:i + 4] = (r * shade, g * shade, b * shade, 1.0)
+    img.pixels = px
+    img.update()
+    return img
+
+
+def cell_uv(key, t):
+    k = KEYS.index(key)
+    cx, cy = (k % GRID) * CELL, (k // GRID) * CELL
+    m = 3
+    u = (cx + CELL / 2) / TEX
+    v = (cy + m + max(0.0, min(1.0, t)) * (CELL - 2 * m)) / TEX
+    return u, v
+
+
+# ---------------------------------------------------------------------------------------------------- mesh building
+
+
+class Builder:
+    """Collects parts into one bmesh; each part's faces take a palette key (UV painted at the end)."""
+
+    def __init__(self, seed):
+        self.bm = bmesh.new()
+        self.rng = random.Random(seed)
+        self.part_faces = []  # (faces, key)
+        self.cards = set()  # two-sided leaves: their winding is set by hand, not recalculated
+
+    def part(self, faces, key):
+        self.part_faces.append((list(faces), key))
+
+    def card(self, points, key):
+        """A thin two-sided leaf (Roblox culls back faces): the polygon and its mirror, each with its own verts."""
+        n = (points[1] - points[0]).cross(points[-1] - points[0]).normalized() * 0.01
+        front = self.bm.faces.new([self.bm.verts.new(p + n) for p in points])
+        back = self.bm.faces.new([self.bm.verts.new(p - n) for p in reversed(points)])
+        self.cards.update((front, back))
+        self.part([front, back], key)
+
+    def ring(self, centre, axis, radius_fn, segs):
+        """Ring of verts around `axis` at `centre`; radius_fn(angle) gives the radius."""
+        axis = axis.normalized()
+        ref = Vector((0, 0, 1)) if abs(axis.z) < 0.9 else Vector((1, 0, 0))
+        u = axis.cross(ref).normalized()
+        v = axis.cross(u).normalized()
+        out = []
+        for i in range(segs):
+            a = 2 * math.pi * i / segs
+            r = radius_fn(a)
+            out.append(self.bm.verts.new(centre + (u * math.cos(a) + v * math.sin(a)) * r))
+        return out
+
+    def bridge(self, ra, rb):
+        n = len(ra)
+        faces = []
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(self.bm.faces.new((ra[i], ra[j], rb[j], rb[i])))
+        return faces
+
+    def cap(self, ring, centre_offset=None, flip=False):
+        c = sum((v.co for v in ring), Vector()) / len(ring)
+        if centre_offset is not None:
+            c = c + centre_offset
+        cv = self.bm.verts.new(c)
+        faces = []
+        n = len(ring)
+        for i in range(n):
+            j = (i + 1) % n
+            f = (ring[i], ring[j], cv) if not flip else (ring[j], ring[i], cv)
+            faces.append(self.bm.faces.new(f))
+        return faces, cv
+
+    def tube(self, points, radii, key, segs=8, wobble=0.0, cap_start=True, cap_end=True, cap_key=None, seed=0.0):
+        """Tube along a polyline. Returns (side faces, start ring, end ring)."""
+        rings = []
+        for i, p in enumerate(points):
+            if i == 0:
+                d = points[1] - points[0]
+            elif i == len(points) - 1:
+                d = points[-1] - points[-2]
+            else:
+                d = points[i + 1] - points[i - 1]
+            r0 = radii[i]
+
+            def rf(a, r0=r0, i=i):
+                if wobble <= 0:
+                    return r0
+                n = noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, i * 0.6 + seed)))
+                return r0 * (1 + wobble * n)
+
+            rings.append(self.ring(p, d, rf, segs))
+        side = []
+        for a, b in zip(rings, rings[1:]):
+            side += self.bridge(a, b)
+        self.part(side, key)
+        if cap_start:
+            f, _ = self.cap(rings[0], flip=True)
+            self.part(f, cap_key or key)
+        if cap_end:
+            f, _ = self.cap(rings[-1])
+            self.part(f, cap_key or key)
+        return side, rings[0], rings[-1]
+
+    def lathe(self, profile, key, segs=24, centre=Vector(), wobble=0.0, seed=0.0, keys=None):
+        """Revolves profile [(r, z), ...] (bottom to top) about Z. `keys`: palette key per band (len(profile)-1)."""
+        rings = []
+        for i, (r, z) in enumerate(profile):
+            def rf(a, r=r, i=i):
+                if wobble <= 0 or r <= 1e-4:
+                    return max(r, 1e-4)
+                n = noise.noise(Vector((math.cos(a) * 1.3 + seed, math.sin(a) * 1.3, i * 0.4)))
+                return r * (1 + wobble * n)
+            rings.append(self.ring(centre + Vector((0, 0, z)), Vector((0, 0, 1)), rf, segs))
+        # consecutive bands of one key are one part (one shade gradient over them, no stripes)
+        group, group_key = [], None
+        for i, (a, b) in enumerate(zip(rings, rings[1:])):
+            k = keys[i] if keys else key
+            if group and k != group_key:
+                self.part(group, group_key)
+                group = []
+            group_key = k
+            group += self.bridge(a, b)
+        if group:
+            self.part(group, group_key)
+        return rings
+
+    def blob(self, centre, size, key, segs=10, rings=6, wobble=0.25, seed=0.0, flat_bottom=True):
+        """A lumpy ellipsoid (snow drift, moss pad, spot)."""
+        verts = []
+        for j in range(rings + 1):
+            phi = (j / rings) * (math.pi / 2 if flat_bottom else math.pi) - (0 if flat_bottom else math.pi / 2)
+            row = []
+            for i in range(segs):
+                th = 2 * math.pi * i / segs
+                d = Vector((math.cos(th) * math.cos(phi), math.sin(th) * math.cos(phi), math.sin(phi)))
+                n = noise.noise(d * 1.8 + Vector((seed, seed * 0.7, 0)))
+                k = 1 + wobble * n
+                p = centre + Vector((d.x * size.x, d.y * size.y, d.z * size.z)) * k
+                row.append(self.bm.verts.new(p))
+            verts.append(row)
+        faces = []
+        for a, b in zip(verts, verts[1:]):
+            faces += self.bridge(a, b)
+        top, _ = self.cap(verts[-1])
+        faces += top
+        if not flat_bottom:
+            f, _ = self.cap(verts[0], flip=True)
+            faces += f
+        self.part(faces, key)
+        return faces
+
+    def prism(self, base, axis, length, width, sides, key, tip_key=None, tip=0.35):
+        """Faceted crystal: `sides`-gon prism with a pointed tip."""
+        axis = axis.normalized()
+        r0 = self.ring(base, axis, lambda a: width, sides)
+        r1 = self.ring(base + axis * length * (1 - tip), axis, lambda a: width * 0.92, sides)
+        self.part(self.bridge(r0, r1), key)
+        f, cv = self.cap(r1, centre_offset=axis * length * tip)
+        self.part(f, tip_key or key)
+        f, _ = self.cap(r0, flip=True)
+        self.part(f, key)
+
+    def finish(self, name):
+        bm = self.bm
+        card_verts = {v for f in self.cards for v in f.verts}
+        bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v not in card_verts], dist=1e-5)
+        bm.faces.ensure_lookup_table()
+        uv = bm.loops.layers.uv.new('UVMap')
+        for faces, key in self.part_faces:
+            faces = [f for f in faces if f.is_valid]
+            if not faces:
+                continue
+            zs = [l.vert.co.z for f in faces for l in f.loops]
+            lo, hi = min(zs), max(zs)
+            span = max(hi - lo, 1e-4)
+            for f in faces:
+                for l in f.loops:
+                    l[uv].uv = cell_uv(key, (l.vert.co.z - lo) / span)
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f not in self.cards])
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        for p in mesh.polygons:
+            p.use_smooth = True
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        mesh.materials.append(MATERIAL)
+        # base centre at the origin
+        xs = [v.co.x for v in mesh.vertices]
+        ys = [v.co.y for v in mesh.vertices]
+        zs = [v.co.z for v in mesh.vertices]
+        shift = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs)))
+        for v in mesh.vertices:
+            v.co -= shift
+        try:
+            mesh.set_sharp_from_angle(angle=math.radians(40))
+        except AttributeError:
+            pass
+        return obj
+
+
+# ---------------------------------------------------------------------------------------------------- shapes
+
+
+def bend(points, amount, rng):
+    out = []
+    for i, p in enumerate(points):
+        t = i / max(1, len(points) - 1)
+        out.append(p + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * amount * t)
+    return out
+
+
+def stump(b, height, radius, jagged, seed):
+    rng = b.rng
+    segs = 20
+    # trunk: flared base, slight taper, bark bulges
+    prof = [(radius * 1.45, 0.0), (radius * 1.18, height * 0.12), (radius * 1.04, height * 0.3), (radius, height * 0.65),
+            (radius * 0.97, height)]
+    rings = b.lathe(prof, 'bark', segs=segs, wobble=0.12, seed=seed)
+    top = rings[-1]
+    if jagged:
+        # broken top: splinters pushed up on one side
+        for i, v in enumerate(top):
+            a = 2 * math.pi * i / segs
+            lift = max(0.0, math.cos(a - 0.6)) ** 2 * height * 0.55 * (0.6 + 0.4 * rng.random())
+            if i % 2 == 0:
+                lift *= 0.55
+            v.co.z += lift
+            v.co.x *= 0.96
+            v.co.y *= 0.96
+    # cut face: rim of bark, then the wood with rings and a darker heart (slightly sunk)
+    inner = b.ring(Vector((0, 0, height + 0.02)), Vector((0, 0, 1)), lambda a: radius * 0.86, segs)
+    for v, w in zip(inner, top):
+        v.co.z = min(w.co.z, height) + 0.02
+    b.part(b.bridge(top, inner), 'bark_dark')
+    ring2 = b.ring(Vector((0, 0, height + 0.01)), Vector((0, 0, 1)), lambda a: radius * 0.58, segs)
+    b.part(b.bridge(inner, ring2), 'wood_cut')
+    ring3 = b.ring(Vector((0, 0, height)), Vector((0, 0, 1)), lambda a: radius * 0.5, segs)
+    b.part(b.bridge(ring2, ring3), 'wood_ring')
+    ring4 = b.ring(Vector((0, 0, height - 0.01)), Vector((0, 0, 1)), lambda a: radius * 0.22, segs)
+    b.part(b.bridge(ring3, ring4), 'wood_cut')
+    f, _ = b.cap(ring4, centre_offset=Vector((0, 0, -0.03)))
+    b.part(f, 'wood_heart')
+    # roots: 5-6 thick buttresses arching out of the trunk and diving into the ground close by
+    n = rng.randint(5, 6)
+    for i in range(n):
+        a = 2 * math.pi * i / n + rng.uniform(-0.25, 0.25)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        start = d * radius * 0.55 + Vector((0, 0, height * 0.45))
+        reach = radius * rng.uniform(0.9, 1.3)
+        pts = [start, start + d * reach * 0.55 + Vector((0, 0, -height * 0.17)),
+               start + d * reach * 0.95 + Vector((0, 0, -height * 0.34)), start + d * reach * 1.2 + Vector((0, 0, -height * 0.45))]
+        pts = bend(pts, radius * 0.08, rng)
+        rr = radius * rng.uniform(0.38, 0.46)
+        b.tube(pts, [rr, rr * 0.85, rr * 0.7, rr * 0.5], 'bark', segs=8, wobble=0.12, cap_start=False, seed=i * 3.1)
+    # moss on the shaded side and a bracket fungus
+    b.blob(Vector((-radius * 0.55, radius * 0.75, height * 0.15)), Vector((radius * 0.7, radius * 0.45, height * 0.18)),
+           'moss', seed=seed + 1)
+    if not jagged:
+        b.blob(Vector((radius * 0.15, -radius * 0.2, height + 0.02)), Vector((radius * 0.35, radius * 0.3, 0.05)),
+               'moss_light', seed=seed + 2)
+    for k in range(rng.randint(2, 3)):
+        a = rng.uniform(0, 2 * math.pi)
+        z = height * rng.uniform(0.35, 0.75)
+        c = Vector((math.cos(a), math.sin(a), 0)) * radius * 1.0 + Vector((0, 0, z))
+        b.blob(c, Vector((radius * 0.32, radius * 0.32, 0.06)), 'fungus', segs=10, rings=3, wobble=0.15, seed=seed + 5 + k)
+
+
+def build_common_stump_01():
+    b = Builder(11)
+    stump(b, 1.3, 0.9, False, 1.0)
+    return b.finish('common_stump_01')
+
+
+def build_common_stump_02():
+    b = Builder(12)
+    stump(b, 1.0, 1.05, True, 4.0)
+    return b.finish('common_stump_02')
+
+
+def build_desert_stump_01():
+    """A tall broken snag (the Ashen Wastes' charred stumps; the kit slot paints it black)."""
+    b = Builder(13)
+    stump(b, 3.6, 0.8, True, 7.0)
+    return b.finish('desert_stump_01')
+
+
+def build_forest_log_01():
+    """A fallen trunk (deadfall): bent log with broken branch stubs, cut ends, moss on top, fungus brackets."""
+    b = Builder(21)
+    rng = b.rng
+    length, r = 6.0, 0.5
+    n = 9
+    pts = []
+    for i in range(n):
+        t = i / (n - 1)
+        pts.append(Vector((-length / 2 + t * length, math.sin(t * math.pi) * 0.25, r + math.sin(t * math.pi * 1.3) * 0.08)))
+    radii = [r * (1.12 - 0.3 * (i / (n - 1))) for i in range(n)]
+    side, ra, rb = b.tube(pts, radii, 'bark_grey', segs=16, wobble=0.14, cap_start=False, cap_end=False, seed=2.0)
+    # ends: bark rim then the wood (the thin end broken: pushed out unevenly)
+    for ring, sign in ((ra, -1), (rb, 1)):
+        c = sum((v.co for v in ring), Vector()) / len(ring)
+        inner = [b.bm.verts.new(c + (v.co - c) * 0.82 + Vector((sign * 0.03, 0, 0))) for v in ring]
+        b.part(b.bridge(ring, inner) if sign > 0 else b.bridge(inner, ring), 'bark_dark')
+        if sign > 0:
+            for i, v in enumerate(inner):
+                v.co.x += (0.25 if i % 3 == 0 else 0.08) * rng.random()
+        f, _ = b.cap(inner, centre_offset=Vector((sign * 0.05, 0, 0)), flip=sign < 0)
+        b.part(f, 'wood_cut')
+    # branch stubs
+    for k in range(4):
+        t = rng.uniform(0.15, 0.85)
+        i = int(t * (n - 1))
+        base = pts[i]
+        a = rng.uniform(-0.3, math.pi + 0.3)
+        d = Vector((rng.uniform(-0.4, 0.4), math.cos(a), math.sin(a) * 0.9 + 0.3)).normalized()
+        L = rng.uniform(0.6, 1.4)
+        rr = r * rng.uniform(0.25, 0.35)
+        b.tube([base + d * r * 0.6, base + d * (r + L * 0.5), base + d * (r + L)], [rr, rr * 0.7, rr * 0.35], 'bark_grey',
+               segs=7, wobble=0.1, cap_start=False, cap_key='wood_cut', seed=k)
+    # moss along the top, fungus brackets on the side
+    for k in range(4):
+        t = 0.15 + k * 0.22
+        p = pts[int(t * (n - 1))]
+        b.blob(p + Vector((0, 0, r * 0.78)), Vector((0.7, 0.38, 0.14)), 'moss' if k % 2 else 'moss_light', seed=k * 1.7)
+    for k in range(3):
+        p = pts[int(rng.uniform(0.3, 0.8) * (n - 1))]
+        b.blob(p + Vector((0, -r * 0.98, rng.uniform(-0.1, 0.2))), Vector((0.26, 0.2, 0.05)), 'fungus', segs=10, rings=3,
+               wobble=0.15, seed=9 + k)
+    return b.finish('forest_log_01')
+
+
+def twigs(b, origin, count, height, spread, key, seed, thorn=False):
+    rng = b.rng
+    for i in range(count):
+        a = 2 * math.pi * i / count + rng.uniform(-0.3, 0.3)
+        lean = rng.uniform(0.35, 0.8)
+        d = Vector((math.cos(a) * lean, math.sin(a) * lean, 1)).normalized()
+        h = height * rng.uniform(0.6, 1.0)
+        pts = [origin.copy()]
+        p = origin.copy()
+        for s in range(4):
+            p = p + d * h / 4 + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * spread * 0.08
+            pts.append(p.copy())
+        r0 = 0.07 * (height / 2)
+        b.tube(pts, [r0, r0 * 0.8, r0 * 0.6, r0 * 0.4, r0 * 0.15], key, segs=5, cap_start=False, cap_end=False, seed=i)
+        # side shoots
+        for s in (2, 3):
+            q = pts[s]
+            sa = a + rng.choice((-1, 1)) * rng.uniform(0.6, 1.2)
+            sd = Vector((math.cos(sa), math.sin(sa), rng.uniform(0.6, 1.2))).normalized()
+            L = h * rng.uniform(0.2, 0.35)
+            b.tube([q, q + sd * L * 0.5, q + sd * L], [r0 * 0.45, r0 * 0.3, r0 * 0.08], key, segs=4, cap_start=False,
+                   cap_end=False, seed=i * 7 + s)
+            if thorn:
+                for t in range(2):
+                    m = q + sd * L * (0.3 + 0.35 * t)
+                    td = sd.cross(Vector((0, 0, 1))).normalized() * (1 if t else -1)
+                    b.tube([m, m + td * 0.12 + sd * 0.04], [0.02, 0.003], 'thorn', segs=3, cap_start=False, cap_end=False)
+
+
+def build_common_twigs_01():
+    """Bare twig bush (Ashen dead bush, Duskwood thorns: painted per region)."""
+    b = Builder(31)
+    twigs(b, Vector((0, 0, 0)), 9, 2.2, 1.4, 'twig', 1.0, thorn=True)
+    b.blob(Vector((0, 0, -0.05)), Vector((0.3, 0.28, 0.22)), 'bark_dark', seed=3.0)
+    return b.finish('common_twigs_01')
+
+
+def build_snow_shrub_01():
+    """A snowed-under shrub: a lumpy drift with dark twigs through it and snow on the twig forks."""
+    b = Builder(41)
+    b.blob(Vector((0, 0, -0.05)), Vector((1.6, 1.25, 0.65)), 'snow', segs=16, rings=7, wobble=0.18, seed=1.5)
+    b.blob(Vector((0.7, -0.5, -0.05)), Vector((0.8, 0.7, 0.4)), 'snow_shade', segs=12, rings=5, wobble=0.2, seed=2.5)
+    twigs(b, Vector((0, 0, 0.2)), 8, 1.8, 1.2, 'twig', 2.0)
+    return b.finish('snow_shrub_01')
+
+
+def build_snow_icespike_01():
+    """A cluster of ice shards: one tall faceted spire and 4-5 tilted smaller ones."""
+    b = Builder(51)
+    rng = b.rng
+    b.prism(Vector((0, 0, -0.4)), Vector((0.05, 0.03, 1)), 10.0, 1.1, 6, 'ice', 'ice_deep', tip=0.3)
+    for i in range(5):
+        a = 2 * math.pi * i / 5 + rng.uniform(-0.3, 0.3)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        tilt = math.radians(rng.uniform(14, 30))
+        axis = (Vector((0, 0, 1)) * math.cos(tilt) + d * math.sin(tilt)).normalized()
+        L = rng.uniform(3.5, 7.0)
+        b.prism(d * rng.uniform(1.0, 1.9) + Vector((0, 0, -0.4)), axis, L, rng.uniform(0.45, 0.8), rng.choice((5, 6)),
+                'ice_deep' if i % 2 else 'ice', 'ice', tip=0.35)
+    b.blob(Vector((0, 0, -0.1)), Vector((2.4, 2.2, 0.45)), 'snow', segs=14, rings=5, wobble=0.2, seed=4.0)
+    return b.finish('snow_icespike_01')
+
+
+def build_desert_deadpalm_01():
+    """A dead palm: a leaning ringed trunk and drooping dry fronds (spine + leaflets as thin blades)."""
+    b = Builder(61)
+    rng = b.rng
+    h = 12.0
+    n = 14
+    pts, radii = [], []
+    for i in range(n):
+        t = i / (n - 1)
+        pts.append(Vector((math.sin(t * 1.2) * 2.2, 0, t * h)))
+        radii.append(0.62 - 0.22 * t + (0.06 if i % 2 == 0 else 0))  # the trunk's rings
+    side, _, top = b.tube(pts, radii, 'palm_bark', segs=12, wobble=0.06, cap_start=False, cap_end=False)
+    # darker ring bands on every other segment (a later part wins the paint)
+    b.part([f for k, f in enumerate(side) if (k // 12) % 2 == 1], 'palm_ring')
+    crown = pts[-1]
+    f, _ = b.cap(top)
+    b.part(f, 'palm_ring')
+    # a tuft of old leaf bases around the crown
+    b.blob(crown + Vector((0, 0, -0.3)), Vector((0.75, 0.75, 0.7)), 'frond_dead', segs=10, rings=5, wobble=0.3,
+           seed=8.0, flat_bottom=False)
+    for i in range(10):
+        a = 2 * math.pi * i / 10 + rng.uniform(-0.2, 0.2)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        droop = rng.uniform(0.8, 1.5) if i % 3 else 2.4  # every third frond hangs dead along the trunk
+        L = rng.uniform(3.4, 4.8)
+        spine = []
+        for s in range(9):
+            t = s / 8
+            spine.append(crown + d * L * t + Vector((0, 0, 0.7 * t - droop * t * t * 2.0)))
+        key = 'frond_dead' if i % 3 == 0 else 'frond_dry'
+        b.tube(spine, [0.1, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.01], key, segs=4, cap_start=False,
+               cap_end=False)
+        side_v = d.cross(Vector((0, 0, 1))).normalized()
+        # narrow leaflets, many per side, hanging down and forward (ragged: some missing, some short)
+        for s in range(1, 8):
+            p, q = spine[s], spine[s + 1]
+            fwd = (q - p).normalized()
+            for k in range(3):
+                base = p.lerp(q, k / 3)
+                for sign in (-1, 1):
+                    if rng.random() < 0.18:
+                        continue
+                    ln = (1.25 - 0.11 * s) * rng.uniform(0.55, 1.05)
+                    tip = base + side_v * sign * ln * 0.75 + fwd * ln * 0.35 + Vector((0, 0, -ln * 0.65))
+                    b.card([base, base + fwd * 0.16, tip + fwd * 0.05, tip], key)
+    return b.finish('desert_deadpalm_01')
+
+
+def build_forest_giantmushroom_01():
+    """A giant toadstool of the Duskwood: a fibrous stem with a skirt, gills under a domed spotted cap."""
+    b = Builder(71)
+    rng = b.rng
+    stem = [(0.95, 0.0), (0.72, 0.4), (0.6, 2.0), (0.55, 4.5), (0.62, 6.2), (0.7, 6.8)]
+    b.lathe(stem, 'mush_stem', segs=20, wobble=0.08, seed=1.0)
+    # skirt (annulus) hanging off the stem
+    b.lathe([(0.58, 5.0), (1.05, 4.55), (1.15, 4.3)], 'mush_gill', segs=20, wobble=0.12, seed=2.0)
+    # cap: gills underneath, then the dome with an edge band
+    cap = [(0.7, 6.8), (2.6, 6.55), (3.4, 6.5), (3.6, 6.7), (3.4, 7.3), (2.8, 8.0), (1.8, 8.55), (0.6, 8.8), (0.0, 8.85)]
+    keys = ['mush_gill', 'mush_gill', 'mush_cap_edge', 'mush_cap_edge', 'mush_cap', 'mush_cap', 'mush_cap', 'mush_cap']
+    b.lathe(cap, 'mush_cap', segs=28, wobble=0.07, seed=3.0, keys=keys)
+    # spots on the dome
+    prof = cap[3:]  # the dome's outline (r, z), outer edge to the top
+    def dome_z(r):
+        for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+            if r1 <= r <= r0:
+                return z0 + (z1 - z0) * (r0 - r) / max(r0 - r1, 1e-4)
+        return prof[-1][1]
+    for i in range(13):
+        a = rng.uniform(0, 2 * math.pi)
+        r = rng.uniform(0.3, 3.0)
+        c = Vector((math.cos(a) * r, math.sin(a) * r, dome_z(r) - 0.05))
+        b.blob(c, Vector((0.42, 0.42, 0.16)) * rng.uniform(0.7, 1.25), 'mush_spot', segs=8, rings=3, wobble=0.15, seed=i)
+    # baby mushrooms at the foot
+    for i in range(3):
+        a = rng.uniform(0, 2 * math.pi)
+        c = Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(1.4, 2.0)
+        s = rng.uniform(0.25, 0.4)
+        b.lathe([(0.25 * s * 4, 0), (0.15 * s * 4, 0.5 * s * 4), (0.14 * s * 4, 1.0 * s * 4)], 'mush_stem', segs=10, centre=c)
+        b.lathe([(0.14 * s * 4, 1.0 * s * 4), (0.6 * s * 4, 0.95 * s * 4), (0.5 * s * 4, 1.3 * s * 4), (0.0, 1.5 * s * 4)],
+                'mush_cap', segs=12, centre=c, keys=['mush_gill', 'mush_cap_edge', 'mush_cap'])
+    return b.finish('forest_giantmushroom_01')
+
+
+BUILDERS = {
+    'common_stump_01': build_common_stump_01,
+    'common_stump_02': build_common_stump_02,
+    'desert_stump_01': build_desert_stump_01,
+    'forest_log_01': build_forest_log_01,
+    'common_twigs_01': build_common_twigs_01,
+    'snow_shrub_01': build_snow_shrub_01,
+    'snow_icespike_01': build_snow_icespike_01,
+    'desert_deadpalm_01': build_desert_deadpalm_01,
+    'forest_giantmushroom_01': build_forest_giantmushroom_01,
+}
+
+# ---------------------------------------------------------------------------------------------------- main
+
+for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.images):
+    for x in list(coll):
+        coll.remove(x)
+
+PAL = make_palette()
+pal_path = os.path.join(OUT, '_tex', 'kit_palette.png')
+os.makedirs(os.path.dirname(pal_path), exist_ok=True)
+PAL.filepath_raw = pal_path
+PAL.file_format = 'PNG'
+PAL.save()
+MATERIAL = bpy.data.materials.new('kit_palette')
+MATERIAL.use_nodes = True
+_bsdf = next(n for n in MATERIAL.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+_tex = MATERIAL.node_tree.nodes.new('ShaderNodeTexImage')
+_tex.image = PAL
+_tex.interpolation = 'Closest'
+MATERIAL.node_tree.links.new(_tex.outputs['Color'], _bsdf.inputs['Base Color'])
+_bsdf.inputs['Roughness'].default_value = 0.85
+
+built = []
+for name, fn in BUILDERS.items():
+    if ONLY and name not in ONLY:
+        continue
+    obj = fn()
+    built.append(obj)
+    dims = obj.dimensions
+    print('PROP', name, len(obj.data.polygons), [round(x, 2) for x in dims])
+
+if PREVIEW:
+    cols = 4
+    spacing = 1.35
+    for i, o in enumerate(built):
+        s = 1.0 / max(o.dimensions)
+        o.scale = (s, s, s)
+        o.location = ((i % cols) * spacing, -(i // cols) * spacing * 1.2, 0)
+    rows = (len(built) + cols - 1) // cols
+    bpy.ops.object.light_add(type='SUN', location=(0, 0, 10))
+    sun = bpy.context.object
+    sun.data.energy = 4
+    sun.rotation_euler = (math.radians(50), 0, math.radians(30))
+    world = bpy.data.worlds.new('w')
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    bg = next(n for n in world.node_tree.nodes if n.type == 'BACKGROUND')
+    bg.inputs[0].default_value = (0.55, 0.6, 0.65, 1)
+    bg.inputs[1].default_value = 0.9
+    cx, cy = (cols - 1) * spacing / 2, -(rows - 1) * spacing / 2
+    bpy.ops.object.camera_add(location=(cx + 6, cy - 14, 9))
+    cam = bpy.context.object
+    cam.rotation_euler = (Vector((cx, cy, 0.4)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = cols * spacing * 1.08
+    sc = bpy.context.scene
+    sc.camera = cam
+    engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
+    sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in engines else engines[0]
+    sc.render.resolution_x, sc.render.resolution_y = 1400, int(1400 * rows / cols * 1.05) + 150
+    sc.render.filepath = PREVIEW
+    bpy.ops.render.render(write_still=True)
+else:
+    for obj in built:
+        for o in bpy.context.scene.objects:
+            o.select_set(o == obj)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.export_scene.fbx(
+            filepath=os.path.join(OUT, obj.name + '.fbx'),
+            use_selection=True,
+            path_mode='COPY',
+            embed_textures=True,
+            apply_scale_options='FBX_SCALE_ALL',
+            axis_forward='-Z',
+            axis_up='Y',
+        )

@@ -6,7 +6,9 @@
 --   pet_*          -> ReplicatedStorage.Assets.Pets
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
---   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props)
+--   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
+--                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
+--                     AlphaMode.Transparency)
 --   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat -> ReplicatedStorage.Assets.Layered.<id>
 --                     (an Accessory whose MeshPart "Handle" keeps the WrapLayer; made here from the imported model)
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
@@ -26,6 +28,9 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 }
+
+-- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
+local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fern_01 = true }
 
 -- Layered clothing (Data/LayeredLooks).
 local LAYERED = { cape_long = true, cleric_robe = true, hunter_coat = true, mage_robe = true, warrior_surcoat = true }
@@ -89,6 +94,11 @@ local function fileName(item: Instance): string?
 		local base = string.gsub(string.gsub(mesh.Name, "%.%d+$", ""), "_Node$", "")
 		if LAYERED[base] and #meshes == 1 then
 			return base
+		end
+		-- an FBX of the kit (tools/kit/*.py): one mesh named after the model
+		local kitName = string.match(base, "^(%l+_%l+_%d%d)")
+		if kitName and route(kitName) then
+			return kitName
 		end
 		if string.sub(base, 1, 3) == "fx_" and (best == nil or #base < #(best :: string)) then
 			best = base
@@ -211,6 +221,19 @@ for _, item in workspace:GetChildren() do
 		item:Destroy()
 	else
 		stripScripts(item)
+		if string.sub(target, 1, 4) == "Kit/" and item:IsA("MeshPart") then
+			-- the kit wants a Model around its pieces
+			local model = Instance.new("Model")
+			item.Parent = model
+			item = model
+		end
+		if KIT_ALPHA[name] then
+			for _, d in item:GetDescendants() do
+				if d:IsA("SurfaceAppearance") then
+					(d :: any).AlphaMode = Enum.AlphaMode.Transparency
+				end
+			end
+		end
 		place(dest, item, name)
 	end
 	moved[target] = moved[target] or {}
