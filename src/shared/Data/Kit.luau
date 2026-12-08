@@ -262,7 +262,7 @@ Kit.slots = {
 	["prop:bench"] = { fit = "height", size = 1.8, default = { fixed("common_bench_01", 0) } },
 	["prop:stoneBench"] = { fit = "width", size = 4.4, default = { fixed("common_stonebench_01", 0) } },
 	["prop:haystack"] = { fit = "width", size = 2.3, default = { v("common_haystack_01", 1, 0.95, 1.05) } },
-	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 0) } },
+	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 180) } }, -- Studio 2026-12-08: shafts +Y in Blender = +Z
 	["prop:woodpile"] = { fit = "height", size = 3.2, default = { fixed("common_woodpile_01", 0) } },
 	-- 2026-12-08: the town's pillory and the hunters' lodge props (TownGen/Props, TownGen/ClassHalls); the target is
 	-- the same from both faces, the hide rack is stretched to its length along the slot's X

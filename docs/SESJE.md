@@ -16035,3 +16035,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: legenda i filtry mapy świata obok rysunku
 - `UI/Screens/WorldMap/init.luau` (widok mapy z odstępem od otwartej legendy i filtrów), `UI/Screens/WorldMap/Panels.luau` (`LEGEND_WIDTH`).
+
+## 2026-12-08: przegląd rekwizytów paczek 6–11 w Studio
+- Właściciel wgrał 19 modeli; posortowane do `Assets.Kit`. `Data/Kit.luau`: wózek obrócony o 180°.
