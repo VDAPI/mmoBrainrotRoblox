@@ -58,6 +58,15 @@ local GROUP = BodyGroups.COMPANIONS -- never touches a player or a monster (Serv
 local RECONCILE = 1 -- seconds between the loop's checks of Companion.want
 local WAYPOINT_REACH = 3.5
 local FALL_DEPTH = 60 -- studs under the player at which a fallen figure is put back
+local UPRIGHT = 0.6 -- the root's up vector under this (Y) counts as lying
+local LYING_SECONDS = 1 -- a figure lying this long is stood up again
+-- owner 2026-12-08: a quest companion never trips or ragdolls (it lay in pieces on the ground)
+local OFF_STATES = {
+	Enum.HumanoidStateType.Dead,
+	Enum.HumanoidStateType.FallingDown,
+	Enum.HumanoidStateType.Ragdoll,
+	Enum.HumanoidStateType.Physics,
+}
 
 type Entry = {
 	quest: string,
@@ -77,6 +86,7 @@ type Entry = {
 	computing: boolean,
 	detourSide: number?,
 	detourUntil: number,
+	lyingSince: number?,
 	token: number,
 }
 
@@ -252,8 +262,11 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 		end
 	end
 	humanoid.WalkSpeed = if entry.state.mode == "lead" then C.speedLead else C.speedFollow
-	humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+	for _, state in OFF_STATES do
+		humanoid:SetStateEnabled(state, false)
+	end
 	humanoid.BreakJointsOnDeath = false
+	humanoid.RequiresNeck = false
 	model.Name = `Companion_{player.UserId}`
 	model:SetAttribute("CompanionOf", player.UserId)
 	model:SetAttribute("CompanionNpc", entry.def.npc)
@@ -263,6 +276,21 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	local ground = toWorld(point, entry.def.map)
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
 	model.Parent = folder
+	-- a part no rigid joint holds to the root would fall off the walking figure: it is welded where it stands
+	-- (owner 2026-12-08: the outfit's pieces lay on the ground under Dobiesław)
+	local held: { [BasePart]: boolean } = { [root] = true }
+	for _, part in root:GetConnectedParts(true) do
+		held[part] = true
+	end
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and not held[part] then
+			local weld = Instance.new("WeldConstraint")
+			weld.Name = "CompanionHold"
+			weld.Part0 = root
+			weld.Part1 = part
+			weld.Parent = part
+		end
+	end
 	pcall(function()
 		root:SetNetworkOwner(nil)
 	end)
@@ -280,8 +308,33 @@ local function teleport(entry: Entry, point: { x: number, z: number })
 	end
 	local ground = toWorld(point, entry.def.map)
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
 	entry.path, entry.pathTarget = nil, nil
 	entry.lastPos = root.Position
+	entry.lyingSince = nil
+end
+
+-- Stands a figure that lies (tipped over against something) back up on the spot after LYING_SECONDS.
+local function keepUpright(entry: Entry, now: number)
+	local root, humanoid = entry.root, entry.humanoid
+	if not root or not humanoid then
+		entry.lyingSince = nil
+		return
+	end
+	if root.CFrame.UpVector.Y >= UPRIGHT then
+		entry.lyingSince = nil
+		return
+	end
+	local since = entry.lyingSince
+	if not since then
+		entry.lyingSince = now
+		return
+	end
+	if now - since >= LYING_SECONDS then
+		teleport(entry, toFlat(root.Position, entry.def.map))
+		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+	end
 end
 
 -- Movement ------------------------------------------------------------------------------------------------------------
@@ -557,6 +610,7 @@ local function tick(player: Player, entry: Entry, now: number)
 	if entry.root and root and entry.root.Position.Y < root.Position.Y - FALL_DEPTH then
 		teleport(entry, Companion.toward(toFlat(root.Position, entry.def.map), entry.state.from, C.followDist))
 	end
+	keepUpright(entry, now)
 	local figureRoot = entry.root
 	local moved = 1
 	if figureRoot and entry.lastPos then
