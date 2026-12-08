@@ -1066,18 +1066,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local function widthOf(use: Fusion.Use, e: HudLayout.Entry?): number
 		return if e and e.w then e.w elseif use(PhoneLayout.Compact) then PhoneHud.TRACKER_WIDTH else WIDTH
 	end
-	-- the height of a tracker moved to `at` (set below, once its body's helpers exist)
-	local movedHeight: (use: Fusion.Use, at: Vector2) -> number
-	-- package A review (owner 2026-11-10): a saved place is checked with the height the tracker has there as the player
-	-- folded it, not with the height drawn while the column folds it (UI/HudDrag)
-	local handle = HudDrag.new(scope, ELEMENT, widthOf, function(use: Fusion.Use, _, x: number, y: number): number
-		return movedHeight(use, Vector2.new(x, y))
-	end)
-	local entry = handle.entry
-	local width = scope:Computed(function(use): number
-		return widthOf(use, use(entry))
-	end)
-	local corner = handle.corner
+	-- Owner 2026-12-08 (POPRAWKI1 #8, "moving and sizing the tracker is buggy"; Studio console: Fusion's
+	-- possiblyOutlives warnings from HudDrag's `placed` on every move of a drag): everything the drag handle's place
+	-- check reads (through the height below) is made before the handle, so it is never destroyed before the handle's
+	-- Computeds (a scope cleans up its last object first), and the height takes the entry being checked, not the
+	-- handle's own one.
 	local contentHeight = scope:Value(0)
 	-- Package A review (owner 2026-11-10): on touch the header line is Hud/PanelHeader's height (44 on a tablet, a
 	-- phone's stack line of 52) with its buttons Theme.Size.MinTouch tall; a phone drops the paddings round it, so the
@@ -1099,32 +1092,48 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local function chromeOf(use: Fusion.Use): number
 		return lineOf(use) + GAP
 	end
-	-- the body of a tracker at `top` whose list may reach down to `floor` (a sized one keeps its height, the list
-	-- scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
-	local function bodyTo(use: Fusion.Use, top: number, floor: number): number
-		local e = use(entry)
+	-- the body of a tracker with entry `e` at `top` whose list may reach down to `floor` (a sized one keeps its height,
+	-- the list scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
+	local function bodyTo(use: Fusion.Use, e: HudLayout.Entry?, top: number, floor: number): number
 		return HudStack.trackerBody(top, floor, chromeOf(use), use(contentHeight), if e then e.h else nil)
 	end
-	-- the floor of a tracker moved to `at`: the bottom of the screen (a phone: of its stack), at least a few lines
-	-- under its top, but above the corner's buttons in its lane (owner 2026-10-22: a tracker moved near its built-in
-	-- place ran into the PvP toggle; HudStack.floorUnder)
-	local function movedFloor(use: Fusion.Use, at: Vector2): number
-		local screen = use(Scale.HudSize).Y - (if use(PhoneLayout.Compact) then PhoneHud.STACK_BOTTOM else 24)
+	-- the floor of a tracker with entry `e` moved to `at`: the bottom of the screen (a phone: of its stack), at least a
+	-- few lines under its top, but above the corner's buttons in its lane (owner 2026-10-22: a tracker moved near its
+	-- built-in place ran into the PvP toggle; HudStack.floorUnder)
+	local function movedFloor(use: Fusion.Use, e: HudLayout.Entry?, at: Vector2): number
+		local size = use(Scale.HudSize)
+		local compact = use(PhoneLayout.Compact) == true
+		local screen = size.Y - (if compact then PhoneHud.STACK_BOTTOM else 24)
 		local bottom = math.max(at.Y + 80 + chromeOf(use), screen)
 		-- owner 2026-12-08 (POPRAWKI1 #8): the list also ends over the places the HUD keeps (the message zone, the card
 		-- slot; Logic/HudLayout.reserved) under it, so a moved tracker fits where it is dropped instead of being refused
-		local size = use(Scale.HudSize)
 		local under = table.clone(use(HudSlots.Corner))
-		for _, r in HudLayout.reserved(size.X, size.Y, use(touch) == true, use(PhoneLayout.Compact) == true) do
+		for _, r in HudLayout.reserved(size.X, size.Y, use(touch) == true, compact) do
 			table.insert(under, r)
 		end
-		return HudStack.floorUnder(at.X, at.X + use(width), at.Y, bottom, under)
+		return HudStack.floorUnder(at.X, at.X + widthOf(use, e), at.Y, bottom, under)
 	end
-	movedHeight = function(use: Fusion.Use, at: Vector2): number
+	-- the height of a tracker with entry `e` moved to `at`
+	local function movedHeight(use: Fusion.Use, e: HudLayout.Entry?, at: Vector2): number
 		local folded = use(collapsed)
-		local body = if folded then 0 else bodyTo(use, at.Y, movedFloor(use, at))
+		local body = if folded then 0 else bodyTo(use, e, at.Y, movedFloor(use, e, at))
 		return lineOf(use) + (if folded then 0 else GAP + body)
 	end
+	-- package A review (owner 2026-11-10): a saved place is checked with the height the tracker has there as the player
+	-- folded it, not with the height drawn while the column folds it (UI/HudDrag)
+	local handle = HudDrag.new(
+		scope,
+		ELEMENT,
+		widthOf,
+		function(use: Fusion.Use, e: HudLayout.Entry, x: number, y: number): number
+			return movedHeight(use, e, Vector2.new(x, y))
+		end
+	)
+	local entry = handle.entry
+	local width = scope:Computed(function(use): number
+		return widthOf(use, use(entry))
+	end)
+	local corner = handle.corner
 	-- owner 2026-10-21: the built-in place in the HUD column (UI/HudSlots): under the event panels, over the corner's
 	-- buttons (PC) or the sprint row (touch); a moved tracker is in the panels' way instead (they go round it)
 	local slot = HudSlots.join(
@@ -1135,7 +1144,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local folded = use(collapsed)
 			local at = use(corner)
 			if at then
-				local h = movedHeight(use, at)
+				local h = movedHeight(use, use(entry), at)
 				return { shown = true, w = w, h = h, custom = HudSlots.moved(at, w, h, 1) }
 			end
 			local line = lineOf(use)
@@ -1153,11 +1162,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return 0
 		end
 		local at = use(corner)
+		local e = use(entry)
 		if at then
-			return bodyTo(use, at.Y, movedFloor(use, at))
+			return bodyTo(use, e, at.Y, movedFloor(use, e, at))
 		end
 		local place = use(slot)
-		return if place then bodyTo(use, place.top, place.bottom) else 0
+		return if place then bodyTo(use, e, place.top, place.bottom) else 0
 	end)
 	local position = HudSlots.position(scope, slot)
 
