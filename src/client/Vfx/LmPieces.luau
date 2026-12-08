@@ -27,6 +27,11 @@ local function add(module: { pieces: { [string]: Piece }?, flights: { [string]: 
 end
 
 add(require(script.Parent.LmHunterMage) :: any)
+-- owner 2026-12-08: the skill signatures of every class (Vfx/SgKit, Data/SgVfxPieces)
+add(require(script.Parent.SgWarrior) :: any)
+add(require(script.Parent.SgCleric) :: any)
+add(require(script.Parent.SgHunter) :: any)
+add(require(script.Parent.SgMage) :: any)
 
 return {
 	pieces = pieces,

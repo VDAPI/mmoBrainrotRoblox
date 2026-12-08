@@ -81,6 +81,9 @@ export type Entry = {
 	releaseFx: { string }?,
 	flight: string?,
 	lmOpts: { [string]: { [string]: any } }?,
+	-- owner 2026-12-08 (skill signatures, Data/SgVfxPieces, Vfx/SgKit): the skill's own sg pieces draw its gathering
+	-- and its blow, so the shared juice (Vfx/Juice) keeps only its light there; the camera kick and the sound stay
+	sg: boolean?,
 }
 
 local function e(def: Entry): Entry

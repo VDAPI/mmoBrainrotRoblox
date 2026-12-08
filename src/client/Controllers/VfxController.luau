@@ -77,6 +77,7 @@ local Juice = require(script.Parent.Parent.Vfx.Juice)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LmPieces = require(script.Parent.Parent.Vfx.LmPieces)
 local LmVfxPieces = require(ReplicatedStorage.Shared.Data.LmVfxPieces)
+local SgVfxPieces = require(ReplicatedStorage.Shared.Data.SgVfxPieces)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
@@ -421,6 +422,7 @@ local function punch(
 		radius = tonumber(data.r) or skill.radius,
 		dir = away,
 		later = verdict == "beat",
+		bare = entry ~= nil and entry.sg == true, -- owner 2026-12-08: the skill's own signature replaces the spray
 	})
 end
 
@@ -765,6 +767,7 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 			simple = simple,
 			own = caster == player.Character,
 			support = plan.support,
+			bare = entry ~= nil and entry.sg == true, -- owner 2026-12-08: the signature's own gathering instead
 		})
 	end
 	if flareDelay > 0 then
@@ -1367,6 +1370,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 						or FALLS[name]
 						or WkFx.FALLS[name]
 						or (LmVfxPieces[name] and LmVfxPieces[name].immediate)
+						or (SgVfxPieces[name] and SgVfxPieces[name].immediate)
 					then 0
 					else landDelay)
 				+ (if CORE[name] then coreDelay else 0)

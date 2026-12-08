@@ -16,6 +16,7 @@
 
 local Config = require("../src/shared/Config")
 local LmVfxPieces = require("../src/shared/Data/LmVfxPieces")
+local SgVfxPieces = require("../src/shared/Data/SgVfxPieces")
 local SkillJuice = require("../src/shared/Logic/SkillJuice")
 local SkillMotions = require("../src/shared/Data/SkillMotions")
 local SkillPose = require("../src/shared/Logic/SkillPose")
@@ -171,6 +172,13 @@ SkillLooks.PIECE_COST = {
 
 -- W30: the lm pieces of the Hunter and the Mage (Data/LmVfxPieces) bring their own layer and cost
 for name, spec in LmVfxPieces do
+	if spec.phase == "impact" then
+		SkillLooks.PIECE_LAYER[name] = spec.layer
+		SkillLooks.PIECE_COST[name] = spec.cost
+	end
+end
+-- owner 2026-12-08: the sg signature pieces of every class (Data/SgVfxPieces) the same way
+for name, spec in SgVfxPieces do
 	if spec.phase == "impact" then
 		SkillLooks.PIECE_LAYER[name] = spec.layer
 		SkillLooks.PIECE_COST[name] = spec.cost

@@ -50,6 +50,9 @@ export type Opts = {
 	radius: number?, -- the skill's own radius: the ground ring is never wider
 	dir: Vector3?, -- punch: from the caster to the blow (steel sparks fly on away from the caster)
 	later: boolean?, -- punch: a later wave of the same cast (only the core and the ring)
+	-- owner 2026-12-08 (skill signatures, Data/SgVfxPieces): the skill draws its own flare and blow (SkillVfx sg):
+	-- only the light stays (the camera kick and the sound are the controller's)
+	bare: boolean?,
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -193,6 +196,13 @@ function Juice.flare(at: Vector3, o: Opts)
 	local tint = tintOf(style, o.color)
 	local core = tint:Lerp(WHITE, style.white)
 	local layers = SkillJuice.flareLayers(o.weight, viewOf(o))
+	if o.bare then
+		if layers.light then
+			local cfg = Config.Vfx.juice
+			fadingLight(at, tint, w.light * 0.6, cfg.lightBrightness * 0.6, cfg.lightTime * 0.6)
+		end
+		return
+	end
 	flash(at, style.core, core, FLARE_CORE * w.flare, 0.16)
 	layer(at, style.motes, style.moteMotion, core, tint, layers.motes, 0.6 * w.flare, nil)
 	if layers.light then
@@ -213,6 +223,13 @@ function Juice.punch(at: Vector3, o: Opts)
 	local core = tint:Lerp(WHITE, style.white)
 	local support = o.support == true
 	local layers = SkillJuice.punchLayers(o.style, o.weight, viewOf(o), support, o.later == true)
+	if o.bare then
+		if layers.light then
+			local cfg = Config.Vfx.juice
+			fadingLight(at + Vector3.new(0, 1, 0), tint, w.light, cfg.lightBrightness, cfg.lightTime)
+		end
+		return
+	end
 	flash(at, style.core, core, PUNCH_CORE * scale, 0.18)
 	if layers.rays then
 		flash(at, "rays", core, PUNCH_CORE * 2 * scale, 0.4, 40)

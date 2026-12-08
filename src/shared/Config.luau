@@ -695,7 +695,7 @@ local Config = {
 	-- Skill visuals (S28): at most `maxActive` effects at once on a client; effects of other players farther than
 	-- `simpleBeyond` studs use the simple version; low graphics quality halves particles and drops weapon trails.
 	Vfx = {
-		maxActive = 40,
+		maxActive = 60,
 		simpleBeyond = 60,
 		lowParticles = 0.5,
 		-- S112: textures (Data/VfxTextures; false = the old look everywhere), limits of live holders per device (a
@@ -703,17 +703,19 @@ local Config = {
 		-- lowParticles), seconds a ground decal / glowing circle takes to fade out, default turn of a magic circle (rad/s)
 		textures = true,
 		holdersPerKey = 12,
-		maxEmitters = { desktop = 48, touch = 24 },
-		maxBeams = { desktop = 20, touch = 10 },
+		maxEmitters = { desktop = 120, touch = 48 },
+		maxBeams = { desktop = 48, touch = 20 },
 		maxDecals = { desktop = 24, touch = 12 },
-		maxLights = { desktop = 12, touch = 6 },
-		maxBurst = { desktop = 40, touch = 20 },
+		maxLights = { desktop = 16, touch = 6 },
+		maxBurst = { desktop = 120, touch = 45 },
 		decalFade = 0.35,
 		spinStep = 0.6,
 		-- S114 (DESIGN-16 §2.8): what one cast's impact may hold at once at its peak (holders and lights of
 		-- Vfx/Library, tests/SkillLooks.PIECE_COST); a skill over it loses trail pieces first, never its core. The
 		-- skill juice on top has a budget of its own (juice.perCast below)
-		perCast = { emitters = 6, beams = 3, lights = 2, decals = 3 },
+		-- owner 2026-12-08 ("mało particlow"): the limits above and perCast raised for the skill signatures (sg pieces,
+		-- Vfx/SgKit: textured particles instead of neon parts)
+		perCast = { emitters = 16, beams = 8, lights = 3, decals = 4 },
 		-- S115 (Hunter and Mage, looks only): Thunderstorm's cloud height over the ground (its bolts start there), the
 		-- lob of a thrown snare, how long an arrow of Arrow Rain stays stuck in the ground and its fall speed (studs/s),
 		-- the cap of a projectile skill's flight (server/Skills/Types/Offense: 90 studs/s up to 0.6 s), the fall of a

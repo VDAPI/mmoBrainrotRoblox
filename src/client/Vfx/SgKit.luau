@@ -1,0 +1,877 @@
+--!strict
+-- Skill signatures (owner 2026-12-08: "w umiejętnościach zrobione są na jedno kopyto, wszystko podobne, mało
+-- particlow ... nie kwadraty pobugowane"): the building blocks of the `sg` pieces (Vfx/SgWarrior, SgCleric, SgHunter,
+-- SgMage, registered through Vfx/LmPieces, described in Data/SgVfxPieces). Everything here is textured particles,
+-- textured beams, trails on invisible carriers and glowing ground images: no visible neon blocks. Emitters use the
+-- ParticleEmitter shapes (a sphere's surface converging on a hand, a flat ring thrown out over the ground, a column),
+-- continuous streams that follow a hand, a weapon's tip or a path, and one-shot sprays. Every holder comes from
+-- Vfx/Pool (the device limits) and is put back clean (rate, shape and lock reset), every animation runs on the effect
+-- clock (AnimLab freezes it), counts scale with the graphics level and halve far away (`simple`).
+--   spray     one burst of a texture at a point (or a frame: `dir` aims it), every particle property in the options
+--   ring      a flat ring thrown out over the ground (smoke, dust, sparks, frost): Front + spread (tilt, 180) on a level frame
+--   stream    particles poured for `seconds` at a point that moves (a hand, a weapon's tip, a path); returns stop
+--   gather    motes converging from a sphere's surface on a moving point (a spell gathering); returns stop
+--   ribbon    a glowing trail drawn by an invisible carrier moving along a path (spirals, arcs, comets)
+--   beam      a textured beam a -> b (curves, scroll, widths), faded in and out
+--   bolt      jagged lightning of textured beams with forks and a glow at both ends
+--   disc      a glowing ground image (magic circle, rune, ring) that grows, turns and fades
+--   flash     a short PointLight within the device's light budget
+-- Paths: helix (round a moving centre), arc (a lob from a to b), line. Points of a model: hand, tip, root, feet, head.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Clock = require(script.Parent.Clock)
+local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local Library = require(script.Parent.Library)
+local Pool = require(script.Parent.Pool)
+local State = require(script.Parent.Parent.UI.State)
+local Textures = require(script.Parent.Textures)
+
+local kit = Library.kit
+local kp = kit.kp
+local tween = kit.tween
+
+local SgKit = {}
+
+local rng = Random.new()
+SgKit.rng = rng
+SgKit.WHITE = Color3.new(1, 1, 1)
+SgKit.BLACK = Color3.new(0, 0, 0)
+SgKit.kp = kp
+SgKit.tween = tween
+SgKit.kit = kit
+
+export type Point = Vector3 | CFrame
+export type Follow = () -> CFrame?
+
+-- Options of one emitter use. Numbers in studs and seconds; {min, max} pairs.
+export type EmitOpts = {
+	simple: boolean?,
+	speed: { number }?, -- {min, max}, default {2, 6}
+	life: { number }?, -- {min, max}, default {0.4, 0.8}
+	size: { number }?, -- {start, end} (or a sizeSeq), default {0.6, 0}
+	sizeSeq: NumberSequence?,
+	alpha: { number }?, -- {start, end} transparency, default {0.05, 1}
+	alphaSeq: NumberSequence?,
+	to: Color3?, -- colour at the end of life
+	colorSeq: ColorSequence?,
+	spread: number?, -- degrees both ways (default 180)
+	spreadXY: Vector2?, -- the two spread angles apart
+	dir: Vector3?, -- the emit direction (the frame looks along it, emission Front)
+	normal: Enum.NormalId?, -- emission direction on the frame (default Top, Front when `dir` is given)
+	accel: Vector3?,
+	drag: number?,
+	area: Vector3?, -- the box particles start in (Box shape)
+	shape: string?, -- "box" | "sphere" | "cylinder" | "disc"
+	surface: boolean?, -- start on the shape's surface instead of its volume
+	inward: boolean?, -- move towards the shape's centre (gathering)
+	both: boolean?, -- in and out
+	parallel: boolean?, -- particles face their flight (streaks)
+	squash: number?,
+	rot: { number }?, -- {min, max} start rotation (degrees)
+	rotSpeed: { number }?, -- {min, max} degrees/s
+	emission: number?, -- LightEmission override (0 = lit like smoke)
+	brightness: number?,
+	zOffset: number?,
+	locked: boolean?, -- particles move with the holder (an aura on a hand)
+	inherit: number?, -- VelocityInheritance
+	exact: boolean?, -- the count as given (no level scaling)
+}
+
+-- Parts of a piece at this graphics level: `n` on high, x0.7 medium, x1/3 low, halved far away.
+function SgKit.amount(n: number, simple: boolean?): number
+	local level = GraphicsLevel.get(State.Get({ "account", "settings", "quality" }))
+	local share = level.particles * (if simple then 0.5 else 1)
+	return math.max(1, math.floor(n * share + 0.5))
+end
+
+function SgKit.low(): boolean
+	return kit.lowQuality()
+end
+
+local function pair(v: { number }?, a: number, b: number): (number, number)
+	if v then
+		return v[1] or a, v[2] or v[1] or b
+	end
+	return a, b
+end
+
+local SHAPES = {
+	box = Enum.ParticleEmitterShape.Box,
+	sphere = Enum.ParticleEmitterShape.Sphere,
+	cylinder = Enum.ParticleEmitterShape.Cylinder,
+	disc = Enum.ParticleEmitterShape.Disc,
+} :: { [string]: Enum.ParticleEmitterShape }
+
+-- Puts a pooled emitter back the way every other user of the pool expects it (Rate 0, a box, not locked).
+local function restore(e: ParticleEmitter)
+	e.Rate = 0
+	e.Shape = Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	e.ShapePartial = 1
+	e.LockedToPart = false
+	e.VelocityInheritance = 0
+	e.Enabled = true
+end
+
+-- Every property of one use from the options (the texture and its flipbook come from Vfx/Textures).
+local function dress(holder: BasePart, e: ParticleEmitter, key: string, color: Color3, o: EmitOpts)
+	local lifeMin, lifeMax = pair(o.life, 0.4, 0.8)
+	local speedMin, speedMax = pair(o.speed, 2, 6)
+	local size0, size1 = pair(o.size, 0.6, 0)
+	local a0, a1 = pair(o.alpha, 0.05, 1)
+	holder.Size = o.area or Vector3.new(0.2, 0.2, 0.2)
+	e.Color = o.colorSeq or ColorSequence.new(color, o.to or color)
+	e.Lifetime = NumberRange.new(lifeMin, lifeMax)
+	e.Speed = NumberRange.new(speedMin, speedMax)
+	local spread = o.spread or 180
+	e.SpreadAngle = o.spreadXY or Vector2.new(spread, spread)
+	e.Acceleration = o.accel or Vector3.zero
+	e.Drag = o.drag or 0
+	e.Size = o.sizeSeq or NumberSequence.new({ kp(0, size0), kp(1, size1) })
+	e.Transparency = o.alphaSeq or NumberSequence.new({ kp(0, a0), kp(1, a1) })
+	e.EmissionDirection = o.normal or (if o.dir then Enum.NormalId.Front else Enum.NormalId.Top)
+	e.Orientation = if o.parallel
+		then Enum.ParticleOrientation.VelocityParallel
+		else Enum.ParticleOrientation.FacingCamera
+	e.Squash = NumberSequence.new(o.squash or 0)
+	local r0, r1 = pair(o.rot, 0, 0)
+	e.Rotation = NumberRange.new(r0, r1)
+	local s0, s1 = pair(o.rotSpeed, 0, 0)
+	e.RotSpeed = NumberRange.new(s0, s1)
+	e.ZOffset = o.zOffset or 0
+	e.Brightness = o.brightness or 1
+	e.LockedToPart = o.locked == true
+	e.VelocityInheritance = o.inherit or 0
+	e.Shape = SHAPES[o.shape or "box"] or Enum.ParticleEmitterShape.Box
+	e.ShapeStyle = if o.surface then Enum.ParticleEmitterShapeStyle.Surface else Enum.ParticleEmitterShapeStyle.Volume
+	e.ShapeInOut = if o.inward
+		then Enum.ParticleEmitterShapeInOut.Inward
+		elseif o.both then Enum.ParticleEmitterShapeInOut.InAndOut
+		else Enum.ParticleEmitterShapeInOut.Outward
+	e.ShapePartial = 1
+	e.TimeScale = if Clock.frozen() then 0 else 1
+	if not Textures.particle(e, key, o.emission) then
+		Textures.plainParticle(e)
+		e.LightEmission = o.emission or 0.8
+	end
+	if o.emission ~= nil then
+		e.LightEmission = o.emission
+		e.LightInfluence = if o.emission > 0 then 0 else 1
+	end
+end
+
+local function frameOf(at: Point, dir: Vector3?): CFrame
+	if typeof(at) == "CFrame" then
+		return at
+	end
+	if dir and dir.Magnitude > 1e-3 then
+		return kit.facingFrame(at, dir)
+	end
+	return CFrame.new(at)
+end
+
+-- A pooled emitter holder of `key` (nil past the device's limit: the layer is skipped).
+local function take(key: string): (BasePart?, ParticleEmitter?)
+	local holder = Pool.holder("emitter", key)
+	if not holder then
+		return nil, nil
+	end
+	local e = Pool.child(holder)
+	if not e or not e:IsA("ParticleEmitter") then
+		Pool.releaseHolder(holder)
+		return nil, nil
+	end
+	return holder, e
+end
+
+local function giveBack(holder: BasePart, e: ParticleEmitter, after: number)
+	Clock.after(after, function()
+		restore(e)
+		Pool.releaseHolder(holder)
+	end)
+end
+
+-- One burst of `n` particles (before the level scaling) of texture `key` at `at`.
+function SgKit.spray(at: Point, key: string, color: Color3, n: number, opts: EmitOpts?)
+	local o: EmitOpts = opts or {}
+	local holder, e = take(key)
+	if not holder or not e then
+		return
+	end
+	holder.CFrame = frameOf(at, o.dir)
+	dress(holder, e, key, color, o)
+	local count = if o.exact then n else SgKit.amount(n, o.simple)
+	e:Emit(math.max(1, math.floor(count)))
+	-- the shape only decides where particles start: the next user gets a plain box at once
+	local _, lifeMax = pair(o.life, 0.4, 0.8)
+	if not o.locked then
+		e.Shape = Enum.ParticleEmitterShape.Box
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	end
+	giveBack(holder, e, lifeMax + 0.1)
+end
+
+-- A flat ring thrown out over the ground at `at` (a level frame): smoke, dust, frost, sparks rolling outwards. `tilt`
+-- lifts the ring off the ground (degrees of spread above the plane).
+function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: number, opts: EmitOpts?)
+	local o: EmitOpts = table.clone(opts or {})
+	o.dir = Vector3.new(0, 0, -1)
+	o.spreadXY = Vector2.new((o.spread or 6), 180)
+	o.speed = o.speed or { speed * 0.85, speed * 1.1 }
+	o.drag = o.drag or 3
+	SgKit.spray(CFrame.new(at), key, color, n, o)
+end
+
+-- Particles poured at `rate` per second (before the level scaling) for `seconds` at the point `follow` returns (nil
+-- stops it early). Returns stop.
+function SgKit.stream(
+	follow: Follow,
+	key: string,
+	color: Color3,
+	rate: number,
+	seconds: number,
+	opts: EmitOpts?
+): () -> ()
+	local o: EmitOpts = opts or {}
+	local holder, e = take(key)
+	local stopped = false
+	if not holder or not e then
+		return function() end
+	end
+	local first = follow()
+	if not first then
+		restore(e)
+		Pool.releaseHolder(holder)
+		return function() end
+	end
+	holder.CFrame = first
+	dress(holder, e, key, color, o)
+	e.Rate = SgKit.amount(rate, o.simple)
+	local _, lifeMax = pair(o.life, 0.4, 0.8)
+	local h, em = holder, e
+	local function stop()
+		if stopped then
+			return
+		end
+		stopped = true
+		em.Rate = 0
+		giveBack(h, em, lifeMax + 0.1)
+	end
+	local started = Clock.now()
+	kit.animate(function(now: number): boolean
+		if stopped then
+			return true
+		end
+		local frame = follow()
+		if not frame or now - started >= seconds then
+			stop()
+			return true
+		end
+		h.CFrame = frame
+		return false
+	end)
+	return stop
+end
+
+-- Motes converging on the moving point from a sphere of `radius` for `seconds` (a spell gathering in a hand).
+function SgKit.gather(
+	follow: Follow,
+	key: string,
+	color: Color3,
+	radius: number,
+	rate: number,
+	seconds: number,
+	opts: EmitOpts?
+): () -> ()
+	local o: EmitOpts = table.clone(opts or {})
+	local life = o.life or { 0.35, 0.5 }
+	o.life = life
+	o.area = Vector3.one * radius * 2
+	o.shape = "sphere"
+	o.surface = true
+	o.inward = true
+	o.locked = if o.locked == nil then true else o.locked
+	local travel = radius / ((life[1] + (life[2] or life[1])) / 2)
+	o.speed = o.speed or { travel * 0.9, travel * 1.05 }
+	o.size = o.size or { 0.25, 0.5 }
+	o.alpha = o.alpha or { 0.6, 0 }
+	return SgKit.stream(follow, key, color, rate, seconds, o)
+end
+
+-- Options of a ribbon: the trail's width, life and texture, and an optional emitter riding the carrier.
+export type RibbonOpts = {
+	width: number?,
+	life: number?, -- the trail's lifetime (default 0.35)
+	key: string?, -- trail texture (default trailSoft)
+	ease: Enum.EasingStyle?, -- along the path (default linear)
+	emit: string?, -- texture of particles the carrier drops
+	rate: number?,
+	emitOpts: EmitOpts?,
+	simple: boolean?,
+	to: Color3?, -- the trail's tail colour (default the colour)
+	onEnd: ((at: Vector3) -> ())?,
+}
+
+local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): Trail
+	local width = o.width or 0.6
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, width / 2, 0)
+	a0.Parent = p
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -width / 2, 0)
+	a1.Parent = p
+	local t = Instance.new("Trail")
+	t.Attachment0 = a0
+	t.Attachment1 = a1
+	t.FaceCamera = true
+	t.Color = ColorSequence.new(color:Lerp(SgKit.WHITE, 0.45), o.to or color)
+	t.LightEmission = 1
+	t.LightInfluence = 0
+	t.Lifetime = o.life or 0.35
+	t.Transparency = NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) })
+	t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.1) })
+	t.MinLength = 0.05
+	if not Textures.trail(t, o.key or "trailSoft") then
+		t.Texture = ""
+	end
+	t.Parent = p
+	Clock.track(t)
+	return t
+end
+
+-- A glowing ribbon drawn along `path(u)` (u 0..1) over `seconds` by an invisible carrier.
+function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Color3, opts: RibbonOpts?)
+	local o: RibbonOpts = opts or {}
+	local start = path(0)
+	if not start then
+		return
+	end
+	local carrier = Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
+	carrier.CFrame = CFrame.new(start)
+	local trail = if o.simple and SgKit.low() then nil else trailOn(carrier, color, o)
+	local stopEmit: (() -> ())? = nil
+	local last = start
+	if o.emit then
+		stopEmit = SgKit.stream(function(): CFrame?
+			return if carrier.Parent then carrier.CFrame else nil
+		end, o.emit, color, o.rate or 30, seconds + 0.05, o.emitOpts)
+	end
+	local started = Clock.now()
+	local ease = o.ease
+	kit.animate(function(now: number): boolean
+		local u = if seconds > 0 then math.clamp((now - started) / seconds, 0, 1) else 1
+		local k = if ease then game:GetService("TweenService"):GetValue(u, ease, Enum.EasingDirection.Out) else u
+		local p = path(k)
+		if p then
+			carrier.CFrame = CFrame.new(p)
+			last = p
+		end
+		if u >= 1 or not p then
+			if stopEmit then
+				stopEmit()
+			end
+			if o.onEnd then
+				o.onEnd(last)
+			end
+			if trail then
+				trail.Enabled = false
+			end
+			Pool.later(carrier, (o.life or 0.35) + 0.05)
+			return true
+		end
+		return false
+	end)
+end
+
+export type BeamOpts = {
+	width: number?, -- both ends (default 1)
+	width1: number?, -- the far end
+	seconds: number?, -- the whole life (default 0.4)
+	hold: number?, -- share of the life it stays at full show before fading (default 0.3)
+	alpha: number?, -- the transparency at full show (default 0)
+	curve0: number?,
+	curve1: number?,
+	speed: number?, -- texture scroll
+	length: number?, -- texture repeat length (wrapping textures)
+	faceCamera: boolean?, -- default true
+	segments: number?,
+	brightness: number?,
+	alphaSeq: NumberSequence?, -- a fixed shape of transparency (fading is then by switching it off at the end)
+	follow: (() -> (Vector3?, Vector3?))?, -- moving ends (a tether)
+}
+
+-- A textured beam a -> b; returns the holder (nil past the limit).
+function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
+	local o: BeamOpts = opts or {}
+	local length = (b - a).Magnitude
+	if length < 0.05 then
+		return nil
+	end
+	local holder = Pool.holder("beam", key)
+	if not holder then
+		return nil
+	end
+	local w = o.width or 1
+	local beam = kit.setupBeam(holder, color, w, if o.faceCamera == nil then true else o.faceCamera, false)
+	if not beam then
+		return nil
+	end
+	beam.Width1 = o.width1 or w
+	beam.CurveSize0 = o.curve0 or 0
+	beam.CurveSize1 = o.curve1 or 0
+	beam.Segments = o.segments or 12
+	beam.Brightness = o.brightness or 1.5
+	beam.LightInfluence = 0
+	if not Textures.beam(beam, key, { speed = o.speed, length = o.length }) then
+		beam.Texture = ""
+		beam.LightEmission = 1
+	end
+	local a0, a1 = kit.attachments(holder)
+	local function place(p: Vector3, q: Vector3)
+		local d = (q - p).Magnitude
+		if d < 0.05 then
+			return
+		end
+		holder.CFrame = CFrame.lookAt(p, q)
+		a0.CFrame = CFrame.new()
+		a1.CFrame = CFrame.new(0, 0, -d)
+	end
+	place(a, b)
+	local seconds = o.seconds or 0.4
+	local alpha = o.alpha or 0
+	local hold = seconds * (o.hold or 0.3)
+	local started = Clock.now()
+	local follow = o.follow
+	kit.animate(function(now: number): boolean
+		local t = now - started
+		if follow then
+			local p, q = follow()
+			if not p or not q then
+				Pool.releaseHolder(holder)
+				return true
+			end
+			place(p, q)
+		end
+		if t >= seconds then
+			Pool.releaseHolder(holder)
+			return true
+		end
+		if o.alphaSeq then
+			beam.Transparency = o.alphaSeq
+		else
+			local fade = if t <= hold then 0 else (t - hold) / math.max(0.01, seconds - hold)
+			beam.Transparency = NumberSequence.new(alpha + (1 - alpha) * fade * fade)
+		end
+		return false
+	end)
+	return holder
+end
+
+-- A jagged path of `pieces` points a -> b (sideways jitter `jag`, tapered at the ends).
+function SgKit.jagged(a: Vector3, b: Vector3, pieces: number, jag: number): { Vector3 }
+	local dir = b - a
+	local unit = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
+	local side = if math.abs(unit.Y) > 0.9 then Vector3.xAxis else unit:Cross(Vector3.yAxis).Unit
+	local up = side:Cross(unit).Unit
+	local points = { a }
+	for i = 1, pieces - 1 do
+		local u = i / pieces
+		local taper = math.sin(u * math.pi)
+		table.insert(points, a + dir * u + (side * rng:NextNumber(-1, 1) + up * rng:NextNumber(-1, 1)) * jag * taper)
+	end
+	table.insert(points, b)
+	return points
+end
+
+export type BoltOpts = {
+	width: number?,
+	seconds: number?,
+	forks: number?,
+	pieces: number?,
+	jag: number?,
+	simple: boolean?,
+	flickers: number?,
+	glow: boolean?, -- sparks and a glow at both ends (default true)
+}
+
+-- Lightning a -> b: textured beam segments on a jagged path (two flickers), forks off the middle, a glow and sparks.
+function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
+	local o: BoltOpts = opts or {}
+	local length = (b - a).Magnitude
+	if length < 0.3 then
+		return
+	end
+	local width = o.width or 1.2
+	local seconds = o.seconds or 0.22
+	local pieces = o.pieces or math.clamp(math.floor(length / 5), 2, 6)
+	if o.simple then
+		pieces = math.max(1, pieces // 2)
+	end
+	local flickers = if o.simple then 1 else o.flickers or 2
+	local white = color:Lerp(SgKit.WHITE, 0.55)
+	for f = 1, flickers do
+		Clock.after((f - 1) * 0.07, function()
+			local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
+			for i = 1, #points - 1 do
+				SgKit.beam(points[i], points[i + 1], "beamLightning", white, {
+					width = width,
+					seconds = seconds,
+					hold = 0.2,
+					speed = 8,
+					length = width * 3,
+					curve0 = rng:NextNumber(-0.8, 0.8),
+					curve1 = rng:NextNumber(-0.8, 0.8),
+				})
+			end
+			if not o.simple then
+				for _ = 1, o.forks or 1 do
+					local from = points[rng:NextInteger(2, math.max(2, #points - 1))]
+					local away = (b - a).Unit:Cross(Vector3.yAxis)
+					local side = if away.Magnitude > 1e-3 then away.Unit else Vector3.xAxis
+					local to = from
+						+ (
+								(b - a).Unit * 0.4
+								+ side * rng:NextNumber(-1, 1)
+								+ Vector3.new(0, rng:NextNumber(-0.7, 0.2), 0)
+							)
+							* length
+							* rng:NextNumber(0.15, 0.3)
+					SgKit.beam(from, to, "beamLightning", color, {
+						width = width * 0.55,
+						seconds = seconds * 0.8,
+						hold = 0.1,
+						speed = 8,
+						length = width * 2,
+						curve0 = rng:NextNumber(-0.5, 0.5),
+					})
+				end
+			end
+		end)
+	end
+	if o.glow ~= false then
+		SgKit.spray(
+			b,
+			"glow",
+			color,
+			4,
+			{
+				life = { 0.12, 0.2 },
+				size = { width * 3, width * 5 },
+				speed = { 0, 0 },
+				alpha = { 0.2, 1 },
+				simple = o.simple,
+			}
+		)
+		SgKit.spray(b, "spark", white, 14, {
+			speed = { 12, 26 },
+			life = { 0.15, 0.35 },
+			size = { 0.35, 0 },
+			parallel = true,
+			drag = 4,
+			accel = Vector3.new(0, -30, 0),
+			simple = o.simple,
+		})
+	end
+end
+
+export type DiscOpts = {
+	seconds: number?, -- whole life (default 1)
+	from: number?, -- start size as a share of the radius (default 1)
+	grow: number?, -- share of the life it grows over (default 0.2)
+	fadeIn: number?, -- seconds to full show (default 0.1)
+	alpha: number?, -- transparency at full show (default 0.05)
+	spin: number?, -- rad/s
+	lift: number?, -- studs over the ground (default kit.SURFACE_LIFT)
+	onGround: boolean?, -- default true: placed on the ground under `at`
+	tilt: CFrame?, -- extra turn (a standing disc: CFrame.Angles(math.pi / 2, 0, 0))
+	follow: (() -> Vector3?)?, -- the disc moves with this point
+}
+
+-- A glowing ground image of `key` (magicCircle, runeCleric, ring, dustRing, swirl, rays, hitStar...) of `radius`.
+function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opts: DiscOpts?): () -> ()
+	local o: DiscOpts = opts or {}
+	local base = if o.onGround == false then at else kit.ground(at)
+	local lift = o.lift or kit.SURFACE_LIFT
+	local size = radius * 2
+	local function frameAt(p: Vector3, yaw: number): CFrame
+		local f = CFrame.new(p + Vector3.new(0, lift, 0)) * CFrame.Angles(0, yaw, 0)
+		return if o.tilt then f * o.tilt else f
+	end
+	local holder, image = kit.surfaceAt(key, frameAt(base, 0), size * (o.from or 1), color)
+	if not holder or not image then
+		return function() end
+	end
+	local seconds = o.seconds or 1
+	local fadeIn = o.fadeIn or 0.1
+	local alpha = o.alpha or 0.05
+	local grow = math.max(0.01, (o.grow or 0.2) * seconds)
+	local from = o.from or 1
+	local spin = o.spin or 0
+	local started = Clock.now()
+	local stopped = false
+	local h, img = holder, image
+	kit.animate(function(now: number): boolean
+		local t = now - started
+		if stopped or t >= seconds then
+			Pool.releaseHolder(h)
+			return true
+		end
+		local g = math.clamp(t / grow, 0, 1)
+		local s = size * (from + (1 - from) * (1 - (1 - g) * (1 - g)))
+		h.Size = Vector3.new(s, 0.05, s)
+		local p = if o.follow then o.follow() or base else base
+		h.CFrame = frameAt(if o.follow then kit.ground(p) else p, spin * t)
+		local fadeAt = seconds * 0.7
+		local a = if t < fadeIn
+			then 1 - (1 - alpha) * (t / fadeIn)
+			elseif t > fadeAt then alpha + (1 - alpha) * ((t - fadeAt) / (seconds - fadeAt))
+			else alpha
+		img.ImageTransparency = a
+		return false
+	end)
+	return function()
+		stopped = true
+	end
+end
+
+-- A short light at `at` (an invisible anchor; nothing past the light budget or on low quality).
+function SgKit.flash(at: Vector3, color: Color3, range: number, brightness: number, seconds: number)
+	if SgKit.low() then
+		return
+	end
+	local anchor = Pool.part("Block", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
+	anchor.CFrame = CFrame.new(at)
+	kit.flashLight(anchor, color, range, brightness, seconds)
+	Pool.later(anchor, seconds + 0.05)
+end
+
+-- A ticker over `seconds` (u 0..1) on the effect clock; `step` returning false stops it early.
+function SgKit.over(seconds: number, step: (u: number, t: number) -> boolean?, done: (() -> ())?)
+	local started = Clock.now()
+	kit.animate(function(now: number): boolean
+		local t = now - started
+		local u = if seconds > 0 then math.clamp(t / seconds, 0, 1) else 1
+		local go = step(u, t)
+		if u >= 1 or go == false then
+			if done then
+				done()
+			end
+			return true
+		end
+		return false
+	end)
+end
+
+SgKit.after = Clock.after
+SgKit.ground = kit.ground
+SgKit.centre = kit.centre
+SgKit.flat = kit.flat
+
+-- Points of a model -------------------------------------------------------------------------------------------------
+
+local function partOf(model: Model?, name: string): BasePart?
+	if not model or not model.Parent then
+		return nil
+	end
+	local p = model:FindFirstChild(name, true)
+	return if p and p:IsA("BasePart") then p else nil
+end
+SgKit.partOf = partOf
+
+function SgKit.root(model: Model?): BasePart?
+	return partOf(model, "HumanoidRootPart")
+end
+
+-- The hand ("l" / "r"), the weapon's tip ("tip"), "both" hands' middle, the chest ("chest"), the head, the feet.
+function SgKit.point(model: Model?, where: string): Vector3?
+	if not model or not model.Parent then
+		return nil
+	end
+	if where == "tip" then
+		local weapon = model:FindFirstChild("VaelthornWeapon")
+		local tip = weapon and weapon:FindFirstChild("VaelthornTip")
+		if tip and tip:IsA("Attachment") then
+			return tip.WorldPosition
+		end
+		local hand = partOf(model, "RightHand")
+		return if hand then hand.Position else nil
+	elseif where == "l" or where == "r" then
+		local hand = partOf(model, if where == "l" then "LeftHand" else "RightHand")
+		return if hand then hand.Position else nil
+	elseif where == "both" then
+		local l, r = partOf(model, "LeftHand"), partOf(model, "RightHand")
+		if l and r then
+			return (l.Position + r.Position) / 2
+		end
+	elseif where == "head" then
+		local head = partOf(model, "Head")
+		if head then
+			return head.Position
+		end
+	elseif where == "feet" then
+		local root = SgKit.root(model)
+		if root then
+			return kit.ground(root.Position)
+		end
+	elseif where == "grip" then
+		local weapon = model:FindFirstChild("VaelthornWeapon")
+		if weapon and weapon:IsA("BasePart") then
+			return weapon.Position
+		end
+		local hand = partOf(model, "RightHand")
+		return if hand then hand.Position else nil
+	end
+	local root = SgKit.root(model)
+	return if root then root.Position + Vector3.new(0, 0.6, 0) else kit.centre(model)
+end
+
+-- A Follow of a model's point (nil once the model is gone).
+function SgKit.follow(model: Model?, where: string): Follow
+	return function(): CFrame?
+		local p = SgKit.point(model, where)
+		return if p then CFrame.new(p) else nil
+	end
+end
+
+-- The facing of a model (flat look vector), else -Z.
+function SgKit.facing(model: Model?): Vector3
+	local root = SgKit.root(model)
+	if root then
+		local look = kit.flat(root.CFrame.LookVector)
+		if look.Magnitude > 0.05 then
+			return look.Unit
+		end
+	end
+	return Vector3.new(0, 0, -1)
+end
+
+-- Paths ------------------------------------------------------------------------------------------------------------
+
+-- A helix round `centre()` from height h0 to h1 (studs over the centre), `turns` turns, radius r0 -> r1.
+function SgKit.helix(
+	centre: () -> Vector3?,
+	r0: number,
+	r1: number,
+	h0: number,
+	h1: number,
+	turns: number,
+	phase: number?
+): (u: number) -> Vector3?
+	local start = phase or rng:NextNumber(0, math.pi * 2)
+	return function(u: number): Vector3?
+		local c = centre()
+		if not c then
+			return nil
+		end
+		local a = start + u * turns * math.pi * 2
+		local r = r0 + (r1 - r0) * u
+		return c + Vector3.new(math.cos(a) * r, h0 + (h1 - h0) * u, math.sin(a) * r)
+	end
+end
+
+-- A lob from a to b with `height` at the middle.
+function SgKit.arc(a: Vector3, b: Vector3, height: number): (u: number) -> Vector3?
+	return function(u: number): Vector3?
+		return a:Lerp(b, u) + Vector3.new(0, 4 * height * u * (1 - u), 0)
+	end
+end
+
+function SgKit.line(a: Vector3, b: Vector3): (u: number) -> Vector3?
+	return function(u: number): Vector3?
+		return a:Lerp(b, u)
+	end
+end
+
+-- A fixed point as a Follow / centre function.
+function SgKit.fixed(p: Vector3): () -> Vector3?
+	return function(): Vector3?
+		return p
+	end
+end
+
+function SgKit.fixedFrame(p: Vector3): Follow
+	local f = CFrame.new(p)
+	return function(): CFrame?
+		return f
+	end
+end
+
+-- The centre of a model as a centre function.
+function SgKit.centreOf(model: Model?): () -> Vector3?
+	return function(): Vector3?
+		local root = SgKit.root(model)
+		return if root then root.Position else nil
+	end
+end
+
+-- Common layers ------------------------------------------------------------------------------------------------------
+
+-- A soft glowing core at a point (a few large glow particles that swell and fade): the heart of a flash.
+function SgKit.core(at: Vector3, color: Color3, size: number, seconds: number?, simple: boolean?)
+	local s = seconds or 0.25
+	SgKit.spray(at, "glow", color:Lerp(SgKit.WHITE, 0.5), 3, {
+		speed = { 0, 0 },
+		life = { s * 0.8, s },
+		sizeSeq = NumberSequence.new({ kp(0, size * 0.4), kp(0.25, size), kp(1, size * 1.3) }),
+		alphaSeq = NumberSequence.new({ kp(0, 0.1), kp(0.3, 0.15), kp(1, 1) }),
+		exact = true,
+		zOffset = 1,
+		simple = simple,
+	})
+	SgKit.spray(at, "glow", color, 2, {
+		speed = { 0, 0 },
+		life = { s * 1.2, s * 1.5 },
+		sizeSeq = NumberSequence.new({ kp(0, size), kp(1, size * 2.2) }),
+		alphaSeq = NumberSequence.new({ kp(0, 0.4), kp(1, 1) }),
+		exact = true,
+		simple = simple,
+	})
+end
+
+-- Smoke / dust rolling out over the ground in a ring (the texture lit like the scene).
+function SgKit.dustRing(at: Vector3, radius: number, color: Color3, n: number, simple: boolean?)
+	local g = kit.ground(at) + Vector3.new(0, 0.4, 0)
+	SgKit.ring(g, "smoke", color, n, radius * 2.2, {
+		life = { 0.7, 1.2 },
+		sizeSeq = NumberSequence.new({ kp(0, radius * 0.25), kp(1, radius * 0.6) }),
+		alphaSeq = NumberSequence.new({ kp(0, 0.35), kp(0.5, 0.6), kp(1, 1) }),
+		drag = 3.5,
+		emission = 0,
+		accel = Vector3.new(0, 1.5, 0),
+		rot = { 0, 360 },
+		rotSpeed = { -40, 40 },
+		spread = 4,
+		simple = simple,
+	})
+end
+
+-- Sparks flung from a point (streaks that fall).
+function SgKit.sparks(at: Vector3, color: Color3, n: number, speed: number, opts: EmitOpts?)
+	local o: EmitOpts = table.clone(opts or {})
+	o.speed = o.speed or { speed * 0.5, speed }
+	o.life = o.life or { 0.25, 0.55 }
+	o.size = o.size or { 0.3, 0 }
+	o.parallel = if o.parallel == nil then true else o.parallel
+	o.squash = o.squash or -0.6
+	o.drag = o.drag or 2.5
+	o.accel = o.accel or Vector3.new(0, -40, 0)
+	SgKit.spray(at, "spark", color:Lerp(SgKit.WHITE, 0.4), n, o)
+end
+
+-- Embers drifting up (fire, rage) from an area.
+function SgKit.embers(at: Vector3, color: Color3, n: number, area: number, opts: EmitOpts?)
+	local o: EmitOpts = table.clone(opts or {})
+	o.area = o.area or Vector3.new(area, 0.4, area)
+	o.speed = o.speed or { 1, 4 }
+	o.life = o.life or { 0.8, 1.6 }
+	o.size = o.size or { 0.22, 0 }
+	o.accel = o.accel or Vector3.new(0, 7, 0)
+	o.drag = o.drag or 1
+	o.spread = o.spread or 40
+	SgKit.spray(at, "spark", color, n, o)
+end
+
+return SgKit

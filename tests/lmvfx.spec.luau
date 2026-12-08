@@ -45,10 +45,14 @@ local function usesOf(entry: SkillVfx.Entry): { { name: string, phase: string } 
 		end
 	end
 	for _, name in entry.castFx or {} do
-		table.insert(out, { name = name, phase = "cast" })
+		if isLm(name) then -- owner 2026-12-08: sg pieces are tests/sgvfx.spec's
+			table.insert(out, { name = name, phase = "cast" })
+		end
 	end
 	for _, name in entry.releaseFx or {} do
-		table.insert(out, { name = name, phase = "release" })
+		if isLm(name) then
+			table.insert(out, { name = name, phase = "release" })
+		end
 	end
 	if entry.flight then
 		table.insert(out, { name = entry.flight, phase = "flight" })
