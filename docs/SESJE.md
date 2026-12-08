@@ -16002,3 +16002,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: przegląd modeli mapy w Play
 - 22 modele z `do_wgrania\mapa` posortowane do `Assets.Kit` (Studio). Sprawdzone: płoty i beczki w Polanie, ognisko obozu myśliwego, cmentarz i mury miasta, brama wschodnia.
 - `TownGen/Structures` (chorągiew bramy w slocie `wall:gate`), `mapa_props.py` (`city_gate`: chorągiew, ciosy nad przejazdem). Nowy plik: `Downloads\do_wgrania\mapa\city_gate_01.glb`.
+
+## 2026-12-08: małe rekwizyty z Blendera
+- `Data/Kit` (`prop:bench`, `prop:stoneBench`, `prop:haystack`, `prop:cart`, `prop:woodpile`), `TownGen/Parts` (bench, haystack, cart, woodpile), `MeadowsGen/Dressing` (stoneBench), `tools/kit/build_props.py` (5 nowych modeli `common_*`). Pliki: `Downloads\do_wgrania\DO_IMPORTU_6`, `INSTRUKCJA_6.txt`.

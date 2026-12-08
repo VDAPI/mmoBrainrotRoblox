@@ -512,23 +512,29 @@ end
 function Parts.bench(bp: BP, x: number, y: number, z: number, ry: number, len: number)
 	local wood = Palette.pick(bp.rng, Palette.planks)
 	bp:push(x, y, z, 0, ry, 0)
+	bp:beginProp("prop:bench", 0, 0, 0, 1, "detail", len) -- 2026-12-08: Blender bench (Data/Kit), stretched to `len`
 	bp:box(len, 0.35, 1.3, 0, 1.6, 0, o(wood))
 	bp:box(0.4, 1.45, 1.1, -len / 2 + 0.6, 0.72, 0, o(wood))
 	bp:box(0.4, 1.45, 1.1, len / 2 - 0.6, 0.72, 0, o(wood))
+	bp:endKit()
 	bp:pop()
 end
 
 -- Round haystack of radius r.
 function Parts.haystack(bp: BP, x: number, y: number, z: number, r: number, lod: Blueprint.Lod?)
 	local hay = { c = bp:jitter("#B89A55", 0.08), m = "Grass" }
+	bp:beginProp("prop:haystack", x, y, z, r, lod or "detail") -- 2026-12-08: Blender haystack (Data/Kit)
 	bp:add("cyl", r, 2 * r, 2 * r, x, y + r / 2, z, 0, 0, 90, o(hay, lod or "detail", { col = false, q = false }))
 	bp:add("ball", 2 * r, 1.7 * r, 2 * r, x, y + r, z, 0, 0, 0, o(hay, lod or "detail", { col = false, q = false }))
+	bp:endKit()
 end
 
 -- Two-wheeled hand cart, shafts toward local -Z, turned by `ry`.
 function Parts.cart(bp: BP, x: number, y: number, z: number, ry: number)
 	local wood = Palette.pick(bp.rng, Palette.planks)
 	bp:push(x, y, z, 0, ry, 0)
+	-- 2026-12-08: Blender cart (Data/Kit); its bounding box's middle is 1.05 toward the shafts
+	bp:beginProp("prop:cart", 0, 0, -1.05, 1, "detail")
 	bp:box(3.2, 0.4, 5, 0, 1.7, 0.4, o(wood))
 	bp:box(0.3, 1.1, 5, -1.45, 2.4, 0.4, o(wood))
 	bp:box(0.3, 1.1, 5, 1.45, 2.4, 0.4, o(wood))
@@ -537,6 +543,7 @@ function Parts.cart(bp: BP, x: number, y: number, z: number, ry: number)
 		bp:add("cyl", 0.35, 2.8, 2.8, s * 1.85, 1.4, 0.6, 0, 0, 0, o(Palette.timber[1]))
 		bp:beam(s * 1, 1.7, -2, s * 0.8, 0.6, -5, 0.3, o(Palette.timber[1]))
 	end
+	bp:endKit()
 	bp:pop()
 end
 
@@ -544,10 +551,13 @@ end
 function Parts.woodpile(bp: BP, x: number, y: number, z: number, ry: number, len: number)
 	local bark = { c = "#5A4634", m = "Wood" }
 	bp:push(x, y, z, 0, ry, 0)
+	-- 2026-12-08: Blender woodpile (Data/Kit), 2.9 deep around z 0.6, stretched to `len`
+	bp:beginProp("prop:woodpile", 0, 0, 0.6, 1, "detail", len)
 	for row = 0, 2 do
 		bp:add("cyl", len - row * 0.6, 1.2, 1.2, 0, 0.6 + row * 1, (row % 2) * 0.5 - 0.25, 0, 0, 0, o(bark))
 		bp:add("cyl", len - row * 0.6, 1.2, 1.2, 0, 0.6 + row * 1, (row % 2) * 0.5 + 0.95, 0, 0, 0, o(bark))
 	end
+	bp:endKit()
 	bp:pop()
 end
 

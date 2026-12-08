@@ -257,6 +257,13 @@ Kit.slots = {
 	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot
 	["prop:woodBridge"] = { fit = "width", size = 24, default = { fixed("common_woodbridge_01", 0) } },
 	["prop:stoneBridge"] = { fit = "width", size = 26, default = { fixed("common_stonebridge_01", 0) } },
+	-- 2026-12-08: small props of farms, gardens and rests (TownGen/Parts, MeadowsGen/Dressing); the bench and the
+	-- woodpile are stretched to their length along the slot's X, the haystack scales with its radius
+	["prop:bench"] = { fit = "height", size = 1.8, default = { fixed("common_bench_01", 0) } },
+	["prop:stoneBench"] = { fit = "width", size = 4.4, default = { fixed("common_stonebench_01", 0) } },
+	["prop:haystack"] = { fit = "width", size = 2.3, default = { v("common_haystack_01", 1, 0.95, 1.05) } },
+	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 0) } },
+	["prop:woodpile"] = { fit = "height", size = 3.2, default = { fixed("common_woodpile_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,

@@ -909,10 +909,12 @@ end
 
 local function stoneBench(bp: BP, x: number, y: number, z: number, yaw: number)
 	bp:push(x, y, z, 0, yaw, 0)
+	bp:beginProp("prop:stoneBench", 0, 0, 0, 1, "detail") -- 2026-12-08: Blender stone bench (Data/Kit)
 	for _, sx in { -1.6, 1.6 } do
 		bp:box(0.9, 1.4, 1.2, sx, 0.6, 0, o(Palette.rubble[2], "detail"))
 	end
 	bp:box(4.4, 0.45, 1.5, 0, 1.45, 0, o(Palette.ashlar[2], "detail"))
+	bp:endKit()
 	bp:pop()
 end
 
