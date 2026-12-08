@@ -618,6 +618,8 @@ local Config = {
 	-- on foot, at most 2x: riding and sprinting players are caught up by teleport) and `speedLead`; the server loop
 	-- ticks every `tick` seconds; companion lines at most every `lineGap` seconds; a leading companion aims
 	-- `lookAhead` studs ahead along its route; a following one recomputes its path at most every `pathEvery` seconds.
+	-- Owner 2026-12-08 (relog mid-escort): a leader that joins again (relog, back on its map) next to a player standing
+	-- within `resumeRoute` studs of its route picks the walk up there instead of calling them back to its start.
 	-- Owner 2026-12-07 ("animations are boring"): capes, tabards, stoles and cords of the Blender class kits swing with
 	-- the character (Logic/ClothSway, Controllers/ClothController; pieces in Data/ClassKits.SWAY). Angles in radians:
 	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
@@ -661,6 +663,7 @@ local Config = {
 		lineGap = 30,
 		lookAhead = 8,
 		pathEvery = 1,
+		resumeRoute = 40,
 	},
 	-- Story cutscenes (S102, Data/Cutscenes + Logic/Cutscenes + CutsceneController; client timing, not balance):
 	-- fades last `fade` s, a chapter title stays `titleSeconds`, a line `lineMin`..`lineMax` s at `lineCharsPerSecond`

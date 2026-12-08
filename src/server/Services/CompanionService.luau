@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local BodyGroups = require(Shared.Data.BodyGroups)
+local BodyLooks = require(Shared.Data.BodyLooks)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(Shared.Logic.Companion)
 local Config = require(Shared.Config)
@@ -94,6 +95,9 @@ local entries: { [Player]: Entry } = {}
 local started = false
 local folder: Folder? = nil
 local tokens = 0
+-- owner 2026-12-08: one built figure per NPC, cloned for every later spawn (the avatar build yields for seconds and
+-- held up every player's companion); kept only once the Roblox hairstyles are in (NpcService dresses again after)
+local templates: { [string]: Model } = {}
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -177,6 +181,7 @@ local function removeFigure(entry: Entry)
 	entry.model, entry.humanoid, entry.root = nil, nil, nil
 	entry.path, entry.pathTarget, entry.lastPos = nil, nil, nil
 	entry.computing = false
+	entry.lyingSince = nil
 end
 
 -- Pathfinding from `from` to `to` (world); the waypoints or nil.
@@ -231,11 +236,90 @@ local function buildRoute(player: Player, entry: Entry)
 	end)
 end
 
+local probeParams = RaycastParams.new()
+probeParams.FilterType = Enum.RaycastFilterType.Exclude
+probeParams.RespectCanCollide = true
+probeParams.IgnoreWater = true
+local probeRefresh = 0
+
+local function refreshProbe()
+	local now = os.clock()
+	if now - probeRefresh < 2 then
+		return
+	end
+	probeRefresh = now
+	local ignore: { Instance } = {}
+	if folder then
+		table.insert(ignore, folder)
+	end
+	local monsters = Workspace:FindFirstChild("Monsters")
+	if monsters then
+		table.insert(ignore, monsters)
+	end
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	probeParams.FilterDescendantsInstances = ignore
+end
+
+-- The ground under a map-relative point. With `refY` (world height of a body standing near the point) the first floor
+-- under that height: owner 2026-12-08, a figure brought next to a player in a cave passage (the rock of the cliff
+-- over it), under a bridge or in a building stands where the player stands, not on the roof over them.
+local function groundAt(mapId: string, point: { x: number, z: number }, refY: number?): Vector3
+	if refY then
+		refreshProbe()
+		local offset = offsetOf(mapId)
+		local hit = Workspace:Raycast(
+			Vector3.new(point.x + offset.X, refY + 4, point.z + offset.Z),
+			Vector3.new(0, -16, 0),
+			probeParams
+		)
+		if hit then
+			return hit.Position
+		end
+	end
+	return toWorld(point, mapId)
+end
+
+-- The height to look for the ground under `point` from: the player's or the figure's, whichever stands nearer it
+-- (within NEAR_REF studs), else nil (the map's own floor).
+local NEAR_REF = 24
+local function refOf(mapId: string, point: { x: number, z: number }, bodies: { BasePart? }): number?
+	local offset = offsetOf(mapId)
+	local best, bestDist = nil :: number?, NEAR_REF
+	for _, body in bodies do
+		if body and body.Parent then
+			local d =
+				Vector3.new(body.Position.X - offset.X - point.x, 0, body.Position.Z - offset.Z - point.z).Magnitude
+			if d <= bestDist then
+				best, bestDist = body.Position.Y, d
+			end
+		end
+	end
+	return best
+end
+
+-- The NPC's figure: a clone of the kept one, else built (yields) and kept.
+local function figureOf(npcId: string): Model?
+	local template = templates[npcId]
+	if template then
+		return template:Clone()
+	end
+	local def = Npcs.get(npcId)
+	local hairReady = ReplicatedStorage:FindFirstChild(BodyLooks.PARTS_FOLDER) ~= nil
+	local model = def and NpcService.Figure(def) -- yields (avatar build)
+	if model and hairReady and not templates[npcId] then
+		templates[npcId] = model:Clone()
+	end
+	return model
+end
+
 local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: number })
 	removeFigure(entry)
 	local token = entry.token
-	local def = Npcs.get(entry.def.npc)
-	local model = def and NpcService.Figure(def) -- yields (avatar build)
+	local model = figureOf(entry.def.npc)
 	if not model then
 		-- the quest goes on without a figure (Logic/Companion: the escort counts at the goal)
 		return
@@ -273,7 +357,7 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	model:SetAttribute("CompanionQuest", entry.quest)
 	model:SetAttribute("CompanionPhase", entry.state.phase)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	local ground = toWorld(point, entry.def.map)
+	local ground = groundAt(entry.def.map, point, refOf(entry.def.map, point, { playerRoot(player) }))
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
 	model.Parent = folder
 	-- a part no rigid joint holds to the root would fall off the walking figure: it is welded where it stands
@@ -301,12 +385,12 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	end
 end
 
-local function teleport(entry: Entry, point: { x: number, z: number })
+local function teleport(player: Player, entry: Entry, point: { x: number, z: number })
 	local root, humanoid, model = entry.root, entry.humanoid, entry.model
 	if not root or not humanoid or not model then
 		return
 	end
-	local ground = toWorld(point, entry.def.map)
+	local ground = groundAt(entry.def.map, point, refOf(entry.def.map, point, { playerRoot(player), root }))
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.AssemblyAngularVelocity = Vector3.zero
@@ -316,7 +400,7 @@ local function teleport(entry: Entry, point: { x: number, z: number })
 end
 
 -- Stands a figure that lies (tipped over against something) back up on the spot after LYING_SECONDS.
-local function keepUpright(entry: Entry, now: number)
+local function keepUpright(player: Player, entry: Entry, now: number)
 	local root, humanoid = entry.root, entry.humanoid
 	if not root or not humanoid then
 		entry.lyingSince = nil
@@ -332,40 +416,12 @@ local function keepUpright(entry: Entry, now: number)
 		return
 	end
 	if now - since >= LYING_SECONDS then
-		teleport(entry, toFlat(root.Position, entry.def.map))
+		teleport(player, entry, toFlat(root.Position, entry.def.map))
 		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
 	end
 end
 
 -- Movement ------------------------------------------------------------------------------------------------------------
-
-local probeParams = RaycastParams.new()
-probeParams.FilterType = Enum.RaycastFilterType.Exclude
-probeParams.RespectCanCollide = true
-probeParams.IgnoreWater = true
-local probeRefresh = 0
-
-local function refreshProbe()
-	local now = os.clock()
-	if now - probeRefresh < 2 then
-		return
-	end
-	probeRefresh = now
-	local ignore: { Instance } = {}
-	if folder then
-		table.insert(ignore, folder)
-	end
-	local monsters = Workspace:FindFirstChild("Monsters")
-	if monsters then
-		table.insert(ignore, monsters)
-	end
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(ignore, player.Character)
-		end
-	end
-	probeParams.FilterDescendantsInstances = ignore
-end
 
 local function blocked(root: BasePart, humanoid: Humanoid, dx: number, dz: number, reach: number): boolean
 	local direction = Vector3.new(dx, 0, dz) * reach
@@ -510,10 +566,8 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 	entries[player] = entry
 	local root = playerRoot(player)
 	if mapOf(player, char) == def.map and root then
-		spawnFigure(player, entry, Companion.spawnPoint(entry.state, toFlat(root.Position, def.map)))
-		if entries[player] ~= entry then
-			return
-		end
+		-- the build yields: Refresh runs in the loop of every player's companion
+		task.spawn(spawnFigure, player, entry, Companion.spawnPoint(entry.state, toFlat(root.Position, def.map)))
 	else
 		local state = table.clone(entry.state)
 		state.phase = "back"
@@ -568,9 +622,10 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 			steerTo(entry, target)
 		end
 	elseif kind == "teleport" and point then
-		teleport(entry, point)
+		teleport(player, entry, point)
 	elseif kind == "spawn" and point then
-		spawnFigure(player, entry, point)
+		-- the build yields: never in the loop that moves every player's companion
+		task.spawn(spawnFigure, player, entry, point)
 	elseif kind == "arrived" then
 		stand(entry)
 		QuestEvents.fire(player, "escort", { npc = entry.def.npc, quest = entry.quest })
@@ -608,9 +663,9 @@ local function tick(player: Player, entry: Entry, now: number)
 		end
 	end
 	if entry.root and root and entry.root.Position.Y < root.Position.Y - FALL_DEPTH then
-		teleport(entry, Companion.toward(toFlat(root.Position, entry.def.map), entry.state.from, C.followDist))
+		teleport(player, entry, Companion.toward(toFlat(root.Position, entry.def.map), entry.state.from, C.followDist))
 	end
-	keepUpright(entry, now)
+	keepUpright(player, entry, now)
 	local figureRoot = entry.root
 	local moved = 1
 	if figureRoot and entry.lastPos then

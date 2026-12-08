@@ -278,15 +278,24 @@ type Figure = {
 	physics: { [BasePart]: { collide: boolean, query: boolean } },
 }
 local figures: { [string]: Figure } = {}
+-- Owner 2026-12-08: the NPC walking with this player as a quest companion (Workspace.World.Companions, its figure
+-- here) is not also standing at its place for them: the placed figure hides until the companion goes. id -> true.
+local away: { [string]: boolean } = {}
+-- NPCs hidden here at least once (restored when shown again even without showFrom)
+local touched: { [string]: boolean? } = {}
 
 local function applyVisibility(npcId: string)
 	local entry = figures[npcId]
 	local def = Npcs.get(npcId)
-	-- only an NPC with showFrom can ever be hidden; the others are left exactly as built
-	if not entry or not entry.model.Parent or not def or def.showFrom == nil then
+	if not entry or not entry.model.Parent or not def then
 		return
 	end
-	local hidden = NpcMarkState.isHidden(npcId)
+	local hidden = NpcMarkState.isHidden(npcId) or away[npcId] == true
+	-- only an NPC with showFrom or a companion's place can ever be hidden; the others are left exactly as built
+	if def.showFrom == nil and not hidden and not touched[npcId] then
+		return
+	end
+	touched[npcId] = if hidden then true else nil
 	for _, part in entry.model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.LocalTransparencyModifier = if hidden then 1 else 0
@@ -312,7 +321,8 @@ local function applyVisibility(npcId: string)
 	if entry.prompt then
 		entry.prompt.Enabled = not hidden
 	end
-	if hidden and Fusion.peek(NpcController.Current) == npcId then
+	-- (a companion's place: the talk that sent it off may still be open, it closes the usual way)
+	if NpcMarkState.isHidden(npcId) and Fusion.peek(NpcController.Current) == npcId then
 		closeServiceWindows()
 		NpcController.Current:set(nil)
 	end
@@ -544,6 +554,62 @@ function NpcController.Start()
 		if folder then
 			watch(folder)
 		end
+	end)
+	-- the player's own quest companion (CompanionService): its NPC is away from its place while it walks with them
+	-- (until it heads off after the arrival)
+	task.spawn(function()
+		local world = Workspace:WaitForChild("World")
+		local companions = world:WaitForChild("Companions", 120)
+		if not companions then
+			return
+		end
+		local function refreshAway()
+			local now: { [string]: boolean } = {}
+			for _, model in companions:GetChildren() do
+				local npcId = model:GetAttribute("CompanionNpc")
+				if
+					model:GetAttribute("CompanionOf") == Players.LocalPlayer.UserId
+					and type(npcId) == "string"
+					and model:GetAttribute("CompanionPhase") ~= "arrived"
+				then
+					now[npcId] = true
+				end
+			end
+			local changed: { [string]: boolean } = {}
+			for npcId in away do
+				if not now[npcId] then
+					changed[npcId] = true
+				end
+			end
+			for npcId in now do
+				if not away[npcId] then
+					changed[npcId] = true
+				end
+			end
+			away = now
+			for npcId in changed do
+				applyVisibility(npcId)
+			end
+		end
+		local watched: { [Instance]: RBXScriptConnection } = {}
+		local function track(model: Instance)
+			if not watched[model] then
+				watched[model] = model:GetAttributeChangedSignal("CompanionPhase"):Connect(refreshAway)
+			end
+			refreshAway()
+		end
+		for _, child in companions:GetChildren() do
+			track(child)
+		end
+		companions.ChildAdded:Connect(track)
+		companions.ChildRemoved:Connect(function(child)
+			local connection = watched[child]
+			if connection then
+				connection:Disconnect()
+				watched[child] = nil
+			end
+			refreshAway()
+		end)
 	end)
 
 	-- Close service windows when walking away from the NPC.

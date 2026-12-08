@@ -39,6 +39,9 @@ export type State = {
 	arrivedAt: number?,
 	waitingDead: boolean, -- follow: the player died, show up next to them after the respawn
 	lastNow: number?,
+	-- lead (owner 2026-12-08): joining again (relog, back on the map) it may pick the walk up next to the player on
+	-- its route (Companion.resumeAt); false once failing sent it back to its start (the walk starts again there)
+	resume: boolean?,
 }
 
 export type Input = {
@@ -237,12 +240,35 @@ function Companion.newState(def: CompanionDef, from: Flat, objective: Objective?
 		arrivedAt = nil,
 		waitingDead = false,
 		lastNow = nil,
+		resume = mode == "lead",
 	}
 end
 
--- Where the figure appears: a leading companion at its start; a following one at its start when the player is within
--- `catchUp` of it, else next to the player.
+-- Lead (owner 2026-12-08, relog mid-escort): where a leader joining again picks up its walk when the player stands
+-- within resumeRoute of its route past its start: next to them (at most `followDist`), towards the route a little
+-- ahead of them; nil otherwise (it joins at its start). Next to the player, never on the plain route's straight
+-- line, which may cut through a wall the pathfound walk goes around.
+function Companion.resumeAt(state: State, player: Flat): Point?
+	if state.mode ~= "lead" or not state.resume or #state.route < 2 then
+		return nil
+	end
+	local c = Config.Companion
+	local here: Point = flat(player.x, player.z)
+	local progress = NavPath.progress(state.route, here, 1)
+	if progress.distance > c.resumeRoute or progress.along <= c.rejoin or progress.remaining < 1 then
+		return nil
+	end
+	local ahead = NavPath.at(state.route, math.min(progress.along + c.followDist, NavPath.length(state.route)))
+	return Companion.toward(player, ahead, math.min(c.followDist, distance(player, ahead)))
+end
+
+-- Where the figure appears: a leading companion at its start (or, joining again, next to a player on its route:
+-- resumeAt); a following one at its start when the player is within `catchUp` of it, else next to the player.
 function Companion.spawnPoint(state: State, player: Flat): Point
+	local resumed = Companion.resumeAt(state, player)
+	if resumed then
+		return resumed
+	end
 	if state.mode == "lead" or distance(state.from, player) <= Config.Companion.catchUp then
 		return flat(state.from.x, state.from.z)
 	end
@@ -267,6 +293,7 @@ end
 -- Back to the start (gone): the route starts again when the player comes back within `rejoin` of it.
 local function goBack(s: State): (State, Action)
 	s.phase = "back"
+	s.resume = false
 	s.walking = false
 	s.stillFor = 0
 	s.stuck = 0
@@ -460,7 +487,8 @@ function Companion.step(state: State, input: Input): (State, Action)
 	if s.phase == "back" then
 		local ready = if s.mode == "follow"
 			then input.alive
-			else input.alive and distance(input.player, s.from) <= c.rejoin
+			else input.alive
+				and (distance(input.player, s.from) <= c.rejoin or Companion.resumeAt(s, input.player) ~= nil)
 		if ready then
 			s.phase = "join"
 			s.segment = 1

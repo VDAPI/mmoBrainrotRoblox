@@ -396,6 +396,32 @@ describe("Companion.step: lead (S101b T7)", function()
 		expect(gone.phase).toBe("back")
 		expect(a1.kind).toBe("despawn")
 	end)
+
+	it("joining again (relog, back on the map) it picks the walk up next to a player on its route", function()
+		local objective = Companion.escortOf(LEAD)
+		local fresh = Companion.newState(LEAD.companion, { x = 0, z = 0 }, objective)
+		-- relog mid-route: next to the player, a little ahead of them, never farther than followDist
+		local player = { x = 60, z = 6 }
+		local at = Companion.spawnPoint(fresh, player)
+		local gap = math.sqrt((at.x - player.x) ^ 2 + (at.z - player.z) ^ 2)
+		expect(gap <= C.followDist + 1e-6).toBe(true)
+		expect(at.x > player.x).toBe(true)
+		-- at the start, off the route or past resumeRoute: at its start
+		expect(Companion.spawnPoint(fresh, { x = 5, z = 0 }).x).toBe(0)
+		expect(Companion.spawnPoint(fresh, { x = 60, z = C.resumeRoute + 5 }).x).toBe(0)
+		-- back on the map after a map change: it joins next to the player on the route
+		local gone = Companion.step(leadState(), input({ sameMap = false, now = 1 }))
+		local again, spawn = Companion.step(gone, input({ figure = false, player = player, now = 2 }))
+		expect(again.phase).toBe("join")
+		expect(spawn.kind).toBe("spawn")
+		expect((assert(spawn.to, "expected a value")).x > 50).toBe(true)
+		-- after failing (death) the walk starts again at its start
+		local failed = Companion.step(leadState(), input({ alive = false, now = 1 }))
+		expect(failed.resume).toBe(false)
+		expect(Companion.spawnPoint(failed, player).x).toBe(0)
+		-- a follower has no route to resume
+		expect(Companion.resumeAt(followState(), player)).toBeNil()
+	end)
 end)
 
 describe("Companion data and the escort objective (S101b T8)", function()

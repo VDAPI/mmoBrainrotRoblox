@@ -16078,3 +16078,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: podpowiedzi przedmiotów, dymek (i), tytuły, tracker (POPRAWKI1 #3, #7, #8, #10, #11, #12)
 - Zmienione: `Components/ItemTooltip` (nowy wygląd, panel „Założone” obok, `blockWhile`), `Logic/TooltipModel` (`headLine` = typ, `requirements`, wymagania i wartość w widoku skróconym), `Logic/TipText` (`safeRich`, `colorValues`), `Components/InfoTip` (pomiar tekstu), `Components/Tooltip`, `Data/UiPalette` (`itemTip` z parami kontrastu), `UI/Theme`, `CharacterWindow/TitleChooser`, `Hud/QuestTracker` (wszystkie poboczne, „➤” na wierszu, podłoga nad strefami), `Controllers/QuestController` (`Track` do trackera), `UI/HudDrag`, `Logic/HudLayout` (`nearestUsable`), Locale, testy (`tiptext`, `tooltip`, `itemcompare`, `itemvalue`, `hudlayout`).
 - Plan i opis dla właściciela: `/mnt/project-files/wyglad/noc-2026-12-08/TOOLTIPY-UI.md`.
+
+## Noc 2026-12-08: wszyscy towarzysze questów (18)
+- Zmienione: `Logic/Companion` (`resumeAt`, `resume`), `Config.Companion.resumeRoute`,
+  `Services/CompanionService` (`templates`, `figureOf`, `groundAt`, `refOf`, budowa w `task.spawn`),
+  `Controllers/NpcController` (`away`, `touched`), test „joining again…” w `tests/companion.spec`.
