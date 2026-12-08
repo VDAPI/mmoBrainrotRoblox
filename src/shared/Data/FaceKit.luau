@@ -62,14 +62,15 @@ FaceKit.Z_PAINT = 1
 FaceKit.Z_FACE = 2
 
 -- The brow images (Data/ClassLooks.BROWS id -> image: white on transparent, tinted with the hair colour; art/face,
--- tools/faces/make_face_art.py). 0 = not uploaded yet: no brows drawn (the creator hides the row while none is).
+-- tools/faces/make_face_art.py, uploaded through Studio MCP 2026-12-08). 0 = not uploaded: no brows drawn (the creator
+-- hides the row while none is).
 FaceKit.BROWS = table.freeze({
-	brows_1 = 0,
-	brows_2 = 0,
-	brows_3 = 0,
-	brows_4 = 0,
-	brows_5 = 0,
-	brows_6 = 0,
+	brows_1 = 137196698789881, -- straight
+	brows_2 = 86292857737998, -- thick
+	brows_3 = 91225470560602, -- arched
+	brows_4 = 134057681194671, -- thin
+	brows_5 = 91388715850359, -- raised
+	brows_6 = 127193504689635, -- bushy
 } :: { [string]: number })
 
 -- Whether any brow image is in (the creator shows the brows row only then).

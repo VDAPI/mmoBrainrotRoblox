@@ -54,10 +54,10 @@
   niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki nadal pokazuje te mapy jako kwadraty.
 - **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
   `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
-  czasu brody i ozdoby rysują się po staremu z części. Do wgrania 15 obrazków `art/face` (6 brwi → `FaceKit.BROWS`, 9
-  malunków → `BodyLooks.paints`); do ustawienia w Studio `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy,
-  `brows = false` dla twarzy z własnymi brwiami) i sprawdzenie kształtu głowy pod maską. Typ ciała na figurze
-  blokowej i podglądy kształtu nieobejrzane.
+  czasu brody i ozdoby rysują się po staremu z części. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt
+  głowy zmierzony w Studio (walec z zaokrągleniem ok. 0,3, jak w `headgeo.py`). Do ustawienia w Studio
+  `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy, `brows = false` dla twarzy z własnymi brwiami). Typ ciała
+  na figurze blokowej i podglądy kształtu nieobejrzane.
 - **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).

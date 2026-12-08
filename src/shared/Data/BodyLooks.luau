@@ -196,18 +196,18 @@ BodyLooks.presets = table.freeze({
 -- tinted with the paint colour; art/paint, tools/paint/make_paints.py, uploaded through Studio MCP); 0 = no image
 -- (nothing drawn). Owner 2026-12-08: with the face kit (Data/FaceKit) the paint lies on the face mask under the face;
 -- the four paints drawn from parts until 2026-12-08 (Data/FaceParts.PAINT_SHAPES) are images too, drawn from parts
--- only while their image is 0. The images of 2026-12-08 (art/face, tools/faces/make_face_art.py) are laid out for the
--- block faces (blockFaces below).
+-- only while their image is 0. Since 2026-12-08 every image is laid out for the block faces on the face mask (art/face,
+-- tools/faces/make_face_art.py; the W10 ones in art/paint were laid out for the dynamic head).
 BodyLooks.paints = table.freeze({
-	paint_freckles = 95942517711921,
-	paint_stripes = 135974831560455,
-	paint_rune = 99912586932383,
-	paint_tribal = 102850523232408,
-	paint_ash = 81514322022003,
-	paint_band = 0,
-	paint_cheeks = 0,
-	paint_chin = 0,
-	paint_half = 0,
+	paint_freckles = 70784948430121,
+	paint_stripes = 73766296602394,
+	paint_rune = 131365078845707,
+	paint_tribal = 122078582512274,
+	paint_ash = 117942343607044,
+	paint_band = 130624637994493,
+	paint_cheeks = 82455580343862,
+	paint_chin = 117146134793767,
+	paint_half = 75944679239986,
 } :: { [string]: number })
 
 -- ReplicatedStorage folder the server fills (W10) with the look parts the client previews need and the server puts on:

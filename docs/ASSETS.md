@@ -521,7 +521,7 @@ Nic w miejscu ani w repo: serwer zakłada części przez `HumanoidDescription`, 
 | fryzury kreatora | 11 darmowych fryzur Roblox (`Data/BodyLooks.hairs`, lista niżej) | katalog Roblox, darmowe | Roblox | darmowy przedmiot Roblox | 2026-10-31 |
 | W10: malunki twarzy | `art/paint/*.png` (5), wgrane przez MCP Studio (`Data/BodyLooks.paints`) | własne, `tools/paint/make_paints.py` | własne | własne | 2026-10-17 |
 | brody, wąsy, ozdoby głowy, maska twarzy | `face_kit.glb` (59 części) → `ReplicatedStorage.Assets.FaceLooks.face_kit` (Import 3D, `sort_imports`) | własne, Blender `tools/faces/face_kit.py` | własne | własne | 2026-12-08 |
-| brwi i malunki na masce twarzy | `art/face/*.png` (6 brwi, 9 malunków) → `Data/FaceKit.BROWS`, `Data/BodyLooks.paints` | własne, `tools/faces/make_face_art.py` | własne | własne | 2026-12-08 |
+| brwi i malunki na masce twarzy | `art/face/*.png` (6 brwi, 9 malunków), wgrane przez MCP Studio 2026-12-08 → `Data/FaceKit.BROWS`, `Data/BodyLooks.paints` (zastąpiły 5 obrazków `art/paint`, ułożonych pod głowę dynamiczną) | własne, `tools/faces/make_face_art.py` | własne | własne | 2026-12-08 |
 
 **Fryzury kreatora** (kolejność kreatora; wymiana 2026-10-31 po zgłoszeniu testera „fryzury poza 7, 9 i 12 są słabe”,
 poprawki po przeglądzie w Studio tego dnia). Jasna tekstura bierze każdy kolor włosów; tekstura z własnym kolorem ma w

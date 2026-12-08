@@ -5,6 +5,11 @@ right), Blender +Y = Roblox -Z (the face looks along +Y), Blender +Z = Roblox +Y
 modelled at its standard size (1.2 x 1.2 x 1.2), centred on the origin: a vertical cylinder of radius R with rounded
 top and bottom edges (fillet F). Util/AvatarBuild scales every piece with the live head.
 
+Measured in Studio 2026-12-08 (raycasts on a precise-collision copy of the default R15 head, MeshPart 123480233606534,
+mesh 1.196 x 1.203 x 1.198): round in plan view, a flat top out to about 0.28 of 0.58, fillet about 0.3, top and bottom
+alike; scaled to this model the real surface lies within 0.007 inside it (the front centre on it), so the sheets with a
+few thousandths of lift and a skirt into the head sit on the real one.
+
 Pure Python (no bpy): tools/faces/face_kit.py turns the point lists into Blender meshes.
 """
 
