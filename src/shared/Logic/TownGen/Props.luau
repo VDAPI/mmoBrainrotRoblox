@@ -363,6 +363,8 @@ local function questBoard(city: any, ground: Ground): Build
 	local bp = Blueprint.new(9090)
 	local y0 = ground(s.x, s.z)
 	local timber = Palette.timber[2]
+	-- 2026-12-08: the whole board is one Blender kit slot (Data/Kit); the lantern's glow stays from the pieces
+	bp:beginProp("prop:questBoard", 0, 0, -0.1, 1, "shell")
 	for _, x in { -3.4, 3.4 } do
 		bp:box(0.6, 7.4, 0.6, x, 3.7, 0, o(timber, "shell", { q = true }))
 	end
@@ -391,6 +393,7 @@ local function questBoard(city: any, ground: Ground): Build
 	end
 	bp:box(0.2, 0.2, 1.6, 3.4, 6.8, -0.9, o(Palette.metal[1]))
 	bp:box(0.7, 0.9, 0.7, 3.4, 6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
+	bp:endKit()
 	bp:light(3.4, 6, -1.6, "#FFB860", 14, 0.7, "lamp")
 	return { name = "QuestBoard", bp = bp, at = { x = s.x, y = y0, z = s.z, rot = s.facing }, tag = "questboard" }
 end

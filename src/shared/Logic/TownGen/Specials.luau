@@ -624,9 +624,11 @@ end
 local ARENA_CLOTH = { "#9A3A2C", "#3E7A45", "#35609E", "#B8963E" } -- class colours (Data/Classes) as cloth
 
 local function brazier(bp: BP, x: number, y: number, z: number, range: number)
+	bp:beginProp("prop:brazierBowl", x, y, z, 1, "detail") -- 2026-12-08: Blender fire bowl (Data/Kit)
 	bp:add("cyl", 1.2, 0.5, 0.5, x, y + 0.6, z, 0, 0, 90, o(Palette.metal[1]))
 	bp:add("cyl", 0.7, 2, 2, x, y + 1.5, z, 0, 0, 90, o(Palette.metal[2]))
 	bp:box(1.2, 0.8, 1.2, x, y + 2.1, z, { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
+	bp:endKit()
 	bp:light(x, y + 3, z, "#FF9A50", range, 1.4, "fire")
 end
 

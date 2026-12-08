@@ -198,6 +198,7 @@ end
 -- Brazier of blue (or other) fire on an iron tripod.
 function Props.brazier(bp: BP, x: number, y: number, z: number, color: string?, lod: any?)
 	local l = lod or "detail"
+	bp:beginProp("prop:brazierTripod", x, y, z, 1, l) -- 2026-12-08: Blender tripod brazier (Data/Kit)
 	for k = 0, 2 do
 		bp:rbox(
 			0.3,
@@ -214,6 +215,7 @@ function Props.brazier(bp: BP, x: number, y: number, z: number, color: string?, 
 	end
 	bp:add("cyl", 1, 2.2, 2.2, x, y + 3.2, z, 0, 0, 90, o(Props.iron, l, { col = false }))
 	Kit.fire(bp, x, y + 3.8, z, 1.3, color or Props.ICEFIRE, l)
+	bp:endKit()
 end
 
 -- Wall torch of blue fire at (x, y, z) facing -Z.

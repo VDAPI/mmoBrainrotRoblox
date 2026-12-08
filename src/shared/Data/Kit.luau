@@ -281,6 +281,11 @@ Kit.slots = {
 	},
 	["prop:graveStele"] = { fit = "height", size = 3, default = { fixed("common_gravestele_01", 0) } },
 	["prop:graveWood"] = { fit = "height", size = 2.6, default = { fixed("common_gravewood_01", 0) } },
+	-- 2026-12-08: the city's quest board (roofed, notes pinned, a lantern on its arm at the front right; front to -Z)
+	-- and the fire bowls: the arena's bowl on a post, Frostpeak's tripod brazier (the flames stay the game's)
+	["prop:questBoard"] = { fit = "height", size = 8.3, default = { fixed("city_questboard_01", 0) } },
+	["prop:brazierBowl"] = { fit = "height", size = 1.9, default = { v("common_brazier_01", 1, 1, 1) } },
+	["prop:brazierTripod"] = { fit = "height", size = 3.7, default = { v("common_brazier_02", 1, 1, 1) } },
 	["prop:tent"] = { fit = "height", size = 4.75, default = { fixed("common_tent_01", 0) } },
 	-- 2026-10-18, the owner's Tripo models: the Old Tree of the Duskwood (bor.md A2, crown over the forest), the Meadows
 	-- gate, the wayside shrine, the goblin totem, Grimrok's throne and the Moss Cave's mushrooms (cave maps: default)
