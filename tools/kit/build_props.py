@@ -78,6 +78,15 @@ PALETTE = {
     'cloth_dark': (0.36, 0.30, 0.22),
     'cloth_patch': (0.48, 0.30, 0.22),
     'steel': (0.62, 0.64, 0.66),
+    'ribbon_red': (0.50, 0.13, 0.18),
+    'ribbon_gold': (0.80, 0.65, 0.37),
+    'linen': (0.95, 0.93, 0.89),
+    'leaf': (0.37, 0.54, 0.29),
+    'flower_pink': (0.91, 0.42, 0.54),
+    'flower_violet': (0.60, 0.48, 0.88),
+    'flower_orange': (0.95, 0.60, 0.23),
+    'bone': (0.85, 0.80, 0.69),
+    'plank_grey': (0.56, 0.53, 0.48),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -1200,7 +1209,139 @@ def build_common_scarecrow_01():
     return b.finish('common_scarecrow_01')
 
 
+def build_city_postmill_01():
+    """Post mill of the town's farmland (TownGen/Outside windmill), without its sails (the game turns them): the
+    crosstrees on the game's stone piers (tops at 1.6), the central post, the weatherboarded body 8 x 10 x 9 from 6 to
+    15 under a shingled gable roof (ridge along Y), the window and the hub plate at the front (-Y), the tail pole and
+    the ladder to the back door (+Y)."""
+    b = Builder(105)
+    rng = b.rng
+    b.tube([Vector((0, 0, 0)), Vector((0, 0, 8))], [0.8, 0.75], 'post', segs=10, cap_key='wood_cut')
+    for d in ((1, 1), (-1, 1)):
+        rot = Matrix.Rotation(math.atan2(d[1], d[0]), 3, 'Z')
+        b.box(Vector((0, 0, 1.75)), (8.9, 0.55, 0.4), 'post', rot=rot, bevel=0.05)
+    for cx, cy in ((-3, -3), (3, -3), (3, 3), (-3, 3)):
+        b.tube([Vector((cx, cy, 1.9)), Vector((cx * 0.12, cy * 0.12, 5.6))], [0.28, 0.26], 'post', segs=6)
+    # body: corner posts, a sill and a plate, weatherboards in rows on all four walls
+    for cx, cy in ((-4, -5), (4, -5), (4, 5), (-4, 5)):
+        b.box(Vector((cx, cy, 10.5)), (0.5, 0.5, 9.2), 'post', bevel=0.05)
+    for z in (6.1, 14.9):
+        for sy in (-1, 1):
+            b.box(Vector((0, sy * 5, z)), (8.4, 0.45, 0.3), 'post', bevel=0.04)
+        for sx in (-1, 1):
+            b.box(Vector((sx * 4, 0, z)), (0.45, 10.4, 0.3), 'post', bevel=0.04)
+    rows = 14
+    for i in range(rows):
+        z = 6.3 + i * 0.6 + 0.3
+        key = rng.choice(['plank_grey', 'plank_grey', 'plank_grey', 'deck'])
+        tilt = 0.08
+        for sy in (-1, 1):
+            b.box(Vector((0, sy * 4.9, z)), (7.6, 0.14, 0.66), key, rot=Matrix.Rotation(sy * tilt, 3, 'X'), bevel=0.02)
+        for sx in (-1, 1):
+            b.box(Vector((sx * 3.9, 0, z)), (0.14, 9.6, 0.66), key, rot=Matrix.Rotation(-sx * tilt, 3, 'Y'), bevel=0.02)
+    # front: the window, the hub plate the game's axle goes through; back: the door at the ladder's top
+    b.box(Vector((2.2, -5.05, 13)), (1.5, 0.2, 1.7), 'post', bevel=0.04)
+    b.box(Vector((2.2, -5.12, 13)), (1.2, 0.08, 1.4), 'iron', bevel=0.0)
+    b.box(Vector((2.2, -5.18, 13)), (0.1, 0.06, 1.4), 'post', bevel=0.0)
+    b.box(Vector((0, -5.1, 14.5)), (1.6, 0.25, 1.6), 'post', bevel=0.06)
+    b.box(Vector((0, 5.05, 7.4)), (2.0, 0.2, 2.4), 'plank_dark', bevel=0.03)
+    for z in (6.7, 8.1):
+        b.box(Vector((0, 5.18, z)), (2.1, 0.08, 0.16), 'iron', bevel=0.0)
+    # gables (boards between the plate and the roof) and the roof: shingle rows on both slopes, a ridge
+    pitch = math.radians(48)
+    rise = 4 * math.tan(pitch)
+    for i in range(int(rise / 0.6) + 1):
+        z = 15.3 + i * 0.6
+        w = 8 * max(0.0, 1 - (z - 15) / rise)
+        if w < 0.3:
+            break
+        for sy in (-1, 1):
+            b.box(Vector((0, sy * 4.9, z)), (w, 0.14, 0.66), 'plank_grey', rot=Matrix.Rotation(sy * 0.08, 3, 'X'),
+                  bevel=0.02)
+    run = (4 + 0.6) / math.cos(pitch)
+    n = 11
+    for sx in (-1, 1):
+        rot = Matrix.Rotation(sx * pitch, 3, 'Y')
+        for row in range(n):
+            d = run * (row + 0.5) / n
+            c = Vector((sx * d * math.cos(pitch), 0, 15 + rise - d * math.sin(pitch) + 0.28))
+            b.box(c, (run / n + 0.12, 11.2 - (row % 2) * 0.04, 0.12), 'shingle' if row % 4 else 'shingle_ridge', rot=rot,
+                  bevel=0.03)
+    b.box(Vector((0, 0, 15 + rise + 0.3)), (0.5, 11.4, 0.4), 'shingle_ridge', bevel=0.08)
+    # tail pole to the ground behind, the ladder beside it
+    b.tube([Vector((0, 5, 7)), Vector((0, 15, 0.6))], [0.35, 0.3], 'post', segs=8)
+    for sx in (-1, 1):
+        b.tube([Vector((sx * 1.1, 5.2, 6)), Vector((sx * 1.1, 12, 0.2))], [0.15, 0.15], 'plank', segs=6)
+    for k in range(1, 7):
+        t = k / 7
+        b.box(Vector((0, 5.2 + 6.8 * t, 6 + (0.2 - 6) * t)), (2.3, 0.4, 0.18), 'plank', bevel=0.03)
+    return b.finish('city_postmill_01')
+
+
+def antler(b, side):
+    """One antler from the skull, out and up, with three tines (side: -1 / +1 along X)."""
+    pts = [Vector((side * 0.18, -0.25, 0.55)), Vector((side * 0.65, -0.32, 0.95)), Vector((side * 1.1, -0.3, 1.45)),
+           Vector((side * 1.3, -0.25, 2.05))]
+    b.tube(pts, [0.1, 0.085, 0.07, 0.045], 'bone', segs=6)
+    for base, tip in ((1, Vector((side * 0.5, -0.45, 1.6))), (2, Vector((side * 0.9, -0.42, 2.15))),
+                      (2, Vector((side * 1.55, -0.38, 1.85)))):
+        b.tube([pts[base], tip], [0.065, 0.03], 'bone', segs=5)
+
+
+def build_common_antlers_01():
+    """A pair of antlers on a carved plaque (TownGen/ClassHalls hunter lodge, over the doors): the plaque against
+    the wall (+Y), the antlers 2.25 tall toward -Y; scaled with the game's size."""
+    b = Builder(107)
+    b.box(Vector((0, 0.08, 0.45)), (0.72, 0.16, 0.9), 'plank_dark', bevel=0.08)
+    b.box(Vector((0, -0.02, 0.45)), (0.56, 0.08, 0.74), 'plank', bevel=0.05)
+    # the skull stub with its nose down
+    b.blob(Vector((0, -0.18, 0.55)), Vector((0.2, 0.17, 0.24)), 'bone', segs=10, rings=5, wobble=0.05, seed=2.0,
+           flat_bottom=False)
+    b.tube([Vector((0, -0.25, 0.45)), Vector((0, -0.34, 0.18))], [0.13, 0.08], 'bone', segs=8)
+    for side in (-1, 1):
+        antler(b, side)
+    return b.finish('common_antlers_01')
+
+
+def build_city_maypole_01():
+    """Spring maypole of the town (TownGen/Spring): a 16-stud pole under a ball, a green wreath with 12 flowers
+    at 15, eight ribbons in the town's colours down to pegs 7 out; 16.75 tall, 14.3 across."""
+    b = Builder(109)
+    rng = b.rng
+    b.tube([Vector((0, 0, 0)), Vector((0, 0, 16))], [0.38, 0.3], 'plank', segs=10)
+    b.blob(Vector((0, 0, 16.3)), Vector((0.45, 0.45, 0.45)), 'ribbon_gold', segs=10, rings=5, wobble=0.0,
+           flat_bottom=False)
+    wreath = [Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, 15)) for a in [2 * math.pi * i / 20 for i in range(21)]]
+    b.tube(wreath, [0.32] * 21, 'leaf', segs=7, wobble=0.25, cap_start=False, cap_end=False, seed=3.0)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        b.tube([Vector((0, 0, 15.4)), Vector((math.cos(a) * 1.55, math.sin(a) * 1.55, 15.05))], [0.06, 0.06], 'plank',
+               segs=4)
+    flowers = ['target_gold', 'flower_pink', 'linen', 'flower_violet', 'flower_orange']
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        c = Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, 15.28))
+        b.blob(c, Vector((0.26, 0.26, 0.2)), flowers[k % 5], segs=7, rings=3, wobble=0.25, seed=k * 1.7)
+    colours = ['ribbon_red', 'ribbon_gold', 'linen', 'leaf']
+    for k in range(8):
+        a = (k + 0.5) / 8 * 2 * math.pi
+        u = Vector((math.cos(a), math.sin(a), 0))
+        top = u * 1.4 + Vector((0, 0, 14.6))
+        end = u * 7 + Vector((0, 0, 0.6))
+        mid = (top + end) / 2 + Vector((0, 0, -0.9))
+        pts = [top, (top + mid) / 2 + Vector((0, 0, -0.15)), mid, (mid + end) / 2 + Vector((0, 0, -0.1)), end]
+        side = Vector((-u.y, u.x, 0)) * 0.17
+        key = colours[k % 4]
+        for p0, p1 in zip(pts, pts[1:]):
+            b.card([p0 - side, p0 + side, p1 + side, p1 - side], key)
+        b.box(u * 7 + Vector((0, 0, 0.3)), (0.3, 0.3, 0.6), 'post', bevel=0.04)
+    return b.finish('city_maypole_01')
+
+
 BUILDERS = {
+    'city_postmill_01': build_city_postmill_01,
+    'common_antlers_01': build_common_antlers_01,
+    'city_maypole_01': build_city_maypole_01,
     'common_dummy_01': build_common_dummy_01,
     'common_weaponrack_01': build_common_weaponrack_01,
     'common_scarecrow_01': build_common_scarecrow_01,

@@ -75,10 +75,17 @@ local function windmill(w: any, ground: Ground): Build
 	local y0 = ground(w.x, w.z)
 	local stone = Palette.rubble[1]
 	local planks = Palette.greyPlanks[2]
-	for _, c in { { -3, -3 }, { 3, -3 }, { 3, 3 }, { -3, 3 } } do
+	local piers = { { -3, -3 }, { 3, -3 }, { 3, 3 }, { -3, 3 } }
+	local pierGy = {}
+	for i, c in piers do
 		local gy = ground(toWorld(w.x, w.z, w.rot, c[1], c[2])) - y0
+		pierGy[i] = gy
 		bp:box(1.8, 1.6 + math.max(0, -gy) + 2, 1.8, c[1], gy + 0.8 - 1, c[2], s(stone))
-		bp:beam(c[1], gy + 1.6, c[2], 0, 5.5, 0, 0.6, s(Palette.timber[1]))
+	end
+	-- 2026-12-08: Blender post mill (Data/Kit) on the stone piers, its sails stay the game's (TownFxController turns them)
+	bp:beginProp("prop:postMill", 0, 0, 4.83, 1, "shell")
+	for i, c in piers do
+		bp:beam(c[1], pierGy[i] + 1.6, c[2], 0, 5.5, 0, 0.6, s(Palette.timber[1]))
 	end
 	bp:add("cyl", 8, 1.6, 1.6, 0, 4, 0, 0, 0, 90, s(Palette.timber[1]))
 	-- body
@@ -113,6 +120,17 @@ local function windmill(w: any, ground: Ground): Build
 		timber = nil,
 	})
 	bp:box(1.2, 1.4, 0.2, 2.2, 13, -5.1, s(Palette.glass, "detail"))
+	-- tail pole and ladder at the back
+	local tailGy = ground(toWorld(w.x, w.z, w.rot, 0, 15)) - y0
+	bp:beam(0, 7, 5, 0, tailGy + 0.6, 15, 0.7, s(Palette.timber[1]))
+	for _, side in { -1, 1 } do
+		bp:beam(side * 1.1, 6, 5.2, side * 1.1, tailGy + 0.2, 12, 0.3, s(Palette.timber[2], "detail"))
+	end
+	for k = 1, 6 do
+		local t = k / 7
+		bp:box(2.2, 0.2, 0.4, 0, 6 + (tailGy + 0.2 - 6) * t, 5.2 + 6.8 * t, s(Palette.timber[2], "fine"))
+	end
+	bp:endKit()
 	-- sails
 	local hub = { x = 0, y = 14.5, z = -6.4 }
 	bp:add(
@@ -160,16 +178,6 @@ local function windmill(w: any, ground: Ground): Build
 			)
 		end
 		bp:pop()
-	end
-	-- tail pole and ladder at the back
-	local tailGy = ground(toWorld(w.x, w.z, w.rot, 0, 15)) - y0
-	bp:beam(0, 7, 5, 0, tailGy + 0.6, 15, 0.7, s(Palette.timber[1]))
-	for _, side in { -1, 1 } do
-		bp:beam(side * 1.1, 6, 5.2, side * 1.1, tailGy + 0.2, 12, 0.3, s(Palette.timber[2], "detail"))
-	end
-	for k = 1, 6 do
-		local t = k / 7
-		bp:box(2.2, 0.2, 0.4, 0, 6 + (tailGy + 0.2 - 6) * t, 5.2 + 6.8 * t, s(Palette.timber[2], "fine"))
 	end
 	return { name = "Windmill", bp = bp, at = { x = w.x, y = y0, z = w.z, rot = w.rot }, tag = "outside" }
 end

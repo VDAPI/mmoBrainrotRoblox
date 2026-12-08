@@ -16018,3 +16018,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: plac ćwiczeń i ogrody z Blendera
 - `Data/Kit` (`prop:dummy`, `prop:weaponRack`, `prop:scarecrow`), `TownGen/Gardens` (trainingYard, vegetables), `tools/kit/build_props.py` (`straw_bundle`, 3 modele). Pliki: `Downloads\do_wgrania\DO_IMPORTU_8`, `INSTRUKCJA_8.txt`.
+
+## 2026-12-08: wiatrak, poroża i gaik majowy z Blendera
+- `Data/Kit` (`prop:postMill`, `prop:antlers`, `prop:maypole`), `TownGen/Outside` (windmill: filary osobno, kozły w slocie, dyszel przed śmigłami), `TownGen/ClassHalls` (antlers), `TownGen/Spring` (maypole), `tests/kit.spec.luau` (sloty wiosny), `tools/kit/build_props.py` (3 modele, paleta: wstążki, kwiaty, kość). Pliki: `Downloads\do_wgrania\DO_IMPORTU_9`, `INSTRUKCJA_9.txt`.

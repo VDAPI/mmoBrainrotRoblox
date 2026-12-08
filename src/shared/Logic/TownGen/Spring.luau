@@ -249,6 +249,7 @@ local function maypole(ground: Ground, out: { Build })
 	local px, pz = Spring.MAYPOLE.x, Spring.MAYPOLE.z
 	local y0 = ground(px, pz)
 	local bp = Blueprint.new(10502)
+	bp:beginProp("prop:maypole", 0, 0, 0, 1, "detail") -- 2026-12-08: Blender maypole (Data/Kit)
 	local wood = { c = "#B89A6A", m = "Wood", lod = "detail" :: Blueprint.Lod, col = false, q = false }
 	bp:add("cyl", Spring.POLE, 0.7, 0.7, 0, Spring.POLE / 2, 0, 0, 0, 90, wood)
 	bp:add("ball", 0.9, 0.9, 0.9, 0, Spring.POLE + 0.3, 0, 0, 0, 0, wood)
@@ -277,6 +278,7 @@ local function maypole(ground: Ground, out: { Build })
 		)
 		bp:add("box", 0.3, 0.6, 0.3, rx, gy + 0.3, rz, 0, 0, 0, wood)
 	end
+	bp:endKit()
 	table.insert(out, { name = "Spring_Maypole", bp = bp, at = { x = px, y = y0, z = pz, rot = 0 }, tag = "spring" })
 end
 

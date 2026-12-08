@@ -274,6 +274,11 @@ Kit.slots = {
 	["prop:dummy"] = { fit = "height", size = 5.95, default = { fixed("common_dummy_01", 0) } },
 	["prop:weaponRack"] = { fit = "height", size = 5.14, default = { fixed("common_weaponrack_01", 0) } },
 	["prop:scarecrow"] = { fit = "height", size = 5.9, default = { fixed("common_scarecrow_01", 0) } },
+	-- 2026-12-08: the farmland's post mill (TownGen/Outside, sails kept from the game), the hunters' antlers
+	-- (TownGen/ClassHalls, scaled with the pair) and the spring maypole (TownGen/Spring)
+	["prop:postMill"] = { fit = "height", size = 19.94, default = { fixed("city_postmill_01", 0) } },
+	["prop:antlers"] = { fit = "height", size = 2.25, default = { fixed("common_antlers_01", 0) } },
+	["prop:maypole"] = { fit = "height", size = 16.75, default = { fixed("city_maypole_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,

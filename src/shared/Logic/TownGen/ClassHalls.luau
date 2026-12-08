@@ -53,6 +53,7 @@ end
 local function antlers(bp: BP, x: number, y: number, zf: number, s: number, lod: Blueprint.Lod)
 	local bone = { c = BONE, m = "SmoothPlastic", lod = lod }
 	local z = zf - 0.5
+	bp:beginProp("prop:antlers", x, y - 0.45 * s, z, s, lod) -- 2026-12-08: Blender antlers (Data/Kit)
 	bp:box(0.7 * s, 0.9 * s, 0.4, x, y, z, { c = "#5A4634", m = "Wood", lod = lod })
 	for _, side in { -1, 1 } do
 		local ax, ay = x + side * 0.25 * s, y + 0.3 * s
@@ -62,6 +63,7 @@ local function antlers(bp: BP, x: number, y: number, zf: number, s: number, lod:
 		bp:beam(x + side * 0.7 * s, y + 0.7 * s, z - 0.15, x + side * 0.55 * s, y + 1.5 * s, z - 0.15, 0.16 * s, bone)
 		bp:beam(bx, by, z - 0.15, bx + side * 0.15 * s, by + 0.6 * s, z - 0.15, 0.16 * s, bone)
 	end
+	bp:endKit()
 end
 
 -- Drying rack along local Z (two posts, a top bar) with hides hanging from it, slightly tilted.

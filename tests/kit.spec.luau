@@ -5,6 +5,7 @@ local Blueprint = require("../src/shared/Logic/TownGen/Blueprint")
 local Kit = require("../src/shared/Data/Kit")
 local KitPick = require("../src/shared/Logic/KitPick")
 local Maps = require("../src/shared/Data/Maps")
+local Spring = require("../src/shared/Logic/TownGen/Spring")
 local Test = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGen = require("../src/shared/Logic/TownGen")
@@ -21,6 +22,12 @@ end
 -- Every slot key the generators draw (W02 inventory; W12 the city), collected once.
 local generated: { [string]: number } = {}
 for _, b in TownGen.all(Town.city, TownTerrain.heightAt) do
+	for _, slot in (b.bp :: any).kits do
+		generated[slot.key] = (generated[slot.key] or 0) + 1
+	end
+end
+-- 2026-12-08: the spring dressing (the maypole) is built apart from TownGen.all
+for _, b in Spring.all(Town.city, TownTerrain.heightAt, false) do
 	for _, slot in (b.bp :: any).kits do
 		generated[slot.key] = (generated[slot.key] or 0) + 1
 	end
