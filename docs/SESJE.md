@@ -16046,3 +16046,4 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: serwer padał przy starcie (timeout skryptu)
 - `World/Layouts/meadows.luau`, `World/Layouts/city.luau`, `World/TownTerrainWriter.luau`: budowa terenu i powłok pauzuje przez `ctx.pace`.
+- `World/WorldBuilder.luau`: `longestRun` (najdłuższy odcinek budowy bez pauzy i jego mapa) w logu po starcie, ostrzeżenie powyżej 2 s; pauza także po `MeadowsGen.all` i `TownGen.all`.

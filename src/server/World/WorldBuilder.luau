@@ -40,10 +40,15 @@ WorldBuilder.partCounts = {} :: { [string]: number } -- parts per built map (/pe
 WorldBuilder.late = {} :: { string } -- S45: maps waiting for the background build, in build order
 WorldBuilder.lateSeconds = {} :: { [string]: number } -- S45: wall-clock seconds of each background build
 WorldBuilder.MapBuilt = Signal.new() -- S45: (mapId) after a background build or a rebuild
+-- 2026-12-08: the longest stretch a paced build ran without a pause, and the map it was in. Logged after the startup
+-- build; a live server kills the script past its limit (about 10 s there, often twice as slow as Studio).
+WorldBuilder.longestRun = { seconds = 0, map = "" }
 
 -- Work slice of a background build before it yields a frame.
 local SLICE = 0.010
 local STARTUP_SLICE = 0.25 -- the startup build may hog the server longer per frame: nobody is playing yet
+local LONG_RUN = 2 -- seconds without a pause that earn a warning in the log (a live server is about twice as slow)
+local building = "" -- the map being built (for longestRun)
 
 local function layoutModule(mapId: string): ModuleScript?
 	local folder = script.Parent:FindFirstChild("Layouts")
@@ -153,6 +158,7 @@ local function buildMap(map: Maps.MapDef, root: Instance, nodes: boolean, pace: 
 		return false
 	end
 	local started = os.clock()
+	building = map.id
 	local ctx = Build.new(map, root)
 	ctx.pace = pace
 	local layout = (require :: any)(module) :: (Build.Context) -> ()
@@ -203,7 +209,11 @@ local function pacer(slice: number?): () -> ()
 	local limit = slice or SLICE
 	local last = os.clock()
 	return function()
-		if os.clock() - last >= limit then
+		local run = os.clock() - last
+		if run >= limit then
+			if run > WorldBuilder.longestRun.seconds then
+				WorldBuilder.longestRun = { seconds = run, map = building }
+			end
 			task.wait()
 			last = os.clock()
 		end
@@ -267,6 +277,12 @@ function WorldBuilder.build(mode: string?): Folder
 		os.clock() - started,
 		#WorldBuilder.late
 	)
+	local run = WorldBuilder.longestRun
+	if run.seconds > LONG_RUN then
+		log:warn("longest run without a pause: %.2f s in %s (split that step with ctx.pace)", run.seconds, run.map)
+	else
+		log:info("longest run without a pause: %.2f s in %s", run.seconds, run.map)
+	end
 	return root
 end
 

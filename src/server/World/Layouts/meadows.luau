@@ -152,6 +152,7 @@ return function(ctx: Build.Context)
 		return folder :: Folder
 	end
 	local builds = MeadowsGen.all()
+	pace()
 	local shell = 0
 	local kit = KitAssets.resolver(ctx.map.id) -- W02: asset kit models for trees, rocks and bushes
 	for _, build in builds do

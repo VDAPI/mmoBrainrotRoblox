@@ -101,6 +101,7 @@ return function(ctx: Build.Context)
 		return folder :: Folder
 	end
 	local builds = TownGen.all(city, TownTerrain.heightAt)
+	pace()
 	local parts = 0
 	local kit = KitAssets.resolver(ctx.map.id) -- W12: asset kit models (trees, the mage tower)
 	for _, build in builds do
