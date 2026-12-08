@@ -256,6 +256,10 @@ BodyLooks.irises = table.freeze({
 	face_sharp = 136499423401705,
 } :: { [string]: number })
 
+-- Owner 2026-12-08 review: the light accents laid over every face on a dark skin (art/face/face_light.png, drawn by
+-- tools/faces/make_faces.py on the same anchors as the faces; Data/FaceKit.lightWeight says how much). 0 = none.
+BodyLooks.faceLight = 0
+
 -- Owner 2026-12-08: where each block face draws its features, as a vertical shift in studs (head of 1.2, + up) from
 -- the place the face kit was modelled for (tools/faces/face_kit.py: eyes 0.09, mouth -0.16, brows 0.21 over the
 -- head's centre): moustaches follow the mouth, the eyepatch and the monocle the eyes, the brows their own line.

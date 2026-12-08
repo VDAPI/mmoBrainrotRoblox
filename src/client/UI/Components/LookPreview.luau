@@ -4,7 +4,8 @@
 -- procedural look of Logic/CharacterLook.resolve for the given class, face / skin / hair, outfit, dye and mode.
 -- Catalog pieces show their procedural garment here (a description can only be applied on the server).
 -- W10: dragging (mouse or finger) turns the figure, it turns slowly by itself after a pause; `Focus` = "face" brings the
--- camera to the head (the creator's Face and Paint tabs); warm key light over a cool fill.
+-- camera to the head (the creator's Face and Paint tabs; owner 2026-12-08: there it sways about the front instead of
+-- turning round); warm key light over a cool fill.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -38,6 +39,10 @@ local ORBIT = 11
 local FACE_ORBIT = 3.6 -- W10: the camera close on the head
 local DRAG = 0.012 -- radians per pixel dragged
 local IDLE = 3 -- seconds after a drag before the figure turns by itself
+-- owner 2026-12-08: close on the face the figure no longer turns round by itself (the creator showed the back of the
+-- head while the face and the eye colour were picked): it comes back to the front and sways this far either side
+local SWAY = math.rad(28)
+local SWAY_RATE = 0.5 -- radians of the sway's phase per second (one sway in about 12 s)
 
 local function LookPreview(scope: Scope, props: Props): Instance
 	local viewport = scope:New("ViewportFrame")({
@@ -97,6 +102,7 @@ local function LookPreview(scope: Scope, props: Props): Instance
 	local lastX = 0
 	local idle = IDLE
 	local zoom = 0 -- 0 = whole figure, 1 = the face
+	local sway = 0 -- the sway's phase close on the face
 	table.insert(
 		scope,
 		viewport.InputBegan:Connect(function(input: InputObject)
@@ -138,13 +144,22 @@ local function LookPreview(scope: Scope, props: Props): Instance
 			if not viewport.Visible then
 				return
 			end
+			local want = if Fusion.peek(props.Focus :: any) == "face" then 1 else 0
 			if not dragging then
 				idle += dt
-				if idle > IDLE then
+				if idle > IDLE and want == 1 then
+					-- the nearest front (the figure faces the camera at angle pi), then the sway about it
+					sway += dt * SWAY_RATE
+					local front = math.pi + 2 * math.pi * math.round((angle - math.pi) / (2 * math.pi))
+					local target = front + SWAY * math.sin(sway)
+					angle += (target - angle) * math.min(1, dt * 2.5)
+				elseif idle > IDLE then
 					angle += dt * 0.4
 				end
 			end
-			local want = if Fusion.peek(props.Focus :: any) == "face" then 1 else 0
+			if want == 0 or dragging then
+				sway = 0
+			end
 			zoom += (want - zoom) * math.min(1, dt * 6)
 			local head = figure:FindFirstChild("Head")
 			local headY = if head and head:IsA("BasePart") then head.Position.Y else 1.6

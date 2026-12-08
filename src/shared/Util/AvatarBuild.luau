@@ -806,7 +806,8 @@ local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 		decal.Texture = `rbxassetid://{image}`
 		decal.ZIndex = FaceKit.Z_FACE
 		decal.Parent = sheet
-		-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through)
+		-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through), the light
+		-- accents of a dark skin over it
 		local iris = BodyLooks.irises[face.id]
 		if iris and iris ~= 0 then
 			local under = Instance.new("Decal")
@@ -816,6 +817,16 @@ local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 			under.Color3 = Color3.fromHex(face.eyes)
 			under.ZIndex = FaceKit.Z_IRIS
 			under.Parent = sheet
+		end
+		local weight = FaceKit.lightWeight(head.Color.R, head.Color.G, head.Color.B)
+		if BodyLooks.faceLight ~= 0 and weight > 0 then
+			local over = Instance.new("Decal")
+			over.Name = "FaceLight"
+			over.Face = Enum.NormalId.Front
+			over.Texture = `rbxassetid://{BodyLooks.faceLight}`
+			over.Transparency = 1 - weight
+			over.ZIndex = FaceKit.Z_LIGHT
+			over.Parent = sheet
 		end
 	end
 end
@@ -1059,11 +1070,17 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 		head.TextureID = ""
 	end
 	decalOn(mask, head, "face", image, FaceKit.Z_FACE)
-	-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through)
+	-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through), the light accents of
+	-- a dark skin over it
 	local iris = BodyLooks.irises[face.id]
 	if iris and iris ~= 0 then
 		local decal = decalOn(mask, head, "Iris", iris, FaceKit.Z_IRIS)
 		decal.Color3 = Color3.fromHex(face.eyes)
+	end
+	local weight = FaceKit.lightWeight(head.Color.R, head.Color.G, head.Color.B)
+	if BodyLooks.faceLight ~= 0 and weight > 0 then
+		local decal = decalOn(mask, head, "FaceLight", BodyLooks.faceLight, FaceKit.Z_LIGHT)
+		decal.Transparency = 1 - weight
 	end
 	local paint = BodyLooks.paints[face.paint]
 	if paint and paint ~= 0 then

@@ -162,6 +162,29 @@ describe("Face kit (owner 2026-12-08)", function()
 			expect(`{id} {ClassLooks.faceById[id] ~= nil}`).toBe(`{id} true`)
 		end
 		expect(FaceKit.Z_PAINT < FaceKit.Z_IRIS and FaceKit.Z_IRIS < FaceKit.Z_FACE).toBe(true)
+		expect(FaceKit.Z_FACE < FaceKit.Z_LIGHT).toBe(true)
+		expect(fs.isFile("art/face/face_light.png")).toBe(true)
+	end)
+
+	it("lays the light accents over dark skins only, more the darker (owner 2026-12-08 review)", function()
+		local function weight(hex: string): number
+			local function channel(at: number): number
+				return (tonumber(string.sub(hex, at, at + 1), 16) or 0) / 255
+			end
+			return FaceKit.lightWeight(channel(2), channel(4), channel(6))
+		end
+		-- the light natural tones wear none, the darkest all of it, the tones between some
+		expect(weight("#F6DCC6")).toBe(0)
+		expect(weight("#D6A57C")).toBe(0)
+		expect(weight("#2C1A12")).toBe(1)
+		expect(weight("#3E2519")).toBe(1)
+		local mid = weight("#8C5A3B")
+		expect(mid > 0 and mid < 1).toBe(true)
+		expect(weight("#553323") > mid).toBe(true)
+		for _, skin in ClassLooks.SKINS do
+			local w = weight(skin.color)
+			expect(`{skin.id} {w >= 0 and w <= 1}`).toBe(`{skin.id} true`)
+		end
 	end)
 
 	it("offers natural eye colours, brown by default, and NPCs pick theirs from them", function()

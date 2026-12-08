@@ -284,67 +284,6 @@ def freckles(L, a, seed=7):
     L.paint(m, FRECKLE, a, blur=0.0015)
 
 
-def stubble(L, a, seed=11):
-    """A beard's shadow: the upper lip, round the mouth and under a line from the mouth's corners up to the sideburns."""
-    rnd = random.Random(seed)
-
-    def inside(x, z):
-        ax = abs(x)
-        if ax > 0.47 or z < -0.55:
-            return False
-        if ax < 0.085 and abs(z - fk.MOUTH_Z) < 0.02:
-            return False  # the lips
-        if ax < 0.11 and -0.15 < z < -0.072:
-            return True  # the upper lip
-        cheek = -0.17 + 0.24 * (max(0.0, ax - 0.12) / 0.35) ** 1.25
-        return z < cheek
-
-    m = blank()
-    d = ImageDraw.Draw(m)
-    n = 0
-    while n < 3400:
-        x = rnd.uniform(-0.47, 0.47)
-        z = rnd.uniform(-0.55, 0.06)
-        if not inside(x, z):
-            continue
-        n += 1
-        r = FACE.r(rnd.uniform(0.0012, 0.0024))
-        px, py = FACE.px(x, z)
-        d.ellipse((px - r, py - r, px + r, py + r), fill=rnd.randint(110, 255))
-    fade = fade_mask(inside)
-    L.paint(ImageChops.multiply(m, fade), SHADOW, a, blur=0.0006)
-    tone = blank()
-    td = ImageDraw.Draw(tone)
-    step = 0.01
-    z = -0.55
-    while z < 0.06:
-        x = -0.47
-        while x < 0.47:
-            if inside(x, z):
-                px, py = FACE.px(x, z)
-                rr = FACE.r(step * 0.75)
-                td.ellipse((px - rr, py - rr, px + rr, py + rr), fill=255)
-            x += step
-        z += step
-    L.paint(ImageChops.multiply(tone, fade), SHADOW, a * 0.28, blur=0.02)
-
-
-def fade_mask(inside, soft=0.06, step=0.004):
-    """1 deep inside the region, fading to 0 over `soft` studs towards its edge and towards the mask's sides."""
-    import numpy as np
-
-    n = int(round(2 * fk.FACE_HALF / step))
-    xs = np.linspace(fk.FACE_HALF, -fk.FACE_HALF, n)  # the image's u runs from the viewer's right (x = +HALF)
-    zs = np.linspace(fk.FACE_HALF, -fk.FACE_HALF, n)
-    grid = np.array([[1.0 if inside(x, z) else 0.0 for x in xs] for z in zs], dtype=np.float32)
-    img = Image.fromarray((grid * 255).astype(np.uint8), "L").resize((W, H), Image.BILINEAR)
-    img = img.filter(ImageFilter.GaussianBlur(FACE.r(soft) * 0.5))
-    # towards the sides the head turns away: thin out from |x| 0.36 to 0.47
-    side = np.clip((0.47 - np.abs(np.linspace(fk.FACE_HALF, -fk.FACE_HALF, W))) / 0.11, 0, 1).astype(np.float32)
-    side_img = Image.fromarray((np.tile(side, (H, 1)) * 255).astype(np.uint8), "L")
-    return ImageChops.multiply(img, side_img)
-
-
 # ---------------------------------------------------------------------------------------------------------------
 # the eight faces (Data/ClassLooks.FACES ids; their names in Localization stay)
 
@@ -379,11 +318,13 @@ FACES = {
         nose=dict(crook=0.32, wide=0.05),
         extra=lambda L: (smile_lines(L, 0.14, 0.005), frown_lines(L, 0.16)),
     ),
-    # bearded: a shadow of stubble on the jaw and the upper lip (the beards of the face kit go over it)
+    # bearded ("Robin's face"; owner 2026-12-08 review: the drawn stubble read as a pasted box on the mask, and the
+    # beards are their own choice): open and friendly, a broad nose, a full mouth with a smile, laugh lines
     "face_bearded": dict(
-        eye=dict(BASE_EYE, top=0.052, lash=0.0122),
-        mouth=dict(smile=0.002, w=0.072),
-        extra=lambda L: stubble(L, 0.5),
+        eye=dict(BASE_EYE, top=0.054, lash=0.0118, crows=0.14),
+        mouth=dict(smile=0.012, w=0.078, lip=0.2, thick=0.006),
+        nose=dict(wide=0.055, line=0.46),
+        extra=lambda L: smile_lines(L, 0.11, 0.008),
     ),
     # freckled: bright open eyes, freckles over the nose and the cheeks, a smile
     "face_freckled": dict(
@@ -400,6 +341,38 @@ FACES = {
         extra=lambda L: cheekbones(L, 0.22),
     ),
 }
+
+
+# Owner 2026-12-08 review: on the darkest skins the drawn lines sink into the skin (the nose, the mouth). One image of
+# light accents for every face (the features sit on the kit's anchors in all eight): the lower lip and the top of it,
+# the nose's tip and bridge, the brow bones, the cheekbones and the chin. The game lays it over the face, the more the
+# darker the skin (Data/FaceKit.lightWeight), and not at all on the light ones.
+GLOW = (255, 236, 222)
+
+
+def light_layer():
+    L = Layers()
+    z0 = fk.MOUTH_Z
+    # the lower lip's highlight and the light on the lip's top edge under the mouth line
+    L.paint(ellipse(0, z0 - 0.021, 0.034, 0.0075), GLOW, 0.55, blur=0.006)
+    L.paint(line([(-0.05, z0 - 0.0085), (0, z0 - 0.0095), (0.05, z0 - 0.0085)], [0.0016, 0.0022, 0.0016]), GLOW,
+            0.35, blur=0.0015)
+    # the cupid's bow catching light over the mouth
+    L.paint(line([(-0.035, z0 + 0.019), (0, z0 + 0.015), (0.035, z0 + 0.019)], [0.0015, 0.002, 0.0015]), GLOW, 0.22,
+            blur=0.002)
+    # the nose: its tip, the bridge on the lit side (the shade is on the other), the rims of the wings
+    tip = -0.05
+    L.paint(ellipse(0.004, tip + 0.014, 0.017, 0.012), GLOW, 0.5, blur=0.008)
+    L.paint(line([(0.026, 0.07), (0.03, 0.02), (0.022, tip + 0.03)], [0.006, 0.008, 0.006]), GLOW, 0.3, blur=0.012)
+    for side in (-1, 1):
+        L.paint(line([(side * 0.05, tip + 0.016), (side * 0.04, tip + 0.026)], [0.002, 0.0015]), GLOW, 0.3,
+                blur=0.002)
+    # the brow bones under the brows, the cheekbones, the chin
+    for side in (-1, 1):
+        L.paint(ellipse(side * 0.2, 0.19, 0.07, 0.018), GLOW, 0.1, blur=0.02)
+        L.paint(ellipse(side * 0.27, -0.02, 0.06, 0.03), GLOW, 0.07, blur=0.03)
+    L.paint(ellipse(0, -0.29, 0.045, 0.02), GLOW, 0.08, blur=0.02)
+    return L
 
 
 def build(spec):
@@ -431,6 +404,7 @@ def save_all():
         open_face.save(os.path.join(OUT, f"{fid}.png"))
         iris_img.save(os.path.join(OUT, f"iris_{fid.removeprefix('face_')}.png"))
         made[fid] = (open_face, iris_img)
+    finish(light_layer().img).save(os.path.join(OUT, "face_light.png"))
     return made
 
 
