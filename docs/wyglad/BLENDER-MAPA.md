@@ -19,6 +19,7 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `common_tent_01` | namioty obozu bandytów (Łąki) | wysokość | kalenica 4,75, długość 8,6, szerokość ok. 7 | kalenica wzdłuż **X**, wejście z boku ±X; linki z kołkami do ±6,5 na X |
 | `common_fencerail_01`, `common_fencepicket_01`, `common_fencewattle_01` | płoty (wieś, ogrody, pastwiska) | wysokość | 3,8 (słupek 1 w ziemi + 2,8 nad ziemią) | przęsło wzdłuż **X**, słupek na końcu −X (środek −2,5), żerdzie do +2,7; rozciągane do przęsła 4–8 |
 | `common_fencepost_01` | ostatni słupek płotu | wysokość | 3,8 | sam słupek |
+| `common_gravestone_01`, `_02`, `common_gravestele_01`, `common_gravewood_01` | groby na cmentarzu miasta | wysokość | 3 (drewniany 2,6) | znak na tylnym końcu (**+Y** w Blenderze = −Z w grze), kopczyk ziemi do −Y; środek bryły 1,25 przed kamieniem |
 | `city_wall_01` | odcinek muru miasta | wysokość | od ziemi do blanków (mur 16 + blanki), grubość 6 | mur wzdłuż **X**, zewnętrzna strona do **−Z**; rozciągany 0,6–1,6× na długość odcinka |
 | `city_tower_01` | okrągła wieża muru | wysokość | Ø 15, ok. 6 wyżej niż mur | symetryczna |
 | `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry |

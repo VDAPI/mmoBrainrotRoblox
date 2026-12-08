@@ -463,6 +463,16 @@ local function cemetery(city: any, ground: Ground): Build
 			local tilt, lean = rng:float(-6, 6), rng:float(-4, 4)
 			local stone = { c = bp:jitter("#8A857C", 0.1), m = if rng:chance(0.5) then "Limestone" else "Slate" }
 			local r = rng:next()
+			-- 2026-12-08: a grave (stone, mound) is one Blender kit slot (Data/Kit), its foot in the middle from the
+			-- stone's back to the mound's end; headstone, stele or wooden marker as the generator rolled it
+			bp:beginProp(
+				if r < 0.45 then "prop:graveStone" elseif r < 0.75 then "prop:graveStele" else "prop:graveWood",
+				x,
+				gy,
+				z + 1.25,
+				1,
+				"detail"
+			)
 			if r < 0.45 then
 				bp:rbox(1.6, 2.2, 0.45, x, gy + 1.1, z, lean, 0, tilt, o(stone))
 				bp:add("cyl", 0.45, 1.6, 1.6, x, gy + 2.2, z, lean, 90, tilt, o(stone, "fine"))
@@ -475,6 +485,7 @@ local function cemetery(city: any, ground: Ground): Build
 				bp:rbox(1.5, 0.3, 0.3, x, gy + 1.9, z, lean, 0, tilt, o(wood))
 			end
 			bp:box(1.6, 0.35, 2.8, x, gy + 0.1, z + 1.8, { c = "#4E4234", m = "Ground", lod = "fine" })
+			bp:endKit()
 		end
 	end
 	-- crypt at the vertex farthest from the gate
