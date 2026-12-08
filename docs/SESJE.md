@@ -15987,3 +15987,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - `Blueprint.beginProp` (pola `ry`, `fx` w `KitSlot`), `KitAssets` (stały obrót modelu + `slot.ry`), `BlueprintBuild` (oznaczone kawałki slotu `fx` zostają niewidzialne).
 - `Data/Kit`: `prop:campfire`, `prop:lantern`, `prop:barrel`, `prop:crate`, `prop:tent` (modele `common_*`); wywołania w `MeadowsGen/Kit` (campfire, lantern), `TownGen/Parts` (barrel, crate), `CaveDress/Kit.barrel`, `DuskwoodGen/Props.crate`, `AshenGen/Props.crate`, `MeadowsGen/Camps.tent`.
 - `tools/studio/sort_imports.luau`: `<folder>_<prop>_NN` → `Assets.Kit.<folder>`. Specyfikacja modeli: `docs/wyglad/BLENDER-MAPA.md`.
+
+## 2026-12-08: runo i flora z modeli
+- `Data/Kit`: `under:poppies/wildflowers/mushrooms/toadstools/stump/reedbed/fern/deadfall/thorns/deadBush/snowShrub`, `tree:giantMushroom/deadPalm/iceSpike`, `tree:charredStump` na `desert_stump_01`.
+- `tools/kit/prepare_plants.py` (Quaternius → FBX z teksturą), `tools/kit/build_props.py` (proceduralne rekwizyty), `tools/studio/sort_imports.luau` (`KIT_ALPHA`, nazwy kitu z siatek). Pliki do wgrania: `Downloads\do_wgrania\DO_IMPORTU_3`.
