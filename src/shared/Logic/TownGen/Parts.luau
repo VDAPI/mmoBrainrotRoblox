@@ -443,6 +443,12 @@ function Parts.tree(bp: BP, x: number, y: number, z: number, kind: TreeKind, sca
 end
 
 -- Fence from (ax, az) to (bx, bz) at ground heights ya / yb (current frame). kind: "rail", "wattle", "picket".
+-- 2026-12-08: every span between two posts is its own kit slot (`prop:fence<Kind>`, Data/Kit), turned along the
+-- fence and stretched to the span, its foot a stud under the span's mean ground (the model's posts go that deep, so a
+-- slope does not lift them off the ground); the last post is `prop:fencePost`.
+local FENCE_KEYS: { [string]: string } =
+	{ rail = "prop:fenceRail", wattle = "prop:fenceWattle", picket = "prop:fencePicket" }
+
 function Parts.fence(bp: BP, ax: number, ya: number, az: number, bx: number, yb: number, bz: number, kind: string)
 	local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 	if len < 1 then
@@ -450,19 +456,39 @@ function Parts.fence(bp: BP, ax: number, ya: number, az: number, bx: number, yb:
 	end
 	local wood = Palette.pick(bp.rng, if kind == "wattle" then Palette.planks else Palette.greyPlanks)
 	local posts = math.max(1, math.floor(len / 4))
-	for i = 0, posts do
-		local t = i / posts
-		local y = ya + (yb - ya) * t
-		bp:box(0.4, 3, 0.4, ax + (bx - ax) * t, y + 1.2, az + (bz - az) * t, o(wood))
+	local key = FENCE_KEYS[kind] or FENCE_KEYS.rail
+	local yaw = math.deg(math.atan2(-(bz - az), bx - ax))
+	local function at(t: number): (number, number, number)
+		return ax + (bx - ax) * t, ya + (yb - ya) * t, az + (bz - az) * t
 	end
-	if kind == "wattle" then
-		bp:beam(ax, ya + 1.1, az, bx, yb + 1.1, bz, 0.4, o(wood), 1.8)
-	elseif kind == "picket" then
-		bp:beam(ax, ya + 1, az, bx, yb + 1, bz, 0.25, o(wood))
-		bp:beam(ax, ya + 2, az, bx, yb + 2, bz, 0.25, o(wood))
-	else
-		bp:beam(ax, ya + 1.1, az, bx, yb + 1.1, bz, 0.3, o(wood))
-		bp:beam(ax, ya + 2.3, az, bx, yb + 2.3, bz, 0.3, o(wood))
+	for i = 0, posts do
+		local t0 = i / posts
+		local x0, y0, z0 = at(t0)
+		if i == posts then
+			bp:push(x0, 0, z0, 0, yaw, 0)
+			bp:beginProp("prop:fencePost", 0, y0 - 1, 0, 1, "detail")
+			bp:pop()
+			bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
+			bp:endKit()
+			break
+		end
+		local t1 = (i + 1) / posts
+		local x1, y1, z1 = at(t1)
+		local mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+		bp:push(mx, 0, mz, 0, yaw, 0)
+		bp:beginProp(key, 0, (y0 + y1) / 2 - 1, 0, 1, "detail", len / posts)
+		bp:pop()
+		bp:box(0.4, 3, 0.4, x0, y0 + 1.2, z0, o(wood))
+		if kind == "wattle" then
+			bp:beam(x0, y0 + 1.1, z0, x1, y1 + 1.1, z1, 0.4, o(wood), 1.8)
+		elseif kind == "picket" then
+			bp:beam(x0, y0 + 1, z0, x1, y1 + 1, z1, 0.25, o(wood))
+			bp:beam(x0, y0 + 2, z0, x1, y1 + 2, z1, 0.25, o(wood))
+		else
+			bp:beam(x0, y0 + 1.1, z0, x1, y1 + 1.1, z1, 0.3, o(wood))
+			bp:beam(x0, y0 + 2.3, z0, x1, y1 + 2.3, z1, 0.3, o(wood))
+		end
+		bp:endKit()
 	end
 end
 
