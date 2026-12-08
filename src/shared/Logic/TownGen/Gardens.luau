@@ -127,11 +127,16 @@ local function vegetables(c: Ctx)
 	if #pts > 0 and bp.rng:chance(0.6) then
 		local p = pts[bp.rng:int(1, #pts)]
 		local y = c.gy(p[1], p[2])
+		-- 2026-12-08: Blender scarecrow (Data/Kit), turned by its place (no extra draw)
+		bp:push(p[1], y, p[2], 0, (p[1] * 7 + p[2] * 13) % 360, 0)
+		bp:beginProp("prop:scarecrow", 0, 0, 0, 1, "detail")
+		bp:pop()
 		bp:box(0.3, 5, 0.3, p[1], y + 2.5, p[2], o(Palette.timber[1]))
 		bp:box(3.4, 0.3, 0.3, p[1], y + 3.6, p[2], o(Palette.timber[1]))
 		bp:box(1.4, 2, 0.6, p[1], y + 3.2, p[2], { c = "#6A5A3A", m = "Fabric", lod = "detail" })
 		bp:add("ball", 1, 1, 1, p[1], y + 4.8, p[2], 0, 0, 0, { c = "#C8A85A", m = "Fabric", lod = "detail" })
 		bp:add("cyl", 0.2, 1.8, 1.8, p[1], y + 5.3, p[2], 0, 0, 90, { c = "#4A3A2A", m = "Fabric", lod = "detail" })
+		bp:endKit()
 	end
 	fenceAround(c, "wattle", true)
 end
@@ -360,18 +365,24 @@ local function trainingYard(c: Ctx)
 		if i % 3 == 0 then
 			-- archery target
 			bp:push(x, y, z, 0, rng:float(-20, 20), 0)
+			bp:beginProp("prop:archeryTarget", 0, 0, -0.3, 1, "detail") -- 2026-12-08: Blender target (Data/Kit)
 			bp:beam(0, 0, 0.8, 0, 3.6, 0, 0.3, o(Palette.timber[1]))
 			bp:beam(0, 0, -0.8, 0, 3.6, 0, 0.3, o(Palette.timber[1]))
 			bp:add("cyl", 0.5, 3.4, 3.4, 0, 3.2, -0.3, 0, 90, 0, { c = "#C8B890", m = "Fabric", lod = "detail" })
 			bp:add("cyl", 0.55, 2.2, 2.2, 0, 3.2, -0.32, 0, 90, 0, { c = "#8A2A22", m = "Fabric", lod = "detail" })
 			bp:add("cyl", 0.6, 0.9, 0.9, 0, 3.2, -0.34, 0, 90, 0, { c = "#E0C050", m = "Fabric", lod = "fine" })
+			bp:endKit()
 			bp:pop()
 		else
-			-- straw dummy on a post
+			-- straw dummy on a post; 2026-12-08: Blender dummy (Data/Kit), turned by its place (no extra draw)
+			bp:push(x, y, z, 0, (x * 7 + z * 13) % 360, 0)
+			bp:beginProp("prop:dummy", 0, 0, 0, 1, "detail")
+			bp:pop()
 			bp:box(0.4, 5.2, 0.4, x, y + 2.6, z, o(Palette.timber[1]))
 			bp:box(3.4, 0.35, 0.35, x, y + 4, z, o(Palette.timber[1]))
 			bp:add("cyl", 2.4, 1.6, 1.6, x, y + 3.6, z, 0, 0, 90, { c = "#B89A55", m = "Grass", lod = "detail" })
 			bp:add("ball", 1.1, 1.1, 1.1, x, y + 5.4, z, 0, 0, 0, { c = "#9A8050", m = "Fabric", lod = "detail" })
+			bp:endKit()
 		end
 	end
 	local pts = Fill.scatter(c.poly, rng, 11, 2)
@@ -379,11 +390,13 @@ local function trainingYard(c: Ctx)
 		local p = pts[#pts]
 		local y = c.gy(p[1], p[2])
 		bp:push(p[1], y, p[2], 0, rng:float(0, 360), 0)
+		bp:beginProp("prop:weaponRack", 0, 0, 0.25, 1, "detail") -- 2026-12-08: Blender spear rack (Data/Kit)
 		bp:box(4.4, 0.3, 0.3, 0, 3.2, 0, o(Palette.timber[1]))
 		bp:box(4.4, 0.3, 0.3, 0, 0.8, 0.5, o(Palette.timber[1]))
 		for k = 0, 3 do
 			bp:rbox(0.2, 4.2, 0.2, -1.5 + k, 2.1, 0.2, 10, 0, 0, o(Palette.metal[1], "fine"))
 		end
+		bp:endKit()
 		bp:pop()
 	end
 	fenceAround(c, "rail", true)

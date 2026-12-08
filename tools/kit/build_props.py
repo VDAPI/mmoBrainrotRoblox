@@ -74,6 +74,10 @@ PALETTE = {
     'hide_dark': (0.44, 0.33, 0.22),
     'leather': (0.42, 0.29, 0.18),
     'feather': (0.86, 0.83, 0.75),
+    'burlap': (0.66, 0.56, 0.38),
+    'cloth_dark': (0.36, 0.30, 0.22),
+    'cloth_patch': (0.48, 0.30, 0.22),
+    'steel': (0.62, 0.64, 0.66),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -1067,7 +1071,139 @@ def build_common_quiver_01():
     return b.finish('common_quiver_01')
 
 
+def straw_bundle(b, a, c, r, key='hay', bands=2, seed=0.0):
+    """A bound bundle of straw from a to c: a lumpy tube with rope bands and a frayed end."""
+    b.tube([a, (a + c) / 2, c], [r, r * 1.05, r * 0.9], key, segs=9, wobble=0.12, seed=seed)
+    d = (c - a)
+    for k in range(bands):
+        t = (k + 1) / (bands + 1)
+        p = a + d * t
+        b.tube([p - d.normalized() * 0.06, p + d.normalized() * 0.06], [r * 1.08, r * 1.08], 'rope', segs=9)
+    out = d.normalized()
+    ref = Vector((0, 0, 1)) if abs(out.z) < 0.9 else Vector((1, 0, 0))
+    u = out.cross(ref).normalized()
+    for k in range(6):
+        ang = 2 * math.pi * k / 6 + seed
+        side = (u * math.cos(ang) + out.cross(u) * math.sin(ang)) * r * 0.7
+        tip = c + out * 0.35 + side * 1.4
+        w = out.cross(side).normalized() * 0.06
+        b.card([c + side - w, c + side + w, tip], key)
+
+
+def build_common_dummy_01():
+    """Straw training dummy (TownGen/Gardens training yard): a post on crossed feet, a straw body bound with rope,
+    straw arms on a cross bar, a sack head with a stitched face; 5.95 tall, the post at the origin."""
+    b = Builder(99)
+    for rot in (0, math.pi / 2):
+        m = Matrix.Rotation(rot, 3, 'Z')
+        b.box(Vector((0, 0, 0.15)), (2.2, 0.3, 0.3), 'post', rot=m, bevel=0.04)
+    b.box(Vector((0, 0, 2.6)), (0.4, 0.4, 5.2), 'post', bevel=0.05)
+    b.box(Vector((0, 0, 4.0)), (3.4, 0.32, 0.32), 'post', bevel=0.05)
+    prof = [(0.55, 2.4), (0.78, 2.6), (0.82, 3.3), (0.78, 4.2), (0.6, 4.65), (0.3, 4.8)]
+    b.lathe(prof, 'hay', segs=16, wobble=0.1, seed=4.0)
+    for z in (2.85, 3.6, 4.3):
+        r = 0.84 if z < 4.0 else 0.8
+        b.lathe([(r, z - 0.06), (r, z + 0.06)], 'rope', segs=16)
+    for sx in (-1, 1):
+        straw_bundle(b, Vector((sx * 0.6, 0, 4.0)), Vector((sx * 1.7, 0, 3.95)), 0.24, seed=sx * 1.3)
+    b.blob(Vector((0, 0, 5.4)), Vector((0.55, 0.52, 0.58)), 'burlap', segs=12, rings=6, wobble=0.08, seed=2.0,
+           flat_bottom=False)
+    b.lathe([(0.32, 4.78), (0.28, 4.95)], 'rope', segs=10)
+    # stitched face on the -Y side (and the same at the back: a dummy has no back)
+    for sy in (-1, 1):
+        y = sy * 0.53
+        for ex in (-0.18, 0.18):
+            c = Vector((ex, y, 5.5))
+            for d in (Vector((0.08, 0, 0.08)), Vector((0.08, 0, -0.08))):
+                b.box(c, (0.2, 0.04, 0.035), 'cloth_dark', rot=Matrix.Rotation(math.atan2(d.z, d.x), 3, 'Y'), bevel=0.0)
+        b.box(Vector((0, y * 1.0, 5.22)), (0.34, 0.04, 0.04), 'cloth_dark', bevel=0.0)
+    return b.finish('common_dummy_01')
+
+
+def build_common_weaponrack_01():
+    """Rack of practice spears (TownGen/Gardens training yard): two end posts, a notched top bar at 3.2 and a
+    bottom bar 0.5 behind for the butts (toward +Y in Blender), four spears and a staff leaning in; 4.6 long."""
+    b = Builder(101)
+    rng = b.rng
+    for sx in (-1, 1):
+        b.box(Vector((sx * 2.2, 0.25, 1.7)), (0.32, 0.32, 3.4), 'post', bevel=0.04)
+        b.box(Vector((sx * 2.2, 0.25, 0.1)), (0.55, 1.2, 0.2), 'post', bevel=0.04)
+    b.box(Vector((0, 0, 3.2)), (4.7, 0.3, 0.3), 'plank_dark', bevel=0.04)
+    b.box(Vector((0, 0.5, 0.8)), (4.7, 0.3, 0.3), 'plank_dark', bevel=0.04)
+    for k in range(5):
+        x = -1.6 + k * 0.8 + rng.uniform(-0.05, 0.05)
+        foot = Vector((x, 0.42, 0.65))
+        top = Vector((x + rng.uniform(-0.06, 0.06), -0.18, 4.4 + rng.uniform(-0.1, 0.15)))
+        d = (top - foot).normalized()
+        if k == 2:
+            b.tube([foot, top], [0.07, 0.07], 'post', segs=6)  # a staff with a leather grip
+            b.tube([foot + d * 1.4, foot + d * 1.9], [0.085, 0.085], 'leather', segs=6)
+            continue
+        b.tube([foot, top], [0.055, 0.05], 'plank', segs=6)
+        b.tube([top - d * 0.12, top + d * 0.05], [0.07, 0.07], 'iron', segs=6)
+        b.prism(top + d * 0.05, d, 0.55, 0.11, 4, 'steel')
+    return b.finish('common_weaponrack_01')
+
+
+def build_common_scarecrow_01():
+    """Scarecrow of the vegetable gardens (TownGen/Gardens): a post and a cross bar in a patched coat with straw
+    hands, a sack head under a wide hat; 5.9 tall, the post at the origin."""
+    b = Builder(103)
+    rng = b.rng
+    b.box(Vector((0, 0, 2.5)), (0.3, 0.3, 5.0), 'post', bevel=0.04)
+    b.box(Vector((0, 0, 3.6)), (3.4, 0.28, 0.28), 'post', bevel=0.04)
+    # the coat: a body hanging from the shoulders with a ragged hem, sleeves along the bar
+    segs = 14
+    top = b.ring(Vector((0, 0, 4.2)), Vector((0, 0, 1)), lambda a: 0.5, segs)
+    mid = b.ring(Vector((0, 0, 3.3)), Vector((0, 0, 1)), lambda a: 0.62, segs)
+    low = []
+    for i in range(segs):
+        a = 2 * math.pi * i / segs
+        z = 2.15 + (0.25 if i % 2 else 0.0) + rng.uniform(-0.08, 0.08)
+        low.append(b.bm.verts.new(Vector((math.cos(a) * 0.72, math.sin(a) * 0.4 * 1.4, z))))
+    for v in mid:
+        v.co.y *= 0.62
+    for v in top:
+        v.co.y *= 0.6
+    b.part(b.bridge(mid, top), 'cloth_patch')
+    b.part(b.bridge(low, mid), 'cloth_patch')
+    f, _ = b.cap(top)
+    b.part(f, 'cloth_patch')
+    f, _ = b.cap(low, flip=True)
+    b.part(f, 'cloth_dark')
+    for sx in (-1, 1):
+        b.tube([Vector((sx * 0.35, 0, 3.95)), Vector((sx * 1.0, 0, 3.7)), Vector((sx * 1.45, 0, 3.62))],
+               [0.3, 0.26, 0.24], 'cloth_patch', segs=8, wobble=0.08, seed=sx)
+        straw_bundle(b, Vector((sx * 1.42, 0, 3.62)), Vector((sx * 1.85, 0, 3.5)), 0.12, bands=1, seed=sx * 2.0)
+    # patches and a rope belt
+    b.box(Vector((0.25, -0.42, 3.2)), (0.34, 0.05, 0.36), 'burlap', rot=Matrix.Rotation(0.2, 3, 'Y'), bevel=0.0)
+    b.box(Vector((-0.75, 0, 3.75)), (0.3, 0.34, 0.05), 'sack', rot=Matrix.Rotation(1.4, 3, 'Y'), bevel=0.0)
+    belt = [Vector((math.cos(a) * 0.66, math.sin(a) * 0.42, 2.95)) for a in [2 * math.pi * i / 16 for i in range(17)]]
+    b.tube(belt, [0.05] * 17, 'rope', segs=5, cap_start=False, cap_end=False)
+    # head, straw sticking out under it, the hat
+    b.blob(Vector((0, 0, 4.82)), Vector((0.46, 0.44, 0.5)), 'burlap', segs=12, rings=6, wobble=0.08, seed=5.0,
+           flat_bottom=False)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        base = Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, 4.35))
+        tip = base + Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, -0.25))
+        w = Vector((-math.sin(a), math.cos(a), 0)) * 0.06
+        b.card([base - w, base + w, tip], 'hay')
+    for ex in (-0.16, 0.16):
+        b.blob(Vector((ex, -0.43, 4.9)), Vector((0.07, 0.03, 0.07)), 'cloth_dark', segs=6, rings=3, wobble=0.0,
+               flat_bottom=False)
+    b.box(Vector((0, -0.44, 4.66)), (0.3, 0.035, 0.04), 'cloth_dark', bevel=0.0)
+    b.lathe([(0.95, 5.2), (0.9, 5.3), (0.42, 5.32)], 'hay_dark', segs=18, wobble=0.04, seed=1.0)
+    b.lathe([(0.95, 5.2), (0.0, 5.18)], 'hay_dark', segs=18)
+    b.lathe([(0.42, 5.32), (0.4, 5.7), (0.3, 5.88), (0.0, 5.9)], 'hay', segs=14, wobble=0.06, seed=3.0)
+    b.lathe([(0.43, 5.34), (0.43, 5.46)], 'cloth_patch', segs=14)
+    return b.finish('common_scarecrow_01')
+
+
 BUILDERS = {
+    'common_dummy_01': build_common_dummy_01,
+    'common_weaponrack_01': build_common_weaponrack_01,
+    'common_scarecrow_01': build_common_scarecrow_01,
     'city_pillory_01': build_city_pillory_01,
     'common_archerytarget_01': build_common_archerytarget_01,
     'common_hiderack_01': build_common_hiderack_01,

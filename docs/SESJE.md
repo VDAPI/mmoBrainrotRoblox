@@ -16015,3 +16015,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: pręgierz i rzeczy łowców z Blendera
 - `Data/Kit` (`prop:pillory`, `prop:archeryTarget`, `prop:hideRack`, `prop:quiver`), `TownGen/Props` (pillory), `TownGen/ClassHalls` (archeryTarget, hideRack, quiver), `tools/kit/build_props.py` (4 modele, paleta: brąz, tarcza, skóry). Pliki: `Downloads\do_wgrania\DO_IMPORTU_7`, `INSTRUKCJA_7.txt`.
+
+## 2026-12-08: plac ćwiczeń i ogrody z Blendera
+- `Data/Kit` (`prop:dummy`, `prop:weaponRack`, `prop:scarecrow`), `TownGen/Gardens` (trainingYard, vegetables), `tools/kit/build_props.py` (`straw_bundle`, 3 modele). Pliki: `Downloads\do_wgrania\DO_IMPORTU_8`, `INSTRUKCJA_8.txt`.
