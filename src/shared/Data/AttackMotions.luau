@@ -915,7 +915,7 @@ return table.freeze({
 		slash2h = { swing = "swing.heavy" },
 		thrust = { swing = "swing.thrust" },
 		smash = { swing = "swing.blunt" },
-		unarmed = { swing = "swing.light" },
+		unarmed = { swing = "swing.unarmed" }, -- owner 2026-12-08: fists no longer sound like a sword
 		bow = { start = "bow.draw", release = "bow.release" },
 		crossbow = { release = "crossbow.release" },
 		wand = { release = "wand.cast" },

@@ -1,0 +1,166 @@
+# Dźwięki i muzyka: paczka właściciela (2026-12-08)
+
+Zgłoszenie właściciela (POPRAWKI1 pkt 2): „jeden dźwięk na wszystko”, kusza ma brzmieć jak kusza, lepszy dźwięk przy
+odbieraniu questów, muzyka w cutscenkach i w ogóle w grze. Przyczyna: gra miała ok. 20 dźwięków z Creator Store
+(twórca Roblox) dzielonych przez wszystko (łuk = kusza = trafienie w kości), trafienia w zbroję, drewno i kamień były
+puste (zawsze grało „ciało”), potwory i bossowie nie mieli żadnego dźwięku, muzyki nie było wcale, a każda udana akcja
+(przyjęcie questa, zakup, wytworzenie) grała fanfarę poziomu.
+
+## Jak to działa w grze
+
+- **Broń** (`Data/Sfx.WEAPON_GROUP`): każdy typ broni ma grupę (ostrze, miecz dwuręczny, topór, obuch, kapłańska,
+  włócznia, łuk, kusza, różdżka, kostur). Atak podstawowy gra `weapon.<grupa>.<start|swing|release>` zamiast klucza
+  ruchu, a jego trafienie dokłada `weapon.<grupa>.hit` na dźwięk materiału celu (`Logic/SfxRules.attackKeys`,
+  `weaponKey`; `CombatFxController`). Grupa bez wgranego pliku gra stary dźwięk ruchu.
+- **Trafienia, blok, unik, krytyk, potwory, bossowie**: klucze jak dotąd (`hit.<materiał>`, `mob.<rodzina>.<…>`,
+  `boss.<id>.<…>`), teraz z własnymi plikami. Pięść ma własny zamach (`swing.unarmed`).
+- **Questy**: przyjęcie questa lub zlecenia gra `ui.quest.accept` (otwarta księga + krótki pizzicato), oddanie
+  słychać z serwera (`QuestCompleted` → `ui.quest`, orkiestrowy motyw zwycięstwa), bez podwójnego dźwięku.
+- **„Sukces”**: każda inna udana akcja (`Sounds.play("levelUp")`: zakup, wytwarzanie, wierzchowiec…) gra krótkie
+  `ui.success`; fanfara `ui.levelup` tylko przy nowym poziomie.
+- **Muzyka** (`Data/Music`, `Logic/MusicPick`, `MusicController`): cutscenka (nastrój spokojny / mroczny / podniosły,
+  `Music.SCENE_MOOD`) > walka z bossem lochu (pasek bossa) > walka z bossem świata (gracz w kręgu) > ekran wyboru
+  postaci > mapa (własne `music` mapy, `Music.BY_MAP`, inaczej biom). Przenikanie 1,2 s / 2 s (cutscenka 0,8 s);
+  muzyka mapy po walce lub scenie wraca od miejsca, gdzie stanęła (do 4 min). Grupa „Muzyka” w opcjach
+  (`settings.musicVolume`).
+- **ID**: `Data/AudioIds` (nazwa pliku → `rbxassetid://…`). Klucz, którego pliki mają ID, gra tylko je; reszta zostaje
+  przy starych dźwiękach lub ciszy. Gra działa z dowolną częścią paczki wgraną.
+
+## Wgrywanie (właściciel)
+
+1. Paczka: folder `Downloads\do_wgrania` (93 pliki `vs_*.ogg`, 27 MB).
+2. Klucz API (jednorazowo, 2 min): [Creator Hub → Open Cloud → API Keys](https://create.roblox.com/dashboard/credentials)
+   → **Create API Key** → nazwa „dzwieki” → *Access Permissions*: **Assets** → zaznacz **Read** i **Write** →
+   *Accepted IP Addresses*: `0.0.0.0/0` → **Save & Generate Key** → skopiuj klucz.
+3. Twoje ID użytkownika: liczba w adresie Twojego profilu Roblox (`roblox.com/users/<ID>/profile`). Jeśli gra należy
+   do grupy, użyj `--group-id <ID grupy>` zamiast `--user-id`.
+4. W folderze repo (np. `D:\Dev\mmoBrainrotRoblox`, po `git pull`):
+   `py tools\audio\wgraj_dzwieki.py --user-id <ID> --git`
+   Skrypt zapyta o klucz (wpisywanie ukryte), wgra pliki po kolei (najpierw broń, trafienia, questy, muzyka; potem
+   potwory i bossowie), po każdym zapisze `src/shared/Data/AudioIds.luau` (Rojo od razu wysyła to do Studio) i
+   `ids.txt` w folderze paczki, a z `--git` zrobi commit i push samego pliku z ID. Przerwany: uruchom znowu, pominie
+   wgrane. `--dry` pokazuje tylko listę.
+5. Limit Roblox: 100 wgrań audio na 30 dni z weryfikacją tożsamości (10 bez). Przy limicie skrypt staje; reszta po
+   odnowieniu.
+
+Bez skryptu: Studio → Asset Manager → Bulk Import (nazwy assetów = nazwy plików), potem ID trzeba wpisać do
+`Data/AudioIds` (np. sesja z MCP Studio: `search_asset` po `vs_`).
+
+## Pliki dźwięków (79)
+
+Wszystkie CC0 (domena publiczna, bez wymogu atrybucji). Część to warstwy kilku źródeł zmiksowane w paczce (ffmpeg:
+przycięcie, wysokość, filtry, normalizacja szczytu do -1 dB, mono, OGG). Źródła pobrane z publicznych repozytoriów
+GitHub z plikami licencji/podziękowań: `lavenderdotpet/CC0-Public-Domain-Sounds` (paczki Kenney, rubberduck, bb),
+`ayao22661-cell/pierre_et_force` (miecze StarNinjas, uderzenia Kenney, świsty artisticdude), `lospolosadwords-dev/birodalmak`
+(róg, świsty), `Taan9448/Four` (krytyk, wściekłość), `FomaBy/FantasyDisk` i `feuvan/abyssfire` (fanfary).
+
+| Plik | Do czego | Źródło (wszystko CC0) |
+|---|---|---|
+| vs_w_blade_swing_1 | miecz / szabla: zamach | 20 Sword Sound Effects · StarNinjas |
+| vs_w_blade_swing_2 | miecz / szabla: zamach | 20 Sword Sound Effects · StarNinjas |
+| vs_w_blade_swing_3 | miecz / szabla: zamach | 20 Sword Sound Effects · StarNinjas |
+| vs_w_blade2h_swing_1 | miecz dwuręczny: zamach | 20 Sword Sound Effects · StarNinjas + Micro Pack: Organic Wooshes (bb) |
+| vs_w_blade2h_swing_2 | miecz dwuręczny: zamach | 20 Sword Sound Effects · StarNinjas + Micro Pack: Organic Wooshes (bb) |
+| vs_w_axe_swing_1 | topór: zamach | Swishes / RPG Sound Pack · artisticdude + Micro Pack: Organic Wooshes (bb) |
+| vs_w_axe_swing_2 | topór: zamach | Swishes / RPG Sound Pack · artisticdude + Micro Pack: Organic Wooshes (bb) |
+| vs_w_blunt_swing_1 | buława / cep / młot / kapłańskie: zamach | Swishes / RPG Sound Pack · artisticdude + Micro Pack: Organic Wooshes (bb) |
+| vs_w_blunt_swing_2 | buława / cep / młot / kapłańskie: zamach | Swishes / RPG Sound Pack · artisticdude + Micro Pack: Organic Wooshes (bb) |
+| vs_w_spear_thrust_1 | włócznia: pchnięcie | Micro Pack: Organic Wooshes (bb) + Swishes / RPG Sound Pack · artisticdude |
+| vs_w_spear_thrust_2 | włócznia: pchnięcie | 20 Sword Sound Effects · StarNinjas + Swishes / RPG Sound Pack · artisticdude |
+| vs_w_bow_draw_1 | łuk: naciąganie | RPG Audio · Kenney |
+| vs_w_bow_release_1 | łuk: strzał (cięciwa) | Novice Cello (bb) + Swishes / RPG Sound Pack · artisticdude + Swishes Sound Pack · artisticdude |
+| vs_w_bow_release_2 | łuk: strzał (cięciwa) | Novice Cello (bb) + Swishes / RPG Sound Pack · artisticdude + Swishes Sound Pack · artisticdude |
+| vs_w_crossbow_release_1 | kusza: strzał (spust, szczęk, bełt) | Smol Mechanisms (bb) + Retail Therapy Sample Pack (bb) + Swishes / RPG Sound Pack · artisticdude |
+| vs_w_crossbow_release_2 | kusza: strzał (spust, szczęk, bełt) | Smol Mechanisms (bb) + Retail Therapy Sample Pack (bb) + Swishes / RPG Sound Pack · artisticdude |
+| vs_w_crossbow_reload_1 | kusza: naciąg korbką (cicho) | Smol Mechanisms (bb) + RPG Audio · Kenney |
+| vs_w_wand_cast_1 | różdżka: czar | 80 CC0 RPG SFX · rubberduck + Micro Pack: Organic Wooshes (bb) |
+| vs_w_wand_cast_2 | różdżka: czar | 80 CC0 RPG SFX · rubberduck + Micro Pack: Organic Wooshes (bb) |
+| vs_w_staff_cast_1 | kostur maga: czar | 80 CC0 RPG SFX · rubberduck + Micro Pack: Organic Wooshes (bb) |
+| vs_w_staff_cast_2 | kostur maga: czar | 80 CC0 RPG SFX · rubberduck + Micro Pack: Organic Wooshes (bb) |
+| vs_w_holy_cast_1 | broń kapłana: dzwonek przy trafieniu | 100 CC0 SFX · rubberduck + 80 CC0 RPG SFX · rubberduck |
+| vs_hit_blade_1 | trafienie ostrzem (warstwa) | RPG Audio · Kenney + Impact Sounds · Kenney |
+| vs_hit_blade_2 | trafienie ostrzem (warstwa) | RPG Audio · Kenney + Impact Sounds · Kenney |
+| vs_hit_blunt_1 | trafienie obuchem (warstwa) | Impact Sounds · Kenney |
+| vs_hit_blunt_2 | trafienie obuchem (warstwa) | Impact Sounds · Kenney |
+| vs_hit_arrow_1 | trafienie strzałą (warstwa) | Impact Sounds · Kenney + Retail Therapy Sample Pack (bb) |
+| vs_hit_arrow_2 | trafienie strzałą (warstwa) | Impact Sounds · Kenney + Retail Therapy Sample Pack (bb) |
+| vs_hit_bolt_1 | trafienie bełtem (warstwa) | Retail Therapy Sample Pack (bb) + Impact Sounds · Kenney |
+| vs_hit_magic_1 | trafienie czarem (warstwa) | Impact Sounds · Kenney + 80 CC0 RPG SFX · rubberduck |
+| vs_hit_flesh_1 | trafienie: ciało | Impact Sounds · Kenney |
+| vs_hit_flesh_2 | trafienie: ciało | Impact Sounds · Kenney |
+| vs_hit_armor_1 | trafienie: zbroja | Impact Sounds · Kenney |
+| vs_hit_armor_2 | trafienie: zbroja | Impact Sounds · Kenney |
+| vs_hit_wood_1 | trafienie: drewno | Impact Sounds · Kenney |
+| vs_hit_stone_1 | trafienie: kamień | Impact Sounds · Kenney |
+| vs_hit_stone_2 | trafienie: kamień | 75 CC0 Breaking/Falling/Hit SFX · rubberduck |
+| vs_hit_bone_1 | trafienie: kości | Impact Sounds · Kenney + 80 CC0 RPG SFX · rubberduck |
+| vs_hit_slime_1 | trafienie: szlam | 80 CC0 Creature SFX · rubberduck |
+| vs_hit_crit_1 | krytyk | Punch + Impact · qubodup + Impact Sounds · Kenney |
+| vs_block_1 | blok | 20 Sword Sound Effects · StarNinjas |
+| vs_block_2 | blok | 20 Sword Sound Effects · StarNinjas |
+| vs_miss_1 | unik / pudło / pięść | RPG Audio · Kenney + RPG Sound Pack · artisticdude |
+| vs_mob_animal_attack_1 | animal: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_animal_hurt_1 | animal: hurt | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_animal_death_1 | animal: death | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_animal_aggro_1 | animal: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_humanoid_attack_1 | humanoid: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_humanoid_hurt_1 | humanoid: hurt | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_humanoid_death_1 | humanoid: death | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_humanoid_aggro_1 | humanoid: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_undead_attack_1 | undead: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_undead_hurt_1 | undead: hurt | 75 CC0 Breaking/Falling/Hit SFX · rubberduck |
+| vs_mob_undead_death_1 | undead: death | 75 CC0 Breaking/Falling/Hit SFX · rubberduck + 80 CC0 RPG SFX · rubberduck |
+| vs_mob_undead_aggro_1 | undead: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_beast_attack_1 | beast: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_beast_hurt_1 | beast: hurt | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_beast_death_1 | beast: death | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_beast_aggro_1 | beast: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_elemental_attack_1 | elemental: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_elemental_hurt_1 | elemental: hurt | 80 CC0 RPG SFX · rubberduck |
+| vs_mob_elemental_death_1 | elemental: death | 75 CC0 Breaking/Falling/Hit SFX · rubberduck |
+| vs_mob_elemental_aggro_1 | elemental: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_dragon_attack_1 | dragon: attack | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_dragon_hurt_1 | dragon: hurt | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_dragon_death_1 | dragon: death | 80 CC0 Creature SFX · rubberduck |
+| vs_mob_dragon_aggro_1 | dragon: aggro | 80 CC0 Creature SFX · rubberduck |
+| vs_boss_roar_1 | boss: ryk | 80 CC0 Creature SFX · rubberduck |
+| vs_boss_roar_2 | boss: ryk | 80 CC0 Creature SFX · rubberduck |
+| vs_boss_death_1 | boss: śmierć | 80 CC0 Creature SFX · rubberduck |
+| vs_boss_phase_1 | boss: nowa faza | Impact Sounds · Kenney + RPG Sound Pack · artisticdude |
+| vs_boss_attack_1 | boss: atak | 80 CC0 Creature SFX · rubberduck + Impact Sounds · Kenney |
+| vs_ui_quest_accept_1 | przyjęcie questa | RPG Audio · Kenney + Music Jingles · Kenney |
+| vs_ui_quest_done_1 | ukończenie questa | Medieval: Victory Theme · RandomMind |
+| vs_ui_success_1 | udana akcja (zakup, wytwarzanie…) | Music Jingles · Kenney |
+| vs_ui_levelup_1 | nowy poziom | Medieval: Victory Theme · RandomMind |
+| vs_ui_worldboss_spawn_1 | boss świata się budzi (róg) | War Horns · Michel Baradari |
+| vs_ui_worldboss_victory_1 | boss świata pokonany | Victory Fanfare Short · cynicmusic |
+| vs_ui_achievement_1 | osiągnięcie | Music Jingles · Kenney |
+
+## Muzyka (14)
+
+Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesual/grudgelands`,
+`Austin-Senna/the-dm-is-real`, `ayao22661-cell/pierre_et_force`, `lospolosadwords-dev/birodalmak`, `eclancy/WizardWars`,
+`FomaBy/FantasyDisk`), głośność wyrównana do -16 LUFS, OGG stereo.
+
+| Plik | Gdzie gra | Utwór · autor (CC0) |
+|---|---|---|
+| vs_music_city | miasto Vaelthorn | [Town Theme RPG · cynicmusic](https://opengameart.org/content/town-theme-rpg) |
+| vs_music_meadows | Szepczące Łąki | [GrassLands Theme · DST](https://opengameart.org/content/grasslands-theme) |
+| vs_music_duskwood | Mroczny Bór | [Dark Forest Theme · cynicmusic](https://opengameart.org/content/dark-forest-theme) |
+| vs_music_ashen | Spalone Pustkowia | [Desert Theme · Tarush Singhal](https://opengameart.org/content/desert-theme-0) |
+| vs_music_frostpeak | Lodowe Szczyty | [Fantasy Choir 2 · Cesar da Rocha](https://opengameart.org/content/fantasy-choir-3-orchestral-pieces) |
+| vs_music_cave | jaskinie | [Loopable Dungeon Ambience · JaggedStone](https://opengameart.org/content/loopable-dungeon-ambience) |
+| vs_music_dungeon | lochy i krypty | [Dungeon Ambience · yd](https://opengameart.org/content/dungeon-ambience) |
+| vs_music_boss | walka z bossem lochu | [Epic Boss Battle · Juhani Junkala](https://opengameart.org/content/boss-battle-music) |
+| vs_music_worldboss | walka z bossem świata (w kręgu) | [Determined Pursuit · Emma_MA](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) |
+| vs_music_arena | arena | [Battle Theme A · cynicmusic](https://opengameart.org/content/battle-theme-a) |
+| vs_music_cutscene | cutscenki spokojne | [Fantasy Orchestral Theme · joth](https://opengameart.org/content/fantasy-orchestral-theme) |
+| vs_music_cutscene_dark | cutscenki mroczne | [Laments of the War · Cethiel](https://opengameart.org/content/laments-of-the-war) |
+| vs_music_cutscene_epic | cutscenki podniosłe (rozdziały) | [A Legend Will Rise (Orchestral) · CodeManu](https://opengameart.org/content/a-legend-will-rise-orchestral) |
+| vs_music_menu | wybór postaci | [Medieval: Exploration · RandomMind](https://opengameart.org/content/medieval-exploration) |
+
+## Dalej (opcjonalnie)
+
+- Bossowie mają na razie jeden wspólny zestaw (ryk, atak, śmierć, faza); własny zestaw bossa = nowe nazwy w
+  `Sfx.UPLOADS` dla `boss.<id>.*`.
+- Umiejętności nadal grają dźwięki Creator Store z S111–S145 (osobny etap, gdy właściciel zechce).

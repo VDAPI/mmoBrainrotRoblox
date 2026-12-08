@@ -21,15 +21,39 @@ export type MixConfig = { priorityVolume: { [string]: number }, lowQualityOther:
 -- Priority of a sound by who caused it: our own beats the party's, the party's beats everyone else's.
 SfxRules.PRIORITY = table.freeze({ own = 3, party = 2, other = 1 }) :: { [string]: number }
 
+-- The weapon key of a slot ("start" | "swing" | "release" | "hit") of `weaponType` when it can play (owner
+-- 2026-12-08: a crossbow sounds like a crossbow), else nil. `playable` is Sfx.playable (injected for tests).
+function SfxRules.weaponKey(weaponType: string?, slot: string, playable: (string) -> boolean): string?
+	local group = if weaponType then Sfx.WEAPON_GROUP[weaponType] else nil
+	if not group then
+		return nil
+	end
+	local key = `weapon.{group}.{slot}`
+	return if playable(key) then key else nil
+end
+
 -- Keys of a basic attack (S113: one source, Data/AttackMotions.SFX, a combo step's `sfx` over it): `start` at the
 -- start of the windup, `swing` at the start of the blow (windup end), `release` when the arrow / bolt / spell leaves
--- (SERVER_HIT). An unknown motion sounds like fists.
-function SfxRules.attackKeys(motion: string, step: number?): AttackKeys
+-- (SERVER_HIT). An unknown motion sounds like fists. Owner 2026-12-08: with `weaponType` (and `playable`) the weapon
+-- group's own keys (Data/Sfx.WEAPON_GROUP) win over the motion's and the step's, slot by slot, when they can play.
+function SfxRules.attackKeys(
+	motion: string,
+	step: number?,
+	weaponType: string?,
+	playable: ((string) -> boolean)?
+): AttackKeys
 	local base = AttackMotions.SFX[motion] or AttackMotions.SFX.unarmed
 	local def = AttackMotions.motions[motion]
 	local own = if def and step then def.steps[((math.max(1, math.floor(step)) - 1) % #def.steps) + 1].sfx else nil
 	local o: AttackKeys = own or {}
-	return { start = o.start or base.start, swing = o.swing or base.swing, release = o.release or base.release }
+	local keys: AttackKeys =
+		{ start = o.start or base.start, swing = o.swing or base.swing, release = o.release or base.release }
+	if weaponType and playable then
+		keys.start = SfxRules.weaponKey(weaponType, "start", playable) or keys.start
+		keys.swing = SfxRules.weaponKey(weaponType, "swing", playable) or keys.swing
+		keys.release = SfxRules.weaponKey(weaponType, "release", playable) or keys.release
+	end
+	return keys
 end
 
 -- Material of a monster hit: the look's hitSound, else the family's, else "flesh".

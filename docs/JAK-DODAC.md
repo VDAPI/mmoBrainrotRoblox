@@ -247,7 +247,11 @@
   `client/Vfx/Clock` (każde nowe opóźnienie, tween i emiter efektu przez `Clock`), `docs/ANIMACJE.md`.
 - **Dźwięk** (S111): klucz w `Data/Sfx` (`ids`, `hint`; ID tylko twórca Roblox, sprawdzone `/animlab sfx try`, wiersz w
   `docs/ASSETS.md`), wybór klucza w `Logic/SfxRules`, granie `SfxController.Play/Ui/After` (nigdy `Instance.new("Sound")`
-  w efektach); skill: `SkillVfx.sound` = klucz albo `""` (`docs/ANIMACJE.md` §7).
+  w efektach); skill: `SkillVfx.sound` = klucz albo `""` (`docs/ANIMACJE.md` §7). Własny plik właściciela
+  (2026-12-08): plik `vs_<nazwa>.ogg` do paczki `Downloads\do_wgrania`, nazwa w `Sfx.UPLOADS` (broń:
+  `Sfx.WEAPON_UPLOADS`, nowy typ broni: `Sfx.WEAPON_GROUP`) i w tabeli `docs/DZWIEKI.md`; ID wpisuje
+  `tools/audio/wgraj_dzwieki.py` do `Data/AudioIds`. **Muzyka**: utwór w `Data/Music.tracks` (+ `BY_BIOME` / `BY_MAP` /
+  `SCENE_MOOD`), wybór w `Logic/MusicPick`, granie `MusicController`.
 - **Tytuł ścieżki** (S59): wpis w `Data/Titles` (`id = "path_<pathId>"`, `req = { kind = "mainPath", path = "<pathId>" }`)
   i `title.path_<pathId>` (PL, EN); okno umiejętności rysuje ścieżkę samo z `Data/Paths` (`Logic/PathView`), opis
   węzła dostaje argumenty z `Paths.nodeArgs`.

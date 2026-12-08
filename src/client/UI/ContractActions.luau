@@ -17,7 +17,15 @@ local function call(name: string, ...: any)
 	task.spawn(function()
 		local ok, err = Net.Invoke(name, table.unpack(args, 1, args.n))
 		if ok then
-			Sounds.play("levelUp")
+			-- owner 2026-12-08: taking contracts sounds like taking a quest; a turn-in is heard from the server's
+			-- QuestCompleted (ui.quest)
+			if name == "ContractAccept" or name == "ContractAcceptOne" then
+				if not Sounds.key("ui.quest.accept") then
+					Sounds.play("levelUp")
+				end
+			elseif name == "ContractAbandon" then
+				Sounds.play("click")
+			end
 		else
 			Sounds.play("error")
 			Toast.push(Text.now(err or "error.internal"), "error")

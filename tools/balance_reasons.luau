@@ -204,6 +204,8 @@ return {
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
+		["Data/AudioIds"] = "wygląd", -- owner 2026-12-08: ids of the owner's own sound uploads
+		["Data/Music"] = "wygląd", -- owner 2026-12-08: music tracks and where they play
 		["Data/VfxTextures"] = "wygląd", -- S112: effect texture ids, sizes and flipbooks
 		["Data/HitFx"] = "wygląd", -- S113: hit sparks by the target's material
 		["Data/MonsterMotions"] = "wygląd", -- S117: attack, death and hit styles of generated monsters

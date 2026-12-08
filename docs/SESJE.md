@@ -16075,6 +16075,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## Noc 2026-12-08: towarzysz z questu w całości
 - Zmienione: `Services/NpcService` (`Figure`: `RigJoints.motorize`), `Services/CompanionService` (wyłączone stany
   przewracania, `RequiresNeck = false`, spaw luźnych części, `keepUpright`, `teleport` zeruje prędkość).
+
 ## 2026-12-08: podpowiedzi przedmiotów, dymek (i), tytuły, tracker (POPRAWKI1 #3, #7, #8, #10, #11, #12)
 - Zmienione: `Components/ItemTooltip` (nowy wygląd, panel „Założone” obok, `blockWhile`), `Logic/TooltipModel` (`headLine` = typ, `requirements`, wymagania i wartość w widoku skróconym), `Logic/TipText` (`safeRich`, `colorValues`), `Components/InfoTip` (pomiar tekstu), `Components/Tooltip`, `Data/UiPalette` (`itemTip` z parami kontrastu), `UI/Theme`, `CharacterWindow/TitleChooser`, `Hud/QuestTracker` (wszystkie poboczne, „➤” na wierszu, podłoga nad strefami), `Controllers/QuestController` (`Track` do trackera), `UI/HudDrag`, `Logic/HudLayout` (`nearestUsable`), Locale, testy (`tiptext`, `tooltip`, `itemcompare`, `itemvalue`, `hudlayout`).
 - Plan i opis dla właściciela: `/mnt/project-files/wyglad/noc-2026-12-08/TOOLTIPY-UI.md`.
@@ -16083,3 +16084,20 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Zmienione: `Logic/Companion` (`resumeAt`, `resume`), `Config.Companion.resumeRoute`,
   `Services/CompanionService` (`templates`, `figureOf`, `groundAt`, `refOf`, budowa w `task.spawn`),
   `Controllers/NpcController` (`away`, `touched`), test „joining again…” w `tests/companion.spec`.
+
+## Noc 2026-12-08: dźwięki broni, questów i muzyka (POPRAWKI1 pkt 2)
+- Właściciel: „dźwięki trzeba dodać, bo jest jeden na wszystko, kusza dźwięk kuszy, odbieranie questów zmienić na lepszy
+  dźwięk, podczas cutscenki muzyczka i ogólnie podczas gameplayu”. Przyczyna: ok. 20 dźwięków Creator Store dzielonych
+  przez wszystko, puste trafienia w zbroję / drewno / kamień, ciche potwory i bossowie, brak muzyki, fanfara poziomu na
+  każdą udaną akcję.
+- Nowe: `Data/AudioIds` (ID wgranych plików), `Data/Music` (14 utworów, biom / mapa / nastrój sceny), `Logic/MusicPick`,
+  `Controllers/MusicController` (dwa Soundy na zmianę, przenikanie, powrót muzyki mapy od miejsca), `tools/audio/wgraj_dzwieki.py`
+  (Open Cloud: wgrywa paczkę, zapisuje ID, `--git`), `docs/DZWIEKI.md` (pliki, źródła CC0, instrukcja), `tests/music.spec`.
+- Zmienione: `Data/Sfx` (`WEAPON_GROUP`, klucze `weapon.<grupa>.<start|swing|release|hit>`, `swing.unarmed`,
+  `ui.quest.accept`, `ui.success`, `UPLOADS` / `applyUploads`), `Logic/SfxRules` (`weaponKey`, `attackKeys` z bronią),
+  `CombatFxController` (klucze broni, warstwa trafienia broni), `SfxController` („levelUp” → `ui.success`),
+  `QuestDialog` / `ContractActions` (przyjęcie → `ui.quest.accept`, oddanie słychać z `QuestCompleted`),
+  `CutsceneController.Current`, `WorldController` (bez muzyki), `AttackMotions.SFX.unarmed`, `tools/balance_reasons`.
+- Paczka: 93 pliki OGG (79 dźwięków, 14 utworów) w `Downloads\do_wgrania` właściciela; przed wgraniem gra brzmi jak dotąd.
+- Dla właściciela: klucz API Open Cloud (Assets Read + Write) i `py tools\audio\wgraj_dzwieki.py --user-id <ID> --git`
+  (`docs/DZWIEKI.md` → „Wgrywanie”); limit Roblox 100 audio / 30 dni z weryfikacją ID.

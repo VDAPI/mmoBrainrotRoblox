@@ -20,8 +20,14 @@
 -- boss.mechanic.<mark|split|channel> (S134),
 -- ui.<loot|loot.rare|loot.legendary|levelup|quest|coin|click|error|lowHp>, S149b ui.worldboss.<spawn|victory>,
 -- S151 ui.achievement.
+-- Owner 2026-12-08 ("jeden dźwięk na wszystko"): weapon.<group>.<start|swing|release|hit> per weapon type
+-- (WEAPON_GROUP, Logic/SfxRules.attackKeys / weaponHitKey), swing.unarmed (fists), ui.quest.accept (taking a quest),
+-- ui.success (every other "done" click: a purchase, a craft, a mount; the level-up fanfare only for a level). The
+-- owner's own CC0 uploads (Data/AudioIds, names in UPLOADS / WEAPON_UPLOADS) replace a key's Creator Store ids once
+-- uploaded; until then every key keeps what it had (docs/DZWIEKI.md).
 -- S112-S117 call sounds by these keys.
 
+local AudioIds = require("./AudioIds")
 local Bosses = require("./Bosses")
 local Families = require("./Families")
 local SkillJuice = require("./SkillJuice")
@@ -71,6 +77,33 @@ Sfx.FAMILY_MATERIAL = {
 	elemental = "stone",
 	dragon = "armor",
 } :: { [string]: string }
+-- Owner 2026-12-08: the sound group of every weapon type (Data/AttackMotions.byWeapon). A basic attack plays
+-- weapon.<group>.<start|swing|release> instead of the motion's key and its hit adds weapon.<group>.hit over the
+-- target's material; a group key without ids falls back to the motion's key (Logic/SfxRules). Clerics' holy weapons
+-- swing like maces and ring on the hit.
+Sfx.WEAPON_GROUP = table.freeze({
+	sword1h = "blade",
+	saber1h = "blade",
+	sword2h = "blade2h",
+	axe1h = "axe",
+	axe2h = "axe",
+	mace1h = "blunt",
+	flail1h = "blunt",
+	hammer2h = "blunt",
+	scepter = "holy",
+	holystaff = "holy",
+	spear2h = "spear",
+	shortbow = "bow",
+	bow = "bow",
+	longbow = "bow",
+	crossbow = "crossbow",
+	heavycrossbow = "crossbow",
+	wand = "wand",
+	staff = "staff",
+	runestaff = "staff",
+} :: { [string]: string })
+Sfx.WEAPON_SLOTS = table.freeze({ "start", "swing", "release", "hit" })
+
 -- Skills that have their own key (the S110 review sample); the rest use skill.default.<kind> until S114 / S115.
 Sfx.SKILL_SAMPLE = {
 	"mightyStrike",
@@ -116,6 +149,13 @@ local defs: { [string]: Def } = {
 		0.45,
 		60,
 		{ pitch = SWING_PITCH, ids = { "rbxassetid://12222208" } }
+	),
+	-- Owner 2026-12-08: a fist's swing (it took the sword's swing.light before)
+	["swing.unarmed"] = d(
+		"punch whoosh short cloth",
+		0.4,
+		60,
+		{ pitch = SWING_PITCH, ids = { "rbxassetid://15675024286" } }
 	),
 	["bow.draw"] = d("bow string draw creak", 0.5, 70),
 	["bow.release"] = d("arrow bow release twang", 0.5, 70, { ids = { "rbxassetid://12222140" } }),
@@ -172,6 +212,16 @@ local defs: { [string]: Def } = {
 	),
 	["ui.levelup"] = d("level up fanfare short", 0.7, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
 	["ui.quest"] = d("quest complete success jingle", 0.65, 0, { ui = true, ids = { "rbxassetid://10128760939" } }),
+	-- Owner 2026-12-08: taking a quest (an open book and a short string flourish; the fanfare played here before)
+	["ui.quest.accept"] = d(
+		"quest accepted scroll open short flourish",
+		0.6,
+		0,
+		{ ui = true, ids = { "rbxassetid://10066968815" } }
+	),
+	-- Owner 2026-12-08: a done action that is not a level (UI/Sounds "levelUp": a purchase, a craft, a mount, an
+	-- accepted contract); the old level-up id until the owner's upload
+	["ui.success"] = d("success short pleasant chime", 0.55, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
 	["ui.coin"] = d("coins pickup jingle", 0.45, 0, { ui = true, ids = { "rbxassetid://10066947742" } }),
 	["ui.click"] = d("ui button click soft", 0.4, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675032796" } }),
 	["ui.error"] = d("ui error buzz short", 0.5, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675075163" } }),
@@ -602,6 +652,159 @@ for _, boss in Bosses.all do -- S149: the world boss too
 	defs[`boss.{boss.id}.death`] = d(hints.death, 0.8, 200, { pitch = BOSS_PITCH })
 	defs[`boss.{boss.id}.phase`] = d(hints.phase, 0.8, 200, { pitch = BOSS_PITCH })
 end
+
+-- Owner 2026-12-08: the weapon groups' keys (WEAPON_GROUP). Ids only from the owner's uploads (WEAPON_UPLOADS);
+-- a key without one stays silent and the motion's key plays instead.
+type WeaponHints = { start: string?, swing: string?, release: string?, hit: string }
+local WEAPON_HINTS: { [string]: WeaponHints } = {
+	blade = { swing = "sword swing whoosh blade ring", hit = "sword slice flesh cut" },
+	blade2h = { swing = "greatsword heavy swing whoosh", hit = "heavy sword slice cut" },
+	axe = { swing = "axe heavy swing whoosh", hit = "axe chop impact" },
+	blunt = { swing = "mace heavy swing low whoosh", hit = "mace blunt impact thud" },
+	holy = { swing = "mace swing low whoosh", hit = "holy bell chime on impact" },
+	spear = { swing = "spear thrust whoosh", hit = "spear pierce stab" },
+	bow = {
+		start = "bow string draw creak",
+		release = "bow string twang arrow release",
+		hit = "arrow thunk into target",
+	},
+	crossbow = {
+		start = "crossbow crank click reload",
+		release = "crossbow release click thunk bolt",
+		hit = "crossbow bolt heavy thunk impact",
+	},
+	wand = { release = "wand magic zap cast short", hit = "magic bolt impact soft" },
+	staff = { release = "staff magic cast deep whoosh", hit = "magic bolt impact soft" },
+}
+-- volume, pitch of each slot (hits are a layer over the material, a crossbow's crank is quiet)
+local WEAPON_MIX: { [string]: { volume: number, roll: number } } = {
+	start = { volume = 0.3, roll = 50 },
+	swing = { volume = 0.5, roll = 60 },
+	release = { volume = 0.55, roll = 70 },
+	hit = { volume = 0.45, roll = 70 },
+}
+local WEAPON_PITCH: { [string]: { number } } = {
+	["axe.hit"] = { 0.86, 0.92 },
+	["blade2h.hit"] = { 0.9, 0.96 },
+	["spear.hit"] = { 1.05, 1.12 },
+	["holy.swing"] = { 1.04, 1.1 },
+}
+for group, hints in WEAPON_HINTS do
+	for _, slot in Sfx.WEAPON_SLOTS do
+		local hint = (hints :: any)[slot]
+		if hint then
+			local mix = WEAPON_MIX[slot]
+			defs[`weapon.{group}.{slot}`] =
+				d(hint, mix.volume, mix.roll, { pitch = WEAPON_PITCH[`{group}.{slot}`] or { 0.95, 1.05 } })
+		end
+	end
+end
+
+-- Owner 2026-12-08: the owner's own uploads (Data/AudioIds; files and licences docs/DZWIEKI.md) of each key. A key
+-- whose uploads have ids plays only them (the Creator Store ids above were stand-ins shared by many keys); without
+-- any it keeps its ids. Names are the files in Downloads\do_wgrania without the extension.
+local function series(base: string, n: number): { string }
+	local out = {}
+	for i = 1, n do
+		table.insert(out, `{base}_{i}`)
+	end
+	return out
+end
+local UPLOADS: { [string]: { string } } = {
+	["swing.light"] = series("vs_w_blade_swing", 3),
+	["swing.heavy"] = series("vs_w_blade2h_swing", 2),
+	["swing.blunt"] = series("vs_w_blunt_swing", 2),
+	["swing.thrust"] = series("vs_w_spear_thrust", 2),
+	["swing.unarmed"] = { "vs_miss_1" },
+	["bow.draw"] = { "vs_w_bow_draw_1" },
+	["bow.release"] = series("vs_w_bow_release", 2),
+	["crossbow.release"] = series("vs_w_crossbow_release", 2),
+	["wand.cast"] = series("vs_w_wand_cast", 2),
+	["hit.flesh"] = series("vs_hit_flesh", 2),
+	["hit.armor"] = series("vs_hit_armor", 2),
+	["hit.wood"] = { "vs_hit_wood_1" },
+	["hit.stone"] = series("vs_hit_stone", 2),
+	["hit.bone"] = { "vs_hit_bone_1" },
+	["hit.slime"] = { "vs_hit_slime_1" },
+	["hit.crit"] = { "vs_hit_crit_1" },
+	["block"] = series("vs_block", 2),
+	["miss"] = { "vs_miss_1" },
+	["ui.quest"] = { "vs_ui_quest_done_1" },
+	["ui.quest.accept"] = { "vs_ui_quest_accept_1" },
+	["ui.success"] = { "vs_ui_success_1" },
+	["ui.levelup"] = { "vs_ui_levelup_1" },
+	["ui.worldboss.spawn"] = { "vs_ui_worldboss_spawn_1" },
+	["ui.worldboss.victory"] = { "vs_ui_worldboss_victory_1" },
+	["ui.achievement"] = { "vs_ui_achievement_1" },
+}
+Sfx.WEAPON_UPLOADS = table.freeze({
+	["weapon.blade.swing"] = series("vs_w_blade_swing", 3),
+	["weapon.blade.hit"] = series("vs_hit_blade", 2),
+	["weapon.blade2h.swing"] = series("vs_w_blade2h_swing", 2),
+	["weapon.blade2h.hit"] = series("vs_hit_blade", 2),
+	["weapon.axe.swing"] = series("vs_w_axe_swing", 2),
+	["weapon.axe.hit"] = series("vs_hit_blade", 2),
+	["weapon.blunt.swing"] = series("vs_w_blunt_swing", 2),
+	["weapon.blunt.hit"] = series("vs_hit_blunt", 2),
+	["weapon.holy.swing"] = series("vs_w_blunt_swing", 2),
+	["weapon.holy.hit"] = { "vs_w_holy_cast_1" },
+	["weapon.spear.swing"] = series("vs_w_spear_thrust", 2),
+	["weapon.spear.hit"] = series("vs_hit_blade", 2),
+	["weapon.bow.start"] = { "vs_w_bow_draw_1" },
+	["weapon.bow.release"] = series("vs_w_bow_release", 2),
+	["weapon.bow.hit"] = series("vs_hit_arrow", 2),
+	["weapon.crossbow.start"] = { "vs_w_crossbow_reload_1" },
+	["weapon.crossbow.release"] = series("vs_w_crossbow_release", 2),
+	["weapon.crossbow.hit"] = { "vs_hit_bolt_1" },
+	["weapon.wand.release"] = series("vs_w_wand_cast", 2),
+	["weapon.wand.hit"] = { "vs_hit_magic_1" },
+	["weapon.staff.release"] = series("vs_w_staff_cast", 2),
+	["weapon.staff.hit"] = { "vs_hit_magic_1" },
+} :: { [string]: { string } })
+for key, names in Sfx.WEAPON_UPLOADS do
+	UPLOADS[key] = names
+end
+for _, family in Families.ids do
+	for _, slot in { "attack", "hurt", "death", "aggro" } do
+		UPLOADS[`mob.{family}.{slot}`] = { `vs_mob_{family}_{slot}_1` }
+	end
+end
+for _, boss in Bosses.all do -- one set for every boss until a boss has its own
+	UPLOADS[`boss.{boss.id}.roar`] = series("vs_boss_roar", 2)
+	UPLOADS[`boss.{boss.id}.attack`] = { "vs_boss_attack_1" }
+	UPLOADS[`boss.{boss.id}.death`] = { "vs_boss_death_1" }
+	UPLOADS[`boss.{boss.id}.phase`] = { "vs_boss_phase_1" }
+end
+Sfx.UPLOADS = UPLOADS
+
+-- The ids of `names` that are in `ids` (Data/AudioIds), in order.
+function Sfx.uploadedIds(names: { string }, ids: { [string]: string }): { string }
+	local out = {}
+	for _, name in names do
+		local id = ids[name]
+		if id then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- Applies the uploads of `ids` to `table_` (keys with at least one uploaded id: those ids, and a world sound's pitch
+-- back to a narrow band round 1, since the files are made at their pitch; interface keys keep theirs).
+function Sfx.applyUploads(table_: { [string]: Def }, ids: { [string]: string })
+	for key, names in UPLOADS do
+		local def = table_[key]
+		local found = Sfx.uploadedIds(names, ids)
+		if def and #found > 0 then
+			def.ids = found
+			if not def.ui then
+				local short = string.gsub(key, "^weapon%.", "")
+				def.pitch = WEAPON_PITCH[short] or { 0.95, 1.05 }
+			end
+		end
+	end
+end
+Sfx.applyUploads(defs, AudioIds)
 
 Sfx.defs = defs
 

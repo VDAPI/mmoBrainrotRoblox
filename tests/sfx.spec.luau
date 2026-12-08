@@ -232,7 +232,93 @@ describe("SfxRules keys (S111)", function()
 		expect(SfxRules.attackKeys("bow").start).toBe("bow.draw")
 		expect(SfxRules.attackKeys("slash1h", 3).swing).toBe("swing.thrust") -- S113: a step overrides the motion
 		expect(SfxRules.attackKeys("slash1h", 1).swing).toBe("swing.light")
-		expect(SfxRules.attackKeys("nope").swing).toBe("swing.light")
+		expect(SfxRules.attackKeys("nope").swing).toBe("swing.unarmed") -- owner 2026-12-08: fists are not a sword
+	end)
+
+	it("every weapon type has a sound group whose keys exist (owner 2026-12-08)", function()
+		for weaponType, motion in AttackMotions.byWeapon do
+			local group = Sfx.WEAPON_GROUP[weaponType]
+			expect({ weaponType, group ~= nil }).toEqual({ weaponType, true })
+			expect({ weaponType, Sfx.has(`weapon.{group}.hit`) }).toEqual({ weaponType, true })
+			if AttackMotions.motions[motion].ranged then
+				expect({ weaponType, Sfx.has(`weapon.{group}.release`) }).toEqual({ weaponType, true })
+			else
+				expect({ weaponType, Sfx.has(`weapon.{group}.swing`) }).toEqual({ weaponType, true })
+			end
+		end
+		for weaponType in Sfx.WEAPON_GROUP do
+			expect({ weaponType, AttackMotions.byWeapon[weaponType] ~= nil }).toEqual({ weaponType, true })
+		end
+		-- every weapon key has its uploads
+		for key in Sfx.defs do
+			if string.sub(key, 1, 7) == "weapon." then
+				expect({ key, Sfx.WEAPON_UPLOADS[key] ~= nil }).toEqual({ key, true })
+			end
+		end
+	end)
+
+	it("a weapon's own keys win over the motion's only when they can play", function()
+		local only = function(set: { [string]: boolean })
+			return function(key: string): boolean
+				return set[key] == true
+			end
+		end
+		local none = SfxRules.attackKeys("crossbow", 1, "crossbow", only({}))
+		expect(none.release).toBe("crossbow.release")
+		expect(none.start).toBe(nil)
+		local own = SfxRules.attackKeys(
+			"crossbow",
+			1,
+			"heavycrossbow",
+			only({ ["weapon.crossbow.release"] = true, ["weapon.crossbow.start"] = true })
+		)
+		expect(own.release).toBe("weapon.crossbow.release")
+		expect(own.start).toBe("weapon.crossbow.start")
+		-- a sword's step 3 (thrust) sounds like the sword once the blade group plays
+		expect(SfxRules.attackKeys("slash1h", 3, "sword1h", only({ ["weapon.blade.swing"] = true })).swing).toBe(
+			"weapon.blade.swing"
+		)
+		expect(SfxRules.attackKeys("slash1h", 3, "axe1h", only({ ["weapon.blade.swing"] = true })).swing).toBe(
+			"swing.thrust"
+		)
+		expect(SfxRules.weaponKey("mace1h", "hit", only({ ["weapon.blunt.hit"] = true }))).toBe("weapon.blunt.hit")
+		expect(SfxRules.weaponKey("mace1h", "hit", only({}))).toBe(nil)
+		expect(SfxRules.weaponKey(nil, "hit", only({ ["weapon.blunt.hit"] = true }))).toBe(nil)
+		expect(SfxRules.weaponKey("tome", "hit", only({ ["weapon.blunt.hit"] = true }))).toBe(nil)
+	end)
+
+	it("the owner's uploads replace a key's ids, only for keys that have them (owner 2026-12-08)", function()
+		for key in Sfx.UPLOADS do
+			expect({ key, Sfx.has(key) }).toEqual({ key, true })
+			for _, name in Sfx.UPLOADS[key] do
+				expect({ key, name, string.match(name, "^vs_[%w_]+$") ~= nil }).toEqual({ key, name, true })
+			end
+		end
+		local table_: { [string]: Sfx.Def } = {
+			["hit.armor"] = def({ ids = {} }),
+			["ui.quest"] = def({ ui = true, pitch = { 1, 1 } }),
+			["weapon.axe.hit"] = def({ ids = {} }),
+			["block"] = def(),
+		}
+		Sfx.applyUploads(table_, {
+			vs_hit_armor_2 = "rbxassetid://22",
+			vs_ui_quest_done_1 = "rbxassetid://33",
+			vs_hit_blade_1 = "rbxassetid://44",
+		})
+		expect(table_["hit.armor"].ids).toEqual({ "rbxassetid://22" })
+		expect(table_["hit.armor"].pitch).toEqual({ 0.95, 1.05 })
+		expect(table_["ui.quest"].ids).toEqual({ "rbxassetid://33" })
+		expect(table_["ui.quest"].pitch).toEqual({ 1, 1 }) -- interface keys keep their pitch
+		expect(table_["weapon.axe.hit"].ids).toEqual({ "rbxassetid://44" })
+		expect(table_["weapon.axe.hit"].pitch).toEqual({ 0.86, 0.92 })
+		expect(#table_["block"].ids).toBe(3) -- nothing uploaded: the old ids stay
+		-- every upload name of the pack is a file of the pack (docs/DZWIEKI.md)
+		local text = fs.readFile("docs/DZWIEKI.md")
+		for key, names in Sfx.UPLOADS do
+			for _, name in names do
+				expect({ key, name, string.find(text, name, 1, true) ~= nil }).toEqual({ key, name, true })
+			end
+		end
 	end)
 
 	it("hit material from the look, then the family, then flesh", function()

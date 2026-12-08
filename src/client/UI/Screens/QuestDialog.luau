@@ -370,7 +370,11 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 			local ok, err = Net.Invoke(name, table.unpack(args))
 			busy:set(false)
 			if ok then
-				Sounds.play("levelUp")
+				-- owner 2026-12-08: taking a quest has its own sound (ui.quest.accept); a turn-in is heard from the
+				-- server's QuestCompleted (ui.quest, QuestController), so nothing plays twice
+				if v.mode == "offer" and not Sounds.key("ui.quest.accept") then
+					Sounds.play("levelUp")
+				end
 				if v.mode == "offer" then
 					Toast.push(
 						Text.now("quest.accepted", { title = Text.now(v.title, resolve(v.titleArgs)) }),
