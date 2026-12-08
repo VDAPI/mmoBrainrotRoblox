@@ -322,6 +322,16 @@ Kit.slots = {
 		},
 		desert = { painted(v("desert_deadtree_01", 1, 0.9, 1.1), "#2A2220", "Wood") },
 	},
+	-- 2026-12-08: the Meadows' dead trees (MeadowsGen/Nature "dead", a 10-stud trunk) were still parts: the same
+	-- Quaternius dead trees, painted a weathered grey-brown
+	["tree:dead"] = {
+		fit = "height",
+		size = 10,
+		grass = {
+			painted(v("forest_deadtree_01", 1, 0.9, 1.15), "#6E6258", "Wood"),
+			painted(v("forest_deadtree_02", 1, 0.9, 1.15), "#64584E", "Wood"),
+		},
+	},
 	["tree:burntTree"] = {
 		fit = "height",
 		size = 11,
