@@ -344,14 +344,15 @@ Kit.slots = {
 	-- from parts. Plants from the CC0 Quaternius Stylized Nature MegaKit (tools/kit/prepare_plants.py), the stumps,
 	-- the log, the twig bush, the snowed shrub, the ice spikes, the dead palm and the giant toadstool modelled in
 	-- Blender (tools/kit/build_props.py)
+	-- 2026-12-08 (Studio): taller than the generator's clumps, so the flowers stand out of the meadow grass
 	["under:poppies"] = {
 		fit = "height",
-		size = 1.1,
+		size = 1.6,
 		grass = { v("grass_flowers_01", 1, 0.85, 1.15) },
 	},
 	["under:wildflowers"] = {
 		fit = "height",
-		size = 0.95,
+		size = 1.4,
 		grass = { v("grass_flowers_02", 2, 0.8, 1.1), v("grass_flowers_01", 1, 0.8, 1.05) },
 	},
 	["under:mushrooms"] = {

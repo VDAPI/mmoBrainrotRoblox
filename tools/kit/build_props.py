@@ -24,8 +24,8 @@ os.makedirs(OUT, exist_ok=True)
 # ---------------------------------------------------------------------------------------------------- palette
 
 PALETTE = {
-    'bark': (0.29, 0.21, 0.15),
-    'bark_dark': (0.17, 0.12, 0.09),
+    'bark': (0.38, 0.28, 0.20),
+    'bark_dark': (0.24, 0.17, 0.12),
     'bark_grey': (0.42, 0.38, 0.34),
     'wood_cut': (0.78, 0.62, 0.42),
     'wood_ring': (0.60, 0.44, 0.28),
@@ -49,17 +49,17 @@ PALETTE = {
     'mush_gill': (0.70, 0.62, 0.66),
     'fungus': (0.80, 0.62, 0.36),
     'stone': (0.52, 0.50, 0.47),
-    'plank': (0.62, 0.46, 0.30),
-    'plank_dark': (0.45, 0.32, 0.21),
-    'post': (0.36, 0.27, 0.19),
+    'plank': (0.72, 0.55, 0.36),
+    'plank_dark': (0.54, 0.39, 0.25),
+    'post': (0.46, 0.34, 0.23),
     'iron': (0.22, 0.22, 0.24),
-    'shingle': (0.40, 0.27, 0.20),
+    'shingle': (0.50, 0.33, 0.24),
     'shingle_ridge': (0.30, 0.20, 0.15),
-    'deck': (0.55, 0.47, 0.38),
-    'deck_dark': (0.42, 0.35, 0.28),
-    'ashlar': (0.60, 0.57, 0.52),
-    'ashlar_dark': (0.47, 0.45, 0.41),
-    'ashlar_warm': (0.58, 0.52, 0.44),
+    'deck': (0.66, 0.56, 0.44),
+    'deck_dark': (0.54, 0.45, 0.35),
+    'ashlar': (0.58, 0.57, 0.54),
+    'ashlar_dark': (0.44, 0.44, 0.43),
+    'ashlar_warm': (0.57, 0.52, 0.45),
     'mortar': (0.30, 0.28, 0.26),
 }
 KEYS = list(PALETTE)
@@ -72,7 +72,7 @@ def make_palette():
     img = bpy.data.images.new('kit_palette', TEX, TEX, alpha=False)
     px = [0.0] * (TEX * TEX * 4)
     for k, key in enumerate(KEYS):
-        r, g, b = PALETTE[key]
+        r, g, b = PALETTE[key]  # display colours (a byte image keeps them as they are)
         cx, cy = (k % GRID) * CELL, (k // GRID) * CELL
         for y in range(CELL):
             t = y / (CELL - 1)

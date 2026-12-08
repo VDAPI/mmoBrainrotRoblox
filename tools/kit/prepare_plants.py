@@ -49,6 +49,48 @@ def rewire(mat):
         links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
 
 
+def atlas(obj, name):
+    """Roblox draws one texture per MeshPart: a mesh with several textured materials (leaves + petals) gets them side
+    by side in one image (each squeezed to its column) and its UVs moved into the material's column."""
+    mats = [m for m in obj.data.materials if m and m.use_nodes]
+    imgs = []
+    for m in mats:
+        tex = next((n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image), None)
+        imgs.append(tex.image if tex else None)
+    if len(mats) < 2 or any(i is None for i in imgs):
+        return
+    n = len(imgs)
+    size = MAX_TEX
+    col = size // n
+    px = [0.0] * (size * size * 4)
+    for k, img in enumerate(imgs):
+        img = img.copy()
+        img.scale(col, size)
+        src = list(img.pixels)
+        for y in range(size):
+            a = (y * size + k * col) * 4
+            px[a:a + col * 4] = src[y * col * 4:(y + 1) * col * 4]
+    out = bpy.data.images.new(f'{name}_atlas', size, size, alpha=True)
+    out.pixels = px
+    out.update()
+    uv = obj.data.uv_layers.active.data
+    for poly in obj.data.polygons:
+        k = mats.index(obj.data.materials[poly.material_index]) if obj.data.materials[poly.material_index] in mats else 0
+        for li in poly.loop_indices:
+            u, v = uv[li].uv
+            u = u % 1.0 if u != 1.0 else 1.0
+            uv[li].uv = ((k + u) / n, v)
+    keep = mats[0]
+    tex = next(nd for nd in keep.node_tree.nodes if nd.type == 'TEX_IMAGE')
+    tex.image = out
+    bsdf = next(nd for nd in keep.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+    keep.node_tree.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
+    obj.data.materials.clear()
+    obj.data.materials.append(keep)
+    for poly in obj.data.polygons:
+        poly.material_index = 0
+
+
 for name, path in jobs:
     clear()
     bpy.ops.import_scene.gltf(filepath=path)
@@ -70,9 +112,10 @@ for name, path in jobs:
         v.co -= shift
     obj.name = name
     obj.data.name = name
+    atlas(obj, name)
     # FBX embeds only files on disk: write the (cut) textures next to the output first
     for img in bpy.data.images:
-        if img.size[0] > 0 and img.source == 'FILE':
+        if img.size[0] > 0 and (img.source == 'FILE' or img.name.endswith('_atlas')) and img.users > 0:
             tmp = os.path.join(out_dir, '_tex', f'{name}_{img.name}.png')
             os.makedirs(os.path.dirname(tmp), exist_ok=True)
             img.filepath_raw = tmp
