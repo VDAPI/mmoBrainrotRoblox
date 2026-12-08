@@ -22,6 +22,7 @@ local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local ClassLooks = require(ReplicatedStorage.Shared.Data.ClassLooks)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local FaceKit = require(ReplicatedStorage.Shared.Data.FaceKit)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.InfoTip)
@@ -354,12 +355,15 @@ local function bodyPresets(scope: Scope, order: number, props: Props): Instance
 	})
 end
 
-local VALUE = 40 -- the "+3" after a slider
+local VALUE = 52 -- the "+3%" after a slider
 
--- One body slider: its name, the track, the notch.
+-- One body slider: its name, the track, the change in per cent (owner 2026-12-08: a one-sided slider, the body type
+-- and slenderness, starts at 0 on the left).
 local function bodySlider(scope: Scope, order: number, props: Props, index: number): Instance
 	local steps = BodyLooks.BODY_STEPS
-	local key = BodyLooks.sliders[index].key
+	local slider = BodyLooks.sliders[index]
+	local key = slider.key
+	local low, high = slider.min or -steps, slider.max or steps
 	local notch = scope:Computed(function(use): number
 		return bodyOf(use(props.Look))[index]
 	end)
@@ -374,9 +378,9 @@ local function bodySlider(scope: Scope, order: number, props: Props, index: numb
 				Position = UDim2.fromOffset(LABEL, 0),
 				Size = UDim2.new(1, -(LABEL + VALUE + 8), 1, 0),
 				Value = notch,
-				Min = -steps,
-				Max = steps,
-				Mid = 0,
+				Min = low,
+				Max = high,
+				Mid = if low < 0 then 0 else nil,
 				OnChange = function(value: number)
 					local notches = bodyOf(Fusion.peek(props.Look))
 					notches[index] = value
@@ -389,8 +393,11 @@ local function bodySlider(scope: Scope, order: number, props: Props, index: numb
 				Size = UDim2.fromOffset(VALUE, ROW),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					local n = use(notch)
-					return if n > 0 then `+{n}` else tostring(n)
+					local n = CharacterLook.notchPercent(index, use(notch))
+					if low >= 0 then
+						return `{n}%`
+					end
+					return if n > 0 then `+{n}%` else `{n}%`
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Body,
@@ -597,12 +604,21 @@ local function LookPicker(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				[Children] = tabButtons :: any,
 			}),
-			page(scope, tab, "face", {
-				stepper(scope, 1, props, memory, lockOf, "face", ClassLooks.FACES),
-				stepper(scope, 2, props, memory, lockOf, "brows", ClassLooks.BROWS),
-				stepper(scope, 3, props, memory, lockOf, "beard", ClassLooks.BEARDS),
-				stepper(scope, 4, props, memory, lockOf, "detail", ClassLooks.DETAILS),
-			}),
+			page(
+				scope,
+				tab,
+				"face",
+				(function(): { Instance }
+					local rows = { stepper(scope, 1, props, memory, lockOf, "face", ClassLooks.FACES) }
+					-- owner 2026-12-08: the brows are worn on the block faces once their images are in (Data/FaceKit)
+					if FaceKit.hasBrows() then
+						table.insert(rows, stepper(scope, 2, props, memory, lockOf, "brows", ClassLooks.BROWS))
+					end
+					table.insert(rows, stepper(scope, 3, props, memory, lockOf, "beard", ClassLooks.BEARDS))
+					table.insert(rows, stepper(scope, 4, props, memory, lockOf, "detail", ClassLooks.DETAILS))
+					return rows
+				end)()
+			),
 			page(scope, tab, "hair", {
 				stepper(scope, 1, props, memory, lockOf, "hair", ClassLooks.HAIRS),
 				tiles(scope, 2, props, memory, lockOf, "hairColor", ClassLooks.HAIR_COLORS),

@@ -89,12 +89,15 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 	end
 	local hair = fixed.hair or pick(if #hairs > 0 then hairs else all, NpcLook.roll(id, "hair"))
 	-- owner 2026-12-07 (body editor): townsfolk differ in height and frame a little (normalize folds the build in)
+	-- (owner 2026-12-08: notches of the finer editor, about the same spread as before)
 	local body = CharacterLook.bodyCode({
-		math.round((NpcLook.roll(id, "height") - 0.5) * 12),
+		math.round((NpcLook.roll(id, "height") - 0.5) * 13),
 		0,
 		0,
-		math.round((NpcLook.roll(id, "head") - 0.5) * 4),
-		math.round((NpcLook.roll(id, "frame") - 0.5) * 8),
+		math.round((NpcLook.roll(id, "head") - 0.5) * 5),
+		math.round((NpcLook.roll(id, "frame") - 0.5) * 6),
+		0,
+		0,
 	})
 	-- owner 2026-12-07: some wear a head detail
 	local detail = "detail_none"

@@ -16051,3 +16051,22 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: mapa w oknie M pokazuje nowe kształty krain
 - Nowe: `Logic/MapRelief` (rzeźba ziemi z `MeadowsTerrain` / `RegionTerrain`, praca w kawałkach do terminu), `UI/MapReliefState` (EditableImage, kolejka map, ostrzenie 256 → 512 → 1024, przeniesienie do treści DataModel), `tests/maprelief.spec`.
 - Zmienione: `Logic/UiArt` (`paintedFrame`), `UI/MapSketch` (`overRelief`, filtr w `draw`), `WorldMap/Canvas` i `Hud/Minimap` (obraz, potem rzeźba, potem szkic), `MeadowsTerrain` i `RegionTerrain` (`waterOf` na zewnątrz), `World/WorldBuilder` (najdłuższy odcinek budowy bez pauzy w logu).
+
+## 2026-12-08: kreator wyglądu: modele twarzy z Blendera i więcej suwaków ciała
+- Właściciel: „customowanie wyglądu nie działa, nie przylegają niektóre rzeczy do twarzy, elementy typu broda to
+  kwadraciki dziwne” i „suwaki wzrostu itp. zbyt minimalistyczne, chudość”. Przyczyny: brody i ozdoby z prostopadłościanów
+  i kul (kula Roblox ignoruje rozciągnięcie), płaska płytka twarzy przed zaokrągloną głową, malunek naklejony na siatkę
+  głowy (rozciągał się po mapie tekstury).
+- Nowe: `tools/faces/headgeo.py` (kształt głowy blokowej, powłoki na głowie, lofty), `tools/faces/face_kit.py` (16 bród
+  i wąsów, 7 ozdób, maska twarzy i pas brwi: 59 części, ok. 125 tys. trójkątów, największa 5,7 tys.),
+  `tools/faces/face_blend.py` (eksport GLB ze znacznikami `face_kit__ref/__up/__fwd`, podglądy Cycles z `--image` /
+  `--decal`), `tools/faces/gen_pieces.py` (→ `Data/FaceKitPieces`), `tools/faces/make_face_art.py` (→ `art/face`: 6 brwi,
+  9 malunków w układzie klasycznych twarzy), `Data/FaceKit` (role kolorów, maski, obrazki brwi), `tests/facekit.spec`.
+- Zmienione: `Util/AvatarBuild` (`kitFace`, `placeFaceKit`: części spawane do głowy, rosną z głową, kotwice `mouth` /
+  `eyes` / `brows`; twarz i malunek naklejkami na masce; „ball” w zapasowym rysunku to rozciągnięta kula;
+  `scaleBuild` miesza części podglądu do figur kształtu), `Data/BodyLooks` (7 suwaków, `LEGACY_BODY`, `faceLayout`,
+  sylwetka „Heroiczna”, nowe malunki z obrazkami), `Logic/CharacterLook` (kody 7-polowe, przeliczanie starych,
+  `notchPercent`, `bodyType` / `slender`), `Services/CosmeticService` (`buildShapes`), `Components/LookPicker` (suwaki
+  jednostronne, procent przy suwaku, rząd brwi tylko z obrazkami), `Data/ClassLooks` / `FaceParts` / `NpcLooks` (3 brody),
+  `Logic/NpcLook`, `tools/studio/sort_imports.luau` (`face_` → `Assets.FaceLooks`), Locale, testy ciała, dane wiki.
+- Do zrobienia w Studio: import `art/face/face_kit.glb`, wgranie obrazków `art/face`, ustawienie `BodyLooks.faceLayout`.

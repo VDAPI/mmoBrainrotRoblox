@@ -153,43 +153,61 @@ BodyLooks.builds = table.freeze({
 	build_strong = { width = 1.05, depth = 1.04 },
 } :: { [string]: { width: number, depth: number } })
 
--- Owner 2026-12-07, the body editor (Roblox's own body sliders, the outfit keeps fitting): a look's body is five
--- notches (Logic/CharacterLook.body), each -STEPS..STEPS, notch n = a scale of 1 + n x range / STEPS. Order = the order
--- of the stored code ("height,width,depth,head,proportion"). `proportion` = slim <-> broad: width and depth together.
--- Ranges stay small for fair play (hitboxes, the nameplate and the camera read the live body): height 8%, width and
--- depth 10% (12% at most with proportion and an old `build`, `limits`), head 10%.
-BodyLooks.BODY_STEPS = 10
+-- Owner 2026-12-07, the body editor (Roblox's own body sliders, the outfit keeps fitting): a look's body is a list of
+-- notches (Logic/CharacterLook.body), each `min`..`max` (default -BODY_STEPS..BODY_STEPS); a two-sided notch n is a
+-- scale of 1 + n x range / BODY_STEPS, a one-sided one (`min` = 0: body type, slenderness) the Roblox scale
+-- n x range / BODY_STEPS. Order = the order of the stored code. `proportion` = slim <-> broad: width and depth
+-- together. Owner 2026-12-08 ("the editor is too minimal, more height, thinness"): finer notches (20 a side), wider
+-- ranges (height 15%, width and depth 20%: 1% a notch, so an old build folds in exactly; head 15%, proportion 15%)
+-- and two Roblox shape scales: `bodyType` (BodyTypeScale: longer
+-- limbs, a leaner frame) and `slender` (ProportionScale, with a body type only: slimmer still). Hitboxes, the nameplate
+-- and the camera read the live body.
+BodyLooks.BODY_STEPS = 20
+export type Slider = { key: string, range: number, min: number?, max: number? }
 BodyLooks.sliders = table.freeze({
-	table.freeze({ key = "height", range = 0.08 }),
-	table.freeze({ key = "width", range = 0.10 }),
-	table.freeze({ key = "depth", range = 0.10 }),
-	table.freeze({ key = "head", range = 0.10 }),
-	table.freeze({ key = "proportion", range = 0.05 }),
-} :: { { key: string, range: number } })
+	table.freeze({ key = "height", range = 0.15 }),
+	table.freeze({ key = "width", range = 0.2 }),
+	table.freeze({ key = "depth", range = 0.2 }),
+	table.freeze({ key = "head", range = 0.15 }),
+	table.freeze({ key = "proportion", range = 0.15 }),
+	table.freeze({ key = "bodyType", range = 1, min = 0 }),
+	table.freeze({ key = "slender", range = 1, min = 0 }),
+} :: { Slider })
+-- A body code from before 2026-12-08: five notches of -10..10 over these ranges (height, width, depth, head,
+-- proportion); Logic/CharacterLook turns it into today's notches with the same scales (to the nearest notch).
+BodyLooks.LEGACY_BODY = table.freeze({ steps = 10, ranges = table.freeze({ 0.08, 0.10, 0.10, 0.10, 0.05 }) })
 -- The final width and depth (width x proportion, depth x proportion) stay inside these.
 BodyLooks.limits = table.freeze({
-	width = table.freeze({ 0.88, 1.12 }),
-	depth = table.freeze({ 0.88, 1.12 }),
+	width = table.freeze({ 0.75, 1.3 }),
+	depth = table.freeze({ 0.75, 1.3 }),
 } :: { [string]: { number } })
 
 -- One-click silhouettes of the creator (notches in the order of `sliders`).
 BodyLooks.presets = table.freeze({
-	table.freeze({ id = "body_slim", notches = table.freeze({ 2, -6, -5, 0, -6 }) }),
-	table.freeze({ id = "body_average", notches = table.freeze({ 0, 0, 0, 0, 0 }) }),
-	table.freeze({ id = "body_broad", notches = table.freeze({ 0, 7, 5, 0, 6 }) }),
-	table.freeze({ id = "body_tall", notches = table.freeze({ 10, -2, -2, -3, 0 }) }),
-	table.freeze({ id = "body_stocky", notches = table.freeze({ -8, 6, 7, 2, 5 }) }),
+	table.freeze({ id = "body_slim", notches = table.freeze({ 3, -10, -8, 0, -8, 6, 12 }) }),
+	table.freeze({ id = "body_average", notches = table.freeze({ 0, 0, 0, 0, 0, 0, 0 }) }),
+	table.freeze({ id = "body_broad", notches = table.freeze({ 0, 12, 8, 0, 8, 0, 0 }) }),
+	table.freeze({ id = "body_tall", notches = table.freeze({ 16, -3, -3, -4, 0, 8, 4 }) }),
+	table.freeze({ id = "body_stocky", notches = table.freeze({ -14, 10, 12, 4, 8, 0, 0 }) }),
+	table.freeze({ id = "body_heroic", notches = table.freeze({ 10, 8, 4, -4, 4, 14, 0 }) }),
 } :: { { id: string, notches: { number } } })
 
 -- W10: face paint (Data/ClassLooks.PAINTS id) -> image of a decal on the front of the head (white on transparent,
 -- tinted with the paint colour; art/paint, tools/paint/make_paints.py, uploaded through Studio MCP); 0 = no image
--- (nothing drawn).
+-- (nothing drawn). Owner 2026-12-08: with the face kit (Data/FaceKit) the paint lies on the face mask under the face;
+-- the four paints drawn from parts until 2026-12-08 (Data/FaceParts.PAINT_SHAPES) are images too, drawn from parts
+-- only while their image is 0. The images of 2026-12-08 (art/face, tools/faces/make_face_art.py) are laid out for the
+-- block faces (blockFaces below).
 BodyLooks.paints = table.freeze({
 	paint_freckles = 95942517711921,
 	paint_stripes = 135974831560455,
 	paint_rune = 99912586932383,
 	paint_tribal = 102850523232408,
 	paint_ash = 81514322022003,
+	paint_band = 0,
+	paint_cheeks = 0,
+	paint_chin = 0,
+	paint_half = 0,
 } :: { [string]: number })
 
 -- ReplicatedStorage folder the server fills (W10) with the look parts the client previews need and the server puts on:
@@ -219,6 +237,22 @@ BodyLooks.blockFaces = table.freeze({
 	face_freckled = 7699086, -- Silly Fun
 	face_sharp = 31117192, -- Skeptic
 } :: { [string]: number })
+
+-- Owner 2026-12-08: where each block face draws its features, as a vertical shift in studs (head of 1.2, + up) from
+-- the place the face kit was modelled for (tools/faces/face_kit.py: eyes 0.09, mouth -0.16, brows 0.21 over the
+-- head's centre): moustaches follow the mouth, the eyepatch and the monocle the eyes, the brows their own line.
+-- `brows = false`: the face draws its own brows (the brow choice is not worn on it). Missing = 0 everywhere.
+export type FaceLayout = { eyes: number?, mouth: number?, brows: (number | boolean)? }
+BodyLooks.faceLayout = table.freeze({
+	face_calm = {},
+	face_stern = {},
+	face_young = {},
+	face_weary = {},
+	face_scarred = {},
+	face_bearded = {},
+	face_freckled = {},
+	face_sharp = {},
+} :: { [string]: FaceLayout })
 
 local BLOCKY: Style = table.freeze({
 	id = "blocky",

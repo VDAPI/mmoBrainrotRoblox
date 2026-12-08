@@ -122,7 +122,7 @@ T.describe("Class looks: data (S132)", function()
 		T.expect(#ClassLooks.HAIRS).toBe(12)
 		T.expect(#ClassLooks.HAIR_COLORS).toBe(12)
 		T.expect(#ClassLooks.BROWS).toBe(6)
-		T.expect(#ClassLooks.BEARDS).toBe(13) -- owner 2026-12-07: + seven
+		T.expect(#ClassLooks.BEARDS).toBe(16) -- owner 2026-12-07: + seven; owner 2026-12-08: + three (face kit)
 		T.expect(#ClassLooks.BUILDS).toBe(3)
 		T.expect(#ClassLooks.PAINTS).toBe(10) -- owner 2026-12-07: + four drawn from parts
 		T.expect(#ClassLooks.PAINT_COLORS).toBe(6)

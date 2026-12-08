@@ -52,6 +52,12 @@
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
   Boru, Pustkowi i Szczytów; nieobejrzane w Studio (wygląd, czas rysowania na kliencie, EditableImage w opublikowanej
   grze). Nowe malowane obrazy tych map (kadr z aktualnego SVG wiki) mogą je kiedyś zastąpić.
+- **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
+  `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
+  czasu brody i ozdoby rysują się po staremu z części. Do wgrania 15 obrazków `art/face` (6 brwi → `FaceKit.BROWS`, 9
+  malunków → `BodyLooks.paints`); do ustawienia w Studio `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy,
+  `brows = false` dla twarzy z własnymi brwiami) i sprawdzenie kształtu głowy pod maską. Typ ciała na figurze
+  blokowej i podglądy kształtu nieobejrzane.
 - **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).

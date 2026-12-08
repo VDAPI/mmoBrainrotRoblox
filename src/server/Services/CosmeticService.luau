@@ -792,10 +792,13 @@ local function loadClothes()
 	folder.Parent = ReplicatedStorage
 end
 
-local function buildMannequin()
+-- The bare figure of the default look with the body code `body` (nil = the standard body), its joints solved, or nil.
+local function bareFigure(body: string?): Model?
+	local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
+	look.body = body
 	local spec = CharacterLook.resolve({
 		classId = "Warrior",
-		look = ClassLooks.DEFAULT_LOOK,
+		look = look,
 		robloxAvatar = false,
 		spec = { colors = { main = "#808080", second = "#808080" }, garments = {}, shirt = 0, pants = 0 },
 	})
@@ -803,7 +806,46 @@ local function buildMannequin()
 		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, nil), Enum.HumanoidRigType.R15)
 	end)
 	if not ok or not model then
-		log:warn("no mannequin (%s): the previews use the block figure", tostring(model))
+		log:warn("no figure for the previews (%s)", tostring(model))
+		return nil
+	end
+	return model :: Model
+end
+
+-- Owner 2026-12-08: the shape figures of the previews (AvatarBuild.SHAPES): the default figure at the largest body
+-- type, slim (slenderness 0) and slender (1); the previews blend their parts like Roblox does on the real body.
+local function buildShapes()
+	local folder = Instance.new("Folder")
+	folder.Name = AvatarBuild.SHAPES
+	local top = BodyLooks.BODY_STEPS
+	local shapes: { [string]: { number } } = { type = { 0, 0, 0, 0, 0, top, 0 }, slender = { 0, 0, 0, 0, 0, top, top } }
+	for name, notches in shapes do
+		local figure = bareFigure(CharacterLook.bodyCode(notches))
+		if figure then
+			LookBuild.stripScripts(figure)
+			AvatarBuild.solveJoints(figure)
+			for _, item in figure:GetDescendants() do
+				if item:IsA("BasePart") then
+					item.Anchored = true
+					item.CanCollide = false
+				end
+			end
+			figure.Name = name
+			figure:PivotTo(CFrame.new())
+			figure.Parent = folder
+		end
+	end
+	local old = ReplicatedStorage:FindFirstChild(AvatarBuild.SHAPES)
+	if old then
+		old:Destroy()
+	end
+	folder.Parent = ReplicatedStorage
+end
+
+local function buildMannequin()
+	local model = bareFigure(nil)
+	if not model then
+		log:warn("no mannequin: the previews use the block figure")
 		return
 	end
 	local mannequin = model :: Model
@@ -887,6 +929,7 @@ function CosmeticService.Start()
 	task.spawn(loadLookParts)
 	task.spawn(loadClothes)
 	task.spawn(buildMannequin)
+	task.spawn(buildShapes)
 	Players.PlayerRemoving:Connect(function(player)
 		removePet(player)
 		local watch = modelWatch[player]

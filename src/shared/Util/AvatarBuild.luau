@@ -17,6 +17,8 @@ local ClassKits = require("../Data/ClassKits")
 local LayeredLook = require("../Logic/LayeredLook")
 local LayeredLooks = require("../Data/LayeredLooks")
 local ClassLooks = require("../Data/ClassLooks")
+local FaceKit = require("../Data/FaceKit")
+local FaceKitPieces = require("../Data/FaceKitPieces")
 local FaceParts = require("../Data/FaceParts")
 local HairTint = require("../Logic/HairTint")
 local LookBuild = require("./LookBuild")
@@ -114,8 +116,9 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 	desc.WidthScale = scales.width * spec.build.width
 	desc.DepthScale = scales.depth * spec.build.depth
 	desc.HeadScale = scales.head * spec.build.head
-	desc.BodyTypeScale = scales.bodyType
-	desc.ProportionScale = scales.proportion
+	-- owner 2026-12-08: and its shape scales (Roblox's body type and slenderness; 0 in avatar mode)
+	desc.BodyTypeScale = math.clamp(scales.bodyType + spec.build.bodyType, 0, 1)
+	desc.ProportionScale = math.clamp(scales.proportion + spec.build.slender, 0, 1)
 	for _, field in BodyLooks.PART_FIELDS do
 		desc[field] = if style.blocky then 0 else BodyLooks.parts[field] or 0
 	end
@@ -733,18 +736,11 @@ local function facePiece(
 	alpha: any
 ): BasePart?
 	local part: BasePart?
-	if shape == "round" then
+	-- owner 2026-12-08: a Ball part is always a sphere (its size goes uniform), so "ball" is a stretched sphere too
+	if shape == "round" or shape == "ball" then
 		part = blob(ctx, head, size, offset, color, material)
 	else
-		part = piece(
-			ctx,
-			head,
-			size,
-			offset,
-			color,
-			material,
-			if shape == "ball" then Enum.PartType.Ball else Enum.PartType.Block
-		)
+		part = piece(ctx, head, size, offset, color, material, Enum.PartType.Block)
 	end
 	if part then
 		part.Name = "FacePiece"
@@ -839,11 +835,11 @@ local function drawFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 	if detail then
 		headParts(ctx, head, detail, face)
 	end
+	local image = BodyLooks.paints[face.paint]
 	local shapes = PAINT_SHAPES[face.paint]
-	if shapes then
+	if shapes and not (image and image ~= 0) then
 		headParts(ctx, head, shapes, face)
 	end
-	local image = BodyLooks.paints[face.paint]
 	if image and image ~= 0 then
 		local decal = Instance.new("Decal")
 		decal.Name = "FacePaint"
@@ -858,6 +854,214 @@ local function drawFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 		ref.Value = decal
 		ref.Parent = ctx.folder
 	end
+end
+
+-- Owner 2026-12-08: the face kit (Data/FaceKit) -----------------------------------------------------------------
+-- Beards, head details and the face masks modelled on the block head in Blender and imported as one model. The pieces
+-- of the look's choices are welded to the head where they sat on the modelled head (the markers give the frame back),
+-- grown with the live head and moved with the face's features (Data/BodyLooks.faceLayout).
+
+type KitItem = { item: BasePart, piece: FaceKitPieces.Piece }
+type FaceKitModel = { frame: CFrame, scale: number, items: { KitItem } }
+local faceKits: { [Instance]: FaceKitModel } = setmetatable({}, { __mode = "k" }) :: any
+
+local function faceKit(): FaceKitModel?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild(FaceKit.FOLDER)
+	local template = folder and folder:FindFirstChild(FaceKit.MODEL)
+	if not template then
+		return nil
+	end
+	local known = faceKits[template]
+	if known then
+		return known
+	end
+	local frame, scale = MarkerFrame.read(template, FaceKit.MARKERS)
+	if not frame then
+		warnOnce("facekit", `Assets.{FaceKit.FOLDER}.{FaceKit.MODEL} has no markers: the face is drawn from parts`)
+		return nil
+	end
+	local items: { KitItem } = {}
+	for _, item in template:GetDescendants() do
+		if item:IsA("BasePart") then
+			local piece = FaceKitPieces[MarkerFrame.baseName(item.Name)]
+			if piece then
+				table.insert(items, { item = item, piece = piece })
+			end
+		end
+	end
+	local made: FaceKitModel = { frame = frame, scale = scale, items = items }
+	faceKits[template] = made
+	return made
+end
+
+-- Whether the face kit is in the place (ReplicatedStorage.Assets.FaceLooks.face_kit with its markers).
+function AvatarBuild.hasFaceKit(): boolean
+	return faceKit() ~= nil
+end
+
+-- The vertical shift (studs on the standard head) of a piece that follows a feature of the face.
+local function featureShift(faceId: string, anchor: string): number
+	local layout = BodyLooks.faceLayout[faceId]
+	local value = if layout and anchor ~= "" then (layout :: any)[anchor] else nil
+	return if type(value) == "number" then value else 0
+end
+
+local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3): Color3
+	if role.skin then
+		return skin
+	end
+	local shade = role.hair
+	if shade then
+		if shade > 0 then
+			return hair:Lerp(Color3.new(1, 1, 1), shade)
+		elseif shade < 0 then
+			return hair:Lerp(Color3.new(), -shade)
+		end
+		return hair
+	end
+	return Color3.fromHex(role.hex or "#808080")
+end
+
+-- Wears every piece of the kit whose group is in `groups` on `head`; the placed parts by group.
+local function placeFaceKit(
+	ctx: Ctx,
+	kit: FaceKitModel,
+	head: BasePart,
+	groups: { [string]: boolean },
+	face: CharacterLook.FaceSpec
+): { [string]: { BasePart } }
+	local hair = Color3.fromHex(face.hair)
+	local skin = head.Color
+	local grow = head.Size / FaceKit.HEAD_SIZE
+	local out: { [string]: { BasePart } } = {}
+	for _, entry in kit.items do
+		local piece = entry.piece
+		if not groups[piece.group] then
+			continue
+		end
+		local role = FaceKit.ROLES[piece.role] or FaceKit.ROLES.hair
+		local item = entry.item
+		local part = item:Clone()
+		part:ClearAllChildren()
+		-- the piece in the kit's frame (studs on the modelled head), moved with its feature, grown with the head
+		local local0 = kit.frame:ToObjectSpace(item.CFrame)
+		local turn = local0.Rotation
+		local along = Vector3.new(
+			(turn.XVector * grow).Magnitude,
+			(turn.YVector * grow).Magnitude,
+			(turn.ZVector * grow).Magnitude
+		)
+		part.Size = item.Size * kit.scale * along
+		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(face.id, piece.anchor), 0)) * grow
+		part.Name = `Face_{piece.group}`
+		part.Anchored = false
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Massless = true
+		part.Color = roleColor(role, hair, skin)
+		if role.material == "" then
+			part.Material = head.Material
+		else
+			local ok, material = pcall(function()
+				return (Enum.Material :: any)[role.material]
+			end)
+			part.Material = if ok and material then material else Enum.Material.SmoothPlastic
+		end
+		part.Transparency = FaceKit.TRANSPARENCY[piece.group] or role.transparency or 0
+		part.CastShadow = not role.skin and part.Transparency == 0
+		if part:IsA("MeshPart") then
+			part.TextureID = ""
+		end
+		weld(part, head, CFrame.new(at) * turn)
+		part.Parent = ctx.folder
+		local list = out[piece.group]
+		if not list then
+			list = {}
+			out[piece.group] = list
+		end
+		table.insert(list, part)
+	end
+	return out
+end
+
+-- The side of `part` that looks where the head looks (a decal on it faces out of the face).
+local function frontOf(part: BasePart, head: BasePart): Enum.NormalId
+	local v = part.CFrame:VectorToObjectSpace(head.CFrame.LookVector)
+	local ax, ay, az = math.abs(v.X), math.abs(v.Y), math.abs(v.Z)
+	if az >= ax and az >= ay then
+		return if v.Z < 0 then Enum.NormalId.Front else Enum.NormalId.Back
+	elseif ax >= ay then
+		return if v.X > 0 then Enum.NormalId.Right else Enum.NormalId.Left
+	end
+	return if v.Y > 0 then Enum.NormalId.Top else Enum.NormalId.Bottom
+end
+
+local function decalOn(part: BasePart, head: BasePart, name: string, image: number, z: number): Decal
+	local decal = Instance.new("Decal")
+	decal.Name = name
+	decal.Face = frontOf(part, head)
+	decal.Texture = `rbxassetid://{image}`
+	decal.ZIndex = z
+	decal.Parent = part
+	return decal
+end
+
+-- The whole face from the kit: the face mask with the face and the paint, the brows, the beard and the head detail.
+-- False when the kit or its face mask is missing (the face is drawn the old way).
+local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
+	local head = ctx.head
+	local kit = faceKit()
+	local image = BodyLooks.blockFaces[face.id]
+	if not head or not kit or not image then
+		return false
+	end
+	local groups: { [string]: boolean } = { [FaceKit.MASK_FACE] = true }
+	if face.beard ~= "beard_none" then
+		groups[face.beard] = true
+	end
+	if face.detail ~= "detail_none" then
+		groups[face.detail] = true
+	end
+	local layout = BodyLooks.faceLayout[face.id]
+	local brows = FaceKit.BROWS[face.brows] or 0
+	if brows ~= 0 and not (layout and layout.brows == false) then
+		groups[FaceKit.MASK_BROWS] = true
+	end
+	local placed = placeFaceKit(ctx, kit, head, groups, face)
+	local masks = placed[FaceKit.MASK_FACE]
+	local mask = masks and masks[1]
+	if not mask then
+		-- an old import without the mask: nothing of the kit stays, the old face is drawn
+		for _, list in placed do
+			for _, part in list do
+				part:Destroy()
+			end
+		end
+		return false
+	end
+	-- the head's own face texture goes (the mask covers the front), the chosen face lies on the mask
+	if head:IsA("MeshPart") then
+		head.TextureID = ""
+	end
+	decalOn(mask, head, "face", image, FaceKit.Z_FACE)
+	local paint = BodyLooks.paints[face.paint]
+	if paint and paint ~= 0 then
+		local decal = decalOn(mask, head, "FacePaint", paint, FaceKit.Z_PAINT)
+		decal.Color3 = Color3.fromHex(face.paintColor)
+		decal.Transparency = 0.1
+	elseif PAINT_SHAPES[face.paint] then
+		headParts(ctx, head, PAINT_SHAPES[face.paint], face)
+	end
+	local strips: { BasePart } = placed[FaceKit.MASK_BROWS] or {}
+	for _, strip in strips do
+		strip.Transparency = 1
+		strip.CastShadow = false
+		local decal = decalOn(strip, head, "Brows", brows, 1)
+		decal.Color3 = Color3.fromHex(face.hair)
+	end
+	return true
 end
 
 -- W10: a look part the server loaded into ReplicatedStorage (Data/BodyLooks.PARTS_FOLDER).
@@ -1050,14 +1254,39 @@ end
 -- description). Each part keeps its size and its place against the root at scale 1 in attributes (its attachments
 -- their positions). Owner 2026-12-07, the body editor: the height too (the feet stay on the ground: heights grow from
 -- the lowest point of the figure) and the head (it grows by itself and stays on the neck), as a description scales
--- them on the server.
+-- them on the server. Owner 2026-12-08: the shape scales (body type, slenderness) blend each part towards the
+-- server's shape figures (AvatarBuild.SHAPES: the mannequin at body type 1, slenderness 0 and 1), as Roblox blends
+-- the parts between their classic and their shaped sizes.
 local REST_ATTACHMENT = "VaelthornAttachAt"
+-- ReplicatedStorage folder the server fills with the shape figures ("type", "slender") for the previews.
+AvatarBuild.SHAPES = "VaelthornMannequinShapes"
+
+type Shape = { size: Vector3, at: Vector3 }
+-- The size and place (against the root) of every part of a shape figure.
+local function shapeOf(name: string): { [string]: Shape }?
+	local folder = ReplicatedStorage:FindFirstChild(AvatarBuild.SHAPES)
+	local figure = folder and folder:FindFirstChild(name)
+	local root = figure and figure:FindFirstChild("HumanoidRootPart")
+	if not figure or not root or not root:IsA("BasePart") then
+		return nil
+	end
+	local out: { [string]: Shape } = {}
+	for _, p in figure:GetChildren() do
+		if p:IsA("BasePart") and p ~= root then
+			out[p.Name] = { size = p.Size, at = root.CFrame:PointToObjectSpace(p.Position) }
+		end
+	end
+	return out
+end
+
 local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	type Rest = { part: BasePart, size: Vector3, at: CFrame }
+	type Rest = { part: BasePart, size: Vector3, at: CFrame, shapedSize: Vector3, shapedAt: Vector3 }
+	local typed = if build.bodyType > 0 then shapeOf("type") else nil
+	local slender = if build.bodyType > 0 and build.slender > 0 then shapeOf("slender") else nil
 	local rests: { Rest } = {}
 	local ground = math.huge
 	for _, p in model:GetChildren() do
@@ -1069,9 +1298,19 @@ local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 				p:SetAttribute("VaelthornSize", size)
 				p:SetAttribute("VaelthornAt", at)
 			end
-			local rest: Rest = { part = p, size = size :: Vector3, at = at :: CFrame }
+			local restSize, restAt = size :: Vector3, at :: CFrame
+			local shapedSize, shapedAt = restSize, restAt.Position
+			local t = typed and typed[p.Name]
+			if t then
+				local s = slender and slender[p.Name]
+				local targetSize = if s then t.size:Lerp(s.size, build.slender) else t.size
+				local targetAt = if s then t.at:Lerp(s.at, build.slender) else t.at
+				shapedSize = restSize:Lerp(targetSize, build.bodyType)
+				shapedAt = restAt.Position:Lerp(targetAt, build.bodyType)
+			end
+			local rest: Rest = { part = p, size = restSize, at = restAt, shapedSize = shapedSize, shapedAt = shapedAt }
 			table.insert(rests, rest)
-			ground = math.min(ground, rest.at.Position.Y - rest.size.Y / 2)
+			ground = math.min(ground, shapedAt.Y - shapedSize.Y / 2)
 		end
 	end
 	if ground == math.huge then
@@ -1083,13 +1322,14 @@ local function scaleBuild(model: Model, build: CharacterLook.BodyScales)
 	end
 	for _, rest in rests do
 		local p = rest.part
-		local partK = k
-		local position = placed(rest.at.Position)
+		local shapeK = rest.shapedSize / rest.size
+		local partK = shapeK * k
+		local position = placed(rest.shapedAt)
 		if p.Name == "Head" then
 			-- the head scales evenly by itself; its bottom stays on the scaled neck
-			partK = Vector3.one * build.head
-			local neck = placed(rest.at.Position - Vector3.new(0, rest.size.Y / 2, 0))
-			position = neck + Vector3.new(0, rest.size.Y * build.head / 2, 0)
+			partK = shapeK * build.head
+			local neck = placed(rest.shapedAt - Vector3.new(0, rest.shapedSize.Y / 2, 0))
+			position = neck + Vector3.new(0, rest.shapedSize.Y * build.head / 2, 0)
 		end
 		p.Size = rest.size * partK
 		p.CFrame = root.CFrame * (CFrame.new(position) * rest.at.Rotation)
@@ -1548,10 +1788,13 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 				tint(child, face.hair, false)
 			end
 		end
-		if blocky then
-			blockFace(ctx, face)
+		-- owner 2026-12-08: the face kit when it is in the place, else the face drawn the old way
+		if not (blocky and kitFace(ctx, face)) then
+			if blocky then
+				blockFace(ctx, face)
+			end
+			drawFace(ctx, face)
 		end
-		drawFace(ctx, face)
 	end
 end
 

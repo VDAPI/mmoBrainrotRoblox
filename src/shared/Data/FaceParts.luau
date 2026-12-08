@@ -4,7 +4,9 @@
 
 -- W10: facial hair from parts in the hair colour, placed from the face's front attachment (FaceFrontAttachment: the
 -- nose tip; +Y up, -Z out of the face): { width, height, depth, x, y, z, shape, transparency? } in head widths.
--- Shapes: "block", "ball" (a Ball part), "round" (owner 2026-12-07: a sphere mesh stretched to the size).
+-- Shapes: "block", "ball" and "round" (owner 2026-12-07: a sphere mesh stretched to the size; owner 2026-12-08: a
+-- "ball" too, a Ball part ignored the size). Owner 2026-12-08: only the fallback now: with the face kit imported
+-- (Data/FaceKit) the beards and details are the Blender models welded to the head.
 local BEARDS: { [string]: { { any } } } = {
 	-- owner 2026-12-07: seven more (the look shop sells five of them)
 	beard_stubble = {
@@ -70,6 +72,21 @@ local BEARDS: { [string]: { { any } } } = {
 		{ 0.36, 0.08, 0.12, 0, -0.15, 0.02, "block" },
 		{ 0.72, 0.3, 0.38, 0, -0.32, 0.21, "ball" },
 		{ 0.38, 0.55, 0.22, 0, -0.62, 0.12, "ball" },
+	},
+	-- owner 2026-12-08: three more (modelled in Blender, Data/FaceKit; these parts only until the kit is imported)
+	beard_vandyke = {
+		{ 0.34, 0.07, 0.1, 0, -0.15, 0.02, "round" },
+		{ 0.14, 0.26, 0.12, 0, -0.36, 0.04, "round" },
+	},
+	beard_bushy = {
+		{ 0.4, 0.09, 0.14, 0, -0.15, 0.03, "round" },
+		{ 0.82, 0.36, 0.44, 0, -0.32, 0.24, "round" },
+		{ 0.58, 0.3, 0.3, 0, -0.48, 0.14, "round" },
+	},
+	beard_sage = {
+		{ 0.38, 0.08, 0.12, 0, -0.15, 0.02, "round" },
+		{ 0.72, 0.3, 0.38, 0, -0.32, 0.21, "round" },
+		{ 0.4, 0.75, 0.22, 0, -0.72, 0.12, "round" },
 	},
 }
 

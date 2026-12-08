@@ -384,6 +384,9 @@ NpcLooks.BEARDS = {
 	"beard_muttonchops",
 	"beard_forked",
 	"beard_braided",
+	-- owner 2026-12-08: two of the Blender face kit's new ones
+	"beard_vandyke",
+	"beard_bushy",
 }
 -- Share of the men the id gives a beard to (the older ones all have one).
 NpcLooks.BEARDED = 0.55

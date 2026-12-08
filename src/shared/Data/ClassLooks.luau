@@ -99,8 +99,9 @@ export type Look = {
 	build: string?,
 	paint: string?,
 	paintColor: string?,
-	-- owner 2026-12-07, the body editor: "height,width,depth,head,proportion" notches (Data/BodyLooks.sliders,
-	-- Logic/CharacterLook.body); missing = all 0
+	-- owner 2026-12-07, the body editor: the notches of Data/BodyLooks.sliders in their order (owner 2026-12-08:
+	-- seven, "height,width,depth,head,proportion,bodyType,slender"; an older five-field code is converted,
+	-- Logic/CharacterLook.bodyNotches); missing = all 0
 	body: string?,
 	-- owner 2026-12-07 (look shop): a head detail drawn from parts (DETAILS); missing = "detail_none"
 	detail: string?,
@@ -389,21 +390,25 @@ local BROWS: { Choice } = {
 	{ id = "brows_6" },
 }
 
--- W10: facial hair, drawn from parts in the hair colour (Util/AvatarBuild BEARDS). Owner 2026-12-07: seven more
--- (stubble and the chin strap free, the rest premium).
+-- W10: facial hair in the hair colour. Owner 2026-12-07: seven more (stubble and the chin strap free, the rest
+-- premium). Owner 2026-12-08: modelled in Blender (Data/FaceKit: the face kit welded to the head; the parts of
+-- Data/FaceParts.BEARDS only until it is imported), and three more: the pointed beard, the bushy one and the sage's.
 local BEARDS: { Choice } = {
 	{ id = "beard_none" },
 	{ id = "beard_stubble" },
 	{ id = "beard_moustache" },
 	{ id = "beard_goatee" },
+	{ id = "beard_vandyke" },
 	{ id = "beard_chinstrap" },
 	{ id = "beard_short" },
 	{ id = "beard_full" },
+	{ id = "beard_bushy" },
 	{ id = "beard_long" },
 	paid({ id = "beard_handlebar" }, 150),
 	paid({ id = "beard_muttonchops" }, 150),
 	paid({ id = "beard_forked" }, 200, true),
 	paid({ id = "beard_braided" }, 250, true),
+	paid({ id = "beard_sage" }, 250, true),
 	paid({ id = "beard_twinbraids" }, 300, true),
 }
 
@@ -507,7 +512,7 @@ local DEFAULT_LOOK: Look = table.freeze({
 	build = "build_medium",
 	paint = "paint_none",
 	paintColor = "pc_ochre",
-	body = "0,0,0,0,0",
+	body = "0,0,0,0,0,0,0",
 	detail = "detail_none",
 })
 

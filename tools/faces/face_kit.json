@@ -1,0 +1,297 @@
+{
+ "beard_braided-gather": {
+  "anchor": "",
+  "group": "beard_braided",
+  "role": "hair"
+ },
+ "beard_braided-main": {
+  "anchor": "",
+  "group": "beard_braided",
+  "role": "hair"
+ },
+ "beard_braided-moustache": {
+  "anchor": "mouth",
+  "group": "beard_braided",
+  "role": "hair"
+ },
+ "beard_braided-tassel": {
+  "anchor": "",
+  "group": "beard_braided",
+  "role": "hairdark"
+ },
+ "beard_braided-tie": {
+  "anchor": "",
+  "group": "beard_braided",
+  "role": "gold"
+ },
+ "beard_bushy-locks": {
+  "anchor": "",
+  "group": "beard_bushy",
+  "role": "hair"
+ },
+ "beard_bushy-main": {
+  "anchor": "",
+  "group": "beard_bushy",
+  "role": "hair"
+ },
+ "beard_bushy-moustache": {
+  "anchor": "mouth",
+  "group": "beard_bushy",
+  "role": "hair"
+ },
+ "beard_bushy-shade": {
+  "anchor": "",
+  "group": "beard_bushy",
+  "role": "hairdark"
+ },
+ "beard_chinstrap-strap": {
+  "anchor": "",
+  "group": "beard_chinstrap",
+  "role": "hair"
+ },
+ "beard_forked-forks": {
+  "anchor": "",
+  "group": "beard_forked",
+  "role": "hair"
+ },
+ "beard_forked-main": {
+  "anchor": "",
+  "group": "beard_forked",
+  "role": "hair"
+ },
+ "beard_forked-moustache": {
+  "anchor": "mouth",
+  "group": "beard_forked",
+  "role": "hair"
+ },
+ "beard_forked-shade": {
+  "anchor": "",
+  "group": "beard_forked",
+  "role": "hairdark"
+ },
+ "beard_full-locks": {
+  "anchor": "",
+  "group": "beard_full",
+  "role": "hair"
+ },
+ "beard_full-main": {
+  "anchor": "",
+  "group": "beard_full",
+  "role": "hair"
+ },
+ "beard_full-moustache": {
+  "anchor": "mouth",
+  "group": "beard_full",
+  "role": "hair"
+ },
+ "beard_full-shade": {
+  "anchor": "",
+  "group": "beard_full",
+  "role": "hairdark"
+ },
+ "beard_goatee-main": {
+  "anchor": "",
+  "group": "beard_goatee",
+  "role": "hair"
+ },
+ "beard_goatee-moustache": {
+  "anchor": "mouth",
+  "group": "beard_goatee",
+  "role": "hair"
+ },
+ "beard_handlebar-main": {
+  "anchor": "mouth",
+  "group": "beard_handlebar",
+  "role": "hair"
+ },
+ "beard_long-locks": {
+  "anchor": "",
+  "group": "beard_long",
+  "role": "hair"
+ },
+ "beard_long-main": {
+  "anchor": "",
+  "group": "beard_long",
+  "role": "hair"
+ },
+ "beard_long-moustache": {
+  "anchor": "mouth",
+  "group": "beard_long",
+  "role": "hair"
+ },
+ "beard_long-shade": {
+  "anchor": "",
+  "group": "beard_long",
+  "role": "hairdark"
+ },
+ "beard_moustache-main": {
+  "anchor": "mouth",
+  "group": "beard_moustache",
+  "role": "hair"
+ },
+ "beard_muttonchops-main": {
+  "anchor": "",
+  "group": "beard_muttonchops",
+  "role": "hair"
+ },
+ "beard_muttonchops-moustache": {
+  "anchor": "mouth",
+  "group": "beard_muttonchops",
+  "role": "hair"
+ },
+ "beard_sage-locks": {
+  "anchor": "",
+  "group": "beard_sage",
+  "role": "hair"
+ },
+ "beard_sage-main": {
+  "anchor": "",
+  "group": "beard_sage",
+  "role": "hair"
+ },
+ "beard_sage-moustache": {
+  "anchor": "mouth",
+  "group": "beard_sage",
+  "role": "hair"
+ },
+ "beard_sage-shade": {
+  "anchor": "",
+  "group": "beard_sage",
+  "role": "hairdark"
+ },
+ "beard_short-chin": {
+  "anchor": "",
+  "group": "beard_short",
+  "role": "hairdark"
+ },
+ "beard_short-main": {
+  "anchor": "",
+  "group": "beard_short",
+  "role": "hair"
+ },
+ "beard_short-moustache": {
+  "anchor": "mouth",
+  "group": "beard_short",
+  "role": "hair"
+ },
+ "beard_stubble-shadow": {
+  "anchor": "",
+  "group": "beard_stubble",
+  "role": "hairdark"
+ },
+ "beard_twinbraids-braids": {
+  "anchor": "",
+  "group": "beard_twinbraids",
+  "role": "hair"
+ },
+ "beard_twinbraids-main": {
+  "anchor": "",
+  "group": "beard_twinbraids",
+  "role": "hair"
+ },
+ "beard_twinbraids-moustache": {
+  "anchor": "mouth",
+  "group": "beard_twinbraids",
+  "role": "hair"
+ },
+ "beard_twinbraids-tassels": {
+  "anchor": "",
+  "group": "beard_twinbraids",
+  "role": "hairdark"
+ },
+ "beard_twinbraids-ties": {
+  "anchor": "",
+  "group": "beard_twinbraids",
+  "role": "silver"
+ },
+ "beard_vandyke-main": {
+  "anchor": "",
+  "group": "beard_vandyke",
+  "role": "hair"
+ },
+ "beard_vandyke-moustache": {
+  "anchor": "mouth",
+  "group": "beard_vandyke",
+  "role": "hair"
+ },
+ "detail_beads-gold": {
+  "anchor": "",
+  "group": "detail_beads",
+  "role": "gold"
+ },
+ "detail_beads-silver": {
+  "anchor": "",
+  "group": "detail_beads",
+  "role": "silver"
+ },
+ "detail_beads-strands": {
+  "anchor": "",
+  "group": "detail_beads",
+  "role": "hair"
+ },
+ "detail_circlet-gem": {
+  "anchor": "",
+  "group": "detail_circlet",
+  "role": "gem"
+ },
+ "detail_circlet-ring": {
+  "anchor": "",
+  "group": "detail_circlet",
+  "role": "gold"
+ },
+ "detail_earrings-gold": {
+  "anchor": "",
+  "group": "detail_earrings",
+  "role": "gold"
+ },
+ "detail_eyepatch-patch": {
+  "anchor": "eyes",
+  "group": "detail_eyepatch",
+  "role": "leather"
+ },
+ "detail_eyepatch-strap": {
+  "anchor": "eyes",
+  "group": "detail_eyepatch",
+  "role": "leather"
+ },
+ "detail_feather-quill": {
+  "anchor": "",
+  "group": "detail_feather",
+  "role": "quill"
+ },
+ "detail_feather-tip": {
+  "anchor": "",
+  "group": "detail_feather",
+  "role": "tip"
+ },
+ "detail_headband-band": {
+  "anchor": "",
+  "group": "detail_headband",
+  "role": "cloth"
+ },
+ "detail_headband-knot": {
+  "anchor": "",
+  "group": "detail_headband",
+  "role": "cloth"
+ },
+ "detail_monocle-lens": {
+  "anchor": "eyes",
+  "group": "detail_monocle",
+  "role": "lens"
+ },
+ "detail_monocle-rim": {
+  "anchor": "eyes",
+  "group": "detail_monocle",
+  "role": "gold"
+ },
+ "mask_brows-skin": {
+  "anchor": "brows",
+  "group": "mask_brows",
+  "role": "skin"
+ },
+ "mask_face-skin": {
+  "anchor": "",
+  "group": "mask_face",
+  "role": "skin"
+ }
+}

@@ -450,8 +450,11 @@
   `look_<id>` rodzaju `look` robi się sam (`Data/Cosmetics`), potrzebna tylko nazwa `cosmetic.look_<id>` w obu Locale.
   Nowa twarz: wpis w `FACES`, obraz klasycznej twarzy w `BodyLooks.blockFaces`, `look.face.<id>`; nowa fryzura: wpis w
   `HAIRS` (`hair(id, styl)`), włosy Roblox w `BodyLooks.hairs` (z `tone`, chyba że tekstura jasna), `look.hair.<id>`.
-  Nowa broda / ozdoba / malunek z części: rysunek w `Data/FaceParts`, wpis w `BEARDS` / `DETAILS` / `PAINTS`, nazwa w
-  Locale. Nowe pole wyglądu: `ClassLooks.FIELDS`, `DEFAULT_LOOK`, koniec `CharacterLook.WIRE` i `"string?"` na końcu
+  Nowa broda / ozdoba (2026-12-08): model w `tools/faces/face_kit.py` (`build_beards` / `build_details`, części
+  `<id>-<część>` z rolą koloru i kotwicą), `face_blend.py --out <dir>` (GLB + `face_kit.json`), `gen_pieces.py`
+  (`Data/FaceKitPieces`), import GLB w Studio i `sort_imports`; do tego zapasowy rysunek z części w `Data/FaceParts`,
+  wpis w `BEARDS` / `DETAILS` i nazwa w Locale. Nowy malunek: obrazek w `make_face_art.py` (układ klasycznych twarzy),
+  wgrany, id w `BodyLooks.paints`, wpis w `PAINTS`. Podgląd: `face_blend.py --render mask_face+<id>`. Nowe pole wyglądu: `ClassLooks.FIELDS`, `DEFAULT_LOOK`, koniec `CharacterLook.WIRE` i `"string?"` na końcu
   `CreateCharacter` / `SetCharacterLook`. Potem `lune run tools/wikidump.luau`; `tests/lookshop.spec` sprawdza resztę.
 - **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
   `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i

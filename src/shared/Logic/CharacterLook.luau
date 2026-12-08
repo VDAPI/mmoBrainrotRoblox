@@ -181,62 +181,86 @@ end
 
 -- Owner 2026-12-07, the body editor ----------------------------------------------------------------------------
 
--- The body notches of a look ("height,width,depth,head,proportion", Data/BodyLooks.sliders): every field a whole
--- number in -BODY_STEPS..BODY_STEPS. The code of the standard body:
-CharacterLook.BODY_DEFAULT = "0,0,0,0,0"
-local BODY_MAX_LEN = 40
+-- The body notches of a look (Data/BodyLooks.sliders, in their order): every field a whole number inside its
+-- slider's range. The code of the standard body:
+local function zeros(): string
+	local parts = table.create(#BodyLooks.sliders, "0")
+	return table.concat(parts, ",")
+end
+CharacterLook.BODY_DEFAULT = zeros()
+local BODY_MAX_LEN = 60
 
-local function splitBody(value: any): { string }?
-	if type(value) ~= "string" or #value > BODY_MAX_LEN then
-		return nil
+local function bounds(i: number): (number, number)
+	local slider = BodyLooks.sliders[i]
+	local steps = BodyLooks.BODY_STEPS
+	return slider.min or -steps, slider.max or steps
+end
+
+local function clean(n: any, i: number): number
+	local v = tonumber(n)
+	if v == nil or v ~= v or v == math.huge or v == -math.huge then
+		v = 0
 	end
-	local parts = string.split(value, ",")
-	return if #parts == #BodyLooks.sliders then parts else nil
+	local lo, hi = bounds(i)
+	return math.clamp(math.round(v :: number), lo, hi) + 0 -- + 0: never -0
 end
 
 -- The notches of `value` (a body code), sanitized: a malformed code is the standard body, a field is rounded and
--- clamped to -BODY_STEPS..BODY_STEPS. Always a new list of #BodyLooks.sliders numbers.
+-- clamped to its slider. Owner 2026-12-08: a code from before (Data/BodyLooks.LEGACY_BODY, five fields) becomes
+-- today's notches with the same scales, to the nearest notch. Always a new list of #BodyLooks.sliders numbers.
 function CharacterLook.bodyNotches(value: any): { number }
-	local steps = BodyLooks.BODY_STEPS
-	local parts = splitBody(value)
-	local out: { number } = {}
-	for i = 1, #BodyLooks.sliders do
-		local n = if parts then tonumber(parts[i]) else nil
-		if n == nil or n ~= n or n == math.huge or n == -math.huge then
-			n = 0
+	local out: { number } = table.create(#BodyLooks.sliders, 0)
+	if type(value) ~= "string" or #value > BODY_MAX_LEN then
+		return out
+	end
+	local parts = string.split(value, ",")
+	local legacy = BodyLooks.LEGACY_BODY
+	if #parts == #legacy.ranges and #parts ~= #BodyLooks.sliders then
+		for i, range in legacy.ranges do
+			local old = tonumber(parts[i])
+			if old == nil or old ~= old or old == math.huge or old == -math.huge then
+				old = 0
+			end
+			local scale = math.clamp(math.round(old :: number), -legacy.steps, legacy.steps) * range / legacy.steps
+			out[i] = clean(scale * BodyLooks.BODY_STEPS / BodyLooks.sliders[i].range, i)
 		end
-		out[i] = math.clamp(math.round(n :: number), -steps, steps) + 0 -- + 0: never -0
+		return out
+	end
+	if #parts ~= #BodyLooks.sliders then
+		return out
+	end
+	for i = 1, #BodyLooks.sliders do
+		out[i] = clean(parts[i], i)
 	end
 	return out
 end
 
--- The canonical code of a list of notches (sanitized like bodyNotches).
+-- The canonical code of a list of notches (sanitized like bodyNotches; a missing notch is 0).
 function CharacterLook.bodyCode(notches: { any }): string
-	local steps = BodyLooks.BODY_STEPS
 	local parts: { string } = {}
 	for i = 1, #BodyLooks.sliders do
-		local n = if type(notches) == "table" then tonumber(notches[i]) else nil
-		if n == nil or n ~= n or n == math.huge or n == -math.huge then
-			n = 0
-		end
-		parts[i] = tostring(math.clamp(math.round(n :: number), -steps, steps) + 0) -- + 0: never "-0"
+		parts[i] = tostring(clean(if type(notches) == "table" then notches[i] else nil, i))
 	end
 	return table.concat(parts, ",")
 end
 
--- Whether `value` is a body code a client may send: nil (keep / the standard body) or exactly #sliders whole numbers
--- inside the range.
+-- Whether `value` is a body code a client may send: nil (keep / the standard body) or exactly #sliders whole numbers,
+-- each inside its slider.
 function CharacterLook.bodyValid(value: any): boolean
 	if value == nil then
 		return true
 	end
-	local parts = splitBody(value)
-	if not parts then
+	if type(value) ~= "string" or #value > BODY_MAX_LEN then
 		return false
 	end
-	for _, part in parts do
+	local parts = string.split(value, ",")
+	if #parts ~= #BodyLooks.sliders then
+		return false
+	end
+	for i, part in parts do
 		local n = tonumber(part)
-		if n == nil or n ~= math.floor(n) or math.abs(n) > BodyLooks.BODY_STEPS then
+		local lo, hi = bounds(i)
+		if n == nil or n ~= math.floor(n) or n < lo or n > hi then
 			return false
 		end
 	end
@@ -253,21 +277,38 @@ local function sliderIndex(key: string): number
 end
 local HEIGHT, WIDTH, DEPTH, HEAD, PROPORTION =
 	sliderIndex("height"), sliderIndex("width"), sliderIndex("depth"), sliderIndex("head"), sliderIndex("proportion")
+local BODY_TYPE, SLENDER = sliderIndex("bodyType"), sliderIndex("slender")
 
 -- A scale to 4 decimals (1 + 5 x 0.01 is the same number as 1.05 in the data; stable catalog keys).
 local function round4(x: number): number
 	return math.round(x * 10000) / 10000
 end
 
+-- The scale of a notch: 1 + n x range / steps for a two-sided slider, n x range / steps for a one-sided one.
 local function factor(notches: { number }, i: number): number
 	local slider = BodyLooks.sliders[i]
-	return 1 + notches[i] * slider.range / BodyLooks.BODY_STEPS
+	local part = notches[i] * slider.range / BodyLooks.BODY_STEPS
+	return if slider.min == 0 then part else 1 + part
 end
 
-export type BodyScales = { height: number, width: number, depth: number, head: number }
+-- The scale one notch of slider `i` adds (the editor's "+3%").
+function CharacterLook.notchPercent(i: number, notch: number): number
+	local slider = BodyLooks.sliders[i]
+	return math.round(notch * slider.range / BodyLooks.BODY_STEPS * 100)
+end
+
+-- `bodyType` / `slender` = the Roblox BodyTypeScale / ProportionScale (0 = the classic block figure).
+export type BodyScales = {
+	height: number,
+	width: number,
+	depth: number,
+	head: number,
+	bodyType: number,
+	slender: number,
+}
 
 -- The scales of a body code over the standard body: height, width x proportion, depth x proportion (inside
--- BodyLooks.limits), head.
+-- BodyLooks.limits), head, and the two shape scales.
 function CharacterLook.bodyScales(value: any): BodyScales
 	local notches = CharacterLook.bodyNotches(value)
 	local proportion = factor(notches, PROPORTION)
@@ -277,6 +318,8 @@ function CharacterLook.bodyScales(value: any): BodyScales
 		width = round4(math.clamp(factor(notches, WIDTH) * proportion, limits.width[1], limits.width[2])),
 		depth = round4(math.clamp(factor(notches, DEPTH) * proportion, limits.depth[1], limits.depth[2])),
 		head = round4(factor(notches, HEAD)),
+		bodyType = round4(math.clamp(factor(notches, BODY_TYPE), 0, 1)),
+		slender = round4(math.clamp(factor(notches, SLENDER), 0, 1)),
 	}
 end
 
@@ -646,6 +689,9 @@ function CharacterLook.catalogKey(spec: LookSpec): string
 		`f{faceKey}|w{spec.build.width},{spec.build.depth}|s{spec.shirt}|p{spec.pants}|a{table.concat(items, ",")}`
 	if spec.build.height ~= 1 or spec.build.head ~= 1 then
 		key ..= `|h{spec.build.height},{spec.build.head}` -- owner 2026-12-07 (the key of a standard body is unchanged)
+	end
+	if spec.build.bodyType ~= 0 or spec.build.slender ~= 0 then
+		key ..= `|t{spec.build.bodyType},{spec.build.slender}` -- owner 2026-12-08: the shape scales
 	end
 	local body = spec.bodyParts
 	if body then

@@ -4,6 +4,7 @@
 -- Workspace and moves it, under its file name, into the folder the game reads:
 --   kit_*, npc_*   -> ReplicatedStorage.Assets.ClassLooks   (outfit kits of classes, shop and NPCs)
 --   pet_*          -> ReplicatedStorage.Assets.Pets
+--   face_kit       -> ReplicatedStorage.Assets.FaceLooks    (beards, head details and face masks, 2026-12-08)
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
@@ -24,6 +25,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "kit_", folder = "ClassLooks" },
 	{ prefix = "npc_", folder = "ClassLooks" },
 	{ prefix = "pet_", folder = "Pets" },
+	{ prefix = "face_", folder = "FaceLooks" },
 	{ prefix = "fx_", folder = "Vfx" },
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },

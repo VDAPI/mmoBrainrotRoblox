@@ -130,6 +130,7 @@
     {"color":"#4A3020","icon":"✂","id":"look_beard_muttonchops","kind":"look","name":{"en":"Beard: Mutton chops","pl":"Zarost: bokobrody"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_forked","kind":"look","name":{"en":"Beard: Forked beard","pl":"Zarost: rozwidlona broda"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_braided","kind":"look","name":{"en":"Beard: Braided beard","pl":"Zarost: broda z warkoczem"}},
+    {"color":"#4A3020","icon":"✂","id":"look_beard_sage","kind":"look","name":{"en":"Beard: Sage's beard","pl":"Zarost: broda mędrca"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_twinbraids","kind":"look","name":{"en":"Beard: Twin-braided beard","pl":"Zarost: broda w dwa warkocze"}},
     {"color":"#C08A3A","icon":"✎","id":"look_paint_chin","kind":"look","name":{"en":"Face paint: Chin stripes","pl":"Malunek: pasy na brodzie"}},
     {"color":"#C08A3A","icon":"✎","id":"look_paint_rune","kind":"look","name":{"en":"Face paint: Brow rune","pl":"Malunek: runa na czole"}},
