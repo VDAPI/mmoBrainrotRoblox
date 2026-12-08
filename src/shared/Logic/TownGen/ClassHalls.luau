@@ -67,6 +67,10 @@ end
 -- Drying rack along local Z (two posts, a top bar) with hides hanging from it, slightly tilted.
 local function hideRack(bp: BP, x: number, z: number, len: number, hides: number)
 	local wood = Palette.timber[1]
+	-- 2026-12-08: Blender rack (Data/Kit) along the rack's Z, stretched to its length
+	bp:push(x, 0, z, 0, 90, 0)
+	bp:beginProp("prop:hideRack", 0, 0, 0, 1, "detail", len + 0.7)
+	bp:pop()
 	bp:box(0.35, 3.4, 0.35, x, 1.7, z - len / 2, Parts.o(wood))
 	bp:box(0.35, 3.4, 0.35, x, 1.7, z + len / 2, Parts.o(wood))
 	bp:box(0.3, 0.3, len + 0.6, x, 3.3, z, Parts.o(wood))
@@ -75,25 +79,30 @@ local function hideRack(bp: BP, x: number, z: number, len: number, hides: number
 		local colour = HIDE[(i - 1) % #HIDE + 1]
 		bp:rbox(0.12, 2.2, len / hides - 0.3, x + 0.15, 2.1, hz, 0, 0, 8, { c = colour, m = "Fabric", lod = "detail" })
 	end
+	bp:endKit()
 end
 
 -- Archery target on a two-legged stand (the training yard's, Gardens), facing local -Z.
 local function archeryTarget(bp: BP, x: number, z: number)
 	bp:push(x, 0, z, 0, 0, 0)
+	bp:beginProp("prop:archeryTarget", 0, 0, -0.3, 1, "detail") -- 2026-12-08: Blender target (Data/Kit)
 	bp:beam(0.8, 0, 0.6, 0, 3.6, 0, 0.3, Parts.o(Palette.timber[1]))
 	bp:beam(-0.8, 0, 0.6, 0, 3.6, 0, 0.3, Parts.o(Palette.timber[1]))
 	bp:add("cyl", 0.5, 3.4, 3.4, 0, 3.2, -0.3, 0, 90, 0, { c = "#C8B890", m = "Fabric", lod = "detail" })
 	bp:add("cyl", 0.55, 2.2, 2.2, 0, 3.2, -0.32, 0, 90, 0, { c = "#8A2A22", m = "Fabric", lod = "detail" })
 	bp:add("cyl", 0.6, 0.9, 0.9, 0, 3.2, -0.34, 0, 90, 0, { c = "#E0C050", m = "Fabric", lod = "fine" })
+	bp:endKit()
 	bp:pop()
 end
 
 -- Leather quiver leaning on the wall with three arrows.
 local function quiver(bp: BP, x: number, z: number)
+	bp:beginProp("prop:quiver", x, 0, z, 1, "detail") -- 2026-12-08: Blender quiver (Data/Kit)
 	bp:rbox(0.7, 2, 0.7, x, 1, z, 10, 0, 0, { c = "#6E5236", m = "Fabric", lod = "fine" })
 	for i = -1, 1 do
 		bp:rbox(0.12, 1.2, 0.12, x + i * 0.18, 2.4, z - 0.15, 10, 0, 0, { c = "#C8B890", m = "Wood", lod = "fine" })
 	end
+	bp:endKit()
 end
 
 -- Hunters' lodge (26 x 16): a one-storey timber house of the craft quarter with its trimmings.

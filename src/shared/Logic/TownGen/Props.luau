@@ -343,6 +343,7 @@ local function pillory(ground: Ground): Build
 	local P = Props.PILLORY
 	local bp = Blueprint.new(1717)
 	local y0 = ground(P.x, P.z)
+	bp:beginProp("prop:pillory", 0, 0, 0, 1, "shell") -- 2026-12-08: Blender pillory (Data/Kit), its steps kept for collision
 	for i = 0, 2 do
 		bp:box(5 - i * 1.1, 0.6, 5 - i * 1.1, 0, 0.3 + i * 0.6, 0, o(STONE, "shell", { q = true }))
 	end
@@ -354,6 +355,7 @@ local function pillory(ground: Ground): Build
 	bp:box(0.9, 1.6, 0.6, 0, 12.2, 0, o(BRONZE))
 	bp:add("ball", 0.7, 0.75, 0.7, 0, 13.4, 0, 0, 0, 0, o(BRONZE))
 	bp:beam(0.4, 12.6, 0, 0.6, 15, 0, 0.2, o(BRONZE))
+	bp:endKit()
 	return { name = "Pillory", bp = bp, at = { x = P.x, y = y0, z = P.z, rot = 0 }, tag = "pillory" }
 end
 

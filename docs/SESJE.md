@@ -16012,3 +16012,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: przegląd nowych Łąk w Play
 - Sprawdzone: kanion do miasta, przełęcz do Mrocznego Boru, klify; konsola bez nowych błędów. Poprawione wejścia jaskiń: `Logic/MapRim` (`calm` z `foot`), `Data/Terrain/meadows` (kontur przy jaskiniach), `MeadowsTerrain.rimCalm`, `MeadowsGen/Nature` (głazy brzegu poza miejscami spokoju), dane wiki.
+
+## 2026-12-08: pręgierz i rzeczy łowców z Blendera
+- `Data/Kit` (`prop:pillory`, `prop:archeryTarget`, `prop:hideRack`, `prop:quiver`), `TownGen/Props` (pillory), `TownGen/ClassHalls` (archeryTarget, hideRack, quiver), `tools/kit/build_props.py` (4 modele, paleta: brąz, tarcza, skóry). Pliki: `Downloads\do_wgrania\DO_IMPORTU_7`, `INSTRUKCJA_7.txt`.

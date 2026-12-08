@@ -65,6 +65,15 @@ PALETTE = {
     'hay_dark': (0.64, 0.52, 0.27),
     'rope': (0.56, 0.45, 0.30),
     'sack': (0.72, 0.64, 0.50),
+    'bronze': (0.40, 0.52, 0.43),
+    'bronze_dark': (0.27, 0.36, 0.30),
+    'target_white': (0.80, 0.74, 0.58),
+    'target_red': (0.56, 0.17, 0.14),
+    'target_gold': (0.88, 0.75, 0.31),
+    'hide': (0.56, 0.43, 0.28),
+    'hide_dark': (0.44, 0.33, 0.22),
+    'leather': (0.42, 0.29, 0.18),
+    'feather': (0.86, 0.83, 0.75),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -906,7 +915,163 @@ def build_common_woodpile_01():
     return b.finish('common_woodpile_01')
 
 
+def octagon_slab(b, z0, z1, r, key, bevel=0.0):
+    """Octagonal slab from z0 to z1, `r` to the flat sides."""
+    rr = r / math.cos(math.pi / 8)
+    ring = lambda z: [b.bm.verts.new(Vector((math.cos(a) * rr, math.sin(a) * rr, z)))
+                      for a in [math.pi / 8 + 2 * math.pi * i / 8 for i in range(8)]]
+    lo, hi = ring(z0), ring(z1)
+    faces = b.bridge(lo, hi)
+    f, _ = b.cap(hi)
+    faces += f
+    f, _ = b.cap(lo, flip=True)
+    faces += f
+    b.part(faces, key)
+
+
+def build_city_pillory_01():
+    """Town pillory (TownGen/Props pillory, the square's stone column): three octagonal steps 5 across, a column with
+    iron shackles at y 5, a capital and a bronze executioner holding a sword up; the tip at 15 (game height)."""
+    b = Builder(91)
+    rng = b.rng
+    for i in range(3):
+        octagon_slab(b, i * 0.6, i * 0.6 + 0.6, (5 - i * 1.1) / 2, 'ashlar' if i != 1 else 'ashlar_warm')
+    b.lathe([(0.95, 1.8), (0.95, 2.1), (0.8, 2.3), (0.76, 2.6)], 'ashlar_dark', segs=20)
+    prof = [(0.76, 2.6), (0.75, 5.0), (0.72, 7.5), (0.68, 9.9), (0.68, 10.2)]
+    b.lathe(prof, 'ashlar', segs=20)
+    b.lathe([(0.68, 10.2), (0.9, 10.5), (0.95, 10.8)], 'ashlar_warm', segs=20)
+    b.box(Vector((0, 0, 11.1)), (2.2, 2.2, 0.6), 'ashlar', bevel=0.08)
+    # iron band and two shackles with short chains on the sides
+    b.lathe([(0.8, 4.7), (0.8, 5.3)], 'iron', segs=20)
+    for sx in (-1, 1):
+        x = sx * 0.95
+        b.tube([Vector((x, 0, 5)), Vector((x + sx * 0.18, 0, 4.7))], [0.07, 0.07], 'iron', segs=5)
+        for k in range(3):
+            c = Vector((x + sx * 0.2, 0, 4.55 - k * 0.22))
+            loop = [c + Vector((0.07 * math.cos(a) * (k % 2), 0.07 * math.cos(a) * (1 - k % 2), 0.11 * math.sin(a)))
+                    for a in [2 * math.pi * i / 8 for i in range(9)]]
+            b.tube(loop, [0.03] * 9, 'iron', segs=4, cap_start=False, cap_end=False)
+        cuff = [Vector((x + sx * 0.2 + 0.2 * math.cos(a), 0.2 * math.sin(a), 3.75)) for a in [2 * math.pi * i / 12 for i in range(13)]]
+        b.tube(cuff, [0.05] * 13, 'iron', segs=5, cap_start=False, cap_end=False)
+    # the bronze figure on a small plinth: legs, a long coat, arms, a hooded head; the right hand raises a sword
+    b.box(Vector((0, 0, 11.5)), (1.3, 1.1, 0.2), 'bronze_dark', bevel=0.04)
+    for sx in (-1, 1):
+        b.tube([Vector((sx * 0.2, 0, 11.6)), Vector((sx * 0.22, 0, 12.2))], [0.15, 0.16], 'bronze', segs=8)
+    b.lathe([(0.42, 11.95), (0.4, 12.3), (0.36, 12.75), (0.42, 13.05), (0.2, 13.15)], 'bronze', segs=14)
+    b.blob(Vector((0, 0, 13.1)), Vector((0.3, 0.3, 0.42)), 'bronze', segs=12, rings=6, wobble=0.04, seed=1.0,
+           flat_bottom=False)
+    b.blob(Vector((0, 0.03, 13.38)), Vector((0.24, 0.25, 0.26)), 'bronze_dark', segs=12, rings=6, wobble=0.02, seed=2.0,
+           flat_bottom=False)
+    # left arm down on the hip, right arm up to the sword's grip
+    b.tube([Vector((-0.42, 0, 12.95)), Vector((-0.55, -0.1, 12.5)), Vector((-0.36, -0.2, 12.25))], [0.12, 0.11, 0.1],
+           'bronze', segs=7)
+    grip = Vector((0.55, -0.05, 13.4))
+    b.tube([Vector((0.42, 0, 12.95)), Vector((0.62, -0.05, 13.0)), grip], [0.12, 0.11, 0.1], 'bronze', segs=7)
+    b.tube([grip - Vector((0, 0, 0.3)), grip + Vector((0, 0, 0.12))], [0.05, 0.05], 'bronze_dark', segs=6)
+    b.box(grip + Vector((0, 0, 0.17)), (0.5, 0.1, 0.08), 'bronze_dark', bevel=0.02)
+    blade = [grip + Vector((0, 0, 0.21)), grip + Vector((0, 0, 1.39))]
+    b.tube(blade, [0.07, 0.07], 'bronze', segs=4, cap_end=False)
+    b.prism(blade[1], Vector((0, 0, 1)), 0.2, 0.07, 4, 'bronze')
+    return b.finish('city_pillory_01')
+
+
+def build_common_archerytarget_01():
+    """Archery target (TownGen/ClassHalls hunter lodge): a straw butt 3.4 across, its centre at 3.2, painted rings
+    on both faces, on a stand of four splayed legs (the same from the front and the back); 4.9 tall."""
+    b = Builder(93)
+    zc = 3.2
+    ax = Vector((0, 1, 0))
+    # the straw butt: a thick disc, a rope binding its edge
+    b.tube([Vector((0, -0.26, zc)), Vector((0, 0.26, zc))], [1.7, 1.7], 'hay', segs=26, wobble=0.03, cap_start=False,
+           cap_end=False, seed=3.0)
+    for sy in (-1, 1):
+        y = sy * 0.26
+        rings = [(1.7, 'target_white'), (1.1, 'target_red'), (0.45, 'target_gold')]
+        for k, (r, key) in enumerate(rings):
+            r_in = rings[k + 1][0] if k + 1 < len(rings) else 0.0
+            yy = y + sy * 0.005 * k
+            outer = b.ring(Vector((0, yy, zc)), ax, lambda a, r=r: r, 26)
+            if r_in > 0:
+                inner = b.ring(Vector((0, yy, zc)), ax, lambda a, r=r_in: r, 26)
+                faces = b.bridge(outer, inner) if sy > 0 else b.bridge(inner, outer)
+            else:
+                faces, _ = b.cap(outer, flip=sy < 0)
+            b.part(faces, key)
+        b.tube([Vector((0, y, zc)) + Vector((math.cos(a), 0, math.sin(a))) * 1.68
+                for a in [2 * math.pi * i / 24 for i in range(25)]], [0.05] * 25, 'rope', segs=5,
+               cap_start=False, cap_end=False)
+    # stand: four splayed legs hugging the butt's sides (only its white ring behind them), a bar under the butt
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.tube([Vector((sx * 1.3, sy * 0.8, 0)), Vector((sx * 1.6, sy * 0.33, 3.7))], [0.13, 0.11], 'post', segs=6)
+    for sy in (-1, 1):
+        b.box(Vector((0, sy * 0.4, 1.45)), (3.1, 0.16, 0.2), 'post', bevel=0.03)
+    return b.finish('common_archerytarget_01')
+
+
+def build_common_hiderack_01():
+    """Rack of drying hides (TownGen/ClassHalls hunter lodge): two posts 5 apart along X (stretched to the rack's
+    length) under a pole, two stretched hides tied in frames hanging from it; 3.45 tall."""
+    b = Builder(95)
+    rng = b.rng
+    for sx in (-1, 1):
+        b.box(Vector((sx * 2.5, 0, 1.7)), (0.35, 0.35, 3.4), 'post', bevel=0.04)
+        b.box(Vector((sx * 2.5, 0, 0.12)), (0.6, 0.6, 0.24), 'post', bevel=0.05)
+    b.tube([Vector((-2.85, 0, 3.3)), Vector((2.85, 0, 3.3))], [0.15, 0.15], 'bark', segs=8, cap_key='wood_cut')
+    for i, x in enumerate((-1.25, 1.25)):
+        w, h = 2.2, 2.1
+        top, cx = 3.05, x
+        key = 'hide' if i == 0 else 'hide_dark'
+        # hide: a ragged sheet in a frame of sticks, tied to the pole
+        pts = []
+        for k in range(14):
+            a = 2 * math.pi * k / 14
+            r = 1 + 0.08 * math.sin(a * 3 + i) + rng.uniform(-0.04, 0.04)
+            pts.append(Vector((cx + math.cos(a) * w * 0.42 * r, 0.04, top - h / 2 + math.sin(a) * h * 0.45 * r)))
+        b.card(pts, key)
+        for sx in (-1, 1):
+            b.tube([Vector((cx + sx * w / 2, 0, top + 0.1)), Vector((cx + sx * w / 2, 0, top - h - 0.05))], [0.05, 0.05],
+                   'post', segs=5)
+        for z in (top, top - h + 0.05):
+            b.tube([Vector((cx - w / 2 - 0.08, 0, z)), Vector((cx + w / 2 + 0.08, 0, z))], [0.05, 0.05], 'post', segs=5)
+        for sx in (-1, 1):
+            b.tube([Vector((cx + sx * 0.6, 0, 3.3)), Vector((cx + sx * 0.6, 0, top))], [0.025, 0.025], 'rope', segs=4)
+    return b.finish('common_hiderack_01')
+
+
+def build_common_quiver_01():
+    """Leather quiver leaning on a wall (TownGen/ClassHalls hunter lodge): a tube on a small stand with fletched
+    arrows; 3.0 tall."""
+    b = Builder(97)
+    rng = b.rng
+    tilt = Matrix.Rotation(math.radians(10), 3, 'X')
+    base = Vector((0, 0, 0.0))
+    up = tilt @ Vector((0, 0, 1))
+    b.tube([base + up * 0.05, base + up * 2.0], [0.34, 0.38], 'leather', segs=12, cap_end=False)
+    for z in (0.35, 1.7):
+        c = base + up * z
+        b.tube([c - up * 0.05, c + up * 0.05], [0.4, 0.4], 'post', segs=12)
+    b.tube([base + up * 0.3 + Vector((0, -0.38, 0)), base + up * 1.8 + Vector((0, -0.4, 0))], [0.05, 0.05],
+           'plank_dark', segs=4)
+    for i in range(7):
+        a = 2 * math.pi * i / 7
+        off = Vector((math.cos(a) * 0.17, math.sin(a) * 0.17, 0)) * rng.uniform(0.6, 1.0)
+        lean = Matrix.Rotation(rng.uniform(-0.08, 0.08), 3, 'Y') @ up
+        s = base + up * 1.6 + off
+        e = s + lean * rng.uniform(1.15, 1.3)
+        b.tube([s, e], [0.03, 0.03], 'plank', segs=4)
+        for k in range(3):
+            fa = 2 * math.pi * k / 3 + a
+            d = Vector((math.cos(fa), math.sin(fa), 0)) * 0.09
+            b.card([e - lean * 0.35, e - lean * 0.05, e - lean * 0.08 + d, e - lean * 0.38 + d], 'feather')
+    return b.finish('common_quiver_01')
+
+
 BUILDERS = {
+    'city_pillory_01': build_city_pillory_01,
+    'common_archerytarget_01': build_common_archerytarget_01,
+    'common_hiderack_01': build_common_hiderack_01,
+    'common_quiver_01': build_common_quiver_01,
     'common_bench_01': build_common_bench_01,
     'common_stonebench_01': build_common_stonebench_01,
     'common_haystack_01': build_common_haystack_01,

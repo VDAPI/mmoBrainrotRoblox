@@ -264,6 +264,12 @@ Kit.slots = {
 	["prop:haystack"] = { fit = "width", size = 2.3, default = { v("common_haystack_01", 1, 0.95, 1.05) } },
 	["prop:cart"] = { fit = "width", size = 7.8, default = { fixed("common_cart_01", 0) } },
 	["prop:woodpile"] = { fit = "height", size = 3.2, default = { fixed("common_woodpile_01", 0) } },
+	-- 2026-12-08: the town's pillory and the hunters' lodge props (TownGen/Props, TownGen/ClassHalls); the target is
+	-- the same from both faces, the hide rack is stretched to its length along the slot's X
+	["prop:pillory"] = { fit = "height", size = 15, default = { fixed("city_pillory_01", 0) } },
+	["prop:archeryTarget"] = { fit = "height", size = 4.9, default = { fixed("common_archerytarget_01", 0) } },
+	["prop:hideRack"] = { fit = "height", size = 3.45, default = { fixed("common_hiderack_01", 0) } },
+	["prop:quiver"] = { fit = "height", size = 2.85, default = { fixed("common_quiver_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,
