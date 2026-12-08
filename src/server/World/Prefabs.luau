@@ -724,6 +724,11 @@ end
 local PORTAL_MODEL = "common_portal_01"
 local PORTAL_MODEL_WILD = "common_portal_02"
 local PORTAL_TURN = 0
+-- 2026-12-08: the Blender signpost (tools/kit/build_props.py): a board between two posts under a small roof, the same
+-- from both sides, 8.46 studs tall as built; the names stay on the unseen board in its middle
+local SIGN_MODEL = "common_signpost_01"
+local SIGN_MODEL_HEIGHT = 8.46
+local SIGN_POST_X = 3.75
 
 -- Box of `model`'s parts in the frame `base` (min and max corners), or nil without parts.
 local function boxIn(model: Model, base: CFrame): (Vector3?, Vector3?)
@@ -1023,7 +1028,7 @@ function Prefabs.signpost(
 ): Model
 	local base = baseAt(ctx, x, z, rot)
 	local model = newModel(ctx, "Signpost", ctx.folder)
-	part(ctx, model, {
+	local post = part(ctx, model, {
 		Name = "Post",
 		Size = Vector3.new(0.6, 7, 0.6),
 		CFrame = base * CFrame.new(0, 3.5, 0),
@@ -1038,6 +1043,28 @@ function Prefabs.signpost(
 		Material = Enum.Material.Wood,
 	})
 	model.PrimaryPart = board
+	local template: Model?, height = nil, 0
+	if KitAssets.enabled() then
+		template, height = KitAssets.model(SIGN_MODEL)
+	end
+	if template and height > 0 then
+		-- the painted signpost over the parts: the board goes unseen into the model's planks (the names on its faces
+		-- sit just in front of them), the post becomes the left of two unseen posts under the model's
+		local painted = template:Clone()
+		painted.Name = "SignModel"
+		painted:ScaleTo(SIGN_MODEL_HEIGHT / height)
+		painted:PivotTo(base)
+		painted.Parent = model
+		board.Transparency = 1
+		board.CFrame = base * CFrame.new(0, 6, 0)
+		post.Transparency = 1
+		post.Size = Vector3.new(0.5, 7, 0.5)
+		post.CFrame = base * CFrame.new(-SIGN_POST_X, 3.5, 0)
+		local right = post:Clone()
+		right.CFrame = base * CFrame.new(SIGN_POST_X, 3.5, 0)
+		right.Parent = model
+		ctx.parts += 1
+	end
 	model:SetAttribute("NameKey", nameKey)
 	if lvMin and lvMax then
 		model:SetAttribute("LvMin", lvMin)

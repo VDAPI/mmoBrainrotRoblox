@@ -49,6 +49,12 @@ PALETTE = {
     'mush_gill': (0.70, 0.62, 0.66),
     'fungus': (0.80, 0.62, 0.36),
     'stone': (0.52, 0.50, 0.47),
+    'plank': (0.62, 0.46, 0.30),
+    'plank_dark': (0.45, 0.32, 0.21),
+    'post': (0.36, 0.27, 0.19),
+    'iron': (0.22, 0.22, 0.24),
+    'shingle': (0.40, 0.27, 0.20),
+    'shingle_ridge': (0.30, 0.20, 0.15),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -228,6 +234,20 @@ class Builder:
         self.part(f, tip_key or key)
         f, _ = self.cap(r0, flip=True)
         self.part(f, key)
+
+    def box(self, centre, size, key, rot=None, bevel=0.03):
+        """A box (bevelled edges) of `size` at `centre`, turned by the Matrix `rot`."""
+        m = Matrix.Translation(centre) @ (rot.to_4x4() if rot else Matrix()) @ Matrix.Diagonal((*size, 1.0))
+        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=m)
+        verts = set(res['verts'])
+        faces = [f for f in self.bm.faces if any(v in verts for v in f.verts)]
+        if bevel > 0:
+            edges = list({e for f in faces for e in f.edges})
+            out = bmesh.ops.bevel(self.bm, geom=edges, offset=min(bevel, min(size) * 0.3), segments=1,
+                                  affect='EDGES', profile=0.5)
+            faces = [f for f in set(faces) | set(out['faces']) if f.is_valid]
+        self.part(faces, key)
+        return faces
 
     def finish(self, name):
         bm = self.bm
@@ -545,7 +565,62 @@ def build_forest_giantmushroom_01():
     return b.finish('forest_giantmushroom_01')
 
 
+def build_common_signpost_01():
+    """Map signpost (Prefabs.signpost): a board of planks between two posts under a small shingled roof, the same
+    from both sides; the game writes the names on an unseen board 7 x 2.6 at height 6 in the middle (depth 0), so the
+    planks stay inside +-0.1 there. Height 8.45 studs as built (Prefabs SIGN_MODEL_HEIGHT)."""
+    b = Builder(41)
+    rng = b.rng
+    for sx in (-1, 1):
+        x = sx * 3.75
+        b.box(Vector((x, 0, 3.85)), (0.5, 0.5, 7.7), 'post')
+        b.box(Vector((x, 0, 0.35)), (0.64, 0.64, 0.7), 'post', bevel=0.06)
+    # stones at the feet: the left post's set, then the same set turned half round onto the right post, so the
+    # bounding box (the game's pivot) stays centred on the board
+    stones = []
+    for i in range(4):
+        a = i * math.pi / 2 + rng.uniform(-0.3, 0.3)
+        r = rng.uniform(0.55, 0.75)
+        stones.append((Vector((-3.75 + math.cos(a) * r, math.sin(a) * r, 0)),
+                       Vector((0.34, 0.3, 0.26)) * rng.uniform(0.8, 1.2), rng.random() * 50))
+    for turn in (False, True):
+        before = set(b.bm.verts)
+        for centre, size, seed in stones:
+            b.blob(centre, size, 'stone', segs=7, rings=4, wobble=0.3, seed=seed)
+        if turn:
+            for v in b.bm.verts:
+                if v not in before:
+                    v.co.x, v.co.y = -v.co.x, -v.co.y
+    # three planks, slightly uneven, with dark gaps behind them
+    b.box(Vector((0, 0, 6)), (7.02, 0.12, 2.6), 'plank_dark', bevel=0.0)
+    heights = [(4.7, 5.55), (5.58, 6.43), (6.46, 7.3)]
+    for lo, hi in heights:
+        tilt = Matrix.Rotation(rng.uniform(-0.006, 0.006), 3, 'Y')
+        b.box(Vector((rng.uniform(-0.03, 0.03), 0, (lo + hi) / 2)), (7.0, 0.2, hi - lo), 'plank', rot=tilt, bevel=0.05)
+    # rails over and under the board, through the posts, iron straps by the posts
+    for z in (4.58, 7.42):
+        b.box(Vector((0, 0, z)), (8.1, 0.34, 0.24), 'plank_dark', bevel=0.04)
+        for sx in (-1, 1):
+            b.box(Vector((sx * 3.15, 0, z)), (0.16, 0.38, 0.3), 'iron', bevel=0.02)
+    # nail heads at the plank ends (outside the middle, where the names go)
+    for lo, hi in heights:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                b.box(Vector((sx * 3.28, sy * 0.11, (lo + hi) / 2)), (0.1, 0.04, 0.1), 'iron', bevel=0.015)
+    # a small gabled roof: rows of shingles on both slopes, each lower row further out and overlapping
+    pitch = math.radians(32)
+    for sy in (-1, 1):
+        rot = Matrix.Rotation(-sy * pitch, 3, 'X')
+        for row in range(3):
+            d = 0.22 + row * 0.3
+            c = Vector((0, sy * d * math.cos(pitch), 8.3 - d * math.sin(pitch) + row * 0.03))
+            b.box(c, (8.8 - row * 0.06, 0.46, 0.08), 'shingle', rot=rot, bevel=0.025)
+    b.box(Vector((0, 0, 8.36)), (9.0, 0.26, 0.2), 'shingle_ridge', bevel=0.05)
+    return b.finish('common_signpost_01')
+
+
 BUILDERS = {
+    'common_signpost_01': build_common_signpost_01,
     'common_stump_01': build_common_stump_01,
     'common_stump_02': build_common_stump_02,
     'desert_stump_01': build_desert_stump_01,
@@ -588,7 +663,7 @@ for name, fn in BUILDERS.items():
     print('PROP', name, len(obj.data.polygons), [round(x, 2) for x in dims])
 
 if PREVIEW:
-    cols = 4
+    cols = min(4, len(built))
     spacing = 1.35
     for i, o in enumerate(built):
         s = 1.0 / max(o.dimensions)
