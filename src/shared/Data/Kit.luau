@@ -279,6 +279,10 @@ Kit.slots = {
 	["prop:postMill"] = { fit = "height", size = 19.94, default = { fixed("city_postmill_01", 0) } },
 	["prop:antlers"] = { fit = "height", size = 2.25, default = { fixed("common_antlers_01", 0) } },
 	["prop:maypole"] = { fit = "height", size = 16.75, default = { fixed("city_maypole_01", 0) } },
+	-- 2026-12-08: the forge's anvil on its stump, quench tub and grindstone (TownGen/Specials)
+	["prop:anvil"] = { fit = "height", size = 2.64, default = { fixed("common_anvil_01", 0) } },
+	["prop:quenchTub"] = { fit = "height", size = 1.76, default = { fixed("common_quenchtub_01", 0) } },
+	["prop:grindstone"] = { fit = "height", size = 3.55, default = { fixed("common_grindstone_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,

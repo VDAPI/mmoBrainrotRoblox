@@ -595,12 +595,20 @@ local function forge(sp: any, ground: Ground): Build
 	Parts.chimney(bp, hx, zf + 1, 8, 17, true)
 	-- anvil, quench tub, grindstone, racks
 	local ax, az = W / 8, -D / 2 + bayD / 2
+	-- 2026-12-08: Blender anvil, quench tub and grindstone (Data/Kit); the slots sit on the models' bounding box
+	-- middles (the horn, the tongs and the crank reach toward +X)
+	bp:beginProp("prop:anvil", ax + 0.42, 0, az, 1, "detail")
 	bp:add("cyl", 1.6, 1.8, 1.8, ax, 0.8, az, 0, 0, 90, o(Palette.timber[1]))
 	bp:box(2.6, 0.9, 1.1, ax, 2, az, o(Palette.metal[2]))
 	bp:add("wedge", 1.1, 0.8, 1, ax + 1.8, 2.05, az, 0, -90, 0, o(Palette.metal[2]))
+	bp:endKit()
+	bp:beginProp("prop:quenchTub", W / 3 + 0.2, 0, zf - 2, 1, "detail")
 	bp:add("cyl", 1.6, 2.6, 2.6, W / 3, 0.8, zf - 2, 0, 0, 90, o(Palette.planks[1]))
 	bp:add("cyl", 0.2, 2.2, 2.2, W / 3, 1.62, zf - 2, 0, 0, 90, { c = "#3A4A55", m = "Glass", lod = "detail" })
+	bp:endKit()
+	bp:beginProp("prop:grindstone", W / 2 - 3 + 0.35, 0, -D / 2 + 3, 1, "detail")
 	bp:add("cyl", 0.6, 3, 3, W / 2 - 3, 2, -D / 2 + 3, 0, 0, 0, o(Palette.slate[2]))
+	bp:endKit()
 	for i = 0, 3 do
 		bp:box(0.2, 3.4, 0.2, -W / 2 + 2 + i * 1.2, 4.5, zf - 0.4, o(Palette.metal[1], "fine"))
 	end

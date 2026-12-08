@@ -16024,3 +16024,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: swobodny brzeg Mrocznego Boru, Popielisk i Mroźnych Szczytów
 - Nowe: `WorldGen/RimScree`, `tests/regionrim.spec`. `Logic/MapRim` (`moods`, `peaks.terrace`, `calm` w wyniku), `Logic/RegionTerrain` (`rim`, `inside`, `blockTop`, `info.rim`, reguły `minRim`/`maxRim`), `WorldGen/Flora` (`outer`, `rimTrees`, `Ground.inside`), `World/RegionLayout` (ściany brzegu, `topOf`, szkic).
 - Dane: `Data/Terrain/{duskwood,ashen,frostpeak}` (`rim`, `portals`, `rimTrees`, reguły materiału), `Data/Areas/*` (drogi do portali, `spawnFrame`), `Data/Portals`, `Data/Maps`, `Data/Horizons` (+260), generatory regionów (skały w lądzie, głazy brzegu, polany portali), testy regionów, `tests/PerfBudgets` (Mroczny Bór +105 części), dane wiki.
+
+## 2026-12-08: kuźnia z Blendera
+- `Data/Kit` (`prop:anvil`, `prop:quenchTub`, `prop:grindstone`), `TownGen/Specials` (forge), `tools/kit/build_props.py` (`staves`, 3 modele, kolor wody). Pliki: `Downloads\do_wgrania\DO_IMPORTU_10`, `INSTRUKCJA_10.txt`.

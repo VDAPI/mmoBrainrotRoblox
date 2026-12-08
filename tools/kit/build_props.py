@@ -87,6 +87,7 @@ PALETTE = {
     'flower_orange': (0.95, 0.60, 0.23),
     'bone': (0.85, 0.80, 0.69),
     'plank_grey': (0.56, 0.53, 0.48),
+    'water': (0.22, 0.29, 0.33),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -1338,7 +1339,93 @@ def build_city_maypole_01():
     return b.finish('city_maypole_01')
 
 
+def staves(b, r_bottom, r_top, height, key, n=14, z0=0.0, gap=0.025):
+    """Upright staves of a tub or a bucket around Z, each its own slightly bevelled box (gaps between them)."""
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        r = (r_bottom + r_top) / 2
+        w = 2 * math.pi * r / n - gap
+        tilt = math.atan2(r_top - r_bottom, height)
+        rot = Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(-tilt, 3, 'Y')
+        c = Vector((math.cos(a) * r, math.sin(a) * r, z0 + height / 2))
+        b.box(c, (0.12, w, height), key, rot=rot, bevel=0.02)
+
+
+def build_common_anvil_01():
+    """Smith's anvil on a banded stump (TownGen/Specials forge): the stump 1.8 across, the anvil's face at 2.45, its
+    horn toward +X (bounding box middle 0.52 toward the horn from the stump)."""
+    b = Builder(111)
+    b.tube([Vector((0, 0, 0)), Vector((0, 0, 1.6))], [0.92, 0.88], 'bark', segs=14, wobble=0.05, seed=2.0,
+           cap_key='wood_cut')
+    for z in (0.25, 1.35):
+        b.lathe([(0.95, z - 0.07), (0.95, z + 0.07)], 'iron', segs=14)
+    # foot, waist, body, face; the heel (-X) square, the horn (+X) a tapering cone
+    b.box(Vector((0, 0, 1.68)), (1.5, 1.0, 0.16), 'iron', bevel=0.04)
+    b.box(Vector((0, 0, 1.86)), (0.9, 0.6, 0.3), 'iron', bevel=0.06)
+    b.box(Vector((-0.05, 0, 2.17)), (2.3, 0.95, 0.42), 'iron', bevel=0.06)
+    b.box(Vector((-0.05, 0, 2.41)), (2.3, 0.95, 0.08), 'steel', bevel=0.02)
+    b.box(Vector((-1.25, 0, 2.3)), (0.4, 0.7, 0.24), 'iron', bevel=0.05)
+    b.tube([Vector((1.05, 0, 2.25)), Vector((1.7, 0, 2.3)), Vector((2.3, 0, 2.36))], [0.33, 0.2, 0.04], 'iron', segs=10)
+    b.box(Vector((-0.9, 0.0, 2.46)), (0.16, 0.16, 0.04), 'plank_dark', bevel=0.0)  # the hardy hole
+    # a hammer lying on the face, tongs leaning on the stump
+    b.tube([Vector((-0.3, -0.25, 2.51)), Vector((0.55, 0.1, 2.51))], [0.05, 0.05], 'plank', segs=5)
+    b.box(Vector((-0.35, -0.27, 2.55)), (0.18, 0.4, 0.18), 'steel', rot=Matrix.Rotation(0.4, 3, 'Z'), bevel=0.03)
+    for dy in (-0.06, 0.06):
+        b.tube([Vector((0.55, -0.95 + dy, 0.0)), Vector((0.5, -0.92 + dy, 1.2)), Vector((0.45, -0.9, 1.45))],
+               [0.035, 0.035, 0.035], 'iron', segs=4)
+    return b.finish('common_anvil_01')
+
+
+def build_common_quenchtub_01():
+    """Quench tub of the forge (TownGen/Specials): a staved tub 2.6 across and 1.6 tall with two iron hoops, dark
+    water at 1.5, a pair of tongs over its rim."""
+    b = Builder(113)
+    staves(b, 1.25, 1.33, 1.6, 'plank_dark', n=16)
+    b.tube([Vector((0, 0, 0.04)), Vector((0, 0, 0.12))], [1.22, 1.22], 'plank_dark', segs=16)
+    for z in (0.3, 1.3):
+        r = 1.25 + 0.08 * z / 1.6 + 0.07
+        b.lathe([(r, z - 0.06), (r, z + 0.06)], 'iron', segs=20)
+    b.lathe([(1.25, 1.5), (0.0, 1.5)], 'water', segs=20)
+    for dy in (-0.07, 0.07):
+        b.tube([Vector((-0.6, dy, 1.2)), Vector((0.9, dy * 0.4, 1.72)), Vector((1.75, dy, 1.25))], [0.035] * 3, 'iron',
+               segs=4)
+    return b.finish('common_quenchtub_01')
+
+
+def build_common_grindstone_01():
+    """Grindstone (TownGen/Specials forge): a stone wheel 3 across on an iron axle along X with a crank (+X), in a
+    trestle of timber, a drip trough under it; the wheel's centre at 2."""
+    b = Builder(115)
+    ax = Vector((1, 0, 0))
+    rim = lambda x: b.ring(Vector((x, 0, 2)), ax, lambda a: 1.5, 24)
+    l, r = rim(-0.3), rim(0.3)
+    b.part(b.bridge(l, r), 'ashlar')
+    f, _ = b.cap(l, flip=True)
+    b.part(f, 'ashlar_dark')
+    f, _ = b.cap(r)
+    b.part(f, 'ashlar_dark')
+    b.tube([Vector((-1.15, 0, 2)), Vector((1.55, 0, 2))], [0.08, 0.08], 'iron', segs=6)
+    b.tube([Vector((1.5, 0, 2)), Vector((1.5, 0, 2.55))], [0.06, 0.06], 'iron', segs=5)
+    b.tube([Vector((1.5, 0, 2.55)), Vector((1.85, 0, 2.55))], [0.08, 0.08], 'plank', segs=6)
+    for sx in (-1, 1):
+        x = sx * 0.85
+        for sy in (-1, 1):
+            b.tube([Vector((x, sy * 0.9, 0)), Vector((x, sy * 0.1, 2.1))], [0.13, 0.12], 'post', segs=6)
+        b.box(Vector((x, 0, 2.05)), (0.3, 0.5, 0.25), 'post', bevel=0.04)
+        b.box(Vector((x, 0, 0.6)), (0.2, 1.4, 0.2), 'post', bevel=0.03)
+    b.box(Vector((0, 0, 0.55)), (1.6, 0.9, 0.12), 'plank_dark', bevel=0.02)
+    for sy in (-1, 1):
+        b.box(Vector((0, sy * 0.42, 0.72)), (1.6, 0.08, 0.3), 'plank_dark', bevel=0.02)
+    for sx in (-1, 1):
+        b.box(Vector((sx * 0.78, 0, 0.72)), (0.08, 0.9, 0.3), 'plank_dark', bevel=0.02)
+    b.box(Vector((0, 0, 0.84)), (1.45, 0.75, 0.04), 'water', bevel=0.0)
+    return b.finish('common_grindstone_01')
+
+
 BUILDERS = {
+    'common_anvil_01': build_common_anvil_01,
+    'common_quenchtub_01': build_common_quenchtub_01,
+    'common_grindstone_01': build_common_grindstone_01,
     'city_postmill_01': build_city_postmill_01,
     'common_antlers_01': build_common_antlers_01,
     'city_maypole_01': build_city_maypole_01,
