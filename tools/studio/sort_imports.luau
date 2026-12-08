@@ -221,6 +221,18 @@ for _, item in workspace:GetChildren() do
 		item:Destroy()
 	else
 		stripScripts(item)
+		if string.sub(target, 1, 4) == "Kit/" and not item:IsA("MeshPart") then
+			-- the marker cube would count in the model's size (Util/KitAssets fits the bounding box)
+			for _, d in item:GetDescendants() do
+				if d:IsA("BasePart") and string.match(d.Name, "__%l+$") then
+					local holder = d.Parent
+					d:Destroy()
+					if holder and holder ~= item and holder:IsA("Model") and #holder:GetChildren() == 0 then
+						holder:Destroy()
+					end
+				end
+			end
+		end
 		if string.sub(target, 1, 4) == "Kit/" and item:IsA("MeshPart") then
 			-- the kit wants a Model around its pieces
 			local model = Instance.new("Model")

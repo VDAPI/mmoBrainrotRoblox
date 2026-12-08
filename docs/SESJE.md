@@ -15991,3 +15991,4 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: runo i flora z modeli
 - `Data/Kit`: `under:poppies/wildflowers/mushrooms/toadstools/stump/reedbed/fern/deadfall/thorns/deadBush/snowShrub`, `tree:giantMushroom/deadPalm/iceSpike`, `tree:charredStump` na `desert_stump_01`.
 - `tools/kit/prepare_plants.py` (Quaternius → FBX z teksturą), `tools/kit/build_props.py` (proceduralne rekwizyty), `tools/studio/sort_imports.luau` (`KIT_ALPHA`, nazwy kitu z siatek). Pliki do wgrania: `Downloads\do_wgrania\DO_IMPORTU_3`.
+- Modele (Blender, `Downloads\Graphics\blender\mapa.blend`, bloki tekstowe `mapa_lib.py` i `mapa_props.py`, paleta 8×8 `mapa_palette.png`): `common_barrel_01/02`, `common_crate_01/02`, `common_campfire_01/02`, `common_lantern_01`, `common_tent_01`, `city_wall_01`, `city_tower_01`, `city_gate_01` → `Downloads\do_wgrania\mapa\*.glb`. `sort_imports` usuwa znaczniki `__ref` z modeli kitu (liczyłyby się do rozmiaru).
