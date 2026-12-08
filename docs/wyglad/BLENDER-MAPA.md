@@ -24,7 +24,7 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | `common_brazier_01`, `_02` | kosz ogniowy na słupku (arena), trójnóg (Mroźny Szczyt) | wysokość | 1,9 / 3,7 | płomień robi gra |
 | `city_wall_01` | odcinek muru miasta | wysokość | od ziemi do blanków (mur 16 + blanki), grubość 6 | mur wzdłuż **X**, zewnętrzna strona do **−Z**; rozciągany 0,6–1,6× na długość odcinka |
 | `city_tower_01` | okrągła wieża muru | wysokość | Ø 15, ok. 6 wyżej niż mur | symetryczna |
-| `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry |
+| `city_gate_01` | brama miasta | szerokość | 34 = przejazd 14 + 2 wieże po 10, głębokość 12 | wieże na ±X, przejazd w środku na wylot przez Z, zewnątrz **−Z**; podłoga przejazdu, krata i pochodnie zostają z gry; chorągiew nad wewnętrznym wylotem (pręt, rozcięty dół, mosiężny romb) jest w modelu |
 
 Eksport: GLB jak dotąd (`do_wgrania\mapa\<nazwa>.glb`). Import 3D nazywa korzeń „Scene”, więc model musi mieć znacznik
 `<nazwa>__ref` (jak stroje), po którym `tools/studio/sort_imports.luau` go rozpozna. Dla `common_*` i `city_*`

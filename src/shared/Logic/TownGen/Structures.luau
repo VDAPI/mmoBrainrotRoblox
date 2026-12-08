@@ -257,6 +257,8 @@ local function gatehouse(gate: any, ground: Ground): Build
 	for i = 0, 3 do
 		bp:box(1.9, 2.6, 1.3, -pw / 2 + 1.75 + i * 3.5, wallTop + 3.3, -depth / 2 + 0.65, o(WALL_STONE))
 	end
+	-- banner over the passage (inside face); 2026-12-08 in the slot: the Blender gate has its own banner
+	bp:box(4, 6, 0.15, 0, arch + 4, depth / 2 + 0.2, { c = "#6B2A24", m = "Fabric", lod = "detail", tag = "flag" })
 	bp:endKit()
 	for _, s in { -1, 1 } do
 		-- torches beside the inner mouth of the passage
@@ -306,8 +308,6 @@ local function gatehouse(gate: any, ground: Ground): Build
 		tag = "barrier",
 		jitter = 0,
 	})
-	-- banner over the passage (inside face)
-	bp:box(4, 6, 0.15, 0, arch + 4, depth / 2 + 0.2, { c = "#6B2A24", m = "Fabric", lod = "detail", tag = "flag" })
 	return {
 		name = `Gate_{gate.id}`,
 		bp = bp,
