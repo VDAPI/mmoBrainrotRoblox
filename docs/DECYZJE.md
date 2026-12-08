@@ -6278,3 +6278,14 @@
   siatce w Studio (`MODEL_OPENING`, bez promieni). Brama miasta (`city_gate_01`): pole już stoi w sklepieniu przejścia,
   bez zmian.
 - Towarzysze, Studio Play (2026-12-08): trasa Dobiesława do świątyni idzie Wielkimi Schodami (x = −50), bo stare odcinki wchodziły w mur oporowy górnego tarasu. Prowadzący nie czeka na gracza, który jest przed nim na trasie (do `resumeRoute` od niej): idzie szybkością towarzysza, a dalej niż `catchUp` staje obok gracza; to nie liczy się jako zgubienie. Utknięcie liczy się też wtedy, gdy przez 2×`stuckSeconds` nie przeszedł studa dalej po trasie (ślizgał się po ścianie), a zeruje się tylko postępem po trasie.
+- **2026-12-08 (noc, właściciel: „brzydkie lampy na mapach”)** Latarnie przy drogach Łąk stawia `MeadowsGen/Dressing`
+  (`Kit.lantern`, model z Blendera `prop:lantern`): co 140 studów na zmianę po stronach, 3 study za krawędzią drogi, lampą
+  nad drogą, poziom shell. `Prefabs.lantern` (słupek z kostką) usunięty. Szkło (Neon) modelu wokół lampy bierze jej kolor
+  i znacznik (`BlueprintBuild`): świeci w nocy, przygasa w dzień. Latarnie miasta z Tripo bez zmian.
+- **2026-12-08 (noc, „jeziorko pobugowane przy jaskini mnichów”, czyli Jaskinia Mchów)** Pod wodospadem Niedźwiedziego
+  Jaru okrągła misa (`Shape.pond`) z jednym poziomem wody i piaskowym brzegiem; strome ściany wąwozu to Rock (Slate
+  rysował się jako gładka brązowa płachta).
+- **2026-12-08 (noc)** Krawędź uskoku z wodą (`TerrainLayers.voxels`, wszystkie mapy): gdy sąsiednia kolumna (grunt
+  albo woda) leży ponad komórkę niżej niż woda, komórki wody nad nią dostają grunt uskoku (próg), bo woksele wody nie
+  spływają i wisiały nad uskokiem jak ściana. `voxelWater` mówi to samo (stopa wodospadu, łowiska).
+

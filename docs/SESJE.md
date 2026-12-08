@@ -16111,3 +16111,14 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Portale: `Data/Portals.MODEL_OPENING.common_portal_02` (pole w runicznym łuku, pomiar siatki), `tests/portals.spec`.
 - Po Studio Play: `Data/Quests/Main` (frostSign przez schody), `Logic/Companion` (`ahead`, `hurry`, `bestAlong` / `sinceBest`),
   `Services/CompanionService` (szybkość `hurry`), 2 testy w `tests/companion.spec`.
+
+## Noc 2026-12-08: latarnie przy drogach i jeziorko pod wodospadem (Łąki)
+- Właściciel (zrzuty): „brzydkie lampy na mapach”, „jeziorko pobugowane przy jaskini mnichów”. Plany i wynik:
+  `wyglad/noc-2026-12-08/LAMPY.md`, `JEZIORKO.md` w plikach projektu. Przyczyna jeziorka sprawdzona w Studio Play.
+- Zmienione: `Logic/MeadowsGen/Dressing` (`lanternSpots`, `LANTERN_*`, `roadLanterns`), `World/Prefabs` (bez `lantern`,
+  `areaFeatures(ctx, data, color)`), `World/RegionLayout`, `World/Layouts/meadows`, `Util/BlueprintBuild` (Neon modelu
+  wokół lampy), `Data/Terrain/meadows` (`pond`), `Logic/MeadowsTerrain` (`pondCut`, `lowBank`, `waterOf`, `materialAt`),
+  `Logic/TerrainLayers` (`lipLow`, `voxels`, `voxelWater`), `tests/PerfBudgets` (Łąki shell 2550).
+- Testy: `meadows.spec` (latarnie), `meadowsterrain.spec` (misa, brzeg, skalne ściany), `waterfall.spec` (krawędź
+  uskoku, próg); dane wiki (łowisko przy sadzawce o 1 stud).
+
