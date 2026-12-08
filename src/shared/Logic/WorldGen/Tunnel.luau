@@ -420,30 +420,50 @@ local function mineWorks(bp: BP, t: T)
 	end
 end
 
--- Roots hanging from the roof (the burrow).
+-- A root hanging from the roof (Studio 2026-12-08: straight boxes read as planks): three round pieces thinning to the
+-- tip, each bent a little further off the last. The pieces' axis is local x: rz 90 + a stands it up, leaning a
+-- degrees towards -x, then rx b leans it towards +z.
+local function root(bp: BP, x: number, y: number, z: number, l: number)
+	local rng = bp.rng
+	local d = rng:float(0.55, 0.8)
+	local a, b = rng:float(-12, 12), rng:float(-12, 12)
+	local seg = l / 3
+	for i = 1, 3 do
+		local ra, rb = math.rad(a), math.rad(b)
+		local vx, vy, vz = -math.sin(ra), math.cos(ra) * math.cos(rb), math.cos(ra) * math.sin(rb)
+		bp:add(
+			"cyl",
+			seg + 0.3,
+			d,
+			d,
+			x - vx * seg / 2,
+			y - vy * seg / 2,
+			z - vz * seg / 2,
+			b,
+			0,
+			90 + a,
+			o(ROOT, if i < 3 then "detail" else "fine", { col = false })
+		)
+		x, y, z = x - vx * seg, y - vy * seg, z - vz * seg
+		d *= 0.68
+		a += rng:float(-16, 16)
+		b += rng:float(-16, 16)
+	end
+end
+
+-- Roots hanging from the roof (the burrow), some in pairs.
 local function roots(bp: BP, t: T)
 	local rng = bp.rng
 	local s = 8
 	while s < t.len do
 		local side = rng:float(-0.6, 0.6) * t.w / 2
 		local x, z = place(t, s, side)
-		local y = CaveTunnel.floorAt(t, s) + t.h - 1.5
-		local l = rng:float(3, 6)
-		bp:rbox(
-			0.5,
-			l,
-			0.5,
-			x,
-			y - l / 2 + 0.5,
-			z,
-			rng:float(-15, 15),
-			rng:float(0, 90),
-			rng:float(-15, 15),
-			o(ROOT, "detail", {
-				col = false,
-			})
-		)
-		bp:rbox(0.3, l * 0.6, 0.3, x + 0.4, y - l * 0.3, z, rng:float(-25, 25), 0, rng:float(-25, 25), o(ROOT, "fine"))
+		local y = CaveTunnel.floorAt(t, s) + t.h - 1
+		root(bp, x, y, z, rng:float(3.5, 6.5))
+		if rng:float(0, 1) < 0.5 then
+			local x2, z2 = place(t, s + rng:float(-1, 1), side + rng:float(-1.5, 1.5))
+			root(bp, x2, y, z2, rng:float(2, 3.5))
+		end
 		s += rng:float(3, 5.5)
 	end
 end

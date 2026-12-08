@@ -213,7 +213,16 @@ local function ground(x: number, z: number, refY: number): (number?, Enum.Materi
 			from = map.offset.y + floor + 5
 		end
 	end
-	local length = if inside then 40 else 420
+	-- 2026-12-08: a walk-in cave's passage or hall (the cliff over it would catch the ray), unless one stands over it
+	local below = false
+	if not inside and map and mapId then
+		local floor, roof = MapTerrain.tunnelFloor(mapId, x - map.offset.x, z - map.offset.z)
+		if floor and roof and refY < map.offset.y + floor + roof then
+			from = map.offset.y + floor + 5
+			below = true
+		end
+	end
+	local length = if inside or below then 40 else 420
 	terrainParams.FilterDescendantsInstances = { Workspace.Terrain }
 	local hit = Workspace:Raycast(Vector3.new(x, from, z), Vector3.new(0, -length, 0), terrainParams)
 	if not hit then

@@ -621,7 +621,8 @@ function CharacterService.Start()
 				local map = character and Maps.get(character.location.map)
 				if character and model and root and map and not root.Anchored and not Placement.IsPlacing(player) then
 					local lx, lz = root.Position.X - map.offset.x, root.Position.Z - map.offset.z
-					local ground = MapTerrain.height(map.id, lx, lz) or 0
+					-- in a walk-in cave's passage or hall the ground is its floor, not the cliff over it
+					local ground = MapTerrain.tunnelFloor(map.id, lx, lz) or MapTerrain.height(map.id, lx, lz) or 0
 					if root.Position.Y - map.offset.y < ground - FALL_RESCUE_DEPTH then
 						local inside = math.abs(lx) <= map.size.x / 2 and math.abs(lz) <= map.size.z / 2
 						local target = if inside

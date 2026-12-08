@@ -219,6 +219,22 @@ describe("Walk-in caves (owner 2026-12-08)", function()
 		end
 	end)
 
+	it("tells the floor under the rock inside every passage and hall (fall rescue, click-to-walk, snow)", function()
+		for _, t in all() do
+			local y0 = floorsOf(t.map)[t.id]
+			local mid = CaveTunnel.at(t, t.len / 2)
+			local f, roof = MapTerrain.tunnelFloor(t.map, mid.x, mid.z)
+			expect(f ~= nil and math.abs(f - (y0 + mid.y)) < 1e-6).toBe(true)
+			expect(roof).toBe(t.h)
+			local hf, hroof = MapTerrain.tunnelFloor(t.map, t.hall.x, t.hall.z)
+			expect(hf ~= nil and math.abs(hf - (y0 + t.hall.y)) < 1e-6).toBe(true)
+			expect(hroof).toBe(t.hall.h)
+			local bx, bz = CaveTunnel.toWorld(t.mouth.x, t.mouth.z, t.mouth.rot, 0, -4)
+			expect((MapTerrain.tunnelFloor(t.map, bx, bz))).toBe(nil)
+		end
+		expect((MapTerrain.tunnelFloor("city", 0, 0))).toBe(nil)
+	end)
+
 	it("keeps rock over the passage and the hall", function()
 		local least = TunnelCover.ROOF - TunnelCover.NOISE - 1.5
 		local bad = {}

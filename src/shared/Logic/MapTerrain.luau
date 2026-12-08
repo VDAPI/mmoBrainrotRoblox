@@ -7,6 +7,7 @@
 -- their floor (nil in rock), the water of their pools and streams, and the engine's walkable.
 
 local CaveTerrain = require("./CaveTerrain")
+local CaveTunnel = require("./CaveTunnel")
 local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local TownTerrain = require("./TownTerrain")
@@ -29,6 +30,42 @@ function MapTerrain.height(mapId: string, x: number, z: number): number?
 		return cave.floor(x, z)
 	end
 	return nil
+end
+
+-- 2026-12-08 (walk-in caves, Logic/CaveTunnel): the floor (map-relative) of a cave mouth's passage or hall under a
+-- point and the height of its roof over that floor; nil away from them. The height function there is the rock of the
+-- cliff over them (Logic/TunnelCover): the fall rescue, the click-to-walk and the weather read the floor where a
+-- player inside stands (Studio: a player in a hall under the glacier was "rescued" onto it).
+local BOXES: { [any]: { number } } = {}
+function MapTerrain.tunnelFloor(mapId: string, x: number, z: number): (number?, number?)
+	local tunnels = CaveTunnel.onMap(mapId)
+	if #tunnels == 0 then
+		return nil, nil
+	end
+	local floors: { [string]: number }? = nil
+	if mapId == "meadows" then
+		floors = MeadowsTerrain.tunnelFloors
+	else
+		local region = RegionTerrain.get(mapId)
+		floors = if region then region.tunnelFloors else nil
+	end
+	for _, t in tunnels do
+		local box = BOXES[t]
+		if not box then
+			box = CaveTunnel.bounds(t)
+			BOXES[t] = box
+		end
+		if x >= box[1] and x <= box[3] and z >= box[2] and z <= box[4] then
+			local f = CaveTunnel.floorOf(t, x, z)
+			if f then
+				local y0 = if floors then floors[t.id] or 0 else 0
+				local hall = t.hall
+				local inHall = (x - hall.x) ^ 2 + (z - hall.z) ^ 2 <= (hall.r + CaveTunnel.FLOOR_PAD) ^ 2
+				return y0 + f, if inHall then hall.h else t.h
+			end
+		end
+	end
+	return nil, nil
 end
 
 -- Water surface at a point (nil when dry or unknown).

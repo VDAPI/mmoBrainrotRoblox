@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
+local MapTerrain = require(ReplicatedStorage.Shared.Logic.MapTerrain)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RegionTerrain = require(ReplicatedStorage.Shared.Logic.RegionTerrain)
 local State = require(script.Parent.Parent.UI.State)
@@ -199,6 +200,9 @@ local function tick(dt: number)
 	local w = math.sqrt(windX * windX + windZ * windZ) * surge
 	local factor = particleFactor()
 	local ground = terrain.height(mx, mz) + origin.Y
+	-- 2026-12-08: no snow in a walk-in cave's passage or hall (the flakes fell through the rock over it)
+	local floor, roof = MapTerrain.tunnelFloor(id, mx, mz)
+	local sheltered = floor ~= nil and roof ~= nil and at.Y < origin.Y + floor + roof
 
 	-- snowfall
 	local snow, se = snowHolder :: BasePart, snowEmitter :: ParticleEmitter
@@ -207,14 +211,14 @@ local function tick(dt: number)
 	se.Size = NumberSequence.new(0.5 - 0.3 * math.clamp(w, 0, 1))
 	se.Rate = (35 + 110 * math.clamp(w, 0, 1.2)) * factor
 	se.Lifetime = NumberRange.new(5 - 2 * math.clamp(w, 0, 1), 8 - 3 * math.clamp(w, 0, 1))
-	se.Enabled = fxOn("snow")
+	se.Enabled = fxOn("snow") and not sheltered
 
 	-- ground drifts where the wind is strong
 	local drift, de = driftHolder :: BasePart, driftEmitter :: ParticleEmitter
 	drift.CFrame = CFrame.new(at.X, ground + 0.8, at.Z)
 	de.Acceleration = Vector3.new(windX * 60, 0, windZ * 60)
 	de.Rate = 40 * math.clamp((w - 0.55) / 0.45, 0, 1) * factor
-	de.Enabled = fxOn("drift") and w > 0.55
+	de.Enabled = fxOn("drift") and w > 0.55 and not sheltered
 
 	-- the aurora at night
 	local _, nightness = WorldController.TimeOfDay()

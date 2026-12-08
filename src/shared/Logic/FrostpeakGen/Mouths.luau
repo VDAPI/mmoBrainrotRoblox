@@ -44,8 +44,11 @@ local function grotto(env: Env.Env, out: { Build })
 	-- the blue glow only from crystals beside the arch (the glowing slab behind the veil washed it out); W31 fix: all of
 	-- it round the painted arch's real footprint (21 x 16.5 with its base slab, Data/Portals.ARCH.model)
 	Tunnel.opening(bp, "frostpeak_frostpeak_grotto", 36, 28, 10, 0, 11, 14.6, o(Props.glacier, "shell", { q = true }))
-	bp:rbox(14, 26, 12, -20.5, 8, 14, 0, 10, 0, o(Props.darkStone, "shell", { q = true }))
-	bp:rbox(14, 24, 12, 20.5, 7, 14, 0, -10, 0, o(Props.darkStone, "shell", { q = true }))
+	-- 2026-12-08 (Studio: two flat dark slabs beside the open mouth): frosted rock with snow on top
+	bp:rbox(14, 26, 12, -20.5, 8, 14, 0, 10, 0, o(Props.frostStone, "shell", { q = true }))
+	bp:rbox(14, 24, 12, 20.5, 7, 14, 0, -10, 0, o(Props.frostStone, "shell", { q = true }))
+	Props.snowCap(bp, -20.5, 21, 14, 15, 13)
+	Props.snowCap(bp, 20.5, 19, 14, 15, 13)
 	for _, side in { -1, 1 } do
 		Props.crystals(bp, side * 13, 0, 8, 0.7, "detail", false)
 	end
