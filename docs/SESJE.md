@@ -16109,3 +16109,5 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   Locale (nowe klucze, usunięte `portalshop.claim*`, `owned*`, `error.*`, `deposit.error.stone`, kwestie Teodora),
   `tests/portalshop.spec`, `tests/teleportstone.spec`, `tests/uifit.spec`.
 - Portale: `Data/Portals.MODEL_OPENING.common_portal_02` (pole w runicznym łuku, pomiar siatki), `tests/portals.spec`.
+- Po Studio Play: `Data/Quests/Main` (frostSign przez schody), `Logic/Companion` (`ahead`, `hurry`, `bestAlong` / `sinceBest`),
+  `Services/CompanionService` (szybkość `hurry`), 2 testy w `tests/companion.spec`.

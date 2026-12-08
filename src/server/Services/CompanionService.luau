@@ -231,6 +231,7 @@ local function buildRoute(player: Player, entry: Entry)
 			local state = table.clone(entry.state)
 			state.route = NavPath.simplify(points)
 			state.segment = 1
+			state.bestAlong, state.sinceBest = nil, 0 -- distances along the new route
 			entry.state = state
 		end
 	end)
@@ -615,6 +616,12 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	local kind = action.kind
 	local point = action.to
 	if kind == "walk" and point then
+		if entry.humanoid then
+			-- a leader whose player went ahead hurries at the follower's speed (Logic/Companion stepLead)
+			entry.humanoid.WalkSpeed = if entry.state.mode == "lead" and not action.hurry
+				then C.speedLead
+				else C.speedFollow
+		end
 		local target = toWorld(point, entry.def.map)
 		if entry.state.mode == "follow" or entry.state.phase == "arrived" or action.repath then
 			followTo(entry, target)

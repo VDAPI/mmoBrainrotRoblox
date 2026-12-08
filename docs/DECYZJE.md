@@ -6277,3 +6277,4 @@
   połowie jego głębokości, a nie na okrągłych drzwiach steli z tyłu (zmiana z 2026-12-07 cofnięta). Liczby zmierzone na
   siatce w Studio (`MODEL_OPENING`, bez promieni). Brama miasta (`city_gate_01`): pole już stoi w sklepieniu przejścia,
   bez zmian.
+- Towarzysze, Studio Play (2026-12-08): trasa Dobiesława do świątyni idzie Wielkimi Schodami (x = −50), bo stare odcinki wchodziły w mur oporowy górnego tarasu. Prowadzący nie czeka na gracza, który jest przed nim na trasie (do `resumeRoute` od niej): idzie szybkością towarzysza, a dalej niż `catchUp` staje obok gracza; to nie liczy się jako zgubienie. Utknięcie liczy się też wtedy, gdy przez 2×`stuckSeconds` nie przeszedł studa dalej po trasie (ślizgał się po ścianie), a zeruje się tylko postępem po trasie.

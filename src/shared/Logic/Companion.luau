@@ -42,6 +42,10 @@ export type State = {
 	-- lead (owner 2026-12-08): joining again (relog, back on the map) it may pick the walk up next to the player on
 	-- its route (Companion.resumeAt); false once failing sent it back to its start (the walk starts again there)
 	resume: boolean?,
+	-- lead (Studio Play 2026-12-08: a leader pressed against a wall slid to and fro and never counted as stuck):
+	-- the farthest it got along its route and the seconds since it got farther
+	bestAlong: number?,
+	sinceBest: number?,
 }
 
 export type Input = {
@@ -59,7 +63,8 @@ export type Input = {
 export type ActionKind = "walk" | "stand" | "teleport" | "arrived" | "reset" | "despawn" | "spawn"
 -- `face`: stand turned towards the point (a leader waiting for the player); `repath`: walk there along a fresh path
 -- (a leader got stuck on the pathfound route).
-export type Action = { kind: ActionKind, to: Point?, face: Point?, repath: boolean? }
+-- `hurry`: walk at the follower's speed (a leader whose player went ahead along the route).
+export type Action = { kind: ActionKind, to: Point?, face: Point?, repath: boolean?, hurry: boolean? }
 
 local Companion = {}
 
@@ -372,7 +377,25 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 		return s, act("stand")
 	end
 	local d = distance(figure, input.player)
-	if d > c.failDist then
+	-- Studio Play 2026-12-08: a player who knows the way walks ahead (faster than the leader); the leader never
+	-- waits for them then, it hurries after them along its route (a jump next to them past catchUp), and being far
+	-- ahead is not getting lost
+	local ahead = false
+	if #s.route >= 2 then
+		local mine = NavPath.progress(s.route, flat(figure.x, figure.z), 1)
+		local theirs = NavPath.progress(s.route, flat(input.player.x, input.player.z), 1)
+		ahead = theirs.distance <= c.resumeRoute and theirs.along > mine.along + 2
+	end
+	if ahead and d > c.catchUp then
+		s.phase = "lead"
+		s.walking = false
+		s.stillFor = 0
+		s.farFor = 0
+		s.bestAlong, s.sinceBest = nil, 0
+		local resumed = Companion.resumeAt({ mode = "lead", resume = true, route = s.route } :: any, input.player)
+		return s, act("teleport", resumed or Companion.toward(input.player, figure, c.followDist))
+	end
+	if d > c.failDist and not ahead then
 		s.farFor += dt
 		if s.farFor >= c.failSeconds then
 			return goBack(s)
@@ -388,14 +411,15 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 	end
 	-- the leader keeps ahead: past leadWait it stops, turns to the player (the wait line) and goes on once they are
 	-- within leadResume
-	if s.phase ~= "wait" and d > c.leadWait then
-		s.phase = "wait"
-	elseif s.phase == "wait" and d < c.leadResume then
+	if ahead or (s.phase == "wait" and d < c.leadResume) then
 		s.phase = "lead"
+	elseif s.phase ~= "wait" and d > c.leadWait then
+		s.phase = "wait"
 	end
 	if s.phase == "wait" then
 		s.walking = false
 		s.stillFor = 0
+		s.sinceBest = 0
 		return s, face(input.player)
 	end
 	if input.inCombat or #s.route == 0 then
@@ -412,25 +436,33 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 	end
 	s.walking = true
 	local point = NavPath.at(s.route, progress.along + c.lookAhead)
+	-- stuck: standing still for stuckSeconds, or (Studio Play 2026-12-08: pressed against a wall it slid to and fro)
+	-- not one stud farther along the route for twice that
+	local best = s.bestAlong
+	if best == nil or progress.along > best + 1 then
+		s.bestAlong = progress.along
+		s.sinceBest = 0
+		s.stuck = 0 -- getting on along the route clears it
+	else
+		s.sinceBest = (s.sinceBest or 0) + dt
+	end
 	if input.moved < STILL then
 		s.stillFor += dt
-		if s.stillFor >= c.stuckSeconds then
-			s.stillFor = 0
-			s.stuck += 1
-			-- first a fresh path around whatever blocks the route; still stuck: a short hop forward along the route,
-			-- out of the player's sight when they lag a little (right next to them only as the last resort)
-			if s.stuck >= 2 and (d > c.leadResume or s.stuck >= 3) then
-				local ahead = NavPath.at(s.route, progress.along + c.stuckHop)
-				return s, act("teleport", flat(ahead.x, ahead.z))
-			end
-		end
 	else
 		s.stillFor = 0
-		if input.moved >= STILL * 4 then
-			s.stuck = 0
+	end
+	if s.stillFor >= c.stuckSeconds or (s.sinceBest or 0) >= 2 * c.stuckSeconds then
+		s.stillFor = 0
+		s.sinceBest = 0
+		s.stuck += 1
+		-- first a fresh path around whatever blocks the route; still stuck: a short hop forward along the route,
+		-- out of the player's sight when they lag a little (right next to them only as the last resort)
+		if s.stuck >= 2 and (d > c.leadResume or s.stuck >= 3) then
+			local hop = NavPath.at(s.route, progress.along + c.stuckHop)
+			return s, act("teleport", flat(hop.x, hop.z))
 		end
 	end
-	return s, { kind = "walk", to = flat(point.x, point.z), repath = s.stuck > 0 }
+	return s, { kind = "walk", to = flat(point.x, point.z), repath = s.stuck > 0, hurry = ahead }
 end
 
 -- One step of the companion. Phases: join (the first step), follow, lead, wait (lead: waiting for the player;
