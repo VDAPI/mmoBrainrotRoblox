@@ -24,7 +24,7 @@
 
 export type Joint = string
 export type Pose = { [Joint]: { number } }
-export type Ease = "linear" | "in" | "out" | "inOut"
+export type Ease = "linear" | "in" | "out" | "inOut" | "snap" | "back" -- snap / back: owner 2026-12-08 (Logic/SkillPose)
 export type Key = { t: number, pose: Pose, ease: Ease? }
 -- A real clip (same shape as Data/AttackMotions.Clip, Logic/ClipFit): "rbxassetid://<digits>", the marker name, the
 -- speed without a marker time, the marker's time at speed 1.

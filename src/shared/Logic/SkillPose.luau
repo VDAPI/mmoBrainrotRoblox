@@ -33,6 +33,14 @@ local function ease(kind: SkillMotions.Ease?, t: number): number
 		return t * t
 	elseif kind == "out" then
 		return 1 - (1 - t) * (1 - t)
+	elseif kind == "snap" then
+		-- owner 2026-12-08 (punchier skills): most of the way at once, then settles (an exponential ease out)
+		return if t >= 1 then 1 else 1 - 2 ^ (-10 * t)
+	elseif kind == "back" then
+		-- owner 2026-12-08: overshoots the key by ~10% and settles back on it (ease out back)
+		local c1 = 1.70158
+		local c3 = c1 + 1
+		return 1 + c3 * (t - 1) ^ 3 + c1 * (t - 1) ^ 2
 	end
 	return t * t * (3 - 2 * t) -- inOut (default)
 end
