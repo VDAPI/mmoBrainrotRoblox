@@ -951,10 +951,10 @@ return {
 	["trait.elementalMight.line"] = "Element effects +{v}%",
 	["trait.runicSeal.line"] = "Stand still {still} s: damage +{v}%",
 	["trait.savingBlow.line"] = "{v}% of damage heals the wounded",
-	["tooltip.value"] = "Value: {price} gold",
+	["tooltip.value"] = "Value: {price}", -- the tooltip draws the gold coin after it
 	["tooltip.valueEach"] = "({price} each)",
-	["tooltip.buyPrice"] = "Price: {price} gold",
-	["tooltip.sellFor"] = "Sells for: {price} gold",
+	["tooltip.buyPrice"] = "Price: {price}",
+	["tooltip.sellFor"] = "Sells for: {price}",
 	["tooltip.noSell"] = "Cannot be sold",
 	["tooltip.elixir"] = "{stat} +{value}%",
 	["tooltip.usedFor"] = "Used for:",
@@ -5024,6 +5024,8 @@ return {
 	["tracker.group.contracts"] = "Hunting contracts",
 	["tracker.group.daily"] = "Daily contracts",
 	["tracker.group.weekly"] = "Weekly contracts",
+	["tracker.pick.arrow"] = "Arrow to this quest", -- owner 2026-12-08: a tracker entry's "➤"
+	["tracker.pick.walk"] = "Show the way here",
 	["tracker.contracts.more"] = "+{n} more in Quests",
 	["tracker.contracts.toTake"] = "To take",
 	["contract.whereTurnIn.short"] = "To the board, Huntmaster, scout",
@@ -9667,7 +9669,10 @@ return {
 	["admin.finder.list"] = "Party finder ({n}): {list}",
 	["admin.finder.clear"] = "Party finder cleared ({n} listings).",
 	-- S134g: Legendary and Mythic skill effects (Data/ItemEffects), the tooltip head line and the comparison notes
-	["tooltip.head.level"] = "Level {level}",
+	["tooltip.worn.caption"] = "Equipped", -- owner 2026-12-08: over the worn item's tooltip beside the hovered one
+	["tooltip.head.type"] = "Type: {kind}", -- owner 2026-12-08: the head line is the type alone
+	["tooltip.req.class"] = "Required class: {classes}",
+	["tooltip.req.level"] = "Required level: {level}",
 	["tooltip.fx.legendary"] = "Legendary effect: {name}",
 	["tooltip.fx.mythic"] = "Mythic effect: {name}",
 	["tooltip.fx.otherClass"] = "(works for: {class})",

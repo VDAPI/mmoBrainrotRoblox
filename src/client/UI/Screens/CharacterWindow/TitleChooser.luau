@@ -19,6 +19,7 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ItemTooltip = require(script.Parent.Parent.Parent.Components.ItemTooltip)
 local ListRow = require(script.Parent.Parent.Parent.Components.ListRow)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.Parent.State)
@@ -194,6 +195,8 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 	local function close()
 		open:set(false)
 	end
+	-- owner 2026-12-08 (POPRAWKI1 #7): the backpack's slots under the list showed their item tooltips
+	ItemTooltip.blockWhile(scope, open)
 	local function choose(id: string?)
 		if Fusion.peek(st.busy) then
 			return

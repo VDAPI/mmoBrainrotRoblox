@@ -153,6 +153,24 @@ UiPalette.medal = {
 	bronze = "#D69A66", -- the S124 bronze #C48A58 was 4.47:1 on iron.raised
 }
 
+-- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): the item tooltip is a dark navy panel with a blue frame,
+-- the header box a shade lighter; a statistic's name white, its number yellow; the requirements and the value under a
+-- thin rule; "Equipped" over the worn item's panel beside it. Rarity names keep Rarities.nightHex (>= 4.5:1 on iron,
+-- darker here). UI/Components/ItemTooltip draws it.
+UiPalette.itemTip = {
+	surface = "#101826",
+	header = "#18243A",
+	frame = "#3AA6DB",
+	frameDim = "#2A6F96", -- the header box's edge, the worn panel's frame
+	rule = "#2C3E55",
+	text = "#F2F4F7",
+	value = "#F5C542",
+	muted = "#A9B8CA",
+	good = "#8FD07A",
+	bad = "#FF8A7E",
+	caption = "#CFE6F5", -- "Założone" over the worn item's panel
+}
+
 -- S136: HUD tiles and monster / NPC plates are iron with this background transparency; their pairs are checked on the
 -- tile mixed with the brightest world behind it (snow, WORLD_BRIGHT). Badges on plates (level, group) are darker
 -- (iron.sunken) and more opaque.
@@ -417,6 +435,13 @@ local function buildPairs(): { Pair }
 	)
 	add(iron.text, UiPalette.announce.legendaryBase, UiPalette.MIN_TEXT, "iron.text on announce.legendaryBase")
 	add(UiPalette.brass.bright, UiPalette.chat.window, UiPalette.MIN_TEXT, "chat system (brass.bright) on chat.window")
+	-- owner 2026-12-08: the item tooltip's text roles on its panel and on its header box, the frame as an edge
+	local tip = UiPalette.itemTip
+	for _, role in { "text", "value", "muted", "good", "bad", "caption" } do
+		add((tip :: any)[role], tip.surface, UiPalette.MIN_TEXT, `itemTip.{role} on itemTip.surface`)
+		add((tip :: any)[role], tip.header, UiPalette.MIN_TEXT, `itemTip.{role} on itemTip.header`)
+	end
+	add(tip.frame, tip.surface, UiPalette.MIN_EDGE, "itemTip.frame on itemTip.surface")
 	return out
 end
 

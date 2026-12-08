@@ -951,10 +951,10 @@ return {
 	["trait.elementalMight.line"] = "Efekty żywiołu +{v}%",
 	["trait.runicSeal.line"] = "Stoisz {still} s: obrażenia +{v}%",
 	["trait.savingBlow.line"] = "{v}% obrażeń leczy rannego",
-	["tooltip.value"] = "Wartość: {price} złota",
+	["tooltip.value"] = "Wartość: {price}", -- the tooltip draws the gold coin after it
 	["tooltip.valueEach"] = "({price} za sztukę)",
-	["tooltip.buyPrice"] = "Cena: {price} złota",
-	["tooltip.sellFor"] = "Sprzedasz za: {price} złota",
+	["tooltip.buyPrice"] = "Cena: {price}",
+	["tooltip.sellFor"] = "Sprzedasz za: {price}",
 	["tooltip.noSell"] = "Nie można sprzedać",
 	["tooltip.elixir"] = "{stat} +{value}%",
 	["tooltip.usedFor"] = "Używany do:",
@@ -5022,6 +5022,8 @@ return {
 	["tracker.group.contracts"] = "Zlecenia łowieckie",
 	["tracker.group.daily"] = "Zlecenia dnia",
 	["tracker.group.weekly"] = "Zlecenia tygodnia",
+	["tracker.pick.arrow"] = "Strzałka do tego questa", -- owner 2026-12-08: a tracker entry's "➤"
+	["tracker.pick.walk"] = "Pokaż drogę tutaj",
 	["tracker.contracts.more"] = "+{n} w Questach",
 	["tracker.contracts.toTake"] = "Do przyjęcia",
 	["contract.whereTurnIn.short"] = "Do tablicy, Łowczego, zwiadowcy",
@@ -9665,7 +9667,10 @@ return {
 	["admin.finder.list"] = "Tablica drużyn ({n}): {list}",
 	["admin.finder.clear"] = "Tablica drużyn wyczyszczona ({n} ogłoszeń).",
 	-- S134g: Legendary and Mythic skill effects (Data/ItemEffects), the tooltip head line and the comparison notes
-	["tooltip.head.level"] = "Poziom {level}",
+	["tooltip.worn.caption"] = "Założone", -- owner 2026-12-08: over the worn item's tooltip beside the hovered one
+	["tooltip.head.type"] = "Typ: {kind}", -- owner 2026-12-08: the head line is the type alone
+	["tooltip.req.class"] = "Wymagana klasa: {classes}",
+	["tooltip.req.level"] = "Wymagany poziom: {level}",
 	["tooltip.fx.legendary"] = "Efekt legendarny: {name}",
 	["tooltip.fx.mythic"] = "Efekt mityczny: {name}",
 	["tooltip.fx.otherClass"] = "(działa dla: {class})",

@@ -68,12 +68,14 @@ T.describe("HUD layout (S156)", function()
 		T.expect(HudLayout.usable(phone.messages, pw, ph, true, true)).toBe(false)
 		T.expect(HudLayout.usable({ left = 8, top = 153, right = 268, bottom = 200 }, pw, ph, true, true)).toBe(true)
 		-- old saves still read (valid() does not know the screen); UI/HudDrag shows the built-in place for such a
-		-- save and keeps the old place when a drag ends on a reserved one
+		-- save and slides a drop on a reserved place to the nearest free one (owner 2026-12-08)
 		T.expect(HudLayout.valid({ questTracker = { x = 0.45, y = 0.02 } })).toBe(true)
 		local drag = fs.readFile("src/client/UI/HudDrag.luau")
 		T.expect(string.find(drag, "HudLayout.usable(rect, screen.X, screen.Y,", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(drag, "if not free and use(live) == nil then", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(drag, "local _, free = placed(Fusion.peek, now)", 1, true) ~= nil).toBe(true)
+		-- owner 2026-12-08: a drop on a reserved place slides to the nearest free one (HudLayout.nearestUsable)
+		T.expect(string.find(drag, "local _, free, rect = placed(Fusion.peek, now)", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(drag, "HudLayout.nearestUsable(", 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it("moves and scales the event panels (owner 2026-10-21)", function()
@@ -1094,6 +1096,39 @@ T.describe("HUD column folds (UI plan package A, owner 2026-11-10)", function()
 			if id ~= "elite" then
 				local listed = table.find(placed.hidden, id) ~= nil
 				T.expect({ id, placed.rects[id] ~= nil or listed }).toEqual({ id, true })
+			end
+		end
+	end)
+end)
+
+-- Owner 2026-12-08 (POPRAWKI1 #8): a drop on a reserved place slides to the nearest free place instead of going back.
+T.describe("HUD layout: nearest free place (owner 2026-12-08)", function()
+	T.it("a free drop stays; a drop on the message zone slides off it and is usable and whole on the screen", function()
+		local w, h = 1920, 1080
+		local x, y = HudLayout.nearestUsable({ left = 20, top = 300, right = 320, bottom = 600 }, w, h, false, false)
+		T.expect({ x, y }).toEqual({ 20, 300 })
+		local zone = HudLayout.reserved(w, h, false, false).messages
+		local cx, cy = (zone.left + zone.right) / 2 - 150, zone.top + 4
+		local rect = { left = cx, top = cy, right = cx + 300, bottom = cy + 200 }
+		local nx, ny = HudLayout.nearestUsable(rect, w, h, false, false)
+		T.expect(nx ~= nil and ny ~= nil).toBe(true)
+		local moved =
+			{ left = nx :: number, top = ny :: number, right = (nx :: number) + 300, bottom = (ny :: number) + 200 }
+		T.expect(HudLayout.usable(moved, w, h, false, false)).toBe(true)
+		T.expect(moved.left >= 0 and moved.top >= 0 and moved.right <= w and moved.bottom <= h).toBe(true)
+	end)
+	T.it("every drop on a 1920x1080 and a 1280x720 screen finds a place or reports none", function()
+		for _, screen in { { 1920, 1080 }, { 1280, 720 } } do
+			local w, h = screen[1], screen[2]
+			for left = 0, w - 300, 97 do
+				for top = 0, h - 240, 83 do
+					local rect = { left = left, top = top, right = left + 300, bottom = top + 240 }
+					local nx, ny = HudLayout.nearestUsable(rect, w, h, false, false)
+					if nx and ny then
+						local moved = { left = nx, top = ny, right = nx + 300, bottom = ny + 240 }
+						T.expect(HudLayout.usable(moved, w, h, false, false)).toBe(true)
+					end
+				end
 			end
 		end
 	end)

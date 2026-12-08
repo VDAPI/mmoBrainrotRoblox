@@ -222,12 +222,14 @@ function Tooltip.mount(scope: Fusion.Scope<typeof(Fusion)>, parent: Instance)
 			local hint = if use(Device.Touch)
 				then Text.get(use, "tooltip.more.touch")
 				else Text.get(use, "tooltip.more.mouse", { key = use(detailsKey) })
-			return TipText.compose(
+			local composed = TipText.compose(
 				use(currentText) or "",
 				use(currentDetails),
 				use(expanded),
 				`<font color="{Theme.hex(Theme.Iron.TextMuted)}">{hint}</font>`
 			)
+			-- owner 2026-12-08: a lone "<" in rich text printed the tags (TipText.safeRich)
+			return if use(currentDetails) ~= nil then TipText.safeRich(composed) else composed
 		end),
 		-- plain text unless details came with it (callers without details may use "<" freely)
 		RichText = scope:Computed(function(use): boolean

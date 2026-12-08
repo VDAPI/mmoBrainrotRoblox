@@ -55,3 +55,32 @@ T.describe("TipText.split", function()
 		T.expect(TipText.lineCount("a\nb\nc")).toBe(3)
 	end)
 end)
+
+T.describe("TipText.safeRich", function()
+	T.it("escapes a lone < and keeps the tags", function()
+		T.expect(TipText.safeRich("◆ <b>Ścięcie</b> · +18% obrażeń celom < 30% HP"))
+			.toBe("◆ <b>Ścięcie</b> · +18% obrażeń celom &lt; 30% HP")
+		T.expect(TipText.safeRich('<font color="#ff0000">-5</font> a<b')).toBe('<font color="#ff0000">-5</font> a&lt;b')
+		T.expect(TipText.safeRich("x <3 y")).toBe("x &lt;3 y")
+		T.expect(TipText.safeRich("a<br />b")).toBe("a<br />b")
+		T.expect(TipText.safeRich("plain")).toBe("plain")
+	end)
+end)
+
+T.describe("TipText.colorValues", function()
+	local Y = "#F5C542"
+	local function y(t: string): string
+		return `<font color="{Y}">{t}</font>`
+	end
+	T.it("numbers yellow, the name as it was, coloured spans untouched", function()
+		T.expect(TipText.colorValues("Pancerz: 6", Y)).toBe(`Pancerz: {y("6")}`)
+		T.expect(TipText.colorValues("+3,0% obrażeń ataku podstawowego", Y))
+			.toBe(`{y("+3,0%")} obrażeń ataku podstawowego`)
+		T.expect(TipText.colorValues('Pancerz: 6 <font color="#FF0000">(-10)</font>', Y))
+			.toBe(`Pancerz: {y("6")} <font color="#FF0000">(-10)</font>`)
+		T.expect(TipText.colorValues("Obrażenia 14 · DPS 11,9", Y)).toBe(`Obrażenia {y("14")} · DPS {y("11,9")}`)
+		T.expect(TipText.colorValues("Odporność na zimno -6%.", Y)).toBe(`Odporność na zimno {y("-6%")}.`)
+		T.expect(TipText.colorValues("<b>Siła</b> +5", Y)).toBe(`<b>Siła</b> {y("+5")}`)
+		T.expect(TipText.colorValues("Topór x2 &lt; 30", Y)).toBe(`Topór x2 &lt; {y("30")}`)
+	end)
+end)
