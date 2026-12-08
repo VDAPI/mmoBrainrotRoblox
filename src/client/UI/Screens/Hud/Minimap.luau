@@ -18,6 +18,8 @@
 -- fallen (Logic/WorldBoss.markerOf) a brighter crown, or an arrow on the edge towards it when it is out of the disc.
 -- S119: the owner's silhouettes on the markers and icons (UiArtState.decorate / retarget: pooled labels only change
 -- properties) and the painted map instead of the drawn sketch once its picture is loaded (same frame as the world map).
+-- 2026-12-08: the painted map only while it frames the map as it is (UiArt.paintedFrame); else the relief of the land
+-- (UI/MapReliefState, asked for the map the character is on) under the sketch's roads and buildings once rendered.
 -- Owner 2026-10-20 "Mapa": the world map's symbol language here too: every fixed symbol is a dark plate in its
 -- category's shape and colour (UI/MapSymbol, Logic/MapMarkers), no text over them. Overlapping symbols are nudged
 -- apart (up to MapMarkers.NUDGE_MAX), a bigger crowd shows only its most important symbol (spread at the closest
@@ -46,6 +48,8 @@ local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local MapMarks = require(ReplicatedStorage.Shared.Data.MapMarks)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
+local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
+local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
@@ -320,6 +324,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local currentMap = ""
 	local currentLevel = 0
 	local paintedShown = false -- S119: whether the disc shows the painted map (repaint only when this flips)
+	local reliefShown: Content? = nil -- 2026-12-08: the relief of the land it shows (redraw when this changes)
 	local level = State.Value({ "character", "level" })
 	-- S78: own Scout's Eye from narrow branches only (`character` changes with every HP change, as UI/GroupLuck).
 	local pathState = State.Value({ "character", "path" })
@@ -350,6 +355,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		currentMap, currentScale = id, s
 		paintedShown = false
+		reliefShown = nil
 		current = MapSketch.get(id)
 		local sketch = current
 		if not sketch then
@@ -357,11 +363,15 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		canvas.Size = UDim2.fromOffset(sketch.size.x * s, sketch.size.z * s)
 		-- S119: the painted map in the sketch's place once loaded (same frame as the world map), else the sketch.
-		local frame = UiArt.mapFrame(id)
+		-- 2026-12-08: only a picture of the map as it is; without one the relief of its land once rendered.
+		local frame = UiArt.paintedFrame(id)
 		local paintedKey = UiArt.map(id)
 		UiArtState.ensureKey(if frame then paintedKey else nil)
 		local look = if frame then UiArtState.lookNow(paintedKey) else nil
 		paintedShown = frame ~= nil and look ~= nil
+		MapReliefState.request(id)
+		local relief = if paintedShown then nil else MapReliefState.content(id)
+		reliefShown = relief
 		if frame and look then
 			local corner = MapSketch.toPixel(sketch, s, frame.x0, frame.z0)
 			local image = Instance.new("ImageLabel")
@@ -373,6 +383,19 @@ local function Minimap(scope: Scope, props: Props): Instance
 			image.ZIndex = 1
 			UiArtState.apply(image, look)
 			image.Parent = canvas
+		elseif relief then
+			local x0, z0, side = MapRelief.frame(id)
+			local corner = MapSketch.toPixel(sketch, s, x0, z0)
+			local image = Instance.new("ImageLabel")
+			image.Name = "Relief"
+			image.Position = UDim2.fromOffset(corner.X, corner.Y)
+			image.Size = UDim2.fromOffset(side * s, side * s)
+			image.BackgroundTransparency = 1
+			image.ScaleType = Enum.ScaleType.Stretch
+			image.ImageContent = relief
+			image.ZIndex = 1
+			image.Parent = canvas
+			MapSketch.draw(canvas, sketch, s, MapSketch.overRelief)
 		else
 			MapSketch.draw(canvas, sketch, s)
 		end
@@ -541,7 +564,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	-- S119: redraw only when this map's painted picture appears or goes (its file loaded, /icons glyph | art);
 	-- other pictures loading (portraits, banners) leave the disc alone, the decorated icons refresh themselves.
 	local function repaint()
-		local shown = UiArt.mapFrame(currentMap) ~= nil and UiArtState.lookNow(UiArt.map(currentMap)) ~= nil
+		local shown = UiArt.paintedFrame(currentMap) ~= nil and UiArtState.lookNow(UiArt.map(currentMap)) ~= nil
 		if shown ~= paintedShown then
 			currentMap = ""
 			redraw()
@@ -549,6 +572,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 	end
 	scope:Observer(UiArtState.Loaded):onChange(repaint)
 	scope:Observer(IconState.Mode):onChange(repaint)
+	-- 2026-12-08: and when this map's relief appears, sharpens or goes
+	scope:Observer(MapReliefState.Ready):onChange(function()
+		local content = if paintedShown then nil else MapReliefState.content(currentMap)
+		if content ~= reliefShown then
+			currentMap = ""
+			redraw()
+		end
+	end)
 
 	local arrowRotation = scope:Value(0)
 	local accumulator = 0

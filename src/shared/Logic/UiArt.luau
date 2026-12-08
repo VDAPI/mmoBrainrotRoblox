@@ -5,6 +5,7 @@
 -- A key without a cell / single, or a file without an id, means "draw today's glyph" (UI/UiArtState, ArtIcon).
 
 local Items = require("../Data/Items")
+local Maps = require("../Data/Maps")
 local Products = require("../Data/Products")
 local Registry = require("../Data/UiArt")
 local Sheets = require("../Data/UiArtSheets")
@@ -217,6 +218,30 @@ end
 -- Painted map square in map-relative studs (from the wiki SVG viewBox), nil without a painted map.
 function UiArt.mapFrame(mapId: string): Frame?
 	return Registry.MAP_FRAMES[mapId]
+end
+
+-- 2026-12-08 (owner: "mapa jest nadal kwadratowa na podglądzie M"): the painted map's square while it still frames
+-- the map as it is, else nil. A picture is painted over the map of its day: once a map changes its size (the
+-- reshaped regions grew from 1600 studs to about 2000 with a free edge) the picture shows land that is gone, so the
+-- map windows draw the land themselves (UI/MapReliefState, the sketch) until a new picture is imported (the importer
+-- frames it by the current wiki SVG, so it matches again).
+UiArt.FRAME_SLACK = 0.04 -- share of the map's side a painted frame may be off by (size and centre)
+function UiArt.paintedFrame(mapId: string): Frame?
+	local frame = Registry.MAP_FRAMES[mapId]
+	local map = Maps.get(mapId)
+	if not frame or not map then
+		return nil
+	end
+	local side = math.max(map.size.x, map.size.z)
+	local slack = side * UiArt.FRAME_SLACK
+	if
+		math.abs(frame.size - side) > slack
+		or math.abs(frame.x0 + frame.size / 2) > slack
+		or math.abs(frame.z0 + frame.size / 2) > slack
+	then
+		return nil
+	end
+	return frame
 end
 
 -- File of a key: its atlas sheet or its single picture.

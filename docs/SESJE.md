@@ -16047,3 +16047,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: serwer padał przy starcie (timeout skryptu)
 - `World/Layouts/meadows.luau`, `World/Layouts/city.luau`, `World/TownTerrainWriter.luau`: budowa terenu i powłok pauzuje przez `ctx.pace`.
 - `World/WorldBuilder.luau`: `longestRun` (najdłuższy odcinek budowy bez pauzy i jego mapa) w logu po starcie, ostrzeżenie powyżej 2 s; pauza także po `MeadowsGen.all` i `TownGen.all`.
+
+## 2026-12-08: mapa w oknie M pokazuje nowe kształty krain
+- Nowe: `Logic/MapRelief` (rzeźba ziemi z `MeadowsTerrain` / `RegionTerrain`, praca w kawałkach do terminu), `UI/MapReliefState` (EditableImage, kolejka map, ostrzenie 256 → 512 → 1024, przeniesienie do treści DataModel), `tests/maprelief.spec`.
+- Zmienione: `Logic/UiArt` (`paintedFrame`), `UI/MapSketch` (`overRelief`, filtr w `draw`), `WorldMap/Canvas` i `Hud/Minimap` (obraz, potem rzeźba, potem szkic), `MeadowsTerrain` i `RegionTerrain` (`waterOf` na zewnątrz), `World/WorldBuilder` (najdłuższy odcinek budowy bez pauzy w logu).

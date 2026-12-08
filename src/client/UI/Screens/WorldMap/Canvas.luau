@@ -21,6 +21,10 @@
 -- "exp", Data/Areas: the area's centre) with its level range always under it where it fits ("Lv 12–15", band colour
 -- of the player's level); while the markers show, the areas' own level plates stay hidden (no double text). Two
 -- farther zooms (ZOOMS before BASE) fit a whole region map on a phone; symbols keep their screen size.
+-- 2026-12-08 (owner: "mapa jest nadal kwadratowa na podglądzie M"): a painted picture shows only while it frames the
+-- map as it is (UiArt.paintedFrame); a map without one whose terrain the client reads gets a relief of its land
+-- (UI/MapReliefState) once rendered, with only the sketch's roads, buildings and the like over it (the sketch's own
+-- land shapes stay under it for the moments before, in the "Ground" layer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -31,6 +35,8 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconState = require(script.Parent.Parent.Parent.IconState)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
+local MapRelief = require(ReplicatedStorage.Shared.Logic.MapRelief)
+local MapReliefState = require(script.Parent.Parent.Parent.MapReliefState)
 local MapSketch = require(script.Parent.Parent.Parent.MapSketch)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -117,7 +123,10 @@ export type Cached = {
 	icons: { Icon },
 	npcIcons: { [string]: Icon },
 	painted: ImageLabel?, -- S119
-	sketchLayer: Frame?, -- S119: the drawn terrain (nil when the painted map replaced it at build time)
+	sketchLayer: Frame?, -- S119: the drawn terrain (nil when the painted map replaced it at build time); with a relief
+	-- only the shapes drawn over it, the land's own shapes in `groundLayer`
+	relief: ImageLabel?, -- 2026-12-08: the relief of the land (UI/MapReliefState), shown once rendered
+	groundLayer: Frame?, -- 2026-12-08: the sketch's land shapes, hidden under a shown relief
 	clusters: { Cluster }, -- shown cluster badges (index = pooled button)
 	clusterButtons: { TextButton },
 	-- set by the open window: "tap" | "enter" | "leave" on the cluster badge `index`
@@ -804,25 +813,50 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 	end
 end
 
+-- Draws the sketch under the symbols: everything in one layer, or (a map with a relief) the land's shapes in "Ground"
+-- and the rest over them in "Sketch".
+local function drawSketch(cached: Cached)
+	local terrain = cached.canvas:FindFirstChild("Terrain") :: Frame
+	if cached.relief then
+		local ground = layer(terrain, "Ground", 1)
+		MapSketch.draw(ground, cached.sketch, cached.scale, function(kind: string): boolean
+			return not MapSketch.overRelief(kind)
+		end)
+		cached.groundLayer = ground
+	end
+	local sketchLayer = layer(terrain, "Sketch", 1)
+	MapSketch.draw(sketchLayer, cached.sketch, cached.scale, if cached.relief then MapSketch.overRelief else nil)
+	cached.sketchLayer = sketchLayer
+end
+
 -- S119: painted picture or sketch, by the load state of the picture (the sketch is drawn late only if the picture
--- disappears again: /icons glyph after a build with the picture).
+-- disappears again: /icons glyph after a build with the picture). 2026-12-08: without a picture, the relief once
+-- rendered, under the sketch's roads and buildings.
 function paint(cached: Cached)
 	local image = cached.painted
-	if not image then
-		return
+	local look = if image then UiArtState.lookNow(UiArt.map(cached.mapId)) else nil
+	if image then
+		if look then
+			UiArtState.apply(image, look)
+		end
+		image.Visible = look ~= nil
 	end
-	local look = UiArtState.lookNow(UiArt.map(cached.mapId))
-	if look then
-		UiArtState.apply(image, look)
+	local relief = cached.relief
+	local content = if relief and not look then MapReliefState.content(cached.mapId) else nil
+	if relief then
+		if content then
+			relief.ImageContent = content
+		end
+		relief.Visible = content ~= nil
 	end
-	image.Visible = look ~= nil
 	if not look and not cached.sketchLayer then
-		local sketchLayer = layer(cached.canvas:FindFirstChild("Terrain") :: Frame, "Sketch", 1)
-		MapSketch.draw(sketchLayer, cached.sketch, cached.scale)
-		cached.sketchLayer = sketchLayer
+		drawSketch(cached)
 	end
 	if cached.sketchLayer then
 		cached.sketchLayer.Visible = look == nil
+	end
+	if cached.groundLayer then
+		cached.groundLayer.Visible = look == nil and content == nil
 	end
 end
 
@@ -833,11 +867,15 @@ local function paintAll()
 end
 artScope:Observer(UiArtState.Loaded):onChange(paintAll)
 artScope:Observer(IconState.Mode):onChange(paintAll)
+artScope:Observer(MapReliefState.Ready):onChange(paintAll)
 
 -- Static layer of a map (cached), or nil when the map has no sketch yet.
 function Canvas.get(mapId: string): Cached?
 	local existing = cache[mapId]
 	if existing then
+		if existing.relief then
+			MapReliefState.request(mapId, true) -- a dropped picture is drawn again
+		end
 		return existing
 	end
 	local map = Maps.get(mapId)
@@ -854,11 +892,27 @@ function Canvas.get(mapId: string): Cached?
 	canvas.BorderSizePixel = 0
 	local terrain = layer(canvas, "Terrain", 1)
 	terrain.ClipsDescendants = true
-	-- S119: the painted map (if the owner made one) instead of the drawn terrain.
-	local frame = UiArt.mapFrame(mapId)
+	-- S119: the painted map (if the owner made one) instead of the drawn terrain; 2026-12-08: only a picture of the map
+	-- as it is, else the relief of its land (rendered in the background, the sketch until then).
+	local frame = UiArt.paintedFrame(mapId)
 	local paintedKey = UiArt.map(mapId)
 	local painted: ImageLabel? = nil
-	local sketchLayer: Frame? = nil
+	local relief: ImageLabel? = nil
+	if not frame and MapReliefState.wanted(mapId) then
+		MapReliefState.request(mapId, true)
+		local x0, z0, side = MapRelief.frame(mapId)
+		local corner = MapSketch.toPixel(sketch, scale, x0, z0)
+		local image = Instance.new("ImageLabel")
+		image.Name = "Relief"
+		image.Position = UDim2.fromOffset(corner.X, corner.Y)
+		image.Size = UDim2.fromOffset(side * scale, side * scale)
+		image.BackgroundTransparency = 1
+		image.ScaleType = Enum.ScaleType.Stretch
+		image.ZIndex = 1
+		image.Visible = false
+		image.Parent = terrain
+		relief = image
+	end
 	if frame then
 		UiArtState.ensureKey(paintedKey)
 		local corner = MapSketch.toPixel(sketch, scale, frame.x0, frame.z0)
@@ -872,10 +926,6 @@ function Canvas.get(mapId: string): Cached?
 		image.Visible = false
 		image.Parent = terrain
 		painted = image
-	end
-	if not (frame and UiArtState.lookNow(paintedKey)) then
-		sketchLayer = layer(terrain, "Sketch", 1)
-		MapSketch.draw(sketchLayer :: Frame, sketch, scale)
 	end
 	local layers = {
 		areas = layer(canvas, "Areas", 2),
@@ -894,7 +944,9 @@ function Canvas.get(mapId: string): Cached?
 		icons = {},
 		npcIcons = {},
 		painted = painted,
-		sketchLayer = sketchLayer,
+		sketchLayer = nil,
+		relief = relief,
+		groundLayer = nil,
 		clusters = {},
 		clusterButtons = {},
 		onCluster = nil,

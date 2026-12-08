@@ -49,6 +49,9 @@
 
 ## Niedokończone (kod)
 
+- **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
+  Boru, Pustkowi i Szczytów; nieobejrzane w Studio (wygląd, czas rysowania na kliencie, EditableImage w opublikowanej
+  grze). Nowe malowane obrazy tych map (kadr z aktualnego SVG wiki) mogą je kiedyś zastąpić.
 - **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).

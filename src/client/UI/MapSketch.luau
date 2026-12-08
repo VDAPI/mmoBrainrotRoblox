@@ -145,8 +145,43 @@ local function frame(
 	f.Parent = parent
 end
 
--- Draws the static shapes of `sketch` into `parent` (already sized size * scale).
-function MapSketch.draw(parent: Instance, sketch: Sketch, scale: number)
+-- 2026-12-08: shapes of the land itself, which a relief picture of the terrain (Logic/MapRelief) already shows: over
+-- a relief the sketch draws only the rest (roads, bridges, buildings, walls, fields, forests).
+local LAND: { [string]: boolean } = {
+	hill = true,
+	floor = true,
+	water = true,
+	marsh = true,
+	ravine = true,
+	ravineWall = true,
+	quarry = true,
+	quarryMid = true,
+	quarryDeep = true,
+	lava = true,
+	plateau = true,
+	cliff = true,
+	basin = true,
+	crack = true,
+	dune = true,
+	mesa = true,
+	crag = true,
+	drylake = true,
+	ice = true,
+	glacier = true,
+	moraine = true,
+	crevasse = true,
+	ridge = true,
+	spire = true,
+}
+
+-- Whether a shape of kind `kind` is drawn over a relief picture (not a shape of the land).
+function MapSketch.overRelief(kind: string): boolean
+	return not LAND[kind] and string.sub(kind, 1, 7) ~= "ground:"
+end
+
+-- Draws the static shapes of `sketch` into `parent` (already sized size * scale); with `only`, just the shapes whose
+-- kind it accepts (MapSketch.overRelief over a relief picture).
+function MapSketch.draw(parent: Instance, sketch: Sketch, scale: number, only: ((kind: string) -> boolean)?)
 	local half = Vector2.new(sketch.size.x / 2, sketch.size.z / 2)
 	local function point(x: number, z: number): Vector2
 		return (Vector2.new(x, z) + half) * scale
@@ -174,7 +209,12 @@ function MapSketch.draw(parent: Instance, sketch: Sketch, scale: number)
 		building = 6,
 		wall = 7,
 	}
-	local shapes = table.clone(sketch.shapes)
+	local shapes = {}
+	for _, shape in sketch.shapes do
+		if not only or only(shape.c) then
+			table.insert(shapes, shape)
+		end
+	end
 	table.sort(shapes, function(a, b)
 		local oa = if string.sub(a.c, 1, 7) == "ground:" then 0 else order[a.c] or 4
 		local ob = if string.sub(b.c, 1, 7) == "ground:" then 0 else order[b.c] or 4

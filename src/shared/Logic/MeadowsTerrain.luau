@@ -753,6 +753,7 @@ function MeadowsTerrain.water(x: number, z: number): number?
 	local h, info = MeadowsTerrain.sample(x, z)
 	return waterOf(h, info)
 end
+MeadowsTerrain.waterOf = waterOf -- 2026-12-08: the water over a sampled column (Logic/MapRelief)
 
 -- Whether a point is under water.
 function MeadowsTerrain.isWater(x: number, z: number): boolean

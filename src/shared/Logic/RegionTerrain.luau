@@ -153,6 +153,7 @@ export type Terrain = {
 	sample: (x: number, z: number) -> (number, Info),
 	height: (x: number, z: number) -> number,
 	water: (x: number, z: number) -> number?,
+	waterOf: (h: number, info: Info) -> number?,
 	isWater: (x: number, z: number) -> boolean,
 	slope: (x: number, z: number, step: number?) -> number,
 	walkable: (x: number, z: number) -> boolean,
@@ -1825,6 +1826,7 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 		local h, info = T.sample(x, z)
 		return waterOf(h, info)
 	end
+	T.waterOf = waterOf -- 2026-12-08: the water over a sampled column (Logic/MapRelief reads one sample per pixel)
 
 	function T.isWater(x: number, z: number): boolean
 		return T.water(x, z) ~= nil

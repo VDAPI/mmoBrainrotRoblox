@@ -82,6 +82,10 @@
   generator `Logic/<Mapa>Gen` w `Logic/WorldGen`; jaskinia = wpis w `Data/CaveShapes` (obowiązkowy) + ubiór
   `Logic/CaveDress/<Motyw>`. Po zmianie dróg/wody/terenu `python tools/arrivals_apply.py`; zmiana kształtu = świadomie
   `lune run tools/fixture_*.luau`.
+- **Rzeźba mapy w oknie M** (2026-12-08): mapa z terenem w `Logic` dostaje ją sama, gdy nie ma malowanego obrazu w
+  swoim aktualnym kadrze. Nowa rodzina terenu: źródło w `MapRelief.source` (`sample`, `materialAt`, `waterOf`; brzeg
+  krainy z `info.rim`). Kolory materiałów z `MapLooks.terrainColorsOf`; nowy rodzaj kształtu szkicu, który rysuje ziemię
+  (nie budowlę), dopisz do `LAND` w `UI/MapSketch`, inaczej leży nad rzeźbą.
 - **Brzeg mapy** (2026-12-08, Łąki): `rim` w `Data/Terrain/<mapa>` (punkty konturu, `canyons` do portali, `calm` przy
   portalach i jaskiniach, profil podnóża/klifu/szczytów) → `Logic/MapRim`; funkcja wysokości dodaje `rim.lift`, materiał
   ma gałąź `info.rim > 2`, generatory sadzą tylko gdy `rim.inside`, warstwa mapy stawia `Build.rimWalls(rim.walls())`,
