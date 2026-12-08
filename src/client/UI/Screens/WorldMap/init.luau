@@ -61,6 +61,7 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local LIST_WIDTH = 230
+local LEGEND_WIDTH = Panels.LEGEND_WIDTH
 local ZOOMS = Canvas.ZOOMS
 local LIVE_REFRESH = 2 -- seconds between refreshes of live cards (party, timers)
 local SAVE_DELAY = 1.5 -- seconds after the last filter change before the setting is sent
@@ -94,6 +95,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- zwijać"): the panel's fold is the account's (Section "mapFilters": open on PC, folded on a phone).
 	local hidden = scope:Value(MapMarkers.hiddenSet(State.Get({ "account", "settings", "mapHide" })))
 	local filterOpen, setFilterOpen = Section.state(scope, "mapFilters")
+	-- Owner 2026-12-08 ("filtry legenda zasłaniają mapę"): an open legend takes a column left of the map and open
+	-- filters a strip under it, so neither covers the drawing; folded they stay small buttons over its corners.
+	local legendOpen = Section.state(scope, "mapLegend")
+	local filterHeight = scope:Value(0)
+	local viewLeft = scope:Computed(function(use): number
+		return if Areas.byMap[use(selected)] ~= nil and use(legendOpen) then LEGEND_WIDTH + 20 else 0
+	end)
+	local viewBottom = scope:Computed(function(use): number
+		return if use(filterOpen) then use(filterHeight) + 10 else 0
+	end)
 	local labels = scope:Value(false) -- the Labels switch (names under the symbols where they fit), off by default
 	local staticCounts = scope:Value({} :: { [string]: number }) -- symbols per category on the shown map (Canvas)
 	local partyState = State.Value({ "party" })
@@ -107,8 +118,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- Map view -----------------------------------------------------------------------------------------------
 	local view = scope:New("Frame")({
 		Name = "View",
-		Position = UDim2.fromOffset(LIST_WIDTH + 12, 0),
-		Size = UDim2.new(1, -(LIST_WIDTH + 12), 1, -48),
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(LIST_WIDTH + 12 + use(viewLeft), 0)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, -(LIST_WIDTH + 12 + use(viewLeft)), 1, -48 - use(viewBottom))
+		end),
 		BackgroundColor3 = Theme.Paper.Sunken,
 		ClipsDescendants = true,
 		[Children] = {
@@ -918,6 +933,24 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end)
 	)
 
+	local filters = Panels.filters(scope, {
+		Position = UDim2.new(0, LIST_WIDTH + 20, 1, -56),
+		RightGap = DetailCard.WIDTH + 30,
+		Hidden = hidden,
+		Counts = counts,
+		Open = filterOpen,
+		SetOpen = setFilterOpen,
+		Labels = labels,
+		Touch = touch,
+	}) :: Frame
+	filterHeight:set(filters.AbsoluteSize.Y)
+	table.insert(
+		scope,
+		filters:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			filterHeight:set(filters.AbsoluteSize.Y)
+		end)
+	)
+
 	return {
 		scope:New("Frame")({
 			Name = "Left",
@@ -960,16 +993,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			OnlyRecommended = onlyRecommended,
 			ShowProfiles = showProfiles,
 		}),
-		Panels.filters(scope, {
-			Position = UDim2.new(0, LIST_WIDTH + 20, 1, -56),
-			RightGap = DetailCard.WIDTH + 30,
-			Hidden = hidden,
-			Counts = counts,
-			Open = filterOpen,
-			SetOpen = setFilterOpen,
-			Labels = labels,
-			Touch = touch,
-		}),
+		filters,
 		card.frame,
 		Panels.bar(scope, {
 			Position = UDim2.new(0, LIST_WIDTH + 12, 1, 0),

@@ -16032,3 +16032,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: ruina wieży z Blendera
 - `Data/Kit` (`prop:ruin`), `TownGen/Outside` (ruin), `tools/kit/build_props.py` (`city_ruin_01`, wydruk `SHIFT`). Pliki: `Downloads\do_wgrania\DO_IMPORTU_11`, `INSTRUKCJA_11.txt`.
+
+## 2026-12-08: legenda i filtry mapy świata obok rysunku
+- `UI/Screens/WorldMap/init.luau` (widok mapy z odstępem od otwartej legendy i filtrów), `UI/Screens/WorldMap/Panels.luau` (`LEGEND_WIDTH`).

@@ -178,6 +178,8 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 	return rows
 end
 
+Panels.LEGEND_WIDTH = 196 -- the band legend's width (the map view keeps a column this wide free while it is open)
+
 export type BandProps = {
 	Position: UDim2,
 	Selected: Fusion.UsedAs<string>,
@@ -271,7 +273,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 	return scope:New("Frame")({
 		Name = "Bands",
 		Position = props.Position,
-		Size = UDim2.fromOffset(196, 0),
+		Size = UDim2.fromOffset(Panels.LEGEND_WIDTH, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Paper.Surface,
 		BackgroundTransparency = 0.12,
