@@ -867,7 +867,13 @@ function Nature.rocks(): { Kit.Build }
 		tries += 1
 		local x, z = scree:float(-big, big), scree:float(-big, big)
 		local s = MeadowsTerrain.rim.signed(x, z)
-		if s > -16 and s < -3 and clear(avoid, x, z, 6) then
+		local calmSpot = false -- the portals' canyon ends and the cave mouths stay clear
+		for _, c in MeadowsTerrain.rimCalm do
+			if (c[1] - x) ^ 2 + (c[2] - z) ^ 2 < c[3] * c[3] then
+				calmSpot = true
+			end
+		end
+		if s > -16 and s < -3 and not calmSpot and clear(avoid, x, z, 6) then
 			local ok = not MeadowsTerrain.isWater(x, z)
 				and MeadowsTerrain.roadDistance(x, z) > 10
 				and MeadowsTerrain.streamDistance(x, z) > 4

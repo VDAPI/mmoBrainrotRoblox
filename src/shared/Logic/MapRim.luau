@@ -25,7 +25,8 @@ export type Config = {
 	seed: number,
 	outline: { { number } }, -- closed list of control points { x, z } (either winding)
 	canyons: { Canyon }?,
-	calm: { { number } }?, -- { x, z, r }: the edge's noise fades out within r
+	calm: { { number } }?, -- { x, z, r, foot? }: the edge's noise fades out within r; `foot` narrows the foothill band
+	-- there (a cave mouth set right against the cliff face)
 	wobble: { amp: number, scale: number }, -- noise on the edge (studs)
 	foot: { band: number, h: number }, -- foothills: rise of `h` over `band` studs inside the edge
 	cliff: { width: number, h: number, vary: number }, -- cliff: `h` (+- vary) over `width` studs past the edge
@@ -266,12 +267,30 @@ function MapRim.new(config: Config): Rim
 	end
 
 	local foot, cliff, peaks = config.foot, config.cliff, config.peaks
+	local function bandAt(x: number, z: number): number
+		local band = foot.band
+		for _, c in calm do
+			local want = c[4]
+			if want then
+				local dx, dz = x - c[1], z - c[2]
+				if math.abs(dx) < c[3] and math.abs(dz) < c[3] then
+					local k = smoothstep(math.sqrt(dx * dx + dz * dz) / c[3])
+					band = math.min(band, want + (foot.band - want) * k)
+				end
+			end
+		end
+		return band
+	end
 	local function liftAt(x: number, z: number, s: number): number
 		if s <= -foot.band then
 			return 0
 		end
 		if s < 0 then
-			return foot.h * smoothstep((s + foot.band) / foot.band)
+			local band = bandAt(x, z)
+			if s <= -band then
+				return 0
+			end
+			return foot.h * smoothstep((s + band) / band)
 		end
 		local top = foot.h + cliff.h + cliff.vary * (fbm(x, z, 140, seed + 3, 2) - 0.5) * 2
 		if s < cliff.width then

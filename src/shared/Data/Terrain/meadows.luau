@@ -93,9 +93,9 @@ local rim = {
 		{ 160, -846 },
 		{ 280, -822 },
 		-- the Goblin Warren at the cliff foot
-		{ 372, -788 },
-		{ 420, -774 },
-		{ 474, -790 },
+		{ 372, -780 },
+		{ 420, -762 },
+		{ 474, -782 },
 		-- north-east (the Duskwood pass leaves at the corner)
 		{ 560, -816 },
 		{ 650, -822 },
@@ -126,9 +126,9 @@ local rim = {
 		{ 210, 934 },
 		{ 156, 856 },
 		-- the Smugglers' Hideout at the cliff foot
-		{ 104, 778 },
-		{ 60, 768 },
-		{ 16, 780 },
+		{ 104, 768 },
+		{ 60, 750 },
+		{ 16, 770 },
 		-- south-west, round Toad Pond
 		{ -80, 830 },
 		{ -200, 852 },
@@ -159,8 +159,8 @@ local rim = {
 	calm = {
 		{ CITY_PORTAL[1], CITY_PORTAL[2], 90 },
 		{ DUSKWOOD_PORTAL[1], DUSKWOOD_PORTAL[2], 90 },
-		{ 60, 735, 70 }, -- Smugglers' Hideout
-		{ 420, -745, 70 }, -- Goblin Warren
+		{ 60, 742, 70, 6 }, -- Smugglers' Hideout: the mouth sits in the cliff face
+		{ 420, -752, 70, 6 }, -- Goblin Warren
 	},
 	wobble = { amp = 30, scale = 150 },
 	foot = { band = 42, h = 7 },
