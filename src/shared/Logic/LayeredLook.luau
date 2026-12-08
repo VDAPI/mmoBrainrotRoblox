@@ -5,10 +5,11 @@ local LayeredLooks = require("../Data/LayeredLooks")
 
 local LayeredLook = {}
 
--- The layered pieces `kit` wears, of those `has(id)` says are in the place; none in a preview.
+-- The layered pieces `kit` wears, of those `has(id)` says are in the place; none in a preview, none while the robes
+-- are off (Data/LayeredLooks.ENABLED).
 function LayeredLook.worn(kit: string?, preview: boolean, has: (id: string) -> boolean): { string }
 	local out: { string } = {}
-	if kit == nil or preview then
+	if kit == nil or preview or not LayeredLooks.ENABLED then
 		return out
 	end
 	local ids: { string } = LayeredLooks.BY_KIT[kit] or {}

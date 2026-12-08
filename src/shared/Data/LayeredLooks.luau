@@ -18,6 +18,11 @@ local LayeredLooks = {}
 
 LayeredLooks.FOLDER = "Layered"
 
+-- Owner 2026-12-08 (POPRAWKI1 #9, "zepsuty strój kapłana"): in the game the robes did not wrap the block body, they
+-- ballooned it (a black bulk with white shreds over the cleric). Off: the base kits wear their own Blender cloth again,
+-- which swings clear of the legs (Logic/ClothSway.bound). The items stay listed for a later remake.
+LayeredLooks.ENABLED = false
+
 LayeredLooks.ITEMS = table.freeze({
 	mage_robe = {
 		role = "cloth2",

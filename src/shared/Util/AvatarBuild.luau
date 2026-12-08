@@ -1520,9 +1520,31 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 			joint.Part0 = to
 			joint.Part1 = item
 			joint.C0 = seat
-			joint:SetAttribute("Hinge", (vec(swing.hinge) - vec(rest.at)) * grow)
+			local hinge = (vec(swing.hinge) - vec(rest.at)) * grow
+			joint:SetAttribute("Hinge", hinge)
 			joint:SetAttribute("Side", swing.side)
 			joint:SetAttribute("Amp", swing.amp)
+			-- owner 2026-12-08 ("stroje się bugują"): the piece's extent around its hinge, in the part's frame, so the
+			-- legs never pass through it (Logic/ClothSway.bound): how far it hangs, its face towards the body, its width
+			local half = item.Size / 2
+			local low, near, x0, x1 = math.huge, nil :: number?, math.huge, -math.huge
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = seat:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+						low = math.min(low, p.Y)
+						x0, x1 = math.min(x0, p.X), math.max(x1, p.X)
+						local n = near
+						near = if n == nil
+							then p.Z
+							elseif swing.side == "front" then math.max(n, p.Z)
+							else math.min(n, p.Z)
+					end
+				end
+			end
+			joint:SetAttribute("Hem", math.max(0, hinge.Y - low))
+			joint:SetAttribute("Inner", (near :: number) - hinge.Z)
+			joint:SetAttribute("Span", Vector2.new(x0, x1))
 			joint.Parent = item
 			CollectionService:AddTag(joint, CLOTH_TAG)
 		else

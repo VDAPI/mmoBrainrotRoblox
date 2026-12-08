@@ -623,6 +623,8 @@ local Config = {
 	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
 	-- front, `roll` at full side speed, `flutter` the idle wave at `flutterHz`, `stiffness` = spring per second;
 	-- characters further than `radius` studs from the camera stay still, at most `budget` characters per frame.
+	-- Owner 2026-12-08 ("stroje się bugują"): a hanging panel never passes through the legs or the body: it keeps
+	-- `margin` studs off them (Logic/ClothSway.bound), swinging out at most `maxSwing`.
 	Cloth = {
 		pitch = 0.6,
 		runSpeed = 18,
@@ -635,6 +637,8 @@ local Config = {
 		stiffness = 7,
 		radius = 90,
 		budget = 24,
+		margin = 0.06,
+		maxSwing = 1.35,
 	},
 	Companion = {
 		followDist = 6,
