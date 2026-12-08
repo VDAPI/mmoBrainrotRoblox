@@ -51,7 +51,8 @@ local function points(mapId: string): { { any } }
 		table.insert(out, { n.x, n.z, 4, `node {n.kind}` })
 	end
 	for _, b in gen.all() do
-		if b.tag ~= "trees" then
+		-- (2026-12-08: the walk-in caves run into the rock of the free edge, WorldGen/Tunnel)
+		if b.tag ~= "trees" and not b.under then
 			table.insert(out, { b.at.x, b.at.z, 0, `build {b.name}` })
 		end
 	end

@@ -63,7 +63,8 @@ T.describe("Kit models on the drawn ground (2026-11-01)", function()
 			for _, b in gen.all() do
 				local r = math.rad(b.at.rot or 0)
 				local c, s = math.cos(r), math.sin(r)
-				for _, slot in b.bp.kits do
+				-- (2026-12-08: a walk-in cave's rocks lie on its floor under the rock, KitSeat.prune leaves them)
+				for _, slot in if b.under then {} else b.bp.kits do
 					if slot.key == "rock" or string.sub(slot.key, 1, 5) == "tree:" then
 						local x, z = b.at.x + slot.p[1] * c + slot.p[3] * s, b.at.z - slot.p[1] * s + slot.p[3] * c
 						if KitSeat.cliff(height, slot.key, slot.s, x, b.at.y + slot.p[2], z) then

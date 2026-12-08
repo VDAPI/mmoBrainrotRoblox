@@ -16038,3 +16038,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: przegląd rekwizytów paczek 6–11 w Studio
 - Właściciel wgrał 19 modeli; posortowane do `Assets.Kit`. `Data/Kit.luau`: wózek obrócony o 180°.
+## 2026-12-08: jaskinie z korytarzem i salą z portalem
+- Nowe: `Data/CaveTunnels` (12 jaskiń: długość, łuk, zejście, schody, styl, `front`), `Logic/CaveTunnel` (ścieżka, sala, portal, kule powietrza i obudowy, płyty, schody, `walkAt`), `Logic/TunnelCover` (skała nad korytarzem), `Logic/WorldGen/Tunnel` (wystrój korytarza i sali, `opening` i `gateway` dla fasad), `tests/cavetunnel.spec`.
+- Zmienione: `Data/Portals` (`hall`, `stand`), `World/Build` (`tunnel`, `tunnelWallBottom`, `rimWalls` z dnem), `World/RegionLayout`, `World/Layouts/meadows`, `World/Prefabs` (portal w sali, ikona przy wylocie, otwarty `caveMouth`), `Logic/RegionTerrain`, `Logic/MeadowsTerrain`, `Logic/KitSeat`, `WorldGen/Kit` (`under`), fasady wylotów (`AshenGen/Mouths`, `FrostpeakGen/Mouths`, `DuskwoodGen/Thicket|Cult|Cliffs`, kurtyna wody `MeadowsGen/Water`), testy portali, regionów, budżetów.

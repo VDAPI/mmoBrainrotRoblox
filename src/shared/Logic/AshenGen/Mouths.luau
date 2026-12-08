@@ -8,11 +8,15 @@
 --     giant egg on the threshold, deep claw furrows, scorpion tracks in the sand,
 --   * Deepforge: the dwarven gate in the Forge Mountain (the end of the main road): two carved kings with hammers,
 --     glowing runes over it, the doors swung open and orange glow seams around the gateway, smoke from chimneys in
---     the rock, a thin stream of molten metal from under a statue's foot into a small pool of slag. Pure.
+--     the rock, a thin stream of molten metal from under a statue's foot into a small pool of slag.
+-- 2026-12-08 (owner: walk into the caves, the portal in a hall inside): every mouth opens on its passage
+-- (Logic/WorldGen/Tunnel.opening through the rock behind it, Logic/CaveTunnel); no dark hole, no portal at the mouth.
+-- Pure.
 
 local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
+local Tunnel = require("../WorldGen/Tunnel")
 
 local o = Kit.o
 
@@ -34,7 +38,6 @@ local function mine(env: Env.Env, out: { Build })
 	local c = cave(env, "ashen_mine")
 	Env.clear(env, c.x, c.z, 30)
 	local b = Kit.build(ctx, "mineMouth", "cave", c.x, c.z, c.rot)
-	b.frames = "ashen_ashen_mine"
 	local bp = b.bp
 	local wood = Kit.timber
 	-- the adit: a dark hole framed by beams, set into the rock behind; W28: as wide and tall as the portal's arch in
@@ -44,11 +47,11 @@ local function mine(env: Env.Env, out: { Build })
 	-- Data/Portals.ARCH.model). Studio: the ridge's foot buried the hole (Data/Terrain/ashen flattens it now), the rock
 	-- round the adit fills the notch that leaves in the ridge; the lintel with its smeared runes behind the arch's
 	-- footprint (its red streak cut across the painted pillar's top)
-	bp:box(34, 30, 14, 0, 13, 16.4, o(Props.ash, "shell", { q = true }))
-	Kit.portalHole(bp)
+	-- 2026-12-08: the adit open on the mine's passage, its posts on the opening's edges
+	Tunnel.opening(bp, "ashen_ashen_mine", 34, 30, 14, 0, 13, 16.4, o(Props.ash, "shell", { q = true }))
 	for _, side in { -1, 1 } do
-		bp:box(1.6, 19.4, 1.6, side * 11.6, 9, 9.6, o(wood, "shell", { q = false }))
-		bp:rbox(1, 9, 1, side * 12.8, 4, 8.8, 0, 0, side * 14, o(wood, "detail", { col = false }))
+		bp:box(1.6, 19.4, 1.6, side * 10.8, 9, 9, o(wood, "shell", { q = false }))
+		bp:rbox(1, 9, 1, side * 12.4, 4, 8.6, 0, 0, side * 14, o(wood, "detail", { col = false }))
 	end
 	bp:box(25, 1.8, 2, 0, 19.6, 9.8, o(wood, "shell", { q = false }))
 	-- dwarven runes on the lintel smeared with red orc paint
@@ -155,17 +158,26 @@ local function lair(env: Env.Env, out: { Build })
 	local c = cave(env, "ashen_lair")
 	Env.clear(env, c.x, c.z, 30)
 	local b = Kit.build(ctx, "lairMouth", "cave", c.x, c.z, c.rot)
-	b.frames = "ashen_ashen_lair"
 	local bp = b.bp
 	-- the huge scorched mouth in the wall and the fan of soot over it
 	-- (W31 fix: round the painted arch's real footprint, 21 x 16.5 with its base slab, Data/Portals.ARCH.model)
 	-- (Studio: the mesa's foot buried the hole; Data/Terrain/ashen flattens it now, the rock fills the notch that leaves)
-	bp:box(36, 34, 14, 0, 15, 17.4, o({ c = "#6E2F2A", m = "Sandstone" }, "shell", { q = true }))
-	-- W28: over the arch; W31: behind it, the portals' dark hole in its middle (Kit.portalHole)
-	bp:add("ball", 22, 24, 4, 0, 9, 11.4, 0, 0, 0, o(Kit.HOLE_BLACK, "shell", { q = false, jitter = 0 }))
-	Kit.portalHole(bp)
+	-- 2026-12-08: the mouth open on the lair's wide passage, the fan of soot over the opening
+	Tunnel.opening(
+		bp,
+		"ashen_ashen_lair",
+		36,
+		34,
+		14,
+		0,
+		15,
+		17.4,
+		o({ c = "#6E2F2A", m = "Sandstone" }, "shell", {
+			q = true,
+		})
+	)
 	for k = -2, 2 do
-		bp:rbox(5, 14, 0.2, k * 4.6, 20, 10.25, 0, 0, k * 14, o(Props.soot, "detail", { col = false, t = 0.1 }))
+		bp:rbox(5, 12, 0.2, k * 4.6, 29, 10.25, 0, 0, k * 14, o(Props.soot, "detail", { col = false, t = 0.1 }))
 	end
 	-- W31 (Studio: no frame round the arch, only the hill): the ribs of a dead wyvern meeting over the arch, beside
 	-- its real footprint, a skull at their crown (like the frame round the lair's exit, CaveDress/Lair)
@@ -266,28 +278,29 @@ local function forgeGate(env: Env.Env, out: { Build })
 	local c = cave(env, "ashen_cave")
 	Env.clear(env, c.x, c.z, 34)
 	local b = Kit.build(ctx, "forgeGate", "cave", c.x, c.z, c.rot)
-	b.frames = "ashen_ashen_cave"
 	local bp = b.bp
 	local stone = { c = "#4E4A48", m = "Slate" }
 	local dressed = { c = "#5E5856", m = "Cobblestone" }
 	-- the gate's frame of dressed stone set into the mountain
-	bp:box(36, 30, 8, 0, 13, 15, o(stone, "shell", { q = true }))
+	-- 2026-12-08: open on the passage down to the forge's hall (Logic/WorldGen/Tunnel.opening), the dressed frame round
+	-- the gateway and its glowing seams on the opening's edges
+	Tunnel.opening(bp, "ashen_ashen_cave", 36, 30, 8, 0, 13, 15, o(stone, "shell", { q = true }))
 	-- W28: the glowing gateway as wide and tall as the portal's arch in front of it (10 x 13 before); W31 (Studio
 	-- review: the flat bright Neon backdrop hid the portal's violet and its label, a door ajar stood between the
 	-- painted pillar and the ellipse): the gateway is the portals' dark hole (Kit.portalHole) and the forge's glow
 	-- seams around its edges, beside and over the painted arch; the iron doors swung wide open beside it. W31 fix: all
 	-- of it round the painted arch's real footprint (21 x 16.5 with its base slab, Data/Portals.ARCH.model)
-	bp:box(24, 22, 2, 0, 10, 10.4, o(dressed, "shell", { q = true }))
-	Kit.portalHole(bp)
+	Tunnel.opening(bp, "ashen_ashen_cave", 24, 22, 2, 0, 10, 10.4, o(dressed, "shell", { q = true }))
 	local seam = o(
 		{ c = "#FF8A2A", m = "Neon" },
 		"detail",
 		{ col = false, q = false, t = 0.15, tag = "forge", jitter = 0 }
 	)
+	local gw, gh = Tunnel.gateway("ashen_ashen_cave")
 	for _, side in { -1, 1 } do
-		bp:box(0.8, 16.8, 0.4, side * 8.9, 8.4, 8.75, seam)
+		bp:box(0.8, gh, 0.4, side * (gw + 0.4), gh / 2, 9.2, seam)
 	end
-	bp:box(18.6, 0.8, 0.4, 0, 16.5, 8.75, seam)
+	bp:box(gw * 2 + 1.6, 0.8, 0.4, 0, gh + 0.4, 9.2, seam)
 	-- the doors swung wide open, along the gateway's sides
 	for _, side in { -1, 1 } do
 		bp:rbox(6.5, 18.6, 0.8, side * 12, 9.3, 5.2, 0, 90, 0, o(Props.ironDark, "detail", { col = false }))

@@ -6,6 +6,7 @@
 -- terrain-only materials and the voxel blocks; plus the frozen heights fixture (S46/S47 must keep it).
 
 local Areas = require("../src/shared/Data/Areas")
+local CaveTunnel = require("../src/shared/Logic/CaveTunnel")
 local Fixture = require("./fixtures/duskwoodHeights")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local Portals = require("../src/shared/Data/Portals")
@@ -21,6 +22,16 @@ local SHAPE = Shapes.byMap.duskwood
 local DATA = Areas.byMap.duskwood
 local SITES = assert(DATA.sites, "duskwood sites")
 local MAX_SLOPE = math.tan(math.rad(15))
+
+-- 2026-12-08: the walk-in cave whose rock (Logic/TunnelCover, `pad` studs round its passage and hall) covers a point
+local function coveredBy(x: number, z: number, pad: number): CaveTunnel.Tunnel?
+	for _, t in CaveTunnel.onMap("duskwood") do
+		if CaveTunnel.covers(t, x, z, pad) then
+			return t
+		end
+	end
+	return nil
+end
 
 local function slopeAround(x: number, z: number, r: number): number
 	local worst = T.slope(x, z, 2)
@@ -44,7 +55,10 @@ end
 local function standingPlaces(): { { name: string, x: number, z: number } }
 	local list = {}
 	for _, p in Portals.onMap("duskwood") do
-		table.insert(list, { name = `portal {p.id}`, x = p.x, z = p.z })
+		-- (2026-12-08: a walk-in cave's portal stands in its hall, its mouth's threshold in tests/cavetunnel.spec)
+		if not p.hall then
+			table.insert(list, { name = `portal {p.id}`, x = p.x, z = p.z })
+		end
 	end
 	for _, c in DATA.caves do
 		local a = math.rad(c.rot)
@@ -68,7 +82,10 @@ describe("Duskwood terrain", function()
 			for z = -860, 860, 20 do
 				local h = T.height(x, z)
 				-- 2026-12-08: the mountains of the free edge stand higher (the writer's `topOf` grows those blocks)
-				local top = if T.inside(x, z, 0) then SHAPE.writer.top - 2 else T.blockTop(x - 8, z - 8, 16)
+				-- (2026-12-08: and the rock over a walk-in cave, Logic/TunnelCover)
+				local top = if T.inside(x, z, 0) and not coveredBy(x, z, 44)
+					then SHAPE.writer.top - 2
+					else T.blockTop(x - 8, z - 8, 16)
 				expect(h == h and h > SHAPE.writer.bottom + 2 and h < top).toBe(true)
 			end
 		end
@@ -232,7 +249,10 @@ describe("Duskwood terrain", function()
 		end
 		local targets = standingPlaces()
 		for name, s in SITES do
-			table.insert(targets, { name = `site {name}`, x = s.x, z = s.z })
+			-- (2026-12-08: a site under the rock over a walk-in cave, the Crypt Gate's, is reached by its mouth)
+			local under = coveredBy(s.x, s.z, 0)
+			local x, z = if under then under.mouth.x else s.x, if under then under.mouth.z else s.z
+			table.insert(targets, { name = `site {name}`, x = x, z = z })
 		end
 		local Spawns = require("../src/shared/Logic/AreaSpawns")
 		for _, g in Spawns.region(DATA, { x = 1600, z = 1600 }) do

@@ -169,10 +169,11 @@ describe("Portals: no Glass before a veil (studio review 2026-10-21)", function(
 				end
 			end
 		end
-		expect(sheets).toBe(3)
+		expect(sheets).toBe(Water.CURTAIN_SHEETS * 2 + 1)
 		expect(Water.CURTAIN_Z > 0).toBe(true)
-		-- W31 (Studio: a pale sheet over the black hole): a faint shimmer, the hole's dark shows through
-		expect(Water.CURTAIN_T >= 0.8).toBe(true)
+		-- W31 (Studio: a pale sheet over the black hole): a shimmer, the dark behind shows through; 2026-12-08: the
+		-- portal stands in the cave's hall, the curtain hangs across the open passage, a little denser
+		expect(Water.CURTAIN_T >= 0.6).toBe(true)
 	end)
 end)
 

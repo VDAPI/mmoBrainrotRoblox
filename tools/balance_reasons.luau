@@ -173,6 +173,7 @@ return {
 		["Data/Town/*"] = "wygląd",
 		["Data/CaveShapes"] = "wygląd",
 		["Data/CaveMouth"] = "wygląd", -- studio review 2026-10-21: the rock slabs of a cave mouth on a region map
+		["Data/CaveTunnels"] = "wygląd", -- 2026-12-08: the walk-in caves' passages and halls (Logic/CaveTunnel)
 		["Data/MapMarks"] = "wygląd",
 		["Data/MonsterLooks"] = "wygląd",
 		["Data/MonsterAssets"] = "wygląd", -- W26: imported monster models (hitbox numbers copy the generator's)

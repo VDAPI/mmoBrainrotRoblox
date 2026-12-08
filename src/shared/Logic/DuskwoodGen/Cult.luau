@@ -13,6 +13,7 @@ local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
 local Structures = require("../WorldGen/Structures")
+local Tunnel = require("../WorldGen/Tunnel")
 
 local o = Kit.o
 
@@ -358,20 +359,21 @@ local function serpentPond(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
--- The Cultists' Barrow: mound, dolmen entrance and a ring of menhirs (the portal stands in the entrance).
+-- The Cultists' Barrow: mound, dolmen entrance and a ring of menhirs. 2026-12-08 (owner: walk into the caves): the
+-- dolmen opens on stairs down under the mound (Logic/WorldGen/Tunnel), the portal stands in the burial hall.
 local function barrow(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local cave = env.areas.caves[2]
 	Env.clear(env, cave.x, cave.z, 30)
 	local b = Kit.build(ctx, "CultBarrow", "cave", cave.x, cave.z, cave.rot)
-	b.frames = "duskwood_duskwood_barrow"
 	local bp = b.bp
 	-- W28: the mound behind the portal's arch (its face cut through the arch), the dark entrance before it and the
 	-- dolmen's capstone over the arch (it lay 1 stud into it); W31: the mound's face and the dolmen's stones clear of
 	-- the painted arch (its real footprint 21 x 16.5 with the base slab, Data/Portals.ARCH.model), the entrance its
 	-- dark hole (Kit.portalHole)
-	bp:add("ball", 44, 20, 32, 0, 1, 25.5, 0, 0, 0, o({ c = "#2E3A26", m = "LeafyGrass" }, "shell", { q = true }))
-	Kit.portalHole(bp)
+	-- (2026-12-08: the mound over the stairs' roof, on the rock the passage runs into)
+	local _, top = Tunnel.gateway("duskwood_duskwood_barrow")
+	bp:add("ball", 46, 14, 34, 0, top + 5, 26, 0, 0, 0, o({ c = "#2E3A26", m = "LeafyGrass" }, "shell", { q = true }))
 	for _, side in { -1, 1 } do
 		bp:rbox(3.2, 20.6, 3.2, side * 13, 9.7, 1, 0, 0, side * 3, o(Kit.darkStone, "shell", { q = true }))
 	end

@@ -616,7 +616,7 @@ describe("Frost Peaks: generator", function()
 			if b.tag ~= "trees" and (math.abs(b.at.x) > T.HALF or math.abs(b.at.z) > T.HALF) then
 				error(`{b.name} outside the map`)
 			end
-			if not aloft[b.tag] then
+			if not aloft[b.tag] and not b.under then -- (2026-12-08: the walk-in caves under the rock, WorldGen/Tunnel)
 				local g = T.height(b.at.x, b.at.z)
 				if math.abs(b.at.y - g) > 6 then
 					error(`{b.name} stands {b.at.y - g} studs off the ground`)
@@ -1302,6 +1302,8 @@ describe("Frost Peaks: side quest places (S108)", function()
 					continue -- 2026-12-08: boulders at the foot of the free edge (WorldGen/RimScree)
 				elseif string.match(b.name, "^Detail_") then
 					continue -- W20: the map plan's secrets (FrostpeakGen/Details), after everything
+				elseif b.under then
+					continue -- 2026-12-08: the walk-in caves (WorldGen/Tunnel)
 				elseif b.tag ~= "lair" and b.tag ~= "worldBossArena" then -- S134i: the Elite II hideouts; S149b the barrow
 					others += 1
 				end

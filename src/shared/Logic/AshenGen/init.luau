@@ -43,6 +43,7 @@ local Road = require("@self/Road")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
+local Tunnel = require("./WorldGen/Tunnel")
 local TerrainLayers = require("./TerrainLayers")
 local Warcamp = require("@self/Warcamp")
 
@@ -263,6 +264,7 @@ function AshenGen.all(): { Build }
 	Road.all(e, out)
 	Necropolis.all(e, out)
 	Mouths.all(e, out)
+	Tunnel.dressMap(e.ctx, out) -- 2026-12-08: the walk-in caves behind the mouths
 	Structures.bridges(e.ctx, e.T, out, Props.EMBER)
 	braziers(e, out)
 	rocks(e, out)

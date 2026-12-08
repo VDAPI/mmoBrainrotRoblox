@@ -7,6 +7,7 @@
 
 local Areas = require("./Areas")
 local CaveGen = require("../Logic/CaveGen")
+local CaveTunnel = require("../Logic/CaveTunnel")
 local CavePlan = require("../Logic/CavePlan")
 local Maps = require("./Maps")
 local MeadowsShape = require("./Terrain/meadows")
@@ -30,6 +31,10 @@ export type Portal = {
 	rot: number, -- yaw in degrees
 	-- Landing point on the target map (map-relative); nil = the target's own rule (areas, spawn).
 	arrive: { x: number, z: number }?,
+	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): a cave mouth with a passage (Logic/CaveTunnel)
+	-- keeps x, z and rot at its mouth (the way there, the map's icons, the landing in front of it) and stands its arch
+	-- here, in the hall at the passage's end, `down` studs under the mouth's floor.
+	hall: { x: number, z: number, rot: number, down: number }?,
 }
 
 local list: { Portal } = {}
@@ -124,8 +129,10 @@ local BOSS_CAVES: { [string]: { exit: { number }, gate: { number } } } = {
 }
 for mapId, data in Areas.byMap do
 	for _, entrance in data.caves do
+		local id = `{mapId}_{entrance.cave}`
+		local tunnel = CaveTunnel.get(id)
 		add({
-			id = `{mapId}_{entrance.cave}`,
+			id = id,
 			map = mapId,
 			target = entrance.cave,
 			kind = "cave",
@@ -133,6 +140,9 @@ for mapId, data in Areas.byMap do
 			z = entrance.z,
 			rot = entrance.rot,
 			arrive = nil,
+			hall = if tunnel
+				then { x = tunnel.portal.x, z = tunnel.portal.z, rot = tunnel.portal.rot, down = -tunnel.portal.y }
+				else nil,
 		})
 	end
 end
@@ -397,5 +407,14 @@ return table.freeze({
 	-- Portals standing on `mapId` (sorted by id).
 	onMap = function(mapId: string): { Portal }
 		return byMap[mapId] or {}
+	end,
+	-- Where a portal's arch stands: its own x, z and rot, or the hall of a walk-in cave and how far under the mouth's
+	-- floor (2026-12-08, Logic/CaveTunnel).
+	stand = function(p: Portal): (number, number, number, number)
+		local hall = p.hall
+		if hall then
+			return hall.x, hall.z, hall.rot, hall.down
+		end
+		return p.x, p.z, p.rot, 0
 	end,
 })

@@ -16,6 +16,7 @@ local Areas = require("../Data/Areas")
 local MapRim = require("./MapRim")
 local Shapes = require("../Data/Terrain")
 local TerrainLayers = require("./TerrainLayers")
+local TunnelCover = require("./TunnelCover")
 local ShapeTypes = require("../Data/Terrain/Types")
 
 local RegionTerrain = {}
@@ -146,6 +147,7 @@ export type Terrain = {
 	rim: MapRim.Rim?,
 	inside: (x: number, z: number, margin: number?) -> boolean,
 	blockTop: (x0: number, z0: number, side: number) -> number,
+	tunnelFloors: { [string]: number }, -- the mouth's floor of every walk-in cave (Logic/TunnelCover)
 	WALKABLE_SLOPE: number,
 	MATERIALS: { string },
 	sample: (x: number, z: number) -> (number, Info),
@@ -1265,8 +1267,16 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 		return h
 	end
 
-	local function preRoad(x: number, z: number): number
+	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the rock over the walk-in caves' passages and
+	-- halls (Logic/TunnelCover; World/Build.tunnel carves them)
+	local COVER = TunnelCover.new(shape.map, function(x: number, z: number): number
 		return flats(x, z, raw(x, z))
+	end, function(x: number, z: number): number
+		return (fbm(x, z, 13, SEED + 77, 2) - 0.5) * 2
+	end)
+
+	local function preRoad(x: number, z: number): number
+		return COVER.apply(x, z, flats(x, z, raw(x, z)))
 	end
 
 	-- Road profiles: the ground along the centre line every STEP studs, averaged over +-24 studs and limited to
@@ -1650,8 +1660,11 @@ function RegionTerrain.new(shape: ShapeTypes.Shape, areas: AreaTypes.MapAreas): 
 				top = math.max(top, T.height(x0 + i, z0 + k))
 			end
 		end
+		-- the rock over a walk-in cave peaks between the samples
+		top = math.max(top, COVER.top(x0, z0, side))
 		return math.ceil((top + 12) / 4) * 4
 	end
+	T.tunnelFloors = COVER.floors
 	T.WALKABLE_SLOPE = RegionTerrain.WALKABLE_SLOPE
 	T.MATERIALS = RegionTerrain.MATERIALS
 

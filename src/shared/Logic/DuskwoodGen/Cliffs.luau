@@ -12,6 +12,7 @@ local Kit = require("../WorldGen/Kit")
 local Portals = require("../../Data/Portals")
 local Props = require("./Props")
 local Structures = require("../WorldGen/Structures")
+local Tunnel = require("../WorldGen/Tunnel")
 
 local o = Kit.o
 
@@ -40,7 +41,15 @@ Cliffs.edgeX = edgeX
 local function cryptGate(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local b = Env.atSite(env, "cryptGate", "cryptGate", 30)
-	b.frames = "duskwood_duskwood_cave"
+	-- 2026-12-08 (owner: walk into the caves): the gate opens on a long flight of stairs down to the crypt's hall
+	-- (Logic/WorldGen/Tunnel), the portal stands there. The rock over the stairs (Logic/TunnelCover) raised the ground
+	-- at the gate's origin, so it stands on the floor at the mouth (the same ground before the cover).
+	for _, c in env.areas.caves do
+		if c.cave == "duskwood_cave" then
+			b.at.y = ctx.ground(c.x, c.z)
+		end
+	end
+	b.under = true
 	local bp = b.bp
 	local y0 = -1.5
 	-- W31 (Studio review: the left painted pillar stood in the facade, two flat cyan tiles on the braziers): the
@@ -52,9 +61,7 @@ local function cryptGate(env: Env.Env, out: { Build })
 	local face = along + Portals.HOLE.z + Portals.HOLE.d + 0.1
 	-- the facade of red rock with the dark gateway; W28: the portal stands in the gateway (Data/Areas, x 748.5), the
 	-- iron doors swung open along its sides (one of them half shut the gateway)
-	bp:box(56, 38, 28, 0, y0 + 19, face + 14, o(RED, "shell", { q = true }))
-	Kit.portalHole(bp, along)
-	bp:box(21.6, 20, 0.2, 0, y0 + 10, face - 0.05, o(Kit.HOLE_BLACK, "shell", { q = false, jitter = 0 }))
+	Tunnel.opening(bp, "duskwood_duskwood_cave", 56, 38, 28, 0, y0 + 19, face + 14, o(RED, "shell", { q = true }))
 	bp:box(29, 4, 4, 0, y0 + 22, face - 1.6, o(RED_DARK, "shell", { q = false }))
 	for _, side in { -1, 1 } do
 		bp:box(3, 24, 3, side * 12.4, y0 + 12, face - 1.4, o(RED_DARK, "detail", { col = false }))

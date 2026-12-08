@@ -21,6 +21,7 @@ local TerrainWriter = require(script.Parent.Parent.TerrainWriter)
 local Shared = ReplicatedStorage.Shared
 local Areas = require(Shared.Data.Areas)
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
+local CaveTunnel = require(Shared.Logic.CaveTunnel)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
 local MeadowsGen = require(Shared.Logic.MeadowsGen)
@@ -111,7 +112,17 @@ return function(ctx: Build.Context)
 	stats.blocks = blocks
 	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, os.clock() - t0, writing)
 	-- 2026-12-08: the cliffs and mountains of the edge are terrain (Logic/MapRim); invisible walls follow them
-	Build.rimWalls(ctx, MeadowsTerrain.rim.walls())
+	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the passages and halls behind the cave mouths;
+	-- the walls over them stand on the rock over the roof
+	local tunnels = CaveTunnel.onMap("meadows")
+	for _, tunnel in tunnels do
+		Build.tunnel(
+			ctx,
+			tunnel,
+			MeadowsTerrain.tunnelFloors[tunnel.id] or MeadowsTerrain.height(tunnel.mouth.x, tunnel.mouth.z)
+		)
+	end
+	Build.rimWalls(ctx, MeadowsTerrain.rim.walls(), Build.tunnelWallBottom(tunnels, MeadowsTerrain.tunnelFloors))
 	ctx.height = MeadowsTerrain.height
 	ctx.wet = function(x: number, z: number): boolean
 		return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5

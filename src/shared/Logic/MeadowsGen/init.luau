@@ -28,6 +28,7 @@ local MeadowsTerrain = require("./MeadowsTerrain")
 local Nature = require("@self/Nature")
 local Quarry = require("@self/Quarry")
 local Rng = require("./Rng")
+local Tunnel = require("./WorldGen/Tunnel")
 local Water = require("@self/Water")
 local WorldKit = require("./WorldGen/Kit")
 
@@ -69,6 +70,12 @@ function MeadowsGen.all(): { Build }
 	local ctx = WorldKit.new("meadows", MeadowsTerrain.height)
 	for _, b in Lairs.all(ctx, Areas) do
 		table.insert(out, b :: any)
+	end
+	-- 2026-12-08: the walk-in caves behind the mouths (Logic/WorldGen/Tunnel)
+	local tunnels: { any } = {}
+	Tunnel.dressMap(ctx, tunnels)
+	for _, b in tunnels do
+		table.insert(out, b)
 	end
 	for _, point in ctx.life do
 		table.insert(Kit.lifePoints, point)

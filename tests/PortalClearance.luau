@@ -9,6 +9,13 @@ local WorldGen = require("../src/shared/Logic/WorldGen")
 
 local PortalClearance = {}
 
+-- Where a portal's arch stands on its map: (x, y, z, rot), y on the ground at its mouth, or `down` under it in the hall
+-- of a walk-in cave (2026-12-08, Data/Portals.stand).
+function PortalClearance.stand(mapId: string, p: Portals.Portal): (number, number, number, number)
+	local x, z, rot, down = Portals.stand(p)
+	return x, (MapTerrain.height(mapId, p.x, p.z) or 0) - down, z, rot
+end
+
 export type Hit = { portal: string, build: string, piece: number, size: { number }, at: { number } }
 
 type Vec = { number }
@@ -94,12 +101,8 @@ function PortalClearance.hits(mapId: string): { Hit }
 	for _, p in Portals.onMap(mapId) do
 		local box = Portals.clearance(p.kind)
 		if box then
-			table.insert(portals, {
-				p = p,
-				y = MapTerrain.height(mapId, p.x, p.z) or 0,
-				inv = transpose(ry(p.rot)),
-				box = box,
-			})
+			local x, y, z, rot = PortalClearance.stand(mapId, p)
+			table.insert(portals, { p = p, x = x, y = y, z = z, inv = transpose(ry(rot)), box = box })
 		end
 	end
 	if #portals == 0 then
@@ -109,11 +112,11 @@ function PortalClearance.hits(mapId: string): { Hit }
 		local frame = ry(b.at.rot)
 		for _, q in portals do
 			-- quick reject: the build's frame far from the portal (no dressing piece is 120 studs from its frame)
-			if (b.at.x - q.p.x) ^ 2 + (b.at.z - q.p.z) ^ 2 < 160 ^ 2 then
+			if (b.at.x - q.x) ^ 2 + (b.at.z - q.z) ^ 2 < 160 ^ 2 then
 				local rot = mul(q.inv, frame)
 				for k, piece in b.bp.pieces do
 					local world = apply(frame, piece.p)
-					local rel = { b.at.x + world[1] - q.p.x, b.at.y + world[2] - q.y, b.at.z + world[3] - q.p.z }
+					local rel = { b.at.x + world[1] - q.x, b.at.y + world[2] - q.y, b.at.z + world[3] - q.z }
 					local c = apply(q.inv, rel)
 					local h = { piece.size[1] / 2, piece.size[2] / 2, piece.size[3] / 2 }
 					local reach = math.sqrt(h[1] ^ 2 + h[2] ^ 2 + h[3] ^ 2)
@@ -145,7 +148,8 @@ export type Placed = {
 }
 
 -- W31: every piece of `mapId`'s dressing within `radius` studs of the portal `portalId`, placed in the portal's own
--- frame (Data/Portals: x across, y up from the ground under the portal, -z its face).
+-- frame (Data/Portals: x across, y up from the ground under the portal, -z its face; a walk-in cave's portal in its
+-- hall, PortalClearance.stand).
 function PortalClearance.around(mapId: string, portalId: string, radius: number): { Placed }
 	local gen = WorldGen.get(mapId)
 	local p = Portals.get(portalId)
@@ -153,15 +157,15 @@ function PortalClearance.around(mapId: string, portalId: string, radius: number)
 	if not gen or not p then
 		return out
 	end
-	local y0 = MapTerrain.height(mapId, p.x, p.z) or 0
-	local inv = transpose(ry(p.rot))
+	local px, y0, pz, prot = PortalClearance.stand(mapId, p)
+	local inv = transpose(ry(prot))
 	for _, b in gen.all() do
-		if (b.at.x - p.x) ^ 2 + (b.at.z - p.z) ^ 2 < (radius + 60) ^ 2 then
+		if (b.at.x - px) ^ 2 + (b.at.z - pz) ^ 2 < (radius + 60) ^ 2 then
 			local frame = ry(b.at.rot)
 			local rot = mul(inv, frame)
 			for k, piece in b.bp.pieces do
 				local world = apply(frame, piece.p)
-				local c = apply(inv, { b.at.x + world[1] - p.x, b.at.y + world[2] - y0, b.at.z + world[3] - p.z })
+				local c = apply(inv, { b.at.x + world[1] - px, b.at.y + world[2] - y0, b.at.z + world[3] - pz })
 				if math.abs(c[1]) < radius and math.abs(c[3]) < radius then
 					table.insert(out, {
 						build = b.name,
@@ -179,6 +183,11 @@ function PortalClearance.around(mapId: string, portalId: string, radius: number)
 	end
 	return out
 end
+
+PortalClearance.ry = ry
+PortalClearance.mul = mul
+PortalClearance.apply = apply
+PortalClearance.transpose = transpose
 
 -- Whether a placed piece overlaps the box (centre, half sizes) of the portal's frame.
 function PortalClearance.inBox(q: Placed, center: Vec, half: Vec): boolean
