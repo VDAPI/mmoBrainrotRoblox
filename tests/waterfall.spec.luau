@@ -186,3 +186,56 @@ describe("Bear Ravine waterfall (W30)", function()
 		expect(string.find(fx, "FALL_STREAKS * quality.particles", 1, true) ~= nil).toBe(true)
 	end)
 end)
+
+-- Owner 2026-12-08 (the pond under the waterfall "pobugowane"): the voxel water at the lip of the fall stood over the
+-- drop as a sheer wall of water. The lip of a drop is written as the drop's ground (TerrainLayers.voxels, lipLow).
+describe("the lip of a drop (2026-12-08)", function()
+	it("hangs no water over the waterfall's drop", function()
+		local x0, z0, n, ny, yb = 728, 240, 12, 18, -24
+		local v = MeadowsTerrain.voxels(x0, z0, n, n, yb, ny)
+		local M, O = v.materials, v.occupancy
+		local hanging = {}
+		for i = 1, n do
+			for j = 1, ny do
+				for k = 1, n do
+					if M[i][j][k] == "Water" and O[i][j][k] >= 0.125 then
+						for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+							local a, c = i + d[1], k + d[2]
+							if a >= 1 and a <= n and c >= 1 and c <= n and O[a][j][c] == 0 then
+								table.insert(hanging, `{x0 + 4 * (i - 1)},{yb + 4 * (j - 1)},{z0 + 4 * (k - 1)}`)
+							end
+						end
+					end
+				end
+			end
+		end
+		expect(table.concat(hanging, " ")).toBe("")
+	end)
+
+	it("ends a pool on a ledge at a sill of the drop's ground, and voxelWater agrees", function()
+		-- a pool on a ledge (ground 10, water 12) over a cliff from x = 8 down to -10
+		local function height(x: number, _z: number): number
+			return if x < 8 then 10 else -10
+		end
+		local function water(x: number, z: number): number?
+			return if height(x, z) > 0 then 12 else nil
+		end
+		local v = TerrainLayers.voxels(function(x: number, z: number): (number, any)
+			return height(x, z), nil
+		end, function(_x: number, _z: number, h: number): string
+			return if h > 0 then "Sand" else "Rock"
+		end, function(x: number, z: number): number?
+			return water(x, z)
+		end, -8, 0, 4, 1, -12, 8)
+		-- cells x -8..-4, -4..0, 0..4 (the pool) and 4..8 (the lip), past 8 the cliff; y 8..12 holds the water
+		local j = 6
+		for i = 1, 3 do
+			expect(v.materials[i][j][1]).toBe("Water")
+		end
+		expect(v.materials[4][j][1]).toBe("Rock")
+		expect(v.occupancy[4][j][1]).toBe(v.occupancy[3][j][1])
+		expect(v.occupancy[4][j][1] > 0.4).toBe(true)
+		expect(TerrainLayers.voxelWater(height, water, -2, 2)).toBe(12)
+		expect(TerrainLayers.voxelWater(height, water, 6, 2)).toBe(nil)
+	end)
+end)

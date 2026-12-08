@@ -6,9 +6,10 @@
 --     are terrain too, with invisible walls along them (Build.rimWalls),
 --   * buildings, camps, bridges, rocks and trees: the "shell" level of every Logic/MeadowsGen Build (the client adds
 --     "detail" and "fine" near the camera, TownDetailController), in Meadows/<tag> folders,
---   * portals (Data/Portals), cave mouths (Data/Areas), signposts and road lanterns (Prefabs.areaFeatures), gathering
---     nodes by the areas' character (MeadowsGen.nodes), quest anchors for S27 (Data/Areas questAnchors), zones,
---     respawn points and the map sketch (streams, lakes, ravine, quarry, bridges, buildings, fields, forests).
+--   * portals (Data/Portals), cave mouths (Data/Areas), signposts (Prefabs.areaFeatures; the road lanterns are
+--     MeadowsGen's since 2026-12-08), gathering nodes by the areas' character (MeadowsGen.nodes), quest anchors for
+--     S27 (Data/Areas questAnchors), zones, respawn points and the map sketch (streams, lakes, ravine, quarry,
+--     bridges, buildings, fields, forests).
 -- Output: "[Meadows] terrain ...", "[Meadows] shell ...", "[Meadows] parts=… ms=…" (S26 budget: server parts).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -168,7 +169,7 @@ return function(ctx: Build.Context)
 	stats.builds = #builds
 	log:info("shell: %d builds, %d parts in %.2f s", #builds, shell, os.clock() - t0)
 
-	-- Portals, cave mouths, signposts and lanterns along the roads; the map's name sign by the gate.
+	-- Portals, cave mouths and signposts (the road lanterns are MeadowsGen builds); the map's name sign by the gate.
 	Prefabs.portalFrom(ctx, "meadows_city")
 	Prefabs.portalFrom(ctx, "meadows_duskwood")
 	Prefabs.caveEntrances(ctx, AREAS)

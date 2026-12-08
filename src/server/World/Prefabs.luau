@@ -420,27 +420,6 @@ function Prefabs.jetty(ctx: Context, x: number, z: number, rot: number?): Model
 	return model
 end
 
-function Prefabs.lantern(ctx: Context, x: number, z: number, color: string?): Model
-	local base = baseAt(ctx, x, z)
-	local model = newModel(ctx, "Lantern")
-	part(ctx, model, {
-		Name = "Post",
-		Size = Vector3.new(0.6, 9, 0.6),
-		CFrame = base * CFrame.new(0, 4.5, 0),
-		Color = hex("#2E2E32"),
-		Material = Enum.Material.Metal,
-	})
-	local lamp = part(ctx, model, {
-		Name = "Lamp",
-		Size = Vector3.new(1.4, 1.6, 1.4),
-		CFrame = base * CFrame.new(0, 9.4, 0),
-		Color = hex(color or "#FFD27A"),
-		Material = Enum.Material.Neon,
-	})
-	light(lamp, color or "#FFD27A", 22, 1.2)
-	return model
-end
-
 -- Studio review 2026-10-21 (Moss Cave: "the torches are flat yellow Neon balls"): a torch like the generators' (CaveDress
 -- Kit.torch, WorldGen Kit.fire): a stick, an iron cup and a bed of coals tagged "fire" (BlueprintBuild.FX_TAG, Fx
 -- "fire", FxColor: TownFxController lets flames rise from it), its light on a "Light" holder tagged "fire" too (the
@@ -1336,9 +1315,10 @@ local LANDMARK_BY_KIND: { [string]: string } = {
 	frostWyrm = "ruins",
 }
 
--- Signposts where roads enter monster areas, a landmark in every area without one, lanterns along the
--- roads (S20, DESIGN §3.6–§3.7). S45: `options.lanterns = false` leaves the road lanterns to the map's generator.
-function Prefabs.areaFeatures(ctx: Context, data: Areas.MapAreas, color: string?, options: { lanterns: boolean? }?)
+-- Signposts where roads enter monster areas and a landmark in every area without one (S20, DESIGN §3.6–§3.7). The
+-- road lanterns come from each map's generator (S45 the regions; 2026-12-08 the Meadows too, MeadowsGen/Dressing:
+-- owner, "brzydkie lampy na mapach", about the bare post with a glowing cube that stood here).
+function Prefabs.areaFeatures(ctx: Context, data: Areas.MapAreas, color: string?)
 	local clear = Build.clearOf(data, 4)
 	-- the signs where the roads enter the areas (Logic/SignSpots: one source with tests/signspots.spec)
 	for _, sign in SignSpots.areaSigns(data, ctx.wet) do
@@ -1357,32 +1337,6 @@ function Prefabs.areaFeatures(ctx: Context, data: Areas.MapAreas, color: string?
 					break
 				end
 			end
-		end
-	end
-	-- Lanterns along the roads, alternating sides.
-	if options and options.lanterns == false then
-		return
-	end
-	for _, road in data.roads do
-		local p = road.points
-		local carried = 0
-		local side = 1
-		for i = 1, #p - 3, 2 do
-			local ax, az, bx, bz = p[i], p[i + 1], p[i + 2], p[i + 3]
-			local length = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
-			local dx, dz = (bx - ax) / length, (bz - az) / length
-			local t = 140 - carried
-			while t < length do
-				local offset = road.width / 2 + 3
-				local x, z = ax + dx * t - dz * offset * side, az + dz * t + dx * offset * side
-				local dry = not (ctx.wet and ctx.wet(x, z))
-				if dry and math.abs(x) < ctx.map.size.x / 2 - 30 and math.abs(z) < ctx.map.size.z / 2 - 30 then
-					Prefabs.lantern(ctx, x, z)
-				end
-				side = -side
-				t += 140
-			end
-			carried = length - (t - 140)
 		end
 	end
 end

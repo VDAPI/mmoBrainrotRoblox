@@ -131,7 +131,7 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		end
 	end
 	Prefabs.caveEntrances(ctx, areas, nil, { mouth = false })
-	Prefabs.areaFeatures(ctx, areas, options.signColor, { lanterns = false })
+	Prefabs.areaFeatures(ctx, areas, options.signColor)
 	local sign = SignSpots.nameSign(mapId) -- the map's name sign by its entrance (Logic/SignSpots)
 	if sign then
 		Prefabs.signpost(ctx, sign.x, sign.z, sign.rot, `map.{mapId}.name`, ctx.map.minLevel, ctx.map.maxLevel)

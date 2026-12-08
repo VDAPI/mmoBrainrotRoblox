@@ -565,3 +565,4 @@ pod szronem oparta o ołtarz, wieko na posadzce, zimne światło; nakrycie ołta
 - Wysoka trawa to dekoracja terenu Roblox (`Terrain.Decoration`, nieskryptowalne): właściciel wyłącza w Studio.
 - 2026-12-08: budżet części Mrocznego Boru 2490 → 2720: głazy u stóp nowego brzegu i drzewa pierścienia poza starym kwadratem (mapa urosła o połowę).
 - 2026-12-08: jaskinie z korytarzem (portal w sali w środku): budżet części Spalonych Pustkowi 1070 → 1120 (schody, odrzwia kopalni, sale, otwarte fasady), światła naraz na średniej grafice 40 → 44 (pochodnie i kryształy korytarzy obok kryształów Lodowych Szczytów: 32 wolne + 12 regionu).
+- 2026-12-08 (noc): budżet części Łąk 2450 → 2550: latarnie przy drogach to teraz budowle `MeadowsGen` (31 latarni z Blendera, każda z 3 zapasowymi częściami generatora); stare słupki z kostką z `Prefabs` stawiał układ mapy, więc nie wchodziły do tego licznika. W grze z modelem latarnia to model i jedna niewidzialna kotwica światła.

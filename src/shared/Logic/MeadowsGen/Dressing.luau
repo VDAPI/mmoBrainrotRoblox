@@ -19,6 +19,8 @@
 --   * Goblin Camp: a pile of loot from the farms.
 --   * The road's rests (1.3): a bench and a well by Mira at the gate, a bench on the saddle, a stone bench, a horse
 --     trough and a milestone at the stone bridge.
+--   * The road's lanterns (2026-12-08, owner: "brzydkie lampy na mapach"): the Blender lantern on a post along every
+--     road, in place of World/Prefabs' bare post with a glowing cube.
 -- Pure.
 
 local Areas = require("../../Data/Areas/meadows")
@@ -28,7 +30,10 @@ local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
 local Palette = require("../TownGen/Palette")
 local Parts = require("../TownGen/Parts")
+local Portals = require("../../Data/Portals")
 local Props = require("../TownGen/Props")
+local SignSpots = require("../SignSpots")
+local TerrainLayers = require("../TerrainLayers")
 
 local o = Kit.o
 local sites = assert(Areas.sites, "meadows sites")
@@ -956,6 +961,112 @@ local function rests(out: { Build })
 	end
 end
 
+-- The road's lanterns --------------------------------------------------------------------------------------
+
+-- Owner 2026-12-08 ("brzydkie lampy na mapach": World/Prefabs' road lantern, a bare dark post with a glowing cube): the
+-- Blender lantern on a post (Kit.lantern, Data/Kit "prop:lantern") every LANTERN_STEP studs along every road, on
+-- alternating sides, LANTERN_OFF studs past the road's edge, its arm and lamp over the road. A spot that is not free
+-- (water, a bridge, a sign, a portal, a ramp, a building, something by the road, the land's edge) moves along the road
+-- by up to 24 studs, else the road goes without that lantern. Shell level, like the old ones: they stand along the
+-- roads at any distance and their glass glows at night (Util/BlueprintBuild: a prop's Neon parts follow its lamp);
+-- the light itself comes with the detail level near the camera.
+Dressing.LANTERN_STEP = 140
+Dressing.LANTERN_OFF = 3
+Dressing.LANTERN_HEIGHT = 7
+local LANTERN_SHIFTS = { 0, 12, -12, 24, -24 }
+
+local function wetForSigns(x: number, z: number): boolean
+	-- (World/Layouts/meadows ctx.wet: the signs of Prefabs.areaFeatures keep off it)
+	return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5
+end
+
+-- The lantern spots: { x, z, rot } (rot turns the lantern's local +X, its arm, toward the road).
+function Dressing.lanternSpots(before: { Build }): { { number } }
+	local signs = SignSpots.forMap("meadows", wetForSigns)
+	local portals: { { number } } = {}
+	for _, p in Portals.onMap("meadows") do
+		table.insert(portals, { p.x, p.z })
+	end
+	-- what already stands by the roads (the gate, milestones, the rests, bridges...): their frames
+	local standing: { { number } } = {}
+	for _, b in before do
+		if b.tag ~= "trees" and b.tag ~= "rocks" then
+			table.insert(standing, { b.at.x, b.at.z })
+		end
+	end
+	local spots: { { number } } = {}
+	local function ok(x: number, z: number): boolean
+		if not MeadowsTerrain.rim.inside(x, z, 30) or not free(x, z, -4, 1.5) then
+			return false
+		end
+		if MeadowsTerrain.streamDistance(x, z) <= 5 or MeadowsTerrain.slope(x, z, 2) > 0.6 then
+			return false
+		end
+		local _, info = MeadowsTerrain.sample(x, z)
+		if info.rampD < 1.5 then
+			return false
+		end
+		for _, sign in signs do
+			if SignSpots.distance(sign, x, z) < 4 then
+				return false
+			end
+		end
+		for _, p in portals do
+			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < 18 * 18 then
+				return false
+			end
+		end
+		for _, c in Kit.keepClear do
+			if (x - c.x) ^ 2 + (z - c.z) ^ 2 < (c.r + 1.5) ^ 2 then
+				return false
+			end
+		end
+		for _, p in standing do
+			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < 6 * 6 then
+				return false
+			end
+		end
+		for _, p in spots do
+			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < 40 * 40 then
+				return false
+			end
+		end
+		return true
+	end
+	for ri, road in Areas.roads do
+		local line = MeadowsTerrain.roadLine(ri)
+		local off = road.width / 2 + Dressing.LANTERN_OFF
+		local side = 1
+		local s = Dressing.LANTERN_STEP / 2
+		while s < line.length - 10 do
+			for _, shift in LANTERN_SHIFTS do
+				local at = s + shift
+				if at > 8 and at < line.length - 8 then
+					local x, z, dx, dz = TerrainLayers.pointAt(line, at)
+					local px, pz = x - dz * off * side, z + dx * off * side
+					if ok(px, pz) then
+						-- Kit.toWorld: local +X goes to (cos rot, -sin rot); the road lies at (dz, -dx) * side
+						table.insert(spots, { px, pz, math.deg(math.atan2(dx * side, dz * side)) })
+						break
+					end
+				end
+			end
+			side = -side
+			s += Dressing.LANTERN_STEP
+		end
+	end
+	return spots
+end
+
+local function roadLanterns(out: { Build })
+	for i, spot in Dressing.lanternSpots(out) do
+		local b = Kit.build(`RoadLantern_{i}`, "lantern", spot[1], spot[2], spot[3])
+		Kit.lantern(b.bp, 0, 0, 0, nil, Dressing.LANTERN_HEIGHT, "shell")
+		keep(spot[1], spot[2], 2.5)
+		table.insert(out, b)
+	end
+end
+
 function Dressing.all(out: { Build })
 	frostedTower(out)
 	fallenLintel(out)
@@ -969,6 +1080,7 @@ function Dressing.all(out: { Build })
 	koboldDitches(out)
 	goblinLoot(out)
 	rests(out)
+	roadLanterns(out) -- last: off everything the dressing put by the roads
 end
 
 return Dressing
