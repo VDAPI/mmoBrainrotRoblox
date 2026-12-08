@@ -197,6 +197,7 @@ Kit.GREEN = "#7CFF8A"
 -- (client flames and flicker) with a light. `color` changes the flame (violet ritual fire, cold blue flames).
 function Kit.campfire(bp: BP, x: number, y: number, z: number, lod: Blueprint.Lod?, color: string?)
 	local l: Blueprint.Lod = lod or "detail"
+	bp:beginProp("prop:campfire", x, y, z, 1, l) -- 2026-12-08: Blender campfire (Data/Kit), as on the Meadows
 	for i = 0, 7 do
 		local a = i * math.pi / 4
 		bp:rbox(
@@ -225,6 +226,7 @@ function Kit.campfire(bp: BP, x: number, y: number, z: number, lod: Blueprint.Lo
 		z,
 		{ c = c, m = "Neon", lod = l, col = false, tag = "fire", jitter = 0, fxColor = color }
 	)
+	bp:endKit()
 	bp:light(x, y + 2.2, z, c, 22, 1.4, "fire")
 end
 
@@ -312,6 +314,8 @@ function Kit.lantern(bp: BP, x: number, y: number, z: number, color: string?, he
 	local h = height or 6
 	local l: Blueprint.Lod = lod or "detail"
 	local c = color or "#FFC46E"
+	-- 2026-12-08: Blender lantern post (Data/Kit), its foot at the middle between the post and the lamp
+	bp:beginProp("prop:lantern", x + 0.65, y, z, h / 6, l)
 	bp:box(0.4, h, 0.4, x, y + h / 2, z, Kit.o(Kit.timber, l, { col = false }))
 	bp:box(1.4, 0.3, 0.3, x + 0.5, y + h - 0.2, z, Kit.o(Kit.timber, l, { col = false }))
 	bp:box(0.8, 1, 0.8, x + 1.1, y + h - 1, z, {
@@ -323,6 +327,7 @@ function Kit.lantern(bp: BP, x: number, y: number, z: number, color: string?, he
 		jitter = 0,
 		fxColor = color,
 	})
+	bp:endKit()
 	bp:light(x + 1.1, y + h - 1, z, c, 16, 1, "lamp")
 end
 
