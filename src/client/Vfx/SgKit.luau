@@ -552,19 +552,13 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 		end)
 	end
 	if o.glow ~= false then
-		SgKit.spray(
-			b,
-			"glow",
-			color,
-			4,
-			{
-				life = { 0.12, 0.2 },
-				size = { width * 3, width * 5 },
-				speed = { 0, 0 },
-				alpha = { 0.2, 1 },
-				simple = o.simple,
-			}
-		)
+		SgKit.spray(b, "glow", color, 4, {
+			life = { 0.12, 0.2 },
+			size = { width * 3, width * 5 },
+			speed = { 0, 0 },
+			alpha = { 0.2, 1 },
+			simple = o.simple,
+		})
 		SgKit.spray(b, "spark", white, 14, {
 			speed = { 12, 26 },
 			life = { 0.15, 0.35 },
