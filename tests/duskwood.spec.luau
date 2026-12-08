@@ -159,6 +159,7 @@ describe("Duskwood", function()
 					and b.name ~= "SunkenTower"
 					and b.tag ~= "pool"
 					and b.name ~= "Waterfall"
+					and not b.under -- 2026-12-08: under the rock over a walk-in cave (WorldGen/Tunnel, the Crypt Gate)
 				then
 					error(`{b.name} stands {b.at.y - g} studs off the ground`)
 				end

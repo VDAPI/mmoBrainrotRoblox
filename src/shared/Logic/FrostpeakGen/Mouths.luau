@@ -8,11 +8,14 @@
 --     to their battlements, a dark passage under the ice, the order's banners frozen by the arch, torn iron doors
 --     frozen beside it (the giants' work), torches of blue fire,
 --   * the Glacier Heart: the climax of the main road: the great glacier's front with its seracs split by a cleft,
---     crystals glowing from deep inside (cyan), rime on the walls, scales and frozen bones on the threshold. Pure.
+--     crystals glowing from deep inside (cyan), rime on the walls, scales and frozen bones on the threshold.
+-- 2026-12-08 (owner: walk into the caves, the portal in a hall inside): every mouth opens on its passage
+-- (Logic/WorldGen/Tunnel.opening, Logic/CaveTunnel); no dark hole, no portal at the mouth. Pure.
 
 local Env = require("./Env")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
+local Tunnel = require("../WorldGen/Tunnel")
 
 local o = Kit.o
 
@@ -34,18 +37,15 @@ local function grotto(env: Env.Env, out: { Build })
 	local c = cave(env, "frostpeak_grotto")
 	Env.clear(env, c.x, c.z, 30)
 	local b = Kit.build(ctx, "grottoMouth", "cave", c.x, c.z, c.rot)
-	b.frames = "frostpeak_frostpeak_grotto"
 	local bp = b.bp
 	-- the ice wall behind the mouth and the hole; W28: the hole as wide and tall as the portal's arch in front of it
 	-- (14 x 13 before, the fangs hung down to its middle). W31 (Studio review: light purple on pale ice): the wall
 	-- behind the arch's depth, the dark hole straight behind the arch (Kit.portalHole) in a dark oval mouth in the ice,
 	-- the blue glow only from crystals beside the arch (the glowing slab behind the veil washed it out); W31 fix: all of
 	-- it round the painted arch's real footprint (21 x 16.5 with its base slab, Data/Portals.ARCH.model)
-	bp:box(36, 28, 10, 0, 11, 14.6, o(Props.glacier, "shell", { q = true }))
+	Tunnel.opening(bp, "frostpeak_frostpeak_grotto", 36, 28, 10, 0, 11, 14.6, o(Props.glacier, "shell", { q = true }))
 	bp:rbox(14, 26, 12, -20.5, 8, 14, 0, 10, 0, o(Props.darkStone, "shell", { q = true }))
 	bp:rbox(14, 24, 12, 20.5, 7, 14, 0, -10, 0, o(Props.darkStone, "shell", { q = true }))
-	Kit.portalHole(bp)
-	bp:add("ball", 22, 24, 0.2, 0, 8, 9.45, 0, 0, 0, o(Kit.HOLE_BLACK, "shell", { q = false, jitter = 0 }))
 	for _, side in { -1, 1 } do
 		Props.crystals(bp, side * 13, 0, 8, 0.7, "detail", false)
 	end
@@ -86,7 +86,6 @@ local function hold(env: Env.Env, out: { Build })
 	local c = cave(env, "frostpeak_hold")
 	Env.clear(env, c.x, c.z, 30)
 	local b = Kit.build(ctx, "holdGate", "cave", c.x, c.z, c.rot)
-	b.frames = "frostpeak_frostpeak_hold"
 	local bp = b.bp
 	-- the gate front in the glacier: an arch between two towers buried to their battlements; W28: the gateway as wide
 	-- and tall as the portal's arch standing in it (13 x 11 before: the towers and the arch cut through the portal).
@@ -103,8 +102,8 @@ local function hold(env: Env.Env, out: { Build })
 		Props.banner(bp, if side < 0 then -15.5 else 13.9, 9, -0.8, 6, Props.orderDark, Props.orderPale, true)
 	end
 	bp:box(23, 5, 9, 0, 21.2, 4, o(Props.frostStone, "shell", { q = true }))
-	bp:box(23, 21, 1, 0, 9.5, 9.9, o(Props.frostStone, "shell", { q = false }))
-	Kit.portalHole(bp)
+	-- 2026-12-08: the gateway open on the stairs down into the hold (it was walled up behind the arch)
+	Tunnel.opening(bp, "frostpeak_frostpeak_hold", 23, 21, 1, 0, 9.5, 9.9, o(Props.frostStone, "shell", { q = false }))
 	bp:light(0, 8, 7.5, Props.EYES, 26, 1.2, "crystal")
 	-- ice over everything, icicles from the arch (over the portal's arch)
 	bp:box(42, 10, 12, 0, 30, 8, o(Props.glacier, "shell", { q = false }))
@@ -122,7 +121,6 @@ local function heart(env: Env.Env, out: { Build })
 	local c = cave(env, "frostpeak_cave")
 	Env.clear(env, c.x, c.z, 34)
 	local b = Kit.build(ctx, "glacierMouth", "cave", c.x, c.z, c.rot)
-	b.frames = "frostpeak_frostpeak_cave"
 	local bp = b.bp
 	-- the cleft deep in the glacier: walls of ice narrowing inwards, crystals glowing from the depth. W31 (Studio review:
 	-- a slab hid the painted pillar, the dark hole stood 22 studs deep and looked off the veil, light purple on pale
@@ -149,14 +147,7 @@ local function heart(env: Env.Env, out: { Build })
 		Props.crystals(bp, side * 13.4, 0, 9.4, 1.1, "detail", false)
 		Props.icicles(bp, side * 14, 18, -2, 3, 4, 5)
 	end
-	Kit.portalHole(bp)
-	bp:box(22, 18, 1, 0, 8, 16, o(Kit.HOLE_BLACK, "shell", { q = false, jitter = 0 }))
-	-- W31 (Studio: a sliver of the ice walls showed between the painted pillar and the veil from the path): the dark
-	-- reaches from the hole's edges to the walls
-	for _, side in { -1, 1 } do
-		bp:box(2.8, 18, 7, side * 9.9, 7, 12.5, o(Kit.HOLE_BLACK, "shell", { col = false, q = false, jitter = 0 }))
-	end
-	Props.crystals(bp, 0, 0, 18, 2, "shell", false)
+	-- (2026-12-08: the cleft runs on into the glacier's passage; its crystals light the way in from the walls)
 	bp:light(0, 8, 7.5, Props.CRYSTAL, 30, 1.6, "crystal")
 	-- the threshold: scales and frozen bones, rime
 	local ground = function(lx: number, lz: number): number

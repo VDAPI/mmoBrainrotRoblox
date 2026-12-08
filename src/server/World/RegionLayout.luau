@@ -19,6 +19,7 @@ local TerrainWriter = require(script.Parent.TerrainWriter)
 
 local Shared = ReplicatedStorage.Shared
 local Areas = require(Shared.Data.Areas)
+local CaveTunnel = require(Shared.Logic.CaveTunnel)
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local KitAssets = require(Shared.Util.KitAssets)
 local Log = require(Shared.Util.Log)
@@ -64,10 +65,16 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 	stats.writeMs = writing * 1000
 	stats.blocks = blocks
 	log:info("terrain: %d blocks in %.2f s (WriteVoxels %.2f s)", blocks, os.clock() - t0, writing)
+	-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the passages and halls behind the cave mouths
+	local tunnels = CaveTunnel.onMap(mapId)
+	for _, tunnel in tunnels do
+		Build.tunnel(ctx, tunnel, T.tunnelFloors[tunnel.id] or T.height(tunnel.mouth.x, tunnel.mouth.z))
+	end
 	local rim = T.rim
 	if rim then
-		-- 2026-12-08: the cliffs and mountains of the free edge are terrain; invisible walls follow them
-		Build.rimWalls(ctx, rim.walls())
+		-- 2026-12-08: the cliffs and mountains of the free edge are terrain; invisible walls follow them (over the
+		-- caves' passages they stand on the rock over the roof)
+		Build.rimWalls(ctx, rim.walls(), Build.tunnelWallBottom(tunnels, T.tunnelFloors))
 	else
 		Build.border(ctx, options.border, options.borderHeight)
 	end

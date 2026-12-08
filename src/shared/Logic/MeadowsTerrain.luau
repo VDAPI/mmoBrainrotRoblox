@@ -17,6 +17,7 @@ local MapRim = require("./MapRim")
 local Portals = require("../Data/Portals")
 local Shape = require("../Data/Terrain/meadows")
 local TerrainLayers = require("./TerrainLayers")
+local TunnelCover = require("./TunnelCover")
 
 local MeadowsTerrain = {}
 
@@ -37,6 +38,7 @@ local STEP = 4 -- sampling step of the road and stream profiles
 -- the water's edge (about 10 degrees), up to VALLEY_REACH studs away; roads keep their embankment across it.
 local VALLEY = 0.17
 local VALLEY_REACH = 50
+local VALLEY_FADE = 20
 local CELL = 64
 
 MeadowsTerrain.VOXEL = TerrainLayers.VOXEL
@@ -311,8 +313,17 @@ local function flats(x: number, z: number, h: number): number
 	return h
 end
 
-local function preRoad(x: number, z: number): number
+-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): the rock over the walk-in caves' passages and
+-- halls (Logic/TunnelCover; World/Build.tunnel carves them)
+local COVER = TunnelCover.new("meadows", function(x: number, z: number): number
 	return flats(x, z, raw(x, z))
+end, function(x: number, z: number): number
+	return (fbm(x, z, 13, SEED + 77, 2) - 0.5) * 2
+end)
+MeadowsTerrain.tunnelFloors = COVER.floors
+
+local function preRoad(x: number, z: number): number
+	return COVER.apply(x, z, flats(x, z, raw(x, z)))
 end
 
 -- Road profiles: the ground along the centre line every STEP studs, averaged over +-24 studs and limited to
@@ -671,7 +682,18 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 		else
 			local over = sd - shalf
 			-- no valley in Bear Ravine (the gorge is the valley) nor above the waterfall
-			local target = if inRavine or stream.centreOnly then math.huge else sw + 0.2 + over * VALLEY
+			-- 2026-12-08: by a walk-in cave the valley eases back into the ground over the last VALLEY_FADE studs of its
+			-- reach (the ground past it is not cut off at the edge of the stream index's cells: the rock over the Moss
+			-- Cave); elsewhere as it was (the monster groups and the frozen heights keep their places)
+			local fade = COVER.near(x, z)
+			local target = if inRavine
+					or stream.centreOnly
+					or (fade and over >= VALLEY_REACH)
+				then math.huge
+				else sw + 0.2 + over * VALLEY
+			if fade and over > VALLEY_REACH - VALLEY_FADE and target < h then
+				target = lerp(target, h, smoothstep((over - VALLEY_REACH + VALLEY_FADE) / VALLEY_FADE))
+			end
 			if over < stream.bank then
 				target = math.min(target, lerp(sw + 0.2, h, smoothstep(over / stream.bank)))
 			end
@@ -897,6 +919,8 @@ function MeadowsTerrain.blockTop(x0: number, z0: number, side: number): number
 			top = math.max(top, MeadowsTerrain.height(x0 + i, z0 + k))
 		end
 	end
+	-- the rock over a walk-in cave peaks between the samples
+	top = math.max(top, COVER.top(x0, z0, side))
 	return math.ceil((top + 12) / 4) * 4
 end
 

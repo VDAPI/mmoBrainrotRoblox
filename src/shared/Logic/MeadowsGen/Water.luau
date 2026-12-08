@@ -344,10 +344,13 @@ end
 -- Data/Portals.frameKeepOut): the sheets hang between that opening (3.6) and the hole's face (4.08). W31 fix (the
 -- painted arch at full size, its real footprint 16.5 deep): between the opening (8.7) and the hole's face (9.18);
 -- Studio: a pale sheet over the black hole behind the purple, so the sheets are a faint shimmer (CURTAIN_T: mostly
--- see-through, the dark of the hole shows behind the veil).
+-- see-through, the dark of the hole shows behind the veil). 2026-12-08 (owner: walk into the caves, the portal in a
+-- hall inside): no portal and no hole in the mouth any more, the curtain hangs across the whole way into the passage
+-- (Logic/WorldGen/Tunnel), five sheets, a little less see-through against the dark passage; one walks through it.
 Water.CURTAIN_Z = 8.86 -- the middle sheet
-Water.CURTAIN_T = 0.86 -- the middle sheet's transparency, the side ones a little more
-Water.CURTAIN_STEP = 0.14 -- the side ones this much deeper
+Water.CURTAIN_T = 0.72 -- the middle sheet's transparency, the side ones a little more
+Water.CURTAIN_STEP = 0.07 -- the side ones this much deeper
+Water.CURTAIN_SHEETS = 2 -- sheets each side of the middle one
 function Water.caveCurtain(out: { Build })
 	local m = { x = 745, z = 330, rot = 45 }
 	for _, mouth in (Areas :: any).caves or {} do
@@ -356,15 +359,14 @@ function Water.caveCurtain(out: { Build })
 		end
 	end
 	local b = Kit.build("CaveCurtain", "waterfall", m.x, m.z, m.rot)
-	b.frames = "meadows_meadows_cave"
 	local bp = b.bp
 	local gy = Kit.gy(b, 0, 0)
-	for k = -1, 1 do
+	for k = -Water.CURTAIN_SHEETS, Water.CURTAIN_SHEETS do
 		bp:box(
-			3.4 - math.abs(k) * 0.5,
+			3.9 - math.abs(k) * 0.2,
 			16,
 			0.3,
-			k * 3,
+			k * 3.7,
 			gy + 8,
 			Water.CURTAIN_Z + math.abs(k) * Water.CURTAIN_STEP, -- behind the arch (W28: never through the purple field)
 			o({ c = "#CFE6F2", m = "SmoothPlastic" }, "detail", {

@@ -773,6 +773,7 @@ describe("Ashen Wastes: generator", function()
 				and b.name ~= "Crater"
 				and b.name ~= "GlowPit"
 				and b.name ~= "rockTombs"
+				and not b.under -- 2026-12-08: the walk-in caves under the rock (WorldGen/Tunnel)
 			then
 				local g = T.height(b.at.x, b.at.z)
 				if math.abs(b.at.y - g) > 6 then
@@ -1126,6 +1127,8 @@ describe("Ashen Wastes: side quest places (S107)", function()
 					continue -- 2026-12-08: boulders at the foot of the free edge (WorldGen/RimScree)
 				elseif b.tag == "lair" then
 					continue -- S134i: the Elite II hideouts
+				elseif b.under then
+					continue -- 2026-12-08: the walk-in caves (WorldGen/Tunnel)
 				elseif string.match(b.name, "^Detail_") then
 					continue -- W18: the map plan's details (AshenGen/Details), after the quest props
 				else

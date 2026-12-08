@@ -125,7 +125,7 @@ end
 
 -- Leaves out of `builds` (a height-field map's, map-relative) the rock and tree slots that cannot stand on the ground
 -- `height` (their pieces too, Blueprint.dropKit), and their entries in `trees` (the generator's tree list). Returns
--- how many it left out.
+-- how many it left out. A Build under the ground (`under`, a walk-in cave) keeps its slots.
 function KitSeat.prune(builds: { any }, height: Height, trees: { any }?): number
 	-- the columns' heights, once each
 	local columns: { [number]: number } = {}
@@ -142,7 +142,7 @@ function KitSeat.prune(builds: { any }, height: Height, trees: { any }?): number
 	for _, b in builds do
 		local bp = b.bp
 		local kits = bp and bp.kits
-		if kits and #kits > 0 then
+		if kits and #kits > 0 and not b.under then
 			local r = math.rad(b.at.rot or 0)
 			local c, s = math.cos(r), math.sin(r)
 			for i = #kits, 1, -1 do

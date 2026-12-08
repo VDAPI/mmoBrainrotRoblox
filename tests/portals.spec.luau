@@ -89,15 +89,17 @@ describe("Portals: frames and fields (W28)", function()
 					if not p or p.map ~= mapId then
 						error(`{mapId} {b.name}: frames {id}, not a portal of this map`)
 					end
-					local r = math.rad(p.rot)
-					local dx, dz = b.at.x - p.x, b.at.z - p.z
+					-- (2026-12-08: a walk-in cave's arch stands in its hall, Data/Portals.stand)
+					local px, pz, prot = Portals.stand(p)
+					local r = math.rad(prot)
+					local dx, dz = b.at.x - px, b.at.z - pz
 					-- the build's origin in the portal's frame: across (x) and along its axis (z)
 					local across = math.cos(r) * dx - math.sin(r) * dz
 					local along = math.sin(r) * dx + math.cos(r) * dz
 					if math.abs(across) > 0.05 or along < -0.05 or along > 25 then
 						error(`{mapId} {b.name}: {across}, {along} off the portal {id}`)
 					end
-					expect((b.at.rot - p.rot) % 360).toBe(0)
+					expect((b.at.rot - prot) % 360).toBe(0)
 					found[id] = true
 				end
 			end
@@ -320,7 +322,8 @@ describe("Portals: frames on the ground, not in the rock (W30)", function()
 	it("stands every portal of a map with a height function on level ground: no terrain in the arch", function()
 		local bad = {}
 		for _, p in Portals.list do
-			local h0 = MapTerrain.has(p.map) and MapTerrain.height(p.map, p.x, p.z)
+			-- (a walk-in cave's arch stands in its hall under the rock: tests/cavetunnel.spec)
+			local h0 = not p.hall and MapTerrain.has(p.map) and MapTerrain.height(p.map, p.x, p.z)
 			if h0 then
 				local half = if p.kind == "dungeon" then Portals.GATE.hornX + 1.5 else Portals.ARCH.pillarX + 1.25
 				local worst = 0
@@ -374,7 +377,8 @@ end)
 
 -- The mouths dressed by another session (the Moss Cave's water curtain, Logic/MeadowsGen/Water) stay out of the
 -- strict check; the generic mouth they stand in (Prefabs.caveMouth, Data/CaveMouth) has its own tests/cavemouth.spec.
-local OWN_DRESSING = { meadows_meadows_cave = true, meadows_cave_exit = true }
+-- (2026-12-08: the Moss Cave's portal stands in its hall now, framed by Logic/WorldGen/Tunnel like every walk-in cave)
+local OWN_DRESSING = { meadows_cave_exit = true }
 
 local function dark(hex: string): boolean
 	local r, g, b =
@@ -472,8 +476,10 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 			if (p.kind == "cave" or p.kind == "exit") and not OWN_DRESSING[p.id] and WorldGen.get(p.map) then
 				seen += 1
 				local placed = PortalClearance.around(p.map, p.id, 40)
-				local hole = if p.kind == "cave" then holeOf(placed) else nil
-				for _, line in keepOutHits(placed, p.kind, hole) do
+				-- 2026-12-08: a walk-in cave's arch stands in its hall, the rock behind it (no hole, like an exit)
+				local kind = if p.hall then "exit" else p.kind
+				local hole = if kind == "cave" then holeOf(placed) else nil
+				for _, line in keepOutHits(placed, kind, hole) do
 					table.insert(bad, `{p.id}: {line}`)
 				end
 			end
@@ -489,7 +495,7 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 		function()
 			local bad = {}
 			for _, p in Portals.list do
-				if p.kind == "cave" and not OWN_DRESSING[p.id] and WorldGen.get(p.map) then
+				if p.kind == "cave" and not p.hall and not OWN_DRESSING[p.id] and WorldGen.get(p.map) then
 					local frames = false
 					for _, b in assert(WorldGen.get(p.map)).all() do
 						frames = frames or b.frames == p.id
@@ -512,7 +518,10 @@ describe("Portals: cave mouths round the painted arch (W31)", function()
 		function()
 			local bad = {}
 			for _, p in Portals.list do
-				local h0 = p.kind == "cave" and MapTerrain.has(p.map) and MapTerrain.height(p.map, p.x, p.z)
+				local h0 = p.kind == "cave"
+					and not p.hall
+					and MapTerrain.has(p.map)
+					and MapTerrain.height(p.map, p.x, p.z)
 				if h0 then
 					local worst = 0
 					for a = -Portals.HOLE.w / 2, Portals.HOLE.w / 2, 0.5 do

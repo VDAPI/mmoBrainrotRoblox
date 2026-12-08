@@ -449,3 +449,9 @@
   Nowa broda / ozdoba / malunek z części: rysunek w `Data/FaceParts`, wpis w `BEARDS` / `DETAILS` / `PAINTS`, nazwa w
   Locale. Nowe pole wyglądu: `ClassLooks.FIELDS`, `DEFAULT_LOOK`, koniec `CharacterLook.WIRE` i `"string?"` na końcu
   `CreateCharacter` / `SetCharacterLook`. Potem `lune run tools/wikidump.luau`; `tests/lookshop.spec` sprawdza resztę.
+- **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
+  `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i
+  `front` (gdzie zaczyna się skała, za licem fasady wylotu). Fasada generatora przy wylocie zostawia przejście przez
+  `Tunnel.opening(bp, id, ...)` zamiast pełnej bryły, bez `Kit.portalHole` i bez `frames` (ramę portalu daje sala). Nowy
+  styl: wpis w `Tunnel.STYLES` (rodzaj światła, kolor, kamień) i gałęzie w `passage` / `hallProps`. Potem
+  `lune run tests/run.luau` (`cavetunnel.spec`: skała nad stropem, próg, wolne przejście, schody) i `npm run data`.

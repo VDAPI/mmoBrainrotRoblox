@@ -36,6 +36,7 @@ local RimScree = require("./WorldGen/RimScree")
 local Ruins = require("@self/Ruins")
 local Shapes = require("../Data/Terrain")
 local Structures = require("./WorldGen/Structures")
+local Tunnel = require("./WorldGen/Tunnel")
 local Swamp = require("@self/Swamp")
 local TerrainLayers = require("./TerrainLayers")
 local Thicket = require("@self/Thicket")
@@ -252,6 +253,7 @@ function DuskwoodGen.all(): { Build }
 	Swamp.all(e, out)
 	Witch.all(e, out)
 	Cliffs.all(e, out)
+	Tunnel.dressMap(e.ctx, out) -- 2026-12-08: the walk-in caves behind the mouths
 	Quest.all(e, out) -- S103: props of the story's quest anchors
 	Structures.bridges(e.ctx, e.T, out, Kit.COLD)
 	Structures.banks(e.ctx, e.T, out, 1, 80, Kit.mossyStone)

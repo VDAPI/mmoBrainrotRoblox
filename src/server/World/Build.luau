@@ -9,6 +9,7 @@ local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 
 local AreaSpawns = require(game:GetService("ReplicatedStorage").Shared.Logic.AreaSpawns)
+local CaveTunnel = require(game:GetService("ReplicatedStorage").Shared.Logic.CaveTunnel)
 local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
 local Maps = require(game:GetService("ReplicatedStorage").Shared.Data.Maps)
 local Rng = require(game:GetService("ReplicatedStorage").Shared.Logic.Rng)
@@ -200,12 +201,27 @@ end
 
 -- 2026-12-08: invisible walls along a free edge (Logic/MapRim `walls`: segments { ax, az, bx, bz } on the contour a few
 -- studs into its cliffs), 300 tall like the square's walls, slightly overlapping so no gap opens at a bend.
-function Build.rimWalls(ctx: Context, segments: { { number } })
+-- 2026-12-08 (walk-in caves): `under` (x, z) -> map-relative y gives the bottom of a wall over a cave's passage or
+-- hall (Logic/CaveTunnel: the wall stands on the rock over it, the way in stays open), nil elsewhere.
+function Build.rimWalls(ctx: Context, segments: { { number } }, under: ((x: number, z: number) -> number?)?)
 	for _, seg in segments do
 		local ax, az, bx, bz = seg[1], seg[2], seg[3], seg[4]
 		local len = math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2)
 		if len < 0.5 then
 			continue
+		end
+		local bottom, top = -10, 290
+		if under then
+			local low: number? = nil
+			for k = 0, 4 do
+				local y = under(ax + (bx - ax) * k / 4, az + (bz - az) * k / 4)
+				if y and (low == nil or y > low) then
+					low = y
+				end
+			end
+			if low then
+				bottom = low
+			end
 		end
 		local p = Instance.new("Part")
 		p.Name = "Boundary"
@@ -213,11 +229,61 @@ function Build.rimWalls(ctx: Context, segments: { { number } })
 		p.Transparency = 1
 		p.CanQuery = false
 		p.CanTouch = false
-		p.Size = Vector3.new(4, 300, len + 3)
-		local mid = Build.at(ctx, (ax + bx) / 2, 140, (az + bz) / 2)
+		p.Size = Vector3.new(4, top - bottom, len + 3)
+		local mid = Build.at(ctx, (ax + bx) / 2, (top + bottom) / 2, (az + bz) / 2)
 		p.CFrame = CFrame.lookAt(mid, mid + Vector3.new(bx - ax, 0, bz - az))
 		p.Parent = ctx.folder
 	end
+end
+
+-- Walk-in caves (owner 2026-12-08, Logic/CaveTunnel): the bottom of a boundary wall over a passage or a hall of
+-- `tunnels` (their mouths' floors in `floors`): over the passage's or the hall's roof, nil away from them.
+function Build.tunnelWallBottom(
+	tunnels: { CaveTunnel.Tunnel },
+	floors: { [string]: number }
+): (x: number, z: number) -> number?
+	return function(x: number, z: number): number?
+		local best: number? = nil
+		for _, t in tunnels do
+			if CaveTunnel.covers(t, x, z, 6) then
+				local y0 = floors[t.id] or 0
+				local hall = t.hall
+				local y = y0 + math.max(hall.y + hall.h, t.h) + 1
+				best = if best then math.max(best, y) else y
+			end
+		end
+		return best
+	end
+end
+
+-- Walk-in caves (owner 2026-12-08, Logic/CaveTunnel): carves the passage and the hall of `t` into the terrain the
+-- map's height function wrote (Logic/TunnelCover raised it over them). The mouth's floor is map-relative `y0`. First a
+-- lining of the wall's material, then the air, then the floor: a slab under every 4 studs of the passage (pitched on
+-- the ramp) and a disc under the hall.
+function Build.tunnel(ctx: Context, t: CaveTunnel.Tunnel, y0: number)
+	local wall = (Enum.Material :: any)[t.spec.wall] or Enum.Material.Rock
+	local floor = (Enum.Material :: any)[t.spec.floor] or Enum.Material.Ground
+	local function at(x: number, y: number, z: number): Vector3
+		return Build.at(ctx, x, y0 + y, z)
+	end
+	for _, b in CaveTunnel.shell(t) do
+		terrain:FillBall(at(b.x, b.y, b.z), b.r, wall)
+	end
+	for _, b in CaveTunnel.air(t) do
+		terrain:FillBall(at(b.x, b.y, b.z), b.r, Enum.Material.Air)
+	end
+	-- the threshold: open up to the passage's height from just before the mouth
+	local m = t.mouth
+	local front = CFrame.new(at(m.x, t.h / 2, m.z)) * CFrame.Angles(0, math.rad(m.rot), 0)
+	terrain:FillBlock(front * CFrame.new(0, 0, 3), Vector3.new(t.w, t.h, 12), Enum.Material.Air)
+	for _, slab in CaveTunnel.floors(t) do
+		local cf = CFrame.new(at(slab.x, slab.y, slab.z))
+			* CFrame.Angles(0, math.rad(slab.yaw), 0)
+			* CFrame.Angles(math.rad(-slab.pitch), 0, 0)
+		terrain:FillBlock(cf * CFrame.new(0, -3, 0), Vector3.new(slab.w, 6, slab.len), floor)
+	end
+	local hall = t.hall
+	terrain:FillCylinder(CFrame.new(at(hall.x, hall.y - 3, hall.z)), 6, hall.r + 2, floor)
 end
 
 -- Gameplay markers ---------------------------------------------------------------------------------

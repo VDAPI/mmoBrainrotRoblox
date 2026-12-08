@@ -22,7 +22,9 @@ export type Budget = {
 
 local PerfBudgets = {}
 
-PerfBudgets.LIGHTS_ON = { low = 16, medium = 40, high = 76 }
+-- 2026-12-08: medium 40 -> 44 (the walk-in caves' torches and crystals beside the Frost Peaks' crystal lights: the 32
+-- free lights of the medium level and the 12 region lights, the most the two budgets let shine at once)
+PerfBudgets.LIGHTS_ON = { low = 16, medium = 44, high = 76 }
 
 -- The Invasion camp (server/World/InvasionCamp) of one zone.
 PerfBudgets.INVASION_CAMP = { parts = 95, lights = 8, emitters = 10 }
@@ -36,7 +38,14 @@ local MAPS: { [string]: Budget } = {
 		cellEmitters = 20,
 		lowParts = 15100,
 	},
-	["ashen"] = { shell = 1070, cellShell = 40, cellClient = 400, cellLights = 12, cellEmitters = 70, lowParts = 1080 },
+	["ashen"] = {
+		shell = 1120, -- 2026-12-08: the walk-in caves' steps, timber frames, halls and opened facades (+50)
+		cellShell = 40,
+		cellClient = 400,
+		cellLights = 12,
+		cellEmitters = 70,
+		lowParts = 1080,
+	},
 	["ashen_cave"] = {
 		shell = 90,
 		cellShell = 12,

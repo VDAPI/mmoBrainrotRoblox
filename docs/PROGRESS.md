@@ -49,6 +49,7 @@
 
 ## Niedokończone (kod)
 
+- **Jaskinie z korytarzem (2026-12-08):** 12 wejść prowadzi korytarzem (część schodami) do sali z portalem; nieobejrzane w Play (gładkość wykucia `FillBall`, światła, schody, fasady przy wylotach, kurtyna wody przy Łąkach).
 - **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).

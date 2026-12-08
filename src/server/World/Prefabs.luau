@@ -10,6 +10,7 @@ local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
 local ArchFit = require(game:GetService("ReplicatedStorage").Shared.Logic.ArchFit)
 local BlueprintBuild = require(game:GetService("ReplicatedStorage").Shared.Util.BlueprintBuild)
 local CaveMouth = require(game:GetService("ReplicatedStorage").Shared.Data.CaveMouth)
+local CaveTunnel = require(game:GetService("ReplicatedStorage").Shared.Logic.CaveTunnel)
 local Portals = require(game:GetService("ReplicatedStorage").Shared.Data.Portals)
 local SignSpots = require(game:GetService("ReplicatedStorage").Shared.Logic.SignSpots)
 local VfxTextures = require(game:GetService("ReplicatedStorage").Shared.Data.VfxTextures)
@@ -919,6 +920,8 @@ local function fitModel(arch: Model, base: CFrame, field: BasePart, modelId: str
 	return hi.Y - f.y, sides
 end
 
+-- 2026-12-08 (walk-in caves, Logic/CaveTunnel): `at` stands the arch at a map-relative height `y` (the floor of a
+-- cave's hall under the rock) and puts its map icon at `icon` (the cave's mouth) instead of under the arch.
 function Prefabs.portal(
 	ctx: Context,
 	id: string,
@@ -926,13 +929,16 @@ function Prefabs.portal(
 	x: number,
 	z: number,
 	rot: number?,
-	arrive: { x: number, z: number }?
+	arrive: { x: number, z: number }?,
+	at: { y: number, icon: { number }? }?
 ): Model
-	if ctx.rayFrom > 20 then
+	if ctx.rayFrom > 20 and not at then
 		-- Outdoors: flat ground under the portal (S19); caves are carved flat already.
 		Build.flatten(ctx, x, z, 14)
 	end
-	local base = baseAt(ctx, x, z, rot)
+	local base = if at
+		then CFrame.new(Build.at(ctx, x, at.y, z)) * CFrame.Angles(0, math.rad(rot or 0), 0)
+		else baseAt(ctx, x, z, rot)
 	local model = newModel(ctx, `Portal_{id}`, ctx.folder)
 	local stone = hex("#5E5A64")
 	local arch = Portals.ARCH
@@ -1001,7 +1007,8 @@ function Prefabs.portal(
 			end
 		end
 	end
-	Prefabs.makePortal(ctx, model, field, id, target, x, z, arrive, labelHeight)
+	local icon = if at and at.icon then at.icon else { x, z }
+	Prefabs.makePortal(ctx, model, field, id, target, icon[1], icon[2], arrive, labelHeight)
 	return model
 end
 
@@ -1102,7 +1109,8 @@ function Prefabs.caveMouth(
 	nameKey: string,
 	lvMin: number,
 	lvMax: number,
-	rockColor: string?
+	rockColor: string?,
+	open: boolean? -- 2026-12-08: a walk-in cave's mouth (Logic/CaveTunnel): no back slab and no dark hole
 ): Model
 	Build.flatten(ctx, x, z, 26)
 	local base = baseAt(ctx, x, z, rot)
@@ -1114,6 +1122,9 @@ function Prefabs.caveMouth(
 	local shades =
 		{ [-1] = rock:Lerp(Color3.new(0, 0, 0), 0.12), [0] = rock, [1] = rock:Lerp(Color3.new(1, 1, 1), 0.08) }
 	for _, slab in CaveMouth.SLABS do
+		if open and slab.name == "Back" then
+			continue
+		end
 		local r = slab.r
 		part(ctx, model, {
 			Name = slab.name,
@@ -1127,15 +1138,17 @@ function Prefabs.caveMouth(
 		})
 	end
 	local hole = CaveMouth.HOLE
-	part(ctx, model, {
-		Name = "Hole",
-		Size = Vector3.new(hole.size[1], hole.size[2], hole.size[3]),
-		CFrame = base * CFrame.new(hole.p[1], hole.p[2], hole.p[3]),
-		-- W31 (Studio: a hole read brown under warm light): black Neon, which no light tints
-		Color = Color3.new(0, 0, 0),
-		Material = Enum.Material.Neon,
-		CastShadow = false,
-	})
+	if not open then
+		part(ctx, model, {
+			Name = "Hole",
+			Size = Vector3.new(hole.size[1], hole.size[2], hole.size[3]),
+			CFrame = base * CFrame.new(hole.p[1], hole.p[2], hole.p[3]),
+			-- W31 (Studio: a hole read brown under warm light): black Neon, which no light tints
+			Color = Color3.new(0, 0, 0),
+			Material = Enum.Material.Neon,
+			CastShadow = false,
+		})
+	end
 	-- Arch: two pillars of stacked boulders
 	local B = CaveMouth.BOULDERS
 	for _, side in { -1, 1 } do
@@ -1377,15 +1390,21 @@ end
 -- Cave mouth, sign and portal for every cave entrance of a region map (S19, Data/Areas). S45: with
 -- `options.mouth = false` the generic rock arch is left out (the map's generator dresses the mouth); the portal,
 -- the sign and the map icon stay.
+-- 2026-12-08 (owner: walk into a cave, the portal in a hall inside): a mouth with a passage (Logic/CaveTunnel,
+-- carved by Build.tunnel) stands its portal in the hall at the passage's end; the mouth keeps the sign and the icons.
 function Prefabs.caveEntrances(ctx: Context, data: Areas.MapAreas, rockColor: string?, options: { mouth: boolean? }?)
 	for _, entrance in data.caves do
 		local cave = Areas.caves.get(entrance.cave)
-		if cave and options and options.mouth == false then
+		if not cave then
+			continue
+		end
+		local id = `{ctx.map.id}_{entrance.cave}`
+		local tunnel = CaveTunnel.get(id)
+		if options and options.mouth == false then
 			local sign = SignSpots.caveSign(entrance)
 			Prefabs.signpost(ctx, sign.x, sign.z, sign.rot, cave.nameKey, cave.levels[1], cave.levels[2])
 			Build.icon(ctx, "cave", entrance.x, entrance.z)
-			Prefabs.portal(ctx, `{ctx.map.id}_{entrance.cave}`, entrance.cave, entrance.x, entrance.z, entrance.rot)
-		elseif cave then
+		else
 			Prefabs.caveMouth(
 				ctx,
 				entrance.x,
@@ -1394,9 +1413,18 @@ function Prefabs.caveEntrances(ctx: Context, data: Areas.MapAreas, rockColor: st
 				cave.nameKey,
 				cave.levels[1],
 				cave.levels[2],
-				rockColor
+				rockColor,
+				tunnel ~= nil
 			)
-			Prefabs.portal(ctx, `{ctx.map.id}_{entrance.cave}`, entrance.cave, entrance.x, entrance.z, entrance.rot)
+		end
+		if tunnel then
+			local p = tunnel.portal
+			Prefabs.portal(ctx, id, entrance.cave, p.x, p.z, p.rot, nil, {
+				y = Build.groundY(ctx, entrance.x, entrance.z) + p.y,
+				icon = { entrance.x, entrance.z },
+			})
+		else
+			Prefabs.portal(ctx, id, entrance.cave, entrance.x, entrance.z, entrance.rot)
 		end
 	end
 end

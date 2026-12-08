@@ -15,6 +15,7 @@ local Flora = require("../WorldGen/Flora")
 local Kit = require("../WorldGen/Kit")
 local Props = require("./Props")
 local Structures = require("../WorldGen/Structures")
+local Tunnel = require("../WorldGen/Tunnel")
 
 local o = Kit.o
 
@@ -140,21 +141,39 @@ local function boneTree(env: Env.Env, out: { Build })
 	table.insert(out, b)
 end
 
--- The Wolf Den: the cave mouth between the roots of a giant dead oak (the portal stands in the opening).
+-- The Wolf Den: the cave mouth between the roots of a giant dead oak. 2026-12-08 (owner: walk into the caves): the
+-- mouth opens on the den's passage (Logic/WorldGen/Tunnel), the oak stands on the rock over it, its roots framing the
+-- way in, earth banks either side; the portal stands in the den's hall.
 local function wolfDen(env: Env.Env, out: { Build })
 	local ctx = env.ctx
 	local cave = env.areas.caves[1]
 	Env.clear(env, cave.x, cave.z, 26)
 	local b = Kit.build(ctx, "WolfDen", "cave", cave.x, cave.z, cave.rot)
-	b.frames = "duskwood_duskwood_den"
 	local bp = b.bp
 	-- the dead oak behind the opening and the earth bank under it; W28: the bank behind the portal's arch and the
 	-- dark opening before the bank, as tall as the arch (the bank hid it, the arch stood against the earth); W31: the
 	-- bank's face and the root arch clear of the painted arch, the opening its dark hole (Kit.portalHole)
 	-- (W31 fix: round the painted arch's real footprint, 21 x 16.5 with its base slab, Data/Portals.ARCH.model)
-	bp:add("cyl", 26, 11, 11, 0, 12, 20, 0, 0, 90, o(Kit.blackBark, "shell", { q = true }))
-	bp:add("ball", 38, 18, 26, 0, 2, 22.5, 0, 0, 0, o({ c = "#3A3128", m = "Ground" }, "shell", { q = true }))
-	Kit.portalHole(bp)
+	local _, top = Tunnel.gateway("duskwood_duskwood_den")
+	local oak = top + 2 -- the oak's foot in the rock over the passage
+	bp:add("cyl", 26, 11, 11, 0, oak + 13, 16, 0, 0, 90, o(Kit.blackBark, "shell", { q = true }))
+	for _, side in { -1, 1 } do
+		bp:add(
+			"ball",
+			16,
+			18,
+			22,
+			side * 17.5,
+			2,
+			18,
+			0,
+			0,
+			0,
+			o({ c = "#3A3128", m = "Ground" }, "shell", { q = true })
+		)
+		-- roots from the oak's foot down over the rock beside the opening
+		bp:beam(side * 3, oak + 1, 14, side * 9, top - 1, 8, 1.8, o(Kit.blackBark, "detail", { col = false }))
+	end
 	-- the root arch over the mouth, climbing beside the painted pillars and meeting over the arch
 	for _, side in { -1, 1 } do
 		bp:beam(side * 13, -0.5, 1, side * 12.4, 19.4, 2, 2.4, o(Kit.blackBark, "shell", { q = false }))
@@ -164,15 +183,15 @@ local function wolfDen(env: Env.Env, out: { Build })
 	-- dead branches up top, a crow on the last one (2026-11-01: it hung in the air 4-6 studs off every branch tip)
 	for i = 1, 3 do
 		local a = i * 2
-		local ex, ez = math.cos(a) * 9, 13 + math.sin(a) * 9
-		bp:beam(0, 22, 13, ex, 30, ez, 1.2, o(Kit.blackBark, "detail", { col = false }))
+		local ex, ez = math.cos(a) * 9, 16 + math.sin(a) * 9
+		bp:beam(0, oak + 22, 16, ex, oak + 30, ez, 1.2, o(Kit.blackBark, "detail", { col = false }))
 		if i == 3 then
-			local px, py, pz = Blueprint.beamTop(0, 22, 13, ex, 30, ez, 1.2, Kit.PERCH_AT)
+			local px, py, pz = Blueprint.beamTop(0, oak + 22, 16, ex, oak + 30, ez, 1.2, Kit.PERCH_AT)
 			bp:mark("perch", px, py + Kit.SIT.perch, pz)
 		end
 	end
-	Kit.claws(bp, -13, 8, 12, 1.6)
-	Kit.claws(bp, 13.2, 9, 12, 1.4)
+	Kit.claws(bp, -12.6, 8, 8.6, 1.6)
+	Kit.claws(bp, 12.8, 9, 8.6, 1.4)
 	for _, p in { { -8, -8 }, { 7, -6 }, { 0, -12 } } do
 		Kit.bones(bp, p[1], Kit.gy(ctx, b, p[1], p[2]), p[2], 4)
 	end
