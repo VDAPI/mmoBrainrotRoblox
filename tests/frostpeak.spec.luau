@@ -1311,8 +1311,9 @@ describe("Frost Peaks: side quest places (S108)", function()
 			end
 			-- the Builds before S108 (build/s108_before.json: 365, names, places and parts unchanged)
 			-- S149b: two rocks stood in the world boss's barrow (Rocks_dragontemple_4, Rocks_icefort_5): 365 before
-			-- 2026-12-08: ten tree tiles of the ring past the old square (WorldGen/Flora `outer`)
-			expect(others).toBe(363 + 10)
+			-- 2026-12-08: ten tree tiles of the ring past the old square (WorldGen/Flora `outer`), one shrub tile on the
+			-- valley's side by the narrower tongue of the little glacier
+			expect(others).toBe(363 + 11)
 			expect(#SideCamps.keys()).toBe(7)
 			for _, key in SideCamps.keys() do
 				expect(S108_SPOTS[key] ~= nil).toBe(true)
