@@ -312,6 +312,7 @@ class Builder:
         ys = [v.co.y for v in mesh.vertices]
         zs = [v.co.z for v in mesh.vertices]
         shift = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, min(zs)))
+        print('SHIFT', name, [round(c, 2) for c in shift])  # where the bounding box middle was (the slot's offset)
         for v in mesh.vertices:
             v.co -= shift
         try:
@@ -1422,7 +1423,71 @@ def build_common_grindstone_01():
     return b.finish('common_grindstone_01')
 
 
+def build_city_ruin_01():
+    """Ruined round tower on the town's outskirts (TownGen/Outside ruin): a ring wall of ashlar courses (inner
+    radius 5.2, outer 6.8) broken down to 2 on one side and standing 13 toward +X+Y (the game's tallest side), arrow
+    slits, moss, a broken stretch of curtain wall from 6 to 16 along +X and rubble round it."""
+    b = Builder(117)
+    rng = b.rng
+    R0, R1 = 5.2, 6.8
+    TALL = math.pi / 2 - 0.6  # the game's tallest side: (sin 0.6, cos 0.6) in x, z
+    course = 0.9
+    n = 30
+    keys = ['ashlar', 'ashlar', 'ashlar_dark', 'ashlar_warm', 'stone']
+    heights = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        h = 2 + 11 * (0.5 + 0.5 * math.cos(a - TALL)) * (0.75 + 0.25 * math.sin(i * 2.3) ** 2)
+        heights.append(h)
+    for i in range(n):
+        h = (heights[i] + heights[(i + 1) % n] + heights[i - 1]) / 3 + rng.uniform(-0.6, 0.6)
+        rows = max(2, int(h / course))
+        for row in range(rows):
+            off = 0.5 if row % 2 else 0.0
+            a = 2 * math.pi * (i + off) / n
+            # a slit window in the tall side at rows 7-9, every fifth block
+            if 7 <= row <= 9 and i % 5 == 2 and heights[i] > 9:
+                continue
+            last = row == rows - 1
+            w = 2 * math.pi * (R0 + R1) / 2 / n * (rng.uniform(0.55, 0.9) if last else 0.97)
+            depth = (R1 - R0) * (rng.uniform(0.5, 1.0) if last else 1.0)
+            r = R1 - depth / 2
+            c = Vector((math.cos(a) * r, math.sin(a) * r, row * course + course / 2))
+            rot = Matrix.Rotation(a + (rng.uniform(-0.12, 0.12) if last else 0), 3, 'Z')
+            b.box(c, (depth, w, course * 0.97), rng.choice(keys), rot=rot, bevel=0.0)
+    # moss on the shaded tall side, ivy streaks
+    for k in range(7):
+        a = TALL + rng.uniform(-1.2, 1.2)
+        z = rng.uniform(1.0, 9.0)
+        b.blob(Vector((math.cos(a) * (R1 + 0.02), math.sin(a) * (R1 + 0.02), z)), Vector((0.9, 0.9, 1.4)) * rng.uniform(0.6, 1.1),
+               rng.choice(['moss', 'moss_light']), segs=8, rings=3, wobble=0.35, seed=k * 3.1, flat_bottom=False)
+    # the broken curtain wall along +X, highest at the tower
+    for row in range(4):
+        for k in range(9):
+            x = 6.6 + k * 1.1 + (0.55 if row % 2 else 0)
+            top = 3.5 - (x - 6.5) * 0.18 + math.sin(k * 1.7) * 0.5
+            if row * course > top or x > 16:
+                continue
+            b.box(Vector((x, 0, row * course + course / 2)), (1.06, 1.4, course * 0.97), rng.choice(keys), bevel=0.0)
+    # rubble: fallen blocks round the tower and in it, a heap at the low side
+    for k in range(26):
+        a = rng.uniform(0, 2 * math.pi)
+        d = rng.choice([rng.uniform(1.5, 4.5), rng.uniform(R1 + 0.8, 13)])
+        if d > R1 and abs(math.sin(a)) < 0.12 and math.cos(a) > 0:
+            continue
+        sz = rng.uniform(0.6, 1.4)
+        rot = Matrix.Rotation(rng.uniform(0, 3), 3, 'Z') @ Matrix.Rotation(rng.uniform(-0.4, 0.4), 3, 'X')
+        b.box(Vector((math.cos(a) * d, math.sin(a) * d, sz * 0.3)), (sz * 1.4, sz, sz * 0.8), rng.choice(keys), rot=rot,
+              bevel=0.0)
+    for k in range(5):
+        a = math.pi + TALL + rng.uniform(-0.6, 0.6)
+        b.blob(Vector((math.cos(a) * 8.5, math.sin(a) * 8.5, 0)), Vector((1.6, 1.3, 0.7)), 'stone', segs=8, rings=3,
+               wobble=0.35, seed=k * 5.3)
+    return b.finish('city_ruin_01')
+
+
 BUILDERS = {
+    'city_ruin_01': build_city_ruin_01,
     'common_anvil_01': build_common_anvil_01,
     'common_quenchtub_01': build_common_quenchtub_01,
     'common_grindstone_01': build_common_grindstone_01,

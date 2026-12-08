@@ -283,6 +283,8 @@ Kit.slots = {
 	["prop:anvil"] = { fit = "height", size = 2.64, default = { fixed("common_anvil_01", 0) } },
 	["prop:quenchTub"] = { fit = "height", size = 1.76, default = { fixed("common_quenchtub_01", 0) } },
 	["prop:grindstone"] = { fit = "height", size = 3.55, default = { fixed("common_grindstone_01", 0) } },
+	-- 2026-12-08: the ruined round tower outside the town (TownGen/Outside)
+	["prop:ruin"] = { fit = "height", size = 11.04, default = { fixed("city_ruin_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,

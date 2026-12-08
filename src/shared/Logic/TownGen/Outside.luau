@@ -283,6 +283,9 @@ local function ruin(r: any, ground: Ground): Build
 	local rng = bp.rng
 	local y0 = ground(r.x, r.z)
 	local stone = { c = "#6E6A63", m = "Cobblestone" }
+	-- 2026-12-08: Blender ruined tower (Data/Kit) on its bounding box middle (the curtain wall reaches +X, the
+	-- fallen blocks sink 0.25); the game's blocks stay its collision
+	bp:beginProp("prop:ruin", 3.48, -0.25, 0.84, 1, "shell")
 	local n, R = 14, 6
 	local side = 2 * (R + 0.8) * math.tan(math.pi / n) + 0.1
 	for i = 0, n - 1 do
@@ -315,6 +318,7 @@ local function ruin(r: any, ground: Ground): Build
 			s(stone, "detail")
 		)
 	end
+	bp:endKit()
 	return { name = "Ruin", bp = bp, at = { x = r.x, y = y0, z = r.z, rot = 0 }, tag = "outside" }
 end
 
