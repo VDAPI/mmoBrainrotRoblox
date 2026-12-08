@@ -784,8 +784,8 @@ local function headParts(ctx: Ctx, head: BasePart, list: { { any } }, face: Char
 	end
 end
 
--- Owner 2026-11-01: the chosen classic face on the block head (Data/BodyLooks.blockFaces): a decal on the head's mesh
--- stretches over its texture map, so the texture goes and the image sits on an unseen sheet before the head.
+-- Owner 2026-11-01: the chosen face on the block head (Data/BodyLooks.blockFaces) without the face kit: a decal on the
+-- head's mesh stretches over its texture map, so the texture goes and the image sits on an unseen sheet before the head.
 local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 	local head = ctx.head
 	local image = BodyLooks.blockFaces[face.id]
@@ -804,7 +804,19 @@ local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 		decal.Name = "face"
 		decal.Face = Enum.NormalId.Front
 		decal.Texture = `rbxassetid://{image}`
+		decal.ZIndex = FaceKit.Z_FACE
 		decal.Parent = sheet
+		-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through)
+		local iris = BodyLooks.irises[face.id]
+		if iris and iris ~= 0 then
+			local under = Instance.new("Decal")
+			under.Name = "Iris"
+			under.Face = Enum.NormalId.Front
+			under.Texture = `rbxassetid://{iris}`
+			under.Color3 = Color3.fromHex(face.eyes)
+			under.ZIndex = FaceKit.Z_IRIS
+			under.Parent = sheet
+		end
 	end
 end
 
@@ -1008,7 +1020,8 @@ local function decalOn(part: BasePart, head: BasePart, name: string, image: numb
 	return decal
 end
 
--- The whole face from the kit: the face mask with the face and the paint, the brows, the beard and the head detail.
+-- The whole face from the kit: the face mask with the face, the irises and the paint, the brows, the beard and the head
+-- detail.
 -- False when the kit or its face mask is missing (the face is drawn the old way).
 local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 	local head = ctx.head
@@ -1046,6 +1059,12 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 		head.TextureID = ""
 	end
 	decalOn(mask, head, "face", image, FaceKit.Z_FACE)
+	-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through)
+	local iris = BodyLooks.irises[face.id]
+	if iris and iris ~= 0 then
+		local decal = decalOn(mask, head, "Iris", iris, FaceKit.Z_IRIS)
+		decal.Color3 = Color3.fromHex(face.eyes)
+	end
 	local paint = BodyLooks.paints[face.paint]
 	if paint and paint ~= 0 then
 		local decal = decalOn(mask, head, "FacePaint", paint, FaceKit.Z_PAINT)

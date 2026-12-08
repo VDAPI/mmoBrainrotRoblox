@@ -34,7 +34,7 @@ local Definitions: { [string]: Definition } = {
 	CheckName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- (slot, classId, name, face?, skin?, hair?), S132 look; W10: (..., hairColor?, brows?, beard?, build?, paint?,
 	-- paintColor?); owner 2026-12-07: (..., body?) the body editor's code (Logic/CharacterLook.bodyValid), (..., detail?)
-	-- the head detail; the look in Logic/CharacterLook.WIRE order
+	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; the look in Logic/CharacterLook.WIRE order
 	CreateCharacter = {
 		kind = "function",
 		dir = "c2s",
@@ -43,6 +43,7 @@ local Definitions: { [string]: Definition } = {
 			"integer",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",
@@ -392,8 +393,8 @@ local Definitions: { [string]: Definition } = {
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (kind, id | nil)
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
 	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
-	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail (Logic/CharacterLook.WIRE);
-	-- a premium choice needs its "look" cosmetic (look.error.locked)
+	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail; owner 2026-12-08: (...,
+	-- eyes?) the eye colour (Logic/CharacterLook.WIRE); a premium choice needs its "look" cosmetic (look.error.locked)
 	SetCharacterLook = {
 		kind = "function",
 		dir = "c2s",
@@ -402,6 +403,7 @@ local Definitions: { [string]: Definition } = {
 			"string",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",

@@ -201,6 +201,7 @@ describe("Creator looks (W10)", function()
 			build = "build_strong",
 			paint = "paint_rune",
 			paintColor = "pc_woad",
+			eyes = "ec_blue",
 		})
 		local spec = CharacterLook.resolve({ classId = "Mage", look = look, robloxAvatar = false })
 		local face = spec.face :: CharacterLook.FaceSpec
@@ -208,6 +209,10 @@ describe("Creator looks (W10)", function()
 		expect(face.browsId).toBe(BodyLooks.brows.brows_3)
 		expect(face.beard).toBe("beard_goatee")
 		expect(face.paintColor).toBe(ClassLooks.paintColorById.pc_woad.color)
+		expect(face.eyes).toBe(ClassLooks.eyeColorById.ec_blue.color)
+		local plain =
+			CharacterLook.resolve({ classId = "Mage", look = CharacterLook.normalize(nil), robloxAvatar = false })
+		expect((plain.face :: CharacterLook.FaceSpec).eyes).toBe(ClassLooks.eyeColorById.ec_brown.color)
 		expect(spec.build.width).toBe(BodyLooks.builds.build_strong.width)
 		local other =
 			CharacterLook.resolve({ classId = "Mage", look = CharacterLook.normalize(nil), robloxAvatar = false })

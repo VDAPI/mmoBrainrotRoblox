@@ -92,7 +92,8 @@ export type Look = ClassLooks.Look
 CharacterLook.FIELDS = ClassLooks.FIELDS
 
 -- Owner 2026-12-07: the order of the look's fields in the arguments of CreateCharacter (after slot, class, name) and
--- SetCharacterLook (Net/Definitions): the W10 fields, the body code, the head detail (a new field goes at the end).
+-- SetCharacterLook (Net/Definitions): the W10 fields, the body code, the head detail, the eye colour (owner
+-- 2026-12-08; a new field goes at the end).
 CharacterLook.WIRE = table.freeze({
 	"face",
 	"skin",
@@ -105,6 +106,7 @@ CharacterLook.WIRE = table.freeze({
 	"paintColor",
 	"body",
 	"detail",
+	"eyes",
 })
 
 -- The look's fields in WIRE order (a list of strings or nils, `n` = #WIRE) for Net.Invoke(..., table.unpack(t, 1, t.n)).
@@ -579,6 +581,8 @@ export type FaceSpec = {
 	hair: string,
 	-- owner 2026-12-07: the head detail (Data/ClassLooks.DETAILS id; "detail_none" under a hood for a `top` one)
 	detail: string,
+	-- owner 2026-12-08: the eye colour (hex, Data/ClassLooks.EYE_COLORS), the tint of the face's iris image
+	eyes: string,
 }
 export type HairSpec = { id: string, catalog: number, asset: string?, style: string, color: string }
 -- `hidden`: not worn (covered by a catalog item of the outfit, `Garment.hides`, or taken off by a trial); previews still
@@ -824,6 +828,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 				paintColor = ClassLooks.paintColorById[look.paintColor].color :: string,
 				hair = hairHex,
 				detail = look.detail,
+				eyes = ClassLooks.eyeColorById[look.eyes].color :: string,
 			}
 		end
 	else

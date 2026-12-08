@@ -57,9 +57,11 @@ FaceKit.MASK_FACE = "mask_face"
 FaceKit.MASK_BROWS = "mask_brows"
 FaceKit.FACE_HALF = 0.552
 
--- Decal order on the face mask (higher = over).
+-- Decal order on the face mask (higher = over): the paint, the irises in the eye colour (owner 2026-12-08), the face
+-- (its see-through irises show the iris image under it).
 FaceKit.Z_PAINT = 1
-FaceKit.Z_FACE = 2
+FaceKit.Z_IRIS = 2
+FaceKit.Z_FACE = 3
 
 -- The brow images (Data/ClassLooks.BROWS id -> image: white on transparent, tinted with the hair colour; art/face,
 -- tools/faces/make_face_art.py, uploaded through Studio MCP 2026-12-08). 0 = not uploaded: no brows drawn (the creator

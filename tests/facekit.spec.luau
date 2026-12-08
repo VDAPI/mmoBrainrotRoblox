@@ -1,7 +1,8 @@
 --!strict
 -- Owner 2026-12-08: the Blender face kit (Data/FaceKit, Data/FaceKitPieces generated from tools/faces/face_kit.json):
 -- every beard and head detail of the creator has pieces, every piece a known colour role and face anchor, the masks
--- are there, the generated list matches the export, and the face layout and brow images cover every choice.
+-- are there, the generated list matches the export, and the face layout and brow images cover every choice; every
+-- face is our own image with its iris image, in the eye colours of the creator (owner 2026-12-08).
 
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
@@ -11,6 +12,7 @@ local ClassLooks = require("../src/shared/Data/ClassLooks")
 local FaceKit = require("../src/shared/Data/FaceKit")
 local FaceKitPieces = require("../src/shared/Data/FaceKitPieces")
 local FaceParts = require("../src/shared/Data/FaceParts")
+local NpcLooks = require("../src/shared/Data/NpcLooks")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -134,6 +136,49 @@ describe("Face kit (owner 2026-12-08)", function()
 				found = found or b.id == id
 			end
 			expect(`{id} {found}`).toBe(`{id} true`)
+		end
+	end)
+
+	it("draws every face from our own art with its iris image, the irises under the face (owner 2026-12-08)", function()
+		local classic = { 144080495, 7074749, 7317606, 7131482, 8329438, 83017053, 7699086, 31117192 }
+		local seen: { [number]: string } = {}
+		for _, f in ClassLooks.FACES do
+			local image, iris = BodyLooks.blockFaces[f.id], BodyLooks.irises[f.id]
+			expect(`{f.id} {type(image) == "number" and image > 0} {type(iris) == "number" and iris > 0}`).toBe(
+				`{f.id} true true`
+			)
+			expect(`{f.id} classic {table.find(classic, image) ~= nil}`).toBe(`{f.id} classic false`)
+			for _, id in { image, iris } do
+				expect(`{f.id} {id} shared with {seen[id]}`).toBe(`{f.id} {id} shared with nil`)
+				seen[id] = f.id
+			end
+			-- the art the ids were uploaded from stays in the repo
+			local name = string.gsub(f.id, "^face_", "")
+			expect(`{f.id} {fs.isFile(`art/face/{f.id}.png`)} {fs.isFile(`art/face/iris_{name}.png`)}`).toBe(
+				`{f.id} true true`
+			)
+		end
+		for id in BodyLooks.irises do
+			expect(`{id} {ClassLooks.faceById[id] ~= nil}`).toBe(`{id} true`)
+		end
+		expect(FaceKit.Z_PAINT < FaceKit.Z_IRIS and FaceKit.Z_IRIS < FaceKit.Z_FACE).toBe(true)
+	end)
+
+	it("offers natural eye colours, brown by default, and NPCs pick theirs from them", function()
+		local seen: { [string]: boolean } = {}
+		for _, c in ClassLooks.EYE_COLORS do
+			expect(`{c.id} {string.match(c.color or "", "^#%x%x%x%x%x%x$") ~= nil} {c.cosmetic}`).toBe(
+				`{c.id} true nil`
+			)
+			expect(seen[c.id]).toBe(nil)
+			seen[c.id] = true
+		end
+		expect(#ClassLooks.EYE_COLORS >= 6).toBe(true)
+		expect(ClassLooks.DEFAULT_LOOK.eyes).toBe("ec_brown")
+		for _, list in { NpcLooks.EYES, NpcLooks.EYES_NORTH } do
+			for _, id in list do
+				expect(`{id} {seen[id] == true}`).toBe(`{id} true`)
+			end
 		end
 	end)
 

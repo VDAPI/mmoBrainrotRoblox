@@ -116,6 +116,7 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		paintColor = "pc_ochre",
 		body = fixed.body or body,
 		detail = fixed.detail or detail,
+		eyes = fixed.eyes or pick(if entry.north then NpcLooks.EYES_NORTH else NpcLooks.EYES, NpcLook.roll(id, "eyes")),
 	})
 end
 

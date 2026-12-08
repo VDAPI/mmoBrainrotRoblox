@@ -361,7 +361,7 @@ NpcLooks.npcs = table.freeze({
 	scholar_vigdis = npc("scholar", { female = true, north = true }),
 } :: { [string]: Npc })
 
--- What the id picks from (Data/ClassLooks ids): faces, hairstyles, hair colours and beards.
+-- What the id picks from (Data/ClassLooks ids): faces, hairstyles, hair colours, eye colours and beards.
 NpcLooks.FACES = { "face_calm", "face_stern", "face_young", "face_weary", "face_scarred", "face_bearded", "face_sharp" }
 NpcLooks.FACES_FEMALE = { "face_calm", "face_young", "face_freckled", "face_sharp", "face_weary" }
 -- Hair fixes 2026-10-31: Short Curls, Straight Bangs (now the shoulder-length bob) and the black Side Part (the same
@@ -373,6 +373,20 @@ NpcLooks.HAIR_COLORS =
 	{ "hc_black", "hc_dark", "hc_brown", "hc_chestnut", "hc_auburn", "hc_darkblond", "hc_blond", "hc_copper" }
 NpcLooks.HAIR_COLORS_NORTH = { "hc_blond", "hc_paleblond", "hc_darkblond", "hc_red", "hc_copper" }
 NpcLooks.HAIR_COLORS_OLD = { "hc_grey", "hc_white" }
+-- Owner 2026-12-08: the eye colours (Data/ClassLooks.EYE_COLORS), the browns twice as often; the north's the light
+-- ones.
+NpcLooks.EYES = {
+	"ec_brown",
+	"ec_brown",
+	"ec_darkbrown",
+	"ec_darkbrown",
+	"ec_amber",
+	"ec_hazel",
+	"ec_green",
+	"ec_grey",
+	"ec_blue",
+}
+NpcLooks.EYES_NORTH = { "ec_blue", "ec_blue", "ec_grey", "ec_ice", "ec_green", "ec_hazel" }
 -- owner 2026-12-07: the new beards of the creator too (the look shop's ones as well: an NPC owns nothing)
 NpcLooks.BEARDS = {
 	"beard_moustache",

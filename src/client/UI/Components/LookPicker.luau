@@ -609,13 +609,17 @@ local function LookPicker(scope: Scope, props: Props): Instance
 				tab,
 				"face",
 				(function(): { Instance }
-					local rows = { stepper(scope, 1, props, memory, lockOf, "face", ClassLooks.FACES) }
+					local rows = {
+						stepper(scope, 1, props, memory, lockOf, "face", ClassLooks.FACES),
+						-- owner 2026-12-08: the eye colour (the faces' irises, Data/BodyLooks.irises)
+						tiles(scope, 2, props, memory, lockOf, "eyes", ClassLooks.EYE_COLORS),
+					}
 					-- owner 2026-12-08: the brows are worn on the block faces once their images are in (Data/FaceKit)
 					if FaceKit.hasBrows() then
-						table.insert(rows, stepper(scope, 2, props, memory, lockOf, "brows", ClassLooks.BROWS))
+						table.insert(rows, stepper(scope, 3, props, memory, lockOf, "brows", ClassLooks.BROWS))
 					end
-					table.insert(rows, stepper(scope, 3, props, memory, lockOf, "beard", ClassLooks.BEARDS))
-					table.insert(rows, stepper(scope, 4, props, memory, lockOf, "detail", ClassLooks.DETAILS))
+					table.insert(rows, stepper(scope, 4, props, memory, lockOf, "beard", ClassLooks.BEARDS))
+					table.insert(rows, stepper(scope, 5, props, memory, lockOf, "detail", ClassLooks.DETAILS))
 					return rows
 				end)()
 			),
