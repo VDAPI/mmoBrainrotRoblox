@@ -15995,3 +15995,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 
 ## 2026-12-08: drogowskaz z Blendera
 - `Prefabs.signpost` (`SIGN_MODEL`, `SIGN_MODEL_HEIGHT`), `tools/kit/build_props.py` (`Builder.box`, `common_signpost_01`). Plik: `Downloads\do_wgrania\DO_IMPORTU_4`.
+
+## 2026-12-08: mosty z Blendera
+- `Data/Kit` (`prop:woodBridge`, `prop:stoneBridge`, `BRIDGE_DECK`), `Blueprint.beginProp` (stretch), `KitAssets` (oś rozciągania), `WorldGen/Structures`, `MeadowsGen/Water`, `tools/kit/build_props.py`. Pliki: `Downloads/do_wgrania/DO_IMPORTU_4`.

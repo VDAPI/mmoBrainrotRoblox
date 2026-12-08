@@ -208,7 +208,8 @@ function KitAssets.resolver(mapId: string): Resolver?
 			paint = if paint and material then { color = Color3.fromHex(paint.color), material = material } else nil,
 			persistent = string.sub(slot.key, 1, 9) == "landmark:" and choice.size >= Config.Kit.persistentSize,
 			stretch = stretch,
-			axis = if stretch then base.XVector else nil,
+			-- along the slot's own X: the build's, turned by a prop's frame (a bridge runs along the build's Z)
+			axis = if stretch then (base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)).XVector else nil,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
 		}

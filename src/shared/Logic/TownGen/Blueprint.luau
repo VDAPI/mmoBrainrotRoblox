@@ -292,9 +292,19 @@ end
 
 -- 2026-12-08: a kit slot for a small prop (a campfire, a barrel, a tent...): like beginKit, and it keeps the turn of
 -- the current frame (`ry`) and the prop's effect pieces (`fx`). A nested begin is ignored like beginKit's.
-function Blueprint.beginProp(self: Blueprint, key: string, x: number, y: number, z: number, s: number, lod: Lod)
+-- `stretch`: the prop's length along the current frame's X (a bridge), as beginKit's.
+function Blueprint.beginProp(
+	self: Blueprint,
+	key: string,
+	x: number,
+	y: number,
+	z: number,
+	s: number,
+	lod: Lod,
+	stretch: number?
+)
 	local nested = self.kitDepth > 0
-	self:beginKit(key, x, y, z, s, lod)
+	self:beginKit(key, x, y, z, s, lod, stretch)
 	if nested then
 		return
 	end

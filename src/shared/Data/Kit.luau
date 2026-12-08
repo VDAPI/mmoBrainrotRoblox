@@ -124,6 +124,10 @@ local ROCKS = {
 -- Slot keys of the generators (W02 inventory: docs/wyglad/SESJE-W.md "W02"). Sizes are the generators' own props at
 -- slot scale 1; the trees about a third taller, so their slimmer crowns are as wide as the old ball crowns (W02
 -- screenshots).
+-- 2026-12-08: a bridge model's deck top over its foot (the piles / the abutments under it), as built
+-- (tools/kit/build_props.py)
+Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
+
 Kit.slots = {
 	["tree:oak"] = { fit = "height", size = 17, grass = BROADLEAF, city = CITY_BROADLEAF },
 	["tree:birch"] = {
@@ -249,6 +253,10 @@ Kit.slots = {
 		default = { v("common_campfire_01", 2, 0.95, 1.05), v("common_campfire_02", 1, 0.95, 1.05) },
 	},
 	["prop:lantern"] = { fit = "height", size = 6, default = { fixed("common_lantern_01", 0) } },
+	-- 2026-12-08: bridges over streams and lava (WorldGen/Structures, MeadowsGen/Water): built 24 / 26 long along their
+	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot
+	["prop:woodBridge"] = { fit = "width", size = 24, default = { fixed("common_woodbridge_01", 0) } },
+	["prop:stoneBridge"] = { fit = "width", size = 26, default = { fixed("common_stonebridge_01", 0) } },
 	["prop:barrel"] = {
 		fit = "height",
 		size = 2.2,

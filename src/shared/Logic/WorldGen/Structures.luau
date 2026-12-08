@@ -3,6 +3,7 @@
 -- the waterfall curtain and stones along a stream. Copied from Logic/MeadowsGen (Camps, Water) and generalised to
 -- any map's terrain; the Meadows keep their own copies so their Builds stay identical. Pure.
 
+local KitData = require("../../Data/Kit")
 local Kit = require("./Kit")
 local Palette = require("../TownGen/Palette")
 local TerrainLayers = require("../TerrainLayers")
@@ -124,8 +125,17 @@ end
 
 -- Bridges --------------------------------------------------------------------------------------------------------
 
+-- 2026-12-08: the Blender bridge (Data/Kit `prop:woodBridge` / `prop:stoneBridge`): a slot in a frame turned a quarter,
+-- so its X runs along the deck (the stretch axis), with the model's foot `KitData.BRIDGE_DECK[key]` under the deck.
+local function bridgeSlot(bp: any, key: string, length: number)
+	bp:push(0, 0, 0, 0, 90, 0)
+	bp:beginProp(key, 0, -KitData.BRIDGE_DECK[key], 0, 1, "shell", length)
+	bp:pop()
+end
+
 local function stoneBridge(b: Build, span: number, width: number, waterY: number, lamp: string?)
 	local bp = b.bp
+	bridgeSlot(bp, "prop:stoneBridge", span + 6)
 	local stone = Palette.rubble[3]
 	local dressed = { c = "#5E5A55", m = "Slate" }
 	local half = span / 2
@@ -151,13 +161,15 @@ local function stoneBridge(b: Build, span: number, width: number, waterY: number
 			o(Palette.rubble[(k % 3) + 1], "detail", { col = false })
 		)
 	end
-	Kit.lantern(bp, width / 2 + 0.6, 0, -half - 2, lamp, 6)
 	bp:box(width * 0.6, 0.2, 3, 0, -1.25, half - 2, o(Kit.moss, "fine", { col = false }))
+	bp:endKit()
+	Kit.lantern(bp, width / 2 + 0.6, 0, -half - 2, lamp, 6)
 end
 
 local function woodBridge(b: Build, span: number, width: number, waterY: number)
 	local bp = b.bp
 	local half = span / 2 + 2
+	bridgeSlot(bp, "prop:woodBridge", span + 4)
 	bp:box(width, 0.6, span + 4, 0, -0.3, 0, o(Palette.greyPlanks[2], "shell", { q = true }))
 	for _, side in { -1, 1 } do
 		bp:box(0.8, 1, span + 4, side * (width / 2 - 1), -1.1, 0, o(Kit.timber, "detail", { col = false }))
@@ -183,6 +195,7 @@ local function woodBridge(b: Build, span: number, width: number, waterY: number)
 	for k = 0, math.floor((span + 4) / 1.3) do
 		bp:box(width + 0.1, 0.1, 0.22, 0, 0.02, -half + k * 1.3, o(Palette.greyPlanks[3], "fine"))
 	end
+	bp:endKit()
 end
 
 local function ford(g: Ground, b: Build, span: number)

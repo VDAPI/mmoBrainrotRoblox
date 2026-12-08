@@ -5,6 +5,7 @@
 
 local Areas = require("../../Data/Areas/meadows")
 local Kit = require("./Kit")
+local KitData = require("../../Data/Kit")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Palette = require("../TownGen/Palette")
 local TerrainLayers = require("../TerrainLayers")
@@ -16,8 +17,17 @@ local Water = {}
 type Build = Kit.Build
 
 -- Stone arch bridge along local -Z (the road), deck at y = 0 of the frame.
+-- 2026-12-08: the Blender bridge (Data/Kit `prop:woodBridge` / `prop:stoneBridge`): a slot in a frame turned a quarter,
+-- so its X runs along the deck (the stretch axis), with the model's foot `KitData.BRIDGE_DECK[key]` under the deck.
+local function bridgeSlot(bp: any, key: string, length: number)
+	bp:push(0, 0, 0, 0, 90, 0)
+	bp:beginProp(key, 0, -KitData.BRIDGE_DECK[key], 0, 1, "shell", length)
+	bp:pop()
+end
+
 local function stoneBridge(b: Build, span: number, width: number, waterY: number)
 	local bp = b.bp
+	bridgeSlot(bp, "prop:stoneBridge", span + 6)
 	local stone = Palette.rubble[2]
 	local dressed = Palette.ashlar[1]
 	local half = span / 2
@@ -47,15 +57,17 @@ local function stoneBridge(b: Build, span: number, width: number, waterY: number
 			o(Palette.rubble[(k % 3) + 1], "detail", { col = false })
 		)
 	end
-	-- lamp at one end and moss
-	Kit.lantern(bp, width / 2 + 0.6, 0, -half - 2, nil, 6)
+	-- moss, and a lamp at one end (its own slot)
 	bp:box(width * 0.6, 0.2, 3, 0, -1.25, half - 2, o(Kit.moss, "fine", { col = false }))
+	bp:endKit()
+	Kit.lantern(bp, width / 2 + 0.6, 0, -half - 2, nil, 6)
 end
 
 -- Timber bridge: plank deck on two beams, posts in the water, rails.
 local function woodBridge(b: Build, span: number, width: number, waterY: number)
 	local bp = b.bp
 	local half = span / 2 + 2
+	bridgeSlot(bp, "prop:woodBridge", span + 4)
 	bp:box(width, 0.6, span + 4, 0, -0.3, 0, o(Palette.greyPlanks[2], "shell", { q = true }))
 	for _, side in { -1, 1 } do
 		bp:box(0.8, 1, span + 4, side * (width / 2 - 1), -1.1, 0, o(Kit.timber, "detail", { col = false }))
@@ -81,6 +93,7 @@ local function woodBridge(b: Build, span: number, width: number, waterY: number)
 	for k = 0, math.floor((span + 4) / 1.3) do
 		bp:box(width + 0.1, 0.1, 0.22, 0, 0.02, -half + k * 1.3, o(Palette.greyPlanks[3], "fine"))
 	end
+	bp:endKit()
 end
 
 -- Stepping stones across a ford beside the road.

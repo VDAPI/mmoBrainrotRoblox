@@ -55,6 +55,12 @@ PALETTE = {
     'iron': (0.22, 0.22, 0.24),
     'shingle': (0.40, 0.27, 0.20),
     'shingle_ridge': (0.30, 0.20, 0.15),
+    'deck': (0.55, 0.47, 0.38),
+    'deck_dark': (0.42, 0.35, 0.28),
+    'ashlar': (0.60, 0.57, 0.52),
+    'ashlar_dark': (0.47, 0.45, 0.41),
+    'ashlar_warm': (0.58, 0.52, 0.44),
+    'mortar': (0.30, 0.28, 0.26),
 }
 KEYS = list(PALETTE)
 GRID = 8  # 8 x 8 cells
@@ -619,7 +625,172 @@ def build_common_signpost_01():
     return b.finish('common_signpost_01')
 
 
+def build_common_woodbridge_01():
+    """Timber bridge (WorldGen/Structures, MeadowsGen/Water): 24 long along X (stretched to the crossing), deck of
+    planks across on two stringers, pile bents with cross braces, a rail of posts on both sides. Deck top 7.5 over the
+    piles' foot (Data/Kit BRIDGE_DECK)."""
+    b = Builder(57)
+    rng = b.rng
+    L, D = 24.0, 7.5
+    half = L / 2
+    n = int(L / 0.92)
+    pitch = L / n
+    for i in range(n):
+        x = -half + pitch * (i + 0.5)
+        ln = 10.4 + rng.uniform(-0.3, 0.3)
+        b.box(Vector((x, rng.uniform(-0.12, 0.12), D - 0.13 + rng.uniform(-0.03, 0.02))), (pitch - 0.08, ln, 0.26),
+              rng.choice(['deck', 'deck', 'deck_dark']), rot=Matrix.Rotation(rng.uniform(-0.012, 0.012), 3, 'Z'),
+              bevel=0.04)
+    for y in (-4.4, -1.5, 1.5, 4.4):
+        b.box(Vector((0, y, D - 0.71)), (L - 0.6, 0.6, 0.9), 'post', bevel=0.05)
+    for x in (-10.4, -3.5, 3.5, 10.4):
+        b.box(Vector((x, 0, D - 1.46)), (0.7, 10.2, 0.6), 'post', bevel=0.06)
+        for y in (-4.4, 4.4):
+            b.tube([Vector((x, y, 0)), Vector((x, y, D - 1.7))], [0.46, 0.4], 'bark', segs=9, wobble=0.06,
+                   seed=rng.random() * 9)
+        for sy in (-1, 1):
+            z0, z1 = 1.6, D - 2.2
+            dy, dz = 8.8, z1 - z0
+            ang = math.atan2(dz, dy) * sy
+            b.box(Vector((x + 0.32 * sy, 0, (z0 + z1) / 2)), (0.22, math.hypot(dy, dz), 0.3), 'post',
+                  rot=Matrix.Rotation(ang, 3, 'X'), bevel=0.03)
+    for sy in (-1, 1):
+        y = sy * 5.25
+        xs = [-11.67, -8, -4, 0, 4, 8, 11.67]
+        for x in xs:
+            end = abs(x) > 11
+            w = 0.54 if end else 0.42
+            h = 3.1 if end else 2.85
+            b.box(Vector((x, y, D + h / 2 - 0.05)), (w, w, h), 'post', bevel=0.05)
+            b.box(Vector((x, y, D + h)), (w + 0.12, w + 0.12, 0.12), 'post', bevel=0.03)
+            if end:
+                b.prism(Vector((x, y, D + h + 0.06)), Vector((0, 0, 1)), 0.4, w * 0.55, 4, 'post', tip=1.0)
+        b.box(Vector((0, y, D + 2.62)), (L - 0.9, 0.34, 0.3), 'plank', bevel=0.05)
+        b.box(Vector((0, y, D + 1.35)), (L - 0.9, 0.2, 0.22), 'plank_dark', bevel=0.03)
+        b.box(Vector((0, sy * 4.95, D + 0.12)), (L - 0.6, 0.3, 0.24), 'plank_dark', bevel=0.03)
+    return b.finish('common_woodbridge_01')
+
+
+def build_common_stonebridge_01():
+    """Stone arch bridge (WorldGen/Structures, MeadowsGen/Water): 26 long along X (stretched to the crossing), 13
+    wide; a segmental arch of voussoirs, coursed ashlar on the faces, a paved deck between parapets with coping, a
+    pillar at each corner. Deck top 6 over the foot (Data/Kit BRIDGE_DECK). Boxes mostly unbevelled (triangle budget)."""
+    b = Builder(73)
+    rng = b.rng
+    L, D, W = 26.0, 6.0, 13.0
+    half = L / 2
+    top = D - 0.3
+    face = W / 2 - 0.2
+    sp, rise = 8.0, 4.2
+    r = (sp * sp + rise * rise) / (2 * rise)
+    cz = rise - r
+
+    def intra(x):
+        return cz + math.sqrt(max(r * r - x * x, 0.0)) if abs(x) < sp else 0.0
+
+    def extra(x):
+        return intra(x) + 0.95 if abs(x) < sp + 0.9 else 0.0
+
+    # the body: columns from the intrados (or the ground) to under the paving, closed on all sides
+    xs = [-half] + [-sp + 2 * sp * i / 24 for i in range(25)] + [half]
+    front, back = [], []
+    for x in xs:
+        lo = intra(x)
+        front.append((b.bm.verts.new((x, -face, lo)), b.bm.verts.new((x, -face, top))))
+        back.append((b.bm.verts.new((x, face, lo)), b.bm.verts.new((x, face, top))))
+    faces = []
+    for i in range(len(xs) - 1):
+        (fa, fA), (fb, fB) = front[i], front[i + 1]
+        (ba, bA), (bb, bB) = back[i], back[i + 1]
+        faces.append(b.bm.faces.new((fa, fb, fB, fA)))
+        faces.append(b.bm.faces.new((bb, ba, bA, bB)))
+        faces.append(b.bm.faces.new((fA, fB, bB, bA)))
+        faces.append(b.bm.faces.new((fb, fa, ba, bb)))
+    for (lo_f, hi_f), (lo_b, hi_b), flip in ((front[0], back[0], False), (front[-1], back[-1], True)):
+        q = (lo_f, hi_f, hi_b, lo_b)
+        faces.append(b.bm.faces.new(q if not flip else tuple(reversed(q))))
+    b.part(faces, 'mortar')
+    # voussoirs on both faces and under the arch
+    n = 17
+    a0 = math.asin(sp / r)
+    for k in range(n):
+        t0, t1 = -a0 + 2 * a0 * k / n, -a0 + 2 * a0 * (k + 1) / n
+        tm = (t0 + t1) / 2
+        key = k == n // 2
+        depth = 1.25 if key else 0.95
+        arc = r * (t1 - t0) - 0.07
+        c = Vector((r * math.sin(tm), 0, cz + r * math.cos(tm)))
+        out = Vector((math.sin(tm), 0, math.cos(tm)))
+        rot = Matrix.Rotation(tm, 3, 'Y')
+        col = rng.choice(['ashlar', 'ashlar_dark', 'ashlar_warm'])
+        for sy in (-1, 1):
+            b.box(c + out * (depth / 2) + Vector((0, sy * (face + 0.12), 0)), (arc, 0.5, depth), col, rot=rot,
+                  bevel=0.035)
+        b.box(c + out * 0.12 + Vector((0, 0, 0)), (arc, 2 * face - 0.6, 0.24), 'ashlar_dark', rot=rot, bevel=0.0)
+    # coursed facing stones on the spandrels and the piers
+    for sy in (-1, 1):
+        z = 0.0
+        course = 0
+        while z < top - 0.2:
+            h = min(0.72, top - z)
+            x = -half + (0.0 if course % 2 == 0 else -0.8)
+            while x < half - 0.05:
+                ln = rng.uniform(1.2, 2.0)
+                x0, x1 = max(x, -half), min(x + ln, half)
+                x = x + ln
+                if x1 - x0 < 0.35:
+                    continue
+                if any(z < extra(xx) + 0.02 for xx in (x0, (x0 + x1) / 2, x1)):
+                    continue
+                b.box(Vector(((x0 + x1) / 2, sy * (face + 0.07), z + h / 2)), (x1 - x0 - 0.08, 0.14, h - 0.08),
+                      rng.choice(['ashlar', 'ashlar', 'ashlar_dark', 'ashlar_warm']), bevel=0.0)
+            z += h
+            course += 1
+    # paving between the parapets
+    pw = 2 * (W / 2 - 0.9)
+    rows = 9
+    for j in range(rows):
+        y = -pw / 2 + pw * (j + 0.5) / rows
+        x = -half + 0.05 + (0 if j % 2 == 0 else -0.6)
+        while x < half - 0.05:
+            ln = rng.uniform(1.1, 1.7)
+            x0, x1 = max(x, -half + 0.05), min(x + ln, half - 0.05)
+            x += ln
+            if x1 - x0 < 0.3:
+                continue
+            b.box(Vector(((x0 + x1) / 2, y, D - 0.15 + rng.uniform(-0.03, 0.01))), (x1 - x0 - 0.07, pw / rows - 0.07, 0.3),
+                  rng.choice(['ashlar', 'ashlar_dark', 'stone']), bevel=0.0)
+    # parapets: a core, two courses of blocks on both sides of it, coping, corner pillars
+    for sy in (-1, 1):
+        y = sy * (W / 2 - 0.45)
+        b.box(Vector((0, y, D + 0.6)), (L - 2.4, 0.7, 1.8), 'mortar', bevel=0.0)
+        for course in range(2):
+            z0 = D - 0.3 + course * 0.75
+            x = -half + 1.2 + (0 if course == 0 else -0.6)
+            while x < half - 1.2:
+                ln = rng.uniform(1.3, 2.1)
+                x0, x1 = max(x, -half + 1.2), min(x + ln, half - 1.2)
+                x += ln
+                if x1 - x0 < 0.35:
+                    continue
+                col = rng.choice(['ashlar', 'ashlar_dark', 'ashlar_warm'])
+                b.box(Vector(((x0 + x1) / 2, y, z0 + 0.375)), (x1 - x0 - 0.08, 0.9, 0.67), col, bevel=0.0)
+        x = -half + 1.2
+        while x < half - 1.25:
+            ln = min(1.7, half - 1.2 - x)
+            b.box(Vector((x + ln / 2, y, D + 1.36)), (ln - 0.06, 1.1, 0.26), 'ashlar', bevel=0.04)
+            x += ln
+        for sx in (-1, 1):
+            px = sx * (half - 0.65)
+            b.box(Vector((px, y, D + 0.45)), (1.3, 1.3, 2.1), 'ashlar_dark', bevel=0.05)
+            b.box(Vector((px, y, D + 1.62)), (1.3, 1.45, 0.24), 'ashlar', bevel=0.04)
+            b.prism(Vector((px, y, D + 1.74)), Vector((0, 0, 1)), 0.55, 0.62, 4, 'ashlar_dark', tip=1.0)
+    return b.finish('common_stonebridge_01')
+
+
 BUILDERS = {
+    'common_woodbridge_01': build_common_woodbridge_01,
+    'common_stonebridge_01': build_common_stonebridge_01,
     'common_signpost_01': build_common_signpost_01,
     'common_stump_01': build_common_stump_01,
     'common_stump_02': build_common_stump_02,
