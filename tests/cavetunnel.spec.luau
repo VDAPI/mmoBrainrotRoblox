@@ -169,6 +169,56 @@ describe("Walk-in caves (owner 2026-12-08)", function()
 		end
 	end)
 
+	it("carves no air out of the mouth and lays a floor under all of it (Studio: a bowl before every mouth)", function()
+		local bad = {}
+		for _, t in all() do
+			local worst = nil
+			for _, b in CaveTunnel.air(t) do
+				local reach = math.ceil(b.r)
+				for dx = -reach, reach do
+					for dz = -reach, reach do
+						local d2 = dx * dx + dz * dz
+						if d2 < b.r * b.r then
+							local x, z = b.x + dx, b.z + dz
+							local bottom = b.y - math.sqrt(b.r * b.r - d2)
+							if CaveTunnel.floorOf(t, x, z) == nil then
+								local _, s = CaveTunnel.distance(t, x, z)
+								local inHall = (x - t.hall.x) ^ 2 + (z - t.hall.z) ^ 2 < (t.hall.r + 6) ^ 2
+								local ref = if inHall then t.hall.y else CaveTunnel.floorAt(t, s)
+								if bottom < ref - 0.5 and not worst then
+									worst = string.format(
+										"air below the floor at %.0f, %.0f (%.1f under)",
+										x,
+										z,
+										ref - bottom
+									)
+								end
+							end
+						end
+					end
+				end
+			end
+			if worst then
+				table.insert(bad, `{t.id}: {worst}`)
+			end
+		end
+		if #bad > 0 then
+			error(table.concat(bad, "\n"))
+		end
+	end)
+
+	it("answers the floor over the passage and the hall, nothing before the mouth", function()
+		for _, t in all() do
+			local mid = CaveTunnel.at(t, t.len / 2)
+			expect(math.abs((CaveTunnel.floorOf(t, mid.x, mid.z) or math.huge) - mid.y) < 1e-6).toBe(true)
+			expect(CaveTunnel.floorOf(t, t.hall.x, t.hall.z)).toBe(t.hall.y)
+			local bx, bz = CaveTunnel.toWorld(t.mouth.x, t.mouth.z, t.mouth.rot, 0, -2)
+			expect(CaveTunnel.floorOf(t, bx, bz)).toBe(nil)
+			local box = CaveTunnel.bounds(t)
+			expect(t.hall.x - t.hall.r >= box[1] and t.hall.x + t.hall.r <= box[3]).toBe(true)
+		end
+	end)
+
 	it("keeps rock over the passage and the hall", function()
 		local least = TunnelCover.ROOF - TunnelCover.NOISE - 1.5
 		local bad = {}

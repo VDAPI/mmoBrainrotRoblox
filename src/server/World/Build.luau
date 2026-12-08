@@ -258,8 +258,13 @@ end
 
 -- Walk-in caves (owner 2026-12-08, Logic/CaveTunnel): carves the passage and the hall of `t` into the terrain the
 -- map's height function wrote (Logic/TunnelCover raised it over them). The mouth's floor is map-relative `y0`. First a
--- lining of the wall's material, then the air, then the floor: a slab under every 4 studs of the passage (pitched on
--- the ramp) and a disc under the hall.
+-- lining of the wall's material, then the air, then the floor. Studio 2026-12-08: Fill* calls fill whole cells and
+-- Roblox draws a filled column's surface half a cell over its fill (Logic/TerrainLayers.LIFT), so slabs left every
+-- floor 2-4 studs over its line (the portals and the steps stood in it): the floor is written cell by cell, like the
+-- map's own ground.
+local TUNNEL_VOXEL = 4
+local TUNNEL_LIFT = TUNNEL_VOXEL / 2
+
 function Build.tunnel(ctx: Context, t: CaveTunnel.Tunnel, y0: number)
 	local wall = (Enum.Material :: any)[t.spec.wall] or Enum.Material.Rock
 	local floor = (Enum.Material :: any)[t.spec.floor] or Enum.Material.Ground
@@ -272,18 +277,36 @@ function Build.tunnel(ctx: Context, t: CaveTunnel.Tunnel, y0: number)
 	for _, b in CaveTunnel.air(t) do
 		terrain:FillBall(at(b.x, b.y, b.z), b.r, Enum.Material.Air)
 	end
-	-- the threshold: open up to the passage's height from just before the mouth
+	-- the threshold: open from a stud over the ground (no cell of the ground's own is cleared) up to the passage's
+	-- height, from just before the mouth
 	local m = t.mouth
-	local front = CFrame.new(at(m.x, t.h / 2, m.z)) * CFrame.Angles(0, math.rad(m.rot), 0)
-	terrain:FillBlock(front * CFrame.new(0, 0, 3), Vector3.new(t.w, t.h, 12), Enum.Material.Air)
-	for _, slab in CaveTunnel.floors(t) do
-		local cf = CFrame.new(at(slab.x, slab.y, slab.z))
-			* CFrame.Angles(0, math.rad(slab.yaw), 0)
-			* CFrame.Angles(math.rad(-slab.pitch), 0, 0)
-		terrain:FillBlock(cf * CFrame.new(0, -3, 0), Vector3.new(slab.w, 6, slab.len), floor)
+	local front = CFrame.new(at(m.x, (1 + t.h) / 2, m.z)) * CFrame.Angles(0, math.rad(m.rot), 0)
+	terrain:FillBlock(front * CFrame.new(0, 0, 3), Vector3.new(t.w, t.h - 1, 12), Enum.Material.Air)
+	-- the floor: every cell under CaveTunnel.floorOf filled up to LIFT under it, unless something solid fills it more
+	local box = CaveTunnel.bounds(t)
+	local region = Region3.new(at(box[1], -t.down - 3 * TUNNEL_VOXEL, box[2]), at(box[3], TUNNEL_VOXEL, box[4]))
+		:ExpandToGrid(TUNNEL_VOXEL)
+	local mats, occ = terrain:ReadVoxels(region, TUNNEL_VOXEL)
+	local size = mats.Size
+	local min = region.CFrame.Position - region.Size / 2
+	for i = 1, size.X do
+		local x = min.X + TUNNEL_VOXEL * (i - 0.5) - ctx.origin.X
+		for k = 1, size.Z do
+			local z = min.Z + TUNNEL_VOXEL * (k - 0.5) - ctx.origin.Z
+			local f = CaveTunnel.floorOf(t, x, z)
+			if f then
+				local top = ctx.origin.Y + y0 + f - TUNNEL_LIFT
+				for j = 1, size.Y do
+					local solid = math.clamp((top - (min.Y + TUNNEL_VOXEL * (j - 1))) / TUNNEL_VOXEL, 0, 1)
+					if solid > 0 and (mats[i][j][k] == Enum.Material.Air or occ[i][j][k] < solid) then
+						mats[i][j][k] = floor
+						occ[i][j][k] = solid
+					end
+				end
+			end
+		end
 	end
-	local hall = t.hall
-	terrain:FillCylinder(CFrame.new(at(hall.x, hall.y - 3, hall.z)), 6, hall.r + 2, floor)
+	terrain:WriteVoxels(region, TUNNEL_VOXEL, mats, occ)
 end
 
 -- Gameplay markers ---------------------------------------------------------------------------------

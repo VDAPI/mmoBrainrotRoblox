@@ -29,6 +29,8 @@ CaveTunnel.HALL_SHELL = 5
 CaveTunnel.FRONT = 4
 -- How far into the hall (along the passage's last direction, past the hall's centre) the portal stands.
 CaveTunnel.PORTAL_IN = 0.2
+-- The floor (World/Build.tunnel) reaches this far past the passage's walls and the hall's edge: under all its air.
+CaveTunnel.FLOOR_PAD = 3
 
 export type Point = {
 	x: number, -- on the map
@@ -41,15 +43,6 @@ export type Point = {
 }
 
 export type Ball = { x: number, y: number, z: number, r: number }
-export type Slab = {
-	x: number, -- centre on the map
-	z: number,
-	y: number, -- top, relative to the mouth's floor (at the centre)
-	yaw: number, -- degrees, the Build convention (rot)
-	pitch: number, -- degrees, + rising along the slab's direction
-	len: number,
-	w: number,
-}
 
 export type Tunnel = {
 	id: string, -- the cave portal (Data/Portals)
@@ -252,17 +245,22 @@ function CaveTunnel.covers(t: Tunnel, x: number, z: number, pad: number): boolea
 end
 
 -- Balls of air of the passage and the hall (y relative to the mouth's floor): along the passage a low row (the
--- floor's width) and a high one (the rounded roof) every 3 studs, in the hall a dome and a wide low ball.
+-- floor's width) and a high one (the rounded roof) every 3 studs, in the hall a dome and a wide low ball. Studio
+-- 2026-12-08: a ball near the mouth bulged out over the threshold and left a bowl 6 studs deep before every cave, so
+-- no ball reaches out of the mouth (its radius at most its distance in; World/Build.tunnel opens the threshold).
 function CaveTunnel.air(t: Tunnel): { Ball }
 	local out: { Ball } = {}
 	local r = t.w / 2 + 1
 	local s = 0
 	while s <= t.len + 1e-6 do
 		local p = CaveTunnel.at(t, s)
-		table.insert(out, { x = p.x, y = p.y + 3, z = p.z, r = r })
-		local high = p.y + t.h - r
-		if high > p.y + 4 then
-			table.insert(out, { x = p.x, y = high, z = p.z, r = r })
+		local rr = math.min(r, s)
+		if rr >= 2 then
+			table.insert(out, { x = p.x, y = p.y + 3, z = p.z, r = rr })
+			local high = p.y + t.h - r
+			if high > p.y + 4 then
+				table.insert(out, { x = p.x, y = high, z = p.z, r = rr })
+			end
 		end
 		s += 3
 	end
@@ -288,27 +286,39 @@ function CaveTunnel.shell(t: Tunnel): { Ball }
 	return out
 end
 
--- Floor slabs (top at the floor, y relative to the mouth's floor) every 4 studs of the passage, the ramp pitched.
-function CaveTunnel.floors(t: Tunnel): { Slab }
-	local out: { Slab } = {}
-	local s = 0
-	while s < t.len - 1e-6 do
-		local ds = math.min(4, t.len - s)
-		local a, b = CaveTunnel.at(t, s), CaveTunnel.at(t, s + ds)
-		local mx, mz = (a.x + b.x) / 2, (a.z + b.z) / 2
-		local yaw = math.deg(math.atan2(b.x - a.x, b.z - a.z))
-		table.insert(out, {
-			x = mx,
-			z = mz,
-			y = (a.y + b.y) / 2,
-			yaw = yaw,
-			pitch = math.deg(math.atan2(b.y - a.y, ds)),
-			len = ds + 1.5,
-			w = t.w + 6,
-		})
-		s += ds
+-- The floor (relative to the mouth's floor) at a map point of the passage or the hall, nil elsewhere and before the
+-- mouth: World/Build.tunnel writes it into the terrain cell by cell. Under built steps it is the ramp's line.
+function CaveTunnel.floorOf(t: Tunnel, x: number, z: number): number?
+	local hall = t.hall
+	local pad = CaveTunnel.FLOOR_PAD
+	if (x - hall.x) ^ 2 + (z - hall.z) ^ 2 <= (hall.r + pad) ^ 2 then
+		return hall.y
 	end
-	return out
+	local m = t.mouth
+	local r = math.rad(m.rot)
+	-- local z in the mouth's frame (the inverse of toWorld)
+	if math.sin(r) * (x - m.x) + math.cos(r) * (z - m.z) < 0 then
+		return nil
+	end
+	local d, s = CaveTunnel.distance(t, x, z)
+	if d > t.w / 2 + pad then
+		return nil
+	end
+	return CaveTunnel.floorAt(t, s)
+end
+
+-- The map box { x0, z0, x1, z1 } of the passage and the hall, wide enough for every point floorOf answers.
+function CaveTunnel.bounds(t: Tunnel): { number }
+	local pad = CaveTunnel.FLOOR_PAD
+	local hall = t.hall
+	local x0, z0 = hall.x - hall.r - pad, hall.z - hall.r - pad
+	local x1, z1 = hall.x + hall.r + pad, hall.z + hall.r + pad
+	local side = t.w / 2 + pad
+	for _, p in t.path do
+		x0, z0 = math.min(x0, p.x - side), math.min(z0, p.z - side)
+		x1, z1 = math.max(x1, p.x + side), math.max(z1, p.z + side)
+	end
+	return { x0, z0, x1, z1 }
 end
 
 -- Steps of a built way down (`stairs`): { s, y } of each step's front edge and its top, `rise` studs apart.

@@ -550,8 +550,9 @@ map({
 	-- S45: the shaped forest builds in the background; server budget: ~930 big trees (2 parts each), buildings
 	-- ~350, portals / cave entrances / signposts ~300 (tests/duskwood.spec: generator shell + 300 <= maxParts).
 	-- Studio review 2026-10-21: 3126 parts with the W02 kit models, a warning only: raised with ~10% headroom.
+	-- Studio 2026-12-08: 3722 with the reshaped edge, the Blender props and the cave passages (65): ~10% again.
 	buildLate = true,
-	maxParts = 3450,
+	maxParts = 4100,
 	worldMap = { x = 0.58, y = 0.38 },
 	links = { "meadows", "city", "duskwood_den", "duskwood_barrow", "duskwood_cave", "ashen" },
 })
