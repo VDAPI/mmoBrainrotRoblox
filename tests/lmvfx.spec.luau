@@ -136,6 +136,7 @@ describe("Hunter and Mage lm pieces (W30)", function()
 				local entry = SkillVfx[skill.id]
 				expect({ skill.id, entry ~= nil }).toEqual({ skill.id, true })
 				if entry then
+					-- owner 2026-12-08: a skill signature (sg pieces, tests/sgvfx.spec) is a piece of its own too
 					expect({ skill.id, #usesOf(entry) > 0 or entry.sg == true }).toEqual({ skill.id, true })
 				end
 			end
