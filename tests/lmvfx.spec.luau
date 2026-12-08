@@ -136,7 +136,7 @@ describe("Hunter and Mage lm pieces (W30)", function()
 				local entry = SkillVfx[skill.id]
 				expect({ skill.id, entry ~= nil }).toEqual({ skill.id, true })
 				if entry then
-					expect({ skill.id, #usesOf(entry) > 0 }).toEqual({ skill.id, true })
+					expect({ skill.id, #usesOf(entry) > 0 or entry.sg == true }).toEqual({ skill.id, true })
 				end
 			end
 		end

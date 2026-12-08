@@ -101,6 +101,12 @@ for name, spec in require("../src/shared/Data/LmVfxPieces") do
 		VFX_PIECES[name] = true
 	end
 end
+-- owner 2026-12-08: the sg signature pieces of every class (Data/SgVfxPieces, tests/sgvfx.spec)
+for name, spec in require("../src/shared/Data/SgVfxPieces") do
+	if spec.phase == "impact" then
+		VFX_PIECES[name] = true
+	end
+end
 
 local BEHAVIOURS: { [string]: boolean } = require("./BreakpointKeys")
 
