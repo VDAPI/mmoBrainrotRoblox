@@ -17,6 +17,8 @@
 --   disc      a glowing ground image (magic circle, rune, ring) that grows, turns and fades
 --   flash     a short PointLight within the device's light budget
 -- Paths: helix (round a moving centre), arc (a lob from a to b), line. Points of a model: hand, tip, root, feet, head.
+-- In the skill window's preview (a ViewportFrame draws no particles, beams or trails) every layer falls back to one
+-- soft shape of plain parts (`preview`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -212,9 +214,111 @@ local function giveBack(holder: BasePart, e: ParticleEmitter, after: number)
 	end)
 end
 
+-- Skill window preview (Pool.inViewport): a ViewportFrame draws no particles, beams or trails, so there every layer
+-- becomes one soft shape of plain pooled parts (what the old pieces drew), enough to read the skill's colour, place and
+-- size. Textures lit like the scene stay plastic, the glowing ones are neon.
+local LIT = { smoke = true, dust = true, debris = true, leaf = true, feather = true } :: { [string]: boolean }
+
+local function preview(): boolean
+	return Pool.inViewport()
+end
+SgKit.preview = preview
+
+local function firstSize(o: EmitOpts): number
+	local seq = o.sizeSeq
+	if seq then
+		local most = 0
+		for _, k in seq.Keypoints do
+			most = math.max(most, k.Value)
+		end
+		return most
+	end
+	local size = o.size
+	return if size then math.max(size[1] or 0, size[2] or 0) else 0.6
+end
+
+local function blob(at: Vector3, key: string, color: Color3, size: number, grow: number, seconds: number): BasePart
+	local lit = LIT[key] == true
+	local p = Pool.part(
+		"Ball",
+		color,
+		Vector3.one * size,
+		if lit then Enum.Material.SmoothPlastic else Enum.Material.Neon,
+		if lit then 0.45 else 0.25
+	)
+	p.CFrame = CFrame.new(at)
+	tween(p, seconds, { Size = Vector3.one * size * grow, Transparency = 1 })
+	Pool.later(p, seconds + 0.05)
+	return p
+end
+
+local function previewSpray(at: Point, key: string, color: Color3, o: EmitOpts)
+	local frame = frameOf(at, o.dir)
+	local _, lifeMax = pair(o.life, 0.4, 0.8)
+	local _, speedMax = pair(o.speed, 2, 6)
+	local size = math.clamp(firstSize(o) * 1.4, 0.3, 6)
+	local seconds = math.clamp(lifeMax, 0.15, 0.7)
+	-- a directed spray shows where it goes: the blob sits a little along its way
+	local ahead = if o.dir then frame.LookVector * math.min(speedMax * seconds * 0.3, 4) else Vector3.zero
+	blob(frame.Position + ahead, key, color, size, 1.8, seconds)
+end
+
+local function previewDisc(at: Vector3, color: Color3, from: number, to: number, seconds: number, alpha: number)
+	local d0 = math.max(0.2, from * 2)
+	local p = Pool.part("Cylinder", color, Vector3.new(0.12, d0, d0), Enum.Material.Neon, alpha)
+	p.CFrame = CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2)
+	local d1 = math.max(0.2, to * 2)
+	tween(p, seconds, { Size = Vector3.new(0.12, d1, d1), Transparency = 1 })
+	Pool.later(p, seconds + 0.05)
+end
+
+-- A part following `follow` for `seconds` (a stream or a gathering in the preview).
+local function previewFollower(follow: Follow, key: string, color: Color3, size: number, seconds: number): () -> ()
+	local first = follow()
+	if not first then
+		return function() end
+	end
+	local lit = LIT[key] == true
+	local p = Pool.part(
+		"Ball",
+		color,
+		Vector3.one * size,
+		if lit then Enum.Material.SmoothPlastic else Enum.Material.Neon,
+		if lit then 0.5 else 0.3
+	)
+	p.CFrame = first
+	local started = Clock.now()
+	local done = false
+	local function stop()
+		if done then
+			return
+		end
+		done = true
+		tween(p, 0.15, { Transparency = 1 })
+		Pool.later(p, 0.2)
+	end
+	animate(function(now: number): boolean
+		if done then
+			return true
+		end
+		local frame = follow()
+		if not frame or now - started >= seconds then
+			stop()
+			return true
+		end
+		p.CFrame = frame
+		return false
+	end, stop)
+	return stop
+end
+
 -- One burst of `n` particles (before the level scaling) of texture `key` at `at`.
 function SgKit.spray(at: Point, key: string, color: Color3, n: number, opts: EmitOpts?)
 	local o: EmitOpts = opts or {}
+	if preview() then
+		previewSpray(at, key, color, o)
+		return
+	end
 	local holder, e = take(key)
 	if not holder or not e then
 		return
@@ -263,6 +367,12 @@ function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: n
 	o.spread = o.spread or 6
 	o.speed = o.speed or { speed * 0.85, speed * 1.1 }
 	o.drag = o.drag or 3
+	if preview() then
+		local _, lifeMax = pair(o.life, 0.4, 0.8)
+		local reach = math.clamp(speed * lifeMax / (1 + (o.drag or 3) * lifeMax * 0.5), 1, 30)
+		previewDisc(at, color, reach * 0.2, reach, math.clamp(lifeMax, 0.2, 0.8), if LIT[key] then 0.55 else 0.35)
+		return
+	end
 	SgKit.spray(CFrame.new(at), key, color, n, o)
 end
 
@@ -277,6 +387,9 @@ function SgKit.stream(
 	opts: EmitOpts?
 ): () -> ()
 	local o: EmitOpts = opts or {}
+	if preview() then
+		return previewFollower(follow, key, color, math.clamp(firstSize(o) * 1.6, 0.3, 3), seconds)
+	end
 	local holder, e = take(key)
 	local stopped = false
 	if not holder or not e then
@@ -390,9 +503,12 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 	if not start then
 		return
 	end
-	local carrier = Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
+	local inPreview = preview()
+	local carrier = if inPreview
+		then Pool.part("Ball", color, Vector3.one * math.clamp((o.width or 0.6) * 0.7, 0.3, 2), Enum.Material.Neon, 0.2)
+		else Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
 	carrier.CFrame = CFrame.new(start)
-	local trail = if o.simple and SgKit.low() then nil else trailOn(carrier, color, o)
+	local trail = if inPreview or (o.simple and SgKit.low()) then nil else trailOn(carrier, color, o)
 	local stopEmit: (() -> ())? = nil
 	local last = start
 	if o.emit then
@@ -458,6 +574,15 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local o: BeamOpts = opts or {}
 	local length = (b - a).Magnitude
 	if length < 0.05 then
+		return nil
+	end
+	if preview() then
+		local w = math.clamp((o.width or 1) * 0.3, 0.1, 1.5)
+		local p = Pool.part("Block", color, Vector3.new(w, w, length), Enum.Material.Neon, 0.3)
+		p.CFrame = CFrame.lookAt((a + b) / 2, b)
+		local seconds = o.seconds or 0.4
+		tween(p, seconds, { Transparency = 1 })
+		Pool.later(p, seconds + 0.05)
 		return nil
 	end
 	local holder = Pool.holder("beam", key)
@@ -639,6 +764,12 @@ export type DiscOpts = {
 -- A glowing ground image of `key` (magicCircle, runeCleric, ring, dustRing, swirl, rays, hitStar...) of `radius`.
 function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opts: DiscOpts?): () -> ()
 	local o: DiscOpts = opts or {}
+	if preview() then
+		local seconds = o.seconds or 1
+		local p = if o.onGround == false then at else kit.ground(at) + Vector3.new(0, o.lift or kit.SURFACE_LIFT, 0)
+		previewDisc(p, color, radius * (o.from or 1), radius, math.min(seconds, 1.5), 0.55)
+		return function() end
+	end
 	local base = if o.onGround == false then at else kit.ground(at)
 	local lift = o.lift or kit.SURFACE_LIFT
 	local size = radius * 2
@@ -687,7 +818,7 @@ end
 
 -- A short light at `at` (an invisible anchor; nothing past the light budget or on low quality).
 function SgKit.flash(at: Vector3, color: Color3, range: number, brightness: number, seconds: number)
-	if SgKit.low() then
+	if SgKit.low() or preview() then
 		return
 	end
 	local anchor = Pool.part("Block", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
