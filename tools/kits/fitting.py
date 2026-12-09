@@ -8,6 +8,7 @@ rendered with Cycles from the front, three-quarter, side and back.
                                  [--outfit outfit_cleric_dawn] [--poses idle,walk,run,reach] [--res 360]
                                  [--only fur_wolf,...]  (only the pieces whose names start so: kit_parts' groups)
                                  [--close]  (cameras on the upper body)
+                                 [--onesided]  (back faces transparent, as Roblox draws them: shows inverted faces)
         -> DIR/<kit>__<outfit>.png (one row per pose) and DIR/<kit>__report.txt (pieces sunk into the body or
            floating off their part, panels the legs pass through in each pose)
 
@@ -112,9 +113,33 @@ POSES = {
 
 CLOSE = False  # --close: cameras on the upper body
 STANDIN = None  # --standin: stand-in boxes for a kit's own pieces (its tunic, a quiver)
+ONE_SIDED = False  # --onesided: materials drawn from the front only, as in Roblox
 
 # Config.Cloth (keep in step with src/shared/Config.luau)
 CLOTH = dict(pitch=0.32, runSpeed=22, front=0.35, margin=0.02, maxSwing=0.5)
+
+
+def one_sided():
+    """Draws every material from the front only, as Roblox draws a mesh: a face listed the wrong way round turns
+    transparent (and the inside behind it shows, dark), which a two-sided Cycles render hides."""
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or mat.get("one_sided"):
+            continue
+        nt = mat.node_tree
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if out is None or not out.inputs["Surface"].links:
+            continue
+        link = out.inputs["Surface"].links[0]
+        src = link.from_socket
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.remove(link)
+        nt.links.new(geo.outputs["Backfacing"], mix.inputs["Fac"])
+        nt.links.new(src, mix.inputs[1])
+        nt.links.new(clear.outputs["BSDF"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+        mat["one_sided"] = True
 
 
 def rb2bl(v):
@@ -624,6 +649,8 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
             sc.camera = c
             path = os.path.join(out_dir, f"_{c.name}.png")
             sc.render.filepath = path
+            if ONE_SIDED:
+                one_sided()
             bpy.ops.render.render(write_still=True)
             tiles.append(Image.open(path).convert("RGB"))
             os.remove(path)
@@ -654,6 +681,10 @@ if __name__ == "__main__":
     while i < len(args):
         if args[i] == "--close":
             opts["--close"] = "1"
+            i += 1
+            continue
+        if args[i] == "--onesided":
+            ONE_SIDED = True
             i += 1
             continue
         opts[args[i]] = args[i + 1]

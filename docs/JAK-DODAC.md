@@ -479,7 +479,8 @@
   w `CLERIC_SKIRT` / `MAGE_SKIRT`) wypełnia środek, a `lining` zakrywa otwarte końce rur; podgląd w chodzie i biegu
   ze zrekonstruowanymi rurami nóg jak przy futrach (`--poses idle,walk,run`).
   Strona ścian (2026-12-09): Roblox rysuje siatkę tylko z jednej strony, tej, po której rogi ściany idą przeciwnie
-  do wskazówek zegara; podgląd z Cycles pokazuje obie strony, więc odwróconej ściany na nim nie widać. Rury
+  do wskazówek zegara; podgląd z Cycles pokazuje obie strony, więc odwróconą ścianę widać dopiero z `--onesided`
+  (`fitting.py`, `hair_preview.py`: tył ściany przezroczysty jak w Roblox). Rury
   `hg.loft` / `fk.loft_up` / `tube_along`, czapki włosów i `patch` patrzą już na zewnątrz; powłokę, której strona
   zależy od kolejności rzędów, oddaj przez `hg.outward(m)`. Eksport zestawu twarzy i części strojów odmawia, gdy
   któraś zamknięta część patrzy do środka (`hg.inward_parts`).

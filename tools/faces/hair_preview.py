@@ -4,6 +4,7 @@ shoulders, from the front, three quarters, the side and the back (Cycles, denois
     python tools/faces/hair_preview.py --out <dir> [--face <composite face PNG>] [--hair <hex>] [--skin <hex>]
                                        hair_short hair_long ...
 
+--onesided draws the back faces transparent, as Roblox does (a face listed the wrong way round shows).
 <dir>/<group>.png per hairstyle (four views side by side). The face PNG is laid over the skin on the face mask as the
 game does (make one with the iris already under the face).
 """
@@ -20,6 +21,32 @@ sys.path.insert(0, HERE)
 import face_blend as fb  # noqa: E402
 import face_kit  # noqa: E402
 import headgeo as hg  # noqa: E402
+
+
+def one_sided():
+    """Draws every material from the front only, as Roblox draws a mesh: a face listed the wrong way round turns
+    transparent (and the inside behind it shows, dark), which a two-sided Cycles render hides."""
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or mat.get("one_sided"):
+            continue
+        nt = mat.node_tree
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if out is None or not out.inputs["Surface"].links:
+            continue
+        link = out.inputs["Surface"].links[0]
+        src = link.from_socket
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.remove(link)
+        nt.links.new(geo.outputs["Backfacing"], mix.inputs["Fac"])
+        nt.links.new(src, mix.inputs[1])
+        nt.links.new(clear.outputs["BSDF"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+        mat["one_sided"] = True
+
+
+ONE_SIDED = False
 
 
 def srgb_to_linear(c):
@@ -149,6 +176,8 @@ def render(out_dir, groups, face_png=None, hair_hex="#5A3A24", skin_hex="#D6A57C
             sc.camera = cam
             path = os.path.join(out_dir, f"_{group}_{vname}.png")
             sc.render.filepath = path
+            if ONE_SIDED:
+                one_sided()
             bpy.ops.render.render(write_still=True)
             tiles.append(Image.open(path).convert("RGB"))
             os.remove(path)
@@ -185,6 +214,9 @@ if __name__ == "__main__":
             i += 1
         elif a == "--close":
             close = True
+            i += 1
+        elif a == "--onesided":
+            ONE_SIDED = True
             i += 1
         else:
             groups.append(a)
