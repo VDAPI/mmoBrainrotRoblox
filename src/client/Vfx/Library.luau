@@ -1012,6 +1012,8 @@ export type ProjectileOpts = {
 	flame: boolean?, -- W03: a fire projectile sheds flames (the "fire" texture) behind its core
 }
 
+local HAIRLINE_TRAIL = 1.2 -- studs: a trailStreak trail narrower than this is drawn with trailSoft
+
 -- Flies from `from` to the target model (homing on its centre) or a point; calls onArrive at the end.
 function Library.projectile(
 	from: Vector3,
@@ -1040,7 +1042,13 @@ function Library.projectile(
 		trail.Lifetime = if shape == "arrow" then 0.14 else 0.25
 		trail.Transparency = NumberSequence.new(0.2, 1)
 		trail.WidthScale = NumberSequence.new(1, 0)
-		Textures.trail(trail, o.trail or "trailSoft") -- S112; S115: the skill's own streak (SkillVfx tex.projectile)
+		-- S112; S115: the skill's own streak (SkillVfx tex.projectile). (Studio review 2026-12-09, round 4: trailStreak is
+		-- a few hairlines on a clear image, so an arrow's streak under HAIRLINE_TRAIL studs wide was not seen: soft)
+		local key = o.trail or "trailSoft"
+		if key == "trailStreak" and 0.5 * size < HAIRLINE_TRAIL then
+			key = "trailSoft"
+		end
+		Textures.trail(trail, key)
 		trail.Parent = p
 		Clock.track(trail)
 		if shape ~= "arrow" and shape ~= "snare" then

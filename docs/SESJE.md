@@ -16207,3 +16207,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   (`softBand`, pasma po poszarpanej ścieżce, wygięcie zamiast drugiej wiązki), `VfxController` bez wspólnego pioruna
   dla `lightningBurst` z podpisem. Pliki: `Vfx/SgKit`, `Vfx/Library`, `Vfx/Juice` (komentarz),
   `Controllers/VfxController`.
+- Łowca (najmniej cząsteczek z klas): smuga strzały widoczna (`Library.projectile`, `HAIRLINE_TRAIL`), Ciężki Bełt
+  z pękającym pierścieniem uderzenia i pęknięciami ziemi (`sghHeavyThud`), Odskok z pierścieniem wiatru i liśćmi przy
+  lądowaniu (`sghLeapLand`), Znak Łowcy z czerwonymi iskrami (`sghMarkFlash`); `Data/SgVfxHunter` koszty.

@@ -30,7 +30,7 @@ local list: { [string]: Spec } = {
 	-- Disengage
 	sghLeapKick = spec("core", "impact", c(4, 0, 0, 0)), -- leaves and dust bursting where the leap starts
 	sghLeapArc = spec("body", "impact", c(1, 0, 0, 0)), -- wind and leaf ribbons along the backflip
-	sghLeapLand = spec("trail", "impact", c(2, 0, 0, 0)), -- a dust ring where it lands
+	sghLeapLand = spec("trail", "impact", c(2, 0, 0, 1)), -- a dust ring and a ring of wind where it lands
 	-- Arrow Rain
 	sghRainLoose = spec("body", "release", c(2, 0, 0, 0)), -- streaks shot up into the sky
 	sghRainBite = spec("core", "impact", c(2, 0, 0, 0)), -- glints where every wave's arrows bite
@@ -87,7 +87,7 @@ local list: { [string]: Spec } = {
 	sghFalconLift = spec("core", "impact", c(4, 0, 0, 0)), -- a gust ring and feathers as the bird leaves
 	sghFalconWake = spec("trail", "impact", c(1, 0, 0, 0)), -- wind spiralling up after it, feathers drifting
 	-- Hunter's Mark
-	sghMarkFlash = spec("core", "impact", c(3, 0, 1, 0)), -- a red flash on the prey
+	sghMarkFlash = spec("core", "impact", c(4, 0, 1, 0)), -- a red flash on the prey, glints thrown out
 	sghMarkReticle = spec("body", "impact", c(1, 0, 0, 2)), -- a closing ring over the rune, a star over the head
 	sghMarkMotes = spec("trail", "impact", c(1, 0, 0, 0)), -- red motes sinking round it
 	-- The Drive
@@ -106,7 +106,7 @@ local list: { [string]: Spec } = {
 	-- Heavy Bolt
 	sghHeavyBrace = spec("body", "cast", c(2, 0, 0, 0)), -- dust at the braced feet, iron glints
 	sghHeavyRecoil = spec("body", "release", c(2, 0, 0, 0)), -- a smoky recoil, a dark heavy streak
-	sghHeavyThud = spec("core", "impact", c(4, 0, 1, 0)), -- a dull heavy star, a dust shock ring
+	sghHeavyThud = spec("core", "impact", c(5, 0, 1, 1)), -- a dull heavy star, a dust shock ring, a snapping ring, cracks
 	sghHeavyDebris = spec("trail", "impact", c(2, 0, 0, 1)), -- rock debris, a dust crater
 	-- Net Shot
 	sghNetThunk = spec("body", "release", c(1, 0, 0, 0)), -- a thunk, a puff, the net's arc

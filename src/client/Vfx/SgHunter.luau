@@ -487,8 +487,10 @@ pieces.sghLeapLand = function(ctx: Ctx)
 	local land: Vector3 = to
 	SgKit.after(0.45, function()
 		local g = SgKit.ground(land)
-		SgKit.dustRing(g, 2, DUST, 12, ctx.simple)
-		leaves(g + Vector3.new(0, 0.5, 0), 8, 5, ctx.simple, { spread = 60 })
+		SgKit.dustRing(g, 2, DUST, 16, ctx.simple)
+		leaves(g + Vector3.new(0, 0.5, 0), 14, 6, ctx.simple, { spread = 60 })
+		-- a ring of wind running out from the landing (the leap's own wind settling)
+		SgKit.disc(g, "ring", 2.6, WIND:Lerp(LEAF, 0.35), { seconds = 0.45, from = 0.2, grow = 0.7, alpha = 0.3 })
 	end)
 end
 
@@ -1718,6 +1720,17 @@ pieces.sghMarkFlash = function(ctx: Ctx)
 	end
 	SgKit.core(at, ctx.color, 2.6, 0.2, ctx.simple)
 	star(at, "star", WHITE:Lerp(ctx.color, 0.4), 3, 0.14, ctx.simple)
+	-- red glints thrown out round the prey as the mark takes
+	SgKit.spray(at, "spark", ctx.color:Lerp(WHITE, 0.25), 14, {
+		shape = "sphere",
+		area = Vector3.new(1.2, 1.2, 1.2),
+		speed = { 6, 12 },
+		life = { 0.2, 0.35 },
+		size = { 0.25, 0 },
+		parallel = true,
+		drag = 4,
+		simple = ctx.simple,
+	})
 	light(ctx, at, ctx.color, 10, 2.5, 0.15)
 end
 
@@ -2090,6 +2103,25 @@ pieces.sghHeavyThud = function(ctx: Ctx)
 		simple = ctx.simple,
 	})
 	light(ctx, at, warm, 12, 3, 0.15)
+	-- (owner 2026-12-08, "few particles": the heaviest Hunter shot hits like a ram) a dull shock ring snapping out round
+	-- the hit and the ground cracked under it
+	if not ctx.simple then
+		SgKit.spray(at, "ring", DUST:Lerp(warm, 0.4), 1, {
+			exact = true,
+			speed = { 0, 0 },
+			life = { 0.28, 0.3 },
+			sizeSeq = NumberSequence.new({ kp(0, 1), kp(1, 9) }),
+			alphaSeq = NumberSequence.new({ kp(0, 0.2), kp(1, 1) }),
+			emission = 0.4,
+		})
+	end
+	SgKit.disc(
+		SgKit.ground(at),
+		"cracks",
+		2.2,
+		BARK:Lerp(IRON, 0.2),
+		{ seconds = 1.4, from = 0.5, grow = 0.08, alpha = 0.15 }
+	)
 end
 
 pieces.sghHeavyDebris = function(ctx: Ctx)
