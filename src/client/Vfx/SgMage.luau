@@ -1928,14 +1928,15 @@ pieces.sgmFrostNova = function(ctx: Ctx)
 	local s, color = ctx.simple, ctx.color
 	local r = math.clamp(ctx.radius, 4, 16)
 	local g = ground(at)
+	-- (Studio sweep 2026-12-09: the frost star and the running ring were nearly white; now they are ice)
 	SgKit.disc(
 		g,
 		"hitStar",
 		r * 0.95,
-		MIST:Lerp(color, 0.25),
-		{ seconds = 1.8, from = 0.05, grow = 0.18, alpha = 0.15 }
+		color:Lerp(ICE_DEEP, 0.3),
+		{ seconds = 1.8, from = 0.05, grow = 0.18, alpha = 0.12 }
 	)
-	SgKit.disc(g, "ring", r, ICE_WHITE, { seconds = 0.55, from = 0.1, grow = 0.6, alpha = 0.1 })
+	SgKit.disc(g, "ring", r, color:Lerp(ICE_WHITE, 0.25), { seconds = 0.55, from = 0.1, grow = 0.6, alpha = 0.1 })
 	SgKit.ring(g + Vector3.new(0, 0.4, 0), "iceShard", color, 36, r * 2.4, {
 		colorSeq = iceSeq(color),
 		life = { 0.35, 0.5 },
@@ -3696,6 +3697,8 @@ pieces.sgmArcaneTorrent = function(ctx: Ctx)
 		})
 	end
 	stars(b, ARC_PALE, 8, 6, 0.5, s, { colorSeq = arcSeq(), life = { 0.3, 0.5 } })
+	-- the weapon's tip burns where the torrent leaves it, brighter every tick
+	glowAt(a, color:Lerp(ARC_PALE, 0.4), math.min(2.6, 1.2 + 0.2 * n), seconds, s)
 end
 
 -- ELEMENT-ADAPTIVE ---------------------------------------------------------------------------------------------------

@@ -520,6 +520,9 @@ pieces.sgwBladeWhirlCore = function(ctx: Ctx)
 	light(ctx, chest, STEEL, 14, 4, 0.25)
 end
 
+-- Studio sweep 2026-12-09 ("the arc is weak and small"): every wave the blades sweep a full ring of steel round the
+-- body at their own reach and height (two sweeps, half a turn apart), the whirl's wind winds up round the body in
+-- spirals over a spinning swirl on the ground, and sparks fly off the blades' edge.
 pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	local at = ctx.at or SgKit.point(ctx.caster, "chest")
 	if not at then
@@ -532,21 +535,46 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 		return SgKit.point(caster, "chest") or fallback
 	end
 	local start = ctx.wave * 1.3
-	for k = 0, 2 do
+	local reach = math.clamp(r * 0.8, 3.2, 7)
+	for k = 0, 1 do
+		local h = if k == 0 then -0.6 else 0.25
 		SgKit.ribbon(
-			SgKit.helix(centre, r * 0.35, r * 0.62, -1.4 + 0.3 * k, 0.4 + 0.6 * k, 1.1, start + k * math.pi * 2 / 3),
-			0.26,
+			SgKit.helix(centre, reach * (0.8 + 0.2 * k), reach, h, h + 0.25, 1.05, start + k * math.pi),
+			0.24,
 			STEEL,
 			{
-				width = 0.9,
-				life = 0.22,
+				width = if k == 0 then 1.7 else 0.9,
+				life = 0.3,
 				key = "trailStreak",
 				to = ctx.color,
 				simple = ctx.simple,
 			}
 		)
 	end
-	SgKit.disc(at, "swirl", r * 0.75, STEEL, { seconds = 0.5, spin = 9, from = 0.6, alpha = 0.4 })
+	if not ctx.simple then
+		for k = 0, 2 do
+			SgKit.ribbon(
+				SgKit.helix(
+					centre,
+					r * 0.3,
+					r * 0.55,
+					-1.8 + 0.4 * k,
+					1.2 + 0.5 * k,
+					1.1,
+					start + 0.5 + k * math.pi * 2 / 3
+				),
+				0.3,
+				STEEL,
+				{
+					width = 0.6,
+					life = 0.22,
+					key = "trailStreak",
+					to = ctx.color,
+				}
+			)
+		end
+	end
+	SgKit.disc(at, "swirl", math.max(3, r * 0.85), STEEL, { seconds = 0.55, spin = 9, from = 0.6, alpha = 0.3 })
 end
 
 pieces.sgwBladeWhirlDust = function(ctx: Ctx)
@@ -556,10 +584,11 @@ pieces.sgwBladeWhirlDust = function(ctx: Ctx)
 	end
 	local r = ctx.radius
 	SgKit.dustRing(at, r * 0.6, DUST, 18, ctx.simple)
-	ring(ctx, at + UP * 0.8, "spark", SPARK, 18, r * 2.4, {
-		spread = 14,
+	-- sparks fly off the blades' edge at their height, skidding out over the ground
+	ring(ctx, at + UP * 1.6, "spark", SPARK, 28, r * 2.6, {
+		spread = 12,
 		life = { 0.2, 0.4 },
-		size = { 0.3, 0 },
+		size = { 0.35, 0 },
 		parallel = true,
 		squash = -0.6,
 		accel = Vector3.new(0, -30, 0),

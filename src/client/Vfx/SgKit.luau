@@ -800,7 +800,7 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 		local s = size * (from + (1 - from) * (1 - (1 - g) * (1 - g)))
 		h.Size = Vector3.new(s, 0.05, s)
 		local p = if o.follow then o.follow() or base else base
-		h.CFrame = frameAt(if o.follow then kit.ground(p) else p, spin * t)
+		h.CFrame = frameAt(if o.follow and o.onGround ~= false then kit.ground(p) else p, spin * t)
 		local fadeAt = seconds * 0.7
 		local a = if t < fadeIn
 			then 1 - (1 - alpha) * (t / fadeIn)

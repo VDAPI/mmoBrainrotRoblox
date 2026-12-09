@@ -534,9 +534,13 @@ end
 
 -- Heal: green motes gather in the left hand, then two soft spirals of motes rise round the ally with a halo at its feet.
 pieces.sgcHealCast = function(ctx: Ctx)
-	handGather(ctx, "glow", ctx.color, 2, 34, 0.3)
+	handGather(ctx, "glow", ctx.color, 2.4, 40, 0.35)
+	runeUnder(ctx, "runeCleric", 1.8, ctx.color:Lerp(WHITE, 0.3), 0.9)
 end
 
+-- Heal (Studio sweep 2026-12-09: "very subtle"): a column of soft light stands over the healed body, a rune turns
+-- under its feet with a ring running out of it, spirals of motes wind up round it, sparks rise from the feet and a
+-- halo settles over the head. Everything follows the body (a healed ally keeps running).
 pieces.sgcHeal = function(ctx: Ctx)
 	local at = ctx.at
 	if not at then
@@ -544,39 +548,95 @@ pieces.sgcHeal = function(ctx: Ctx)
 	end
 	local model = ctx.target
 	local centre = centreOr(model, at)
+	local s = ctx.simple
 	local soft = ctx.color:Lerp(WHITE, 0.25)
+	local pale = ctx.color:Lerp(WHITE, 0.6)
 	local phase = rng:NextNumber(0, math.pi * 2)
-	for i = 0, 1 do
-		SgKit.ribbon(SgKit.helix(centre, 1.7, 0.7, -2.6, 3.2, 1.6, phase + i * math.pi), 0.9, soft, {
-			width = 0.35,
-			life = 0.55,
+	local spirals = if s then 2 else 3
+	for i = 0, spirals - 1 do
+		SgKit.ribbon(SgKit.helix(centre, 1.9, 0.6, -2.6, 3.4, 1.5, phase + i * math.pi * 2 / spirals), 1, soft, {
+			width = 0.45,
+			life = 0.6,
 			ease = Enum.EasingStyle.Sine,
-			simple = ctx.simple,
+			simple = s,
 			emit = "glow",
-			rate = 40,
+			rate = 45,
 			emitOpts = {
 				speed = { 0.3, 1.2 },
 				life = { 0.5, 0.9 },
-				sizeSeq = ns(0, 0.45, 1, 0),
-				alphaSeq = ns(0, 0.3, 1, 1),
+				sizeSeq = ns(0, 0.55, 1, 0),
+				alphaSeq = ns(0, 0.25, 1, 1),
 				accel = Vector3.new(0, 3, 0),
-				simple = ctx.simple,
+				simple = s,
 			},
 		})
 	end
+	local fallback = SgKit.ground(at)
+	local function feetAt(): Vector3?
+		if model then
+			return SgKit.point(model, "feet")
+		end
+		return fallback
+	end
 	local function feet(): CFrame?
-		local p = if model then SgKit.point(model, "feet") else SgKit.ground(at)
+		local p = feetAt()
 		return if p then CFrame.new(p + Vector3.new(0, 0.2, 0)) else nil
 	end
-	SgKit.stream(feet, "spark", soft, 30, 0.8, {
-		area = Vector3.new(2.6, 0.2, 2.6),
-		speed = { 3, 6 },
+	SgKit.stream(feet, "spark", soft, 36, 0.9, {
+		area = Vector3.new(2.8, 0.2, 2.8),
+		speed = { 3, 6.5 },
 		spread = 8,
 		life = { 0.6, 1 },
-		size = { 0.25, 0 },
-		simple = ctx.simple,
+		size = { 0.3, 0 },
+		simple = s,
 	})
-	SgKit.disc(at, "ring", 2.4, soft, { seconds = 0.9, from = 0.3, grow = 0.6, alpha = 0.25 })
+	-- the column of light, from the feet to over the head
+	local function column(): (Vector3?, Vector3?)
+		local p = feetAt()
+		if not p then
+			return nil, nil
+		end
+		local head = if model then SgKit.point(model, "head") else nil
+		return p, (head or p + Vector3.new(0, 5, 0)) + Vector3.new(0, 2.2, 0)
+	end
+	local a, b = column()
+	if a and b then
+		SgKit.beam(a, b, "beamHoly", pale, {
+			width = 3.4,
+			width1 = 2,
+			seconds = 1,
+			hold = 0.45,
+			alpha = 0.3,
+			speed = 2.5,
+			follow = column,
+		})
+	end
+	local g = feetAt() or fallback
+	SgKit.disc(g, "runeCleric", 2.3, soft, {
+		seconds = 1.2,
+		from = 0.5,
+		grow = 0.4,
+		alpha = 0.2,
+		spin = 0.7,
+		follow = feetAt,
+	})
+	SgKit.disc(g, "ring", 3.2, soft, { seconds = 0.9, from = 0.3, grow = 0.7, alpha = 0.25 })
+	-- the halo settles over the head
+	local function haloAt(): Vector3?
+		local head = if model then SgKit.point(model, "head") else nil
+		return if head then head + Vector3.new(0, 1.15, 0) else nil
+	end
+	local halo = haloAt()
+	if halo and not s then
+		SgKit.disc(halo, "ring", 0.85, pale, {
+			seconds = 1.1,
+			from = 1.7,
+			grow = 0.35,
+			alpha = 0.1,
+			onGround = false,
+			follow = haloAt,
+		})
+	end
 end
 
 -- Radiance: rays gather on the weapon, then a sunburst runs out over the ground: radial streaks and a ground star.

@@ -30,7 +30,7 @@ local list: { [string]: Spec } = {
 	sgcLightDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust of light rolling out, glitter
 	-- casts (the gathering)
 	sgcHolyStrikeCast = spec("body", "cast", c(2, 0, 0, 0)),
-	sgcHealCast = spec("body", "cast", c(2, 0, 0, 0)),
+	sgcHealCast = spec("body", "cast", c(2, 0, 0, 1)), -- light gathering on the hand, a small rune under the feet
 	sgcRadianceCast = spec("body", "cast", c(2, 0, 0, 1)),
 	sgcCircleOfLightCast = spec("body", "cast", c(1, 0, 0, 1)),
 	sgcShieldOfFaithCast = spec("body", "cast", c(2, 0, 0, 0)),
@@ -57,7 +57,7 @@ local list: { [string]: Spec } = {
 	sgcLightRayShot = spec("body", "release", c(4, 0, 0, 0)), -- the travelling ray, its sparkles, a muzzle spray
 	-- bodies (the shape of each skill)
 	sgcHolyStrike = spec("body", "impact", c(3, 2, 0, 0)), -- blade of light, crescent of stars, sparks, shock ring
-	sgcHeal = spec("body", "impact", c(3, 0, 0, 1)), -- two spirals of motes, a stream from the feet, a halo
+	sgcHeal = spec("body", "impact", c(5, 1, 0, 3)), -- a column of light, rune and ring underfoot, spirals, a halo
 	sgcRadiance = spec("body", "impact", c(2, 0, 0, 1)), -- radial streaks, the ground sunburst, glitter
 	sgcCircleOfLight = spec("body", "impact", c(2, 0, 0, 2)), -- two orbiting rings of rising motes, ring and rune
 	sgcShieldOfFaith = spec("body", "impact", c(2, 0, 0, 0)), -- three wrapping ribbons, a shell of twinkles, a ring

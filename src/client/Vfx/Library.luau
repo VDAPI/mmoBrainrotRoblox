@@ -312,6 +312,18 @@ local function centre(model: Model): Vector3
 	return if root then root.Position else model:GetPivot().Position
 end
 
+-- The rig a part belongs to (a model with a Humanoid among its ancestors), nil for the world.
+local function bodyOf(part: Instance): Model?
+	local node = part.Parent
+	while node and node ~= workspace do
+		if node:IsA("Model") and node:FindFirstChildOfClass("Humanoid") then
+			return node
+		end
+		node = node.Parent
+	end
+	return nil
+end
+
 -- The ground under a point: the world only (no effect, character or monster).
 local function groundHit(at: Vector3): RaycastResult?
 	local params = RaycastParams.new()
@@ -328,7 +340,18 @@ local function groundHit(at: Vector3): RaycastResult?
 	end
 	params.FilterDescendantsInstances = exclude
 	params.IgnoreWater = false
-	return workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -14, 0), params)
+	-- Studio sweep 2026-12-09: a body that is no player's and no monster's (AnimLab's actor and dummy, a mannequin, an
+	-- NPC) is no ground either: the ray goes on through it (a heal's ring sat on the actor's head)
+	for _ = 1, 3 do
+		local hit = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -14, 0), params)
+		local body = if hit then bodyOf(hit.Instance) else nil
+		if not body then
+			return hit
+		end
+		table.insert(exclude, body)
+		params.FilterDescendantsInstances = exclude
+	end
+	return nil
 end
 
 -- Ground height under a point (the point itself when nothing is found).

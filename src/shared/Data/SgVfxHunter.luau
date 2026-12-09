@@ -100,7 +100,7 @@ local list: { [string]: Spec } = {
 	sghPinBind = spec("trail", "impact", c(1, 0, 0, 1)), -- a binding ring tightening, leaves pressed flat
 	-- Wind Step
 	sghWindPush = spec("core", "impact", c(3, 0, 0, 0)), -- a push-off throwing a ring of wind
-	sghWindGust = spec("body", "impact", c(0, 0, 0, 0)), -- gust ribbons sweeping round the hunter
+	sghWindGust = spec("body", "impact", c(0, 0, 0, 1)), -- gust ribbons round the hunter, wind rushing past, a whirl underfoot
 	sghWindTrail = spec("trail", "impact", c(2, 0, 0, 0)), -- wind motes and leaves after the feet
 	-- Heavy Bolt
 	sghHeavyBrace = spec("body", "cast", c(2, 0, 0, 0)), -- dust at the braced feet, iron glints

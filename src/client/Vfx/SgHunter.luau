@@ -1882,19 +1882,49 @@ pieces.sghWindGust = function(ctx: Ctx)
 		return
 	end
 	local centre = SgKit.centreOf(caster)
+	local tone = ctx.color:Lerp(WIND, 0.4)
 	for i = 1, if ctx.simple then 1 else 3 do
-		SgKit.ribbon(
-			SgKit.helix(centre, 2.6, 1.4, -1.8 + i * 0.6, -0.6 + i * 0.6, 0.8, i * 2.1),
-			0.5,
-			ctx.color:Lerp(WIND, 0.4),
-			{
-				width = 0.45,
-				life = 0.35,
+		SgKit.ribbon(SgKit.helix(centre, 2.6, 1.4, -1.8 + i * 0.6, -0.6 + i * 0.6, 0.8, i * 2.1), 0.5, tone, {
+			width = 0.45,
+			life = 0.35,
+			key = "trailStreak",
+			ease = Enum.EasingStyle.Quad,
+			simple = ctx.simple,
+		})
+	end
+	-- Studio sweep 2026-12-09 (too faint): streaks of wind rush past the body from ahead to behind (the speed the step
+	-- gives) and a whirl of wind turns under the feet
+	local here = centre()
+	if not here then
+		return
+	end
+	local look = SgKit.facing(caster)
+	local side = look:Cross(UP)
+	local lines = if ctx.simple then 2 else 4
+	for i = 1, lines do
+		local offset = side * (if i % 2 == 1 then 1.3 else -1.3) + UP * (-1 + (i - 1) * 0.7)
+		SgKit.after((i - 1) * 0.05, function()
+			local from = here + offset + look * 4
+			SgKit.ribbon(SgKit.line(from, from - look * 9), 0.22, tone, {
+				width = 0.3,
+				life = 0.25,
 				key = "trailStreak",
-				ease = Enum.EasingStyle.Quad,
 				simple = ctx.simple,
-			}
-		)
+			})
+		end)
+	end
+	local feet = SgKit.point(caster, "feet")
+	if feet then
+		SgKit.disc(feet, "swirl", 2.4, tone, {
+			seconds = 0.7,
+			from = 0.5,
+			grow = 0.5,
+			alpha = 0.35,
+			spin = -8,
+			follow = function(): Vector3?
+				return SgKit.point(caster, "feet")
+			end,
+		})
 	end
 end
 

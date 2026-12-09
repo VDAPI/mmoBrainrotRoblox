@@ -941,7 +941,7 @@ local SkillVfx: { [string]: Entry } = {
 		sound = "",
 		castFx = { "sgcHealCast" },
 		impact = { "sgcBloom", "sgcHeal", "sgcMotes" },
-		size = 0.6,
+		size = 0.8,
 		sg = true,
 	}),
 	renew = e({

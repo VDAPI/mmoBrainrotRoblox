@@ -209,6 +209,15 @@ local function findModel(entityId: string?): Model?
 	return nil
 end
 
+-- Studio sweep 2026-12-09: Preview hands its models over as they are (AnimLab's actor and dummy have no EntityId, the
+-- skills window's copy neither), so a preview's target skill, chain and beam land on the model they would hit.
+local function modelOf(v: any): Model?
+	if typeof(v) == "Instance" then
+		return if v:IsA("Model") and v.Parent then v else nil
+	end
+	return findModel(if type(v) == "string" then v else nil)
+end
+
 local centre = Library.centre
 
 -- S80: the tip of a model's weapon (VaelthornTip, EquipmentService), else half a stud above its centre.
@@ -1208,7 +1217,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 		return
 	end
 	local color = colorOf(skill, entry, data.el)
-	local target = findModel(data.t)
+	local target = modelOf(data.t)
 	local at = impactPoint(data, caster, target)
 	local simple = simpleAt(at, caster)
 	if not Pool.take() then
@@ -1225,17 +1234,20 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 			-- S115: the ray flows to the target in the entry's texture; a small core on the target every tick, sparkles
 			-- there and sparks at the tip
 			local key = if entry.tex then entry.tex.beam else nil
-			Library.beam(
-				tip,
-				centre(target),
-				color,
-				BEAM_WIDTH + BEAM_WIDTH_STEP * (n - 1),
-				interval + 0.05,
-				if key then { key = key } else nil
-			)
-			Library.impactFlash(centre(target), entry.flash or 1, color, { simple = simple })
-			Library.sparkle(target, color, simple)
-			Library.sparks(tip, color, { simple = simple, key = entry.sparks, count = 4 })
+			-- 2026-12-09: a signed beam draws its own ray, core and sparkles (sgmArcaneTorrent), not the shared stack
+			if not entry.sg then
+				Library.beam(
+					tip,
+					centre(target),
+					color,
+					BEAM_WIDTH + BEAM_WIDTH_STEP * (n - 1),
+					interval + 0.05,
+					if key then { key = key } else nil
+				)
+				Library.impactFlash(centre(target), entry.flash or 1, color, { simple = simple })
+				Library.sparkle(target, color, simple)
+				Library.sparks(tip, color, { simple = simple, key = entry.sparks, count = 4 })
+			end
 			-- W30: the entry's lm pieces every tick (the helix winding along the ray from the tip)
 			for _, name in entry.impact do
 				if LmPieces.pieces[name] then
@@ -1323,10 +1335,15 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 		local path = data.path
 		if type(path) == "table" then
 			for i = 1, #path - 1 do
-				local a, b = findModel(path[i]), findModel(path[i + 1])
+				-- (the first link leaves the caster: a preview's actor has no EntityId to find it by)
+				local a = if i == 1 and caster then caster else modelOf(path[i])
+				local b = modelOf(path[i + 1])
 				if a and b then
 					Clock.after((i - 1) * 0.06, function()
-						Library.lightning(centre(a), centre(b), color, 0.3, simple)
+						-- 2026-12-09: a signed chain's bolts are its own pieces (sgmChainLink), not the plain neon one
+						if not entry.sg then
+							Library.lightning(centre(a), centre(b), color, 0.3, simple)
+						end
 						-- S115: the entry's pieces (core and trail) on every target of the chain
 						for _, name in entry.impact do
 							piece(name, skill, entry, data, color, a, b, simple)
@@ -1845,7 +1862,27 @@ function VfxController.PreviewHits(skillId: string): number?
 	return previewDef(skill).hits
 end
 
-function VfxController.Preview(model: Model, skillId: string)
+-- Studio sweep 2026-12-09: `target` (AnimLab's dummy, or the look standing in its place) is what the preview's blow
+-- lands on: a target skill, a debuff, a projectile, a chain, a beam and a blow at a point hit it as they hit a monster
+-- in the world, and the skill's own pieces on the hit body play. Without one (the skills window) a chain leaps through
+-- points in front and the rest lands where it always did. Self skills play on the model itself.
+local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops: number, simple: boolean)
+	local flat = Vector3.new(forward.X, 0, forward.Z)
+	local ahead = if flat.Magnitude > 0.01 then flat.Unit else Vector3.zAxis
+	local right = ahead:Cross(Vector3.yAxis)
+	local at = from
+	for i = 1, hops do
+		local side = if i % 2 == 1 then 1 else -1
+		local nextAt = at + ahead * 5 + right * side * 3.5
+		local a, b = at, nextAt
+		Clock.after(i * CHAIN_STEP * 2, function()
+			SgKit.bolt(a, b, color, { width = 0.9, seconds = 0.2, simple = simple })
+		end)
+		at = nextAt
+	end
+end
+
+function VfxController.Preview(model: Model, skillId: string, target: Model?)
 	local skill = SkillData.get(skillId)
 	if not skill or skill.type == "passive" then
 		return
@@ -1853,21 +1890,38 @@ function VfxController.Preview(model: Model, skillId: string)
 	local entity = model:GetAttribute("EntityId")
 	local id = if type(entity) == "string" then entity else nil
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local front = if root then root.Position + root.CFrame.LookVector * math.min(skill.range or 10, 12) else nil
+	local ahead = if root then root.Position + root.CFrame.LookVector * math.min(skill.range or 10, 12) else nil
+	local aim: Model? = if target and target.Parent and target ~= model then target else nil
+	local aimRoot = if aim then aim:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+	local front = if aimRoot then aimRoot.Position elseif aim then centre(aim) else ahead
 	local def = previewDef(skill)
 	local loopUntil = previewLoop(skill, def)
 	local motion = SkillMotions.get(skillId)
-	-- S80: a beam loops its motion for 2 s with three rays from the weapon's tip to a point 10 studs ahead
+	local hit = if motion then motion.hit or 0 else 0
+	-- S80: a beam loops its motion for 2 s with three rays from the weapon's tip to a point 10 studs ahead; on a target
+	-- (2026-12-09) its ticks play as the server's do, with the skill's own pieces
 	if skill.type == "beam" then
 		onCast({ s = skillId, c = id, d = loopUntil }, skill, model)
 		local entry = SkillVfx[skill.id]
+		if aim then
+			local interval = skill.interval or 0.5
+			local ticks = math.max(1, math.floor((loopUntil or PREVIEW_BEAM_SECONDS) / interval))
+			for n = 1, ticks do
+				Clock.after((n - 1) * interval + hit, function()
+					if aim.Parent and model.Parent then
+						onImpact({ s = skillId, c = id, t = aim, n = n }, skill, model)
+					end
+				end)
+			end
+			return
+		end
 		local color = colorOf(skill, entry, nil)
 		for i = 1, 3 do
-			Clock.after((i - 1) * 0.5 + (if motion then motion.hit or 0 else 0), function()
+			Clock.after((i - 1) * 0.5 + hit, function()
 				local base = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if base then
-					local ahead = base.Position + base.CFrame.LookVector * 10
-					Library.beam(weaponTip(model), ahead, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
+					local point = base.Position + base.CFrame.LookVector * 10
+					Library.beam(weaponTip(model), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
 				end
 			end)
 		end
@@ -1892,6 +1946,23 @@ function VfxController.Preview(model: Model, skillId: string)
 			{ s = skillId, c = id, r = def.radius, a = def.angle, l = def.length, w = def.width }
 		if skill.type == "projectile" then
 			data.p = front -- S115: the shot flies from the hand to the point in front (AnimLab, skills window)
+			data.t = aim
+		elseif skill.type == "target" or skill.type == "debuff" then
+			data.t = aim
+		elseif skill.type == "chain" then
+			local entry = SkillVfx[skill.id]
+			local color = colorOf(skill, entry, nil)
+			local simple = simpleAt(front or centre(model), model)
+			local look = if root then root.CFrame.LookVector else model:GetPivot().LookVector
+			if aim then
+				data.path = { id or "", aim } :: { any }
+				onImpact(data, skill, model)
+				previewHops(centre(aim), look, color, 2, simple)
+			else
+				local from = if root then root.Position else centre(model)
+				previewHops(from, look, color, 3, simple)
+			end
+			return
 		elseif skill.type == "circleTarget" or skill.type == "trap" or skill.type == "healZone" then
 			data.p = front
 			data.d = def.delay
@@ -1908,23 +1979,33 @@ function VfxController.Preview(model: Model, skillId: string)
 			data.cf = if root then root.CFrame else nil
 		elseif skill.type == "circleSelf" or skill.type == "groupHeal" or skill.type == "groupBuff" then
 			data.p = if root then root.Position else nil
-		elseif skill.type == "blink" or skill.type == "charge" then
+		elseif skill.type == "blink" then
+			data.from = if root then root.Position else nil
+			data.p = ahead
+		elseif skill.type == "charge" then
 			data.from = if root then root.Position else nil
 			data.p = front
-		elseif skill.type == "buff" or skill.type == "shield" or skill.type == "hot" or skill.type == "channel" then
-			data.t = id
+		elseif
+			skill.type == "buff"
+			or skill.type == "shield"
+			or skill.type == "hot"
+			or skill.type == "channel"
+			or skill.type == "heal"
+			or skill.type == "resurrect"
+		then
+			data.t = id or model
 			data.d = 2
 		elseif skill.type == "guard" then
-			data.t = id
+			data.t = id or model
 			data.from = if root then root.Position else nil
-			data.p = front
+			data.p = ahead
 			data.d = 2
 		elseif skill.type == "shout" then
 			data.p = if root then root.Position else nil
 			data.r = def.hitRadius or def.radius
 			data.d = 2
 		elseif skill.type == "banner" then
-			data.p = front -- no object: the preview never plants one
+			data.p = ahead -- no object: the preview never plants one
 			data.r = def.radius
 		elseif skill.type == "companion" then
 			data.t = id -- S77: the falcon circles over the model for a while

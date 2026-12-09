@@ -2063,7 +2063,8 @@ local function play(command: Command)
 			giveWeapon(a, weaponType, classColor(if skill then skill.class else myClass()))
 			actorWeapon = weaponType
 		end
-		Vfx.Preview(a, id)
+		-- (2026-12-09: on the dummy, as a monster in the world takes it: target skills, chains, beams, debuffs)
+		Vfx.Preview(a, id, dummy)
 		-- the same loopUntil the preview's motion plays with (beam, channel, castTime); S115: and the variant the
 		-- actor plays (its weapon's family, the previewed rank's waves)
 		lastKeys = MotionKeys.skill(id, Vfx.PreviewLoopUntil(id), {

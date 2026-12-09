@@ -16170,3 +16170,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `arc` jako `SgKit.bolt`; pociski `bolt` / `shard` jako kule; `Textures.plainParticle` z domyślną iskrą; `sgvfx.spec`
   liczy też `extras`. Skrypt przeglądu w Studio (wszystkie 105 umiejętności po kolei w AnimLab, ostrzeżenia, szczyt
   puli, wycieki): `/mnt/project-files/wyglad/umiejetnosci-2026-12-09/STUDIO-SWEEP.luau` (poza repo).
+- Po przeglądzie w Studio (105/105 bez błędów i wycieków, szczyt puli daleko od limitów): `Preview` z celem (AnimLab:
+  manekin; łańcuch, wiązka, ciosy w cel, znaki, pociski), `Library.groundHit` przez ciała spoza graczy i potworów,
+  łańcuch / wiązka z podpisem bez wspólnego stosu, mocniejsze Leczenie (`sgcHeal`: słup światła, runa, 3 spirale,
+  aureola; `SgKit.disc` z `follow` i `onGround = false`), Wir Ostrzy (`sgwBladeWhirlTornado`: dwa pełne zamachy na
+  zasięgu ostrzy), Lodowa Nova w kolorze lodu, Krok Wiatru (smugi wiatru, wir pod stopami), świecący czubek broni
+  w Strumieniu Arkanów.

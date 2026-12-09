@@ -31,7 +31,7 @@ local list: { [string]: Spec } = {
 	-- BladeWhirl
 	sgwBladeWhirlCast = spec("body", "cast", c(1, 0, 0, 0)), -- two steel streaks winding in round the body, dust lifting at the feet
 	sgwBladeWhirlCore = spec("core", "impact", c(3, 0, 1, 0)), -- a shell of steel glints round the body, a core, a light (first wave)
-	sgwBladeWhirlTornado = spec("body", "impact", c(0, 0, 0, 1)), -- three blade ribbons spiralling up round the body, a spinning swirl on the ground (every wave)
+	sgwBladeWhirlTornado = spec("body", "impact", c(0, 0, 0, 1)), -- two full sweeps of steel at the blades' reach, wind spiralling up, a spinning swirl on the ground (every wave)
 	sgwBladeWhirlDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust thrown outward in a ring, sparks skidding out (every wave)
 	-- Taunt
 	sgwTauntCast = spec("body", "cast", c(2, 0, 0, 0)), -- red sparks converging on the chest over a pulsing red glow
