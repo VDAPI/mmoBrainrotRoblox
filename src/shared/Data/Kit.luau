@@ -252,7 +252,10 @@ Kit.slots = {
 		size = 4.7,
 		default = { v("common_campfire_01", 2, 0.95, 1.05), v("common_campfire_02", 1, 0.95, 1.05) },
 	},
-	["prop:lantern"] = { fit = "height", size = 6, default = { fixed("common_lantern_01", 0) } },
+	-- 2026-12-08 (Studio Play, the Meadows' road lanterns): the imported common_lantern_01 has its arm and lamp to its
+	-- -X (the spec, docs/wyglad/BLENDER-MAPA.md, says +X), so the lamp hung away from the road and 1.7 studs from its
+	-- light: turned half round, it matches Kit.lantern (post at x, lamp, light and anchor at x + 1.1)
+	["prop:lantern"] = { fit = "height", size = 6, default = { fixed("common_lantern_01", 180) } },
 	-- 2026-12-08: bridges over streams and lava (WorldGen/Structures, MeadowsGen/Water): built 24 / 26 long along their
 	-- X (the deck with its ends), stretched to the crossing; the deck top BRIDGE_DECK over the model's foot
 	["prop:woodBridge"] = { fit = "width", size = 24, default = { fixed("common_woodbridge_01", 0) } },

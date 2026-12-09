@@ -13,7 +13,7 @@ Kolizję zostawiają niewidzialne klocki. Model nie potrzebuje kolizji ani skryp
 | Nazwa | Gdzie | Fit | Rozmiar generatora | Kierunek i kształt |
 |---|---|---|---|---|
 | `common_campfire_01`, `_02` | ogniska w obozach (wszystkie regiony) | szerokość | krąg kamieni Ø 4,7 | losowy obrót; kamienie w kręgu, polana w środku |
-| `common_lantern_01` | latarnie na słupie (obozy, wieże) | wysokość | słup 6 | słup w środku, ramię do **+X** z latarnią na końcu (ok. 1,5 od słupa przy wysokości 6) |
+| `common_lantern_01` | latarnie na słupie (obozy, wieże, drogi Łąk) | wysokość | słup 6 | słup w środku, ramię do **+X** z latarnią na końcu (ok. 1,5 od słupa przy wysokości 6); wgrany model ma ramię do −X, gniazdo `prop:lantern` obraca go o 180° (2026-12-08) |
 | `common_barrel_01`, `_02` | beczki (wieś, obozy, kopalnie, kuźnia) | wysokość | 2,2 (średnica ok. 1,9) | losowy obrót, stoi pionowo |
 | `common_crate_01`, `_02` | skrzynie (wieś, Popieliska, Mroczna Puszcza) | wysokość | sześcian, bok 1 (skala z boku skrzyni) | losowy obrót |
 | `common_tent_01` | namioty obozu bandytów (Łąki) | wysokość | kalenica 4,75, długość 8,6, szerokość ok. 7 | kalenica wzdłuż **X**, wejście z boku ±X; linki z kołkami do ±6,5 na X |

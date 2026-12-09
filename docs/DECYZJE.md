@@ -6288,6 +6288,9 @@
 - **2026-12-08 (noc)** Krawędź uskoku z wodą (`TerrainLayers.voxels`, wszystkie mapy): gdy sąsiednia kolumna (grunt
   albo woda) leży ponad komórkę niżej niż woda, komórki wody nad nią dostają grunt uskoku (próg), bo woksele wody nie
   spływają i wisiały nad uskokiem jak ściana. `voxelWater` mówi to samo (stopa wodospadu, łowiska).
+- **2026-12-08 (noc, Studio Play)** Wgrana latarnia z Blendera `common_lantern_01` ma ramię i lampę do −X (specyfikacja
+  `docs/wyglad/BLENDER-MAPA.md`: +X), więc lampa wisiała od drogi, 1,7 studa od swojego światła. Gniazdo `prop:lantern`
+  obraca model o 180° (wszystkie latarnie z `Kit.lantern`: drogi, obozy, domy, kamieniołom).
 
 - Zwierzaki (właściciel 2026-12-08, POPRAWKI1 #13: „towarzysze są w połowie pod ziemią, niech chodzą w twoim obrębie”): zwierzak z Blendera stoi na najniższym punkcie modelu (łapy), a nie na środku pierwszej siatki (`CosmeticLook.blenderPet`: `PivotOffset` w dół do łap). Każdy klient stawia zwierzaka na ziemi promieniem w dół (tylko kolidujące części i teren), z lekkim przechyłem na zboczu. Gdy właściciel idzie, zwierzak biegnie za nim; gdy stoi, zwierzak spaceruje po pierścieniu 2,8–7 studów wokół niego, przystaje 1,4–4,2 s i patrzy na właściciela albo w bok (`Logic/PetWander`). Ruch tylko na klientach, serwer nic nie liczy.
 - Zestawy umiejętności (właściciel 2026-12-08, POPRAWKI1 #4: „kiedy się chce, a nie tylko przy wejściu do lochu albo w mieście”): przełączanie wszędzie, także w lochu; zostaje tylko blokada w walce, po śmierci i 5 s odstępu. Zwrot rang i reset dalej w mieście albo przy bramie.
