@@ -7,6 +7,7 @@
 -- (Screens, already under Roblox's top bar): on a phone the title and subtitle are smaller and the slot cards keep
 -- "Graj" and "Usuń" on the screen (before, a fixed 150 px header pushed them under its bottom edge).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -64,6 +65,14 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 	end
 	local loading = scope:Computed(function(use): boolean
 		return use(phase) ~= "select" or use(autoPick)
+	end)
+
+	-- owner 2026-12-09 ("menu ładowania jakieś dodaj, a nie tak"): while the list loads the game's loading screen
+	-- (ReplicatedFirst/Loading: backdrop, bar, tips) covers this one; it watches the player's VaelUiReady attribute
+	scope:Observer(loading):onBind(function()
+		if Fusion.peek(phase) ~= "playing" then
+			Players.LocalPlayer:SetAttribute("VaelUiReady", not Fusion.peek(loading))
+		end
 	end)
 
 	-- The server answers within seconds; if it never does (server failed to start), say so instead of

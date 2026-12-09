@@ -454,8 +454,9 @@ function ScreenController.Start()
 	local function apply()
 		local now = Fusion.peek(phase)
 		show(if now == "playing" then "hud" else "select")
-		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the list or the world is up
-		if now == "select" or now == "playing" then
+		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the world is up; on the select
+		-- screen CharacterSelect says when its list is in (not while it still loads or auto-picks)
+		if now == "playing" then
 			Players.LocalPlayer:SetAttribute("VaelUiReady", true)
 		end
 	end

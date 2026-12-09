@@ -6,7 +6,7 @@
 -- (ScreenController sets the player's "VaelUiReady" attribute once the session phase is "select" or "playing").
 -- Nothing from ReplicatedStorage exists yet when it starts: colours, fonts and the stage texts are its own (the
 -- same hex as Data/UiPalette iron/brass); the tips come from Util/Locale once Shared has replicated.
--- After TIMEOUT seconds it fades out anyway, so the character select's own "server not answering" text shows.
+-- After TIMEOUT seconds it says the server is slow but stays up; it comes back whenever characters load again.
 
 local ContentProvider = game:GetService("ContentProvider")
 local LocalizationService = game:GetService("LocalizationService")
@@ -42,6 +42,10 @@ local lang = if string.lower(string.sub(LocalizationService.RobloxLocaleId, 1, 2
 local STAGES = {
 	pl = { "Łączenie ze światem…", "Wczytywanie świata…", "Wczytywanie postaci…", "Gotowe" },
 	en = { "Connecting…", "Loading the world…", "Loading characters…", "Ready" },
+}
+local STALLED = {
+	pl = "Serwer wczytuje się dłużej…",
+	en = "The server is taking longer…",
 }
 local TIP_LABEL = if lang == "pl" then "Porada" else "Tip"
 -- the bar's share reached when a stage ends (stage 1, 2, 3)
@@ -277,7 +281,6 @@ gui.Parent = playerGui
 local started = os.clock()
 local stage = 1
 local shown = 0 -- what the bar draws (eases toward the goal)
-local done = false
 
 local function setStage(n: number)
 	if n > stage then
@@ -306,7 +309,10 @@ local function goal(): number
 	return from + (to - from) * math.min(share, 0.95)
 end
 
-local heartbeat = RunService.RenderStepped:Connect(function(dt: number)
+RunService.RenderStepped:Connect(function(dt: number)
+	if not gui.Enabled then
+		return
+	end
 	shown += (goal() - shown) * math.min(1, dt * 4)
 	fill.Size = UDim2.fromScale(shown, 1)
 	percent.Text = `{math.floor(shown * 100 + 0.5)}%`
@@ -343,7 +349,7 @@ task.spawn(function()
 		table.insert(order, math.random(1, #order + 1), i)
 	end
 	local i = 0
-	while not done do
+	while true do
 		i = i % TIP_COUNT + 1
 		local key = `tip.{order[i]}`
 		if Locale.has(key, lang) then
@@ -374,19 +380,51 @@ while ContentProvider.RequestQueueSize > 0 and not ready() and os.clock() - worl
 end
 setStage(3)
 stageStart = os.clock()
-while not ready() and os.clock() - started < TIMEOUT do
+-- owner 2026-12-09 (screenshot: a slow Studio server outlived the old 45 s limit and the blurred city with one line
+-- showed): the screen never gives up by itself, it says the server is slow and keeps waiting
+while not ready() do
+	if os.clock() - started > TIMEOUT then
+		status.Text = STALLED[lang]
+	end
 	task.wait(0.1)
 end
 setStage(4)
 local hold = MIN_SHOWN - (os.clock() - started)
 task.wait(math.max(0.35, hold))
 
--- Fade out ---------------------------------------------------------------------------------------
+-- Fade out, and back in whenever the game is loading characters again (CharacterSelect sets the attribute false) -----
 
-done = true
-local fade = TweenService:Create(root, TweenInfo.new(0.8, Enum.EasingStyle.Quad), { GroupTransparency = 1 })
-fade.Completed:Connect(function()
-	heartbeat:Disconnect()
-	gui:Destroy()
+local function fadeTo(visible: boolean)
+	if visible then
+		gui.Enabled = true
+	end
+	local tween = TweenService:Create(
+		root,
+		TweenInfo.new(0.8, Enum.EasingStyle.Quad),
+		{ GroupTransparency = if visible then 0 else 1 }
+	)
+	tween.Completed:Connect(function()
+		if not visible and ready() then
+			gui.Enabled = false
+		end
+	end)
+	tween:Play()
+end
+
+fadeTo(false)
+player:GetAttributeChangedSignal(READY_ATTRIBUTE):Connect(function()
+	if ready() then
+		status.Text = STAGES[lang][4]
+		stage = 4
+		task.wait(0.35)
+		if ready() then
+			fadeTo(false)
+		end
+	else
+		stage = 3
+		stageStart = os.clock()
+		shown = STAGE_END[2]
+		status.Text = STAGES[lang][3]
+		fadeTo(true)
+	end
 end)
-fade:Play()
