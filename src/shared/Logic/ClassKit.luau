@@ -1,5 +1,6 @@
 --!strict
--- Colours of a Blender class kit (Data/ClassKits): every colour role of the kit from the outfit's colours.
+-- Colours of a Blender class kit (Data/ClassKits): every colour role of the kit from the outfit's colours; which piece is
+-- which, and how a chest piece keeps off the face on a body bigger than the modelled one.
 
 local ClassKits = require("../Data/ClassKits")
 local ClassKitPieces = require("../Data/ClassKitPieces")
@@ -56,6 +57,29 @@ function ClassKit.colors(colors: { [string]: string? }): { [string]: string }
 			else base :: string
 	end
 	return out
+end
+
+-- A piece's place on its live part (Util/AvatarBuild.placeKit): its centre and half extents along the part's axes.
+export type Box = { x: number, y: number, z: number, hx: number, hy: number, hz: number }
+
+-- Studio review 2026-12-09 (a big body: the fur collar up to the eyes): how far a chest piece must go down so it keeps
+-- the height over the shoulders it was modelled with, grown as the head grows, not as the torso does (the head sits on
+-- the torso and keeps its own size). `box` is the piece on the live UpperTorso, `restTop` its top over the part's centre
+-- as modelled, `neckRest` the modelled part's half height, `partHalf` the live part's, `headGrow` the live head's
+-- height over the modelled one. Only pieces that rise over the shoulders in front of the neck and around the middle (a
+-- collar, a mantle, a hood down) move, and only down: a pauldron or a cape at the back keeps its seat.
+function ClassKit.neckDrop(box: Box, restTop: number, neckRest: number, partHalf: number, headGrow: number): number
+	if restTop <= neckRest then
+		return 0
+	end
+	if box.z - box.hz >= -0.15 * headGrow then
+		return 0 -- nothing of it in front of the neck
+	end
+	if math.abs(box.x) - box.hx >= 0.5 * headGrow then
+		return 0 -- off to one side, over a shoulder
+	end
+	local wanted = partHalf + (restTop - neckRest) * headGrow
+	return math.max(0, box.y + box.hy - wanted)
 end
 
 -- The listed piece of a mesh name ("w_cuirass", "w_cuirass.003" after an import), or nil.

@@ -118,4 +118,29 @@ describe("class kits", function()
 			expect(`{name} {found} {ClassKits.ROLES[role] ~= nil}`).toBe(`{name} true true`)
 		end
 	end)
+
+	-- Figures of the block body: the UpperTorso 1.6 high (shoulders 0.8 over its centre), the head 1.2.
+	it("Studio review 2026-12-09: a collar keeps the modelled height over the shoulders on a bigger torso", function()
+		-- a fur collar round the neck, its top 0.3 over the shoulders as modelled
+		local function collar(grow: number): ClassKit.Box
+			return { x = 0, y = 0.85 * grow, z = 0, hx = 0.9 * grow, hy = 0.25 * grow, hz = 0.6 * grow }
+		end
+		expect(ClassKit.neckDrop(collar(1), 1.1, 0.8, 0.8, 1)).toBe(0)
+		-- the torso 1.3 times as big, the head as modelled: the collar would stand 0.39 over the shoulders, comes to 0.3
+		local drop = ClassKit.neckDrop(collar(1.3), 1.1, 0.8, 0.8 * 1.3, 1)
+		expect(math.abs(drop - 0.09) < 1e-6).toBe(true)
+		-- a head grown as much keeps the collar where it was grown
+		expect(math.abs(ClassKit.neckDrop(collar(1.3), 1.1, 0.8, 0.8 * 1.3, 1.3)) < 1e-6).toBe(true)
+		-- a smaller torso never lifts it
+		expect(ClassKit.neckDrop(collar(0.8), 1.1, 0.8, 0.8 * 0.8, 1)).toBe(0)
+	end)
+
+	it("Studio review 2026-12-09: pauldrons, capes and pieces under the shoulders keep their seat", function()
+		local pauldron = { x = 1.1, y = 1.04, z = 0, hx = 0.45, hy = 0.39, hz = 0.6 }
+		expect(ClassKit.neckDrop(pauldron, 1.1, 0.8, 1.04, 1)).toBe(0)
+		local cape = { x = 0, y = 0.9, z = 0.6, hx = 1.1, hy = 0.4, hz = 0.12 }
+		expect(ClassKit.neckDrop(cape, 1.0, 0.8, 1.04, 1)).toBe(0)
+		local chest = { x = 0, y = 0.4, z = -0.4, hx = 0.9, hy = 0.5, hz = 0.2 }
+		expect(ClassKit.neckDrop(chest, 0.7, 0.8, 1.04, 1)).toBe(0)
+	end)
 end)

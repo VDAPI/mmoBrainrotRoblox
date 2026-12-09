@@ -1516,6 +1516,40 @@ local function vec(t: { number }): Vector3
 	return Vector3.new(t[1], t[2], t[3])
 end
 
+-- Half the extent of a box (`size`, turned by `turn`) along the X, Y and Z axes of its part.
+local function halfExtent(turn: CFrame, size: Vector3): Vector3
+	local x, y, z = turn.XVector * size.X, turn.YVector * size.Y, turn.ZVector * size.Z
+	return Vector3.new(
+		math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
+		math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+		math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
+	) / 2
+end
+
+-- Studio review 2026-12-09 (a big body: the fur collar up to the eyes): a chest piece in front of the neck keeps its
+-- height over the shoulders as the head grows (Logic/ClassKit.neckDrop). `seat` is the piece's place on the live part,
+-- `restTop` its top over the part's centre as modelled.
+local function clearNeck(
+	seat: CFrame,
+	size: Vector3,
+	restTop: number,
+	rest: { size: { number } },
+	to: BasePart,
+	head: BasePart?
+): CFrame
+	local half = halfExtent(seat.Rotation, size)
+	local at = seat.Position
+	local headGrow = if head then head.Size.Y / ClassKits.REST.Head.size[2] else 1
+	local drop = ClassKit.neckDrop(
+		{ x = at.X, y = at.Y, z = at.Z, hx = half.X, hy = half.Y, hz = half.Z },
+		restTop,
+		rest.size[2] / 2,
+		to.Size.Y / 2,
+		headGrow
+	)
+	return if drop > 0 then seat - Vector3.new(0, drop, 0) else seat
+end
+
 -- Welds every mesh of the kit to its part of `ctx.model`: the markers give the kit's frame and scale (whatever the
 -- import did), a piece keeps its offset from where its part stood in Blender and grows with the part. False when the
 -- model or its markers are missing (the procedural garments are drawn instead).
@@ -1560,7 +1594,9 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 			(turn.YVector * grow).Magnitude,
 			(turn.ZVector * grow).Magnitude
 		)
-		item.Size = item.Size * scale * along
+		local restSize = item.Size * scale
+		local restTop = offset.Position.Y + halfExtent(turn, restSize).Y
+		item.Size = restSize * along
 		item.Anchored = false
 		item.CanCollide = false
 		item.CanQuery = false
@@ -1589,6 +1625,9 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		end
 		item.Parent = ctx.folder
 		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
+		if piece.attach == "UpperTorso" then
+			seat = clearNeck(seat, item.Size, restTop, rest, to, ctx.head)
+		end
 		if swing then
 			-- owner 2026-12-07: a hanging piece swings around its hinge (Controllers/ClothController moves C0)
 			item.CFrame = to.CFrame * seat

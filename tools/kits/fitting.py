@@ -109,7 +109,7 @@ POSES = {
 }
 
 # Config.Cloth (keep in step with src/shared/Config.luau)
-CLOTH = dict(pitch=0.6, runSpeed=18, front=0.35, margin=0.06, maxSwing=1.35)
+CLOTH = dict(pitch=0.32, runSpeed=22, front=0.35, margin=0.02, maxSwing=0.5)
 
 
 def rb2bl(v):
