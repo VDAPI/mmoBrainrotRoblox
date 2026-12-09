@@ -460,15 +460,15 @@ local WHIRL_ARMS: { [string]: { [string]: Pose } } = {
 		wind = {
 			rShoulder = { 70, -80, 10 },
 			rElbow = { 30, 0, 0 },
-			lShoulder = { 75, -95, 10 },
-			lElbow = { 50, 0, 0 },
+			lShoulder = { 75, -60, 10 },
+			lElbow = { 55, 0, 0 },
 		},
-		spin = { rShoulder = { 72, -72, 0 }, rElbow = { 8, 0, 0 }, lShoulder = { 76, -88, 0 }, lElbow = { 35, 0, 0 } },
+		spin = { rShoulder = { 72, -72, 0 }, rElbow = { 8, 0, 0 }, lShoulder = { 76, -55, 0 }, lElbow = { 40, 0, 0 } },
 		finish = {
 			rShoulder = { 60, -60, 0 },
 			rElbow = { 14, 0, 0 },
-			lShoulder = { 64, -76, 0 },
-			lElbow = { 40, 0, 0 },
+			lShoulder = { 64, -50, 0 },
+			lElbow = { 45, 0, 0 },
 		},
 	},
 }
@@ -518,10 +518,10 @@ local CLEAVE_LOAD: Pose = {
 	lHip = { -12, 0, -8 },
 	rKnee = { 15 },
 	lKnee = { 42 },
-	rShoulder = { 92, 88, 0 },
-	rElbow = { 50, 0, 0 },
-	lShoulder = { 86, 80, 0 },
-	lElbow = { 60, 0, 0 },
+	rShoulder = { 90, 62, 0 },
+	rElbow = { 40, 0, 0 },
+	lShoulder = { 84, 72, 0 },
+	lElbow = { 65, 0, 0 },
 	waist = { 6, 46, 0 },
 }
 motions.cleave = {
@@ -530,7 +530,7 @@ motions.cleave = {
 			0.12,
 			merge(CLEAVE_LOAD, {
 				root = { 0, 12, 0, -0.25 },
-				rShoulder = { 88, 70, 0 },
+				rShoulder = { 88, 55, 0 },
 				lShoulder = { 82, 64, 0 },
 				waist = { 4, 36, 0 },
 			}),
@@ -555,8 +555,8 @@ motions.cleave = {
 				root = { -8, -18, 0, -0.5 },
 				rShoulder = { 78, -96, 0 },
 				rElbow = { 4, 0, 0 },
-				lShoulder = { 72, -82, 0 },
-				lElbow = { 18, 0, 0 },
+				lShoulder = { 72, -60, 0 },
+				lElbow = { 30, 0, 0 },
 				waist = { -8, -46, 0 },
 			}),
 			"snap"
@@ -567,8 +567,8 @@ motions.cleave = {
 				root = { -4, -12, 0, -0.38 },
 				rShoulder = { 58, -80, 10 },
 				rElbow = { 14, 0, 0 },
-				lShoulder = { 56, -70, 0 },
-				lElbow = { 26, 0, 0 },
+				lShoulder = { 56, -55, 0 },
+				lElbow = { 34, 0, 0 },
 				waist = { -6, -36, 0 },
 			}),
 			"inOut"
@@ -982,8 +982,8 @@ motions.rend = {
 				root = { -8, -8, 0, -0.5 },
 				rShoulder = { 100, -62, 20 },
 				rElbow = { 18, 0, 0 },
-				lShoulder = { 94, -72, 24 },
-				lElbow = { 34, 0, 0 },
+				lShoulder = { 92, -52, 22 },
+				lElbow = { 40, 0, 0 },
 				waist = { -10, -28, 0 },
 			}),
 			"in"
@@ -994,8 +994,8 @@ motions.rend = {
 				root = { -5, -4, 0, -0.4 },
 				rShoulder = { 72, -46, 20 },
 				rElbow = { 22, 0, 0 },
-				lShoulder = { 68, -56, 20 },
-				lElbow = { 36, 0, 0 },
+				lShoulder = { 66, -45, 20 },
+				lElbow = { 40, 0, 0 },
 				waist = { -8, -18, 0 },
 			}),
 			"out"
@@ -3824,42 +3824,95 @@ motions.tempest = {
 }
 
 -- Cleric -------------------------------------------------------------------------------------------------------
+-- Motion pass (owner 2026-12-08): dignified and luminous. Heals lay the open palms forward or offer them up with a
+-- gentle rise (soft "out" eases, never a snap), holy blows go two-handed over the head or end in a sharp forward
+-- verdict, blessings open the arms wide to the sky, channels breathe slowly; every skill keeps its own gesture.
 
--- Holy Strike: the mace raised high and brought down in a half lunge at the hit (0.25), the left palm opening towards
--- the target (S114), the mace running on low.
+-- A small step of the left foot towards the target (the Cleric's gestures lean in with it).
+local function stepIn(depth: number): Pose
+	return {
+		root = { -4 * depth, 0, 0, -0.25 * depth },
+		rHip = { -14 * depth, 0, 4 },
+		lHip = { 30 * depth, 0, -4 },
+		rKnee = { 14 * depth },
+		lKnee = { 30 * depth },
+	}
+end
+
+-- Holy Strike: the mace drawn up over the right shoulder with the waist wound away and the left palm raised at the
+-- target, then a diagonal blow down across it in a half lunge (the arm crosses the shoulder line at the hit, 0.25) as the
+-- left hand opens out to the side; the mace runs on low to the left like the blade of light.
 motions.holyStrike = {
 	keys = {
 		k(
-			0.18,
-			merge(
-				STAND,
-				{ rShoulder = { 168, 0, 15 }, rElbow = { 50, 0, 0 }, lShoulder = { 30, 0, -15 }, waist = { 10, -8, 0 } }
-			),
+			0.1,
+			merge(loadBack(0.6), {
+				root = { 2, -8, 0, -0.2 },
+				rShoulder = { 150, 0, 32 },
+				rElbow = { 80, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 70, 15, -10 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { 6, -20, 0 },
+			}),
 			"out"
 		),
 		k(
+			0.19,
+			merge(loadBack(0.8), {
+				root = { 4, -10, 0, -0.28 },
+				rShoulder = { 168, 0, 26 },
+				rElbow = { 100, 0, 0 },
+				rWrist = { -28, 0, 0 },
+				lShoulder = { 82, 18, -10 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -35, 0, 0 },
+				waist = { 10, -26, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.25,
-			merge(lunge(0.5), {
-				rShoulder = { 45, 0, -10 },
-				rElbow = { 5, 0, 0 },
-				lShoulder = { 75, 0, -8 },
-				lElbow = { 8, 0, 0 },
-				lWrist = { -40, 0, 0 },
-				waist = { -14, 8, 0 },
+			merge(lunge(0.7), {
+				root = { -10, 8, 0, -0.4 },
+				rShoulder = { 88, 0, -18 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { 10, 0, 0 },
+				lShoulder = { 50, 0, -48 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -35, 0, 0 },
+				waist = { -12, 18, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.33,
-			merge(lunge(0.5), {
-				rShoulder = { 22, 0, -14 },
-				rElbow = { 5, 0, 0 },
-				lShoulder = { 80, 0, -8 },
-				lElbow = { 6, 0, 0 },
-				lWrist = { -45, 0, 0 },
-				waist = { -16, 8, 0 },
+			0.32,
+			merge(lunge(0.8), {
+				root = { -12, 12, 0, -0.45 },
+				rShoulder = { 26, 0, -40 },
+				rElbow = { 4, 0, 0 },
+				rWrist = { 22, 0, 0 },
+				lShoulder = { 40, 0, -55 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { -16, 26, 0 },
 			}),
-			"out"
+			"snap"
+		),
+		k(
+			0.45,
+			merge(lunge(0.6), {
+				root = { -6, 6, 0, -0.32 },
+				rShoulder = { 36, 0, -28 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { 12, 0, 0 },
+				lShoulder = { 35, 0, -40 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { -8, 16, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
@@ -3867,137 +3920,254 @@ motions.holyStrike = {
 	trail = { from = 0.16, to = 0.3 },
 }
 
--- Heal: the left hand stretched out towards the ally, the mace at the chest, a step towards the ally (S114).
+-- Heal: the light gathered in the left hand cupped at the chest with a small bow, then the open palm laid forward and up
+-- to the ally with a step and a gentle rise at the hit (0.25), lifting a little higher as the motes spiral round it; the
+-- mace stays quietly at the side.
 motions.heal = {
 	keys = {
 		k(
 			0.1,
 			merge(crouch(0.2), {
-				lShoulder = { 40, -30, 0 },
-				lElbow = { 110, 0, 0 },
-				rShoulder = { 40, 40, 0 },
-				rElbow = { 100, 0, 0 },
-				waist = { -6, -8, 0 },
-			}),
-			"out"
-		), -- walka-wk: the hand gathers the light at the chest
-		k(
-			0.22,
-			merge(lunge(0.3), {
-				lShoulder = { 95, 10, 0 },
-				lElbow = { 0, 0, 0 },
-				lWrist = { -30, 0, 0 },
-				rShoulder = { 45, 40, 0 },
-				rElbow = { 100, 0, 0 },
-				waist = { 0, 10, 0 },
+				root = { -2, 0, 0, -0.18 },
+				lShoulder = { 40, -35, 0 },
+				lElbow = { 115, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				rShoulder = { 15, 0, 18 },
+				rElbow = { 35, 0, 0 },
+				waist = { -8, -6, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.25,
+			merge(stepIn(0.6), {
+				root = { 3, 4, 0, 0.1 },
+				lShoulder = { 108, 6, 0 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -50, 0, 0 },
+				rShoulder = { 22, 0, 22 },
+				rElbow = { 30, 0, 0 },
+				waist = { 6, 10, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.38,
+			merge(stepIn(0.5), {
+				root = { 4, 4, 0, 0.16 },
+				lShoulder = { 118, 6, 0 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -40, 0, 0 },
+				rShoulder = { 28, 0, 26 },
+				rElbow = { 28, 0, 0 },
+				waist = { 9, 10, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.5,
-			merge(lunge(0.25), {
-				lShoulder = { 100, 10, 0 },
-				lElbow = { 0, 0, 0 },
-				lWrist = { -35, 0, 0 },
-				rShoulder = { 45, 40, 0 },
-				rElbow = { 100, 0, 0 },
-				waist = { 2, 10, 0 },
-			})
+			merge(stepIn(0.5), {
+				root = { 3, 4, 0, 0.12 },
+				lShoulder = { 112, 6, 0 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -34, 0, 0 },
+				rShoulder = { 25, 0, 24 },
+				rElbow = { 30, 0, 0 },
+				waist = { 8, 10, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.25,
 	hit = 0.25,
 }
 
--- Renew: hands cupped low, then lifted as if pouring.
+-- Renew: both hands cupped low before the body with a soft dip (the leaves of light gathered), lifted slowly up the
+-- front, then the open palms offered up to the ally with a gentle rise at the hit (0.35); they keep lifting and opening
+-- while the helix of leaves lingers.
 motions.renew = {
 	keys = {
 		k(
-			0.08,
+			0.1,
 			merge(crouch(0.3), {
-				rShoulder = { 20, 25, 0 },
+				root = { -3, 0, 0, -0.27 },
+				rShoulder = { 22, 25, 0 },
 				rElbow = { 70, 0, 0 },
-				lShoulder = { 20, -25, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 22, -25, 0 },
 				lElbow = { 70, 0, 0 },
+				lWrist = { -20, 0, 0 },
 				waist = { -14, 0, 0 },
 			}),
 			"out"
-		), -- walka-wk: a dip before the lift
-		k(0.18, {
-			rShoulder = { 40, 25, 0 },
-			rElbow = { 80, 0, 0 },
-			lShoulder = { 40, -25, 0 },
-			lElbow = { 80, 0, 0 },
-			waist = { -8, 0, 0 },
-		}, "out"),
-		k(0.4, {
-			rShoulder = { 115, 20, 0 },
-			rElbow = { 30, 0, 0 },
-			lShoulder = { 115, -20, 0 },
-			lElbow = { 30, 0, 0 },
-			waist = { 8, 0, 0 },
-		}, "inOut"),
-		k(0.55, {
-			rShoulder = { 128, 25, 0 },
-			rElbow = { 20, 0, 0 },
-			lShoulder = { 128, -25, 0 },
-			lElbow = { 20, 0, 0 },
-			waist = { 12, 0, 0 },
-		}, "out"), -- walka-wk: the pour runs on
+		),
+		k(
+			0.24,
+			merge(crouch(0.1), {
+				root = { 0, 0, 0, -0.09 },
+				rShoulder = { 60, 22, 0 },
+				rElbow = { 60, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 60, -22, 0 },
+				lElbow = { 60, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { -4, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.35,
+			merge(STAND, {
+				root = { 4, 0, 0, 0.14 },
+				rShoulder = { 118, 14, 0 },
+				rElbow = { 22, 0, 0 },
+				rWrist = { -35, 0, 0 },
+				lShoulder = { 118, -14, 0 },
+				lElbow = { 22, 0, 0 },
+				lWrist = { -35, 0, 0 },
+				waist = { 10, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.55,
+			merge(STAND, {
+				root = { 5, 0, 0, 0.2 },
+				rShoulder = { 135, 0, 22 },
+				rElbow = { 16, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 135, 0, -22 },
+				lElbow = { 16, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { 13, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.35,
 }
 
--- Radiance: the mace raised high, the chest opened to the light.
+-- Radiance: the mace held low at the side and the left hand on the chest in a gathering crouch, then punched straight up
+-- at the sun at the hit (0.3): the body rising on the toes, the chest opened, the left hand flung open out and down as
+-- the sunburst runs over the ground; held a breath.
 motions.radiance = {
 	keys = {
 		k(
-			0.2,
-			merge(
-				STAND,
-				{ rShoulder = { 176, 0, 12 }, rElbow = { 10, 0, 0 }, lShoulder = { 40, 0, -60 }, waist = { 12, 0, 0 } }
-			),
+			0.14,
+			merge(crouch(0.4), {
+				root = { -4, 0, 0, -0.36 },
+				rShoulder = { 10, 0, 20 },
+				rElbow = { 60, 0, 0 },
+				lShoulder = { 45, -40, 0 },
+				lElbow = { 120, 0, 0 },
+				waist = { -14, 0, 0 },
+			}),
 			"out"
 		),
 		k(
 			0.3,
 			merge(STAND, {
-				rShoulder = { 178, 0, 15 },
-				lShoulder = { 30, 0, -80 },
+				root = { 7, 0, 0, 0.3 },
+				rShoulder = { 166, 0, 12 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -10, 0, 0 },
+				lShoulder = { 35, 0, -78 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -30, 0, 0 },
 				waist = { 18, 0, 0 },
-				root = { 5, 0, 0, 0.3 },
+			}),
+			"snap"
+		),
+		k(
+			0.42,
+			merge(STAND, {
+				root = { 8, 0, 0, 0.34 },
+				rShoulder = { 172, 0, 12 },
+				rElbow = { 4, 0, 0 },
+				rWrist = { -12, 0, 0 },
+				lShoulder = { 30, 0, -82 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { 20, 0, 0 },
 			}),
 			"out"
 		),
-		k(0.42, merge(STAND, { rShoulder = { 172, 0, 14 }, lShoulder = { 34, 0, -72 }, waist = { 14, 0, 0 } })),
+		k(
+			0.56,
+			merge(STAND, {
+				root = { 5, 0, 0, 0.18 },
+				rShoulder = { 165, 0, 14 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 28, 0, -70 },
+				lElbow = { 20, 0, 0 },
+				waist = { 14, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.3,
 }
 
--- Circle of Light: one slow turn of the body with the arms spread low (the mace in one hand), the circle growing as it
--- turns. S114: low open arms, unlike Wheel of Fortune (both hands over the head).
+-- Circle of Light: the hands drawn in to the chest with a small dip, then one turn of the whole body as the arms open low
+-- and wide with the palms up and the body rises (the ring of light grows as it turns; the hit, 0.5, falls late in the
+-- turn), ending with the arms lifting. S114: low open arms, unlike Wheel of Fortune (both hands over the head).
 motions.circleOfLight = {
 	keys = {
 		k(
 			0.15,
-			merge(
-				STAND,
-				{ rShoulder = { 30, 0, 72 }, rElbow = { 12, 0, 0 }, lShoulder = { 30, 0, -72 }, waist = { 6, 0, 0 } }
-			),
+			merge(crouch(0.25), {
+				root = { 0, -15, 0, -0.22 },
+				rShoulder = { 45, 40, 0 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 45, -40, 0 },
+				lElbow = { 100, 0, 0 },
+				waist = { -8, 0, 0 },
+			}),
 			"out"
+		),
+		k(
+			0.3,
+			merge(STAND, {
+				root = { 0, 90, 0, 0.08 },
+				rShoulder = { 35, 0, 60 },
+				rElbow = { 25, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 35, 0, -60 },
+				lElbow = { 25, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 4, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.5,
+			merge(STAND, {
+				root = { 0, 315, 0, 0.2 },
+				rShoulder = { 45, 0, 78 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 45, 0, -78 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 10, 0, 0 },
+			}),
+			"linear"
 		),
 		k(
 			0.6,
 			merge(STAND, {
-				rShoulder = { 40, 0, 78 },
-				rElbow = { 8, 0, 0 },
-				lShoulder = { 40, 0, -78 },
-				waist = { 8, 0, 0 },
-				root = { 0, 360, 0, 0.2 },
+				root = { 0, 360, 0, 0.24 },
+				rShoulder = { 62, 0, 80 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 62, 0, -80 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 12, 0, 0 },
 			}),
-			"inOut"
+			"out"
 		),
 	},
 	recover = 0.25,
@@ -4005,93 +4175,207 @@ motions.circleOfLight = {
 	lock = true,
 }
 
--- Purify: hands crossed at the chest, then thrown open.
+-- Purify: the hands crossed tight at the chest in a small bow (the white light held in), then flung open wide with the
+-- palms pushing outwards and a step forward at the hit (0.3), blowing the darkness away; the arms fly on and settle.
 motions.purify = {
 	keys = {
-		k(0.18, {
-			rShoulder = { 70, 60, 0 },
-			rElbow = { 110, 0, 0 },
-			lShoulder = { 70, -60, 0 },
-			lElbow = { 110, 0, 0 },
-			waist = { -6, 0, 0 },
-		}, "out"),
-		k(0.3, {
-			rShoulder = { 60, 0, 85 },
-			rElbow = { 10, 0, 0 },
-			lShoulder = { 60, 0, -85 },
-			lElbow = { 10, 0, 0 },
-			waist = { 10, 0, 0 },
-		}, "out"),
-		k(0.42, {
-			rShoulder = { 70, -10, 98 },
-			rElbow = { 6, 0, 0 },
-			lShoulder = { 70, 10, -98 },
-			lElbow = { 6, 0, 0 },
-			waist = { 16, 0, 0 },
-		}, "out"), -- walka-wk: the arms fly on
+		k(
+			0.16,
+			merge(crouch(0.3), {
+				root = { -3, 0, 0, -0.27 },
+				rShoulder = { 72, 60, 0 },
+				rElbow = { 112, 0, 0 },
+				lShoulder = { 72, -60, 0 },
+				lElbow = { 112, 0, 0 },
+				waist = { -12, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.24,
+			merge(crouch(0.33), {
+				root = { -4, 0, 0, -0.3 },
+				rShoulder = { 76, 64, 0 },
+				rElbow = { 120, 0, 0 },
+				lShoulder = { 76, -64, 0 },
+				lElbow = { 120, 0, 0 },
+				waist = { -14, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.3,
+			merge(stepIn(0.5), {
+				root = { 4, 0, 0, -0.05 },
+				rShoulder = { 62, 0, 88 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -40, 0, 0 },
+				lShoulder = { 62, 0, -88 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -40, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.38,
+			merge(stepIn(0.5), {
+				root = { 5, 0, 0, 0 },
+				rShoulder = { 70, -12, 100 },
+				rElbow = { 5, 0, 0 },
+				rWrist = { -45, 0, 0 },
+				lShoulder = { 70, 12, -100 },
+				lElbow = { 5, 0, 0 },
+				lWrist = { -45, 0, 0 },
+				waist = { 16, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.52,
+			merge(stepIn(0.4), {
+				root = { 3, 0, 0, -0.05 },
+				rShoulder = { 55, -6, 85 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 55, 6, -85 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 10, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.3,
 }
 
--- Aura of Endurance: arms raised slowly, slightly apart, the head lifted.
+-- Aura of Endurance: the fists crossed at the chest on a breath in, then pulled down and apart to the sides as the feet
+-- set wide and the knees bend at the hit (0.4): a sturdy, braced stance while the amber ring settles round the Cleric;
+-- the body then rises tall and steady with the arms kept out.
 motions.auraOfEndurance = {
 	keys = {
 		k(
-			0.14,
-			merge(crouch(0.3), {
-				rShoulder = { 25, 30, 0 },
-				rElbow = { 60, 0, 0 },
-				lShoulder = { 25, -30, 0 },
-				lElbow = { 60, 0, 0 },
-				waist = { -10, 0, 0 },
+			0.16,
+			merge(STAND, {
+				root = { 2, 0, 0, 0.08 },
+				rShoulder = { 70, 55, 0 },
+				rElbow = { 115, 0, 0 },
+				lShoulder = { 70, -55, 0 },
+				lElbow = { 115, 0, 0 },
+				waist = { 6, 0, 0 },
 			}),
 			"out"
-		), -- walka-wk: a breath in before the arms rise
+		),
 		k(
-			0.35,
+			0.3,
 			merge(STAND, {
-				rShoulder = { 140, 0, 25 },
-				rElbow = { 15, 0, 0 },
-				lShoulder = { 140, 0, -25 },
-				lElbow = { 15, 0, 0 },
-				waist = { 10, 0, 0 },
+				root = { 3, 0, 0, 0.12 },
+				rShoulder = { 78, 58, 0 },
+				rElbow = { 122, 0, 0 },
+				lShoulder = { 78, -58, 0 },
+				lElbow = { 122, 0, 0 },
+				waist = { 9, 0, 0 },
 			}),
 			"inOut"
 		),
-		k(0.8, merge(STAND, { rShoulder = { 145, 0, 30 }, lShoulder = { 145, 0, -30 }, waist = { 12, 0, 0 } })),
+		k(
+			0.4,
+			merge(braced(0.85), {
+				root = { -2, 0, 0, -0.5 },
+				rShoulder = { 18, 0, 42 },
+				rElbow = { 28, 0, 0 },
+				lShoulder = { 18, 0, -42 },
+				lElbow = { 28, 0, 0 },
+				waist = { 8, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.48,
+			merge(braced(0.95), {
+				root = { -3, 0, 0, -0.57 },
+				rShoulder = { 14, 0, 44 },
+				rElbow = { 24, 0, 0 },
+				lShoulder = { 14, 0, -44 },
+				lElbow = { 24, 0, 0 },
+				waist = { 6, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.8,
+			merge(braced(0.3), {
+				root = { 3, 0, 0, -0.1 },
+				rShoulder = { 24, 0, 40 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 24, 0, -40 },
+				lElbow = { 20, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.4,
 	lock = true,
 }
 
--- Resurrection: the hands go up at once (S114: the server raises the fallen at 0, so the first 0.1 s is the call),
--- kneeling with a hand down to the fallen, then rising with the arms up.
+-- Resurrection: the hands thrown up to the sky at once (S114: the server raises the fallen at 0, so the first 0.1 s is
+-- the call), then down on one knee with the right hand reaching to the fallen and the left on the heart, the hand lifting
+-- slowly as if raising them, then rising tall with both arms up as the column of light climbs.
 motions.resurrection = {
 	keys = {
-		k(0.1, merge(STAND, { rShoulder = { 140, 0, 25 }, lShoulder = { 140, 0, -25 }, waist = { 8, 0, 0 } }), "out"),
 		k(
-			0.3,
-			merge(KNEEL, {
-				lShoulder = { 50, 0, -10 },
+			0.1,
+			merge(STAND, {
+				root = { 5, 0, 0, 0.15 },
+				rShoulder = { 150, 0, 28 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 150, 0, -28 },
 				lElbow = { 10, 0, 0 },
-				rShoulder = { 60, 30, 0 },
-				rElbow = { 90, 0, 0 },
-				waist = { -25, 0, 0 },
+				waist = { 14, 0, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.65,
-			merge(
-				KNEEL,
-				{ lShoulder = { 45, 0, -10 }, rShoulder = { 60, 30, 0 }, rElbow = { 90, 0, 0 }, waist = { -28, 0, 0 } }
-			)
+			0.3,
+			merge(KNEEL, {
+				root = { -6, 0, 0, -1.3 },
+				rShoulder = { 50, 25, 0 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 45, -50, 0 },
+				lElbow = { 115, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.62,
+			merge(KNEEL, {
+				root = { -3, 0, 0, -1.26 },
+				rShoulder = { 78, 20, 0 },
+				rElbow = { 10, 0, 0 },
+				rWrist = { -40, 0, 0 },
+				lShoulder = { 48, -50, 0 },
+				lElbow = { 115, 0, 0 },
+				waist = { -14, 0, 0 },
+			}),
+			"inOut"
 		),
 		k(
 			0.95,
-			merge(STAND, { rShoulder = { 150, 0, 25 }, lShoulder = { 150, 0, -25 }, waist = { 12, 0, 0 } }),
+			merge(STAND, {
+				root = { 5, 0, 0, 0.12 },
+				rShoulder = { 155, 0, 26 },
+				rElbow = { 10, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 155, 0, -26 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 14, 0, 0 },
+			}),
 			"inOut"
 		),
 	},
@@ -4100,44 +4384,134 @@ motions.resurrection = {
 	lock = true,
 }
 
--- Shield of Faith: the mace upright, the left palm pushed forward.
+-- Shield of Faith: the arms opened wide and drawn back with the chest lifted (the stars gathering on the mace), then
+-- swept forward and round as if wrapping the ally at the hit (0.2) with a small step in; the hands close a little more
+-- as the ribbons wind round it, and hold.
 motions.shieldOfFaith = {
 	keys = {
-		k(0.1, {
-			rShoulder = { 60, 0, 10 },
-			rElbow = { 95, 0, 0 },
-			lShoulder = { 45, -40, 0 },
-			lElbow = { 115, 0, 0 },
-			lWrist = { 10, 0, 0 },
-			waist = { -4, -18, 0 },
-		}, "out"), -- walka-wk: the palm drawn back
-		k(0.2, {
-			rShoulder = { 70, 0, 10 },
-			rElbow = { 90, 0, 0 },
-			lShoulder = { 92, -10, 0 },
-			lElbow = { 5, 0, 0 },
-			lWrist = { -60, 0, 0 },
-			waist = { -6, -10, 0 },
-		}, "out"),
-		k(0.45, {
-			rShoulder = { 72, 0, 10 },
-			rElbow = { 90, 0, 0 },
-			lShoulder = { 95, -10, 0 },
-			lElbow = { 0, 0, 0 },
-			lWrist = { -65, 0, 0 },
-			waist = { -8, -10, 0 },
-		}),
+		k(
+			0.1,
+			merge(STAND, {
+				root = { 3, 0, 0, 0.06 },
+				rShoulder = { 55, -20, 70 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 55, 20, -70 },
+				lElbow = { 20, 0, 0 },
+				waist = { 8, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.2,
+			merge(stepIn(0.5), {
+				root = { -3, 0, 0, -0.12 },
+				rShoulder = { 86, 32, 10 },
+				rElbow = { 28, 0, 0 },
+				lShoulder = { 86, -32, -10 },
+				lElbow = { 28, 0, 0 },
+				waist = { -6, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.28,
+			merge(stepIn(0.55), {
+				root = { -4, 0, 0, -0.14 },
+				rShoulder = { 88, 38, 8 },
+				rElbow = { 40, 0, 0 },
+				lShoulder = { 88, -38, -8 },
+				lElbow = { 40, 0, 0 },
+				waist = { -8, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.45,
+			merge(stepIn(0.4), {
+				root = { 0, 0, 0, -0.06 },
+				rShoulder = { 92, 36, 8 },
+				rElbow = { 38, 0, 0 },
+				lShoulder = { 92, -36, -8 },
+				lElbow = { 38, 0, 0 },
+				waist = { -2, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.25,
 	hit = 0.2,
 }
 
--- Judgement: a jump with the mace raised, a blow from above.
+-- Judgement: the left hand points out the enemy while the mace is drawn up by the shoulder on bent knees, a short hop
+-- with the mace raised straight at the sky, then the verdict: landing in a lunge with a sharp one-handed chop that ends
+-- pointing the mace at the enemy at the hit (0.36) as the sword of light plunges; held a breath.
 motions.judgement = {
 	keys = {
-		k(0.24, merge(air(1.5), OVERHEAD, { waist = { 14, 0, 0 } }), "out"),
-		k(0.36, merge(crouch(1), SLAMMED, { waist = { -30, 0, 0 }, root = { -12, 0, 0, -0.8 } }), "in"),
-		k(0.5, merge(crouch(0.8), SLAMMED, { waist = { -24, 0, 0 } })),
+		k(
+			0.12,
+			merge(crouch(0.5), {
+				root = { -4, -6, 0, -0.45 },
+				rShoulder = { 140, 0, 30 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 100, 10, -8 },
+				lElbow = { 4, 0, 0 },
+				lWrist = { -10, 0, 0 },
+				waist = { 4, -10, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.26,
+			merge(air(0.9, 0.5), {
+				root = { 8, -4, 0, 0.9 },
+				rShoulder = { 176, 0, 8 },
+				rElbow = { 14, 0, 0 },
+				rWrist = { -15, 0, 0 },
+				lShoulder = { 110, 10, -10 },
+				lElbow = { 4, 0, 0 },
+				waist = { 16, -8, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.36,
+			merge(lunge(0.9), {
+				root = { -12, 6, 0, -0.55 },
+				rShoulder = { 82, 0, -4 },
+				rElbow = { 0, 0, 0 },
+				rWrist = { -12, 0, 0 },
+				lShoulder = { 40, -40, 0 },
+				lElbow = { 105, 0, 0 },
+				waist = { -16, 10, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.43,
+			merge(lunge(1), {
+				root = { -14, 7, 0, -0.62 },
+				rShoulder = { 76, 0, -4 },
+				rElbow = { 2, 0, 0 },
+				rWrist = { -15, 0, 0 },
+				lShoulder = { 38, -42, 0 },
+				lElbow = { 110, 0, 0 },
+				waist = { -18, 12, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.5,
+			merge(lunge(0.8), {
+				root = { -9, 5, 0, -0.46 },
+				rShoulder = { 72, 0, -2 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -10, 0, 0 },
+				lShoulder = { 36, -38, 0 },
+				lElbow = { 100, 0, 0 },
+				waist = { -12, 8, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.36,
@@ -4146,43 +4520,47 @@ motions.judgement = {
 	trail = { from = 0.24, to = 0.38 },
 }
 
--- Prayer (channel): kneeling, the hands together at the chest, a slow bow.
+-- Prayer (channel): down on one knee with the hands joined at the chest, then a slow breathing loop for the channel
+-- (0.4-2.0, both ends the same pose): breathing in, the body straightens and lifts a little; breathing out, it bows.
+-- The Cleric rises at the end.
+local PRAYING: Pose = merge(KNEEL, {
+	rShoulder = { 60, 45, 0 },
+	rElbow = { 120, 0, 0 },
+	lShoulder = { 60, -45, 0 },
+	lElbow = { 120, 0, 0 },
+	waist = { -12, 0, 0 },
+})
+local PRAYER_BOW: Pose = merge(
+	PRAYING,
+	{ root = { 0, 0, 0, -1.33 }, rShoulder = { 58, 45, 0 }, lShoulder = { 58, -45, 0 }, waist = { -20, 0, 0 } }
+)
 motions.prayer = {
 	keys = {
 		k(
-			0.4,
-			merge(KNEEL, {
-				rShoulder = { 60, 45, 0 },
-				rElbow = { 120, 0, 0 },
-				lShoulder = { 60, -45, 0 },
-				lElbow = { 120, 0, 0 },
-				waist = { -12, 0, 0 },
+			0.2,
+			merge(crouch(0.8), {
+				root = { -4, 0, 0, -0.75 },
+				rShoulder = { 45, 40, 0 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 45, -40, 0 },
+				lElbow = { 100, 0, 0 },
+				waist = { -10, 0, 0 },
 			}),
-			"inOut"
+			"out"
 		),
+		k(0.4, PRAYER_BOW, "inOut"),
 		k(
 			1.2,
-			merge(KNEEL, {
-				rShoulder = { 62, 45, 0 },
-				rElbow = { 122, 0, 0 },
-				lShoulder = { 62, -45, 0 },
-				lElbow = { 122, 0, 0 },
-				waist = { -22, 0, 0 },
+			merge(PRAYING, {
+				root = { 0, 0, 0, -1.24 },
+				rShoulder = { 66, 45, 0 },
+				lShoulder = { 66, -45, 0 },
+				waist = { -4, 0, 0 },
 			}),
 			"inOut"
 		),
-		k(
-			2,
-			merge(KNEEL, {
-				rShoulder = { 60, 45, 0 },
-				rElbow = { 120, 0, 0 },
-				lShoulder = { 60, -45, 0 },
-				lElbow = { 120, 0, 0 },
-				waist = { -12, 0, 0 },
-			}),
-			"inOut"
-		),
-		k(2.4, merge(STAND, { rShoulder = { 20, 0, 15 }, lShoulder = { 20, 0, -15 } }), "inOut"),
+		k(2, PRAYER_BOW, "inOut"),
+		k(2.4, merge(STAND, { rShoulder = { 20, 0, 15 }, lShoulder = { 20, 0, -15 }, waist = { 4, 0, 0 } }), "inOut"),
 	},
 	recover = 0.3,
 	hit = 0.4,
@@ -4190,205 +4568,538 @@ motions.prayer = {
 	lock = true,
 }
 
--- Divine Intervention: the arms spread wide and up, the body rising.
+-- Divine Intervention: gathered low with the hands joined, then rising off the ground as the arms sweep up the front and
+-- fly open wide to the sky at the hit (0.45) with the chest thrown back as the pillar of light falls on the Cleric; the
+-- body hovers and drifts a little higher.
 motions.divineIntervention = {
 	keys = {
 		k(
 			0.2,
 			merge(crouch(0.6), {
-				rShoulder = { 30, 50, 0 },
+				root = { -4, 0, 0, -0.55 },
+				rShoulder = { 30, 45, 0 },
 				rElbow = { 100, 0, 0 },
-				lShoulder = { 30, -50, 0 },
+				lShoulder = { 30, -45, 0 },
 				lElbow = { 100, 0, 0 },
 				waist = { -18, 0, 0 },
 			}),
 			"out"
-		), -- walka-wk: gathered low before the rise
+		),
+		k(
+			0.36,
+			merge(air(0.7, 0.3), {
+				root = { 4, 0, 0, 0.7 },
+				rShoulder = { 130, 20, 10 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 130, -20, -10 },
+				lElbow = { 20, 0, 0 },
+				waist = { 8, 0, 0 },
+			}),
+			"in"
+		),
 		k(
 			0.45,
 			merge(air(1.2, 0.3), {
-				rShoulder = { 120, 0, 75 },
-				rElbow = { 5, 0, 0 },
-				lShoulder = { 120, 0, -75 },
-				lElbow = { 5, 0, 0 },
-				waist = { 16, 0, 0 },
+				root = { 8, 0, 0, 1.2 },
+				rShoulder = { 150, 0, 55 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 150, 0, -55 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 20, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.7,
+			merge(air(1.35, 0.3), {
+				root = { 9, 0, 0, 1.35 },
+				rShoulder = { 155, 0, 58 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 155, 0, -58 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 22, 0, 0 },
 			}),
 			"inOut"
 		),
-		k(0.9, merge(air(1.4, 0.3), { rShoulder = { 125, 0, 80 }, lShoulder = { 125, 0, -80 }, waist = { 18, 0, 0 } })),
+		k(
+			0.9,
+			merge(air(1.4, 0.3), {
+				root = { 8, 0, 0, 1.4 },
+				rShoulder = { 150, 0, 60 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 150, 0, -60 },
+				lElbow = { 10, 0, 0 },
+				waist = { 20, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.4,
 	hit = 0.45,
 	lock = true,
 }
 
--- Sanctuary (S70): hands cupped low like Renew, lifted, then both palms pressed down to consecrate the ground.
+-- Sanctuary (S70): the open hands lifted up the front with the palms to the sky and the body rising, then both palms
+-- pressed down to the ground ahead in a bow at the hit (0.4) to lay the rune; held while it starts to turn.
 motions.sanctuary = {
 	keys = {
-		k(0.18, {
-			rShoulder = { 40, 25, 0 },
-			rElbow = { 80, 0, 0 },
-			lShoulder = { 40, -25, 0 },
-			lElbow = { 80, 0, 0 },
-			waist = { -8, 0, 0 },
-		}, "out"),
-		k(0.32, {
-			rShoulder = { 115, 20, 0 },
-			rElbow = { 30, 0, 0 },
-			lShoulder = { 115, -20, 0 },
-			lElbow = { 30, 0, 0 },
-			waist = { 8, 0, 0 },
-		}, "inOut"),
 		k(
-			0.45,
-			merge(crouch(0.4), {
-				rShoulder = { 40, -10, 0 },
-				rElbow = { 10, 0, 0 },
-				rWrist = { -40, 0, 0 },
-				lShoulder = { 40, 10, 0 },
-				lElbow = { 10, 0, 0 },
-				lWrist = { -40, 0, 0 },
-				waist = { -14, 0, 0 },
+			0.14,
+			merge(STAND, {
+				root = { 2, 0, 0, 0.06 },
+				rShoulder = { 60, 25, 0 },
+				rElbow = { 50, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 60, -25, 0 },
+				lElbow = { 50, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 2, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.3,
+			merge(STAND, {
+				root = { 4, 0, 0, 0.16 },
+				rShoulder = { 150, 10, 15 },
+				rElbow = { 15, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 150, -10, -15 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.4,
+			merge(crouch(0.6), {
+				root = { -6, 0, 0, -0.55 },
+				rShoulder = { 42, -8, 0 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -45, 0, 0 },
+				lShoulder = { 42, 8, 0 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -45, 0, 0 },
+				waist = { -24, 0, 0 },
 			}),
 			"in"
+		),
+		k(
+			0.47,
+			merge(crouch(0.65), {
+				root = { -7, 0, 0, -0.6 },
+				rShoulder = { 36, -8, 0 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -50, 0, 0 },
+				lShoulder = { 36, 8, 0 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -50, 0, 0 },
+				waist = { -27, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.62,
+			merge(crouch(0.45), {
+				root = { -4, 0, 0, -0.42 },
+				rShoulder = { 40, -6, 0 },
+				rElbow = { 10, 0, 0 },
+				rWrist = { -40, 0, 0 },
+				lShoulder = { 40, 6, 0 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -40, 0, 0 },
+				waist = { -18, 0, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.4,
 }
 
--- Guardian Angel (S70): kneeling with the hands together, then rising with the arms spread wide and up.
+-- Guardian Angel (S70): kneeling with the hands joined (the feathers gathering), then rising tall as the arms sweep out
+-- to the sides and back like opening wings at the hit (0.45), the chest thrust forward; the wings beat once and hold.
 motions.guardianAngel = {
 	keys = {
+		k(0.2, merge(PRAYING, { root = { -2, 0, 0, -1.25 } }), "out"),
 		k(
-			0.2,
-			merge(KNEEL, {
-				rShoulder = { 60, 45, 0 },
-				rElbow = { 120, 0, 0 },
-				lShoulder = { 60, -45, 0 },
-				lElbow = { 120, 0, 0 },
-				waist = { -12, 0, 0 },
+			0.36,
+			merge(crouch(0.4), {
+				root = { 0, 0, 0, -0.36 },
+				rShoulder = { 80, 10, 40 },
+				rElbow = { 40, 0, 0 },
+				lShoulder = { 80, -10, -40 },
+				lElbow = { 40, 0, 0 },
+				waist = { 2, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.45,
+			merge(STAND, {
+				root = { 4, 0, 0, 0.12 },
+				rShoulder = { 40, -28, 100 },
+				rElbow = { 10, 0, 0 },
+				rWrist = { -15, 0, 0 },
+				lShoulder = { 40, 28, -100 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -15, 0, 0 },
+				waist = { 18, 0, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.5,
+			0.62,
 			merge(STAND, {
-				rShoulder = { 120, 0, 75 },
-				rElbow = { 5, 0, 0 },
-				lShoulder = { 120, 0, -75 },
-				lElbow = { 5, 0, 0 },
+				root = { 3, 0, 0, 0.18 },
+				rShoulder = { 60, -20, 112 },
+				rElbow = { 14, 0, 0 },
+				lShoulder = { 60, 20, -112 },
+				lElbow = { 14, 0, 0 },
 				waist = { 16, 0, 0 },
 			}),
 			"inOut"
 		),
-		k(0.9, merge(STAND, { rShoulder = { 125, 0, 80 }, lShoulder = { 125, 0, -80 }, waist = { 18, 0, 0 } })),
+		k(
+			0.78,
+			merge(STAND, {
+				root = { 4, 0, 0, 0.12 },
+				rShoulder = { 35, -30, 98 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 35, 30, -98 },
+				lElbow = { 10, 0, 0 },
+				waist = { 18, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.9,
+			merge(STAND, {
+				root = { 3, 0, 0, 0.1 },
+				rShoulder = { 42, -26, 102 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 42, 26, -102 },
+				lElbow = { 12, 0, 0 },
+				waist = { 16, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.45,
 	lock = true,
 }
 
--- Roll of the Dice (S70): the right hand swings back at the hip and throws the dice underhand, forward.
+-- Roll of the Dice (S70): the dice shaken in both hands at the chest, the right hand swung back low past the hip on
+-- bent knees, then an underhand throw up and forward that lets go at the release (0.25) with a flick of the wrist, the
+-- arm following through high and the left hand opening to the luck.
 motions.fortuneDice = {
 	keys = {
 		k(
-			0.15,
-			merge(crouch(0.3), {
-				rShoulder = { -40, 0, 10 },
-				rElbow = { 20, 0, 0 },
-				lShoulder = { 30, 0, -15 },
-				waist = { -6, -12, 0 },
+			0.06,
+			merge(crouch(0.15), {
+				root = { 0, 0, 0, -0.13 },
+				rShoulder = { 55, 35, 0 },
+				rElbow = { 110, 0, 0 },
+				lShoulder = { 55, -35, 0 },
+				lElbow = { 110, 0, 0 },
+				waist = { -4, 0, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.28,
-			merge(lunge(0.3), {
-				rShoulder = { 110, 0, 10 },
-				rElbow = { 10, 0, 0 },
-				rWrist = { 20, 0, 0 },
-				lShoulder = { 20, 0, -15 },
-				waist = { -4, 10, 0 },
+			0.11,
+			merge(crouch(0.15), {
+				root = { 0, 0, 0, -0.13 },
+				rShoulder = { 62, 35, 0 },
+				rElbow = { 102, 0, 0 },
+				lShoulder = { 62, -35, 0 },
+				lElbow = { 102, 0, 0 },
+				waist = { -4, 0, 0 },
+			}),
+			"linear"
+		),
+		k(
+			0.17,
+			merge(crouch(0.35), {
+				root = { -2, -8, 0, -0.32 },
+				rShoulder = { -40, 0, 12 },
+				rElbow = { 15, 0, 0 },
+				rWrist = { 10, 0, 0 },
+				lShoulder = { 35, 0, -20 },
+				lElbow = { 30, 0, 0 },
+				waist = { -6, -14, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.42,
-			merge(lunge(0.2), {
-				rShoulder = { 128, 0, 12 },
-				rElbow = { 5, 0, 0 },
-				rWrist = { 30, 0, 0 },
-				lShoulder = { 15, 0, -15 },
-				waist = { -2, 14, 0 },
+			0.25,
+			merge(stepIn(0.5), {
+				root = { -2, 4, 0, -0.12 },
+				rShoulder = { 80, 0, 6 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 25, 0, -30 },
+				lElbow = { 25, 0, 0 },
+				waist = { -2, 8, 0 },
 			}),
-			"out"
-		), -- walka-wk: the throw follows through
+			"in"
+		),
+		k(
+			0.34,
+			merge(stepIn(0.4), {
+				root = { 2, 6, 0, -0.05 },
+				rShoulder = { 125, 0, 10 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { 25, 0, 0 },
+				lShoulder = { 40, 0, -45 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 4, 12, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.48,
+			merge(stepIn(0.3), {
+				root = { 2, 4, 0, -0.05 },
+				rShoulder = { 115, 0, 14 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { 15, 0, 0 },
+				lShoulder = { 45, 0, -50 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 4, 10, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	release = 0.25,
 }
 
--- Wheel of Fortune (S70): both arms over the head, one slow turn of the body like Circle of Light.
+-- Wheel of Fortune (S70): both arms raised over the head with the hands apart, then one turn of the body up on its toes
+-- as the hands open wide above the head (the wheel turning over it; the hit, 0.5, late in the turn), stopping with the
+-- arms flung up and out in a burst.
 motions.wheelOfFortune = {
 	keys = {
-		k(0.15, merge(STAND, OVERHEAD, { waist = { 10, 0, 0 } }), "out"),
-		k(0.6, merge(STAND, OVERHEAD, { waist = { 12, 0, 0 }, root = { 0, 360, 0, 0.2 } }), "inOut"),
+		k(
+			0.15,
+			merge(STAND, {
+				root = { 2, -15, 0, 0.05 },
+				rShoulder = { 160, 0, 25 },
+				rElbow = { 35, 0, 0 },
+				lShoulder = { 160, 0, -25 },
+				lElbow = { 35, 0, 0 },
+				waist = { 8, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.3,
+			merge(STAND, {
+				root = { 3, 90, 0, 0.15 },
+				rShoulder = { 165, 0, 30 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 165, 0, -30 },
+				lElbow = { 20, 0, 0 },
+				waist = { 10, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.5,
+			merge(STAND, {
+				root = { 4, 315, 0, 0.22 },
+				rShoulder = { 150, 0, 48 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 150, 0, -48 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"linear"
+		),
+		k(
+			0.6,
+			merge(STAND, {
+				root = { 5, 360, 0, 0.25 },
+				rShoulder = { 142, 0, 58 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 142, 0, -58 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -25, 0, 0 },
+				waist = { 14, 0, 0 },
+			}),
+			"out"
+		),
 	},
 	recover = 0.3,
 	hit = 0.5,
 	lock = true,
 }
 
--- Brand of Light (S70): hands crossed at the chest like Purify, then the left palm thrust at the enemy.
+-- Brand of Light (S70): the mace drawn back by the right ear with the weight back (the embers gathering on it), then
+-- thrust head first at the enemy like a brand in a lunge at the hit (0.25), the left hand pulled back to the hip; pressed
+-- on with a tremor while the glyph burns.
 motions.brandOfLight = {
 	keys = {
-		k(0.06, {
-			rShoulder = { 30, 30, 0 },
-			rElbow = { 60, 0, 0 },
-			lShoulder = { 30, -30, 0 },
-			lElbow = { 60, 0, 0 },
-			waist = { -10, 0, 0 },
-		}, "out"), -- walka-wk: the arms drawn in
-		k(0.15, {
-			rShoulder = { 70, 60, 0 },
-			rElbow = { 110, 0, 0 },
-			lShoulder = { 70, -60, 0 },
-			lElbow = { 110, 0, 0 },
-			waist = { -6, 0, 0 },
-		}, "out"),
-		k(0.25, {
-			lShoulder = { 90, 0, -5 },
-			lElbow = { 5, 0, 0 },
-			lWrist = { -50, 0, 0 },
-			rShoulder = { 50, 40, 0 },
-			rElbow = { 100, 0, 0 },
-			waist = { -6, 10, 0 },
-		}, "out"),
-		k(0.36, {
-			lShoulder = { 96, 4, -5 },
-			lElbow = { 0, 0, 0 },
-			lWrist = { -58, 0, 0 },
-			rShoulder = { 44, 40, 0 },
-			rElbow = { 100, 0, 0 },
-			waist = { -8, 14, 0 },
-		}, "out"), -- walka-wk: the palm presses on
+		k(
+			0.12,
+			merge(loadBack(0.8), {
+				root = { 3, -10, 0, -0.28 },
+				rShoulder = { 120, -25, 30 },
+				rElbow = { 115, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 60, 20, -10 },
+				lElbow = { 40, 0, 0 },
+				waist = { 6, -24, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.2,
+			merge(loadBack(0.9), {
+				root = { 4, -12, 0, -0.32 },
+				rShoulder = { 125, -30, 34 },
+				rElbow = { 125, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				lShoulder = { 66, 22, -10 },
+				lElbow = { 30, 0, 0 },
+				waist = { 8, -28, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.25,
+			merge(lunge(0.8), {
+				root = { -10, 8, 0, -0.45 },
+				rShoulder = { 96, 6, -4 },
+				rElbow = { 2, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 12, 0, -30 },
+				lElbow = { 50, 0, 0 },
+				waist = { -12, 16, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.32,
+			merge(lunge(0.9), {
+				root = { -12, 10, 0, -0.5 },
+				rShoulder = { 100, 6, -4 },
+				rElbow = { 0, 0, 0 },
+				rWrist = { -34, 0, 0 },
+				lShoulder = { 4, 0, -34 },
+				lElbow = { 55, 0, 0 },
+				waist = { -14, 18, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.42,
+			merge(lunge(0.9), {
+				root = { -11, 9, 0, -0.47 },
+				rShoulder = { 97, 7, -3 },
+				rElbow = { 2, 0, 0 },
+				rWrist = { -31, 0, 0 },
+				lShoulder = { 6, 0, -33 },
+				lElbow = { 52, 0, 0 },
+				waist = { -13, 17, 0 },
+			}),
+			"linear"
+		),
+		k(
+			0.54,
+			merge(lunge(0.6), {
+				root = { -6, 6, 0, -0.32 },
+				rShoulder = { 80, 4, -2 },
+				rElbow = { 14, 0, 0 },
+				rWrist = { -15, 0, 0 },
+				lShoulder = { 15, 0, -25 },
+				lElbow = { 40, 0, 0 },
+				waist = { -8, 10, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.25,
 }
 
--- Hammer of Heaven (S70): a leap like Judgement, the mace brought down from the sky at 0.5 s.
+-- Hammer of Heaven (S70): a deep crouch with the arms swung down behind, a great leap with the mace raised behind the
+-- head in both hands and the back arched, a hang at the top while the hammer of light forms, then the fall into a
+-- two-handed slam on both feet at the hit and landing (0.5), the body jolted by the impact.
 motions.hammerOfHeaven = {
 	keys = {
 		k(
 			0.2,
-			merge(crouch(0.8), { rShoulder = { -20, 0, 10 }, lShoulder = { -20, 0, -10 }, root = { 0, 0, 0, -0.7 } }),
+			merge(crouch(0.9), {
+				root = { -8, 0, 0, -0.8 },
+				rShoulder = { -35, 0, 12 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { -35, 0, -12 },
+				lElbow = { 20, 0, 0 },
+				waist = { -16, 0, 0 },
+			}),
 			"out"
 		),
-		k(0.38, merge(air(1.8), OVERHEAD, { waist = { 10, 0, 0 }, root = { 0, 0, 0, 1.8 } }), "out"),
-		k(0.5, merge(crouch(1), SLAMMED, { waist = { -26, 0, 0 }, root = { -10, 0, 0, -0.9 } }), "in"),
-		k(0.7, merge(crouch(0.8), SLAMMED, { waist = { -20, 0, 0 } })),
+		k(
+			0.36,
+			merge(air(1.8), {
+				root = { 10, 0, 0, 1.8 },
+				rShoulder = { 176, 0, 10 },
+				rElbow = { 90, 0, 0 },
+				lShoulder = { 168, 0, 24 },
+				lElbow = { 90, 0, 0 },
+				waist = { 18, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.42,
+			merge(air(1.7), {
+				root = { 12, 0, 0, 1.7 },
+				rShoulder = { 178, 0, 10 },
+				rElbow = { 110, 0, 0 },
+				lShoulder = { 172, 0, 24 },
+				lElbow = { 110, 0, 0 },
+				waist = { 24, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.5,
+			merge(crouch(1.1), {
+				root = { -14, 0, 0, -1 },
+				rShoulder = { 22, 0, -6 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 24, 0, 14 },
+				lElbow = { 8, 0, 0 },
+				waist = { -32, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.56,
+			merge(crouch(0.95), {
+				root = { -10, 0, 0, -0.85 },
+				rShoulder = { 32, 0, -6 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 34, 0, 14 },
+				lElbow = { 14, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"snap"
+		),
+		k(0.7, merge(crouch(0.8), SLAMMED, { root = { -8, 0, 0, -0.72 }, waist = { -20, 0, 0 } }), "inOut"),
 	},
 	recover = 0.35,
 	hit = 0.5,
@@ -4397,110 +5108,159 @@ motions.hammerOfHeaven = {
 	trail = { from = 0.3, to = 0.52 },
 }
 
--- S145 (DESIGN-18 §6.4): the Cleric pools' new skills. walka-wk: each has its own motion now (anticipation, the
--- action on the server's time, follow-through), no longer the keys of an S114 skill.
--- Light Ray: the left palm drawn back past the right shoulder with the body wound up, then thrust at the target in a
--- half lunge; the ray leaves the palm at the release (0.25), the arm overshoots and settles.
+-- S145 (DESIGN-18 §6.4): the Cleric pools' new skills.
+-- Light Ray: the left palm drawn back past the right shoulder with the body wound up and the weight back, then thrust at
+-- the target in a half lunge with the right arm pulled back; the ray leaves the palm at the release (0.25), the arm
+-- overshoots and settles.
 motions.lightRay = {
 	keys = {
 		k(
 			0.12,
-			merge(crouch(0.25), {
-				lShoulder = { 70, -70, 0 },
-				lElbow = { 110, 0, 0 },
-				lWrist = { 10, 0, 0 },
-				rShoulder = { 30, 20, 10 },
-				rElbow = { 60, 0, 0 },
-				waist = { -4, -28, 0 },
+			merge(loadBack(0.5), {
+				root = { 2, -10, 0, -0.18 },
+				lShoulder = { 70, -62, 0 },
+				lElbow = { 115, 0, 0 },
+				lWrist = { 15, 0, 0 },
+				rShoulder = { 35, 20, 12 },
+				rElbow = { 65, 0, 0 },
+				waist = { -2, -30, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.2,
+			merge(loadBack(0.6), {
+				root = { 3, -12, 0, -0.21 },
+				lShoulder = { 72, -66, 0 },
+				lElbow = { 120, 0, 0 },
+				lWrist = { 20, 0, 0 },
+				rShoulder = { 38, 22, 12 },
+				rElbow = { 70, 0, 0 },
+				waist = { 0, -34, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.25,
-			merge(lunge(0.45), {
+			merge(lunge(0.55), {
+				root = { -6, 8, 0, -0.3 },
 				lShoulder = { 96, 8, 0 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { -55, 0, 0 },
-				rShoulder = { 20, 0, 18 },
-				rElbow = { 40, 0, 0 },
-				waist = { -8, 18, 0 },
+				rShoulder = { 10, 0, 22 },
+				rElbow = { 45, 0, 0 },
+				waist = { -8, 20, 0 },
 			}),
 			"in"
 		),
 		k(
 			0.33,
-			merge(lunge(0.5), {
-				lShoulder = { 102, 12, 0 },
-				lElbow = { 0, 0, 0 },
+			merge(lunge(0.6), {
+				root = { -8, 10, 0, -0.33 },
+				lShoulder = { 100, 12, 0 },
+				lElbow = { 4, 0, 0 },
 				lWrist = { -62, 0, 0 },
-				rShoulder = { 14, 0, 22 },
-				rElbow = { 35, 0, 0 },
-				waist = { -10, 22, 0 },
+				rShoulder = { 0, 0, 26 },
+				rElbow = { 40, 0, 0 },
+				waist = { -10, 24, 0 },
 			}),
-			"out"
+			"back"
 		),
 		k(
 			0.5,
-			merge(lunge(0.25), {
+			merge(lunge(0.3), {
+				root = { -3, 5, 0, -0.18 },
 				lShoulder = { 80, 6, 0 },
 				lElbow = { 15, 0, 0 },
 				lWrist = { -35, 0, 0 },
-				rShoulder = { 20, 0, 15 },
+				rShoulder = { 15, 0, 18 },
 				rElbow = { 45, 0, 0 },
 				waist = { -4, 12, 0 },
-			})
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.25,
 	release = 0.25,
 }
--- Blinding Light: both hands gathered before the face in a small crouch (the light held in), then thrown up and out
--- with the body arched back at the flash (0.3), held a breath.
+-- Blinding Light: both hands gathered before the face in a small crouch, the body curled round the light, then thrown
+-- forward and apart at the enemies at the hit (0.3) with the palms out, the chest opening and the body rising; the hands
+-- hold out while the cone of rays fans ahead.
 motions.blindingLight = {
 	keys = {
 		k(
 			0.14,
 			merge(crouch(0.35), {
-				rShoulder = { 95, 50, 0 },
-				rElbow = { 120, 0, 0 },
-				lShoulder = { 95, -50, 0 },
-				lElbow = { 120, 0, 0 },
-				waist = { -14, 0, 0 },
+				root = { -4, 0, 0, -0.32 },
+				rShoulder = { 100, 50, 0 },
+				rElbow = { 125, 0, 0 },
+				lShoulder = { 100, -50, 0 },
+				lElbow = { 125, 0, 0 },
+				waist = { -16, 0, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.22,
+			merge(crouch(0.42), {
+				root = { -5, 0, 0, -0.38 },
+				rShoulder = { 105, 52, 0 },
+				rElbow = { 132, 0, 0 },
+				lShoulder = { 105, -52, 0 },
+				lElbow = { 132, 0, 0 },
+				waist = { -20, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.3,
-			merge(STAND, {
-				rShoulder = { 150, -10, 35 },
-				rElbow = { 10, 0, 0 },
-				lShoulder = { 150, 10, -35 },
-				lElbow = { 10, 0, 0 },
-				lWrist = { -30, 0, 0 },
-				waist = { 18, 0, 0 },
-				root = { 6, 0, 0, 0.25 },
+			merge(stepIn(0.5), {
+				root = { 2, 0, 0, -0.05 },
+				rShoulder = { 118, -28, 0 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -45, 0, 0 },
+				lShoulder = { 118, 28, 0 },
+				lElbow = { 6, 0, 0 },
+				lWrist = { -45, 0, 0 },
+				waist = { 8, 0, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.46,
-			merge(STAND, {
-				rShoulder = { 140, -10, 40 },
-				rElbow = { 14, 0, 0 },
-				lShoulder = { 140, 10, -40 },
-				lElbow = { 14, 0, 0 },
-				lWrist = { -25, 0, 0 },
-				waist = { 14, 0, 0 },
-				root = { 4, 0, 0, 0.1 },
+			0.37,
+			merge(stepIn(0.5), {
+				root = { 4, 0, 0, 0 },
+				rShoulder = { 122, -34, 0 },
+				rElbow = { 4, 0, 0 },
+				rWrist = { -50, 0, 0 },
+				lShoulder = { 122, 34, 0 },
+				lElbow = { 4, 0, 0 },
+				lWrist = { -50, 0, 0 },
+				waist = { 12, 0, 0 },
 			}),
-			"out"
+			"snap"
+		),
+		k(
+			0.5,
+			merge(stepIn(0.4), {
+				root = { 3, 0, 0, -0.04 },
+				rShoulder = { 110, -30, 0 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 110, 30, 0 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { 8, 0, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.3,
 }
--- Miracle: kneeling, both arms raised to the sky with open palms gathering the light (the loop breathes between 0.4
--- and 0.6 for the cast time, both ends the same pose), then rising with the palms brought down towards the healed.
+-- Miracle: down on one knee with the hands joined, then both arms raised to the sky with open palms gathering the light;
+-- while it is cast the raised arms strain and tremble a little (the loop 0.4-0.6, both ends the same pose), then the
+-- Cleric rises and lays both palms out towards the healed as the light bursts on them.
 local MIRACLE_RAISED: Pose = merge(KNEEL, {
 	rShoulder = { 160, 0, 30 },
 	rElbow = { 15, 0, 0 },
@@ -4512,48 +5272,68 @@ local MIRACLE_RAISED: Pose = merge(KNEEL, {
 })
 motions.miracle = {
 	keys = {
-		k(
-			0.2,
-			merge(KNEEL, {
-				rShoulder = { 60, 45, 0 },
-				rElbow = { 120, 0, 0 },
-				lShoulder = { 60, -45, 0 },
-				lElbow = { 120, 0, 0 },
-				waist = { -16, 0, 0 },
-			}),
-			"out"
-		),
+		k(0.2, merge(PRAYING, { waist = { -16, 0, 0 } }), "out"),
 		k(0.4, MIRACLE_RAISED, "inOut"),
 		k(
 			0.5,
 			merge(MIRACLE_RAISED, {
-				rShoulder = { 166, 0, 36 },
-				lShoulder = { 166, 0, -36 },
-				waist = { 20, 0, 0 },
-				root = { 0, 0, 0, -1.2 },
+				root = { 0, 0, 0, -1.27 },
+				rShoulder = { 163, 0, 32 },
+				lShoulder = { 163, 0, -32 },
+				waist = { 18, 0, 0 },
 			}),
 			"inOut"
 		),
 		k(0.6, MIRACLE_RAISED, "inOut"),
 		k(
+			0.7,
+			merge(crouch(0.3), {
+				root = { 0, 0, 0, -0.27 },
+				rShoulder = { 150, 10, 20 },
+				rElbow = { 15, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { 150, -10, -20 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -20, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"in"
+		),
+		k(
 			0.82,
-			merge(lunge(0.3), {
-				rShoulder = { 85, 25, 0 },
-				rElbow = { 10, 0, 0 },
-				rWrist = { -35, 0, 0 },
-				lShoulder = { 85, -25, 0 },
-				lElbow = { 10, 0, 0 },
-				lWrist = { -35, 0, 0 },
+			merge(stepIn(0.5), {
+				root = { 0, 0, 0, -0.08 },
+				rShoulder = { 88, 22, 0 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -40, 0, 0 },
+				lShoulder = { 88, -22, 0 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -40, 0, 0 },
 				waist = { -6, 0, 0 },
 			}),
 			"out"
+		),
+		k(
+			0.95,
+			merge(stepIn(0.4), {
+				root = { 0, 0, 0, -0.06 },
+				rShoulder = { 80, 22, 0 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { -30, 0, 0 },
+				lShoulder = { 80, -22, 0 },
+				lElbow = { 12, 0, 0 },
+				lWrist = { -30, 0, 0 },
+				waist = { -4, 0, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	loop = { from = 0.4, to = 0.6 },
 }
--- Consecrate: the mace swung up in both hands, rising on the toes, then driven head down into the ground at the feet
--- in a deep crouch (0.25); the Cleric stays down while the waves of light run out, then rises.
+-- Consecrate: a small dip with the mace at the chest, the mace swung up in both hands with the body rising on the toes,
+-- then driven head down into the ground at the feet in a deep crouch at the hit (0.25); the Cleric stays down leaning
+-- on the haft, breathing, while the waves of light run out, then rises.
 local CONSECRATE_DOWN: Pose = merge(crouch(1), {
 	rShoulder = { 40, 20, -10 },
 	rElbow = { 20, 0, 0 },
@@ -4564,10 +5344,23 @@ local CONSECRATE_DOWN: Pose = merge(crouch(1), {
 })
 motions.consecrate = {
 	keys = {
-		k(0.12, merge(STAND, OVERHEAD, { waist = { 14, 0, 0 }, root = { 4, 0, 0, 0.3 } }), "out"),
+		k(
+			0.06,
+			merge(crouch(0.25), {
+				root = { -2, 0, 0, -0.22 },
+				rShoulder = { 70, 25, 10 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 70, -25, 20 },
+				lElbow = { 70, 0, 0 },
+				waist = { -6, 0, 0 },
+			}),
+			"out"
+		),
+		k(0.16, merge(STAND, OVERHEAD, { root = { 5, 0, 0, 0.3 }, waist = { 16, 0, 0 } }), "out"),
 		k(0.25, CONSECRATE_DOWN, "in"),
-		k(0.34, merge(CONSECRATE_DOWN, { waist = { -36, 0, 0 }, root = { -6, 0, 0, -0.95 } }), "out"),
-		k(0.75, CONSECRATE_DOWN),
+		k(0.32, merge(CONSECRATE_DOWN, { root = { -6, 0, 0, -0.98 }, waist = { -36, 0, 0 } }), "snap"),
+		k(0.55, merge(CONSECRATE_DOWN, { root = { -3, 0, 0, -0.86 }, waist = { -28, 0, 0 } }), "inOut"),
+		k(0.75, CONSECRATE_DOWN, "inOut"),
 		k(
 			0.95,
 			merge(crouch(0.3), { rShoulder = { 30, 10, 0 }, lShoulder = { 30, -10, 0 }, waist = { -8, 0, 0 } }),
@@ -4578,150 +5371,227 @@ motions.consecrate = {
 	hit = 0.25,
 	trail = { from = 0.1, to = 0.28 },
 }
--- Holy Chains: the left arm wound across the body, flung at the target like a whip in a lunge (0.25), then yanked
--- back to the hip with the body leaning away (the chain pulled tight).
+-- Holy Chains: the left arm wound across the body with the weight back (the links gathering), flung at the target like
+-- a whip in a lunge at the hit (0.25), then the fist yanked back to the hip with the body leaning away on the back leg,
+-- the chain pulled tight and held straining.
 motions.holyChains = {
 	keys = {
 		k(
 			0.12,
-			merge(crouch(0.2), {
-				lShoulder = { 60, -80, 0 },
-				lElbow = { 90, 0, 0 },
+			merge(loadBack(0.6), {
+				root = { 2, -10, 0, -0.21 },
+				lShoulder = { 62, -60, 0 },
+				lElbow = { 100, 0, 0 },
 				rShoulder = { 40, 20, 0 },
 				rElbow = { 80, 0, 0 },
-				waist = { -6, -30, 0 },
+				waist = { -4, -32, 0 },
 			}),
 			"out"
 		),
 		k(
 			0.25,
-			merge(lunge(0.6), {
-				lShoulder = { 100, 10, -10 },
+			merge(lunge(0.7), {
+				root = { -8, 8, 0, -0.35 },
+				lShoulder = { 102, 10, -10 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { 30, 0, 0 },
-				rShoulder = { 20, 0, 20 },
+				rShoulder = { 15, 0, 22 },
 				rElbow = { 50, 0, 0 },
 				waist = { -10, 22, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.4,
-			merge(lunge(0.2), {
-				lShoulder = { 30, 0, -30 },
-				lElbow = { 70, 0, 0 },
-				lWrist = { 30, 0, 0 },
-				rShoulder = { 30, 0, 20 },
-				rElbow = { 60, 0, 0 },
-				waist = { 14, -10, 0 },
-				root = { 8, 0, 0, -0.2 },
+			0.31,
+			merge(lunge(0.75), {
+				root = { -9, 9, 0, -0.38 },
+				lShoulder = { 98, 12, -10 },
+				lElbow = { 2, 0, 0 },
+				lWrist = { 40, 0, 0 },
+				rShoulder = { 12, 0, 24 },
+				rElbow = { 48, 0, 0 },
+				waist = { -11, 24, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.42,
+			merge(loadBack(1), {
+				root = { 8, -6, 0, -0.3 },
+				lShoulder = { 25, 0, -30 },
+				lElbow = { 85, 0, 0 },
+				lWrist = { 20, 0, 0 },
+				rShoulder = { 30, 0, 22 },
+				rElbow = { 60, 0, 0 },
+				waist = { 14, -12, 0 },
+			}),
+			"back"
+		),
+		k(
 			0.55,
+			merge(loadBack(0.9), {
+				root = { 7, -6, 0, -0.3 },
+				lShoulder = { 28, 0, -28 },
+				lElbow = { 80, 0, 0 },
+				lWrist = { 20, 0, 0 },
+				rShoulder = { 28, 0, 20 },
+				rElbow = { 60, 0, 0 },
+				waist = { 12, -10, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.7,
 			merge(STAND, {
-				lShoulder = { 35, 0, -25 },
-				lElbow = { 65, 0, 0 },
-				rShoulder = { 25, 0, 15 },
-				rElbow = { 50, 0, 0 },
-				waist = { 8, -6, 0 },
-			})
+				lShoulder = { 30, 0, -22 },
+				lElbow = { 60, 0, 0 },
+				rShoulder = { 22, 0, 15 },
+				rElbow = { 45, 0, 0 },
+				waist = { 6, -4, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.25,
 }
--- Holy Nova: crouched with both fists gathered at the chest (the light pressed in), then a burst upwards: the body
--- leaves the ground with the arms flung wide and down in a star at the hit (0.3), landing soft.
+-- Holy Nova: crouched and curled round the fists at the chest (the light drawn in), sinking lower, then the burst at the
+-- hit (0.3): the body leaves the ground with the arms and legs flung wide in a star and the chest open, then lands softly
+-- on bent knees.
 motions.holyNova = {
 	keys = {
 		k(
-			0.16,
+			0.14,
 			merge(crouch(0.6), {
+				root = { -6, 0, 0, -0.54 },
 				rShoulder = { 70, 55, 0 },
 				rElbow = { 130, 0, 0 },
 				lShoulder = { 70, -55, 0 },
 				lElbow = { 130, 0, 0 },
-				waist = { -20, 0, 0 },
+				waist = { -22, 0, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.24,
+			merge(crouch(0.75), {
+				root = { -8, 0, 0, -0.68 },
+				rShoulder = { 66, 58, 0 },
+				rElbow = { 138, 0, 0 },
+				lShoulder = { 66, -58, 0 },
+				lElbow = { 138, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.3,
-			merge(air(0.6, 0.2), {
-				rShoulder = { 60, 0, 110 },
+			merge(air(0.7, 0.2), {
+				root = { 6, 0, 0, 0.7 },
+				rShoulder = { 70, 0, 115 },
 				rElbow = { 5, 0, 0 },
-				lShoulder = { 60, 0, -110 },
+				lShoulder = { 70, 0, -115 },
 				lElbow = { 5, 0, 0 },
-				waist = { 14, 0, 0 },
-				rHip = { 0, 0, 18 },
-				lHip = { 0, 0, -18 },
+				waist = { 16, 0, 0 },
+				rHip = { 0, 0, 20 },
+				lHip = { 0, 0, -20 },
+			}),
+			"snap"
+		),
+		k(
+			0.4,
+			merge(air(0.5, 0.2), {
+				root = { 5, 0, 0, 0.5 },
+				rShoulder = { 60, 0, 108 },
+				rElbow = { 8, 0, 0 },
+				lShoulder = { 60, 0, -108 },
+				lElbow = { 8, 0, 0 },
+				waist = { 12, 0, 0 },
+				rHip = { 0, 0, 14 },
+				lHip = { 0, 0, -14 },
+			}),
+			"out"
+		),
+		k(
+			0.52,
+			merge(crouch(0.45), {
+				root = { -3, 0, 0, -0.4 },
+				rShoulder = { 35, 0, 50 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 35, 0, -50 },
+				lElbow = { 12, 0, 0 },
+				waist = { -6, 0, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.42,
-			merge(air(0.3, 0.2), {
-				rShoulder = { 50, 0, 100 },
-				lShoulder = { 50, 0, -100 },
-				waist = { 10, 0, 0 },
-				rHip = { 0, 0, 12 },
-				lHip = { 0, 0, -12 },
+			0.64,
+			merge(crouch(0.2), {
+				root = { 0, 0, 0, -0.18 },
+				rShoulder = { 28, 0, 40 },
+				rElbow = { 14, 0, 0 },
+				lShoulder = { 28, 0, -40 },
+				lElbow = { 14, 0, 0 },
+				waist = { -2, 0, 0 },
 			}),
 			"out"
 		),
-		k(0.55, merge(crouch(0.3), { rShoulder = { 30, 0, 40 }, lShoulder = { 30, 0, -40 }, waist = { -4, 0, 0 } })),
 	},
 	recover = 0.3,
 	hit = 0.3,
 }
--- Rebuke: the mace pulled back to the right hip with both hands and the body turned away, then shoved straight ahead
--- in a lunge (0.2) like a ram, the shoulders following through.
+-- Rebuke: the mace pulled back to the right hip in both hands with the body turned away and the weight back, then
+-- shoved straight ahead like a ram in a long lunge at the hit (0.2), the shoulders following through; the push holds a
+-- breath.
 motions.rebuke = {
 	keys = {
 		k(
 			0.1,
-			merge(crouch(0.35), {
-				rShoulder = { 10, 0, 30 },
-				rElbow = { 90, 0, 0 },
-				lShoulder = { 40, 60, 0 },
-				lElbow = { 100, 0, 0 },
+			merge(loadBack(0.9), {
+				root = { 2, -12, 0, -0.32 },
+				rShoulder = { -15, 0, 20 },
+				rElbow = { 85, 0, 0 },
+				lShoulder = { 35, -45, 20 },
+				lElbow = { 80, 0, 0 },
 				waist = { -6, -35, 0 },
 			}),
 			"out"
 		),
 		k(
 			0.2,
-			merge(lunge(0.8), {
-				rShoulder = { 88, 10, 0 },
-				rElbow = { 10, 0, 0 },
-				lShoulder = { 88, -10, 0 },
-				lElbow = { 15, 0, 0 },
-				waist = { -14, 10, 0 },
+			merge(lunge(1), {
+				root = { -12, 6, 0, -0.5 },
+				rShoulder = { 90, 10, 0 },
+				rElbow = { 8, 0, 0 },
+				lShoulder = { 90, -10, 0 },
+				lElbow = { 12, 0, 0 },
+				waist = { -14, 12, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.3,
-			merge(lunge(0.9), {
-				rShoulder = { 92, 12, 0 },
+			0.28,
+			merge(lunge(1.05), {
+				root = { -14, 8, 0, -0.54 },
+				rShoulder = { 94, 12, 0 },
 				rElbow = { 4, 0, 0 },
-				lShoulder = { 92, -12, 0 },
+				lShoulder = { 94, -12, 0 },
 				lElbow = { 8, 0, 0 },
 				waist = { -18, 14, 0 },
 			}),
-			"out"
+			"back"
 		),
 		k(
 			0.45,
-			merge(lunge(0.4), {
+			merge(lunge(0.5), {
+				root = { -5, 3, 0, -0.25 },
 				rShoulder = { 60, 10, 0 },
 				rElbow = { 30, 0, 0 },
 				lShoulder = { 60, -10, 0 },
 				lElbow = { 35, 0, 0 },
 				waist = { -8, 6, 0 },
-			})
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.25,
