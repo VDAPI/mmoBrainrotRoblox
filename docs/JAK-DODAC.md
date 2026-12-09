@@ -484,6 +484,11 @@
   `hg.loft` / `fk.loft_up` / `tube_along`, czapki włosów i `patch` patrzą już na zewnątrz; powłokę, której strona
   zależy od kolejności rzędów, oddaj przez `hg.outward(m)`. Eksport zestawu twarzy i części strojów odmawia, gdy
   któraś zamknięta część patrzy do środka (`hg.inward_parts`).
+  Panele przy nogach (2026-12-09): każda część zestawu przyspawana do uda lub łydki (rura szaty, poły, buty)
+  poszerza tę nogę dla tabardów, stuł i peleryn (`ClassKit.legReach`, atrybuty nogi `ClothReachTop` /
+  `ClothReachBottom`, `ClothController`), więc panel jedzie po rurze szaty zamiast w niej znikać; `fitting.py` liczy
+  to tak samo. Rzeczy wiszące przy biodrze (księga, fiolki) przesuwa nad poły `ClassKits.FIT`. Podgląd z atrapami
+  zapisuje `tools/kits/kit_robetest.json`: `gen_kits.py` go pomija, nie commituj go.
 - **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
   `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i
   `front` (gdzie zaczyna się skała, za licem fasady wylotu). Fasada generatora przy wylocie zostawia przejście przez

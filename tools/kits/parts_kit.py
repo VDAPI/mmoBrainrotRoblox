@@ -1149,6 +1149,107 @@ def stole_scholar(gid="stole_scholar"):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# the warlock's tatters (Studio round 8, 2026-12-09: the kit's ten hip strips were flat sticks 0.16 wide, rigid on the
+# LowerTorso, half inside the bell sleeves, the forward leg's skirt tube passing through them in a stride; the book and
+# the vials sat on them). Ragged strips instead on each thigh's robe tube (MAGE_SKIRT), moving with the leg like the
+# tube: two layers (cloth3 over cloth2), from under the sash (y -0.69) round the front, the outer side and the back to
+# above the knee, each strip narrowing down to one to three torn tails. Measured on kit_mage_warlock (round 8): sash
+# x +-1.2 y -0.74..-0.46; tabard_f x +-0.45 z -0.87..-0.99; chains front y -0.97..-0.58; the book (left) and the vials
+# (right) at the hip's side y -1.12..-0.47 (moved out 0.08 over the strips, ClassKits.FIT); the cape behind (z >= 0.77).
+
+
+def tube_point(side, phi, y, lift=0.0):
+    """A point on a thigh's robe tube (MAGE_SKIRT, superellipse n 3 round (side * c, 0)) at angle phi (0 at the front,
+    pi/2 on the outer side, pi at the back) and Roblox height y, `lift` out along the section's normal."""
+    a, c = body_at(MAGE_SKIRT, y)
+
+    def raw(p):
+        return (side * (c + a * se(math.sin(p), 3.0)), y, -a * se(math.cos(p), 3.0))
+
+    p = raw(phi)
+    if lift:
+        e = 2e-3
+        p0, p1 = raw(phi - e), raw(phi + e)
+        tx, tz = p1[0] - p0[0], p1[2] - p0[2]
+        nx, nz = tz, -tx  # perpendicular in the section's plane; the one looking away from the tube's axis
+        if nx * (p[0] - side * c) + nz * p[2] < 0:
+            nx, nz = -nx, -nz
+        k = math.hypot(nx, nz) or 1.0
+        p = (p[0] + nx / k * lift, y, p[2] + nz / k * lift)
+    return p
+
+
+TATTER_TOP = -0.69  # under the sash (its bottom edge at -0.74)
+TATTER_ROWS = [0.0, 0.06, 0.14, 0.24, 0.35, 0.46, 0.57, 0.67, 0.76, 0.84, 0.91, 0.96, 1.0]
+
+
+def tatter_strip(side, phi0, phi1, y_end, tails, rnd, lift, flare, thick, notch=0.24, taper=0.22, billow=0.012):
+    """One torn strip on a thigh's tube across phi0..phi1 (at the top), down to its tails' tips at about y_end: a
+    closed slab `thick` thick lying `lift` off the tube (tucked in at the top, standing off `flare` more at the tips),
+    narrowing down by `taper`, its bottom cut into `tails` points with notches `notch` deep, a little fuller in the
+    middle (`billow`) and its tails turned aside a little."""
+    cols = 3 * tails + 1
+    us = [i / (cols - 1) for i in range(cols)]
+    ends = [y_end + rnd.uniform(-0.07, 0.07) for _ in range(tails)]  # each tail its own length
+    twist = rnd.uniform(-0.06, 0.06)  # the tips turned aside
+    wob = [rnd.uniform(-0.012, 0.012) for _ in range(len(TATTER_ROWS))]  # the side edges not quite straight
+    jit = [rnd.uniform(-0.02, 0.02) for _ in range(cols)]
+
+    def bottom(i, u):
+        k = min(tails - 1, int(u * tails))
+        h = abs(math.sin(math.pi * tails * u))
+        cut = notch * (1 - h ** 1.4)
+        if i in (0, cols - 1):
+            cut = notch * 1.1
+        return ends[k] + cut + jit[i] * (0.4 + h)
+
+    mid = (phi0 + phi1) / 2
+    top_g, bot_g = [], []
+    for r, v in enumerate(TATTER_ROWS):
+        row_t, row_b = [], []
+        for i, u in enumerate(us):
+            narrow = 1 - taper * v
+            phi = mid + (u - 0.5) * (phi1 - phi0) * narrow + twist * v * v
+            if i in (0, cols - 1):
+                phi += wob[r] * (1 if i == 0 else -1)
+            yb = bottom(i, u)
+            y = TATTER_TOP + v * (yb - TATTER_TOP)
+            tuck = smooth(v / 0.16)  # comes out from under the sash
+            off = lift * tuck - 0.006 * (1 - tuck) + flare * v * v + billow * (0.4 + v) * math.sin(math.pi * u)
+            t = thick * (0.45 + 0.55 * tuck)
+            row_t.append(rb(*tube_point(side, phi, y, off + t / 2)))
+            row_b.append(rb(*tube_point(side, phi, y, off - t / 2)))
+        top_g.append(row_t)
+        bot_g.append(row_b)
+    return shell(top_g, bot_g)
+
+
+# per strip of each leg (top angles from the front over the outer side to the back): its tails' length and count;
+# the front ones shorter (a walking thigh's front), the outer side's and the back's longer, all above the knee (-1.95)
+TATTER_OUTER = [(-0.18, 0.34, -1.56, 2), (0.28, 0.76, -1.70, 1), (0.70, 1.16, -1.66, 2), (1.10, 1.58, -1.84, 1),
+                (1.52, 2.00, -1.78, 2), (1.94, 2.42, -1.88, 1), (2.36, 2.84, -1.80, 2), (2.78, 3.26, -1.74, 1)]
+TATTER_UNDER = [(0.04, 0.54, -1.78, 1), (0.48, 0.96, -1.86, 2), (0.90, 1.36, -1.90, 1), (1.30, 1.80, -1.86, 2),
+                (1.74, 2.20, -1.92, 1), (2.14, 2.62, -1.88, 2), (2.56, 3.04, -1.90, 1)]
+
+
+def tatters_warlock(gid="tatters_warlock"):
+    for side, S, leg, seed in ((1, "R", "RightUpperLeg", 11), (-1, "L", "LeftUpperLeg", 23)):
+        rnd = random.Random(seed)
+        under = Mesh()
+        for k, (p0, p1, y_end, tails) in enumerate(TATTER_UNDER):
+            under.extend(tatter_strip(side, p0, p1, y_end + rnd.uniform(-0.04, 0.02), tails, rnd,
+                                      lift=0.022 + 0.005 * (k % 2), flare=0.03, thick=0.012, notch=0.3, taper=0.26,
+                                      billow=0.006))
+        put(f"{gid}-under_{S}", under, "cloth2", leg)
+        outer = Mesh()
+        for k, (p0, p1, y_end, tails) in enumerate(TATTER_OUTER):
+            # every other strip a little further out: where neighbours overlap at the top one lies on the other
+            outer.extend(tatter_strip(side, p0, p1, y_end + rnd.uniform(-0.06, 0.04), tails, rnd,
+                                      lift=0.046 + 0.007 * (k % 2), flare=0.05, thick=0.014, notch=0.42, taper=0.34))
+        put(f"{gid}-outer_{S}", outer, "cloth3", leg)
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # the kit
 
 
@@ -1167,6 +1268,8 @@ GROUPS = {
     "mantle_pilgrim": mantle_pilgrim,
     # the scholar's stole lying on the chest (instead of two boards) and the scroll case off its strap's X
     "stole_scholar": stole_scholar,
+    # the warlock's torn strips on the thighs' robe tubes (instead of ten flat sticks on the hips)
+    "tatters_warlock": tatters_warlock,
 }
 
 

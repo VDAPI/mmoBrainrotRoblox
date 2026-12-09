@@ -331,13 +331,28 @@ ClassKits.FIT = table.freeze({
 	-- the noble's collar (1.62)
 	nn_collar = { drop = 0.12 },
 	nn_collartrim = { drop = 0.12 },
-	-- the warlock's hip chains hung 0.12 in front of the sash they hang from (its front at z -0.72)
-	mw_chains = { nudge = { 0, 0, 0.11 } },
-	mw_chainlinks = { nudge = { 0, 0, 0.11 } },
-	-- the arcane mage's halo stood half a stud off the back (z 1.15 behind a back at 0.66), held by a long strut
-	ma_halo = { nudge = { 0, 0, -0.25 } },
-	ma_halorunes = { nudge = { 0, 0, -0.25 } },
-	ma_halostrut = { depth = 0.57 },
+	-- the warlock's hip chains hung 0.12 in front of the sash they hang from (its front at z -0.72); Studio round 8:
+	-- the torn strips of the parts kit (tatters_warlock) lie on the thighs' tubes under them, the chains on the strips
+	mw_chains = { nudge = { 0, 0, 0.07 } },
+	mw_chainlinks = { nudge = { 0, 0, 0.07 } },
+	-- and the book (left hip) and the vials (right hip) over the strips instead of through them, the sash's tail in
+	-- front of them
+	mw_book = { nudge = { -0.12, 0, 0 } },
+	mw_book_gem = { nudge = { -0.12, 0, 0 } },
+	mw_book_pages = { nudge = { -0.12, 0, 0 } },
+	mw_bookcaps = { nudge = { -0.12, 0, 0 } },
+	mw_bookchain = { nudge = { -0.12, 0, 0 } },
+	mw_bookstrap = { nudge = { -0.12, 0, 0 } },
+	mw_vials = { nudge = { 0.12, 0, 0 } },
+	mw_vialnecks = { nudge = { 0.12, 0, 0 } },
+	mw_vialcorks = { nudge = { 0.12, 0, 0 } },
+	mw_vialstraps = { nudge = { 0.12, 0, 0 } },
+	mw_sash_tail = { nudge = { 0, 0, -0.04 } },
+	-- the arcane mage's halo stood half a stud off the back (z 1.15 behind a back at 0.66), held by a long strut;
+	-- Studio round 8: 0.25 nearer, its runes (z 1.08..1.22) touched the high collar's back (0.85): 0.2 nearer
+	ma_halo = { nudge = { 0, 0, -0.2 } },
+	ma_halorunes = { nudge = { 0, 0, -0.2 } },
+	ma_halostrut = { depth = 0.63 },
 } :: { [string]: Fit })
 
 -- Owner 2026-12-08 ("the outfits are nice though they glitch too, not all are nice"), Studio review 2026-12-09 (the
@@ -418,7 +433,9 @@ ClassKits.PATCH = table.freeze({
 			"ms_scrollstrap",
 		},
 	},
-	kit_mage_warlock = { add = { "robe_mage" }, hide = {} },
+	-- the warlock: torn strips in two layers on the thighs' robe tubes, moving with the legs, instead of ten flat sticks
+	-- rigid on the hips (half inside the sleeves, the forward leg passing through them; Studio round 8)
+	kit_mage_warlock = { add = { "robe_mage", "tatters_warlock" }, hide = { "mw_tatters_cloth2", "mw_tatters_cloth3" } },
 	npc_shaman = { add = { "robe_mage" }, hide = {} },
 } :: { [string]: Patch })
 

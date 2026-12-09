@@ -372,16 +372,59 @@ def pose_matrices(pose):
     return out
 
 
-def limbs_world(poses):
-    """Thighs, shins, heels/toes and the trunk as segments (Roblox axes), like Controllers/ClothController."""
+LEG_TAPER, LEG_END = 0.08, 0.3  # Logic/ClassKit.LEG_TAPER / LEG_END
+
+
+def leg_reach(box, part_half):
+    """Logic/ClassKit.legReach: (x, z) reach of a piece round its leg at the leg's top and bottom end (None = not
+    there); box = (cx, cy, cz, hx, hy, hz) in the leg's frame."""
+    cx, cy, cz, hx, hy, hz = box
+    w, r = abs(cx) + hx, abs(cz) + hz
+    y0, y1 = cy - hy, cy + hy
+
+    def at(y):
+        k = LEG_TAPER * (min(max(y, y0), y1) - y0)
+        return (max(0.0, w - k), max(0.0, r - k))
+
+    near_top, near_bottom = y1 >= part_half - LEG_END, y0 <= -part_half + LEG_END
+    top = at(part_half) if near_top else ((w, r) if not near_bottom else None)
+    bottom = at(-part_half) if near_bottom else ((w, r) if not near_top else None)
+    return top, bottom
+
+
+def legs_reach(kit_objs, pieces):
+    """Util/AvatarBuild.noteReach: per leg, the widest reach of its pieces at its top and bottom (x, z)."""
+    out = {}
+    for name, o in kit_objs.items():
+        part = pieces[name.split(".")[0]]["attach"]
+        if not part.endswith(("UpperLeg", "LowerLeg")):
+            continue
+        c, s = REST[part]
+        vs = verts_rb(o)
+        lo = [min(v[i] for v in vs) - c[i] for i in range(3)]
+        hi = [max(v[i] for v in vs) - c[i] for i in range(3)]
+        box = tuple((lo[i] + hi[i]) / 2 for i in range(3)) + tuple((hi[i] - lo[i]) / 2 for i in range(3))
+        top, bottom = leg_reach(box, s[1] / 2)
+        cur = out.setdefault(part, [(0.0, 0.0), (0.0, 0.0)])
+        for k, v in enumerate((top, bottom)):
+            if v:
+                cur[k] = (max(cur[k][0], v[0]), max(cur[k][1], v[1]))
+    return out
+
+
+def limbs_world(poses, reach=None):
+    """Thighs, shins, heels/toes and the trunk as segments (Roblox axes), like Controllers/ClothController: a leg as
+    wide as the kit pieces round it reach (legs_reach), at its top (w, r) and bottom (wb, rb)."""
     out = []
+    reach = reach or {}
 
     def axis(name):
         c, s = REST[name]
         m = poses[name]
         a = m @ Vector((c[0], c[1] + s[1] / 2, c[2]))
         b = m @ Vector((c[0], c[1] - s[1] / 2, c[2]))
-        out.append((a, b, s[0] / 2, s[2] / 2))
+        (tw, tr), (bw, br) = reach.get(name, [(0.0, 0.0), (0.0, 0.0)])
+        out.append((a, b, max(s[0] / 2, tw), max(s[2] / 2, tr), max(s[0] / 2, bw), max(s[2] / 2, br)))
 
     for side in ("Left", "Right"):
         axis(side + "UpperLeg")
@@ -389,11 +432,11 @@ def limbs_world(poses):
         c, s = REST[side + "Foot"]
         for z in (-s[2] / 2, s[2] / 2):
             p = poses[side + "Foot"] @ Vector((c[0], c[1], c[2] + z))
-            out.append((p, p, s[0] / 2, s[1] / 2))
+            out.append((p, p, s[0] / 2, s[1] / 2, s[0] / 2, s[1] / 2))
     ut, lt = REST["UpperTorso"], REST["LowerTorso"]
     a = poses["UpperTorso"] @ Vector((0, ut[0][1] + ut[1][1] / 2, 0))
     b = poses["LowerTorso"] @ Vector((0, lt[0][1] - lt[1][1] / 2, 0))
-    out.append((a, b, ut[1][0] / 2, ut[1][2] / 2))
+    out.append((a, b, ut[1][0] / 2, ut[1][2] / 2, ut[1][0] / 2, ut[1][2] / 2))
     return out
 
 
@@ -404,7 +447,7 @@ def bound(side, panel, limbs):
     face = panel["z"] + panel["inner"]
     limit = -CLOTH["maxSwing"] if front else CLOTH["maxSwing"]
     m = CLOTH["margin"]
-    for a, b, w, r in limbs:
+    for a, b, wa, ra, wb, rb_ in limbs:
         lo, hi = min(a.y, b.y), max(a.y, b.y)
         if hi < bottom or lo > top:
             continue
@@ -415,6 +458,7 @@ def bound(side, panel, limbs):
             t = (y - a.y) / span if abs(span) > 1e-6 else 0
             x = a.x + (b.x - a.x) * t
             z = a.z + (b.z - a.z) * t
+            w, r = wa + (wb - wa) * t, ra + (rb_ - ra) * t
             if x + w < panel["x0"] - m or x - w > panel["x1"] + m:
                 continue
             dy = panel["y"] - y
@@ -509,6 +553,7 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
             pieces[name] = {"attach": part, "role": "leather"}
     bpy.context.view_layer.update()  # matrix_world follows a new location only after an update
     rest_world = {n: o.matrix_world.copy() for n, o in kit_objs.items()}
+    reach = legs_reach(kit_objs, pieces)
 
     # panels: the pieces of one panel share a part, a hinge and a side
     panels = {}
@@ -597,7 +642,7 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
         pose, speed = POSES[pose_name]
         poses = pose_matrices(pose)
         poses_inv = {n: m.inverted() for n, m in poses.items()}
-        limbs = limbs_world(poses)
+        limbs = limbs_world(poses, reach)
         # the body
         for name, o in body.items():
             o.matrix_world = C @ poses[name] @ CI @ body_rest[name]
@@ -610,7 +655,7 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
             rc = Vector(REST[part][0])
             # limbs in the part's frame (its rest centre at the origin, posed)
             to_part = Matrix.Translation(-rc) @ poses_inv[part]
-            local = [(to_part @ a, to_part @ b, w, r) for a, b, w, r in limbs]
+            local = [(to_part @ a, to_part @ b, *rest) for a, b, *rest in limbs]
             panel = {"y": p["hinge"].y, "z": p["hinge"].z, "hem": p["hem"], "inner": p["inner"],
                      "x0": p["x0"], "x1": p["x1"]}
             pitch = target(p["side"], p["amp"], speed)

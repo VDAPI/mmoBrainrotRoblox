@@ -350,5 +350,21 @@
  "stole_scholar-tassel_R": {
   "attach": "UpperTorso",
   "role": "gold"
+ },
+ "tatters_warlock-outer_L": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth3"
+ },
+ "tatters_warlock-outer_R": {
+  "attach": "RightUpperLeg",
+  "role": "cloth3"
+ },
+ "tatters_warlock-under_L": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "tatters_warlock-under_R": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
  }
 }
