@@ -6368,3 +6368,6 @@
   ogłuszenie wokół i przyciąganie umiejętności z podpisem (`sg`) rysuje `Vfx/SgExtra` w jej szkole (ogień, lód,
   błyskawica, arkana, święte światło, leczenie, wiatr, jad, stal, szał) zamiast wspólnego `Library.shockwave`; szkoła
   z żywiołu, potem z koloru wpisu (`holy`, `heal`), potem z klasy (szał: ciemnokarmazynowe umiejętności Wojownika).
+- HUD zostaje w żelazie (właściciel 2026-12-09, odpowiedź na pytanie po przebudowie okien): paski, minimapa i przyciski
+  na ekranie zostają ciemne i półprzezroczyste, bo leżą na świecie gry; drewniana tablica (`UI/Wood`) jest tylko dla okien
+  i okienek z pytaniem.
