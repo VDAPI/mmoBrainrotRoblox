@@ -488,11 +488,15 @@ end
 
 pieces.sgwBladeWhirlCast = function(ctx: Ctx)
 	local centre = centreOf(ctx, ctx.caster, "chest", 0)
+	-- (round 6: the whirl read white over the body) blue steel, not near-white
+	local steel = STEEL_DEEP:Lerp(STEEL, 0.55)
 	for k = 0, 1 do
-		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, 0.9, k * math.pi), ctx.seconds + 0.05, STEEL, {
+		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, 0.9, k * math.pi), ctx.seconds + 0.05, steel, {
 			width = 0.35,
 			life = 0.2,
 			key = "trailStreak",
+			emission = 0.8,
+			white = 0.3,
 			simple = ctx.simple,
 		})
 	end
@@ -522,8 +526,10 @@ pieces.sgwBladeWhirlCore = function(ctx: Ctx)
 		sizeSeq = ns({ { 0, 0 }, { 0.3, 0.9 }, { 1, 0 } }),
 		rot = { 0, 360 },
 	})
-	SgKit.core(chest, STEEL, 4, 0.2, ctx.simple)
-	light(ctx, chest, STEEL, 14, 4, 0.25)
+	-- (Studio review 2026-12-09, round 6: "one big white bloom over the torso whites out the body, no steel disc
+	-- readable": a near-white core 4 studs across on the Warrior's own chest) a small blue-steel glint and a dimmer light
+	SgKit.core(chest, STEEL_DEEP:Lerp(STEEL, 0.35), 1.6, 0.15, ctx.simple)
+	light(ctx, chest, STEEL_DEEP:Lerp(STEEL, 0.5), 12, 1.6, 0.2)
 end
 
 -- Studio sweep 2026-12-09 ("the arc is weak and small"): every wave the blades sweep a full ring of steel round the
@@ -606,12 +612,14 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 					start + 0.5 + k * math.pi * 2 / 3
 				),
 				0.3,
-				STEEL,
+				STEEL_DEEP:Lerp(STEEL, 0.5),
 				{
 					width = 0.6,
 					life = 0.22,
 					key = "trailStreak",
 					to = ctx.color,
+					emission = 0.8,
+					white = 0.3,
 				}
 			)
 		end

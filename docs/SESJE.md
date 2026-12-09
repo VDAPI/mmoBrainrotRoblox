@@ -16224,3 +16224,12 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Controllers/CombatFxController`.
 - Podgląd bez celu: `SgHunter` `preyOf` i `pointFollow` (Namierzenie: `sghBeadCross`, `sghBeadGlint`, `sghBeadMotes`;
   `sghMarkMotes`), `sgwShieldBashStun` nad punktem trafienia. Pliki: `Vfx/SgHunter`, `Vfx/SgWarrior`.
+- Szósta runda w Studio: `SgKit.viewRight`, `sghBeadCross` (cztery ramiona zawsze), `sgwBladeWhirlCore` (mały rdzeń
+  `STEEL_DEEP`), smugi Wiru w niebieskiej stali, `sgmArcaneTorrent` (poświata `glow` + trzon bez tekstury),
+  `sgmChainLink` `jag`, `sgmLightningBoltHit` (krótki piorun w dół + trzy łuki), `SgKit.bolt` (rdzeń mniej biały,
+  ścieżka bardziej poszarpana, odcinki prostsze), `sgcHammer` (złote pasmo, chmura poświaty), `sgcHeal` (poświata
+  i nitka), `VfxController.Preview` `PREVIEW_RADIUS`. Pliki: `Vfx/SgKit`, `Vfx/SgHunter`, `Vfx/SgWarrior`,
+  `Vfx/SgMage`, `Vfx/SgCleric`, `Controllers/VfxController`, `Data/SgVfxMage`, `Data/SgVfxCleric`.
+- Dziewiąta runda w Studio: brak smug Kroku Wiatru / Leczenia / Wiru to niska jakość grafiki konta przeglądu
+  (`SgKit.ribbon` przy `simple` i `SgKit.low()` nie rysował smugi) → `trailOn(…, lite)` (sam rdzeń na niskiej),
+  `SgKit.amount` bez podwójnego cięcia. Plik: `Vfx/SgKit`.

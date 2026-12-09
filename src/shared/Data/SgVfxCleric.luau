@@ -57,7 +57,7 @@ local list: { [string]: Spec } = {
 	sgcLightRayShot = spec("body", "release", c(4, 0, 0, 0)), -- the travelling ray, its sparkles, a muzzle spray
 	-- bodies (the shape of each skill)
 	sgcHolyStrike = spec("body", "impact", c(3, 2, 0, 0)), -- blade of light, crescent of stars, sparks, shock ring
-	sgcHeal = spec("body", "impact", c(6, 1, 0, 3)), -- a soft column of light with motes rising, rune and ring underfoot, spirals, a halo
+	sgcHeal = spec("body", "impact", c(6, 3, 0, 3)), -- a soft column of light (glow, rays, a bright thread) with motes rising, rune and ring underfoot, spirals, a halo
 	sgcRadiance = spec("body", "impact", c(2, 0, 0, 1)), -- radial streaks, the ground sunburst, glitter
 	sgcCircleOfLight = spec("body", "impact", c(2, 0, 0, 2)), -- two orbiting rings of rising motes, ring and rune
 	sgcShieldOfFaith = spec("body", "impact", c(2, 0, 0, 0)), -- three wrapping ribbons, a shell of twinkles, a ring
@@ -77,7 +77,7 @@ local list: { [string]: Spec } = {
 	sgcBrandOfLight = spec("body", "impact", c(4, 0, 0, 0)), -- the burning glyph, embers, flames, a searing ring
 	sgcAuraOfEndurance = spec("body", "impact", c(2, 0, 0, 2)), -- the amber ring, a band of light, glints
 	sgcEnduranceMark = spec("body", "impact", c(1, 0, 0, 1)), -- an ally's amber ring and glints
-	sgcHammer = spec("body", "impact", c(6, 5, 1, 2), true), -- mark, the falling hammer of light (haft, glow, bar, faces) shedding sparks, the slam
+	sgcHammer = spec("body", "impact", c(7, 6, 1, 2), true), -- mark, the falling hammer of light (haft, glow, deep gold band, bar, faces, a cloud of glow) shedding sparks, the slam
 	sgcLightRayHit = spec("body", "impact", c(3, 0, 0, 0)), -- streaks through the target, a ring, rays
 	sgcBlindingLight = spec("body", "impact", c(2, 5, 0, 0)), -- a fan of white rays, glints, a white glare
 	sgcMiracle = spec("body", "impact", c(2, 1, 0, 1)), -- the burst from above, feather shower, motes, rays

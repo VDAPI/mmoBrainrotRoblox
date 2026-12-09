@@ -101,10 +101,12 @@ export type EmitOpts = {
 	yawSpread: number?,
 }
 
--- Parts of a piece at this graphics level: `n` on high, x0.7 medium, x1/3 low, halved far away.
+-- Parts of a piece at this graphics level: `n` on high, x0.7 medium, x1/3 low; the simple version (far away, or any
+-- effect on low) at most half. (2026-12-09, Studio round 9: the review account plays on low, where `simple` halved the
+-- low level's third again, a sixth of every piece's particles)
 function SgKit.amount(n: number, simple: boolean?): number
 	local level = GraphicsLevel.get(State.Get({ "account", "settings", "quality" }))
-	local share = level.particles * (if simple then 0.5 else 1)
+	local share = if simple then math.min(level.particles, 0.5) else level.particles
 	return math.max(1, math.floor(n * share + 0.5))
 end
 
@@ -498,7 +500,7 @@ local RIBBON_CORE_MAX = 0.6
 local RIBBON_HALO = 2.5
 local RIBBON_HALO_MAX = 2.4
 
-local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
+local function trailOn(p: BasePart, color: Color3, o: RibbonOpts, lite: boolean): { Trail }
 	local width = o.width or 0.6
 	local function make(w: number, key: string?, head: Color3, alpha: NumberSequence, taper: number): Trail
 		local a0 = Instance.new("Attachment")
@@ -529,16 +531,20 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
 	local head = color:Lerp(SgKit.WHITE, o.white or 0.45)
 	local halo = math.max(width, math.min(width * RIBBON_HALO, RIBBON_HALO_MAX))
 	local core = math.clamp(width * RIBBON_CORE, RIBBON_CORE_MIN, RIBBON_CORE_MAX)
-	local list = {
+	local list = { make(core, nil, head, NumberSequence.new({ kp(0, 0.05), kp(0.5, 0.45), kp(1, 1) }), 0.15) }
+	if lite then
+		return list
+	end
+	table.insert(
+		list,
 		make(
 			halo,
 			if key == "trailStreak" then "trailSoft" else key,
 			head,
 			NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) }),
 			0.1
-		),
-		make(core, nil, head, NumberSequence.new({ kp(0, 0.05), kp(0.5, 0.45), kp(1, 1) }), 0.15),
-	}
+		)
+	)
 	if key == "trailStreak" and width >= STREAK_LINES and not o.simple then
 		table.insert(
 			list,
@@ -568,7 +574,9 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		then Pool.part("Ball", color, Vector3.one * math.clamp((o.width or 0.6) * 0.7, 0.3, 2), Enum.Material.Neon, 0.2)
 		else Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
 	carrier.CFrame = CFrame.new(start)
-	local trails = if inPreview or (o.simple and SgKit.low()) then nil else trailOn(carrier, color, o)
+	-- (2026-12-09, Studio round 9: on low graphics a simple ribbon drew no trail at all, so every spiral, sweep and
+	-- streak of the skills vanished there, and the review account plays on low) low keeps the crisp core alone
+	local trails = if inPreview then nil else trailOn(carrier, color, o, o.simple == true and SgKit.low())
 	local stopEmit: (() -> ())? = nil
 	local stopGlow: (() -> ())? = nil
 	local last = start
@@ -831,7 +839,9 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 		pieces = math.max(1, pieces // 2)
 	end
 	local flickers = if o.simple then 1 else o.flickers or 2
-	local white = color:Lerp(SgKit.WHITE, 0.55)
+	-- (round 6: Chain Lightning "nearly straight, not jagged, violet barely visible, reads white") a core less white,
+	-- the path more jagged, the segments straighter (strongly curved short segments read as crescents), the halo denser
+	local white = color:Lerp(SgKit.WHITE, 0.4)
 	-- (Studio review 2026-12-09, round 3: "no bolt at the moment of the hit": the first strike is drawn on the frame
 	-- of the call, not a frame later; the halo is ONE soft straight glow under the whole bolt for all its strikes,
 	-- not a wide beam under every segment; forks only with the first strike. Round 4: the beamLightning texture is a
@@ -843,11 +853,11 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 			width = width * o.halo,
 			seconds = seconds + (flickers - 1) * FLICKER_GAP,
 			hold = 0.35,
-			alpha = 0.35,
+			alpha = 0.25,
 		})
 	end
 	local function strike(f: number)
-		local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
+		local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.18))
 		for i = 1, #points - 1 do
 			SgKit.beam(points[i], points[i + 1], "trailSoft", white, {
 				width = math.max(CORE_MIN, width * CORE),
@@ -855,8 +865,8 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 				hold = 0.2,
 				brightness = 3,
 				core = true,
-				curve0 = rng:NextNumber(-0.8, 0.8),
-				curve1 = rng:NextNumber(-0.8, 0.8),
+				curve0 = rng:NextNumber(-0.3, 0.3),
+				curve1 = rng:NextNumber(-0.3, 0.3),
 			})
 		end
 		if not o.simple and f == 1 then
@@ -1097,6 +1107,21 @@ function SgKit.follow(model: Model?, where: string): Follow
 		local p = SgKit.point(model, where)
 		return if p then CFrame.new(p) else nil
 	end
+end
+
+-- 2026-12-09 (Studio review, round 6: Draw a Bead's level arms ran toward a camera looking from the side and vanished):
+-- the level right of the camera looking at the effect (the skills window's own camera in a preview), else `fallback`.
+function SgKit.viewRight(fallback: Vector3): Vector3
+	local frame = Pool.viewport()
+	local camera = if frame then frame.CurrentCamera else workspace.CurrentCamera
+	if typeof(camera) == "Instance" and camera:IsA("Camera") then
+		local r = camera.CFrame.RightVector
+		local level = Vector3.new(r.X, 0, r.Z)
+		if level.Magnitude > 0.1 then
+			return level.Unit
+		end
+	end
+	return fallback
 end
 
 -- The facing of a model (flat look vector), else -Z.

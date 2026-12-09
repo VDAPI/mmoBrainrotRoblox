@@ -959,13 +959,13 @@ pieces.sghBeadCross = function(ctx: Ctx)
 		k = 1 - (1 - u) * (1 - u)
 		return true
 	end)
-	local look = blowDir(ctx)
-	local side = look:Cross(UP)
-	local arms = { UP, -UP, side, -side }
+	local side = blowDir(ctx):Cross(UP)
 	local floorY = SgKit.ground(start).Y + 0.3
-	local n = if ctx.simple then 2 else 4
-	for i = 1, n do
-		local arm = arms[i]
+	-- (Studio review 2026-12-09, round 6: "only 2 vertical beams, no horizontal arms": the far / simple version drew
+	-- two, and level arms across the shot run toward a camera looking from the side) always four arms, the level ones
+	-- along the camera's own right, so the cross faces whoever looks at it
+	for i = 1, 4 do
+		local arm = if i == 1 then UP elseif i == 2 then -UP elseif i == 3 then side else -side
 		SgKit.beam(Vector3.zero, arm, "trailStreak", WIND:Lerp(ctx.color, 0.3), {
 			width = 0.35,
 			width1 = 0.08,
@@ -979,12 +979,13 @@ pieces.sghBeadCross = function(ctx: Ctx)
 				end
 				local outer = 5 - 2.5 * k
 				local inner = 2.4 - 1.5 * k
-				if arm.Y < -0.5 then
+				if i == 2 then
 					-- (2026-12-09: the lower arm started two studs under the ground: it closes from just above it)
 					local room = math.max(inner + 0.3, c.Y - floorY)
 					outer = math.min(outer, room)
 				end
-				return c + arm * outer, c + arm * inner
+				local dir = if i <= 2 then arm else SgKit.viewRight(side) * (if i == 3 then 1 else -1)
+				return c + dir * outer, c + dir * inner
 			end,
 		})
 	end

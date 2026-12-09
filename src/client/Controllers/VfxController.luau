@@ -145,6 +145,9 @@ local PREVIEW_BEAM_SECONDS = 2
 local PREVIEW_CHANNEL_SECONDS = 2.5
 -- 2026-12-09: how far ahead a preview without a target lands a ranged skill (studs, at most the skill's range)
 local PREVIEW_REACH = 6
+-- (Studio review 2026-12-09, round 6: Frost Nova's ring and Fireball's burst spilled out of the skills window's frame)
+-- an area drawn in the skills window is at most this many studs across its radius
+local PREVIEW_RADIUS = 4.5
 local CHARGE_COLOR = Color3.fromHex("#B07CFF")
 -- S114: the core layer (DESIGN-16 §2.6) that SkillVfx.coreDelay holds back; pieces that show at once when the blow
 -- lands after the event's `d` (SkillVfx.landsAfter: the mark on the ground before the blow).
@@ -1996,9 +1999,14 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 		then castTime
 		elseif motion then math.min(motion.hit or motion.release or 0, SkillMotions.MAX_HIT)
 		else 0
+	-- the skills window (its pieces go into a viewport) frames a smaller area; AnimLab keeps the real one
+	local framed = Pool.inViewport()
+	local function area(r: number?): number?
+		return if r and framed then math.min(r, PREVIEW_RADIUS) else r
+	end
 	Clock.after(delay, function()
 		local data: { [string]: any } =
-			{ s = skillId, c = id, r = def.radius, a = def.angle, l = def.length, w = def.width }
+			{ s = skillId, c = id, r = area(def.radius), a = def.angle, l = def.length, w = def.width }
 		if skill.type == "projectile" then
 			data.p = front -- S115: the shot flies from the hand to the point in front (AnimLab, skills window)
 			data.t = aim
@@ -2061,11 +2069,11 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			data.d = 2
 		elseif skill.type == "shout" then
 			data.p = if root then root.Position else nil
-			data.r = def.hitRadius or def.radius
+			data.r = area(def.hitRadius or def.radius)
 			data.d = 2
 		elseif skill.type == "banner" then
 			data.p = ahead -- no object: the preview never plants one
-			data.r = def.radius
+			data.r = area(def.radius)
 		elseif skill.type == "companion" then
 			data.t = id -- S77: the falcon circles over the model for a while
 			data.d = 4

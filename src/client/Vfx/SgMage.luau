@@ -2518,11 +2518,22 @@ pieces.sgmLightningBoltHit = function(ctx: Ctx)
 	end
 	local s, color = ctx.simple, ctx.color
 	local g = ground(at)
-	for _ = 1, 2 do
-		arc(at, g + around(3), STORM_WHITE:Lerp(color, 0.3), 0.45, s, 2)
+	-- (round 6: "visible but small") a short crack of lightning down onto the struck and three wider forks running out
+	-- over the ground
+	SgKit.bolt(at + Vector3.new(rng:NextNumber(-1, 1), 6, rng:NextNumber(-1, 1)), at, STORM_WHITE:Lerp(color, 0.35), {
+		width = 0.9,
+		pieces = 2,
+		flickers = 1,
+		forks = 0,
+		seconds = 0.16,
+		glow = false,
+		simple = s,
+	})
+	for _ = 1, 3 do
+		arc(at, g + around(4.5), STORM_WHITE:Lerp(color, 0.3), 0.7, s, 2)
 	end
-	crackle(at, color, 24, 30, s)
-	glowAt(at, STORM_VIOLET, 3, 0.2, s)
+	crackle(at, color, 30, 34, s)
+	glowAt(at, STORM_VIOLET, 3.6, 0.22, s)
 end
 
 -- Chain Lightning: the arm thrown back with a crackling ball in the hand, thick violet-white bolts leaping from body to
@@ -2573,6 +2584,7 @@ pieces.sgmChainLink = function(ctx: Ctx)
 		forks = 1,
 		seconds = 0.3,
 		halo = 2.4,
+		jag = math.min(2.5, (to - from).Magnitude * 0.22), -- (round 6: "nearly straight")
 		simple = s,
 	})
 	glowAt(to, STORM_VIOLET, 3.4, 0.22, s)
@@ -3656,14 +3668,24 @@ pieces.sgmArcaneTorrent = function(ctx: Ctx)
 	-- (Studio review 2026-12-09: "rather thin"; round 3: "still pale and thin from afar": wider from the first tick and a
 	-- deep violet body with little added light under the bright core, so it reads on light ground too)
 	local width = math.min(3.8, 2 + 0.3 * (n - 1))
-	SgKit.beam(a, b, "beamArcane", ARC_DEEP, {
-		width = width * 1.3,
+	-- (round 6: "the main ray barely visible, a gap between" the swirls at the hand and the target: beamArcane is two
+	-- waves of a few pixels and some dots, so even 2-4 studs wide it was a faint thread) a soft violet glow round a
+	-- translucent deep violet body (untextured), the scrolling waves over it and the pale core in the middle
+	SgKit.beam(a, b, "glow", ARC_VIOLET:Lerp(ARC_DEEP, 0.3), {
+		width = width * 1.8,
+		seconds = seconds,
+		hold = 0.8,
+		alpha = 0.45,
+		follow = ends,
+	})
+	SgKit.beam(a, b, "beamArcane", ARC_DEEP:Lerp(color, 0.35), {
+		width = width * 0.75,
 		seconds = seconds,
 		hold = 0.8,
 		alpha = 0.3,
-		speed = 4,
-		emission = 0.15,
-		ends = 0.04,
+		brightness = 1.5,
+		emission = 0.5,
+		core = true,
 		follow = ends,
 	})
 	SgKit.beam(a, b, "beamArcane", color, { width = width, seconds = seconds, hold = 0.8, speed = 6, follow = ends })

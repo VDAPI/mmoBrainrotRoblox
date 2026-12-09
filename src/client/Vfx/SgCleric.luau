@@ -603,14 +603,34 @@ pieces.sgcHeal = function(ctx: Ctx)
 	-- motes rising inside it)
 	local a, b = column()
 	if a and b then
+		-- (round 6: "a faint column") a soft green glow round the rays and a bright thread of light up the middle
+		SgKit.beam(a, b, "glow", soft, {
+			width = 3.4,
+			width1 = 2.2,
+			seconds = 1.1,
+			hold = 0.4,
+			alpha = 0.4,
+			follow = column,
+		})
 		SgKit.beam(a, b, "beamHoly", pale, {
 			width = 2.4,
 			width1 = 1.1,
 			seconds = 1.1,
 			hold = 0.4,
-			alpha = 0.35,
+			alpha = 0.2,
 			speed = 2.5,
 			ends = 0.3,
+			follow = column,
+		})
+		SgKit.beam(a, b, "beamHoly", pale:Lerp(WHITE, 0.4), {
+			width = 0.5,
+			width1 = 0.25,
+			seconds = 1,
+			hold = 0.35,
+			alpha = 0.25,
+			brightness = 2,
+			ends = 0.3,
+			core = true,
 			follow = column,
 		})
 	end
@@ -1632,7 +1652,9 @@ pieces.sgcHammer = function(ctx: Ctx)
 	local hold = d / life
 	local h0 = head()
 	-- the haft, up from the head's middle
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.35), {
+	-- (round 6: "reads clearly as a hammer, but as flat white solid bars, no glow or depth") gold bars, not white: a
+	-- deeper gold band behind the head's bar, a cloud of soft gold glow round the head
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.2), {
 		width = 0.7,
 		width1 = 0.5,
 		seconds = life,
@@ -1656,7 +1678,19 @@ pieces.sgcHammer = function(ctx: Ctx)
 			return h - side * 3.4, h + side * 3.4
 		end,
 	})
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.6), {
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(AMBER, 0.45), {
+		width = 1.6,
+		seconds = life,
+		hold = hold,
+		alpha = 0.35,
+		brightness = 1.2,
+		core = true,
+		follow = function(): (Vector3?, Vector3?)
+			local h = head()
+			return h - side * 2.4, h + side * 2.4
+		end,
+	})
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.4), {
 		width = 0.7,
 		seconds = life,
 		hold = hold,
@@ -1667,8 +1701,27 @@ pieces.sgcHammer = function(ctx: Ctx)
 			return h - side * 2.2, h + side * 2.2
 		end,
 	})
+	SgKit.stream(
+		function(): CFrame?
+			local h = head()
+			return CFrame.lookAt(h, h + side)
+		end,
+		"glow",
+		gold,
+		18,
+		d,
+		{
+			area = Vector3.new(1.2, 1.2, 4.4),
+			speed = { 0, 0 },
+			life = { 0.25, 0.4 },
+			size = { 2.2, 3.2 },
+			alpha = { 0.55, 1 },
+			locked = true,
+			simple = ctx.simple,
+		}
+	)
 	for _, sign in { -1, 1 } do
-		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.45), {
+		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.25), {
 			width = 0.55,
 			seconds = life,
 			hold = hold,
