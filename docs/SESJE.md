@@ -16143,4 +16143,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   bez klockowych wk / lm i bez wspólnych błysków), `Vfx/Juice` (`bare`), `VfxController` (`bare`, pcall kawałków,
   `immediate` kawałków sg), `Vfx/LmPieces` (rejestr klas), `Config.Vfx` (limity), `Logic/SkillPose` (`snap`, `back`),
   testy `skillmotion`, `lmvfx`, `wkfx`, `skilljuice`, `SkillLooks`, `tools/balance_reasons`.
+- Animacje: `Data/SkillMotions` (wszystkie 105 ruchów aktywnych umiejętności czterech klas: zamach, uderzenie całym
+  ciałem z wygładzeniami `snap` / `back`, dobicie; warianty broni i fal tak samo; bez zmian czasów serwera).
 - Bez przeglądu w Studio (nikt tego jeszcze nie oglądał w grze).
