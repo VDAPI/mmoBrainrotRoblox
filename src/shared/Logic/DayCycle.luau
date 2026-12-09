@@ -41,6 +41,18 @@ function DayCycle.fractionOf(clock: number, nightShare: number): number
 	return dayShare + ((c - DayCycle.DUSK) % 24) / NIGHT_HOURS * nightShare
 end
 
+-- Clock shown at `now` of shared time with the server's Workspace attributes: `hold` (an hour the admin froze the
+-- day at, /daytime <hour> hold; 2026-12-09: Studio reviews held Lighting.ClockTime from a script, but the light, the
+-- sky and the night life follow this clock, not ClockTime) wins over `offset` (/daytime <hour>, the clock runs on).
+-- Values that are not numbers count as unset.
+function DayCycle.shown(now: number, offset: any, hold: any, length: number, nightShare: number): number
+	if type(hold) == "number" and hold == hold then
+		return hold % 24
+	end
+	local extra = if type(offset) == "number" and offset == offset then offset else 0
+	return DayCycle.clock(now + extra, length, nightShare)
+end
+
 -- Offset (seconds, 0..length) to add to `now` so that the clock shows `clock` (admin /daytime).
 function DayCycle.offsetFor(now: number, clock: number, length: number, nightShare: number): number
 	local want = DayCycle.fractionOf(clock, nightShare)

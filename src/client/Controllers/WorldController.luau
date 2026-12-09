@@ -3,7 +3,8 @@
 --   * environment: on entering a map, Lighting / Atmosphere / colour grading tween to the map's settings from
 --     Data/Maps (the music is MusicController's since 2026-12-08); on maps with `dayNight` (S21: the city) the clock
 --     runs from the shared server time (Logic/DayCycle, offset from the Workspace attribute "DayOffset" set by
---     /daytime) and the lighting blends between the day and night presets once a second,
+--     /daytime, or frozen at "DayHold" by /daytime <hour> hold) and the lighting blends between the day and night
+--     presets once a second; Lighting.ClockTime is written from that clock, so setting it from outside holds nothing,
 --   * look (W01, Data/MapLooks): a fixed hour per map (no day and night outside the city), the sun's colour, bloom,
 --     sun rays, depth of field, contrast, clouds and the sky, scaled by the graphics level (Config.Graphics),
 --   * mood (S26): AmbienceController hands over the current area's light modulation (Data/Ambience), applied on
@@ -72,9 +73,14 @@ function WorldController.TimeOfDay(): (number, number)
 	if fixed then
 		return fixed, DayCycle.nightness(fixed)
 	end
-	local offset = workspace:GetAttribute("DayOffset")
-	local now = workspace:GetServerTimeNow() + (if type(offset) == "number" then offset else 0)
-	local clock = DayCycle.clock(now, Config.DayLength, Config.DayNightShare)
+	-- the server's /daytime: "DayHold" freezes an hour, "DayOffset" shifts the running clock
+	local clock = DayCycle.shown(
+		workspace:GetServerTimeNow(),
+		workspace:GetAttribute("DayOffset"),
+		workspace:GetAttribute("DayHold"),
+		Config.DayLength,
+		Config.DayNightShare
+	)
 	return clock, DayCycle.nightness(clock)
 end
 

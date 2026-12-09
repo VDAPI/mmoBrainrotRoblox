@@ -164,6 +164,10 @@ local function World(s: Dev.Scope): Instance
 			Dev.button(s, Text.T(s, "dev.set"), function()
 				Dev.run("daytime", { tostring(Fusion.peek(hour)) })
 			end),
+			-- 2026-12-09: the day stays at this hour (Studio reviews with the same light)
+			Dev.button(s, Text.T(s, "dev.world.hold"), function()
+				Dev.run("daytime", { tostring(Fusion.peek(hour)), "hold" })
+			end, 120),
 			Dev.button(s, "auto", function()
 				Dev.run("daytime", { "auto" })
 			end, 80),

@@ -530,19 +530,32 @@ commands.town = function(player, args)
 	end
 end
 
+-- /daytime <hour> [hold] | auto: the clock of the maps with day and night (client WorldController.TimeOfDay through
+-- Logic/DayCycle.shown). <hour> shifts the running clock ("DayOffset"); with `hold` the day stays at that hour
+-- ("DayHold", 2026-12-09: for Studio reviews, which held Lighting.ClockTime from a script while the light and the sky
+-- followed the cycle into the night); auto clears both.
 commands.daytime = function(player, args)
 	local text = args[1]
 	if text == "auto" then
 		workspace:SetAttribute("DayOffset", nil)
+		workspace:SetAttribute("DayHold", nil)
 		reply(player, "admin.daytime.auto")
 		return
 	end
 	local hour = tonumber(text)
-	if not hour or hour < 0 or hour > 24 then
+	local mode = args[2]
+	if not hour or hour < 0 or hour > 24 or (mode ~= nil and mode ~= "hold") then
 		reply(player, "admin.usage.daytime")
 		return
 	end
+	if mode == "hold" then
+		workspace:SetAttribute("DayHold", hour % 24)
+		workspace:SetAttribute("DayOffset", nil)
+		reply(player, "admin.daytime.hold", { hour = hour })
+		return
+	end
 	local offset = DayCycle.offsetFor(workspace:GetServerTimeNow(), hour % 24, Config.DayLength, Config.DayNightShare)
+	workspace:SetAttribute("DayHold", nil)
 	workspace:SetAttribute("DayOffset", offset)
 	reply(player, "admin.daytime.ok", { hour = hour })
 end

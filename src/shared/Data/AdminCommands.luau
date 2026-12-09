@@ -320,7 +320,7 @@ cmd(
 )
 cmd("world", "npc", { ref("id", "npc", true) })
 cmd("world", "time", { str("seconds") })
-cmd("world", "daytime", { str("hour") })
+cmd("world", "daytime", { str("hour"), enum("mode", { "hold" }, true) })
 cmd("world", "nodes", { enum("action", { "respawn", "count" }) })
 cmd("world", "fish", { enum("action", { "auto" }) })
 cmd("world", "maps", {})

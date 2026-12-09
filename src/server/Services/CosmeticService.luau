@@ -681,19 +681,28 @@ end
 -- W09, W10: the look parts of Data/BodyLooks into ReplicatedStorage (BodyLooks.PARTS_FOLDER): hairstyles, brows,
 -- lashes and heads, which AvatarBuild puts on characters (hair) and previews (all). A part that does not load keeps the
 -- fallback (procedural hair, the mannequin's head and brows).
+-- 2026-12-09: only the parts some figure of the place can wear. The block body (every look today) wears the face kit's
+-- hairstyles once the imported kit has them (AvatarBuild.robloxHairNeeded) and never the brows, lashes and heads of
+-- the dynamic faces (AvatarBuild.applyProcedural). This also ends the two "Request asset was not found" warnings of
+-- every server start: hair_short and hair_fringe wear 2012 Roblox textures that Roblox lists as Mesh assets, so the
+-- engine's typed image lookup misses them, although the texture itself loads and shows (checked in Studio Play).
 local function loadLookParts()
 	local folder = Instance.new("Folder")
 	folder.Name = BodyLooks.PARTS_FOLDER
 	local jobs: { { name: string, id: number, class: string, hair: boolean? } } = {}
 	for hairId, def in BodyLooks.hairs do
-		table.insert(jobs, { name = `hair_{hairId}`, id = def.id, class = "Accessory", hair = true })
+		if AvatarBuild.robloxHairNeeded(hairId) then
+			table.insert(jobs, { name = `hair_{hairId}`, id = def.id, class = "Accessory", hair = true })
+		end
 	end
-	for browsId, id in BodyLooks.brows do
-		table.insert(jobs, { name = `brows_{browsId}`, id = id, class = "Accessory" })
-	end
-	for faceId, def in BodyLooks.heads do
-		table.insert(jobs, { name = `lashes_{faceId}`, id = def.lashes, class = "Accessory" })
-		table.insert(jobs, { name = `head_{faceId}`, id = def.head, class = "MeshPart" })
+	if not BodyLooks.current().blocky then
+		for browsId, id in BodyLooks.brows do
+			table.insert(jobs, { name = `brows_{browsId}`, id = id, class = "Accessory" })
+		end
+		for faceId, def in BodyLooks.heads do
+			table.insert(jobs, { name = `lashes_{faceId}`, id = def.lashes, class = "Accessory" })
+			table.insert(jobs, { name = `head_{faceId}`, id = def.head, class = "MeshPart" })
+		end
 	end
 	for _, job in jobs do
 		local ok, loaded = pcall(function()

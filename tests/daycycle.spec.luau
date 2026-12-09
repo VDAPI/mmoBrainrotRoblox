@@ -54,6 +54,22 @@ describe("DayCycle", function()
 		end
 	end)
 
+	it("shows a held hour over the running clock and ignores attributes that are not numbers (2026-12-09)", function()
+		for _, now in { 0, 777.7, 1.7e9 } do
+			expect(DayCycle.shown(now, nil, 14, LENGTH, SHARE)).toBe(14)
+			expect(DayCycle.shown(now, 300, 14, LENGTH, SHARE)).toBe(14)
+			expect(DayCycle.shown(now, nil, 24, LENGTH, SHARE)).toBe(0)
+			expect(DayCycle.shown(now, nil, nil, LENGTH, SHARE)).toBe(DayCycle.clock(now, LENGTH, SHARE))
+			expect(DayCycle.shown(now, 300, nil, LENGTH, SHARE)).toBe(DayCycle.clock(now + 300, LENGTH, SHARE))
+			expect(DayCycle.shown(now, "x", "14", LENGTH, SHARE)).toBe(DayCycle.clock(now, LENGTH, SHARE))
+			expect(DayCycle.shown(now, 0 / 0, 0 / 0, LENGTH, SHARE)).toBe(DayCycle.clock(now, LENGTH, SHARE))
+		end
+		-- the held hour stays put while the shared time runs on (the review's light does not drift into the night)
+		local offset = DayCycle.offsetFor(1.7e9, 18.5, LENGTH, SHARE)
+		expect(DayCycle.nightness(DayCycle.shown(1.7e9 + 120, offset, nil, LENGTH, SHARE)) > 0).toBe(true)
+		expect(DayCycle.nightness(DayCycle.shown(1.7e9 + 120, nil, 14, LENGTH, SHARE))).toBe(0)
+	end)
+
 	it("is dark at night and bright at noon", function()
 		expect(DayCycle.nightness(12)).toBe(0)
 		expect(DayCycle.nightness(0)).toBe(1)

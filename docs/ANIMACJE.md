@@ -130,6 +130,12 @@ obrażeń i napisy nie stają (to nie ruch). Każde ponowne odegranie czeka najw
 `animated`) i w `execute_luau(Client)` `workspace:GetRealPhysicsFPS()` oraz `game:GetService("Stats").HeartbeatTimeMs`.
 Liczby, nie ocena na oko.
 
+**Stałe światło (2026-12-09):** scena stoi nad miastem, a miasto ma cykl dnia i nocy (40 min, noc 10 min) liczony z czasu
+serwera, nie z `Lighting.ClockTime` (`WorldController` sam wpisuje `ClockTime` raz na sekundę), więc trzymanie
+`ClockTime` ze skryptu nie zatrzymuje nocy: światło, mgła i niebo i tak przechodzą w noc. Do porównywalnych zrzutów
+`/daytime 14 hold` (z MCP: `Net.Invoke("AdminRun", "daytime", { "14", "hold" })`, w panelu deweloperskim „Zatrzymaj”),
+po przeglądzie `/daytime auto`.
+
 **Sprzątanie:** `/animlab off` (także śmierć i respawn postaci admina). Scena, manekiny i kopie żyją tylko w Play.
 
 ## 5. Jak oceniamy ruch i efekt

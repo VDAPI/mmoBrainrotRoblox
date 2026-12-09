@@ -16304,3 +16304,28 @@ z 5 zakładkami i bestiariuszem według map.
   `Details`), `AchievementController` (1040×680), `Hud/QuestTracker` (bez śledzonych osiągnięć), `Data/Folds/World`
   (bez `bestiaryRegions`), Locale `stats.*`, `best.killed`, `best.lockedAt`, `best.empty`, `ach.error.paused`. Testy:
   nowy `statsbook`, `worldlayout` (księga zamiast starego układu).
+
+## 2026-12-09: noc w Play mimo ClockTime 14, ostrzeżenia zasobów przy budowie miasta
+
+Zgłoszenie z przeglądów efektów umiejętności w Studio: po ok. minucie Play niebo i światło przeszły w noc, choć skrypt
+trzymał `Lighting.ClockTime` = 14; w Output trzy razy `203785492` („type mismatch”) i po trzy razy `81504106`
+i `82348279` („not found”).
+- **Noc:** miasto ma cykl dnia z czasu serwera (30 min dnia, 10 min nocy); zmierzch wypadł o 05:50 UTC. Światło, mgła,
+  niebo i nocne życie czytają `WorldController.TimeOfDay`, a ten co sekundę pisze `ClockTime`. Nowe
+  `/daytime <godzina> hold` (atrybut `DayHold`, `Logic/DayCycle.shown`), przycisk „Zatrzymaj” w oknie dewelopera,
+  `/daytime auto` czyści oba atrybuty; opis dla przeglądów w `docs/ANIMACJE.md` §4.
+- **Fryzury:** `81504106` i `82348279` to tekstury klasycznych fryzur `hair_fringe` (Brown Hair) i `hair_short`
+  (Stylish Brown Hair), które Roblox ma zapisane jako Mesh (typ 4), nie obraz; w Play klient je wczytał
+  (`GetAssetFetchStatus` = Success, 11 NPC z tymi fryzurami), ostrzega typowane zapytanie przy `LoadAsset` serwera.
+  Zestaw twarzy w miejscu to starszy import bez fryzur, więc postacie noszą fryzury Robloxa. `CosmeticService`
+  wczytuje teraz tylko części, które ktoś może założyć (`AvatarBuild.kitHasHair`, `robloxHairNeeded`): po imporcie
+  nowego `face_kit.glb` fryzury Robloxa (i ostrzeżenia) znikają, a brwi, rzęsy i głowy dynamiczne nie ładują się już
+  na ciele klockowym (22 wywołania `LoadAsset` mniej przy starcie).
+- **`203785492`:** audio „Pop Close Sound” (Zyleak, 2015). Brak w repo, w historii i w 801 992 instancjach miejsca
+  (wszystkie usługi, też `CoreGui` i `PluginGuiService`), brak w kliencie Play; Studio zgłasza je 3 s po otwarciu
+  miejsca, bez Play, a w Play zaraz po starcie wtyczki Assistant. To Studio lub wtyczka, nie gra; w opublikowanej grze
+  go nie ma.
+- **Pliki:** `src/shared/Logic/DayCycle.luau`, `src/client/Controllers/WorldController.luau`,
+  `src/server/Admin/World.luau`, `src/shared/Data/AdminCommands.luau`, `src/client/UI/Screens/DevWindow/World.luau`,
+  `src/shared/Data/Localization/pl.luau`, `en.luau`, `src/shared/Util/AvatarBuild.luau`,
+  `src/server/Services/CosmeticService.luau`, `tests/daycycle.spec.luau`, `docs/ANIMACJE.md`, `docs/PROGRESS.md`.

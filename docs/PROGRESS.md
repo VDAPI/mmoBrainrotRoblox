@@ -69,7 +69,9 @@
   krain (`<mapa>-relief.webp`, `npm run data`).
 - **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
   `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
-  czasu brody i ozdoby rysują się po staremu z części. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt
+  czasu brody i ozdoby rysują się po staremu z części. W miejscu jest starszy import bez fryzur (sprawdzone 2026-12-09),
+  więc postacie noszą fryzury Robloxa, a start serwera daje dwa niegroźne ostrzeżenia „Request asset was not found”
+  (tekstury `hair_short` i `hair_fringe`); po imporcie serwer ich nie wczytuje. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt
   głowy zmierzony w Studio (walec z zaokrągleniem ok. 0,3, jak w `headgeo.py`). Do ustawienia w Studio
   `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy, `brows = false` dla twarzy z własnymi brwiami). Typ ciała
   na figurze blokowej i podglądy kształtu nieobejrzane.

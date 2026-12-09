@@ -6385,3 +6385,12 @@
   spirale Rzezi „różowo-białe”); stal zostaje stalą bez koloru klasy, czerwień jaśnieje ku pomarańczy (`EMBER`, `HOT`).
 - Łuk ciosu dogania broń (2026-12-09): łuk zamachu startuje w chwili trafienia już narysowany do miejsca broni
   (`RibbonOpts.pre`); Wir Ostrzy nie ma smugi broni (`Trail` dodaje punkt na klatkę, przy obrocie rysował wielokąt).
+- Pora dnia w przeglądach (2026-12-09, noc po minucie Play w przeglądzie efektów): światło, mgła, niebo i nocne życie
+  miasta idą za zegarem gry (`WorldController.TimeOfDay`), który co sekundę pisze `Lighting.ClockTime`, więc
+  `ClockTime` ze skryptu niczego nie trzyma. Dzień trzyma `/daytime 14 hold` (atrybut `DayHold`), `/daytime auto` puszcza.
+- Części wyglądu (2026-12-09): serwer wczytuje tylko te, które ktoś może założyć: na ciele klockowym bez brwi, rzęs
+  i głów dynamicznych, a fryzurę Robloxa tylko, póki zestaw twarzy w miejscu nie ma jej ani fryzury, którą ona
+  zastępuje (`AvatarBuild.robloxHairNeeded`).
+- Ostrzeżenia zasobów w Output (2026-12-09): `203785492` („Pop Close Sound”, cudze audio) nie jest z gry (brak w repo
+  i w miejscu, Studio zgłasza je przy otwarciu miejsca bez Play: wtyczka). `81504106` i `82348279` to tekstury
+  `hair_fringe` i `hair_short`, które Roblox zapisał jako Mesh: wczytują się i widać je, ostrzega tylko typowane zapytanie.

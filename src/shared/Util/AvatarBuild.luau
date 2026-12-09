@@ -940,8 +940,29 @@ function AvatarBuild.hairAvailable(hairId: string): boolean
 	if not kitOnlyHairs[hairId] then
 		return true
 	end
+	return AvatarBuild.kitHasHair(hairId)
+end
+
+-- Whether the place's face kit has the pieces of a hairstyle: a block head then wears the kit's own (kitHair), never
+-- the Roblox hair.
+function AvatarBuild.kitHasHair(hairId: string): boolean
 	local kit = faceKit()
 	return kit ~= nil and kit.groups[hairId] == true
+end
+
+-- 2026-12-09: whether the server loads a Roblox hairstyle into the look parts (CosmeticService): only while some figure
+-- can wear it, i.e. on a body that is not the block one, or while the kit lacks the hairstyle or a kit-only one it
+-- stands in for (Data/BodyLooks.hairStandIn).
+function AvatarBuild.robloxHairNeeded(hairId: string): boolean
+	if not BodyLooks.current().blocky or not AvatarBuild.kitHasHair(hairId) then
+		return true
+	end
+	for kitOnly, standIn in BodyLooks.hairStandIn do
+		if standIn == hairId and not AvatarBuild.kitHasHair(kitOnly) then
+			return true
+		end
+	end
+	return false
 end
 
 -- The vertical shift (studs on the standard head) of a piece that follows a feature of the face.
