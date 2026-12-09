@@ -634,28 +634,25 @@ export type BeamOpts = {
 	ends: number?, -- 2026-12-09: share of the length at each end fading out (a soft column, no flat cut ends)
 	follow: (() -> (Vector3?, Vector3?))?, -- moving ends (a tether)
 	emission: number?, -- 2026-12-09: LightEmission instead of the texture's (lower: a body of colour on light ground)
-	-- 2026-12-09 (Studio review, round 4): wrap the texture every this many studs whatever its kind; a length far over
-	-- the beam's shows only the start of the texture (trailSoft's bright head: an even soft band, a lightning core)
-	wrapLength: number?,
+	-- 2026-12-09 (Studio review, rounds 4-5): a crisp untextured band of light (lightning cores, a sword of light), the
+	-- key is then ignored in the world; in the skills window a soft sprite (trailSoft's bright head)
+	core: boolean?,
 }
 
--- (Studio review 2026-12-09, round 4) beamLightning and trailStreak are a few hairlines on a mostly clear image: on a
--- beam narrower than HAIRLINE_MIN studs they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
--- strands), so there the beam is trailSoft's even soft head instead.
+-- (Studio review 2026-12-09, rounds 4-5) beamLightning and trailStreak are a few hairlines on a mostly clear image: on
+-- a beam narrower than HAIRLINE_MIN studs they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
+-- strands, Lightning Lance's core), so there the beam is a crisp core. A soft texture cannot stand in: a beam lays its
+-- texture from Attachment1 back to Attachment0, so a long wrap of trailSoft showed only its clear tail (round 5 probe:
+-- Wrap 200 barely visible, Stretch 1 a band bright at one end only).
 local HAIRLINE: { [string]: boolean } = { beamLightning = true, trailStreak = true }
 local HAIRLINE_MIN = 1.2
-local SOFT_WRAP = 200 -- studs: a wrap far over any beam shows only trailSoft's bright even start
+local SOFT_WRAP = 200 -- studs: the skills window's sprite of a core shows only the start of trailSoft (its bright head)
+local CORE_KEY = "core" -- the pool tag of untextured core beams (no texture of that name)
 
 -- A textured beam a -> b; returns the holder (nil past the limit).
 function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
 	local o: BeamOpts = opts or {}
-	local wrap = o.wrapLength
-	local speed = o.speed
-	if HAIRLINE[key] and math.max(o.width or 1, o.width1 or 0) < HAIRLINE_MIN then
-		key = "trailSoft"
-		wrap = SOFT_WRAP
-		speed = nil -- a scrolling window would run off the soft head
-	end
+	local core = o.core == true or (HAIRLINE[key] == true and math.max(o.width or 1, o.width1 or 0) < HAIRLINE_MIN)
 	if o.follow then
 		-- 2026-12-09: a moving beam starts where its ends are now; callers may pass placeholder ends (a == b), which
 		-- used to return before the first frame (Judgement's crossguard, the whole Hammer of Light never showed).
@@ -673,14 +670,14 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			ViewportFx.line(
 				a,
 				b,
-				key,
+				if core then "trailSoft" else key,
 				color,
 				o.width or 1,
 				o.seconds or 0.4,
 				o.hold or 0.3,
 				o.alpha or 0,
 				o.follow,
-				wrap
+				if core then SOFT_WRAP else nil
 			)
 		then
 			return nil
@@ -693,7 +690,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 		Pool.later(p, seconds + 0.05)
 		return nil
 	end
-	local holder = Pool.holder("beam", key)
+	local holder = Pool.holder("beam", if core then CORE_KEY else key)
 	if not holder then
 		return nil
 	end
@@ -708,16 +705,12 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	beam.Segments = o.segments or 12
 	beam.Brightness = o.brightness or 1.5
 	beam.LightInfluence = 0
-	if not Textures.beam(beam, key, { speed = speed, length = o.length }) then
+	if core or not Textures.beam(beam, key, { speed = o.speed, length = o.length }) then
 		beam.Texture = ""
 		beam.LightEmission = 1
 	end
 	if o.emission then
 		beam.LightEmission = o.emission
-	end
-	if wrap and beam.Texture ~= "" then
-		beam.TextureMode = Enum.TextureMode.Wrap
-		beam.TextureLength = wrap
 	end
 	local a0, a1 = kit.attachments(holder)
 	local function place(p: Vector3, q: Vector3)
@@ -798,8 +791,8 @@ export type BoltOpts = {
 }
 
 local FLICKER_GAP = 0.07 -- seconds between the strikes of a bolt
-local CORE = 0.5 -- a strike's soft band, a share of the bolt's width
-local CORE_MIN = 0.16 -- studs: the thinnest band still reads as a bright line from the game's camera
+local CORE = 0.4 -- a strike's crisp core, a share of the bolt's width
+local CORE_MIN = 0.14 -- studs: the thinnest core still reads as a bright line from the game's camera
 
 -- Lightning a -> b: textured beam segments on a jagged path (two flickers), forks off the middle, a glow and sparks.
 function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
@@ -820,7 +813,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	-- of the call, not a frame later; the halo is ONE soft straight glow under the whole bolt for all its strikes,
 	-- not a wide beam under every segment; forks only with the first strike. Round 4: the beamLightning texture is a
 	-- hairline zigzag on a mostly clear image, so a bolt of it vanished at any distance and its halo showed no colour:
-	-- the strikes are soft bright bands (trailSoft's even head, CORE of the width) bent along the jagged path, the
+	-- the strikes are crisp white-hot cores (CORE of the width, untextured: round 5) bent along the jagged path, the
 	-- halo a long soft spindle of glow)
 	if o.halo and not o.simple then
 		SgKit.beam(a, b, "glow", color, {
@@ -838,7 +831,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 				seconds = seconds,
 				hold = 0.2,
 				brightness = 3,
-				wrapLength = SOFT_WRAP,
+				core = true,
 				curve0 = rng:NextNumber(-0.8, 0.8),
 				curve1 = rng:NextNumber(-0.8, 0.8),
 			})
@@ -861,7 +854,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 					seconds = seconds * 0.8,
 					hold = 0.1,
 					brightness = 2.5,
-					wrapLength = SOFT_WRAP,
+					core = true,
 					curve0 = rng:NextNumber(-0.5, 0.5),
 				})
 			end

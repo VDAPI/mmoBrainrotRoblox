@@ -67,7 +67,7 @@ type Line = {
 	alpha: number,
 	width: number,
 	color: Color3,
-	head: Vector2?, -- the part of the image a long wrap shows (SgKit BeamOpts.wrapLength), else the whole image
+	head: Vector2?, -- the part of the image a long wrap shows (a SgKit core beam's sprite), else the whole image
 }
 
 type Disc = {
@@ -652,7 +652,7 @@ function ViewportFx.line(
 	if not view or not image then
 		return false
 	end
-	-- a wrap far longer than the line shows only the image's start (SgKit BeamOpts.wrapLength)
+	-- a wrap far longer than the line shows only the image's start (a SgKit core beam: trailSoft's bright head)
 	local def = VfxTextures.get(key)
 	local head: Vector2? = nil
 	if wrap and def and wrap > 0 then

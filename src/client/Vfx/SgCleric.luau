@@ -779,8 +779,9 @@ end
 -- Judgement: a sword of light forms over the enemy during the swing and plunges down onto it: a burst of sparks, a
 -- shock ring, a scorched rune and a puff of golden dust.
 -- (Studio review 2026-12-09, round 4: the blade was two pale blocks with a dark gap, the lined beamHoly texture on a
--- short wide beam, and hung 16 studs up, over the top of the view) The sword is a soft white-gold core tapering to its
--- point inside a gold glow, with a guard and a grip, its point SWORD_UP over the enemy; the swing shows its outline there.
+-- short wide beam, and hung 16 studs up, over the top of the view) The sword is a crisp white-gold core tapering to its
+-- point inside a gold glow, with a guard and a grip, its point SWORD_UP over the enemy; the swing shows its outline there
+-- (round 5: "reads as a sword").
 local SWORD_UP = 7
 local SWORD_BLADE = 5 -- point to guard
 local SWORD_GRIP = 1.4 -- guard to pommel
@@ -809,7 +810,7 @@ local function sword(tip: () -> Vector3, right: Vector3, gold: Color3, seconds: 
 		seconds = seconds,
 		hold = hold,
 		brightness = 2.5,
-		wrapLength = 200,
+		core = true,
 		follow = ends(0, SWORD_BLADE),
 	})
 	SgKit.beam(p, p, "trailSoft", gold:Lerp(WHITE, 0.3), {
@@ -817,7 +818,7 @@ local function sword(tip: () -> Vector3, right: Vector3, gold: Color3, seconds: 
 		seconds = seconds,
 		hold = hold,
 		brightness = 2,
-		wrapLength = 200,
+		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local guard = tip() + UP * SWORD_BLADE
 			return guard - right * 1.5, guard + right * 1.5
@@ -829,7 +830,7 @@ local function sword(tip: () -> Vector3, right: Vector3, gold: Color3, seconds: 
 		seconds = seconds,
 		hold = hold,
 		brightness = 2,
-		wrapLength = 200,
+		core = true,
 		follow = ends(SWORD_BLADE, SWORD_BLADE + SWORD_GRIP),
 	})
 end
@@ -1585,8 +1586,9 @@ end
 -- Hammer of Heaven: light gathers in the air over the circle during the swing; a rune marks the ground, a hammer of
 -- light forms over it and slams down when the blow lands: a golden shock ring and dust of light rising.
 -- (Studio review 2026-12-09, round 4: the head was two flat lined panels, beamHoly on wide beams, "like two tilted
--- boards", and it formed 22 studs up, over the top of the view) The head is a soft gold glow with a white-hot core
--- across it, the haft a soft band up from it; it forms HAMMER_UP over the ground and trails light as it falls.
+-- boards", and it formed 22 studs up, over the top of the view) The head is a soft gold glow with a white-hot bar
+-- across it and a face at each end, the haft a bright line up from it; it forms HAMMER_UP over the ground and trails
+-- light as it falls.
 local HAMMER_UP = 12
 
 pieces.sgcHammerCast = function(ctx: Ctx)
@@ -1636,13 +1638,14 @@ pieces.sgcHammer = function(ctx: Ctx)
 		seconds = life,
 		hold = hold,
 		brightness = 2,
-		wrapLength = 200,
+		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
 			return h + UP * 0.8, h + UP * 6.5
 		end,
 	})
-	-- the head: a soft gold glow rounded at both ends with a white-hot core across it
+	-- the head: a soft gold glow rounded at both ends, a white-hot bar across it and the two striking faces standing
+	-- at its ends (round 5: a soft band alone read as a ball of light, not a hammer's head)
 	SgKit.beam(h0, h0, "glow", gold, {
 		width = 4,
 		seconds = life,
@@ -1654,16 +1657,29 @@ pieces.sgcHammer = function(ctx: Ctx)
 		end,
 	})
 	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.6), {
-		width = 1.6,
+		width = 0.7,
 		seconds = life,
 		hold = hold,
 		brightness = 2.5,
-		wrapLength = 200,
+		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
-			return h - side * 2.3, h + side * 2.3
+			return h - side * 2.2, h + side * 2.2
 		end,
 	})
+	for _, sign in { -1, 1 } do
+		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.45), {
+			width = 0.55,
+			seconds = life,
+			hold = hold,
+			brightness = 2.5,
+			core = true,
+			follow = function(): (Vector3?, Vector3?)
+				local face = head() + side * (2.2 * sign)
+				return face - UP * 1, face + UP * 1
+			end,
+		})
+	end
 	-- light gathering into the head while it hangs, sparks shed off it as it falls
 	if not ctx.simple then
 		SgKit.stream(

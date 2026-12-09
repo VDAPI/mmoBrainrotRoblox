@@ -16210,3 +16210,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Łowca (najmniej cząsteczek z klas): smuga strzały widoczna (`Library.projectile`, `HAIRLINE_TRAIL`), Ciężki Bełt
   z pękającym pierścieniem uderzenia i pęknięciami ziemi (`sghHeavyThud`), Odskok z pierścieniem wiatru i liśćmi przy
   lądowaniu (`sghLeapLand`), Znak Łowcy z czerwonymi iskrami (`sghMarkFlash`); `Data/SgVfxHunter` koszty.
+- Piąta runda w Studio (częściowa, limit sesji na PC): miecz Sądu „czyta się jak miecz”; pioruny Łańcucha i Pioruna
+  niewidoczne, bo zawinięty `trailSoft` pokazuje swój przezroczysty koniec → `BeamOpts.core` (pasmo bez tekstury,
+  w oknie miękki sprite) zamiast `wrapLength`, `Library.coreBand` zamiast `softBand`, `CORE` 0,4 / `CORE_MIN` 0,14,
+  głowica Młota z prętem i dwiema ścianami. Pliki: `Vfx/SgKit`, `Vfx/Library`, `Vfx/SgCleric`, `Vfx/ViewportFx`
+  (komentarze), `Data/SgVfxCleric`.

@@ -1145,16 +1145,15 @@ function Library.projectile(
 	end)
 end
 
--- (Studio review 2026-12-09, round 4) A soft bright band p -> q: trailSoft's even head (a wrap far over the band shows
--- only the start of the image), fading over `seconds`; nil without the texture or a beam holder.
-local SOFT_WRAP = 200
-
-local function softBand(p: Vector3, q: Vector3, color: Color3, width: number, seconds: number, simple: boolean?): Beam?
+-- (Studio review 2026-12-09, rounds 4-5) A crisp bright core p -> q: an untextured camera-facing band (a beam lays its
+-- texture from Attachment1 back to Attachment0, so no soft texture gives an even band: trailSoft wrapped long showed
+-- only its clear tail), fading over `seconds`; nil past the beam limit.
+local function coreBand(p: Vector3, q: Vector3, color: Color3, width: number, seconds: number, simple: boolean?): Beam?
 	local length = (q - p).Magnitude
-	if length < 0.05 or not Textures.id("trailSoft") then
+	if length < 0.05 then
 		return nil
 	end
-	local holder = Pool.holder("beam", "trailSoft")
+	local holder = Pool.holder("beam", "core")
 	local beam = if holder then setupBeam(holder, color, width, true, simple) else nil
 	if not holder or not beam then
 		return nil
@@ -1163,9 +1162,9 @@ local function softBand(p: Vector3, q: Vector3, color: Color3, width: number, se
 	holder.CFrame = CFrame.lookAt(p, q)
 	a0.CFrame = CFrame.new()
 	a1.CFrame = CFrame.new(0, 0, -length)
-	Textures.beam(beam, "trailSoft")
-	beam.TextureMode = Enum.TextureMode.Wrap
-	beam.TextureLength = SOFT_WRAP
+	beam.Texture = ""
+	beam.LightEmission = 1
+	beam.LightInfluence = 0
 	beam.Brightness = 3
 	beam.CurveSize0 = rng:NextNumber(-0.6, 0.6)
 	beam.CurveSize1 = rng:NextNumber(-0.6, 0.6)
@@ -1176,8 +1175,8 @@ end
 
 -- Lightning: a zigzag of short segments between two points, flickering for a few frames.
 -- (Studio review 2026-12-09, round 4: beamLightning is a hairline zigzag on a mostly clear image, so S112's one
--- textured beam all but vanished: item arcs, lightning blows, the juice's arcs) A jagged path of 1-4 soft white-hot
--- bands in the colour's tint (one per 5 studs), bent anew after 0.06 s (the flicker); on a wide bolt the scrolling
+-- textured beam all but vanished: item arcs, lightning blows, the juice's arcs) A jagged path of 1-4 crisp white-hot
+-- cores in the colour's tint (one per 5 studs), bent anew after 0.06 s (the flicker); on a wide bolt the scrolling
 -- crackle texture rides over them.
 function Library.lightning(a: Vector3, b: Vector3, color: Color3, width: number?, simple: boolean?)
 	local length = (b - a).Magnitude
@@ -1185,9 +1184,9 @@ function Library.lightning(a: Vector3, b: Vector3, color: Color3, width: number?
 		return
 	end
 	local w = (width or 0.3) * 4 -- the width of S112's textured beam
-	if Textures.id("trailSoft") then
+	if not Pool.inViewport() then
 		local hot = color:Lerp(Color3.new(1, 1, 1), 0.55)
-		local core = math.max(0.16, w * 0.3)
+		local core = math.max(0.14, w * 0.25)
 		local pieces = math.clamp(math.floor(length / 5), 1, 4) -- a short arc is one curved band (one beam, as before)
 		local dir = b - a
 		local side = if math.abs(dir.Unit.Y) > 0.9 then Vector3.xAxis else dir:Cross(Vector3.yAxis).Unit
@@ -1202,7 +1201,7 @@ function Library.lightning(a: Vector3, b: Vector3, color: Color3, width: number?
 					rng:NextNumber(-0.6, 0.6) * jag,
 					0
 				)
-			local band = softBand(from, to, hot, core, 0.22, simple)
+			local band = coreBand(from, to, hot, core, 0.22, simple)
 			if band then
 				table.insert(bands, band)
 			end
