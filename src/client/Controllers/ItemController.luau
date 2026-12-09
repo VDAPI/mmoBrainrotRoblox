@@ -174,6 +174,7 @@ function ItemController.Use(index: number)
 	local use = def and def.use
 	-- Owner 2026-11-01 (Logic/TeleportStone): a resting everlasting stone says how long it still rests; an Everlasting
 	-- Map or Dungeon Stone already set goes straight to its place, through UseItem; an unset one asks in the picker.
+	-- Owner 2026-12-09: a Map Stone set to a map before the places came asks for its place on that map (only).
 	local keep = use ~= nil and use.keep == true
 	if item and keep and use and use.kind == "teleport" then
 		local minutes = TeleportStone.minutesLeft(item, Workspace:GetServerTimeNow())
@@ -184,12 +185,14 @@ function ItemController.Use(index: number)
 		end
 	end
 	if
-		use
+		item
+		and use
 		and use.kind == "teleport"
 		and (use.target == "map" or use.target == "dungeon")
-		and not (keep and item and item.at)
+		and not (keep and TeleportStone.isSet(item, def))
 	then
-		GatherController.OpenStonePicker(index, use.target, keep)
+		local fixed = if keep and TeleportStone.needsPlace(item, def) then item.at else nil
+		GatherController.OpenStonePicker(index, use.target, keep, fixed)
 		return
 	end
 	local blessing = State.Get({ "character", "blessing" })

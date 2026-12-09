@@ -46,6 +46,10 @@ export type ItemInstance = {
 	-- when it is ready again (os.time, 30 minutes after each use, each stone its own)
 	at: string?,
 	cd: number?,
+	-- Owner 2026-12-09, the Everlasting Map Stone: its place on the map `at` (Logic/StonePlaces id) and, for the spot its
+	-- owner stood on ("here"), that spot (map-relative feet, yaw in degrees)
+	pl: string?,
+	sp: { x: number, y: number, z: number, r: number }?,
 }
 
 export type Stats = { str: number, dex: number, int: number, vit: number }

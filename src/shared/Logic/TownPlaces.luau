@@ -12,8 +12,8 @@
 local Respawn = require("./Respawn")
 local Town = require("../Data/Town")
 local TownGen = require("./TownGen")
-local TownGeom = require("./TownGeom")
 local TownSigns = require("./TownSigns")
+local TownSpots = require("./TownSpots")
 local TownTerrain = require("./TownTerrain")
 
 local TownPlaces = {}
@@ -31,7 +31,7 @@ TownPlaces.HEADROOM = 18
 TownPlaces.PAD = 1.5 -- studs kept from every piece
 TownPlaces.NPC_CLEAR = 2.5 -- studs kept from NPCs and signposts
 TownPlaces.SEARCH_RADIUS = 60
-TownPlaces.NPC_FRONT = 3
+TownPlaces.NPC_FRONT = TownSpots.NPC_FRONT
 
 local CELL = 16
 
@@ -205,39 +205,8 @@ function TownPlaces.list(): { Place }
 	return out
 end
 
--- Start point (before the search) and the point to face, or nil for an unknown id. NPC ids work too.
-function TownPlaces.start(id: string): (number?, number?, number?, number?)
-	local city = Town.city
-	if id == "rynek" then
-		local fx, fz = TownGeom.front(city.spawn.facing)
-		return city.spawn.x, city.spawn.z, city.spawn.x + fx * 10, city.spawn.z + fz * 10
-	end
-	if id == "arena" then
-		return city.arena.exit[1], city.arena.exit[2], city.arena.x, city.arena.z
-	end
-	local special = Town.special(id)
-	if special then
-		local x, z = TownGeom.door(special.x, special.z, special.d, special.rot)
-		return x, z, special.x, special.z
-	end
-	for _, square in city.squares do
-		if square.id == id then
-			local sx, sz = 0, 0
-			for _, point in square.poly do
-				sx += point[1]
-				sz += point[2]
-			end
-			local x, z = sx / #square.poly, sz / #square.poly
-			return x, z, x, z
-		end
-	end
-	local spot = Town.npcSpot(id)
-	if spot then
-		local fx, fz = TownGeom.front(spot.facing)
-		return spot.x + fx * TownPlaces.NPC_FRONT, spot.z + fz * TownPlaces.NPC_FRONT, spot.x, spot.z
-	end
-	return nil
-end
+-- Start point (before the search) and the point to face, or nil for an unknown id. NPC ids work too (Logic/TownSpots).
+TownPlaces.start = TownSpots.start
 
 -- Free target for a place or a city NPC, or nil for an unknown id (or no free point in SEARCH_RADIUS).
 function TownPlaces.resolve(id: string): Spot?

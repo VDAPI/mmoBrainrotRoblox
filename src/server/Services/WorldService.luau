@@ -276,6 +276,18 @@ function WorldService.SafeSpot(mapId: string, x: number, z: number, radius: numb
 	return CFrame.new(first + Vector3.new(0, 4, 0)), false
 end
 
+-- Owner 2026-12-09 (the Map Stone's own spot): the floor right under a world point, at most `depth` studs down: the
+-- terrain or the map's own collidable geometry (never characters, NPCs, mounts or water), or nil.
+function WorldService.FloorUnder(mapId: string, from: Vector3, depth: number): Vector3?
+	local hit = castDown(from, depth, mapGeometry(mapId), false)
+	return if hit then hit.Position else nil
+end
+
+-- Whether a character fits with its feet at `feet` (a world point): dry, nothing in the body or over the head.
+function WorldService.CanStand(mapId: string, feet: Vector3): boolean
+	return standable(mapId, feet)
+end
+
 -- SafeSpot turned to face a world point (an NPC, a building).
 function WorldService.SafeSpotFacing(mapId: string, x: number, z: number, look: Vector3): (CFrame, boolean)
 	local at, ok = WorldService.SafeSpot(mapId, x, z)

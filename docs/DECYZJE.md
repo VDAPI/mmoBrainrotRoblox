@@ -6461,3 +6461,11 @@
 - 2026-12-09 (właściciel: „e2 zmień heroik na jakieś 20%, legenda 2.5%”): Elita II daje na zabicie ~20% Heroika i
   ~2,5% Legendy (było ~75% / ~7,5%). Wagi `Rarities.dropWeights.elite2` Unikat 255 / Heroik 40 / Legenda 5 przy 1–2
   przedmiotach; zwolniona część idzie w Unikaty. Liczba przedmiotów, sloty i materiały bez zmian.
+- 2026-12-09 (właściciel: „Kamyk teleportu po mapach powinien być bardziej szczegółowy, nie teleportować na konkretną
+  mapę tylko w konkretne miejsce na mapie”): Kamień Mapy prowadzi w miejsce na mapie (`Logic/StonePlaces`, DESIGN
+  §13b). Region: łowiska (punkt przybycia), wejścia do jaskiń, postacie (bez widocznych dopiero od zadania); stolica:
+  rynek i budynki z usługą; jaskinia: wejście. Miejsce w łowisku otwiera się na jego poziomie. Wieczny Kamień Mapy
+  może też zapamiętać miejsce, w którym gracz stoi („Tutaj, gdzie stoisz”; serwer mierzy sam, odmawia w wodzie, bez
+  miejsca na postać i w łowisku powyżej poziomu). Zostaje ustawiony na stałe z miejscem (`pl`, dla „tutaj” `sp`);
+  kamień ustawiony wcześniej tylko na mapę wybiera raz miejsce na tej samej mapie. Mapa z jednym miejscem prowadzi od
+  razu. Bez teleportu na znaczniki z mapy M (możliwe później).

@@ -24,7 +24,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local GatherController = {
 	Name = "GatherController",
-	Deps = { "UIController", "WindowManager", "WorldController" },
+	Deps = { "UIController", "WindowManager" },
 }
 
 local TAG = "GatherNode"
@@ -43,6 +43,10 @@ local bobber: BasePart? = nil
 local stoneIndex = scope:Value(nil :: number?)
 local stoneKind = scope:Value("map")
 local stoneSets = scope:Value(false)
+-- owner 2026-12-09 (Logic/StonePlaces): the map whose places the picker shows, and the map of a Map Stone set to a map
+-- before the places came (only its places)
+local stoneShown = scope:Value(nil :: string?)
+local stoneMap = scope:Value(nil :: string?)
 
 local function toastError(err: string?)
 	Sounds.play("error")
@@ -270,16 +274,17 @@ local function onCancel()
 	Net.Send("CancelFishing")
 end
 
-function GatherController.OpenStonePicker(index: number, kind: string, sets: boolean?)
+function GatherController.OpenStonePicker(index: number, kind: string, sets: boolean?, map: string?)
 	stoneIndex:set(index)
 	stoneKind:set(kind)
 	stoneSets:set(sets == true)
+	stoneShown:set(nil)
+	stoneMap:set(map)
 	WindowManager.Open("stonepicker")
 end
 
 function GatherController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
-	local WorldController = registry.Get("WorldController")
 	local UIController = registry.Get("UIController")
 	FishingGame(scope, {
 		Phase = fishingPhase,
@@ -300,22 +305,13 @@ function GatherController.Init(registry)
 				Index = stoneIndex,
 				Kind = stoneKind,
 				Sets = stoneSets,
+				Shown = stoneShown,
+				Map = stoneMap,
 				ShowModal = function(spec: any)
 					WindowManager.ShowModal(spec)
 				end,
 				Close = function()
 					WindowManager.Close("stonepicker")
-				end,
-				-- S22: a region map asks for the monster area (same window as portals).
-				PickArea = function(mapId: string, index: number): boolean
-					if not WorldController.HasAreaChoice(mapId, nil) then
-						return false
-					end
-					WindowManager.Close("stonepicker")
-					WorldController.OpenAreaPicker(mapId, {}, function(areaId: string): (boolean, string?)
-						return Net.Invoke("UseMapStone", index, mapId, areaId)
-					end)
-					return true
 				end,
 			})
 		end,

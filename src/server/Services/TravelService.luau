@@ -12,6 +12,10 @@
 -- used up.
 -- Owner 2026-11-01 (DESIGN §13a, Logic/TeleportStone): an everlasting stone rests 30 minutes after a teleport (`cd`,
 -- refused before the channel); the Everlasting Map and Dungeon Stone are set for good on their first use (`at`).
+-- Owner 2026-12-09 ("not to a map, but to a concrete place on it", Logic/StonePlaces): the Map Stone goes to a place on
+-- the map (UseMapStone's third argument, a place id): a monster area, a cave mouth, a person, a building of the
+-- capital, a cave's entrance. The Everlasting one keeps the place with the map (`pl`), or the very spot its owner stands
+-- on when setting it ("here": measured here, kept in `sp`, never sent by the client).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,7 +33,9 @@ local Mounts = require(Shared.Logic.Mounts)
 local Net = require(Shared.Net)
 local Portals = require(Shared.Data.Portals)
 local Placement = require(script.Parent.Parent.Placement)
+local StonePlaces = require(Shared.Logic.StonePlaces)
 local TeleportStone = require(Shared.Logic.TeleportStone)
+local TownPlaces = require(Shared.Logic.TownPlaces)
 local Types = require(Shared.Types)
 
 local TravelService = {
@@ -308,33 +314,168 @@ local function startRest(player: Player, uid: string?)
 	end
 end
 
+-- Owner 2026-12-09 (Logic/StonePlaces): where the stone puts a player who picked `place` on `mapId`. A monster area:
+-- its arrival on a road (as the portals, S22); a cave mouth: in front of it, facing it (as the cave's exit); a person
+-- or a building of the capital: a checked free spot facing them; a cave's entrance: the map's spawn (nil).
+local function placeLanding(mapId: string, place: StonePlaces.Place): CFrame?
+	local map = Maps.get(mapId)
+	if not map or place.kind == "entry" then
+		return nil
+	end
+	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+	if place.kind == "area" or place.kind == "cave" then
+		local at = WorldService.GroundCFrame(mapId, place.x, place.z)
+		local lookX, lookZ = place.lookX, place.lookZ
+		if lookX and lookZ then
+			local p = at.Position
+			return CFrame.lookAt(p, Vector3.new(origin.X + lookX, p.Y, origin.Z + lookZ))
+		end
+		return at
+	end
+	local x, z, lookX, lookZ = place.x, place.z, place.lookX, place.lookZ
+	if place.kind == "town" then
+		-- Logic/TownPlaces: a free point off every building and stall, as /town tp
+		local free = TownPlaces.resolve(place.ref)
+		if free then
+			x, z, lookX, lookZ = free.x, free.z, free.lookX, free.lookZ
+		end
+	end
+	local look = Vector3.new(origin.X + (lookX or x), 0, origin.Z + (lookZ or z))
+	return (WorldService.SafeSpotFacing(mapId, x, z, look))
+end
+
+-- The own spot of an Everlasting Map Stone: right there while a character still fits on that floor, else the nearest
+-- free spot around it (WorldService.SafeSpot); facing the way its owner faced.
+local function spotLanding(mapId: string, spot: StonePlaces.Spot): CFrame
+	local map = Maps.get(mapId) :: Maps.MapDef
+	local feet = Vector3.new(map.offset.x + spot.x, map.offset.y + spot.y, map.offset.z + spot.z)
+	local turn = CFrame.Angles(0, math.rad(spot.r), 0)
+	local floor = WorldService.FloorUnder(mapId, feet + Vector3.new(0, 3, 0), 8)
+	if floor and math.abs(floor.Y - feet.Y) <= 2.5 and WorldService.CanStand(mapId, floor) then
+		return CFrame.new(floor + Vector3.new(0, 4, 0)) * turn
+	end
+	local at = WorldService.SafeSpot(mapId, spot.x, spot.z)
+	return CFrame.new(at.Position) * turn
+end
+
+-- The spot the player stands on, for an Everlasting Map Stone set "here": the floor under the character (terrain or
+-- the map's own geometry, also under a jump or a mount), dry and with room for a character, outside a monster area
+-- still closed to the character's level. Or why not.
+local function spotHere(player: Player, mapId: string, level: number): (StonePlaces.Spot?, string?)
+	local map = Maps.get(mapId)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+	if not map or not root then
+		return nil, "error.wrongPhase"
+	end
+	if humanoid and humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+		return nil, "teleport.spotBad"
+	end
+	if not WorldService.IsInsideMap(mapId, root.Position) then
+		return nil, "teleport.spotBad"
+	end
+	local floor = WorldService.FloorUnder(mapId, root.Position, 20)
+	if not floor or not WorldService.CanStand(mapId, floor) then
+		return nil, "teleport.spotBad"
+	end
+	local x, z = floor.X - map.offset.x, floor.Z - map.offset.z
+	local lock = StonePlaces.lockAt(mapId, x, z)
+	if lock and level < lock then
+		return nil, "portal.areaLocked"
+	end
+	local look = root.CFrame.LookVector
+	return StonePlaces.spot(x, floor.Y - map.offset.y, z, StonePlaces.yawOf(look.X, look.Z)), nil
+end
+
+-- The checks of a Map Stone trip to `placeId` on `mapId` (HERE: the own `spot`) and where it lands, or an error key.
+-- No place (nil): the map's own arrival, as before the places (the lowest area, or the map's spawn).
+local function mapTrip(
+	player: Player,
+	mapId: string,
+	placeId: string?,
+	spot: StonePlaces.Spot?
+): ((() -> CFrame?)?, string?)
+	local map = Maps.get(mapId)
+	local char = PlayerStateService.GetCharacter(player)
+	if not map or not char then
+		return nil, "error.badRequest"
+	end
+	if not TeleportStone.isMapPlace(mapId, char.visitedMaps) then
+		return nil, "teleport.notVisited"
+	end
+	if not WorldService.IsBuilt(mapId) then
+		return nil, "portal.closed"
+	end
+	local level = char.level or 1
+	local x: number?, z: number? = nil, nil
+	local landing: () -> CFrame?
+	if placeId == nil then
+		if char.location.map == mapId and mapId ~= Config.StartingMap then
+			return nil, "teleport.sameMap"
+		end
+		-- S22: the same area choice as portals (the lowest area)
+		local at, err = TravelService.AreaArrival(player, mapId, nil)
+		if err then
+			return nil, err
+		end
+		landing = function(): CFrame?
+			return at
+		end
+	elseif placeId == StonePlaces.HERE then
+		if not StonePlaces.isSpot(spot) then
+			return nil, "error.badRequest"
+		end
+		local own = spot :: StonePlaces.Spot
+		local lock = StonePlaces.lockAt(mapId, own.x, own.z)
+		if lock and level < lock then
+			return nil, "portal.areaLocked"
+		end
+		x, z = own.x, own.z
+		landing = function(): CFrame?
+			return spotLanding(mapId, own)
+		end
+	else
+		local place = StonePlaces.get(mapId, placeId)
+		local refused = StonePlaces.refusal(mapId, placeId, level)
+		if refused or not place then
+			return nil, refused or "error.badRequest"
+		end
+		x, z = place.x, place.z
+		landing = function(): CFrame?
+			return placeLanding(mapId, place)
+		end
+	end
+	-- a place the player already stands at is no trip
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if x and z and root and char.location.map == mapId then
+		local dx, dz = root.Position.X - (map.offset.x + x), root.Position.Z - (map.offset.z + z)
+		if math.sqrt(dx * dx + dz * dz) < StonePlaces.NEAR then
+			return nil, "teleport.alreadyHere"
+		end
+	end
+	return landing, nil
+end
+
 local function toMap(
 	player: Player,
 	itemId: string?,
 	mapId: string,
-	areaId: string?,
-	keptUid: string?
+	placeId: string?,
+	keptUid: string?,
+	spot: StonePlaces.Spot?
 ): (boolean, string?)
+	local landing, err = mapTrip(player, mapId, placeId, spot)
 	local map = Maps.get(mapId)
-	local char = PlayerStateService.GetCharacter(player)
-	if not map or not char then
-		return false, "error.badRequest"
+	if err or not landing or not map then
+		return false, err or "error.badRequest"
 	end
-	if not TeleportStone.isMapPlace(mapId, char.visitedMaps) then
-		return false, "teleport.notVisited"
-	end
-	if char.location.map == mapId and mapId ~= Config.StartingMap and not areaId then
-		return false, "teleport.sameMap"
-	end
-	-- S22: the same area choice as portals (lowest area by default).
-	local at, err = TravelService.AreaArrival(player, mapId, areaId)
-	if err then
-		return false, err
-	end
+	local land = landing :: () -> CFrame?
+	local where = StonePlaces.fullName(mapId, placeId, spot) or { key = map.nameKey }
 	return channel(player, itemId, "teleport.channelMap", function()
 		startRest(player, keptUid)
-		TravelService.TeleportToMap(player, mapId, at)
-		Net.Fire(player, "Toast", "teleport.arrived", { map = `@{map.nameKey}` }, "success")
+		TravelService.TeleportToMap(player, mapId, land())
+		Net.Fire(player, "Toast", "teleport.arrived", { map = where }, "success")
 	end)
 end
 
@@ -375,12 +516,13 @@ local function useStone(player: Player, _index: number, item: Types.ItemInstance
 			TravelService.TeleportToMap(player, Config.StartingMap)
 			Net.Fire(player, "Toast", "teleport.done", nil, "success")
 		end)
-	elseif target == "map" and keptUid and item.at then
-		return toMap(player, nil, item.at, nil, keptUid)
+	elseif target == "map" and keptUid and item.at and TeleportStone.isSet(item, def) then
+		return toMap(player, nil, item.at, item.pl, keptUid, item.sp)
 	elseif target == "dungeon" and keptUid and item.at then
 		return toDungeon(player, nil, item.at, keptUid)
 	elseif target == "map" or target == "dungeon" then
-		-- Needs a destination: the client opens the picker and calls UseMapStone.
+		-- Needs a destination (an unset stone, a Map Stone still without its place): the client opens the picker and
+		-- calls UseMapStone.
 		return false, "teleport.pick"
 	elseif target and string.sub(target, 1, 8) == "dungeon:" then
 		return toDungeon(player, itemId, string.sub(target, 9), keptUid)
@@ -388,8 +530,10 @@ local function useStone(player: Player, _index: number, item: Types.ItemInstance
 	return false, "teleport.soon"
 end
 
--- (inventory index, map id or dungeon region) for the Map Stone and the generic Dungeon Stone.
-local function useMapStone(player: Player, index: number, target: string, areaId: string?): (boolean, string?)
+-- (inventory index, map id or dungeon region, place id?) for the Map Stone and the generic Dungeon Stone. The place
+-- (Logic/StonePlaces) is the Map Stone's: an id of a place on that map, or "here" (the Everlasting one only: the spot the
+-- player stands on).
+local function useMapStone(player: Player, index: number, target: string, placeId: string?): (boolean, string?)
 	local item = InventoryService.Get(player, index)
 	local def = item and Items.get(item.id)
 	local kind = def and def.use and def.use.target
@@ -404,14 +548,15 @@ local function useMapStone(player: Player, index: number, target: string, areaId
 			return false, refused
 		end
 	end
-	if keptUid and item.at then
+	if keptUid and item.at and TeleportStone.isSet(item, def) then
 		-- set for good: always its own place, whatever a stale picker sent
 		return if kind == "dungeon"
 			then toDungeon(player, nil, item.at, keptUid)
-			else toMap(player, nil, item.at, nil, keptUid)
+			else toMap(player, nil, item.at, item.pl, keptUid, item.sp)
 	elseif keptUid then
 		-- Owner 2026-11-01: the first choice sets the Everlasting Map or Dungeon Stone for good, on this character's
-		-- copy (the picker asked first). It travels right away; a Map Stone set to the map the player stands on does not.
+		-- copy (the picker asked first). Owner 2026-12-09: the Map Stone with its place on the map (a stone set to a map
+		-- before picks its place there once). It travels right away; set where the player stands, it does not.
 		local char = PlayerStateService.GetCharacter(player)
 		local refused = if char
 			then TeleportStone.setRefusal(item, def, target, char.visitedMaps)
@@ -420,19 +565,52 @@ local function useMapStone(player: Player, index: number, target: string, areaId
 			return false, refused
 		end
 		local copy = table.clone(item)
-		copy.at = target
-		InventoryService.SetSlot(player, index, copy)
-		Net.Fire(player, "Toast", "teleport.attuned", { map = `@{TeleportStone.placeKey(def, target)}` }, "success")
 		if kind == "dungeon" then
+			copy.at = target
+			InventoryService.SetSlot(player, index, copy)
+			Net.Fire(player, "Toast", "teleport.attuned", { map = `@{TeleportStone.placeKey(def, target)}` }, "success")
 			return toDungeon(player, nil, target, keptUid)
-		elseif char.location.map == target then
-			-- set here, nothing to travel: the stone does not rest (the capital too; the laptop's check 2026-11-02:
-			-- set in the capital it travelled and rested)
+		end
+		if type(placeId) ~= "string" then
+			return false, "teleport.pick"
+		end
+		local spot: StonePlaces.Spot? = nil
+		local stay = false
+		if placeId == StonePlaces.HERE then
+			if char.location.map ~= target then
+				return false, "error.badRequest"
+			end
+			if ResourceService.IsDead(player) then
+				return false, "error.wrongPhase"
+			end
+			local measured, err = spotHere(player, target, char.level or 1)
+			if err or not measured then
+				return false, err or "teleport.spotBad"
+			end
+			spot = measured
+			stay = true
+		else
+			-- the trip's own checks first, so a refused place never sets the stone; a place where the player already
+			-- stands sets it without a trip
+			local _, err = mapTrip(player, target, placeId, nil)
+			if err == "teleport.alreadyHere" then
+				stay = true
+			elseif err then
+				return false, err
+			end
+		end
+		copy.at, copy.pl, copy.sp = target, placeId, spot
+		InventoryService.SetSlot(player, index, copy)
+		local where = StonePlaces.fullName(target, placeId, spot) or { key = "teleport.place.here" }
+		Net.Fire(player, "Toast", "teleport.attuned", { map = where }, "success")
+		if stay then
+			-- set here, nothing to travel: the stone does not rest (the laptop's check 2026-11-02: set in the capital it
+			-- travelled and rested)
 			return true, nil
 		end
-		return toMap(player, nil, target, nil, keptUid)
+		return toMap(player, nil, target, placeId, keptUid, spot)
 	elseif kind == "map" then
-		return toMap(player, itemId, target, areaId)
+		return toMap(player, itemId, target, placeId)
 	elseif kind == "dungeon" then
 		return toDungeon(player, itemId, target)
 	end

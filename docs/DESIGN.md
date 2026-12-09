@@ -726,8 +726,9 @@ podniesieniu**. Wygrywa najsilniejsza z: definicji (`bind`, inaczej kategoria), 
 ## 13. Kamienie teleportu i zwoje
 
 - **Kamień Powrotu**: teleport do miasta (kanałowanie 5 s, przerywane obrażeniami). Tani u kupca.
-- **Kamień Mapy (X)**: teleport na wybraną odwiedzoną mapę (region z wyborem obszaru, jaskinia, krypta, stolica; bez
-  lochów bossów i map trybów serwera), cel wybierany przy każdym użyciu.
+- **Kamień Mapy (X)**: teleport w wybrane **miejsce** na odwiedzonej mapie (właściciel 2026-12-09: „nie na konkretną
+  mapę, tylko w konkretne miejsce na mapie”; region, jaskinia, krypta, stolica; bez lochów bossów i map trybów serwera),
+  cel wybierany przy każdym użyciu: najpierw mapa, potem miejsce na niej (§13b).
 - **Kamień Lochu (X)**: teleport przed wejście do konkretnego lochu bossa.
 - **Mistrz Portali Teodor** (S160k, właściciel 2026-10-21, zmiana 2026-12-08 POPRAWKI1 #6; przy wschodniej bramie
   stolicy, `Data/PortalShop`, `Logic/PortalShop`, `PortalShopService`): każdy kamień teleportu gry na trzy sposoby:
@@ -754,8 +755,8 @@ czytają jedną regułę), liczba w `Data/PortalShop.COOLDOWN`.
 - **Stałe miejsce.** Wieczny Kamień Mapy i Wieczny Kamień Lochu przy pierwszym użyciu otwierają wybór celu (Mapa:
   odwiedzone mapy regionów, jaskinie, krypty i stolica, bez lochów bossów i map trybów serwera; Loch: wejścia do
   lochów bossów). Przed zapisaniem gracz potwierdza („Tego wyboru nie da się zmienić”). Potem kamień zawsze prowadzi
-  tam bez pytania (Mapa: do najniższego obszaru regionu), a podpowiedź pokazuje „Ustawiony na: …”. Mapa, na której
-  postać stoi, zapisuje się bez teleportu i bez odpoczynku. Wieczny kamień bez miejsca (kupiony przed zmianą) wybiera je
+  tam bez pytania (Mapa: od 2026-12-09 w wybrane miejsce na mapie, §13b), a podpowiedź pokazuje „Ustawiony na: …”.
+  Miejsce, przy którym postać stoi, zapisuje się bez teleportu i bez odpoczynku. Wieczny kamień bez miejsca (kupiony przed zmianą) wybiera je
   przy następnym użyciu. Miejsce zapisuje każda postać w swoim kamieniu (pole `at` przedmiotu: mapa albo region lochu).
 - **Wiele kamieni.** Postać może mieć kilka Wiecznych Kamieni Mapy z różnymi miejscami, każdy z własnym odpoczynkiem.
   Wieczne kamienie nigdy się nie łączą w stos. Od 2026-12-08 trafiają do depozytu i wychodzą inną postacią konta z
@@ -764,6 +765,36 @@ czytają jedną regułę), liczba w `Data/PortalShop.COOLDOWN`.
 - **Nagroda.** Zadanie główne „Gniazda harpii” (`harpyRocks`, poziom 78) daje jeden Wieczny Kamień Mapy bez miejsca.
   Produktu za Robux nie ma: sklep nie ma rodzaju produktu z przedmiotem.
 - Zwykłe kamienie bez zmian: zużywają się, cel wybiera się przy każdym użyciu, bez odpoczynku.
+
+### 13b. Kamień Mapy prowadzi w konkretne miejsce (właściciel 2026-12-09)
+
+Właściciel: „Kamyk teleportu po mapach powinien być bardziej szczegółowy, nie teleportować na konkretną mapę tylko w
+konkretne miejsce na mapie”. Reguły w `Logic/StonePlaces` (okno `StonePicker`, serwer `TravelService`, podpowiedź i
+`tests/stoneplaces.spec` czytają jedną listę).
+
+- **Miejsca mapy.** Mapa regionu: każde łowisko (punkt przybycia na drodze, jak z portalu, z poziomami i potworami),
+  każde wejście do jaskini (przed wylotem, twarzą do niego) i postacie stojące tam dla wszystkich (3 kroki przed nimi;
+  bez postaci widocznych dopiero od zadania). Stolica: rynek przy fontannie i budynki z usługą (hala, ratusz, kuźnia,
+  skupiec, apteka, karczma, świątynia, dom gildii, stajnia, loża łowców, wieża magów, zbrojmistrz, arena); serwer
+  szuka wolnego miejsca przy drzwiach. Jaskinia i krypta: wejście. Miejsce w łowisku otwiera się na jego poziomie
+  minimalnym, jak w oknie portalu (zamknięte: kłódka i „od poz. X”).
+- **Wybór.** Kamień otwiera listę odwiedzonych map; klik w mapę pokazuje jej miejsca (sekcje: Łowiska, Jaskinie,
+  Postacie; „← Wszystkie mapy” wraca). Mapa z jednym miejscem (jaskinia) prowadzi od razu. Zwykły kamień leci po kliknięciu
+  miejsca (5 s kanału jak dotąd), wieczny pyta przed ustawieniem („Kamień zawsze przeniesie Cię tutaj: Łąki · Wilcze
+  Wzgórza”).
+- **„Tutaj, gdzie stoisz”** (tylko Wieczny Kamień Mapy, na mapie, na którą wolno go ustawić): kamień zapamiętuje
+  dokładnie to miejsce. Serwer sam mierzy podłogę pod postacią (także w skoku i na wierzchowcu), odmawia w wodzie, bez
+  miejsca na postać i w łowisku powyżej poziomu postaci („Stań na suchym, wolnym miejscu, by ustawić tu kamień.”);
+  klient nigdy nie wysyła pozycji. Ustawienie tutaj nie teleportuje i nie zaczyna odpoczynku. Lądowanie: dokładnie tam,
+  jeśli postać dalej się mieści, inaczej najbliższe wolne miejsce obok, twarzą jak przy ustawianiu. Nazwa w podpowiedzi:
+  „Twoje miejsce przy: <postać>” (do 60 kroków), inaczej „Twoje miejsce: <łowisko>”, inaczej „Twoje miejsce”.
+- **Zapis.** Wieczny Kamień Mapy trzyma mapę (`at`), miejsce (`pl`: `area:<id>`, `cave:<id>`, `npc:<id>`,
+  `town:<id>`, `entry` albo `here`) i dla „tutaj” samo miejsce (`sp`: x, y, z względem mapy i obrót). Kamień ustawiony
+  wcześniej tylko na mapę (albo którego miejsca już nie ma, np. postać odeszła) przy następnym użyciu wybiera miejsce na
+  tej samej mapie, raz i na stałe; podpowiedź mówi „Przy użyciu wybierzesz miejsce na tej mapie”. Miejsce, przy którym
+  postać już stoi (do 30 kroków), nie jest podróżą („Już tu jesteś.”); wybrane przy ustawianiu zapisuje kamień bez
+  teleportu.
+- Kamień Lochu bez zmian: wejście do lochu to już konkretne miejsce.
 
 ## 14. Umiejętności
 

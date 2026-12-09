@@ -7,11 +7,16 @@
 --          first use (`at`: a map id or a dungeon region); a stone bought before is set at its next use
 --   places the Map Stone: every map the character visited but boss dungeons and server-mode maps (region maps, caves,
 --          crypts, the capital); the Dungeon Stone: every boss dungeon entrance
+--   spot   owner 2026-12-09 ("not to a map, but to a concrete place on it"): the Map Stone goes to a place ON its map
+--          (Logic/StonePlaces: a monster area, a cave mouth, a person, a building of the capital, a cave's entrance);
+--          the Everlasting one keeps it with the map (`pl`) or keeps the very spot its owner stood on (`pl` = HERE, the
+--          spot in `sp`). A stone set to a map before the places came picks its place on that map once.
 -- Single-use stones keep the picker on every use and never rest.
 
 local Items = require("../Data/Items")
 local Maps = require("../Data/Maps")
 local PortalShop = require("../Data/PortalShop")
+local StonePlaces = require("./StonePlaces")
 local Types = require("../Types")
 
 type ItemInstance = Types.ItemInstance
@@ -82,8 +87,38 @@ function TeleportStone.dungeonMap(region: string): Maps.MapDef?
 	return nil
 end
 
+-- Whether the Map Stone's own place (`pl`; an own spot with `sp`) is one of its map's places now.
+local function placeOk(item: ItemInstance): boolean
+	local at, pl = item.at, item.pl
+	if at == nil or pl == nil then
+		return false
+	end
+	if pl == StonePlaces.HERE then
+		return StonePlaces.isSpot(item.sp)
+	end
+	return StonePlaces.get(at, pl) ~= nil
+end
+
+-- Whether an Everlasting Map Stone set to a map still waits for its place there: set before 2026-12-09, or its place
+-- is gone from the map (a person moved away); the owner picks it on that map once more.
+function TeleportStone.needsPlace(item: ItemInstance, def: ItemDef?): boolean
+	local use = if def then def.use else nil
+	return TeleportStone.sets(def) and use ~= nil and use.target == "map" and item.at ~= nil and not placeOk(item)
+end
+
+-- Whether the stone is set for good and goes straight to its place: the Dungeon Stone with its dungeon, the Map
+-- Stone with its map and a place there.
+function TeleportStone.isSet(item: ItemInstance, def: ItemDef?): boolean
+	local use = if def then def.use else nil
+	if not TeleportStone.sets(def) or use == nil or item.at == nil then
+		return false
+	end
+	return use.target == "dungeon" or placeOk(item)
+end
+
 -- Why the stone cannot be set to `target` now (nil = it can): "error.badRequest" (not such a stone), "teleport.bound"
 -- (set already), "teleport.notVisited" (not a Map Stone place of the character), "teleport.soon" (no such dungeon).
+-- A Map Stone still waiting for its place (needsPlace) takes only its own map.
 function TeleportStone.setRefusal(
 	item: ItemInstance,
 	def: ItemDef?,
@@ -93,7 +128,7 @@ function TeleportStone.setRefusal(
 	if not def or not TeleportStone.sets(def) or type(target) ~= "string" then
 		return "error.badRequest"
 	end
-	if item.at ~= nil then
+	if item.at ~= nil and not (TeleportStone.needsPlace(item, def) and item.at == target) then
 		return "teleport.bound"
 	end
 	if (def.use :: any).target == "map" then
@@ -109,6 +144,20 @@ function TeleportStone.placeKey(def: ItemDef?, at: string): string?
 	end
 	local map = Maps.get(at)
 	return if map then map.nameKey else nil
+end
+
+-- The full name of the place a stone is set to (the tooltip, the toasts): the dungeon, or "<map> · <place>" (only the
+-- map while a Map Stone still waits for its place). Nil for a stone set to nothing (or to a place that is gone).
+function TeleportStone.placeText(item: ItemInstance, def: ItemDef?): StonePlaces.Text?
+	local at = item.at
+	if at == nil then
+		return nil
+	end
+	if def and def.use and def.use.target == "dungeon" then
+		return { key = `dungeon.{at}` }
+	end
+	local spot = if StonePlaces.isSpot(item.sp) then item.sp :: StonePlaces.Spot else nil
+	return StonePlaces.fullName(at, item.pl, spot)
 end
 
 return TeleportStone

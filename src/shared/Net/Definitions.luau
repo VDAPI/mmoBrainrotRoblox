@@ -192,7 +192,8 @@ local Definitions: { [string]: Definition } = {
 	-- Own map marks (S25): (map, x, z, icon id) map-relative studs / (index); answer (ok, errorKey?)
 	MapMarkAdd = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number", "number", "string" } },
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
-	UseMapStone = { kind = "function", dir = "c2s", rate = 1, args = { "integer", "string", "string?" } }, -- (inv index, target id, area id?) S22
+	-- (inv index, map id or dungeon region, place id?) S22; owner 2026-12-09: a place on the map (Logic/StonePlaces)
+	UseMapStone = { kind = "function", dir = "c2s", rate = 1, args = { "integer", "string", "string?" } },
 
 	-- Parties and dungeons (S09)
 	PartyInvite = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character or player name)

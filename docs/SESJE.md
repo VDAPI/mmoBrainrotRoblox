@@ -16429,3 +16429,27 @@ Zgłoszenia właściciela z gry na żywo (wątek „Przebuduj wygląd i układ c
 - **Elita II:** `Data/Rarities` wagi elite2 45/50/5 → 255/40/5 (Heroik ~20%, Legenda ~2,5% na zabicie);
   `tools/balance_reasons` (wpis), `tests/BalanceTables.ALLOWED_1_20_DIFFS` (3 wiersze „Elita II: przedmioty na
   zabicie”), fixture ścieżek, dane wiki (`npm run data`).
+
+## 2026-12-09: Kamień Mapy w konkretne miejsce na mapie
+
+Właściciel: „Kamyk teleportu po mapach powinien być bardziej szczegółowy, nie teleportować na konkretną mapę tylko w
+konkretne miejsce na mapie”. Wieczny Kamień Mapy prowadził do mapy (najniższe łowisko), bo okno ustawiania pomijało
+wybór obszaru.
+- `Logic/StonePlaces` (nowy): miejsca każdej mapy Kamienia Mapy (łowiska, wejścia jaskiń, postacie, rynek i budynki
+  stolicy, wejście jaskini), blokada poziomu łowiska, nazwy („Łąki · Wilcze Wzgórza”, „Przy: …”, „Przed jaskinią: …”,
+  „Twoje miejsce przy: …”), zaokrąglony zapis miejsca „tutaj”. `Logic/TownSpots` (nowy): punkty startowe miejsc stolicy
+  wydzielone z `TownPlaces` (bez generatora miasta).
+- `Logic/TeleportStone`: `isSet`, `needsPlace`, `placeText`; `setRefusal` przepuszcza wybór miejsca na mapie kamienia
+  ustawionego wcześniej. `Types.ItemInstance`: `pl`, `sp`.
+- `TravelService`: `UseMapStone(index, mapa, miejsce?)`, `mapTrip` (sprawdzenia i lądowanie), `spotHere` (pomiar
+  podłogi pod postacią), `placeLanding` / `spotLanding`, toasty z pełną nazwą miejsca. `WorldService.FloorUnder`,
+  `CanStand`.
+- Okno `StonePicker`: mapa → miejsca (sekcje, poziomy w kolorze pasma, potwory łowiska, rola postaci, kłódka),
+  „📍 Tutaj, gdzie stoisz”, „← Wszystkie mapy”; okno obszarów portalu nie otwiera się już dla kamienia.
+  `GatherController.OpenStonePicker(index, kind, sets, map?)`, `ItemController` otwiera wybór miejsca dla starego kamienia.
+- Podpowiedź: „Ustawiony na: <mapa> · <miejsce>”, dla starego kamienia „Przy użyciu wybierzesz miejsce na tej mapie”.
+- Teksty pl/en: `teleport.place*`, `teleport.section.*`, `teleport.town.*`, `teleport.hereRow`, `teleport.backToMaps`,
+  `teleport.pickPlace`, `teleport.alreadyHere`, `teleport.spotBad`, `tooltip.stonePick`; opisy Kamienia Mapy.
+- Testy: `tests/stoneplaces.spec.luau` (nowy), `tests/teleportstone.spec.luau`.
+- Do sprawdzenia w Studio: okno kamienia (mapa → miejsca), „Tutaj” w wodzie i na moście, lądowanie przy postaci i w
+  stolicy przy budynku.

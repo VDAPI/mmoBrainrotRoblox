@@ -82,6 +82,7 @@ local ShopPrice = require("./ShopPrice")
 local Shops = require("../Data/Shops")
 local SkillData = require("../Data/Skills")
 local StatGroups = require("./StatGroups")
+local StonePlaces = require("./StonePlaces")
 local TeleportStone = require("./TeleportStone")
 local Stats = require("../Data/Stats")
 local Traits = require("./Traits")
@@ -1216,9 +1217,17 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	-- trades freely (potions, materials, backpacks). Bound stacks too (S122: the Elixir of Wholeness).
 	-- (owner 2026-11-01, Logic/TeleportStone) an everlasting stone: the place it is set to (a map or a boss dungeon), the
 	-- rest left at `c.now` (without it, os.time); both stay in the compact view
-	local placeKey = item.at and TeleportStone.placeKey(d, item.at)
-	if placeKey then
-		b.add("stoneAt", Locale.T("tooltip.stoneAt", { map = Locale.T(placeKey, nil, lang) }, lang), "muted")
+	-- (owner 2026-12-09, Logic/StonePlaces) the Map Stone's place on its map ("<map> · <place>"); one set to a map before
+	-- the places came says it asks for its place at the next use
+	local placeText = TeleportStone.placeText(item, d)
+	if placeText then
+		local where = StonePlaces.render(placeText, function(key: string, args: { [string]: any }?): string
+			return Locale.T(key, args, lang)
+		end)
+		b.add("stoneAt", Locale.T("tooltip.stoneAt", { map = where }, lang), "muted")
+		if TeleportStone.needsPlace(item, d) then
+			b.add("stonePick", Locale.T("tooltip.stonePick", nil, lang), "muted")
+		end
 	end
 	local restMinutes = TeleportStone.minutesLeft(item, c.now or os.time())
 	if restMinutes > 0 then
@@ -1341,6 +1350,7 @@ local COMPACT_KEEP: { [string]: boolean } = {
 	sellFor = true, -- a merchant is open
 	stoneAt = true, -- owner 2026-11-01: the place an everlasting stone is set to
 	stoneRest = true, -- and the minutes it still rests
+	stonePick = true, -- owner 2026-12-09: a Map Stone that still picks its place on its map
 	-- owner 2026-12-08 (his reference tooltip): the requirements and the value close every tooltip
 	reqClass = true,
 	reqLevel = true,
