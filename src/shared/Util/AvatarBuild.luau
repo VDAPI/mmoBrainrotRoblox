@@ -40,7 +40,7 @@ local HIDDEN = "VaelthornHiddenClothes"
 local COLOR_ATTRIBUTE = "VaelthornColor"
 local ASSET_ATTRIBUTE = "VaelthornClassLook" -- an owner's accessory put on through Humanoid:AddAccessory
 local OUTFIT_CAPE = "OutfitCape"
-local CLOTH_TAG = "VaelthornCloth" -- owner 2026-12-07: swinging kit pieces (Controllers/ClothController)
+local CLOTH_TAG = ClothSway.TAG -- owner 2026-12-07: swinging kit pieces (Controllers/ClothController)
 local LURE_ATTRIBUTE = "LureCape"
 local QUIVER_GARMENTS = { quiver_back = true, ember_arrows = true }
 -- W10: the face accessories of the dynamic heads by name (description: Eyebrows / Lashes, loaded asset: Brows / Lashes)

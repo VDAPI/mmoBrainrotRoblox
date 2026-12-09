@@ -152,14 +152,6 @@ function EmoteController.Play(cosmeticId: string)
 	end)
 end
 
--- The wardrobe's preview: plays an emote on the own character locally (nobody else sees it; walking ends it).
-function EmoteController.Preview(emoteId: string)
-	local model = Players.LocalPlayer.Character
-	if model and AnimationController.Emote(model, emoteId) then
-		playing[model] = true
-	end
-end
-
 -- Opens the emote wheel, or closes it when open.
 function EmoteController.Toggle()
 	if wheelScope then

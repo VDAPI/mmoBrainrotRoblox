@@ -1,12 +1,12 @@
 --!strict
 -- Mounts window (S97, docs/DESIGN-15.md §2): the owned mounts (level, speed, the active one), "To obtain" (boss and
 -- quest mounts the character lacks; a premium one only while it is on sale), the details of the selected mount with a
--- rotating preview in the account's mount skin, choosing the active mount and the upgrade panel (character level,
--- gold, monster parts). "Upgrade" works only next to the stablemaster (`Near`); the server checks everything again.
+-- preview in the account's mount skin (2026-12-09: turned by the player's hand, Components/PreviewTurn), choosing the
+-- active mount and the upgrade panel (character level, gold, monster parts). "Upgrade" works only next to the
+-- stablemaster (`Near`); the server checks everything again.
 -- Reads narrow state branches only (mounts, level, gold, inventory, the mount skin), never the whole character.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local AreaProfileText = require(script.Parent.Parent.AreaProfileText)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
@@ -24,6 +24,8 @@ local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
+local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
+local PreviewTurn = require(script.Parent.Parent.Components.PreviewTurn)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -42,6 +44,10 @@ export type Props = {
 local LIST_WIDTH = 320
 local ROW = 64
 local PREVIEW = 210
+-- the preview's camera: 13 studs out and 2.4 above the point it looks at (the hooves on the ground at y 0)
+local MOUNT_LOOK_AT = Vector3.new(0, 2.6, 0)
+local MOUNT_PITCH = math.atan(2.4 / 13)
+local MOUNT_DISTANCE = math.sqrt(13 * 13 + 2.4 * 2.4)
 
 local function invoke(name: string, arg: string)
 	task.spawn(function()
@@ -340,15 +346,19 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			model:Destroy()
 		end
 	end)
-	local angle = 0
-	table.insert(
-		scope,
-		RunService.RenderStepped:Connect(function(dt: number)
-			angle += dt * 0.5
-			camera.CFrame =
-				CFrame.new(Vector3.new(math.sin(angle) * 13, 5, math.cos(angle) * 13), Vector3.new(0, 2.6, 0))
-		end)
-	)
+	-- owner 2026-12-09 (the wardrobe: "it turns by itself and I can do nothing"): the mount turns only by the player's
+	-- hand, starting from its side; the preview sits in the details' scrolling list (drags only turn, the wheel
+	-- scrolls)
+	PreviewTurn(scope, {
+		Viewport = viewport,
+		Camera = camera,
+		Yaw = PreviewOrbit.SIDE,
+		Pitch = MOUNT_PITCH,
+		Scrolling = true,
+		Aim = function(): (Vector3, number)
+			return MOUNT_LOOK_AT, MOUNT_DISTANCE
+		end,
+	})
 
 	-- Details and upgrade -----------------------------------------------------------------------------------------
 	local details = scope:Computed(function(use, s: Scope): { Instance }

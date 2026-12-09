@@ -1,7 +1,7 @@
 --!strict
--- Wardrobe (DESIGN §22–23): a rotating preview of the own character in a ViewportFrame (with the selected
--- cosmetic tried on, or the pet next to it), categories (outfits, auras, trails, weapon effects, pets) and
--- per item: owned -> "Wear" / "Take off", otherwise the price in Dragon Shards and "Buy".
+-- Wardrobe (DESIGN §22–23): a preview of the own character in a ViewportFrame (with the selected cosmetic tried on, or
+-- the pet next to it), categories (outfits, auras, trails, weapon effects, pets) and per item: owned -> "Wear" /
+-- "Take off", otherwise the price in Dragon Shards and "Buy".
 -- S97: the "mountskin" tab previews the character's active mount (or the horse) in the tried-on / worn skin; skins
 -- earned in the game (boss loot, quest rewards) show where they come from instead of a price and have no button
 -- until owned. UI/WardrobeStart picks the first tab (the mounts window opens the mount skins).
@@ -15,8 +15,7 @@
 -- button, the offer of the week marks its rows (the discounted one with the old price struck through; prices from
 -- Logic/WeeklyOffer.priceOf, sent with the purchase). Per kind: a dye on the worn outfit in the preview (a line
 -- without an outfit), the portrait frame tile, a chat line and bubble, the title over the character; titles are worn
--- with SetTitle ("Take off" hides the title), emotes and level-up effects preview on the own character in the world
--- (props.PreviewEmote / PreviewLevelUp, nobody else sees them).
+-- with SetTitle ("Take off" hides the title); emotes and level-up effects preview in the window (2026-12-09, below).
 -- S132 (DESIGN-17 §9a): outfits replace the class look. The outfit list has a class filter ("My class", the four
 -- classes, "Shared"; "My class" = the active class's outfits and the shared ones) and the class's default outfit on
 -- top; an outfit of another class can be bought but not worn ("Only for: {class}"). Outfits are tried on with
@@ -34,10 +33,17 @@
 -- parts stand where Logic/GearLayout.wardrobe puts them in the content's own size (UI/ViewSize). On a low screen the
 -- preview gives up height so the saved looks end at the content's bottom, and the hint line moves behind an (i) at
 -- their label; on a phone the outfit list's class filter stands in the balance row, so the list keeps 2 rows.
+-- Owner 2026-12-09 ("the previews glitch and don't work; I should move the model left, right and round, it turns by
+-- itself and I can do nothing"): the preview stands still until the player turns it (Components/PreviewTurn: drag,
+-- ◀ ▶, the mouse wheel). The copy of the character leaves behind what is no part of its look (the respawn glow, the
+-- gathering pickaxe, effects, the cloak of luring) and stands at rest holding its weapon as in the game, its cloth
+-- hanging (Anim/PreviewRig: it was a frozen copy caught mid-stride, astride, mid-swing). A viewport draws no particles
+-- or trails: the aura, the trail and the weapon effect are drawn by Vfx/PreviewFx, and a tried-on gesture or level-up
+-- plays in the preview again and again ("Preview" plays it from the start) instead of on the character behind the
+-- window.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
@@ -63,6 +69,10 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local PremiumConfirm = require(script.Parent.Parent.PremiumConfirm)
+local PreviewFx = require(script.Parent.Parent.Parent.Vfx.PreviewFx)
+local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
+local PreviewRig = require(script.Parent.Parent.Parent.Anim.PreviewRig)
+local PreviewTurn = require(script.Parent.Parent.Components.PreviewTurn)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
 local ScheduledEvents = require(ReplicatedStorage.Shared.Data.ScheduledEvents)
 local Seasons = require(ReplicatedStorage.Shared.Data.Seasons)
@@ -94,10 +104,6 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Props = {
 	-- S120: "Top up" (PremiumController.OpenShop("currency")); S121: a locked look opens the "passes" tab
 	OpenShop: ((tab: string?) -> ())?,
-	-- S123: local previews on the own character in the world (PremiumController: AnimationController.Emote,
-	-- EffectsController.PlayLevelUp)
-	PreviewEmote: ((emoteId: string) -> ())?,
-	PreviewLevelUp: ((cosmeticId: string) -> ())?,
 	OpenLook: (() -> ())?, -- S132: the look window (PremiumController.OpenLook)
 	GuideToSmith: (() -> ())?, -- S154: the weapon looks tab leads to the blacksmith (NpcController.GuideToNpc)
 }
@@ -109,6 +115,7 @@ local OUTFIT_TILE = 44
 local AREA_PC = GearLayout.area({ w = 1920, h = 1080 }, { w = 980, h = 640 }, false)
 local MOUNT_ORBIT = 15 -- S97: the camera further out for a mount
 local CHARACTER_ORBIT = 11
+local LOOK_AT = Vector3.new(0, 0.2, 0) -- the point the camera looks at (the figure's root at the origin)
 -- S123: the kind tabs under the group tabs, then the balance; both are Components/Tabs' scrolling strip (adoption
 -- stage 2026-11-10: WindowFrame.tabStrip(true), 44-px tabs over the bar's room, 50 high as these offsets were)
 local KIND_TABS_Y = WindowFrame.tabStrip(true).height
@@ -131,7 +138,42 @@ local function invoke(name: string, ...: any)
 	end)
 end
 
--- Clone of the local character without scripts, for the viewport.
+-- What a character in the world carries that is no part of its look (2026-12-09): the respawn protection's glowing
+-- ball (EffectsController), the gathering pickaxe (GatherController), and whatever a viewport draws wrong or not at
+-- all.
+local NOT_LOOK_NAMES = { VaelthornRespawnGlow = true, VaelthornPickaxe = true } :: { [string]: boolean }
+local NOT_LOOK_CLASSES = {
+	"LuaSourceContainer",
+	"BillboardGui",
+	"ProximityPrompt",
+	"ClickDetector",
+	"ForceField",
+	"Highlight",
+	"SelectionBox",
+	"ParticleEmitter",
+	"Trail",
+	"Beam",
+	"Fire",
+	"Smoke",
+	"Sparkles",
+	"Light",
+	"Sound",
+}
+
+local function notLook(item: Instance): boolean
+	if NOT_LOOK_NAMES[item.Name] then
+		return true
+	end
+	for _, class in NOT_LOOK_CLASSES do
+		if item:IsA(class) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Clone of the local character without scripts, for the viewport: on foot, without the cloak of luring, nothing but
+-- its look (the pose and the cloth: PreviewRig).
 local function cloneCharacter(): Model?
 	local character = Players.LocalPlayer.Character
 	if not character then
@@ -145,8 +187,9 @@ local function cloneCharacter(): Model?
 		return nil
 	end
 	MountLook.strip(clone)
+	CosmeticLook.applyLure(clone, false)
 	for _, d in clone:GetDescendants() do
-		if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("BillboardGui") or d:IsA("ProximityPrompt") then
+		if notLook(d) then
 			d:Destroy()
 		elseif d:IsA("BasePart") then
 			d.Anchored = true
@@ -303,14 +346,17 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 	local function filterClass(f: string): string?
 		return if f ~= "mine" and f ~= "common" then f else nil
 	end
-	local previewEmote = props and props.PreviewEmote
-	local previewLevelUp = props and props.PreviewLevelUp
-	-- S123: the local preview of an emote or a level-up effect (on the own character in the world)
+	-- S123: the preview of an emote or a level-up effect; 2026-12-09: in the window's preview (it played on the own
+	-- character in the world, hidden behind the window): tried on, then played from the start (`replay`, below)
+	local replay: (def: Cosmetics.Def) -> () = function() end
 	local function preview(def: Cosmetics.Def)
-		if def.kind == "emote" and def.emote and previewEmote then
-			previewEmote(def.emote)
-		elseif def.kind == "levelup" and previewLevelUp then
-			previewLevelUp(def.id)
+		if Fusion.peek(tried) ~= def.id then
+			tried:set(def.id) -- the rebuild plays it from the start
+		else
+			replay(def)
+		end
+		if def.kind == "levelup" then
+			Sounds.play("levelUp")
 		end
 	end
 
@@ -335,8 +381,29 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 
 	local model: Model? = nil
 	local pet: Model? = nil
+	local rig: PreviewRig.Rig? = nil
+	local fx: PreviewFx.Handle? = nil
 	local orbit = CHARACTER_ORBIT
-	local function rebuild()
+	local turn: PreviewTurn.Turn? = nil -- the camera in the player's hand (made with the overlay, below)
+	local onMount = false -- the preview shows a mount (it starts from the side)
+	local function shownOn(mount: boolean)
+		if mount ~= onMount then
+			onMount = mount
+			local t = turn
+			if t then
+				t.front(if mount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER)
+			end
+		end
+	end
+	local function clear()
+		if rig then
+			rig.stop()
+			rig = nil
+		end
+		if fx then
+			fx.stop()
+			fx = nil
+		end
 		if model then
 			model:Destroy()
 			model = nil
@@ -345,12 +412,23 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			pet:Destroy()
 			pet = nil
 		end
+	end
+	replay = function(def: Cosmetics.Def)
+		if def.kind == "emote" and rig then
+			rig.play(def.emote, true)
+		elseif def.kind == "levelup" and fx then
+			fx.replay()
+		end
+	end
+	local function rebuild()
+		clear()
 		local acc = Fusion.peek(account)
 		local triedId = Fusion.peek(tried)
 		local triedDef = triedId and Cosmetics.get(triedId)
 		-- S97: the mount skin tab (or a tried-on mount skin) shows the active mount instead of the character.
 		if Fusion.peek(kind) == "mountskin" or (triedDef and triedDef.kind == "mountskin") then
 			orbit = MOUNT_ORBIT
+			shownOn(true)
 			local mountId = Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
 			local skinId = if triedDef and triedDef.kind == "mountskin"
 				then triedDef.id
@@ -365,6 +443,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			return
 		end
 		orbit = CHARACTER_ORBIT
+		shownOn(false)
 		if type(acc) ~= "table" then
 			return
 		end
@@ -452,16 +531,24 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				end
 			end
 		end
+		-- 2026-12-09: standing at rest with the weapon held as in the game, the tried gesture played; the effects drawn
+		-- by PreviewFx (a viewport draws no particles or trails; only a tried level-up plays)
 		local shown = model :: Model
-		CosmeticLook.applyEffects(shown, look)
+		PreviewRig.prepare(shown)
 		shown.Parent = viewport
+		rig = PreviewRig.start(shown)
+		if rig and def and def.kind == "emote" and def.emote then
+			rig.play(def.emote)
+		end
+		fx = PreviewFx.start(viewport, shown, look, if def and def.kind == "levelup" then def.id else nil)
 		if petId then
 			pet = CosmeticLook.buildPet(petId)
 			if pet then
 				local lift = pet:GetAttribute("PetLift")
+				-- at the figure's right hand, facing the way it faces, turned a little towards the starting view
 				pet:PivotTo(
 					CFrame.new(2.6, -3 + (if type(lift) == "number" then lift else 1.2), 0.5)
-						* CFrame.Angles(0, math.rad(200), 0)
+						* CFrame.Angles(0, math.rad(-20), 0)
 				)
 				pet.Parent = viewport
 			end
@@ -478,23 +565,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			rebuild()
 		end
 	end)
-	table.insert(scope, function()
-		if model then
-			model:Destroy()
-		end
-		if pet then
-			pet:Destroy()
-		end
-	end)
-	local angle = 0
-	table.insert(
-		scope,
-		RunService.RenderStepped:Connect(function(dt: number)
-			angle += dt * 0.6
-			camera.CFrame =
-				CFrame.new(Vector3.new(math.sin(angle) * orbit, 1.5, math.cos(angle) * orbit), Vector3.new(0, 0.2, 0))
-		end)
-	)
+	table.insert(scope, clear)
 
 	-- List ---------------------------------------------------------------------------------------
 	-- S123: the purchase spec at the price of the week (sent along: the server refuses another price)
@@ -1225,7 +1296,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				TextColor3 = Theme.Paper.Text,
 				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
 			}),
-			-- a dye needs a worn (or tried) outfit; emotes and level-up effects play in the world
+			-- a dye needs a worn (or tried) outfit
 			scope:New("TextLabel")({
 				Name = "PreviewNote",
 				AnchorPoint = Vector2.new(0.5, 1),
@@ -1234,19 +1305,12 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				BackgroundColor3 = Theme.Paper.Surface,
 				BackgroundTransparency = 0.25,
 				Visible = scope:Computed(function(use): boolean
-					local k = use(kind)
-					if k == "emote" or k == "levelup" then
-						return true
-					end
 					-- S132: the class look always has an outfit; only the Roblox avatar can be without one
 					local acc = use(account)
 					local avatar = type(acc) == "table" and acc.settings.robloxAvatar == true
-					return k == "dye" and avatar and shownOf(use, "outfit") == nil
+					return use(kind) == "dye" and avatar and shownOf(use, "outfit") == nil
 				end),
-				Text = scope:Computed(function(use): string
-					local k = use(kind)
-					return Text.get(use, if k == "dye" then "wardrobe.dye.needOutfit" else "wardrobe.preview.world")
-				end),
+				Text = Text.T(scope, "wardrobe.dye.needOutfit"),
 				TextWrapped = true,
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Small,
@@ -1254,6 +1318,17 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
 			}),
 		},
+	})
+	-- 2026-12-09: the preview turns only by the player's hand; its drag area and ◀ ▶ lie in the overlay, under the
+	-- overlay's own buttons
+	turn = PreviewTurn(scope, {
+		Viewport = viewport,
+		Camera = camera,
+		Parent = overlay :: Frame,
+		Yaw = if onMount then PreviewOrbit.SIDE else PreviewOrbit.THREE_QUARTER,
+		Aim = function(): (Vector3, number)
+			return LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH)
+		end,
 	})
 	local root = scope:New("Frame")({
 		Name = "Wardrobe",

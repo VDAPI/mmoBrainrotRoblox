@@ -8508,7 +8508,6 @@ return {
 	["wardrobe.group.gestures"] = "Gesty",
 	["wardrobe.free"] = "Darmowa",
 	["wardrobe.preview"] = "Podgląd",
-	["wardrobe.preview.world"] = "Podgląd na twojej postaci w świecie.",
 	["wardrobe.dye.needOutfit"] = "Barwnik zmienia kolor założonego stroju.",
 	["wardrobe.chat.sample"] = "Niech prowadzi cię światło.",
 	["wardrobe.hint.social"] = "Te ozdoby widzą inni gracze.",

@@ -6,8 +6,8 @@
 -- are bought now, so a level-up shows "+N skill points" (LevelUp's skillPoints) instead of rank toasts; the server
 -- toasts a breakpoint reached by a bought rank.
 -- S65: the lasting rune of a glowing Runic Seal ("runeSeal" in "Effects") under every such character.
--- S123: the level-up effect follows the player's CosmeticLevelUp attribute (five styles, levelUpFx); PlayLevelUp is
--- the wardrobe's local preview. LevelService is unchanged: the LevelUp event already names the player.
+-- S123: the level-up effect follows the player's CosmeticLevelUp attribute (five styles, levelUpFx; the wardrobe draws
+-- its own preview of them, Vfx/PreviewFx). LevelService is unchanged: the LevelUp event already names the player.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -151,11 +151,6 @@ local function levelUpFx(model: Model, look: CosmeticRules.LevelUpLook)
 		})
 		Library.smokePuff(feet, 2, main)
 	end
-end
-
--- S123: the level-up effect on `model` (the wardrobe's preview plays it on the own character, only here).
-function EffectsController.PlayLevelUp(model: Model, look: CosmeticRules.LevelUpLook)
-	levelUpFx(model, look)
 end
 
 -- S123: the look of a player's level-up (their attribute CosmeticLevelUp; the gold pillar without one).

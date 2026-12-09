@@ -385,6 +385,7 @@ local function Creator(scope: Scope, props: Props): Instance
 									local t = use(tab)
 									return if t == "face" or t == "paint" then "face" else nil
 								end),
+								Scrolling = true, -- in the creator's scrolling column
 							}),
 							scope:New("TextLabel")({
 								Name = "LookHint",

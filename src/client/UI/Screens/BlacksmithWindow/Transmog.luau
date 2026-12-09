@@ -2,9 +2,9 @@
 -- Forge → Appearance (S154, docs/DESIGN.md §6b): pick a weapon or an off-hand (drag it onto the anvil or click it in
 -- the list: backpack and equipped items that Logic/Transmog.supports), pick a look of its type from the account's
 -- collection in the iron showcase (the item's own look first, the worn look framed in brass, boss looks marked 👑,
--- looks not yet owned dimmed with where to get them), see it turning in the preview with the item's rarity colour and
--- the cost (owned / needed). "Apply look" asks first; "Restore own" is free. Everything is checked again by the server
--- (TransmogApply); stats never change.
+-- looks not yet owned dimmed with where to get them), see it in the preview with the item's rarity colour (2026-12-09:
+-- turned by the player's hand, Components/PreviewTurn) and the cost (owned / needed). "Apply look" asks first;
+-- "Restore own" is free. Everything is checked again by the server (TransmogApply); stats never change.
 -- 2026-10-21 (owner: too many detailed descriptions): the note under the buttons is one short line, the full note
 -- (smith.transmog.note) behind its "i".
 -- Adoption stage (UI package D after C, 2026-11-10; owner 2026-11-10: "things covering each other"): "Nałóż wygląd" and
@@ -17,7 +17,6 @@
 -- item, so the footer is never an empty strip.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
@@ -31,6 +30,7 @@ local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Picker = require(script.Parent.Picker)
+local PreviewTurn = require(script.Parent.Parent.Parent.Components.PreviewTurn)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
@@ -56,6 +56,8 @@ local LIST_WIDTH = 262
 local FOOTER_BUTTON = 236
 local TILE_W, TILE_H = 96, 116
 local PREVIEW_HEIGHT = 210
+local WEAPON_YAW = math.pi / 2 + 0.3 -- the preview's start: the weapon's side, a little towards its tip
+local WEAPON_PITCH = math.atan(0.25)
 local TENSION = 0.6
 local OWN = "" -- the "Own look" tile (taking the worn look off)
 local GOOD = Theme.hex(Theme.Paper.Success)
@@ -545,15 +547,19 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 			model:Destroy()
 		end
 	end)
-	local angle = 0
-	table.insert(
-		scope,
-		RunService.RenderStepped:Connect(function(dt: number)
-			angle += dt * 0.7
-			camera.CFrame =
-				CFrame.new(focus + Vector3.new(math.sin(angle) * orbit, orbit * 0.25, math.cos(angle) * orbit), focus)
-		end)
-	)
+	-- owner 2026-12-09 (the wardrobe: "it turns by itself and I can do nothing"): the weapon turns only by the player's
+	-- hand, starting from its side (it lies along -Z in the hand's frame), a quarter of the distance from above; the
+	-- preview sits in the anvil's scrolling list (drags only turn, the wheel scrolls)
+	PreviewTurn(scope, {
+		Viewport = viewport,
+		Camera = camera,
+		Yaw = WEAPON_YAW,
+		Pitch = WEAPON_PITCH,
+		Scrolling = true,
+		Aim = function(): (Vector3, number)
+			return focus, orbit / math.cos(WEAPON_PITCH)
+		end,
+	})
 
 	local details = scope:New("ScrollingFrame")({
 		Name = "Anvil",

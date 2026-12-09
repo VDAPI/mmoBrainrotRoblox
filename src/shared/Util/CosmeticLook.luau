@@ -9,6 +9,7 @@
 local Anatomy = require("../Logic/Anatomy")
 local AvatarBuild = require("./AvatarBuild")
 local CharacterLook = require("../Logic/CharacterLook")
+local CosmeticFx = require("../Data/CosmeticFx")
 local CosmeticRules = require("../Logic/CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
@@ -177,16 +178,22 @@ function CosmeticLook.applyDye(model: Model, dyeId: string?, outfitId: string?)
 	end
 end
 
+-- 2026-12-09: the life, fade and glow of every effect emitter come from Data/CosmeticFx (the wardrobe's preview draws
+-- its stand-ins from the same numbers)
 local function emitter(color: Color3, rate: number, size: number, speed: number): ParticleEmitter
+	local fx = CosmeticFx.AURA
 	local e = Instance.new("ParticleEmitter")
 	e.Color = ColorSequence.new(color)
-	e.LightEmission = 0.7
+	e.LightEmission = fx.light
 	e.Rate = rate
-	e.Lifetime = NumberRange.new(0.8, 1.4)
+	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
 	e.Speed = NumberRange.new(speed * 0.5, speed)
 	e.SpreadAngle = Vector2.new(180, 180)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, fx.alpha[1]),
+		NumberSequenceKeypoint.new(1, fx.alpha[2]),
+	})
 	e:SetAttribute("VaelthornBaseRate", rate)
 	return e
 end
@@ -246,9 +253,10 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 	if not def or def.kind ~= "aura" or not root then
 		return
 	end
-	local e = emitter(Color3.fromHex(def.color), 14, 0.45, 1.5)
+	local fx = CosmeticFx.AURA
+	local e = emitter(Color3.fromHex(def.color), fx.rate, fx.size, fx.speed)
 	e.Name = AURA
-	e.Acceleration = Vector3.new(0, 2.5, 0)
+	e.Acceleration = Vector3.new(0, fx.rise, 0)
 	e.Parent = root
 end
 
@@ -259,22 +267,23 @@ function CosmeticLook.applyTrail(model: Model, id: string?)
 	if not def or def.kind ~= "trail" or not root then
 		return
 	end
+	local fx = CosmeticFx.TRAIL
 	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, 0.9, 0)
+	a0.Position = Vector3.new(0, fx.height, 0)
 	a0.Parent = root
 	a0.Name = TRAIL
 	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -0.9, 0)
+	a1.Position = Vector3.new(0, -fx.height, 0)
 	a1.Parent = root
 	a1.Name = TRAIL
 	local trail = Instance.new("Trail")
 	trail.Name = TRAIL
 	trail.Attachment0 = a0
 	trail.Attachment1 = a1
-	trail.Lifetime = 0.45
-	trail.LightEmission = 0.6
+	trail.Lifetime = fx.life
+	trail.LightEmission = fx.light
 	trail.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
-	trail.Transparency = NumberSequence.new(0.2, 1)
+	trail.Transparency = NumberSequence.new(fx.alpha[1], fx.alpha[2])
 	trail.Parent = root
 end
 
@@ -285,7 +294,8 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	if not def or def.kind ~= "weapon" or not weapon or not weapon:IsA("BasePart") then
 		return
 	end
-	local e = emitter(Color3.fromHex(def.color), 18, 0.3, 0.6)
+	local fx = CosmeticFx.WEAPON
+	local e = emitter(Color3.fromHex(def.color), fx.rate, fx.size, fx.speed)
 	e.Name = WEAPON_FX
 	e.Parent = weapon
 	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it, adds
@@ -293,9 +303,10 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	if def.color2 then
 		local second = Color3.fromHex(def.color2)
 		e.Color = ColorSequence.new(Color3.fromHex(def.color), second)
-		local sparks = emitter(second, 6, 0.18, 1.4)
+		local fxSparks = CosmeticFx.WEAPON_SPARKS
+		local sparks = emitter(second, fxSparks.rate, fxSparks.size, fxSparks.speed)
 		sparks.Name = WEAPON_FX
-		sparks.LightEmission = 1
+		sparks.LightEmission = fxSparks.light
 		sparks.Parent = weapon
 		local light = Instance.new("PointLight")
 		light.Name = WEAPON_FX

@@ -3,16 +3,10 @@
 -- (UI/Screens/PremiumShop), the purchase confirmation (UI/PremiumConfirm), OpenShop(tab) for later sessions and
 -- OpenWardrobe(start) on a cosmetic kind with a cosmetic tried on. No key: the HUD menu button opens the shop.
 -- S121: the VIP window ("vip", no key: the game menu, the Passes tab and its VIP card open it).
--- S123: the wardrobe previews emotes and level-up effects on the own character in the world (EmoteController,
--- EffectsController; nobody else sees them).
+-- S123: the wardrobe previews emotes and level-up effects (2026-12-09: in its own preview, UI/Screens/Wardrobe; they
+-- played on the own character in the world, hidden behind the window).
 -- S132 (DESIGN-17 §9a): the look window ("look": face, skin, hair; the wardrobe's button and the barber open it).
 -- S152b: the Passes tab's season pass card opens the season pass window and its purchase dialog (SeasonController).
-
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
-local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 
 local LookWindow = require(script.Parent.Parent.UI.Screens.LookWindow)
 
@@ -25,13 +19,11 @@ local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local PremiumController = {
 	Name = "PremiumController",
-	Deps = { "WindowManager", "EmoteController", "EffectsController" },
+	Deps = { "WindowManager" },
 }
 
 local Registry: any
 local WindowManager: any
-local EmoteController: any
-local EffectsController: any
 
 -- Opens the Dragon Shop, on `tab` when it is given and visible (S121–S123 open their own tab).
 function PremiumController.OpenShop(tab: string?)
@@ -67,8 +59,6 @@ end
 function PremiumController.Init(registry)
 	Registry = registry
 	WindowManager = registry.Get("WindowManager")
-	EmoteController = registry.Get("EmoteController")
-	EffectsController = registry.Get("EffectsController")
 	PremiumConfirm.setShowModal(WindowManager.ShowModal)
 	WindowManager.Register({
 		id = "premium",
@@ -99,19 +89,11 @@ function PremiumController.Init(registry)
 				OpenShop = function(tab: string?)
 					PremiumController.OpenShop(tab or "currency")
 				end,
-				-- S123: local previews (only this client sees them)
-				PreviewEmote = EmoteController.Preview,
 				OpenLook = PremiumController.OpenLook, -- S132
 				-- S154: the weapon looks tab leads to the blacksmith (NpcController looked up when used)
 				GuideToSmith = function()
 					WindowManager.Close("wardrobe")
 					Registry.Get("NpcController").GuideToNpc("blacksmith")
-				end,
-				PreviewLevelUp = function(cosmeticId: string)
-					local model = Players.LocalPlayer.Character
-					if model then
-						EffectsController.PlayLevelUp(model, CosmeticRules.levelUpStyle(Cosmetics.get(cosmeticId)))
-					end
 				end,
 			})
 		end,

@@ -74,6 +74,7 @@ local BoneClips = require(script.Parent.Parent.Anim.BoneClips)
 local BoneGait = require(script.Parent.Parent.Anim.BoneGait)
 local BoneOverlay = require(script.Parent.Parent.Anim.BoneOverlay)
 local CharacterClips = require(script.Parent.Parent.Anim.CharacterClips)
+local JointPose = require(script.Parent.Parent.Anim.JointPose)
 local CharacterLife = require(ReplicatedStorage.Shared.Logic.CharacterLife)
 local ClipFit = require(ReplicatedStorage.Shared.Logic.ClipFit)
 local Clock = require(script.Parent.Parent.Vfx.Clock)
@@ -1461,26 +1462,10 @@ type Attack = {
 -- S113: a hit reaction: when, the direction of the push in the character's frame, the strength (critical hits more).
 type Flinch = { at: number, push: { x: number, z: number }, strength: number }
 
-local JOINT_NAMES: { [AttackPose.Joint]: { string } } = {
-	rShoulder = { "RightShoulder", "Right Shoulder" },
-	rElbow = { "RightElbow" },
-	rWrist = { "RightWrist" },
-	lShoulder = { "LeftShoulder", "Left Shoulder" },
-	lElbow = { "LeftElbow" },
-	lWrist = { "LeftWrist" },
-	waist = { "Waist" },
-	-- S28: skill motions also move the whole body and the legs (R15 Root / R6 RootJoint).
-	root = { "Root", "RootJoint" },
-	rHip = { "RightHip", "Right Hip" },
-	lHip = { "LeftHip", "Left Hip" },
-	rKnee = { "RightKnee" },
-	lKnee = { "LeftKnee" },
-	-- owner 2026-12-07: the living layer turns the head (Logic/CharacterLife)
-	neck = { "Neck" },
-}
+-- 2026-12-09: the joints and their transform live in Anim/JointPose (the wardrobe's preview figure poses with them too)
+local JOINT_NAMES: { [AttackPose.Joint]: { string } } = JointPose.NAMES :: any
 -- Joints the basic attack poses own (the skill motions add the rest).
 local ATTACK_JOINTS = { "rShoulder", "rElbow", "rWrist", "lShoulder", "lElbow", "lWrist", "waist" }
-local R6_ELBOW_SHARE = 0.35 -- R6 has no elbows: part of the elbow bend goes to the shoulder
 
 type SkillPlay = {
 	motion: SkillMotions.Motion,
@@ -1626,22 +1611,7 @@ end
 -- Joint transform from pose degrees: torso-frame rotation q in the joint's own frame (rot = C0 rotation); knees bend
 -- with + (the shin folds back), the root also lifts the body (studs).
 local function jointTransform(joint: string, a: { number }, ref: JointRef, r6: boolean, pose: AttackPose.Pose?): CFrame
-	local x, y, z = a[1] or 0, a[2] or 0, a[3] or 0
-	if r6 and pose and (joint == "rShoulder" or joint == "lShoulder") then
-		local elbow = pose[if joint == "rShoulder" then "rElbow" else "lElbow"]
-		x += (elbow and elbow[1] or 0) * R6_ELBOW_SHARE
-	end
-	local q
-	if joint == "rKnee" or joint == "lKnee" then
-		q = CFrame.fromEulerAnglesYXZ(math.rad(-x), 0, 0)
-	else
-		q = CFrame.fromEulerAnglesYXZ(math.rad(x), math.rad(y), math.rad(z))
-	end
-	if joint == "root" then
-		-- owner 2026-12-07: a fifth value steps the body forward (Data/AttackBody)
-		q = CFrame.new(0, a[4] or 0, -(a[5] or 0)) * q
-	end
-	return ref.rot:Inverse() * q * ref.rot
+	return JointPose.transform(joint, a, ref.rot, r6, pose :: any)
 end
 
 -- S113: a clip track held at `t` seconds of the motion (AnimLab freeze) or playing on.

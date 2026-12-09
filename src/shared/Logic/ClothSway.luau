@@ -64,6 +64,12 @@ export type Limb = {
 
 local SAMPLES = 6
 
+-- The tag of a swinging kit piece's Weld (Util/AvatarBuild puts it on, Controllers/ClothController moves the weld's C0)
+-- and the weld's attribute holding its own C0 (CFrame), set before the weld first swings: a copy of the character (the
+-- wardrobe's preview, 2026-12-09) puts its cloth back at rest instead of freezing it mid-swing.
+ClothSway.TAG = "VaelthornCloth"
+ClothSway.REST = "ClothRest"
+
 -- Studio round 8 (2026-12-09): attributes of a leg (Vector2: half width across, half depth front to back) when kit
 -- pieces round it reach further than the leg itself, at its top and bottom end (Util/AvatarBuild, Logic/ClassKit.legReach):
 -- a limb's w, r and wb, rb (Controllers/ClothController).

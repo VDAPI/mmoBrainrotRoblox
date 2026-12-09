@@ -8510,7 +8510,6 @@ return {
 	["wardrobe.group.gestures"] = "Gestures",
 	["wardrobe.free"] = "Free",
 	["wardrobe.preview"] = "Preview",
-	["wardrobe.preview.world"] = "Preview on your character in the world.",
 	["wardrobe.dye.needOutfit"] = "A dye recolours the outfit you wear.",
 	["wardrobe.chat.sample"] = "May the light guide you.",
 	["wardrobe.hint.social"] = "Other players see these marks.",

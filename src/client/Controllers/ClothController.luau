@@ -24,7 +24,7 @@ local ClothController = {
 	Name = "ClothController",
 }
 
-local TAG = "VaelthornCloth"
+local TAG = ClothSway.TAG
 
 -- One panel: the pieces of a kit that share a part, a hinge and a side; segment k (1 = the top) of a panel cut at its
 -- folds hangs from pivots[k] (the hinge for the top).
@@ -139,6 +139,7 @@ local function add(item: Instance)
 	end
 	local g = group :: Group
 	g.members[item] = item.C0
+	item:SetAttribute(ClothSway.REST, item.C0) -- 2026-12-09: a copy of the character puts it back (Anim/PreviewRig)
 	g.segment[item] = (num(item, "Segment") or 0) + 1
 	refresh(g)
 	owner[item] = g
