@@ -84,6 +84,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	autoTarget = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-09: walking with a left click on the ground (ClickMoveController)
+	clickMove = function(value)
+		return type(value) == "boolean"
+	end,
 	groupRings = function(value)
 		return type(value) == "boolean"
 	end,

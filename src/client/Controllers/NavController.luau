@@ -357,6 +357,23 @@ function NavController.GuideToNpc(npcId: string): boolean
 	return true
 end
 
+-- Owner 2026-12-09: a left click on an NPC walks to them (ClickMoveController); false when the NPC does not exist.
+function NavController.WalkToNpc(npcId: string): boolean
+	local def = Npcs.get(npcId)
+	if not def then
+		return false
+	end
+	return NavController.Walk({
+		map = def.map,
+		x = def.position.x,
+		z = def.position.z,
+		npc = def.id,
+		kind = "npc",
+		id = def.id,
+		labelKey = def.nameKey,
+	})
+end
+
 -- Walks to `target` (only on the current map); returns false when it is elsewhere.
 function NavController.Walk(target: NavTarget.Target): boolean
 	if target.map ~= currentMap() then

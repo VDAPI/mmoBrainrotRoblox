@@ -9645,6 +9645,8 @@ return {
 	-- S134f: the low health warning, the ready check, the after-fight meter and the party finder board
 	["menu.lowHpWarn"] = "Low health warning",
 	["menu.fightCard"] = "After-fight summary",
+	["menu.clickMove"] = "Click to move",
+	["menu.clickMove.info"] = "Left-click the ground and your character walks there. Moving with the keys stops the walk.",
 	["dungeon.ready.ask"] = "Ready?",
 	["dungeon.ready.title"] = "{boss}: ready to fight?",
 	["dungeon.ready.yes"] = "Ready",

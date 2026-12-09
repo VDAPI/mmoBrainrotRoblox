@@ -684,6 +684,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						-- S134f: low health vignette and heartbeat; the after-fight card
 						row(scope, 5, "menu.lowHpWarn", toggle(scope, "lowHpWarn", true), "menu.lowHpWarn.info"),
 						row(scope, 6, "menu.fightCard", toggle(scope, "fightCard", true), "menu.fightCard.info"),
+						-- owner 2026-12-09: walking with a left click on the ground
+						row(scope, 7, "menu.clickMove", toggle(scope, "clickMove", true), "menu.clickMove.info"),
 					},
 				}),
 				Section.new(scope, {

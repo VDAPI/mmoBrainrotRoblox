@@ -6520,3 +6520,7 @@
   liczbom pięter, więc niewidzialny dach 3-piętrowego domu wisiał nad modelem). Inne sloty kitu zostawiają ukrytą
   kolizję tylko w obrysie modelu (`Logic/KitCollision.keepPiece`). Foldery „_…” w Workspace idą na start do
   ServerStorage. Skały horyzontu to postrzępione turnie z klinów, nie płaskie bloki.
+- 2026-12-09 (właściciel: „niech po kliknięciu myszką da się chodzić na mapie LPM”): klik LPM w ziemię prowadzi postać
+  na to miejsce (ścieżka `Util/PathAgent`, złoty pierścień w celu), klik w NPC idzie do niego jak „Idź”. Tylko myszka
+  (dotyk bez zmian), nie w shift lock / 1. osobie i nie w Auto Polowaniu. Cel przewodnika zostaje. Ustawienie „Chodzenie
+  kliknięciem” (Walka, domyślnie włączone).

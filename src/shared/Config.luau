@@ -553,6 +553,10 @@ local Config = {
 		pathRange = 400,
 		waypointReach = 3.5,
 		maxMarks = 8,
+		-- owner 2026-12-09: a left click on the ground walks there (ClickMoveController): the farthest click taken
+		-- (studs from the character) and how near the spot counts as arrived
+		clickRange = 320,
+		clickArrive = 2,
 	},
 	-- Side quests (S27, DESIGN §20): at most `maxActive` at once, taken from `levelSlack` levels under the quest's
 	-- level; the arc's last quest lets the player pick 1 of `choiceCount` items for their class (weapon + armour

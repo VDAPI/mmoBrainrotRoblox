@@ -16532,3 +16532,10 @@ Zgłoszenia właściciela z gry na żywo.
   miasta, do ServerStorage), `auditInvisible` po zbudowaniu wszystkich map (ostrzeżenie w Output z nazwami).
 - `Logic/HorizonGen`: skały („rocks”) to turnia + niższe ramię + piarg z klinów zamiast pudeł.
 - Test: `tests/kitcollision.spec.luau`.
+## 2026-12-09: chodzenie kliknięciem LPM
+
+- `Controllers/ClickMoveController` (klik w ziemię → MoveTo po ścieżce z `PathAgent`, `WalkStall`, pierścień
+  `CylinderHandleAdornment` z pulsem, stop: WASD/joystick, nowy cel ataku, „Idź” przewodnika, teleport, śmierć).
+  `TargetController.OnGroundClick` podaje punkt ekranu i czy to dotyk; `NavController.WalkToNpc`.
+- Ustawienie `account.settings.clickMove` (Types, AccountSchema, SettingsService, GameMenu, `menu.clickMove*` pl/en),
+  `Config.Nav.clickRange` / `clickArrive`.

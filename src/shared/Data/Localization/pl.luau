@@ -9643,6 +9643,8 @@ return {
 	-- S134f: the low health warning, the ready check, the after-fight meter and the party finder board
 	["menu.lowHpWarn"] = "Ostrzeżenie przy niskim zdrowiu",
 	["menu.fightCard"] = "Podsumowanie po walce",
+	["menu.clickMove"] = "Chodzenie kliknięciem",
+	["menu.clickMove.info"] = "Kliknij lewym przyciskiem w ziemię, a postać tam pójdzie. Ruch klawiszami przerywa marsz.",
 	["dungeon.ready.ask"] = "Gotowi?",
 	["dungeon.ready.title"] = "{boss}: gotowi do walki?",
 	["dungeon.ready.yes"] = "Gotowy",

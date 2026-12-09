@@ -94,7 +94,7 @@ local onManual: (() -> ())? = nil -- S134d: called when the player takes over du
 local NAV = Config.Nav
 local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, recover = NAV.stallRecover }
 local haltArmed = false -- cancel the MoveTo again once the movement keys are released
-local groundListeners: { () -> () } = {}
+local groundListeners: { (screenPosition: Vector2, touch: boolean) -> () } = {}
 local detour: { NavPath.Point }? = nil -- path round an obstacle to the enemy
 local detourIndex = 2
 local detourFor: Vector3? = nil -- the spot the detour leads to
@@ -606,7 +606,7 @@ end
 
 -- Enemies win over other players under the cursor, except a teammate hit straight on (pickAt); a click on empty ground
 -- clears the target.
-local function click(screenPosition: Vector2)
+local function click(screenPosition: Vector2, touch: boolean?)
 	local model = pickAt(screenPosition, true)
 	if model then
 		manualTakeover()
@@ -615,7 +615,7 @@ local function click(screenPosition: Vector2)
 	end
 	-- Owner 2026-12-07: the ground ends the guide's walk and the run to the target (apply halts it)
 	for _, listener in groundListeners do
-		task.spawn(listener)
+		task.spawn(listener, screenPosition, touch == true)
 	end
 	if Fusion.peek(TargetController.Target) then
 		TargetController.Clear()
@@ -678,8 +678,9 @@ function TargetController.Halt()
 	haltArmed = moveInput().Magnitude > 0.1
 end
 
--- Owner 2026-12-07: `listener` runs on every click or tap on the ground (no enemy picked there).
-function TargetController.OnGroundClick(listener: () -> ())
+-- Owner 2026-12-07: `listener` runs on every click or tap on the ground (no enemy picked there), with the viewport
+-- point (GetMouseLocation coordinates) and whether it was a tap. Owner 2026-12-09: ClickMoveController walks there.
+function TargetController.OnGroundClick(listener: (screenPosition: Vector2, touch: boolean) -> ())
 	table.insert(groundListeners, listener)
 end
 
@@ -1015,7 +1016,7 @@ function TargetController.Start()
 		if not processed and positions[1] then
 			-- Touch positions exclude the top bar inset; rays and WorldToViewportPoint include it.
 			local inset = GuiService:GetGuiInset()
-			click(positions[1] + inset)
+			click(positions[1] + inset, true)
 		end
 	end)
 
