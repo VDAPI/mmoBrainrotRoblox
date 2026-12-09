@@ -27,6 +27,9 @@ export type Texture = {
 	mode: Mode?, -- flipbook playback
 	emission: number?, -- default LightEmission (0..1)
 	wrap: boolean?, -- beams / trails: the texture tiles along U
+	-- 2026-12-09: while `id` is empty, the uploaded texture of this key is drawn in its place (a redrawn texture
+	-- waiting for its upload; the same kind, never a stand-in itself)
+	stand: string?,
 }
 
 local function t(def: Texture): Texture
@@ -107,8 +110,13 @@ local list: { [string]: Texture } = {
 	}),
 	ring = t({ id = "rbxassetid://74139774436754", file = "ring.png", w = 512, h = 512, kind = "beam", emission = 1 }),
 	cracks = t({ id = "rbxassetid://112662325811211", file = "cracks.png", w = 512, h = 512, kind = "decal" }),
+	-- 2026-12-09 (Studio round 13: Titan's Wrath's crossed swords turning on the ground read as "a four-armed cross
+	-- with flared ends"; owner's rule the same night: no real religious symbols, so the Cleric's flared cross and the
+	-- Mage's hexagram went too) the three runes are redrawn (a shield with three swords, a sun, a triangle with its
+	-- circle); until the owner uploads them (docs/ANIMACJE.md, "Tekstury efektów") the neutral magic circle stands in.
 	runeWarrior = t({
-		id = "rbxassetid://71343857983408",
+		id = "",
+		stand = "magicCircle",
 		file = "rune_warrior.png",
 		w = 512,
 		h = 512,
@@ -124,7 +132,8 @@ local list: { [string]: Texture } = {
 		emission = 1,
 	}),
 	runeMage = t({
-		id = "rbxassetid://123600175606558",
+		id = "",
+		stand = "magicCircle",
 		file = "rune_mage.png",
 		w = 512,
 		h = 512,
@@ -132,7 +141,8 @@ local list: { [string]: Texture } = {
 		emission = 1,
 	}),
 	runeCleric = t({
-		id = "rbxassetid://113765063812082",
+		id = "",
+		stand = "magicCircle",
 		file = "rune_cleric.png",
 		w = 512,
 		h = 512,
@@ -352,10 +362,17 @@ local RUNE_OF_CLASS: { [string]: string } = {
 	Cleric = "runeCleric",
 }
 
--- The uploaded id of `key` in `from` (default: the list), nil while empty or unknown (callers keep the old look).
+-- The uploaded id of `key` in `from` (default: the list), nil while empty or unknown (callers keep the old look); an
+-- empty id with a stand-in gives the stand-in's id.
 local function idOf(key: string, from: { [string]: Texture }?): string?
 	local entry = (from or list)[key]
-	return if entry and entry.id ~= "" then entry.id else nil
+	if not entry then
+		return nil
+	elseif entry.id ~= "" then
+		return entry.id
+	end
+	local stand = entry.stand and (from or list)[entry.stand]
+	return if stand and stand.id ~= "" then stand.id else nil
 end
 
 return table.freeze({

@@ -21,7 +21,7 @@ local list: { [string]: Spec } = {
 	-- MightyStrike
 	sgwMightyStrikeCast = spec("body", "cast", c(2, 0, 0, 0)), -- steel glints streaming off the raised blade, white-hot glints converging on its tip
 	sgwMightyStrikeCore = spec("core", "impact", c(3, 0, 1, 0)), -- a white-hot impact star over a soft core, a light
-	sgwMightyStrikeArc = spec("body", "impact", c(3, 0, 0, 0)), -- a white-hot crescent of sparks along the swing, sparks flung along it, a shock puff
+	sgwMightyStrikeArc = spec("body", "impact", c(3, 6, 0, 0)), -- a crescent of blue steel along the swing with a white-hot edge throwing sparks (arcs of beams), sparks flung along it, a shock puff
 	sgwMightyStrikeShower = spec("trail", "impact", c(3, 0, 0, 0)), -- a shower of falling sparks, embers, a small dust ring at the feet
 	-- Charge
 	sgwChargeCast = spec("body", "cast", c(2, 0, 0, 0)), -- dust kicked from the feet, speed streaks whipping back off the body
@@ -71,8 +71,8 @@ local list: { [string]: Spec } = {
 	sgwCleaveDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust kicked across the cone, dark stone chips
 	-- Rend
 	sgwRendCast = spec("body", "cast", c(2, 0, 0, 0)), -- crimson glow and rising sparks creeping off the blade
-	sgwRendCore = spec("core", "impact", c(3, 0, 1, 0)), -- a crimson-white impact star, a light
-	sgwRendTear = spec("body", "impact", c(3, 0, 0, 0)), -- two crossing streaks of glowing crimson shedding hot sparks, a burst of sparks
+	sgwRendCore = spec("core", "impact", c(3, 0, 1, 0)), -- a rage-orange impact star, a soft orange light
+	sgwRendTear = spec("body", "impact", c(3, 6, 0, 0)), -- a narrow band of glowing crimson with a hot orange edge along the swing (arcs of beams), two crossing streaks of glowing crimson shedding hot sparks, a burst of sparks
 	sgwRendMist = spec("trail", "impact", c(2, 0, 0, 0)), -- charcoal smoke smouldering off the struck, glowing embers rising
 	-- TitansWrath
 	sgwTitansWrathCast = spec("body", "cast", c(1, 6, 0, 1)), -- golden ribbons spiralling up the body (arcs of beams), dust, a rune under the feet
@@ -122,13 +122,13 @@ local list: { [string]: Spec } = {
 	sgwVindicateMotes = spec("trail", "impact", c(1, 0, 0, 1)), -- golden motes rising from the ground, a small rune fading
 	-- BrutalStrike
 	sgwBrutalStrikeCast = spec("body", "cast", c(1, 4, 0, 0)), -- fiery crimson ribbons coiling round the weapon's tip (arcs of beams), rising sparks
-	sgwBrutalStrikeCore = spec("core", "impact", c(3, 0, 1, 0)), -- a crimson-hot impact star, a light
-	sgwBrutalStrikeShock = spec("body", "impact", c(2, 0, 0, 1)), -- a standing crimson shock ring, hot sparks and crimson glow driven through the target, a diagonal streak
+	sgwBrutalStrikeCore = spec("core", "impact", c(3, 0, 1, 0)), -- a rage-orange impact star, a soft orange light
+	sgwBrutalStrikeShock = spec("body", "impact", c(3, 6, 0, 1)), -- a standing crimson shock ring, hot sparks and crimson glow driven through the target, a band of glowing rage along the swing with a hot edge throwing sparks (arcs of beams)
 	sgwBrutalStrikeDebris = spec("trail", "impact", c(2, 0, 0, 0)), -- stone chips and a dust puff at the target's feet
 	-- Sunder
 	sgwSunderCast = spec("body", "cast", c(2, 0, 0, 0)), -- steel glints at the tip, dust drawn to the feet
 	sgwSunderCore = spec("core", "impact", c(3, 0, 1, 0)), -- a steel impact star, a light
-	sgwSunderShatter = spec("body", "impact", c(2, 0, 0, 0)), -- steel shards of the armour flung out, white-hot sparks
+	sgwSunderShatter = spec("body", "impact", c(2, 6, 0, 0)), -- a crescent of blue steel along the swing with a white-hot edge (arcs of beams), steel shards of the armour flung out, white-hot sparks
 	sgwSunderFissure = spec("trail", "impact", c(2, 0, 0, 1)), -- a glowing crack running from the Warrior to the target, embers and dust along it, cracks
 	-- WarStomp
 	sgwWarStompCast = spec("body", "cast", c(2, 0, 0, 0)), -- heat sparks sinking into the feet, dust swirling
@@ -136,9 +136,9 @@ local list: { [string]: Spec } = {
 	sgwWarStompStar = spec("body", "impact", c(1, 0, 0, 2)), -- a star of glowing cracks running out over the ground, rays and cracks images, sparks skidding
 	sgwWarStompEmbers = spec("trail", "impact", c(2, 0, 0, 0)), -- embers rising from the cracks, a dust ring
 	-- Execute
-	sgwExecuteCast = spec("body", "cast", c(2, 0, 0, 0)), -- dark streaks converging on the blade over a dark crimson glow
-	sgwExecuteCore = spec("core", "impact", c(3, 0, 1, 0)), -- a crimson impact star, a light
-	sgwExecuteSlash = spec("body", "impact", c(2, 0, 0, 0)), -- a charcoal downward slash with a glowing crimson edge, a heavy burst of hot sparks, a dark smoke ring
+	sgwExecuteCast = spec("body", "cast", c(3, 0, 0, 0)), -- glowing embers gathering on the blade, charcoal smoke curling off it, over a dark crimson glow
+	sgwExecuteCore = spec("core", "impact", c(3, 0, 1, 0)), -- a rage-orange impact star, a soft orange light
+	sgwExecuteSlash = spec("body", "impact", c(3, 6, 0, 0)), -- a charcoal band along the downward swing with a fiery edge throwing sparks (arcs of beams), a heavy burst of hot sparks, a dark smoke ring
 	sgwExecuteSmoke = spec("trail", "impact", c(2, 0, 0, 0)), -- dark smoke rising, glowing embers
 	-- Fury spent (furyConsume of Rend, Carnage, Execute: SkillVfx extras)
 	sgwFuryDraw = spec("body", "impact", c(5, 0, 0, 1)), -- crimson energy drawn into the chest, a pulse ring, a puff of charcoal smoke

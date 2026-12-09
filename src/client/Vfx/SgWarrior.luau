@@ -238,9 +238,11 @@ local function swing(frame: CFrame, radius: number, from: number, to: number, ti
 	end
 end
 
--- The heart of a blow: a star of `key` (hitStar, rays, star) flashing over a soft core, and a light.
+-- The heart of a blow: a star of `key` (hitStar, rays, star) flashing over a soft core, and a light. (Studio round 13,
+-- 2026-12-09: a crimson heart's light at 5 over 14 studs tinted the whole frame salmon, its star lightened toward white
+-- read pink) a red heart's star brightens toward warm gold (SgKit.lighten) and it lights warm orange, softer and nearer.
 local function heart(ctx: Ctx, at: Vector3, color: Color3, size: number, key: string, star: number, glare: number?)
-	spray(ctx, at, key, color:Lerp(WHITE, 0.4), 2, {
+	spray(ctx, at, key, SgKit.lighten(color, 0.4), 2, {
 		speed = { 0, 0 },
 		life = { 0.14, 0.2 },
 		sizeSeq = ns({ { 0, star * 0.4 }, { 0.25, star }, { 1, star * 1.2 } }),
@@ -250,7 +252,81 @@ local function heart(ctx: Ctx, at: Vector3, color: Color3, size: number, key: st
 		zOffset = 2,
 	})
 	SgKit.core(at, color, size, 0.24, ctx.simple)
-	light(ctx, at, color, size * 4, glare or 5, 0.3)
+	if SgKit.isRed(color) then
+		light(ctx, at, EMBER, size * 2.2, glare or 1.8, 0.3)
+	else
+		light(ctx, at, color, size * 4, glare or 5, 0.3)
+	end
+end
+
+-- A single-target swing's arc round the Warrior: SkillVfx `slash` (degrees from -> to, its tilt) at the target's
+-- distance. (Studio round 13, 2026-12-09: the shared painted swoosh, 14-16 studs across, and the weapon's trail read as
+-- "a huge opaque red sheet" on Rend and Brutal Strike) Drawn like Cleave's crescent: a band by beams bent like arcs
+-- (round at any frame rate) caught up to the blade at the hit (`pre`), a thin hot edge on its outside.
+type Sweep = {
+	body: Color3,
+	tail: Color3, -- the band fading out
+	edge: Color3,
+	edgeTail: Color3,
+	width: number?, -- the band (default 1.3)
+	white: number?, -- the band's core toward its light (default 0)
+	emission: number?, -- the band's LightEmission (default 0.85: glowing energy; steel keeps a body at 0.45)
+	lean: boolean?, -- the band without its translucent body (two beams fewer per arc)
+	sparks: boolean?, -- the edge throws sparks
+}
+local SWING_SECONDS = 0.14
+local SWING_PRE = 0.06
+
+local function bladeSweep(ctx: Ctx, look: Sweep)
+	local at = ctx.at
+	if not at then
+		return
+	end
+	local spec = ctx.entry and ctx.entry.slash
+	local from = spec and tonumber(spec.from) or 70
+	local to = spec and tonumber(spec.to) or -70
+	local tilt = spec and tonumber(spec.tilt) or 55
+	local origin = originOf(ctx)
+	local frame = CFrame.lookAt(origin, origin + lookOf(ctx))
+	local reach = math.clamp((at - origin).Magnitude, 3, 6)
+	local width = look.width or 1.3
+	local arcs = math.max(1, math.ceil(math.abs(from - to) / 100))
+	SgKit.ribbon(swing(frame, reach, from, to, tilt), SWING_SECONDS, look.body, {
+		width = width,
+		life = 0.26,
+		key = "trailStreak",
+		to = look.tail,
+		white = look.white or 0,
+		emission = look.emission or 0.85,
+		brightness = 1.1,
+		simple = ctx.simple,
+		beams = arcs,
+		coreOnly = look.lean,
+		pre = SWING_PRE,
+	})
+	SgKit.ribbon(swing(frame, reach + width * 0.45, from, to, tilt), SWING_SECONDS, look.edge, {
+		width = 0.4,
+		life = 0.18,
+		key = "trailStreak",
+		to = look.edgeTail,
+		white = 0,
+		simple = ctx.simple,
+		beams = arcs,
+		coreOnly = true,
+		pre = SWING_PRE,
+		emit = if look.sparks then "spark" else nil,
+		rate = 300,
+		emitOpts = {
+			speed = { 3, 9 },
+			life = { 0.25, 0.45 },
+			size = { 0.3, 0 },
+			parallel = true,
+			squash = -0.6,
+			drag = 2,
+			accel = Vector3.new(0, -30, 0),
+			simple = ctx.simple,
+		},
+	})
 end
 
 -- Dust thrown up and rolling (the texture lit like the scene).
@@ -322,26 +398,18 @@ pieces.sgwMightyStrikeArc = function(ctx: Ctx)
 		return
 	end
 	local frame = CFrame.lookAt(originOf(ctx), originOf(ctx) + lookOf(ctx))
-	local reach = math.clamp((at - frame.Position).Magnitude, 3, 7)
+	local reach = math.clamp((at - frame.Position).Magnitude, 3, 6)
 	local path = swing(frame, reach, 70, -70, 55)
-	SgKit.ribbon(path, 0.12, HOT, {
-		width = 1.1,
-		life = 0.22,
-		key = "trailStreak",
-		to = SPARK,
-		simple = ctx.simple,
-		emit = "spark",
-		rate = 360,
-		emitOpts = {
-			speed = { 4, 11 },
-			life = { 0.25, 0.5 },
-			size = { 0.3, 0 },
-			parallel = true,
-			squash = -0.6,
-			drag = 2,
-			accel = Vector3.new(0, -35, 0),
-			simple = ctx.simple,
-		},
+	-- (Studio round 13: the shared swoosh beside it read as a sheet; a trail of 0.12 s is two or three points at a low
+	-- frame rate) a crescent of blue steel with a white-hot edge throwing sparks, drawn by beams
+	bladeSweep(ctx, {
+		body = STEEL_DEEP:Lerp(STEEL, 0.3),
+		tail = STEEL_DARK,
+		edge = HOT,
+		edgeTail = SPARK,
+		white = 0.3,
+		emission = 0.45,
+		sparks = true,
 	})
 	local p0, p1 = path(0.4), path(0.6)
 	local tangent = if p0 and p1 and (p1 - p0).Magnitude > 1e-3 then (p1 - p0).Unit else lookOf(ctx)
@@ -1417,7 +1485,7 @@ end
 pieces.sgwRendCore = function(ctx: Ctx)
 	local at = ctx.at
 	if at then
-		heart(ctx, at, CRIMSON:Lerp(HOT, 0.25), 3, "hitStar", 5.5)
+		heart(ctx, at, RAGE:Lerp(EMBER, 0.25), 3, "hitStar", 5.5)
 	end
 end
 
@@ -1426,6 +1494,14 @@ pieces.sgwRendTear = function(ctx: Ctx)
 	if not at then
 		return
 	end
+	-- the swing: a narrow band of glowing crimson with a hot orange edge (the shared swoosh was a red sheet: round 13)
+	bladeSweep(ctx, {
+		body = RAGE:Lerp(EMBER, 0.2),
+		tail = DARK_CRIMSON,
+		edge = RAGE:Lerp(SPARK, 0.55),
+		edgeTail = EMBER,
+		width = 1,
+	})
 	local side = sideOf(lookOf(ctx))
 	local back = -lookOf(ctx) * 0.6
 	local cuts = { { side + UP, -side - UP }, { -side + UP, side - UP } }
@@ -2202,7 +2278,8 @@ pieces.sgwVindicateColumn = function(ctx: Ctx)
 	local g = SgKit.ground(at)
 	SgKit.beam(g + UP * 12, g, "beamHoly", GOLD, { width = 2.4, width1 = 1.6, seconds = 0.7, hold = 0.3, speed = -6 })
 	local frame = CFrame.lookAt(originOf(ctx), originOf(ctx) + lookOf(ctx))
-	local reach = math.clamp((at - frame.Position).Magnitude, 3, 7)
+	local reach = math.clamp((at - frame.Position).Magnitude, 3, 6)
+	-- (round 13: the shared swoosh beside it is gone) caught up to the blade at the hit
 	SgKit.ribbon(swing(frame, reach, 60, -60, 70), 0.11, GOLD_PALE, {
 		width = 0.6,
 		life = 0.2,
@@ -2210,6 +2287,7 @@ pieces.sgwVindicateColumn = function(ctx: Ctx)
 		to = GOLD,
 		simple = ctx.simple,
 		beams = 1,
+		pre = 0.045,
 		emit = "spark",
 		rate = 300,
 		emitOpts = {
@@ -2278,7 +2356,7 @@ end
 pieces.sgwBrutalStrikeCore = function(ctx: Ctx)
 	local at = ctx.at
 	if at then
-		heart(ctx, at, RAGE:Lerp(HOT, 0.3), 3.6, "hitStar", 6.5)
+		heart(ctx, at, RAGE:Lerp(EMBER, 0.3), 3.4, "hitStar", 6.5)
 	end
 end
 
@@ -2318,14 +2396,15 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		size = { 1.6, 0.4 },
 		alpha = { 0.3, 1 },
 	})
-	local side = sideOf(look)
-	SgKit.ribbon(SgKit.line(at + UP * 2.2 - side * 2, at - UP * 1.6 + side * 1.6), 0.08, RAGE:Lerp(EMBER, 0.35), {
-		width = 1,
-		life = 0.25,
-		key = "trailStreak",
-		to = CRIMSON,
-		white = 0.1,
-		simple = ctx.simple,
+	-- the swing (round 13: the shared swoosh and a diagonal streak over it read as a huge red sheet): a band of glowing
+	-- rage with a hot orange edge throwing sparks, drawn by beams
+	bladeSweep(ctx, {
+		body = RAGE:Lerp(EMBER, 0.25),
+		tail = DARK_CRIMSON,
+		edge = RAGE:Lerp(SPARK, 0.6),
+		edgeTail = EMBER,
+		width = 1.2,
+		sparks = true,
 	})
 end
 
@@ -2368,6 +2447,15 @@ pieces.sgwSunderShatter = function(ctx: Ctx)
 	if not at then
 		return
 	end
+	-- the swing (round 13: the shared swoosh read as a sheet): a crescent of blue steel with a white-hot edge
+	bladeSweep(ctx, {
+		body = STEEL_DEEP:Lerp(STEEL, 0.3),
+		tail = STEEL_DARK,
+		edge = HOT,
+		edgeTail = SPARK,
+		white = 0.3,
+		emission = 0.45,
+	})
 	spray(ctx, at, "iceShard", STEEL:Lerp(ROCK, 0.35), 26, {
 		shape = "sphere",
 		area = Vector3.new(1.5, 2, 1.5),
@@ -2498,12 +2586,27 @@ pieces.sgwWarStompEmbers = function(ctx: Ctx)
 end
 
 -- Execute ------------------------------------------------------------------------------------------------------------
--- Darkness gathers on the blade; a dark downward slash through the target, a heavy burst of hot sparks and smoke.
--- (Studio round 12, the blood rule: a burst of dark-red droplets at the hit read as blood)
+-- Embers and smoke gather on the blade; a dark downward slash with a fiery edge through the target, a heavy burst of
+-- hot sparks and smoke. (Studio round 12, the blood rule: a burst of dark-red droplets at the hit read as blood.
+-- Round 13: the charcoal streaks gathering on the blade "look like drips", the heart a pink-red haze ball)
 
 pieces.sgwExecuteCast = function(ctx: Ctx)
 	local tip = tipOf(ctx)
-	gather(ctx, tip, "spark", ASH, 3, 45, ctx.seconds, { size = { 0.4, 0.12 }, alpha = { 0.3, 0 }, emission = 0 })
+	gather(ctx, tip, "glow", RAGE:Lerp(EMBER, 0.3), 3, 40, ctx.seconds, {
+		size = { 0.35, 0.1 },
+		alpha = { 0.2, 0 },
+		colorSeq = ColorSequence.new(EMBER, RAGE),
+	})
+	stream(ctx, tip, "smoke", ASH, 10, ctx.seconds, {
+		speed = { 0.3, 1 },
+		life = { 0.5, 0.8 },
+		sizeSeq = ns({ { 0, 0.4 }, { 1, 1.2 } }),
+		alphaSeq = ns({ { 0, 1 }, { 0.3, 0.6 }, { 1, 1 } }),
+		accel = Vector3.new(0, 2, 0),
+		emission = 0,
+		rot = { 0, 360 },
+		rotSpeed = { -40, 40 },
+	})
 	stream(ctx, tip, "glow", DARK_CRIMSON:Lerp(CRIMSON, 0.5), 25, ctx.seconds, {
 		speed = { 0, 0 },
 		life = { 0.15, 0.25 },
@@ -2516,7 +2619,7 @@ end
 pieces.sgwExecuteCore = function(ctx: Ctx)
 	local at = ctx.at
 	if at then
-		heart(ctx, at, CRIMSON, 4.5, "hitStar", 7)
+		heart(ctx, at, RAGE:Lerp(EMBER, 0.2), 3.2, "hitStar", 6.5)
 	end
 end
 
@@ -2525,26 +2628,17 @@ pieces.sgwExecuteSlash = function(ctx: Ctx)
 	if not at then
 		return
 	end
-	local look = lookOf(ctx)
 	local g = SgKit.ground(at)
-	local top = at + UP * 5 - look * 0.5
-	-- (the blood rule) a charcoal slash, not a dark-red smear, with a glowing crimson edge
-	SgKit.ribbon(SgKit.line(top, g), 0.08, ASH:Lerp(RAGE, 0.25), {
-		width = 1.8,
-		life = 0.35,
-		key = "trailSoft",
-		to = ASH,
-		white = 0,
-		emission = 0.3,
-		simple = ctx.simple,
-	})
-	SgKit.ribbon(SgKit.line(top + look * 0.2, g + look * 0.2), 0.08, RAGE:Lerp(EMBER, 0.3), {
-		width = 0.4,
-		life = 0.25,
-		key = "trailStreak",
-		to = CRIMSON,
-		white = 0,
-		simple = ctx.simple,
+	-- (the blood rule) a charcoal slash, not a dark-red smear, with a fiery edge; drawn by beams round the swing (the
+	-- shared swoosh and two straight streaks were a red sheet and a polygon at a low frame rate: round 13)
+	bladeSweep(ctx, {
+		body = ASH:Lerp(RAGE, 0.35),
+		tail = ASH,
+		edge = RAGE:Lerp(SPARK, 0.5),
+		edgeTail = EMBER,
+		width = 1.4,
+		emission = 0.4,
+		sparks = true,
 	})
 	spray(ctx, at, "spark", RAGE, 44, {
 		shape = "sphere",

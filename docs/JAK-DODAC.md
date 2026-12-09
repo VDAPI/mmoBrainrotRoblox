@@ -126,8 +126,12 @@
   `SgKit.ribbon(…, { beams = n })` (wiązki do pół obrotu każda, gładkie przy każdym FPS; koszt 2 wiązki na kawałek,
   1 z `coreOnly`), wolniejsze i proste smugi zostają na `Trail`. Łuk zamachu, który w chwili trafienia jest już w
   połowie, dostaje `pre` (sekundy łuku narysowane przed trafieniem, z czasów `Data/SkillMotions`). Czerwień nie jaśnieje
-  ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`), a tekstura `darkSpark` (kropla) nigdy w czerwieni
-  (krew; `sgvfx.spec` pilnuje Wojownika i szkoły furii).
+  ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`; rozjaśnianie przez `SgKit.lighten`, które czerwień
+  prowadzi ku złotu), a tekstura `darkSpark` (kropla) nigdy w czerwieni (krew; `sgvfx.spec` pilnuje Wojownika i szkoły
+  furii). Pojedynczy zamach Wojownika: `bladeSweep(ctx, look)` w kawałku ciała (łuk z `SkillVfx.slash`), bez `slash`
+  i `trail`; umiejętność `sg` nie dostaje obrysu stożka ani linii. Runa i inny obrazek na ziemi bez symboli religijnych
+  (krzyż, heksagram, oko w trójkącie, cztery jednakowe ramiona); przerysowany obrazek do czasu wgrania: `id = ""`
+  i `stand = "<wgrany klucz>"` w `Data/VfxTextures`.
 - **Okno umiejętności** (S139): drzewko puli i szczegóły tylko z `PathView.poolView` / `skillDetails` (rezerwacja przez
   `PathView.planned`), kafelek `SkillsWindow/Tile`; nowa umiejętność dostaje `skill.<id>.short` (PL, EN, ≤ 60 znaków,
   najwyżej jeden placeholder z `values`), nowe pole `values` etykietę `skills.field.<pole>` (`localization.spec`).

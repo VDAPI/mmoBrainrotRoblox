@@ -366,6 +366,11 @@ Sesja może wgrać sama przez MCP: lokalny serwer `python -m http.server <port> 
 potem `upload_image` z adresami `http://127.0.0.1:<port>/<plik>` (zwraca `rbxassetid://…` obrazka; `store_image` daje
 tylko identyfikator dla innych narzędzi MCP, `upload_image` go nie przyjmuje).
 
+**Przerysowana tekstura przed wgraniem** (2026-12-09): stare ID usuń (`id = ""`, żeby gra nie pokazywała starego
+obrazka) i wpisz `stand = "<klucz>"` wgranej tekstury tego samego rodzaju, która rysuje się w jej miejscu
+(`VfxTextures.idOf`); po wgraniu wpisz nowe ID, `stand` może zostać. Tak czekają runy Wojownika, Maga i Kapłana
+(bez symboli religijnych, za nie `magicCircle`).
+
 **Własna tekstura:** biały kształt na przezroczystym tle, ten sam rozmiar (flipbook: ta sama siatka, bok 1024 px),
 zapisz pod tą samą nazwą pliku w `art/vfx/`, w `manifest.json` ustaw w jej wierszu `"custom": true` (generator jej wtedy
 nie nadpisze, `--check` nie porównuje jej skrótu), wgraj i wpisz nowe ID.

@@ -155,6 +155,26 @@ describe("Data/VfxTextures (S112)", function()
 		copy.glow.id = "rbxassetid://123"
 		expect(VfxTextures.idOf("glow", copy)).toBe("rbxassetid://123")
 		expect(VfxTextures.idOf("nope")).toBeNil()
+		-- 2026-12-09: a stand-in while the id is empty, never once the texture has its own
+		copy.ring.id = ""
+		copy.ring.stand = "glow"
+		expect(VfxTextures.idOf("ring", copy)).toBe("rbxassetid://123")
+		copy.glow.id = ""
+		expect(VfxTextures.idOf("ring", copy)).toBeNil()
+		copy.ring.id = "rbxassetid://456"
+		expect(VfxTextures.idOf("ring", copy)).toBe("rbxassetid://456")
+	end)
+
+	it("a stand-in is an uploaded texture of the same kind, never a stand-in itself", function()
+		for key, def in VfxTextures.list do
+			local stand = def.stand
+			if stand then
+				local other = VfxTextures.get(stand)
+				if not other or other.kind ~= def.kind or other.stand ~= nil or other.id == "" then
+					error(`{key}: bad stand-in {stand}`)
+				end
+			end
+		end
 	end)
 
 	it("Config.Vfx: the S112 fields are positive, phones get no more than PCs", function()

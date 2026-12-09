@@ -424,14 +424,21 @@ def draw_rune_warrior(key, w, h):
             gx, gy = c + math.sin(a) * 0.435 * u, c - math.cos(a) * 0.435 * u
             for stroke in FUTHARK[rng.randrange(len(FUTHARK))]:
                 polyline(draw, place(stroke, gx, gy, a, 0.024 * u), lw * 0.9)
-        # two crossed swords (blade, guard, grip, pommel)
-        for sign in (-1, 1):
-            ang = sign * math.pi / 4
-            blade = [(-0.022, -0.24), (0, -0.27), (0.022, -0.24), (0.022, 0.1), (-0.022, 0.1)]
+        # (2026-12-09, Studio round 13: two crossed swords turning on the ground read as "a four-armed cross with
+        # flared ends"; owner's rule: no real religious symbols) a round shield with a boss and rivets, three swords
+        # standing out of it at thirds of a turn, points outward: no four-fold figure
+        circle(draw, c, c, 0.135 * u, outline=255, width=lw * 1.6)
+        circle(draw, c, c, 0.1 * u, outline=255, width=lw * 0.8)
+        circle(draw, c, c, 0.045 * u, fill=255)
+        for i in range(6):
+            a = (i + 0.5) / 6 * TAU
+            circle(draw, c + math.sin(a) * 0.118 * u, c - math.cos(a) * 0.118 * u, 0.009 * u, fill=255)
+        for i in range(3):
+            ang = i / 3 * TAU
+            blade = [(-0.024, -0.17), (0.024, -0.17), (0.024, -0.31), (0, -0.345), (-0.024, -0.31)]
             draw.polygon(place(blade, c, c, ang, u), fill=255)
-            polyline(draw, place([(-0.07, 0.11), (0.07, 0.11)], c, c, ang, u), lw * 1.4)
-            polyline(draw, place([(0, 0.11), (0, 0.2)], c, c, ang, u), lw * 1.2)
-            circle(draw, *place([(0, 0.22)], c, c, ang, u)[0], 0.018 * u, fill=255)
+            polyline(draw, place([(-0.065, -0.162), (0.065, -0.162)], c, c, ang, u), lw * 1.5)
+            polyline(draw, place([(0, -0.17), (0, -0.3)], c, c, ang, u), lw * 0.35, fill=0)  # the fuller
 
     return supersample(body, w, h)
 
@@ -480,17 +487,26 @@ def draw_rune_mage(key, w, h):
         u = w * k
         c = u / 2
         lw = 0.011 * u
-        for r in (0.47, 0.41, 0.22):
+        # (2026-12-09, owner's rule: no real religious symbols; two triangles crossed made a hexagram) one triangle in
+        # the circle with a node at each corner, the circle inside it touching its sides at three more nodes, a ring of
+        # six motes in the middle (no single dot there: a circle with a pupil in a triangle would read as an eye)
+        for r in (0.47, 0.41, 0.205):
             ring_line(draw, c, r * u, lw)
-        verts = []
+        corners, mids = [], []
+        for i in range(3):
+            a = i / 3 * TAU
+            corners.append((c + math.sin(a) * 0.41 * u, c - math.cos(a) * 0.41 * u))
+            m = a + math.pi  # the inscribed circle touches each side opposite a corner
+            mids.append((c + math.sin(m) * 0.205 * u, c - math.cos(m) * 0.205 * u))
+        polyline(draw, corners + [corners[0]], lw)
+        for x, y in corners:
+            circle(draw, x, y, 0.024 * u, fill=0)
+            circle(draw, x, y, 0.024 * u, outline=255, width=lw * 0.8)
+        for x, y in mids:
+            circle(draw, x, y, 0.016 * u, fill=255)
         for i in range(6):
-            a = i / 6 * TAU
-            verts.append((c + math.sin(a) * 0.41 * u, c - math.cos(a) * 0.41 * u))
-        for tri in (verts[0::2], verts[1::2]):
-            polyline(draw, tri + [tri[0]], lw)
-        for x, y in verts:
-            circle(draw, x, y, 0.022 * u, fill=0)
-            circle(draw, x, y, 0.022 * u, outline=255, width=lw * 0.8)
+            a = (i + 0.5) / 6 * TAU
+            circle(draw, c + math.sin(a) * 0.105 * u, c - math.cos(a) * 0.105 * u, 0.014 * u, fill=255)
         for i in range(18):
             a = (i + 0.5) / 18 * TAU
             gx, gy = c + math.sin(a) * 0.44 * u, c - math.cos(a) * 0.44 * u
@@ -521,11 +537,18 @@ def draw_rune_cleric(key, w, h):
             p0 = (c + math.sin(a) * 0.462 * u, c - math.cos(a) * 0.462 * u)  # the round cap ends on 0.47
             p1 = (c + math.sin(a) * inner * u, c - math.cos(a) * inner * u)
             polyline(draw, [p0, p1], lw * (1.2 if i % 2 == 0 else 0.9))
-        ring_line(draw, c, 0.18 * u, lw)
-        for a in range(4):  # a cross with flared arms
-            arm = [(-0.025, -0.02), (-0.06, -0.15), (0.06, -0.15), (0.025, -0.02)]
-            draw.polygon(place(arm, c, c, a * math.pi / 2, u), fill=255)
-        circle(draw, c, c, 0.03 * u, fill=255)
+        # (2026-12-09, owner's rule: no real religious symbols; the flared cross went) a sun: a disc in a ring, twelve
+        # long rays and twelve short ones between them, all alike so that no four of them stand out
+        ring_line(draw, c, 0.3 * u, lw * 0.8)
+        circle(draw, c, c, 0.075 * u, fill=255)
+        ring_line(draw, c, 0.1 * u, lw * 0.8)
+        for i in range(24):
+            a = i / 24 * TAU
+            if i % 2 == 0:
+                ray = [(-0.018, -0.12), (0, -0.265), (0.018, -0.12)]
+            else:
+                ray = [(-0.01, -0.12), (0, -0.2), (0.01, -0.12)]
+            draw.polygon(place(ray, c, c, a, u), fill=255)
 
     return supersample(body, w, h)
 

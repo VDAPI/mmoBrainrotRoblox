@@ -73,6 +73,20 @@ local BOLD_ARC: { [string]: string } = { slashWide = "slashBold", slashNarrow = 
 local BOLD_KEYS: { [string]: boolean } = { slashBold = true, slashBoldNarrow = true }
 local MESH = VfxMeshes.pieces -- owner 2026-12-07: sizes and counts of the Blender mesh layers
 
+-- (Studio round 13, 2026-12-09: "a pink-red haze ball", crimson stars, a salmon light) a red lightened toward white is
+-- pink, so a red (red well over green and blue, green not far over blue: crimson, rage, salmon; not orange fire or
+-- embers) brightens toward warm gold instead, the way hot metal does. Vfx/SgKit uses the same two.
+local WARM = Color3.fromHex("#FFC35C")
+function Library.isRed(color: Color3): boolean
+	local r, g, b = color.R, color.G, color.B
+	return r >= 0.25 and r > g * 1.6 and r > b * 1.6 and g < b * 2
+end
+
+-- `color` brightened by `t` (0..1): toward white, a red toward warm gold.
+function Library.lighten(color: Color3, t: number): Color3
+	return color:Lerp(if Library.isRed(color) then WARM else Color3.new(1, 1, 1), t)
+end
+
 local function tween(
 	instance: Instance,
 	seconds: number,
@@ -2817,7 +2831,7 @@ function Library.weaponTrail(model: Model, color: Color3, from: number, to: numb
 			lines.LightEmission = 1
 			lines.LightInfluence = 0
 			lines.Transparency = NumberSequence.new(0.1, 1)
-			lines.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.45))
+			lines.Color = ColorSequence.new(Library.lighten(color, 0.45))
 			lines.WidthScale = NumberSequence.new(1, 0.3)
 			if Textures.trail(lines, "trailStreak") then
 				extra = lines

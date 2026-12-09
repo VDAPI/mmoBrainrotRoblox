@@ -6394,3 +6394,16 @@
 - Ostrzeżenia zasobów w Output (2026-12-09): `203785492` („Pop Close Sound”, cudze audio) nie jest z gry (brak w repo
   i w miejscu, Studio zgłasza je przy otwarciu miejsca bez Play: wtyczka). `81504106` i `82348279` to tekstury
   `hair_fringe` i `hair_short`, które Roblox zapisał jako Mesh: wczytują się i widać je, ostrzega tylko typowane zapytanie.
+- Rozjaśnianie czerwieni w kodzie (2026-12-09, trzynasta runda): `Library.isRed` / `lighten` (też `SgKit`) rozjaśniają
+  czerwień (i łosoś) ku ciepłemu złotu `#FFC35C`, inne barwy ku bieli; rdzenie, gwiazdy, iskry i głowy smug idą przez
+  `lighten`. Czerwone serce ciosu świeci pomarańczem (`EMBER`), jasność 1,8, zasięg 2,2× rozmiaru.
+- Bez obrysu stożka i linii z klocków (2026-12-09, trzynasta runda: „czerwony klin”): umiejętność z własnym wyglądem
+  (`sg`) nie rysuje `Library.telegraph` „cone” / „line” (10 neonowych części), jej łuki i wiązki pokazują obszar; miękki
+  okrąg zostaje. Pojedyncze zamachy Wojownika rysują łuk same (`bladeSweep` wzdłuż `SkillVfx.slash`), bez `slash`
+  i smugi broni.
+- Błyskawice Maga są fioletowe (2026-12-09, rundy 11–13: „kremowe”): `SgMage` rysuje kolor żywiołu błyskawicy jako
+  fiolet burzy (`STORM_DEEP` → `STORM_VIOLET`), interfejs zostaje przy żółci żywiołu.
+- Runy klas bez symboli religijnych (2026-12-09, zasada właściciela tej nocy): skrzyżowane miecze („krzyż z rozszerzonymi
+  ramionami” na obracającym się kole), krzyż Kapłana i heksagram Maga zastąpione (tarcza z trzema mieczami, słońce,
+  trójkąt z okręgiem); do wgrania nowych obrazków stoi za nie `magicCircle` (`VfxTextures.stand`). Bez czterech
+  jednakowych ramion i bez oka w trójkącie.

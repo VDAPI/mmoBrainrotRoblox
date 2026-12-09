@@ -360,7 +360,9 @@ local function glowAt(at: SgKit.Point, color: Color3, size: number, life: number
 end
 
 -- Short jagged lightning a -> b (textured beams): `pieces` segments, one flicker, no glow at the ends; `look` sets how
--- far its core is lightened toward white and its brightness (SgKit.BoltOpts white / brightness).
+-- far its core is lightened toward white and its brightness (SgKit.BoltOpts white / brightness). (Studio round 13,
+-- 2026-12-09: "core (217,204,235) at brightness 3", "segments make a white streak": a bolt's default core 0.4 toward
+-- white at brightness 3 clips to white under bloom) by default a quarter toward white at 1.6, which keeps the violet.
 type ArcLook = { white: number?, brightness: number? }
 local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: boolean, pieces: number?, look: ArcLook?)
 	SgKit.bolt(a, b, color, {
@@ -371,8 +373,8 @@ local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: bool
 		seconds = 0.14,
 		jag = math.min(1.2, (b - a).Magnitude * 0.25),
 		glow = false,
-		white = look and look.white,
-		brightness = look and look.brightness,
+		white = if look and look.white then look.white else 0.25,
+		brightness = if look and look.brightness then look.brightness else 1.6,
 		simple = s,
 	})
 end
@@ -622,13 +624,13 @@ local function coreIce(ctx: Ctx, at: Vector3)
 end
 
 -- (Studio round 11: Chain Lightning "core white/cream, no violet tint at the end") a violet core where the chain strikes
-local CORE_TINT: { [string]: number } = { chainLightning = 0.7 }
+local CORE_TINT: { [string]: number } = { chainLightning = 0.7, lightningBolt = 0.5 }
 
 local function coreStorm(ctx: Ctx, at: Vector3)
 	local size, s, color = coreSize(ctx), ctx.simple, ctx.color
 	SgKit.core(at, STORM_WHITE:Lerp(STORM_DEEP, CORE_TINT[ctx.skill.id] or 0), size, 0.14, s)
 	crackle(at, color, 18, size * 7, s)
-	light(ctx, at, STORM_VIOLET:Lerp(color, 0.3), size * 4, 6, 0.12)
+	light(ctx, at, STORM_VIOLET:Lerp(color, 0.3), size * 4, 4, 0.12)
 	if not ctx.simple then
 		SgKit.after(0.13, light, ctx, at, STORM_WHITE, size * 3, 4, 0.08)
 	end
@@ -2518,7 +2520,7 @@ pieces.sgmLightningBoltCast = function(ctx: Ctx)
 		locked = true,
 		simple = s,
 	})
-	handArcs(k, charge, STORM_DEEP:Lerp(STORM_VIOLET, 0.35), 1.2, 0.05, s, { white = 0.25, brightness = 1.6 })
+	handArcs(k, charge, STORM_DEEP:Lerp(STORM_VIOLET, 0.35), 1.2, 0.05, s)
 end
 
 pieces.sgmLightningBoltShot = function(ctx: Ctx)
@@ -2527,7 +2529,9 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 		return
 	end
 	local s = ctx.simple
-	glowAt(shot.from, STORM_WHITE, 2, 0.12, s)
+	-- (Studio round 13: "two segments (223,212,255) make a white streak") violet lightning chasing the bolt, a violet
+	-- glow where it leaves
+	glowAt(shot.from, STORM_VIOLET, 2, 0.12, s, { emission = 0.7 })
 	light(ctx, shot.from, STORM_VIOLET, 12, 4, 0.12)
 	local last = shot.from
 	local path = homing(shot)
@@ -2535,18 +2539,18 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 		local u = math.min(1, (i * 0.05) / shot.seconds)
 		local p = path(u)
 		if p then
-			arc(last, p, STORM_VIOLET:Lerp(STORM_WHITE, 0.35), 0.75, s, 2)
+			arc(last, p, STORM_DEEP:Lerp(STORM_VIOLET, 0.3), 0.75, s, 2, { white = 0.2, brightness = 1.5 })
 			last = p
 		end
 	end)
 	-- (Studio round 10: "the bolt small in flight") a wider crackling streak and a violet glow riding its head
-	SgKit.ribbon(path, shot.seconds, STORM_VIOLET:Lerp(STORM_WHITE, 0.2), {
+	SgKit.ribbon(path, shot.seconds, STORM_VIOLET, {
 		width = 0.65,
 		life = 0.14,
 		key = "trailStreak",
 		to = STORM_DEEP,
 		emission = 0.9,
-		white = 0.3,
+		white = 0.15,
 		emit = "spark",
 		rate = 60,
 		emitOpts = { speed = { 3, 9 }, life = { 0.06, 0.16 }, size = { 0.3, 0 }, parallel = true },
@@ -2565,11 +2569,11 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 	local function streak(): (Vector3?, Vector3?)
 		return path(math.max(0, headU - 0.35)), path(math.max(headU, 0.12))
 	end
-	SgKit.beam(shot.from, shot.from, "trailSoft", STORM_DEEP:Lerp(STORM_WHITE, 0.3), {
+	SgKit.beam(shot.from, shot.from, "trailSoft", STORM_DEEP:Lerp(STORM_VIOLET, 0.3), {
 		width = 0.42,
 		seconds = shot.seconds + 0.08,
 		hold = 0.75,
-		brightness = 2.2,
+		brightness = 1.6,
 		core = true,
 		follow = streak,
 	})
@@ -2607,30 +2611,34 @@ pieces.sgmLightningBoltHit = function(ctx: Ctx)
 	if not at then
 		return
 	end
-	local s, color = ctx.simple, ctx.color
+	local s = ctx.simple
 	local g = ground(at)
 	-- (round 6: "visible but small") a short crack of lightning down onto the struck and three wider forks running out
-	-- over the ground; (round 10: "modest") a longer, wider crack and a scorch of glowing cracks left on the ground
-	SgKit.bolt(
-		at + Vector3.new(rng:NextNumber(-1.5, 1.5), 8, rng:NextNumber(-1.5, 1.5)),
-		at,
-		STORM_WHITE:Lerp(color, 0.35),
-		{
-			width = 1.15,
-			pieces = 2,
-			flickers = 1,
-			forks = 0,
-			seconds = 0.18,
-			glow = false,
-			simple = s,
-		}
-	)
+	-- over the ground; (round 10: "modest") a longer, wider crack and a scorch of glowing cracks left on the ground.
+	-- (Studio round 13: "landed, all cream-white": the element's yellow lightened toward white at brightness 3) a violet
+	-- crack in a violet halo like Chain Lightning's, violet forks and sparks
+	SgKit.bolt(at + Vector3.new(rng:NextNumber(-1.5, 1.5), 8, rng:NextNumber(-1.5, 1.5)), at, STORM_DEEP, {
+		width = 1.15,
+		pieces = 2,
+		flickers = 1,
+		forks = 0,
+		seconds = 0.18,
+		halo = 2,
+		haloAlpha = 0.15,
+		haloEmission = 0.55,
+		haloColor = STORM_DEEP:Lerp(ARC_DEEP, 0.3),
+		white = 0.25,
+		whiteEnd = 0.1,
+		brightness = 1.5,
+		glow = false,
+		simple = s,
+	})
 	for _ = 1, 3 do
-		arc(at, g + around(5.5), STORM_WHITE:Lerp(color, 0.3), 0.8, s, 2)
+		arc(at, g + around(5.5), STORM_DEEP:Lerp(STORM_VIOLET, 0.35), 0.8, s, 2)
 	end
-	crackle(at, color, 34, 36, s)
-	glowAt(at, STORM_VIOLET, 3.6, 0.22, s)
-	SgKit.disc(g, "cracks", 2.6, STORM_VIOLET:Lerp(color, 0.3), { seconds = 1.1, from = 0.5, grow = 0.12, alpha = 0.3 })
+	crackle(at, STORM_DEEP, 34, 36, s)
+	glowAt(at, STORM_DEEP, 3.6, 0.22, s, { emission = 0.6 })
+	SgKit.disc(g, "cracks", 2.6, STORM_DEEP, { seconds = 1.1, from = 0.5, grow = 0.12, alpha = 0.3 })
 end
 
 -- Chain Lightning: the arm thrown back with a crackling ball in the hand, thick violet-white bolts leaping from body to
@@ -2640,23 +2648,27 @@ pieces.sgmChainLightningCast = function(ctx: Ctx)
 	if not k then
 		return
 	end
-	local s, color = ctx.simple, ctx.color
+	local s = ctx.simple
 	local hand = k.at("r")
-	SgKit.stream(hand, "glow", STORM_WHITE:Lerp(STORM_VIOLET, 0.4), 16, k.seconds, {
+	-- (Studio round 13: "core (217,204,235) at brightness 3" still lit at the hit: these arcs, lilac and yellow lightened
+	-- toward white) a violet ball and violet arcs like Lightning Bolt's charge
+	SgKit.stream(hand, "glow", STORM_DEEP, 16, k.seconds, {
 		speed = { 0, 0 },
 		life = { 0.08, 0.14 },
 		size = { 0.9, 1.2 },
+		alpha = { 0.3, 0.8 },
+		emission = 0.8,
 		locked = true,
 		simple = s,
 	})
-	SgKit.stream(hand, "spark", color, 30, k.seconds, {
+	SgKit.stream(hand, "spark", STORM_VIOLET, 30, k.seconds, {
 		speed = { 4, 8 },
 		life = { 0.06, 0.12 },
 		size = { 0.25, 0 },
 		parallel = true,
 		simple = s,
 	})
-	handArcs(k, hand, STORM_VIOLET:Lerp(color, 0.2), 1.6, 0.07, s)
+	handArcs(k, hand, STORM_DEEP:Lerp(STORM_VIOLET, 0.35), 1.6, 0.07, s)
 end
 
 pieces.sgmChainLink = function(ctx: Ctx)
@@ -4134,6 +4146,20 @@ pieces.sgmShatterBreak = function(ctx: Ctx)
 		{ seconds = 0.7, from = 0.4, grow = 0.2, alpha = 0.3 }
 	)
 	light(ctx, at, MIST, 12, 2.5, 0.2)
+end
+
+-- (Studio rounds 11-13, 2026-12-09: the lightning element's yellow mixed into the storm's whites read cream: "thin cream
+-- arcs", "core white/cream", "landed, all cream-white") every piece draws the lightning element's colour as the
+-- storm's violet; the UI keeps the element's yellow.
+local LIGHTNING = EL.lightning
+local STORM_TINT = STORM_DEEP:Lerp(STORM_VIOLET, 0.35)
+for name, piece in pieces do
+	pieces[name] = function(ctx: Ctx)
+		if LIGHTNING and ctx.color == LIGHTNING then
+			ctx.color = STORM_TINT
+		end
+		piece(ctx)
+	end
 end
 
 return {

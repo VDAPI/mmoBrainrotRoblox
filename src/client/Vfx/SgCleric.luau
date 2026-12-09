@@ -1624,15 +1624,18 @@ pieces.sgcHammerCast = function(ctx: Ctx)
 	tipGlint(ctx, GOLD, 30)
 	local aim = ctx.aim
 	if aim then
+		-- (Studio round 13: "the upper shaft pale cream at the top": the holy pastel lightened toward white gathered
+		-- round the hammer's haft) amber gold light
 		SgKit.gather(
 			castFixed(ctx, SgKit.ground(aim) + UP * HAMMER_UP),
 			"glow",
-			ctx.color:Lerp(WHITE, 0.3),
+			DEEP_GOLD:Lerp(GOLD, 0.4),
 			5,
 			50,
 			ctx.seconds,
 			{
 				size = { 0.6, 0.15 },
+				emission = 0.7,
 				simple = ctx.simple,
 			}
 		)
@@ -1664,14 +1667,17 @@ pieces.sgcHammer = function(ctx: Ctx)
 	-- (round 6: "reads clearly as a hammer, but as flat white solid bars, no glow or depth") gold bars, not white: a
 	-- deeper gold band behind the head's bar, a cloud of soft gold glow round the head
 	-- (round 11) every bar of the hammer is a deep gold at a brightness that keeps its colour under bloom
+	-- (round 13: "the upper shaft pale cream at the top") a deeper amber haft fading out at its top end, not cut flat
+	-- against the sky
 	local bar = DEEP_GOLD:Lerp(GOLD, 0.35)
-	SgKit.beam(h0, h0, "trailSoft", bar, {
+	SgKit.beam(h0, h0, "trailSoft", DEEP_GOLD:Lerp(AMBER, 0.25), {
 		width = 0.7,
-		width1 = 0.5,
+		width1 = 0.45,
 		seconds = life,
 		hold = hold,
-		brightness = 1.2,
+		brightness = 1.1,
 		emission = 0.8,
+		ends = 0.2,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()

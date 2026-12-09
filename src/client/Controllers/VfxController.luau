@@ -1475,14 +1475,19 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 			punch(skill, entry, data, at, caster, color, simple, lighter, later)
 		end
 	end
-	-- Area outline where the blow lands.
+	-- Area outline where the blow lands. (Studio round 13, 2026-12-09: a skill with its own look (sg) draws no cone or
+	-- line outline: those are ten neon blocks on the floor, "a red wedge" under Cleave and "a gold wedge" under the
+	-- Cleric's cones, while the skill's own arcs, fans and beams already show where it hit; the soft ring of a circle
+	-- stays)
 	if entry.telegraph and wave == 1 and at then
 		if entry.telegraph == "circle" and data.r then
 			Library.telegraph("circle", CFrame.new(at), tonumber(data.r) :: number, nil, color)
-		elseif entry.telegraph == "cone" and typeof(data.cf) == "CFrame" then
-			Library.telegraph("cone", data.cf, tonumber(data.r) or 10, tonumber(data.a) or 90, color)
-		elseif entry.telegraph == "line" and typeof(data.cf) == "CFrame" then
-			Library.telegraph("line", data.cf, tonumber(data.l) or 20, tonumber(data.w) or 4, color)
+		elseif not entry.sg and typeof(data.cf) == "CFrame" then
+			if entry.telegraph == "cone" then
+				Library.telegraph("cone", data.cf, tonumber(data.r) or 10, tonumber(data.a) or 90, color)
+			elseif entry.telegraph == "line" then
+				Library.telegraph("line", data.cf, tonumber(data.l) or 20, tonumber(data.w) or 4, color)
+			end
 		end
 	end
 	-- Hitstop on melee blows (with the core: S114 coreDelay) and camera shake for big ones (when the blow lands).

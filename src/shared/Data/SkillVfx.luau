@@ -48,7 +48,7 @@ export type Entry = {
 	projectile: ("orb" | "arrow" | "shard" | "bolt" | "rock" | "die")?,
 	impact: { string },
 	land: { string }?,
-	slash: { from: number, to: number, tilt: number?, radius: number? }?,
+	slash: { from: number, to: number, tilt: number?, radius: number? }?, -- the `slash` piece; sg Warrior swings too
 	telegraph: ("circle" | "cone" | "line")?,
 	shake: number?,
 	hitstop: number?,
@@ -107,17 +107,17 @@ local SkillVfx: { [string]: Entry } = {
 	-- (castFx) and its own core, body and trail (sgw pieces: textured particles, beams, trails and ground images; the
 	-- wk pieces' neon spikes, chunks and force spheres, the force-field shields and the shared flash, sparks and dust
 	-- are gone from the class). Steel and white-hot sparks on blade hits, dust and stone on slams, heat and embers on
-	-- rage, golden light on the shield school, dark crimson energy on the two-handed school. The painted swoosh (slash)
-	-- stays on single blade blows, the banner object on War Banner.
+	-- rage, golden light on the shield school, dark crimson energy on the two-handed school. The banner object stays on War
+	-- Banner. (Studio round 13, 2026-12-09: the painted swoosh (slash) and the weapon's trail read as "a huge opaque red
+	-- sheet" on Rend and Brutal Strike) Single blade blows draw their swing themselves (SgWarrior bladeSweep, beams bent
+	-- like arcs along `slash`: from, to, tilt), without the swoosh or a weapon trail, like Blade Whirl.
 	mightyStrike = e({
 		color = "class",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwMightyStrikeCast" },
-		impact = { "sgwMightyStrikeCore", "slash", "sgwMightyStrikeArc", "sgwMightyStrikeShower" },
+		impact = { "sgwMightyStrikeCore", "sgwMightyStrikeArc", "sgwMightyStrikeShower" },
 		slash = { from = 70, to = -70, tilt = 55, radius = 7 },
-		tex = { slash = "slashBoldNarrow" },
 		shake = 0.25,
 		hitstop = 0.07,
 	}),
@@ -240,12 +240,10 @@ local SkillVfx: { [string]: Entry } = {
 	rend = e({
 		color = "#C21F2A",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwRendCast" },
-		impact = { "sgwRendCore", "slash", "sgwRendTear", "sgwRendMist" },
+		impact = { "sgwRendCore", "sgwRendTear", "sgwRendMist" },
 		slash = { from = 70, to = -70, tilt = 80, radius = 7 },
-		tex = { slash = "slashBoldNarrow" },
 		shake = 0.3,
 		hitstop = 0.08,
 		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
@@ -301,36 +299,30 @@ local SkillVfx: { [string]: Entry } = {
 	vindicate = e({
 		color = "#E8C25A",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwVindicateCast" },
-		impact = { "sgwVindicateCore", "slash", "sgwVindicateColumn", "sgwVindicateMotes" },
+		impact = { "sgwVindicateCore", "sgwVindicateColumn", "sgwVindicateMotes" },
 		slash = { from = 70, to = -70, tilt = 55, radius = 7 },
-		tex = { slash = "slashBoldNarrow" },
 		shake = 0.35,
 		hitstop = 0.08,
 	}),
 	brutalStrike = e({
 		color = "class",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwBrutalStrikeCast" },
-		impact = { "sgwBrutalStrikeCore", "slash", "sgwBrutalStrikeShock", "sgwBrutalStrikeDebris" },
+		impact = { "sgwBrutalStrikeCore", "sgwBrutalStrikeShock", "sgwBrutalStrikeDebris" },
 		slash = { from = 80, to = -60, tilt = 70, radius = 8 },
-		tex = { slash = "slashBold" },
 		shake = 0.3,
 		hitstop = 0.08,
 	}),
 	sunder = e({
 		color = "#8E6B4A",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwSunderCast" },
-		impact = { "sgwSunderCore", "slash", "sgwSunderShatter", "sgwSunderFissure" },
+		impact = { "sgwSunderCore", "sgwSunderShatter", "sgwSunderFissure" },
 		slash = { from = 40, to = -80, tilt = 30, radius = 7 },
-		tex = { slash = "slashBoldNarrow" },
 		shake = 0.3,
 		hitstop = 0.07,
 	}),
@@ -347,12 +339,10 @@ local SkillVfx: { [string]: Entry } = {
 	execute = e({
 		color = "#8E1B1B",
 		sound = "",
-		trail = true,
 		sg = true,
 		castFx = { "sgwExecuteCast" },
-		impact = { "sgwExecuteCore", "slash", "sgwExecuteSlash", "sgwExecuteSmoke" },
+		impact = { "sgwExecuteCore", "sgwExecuteSlash", "sgwExecuteSmoke" },
 		slash = { from = 90, to = -90, tilt = 85, radius = 8 },
-		tex = { slash = "slashBold" },
 		shake = 0.45,
 		hitstop = 0.08,
 		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
@@ -818,7 +808,9 @@ local SkillVfx: { [string]: Entry } = {
 		color = "element",
 		sound = "",
 		projectile = "bolt",
-		launch = "weapon",
+		-- (Studio round 13, 2026-12-09: "violet slivers float 1-2 studs over the head": at the release the staff's tip
+		-- points up over the shoulder) the bolt leaves the pointing hand
+		launch = "r",
 		impact = { "sgmStormCore", "sgmLightningBoltHit", "sgmStatic" },
 		size = 0.6,
 		castFx = { "sgmLightningBoltCast" },

@@ -56,6 +56,10 @@ local rng = Random.new()
 SgKit.rng = rng
 SgKit.WHITE = Color3.new(1, 1, 1)
 SgKit.BLACK = Color3.new(0, 0, 0)
+
+-- (Studio round 13) a red lightened toward white is pink: lighten() brightens a red toward warm gold (Vfx/Library)
+SgKit.isRed = Library.isRed
+SgKit.lighten = Library.lighten
 SgKit.kp = kp
 SgKit.tween = tween
 SgKit.kit = kit
@@ -538,7 +542,7 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts, lite: boolean)
 		return t
 	end
 	local key = o.key or "trailSoft"
-	local head = color:Lerp(SgKit.WHITE, o.white or 0.45)
+	local head = SgKit.lighten(color, o.white or 0.45)
 	local halo = math.max(width, math.min(width * RIBBON_HALO, RIBBON_HALO_MAX))
 	local core = math.clamp(width * RIBBON_CORE, RIBBON_CORE_MIN, RIBBON_CORE_MAX)
 	local list = { make(core, nil, head, NumberSequence.new({ kp(0, 0.05), kp(0.5, 0.45), kp(1, 1) }), 0.15) }
@@ -561,7 +565,7 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts, lite: boolean)
 			make(
 				width,
 				"trailStreak",
-				head:Lerp(SgKit.WHITE, 0.5),
+				SgKit.lighten(color, 1 - (1 - (o.white or 0.45)) * 0.5), -- half again toward the same light as the head
 				NumberSequence.new({ kp(0, 0.1), kp(0.5, 0.5), kp(1, 1) }),
 				0.1
 			)
@@ -677,7 +681,7 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 				return if carrier.Parent then carrier.CFrame else nil
 			end,
 			"glow",
-			color:Lerp(SgKit.WHITE, if o.white then o.white * 0.66 else 0.3),
+			SgKit.lighten(color, if o.white then o.white * 0.66 else 0.3),
 			90,
 			seconds + 0.02,
 			{
@@ -926,7 +930,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	-- a trail's look at any frame rate: the point x (0..1) along the drawn piece was drawn x * min(t, grow) seconds after
 	-- it started, so it is t minus that old; it fades over `trail` seconds, turns `to` and narrows to `taper`
 	local TRAIL_KEYS = 6
-	local head = color:Lerp(SgKit.WHITE, o.white or 0)
+	local head = SgKit.lighten(color, o.white or 0)
 	local tail = o.to or color
 	local taper = o.taper or 1
 	local function trailLook(spec: PathSpec, t: number, life: number, alpha0: number)
@@ -1428,7 +1432,7 @@ end
 -- A soft glowing core at a point (a few large glow particles that swell and fade): the heart of a flash.
 function SgKit.core(at: Vector3, color: Color3, size: number, seconds: number?, simple: boolean?)
 	local s = seconds or 0.25
-	SgKit.spray(at, "glow", color:Lerp(SgKit.WHITE, 0.5), 3, {
+	SgKit.spray(at, "glow", SgKit.lighten(color, 0.5), 3, {
 		speed = { 0, 0 },
 		life = { s * 0.8, s },
 		sizeSeq = NumberSequence.new({ kp(0, size * 0.4), kp(0.25, size), kp(1, size * 1.3) }),
@@ -1474,7 +1478,7 @@ function SgKit.sparks(at: Vector3, color: Color3, n: number, speed: number, opts
 	o.squash = o.squash or -0.6
 	o.drag = o.drag or 2.5
 	o.accel = o.accel or Vector3.new(0, -40, 0)
-	SgKit.spray(at, "spark", color:Lerp(SgKit.WHITE, 0.4), n, o)
+	SgKit.spray(at, "spark", SgKit.lighten(color, 0.4), n, o)
 end
 
 -- Embers drifting up (fire, rage) from an area.

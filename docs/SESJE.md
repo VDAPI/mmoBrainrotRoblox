@@ -16268,6 +16268,19 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   Kośćmi, Kajdany Światła, Wir Żywiołów i Bełt Przebijający rysują wiązki (`beams`, `coreOnly`, poniżej pół obrotu na
   wiązkę, mniej obrotów), Nawałnica i Wyładowanie Arkanów zostają smugami z mniejszą liczbą obrotów. Pliki:
   `Vfx/SgWarrior`, `Vfx/SgCleric`, `Vfx/SgMage`, `Vfx/SgHunter`, `Data/SgVfx<Klasa>`.
+- Trzynasta runda w Studio (Wir, Rozpłatanie, krople, łańcuch i spirale rzutu dobre): umiejętności z własnym wyglądem
+  bez obrysu stożka i linii z 10 neonowych klocków (`VfxController`, okrąg zostaje); czerwień rozjaśnia się ku ciepłemu
+  złotu, nie ku bieli (`Library.isRed` / `lighten`, `SgKit` rdzenie, iskry, głowy smug; `Library.weaponTrail`), czerwone
+  serca świecą pomarańczem, słabiej i bliżej; pojedyncze zamachy Wojownika (Potężny Cios, Rozdarcie, Pomsta, Brutalny
+  Cios, Rozłupanie, Egzekucja) rysują łuk sami (`bladeSweep`: pasmo i gorąca krawędź z wiązek wzdłuż `SkillVfx.slash`,
+  dogonione do ostrza) bez wspólnego zamachu `slash` i smugi broni; Egzekucja: żar i dym zbierają się na ostrzu,
+  mniejsze serce; błyskawice Maga fioletowe zamiast żółci żywiołu (`SgMage` podmienia kolor żywiołu, `arc` domyślnie
+  0,25 ku bieli przy jasności 1,6), Piorun leci z dłoni (`launch = "r"`), ląduje fioletowym pęknięciem w poświacie;
+  trzonek Młota bursztynowy, gaśnie u góry (`ends`). Runy klas bez symboli religijnych (zasada właściciela): Wojownik
+  tarcza z trzema mieczami, Kapłan słońce, Mag trójkąt z okręgiem (`tools/vfx/make_textures.py`, `art/vfx/rune_*.png`);
+  do wgrania zastępuje je koło magiczne (`VfxTextures.stand`). Pliki: `Vfx/Library`, `Vfx/SgKit`, `Vfx/SgWarrior`,
+  `Vfx/SgMage`, `Vfx/SgCleric`, `Controllers/VfxController`, `Data/SkillVfx`, `Data/SgVfxWarrior`,
+  `Data/VfxTextures`, `art/vfx/*`, `tools/vfx/make_textures.py`, `tests/vfxtextures.spec.luau`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały
