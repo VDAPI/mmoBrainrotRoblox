@@ -6478,3 +6478,5 @@
   map znikają z listy), miejsca rozwijają szczegóły i przycisk „Teleportuj” („Ustaw tutaj” dla wiecznego, potem
   pytanie); łowiska kamienia pokazują też profil expowiska. Kamień Lochu tak samo. Teodor bez zmian: jego okno to sklep
   kamieni, bez EXP i dropu. Przy otwarciu okna wszystko zwinięte.
+
+- 2026-12-09 (premiera): Roblox „paid random items”: wpisy sklepu z `random = true` (Zwój Ochrony, Kamienie Przemiany bonusu i efektu, Zwój Transformacji) `Premium.canBuy` odrzuca graczom z PolicyService ArePaidRandomItemsRestricted (`PlayerPolicyService`, atrybut gracza PaidRandomRestricted; nieznana odpowiedź = ograniczony, w Studio po błędzie nie). Szanse pokazuje kowal przed użyciem (Reroll/EffectReroll.preview, Upgrade.chance). Otwarte: IsPaidItemTradingAllowed (handel przedmiotami ze sklepu) jeszcze nieobsłużone.

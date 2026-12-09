@@ -16,6 +16,7 @@
 -- card's hover is the price, the balance after the purchase and the reason of a disabled button
 -- (PremiumConfirm.describe "tooltip"); the service cards have no hover, their rules are behind the (i).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -54,6 +55,8 @@ type Branches = {
 	limits: Fusion.Value<any>,
 	old: Fusion.Value<any>,
 	autoPotion: Fusion.Value<any>, -- S134d: owned forever = no more Auto Potions entries
+	-- 2026-12-09: PlayerPolicyService's attribute (nil while unknown = restricted, like the server)
+	restricted: Fusion.Value<boolean>,
 }
 
 local function accountOf(use: Fusion.Use, b: Branches): Premium.ShopAccount
@@ -75,6 +78,8 @@ local function buttonText(use: Fusion.Use, entry: Products.ShopEntry, err: strin
 		return Text.get(use, "premium.soon")
 	elseif err == "premium.error.owned" then
 		return Text.get(use, "premium.owned") -- S134d: Auto Potions forever
+	elseif err == "premium.error.randomRestricted" then
+		return Text.get(use, "premium.unavailableHere")
 	end
 	return `◆ {Format.number(entry.price)}`
 end
@@ -134,7 +139,7 @@ end
 local function itemCard(scope: Scope, entry: Products.ShopEntry, itemId: string, order: number, b: Branches): Instance
 	local def = ItemData.get(itemId)
 	local err = scope:Computed(function(use): string?
-		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time())
+		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted))
 		return if ok then nil else e
 	end)
 	local function spec(shards: number): PremiumConfirm.Spec
@@ -182,7 +187,7 @@ end
 
 local function renameCard(scope: Scope, ctx: Cards.Ctx, entry: Products.ShopEntry, order: number, b: Branches): Instance
 	local err = scope:Computed(function(use): string?
-		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time())
+		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted))
 		return if ok then nil else e
 	end)
 	return Cards.card(scope, {
@@ -345,7 +350,7 @@ end
 -- S134d: also every Auto Potions and Auto Hunt entry (the same card: name premium.<key>, desc premium.shop.<key>.desc).
 local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: number, b: Branches): Instance
 	local err = scope:Computed(function(use): string?
-		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time())
+		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted))
 		return if ok then nil else e
 	end)
 	local function spec(shards: number): PremiumConfirm.Spec
@@ -408,7 +413,14 @@ function Items.build(scope: Scope, ctx: Cards.Ctx): { any }
 		limits = State.Value({ "account", "shopLimits" }),
 		old = State.Value({ "account", "dailyLimits" }),
 		autoPotion = State.Value({ "account", "autoPotion" }),
+		restricted = scope:Value(true),
 	}
+	local player = Players.LocalPlayer
+	local function readPolicy()
+		b.restricted:set(player:GetAttribute("PaidRandomRestricted") ~= false)
+	end
+	readPolicy()
+	table.insert(scope, player:GetAttributeChangedSignal("PaidRandomRestricted"):Connect(readPolicy))
 	-- S122: the Cloak of Luring state and a clock ticking once a second while this tab is built (switching tabs
 	-- cleans the scope and stops it)
 	local lure = State.Value({ "account", "lure" })

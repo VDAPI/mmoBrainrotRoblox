@@ -51,6 +51,7 @@ local PremiumShopService = {
 		"NameService",
 		"MonetizationService",
 		"CosmeticService",
+		"PlayerPolicyService",
 	},
 }
 
@@ -58,6 +59,7 @@ local DataService: any
 local PlayerStateService: any
 local InventoryService: any
 local NameService: any
+local PlayerPolicyService: any
 local MonetizationService: any
 local CosmeticService: any
 
@@ -94,7 +96,7 @@ local function buyItem(player: Player, key: string): (boolean, string?)
 		return false, "error.wrongPhase"
 	end
 	local now = os.time()
-	local ok, err = Premium.canBuy(entry, data, now)
+	local ok, err = Premium.canBuy(entry, data, now, PlayerPolicyService.PaidRandomRestricted(player))
 	if not ok then
 		return false, err
 	end
@@ -368,6 +370,7 @@ function PremiumShopService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	InventoryService = registry.Get("InventoryService")
 	NameService = registry.Get("NameService")
+	PlayerPolicyService = registry.Get("PlayerPolicyService")
 	MonetizationService = registry.Get("MonetizationService")
 	CosmeticService = registry.Get("CosmeticService")
 end

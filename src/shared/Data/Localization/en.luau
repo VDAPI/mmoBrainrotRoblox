@@ -2641,6 +2641,8 @@ return {
 	["premium.limitReached"] = "Limit",
 	["premium.error.weeklyLimit"] = "Weekly limit reached. Come back on Monday.",
 	["premium.error.soon"] = "Coming soon to the shop.",
+	["premium.error.randomRestricted"] = "Not available in your country (random outcome).",
+	["premium.unavailableHere"] = "Unavailable",
 	["premium.soon"] = "Soon",
 	["premium.soon.hint"] = "This product will be available soon.",
 	["premium.confirm.title"] = "Confirm purchase",

@@ -77,12 +77,21 @@ end
 
 -- The one purchase rule for Dragon Currency entries (shop window and server). The limit goes before the price: a
 -- player who used up the limit learns that first.
-function Premium.canBuy(entry: Products.ShopEntry?, account: ShopAccount, now: number): (boolean, string?)
+-- `randomRestricted`: the player's PolicyService ArePaidRandomItemsRestricted (2026-12-09): no paid random items.
+function Premium.canBuy(
+	entry: Products.ShopEntry?,
+	account: ShopAccount,
+	now: number,
+	randomRestricted: boolean?
+): (boolean, string?)
 	if entry == nil then
 		return false, "error.badRequest"
 	end
 	if entry.unavailable == true then
 		return false, "premium.error.soon"
+	end
+	if entry.random == true and randomRestricted == true then
+		return false, "premium.error.randomRestricted"
 	end
 	if entry.dailyLimit or entry.weeklyLimit then
 		local today, thisWeek = Premium.usedOf(entry, account, now)

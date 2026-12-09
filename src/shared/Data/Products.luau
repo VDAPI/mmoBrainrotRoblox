@@ -47,6 +47,10 @@ export type ShopEntry = {
 	dailyLimit: number?, -- purchases per account and UTC day
 	weeklyLimit: number?, -- purchases per account and week (Monday 00:00 UTC, Logic/Time.weekNumber)
 	unavailable: boolean?, -- listed but not for sale yet: the shop shows "Soon", the server refuses
+	-- 2026-12-09: a Roblox "paid random item" (docs production/monetization/paid-random-items): spent on a random outcome
+	-- (smith rerolls) or on changing one (the Scroll of Protection on a chance upgrade). The odds show at the smith before
+	-- it is spent; where PolicyService says ArePaidRandomItemsRestricted the shop refuses it (Logic/Premium.canBuy).
+	random: boolean?,
 }
 -- S97: a premium mount (Developer Product, granted to the active character; Data/Mounts entry with source "premium").
 export type MountProduct = { key: string, productId: number, robux: number, mount: string, enabled: boolean }
@@ -105,6 +109,7 @@ local SHOP: { ShopEntry } = {
 		itemId = "scroll_protection",
 		price = 60,
 		dailyLimit = 1,
+		random = true,
 	},
 	-- S134j; S160k (owner 2026-10-21): 100 shards, 10 a day; every bonus reroll at the smith takes one together with
 	-- the gold and the essence, account-bound; paywall.spec exception
@@ -115,6 +120,7 @@ local SHOP: { ShopEntry } = {
 		itemId = "reroll_stone",
 		price = 100,
 		dailyLimit = 10,
+		random = true,
 	},
 	-- S160k (owner 2026-10-21): the smith's "Change effect" takes one with the gold and the essence; 100 shards, 10 a
 	-- day, account-bound; paywall.spec exception
@@ -125,6 +131,7 @@ local SHOP: { ShopEntry } = {
 		itemId = "effect_stone",
 		price = 100,
 		dailyLimit = 10,
+		random = true,
 	},
 	-- S156 (owner 2026-10-20): 1 a day, rerolls every regular line of one item at the smith (gold x3 of one reroll,
 	-- no essence), account-bound; paywall.spec exception
@@ -135,6 +142,7 @@ local SHOP: { ShopEntry } = {
 		itemId = "transmute_scroll",
 		price = 240,
 		dailyLimit = 1,
+		random = true,
 	},
 	{ key = "rename", kind = "rename", cat = "service", price = 400 },
 	-- 2026-10-10: big backpacks without the level requirement.
