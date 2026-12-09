@@ -268,7 +268,7 @@ def sheet(paths, inner, outer, body=TORSO):
     for k in range(n - 1):  # the two ends
         m.face(top[0][k], bot[0][k], bot[0][k + 1], top[0][k + 1])
         m.face(top[-1][k], top[-1][k + 1], bot[-1][k + 1], bot[-1][k])
-    return m
+    return hg.outward(m)  # which way round depends on the order of `paths`
 
 
 def arc(path):
@@ -520,6 +520,85 @@ def mail():
          bulk=0.09, width=0.17, depth=0.13, clump=0.36, light=0.14)
 
 
+def tube_along(path, radius, ring=8):
+    """A round tube of `radius` along an open polyline (a rolled hem), its ends closed."""
+    m = Mesh()
+    n = len(path)
+    rings = []
+    for k, p in enumerate(path):
+        t = norm(sub(path[min(n - 1, k + 1)], path[max(0, k - 1)]))
+        a = norm((-t[1], t[0], 0.0)) if abs(t[2]) < 0.95 else (1.0, 0.0, 0.0)
+        b = norm((t[1] * a[2] - t[2] * a[1], t[2] * a[0] - t[0] * a[2], t[0] * a[1] - t[1] * a[0]))
+        r = radius(k / (n - 1)) if callable(radius) else radius
+        rings.append([m.add(add(add(p, a, r * math.cos(2 * math.pi * i / ring)), b, r * math.sin(2 * math.pi * i / ring)))
+                      for i in range(ring)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for i in range(ring):
+            j = (i + 1) % ring
+            m.face(r0[i], r0[j], r1[j], r1[i])
+    for ends, flip in ((rings[0], True), (rings[-1], False)):
+        c = m.add(tuple(sum(m.verts[i][k] for i in ends) / ring for k in range(3)))
+        for i in range(ring):
+            j = (i + 1) % ring
+            m.face(c, ends[j], ends[i]) if flip else m.face(c, ends[i], ends[j])
+    return m
+
+
+def hood_down(gid, rim, back, length, width, bulge, seed, body_role="cloth2", rim_role="cloth", span=78.0,
+              rim_r=0.05, folds=4):
+    """A hood thrown back: its rolled rim round the back of the neck from shoulder to shoulder (`rim` = (Roblox y at the
+    nape, y at the shoulders, its distance from the neck's axis)), and the hood itself hanging from it down the back
+    (`back` = the Roblox z it lies on, `length`, `width` = half its width at the top, `bulge` = how far the gathered
+    crown stands off the back), soft vertical folds in it and a rounded point. Pieces <gid>-hood, <gid>-rim."""
+    rnd = random.Random(seed)
+    y_nape, y_side, r_neck = rim
+    # the rim: Blender (x, y, z) = (right, forward, up), the back at -y
+    path = []
+    for i in range(25):
+        phi = math.radians(lerp(-span, span, i / 24))
+        lift = lerp(y_side, y_nape, math.cos(phi) ** 2)
+        path.append((r_neck * 1.08 * math.sin(phi), -r_neck * math.cos(phi) - 0.02, lift))
+    put(f"{gid}-rim", tube_along(path, lambda t: rim_r * (0.75 + 0.25 * math.sin(math.pi * t)), ring=10), rim_role)
+    # the hood: rows from the rim down to the point, each a half ring standing off the back
+    top_w = r_neck * 1.08 * math.sin(math.radians(span))
+    rows_v = [k / 22 for k in range(23)]
+    w_prof = [(0.0, top_w), (0.12, width * 1.02), (0.35, width * 0.95), (0.6, width * 0.74), (0.8, width * 0.48),
+              (0.93, width * 0.25), (1.0, 0.02)]
+    d_prof = [(0.0, bulge * 0.45), (0.15, bulge), (0.35, bulge * 1.05), (0.6, bulge * 0.85), (0.8, bulge * 0.6),
+              (0.93, bulge * 0.35), (1.0, 0.03)]
+
+    def prof(tab, v):
+        for (v0, a), (v1, b) in zip(tab, tab[1:]):
+            if v0 <= v <= v1:
+                return lerp(a, b, smooth((v - v0) / (v1 - v0)))
+        return tab[-1][1]
+
+    phase = [rnd.uniform(0, 2 * math.pi) for _ in range(3)]
+    n_u = 28
+    rings = []
+    for v in rows_v:
+        w, d = prof(w_prof, v), prof(d_prof, v)
+        # the top rows tuck under the rim (it sits on the nape), the rest falls down the back
+        z_top = lerp(y_nape - rim_r * 0.5, y_nape - length, v)
+        y_back = back if v > 0.08 else lerp(r_neck * 0.95, back, v / 0.08)
+        ring = []
+        for i in range(n_u):
+            a = 2 * math.pi * i / n_u
+            u = math.sin(a)  # -1..1 across
+            out = max(0.0, -math.cos(a))  # 1 on the outer face, 0 at the edges and against the back
+            fold = 1 + 0.18 * smooth(v / 0.2) * math.sin(folds * math.pi * u + phase[0]) * (1 - abs(u) ** 3)
+            depth = d * out * fold
+            ring.append((w * u, -(y_back + 0.012 + depth), z_top - 0.03 * (1 - abs(u)) * smooth(v / 0.3)))
+        rings.append(ring)
+    m = Mesh()
+    idx = [[m.add(p) for p in r] for r in rings]
+    for r0, r1 in zip(idx, idx[1:]):
+        for i in range(n_u):
+            j = (i + 1) % n_u
+            m.face(r0[i], r0[j], r1[j], r1[i])
+    put(f"{gid}-hood", m, body_role)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # robes that part like trousers in the walk (Studio review 2026-12-09): every robe kit models its skirt as tubes round
 # each leg (the kit scripts' flap(): a superellipse ring, n 3, about x +-0.5, half sizes growing to the hem, shifted out
@@ -734,6 +813,9 @@ def export(out_dir):
             if sum(len(f) - 2 for f in m.faces) > MAX_PIECE_TRIS]
     if over:
         raise SystemExit("pieces over the triangle budget (split them): " + ", ".join(over))
+    inward = [f"{n} {hg.inward_parts(m)}" for n, (m, _r, _a) in PIECES.items() if hg.inward_parts(m)]
+    if inward:
+        raise SystemExit("pieces with closed parts looking inwards (Roblox shows them hollow): " + ", ".join(inward))
     for name, (m, role, attach) in PIECES.items():
         ob = fb.mesh_object(name, m, True)
         ob.data.materials.append(fb.material(f"role_{role}", (0.5, 0.45, 0.4)))

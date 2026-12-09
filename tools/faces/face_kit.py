@@ -217,16 +217,17 @@ def loft_up(path, width, depth, ups, ring=12, lobes=0, lobe_depth=0.0, shape=2.0
             ids.append(m.add((c[0] + side[0] * x + fwd[0] * y, c[1] + side[1] * x + fwd[1] * y,
                               c[2] + side[2] * x + fwd[2] * y)))
         rings.append(ids)
+    # faces look out of the tube, as in hg.loft
     for k in range(n - 1):
         a, b = rings[k], rings[k + 1]
         for r in range(ring):
             r2 = (r + 1) % ring
-            m.face(a[r], a[r2], b[r2], b[r])
+            m.face(a[r], b[r], b[r2], a[r2])
     for end, ids, flip in ((path[0], rings[0], True), (path[-1], rings[-1], False)):
         c = m.add(end)
         for r in range(ring):
             a, b = ids[r], ids[(r + 1) % ring]
-            m.face(*((b, a, c) if flip else (a, b, c)))
+            m.face(*((a, b, c) if flip else (b, a, c)))
     return m
 
 
@@ -557,8 +558,8 @@ def build_details():
     back = gem.add((c[0], c[1] - 0.01, c[2]))
     for i in range(8):
         i2 = (i + 1) % 8
-        gem.face(top_ids[i], top_ids[i2], front)
-        gem.face(top_ids[i2], top_ids[i], back)
+        gem.face(top_ids[i2], top_ids[i], front)
+        gem.face(top_ids[i], top_ids[i2], back)
     put("detail_circlet-gem", gem, "gem", "", False)
 
     # earrings: a stud, a ring and a drop on each side
@@ -639,8 +640,8 @@ def build_details():
     cb = lens_m.add(tuple(mc[j] - mn[j] * 0.004 for j in range(3)))
     for i in range(24):
         i2 = (i + 1) % 24
-        lens_m.face(ids[i2], ids[i], cf)
-        lens_m.face(ids[i], ids[i2], cb)
+        lens_m.face(ids[i], ids[i2], cf)
+        lens_m.face(ids[i2], ids[i], cb)
     start = tuple(mc[j] + (u[j] * math.cos(math.radians(200)) + v[j] * math.sin(math.radians(200))) * 0.09
                   for j in range(3))
     sp, _ = surface(math.asin(-0.5 / R), hg.s_of_z(-0.32), 0.012)

@@ -170,14 +170,16 @@ def cap(line, top=0.07, edge=0.012, band=0.1, crown=None, grooves=0.0, wave=0.05
             p, _ = surface(th, s, lift + thick(th, s, s_end))
             row.append(m.add(p))
         rings.append(row)
+    # columns run from -180 deg through the front (+Y) towards +X: clockwise from above, so the rows are taken in
+    # this order to look out of the head
     for i in range(nt):
         i2 = (i + 1) % nt
-        m.face(apex, rings[0][i], rings[0][i2])
+        m.face(apex, rings[0][i2], rings[0][i])
     for j in range(ns - 1):
         a, b = rings[j], rings[j + 1]
         for i in range(nt):
             i2 = (i + 1) % nt
-            m.face(a[i], b[i], b[i2], a[i2])
+            m.face(a[i], a[i2], b[i2], b[i])
     # the skirt: from the border row into the head
     low = []
     for th, s_end in cols:
@@ -186,7 +188,7 @@ def cap(line, top=0.07, edge=0.012, band=0.1, crown=None, grooves=0.0, wave=0.05
     last = rings[-1]
     for i in range(nt):
         i2 = (i + 1) % nt
-        m.face(last[i], low[i], low[i2], last[i2])
+        m.face(last[i], last[i2], low[i2], low[i])
     return m
 
 

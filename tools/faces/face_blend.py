@@ -155,6 +155,9 @@ def export(out_dir):
             over.append(f"{name} {n}")
     if over:
         raise SystemExit("pieces over the triangle budget (split them): " + ", ".join(over))
+    inward = [f"{n} {hg.inward_parts(m)}" for n, (m, *_rest) in face_kit.PIECES.items() if hg.inward_parts(m)]
+    if inward:
+        raise SystemExit("pieces with closed parts looking inwards (Roblox shows them hollow): " + ", ".join(inward))
     marks = markers()
     for ob in bpy.context.scene.objects:
         ob.select_set(True)

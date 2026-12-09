@@ -115,6 +115,71 @@ class Mesh:
         return self
 
 
+# Roblox draws a mesh from one side only: the side its faces' corners run anticlockwise on. A face listed the other
+# way round is invisible from outside, and through it the far inside wall shows, lit wrongly (hair, fur and beards
+# looking hollow and patchy). The helpers below check whole pieces.
+
+
+def _volume(m, faces):
+    """Six times the volume a closed set of faces encloses: positive when they look out."""
+    v = m.verts
+    total = 0.0
+    for f in faces:
+        a = v[f[0]]
+        for i in range(1, len(f) - 1):
+            b, c = v[f[i]], v[f[i + 1]]
+            total += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                      + a[2] * (b[0] * c[1] - b[1] * c[0]))
+    return total
+
+
+def _parts(m):
+    """The mesh's connected parts: lists of face indices, and whether each part is closed (every edge shared by two
+    faces running it opposite ways)."""
+    parent = list(range(len(m.verts)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for f in m.faces:
+        for i in f[1:]:
+            a, b = find(f[0]), find(i)
+            if a != b:
+                parent[a] = b
+    groups = {}
+    for fi, f in enumerate(m.faces):
+        groups.setdefault(find(f[0]), []).append(fi)
+    out = []
+    for faces in groups.values():
+        edges = {}
+        for fi in faces:
+            f = m.faces[fi]
+            for i in range(len(f)):
+                e = (f[i], f[(i + 1) % len(f)])
+                edges[e] = edges.get(e, 0) + 1
+        closed = all(n == 1 and edges.get((b, a)) == 1 for (a, b), n in edges.items())
+        out.append((faces, closed))
+    return out
+
+
+def inward_parts(m):
+    """How many closed parts of the mesh look inwards (the exports refuse those)."""
+    return sum(1 for faces, closed in _parts(m) if closed and _volume(m, [m.faces[i] for i in faces]) < 0)
+
+
+def outward(m):
+    """Turns every closed part that looks inwards the right way out (for shells whose direction depends on the order
+    the caller lists their rows in)."""
+    for faces, closed in _parts(m):
+        if closed and _volume(m, [m.faces[i] for i in faces]) < 0:
+            for i in faces:
+                m.faces[i] = tuple(reversed(m.faces[i]))
+    return m
+
+
 def patch(theta0, theta1, s0, s1, nt, ns, thickness, skirt=0.035, lift=0.004, interval=None):
     """A shell on the head over theta0..theta1 (radians) and s0..s1 (arc length): every grid point with
     thickness(theta, s) not None lies lift + thickness studs out along the normal; grid quads whose four corners all
@@ -142,7 +207,9 @@ def patch(theta0, theta1, s0, s1, nt, ns, thickness, skirt=0.035, lift=0.004, in
         for j in range(ns):
             corners = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
             if all(c in grid for c in corners):
-                # the face looks outwards: theta grows to the right (+x), s grows down
+                # theta grows towards +X, which someone looking at the head sees on their LEFT, and s grows down:
+                # corners in this order run clockwise as seen from outside, so the face takes them reversed
+                corners = corners[::-1]
                 m.face(*(grid[c][0] for c in corners))
                 kept.append(corners)
     # border edges: used by one kept quad only
@@ -246,19 +313,21 @@ def loft(path, width, depth, ring=16, lobes=0, lobe_depth=0.0, up=(0.0, 1.0, 0.0
             ids.append(m.add((c[0] + side[0] * x + fwd[0] * y, c[1] + side[1] * x + fwd[1] * y,
                               c[2] + side[2] * x + fwd[2] * y)))
         rings.append(ids)
+    # the section runs from `side` to `fwd`, clockwise round the tangent (side x fwd = -tangent), so a quad a[r] ->
+    # b[r] -> b[r2] -> a[r2] looks out of the tube (Roblox draws one side only: the other order shows the far inside)
     for k in range(n - 1):
         a, b = rings[k], rings[k + 1]
         for r in range(ring):
             r2 = (r + 1) % ring
-            m.face(a[r], a[r2], b[r2], b[r])
+            m.face(a[r], b[r], b[r2], a[r2])
     if cap0:
         c = m.add(path[0])
         for r in range(ring):
-            m.face(rings[0][(r + 1) % ring], rings[0][r], c)
+            m.face(rings[0][r], rings[0][(r + 1) % ring], c)
     if cap1:
         c = m.add(path[-1])
         for r in range(ring):
-            m.face(rings[-1][r], rings[-1][(r + 1) % ring], c)
+            m.face(rings[-1][(r + 1) % ring], rings[-1][r], c)
     return m
 
 
