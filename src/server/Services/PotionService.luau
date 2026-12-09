@@ -54,7 +54,7 @@ local function now(): number
 end
 
 -- Drinks the potion stack at `index`. Returns (ok, errorKey?).
-local function drink(player: Player, index: number): (boolean, string?)
+local function drink(player: Player, index: number): (boolean, string?, { [string]: any }?)
 	local item = InventoryService.Get(player, index)
 	local def = item and Items.get(item.id)
 	local use = def and def.use
@@ -71,7 +71,8 @@ local function drink(player: Player, index: number): (boolean, string?)
 	end
 	-- S87 (balance plan D3): Great potions from 45, Mighty from 70 (old stacks too: the definition decides)
 	if not Potions.canDrink(def, character.level) then
-		return false, "potion.error.level"
+		-- owner 2026-12-09: the refusal names the level needed and the player's own
+		return false, "potion.error.level", { level = Potions.requiredLevel(def), have = character.level }
 	end
 	for _, guard in guards do
 		local refused = guard(player, def :: Items.ItemDef)
@@ -142,7 +143,7 @@ local function drinkFull(player: Player, index: number): (boolean, string?)
 end
 
 -- Hotkey / bar button: drinks the potion assigned to `kind`.
-local function usePotion(player: Player, kind: string): (boolean, string?)
+local function usePotion(player: Player, kind: string): (boolean, string?, { [string]: any }?)
 	if not KINDS[kind] then
 		return false, "error.badRequest"
 	end
@@ -165,7 +166,7 @@ end
 -- S134d (Auto Potions): drinks the potion of the bar slot `kind` exactly like the key ("res" = the class resource,
 -- Data/Classes.resource). The Elixir of Wholeness in a slot is skipped ("potion.none"): it is the limited premium
 -- elixir of S122, never drunk by the service.
-function PotionService.DrinkKind(player: Player, kind: string): (boolean, string?)
+function PotionService.DrinkKind(player: Player, kind: string): (boolean, string?, { [string]: any }?)
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
 		return false, "error.wrongPhase"

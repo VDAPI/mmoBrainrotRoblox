@@ -148,6 +148,10 @@ local function Equipment(scope: Scope, props: Props): Instance
 			if state == "ok" then
 				return ""
 			elseif state == "bad" and reason then
+				if reason == "level" then
+					-- owner 2026-12-09: the hint names the level needed and the player's own
+					return Text.get(use, "equip.hint.level", { level = required or 0, have = use(level) or 1 })
+				end
 				local key, args = EquipFit.messageKey(reason, required)
 				return Text.get(use, key, args)
 			end

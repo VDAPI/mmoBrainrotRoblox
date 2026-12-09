@@ -169,14 +169,20 @@ local function changed(player: Player, slots: { string })
 	end
 end
 
-local function canUse(char: Types.CharacterData, def: Items.ItemDef, item: ItemInstance): (boolean, string?)
-	if char.level < ItemRoll.requiredLevel(item) then
-		return false, "equip.error.level"
+-- Owner 2026-12-09: the level refusal names the level needed and the player's own ({ level, have } for the text).
+local function canUse(
+	char: Types.CharacterData,
+	def: Items.ItemDef,
+	item: ItemInstance
+): (boolean, string?, { [string]: any }?)
+	local required = ItemRoll.requiredLevel(item)
+	if char.level < required then
+		return false, "equip.error.level", { level = required, have = char.level }
 	end
 	if def.classes and not table.find(def.classes, char.class) then
-		return false, "equip.error.class"
+		return false, "equip.error.class", nil
 	end
-	return true, nil
+	return true, nil, nil
 end
 
 local function resolveSlot(char: Types.CharacterData, def: Items.ItemDef, requested: string?): string?
@@ -201,7 +207,11 @@ local function resolveSlot(char: Types.CharacterData, def: Items.ItemDef, reques
 	return group
 end
 
-function EquipmentService.Equip(player: Player, index: number, requested: string?): (boolean, string?)
+function EquipmentService.Equip(
+	player: Player,
+	index: number,
+	requested: string?
+): (boolean, string?, { [string]: any }?)
 	if InventoryService.IsTradeLocked(player) then
 		return false, "trade.error.locked"
 	end
@@ -218,9 +228,9 @@ function EquipmentService.Equip(player: Player, index: number, requested: string
 	if not def or not def.slot then
 		return false, "equip.error.slot"
 	end
-	local ok, err = canUse(char, def, item)
+	local ok, err, errArgs = canUse(char, def, item)
 	if not ok then
-		return false, err
+		return false, err, errArgs
 	end
 	local slot = resolveSlot(char, def, requested)
 	if not slot then

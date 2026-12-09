@@ -52,9 +52,10 @@ function EquipFit.check(item: Types.ItemInstance, slotId: string, char: Characte
 end
 
 -- Locale key (and args) of the message for a failed check.
-function EquipFit.messageKey(reason: string, required: number?): (string, { [string]: any }?)
+-- Owner 2026-12-09: the level message names the level needed and the player's own (`have`).
+function EquipFit.messageKey(reason: string, required: number?, have: number?): (string, { [string]: any }?)
 	if reason == "level" then
-		return "equip.hint.level", { level = required or 0 }
+		return "equip.error.level", { level = required or 0, have = have or 0 }
 	elseif reason == "class" then
 		return "equip.error.class", nil
 	elseif reason == "twoHanded" then

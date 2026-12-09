@@ -82,10 +82,12 @@ function ItemController.ItemAt(slotId: string): ItemInstance?
 	return nil
 end
 
-local function report(ok: any, err: any)
+-- `args`: the text's values when the server sent them (owner 2026-12-09: the level refusal names the level).
+local function report(ok: any, err: any, args: any)
 	if not ok and not RequestGuard.isSilent(err) then
 		Sounds.play("error")
-		Toast.push(Text.now(if type(err) == "string" then err else "error.internal"), "error")
+		local values = if type(args) == "table" then args else nil
+		Toast.push(Text.now(if type(err) == "string" then err else "error.internal", values), "error")
 	end
 end
 
@@ -114,6 +116,22 @@ function ItemController.Equip(index: number, slot: string?)
 	if slot == nil and def and type(equipment) == "table" then
 		slot = ItemCompare.targetSlot(def, equipment, ItemScore.contextFor(State.Get({ "character" })))
 	end
+	-- Owner 2026-12-09: too low a level (or another class) says so at once, with the level needed and the player's
+	-- own, before the bind question or the server (which checks again).
+	if def and def.slot then
+		local have = State.Get({ "character", "level" }) or 1
+		local fits, reason, required = EquipFit.check(item, slot or def.slot, {
+			level = have,
+			class = State.Get({ "character", "class" }) or "",
+			equipment = nil,
+		})
+		if not fits and (reason == "level" or reason == "class") then
+			local key, args = EquipFit.messageKey(reason, required, have)
+			Sounds.play("error")
+			Toast.push(Text.now(key, args), "error")
+			return
+		end
+	end
 	local ask = State.Get({ "account", "settings", "bindConfirm" }) ~= false and not skipBindQuestion
 	if not ask or not Binding.bindsOnEquip(item, def) then
 		invoke("EquipItem", index, slot)
@@ -133,12 +151,12 @@ function ItemController.Equip(index: number, slot: string?)
 		ConfirmText = Text.now("equip.bind.confirm"),
 		CancelText = Text.now("common.cancel"),
 		OnConfirm = function(): (boolean, string?)
-			local ok, err = Net.Invoke("EquipItem", index, slot)
+			local ok, err, errArgs = Net.Invoke("EquipItem", index, slot)
 			if ok then
 				skipBindQuestion = skipBindQuestion or dontAsk
 				return true, nil
 			end
-			return false, Text.now(err or "error.internal")
+			return false, Text.now(err or "error.internal", if type(errArgs) == "table" then errArgs else nil)
 		end,
 	})
 end
@@ -215,8 +233,8 @@ function ItemController.Use(index: number)
 	if use and use.kind == "fullElixir" then
 		-- S122: the Elixir of Wholeness says why it does not work (toast) and sounds on success
 		task.spawn(function()
-			local ok, err = Net.Invoke("UseItem", index)
-			report(ok, err)
+			local ok, err, errArgs = Net.Invoke("UseItem", index)
+			report(ok, err, errArgs)
 			if ok then
 				Sounds.play("levelUp")
 			end
@@ -287,9 +305,9 @@ end
 
 function ItemController.UsePotion(kind: string)
 	task.spawn(function()
-		local ok, err = Net.Invoke("UsePotion", kind)
+		local ok, err, errArgs = Net.Invoke("UsePotion", kind)
 		if not ok and err ~= "potion.cooldown" then
-			report(ok, err) -- S122: elixir errors (cooldown and blocks too) always show: the player must know why
+			report(ok, err, errArgs) -- S122: elixir errors (cooldown and blocks too) always show: the player must know why
 		elseif ok then
 			local bar = State.Get({ "character", "potionBar" })
 			local id = if type(bar) == "table" then bar[kind] else nil
@@ -334,13 +352,14 @@ end
 
 -- Local check before asking the server (which checks again): a refused drop says why.
 local function fitsSlot(item: ItemInstance, slot: string): boolean
+	local have = State.Get({ "character", "level" }) or 1
 	local ok, reason, required = EquipFit.check(item, slot, {
-		level = State.Get({ "character", "level" }) or 1,
+		level = have,
 		class = State.Get({ "character", "class" }) or "",
 		equipment = State.Get({ "character", "equipment" }),
 	})
 	if not ok and reason then
-		local key, args = EquipFit.messageKey(reason, required)
+		local key, args = EquipFit.messageKey(reason, required, have)
 		Sounds.play("error")
 		Toast.push(Text.now(key, args), "error")
 		return false
