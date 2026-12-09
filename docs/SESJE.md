@@ -16176,3 +16176,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   aureola; `SgKit.disc` z `follow` i `onGround = false`), Wir Ostrzy (`sgwBladeWhirlTornado`: dwa pełne zamachy na
   zasięgu ostrzy), Lodowa Nova w kolorze lodu, Krok Wiatru (smugi wiatru, wir pod stopami), świecący czubek broni
   w Strumieniu Arkanów.
+- Wspólne efekty bez kostek: `Library.shockwave` (pył zamiast odcinków przy teksturze pierścienia), `Library.lingering`
+  (obraz na ziemi), `Library.arrowHead` (grot z dwóch klinów, także strzały „simple” Deszczu Strzał), rzucana pułapka
+  jako dysk; `sghSnareCore` w `trigger` trzech pułapek (bez `impactFlash`; `skillmotion.spec` sprawdza rdzeń pułapki).

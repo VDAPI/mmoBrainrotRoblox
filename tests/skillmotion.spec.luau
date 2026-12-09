@@ -1115,7 +1115,8 @@ describe("Hunter and Mage looks (S115)", function()
 		for _, id in { "frostTrap", "venomSnare", "snarefield" } do
 			local entry = SkillVfx[id]
 			expect({ id, table.find(entry.impact, "snare") ~= nil }).toEqual({ id, true })
-			expect({ id, table.find(entry.trigger or {}, "impactFlash") ~= nil }).toEqual({ id, true })
+			-- (2026-12-09: the core is the traps' own snap, sghSnareCore, not the shared impact flash)
+			expect({ id, table.find(entry.trigger or {}, "sghSnareCore") ~= nil }).toEqual({ id, true })
 		end
 	end)
 

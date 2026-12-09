@@ -66,12 +66,13 @@ local list: { [string]: Spec } = {
 	sghHeartRing = spec("body", "impact", c(2, 0, 0, 1)), -- a ring of gold sparks, rays on the ground
 	sghHeartMotes = spec("trail", "impact", c(2, 0, 0, 0)), -- gold motes rising, red mist
 	-- Frost Trap
+	sghSnareCore = spec("core", "impact", c(2, 0, 1, 0)), -- trigger of every trap: a core and a star at the plate, a light
 	sghFrostArm = spec("trail", "impact", c(2, 0, 0, 1)), -- frost settling, three blinks, a cold ring
-	sghFrostBloom = spec("body", "impact", c(4, 0, 0, 1)), -- trigger: ice crystals blooming, shards flying out
+	sghFrostBloom = spec("body", "impact", c(3, 0, 0, 1)), -- trigger: ice crystals blooming, shards flying out
 	sghFrostMist = spec("trail", "impact", c(2, 0, 0, 0)), -- trigger: cold mist rolling, glints
 	-- Venom Snare
 	sghVenomArm = spec("trail", "impact", c(1, 0, 0, 1)), -- venom welling up over a green glow
-	sghVenomGeyser = spec("body", "impact", c(4, 0, 0, 0)), -- trigger: a geyser of venom, a mist ring
+	sghVenomGeyser = spec("body", "impact", c(3, 0, 0, 0)), -- trigger: a geyser of venom, a mist ring
 	sghVenomPool = spec("trail", "impact", c(1, 0, 0, 1)), -- trigger: a bubbling, swirling pool
 	-- Snarefield
 	sghFieldArm = spec("trail", "impact", c(3, 0, 0, 0)), -- a snare glinting twice as it lands

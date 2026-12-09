@@ -514,7 +514,8 @@ local function ringSurface(at: Vector3, radius: number, color: Color3, seconds: 
 end
 
 -- Shock wave: a ring of segments running outwards over the ground. S112: with the ring texture the textured ring and
--- 10 segments (none on low quality unless `always`: a blow whose area has to read), no disc.
+-- (2026-12-09) dust kicked up instead of the segments (nothing more on low quality unless `always`: a blow whose area
+-- has to read), no disc.
 function Library.shockwave(
 	at: Vector3,
 	radius: number,
@@ -532,7 +533,35 @@ function Library.shockwave(
 		return
 	end
 	local base = ground(at) + Vector3.new(0, 0.25, 0)
-	local count = if (simple or ringed) and not always then 10 else 20
+	-- 2026-12-09 ("nie kwadraty"): with the textured ring the wave kicks dust up along its way instead of neon block
+	-- segments (the segments stay only for a missing texture)
+	local holder = if ringed then textured("dust", CFrame.new(base)) else nil
+	if holder then
+		burstFrom(holder, "dust", DUST_COLOR:Lerp(color, 0.2), if simple then 6 else 12, {
+			simple = simple,
+			area = Vector3.new(radius * 0.9, 0.3, radius * 0.9),
+			spread = 75,
+			speedMin = 2,
+			speedMax = 3 + radius * 0.6,
+			drag = 2.5,
+			sizeSeq = NumberSequence.new({
+				kp(0, math.clamp(radius * 0.18, 0.6, 2.5)),
+				kp(1, math.clamp(radius * 0.4, 1.2, 5)),
+			}),
+			transparency = NumberSequence.new({ kp(0, 0.55), kp(1, 1) }),
+			lifeMin = 0.45,
+			lifeMax = 0.85,
+			accel = Vector3.new(0, -3, 0),
+			rotation = NumberRange.new(0, 360),
+			rotSpeed = NumberRange.new(-40, 40),
+			emission = 0,
+		})
+		return
+	end
+	if ringed then
+		return
+	end
+	local count = if simple and not always then 10 else 20
 	for i = 1, count do
 		local a = (i / count) * math.pi * 2
 		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
@@ -838,21 +867,43 @@ local function arrowPiece(shaft: BasePart, size: Vector3, offset: CFrame, color:
 	piece.Parent = shaft
 end
 
-local function arrowPart(color: Color3, size: number, simple: boolean?): BasePart
-	if simple then
-		return Pool.part("Block", color, Vector3.new(0.14, 0.14, 2.4 * size), Enum.Material.Neon, 0.05)
+-- owner 2026-12-08 ("nie kwadraty"): an arrow's head is a pointed broadhead of two wedges back to back (a wedge's thin
+-- edge points along -Z, the arrow's flight), not a flat neon block
+local function arrowHead(shaft: BasePart, length: number, size: number, color: Color3)
+	local h, l = 0.26 * size, 0.55 * size
+	for _, flip in { 0, math.pi } do
+		local piece = Instance.new("WedgePart")
+		piece.Size = Vector3.new(0.05 * size, h / 2, l)
+		piece.Color = color
+		piece.Material = Enum.Material.Neon
+		piece.CanCollide = false
+		piece.CanQuery = false
+		piece.CanTouch = false
+		piece.CastShadow = false
+		piece.Massless = true
+		piece.Anchored = false
+		piece.CFrame = shaft.CFrame
+			* CFrame.new(0, 0, -length / 2 - l / 2 + 0.05 * size)
+			* CFrame.Angles(0, 0, flip)
+			* CFrame.new(0, h / 4, 0)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = shaft
+		weld.Part1 = piece
+		weld.Parent = piece
+		piece.Parent = shaft
 	end
+end
+
+local function arrowPart(color: Color3, size: number, simple: boolean?): BasePart
 	local length = 2.2 * size
 	local shaft =
 		Pool.part("Block", ARROW_WOOD, Vector3.new(0.09, 0.09, length) * math.max(1, size), Enum.Material.Wood, 0)
 	local head = color:Lerp(Color3.new(1, 1, 1), 0.25)
-	arrowPiece(
-		shaft,
-		Vector3.new(0.22, 0.08, 0.5) * size,
-		CFrame.new(0, 0, -length / 2 - 0.2 * size),
-		head,
-		Enum.Material.Neon
-	)
+	arrowHead(shaft, length, size, head)
+	-- (a far or massed arrow, Arrow Rain's: shaft and head only)
+	if simple then
+		return shaft
+	end
 	for _, roll in { 0, math.pi / 2 } do
 		arrowPiece(
 			shaft,
@@ -911,11 +962,12 @@ local function projectilePart(shape: Shape, color: Color3, size: number, simple:
 		edge.Parent = die
 		return die
 	elseif shape == "snare" then
-		-- S115: a thrown snare (a flat dark net with the trap's colour), turning in flight
+		-- S115: a thrown snare (the trap's dark round plate with its colour), turning in flight (2026-12-09: round,
+		-- as the plate it lands as, not a square)
 		return Pool.part(
-			"Block",
+			"Cylinder",
 			color:Lerp(Color3.fromHex("#2A2420"), 0.5),
-			Vector3.new(1.1, 0.12, 1.1) * size,
+			Vector3.new(0.14, 1.2, 1.2) * size,
 			Enum.Material.Metal,
 			0
 		)
@@ -2665,6 +2717,29 @@ function Library.lingering(at: Vector3, radius: number, kind: string, color: Col
 		0.6
 	)
 	disc.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.rad(90))
+	-- 2026-12-09 ("nie kwadraty"): the zone is a ground image (a frost star, a glowing rim of embers, a slowly turning
+	-- toxic swirl) and the plain disc an invisible carrier of its particles and light; the disc shows only without the
+	-- texture
+	local imageKey = if kind == "frost" then "hitStar" elseif kind == "burn" then "ring" else "swirl"
+	local frame = CFrame.new(base + Vector3.new(0, SURFACE_LIFT, 0))
+		* CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+	local holder, image = surfaceAt(imageKey, frame, radius * 2, tint)
+	if holder and image then
+		disc.Transparency = 1
+		tween(image, 0.25, { ImageTransparency = if kind == "burn" then 0.2 else 0.35 })
+		if kind ~= "frost" and kind ~= "burn" then
+			tween(
+				holder,
+				seconds + 0.4,
+				{ CFrame = frame * CFrame.Angles(0, math.pi * 0.6, 0) },
+				Enum.EasingStyle.Linear
+			)
+		end
+		Clock.after(seconds, function()
+			tween(image, 0.4, { ImageTransparency = 1 })
+		end)
+		Pool.holderLater(holder, seconds + 0.45)
+	end
 	if not simple then
 		local e = Instance.new("ParticleEmitter")
 		e.Color = ColorSequence.new(tint)

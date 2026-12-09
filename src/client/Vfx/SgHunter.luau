@@ -1264,6 +1264,19 @@ local function blinks(at: Vector3, key: string, color: Color3, size: number, sim
 	end
 end
 
+-- The snap of any trap springing (2026-12-09, instead of the shared impact flash): a core and a star in the trap's
+-- colour at the plate, a short light.
+pieces.sghSnareCore = function(ctx: Ctx)
+	local at = trapAt(ctx)
+	if not at then
+		return
+	end
+	local p = at + Vector3.new(0, 0.9, 0)
+	SgKit.core(p, ctx.color:Lerp(WHITE, 0.2), 3, 0.22, ctx.simple)
+	star(p, "hitStar", WHITE:Lerp(ctx.color, 0.35), 2.6, 0.12, ctx.simple)
+	light(ctx, p, ctx.color, 12, 3, 0.2)
+end
+
 pieces.sghFrostArm = function(ctx: Ctx)
 	local at = trapAt(ctx)
 	if not at then
@@ -1308,7 +1321,6 @@ pieces.sghFrostBloom = function(ctx: Ctx)
 		spread = 8,
 		simple = ctx.simple,
 	})
-	SgKit.core(at + Vector3.new(0, 1, 0), ctx.color, 3, 0.25, ctx.simple)
 	SgKit.disc(at, "ring", r, ctx.color:Lerp(WHITE, 0.3), { seconds = 0.6, from = 0.15, grow = 0.4, alpha = 0.1 })
 end
 
@@ -1381,7 +1393,6 @@ pieces.sghVenomGeyser = function(ctx: Ctx)
 		spread = 6,
 		simple = ctx.simple,
 	})
-	SgKit.core(at + Vector3.new(0, 1.2, 0), ctx.color, 2.8, 0.25, ctx.simple)
 end
 
 pieces.sghVenomPool = function(ctx: Ctx)
