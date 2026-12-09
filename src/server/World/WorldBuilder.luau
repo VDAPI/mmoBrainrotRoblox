@@ -15,6 +15,7 @@
 -- GatherService places that map's nodes on it.
 
 local HttpService = game:GetService("HttpService")
+local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -204,6 +205,18 @@ local function removeBaseplate()
 	end
 end
 
+-- 2026-12-09 (owner: floating on invisible things in the city): work folders left in Workspace by imports (named
+-- "_...", e.g. _StareImporty: old outfit sources whose invisible RootParts collide over the city's centre) go to
+-- ServerStorage at start, so nothing the game does not build stands in the world.
+local function stashWorkFolders()
+	for _, child in Workspace:GetChildren() do
+		if child:IsA("Folder") and string.sub(child.Name, 1, 1) == "_" then
+			log:warn("moved %s from Workspace to ServerStorage: an import work folder", child.Name)
+			child.Parent = ServerStorage
+		end
+	end
+end
+
 -- Pacer of a build: yields a frame once `slice` seconds (default SLICE) of work passed since the last pause.
 local function pacer(slice: number?): () -> ()
 	local limit = slice or SLICE
@@ -236,6 +249,7 @@ end
 function WorldBuilder.build(mode: string?): Folder
 	local serverMode = mode or "world"
 	removeBaseplate()
+	stashWorkFolders()
 	local existing = Workspace:FindFirstChild("World")
 	if existing then
 		existing:Destroy()
@@ -306,6 +320,42 @@ function WorldBuilder.buildLate()
 		end
 	end
 	table.clear(WorldBuilder.late)
+	WorldBuilder.auditInvisible(root)
+end
+
+-- 2026-12-09 (owner: floating on invisible things): the invisible parts that collide, by name, except the intended
+-- ones (map edge walls, a portal's unseen pillars, a sign's post and board, a kit model's kept hidden pieces,
+-- Logic/KitCollision). Run once every map stands; a warning in the Output names what to look at.
+local INTENDED_INVISIBLE: { [string]: boolean } =
+	{ Boundary = true, Pillar = true, Lintel = true, Post = true, Board = true }
+
+function WorldBuilder.auditInvisible(root: Instance): { [string]: number }
+	local found: { [string]: number } = {}
+	local seen = 0
+	for _, d in root:GetDescendants() do
+		seen += 1
+		if seen % 5000 == 0 then
+			task.wait()
+		end
+		if
+			d:IsA("BasePart")
+			and d.CanCollide
+			and d.Transparency >= 0.95
+			and not INTENDED_INVISIBLE[d.Name]
+			and d:GetAttribute("KitHidden") ~= true
+		then
+			found[d.Name] = (found[d.Name] or 0) + 1
+		end
+	end
+	local names = {}
+	for name, n in found do
+		table.insert(names, `{name} x{n}`)
+	end
+	if #names > 0 then
+		table.sort(names)
+		log:warn("invisible parts that collide (players can stand on them): %s", table.concat(names, ", "))
+	end
+	return found
 end
 
 -- Rebuilds one map in place (admin). Gathering nodes and NPCs are owned by their services and stay.

@@ -1,0 +1,69 @@
+--!strict
+-- 2026-12-09 (owner: "I float in some places on invisible things"): who collides when a kit model replaces a
+-- Blueprint slot (Util/BlueprintBuild, Util/KitAssets). Before, the slot's colliding shell pieces always stayed as
+-- invisible collision. A city house's model is fitted to the lot's depth and shares one model across floor counts,
+-- so the generator's 3-floor house (its roof, walls, chimney) stood invisible over a lower model: players walked and
+-- stood in the air above the roofs.
+--   * "model" slots (Data/Kit.MODEL_COLLISION: whole houses): the model's own parts collide, the hidden pieces are
+--     not built (the model is the only thing a player can stand on).
+--   * every other slot keeps its hidden shell pieces (a tree's trunk, not its crown; a wall's walkway), but only those
+--     inside the placed model's box: a hidden piece over the model's top or beside it loses its collision.
+-- Pure (no Roblox API): boxes are axis-aligned world boxes { min = {x, y, z}, max = {x, y, z} }.
+
+local Kit = require("../Data/Kit")
+
+local KitCollision = {}
+
+export type Box = { min: { number }, max: { number } }
+
+-- How far (studs) a hidden piece may reach past the model's box and still collide: a roof's eaves, a trunk's foot.
+KitCollision.SLACK = 1
+-- How far a hidden piece's top may rise over the model's top (a merlon's cap on a stretched wall piece).
+KitCollision.TOP_SLACK = 0.5
+
+-- Does the slot `key` collide through its kit model (true) or through its hidden shell pieces (false)?
+function KitCollision.modelCollides(key: string): boolean
+	for _, prefix in Kit.MODEL_COLLISION do
+		if string.sub(key, 1, #prefix) == prefix then
+			return true
+		end
+	end
+	return false
+end
+
+-- Does a hidden shell piece with the world box `piece` keep its collision under a placed model with the world box
+-- `model`? Its top must stay under the model's top and its centre within the model's footprint (both with slack).
+function KitCollision.keepPiece(piece: Box, model: Box): boolean
+	if piece.max[2] > model.max[2] + KitCollision.TOP_SLACK then
+		return false
+	end
+	local s = KitCollision.SLACK
+	for _, axis in { 1, 3 } do
+		local mid = (piece.min[axis] + piece.max[axis]) / 2
+		if mid < model.min[axis] - s or mid > model.max[axis] + s then
+			return false
+		end
+		-- a piece hanging far past the side (a long beam) stands where nothing is drawn
+		if piece.min[axis] < model.min[axis] - 4 * s or piece.max[axis] > model.max[axis] + 4 * s then
+			return false
+		end
+	end
+	return true
+end
+
+-- The axis-aligned world box of a box of half sizes `half` turned by the 3x3 rotation `r` (row-major, as
+-- CFrame:GetComponents gives it) around `centre`.
+function KitCollision.aabb(centre: { number }, r: { number }, half: { number }): Box
+	local ext = {}
+	for row = 0, 2 do
+		ext[row + 1] = math.abs(r[row * 3 + 1]) * half[1]
+			+ math.abs(r[row * 3 + 2]) * half[2]
+			+ math.abs(r[row * 3 + 3]) * half[3]
+	end
+	return {
+		min = { centre[1] - ext[1], centre[2] - ext[2], centre[3] - ext[3] },
+		max = { centre[1] + ext[1], centre[2] + ext[2], centre[3] + ext[3] },
+	}
+end
+
+return KitCollision

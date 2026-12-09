@@ -16524,3 +16524,11 @@ Zgłoszenia właściciela z gry na żywo.
   nie wysyła `QuestTalk`. `NpcMarks.all(quests, level, class?)`: złote „?” przy NPC z krokiem.
 - Teksty pl/en: `quest.talk.*`, własne odpowiedzi 24 kroków fabuły (`quest.<id>.ask<i>`, `.wrong<i>`, `.reply`) i
   `side_wagon`. Testy: `tests/questtalk.spec.luau`, `tests/sidequests.spec.luau` (znaki).
+## 2026-12-09: niewidzialne przeszkody (lewitowanie nad domami) i czerwone bloki horyzontu
+
+- `Logic/KitCollision` (`modelCollides`, `keepPiece`, `aabb`), `Util/BlueprintBuild.fitCollision` (model domu koliduje,
+  ukryte kawałki innych slotów poza obrysem modelu bez kolizji, atrybut `KitHidden`), `Data/Kit.MODEL_COLLISION`.
+- `World/WorldBuilder`: `stashWorkFolders` (foldery „_…”, np. `_StareImporty` z niewidzialnymi RootPart nad centrum
+  miasta, do ServerStorage), `auditInvisible` po zbudowaniu wszystkich map (ostrzeżenie w Output z nazwami).
+- `Logic/HorizonGen`: skały („rocks”) to turnia + niższe ramię + piarg z klinów zamiast pudeł.
+- Test: `tests/kitcollision.spec.luau`.

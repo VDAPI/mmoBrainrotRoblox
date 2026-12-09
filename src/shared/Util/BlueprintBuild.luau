@@ -10,7 +10,10 @@
 
 local CollectionService = game:GetService("CollectionService")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local KitAssets = require(script.Parent.KitAssets)
+local KitCollision = require(ReplicatedStorage.Shared.Logic.KitCollision)
 
 local BlueprintBuild = {}
 
@@ -98,11 +101,46 @@ local function makePart(piece: any): BasePart
 	return part
 end
 
+local function worldBox(cf: CFrame, size: Vector3): KitCollision.Box
+	local _, _, _, r00, r01, r02, r10, r11, r12, r20, r21, r22 = cf:GetComponents()
+	local p = cf.Position
+	return KitCollision.aabb(
+		{ p.X, p.Y, p.Z },
+		{ r00, r01, r02, r10, r11, r12, r20, r21, r22 },
+		{ size.X / 2, size.Y / 2, size.Z / 2 }
+	)
+end
+
+-- 2026-12-09 (owner: floating on invisible things; Logic/KitCollision): a placed kit model either collides by itself
+-- (`solid`: every part but its stone skirt, the slot's hidden pieces were never built) or leaves collision to the
+-- slot's hidden shell pieces `hidden`, of which only those inside the model's box keep it.
+function BlueprintBuild.fitCollision(model: Model, solid: boolean, hidden: { BasePart }?)
+	if solid then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Name ~= "Skirt" then
+				d.CanCollide = true
+			end
+		end
+		return
+	end
+	if not hidden then
+		return
+	end
+	local cf, size = model:GetBoundingBox()
+	local box = worldBox(cf, size)
+	for _, part in hidden do
+		if not KitCollision.keepPiece(worldBox(part.CFrame, part.Size), box) then
+			part.CanCollide = false
+		end
+	end
+end
+
 -- Builds the pieces of `build` whose LOD is enabled in `lods` into a new Model named after the Build, parented to
 -- `parent`. Lights come with the "detail" level, except portal lights, which come with "shell". Returns the model
 -- (nil when nothing matched), the number of parts and the parts with a behaviour tag, grouped by tag.
 -- W02: with a `kit` resolver (Util/KitAssets.resolver), every kit slot of the Blueprint that has a model gets that
--- model on the slot's level instead of its pieces; the slot's colliding shell pieces stay as invisible collision.
+-- model on the slot's level instead of its pieces; the slot's colliding shell pieces stay as invisible collision
+-- inside the model's box (2026-12-09), or the model collides by itself (Logic/KitCollision, whole houses).
 -- W29: `drop(slot, foot)` (foot = the slot's world position) true leaves a kit slot out entirely (its model and its
 -- pieces): the client thins its filler trees and undergrowth at a low graphics level (Logic/GraphicsLevel.keepSlot).
 function BlueprintBuild.build(
@@ -130,6 +168,10 @@ function BlueprintBuild.build(
 			end
 		end
 	end
+	-- 2026-12-09 (Logic/KitCollision): the placed slots whose model collides by itself (no hidden pieces) and the
+	-- hidden colliding pieces of the others, checked against their model's box once it stands
+	local solidModel: { [number]: boolean } = {}
+	local hiddenSolid: { [number]: { BasePart } } = {}
 	if kit and slots then
 		for i, slot in slots do
 			if dropped[i] then
@@ -138,6 +180,7 @@ function BlueprintBuild.build(
 			local placement = kit(slot, base)
 			if placement then
 				placed[i] = placement
+				solidModel[i] = KitCollision.modelCollides(slot.key)
 			end
 		end
 	end
@@ -166,6 +209,9 @@ function BlueprintBuild.build(
 		if hidden and not (piece.col and piece.lod == "shell") and not anchor then
 			continue -- W02: drawn by the kit model
 		end
+		if hidden and not anchor and solidModel[piece.k] then
+			continue -- 2026-12-09: the model collides by itself
+		end
 		local part = makePart(piece)
 		local p, r = piece.p, piece.r
 		part.CFrame = base * CFrame.new(p[1], p[2], p[3], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9])
@@ -183,6 +229,17 @@ function BlueprintBuild.build(
 		part.CastShadow = t < 0.5 and math.max(size[1], size[2], size[3]) >= 2
 		if hidden then
 			part.CanQuery = false -- W02: the kit model's collision, never clicked
+			if solidModel[piece.k] then
+				part.CanCollide = false -- an effect anchor only
+			elseif part.CanCollide then
+				part:SetAttribute("KitHidden", true)
+				local list = hiddenSolid[piece.k]
+				if not list then
+					list = {}
+					hiddenSolid[piece.k] = list
+				end
+				table.insert(list, part)
+			end
 		end
 		if piece.tag and piece.tag ~= "barrier" then
 			part:SetAttribute("Fx", piece.tag)
@@ -214,6 +271,7 @@ function BlueprintBuild.build(
 		if (lods :: any)[(slots :: any)[i].lod] then
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()
+			BlueprintBuild.fitCollision(placedModel, solidModel[i] == true, hiddenSolid[i])
 			-- 2026-12-08: a prop around a lamp (Blueprint.beginProp over a piece tagged "lamp", the generators'
 			-- lanterns): the model's glowing (Neon) parts take the lamp's colour and its tag, so they glow at night and
 			-- dim by day like the generator's lamp did (TownFxController); the lamp piece stays the invisible anchor.

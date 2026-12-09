@@ -17,7 +17,8 @@
 --     sink:   fraction of the model's height below the slot's foot (rocks sit in the ground),
 --     tint:   colour of the leaves (SurfaceAppearance.Color of the model's "Canopy" / "Leaves" parts; the packs' leaf
 --             textures are colourless), so one model serves several regions.
--- Looks only, no gameplay: the collision of a replaced prop is its old shell pieces.
+-- Looks only, no gameplay: the collision of a replaced prop is its old shell pieces inside the model's box, a whole
+-- house's is its model (Kit.MODEL_COLLISION, Logic/KitCollision).
 
 export type Variant = {
 	model: string,
@@ -126,6 +127,10 @@ local ROCKS = {
 -- screenshots).
 -- 2026-12-08: a bridge model's deck top over its foot (the piles / the abutments under it), as built
 -- (tools/kit/build_props.py)
+-- 2026-12-09: slot keys (prefixes) whose kit model collides by itself, its hidden shell pieces not built
+-- (Logic/KitCollision): a whole house's model differs from the generator's house (one model for every floor count).
+Kit.MODEL_COLLISION = table.freeze({ "house:" }) :: { string }
+
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
 
 Kit.slots = {

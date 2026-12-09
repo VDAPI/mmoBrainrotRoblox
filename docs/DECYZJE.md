@@ -6515,3 +6515,8 @@
 - 2026-12-09: Mistrz Portali w nowym sklepie: grupy „Podróże”, „Lochy”, „Wieczne kamienie” (wieczny kamień to osobna
   karta); ilość z paska, złoto kupuje od razu jak każdy sklep, Smocza Waluta i wieczny kamień pytają z sumą. Zakładka
   sklepu areny chowa wiersz żetonów okna (portfel sklepu je pokazuje), jej strona ma wysokość widoku pod zakładkami.
+- 2026-12-09 (właściciel: „lewituję w niektórych miejscach na niewidzialnych elementach”): model kitu domu (`house:*`,
+  `Data/Kit.MODEL_COLLISION`) koliduje sam, ukryte kawałki domu generatora nie powstają (jeden model służy kilku
+  liczbom pięter, więc niewidzialny dach 3-piętrowego domu wisiał nad modelem). Inne sloty kitu zostawiają ukrytą
+  kolizję tylko w obrysie modelu (`Logic/KitCollision.keepPiece`). Foldery „_…” w Workspace idą na start do
+  ServerStorage. Skały horyzontu to postrzępione turnie z klinów, nie płaskie bloki.

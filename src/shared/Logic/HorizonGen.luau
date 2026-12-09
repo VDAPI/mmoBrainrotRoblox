@@ -123,20 +123,22 @@ local function arcPieces(out: { Piece }, def: Horizons.Horizon, arc: Horizons.Ar
 				tent(out, deg + arc.step * 0.5, d2, y0, h * 0.45, h * 1.15, h * 0.45, arc.color)
 			end
 		elseif arc.kind == "rocks" then
-			local x, z = HorizonGen.at(deg, dist)
-			table.insert(out, {
-				shape = "block",
-				x = x,
-				y = y0 + h / 2 - 6,
-				z = z,
-				sx = h * lerp(0.5, 0.9, t),
-				sy = h,
-				sz = h * lerp(0.4, 0.7, rng:next()),
-				yaw = facing(deg) + lerp(-25, 25, rng:next()),
-				tilt = lerp(-6, 6, rng:next()),
-				color = color,
-			})
-			-- a scree slope at the foot
+			-- 2026-12-09 (owner's screenshot: flat pink boxes on the horizon): a crag of pointed rock, not a box. A main
+			-- spire, a lower shoulder leaning off it and a scree slope at the foot, so the skyline is jagged.
+			local w = h * lerp(0.7, 1.05, t)
+			tent(out, deg, dist, y0 - 6, w, h, w * lerp(0.8, 1.1, rng:next()), color)
+			local side = if rng:next() < 0.5 then -1 else 1
+			local h2 = h * lerp(0.45, 0.7, rng:next())
+			tent(
+				out,
+				deg + side * arc.step * 0.35,
+				dist + lerp(-20, 20, rng:next()),
+				y0 - 6,
+				h2 * 1.1,
+				h2,
+				h2 * 1.2,
+				arc.color2
+			)
 			tent(out, deg + arc.step * 0.4, dist - h * 0.2, y0 - 4, h * 1.1, h * 0.35, h * 0.6, arc.color2)
 		elseif arc.kind == "walls" then
 			-- a stretch of town wall across the line of sight, a tower every third step (Vaelthorn behind the gate)
