@@ -1916,12 +1916,24 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			return
 		end
 		local color = colorOf(skill, entry, nil)
+		local key = if entry and entry.tex then entry.tex.beam else nil
 		for i = 1, 3 do
 			Clock.after((i - 1) * 0.5 + hit, function()
 				local base = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if base then
 					local point = base.Position + base.CFrame.LookVector * 10
-					Library.beam(weaponTip(model), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
+					if entry and entry.sg and key then
+						-- (2026-12-09: a signed beam's own texture, a sprite in the skills window)
+						SgKit.beam(
+							weaponTip(model),
+							point,
+							key,
+							color,
+							{ width = 0.9 + 0.25 * (i - 1), seconds = 0.55 }
+						)
+					else
+						Library.beam(weaponTip(model), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
+					end
 				end
 			end)
 		end
@@ -1949,6 +1961,8 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			data.t = aim
 		elseif skill.type == "target" or skill.type == "debuff" then
 			data.t = aim
+			-- without a target (skills window) the blow lands where the target would stand, not on the caster
+			data.p = if aim then nil else front
 		elseif skill.type == "chain" then
 			local entry = SkillVfx[skill.id]
 			local color = colorOf(skill, entry, nil)
