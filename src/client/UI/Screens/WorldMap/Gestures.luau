@@ -53,19 +53,26 @@ function Gestures.new(scope: Scope, props: Props): Api
 	local pressPosition = Vector2.zero
 	local lastTap = { at = -math.huge, position = Vector2.zero }
 
-	-- True when a panel or button drawn above the map view (card, legend, chips, search) is under the point.
-	-- GetGuiObjectsAtPosition lists objects topmost first, so the walk ends at the first map object: whatever
+	-- What lies under a point: "map" (the view or anything inside it: areas, zones, icons, markers),
+	-- "overlay" (a panel or button drawn above the map view: card, legend, chips, search) or "none" (outside the
+	-- map). GetGuiObjectsAtPosition lists objects topmost first, so the walk ends at the first map object: whatever
 	-- follows it is drawn under the map. The wooden window board and its seams lie under the view as siblings of
 	-- the window content, and counting them blocked every drag (2026-12-09); the window and frames holding the
 	-- view are skipped too (counting them blocked every drag, 2026-10-10).
-	local function overOverlay(position: Vector2): boolean
+	local function hitTest(position: Vector2): string
 		local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 		if not playerGui then
-			return false
+			return "none"
 		end
+		local corner = view.AbsolutePosition
+		local size = view.AbsoluteSize
+		local inside = position.X >= corner.X
+			and position.Y >= corner.Y
+			and position.X <= corner.X + size.X
+			and position.Y <= corner.Y + size.Y
 		for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
 			if object == view or object:IsDescendantOf(view) then
-				return false
+				return if inside then "map" else "none"
 			end
 			if object.Visible and not view:IsDescendantOf(object) then
 				if
@@ -74,11 +81,15 @@ function Gestures.new(scope: Scope, props: Props): Api
 					or object:IsA("ScrollingFrame")
 					or object.BackgroundTransparency < 0.95
 				then
-					return true
+					return "overlay"
 				end
 			end
 		end
-		return false
+		return "none"
+	end
+
+	local function overOverlay(position: Vector2): boolean
+		return hitTest(position) ~= "map"
 	end
 
 	local function scaleOf(cached: Canvas.Cached): number
@@ -119,7 +130,10 @@ function Gestures.new(scope: Scope, props: Props): Api
 
 	table.insert(
 		scope,
-		view.InputBegan:Connect(function(input)
+		-- Presses are read from UserInputService, not view.InputBegan: areas, EXP zones and icons are buttons inside
+		-- the view and a button sinks the press, so a drag that started over a zone never reached the view (owner
+		-- 2026-12-09). Taps on them still work: their Activated calls buttonTap, which ignores a press that moved.
+		UserInputService.InputBegan:Connect(function(input)
 			if
 				input.UserInputType ~= Enum.UserInputType.MouseButton1
 				and input.UserInputType ~= Enum.UserInputType.Touch
@@ -127,7 +141,7 @@ function Gestures.new(scope: Scope, props: Props): Api
 				return
 			end
 			local position = Vector2.new(input.Position.X, input.Position.Y)
-			if overOverlay(position) then
+			if hitTest(position) ~= "map" then
 				return
 			end
 			dragging = true
@@ -153,8 +167,11 @@ function Gestures.new(scope: Scope, props: Props): Api
 	)
 	table.insert(
 		scope,
-		view.InputChanged:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseWheel then
+		UserInputService.InputChanged:Connect(function(input)
+			if
+				input.UserInputType == Enum.UserInputType.MouseWheel
+				and hitTest(Vector2.new(input.Position.X, input.Position.Y)) == "map"
+			then
 				props.Zoom(if input.Position.Z > 0 then 1 else -1)
 			end
 		end)
