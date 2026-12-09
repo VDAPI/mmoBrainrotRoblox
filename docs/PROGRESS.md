@@ -61,7 +61,8 @@
   (`Logic/LootShapes`). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
   Boru, Pustkowi i Szczytów (obejrzane w Studio Play: Łąki i Szczyty, okno M i minimapa, pierwszy obraz po ~9 s);
-  niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki nadal pokazuje te mapy jako kwadraty.
+  niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki (2026-12-09) kładzie tę samą rzeźbę pod mapy
+  krain (`<mapa>-relief.webp`, `npm run data`).
 - **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
   `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
   czasu brody i ozdoby rysują się po staremu z części. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt

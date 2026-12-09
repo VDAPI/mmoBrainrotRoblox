@@ -16233,3 +16233,17 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Dziewiąta runda w Studio: brak smug Kroku Wiatru / Leczenia / Wiru to niska jakość grafiki konta przeglądu
   (`SgKit.ribbon` przy `simple` i `SgKit.low()` nie rysował smugi) → `trailOn(…, lite)` (sam rdzeń na niskiej),
   `SgKit.amount` bez podwójnego cięcia. Plik: `Vfx/SgKit`.
+
+## Wiki: mapy krain po przebudowie (2026-12-09)
+- Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały
+  kwadrat ±800), więc wiki nie wdrażała się. Testy biorą teraz wymiary z danych mapy (`getMapInfo`), przycięcie przy
+  brzegu sprawdza prawdziwy róg mapy.
+- Mapy krain jak mapa świata w grze: `tools/wikirelief.luau` (surowe RGBA z `Logic/MapRelief`) + `wiki/scripts/map-relief.mjs`
+  (sharp, WebP q78, 62–88 KB) w `npm run data`; `tools/WikiMaps` kładzie obraz w warstwie `bg` (`m-relief`), pod nim góry
+  za brzegiem (`m-rim`, dla pliku bez obrazu), nad nim las z kryciem 0,4, drogi, szkic bez kształtów lądu
+  (`Places.sketchLand` / `isLand` z `LAND` w `UI/MapSketch.luau`) i linia brzegu `layer-edge`; bez jezior i strumieni
+  z danych. Karta mapy na `/mapa/` pokazuje rzeźbę jako miniaturę (`MDMap.relief`, `mapsvg.reliefOf`).
+- Pliki: `tools/wikirelief.luau`, `tools/WikiMaps/init.luau`, `tools/WikiMaps/Svg.luau`, `tools/WikiData/Places.luau`,
+  `tests/wikimap.spec.luau`, `wiki/scripts/map-relief.mjs`, `wiki/scripts/data.mjs`, `wiki/src/lib/mapsvg.ts`,
+  `wiki/src/lib/mapsvg.test.ts`, `wiki/src/lib/mapdata.ts`, `wiki/src/lib/mapdata.types.ts`,
+  `wiki/src/islands/WorldMap.svelte`, `wiki/public/img/maps/*`, `docs/WIKI.md`, `docs/PROGRESS.md`.

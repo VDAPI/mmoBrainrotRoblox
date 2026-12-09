@@ -5,6 +5,7 @@ import { artFor } from "./art";
 import { load } from "./data";
 import { name, t } from "./i18n";
 import type { MapData, MapRank } from "./mapdata.types";
+import { loadMapSvg, reliefOf } from "./mapsvg";
 import { searchHref, sectionHref } from "./sections";
 import { allQuests, bossOfCave, caves, mapDescription, mapList, maps, monstersOn, npcs, placeHref, areas } from "./world";
 
@@ -42,6 +43,7 @@ export function mapData(lang: Lang): MapData {
       route: m.route ?? [],
       mons: monstersOn(m.id).map((x): [string, MapRank, number, number] => [x.monster.id, x.rank, x.levelMin, x.levelMax]),
       svg: withSvg.has(m.id),
+      relief: m.kind === "region" && withSvg.has(m.id) ? (reliefOf(loadMapSvg(m.id)) ?? undefined) : undefined,
     };
   }
   for (const a of areas()) {

@@ -186,6 +186,50 @@ T.describe("wikimap: files", function()
 	end)
 end)
 
+T.describe("wikimap: reshaped regions (2026-12-09)", function()
+	T.it("lay every region on its relief picture with the land's free edge over it", function()
+		local relief = WikiMap.reliefMaps()
+		T.expect(#relief).toBe(4)
+		for _, id in relief do
+			local text = files[id]
+			local map = Maps.get(id) :: any
+			local image = `<image class="m-relief" href="{WikiMap.reliefUrl(id)}" x="{-map.size.x / 2}" y="{-map.size.z / 2}"`
+				.. ` width="{map.size.x}" height="{map.size.z}" preserveAspectRatio="none"/>`
+			if not string.find(text, image, 1, true) then
+				error(`{id}: no relief picture over the map's square`)
+			end
+			T.expect(string.find(text, '<g id="layer-edge"><path class="m-edge" d="M', 1, true) ~= nil).toBe(true)
+			-- the mountains past the edge for a file seen without its picture (the map card's thumbnail)
+			T.expect(string.find(text, '<path class="m-rim" d="M', 1, true) ~= nil).toBe(true)
+			-- the lakes and brooks are in the picture as the terrain has them: no circles from the data over it
+			T.expect(string.find(text, 'class="m-water"', 1, true)).toBeNil()
+			T.expect(string.find(text, 'class="m-stream"', 1, true)).toBeNil()
+		end
+	end)
+
+	T.it("draw over a relief only the sketch shapes that are not the land itself (UI/MapSketch LAND)", function()
+		local warnings = {}
+		local land = Places.sketchLand(readText("src/client/UI/MapSketch.luau"), warnings) :: { [string]: boolean }
+		T.expect(land ~= nil).toBe(true)
+		T.expect(#warnings).toBe(0)
+		for _, kind in { "water", "ravineWall", "cliff", "glacier", "dune" } do
+			T.expect(Places.isLand(land, kind)).toBe(true)
+		end
+		for _, kind in { "building", "wall", "bridge", "forest", "field" } do
+			T.expect(Places.isLand(land, kind)).toBe(false)
+		end
+		T.expect(Places.isLand(land, "ground:Sand")).toBe(true)
+		for _, id in WikiMap.reliefMaps() do
+			for kind in land do
+				local token = string.lower((string.gsub(string.gsub(kind, "[:_]", "-"), "(%l)(%u)", "%1-%2")))
+				if string.find(files[id], `m-s-{token}"`, 1, true) then
+					error(`{id}: draws {kind} over its relief picture`)
+				end
+			end
+		end
+	end)
+end)
+
 T.describe("wikimap: ids the wiki links to", function()
 	T.it("every area, portal, cave mouth and NPC of a map has its element", function()
 		for mapId, data in Areas.byMap do

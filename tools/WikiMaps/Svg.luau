@@ -187,6 +187,7 @@ function Svg.style(k: number): string
 		".m-water{fill:var(--vw-map-water,#3A6FA8)}",
 		".m-stream{fill:none;stroke:var(--vw-map-water,#3A6FA8);stroke-linecap:round;stroke-linejoin:round}",
 		".m-road{fill:none;stroke:var(--vw-map-path,#9A8A68);stroke-linecap:round;stroke-linejoin:round;opacity:.85}",
+		".m-edge{fill:none;stroke:#101216;stroke-opacity:.7;stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}",
 		".m-floor{fill:var(--vw-map-floor,#5A5650)}",
 		".m-corr{fill:none;stroke:var(--vw-map-floor,#5A5650);stroke-linecap:round}",
 		".m-area{fill:var(--vw-map-area,rgba(240,236,226,.07));stroke:var(--vw-map-area-line,rgba(240,236,226,.5));stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-dasharray:6 4}",

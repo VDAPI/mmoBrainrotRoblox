@@ -321,4 +321,25 @@ function Places.sketchColors(text: string?, warnings: { string }): { { name: str
 	return out
 end
 
+-- 2026-12-09: the sketch kinds that are shapes of the land itself (LAND of UI/MapSketch.luau, plus every
+-- "ground:<Material>"): over a relief picture the game's map draws only the rest (MapSketch.overRelief), and so do the
+-- wiki's region maps. Nil without the text or the table (the maps then draw every shape, as before the reliefs).
+function Places.sketchLand(text: string?, warnings: { string }): { [string]: boolean }?
+	local land = if text then string.match(text, "local LAND[^=]*=%s*(%b{})") else nil
+	if not land then
+		table.insert(warnings, "MapSketch.luau: LAND not found, region maps draw every sketch shape over the relief")
+		return nil
+	end
+	local out: { [string]: boolean } = {}
+	for name in string.gmatch(land, '%[?"?([%w_:]+)"?%]?%s*=%s*true') do
+		out[name] = true
+	end
+	return out
+end
+
+-- Whether a sketch shape of kind `kind` is a shape of the land (see sketchLand).
+function Places.isLand(land: { [string]: boolean }, kind: string): boolean
+	return land[kind] == true or string.sub(kind, 1, 7) == "ground:"
+end
+
 return Places

@@ -79,6 +79,8 @@ tools/
                           nazwa inna niż wikidump, bo na Windows Lune myli plik z folderem tej samej nazwy)
   wikimap.luau            SVG map z danych; logika w tools/WikiMaps/*.luau (nie WikiMap: ta sama kolizja nazw
                           z plikiem na Windows co przy WikiData)
+  wikirelief.luau         2026-12-09: rzeźba lądu krain (Logic/MapRelief) jako surowe RGBA; WebP robi
+                          wiki/scripts/map-relief.mjs (krok `npm run data`)
   WikiLooks.luau          wyglądy potworów, bossów i petów do renderów (lookdump.luau --wiki; nie LookDump:
                           na Windows ta sama nazwa co lookdump.luau)
   wiki-renders/           rendery potworów, bossów i petów (Python + numpy + Pillow; tylko lokalnie)
@@ -739,6 +741,14 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
 - **S37** Kolory map: surowe kolory gry jako `--vw-map-*` w `tokens.data.css`; SVG nakłada na grunt jedną warstwę
   `.m-shade` (kolor i krycie z `map.css`: ciemny UI 0,46, jasny 0,18) zamiast przeliczać każdy kolor. SVG mają własny
   `<style>` z wartościami zapasowymi, więc plik otwarty samodzielnie wygląda dobrze.
+- **2026-12-09** Krainy po przebudowie (`Logic/MapRim`: wolny brzeg lądu, mapy 1952–2016 studów, nie kwadrat 1600) leżą
+  na rzeźbie terenu jak mapa świata w grze: `Logic/MapRelief` 1024 px (`tools/wikirelief.luau` → `scripts/map-relief.mjs`,
+  WebP q78, 60–90 KB) jako `<image class="m-relief" href="/img/maps/<mapa>-relief.webp">` w warstwie `bg`; nad nią tylko
+  kształty szkicu, które nie są samym lądem (`LAND` z `UI/MapSketch.luau`, jak `MapSketch.overRelief`), bez jezior
+  i strumieni z danych (są w obrazie), las z kryciem 0,4, ostra linia brzegu `layer-edge` (kontur `rim.contour(0, 8)`).
+  Pod obrazem góry za brzegiem jako ścieżka `m-rim` (kwadrat mapy bez lądu, even-odd): tak wygląda plik bez obrazu
+  (miniatura karty mapy to `<img>`, które obrazów nie ładuje; karta krainy bierze więc sam WebP, `MDMap.relief`).
+  ViewBox zostaje kwadratem mapy (ląd sięga do ±1006 studów: kaniony do portali). Testy biorą wymiary z danych mapy.
 - **S37** Znaczniki i etykiety mają stały rozmiar na ekranie: wewnętrzna grupa `.k` skalowana `var(--k)` (studów na
   piksel); wyspa liczy `--k` raz na klatkę przy zmianie skali, strony statyczne biorą `--kd` = szerokość mapy / 700 px
   (na telefonie × 1,9). Poziomy szczegółów: `lod-1` nazwy obszarów i krain, `lod-2` jaskinie i portale, `lod-3` NPC i
@@ -901,7 +911,8 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   Wyjście jest generowane i commitowane: `wiki/src/data/*.json` + `types.ts`, `wiki/src/styles/tokens.data.css`,
   `docs/PRZEDMIOTY.md`. Test: `tests/wikidump.spec.luau`.
 - **Po każdej sesji zmieniającej `src/shared/Data` (albo Logic używaną przez eksport) uruchom `lune run tools/wikidump.luau`**
-  (od S36: `npm run data` w `wiki/`, od S37 robi też mapy SVG `lune run tools/wikimap.luau` → `wiki/public/img/maps/`)
+  (od S36: `npm run data` w `wiki/`, od S37 robi też mapy SVG `lune run tools/wikimap.luau` → `wiki/public/img/maps/`,
+  od 2026-12-09 też rzeźbę lądu krain `<mapa>-relief.webp` pod SVG, `scripts/map-relief.mjs`, ≈ 45 s)
   i zacommituj zmiany; `--check` mówi, czy dane są aktualne. S148: ten sam eksport pisze `wiki/test-fixtures/planner.json`
   (parzystość planera, `npm test`); zmiana kształtu danych przechodzi `tools/wiki_keys_diff.luau` po commicie albo z
   `WIKI_KEYS_ALLOW`.

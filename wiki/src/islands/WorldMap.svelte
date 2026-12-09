@@ -626,7 +626,7 @@
         <p class="muted">{L("map.loading")}</p>
       {:else if card?.kind === "map"}
         {@const m = card.map}
-        {#if m.svg}<img class="thumb" src={`/img/maps/${card.id}.svg`} alt="" loading="lazy" />{/if}
+        {#if m.svg}<img class="thumb" src={m.relief ?? `/img/maps/${card.id}.svg`} alt="" loading="lazy" />{/if}
         <h2 class="title">{m.name}</h2>
         <div class="badges"><span class="vw-rank">{levels(m.min, m.max)}</span><span class={`vw-zone vw-zone--${m.zone}`}>{data?.zones[m.zone]?.name}</span></div>
         <p class="desc">{m.desc} <strong>{data?.zones[m.zone]?.rule}</strong></p>

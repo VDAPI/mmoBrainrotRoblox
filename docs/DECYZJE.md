@@ -6345,3 +6345,4 @@
   i fioletowym trzonem bez tekstury, Łańcuch Błyskawic bardziej poszarpany, większe trafienie Pioruna, Młot Światła
   złoty z poświatą zamiast białych desek, słup Leczenia z poświatą i jasną nitką, w oknie umiejętności obszar
   najwyżej 4,5 studa promienia (`PREVIEW_RADIUS`).
+- Mapy krain na wiki (2026-12-09, workflow Wiki czerwony od przebudowy Łąk): krainy leżą na tej samej rzeźbie terenu co mapa świata w grze (`Logic/MapRelief` 1024 px → `wiki/public/img/maps/<mapa>-relief.webp`, krok `npm run data`), nad nią tylko kształty szkicu, które nie są samym lądem (`LAND` z `UI/MapSketch`), i ostra linia wolnego brzegu (`MapRim.contour(0)`); viewBox zostaje kwadratem mapy z danych. Szczegóły: `docs/WIKI.md` → „Decyzje” 2026-12-09.

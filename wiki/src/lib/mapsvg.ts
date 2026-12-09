@@ -118,6 +118,14 @@ export function inlineMap(svg: string, opts: InlineOptions = {}): string {
   return out;
 }
 
+/**
+ * Address of the relief picture a region map lays under its vector layers (tools/wikimap.luau, 2026-12-09: the land
+ * as the game's world map draws it), null for a map without one.
+ */
+export function reliefOf(svg: string): string | null {
+  return /<image class="m-relief" href="([^"]+)"/.exec(svg)?.[1] ?? null;
+}
+
 /** Ids present in an SVG (for tests and checks). */
 export function idsIn(svg: string): string[] {
   return [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
