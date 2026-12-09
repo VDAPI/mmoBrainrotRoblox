@@ -796,15 +796,27 @@ motions.execute = {
 
 -- S115 (DESIGN-16 §6): every shot is built by one function from a shooting rig, so a crossbow plays the same shot with
 -- its own hold (a `weapon = "crossbow"` variant, never a copy of the keys). The bow stands upright in the LEFT hand
--- (lWrist -60 as the basic attack, Data/AttackMotions bow): `aim` = the string half drawn, `full` = drawn to the cheek,
--- `loose` = the right hand snapped back past the ear (the arrow leaves: a key exactly at the release), `after` = the
--- hand settling behind the ear, `reach` = the right hand at the quiver over the right shoulder (the next arrow). The
--- crossbow (Data/AttackMotions crossbow): the stock at the cheek, the left hand under the fore-end, the right on the
--- trigger (`aim` / `full`), `loose` = the kick (shoulders back 8°, the bolt up 6°), `reach` = the right hand cranking at
--- the stock. `yaw` = how far the upper body turns side-on.
-export type ShotRig = { aim: Pose, full: Pose, loose: Pose, after: Pose, reach: Pose, yaw: number }
+-- (lWrist -60 as the basic attack, Data/AttackMotions bow): `nock` = the arrow set on the string at the grip, `aim` =
+-- the string half drawn, `full` = drawn deep to the cheek, the elbow high, `loose` = the right hand snapped back past
+-- the ear (the arrow leaves: a key exactly at the release), `after` = the string hand flung back and out behind the
+-- head while the bow tips forward, `reach` = the right hand at the quiver over the right shoulder (the next arrow). The
+-- crossbow (Data/AttackMotions crossbow): `nock` = brought up from the hip, the stock at the cheek, the left hand under
+-- the fore-end, the right on the trigger (`aim` / `full`), `loose` = the kick (shoulders back, the bolt up), `reach` =
+-- the right hand cranking at the stock. `yaw` = how far the upper body turns side-on. Owner 2026-12-08 ("a real
+-- archer"): the feet planted side-on (`planted`), every shot a reach / nock / draw / loose / follow-through, the
+-- release on a "snap" key.
+export type ShotRig = { nock: Pose, aim: Pose, full: Pose, loose: Pose, after: Pose, reach: Pose, yaw: number }
 
 local BOW: ShotRig = {
+	nock = {
+		lShoulder = { 60, 30, 0 },
+		lElbow = { 20, 0, 0 },
+		lWrist = { -60, 0, 0 },
+		rShoulder = { 58, 38, 0 },
+		rElbow = { 80, 0, 0 },
+		rWrist = { -10, 0, 0 },
+		waist = { 0, -28, 0 },
+	},
 	aim = {
 		lShoulder = { 90, 28, 0 },
 		lElbow = { 0, 0, 0 },
@@ -815,38 +827,38 @@ local BOW: ShotRig = {
 		waist = { 0, -28, 0 },
 	},
 	full = {
-		lShoulder = { 90, 28, 0 },
+		lShoulder = { 91, 28, 0 },
 		lElbow = { 0, 0, 0 },
 		lWrist = { -60, 0, 0 },
-		rShoulder = { 90, -50, 0 },
-		rElbow = { 140, 0, 0 },
+		rShoulder = { 95, -56, 0 },
+		rElbow = { 146, 0, 0 },
 		rWrist = { 0, 0, 0 },
 		waist = { 0, -28, 0 },
 	},
 	loose = {
-		lShoulder = { 95, 28, 0 },
+		lShoulder = { 96, 28, 0 },
 		lElbow = { 0, 0, 0 },
 		lWrist = { -60, 0, 0 },
-		rShoulder = { 88, -68, 0 },
+		rShoulder = { 90, -80, 0 },
 		rElbow = { 150, 0, 0 },
-		rWrist = { 0, 0, 0 },
+		rWrist = { 12, 0, 0 },
 		waist = { 0, -28, 0 },
 	},
 	after = {
-		lShoulder = { 94, 28, 0 },
-		lElbow = { 0, 0, 0 },
-		lWrist = { -60, 0, 0 },
-		rShoulder = { 85, -80, 0 },
-		rElbow = { 140, 0, 0 },
-		rWrist = { 0, 0, 0 },
+		lShoulder = { 90, 30, 0 },
+		lElbow = { 4, 0, 0 },
+		lWrist = { -46, 0, 0 },
+		rShoulder = { 80, -102, 0 },
+		rElbow = { 105, 0, 0 },
+		rWrist = { 28, 0, 0 },
 		waist = { 0, -28, 0 },
 	},
 	reach = {
-		lShoulder = { 82, 28, 0 },
-		lElbow = { 0, 0, 0 },
+		lShoulder = { 70, 28, 0 },
+		lElbow = { 14, 0, 0 },
 		lWrist = { -60, 0, 0 },
-		rShoulder = { 150, -10, 25 },
-		rElbow = { 120, 0, 0 },
+		rShoulder = { 155, -12, 25 },
+		rElbow = { 125, 0, 0 },
 		rWrist = { 0, 0, 0 },
 		waist = { 0, -24, 0 },
 	},
@@ -854,6 +866,15 @@ local BOW: ShotRig = {
 }
 
 local CROSSBOW: ShotRig = {
+	nock = {
+		rShoulder = { 30, 25, 0 },
+		rElbow = { 75, 0, 0 },
+		rWrist = { -30, 0, 0 },
+		lShoulder = { 38, 12, 0 },
+		lElbow = { 35, 0, 0 },
+		lWrist = { -60, 0, 0 },
+		waist = { -4, -8, 0 },
+	},
 	aim = {
 		rShoulder = { 55, 30, 0 },
 		rElbow = { 60, 0, 0 },
@@ -873,22 +894,22 @@ local CROSSBOW: ShotRig = {
 		waist = { 0, -8, 0 },
 	},
 	loose = {
-		rShoulder = { 68, 30, 0 },
-		rElbow = { 65, 0, 0 },
+		rShoulder = { 72, 30, 0 },
+		rElbow = { 62, 0, 0 },
 		rWrist = { -40, 0, 0 },
-		lShoulder = { 72, 12, 0 },
-		lElbow = { 10, 0, 0 },
+		lShoulder = { 78, 12, 0 },
+		lElbow = { 12, 0, 0 },
 		lWrist = { -60, 0, 0 },
-		waist = { 8, -8, 0 },
+		waist = { 10, -8, 0 },
 	},
 	after = {
-		rShoulder = { 64, 30, 0 },
+		rShoulder = { 66, 30, 0 },
 		rElbow = { 65, 0, 0 },
 		rWrist = { -40, 0, 0 },
-		lShoulder = { 68, 12, 0 },
+		lShoulder = { 70, 12, 0 },
 		lElbow = { 10, 0, 0 },
 		lWrist = { -60, 0, 0 },
-		waist = { 4, -8, 0 },
+		waist = { 5, -8, 0 },
 	},
 	reach = {
 		rShoulder = { 35, 10, 0 },
@@ -930,17 +951,35 @@ local function crossbowOf(build: (ShotRig) -> { Key }, hits: number?): Variant
 	return variant({ weapon = "crossbow", hits = hits, keys = build(CROSSBOW) })
 end
 
--- Aimed Shot: a long draw to the cheek (0.4), a still moment with the elbow trembling, the release exactly at the
--- server's release (0.58), the right hand thrown back behind the ear (0.66).
--- The whole body stands side-on (root turned 30° right, the chest turned back so the weapon still aims at the target).
-local SIDE_ON: Pose = { root = { 0, -30, 0, 0 } }
-local function aimedShotKeys(rig: ShotRig): { Key }
+-- The archer's planted feet (owner 2026-12-08): spread a little wider than the hips, the lead (left) leg forward, the
+-- knees soft; the whole body turned `turn` degrees right (side-on to the target), sunk `sink` studs and pitched `pitch`
+-- (+ back). `body(rig, lean, turn)` turns the chest back by the same angle, so the weapon still aims at the target.
+local function planted(turn: number, sink: number, pitch: number?): Pose
 	return {
-		k(0.4, merge(rig.full, body(rig, 0, 30), SIDE_ON), "out"),
-		k(0.48, merge(tremble(rig.full, 3), body(rig, 0, 30), SIDE_ON), "inOut"),
-		k(0.55, merge(rig.full, body(rig, 0, 30), SIDE_ON), "inOut"),
-		k(0.58, merge(rig.loose, body(rig, 3, 30), SIDE_ON), "out"),
-		k(0.66, merge(rig.after, body(rig, 4, 30), SIDE_ON), "out"),
+		root = { pitch or 0, -turn, 0, -sink },
+		rHip = { -6 + 30 * sink, 0, 10 },
+		lHip = { 10 + 30 * sink, 0, -10 },
+		rKnee = { 8 + 60 * sink },
+		lKnee = { 4 + 60 * sink },
+	}
+end
+
+-- Aimed Shot: the arrow taken from the quiver while the feet set side-on (0.1), nocked at the bow (0.22), the bow raised
+-- over the line (0.32) and drawn down deep to the cheek (0.44); a held moment with the elbow trembling, the release
+-- exactly at the server's release (0.58: the string hand snaps back past the ear, the body sinks into the stance), the
+-- hand flung back and out while the bow tips forward (0.68), the follow-through held.
+local function aimedShotKeys(rig: ShotRig): { Key }
+	local turn = 32
+	return {
+		k(0.1, merge(rig.reach, planted(turn * 0.5, 0.08), body(rig, 2, turn * 0.5)), "out"),
+		k(0.22, merge(rig.nock, planted(turn, 0.16), body(rig, 0, turn)), "inOut"),
+		k(0.32, merge(lifted(rig.aim, 16), planted(turn, 0.18), body(rig, 6, turn)), "inOut"),
+		k(0.44, merge(rig.full, planted(turn, 0.22), body(rig, 0, turn)), "out"),
+		k(0.5, merge(tremble(rig.full, 3), planted(turn, 0.22), body(rig, 0, turn)), "inOut"),
+		k(0.55, merge(tremble(rig.full, 1), planted(turn, 0.23), body(rig, -1, turn)), "inOut"),
+		k(0.58, merge(rig.loose, planted(turn, 0.27, 2), body(rig, 4, turn)), "snap"),
+		k(0.68, merge(rig.after, planted(turn, 0.24, 3), body(rig, 6, turn)), "out"),
+		k(0.82, merge(lifted(rig.after, -12), planted(turn, 0.16, 1), body(rig, 3, turn)), "inOut"),
 	}
 end
 motions.aimedShot = {
@@ -951,20 +990,31 @@ motions.aimedShot = {
 	variants = { crossbowOf(aimedShotKeys) },
 }
 
--- Double Shot: quick draws without the full stretch; each arrow leaves at its server shot (release 0.16, then every
--- `interval` 0.15: 0.31, 0.46 with 5A), the right hand at the quiver (a crossbow: the crank) between two shots.
+-- Double Shot: snap shots from a low, forward-leaning stance without the full stretch; each arrow leaves at its server
+-- shot (release 0.16, then every `interval` 0.15: 0.31, 0.46 with 5A) on a snap of the string hand, the chest a touch
+-- further right each time (the twin stars side by side), the right hand at the quiver (a crossbow: the crank) between
+-- two shots.
 local DOUBLE_STEP = 0.15 -- seconds between two arrows (Data/Skills/Hunter doubleShot interval)
 local function doubleShotKeys(shots: number): (ShotRig) -> { Key }
 	return function(rig: ShotRig): { Key }
-		local keys = { k(0.12, rig.full, "out"), k(0.16, rig.loose, "out") }
-		local last = 0.16
+		-- square feet (the chest alone turns side-on): quicker than Aimed Shot's planted side-on stance
+		local feet = planted(0, 0.3, -4)
+		local keys = {
+			k(0.07, merge(rig.aim, feet, body(rig, -8, 4)), "out"),
+			k(0.13, merge(rig.full, feet, body(rig, -9, 4)), "in"),
+			k(0.16, merge(rig.loose, feet, body(rig, -3, 4)), "snap"),
+		}
+		local last, turn = 0.16, 4
 		for shot = 2, shots do
 			last = 0.16 + (shot - 1) * DOUBLE_STEP
-			table.insert(keys, k(last - 0.09, rig.reach, "out"))
-			table.insert(keys, k(last - 0.04, rig.full, "out"))
-			table.insert(keys, k(last, rig.loose, "out"))
+			turn = 4 - 4 * (shot - 1)
+			table.insert(keys, k(last - 0.09, merge(rig.reach, feet, body(rig, -6, turn + 2)), "out"))
+			table.insert(keys, k(last - 0.035, merge(rig.full, feet, body(rig, -9, turn)), "in"))
+			table.insert(keys, k(last, merge(rig.loose, feet, body(rig, -3, turn)), "snap"))
 		end
-		table.insert(keys, k(last + 0.08, rig.after, "out"))
+		-- (the settle stays clear of 0.46 with two shots: the third arrow's key is the 5A variant's own)
+		table.insert(keys, k(last + 0.08, merge(rig.after, feet, body(rig, -1, turn)), "out"))
+		table.insert(keys, k(last + 0.2, merge(lifted(rig.after, -16), planted(0, 0.16), body(rig, 0, turn)), "inOut"))
 		return keys
 	end
 end
@@ -979,35 +1029,87 @@ motions.doubleShot = {
 	},
 }
 
--- Disengage: a crouch and a backflip (the server moves the body back at once), landing crouched with the bow already
--- raised at the enemy (0.5).
+-- Disengage: a snap crouch with the arms swung down and back (the kick-off at the event, 0.05; the server moves the body
+-- back at once), the spring with the arms thrown over the head (0.13), upside down and tucked tight at the top of the
+-- backflip (0.26), opening out with the arms spread (0.4) and the landing (0.5) in a low crouch, the right hand
+-- brushing the ground and the bow already up at the enemy; the slide absorbed (0.6).
 motions.disengage = {
 	keys = {
 		k(
-			0.08,
-			merge(crouch(0.8), { rShoulder = { -40, 0, 10 }, lShoulder = { -40, 0, -10 }, waist = { -10, 0, 0 } }),
+			0.05,
+			merge(crouch(0.7), {
+				root = { -14, 0, 0, -0.63 },
+				rShoulder = { -50, 0, 15 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { -50, 0, -15 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -14, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.13,
+			merge(air(1.2, 0.2), {
+				root = { 60, 0, 0, 1.2 },
+				rShoulder = { 165, 0, 20 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 165, 0, -20 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { 18, 0, 0 },
+			}),
 			"out"
 		),
 		k(
-			0.25,
-			merge(air(2.4, 1.3), { root = { 180, 0, 0, 2.6 }, rShoulder = { 120, 0, 20 }, lShoulder = { 120, 0, -20 } }),
+			0.26,
+			merge(air(2.6, 1.5), {
+				root = { 180, 0, 0, 2.6 },
+				rShoulder = { 70, 0, 20 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 70, 0, -20 },
+				lElbow = { 100, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -20, 0, 0 },
+			}),
 			"linear"
 		),
 		k(
-			0.42,
-			merge(air(0.6, 1), { root = { 360, 0, 0, 0.6 }, rShoulder = { 60, 0, 30 }, lShoulder = { 60, 0, -30 } }),
+			0.4,
+			merge(air(1.1, 0.8), {
+				root = { 315, 0, 0, 1.1 },
+				rShoulder = { 90, 0, 70 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 90, 0, -70 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { 0, 0, 0 },
+			}),
 			"linear"
 		),
 		k(
-			0.52,
-			merge(crouch(0.8), {
-				root = { 360, 0, 0, -0.7 },
-				rShoulder = { 70, -30, 20 },
-				rElbow = { 90, 0, 0 },
-				lShoulder = { 82, 25, 0 },
+			0.5,
+			merge(crouch(1), {
+				root = { 354, 0, 0, -0.85 },
+				rShoulder = { 30, 0, 40 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 84, 26, 0 },
 				lElbow = { 0, 0, 0 },
 				lWrist = { -60, 0, 0 },
-				waist = { 0, -20, 0 },
+				waist = { -12, -14, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.6,
+			merge(crouch(0.8), {
+				root = { 360, 0, 0, -0.72 },
+				rShoulder = { 55, -20, 30 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 88, 26, 0 },
+				lElbow = { 0, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -4, -22, 0 },
 			}),
 			"out"
 		),
@@ -1017,13 +1119,24 @@ motions.disengage = {
 	land = 0.5,
 }
 
--- Arrow Rain: the bow aimed high at the sky, the body leaning back, the release at the event (0.3) and the eyes up.
+-- Arrow Rain: a step back onto the right leg with a handful of arrows from the quiver (0.1), the bow raised high at the
+-- sky with the whole body leaning back over the bent back knee (0.22), the release at the event (0.3) with the shoulders
+-- jolted further back, the bow held high while the arrows climb (0.44), then lowered.
+local SKY_STANCE: Pose = {
+	root = { 8, -20, 0, -0.22 },
+	rHip = { -14, 0, 10 },
+	lHip = { 18, 0, -8 },
+	rKnee = { 30 },
+	lKnee = { 6 },
+}
 local function arrowRainKeys(rig: ShotRig): { Key }
 	return {
-		k(0.2, merge(STAND, lifted(rig.aim, 70), body(rig, 22, 8), { root = { 6, 0, 0, 0 } }), "out"),
-		k(0.27, merge(STAND, lifted(rig.full, 75), body(rig, 26, 8), { root = { 7, 0, 0, 0 } }), "inOut"),
-		k(0.3, merge(STAND, lifted(rig.loose, 75), body(rig, 28, 8), { root = { 7, 0, 0, 0 } }), "out"),
-		k(0.42, merge(STAND, lifted(rig.after, 70), body(rig, 24, 8), { root = { 5, 0, 0, 0 } }), "out"),
+		k(0.1, merge(rig.reach, planted(12, 0.1), body(rig, 4, 12)), "out"),
+		k(0.22, merge(lifted(rig.aim, 62), SKY_STANCE, body(rig, 20, 20)), "out"),
+		k(0.27, merge(lifted(rig.full, 70), SKY_STANCE, body(rig, 24, 20)), "in"),
+		k(0.3, merge(lifted(rig.loose, 74), SKY_STANCE, body(rig, 30, 20)), "snap"),
+		k(0.44, merge(lifted(rig.after, 66), SKY_STANCE, body(rig, 26, 20)), "out"),
+		k(0.6, merge(lifted(rig.after, 30), planted(12, 0.1), body(rig, 10, 12)), "inOut"),
 	}
 end
 motions.arrowRain = {
@@ -1034,17 +1147,28 @@ motions.arrowRain = {
 	variants = { crossbowOf(arrowRainKeys) },
 }
 
--- Venom Arrow: the arrow dipped low at the quiver in a crouch (0.14), the crouched draw and the release (0.36).
+-- Venom Arrow: a drop into a low crouch with the arrowhead dipped in the venom pouch at the right hip, the eyes on it
+-- (0.12), the coated arrow brought up to the bow (0.2), a low draw leaning over the front knee (0.3) and the release
+-- (0.36), the crouch rising a little after the shot.
 local function venomArrowKeys(rig: ShotRig): { Key }
+	local low: Pose = merge(crouch(0.85), { root = { -6, -16, 0, -0.77 } })
+	local rising: Pose = merge(crouch(0.55), { root = { -3, -16, 0, -0.5 } })
 	return {
 		k(
-			0.14,
-			merge(crouch(0.5), rig.aim, { rShoulder = { -25, 0, 20 }, rElbow = { 40, 0, 0 }, waist = { -10, -10, 0 } }),
+			0.12,
+			merge(
+				lifted(rig.nock, -25),
+				low,
+				{ rShoulder = { -28, 0, 22 }, rElbow = { 55, 0, 0 }, rWrist = { 30, 0, 0 } },
+				body(rig, -18, -4)
+			),
 			"out"
 		),
-		k(0.3, merge(crouch(0.5), rig.full), "out"),
-		k(0.36, merge(crouch(0.5), rig.loose), "out"),
-		k(0.44, merge(crouch(0.45), rig.after), "out"),
+		k(0.2, merge(rig.nock, low, body(rig, -12, 16)), "inOut"),
+		k(0.3, merge(rig.full, low, body(rig, -10, 16)), "out"),
+		k(0.36, merge(rig.loose, low, body(rig, -5, 16)), "snap"),
+		k(0.46, merge(rig.after, rising, body(rig, -3, 16)), "out"),
+		k(0.58, merge(lifted(rig.after, -14), rising, body(rig, -1, 16)), "inOut"),
 	}
 end
 motions.venomArrow = {
@@ -1054,34 +1178,75 @@ motions.venomArrow = {
 	variants = { crossbowOf(venomArrowKeys) },
 }
 
--- Frost Trap: a kneel, the trap laid on the ground: the palm touches the ground at the set (0.35), then up.
+-- Frost Trap (set at the feet): a drop into a deep squat with the trap held up in the right hand (0.14), the hand raised
+-- for the blow (0.27) and slapped flat on the ground at the set (0.35) with the whole body sinking, a small bounce, the
+-- bow arm out behind for balance; then up out of the squat, the eyes on the trap.
 motions.frostTrap = {
 	keys = {
 		k(
-			0.2,
-			merge(
-				KNEEL,
-				{ rShoulder = { 60, 0, 10 }, rElbow = { 35, 0, 0 }, lShoulder = { 30, 0, -20 }, waist = { -22, 0, 0 } }
-			),
+			0.14,
+			merge(crouch(1), {
+				rShoulder = { 70, 25, 10 },
+				rElbow = { 100, 0, 0 },
+				rWrist = { 0, 0, 0 },
+				lShoulder = { -15, 0, -40 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -24, 10, 0 },
+			}),
 			"out"
 		),
 		k(
+			0.27,
+			merge(crouch(1.05), {
+				rShoulder = { 120, 10, 15 },
+				rElbow = { 70, 0, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { -20, 0, -45 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -14, 14, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.35,
-			merge(KNEEL, {
-				rShoulder = { 38, 0, 8 },
+			merge(crouch(1.15), {
+				rShoulder = { 28, 0, 8 },
 				rElbow = { 8, 0, 0 },
-				rWrist = { 20, 0, 0 },
-				lShoulder = { 35, 0, -20 },
-				waist = { -32, 0, 0 },
+				rWrist = { 35, 0, 0 },
+				lShoulder = { -10, 0, -50 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -40, 4, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.5,
-			merge(
-				KNEEL,
-				{ rShoulder = { 45, 0, 10 }, rElbow = { 20, 0, 0 }, lShoulder = { 35, 0, -20 }, waist = { -26, 0, 0 } }
-			)
+			0.43,
+			merge(crouch(1.05), {
+				rShoulder = { 36, 0, 10 },
+				rElbow = { 16, 0, 0 },
+				rWrist = { 25, 0, 0 },
+				lShoulder = { -8, 0, -45 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -32, 4, 0 },
+			}),
+			"back"
+		),
+		k(
+			0.62,
+			merge(crouch(0.45), {
+				rShoulder = { 30, 0, 25 },
+				rElbow = { 30, 0, 0 },
+				rWrist = { 0, 0, 0 },
+				lShoulder = { 30, 20, -20 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -14, 0, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
@@ -1089,66 +1254,124 @@ motions.frostTrap = {
 	lock = true,
 }
 
--- Piercing Arrow (Marksman): a wide stance side-on, the draw brought down from over the head to the line (0.36), a heavy
--- release with the shoulders kicked back (0.4). A heavy crossbow shoots kneeling.
+-- Piercing Arrow (Marksman): a wide, low stance side-on, the bow raised high over the head while the body coils back
+-- (0.22), the draw pulled down to the line with the whole back (0.34), a held instant and a heavy release (0.4): the
+-- shoulders and the whole body kicked back, the right hand flung behind, the stance holding while the arrow tears away.
+-- A heavy crossbow shoots kneeling.
 local WIDE_STANCE: Pose = {
-	root = { 0, -30, 0, -0.4 },
-	rHip = { 10, 0, 18 },
-	lHip = { 10, 0, -18 },
-	rKnee = { 25 },
-	lKnee = { 25 },
+	root = { 0, -34, 0, -0.5 },
+	rHip = { 12, 0, 20 },
+	lHip = { 14, 0, -20 },
+	rKnee = { 32 },
+	lKnee = { 30 },
 }
-local function piercingKeys(stance: Pose, turn: number): (ShotRig) -> { Key }
+local WIDE_KICK: Pose = merge(WIDE_STANCE, { root = { 6, -34, 0, -0.6 }, rKnee = { 38 }, lKnee = { 26 } })
+local KNEEL_KICK: Pose = merge(KNEEL, { root = { 6, 0, 0, -1.38 } })
+local function piercingKeys(stance: Pose, kicked: Pose, turn: number): (ShotRig) -> { Key }
 	-- `turn` = the chest turned back by the stance's own turn, so the weapon still aims at the target
 	return function(rig: ShotRig): { Key }
 		return {
-			k(0.2, merge(lifted(rig.aim, 50), stance, body(rig, 10, turn)), "out"),
-			k(0.36, merge(rig.full, stance, body(rig, -4, turn)), "inOut"),
-			k(0.4, merge(rig.loose, stance, body(rig, 8, turn)), "out"),
-			k(0.52, merge(rig.after, stance, body(rig, 6, turn)), "out"),
+			k(0.1, merge(rig.reach, stance, body(rig, 4, turn)), "out"),
+			k(0.22, merge(lifted(rig.aim, 55), stance, body(rig, 14, turn)), "inOut"),
+			k(0.34, merge(rig.full, stance, body(rig, -6, turn)), "in"),
+			k(0.37, merge(tremble(rig.full, 2), stance, body(rig, -6, turn)), "inOut"),
+			k(0.4, merge(rig.loose, kicked, body(rig, 12, turn)), "snap"),
+			k(0.52, merge(rig.after, kicked, body(rig, 8, turn)), "out"),
+			k(0.66, merge(lifted(rig.after, -14), stance, body(rig, 3, turn)), "inOut"),
 		}
 	end
 end
 motions.piercingArrow = {
-	keys = piercingKeys(WIDE_STANCE, 30)(BOW),
+	keys = piercingKeys(WIDE_STANCE, WIDE_KICK, 34)(BOW),
 	recover = 0.35,
 	hit = 0.4,
 	release = 0.4,
 	lock = true,
-	variants = { crossbowOf(piercingKeys(KNEEL, 0)) },
+	variants = { crossbowOf(piercingKeys(KNEEL, KNEEL_KICK, 0)) },
 }
 
--- Hunter's Mark (Scout): the left arm straight and high at the prey, the right hand at the eye (0.22), a short nod.
+-- Hunter's Mark (Scout): the left hand drawn back across the chest, the weight on the back leg (0.1), then the arm
+-- snapped out straight at the prey with a step onto the left foot, the right hand's fingers at the eye (0.22: the mark),
+-- a short nod (0.32), the point held.
 local MARK_POINT: Pose = {
-	lShoulder = { 110, 20, 0 },
+	root = { -6, -10, 0, -0.16 },
+	rHip = { -12, 0, 6 },
+	lHip = { 26, 0, -6 },
+	rKnee = { 10 },
+	lKnee = { 22 },
+	lShoulder = { 106, 22, 0 },
 	lElbow = { 0, 0, 0 },
 	lWrist = { 0, 0, 0 },
 	rShoulder = { 125, 25, 0 },
-	rElbow = { 135, 0, 0 },
-	waist = { 0, -15, 0 },
+	rElbow = { 138, 0, 0 },
+	waist = { -6, -12, 0 },
 }
 motions.huntersMark = {
 	keys = {
-		k(0.22, merge(STAND, MARK_POINT), "out"),
-		k(0.32, merge(STAND, MARK_POINT, { waist = { -8, -15, 0 }, root = { -4, 0, 0, 0 } }), "inOut"),
-		k(0.5, merge(STAND, MARK_POINT, { lShoulder = { 106, 20, 0 } })),
+		k(
+			0.1,
+			merge(MARK_POINT, {
+				root = { 2, 8, 0, -0.1 },
+				rHip = { 2, 0, 6 },
+				lHip = { -6, 0, -6 },
+				rKnee = { 16 },
+				lKnee = { 6 },
+				lShoulder = { 60, -45, 0 },
+				lElbow = { 115, 0, 0 },
+				rShoulder = { 90, 25, 0 },
+				rElbow = { 120, 0, 0 },
+				waist = { 4, 14, 0 },
+			}),
+			"out"
+		),
+		k(0.22, MARK_POINT, "snap"),
+		k(0.32, merge(MARK_POINT, { waist = { -13, -12, 0 }, root = { -9, -10, 0, -0.19 } }), "inOut"),
+		k(0.52, merge(MARK_POINT, { lShoulder = { 102, 22, 0 }, waist = { -5, -12, 0 } }), "inOut"),
 	},
 	recover = 0.25,
 	hit = 0.22,
 }
 
--- Volley: drawn to the left (0.18), the first arrow at the event (0.22), then the body turns right while the arrows
--- fly (the server's arrows every 0.06 s: the turn ends with the last one, 0.64 for 7, 0.70 for 8 with 5A).
+-- Volley: a handful of arrows from the quiver with the body coiled to the left (0.08), drawn at the left edge of the fan
+-- (0.18), the first arrow at the event (0.22), then the string hand pumping while the whole body sweeps right over wide
+-- feet with the arrows (the server's arrows every 0.06 s: the sweep ends with the last one, 0.64 for 7, 0.70 for 8 with
+-- 5A), the hand flung back and the sweep run out.
 local VOLLEY_STEP = 0.06 -- seconds between two arrows of the server (Offense.cone)
 local function volleyKeys(arrows: number): (ShotRig) -> { Key }
 	return function(rig: ShotRig): { Key }
-		local last = 0.22 + VOLLEY_STEP * arrows
-		return {
-			k(0.18, merge(rig.full, body(rig, 0, 15), { root = { 0, 25, 0, 0 } }), "out"),
-			k(0.22, merge(rig.loose, body(rig, 2, 12), { root = { 0, 20, 0, 0 } }), "out"),
-			k(last, merge(rig.loose, body(rig, 2, -22), { root = { 0, -25, 0, 0 } }), "linear"),
-			k(last + 0.1, merge(rig.after, body(rig, 3, -24), { root = { 0, -27, 0, 0 } }), "out"),
+		local first = 0.22
+		local last = first + VOLLEY_STEP * arrows
+		-- at time t of the sweep: the feet turn from 18° left to 18° right, the aim from 40° left to 47° right
+		local function swept(t: number, pose: Pose, lean: number): Pose
+			local u = math.clamp((t - first) / (last - first), 0, 1)
+			local yaw = 18 - 36 * u
+			local feet: Pose = {
+				root = { 0, yaw, 0, -0.3 },
+				rHip = { 4, 0, 16 },
+				lHip = { 4, 0, -16 },
+				rKnee = { 22 },
+				lKnee = { 22 },
+			}
+			return merge(pose, feet, body(rig, lean, 22 - 51 * u))
+		end
+		local keys = {
+			k(0.08, merge(swept(first, rig.reach, 4), { root = { 0, 22, 0, -0.2 } }), "out"),
+			k(0.18, swept(first, rig.full, -2), "out"),
+			k(first, swept(first, rig.loose, 2), "snap"),
 		}
+		local t, drawn = first + 0.12, true
+		while t < last - 0.03 do
+			table.insert(keys, k(t, swept(t, if drawn then rig.full else rig.loose, 0), "linear"))
+			t += 0.12
+			drawn = not drawn
+		end
+		table.insert(keys, k(last, swept(last, rig.loose, 2), "linear"))
+		table.insert(keys, k(last + 0.1, merge(swept(last, rig.after, 4), { root = { 0, -22, 0, -0.26 } }), "out"))
+		table.insert(
+			keys,
+			k(last + 0.24, merge(swept(last, lifted(rig.after, -16), 2), { root = { 0, -20, 0, -0.16 } }), "inOut")
+		)
+		return keys
 	end
 end
 motions.volley = {
@@ -1163,46 +1386,66 @@ motions.volley = {
 	},
 }
 
--- Camouflage: a crouch, the cloak pulled across the face (0.2), still.
+-- Camouflage: a quick rise on the toes and a glance aside with the cloak gathered in the right hand (0.08), then a sudden
+-- drop into a deep crouch with the cloak swept across the face, the bow arm wrapped round the knees (the event, 0.2),
+-- settling lower and still while the leaves swirl up.
+local HIDDEN: Pose = merge(crouch(1), {
+	root = { -4, 0, 0, -0.9 },
+	rShoulder = { 75, 55, 0 },
+	rElbow = { 120, 0, 0 },
+	lShoulder = { 50, -50, 0 },
+	lElbow = { 110, 0, 0 },
+	lWrist = { -60, 0, 0 },
+	waist = { -22, -10, 0 },
+})
 motions.camouflage = {
 	keys = {
 		k(
-			0.2,
-			merge(crouch(0.85), {
-				rShoulder = { 70, 55, 0 },
-				rElbow = { 115, 0, 0 },
-				lShoulder = { 70, -55, 0 },
-				lElbow = { 115, 0, 0 },
-				waist = { -18, 0, 0 },
+			0.08,
+			merge(STAND, {
+				root = { 0, 0, 0, 0.1 },
+				rShoulder = { 100, 0, 40 },
+				rElbow = { 60, 0, 0 },
+				lShoulder = { 20, 0, -20 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { 6, 25, 0 },
 			}),
 			"out"
 		),
+		k(0.2, HIDDEN, "snap"),
+		k(0.32, merge(HIDDEN, { root = { -6, 0, 0, -0.95 }, waist = { -25, -8, 0 } }), "out"),
 		k(
-			0.5,
-			merge(crouch(0.9), {
-				rShoulder = { 72, 55, 0 },
-				rElbow = { 118, 0, 0 },
-				lShoulder = { 72, -55, 0 },
-				lElbow = { 118, 0, 0 },
-				waist = { -20, 0, 0 },
-			})
+			0.6,
+			merge(HIDDEN, { root = { -5, 0, 0, -0.93 }, rShoulder = { 77, 55, 0 }, waist = { -24, -6, 0 } }),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.2,
 }
 
--- Storm Arrow (Marksman): the arrow raised to the sky to catch the storm (0.25), the full draw forward, a held breath,
--- the release exactly at the server's release (0.58).
+-- Storm Arrow (Marksman): the arrow taken (0.1) and the bow raised straight up to the sky on the toes, the body arched
+-- back to catch the storm (0.28), held trembling while the bolts strike the arrow (0.4), then brought down hard into a
+-- deep lunge and the full draw (0.5), a held breath and the release exactly at the server's release (0.58) with a jolt
+-- through the shoulders.
 local function stormArrowKeys(rig: ShotRig): { Key }
-	-- leaning into the shot over the forward right leg (unlike Aimed Shot's still, side-on stance)
-	local low: Pose = merge(lunge(0.9), { root = { -5, 0, 0, -0.45 } })
+	local tall: Pose = merge(STAND, { root = { 6, -10, 0, 0.18 } })
+	local low: Pose = merge(lunge(0.9), { root = { -6, -10, 0, -0.5 } })
+	local kick: Pose = merge(lunge(0.9), { root = { -1, -10, 0, -0.56 } })
 	return {
-		k(0.25, merge(STAND, lifted(rig.aim, 70), body(rig, 18, 18)), "out"),
-		k(0.5, merge(rig.full, body(rig, 0, 0), low), "inOut"),
-		k(0.55, merge(tremble(rig.full, 2), body(rig, 0, 0), low), "inOut"),
-		k(0.58, merge(rig.loose, body(rig, 6, 0), low), "out"),
-		k(0.68, merge(rig.after, body(rig, 5, 0), low), "out"),
+		k(0.1, merge(rig.reach, planted(10, 0.08), body(rig, 4, 10)), "out"),
+		k(0.28, merge(lifted(rig.aim, 78), tall, body(rig, 22, 10)), "out"),
+		k(0.4, merge(lifted(tremble(rig.aim, 4), 80), tall, body(rig, 24, 10)), "inOut"),
+		k(0.5, merge(rig.full, low, body(rig, -6, 10)), "in"),
+		k(0.55, merge(tremble(rig.full, 2), low, body(rig, -6, 10)), "inOut"),
+		k(0.58, merge(rig.loose, kick, body(rig, 6, 10)), "snap"),
+		k(0.7, merge(rig.after, kick, body(rig, 4, 10)), "out"),
+		k(
+			0.84,
+			merge(lifted(rig.after, -14), merge(lunge(0.5), { root = { -2, -10, 0, -0.28 } }), body(rig, 2, 10)),
+			"inOut"
+		),
 	}
 end
 motions.stormArrow = {
@@ -1214,13 +1457,16 @@ motions.stormArrow = {
 }
 
 -- S77 (ROZWOJ 11.3-11.5): path skills of the Hunter.
--- Draw a Bead (Marksman): the bow levelled at the prey and the string to the eye at the mark (0.25), then a slow draw
--- held still (0.55-0.7). Unlike Hunter's Mark the weapon aims (Mark: a bare pointing arm and a nod).
+-- Draw a Bead (Marksman): the arrow nocked (0.12), the bow snapped level at the prey with the head and chest leaning into
+-- the sight over bent knees (0.25: the mark), then a slow draw to the cheek held dead still (0.55-0.82). Unlike Hunter's
+-- Mark the weapon aims (Mark: a bare pointing arm and a nod).
 local function drawBeadKeys(rig: ShotRig): { Key }
 	return {
-		k(0.25, merge(STAND, rig.aim, body(rig, 0, 4)), "out"),
-		k(0.55, merge(STAND, rig.full, body(rig, 0, -4)), "inOut"),
-		k(0.7, merge(STAND, tremble(rig.full, 2), body(rig, 0, -4))),
+		k(0.12, merge(rig.nock, planted(24, 0.12), body(rig, 0, 24)), "out"),
+		k(0.25, merge(rig.aim, planted(24, 0.3, -4), body(rig, -10, 24)), "snap"),
+		k(0.55, merge(rig.full, planted(24, 0.34, -4), body(rig, -8, 24)), "inOut"),
+		k(0.7, merge(tremble(rig.full, 2), planted(24, 0.34, -4), body(rig, -8, 24)), "inOut"),
+		k(0.82, merge(rig.full, planted(24, 0.3, -3), body(rig, -6, 24)), "inOut"),
 	}
 end
 motions.drawBead = {
@@ -1230,17 +1476,22 @@ motions.drawBead = {
 	variants = { crossbowOf(drawBeadKeys) },
 }
 
--- Heartseeker (Marksman, capstone): kneeling, a full draw held for the whole aim (the loop lasts castTime, its ends the
--- same pose so the loop does not jump; a breath of the elbow in the middle), the release 0.02 s after the loop's end,
--- when the server's shot comes. No hit, no release, no lock (moving cancels the aim; the pin and the S77 test).
+-- Heartseeker (Marksman, capstone): an arrow taken on the way down (0.14), dropped onto the knee turned side-on with the
+-- string half drawn (0.32), a full draw held for the whole aim (the loop lasts castTime, its ends the same pose so the
+-- loop does not jump; a breath of the chest and the elbow in the middle), the release 0.02 s after the loop's end, when
+-- the server's shot comes, the hand flung back. No hit, no release, no lock (moving cancels the aim; the pin and the S77
+-- test).
+local HEART_KNEEL: Pose = merge(KNEEL, { root = { 0, -20, 0, -1.3 } })
 local function heartseekerKeys(rig: ShotRig): { Key }
 	return {
-		k(0.3, merge(KNEEL, rig.aim, body(rig, -4, 0)), "out"),
-		k(0.5, merge(KNEEL, rig.full, body(rig, -4, -2)), "inOut"),
-		k(0.65, merge(KNEEL, tremble(rig.full, 2), body(rig, -4, -3)), "inOut"),
-		k(0.8, merge(KNEEL, rig.full, body(rig, -4, -2)), "inOut"),
-		k(0.82, merge(KNEEL, rig.loose, body(rig, 6, -2)), "out"),
-		k(0.92, merge(KNEEL, rig.after, body(rig, 5, -2)), "out"),
+		k(0.14, merge(rig.reach, crouch(0.8), { root = { 0, -10, 0, -0.72 } }, body(rig, -4, 10)), "out"),
+		k(0.32, merge(rig.aim, HEART_KNEEL, body(rig, -4, 20)), "out"),
+		k(0.5, merge(rig.full, HEART_KNEEL, body(rig, -6, 20)), "inOut"),
+		k(0.65, merge(tremble(rig.full, 2), HEART_KNEEL, body(rig, -3, 20)), "inOut"),
+		k(0.8, merge(rig.full, HEART_KNEEL, body(rig, -6, 20)), "inOut"),
+		k(0.82, merge(rig.loose, HEART_KNEEL, body(rig, 8, 20)), "snap"),
+		k(0.94, merge(rig.after, HEART_KNEEL, body(rig, 6, 20)), "out"),
+		k(1.1, merge(lifted(rig.after, -16), HEART_KNEEL, body(rig, 2, 20)), "inOut"),
 	}
 end
 motions.heartseeker = {
@@ -1250,44 +1501,84 @@ motions.heartseeker = {
 	variants = { crossbowOf(heartseekerKeys) },
 }
 
--- Venom Snare (Trapper): kneeling, the snare thrown underhand: it leaves the hand at 0.14 (SkillVfx toss) and lands on
--- the point at the set (0.34), the arm following through.
+-- Venom Snare (Trapper): dropped into a long, low bowling stride, the snare swung back behind the right hip (0.08) and
+-- slung underhand at the point (it leaves the hand at 0.14, SkillVfx toss), the arm following through high (0.24) and
+-- pointing as it lands on the point (the set, 0.34), the bow arm out behind for balance.
+local LOW_THROW: Pose = {
+	root = { -8, 0, 0, -0.7 },
+	rHip = { -24, 0, 8 },
+	lHip = { 56, 0, -8 },
+	rKnee = { 70 },
+	lKnee = { 78 },
+}
 motions.venomSnare = {
 	keys = {
 		k(
 			0.08,
-			merge(KNEEL, {
-				rShoulder = { -35, 0, 15 },
-				rElbow = { 45, 0, 0 },
-				lShoulder = { 30, 0, -20 },
-				waist = { -15, 10, 0 },
+			merge(LOW_THROW, {
+				rShoulder = { -55, 0, 18 },
+				rElbow = { 25, 0, 0 },
+				rWrist = { -10, 0, 0 },
+				lShoulder = { 45, 10, -30 },
+				lElbow = { 25, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -12, -28, 0 },
 			}),
 			"out"
 		),
 		k(
 			0.14,
-			merge(KNEEL, {
-				rShoulder = { 80, 0, 10 },
+			merge(LOW_THROW, {
+				rShoulder = { 60, 0, 6 },
+				rElbow = { 8, 0, 0 },
+				rWrist = { -35, 0, 0 },
+				lShoulder = { 10, 0, -45 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -20, 12, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.24,
+			merge(LOW_THROW, {
+				root = { -4, 0, 0, -0.6 },
+				rShoulder = { 115, -5, 6 },
 				rElbow = { 10, 0, 0 },
-				lShoulder = { 30, 0, -20 },
-				waist = { -25, -10, 0 },
+				rWrist = { -20, 0, 0 },
+				lShoulder = { -10, 0, -45 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -14, 20, 0 },
 			}),
 			"out"
 		),
 		k(
 			0.34,
-			merge(
-				KNEEL,
-				{ rShoulder = { 65, 0, 10 }, rElbow = { 15, 0, 0 }, lShoulder = { 32, 0, -20 }, waist = { -24, -8, 0 } }
-			),
-			"inOut"
+			merge(LOW_THROW, {
+				root = { -6, 0, 0, -0.64 },
+				rShoulder = { 92, 0, 6 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { 0, 0, 0 },
+				lShoulder = { 0, 0, -40 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -16, 14, 0 },
+			}),
+			"snap"
 		),
 		k(
 			0.5,
-			merge(
-				KNEEL,
-				{ rShoulder = { 55, 0, 10 }, rElbow = { 20, 0, 0 }, lShoulder = { 32, 0, -20 }, waist = { -20, -6, 0 } }
-			)
+			merge(crouch(0.4), {
+				rShoulder = { 50, 0, 15 },
+				rElbow = { 20, 0, 0 },
+				rWrist = { 0, 0, 0 },
+				lShoulder = { 20, 10, -25 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -10, 6, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
@@ -1295,41 +1586,80 @@ motions.venomSnare = {
 	lock = true,
 }
 
--- Snarefield (Trapper, capstone): crouched, the snares scattered in a sweep from right to left (0.15-0.45); they leave
--- the hand one by one along the sweep (SkillVfx toss 0.2-0.4) and land on the ring at the set (0.45).
+-- Snarefield (Trapper, capstone): a low crouch with the throwing arm cocked across the body and the chest coiled to the
+-- left (0.12), then one wide backhand sweep scattering the snares (they leave the hand along it, SkillVfx toss 0.2-0.4)
+-- as the whole body unwinds to the right, the arm flung out at its end; the snares land on the ring at the set (0.45)
+-- as the hunter sinks with the bow hand down at the ground.
+local function scatter(yaw: number, sink: number, arm: Pose, waist: number): Pose
+	return merge(crouch(sink), { root = { 0, yaw, 0, -0.9 * sink }, waist = { -18, waist, 0 } }, arm)
+end
 motions.snarefield = {
 	keys = {
 		k(
-			0.15,
-			merge(crouch(0.8), {
-				rShoulder = { 40, 40, 0 },
-				rElbow = { 60, 0, 0 },
-				lShoulder = { 30, 0, -20 },
-				waist = { -20, 30, 0 },
-				root = { 0, 25, 0, -0.72 },
-			}),
+			0.12,
+			scatter(28, 0.85, {
+				rShoulder = { 55, 70, 0 },
+				rElbow = { 95, 0, 0 },
+				lShoulder = { 20, 0, -30 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, 32),
 			"out"
 		),
 		k(
-			0.45,
-			merge(crouch(0.8), {
-				rShoulder = { 60, -60, 0 },
+			0.2,
+			scatter(22, 0.8, {
+				rShoulder = { 70, 45, 5 },
+				rElbow = { 40, 0, 0 },
+				lShoulder = { 18, 0, -32 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, 24),
+			"in"
+		),
+		k(
+			0.3,
+			scatter(0, 0.8, {
+				rShoulder = { 82, -5, 10 },
 				rElbow = { 10, 0, 0 },
-				lShoulder = { 30, 0, -20 },
-				waist = { -20, -40, 0 },
-				root = { 0, -25, 0, -0.72 },
-			}),
+				lShoulder = { 15, 0, -35 },
+				lElbow = { 20, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, 0),
 			"linear"
 		),
 		k(
-			0.6,
-			merge(crouch(0.8), {
-				rShoulder = { 45, -50, 0 },
+			0.4,
+			scatter(-24, 0.8, {
+				rShoulder = { 75, -65, 20 },
+				rElbow = { 5, 0, 0 },
+				lShoulder = { 25, 0, -25 },
+				lElbow = { 15, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, -36),
+			"linear"
+		),
+		k(
+			0.45,
+			scatter(-28, 0.92, {
+				rShoulder = { 66, -75, 25 },
+				rElbow = { 8, 0, 0 },
+				lShoulder = { 40, 0, -10 },
+				lElbow = { 8, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, -40),
+			"out"
+		),
+		k(
+			0.62,
+			scatter(-20, 0.5, {
+				rShoulder = { 40, -40, 20 },
 				rElbow = { 15, 0, 0 },
-				lShoulder = { 30, 0, -20 },
-				waist = { -18, -35, 0 },
-				root = { 0, -20, 0, -0.72 },
-			})
+				lShoulder = { 30, 10, -15 },
+				lElbow = { 10, 0, 0 },
+				lWrist = { -60, 0, 0 },
+			}, -24),
+			"inOut"
 		),
 	},
 	recover = 0.35,
@@ -1337,53 +1667,94 @@ motions.snarefield = {
 	lock = true,
 }
 
--- Falcon (Scout): the left forearm raised (0.15), the bird released upwards (0.35), the arm left up a moment.
+-- Falcon (Scout): the left forearm raised before the chest with the bird on it (0.12), a dip of the knees and the arm
+-- (0.26), then the bird launched upwards (0.35): the arm thrown up to the sky on the toes, the body arching after it,
+-- the right arm out for balance; the eyes follow it up.
 motions.falcon = {
 	keys = {
 		k(
-			0.15,
+			0.12,
 			merge(STAND, {
-				lShoulder = { 60, 0, -10 },
+				lShoulder = { 70, 10, -10 },
 				lElbow = { 95, 0, 0 },
-				rShoulder = { 20, 0, 10 },
-				rElbow = { 10, 0, 0 },
+				rShoulder = { 50, 30, 0 },
+				rElbow = { 90, 0, 0 },
 				waist = { 0, -10, 0 },
 			}),
 			"out"
 		),
 		k(
+			0.26,
+			merge(crouch(0.35), {
+				lShoulder = { 55, 10, -10 },
+				lElbow = { 105, 0, 0 },
+				rShoulder = { 30, 10, 15 },
+				rElbow = { 60, 0, 0 },
+				waist = { -10, -10, 0 },
+			}),
+			"inOut"
+		),
+		k(
 			0.35,
 			merge(STAND, {
-				lShoulder = { 165, 10, -10 },
-				lElbow = { 10, 0, 0 },
-				rShoulder = { 20, 0, 10 },
+				root = { 6, 0, 0, 0.25 },
+				lShoulder = { 170, 10, -10 },
+				lElbow = { 5, 0, 0 },
+				rShoulder = { 30, 0, 35 },
 				rElbow = { 10, 0, 0 },
-				waist = { 8, -10, 0 },
+				waist = { 12, -10, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.5,
+			merge(STAND, {
+				root = { 5, 0, 0, 0.12 },
+				lShoulder = { 162, 10, -10 },
+				lElbow = { 10, 0, 0 },
+				rShoulder = { 24, 0, 30 },
+				rElbow = { 10, 0, 0 },
+				waist = { 16, -10, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.6,
+			0.7,
 			merge(STAND, {
-				lShoulder = { 150, 10, -10 },
+				lShoulder = { 140, 10, -10 },
 				lElbow = { 15, 0, 0 },
-				rShoulder = { 20, 0, 10 },
+				rShoulder = { 20, 0, 20 },
 				rElbow = { 10, 0, 0 },
-				waist = { 5, -10, 0 },
-			})
+				waist = { 10, -10, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.35,
 }
 
--- The Drive (Scout, capstone): the bow raised to the sky, a sweep from the outside in (the drive), the release (0.38).
--- Unlike Arrow Rain the body turns through the sweep and the arrows land on the rim (SkillVfx rim).
+-- The Drive (Scout, capstone): arrows from the quiver (0.1), the bow raised high and drawn at the far left over wide
+-- feet (0.22), then the whole body sweeps across in an arc to the right, leaning back (an in-between key on the arc),
+-- the release at the end of the sweep (0.38); the arrows land on the rim (SkillVfx rim). Unlike Arrow Rain the body
+-- turns through the sweep.
 local function driveKeys(rig: ShotRig): { Key }
+	local function feet(yaw: number, sink: number): Pose
+		return {
+			root = { 6, yaw, 0, -sink },
+			rHip = { 4, 0, 16 },
+			lHip = { 4, 0, -16 },
+			rKnee = { 10 + 60 * sink },
+			lKnee = { 10 + 60 * sink },
+		}
+	end
 	return {
-		k(0.2, merge(STAND, lifted(rig.aim, 75), body(rig, 25, 43), { root = { 6, 25, 0, 0 } }), "out"),
-		k(0.38, merge(STAND, lifted(rig.loose, 75), body(rig, 28, -17), { root = { 6, -25, 0, 0 } }), "linear"),
-		k(0.5, merge(STAND, lifted(rig.after, 73), body(rig, 26, -14), { root = { 5, -22, 0, 0 } })),
+		k(0.1, merge(rig.reach, feet(20, 0.12), body(rig, 6, 30)), "out"),
+		k(0.22, merge(lifted(rig.full, 64), feet(26, 0.2), body(rig, 24, 36)), "out"),
+		k(0.31, merge(lifted(rig.full, 68), feet(0, 0.26), body(rig, 26, 10)), "in"),
+		k(0.38, merge(lifted(rig.loose, 72), feet(-26, 0.24), body(rig, 30, -16)), "snap"),
+		k(0.48, merge(lifted(rig.after, 64), feet(-30, 0.2), body(rig, 24, -18)), "out"),
+		k(0.62, merge(lifted(rig.after, 28), feet(-20, 0.1), body(rig, 10, -10)), "inOut"),
 	}
 end
 motions.drive = {
@@ -1395,24 +1766,33 @@ motions.drive = {
 }
 
 -- S144 (DESIGN-18 §6.3): the Hunter pools' new skills from the shooting rigs (S115: one function per shot, the crossbow
--- variant through crossbowOf; the Crossbow's skills always play it, the Bow's with a crossbow only in AnimLab); the look
--- apart is their SkillVfx. A full motion pass comes with W03-W07.
--- Heavy Bolt (the Crossbow's S1): a braced stance with the left foot forward, a slow full draw (0.36) and a heavy
--- release with the shoulders kicked back (0.42, the server's release).
+-- variant through crossbowOf; the Crossbow's skills always play it, the Bow's with a crossbow only in AnimLab).
+-- Heavy Bolt (the Crossbow's S1): the weapon brought up from the hip (0.12), braced with the left foot forward and the
+-- weight leaning in (0.26), a slow full draw (0.36) and a heavy release (0.42, the server's release): the kick throws
+-- the shoulders and the whole body back onto the bent back knee, the brace sinking.
 local BRACED: Pose = {
-	root = { 0, 0, 0, -0.2 },
-	rHip = { -8, 0, 6 },
-	lHip = { 18, 0, -6 },
-	rKnee = { 12 },
-	lKnee = { 18 },
+	root = { 0, -14, 0, -0.25 },
+	rHip = { -12, 0, 8 },
+	lHip = { 22, 0, -8 },
+	rKnee = { 22 },
+	lKnee = { 22 },
+}
+local BRACED_KICK: Pose = {
+	root = { 6, -14, 0, -0.42 },
+	rHip = { -6, 0, 8 },
+	lHip = { 16, 0, -8 },
+	rKnee = { 40 },
+	lKnee = { 14 },
 }
 local function heavyBoltKeys(rig: ShotRig): { Key }
 	return {
-		k(0.18, merge(rig.aim, BRACED, body(rig, 4, 0)), "out"),
-		k(0.36, merge(rig.full, BRACED, body(rig, 0, 0)), "inOut"),
+		k(0.12, merge(rig.nock, planted(8, 0.1), body(rig, 2, 8)), "out"),
+		k(0.26, merge(rig.aim, BRACED, body(rig, -4, 14)), "out"),
+		k(0.36, merge(rig.full, BRACED, body(rig, -6, 14)), "inOut"),
 		-- W30: the heavy kick throws the shoulders back and sinks the brace (its own silhouette against Double Shot)
-		k(0.42, merge(rig.loose, BRACED, body(rig, 18, 0), { root = { -10, 0, 0, -0.45 } }), "out"),
-		k(0.54, merge(rig.after, BRACED, body(rig, 10, 0)), "out"),
+		k(0.42, merge(rig.loose, BRACED_KICK, body(rig, 16, 14)), "snap"),
+		k(0.54, merge(rig.after, BRACED_KICK, body(rig, 10, 14)), "out"),
+		k(0.68, merge(lifted(rig.after, -20), BRACED, body(rig, 3, 14)), "inOut"),
 	}
 end
 motions.heavyBolt = {
@@ -1423,15 +1803,16 @@ motions.heavyBolt = {
 	variants = { crossbowOf(heavyBoltKeys) },
 }
 
--- Pinning Shot (the Bow's K1): a short step forward with the weapon aimed down at the target's feet, a quick draw and
--- the release at 0.28.
+-- Pinning Shot (the Bow's K1): a quick step in with the arrow nocked low (0.08), a lunge with the weapon aimed down at
+-- the target's feet and drawn (0.2), the release at 0.28 with the bow hand driving down, the lunge held.
 local function pinningShotKeys(rig: ShotRig): { Key }
-	local step: Pose = lunge(0.4)
+	local step: Pose = merge(lunge(0.6), { root = { -8, -12, 0, -0.32 } })
 	return {
-		k(0.16, merge(lifted(rig.aim, -18), step, body(rig, -6, 6)), "out"),
-		k(0.24, merge(lifted(rig.full, -20), step, body(rig, -8, 6)), "inOut"),
-		k(0.28, merge(lifted(rig.loose, -20), step, body(rig, -4, 6)), "out"),
-		k(0.38, merge(lifted(rig.after, -16), step, body(rig, -2, 6)), "out"),
+		k(0.08, merge(lifted(rig.nock, -10), lunge(0.25), { root = { -3, -6, 0, -0.12 } }, body(rig, -4, 6)), "out"),
+		k(0.2, merge(lifted(rig.full, -22), step, body(rig, -12, 12)), "out"),
+		k(0.28, merge(lifted(rig.loose, -26), step, body(rig, -8, 12)), "snap"),
+		k(0.38, merge(lifted(rig.after, -20), step, body(rig, -6, 12)), "out"),
+		k(0.5, merge(lifted(rig.after, -34), lunge(0.3), { root = { -3, -12, 0, -0.16 } }, body(rig, -3, 12)), "inOut"),
 	}
 end
 motions.pinningShot = {
@@ -1441,46 +1822,76 @@ motions.pinningShot = {
 	variants = { crossbowOf(pinningShotKeys) },
 }
 
--- Wind Step (the Bow's O1): a light skip to the left with the legs crossing, the weapon held low (the buff at 0.15),
--- landing crouched and turned toward the enemy (0.32).
+-- Wind Step (the Bow's O1): a quick dip (0.06), a light push-off into a spinning hop to the left with the arms flung wide
+-- (the buff at 0.15), a full turn in the air with the legs tucked and crossing (0.24), landing crouched and facing the
+-- enemy again with the bow raised (0.32), then up.
 motions.windstep = {
 	keys = {
 		k(
-			0.15,
-			merge(air(0.8, 0.6), {
-				root = { 0, 18, -10, 0.8 },
-				rShoulder = { 30, 0, 40 },
-				rElbow = { 20, 0, 0 },
-				lShoulder = { 45, 20, -15 },
+			0.06,
+			merge(crouch(0.45), {
+				root = { -6, 20, 0, -0.4 },
+				rShoulder = { 20, 0, 25 },
+				rElbow = { 40, 0, 0 },
+				lShoulder = { 40, 20, -15 },
 				lElbow = { 10, 0, 0 },
 				lWrist = { -60, 0, 0 },
-				waist = { -6, 14, 0 },
+				waist = { -10, -10, 0 },
 			}),
 			"out"
 		),
 		k(
-			0.32,
-			merge(crouch(0.4), {
-				root = { 0, 28, 6, -0.36 },
-				rShoulder = { 25, 0, 35 },
-				rElbow = { 30, 0, 0 },
-				lShoulder = { 60, 22, -10 },
-				lElbow = { 5, 0, 0 },
+			0.15,
+			merge(air(0.7, 0.4), {
+				root = { 0, 120, -14, 0.7 },
+				rShoulder = { 80, 0, 75 },
+				rElbow = { 15, 0, 0 },
+				lShoulder = { 80, 0, -75 },
+				lElbow = { 10, 0, 0 },
 				lWrist = { -60, 0, 0 },
-				waist = { 0, -20, 0 },
+				waist = { 6, 15, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.24,
+			merge(air(1.25, 0.9), {
+				root = { 0, 250, -8, 1.25 },
+				lHip = { 40, 0, 10 },
+				rShoulder = { 40, 0, 30 },
+				rElbow = { 60, 0, 0 },
+				lShoulder = { 45, 0, -25 },
+				lElbow = { 40, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { 0, 10, 0 },
+			}),
+			"linear"
+		),
+		k(
+			0.32,
+			merge(crouch(0.55), {
+				root = { -4, 360, 6, -0.5 },
+				rShoulder = { 25, 0, 40 },
+				rElbow = { 30, 0, 0 },
+				lShoulder = { 82, 24, 0 },
+				lElbow = { 4, 0, 0 },
+				lWrist = { -60, 0, 0 },
+				waist = { -6, -18, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.45,
-			merge(STAND, {
+			0.46,
+			merge(crouch(0.2), {
+				root = { 0, 360, 0, -0.18 },
 				rShoulder = { 20, 0, 25 },
 				rElbow = { 25, 0, 0 },
-				lShoulder = { 55, 20, -10 },
-				lElbow = { 5, 0, 0 },
+				lShoulder = { 60, 20, -8 },
+				lElbow = { 6, 0, 0 },
 				lWrist = { -60, 0, 0 },
-				waist = { 0, -12, 0 },
-			})
+				waist = { 0, -14, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.25,
@@ -1488,14 +1899,16 @@ motions.windstep = {
 	land = 0.32,
 }
 
--- Net Shot (the Crossbow's K2): the weapon raised for a high arc of the net (the release and the landing at 0.3, the
--- body leaning back a little; lower than Arrow Rain's shot at the sky).
+-- Net Shot (the Crossbow's K2): the weapon brought up from the hip (0.1) and raised for a high arc of the net over set
+-- feet (0.22), the release and the landing at 0.3 with a heavy thunk that rocks the whole body back, the weapon kicked
+-- up; lower than Arrow Rain's shot at the sky.
 local function netShotKeys(rig: ShotRig): { Key }
 	return {
-		k(0.18, merge(STAND, lifted(rig.aim, 35), body(rig, 10, 10)), "out"),
-		k(0.27, merge(STAND, lifted(rig.full, 38), body(rig, 12, 10)), "inOut"),
-		k(0.3, merge(STAND, lifted(rig.loose, 40), body(rig, 16, 10)), "out"),
-		k(0.42, merge(STAND, lifted(rig.after, 34), body(rig, 12, 10)), "out"),
+		k(0.1, merge(lifted(rig.nock, 10), planted(18, 0.1), body(rig, 2, 18)), "out"),
+		k(0.22, merge(lifted(rig.full, 34), planted(18, 0.2, 4), body(rig, 8, 18)), "out"),
+		k(0.3, merge(lifted(rig.loose, 44), planted(18, 0.3, 8), body(rig, 18, 18)), "snap"),
+		k(0.42, merge(lifted(rig.after, 34), planted(18, 0.24, 5), body(rig, 12, 18)), "out"),
+		k(0.56, merge(lifted(rig.after, 8), planted(18, 0.12, 2), body(rig, 4, 18)), "inOut"),
 	}
 end
 motions.netShot = {
@@ -1506,14 +1919,18 @@ motions.netShot = {
 	variants = { crossbowOf(netShotKeys) },
 }
 
--- Executioner's Bolt (the Crossbow's S3): kneeling, a deliberate aim with the elbow trembling (0.44), the release at
--- 0.5 with a hard recoil.
+-- Executioner's Bolt (the Crossbow's S3): dropped heavily onto one knee with the bolt set (0.16), a deliberate aim
+-- (0.3) held with the elbow trembling (0.44), the release at 0.5 with a hard recoil that rocks the kneeling body back,
+-- the follow-through held over the knee.
+local EXEC_KNEEL: Pose = merge(KNEEL, { root = { 0, -14, 0, -1.3 } })
 local function deadlyBoltKeys(rig: ShotRig): { Key }
 	return {
-		k(0.25, merge(KNEEL, rig.aim, body(rig, -2, 6)), "out"),
-		k(0.44, merge(KNEEL, tremble(rig.full, 2), body(rig, -4, 4)), "inOut"),
-		k(0.5, merge(KNEEL, rig.loose, body(rig, 10, 4), { root = { -8, 0, 0, -1.3 } }), "out"),
-		k(0.62, merge(KNEEL, rig.after, body(rig, 6, 4)), "out"),
+		k(0.16, merge(rig.nock, KNEEL, { root = { -8, -14, 0, -1.42 } }, body(rig, -8, 14)), "out"),
+		k(0.3, merge(rig.aim, EXEC_KNEEL, body(rig, -4, 14)), "out"),
+		k(0.44, merge(tremble(rig.full, 3), EXEC_KNEEL, body(rig, -6, 14)), "inOut"),
+		k(0.5, merge(rig.loose, KNEEL, { root = { 7, -14, 0, -1.36 } }, body(rig, 14, 14)), "snap"),
+		k(0.62, merge(rig.after, KNEEL, { root = { 4, -14, 0, -1.32 } }, body(rig, 9, 14)), "out"),
+		k(0.78, merge(lifted(rig.after, -20), EXEC_KNEEL, body(rig, 2, 14)), "inOut"),
 	}
 end
 motions.deadlyBolt = {
