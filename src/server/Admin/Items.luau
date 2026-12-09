@@ -118,6 +118,77 @@ commands.legend = function(player, args)
 	end)
 end
 
+-- Owner 2026-12-09 (POPRAWKI1 #1, loot on the ground): every look a bag can have (Logic/LootLook), in two rows in
+-- front of the player, to look at them without farming. Row one: a common pouch, a Unique pouch, a heap chest ajar,
+-- a Heroic chest open, a focus floating; row two: a blade stuck, an axe bitten in, a club, a bow and a shield lying.
+-- Items of the character's level; Legendary and Mythic (pillar, announcement) come from /legend.
+type LookEntry = { base: string?, mats: { string }?, rarity: number }
+local LOOK_ROWS: { { LookEntry } } = {
+	{
+		{ mats = { "boar_tusk" }, rarity = Rarities.COMMON },
+		{ base = "armor_heavy", rarity = Rarities.UNIQUE },
+		{ mats = { "boar_tusk", "crow_feather", "cursed_bone", "ectoplasm" }, rarity = Rarities.COMMON },
+		{ base = "armor_heavy", rarity = Rarities.HEROIC },
+		{ base = "wand", rarity = Rarities.HEROIC },
+	},
+	{
+		{ base = "sword1h", rarity = Rarities.UNIQUE },
+		{ base = "axe2h", rarity = Rarities.COMMON },
+		{ base = "mace1h", rarity = Rarities.COMMON },
+		{ base = "bow", rarity = Rarities.UNIQUE },
+		{ base = "shield", rarity = Rarities.HEROIC },
+	},
+}
+local LOOK_GAP = 6 -- studs between two bags of the showcase
+
+-- The base item of `base` for `level` (ids are <base>_1, _5, _10 ... _100).
+local function baseFor(base: string, level: number): string
+	local id = `{base}_1`
+	for lvl = 5, level, 5 do
+		if Items.get(`{base}_{lvl}`) then
+			id = `{base}_{lvl}`
+		end
+	end
+	return id
+end
+
+commands.lootlook = function(player, _args)
+	withCharacter(player, function()
+		local character = PlayerStateService.GetCharacter(player)
+		local model = player.Character
+		if not character or not model then
+			return
+		end
+		local rng = Rng.new()
+		local pivot = model:GetPivot()
+		local spawned = 0
+		for row, entries in LOOK_ROWS do
+			for i, entry in entries do
+				local items = {}
+				if entry.base then
+					local id = baseFor(entry.base, character.level)
+					table.insert(
+						items,
+						ItemRoll.rollItem(id, character.level, entry.rarity, rng, InventoryService.NewUid())
+					)
+				end
+				local mats: { string } = entry.mats or {}
+				for _, mat in mats do
+					if Items.get(mat) then
+						table.insert(items, ItemRoll.makeStack(mat, 3, InventoryService.NewUid()))
+					end
+				end
+				local x = (i - (#entries + 1) / 2) * LOOK_GAP
+				local position = (pivot * CFrame.new(x, -2.5, -4 - row * LOOK_GAP)).Position
+				if #items > 0 and LootService.SpawnBag(player, position, items) then
+					spawned += 1
+				end
+			end
+		end
+		reply(player, "admin.lootlook.ok", { n = spawned })
+	end)
+end
+
 commands.lootsim = function(player, args)
 	local monsterId = args[1]
 	local def = monsterId and Monsters.get(monsterId)

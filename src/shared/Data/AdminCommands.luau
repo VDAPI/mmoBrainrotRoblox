@@ -235,6 +235,8 @@ cmd("items", "givex", {
 	enum("equip", { "no", "yes" }, true, "no"),
 })
 cmd("items", "legend", { enum("rarity", { "legendary", "mythic" }, true, "legendary") })
+-- Owner 2026-12-09: every look of loot on the ground in two rows in front of you (Logic/LootLook).
+cmd("items", "lootlook", {})
 cmd("items", "lootsim", {
 	ref("monster", "monster"),
 	enum("variant", { "0", "1", "2", "normal", "elite", "elite2" }, true, "0"),

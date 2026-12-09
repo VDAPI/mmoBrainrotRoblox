@@ -16084,6 +16084,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Zmienione: `Logic/Companion` (`resumeAt`, `resume`), `Config.Companion.resumeRoute`,
   `Services/CompanionService` (`templates`, `figureOf`, `groundAt`, `refOf`, budowa w `task.spawn`),
   `Controllers/NpcController` (`away`, `touched`), test „joining again…” w `tests/companion.spec`.
+- Druga runda Studio Play: `Logic/Companion` (`Where`, `candidates`, `reachable`, `spawnNow`), `Services/CompanionService`
+  (`Refresh` z miejscem gracza, bez ciała zostaje obecny; `isStep` w `blocked`), `UI/QuestText` (`companionFigure(questId)`,
+  wskazanie towarzysza tylko w fazie `wait`), test „where the player stands…”.
 
 ## Noc 2026-12-08: dźwięki broni, questów i muzyka (POPRAWKI1 pkt 2)
 - Właściciel: „dźwięki trzeba dodać, bo jest jeden na wszystko, kusza dźwięk kuszy, odbieranie questów zmienić na lepszy
@@ -16132,9 +16135,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   walką), `PathService` (bez `inRun`), `Data/Npcs` (usługa `expreset`, `oblivion_monk`), `Data/Town/npcExtra` (240, 10),
   `Data/NpcLooks`, `Data/NpcStyles`, `Logic/MapMarkers`, `WorldMap/Cards`, `NpcController` (okno potwierdzenia z poziomem,
   procentem i ceną), `Config.ExpReset`, `tools/balance_reasons`, Locale, `docs/ROZWOJ.md` 2.9, `docs/DESIGN.md`, dane wiki.
-- Druga runda Studio Play: `Logic/Companion` (`Where`, `candidates`, `reachable`, `spawnNow`), `Services/CompanionService`
-  (`Refresh` z miejscem gracza, bez ciała zostaje obecny; `isStep` w `blocked`), `UI/QuestText` (`companionFigure(questId)`,
-  wskazanie towarzysza tylko w fazie `wait`), test „where the player stands…”.
 
 ## 2026-12-08: podpisy umiejętności (efekty każdej umiejętności osobno)
 - Właściciel: umiejętności „na jedno kopyto”, mało cząsteczek, „kwadraty pobugowane”. Przyczyny: każde trafienie to ta
@@ -16149,3 +16149,16 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Animacje: `Data/SkillMotions` (wszystkie 105 ruchów aktywnych umiejętności czterech klas: zamach, uderzenie całym
   ciałem z wygładzeniami `snap` / `back`, dobicie; warianty broni i fal tak samo; bez zmian czasów serwera).
 - Bez przeglądu w Studio (nikt tego jeszcze nie oglądał w grze).
+
+## 2026-12-09: łup na ziemi (POPRAWKI1 #1)
+- Właściciel: wygląd dropów na ziemi brzydki (pomarańczowa kula i biały klocek), ma być ładniej, można w Blenderze.
+- Nowe: `Logic/LootLook` (co pokazać, pozy broni `POSES`, aureola, iskry, krąg, snop, wieko `LID`), `Logic/LootShapes`
+  (sakiewka i skrzynia jako prymitywy; `PALETTE`, `MESH_MATERIAL`, `ACCENT`, `HINGE`), `Vfx/LootModel` (broń z
+  `WeaponBuild`, części albo model z `Assets.Loot` czytany przez `MarkerFrame`, aureola, krąg run, iskry, snop),
+  `tests/lootlook.spec`, `tests/lootshapes.spec`, `tools/loot` (`dump_shapes.luau`, `preview_parts.py`, `lootscene.py`,
+  `build_loot.py`), `art/loot/loot_pouch.glb`, `art/loot/loot_chest.glb`, komenda `/lootlook` (`Admin/Items`,
+  `Data/AdminCommands`: każdy wygląd łupu w dwóch rzędach przed graczem).
+- Zmienione: `Controllers/LootController` (wejście: spadanie z odbiciem, wbicie z drżeniem, wznoszenie; fala na ziemi;
+  unoszenie i obrót; tabliczka z ikoną przedmiotu; grunt promieniem pod punktem serwera), `tools/studio/sort_imports`
+  (`loot_*` → `Assets.Loot`), `docs/ASSETS.md`.
+- Wygląd sprawdzony renderami Blendera (Cycles): wersja z części i modele, z bliska i z odległości kamery gry.

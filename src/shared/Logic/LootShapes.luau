@@ -70,7 +70,8 @@ LootShapes.MESH_MATERIAL = table.freeze({
 export type Accent = { mat: string, light: number?, brightness: number? }
 LootShapes.ACCENT = table.freeze({
 	bead = { mat = "Glass" },
-	heapGem = { mat = "Neon", light = 8, brightness = 2 },
+	heapGem = { mat = "Neon", light = 8, brightness = 2 }, -- the glowing core of the heap
+	heapJewel = { mat = "Glass" },
 	lidGem = { mat = "Glass", light = 5, brightness = 1 },
 } :: { [string]: Accent })
 
@@ -407,8 +408,9 @@ function LootShapes.chest(open: number): { Prim }
 	prim(list, "heap", "blob", { innerW - 0.1, 0.5, innerD - 0.1 }, { 0, 0.66, 0 }, nil, "gold", "Metal")
 	local gemMat, gemOpts = accentOpts("heapGem")
 	prim(list, "heapGem", "ball", { 0.2, 0.2, 0.2 }, { -0.42, 0.9, 0.1 }, nil, "accent", gemMat, gemOpts)
+	local jewelMat = accentOpts("heapJewel")
 	for _, g in { { 0.15, 0.38, 0.89, -0.16 }, { 0.12, 0.05, 0.92, 0.25 } } do
-		prim(list, "heapGem", "ball", { g[1], g[1], g[1] }, { g[2], g[3], g[4] }, nil, "accent", gemMat, {
+		prim(list, "heapJewel", "ball", { g[1], g[1], g[1] }, { g[2], g[3], g[4] }, nil, "accent", jewelMat, {
 			detail = true,
 		})
 	end
