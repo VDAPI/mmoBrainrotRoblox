@@ -4113,10 +4113,10 @@ motions.lightningLance = {
 			0.1,
 			merge(crouch(0.4), {
 				root = { 2, -16, 0, -0.36 },
-				rShoulder = { 12, 30, 30 },
-				rElbow = { 110, 0, 0 },
-				lShoulder = { 30, 60, 0 },
-				lElbow = { 110, 0, 0 },
+				rShoulder = { -15, 0, 20 },
+				rElbow = { 95, 0, 0 },
+				lShoulder = { 25, -50, 0 },
+				lElbow = { 90, 0, 0 },
 				waist = { 0, -38, 0 },
 			}),
 			"out"
@@ -4125,10 +4125,10 @@ motions.lightningLance = {
 			0.2,
 			merge(crouch(0.45), {
 				root = { 0, -10, 0, -0.4 },
-				rShoulder = { 40, 25, 15 },
-				rElbow = { 75, 0, 0 },
-				lShoulder = { 45, 45, 0 },
-				lElbow = { 75, 0, 0 },
+				rShoulder = { 40, 15, 10 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 45, -30, 0 },
+				lElbow = { 70, 0, 0 },
 				waist = { -4, -22, 0 },
 			}),
 			"in"
