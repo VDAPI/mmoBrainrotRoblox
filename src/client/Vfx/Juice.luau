@@ -257,7 +257,7 @@ function Juice.punch(at: Vector3, o: Opts)
 		local chip = if o.style == "hunt" then WOOD else ROCK
 		layer(floor + Vector3.new(0, 0.4, 0), "debris", "chips", chip, chip, layers.chips, 1, nil)
 	end
-	-- each arc one beam; checked before drawing (Library.lightning falls back to plain parts without a beam holder)
+	-- each arc one beam (2026-12-09: a short arc is one soft band, Library.lightning); checked before drawing
 	for i = 1, layers.arcs do
 		if not room("beams") then
 			break

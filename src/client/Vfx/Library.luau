@@ -1137,27 +1137,90 @@ function Library.projectile(
 	end)
 end
 
+-- (Studio review 2026-12-09, round 4) A soft bright band p -> q: trailSoft's even head (a wrap far over the band shows
+-- only the start of the image), fading over `seconds`; nil without the texture or a beam holder.
+local SOFT_WRAP = 200
+
+local function softBand(p: Vector3, q: Vector3, color: Color3, width: number, seconds: number, simple: boolean?): Beam?
+	local length = (q - p).Magnitude
+	if length < 0.05 or not Textures.id("trailSoft") then
+		return nil
+	end
+	local holder = Pool.holder("beam", "trailSoft")
+	local beam = if holder then setupBeam(holder, color, width, true, simple) else nil
+	if not holder or not beam then
+		return nil
+	end
+	local a0, a1 = attachments(holder)
+	holder.CFrame = CFrame.lookAt(p, q)
+	a0.CFrame = CFrame.new()
+	a1.CFrame = CFrame.new(0, 0, -length)
+	Textures.beam(beam, "trailSoft")
+	beam.TextureMode = Enum.TextureMode.Wrap
+	beam.TextureLength = SOFT_WRAP
+	beam.Brightness = 3
+	beam.CurveSize0 = rng:NextNumber(-0.6, 0.6)
+	beam.CurveSize1 = rng:NextNumber(-0.6, 0.6)
+	fadeBeam(beam, 0, 1, seconds)
+	Pool.holderLater(holder, seconds + 0.02)
+	return beam
+end
+
 -- Lightning: a zigzag of short segments between two points, flickering for a few frames.
+-- (Studio review 2026-12-09, round 4: beamLightning is a hairline zigzag on a mostly clear image, so S112's one
+-- textured beam all but vanished: item arcs, lightning blows, the juice's arcs) A jagged path of 1-4 soft white-hot
+-- bands in the colour's tint (one per 5 studs), bent anew after 0.06 s (the flicker); on a wide bolt the scrolling
+-- crackle texture rides over them.
 function Library.lightning(a: Vector3, b: Vector3, color: Color3, width: number?, simple: boolean?)
-	-- S112: one camera-facing Beam with the scrolling lightning texture on the straight line a -> b; the second flicker
-	-- bends it by a random curve
 	local length = (b - a).Magnitude
-	local holder = if Textures.id("beamLightning") and length > 0.1 then Pool.holder("beam", "beamLightning") else nil
-	local w = (width or 0.3) * 4
-	local beam = if holder then setupBeam(holder, color, w, true, true) else nil
-	if holder and beam then
-		local a0, a1 = attachments(holder)
-		holder.CFrame = CFrame.lookAt(a, b)
-		a0.CFrame = CFrame.new()
-		a1.CFrame = CFrame.new(0, 0, -length)
-		Textures.beam(beam, "beamLightning", { speed = 6, length = w * 2 })
-		beam.Transparency = NumberSequence.new(0)
-		Clock.after(0.06, function()
-			beam.CurveSize0 = rng:NextNumber(-1.2, 1.2)
-			beam.CurveSize1 = rng:NextNumber(-1.2, 1.2)
-			fadeBeam(beam, 0, 1, 0.18)
-		end)
-		Pool.holderLater(holder, 0.26)
+	if length < 0.1 then
+		return
+	end
+	local w = (width or 0.3) * 4 -- the width of S112's textured beam
+	if Textures.id("trailSoft") then
+		local hot = color:Lerp(Color3.new(1, 1, 1), 0.55)
+		local core = math.max(0.16, w * 0.3)
+		local pieces = math.clamp(math.floor(length / 5), 1, 4) -- a short arc is one curved band (one beam, as before)
+		local dir = b - a
+		local side = if math.abs(dir.Unit.Y) > 0.9 then Vector3.xAxis else dir:Cross(Vector3.yAxis).Unit
+		local jag = math.min(1.5, length * 0.12)
+		local bands: { Beam } = {}
+		local from = a
+		for i = 1, pieces do
+			local to = if i == pieces
+				then b
+				else a + dir * (i / pieces) + side * rng:NextNumber(-1, 1) * jag + Vector3.new(
+					0,
+					rng:NextNumber(-0.6, 0.6) * jag,
+					0
+				)
+			local band = softBand(from, to, hot, core, 0.22, simple)
+			if band then
+				table.insert(bands, band)
+			end
+			from = to
+		end
+		if not simple then
+			Clock.after(0.06, function()
+				for _, band in bands do
+					band.CurveSize0 = rng:NextNumber(-1, 1)
+					band.CurveSize1 = rng:NextNumber(-1, 1)
+				end
+			end)
+		end
+		if w >= 1.2 and Textures.id("beamLightning") then
+			local holder = Pool.holder("beam", "beamLightning")
+			local beam = if holder then setupBeam(holder, color, w, true, true) else nil
+			if holder and beam then
+				local a0, a1 = attachments(holder)
+				holder.CFrame = CFrame.lookAt(a, b)
+				a0.CFrame = CFrame.new()
+				a1.CFrame = CFrame.new(0, 0, -length)
+				Textures.beam(beam, "beamLightning", { speed = 6, length = w * 2 })
+				fadeBeam(beam, 0, 1, 0.22)
+				Pool.holderLater(holder, 0.26)
+			end
+		end
 		return
 	end
 	local pieces = if simple then 4 else 8
@@ -2677,6 +2740,7 @@ function Library.weaponTrail(model: Model, color: Color3, from: number, to: numb
 		trail = created
 	end
 	local t = Clock.track(trail :: Trail)
+	local extra: Trail? = nil -- the skill trail's streak lines
 	t.Attachment0 = start
 	if basic then
 		t.Lifetime = o.lifetime or spec.lifetime
@@ -2698,22 +2762,55 @@ function Library.weaponTrail(model: Model, color: Color3, from: number, to: numb
 		t.LightEmission = 0.9
 		t.Transparency = NumberSequence.new(0.15, 1)
 		t.Color = ColorSequence.new(color)
-		-- S112: the streak texture narrowing towards the tail (the trail is reused: the texture may have been switched off)
-		if Textures.trail(t, "trailStreak") then
+		-- S112: narrowing towards the tail (the trail is reused: the texture may have been switched off). (Studio review
+		-- 2026-12-09, round 4: trailStreak is a few hairlines on a clear image, so a skill's swing read as faint
+		-- scratches) The swing is a soft band of the skill's colour (trailSoft) with the streak's lines over it, a
+		-- little whiter, on a second trail between the same attachments.
+		if Textures.trail(t, "trailSoft") then
 			t.WidthScale = NumberSequence.new(1, 0.3)
+			local found = weapon:FindFirstChild("VaelthornSkillLines")
+			local lines: Trail
+			if found and found:IsA("Trail") then
+				lines = found
+			else
+				lines = Instance.new("Trail")
+				lines.Name = "VaelthornSkillLines"
+				lines.MinLength = 0.05
+				lines.Enabled = false
+				lines.Parent = weapon
+			end
+			Clock.track(lines)
+			lines.Attachment0 = start
+			lines.Attachment1 = tip
+			lines.Lifetime = t.Lifetime
+			lines.LightEmission = 1
+			lines.LightInfluence = 0
+			lines.Transparency = NumberSequence.new(0.1, 1)
+			lines.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.45))
+			lines.WidthScale = NumberSequence.new(1, 0.3)
+			if Textures.trail(lines, "trailStreak") then
+				extra = lines
+			end
 		else
 			t.Texture = ""
 			t.WidthScale = NumberSequence.new(1)
 		end
 	end
+	local over: Trail? = extra
 	Clock.after(math.max(0, from), function()
 		if t.Parent then
 			t.Enabled = true
+		end
+		if over and over.Parent then
+			over.Enabled = true
 		end
 	end)
 	Clock.after(math.max(from + 0.05, to), function()
 		if t.Parent then
 			t.Enabled = false
+		end
+		if over and over.Parent then
+			over.Enabled = false
 		end
 	end)
 end

@@ -1741,8 +1741,11 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "lightningBurst" then
 		local strike = entry and entry.strike
 		if entry and strike then
-			-- S115 (Thunderstorm): a bolt from the cloud, the entry's strike pieces and the bolt's own sound
-			Library.lightning(at + Vector3.new(0, Config.Vfx.cloudHeight, 0), at, color, 0.5, simple)
+			-- S115 (Thunderstorm): a bolt from the cloud, the entry's strike pieces and the bolt's own sound (a signed
+			-- entry's strike pieces draw their own bolt, 2026-12-09)
+			if not entry.sg then
+				Library.lightning(at + Vector3.new(0, Config.Vfx.cloudHeight, 0), at, color, 0.5, simple)
+			end
 			for _, name in strike do
 				piece(name, skill, entry, data, color, caster, nil, simple)
 			end

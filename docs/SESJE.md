@@ -16202,3 +16202,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   ziemi, krótsze `previewHops`, `ViewportFx` rozjaśnia świecące sprite’y (`GLOW_LIFT`) i pokazuje głowę tekstury przy
   `wrapLength`; dysk Wiru Ostrzy w ciemnej stali, wir kurzu pod stopami. Pliki: `Vfx/SgKit`, `Vfx/ViewportFx`,
   `Vfx/SgCleric`, `Vfx/SgWarrior`, `Controllers/VfxController`, `UI/Screens/SkillsWindow/Preview`, `Data/SgVfxCleric`.
+- Po czwartej rundzie dalej: `SgKit.beam` zamienia włosowe tekstury na wąskich wiązkach na `trailSoft` (`HAIRLINE`,
+  `SOFT_WRAP`), `Library.weaponTrail` (smuga umiejętności: `trailSoft` + `VaelthornSkillLines`), `Library.lightning`
+  (`softBand`, pasma po poszarpanej ścieżce, wygięcie zamiast drugiej wiązki), `VfxController` bez wspólnego pioruna
+  dla `lightningBurst` z podpisem. Pliki: `Vfx/SgKit`, `Vfx/Library`, `Vfx/Juice` (komentarz),
+  `Controllers/VfxController`.

@@ -639,9 +639,23 @@ export type BeamOpts = {
 	wrapLength: number?,
 }
 
+-- (Studio review 2026-12-09, round 4) beamLightning and trailStreak are a few hairlines on a mostly clear image: on a
+-- beam narrower than HAIRLINE_MIN studs they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
+-- strands), so there the beam is trailSoft's even soft head instead.
+local HAIRLINE: { [string]: boolean } = { beamLightning = true, trailStreak = true }
+local HAIRLINE_MIN = 1.2
+local SOFT_WRAP = 200 -- studs: a wrap far over any beam shows only trailSoft's bright even start
+
 -- A textured beam a -> b; returns the holder (nil past the limit).
 function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
 	local o: BeamOpts = opts or {}
+	local wrap = o.wrapLength
+	local speed = o.speed
+	if HAIRLINE[key] and math.max(o.width or 1, o.width1 or 0) < HAIRLINE_MIN then
+		key = "trailSoft"
+		wrap = SOFT_WRAP
+		speed = nil -- a scrolling window would run off the soft head
+	end
 	if o.follow then
 		-- 2026-12-09: a moving beam starts where its ends are now; callers may pass placeholder ends (a == b), which
 		-- used to return before the first frame (Judgement's crossguard, the whole Hammer of Light never showed).
@@ -666,7 +680,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 				o.hold or 0.3,
 				o.alpha or 0,
 				o.follow,
-				o.wrapLength
+				wrap
 			)
 		then
 			return nil
@@ -694,16 +708,16 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	beam.Segments = o.segments or 12
 	beam.Brightness = o.brightness or 1.5
 	beam.LightInfluence = 0
-	if not Textures.beam(beam, key, { speed = o.speed, length = o.length }) then
+	if not Textures.beam(beam, key, { speed = speed, length = o.length }) then
 		beam.Texture = ""
 		beam.LightEmission = 1
 	end
 	if o.emission then
 		beam.LightEmission = o.emission
 	end
-	if o.wrapLength and beam.Texture ~= "" then
+	if wrap and beam.Texture ~= "" then
 		beam.TextureMode = Enum.TextureMode.Wrap
-		beam.TextureLength = o.wrapLength
+		beam.TextureLength = wrap
 	end
 	local a0, a1 = kit.attachments(holder)
 	local function place(p: Vector3, q: Vector3)
@@ -824,7 +838,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 				seconds = seconds,
 				hold = 0.2,
 				brightness = 3,
-				wrapLength = 200,
+				wrapLength = SOFT_WRAP,
 				curve0 = rng:NextNumber(-0.8, 0.8),
 				curve1 = rng:NextNumber(-0.8, 0.8),
 			})
@@ -847,7 +861,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 					seconds = seconds * 0.8,
 					hold = 0.1,
 					brightness = 2.5,
-					wrapLength = 200,
+					wrapLength = SOFT_WRAP,
 					curve0 = rng:NextNumber(-0.5, 0.5),
 				})
 			end
