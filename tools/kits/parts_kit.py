@@ -1007,6 +1007,148 @@ def hood_back(gid, cape, n_u=30):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# the scholar's stole and scroll case (Studio review 2026-12-09): the kit's stole was two flat boards hanging 0.15 in
+# front of the tunic (x +-0.5, z -0.81..-0.84, y 1.1..-0.28) through the brooch and the pocket, and its scroll case
+# crossed its own strap on the back (an X). Measured on kit_mage_scholar (round 7): tunic front z -0.66 (n 6), the wrap
+# trim and its studs out to z -0.74, the gown open in front (|x| < 0.74) with its back at z 0.79, the yoke over the
+# shoulders (y 1.18..1.42, its front opening x +-0.49..0.29), brooch x -0.52..-0.24 y 0.91..1.19, lens chain x
+# -0.63..-0.37 at z -0.78.., pocket x 0.44..0.76 at z -0.76.., the satchel strap from the right shoulder to the left hip.
+
+
+def band_along(ctrl, n=80, thick=0.018, convex=0.006):
+    """A cloth band along control points (Roblox axes) [(point, normal its face looks along, width)], resampled to n
+    rows: a closed slab, its face `convex` studs fuller in the middle. Returns (mesh, rows of (point, across, normal,
+    width)) for things laid on it."""
+    pts = resample([c[0] for c in ctrl], n)
+    acc = [0.0]
+    for a, b in zip(ctrl, ctrl[1:]):
+        acc.append(acc[-1] + math.dist(a[0], b[0]))
+    rows = []
+    for k, p in enumerate(pts):
+        goal = acc[-1] * k / (n - 1)
+        j = min(len(ctrl) - 2, next((i for i in range(len(acc) - 1) if acc[i + 1] >= goal), len(ctrl) - 2))
+        t = (goal - acc[j]) / max(1e-9, acc[j + 1] - acc[j])
+        nrm = norm(mix(ctrl[j][1], ctrl[j + 1][1], smooth(t)))
+        w = lerp(ctrl[j][2], ctrl[j + 1][2], smooth(t))
+        tan = norm(sub(pts[min(n - 1, k + 1)], pts[max(0, k - 1)]))
+        across = norm((nrm[1] * tan[2] - nrm[2] * tan[1], nrm[2] * tan[0] - nrm[0] * tan[2],
+                       nrm[0] * tan[1] - nrm[1] * tan[0]))
+        nrm = norm((tan[1] * across[2] - tan[2] * across[1], tan[2] * across[0] - tan[0] * across[2],
+                    tan[0] * across[1] - tan[1] * across[0]))
+        rows.append((p, across, nrm, w))
+    us = [-1.0, -0.5, 0.0, 0.5, 1.0]
+    top = [[rb(*add(add(p, a, w / 2 * u), nr, convex * (1 - u * u))) for u in us] for p, a, nr, w in rows]
+    bot = [[rb(*add(add(p, a, w / 2 * u), nr, -thick)) for u in us] for p, a, nr, w in rows]
+    return shell(top, bot), rows
+
+
+def star(c, nrm, r, inner=0.5, depth=0.012, points=6, up=(0.0, 1.0, 0.0)):
+    """A flat star (Roblox axes) on the point c, facing nrm, one point towards `up`."""
+    nrm = norm(nrm)
+    u = norm(sub(up, tuple(nrm[i] * dot(up, nrm) for i in range(3))))
+    v = (nrm[1] * u[2] - nrm[2] * u[1], nrm[2] * u[0] - nrm[0] * u[2], nrm[0] * u[1] - nrm[1] * u[0])
+    m = Mesh()
+    ring_f, ring_b = [], []
+    for i in range(points * 2):
+        a = math.pi * i / points
+        rr = r if i % 2 == 0 else r * inner
+        q = add(add(c, u, rr * math.cos(a)), v, rr * math.sin(a))
+        ring_f.append(m.add(rb(*add(q, nrm, depth))))
+        ring_b.append(m.add(rb(*q)))
+    cf, cb = m.add(rb(*add(c, nrm, depth * 1.6))), m.add(rb(*c))
+    k = len(ring_f)
+    for i in range(k):
+        j = (i + 1) % k
+        m.face(ring_f[i], ring_f[j], cf)
+        m.face(ring_b[j], ring_b[i], cb)
+        m.face(ring_f[j], ring_f[i], ring_b[i], ring_b[j])
+    return hg.outward(m)
+
+
+def cylinder(a, b, r, seg=18, caps=True):
+    """A closed cylinder from a to b (Roblox axes)."""
+    d = norm(sub(b, a))
+    helper = (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)
+    u = norm((helper[1] * d[2] - helper[2] * d[1], helper[2] * d[0] - helper[0] * d[2], helper[0] * d[1] - helper[1] * d[0]))
+    v = (d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0])
+    m = Mesh()
+    rings = []
+    for end in (a, b):
+        rings.append([m.add(rb(*add(add(end, u, r * math.cos(2 * math.pi * i / seg)), v,
+                                     r * math.sin(2 * math.pi * i / seg)))) for i in range(seg)])
+    for i in range(seg):
+        j = (i + 1) % seg
+        m.face(rings[0][i], rings[0][j], rings[1][j], rings[1][i])
+    if caps:
+        ca, cb = m.add(rb(*a)), m.add(rb(*b))
+        for i in range(seg):
+            j = (i + 1) % seg
+            m.face(ca, rings[0][j], rings[0][i])
+            m.face(cb, rings[1][i], rings[1][j])
+    return hg.outward(m)
+
+
+def stole_scholar(gid="stole_scholar"):
+    """A stole round the back of the neck, over the shoulders beside it and down the chest, lying on the tunic just
+    over the wrap trim's studs, between the lens chain and the pocket; gold piping on its edges, a star on each end and
+    a gold fringe; and the scroll case upright on the left of the back, clear of the satchel strap, held by two
+    bands."""
+    half = [  # the right half from the back of the neck to the end: (point, face normal, width)
+        ((0.0, 1.355, 0.6), (0.0, 0.55, 0.85), 0.15),
+        ((0.36, 1.375, 0.535), (0.25, 0.65, 0.7), 0.15),
+        ((0.635, 1.385, 0.23), (0.35, 0.9, 0.2), 0.15),
+        ((0.68, 1.39, -0.1), (0.3, 0.95, -0.1), 0.155),
+        ((0.57, 1.35, -0.45), (0.15, 0.75, -0.65), 0.17),
+        ((0.43, 1.2, -0.69), (0.05, 0.35, -0.94), 0.19),
+        ((0.36, 1.0, -0.757), (0.0, 0.05, -1.0), 0.2),
+        ((0.34, 0.6, -0.76), (0.0, 0.0, -1.0), 0.205),
+        ((0.335, 0.0, -0.762), (0.0, 0.0, -1.0), 0.215),
+        ((0.335, -0.3, -0.764), (0.0, 0.0, -1.0), 0.225),
+    ]
+    left = [((-p[0], p[1], p[2]), (-q[0], q[1], q[2]), w) for p, q, w in reversed(half[1:])]
+    band, rows = band_along(left + half, n=150)
+    put(f"{gid}-stole", band, "cloth")
+    edge = Mesh()
+    for side in (-1.0, 1.0):
+        pts = [rb(*add(add(p, a, (w / 2 + 0.004) * side), nr, -0.009)) for p, a, nr, w in rows]
+        edge.extend(tube_along(pts, 0.011, ring=6))
+    put(f"{gid}-edge", edge, "gold")
+    stars = Mesh()
+    for sx in (-1, 1):
+        stars.extend(star((sx * 0.336, 0.28, -0.775), (0.0, 0.0, -1.0), 0.085, inner=0.45, depth=0.012))
+    put(f"{gid}-stars", stars, "gold")
+    for sx, S in ((-1, "L"), (1, "R")):
+        fr = Mesh()
+        top = (sx * 0.335, -0.3, -0.772)
+        fr.extend(cylinder(add(top, (0.0, 0.02, 0.0)), add(top, (0.0, -0.05, 0.0)), 0.06, seg=14))
+        for k in range(5):
+            dx = (k - 2) * 0.034
+            pts = [rb(top[0] + dx * (1 + 0.25 * t), -0.33 - 0.2 * t, top[2] - 0.004 - 0.01 * math.sin(math.pi * t))
+                   for t in (j / 6 for j in range(7))]
+            fr.extend(tube_along(pts, 0.01, ring=5))
+        put(f"{gid}-tassel_{S}", fr, "gold")
+    # the scroll case, upright on the left of the back (the gown's back at z 0.785), its top under the yoke
+    d = norm((0.2, 1.0, 0.0))
+    c = (-0.44, 0.66, 0.905)
+    a, b = add(c, d, -0.42), add(c, d, 0.42)
+    put(f"{gid}-case", cylinder(a, b, 0.11, seg=20), "darkleather")
+    caps = Mesh()
+    for end, sgn in ((a, -1), (b, 1)):
+        caps.extend(cylinder(add(end, d, -0.045 * sgn), add(end, d, 0.035 * sgn), 0.125, seg=20))
+    put(f"{gid}-case_caps", caps, "gold")
+    bands = Mesh()
+    for t in (-0.2, 0.2):
+        q = add(c, d, t)
+        bands.extend(cylinder(add(q, d, -0.03), add(q, d, 0.03), 0.118, seg=20))
+    put(f"{gid}-case_bands", bands, "leather")
+    # the strap it hangs by: from the upper band up the back to under the yoke's edge
+    q = add(c, d, 0.2)
+    sling = [add(q, (0.0, 0.0, 0.118)), add(add(q, d, 0.2), (0.0, 0.0, 0.112)), add(b, (0.03, 0.02, 0.10)),
+             (-0.33, 1.22, 0.83), (-0.32, 1.3, 0.76)]
+    put(f"{gid}-case_strap", tube_along([rb(*p) for p in resample(sling, 14)], 0.02, ring=6), "leather")
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # the kit
 
 
@@ -1023,6 +1165,8 @@ GROUPS = {
     "robe_mage": robe_mage,
     # the pilgrim's shoulder cape with the hood thrown back over it (instead of the mantle and the hood board)
     "mantle_pilgrim": mantle_pilgrim,
+    # the scholar's stole lying on the chest (instead of two boards) and the scroll case off its strap's X
+    "stole_scholar": stole_scholar,
 }
 
 

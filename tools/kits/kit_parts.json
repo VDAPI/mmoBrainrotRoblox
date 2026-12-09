@@ -314,5 +314,41 @@
  "robe_plain-under": {
   "attach": "LowerTorso",
   "role": "cloth3"
+ },
+ "stole_scholar-case": {
+  "attach": "UpperTorso",
+  "role": "darkleather"
+ },
+ "stole_scholar-case_bands": {
+  "attach": "UpperTorso",
+  "role": "leather"
+ },
+ "stole_scholar-case_caps": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "stole_scholar-case_strap": {
+  "attach": "UpperTorso",
+  "role": "leather"
+ },
+ "stole_scholar-edge": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "stole_scholar-stars": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "stole_scholar-stole": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "stole_scholar-tassel_L": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "stole_scholar-tassel_R": {
+  "attach": "UpperTorso",
+  "role": "gold"
  }
 }

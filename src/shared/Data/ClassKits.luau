@@ -139,6 +139,9 @@ ClassKits.SWAY = table.freeze({
 	cp_hood_det = PHOOD,
 	-- the parts kit's pilgrim hood (tools/kits/parts_kit.py), lying on the cape from the nape
 	["mantle_pilgrim-hood"] = sway({ 0, 1.42, 0.7 }, "back", 0.3),
+	-- the scholar's stole fringes, from the stole's ends
+	["stole_scholar-tassel_L"] = sway({ -0.335, -0.3, -0.77 }, "front", 1),
+	["stole_scholar-tassel_R"] = sway({ 0.335, -0.3, -0.77 }, "front", 1),
 	c_hood_back_det_gold = HOOD,
 	c_hood_back_det_gem = HOOD,
 	h_skirt_f = sway({ 0, -0.3, -0.67 }, "front", 0.5),
@@ -395,7 +398,26 @@ ClassKits.PATCH = table.freeze({
 	kit_mage = { add = { "robe_mage" }, hide = {} },
 	kit_mage_arcane = { add = { "robe_mage" }, hide = {} },
 	kit_mage_druid = { add = { "robe_mage" }, hide = {} },
-	kit_mage_scholar = { add = { "robe_mage" }, hide = {} },
+	-- the scholar's stole was two flat boards 0.15 off the chest, through the brooch and the pocket, and the scroll case
+	-- crossed its own strap on the back (an X): a stole round the back of the neck lying on the chest (gold piping,
+	-- stars, fringes) and the case upright on the left of the back on its own strap; the brooch the stole covers is
+	-- left out
+	kit_mage_scholar = {
+		add = { "robe_mage", "stole_scholar" },
+		hide = {
+			"ms_stoleL",
+			"ms_stoleR",
+			"ms_stolestarL",
+			"ms_stolestarR",
+			"ms_tasselL",
+			"ms_tasselR",
+			"ms_brooch",
+			"ms_brooch_gem",
+			"ms_scrollcase",
+			"ms_scrollcaps_gold",
+			"ms_scrollstrap",
+		},
+	},
 	kit_mage_warlock = { add = { "robe_mage" }, hide = {} },
 	npc_shaman = { add = { "robe_mage" }, hide = {} },
 } :: { [string]: Patch })
