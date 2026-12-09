@@ -10,7 +10,7 @@
 -- S155b: not while the character's tutorial runs (a new player's first sight is the "move" hint, not a window); the
 -- badge on the HUD button still lights, and the window opens on its own once the tutorial is finished or skipped.
 -- UI plan phase 1 (Studio audit 2026-10-31: the window blocked the first view of the world): instead of the window a
--- toast says where the reward waits; the ✧ by the portrait (phone: in the ☰ drawer) shows with its "!" while it does,
+-- toast says where the reward waits; the ☆ by the portrait (phone: in the ≡ drawer) shows with its "!" while it does,
 -- and the window opens from it or from the game menu's tile. The timing rules above stay, for the toast.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

@@ -103,7 +103,7 @@ UiPalette.brass = {
 
 -- Owner 2026-12-09: the wooden frame of windows and dialogs (UI/Wood): `base` / `light` / `dark` the planks' grain,
 -- `seam` the joints between planks, `edge` the frame's outer line, `bevel` its lit inner edge, `inset` the dark line
--- round the board, `plaque` / `plaqueEdge` / `plaqueText` the title plaque, `close*` the red ✕, `stud` / `studEdge`
+-- round the board, `plaque` / `plaqueEdge` / `plaqueText` the title plaque, `close*` the red ×, `stud` / `studEdge`
 -- the corner rivets, `primaryEdge` the light frame of a green button, `danger` / `dangerText` a red button.
 UiPalette.wood = {
 	base = "#6E4828",
@@ -396,7 +396,7 @@ local function buildPairs(): { Pair }
 			what = `brass.frame on paper.{bg}`,
 		})
 	end
-	-- owner 2026-12-09: the wooden frame's title plaque, its ✕, the text of its footer band, the green and red buttons
+	-- owner 2026-12-09: the wooden frame's title plaque, its ×, the text of its footer band, the green and red buttons
 	local wood = UiPalette.wood
 	local stone = UiPalette.stone
 	table.insert(

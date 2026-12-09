@@ -157,4 +157,24 @@ function CosmeticRules.frameOf(id: string?): Cosmetics.Frame?
 	return if def and def.kind == "frame" then def.frame else nil
 end
 
+-- Portrait frames (UI/Components/PortraitFrame): a frame's thickness is given at the 84 px HUD portrait, its glow is a
+-- second ring FRAME_GLOW times as thick, and without a frame the class stroke is FRAME_PLAIN (Theme.Stroke.Thick).
+CosmeticRules.FRAME_BASE = 84
+CosmeticRules.FRAME_GLOW = 2.4
+CosmeticRules.FRAME_PLAIN = 3
+
+-- How far a `size` px portrait tile's ring (and glow) reaches outside the tile with the thickest frame: the room a
+-- clipping parent keeps around the tile (owner 2026-12-09: the backpack header cut the ring).
+function CosmeticRules.frameReach(size: number): number
+	local reach = CosmeticRules.FRAME_PLAIN
+	for _, def in Cosmetics.list do
+		local f = if def.kind == "frame" then def.frame else nil
+		if f then
+			local ring = math.max(1, f.thickness * size / CosmeticRules.FRAME_BASE)
+			reach = math.max(reach, if f.glow then ring * CosmeticRules.FRAME_GLOW else ring)
+		end
+	end
+	return math.ceil(reach)
+end
+
 return CosmeticRules

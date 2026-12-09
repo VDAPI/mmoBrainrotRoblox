@@ -8,13 +8,17 @@
 -- margin, so the bar never meets the boss bar, the target frame or the minimap) move into the dropdown on their own.
 -- Every view is still a tile of the game menu (Logic/HudMenu) or one of its six core buttons; nothing is hidden for
 -- good. Pure (Lune): tests/hudbar.spec.
+-- Owner 2026-12-09 ("zbyt duży limit ikonek i po dodawaniu kolejnych się nie dodają następne; zrób większy limit
+-- i żeby sensownie się przesuwały"): the pinned views that pass the first row wrap into a second row under it, left of
+-- the minimap (HudBar.rows; its room is Logic/HudZones.menuSpace2), and only what fits neither row goes behind the
+-- "⋯". The gear ("menu") opens the settings window (the tile menu is gone), so "settings" is no view of its own.
 
 local HudMenu = require("./HudMenu")
 
 local HudBar = {}
 
--- Every view the bar can hold: the six core buttons of Logic/HudMenu.BAR, every tile of the game menu and the
--- settings window (the dropdown lists the unpinned ones in this order).
+-- Every view the bar can hold: the six core buttons of Logic/HudMenu.BAR (the gear "menu" opens the settings) and every
+-- tile of the game menu (the dropdown lists the unpinned ones in this order).
 local views: { string } = {}
 for _, id in HudMenu.BAR do
 	table.insert(views, id)
@@ -22,12 +26,14 @@ end
 for _, id in HudMenu.TILES do
 	table.insert(views, id)
 end
-table.insert(views, "settings")
 HudBar.VIEWS = table.freeze(views)
+
+-- Ids a saved bar may still hold from before, read as today's view (2026-12-09: "settings" became the gear "menu").
+local LEGACY: { [string]: string } = { settings = "menu" }
 
 -- The pinned views of an account without a saved bar (and after a reset): the most used windows first (the backpack
 -- with the character's equipment and statistics, the skills, the journal, the world map), the party and the guild,
--- the Dragon Shop and the ☰. On a 1920-wide PC layer all eight stand on the bar beside the "⋯".
+-- the Dragon Shop and the gear (the settings). On a 1920-wide PC layer all eight stand on the bar beside the "⋯".
 HudBar.DEFAULT = table.freeze({ "inventory", "skills", "quests", "map", "party", "guild", "premium", "menu" })
 
 -- At most this many ids in a saved bar (every view fits).
@@ -78,8 +84,12 @@ function HudBar.pinned(saved: any): { string }
 	local out: { string } = {}
 	if type(saved) == "table" then
 		local seen: { [string]: boolean } = {}
-		for i = 1, math.min(#saved, HudBar.MAX) do
+		-- one more than MAX: a bar saved before 2026-12-09 may hold every view and "settings"
+		for i = 1, math.min(#saved, HudBar.MAX + 1) do
 			local id = saved[i]
+			if type(id) == "string" and LEGACY[id] then
+				id = LEGACY[id]
+			end
 			if HudBar.isView(id) and not seen[id] then
 				seen[id] = true
 				table.insert(out, id)
@@ -161,6 +171,37 @@ function HudBar.fit(
 		end
 	end
 	return visible, overflow, more
+end
+
+-- Owner 2026-12-09: the bar in two rows. The first row (`width` px, over the minimap) ends with the "⋯" while the
+-- dropdown has anything in it; the pinned views it has no room for go on in the second row (`width2` px, under the first,
+-- left of the minimap; 0 = none), and only what fits neither row moves into the dropdown. Returns the first row's
+-- pinned views, the second row's, the ones in the dropdown and whether the "⋯" shows (as HudBar.fit).
+function HudBar.rows(
+	pinned: { string },
+	width: number,
+	width2: number,
+	icon: number,
+	gap: number,
+	others: number?
+): ({ string }, { string }, { string }, boolean)
+	local real = HudBar.slots(width, icon, gap)
+	local real2 = HudBar.slots(width2, icon, gap)
+	local more = (others or 0) > 0 or #pinned > real + real2
+	local first = if more then math.max(1, real) - 1 else real
+	local row1: { string } = {}
+	local row2: { string } = {}
+	local overflow: { string } = {}
+	for i, id in pinned do
+		if i <= first then
+			table.insert(row1, id)
+		elseif i <= first + real2 then
+			table.insert(row2, id)
+		else
+			table.insert(overflow, id)
+		end
+	end
+	return row1, row2, overflow, more
 end
 
 -- The bar's width in px for `cells` icons (the "⋯" counted).

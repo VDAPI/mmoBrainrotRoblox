@@ -67,7 +67,7 @@ local VARIANT_COLORS: { [string]: Color3 } = {
 	boss = Theme.Plate.Boss,
 }
 
-local BADGES: { [string]: string } = { elite = "★", elite2 = "★★", boss = "♛" }
+local BADGES: { [string]: string } = { elite = "★", elite2 = "★★", boss = "👑" }
 
 -- Attribute values are untyped; the server writes them, so read them as `any`.
 local function attr(model: Model, name: string): any

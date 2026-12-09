@@ -2,7 +2,7 @@
 -- The name (and title) above every player character, plus a thin HP bar while another player is hurt (S16). Built
 -- client-side from model attributes set by the server (CharName, GuildTag, Title, PvpEnabled, PvpZone) and
 -- Humanoid.Health, so each viewer sees their own language.
--- S29: a rarity-coloured ✶ right of the name while the character has an active blessing (attributes Blessing and
+-- S29: a rarity-coloured ★ right of the name while the character has an active blessing (attributes Blessing and
 -- BlessingUntil, Logic/BlessingMark); it blinks during the last minute. Everyone sees it.
 -- S135: one plate per model (`plates`), built when the model appears (CharacterAdded, the Character property, any
 -- model with CharName added to the workspace), cleaned up only on Destroying, a new character or the player leaving.
@@ -11,7 +11,7 @@
 -- W28 (owner: "sometimes the nick over my head disappears, also after teleports; the plate is too visible and big,
 -- with a frame"):
 --   * Look: no plate, no frame, no level line, no VIP badge, no PvP dot. The name (thin dark stroke, PvP / own / VIP
---     colour, the guild tag small before it) with the title smaller above it, the blessing ✶ after it. A UIScale from
+--     colour, the guild tag small before it) with the title smaller above it, the blessing ★ after it. A UIScale from
 --     the camera distance (Logic/Nameplate.scale) shrinks far plates and never grows a near one.
 --   * Robustness: the plate followed only a "Head" added later, so a Head replaced or streamed out without a fitting
 --     ChildAdded (ApplyDescription of the class look, streaming, a model swap) left the BillboardGui adorning a dead
@@ -209,7 +209,7 @@ local function build(model: Model, owner: Player)
 		return if type(id) == "string" then TitleData.get(id) else nil
 	end)
 
-	-- Blessing ✶ (S29): primitive Computeds, so the shared clock only touches what changes.
+	-- Blessing ★ (S29): primitive Computeds, so the shared clock only touches what changes.
 	local blessingId = attributeValue(scope, model, "Blessing")
 	local blessingUntil = attributeValue(scope, model, "BlessingUntil")
 	local blessingMark = function(use: Fusion.Use): BlessingMark.Mark?
@@ -432,7 +432,7 @@ local function build(model: Model, owner: Player)
 								Visible = scope:Computed(function(use): boolean
 									return use(activeBlessing) ~= nil
 								end),
-								Text = "✶",
+								Text = "★",
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = CFG.nameSize - 2,
 								TextColor3 = scope:Computed(function(use): Color3

@@ -69,7 +69,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 			end
 		end
 		if live.phone then
-			-- one row in the M zone: ✦, the name, "View"; a tap elsewhere closes it
+			-- one row in the M zone: ❖, the name, "View"; a tap elsewhere closes it
 			return scope:New("Frame")({
 				Name = "AchievementToast",
 				Size = UDim2.fromScale(1, 1),
@@ -83,7 +83,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 						Position = UDim2.fromOffset(Theme.Padding.Small, 0),
 						Size = UDim2.new(1, -(Theme.Padding.Small * 2 + (if viewable then VIEW_WIDTH else 0)), 1, 0),
 						BackgroundTransparency = 1,
-						Text = `✦ {view.name}`,
+						Text = `❖ {view.name}`,
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Body,
 						TextColor3 = Theme.Brass.Bright,
@@ -138,7 +138,7 @@ function AchievementToast.build(view: View, onView: ((id: string) -> ())?): (Sco
 							Name = "Glyph",
 							Size = UDim2.fromScale(1, 1),
 							BackgroundTransparency = 1,
-							Text = "✦",
+							Text = "❖",
 							FontFace = Theme.Fonts.Display,
 							TextSize = Theme.TextSize.Title,
 							TextColor3 = Theme.Brass.Bright,

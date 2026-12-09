@@ -162,7 +162,7 @@ function FightCard.full(scope: Scope, props: Props): Instance
 	})
 end
 
--- Puts the card into UI/Notify's queue for `seconds`: the target and the outcome, 'Szczegóły' (the full view) and ✕.
+-- Puts the card into UI/Notify's queue for `seconds`: the target and the outcome, 'Szczegóły' (the full view) and ×.
 -- `openLog`: the fight log window.
 function FightCard.push(summary: FightView.Summary, openLog: () -> (), seconds: number): Notify.Handle?
 	return Notify.card({

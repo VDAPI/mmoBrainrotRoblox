@@ -684,7 +684,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			if entry.score >= 1 then
 				glyph, color = "✓", Theme.Paper.Success
 			elseif entry.score <= 0 then
-				glyph, color = "✗", Theme.Paper.Danger
+				glyph, color = "×", Theme.Paper.Danger
 			end
 			local className = Text.get(use, `class.{entry.oppClass}.name`)
 			local delta = if not entry.rated

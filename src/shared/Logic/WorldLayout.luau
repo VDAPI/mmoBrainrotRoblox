@@ -524,7 +524,8 @@ export type CharacterSelect = {
 	creator: Creator,
 }
 
-WorldLayout.CHAR_CARD = table.freeze({ width = 300, maxHeight = 440, delete = 100, gap = 8 })
+-- `room`: the top padding of the card's info part, so the emblem's ring is not cut by its clipping (owner 2026-12-09).
+WorldLayout.CHAR_CARD = table.freeze({ width = 300, maxHeight = 440, delete = 100, gap = 8, room = 4 })
 -- The creator's footer row: at most `width` wide, `margin` from the layer's sides; its rows are Theme.Size.MinTouch
 -- (44) high on a phone and Theme.Size.ButtonHeight (52, the name field's InputHeight too) elsewhere.
 WorldLayout.CREATOR =
@@ -567,7 +568,7 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 		cardHeight = cardHeight,
 		padding = padding,
 		-- the emblem fits the info part with the name (32 / 40), class (24 / 26) and map (20 / 22) under it
-		emblem = if compact then math.clamp(info - (32 + 24 + 20 + 3 * 4), 0, 56) else 84,
+		emblem = if compact then math.clamp(info - (C.room + 32 + 24 + 20 + 3 * 4), 0, 56) else 84,
 		info = info,
 		actions = actions,
 		-- the footer row: "Usuń" at its left, "Graj" in the rest, C.gap apart
@@ -747,7 +748,7 @@ end
 -- The cinema bars of UI/Screens/Cutscene (on the Modals layer): 12% of the layer's height on PC with the line at
 -- Large 24; on touch 9%, but at least two lines of the line's Small 17 with Padding.Medium over and under them and the
 -- label's inset (review 2026-11-11: a phone's 39-px bar held two lines of Body 20 in a 31-px label, edge to edge).
--- The line's label is the bar less `inset` high and the layer less `cut` wide (clear of "Dalej ▸"), at most 1100.
+-- The line's label is the bar less `inset` high and the layer less `cut` wide (clear of "Dalej ›"), at most 1100.
 export type Cutscene = { bar: number, line: Size, text: number }
 
 WorldLayout.CUTSCENE = table.freeze({

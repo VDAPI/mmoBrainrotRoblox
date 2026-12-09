@@ -115,7 +115,7 @@ local function Select(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 				BackgroundColor3 = roles.Raised,
 				Text = scope:Computed(function(use): string
 					local option = use(current)
-					return `{if option then option.label else (use(props.Placeholder) or "—")}  ▾`
+					return `{if option then option.label else (use(props.Placeholder) or "—")}  ▼`
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,

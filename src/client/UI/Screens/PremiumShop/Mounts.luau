@@ -26,7 +26,7 @@ function Mounts.build(scope: Scope, _ctx: Cards.Ctx): { any }
 				list,
 				Cards.card(scope, {
 					order = 10 + i,
-					glyph = "♞",
+					glyph = "🐎",
 					title = scope:Computed(function(use): string
 						return Text.get(use, def.nameKey)
 					end),

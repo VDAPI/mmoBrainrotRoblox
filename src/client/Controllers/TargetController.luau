@@ -27,7 +27,7 @@
 -- click or tap straight on such a teammate (or a fighter of our side in a match) selects them without attacking, even
 -- with an enemy drawn right next to them (the tank in front of the boss), and the hover outline shows that pick.
 -- Owner 2026-12-07 ("un-clicking the run to a monster does not work; it blocks on trees"): every end of the run (a click
--- on the ground, Esc, Q, movement, the HUD pill's ✕) cancels the last MoveTo too (`Halt`: also once the movement keys
+-- on the ground, Esc, Q, movement, the HUD pill's ×) cancels the last MoveTo too (`Halt`: also once the movement keys
 -- are released, so the character never walks on to the old spot), and a click on the ground tells the guide's walk
 -- (`OnGroundClick`). While the run goes on, NavTarget.Approach names the enemy for the HUD pill (Hud/WalkPill). When
 -- something collides between the character and the enemy (Util/PathAgent.clear) the run follows a path round it, and a

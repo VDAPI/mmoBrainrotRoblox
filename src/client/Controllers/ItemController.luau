@@ -159,7 +159,7 @@ function ItemController.Use(index: number)
 		WindowManager.ShowModal({
 			Title = Text.now("skills.points.resetTitle"),
 			Message = Text.now("skills.reset.confirm"),
-			Details = Text.now("skills.reset.confirm.info"), -- owner 2026-10-21: the full text under "More ▸"
+			Details = Text.now("skills.reset.confirm.info"), -- owner 2026-10-21: the full text under "More ›"
 			ConfirmText = Text.now("common.confirm"),
 			CancelText = Text.now("common.cancel"),
 			Variant = "danger",
@@ -197,7 +197,7 @@ function ItemController.Use(index: number)
 		-- One blessing at a time (DESIGN §11): ask before replacing the active one.
 		WindowManager.ShowModal({
 			Title = Text.now("blessing.replace.title"),
-			-- UI plan 2026-11-10: the loss on top, the rule under "Więcej ▸"
+			-- UI plan 2026-11-10: the loss on top, the rule under "Więcej ›"
 			Message = Text.now("blessing.replace.message"),
 			Details = Text.now("blessing.replace.details"),
 			ConfirmText = Text.now("blessing.replace.confirm"),

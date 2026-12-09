@@ -1,6 +1,6 @@
 --!strict
 -- Dungeon gate window (DESIGN §16): boss name and level, required level, state (free / taken by X's group
--- with the time left), every party member with ✓ / ✗ and why (level, daily lockout with the time to reset,
+-- with the time left), every party member with ✓ / × and why (level, daily lockout with the time to reset,
 -- too far), the own grind progress (S30: "Dziś: 1/3" and the current personal Legendary / Mythic chances) and
 -- "Enter" for the leader. S60: the Legendary chance with the group's Fortune (UI/GroupLuck) and its line.
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: the lines
@@ -129,7 +129,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 					LayoutOrder = i,
 					Size = UDim2.new(1, 0, 0, 30),
 					BackgroundTransparency = 1,
-					Text = `{if member.ok then "✓" else "✗"}  {member.name} · {Text.get(use, "hud.level", {
+					Text = `{if member.ok then "✓" else "×"}  {member.name} · {Text.get(use, "hud.level", {
 						level = member.level,
 					})}{if reason ~= "" then ` · {reason}` else ""}`,
 					FontFace = Theme.Fonts.BodyMedium,

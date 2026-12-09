@@ -165,7 +165,13 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		local body = WindowFrame.body(frame, true)
 		local area = GearLayout.area({ w = 1920, h = 1080 }, WINDOWS.alchemy, false, nil, nil, true)
 		T.expect(area.h).toBe(body.bottom - body.top)
-		T.expect(area.h).toBe(frame.content.bottom - frame.content.top - WindowFrame.FOOTER - WindowFrame.FOOTER_GAP)
+		T.expect(area.h).toBe(
+			frame.content.bottom
+				- frame.content.top
+				- WindowFrame.FOOTER
+				- WindowFrame.FOOTER_GAP
+				+ WindowFrame.FOOTER_DROP
+		)
 		-- the windows place their views with those functions, not with the numbers they replaced
 		local smith = fs.readFile("src/client/UI/Screens/BlacksmithWindow/init.luau")
 		T.expect(string.find(smith, "GearLayout.tabsTop(true)", 1, true) ~= nil).toBe(true)

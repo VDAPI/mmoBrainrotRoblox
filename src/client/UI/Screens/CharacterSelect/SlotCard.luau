@@ -69,6 +69,8 @@ local function pinned(scope: Scope, info: { Instance }, actions: { Instance }, g
 					HorizontalAlignment = Enum.HorizontalAlignment.Center,
 					Padding = UDim.new(0, gap),
 				}),
+				-- the emblem's ring is drawn outside it: room above, or the clipping cuts its top (owner 2026-12-09)
+				scope:New("UIPadding")({ PaddingTop = UDim.new(0, CARD.room) }),
 				info :: any,
 			},
 		}),

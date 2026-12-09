@@ -1,7 +1,7 @@
 --!strict
 -- Forge → Transmute (S134j, docs/DESIGN.md §6a): pick an item (drag it onto the anvil or click it in the list —
 -- backpack and equipped items that Logic/Reroll.eligible accepts), pick one random regular bonus line (after the
--- first reroll only the locked line, marked ↻; the rest locked), see what it can become ("Possible results": chance
+-- first reroll only the locked line, marked ⇄; the rest locked), see what it can become ("Possible results": chance
 -- and range from Logic/Reroll.preview, the same pure function the server rolls with), the cost (owned / needed, the
 -- attempt number and the next attempt's gold). S160k (owner 2026-10-21): the cost is the gold, the essence AND a Stone of
 -- Bonus Transmutation together, each with owned / needed, and a line says where the stone comes from. "Transmute" asks
@@ -403,7 +403,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 		OnPick = reset,
 	})
 
-	-- The bonus lines: clickable while the choice is open, the locked line ↻, the rest 🔒.
+	-- The bonus lines: clickable while the choice is open, the locked line ⇄, the rest 🔒.
 	local lineRows = scope:Computed(function(use, s: Scope): { Instance }
 		local i = use(item)
 		local rows: { Instance } = {}
@@ -697,7 +697,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIListLayout")({ Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
-					-- S134j fix: the ↻ mark's legend ("Transmuted line") once the choice is locked
+					-- S134j fix: the ⇄ mark's legend ("Transmuted line") once the choice is locked
 					scope:New("TextLabel")({
 						LayoutOrder = 0,
 						BackgroundTransparency = 1,

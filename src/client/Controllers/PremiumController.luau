@@ -1,5 +1,5 @@
 --!strict
--- Premium shop (◆) and wardrobe (♛) windows in the HUD menu (DESIGN §21–23). S120: the Dragon Shop with tabs
+-- Premium shop (◆) and wardrobe (👑) windows in the HUD menu (DESIGN §21–23). S120: the Dragon Shop with tabs
 -- (UI/Screens/PremiumShop), the purchase confirmation (UI/PremiumConfirm), OpenShop(tab) for later sessions and
 -- OpenWardrobe(start) on a cosmetic kind with a cosmetic tried on. No key: the HUD menu button opens the shop.
 -- S121: the VIP window ("vip", no key: the game menu, the Passes tab and its VIP card open it).

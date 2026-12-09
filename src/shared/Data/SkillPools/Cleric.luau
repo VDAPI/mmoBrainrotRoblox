@@ -16,7 +16,7 @@ local pools: Types.ClassPools = {
 		{
 			id = "light",
 			nameKey = "skills.pool.light",
-			glyph = "✧",
+			glyph = "☆",
 			weapon = { main = { "scepter", "holystaff" } },
 			plan = {
 				"lightRay",

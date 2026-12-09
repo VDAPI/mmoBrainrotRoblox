@@ -193,7 +193,7 @@ local function rightCell(
 			return not use(isLeader)
 		end),
 		Text = scope:Computed(function(use): string
-			return if use(on) then "✔" else "✕"
+			return if use(on) then "✔" else "×"
 		end),
 		OnClick = function()
 			task.spawn(Common.invoke, "GuildSetPerm", rank, action, not Fusion.peek(on))

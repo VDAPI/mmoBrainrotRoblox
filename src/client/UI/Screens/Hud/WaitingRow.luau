@@ -1,11 +1,11 @@
 --!strict
 -- UI plan phase 2 (owner 2026-10-31, "too much information and too many options on one screen"; plan §2: one place
 -- for "something waits"): a row of small buttons under the minimap, right-aligned, each only while its thing waits:
--- the mail envelope with the number of parcels (Hud/MailButton), the login reward ✧ (Hud/LoginButton), the season
--- pass ❖ with a reward to claim (Hud/SeasonButton) and the Blood Moon ☾ while its results are still published after
+-- the mail envelope with the number of parcels (Hud/MailButton), the login reward ☆ (Hud/LoginButton), the season
+-- pass ❖ with a reward to claim (Hud/SeasonButton) and the Blood Moon 🌙 while its results are still published after
 -- the event (its panel shows the event itself). PC and tablet: in the menu's column under the minimap, or
 -- under the guide bar while one shows; the quest tracker's column starts under it (UI/HudSlots.Waiting,
--- Logic/HudStack.WAITING). A phone in landscape keeps the drawer (☰) and the envelope by the skill arc.
+-- Logic/HudStack.WAITING). A phone in landscape keeps the drawer (≡) and the envelope by the skill arc.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -114,7 +114,7 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 			IconButton(scope, {
 				Name = "BloodMoonResults",
 				LayoutOrder = 4,
-				Icon = "☾",
+				Icon = "🌙",
 				ArtKey = UiArt.menu("bloodmoon"),
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				Tooltip = Text.T(scope, "hud.waiting.bloodmoon"),

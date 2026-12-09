@@ -188,7 +188,7 @@ local function WardrobeTransmog(scope: Scope, props: Props): Instance
 							BackgroundTransparency = 1,
 							RichText = true,
 							TextWrapped = true,
-							Text = `<b>♛ {if def then ItemText.get(use, def.id) else key}</b>\n{Text.get(
+							Text = `<b>👑 {if def then ItemText.get(use, def.id) else key}</b>\n{Text.get(
 								use,
 								if has then "wardrobe.transmog.bossOwned" else "wardrobe.transmog.bossMissing",
 								{ boss = if boss then Text.get(use, boss.nameKey) else "" }

@@ -24,7 +24,7 @@ local Context = require(script.Parent.Context)
 local Elements = require(ReplicatedStorage.Shared.Data.Elements)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
-local More = require(script.Parent.Parent.Parent.Components.Details) -- the shared "More ▸" (this module is Details too)
+local More = require(script.Parent.Parent.Parent.Components.Details) -- the shared "More ›" (this module is Details too)
 local NodeText = require(ReplicatedStorage.Shared.Logic.NodeText)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
@@ -599,7 +599,7 @@ function Details.lines(
 				line(Text.get(use, "skills.item.line", { name = Text.get(use, nameKey) }), Theme.Paper.Success)
 			end
 		end
-		-- the full description under the standard "Więcej ▸" (owner 2026-11-10; ctx.fullOpen resets on a new selection)
+		-- the full description under the standard "Więcej ›" (owner 2026-11-10; ctx.fullOpen resets on a new selection)
 		add(More.new(s, {
 			Name = "FullToggle",
 			Open = ctx.fullOpen,

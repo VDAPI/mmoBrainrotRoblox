@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -26,6 +27,8 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UiArtState)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children = Fusion.Children
@@ -222,23 +225,36 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		})
 	end
 
+	-- owner 2026-12-09: the class emblem on each button (two of the class glyphs showed Roblox's logo); the glyph only
+	-- until the emblem's sheet is loaded
 	local classButtons = {}
 	for i, id in Classes.order do
 		local class = Classes.get(id)
-		table.insert(
-			classButtons,
-			Button(scope, {
-				LayoutOrder = i,
-				Size = UDim2.fromOffset(CELL.button, CELL.button),
-				Text = if class then class.icon else "?",
-				Variant = scope:Computed(function(use): any
-					return if table.find(use(want), id) then "primary" else "secondary"
-				end),
-				OnClick = function()
-					toggleClass(id)
-				end,
-			})
-		)
+		local emblem = UiArt.classEmblem(id)
+		local button = Button(scope, {
+			LayoutOrder = i,
+			Size = UDim2.fromOffset(CELL.button, CELL.button),
+			Text = scope:Computed(function(use): string
+				if UiArtState.ready(use, emblem) then
+					return ""
+				end
+				return if class then class.icon else "?"
+			end),
+			Variant = scope:Computed(function(use): any
+				return if table.find(use(want), id) then "primary" else "secondary"
+			end),
+			OnClick = function()
+				toggleClass(id)
+			end,
+		})
+		ArtIcon.Image(scope, {
+			Key = emblem,
+			Size = UDim2.fromScale(0.78, 0.78),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+		}).Parent =
+			button
+		table.insert(classButtons, button)
 	end
 
 	local myListing = scope:New("Frame")({
@@ -536,7 +552,12 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		ScrollBarThickness = 6,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+			-- room at the edges for a chosen button's frame (owner 2026-12-09: "Wszystkie" was cut at the left)
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingRight = UDim.new(0, 8),
+			}),
 			myListing,
 			scope:New("ScrollingFrame")({
 				Name = "Filter",
@@ -551,8 +572,14 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, 6),
+					}),
+					-- the chosen chip's frame is drawn outside it: room at the strip's ends
+					scope:New("UIPadding")({
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingRight = UDim.new(0, Theme.Stroke.Room),
 					}),
 					filterButtons :: any,
 				},

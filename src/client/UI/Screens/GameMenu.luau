@@ -1,5 +1,5 @@
 --!strict
--- Options window (Esc / ☰, DESIGN §23): resume, switch character, language, effects and music volume,
+-- Options window (Esc / ≡, DESIGN §23): resume, switch character, language, effects and music volume,
 -- damage numbers, effects quality, minimap mode, camera sensitivity, quick cast, confirmations and the
 -- list of hotkeys. Every change is saved on the account through SetSetting / SetLanguage.
 -- S121: "VIP" (the VIP window) and, with VIP, "Return to the city (VIP)" with its countdown under "Switch character".
@@ -11,7 +11,8 @@
 -- bar has no button for is a tile at the top (Logic/HudMenu.TILES: picture or glyph, name, key on a plaque, "!"), in
 -- place of the S129 / S151b / S152b / S153 rows and the S121 "VIP" button; "Return to the city (VIP)" stays a row.
 -- UI plan phase 3: the settings (language, the sections, the code, the folded ones) are their own window ("settings",
--- `Extra.Settings`); the menu keeps "Resume", the tiles, "Settings", "Switch character" and the VIP row.
+-- `Extra.Settings`). Owner 2026-12-09: the gear on the HUD bar and Esc open it; the tile menu is gone (every tile is a
+-- view of the bar's "⋯" dropdown), so "Switch character" and the VIP row head the settings.
 -- UI plan E (owner 2026-11-10, "nic się nie zwija"): the settings groups are Sections saved on the account (Data/Folds/
 -- Menu, the same fold on every device and after a relog; Details forgot them each session): Dźwięk, Grafika, Walka and
 -- Interfejs open, Łup i handel, Społeczność and the hotkeys folded; the hotkeys are not shown on touch (no keyboard).
@@ -19,7 +20,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -27,7 +27,6 @@ local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.Keybinds)
@@ -35,7 +34,6 @@ local LanguageToggle = require(script.Parent.Parent.Components.LanguageToggle)
 local ListRow = require(script.Parent.Parent.Components.ListRow)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
-local Motion = require(script.Parent.Parent.Motion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Section = require(script.Parent.Parent.Components.Section)
@@ -49,7 +47,7 @@ local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Vip = require(ReplicatedStorage.Shared.Logic.Vip)
 
-local Children, OnEvent = Fusion.Children, Fusion.OnEvent
+local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -309,137 +307,13 @@ export type Tile = {
 	icon: string, -- the glyph while there is no picture
 	art: string?, -- the picture (Logic/UiArt key)
 	labelKey: string,
-	badge: ((scope: Scope) -> Fusion.UsedAs<boolean>)?, -- "!" on the tile (it lights the HUD's ☰ too)
+	badge: ((scope: Scope) -> Fusion.UsedAs<boolean>)?, -- "!" on the tile (it lights the HUD's ≡ too)
 	visible: ((use: Fusion.Use) -> boolean)?, -- shown only while true (nil: always)
 	open: (() -> ())?, -- what a click does (nil: opens the window `id`)
 }
 
 -- S121: what the menu may open (ScreenController passes WindowManager.Open); UI plan phase 1: the tiles.
-export type Extra = { OpenWindow: ((id: string) -> ())?, Tiles: { Tile }?, Settings: boolean? }
-
-local TILE = HudMenu.TILE
-local TILE_ICON = 34
-
--- UI plan phase 1: one tile: the picture or glyph, the name under it (two lines at most), the key on a plaque in the
--- top-right corner, the "!" in the top-left one. A click closes the menu and opens the window.
-local function tile(scope: Scope, order: number, entry: Tile, close: () -> (), extra: Extra?): Instance
-	local action = HudMenu.KEYS[entry.id]
-	local button = scope:New("TextButton")({
-		Name = `Tile_{entry.id}`,
-		LayoutOrder = order,
-		AutoButtonColor = false,
-		Text = "",
-		BackgroundColor3 = Theme.Paper.Raised,
-		Visible = if entry.visible then scope:Computed(entry.visible) else true,
-		[OnEvent("Activated")] = function()
-			Sounds.play("click")
-			close()
-			if entry.open then
-				entry.open()
-			elseif extra and extra.OpenWindow then
-				extra.OpenWindow(entry.id)
-			end
-		end,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Paper.Border,
-			}),
-			ArtIcon(scope, {
-				Key = entry.art,
-				Glyph = entry.icon,
-				GlyphColor = Theme.Paper.Heading,
-				ImageScale = 0.9,
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, Theme.Padding.Small),
-				Size = UDim2.fromOffset(TILE_ICON, TILE_ICON),
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
-			}),
-			scope:New("TextLabel")({
-				Name = "Label",
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, Theme.Padding.Small + TILE_ICON + 2),
-				Size = UDim2.new(1, -2 * Theme.Padding.Tiny, 1, -(Theme.Padding.Small + TILE_ICON + 2)),
-				BackgroundTransparency = 1,
-				Text = Text.T(scope, entry.labelKey),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Text,
-				TextWrapped = true,
-				TextYAlignment = Enum.TextYAlignment.Top,
-			}),
-			if action
-				then scope:New("TextLabel")({
-					Name = "Key",
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -Theme.Padding.Tiny, 0, Theme.Padding.Tiny),
-					Size = UDim2.fromOffset(18, 18),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundColor3 = Theme.Paper.Sunken,
-					Text = Keybinds.Label(scope, action),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Paper.Text,
-					[Children] = {
-						scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-						scope:New("UIPadding")({
-							PaddingLeft = UDim.new(0, 3),
-							PaddingRight = UDim.new(0, 3),
-						}),
-					},
-				}) :: any
-				else nil,
-			if entry.badge
-				then scope:New("TextLabel")({
-					Name = "Badge",
-					Position = UDim2.fromOffset(-4, -4),
-					Size = UDim2.fromOffset(20, 20),
-					BackgroundColor3 = Theme.Paper.Danger,
-					Text = "!",
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = Theme.Paper.DangerText,
-					ZIndex = 3,
-					Visible = entry.badge(scope),
-					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-				}) :: any
-				else nil,
-		},
-	})
-	Motion.feedback(scope, button :: GuiButton, Theme.Corner.Small) -- W28: hover sheen and a sink while held
-	return button
-end
-
--- UI plan phase 1: the tiles, TILE.perRow to a row across the menu's width (a hidden tile leaves no hole).
-local function tiles(scope: Scope, close: () -> (), extra: Extra?): Instance
-	local list: { Instance } = {}
-	local entries: { Tile } = (extra and extra.Tiles) or {}
-	for index, entry in entries do
-		table.insert(list, tile(scope, index, entry, close, extra))
-	end
-	local gap = TILE.gap
-	return scope:New("Frame")({
-		Name = "Tiles",
-		LayoutOrder = 1,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		[Children] = {
-			scope:New("UIGridLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				FillDirectionMaxCells = TILE.perRow,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				CellSize = UDim2.new(1 / TILE.perRow, -gap * (TILE.perRow - 1) / TILE.perRow, 0, TILE.h),
-				CellPadding = UDim2.fromOffset(gap, gap),
-			}),
-			-- room for the "!" over the first row's corners
-			scope:New("UIPadding")({ PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }),
-			list :: any,
-		},
-	})
-end
+export type Extra = { OpenWindow: ((id: string) -> ())?, Settings: boolean? }
 
 -- S121: "Return to the city (VIP)" only with VIP (disabled with the countdown or in town); UI plan phase 1: the "VIP"
 -- button beside it is a tile now.
@@ -573,8 +447,7 @@ local function lureRow(scope: Scope): Instance
 	})
 end
 
-local function GameMenu(scope: Scope, close: () -> (), extra: Extra?): Fusion.Child
-	local settings = extra ~= nil and extra.Settings == true
+local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.Child
 	local busy = scope:Value(false)
 	local dataMock = State.Value({ "session", "dataMock" })
 
@@ -722,253 +595,232 @@ local function GameMenu(scope: Scope, close: () -> (), extra: Extra?): Fusion.Ch
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10) }),
-			-- UI plan phase 3: the menu (Esc) keeps the way back, the tiles, the settings button and the character
-			-- switch; the settings are their own window (ScreenController registers "settings": `Extra.Settings`)
-			if settings
-				then {} :: any
-				else {
-					Button(scope, {
-						LayoutOrder = 0,
-						Text = Text.T(scope, "menu.resume"),
-						Variant = "primary",
-						Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-						OnClick = close,
-					}),
-					-- UI plan phase 1: the windows without a HUD button (the Blood Moon, achievements, season pass and "What's
-					-- new" rows and the VIP button among them)
-					tiles(scope, close, extra),
-					Button(scope, {
-						LayoutOrder = 1.5,
-						Text = Text.T(scope, "menu.switchCharacter"),
-						Variant = "secondary",
-						Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-						Disabled = busy,
-						OnClick = switchCharacter,
-					}),
-					Button(scope, {
-						LayoutOrder = 1.4,
-						Text = Text.T(scope, "menu.settings"),
-						Variant = "secondary",
-						Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-						OnClick = function()
-							local open = if extra then extra.OpenWindow else nil
-							if open then
-								open("settings")
-							end
-						end,
-					}),
-					vipRow(scope, close),
-				},
-			if settings
-				then {
-					row(
-						scope,
-						3,
-						"menu.language",
-						LanguageToggle(scope, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0) })
-					),
-					-- owner 2026-10-21: sections with headings; the rare ones folded (owner 2026-11-10: Sections saved on
-					-- the account, Data/Folds/Menu)
-					Section.new(scope, {
-						Id = "setSound",
-						Name = "menu.section.sound",
-						LayoutOrder = 4,
-						Title = Text.T(scope, "menu.section.sound"),
-						Children = {
-							row(scope, 1, "menu.volume", stepper(scope, "volume", 0.8, 0.1, 0, 1)),
-							row(scope, 2, "menu.musicVolume", stepper(scope, "musicVolume", 0.6, 0.1, 0, 1)),
-							row(scope, 3, "menu.ambientVolume", stepper(scope, "ambientVolume", 0.7, 0.1, 0, 1)),
-						},
-					}),
-					Section.new(scope, {
-						Id = "setGraphics",
-						Name = "menu.section.graphics",
-						LayoutOrder = 5,
-						Title = Text.T(scope, "menu.section.graphics"),
-						Children = {
-							-- W01: three graphics levels (Config.Graphics) and the camera mode (CameraController)
-							row(
-								scope,
-								1,
-								"menu.quality",
-								cycle(scope, "quality", "high", { "low", "medium", "high" }, function(use, value)
-									return Text.get(use, `menu.quality.{value}`)
-								end, { "menu.quality.low", "menu.quality.medium", "menu.quality.high" })
-							),
-							row(
-								scope,
-								2,
-								"menu.decor",
-								cycle(scope, "decor", "mid", { "low", "mid", "high" }, function(use, value)
-									return Text.get(use, `menu.decor.{value}`)
-								end, { "menu.decor.low", "menu.decor.mid", "menu.decor.high" })
-							),
-							row(
-								scope,
-								3,
-								"menu.cameraMode",
-								cycle(scope, "cameraMode", "free", { "free", "top" }, function(use, value)
-									return Text.get(use, `menu.cameraMode.{value}`)
-								end, { "menu.cameraMode.free", "menu.cameraMode.top" })
-							),
-							row(scope, 4, "menu.cameraSens", stepper(scope, "cameraSens", 1, 0.1, 0.2, 3)),
-							row(scope, 5, "menu.shake", stepper(scope, "shake", 1, 0.1, 0, 1), "menu.shake.info"),
-							row(scope, 6, "menu.minimapRotate", toggle(scope, "minimapRotate", false)),
-						},
-					}),
-					Section.new(scope, {
-						Id = "setCombat",
-						Name = "menu.section.combat",
-						LayoutOrder = 6,
-						Title = Text.T(scope, "menu.section.combat"),
-						Children = {
-							lureRow(scope), -- S122 (order 0: only while the account has cloak time)
-							row(scope, 1, "menu.quickCast", toggle(scope, "quickCast", false), "menu.quickCast.info"),
-							row(scope, 2, "menu.autoTarget", toggle(scope, "autoTarget", true), "menu.autoTarget.info"),
-							row(scope, 3, "menu.groupRings", toggle(scope, "groupRings", true)),
-							row(scope, 4, "menu.damageNumbers", damageNumbers(scope)),
-							-- S134f: low health vignette and heartbeat; the after-fight card
-							row(scope, 5, "menu.lowHpWarn", toggle(scope, "lowHpWarn", true), "menu.lowHpWarn.info"),
-							row(scope, 6, "menu.fightCard", toggle(scope, "fightCard", true), "menu.fightCard.info"),
-						},
-					}),
-					Section.new(scope, {
-						Id = "setUi",
-						Name = "menu.section.interface",
-						LayoutOrder = 7,
-						Title = Text.T(scope, "menu.section.interface"),
-						Children = {
-							-- S156: the moved and sized HUD elements back to their places
-							row(
-								scope,
-								1,
-								"menu.hudLayout",
-								Button(scope, {
-									AnchorPoint = Vector2.new(1, 0),
-									Position = UDim2.fromScale(1, 0),
-									Size = UDim2.fromOffset(150, 44),
-									Variant = "secondary",
-									Text = Text.T(scope, "menu.hudLayout.reset"),
-									OnClick = function()
-										Net.Send("SetSetting", "hud", {})
-									end,
-								}),
-								"menu.hudLayout.info"
-							),
-							row(scope, 2, "menu.betterItem", toggle(scope, "betterItem", true)),
-							row(scope, 3, "menu.barks", toggle(scope, "barks", true)), -- S101b: NPC comments during quests
-							-- S151: achievement toasts
-							row(scope, 4, "menu.achToasts", toggle(scope, "achToasts", true), "menu.achToasts.info"),
-							row(scope, 5, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
-						},
-					}),
-					codeRow(scope),
-					Section.new(scope, {
-						Id = "setLoot",
-						Name = "menu.section.loot",
-						LayoutOrder = 9,
-						Title = Text.T(scope, "menu.section.loot"),
-						Children = {
-							row(
-								scope,
-								1,
-								"menu.lootHideBelow",
-								cycle(
-									scope,
-									"lootHideBelow",
-									0,
-									{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY },
-									rarityLabel
-								)
-							),
-							row(
-								scope,
-								2,
-								"menu.lootAutoFrom",
-								cycle(
-									scope,
-									"lootAutoFrom",
-									0,
-									{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
-									function(use, value)
-										return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
-									end
-								)
-							),
-							row(scope, 3, "menu.bindConfirm", toggle(scope, "bindConfirm", true)),
-							row(scope, 4, "menu.sellConfirm", toggle(scope, "sellConfirm", true)),
-						},
-					}),
-					Section.new(scope, {
-						Id = "setSocial",
-						Name = "menu.section.social",
-						LayoutOrder = 10,
-						Title = Text.T(scope, "menu.section.social"),
-						Children = {
-							-- S133: who may whisper, and the "<name> is in the game" toast
-							row(
-								scope,
-								1,
-								"menu.whispers",
-								cycle(scope, "whispers", "all", { "all", "friends" }, function(use, value)
-									return Text.get(use, `menu.whispers.{value}`)
-								end, { "menu.whispers.all", "menu.whispers.friends" })
-							),
-							row(scope, 2, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
-							-- S150: appear offline and who may join my server (FriendService writes the presence entry by them)
-							row(
-								scope,
-								3,
-								"menu.appearOffline",
-								toggle(scope, "appearOffline", false),
-								"menu.appearOffline.info"
-							),
-							row(
-								scope,
-								4,
-								"menu.friendJoin",
-								cycle(scope, "friendJoin", "friends", { "friends", "none" }, function(use, value)
-									return Text.get(use, `menu.friendJoin.{value}`)
-								end, { "menu.friendJoin.friends", "menu.friendJoin.none" })
-							),
-							-- S132: the server writes the setting and changes the look
-							row(
-								scope,
-								5,
-								"menu.robloxAvatar",
-								toggle(scope, "robloxAvatar", false),
-								"menu.robloxAvatar.hint"
-							),
-						},
-					}),
-					Section.new(scope, {
-						Id = "setKeys",
-						Name = "menu.hotkeys",
-						LayoutOrder = 11,
-						Title = Text.T(scope, "menu.hotkeys"),
-						-- owner 2026-11-10: no keyboard on touch
-						Visible = scope:Computed(function(use): boolean
-							return not use(Device.Touch)
-						end),
-						Children = {
-							scope:New("Frame")({
-								LayoutOrder = 1,
-								Size = UDim2.fromScale(1, 0),
-								AutomaticSize = Enum.AutomaticSize.Y,
-								BackgroundTransparency = 1,
-								[Children] = {
-									scope:New("UIListLayout")({
-										SortOrder = Enum.SortOrder.LayoutOrder,
-										Padding = UDim.new(0, 4),
-									}),
-									hotkeyRows :: any,
-								},
+			-- the scroll bar's room, and room for the buttons' and sections' frames at the edges
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				PaddingBottom = UDim.new(0, Theme.Stroke.Room),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingRight = UDim.new(0, 10),
+			}),
+			-- Owner 2026-12-09 ("menu to powinny być po prostu ustawienia"): the gear and Esc open these settings; the
+			-- game menu's tiles live in the HUD bar's "⋯" dropdown, so the character switch and the VIP return to the
+			-- city head this window
+			Button(scope, {
+				LayoutOrder = 1,
+				Text = Text.T(scope, "menu.switchCharacter"),
+				Variant = "secondary",
+				Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+				Disabled = busy,
+				OnClick = switchCharacter,
+			}),
+			vipRow(scope, close),
+			{
+				row(
+					scope,
+					3,
+					"menu.language",
+					LanguageToggle(scope, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0) })
+				),
+				-- owner 2026-10-21: sections with headings; the rare ones folded (owner 2026-11-10: Sections saved on
+				-- the account, Data/Folds/Menu)
+				Section.new(scope, {
+					Id = "setSound",
+					Name = "menu.section.sound",
+					LayoutOrder = 4,
+					Title = Text.T(scope, "menu.section.sound"),
+					Children = {
+						row(scope, 1, "menu.volume", stepper(scope, "volume", 0.8, 0.1, 0, 1)),
+						row(scope, 2, "menu.musicVolume", stepper(scope, "musicVolume", 0.6, 0.1, 0, 1)),
+						row(scope, 3, "menu.ambientVolume", stepper(scope, "ambientVolume", 0.7, 0.1, 0, 1)),
+					},
+				}),
+				Section.new(scope, {
+					Id = "setGraphics",
+					Name = "menu.section.graphics",
+					LayoutOrder = 5,
+					Title = Text.T(scope, "menu.section.graphics"),
+					Children = {
+						-- W01: three graphics levels (Config.Graphics) and the camera mode (CameraController)
+						row(
+							scope,
+							1,
+							"menu.quality",
+							cycle(scope, "quality", "high", { "low", "medium", "high" }, function(use, value)
+								return Text.get(use, `menu.quality.{value}`)
+							end, { "menu.quality.low", "menu.quality.medium", "menu.quality.high" })
+						),
+						row(
+							scope,
+							2,
+							"menu.decor",
+							cycle(scope, "decor", "mid", { "low", "mid", "high" }, function(use, value)
+								return Text.get(use, `menu.decor.{value}`)
+							end, { "menu.decor.low", "menu.decor.mid", "menu.decor.high" })
+						),
+						row(
+							scope,
+							3,
+							"menu.cameraMode",
+							cycle(scope, "cameraMode", "free", { "free", "top" }, function(use, value)
+								return Text.get(use, `menu.cameraMode.{value}`)
+							end, { "menu.cameraMode.free", "menu.cameraMode.top" })
+						),
+						row(scope, 4, "menu.cameraSens", stepper(scope, "cameraSens", 1, 0.1, 0.2, 3)),
+						row(scope, 5, "menu.shake", stepper(scope, "shake", 1, 0.1, 0, 1), "menu.shake.info"),
+						row(scope, 6, "menu.minimapRotate", toggle(scope, "minimapRotate", false)),
+					},
+				}),
+				Section.new(scope, {
+					Id = "setCombat",
+					Name = "menu.section.combat",
+					LayoutOrder = 6,
+					Title = Text.T(scope, "menu.section.combat"),
+					Children = {
+						lureRow(scope), -- S122 (order 0: only while the account has cloak time)
+						row(scope, 1, "menu.quickCast", toggle(scope, "quickCast", false), "menu.quickCast.info"),
+						row(scope, 2, "menu.autoTarget", toggle(scope, "autoTarget", true), "menu.autoTarget.info"),
+						row(scope, 3, "menu.groupRings", toggle(scope, "groupRings", true)),
+						row(scope, 4, "menu.damageNumbers", damageNumbers(scope)),
+						-- S134f: low health vignette and heartbeat; the after-fight card
+						row(scope, 5, "menu.lowHpWarn", toggle(scope, "lowHpWarn", true), "menu.lowHpWarn.info"),
+						row(scope, 6, "menu.fightCard", toggle(scope, "fightCard", true), "menu.fightCard.info"),
+					},
+				}),
+				Section.new(scope, {
+					Id = "setUi",
+					Name = "menu.section.interface",
+					LayoutOrder = 7,
+					Title = Text.T(scope, "menu.section.interface"),
+					Children = {
+						-- S156: the moved and sized HUD elements back to their places
+						row(
+							scope,
+							1,
+							"menu.hudLayout",
+							Button(scope, {
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.fromScale(1, 0),
+								Size = UDim2.fromOffset(150, 44),
+								Variant = "secondary",
+								Text = Text.T(scope, "menu.hudLayout.reset"),
+								OnClick = function()
+									Net.Send("SetSetting", "hud", {})
+								end,
 							}),
-						},
-					}),
-				}
-				else {} :: any,
+							"menu.hudLayout.info"
+						),
+						row(scope, 2, "menu.betterItem", toggle(scope, "betterItem", true)),
+						row(scope, 3, "menu.barks", toggle(scope, "barks", true)), -- S101b: NPC comments during quests
+						-- S151: achievement toasts
+						row(scope, 4, "menu.achToasts", toggle(scope, "achToasts", true), "menu.achToasts.info"),
+						row(scope, 5, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
+					},
+				}),
+				codeRow(scope),
+				Section.new(scope, {
+					Id = "setLoot",
+					Name = "menu.section.loot",
+					LayoutOrder = 9,
+					Title = Text.T(scope, "menu.section.loot"),
+					Children = {
+						row(
+							scope,
+							1,
+							"menu.lootHideBelow",
+							cycle(
+								scope,
+								"lootHideBelow",
+								0,
+								{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY },
+								rarityLabel
+							)
+						),
+						row(
+							scope,
+							2,
+							"menu.lootAutoFrom",
+							cycle(
+								scope,
+								"lootAutoFrom",
+								0,
+								{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
+								function(use, value)
+									return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
+								end
+							)
+						),
+						row(scope, 3, "menu.bindConfirm", toggle(scope, "bindConfirm", true)),
+						row(scope, 4, "menu.sellConfirm", toggle(scope, "sellConfirm", true)),
+					},
+				}),
+				Section.new(scope, {
+					Id = "setSocial",
+					Name = "menu.section.social",
+					LayoutOrder = 10,
+					Title = Text.T(scope, "menu.section.social"),
+					Children = {
+						-- S133: who may whisper, and the "<name> is in the game" toast
+						row(
+							scope,
+							1,
+							"menu.whispers",
+							cycle(scope, "whispers", "all", { "all", "friends" }, function(use, value)
+								return Text.get(use, `menu.whispers.{value}`)
+							end, { "menu.whispers.all", "menu.whispers.friends" })
+						),
+						row(scope, 2, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
+						-- S150: appear offline and who may join my server (FriendService writes the presence entry by them)
+						row(
+							scope,
+							3,
+							"menu.appearOffline",
+							toggle(scope, "appearOffline", false),
+							"menu.appearOffline.info"
+						),
+						row(
+							scope,
+							4,
+							"menu.friendJoin",
+							cycle(scope, "friendJoin", "friends", { "friends", "none" }, function(use, value)
+								return Text.get(use, `menu.friendJoin.{value}`)
+							end, { "menu.friendJoin.friends", "menu.friendJoin.none" })
+						),
+						-- S132: the server writes the setting and changes the look
+						row(
+							scope,
+							5,
+							"menu.robloxAvatar",
+							toggle(scope, "robloxAvatar", false),
+							"menu.robloxAvatar.hint"
+						),
+					},
+				}),
+				Section.new(scope, {
+					Id = "setKeys",
+					Name = "menu.hotkeys",
+					LayoutOrder = 11,
+					Title = Text.T(scope, "menu.hotkeys"),
+					-- owner 2026-11-10: no keyboard on touch
+					Visible = scope:Computed(function(use): boolean
+						return not use(Device.Touch)
+					end),
+					Children = {
+						scope:New("Frame")({
+							LayoutOrder = 1,
+							Size = UDim2.fromScale(1, 0),
+							AutomaticSize = Enum.AutomaticSize.Y,
+							BackgroundTransparency = 1,
+							[Children] = {
+								scope:New("UIListLayout")({
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 4),
+								}),
+								hotkeyRows :: any,
+							},
+						}),
+					},
+				}),
+			} :: any,
 			scope:New("TextLabel")({
 				Name = "MockWarning",
 				LayoutOrder = 12,

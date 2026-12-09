@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
@@ -269,8 +270,77 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 end
 
 -- The 180 x 48 button on the right of a card.
+-- Owner 2026-12-09 ("w smoczym sklepie nie ma ikonek smoczej waluty przy kupnie"): a Dragon Currency price ("◆ 120",
+-- "◆ 175  <s>250</s>") shows the currency's picture before the number; any other label ("Limit", "Wkrótce", "R$ 99")
+-- stays the button's own text.
+local PRICE_MARK = "◆ "
+local PRICE_ICON = 22
+
+function Cards.priceOf(text: string): string?
+	if string.sub(text, 1, #PRICE_MARK) == PRICE_MARK then
+		return string.sub(text, #PRICE_MARK + 1)
+	end
+	return nil
+end
+
+-- A primary button whose label may be a Dragon Currency price: then the label is the picture and the number.
+function Cards.priceButton(scope: Scope, props: Button.Props): Instance
+	local price = scope:Computed(function(use): string?
+		return Cards.priceOf(use(props.Text))
+	end)
+	local own = table.clone(props)
+	own.Text = scope:Computed(function(use): string
+		return if use(price) then "" else use(props.Text)
+	end)
+	local button = Button(scope, own)
+	local disabled = props.Disabled
+	scope:New("Frame")({
+		Name = "Price",
+		Parent = button,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(price) ~= nil
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 6),
+			}),
+			CurrencyIcon(scope, {
+				Currency = "dragon",
+				LayoutOrder = 1,
+				Size = UDim2.fromOffset(PRICE_ICON, PRICE_ICON),
+			}),
+			scope:New("TextLabel")({
+				Name = "Amount",
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				RichText = true,
+				Text = scope:Computed(function(use): string
+					return use(price) or ""
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = props.TextSize or Theme.TextSize.Small,
+				-- the primary button's text colour (Components/Button), dimmed while disabled
+				TextColor3 = scope:Computed(function(use): Color3
+					local roles = Theme.surface("paper")
+					local off = disabled ~= nil and use(disabled) == true
+					return if off then Theme.mix(roles.AccentText, roles.TextMuted, 0.6) else roles.AccentText
+				end),
+			}),
+		},
+	})
+	return button
+end
+
 function Cards.buyButton(scope: Scope, text: UsedAs<string>, disabled: UsedAs<boolean>?, onClick: () -> ()): Instance
-	return Button(scope, {
+	return Cards.priceButton(scope, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
 		Size = UDim2.fromOffset(180, 48),

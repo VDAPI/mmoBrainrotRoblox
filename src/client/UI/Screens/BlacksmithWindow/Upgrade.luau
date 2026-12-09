@@ -436,7 +436,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 						end),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
-							local mark = if use(protect) then "☑" else "☐"
+							local mark = if use(protect) then "▣" else "□"
 							return `{mark}  {Text.get(
 								use,
 								"smith.upgrade.protect",

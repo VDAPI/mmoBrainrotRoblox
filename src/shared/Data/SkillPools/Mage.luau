@@ -70,7 +70,7 @@ local pools: Types.ClassPools = {
 			"arcaneMastery",
 		}),
 		-- S142: the lightning pool in the ladder order
-		pool("lightning", "ϟ", {
+		pool("lightning", "⚡", {
 			"lightningBolt",
 			"chainLightning",
 			"blink",

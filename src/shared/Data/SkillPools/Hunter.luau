@@ -16,7 +16,7 @@ local pools: Types.ClassPools = {
 		{
 			id = "bow",
 			nameKey = "skills.pool.bow",
-			glyph = "➶",
+			glyph = "↗",
 			weapon = { main = { "shortbow", "bow", "longbow" } },
 			plan = {
 				"aimedShot",
@@ -43,7 +43,7 @@ local pools: Types.ClassPools = {
 		{
 			id = "crossbow",
 			nameKey = "skills.pool.crossbow",
-			glyph = "⇶",
+			glyph = "»",
 			weapon = { main = { "crossbow", "heavycrossbow" } },
 			plan = {
 				"heavyBolt",

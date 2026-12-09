@@ -42,10 +42,10 @@ local PoolTree = {}
 -- Icons of the role columns (the phone's column heads; the PC shows the role names).
 PoolTree.ROLE_GLYPH = table.freeze({
 	S = "🎯",
-	A = "✺",
+	A = "✽",
 	K = "🌀",
 	O = "🛡",
-	P = "✦",
+	P = "❖",
 	U = "☄",
 	C = "⚜",
 })

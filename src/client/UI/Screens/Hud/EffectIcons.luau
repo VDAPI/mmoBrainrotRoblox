@@ -42,44 +42,44 @@ export type Props = {
 type Glyph = { glyph: string, good: boolean, lasting: boolean? }
 local UNKNOWN: Glyph = { glyph = "?", good = true }
 local GLYPHS: { [string]: Glyph } = {
-	stun = { glyph = "✶", good = false },
+	stun = { glyph = "💫", good = false },
 	root = { glyph = "⛓", good = false },
 	slow = { glyph = "🐌", good = false },
 	freeze = { glyph = "❄", good = false },
 	bleed = { glyph = "🩸", good = false },
 	poison = { glyph = "☠", good = false },
 	burn = { glyph = "🔥", good = false },
-	armorBreak = { glyph = "⛨", good = false },
+	armorBreak = { glyph = "🛡", good = false },
 	vulnerability = { glyph = "🎯", good = false },
 	taunt = { glyph = "❗", good = false },
-	invuln = { glyph = "✪", good = true },
+	invuln = { glyph = "✨", good = true },
 	damageReduction = { glyph = "🛡", good = true },
-	shield = { glyph = "◍", good = true },
+	shield = { glyph = "◉", good = true },
 	statBuff = { glyph = "▲", good = true },
-	hot = { glyph = "❦", good = true },
+	hot = { glyph = "☘", good = true },
 	camouflage = { glyph = "🌫", good = true },
-	nextShot = { glyph = "➶", good = true },
-	guaranteedCrit = { glyph = "✦", good = true },
+	nextShot = { glyph = "↗", good = true },
+	guaranteedCrit = { glyph = "❖", good = true },
 	manaShield = { glyph = "🔵", good = true },
-	respawnShield = { glyph = "✧", good = true },
-	intercept = { glyph = "⇆", good = true }, -- S61: a guard takes part of the blows
-	misfortune = { glyph = "✗", good = false }, -- S61: misses regular attacks
-	attackSlow = { glyph = "⧗", good = false }, -- S63: slower attacks
-	weaken = { glyph = "⇓", good = false }, -- S63: deals less damage
+	respawnShield = { glyph = "◇", good = true },
+	intercept = { glyph = "⇄", good = true }, -- S61: a guard takes part of the blows
+	misfortune = { glyph = "×", good = false }, -- S61: misses regular attacks
+	attackSlow = { glyph = "⌛", good = false }, -- S63: slower attacks
+	weaken = { glyph = "↓", good = false }, -- S63: deals less damage
 	guardianAngel = { glyph = "☆", good = true }, -- S70: a lethal monster blow leaves 1 HP
-	emberShield = { glyph = "🜂", good = true }, -- S140: melee attackers catch fire
-	iceBarrier = { glyph = "⛉", good = true }, -- S141: melee attackers are slowed
-	stormArmor = { glyph = "⛨", good = true }, -- S142: melee attackers are struck back
-	chill = { glyph = "❆", good = false }, -- S141: the caster's chill counter (count in the corner)
-	deepChill = { glyph = "✻", good = false }, -- S141: takes more damage from the source (bosses' freeze)
-	nextBasic = { glyph = "➹", good = true }, -- S65: Full Draw, the next basic attack hits harder
+	emberShield = { glyph = "🔥", good = true }, -- S140: melee attackers catch fire
+	iceBarrier = { glyph = "🧊", good = true }, -- S141: melee attackers are slowed
+	stormArmor = { glyph = "⚡", good = true }, -- S142: melee attackers are struck back
+	chill = { glyph = "❄", good = false }, -- S141: the caster's chill counter (count in the corner)
+	deepChill = { glyph = "✽", good = false }, -- S141: takes more damage from the source (bosses' freeze)
+	nextBasic = { glyph = "⇒", good = true }, -- S65: Full Draw, the next basic attack hits harder
 	runeSeal = { glyph = "◈", good = true, lasting = true }, -- S65: glowing Runic Seal
-	frostbite = { glyph = "❅", good = false }, -- S65: takes more damage from the source's ice
+	frostbite = { glyph = "🌨", good = false }, -- S65: takes more damage from the source's ice
 	fury = { glyph = "💢", good = true }, -- S72: Fury stacks (counter, not seconds)
 	carnage = { glyph = "💀", good = true }, -- S72: Carnage, Fury holds and grows faster
-	sighted = { glyph = "⌖", good = false }, -- S77: Draw a Bead, the source's hits on the bearer crit more
-	arcaneCharge = { glyph = "❖", good = true }, -- S80: Arcane Charges (count in the corner)
-	empowered = { glyph = "✪", good = true }, -- S80: Empowering Invocation (uses left in the corner)
+	sighted = { glyph = "◎", good = false }, -- S77: Draw a Bead, the source's hits on the bearer crit more
+	arcaneCharge = { glyph = "🔮", good = true }, -- S80: Arcane Charges (count in the corner)
+	empowered = { glyph = "★", good = true }, -- S80: Empowering Invocation (uses left in the corner)
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
 local ALWAYS_COUNT: { [string]: boolean } = { arcaneCharge = true, empowered = true, chill = true } -- S141: chill

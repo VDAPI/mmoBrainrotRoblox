@@ -4,7 +4,7 @@
 -- gives; a drag starts with `begin("move" | "size", input)` on a grip and follows the mouse or finger. A sized element
 -- with `w` / `h` (the quest tracker) changes its size; a scaled one (the event panels, HudLayout `minS`) its UIScale.
 -- `HudDrag.frame` wraps an event panel: the outer frame takes the saved place (or the built-in one), the scale and two
--- grips: "≡" on a tab at the side facing the middle of the screen, "◢" on the bottom-right corner.
+-- grips: "≡" on a tab at the side facing the middle of the screen, "↘" on the bottom-right corner.
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): a moved element never stands in a reserved place
 -- (Logic/HudLayout.reserved: the target band, the message zone and the card slot on PC and a tablet, the target with
 -- its M zone and the thumb zone on a phone). A saved place there (saved on another screen, or before this rule) falls
@@ -322,7 +322,7 @@ function HudDrag.frame(scope: Scope, handle: Handle, props: FrameProps): Instanc
 				end),
 				BackgroundTransparency = 1,
 				AutoButtonColor = false,
-				Text = "◢",
+				Text = "↘",
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.TextMuted,

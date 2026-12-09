@@ -6,7 +6,7 @@
 --   board    the dark-brown inside, sunk into the wood (a dark inset line, a lit bevel round it)
 --   studs    brass rivets in the frame's corners
 --   plaque   the title on a dark plaque with a light stone edge, centred on the title band
---   close    the red ✕ with a light edge (the whole 44 x 44 target clicks, the face is a little smaller)
+--   close    the red × with a light edge (the whole 44 x 44 target clicks, the face is a little smaller)
 --   stone    a stone face for tabs, section bars and plain buttons: a lighter top, a lit top edge, a dark outline
 -- Components/Window and Components/Modal draw the frame, Components/Tabs, SideTabs, Section and Button the stone.
 -- Colours: Theme.Wood and Theme.Stone (Data/UiPalette wood / stone, contrast-tested in tests/uipalette.spec).
@@ -197,11 +197,46 @@ function Wood.board(scope: Scope, props: BoardProps): Instance
 	})
 end
 
+export type ShelfProps = {
+	Height: UsedAs<number>, -- from the frame's bottom up to the board
+	Corner: UsedAs<UDim>?, -- the frame's corner
+	ZIndex: number?,
+}
+
+-- One plank: lit along its top, darker at its bottom edge.
+local PLANK = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, shade(0.3)),
+	ColorSequenceKeypoint.new(0.2, shade(0.12)),
+	ColorSequenceKeypoint.new(0.8, shade(-0.05)),
+	ColorSequenceKeypoint.new(1, shade(-0.3)),
+})
+
+-- Owner 2026-12-09 ("Ruszaj" hung over the frame's bottom plank): the band under a window's board is one plank, so its
+-- footer's buttons stand on wood with no seam or grain edge behind them. Put it under the board (a lower ZIndex or an
+-- earlier sibling) so the board's edge stays on top.
+function Wood.shelf(scope: Scope, props: ShelfProps): Instance
+	return scope:New("Frame")({
+		Name = "Shelf",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 0, use(props.Height))
+		end),
+		BackgroundColor3 = Theme.Plain,
+		BorderSizePixel = 0,
+		ZIndex = props.ZIndex,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = props.Corner or Theme.Corner.Small }),
+			scope:New("UIGradient")({ Rotation = 90, Color = PLANK }),
+		},
+	})
+end
+
 export type PlaqueProps = {
 	Text: UsedAs<string>,
 	TextSize: UsedAs<number>,
 	Height: UsedAs<number>, -- the plaque's height (the title band less a margin)
-	MaxWidth: UsedAs<number>, -- the room the title may take, clear of the ✕ and the band's other buttons on both sides
+	MaxWidth: UsedAs<number>, -- the room the title may take, clear of the × and the band's other buttons on both sides
 	ZIndex: number?,
 }
 
@@ -210,7 +245,8 @@ local PLAQUE_PAD = 18
 local PLAQUE_MIN = 140
 
 -- The title on a dark plaque with a light stone edge, centred on its parent (the title band). As wide as its one line
--- of text, at most MaxWidth ('…' at the end past that).
+-- of text, at most MaxWidth ('…' at the end past that), at least PLAQUE_MIN: the list centres a short title on it
+-- (owner 2026-12-09: "Dokąd?" stood at the plaque's left end).
 function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 	local maxWidth = scope:Computed(function(use): number
 		return math.max(PLAQUE_MIN, use(props.MaxWidth))
@@ -237,6 +273,11 @@ function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 			scope:New("UIPadding")({
 				PaddingLeft = UDim.new(0, PLAQUE_PAD),
 				PaddingRight = UDim.new(0, PLAQUE_PAD),
+			}),
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
 			}),
 			scope:New("UISizeConstraint")({
 				MinSize = Vector2.new(PLAQUE_MIN, 0),
@@ -267,17 +308,17 @@ function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 end
 
 export type CloseProps = {
-	Size: UsedAs<UDim2>, -- the whole target (Logic/WindowFrame's ✕: 44 x 44, a phone's 52 x 44)
+	Size: UsedAs<UDim2>, -- the whole target (Logic/WindowFrame's ×: 44 x 44, a phone's 52 x 44)
 	OnClick: () -> (),
 	LayoutOrder: number?,
 	Visible: UsedAs<boolean>?,
 	ZIndex: number?,
 }
 
--- How much smaller than its target the red face of the ✕ is on each side.
+-- How much smaller than its target the red face of the × is on each side.
 local CLOSE_MARGIN = 4
 
--- The red ✕ with a light edge; the whole target clicks.
+-- The red × with a light edge; the whole target clicks.
 function Wood.close(scope: Scope, props: CloseProps): Instance
 	local hovered = scope:Value(false)
 	return scope:New("TextButton")({
@@ -307,9 +348,10 @@ function Wood.close(scope: Scope, props: CloseProps): Instance
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return if use(hovered) then W.CloseHover else W.Close
 			end),
-			Text = "✕",
+			-- "×" (Latin-1): Builder Sans has no "✕", which drew Roblox's missing-glyph logo here (owner 2026-12-09)
+			Text = "×",
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Large,
+			TextSize = Theme.TextSize.Title,
 			TextColor3 = W.CloseText,
 			ZIndex = props.ZIndex,
 			[Children] = {

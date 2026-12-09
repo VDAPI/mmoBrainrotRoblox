@@ -328,7 +328,7 @@ local function portrait(scope: Scope): Instance
 				},
 			}),
 			pvpSwitch(scope),
-			-- Name row (S29): the name, then the active blessing's ✶ with its countdown.
+			-- Name row (S29): the name, then the active blessing's ★ with its countdown.
 			scope:New("Frame")({
 				Name = "NameRow",
 				Position = UDim2.fromOffset(P.name.x, P.name.y),
@@ -412,7 +412,8 @@ end
 -- and holds until the save comes back), `layout` what stands on the bar now (the pinned views the room holds, in
 -- order), what the "⋯" dropdown lists and whether the "⋯" shows; the room is the bar's on PC and a tablet
 -- (Logic/HudZones.menuSpace: never into the target band, the boss bar or the minimap) and the drawer's cells on a phone.
-type BarLayout = { onBar: { [string]: number }, rows: { string }, more: boolean }
+-- Owner 2026-12-09: `onBar2` is the second row's (under the first, left of the minimap; Logic/HudBar.rows).
+type BarLayout = { onBar: { [string]: number }, onBar2: { [string]: number }, rows: { string }, more: boolean }
 type BarModel = {
 	entries: { [string]: MenuEntry },
 	pinned: Fusion.Computed<{ string }>,
@@ -467,18 +468,26 @@ local function barModel(scope: Scope, props: Props): BarModel
 			end
 		end
 		local size: Vector2 = use(Scale.HudSize)
-		local width = if use(PhoneLayout.Compact)
+		local phone = use(PhoneLayout.Compact)
+		local width = if phone
 			then HudBar.width(HudBar.PHONE_SLOTS, Theme.Size.IconButton, Theme.Padding.Small)
 			else HudZones.menuSpace(size.X)
-		local visible, overflow, more = HudBar.fit(shownPins, width, Theme.Size.IconButton, Theme.Padding.Small, others)
+		-- a phone's drawer has one grid (no second row)
+		local width2 = if phone then 0 else HudZones.menuSpace2(size.X)
+		local visible, second, overflow, more =
+			HudBar.rows(shownPins, width, width2, Theme.Size.IconButton, Theme.Padding.Small, others)
 		local onBar: { [string]: number } = {}
 		for i, id in visible do
 			onBar[id] = i
 		end
+		local onBar2: { [string]: number } = {}
+		for i, id in second do
+			onBar2[id] = i
+		end
 		local rows = HudBar.dropdown(overflow, pins, function(id: string): boolean
 			return shown(use, id)
 		end)
-		return { onBar = onBar, rows = rows, more = more }
+		return { onBar = onBar, onBar2 = onBar2, rows = rows, more = more }
 	end)
 	local open = scope:Value(false)
 	scope:Observer(layout):onChange(function()
@@ -527,7 +536,17 @@ end
 -- The menu's buttons (one set in the menu over the minimap, W29: another in the phone drawer; `after` runs after a
 -- click: the drawer closes). Owner 2026-12-07: every view of Logic/HudBar, shown while it stands on the bar, in the
 -- bar's order, then the "⋯"; a right click or a held touch pins or unpins.
-local function menuButtons(scope: Scope, props: Props, model: BarModel, after: (() -> ())?): { Instance }
+local function menuButtons(
+	scope: Scope,
+	props: Props,
+	model: BarModel,
+	after: (() -> ())?,
+	second: boolean?
+): { Instance }
+	-- the first row's buttons (and the "⋯"), or with `second` the second row's (owner 2026-12-09)
+	local function placeOf(layout: BarLayout): { [string]: number }
+		return if second then layout.onBar2 else layout.onBar
+	end
 	local buttons = {}
 	for _, entry in props.Menu do
 		local action = HudMenu.KEYS[entry.id]
@@ -536,7 +555,7 @@ local function menuButtons(scope: Scope, props: Props, model: BarModel, after: (
 			IconButton(scope, {
 				Name = entry.id,
 				LayoutOrder = scope:Computed(function(use): number
-					return use(model.layout).onBar[entry.id] or 0
+					return placeOf(use(model.layout))[entry.id] or 0
 				end),
 				Icon = entry.icon,
 				ArtKey = entry.art or UiArt.menu(entry.id), -- S119
@@ -546,11 +565,13 @@ local function menuButtons(scope: Scope, props: Props, model: BarModel, after: (
 				Active = if entry.id == "inventory"
 					then scope:Computed(function(use): boolean
 						return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
-					end)
+					end) -- owner 2026-12-09: the gear ("menu") opens the settings window
+
+					elseif entry.id == "menu" then props.IsOpen("settings")
 					else props.IsOpen(entry.id),
 				Badge = model.badges[entry.id],
 				Visible = scope:Computed(function(use): boolean
-					return use(model.layout).onBar[entry.id] ~= nil
+					return placeOf(use(model.layout))[entry.id] ~= nil
 				end),
 				OnSecondary = function()
 					model.toggle(entry.id)
@@ -564,6 +585,9 @@ local function menuButtons(scope: Scope, props: Props, model: BarModel, after: (
 				end,
 			})
 		)
+	end
+	if second then
+		return buttons
 	end
 	table.insert(
 		buttons,
@@ -762,7 +786,40 @@ local function dropdown(scope: Scope, props: Props, model: BarModel, covered: Fu
 	})
 end
 
-local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Instance)
+-- Owner 2026-12-09: the bar's second row, under the first and left of the minimap (Logic/HudZones.menuSpace2), on PC
+-- and a tablet; like the first it steps out of sight under an open window.
+local function secondRow(scope: Scope, props: Props, model: BarModel): Instance
+	local minimapAt = HudSlots.point(scope, "minimap", 0, 0)
+	local row2 = scope:New("Frame")({
+		Name = "Row2",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = scope:Computed(function(use): UDim2
+			local at: UDim2 = use(minimapAt)
+			return UDim2.fromOffset(at.X.Offset - Theme.Padding.Small, at.Y.Offset)
+		end),
+		Size = UDim2.fromOffset(0, Theme.Size.IconButton),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Right,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, Theme.Padding.Small),
+			}),
+			menuButtons(scope, props, model, nil, true) :: any,
+		},
+	}) :: Frame
+	local covered = HudCover.covered(scope, row2)
+	local function refresh()
+		row2.Visible = not Fusion.peek(PhoneLayout.Compact) and not Fusion.peek(covered)
+	end
+	scope:Observer(covered):onBind(refresh)
+	scope:Observer(PhoneLayout.Compact):onBind(refresh)
+	return row2
+end
+
+local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Instance, Instance)
 	local buttons = menuButtons(scope, props, model)
 	-- UI plan phase 2: the buttons step out of sight under an open window (UI/HudCover); their frame keeps its height,
 	-- so the minimap under it never moves
@@ -837,7 +894,7 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 	}) :: Frame
 	-- Studio check 2026-10-31: the PC column starts under the menu's real bottom edge (UI/HudSlots.MenuBottom)
 	HudSlots.SetMenu(scope, root)
-	return root, dropdown(scope, props, model, covered)
+	return root, dropdown(scope, props, model, covered), secondRow(scope, props, model)
 end
 
 local function actionBar(scope: Scope, props: Props): Instance
@@ -991,7 +1048,7 @@ end
 
 -- W29: the menu on a phone in landscape: a button left of the minimap opens the menu's buttons (and the login reward
 -- and the season pass, which have no room on the HUD there) as a drawer under it. UI plan phase 1: the same six
--- buttons as the PC bar (the other windows are tiles behind its ☰), the login reward and the season pass only while a
+-- buttons as the PC bar (the other windows are tiles behind its ≡), the login reward and the season pass only while a
 -- reward waits; the drawer's button shows "!" while any of its buttons does.
 local DRAWER_PER_ROW = 3
 local DRAWER_EXTRA = 100 -- LayoutOrder of the reward buttons: after the bar's
@@ -1041,7 +1098,7 @@ local function drawer(scope: Scope, props: Props, model: BarModel): { Instance }
 	return {
 		IconButton(scope, {
 			Name = "MenuToggle",
-			Icon = "☰",
+			Icon = "≡",
 			Tooltip = Text.T(scope, "hud.menuDrawer"),
 			Position = PhoneLayout.Position(scope, "menuToggle", UDim2.new()),
 			AnchorPoint = PhoneLayout.Anchor(scope, "menuToggle", Vector2.zero),
@@ -1115,7 +1172,7 @@ local function Hud(scope: Scope, props: Props): Instance
 	local walkLabel = WalkPill.label(scope)
 	-- owner 2026-12-07: the HUD bar's pinned views and its "⋯" dropdown (Logic/HudBar)
 	local model = barModel(scope, props)
-	local menuRoot, barDropdown = menu(scope, props, model)
+	local menuRoot, barDropdown, barRow2 = menu(scope, props, model)
 	local phoneCastLine = scope:Computed(function(use): UDim2
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y + place.h)
@@ -1138,7 +1195,7 @@ local function Hud(scope: Scope, props: Props): Instance
 		[Children] = {
 			LowHpVignette(scope), -- S134f: under every other HUD element
 			portrait(scope),
-			-- UI plan phase 2 (one row of effects): PC and tablet show the blessing (✶ and its time), the elixirs and the
+			-- UI plan phase 2 (one row of effects): PC and tablet show the blessing (★ and its time), the elixirs and the
 			-- returning bonus first in the effects row under the portrait; a phone keeps the elixirs at their own place and
 			-- the blessing by the name
 			scope:New("Frame")({
@@ -1185,6 +1242,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				AimEnd = props.AimEnd,
 			}),
 			menuRoot,
+			barRow2,
 			drawer(scope, props, model) :: any,
 			barDropdown,
 			actionBar(scope, props),
@@ -1198,7 +1256,7 @@ local function Hud(scope: Scope, props: Props): Instance
 					return use(casting) or use(walkLabel) ~= nil
 				end)
 			),
-			-- owner 2026-12-07: "Idź: <target> ✕" while the character walks by itself (the cast bar wins the line)
+			-- owner 2026-12-07: "Idź: <target> ×" while the character walks by itself (the cast bar wins the line)
 			WalkPill.new(
 				scope,
 				PhoneLayout.Pick(scope, phoneCastLine, HudSlots.point(scope, "castLine", 0.5, 1)),

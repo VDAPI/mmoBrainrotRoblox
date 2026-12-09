@@ -8,8 +8,8 @@
 --   ✔ / ⚔ objective name ................................ 3/8   (a checklist, the count in its own column)
 --   quest item pictures (QuestItemIcons, only with pictures)
 --   rewards as one compact icon row (QuestRewards)
---   where: "From: <NPC>" and "⌖ Map" (shows the target on the world map), then the card's own buttons
---   Story ▸  (the long story text, folded; Components/Details)
+--   where: "From: <NPC>" and "◎ Map" (shows the target on the world map), then the card's own buttons
+--   Story ›  (the long story text, folded; Components/Details)
 --
 -- Built inside the Computed that draws the quest (it passes its `use`). Every part is optional, so a daily contract
 -- (one objective, no story) and a story quest (several objectives, pages of story) share the look. `Plain` draws the
@@ -52,9 +52,9 @@ export type Spec = {
 	Objectives: { Quests.Objective }?, -- the quest item pictures
 	Reward: Quests.Reward?,
 	Where: string?, -- where to go or whom to see, resolved ("From: <NPC>")
-	OnMap: (() -> ())?, -- "⌖ Map": the target on the world map
+	OnMap: (() -> ())?, -- "◎ Map": the target on the world map
 	Actions: { Instance }?, -- the card's own buttons (sized with QuestCard.buttonHeight)
-	Story: string?, -- the long story text, folded under "Story ▸"
+	Story: string?, -- the long story text, folded under "Story ›"
 	StoryExtra: { Instance }?, -- more inside the fold ("Recall the conversation")
 	Muted: boolean?, -- a finished or waiting quest: a lighter card
 	Plain: boolean?, -- no card background or padding
@@ -99,11 +99,11 @@ local GLYPHS: { [string]: string } = {
 	deliver = "◆",
 	loot = "◆",
 	handin = "◆",
-	gather = "✦",
-	fish = "✦",
-	talk = "➤",
-	reach = "➤",
-	escort = "➤",
+	gather = "❖",
+	fish = "❖",
+	talk = "→",
+	reach = "→",
+	escort = "→",
 }
 function QuestCard.glyph(objective: Quests.Objective?): string
 	return if objective then GLYPHS[objective.type] or QuestRows.OPEN_MARK else QuestRows.OPEN_MARK
@@ -245,7 +245,7 @@ local function summaryOf(list: QuestRows.List?, returnTo: string): (string, Tone
 	end
 	if #list.rows > 1 and list.current then
 		local row = list.rows[list.current]
-		return `▸ {QuestRows.withoutCount(row.text, row.have, row.need)}`, "heading"
+		return `› {QuestRows.withoutCount(row.text, row.have, row.need)}`, "heading"
 	end
 	return "", "text"
 end
@@ -347,7 +347,7 @@ function QuestCard.new(s: Scope, use: Fusion.Use, spec: Spec): Instance
 		add(QuestRewards(s, { Id = spec.Id, Reward = spec.Reward, SlotSize = QuestCard.SLOT }))
 	end
 
-	-- where (unless the summary already says whom to return to), then "⌖ Map" and the card's buttons
+	-- where (unless the summary already says whom to return to), then "◎ Map" and the card's buttons
 	if spec.Where and spec.Where ~= "" and returnTo == "" then
 		add(line(s, 0, spec.Where, Theme.Fonts.BodyMedium, Theme.TextSize.Small, Theme.Paper.TextMuted, true))
 	end

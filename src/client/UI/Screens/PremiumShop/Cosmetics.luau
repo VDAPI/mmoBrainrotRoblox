@@ -133,7 +133,7 @@ local function row(
 					ctx.OpenWardrobe({ kind = def.kind :: string, try = def.id })
 				end,
 			}),
-			Button(scope, {
+			Cards.priceButton(scope, {
 				LayoutOrder = 2,
 				Size = UDim2.fromOffset(134, Theme.Size.MinTouch),
 				Variant = "primary",
@@ -378,7 +378,7 @@ function Cosmetics.build(scope: Scope, ctx: Cards.Ctx): { any }
 		list,
 		Cards.card(scope, {
 			order = 10,
-			glyph = "♛",
+			glyph = "👑",
 			art = UiArt.shop("wardrobe"),
 			title = Text.T(scope, "window.wardrobe.title"),
 			subtitle = Text.T(scope, "premium.wardrobe.desc"),

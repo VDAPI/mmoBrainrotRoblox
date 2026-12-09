@@ -1,7 +1,7 @@
 --!strict
 -- Forge → Appearance (S154, docs/DESIGN.md §6b): pick a weapon or an off-hand (drag it onto the anvil or click it in
 -- the list: backpack and equipped items that Logic/Transmog.supports), pick a look of its type from the account's
--- collection in the iron showcase (the item's own look first, the worn look framed in brass, boss looks marked ♛,
+-- collection in the iron showcase (the item's own look first, the worn look framed in brass, boss looks marked 👑,
 -- looks not yet owned dimmed with where to get them), see it turning in the preview with the item's rarity colour and
 -- the cost (owned / needed). "Apply look" asks first; "Restore own" is free. Everything is checked again by the server
 -- (TransmogApply); stats never change.
@@ -322,7 +322,7 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 		end,
 	})
 
-	-- One tile of the showcase: the look's icon and name, ♛ for a boss look, 🔒 and dimmed while not owned, the brass
+	-- One tile of the showcase: the look's icon and name, 👑 for a boss look, 🔒 and dimmed while not owned, the brass
 	-- frame on the worn look, the selected background on the shown one.
 	local function tile(s: Scope, order: number, key: string, def: Items.ItemDef?, owned: boolean, boss: boolean)
 		return s:New("TextButton")({
@@ -381,14 +381,14 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 					TextColor3 = if owned then Theme.Iron.Text else Theme.Iron.TextMuted,
 					TextYAlignment = Enum.TextYAlignment.Top,
 				}),
-				-- ♛ a boss look (rare)
+				-- 👑 a boss look (rare)
 				s:New("TextLabel")({
 					Name = "Boss",
 					Position = UDim2.fromOffset(3, 3),
 					Size = UDim2.fromOffset(20, 20),
 					BackgroundColor3 = Theme.Iron.Surface,
 					Visible = boss,
-					Text = "♛",
+					Text = "👑",
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = Theme.Brass.Bright,

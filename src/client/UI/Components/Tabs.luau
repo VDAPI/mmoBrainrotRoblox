@@ -6,12 +6,12 @@
 -- Owner 2026-11-10 ("too much text, things covering each other"), UI package C: no tab is ever out of reach (the
 -- quest journal's "Tygodniowe" stood past the strip's end). When the labels do not fit the strip, the whole row first
 -- takes less padding, then the smaller text (Logic/WindowFrame.tabFit, one look for the row), and past that it
--- scrolls sideways with ◂ / ▸ at an edge that hides tabs; the selected tab is scrolled into view. The strip is
+-- scrolls sideways with ‹ / › at an edge that hides tabs; the selected tab is scrolled into view. The strip is
 -- Theme.Size.TabHeight (44) high; a caller's Size sets its width and, until the window adopts the token, its height.
 -- `Scroll` keeps the thin scroll bar under the row (and the room for it).
 -- Review 2026-11-10: the tabs are as tall as the strip again (less the bar's room; Logic/WindowFrame.tabStrip): the
 -- selected card's frame has its room in a band above the strip, where it took 2 px off every tab inside it, and the
--- bar no longer shrinks them while it shows. The ◂ / ▸ are a whole touch target on a touch screen.
+-- bar no longer shrinks them while it shows. The ‹ / › are a whole touch target on a touch screen.
 -- Owner 2026-12-09 (the wooden board, UI/Wood): the tabs are stone, like his reference's: a stone face with a lit top
 -- edge and a dark outline, the chosen one lighter with white text, the others darker with a muted label; when the row
 -- fits the strip, every tab takes the same width (at most MAX_WIDTH), so the row reads as one band of stone.
@@ -52,7 +52,7 @@ local RULER = 100
 -- Owner 2026-12-09: the widest a tab of an even row grows.
 local MAX_WIDTH = 240
 
--- The width of ◂ / ▸ on this device.
+-- The width of ‹ / › on this device.
 local function chevronWidth(touch: boolean): number
 	return if touch then WindowFrame.TAB_CHEVRON_TOUCH else WindowFrame.TAB_CHEVRON
 end
@@ -243,7 +243,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 		local left = (button.AbsolutePosition.X - strip.AbsolutePosition.X) / u
 		local right = left + button.AbsoluteSize.X / u
 		local width = strip.AbsoluteWindowSize.X / u
-		-- clear of this device's ◂ / ▸ (a touch one is wider)
+		-- clear of this device's ‹ / › (a touch one is wider)
 		local now = strip.CanvasPosition.X
 		local x = WindowFrame.tabReveal(left, right, width, now, chevronWidth(Fusion.peek(Device.Touch)))
 		if x ~= now then
@@ -259,7 +259,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 		end
 	end)
 
-	-- ◂ / ▸ while tabs stand past that edge of the strip.
+	-- ‹ / › while tabs stand past that edge of the strip.
 	local function chevron(right: boolean): Instance
 		local shown = scope:Computed(function(use): boolean
 			local from = use(stripPos).X
@@ -280,7 +280,7 @@ local function Tabs(scope: Scope, props: Props): Instance
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Stone.Selected,
 			BackgroundTransparency = 0.05,
-			Text = if right then "▸" else "◂",
+			Text = if right then "›" else "‹",
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Body,
 			TextColor3 = Theme.Stone.Text,

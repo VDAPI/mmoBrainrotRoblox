@@ -30,7 +30,7 @@
 -- 2026-10-21 (owner: descriptions too long, the game unreadable): the item tooltip opens compact (name, head, rarity,
 -- the main value in one line, at most COMPACT_STATS + 1 stat rows, the trait in one line, the skill effects by name in
 -- one line (2026-10-31; what they do is in the full view), a price
--- only in a shop or at a merchant, the "Alt: details" / "More ▸" line). Holding the details key (PC) or "More ▸"
+-- only in a shop or at a merchant, the "Alt: details" / "More ›" line). Holding the details key (PC) or "More ›"
 -- (touch) shows the full tooltip below; the compact one only leaves lines out, every one stays in the full view.
 -- Owner 2026-11-10 ("bardzo dużo napisów, zbyt szczegółowe opisy"; UI plan, tooltip content): every line of the
 -- compact view is at most COMPACT_LINE characters and the view at most COMPACT_MAX_LINES lines. A longer line carries
@@ -146,7 +146,7 @@ export type Model = { lines: { Line } }
 local TooltipModel = {}
 
 -- S134j: the mark of the locked reroll line (tooltip row, the smith's Transmute tab, the admin dump).
-TooltipModel.REROLL_MARK = "↻"
+TooltipModel.REROLL_MARK = "⇄"
 
 -- S68 (STATY 11): the order of the line tiers (S134g: rows sort by STAT_GROUPS; the tier styles legacy lines).
 TooltipModel.TIER_ORDER = table.freeze({ regular = 1, legendary = 2, mythic = 3 })
@@ -1445,7 +1445,7 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 		elseif role == "fxTitle" then
 			-- 2026-10-31 (Studio check: a mythic tooltip ran past 14 lines): every skill effect in one line, by name in
 			-- its tier's colour ("Lodowe Odpryski · Lodowy Wir"), another class's muted with "(works for: Mage)"; what
-			-- each does is in the full view (Alt / "More ▸")
+			-- each does is in the full view (Alt / "More ›")
 			local parts: { string } = {}
 			local tier: Tier? = nil
 			while i <= #full and STAT_FX[full[i].role] do
@@ -1557,7 +1557,7 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 end
 
 -- Builds the tooltip lines of `item` (def defaults to Items.get(item.id)): the full view, or with ctx.view "compact"
--- the short one (TooltipModel.compactOf). ctx.view "full" on touch ends with "Less ▾" (role lessHint), the way back.
+-- the short one (TooltipModel.compactOf). ctx.view "full" on touch ends with "Less ▼" (role lessHint), the way back.
 function TooltipModel.build(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Model
 	local c: Ctx = ctx or {}
 	local lang = c.lang or Locale.getLanguage()

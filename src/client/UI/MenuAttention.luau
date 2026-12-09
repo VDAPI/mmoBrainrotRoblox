@@ -4,9 +4,9 @@
 --   * a button whose feature a level up just unlocked (Logic/Unlocks, marked by UnlockController) until its window
 --     is first opened in this session;
 --   * the achievements tile after an achievement or a bestiary tier earned since the window was last open
---     (MenuAttention.Achievements, set by AchievementController; S151c lit the HUD's ✪ button, which UI plan phase 1
+--     (MenuAttention.Achievements, set by AchievementController; S151c lit the HUD's ★ button, which UI plan phase 1
 --     took off the HUD).
--- UI plan phase 1: a tile of the game menu with its "!" lights the bar's ☰ (Logic/HudMenu.attention).
+-- UI plan phase 1: a tile of the game menu with its "!" lights the bar's ≡ (Logic/HudMenu.attention).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

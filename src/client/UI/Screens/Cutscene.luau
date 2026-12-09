@@ -1,7 +1,7 @@
 --!strict
 -- Story cutscene overlay (S102, CutsceneController, on the Modals layer): black cinema bars (12% of the height on PC,
 -- 9% on a phone), the chapter title in the middle (gold, with the chapter line under it), the current line in the
--- bottom bar (speaker in gold, narration in italics, up to 1100 px wide), "Skip" in the top bar and the "Next ▸" hint
+-- bottom bar (speaker in gold, narration in italics, up to 1100 px wide), "Skip" in the top bar and the "Next ›" hint
 -- at the right edge of the bottom bar. A click or tap anywhere goes to the next line. The card mode (no shot
 -- possible) shows the same over a dimmed view. `Black` fades the whole screen for the cuts.
 -- Review 2026-11-11: on touch the line is Small 17 and the bars are at least two of its lines with their padding

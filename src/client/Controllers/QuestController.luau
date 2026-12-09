@@ -176,7 +176,7 @@ function QuestController.Init(registry)
 				OpenShop = function()
 					WindowManager.Open("huntshop") -- S134k: registered by NpcController
 				end,
-				-- owner 2026-12-07: a quest card's "⌖ Map" opens the world map on the quest's target (an NPC's card)
+				-- owner 2026-12-07: a quest card's "◎ Map" opens the world map on the quest's target (an NPC's card)
 				ShowOnMap = function(target: QuestText.Target)
 					NavTarget.MapFocus:set({
 						map = target.map,
@@ -239,7 +239,7 @@ function QuestController.Init(registry)
 	-- S101 / S129 / S130 / S149b: the world boss, world event, Blood Moon and tournament panels stand over the tracker;
 	-- owner 2026-10-21: in one column with it and the Elite II timers, round whatever the player moved (UI/HudSlots)
 	QuestTracker(scope, {
-		-- S25: the tracker's "➤" guides to the quest target like "Guide" on the map.
+		-- S25: the tracker's "→" guides to the quest target like "Guide" on the map.
 		Guide = function(target)
 			local npc = if target.npc then Npcs.get(target.npc) else nil
 			Nav.Guide({
@@ -252,7 +252,7 @@ function QuestController.Init(registry)
 				labelKey = if npc then npc.nameKey else "quest.tracker",
 			})
 		end,
-		-- owner 2026-12-08: an entry's "➤" picks the quest the arrow leads to
+		-- owner 2026-12-08: an entry's "→" picks the quest the arrow leads to
 		Track = QuestController.Track,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
 		OpenAchievement = function(id: string)

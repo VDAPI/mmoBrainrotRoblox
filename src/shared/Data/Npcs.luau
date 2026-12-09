@@ -107,8 +107,8 @@ local function classVendor(id: string, colors: { body: string, accent: string },
 end
 classVendor("vendor_warrior", { body = "#5A2E2E", accent = "#C9CED6" }, "⚔", -210, -205)
 classVendor("vendor_cleric", { body = "#E8E2D0", accent = "#C8A040" }, "✚", -110, -130)
-classVendor("vendor_hunter", { body = "#3E5A34", accent = "#8A6A44" }, "➶", 262, 21)
-classVendor("vendor_mage", { body = "#2E3A6B", accent = "#8E7CC3" }, "✦", -246, -168)
+classVendor("vendor_hunter", { body = "#3E5A34", accent = "#8A6A44" }, "↗", 262, 21)
+classVendor("vendor_mage", { body = "#2E3A6B", accent = "#8E7CC3" }, "❖", -246, -168)
 npc({
 	id = "fence",
 	map = "city",
@@ -164,7 +164,7 @@ npc({
 	position = { x = 240, z = -36 },
 	facing = 180,
 	colors = { body = "#2F3540", accent = "#C9A45C" },
-	icon = "⛃",
+	icon = "🏦",
 })
 npc({
 	id = "teacher",
@@ -187,7 +187,7 @@ npc({
 	position = { x = -225, z = 42 },
 	facing = 0,
 	colors = { body = "#6B2F2A", accent = "#C9A45C" },
-	icon = "⚑",
+	icon = "🚩",
 })
 npc({
 	id = "auctioneer",
@@ -209,7 +209,7 @@ npc({
 	position = { x = 28, z = -36 },
 	facing = 160,
 	colors = { body = "#6B4A2B", accent = "#EADDBE" },
-	icon = "✎",
+	icon = "✏",
 	body = "board", -- S21: the notice board on the market (Town plan, TownGen Props)
 })
 -- Main story (S11): the captain of the guard on the plaza and a scout at the entrance of every region.
@@ -222,7 +222,7 @@ npc({
 	position = { x = -22, z = 46 },
 	facing = 270,
 	colors = { body = "#7A1F2B", accent = "#C9A45C" },
-	icon = "⚑",
+	icon = "🚩",
 })
 for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
 	npc({
@@ -234,7 +234,7 @@ for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
 		position = { x = -690, z = -36 },
 		facing = 0,
 		colors = { body = "#4F6B2E", accent = "#C9A45C" },
-		icon = "⚑",
+		icon = "🚩",
 	})
 end
 for i, position in { { x = 272, z = -16 }, { x = 272, z = 16 } } do
@@ -247,7 +247,7 @@ for i, position in { { x = 272, z = -16 }, { x = 272, z = 16 } } do
 		position = position,
 		facing = 90,
 		colors = { body = "#8E96A3", accent = "#C2352E" },
-		icon = "⛨",
+		icon = "🛡",
 		decoration = true,
 	})
 end
@@ -301,7 +301,7 @@ npc({
 townsfolk(
 	"huntmaster",
 	{ body = "#4F5A2E", accent = "#A8743A" },
-	"➶",
+	"↗",
 	{ services = { "talk", "quests", "huntshop" } }
 )
 
@@ -393,7 +393,7 @@ regionfolk(
 	"runesmith_brokk",
 	"runesmith",
 	{ body = "#4A3A2E", accent = "#6FB8FF" },
-	"✦",
+	"❖",
 	{ services = { "story" }, showFrom = "deadOasis" }
 )
 regionfolk(
@@ -401,7 +401,7 @@ regionfolk(
 	"shaman_ghasha",
 	"shaman",
 	{ body = "#4A5A3A", accent = "#A3282A" },
-	"☽",
+	"🌙",
 	{ showFrom = "warcampCages" }
 )
 regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9A45C" }, "🕯")
@@ -417,7 +417,7 @@ regionfolk("ashen", "wagoner_bogna", "wagoner", { body = "#7A5A3A", accent = "#3
 -- stand there (no showFrom): Sigrun in the abandoned trappers' camp, the ghost of Brother Halgrim before the Ice Watch's
 -- keep, also after the oath (one NPC for everyone; his lines hold before and after it). S108 gives Sigrun side arcs.
 regionfolk("frostpeak", "trapper_sigrun", "trapper", { body = "#6B5A44", accent = "#C9C2B0" }, "🐾")
-regionfolk("frostpeak", "ghost_halgrim", "halgrim", { body = "#BFD3E0", accent = "#2F3A4A" }, "⛨", { ghost = true })
+regionfolk("frostpeak", "ghost_halgrim", "halgrim", { body = "#BFD3E0", accent = "#2F3A4A" }, "🛡", { ghost = true })
 
 -- S108: Frost Peaks side arc NPCs (Data/Quests/Side arcs fp_*), on the places of Areas/frostpeak npcSpots with a small
 -- camp behind each (Logic/FrostpeakGen/SideCamps).

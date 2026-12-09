@@ -63,6 +63,7 @@ export type Zones = {
 	addFrame: Rect?,
 	arenaPanel: Rect?,
 	menuBar: Rect,
+	menuBar2: Rect?, -- the bar's second row (owner 2026-12-09), only while it holds a view
 	minimap: Rect,
 	guide: Rect?,
 	waiting: Rect?,
@@ -314,6 +315,12 @@ function HudZones.menuSpace(w: number): number
 	return math.max(0, (w - MARGIN) - (w / 2 + HudZones.BOSS_BAR.w / 2 + GAP))
 end
 
+-- Z4: the room of the HUD bar's second row (owner 2026-12-09, Logic/HudBar.rows): under the first row, level with the
+-- minimap's top, from GAP right of the target band to GAP left of the minimap.
+function HudZones.menuSpace2(w: number): number
+	return math.max(0, (minimapRect(w).left - GAP) - (w / 2 + HudZones.BOSS_BAR.w / 2 + GAP))
+end
+
 -- Z3: the target band of a layer `w` wide: as wide as the boss bar, from MARGIN down to the lowest of its parts.
 function HudZones.targetBand(w: number, state: State): Rect
 	return band(w, state).rect
@@ -462,10 +469,18 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		table.insert(party, partyRow(i))
 	end
 
-	-- owner 2026-12-07: the default pinned views (Logic/HudBar) as the bar fits them in its room, the "⋯" counted
-	local shownBar, _, more =
-		HudBar.fit(HudBar.DEFAULT, HudZones.menuSpace(w), HudStack.ICON, GAP, #HudBar.VIEWS - #HudBar.DEFAULT)
+	-- owner 2026-12-07: the default pinned views (Logic/HudBar) as the bar fits them in its room, the "⋯" counted;
+	-- 2026-12-09: what passes the first row stands in the second, left of the minimap
+	local shownBar, secondRow, _, more = HudBar.rows(
+		HudBar.DEFAULT,
+		HudZones.menuSpace(w),
+		HudZones.menuSpace2(w),
+		HudStack.ICON,
+		GAP,
+		#HudBar.VIEWS - #HudBar.DEFAULT
+	)
 	local menuW = HudBar.width(#shownBar + (if more then 1 else 0), HudStack.ICON, GAP)
+	local menu2W = HudBar.width(#secondRow, HudStack.ICON, GAP)
 	local minimap = minimapRect(w)
 	local guide = if state.guide
 		then {
@@ -514,6 +529,7 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		addFrame = parts.add,
 		arenaPanel = parts.arena,
 		menuBar = box(w - MARGIN - menuW, MARGIN, menuW, HudStack.ICON),
+		menuBar2 = if menu2W > 0 then box(minimap.left - GAP - menu2W, minimap.top, menu2W, HudStack.ICON) else nil,
 		minimap = minimap,
 		guide = guide,
 		waiting = waitingRect,
@@ -548,6 +564,7 @@ local ZONE = table.freeze({
 	addFrame = "Z3",
 	arenaPanel = "Z3",
 	menuBar = "Z4",
+	menuBar2 = "Z4",
 	minimap = "Z4",
 	guide = "Z4",
 	waiting = "Z4",

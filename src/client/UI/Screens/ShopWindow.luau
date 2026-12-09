@@ -707,7 +707,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	-- Review 2026-11-11: the drop strip on Buy and Buy back; on touch only while a backpack item is picked (a tap
-	-- in the backpack, then "◂ Sklep" and a tap on the strip sells it), so a phone's Buy list keeps its rows.
+	-- in the backpack, then "‹ Sklep" and a tap on the strip sells it), so a phone's Buy list keeps its rows.
 	local dropShown = scope:Computed(function(use): boolean
 		if use(tab) == "sell" then
 			return false

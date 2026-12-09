@@ -569,7 +569,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				end
 			end
 			-- what stands over the buttons fits its part: the emblem, the name, class and map
-			local text = if screen.compact then 32 + 24 + 20 + 3 * 4 else 40 + 26 + 22 + 3 * 8
+			local text = WorldLayout.CHAR_CARD.room
+				+ (if screen.compact then 32 + 24 + 20 + 3 * 4 else 40 + 26 + 22 + 3 * 8)
 			if c.emblem + text > c.info + 1e-6 then
 				table.insert(problems, `{screen.name}: the card's info {c.emblem + text} > {c.info}`)
 			end

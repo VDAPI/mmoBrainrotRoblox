@@ -6,7 +6,7 @@
 export type Icon = { id: string, glyph: string, color: string, nameKey: string }
 
 local LIST: { Icon } = {
-	{ id = "flag", glyph = "⚑", color = "#E8C25A", nameKey = "worldmap.mark.flag" },
+	{ id = "flag", glyph = "🚩", color = "#E8C25A", nameKey = "worldmap.mark.flag" },
 	{ id = "star", glyph = "★", color = "#F2E28A", nameKey = "worldmap.mark.star" },
 	{ id = "cross", glyph = "✖", color = "#E0564A", nameKey = "worldmap.mark.cross" },
 	{ id = "pick", glyph = "⛏", color = "#C9CED6", nameKey = "worldmap.mark.pick" },

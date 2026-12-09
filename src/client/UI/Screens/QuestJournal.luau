@@ -19,15 +19,15 @@
 -- text (and "Recall the conversation") or the progress paragraph of a side / boss quest sit under "More" (Details),
 -- rules behind an "i" (InfoTip).
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's tabs: the six tabs
--- are one scrolling Tabs row (WindowFrame.tabFit: less padding, then smaller text, then ◂ / ▸), and the window is 680
+-- are one scrolling Tabs row (WindowFrame.tabFit: less padding, then smaller text, then ‹ / ›), and the window is 680
 -- wide (QuestController) so the Polish row fits whole at 1280x720; the list starts under the strip's own height.
 -- Review 2026-11-11 ("Track", "Abandon", the pages and the givers' buttons 28-40 high on touch): every button of the
 -- journal is a whole touch target on touch (Theme.Size.MinTouch) and ButtonHeightSmall on PC (`small`), its row too.
 
 -- Owner 2026-12-07 ("każdy rodzaj questu inny interfejs, opisy i wgle wszystko nieczytelne"): every quest of every tab
 -- is one Components/QuestCard: the category tag and the title, one line of what to do, the objectives as a checklist
--- with their counts, the rewards in one icon row, where to go with "⌖ Map" (props.ShowOnMap) and the card's buttons,
--- and the story text (with "Recall the conversation") folded under "Story ▸".
+-- with their counts, the rewards in one icon row, where to go with "◎ Map" (props.ShowOnMap) and the card's buttons,
+-- and the story text (with "Recall the conversation") folded under "Story ›".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -89,7 +89,7 @@ export type Props = {
 	-- S134k: the selected tab (QuestController opens the journal on "contract" at a giver) and the Huntmaster's shop
 	Tab: Fusion.Value<string>?,
 	OpenShop: (() -> ())?,
-	-- owner 2026-12-07: a card's "⌖ Map" (the world map centred on the quest's target)
+	-- owner 2026-12-07: a card's "◎ Map" (the world map centred on the quest's target)
 	ShowOnMap: ((target: QuestText.Target) -> ())?,
 }
 
@@ -163,7 +163,7 @@ local function tabIds(): { string }
 	return ids
 end
 
--- Where an NPC stands (the target of "⌖ Map" for a giver or the board).
+-- Where an NPC stands (the target of "◎ Map" for a giver or the board).
 local function npcTarget(npcId: string?): QuestText.Target?
 	local npc = Npcs.get(npcId or "")
 	return if npc then { map = npc.map, x = npc.position.x, z = npc.position.z, npc = npc.id } else nil
@@ -236,7 +236,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		end)
 	)
 
-	-- "⌖ Map": the target is found on the click (the live state), nil without a map to show
+	-- "◎ Map": the target is found on the click (the live state), nil without a map to show
 	local function onMap(find: () -> QuestText.Target?): (() -> ())?
 		local show = props.ShowOnMap
 		if not show then
@@ -328,7 +328,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		})
 	end
 
-	-- A quest to take at an NPC: muted, where to get it and "⌖ Map" to the giver.
+	-- A quest to take at an NPC: muted, where to get it and "◎ Map" to the giver.
 	local function offerCard(
 		s: Scope,
 		use: Fusion.Use,
@@ -373,7 +373,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						Size = UDim2.fromOffset(CARD_BUTTON, small(use)),
 						Variant = "ghost",
 						TextSize = Theme.TextSize.Small,
-						Text = `⟳ {Text.get(use, "quest.reroll")}`,
+						Text = `⇄ {Text.get(use, "quest.reroll")}`,
 						OnClick = function()
 							reroll(i)
 						end,
@@ -1000,7 +1000,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				add(Button(s, {
 					Size = UDim2.new(1, 0, 0, small(use)),
 					Variant = "ghost",
-					Text = `{if open then "▾" else "▸"} {Text.get(use, "contract.available", { n = #eligible })}`,
+					Text = `{if open then "▼" else "▶"} {Text.get(use, "contract.available", { n = #eligible })}`,
 					OnClick = function()
 						availableOpen:set(not Fusion.peek(availableOpen))
 					end,

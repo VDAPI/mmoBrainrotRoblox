@@ -3,9 +3,9 @@
 -- (expiry is a Util/Clock timestamp). One blessing at a time; replacing an active one needs the client's
 -- confirmation (remote UseBlessing). Stats plug into StatService as modifier source "blessing"; the
 -- EXP/gold/drop bonuses are ordinary stats read by Combat/Level/Loot. The active blessing is mirrored to the
--- character model (attributes Blessing / BlessingUntil, Logic/BlessingMark) for the ✶ next to the name (S29).
+-- character model (attributes Blessing / BlessingUntil, Logic/BlessingMark) for the ★ next to the name (S29).
 -- S126: SetSuspended (a ranked match): the blessing's stats stop counting while its time runs on; the resistance
--- elixirs keep working and the ✶ stays (it shows, it gives nothing).
+-- elixirs keep working and the ★ stays (it shows, it gives nothing).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -82,7 +82,7 @@ function BlessingService.IsSuspended(player: Player): boolean
 	return suspended[player] == true
 end
 
--- Writes the active blessing onto the character model (nil attributes hide the ✶ on every nameplate).
+-- Writes the active blessing onto the character model (nil attributes hide the ★ on every nameplate).
 function BlessingService.RefreshAttribute(player: Player)
 	local model = player.Character
 	if not model then

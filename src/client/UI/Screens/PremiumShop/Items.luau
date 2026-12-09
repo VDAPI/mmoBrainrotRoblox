@@ -187,7 +187,7 @@ local function renameCard(scope: Scope, ctx: Cards.Ctx, entry: Products.ShopEntr
 	end)
 	return Cards.card(scope, {
 		order = order,
-		glyph = "✎",
+		glyph = "✏",
 		art = UiArt.shop("rename"),
 		title = Text.T(scope, "premium.rename"),
 		subtitle = Text.T(scope, "premium.rename.desc"),
@@ -257,7 +257,7 @@ local function lureCard(scope: Scope, order: number, lure: Fusion.Value<any>, no
 	end)
 	return Cards.card(scope, {
 		order = order,
-		glyph = "❂",
+		glyph = "◎",
 		art = UiArt.shop("lure"),
 		title = Text.T(scope, "lure.name"),
 		subtitle = scope:Computed(function(use): string
@@ -360,7 +360,7 @@ local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: numbe
 	end
 	return Cards.card(scope, {
 		order = order,
-		glyph = if entry.kind == "autoPotion" then "⚗" elseif entry.kind == "autoGrind" then "⚔" else "❂",
+		glyph = if entry.kind == "autoPotion" then "⚗" elseif entry.kind == "autoGrind" then "⚔" else "◎",
 		art = UiArt.shop(entry.key),
 		title = Text.T(scope, `premium.{entry.key}`),
 		subtitle = Text.T(scope, shortKey(entry) or descKey(entry)),

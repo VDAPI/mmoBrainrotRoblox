@@ -6,18 +6,18 @@ export type Emblem = { id: string, glyph: string, level: number }
 export type Colour = { id: string, hex: string, level: number, nameKey: string }
 
 local EMBLEMS: { Emblem } = {
-	{ id = "flag", glyph = "⚑", level = 1 },
+	{ id = "flag", glyph = "🚩", level = 1 },
 	{ id = "swords", glyph = "⚔", level = 1 },
-	{ id = "star", glyph = "✦", level = 1 },
+	{ id = "star", glyph = "❖", level = 1 },
 	{ id = "clover", glyph = "☘", level = 1 },
-	{ id = "shield", glyph = "⛊", level = 3 },
+	{ id = "shield", glyph = "🛡", level = 3 },
 	{ id = "sun", glyph = "☀", level = 5 },
-	{ id = "moon", glyph = "☾", level = 5 },
+	{ id = "moon", glyph = "🌙", level = 5 },
 	{ id = "frost", glyph = "❄", level = 8 },
 	{ id = "hammers", glyph = "⚒", level = 8 },
-	{ id = "knight", glyph = "♞", level = 12 },
-	{ id = "seal", glyph = "✪", level = 16 },
-	{ id = "crown", glyph = "♛", level = 20 },
+	{ id = "knight", glyph = "🐎", level = 12 },
+	{ id = "seal", glyph = "★", level = 16 },
+	{ id = "crown", glyph = "👑", level = 20 },
 }
 
 local COLOURS: { Colour } = {

@@ -1542,7 +1542,7 @@ local function register(instance: Instance)
 	local glyph = Instance.new("TextLabel")
 	glyph.Size = UDim2.fromScale(1, 1)
 	glyph.BackgroundTransparency = 1
-	glyph.Text = "✦"
+	glyph.Text = "❖"
 	glyph.TextScaled = true
 	glyph.FontFace = Theme.Fonts.BodyBold
 	glyph.TextColor3 = Theme.Brass.Bright

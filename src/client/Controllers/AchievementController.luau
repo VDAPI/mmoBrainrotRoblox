@@ -8,7 +8,7 @@
 -- toast's "View", the tracker): AchievementController.Open(id?). Tracking goes to the server (AchievementTrack); the
 -- window's first opening shows the tracking hint once (account.settings.achHint).
 -- S151c: a bestiary tier ({ bestiary, tier, points }) is a notice too ("View" opens the bestiary tab on the entry:
--- focus "best:<id>"); anything earned lights the "!" (UI plan phase 1: the game menu's tile and the HUD's ☰,
+-- focus "best:<id>"); anything earned lights the "!" (UI plan phase 1: the game menu's tile and the HUD's ≡,
 -- MenuAttention.Achievements) until the window opens.
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the notices go into
 -- UI/Notify's queue as banners (one banner at a time in the band under the target, a phone's M zone one row); each

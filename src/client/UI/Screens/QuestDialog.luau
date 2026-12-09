@@ -14,7 +14,7 @@
 -- S102: story quests with `pages` offer them like the side quests (p1..pN, the answers on a page number).
 -- owner 2026-11-10 ("bardzo dużo napisów, niektóre rzeczy zasłaniają inne"): a page holds at most 140 characters; a
 -- longer one goes on under its continuation keys (Logic/Dialogue.parts: p1 -> p1b, done -> done2), each its own page
--- behind "Dalej ▸", and the answers stand under the last part of their page. The portrait, the page, the reward choice
+-- behind "Dalej ›", and the answers stand under the last part of their page. The portrait, the page, the reward choice
 -- and the buttons come from Logic/WorldLayout.questDialog: a phone's portrait is smaller and its reward choice one row
 -- (the label at the left, the slots beside it), so the page keeps at least three lines over the pinned buttons.
 -- UI package C's window parts (same owner note): the buttons are the window's pinned footer (Window.Parts `Footer`,

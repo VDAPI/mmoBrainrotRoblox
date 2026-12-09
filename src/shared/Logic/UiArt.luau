@@ -59,7 +59,7 @@ UiArt.FIXED = table.freeze({
 		"area",
 		"npc",
 		"lair", -- S134i: Elite II hideout (glyph ☠ until the owner's picture)
-		"worldboss", -- S149b: the world boss and its barrow (glyph ♛ until the owner's picture)
+		"worldboss", -- S149b: the world boss and its barrow (glyph 👑 until the owner's picture)
 	}),
 })
 
@@ -74,10 +74,10 @@ UiArt.MENUS = table.freeze({
 	"party",
 	"friends", -- S133: no picture yet (glyph ☺)
 	"mounts",
-	"rankings", -- S124: no picture yet (glyph ♔)
+	"rankings", -- S124: no picture yet (glyph 👑)
 	"arena", -- S126: no picture yet (glyph ⚔)
-	"bloodmoon", -- S129: no picture yet (glyph ☾)
-	"achievements", -- S151b: no picture yet (glyph ✪)
+	"bloodmoon", -- S129: no picture yet (glyph 🌙)
+	"achievements", -- S151b: no picture yet (glyph ★)
 	"wardrobe",
 	"premium",
 	"menu",

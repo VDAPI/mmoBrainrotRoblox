@@ -1,10 +1,10 @@
 --!strict
 -- Ready check overlay (S134f, DESIGN §16): while the state branch `readyCheck` exists (DungeonService): the boss,
--- every asked member with ✓ / ✗ / …, "Ready" / "Not now" (44 px and more, phones) and a bar of the time left. Once
+-- every asked member with ✓ / × / …, "Ready" / "Not now" (44 px and more, phones) and a bar of the time left. Once
 -- everyone said yes the buttons go and the big 3-2-1 comes from BossAnnounce. Mounted once by DungeonController.
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the check is a
 -- prompt (Components/Prompt, UI/Notify's queue; it beats every other prompt and card): "Ready for <boss>?" with ✓ and
--- ✕ and the bar of the time left; the members' answers wait under 'Więcej ▸'. After the own answer the line says
+-- × and the bar of the time left; the members' answers wait under 'Więcej ›'. After the own answer the line says
 -- whom it waits for, then that the fight starts; the prompt goes with the check.
 
 local Players = game:GetService("Players")
@@ -28,7 +28,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local ReadyCheck = {}
 
-local ROW = 24 -- a member's row under 'Więcej ▸'
+local ROW = 24 -- a member's row under 'Więcej ›'
 
 local function answer(yes: boolean)
 	Sounds.play("click")
@@ -40,7 +40,7 @@ local function answer(yes: boolean)
 	end)
 end
 
--- The members and their answers (✓ / ✗ / …), live.
+-- The members and their answers (✓ / × / …), live.
 local function members(check: Fusion.UsedAs<any>): (Scope, boolean) -> Instance
 	return function(s: Scope, _phone: boolean): Instance
 		local rows = s:Computed(function(use, inner: Scope): { Instance }
@@ -50,7 +50,7 @@ local function members(check: Fusion.UsedAs<any>): (Scope, boolean) -> Instance
 				return out
 			end
 			for i, member in c.members do
-				local mark = if member.answer == true then "✓" elseif member.answer == false then "✗" else "…"
+				local mark = if member.answer == true then "✓" elseif member.answer == false then "×" else "…"
 				local color = if member.answer == true
 					then Theme.Iron.Success
 					elseif member.answer == false then Theme.Iron.Danger

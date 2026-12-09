@@ -4,7 +4,7 @@
 -- card tooltips use the same text (`describe`). Robux purchases go through the native Roblox prompt instead.
 -- Owner 2026-11-10 ("bardzo dużo napisów, zbyt szczegółowe opisy"; UI plan, one home per thing): the dialog's body is
 -- the question (at most 60 characters) and one price line, at most 90 in all; what the purchase gives (`desc`, up to
--- 220 characters for Auto Hunt) goes under "Więcej ▸" (the Modal's Details). A card's hover is only the price and the
+-- 220 characters for Auto Hunt) goes under "Więcej ›" (the Modal's Details). A card's hover is only the price and the
 -- balance after the purchase: the card shows the name and its (i) holds the description, so nothing is said twice.
 -- Adoption stage (UI package D after C, 2026-11-10): the dialog's buttons stand in the Modal's pinned footer, and the
 -- price lives on its confirm button ("Kup za ◆ 500"), so the body no longer repeats it: the question and the balance
@@ -51,7 +51,7 @@ function PremiumConfirm.setShowModal(fn: (spec: any) -> ())
 end
 
 -- The body of the dialog ("confirm") or a card's hover ("tooltip"). Neither repeats the description: the dialog puts it
--- under "Więcej ▸" (PremiumConfirm.details), the card behind its (i).
+-- under "Więcej ›" (PremiumConfirm.details), the card behind its (i).
 function PremiumConfirm.describe(spec: Spec, mode: ("confirm" | "topUp" | "tooltip")?): string
 	local after = Premium.balanceAfter(spec.shards, spec.price)
 	local args = { price = Format.number(spec.price), after = Format.number(after) }
@@ -67,7 +67,7 @@ function PremiumConfirm.describe(spec: Spec, mode: ("confirm" | "topUp" | "toolt
 	return `{question}\n{balance}` -- the confirm button carries the price
 end
 
--- What the purchase gives, for the dialog's "Więcej ▸" (nil without a description).
+-- What the purchase gives, for the dialog's "Więcej ›" (nil without a description).
 function PremiumConfirm.details(spec: Spec): string?
 	return if spec.desc and spec.desc ~= "" then spec.desc else nil
 end

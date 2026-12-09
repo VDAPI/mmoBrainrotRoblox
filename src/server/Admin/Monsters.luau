@@ -507,7 +507,7 @@ commands.look = function(player, args)
 		root = string.format("%.1f × %.1f × %.1f", size[1], size[2], size[3]),
 		hip = string.format("%.2f", rig.hipHeight),
 		height = string.format("%.1f", rig.height),
-		model = if present then "✔" else "✘",
+		model = if present then "✔" else "×",
 		missing = if #missing > 0 then table.concat(missing, ", ") else "-",
 	})
 end

@@ -42,7 +42,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { pierce = 50 }, b = { values = { dmg = 30 } } },
 			{ a = { execute = 21 }, b = { lifesteal = 12 } }
 		),
-		glyph = "➶",
+		glyph = "↗",
 		vfx = "arrow",
 	},
 	{
@@ -67,7 +67,7 @@ return Build.class("Hunter", "energy", "phys", {
 				b = { values = { dmg = 28 } },
 			}
 		),
-		glyph = "⇉",
+		glyph = "⇒",
 		vfx = "arrow",
 	},
 	{
@@ -101,7 +101,7 @@ return Build.class("Hunter", "energy", "phys", {
 				},
 			}
 		),
-		glyph = "⤺",
+		glyph = "⇐",
 	},
 	{
 		id = "arrowRain",
@@ -176,7 +176,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { hits = 1 } }, b = { values = { dmg = 4 } } }, -- S144: 5B 5 -> 4 (R4 from 26)
 			{ a = { add = { angle = 30 } }, b = { values = { dmg = 9 } } }
 		),
-		glyph = "⇶",
+		glyph = "»",
 	},
 	{
 		id = "predatorInstinct",
@@ -210,7 +210,7 @@ return Build.class("Hunter", "energy", "phys", {
 			-- no category, like every DoT (ROZWOJ 7.1, 7.2); S144: 50 -> 40 (R4 at 20: rank 5 at 19)
 			b = { effect = { kind = "bleed", duration = 6, value = 40 } },
 		}, { a = { knockback = 6 }, b = { mul = { cooldown = 0.8 } } }),
-		glyph = "➸",
+		glyph = "→",
 	},
 	{
 		id = "drawBead",
@@ -270,7 +270,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { values = { dmg = 37 } }, b = { pierce = 11 } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { splash = { radius = 6, pct = 18 } } }
 		),
-		glyph = "➹",
+		glyph = "↗",
 	},
 	-- The old Trapper skills (ROZWOJ 11.4). Venom Snare: a trap thrown to a point, damage + poison + slow. Snarefield:
 	-- five snares in a ring around the point (S76 ringRadius).
@@ -456,7 +456,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { radius = 3 } }, b = { mul = { cooldown = 0.9 } } },
 			{ a = { values = { dmg = 20 } }, b = { effect = { kind = "root", duration = 1, notBoss = true } } }
 		),
-		glyph = "⇲",
+		glyph = "↘",
 	},
 	-- S144 (DESIGN-18 §6.3): the new skills of the Bow -------------------------------------------------------------
 	{
@@ -476,7 +476,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { effectDuration = 0.5 } }, b = { values = { dmg = 14 } } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { values = { dmg = 32 } } }
 		),
-		glyph = "⇥",
+		glyph = "→",
 	},
 	{
 		id = "windstep",
@@ -525,7 +525,7 @@ return Build.class("Hunter", "energy", "phys", {
 			a = { effect = { kind = "poison", duration = 6, value = 30 } },
 			b = { values = { dmg = 39 } },
 		}, { a = { pierce = 60 }, b = { values = { dmg = 60 } } }),
-		glyph = "➼",
+		glyph = "→",
 	},
 	{
 		id = "toxicTips",
@@ -556,7 +556,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { add = { radius = 2 } }, b = { values = { dmg = 12 } } },
 			{ a = { add = { effectDuration = 0.5 } }, b = { values = { dmg = 26 } } }
 		),
-		glyph = "⌗",
+		glyph = "#",
 	},
 	{
 		id = "deadlyBolt",
@@ -575,7 +575,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { values = { venomMul = 20 } }, b = { values = { dmg = 26 } } },
 			{ a = { values = { venomMul = 35 } }, b = { values = { dmg = 52 } } }
 		),
-		glyph = "➵",
+		glyph = "→",
 	},
 	{
 		id = "quickReload",
@@ -586,7 +586,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { reload = { 4, 12 } },
 		passive = { hooks = { quickReload = "reload" } },
-		glyph = "⟲",
+		glyph = "⇄",
 	},
 	-- 2026-12-07 (owner: too many skill points): the common passives C5-C8 (Data/SkillPools COMMON_LADDER), 10 ranks
 	-- each; C5 / C6 comfort (out-of-combat regeneration, gold or potions), C7 / C8 power for the points left over.
@@ -612,7 +612,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { gold = { 1, 8 } },
 		passive = { flat = { goldBonus = "gold" } },
-		glyph = "⛀",
+		glyph = "💰",
 	},
 	{
 		id = "trackerStamina", -- 2026-12-07 (C7: maximum energy)
@@ -634,6 +634,6 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { critDmg = { 2, 15 } },
 		passive = { flat = { critDmg = "critDmg" } },
-		glyph = "✜",
+		glyph = "✚",
 	},
 })

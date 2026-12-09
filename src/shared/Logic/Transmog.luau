@@ -33,8 +33,8 @@ export type TypeLooks = { type: string, base: { string }, boss: { string } }
 
 local Transmog = {}
 
--- The mark of an item wearing another look (item slots; the reroll's ↻ is TooltipModel.REROLL_MARK).
-Transmog.MARK = "↺"
+-- The mark of an item wearing another look (item slots; the reroll's ⇄ is TooltipModel.REROLL_MARK).
+Transmog.MARK = "◊"
 
 -- Item fields a transmog never changes (everything but `tm`; tests/transmog.spec and tests/paywall.spec check them).
 Transmog.KEEP = table.freeze({

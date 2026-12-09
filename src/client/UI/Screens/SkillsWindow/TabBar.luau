@@ -178,7 +178,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 			return {}
 		end
 		local class = Classes.get(character.class)
-		local classGlyph = if class then class.icon else "✦"
+		local classGlyph = if class then class.icon else "❖"
 		local classColor = if class then Theme.readable(class.color, "paper") else Theme.Paper.Heading
 		local emblem = if class then UiArt.classEmblem(class.id) else nil
 		local active = use(ctx.activePool)

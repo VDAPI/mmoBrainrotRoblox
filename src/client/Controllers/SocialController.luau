@@ -10,7 +10,7 @@
 -- (Player:GetFriendsOnlineAsync, client only); "Join" (FriendJoin), party invitations to another server
 -- (FriendPartyInvite) and their invitation (FriendPartyRespond).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): each invitation is
--- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): its line with ✓, ✕
+-- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): its line with ✓, ×
 -- and the bar of the time left. Invitations of different kinds wait in the queue one after another (the old popup
 -- showed only the newest); a newer one of the same kind takes the older one's place.
 
@@ -329,7 +329,7 @@ local REMOTE: { [InviteKind]: string } = {
 	friendParty = "FriendPartyRespond",
 }
 local ICON: { [InviteKind]: string } =
-	{ duel = "⚔", trade = "⚖", guild = "⚜", friend = "☺", friendParty = "⚑" }
+	{ duel = "⚔", trade = "⚖", guild = "⚜", friend = "☺", friendParty = "🚩" }
 
 local function respond(kind: InviteKind, accept: boolean)
 	invites[kind] = nil

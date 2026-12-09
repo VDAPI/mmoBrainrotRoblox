@@ -3,7 +3,7 @@
 -- opisy"): how long a text may be where the player reads it, in visible characters after the placeholders are filled
 -- with sample values and the rich-text tags are dropped, the same for pl and en (docs/UI-ZASADY.md §2 lists the same
 -- numbers). The width model is the one uifit.spec used since the Studio review of 2026-10-22 (no TextService in Lune):
--- a letter, digit or mark LETTER em, a space SPACE em, a symbol at or above U+2000 (◆ ▸ ✕) SYMBOL em, generous on
+-- a letter, digit or mark LETTER em, a space SPACE em, a symbol at or above U+2000 (◆ › ×) SYMBOL em, generous on
 -- purpose, so a text that fits here leaves room in Studio. Pure (Lune): tests/textcaps.spec (every key at its
 -- surfaces, the per-package ratchets in tests/fixtures/textcaps), tests/uifit.spec (width).
 
@@ -52,7 +52,7 @@ TextCaps.SURFACES = table.freeze({
 	-- HUD
 	hudLine = { chars = 32 }, -- a tracker entry, a panel line, a party row, the guide
 	hudTip = { chars = 48, lines = 1 }, -- the tooltip of a HUD element: its name and state
-	tileLabel = { chars = 18 }, -- a ☰ tile or a bar button, its key included
+	tileLabel = { chars = 18 }, -- a ≡ tile or a bar button, its key included
 	-- messages
 	toast = { chars = 60, lines = 2, width = 520 - 28, size = 20, alt = { lines = 3, width = 286, size = 17 } },
 	alert = { chars = 28 }, -- a boss's big blow, a countdown, a phase
@@ -67,9 +67,9 @@ TextCaps.SURFACES = table.freeze({
 	prompt = { chars = 60 }, -- an invitation (party, duel, trade, guild, friend, arena, ready check)
 	-- modals and details
 	modalBody = { chars = 90 },
-	modalDetails = { chars = 240 }, -- a modal's "Więcej ▸"
+	modalDetails = { chars = 240 }, -- a modal's "Więcej ›"
 	infoTip = { chars = 240, sentences = 3 }, -- the popover of an (i)
-	details = { chars = 300 }, -- a window's "Więcej ▸"
+	details = { chars = 300 }, -- a window's "Więcej ›"
 	-- tooltips
 	tooltipCompact = { chars = 60, lines = 10, perLine = true }, -- the compact item tooltip (tooltip.spec)
 	-- the skill bar tooltip: TipText.SKILL_MAX_LINES lines, none longer than a skill's short line (skillShort)
@@ -78,7 +78,7 @@ TextCaps.SURFACES = table.freeze({
 	breakpoint = { chars = 48 }, -- a breakpoint option
 	-- dialogue
 	npcGreeting = { chars = 60 }, -- one sentence, the rest in `.info` behind the (i)
-	dialogPage = { chars = 140 }, -- an offer page p1-p4, a hand-in `.done` / `.doneN`, an NPC line; more on "Dalej ▸"
+	dialogPage = { chars = 140 }, -- an offer page p1-p4, a hand-in `.done` / `.doneN`, an NPC line; more on "Dalej ›"
 	reply = { chars = 44 }, -- the player's answer
 	-- other
 	tutorialTile = { chars = 80 }, -- per device text

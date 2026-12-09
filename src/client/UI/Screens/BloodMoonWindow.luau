@@ -12,7 +12,7 @@
 -- window's own scroll holds the column (Window.Parts `Scroll`), the player's own line stays in the pinned footer while
 -- the top 10 scroll, and the rules and rewards are a Section saved on the account (bloodMoonRules, folded), the look
 -- of a titled part of a window (docs/UI-ZASADY.md §4); the region tabs are Components/Tabs' own height.
--- Review 2026-11-11 (UI-ZASADY §1): no "☾ Krwawy Księżyc" line under the title bar of the same name; the column starts
+-- Review 2026-11-11 (UI-ZASADY §1): no "🌙 Krwawy Księżyc" line under the title bar of the same name; the column starts
 -- with the state line (hidden while the next start is unknown) and the short description, whose "i" holds the full one.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

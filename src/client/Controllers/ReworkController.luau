@@ -34,8 +34,8 @@ local function check()
 	end
 	shown = true
 	-- S137: skill points, pools and the free reset (rework2.*); the Mage paragraph names the element pools
-	-- Owner 2026-10-21: two short sentences, the rest (with the bar size and the free refund level) under "More ▸"
-	-- UI plan 2026-11-10 (a modal's body is one short message): the Mage paragraph moves under "Więcej ▸" too
+	-- Owner 2026-10-21: two short sentences, the rest (with the bar size and the free refund level) under "More ›"
+	-- UI plan 2026-11-10 (a modal's body is one short message): the Mage paragraph moves under "Więcej ›" too
 	local args = {
 		slots = SkillData.HOTBAR_SLOTS,
 		level = Progression.freeRespecLevel,

@@ -39,7 +39,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 type Rect = TopBand.Rect
 
 -- What a message's look gets: its count (×N), whether it stands in a phone's M zone, a way to take it out (an answer,
--- ✕) and to ask for a new layout (its height changed).
+-- ×) and to ask for a new layout (its height changed).
 export type Live = {
 	id: number,
 	count: Fusion.Value<number>,
@@ -63,7 +63,7 @@ export type Spec = {
 	w: number?, -- its width in virtual pixels, else its kind's
 	h: number?, -- its height, else its kind's
 	inset: number?, -- a toast: the text's line is this much narrower than the toast (its drawn "i")
-	height: ((phone: boolean) -> number)?, -- its height by device (a prompt that opens 'Więcej ▸')
+	height: ((phone: boolean) -> number)?, -- its height by device (a prompt that opens 'Więcej ›')
 	build: (scope: Scope, live: Live) -> Instance, -- its look, filling the place Notify gives it
 	shown: (() -> ())?, -- once, when it first comes on the screen (the achievement's sound)
 	gone: (() -> ())?, -- once, when it leaves (shown or not)
@@ -573,7 +573,7 @@ function Notify.push(spec: Spec): Handle?
 	}
 end
 
--- Takes a message out now (an answered prompt, an alert whose cast ended, ✕).
+-- Takes a message out now (an answered prompt, an alert whose cast ended, ×).
 function Notify.close(id: number)
 	if NoticeQueue.remove(queue, id) then
 		hideView(id)
@@ -739,9 +739,9 @@ local function cardSheet(card: Card): (Scope, () -> (), boolean) -> Instance
 	end
 end
 
-local OPEN_MARK = 16 -- the ▸ at the end of a phone's line that opens on a tap
+local OPEN_MARK = 16 -- the › at the end of a phone's line that opens on a tap
 
--- The card summary: on PC the title, a line, 'Szczegóły' and ✕ in HudZones.cardSlot (a tablet: under the toasts); on a
+-- The card summary: on PC the title, a line, 'Szczegóły' and × in HudZones.cardSlot (a tablet: under the toasts); on a
 -- phone one line in M that opens with a tap. A card that waits too long drops (it stays in the fight log or the loot
 -- log); the legendary card, the only way to the reveal, stands 20 s and waits up to ten minutes (Logic/NoticeQueue
 -- .LEGENDARY).
@@ -776,11 +776,11 @@ function Notify.card(card: Card): Handle?
 			Position = UDim2.fromScale(1, 0),
 			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 			Variant = "ghost",
-			Text = "✕",
+			Text = "×",
 			OnClick = live.close,
 		})
 		if live.phone then
-			-- Review 2026-11-10: one line of M: the title over its line (Small: Caption is for capitals only) and ✕.
+			-- Review 2026-11-10: one line of M: the title over its line (Small: Caption is for capitals only) and ×.
 			-- A tap on the text opens the full view, or the card's sheet with its button (the better item's "Załóż"):
 			-- with its buttons on the line the text had 92 px of M's 248 on a 667 x 375 phone, with two none.
 			local function open()
@@ -842,7 +842,7 @@ function Notify.card(card: Card): Handle?
 								Position = UDim2.new(1, -2, 0.5, 0),
 								Size = UDim2.new(0, OPEN_MARK, 1, 0),
 								BackgroundTransparency = 1,
-								Text = "▸",
+								Text = "›",
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Body,
 								TextColor3 = accent,

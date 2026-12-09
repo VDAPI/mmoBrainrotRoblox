@@ -153,7 +153,7 @@ local function showCard(item: Types.ItemInstance, current: Types.ItemInstance?)
 						Position = UDim2.fromScale(1, 0),
 						Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 						Variant = "ghost",
-						Text = "✕",
+						Text = "×",
 						OnClick = live.close,
 					}),
 				},

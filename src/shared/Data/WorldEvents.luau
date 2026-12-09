@@ -99,7 +99,7 @@ return table.freeze({
 			id = "champion",
 			nameKey = "event.champion.name",
 			descKey = "event.champion.desc",
-			glyph = "♛",
+			glyph = "👑",
 			color = "#E8C25A",
 			weight = 1,
 			duration = 900,

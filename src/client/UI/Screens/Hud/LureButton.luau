@@ -29,7 +29,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SIZE = 48
-local GLYPH = "❂"
+local GLYPH = "◎"
 local CLOAK = Theme.Glyph.Lure
 local AMBER = Theme.Glyph.Amber
 

@@ -742,7 +742,7 @@ commands.event = function(player, args)
 			reply(
 				player,
 				"admin.event.row",
-				{ name = row.name, points = row.points, ok = if row.ok then "✓" else "✗" }
+				{ name = row.name, points = row.points, ok = if row.ok then "✓" else "×" }
 			)
 		end
 		return true
@@ -914,7 +914,7 @@ commands.worldboss = function(player, args)
 				reply(
 					player,
 					"admin.event.row",
-					{ name = row.name, points = row.points, ok = if row.ok then "✓" else "✗" }
+					{ name = row.name, points = row.points, ok = if row.ok then "✓" else "×" }
 				)
 			end
 		end

@@ -29,7 +29,7 @@ export type Props = {
 	Content: any, -- what sits inside (the class emblem)
 }
 
-local BASE = 84 -- the HUD portrait the thickness is given for
+local BASE = CosmeticRules.FRAME_BASE -- the HUD portrait the thickness is given for
 local CORNERS = { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) }
 
 local function PortraitFrame(scope: Scope, props: Props): Instance
@@ -74,7 +74,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 	local function thickness(use: Fusion.Use): number
 		local f = use(frame)
 		if not f then
-			return Theme.Stroke.Thick
+			return CosmeticRules.FRAME_PLAIN
 		end
 		return math.max(1, f.thickness * size / BASE)
 	end
@@ -127,7 +127,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 					scope:New("UIStroke")({
 						Transparency = 0.6,
 						Thickness = scope:Computed(function(use): number
-							return thickness(use) * 2.4
+							return thickness(use) * CosmeticRules.FRAME_GLOW
 						end),
 						Color = scope:Computed(function(use): Color3
 							local f = use(frame)

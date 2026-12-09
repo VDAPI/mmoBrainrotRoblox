@@ -13,7 +13,7 @@ export type BlessingDef = {
 }
 
 local DURATION = 1800 -- S29: 30 min (was 60)
-local LAST_MINUTE = 60 -- the ✶ next to the name blinks / pulses during the last seconds
+local LAST_MINUTE = 60 -- the ★ next to the name blinks / pulses during the last seconds
 
 -- Per line: stats for Common, Uncommon, Rare, Epic, Legendary (DESIGN §11 Warrior line, others analogous).
 local LINES: { [string]: { { [string]: number } } } = {

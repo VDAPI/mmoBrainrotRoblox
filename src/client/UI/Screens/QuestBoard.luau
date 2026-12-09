@@ -282,7 +282,7 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 					Size = UDim2.fromOffset(if beside then REROLL else CLAIM, small),
 					Variant = "ghost",
 					TextSize = Theme.TextSize.Small,
-					Text = `⟳ {Text.get(use, "quest.reroll")}`,
+					Text = `⇄ {Text.get(use, "quest.reroll")}`,
 					OnClick = c.reroll,
 				}) :: any
 				else nil,

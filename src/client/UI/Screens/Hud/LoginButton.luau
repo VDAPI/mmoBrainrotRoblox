@@ -1,5 +1,5 @@
 --!strict
--- Login reward button (S100, docs/DESIGN-15.md §5): ✧ right of the portrait, aligned to its bottom (below the elixir
+-- Login reward button (S100, docs/DESIGN-15.md §5): ☆ right of the portrait, aligned to its bottom (below the elixir
 -- icons, above the effect icons), the same on PC and touch; a phone in landscape has it in the menu drawer. UI plan
 -- phase 1 (owner 2026-10-31, too much on one screen): shown only while a reward waits, with the "!" badge and a slowly
 -- pulsing gold frame; the tooltip names the streak day. Opens the login window (LoginRewardController); the game
@@ -57,7 +57,7 @@ local function LoginButton(scope: Scope, props: Props): Instance
 		[Children] = {
 			IconButton(scope, {
 				Name = "LoginRewardButton",
-				Icon = "✧",
+				Icon = "☆",
 				Size = UDim2.fromOffset(SIZE, SIZE),
 				Tooltip = tooltip,
 				Badge = props.Badge,

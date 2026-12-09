@@ -1,5 +1,5 @@
 --!strict
--- Blessing mark (S29, DESIGN §11): what the ✶ next to a character's name shows. The server mirrors the active
+-- Blessing mark (S29, DESIGN §11): what the ★ next to a character's name shows. The server mirrors the active
 -- blessing to the character model as attributes `Blessing` (blessing id, line + tier, e.g. "warrior_3") and
 -- `BlessingUntil` (Util/Clock time of expiry); nameplates and the HUD read them through these pure helpers.
 

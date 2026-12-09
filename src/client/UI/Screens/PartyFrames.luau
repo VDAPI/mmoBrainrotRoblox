@@ -191,7 +191,7 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> ()): Inst
 								Position = UDim2.fromOffset(40, 4),
 								Size = UDim2.new(1, -46, 0, 20),
 								BackgroundTransparency = 1,
-								Text = `{if member.id == p.leader and not leaderArt then "♛ " else ""}{member.name} · {member.level}{if member.dead
+								Text = `{if member.id == p.leader and not leaderArt then "👑 " else ""}{member.name} · {member.level}{if member.dead
 									then (if deadArt then "" else " ☠")
 									elseif far then ` · {Text.get(use, "party.far")}`
 									else ""}`,

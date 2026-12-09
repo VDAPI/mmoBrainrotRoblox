@@ -6,7 +6,7 @@
 -- portrait, below the party frames in a party): world events never run during the Blood Moon. Owner 2026-10-21: the
 -- column's order and places come from UI/HudSlots (Logic/HudStack), round the elements the player moved.
 -- Reads UI/BloodMoonView (attributes, clock), `character.bloodMoon`, `bloodMoonBoard` and `zone.map` only.
--- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("☾ Blood Moon" and the time); a click folds the
+-- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("🌙 Blood Moon" and the time); a click folds the
 -- panel to that line on the account (Section.state "hudBloodMoon", Data/Folds/Hud: open on PC, folded on a phone), and
 -- the column folds it there too while it has no room (UI/HudSlots.forced).
 
@@ -194,7 +194,7 @@ local function BloodMoonPanel(scope: Scope, props: Props): Instance
 			PanelHeader.new(scope, {
 				LayoutOrder = 1,
 				Title = scope:Computed(function(use): string
-					return `☾ {Text.get(use, "bloodmoon.name")}`
+					return `🌙 {Text.get(use, "bloodmoon.name")}`
 				end),
 				Value = value,
 				Color = Theme.Iron.Danger,

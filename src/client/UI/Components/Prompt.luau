@@ -1,14 +1,14 @@
 --!strict
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"; UI plan package B): every invitation
--- in one style: an icon, one line (at most 60), ✓ on the right, ✕, a bar of the time left, every target at least
+-- in one style: an icon, one line (at most 60), ✓ on the right, ×, a bar of the time left, every target at least
 -- MinTouch tall. It serves the party invitation (PartyController), the duel, trade, guild and friend invitations
 -- (SocialController), the arena's match offer and the tournament invitation (Screens/ArenaOffer) and the dungeon's
--- ready check (Screens/ReadyCheck: the members under 'Więcej ▸'). Prompt.push puts one into UI/Notify's queue: on PC
+-- ready check (Screens/ReadyCheck: the members under 'Więcej ›'). Prompt.push puts one into UI/Notify's queue: on PC
 -- and a tablet under the toasts in the band under the target, on a phone the pane of its M zone; it stays until it is
 -- answered or its time runs out (a higher prompt takes its place for a while, Logic/NoticeQueue).
 -- Review 2026-11-10: the line is Small (Caption is for capitals only; UI-ZASADY §8) and the PC prompt as wide as a
--- toast, so a line with 'Więcej ▸' keeps two lines; a phone's prompt stays one HUD line: a tap on its line opens the
--- whole line, what 'Więcej' holds and ✓ ✕ in a sheet (UI/Notify.details). Opening under the line, it grew past M
+-- toast, so a line with 'Więcej ›' keeps two lines; a phone's prompt stays one HUD line: a tap on its line opens the
+-- whole line, what 'Więcej' holds and ✓ × in a sheet (UI/Notify.details). Opening under the line, it grew past M
 -- onto the mail button and the skill arc.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,11 +36,11 @@ export type Spec = {
 	seconds: number?, -- the time to answer (the bar); nil: until closed
 	total: number?, -- the bar's full length when the time began before the push (the arena's offer), else `seconds`
 	accept: (() -> ())?, -- ✓
-	decline: (() -> ())?, -- ✕
+	decline: (() -> ())?, -- ×
 	keep: boolean?, -- an answer leaves it on the screen (the caller's state closes it: the ready check, the offer)
 	canAccept: ((use: Fusion.Use) -> boolean)?, -- ✓ greyed while false (a match offer during a fight)
-	answered: ((use: Fusion.Use) -> boolean)?, -- ✓ and ✕ go (accepted, waiting for the others)
-	more: ((s: Scope, phone: boolean) -> Instance)?, -- 'Więcej ▸': what opens under the line (a phone: in the sheet)
+	answered: ((use: Fusion.Use) -> boolean)?, -- ✓ and × go (accepted, waiting for the others)
+	more: ((s: Scope, phone: boolean) -> Instance)?, -- 'Więcej ›': what opens under the line (a phone: in the sheet)
 	moreHeight: number?,
 	penalty: boolean?, -- its silence costs something (the arena's offer): first among the prompts (Logic/NoticeQueue)
 	gone: (() -> ())?,
@@ -50,8 +50,8 @@ export type Spec = {
 Prompt.HEIGHT = TopBand.PROMPT.h
 Prompt.PHONE_HEIGHT = Theme.Size.HudLine
 local BAR = 4
-local MORE_W = 112 -- 'Więcej ▸' at Small
-local OPEN_MARK = 16 -- the ▸ at the end of a phone's line
+local MORE_W = 112 -- 'Więcej ›' at Small
+local OPEN_MARK = 16 -- the › at the end of a phone's line
 
 -- The seconds left to answer, live (nil `ends`: 0).
 local function countdown(s: Scope, ends: number?): Fusion.Computed<number>
@@ -72,7 +72,7 @@ local function countdown(s: Scope, ends: number?): Fusion.Computed<number>
 	end)
 end
 
--- ✓ and ✕ (✓ greyed while it cannot be accepted, both gone once answered).
+-- ✓ and × (✓ greyed while it cannot be accepted, both gone once answered).
 local function answerButtons(
 	s: Scope,
 	spec: Spec,
@@ -103,7 +103,7 @@ local function answerButtons(
 			LayoutOrder = 3,
 			Size = UDim2.fromOffset(touch, touch),
 			Variant = "secondary",
-			Text = "✕",
+			Text = "×",
 			Visible = s:Computed(function(use): boolean
 				return not use(answered)
 			end),
@@ -112,7 +112,7 @@ local function answerButtons(
 	}
 end
 
--- A phone's sheet of the prompt (UI/Notify.details): the whole line, what 'Więcej' holds and ✓ ✕.
+-- A phone's sheet of the prompt (UI/Notify.details): the whole line, what 'Więcej' holds and ✓ ×.
 local function sheetOf(
 	spec: Spec,
 	ends: number?,
@@ -286,7 +286,7 @@ local function view(spec: Spec, ends: number?, open: Fusion.Value<boolean>): (Sc
 							Position = UDim2.fromScale(1, 0.5),
 							Size = UDim2.new(0, OPEN_MARK, 1, 0),
 							BackgroundTransparency = 1,
-							Text = "▸",
+							Text = "›",
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Body,
 							TextColor3 = Theme.Brass.Bright,

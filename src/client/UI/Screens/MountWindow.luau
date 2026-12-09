@@ -109,7 +109,7 @@ local function swatch(s: Scope, def: MountData.MountDef, dim: boolean): Instance
 			s:New("TextLabel")({
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Text = "♞",
+				Text = "🐎",
 				TextScaled = true,
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.readable(def.look.colors.accent, "paper"),

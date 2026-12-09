@@ -51,6 +51,12 @@ local PANEL_PC = GearLayout.skillPanelArea(GearLayout.area({ w = 1920, h = 1080 
 local function list(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): { any }
 	return {
 		scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
+		-- the selected direction card's stroke and its dot stay inside the scroll (owner 2026-12-09: the row was cut)
+		scope:New("UIPadding")({
+			PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			PaddingBottom = UDim.new(0, Theme.Stroke.Room),
+			PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+		}),
 		PoolTree.new(scope, ctx, actions, touch),
 		PathTab.new(scope, ctx, actions, touch),
 	}

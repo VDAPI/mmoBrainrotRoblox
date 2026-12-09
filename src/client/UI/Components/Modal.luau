@@ -3,15 +3,15 @@
 -- delete"). OnConfirm may yield (server call); returning false keeps the dialog open and shows the error.
 -- Shown through WindowManager.ShowModal, which guarantees one modal at a time.
 -- Owner 2026-10-21 (descriptions: nothing removed, only hidden): `Details` is the longer text of a short message,
--- under the shared "More ▸" (Components/Details), closed. Owner 2026-10-31: `Check` = one switch above the buttons
+-- under the shared "More ›" (Components/Details), closed. Owner 2026-10-31: `Check` = one switch above the buttons
 -- (off at first, e.g. "do not ask again"), its state reported through OnChange.
 -- Owner 2026-11-10 ("too much text, things covering each other"), UI package C: a modal is a small window. Its title
--- stands on one line in an iron title bar with the ✕ (cancel, like Esc; only a dialog that can be cancelled has it);
--- the short message (at most 90 characters, not repeating the title), its Details under "Więcej ▸", the field and
+-- stands on one line in an iron title bar with the × (cancel, like Esc; only a dialog that can be cancelled has it);
+-- the short message (at most 90 characters, not repeating the title), its Details under "Więcej ›", the field and
 -- the switch scroll in the body; the buttons stay in a footer under it. ModalWidth (520) wide, less on a narrow
 -- screen, at most the screen less Roblox's top bar less 16 tall, centred under the bar (Logic/WindowFrame.modal).
 -- Owner 2026-12-09 (the wooden board, UI/Wood): a wooden frame with brass studs, the title centred on a dark plaque,
--- the red ✕, the message on the dark-brown board sunk into the wood, the buttons on the wood under it.
+-- the red ×, the message on the dark-brown board sunk into the wood, the buttons on the wood under it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -48,7 +48,7 @@ export type CheckSpec = {
 export type Spec = {
 	Title: UsedAs<string>, -- one line in the title bar (at most 28 characters)
 	Message: UsedAs<string>?, -- the short message (at most 90 characters, not repeating the title)
-	Details: UsedAs<string>?, -- the longer text under "Więcej ▸" (closed; at most 240 characters)
+	Details: UsedAs<string>?, -- the longer text under "Więcej ›" (closed; at most 240 characters)
 	Check: CheckSpec?, -- a switch above the buttons, off at first
 	ConfirmText: UsedAs<string>,
 	CancelText: UsedAs<string>?, -- nil = no cancel button (info dialog)
@@ -152,6 +152,9 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		return UDim.new(0, use(pad))
 	end)
 
+	local buttonsEdge = scope:Computed(function(use): UDim
+		return UDim.new(0, (WindowFrame.FOOTER_GAP + use(pad)) / 2)
+	end)
 	local body: ScrollingFrame
 	body = scope:New("ScrollingFrame")({
 		Name = "Body",
@@ -323,7 +326,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 							scope:New("UIListLayout")({
 								SortOrder = Enum.SortOrder.LayoutOrder,
 							}),
-							-- the title band: the title centred on its plaque and the ✕ of a dialog that can be cancelled
+							-- the title band: the title centred on its plaque and the × of a dialog that can be cancelled
 							scope:New("Frame")({
 								Name = "Header",
 								LayoutOrder = 1,
@@ -348,7 +351,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 											return r.right - r.left - 2 * side
 										end),
 									}),
-									-- the ✕ at the band's right end (its own row: the plaque stays centred, out of the list)
+									-- the × at the band's right end (its own row: the plaque stays centred, out of the list)
 									scope:New("Frame")({
 										Name = "Bar",
 										BackgroundTransparency = 1,
@@ -419,9 +422,11 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									return UDim2.new(1, 0, 0, WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad))
 								end),
 								[Children] = {
+									-- owner 2026-12-09 (a window's footer hung low on its frame): the buttons in the
+									-- middle of the band, as much wood over them as under them
 									scope:New("UIPadding")({
-										PaddingTop = UDim.new(0, WindowFrame.FOOTER_GAP),
-										PaddingBottom = padding,
+										PaddingTop = buttonsEdge,
+										PaddingBottom = buttonsEdge,
 										PaddingLeft = padding,
 										PaddingRight = padding,
 									}),

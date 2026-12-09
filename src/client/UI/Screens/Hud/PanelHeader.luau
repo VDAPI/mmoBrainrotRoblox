@@ -1,7 +1,7 @@
 --!strict
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"; UI plan package A): the one header
 -- line of every HUD event panel (world boss, world event, Blood Moon, tourney, arena) and of every group of the quest
--- tracker. "▾" open / "▸" folded, the name (at most 20 characters: Logic/TextCaps panelTitle), one key value at the
+-- tracker. "▲" turned down when open, right when folded, the name (at most 20 characters: Logic/TextCaps panelTitle), one key value at the
 -- right (the boss's HP, the time left, the score) and, where the panel has details, an "i" (InfoTip) that opens them
 -- without folding. The whole line is one button: a click or a tap folds or opens the panel (the "i" keeps its own
 -- click). HEIGHT_PC tall on PC, Theme.Size.MinTouch on a tablet and HEIGHT_PHONE on a phone, where it is one line of
@@ -33,7 +33,7 @@ export type Props = {
 	Title: UsedAs<string>, -- the panel's name (at most 20 characters)
 	Value: UsedAs<string>?, -- its one key value while folded ("" or nil: none)
 	KeepValue: UsedAs<boolean>?, -- the value stays while open too (the open body does not say it)
-	Open: UsedAs<boolean>, -- the arrow: "▾" open, "▸" folded
+	Open: UsedAs<boolean>, -- the arrow: "▲" turned down when open, right when folded
 	OnClick: () -> (), -- folds or opens (or brings a panel the column folded)
 	Info: UsedAs<string>?, -- the details behind an "i" (InfoTip)
 	Color: UsedAs<Color3>?, -- the name's colour (default Theme.Brass.Bright)
@@ -144,8 +144,10 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 						LayoutOrder = 1,
 						Size = UDim2.new(0, ARROW, 1, 0),
 						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return if use(openProp) then "▾" else "▸"
+						-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right when folded
+						Text = "▲",
+						Rotation = scope:Computed(function(use): number
+							return if use(openProp) then 180 else 90
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Body,

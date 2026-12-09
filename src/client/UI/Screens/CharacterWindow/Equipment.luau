@@ -42,10 +42,10 @@ local HINT_HEIGHT = 22
 local LAYOUT: { { id: string, glyph: string, col: number, row: number } } = {
 	{ id = "necklace", glyph = "◎", col = 1, row = 1 },
 	{ id = "helmet", glyph = "⛑", col = 2, row = 1 },
-	{ id = "talisman", glyph = "✧", col = 3, row = 1 },
+	{ id = "talisman", glyph = "☆", col = 3, row = 1 },
 	{ id = "weapon", glyph = "⚔", col = 1, row = 2 },
-	{ id = "armor", glyph = "♜", col = 2, row = 2 },
-	{ id = "offhand", glyph = "⛨", col = 3, row = 2 },
+	{ id = "armor", glyph = "🥋", col = 2, row = 2 },
+	{ id = "offhand", glyph = "🛡", col = 3, row = 2 },
 	{ id = "ring1", glyph = "○", col = 1, row = 3 },
 	{ id = "gloves", glyph = "✋", col = 2, row = 3 },
 	{ id = "ring2", glyph = "○", col = 3, row = 3 },

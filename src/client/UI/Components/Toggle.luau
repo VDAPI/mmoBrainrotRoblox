@@ -1,5 +1,5 @@
 --!strict
--- On/off switch with a label (S23): a 44 px row, a box "☑ / ☐" and the label; click flips the Value and
+-- On/off switch with a label (S23): a 44 px row, a box "▣ / □" and the label; click flips the Value and
 -- calls OnChange.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,7 +31,7 @@ local function Toggle(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 			return if use(props.Value) then roles.Selected else roles.Raised
 		end),
 		Text = scope:Computed(function(use): string
-			return `{if use(props.Value) then "☑" else "☐"}  {use(props.Label)}`
+			return `{if use(props.Value) then "▣" else "□"}  {use(props.Label)}`
 		end),
 		FontFace = Theme.Fonts.BodyMedium,
 		TextSize = Theme.TextSize.Small,

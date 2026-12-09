@@ -225,7 +225,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					return if i and i.n > 1 then tostring(i.n) else ""
 				end),
 			}),
-			-- S154: ↺ an item wearing another look (on the plaque: equipment never shows a stack count there);
+			-- S154: ⇄ an item wearing another look (on the plaque: equipment never shows a stack count there);
 			-- above the element gem on mage weapons so the gem stays visible.
 			plaque(scope, {
 				Name = "Transmog",
@@ -297,7 +297,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			ArtIcon(scope, {
 				Name = "Bound",
 				Key = UiArt.hud("bound"),
-				Glyph = "⚿",
+				Glyph = "🔑",
 				GlyphColor = roles.TextMuted,
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.new(0, 3, 1, -1),

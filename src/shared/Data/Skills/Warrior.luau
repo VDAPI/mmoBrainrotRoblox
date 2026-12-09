@@ -55,7 +55,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { range = 7 } }, b = { mul = { cooldown = 0.88 } } }, -- S91: 5B 0.8 -> 0.88 (R4)
 			{ a = { stunNear = { radius = 5, duration = 1 } }, b = { splash = { radius = 6, pct = 60 } } }
 		),
-		glyph = "➹",
+		glyph = "↗",
 	},
 	{
 		id = "bladeWhirl",
@@ -117,7 +117,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { armor = { 20, 25 } }, -- S143: rank 1 at 45 keeps the old rank 4 at 41 (20 %)
 		passive = { pct = { armor = "armor" } },
-		glyph = "⛨",
+		glyph = "🛡",
 	},
 	{
 		id = "bloodlust",
@@ -185,7 +185,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { chance = { 4, 12 } },
 		passive = { hooks = { riposte = "chance" } },
-		glyph = "↺",
+		glyph = "⇄",
 	},
 	-- The old Guardian skills (ROZWOJ 10.3) -----------------------------------------------------------------------
 	{
@@ -526,7 +526,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { angle = 40 } }, b = { values = { dmg = 18 } } },
 			{ a = { effect = { kind = "stun", duration = 0.8, notBoss = true } }, b = { values = { dmg = 36 } } }
 		),
-		glyph = "◗",
+		glyph = "◐",
 	},
 	-- Shield Bash: the shield's face in one enemy's head, a 1.5 s stun; needs a shield.
 	{
@@ -547,7 +547,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { effectDuration = 0.5 } }, b = { values = { dmg = 14 } } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { values = { dmg = 32 } } }
 		),
-		glyph = "⬣",
+		glyph = "⬢",
 	},
 	-- Vindicate: the finisher of the shield: +perBlock % for each block of the last 6 s (at most 3, Logic/Block).
 	{
@@ -645,7 +645,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { add = { radius = 2 } }, b = { values = { dmg = 12 } } },
 			{ a = { add = { effectDuration = 0.5 } }, b = { values = { dmg = 26 } } }
 		),
-		glyph = "⇊",
+		glyph = "↓",
 	},
 	-- Execute: the two-handed finisher: x2 below 30 % HP, spends all Fury (+furyDmg % per stack).
 	{
@@ -666,7 +666,7 @@ return Build.class("Warrior", "energy", "phys", {
 			{ a = { execute = 30 }, b = { values = { dmg = 26 } } },
 			{ a = { lifesteal = 15 }, b = { values = { furyDmg = 3 } } }
 		),
-		glyph = "⚚",
+		glyph = "⚕",
 	},
 	-- Unstoppable: at full Fury the Warrior shrugs off stuns and knockbacks and takes guard % less damage (own).
 	{
@@ -704,7 +704,7 @@ return Build.class("Warrior", "energy", "phys", {
 		type = "passive",
 		values = { gold = { 1, 8 } },
 		passive = { flat = { goldBonus = "gold" } },
-		glyph = "⛀",
+		glyph = "💰",
 	},
 	{
 		id = "warriorStamina", -- 2026-12-07 (C7: maximum energy)

@@ -176,7 +176,7 @@ end
 
 -- Paging (owner 2026-11-10: "bardzo dużo napisów, niektóre rzeczy zasłaniają inne"): a page of a conversation holds
 -- at most TextCaps dialogPage (140) characters, so a longer text goes on under continuation keys, shown one by one
--- with "Dalej ▸" and never cut: a key that ends in a digit takes a letter (quest.<id>.p1 -> p1b, p1c), any other a
+-- with "Dalej ›" and never cut: a key that ends in a digit takes a letter (quest.<id>.p1 -> p1b, p1c), any other a
 -- number (quest.<id>.done -> done2, done3; the variant quest.<id>.p2.<answer> -> p2.<answer>2).
 Dialogue.MAX_PARTS = 4
 

@@ -94,7 +94,7 @@ local marksman: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S144: Piercing Arrow is the Crossbow's A1; True Fletching takes its one rank
-			node(M, "fletching", "passive", 1, "➵", {
+			node(M, "fletching", "passive", 1, "→", {
 				values = { fletching = 3 },
 				passive = { flat = { critDmg = "fletching" } },
 			}),
@@ -104,11 +104,11 @@ local marksman: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(M, "rhythm", "modify", 3, "♫", {
+			node(M, "rhythm", "modify", 3, "♬", {
 				values = { rhythm = { 20, 50 } },
 				modify = { skill = "aimedShot", bp = { critCdr = ref("rhythm") } },
 			}),
-			node(M, "precision", "passive", 3, "✧", {
+			node(M, "precision", "passive", 3, "☆", {
 				values = { precision = { 5, 15 } },
 				passive = { flat = { critDmg = "precision" } },
 			}),
@@ -118,24 +118,24 @@ local marksman: Types.PathDef = {
 				values = { weakSpot = { 3, 9 } },
 				passive = { hooks = { weakSpot = "weakSpot" } },
 			}),
-			node(M, "slayer", "passive", 3, "♛", {
+			node(M, "slayer", "passive", 3, "👑", {
 				values = { slayer = { 4, 12 } },
 				passive = { hooks = { bossDamage = "slayer", eliteDamage = "slayer" } },
 			}),
 		}),
 		row(false, {
 			-- S144: Draw a Bead is the Hunter's common C3; Patience takes its one rank (Draw a Bead +1 crit point)
-			node(M, "patience", "modify", 1, "⊚", {
+			node(M, "patience", "modify", 1, "◎", {
 				values = { patience = 1 },
 				modify = { skill = "drawBead", bp = { values = { crit = ref("patience") } } },
 			}),
-			node(M, "heldBreath", "modify", 3, "◌", {
+			node(M, "heldBreath", "modify", 3, "○", {
 				values = { heldBreath = { 0.25, 0.75 } },
 				modify = { skill = "drawBead", bp = { add = { effectDuration = ref("heldBreath") } } },
 			}),
 		}),
 		row(false, {
-			node(M, "longShot", "modify", 3, "⟶", {
+			node(M, "longShot", "modify", 3, "→", {
 				values = { longShot = { 3, 8 } },
 				modify = { skill = "aimedShot", bp = { values = { dmg = ref("longShot") } } },
 			}),
@@ -149,7 +149,7 @@ local marksman: Types.PathDef = {
 				values = { coupDeGrace = { 1.7, 5 } },
 				passive = { hooks = { executioner = "coupDeGrace" } },
 			}),
-			node(M, "reflex", "passive", 3, "↯", {
+			node(M, "reflex", "passive", 3, "⚡", {
 				values = { reflex = { 2, 6 } },
 				passive = { flat = { dodge = "reflex" } },
 			}),
@@ -160,7 +160,7 @@ local marksman: Types.PathDef = {
 				values = { poise = 0.5 },
 				passive = { flat = { critChance = "poise" } },
 			}),
-			node(M, "tempest", "modify", 3, "☈", {
+			node(M, "tempest", "modify", 3, "⚡", {
 				values = { tempest = { 0.92, 0.78 } },
 				modify = { skill = "stormArrow", bp = { mul = { cooldown = ref("tempest") } } },
 			}),
@@ -175,12 +175,12 @@ local marksman: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(M, "deadlyTip", "modify", 3, "➴", {
+			node(M, "deadlyTip", "modify", 3, "↗", {
 				values = { deadlyTip = { 25, 36 } },
 				-- the breakpoint overrides the finisher fields it gives (S76): the threshold, not the multiplier
 				modify = { skill = "heartseeker", bp = { finisher = { hp = ref("deadlyTip") } } },
 			}),
-			node(M, "sniper", "modify", 3, "⌖", {
+			node(M, "sniper", "modify", 3, "◎", {
 				values = { sniper = { -0.2, -0.6 } },
 				modify = { skill = "heartseeker", bp = { add = { castTime = ref("sniper") } } },
 			}),
@@ -196,7 +196,7 @@ local marksman: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(M, "heartseeker2", "modify", 2, "♚", {
+			node(M, "heartseeker2", "modify", 2, "👑", {
 				values = { kingslayer = { 15, 30 } },
 				modify = { skill = "heartseeker", bp = { values = { dmg = ref("kingslayer") } } },
 			}),
@@ -235,7 +235,7 @@ local trapper: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S144: Frost Trap is the Crossbow's K1; Hunter's Leathers take its one rank
-			node(T, "leathers", "passive", 1, "▤", {
+			node(T, "leathers", "passive", 1, "▣", {
 				values = { leathers = 1 },
 				passive = { pct = { maxHp = "leathers" } },
 			}),
@@ -269,7 +269,7 @@ local trapper: Types.PathDef = {
 		}),
 		row(false, {
 			-- S144: Venom Snare is the Crossbow's A2; Bait takes its one rank (Venom Snare's poison +10 points)
-			node(T, "bait", "modify", 1, "⚘", {
+			node(T, "bait", "modify", 1, "🌿", {
 				values = { bait = 10 },
 				modify = { skill = "venomSnare", bp = { values = { poison = ref("bait") } } },
 			}),
@@ -295,7 +295,7 @@ local trapper: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(T, "blastTrap", "modify", 3, "✹", {
+			node(T, "blastTrap", "modify", 3, "✽", {
 				values = { blastDmg = { 12, 38 }, blastPoison = { 9, 25 } },
 				modify = {
 					skill = "frostTrap",
@@ -313,7 +313,7 @@ local trapper: Types.PathDef = {
 		}),
 		row(false, {
 			-- S144: Camouflage is the Crossbow's O1; Stalker takes its one rank
-			node(T, "stalker", "passive", 1, "◗", {
+			node(T, "stalker", "passive", 1, "◐", {
 				values = { stalker = 1 },
 				passive = { flat = { dodge = "stalker" } },
 			}),
@@ -352,7 +352,7 @@ local trapper: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(T, "snarefield2", "modify", 2, "☗", {
+			node(T, "snarefield2", "modify", 2, "◆", {
 				values = { deathField = { 24, 47 } },
 				modify = {
 					skill = "snarefield",
@@ -397,7 +397,7 @@ local scout: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S144: Agility is the Bow's P2; Fleet Foot takes its one rank
-			node(S, "fleet", "passive", 1, "⇢", {
+			node(S, "fleet", "passive", 1, "→", {
 				values = { fleet = 3 },
 				passive = { flat = { moveSpeed = "fleet" } },
 			}),
@@ -408,7 +408,7 @@ local scout: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(S, "spotting", "passive", 3, "⌾", {
+			node(S, "spotting", "passive", 3, "◎", {
 				values = { spotting = { 2, 6 } },
 				passive = { hooks = { spotOnHit = "spotting" } },
 				dipScale = TEAM_DIP, -- team hook (S57 marker; S138: 1/3 below TEAM_FULL_POINTS in the direction)
@@ -435,7 +435,7 @@ local scout: Types.PathDef = {
 				values = { falconer = 2 },
 				modify = { skill = "falcon", bp = { add = { duration = ref("falconer") } } },
 			}),
-			node(S, "talons", "modify", 3, "⋎", {
+			node(S, "talons", "modify", 3, "∨", {
 				values = { talons = { 10, 29 } },
 				modify = { skill = "falcon", bp = { values = { dmg = ref("talons") } } },
 			}),
@@ -452,22 +452,22 @@ local scout: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(S, "retreat", "modify", 3, "⤺", {
+			node(S, "retreat", "modify", 3, "⇐", {
 				values = { retreat = { 0.9, 0.7 } },
 				modify = { skill = "disengage", bp = { mul = { cooldown = ref("retreat") } } },
 			}),
-			node(S, "warning", "passive", 3, "⛉", {
+			node(S, "warning", "passive", 3, "🛡", {
 				values = { warning = { 5, 15 } },
 				passive = { hooks = { vigilanceGuard = "warning" } },
 			}),
 		}),
 		row(false, {
 			-- S144: Hunter's Mark is the Hunter's common C2; Keen Mark takes its one rank (+0.5 vulnerability points)
-			node(S, "keenMark", "modify", 1, "⌖", {
+			node(S, "keenMark", "modify", 1, "◎", {
 				values = { keenMark = 0.5 },
 				modify = { skill = "huntersMark", bp = { values = { vuln = ref("keenMark") } } },
 			}),
-			node(S, "trail", "modify", 3, "⇢", {
+			node(S, "trail", "modify", 3, "→", {
 				values = { trail = { 10, 20 } },
 				modify = { skill = "huntersMark", bp = { markJump = ref("trail") } },
 			}),
@@ -479,7 +479,7 @@ local scout: Types.PathDef = {
 				values = { quickMark = { 0.91, 0.74 } },
 				modify = { skill = "huntersMark", bp = { mul = { cooldown = ref("quickMark") } } },
 			}),
-			node(S, "duet", "passive", 3, "⚭", {
+			node(S, "duet", "passive", 3, "∞", {
 				values = { duet = { 10, 30 } },
 				passive = { hooks = { falconDamage = "duet" } },
 			}),
@@ -487,11 +487,11 @@ local scout: Types.PathDef = {
 		row(false, {
 			-- the first keystone of the game: the rule lives in Skills/Companion (S77), the numbers in
 			-- HOOK_RULES.royalFalcon. S144: row 10 (was the capstone of row 8; the Drive took row 8)
-			node(S, "royalFalcon", "keystone", 1, "♔", {
+			node(S, "royalFalcon", "keystone", 1, "👑", {
 				values = { on = { 1, 1 } },
 				passive = { hooks = { royalFalcon = "on" } },
 			}),
-			node(S, "beater", "modify", 3, "⚑", {
+			node(S, "beater", "modify", 3, "🚩", {
 				values = { beater = { 1.8, 5.5 } },
 				-- one kind each (S75 add.<kind>Duration): the 10B root stays 1 s
 				modify = {
@@ -501,7 +501,7 @@ local scout: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(S, "royalFalcon2", "passive", 2, "♕", {
+			node(S, "royalFalcon2", "passive", 2, "👑", {
 				values = { sovereignPace = { 19, 38 }, sovereignMark = { 0.1, 0.2 } },
 				passive = { hooks = { falconInterval = "sovereignPace", spotBonus = "sovereignMark" } },
 			}),

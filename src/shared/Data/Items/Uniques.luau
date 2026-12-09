@@ -122,7 +122,7 @@ unique(
 	"talisman",
 	"grimrok",
 	20,
-	"✧",
+	"☆",
 	{
 		{ stat = "vit", v = 6 },
 		{ stat = "hpPct", v = 5 },
@@ -136,7 +136,7 @@ unique(
 	)
 )
 -- Morvane, Queen of the Crypts (45)
-unique("unique_morvane_shroud", "armor_light", "morvane", 45, "♜", {
+unique("unique_morvane_shroud", "armor_light", "morvane", 45, "🥋", {
 	{ stat = "int", v = 14 },
 	{ stat = "mana", v = 120 },
 	{ stat = "res_undead", v = 10 },
@@ -146,7 +146,7 @@ unique("unique_morvane_scepter", "scepter", "morvane", 45, "⚜", {
 	{ stat = "int", v = 12 },
 	{ stat = "healPower", v = 8 },
 }, { "heal_smite", "circleOfLight_aegis" })
-unique("unique_morvane_bow", "bow", "morvane", 45, "➶", {
+unique("unique_morvane_bow", "bow", "morvane", 45, "↗", {
 	{ stat = "physAtk", v = 6 },
 	{ stat = "dex", v = 10 },
 	{ stat = "poisonChance", v = 5 },
@@ -187,7 +187,7 @@ unique("unique_vaelgrath_fang", "sword2h", "vaelgrath", 100, "⚔", {
 	{ stat = "str", v = 35 },
 	{ stat = "critDmg", v = 40 },
 }, { "rend_hamstring", "bladeWhirl_secondwind" })
-unique("unique_vaelgrath_scale", "shield", "vaelgrath", 100, "⛨", {
+unique("unique_vaelgrath_scale", "shield", "vaelgrath", 100, "🛡", {
 	{ stat = "armor", v = 160 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "res_dragon", v = 10 },
@@ -215,12 +215,12 @@ unique("unique_hrimvald_helm", "helmet_heavy", "hrimvald", 100, "⛑", {
 	Warrior = { "taunt_muster", "bladeWhirl_secondwind" },
 	Cleric = { "shieldOfFaith_steadfast", "circleOfLight_aegis" },
 }, HRIMVALD)
-unique("unique_hrimvald_bow", "longbow", "hrimvald", 100, "➶", {
+unique("unique_hrimvald_bow", "longbow", "hrimvald", 100, "↗", {
 	{ stat = "physAtk", v = 8 },
 	{ stat = "dex", v = 29 },
 	{ stat = "critChance", v = 4 },
 }, { "aimedShot_burst", "doubleShot_instinct" }, HRIMVALD)
-unique("unique_hrimvald_mantle", "armor_medium", "hrimvald", 100, "♜", {
+unique("unique_hrimvald_mantle", "armor_medium", "hrimvald", 100, "🥋", {
 	{ stat = "dex", v = 28 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "resIce", v = 16 },
@@ -230,7 +230,7 @@ unique("unique_hrimvald_staff", "staff", "hrimvald", 100, "⚕", {
 	{ stat = "int", v = 32 },
 	{ stat = "magicPierce", v = 11 },
 }, { "iceShard_shatter", "frostNova_maelstrom" }, { mul = HRIMVALD_MUL, element = "ice" })
-unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "♜", {
+unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "🥋", {
 	{ stat = "int", v = 28 },
 	{ stat = "mana", v = 200 },
 	{ stat = "resIce", v = 16 },
@@ -238,12 +238,12 @@ unique("unique_hrimvald_robe", "armor_light", "hrimvald", 100, "♜", {
 	Mage = { "frostNova_deepcold", "frostNova_maelstrom" },
 	Cleric = { "radiance_dazzle", "sanctuary_haven" },
 }, HRIMVALD)
-unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "⚚", {
+unique("unique_hrimvald_crozier", "holystaff", "hrimvald", 100, "⚕", {
 	{ stat = "magAtk", v = 10 },
 	{ stat = "int", v = 30 },
 	{ stat = "healPower", v = 11 },
 }, { "shieldOfFaith_steadfast", "sanctuary_haven" }, HRIMVALD)
-unique("unique_hrimvald_shield", "shield", "hrimvald", 100, "⛨", {
+unique("unique_hrimvald_shield", "shield", "hrimvald", 100, "🛡", {
 	{ stat = "armor", v = 185 },
 	{ stat = "hpPct", v = 7 },
 	{ stat = "resIce", v = 16 },

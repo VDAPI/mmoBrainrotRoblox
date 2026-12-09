@@ -76,8 +76,8 @@ local SHARD_PACKS: { ShardPack } = {
 
 local PASSES: { Pass } = {
 	{ key = "autoLoot", passId = 0, robux = 199, icon = "✋" },
-	{ key = "vault", passId = 0, robux = 149, icon = "▤" },
-	{ key = "fastRespawn", passId = 0, robux = 99, icon = "⟲" },
+	{ key = "vault", passId = 0, robux = 149, icon = "▣" },
+	{ key = "fastRespawn", passId = 0, robux = 99, icon = "⇄" },
 	-- S121: kept as "VIP forever" (owner decides; it would also grant the daily shards forever). The VIP is the
 	-- subscription in SUBSCRIPTIONS.
 	{ key = "vip", passId = 0, robux = 399, icon = "★", enabled = false },
@@ -85,7 +85,7 @@ local PASSES: { Pass } = {
 	{ key = "pockets", passId = 0, robux = 249, icon = "▣" }, -- +POCKETS_SLOTS in every backpack
 	{ key = "slot4", passId = 0, robux = 99, icon = "♟" }, -- character slot 4 (SLOT_PASSES)
 	{ key = "slot5", passId = 0, robux = 149, icon = "♟", requires = "slot4" }, -- character slot 5
-	{ key = "wardrobePlus", passId = 0, robux = 79, icon = "♛" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
+	{ key = "wardrobePlus", passId = 0, robux = 79, icon = "👑" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
 }
 
 -- S121: Experience Subscriptions (see the Subscription type).
@@ -174,7 +174,7 @@ local STARTER_PACKS: { StarterPack } = {
 		shards = 500,
 		cosmetics = { "outfit_wayfarer", "pet_hound" },
 		passes = {},
-		icon = "✣",
+		icon = "✽",
 	},
 	{
 		key = "starter_hero",
@@ -183,7 +183,7 @@ local STARTER_PACKS: { StarterPack } = {
 		shards = 2200,
 		cosmetics = { "aura_valor" },
 		passes = { "pockets" },
-		icon = "✪",
+		icon = "★",
 	},
 }
 

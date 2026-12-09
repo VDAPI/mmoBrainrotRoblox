@@ -192,7 +192,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 							Position = UDim2.fromOffset(68, 6),
 							Size = UDim2.new(1, -490, 0, 26),
 							BackgroundTransparency = 1,
-							Text = `{if member.rank == "leader" then "♛ " else ""}{member.name}  ·  {Text.get(
+							Text = `{if member.rank == "leader" then "👑 " else ""}{member.name}  ·  {Text.get(
 								use,
 								"hud.level",
 								{ level = member.level }

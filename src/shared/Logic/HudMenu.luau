@@ -1,8 +1,8 @@
 --!strict
 -- UI plan phase 1 (owner 2026-10-31: "the UI is hard to read, too much information and too many options on one
 -- screen"): the HUD keeps six buttons in one row over the minimap (the backpack, skills, the world map, quests, the
--- Dragon Shop and the game menu ☰); every other window is a tile at the top of the game menu (Esc / ☰) with its key
--- on the tile, and every key stays. A "!" on a tile lights the ☰ (on a phone in landscape also the drawer button; the
+-- Dragon Shop and the game menu ≡); every other window is a tile at the top of the game menu (Esc / ≡) with its key
+-- on the tile, and every key stays. A "!" on a tile lights the ≡ (on a phone in landscape also the drawer button; the
 -- drawer holds the same six, the login reward and the season pass only while a reward waits). Pure (Lune):
 -- tests/hudmenu.spec.
 -- Owner 2026-11-10 ("you merged things so the backpack also holds skills; separate them like before"): the window hubs
@@ -71,7 +71,7 @@ function HudMenu.isTile(id: string): boolean
 	return IS_TILE[id] == true
 end
 
--- Whether the ☰ shows "!": a tile's own "!" is lit (`lit`: id -> its badge now); the bar's buttons show their own.
+-- Whether the ≡ shows "!": a tile's own "!" is lit (`lit`: id -> its badge now); the bar's buttons show their own.
 function HudMenu.attention(lit: { [string]: boolean }): boolean
 	for id, on in lit do
 		if on and IS_TILE[id] then

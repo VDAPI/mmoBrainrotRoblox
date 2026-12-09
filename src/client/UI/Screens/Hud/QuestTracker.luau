@@ -129,7 +129,7 @@ end
 export type Props = {
 	-- S25: "Guide" to the tracked quest's target (NavController).
 	Guide: ((target: QuestTrack.Target) -> ())?,
-	-- Owner 2026-12-08 (POPRAWKI1 #8): an entry's "➤" sets the quest the arrow, the minimap and the map lead to
+	-- Owner 2026-12-08 (POPRAWKI1 #8): an entry's "→" sets the quest the arrow, the minimap and the map lead to
 	-- (QuestController.Track; nil = the story quest).
 	Track: ((focus: QuestTrack.Focus) -> ())?,
 	-- S151b: a tracked achievement's row opens the achievements window on it.
@@ -173,7 +173,7 @@ local function achievementRow(s: Scope, def: any, order: number, height: number,
 				Size = UDim2.new(1, -70, 0, 24),
 				BackgroundTransparency = 1,
 				Text = s:Computed(function(use): string
-					return `✪ {Text.get(use, `ach.{def.id}.name`)}`
+					return `★ {Text.get(use, `ach.{def.id}.name`)}`
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
@@ -216,7 +216,7 @@ local function achievementRow(s: Scope, def: any, order: number, height: number,
 end
 
 -- Owner 2026-10-21 (the tracker took ~40 % of the screen): one entry of a group, a single line: the mark and name
--- (cut at the end), the progress on the right and "▸" / "▾" when it unfolds (its objectives, "Return to" with ➤).
+-- (cut at the end), the progress on the right and a triangle (right / down) when it unfolds (its objectives, "Return to" with →).
 -- Final UI review 2026-11-10 ("Pokonaj: Wilk 3/8" stood under "3/8"): the progress stands on the line while the entry
 -- is folded, as a panel header's value (Hud/PanelHeader.showsValue); an open entry says it on its objective rows.
 export type Entry = {
@@ -229,7 +229,7 @@ export type Entry = {
 	body: (() -> ())?, -- the lines under it while unfolded (a click on the entry folds and unfolds it)
 	openFirst: boolean?, -- unfolded until the player folds it
 	-- owner 2026-12-08 (POPRAWKI1 #8: "I should pick which quest the arrow leads to"): the focus this entry sets with its
-	-- "➤" (nil focus = the story quest), and whether the arrow leads to it now
+	-- "→" (nil focus = the story quest), and whether the arrow leads to it now
 	focus: QuestTrack.Focus?,
 	focusable: boolean?,
 	focused: boolean?,
@@ -559,7 +559,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 										Size = UDim2.fromOffset(30, 26),
 										BackgroundColor3 = Theme.Iron.Raised,
 										BackgroundTransparency = 0.2,
-										Text = "➤",
+										Text = "→",
 										FontFace = Theme.Fonts.BodyBold,
 										TextSize = Theme.TextSize.Small,
 										TextColor3 = Theme.Brass.Bright,
@@ -647,21 +647,23 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						else nil,
 					if hasBody
 						then s:New("TextLabel")({
-							Name = "Fold",
-							LayoutOrder = 3,
-							Size = UDim2.new(0, 12, 1, 0),
-							BackgroundTransparency = 1,
-							Text = if isOpen then "▾" else "▸",
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Caption,
-							TextColor3 = Theme.Iron.TextMuted,
-						}) :: any
+								Name = "Fold",
+								LayoutOrder = 3,
+								Size = UDim2.new(0, 12, 1, 0),
+								BackgroundTransparency = 1,
+								-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right when folded
+								Text = "▲",
+								Rotation = if isOpen then 180 else 90,
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Caption,
+								TextColor3 = Theme.Iron.TextMuted,
+							}) :: any
 						else nil,
 				},
 			}) :: TextButton
 			Tooltip.attach(s, row, e.tip)
-			-- owner 2026-12-08 (POPRAWKI1 #8): "➤" picks this quest for the arrow; on the one it leads to now it starts
-			-- the walk there ("Prowadź", like the header's ➤)
+			-- owner 2026-12-08 (POPRAWKI1 #8): "→" picks this quest for the arrow; on the one it leads to now it starts
+			-- the walk there ("Prowadź", like the header's →)
 			if e.focusable and props and props.Track then
 				local side = if touch then ROW_TOUCH else ROW_PC
 				local focused = e.focused == true
@@ -672,7 +674,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					AutoButtonColor = true,
 					BackgroundColor3 = if focused then Theme.Brass.Bright else Theme.Iron.Raised,
 					BackgroundTransparency = if focused then 0.1 else 0.35,
-					Text = "➤",
+					Text = "→",
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = if focused then Theme.Iron.Surface else Theme.Iron.TextMuted,
@@ -789,7 +791,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 
 		-- the story and the side quests: one entry each. Owner 2026-12-08 (POPRAWKI1 #8): every active side quest is here
 		-- (the tracked one first and unfolded, the others folded, at most SIDE_SHOWN, then "+N in Quests"), each with its
-		-- "➤" that makes the arrow lead to it; before, only the one tracked from the journal showed.
+		-- "→" that makes the arrow lead to it; before, only the one tracked from the journal showed.
 		local questEntries: { Entry } = {}
 		local activeSides = SideQuests.activeOf(q)
 		local sideIds: { string } = {}
@@ -1263,7 +1265,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						end),
 						BackgroundColor3 = Theme.Iron.Raised,
 						BackgroundTransparency = 0.2,
-						Text = "➤",
+						Text = "→",
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Brass.Bright,
@@ -1339,7 +1341,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				end),
 				Size = UDim2.fromOffset(18, 18),
 				BackgroundTransparency = 1,
-				Text = "◢",
+				Text = "↘",
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.TextMuted,

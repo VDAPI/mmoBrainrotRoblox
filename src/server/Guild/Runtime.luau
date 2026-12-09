@@ -86,7 +86,7 @@ local function channelFor(entry: Cache): TextChannel?
 	local ok, channel = pcall(function()
 		local c = Instance.new("TextChannel")
 		-- The name is the chat tab label; clients find the channel by the GuildId attribute.
-		c.Name = `⚑ {entry.data.tag}`
+		c.Name = `🚩 {entry.data.tag}`
 		c:SetAttribute("GuildId", entry.data.id)
 		c:SetAttribute("VaelthornChannel", "guild")
 		c.Parent = TextChatService

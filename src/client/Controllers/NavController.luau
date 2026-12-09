@@ -21,7 +21,7 @@
 --     gate is the button to tap (UI-ZASADY §3, seams 2026-11-11).
 -- /nav and /navdebug (admin) arrive through AdminClient.
 -- Owner 2026-12-07 ("let me switch off Go from the game view; un-clicking the run does not work; it blocks on trees"):
---   * The walk shows a pill over the cast line (Hud/WalkPill, "Idź: <target> ✕"): a click stops it. So do Esc (before
+--   * The walk shows a pill over the cast line (Hud/WalkPill, "Idź: <target> ×"): a click stops it. So do Esc (before
 --     the target and the menu, WindowManager.AddEscapeHandler), a click or a tap on the ground (TargetController
 --     .OnGroundClick) and every movement key; a stop also cancels the last MoveTo (TargetController.Halt), so the
 --     character never walks on to the old waypoint.

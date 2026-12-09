@@ -1,5 +1,5 @@
 --!strict
--- Season pass button (S152b, docs/DESIGN.md §21b): ❖ under the login reward button ✧ (right of the portrait), the same
+-- Season pass button (S152b, docs/DESIGN.md §21b): ❖ under the login reward button ☆ (right of the portrait), the same
 -- on PC and touch; a phone in landscape has it in the menu drawer. UI plan phase 1 (owner 2026-10-31, too much on one
 -- screen): shown only while a reward waits (Logic/SeasonView.claimCount, also in an ended season's grace days), with
 -- the "!" badge and a slowly pulsing brass frame; the tooltip names the tier with the points of the current tier. Opens

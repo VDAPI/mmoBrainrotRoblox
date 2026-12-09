@@ -96,7 +96,7 @@ local destroyer: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S140: was the skill node of Elementalist (5 ranks bought with skill points); the old ranks 1 / 3 / 5
-			node(D, "elementalist", "passive", 3, "✺", {
+			node(D, "elementalist", "passive", 3, "✽", {
 				values = { bonus = { 3, 15 } },
 				passive = { hooks = { elementDamage = "bonus" } },
 			}),
@@ -120,11 +120,11 @@ local destroyer: Types.PathDef = {
 			})),
 		}),
 		row(true, {
-			node(D, "volatile", "passive", 3, "✹", {
+			node(D, "volatile", "passive", 3, "✽", {
 				values = { volatileDmg = { 2, 6 }, volatileCost = { 10, 30 } },
 				passive = { hooks = { areaDamage = "volatileDmg", areaCost = "volatileCost" } },
 			}),
-			node(D, "thrift", "passive", 3, "⌬", {
+			node(D, "thrift", "passive", 3, "⬢", {
 				values = { thrift = { -4, -12 } },
 				passive = { hooks = { areaCost = "thrift" } },
 			}),
@@ -137,11 +137,11 @@ local destroyer: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(D, "might", "passive", 3, "✶", {
+			node(D, "might", "passive", 3, "★", {
 				values = { might = { 4, 12 } },
 				passive = { pct = { magAtk = "might" } },
 			}),
-			node(D, "veins", "passive", 3, "♆", {
+			node(D, "veins", "passive", 3, "〰", {
 				values = { veins = { 4.4, 13.1 } },
 				-- sums with the staff's Elemental Might and the wand's Elemental Spark (STATY 3, S68 nodeHooks)
 				passive = { hooks = { elementRider = "veins" } },
@@ -152,11 +152,11 @@ local destroyer: Types.PathDef = {
 			})),
 		}),
 		row(true, {
-			node(D, "frail", "passive", 3, "☍", {
+			node(D, "frail", "passive", 3, "※", {
 				values = { frailDmg = { 2.7, 8 }, frailHp = { -4, -12 } },
 				passive = { hooks = { areaDamage = "frailDmg" }, pct = { maxHp = "frailHp" } },
 			}),
-			node(D, "mantle", "passive", 3, "⛉", {
+			node(D, "mantle", "passive", 3, "🛡", {
 				values = { mantle = { 4, 12 } },
 				passive = { hooks = { vortexGuard = "mantle" } },
 			}),
@@ -164,7 +164,7 @@ local destroyer: Types.PathDef = {
 		row(false, {
 			-- S140: Wrath of Elements went to the fire pool; Elemental Echo (one rank, like the skill node) repeats the
 			-- Vortex's last wave, and Storm's Wrath shortens the Vortex (cooldown 12 s, so x 0.26 of the 50 s storm's)
-			node(D, "echo", "modify", 1, "❉", {
+			node(D, "echo", "modify", 1, "✽", {
 				values = { echo = 100 },
 				modify = { skill = "elementalVortex", bp = { echo = { delay = 0.4, pct = ref("echo") } } },
 			}),
@@ -175,7 +175,7 @@ local destroyer: Types.PathDef = {
 		}),
 		row(false, { skill(D, "cataclysm") }),
 		row(true, {
-			node(D, "raging", "modify", 3, "❂", {
+			node(D, "raging", "modify", 3, "◎", {
 				values = { raging = { 0.49, 1.47 } },
 				modify = { skill = "elementalVortex", bp = { values = { dmg = ref("raging") } } },
 			}),
@@ -186,11 +186,11 @@ local destroyer: Types.PathDef = {
 		}),
 		row(false, {
 			-- S140: Focus is the Mage's common C4; Elemental Surge takes its one rank
-			node(D, "surge", "passive", 1, "⇶", {
+			node(D, "surge", "passive", 1, "»", {
 				values = { surge = 3 },
 				passive = { hooks = { areaDamage = "surge" } },
 			}),
-			node(D, "flow", "passive", 3, "∿", {
+			node(D, "flow", "passive", 3, "≈", {
 				values = { flow = { -1.2, -3.7 } },
 				passive = { hooks = { areaCost = "flow" } },
 			}),
@@ -200,7 +200,7 @@ local destroyer: Types.PathDef = {
 			})),
 		}),
 		row(false, {
-			node(D, "cataclysm2", "modify", 2, "✵", {
+			node(D, "cataclysm2", "modify", 2, "✽", {
 				values = { cataclysm2 = { 1, 2 } },
 				modify = { skill = "cataclysm", bp = { add = { hits = ref("cataclysm2") } } },
 			}),
@@ -244,17 +244,17 @@ local arcanist: Types.PathDef = {
 		row(false, {
 			-- S140: Mana Shield is the Mage's common C2; Arcane Ward takes its one rank (no mana or damage change, so the
 			-- 1-20 numbers and T-SK4 of the Arcanist stay)
-			node(A, "ward", "passive", 1, "⛨", {
+			node(A, "ward", "passive", 1, "🛡", {
 				values = { ward = 3 },
 				passive = { pct = { maxHp = "ward" } },
 			}),
-			node(A, "precision", "passive", 3, "⌖", {
+			node(A, "precision", "passive", 3, "◎", {
 				values = { precision = { 1, 3 } },
 				passive = { hooks = { singleDamage = "precision" } },
 			}),
 		}),
 		row(false, {
-			node(A, "reserve", "passive", 3, "◍", {
+			node(A, "reserve", "passive", 3, "◉", {
 				values = { reserve = { 4, 12 } },
 				passive = { pct = { manaReserve = "reserve" } },
 			}),
@@ -279,17 +279,17 @@ local arcanist: Types.PathDef = {
 		}),
 		row(false, {
 			skill(A, "arcaneDischarge"),
-			node(A, "fullDischarge", "modify", 3, "✷", {
+			node(A, "fullDischarge", "modify", 3, "✽", {
 				values = { fullDischarge = { 3, 9.9 } },
 				modify = { skill = "arcaneDischarge", bp = { values = { perCharge = ref("fullDischarge") } } },
 			}),
 		}),
 		row(false, {
-			node(A, "might", "passive", 3, "✶", {
+			node(A, "might", "passive", 3, "★", {
 				values = { might = { 0.3, 1 } },
 				passive = { pct = { magAtk = "might" } },
 			}),
-			node(A, "reclaim", "passive", 3, "↺", {
+			node(A, "reclaim", "passive", 3, "⇄", {
 				values = { reclaim = { 0.035, 0.105 } },
 				passive = { hooks = { chargeReclaim = "reclaim" } },
 			}),
@@ -299,7 +299,7 @@ local arcanist: Types.PathDef = {
 			})),
 		}),
 		row(true, {
-			node(A, "mounting", "passive", 3, "⇈", {
+			node(A, "mounting", "passive", 3, "↑", {
 				values = { mounting = { 0.17, 0.52 } },
 				passive = { hooks = { chargeDamage = "mounting" } },
 			}),
@@ -310,11 +310,11 @@ local arcanist: Types.PathDef = {
 		}),
 		row(false, {
 			-- S140: Evocation is the Mage's common C3; Quick Discharge takes its one rank
-			node(A, "quickening", "modify", 1, "✷", {
+			node(A, "quickening", "modify", 1, "✽", {
 				values = { quickening = 0.85 },
 				modify = { skill = "arcaneDischarge", bp = { mul = { cooldown = ref("quickening") } } },
 			}),
-			node(A, "invocation", "modify", 3, "☼", {
+			node(A, "invocation", "modify", 3, "☀", {
 				values = { invocation = { 3.9, 11.7 } },
 				-- S80: the effect "empowered" after a full channel (SkillService.closeChannel)
 				modify = { skill = "evocation", bp = { empower = { pct = ref("invocation"), uses = 3 } } },
@@ -322,22 +322,22 @@ local arcanist: Types.PathDef = {
 		}),
 		row(false, { skill(A, "arcaneTorrent") }),
 		row(true, {
-			node(A, "rending", "modify", 3, "⟿", {
+			node(A, "rending", "modify", 3, "⇒", {
 				values = { rending = { 0.84, 2.53 } },
 				modify = { skill = "arcaneTorrent", bp = { values = { growth = ref("rending") } } },
 			}),
-			node(A, "well", "modify", 3, "◒", {
+			node(A, "well", "modify", 3, "◐", {
 				values = { well = { -0.12, -0.37 } },
 				modify = { skill = "arcaneTorrent", bp = { values = { drain = ref("well") } } },
 			}),
 		}),
 		row(false, {
 			-- S140: was the skill node of Arcane Mind (5 ranks bought with skill points); the old ranks 1 / 3 / 5
-			node(A, "arcaneMind", "passive", 3, "✦", {
+			node(A, "arcaneMind", "passive", 3, "❖", {
 				values = { crit = { 0.35, 1.05 }, critDmg = { 1, 2.8 } }, -- S81 (ROZWOJ 12.5, 15.5.4)
 				passive = { flat = { critChance = "crit", critDmg = "critDmg" } },
 			}),
-			node(A, "masterMind", "passive", 3, "♕", {
+			node(A, "masterMind", "passive", 3, "👑", {
 				values = { masterMind = { 5.6, 16.9 } },
 				passive = { hooks = { channelGuard = "masterMind" } },
 			}),
@@ -348,7 +348,7 @@ local arcanist: Types.PathDef = {
 			})),
 		}),
 		row(false, {
-			node(A, "torrent2", "modify", 2, "≋", {
+			node(A, "torrent2", "modify", 2, "≈", {
 				values = { torrent2 = { 0.5, 1 } },
 				modify = { skill = "arcaneTorrent", bp = { add = { duration = ref("torrent2") } } },
 			}),

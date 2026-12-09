@@ -13,7 +13,7 @@
 -- 2026-10-21 (owner: too many descriptions): the week's rewards are one short line; the full rewards (This week) and
 -- the rule of the Hall of Fame sit behind an "i" next to the board's title (Components/InfoLine, built once).
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: a phone's
--- class filter is the window's title bar button (Window.Parts `HeaderAction`, the shown value and "▸"), so the tab
+-- class filter is the window's title bar button (Window.Parts `HeaderAction`, the shown value and "›"), so the tab
 -- strip keeps the screen's whole width.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -813,12 +813,12 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		return Tabs(s, { Tabs = list, Selected = filter, Scroll = true, Size = UDim2.fromScale(1, 1) })
 	end)
 	-- A phone (WorldLayout gives the filter no strip there): the window's title bar button steps through the filter
-	-- (the shown value and "▸"), so the tab strip keeps the screen's width and no button covers its last tab.
+	-- (the shown value and "›"), so the tab strip keeps the screen's width and no button covers its last tab.
 	local filterAction: Window.HeaderAction = {
 		Name = "Filter",
 		Text = scope:Computed(function(use): string
 			local tab = tabById(use(selected))
-			return if tab then `{filterLabel(use, tab, use(filter))} ▸` else ""
+			return if tab then `{filterLabel(use, tab, use(filter))} ›` else ""
 		end),
 		Visible = scope:Computed(function(use): boolean
 			return use(hasFilter) and use(layout).filter == 0

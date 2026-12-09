@@ -55,7 +55,7 @@ local FAMILY_GLYPH: { [string]: string } = {
 	humanoid = "⚔",
 	undead = "☠",
 	beast = "🐺",
-	elemental = "✺",
+	elemental = "✽",
 	dragon = "🐉",
 }
 
@@ -76,7 +76,7 @@ local function picture(s: Scope, row: Bestiary.Row, size: number): Instance
 		end
 		return ArtIcon(s, {
 			Key = key,
-			Glyph = "♛",
+			Glyph = "👑",
 			GlyphColor = Theme.Brass.Bright,
 			Size = UDim2.fromScale(1, 1),
 			Corner = Theme.Corner.Round,
@@ -87,7 +87,7 @@ local function picture(s: Scope, row: Bestiary.Row, size: number): Instance
 		Name = "Glyph",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Text = if row.known and entry then FAMILY_GLYPH[entry.family] or "✦" else "?",
+		Text = if row.known and entry then FAMILY_GLYPH[entry.family] or "❖" else "?",
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = math.floor(size * 0.55),
 		TextColor3 = if row.known then Theme.Paper.Heading else Theme.Paper.TextMuted,

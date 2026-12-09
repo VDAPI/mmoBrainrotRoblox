@@ -1,9 +1,9 @@
 --!strict
 -- Owner 2026-11-10 ("too much text, things covering each other, too detailed descriptions, nothing folds"): where a
--- window, its title bar, its ✕, its content and its footer stand, as pure rectangles, so a spec can prove that every
+-- window, its title bar, its ×, its content and its footer stand, as pure rectangles, so a spec can prove that every
 -- registered window fits every screen and that its title bar stays clear of Roblox's top bar. The defaults are today's
 -- Components/Window: centred on the full-screen virtual canvas (UI/Scale) at an offset from the centre, full screen on
--- a touch screen, a 52-px title bar with a 44-px ✕ 6 px from its right end, the content Theme.Padding.Large inside.
+-- a touch screen, a 52-px title bar with a 44-px × 6 px from its right end, the content Theme.Padding.Large inside.
 -- New for the UI plan: a phone's window starts under Roblox's top bar and has a 44-px title bar with tighter padding
 -- (`compact`), and a dragged PC window keeps its title bar under the top bar (`clampDrag`). Components/Window,
 -- Components/Modal and WindowManager read it (UI package C); tests/uiframe.spec proves the rules on it. All numbers are
@@ -25,13 +25,17 @@ WindowFrame.HEADER = 52 -- Theme.Size.WindowHeader
 WindowFrame.HEADER_COMPACT = 44 -- Theme.Size.WindowHeaderCompact: a phone's title bar
 WindowFrame.PADDING = 22 -- Theme.Padding.Large
 WindowFrame.PADDING_COMPACT = 14 -- Theme.Padding.Medium: a phone keeps 280 px of content under a 58-px top bar
-WindowFrame.CLOSE = 44 -- Theme.Size.MinTouch: the ✕
--- UI package C: a phone's ✕ is 52 wide and as tall as its 44-px title bar, an easier target for a thumb.
+WindowFrame.CLOSE = 44 -- Theme.Size.MinTouch: the ×
+-- UI package C: a phone's × is 52 wide and as tall as its 44-px title bar, an easier target for a thumb.
 WindowFrame.CLOSE_WIDE = 52
-WindowFrame.CLOSE_INSET = 6 -- Components/Window: the ✕ from the title bar's right end
+WindowFrame.CLOSE_INSET = 6 -- Components/Window: the × from the title bar's right end
 WindowFrame.FOOTER = 52 -- Theme.Size.ButtonHeight
 -- UI package C: a window's pinned footer (Components/Window's Footer) stands this far under the rest of its content.
 WindowFrame.FOOTER_GAP = 8 -- Theme.Padding.Small
+-- Owner 2026-12-09 ("Ruszaj" hung over the wooden frame's bottom plank): the footer's buttons sit this much lower, in the
+-- content's bottom padding, on one plank under the board, the same wood above and under them (PC, phone).
+WindowFrame.FOOTER_DROP = 12
+WindowFrame.FOOTER_DROP_COMPACT = 6
 WindowFrame.MODAL_W = 520 -- Components/Modal, Theme.Size.ModalWidth
 -- Components/Window: a dragged window keeps this much of its width on the screen.
 WindowFrame.KEEP = 80
@@ -88,11 +92,12 @@ function WindowFrame.rect(
 		right = window.right - pad,
 		bottom = window.bottom - pad,
 	}
+	local drop = if compact then WindowFrame.FOOTER_DROP_COMPACT else WindowFrame.FOOTER_DROP
 	local footer = {
 		left = content.left,
-		top = content.bottom - WindowFrame.FOOTER,
+		top = content.bottom - WindowFrame.FOOTER + drop,
 		right = content.right,
-		bottom = content.bottom,
+		bottom = content.bottom + drop,
 	}
 	return { window = window, header = header, close = close, content = content, footer = footer }
 end
@@ -173,7 +178,7 @@ end
 WindowFrame.TAB_HEIGHT = 44 -- Theme.Size.TabHeight
 WindowFrame.TAB_BAR = 6 -- the 4-px scroll bar and 2 px over it
 WindowFrame.TAB_EDGE = 2 -- Theme.Stroke.Normal: the selected card's frame
--- ◂ / ▸ at an edge that hides tabs: narrower on PC, a whole touch target on a touch screen
+-- ‹ / › at an edge that hides tabs: narrower on PC, a whole touch target on a touch screen
 WindowFrame.TAB_CHEVRON = 28
 WindowFrame.TAB_CHEVRON_TOUCH = 44 -- Theme.Size.MinTouch
 export type TabStrip = { height: number, bar: number, edge: number, button: number }
@@ -187,8 +192,8 @@ function WindowFrame.tabStrip(scroll: boolean?): TabStrip
 end
 
 -- The scroll (canvas x) of a strip `width` wide, now at `x`, that brings the tab from `left` to `right` (measured from
--- the strip's left edge) clear of the ◂ / ▸ (`chevron` wide) and of the selected card's frame; `x` when it is clear.
--- Never below 0; Roblox stops a scroll past the row's end at the end, where no ▸ shows.
+-- the strip's left edge) clear of the ‹ / › (`chevron` wide) and of the selected card's frame; `x` when it is clear.
+-- Never below 0; Roblox stops a scroll past the row's end at the end, where no › shows.
 function WindowFrame.tabReveal(left: number, right: number, width: number, x: number, chevron: number): number
 	local edge = chevron + WindowFrame.TAB_EDGE
 	if left < edge then

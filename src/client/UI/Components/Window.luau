@@ -5,20 +5,20 @@
 -- line, dark iron title bar with a Merriweather title and a brass rule.
 -- Owner 2026-12-09 (his plan: "w stylu drewnianej tablicy", a wooden board like his reference quest journal): the
 -- frame and the title band are wood (UI/Wood: planks, seams, brass studs in the corners), the title stands centred on
--- a dark plaque with a light stone edge, the ✕ is red with a light edge, and the content lies on the dark-brown board
+-- a dark plaque with a light stone edge, the × is red with a light edge, and the content lies on the dark-brown board
 -- sunk into the wood (Theme.Paper, white text). A window with a Footer has its buttons on a wooden band under the
 -- board, like the reference's green button. Every rectangle stays where Logic/WindowFrame puts it: the board is drawn
 -- inside the content's padding.
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C: the frame follows
 -- Logic/WindowFrame, which tests/uiframe.spec proves on every screen. On a touch screen the window starts under
 -- Roblox's top bar (UI/Scale.TopBar; its title bar used to stand under the bar's buttons); a phone
--- (UI/PhoneLayout.Compact) gets the 44-px title bar, the tighter padding, a 20-px title and a 52 x 44 ✕. The title
+-- (UI/PhoneLayout.Compact) gets the 44-px title bar, the tighter padding, a 20-px title and a 52 x 44 ×. The title
 -- keeps to one line, '…' at its end. A dragged PC window keeps its title bar top bar + 8 down and 80 px of it on the
 -- screen (WindowFrame.clampDrag; it could reach the screen's top edge, under the bar).
 -- Optional parts, for the windows that adopt them (UI packages D and E; a window without them looks as before):
 --   Footer        actions pinned under the content, outside its scroll (ButtonHeight 52 buttons, right-aligned)
 --   Scroll        the content in one vertical ScrollingFrame
---   HeaderAction  a button in the title bar, left of the ✕ (WindowManager's phone switch to and from the backpack)
+--   HeaderAction  a button in the title bar, left of the × (WindowManager's phone switch to and from the backpack)
 -- A window's build function (WindowManager.WindowDef.build) may return them with its content as Window.Parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,7 +39,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type UsedAs<T> = Fusion.UsedAs<T>
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- A button in the title bar, left of the ✕: one line of text, hidden while `Visible` is false.
+-- A button in the title bar, left of the ×: one line of text, hidden while `Visible` is false.
 export type HeaderAction = {
 	Text: UsedAs<string>,
 	OnClick: () -> (),
@@ -198,17 +198,34 @@ local function Window(scope: Scope, props: Props): Instance
 	local inset = scope:Computed(function(use): number
 		return if use(compact) then Wood.INSET_COMPACT else Wood.INSET
 	end)
+	-- the wood under the board: the footer's band (its buttons FOOTER_GAP under the body, as high over the frame's
+	-- bottom as WindowFrame puts them) or the plain inset
+	local shelfHeight = scope:Computed(function(use): number
+		if props.Footer then
+			local pad = if use(compact) then WindowFrame.PADDING_COMPACT else WindowFrame.PADDING
+			local drop = if use(compact) then WindowFrame.FOOTER_DROP_COMPACT else WindowFrame.FOOTER_DROP
+			return pad - drop + WindowFrame.FOOTER + WindowFrame.FOOTER_GAP
+		end
+		return use(inset)
+	end)
 
 	-- The content: as passed, in one vertical scroll (Scroll), above a pinned footer (Footer).
 	local footer = props.Footer
-	local footerSpace = if footer then WindowFrame.FOOTER + WindowFrame.FOOTER_GAP else 0
+	-- owner 2026-12-09: the footer's buttons drop into the content's bottom padding (WindowFrame.FOOTER_DROP)
+	local drop = scope:Computed(function(use): number
+		return if use(compact) then WindowFrame.FOOTER_DROP_COMPACT else WindowFrame.FOOTER_DROP
+	end)
+	local bodySize = scope:Computed(function(use): UDim2
+		local space = if footer then WindowFrame.FOOTER + WindowFrame.FOOTER_GAP - use(drop) else 0
+		return UDim2.new(1, 0, 1, -space)
+	end)
 	local content: Fusion.Child = props[Children] :: any
 	if props.Scroll then
 		content = scope:New("ScrollingFrame")({
 			Name = "Scroll",
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, 1, -footerSpace),
+			Size = bodySize,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -221,7 +238,7 @@ local function Window(scope: Scope, props: Props): Instance
 		content = scope:New("Frame")({
 			Name = "Body",
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 1, -footerSpace),
+			Size = bodySize,
 			[Children] = content :: any,
 		})
 	end
@@ -232,7 +249,9 @@ local function Window(scope: Scope, props: Props): Instance
 			Name = "Footer",
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.fromScale(0, 1),
+			Position = scope:Computed(function(use): UDim2
+				return UDim2.new(0, 0, 1, use(drop))
+			end),
 			Size = UDim2.new(1, 0, 0, WindowFrame.FOOTER),
 			[Children] = {
 				-- the line between the (scrolling) content and the actions that stay, in the middle of the gap
@@ -253,7 +272,8 @@ local function Window(scope: Scope, props: Props): Instance
 					[Children] = {
 						scope:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
-							HorizontalAlignment = Enum.HorizontalAlignment.Right,
+							-- owner 2026-12-09 ("przycisk Ruszaj niewycentrowany"): centred under the board
+							HorizontalAlignment = Enum.HorizontalAlignment.Center,
 							VerticalAlignment = Enum.VerticalAlignment.Center,
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, Theme.Padding.Small),
@@ -340,16 +360,20 @@ local function Window(scope: Scope, props: Props): Instance
 			Wood.board(scope, {
 				Top = headerHeight,
 				Inset = inset,
-				Bottom = scope:Computed(function(use): number
-					if footer then
-						local pad = if use(compact) then WindowFrame.PADDING_COMPACT else WindowFrame.PADDING
-						return pad + WindowFrame.FOOTER + WindowFrame.FOOTER_GAP / 2
-					end
-					return use(inset)
-				end),
+				Bottom = shelfHeight,
 				Color = body,
 				ZIndex = 2,
 			}),
+			-- owner 2026-12-09: with a footer, the wood under the board is one plank (no seam behind the buttons)
+			(if footer and props.Surface ~= "iron"
+				then Wood.shelf(scope, {
+					Height = shelfHeight,
+					Corner = scope:Computed(function(use): UDim
+						return if use(fullscreen) then UDim.new(0, 0) else corner
+					end),
+					ZIndex = 1,
+				})
+				else {}) :: any,
 			Wood.studs(scope, compact, 3) :: any,
 			scope:New("Frame")({
 				Name = "Header",
@@ -389,7 +413,7 @@ local function Window(scope: Scope, props: Props): Instance
 						end),
 						ZIndex = 3,
 					}),
-					-- the header action and the ✕ in one row at the right end
+					-- the header action and the × in one row at the right end
 					scope:New("Frame")({
 						Name = "Bar",
 						BackgroundTransparency = 1,
@@ -410,7 +434,7 @@ local function Window(scope: Scope, props: Props): Instance
 							(
 									if props.HeaderAction then headerButton(scope, props.HeaderAction, compact) else {}
 								) :: any,
-							-- WindowFrame.rect's ✕: 44 x 44, on a phone 52 wide and as tall as its title bar
+							-- WindowFrame.rect's ×: 44 x 44, on a phone 52 wide and as tall as its title bar
 							Wood.close(scope, {
 								LayoutOrder = 3,
 								Size = scope:Computed(function(use): UDim2

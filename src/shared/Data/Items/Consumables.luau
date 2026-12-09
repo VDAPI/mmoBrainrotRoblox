@@ -198,7 +198,7 @@ for _, blessing in Blessings.list do
 		stackable = true,
 		maxStack = 999,
 		nameKey = blessing.nameKey,
-		icon = { glyph = "✶", color = BLESSING_COLORS[blessing.line] or "#E8C25A" },
+		icon = { glyph = "★", color = BLESSING_COLORS[blessing.line] or "#E8C25A" },
 		price = 20 * blessing.rarity * blessing.rarity,
 		use = { kind = "blessing", target = blessing.id },
 	})

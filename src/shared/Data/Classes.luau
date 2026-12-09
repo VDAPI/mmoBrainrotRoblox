@@ -50,7 +50,7 @@ local Classes: { [Types.ClassId]: ClassDef } = {
 		offhandTypes = { "quiver" },
 		basicAttack = { kind = "phys", ranged = true, style = "arrow" },
 		color = "#4FA35A",
-		icon = "➶",
+		icon = "↗",
 	},
 	Mage = {
 		id = "Mage",
@@ -65,7 +65,7 @@ local Classes: { [Types.ClassId]: ClassDef } = {
 		offhandTypes = { "tome", "orb" },
 		basicAttack = { kind = "magic", ranged = true, style = "bolt" },
 		color = "#4A8FE7",
-		icon = "✦",
+		icon = "❖",
 	},
 	Cleric = {
 		id = "Cleric",

@@ -198,7 +198,7 @@ export type Placed = { zone: Rect, rects: { [string]: Rect }, card: Rect?, bark:
 
 -- The band's own sizes (virtual pixels): the alert line (as tall as HudZones.MESSAGE.alert), the banner (the
 -- legendary one; the mythic and world boss one is BANNER_BIG), the prompt (Components/Prompt), a phone's line.
--- The prompt is as wide as a toast (review 2026-11-10: at Small, 460 left a line with 'Więcej ▸' three lines).
+-- The prompt is as wide as a toast (review 2026-11-10: at Small, 460 left a line with 'Więcej ›' three lines).
 TopBand.ALERT_W = 640
 TopBand.BANNER = table.freeze({ w = 900, h = 64 })
 TopBand.BANNER_BIG = table.freeze({ w = 980, h = 84 })
@@ -239,7 +239,7 @@ end
 -- across the centre column, M's width (between the left column and the minimap's), PHONE_M.gap under the target row:
 -- the HP fills it, the name, the phase and the time stand in it, the channel to break covers it while it runs; M starts
 -- under it. Review 2026-11-10: min(720, w - 16) wide and 64 tall it stood over the portrait, the Auto toggles, the
--- minimap, ☰ and PvP, and left M 24 px on an 844 x 390 phone.
+-- minimap, ≡ and PvP, and left M 24 px on an 844 x 390 phone.
 TopBand.PHONE_BOSS_H = 20
 function TopBand.bossBar(device: Device, w: number, h: number): Rect
 	if device ~= "phone" then

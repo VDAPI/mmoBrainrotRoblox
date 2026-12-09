@@ -1,6 +1,6 @@
 --!strict
 -- Owner 2026-12-07 ("let me switch off Go from the game view"): while the character walks by itself, the guide's "Walk"
--- (UI/NavTarget.Walking) or the run to a clicked enemy (NavTarget.Approach), a small pill "Idź: <target> ✕" stands in
+-- (UI/NavTarget.Walking) or the run to a clicked enemy (NavTarget.Approach), a small pill "Idź: <target> ×" stands in
 -- the cast line (Logic/HudZones `castLine`, a phone's `castBar` place), where the eye already looks; a click or a tap on
 -- it stops the walk (`OnStop`). The cast bar wins the line while a cast runs. Its tooltip names the other ways to stop
 -- (Esc, moving; a click on the ground stops it too).

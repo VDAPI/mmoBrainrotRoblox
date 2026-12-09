@@ -19,6 +19,7 @@ local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Device = require(script.Parent.Parent.Device)
+local FightLogWindow = require(script.Parent.FightLogWindow)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
@@ -95,12 +96,9 @@ local function bar(scope: Scope, ratio: Fusion.UsedAs<number>, color: Color3, y:
 	})
 end
 
--- The width of "Recent fights" beside the tabs.
-local FIGHT_LOG = 180
-
--- S134f: what the party controller passes (the fight log window, the guide to a finder listing).
+-- S134f: what the party controller passes (the fight log's list for its tab, the guide to a finder listing).
 export type Options = {
-	OpenFightLog: (() -> ())?,
+	FightLog: FightLogWindow.Props?,
 	Guide: ((place: any, labelKey: string) -> ())?,
 }
 
@@ -191,7 +189,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 							Position = UDim2.fromOffset(left, if compact then 4 else 6),
 							Size = UDim2.new(1, -(left + 180), 0, if compact then 22 else 24),
 							BackgroundTransparency = 1,
-							Text = `{if isLeader then "♛ " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
+							Text = `{if isLeader then "👑 " else ""}{member.name}  ·  {Text.get(use, "hud.level", {
 								level = member.level,
 							})}{if pathDef then ` · {Text.get(use, pathDef.nameKey)}` else ""}{if member.dead
 								then " ☠"
@@ -457,8 +455,9 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 			},
 		}),
 	}
-	-- S134f: the members (as before) and the party finder board ("Looking for a party") in two tabs; "Recent fights"
-	-- opens the fight log window.
+	-- S134f: the members (as before) and the party finder board ("Looking for a party") in two tabs. Owner 2026-12-09
+	-- ("niech będzie to samo okno cały czas, tylko zmienia się nakładka"): "Recent fights" is the third tab of this
+	-- window, no longer a window of its own.
 	local tab = scope:Value("members")
 	local members = scope:New("Frame")({
 		Name = "Members",
@@ -488,31 +487,37 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 			}),
 		}
 	end)
-	local openLog = options.OpenFightLog
+	local log = options.FightLog
+	local fights = scope:Computed(function(use, s: Scope): { Instance }
+		if use(tab) ~= "fights" or not log then
+			return {}
+		end
+		return {
+			s:New("Frame")({
+				Name = "Fights",
+				Position = UDim2.fromOffset(0, use(layout).tabs),
+				Size = UDim2.new(1, 0, 1, -use(layout).tabs),
+				BackgroundTransparency = 1,
+				[Children] = FightLogWindow(s, log),
+			}),
+		}
+	end)
+	local tabs: { Tabs.Tab } = {
+		{ id = "members", label = Text.T(scope, "window.party.title") },
+		{ id = "finder", label = Text.T(scope, "finder.tab") },
+	}
+	if log then
+		table.insert(tabs, { id = "fights", label = Text.T(scope, "party.tab.fights") })
+	end
 	return {
 		Tabs(scope, {
-			Size = UDim2.new(1, -(FIGHT_LOG + 10), 0, Theme.Size.TabHeight),
+			Size = UDim2.new(1, 0, 0, Theme.Size.TabHeight),
 			Selected = tab,
-			Tabs = {
-				{ id = "members", label = Text.T(scope, "window.party.title") },
-				{ id = "finder", label = Text.T(scope, "finder.tab") },
-			},
-		}),
-		Button(scope, {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
-			Size = UDim2.fromOffset(FIGHT_LOG, Theme.Size.TabHeight),
-			TextSize = Theme.TextSize.Small,
-			Text = Text.T(scope, "fight.recent"),
-			Visible = openLog ~= nil,
-			OnClick = function()
-				if openLog then
-					openLog()
-				end
-			end,
+			Tabs = tabs,
 		}),
 		members,
 		finder :: any,
+		fights :: any,
 	}
 end
 

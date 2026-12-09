@@ -1,8 +1,8 @@
 --!strict
--- Guide bar under the minimap (S25, DESIGN §23): "➤ Blacksmith Dorgan · 84 m ✕" while a guide target is set
+-- Guide bar under the minimap (S25, DESIGN §23): "→ Blacksmith Dorgan · 84 m ×" while a guide target is set
 -- (UI/NavTarget, NavController keeps the distance), "via: <map>" when the target is on another map, a walking
 -- arrow while the character walks there by itself. A click on the bar opens the world map on the target and
--- its card; ✕ ends the guide. Under it the /navdebug line for admins.
+-- its card; × ends the guide. Under it the /navdebug line for admins.
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): on a phone the bar left the minimap's column (it
 -- reached the skill arc): a second bar (`Phone`) stands in the M zone under the cast line while the zone reaches down
 -- far enough (Logic/PhoneHud `navBar`), else it takes a line of the stack ("guide", UI/HudSlots); the bar in the menu
@@ -72,7 +72,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 			return ""
 		end
 		local distance = math.floor(use(NavTarget.Distance) or 0)
-		local arrow = if use(NavTarget.Walking) then "⇶" else "➤"
+		local arrow = if use(NavTarget.Walking) then "»" else "→"
 		return `{arrow} {Text.get(use, "nav.bar", { name = targetName(use, t), n = distance })}`
 	end)
 
@@ -158,7 +158,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 						Position = UDim2.new(1, -2, 0.5, 0),
 						Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 						BackgroundTransparency = 1,
-						Text = "✕",
+						Text = "×",
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Iron.Text,

@@ -110,10 +110,11 @@ describe("HudReveal: the bar's buttons and the tracker", function()
 		end
 	end)
 
-	it("the unlock toasts of tiles name the ☰ in both languages", function()
+	it("the unlock toasts of tiles name the ⋯ in both languages", function()
+		-- owner 2026-12-09: the tile menu is gone, every tile is a view of the HUD bar's "⋯" dropdown
 		for _, key in { "unlock.mounts", "unlock.arena" } do
-			expect(string.find(pl[key], "☰", 1, true) ~= nil).toBe(true)
-			expect(string.find(en[key], "☰", 1, true) ~= nil).toBe(true)
+			expect(string.find(pl[key], "⋯", 1, true) ~= nil).toBe(true)
+			expect(string.find(en[key], "⋯", 1, true) ~= nil).toBe(true)
 		end
 	end)
 end)

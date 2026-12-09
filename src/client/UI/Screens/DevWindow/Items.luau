@@ -237,7 +237,7 @@ local function ItemsTab(s: Dev.Scope): Instance
 			Text = s:Computed(function(use): string
 				local id = use(chosen)
 				use(Text.Lang)
-				return if id then `▸ {ItemText.name(id)} ({id})` else Text.get(use, "dev.items.pick")
+				return if id then `› {ItemText.name(id)} ({id})` else Text.get(use, "dev.items.pick")
 			end),
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,

@@ -7,11 +7,11 @@
 --   * "inventory" is only the companion backpack next to a service window (shop, forge, trade, ...).
 --     Without a service that brings the backpack, opening "inventory" opens "character" instead.
 --   * A service opened by the player brings the backpack along (`inventoryByCompanion`). When the last
---     such service closes (✕, Esc, walking away, end of trade, death, map change), that backpack closes
+--     such service closes (×, Esc, walking away, end of trade, death, map change), that backpack closes
 --     too. A backpack the player opened himself (B next to a service, or the character window was open
 --     when the service opened) stays.
 --   * Esc on a service closes it, and the companion backpack with the last one, in one press.
---   * ✕ on the companion backpack while a service is open closes only the backpack.
+--   * × on the companion backpack while a service is open closes only the backpack.
 --   * Any other window is exclusive: opening it closes every open window (overlays are not tracked here).
 --   * UI package C (owner 2026-11-10: "things covering each other"): on a touch screen every window covers the whole
 --     screen, so a service and its backpack swap places from their title bars (`partner`); both stay open.
@@ -273,7 +273,7 @@ end
 
 -- UI package C: the window that the phone's switch in `id`'s title bar brings to the front: from the backpack, the
 -- top service it stands next to; from a service that brings the backpack, the backpack (opened again when the player
--- closed it with ✕). nil: no switch (the vault, every other window, a closed one). Switching only changes which of
+-- closed it with ×). nil: no switch (the vault, every other window, a closed one). Switching only changes which of
 -- the two is in front (onOpen of an open window).
 function WindowRules.partner(state: State, id: string): string?
 	if not WindowRules.isOpen(state, id) then

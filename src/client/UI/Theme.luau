@@ -250,6 +250,9 @@ Theme.Stroke = {
 	Thin = 1,
 	Normal = 2,
 	Thick = 3,
+	-- The room a clipping frame (ScrollingFrame, ClipsDescendants) keeps at its edges: a UIStroke is drawn outside its
+	-- element, so a selected card or a ring touching the edge lost its outer line (owner 2026-12-09, "ucina").
+	Room = 4,
 }
 
 Theme.Anim = {

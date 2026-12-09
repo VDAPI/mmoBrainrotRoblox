@@ -13,6 +13,7 @@ local AchData = require(ReplicatedStorage.Shared.Data.Achievements)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
@@ -29,18 +30,20 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SLOTS = { "weapon", "offhand", "helmet", "armor", "gloves", "boots", "necklace", "ring1", "ring2", "talisman" }
 local TILE = 64
+-- the portrait ring and glow reach outside the tile; the scroll would cut them (owner 2026-12-09)
+local REACH = CosmeticRules.frameReach(TILE)
 
 local GLYPHS: { [string]: string } = {
 	weapon = "⚔",
-	offhand = "⛨",
+	offhand = "🛡",
 	helmet = "⛑",
-	armor = "♜",
+	armor = "🥋",
 	gloves = "✋",
 	boots = "⛸",
 	necklace = "◎",
 	ring1 = "○",
 	ring2 = "○",
-	talisman = "✧",
+	talisman = "☆",
 }
 
 -- S151b: what the profile may open.
@@ -85,7 +88,7 @@ local function achievements(s: Scope, use: Fusion.Use, p: any, order: number, pr
 		if def then
 			any = true
 			local date = if type(entry.at) == "number" then os.date("%d.%m.%Y", entry.at) :: string else ""
-			label(`✪ {Text.get(use, `ach.{def.id}.name`)}  ·  {date}`, Theme.Fonts.BodyMedium, Theme.Paper.Text)
+			label(`★ {Text.get(use, `ach.{def.id}.name`)}  ·  {date}`, Theme.Fonts.BodyMedium, Theme.Paper.Text)
 		end
 	end
 	if not any then
@@ -167,11 +170,12 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				s:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
 				s:New("Frame")({
 					LayoutOrder = 1,
-					Size = UDim2.new(1, 0, 0, TILE),
+					Size = UDim2.new(1, 0, 0, TILE + 2 * REACH),
 					BackgroundTransparency = 1,
 					[Children] = {
 						PortraitFrame(s, {
 							Name = "Portrait",
+							Position = UDim2.fromOffset(REACH, REACH),
 							Size = TILE,
 							FrameId = if type(p.frame) == "string" then p.frame else nil,
 							-- S135: on the dark portrait tile (PortraitFrame), so readable on iron
@@ -186,8 +190,8 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 							}),
 						}),
 						s:New("Frame")({
-							Position = UDim2.fromOffset(TILE + 12, 0),
-							Size = UDim2.new(1, -(TILE + 12), 1, 0),
+							Position = UDim2.fromOffset(TILE + 2 * REACH + 6, 0),
+							Size = UDim2.new(1, -(TILE + 2 * REACH + 6), 1, 0),
 							BackgroundTransparency = 1,
 							[Children] = {
 								s:New("UIListLayout")({

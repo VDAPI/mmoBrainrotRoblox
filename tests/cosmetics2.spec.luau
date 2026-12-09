@@ -298,8 +298,8 @@ T.describe("Cosmetics 2: dye and level-up (S123)", function()
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("levelup_frost")).style).toBe("frost")
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("frame_royal")).style).toBe("pillar")
 		T.expect(CosmeticRules.chatDecor(Cosmetics.get("chatframe_royal"))).toEqual({
-			left = "⟨",
-			right = "⟩",
+			left = "‹",
+			right = "›",
 			color = "#E8C25A",
 		})
 		T.expect(CosmeticRules.bubble(Cosmetics.get("frame_royal"))).toBeNil()

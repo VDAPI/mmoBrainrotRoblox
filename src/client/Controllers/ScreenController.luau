@@ -2,7 +2,7 @@
 -- Switches the main screen with the session phase: CharacterSelect ("loading"/"select") or Hud
 -- ("playing"). Handles the selection camera (blurred city view) and registers the HUD menu windows.
 -- UI plan phase 1 (owner 2026-10-31, "too much information and too many options on one screen"; Logic/HudMenu): the
--- HUD bar keeps six buttons (MENU), every other window is a tile of the game menu (TILES), its "!" lights the bar's ☰.
+-- HUD bar keeps six buttons (MENU), every other window is a tile of the game menu (TILES), its "!" lights the bar's ≡.
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -80,8 +80,8 @@ end
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
-	guild = { id = "guild", icon = "⚑", art = UiArt.menu("guild"), labelKey = "menu.tile.guild" },
-	party = { id = "party", icon = "☍", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
+	guild = { id = "guild", icon = "🚩", art = UiArt.menu("guild"), labelKey = "menu.tile.guild" },
+	party = { id = "party", icon = "👥", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
 	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
 	mail = {
@@ -104,13 +104,13 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		labelKey = "menu.tile.arena",
 		badge = MenuAttention.unlocked("arena"),
 	},
-	rankings = { id = "rankings", icon = "♔", art = UiArt.menu("rankings"), labelKey = "menu.tile.rankings" },
+	rankings = { id = "rankings", icon = "🏆", art = UiArt.menu("rankings"), labelKey = "menu.tile.rankings" },
 	-- always (the window tells when the next one rises; the event has its own panel on the HUD)
-	bloodmoon = { id = "bloodmoon", icon = "☾", art = UiArt.menu("bloodmoon"), labelKey = "menu.tile.bloodmoon" },
+	bloodmoon = { id = "bloodmoon", icon = "🌙", art = UiArt.menu("bloodmoon"), labelKey = "menu.tile.bloodmoon" },
 	-- S151c: "!" after an achievement or a bestiary tier earned since the window was last open
 	achievements = {
 		id = "achievements",
-		icon = "✪",
+		icon = "★",
 		art = UiArt.menu("achievements"),
 		labelKey = "menu.tile.achievements",
 		badge = MenuAttention.achievements,
@@ -118,7 +118,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 	-- S97: from the mount level, or earlier with a mount (MountController.Access); S155b: "!" after the unlock
 	mounts = {
 		id = "mounts",
-		icon = "♞",
+		icon = "🐎",
 		art = UiArt.menu("mounts"),
 		labelKey = "menu.tile.mounts",
 		badge = MenuAttention.unlocked("mounts"),
@@ -126,7 +126,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			return use(MountController.Access) == true and ServerModeView.isWorld()
 		end,
 	},
-	wardrobe = { id = "wardrobe", icon = "♛", art = UiArt.menu("wardrobe"), labelKey = "menu.tile.wardrobe" },
+	wardrobe = { id = "wardrobe", icon = "👑", art = UiArt.menu("wardrobe"), labelKey = "menu.tile.wardrobe" },
 	-- S123: the emote wheel (T; a touch screen has only this tile)
 	emotes = {
 		id = "emotes",
@@ -148,17 +148,17 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			end)
 		end,
 	},
-	-- S100: "!" while today's reward waits (the ✧ by the portrait shows then too)
+	-- S100: "!" while today's reward waits (the ☆ by the portrait shows then too)
 	login = {
 		id = "login",
-		icon = "✧",
+		icon = "☆",
 		labelKey = "menu.tile.login",
 		badge = function(_s: Scope): Fusion.UsedAs<boolean>
 			return LoginRewardController.Badge
 		end,
 	},
 	vip = { id = "vip", icon = "★", art = UiArt.hud("vip"), labelKey = "menu.tile.vip" },
-	whatsnew = { id = "whatsnew", icon = "✷", labelKey = "menu.tile.whatsnew" },
+	whatsnew = { id = "whatsnew", icon = "✽", labelKey = "menu.tile.whatsnew" },
 }
 
 local TILES: { GameMenu.Tile } = {}
@@ -168,10 +168,8 @@ for _, id in HudMenu.TILES do
 	table.insert(TILES, def)
 end
 
-type Lit = { id: string, badge: Fusion.UsedAs<boolean>, visible: ((use: Fusion.Use) -> boolean)? }
-
 -- UI plan phase 4 (Logic/HudReveal): the bar's buttons come with the tutorial; owner 2026-11-10: per button again
--- (the hubs are gone), the backpack's and the skills' with its "backpack" step, the ☰ from the start.
+-- (the hubs are gone), the backpack's and the skills' with its "backpack" step, the ≡ from the start.
 local tutorialState = State.Value({ "character", "tutorial" })
 
 local function revealed(id: string): (use: Fusion.Use) -> boolean
@@ -188,23 +186,9 @@ local function revealedInWorld(id: string): (use: Fusion.Use) -> boolean
 	end
 end
 
--- The ☰'s "!": a shown tile's own is lit (Logic/HudMenu.attention).
-local function tilesBadge(s: Scope): Fusion.Computed<boolean>
-	local lit: { Lit } = {}
-	for _, entry in TILES do
-		local badge = entry.badge
-		if badge then
-			table.insert(lit, { id = entry.id, badge = badge(s), visible = entry.visible })
-		end
-	end
-	return s:Computed(function(use): boolean
-		local now: { [string]: boolean } = {}
-		for _, t in lit do
-			local visible = t.visible
-			now[t.id] = use(t.badge) == true and (visible == nil or visible(use))
-		end
-		return HudMenu.attention(now)
-	end)
+-- The bar's gear (owner 2026-12-09): the settings window, on top of any other.
+local function openSettings()
+	WindowManager.Toggle("settings")
 end
 
 -- The HUD bar (DESIGN §23): Logic/HudMenu.BAR in that order. Owner 2026-11-10: the six direct buttons of UI plan
@@ -221,17 +205,19 @@ local MENU: { Hud.MenuEntry } = {
 	},
 	{
 		id = "skills",
-		icon = "✦",
+		icon = "❖",
 		hotkey = "K",
 		tooltipKey = "hud.menu.skills",
 		badge = SkillsAttention.badge,
 		visible = revealed("skills"),
 	},
-	{ id = "map", icon = "⌖", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },
-	{ id = "quests", icon = "✎", hotkey = "L", tooltipKey = "hud.menu.quests", visible = revealedInWorld("quests") },
+	{ id = "map", icon = "◎", hotkey = "M", tooltipKey = "hud.menu.map", visible = revealedInWorld("map") },
+	{ id = "quests", icon = "✏", hotkey = "L", tooltipKey = "hud.menu.quests", visible = revealedInWorld("quests") },
 	{ id = "premium", icon = "◆", hotkey = nil, tooltipKey = "hud.menu.shop", visible = revealed("premium") },
 	-- UI plan phase 1: "!" while a tile of the game menu has one
-	{ id = "menu", icon = "☰", hotkey = nil, tooltipKey = "hud.menu.menu", badge = tilesBadge },
+	-- owner 2026-12-09 ("menu to powinny być po prostu ustawienia"): the gear opens the settings; every former tile of the
+	-- game menu is a view of the bar's "⋯" dropdown (its "!" shows there)
+	{ id = "menu", icon = "⚙", hotkey = nil, tooltipKey = "menu.settings", open = openSettings },
 }
 
 -- Owner 2026-12-07 (Logic/HudBar): every view the HUD bar can pin, the six above, then each tile of the game menu (with
@@ -253,7 +239,6 @@ for _, tile in TILES do
 		end,
 	})
 end
-table.insert(BAR_VIEWS, { id = "settings", icon = "⚙", tooltipKey = "menu.settings", visible = revealed("settings") })
 for _, id in HudBar.VIEWS do
 	local found = false
 	for _, entry in BAR_VIEWS do
@@ -327,16 +312,8 @@ local function registerWindows()
 			return BackpackPanel(scope, { Actions = backpackActions })
 		end,
 	})
-	WindowManager.Register({
-		id = "menu",
-		titleKey = "window.menu.title",
-		size = Vector2.new(640, 700),
-		-- S121: the menu opens the VIP window; UI plan phase 1: and every tile's
-		build = function(s, close)
-			return GameMenu(s, close, { OpenWindow = WindowManager.Open, Tiles = TILES })
-		end,
-	})
-	-- UI plan phase 3: the settings in their own window (the menu's "Settings" button)
+	-- UI plan phase 3: the settings in their own window; owner 2026-12-09: the bar's gear and Esc open it (the tile menu
+	-- is gone, its tiles are views of the bar's "⋯" dropdown)
 	WindowManager.Register({
 		id = "settings",
 		titleKey = "window.settings.title",

@@ -1,7 +1,7 @@
 --!strict
 -- S152b: the one purchase dialog of the season pass's premium track (the season pass window and the shop's card use
 -- this, never a copy). The shop's confirmation (UI/PremiumConfirm): the question, the price and the balance after the
--- purchase, what it gives under "Więcej ▸" (owner 2026-11-10); without enough Dragon Shards the dialog offers "Top up"
+-- purchase, what it gives under "Więcej ›" (owner 2026-11-10); without enough Dragon Shards the dialog offers "Top up"
 -- instead. Confirming
 -- sends SeasonBuy (the server checks, pays and toasts season.toast.bought). The client funnel step "prompt" of the
 -- `season` funnel (Logic/ShopFunnel) goes with the dialog.
@@ -45,7 +45,7 @@ function SeasonPassBuy.ask(topUp: () -> ())
 		PremiumConfirm.modal({
 			Title = Text.now("premium.confirm.title"),
 			-- the question and the price with premium.error.shards instead of a negative balance after the purchase
-			-- (the button says "Doładuj", so the body keeps the price); what the premium track gives under "Więcej ▸"
+			-- (the button says "Doładuj", so the body keeps the price); what the premium track gives under "Więcej ›"
 			-- (owner 2026-11-10: one home per thing)
 			Message = PremiumConfirm.describe(spec, "topUp"),
 			Details = PremiumConfirm.details(spec),

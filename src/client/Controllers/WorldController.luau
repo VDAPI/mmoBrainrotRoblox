@@ -558,8 +558,8 @@ local function onPortal(portalId: string, targetId: string)
 		return
 	end
 	-- owner 2026-11-10 (a modal's message at most 90 characters): one warning is the message. Review 2026-11-10 (the
-	-- level warning waited unseen under "Więcej ▸" behind the red zone's): both dangers make one line of their own,
-	-- and "Więcej ▸" keeps the red zone's full sentence, a longer version of that line, not a second warning.
+	-- level warning waited unseen under "Więcej ›" behind the red zone's): both dangers make one line of their own,
+	-- and "Więcej ›" keeps the red zone's full sentence, a longer version of that line, not a second warning.
 	WindowManager.ShowModal({
 		Title = Text.now(target.nameKey),
 		Message = if both then Text.now("portal.warnBoth", { level = target.minLevel }) else warnings[1],

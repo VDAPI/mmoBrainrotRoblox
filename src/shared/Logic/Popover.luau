@@ -13,7 +13,7 @@
 -- tooltip did before (at the slot's height it went down over the backpack's Załóż / Użyj bar), and keeps off a
 -- window's action strip by rising over that title bar when it is too tall for the room between them.
 -- Review 2026-11-11: a popover taller than that room (the touch item tooltip's full view: 20-25 lines) is capped at
--- it (`awayRoom`, `capped`): its body scrolls and what is pinned under the body (the "Mniej ▾" row) stays on the
+-- it (`awayRoom`, `capped`): its body scrolls and what is pinned under the body (the "Mniej ▼" row) stays on the
 -- screen, instead of the panel covering the title bar and losing its bottom under the screen's edge.
 
 local Popover = {}

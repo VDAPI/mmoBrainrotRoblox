@@ -6,13 +6,13 @@
 -- another one). S128: a 3v3 offer says "3 vs 3 match found" and lists both teams (offer.mine / offer.them).
 -- S130: the Champion's Tournament invitation on the same card (state branch `tourney.invite`, while no match offer
 -- waits): "Champion's Tournament (20–39): your place awaits. Accept within 97 s", the bar of Data/Arena.TOURNEY.window
--- .invite, Accept / Decline (TourneyRespond) and ✕ that only hides the card (the invitation lives until it expires; the
+-- .invite, Accept / Decline (TourneyRespond) and × that only hides the card (the invitation lives until it expires; the
 -- HUD panel's "Show" opens it again).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): both are prompts
 -- (Components/Prompt in UI/Notify's queue, the band under the target): the offer's one line ("Opponent found!", the
--- 3v3 one, then "Waiting for the opponent…") with ✓ (greyed in a fight) and ✕ (declines) and the bar; where the match
--- is played, the opponent or the teams, the unrated warning and the cost of declining wait under 'Więcej ▸'. The
--- tournament's line with ✓ and ✕ (hides it, as before); its "Decline" waits under 'Więcej ▸'.
+-- 3v3 one, then "Waiting for the opponent…") with ✓ (greyed in a fight) and × (declines) and the bar; where the match
+-- is played, the opponent or the teams, the unrated warning and the cost of declining wait under 'Więcej ›'. The
+-- tournament's line with ✓ and × (hides it, as before); its "Decline" waits under 'Więcej ›'.
 -- Review 2026-11-10: the offer goes before the other prompts (`penalty`, Logic/NoticeQueue): a party invitation
 -- answered in silence held the place for its 30 s while the offer's 15 s ran out, and a silent offer costs 5 min out
 -- of the queue. Its details are Small on a phone too (Caption is for capitals only).
@@ -38,13 +38,13 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
 	Respond: (accept: boolean) -> (),
-	-- S130: the tournament invitation (Hidden = closed with ✕, not answered)
+	-- S130: the tournament invitation (Hidden = closed with ×, not answered)
 	Tourney: { Respond: (accept: boolean) -> (), Hidden: Fusion.Value<boolean> }?,
 }
 
 local ArenaOffer = {}
 
-local OFFER_MORE = 132 -- the height of the offer's 'Więcej ▸'
+local OFFER_MORE = 132 -- the height of the offer's 'Więcej ›'
 local TOURNEY_MORE = 56
 
 local live = State.Value({ "arenaLive" })
@@ -72,7 +72,7 @@ local function line(s: Scope, order: number, text: Fusion.UsedAs<string>, color:
 	})
 end
 
--- 'Więcej ▸' of the offer: where it is played, the opponent or both teams, the unrated warning, the cost of declining.
+-- 'Więcej ›' of the offer: where it is played, the opponent or both teams, the unrated warning, the cost of declining.
 local function offerDetails(s: Scope, _phone: boolean): Instance
 	return s:New("Frame")({
 		Name = "Offer",
@@ -244,7 +244,7 @@ function ArenaOffer.watch(scope: Scope, props: Props)
 		local range = invite.range
 		inviteHandle = Prompt.push({
 			class = "arenaOffer",
-			icon = "♛",
+			icon = "👑",
 			seconds = math.max(1, at - Clock.now()),
 			total = Arena.TOURNEY.window.invite,
 			line = function(use: Fusion.Use, left: number): string
@@ -253,7 +253,7 @@ function ArenaOffer.watch(scope: Scope, props: Props)
 			accept = function()
 				tourney.Respond(true)
 			end,
-			-- ✕ only hides it (not a refusal): the HUD panel's "Show" brings it back
+			-- × only hides it (not a refusal): the HUD panel's "Show" brings it back
 			decline = function()
 				tourney.Hidden:set(true)
 			end,

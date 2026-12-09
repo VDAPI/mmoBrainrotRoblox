@@ -142,13 +142,13 @@ end
 local SHAPE_GLYPH: { [string]: string } = {
 	circle = "◯",
 	self = "◉",
-	cone = "◣",
-	line = "▬",
+	cone = "▽",
+	line = "━",
 	target = "◎",
 	none = "",
 }
 
--- "◣ Cone 90° · 10 studs" (empty for skills without an area).
+-- "▽ Cone 90° · 10 studs" (empty for skills without an area).
 function SkillInfo.shapeLine(use: any, skill: SkillData.SkillDef, shownRank: number): string
 	local rank = math.max(1, shownRank)
 	local def, behaviour = effective(use, skill, rank)

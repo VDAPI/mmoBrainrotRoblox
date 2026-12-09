@@ -379,7 +379,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 					end),
 					Text = scope:Computed(function(use): string
 						local def = use(monthDef)
-						return if def then def.icon else "✦"
+						return if def then def.icon else "❖"
 					end),
 					TextScaled = true,
 					FontFace = Theme.Fonts.BodyBold,

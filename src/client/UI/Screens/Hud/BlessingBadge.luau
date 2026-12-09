@@ -1,5 +1,5 @@
 --!strict
--- Own active blessing next to the character name on the HUD portrait (S29, DESIGN §11): a rarity-coloured ✶ with
+-- Own active blessing next to the character name on the HUD portrait (S29, DESIGN §11): a rarity-coloured ★ with
 -- an "mm:ss" countdown, pulsing during the last minute; hover (PC) or long press (touch) shows the effects and
 -- the time left. Built once: the clock only changes texts and the pulse, nothing is rebuilt.
 -- Owner 2026-11-10 (UI plan package A): a stat's name comes from its Data/Stats nameKey, like the character window's;
@@ -127,7 +127,7 @@ function BlessingBadge.new(scope: Scope, layoutOrder: number): Instance
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(20, 24),
 				BackgroundTransparency = 1,
-				Text = "✶",
+				Text = "★",
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = scope:Computed(function(use): number
 					return Theme.TextSize.Body + 4 * use(pulse)

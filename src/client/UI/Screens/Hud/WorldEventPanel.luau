@@ -2,13 +2,13 @@
 -- World event panel (S101, docs/DESIGN-15.md §4): seen by the players on the event's map. The kind and the hunting
 -- ground, the time to the start (warning) or to the end, the progress (S134d: the Invasion's phases with the live
 -- monsters and the kills; then the commander's / champion's HP), the own contribution (counted for the reward or
--- not) and "Guide" (like ➤ of the quest tracker). PC: the right column over the quest tracker; touch: the left column
+-- not) and "Guide" (like → of the quest tracker). PC: the right column over the quest tracker; touch: the left column
 -- under the portrait and the effect icons, below the party frames when in a party (the right column holds the
 -- minimap and the skill buttons). S149b: under the world boss panel when both show. Owner 2026-10-21: the column's
 -- order and places come from UI/HudSlots (Logic/HudStack), round the elements the player moved.
 -- Reads only the narrow branches `worldEvent` and `zone.map`; the clock ticks every 0.5 s like Elite2Timer.
 -- Owner 2026-10-21 ("the invasion covers the map"): the PC place starts under the minimap with the quest tracker
--- (HudDrag.RIGHT_TOP), and the player moves the panel by its "≡" tab and scales it by "◢" (UI/HudDrag, HudLayout
+-- (HudDrag.RIGHT_TOP), and the player moves the panel by its "≡" tab and scales it by "↘" (UI/HudDrag, HudLayout
 -- `worldEvent`); a moved panel leaves the column, so the tracker stays where it is.
 -- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader (the kind's glyph and name, the time left or to
 -- the start); a click folds the panel to that line on the account (Section.state "hudWorldEvent", Data/Folds/Hud: open

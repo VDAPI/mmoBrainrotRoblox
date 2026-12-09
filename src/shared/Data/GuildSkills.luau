@@ -27,10 +27,10 @@ local function costs(multiplier: number): { number }
 end
 
 local SKILLS: { SkillDef } = {
-	{ id = "wisdom", icon = "✧", stat = "expBonus", perLevel = 2, costs = costs(1.2) },
-	{ id = "fortune", icon = "⛀", stat = "goldBonus", perLevel = 3, costs = costs(1) },
+	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, costs = costs(1.2) },
+	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, costs = costs(1) },
 	{ id = "healer", icon = "✚", stat = "potionDiscount", perLevel = 4, costs = costs(0.6) },
-	{ id = "expansion", icon = "⚑", stat = "members", perLevel = 5, costs = costs(0.8) },
+	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8) },
 	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, costs = costs(1.2) },
 } :: any
 

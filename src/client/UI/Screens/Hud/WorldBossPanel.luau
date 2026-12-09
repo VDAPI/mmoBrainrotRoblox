@@ -7,7 +7,7 @@
 -- marker's linger. On any other map from the first warning to the end of the fight (S149c): one line "{boss} in 7:42 ·
 -- {place}", then "{boss} fights, 1:52:31 left · {place}" (Logic/WorldBoss.lineOf) with "Guide"; a tap on the line opens
 -- the world map at the barrow with its card (props.OpenMap).
--- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("♛ boss", its HP or the time, "i" with the
+-- Owner 2026-11-10 (UI plan package A): the header is Hud/PanelHeader ("👑 boss", its HP or the time, "i" with the
 -- place on other maps); a click folds the panel to that line on the account (Section.state "hudWorldBoss", Data/Folds/Hud:
 -- open on PC, folded on a phone; it replaced the fold kept for the session), and the column folds it there too while it
 -- has no room (UI/HudSlots.forced; a click then brings it back first). PC: the right column over the quest
@@ -251,10 +251,10 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		end
 		return math.floor(math.clamp(tonumber(b.hp) or 1, 0, 1) * 100 + 0.5)
 	end)
-	-- the header: "♛ boss" and one value (the HP while it fights, else the time to the start or to its leave); on other
+	-- the header: "👑 boss" and one value (the HP while it fights, else the time to the start or to its leave); on other
 	-- maps the whole line with the place goes behind the "i"
 	local title = scope:Computed(function(use): string
-		return `♛ {use(bossName)}`
+		return `👑 {use(bossName)}`
 	end)
 	local value = scope:Computed(function(use): string
 		local b = use(current)

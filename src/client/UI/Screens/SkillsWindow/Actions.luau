@@ -83,7 +83,7 @@ function Actions.new(ctx: Context.Ctx): Actions
 		end)
 	end
 
-	-- owner 2026-10-21: the short message, its longer text (`<messageKey>.info`) under "More ▸"
+	-- owner 2026-10-21: the short message, its longer text (`<messageKey>.info`) under "More ›"
 	local function confirm(titleKey: string, messageKey: string, args: { [string]: any }?, run: () -> ())
 		local infoKey = `{messageKey}.info`
 		ctx.props.ShowModal({

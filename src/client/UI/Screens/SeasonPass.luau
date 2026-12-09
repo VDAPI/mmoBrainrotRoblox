@@ -79,7 +79,7 @@ local SIDE = 112
 -- phone list
 local ICON = 48
 local PULSE_SPEED = 3 -- rad/s of the glowing frame
-local LURE_GLYPH = "❂"
+local LURE_GLYPH = "◎"
 
 -- "×1,5" in Polish, "×1.5" in English (the catch-up multiplier of Data/Seasons).
 local function mulText(use: Fusion.Use): string

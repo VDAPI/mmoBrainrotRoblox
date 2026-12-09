@@ -1081,7 +1081,8 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			-- the portrait frame
 			PortraitFrame(scope, {
 				Name = "FramePreview",
-				Position = UDim2.fromOffset(10, 10),
+				-- the thickest frame's glow stays inside the preview (owner 2026-12-09: rings were cut)
+				Position = UDim2.fromOffset(CosmeticRules.frameReach(120), CosmeticRules.frameReach(120)),
 				Size = 120,
 				FrameId = scope:Computed(function(use): string?
 					local def = shownOf(use, "frame")

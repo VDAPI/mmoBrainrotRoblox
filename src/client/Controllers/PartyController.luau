@@ -9,7 +9,7 @@
 -- player a one-time hint explains this (character.playerMenuHint).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the invitation is
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
--- to a party (N s)" with ✓, ✕ and the bar of the time left, no longer a box over the middle of the screen. A newer
+-- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
 -- invitation takes the older one's place.
 
 local Players = game:GetService("Players")
@@ -66,14 +66,14 @@ local function respond(accept: boolean)
 	task.spawn(invoke, "PartyRespond", accept)
 end
 
--- The invitation: one line with ✓ and ✕ and the bar of the time left, until answered or its time runs out.
+-- The invitation: one line with ✓ and × and the bar of the time left, until answered or its time runs out.
 local function showInvite(fromName: string, seconds: number)
 	if invite then
 		invite.close() -- the server answers the newest invitation only (PartyRespond names no inviter)
 	end
 	invite = Prompt.push({
 		class = "partyInvite",
-		icon = "⚑",
+		icon = "🚩",
 		seconds = seconds,
 		line = function(use: Fusion.Use, left: number): string
 			return Text.get(use, "party.invited", { name = fromName, seconds = left })
@@ -267,13 +267,11 @@ function PartyController.Init(registry)
 		titleKey = "window.party.title",
 		size = Vector2.new(660, 620), -- S134f: room for the tab strip (was 640 x 560)
 		hotkey = Enum.KeyCode.P,
-		-- S134f: the finder tab guides to a listing; "Recent fights" opens the fight log
+		-- S134f: the finder tab guides to a listing; owner 2026-12-09: "Recent fights" is a tab of this window
 		build = function(s)
+			local log = Registry.Get("FightLogController")
 			return PartyWindow(s, {
-				OpenFightLog = function()
-					local log = Registry.Get("FightLogController")
-					log.Open(1)
-				end,
+				FightLog = { Recent = log.Recent, Selected = log.Selected },
 				Guide = function(place: any, labelKey: string)
 					local nav = Registry.Get("NavController")
 					nav.Guide({ map = place.map, x = place.x, z = place.z, labelKey = labelKey })

@@ -1,7 +1,7 @@
 --!strict
 -- UI plan phase 4 (`wyglad/UI-PLAN.md` §5 "Nowy gracz", DESIGN §23): the HUD grows with the tutorial. A new character
 -- first sees what the fight needs: the portrait, the skill and potion bars, the minimap, the story quests in the
--- tracker, the chat and the ☰ (the settings and the language are there). Owner 2026-11-10: the window hubs are gone,
+-- tracker, the chat and the ≡ (the settings and the language are there). Owner 2026-11-10: the window hubs are gone,
 -- so the reveal goes by the bar's own buttons (Logic/HudMenu.BAR), each with the stage its hub had: the backpack and
 -- the skills (the Character hub) with the tutorial's "backpack" step (its hint points at the backpack), the world map,
 -- the quests and the Dragon Shop, and the tracker's other groups, when the tutorial ends or is skipped. Nothing becomes

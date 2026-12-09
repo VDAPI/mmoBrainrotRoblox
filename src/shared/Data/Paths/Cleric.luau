@@ -84,7 +84,7 @@ local healer: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S145: Renew is the light pool's S2; Solace takes its one rank (+2 % healing)
-			node(H, "solace", "passive", 1, "❧", {
+			node(H, "solace", "passive", 1, "☘", {
 				values = { solace = 2 },
 				passive = { hooks = { healBonus = "solace" } },
 			}),
@@ -104,7 +104,7 @@ local healer: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(H, "vigil", "modify", 3, "❦", {
+			node(H, "vigil", "modify", 3, "☘", {
 				values = { vigil = { 1, 3 } },
 				modify = { skill = "renew", bp = { add = { duration = ref("vigil") } } },
 			}),
@@ -116,13 +116,13 @@ local healer: Types.PathDef = {
 		row(false, {
 			-- S145: Sanctuary is the light pool's A2; Prayer is the Healer's row 4 skill (was Fortune's row 7)
 			skill(H, "prayer"),
-			node(H, "radiantCircle", "modify", 3, "◌", {
+			node(H, "radiantCircle", "modify", 3, "○", {
 				values = { radiantCircle = { 1, 3 } },
 				modify = { skill = "circleOfLight", bp = { values = { healHp = ref("radiantCircle") } } },
 			}),
 		}),
 		row(false, {
-			node(H, "shatter", "modify", 3, "✧", {
+			node(H, "shatter", "modify", 3, "☆", {
 				values = { shatter = { 15, 45 } },
 				modify = {
 					skill = "shieldOfFaith",
@@ -135,7 +135,7 @@ local healer: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(H, "bulwark", "modify", 3, "⛨", {
+			node(H, "bulwark", "modify", 3, "🛡", {
 				values = { bulwark = { 2, 6 }, bulwarkTime = { 1, 3 } },
 				modify = {
 					skill = "shieldOfFaith",
@@ -153,7 +153,7 @@ local healer: Types.PathDef = {
 				values = { halo = 2 },
 				modify = { skill = "circleOfLight", bp = { add = { radius = ref("halo") } } },
 			}),
-			node(H, "salvation", "modify", 3, "✪", {
+			node(H, "salvation", "modify", 3, "★", {
 				values = { salvation = { 0.92, 0.75 } },
 				modify = { skill = "divineIntervention", bp = { mul = { cooldown = ref("salvation") } } },
 			}),
@@ -161,17 +161,17 @@ local healer: Types.PathDef = {
 		-- S145: Guardian Angel is the light pool's U; the capstone is Divine Intervention (was row 7)
 		row(false, { skill(H, "divineIntervention") }),
 		row(true, {
-			node(H, "haste", "modify", 3, "⇉", {
+			node(H, "haste", "modify", 3, "⇒", {
 				values = { haste = { 0.9, 0.7 } },
 				modify = { skill = "heal", bp = { mul = { cooldown = ref("haste") } } },
 			}),
-			node(H, "wide", "modify", 3, "❂", {
+			node(H, "wide", "modify", 3, "◎", {
 				values = { wide = { 2, 6 } },
 				modify = { skill = "sanctuary", bp = { add = { radius = ref("wide") } } },
 			}),
 		}),
 		row(false, {
-			node(H, "hope", "passive", 3, "✦", {
+			node(H, "hope", "passive", 3, "❖", {
 				values = { hope = { 2, 6 } },
 				passive = { hooks = { allyHealBonus = "hope" } },
 			}),
@@ -181,7 +181,7 @@ local healer: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(H, "choir", "modify", 2, "♫", {
+			node(H, "choir", "modify", 2, "♬", {
 				values = { choir = { 2, 4 }, choirHeal = { 10, 20 } },
 				modify = {
 					skill = "guardianAngel",
@@ -228,7 +228,7 @@ local fortune: Types.PathDef = {
 					bp = { values = { misfortune = ref("evilEye") }, effect = misfortune() },
 				},
 			}),
-			node(F, "smile", "passive", 3, "✦", {
+			node(F, "smile", "passive", 3, "❖", {
 				values = { smileCrit = { 1, 3 }, smileDodge = { 1, 3 } },
 				passive = { flat = { critChance = "smileCrit", dodge = "smileDodge" } },
 			}),
@@ -245,7 +245,7 @@ local fortune: Types.PathDef = {
 		}),
 		row(false, {
 			skill(F, "fortuneDice"),
-			node(F, "luckyHand", "luck", 3, "✧", {
+			node(F, "luckyHand", "luck", 3, "☆", {
 				weapon = RELIC, -- S138: the Fortune's luck past row 2 needs the relic (on the node, DESIGN-18 §7)
 				values = { luckyHand = { 10, 30 } },
 				luck = { monsterItem = "luckyHand" },
@@ -257,18 +257,18 @@ local fortune: Types.PathDef = {
 				values = { generousLoot = { 12, 35 } },
 				luck = { bossUpgrade = "generousLoot" },
 			}),
-			node(F, "grace", "luck", 3, "✺", {
+			node(F, "grace", "luck", 3, "✽", {
 				weapon = RELIC, -- S138: the Fortune's luck past row 2 needs the relic (on the node, DESIGN-18 §7)
 				values = { fortuneGrace = { 2, 7 } },
 				luck = { bossLegendary = "fortuneGrace" },
 			}),
 		}),
 		row(true, {
-			node(F, "loadedDice", "modify", 3, "⚄", {
+			node(F, "loadedDice", "modify", 3, "🎲", {
 				values = { loadedDice = { 10, 30 } },
 				modify = { skill = "fortuneDice", bp = { values = { boost = ref("loadedDice") } } },
 			}),
-			node(F, "quickDice", "modify", 3, "↺", {
+			node(F, "quickDice", "modify", 3, "⇄", {
 				values = { quickDice = { 0.92, 0.75 } },
 				modify = { skill = "fortuneDice", bp = { mul = { cooldown = ref("quickDice") } } },
 			}),
@@ -300,18 +300,18 @@ local fortune: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(F, "gift", "luck", 3, "✹", {
+			node(F, "gift", "luck", 3, "✽", {
 				weapon = RELIC, -- S138: the Fortune's luck past row 2 needs the relic (on the node, DESIGN-18 §7)
 				values = { gift = { 5, 15 } },
 				luck = { bossExtra = "gift" },
 			}),
-			node(F, "favored", "passive", 3, "⛨", {
+			node(F, "favored", "passive", 3, "🛡", {
 				values = { favored = { 2, 6 }, favoredArmor = { 3, 9 } },
 				passive = { pct = { maxHp = "favored", armor = "favoredArmor" } },
 			}),
 		}),
 		row(false, {
-			node(F, "eternalWheel", "modify", 2, "✺", {
+			node(F, "eternalWheel", "modify", 2, "✽", {
 				values = { eternalWheel = { 2, 4 }, eternalWheelCd = { 0.89, 0.78 } },
 				modify = {
 					skill = "wheelOfFortune",
@@ -353,7 +353,7 @@ local inquisitor: Types.PathDef = {
 				values = { vow = 1 },
 				passive = { hooks = { holyDamage = "vow" } },
 			}),
-			node(I, "zeal", "passive", 3, "✦", {
+			node(I, "zeal", "passive", 3, "❖", {
 				values = { zeal = { 3, 7 } }, -- S91: { 4, 10 } -> { 3, 7 } (Cleric group at 20 with the node >= 30 % HP, S32)
 				passive = { pct = { magAtk = "zeal" } },
 			}),
@@ -386,7 +386,7 @@ local inquisitor: Types.PathDef = {
 				values = { conviction = 0.5 },
 				passive = { flat = { critChance = "conviction" } },
 			}),
-			node(I, "ember", "passive", 3, "✹", {
+			node(I, "ember", "passive", 3, "✽", {
 				values = { ember = { 2, 6 } },
 				passive = { flat = { critChance = "ember" } },
 			}),
@@ -409,7 +409,7 @@ local inquisitor: Types.PathDef = {
 				values = { holyWrath = { 100 / 3, 100 } },
 				passive = { hooks = { holyHealAll = "holyWrath" } },
 			}),
-			node(I, "fervor", "passive", 3, "⇶", {
+			node(I, "fervor", "passive", 3, "»", {
 				values = { fervor = { 0.3, 1 } },
 				passive = { hooks = { zealCdr = "fervor" } },
 			}),
@@ -420,7 +420,7 @@ local inquisitor: Types.PathDef = {
 				values = { enduring = 1 },
 				modify = { skill = "auraOfEndurance", bp = { values = { hp = ref("enduring") } } },
 			}),
-			node(I, "faithArmor", "passive", 3, "⛨", {
+			node(I, "faithArmor", "passive", 3, "🛡", {
 				values = { faithArmor = { 5, 15 } },
 				passive = { pct = { armor = "faithArmor", mres = "faithArmor" } },
 			}),
@@ -429,7 +429,7 @@ local inquisitor: Types.PathDef = {
 		-- skill in the Inquisitor's row 8): the burn of a brand skill's main hit lands on the nearest other enemy within
 		-- FAITH.brandRadius for brandJump % (Logic/Faith.brandShare; Types/Offense, the model), holy damage +brandHoly %
 		row(false, {
-			node(I, "wanderingBrand", "keystone", 1, "✺", {
+			node(I, "wanderingBrand", "keystone", 1, "✽", {
 				values = { brandJump = 60, brandHoly = 5 },
 				passive = { hooks = { brandJump = "brandJump", holyDamage = "brandHoly" } },
 			}),
@@ -445,11 +445,11 @@ local inquisitor: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(I, "truth", "modify", 3, "✹", {
+			node(I, "truth", "modify", 3, "✽", {
 				values = { truth = { 5, 15 } },
 				modify = { skill = "brandOfLight", bp = { values = { dot = ref("truth") } } },
 			}),
-			node(I, "retribution", "passive", 3, "⤺", {
+			node(I, "retribution", "passive", 3, "⇐", {
 				values = { retribution = { 4, 12 } },
 				passive = { hooks = { riposte = "retribution" } },
 			}),

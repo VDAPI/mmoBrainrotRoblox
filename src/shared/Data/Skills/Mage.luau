@@ -43,7 +43,7 @@ return Build.class("Mage", "mana", "magic", {
 			-- 10B: two bolts at 109 % each (18 % more in total; S142: -104 -> -75 with the x0.72)
 			{ a = { splash = { radius = 4, pct = 13 } }, b = { add = { hits = 1 }, values = { dmg = -75 } } } -- S147: 10A 12 -> 13 (R4)
 		),
-		glyph = "✦",
+		glyph = "❖",
 		vfx = "arcaneBolt",
 	},
 	{
@@ -141,7 +141,7 @@ return Build.class("Mage", "mana", "magic", {
 			a = { mul = { cooldown = 0.6 } },
 			b = { trap = { radius = 6, duration = 3, slow = 40 } },
 		}),
-		glyph = "✧",
+		glyph = "☆",
 	},
 	-- S141: the ice pool's K1 (unlock 18 -> 6, freeze 1-2 s); bosses get Deep Chill instead (Logic/Chill)
 	{
@@ -261,7 +261,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { values = { ember = 15 } }, b = { values = { shieldHp = 3 } } },
 			{ a = { add = { effectDuration = 4, duration = 4 } }, b = { mul = { cooldown = 0.75 } } }
 		),
-		glyph = "🜂",
+		glyph = "🔥",
 	},
 	-- Pyroblast: a long cast, a heavy bolt and two burn stacks.
 	{
@@ -283,7 +283,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 12 } }, b = { values = { dmg = 45 } } },
 			{ a = { add = { burnStacks = 1 } }, b = { values = { dmg = 80 } } }
 		),
-		glyph = "✹",
+		glyph = "✽",
 	},
 	-- Kindling: the caster's burns stack up to 1 + extraStacks; every own stack on a target: +perStack % fire damage
 	-- there.
@@ -318,7 +318,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { add = { radius = 2 } }, b = { values = { detonate = 14 } } },
 			{ a = { values = { stun = 0.5 } }, b = { mul = { cooldown = 0.8 } } }
 		),
-		glyph = "✺",
+		glyph = "✽",
 	},
 	-- Immolate: the finisher; +vsBurning % per own burn stack on the target (Logic/Burn.vsBurning).
 	{
@@ -352,7 +352,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { blast = { 150, 300 }, rest = 180, invuln = 2 },
 		passive = { hooks = { phoenixHeart = "blast", phoenixRest = "rest", phoenixInvuln = "invuln" } },
-		glyph = "🜃",
+		glyph = "⛰",
 	},
 	-- Rain of Meteors (id meteorStorm, was Wrath of Elements): S140 the fire pool's capstone (U), fire, one burn stack
 	-- per impact.
@@ -379,7 +379,7 @@ return Build.class("Mage", "mana", "magic", {
 			-- S94 (H4): 10A -5 studs (was +4: a wider storm spread the impacts, R4 -0.04; -5 gives 0.21 at 84-100)
 			{ a = { add = { radius = -5 } }, b = { values = { dmg = 24 } } } -- S147: 10B 4.4 -> 24 (R4)
 		),
-		glyph = "✺",
+		glyph = "✽",
 	},
 	-- S80 (ROZWOJ 12.4): Destroyer. Elemental Vortex follows the mage (circleSelf re-centres every wave) and does not
 	-- block other spells; the weapon's element adds its effect.
@@ -403,7 +403,7 @@ return Build.class("Mage", "mana", "magic", {
 				selfEffect = { kind = "damageReduction", duration = 6, value = 20, target = "self", category = "own" },
 			},
 		}),
-		glyph = "❋",
+		glyph = "✽",
 	},
 	-- Cataclysm (capstone): pulls the whole circle to the point first (bosses immune), then 5 waves.
 	{
@@ -426,7 +426,7 @@ return Build.class("Mage", "mana", "magic", {
 			a = { lingering = { pct = 34, duration = 4, kind = "element" } },
 			b = { echo = { delay = 0.8, pct = 136 } },
 		}),
-		glyph = "✵",
+		glyph = "✽",
 	},
 	-- S140: the Mage's common skills (C1 Blink above): Mana Shield, Evocation and Focus were path skills.
 	{
@@ -524,7 +524,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { values = { growth = 4.37 } }, b = { channelMove = 50 } },
 			{ a = { values = { dmg = 32 } }, b = { splash = { radius = 4, pct = 10 } } }
 		),
-		glyph = "≋",
+		glyph = "≈",
 	},
 	-- S141 (DESIGN-18 §6.1): the rest of the ice pool (Logic/Chill). Starting numbers: model C of S141 (docs/SESJE.md).
 	-- Hailstorm: three waves of hail on a circle, each wave slows (waveEffects).
@@ -572,7 +572,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { values = { barrier = 15 } }, b = { values = { shieldHp = 3 } } },
 			{ a = { add = { effectDuration = 4, duration = 4 } }, b = { mul = { cooldown = 0.75 } } }
 		),
-		glyph = "⛉",
+		glyph = "🛡",
 	},
 	-- Glacial Spike: a long cast, a heavy spike, x (1 + vsFrozen %) on a frozen target, x (1 + vsDeepChill %) on a boss
 	-- with the caster's Deep Chill (Logic/Chill.vsFrozen).
@@ -594,7 +594,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 9 } }, b = { values = { dmg = 45 } } },
 			{ a = { effect = { kind = "freeze", duration = 1.5 } }, b = { values = { dmg = 75 } } }
 		),
-		glyph = "⟁",
+		glyph = "△",
 	},
 	-- Winter's Grip: the chill counter (Logic/Chill.chillToFreeze): CHILL.threshold main ice hits on a slowed enemy freeze
 	-- it for `freeze` s; bosses get Deep Chill (+deepChill %, at least CHILL.deepPct).
@@ -607,7 +607,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { freeze = { 1.5, 2.5 }, deepChill = { 10, 18 } },
 		passive = { hooks = { chillFreeze = "freeze", deepChill = "deepChill" } },
-		glyph = "❆",
+		glyph = "❄",
 	},
 	-- Frozen Orb: a slow orb flies `travel` studs from the caster; every wave hurts and slows a bit more (a slow of up
 	-- to five stacks).
@@ -658,7 +658,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { add = { effectDuration = 1 } }, b = { values = { dmg = 15 } } }, -- S147: 5B 13 -> 15 (R4)
 			{ a = { mul = { cooldown = 0.85 } }, b = { values = { dmg = 36 } } } -- S147: 10B 30 -> 36 (R4)
 		),
-		glyph = "✻",
+		glyph = "✽",
 	},
 	-- Shatter: the finisher; ends the target's freeze for x (1 + shatter %), on a boss spends the caster's Deep Chill for
 	-- x (1 + shatterDeep %) (Logic/Chill.shatterMul).
@@ -679,7 +679,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { splash = { radius = 5, pct = 12 } }, b = { values = { shatter = 30 } } },
 			{ a = { effect = { kind = "freeze", duration = 1 } }, b = { values = { dmg = 85 } } } -- S147: 10B 55 -> 85 (R4)
 		),
-		glyph = "✶",
+		glyph = "★",
 	},
 	-- Ice Blood: less damage from slowed or frozen attackers (own damage reduction, CombatService).
 	{
@@ -691,7 +691,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { blood = { 4, 12 } },
 		passive = { hooks = { iceBlood = "blood" } },
-		glyph = "♆",
+		glyph = "💧",
 	},
 	-- Blizzard: the ice pool's capstone; a big circle of waves, the slow grows every wave, from wave freezeWave every
 	-- enemy inside freezes once (bosses: Deep Chill).
@@ -742,7 +742,7 @@ return Build.class("Mage", "mana", "magic", {
 			-- 10B: two bolts (like Fire Bolt's)
 			{ a = { splash = { radius = 4, pct = 13 } }, b = { add = { hits = 1 }, values = { dmg = -114 } } }
 		),
-		glyph = "ϟ",
+		glyph = "⚡",
 	},
 	-- Static Shock: one target, a short paralysis (stun; bosses immune, players x0.5).
 	{
@@ -763,7 +763,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { add = { effectDuration = 0.4 } }, b = { values = { dmg = 16 } } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { values = { dmg = 38 } } }
 		),
-		glyph = "↯",
+		glyph = "⚡",
 	},
 	-- Storm Armor: a small own damage reduction; while it lasts a monster striking in melee is struck back (CombatService).
 	{
@@ -787,7 +787,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { values = { storm = 20 } }, b = { values = { reduce = 3 } } },
 			{ a = { add = { effectDuration = 4, duration = 4 } }, b = { mul = { cooldown = 0.75 } } }
 		),
-		glyph = "⛨",
+		glyph = "🛡",
 	},
 	-- Thunder Strike: the bolt falls `delay` s after the cast; the Mage's heaviest S2.
 	{
@@ -820,7 +820,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { crit = { 3, 8 }, critDmg = { 10, 30 } },
 		passive = { hooks = { overchargeCrit = "crit", overchargeDmg = "critDmg" } },
-		glyph = "✷",
+		glyph = "✽",
 	},
 	-- Ball Lightning: a slow ball flies `travel` studs, every wave shocks around it; the last wave knocks back and stuns.
 	{
@@ -868,7 +868,7 @@ return Build.class("Mage", "mana", "magic", {
 			{ a = { add = { width = 2 } }, b = { values = { dmg = 30 } } }, -- S147: 5B 22 -> 30 (R4)
 			{ a = { mul = { cooldown = 0.8 } }, b = { values = { dmg = 65 } } } -- S147: 10B 50 -> 65 (R4)
 		),
-		glyph = "➶",
+		glyph = "↗",
 	},
 	-- Conductor: a single-target lightning spell's main hit jumps to a second enemy for conduct % (Logic/Shock).
 	{
@@ -880,7 +880,7 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { conduct = { 20, 40 } },
 		passive = { hooks = { conduct = "conduct" } },
-		glyph = "⌁",
+		glyph = "⚡",
 	},
 	-- Tempest: the lightning pool's capstone; bolts strike random enemies in a big circle (randomTarget).
 	{
@@ -952,6 +952,6 @@ return Build.class("Mage", "mana", "magic", {
 		type = "passive",
 		values = { magAtk = { 1, 6 } },
 		passive = { pct = { magAtk = "magAtk" } },
-		glyph = "✷",
+		glyph = "✽",
 	},
 })

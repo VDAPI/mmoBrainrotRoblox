@@ -6,7 +6,7 @@
 -- on a touch. Only its buttons take input: the tile and the outline let clicks through to the game. The controller
 -- (TutorialController) places it next to the element (UI/HudAnchors) and sets what it shows.
 -- Final UI review 2026-11-10 (a phone's skip row stood under the left thumb, and a thumb reaching for the stick skipped
--- the tutorial): on a phone in landscape (`Compact`) the skip is a 44 px "✕" in the caption row's corner, which turns
+-- the tutorial): on a phone in landscape (`Compact`) the skip is a 44 px "×" in the caption row's corner, which turns
 -- that row into "Are you sure?" and "Skip"; the text is Small, so the tile stays low enough for the left column
 -- (Logic/TutorialTile.column).
 
@@ -60,7 +60,7 @@ local function TutorialHint(scope: Scope, props: Props): Api
 	local compact = scope:Computed(function(use): boolean
 		return props.Compact ~= nil and use(props.Compact) == true
 	end)
-	-- a phone's skip: "✕", then "Are you sure?" and "Skip" in the caption row
+	-- a phone's skip: "×", then "Are you sure?" and "Skip" in the caption row
 	local compactSkip = scope:Computed(function(use): boolean
 		return use(compact) and not use(finale)
 	end)
@@ -144,7 +144,7 @@ local function TutorialHint(scope: Scope, props: Props): Api
 							scope:New("TextLabel")({
 								Name = "Caption",
 								Size = scope:Computed(function(use): UDim2
-									-- a phone: room for the "✕" in the corner (no key plaque on touch)
+									-- a phone: room for the "×" in the corner (no key plaque on touch)
 									return if use(compact)
 										then UDim2.new(1, -(Theme.Size.MinTouch - PAD + Theme.Padding.Small), 1, 0)
 										else UDim2.new(1, -110, 1, 0)
@@ -204,7 +204,7 @@ local function TutorialHint(scope: Scope, props: Props): Api
 								Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 								Variant = "ghost",
 								Surface = "iron",
-								Text = "✕",
+								Text = "×",
 								Visible = scope:Computed(function(use): boolean
 									return use(compactSkip) and not use(confirming)
 								end),

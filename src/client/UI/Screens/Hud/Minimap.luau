@@ -97,7 +97,7 @@ local ICONS: { [string]: { glyph: string, color: string } } = {
 	node = { glyph = "•", color = MAP.node },
 	spawn = { glyph = "", color = MAP.spawn },
 	lair = { glyph = "☠", color = MAP.lair }, -- S134i: an Elite II hideout (a fixed marker, like a cave)
-	worldBoss = { glyph = "♛", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
+	worldBoss = { glyph = "👑", color = MAP.worldBoss }, -- S149b: the world boss's barrow (fixed) and the live boss
 }
 
 local PLAYER_ART = UiArt.mapIcon("player")
@@ -240,7 +240,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	navArrow.Visible = false
 	local markPool: { TextLabel } = {}
 	for i = 1, MAX_MARKS do
-		markPool[i] = glyph(dynamic, "⚑", MAP.flag, Vector2.zero, MARKER, 6)
+		markPool[i] = glyph(dynamic, "🚩", MAP.flag, Vector2.zero, MARKER, 6)
 		markPool[i].Visible = false
 		onPlate(markPool[i], Theme.tint(MAP.flag))
 		UiArtState.decorate(markPool[i], nil, { size = SYMBOL_ART })
@@ -679,7 +679,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						usedMarks += 1
 						local label = markPool[usedMarks]
 						local icon = MapMarks.get(mark.icon)
-						label.Text = if icon then icon.glyph else "⚑"
+						label.Text = if icon then icon.glyph else "🚩"
 						label.TextColor3 = if icon then Theme.tint(icon.color) else Theme.Brass.Bright
 						UiArtState.retarget(label, if icon then UiArt.mark(icon.id) else nil, label.TextColor3)
 						ringOf(label, label.TextColor3)

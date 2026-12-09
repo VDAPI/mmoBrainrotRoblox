@@ -142,7 +142,7 @@ return Build.class("Cleric", "mana", "magic", {
 			},
 			b = { healZone = { duration = 4, pct = 6 } },
 		}),
-		glyph = "◌",
+		glyph = "○",
 	},
 	{
 		id = "shieldOfFaith",
@@ -213,7 +213,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { duration = 4 } }, b = { secondTarget = 50 } },
 			{ a = { cleanse = true }, b = { values = { healHp = 6 } } }
 		),
-		glyph = "❦",
+		glyph = "☘",
 	},
 	{
 		id = "sanctuary",
@@ -241,7 +241,7 @@ return Build.class("Cleric", "mana", "magic", {
 				},
 			},
 		}),
-		glyph = "❂",
+		glyph = "◎",
 	},
 	{
 		id = "divineIntervention",
@@ -268,7 +268,7 @@ return Build.class("Cleric", "mana", "magic", {
 				},
 			},
 		}),
-		glyph = "✪",
+		glyph = "★",
 	},
 	{
 		id = "guardianAngel",
@@ -306,7 +306,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { hp = 20 } }, b = { mul = { cooldown = 0.7 } } },
 			{ a = { allyEffect = { kind = "invuln", duration = 3, target = "allies" } }, b = { values = { hp = 25 } } }
 		),
-		glyph = "✷",
+		glyph = "✽",
 	},
 	{
 		id = "fortuneDice",
@@ -325,7 +325,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { crit = 1, haste = 2, regen = 0.2 } }, b = { add = { radius = 10 } } },
 			{ a = { values = { crit = 2, haste = 3, regen = 0.4 } }, b = { rollDouble = 30 } }
 		),
-		glyph = "⚄",
+		glyph = "🎲",
 	},
 	{
 		id = "prayer",
@@ -364,7 +364,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { effectDuration = 2 } }, b = { add = { radius = 10 } } },
 			{ a = { mul = { cooldown = 0.85 } }, b = { values = { boost = 50 } } }
 		),
-		glyph = "✺",
+		glyph = "✽",
 	},
 	-- The old Inquisitor skills (ROZWOJ 9.5) -----------------------------------------------------------------------
 	{
@@ -383,7 +383,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { overhealShield = true }, b = { burst = { radius = 6, pct = 60 } } },
 			{ a = { secondTarget = 50 }, b = { mul = { cooldown = 0.85 } } }
 		),
-		glyph = "✧",
+		glyph = "☆",
 	},
 	{
 		id = "brandOfLight",
@@ -404,7 +404,7 @@ return Build.class("Cleric", "mana", "magic", {
 			a = { lifesteal = 20 },
 			b = { effect = { kind = "vulnerability", duration = 8, value = 8, category = "enemyWeak" } },
 		}),
-		glyph = "✹",
+		glyph = "✽",
 	},
 	{
 		id = "auraOfEndurance",
@@ -511,7 +511,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { rayHeal = 10 } }, b = { values = { dmg = 30 } } },
 			{ a = { values = { dmg = 60 } }, b = { splash = { radius = 5, pct = 40 } } }
 		),
-		glyph = "✦",
+		glyph = "❖",
 	},
 	{
 		-- K1: a cone of blinding light; the enemies miss their regular attacks for 3 s (misfortune, enemyMiss)
@@ -533,7 +533,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { effectDuration = 1 } }, b = { values = { dmg = 14 } } },
 			{ a = { mul = { cooldown = 0.8 } }, b = { add = { angle = 60 } } }
 		),
-		glyph = "☼",
+		glyph = "☀",
 	},
 	{
 		-- P1: more healing, critical heals (healCrit, % of the crit chance) and more on a target below LOW_HP_HEAL %
@@ -547,7 +547,7 @@ return Build.class("Cleric", "mana", "magic", {
 		-- S146: rank 5 heal 12 -> 10 (T-SK5 at 95-100 <= 0.35; rank 1 at 20 kept)
 		values = { heal = { 7, 10 }, healCrit = { 20, 60 }, lowHeal = { 10, 30 } },
 		passive = { hooks = { healBonus = "heal", healCrit = "healCrit", lowHpHealBonus = "lowHeal" } },
-		glyph = "❀",
+		glyph = "🌿",
 	},
 	{
 		-- S3: a long prayer (castTime) and the biggest single heal of the class
@@ -567,7 +567,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { healHp = 4 } }, b = { add = { castTime = -0.4 } } },
 			{ a = { secondTarget = 50 }, b = { values = { healHp = 8 } } }
 		),
-		glyph = "✵",
+		glyph = "✽",
 	},
 	{
 		-- P2: every heal of a heal skill leaves a ward of `ward` % of the HP it restored (Logic/Faith.ward)
@@ -682,7 +682,7 @@ return Build.class("Cleric", "mana", "magic", {
 		-- S146: 0.3-0.8 -> 0.1-0.2 (R9 of the hammer pool at 100 <= 0.93 x "Furia" once the Inquisitor buys Zeal)
 		values = { zeal = { 0.1, 0.2 } },
 		passive = { hooks = { zeal = "zeal" } },
-		glyph = "⇈",
+		glyph = "↑",
 	},
 	-- 2026-12-07 (owner: too many skill points): the common passives C5-C8 (Data/SkillPools COMMON_LADDER), 10 ranks
 	-- each; C5 / C6 comfort (out-of-combat regeneration, gold or potions), C7 / C8 power for the points left over.

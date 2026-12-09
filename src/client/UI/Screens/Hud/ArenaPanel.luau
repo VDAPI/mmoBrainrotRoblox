@@ -1,6 +1,6 @@
 --!strict
 -- The arena on the HUD (S126, DESIGN-17 §6), from `arenaLive`:
---   * in the queue (no match): a small pill "1v1 queue · 0:42 · 3 waiting" with ✕ to leave (44 px on a phone); owner
+--   * in the queue (no match): a small pill "1v1 queue · 0:42 · 3 waiting" with × to leave (44 px on a phone); owner
 --     2026-10-21: the first of the HUD column (UI/HudSlots), it stood over the PvP toggle and the skill arc;
 --   * in a match: a panel at the top centre with the names of the sides and the round score, "Round 2 / 3", the time
 --     of the round (server clock), the match potions left and the phase. The countdown and the round results come as
@@ -106,7 +106,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 		return use(queue) ~= nil
 	end)
 	-- package A review (owner 2026-11-10): on a phone a line of the stack, PhoneHud.PANEL_WIDTH wide, beside the
-	-- stack's '+N' chip (at 280 it met the chip and the stack's edge, and its ✕ went out of reach behind '+N')
+	-- stack's '+N' chip (at 280 it met the chip and the stack's edge, and its × went out of reach behind '+N')
 	local pillWidth = scope:Computed(function(use): number
 		return if use(PhoneLayout.Compact) then PhoneHud.PANEL_WIDTH else PILL_WIDTH
 	end)
@@ -157,7 +157,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 				Position = UDim2.new(1, -2, 0.5, 0),
 				Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
 				BackgroundTransparency = 1,
-				Text = "✕",
+				Text = "×",
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.TextMuted,

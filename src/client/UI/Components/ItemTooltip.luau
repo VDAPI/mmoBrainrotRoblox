@@ -18,7 +18,7 @@
 -- then pointing at a line opens its details next to it.
 -- 2026-10-21 (owner: descriptions too long): the tooltip opens compact (TooltipModel view "compact": name, head, rarity,
 -- main value, the first stat rows, trait and effects in one line each, a price only where it matters). Holding the
--- details key shows the full tooltip (and pins it, as above); on touch the "More ▸" / "Less ▾" row switches, and every
+-- details key shows the full tooltip (and pins it, as above); on touch the "More ›" / "Less ▼" row switches, and every
 -- new item starts compact again.
 -- Owner 2026-11-10 ("things covering each other"), UI package C: the tooltip stands where Logic/Popover puts it, from
 -- its measured height. PC: 20 right of and 20 under the cursor (Popover.ITEM), left of it at the right edge, rising at
@@ -31,8 +31,8 @@
 -- details panel stands where Popover.place puts it in the same safe area (it was kept in the whole viewport, under the
 -- top bar and the home indicator), and its touch "×" is a 44-px target.
 -- Review 2026-11-11: the panel is never taller than its room (Popover.awayRoom on touch: under the title bar, over the
--- action strip; the safe area on PC): its lines scroll and on touch "Więcej ▸" / "Mniej ▾" stays pinned under them
--- (the full view of a mythic item ran 100-400 px off a phone's bottom with "Mniej ▾"). Scrolling the lines closes an
+-- action strip; the safe area on PC): its lines scroll and on touch "Więcej ›" / "Mniej ▼" stays pinned under them
+-- (the full view of a mythic item ran 100-400 px off a phone's bottom with "Mniej ▼"). Scrolling the lines closes an
 -- open details panel, which stands at its row's place; a new item or view starts at the top.
 
 local Players = game:GetService("Players")
@@ -154,7 +154,7 @@ local shownCtx = moduleScope:Value(nil :: TooltipModel.Ctx?)
 local merchantOpen = moduleScope:Value(false)
 local GAP = 8
 local GROUP_GAP = 4 -- S134g: the thin space between two stat groups (role "gap")
--- The panel's padding (10 over and under its lines) and its list's gap (3): with the pinned "More ▸" / "Less ▾" row
+-- The panel's padding (10 over and under its lines) and its list's gap (3): with the pinned "More ›" / "Less ▼" row
 -- (touch) what stays around the scrolling lines.
 local PADDING_Y = 2 * 10
 local LIST_GAP = 3
@@ -182,7 +182,7 @@ type OpenDetail = {
 }
 local detail = moduleScope:Value(nil :: OpenDetail?)
 local pinned = moduleScope:Value(false)
--- 2026-10-21: the full view: the details key held (PC) or "More ▸" tapped (touch; back to compact for a new item).
+-- 2026-10-21: the full view: the details key held (PC) or "More ›" tapped (touch; back to compact for a new item).
 local detailsHeld = moduleScope:Value(false)
 local touchFull = moduleScope:Value(false)
 local fullView = moduleScope:Computed(function(use): boolean
@@ -420,7 +420,7 @@ local function detailRow(
 	return button :: GuiObject
 end
 
--- "More ▸" / "Less ▾" on touch: a row that switches the view (PC: the same line is a plain hint). Pinned under the
+-- "More ›" / "Less ▼" on touch: a row that switches the view (PC: the same line is a plain hint). Pinned under the
 -- scrolling lines (TOGGLE_ORDER in the panel), so it stays on the screen.
 local function viewToggle(s: Scope, order: number, text: string): Instance
 	return s:New("TextButton")({
@@ -525,7 +525,7 @@ end
 -- What the header box shows: the name in the rarity colour and the "Type: …" line.
 type Header = { name: string, nameHex: string?, head: string? }
 
--- The tooltip's rows, and on touch the view switch ("More ▸" / "Less ▾") kept apart, pinned under the rows.
+-- The tooltip's rows, and on touch the view switch ("More ›" / "Less ▼") kept apart, pinned under the rows.
 local function build(
 	s: Scope,
 	item: ItemInstance,

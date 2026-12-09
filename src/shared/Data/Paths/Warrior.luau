@@ -85,7 +85,7 @@ local guardian: Types.PathDef = {
 				values = { stalwart = 1 },
 				passive = { pct = { maxHp = "stalwart" } },
 			}),
-			node(G, "frontline", "passive", 3, "⚑", {
+			node(G, "frontline", "passive", 3, "🚩", {
 				values = { frontline = { 1.5, 3.5 } },
 				passive = { hooks = { guardPerEnemy = "frontline" } },
 			}),
@@ -96,7 +96,7 @@ local guardian: Types.PathDef = {
 				passive = { hooks = { block = "block" } },
 				weapon = { offhand = { "shield" } },
 			}),
-			node(G, "cover", "aura", 3, "⛉", {
+			node(G, "cover", "aura", 3, "🛡", {
 				values = { cover = { 4, 10 } },
 				aura = { category = "allyGuard", stats = { value = "cover" }, radius = 15, shape = "behind" },
 			}),
@@ -112,7 +112,7 @@ local guardian: Types.PathDef = {
 					},
 				},
 			}),
-			node(G, "retaliation", "passive", 3, "⤺", {
+			node(G, "retaliation", "passive", 3, "⇐", {
 				values = { retaliation = { 4, 12 } },
 				passive = { hooks = { riposte = "retaliation" } },
 			}),
@@ -120,7 +120,7 @@ local guardian: Types.PathDef = {
 		row(false, {
 			-- S143: Intercept is the one-handed O1; Twin Guard takes its one rank: Intercept also covers the second most
 			-- wounded ally (secondTarget, free of the 10A choice)
-			node(G, "twinGuard", "modify", 1, "⇉", {
+			node(G, "twinGuard", "modify", 1, "⇒", {
 				values = { twinGuard = 100 },
 				modify = { skill = "intercept", bp = { secondTarget = ref("twinGuard") } },
 			}),
@@ -171,11 +171,11 @@ local guardian: Types.PathDef = {
 		}),
 		row(false, {
 			-- S143: Last Bastion moved to the capstone (row 8); Shield Bash Mastery takes its one rank (the stun 0.5 s longer)
-			node(G, "bashMastery", "modify", 1, "⬟", {
+			node(G, "bashMastery", "modify", 1, "⬢", {
 				values = { bashStun = 0.5 },
 				modify = { skill = "shieldBash", bp = { add = { effectDuration = ref("bashStun") } } },
 			}),
-			node(G, "bastionCover", "modify", 3, "⛫", {
+			node(G, "bastionCover", "modify", 3, "🏰", {
 				values = { bastionCover = { 10, 30 } },
 				modify = {
 					skill = "lastBastion",
@@ -205,18 +205,18 @@ local guardian: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(G, "fortress", "modify", 3, "♜", {
+			node(G, "fortress", "modify", 3, "🥋", {
 				values = { fortress = { 0.92, 0.75 } },
 				modify = { skill = "shieldWall", bp = { mul = { cooldown = ref("fortress") } } },
 			}),
-			node(G, "veteran", "passive", 3, "✪", {
+			node(G, "veteran", "passive", 3, "★", {
 				values = { veteran = { 1.5, 4.5 } },
 				passive = { pct = { armor = "veteran", maxHp = "veteran" } },
 			}),
 		}),
 		row(false, {
 			-- S143: the capstone's upgrade follows the capstone (Shield Wall moved to the one-handed pool)
-			node(G, "lastBastion2", "modify", 2, "▦", {
+			node(G, "lastBastion2", "modify", 2, "▣", {
 				values = { bastionTime = { 1, 2 }, bastionHold = { 2.5, 5 } },
 				modify = {
 					skill = "lastBastion",
@@ -267,7 +267,7 @@ local berserker: Types.PathDef = {
 		}),
 		row(false, {
 			-- S143: the cap above Rage's 6 stacks: 8 / 9 / 10 (HOOK_RULES.fury.maxStacks)
-			node(B, "rhythm", "passive", 3, "♫", {
+			node(B, "rhythm", "passive", 3, "♬", {
 				values = { rhythmMax = { 2, 4 }, rhythmSpeed = 1 },
 				passive = { hooks = { furyMax = "rhythmMax", furySpeed = "rhythmSpeed" } },
 			}),
@@ -287,14 +287,14 @@ local berserker: Types.PathDef = {
 				values = { amok = { 1, 2 } },
 				passive = { hooks = { furySpeed = "amok" } },
 			}),
-			node(B, "ferocity", "passive", 3, "✷", {
+			node(B, "ferocity", "passive", 3, "✽", {
 				values = { ferocity = { 0.4, 1.2 } },
 				passive = { hooks = { furyDamage = "ferocity" } },
 			}),
 		}),
 		row(false, {
 			-- S143: Rend is the two-handed S2; Frenzy takes its one rank (more damage per Fury stack, only with Rage)
-			node(B, "frenzy", "passive", 1, "✹", {
+			node(B, "frenzy", "passive", 1, "✽", {
 				values = { frenzy = 0.3 },
 				passive = { hooks = { furyDamage = "frenzy" } },
 			}),
@@ -304,7 +304,7 @@ local berserker: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(B, "rendingCuts", "modify", 3, "≋", {
+			node(B, "rendingCuts", "modify", 3, "≈", {
 				values = { rendingCuts = { 1.5, 4.5 } },
 				modify = { skill = "cleave", bp = { add = { effectDuration = ref("rendingCuts") } } },
 			}),
@@ -318,18 +318,18 @@ local berserker: Types.PathDef = {
 				values = { bloodfury = { 0.2, 0.5 } },
 				passive = { hooks = { furyLifesteal = "bloodfury" } },
 			}),
-			node(B, "relentless", "passive", 3, "⛊", {
+			node(B, "relentless", "passive", 3, "🛡", {
 				values = { relentless = { 5, 15 } },
 				passive = { hooks = { furyGuard = "relentless" } },
 			}),
 		}),
 		row(false, {
 			-- S143: Titan's Wrath is the two-handed U; Reaper takes its one rank (Execute's threshold 30 -> 35 %)
-			node(B, "reaper", "modify", 1, "⚚", {
+			node(B, "reaper", "modify", 1, "⚕", {
 				values = { reaper = 35 },
 				modify = { skill = "execute", bp = { finisher = { hp = ref("reaper") } } },
 			}),
-			node(B, "thunder", "modify", 3, "☇", {
+			node(B, "thunder", "modify", 3, "⚡", {
 				values = { thunder = { 0.93, 0.8 } },
 				modify = { skill = "titansWrath", bp = { mul = { cooldown = ref("thunder") } } },
 			}),
@@ -341,7 +341,7 @@ local berserker: Types.PathDef = {
 				values = { drinker = { 2, 6 } },
 				passive = { hooks = { killHeal = "drinker" } },
 			}),
-			node(B, "giantSlayer", "passive", 3, "♛", {
+			node(B, "giantSlayer", "passive", 3, "👑", {
 				values = { giantSlayer = { 4, 12 } },
 				passive = { hooks = { bossDamage = "giantSlayer", eliteDamage = "giantSlayer" } },
 			}),
@@ -396,7 +396,7 @@ local standard: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S143: Battle Cry is the Warrior's common C3; Pennant takes its one rank
-			node(S, "pennant", "passive", 1, "⚑", {
+			node(S, "pennant", "passive", 1, "🚩", {
 				values = { pennant = 3 },
 				passive = { pct = { armor = "pennant" } },
 			}),
@@ -423,18 +423,18 @@ local standard: Types.PathDef = {
 					},
 				},
 			}),
-			node(S, "march", "passive", 3, "⇶", {
+			node(S, "march", "passive", 3, "»", {
 				values = { march = { 3, 9 } },
 				passive = { flat = { moveSpeed = "march" } },
 			}),
 		}),
 		row(true, {
 			-- S146: 4-12 -> 5-15 (the Standard-Bearer's own damage S >= 0.55 at 70 with the banner on its bar)
-			node(S, "fervor", "modify", 3, "✹", {
+			node(S, "fervor", "modify", 3, "✽", {
 				values = { fervor = { 5, 15 } },
 				modify = { skill = "battleCry", bp = { values = { atk = ref("fervor") } } },
 			}),
-			node(S, "formation", "modify", 3, "▤", {
+			node(S, "formation", "modify", 3, "▣", {
 				values = { formation = { 3, 9 } },
 				modify = {
 					skill = "battleCry",
@@ -458,7 +458,7 @@ local standard: Types.PathDef = {
 				values = { herald = 4 },
 				modify = { skill = "battleCry", bp = { add = { effectDuration = ref("herald") } } },
 			}),
-			node(S, "colours", "modify", 3, "⚐", {
+			node(S, "colours", "modify", 3, "🚩", {
 				values = { colours = { 1, 3 } },
 				modify = { skill = "warBanner", bp = { add = { duration = ref("colours") } } },
 			}),
@@ -474,7 +474,7 @@ local standard: Types.PathDef = {
 			}),
 		}),
 		row(true, {
-			node(S, "inspire", "modify", 3, "✦", {
+			node(S, "inspire", "modify", 3, "❖", {
 				values = { inspire = { 1, 3 } },
 				modify = {
 					skill = "warBanner",
@@ -528,7 +528,7 @@ local standard: Types.PathDef = {
 					},
 				},
 			}),
-			node(S, "glory", "modify", 3, "☼", {
+			node(S, "glory", "modify", 3, "☀", {
 				values = { glory = { 1, 3 } },
 				modify = { skill = "advanceOrder", bp = { add = { effectDuration = ref("glory") } } },
 			}),
@@ -538,13 +538,13 @@ local standard: Types.PathDef = {
 				values = { stamina = { 0.5, 1.5 } },
 				passive = { flat = { energyRegen = "stamina" } },
 			}),
-			node(S, "veteran", "passive", 3, "✯", {
+			node(S, "veteran", "passive", 3, "★", {
 				values = { campaign = { 6, 18 } },
 				passive = { pct = { armor = "campaign" } },
 			}),
 		}),
 		row(false, {
-			node(S, "advanceOrder2", "modify", 2, "♚", {
+			node(S, "advanceOrder2", "modify", 2, "👑", {
 				values = { orderTime = { 1, 2 }, orderRadius = { 5, 10 } },
 				modify = {
 					skill = "advanceOrder",

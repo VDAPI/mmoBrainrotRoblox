@@ -9,7 +9,7 @@
 -- B alias of the backpack window "character") live in Shared/Logic/WindowRules; every way of closing goes through them.
 -- Owner 2026-11-10 ("things covering each other"), UI package C: a pair stands where Logic/WindowFrame.pair puts it
 -- (a service steps aside when the backpack opens next to it); on a touch screen, where every window covers the
--- screen, a service and its backpack swap places from their title bars ("Plecak" / "◂ <service>",
+-- screen, a service and its backpack swap places from their title bars ("Plecak" / "‹ <service>",
 -- WindowRules.partner). A build function may return Components/Window's Parts (content, Footer, Scroll,
 -- HeaderAction) instead of its bare content.
 -- Owner 2026-12-07 ("NPC windows jump and keep changing size"): every NPC window (WindowRules.NPC) has one size
@@ -68,8 +68,8 @@ type OpenWindow = {
 local WindowManager = {
 	Name = "WindowManager",
 	Deps = { "UIController" },
-	-- Window id opened by Esc when nothing else is open.
-	MenuWindowId = "menu",
+	-- Window id opened by Esc when nothing else is open (owner 2026-12-09: the settings; the tile menu is gone).
+	MenuWindowId = "settings",
 }
 
 local INVENTORY = WindowRules.INVENTORY
@@ -335,7 +335,7 @@ local function partsOf(built: any): Window.Parts
 end
 
 -- UI package C: on a touch screen every window covers the whole screen, so a service and the backpack next to it
--- swap places from their title bars: "Plecak" on the service, "◂ <service>" on the backpack (WindowRules.partner;
+-- swap places from their title bars: "Plecak" on the service, "‹ <service>" on the backpack (WindowRules.partner;
 -- both stay open). While it shows, the switch takes the place of the window's own header action.
 local function headerAction(scope: Scope, id: string, own: Window.HeaderAction?): Window.HeaderAction?
 	if id ~= INVENTORY and not WindowRules.bringsBackpack(id) then

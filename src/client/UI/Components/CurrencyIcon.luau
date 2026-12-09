@@ -30,10 +30,10 @@ export type Props = {
 -- on the surface.
 local GLYPHS: { [string]: string } = {
 	gold = "◉",
-	exp = "✦",
+	exp = "❖",
 	dragon = "◆",
 	token = "⚔",
-	huntmarks = "➶",
+	huntmarks = "↗",
 }
 
 local MAX_LAYERS = 3

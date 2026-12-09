@@ -26,10 +26,20 @@ describe("HudBar: the pinned views", function()
 				expect({ id, seen[id] == true }).toEqual({ id, true })
 			end
 		end
-		expect(seen.settings).toBe(true)
+		-- owner 2026-12-09: the gear ("menu") opens the settings, so they are no view of their own
+		expect(seen.settings).toBeNil()
+		expect(seen.menu).toBe(true)
 	end)
 
-	it("the default bar holds the most used windows and the ☰, all of them views", function()
+	it("a bar saved with the old settings view reads it as the gear", function()
+		expect(HudBar.pinned({ "map", "settings" })).toEqual({ "map", "menu" })
+		expect(HudBar.pinned({ "menu", "settings" })).toEqual({ "menu" })
+		local old = table.clone(HudBar.VIEWS :: { string })
+		table.insert(old, "settings")
+		expect(#HudBar.pinned(old)).toBe(#HudBar.VIEWS)
+	end)
+
+	it("the default bar holds the most used windows and the gear, all of them views", function()
 		expect(HudBar.DEFAULT).toEqual({ "inventory", "skills", "quests", "map", "party", "guild", "premium", "menu" })
 		expect(HudBar.valid(HudBar.DEFAULT)).toBe(true)
 		expect(HudBar.pinned(nil)).toEqual(HudBar.DEFAULT)
@@ -109,6 +119,32 @@ describe("HudBar.fit: the bar adjusts to its room", function()
 		expect(m2).toBe(true)
 	end)
 
+	it("owner 2026-12-09: pinned views past the first row wrap into the second, the rest go behind the ⋯", function()
+		local three, two = HudBar.width(3, ICON, GAP), HudBar.width(2, ICON, GAP)
+		-- the first row keeps its last cell for the ⋯ while anything waits in the dropdown
+		local r1, r2, over, more = HudBar.rows({ "a", "b", "c", "d" }, three, two, ICON, GAP, 1)
+		expect(r1).toEqual({ "a", "b" })
+		expect(r2).toEqual({ "c", "d" })
+		expect(over).toEqual({})
+		expect(more).toBe(true)
+		-- everything fits both rows and nothing else waits: no ⋯
+		r1, r2, over, more = HudBar.rows({ "a", "b", "c", "d", "e" }, three, two, ICON, GAP, 0)
+		expect(r1).toEqual({ "a", "b", "c" })
+		expect(r2).toEqual({ "d", "e" })
+		expect(over).toEqual({})
+		expect(more).toBe(false)
+		-- too many for both rows: the rest in order behind the ⋯
+		r1, r2, over, more = HudBar.rows({ "a", "b", "c", "d", "e", "f" }, three, two, ICON, GAP, 0)
+		expect(r1).toEqual({ "a", "b" })
+		expect(r2).toEqual({ "c", "d" })
+		expect(over).toEqual({ "e", "f" })
+		expect(more).toBe(true)
+		-- no second row: the same as HudBar.fit
+		local v, o, m = HudBar.fit({ "a", "b", "c", "d" }, three, ICON, GAP, 0)
+		r1, r2, over, more = HudBar.rows({ "a", "b", "c", "d" }, three, 0, ICON, GAP, 0)
+		expect({ r1, r2, over, more }).toEqual({ v, {}, o, m })
+	end)
+
 	it("the dropdown lists the pinned views without room, then the shown unpinned ones", function()
 		local rows = HudBar.dropdown({ "guild" }, { "skills", "guild" }, function(id: string): boolean
 			return id ~= "mounts"
@@ -155,13 +191,41 @@ describe("HudBar: the bar never meets the target band", function()
 					end
 				end
 				expect(zones.menuBar.right).toBe(w - HudStack.MARGIN)
-				-- every view pinned: the bar takes at most its room, the rest goes behind the ⋯
-				local space = HudZones.menuSpace(w)
-				local visible, _, more = HudBar.fit(HudBar.VIEWS :: { string }, space, ICON, GAP, 0)
-				local width = HudBar.width(#visible + (if more then 1 else 0), ICON, GAP)
+				-- every view pinned: each row takes at most its room, the rest goes behind the ⋯
+				local space, space2 = HudZones.menuSpace(w), HudZones.menuSpace2(w)
+				local row1, row2, _, more = HudBar.rows(HudBar.VIEWS :: { string }, space, space2, ICON, GAP, 0)
+				local width = HudBar.width(#row1 + (if more then 1 else 0), ICON, GAP)
 				expect({ label, width <= math.max(space, ICON) }).toEqual({ label, true })
+				expect({ label, HudBar.width(#row2, ICON, GAP) <= space2 }).toEqual({ label, true })
+				-- the second row (owner 2026-12-09) left of the minimap, clear of the band and of the minimap
+				local right2 = zones.minimap.left - GAP
+				local second = {
+					left = right2 - HudBar.width(#row2, ICON, GAP),
+					top = zones.minimap.top,
+					right = right2,
+					bottom = zones.minimap.top + ICON,
+				}
+				if #row2 > 0 then
+					expect({ label, meets(second, band) }).toEqual({ label, false })
+					expect({ label, meets(second, zones.minimap) }).toEqual({ label, false })
+					expect({ label, meets(second, zones.menuBar) }).toEqual({ label, false })
+					for _, name in { "bossBar", "target", "targetActions", "addFrame" } do
+						local rect: HudStack.Rect? = (zones :: any)[name]
+						if rect then
+							expect({ label, name, meets(second, rect) }).toEqual({ label, name, false })
+						end
+					end
+				end
 			end
 		end
+	end)
+
+	it("a 1920-wide PC layer holds 13 pinned views in two rows beside the ⋯ (it held 8)", function()
+		local w = HudZones.layer(1920, 1080, false, 58)
+		local row1, row2, _, more =
+			HudBar.rows(HudBar.VIEWS :: { string }, HudZones.menuSpace(w), HudZones.menuSpace2(w), ICON, GAP, 0)
+		expect(#row1 + #row2 >= 13).toBe(true)
+		expect(more).toBe(true)
 	end)
 
 	it("a 1920-wide PC layer shows the whole default bar beside the ⋯", function()
@@ -175,8 +239,9 @@ describe("HudBar: the bar never meets the target band", function()
 
 	it("the HUD wires the fit, the setting and the server's validator", function()
 		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
-		expect(string.find(hud, "HudBar.fit(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudBar.rows(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, "HudZones.menuSpace(", 1, true) ~= nil).toBe(true)
+		expect(string.find(hud, "HudZones.menuSpace2(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, 'Net.Send("SetSetting", "hudBar"', 1, true) ~= nil).toBe(true)
 		local server = fs.readFile("src/server/Services/SettingsService.luau")
 		expect(string.find(server, "HudBar.valid(value)", 1, true) ~= nil).toBe(true)

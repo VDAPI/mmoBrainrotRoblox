@@ -32,6 +32,7 @@ local BuildSetSwitch = require(script.Parent.Parent.Components.BuildSetSwitch)
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local DerivedList = require(script.DerivedList)
 local Device = require(script.Parent.Parent.Device)
 local Equipment = require(script.Equipment)
@@ -74,6 +75,10 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
 	local tile = if touch then 48 else 64
+	-- the ring and its glow reach outside the tile: room on every side inside the clipping column (owner 2026-12-09:
+	-- "ucina w plecaku")
+	local reach = CosmeticRules.frameReach(tile)
+	local textX = tile + 2 * reach + 6
 	local classColor = scope:Computed(function(use): Color3
 		local class = Classes.get(use(classId) or "")
 		-- S135: the glyph stands on the dark portrait tile (PortraitFrame), so readable on iron
@@ -82,12 +87,12 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 	return scope:New("Frame")({
 		Name = "Header",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, tile),
+		Size = UDim2.new(1, 0, 0, tile + 2 * reach),
 		BackgroundTransparency = 1,
 		[Children] = {
 			PortraitFrame(scope, {
 				Name = "Portrait",
-				Position = UDim2.fromOffset(4, 0),
+				Position = UDim2.fromOffset(reach, reach),
 				Size = tile,
 				FrameId = State.Value({ "account", "cosmetics", "equipped", "frame" }),
 				ClassColor = classColor,
@@ -108,8 +113,8 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 			}),
 			scope:New("TextLabel")({
 				Name = "CharName",
-				Position = UDim2.fromOffset(tile + 14, 0),
-				Size = UDim2.new(1, -(tile + 14), 0.55, 0),
+				Position = UDim2.fromOffset(textX, reach),
+				Size = UDim2.new(1, -textX, 0, math.floor(tile * 0.55)),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					return use(name) or ""
@@ -122,8 +127,8 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 			}),
 			scope:New("TextLabel")({
 				Name = "ClassLevel",
-				Position = UDim2.new(0, tile + 14, 0.55, 0),
-				Size = UDim2.new(1, -(tile + 14), 0.45, 0),
+				Position = UDim2.fromOffset(textX, reach + math.floor(tile * 0.55)),
+				Size = UDim2.new(1, -textX, 0, tile - math.floor(tile * 0.55)),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					local class = Classes.get(use(classId) or "")
