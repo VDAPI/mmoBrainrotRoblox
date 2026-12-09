@@ -285,7 +285,8 @@ describe("uifit", function()
 				"Size = UDim2.new(1, 0, 1, EDGE)",
 				"PaddingTop = UDim.new(0, EDGE)",
 				"HorizontalScrollBarInset = Enum.ScrollBarInset.None",
-				"Size = UDim2.new(0, 0, 1, -barSpace)",
+				-- owner 2026-12-09: an even row gives every tab one width; the height stays the strip's less the bar
+				"return UDim2.new(0, width or 0, 1, -barSpace)",
 			}
 		do
 			if not string.find(tabs, needle, 1, true) then

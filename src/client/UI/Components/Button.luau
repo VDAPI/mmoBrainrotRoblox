@@ -1,6 +1,7 @@
 --!strict
 -- Text button with variants (primary / secondary / danger / ghost), hover/press/disabled states and a
--- click sound. Works with mouse and touch (Activated). S135: colours from the roles of its `Surface`.
+-- click sound. Works with mouse and touch (Activated). S135: colours from the roles of its `Surface`; owner 2026-12-09:
+-- in windows green (primary), stone (secondary) and deep red (danger), each with its edge.
 -- Owner 2026-11-10 ("too much text"), UI package C: the label stays on one line (a label of at most 18 characters,
 -- Logic/TextCaps "button"; tests/uifit.spec checks the literal ones). A label that does not fit with the usual side
 -- padding takes the tiny one; '…' at its end is the last resort. The text size never shrinks (docs/UI-ZASADY.md §8:
@@ -86,8 +87,33 @@ local function palettes(r: Theme.Roles, stroke: Color3): { [string]: Palette }
 	}
 end
 
+-- Owner 2026-12-09 (the wooden board, UI/Wood): in windows a primary button is the reference's green with a light
+-- edge, a plain one stone with a dark outline (like the tabs), a danger one deep red with a light edge; white text on
+-- all three.
+local function board(): { [string]: Palette }
+	local set = palettes(Theme.Paper, Theme.Paper.Border)
+	set.primary.stroke = Theme.Wood.PrimaryEdge
+	set.secondary = {
+		base = Theme.Stone.Face,
+		hover = Theme.Stone.Hover,
+		pressed = Theme.Stone.Selected,
+		text = Theme.Stone.Text,
+		stroke = Theme.Stone.Edge,
+		strokeT = 0,
+	}
+	set.danger = {
+		base = Theme.Wood.Danger,
+		hover = Theme.mix(Theme.Wood.Danger, Theme.Shade, 0.12),
+		pressed = Theme.mix(Theme.Wood.Danger, Theme.Shade, 0.25),
+		text = Theme.Wood.DangerText,
+		stroke = Theme.Wood.CloseEdge,
+		strokeT = 0,
+	}
+	return set
+end
+
 local PALETTES: { [string]: { [string]: Palette } } = {
-	paper = palettes(Theme.Paper, Theme.Paper.Border),
+	paper = board(),
 	iron = palettes(Theme.Iron, Theme.Iron.Border),
 }
 
@@ -207,9 +233,10 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 					return if use(hovered) and not use(disabled) then 0 else use(palette).strokeT
 				end),
 			}),
+			-- the light from above (owner 2026-12-09: a little stronger, the buttons stand out of the board)
 			scope:New("UIGradient")({
 				Rotation = 90,
-				Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.08)),
+				Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.18)),
 			}),
 			scope:New("UIPadding")({
 				PaddingLeft = side,

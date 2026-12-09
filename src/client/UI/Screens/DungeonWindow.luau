@@ -17,6 +17,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
+local ItemText = require(script.Parent.Parent.ItemText)
 local State = require(script.Parent.Parent.State)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
@@ -291,7 +292,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			Text = grind,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,
-			TextColor3 = Rarities.get(Rarities.LEGENDARY).textColor,
+			TextColor3 = ItemText.rarityName(Rarities.LEGENDARY, "paper"),
 			TextWrapped = true,
 		}),
 		-- the party under the lines: as tall as its rows, the window's scroll takes the rest

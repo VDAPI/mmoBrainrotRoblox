@@ -126,11 +126,10 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 	local drawn = scope:Computed(function(use): number
 		return if use(Device.Touch) then size + TOUCH_EXTRA else size
 	end)
-	local roles = Theme.surface(props.Surface)
-	local iron = props.Surface == "iron"
-	-- iron: a gold circle with a dark letter (as the item tooltip's "i"); paper: a brown circle with a parchment letter
-	local base = if iron then Theme.Brass.Bright else roles.Border
-	local letter = if iron then Theme.Iron.Surface else roles.Surface
+	-- iron: a gold circle with a dark letter (as the item tooltip's "i"); owner 2026-12-09: the window board is dark as
+	-- well, so the "i" is that brass disc with a dark letter on both surfaces
+	local base = Theme.Brass.Bright
+	local letter = Theme.Iron.Surface
 
 	local hit: GuiObject
 	hit = scope:New("TextButton")({

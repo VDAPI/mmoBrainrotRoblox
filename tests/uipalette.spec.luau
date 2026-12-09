@@ -36,14 +36,23 @@ describe("UiPalette (S135)", function()
 		end
 	end)
 
-	it("keeps the mock-up's parchment, ink and iron", function()
-		expect(UiPalette.paper.surface).toBe("#EFE3C6")
-		expect(UiPalette.paper.text).toBe("#2A2016")
+	it("keeps the owner's wooden board (2026-12-09), the mock-up's iron and the parchment for the wiki", function()
+		expect(UiPalette.paper.surface).toBe("#2E2219")
+		expect(UiPalette.paper.text).toBe("#F6F0E7")
+		expect(UiPalette.parchment.surface).toBe("#EFE3C6")
 		expect(UiPalette.iron.surface).toBe("#2A2016")
 		expect(UiPalette.iron.raised).toBe("#3B2E1C")
 		expect(UiPalette.iron.text).toBe("#F3E6C4")
 		expect(UiPalette.brass.line).toBe("#B89B5E")
-		expect(UiPalette.brass.frame).toBe("#4A3A24")
+		-- the board is dark: white text on it and on the wood around it, the stone tabs, the plaque
+		expect(Contrast.contrast(UiPalette.paper.text, UiPalette.paper.surface) >= 7).toBe(true)
+		expect(Contrast.contrast(UiPalette.paper.text, UiPalette.wood.base) >= UiPalette.MIN_TEXT).toBe(true)
+		expect(Contrast.contrast(UiPalette.stone.text, UiPalette.stone.selected) >= UiPalette.MIN_TEXT).toBe(true)
+		for _, group in { UiPalette.wood, UiPalette.stone, UiPalette.parchment } do
+			for _, hex in group :: any do
+				expect(isHex(hex)).toBe(true)
+			end
+		end
 	end)
 
 	it("every pair meets its minimum (text 4.5:1, edges 3:1)", function()
@@ -138,19 +147,35 @@ describe("S136 pairs: HUD tiles, plates, medals, chat", function()
 		end
 	end)
 
-	it("keeps gold out of parchment text: the medals pass only on iron", function()
-		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.paper.surface) < UiPalette.MIN_TEXT).toBe(true)
+	it("keeps gold out of parchment text: the medals pass on iron (and on the dark board), not on parchment", function()
+		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.parchment.surface) < UiPalette.MIN_TEXT).toBe(true)
 		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.iron.raised) >= UiPalette.MIN_TEXT).toBe(true)
+		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.paper.raised) >= UiPalette.MIN_TEXT).toBe(true)
 	end)
 end)
 
 describe("Rarity colours on parchment and iron (S135)", function()
 	it("names on parchment >= 4.5:1 on the page and the slot, on iron >= 4.5:1, frames on the slot >= 3:1", function()
 		for _, r in Rarities.list do
-			expect(Contrast.contrast(r.textHex, UiPalette.paper.surface) >= 4.5).toBe(true)
-			expect(Contrast.contrast(r.textHex, UiPalette.paper.raised) >= 4.5).toBe(true)
+			expect(Contrast.contrast(r.textHex, UiPalette.parchment.surface) >= 4.5).toBe(true)
+			expect(Contrast.contrast(r.textHex, UiPalette.parchment.raised) >= 4.5).toBe(true)
 			expect(Contrast.contrast(r.nightHex, UiPalette.iron.surface) >= 4.5).toBe(true)
-			expect(Contrast.contrast(r.paperHex, UiPalette.paper.raised) >= 3).toBe(true)
+			expect(Contrast.contrast(r.paperHex, UiPalette.parchment.raised) >= 3).toBe(true)
+		end
+	end)
+
+	it("on the dark board (2026-12-09) the night colours made readable reach 4.5:1 as names, 3:1 as frames", function()
+		local backgrounds: { string } = {}
+		for _, role in UiPalette.BACKGROUNDS do
+			table.insert(backgrounds, (UiPalette.paper :: any)[role])
+		end
+		for _, r in Rarities.list do
+			local name = Contrast.readableOn(r.nightHex, backgrounds, UiPalette.MIN_TEXT)
+			local frame = Contrast.readableOn(r.nightHex, backgrounds, UiPalette.MIN_EDGE)
+			for _, bg in backgrounds do
+				expect(Contrast.contrast(name, bg) >= UiPalette.MIN_TEXT).toBe(true)
+				expect(Contrast.contrast(frame, bg) >= UiPalette.MIN_EDGE).toBe(true)
+			end
 		end
 	end)
 

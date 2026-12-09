@@ -38,7 +38,8 @@ local function AttackButton(scope: Scope, props: Props): Instance
 		Visible = Device.Touch,
 		AutoButtonColor = false,
 		BackgroundColor3 = scope:Computed(function(use): Color3
-			return if use(pressed) then Theme.Iron.Accent else Theme.Paper.Danger -- S136: dark red under light text
+			-- S136: dark red under light text (Theme.Wood.Danger since the board's own danger turned light, 2026-12-09)
+			return if use(pressed) then Theme.Iron.Accent else Theme.Wood.Danger
 		end),
 		BackgroundTransparency = 0.1,
 		Text = Text.T(scope, "combat.attack"),

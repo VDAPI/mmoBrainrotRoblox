@@ -305,11 +305,12 @@ local function cell(
 		end,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			-- the informative edge: green (paper.accent, >= 3:1) on a cell to claim, the plain border otherwise
+			-- the informative edge: green (paper.success on the dark board since 2026-12-09, >= 3:1) on a cell to claim, the
+			-- plain border otherwise
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Color = scope:Computed(function(use): Color3
-					return if use(state) == "claimable" then Theme.Paper.Accent else Theme.Paper.Border
+					return if use(state) == "claimable" then Theme.Paper.Success else Theme.Paper.Border
 				end),
 				Thickness = scope:Computed(function(use): number
 					return if use(state) == "claimable" then Theme.Stroke.Thick else Theme.Stroke.Thin

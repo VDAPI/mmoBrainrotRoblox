@@ -2,7 +2,8 @@
 -- Visual language (DESIGN §23): serious fantasy. Every component reads colours, fonts, sizes and
 -- timings from here; never hardcode them in screens.
 -- S135/S136 "Parchment and iron": the colour values live in Shared/Data/UiPalette (hex, contrast-tested). Windows,
--- cards and sheets draw on `paper`, the HUD and overlays on `iron` (Shared/Data/UiWindows); every interface file uses
+-- cards and sheets draw on `paper` (since 2026-12-09 the owner's dark-brown board in a wooden frame, white text), the
+-- HUD and overlays on `iron` (Shared/Data/UiWindows); every interface file uses
 -- the roles only. A colour from game data (class, element, rarity, title) reaches a TextColor3 through
 -- Theme.readable(hex, surface), a graphic (swatch, map marker, icon tint) through Theme.tint. S136 removed the legacy
 -- dark colour table.
@@ -100,6 +101,10 @@ Theme.Announce = hexes(UiPalette.announce :: any)
 Theme.Pvp = hexes(UiPalette.pvp :: any)
 -- owner 2026-12-08: the item tooltip (navy panel, blue frame; Components/ItemTooltip)
 Theme.ItemTip = hexes(UiPalette.itemTip :: any)
+-- Owner 2026-12-09 (his plan "w stylu drewnianej tablicy"): the wooden frame of windows and dialogs and the stone of
+-- tabs, section bars and plain buttons (Data/UiPalette wood / stone; UI/Wood draws them).
+Theme.Wood = hexes(UiPalette.wood :: any)
+Theme.Stone = hexes(UiPalette.stone :: any)
 Theme.HudAlpha = UiPalette.HUD_ALPHA
 Theme.BadgeAlpha = UiPalette.BADGE_ALPHA
 

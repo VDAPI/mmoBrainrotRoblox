@@ -51,7 +51,7 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 	local rarity = Rarities.get(item.rarity)
 	local mythic = rarity.id >= Rarities.MYTHIC
 	local accent = rarity.color
-	local accentText = rarity.textColor -- S136: the rarity's name colour on the parchment card
+	local accentText = ItemText.rarityName(rarity.id, "paper") -- the rarity's name colour on the card (the dark board)
 	local colors = rarity.frame.gradient or { accent, accent }
 	local frameGradient = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, colors[1]),
@@ -121,8 +121,8 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Body,
 				TextColor3 = if mythic
-					then Rarities.get(Rarities.MYTHIC).textColor
-					elseif legendary then Rarities.get(Rarities.LEGENDARY).textColor
+					then ItemText.rarityName(Rarities.MYTHIC, "paper")
+					elseif legendary then ItemText.rarityName(Rarities.LEGENDARY, "paper")
 					else Theme.Paper.Text,
 			})
 		)
@@ -148,7 +148,10 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Body,
-				TextColor3 = Rarities.get(if effect.tier == "mythic" then Rarities.MYTHIC else Rarities.LEGENDARY).textColor,
+				TextColor3 = ItemText.rarityName(
+					if effect.tier == "mythic" then Rarities.MYTHIC else Rarities.LEGENDARY,
+					"paper"
+				),
 			})
 		)
 	end

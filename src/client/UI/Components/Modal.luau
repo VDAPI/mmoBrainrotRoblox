@@ -10,6 +10,8 @@
 -- the short message (at most 90 characters, not repeating the title), its Details under "Więcej ▸", the field and
 -- the switch scroll in the body; the buttons stay in a footer under it. ModalWidth (520) wide, less on a narrow
 -- screen, at most the screen less Roblox's top bar less 16 tall, centred under the bar (Logic/WindowFrame.modal).
+-- Owner 2026-12-09 (the wooden board, UI/Wood): a wooden frame with brass studs, the title centred on a dark plaque,
+-- the red ✕, the message on the dark-brown board sunk into the wood, the buttons on the wood under it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -19,13 +21,13 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Motion)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Scale)
-local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
 local TextInput = require(script.Parent.TextInput)
 local Toggle = require(script.Parent.Toggle)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
+local Wood = require(script.Parent.Parent.Wood)
 
-local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
+local Children, Out = Fusion.Children, Fusion.Out
 
 type UsedAs<T> = Fusion.UsedAs<T>
 
@@ -63,6 +65,7 @@ export type Props = Spec & {
 }
 
 local DIM = 0.45 -- overlay transparency once the dialog is in place
+local PLAQUE_MARGIN = 14 -- the title plaque is its band less this much (owner 2026-12-09)
 
 local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local text = scope:Value(if props.Input and props.Input.Initial then props.Input.Initial else "")
@@ -74,7 +77,6 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 	end
 	local busy = scope:Value(false)
 	local errorText = scope:Value(nil :: string?)
-	local closeHovered = scope:Value(false)
 
 	local canConfirm = scope:Computed(function(use): boolean
 		if use(busy) then
@@ -141,7 +143,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 	end)
 	local maxBody = scope:Computed(function(use): number
 		local r = use(room)
-		return math.max(0, r.bottom - r.top - use(headerHeight) - WindowFrame.FOOTER - use(pad))
+		return math.max(
+			0,
+			r.bottom - r.top - use(headerHeight) - WindowFrame.FOOTER_GAP - WindowFrame.FOOTER - use(pad)
+		)
 	end)
 	local padding = scope:Computed(function(use): UDim
 		return UDim.new(0, use(pad))
@@ -260,6 +265,14 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		end
 	end)
 
+	-- owner 2026-12-09: the wood round the board
+	local inset = scope:Computed(function(use): number
+		return if use(compact) then Wood.INSET_COMPACT else Wood.INSET
+	end)
+	local closeWidth = scope:Computed(function(use): number
+		return if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
+	end)
+
 	return scope:New("TextButton")({
 		Name = "ModalOverlay",
 		Size = UDim2.fromScale(1, 1),
@@ -285,8 +298,8 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 					return UDim2.fromOffset(r.right - r.left, 0)
 				end),
 				AutomaticSize = Enum.AutomaticSize.Y,
-				-- S135: parchment with the iron frame of a window (a danger dialog keeps a red frame)
-				BackgroundColor3 = Theme.Paper.Surface,
+				-- the wooden frame (its grain is a gradient over white); a danger dialog keeps a red frame
+				BackgroundColor3 = Theme.Plain,
 				Active = true,
 
 				[Children] = {
@@ -295,156 +308,152 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 						Thickness = Theme.Size.FrameOuter,
-						Color = if props.Variant == "danger" then Theme.Paper.Danger else Theme.Brass.Frame,
+						Color = if props.Variant == "danger" then Theme.Wood.Danger else Theme.Wood.Edge,
 					}),
-					scope:New("UIListLayout")({
-						SortOrder = Enum.SortOrder.LayoutOrder,
-					}),
-					-- the title bar: the title on one line and the ✕ of a dialog that can be cancelled
+					Wood.grain(scope),
+					Wood.studs(scope, compact, 3) :: any,
+					-- the title band, the board and the buttons, one under another (the studs stay out of the list)
 					scope:New("Frame")({
-						Name = "Header",
-						LayoutOrder = 1,
-						Size = scope:Computed(function(use): UDim2
-							return UDim2.new(1, 0, 0, use(headerHeight))
-						end),
-						BackgroundColor3 = Theme.Iron.Raised,
+						Name = "Stack",
+						BackgroundTransparency = 1,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						ZIndex = 2,
 						[Children] = {
-							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							scope:New("Frame")({
-								Name = "CornerFill",
-								AnchorPoint = Vector2.new(0, 1),
-								Position = UDim2.fromScale(0, 1),
-								Size = UDim2.new(1, 0, 0, 12),
-								BackgroundColor3 = Theme.Iron.Raised,
-								BorderSizePixel = 0,
+							scope:New("UIListLayout")({
+								SortOrder = Enum.SortOrder.LayoutOrder,
 							}),
+							-- the title band: the title centred on its plaque and the ✕ of a dialog that can be cancelled
 							scope:New("Frame")({
-								Name = "Rule",
-								AnchorPoint = Vector2.new(0, 1),
-								Position = UDim2.fromScale(0, 1),
-								Size = UDim2.new(1, 0, 0, Theme.Size.HeaderRule),
-								BackgroundColor3 = Theme.Brass.Line,
-								BorderSizePixel = 0,
-								ZIndex = 3,
-							}),
-							scope:New("Frame")({
-								Name = "Bar",
+								Name = "Header",
+								LayoutOrder = 1,
+								Size = scope:Computed(function(use): UDim2
+									return UDim2.new(1, 0, 0, use(headerHeight))
+								end),
 								BackgroundTransparency = 1,
-								Size = UDim2.fromScale(1, 1),
-								ZIndex = 2,
 								[Children] = {
-									scope:New("UIListLayout")({
-										FillDirection = Enum.FillDirection.Horizontal,
-										VerticalAlignment = Enum.VerticalAlignment.Center,
-										SortOrder = Enum.SortOrder.LayoutOrder,
-										Padding = UDim.new(0, Theme.Padding.Small),
-									}),
-									scope:New("UIPadding")({
-										PaddingLeft = padding,
-										PaddingRight = UDim.new(0, WindowFrame.CLOSE_INSET),
-									}),
-									scope:New("TextLabel")({
-										Name = "Title",
-										LayoutOrder = 1,
-										Size = UDim2.fromScale(0, 1),
-										BackgroundTransparency = 1,
+									Wood.plaque(scope, {
 										Text = props.Title,
-										FontFace = Theme.Fonts.Display,
 										TextSize = scope:Computed(function(use): number
 											return if use(compact) then Theme.TextSize.Body else Theme.TextSize.Large
 										end),
-										TextColor3 = Theme.Iron.Text,
-										TextXAlignment = Enum.TextXAlignment.Left,
-										TextWrapped = false,
-										TextTruncate = Enum.TextTruncate.AtEnd,
-										ZIndex = 2,
-										[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+										Height = scope:Computed(function(use): number
+											return use(headerHeight) - PLAQUE_MARGIN
+										end),
+										MaxWidth = scope:Computed(function(use): number
+											local r = use(room)
+											local side = WindowFrame.CLOSE_INSET
+												+ use(closeWidth)
+												+ Theme.Padding.Medium
+											return r.right - r.left - 2 * side
+										end),
 									}),
-									if props.CancelText
-										then scope:New("TextButton")({
-											Name = "Close",
-											LayoutOrder = 2,
-											Size = scope:Computed(function(use): UDim2
-												local w = if use(compact)
-													then WindowFrame.CLOSE_WIDE
-													else WindowFrame.CLOSE
-												return UDim2.fromOffset(w, WindowFrame.CLOSE)
-											end),
-											AutoButtonColor = false,
-											BackgroundColor3 = Theme.Iron.Danger,
-											BackgroundTransparency = scope:Computed(function(use): number
-												return if use(closeHovered) then 0 else 1
-											end),
-											Text = "✕",
-											FontFace = Theme.Fonts.BodyBold,
-											TextSize = Theme.TextSize.Large,
-											TextColor3 = scope:Computed(function(use): Color3
-												return if use(closeHovered)
-													then Theme.Iron.DangerText
-													else Theme.Iron.Text
-											end),
-											ZIndex = 2,
-											[OnEvent("MouseEnter")] = function()
-												closeHovered:set(true)
-											end,
-											[OnEvent("MouseLeave")] = function()
-												closeHovered:set(false)
-											end,
-											[OnEvent("Activated")] = function()
-												Sounds.play("click")
-												cancel()
-											end,
-											[Children] = {
-												scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-											},
-										}) :: any
-										else nil,
+									-- the ✕ at the band's right end (its own row: the plaque stays centred, out of the list)
+									scope:New("Frame")({
+										Name = "Bar",
+										BackgroundTransparency = 1,
+										Size = UDim2.fromScale(1, 1),
+										ZIndex = 2,
+										[Children] = {
+											scope:New("UIPadding")({
+												PaddingRight = UDim.new(0, WindowFrame.CLOSE_INSET),
+											}),
+											scope:New("UIListLayout")({
+												FillDirection = Enum.FillDirection.Horizontal,
+												HorizontalAlignment = Enum.HorizontalAlignment.Right,
+												VerticalAlignment = Enum.VerticalAlignment.Center,
+											}),
+											if props.CancelText
+												then Wood.close(scope, {
+													Size = scope:Computed(function(use): UDim2
+														return UDim2.fromOffset(use(closeWidth), WindowFrame.CLOSE)
+													end),
+													OnClick = cancel,
+													ZIndex = 2,
+												}) :: any
+												else nil,
+										},
+									}),
 								},
 							}),
-						},
-					}),
-					body,
-					-- the footer: the buttons stay under the scrolling body
-					scope:New("Frame")({
-						Name = "Buttons",
-						LayoutOrder = 3,
-						BackgroundTransparency = 1,
-						Size = scope:Computed(function(use): UDim2
-							return UDim2.new(1, 0, 0, WindowFrame.FOOTER + use(pad))
-						end),
-						[Children] = {
-							scope:New("UIPadding")({
-								PaddingBottom = padding,
-								PaddingLeft = padding,
-								PaddingRight = padding,
-							}),
-							scope:New("UIListLayout")({
-								FillDirection = Enum.FillDirection.Horizontal,
-								HorizontalAlignment = Enum.HorizontalAlignment.Center,
-								SortOrder = Enum.SortOrder.LayoutOrder,
-								Padding = UDim.new(0, Theme.Padding.Medium),
-							}),
-							if props.CancelText
-								then Button(scope, {
-									LayoutOrder = 1,
-									Text = props.CancelText,
-									Variant = "ghost",
-									Size = UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0),
-									Disabled = busy,
-									OnClick = cancel,
-								}) :: any
-								else nil,
-							Button(scope, {
+							-- the board the message lies on, sunk into the wood
+							scope:New("Frame")({
+								Name = "BoardHolder",
 								LayoutOrder = 2,
-								Text = props.ConfirmText,
-								Variant = props.Variant or "primary",
-								Size = if props.CancelText
-									then UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0)
-									else UDim2.fromScale(0.6, 1),
-								Disabled = scope:Computed(function(use): boolean
-									return not use(canConfirm)
+								BackgroundTransparency = 1,
+								Size = UDim2.fromScale(1, 0),
+								AutomaticSize = Enum.AutomaticSize.Y,
+								[Children] = {
+									scope:New("UIPadding")({
+										PaddingLeft = scope:Computed(function(use): UDim
+											return UDim.new(0, use(inset))
+										end),
+										PaddingRight = scope:Computed(function(use): UDim
+											return UDim.new(0, use(inset))
+										end),
+									}),
+									scope:New("Frame")({
+										Name = "Board",
+										BackgroundColor3 = Theme.Paper.Surface,
+										BorderSizePixel = 0,
+										Size = UDim2.fromScale(1, 0),
+										AutomaticSize = Enum.AutomaticSize.Y,
+										[Children] = {
+											scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+											scope:New("UIStroke")({
+												ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+												Thickness = Theme.Stroke.Normal,
+												Color = Theme.Wood.Inset,
+											}),
+											body,
+										},
+									}),
+								},
+							}),
+							-- the footer: the buttons stay under the scrolling body
+							scope:New("Frame")({
+								Name = "Buttons",
+								LayoutOrder = 3,
+								BackgroundTransparency = 1,
+								Size = scope:Computed(function(use): UDim2
+									return UDim2.new(1, 0, 0, WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad))
 								end),
-								OnClick = confirm,
+								[Children] = {
+									scope:New("UIPadding")({
+										PaddingTop = UDim.new(0, WindowFrame.FOOTER_GAP),
+										PaddingBottom = padding,
+										PaddingLeft = padding,
+										PaddingRight = padding,
+									}),
+									scope:New("UIListLayout")({
+										FillDirection = Enum.FillDirection.Horizontal,
+										HorizontalAlignment = Enum.HorizontalAlignment.Center,
+										SortOrder = Enum.SortOrder.LayoutOrder,
+										Padding = UDim.new(0, Theme.Padding.Medium),
+									}),
+									if props.CancelText
+										then Button(scope, {
+											LayoutOrder = 1,
+											Text = props.CancelText,
+											Variant = "secondary",
+											Size = UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0),
+											Disabled = busy,
+											OnClick = cancel,
+										}) :: any
+										else nil,
+									Button(scope, {
+										LayoutOrder = 2,
+										Text = props.ConfirmText,
+										Variant = props.Variant or "primary",
+										Size = if props.CancelText
+											then UDim2.new(0.5, -Theme.Padding.Medium / 2, 1, 0)
+											else UDim2.fromScale(0.6, 1),
+										Disabled = scope:Computed(function(use): boolean
+											return not use(canConfirm)
+										end),
+										OnClick = confirm,
+									}),
+								},
 							}),
 						},
 					}),

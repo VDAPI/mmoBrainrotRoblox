@@ -12,6 +12,8 @@
 -- short one; a Section is a whole part of a window with its own title.
 -- UI plan 2026-11-10 (package C): the header line looks like the HUD panels' (Hud/PanelHeader): ▾ / ▸, the title on
 -- one line, the "i"; Theme.Size.SectionHeader (32) on PC, at least Theme.Size.MinTouch on touch.
+-- Owner 2026-12-09 (the wooden board, UI/Wood; his reference's "Główne 1 ˄" bars): the header is a stone bar with
+-- white text, lighter under the pointer.
 --
 --   Section.new(scope, { Id = "charStats", Title = Text.T(scope, "character.section.stats"), Children = { ... } })
 --   Section.new(scope, { Id = ..., Title = ..., Summary = points, Accent = true, Build = function(s) ... end })
@@ -30,6 +32,7 @@ local SectionFold = require(ReplicatedStorage.Shared.Logic.SectionFold)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Theme)
+local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -189,9 +192,8 @@ function Section.new(scope: Scope, props: Props): Instance
 						Name = "Toggle",
 						Size = UDim2.fromScale(1, 1),
 						AutoButtonColor = false,
-						BackgroundColor3 = roles.Hover,
-						BackgroundTransparency = scope:Computed(function(use): number
-							return if use(hovered) then 0 else 1
+						BackgroundColor3 = scope:Computed(function(use): Color3
+							return Wood.stoneFace(false, use(hovered))
 						end),
 						Text = "",
 						[OnEvent("MouseEnter")] = function()
@@ -206,6 +208,13 @@ function Section.new(scope: Scope, props: Props): Instance
 						end,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							scope:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Thickness = Theme.Stroke.Thin,
+								Color = Theme.Stone.Edge,
+							}),
+							Wood.stoneLight(scope),
+							Wood.bevel(scope),
 						},
 					}),
 					scope:New("Frame")({
@@ -221,7 +230,7 @@ function Section.new(scope: Scope, props: Props): Instance
 								Padding = UDim.new(0, ROW_GAP),
 							}),
 							scope:New("UIPadding")({
-								PaddingLeft = UDim.new(0, Theme.Padding.Tiny),
+								PaddingLeft = UDim.new(0, Theme.Padding.Small),
 								PaddingRight = UDim.new(0, Theme.Padding.Tiny),
 							}),
 							scope:New("TextLabel")({
@@ -234,7 +243,7 @@ function Section.new(scope: Scope, props: Props): Instance
 								end),
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Body,
-								TextColor3 = roles.Label,
+								TextColor3 = Theme.Stone.TextMuted,
 							}),
 							scope:New("TextLabel")({
 								Name = "Title",
@@ -245,7 +254,7 @@ function Section.new(scope: Scope, props: Props): Instance
 								Text = props.Title,
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Body,
-								TextColor3 = roles.Heading,
+								TextColor3 = Theme.Stone.Text,
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextWrapped = false,
 								TextTruncate = Enum.TextTruncate.AtEnd,
@@ -253,15 +262,6 @@ function Section.new(scope: Scope, props: Props): Instance
 							}),
 							info,
 						},
-					}),
-					scope:New("Frame")({
-						Name = "Rule",
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.fromScale(0, 1),
-						Size = UDim2.new(1, 0, 0, Theme.Stroke.Thin),
-						BackgroundColor3 = roles.Rule,
-						BorderSizePixel = 0,
-						ZIndex = 2,
 					}),
 				},
 			}),
@@ -290,7 +290,7 @@ function Section.new(scope: Scope, props: Props): Instance
 					}),
 					-- under the title, past the arrow
 					scope:New("UIPadding")({
-						PaddingLeft = UDim.new(0, Theme.Padding.Tiny + ARROW_WIDTH + ROW_GAP),
+						PaddingLeft = UDim.new(0, Theme.Padding.Small + ARROW_WIDTH + ROW_GAP),
 						PaddingRight = UDim.new(0, Theme.Padding.Tiny),
 					}),
 					scope:New("TextLabel")({

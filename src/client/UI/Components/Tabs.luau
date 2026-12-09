@@ -12,14 +12,19 @@
 -- Review 2026-11-10: the tabs are as tall as the strip again (less the bar's room; Logic/WindowFrame.tabStrip): the
 -- selected card's frame has its room in a band above the strip, where it took 2 px off every tab inside it, and the
 -- bar no longer shrinks them while it shows. The ◂ / ▸ are a whole touch target on a touch screen.
+-- Owner 2026-12-09 (the wooden board, UI/Wood): the tabs are stone, like his reference's: a stone face with a lit top
+-- edge and a dark outline, the chosen one lighter with white text, the others darker with a muted label; when the row
+-- fits the strip, every tab takes the same width (at most MAX_WIDTH), so the row reads as one band of stone.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
+local TextCaps = require(ReplicatedStorage.Shared.Logic.TextCaps)
 local Theme = require(script.Parent.Parent.Theme)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
+local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 
@@ -44,6 +49,8 @@ local BAR = 4
 local EDGE = WindowFrame.TAB_EDGE
 -- A ruler of this many virtual pixels measures the strip's scale (the layer's and an opening window's together).
 local RULER = 100
+-- Owner 2026-12-09: the widest a tab of an even row grows.
+local MAX_WIDTH = 240
 
 -- The width of ◂ / ▸ on this device.
 local function chevronWidth(touch: boolean): number
@@ -52,7 +59,6 @@ end
 
 local function Tabs(scope: Scope, props: Props): Instance
 	local roles = Theme.surface(props.Surface)
-	local frameColor = if props.Surface == "iron" then Theme.Brass.Line else Theme.Brass.Frame
 	local heights = WindowFrame.tabStrip(props.Scroll)
 	local barSpace = heights.bar
 
@@ -80,28 +86,59 @@ local function Tabs(scope: Scope, props: Props): Instance
 	local textSize = scope:Computed(function(use): number
 		return use(fit).size
 	end)
+	-- Owner 2026-12-09: one width for every tab when the row fits (nil: each as wide as its label, the strip scrolls).
+	local even = scope:Computed(function(use): number?
+		local f = use(fit)
+		local unit = use(ruler).X / RULER
+		if f.scroll or unit <= 0 then
+			return nil
+		end
+		local room = use(stripSize).X / unit - 2 * EDGE
+		local count = #props.Tabs
+		local each = math.floor((room - (count - 1) * WindowFrame.TAB_GAP) / count)
+		for _, tab in props.Tabs do
+			if TextCaps.width(TextCaps.plain(use(tab.label)), f.size) + 2 * f.pad > each then
+				return nil
+			end
+		end
+		return math.min(each, MAX_WIDTH)
+	end)
 
 	local buttons: { GuiObject } = {}
 	for index, tab in props.Tabs do
 		local isSelected = scope:Computed(function(use): boolean
 			return use(props.Selected) == tab.id
 		end)
+		local hovered = scope:Value(false)
 		local properties: { [any]: any } = {
 			Name = tab.id,
 			LayoutOrder = index,
 			AutoButtonColor = false,
-			Size = UDim2.new(0, 0, 1, -barSpace),
-			AutomaticSize = Enum.AutomaticSize.X,
+			Size = scope:Computed(function(use): UDim2
+				local width = use(even)
+				return UDim2.new(0, width or 0, 1, -barSpace)
+			end),
+			AutomaticSize = scope:Computed(function(use): Enum.AutomaticSize
+				return if use(even) then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+			end),
+			-- stone: the chosen tab lighter (white text), a hovered one a step lighter, the others the dark face
 			BackgroundColor3 = scope:Computed(function(use): Color3
-				return if use(isSelected) then roles.Surface else roles.Sunken
+				return Wood.stoneFace(use(isSelected), use(hovered))
 			end),
 			Text = tab.label,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = textSize,
 			TextColor3 = scope:Computed(function(use): Color3
-				return if use(isSelected) then roles.Heading else roles.TextMuted
+				return if use(isSelected) then Theme.Stone.Text else Theme.Stone.TextMuted
 			end),
 			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			[OnEvent("MouseEnter")] = function()
+				hovered:set(true)
+			end,
+			[OnEvent("MouseLeave")] = function()
+				hovered:set(false)
+			end,
 			[OnEvent("Activated")] = function()
 				Sounds.play("click")
 				props.Selected:set(tab.id)
@@ -114,19 +151,19 @@ local function Tabs(scope: Scope, props: Props): Instance
 				}),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = Theme.Stroke.Normal,
-					Color = frameColor,
-					Enabled = isSelected,
+					Thickness = Theme.Stroke.Thin,
+					Color = Theme.Stone.Edge,
 				}),
-				-- the open bottom of the selected card
+				Wood.stoneLight(scope),
+				Wood.bevel(scope),
+				-- the chosen tab's brass line under its label
 				scope:New("Frame")({
-					Name = "Join",
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.new(0.5, 0, 1, -Theme.Stroke.Normal),
-					Size = UDim2.new(1, 0, 0, Theme.Stroke.Normal * 2 + 1),
-					BackgroundColor3 = roles.Surface,
+					Name = "Mark",
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.new(0.5, 0, 1, -3),
+					Size = UDim2.new(1, 0, 0, Theme.Stroke.Normal),
+					BackgroundColor3 = Theme.Brass.Bright,
 					BorderSizePixel = 0,
-					ZIndex = 2,
 					Visible = isSelected,
 				}),
 			},
@@ -241,12 +278,12 @@ local function Tabs(scope: Scope, props: Props): Instance
 			end),
 			Visible = shown,
 			AutoButtonColor = false,
-			BackgroundColor3 = roles.Surface,
-			BackgroundTransparency = 0.1,
+			BackgroundColor3 = Theme.Stone.Selected,
+			BackgroundTransparency = 0.05,
 			Text = if right then "▸" else "◂",
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Body,
-			TextColor3 = roles.Heading,
+			TextColor3 = Theme.Stone.Text,
 			ZIndex = 4,
 			[OnEvent("Activated")] = function()
 				Sounds.play("click")

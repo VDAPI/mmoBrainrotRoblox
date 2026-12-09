@@ -38,6 +38,7 @@ local Motion = require(script.Parent.Parent.Motion)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
+local ItemText = require(script.Parent.Parent.ItemText)
 local Scale = require(script.Parent.Parent.Scale)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -99,9 +100,10 @@ local function BossReward(scope: Scope, props: Props): Instance
 	local mythic = Rarities.get(Rarities.MYTHIC)
 	local portrait = if boss then UiArt.boss(boss.id) else nil
 	UiArtState.ensureKey(portrait)
+	-- owner 2026-12-09: the board is dark, so the rarity colours come made readable on it (UI/ItemText)
 	local accent = if reward.gotMyth
-		then mythic.paperColor
-		elseif reward.gotLeg then legendary.paperColor
+		then ItemText.rarityFrame(mythic.id, "paper")
+		elseif reward.gotLeg then ItemText.rarityFrame(legendary.id, "paper")
 		else Theme.Brass.Frame
 
 	local function label(order: number, text: Fusion.UsedAs<string>, color: Color3, size: number, font: Font): Instance
@@ -156,8 +158,8 @@ local function BossReward(scope: Scope, props: Props): Instance
 		elseif reward.gotLeg then "dungeon.reward.legendary"
 		else "dungeon.reward.none"
 	local resultColor = if reward.gotMyth
-		then mythic.textColor
-		elseif reward.gotLeg then legendary.textColor
+		then ItemText.rarityName(mythic.id, "paper")
+		elseif reward.gotLeg then ItemText.rarityName(legendary.id, "paper")
 		else Theme.Paper.TextMuted
 
 	local compact = props.Sheet == true or Fusion.peek(Scale.VirtualSize).Y < 600
@@ -188,7 +190,7 @@ local function BossReward(scope: Scope, props: Props): Instance
 			label(
 				7,
 				Text.T(scope, "luck.upgraded"),
-				Rarities.get(Rarities.HEROIC).textColor,
+				ItemText.rarityName(Rarities.HEROIC, "paper"),
 				Theme.TextSize.Small,
 				Theme.Fonts.BodyBold
 			)

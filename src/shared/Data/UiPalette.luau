@@ -1,13 +1,20 @@
 --!strict
 -- S135 "Parchment and iron" (owner's mock-up A, 2026-10-15; DESIGN §23): the only place with interface colour values.
 -- Pure hex data (Lune, wiki, tests); UI/Theme builds the Color3 roles from it (Theme.Paper, Theme.Iron, Theme.Brass,
--- Theme.Resource, Theme.Zone). Every text-on-background pair the interface uses is in PAIRS with its WCAG minimum
--- (text 4.5:1, informative edges 3:1) and tests/uipalette.spec checks each one. Decorative lines (`rule`,
--- `brass.line`) carry no information and are not in PAIRS.
+-- Theme.Wood, Theme.Stone, Theme.Resource, Theme.Zone). Every text-on-background pair the interface uses is in PAIRS
+-- with its WCAG minimum (text 4.5:1, informative edges 3:1) and tests/uipalette.spec checks each one. Decorative lines
+-- (`rule`, `brass.line`, the wood's grain and seams) carry no information and are not in PAIRS.
+--
+-- Owner 2026-12-09 (his plan "zrobić w stylu drewnianej tablicy": a wooden frame, tabs on top and on the left in the
+-- colour of stone, a brown background inside and white text, like his reference quest journal): the window surface
+-- keeps its role name `paper` but is the dark-brown board now (it was light parchment with dark ink); `wood` is the
+-- frame, the title bar and the footer band around it, `stone` the tabs, the section bars and the plain buttons.
+-- The rarities keep their parchment colours (Rarities.textHex / paperHex) for the wiki's light pages; the game draws
+-- rarity names in their night colours on every surface (UI/ItemText).
 --
 -- Two surfaces with the same roles:
---   paper  the inside of windows (light parchment, dark ink)
---   iron   title bars, tooltips, HUD, overlays, nameplates (dark iron, parchment-coloured text)
+--   paper  the inside of windows (the dark-brown board, white text)
+--   iron   title bars of popovers, tooltips, HUD, overlays, nameplates (dark iron, parchment-coloured text)
 -- Roles: surface (base), raised (slot, card), sunken (field, alternate row), hover, selected, text, textMuted, label
 -- (upper-case section labels), heading, border (informative edge), rule (decorative line), accent (primary button)
 -- with accentText, danger (error text and danger button) with dangerText (text on a danger button), success,
@@ -39,24 +46,24 @@ export type Surface = {
 export type Pair = { fg: string, bg: string, min: number, what: string }
 
 local paper: Surface = {
-	surface = "#EFE3C6",
-	raised = "#E2D2AC",
-	sunken = "#E8DBBB",
-	hover = "#E6D6B0",
-	selected = "#E4D0A2",
-	text = "#2A2016",
-	textMuted = "#634C2E", -- mock-up start #6B5434 was 4.8:1 on the slot; darker for the selected row
-	label = "#5A4528",
-	heading = "#3B2E1C",
-	border = "#7A6136", -- mock-up #8C7448 was 2.98:1 on the slot
-	rule = "#B89B5E",
-	accent = "#4E6A26", -- mock-up #6B8A3A with white text was 3.95:1
-	accentText = "#F3E6C4",
-	danger = "#9A2F28", -- the old Danger #B8423A was 4.25:1 on parchment
-	dangerText = "#F3E6C4",
-	success = "#2F5A22",
-	warning = "#744300",
-	link = "#1F4E9A",
+	surface = "#2E2219", -- owner 2026-12-09: the board inside the wooden frame (S135 parchment #EFE3C6)
+	raised = "#3B2D21",
+	sunken = "#241A13",
+	hover = "#4A3829",
+	selected = "#523F2E",
+	text = "#F6F0E7",
+	textMuted = "#CDBEA9",
+	label = "#DCC7A2",
+	heading = "#F8E6BC",
+	border = "#937A5B",
+	rule = "#5E4935",
+	accent = "#3E7B2C", -- the reference's green button
+	accentText = "#FFFFFF",
+	danger = "#FF9C8E",
+	dangerText = "#2A1810",
+	success = "#96D981",
+	warning = "#F2BA52",
+	link = "#93C4F7",
 }
 
 local iron: Surface = {
@@ -85,12 +92,53 @@ local UiPalette = {}
 UiPalette.paper = paper
 UiPalette.iron = iron
 
--- Window frame and accents: `frame` the iron frame (3 px), `line` the inner brass line (decorative), `bright` gold
--- text accents on iron (guild tag, own name on the nameplate).
+-- Window frame and accents: `frame` the strong edge (a selected card, a highlighted offer, the minimap's frame; S135 the
+-- iron frame #4A3A24, a bright bronze on the dark board since 2026-12-09), `line` the inner brass line (decorative),
+-- `bright` gold text accents on iron (guild tag, own name on the nameplate).
 UiPalette.brass = {
-	frame = "#4A3A24",
+	frame = "#B08A4E",
 	line = "#B89B5E",
 	bright = "#E8C25A",
+}
+
+-- Owner 2026-12-09: the wooden frame of windows and dialogs (UI/Wood): `base` / `light` / `dark` the planks' grain,
+-- `seam` the joints between planks, `edge` the frame's outer line, `bevel` its lit inner edge, `inset` the dark line
+-- round the board, `plaque` / `plaqueEdge` / `plaqueText` the title plaque, `close*` the red ✕, `stud` / `studEdge`
+-- the corner rivets, `primaryEdge` the light frame of a green button, `danger` / `dangerText` a red button.
+UiPalette.wood = {
+	base = "#6E4828",
+	light = "#85593A",
+	dark = "#553620",
+	seam = "#2F1D0F",
+	edge = "#1C1209",
+	bevel = "#A57B55",
+	inset = "#140D08",
+	plaque = "#25221F",
+	plaqueEdge = "#BEB6A9",
+	plaqueText = "#FFFFFF",
+	close = "#A8261D",
+	closeHover = "#C9342A",
+	closeEdge = "#EBD8C6",
+	closeText = "#FFFFFF",
+	stud = "#C9B48A",
+	studEdge = "#3A2614",
+	primaryEdge = "#B5DC9A",
+	danger = "#9E2B22",
+	dangerText = "#FFFFFF",
+}
+
+-- Owner 2026-12-09: stone for the tabs (on top and on the left), the section bars and the plain buttons: `face` a
+-- tab / button, `top` the lighter top of its gradient, `hover`, `selected` the chosen tab (white text), `edge` its dark
+-- outline, `bevel` the light line on its top edge (decorative), `text` / `textMuted` (an unchosen tab's label).
+UiPalette.stone = {
+	face = "#4A4642",
+	top = "#5A5550",
+	hover = "#57524D",
+	selected = "#6E6963",
+	edge = "#24211F",
+	bevel = "#9D978E",
+	text = "#FFFFFF",
+	textMuted = "#D6D0C7",
 }
 
 -- Resource bars: the fills on the dark `track` (>= 3:1 each).
@@ -295,6 +343,13 @@ UiPalette.neutral = {
 	bubbleText = "#1E1E1E",
 }
 
+-- S135's parchment, the light page the rarities' parchment colours (Rarities.textHex / paperHex) are made for: the
+-- wiki's light pages still use them (tests/uipalette.spec); the game's windows are the dark board since 2026-12-09.
+UiPalette.parchment = {
+	surface = "#EFE3C6",
+	raised = "#E2D2AC",
+}
+
 UiPalette.SURFACES = { "paper", "iron" }
 UiPalette.BACKGROUNDS = { "surface", "raised", "sunken", "hover", "selected" }
 UiPalette.TEXT_ROLES = { "text", "textMuted", "label", "heading", "link", "danger", "success", "warning" }
@@ -332,13 +387,65 @@ local function buildPairs(): { Pair }
 			{ fg = s.dangerText, bg = s.danger, min = UiPalette.MIN_TEXT, what = `{name}.dangerText on {name}.danger` }
 		)
 	end
-	-- the window: the iron frame on the parchment, the title text on the iron bar
+	-- the strong edge (a selected card) on the board and on a card
+	for _, bg in { "surface", "raised", "sunken" } do
+		table.insert(out, {
+			fg = UiPalette.brass.frame,
+			bg = (paper :: any)[bg],
+			min = UiPalette.MIN_EDGE,
+			what = `brass.frame on paper.{bg}`,
+		})
+	end
+	-- owner 2026-12-09: the wooden frame's title plaque, its ✕, the text of its footer band, the green and red buttons
+	local wood = UiPalette.wood
+	local stone = UiPalette.stone
+	table.insert(
+		out,
+		{ fg = wood.plaqueText, bg = wood.plaque, min = UiPalette.MIN_TEXT, what = "wood.plaqueText on wood.plaque" }
+	)
+	table.insert(
+		out,
+		{ fg = wood.closeText, bg = wood.close, min = UiPalette.MIN_TEXT, what = "wood.closeText on wood.close" }
+	)
 	table.insert(out, {
-		fg = UiPalette.brass.frame,
-		bg = paper.surface,
-		min = UiPalette.MIN_EDGE,
-		what = "brass.frame on paper.surface",
+		fg = wood.closeText,
+		bg = wood.closeHover,
+		min = UiPalette.MIN_TEXT,
+		what = "wood.closeText on wood.closeHover",
 	})
+	table.insert(
+		out,
+		{ fg = paper.text, bg = wood.base, min = UiPalette.MIN_TEXT, what = "paper.text on wood.base (footer band)" }
+	)
+	table.insert(
+		out,
+		{ fg = paper.text, bg = wood.light, min = UiPalette.MIN_TEXT, what = "paper.text on wood.light (footer band)" }
+	)
+	table.insert(
+		out,
+		{ fg = wood.dangerText, bg = wood.danger, min = UiPalette.MIN_TEXT, what = "wood.dangerText on wood.danger" }
+	)
+	table.insert(
+		out,
+		{ fg = wood.plaqueEdge, bg = wood.base, min = UiPalette.MIN_EDGE, what = "wood.plaqueEdge on wood.base" }
+	)
+	-- the stone tabs and buttons: white on every face, an unchosen tab's muted label on its face and hover
+	for _, bg in { "face", "top", "hover", "selected" } do
+		table.insert(out, {
+			fg = stone.text,
+			bg = (stone :: any)[bg],
+			min = UiPalette.MIN_TEXT,
+			what = `stone.text on stone.{bg}`,
+		})
+	end
+	for _, bg in { "face", "top", "hover" } do
+		table.insert(out, {
+			fg = stone.textMuted,
+			bg = (stone :: any)[bg],
+			min = UiPalette.MIN_TEXT,
+			what = `stone.textMuted on stone.{bg}`,
+		})
+	end
 	table.insert(out, {
 		fg = UiPalette.brass.bright,
 		bg = iron.surface,
@@ -359,7 +466,8 @@ local function buildPairs(): { Pair }
 			what = `resource.{key} on resource.track`,
 		})
 	end
-	-- S152b: the season pass bar (brass on the track) and the green edge of a cell to claim on its parchment
+	-- S152b: the season pass bar (brass on the track) and the green edge of a cell to claim on its board (paper.success
+	-- since the board turned dark on 2026-12-09; paper.accent before)
 	table.insert(out, {
 		fg = UiPalette.brass.bright,
 		bg = UiPalette.resource.track,
@@ -368,10 +476,10 @@ local function buildPairs(): { Pair }
 	})
 	for _, bg in { "selected", "raised", "surface" } do
 		table.insert(out, {
-			fg = paper.accent,
+			fg = paper.success,
 			bg = (paper :: any)[bg],
 			min = UiPalette.MIN_EDGE,
-			what = `paper.accent on paper.{bg} (season pass cell to claim)`,
+			what = `paper.success on paper.{bg} (season pass cell to claim)`,
 		})
 	end
 	-- S154: the transmog collection is an iron showcase inside the smith's window: the brass frame of the worn look on

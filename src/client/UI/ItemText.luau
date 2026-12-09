@@ -8,6 +8,8 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemName = require(ReplicatedStorage.Shared.Logic.ItemName)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Text = require(script.Parent.Text)
+local Theme = require(script.Parent.Theme)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local ItemText = {}
 
@@ -30,17 +32,19 @@ function ItemText.rarityColor(rarity: number?): Color3
 	return Rarities.get(rarity or Rarities.COMMON).color
 end
 
--- S135: the rarity frame on a surface: the parchment variant (Rarities.paperHex, >= 3:1 on a slot) or the identity
--- colour on iron.
+-- S135: the rarity frame on a surface: the identity colour on iron. Owner 2026-12-09: the window board is dark brown
+-- now, so a frame there is the night colour made readable on it (>= 3:1 on every board background); the parchment
+-- variant (Rarities.paperHex) stays for the wiki's light pages.
 function ItemText.rarityFrame(rarity: number?, surface: string?): Color3
 	local r = Rarities.get(rarity or Rarities.COMMON)
-	return if surface == "iron" then r.color else r.paperColor
+	return if surface == "iron" then r.color else Theme.readable(r.nightHex, "paper", UiPalette.MIN_EDGE)
 end
 
--- S135: the rarity's name colour on a surface: textHex on parchment, nightHex on iron (both >= 4.5:1).
+-- S135: the rarity's name colour on a surface: nightHex on iron (>= 4.5:1). Owner 2026-12-09: on the dark board the
+-- night colour made readable there (>= 4.5:1 on every board background; Rarities.textHex is the wiki's parchment one).
 function ItemText.rarityName(rarity: number?, surface: string?): Color3
 	local r = Rarities.get(rarity or Rarities.COMMON)
-	return if surface == "iron" then r.nightColor else r.textColor
+	return if surface == "iron" then r.nightColor else Theme.readable(r.nightHex, "paper")
 end
 
 -- Resolves "#item:<id>:<up>" message arguments (announcements) into a localized item name.

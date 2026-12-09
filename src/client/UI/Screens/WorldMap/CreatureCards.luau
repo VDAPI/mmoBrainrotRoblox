@@ -220,7 +220,11 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 	-- variant's).
 	local cap = Rarities.get(Rarities.cap[variant] or Rarities.UNIQUE)
 	local loot: { DetailCard.Line } = {
-		{ text = T("worldmap.card.rarityCap", { rarity = T(cap.nameKey) }), color = cap.textColor, bold = true },
+		{
+			text = T("worldmap.card.rarityCap", { rarity = T(cap.nameKey) }),
+			color = ItemText.rarityName(cap.id, "paper"),
+			bold = true,
+		},
 	}
 	-- S134h: an Elite II drops only its own kinds of items
 	local own = if variant == "elite2" then elite2Loot(kind) else nil
