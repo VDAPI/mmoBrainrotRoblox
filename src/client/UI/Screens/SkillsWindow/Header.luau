@@ -27,6 +27,7 @@ local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillPools = require(ReplicatedStorage.Shared.Logic.SkillPools)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
 local Children = Fusion.Children
@@ -50,8 +51,10 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 		return s:New("TextLabel")({
 			LayoutOrder = order,
 			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(0, 22),
-			AutomaticSize = Enum.AutomaticSize.X,
+			-- measured (UI/TextMeasure): AutomaticSize rounded it a pixel short under the UI scale ("…")
+			Size = s:Computed(function(use): UDim2
+				return UDim2.fromOffset(TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Small), 22)
+			end),
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,

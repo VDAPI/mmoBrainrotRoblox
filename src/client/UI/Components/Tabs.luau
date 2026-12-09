@@ -22,6 +22,7 @@ local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local TextCaps = require(ReplicatedStorage.Shared.Logic.TextCaps)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 local Wood = require(script.Parent.Parent.Wood)
@@ -114,12 +115,15 @@ local function Tabs(scope: Scope, props: Props): Instance
 			Name = tab.id,
 			LayoutOrder = index,
 			AutoButtonColor = false,
+			-- owner 2026-12-09 ("..."): a tab as wide as its label is measured (UI/TextMeasure), not AutomaticSize,
+			-- which rounded it a pixel short under the UI scale and cut its label to "…"
 			Size = scope:Computed(function(use): UDim2
 				local width = use(even)
-				return UDim2.new(0, width or 0, 1, -barSpace)
-			end),
-			AutomaticSize = scope:Computed(function(use): Enum.AutomaticSize
-				return if use(even) then Enum.AutomaticSize.None else Enum.AutomaticSize.X
+				if not width then
+					local f = use(fit)
+					width = TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size) + 2 * f.pad
+				end
+				return UDim2.new(0, width, 1, -barSpace)
 			end),
 			-- stone: the chosen tab lighter (white text), a hovered one a step lighter, the others the dark face
 			BackgroundColor3 = scope:Computed(function(use): Color3

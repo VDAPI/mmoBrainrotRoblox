@@ -46,10 +46,8 @@ WindowFrame.PAIR_GAP = 12
 
 -- Owner 2026-12-07 ("NPC windows jump and keep changing size when the windows change; they may be fairly large, and
 -- scroll when there is no room"): every window of an NPC (WindowRules.NPC: the dialogue, quests, shops, forge,
--- alchemist, vault, stables, arena, ...) has this one size, the largest NPC window's (the auction's), and on PC stands
--- in one place, `npcPlace`: the service's side of the pair with the companion backpack, so going from the dialogue to
--- a shop, a tab or a quest page never moves or resizes the frame. Its content scrolls inside it. On a touch screen
--- every window covers the screen anyway.
+-- alchemist, vault, stables, arena, ...) has this one size, the largest NPC window's (the auction's). Its content
+-- scrolls inside it. On a touch screen every window covers the screen anyway. Where it stands on PC: `npcPlace`.
 WindowFrame.NPC = table.freeze({ w = 1080, h = 700 })
 
 local function box(left: number, top: number, w: number, h: number): Rect
@@ -119,9 +117,15 @@ function WindowFrame.pair(service: Size, backpack: Size): (Point, Point)
 	return { x = -half + backpack.w / 2, y = 0 }, { x = half - service.w / 2, y = 0 }
 end
 
--- Owner 2026-12-07: the PC offset of every NPC window (WindowFrame.NPC): where a service stands next to the companion
--- `backpack`, also for the NPC windows that bring none (the dialogue, a quest page), so the frame stays put.
-function WindowFrame.npcPlace(backpack: Size): Point
+-- The PC offset of an NPC window (WindowFrame.NPC). Owner 2026-12-09 ("menus from NPCs don't show in the centre";
+-- 12-07 every NPC window stood where a service stands beside the backpack, 286 px right of the centre even without
+-- one): an NPC window without the companion backpack (the dialogue, a quest page, the vault, the Huntmaster's shop)
+-- stands in the centre; a service that brings the backpack (`withBackpack`) stands on its side of the pair, which is
+-- centred as a whole (WindowManager slides it there from the centre, so the frame glides aside instead of jumping).
+function WindowFrame.npcPlace(backpack: Size, withBackpack: boolean?): Point
+	if not withBackpack then
+		return { x = 0, y = 0 }
+	end
 	local _, service = WindowFrame.pair(WindowFrame.NPC, backpack)
 	return service
 end

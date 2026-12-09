@@ -32,6 +32,7 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local SectionFold = require(ReplicatedStorage.Shared.Logic.SectionFold)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -247,11 +248,20 @@ function Section.new(scope: Scope, props: Props): Instance
 								TextSize = Theme.TextSize.Caption,
 								TextColor3 = Theme.Stone.TextMuted,
 							}),
+							-- owner 2026-12-09 ("są ... w tytułach"): its width is measured (UI/TextMeasure); AutomaticSize
+							-- rounded it a pixel short under the UI scale and cut a title that fitted to "…"
 							scope:New("TextLabel")({
 								Name = "Title",
 								LayoutOrder = 2,
-								Size = UDim2.fromScale(0, 1),
-								AutomaticSize = Enum.AutomaticSize.X,
+								Size = scope:Computed(function(use): UDim2
+									local width = TextMeasure.width(
+										use,
+										use(props.Title),
+										Theme.Fonts.BodyBold,
+										Theme.TextSize.Body
+									)
+									return UDim2.new(0, width, 1, 0)
+								end),
 								BackgroundTransparency = 1,
 								Text = props.Title,
 								FontFace = Theme.Fonts.BodyBold,
@@ -297,8 +307,13 @@ function Section.new(scope: Scope, props: Props): Instance
 					}),
 					scope:New("TextLabel")({
 						Name = "Text",
-						Size = UDim2.fromOffset(0, Theme.TextSize.Small + 8),
-						AutomaticSize = Enum.AutomaticSize.X,
+						-- measured (UI/TextMeasure): the line itself, a badge's 8 on its left and 8 on its right
+						Size = scope:Computed(function(use): UDim2
+							local a = use(accent)
+							local font = if a then Theme.Fonts.BodyBold else Theme.Fonts.Body
+							local width = TextMeasure.width(use, use(summary), font, Theme.TextSize.Small)
+							return UDim2.fromOffset(width + (if a then 8 else 0) + 8, Theme.TextSize.Small + 8)
+						end),
 						BackgroundColor3 = roles.Accent,
 						BackgroundTransparency = scope:Computed(function(use): number
 							return if use(accent) then 0 else 1

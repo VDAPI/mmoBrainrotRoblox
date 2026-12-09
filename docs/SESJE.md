@@ -16483,3 +16483,16 @@ statystyka dropa itp., żeby była sama nazwa, a to w opcji rozwijanej, wtedy b�
   `Admin/Economy`: `targetOf` (gracz z serwera albo wywołujący, `admin.player.none`), odpowiedzi z `{name}`.
 - Teksty pl/en: `admin.usage.*` i odpowiedzi tych komend. Test: `tests/admin.spec.luau` („Economy grants for another
   player”).
+
+## 2026-12-09 (wieczór): okna NPC na środku, napisy bez „…”
+
+Zgłoszenia właściciela z gry na żywo.
+- **Okna NPC:** `WindowFrame.npcPlace(bag, withBackpack)`: bez plecaka środek ekranu, z plecakiem strona usługi w parze;
+  `WindowManager` (`npcOffset`, `slide`) przesuwa usługę ze środka na jej miejsce, gdy zastępuje okno ze środka.
+  Test: `tests/uiframe.spec` (oba miejsca na każdym ekranie PC).
+- **„…” w tytułach:** nowy `UI/TextMeasure` (`width`, `fitSize`: `TextService:GetTextBoundsAsync`, pamięć wyników,
+  szacunek z `Logic/TextCaps` do czasu pomiaru). Szerokość z pomiaru zamiast `AutomaticSize` X: tabliczka tytułu
+  (`Wood.plaque`, bez „…”, za długi tytuł mniejszym tekstem), tytuł i linia sekcji (`Components/Section`), zakładki
+  (`Components/Tabs`), etykiety w `MailCompose`, `SkillsWindow/Header`, `AuctionWindow/Sell`, `PremiumShop/Cards`,
+  imię w HUD, pigułka „Idziesz do”. `Components/Button` o stałej szerokości mierzy napis (mały margines, gdy brak
+  miejsca). Test: `tests/uifit.spec` (zakładki).

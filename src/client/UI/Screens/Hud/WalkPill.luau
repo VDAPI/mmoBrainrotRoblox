@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local NavTarget = require(script.Parent.Parent.Parent.NavTarget)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
@@ -43,8 +44,13 @@ function WalkPill.new(
 		Name = "WalkPill",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = position,
-		Size = UDim2.fromOffset(0, Theme.Size.MinTouch - 8),
-		AutomaticSize = Enum.AutomaticSize.X,
+		-- measured (UI/TextMeasure) with its side padding: AutomaticSize rounded it short under the UI scale ("…")
+		Size = scope:Computed(function(use): UDim2
+			local name = use(label)
+			local text = if name then Text.get(use, "nav.pill", { name = name }) else ""
+			local width = TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Small)
+			return UDim2.fromOffset(width + 2 * (Theme.Padding.Small + 4), Theme.Size.MinTouch - 8)
+		end),
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,

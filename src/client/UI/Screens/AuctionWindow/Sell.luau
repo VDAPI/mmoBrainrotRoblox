@@ -25,6 +25,7 @@ local SelectableSlot = require(script.Parent.Parent.Parent.Components.Selectable
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local TextInput = require(script.Parent.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
@@ -153,8 +154,12 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 				}),
 				scope:New("TextLabel")({
 					LayoutOrder = 1,
-					Size = UDim2.fromScale(0, 1),
-					AutomaticSize = Enum.AutomaticSize.X,
+					-- measured (UI/TextMeasure): AutomaticSize rounded it a pixel short under the UI scale ("…")
+					Size = scope:Computed(function(use): UDim2
+						local width =
+							TextMeasure.width(use, use(text), Theme.Fonts.BodyMedium, size or Theme.TextSize.Body)
+						return UDim2.new(0, width, 1, 0)
+					end),
 					BackgroundTransparency = 1,
 					Text = text,
 					FontFace = Theme.Fonts.BodyMedium,

@@ -20,6 +20,7 @@ local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local ShopPayload = require(ReplicatedStorage.Shared.Logic.ShopPayload)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
@@ -156,8 +157,16 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 							scope:New("TextLabel")({
 								Name = "Title",
 								LayoutOrder = 1,
-								Size = UDim2.fromScale(0, 1),
-								AutomaticSize = Enum.AutomaticSize.X,
+								-- measured (UI/TextMeasure): AutomaticSize rounded it short under the UI scale ("…")
+								Size = scope:Computed(function(use): UDim2
+									local width = TextMeasure.width(
+										use,
+										use(spec.title),
+										Theme.Fonts.BodyBold,
+										Theme.TextSize.Body
+									)
+									return UDim2.new(0, width, 1, 0)
+								end),
 								BackgroundTransparency = 1,
 								Text = spec.title,
 								FontFace = Theme.Fonts.BodyBold,

@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Sounds)
+local TextMeasure = require(script.Parent.TextMeasure)
 local Theme = require(script.Parent.Theme)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -245,20 +246,37 @@ local PLAQUE_PAD = 18
 local PLAQUE_MIN = 140
 
 -- The title on a dark plaque with a light stone edge, centred on its parent (the title band). As wide as its one line
--- of text, at most MaxWidth ('…' at the end past that), at least PLAQUE_MIN: the list centres a short title on it
--- (owner 2026-12-09: "Dokąd?" stood at the plaque's left end).
+-- of text, at least PLAQUE_MIN: the title stands centred on it (owner 2026-12-09: "Dokąd?" stood at the plaque's left
+-- end). Owner 2026-12-09 ("są ... w tytułach menu"): the width comes from UI/TextMeasure, not from AutomaticSize, which
+-- under the UI scale rounded a title a pixel short and cut it to "…"; a title wider than MaxWidth shrinks its text
+-- (down to MIN_TEXT) instead of ending in "…".
+local MIN_TEXT = 15 -- Theme.TextSize.Caption
 function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 	local maxWidth = scope:Computed(function(use): number
 		return math.max(PLAQUE_MIN, use(props.MaxWidth))
+	end)
+	local textSize = scope:Computed(function(use): number
+		local size = use(props.TextSize)
+		return TextMeasure.fitSize(
+			use,
+			use(props.Text),
+			Theme.Fonts.Display,
+			size,
+			MIN_TEXT,
+			use(maxWidth) - 2 * PLAQUE_PAD
+		)
+	end)
+	local width = scope:Computed(function(use): number
+		local text = TextMeasure.width(use, use(props.Text), Theme.Fonts.Display, use(textSize))
+		return math.clamp(text + 2 * PLAQUE_PAD, PLAQUE_MIN, use(maxWidth))
 	end)
 	return scope:New("Frame")({
 		Name = "Plaque",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(0, use(props.Height))
+			return UDim2.fromOffset(use(width), use(props.Height))
 		end),
-		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = W.Plaque,
 		BorderSizePixel = 0,
 		ZIndex = props.ZIndex,
@@ -270,38 +288,17 @@ function Wood.plaque(scope: Scope, props: PlaqueProps): Instance
 				Color = W.PlaqueEdge,
 			}),
 			scope:New("UIGradient")({ Rotation = 90, Color = STONE }),
-			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, PLAQUE_PAD),
-				PaddingRight = UDim.new(0, PLAQUE_PAD),
-			}),
-			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-			}),
-			scope:New("UISizeConstraint")({
-				MinSize = Vector2.new(PLAQUE_MIN, 0),
-				MaxSize = scope:Computed(function(use): Vector2
-					return Vector2.new(use(maxWidth), math.huge)
-				end),
-			}),
 			scope:New("TextLabel")({
 				Name = "Title",
-				Size = UDim2.fromScale(0, 1),
-				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
 				Text = props.Text,
 				FontFace = Theme.Fonts.Display,
-				TextSize = props.TextSize,
+				TextSize = textSize,
 				TextColor3 = W.PlaqueText,
 				TextWrapped = false,
-				TextTruncate = Enum.TextTruncate.AtEnd,
+				TextXAlignment = Enum.TextXAlignment.Center,
 				ZIndex = props.ZIndex,
-				[Children] = scope:New("UISizeConstraint")({
-					MaxSize = scope:Computed(function(use): Vector2
-						return Vector2.new(math.max(0, use(maxWidth) - 2 * PLAQUE_PAD), math.huge)
-					end),
-				}),
 			}),
 		},
 	})

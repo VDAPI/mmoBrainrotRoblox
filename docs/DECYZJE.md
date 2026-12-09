@@ -6490,3 +6490,11 @@
   Player (jego postacie wypadają z rankingów, Krwawego Księżyca i rankingu areny, jak każdy admin). `/gold`, `/shards`,
   `/setgold`, `/setshards`, `/premium grant|take` i `/vip` (oprócz `month`) przyjmują na końcu gracza z tego serwera
   (bez niego: wywołujący), żeby dać testerowi VIP, walutę albo przepustkę bez Robux.
+- 2026-12-09 (właściciel: „menu od NPC nie wyświetlają się na środku”): okno NPC bez plecaka (rozmowa, quest, skrytka,
+  sklepy bez sprzedaży) stoi na PC na środku; usługa z plecakiem stoi po swojej stronie pary wyśrodkowanej razem
+  (`WindowFrame.npcPlace(bag, withBackpack)`), a gdy zastępuje okno ze środka, przesuwa się tam płynnie (0,25 s).
+  Zastępuje zasadę 2026-12-07 „jedno miejsce okien NPC” (ramka skakała wtedy tylko przez rozmiar).
+- 2026-12-09 (właściciel: „ucina niektóre napisy i są ... w tytułach menu”): napis z `AutomaticSize` X i
+  `TextTruncate` pod `UIScale` Roblox zaokrągla o piksel za wąsko (błąd Robloxa, otwarty) i przed wczytaniem czcionki
+  mierzy domyślną. Takie napisy biorą szerokość z `UI/TextMeasure` (pomiar czcionką + 6 px zapasu); tytuł okna nie ma
+  już „…” wcale (za długi zmniejsza tekst do 15), przycisk o stałej szerokości mierzy napis i bierze mały margines.

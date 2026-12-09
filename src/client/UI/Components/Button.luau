@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -162,7 +163,16 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 	local side = scope:Computed(function(use): UDim
 		local size: UDim2? = use(props.Size)
 		local narrow = size ~= nil and size.X.Scale == 0 and size.X.Offset < NARROW
-		return UDim.new(0, if narrow or use(tight) then Theme.Padding.Tiny else Theme.Padding.Medium)
+		-- owner 2026-12-09 ("..."): Roblox's TextFits says true for a label the UI scale's rounding cuts by a pixel, so
+		-- a button of a set width also measures its label (UI/TextMeasure, with its slack) and takes the tiny padding
+		-- when the usual one leaves it less
+		local short = false
+		if size ~= nil and size.X.Scale == 0 then
+			local textSize: number = use(props.TextSize) or Theme.TextSize.Body
+			local need = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, textSize)
+			short = need + 2 * Theme.Padding.Medium > size.X.Offset
+		end
+		return UDim.new(0, if narrow or short or use(tight) then Theme.Padding.Tiny else Theme.Padding.Medium)
 	end)
 
 	return scope:New("TextButton")({

@@ -285,8 +285,10 @@ describe("uifit", function()
 				"Size = UDim2.new(1, 0, 1, EDGE)",
 				"PaddingTop = UDim.new(0, EDGE)",
 				"HorizontalScrollBarInset = Enum.ScrollBarInset.None",
-				-- owner 2026-12-09: an even row gives every tab one width; the height stays the strip's less the bar
-				"return UDim2.new(0, width or 0, 1, -barSpace)",
+				-- owner 2026-12-09: an even row gives every tab one width, else each its measured label (UI/TextMeasure,
+				-- not AutomaticSize: "…" under the UI scale); the height stays the strip's less the bar
+				"return UDim2.new(0, width, 1, -barSpace)",
+				"TextMeasure.width(use, use(tab.label), Theme.Fonts.BodyBold, f.size) + 2 * f.pad",
 			}
 		do
 			if not string.find(tabs, needle, 1, true) then

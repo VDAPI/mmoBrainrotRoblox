@@ -13,13 +13,16 @@
 -- WindowRules.partner). A build function may return Components/Window's Parts (content, Footer, Scroll,
 -- HeaderAction) instead of its bare content.
 -- Owner 2026-12-07 ("NPC windows jump and keep changing size"): every NPC window (WindowRules.NPC) has one size
--- (UI/NpcWindow) and on desktop opens at one place (WindowFrame.npcPlace), with or without the backpack beside it.
+-- (UI/NpcWindow). Owner 2026-12-09 ("menus from NPCs don't show in the centre"): on desktop one without the backpack
+-- opens in the centre (WindowFrame.npcPlace); a service that brings the backpack stands on its side of the centred
+-- pair and, when it replaces a centred NPC window (the dialogue's "Trade"), slides there from the centre.
 -- Hotkeys only work while enabled (ScreenController enables them in the "playing" phase).
 -- S23: `overlay` windows (the dev panel) neither close other windows nor get closed by them; on desktop they
 -- open at the right edge. Esc closes the normal windows first and overlays last. Overlay hotkeys win over
 -- the other windows' keys; `enabled` hides a window's hotkey from players who may not use it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -240,12 +243,38 @@ local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	return Vector2.new(left.x, left.y), Vector2.new(right.x, right.y)
 end
 
--- Owner 2026-12-07: the desktop offset of every NPC window (Logic/WindowFrame.npcPlace), the service's side of the pair.
+-- The desktop offset of an NPC window without the backpack (Logic/WindowFrame.npcPlace): the centre (owner 2026-12-09).
 local function npcOffset(): Vector2
 	local inventory = defs[INVENTORY]
 	local bag = if inventory then inventory.size else Vector2.zero
-	local place = WindowFrame.npcPlace({ w = bag.X, h = bag.Y })
+	local place = WindowFrame.npcPlace({ w = bag.X, h = bag.Y }, false)
 	return Vector2.new(place.x, place.y)
+end
+
+-- Owner 2026-12-09: a service opening beside the backpack where a centred NPC window stood (the dialogue's "Trade")
+-- glides from the centre to its side of the pair instead of appearing 286 px to the right. A drag ends the glide.
+local SLIDE_TIME = 0.25
+local function slide(entry: OpenWindow, from: Vector2, to: Vector2)
+	if (to - from).Magnitude < 1 then
+		return
+	end
+	entry.place:set(from)
+	local started = os.clock()
+	local last = from
+	local connection: RBXScriptConnection
+	connection = RunService.RenderStepped:Connect(function()
+		if Fusion.peek(entry.place) ~= last then
+			connection:Disconnect() -- dragged meanwhile
+			return
+		end
+		local t = math.min(1, (os.clock() - started) / SLIDE_TIME)
+		last = from:Lerp(to, 1 - (1 - t) ^ 3)
+		entry.place:set(last)
+		if t >= 1 then
+			connection:Disconnect()
+		end
+	end)
+	table.insert(entry.scope, connection)
 end
 
 local function topService(): string?
@@ -276,6 +305,13 @@ function WindowManager.Open(id: string)
 		return
 	end
 	local plan = WindowRules.onOpen(rules, id)
+	-- a centred NPC window (no backpack beside it) closing for the one opening now
+	local fromCentre = false
+	for _, closingId in plan.close do
+		if WindowRules.isNpc(closingId) and not WindowRules.bringsBackpack(closingId) and open[closingId] then
+			fromCentre = true
+		end
+	end
 	destroyAll(plan.close)
 	if #plan.open == 0 then
 		local target = WindowRules.resolve(rules, id)
@@ -290,6 +326,7 @@ function WindowManager.Open(id: string)
 			continue
 		end
 		local offset: Vector2? = nil
+		local glide = false
 		local backpack = open[INVENTORY]
 		if desktop and WindowRules.bringsBackpack(openId) then
 			local invOffset, serviceOffset = pairOffsets(openId)
@@ -298,9 +335,10 @@ function WindowManager.Open(id: string)
 				backpack.place:set(invOffset)
 			end
 			offset = serviceOffset
+			glide = fromCentre
 		elseif desktop and WindowRules.isNpc(openId) then
-			-- Owner 2026-12-07 ("NPC windows jump"): the NPC windows without the backpack (the dialogue, a quest page,
-			-- the vault) stand where a service does next to it, so going between them never moves the frame.
+			-- Owner 2026-12-09: the NPC windows without the backpack (the dialogue, a quest page, the vault, the
+			-- Huntmaster's shop) stand in the centre of the screen.
 			offset = npcOffset()
 		elseif desktop and openId == INVENTORY then
 			-- Next to the service opening with it, else next to the open one, which steps aside to make room.
@@ -323,6 +361,10 @@ function WindowManager.Open(id: string)
 			end
 		end
 		openWindow(openId, offset)
+		local entry = open[openId]
+		if glide and entry and offset then
+			slide(entry, Vector2.zero, offset)
+		end
 	end
 end
 

@@ -190,9 +190,11 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   plecak przycisk „◂ <usługa>”.
 - Okna NPC (właściciel 2026-12-07: „skaczą przy zmianach okien i ciągle zmieniają wielkość”): każde okno z listy
   `WindowRules.NPC` (rozmowa, quest, tablica, sklepy, kowal, alchemik, skrytka, poczta, aukcja, stajnia, arena,
-  fryzjer, ...) ma jeden rozmiar `WindowFrame.NPC` (1080×700, w kontrolerze `size = NpcWindow.SIZE`) i na PC jedno
-  miejsce `WindowFrame.npcPlace` (miejsce usługi obok plecaka, także bez plecaka). Zmiana okna, zakładki ani strony nie
-  rusza ramki; treść, która się nie mieści, przewija się w niej. Nowe okno NPC: dopisz id do `WindowRules.NPC`.
+  fryzjer, ...) ma jeden rozmiar `WindowFrame.NPC` (1080×700, w kontrolerze `size = NpcWindow.SIZE`). Na PC
+  (właściciel 2026-12-09: „nie wyświetlają się na środku”) okno bez plecaka stoi na środku ekranu
+  (`WindowFrame.npcPlace`), usługa z plecakiem po swojej stronie pary, a para razem na środku; gdy usługa zastępuje
+  okno ze środka (rozmowa → „Handel”), `WindowManager` przesuwa ją płynnie w bok. Zakładka ani strona nie rusza ramki;
+  treść, która się nie mieści, przewija się w niej. Nowe okno NPC: dopisz id do `WindowRules.NPC`.
 - Treść:
   - odstęp od brzegu 22 na PC, 14 na telefonie;
   - 8 między elementami, 14 między sekcjami;
@@ -243,6 +245,10 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - Title 30; Hero 64.
 
   Bez `TextScaled` w tekstach.
+- Napis szeroki jak jego tekst (tytuł okna, nagłówek sekcji, zakładka, etykieta w rzędzie): szerokość z
+  `UI/TextMeasure.width`, nie `AutomaticSize` X. Pod skalą UI Roblox zaokrągla taki napis o piksel za wąsko i tnie go
+  na „…” (właściciel 2026-12-09); `TextMeasure` mierzy go jego czcionką (`TextService:GetTextBoundsAsync`) z zapasem.
+  Tytuł na tabliczce nigdy nie kończy się „…”: za długi zmniejsza tekst (`TextMeasure.fitSize`).
 - Size:
   - dotyk i przyciski: MinTouch 44, ButtonHeight 52 (ButtonHeightSmall 40 tylko na PC), IconButton 52,
     InputHeight 52;

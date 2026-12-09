@@ -27,6 +27,7 @@ local Social = require(ReplicatedStorage.Shared.Logic.Social)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
@@ -72,8 +73,15 @@ local function labelWithInfo(scope: Scope, key: string, infoKey: string, order: 
 			}),
 			scope:New("TextLabel")({
 				LayoutOrder = 1,
-				Size = UDim2.fromScale(0, 1),
-				AutomaticSize = Enum.AutomaticSize.X,
+				-- measured (UI/TextMeasure): AutomaticSize rounded it a pixel short under the UI scale ("…")
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(
+						0,
+						TextMeasure.width(use, Text.get(use, key), Theme.Fonts.BodyBold, Theme.TextSize.Small),
+						1,
+						0
+					)
+				end),
 				BackgroundTransparency = 1,
 				Text = Text.T(scope, key),
 				FontFace = Theme.Fonts.BodyBold,

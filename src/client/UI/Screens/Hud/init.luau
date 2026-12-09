@@ -76,6 +76,7 @@ local SeasonButton = require(script.SeasonButton) -- S152b
 local StackChip = require(script.StackChip) -- UI plan package A
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local TargetFrame = require(script.TargetFrame)
@@ -344,8 +345,12 @@ local function portrait(scope: Scope): Instance
 					scope:New("TextLabel")({
 						Name = "CharName",
 						LayoutOrder = 1,
-						Size = UDim2.fromScale(0, 1),
-						AutomaticSize = Enum.AutomaticSize.X,
+						-- measured (UI/TextMeasure): AutomaticSize rounded it short under the UI scale ("…")
+						Size = scope:Computed(function(use): UDim2
+							local width =
+								TextMeasure.width(use, use(name) or "", Theme.Fonts.Display, Theme.TextSize.Large)
+							return UDim2.new(0, width, 1, 0)
+						end),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
 							return use(name) or ""

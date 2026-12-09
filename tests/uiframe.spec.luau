@@ -333,35 +333,48 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		end
 	end)
 
-	T.it("gives every NPC window one size and on PC one place on the screen (owner 2026-12-07)", function()
-		local byId: { [string]: Window } = {}
-		for _, w in windows() do
-			byId[w.id] = w
-		end
-		for id in WindowRules.NPC do
-			local w = assert(byId[id], `NPC window {id} is not registered`)
-			T.expect({ id, w.w, w.h }).toEqual({ id, WindowFrame.NPC.w, WindowFrame.NPC.h })
-		end
-		local backpack = assert(byId[WindowRules.INVENTORY], "the companion backpack")
-		local bag = { w = backpack.w, h = backpack.h }
-		local _, service = WindowFrame.pair(WindowFrame.NPC, bag)
-		T.expect(WindowFrame.npcPlace(bag)).toEqual(service)
-		-- the NPC place stands inside every PC screen, under the top bar
-		for _, screen in screens() do
-			if not screen.touch then
-				local canvas = { w = screen.w, h = screen.h }
-				local frame = WindowFrame.rect(canvas, WindowFrame.NPC, WindowFrame.npcPlace(bag), false, screen.bar)
-				local layer = { left = 0, top = screen.bar + WindowFrame.TOP_GAP, right = screen.w, bottom = screen.h }
-				T.expect({ screen.name, inside(frame.window, layer) }).toEqual({ screen.name, true })
+	T.it(
+		"gives every NPC window one size; on PC the centre, or its side of the centred pair with the backpack",
+		function()
+			local byId: { [string]: Window } = {}
+			for _, w in windows() do
+				byId[w.id] = w
 			end
+			for id in WindowRules.NPC do
+				local w = assert(byId[id], `NPC window {id} is not registered`)
+				T.expect({ id, w.w, w.h }).toEqual({ id, WindowFrame.NPC.w, WindowFrame.NPC.h })
+			end
+			local backpack = assert(byId[WindowRules.INVENTORY], "the companion backpack")
+			local bag = { w = backpack.w, h = backpack.h }
+			local _, service = WindowFrame.pair(WindowFrame.NPC, bag)
+			-- owner 2026-12-09 ("menus from NPCs don't show in the centre"): alone in the centre, with the backpack on the
+			-- service's side of the pair (centred as a whole)
+			T.expect(WindowFrame.npcPlace(bag)).toEqual({ x = 0, y = 0 })
+			T.expect(WindowFrame.npcPlace(bag, true)).toEqual(service)
+			-- both places stand inside every PC screen, under the top bar
+			for _, screen in screens() do
+				if not screen.touch then
+					local canvas = { w = screen.w, h = screen.h }
+					local layer =
+						{ left = 0, top = screen.bar + WindowFrame.TOP_GAP, right = screen.w, bottom = screen.h }
+					for _, withBackpack in { false, true } do
+						local place = WindowFrame.npcPlace(bag, withBackpack)
+						local frame = WindowFrame.rect(canvas, WindowFrame.NPC, place, false, screen.bar)
+						T.expect({ screen.name, withBackpack, inside(frame.window, layer) })
+							.toEqual({ screen.name, withBackpack, true })
+					end
+				end
+			end
+			-- the window manager opens the NPC windows there and the controllers take the size from UI/NpcWindow
+			local manager = fs.readFile("src/client/Controllers/WindowManager.luau")
+			T.expect(string.find(manager, "WindowRules.isNpc(openId)", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(manager, "WindowFrame.npcPlace(", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(manager, "slide(entry, Vector2.zero, offset)", 1, true) ~= nil).toBe(true)
+			local helper = fs.readFile("src/client/UI/NpcWindow.luau")
+			T.expect(string.find(helper, "Vector2.new(WindowFrame.NPC.w, WindowFrame.NPC.h)", 1, true) ~= nil)
+				.toBe(true)
 		end
-		-- the window manager opens the NPC windows there and the controllers take the size from UI/NpcWindow
-		local manager = fs.readFile("src/client/Controllers/WindowManager.luau")
-		T.expect(string.find(manager, "WindowRules.isNpc(openId)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(manager, "WindowFrame.npcPlace(", 1, true) ~= nil).toBe(true)
-		local helper = fs.readFile("src/client/UI/NpcWindow.luau")
-		T.expect(string.find(helper, "Vector2.new(WindowFrame.NPC.w, WindowFrame.NPC.h)", 1, true) ~= nil).toBe(true)
-	end)
+	)
 
 	T.it("reproduces today's window, its drag and the service pairs by default", function()
 		-- Components/Window: centred at the offset, ✕ 6 from the right, content Padding.Large under a 52 title bar
