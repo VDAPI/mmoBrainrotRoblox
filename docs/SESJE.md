@@ -16283,8 +16283,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `Data/VfxTextures`, `art/vfx/*`, `tools/vfx/make_textures.py`, `tests/vfxtextures.spec.luau`.
 - Czternasta runda w Studio (bez obrysu stożka, okrągłe łuki, Egzekucja bez różowej kuli, fiolet łańcucha i lądowania
   Pioruna, Młot dobre): światło trafienia od `Juice` przy umiejętności z własnym wyglądem słabsze i bliższe
-  (`Config.Vfx.juice.bareLight` 0,6, `bareRange` 0,8), u czerwonej umiejętności pomarańczowe (było brzoskwiniowe
-  5,4 na 21 studów przy Rozdarciu i Egzekucji); rdzeń czerwonego serca mniejszy, jego mgiełka ku pomarańczowi
+  (`Config.Vfx.juice.bareLight` 0,6, `bareRange` 0,8) i w kolorze umiejętności zamiast pastelu stylu, u czerwonej
+  pomarańczowe (było brzoskwiniowe 5,4 na 21 studów przy Rozdarciu i Egzekucji, żółte przy fioletowych piorunach); rdzeń czerwonego serca mniejszy, jego mgiełka ku pomarańczowi
   i rośnie 1,6× zamiast 2,2× (`SgKit.core`), światło innych serc 3 na 3× rozmiaru (było 5 na 4×, stal Rozpłatania
   prześwietlała klatkę); Wojownik bez ciemnego karmazynu i czerwono-czarnego dymu (Krwawy Szał, Rozdarcie, Egzekucja,
   zużycie Furii, ogony zamachów i spiral): poświata furii `FURY` (wściekłość ku żarowi), dym `ASH`, test
