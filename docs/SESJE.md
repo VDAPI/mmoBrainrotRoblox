@@ -16132,6 +16132,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   walką), `PathService` (bez `inRun`), `Data/Npcs` (usługa `expreset`, `oblivion_monk`), `Data/Town/npcExtra` (240, 10),
   `Data/NpcLooks`, `Data/NpcStyles`, `Logic/MapMarkers`, `WorldMap/Cards`, `NpcController` (okno potwierdzenia z poziomem,
   procentem i ceną), `Config.ExpReset`, `tools/balance_reasons`, Locale, `docs/ROZWOJ.md` 2.9, `docs/DESIGN.md`, dane wiki.
+
 ## 2026-12-08: podpisy umiejętności (efekty każdej umiejętności osobno)
 - Właściciel: umiejętności „na jedno kopyto”, mało cząsteczek, „kwadraty pobugowane”. Przyczyny: każde trafienie to ta
   sama paczka (gwiazda trafienia, iskry, pierścień, wspólny sok), a błyskawice, odłamki, kolce i drzazgi to świecące klocki.
