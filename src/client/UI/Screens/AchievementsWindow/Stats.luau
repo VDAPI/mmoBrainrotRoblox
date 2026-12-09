@@ -362,7 +362,13 @@ function Stats.page(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 		[Out("AbsoluteSize")] = measured,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, B.gap) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, B.scroll - 6) }),
+			-- the cards' and tiles' edges stay inside the scrolling frame (it clips what stands past its sides)
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, Theme.Stroke.Normal),
+				PaddingBottom = UDim.new(0, Theme.Stroke.Normal),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Normal),
+				PaddingRight = UDim.new(0, B.scroll - 6),
+			}),
 			content :: any,
 		},
 	})

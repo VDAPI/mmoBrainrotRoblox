@@ -9,9 +9,10 @@
 -- the name and how many were slain, "?" and "???" until the first kill. The details of the chosen one (PC and a
 -- tablet a panel on the right, a phone a sheet over the window): the model from the first kill (WorldMap/Preview, the
 -- map cards' builder), the name, the map, the family, "Slain: N" and what the kills reveal (Data/Bestiary.REVEAL: the
--- levels, where and how it attacks, then the drops seen and the defence, then the weaknesses; "Kill N to learn more"
--- before). Everything from Logic/Bestiary over Context.st (the replicated character.ach); no rule of its own. While the
--- achievements are paused (Config.Achievements.paused) the bestiary has no points and no bonus to show.
+-- levels with a monster's life and attack, where and how it attacks, then the drops seen and the defence, then the
+-- weaknesses; "Kill N to learn more" before). Everything from Logic/Bestiary over Context.st (the replicated
+-- character.ach); no rule of its own. While the achievements are paused (Config.Achievements.paused) the bestiary has
+-- no points and no bonus to show.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,6 +25,8 @@ local Families = require(ReplicatedStorage.Shared.Data.Families)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemName = require(ReplicatedStorage.Shared.Logic.ItemName)
+local MonsterStats = require(ReplicatedStorage.Shared.Logic.MonsterStats)
+local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Preview = require(script.Parent.Parent.WorldMap.Preview)
 local SectionLabel = require(script.Parent.Parent.Parent.Components.SectionLabel)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -293,7 +296,13 @@ function BestiaryTab.list(scope: Scope, ctx: Context.Ctx, device: WorldLayout.De
 		[Out("AbsoluteSize")] = measured,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, B.gap) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, B.scroll - 6) }),
+			-- the cards' and tiles' edges stay inside the scrolling frame (it clips what stands past its sides)
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, Theme.Stroke.Normal),
+				PaddingBottom = UDim.new(0, Theme.Stroke.Normal),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Normal),
+				PaddingRight = UDim.new(0, B.scroll - 6),
+			}),
 			content :: any,
 		},
 	})
@@ -398,6 +407,22 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 			Theme.TextSize.Body,
 			Theme.Paper.Text
 		)
+		-- a monster's life and attack in the middle of its levels (the world map's card line)
+		local def = if view.boss then nil else Monsters.get(view.id)
+		if def then
+			local mid = math.floor((levels.min + levels.max) / 2 + 0.5)
+			local stats = MonsterStats.compute(def :: any, mid, "normal")
+			text(
+				Text.get(use, "worldmap.card.monsterStats", {
+					level = stats.level,
+					hp = Format.number(stats.maxHp),
+					atk = Format.number(math.floor(stats.attack + 0.5)),
+				}),
+				Theme.Fonts.Body,
+				Theme.TextSize.Small,
+				Theme.Paper.Text
+			)
+		end
 		text(
 			Text.get(use, if view.cave then "best.where.cave" else "best.where.open", { region = region }),
 			Theme.Fonts.Body,

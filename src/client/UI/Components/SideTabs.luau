@@ -25,6 +25,9 @@ export type Props = {
 	Surface: Theme.SurfaceName?, -- S135 (default "paper")
 }
 
+-- Room around the rows for their edge (a scrolling frame clips what stands past its sides).
+local EDGE = Theme.Stroke.Normal
+
 local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local rows = {}
 	for i, tab in props.Tabs do
@@ -99,6 +102,13 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		ScrollBarThickness = 4,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+			-- the rows' edges stay inside the scrolling frame, which would cut them at its sides (2026-12-09)
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, EDGE),
+				PaddingBottom = UDim.new(0, EDGE),
+				PaddingLeft = UDim.new(0, EDGE),
+				PaddingRight = UDim.new(0, EDGE),
+			}),
 			rows :: any,
 		},
 	})
