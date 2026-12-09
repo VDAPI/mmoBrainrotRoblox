@@ -648,6 +648,13 @@ local Config = {
 		budget = 24,
 		margin = 0.02,
 		maxSwing = 0.5,
+		-- 2026-12-09: a leg may push a panel's top segment `push` times as far as it swings by itself (a robe's tube
+		-- kicked back in a sprint rides the gown out instead of passing through it)
+		push = 1.5,
+		-- 2026-12-09: panels cut at their folds (Logic/ClothSway.chain): per fold down, a front flap follows the run
+		-- `follow` times as much (it hangs), a back panel `trail` times (a cape bends out), the wave comes `lag` radians
+		-- later and `flap` times wider, and the widest swing grows by `reach` of maxSwing
+		fold = { follow = 0.6, trail = 1.3, lag = 0.9, flap = 1.25, reach = 0.3 },
 	},
 	Companion = {
 		followDist = 6,

@@ -7,8 +7,15 @@ rendered with Cycles from the front, three-quarter, side and back.
     python tools/kits/fitting.py --glb art/kits_src/kit_cleric.glb --out DIR [--kit kit_cleric]
                                  [--outfit outfit_cleric_dawn] [--poses idle,walk,run,reach] [--res 360]
                                  [--only fur_wolf,...]  (only the pieces whose names start so: kit_parts' groups)
+                                 [--hide mw_tabard_b,fold_mage_warlock-mw_tabard_b]  (leaves out the pieces, its
+                                                                    own or the parts kit's, whose names start so)
+                                 [--probe back:230,385;side:100,300]  (prints the surfaces a ray from that camera
+                                                                    through that pixel of its tile meets: what pokes
+                                                                    through what)
                                  [--close]  (cameras on the upper body)
                                  [--onesided]  (back faces transparent, as Roblox draws them: shows inverted faces)
+                                 [--parts art/kits/kit_parts.glb]  (as the game wears the kit: its patch's groups
+                                                                    and fold segments from the parts kit)
         -> DIR/<kit>__<outfit>.png (one row per pose) and DIR/<kit>__report.txt (pieces sunk into the body or
            floating off their part, panels the legs pass through in each pose)
 
@@ -23,6 +30,9 @@ import sys
 
 import bpy
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import swaydata  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -113,10 +123,36 @@ POSES = {
 
 CLOSE = False  # --close: cameras on the upper body
 STANDIN = None  # --standin: stand-in boxes for a kit's own pieces (its tunic, a quiver)
+HIDE = ()  # --hide: name prefixes left out
+PROBES = []  # --probe: (camera, x, y) pixels of a tile
+
+
+def probe(sc, cam, px, py, res):
+    """Every surface the ray from the camera through pixel (px, py) of its tile passes, nearest first (object, kit
+    frame point in Roblox axes, facing the camera or not)."""
+    w, h = res, int(res * 1.45)
+    frame = [cam.matrix_world @ v for v in cam.data.view_frame(scene=sc)]  # top right, bottom right, bottom left, top left
+    tr, br, bl, tl = frame
+    u, v = (px + 0.5) / w, (py + 0.5) / h
+    top = tl + (tr - tl) * u
+    bottom = bl + (br - bl) * u
+    target = top + (bottom - top) * v
+    origin = cam.matrix_world.translation.copy()
+    d = (target - origin).normalized()
+    dg = bpy.context.evaluated_depsgraph_get()
+    out, at = [], origin
+    for _ in range(12):
+        hit, loc, normal, _i, ob, _m = sc.ray_cast(dg, at, d)
+        if not hit:
+            break
+        out.append((ob.name, bl2rb(loc), "front" if normal.dot(d) < 0 else "back"))
+        at = loc + d * 1e-4
+    return out
 ONE_SIDED = False  # --onesided: materials drawn from the front only, as in Roblox
 
 # Config.Cloth (keep in step with src/shared/Config.luau)
-CLOTH = dict(pitch=0.32, runSpeed=22, front=0.35, margin=0.02, maxSwing=0.5)
+CLOTH = dict(push=1.5, pitch=0.32, runSpeed=22, front=0.35, margin=0.02, maxSwing=0.5,
+             follow=0.6, trail=1.3, reach=0.3)  # Config.Cloth (+ fold)
 
 
 def one_sided():
@@ -164,23 +200,32 @@ def kit_pieces(kit):
 
 
 def sway_table():
+    """{piece: {"hinge", "side", "amp", "folds"}} (tools/kits/swaydata.py)."""
+    return swaydata.sway_table()
+
+
+def patch_table():
+    """Data/ClassKits.PATCH: {kit: (groups added from kit_parts, own pieces hidden)}."""
     src = open(os.path.join(DATA, "ClassKits.luau"), encoding="utf8").read()
-    num = r"(-?[\d.]+)"
-    call = r"sway\(\{\s*" + num + r",\s*" + num + r",\s*" + num + r"\s*\},\s*\"(\w+)\",\s*" + num + r"\)"
-    named = {}
-    for m in re.finditer(r"local (\w+) = " + call, src):
-        named[m.group(1)] = ((float(m.group(2)), float(m.group(3)), float(m.group(4))), m.group(5), float(m.group(6)))
-    body = src[src.index("ClassKits.SWAY = table.freeze({"):]
-    body = body[: body.index("} :: { [string]: Sway })")]
+    body = src[src.index("ClassKits.PATCH = table.freeze({"):]
+    body = body[: body.index("} :: { [string]: Patch })")]
     out = {}
-    for line in body.splitlines():
-        m = re.match(r"\s*(\w+) = (\w+),", line)
-        if m and m.group(2) in named:
-            out[m.group(1)] = named[m.group(2)]
-            continue
-        m = re.match(r"\s*(\w+) = " + call, line)
-        if m:
-            out[m.group(1)] = ((float(m.group(2)), float(m.group(3)), float(m.group(4))), m.group(5), float(m.group(6)))
+    name, text, depth = None, "", 0
+    for line in body.splitlines()[1:]:
+        code = line.split("--")[0]
+        if name is None:
+            m = re.match(r"\t(\w+) = \{", code)
+            if not m:
+                continue
+            name, text, depth = m.group(1), "", 0
+        text += code + "\n"
+        depth += code.count("{") - code.count("}")
+        if depth <= 0:
+            add = re.search(r"add = \{([^}]*)\}", text)
+            hide = re.search(r"hide = \{([^}]*)\}", text, re.S)
+            out[name] = (re.findall(r'"([^"]+)"', add.group(1)) if add else [],
+                         re.findall(r'"([^"]+)"', hide.group(1)) if hide else [])
+            name = None
     return out
 
 
@@ -329,12 +374,22 @@ def marker_frame(objs):
                 return o
         return None
 
+    def centre(o):
+        # a marker's place is its mesh's centre: the class kits' GLBs leave the objects at the origin and move the
+        # vertices (kit_parts places the objects)
+        vs = getattr(o.data, "vertices", None)
+        if not vs:
+            return o.matrix_world.translation
+        lo = [min(v.co[i] for v in vs) for i in range(3)]
+        hi = [max(v.co[i] for v in vs) for i in range(3)]
+        return o.matrix_world @ Vector([(a + b) / 2 for a, b in zip(lo, hi)])
+
     ref, up, fwd = find("__ref"), find("__up"), find("__fwd")
     if not (ref and up and fwd):
         return Matrix.Identity(4), 1.0
-    o = ref.matrix_world.translation
-    u = up.matrix_world.translation - o
-    f = fwd.matrix_world.translation - o
+    o = centre(ref)
+    u = centre(up) - o
+    f = centre(fwd) - o
     scale = 2.0 / u.length  # the markers stand 2 studs apart
     z = u.normalized()
     y = f.normalized()  # Blender forward
@@ -393,7 +448,8 @@ def leg_reach(box, part_half):
 
 
 def legs_reach(kit_objs, pieces):
-    """Util/AvatarBuild.noteReach: per leg, the widest reach of its pieces at its top and bottom (x, z)."""
+    """Util/AvatarBuild.noteReach: per leg, the widest reach of its pieces at its top and bottom (x, z), and how far
+    they reach past its bottom end (Logic/ClassKit.legPast)."""
     out = {}
     for name, o in kit_objs.items():
         part = pieces[name.split(".")[0]]["attach"]
@@ -405,10 +461,11 @@ def legs_reach(kit_objs, pieces):
         hi = [max(v[i] for v in vs) - c[i] for i in range(3)]
         box = tuple((lo[i] + hi[i]) / 2 for i in range(3)) + tuple((hi[i] - lo[i]) / 2 for i in range(3))
         top, bottom = leg_reach(box, s[1] / 2)
-        cur = out.setdefault(part, [(0.0, 0.0), (0.0, 0.0)])
+        cur = out.setdefault(part, [(0.0, 0.0), (0.0, 0.0), 0.0])
         for k, v in enumerate((top, bottom)):
             if v:
                 cur[k] = (max(cur[k][0], v[0]), max(cur[k][1], v[1]))
+        cur[2] = max(cur[2], -s[1] / 2 - lo[1])
     return out
 
 
@@ -421,9 +478,9 @@ def limbs_world(poses, reach=None):
     def axis(name):
         c, s = REST[name]
         m = poses[name]
+        (tw, tr), (bw, br), past = reach.get(name, [(0.0, 0.0), (0.0, 0.0), 0.0])
         a = m @ Vector((c[0], c[1] + s[1] / 2, c[2]))
-        b = m @ Vector((c[0], c[1] - s[1] / 2, c[2]))
-        (tw, tr), (bw, br) = reach.get(name, [(0.0, 0.0), (0.0, 0.0)])
+        b = m @ Vector((c[0], c[1] - s[1] / 2 - past, c[2]))
         out.append((a, b, max(s[0] / 2, tw), max(s[2] / 2, tr), max(s[0] / 2, bw), max(s[2] / 2, br)))
 
     for side in ("Left", "Right"):
@@ -440,41 +497,139 @@ def limbs_world(poses, reach=None):
     return out
 
 
-def bound(side, panel, limbs):
-    """Logic/ClothSway.bound, in the frame of the part the panel hangs on."""
+def most_of(k):
+    """Logic/ClothSway.most: the widest swing of segment k (0 = the top)."""
+    return CLOTH["maxSwing"] * (1 + CLOTH["reach"] * k)
+
+
+def widest_of(k):
+    """Logic/ClothSway.widest: how far a limb may push segment k out (the top one further than it swings itself)."""
+    return most_of(k) * (CLOTH["push"] if k == 0 else 1)
+
+
+def need(side, panel, limbs, most):
+    """Logic/ClothSway need: the pitch limit that keeps the panel off every limb (Config.Cloth.margin), before it is
+    held to the widest swing `most`; a limb is a tube r thick square to its axis in the (y, z) plane."""
     front = side == "front"
     top, bottom = panel["y"] - 0.05, panel["y"] - panel["hem"]
     face = panel["z"] + panel["inner"]
-    limit = -CLOTH["maxSwing"] if front else CLOTH["maxSwing"]
+    limit = -most if front else most
     m = CLOTH["margin"]
     for a, b, wa, ra, wb, rb_ in limbs:
-        lo, hi = min(a.y, b.y), max(a.y, b.y)
-        if hi < bottom or lo > top:
+        thick = max(ra, rb_)
+        if max(a.y, b.y) + thick < bottom or min(a.y, b.y) - thick > top:
             continue
-        frm, to = max(lo, bottom), min(hi, top)
-        span = b.y - a.y
+        span, dz = b.y - a.y, b.z - a.z
+        t0, t1 = 0.0, 1.0
+        if abs(span) > 1e-6:
+            ta, tb = (bottom - thick - a.y) / span, (top + thick - a.y) / span
+            t0, t1 = max(0.0, min(ta, tb)), min(1.0, max(ta, tb))
+        ln = math.hypot(span, dz)
+        ey, ez = (-dz / ln, span / ln) if ln > 1e-6 else (0.0, 1.0)
         for i in range(7):
-            y = frm + (to - frm) * i / 6
-            t = (y - a.y) / span if abs(span) > 1e-6 else 0
+            t = t0 + (t1 - t0) * i / 6
             x = a.x + (b.x - a.x) * t
-            z = a.z + (b.z - a.z) * t
-            w, r = wa + (wb - wa) * t, ra + (rb_ - ra) * t
+            w = wa + (wb - wa) * t
             if x + w < panel["x0"] - m or x - w > panel["x1"] + m:
                 continue
-            dy = panel["y"] - y
-            if dy <= 0.05:
-                continue
-            if front:
-                limit = max(limit, math.atan2(face - (z - r) + m, dy))
-            else:
-                limit = min(limit, -math.atan2((z + r) + m - face, dy))
-    return max(-CLOTH["maxSwing"], min(CLOTH["maxSwing"], limit))
+            r = ra + (rb_ - ra) * t
+            cy, cz = a.y + span * t, a.z + dz * t
+            for edge in (-1, 1):
+                y, z = cy + edge * r * ey, cz + edge * r * ez
+                if y > top or y < bottom:
+                    continue
+                dy = panel["y"] - y
+                if front:
+                    limit = max(limit, math.atan2(face - z + m, dy))
+                else:
+                    limit = min(limit, -math.atan2(z + m - face, dy))
+    return limit
 
 
-def target(side, amp, forward):
+def bound(side, panel, limbs, k=0):
+    """Logic/ClothSway.bound, in the frame of the part the panel hangs on."""
+    widest = widest_of(k)
+    return max(-widest, min(widest, need(side, panel, limbs, most_of(k))))
+
+
+def keep(side, pitch, b):
+    return max(pitch, b) if side == "front" else min(pitch, b)
+
+
+def pivot_at(segs, angles, k):
+    """Logic/ClothSway.pivot: segment k's pivot (y, z) once the segments above it turned (k from 0 here)."""
+    y, z = segs[k]["y"], segs[k]["z"]
+    for j in range(k - 1, -1, -1):
+        a = angles[j] - (angles[j - 1] if j > 0 else 0)
+        py, pz = segs[j]["y"], segs[j]["z"]
+        dy, dz = y - py, z - pz
+        c, s_ = math.cos(a), math.sin(a)
+        y, z = py + dy * c - dz * s_, pz + dy * s_ + dz * c
+    return y, z
+
+
+def chain(side, segs, limbs, pitches, floors=None):
+    """Logic/ClothSway.chain: every segment's pitch from the top, kept off the limbs from where the segments above left
+    its pivot and at least floors[k] out; a segment that cannot clear a limb within its own widest swing swings the
+    ones above it out just far enough (nearest first)."""
+    n = len(segs)
+    out = 1 if side == "front" else -1
+    angles = [0.0] * n
+    least, pushed = {}, set()
+
+    def at(k):
+        y, z = pivot_at(segs, angles, k)
+        return dict(segs[k], y=y, z=z)
+
+    def clears(k):
+        return need(side, at(k), limbs, most_of(k)) * out <= widest_of(k) + 1e-3
+
+    k, steps = 0, 0
+    while k < n and steps < 4 * n:
+        steps += 1
+        most, push = most_of(k), widest_of(k)
+        raw = need(side, at(k), limbs, most)
+        b = max(-push, min(push, raw))
+        if floors and k in floors:
+            b = keep(side, b, floors[k])
+        if k in least:
+            b = keep(side, b, least[k])
+        spring = max(-most, min(most, pitches[k]))
+        angles[k] = max(-push, min(push, keep(side, spring, b)))
+        if raw * out > push + 1e-3 and k > 0 and k not in pushed:
+            pushed.add(k)
+            j = k - 1
+            while j >= 0:
+                widest = widest_of(j) * out
+                was = angles[j]
+                angles[j] = widest
+                if clears(k):
+                    lo, hi = was, widest
+                    for _ in range(8):
+                        mid = (lo + hi) / 2
+                        angles[j] = mid
+                        if clears(k):
+                            hi = mid
+                        else:
+                            lo = mid
+                    angles[j] = hi
+                    least[j] = hi
+                    break
+                least[j] = widest
+                j -= 1
+            k = max(j, 0)
+        else:
+            k += 1
+    return angles
+
+
+def target(side, amp, forward, k=0):
+    """Logic/ClothSway.target without the wave: segment k of a folded panel follows the run `fold.follow` times as
+    much per fold in front (it hangs) and `fold.trail` times behind (a cape curves out)."""
     run = max(-0.4, min(1, forward / CLOTH["runSpeed"]))
     share = CLOTH["front"] if side == "front" else 1
-    return -(run * CLOTH["pitch"]) * share * amp
+    follow = (CLOTH["follow"] if side == "front" else CLOTH["trail"]) ** k
+    return -(run * CLOTH["pitch"]) * share * amp * follow
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -493,37 +648,57 @@ def inside_box(p, name, poses_inv, pad):
     return all(abs(q[i] - c[i]) < s[i] / 2 - pad for i in range(3))
 
 
-def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
+def fit(glb, kit, outfit, pose_names, out_dir, res, only=None, parts_glb=None):
     clear()
     sc = bpy.context.scene
-    pieces = kit_pieces(kit)
+    pieces = dict(kit_pieces(kit))
     sway = sway_table()
     colors = role_colors(outfit_colors(outfit, kit))
     skin = material("skin", hex_rgb("#C68E6C"), "Plastic")
     base_mat = material("under", hex_rgb("#3A3A40"), "Plastic")
 
-    objs = import_kit(glb)
-    frame, scale = marker_frame(objs)
-    finv = frame.inverted()
+    # --parts: the kit as the game wears it (Util/AvatarBuild.placeKit): the parts kit's groups of its patch and its
+    # fold group (tools/kits/fold_parts.py) instead of the pieces they replace
+    hidden, wanted, parts_pieces = set(), set(), {}
+    if parts_glb:
+        parts_pieces = kit_pieces("kit_parts")
+        add, hide = patch_table().get(kit, ([], []))
+        wanted = set(add)
+        hidden = set(hide)
+        fold_group = "fold_" + (kit[4:] if kit.startswith("kit_") else kit)
+        for name in parts_pieces:
+            if name.startswith(fold_group + "-"):
+                wanted.add(fold_group)
+                hidden.add(swaydata.fold_of(name)[0])
+
     kit_objs = {}
-    for o in objs:
-        base = o.name.split(".")[0]
-        if only and o.type == "MESH" and not base.endswith(("__ref", "__up", "__fwd")) and \
-                not any(base.startswith(g) for g in only):
-            bpy.data.objects.remove(o)
-            continue
-        if o.type != "MESH" or base.endswith(("__ref", "__up", "__fwd")) or base not in pieces:
-            if o.type == "MESH" and not base.endswith(("__ref", "__up", "__fwd")) and base not in pieces:
-                print("unlisted mesh", o.name)
-            bpy.data.objects.remove(o)
-            continue
-        # into the kit's frame, in studs
-        o.matrix_world = Matrix.Scale(scale, 4) @ finv @ o.matrix_world
-        role = pieces[base]["role"]
-        hexc, kind = colors.get(role, ("#808080", "Plastic"))
-        o.data.materials.clear()
-        o.data.materials.append(material("role_" + role, hex_rgb(hexc), kind))
-        kit_objs[o.name] = o
+
+    def place(objs, listed, keep):
+        frame, scale = marker_frame(objs)
+        finv = frame.inverted()
+        for o in objs:
+            base = o.name.split(".")[0]
+            marker = base.endswith(("__ref", "__up", "__fwd"))
+            if o.type != "MESH" or marker or base not in listed or not keep(base) or base.startswith(HIDE):
+                if o.type == "MESH" and not marker and base not in listed:
+                    print("unlisted mesh", o.name)
+                bpy.data.objects.remove(o)
+                continue
+            # into the kit's frame, in studs
+            o.matrix_world = Matrix.Scale(scale, 4) @ finv @ o.matrix_world
+            role = listed[base]["role"]
+            hexc, kind = colors.get(role, ("#808080", "Plastic"))
+            o.data.materials.clear()
+            o.data.materials.append(material("role_" + role, hex_rgb(hexc), kind))
+            kit_objs[o.name] = o
+
+    place(import_kit(glb), pieces,
+          lambda base: base not in hidden and (not only or any(base.startswith(g) for g in only)))
+    if parts_glb:
+        place(import_kit(parts_glb), parts_pieces, lambda base: base.split("-")[0] in wanted)
+        for name, d in parts_pieces.items():
+            if name.split("-")[0] in wanted:
+                pieces[name] = d
 
     # the body
     body = {}
@@ -555,30 +730,43 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
     rest_world = {n: o.matrix_world.copy() for n, o in kit_objs.items()}
     reach = legs_reach(kit_objs, pieces)
 
-    # panels: the pieces of one panel share a part, a hinge and a side
+    # panels: the pieces of one panel share a part, a hinge and a side; a fold group's pieces are its segments (k = 0
+    # hangs from the hinge, k >= 1 from its fold: kit_parts.json "fold"), each kept off the limbs on its own
     panels = {}
     for name, o in kit_objs.items():
         base = name.split(".")[0]
-        if base not in sway:
+        orig, k = swaydata.fold_of(base)
+        if orig not in sway:
             continue
-        hinge, side, amp = sway[base]
+        sw = sway[orig]
+        hinge, side, amp = sw["hinge"], sw["side"], sw["amp"]
+        k = k or 0
         part = pieces[base]["attach"]
         key = (part, hinge, side)
         rc = Vector(REST[part][0])
         h = Vector(hinge) - rc
+        fold = pieces[base].get("fold")
+        pivot = Vector((hinge[0], fold[0], fold[1])) - rc if k > 0 and fold else h
         vs = [v - rc for v in verts_rb(o)]
-        p = panels.setdefault(key, {"part": part, "hinge": h, "side": side, "amp": amp, "members": [],
-                                    "hem": 0.0, "inner": None, "x0": 1e9, "x1": -1e9})
-        p["members"].append(name)
-        p["hem"] = max(p["hem"], h.y - min(v.y for v in vs))
+        p = panels.setdefault(key, {"part": part, "hinge": h, "side": side, "amp": amp, "segs": {}})
+        seg = p["segs"].setdefault(k, {"pivot": pivot, "members": [], "hem": 0.0, "inner": None, "outer": None,
+                                       "x0": 1e9, "x1": -1e9})
+        seg["members"].append(name)
+        seg["hem"] = max(seg["hem"], pivot.y - min(v.y for v in vs))
         near = max(v.z for v in vs) if side == "front" else min(v.z for v in vs)
-        inner = near - h.z
-        if p["inner"] is None:
-            p["inner"] = inner
+        far = min(v.z for v in vs) if side == "front" else max(v.z for v in vs)
+        outer = far - pivot.z
+        if seg["outer"] is None:
+            seg["outer"] = outer
         else:
-            p["inner"] = max(p["inner"], inner) if side == "front" else min(p["inner"], inner)
-        p["x0"] = min(p["x0"], min(v.x for v in vs))
-        p["x1"] = max(p["x1"], max(v.x for v in vs))
+            seg["outer"] = min(seg["outer"], outer) if side == "front" else max(seg["outer"], outer)
+        inner = near - pivot.z
+        if seg["inner"] is None:
+            seg["inner"] = inner
+        else:
+            seg["inner"] = max(seg["inner"], inner) if side == "front" else min(seg["inner"], inner)
+        seg["x0"] = min(seg["x0"], min(v.x for v in vs))
+        seg["x1"] = max(seg["x1"], max(v.x for v in vs))
 
     # light, world, cameras
     world = bpy.data.worlds.new("w")
@@ -648,26 +836,52 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
             o.matrix_world = C @ poses[name] @ CI @ body_rest[name]
         for o in extras:
             o.matrix_world = C @ poses["Head"] @ CI @ extras_rest[o.name]
-        # panels
+        # panels (Logic/ClothSway.chain): each segment from where the one above left its pivot; the panels at the
+        # waist first, their segments' outer faces then limbs for the panels on that side hung from higher up (a cape
+        # over a back tabard)
         swing = {}
-        for key, p in panels.items():
+        under = []  # (side, part, top, bottom, world pitch): the waist's panels' segments
+        order = sorted(panels.items(), key=lambda kv: (0 if kv[1]["part"] == "LowerTorso" else 1,
+                                                       abs(kv[1]["hinge"].z)))
+        for key, p in order:
             part = p["part"]
             rc = Vector(REST[part][0])
             # limbs in the part's frame (its rest centre at the origin, posed)
             to_part = Matrix.Translation(-rc) @ poses_inv[part]
             local = [(to_part @ a, to_part @ b, *rest) for a, b, *rest in limbs]
-            panel = {"y": p["hinge"].y, "z": p["hinge"].z, "hem": p["hem"], "inner": p["inner"],
-                     "x0": p["x0"], "x1": p["x1"]}
-            pitch = target(p["side"], p["amp"], speed)
-            b = bound(p["side"], panel, local)
-            kept = max(pitch, b) if p["side"] == "front" else min(pitch, b)
-            if abs(kept - pitch) > 0.02:
-                report.append(f"{pose_name}: panel {part} {p['side']} {p['members'][0]}: legs push it "
-                              f"{math.degrees(kept - pitch):+.0f} deg (spring {math.degrees(pitch):+.0f})")
-            h = p["hinge"] + rc
-            turn = Matrix.Translation(h) @ Matrix.Rotation(kept, 4, "X") @ Matrix.Translation(-h)
-            for n in p["members"]:
-                swing[n] = turn
+            rot = poses[part].to_3x3()
+            tilt = math.atan2(rot[2][1], rot[1][1])  # the part's own pitch (Roblox axes, as a panel's)
+            ks = sorted(p["segs"])
+            segs = [{"y": p["segs"][k]["pivot"].y, "z": p["segs"][k]["pivot"].z, "hem": p["segs"][k]["hem"],
+                     "inner": p["segs"][k]["inner"], "x0": p["segs"][k]["x0"], "x1": p["segs"][k]["x1"]} for k in ks]
+            springs = [target(p["side"], p["amp"], speed, k) for k in ks]
+            # over a waist panel of its side (a cape over a back tabard): at least as far out as the segments under it
+            # at its heights
+            floors = {}
+            for i, k in enumerate(ks):
+                seg = p["segs"][k]
+                top_y, bot_y = seg["pivot"].y + rc.y, seg["pivot"].y + rc.y - seg["hem"]
+                for sd, pt, t0, b0, q0 in under:
+                    if sd == p["side"] and pt != part and t0 > bot_y and b0 < top_y:
+                        floors[i] = keep(p["side"], floors[i], q0 - tilt) if i in floors else q0 - tilt
+            angles = chain(p["side"], segs, local, springs, floors)
+            turn = Matrix.Identity(4)
+            prev = 0.0
+            for i, k in enumerate(ks):
+                seg = p["segs"][k]
+                kept = angles[i]
+                if abs(kept - springs[i]) > 0.02:
+                    report.append(f"{pose_name}: panel {part} {p['side']} {seg['members'][0]}: legs push it "
+                                  f"{math.degrees(kept - springs[i]):+.0f} deg (spring {math.degrees(springs[i]):+.0f})")
+                piv = seg["pivot"]
+                turn = turn @ Matrix.Translation(piv) @ Matrix.Rotation(kept - prev, 4, "X") @ Matrix.Translation(-piv)
+                prev = kept
+                whole = Matrix.Translation(rc) @ turn @ Matrix.Translation(-rc)
+                for n in seg["members"]:
+                    swing[n] = whole
+                if part == "LowerTorso":
+                    top_y, bot_y = seg["pivot"].y + rc.y, seg["pivot"].y + rc.y - seg["hem"]
+                    under.append((p["side"], part, top_y, bot_y, kept + tilt))
         for name, o in kit_objs.items():
             base = name.split(".")[0]
             part = pieces[base]["attach"]
@@ -689,6 +903,11 @@ def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
                             hits[(base, part)] = hits.get((base, part), 0) + 1
             for (base, part), n in sorted(hits.items(), key=lambda kv: -kv[1])[:25]:
                 report.append(f"{pose_name}: {base} ({pieces[base]['attach']}) inside {part} x{n}")
+        for cname, px, py in PROBES:
+            c = next(v for v in views if v.name == cname)
+            report.append(f"{pose_name}: probe {cname} {px},{py}")
+            for oname, p, facing in probe(sc, c, px, py, res):
+                report.append(f"    {oname:46s} {p[0]:+.3f} {p[1]:+.3f} {p[2]:+.3f} {facing}")
         tiles = []
         for c in views:
             sc.camera = c
@@ -732,6 +951,16 @@ if __name__ == "__main__":
             ONE_SIDED = True
             i += 1
             continue
+        if args[i] == "--hide":
+            HIDE = tuple(args[i + 1].split(","))
+            i += 2
+            continue
+        if args[i] == "--probe":
+            for entry in args[i + 1].split(";"):
+                cname, _, xy = entry.partition(":")
+                PROBES.append((cname, *(int(v) for v in xy.split(","))))
+            i += 2
+            continue
         opts[args[i]] = args[i + 1]
         i += 2
     glb = opts["--glb"]
@@ -744,4 +973,5 @@ if __name__ == "__main__":
         for entry in opts["--standin"].split(";"):
             part, _, vals = entry.strip().rpartition(":")
             STANDIN.append((part or "UpperTorso", [float(v) for v in vals.split(",")]))
-    fit(glb, kit, opts["--outfit"], opts["--poses"].split(","), opts["--out"], int(opts["--res"]), only)
+    fit(glb, kit, opts["--outfit"], opts["--poses"].split(","), opts["--out"], int(opts["--res"]), only,
+        opts.get("--parts"))

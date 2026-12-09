@@ -108,6 +108,29 @@ function ClassKit.legReach(box: Box, partHalf: number): (Reach?, Reach?)
 	return top, bottom
 end
 
+-- 2026-12-09: the long panels of a kit cut at their folds (tools/kits/fold_parts.py) are pieces of the shared parts kit
+-- (Data/ClassKits.PARTS) in the group fold_<kit without kit_>, named fold_<kit>-<piece>_<k>: segment k of the kit's
+-- piece (0 hangs from the hinge, k >= 1 from its fold: Data/ClassKitPieces fold). The piece a name stands for, and its
+-- segment (nil when the name is no segment).
+function ClassKit.foldOf(name: string): (string, number?)
+	local piece, k = string.match(name, "^fold_[%w_]+%-(.+)_(%d+)$")
+	if piece and k then
+		return piece, tonumber(k)
+	end
+	return name, nil
+end
+
+-- The parts kit's group of `kit`'s segments.
+function ClassKit.foldGroup(kit: string): string
+	return "fold_" .. (string.gsub(kit, "^kit_", ""))
+end
+
+-- 2026-12-09 (a robe's tube kicked back into a cape): how far a piece on a leg reaches past the leg's bottom end along
+-- the leg (`box` and `partHalf` as legReach); 0 when it stops short of it.
+function ClassKit.legPast(box: Box, partHalf: number): number
+	return math.max(0, -partHalf - (box.y - box.hy))
+end
+
 -- The listed piece of a mesh name ("w_cuirass", "w_cuirass.003" after an import), or nil.
 function ClassKit.piece(kit: string, name: string): ClassKitPieces.Piece?
 	local pieces = ClassKitPieces[kit]

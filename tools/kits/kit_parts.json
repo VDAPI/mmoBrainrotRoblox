@@ -1,4 +1,1184 @@
 {
+ "fold_cleric-c_stole_end_L_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_end_R_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_lo_L_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric-c_stole_lo_L_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric-c_stole_lo_R_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric-c_stole_lo_R_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric-c_stole_lo_det_L_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_lo_det_L_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_lo_det_R_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_lo_det_R_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_sun_L_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_sun_L_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_sun_R_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric-c_stole_sun_R_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.8398
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_oracle-co_panel_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "fold_cleric_oracle-co_panel_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0963
+  ],
+  "role": "cloth"
+ },
+ "fold_cleric_oracle-co_panel_f_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric_oracle-co_panel_f_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0963
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "fold_cleric_templar-ct_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.9149
+  ],
+  "role": "cloth"
+ },
+ "fold_cleric_templar-ct_cape_det_gem_0": {
+  "attach": "UpperTorso",
+  "role": "gem"
+ },
+ "fold_cleric_templar-ct_cape_det_gold_0": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_cape_det_gold_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.9149
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric_templar-ct_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8902
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric_templar-ct_tabard_b_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_tabard_b_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8902
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric_templar-ct_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9258
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric_templar-ct_tabard_f_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric_templar-ct_tabard_f_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9258
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_warden-cw_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric_warden-cw_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8902
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric_warden-cw_tabard_b_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric_warden-cw_tabard_b_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8902
+  ],
+  "role": "gold"
+ },
+ "fold_cleric_warden-cw_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_cleric_warden-cw_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9258
+  ],
+  "role": "cloth3"
+ },
+ "fold_cleric_warden-cw_tabard_f_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_cleric_warden-cw_tabard_f_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9258
+  ],
+  "role": "gold"
+ },
+ "fold_hunter_ranger-hr_cloak_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_ranger-hr_cloak_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.45,
+   0.8045
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_ranger-hr_cloak_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.966
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_ranger-hr_cloak_det_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.966
+  ],
+  "role": "cloth"
+ },
+ "fold_hunter_scout-hx_halfcape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_scout-hx_halfcape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.8444
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_scout-hx_halfcape_det_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.8444
+  ],
+  "role": "cloth"
+ },
+ "fold_hunter_shadow-hs_tail_bL_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_bL_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8237
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_bL_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8237
+  ],
+  "role": "darkleather"
+ },
+ "fold_hunter_shadow-hs_tail_bR_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_bR_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8237
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_bR_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8237
+  ],
+  "role": "darkleather"
+ },
+ "fold_hunter_shadow-hs_tail_fL_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_fL_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0199
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_fL_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0199
+  ],
+  "role": "darkleather"
+ },
+ "fold_hunter_shadow-hs_tail_fR_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_fR_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0199
+  ],
+  "role": "cloth3"
+ },
+ "fold_hunter_shadow-hs_tail_fR_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0199
+  ],
+  "role": "darkleather"
+ },
+ "fold_mage-m_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage-m_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage-m_tabard_b_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage-m_tabard_b_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gem"
+ },
+ "fold_mage-m_tabard_b_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage-m_tabard_b_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage-m_tabard_b_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage-m_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage-m_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage-m_tabard_f_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage-m_tabard_f_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gem"
+ },
+ "fold_mage-m_tabard_f_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage-m_tabard_f_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage-m_tabard_f_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_arcane-ma_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_arcane-ma_tabard_b_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_arcane-ma_tabard_b_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gem"
+ },
+ "fold_mage_arcane-ma_tabard_b_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_b_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_b_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_arcane-ma_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_arcane-ma_tabard_f_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_arcane-ma_tabard_f_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gem"
+ },
+ "fold_mage_arcane-ma_tabard_f_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_f_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_arcane-ma_tabard_f_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_druid-md_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_druid-md_tabard_b_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_druid-md_tabard_b_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gem"
+ },
+ "fold_mage_druid-md_tabard_b_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_b_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_b_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_druid-md_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_druid-md_tabard_f_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_druid-md_tabard_f_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gem"
+ },
+ "fold_mage_druid-md_tabard_f_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_f_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_druid-md_tabard_f_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   0.8302
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_b_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   0.8798
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_b_det_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   0.8798
+  ],
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fL_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fL_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   -0.9328
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fL_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9837
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fL_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fL_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   -0.9328
+  ],
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fL_det_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9837
+  ],
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fR_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fR_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   -0.9328
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fR_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9837
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_scholar-ms_gown_fR_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fR_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   -0.9328
+  ],
+  "role": "gold"
+ },
+ "fold_mage_scholar-ms_gown_fR_det_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9837
+  ],
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.45,
+   0.8703
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   1.0104
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_tabard_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_tabard_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_tabard_b_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_warlock-mw_tabard_b_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gem"
+ },
+ "fold_mage_warlock-mw_tabard_b_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_tabard_b_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_tabard_b_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.8701
+  ],
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "cloth3"
+ },
+ "fold_mage_warlock-mw_tabard_f_det_gem_0": {
+  "attach": "LowerTorso",
+  "role": "gem"
+ },
+ "fold_mage_warlock-mw_tabard_f_det_gem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gem"
+ },
+ "fold_mage_warlock-mw_tabard_f_det_gold_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_tabard_f_det_gold_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_mage_warlock-mw_tabard_f_hem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9773
+  ],
+  "role": "gold"
+ },
+ "fold_npc_dress-nd_apron_0": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "fold_npc_dress-nd_apron_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9655
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_dress-nd_apron_det_0": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "fold_npc_dress-nd_apron_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9655
+  ],
+  "role": "cloth2"
+ },
+ "fold_npc_merchant-nm_tail_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.9425
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_b_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   0.9425
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_merchant-nm_tail_fL_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_fL_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_fL_det_cloth_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_merchant-nm_tail_fL_det_fur_0": {
+  "attach": "LowerTorso",
+  "role": "fur"
+ },
+ "fold_npc_merchant-nm_tail_fL_det_fur_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "fur"
+ },
+ "fold_npc_merchant-nm_tail_fR_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_fR_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_merchant-nm_tail_fR_det_cloth_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_merchant-nm_tail_fR_det_fur_0": {
+  "attach": "LowerTorso",
+  "role": "fur"
+ },
+ "fold_npc_merchant-nm_tail_fR_det_fur_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -1.0541
+  ],
+  "role": "fur"
+ },
+ "fold_npc_monk-nmo_scap_b_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_b_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   0.8412
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_b_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   0.8832
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_b_det_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   0.8832
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_monk-nmo_scap_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.9,
+   -0.8988
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_f_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9408
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_monk-nmo_scap_f_det_2": {
+  "attach": "LowerTorso",
+  "fold": [
+   -2.6,
+   -0.9408
+  ],
+  "role": "cloth"
+ },
+ "fold_npc_noble-nn_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_npc_noble-nn_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.8504
+  ],
+  "role": "cloth3"
+ },
+ "fold_npc_noble-nn_cape_det_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.3,
+   0.8504
+  ],
+  "role": "gold"
+ },
+ "fold_npc_smith-nsm_apron_0": {
+  "attach": "LowerTorso",
+  "role": "darkleather"
+ },
+ "fold_npc_smith-nsm_apron_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9084
+  ],
+  "role": "darkleather"
+ },
+ "fold_npc_smith-nsm_apron_det_0": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "fold_npc_smith-nsm_apron_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.9084
+  ],
+  "role": "leather"
+ },
+ "fold_warrior-w_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "fold_warrior-w_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.45,
+   0.7837
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior-w_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior-w_cape_det_0": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "fold_warrior-w_cape_hem_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "gold"
+ },
+ "fold_warrior_dark-wd_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "fold_warrior_dark-wd_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.45,
+   0.7837
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior_dark-wd_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior_dark-wd_cape_det_cloth_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior_dark-wd_cape_det_gold_0": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "fold_warrior_dark-wd_cape_hem_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "gold"
+ },
+ "fold_warrior_knight-wk_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "fold_warrior_knight-wk_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.45,
+   0.7837
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior_knight-wk_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "cloth"
+ },
+ "fold_warrior_knight-wk_cape_det_0": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "fold_warrior_knight-wk_cape_hem_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.65,
+   0.9566
+  ],
+  "role": "gold"
+ },
+ "fold_warrior_knight-wk_tabard_f_0": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "fold_warrior_knight-wk_tabard_f_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.992
+  ],
+  "role": "cloth2"
+ },
+ "fold_warrior_knight-wk_tabard_f_det_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_warrior_knight-wk_tabard_f_det_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.95,
+   -0.992
+  ],
+  "role": "gold"
+ },
  "fur_berserk-back": {
   "attach": "UpperTorso",
   "role": "fur"

@@ -211,6 +211,24 @@ describe("class kits", function()
 			local padTop, padBottom = ClassKit.legReach(pad, 0.6)
 			assert(padTop and padBottom, "the pad counts at both ends")
 			expect(near(padTop.z, 0.6) and near(padBottom.z, 0.6)).toBe(true)
+			-- 2026-12-09: the tube on the shin reaching 0.3 past the ankle lengthens the shin for the panels
+			local shinTube = { x = 0, y = -0.15, z = 0, hx = 0.9, hy = 0.75, hz = 0.9 }
+			expect(near(ClassKit.legPast(shinTube, 0.6), 0.3)).toBe(true)
+			expect(ClassKit.legPast(pad, 0.6)).toBe(0)
 		end
 	)
+
+	it("2026-12-09: a fold segment's name gives its piece and segment, the kit's group", function()
+		expect(ClassKit.foldGroup("kit_mage_warlock")).toBe("fold_mage_warlock")
+		local piece, k = ClassKit.foldOf("fold_mage_warlock-mw_tabard_b_det_gold_1")
+		expect(piece).toBe("mw_tabard_b_det_gold")
+		expect(k).toBe(1)
+		local top, k0 = ClassKit.foldOf("fold_npc_smith-ns_apron_0")
+		expect(top == "ns_apron" and k0 == 0).toBe(true)
+		local plain, none = ClassKit.foldOf("mw_cape")
+		expect(plain == "mw_cape" and none == nil).toBe(true)
+		-- a parts group that is no fold group
+		local robe, n = ClassKit.foldOf("robe_mage-core")
+		expect(robe == "robe_mage-core" and n == nil).toBe(true)
+	end)
 end)

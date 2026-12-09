@@ -7,6 +7,10 @@
 -- Owner 2026-12-08 ("stroje się bugują"): every piece of one panel (the cloth and its trims, gems, hems) moves as one,
 -- with one wave, so the trims never drift off their cloth; and a panel is kept off the legs and the body
 -- (Logic/ClothSway.bound): a front flap rides out on a thigh coming up, a cape stops at the calves.
+-- 2026-12-09 (capes and tabards "like boards"): a panel cut at its folds (weld attributes Segment, Fold) bends: each
+-- segment hangs from where the one above left its fold (Logic/ClothSway.chain), a cape curves out when running and a
+-- tabard folds at the knee. The panels round the waist go first, and a panel hung from higher up on the same side (a
+-- cape over a back tabard) then stays at least as far out as they are at its heights.
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -22,7 +26,8 @@ local ClothController = {
 
 local TAG = "VaelthornCloth"
 
--- One panel: the pieces of a kit that share a part, a hinge and a side.
+-- One panel: the pieces of a kit that share a part, a hinge and a side; segment k (1 = the top) of a panel cut at its
+-- folds hangs from pivots[k] (the hinge for the top).
 type Group = {
 	part0: BasePart,
 	key: string,
@@ -30,10 +35,12 @@ type Group = {
 	side: string,
 	amp: number,
 	phase: number,
-	pitch: number,
+	pitch: { number },
 	roll: number,
-	panel: ClothSway.Panel?,
+	segs: { ClothSway.Seg }?,
+	pivots: { Vector3 },
 	members: { [Weld]: CFrame },
+	segment: { [Weld]: number },
 }
 
 local groups: { [BasePart]: { [string]: Group } } = {}
@@ -45,30 +52,52 @@ local function num(item: Instance, name: string): number?
 	return if type(v) == "number" then v else nil
 end
 
--- The panel of a group from its pieces' extents (placeKit): the longest hem, the face nearest the body, the widest
--- span. Nil while a piece has no extent (a kit welded by an older server: it swings as before).
-local function panelOf(group: Group): ClothSway.Panel?
-	local hem, inner, x0, x1 = 0, nil :: number?, math.huge, -math.huge
+-- The segments of a group from its pieces' extents (placeKit): per segment the longest hem, the face nearest the body,
+-- the widest span, measured from its pivot. Nil while a piece has no extent (a kit welded by an older server: it swings
+-- as before, without limits) or a segment has no piece.
+local function refresh(group: Group)
+	local pivots: { Vector3 } = { group.hinge }
+	local found: { [number]: ClothSway.Seg } = {}
+	local count, ok = 1, true
 	for weld in group.members do
+		local k = group.segment[weld]
+		count = math.max(count, k)
+		local fold = weld:GetAttribute("Fold")
+		if k > 1 and typeof(fold) == "Vector3" then
+			pivots[k] = fold
+		end
 		local h, i = num(weld, "Hem"), num(weld, "Inner")
 		local span = weld:GetAttribute("Span")
 		if h == nil or i == nil or typeof(span) ~= "Vector2" then
-			return nil
+			ok = false
+			continue
 		end
-		hem = math.max(hem, h)
-		if inner == nil then
-			inner = i
-		elseif group.side == "front" then
-			inner = math.max(inner :: number, i)
+		local seg = found[k]
+		if not seg then
+			found[k] = { y = 0, z = 0, hem = h, inner = i, x0 = span.X, x1 = span.Y }
 		else
-			inner = math.min(inner :: number, i)
+			seg.hem = math.max(seg.hem, h)
+			seg.inner = if group.side == "front" then math.max(seg.inner, i) else math.min(seg.inner, i)
+			seg.x0, seg.x1 = math.min(seg.x0, span.X), math.max(seg.x1, span.Y)
 		end
-		x0, x1 = math.min(x0, span.X), math.max(x1, span.Y)
 	end
-	if inner == nil or hem <= 0 then
-		return nil
+	local segs: { ClothSway.Seg } = {}
+	for k = 1, count do
+		pivots[k] = pivots[k] or pivots[k - 1] or group.hinge
+		local seg = found[k]
+		if seg == nil or seg.hem <= 0 then
+			ok = false
+		else
+			seg.y, seg.z = pivots[k].Y, pivots[k].Z
+			segs[k] = seg
+		end
+		group.pitch[k] = group.pitch[k] or 0
 	end
-	return { y = group.hinge.Y, z = group.hinge.Z, hem = hem, inner = inner :: number, x0 = x0, x1 = x1 }
+	for k = count + 1, #group.pitch do
+		group.pitch[k] = nil
+	end
+	group.pivots = pivots
+	group.segs = if ok then segs else nil
 end
 
 local function add(item: Instance)
@@ -99,16 +128,19 @@ local function add(item: Instance)
 			side = side,
 			amp = num(item, "Amp") or 1,
 			phase = math.random() * math.pi * 2,
-			pitch = 0,
+			pitch = {},
 			roll = 0,
-			panel = nil,
+			segs = nil,
+			pivots = { h },
 			members = {},
+			segment = {},
 		}
 		byKey[key] = group
 	end
 	local g = group :: Group
 	g.members[item] = item.C0
-	g.panel = panelOf(g)
+	g.segment[item] = (num(item, "Segment") or 0) + 1
+	refresh(g)
 	owner[item] = g
 end
 
@@ -121,6 +153,7 @@ local function remove(item: Instance)
 	end
 	owner[weld] = nil
 	group.members[weld] = nil
+	group.segment[weld] = nil
 	if next(group.members) == nil then
 		local byKey = groups[group.part0]
 		if byKey then
@@ -130,7 +163,7 @@ local function remove(item: Instance)
 			end
 		end
 	else
-		group.panel = panelOf(group)
+		refresh(group)
 	end
 end
 
@@ -162,10 +195,11 @@ local function limbsOf(model: Instance): { WorldLimb }
 		if p then
 			local half = p.Size.Y / 2
 			local top, bottom = reachOf(p, ClothSway.REACH_TOP), reachOf(p, ClothSway.REACH_BOTTOM)
+			local past = p:GetAttribute(ClothSway.REACH_PAST)
 			local w, r = p.Size.X / 2, p.Size.Z / 2
 			table.insert(out, {
 				a = p.CFrame:PointToWorldSpace(Vector3.new(0, half, 0)),
-				b = p.CFrame:PointToWorldSpace(Vector3.new(0, -half, 0)),
+				b = p.CFrame:PointToWorldSpace(Vector3.new(0, -half - (if type(past) == "number" then past else 0), 0)),
 				w = math.max(w, top.X),
 				r = math.max(r, top.Y),
 				wb = math.max(w, bottom.X),
@@ -217,7 +251,79 @@ local function inFrame(part: BasePart, limbs: { WorldLimb }): { ClothSway.Limb }
 	return out
 end
 
-type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb } }
+-- A panel round the waist on one side of a figure, for the panels hung from higher up (ClothSway.chain floors): the
+-- heights of one of its segments in the root's frame and its pitch against the root.
+type Under = { side: string, top: number, bottom: number, pitch: number }
+
+type Motion = { forward: number, right: number, up: number, limbs: { WorldLimb }, under: { Under } }
+
+local WAIST = "LowerTorso"
+
+-- The part's own pitch against the root (around the root's X axis, as a panel's).
+local function tiltOf(root: BasePart, part: BasePart): number
+	local up = root.CFrame:VectorToObjectSpace(part.CFrame.UpVector)
+	return math.atan2(up.Z, up.Y)
+end
+
+-- Moves every piece of `group` for this frame: the spring towards the target, kept off the limbs (in the part's frame)
+-- and over the waist's panels, each segment turned about its pivot from where the one above left it.
+local function swing(group: Group, m: Motion, root: BasePart, limbs: { ClothSway.Limb }, clock: number, dt: number)
+	local part0 = group.part0
+	local n = #group.pitch
+	local springs: { number } = table.create(n, 0)
+	local roll = 0
+	for k = 1, n do
+		local pitch, r = ClothSway.target(group.side, group.amp, m.forward, m.right, m.up, clock, group.phase, k - 1)
+		springs[k] = ClothSway.step(group.pitch[k], pitch, dt)
+		if k == 1 then
+			roll = r
+		end
+	end
+	group.roll = ClothSway.step(group.roll, roll, dt)
+	local angles = springs
+	local segs = group.segs
+	local waist = part0.Name == WAIST
+	local tilt = tiltOf(root, part0)
+	if segs then
+		local floors: { [number]: number } = {}
+		if not waist then
+			for k, seg in segs do
+				local top = root.CFrame:PointToObjectSpace(part0.CFrame:PointToWorldSpace(group.pivots[k])).Y
+				local bottom = top - seg.hem
+				for _, under in m.under do
+					if under.side == group.side and under.top > bottom and under.bottom < top then
+						local floor = under.pitch - tilt
+						local was = floors[k]
+						floors[k] = if was then ClothSway.keep(group.side, was, floor) else floor
+					end
+				end
+			end
+		end
+		angles = ClothSway.chain(group.side, segs, limbs, springs, floors)
+		if waist then
+			for k, seg in segs do
+				local top = root.CFrame:PointToObjectSpace(part0.CFrame:PointToWorldSpace(group.pivots[k])).Y
+				table.insert(
+					m.under,
+					{ side = group.side, top = top, bottom = top - seg.hem, pitch = angles[k] + tilt }
+				)
+			end
+		end
+	end
+	local turns: { CFrame } = table.create(n)
+	local h = group.hinge
+	turns[1] = CFrame.new(h) * CFrame.Angles(angles[1], 0, group.roll) * CFrame.new(-h)
+	for k = 2, n do
+		local f = group.pivots[k]
+		turns[k] = turns[k - 1] * CFrame.new(f) * CFrame.Angles(angles[k] - angles[k - 1], 0, 0) * CFrame.new(-f)
+	end
+	for k = 1, n do
+		group.pitch[k] = angles[k]
+	end
+	for weld, base in group.members do
+		weld.C0 = turns[group.segment[weld]] * base
+	end
+end
 
 function ClothController.Start()
 	for _, item in CollectionService:GetTagged(TAG) do
@@ -243,42 +349,31 @@ function ClothController.Start()
 		local roots: { [BasePart]: Motion } = {}
 		local skipped: { [BasePart]: boolean } = {}
 		local count = 0
-		for part0, byKey in groups do
-			if not part0.Parent then
-				continue
-			end
-			local root = rootOf(part0)
-			if not root or skipped[root] then
-				continue
-			end
-			local m = roots[root]
-			if m == nil then
-				if (root.Position - eye).Magnitude > Config.Cloth.radius or count >= Config.Cloth.budget then
-					skipped[root] = true
+		-- the panels round the waist first (their pitches are the floors of the ones hung from higher up)
+		for pass = 1, 2 do
+			for part0, byKey in groups do
+				if not part0.Parent or (part0.Name == WAIST) ~= (pass == 1) then
 					continue
 				end
-				count += 1
-				local v = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
-				m = { forward = -v.Z, right = v.X, up = v.Y, limbs = limbsOf(root.Parent :: Instance) }
-				roots[root] = m
-			end
-			local local0: { ClothSway.Limb }? = nil
-			for _, group in byKey do
-				local pitch, roll =
-					ClothSway.target(group.side, group.amp, m.forward, m.right, m.up, clock, group.phase)
-				group.pitch = ClothSway.step(group.pitch, pitch, dt)
-				group.roll = ClothSway.step(group.roll, roll, dt)
-				local panel = group.panel
-				if panel then
-					local limbs = local0 or inFrame(part0, m.limbs)
-					local0 = limbs
-					group.pitch = ClothSway.keep(group.side, group.pitch, ClothSway.bound(group.side, panel, limbs))
+				local root = rootOf(part0)
+				if not root or skipped[root] then
+					continue
 				end
-				local turn = CFrame.new(group.hinge)
-					* CFrame.Angles(group.pitch, 0, group.roll)
-					* CFrame.new(-group.hinge)
-				for weld, base in group.members do
-					weld.C0 = turn * base
+				local m = roots[root]
+				if m == nil then
+					if (root.Position - eye).Magnitude > Config.Cloth.radius or count >= Config.Cloth.budget then
+						skipped[root] = true
+						continue
+					end
+					count += 1
+					local v = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
+					m = { forward = -v.Z, right = v.X, up = v.Y, limbs = limbsOf(root.Parent :: Instance), under = {} }
+					roots[root] = m
+				end
+				local motion = m :: Motion
+				local limbs = inFrame(part0, motion.limbs)
+				for _, group in byKey do
+					swing(group, motion, root, limbs, clock, dt)
 				end
 			end
 		end

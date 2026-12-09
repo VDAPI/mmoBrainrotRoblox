@@ -59,39 +59,50 @@ ClassKits.REST = table.freeze({
 -- Pieces that swing with the character's motion (Controllers/ClothController, Logic/ClothSway): the hinge in the kit's
 -- frame (studs from the root, like REST), `back` = hangs behind the body (swings out backwards when running), `front` =
 -- hangs in front (pushed back gently), `amp` scales the swing. Pieces of one panel share one hinge.
-export type Sway = { hinge: { number }, side: string, amp: number }
-local function sway(hinge: { number }, side: string, amp: number): Sway
-	return { hinge = hinge, side = side, amp = amp }
+-- `folds` (owner 2026-12-09, Studio round 9: the tabards and stoles swung "like a stiff plank", the capes stood off the
+-- back like boards): the heights (kit frame, top to bottom) where the panel bends. tools/kits/fold_parts.py cuts its
+-- pieces there into the parts kit's group fold_<kit> (pieces fold_<kit>-<piece>_<k>, ClassKitPieces giving each
+-- segment below a fold the fold's {y, z}); a kit whose fold group is imported wears the segments, each swinging round
+-- its fold from the end of the one above (Controllers/ClothController, Logic/ClothSway.chain).
+export type Sway = { hinge: { number }, side: string, amp: number, folds: { number }? }
+local function sway(hinge: { number }, side: string, amp: number, folds: { number }?): Sway
+	return { hinge = hinge, side = side, amp = amp, folds = folds }
 end
-local CAPE = sway({ 0, 1.28, 0.76 }, "back", 1)
-local TABARD_F = sway({ 0, -0.55, -0.89 }, "front", 0.8)
-local TABARD_B = sway({ 0, -0.55, 0.89 }, "back", 0.8)
-local STOLE_R = sway({ 0.38, -0.4, -0.75 }, "front", 0.7)
-local STOLE_L = sway({ -0.38, -0.4, -0.75 }, "front", 0.7)
+-- the knee (the block leg's knee at -1.95): a front panel bends over a thigh coming up and hangs from the knee
+local KNEE = { -1.95 }
+-- a long gown or scapular: at the knee and over the shin
+local SHIN = { -1.9, -2.6 }
+-- a cape from the shoulders: at the hips and at the thighs, so it curves out behind a runner
+local CAPE_FOLDS = { -0.45, -1.65 }
+local CAPE = sway({ 0, 1.28, 0.76 }, "back", 1, CAPE_FOLDS)
+local TABARD_F = sway({ 0, -0.55, -0.89 }, "front", 0.8, KNEE)
+local TABARD_B = sway({ 0, -0.55, 0.89 }, "back", 0.8, KNEE)
+local STOLE_R = sway({ 0.38, -0.4, -0.75 }, "front", 0.7, KNEE)
+local STOLE_L = sway({ -0.38, -0.4, -0.75 }, "front", 0.7, KNEE)
 local HOOD = sway({ 0, 1.55, 0.74 }, "back", 0.35)
 local PHOOD = sway({ 0, 1.6, 1.0 }, "back", 0.35)
-local TEMPLAR_F = sway({ 0, -0.55, -0.8 }, "front", 0.8)
-local TEMPLAR_B = sway({ 0, -0.55, 0.8 }, "back", 0.8)
-local TCAPE = sway({ 0, 1.36, 0.94 }, "back", 1)
-local COAT_F = sway({ 0, -0.35, -0.8 }, "front", 0.7)
-local COAT_B = sway({ 0, -0.35, 0.8 }, "back", 0.8)
+local TEMPLAR_F = sway({ 0, -0.55, -0.8 }, "front", 0.8, KNEE)
+local TEMPLAR_B = sway({ 0, -0.55, 0.8 }, "back", 0.8, KNEE)
+local TCAPE = sway({ 0, 1.36, 0.94 }, "back", 1, { -0.3 })
+local COAT_F = sway({ 0, -0.35, -0.8 }, "front", 0.7, KNEE)
+local COAT_B = sway({ 0, -0.35, 0.8 }, "back", 0.8, KNEE)
 local SHOOD = sway({ 0, 1.7, 0.84 }, "back", 0.35)
 local SCARF = sway({ 0.35, 1.35, 0.7 }, "back", 0.9)
-local GOWN_B = sway({ 0, -0.35, 0.78 }, "back", 0.8)
-local GOWN_F = sway({ 0, -0.35, -0.78 }, "front", 0.6)
-local NPC_APRON = sway({ 0, -0.4, -0.76 }, "front", 0.5)
+local GOWN_B = sway({ 0, -0.35, 0.78 }, "back", 0.8, SHIN)
+local GOWN_F = sway({ 0, -0.35, -0.78 }, "front", 0.6, SHIN)
+local NPC_APRON = sway({ 0, -0.4, -0.76 }, "front", 0.5, KNEE)
 local NPC_SKIRT_F = sway({ 0, -0.3, -0.66 }, "front", 0.5)
 local NPC_SKIRT_B = sway({ 0, -0.3, 0.66 }, "back", 0.6)
-local NPC_SCAP_F = sway({ 0, -0.4, -0.78 }, "front", 0.7)
-local NPC_SCAP_B = sway({ 0, -0.4, 0.78 }, "back", 0.8)
-local NPC_CAPE = sway({ -0.65, 1.4, 0.8 }, "back", 1)
+local NPC_SCAP_F = sway({ 0, -0.4, -0.78 }, "front", 0.7, SHIN)
+local NPC_SCAP_B = sway({ 0, -0.4, 0.78 }, "back", 0.8, SHIN)
+local NPC_CAPE = sway({ -0.65, 1.4, 0.8 }, "back", 1, { -0.3 })
 local NPC_SASH = sway({ -0.62, -0.6, -0.82 }, "front", 1)
 local NPC_TAILS = sway({ 0, 2.0, 0.72 }, "back", 0.6)
 local CORD = sway({ 0.57, -0.6, -0.72 }, "front", 1)
 local MAIL_F = sway({ 0, -0.55, -0.74 }, "front", 0.8)
 local MAIL_B = sway({ 0, -0.55, 0.74 }, "back", 0.8)
-local KNIGHT_F = sway({ 0, -0.45, -0.86 }, "front", 0.8)
-local ORACLE_F = sway({ 0, -0.5, -0.86 }, "front", 0.7)
+local KNIGHT_F = sway({ 0, -0.45, -0.86 }, "front", 0.8, KNEE)
+local ORACLE_F = sway({ 0, -0.5, -0.86 }, "front", 0.7, KNEE)
 ClassKits.SWAY = table.freeze({
 	wm_tabard_f = MAIL_F,
 	wm_tabard_hem_f = MAIL_F,

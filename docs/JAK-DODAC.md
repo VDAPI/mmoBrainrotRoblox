@@ -493,6 +493,21 @@
   `ClothReachBottom`, `ClothController`), więc panel jedzie po rurze szaty zamiast w niej znikać; `fitting.py` liczy
   to tak samo. Rzeczy wiszące przy biodrze (księga, fiolki) przesuwa nad poły `ClassKits.FIT`. Podgląd z atrapami
   zapisuje `tools/kits/kit_robetest.json`: `gen_kits.py` go pomija, nie commituj go.
+  Zgięcia długich paneli (2026-12-09, peleryny i tabardy „jak deska”): wpis w `ClassKits.SWAY` dostaje `folds`
+  (wysokości zgięć w ramie zestawu, np. `KNEE` = kolano −1.95, `CAPE_FOLDS` = pas i kolana), a
+  `tools/kits/fold_parts.py` tnie część zestawu na segmenty w tych wysokościach (zakładka 0.06 za zgięciem, cieńsza
+  o `INSET`, żeby ściany się nie pokrywały); `parts_kit.py --src <źródła zestawów>` dokłada je do części z chmury jako
+  grupę `fold_<zestaw bez kit_>`, części `fold_<zestaw>-<część>_<k>` z `fold = {y, z}` (oś zgięcia: najbardziej
+  wysunięty do przodu punkt panelu na tej wysokości). Źródła zestawów (GLB z PC) są na gałęzi `rc/stroje-zrodla`
+  (`git fetch origin rc/stroje-zrodla && git archive FETCH_HEAD art/kits_src | tar -x -C <katalog>`). W grze
+  `AvatarBuild` zakłada segmenty zamiast całych części, gdy zaimportowany `kit_parts` ma tę grupę, a
+  `ClothSway.chain` zgina je łańcuchem: segment wisi tam, gdzie zostawił go poprzedni, niżej peleryna odchyla się
+  bardziej (`Config.Cloth.fold`), a segment, który nie ominie nogi, odpycha ten nad sobą. Panele przy pasie idą
+  pierwsze; peleryna zostaje co najmniej tak daleko jak tylny tabard na swoich wysokościach. Noga to rura grubości
+  r prostopadle do swojej osi (poziomo wyrzucona łydka jest tak wysoka, jak jej rura), wydłużona o to, ile części
+  na łydce sięgają za kostkę (`ClassKit.legPast`, atrybut `ClothReachPast`). Podgląd:
+  `fitting.py --glb <zestaw z gałęzi> --parts <kit_parts.glb> --poses idle,walk,run`; `--hide <prefiksy>` chowa
+  części, `--probe back:x,y` wypisuje, przez co przechodzi promień z kamery przez ten piksel (co przebija co).
 - **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
   `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i
   `front` (gdzie zaczyna się skała, za licem fasady wylotu). Fasada generatora przy wylocie zostawia przejście przez

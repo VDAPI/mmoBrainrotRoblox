@@ -7,8 +7,13 @@ kit_parts__ref / __up / __fwd at the root (Util/MarkerFrame), pieces `<group>-<p
 (Data/ClassKits.REST); tools/kits/kit_parts.json lists each piece's part and colour role (python3 tools/kits/gen_kits.py
 -> Data/ClassKitPieces).
 
-    python tools/kits/parts_kit.py --out DIR      (pip install bpy==5.3.1)  -> DIR/kit_parts.glb, tools/kits/kit_parts.json
+    python tools/kits/parts_kit.py --out DIR --src KITS_SRC     (pip install bpy==5.3.1)
+        -> DIR/kit_parts.glb, tools/kits/kit_parts.json
     python tools/kits/fitting.py --glb DIR/kit_parts.glb --kit kit_parts --only fur_wolf --out DIR     (preview)
+
+KITS_SRC = the class kits' GLBs (art/kits_src on the branch rc/stroje-zrodla): the fold groups (tools/kits/fold_parts.py,
+the long panels cut where they bend) are made from them; --no-folds leaves the fold groups out (every kit's panels
+then swing as one board again).
 
 Kit frame (Blender): +X the character's right, +Y forward (Roblox -Z), +Z up, the root at the origin; the UpperTorso
 2 x 1 x 1.6 centred at z 0.45 (its top at 1.25), the head's centre at 1.85 (tools/faces/headgeo.py's head).
@@ -1273,11 +1278,23 @@ GROUPS = {
 }
 
 
-def build(only=None):
+FOLDS = {}  # name -> (y, z): the fold a segment below a fold swings round (tools/kits/fold_parts.py)
+
+
+def build(only=None, src=None):
     PIECES.clear()
+    FOLDS.clear()
     for gid, make in GROUPS.items():
         if only is None or gid in only:
             make()
+    if src:
+        import fold_parts
+
+        for name, (m, role, attach, fold) in fold_parts.fold_pieces(src).items():
+            if only is None or name.split("-")[0] in only:
+                PIECES[name] = (m, role, attach)
+                if fold:
+                    FOLDS[name] = fold
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1287,14 +1304,14 @@ def build(only=None):
 MAX_PIECE_TRIS = 8500  # tools/faces/face_blend.py: the importer thins a mesh past it
 
 
-def export(out_dir):
+def export(out_dir, src=None):
     import bpy
 
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "faces"))
     import face_blend as fb
 
     fb.clear()
-    build()
+    build(src=src)
     over = [f"{n} {sum(len(f) - 2 for f in m.faces)}" for n, (m, _r, _a) in PIECES.items()
             if sum(len(f) - 2 for f in m.faces) > MAX_PIECE_TRIS]
     if over:
@@ -1317,6 +1334,8 @@ def export(out_dir):
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
                               export_yup=True, export_materials="NONE", export_normals=True)
     info = {name: {"attach": attach, "role": role} for name, (m, role, attach) in PIECES.items()}
+    for name, fold in FOLDS.items():
+        info[name]["fold"] = [round(fold[0], 4), round(fold[1], 4)]
     with open(os.path.join(HERE, f"{KIT}.json"), "w") as f:
         json.dump(info, f, indent=1, sort_keys=True)
     tris = sum(sum(len(f) - 2 for f in m.faces) for m, _r, _a in PIECES.values())
@@ -1326,4 +1345,12 @@ def export(out_dir):
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     out = args[args.index("--out") + 1] if "--out" in args else os.path.join(HERE, "out")
-    export(out)
+    src = args[args.index("--src") + 1] if "--src" in args else os.path.join(os.path.dirname(os.path.dirname(HERE)),
+                                                                             "art", "kits_src")
+    if "--no-folds" in args:
+        src = None
+    elif not os.path.isdir(src):
+        raise SystemExit(f"{src} missing: the class kits' GLBs for the fold groups are on the branch rc/stroje-zrodla "
+                         "(git fetch origin rc/stroje-zrodla && git archive FETCH_HEAD art/kits_src | tar -x -C DIR, "
+                         "then --src DIR/art/kits_src), or --no-folds to leave the fold groups out")
+    export(out, src)

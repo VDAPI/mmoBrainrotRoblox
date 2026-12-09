@@ -1,6 +1,7 @@
 --!strict
 -- Owner 2026-12-07: swinging kit pieces (Logic/ClothSway, Data/ClassKits.SWAY).
 
+local ClassKit = require("../src/shared/Logic/ClassKit")
 local ClassKitPieces = require("../src/shared/Data/ClassKitPieces")
 local ClassKits = require("../src/shared/Data/ClassKits")
 local ClothSway = require("../src/shared/Logic/ClothSway")
@@ -126,7 +127,126 @@ describe("ClothSway", function()
 		local robed = ClothSway.bound("front", tabard, both(robe(leg(-0.5, -24, 38)), robe(leg(0.5, 32, 8))))
 		-- a walking stride: the bare thigh would let the tabard hang 0.28 inside the tube; the tube pushes it out
 		expect(robed > bare + 0.15).toBe(true)
-		expect(robed <= Config.Cloth.maxSwing).toBe(true)
+		expect(robed <= ClothSway.widest()).toBe(true)
+	end)
+
+	-- 2026-12-09 (capes and tabards "like boards"): panels cut at their folds bend as a chain (ClothSway.chain).
+	-- The warlock's cape in the UpperTorso's frame: the hinge at the shoulders, folds at the waist and the knees.
+	local function cape(): { ClothSway.Seg }
+		return {
+			{ y = 0.83, z = 0.76, hem = 1.79, inner = -0.02, x0 = -1.3, x1 = 1.3 },
+			{ y = -0.9, z = 0.87, hem = 1.26, inner = 0, x0 = -1.3, x1 = 1.3 },
+			{ y = -2.1, z = 1.01, hem = 1.39, inner = 0, x0 = -1.3, x1 = 1.3 },
+		}
+	end
+
+	it("a lower segment of a cape trails further out when running, a front flap's lower segment less", function()
+		-- over one whole wave
+		local function mean(side: string, k: number): number
+			local sum, n = 0, 64
+			for i = 1, n do
+				local t = (i / n) / Config.Cloth.flutterHz
+				sum += ClothSway.target(side, 1, 18, 0, 0, t, 0, k)
+			end
+			return sum / n
+		end
+		local top, low = mean("back", 0), mean("back", 2)
+		expect(low < top and top < 0).toBe(true)
+		expect(math.abs(mean("front", 1)) < math.abs(mean("front", 0))).toBe(true)
+		local top0 = ClothSway.target("back", 1, 18, 0, 0, 0, 0, 0)
+		-- no segment = the top one
+		expect(ClothSway.target("back", 1, 18, 0, 0, 0, 0)).toBe(top0)
+		expect(ClothSway.most(0)).toBe(Config.Cloth.maxSwing)
+		expect(ClothSway.most(2) > ClothSway.most(1) and ClothSway.most(1) > ClothSway.most()).toBe(true)
+	end)
+
+	it("each segment hangs from where the one above left its fold", function()
+		local segs = cape()
+		local angles = { -0.3, -0.5, -0.6 }
+		local y, z = ClothSway.pivot(segs, angles, 2)
+		-- the first fold turned with the top segment about the hinge
+		local dy, dz = -0.9 - 0.83, 0.87 - 0.76
+		expect(math.abs(y - (0.83 + dy * math.cos(-0.3) - dz * math.sin(-0.3))) < 1e-9).toBe(true)
+		expect(math.abs(z - (0.76 + dy * math.sin(-0.3) + dz * math.cos(-0.3))) < 1e-9).toBe(true)
+		-- the second fold also turned by the middle segment's bend about the first fold
+		local y3, z3 = ClothSway.pivot(segs, angles, 3)
+		local by, bz = -2.1 - -0.9, 1.01 - 0.87
+		local my, mz =
+			-0.9 + by * math.cos(-0.2) - bz * math.sin(-0.2), 0.87 + by * math.sin(-0.2) + bz * math.cos(-0.2)
+		local ey, ez = my - 0.83, mz - 0.76
+		expect(math.abs(y3 - (0.83 + ey * math.cos(-0.3) - ez * math.sin(-0.3))) < 1e-9).toBe(true)
+		expect(math.abs(z3 - (0.76 + ey * math.sin(-0.3) + ez * math.cos(-0.3))) < 1e-9).toBe(true)
+		-- the top segment hangs from the hinge
+		local hy, hz = ClothSway.pivot(segs, angles, 1)
+		expect(hy == 0.83 and hz == 0.76).toBe(true)
+	end)
+
+	it("with nothing in the way every segment takes its spring pitch, a floor keeps a cape over a tabard", function()
+		local springs = { -0.2, -0.3, -0.4 }
+		local free = ClothSway.chain("back", cape(), {}, springs)
+		expect(free[1] == -0.2 and free[2] == -0.3 and free[3] == -0.4).toBe(true)
+		local over = ClothSway.chain("back", cape(), {}, springs, { [2] = -0.55 })
+		expect(over[1]).toBe(-0.2)
+		expect(over[2]).toBe(-0.55)
+		-- by itself never past a segment's widest swing; a leg pushes the top one further, up to Config.Cloth.push
+		-- times as far
+		local wild = ClothSway.chain("back", cape(), {}, { -2, -2, -2 })
+		expect(wild[1]).toBe(-ClothSway.most(0))
+		expect(wild[3]).toBe(-ClothSway.most(2))
+		expect(ClothSway.widest(0)).toBe(ClothSway.most(0) * Config.Cloth.push)
+		expect(ClothSway.widest(1)).toBe(ClothSway.most(1))
+		local heel = { ax = 0, ay = -0.6, az = 2.2, bx = 0, by = -0.6, bz = 2.2, w = 0.5, r = 0.2 }
+		local pushed = ClothSway.chain("back", cape(), { heel }, { 0, 0, 0 })
+		expect(pushed[1] < -ClothSway.most(0) and pushed[1] >= -ClothSway.widest(0)).toBe(true)
+	end)
+
+	it("a robe's tube kicked back right under the cape's fold swings the top segment out", function()
+		-- a sprint in the warlock's robe: the left shin level behind the hips, its tube 0.92 thick reaching past the
+		-- ankle (UpperTorso's frame, the torso leaning forward)
+		local limbs: { ClothSway.Limb } = {
+			{
+				ax = -0.5,
+				ay = -2.27,
+				az = 0.49,
+				bx = -0.5,
+				by = -2.1,
+				bz = 2.0,
+				w = 0.86,
+				r = 0.81,
+				wb = 0.98,
+				rb = 0.92,
+			},
+		}
+		local springs = { -0.31, -0.41, -0.53 }
+		local angles = ClothSway.chain("back", cape(), limbs, springs)
+		expect(angles[1] < springs[1] - 0.03).toBe(true)
+		-- the top of the tube's end is behind the middle segment's face
+		local segs = cape()
+		local py, pz = ClothSway.pivot(segs, angles, 2)
+		local len = math.sqrt(0.17 * 0.17 + 1.51 * 1.51)
+		local ty, tz = -2.1 + 0.92 * 1.51 / len, 2.0 - 0.92 * 0.17 / len
+		local face = pz + (py - ty) * math.tan(-angles[2])
+		expect(face >= tz + Config.Cloth.margin - 0.01).toBe(true)
+		-- standing, the cape hangs as modelled over a bare leg and nearly so over the robe's tube (0.92 behind the leg's
+		-- axis, the cape's face 0.87 at the waist)
+		local leg = { ax = -0.5, ay = -1.2, az = 0, bx = -0.5, by = -2.4, bz = 0, w = 0.5, r = 0.5 }
+		local still = ClothSway.chain("back", cape(), { leg }, { 0, 0, 0 })
+		expect(still[1] == 0 and still[2] == 0 and still[3] == 0).toBe(true)
+		local tube = table.clone(leg)
+		tube.w, tube.r, tube.wb, tube.rb = 0.86, 0.81, 0.98, 0.92
+		local robed = ClothSway.chain("back", cape(), { tube }, { 0, 0, 0 })
+		expect(robed[1] == 0 and robed[2] > -0.1 and robed[3] > -0.1).toBe(true)
+	end)
+
+	it("a level limb is as tall as its tube: it reaches a panel hung just above its axis", function()
+		local panel = { y = 0, z = 0.6, hem = 0.6, inner = 0, x0 = -1, x1 = 1 }
+		-- a shin level behind the panel 0.3 below its hem, 0.5 thick: its top edge comes up inside the panel's reach
+		local shin = { ax = 0, ay = -0.9, az = 0.2, bx = 0, by = -0.9, bz = 1.4, w = 0.5, r = 0.5 }
+		expect(ClothSway.bound("back", panel, { shin }) < 0).toBe(true)
+		-- a thin one at the same place does not
+		local thin = table.clone(shin)
+		thin.r = 0.1
+		expect(ClothSway.bound("back", panel, { thin })).toBe(Config.Cloth.maxSwing)
 	end)
 
 	it("every swinging piece is a kit piece with a known side", function()
@@ -140,6 +260,42 @@ describe("ClothSway", function()
 			expect(found).toBe(true)
 			expect(sway.side == "back" or sway.side == "front").toBe(true)
 			expect(#sway.hinge).toBe(3)
+			-- folds go down from the hinge
+			local last = sway.hinge[2]
+			for _, y in sway.folds or {} do
+				expect(`{name} {y < last}`).toBe(`{name} true`)
+				last = y
+			end
 		end
+	end)
+
+	it("every fold segment of the parts kit hangs from a fold of its piece", function()
+		local parts = ClassKitPieces[ClassKits.PARTS]
+		local count = 0
+		for name, piece in parts do
+			local base, k = ClassKit.foldOf(name)
+			if k then
+				count += 1
+				local sway = ClassKits.SWAY[base]
+				expect(`{name} {sway ~= nil}`).toBe(`{name} true`)
+				-- the kit whose group it is has the piece
+				local group = string.match(name, "^(.-)%-")
+				local owner = nil
+				for kit, pieces in ClassKitPieces do
+					if kit ~= ClassKits.PARTS and ClassKit.foldGroup(kit) == group and pieces[base] then
+						owner = kit
+					end
+				end
+				expect(`{name} {owner ~= nil}`).toBe(`{name} true`)
+				if sway and k > 0 then
+					local folds = sway.folds or {}
+					local fold = piece.fold
+					expect(`{name} {fold ~= nil and folds[k] ~= nil and math.abs(fold[1] - folds[k]) < 1e-3}`).toBe(
+						`{name} true`
+					)
+				end
+			end
+		end
+		expect(count > 100).toBe(true)
 	end)
 end)

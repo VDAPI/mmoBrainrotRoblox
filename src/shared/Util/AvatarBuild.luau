@@ -1611,10 +1611,15 @@ end
 local function noteReach(to: BasePart, seat: CFrame, size: Vector3)
 	local half = halfExtent(seat.Rotation, size)
 	local c = seat.Position
-	local top, bottom =
-		ClassKit.legReach({ x = c.X, y = c.Y, z = c.Z, hx = half.X, hy = half.Y, hz = half.Z }, to.Size.Y / 2)
+	local box = { x = c.X, y = c.Y, z = c.Z, hx = half.X, hy = half.Y, hz = half.Z }
+	local top, bottom = ClassKit.legReach(box, to.Size.Y / 2)
 	raiseReach(to, ClothSway.REACH_TOP, top)
 	raiseReach(to, ClothSway.REACH_BOTTOM, bottom)
+	local past = ClassKit.legPast(box, to.Size.Y / 2)
+	local old = to:GetAttribute(ClothSway.REACH_PAST)
+	if past > 0 and (type(old) ~= "number" or past > old) then
+		to:SetAttribute(ClothSway.REACH_PAST, past)
+	end
 end
 
 -- One mesh of a kit model (`kit` lists it in Data/ClassKitPieces) welded to its part of `ctx.model`: the markers give
@@ -1631,14 +1636,16 @@ local function wearKitPiece(
 	layered: { string }?
 ): boolean
 	local piece = ClassKit.piece(kit, item.Name)
-	local swing = ClassKits.SWAY[(string.gsub(item.Name, "%.%d+$", ""))]
+	-- 2026-12-09: a segment of a panel cut at its folds (ClassKit.foldOf) swings, fits and takes colour as its piece
+	local base, segment = ClassKit.foldOf(MarkerFrame.baseName(item.Name))
+	local swing = ClassKits.SWAY[base]
 	local rest = piece and ClassKits.REST[piece.attach]
 	local to = piece and ctx.part(piece.attach)
 	if not piece or not rest or not to then
 		item:Destroy() -- a marker, or a mesh without a listed part
 		return false
 	end
-	if layered and LayeredLook.covers(layered, item.Name) then
+	if layered and LayeredLook.covers(layered, base) then
 		item:Destroy() -- owner 2026-12-07: a layered robe or cape wears this cloth instead
 		return false
 	end
@@ -1652,7 +1659,7 @@ local function wearKitPiece(
 	local along =
 		Vector3.new((turn.XVector * grow).Magnitude, (turn.YVector * grow).Magnitude, (turn.ZVector * grow).Magnitude)
 	local restSize = item.Size * scale
-	local fit = ClassKits.FIT[MarkerFrame.baseName(item.Name)]
+	local fit = ClassKits.FIT[base]
 	if fit then
 		offset, restSize = fitPiece(offset, restSize, turn, fit)
 	end
@@ -1664,7 +1671,7 @@ local function wearKitPiece(
 	item.CanTouch = false
 	item.Massless = true
 	item.CastShadow = true
-	local roleName = ClassKits.RECOLOR[(string.gsub(item.Name, "%.%d+$", ""))] or piece.role
+	local roleName = ClassKits.RECOLOR[base] or piece.role
 	local role = ClassKits.ROLES[roleName]
 	item.Color = Color3.fromHex(colors[roleName] or "#808080")
 	if role then
@@ -1701,6 +1708,15 @@ local function wearKitPiece(
 		joint:SetAttribute("Hinge", hinge)
 		joint:SetAttribute("Side", swing.side)
 		joint:SetAttribute("Amp", swing.amp)
+		-- 2026-12-09: segment k >= 1 of a panel cut at its folds hangs from its fold (Logic/ClothSway.chain); its
+		-- extent is measured from there
+		local pivot = hinge
+		local fold = piece.fold
+		if segment and segment > 0 and fold then
+			pivot = (Vector3.new(swing.hinge[1], fold[1], fold[2]) - vec(rest.at)) * grow
+			joint:SetAttribute("Segment", segment)
+			joint:SetAttribute("Fold", pivot)
+		end
 		-- owner 2026-12-08 ("stroje się bugują"): the piece's extent around its hinge, in the part's frame, so the
 		-- legs never pass through it (Logic/ClothSway.bound): how far it hangs, its face towards the body, its width
 		local half = item.Size / 2
@@ -1716,8 +1732,8 @@ local function wearKitPiece(
 				end
 			end
 		end
-		joint:SetAttribute("Hem", math.max(0, hinge.Y - low))
-		joint:SetAttribute("Inner", (near :: number) - hinge.Z)
+		joint:SetAttribute("Hem", math.max(0, pivot.Y - low))
+		joint:SetAttribute("Inner", (near :: number) - pivot.Z)
 		joint:SetAttribute("Span", Vector2.new(x0, x1))
 		joint.Parent = item
 		CollectionService:AddTag(joint, CLOTH_TAG)
@@ -1730,33 +1746,79 @@ local function wearKitPiece(
 	return true
 end
 
--- The shared parts `kit` wears instead of some of its own pieces (Data/ClassKits.PATCH): the patch, the parts model and
--- its frame and scale; nil when the kit has none, or the place lacks the parts model, its markers or a listed group.
-local function kitPatch(kit: string): (ClassKits.Patch?, Instance?, CFrame?, number)
-	local patch = ClassKits.PATCH[kit]
-	local parts = if patch then kitTemplate(ClassKits.PARTS) else nil
-	if not patch or not parts then
-		return nil, nil, nil, 1
+-- The pieces of the shared parts model by group (the name before the first "-"), kept while the model is (a place's
+-- import does not change while it runs).
+local partsIndex: { [Instance]: { [string]: { BasePart } } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function groupsOf(parts: Instance): { [string]: { BasePart } }
+	local index = partsIndex[parts]
+	if index then
+		return index
 	end
-	local frame, scale = MarkerFrame.read(parts, ClassKits.MARKERS)
-	if not frame then
-		return nil, nil, nil, 1
-	end
-	local found: { [string]: boolean } = {}
+	local found: { [string]: { BasePart } } = {}
 	for _, item in parts:GetDescendants() do
 		if item:IsA("BasePart") then
 			local group = string.match(MarkerFrame.baseName(item.Name), "^(.-)%-")
 			if group then
-				found[group] = true
+				local list = found[group]
+				if not list then
+					list = {}
+					found[group] = list
+				end
+				table.insert(list, item)
 			end
 		end
 	end
-	for _, group in patch.add do
-		if not found[group] then
-			return nil, nil, nil, 1
+	partsIndex[parts] = found
+	return found
+end
+
+-- The shared parts `kit` wears instead of some of its own pieces: the groups of its patch (Data/ClassKits.PATCH, all or
+-- none) and, 2026-12-09, the segments of its panels cut at their folds (ClassKit.foldGroup) in place of the whole
+-- panels. The parts model, its frame and scale, the groups to wear and the kit's own pieces they replace; no model when
+-- there is nothing to wear (the place lacks the parts model, its markers or a listed group).
+local function kitPatch(kit: string): (Instance?, CFrame?, number, { [string]: boolean }, { [string]: boolean })
+	local wanted: { [string]: boolean } = {}
+	local hidden: { [string]: boolean } = {}
+	local parts = kitTemplate(ClassKits.PARTS)
+	if not parts then
+		return nil, nil, 1, wanted, hidden
+	end
+	local frame, scale = MarkerFrame.read(parts, ClassKits.MARKERS)
+	if not frame then
+		return nil, nil, 1, wanted, hidden
+	end
+	local index = groupsOf(parts)
+	local patch = ClassKits.PATCH[kit]
+	if patch then
+		local all = true
+		for _, group in patch.add do
+			if not index[group] then
+				all = false
+				break
+			end
+		end
+		if all then
+			for _, group in patch.add do
+				wanted[group] = true
+			end
+			for _, name in patch.hide do
+				hidden[name] = true
+			end
 		end
 	end
-	return patch, parts, frame, scale
+	local folds = ClassKit.foldGroup(kit)
+	local segments = index[folds]
+	if segments then
+		wanted[folds] = true
+		for _, item in segments do
+			hidden[(ClassKit.foldOf(MarkerFrame.baseName(item.Name)))] = true
+		end
+	end
+	if next(wanted) == nil then
+		return nil, nil, 1, wanted, hidden
+	end
+	return parts, frame, scale or 1, wanted, hidden
 end
 
 -- Welds every mesh of the kit to its part of `ctx.model` (wearKitPiece), the shared parts of its patch instead of the
@@ -1771,13 +1833,7 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		warnOnce(`kit:{kit}`, `Assets.ClassLooks.{kit} has no __ref / __up / __fwd markers: procedural look instead`)
 		return false
 	end
-	local patch, parts, partsFrame, partsScale = kitPatch(kit)
-	local hidden: { [string]: boolean } = {}
-	if patch then
-		for _, name in patch.hide do
-			hidden[name] = true
-		end
-	end
+	local parts, partsFrame, partsScale, wanted, hidden = kitPatch(kit)
 	local clone = template:Clone()
 	LookBuild.stripScripts(clone)
 	local placed = 0
@@ -1791,26 +1847,22 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		end
 	end
 	clone:Destroy()
-	if patch and parts and partsFrame then
-		local wanted: { [string]: boolean } = {}
-		for _, group in patch.add do
-			wanted[group] = true
-		end
-		local extra = parts:Clone()
-		LookBuild.stripScripts(extra)
-		for _, item in extra:GetDescendants() do
-			if item:IsA("BasePart") then
-				local group = string.match(MarkerFrame.baseName(item.Name), "^(.-)%-")
-				if group and wanted[group] then
-					if wearKitPiece(ctx, ClassKits.PARTS, item, partsFrame, partsScale, colors, layered) then
-						placed += 1
-					end
-				else
-					item:Destroy()
+	if parts and partsFrame then
+		-- only the wanted pieces are copied (the parts model holds every kit's: 277 pieces)
+		local index = groupsOf(parts)
+		for group in wanted do
+			local sources = index[group]
+			if not sources then
+				continue
+			end
+			for _, source in sources do
+				local item = source:Clone()
+				LookBuild.stripScripts(item)
+				if wearKitPiece(ctx, ClassKits.PARTS, item, partsFrame, partsScale, colors, layered) then
+					placed += 1
 				end
 			end
 		end
-		extra:Destroy()
 	end
 	return placed > 0
 end
@@ -1895,9 +1947,14 @@ function AvatarBuild.clearProcedural(model: Model)
 				child.Color = original
 				child:SetAttribute(COLOR_ATTRIBUTE, nil)
 			end
-			if child:GetAttribute(ClothSway.REACH_TOP) ~= nil or child:GetAttribute(ClothSway.REACH_BOTTOM) ~= nil then
+			if
+				child:GetAttribute(ClothSway.REACH_TOP) ~= nil
+				or child:GetAttribute(ClothSway.REACH_BOTTOM) ~= nil
+				or child:GetAttribute(ClothSway.REACH_PAST) ~= nil
+			then
 				child:SetAttribute(ClothSway.REACH_TOP, nil)
 				child:SetAttribute(ClothSway.REACH_BOTTOM, nil)
+				child:SetAttribute(ClothSway.REACH_PAST, nil)
 			end
 		end
 	end
