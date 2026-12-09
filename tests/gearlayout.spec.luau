@@ -983,6 +983,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				T.expect({ case.name, lang, TextCaps.lines(price, 20, room) }).toEqual({ case.name, lang, 1 })
 				T.expect({ case.name, lang, TextCaps.lines(Locale.T("look.cost.free", nil, lang), 20, room) })
 					.toEqual({ case.name, lang, 1 })
+				T.expect({ case.name, lang, TextCaps.lines(Locale.T("look.cost.barber", nil, lang), 20, room) })
+					.toEqual({ case.name, lang, 1 })
 				for _, key in { "look.error.bad", "look.error.same", "look.error.barber", "look.error.gold" } do
 					T.expect({ case.name, lang, key, TextCaps.lines(Locale.T(key, nil, lang), 17, room) })
 						.toEqual({ case.name, lang, key, 1 })

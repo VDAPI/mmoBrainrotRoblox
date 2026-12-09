@@ -295,8 +295,10 @@ local function LookWindow(scope: Scope): Window.Parts
 								Size = UDim2.new(1, -30, 1, 0),
 								BackgroundTransparency = 1,
 								Text = scope:Computed(function(use): string
-									local cost, free = CharacterLook.changeCost(use(character))
-									if free then
+									local cost, free, hairOnly = CharacterLook.changeCost(use(character), use(choice))
+									if hairOnly then
+										return Text.get(use, "look.cost.barber")
+									elseif free then
 										return Text.get(use, "look.cost.free")
 									end
 									return Text.get(use, "look.cost.gold", { gold = Format.number(cost) })

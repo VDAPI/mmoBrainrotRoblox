@@ -2900,7 +2900,7 @@ T.describe("S132 look change", function()
 				Config.LookChange.goldMin,
 			})
 		end
-		T.expect({ CharacterLook.changeCost({ lookFree = true, level = 60 }) }).toEqual({ 0, true })
+		T.expect({ CharacterLook.changeCost({ lookFree = true, level = 60 }) }).toEqual({ 0, true, false })
 	end)
 end)
 

@@ -44,6 +44,7 @@ local Log = require(Shared.Util.Log)
 local LookBuild = require(Shared.Util.LookBuild)
 local Lure = require(Shared.Logic.Lure)
 local Net = require(Shared.Net)
+local PetBonuses = require(Shared.Data.PetBonuses)
 local Premium = require(Shared.Logic.Premium)
 local Quests = require(Shared.Data.Quests)
 local Types = require(Shared.Types)
@@ -53,7 +54,15 @@ local log = Log.new("CosmeticService")
 local CosmeticService = {
 	Name = "CosmeticService",
 	-- S121: Garderoba+ (MonetizationService); S132: the barber (NpcService depends only on WorldService)
-	Deps = { "DataService", "PlayerStateService", "CharacterService", "MonetizationService", "NpcService" },
+	-- owner 2026-12-09: the pet's two small bonuses (StatService modifier source "pet")
+	Deps = {
+		"DataService",
+		"PlayerStateService",
+		"CharacterService",
+		"MonetizationService",
+		"NpcService",
+		"StatService",
+	},
 }
 
 local DataService: any
@@ -61,6 +70,7 @@ local PlayerStateService: any
 local CharacterService: any
 local MonetizationService: any
 local NpcService: any
+local StatService: any
 local Registry: any
 local MountService: any
 local TitleService: any
@@ -136,6 +146,8 @@ end
 
 local function spawnPet(player: Player)
 	removePet(player)
+	-- owner 2026-12-09: the pet out (or none now) gives its bonuses (the "pet" modifier source)
+	StatService.Invalidate(player)
 	local data = account(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -599,7 +611,8 @@ local function grantEarned(player: Player, character: Types.CharacterData)
 	end
 end
 
--- S132: the look change (SetCharacterLook): free once from anywhere, then gold next to the barber. The gold, the free
+-- S132: the look change (SetCharacterLook): free once from anywhere, then gold next to the barber (owner 2026-12-09:
+-- only hair, its colour, brows or beard: free at the barber). The gold, the free
 -- flag and the look are written in one step without a yield.
 local function setLook(player: Player, ...: string?): (boolean, string?)
 	local char = PlayerStateService.GetCharacter(player)
@@ -629,7 +642,8 @@ local function setLook(player: Player, ...: string?): (boolean, string?)
 	if not ok then
 		return false, err
 	end
-	local free = char.lookFree == true
+	-- owner 2026-12-09: a hair-only change at the barber is free and keeps the free change
+	local _, free = CharacterLook.changeCost(char, look)
 	if cost > 0 then
 		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
 			return gold - cost
@@ -902,6 +916,14 @@ function CosmeticService.Init(registry)
 	CharacterService = registry.Get("CharacterService")
 	MonetizationService = registry.Get("MonetizationService")
 	NpcService = registry.Get("NpcService")
+	StatService = registry.Get("StatService")
+	-- owner 2026-12-09: the two small bonuses of the pet the account has out (Data/PetBonuses)
+	StatService.RegisterModifierSource("pet", function(player: Player): any
+		local data = account(player)
+		local id = data and data.pets.equipped
+		local flat = PetBonuses.flat(id)
+		return if flat then { key = "source.pet", flat = flat } else nil
+	end)
 end
 
 function CosmeticService.Start()

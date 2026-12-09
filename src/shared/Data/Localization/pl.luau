@@ -195,6 +195,7 @@ return {
 	["source.gear"] = "Ekwipunek",
 	["source.blessing"] = "Błogosławieństwo",
 	["source.passives"] = "Umiejętności pasywne",
+	["source.pet"] = "Zwierzak",
 	["source.guild"] = "Gildia",
 
 	-- Character window
@@ -9427,6 +9428,7 @@ return {
 	["look.random"] = "Losuj",
 	["look.default"] = "Domyślny",
 	["look.apply"] = "Zmień wygląd",
+	["look.cost.barber"] = "Włosy i broda: za darmo.",
 	["look.cost.free"] = "Pierwsza zmiana za darmo.",
 	["look.cost.gold"] = "Koszt: {gold} złota (u Cyrulika w mieście).",
 	["look.changed"] = "Wygląd zmieniony.",

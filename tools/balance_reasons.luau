@@ -78,6 +78,8 @@ return {
 		-- S162m: where a monster's shot leaves its body; `fwd` and `side` move the server's start of the projectile (a
 		-- slightly shorter flight), `up` is drawn only
 		{ path = "Data/MonsterRelease", pick = { "fwd", "side" } },
+		-- owner 2026-12-09: the two small bonuses of each pet and their limits
+		{ path = "Data/PetBonuses" },
 		-- S96: mount speed and start levels are pace numbers; the look, the riding rules, the rider pose and the real
 		-- model hook are not
 		-- S97: the look scale is geometry too
@@ -261,25 +263,25 @@ return {
 		["Bosses:FEW[1].hp"] = {
 			{
 				session = "2026-12-09",
-				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
 		},
 		["Bosses:FEW[1].damage"] = {
 			{
 				session = "2026-12-09",
-				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
 		},
 		["Bosses:FEW[2].hp"] = {
 			{
 				session = "2026-12-09",
-				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
 		},
 		["Bosses:FEW[2].damage"] = {
 			{
 				session = "2026-12-09",
-				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
 		},
 		["Bosses:FURY.after"] = {
@@ -7958,6 +7960,12 @@ return {
 			{
 				session = "2026-12-09",
 				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["PetBonuses:*"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight",
 			},
 		},
 	} :: { [string]: { Reason } },

@@ -400,10 +400,10 @@ T.describe("Class looks: validation, cost, scales (S132)", function()
 		T.expect({ CharacterLook.isValid(1) }).toEqual({ false, "look.error.bad" })
 
 		local cfg = Config.LookChange
-		T.expect({ CharacterLook.changeCost({ lookFree = true, level = 50 }) }).toEqual({ 0, true })
-		T.expect({ CharacterLook.changeCost({ lookFree = false, level = 5 }) }).toEqual({ cfg.goldMin, false })
+		T.expect({ CharacterLook.changeCost({ lookFree = true, level = 50 }) }).toEqual({ 0, true, false })
+		T.expect({ CharacterLook.changeCost({ lookFree = false, level = 5 }) }).toEqual({ cfg.goldMin, false, false })
 		T.expect({ CharacterLook.changeCost({ lookFree = false, level = 80 }) })
-			.toEqual({ cfg.goldPerLevel * 80, false })
+			.toEqual({ cfg.goldPerLevel * 80, false, false })
 
 		local current = { face = "face_calm", skin = "skin_4", hair = "hair_short_dark" } -- an S132 save
 		local other = CharacterLook.normalize({ face = "face_sharp", skin = "skin_4", hair = "hair_short_dark" })

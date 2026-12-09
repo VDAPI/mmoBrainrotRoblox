@@ -1075,28 +1075,62 @@ function CharacterLook.earnedOutfits(
 	end)
 end
 
+-- Owner 2026-12-09 ("you can change the hair for free at the NPC in town"): the barber cuts hair for nothing. A change
+-- of only these fields (the hairstyle, its colour, the brows, the beard) costs no gold at the barber and keeps the free
+-- change; a premium beard still needs its cosmetic (CharacterLook.locked).
+CharacterLook.BARBER_FIELDS = table.freeze({ hair = true, hairColor = true, brows = true, beard = true })
+
+-- Whether `newLook` differs from the character's look only in CharacterLook.BARBER_FIELDS (and in something).
+function CharacterLook.hairOnly(character: any, newLook: any): boolean
+	if newLook == nil then
+		return false
+	end
+	local x = CharacterLook.normalize(if type(character) == "table" then character.look else nil) :: any
+	local y = CharacterLook.normalize(newLook) :: any
+	if x.body ~= y.body then
+		return false
+	end
+	local changed = false
+	for _, field in CharacterLook.FIELDS do
+		if x[field.key] ~= y[field.key] then
+			if not CharacterLook.BARBER_FIELDS[field.key] then
+				return false
+			end
+			changed = true
+		end
+	end
+	return changed
+end
+
 -- The gold of a look change: 0 (free, true) while the character has its free change, else
--- max(goldMin, goldPerLevel x level).
-function CharacterLook.changeCost(character: any): (number, boolean)
+-- max(goldMin, goldPerLevel x level). With `newLook`: a hair-only change (CharacterLook.hairOnly) is 0 and keeps the
+-- free change (0, false, true).
+function CharacterLook.changeCost(character: any, newLook: any?): (number, boolean, boolean)
+	if CharacterLook.hairOnly(character, newLook) then
+		return 0, false, true
+	end
 	if type(character) == "table" and character.lookFree == true then
-		return 0, true
+		return 0, true, false
 	end
 	local level = if type(character) == "table" then math.max(1, math.floor(tonumber(character.level) or 1)) else 1
 	local cfg = Config.LookChange
-	return math.max(cfg.goldMin, cfg.goldPerLevel * level), false
+	return math.max(cfg.goldMin, cfg.goldPerLevel * level), false, false
 end
 
 -- Whether `character` may change its look to `newLook` now (`nearBarber`: next to an NPC with the "look" service).
--- Errors in order: bad id, the same look, a paid change away from the barber, not enough gold.
+-- Errors in order: bad id, the same look, a paid (or hair-only) change away from the barber, not enough gold.
 function CharacterLook.canChange(character: any, newLook: any, nearBarber: boolean): (boolean, string?, number)
-	local cost, free = CharacterLook.changeCost(character)
-	if not CharacterLook.isValid(newLook) then
+	local valid = CharacterLook.isValid(newLook)
+	local cost, free = CharacterLook.changeCost(character, if valid then newLook else nil)
+	if not valid then
 		return false, "look.error.bad", cost
 	end
 	if CharacterLook.same(if type(character) == "table" then character.look else nil, newLook) then
 		return false, "look.error.same", cost
 	end
-	if not free and not nearBarber then
+	-- the free change works anywhere (a hair-only one while it is left too, without using it up)
+	local anywhere = free or (type(character) == "table" and character.lookFree == true)
+	if not anywhere and not nearBarber then
 		return false, "look.error.barber", cost
 	end
 	local gold = if type(character) == "table" then tonumber(character.gold) or 0 else 0

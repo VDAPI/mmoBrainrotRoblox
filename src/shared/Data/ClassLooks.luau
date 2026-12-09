@@ -351,8 +351,8 @@ end
 -- W10: the hairstyles; the Roblox hair of each in Data/BodyLooks.hairs. Hair fixes 2026-10-31: twelve, short cuts
 -- first, then long and tied ones, the bare head last (the creator's order).
 -- Owner 2026-12-07: a new hairstyle needs only its entry here (`hair(id, style)`, `style` = the procedural fallback,
--- or `paid(hair(id, style), 250)`), its Roblox hair in Data/BodyLooks.hairs (with its `tone` unless the texture is
--- light) and its name in Locale (look.hair.<id>).
+-- its Roblox hair in Data/BodyLooks.hairs (with its `tone` unless the texture is light) and its name in Locale
+-- (look.hair.<id>). Owner 2026-12-09: hairstyles are never sold (the barber cuts hair for free): no `paid` here.
 -- Owner 2026-12-08 night: every hairstyle is modelled in the face kit (tools/faces/hair_kit.py, Util/AvatarBuild
 -- kitHair); four more there with no Roblox hair at all (short curls, the warrior's braid, twin braids, the mane), shown
 -- in the creator once the place has their pieces (AvatarBuild.hairAvailable).
@@ -365,12 +365,12 @@ local HAIRS: { Hair } = {
 	hair("hair_bob", "long"),
 	hair("hair_long", "long"),
 	hair("hair_straight", "long"),
-	paid(hair("hair_mane", "long"), 250, true),
+	hair("hair_mane", "long"),
 	hair("hair_ponytail", "ponytail"),
 	hair("hair_sidetail", "ponytail"),
 	hair("hair_braid", "braid"),
 	hair("hair_twinbraids", "braid"),
-	paid(hair("hair_warrior", "braid"), 200),
+	hair("hair_warrior", "braid"),
 	hair("hair_bun", "topknot"),
 	hair("hair_shaved", "shaved"),
 }

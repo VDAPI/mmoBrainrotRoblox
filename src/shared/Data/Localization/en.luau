@@ -195,6 +195,7 @@ return {
 	["source.gear"] = "Equipment",
 	["source.blessing"] = "Blessing",
 	["source.passives"] = "Passive skills",
+	["source.pet"] = "Pet",
 	["source.guild"] = "Guild",
 
 	-- Character window
@@ -9429,6 +9430,7 @@ return {
 	["look.random"] = "Random",
 	["look.default"] = "Default",
 	["look.apply"] = "Change appearance",
+	["look.cost.barber"] = "Hair and beard: free.",
 	["look.cost.free"] = "The first change is free.",
 	["look.cost.gold"] = "Cost: {gold} gold (at the barber in the city).",
 	["look.changed"] = "Appearance changed.",
