@@ -1875,7 +1875,7 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 	local at = from
 	for i = 1, hops do
 		local side = if i % 2 == 1 then 1 else -1
-		local nextAt = at + ahead * 5 + right * side * 3.5
+		local nextAt = at + ahead * 3.5 + right * side * 2.5
 		local a, b = at, nextAt
 		Clock.after(i * CHAIN_STEP * 2, function()
 			SgKit.bolt(a, b, color, { width = 1.3, seconds = 0.24, halo = 2.2, simple = simple })
@@ -1974,7 +1974,7 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			if aim then
 				data.path = { id or "", aim } :: { any }
 				onImpact(data, skill, model)
-				previewHops(centre(aim), look, color, 2, simple)
+				previewHops(centre(aim), look, color, 1, simple)
 			else
 				local from = if root then root.Position else centre(model)
 				previewHops(from, look, color, 3, simple)
