@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
 local BodyLooks = require(ReplicatedStorage.Shared.Data.BodyLooks)
 local Button = require(script.Parent.Button)
 local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
@@ -58,6 +59,17 @@ local LABEL = 112
 local ROW = Theme.Size.MinTouch
 
 local TABS = { "face", "hair", "body", "paint" }
+
+-- The hairstyles the creator offers (Util/AvatarBuild.hairAvailable), in their order.
+local function availableHairs(): { any }
+	local list = {}
+	for _, hair in ClassLooks.HAIRS do
+		if AvatarBuild.hairAvailable(hair.id) then
+			table.insert(list, hair)
+		end
+	end
+	return list
+end
 
 local function indexOf(list: { any }, id: string): number
 	for i, entry in list do
@@ -624,7 +636,8 @@ local function LookPicker(scope: Scope, props: Props): Instance
 				end)()
 			),
 			page(scope, tab, "hair", {
-				stepper(scope, 1, props, memory, lockOf, "hair", ClassLooks.HAIRS),
+				-- owner 2026-12-08 night: the face kit's own hairstyles once the place has their pieces
+				stepper(scope, 1, props, memory, lockOf, "hair", availableHairs()),
 				tiles(scope, 2, props, memory, lockOf, "hairColor", ClassLooks.HAIR_COLORS),
 			}),
 			page(
@@ -666,6 +679,8 @@ local function LookPicker(scope: Scope, props: Props): Instance
 							memory.hairColor = nil
 							props.Look:set(CharacterLook.random(function()
 								return rng:next()
+							end, function(field: string, id: string): boolean
+								return field ~= "hair" or AvatarBuild.hairAvailable(id)
 							end))
 						end,
 					}),

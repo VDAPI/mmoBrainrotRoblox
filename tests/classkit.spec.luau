@@ -106,4 +106,16 @@ describe("class kits", function()
 			expect(`{kit} {lift > 0 and lift <= 0.4}`).toBe(`{kit} true`)
 		end
 	end)
+
+	it("Studio review 2026-12-09: recolours only kit pieces, into known roles", function()
+		for name, role in ClassKits.RECOLOR do
+			local found = false
+			for _, pieces in ClassKitPieces do
+				if pieces[name] then
+					found = true
+				end
+			end
+			expect(`{name} {found} {ClassKits.ROLES[role] ~= nil}`).toBe(`{name} true true`)
+		end
+	end)
 end)

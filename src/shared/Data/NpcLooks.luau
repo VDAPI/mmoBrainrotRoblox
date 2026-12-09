@@ -368,9 +368,18 @@ NpcLooks.FACES = { "face_calm", "face_stern", "face_young", "face_weary", "face_
 NpcLooks.FACES_FEMALE = { "face_calm", "face_young", "face_freckled", "face_sharp", "face_weary" }
 -- Hair fixes 2026-10-31: Short Curls, Straight Bangs (now the shoulder-length bob) and the black Side Part (the same
 -- cut as hair_short) left the creator, the side ponytail and the bun joined it.
-NpcLooks.HAIRS = { "hair_short", "hair_fringe", "hair_charmer", "hair_slicked", "hair_shaved" }
-NpcLooks.HAIRS_FEMALE =
-	{ "hair_bob", "hair_long", "hair_straight", "hair_ponytail", "hair_sidetail", "hair_braid", "hair_bun" }
+-- Owner 2026-12-08 night: + the face kit's short curls and twin braids (the paid ones stay the players').
+NpcLooks.HAIRS = { "hair_short", "hair_fringe", "hair_charmer", "hair_slicked", "hair_curls", "hair_shaved" }
+NpcLooks.HAIRS_FEMALE = {
+	"hair_bob",
+	"hair_long",
+	"hair_straight",
+	"hair_ponytail",
+	"hair_sidetail",
+	"hair_braid",
+	"hair_twinbraids",
+	"hair_bun",
+}
 NpcLooks.HAIR_COLORS =
 	{ "hc_black", "hc_dark", "hc_brown", "hc_chestnut", "hc_auburn", "hc_darkblond", "hc_blond", "hc_copper" }
 NpcLooks.HAIR_COLORS_NORTH = { "hc_blond", "hc_paleblond", "hc_darkblond", "hc_red", "hc_copper" }

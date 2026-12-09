@@ -424,13 +424,15 @@ end
 
 -- W10: a random valid look (`roll()` in [0, 1), Logic/Rng in the game): a natural skin tone, a painted face one time
 -- in three.
--- Owner 2026-12-07: only free choices (a premium one is bought first).
-function CharacterLook.random(roll: () -> number): Look
+-- Owner 2026-12-07: only free choices (a premium one is bought first). `allow(field, id)` leaves out a choice the place
+-- cannot show yet (the creator: Util/AvatarBuild.hairAvailable).
+function CharacterLook.random(roll: () -> number, allow: ((field: string, id: string) -> boolean)?): Look
 	local out: any = {}
 	for _, field in CharacterLook.FIELDS do
 		local list: { any } = {}
 		for i, entry in field.list do
-			if entry.cosmetic == nil and (field.key ~= "skin" or i <= CharacterLook.NATURAL_SKINS) then
+			local free = entry.cosmetic == nil and (field.key ~= "skin" or i <= CharacterLook.NATURAL_SKINS)
+			if free and (allow == nil or allow(field.key, entry.id)) then
 				table.insert(list, entry)
 			end
 		end
@@ -604,7 +606,16 @@ export type FaceSpec = {
 	-- owner 2026-12-08: the eye colour (hex, Data/ClassLooks.EYE_COLORS), the tint of the face's iris image
 	eyes: string,
 }
-export type HairSpec = { id: string, catalog: number, asset: string?, style: string, color: string }
+-- `hooded`: under the hood or helmet of garments an outfit's Blender kit replaces; worn only while the kit is
+-- (Util/AvatarBuild), the place without the kit's model draws the hood instead.
+export type HairSpec = {
+	id: string,
+	catalog: number,
+	asset: string?,
+	style: string,
+	color: string,
+	hooded: boolean?,
+}
 -- `hidden`: not worn (covered by a catalog item of the outfit, `Garment.hides`, or taken off by a trial); previews still
 -- draw it, as they draw the procedural garment of every catalog item.
 export type GarmentSpec = { g: string, color: string, catalog: number, asset: string?, hidden: boolean? }
@@ -941,6 +952,15 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		shirt, pants = int(spec.shirt), int(spec.pants)
 	end
 
+	-- owner 2026-12-08 night (Studio review: 22 outfits left the character bald): an outfit's Blender kit replaces its
+	-- garments and no class kit has its hood up, so the hood or helmet of the replaced garments hides the hair only
+	-- where the kit is not worn (`hooded`); a kit with its own piece on the head (the NPC hats and helmets,
+	-- Logic/ClassKit.coversHair) covers it as before
+	local hooded = false
+	if hidesHair and spec and not bare and ClassKit.known(spec.kit) and not ClassKit.coversHair(spec.kit) then
+		hidesHair = false
+		hooded = true
+	end
 	-- owner 2026-12-07: a detail on the crown of the head is not drawn under a hood or a helmet
 	local detail = ClassLooks.detailById[look.detail]
 	if face and hidesHair and detail and detail.top then
@@ -954,12 +974,14 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 			asset = hairDef.asset,
 			style = hairDef.style,
 			color = hairHex,
+			hooded = if hooded then true else nil,
 		}
 		hair = h
 		local piece = CharacterLook.catalogPiece(h.catalog, "Hair")
 		if piece then
 			table.insert(accessories, piece)
-		else
+		elseif not hooded then
+			-- (a hooded hair is drawn only in the place of the hood, counted with the garments)
 			local def = CharacterLook.GARMENTS[`hair_{hairDef.style}`]
 			pieces += if def then def.pieces else 0
 		end

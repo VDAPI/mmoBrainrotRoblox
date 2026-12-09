@@ -456,7 +456,10 @@
   (2026-12-09): funkcja w `tools/faces/hair_kit.py` (czapka `Hair(id, Hairline(...))` + pasma `h.lock(...)`, role
   hair / hairdark / hairlight, wpis w `STYLES`), podgląd `hair_preview.py --out <dir> [--tall|--close] <id>`, potem
   eksport zestawu twarzy jak niżej; w grze wpis w `HAIRS` (`hair(id, styl)`) i `look.hair.<id>`. Włosy Roblox w
-  `BodyLooks.hairs` są już tylko zapasem, gdy w zaimportowanym modelu brak fryzury (`BodyLooks.kitHair`).
+  `BodyLooks.hairs` są już tylko zapasem, gdy w zaimportowanym modelu brak fryzury (`BodyLooks.kitHair`); fryzura bez
+  własnych włosów Roblox dostaje zastępcze w `BodyLooks.hairStandIn` i pojawia się w kreatorze dopiero, gdy model w
+  grze ma jej części (`AvatarBuild.hairAvailable`). Jedna część najwyżej 8500 trójkątów (eksport odmawia; podziel
+  pasma na kilka części, np. `left` / `right`); część półprzezroczysta (np. zarost) w `FaceKit.TRANSPARENCY`.
   Nowa broda / ozdoba (2026-12-08): model w `tools/faces/face_kit.py` (`build_beards` / `build_details`, części
   `<id>-<część>` z rolą koloru i kotwicą), `face_blend.py --out <dir>` (GLB + `face_kit.json`), `gen_pieces.py`
   (`Data/FaceKitPieces`), import GLB w Studio i `sort_imports`; do tego zapasowy rysunek z części w `Data/FaceParts`,

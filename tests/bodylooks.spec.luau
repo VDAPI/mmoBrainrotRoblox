@@ -6,6 +6,7 @@
 local BodyLooks = require("../src/shared/Data/BodyLooks")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
+local FaceKitPieces = require("../src/shared/Data/FaceKitPieces")
 local HairTint = require("../src/shared/Logic/HairTint")
 local Rng = require("../src/shared/Logic/Rng")
 local Test = require("./Test")
@@ -26,11 +27,26 @@ describe("Body (W09)", function()
 		expect(ratio >= 0.9 and ratio <= 1.1).toBe(true)
 	end)
 
-	it("has a Roblox hairstyle for every creator hairstyle but the bare head", function()
+	it("has a Roblox hairstyle (its own or a stand-in) for every creator hairstyle but the bare head", function()
 		for _, hair in ClassLooks.HAIRS do
-			local def = BodyLooks.hairs[hair.id]
+			local def = BodyLooks.hairs[hair.id] or BodyLooks.hairs[BodyLooks.hairStandIn[hair.id] or ""]
 			local ok = (def ~= nil and def.id > 0) ~= (hair.id == "hair_shaved")
 			expect(`{hair.id} {ok}`).toBe(`{hair.id} true`)
+		end
+	end)
+
+	-- owner 2026-12-08 night: the hairstyles modelled only in the face kit
+	it("stands a Roblox hair in only for a hairstyle without its own, one the face kit has", function()
+		local inKit: { [string]: boolean } = {}
+		for _, piece in FaceKitPieces :: { [string]: FaceKitPieces.Piece } do
+			inKit[piece.group] = true
+		end
+		for hairId, standIn in BodyLooks.hairStandIn do
+			local ok = ClassLooks.hairById[hairId] ~= nil
+				and BodyLooks.hairs[hairId] == nil
+				and BodyLooks.hairs[standIn] ~= nil
+				and inKit[hairId] == true
+			expect(`{hairId} {ok}`).toBe(`{hairId} true`)
 		end
 	end)
 
@@ -47,6 +63,9 @@ describe("Body (W09)", function()
 		end
 		local count = 0
 		for _ in BodyLooks.hairs do
+			count += 1
+		end
+		for _ in BodyLooks.hairStandIn do
 			count += 1
 		end
 		expect(count).toBe(#ClassLooks.HAIRS - 1)

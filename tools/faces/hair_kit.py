@@ -300,7 +300,8 @@ def lock_mesh(path, ups, width, depth, root=0.55, tip=0.12, belly=0.3, ring=8, l
 class Hair:
     """Collects the pieces of one hairstyle: the cap, then locks in layers (roles: hairdark under, hair, hairlight)."""
 
-    def __init__(self, gid, line, top=0.07, edge=0.012, band=0.1, crown=None, seed=1, cap_role="hairdark"):
+    def __init__(self, gid, line, top=0.07, edge=0.012, band=0.1, crown=None, seed=1, cap_role="hairdark",
+                 grooves=0.18):
         self.gid = gid
         self.line = line
         self.rest = cap_thickness_fn(line, top, edge, band, crown)
@@ -308,7 +309,7 @@ class Hair:
         self.rnd = random.Random(seed)
         # the cap: darker under loose locks (depth), the hair's own colour under hair pulled tight (no dark patches
         # between the locks gathered to a tie)
-        self.add("cap", cap(line, top, edge, band, crown, grooves=0.18), cap_role)
+        self.add("cap", cap(line, top, edge, band, crown, grooves=grooves, seed=seed), cap_role)
 
     def add(self, part, mesh, role):
         """Meshes of one part and role go into one piece: `<part>` in the hair colour, `<part>_dark` / `<part>_light`
@@ -839,4 +840,213 @@ STYLES.update({
     "hair_sidetail": side_ponytail,
     "hair_braid": braided,
     "hair_bun": loose_bun,
+})
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2026-12-09: four more (short curls, the warrior's braid, twin braids, the mane)
+
+
+def braid_path(points, width, facing, n_cross=8, strand=0.04, n=60, ring=7, taper=0.7):
+    """A three-strand plait along a curve through `points`, `width` studs wide, its flat side towards `facing` (a
+    direction), crossing n_cross times."""
+    import face_kit as fk
+
+    centre = spline(points, n)
+    out = Mesh()
+    frames = []
+    for k in range(n):
+        a = centre[max(0, k - 1)]
+        b = centre[min(n - 1, k + 1)]
+        tan = norm((b[0] - a[0], b[1] - a[1], b[2] - a[2]))
+        side = hg._norm(hg._cross(tan, facing))
+        depth = hg._norm(hg._cross(side, tan))
+        frames.append((side, depth))
+    for i in range(3):
+        ph = 2 * math.pi * i / 3
+        pts = []
+        for k in range(n):
+            t = k / (n - 1)
+            a = t * n_cross * math.pi + ph
+            tp = lerp(1.0, taper, t)
+            side, depth = frames[k]
+            p = add(centre[k], side, math.sin(a) * width * 0.5 * tp)
+            pts.append(add(p, depth, math.sin(2 * a) * width * 0.22 * tp))
+
+        def w(t):
+            return strand * lerp(1.0, 0.78, t)
+
+        out.extend(fk.loft(pts, w, w, ring=ring, lobes=0))
+    return out
+
+
+def tassel(h, part, at, down, count=5, length=0.13, width=0.035, role="hair"):
+    """A short brush of hair under a tie at `at`, hanging along `down`."""
+    for i in range(count):
+        a = 2 * math.pi * i / count
+        off = (0.02 * math.cos(a), 0.02 * math.sin(a), 0.0)
+        p0 = add(at, off)
+        pts = [p0, add(add(p0, down, length * 0.5), off, 0.6), add(add(p0, down, length), off, 1.2)]
+        h.lock(part, pts, width, width * 0.8, role=role, n=10, lift=0.0, hug=0.0, lobes=0, root=0.8, tip=0.2)
+
+
+def short_curls():
+    """hair_curls "Krótkie kręcone": short curls all over, rows of small comma-shaped clumps from the crown outwards
+    (forward over the front, down the sides and the back), each tip turning to its own side, a few lighter."""
+    line = Hairline([(0, 0.44), (30, 0.45), (52, 0.41), (75, 0.2), (95, 0.1), (125, -0.16), (155, -0.36),
+                     (180, -0.42)])
+    h = Hair("hair_curls", line, top=0.03, edge=0.008, band=0.05, crown=top_volume(0.014, 0, 0.012), seed=29,
+             grooves=0.0, cap_role="hairdark")
+    s_step, gap = 0.095, 0.09
+    row = 0
+    s = 0.04
+    while s < hg.S_WALL + 0.1:
+        rho = hg.profile(s)[0]
+        count = max(4, int(2 * math.pi * max(rho, 0.1) / gap))
+        for i in range(count):
+            deg = -180 + 360 * (i + 0.5 * (row % 2) + h.jitter(0.25)) / count
+            s_end = line.s(deg)
+            if s > s_end - 0.03:
+                continue
+            ln = min(0.13 + h.jitter(0.02), s_end - s + 0.02)
+            th = deg * DEG
+            # a ringlet: rising from the head, over and round to one side, its tip back down beside its root
+            turn = (1 if h.rnd.random() < 0.5 else -1) * (0.05 + h.jitter(0.012)) / max(rho, 0.25)
+            pts = [surface(th, s)[0], surface(th + turn * 0.1, s + ln * 0.5)[0],
+                   surface(th + turn * 0.55, s + ln * 0.85)[0], surface(th + turn * 1.05, s + ln * 0.55)[0],
+                   surface(th + turn * 1.0, s + ln * 0.2)[0]]
+            r = h.rnd.random()
+            role = "hairlight" if r < 0.1 else "hair"
+            # four pieces by where they lie (none over the budget), the lighter curls in one
+            part = "crown" if s < 0.4 else ("front" if abs(deg) < 55 else ("left" if deg < 0 else "right"))
+            if role == "hairlight":
+                part = "curls"
+            rise = 0.035 + h.jitter(0.008)
+            h.lock(part, pts, 0.034 + h.jitter(0.004), 0.03, role=role, n=8, ring=5,
+                   lift=lambda t, r=rise: 0.012 + r * math.sin(math.pi * min(1.0, t * 1.15)), lobes=0, root=0.9,
+                   tip=0.7, belly=0.3)
+        s += s_step
+        row += 1
+    return h
+
+
+def warrior_braid():
+    """hair_warrior "Warkocz wojownika": the sides cut to stubble, a strip of longer hair on top combed back into one
+    braid down the back of the head and the neck."""
+    import face_kit as fk
+
+    line = Hairline([(0, 0.44), (30, 0.45), (52, 0.42), (75, 0.2), (95, 0.08), (125, -0.2), (155, -0.4),
+                     (180, -0.46)])
+    # the cap is the stubble: dark and see-through in the game (Data/FaceKit.TRANSPARENCY), the skin under it
+    h = Hair("hair_warrior", line, top=0.007, edge=0.004, band=0.04, seed=31, grooves=0.0)
+    start = (0.0, -0.64, 0.3)
+    # the strip: from the front hairline over the top, narrowing to the braid at the back of the crown
+    for i in range(11):
+        u = i / 10
+        deg = lerp(-30, 30, u) + h.jitter(2)
+        p0 = on_head(deg, line.z(deg) + 0.01)
+        x0 = p0[0]
+        pts = [p0, on_head(deg * 0.95, 0.53), on_top(x0 * 0.9, 0.2), on_top(x0 * 0.7, -0.15),
+               on_top(x0 * 0.35, -0.42), (start[0] + x0 * 0.12, start[1] + 0.01, start[2] + 0.03)]
+        h.lock("strip", pts, 0.12, 0.028, role="hairlight" if i in (3, 7) else "hair", n=26,
+               lift=lambda t: 0.012 + 0.02 * math.sin(math.pi * min(1.0, t * 1.3)), lobes=3, root=0.45, tip=0.6,
+               belly=0.3)
+    # the strip's edges fade into the stubble
+    for side in (1, -1):
+        for k in range(6):
+            y0 = lerp(0.3, -0.35, k / 5)
+            pts = [on_top(side * 0.33, y0 + 0.05), on_top(side * 0.38, y0 - 0.08), on_top(side * 0.3, y0 - 0.2)]
+            h.lock("strip", pts, 0.09, 0.016, n=10, lift=0.008, lobes=2, root=0.4, tip=0.4, belly=0.35)
+    h.add("braid", braid_path([start, (0.0, -0.68, 0.05), (0.0, -0.7, -0.4), (0.0, -0.68, -0.85)], 0.13,
+                              (0.0, -1.0, 0.0), n_cross=9, strand=0.046), "hair")
+    tie_band((0.0, -0.68, -0.8), (0, 0.05, 1), 0.045, h, "tie")
+    tie_band((0.0, -0.66, 0.26), (0, -0.2, 1), 0.06, h, "tie")
+    tassel(h, "tassel", (0.0, -0.68, -0.83), (0.0, -0.05, -1.0), count=5, length=0.13, width=0.034)
+    return h
+
+
+def twin_braids():
+    """hair_twinbraids "Dwa warkocze": a middle parting, the hair gathered behind the ears into two braids that come
+    forward over the shoulders and down the front."""
+    line = Hairline([(0, 0.45), (30, 0.44), (55, 0.36), (80, 0.05), (100, -0.1), (125, -0.34), (150, -0.47),
+                     (180, -0.52)])
+    h = Hair("hair_twinbraids", line, top=0.024, edge=0.01, band=0.08, crown=top_volume(0.02), seed=33,
+             cap_role="hair")
+    for side in (1, -1):
+        tie = on_head(side * 112, -0.3, 0.05)
+        # from the parting down over the temples to the tie (off the face); each lock a hair over the one before it
+        # (no flicker where they cross), a lighter one narrower and higher still
+        for i in range(12):
+            u = i / 11
+            deg = side * lerp(5, 60, u) + h.jitter(2)
+            p0 = on_head(deg, line.z(deg) + 0.012) if abs(deg) > 30 else on_top(side * 0.02, lerp(0.39, 0.3, u))
+            pts = [p0, on_head(lerp(deg, side * 78, 0.5), 0.4), on_head(side * lerp(80, 95, u), 0.12),
+                   on_head(side * 104, -0.12), tie]
+            light = i in (4, 8)
+            h.lock("front", pts, 0.085 if light else 0.1, 0.024, role="hairlight" if light else "hair", n=24,
+                   lift=0.008 + 0.0016 * i + (0.008 if light else 0.0), lobes=3, root=0.5, tip=0.55, belly=0.3)
+        # from the parting over the back of the top, and up from the nape, to the tie
+        for i in range(8):
+            u = i / 7
+            p0 = on_top(side * 0.03, lerp(0.25, -0.38, u))
+            back = side * lerp(100, 175, u)
+            pts = [p0, on_top(side * 0.35, lerp(0.1, -0.35, u)), on_head(lerp(back, side * 112, 0.3), 0.2),
+                   on_head(lerp(back, side * 112, 0.7), -0.1), tie]
+            h.lock("back", pts, 0.13, 0.024, role="hair", n=24, lift=0.01 + 0.0016 * i, lobes=3, root=0.5, tip=0.55,
+                   belly=0.3)
+        for i in range(5):
+            deg = side * lerp(178, 128, i / 4)
+            p0 = on_head(deg, line.z(deg) + 0.012)
+            pts = [p0, on_head(lerp(deg, side * 112, 0.5), lerp(p0[2], -0.3, 0.5) + 0.03), tie]
+            h.lock("nape", pts, 0.12, 0.022, role="hair", n=14, lift=0.008, lobes=3, root=0.4, tip=0.55, belly=0.3)
+        out = norm((math.sin(side * 112 * DEG), math.cos(side * 112 * DEG), -0.2))
+        tie_band(add(tie, out, 0.01), out, 0.055, h, "tie")
+        pts = [add(tie, out, 0.03), (side * 0.74, -0.08, -0.52), (side * 0.76, 0.28, -0.66), (side * 0.72, 0.6, -0.86),
+               (side * 0.7, 0.64, -1.12)]
+        pts = [keep_out(p, 0.085) for p in pts]
+        h.add("braids", braid_path(pts, 0.14, (0.0, 1.0, 0.0), n_cross=10, strand=0.046), "hair")
+        end = pts[-1]
+        tie_band(end, (0, 0.1, 1), 0.04, h, "tie")
+        tassel(h, "tassel", add(end, (0, 0, -0.02)), (0.0, 0.05, -1.0), count=5, length=0.12, width=0.03)
+    return h
+
+
+def mane():
+    """hair_mane "Grzywa": long, thick and wild, swept back from the face and over the shoulders, the ends flicking
+    every way."""
+    line = Hairline([(0, 0.46), (30, 0.44), (55, 0.33), (80, -0.05), (110, -0.2), (150, -0.45), (180, -0.5)])
+    h = Hair("hair_mane", line, top=0.05, edge=0.012, band=0.12, crown=top_volume(0.06, 0, 0.04), seed=35)
+    for side in (1, -1):
+        count = 15
+        for i in range(count):
+            u = i / (count - 1)
+            deg = side * lerp(4, 178, u) + h.jitter(3)
+            low = off_face(u, 178, side, 64) + h.jitter(3)
+            # from the parting itself (no dark wedge between the first locks of the two sides)
+            start = on_top(side * (0.012 + abs(h.jitter(0.006))), lerp(0.37, -0.22, u))
+            pts = [start, on_top(0.42 * math.sin(deg * DEG), 0.42 * math.cos(deg * DEG)),
+                   on_head(lerp(deg, low, 0.08), 0.56), on_head(lerp(deg, low, 0.3), 0.48),
+                   on_head(lerp(deg, low, 0.7), 0.34), on_head(low, 0.12), on_head(low, -0.15, 0.02)]
+            pts = over_shoulders(back_y=-0.62 - 0.05 * (1 - abs(math.cos(low * DEG))), low=-1.12 + h.jitter(0.12),
+                                 wave=0.08)(low, pts)
+            # the ends flick out
+            last = pts[-1]
+            pts[-1] = (last[0] * (1.12 + h.jitter(0.06)), last[1] - 0.04 + h.jitter(0.03), last[2] + 0.06)
+            light = i in (3, 10)
+            # a lighter lock a little narrower and over its neighbours (no ragged edges where they cross)
+            up = 0.012 if light else 0.0
+            h.lock("right" if side > 0 else "left", pts, (0.14 if light else 0.17) + h.jitter(0.02), 0.04,
+                   role="hairlight" if light else "hair", n=34,
+                   lift=lambda t, up=up: 0.02 + up + 0.035 * math.sin(math.pi * min(1.0, t * 1.5)), hug=("z", -0.28),
+                   lobes=3, root=0.6, tip=0.12)
+    flow_down(h, "under", 132, 228, 8, -1.05, crown_y=-0.1, width=0.17, depth=0.034, lift=0.008, z_free=-0.4,
+              role="hairdark", hang=over_shoulders(back_y=-0.57, low=-1.05))
+    return h
+
+
+STYLES.update({
+    "hair_curls": short_curls,
+    "hair_warrior": warrior_braid,
+    "hair_twinbraids": twin_braids,
+    "hair_mane": mane,
 })

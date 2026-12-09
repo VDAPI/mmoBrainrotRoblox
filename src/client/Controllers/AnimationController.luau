@@ -1513,16 +1513,64 @@ local labWarned = false
 local written: { [any]: CFrame } = {}
 local under: { [any]: CFrame } = {}
 
+-- Every joint name of JOINT_NAMES.
+local JOINT_NAME_SET: { [string]: boolean } = {}
+for _, names in JOINT_NAMES do
+	for _, name in names do
+		JOINT_NAME_SET[name] = true
+	end
+end
+
+-- How well an instance named like a joint serves as it: an enabled AnimationConstraint (the avatar joint upgrade, the
+-- Animator drives it), an enabled Motor6D, then disabled ones; 0 = no joint (a part or attachment of the name).
+local function jointRank(item: Instance): number
+	if item:IsA("AnimationConstraint") then
+		return if item.Enabled then 4 else 2
+	elseif item:IsA("Motor6D") then
+		return if item.Enabled then 3 else 1
+	end
+	return 0
+end
+
+-- Models whose joints are watched (a joint added or removed rebuilds the rig) and cleaned up on Destroying.
+local rigWatched: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function forgetRig(model: Model)
+	local rig = rigs[model]
+	if rig then
+		for _, ref in rig.joints do
+			written[ref.motor] = nil
+			under[ref.motor] = nil
+		end
+	end
+	rigs[model] = nil
+end
+
+-- Owner's review 2026-12-08, Studio 2026-12-09: the idle neck lift never reached a player's neck. The rig is found
+-- again whenever a joint is added to or removed from the model (the description's body parts and the avatar joint
+-- upgrade swap joints after spawn, which left the cached ones dead), and of several instances of one joint name the
+-- one that moves the body is taken (jointRank), not the first found.
 local function rigOf(model: Model): Rig?
 	local rig = rigs[model]
 	if rig then
 		return rig
 	end
+	local found: { [string]: Instance } = {}
+	local ranks: { [string]: number } = {}
+	for _, item in model:GetDescendants() do
+		local name = item.Name
+		if JOINT_NAME_SET[name] then
+			local rank = jointRank(item)
+			if rank > (ranks[name] or 0) then
+				found[name], ranks[name] = item, rank
+			end
+		end
+	end
 	local joints: { [AttackPose.Joint]: JointRef } = {}
 	local r6 = model:FindFirstChild("Torso") ~= nil and model:FindFirstChild("UpperTorso") == nil
 	for joint, names in JOINT_NAMES do
 		for _, name in names do
-			local motor = model:FindFirstChild(name, true)
+			local motor = found[name]
 			if motor and motor:IsA("Motor6D") then
 				joints[joint] = { motor = motor, rot = motor.C0.Rotation }
 				break
@@ -1535,21 +1583,31 @@ local function rigOf(model: Model): Rig?
 			end
 		end
 	end
+	if not rigWatched[model] then
+		rigWatched[model] = true
+		local function changed(item: Instance)
+			if JOINT_NAME_SET[item.Name] and jointRank(item) > 0 then
+				forgetRig(model)
+			end
+		end
+		model.DescendantAdded:Connect(changed)
+		model.DescendantRemoving:Connect(changed)
+		model.Destroying:Connect(function()
+			forgetRig(model)
+			attacks[model] = nil
+			flinches[model] = nil
+			skills[model] = nil
+			labHeld[model] = nil
+			combos[model] = nil
+			restWeights[model] = nil
+			lifeStates[model] = nil
+		end)
+	end
 	if not joints.rShoulder then
 		return nil
 	end
 	local created: Rig = { joints = joints, r6 = r6 }
 	rigs[model] = created
-	model.Destroying:Connect(function()
-		rigs[model] = nil
-		attacks[model] = nil
-		flinches[model] = nil
-		skills[model] = nil
-		labHeld[model] = nil
-		combos[model] = nil
-		restWeights[model] = nil
-		lifeStates[model] = nil
-	end)
 	return created
 end
 
@@ -1706,6 +1764,14 @@ type NeckFix = { at: number, target: number, value: number }
 local neckFixes: { [Model]: NeckFix } = setmetatable({}, { __mode = "k" }) :: any
 local NECK_FIX_EVERY = 0.15
 local NECK_FIX_RATE = 8
+-- by the clip's number (an AnimationId may read rbxassetid://<n> or an asset URL ending in it)
+local neckPitchById: { [string]: number } = {}
+for id, degrees in Locomotion.neckPitch do
+	local number = string.match(id, "(%d+)%D*$")
+	if number then
+		neckPitchById[number] = degrees
+	end
+end
 
 local function neckFixOf(model: Model, now: number, dt: number): number
 	local fix = neckFixes[model]
@@ -1721,7 +1787,8 @@ local function neckFixOf(model: Model, now: number, dt: number): number
 		if animator then
 			for _, track in animator:GetPlayingAnimationTracks() do
 				local animation = track.Animation
-				local degrees = animation and Locomotion.neckPitch[animation.AnimationId]
+				local number = animation and string.match(animation.AnimationId, "(%d+)%D*$")
+				local degrees = number and neckPitchById[number]
 				if degrees then
 					target += degrees * track.WeightCurrent
 				end
