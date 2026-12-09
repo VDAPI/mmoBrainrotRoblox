@@ -231,7 +231,8 @@ local Definitions: { [string]: Definition } = {
 	FinderWatch = { kind = "event", dir = "c2s", rate = 2, args = { "boolean" } }, -- the board is open (state `finder`)
 
 	-- Quests (S11)
-	QuestTalk = { kind = "function", dir = "c2s", rate = 4, args = { "string" } }, -- (npcId) counts "talk" objectives
+	-- (npcId, questId) the right answer of a quest talk step (Logic/QuestTalk) counts its talk / deliver objective
+	QuestTalk = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	QuestAccept = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
 	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)

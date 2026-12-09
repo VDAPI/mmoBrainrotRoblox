@@ -40,6 +40,7 @@ local Npcs = require(Shared.Data.Npcs)
 local NpcVisibility = require(Shared.Logic.NpcVisibility)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local QuestLogic = require(Shared.Logic.QuestLogic)
+local QuestTalk = require(Shared.Logic.QuestTalk)
 local Quests = require(Shared.Data.Quests)
 local Rng = require(Shared.Logic.Rng)
 local SideQuests = require(Shared.Logic.SideQuests)
@@ -345,11 +346,21 @@ local function catchUp(player: Player)
 	end
 end
 
-local function talk(player: Player, npcId: string): (boolean, string?)
+-- Owner 2026-12-09: a talk / deliver objective counts only through the right answer of its talk step
+-- (Logic/QuestTalk), never by opening the NPC's window, accepting or handing in.
+local function talk(player: Player, npcId: string, questId: string): (boolean, string?)
+	local char = character(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
 	if not near(player, npcId) then
 		return false, "npc.error.tooFar"
 	end
-	handle(player, "talk", { npc = npcId })
+	local step = QuestTalk.find(char.quests, char.class, npcId, questId)
+	if not step then
+		return false, "quest.talk.nothing"
+	end
+	handle(player, "talk", { npc = npcId, quest = step.quest, index = step.index })
 	return true, nil
 end
 
@@ -392,7 +403,6 @@ local function accept(player: Player, npcId: string): (boolean, string?)
 		Net.Fire(player, "Toast", "quest.say.gift", { item = `@item.{item.id}.name`, n = item.n }, "success")
 	end
 	queueScenes(player, quest.id, "accept")
-	handle(player, "talk", { npc = npcId })
 	catchUp(player)
 	refreshCompanion(player)
 	QuestService.MainAccepted:Fire(player, quest.id)
@@ -412,8 +422,6 @@ local function turnIn(player: Player, npcId: string): (boolean, string?)
 	if not main or not quest or quest.turnIn ~= npcId then
 		return false, "error.badRequest"
 	end
-	-- Talking to the turn-in NPC counts first (quests ending with "talk to X").
-	handle(player, "talk", { npc = npcId })
 	if not QuestLogic.isComplete(main.progress, quest.objectives) then
 		return false, "quest.error.notDone"
 	end

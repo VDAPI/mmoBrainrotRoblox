@@ -15,11 +15,12 @@ local scope = Fusion.scoped(Fusion)
 
 local quests = State.Value({ "character", "quests" })
 local level = State.Value({ "character", "level" })
+local class = State.Value({ "character", "class" })
 
 local NpcMarkState = {}
 
 NpcMarkState.Marks = scope:Computed(function(use): { [string]: NpcMarks.Mark }
-	return NpcMarks.all(use(quests), use(level) or 1)
+	return NpcMarks.all(use(quests), use(level) or 1, use(class))
 end)
 
 -- S104: NPCs hidden from the character (NpcDef.showFrom, Logic/NpcVisibility): no figure, map icon or card.

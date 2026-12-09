@@ -255,10 +255,8 @@ function NpcController.Talk(npcId: string)
 	-- S25: talking (opening a service) ends the guide's walk.
 	NpcController.Nav.StopWalk(true)
 	closeServiceWindows()
-	-- Talking counts for "talk to X" quest objectives.
-	task.spawn(function()
-		Net.Invoke("QuestTalk", npcId)
-	end)
+	-- Owner 2026-12-09: opening the window no longer counts "talk to X" objectives; the right answer of the quest's talk
+	-- step in the NPC's window does (UI/Screens/NpcDialog, Logic/QuestTalk).
 	WindowManager.Open("npc")
 end
 

@@ -539,8 +539,9 @@ describe("SideQuests rules", function()
 		expect(marks.granary_keeper).toBe("available")
 		expect(marks.farmer_bartosz).toBeNil()
 		local entry = SideQuests.newEntry(granary)
+		-- owner 2026-12-09 (Logic/QuestTalk): the delivery waits for the player's answer there, so a gold ?
 		marks = NpcMarks.all(quests({ active = { side_granary = entry }, done = {} }), 1)
-		expect(marks.farmer_bartosz).toBe("active")
+		expect(marks.farmer_bartosz).toBe("turnIn")
 		entry.progress[1] = 1
 		marks = NpcMarks.all(quests({ active = { side_granary = entry }, done = {} }), 1)
 		expect(marks.farmer_bartosz).toBe("turnIn")

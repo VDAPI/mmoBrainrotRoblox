@@ -241,9 +241,7 @@ local function turnIn(player: Player, questId: string, choiceIndex: number?): (b
 	if not NpcService.Near(player, quest.turnIn) or not NpcVisibility.visibleId(quest.turnIn, char.quests) then
 		return false, "npc.error.tooFar"
 	end
-	-- Talking to the turn-in NPC counts first (talk / deliver objectives that end here).
-	SideQuestService.Handle(player, "talk", { npc = quest.turnIn })
-	entry = sideOf(char).active[questId]
+	-- owner 2026-12-09: talk / deliver objectives count only through their talk step (Logic/QuestTalk)
 	if not entry or not SideQuests.isComplete(entry, quest) then
 		return false, "quest.error.notDone"
 	end

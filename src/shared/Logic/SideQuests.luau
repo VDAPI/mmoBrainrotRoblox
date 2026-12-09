@@ -20,7 +20,7 @@ type SideEntry = Types.SideEntry
 
 export type Reason = "done" | "active" | "level" | "requires" | "limit" | "unknown"
 -- S102: what the progress machinery needs of a quest (the common part of SideQuest and MainQuest).
-export type QuestLike = { objectives: { Quests.Objective }, turnIn: string }
+export type QuestLike = { objectives: { Quests.Objective }, turnIn: string, id: string }
 -- S102: a progress entry (a side quest's SideEntry or the normalised story entry of mainEntry).
 export type Entry = { progress: { number }, used: { string } }
 -- Anchor id -> the quest and objective that may use it (`main` = the active story quest).
@@ -229,6 +229,21 @@ function SideQuests.advance(
 	data: { [string]: any },
 	rng: Rng.Rng
 ): { number }
+	-- owner 2026-12-09 (Logic/QuestTalk): a talk answer names its quest and objective; only that one counts
+	if kind == "talk" and data.quest ~= nil then
+		local i = data.index
+		local objective = if data.quest == quest.id and type(i) == "number" then quest.objectives[i] else nil
+		if not objective or (entry.progress[i] or 0) >= objective.n then
+			return {}
+		end
+		local event = table.clone(data)
+		event.turnIn = quest.turnIn
+		if QuestLogic.amount(objective, kind, event, 0) <= 0 then
+			return {}
+		end
+		entry.progress[i] = objective.n
+		return { i }
+	end
 	local event = data
 	if kind == "talk" or kind == "use" then
 		event = table.clone(data)

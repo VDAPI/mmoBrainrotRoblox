@@ -14,6 +14,7 @@ local Config = require("../Config")
 local Contracts = require("./Contracts")
 local NpcVisibility = require("./NpcVisibility")
 local QuestLogic = require("./QuestLogic")
+local QuestTalk = require("./QuestTalk")
 local Quests = require("../Data/Quests")
 local SideQuests = require("./SideQuests")
 
@@ -24,7 +25,8 @@ local NpcMarks = {}
 NpcMarks.BOARD = "questboard"
 
 -- Marks of every NPC for the character's quest state (`character.quests`) and level.
-function NpcMarks.all(quests: any, level: number): { [string]: Mark }
+-- `class` (optional) finds the class vendor of a "talk to your class vendor" step.
+function NpcMarks.all(quests: any, level: number, class: string?): { [string]: Mark }
 	local marks: { [string]: Mark } = {}
 	if type(quests) ~= "table" then
 		return marks
@@ -101,6 +103,10 @@ function NpcMarks.all(quests: any, level: number): { [string]: Mark }
 			put(npcId, mark)
 		end
 	end
+	-- Owner 2026-12-09 (Logic/QuestTalk): an NPC with an open talk step waits for the player's answer (gold ?)
+	for _, step in QuestTalk.open(quests, class) do
+		put(step.npc, "turnIn")
+	end
 	-- S104: no mark over an NPC the character does not see yet
 	for npcId in NpcVisibility.hiddenIds(quests) do
 		marks[npcId] = nil
@@ -109,8 +115,8 @@ function NpcMarks.all(quests: any, level: number): { [string]: Mark }
 end
 
 -- Mark of one NPC (nil = nothing to do there).
-function NpcMarks.of(npcId: string, quests: any, level: number): Mark?
-	return NpcMarks.all(quests, level)[npcId]
+function NpcMarks.of(npcId: string, quests: any, level: number, class: string?): Mark?
+	return NpcMarks.all(quests, level, class)[npcId]
 end
 
 -- Map priority of a mark (S25: overlapping map icons keep the most important one).

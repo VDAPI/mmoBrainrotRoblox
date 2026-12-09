@@ -6502,3 +6502,7 @@
   dostają `Bosses.FEW` (1 gracz ×1,4 HP ×1,5 obrażeń, 2 graczy ×1,15 / ×1,2), wściekłość 600 → 480 s, `Bosses.FURY`
   (od wściekłości + 60 s co 6 s 20% maks. HP, +10% na impuls, bez obrony) i `Bosses.STILL` (5 s w promieniu 5 st. =
   krąg pod stopy). Boss świata bez zmian (zasady S149). Model `Balance.bossFight` liczy FEW dla 1–2 graczy.
+- 2026-12-09 (właściciel: „powinienem klikać konkretne opcje dialogowe, żeby misje się robiły, a nie tylko kliknąć
+  NPC”): cele `talk` / `deliver` (fabuła, poboczne, bossowe; kontrakty i dzienne ich nie mają) liczą się tylko po dobrej
+  z 3 odpowiedzi w oknie NPC, po kolei (najpierw wcześniejsze cele questu). Zła odpowiedź = krótka riposta NPC, bez
+  kary. NPC z czekającym krokiem ma złote „?”. Zapisany postęp bez migracji.

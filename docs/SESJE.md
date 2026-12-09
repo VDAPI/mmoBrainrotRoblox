@@ -16506,3 +16506,11 @@ Zgłoszenia właściciela z gry na żywo.
   krąg pod stojącym w miejscu (`stepStill`, telegraf „avoid”). Tekst `boss.fury` (pl/en).
 - Model: `tests/Balance.bossFight` (FEW dla 1–2 graczy), raport `tools/boss_solo_diag.luau`.
 - Wiki: karta bossa pokazuje solo / we dwóch, stanie w miejscu i furię (`tools/WikiData/Bosses`, `BossView`).
+## 2026-12-09: wybory dialogowe w krokach „porozmawiaj / oddaj”
+
+- `Logic/QuestTalk` (kroki, odpowiedzi, teksty), `NpcDialog` (wiersz „»” → wymiana z 3 odpowiedziami, linia questu
+  NPC dopiero po dobrej odpowiedzi), `QuestService.talk(npcId, questId)` (sprawdza `QuestTalk.find`), `SideQuests.advance`
+  liczy tylko wskazany cel, przyjęcie i oddanie questu (fabuła i poboczne) nie liczą już rozmowy, `NpcController.Talk`
+  nie wysyła `QuestTalk`. `NpcMarks.all(quests, level, class?)`: złote „?” przy NPC z krokiem.
+- Teksty pl/en: `quest.talk.*`, własne odpowiedzi 24 kroków fabuły (`quest.<id>.ask<i>`, `.wrong<i>`, `.reply`) i
+  `side_wagon`. Testy: `tests/questtalk.spec.luau`, `tests/sidequests.spec.luau` (znaki).

@@ -186,6 +186,11 @@
   `QuestSay`, `quests.said`), `barks` (`Logic/Barks`, `BarkController`, ustawienie `barks`, wyciszanie
   `BarkController.SetQuiet`), `companion` + cel `escort` (`Logic/Companion`, `CompanionService`, najwyżej jeden, bez
   kolizji); minima treści w `tests/dialogue.spec.luau` (`NEW_QUESTS`, `COMPANION_GROUPS`, `BARKS_ONLY`, `RETROFIT`).
+- **Krok „porozmawiaj / oddaj”** (2026-12-09, właściciel: „powinienem klikać konkretne opcje dialogowe”): cel `talk` /
+  `deliver` liczy się tylko po dobrej odpowiedzi w oknie NPC (`Logic/QuestTalk`, wiersz „»” w `NpcDialog`, remote
+  `QuestTalk(npcId, questId)`), nigdy przy otwarciu okna, przyjęciu ani oddaniu. Krok jest dostępny, gdy wszystkie
+  wcześniejsze cele questu są zrobione. Własna dobra odpowiedź `quest.<id>.ask<i>` (i = numer celu), zła z fabuły
+  `quest.<id>.wrong<i>` + `.reply`; bez nich ogólne `quest.talk.*`. Test `tests/questtalk.spec`.
 - **Fabuła** (S102): postęp = `quests.mainLast` + `Logic/StoryProgress` (przeliczenie przy każdym wczytaniu), więc
   wstawka questu fabuły nie potrzebuje migracji (id w `EXPECTED_INSERTS` w `tests/story.spec`); EXP z `weight` w
   `q(def)` (`settleStory`, `STORY_BANDS`); przerywniki w `Data/Cutscenes` (kolejka `QuestService`, gra
