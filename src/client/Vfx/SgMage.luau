@@ -593,7 +593,7 @@ local CORE: { [string]: number } = {
 	chainLightning = 1.6, -- (Studio round 10: the white core swallowed the bolt)
 	staticShock = 3,
 	stormArmor = 4,
-	thunderStrike = 6.5,
+	thunderStrike = 3.5, -- (Studio round 16: a 6.5 core under the bolt's own glow whited out the frame)
 	firewall = 3.5,
 	ballLightning = 3,
 	lightningLance = 4,
@@ -2469,18 +2469,20 @@ end
 -- Crackling arcs flicking off a moving point every `step` s for the cast (a charged hand or tip).
 -- (Studio round 14: "slivers remain beside the head" after the release: an arc stays where it was drawn while the hand
 -- swings on, so an arm thrown from the sky to the target left them hanging) the hand's arcs live as long as the step
--- between them and a little more; (round 15: an arc drawn 0.15 s into a 0.16 s cast still hung 3 studs off the thrown
--- hand at 0.18 s) none starts in the cast's last 0.05 s and none outlives the release.
-local HAND_ARC_LAST = 0.05
+-- between them and a little more; (rounds 15-16: an arc drawn 0.10 s into a 0.16 s cast still hung 3-4 studs off the
+-- hand at the release, the arm whipping forward in its last few hundredths) every arc ends HAND_ARC_CLEAR before the
+-- release, and one that would live less than HAND_ARC_SHORT is not drawn; the hand's glow and sparks follow it on.
+local HAND_ARC_CLEAR = 0.04
+local HAND_ARC_SHORT = 0.03
 local function handArcs(k: Cast, f: Follow, color: Color3, reach: number, step: number, s: boolean, look: ArcLook?)
 	every(k.seconds, step, function(i: number)
-		local left = k.seconds - (i - 1) * step
+		local life = math.min(step + 0.03, k.seconds - HAND_ARC_CLEAR - (i - 1) * step)
 		local cf = f()
-		if cf and left >= HAND_ARC_LAST then
+		if cf and life >= HAND_ARC_SHORT then
 			local o: ArcLook = {
 				white = look and look.white,
 				brightness = look and look.brightness,
-				life = math.min(step + 0.03, left),
+				life = life,
 			}
 			local p = cf.Position
 			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s, nil, o)
@@ -2939,7 +2941,9 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 	local s, color = ctx.simple, ctx.color
 	local g = ground(at)
 	local sky = g + Vector3.new(rng:NextNumber(-3, 3), 34, rng:NextNumber(-3, 3))
-	-- (round 15: its core (239,233,255) at 3 read white) a fifth toward white at 2
+	-- (round 15: its core (239,233,255) at 3 read white) a fifth toward white at 2; (round 16: its end glow, 7 to 12
+	-- studs, over the storm core and two lights whited out target, caster and floor) no glow at its end: the storm core
+	-- (sgmStormCore) and the crackle mark the blow
 	SgKit.bolt(sky, at, STORM_WHITE:Lerp(STORM_VIOLET, 0.25), {
 		width = 2.4,
 		pieces = 3,
@@ -2949,6 +2953,7 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 		jag = 3,
 		white = 0.2,
 		brightness = 2,
+		glow = false,
 		simple = s,
 	})
 	SgKit.spray(g + Vector3.new(0, 15, 0), "glow", STORM_WHITE, 8, {
@@ -2980,8 +2985,9 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 		STORM_WHITE:Lerp(STORM_VIOLET, 0.4),
 		{ seconds = 1.1, from = 0.3, grow = 0.1, alpha = 0.15 }
 	)
-	-- (round 15: a white light at 8 over 40 studs) the strike lights the scene violet, softer
-	light(ctx, g + Vector3.new(0, 6, 0), STORM_WHITE:Lerp(STORM_VIOLET, 0.4), 34, 5, 0.2)
+	-- (round 15: a white light at 8 over 40 studs) the strike lights the scene violet, softer; (round 16: walls turned
+	-- lilac) nearer
+	light(ctx, g + Vector3.new(0, 6, 0), STORM_WHITE:Lerp(STORM_VIOLET, 0.4), 24, 3.5, 0.2)
 end
 
 -- Thunderstorm (firewall): arcs climbing from the raised tip into the gathering cloud, then rain and a faint sigil under

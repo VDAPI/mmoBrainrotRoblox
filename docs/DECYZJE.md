@@ -6421,3 +6421,6 @@
   na jednym ciosie barwiły podłogę na koralowo. Bez własnego światła (strzały Łowcy) światło `Juice` zostaje.
 - 2026-12-09: biel burzy Maga to liliowa `#D0C4FF` (było `#F4F0FF`, w rdzeniach, łukach i światłach czytało się biało);
   światła burzy najwyżej 5 (Grom 34 studów), łuki na dłoni kończą się przed wypuszczeniem (`HAND_ARC_LAST` 0,05 s).
+- 2026-12-09 (szesnasta runda w Studio): wielki piorun z nieba (Grom) nie ma poświaty na końcu (`SgKit.bolt`
+  `glow = false`), uderzenie znaczy rdzeń burzy 3,5; łuki na dłoni kończą się 0,04 s przed wypuszczeniem. Ogony wstęg
+  i zamachów furii Wojownika w `FURY`, czysta `RAGE` zostaje tylko w iskrach i sercach.

@@ -1491,7 +1491,7 @@ pieces.sgwRendTear = function(ctx: Ctx)
 	-- dark crimson tail read as blood: round 14)
 	bladeSweep(ctx, {
 		body = RAGE:Lerp(EMBER, 0.2),
-		tail = RAGE,
+		tail = FURY,
 		edge = RAGE:Lerp(SPARK, 0.55),
 		edgeTail = EMBER,
 		width = 1,
@@ -1505,7 +1505,7 @@ pieces.sgwRendTear = function(ctx: Ctx)
 				width = 0.8,
 				life = 0.3,
 				key = "trailStreak",
-				to = RAGE,
+				to = FURY,
 				white = 0,
 				emission = 0.9,
 				simple = ctx.simple,
@@ -1674,12 +1674,12 @@ pieces.sgwCarnageVortex = function(ctx: Ctx)
 	-- (round 11: a 6-stud spiral turning this fast was a polygon at a low frame rate) four crisp spirals drawn by beams,
 	-- two arcs each (just under a turn)
 	for k = 0, 3 do
-		-- fiery heads, red tails, never lightened toward white (red toward white is pink)
+		-- fiery heads, tails burning as fury (round 16: plain rage read dark), never lightened toward white (pink)
 		SgKit.ribbon(SgKit.helix(centre, 6, 0.4, -1.8, 0.2, -0.9, k * math.pi / 2), 0.4, RAGE:Lerp(EMBER, 0.5), {
 			width = 0.7,
 			life = 0.25,
 			key = "trailSoft",
-			to = RAGE,
+			to = FURY,
 			white = 0,
 			emission = 0.9,
 			brightness = 1.3,
@@ -2330,7 +2330,7 @@ pieces.sgwBrutalStrikeCast = function(ctx: Ctx)
 			width = 0.45,
 			life = 0.18,
 			key = "trailSoft",
-			to = RAGE,
+			to = FURY,
 			white = 0,
 			emission = 0.9,
 			simple = ctx.simple,
@@ -2395,7 +2395,7 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 	-- rage with a hot orange edge throwing sparks, drawn by beams
 	bladeSweep(ctx, {
 		body = RAGE:Lerp(EMBER, 0.25),
-		tail = RAGE,
+		tail = FURY,
 		edge = RAGE:Lerp(SPARK, 0.6),
 		edgeTail = EMBER,
 		width = 1.2,

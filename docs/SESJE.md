@@ -16304,6 +16304,14 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   najpóźniej przy wypuszczeniu (wisiały 0,08 s po rzucie). Wojownik: krąg i poświata Brutalnego Ciosu oraz wir Rzezi w
   kolorze furii zamiast czystej wściekłości. Pliki: `Logic/SkillJuice`, `Vfx/Juice`, `Vfx/SgMage`, `Vfx/SgWarrior`,
   `Controllers/VfxController`, `tests/skilljuice.spec.luau`.
+- Szesnasta runda w Studio (pod Rozdarciem podłoga szara, tylko małe ciepłe światło; burza bez bieli powyżej 225; bez
+  regresji w Rozpłataniu, Wirze Ostrzy, Leczeniu i Sądzie): uderzenie Gromu wybielało kadr (rdzeń burzy 6,5 studów,
+  poświata końca pioruna 7 do 12 studów i dwa światła), więc rdzeń 3,5 (`CORE.thunderStrike`), piorun bez poświaty na
+  końcu (`glow = false`, uderzenie znaczą rdzeń i trzaski), światło nieba 3,5 na 24 studów; łuki na dłoni Pioruna kończą
+  się 0,04 s przed wypuszczeniem i nie rysują się krótsze niż 0,03 s (`HAND_ARC_CLEAR`, `HAND_ARC_SHORT`: łuk z 0,10 s
+  wisiał 3–4 studów od dłoni, która w ostatnich setnych wyrzuca rękę); ogony spiral Brutalnego Ciosu i Rzezi, zamachów i
+  smug Rozdarcia oraz zamachu Brutalnego Ciosu w kolorze furii (`FURY`, czysta wściekłość czytała się ciemno). Pliki:
+  `Vfx/SgMage`, `Vfx/SgWarrior`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały
