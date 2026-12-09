@@ -476,6 +476,11 @@ export type RibbonOpts = {
 	simple: boolean?,
 	to: Color3?, -- the trail's tail colour (default the colour)
 	onEnd: ((at: Vector3) -> ())?,
+	-- 2026-12-09 (Studio review, round 3: steel and wind streaks "whitish, barely seen" on a light floor): the trail's
+	-- LightEmission (default 1, pure added light; lower keeps a body of colour over light ground and sky) and how far
+	-- its head is lightened toward white (default 0.45)
+	emission: number?,
+	white: number?,
 }
 
 local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): Trail
@@ -490,8 +495,8 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): Trail
 	t.Attachment0 = a0
 	t.Attachment1 = a1
 	t.FaceCamera = true
-	t.Color = ColorSequence.new(color:Lerp(SgKit.WHITE, 0.45), o.to or color)
-	t.LightEmission = 1
+	t.Color = ColorSequence.new(color:Lerp(SgKit.WHITE, o.white or 0.45), o.to or color)
+	t.LightEmission = o.emission or 1
 	t.LightInfluence = 0
 	t.Lifetime = o.life or 0.35
 	t.Transparency = NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) })
@@ -531,7 +536,7 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 				return if carrier.Parent then carrier.CFrame else nil
 			end,
 			"glow",
-			color:Lerp(SgKit.WHITE, 0.3),
+			color:Lerp(SgKit.WHITE, if o.white then o.white * 0.66 else 0.3),
 			90,
 			seconds + 0.02,
 			{
@@ -603,11 +608,20 @@ export type BeamOpts = {
 	alphaSeq: NumberSequence?, -- a fixed shape of transparency (fading is then by switching it off at the end)
 	ends: number?, -- 2026-12-09: share of the length at each end fading out (a soft column, no flat cut ends)
 	follow: (() -> (Vector3?, Vector3?))?, -- moving ends (a tether)
+	emission: number?, -- 2026-12-09: LightEmission instead of the texture's (lower: a body of colour on light ground)
 }
 
 -- A textured beam a -> b; returns the holder (nil past the limit).
 function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
 	local o: BeamOpts = opts or {}
+	if o.follow then
+		-- 2026-12-09: a moving beam starts where its ends are now; callers may pass placeholder ends (a == b), which
+		-- used to return before the first frame (Judgement's crossguard, the whole Hammer of Light never showed).
+		local p, q = o.follow()
+		if p and q then
+			a, b = p, q
+		end
+	end
 	local length = (b - a).Magnitude
 	if length < 0.05 then
 		return nil
@@ -642,6 +656,9 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	if not Textures.beam(beam, key, { speed = o.speed, length = o.length }) then
 		beam.Texture = ""
 		beam.LightEmission = 1
+	end
+	if o.emission then
+		beam.LightEmission = o.emission
 	end
 	local a0, a1 = kit.attachments(holder)
 	local function place(p: Vector3, q: Vector3)
@@ -721,6 +738,8 @@ export type BoltOpts = {
 	halo: number?, -- 2026-12-09: a wide beam of the colour itself under the white core (this many times its width)
 }
 
+local FLICKER_GAP = 0.07 -- seconds between the strikes of a bolt
+
 -- Lightning a -> b: textured beam segments on a jagged path (two flickers), forks off the middle, a glow and sparks.
 function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	local o: BoltOpts = opts or {}
@@ -736,54 +755,60 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	end
 	local flickers = if o.simple then 1 else o.flickers or 2
 	local white = color:Lerp(SgKit.WHITE, 0.55)
-	for f = 1, flickers do
-		Clock.after((f - 1) * 0.07, function()
-			local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
-			for i = 1, #points - 1 do
-				if o.halo and not o.simple then
-					SgKit.beam(points[i], points[i + 1], "beamLightning", color, {
-						width = width * o.halo,
-						seconds = seconds,
-						hold = 0.15,
-						alpha = 0.45,
-						speed = 6,
-						length = width * o.halo * 2,
-					})
-				end
-				SgKit.beam(points[i], points[i + 1], "beamLightning", white, {
-					width = width,
-					seconds = seconds,
-					hold = 0.2,
+	-- (Studio review 2026-12-09, round 3: "no bolt at the moment of the hit": the first strike is drawn on the frame
+	-- of the call, not a frame later; the halo is ONE soft straight glow under the whole bolt for all its strikes,
+	-- not a wide beam under every segment; forks only with the first strike)
+	if o.halo and not o.simple then
+		SgKit.beam(a, b, "beamLightning", color, {
+			width = width * o.halo,
+			seconds = seconds + (flickers - 1) * FLICKER_GAP,
+			hold = 0.35,
+			alpha = 0.4,
+			speed = 6,
+			length = width * o.halo * 2,
+			ends = 0.08,
+		})
+	end
+	local function strike(f: number)
+		local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
+		for i = 1, #points - 1 do
+			SgKit.beam(points[i], points[i + 1], "beamLightning", white, {
+				width = width,
+				seconds = seconds,
+				hold = 0.2,
+				speed = 8,
+				length = width * 3,
+				curve0 = rng:NextNumber(-0.8, 0.8),
+				curve1 = rng:NextNumber(-0.8, 0.8),
+			})
+		end
+		if not o.simple and f == 1 then
+			for _ = 1, o.forks or 1 do
+				local from = points[rng:NextInteger(2, math.max(2, #points - 1))]
+				local away = (b - a).Unit:Cross(Vector3.yAxis)
+				local side = if away.Magnitude > 1e-3 then away.Unit else Vector3.xAxis
+				local to = from
+					+ (
+							(b - a).Unit * 0.4
+							+ side * rng:NextNumber(-1, 1)
+							+ Vector3.new(0, rng:NextNumber(-0.7, 0.2), 0)
+						)
+						* length
+						* rng:NextNumber(0.15, 0.3)
+				SgKit.beam(from, to, "beamLightning", color, {
+					width = width * 0.55,
+					seconds = seconds * 0.8,
+					hold = 0.1,
 					speed = 8,
-					length = width * 3,
-					curve0 = rng:NextNumber(-0.8, 0.8),
-					curve1 = rng:NextNumber(-0.8, 0.8),
+					length = width * 2,
+					curve0 = rng:NextNumber(-0.5, 0.5),
 				})
 			end
-			if not o.simple then
-				for _ = 1, o.forks or 1 do
-					local from = points[rng:NextInteger(2, math.max(2, #points - 1))]
-					local away = (b - a).Unit:Cross(Vector3.yAxis)
-					local side = if away.Magnitude > 1e-3 then away.Unit else Vector3.xAxis
-					local to = from
-						+ (
-								(b - a).Unit * 0.4
-								+ side * rng:NextNumber(-1, 1)
-								+ Vector3.new(0, rng:NextNumber(-0.7, 0.2), 0)
-							)
-							* length
-							* rng:NextNumber(0.15, 0.3)
-					SgKit.beam(from, to, "beamLightning", color, {
-						width = width * 0.55,
-						seconds = seconds * 0.8,
-						hold = 0.1,
-						speed = 8,
-						length = width * 2,
-						curve0 = rng:NextNumber(-0.5, 0.5),
-					})
-				end
-			end
-		end)
+		end
+	end
+	strike(1)
+	for f = 2, flickers do
+		Clock.after((f - 1) * FLICKER_GAP, strike, f)
 	end
 	if o.glow ~= false then
 		SgKit.spray(b, "glow", color, 4, {

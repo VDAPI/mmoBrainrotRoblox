@@ -10,12 +10,17 @@
 --                            the item at its level (rarity 1-5 or common / unique / heroic / legendary / mythic,
 --                            legendary by default); the lines also go to the Output
 --   state                    the open windows and whether the preview shows
+--   skill <id> [small]       2026-12-09 (skill signatures review): the skills window's 3D preview (SkillsWindow/Preview,
+--                            the same mannequin, viewport and VfxController.Preview as its "Preview" button) of any
+--                            active skill of any class, played at once in a panel of its own (540x340, `small` = the
+--                            window's 360x150); the same id again replays it, `close` takes it away
 -- Nothing here reaches players or the wiki: the texts of the preview are the tooltip's own.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
@@ -23,16 +28,19 @@ local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
+local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
+local SkillPreview = require(script.Parent.Parent.UI.Screens.SkillsWindow.Preview)
 local State = require(script.Parent.Parent.UI.State)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 
 local UiDevController = {
 	Name = "UiDevController",
-	Deps = { "WindowManager" },
+	Deps = { "WindowManager", "VfxController" },
 }
 
 local WindowManager: any
+local VfxController: any
 local player = Players.LocalPlayer
 
 local PREVIEW = "UiDevTooltip"
@@ -57,6 +65,13 @@ local SIZES: { [string]: number } = {
 }
 
 local preview: ScreenGui? = nil
+
+-- The skill preview panel (`skill <id>`): its gui, Fusion scope, play and the skill it shows.
+local SKILL_PREVIEW = "UiDevSkillPreview"
+local skillGui: ScreenGui? = nil
+local skillScope: Fusion.Scope<typeof(Fusion)>? = nil
+local skillPlay: (() -> ())? = nil
+local skillShown: string? = nil
 
 local function rarityOf(text: string?): number
 	local n = tonumber(text)
@@ -84,6 +99,77 @@ local function closePreview()
 		preview:Destroy()
 		preview = nil
 	end
+end
+
+local function closeSkill()
+	local scope = skillScope
+	skillScope = nil
+	if scope then
+		Fusion.doCleanup(scope)
+	end
+	if skillGui then
+		skillGui:Destroy()
+		skillGui = nil
+	end
+	skillPlay = nil
+	skillShown = nil
+end
+
+-- The skills window's preview of `skillId` in a panel of its own, played at once (the same id again replays it).
+local function showSkill(skillId: string, option: string?): { [string]: any }
+	local skill = SkillData.get(skillId)
+	if not skill or skill.type == "passive" then
+		return { ok = false, error = `no active skill {skillId}` }
+	end
+	if not player.Character then
+		return { ok = false, error = "no character" }
+	end
+	local small = option == "small"
+	local play = skillPlay
+	if skillShown == skillId and play and skillGui and (skillGui:GetAttribute("Small") == true) == small then
+		play()
+		return { ok = true, skill = skillId, type = skill.type, replay = true }
+	end
+	closeSkill()
+	local scope = Fusion.scoped(Fusion)
+	local frame, run = SkillPreview.new(scope, VfxController.Preview, skillId, nil, false)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = SKILL_PREVIEW
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 50
+	gui:SetAttribute("Small", small)
+	local panel = Instance.new("Frame")
+	panel.Name = skillId
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Size = if small then UDim2.fromOffset(360, 150) else UDim2.fromOffset(540, 340)
+	panel.BackgroundColor3 = Theme.Iron.Surface
+	panel.BorderSizePixel = 0
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Brass.Frame
+	stroke.Thickness = Theme.Size.FrameInner
+	stroke.Parent = panel
+	local title = Instance.new("TextLabel")
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.fromOffset(8, -22)
+	title.Size = UDim2.new(1, -16, 0, 20)
+	title.FontFace = Theme.Fonts.BodyBold
+	title.TextSize = Theme.TextSize.Caption
+	title.TextColor3 = Theme.Iron.TextMuted
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Text = `{skillId} · {skill.type}`
+	title.Parent = panel
+	local view = frame :: any
+	view.Parent = panel
+	panel.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+	skillGui = gui
+	skillScope = scope
+	skillPlay = run
+	skillShown = skillId
+	run()
+	return { ok = true, skill = skillId, type = skill.type }
 end
 
 local function column(parent: Instance, x: number, title: string, lines: { TooltipModel.Line })
@@ -178,7 +264,7 @@ end
 
 local function stateOf(): { [string]: any }
 	local all, shown = WindowManager.Ids()
-	return { ok = true, windows = #all, open = shown, preview = preview ~= nil }
+	return { ok = true, windows = #all, open = shown, preview = preview ~= nil, skill = skillShown }
 end
 
 local function run(op: string, id: string?, option: string?): { [string]: any }
@@ -204,6 +290,7 @@ local function run(op: string, id: string?, option: string?): { [string]: any }
 		else
 			WindowManager.CloseAll()
 			closePreview()
+			closeSkill()
 		end
 		return stateOf()
 	elseif op == "tooltip" then
@@ -213,6 +300,11 @@ local function run(op: string, id: string?, option: string?): { [string]: any }
 		return showTooltip(target, if option ~= "" then option else nil)
 	elseif op == "state" then
 		return stateOf()
+	elseif op == "skill" then
+		if not target then
+			return { ok = false, error = "no skill" }
+		end
+		return showSkill(target, if option ~= "" then option else nil)
 	end
 	return { ok = false, error = `unknown op {op}` }
 end
@@ -233,6 +325,7 @@ end
 
 function UiDevController.Init(registry: any)
 	WindowManager = registry.Get("WindowManager")
+	VfxController = registry.Get("VfxController")
 end
 
 function UiDevController.Start()

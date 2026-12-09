@@ -28,6 +28,7 @@ local pieces: { [string]: Piece } = {}
 -- Palette ------------------------------------------------------------------------------------------------------------
 
 local STEEL = Color3.fromHex("#DCE6F2")
+local STEEL_DEEP = Color3.fromHex("#6F849C") -- blue steel with a body (Blade Whirl's sweeps and disc)
 local HOT = Color3.fromHex("#FFE6A8") -- white-hot metal
 local SPARK = Color3.fromHex("#FFC35C")
 local EMBER = Color3.fromHex("#FF6A24")
@@ -536,7 +537,9 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	end
 	local start = ctx.wave * 1.3
 	local reach = math.clamp(r * 0.8, 3.2, 7)
-	local edge = STEEL:Lerp(ctx.color, 0.3)
+	-- (Studio review 2026-12-09, round 3: "the disc is weak and whitish, not steel": a darker blue steel with a body of
+	-- colour (lower light emission), a bright edge only at the sweep's head, sparks thrown off the blade's tip)
+	local edge = STEEL_DEEP:Lerp(ctx.color, 0.15)
 	for k = 0, 1 do
 		local h = if k == 0 then -0.6 else 0.25
 		SgKit.ribbon(
@@ -548,6 +551,20 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 				life = 0.45,
 				key = "trailStreak",
 				to = ctx.color,
+				emission = if k == 0 then 0.5 else 0.8,
+				white = if k == 0 then 0.6 else 0.3,
+				emit = if k == 0 then "spark" else nil,
+				rate = 70,
+				emitOpts = {
+					colorSeq = ColorSequence.new(SPARK:Lerp(WHITE, 0.5), SPARK),
+					speed = { 6, 14 },
+					spread = 40,
+					life = { 0.12, 0.25 },
+					size = { 0.3, 0 },
+					parallel = true,
+					drag = 3,
+					simple = ctx.simple,
+				},
 				simple = ctx.simple,
 			}
 		)
@@ -564,7 +581,7 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 			seconds = 0.42,
 			from = 0.75,
 			grow = 0.3,
-			alpha = 0.25,
+			alpha = 0.1,
 			spin = 16,
 			onGround = false,
 			follow = blades,

@@ -48,6 +48,7 @@ local CLOUD = Color3.fromHex("#2A2A36")
 local ARC_VIOLET = Color3.fromHex("#B07CFF")
 local ARC_BLUE = Color3.fromHex("#6FA8FF")
 local ARC_PALE = Color3.fromHex("#F0E2FF")
+local ARC_DEEP = Color3.fromHex("#5B2FC4") -- the dark body under a bright arcane beam (Arcane Torrent)
 local POISON_DEEP = Color3.fromHex("#2F5A12")
 
 local EL: { [string]: Color3 } = {}
@@ -2563,13 +2564,14 @@ pieces.sgmChainLink = function(ctx: Ctx)
 		return
 	end
 	-- (Studio review 2026-12-09: "thin, pale, barely seen on a light floor": one thick bolt with a violet halo, a
-	-- bigger glow and crackling sparks on the struck body)
+	-- bigger glow and crackling sparks on the struck body; round 3: "no bolt at the hit": it strikes on the hit's frame
+	-- and strikes again on a new path a moment later, under one halo that lasts both)
 	SgKit.bolt(from, to, color:Lerp(STORM_VIOLET, 0.55), {
 		width = 1.5,
 		pieces = 3,
-		flickers = 1,
+		flickers = 2,
 		forks = 1,
-		seconds = 0.26,
+		seconds = 0.3,
 		halo = 2.4,
 		simple = s,
 	})
@@ -3651,7 +3653,19 @@ pieces.sgmArcaneTorrent = function(ctx: Ctx)
 	if not a or not b then
 		return
 	end
-	local width = math.min(3.6, 1.4 + 0.3 * (n - 1)) -- (Studio review 2026-12-09: "rather thin")
+	-- (Studio review 2026-12-09: "rather thin"; round 3: "still pale and thin from afar": wider from the first tick and a
+	-- deep violet body with little added light under the bright core, so it reads on light ground too)
+	local width = math.min(3.8, 2 + 0.3 * (n - 1))
+	SgKit.beam(a, b, "beamArcane", ARC_DEEP, {
+		width = width * 1.3,
+		seconds = seconds,
+		hold = 0.8,
+		alpha = 0.3,
+		speed = 4,
+		emission = 0.15,
+		ends = 0.04,
+		follow = ends,
+	})
 	SgKit.beam(a, b, "beamArcane", color, { width = width, seconds = seconds, hold = 0.8, speed = 6, follow = ends })
 	SgKit.beam(
 		a,

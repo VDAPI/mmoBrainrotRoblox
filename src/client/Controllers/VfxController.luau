@@ -1340,7 +1340,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 				local a = if i == 1 and caster then caster else modelOf(path[i])
 				local b = modelOf(path[i + 1])
 				if a and b then
-					Clock.after((i - 1) * 0.06, function()
+					local function link()
 						-- 2026-12-09: a signed chain's bolts are its own pieces (sgmChainLink), not the plain neon one
 						if not entry.sg then
 							Library.lightning(centre(a), centre(b), color, 0.3, simple)
@@ -1351,7 +1351,13 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 						end
 						-- owner 2026-11-10: the first link punches, the next keep the beat in its moment (punch)
 						punch(skill, entry, data, centre(b), caster, color, simple, i > 1, i > 1)
-					end)
+					end
+					-- (Studio review 2026-12-09, round 3: the first link on the hit's own frame, the next ones after it)
+					if i == 1 then
+						link()
+					else
+						Clock.after((i - 1) * 0.06, link)
+					end
 				end
 			end
 		end

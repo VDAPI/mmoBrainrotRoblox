@@ -1915,27 +1915,37 @@ pieces.sghWindGust = function(ctx: Ctx)
 	-- second, a bigger and stronger whirl in the wind's green)
 	local strong = ctx.color:Lerp(LEAF, 0.25)
 	local lines = if ctx.simple then 3 else 6
+	-- (round 3: "no wind streaks seen" on the light stage: the first streak at once, wider, a body of green under the
+	-- added light so they read on light ground and snow too)
+	local deep = ctx.color:Lerp(LEAF, 0.45)
 	for i = 1, lines do
 		local offset = side * (if i % 2 == 1 then 1.4 else -1.4) * (1 + 0.15 * (i // 2)) + UP * (-1.2 + (i - 1) * 0.5)
-		SgKit.after((i - 1) * 0.07, function()
+		local function streak()
 			local now = centre() or here
 			local from = now + offset + look * 4.5
-			SgKit.ribbon(SgKit.line(from, from - look * 10), 0.26, tone, {
-				width = 0.45,
+			SgKit.ribbon(SgKit.line(from, from - look * 10), 0.26, deep, {
+				width = 0.75,
 				life = 0.4,
 				key = "trailStreak",
 				to = strong,
+				emission = 0.45,
+				white = 0.3,
 				simple = ctx.simple,
 			})
-		end)
+		end
+		if i == 1 then
+			streak()
+		else
+			SgKit.after((i - 1) * 0.06, streak)
+		end
 	end
 	local feet = SgKit.point(caster, "feet")
 	if feet then
-		SgKit.disc(feet, "swirl", 3.2, strong, {
+		SgKit.disc(feet, "swirl", 3.2, deep, {
 			seconds = 0.9,
 			from = 0.4,
 			grow = 0.4,
-			alpha = 0.15,
+			alpha = 0.1,
 			spin = -9,
 			follow = function(): Vector3?
 				return SgKit.point(caster, "feet")

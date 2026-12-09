@@ -16185,3 +16185,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Druga runda w Studio (105/105, bez wycieków): Łańcuch Błyskawic grubszy z fioletową poświatą (`SgKit.bolt` opcja
   `halo`), grubszy Strumień Arkanów, słup Leczenia z miękkimi końcami (`SgKit.beam` opcja `ends`) i wznoszącymi się
   drobinami, Wir Ostrzy z wirującym dyskiem stali na wysokości ostrzy, mocniejszy Krok Wiatru.
+- Trzecia runda w Studio (0 błędów z `ViewportFx`, `SgKit`, `Vfx.Clock`): `SgKit.bolt` (pierwsze uderzenie od razu,
+  jedna prosta poświata, odgałęzienia raz), `sgmChainLink` uderza dwa razy, pierwsze ogniwo łańcucha bez opóźnienia;
+  `SgKit.beam` z `follow` (naprawiony jelec Wyroku i Młot Światła); `RibbonOpts.emission/white`, `BeamOpts.emission`;
+  Wir Ostrzy w niebieskiej stali z iskrami z ostrza, Krok Wiatru szersze zielone smugi (pierwsza od razu), Strumień
+  Arkanów szerszy z ciemnofioletowym trzonem; `UiCall "skill <id> [small]"` (`UiDevController`): podgląd z okna
+  umiejętności dowolnej umiejętności w osobnym panelu, do przeglądu w Studio.
