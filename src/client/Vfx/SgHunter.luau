@@ -1911,27 +1911,32 @@ pieces.sghWindGust = function(ctx: Ctx)
 	end
 	local look = SgKit.facing(caster)
 	local side = look:Cross(UP)
-	local lines = if ctx.simple then 2 else 4
+	-- (Studio review 2026-12-09, round 2: "only a tiny pale whirl at the feet": more, wider, longer streaks over half a
+	-- second, a bigger and stronger whirl in the wind's green)
+	local strong = ctx.color:Lerp(LEAF, 0.25)
+	local lines = if ctx.simple then 3 else 6
 	for i = 1, lines do
-		local offset = side * (if i % 2 == 1 then 1.3 else -1.3) + UP * (-1 + (i - 1) * 0.7)
-		SgKit.after((i - 1) * 0.05, function()
-			local from = here + offset + look * 4
-			SgKit.ribbon(SgKit.line(from, from - look * 9), 0.22, tone, {
-				width = 0.3,
-				life = 0.25,
+		local offset = side * (if i % 2 == 1 then 1.4 else -1.4) * (1 + 0.15 * (i // 2)) + UP * (-1.2 + (i - 1) * 0.5)
+		SgKit.after((i - 1) * 0.07, function()
+			local now = centre() or here
+			local from = now + offset + look * 4.5
+			SgKit.ribbon(SgKit.line(from, from - look * 10), 0.26, tone, {
+				width = 0.45,
+				life = 0.4,
 				key = "trailStreak",
+				to = strong,
 				simple = ctx.simple,
 			})
 		end)
 	end
 	local feet = SgKit.point(caster, "feet")
 	if feet then
-		SgKit.disc(feet, "swirl", 2.4, tone, {
-			seconds = 0.7,
-			from = 0.5,
-			grow = 0.5,
-			alpha = 0.35,
-			spin = -8,
+		SgKit.disc(feet, "swirl", 3.2, strong, {
+			seconds = 0.9,
+			from = 0.4,
+			grow = 0.4,
+			alpha = 0.15,
+			spin = -9,
 			follow = function(): Vector3?
 				return SgKit.point(caster, "feet")
 			end,
@@ -1945,20 +1950,20 @@ pieces.sghWindTrail = function(ctx: Ctx)
 		return
 	end
 	local feet = SgKit.follow(caster, "feet")
-	SgKit.stream(feet, "spark", WIND, 30, 1.2, {
-		area = Vector3.new(1.5, 0.5, 1.5),
-		speed = { 0.5, 2 },
-		life = { 0.3, 0.5 },
-		size = { 0.2, 0 },
+	SgKit.stream(feet, "spark", WIND, 36, 1.2, {
+		area = Vector3.new(1.8, 0.5, 1.8),
+		speed = { 0.5, 2.5 },
+		life = { 0.35, 0.6 },
+		size = { 0.3, 0 },
 		accel = Vector3.new(0, 3, 0),
 		simple = ctx.simple,
 	})
-	SgKit.stream(feet, "leaf", LEAF, 10, 1.2, {
-		area = Vector3.new(1.5, 0.5, 1.5),
+	SgKit.stream(feet, "leaf", LEAF, 16, 1.2, {
+		area = Vector3.new(1.8, 0.5, 1.8),
 		spread = 50,
-		speed = { 1, 3 },
-		life = { 0.6, 1 },
-		size = { 0.35, 0.3 },
+		speed = { 1, 3.5 },
+		life = { 0.6, 1.1 },
+		size = { 0.45, 0.35 },
 		rot = { 0, 360 },
 		rotSpeed = { -260, 260 },
 		accel = Vector3.new(0, -3, 0),

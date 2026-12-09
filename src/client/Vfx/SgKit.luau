@@ -601,6 +601,7 @@ export type BeamOpts = {
 	segments: number?,
 	brightness: number?,
 	alphaSeq: NumberSequence?, -- a fixed shape of transparency (fading is then by switching it off at the end)
+	ends: number?, -- 2026-12-09: share of the length at each end fading out (a soft column, no flat cut ends)
 	follow: (() -> (Vector3?, Vector3?))?, -- moving ends (a tether)
 }
 
@@ -676,7 +677,14 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			beam.Transparency = o.alphaSeq
 		else
 			local fade = if t <= hold then 0 else (t - hold) / math.max(0.01, seconds - hold)
-			beam.Transparency = NumberSequence.new(alpha + (1 - alpha) * fade * fade)
+			local v = alpha + (1 - alpha) * fade * fade
+			local ends = o.ends
+			if ends and ends > 0 then
+				local e = math.clamp(ends, 0.01, 0.49)
+				beam.Transparency = NumberSequence.new({ kp(0, 1), kp(e, v), kp(1 - e, v), kp(1, 1) })
+			else
+				beam.Transparency = NumberSequence.new(v)
+			end
 		end
 		return false
 	end, function()
@@ -710,6 +718,7 @@ export type BoltOpts = {
 	simple: boolean?,
 	flickers: number?,
 	glow: boolean?, -- sparks and a glow at both ends (default true)
+	halo: number?, -- 2026-12-09: a wide beam of the colour itself under the white core (this many times its width)
 }
 
 -- Lightning a -> b: textured beam segments on a jagged path (two flickers), forks off the middle, a glow and sparks.
@@ -731,6 +740,16 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 		Clock.after((f - 1) * 0.07, function()
 			local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
 			for i = 1, #points - 1 do
+				if o.halo and not o.simple then
+					SgKit.beam(points[i], points[i + 1], "beamLightning", color, {
+						width = width * o.halo,
+						seconds = seconds,
+						hold = 0.15,
+						alpha = 0.45,
+						speed = 6,
+						length = width * o.halo * 2,
+					})
+				end
 				SgKit.beam(points[i], points[i + 1], "beamLightning", white, {
 					width = width,
 					seconds = seconds,

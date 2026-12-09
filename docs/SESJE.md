@@ -16182,3 +16182,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Podgląd w oknie umiejętności: `Vfx/ViewportFx` (sprite’y 2D nad `ViewportFrame`: `burst`, `stream`, `line`, naklejki
   `disc`), `Pool.viewport`, `Textures.imageId`, gałęzie podglądu `SgKit.spray/ring/stream/ribbon/beam/disc`,
   `Library.ground` w podglądzie = stopy manekina.
+- Druga runda w Studio (105/105, bez wycieków): Łańcuch Błyskawic grubszy z fioletową poświatą (`SgKit.bolt` opcja
+  `halo`), grubszy Strumień Arkanów, słup Leczenia z miękkimi końcami (`SgKit.beam` opcja `ends`) i wznoszącymi się
+  drobinami, Wir Ostrzy z wirującym dyskiem stali na wysokości ostrzy, mocniejszy Krok Wiatru.

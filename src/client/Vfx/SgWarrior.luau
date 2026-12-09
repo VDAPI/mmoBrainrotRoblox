@@ -536,20 +536,39 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	end
 	local start = ctx.wave * 1.3
 	local reach = math.clamp(r * 0.8, 3.2, 7)
+	local edge = STEEL:Lerp(ctx.color, 0.3)
 	for k = 0, 1 do
 		local h = if k == 0 then -0.6 else 0.25
 		SgKit.ribbon(
 			SgKit.helix(centre, reach * (0.8 + 0.2 * k), reach, h, h + 0.25, 1.05, start + k * math.pi),
-			0.24,
-			STEEL,
+			0.28,
+			if k == 0 then edge else STEEL,
 			{
-				width = if k == 0 then 1.7 else 0.9,
-				life = 0.3,
+				width = if k == 0 then 2.2 else 1.2,
+				life = 0.45,
 				key = "trailStreak",
 				to = ctx.color,
 				simple = ctx.simple,
 			}
 		)
+	end
+	-- (Studio review 2026-12-09: "no ring of steel at the blades' height, it reads as a shock wave on the ground"): a
+	-- whirling disc of steel at the blades' height, turning with the body
+	local function blades(): Vector3?
+		local c = centre()
+		return if c then c + Vector3.new(0, -0.3, 0) else nil
+	end
+	local level = blades()
+	if level then
+		SgKit.disc(level, "swirl", reach, edge, {
+			seconds = 0.42,
+			from = 0.75,
+			grow = 0.3,
+			alpha = 0.25,
+			spin = 16,
+			onGround = false,
+			follow = blades,
+		})
 	end
 	if not ctx.simple then
 		for k = 0, 2 do

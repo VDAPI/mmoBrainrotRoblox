@@ -105,6 +105,7 @@ local AnimationController: any
 local SfxController: any
 local player = Players.LocalPlayer
 
+local STORM_VIOLET = Color3.fromHex("#B49BFF") -- the storm's violet (Vfx/SgMage), a chain preview's tint
 local ELEMENT_COLORS: { [string]: Color3 } = {
 	fire = Color3.fromHex("#FF7A1A"),
 	ice = Color3.fromHex("#9FE0FF"),
@@ -1552,8 +1553,9 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 				if v == "arc" and entry and entry.sg then
 					-- owner 2026-12-08: a jagged, forking bolt of textured lightning leaping body to body
 					SgKit.bolt(centre(a), centre(b), ELEMENT_COLORS.lightning, {
-						width = 0.9,
-						seconds = 0.2,
+						width = 1.2,
+						seconds = 0.22,
+						halo = 2.2,
 						simple = simpleAt(centre(b), caster),
 					})
 				elseif v == "arc" then
@@ -1876,7 +1878,7 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 		local nextAt = at + ahead * 5 + right * side * 3.5
 		local a, b = at, nextAt
 		Clock.after(i * CHAIN_STEP * 2, function()
-			SgKit.bolt(a, b, color, { width = 0.9, seconds = 0.2, simple = simple })
+			SgKit.bolt(a, b, color, { width = 1.3, seconds = 0.24, halo = 2.2, simple = simple })
 		end)
 		at = nextAt
 	end
@@ -1965,7 +1967,8 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			data.p = if aim then nil else front
 		elseif skill.type == "chain" then
 			local entry = SkillVfx[skill.id]
-			local color = colorOf(skill, entry, nil)
+			-- (the chain's links are violet-white bolts in the element's tint, sgmChainLink)
+			local color = colorOf(skill, entry, nil):Lerp(STORM_VIOLET, 0.55)
 			local simple = simpleAt(front or centre(model), model)
 			local look = if root then root.CFrame.LookVector else model:GetPivot().LookVector
 			if aim then

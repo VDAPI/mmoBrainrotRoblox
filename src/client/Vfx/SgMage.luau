@@ -2562,26 +2562,19 @@ pieces.sgmChainLink = function(ctx: Ctx)
 	if not from then
 		return
 	end
-	SgKit.bolt(from, to, STORM_WHITE:Lerp(STORM_VIOLET, 0.35), {
-		width = 1.1,
+	-- (Studio review 2026-12-09: "thin, pale, barely seen on a light floor": one thick bolt with a violet halo, a
+	-- bigger glow and crackling sparks on the struck body)
+	SgKit.bolt(from, to, color:Lerp(STORM_VIOLET, 0.55), {
+		width = 1.5,
 		pieces = 3,
 		flickers = 1,
 		forks = 1,
-		seconds = 0.2,
+		seconds = 0.26,
+		halo = 2.4,
 		simple = s,
 	})
-	SgKit.after(0.1, function()
-		SgKit.bolt(from, to, color:Lerp(STORM_WHITE, 0.2), {
-			width = 0.55,
-			pieces = 3,
-			flickers = 1,
-			forks = 0,
-			seconds = 0.14,
-			glow = false,
-			simple = s,
-		})
-	end)
-	glowAt(to, STORM_VIOLET, 2.6, 0.18, s)
+	glowAt(to, STORM_VIOLET, 3.4, 0.22, s)
+	crackle(to, color:Lerp(STORM_WHITE, 0.3), 12, 16, s)
 end
 
 -- Static Shock: the charged right hand at the hip and arcs round the thrust palm, quick zaps palm to target and small
@@ -3658,7 +3651,7 @@ pieces.sgmArcaneTorrent = function(ctx: Ctx)
 	if not a or not b then
 		return
 	end
-	local width = math.min(3, 0.9 + 0.25 * (n - 1))
+	local width = math.min(3.6, 1.4 + 0.3 * (n - 1)) -- (Studio review 2026-12-09: "rather thin")
 	SgKit.beam(a, b, "beamArcane", color, { width = width, seconds = seconds, hold = 0.8, speed = 6, follow = ends })
 	SgKit.beam(
 		a,

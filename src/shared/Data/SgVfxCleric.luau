@@ -57,7 +57,7 @@ local list: { [string]: Spec } = {
 	sgcLightRayShot = spec("body", "release", c(4, 0, 0, 0)), -- the travelling ray, its sparkles, a muzzle spray
 	-- bodies (the shape of each skill)
 	sgcHolyStrike = spec("body", "impact", c(3, 2, 0, 0)), -- blade of light, crescent of stars, sparks, shock ring
-	sgcHeal = spec("body", "impact", c(5, 1, 0, 3)), -- a column of light, rune and ring underfoot, spirals, a halo
+	sgcHeal = spec("body", "impact", c(6, 1, 0, 3)), -- a soft column of light with motes rising, rune and ring underfoot, spirals, a halo
 	sgcRadiance = spec("body", "impact", c(2, 0, 0, 1)), -- radial streaks, the ground sunburst, glitter
 	sgcCircleOfLight = spec("body", "impact", c(2, 0, 0, 2)), -- two orbiting rings of rising motes, ring and rune
 	sgcShieldOfFaith = spec("body", "impact", c(2, 0, 0, 0)), -- three wrapping ribbons, a shell of twinkles, a ring

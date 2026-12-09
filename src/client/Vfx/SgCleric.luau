@@ -599,18 +599,30 @@ pieces.sgcHeal = function(ctx: Ctx)
 		local head = if model then SgKit.point(model, "head") else nil
 		return p, (head or p + Vector3.new(0, 5, 0)) + Vector3.new(0, 2.2, 0)
 	end
+	-- (Studio review 2026-12-09: "a pale green slab with a flat sharp top": narrower, tapering, both ends fading out,
+	-- motes rising inside it)
 	local a, b = column()
 	if a and b then
 		SgKit.beam(a, b, "beamHoly", pale, {
-			width = 3.4,
-			width1 = 2,
-			seconds = 1,
-			hold = 0.45,
-			alpha = 0.3,
+			width = 2.4,
+			width1 = 1.1,
+			seconds = 1.1,
+			hold = 0.4,
+			alpha = 0.35,
 			speed = 2.5,
+			ends = 0.3,
 			follow = column,
 		})
 	end
+	SgKit.stream(feet, "glow", pale, 26, 0.9, {
+		area = Vector3.new(1.3, 0.2, 1.3),
+		speed = { 5, 8 },
+		spread = 6,
+		life = { 0.45, 0.7 },
+		size = { 0.55, 0 },
+		alpha = { 0.3, 1 },
+		simple = s,
+	})
 	local g = feetAt() or fallback
 	SgKit.disc(g, "runeCleric", 2.3, soft, {
 		seconds = 1.2,
