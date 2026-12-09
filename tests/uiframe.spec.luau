@@ -796,7 +796,8 @@ T.describe("Popovers (L8, owner 2026-11-10)", function()
 			local def = assert(Items.get(id), id)
 			local item: any = ItemRoll.rollItem(id, def.level, Rarities.MYTHIC, Rng.new(7), `{id}:full`)
 			for _, lang in { "pl", "en" } do
-				local full = TooltipModel.build(item, def, { lang = lang, input = "touch", view = "full" }).lines
+				-- 2026-12-09: "More ›" shows the more view (the compact one with what it lacks)
+				local full = TooltipModel.build(item, def, { lang = lang, input = "touch", view = "more" }).lines
 				T.expect(full[#full].role).toBe("lessHint")
 				tallest = math.max(tallest, rowsHeight(full))
 			end

@@ -229,8 +229,11 @@
   `Tooltip.attach(scope, obiekt, krótki, szczegóły?)` (dymek pokazuje krótki tekst i „Alt: szczegóły”; przytrzymany
   klawisz `item_details`, domyślnie Alt, bo Shift ma kamera, albo dłuższe przytrzymanie na telefonie dokłada szczegóły;
   ze szczegółami oba teksty są rich text; skład w czystym `Logic/TipText`, test `tests/tiptext.spec`). Tooltip
-  przedmiotu: `TooltipModel.build(..., { view = "compact" | "full" })` (nowa rola pełnego widoku trafia do skróconego
-  tylko przez `COMPACT_KEEP` albo zwinięcie w `compactOf`; limit `COMPACT_MAX_LINES` pilnuje `tests/tooltip.spec`;
+  przedmiotu: `TooltipModel.build(..., { view = "compact" | "more" | "full" })` (2026-12-09: skrócony pokazuje każdą
+  statystykę ze zmianą, Alt / „Więcej ›” = `more`, czyli skrócony plus tylko to, czego mu brakuje, w miejscu: zakres
+  linii, skład DPS, działanie cechy i efektów; nowa rola pełnego widoku trafia do skróconego przez `COMPACT_KEEP` albo
+  zwinięcie w `compactOf`, inaczej tylko do `more`; limit linii poza statystykami `COMPACT_MAX_OTHER` pilnuje
+  `tests/tooltip.spec`;
   nowa liczba w tooltipie dostaje zmianę z porównania przez `changeText` i sumę w `Logic/ItemCompare.worn`, 2026-10-31);
   umiejętność na pasku: `SkillInfo.tooltip` → `{ short, details }`, rodzaj linii w `TipText.SKILL_COMPACT`.
   Linia z „i” zaraz za tekstem: `InfoLine.new(scope, { Text, Info, InfoTitle?, InfoVisible?, Center?, Font?,

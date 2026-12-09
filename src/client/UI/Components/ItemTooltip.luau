@@ -34,6 +34,10 @@
 -- action strip; the safe area on PC): its lines scroll and on touch "Więcej ›" / "Mniej ▼" stays pinned under them
 -- (the full view of a mythic item ran 100-400 px off a phone's bottom with "Mniej ▼"). Scrolling the lines closes an
 -- open details panel, which stands at its row's place; a new item or view starts at the top.
+-- Owner 2026-12-09 ("show all the stats"; "Alt shows nothing new, it even confuses"): the compact view lists every
+-- statistic with its change; holding the details key (or "More ›") shows TooltipModel's "more" view, the compact lines
+-- with only what they lack in place (each line's range, the DPS's make-up, what the trait and effects do). Its lines
+-- carry no details references, so the S68 details panel no longer opens; an item with nothing more has no hint.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -559,7 +563,7 @@ local function build(
 		offhand = gear.offhand,
 		input = if touch then "touch" else "mouse",
 		detailsKey = Keybinds.label("item_details"),
-		view = if full then "full" else "compact",
+		view = if full then "more" else "compact",
 		now = Workspace:GetServerTimeNow(), -- owner 2026-11-01: an everlasting stone's rest
 	}
 	if extra and not wornPanel then

@@ -382,8 +382,19 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 					view = "compact",
 				})
 				local lines = TooltipModel.build(item, nil, c).lines
-				local cap = TooltipModel.COMPACT_MAX_LINES + (if rarity == Rarities.MYTHIC then 1 else 0)
-				T.expect({ id, rarity, #lines <= cap }).toEqual({ id, rarity, true })
+				-- owner 2026-12-09: every statistic (and every lost one) shows; the other lines keep the cap
+				local other = 0
+				for _, line in lines do
+					if line.role == "more" then
+						error(`{id}: "+N more" in the compact view`)
+					elseif
+						not ((line.role == "stat" or line.role == "bonus" or line.role == "lost") and not line.main)
+					then
+						other += 1
+					end
+				end
+				local cap = TooltipModel.COMPACT_MAX_OTHER + (if rarity == Rarities.MYTHIC then 1 else 0)
+				T.expect({ id, rarity, other <= cap }).toEqual({ id, rarity, true })
 			end
 		end
 	end)

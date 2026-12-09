@@ -27,6 +27,18 @@ local function sample(id: string, rarity: number, up: number?): any
 	return item
 end
 
+-- Owner 2026-12-09: the compact view's lines besides its statistic rows (those all show, never "+N more").
+local STAT_ROWS: { [string]: boolean } = { stat = true, bonus = true, lost = true }
+local function others(lines: { any }): number
+	local n = 0
+	for _, line in lines do
+		if not (STAT_ROWS[line.role] and not line.main) then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function made(id: string, rarity: number, bonuses: { any }, up: number?): any
 	local def = Items.get(id) :: Items.ItemDef
 	return {
@@ -612,7 +624,7 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 	end
 
 	T.it(
-		"a legendary item of every type fits the cap with the hint line (a mythic one +1), shorter than in full",
+		"a legendary item of every type: its other lines fit the cap with the hint (a mythic one +1), shorter than full",
 		function()
 			local types = equipmentTypes()
 			T.expect(#types >= 10).toBe(true)
@@ -620,8 +632,8 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 				for _, rarity in { Rarities.LEGENDARY, Rarities.MYTHIC } do
 					local item = sample(id, rarity, 3)
 					local lines = TooltipModel.build(item, nil, ctxFor(id)).lines
-					local cap = TooltipModel.COMPACT_MAX_LINES + (if rarity == Rarities.MYTHIC then 1 else 0)
-					T.expect({ id, rarity, #lines <= cap }).toEqual({ id, rarity, true })
+					local cap = TooltipModel.COMPACT_MAX_OTHER + (if rarity == Rarities.MYTHIC then 1 else 0)
+					T.expect({ id, rarity, others(lines) <= cap }).toEqual({ id, rarity, true })
 					local full = TooltipModel.build(item, nil, ctxFor(id, { view = "full" })).lines
 					T.expect({ id, rarity, #lines < #full }).toEqual({ id, rarity, true })
 				end
@@ -630,7 +642,7 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 	)
 
 	T.it("name, head and rarity first, the hint last; no details panels and no gaps in the short view", function()
-		for _, id in { "sword1h_60", "armor_heavy_60", "ring_60", "potion_hp_2", "spider_silk" } do
+		for _, id in { "sword1h_60", "armor_heavy_60", "ring_60", "spider_silk" } do
 			local lines = TooltipModel.build(sample(id, Rarities.LEGENDARY), nil, ctxFor(id)).lines
 			T.expect({ id, lines[1].role, lines[2].role, lines[3].role }).toEqual({ id, "name", "head", "rarity" })
 			T.expect({ id, lines[#lines].role, lines[#lines].text })
@@ -645,6 +657,64 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 			TooltipModel.build(sample("sword1h_60", Rarities.LEGENDARY), nil, { lang = "pl", view = "compact" })
 		T.expect(firstOf(plain.lines).moreHint).toBeNil()
 	end)
+
+	T.it("owner 2026-12-09: no Alt hint where the more view adds nothing (a potion, a backpack, a blessing)", function()
+		for _, id in { "potion_hp_2", "backpack_30", "blessing_warrior_3" } do
+			local item: any = ItemRoll.makeStack(id, 1, "nohint")
+			for _, input in { "mouse", "touch" } do
+				local ctx: any = { lang = "pl", view = "compact", input = input, detailsKey = "Alt" }
+				local short = TooltipModel.build(item, nil, ctx).lines
+				T.expect({ id, input, firstOf(short).moreHint }).toEqual({ id, input, nil })
+				ctx.view = "more"
+				local more = TooltipModel.build(item, nil, ctx).lines
+				T.expect({ id, input, #more }).toEqual({ id, input, #short })
+			end
+		end
+	end)
+
+	T.it(
+		"owner 2026-12-09: the more view is the compact one with only what it lacks, in place, no details panels",
+		function()
+			local sword = sample("sword1h_60", Rarities.MYTHIC, 3)
+			local ctx: any = ctxFor("sword1h_60")
+			local short = TooltipModel.build(sword, nil, ctx).lines
+			ctx.view = "more"
+			local more = TooltipModel.build(sword, nil, ctx).lines
+			-- every compact line (but the hint) in the same order, the added lines between them
+			local at = 0
+			for _, line in short do
+				if line.role ~= "moreHint" then
+					repeat
+						at += 1
+					until at > #more or (more[at].role == line.role and more[at].text == line.text)
+					T.expect({ line.role, at <= #more }).toEqual({ line.role, true })
+				end
+			end
+			local roles = firstOf(more)
+			for _, role in { "dpsBreak", "range", "traitInfo", "fxInfo", "ilvl" } do
+				T.expect({ role, roles[role] ~= nil }).toEqual({ role, true })
+			end
+			T.expect(roles.moreHint).toBeNil()
+			T.expect(roles.hint).toBeNil() -- action hints are not about the item
+			for _, line in more do
+				T.expect({ line.role, line.detail }).toEqual({ line.role, nil })
+			end
+			-- a range under every rolled line
+			for n, line in more do
+				if line.role == "bonus" then
+					T.expect({ line.text, more[n + 1].role }).toEqual({ line.text, "range" })
+				end
+			end
+			-- the DPS's make-up: the higher damage kind times the speed
+			local weapon = ItemRoll.itemStats(sword).weapon :: any
+			T.expect(more[roles.dpsBreak].text).toBe(Locale.T("tooltip.more.dps", {
+				dps = TooltipModel.decimal(TooltipModel.dps(weapon), 1, "pl"),
+				dmg = weapon.dmg,
+				speed = TooltipModel.decimal(weapon.speed, 2, "pl"),
+				change = "",
+			}, "pl"))
+		end
+	)
 
 	T.it(
 		"folds the weapon's main value and the trait into one line each, the skill effects into one of names",
@@ -694,7 +764,7 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 		end
 	)
 
-	T.it("stat rows over the line budget: the first ones in the full order and '+N more', the cap kept", function()
+	T.it("owner 2026-12-09: every stat row shows, in the full order, never '+N more'", function()
 		local bonuses = {
 			{ stat = "str", v = 5 },
 			{ stat = "vit", v = 4 },
@@ -721,10 +791,8 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 				more = line.text
 			end
 		end
-		T.expect(#short).toBe(TooltipModel.COMPACT_MAX_LINES)
-		T.expect(#shown >= TooltipModel.COMPACT_MIN_STATS and #shown < #rows).toBe(true)
-		T.expect(shown).toEqual(table.move(rows, 1, #shown, 1, {}))
-		T.expect(more).toBe(Locale.T("tooltip.compact.more", { n = #rows - #shown }, "pl"))
+		T.expect(shown).toEqual(rows)
+		T.expect(more).toBeNil()
 		-- few rows: all of them, no "more"
 		local plain = made("ring_60", Rarities.HEROIC, { { stat = "str", v = 5 } })
 		T.expect(firstOf(TooltipModel.build(plain, nil, { lang = "pl", view = "compact" }).lines).more).toBeNil()
@@ -747,13 +815,16 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 	end)
 
 	T.it(
-		"touch: 'More ▸' ends the short view, 'Less ▾' the full one; the full view is the same as before",
+		"touch: 'More ▸' ends the short view, 'Less ▾' the more one; the full view is the same as before",
 		function()
 			local sword = sample("sword1h_60", Rarities.LEGENDARY)
 			for _, lang in { "pl", "en" } do
 				local short = TooltipModel.build(sword, nil, { lang = lang, input = "touch", view = "compact" }).lines
 				T.expect({ short[#short].role, short[#short].text })
 					.toEqual({ "moreHint", Locale.T("ui.details.more", nil, lang) })
+				local more = TooltipModel.build(sword, nil, { lang = lang, input = "touch", view = "more" }).lines
+				T.expect({ more[#more].role, more[#more].text })
+					.toEqual({ "lessHint", Locale.T("ui.details.less", nil, lang) })
 				local full = TooltipModel.build(sword, nil, { lang = lang, input = "touch", view = "full" }).lines
 				T.expect({ full[#full].role, full[#full].text })
 					.toEqual({ "lessHint", Locale.T("ui.details.less", nil, lang) })
@@ -768,7 +839,8 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 end)
 
 -- Owner 2026-11-10 ("bardzo dużo napisów, zbyt szczegółowe opisy"; UI plan, tooltip content): the compact tooltip of
--- every item fits COMPACT_MAX_LINES lines (a mythic piece of equipment one more, as above) of at most COMPACT_LINE
+-- every item fits COMPACT_MAX_OTHER lines besides its statistics (owner 2026-12-09: those all show; a mythic piece of
+-- equipment one more, as above) of at most COMPACT_LINE
 -- characters, a longer line shows its `short` text and the full view keeps the whole one; the skill bar tooltip keeps
 -- at most TipText.SKILL_MAX_LINES lines.
 T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
@@ -785,7 +857,7 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 	end
 
 	T.it(
-		"every item: at most COMPACT_MAX_LINES lines of at most COMPACT_LINE characters; the full view keeps every line",
+		"every item: COMPACT_MAX_OTHER lines besides the stats, each of at most COMPACT_LINE characters; full keeps all",
 		function()
 			local checked = 0
 			for _, id in items() do
@@ -803,8 +875,8 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 							view = "compact",
 						}
 						local short = TooltipModel.build(item, nil, ctx).lines
-						local cap = TooltipModel.COMPACT_MAX_LINES + (if rarity == Rarities.MYTHIC then 1 else 0)
-						T.expect({ id, lang, #short <= cap }).toEqual({ id, lang, true })
+						local cap = TooltipModel.COMPACT_MAX_OTHER + (if rarity == Rarities.MYTHIC then 1 else 0)
+						T.expect({ id, lang, others(short) <= cap }).toEqual({ id, lang, true })
 						ctx.view = "full"
 						local full = TooltipModel.build(item, nil, ctx).lines
 						for _, line in short do
@@ -867,7 +939,7 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 		end
 	)
 
-	T.it('the full view: under the details key on PC (Left Alt by default), under "More ▸" on touch', function()
+	T.it('the more view: under the details key on PC (Left Alt by default), under "More ▸" on touch', function()
 		local KeybindData = require("../src/shared/Data/Keybinds")
 		local action = assert(KeybindData.get("item_details"))
 		T.expect(action.default).toBe("LeftAlt")
@@ -878,10 +950,10 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 			T.expect(mouse[#mouse].text).toBe(Locale.T("tooltip.more.mouse", { key = "Alt" }, lang))
 			local touch = TooltipModel.build(item, nil, { lang = lang, view = "compact", input = "touch" }).lines
 			T.expect(touch[#touch].text).toBe(Locale.T("ui.details.more", nil, lang))
-			-- the full view on touch ends with "Less ▾", the way back
-			local full = TooltipModel.build(item, nil, { lang = lang, view = "full", input = "touch" }).lines
-			T.expect(full[#full].role).toBe("lessHint")
-			T.expect(#full > #touch).toBe(true)
+			-- the more view on touch ends with "Less ▾", the way back
+			local more = TooltipModel.build(item, nil, { lang = lang, view = "more", input = "touch" }).lines
+			T.expect(more[#more].role).toBe("lessHint")
+			T.expect(#more > #touch).toBe(true)
 		end
 	end)
 

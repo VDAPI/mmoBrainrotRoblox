@@ -113,7 +113,7 @@ local function TourneyBracket(scope: Scope, props: Props): Instance
 			local x = (r - 1) * (CELL_W + GAP_X)
 			local cy = centreY(r, j)
 			local own = mine ~= nil and (m.a == mine or m.b == mine)
-			local function nameRow(order: number, key: string?): Instance
+			local function nameRow(order: number, key: string?, cut: number?): Instance
 				local won = key ~= nil and m.winner == key
 				local lost = key ~= nil and m.winner ~= nil and m.winner ~= key
 				local text = if key then names[key] or "?" else "—"
@@ -122,7 +122,7 @@ local function TourneyBracket(scope: Scope, props: Props): Instance
 				end
 				return s:New("TextLabel")({
 					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, 20),
+					Size = UDim2.new(1, -(cut or 0), 0, 20),
 					BackgroundTransparency = 1,
 					Text = text,
 					FontFace = if won then Theme.Fonts.BodyBold else Theme.Fonts.Body,
@@ -155,16 +155,25 @@ local function TourneyBracket(scope: Scope, props: Props): Instance
 							Color = if own then Theme.Brass.Frame else Theme.Paper.Rule,
 							Thickness = if own then 2 else 1,
 						}),
-						s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
-						s:New("UIListLayout")({
-							SortOrder = Enum.SortOrder.LayoutOrder,
-							VerticalAlignment = Enum.VerticalAlignment.Center,
+						-- 2026-12-09: the two names in a list of their own, so the note keeps its corner (beside the
+						-- layout it was laid out as a third row, first by its LayoutOrder, and pushed the names down)
+						s:New("Frame")({
+							Name = "Names",
+							Size = UDim2.fromScale(1, 1),
+							BackgroundTransparency = 1,
+							[Children] = {
+								s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
+								s:New("UIListLayout")({
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+								}),
+								nameRow(1, m.a, if note ~= "" then 72 else 0),
+								nameRow(2, m.b),
+							},
 						}),
-						nameRow(1, m.a),
-						nameRow(2, m.b),
 						s:New("TextLabel")({
 							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, 0, 0, 1),
+							Position = UDim2.new(1, -6, 0, 1),
 							Size = UDim2.fromOffset(70, 20),
 							BackgroundTransparency = 1,
 							Text = note,

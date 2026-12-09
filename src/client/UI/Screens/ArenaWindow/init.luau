@@ -17,6 +17,9 @@
 -- one short line, the full rules sit behind the "i" of the mode switch, the queue's hints (this server only, nobody
 -- waiting, solo or team) behind the "i" of the queue's title; the season tab's rule behind the "i" of the own tier.
 -- An "i" is never built inside a part rebuilt every second (its popover would close): those parts only get lines.
+-- 2026-12-09 (owner: "what are the arena rewards, what do you actually get?"): an "i" after the tokens says what a
+-- match pays and where the tokens go; the "Rewards" tab shows everything the arena gives in three cards, each a row of
+-- chips (ArenaWindow/RewardChips): every match (tokens), the season's tiers, the Saturday tournament's places.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,6 +41,7 @@ local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local RewardChips = require(script.RewardChips)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -843,6 +847,20 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		return items
 	end)
 
+	-- 2026-12-09: the numbers of the tokens' "i" and of the "every match" card (Data/Arena.TOKENS)
+	local function tokenArgs(): { [string]: any }
+		local t = Arena.TOKENS
+		return {
+			win1 = t.win1v1,
+			loss1 = t.loss1v1,
+			win3 = t.win3v3,
+			loss3 = t.loss3v3,
+			first = t.firstMatches,
+			mul = t.firstMul,
+			cap = Arena.tokensWeekCap,
+		}
+	end
+
 	-- S128: the arena shop -----------------------------------------------------------------------------------------------
 	-- 2026-12-09: the week of the weekly limits; it changes once a week, so the tab (and the "i" of its groups) is not
 	-- rebuilt by the clock
@@ -1002,7 +1020,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		return seasonTierOf(use(arena), use(clock))
 	end)
 	local yourTier = InfoLine.new(scope, {
-		LayoutOrder = 0,
+		LayoutOrder = 1,
 		Text = scope:Computed(function(use): string
 			return Text.get(
 				use,
@@ -1028,7 +1046,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local played = if current then (tonumber(a.played) or 0) + (tonumber(a.played3) or 0) else 0
 		local myTier = seasonTierOf(a, t)
 		local items: { any } = {}
-		local order = 0
+		local order = 1 -- after the own tier's line
 		local function nextOrder(): number
 			order += 1
 			return order
@@ -1060,17 +1078,13 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			local range = if nextTier
 				then Text.get(use, "arena.season.range", { min = tier.min, max = nextTier.min - 1 })
 				else Text.get(use, "arena.season.rangeTop", { min = tier.min })
-			local parts: { string } = {}
-			if reward then
-				table.insert(parts, seasonTitle(use, reward.title, nil))
-				for _, id in (reward.cosmetics or {}) :: { string } do
-					local def = Cosmetics.get(id)
-					table.insert(parts, if def then Text.get(use, def.nameKey) else id)
-				end
-				if reward.shards and reward.shards > 0 then
-					table.insert(parts, Text.get(use, "arena.season.shards", { n = reward.shards }))
-				end
-			end
+			local chips = if reward
+				then RewardChips.of(
+					use,
+					{ title = reward.title, cosmetics = reward.cosmetics, shards = reward.shards },
+					seasonTitle(use, reward.title, nil)
+				)
+				else {}
 			local mineRow = tier.id == myTier
 			table.insert(
 				items,
@@ -1104,7 +1118,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 							Theme.Paper.Text,
 							Theme.Fonts.BodyBold
 						),
-						label(s, 2, table.concat(parts, " · "), nil, Theme.Paper.Text),
+						RewardChips.row(s, 2, chips),
 					},
 				})
 			)
@@ -1129,6 +1143,38 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		return items
+	end)
+
+	-- 2026-12-09: what every match pays in tokens (the enabled modes), the daily bonus and the week's cap, where the
+	-- tokens go; and the tournament's places with how its rewards arrive behind the card's "i"
+	local matchRewards = scope:Computed(function(use, s: Scope): any
+		local args = tokenArgs()
+		local items: { any } = {}
+		for i, mode in ArenaRules.enabledModes() do
+			local three = mode.id == "3v3"
+			table.insert(
+				items,
+				RewardChips.place(s, i, `{if three then "👥" else "⚔"} {Text.get(use, `arena.mode.{mode.id}`)}`, {
+					{
+						kind = "token",
+						text = Text.get(use, "arena.rewards.win", { n = if three then args.win3 else args.win1 }),
+					},
+					{
+						kind = "token",
+						text = Text.get(use, "arena.rewards.loss", { n = if three then args.loss3 else args.loss1 }),
+					},
+				})
+			)
+		end
+		table.insert(items, label(s, 10, Text.get(use, "arena.rewards.bonus", args), nil, Theme.Paper.Text))
+		table.insert(items, label(s, 11, Text.get(use, "arena.rewards.spend"), nil, Theme.Paper.TextMuted))
+		return items
+	end)
+	local tourneyRewards = scope:Computed(function(use, s: Scope): any
+		return RewardChips.tourney(use, s, 1)
+	end)
+	local tourneyInfo = scope:Computed(function(use): string
+		return Text.get(use, "tourney.rewards.info", RewardChips.tourneyArgs())
 	end)
 
 	local function page(id: string, order: number, children: any): Instance
@@ -1232,7 +1278,30 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				Size = UDim2.new(1, 0, 0, 28),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				[Children] = tokensBar :: any,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 8),
+					}),
+					scope:New("Frame")({
+						Name = "Balance",
+						LayoutOrder = 1,
+						Size = UDim2.fromOffset(0, 28),
+						AutomaticSize = Enum.AutomaticSize.X,
+						BackgroundTransparency = 1,
+						[Children] = tokensBar :: any,
+					}),
+					-- 2026-12-09: what a match pays and where the tokens go (built once: the bar ticks)
+					InfoTip.new(scope, {
+						LayoutOrder = 2,
+						Title = Text.T(scope, "currency.token"),
+						Text = scope:Computed(function(use): string
+							return Text.get(use, "arena.tokens.info", tokenArgs())
+						end),
+					}),
+				},
 			}),
 			Tabs(scope, {
 				Tabs = {
@@ -1252,10 +1321,12 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				shopBody :: any,
 			}),
+			-- 2026-12-09: everything the arena gives, in three cards
 			page("season", 5, {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
-				yourTier,
-				seasonBody :: any,
+				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
+				card(scope, 1, "arena.rewards.match", UDim2.fromScale(1, 0), matchRewards :: any),
+				card(scope, 2, "arena.rewards.season", UDim2.fromScale(1, 0), { yourTier, seasonBody :: any }),
+				card(scope, 3, "arena.rewards.tourney", UDim2.fromScale(1, 0), tourneyRewards :: any, tourneyInfo),
 			}),
 			-- S130: the Champion's Tournament
 			page(

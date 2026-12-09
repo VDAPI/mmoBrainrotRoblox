@@ -8,6 +8,10 @@
 -- columns; a phone: one column in the window's scrolling frame, buttons 44 px.
 -- 2026-10-21 (owner: too many descriptions): the description and the Champion's reward are one short line each, the
 -- full texts behind an "i" (Components/InfoLine; the description's "i" in the card title, which is built once).
+-- 2026-12-09 (owner: "unreadable, lots of text, what do you actually get?"): the description only behind the card's
+-- "i"; the date and the countdown as 📅 / ⏳ lines; the rewards as a medal and chips per place (ArenaWindow/RewardChips:
+-- title and days, cosmetic swatch, Dragon Currency, the tokens of every fighter), how they arrive behind the "i" of
+-- "Rewards"; the character's tournaments only once there are some; one line when nobody holds the title yet.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,15 +21,14 @@ local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
-local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
+local RewardChips = require(script.Parent.RewardChips)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local Tourney = require(ReplicatedStorage.Shared.Logic.Tourney)
 local TourneyBracket = require(script.Parent.TourneyBracket)
 
@@ -178,16 +181,15 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			phase, startAt = t.phase :: Tourney.Phase, tonumber(t.startAt) :: number
 		end
 		local times = Tourney.times(startAt)
-		add(label(s, 0, Text.get(use, "tourney.desc.short"), nil, Theme.Paper.Text))
 		add(
 			label(
 				s,
 				0,
-				Text.get(
+				`📅 {Text.get(
 					use,
 					"tourney.when",
 					{ utc = ClockText.hhmm(startAt, true), ["local"] = ClockText.hhmm(startAt, false) }
-				),
+				)}`,
 				Theme.TextSize.Body,
 				Theme.Paper.Heading,
 				Theme.Fonts.BodyBold
@@ -204,7 +206,11 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 				label(
 					s,
 					0,
-					Text.get(use, "tourney.nextIn", { time = Time.format(Tourney.phaseEnds(phase, startAt) - clock) }),
+					`⏳ {Text.get(
+						use,
+						"tourney.nextIn",
+						{ time = Time.format(Tourney.phaseEnds(phase, startAt) - clock) }
+					)}`,
 					nil,
 					Theme.Paper.TextMuted
 				)
@@ -341,92 +347,21 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 	local rewardsBody = scope:Computed(function(use, s: Scope): any
 		local items: { any } =
 			{ s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }) }
-		local function cosmeticName(id: string?): string
-			local def = if id then Cosmetics.get(id) else nil
-			return if def then Text.get(use, def.nameKey) else ""
+		for _, row in RewardChips.tourney(use, s, 1) do
+			table.insert(items, row)
 		end
-		local function swatch(order: number, id: string?, text: string, info: string?): Instance
-			local def = if id then Cosmetics.get(id) else nil
-			return s:New("Frame")({
-				LayoutOrder = order,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				[Children] = {
-					s:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 8),
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-					}),
-					s:New("TextLabel")({
-						LayoutOrder = 1,
-						Size = UDim2.fromOffset(28, 28),
-						BackgroundColor3 = if def then Theme.tint(def.color) else Theme.Paper.Surface,
-						Text = if def then def.icon else "◆",
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						FontFace = Theme.Fonts.Body,
-						[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					}),
-					if info
-						then InfoLine.new(s, {
-							LayoutOrder = 2,
-							Size = UDim2.new(1, -36, 0, 0),
-							Text = text,
-							Info = info,
-						})
-						else s:New("TextLabel")({
-							LayoutOrder = 2,
-							Size = UDim2.new(1, -36, 0, 0),
-							AutomaticSize = Enum.AutomaticSize.Y,
-							BackgroundTransparency = 1,
-							Text = text,
-							TextWrapped = true,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-				},
-			})
-		end
-		for i, r in RULES.rewards do
-			local cosmetic = if r.cosmetics then r.cosmetics[1] else nil
-			local title = if r.title then TitleData.get(r.title) else nil
-			local text: string
-			local info: string? = nil
-			if r.place == 1 then
-				-- 2026-10-21: the title, the aura and the shards; the days and the statue behind the "i"
-				local args = {
-					title = if title then Text.get(use, title.nameKey) else "",
-					days = r.titleDays or 0,
-					aura = cosmeticName(cosmetic),
-					shards = r.shards or 0,
-				}
-				text = Text.get(use, "tourney.rewards.champion.short", args)
-				info = Text.get(use, "tourney.rewards.champion", args)
-			elseif r.place == 2 then
-				text = Text.get(
-					use,
-					"tourney.rewards.finalist",
-					{ frame = cosmeticName(cosmetic), shards = r.shards or 0 }
-				)
-			else
-				text = Text.get(use, "tourney.rewards.semi", { shards = r.shards or 0 })
-			end
-			table.insert(items, swatch(i, cosmetic, text, info))
-		end
-		table.insert(items, label(s, 10, Text.get(use, "tourney.rewards.all", { tokens = RULES.participantTokens })))
 		local st = use(mine)
 		local played = if type(st) == "table" then tonumber(st.played) or 0 else 0
 		local won = if type(st) == "table" then tonumber(st.won) or 0 else 0
 		local best = if type(st) == "table" then tonumber(st.best) or 0 else 0
+		if played == 0 then
+			return items
+		end
 		table.insert(
 			items,
 			label(
 				s,
-				11,
+				20,
 				Text.get(use, "tourney.stats", {
 					played = played,
 					won = won,
@@ -445,6 +380,15 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 		local info = use(props.Info)
 		local hall = if type(info) == "table" and type(info.hall) == "table" then info.hall else {}
 		local isTouch = use(touch)
+		-- 2026-12-09: nobody holds the title yet in any bracket: one line, not the same sentence in every column
+		local anyone = false
+		for _, b in Arena.BRACKETS do
+			local list = hall[b.id]
+			anyone = anyone or (type(list) == "table" and #list > 0)
+		end
+		if not anyone then
+			return label(s, 1, Text.get(use, "tourney.hall.none"), Theme.TextSize.Small, Theme.Paper.TextMuted)
+		end
 		local items: { any } = {
 			s:New("UIListLayout")({
 				FillDirection = if isTouch then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal,
@@ -459,10 +403,7 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 				label(s, 0, `{b.min}–{b.max}`, Theme.TextSize.Small, Theme.Paper.Heading, Theme.Fonts.BodyBold),
 			}
 			if type(list) ~= "table" or #list == 0 then
-				table.insert(
-					rows,
-					label(s, 1, Text.get(use, "tourney.hall.empty"), Theme.TextSize.Small, Theme.Paper.TextMuted)
-				)
+				table.insert(rows, label(s, 1, "—", Theme.TextSize.Small, Theme.Paper.TextMuted))
 			else
 				for n, row in list do
 					local className = Text.get(use, `class.{row.class}.name`)
@@ -596,7 +537,10 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 							BackgroundTransparency = 1,
 							LayoutOrder = 1,
 							[Children] = rewardsBody :: any,
-						})
+						}),
+						scope:Computed(function(use): string
+							return Text.get(use, "tourney.rewards.info", RewardChips.tourneyArgs())
+						end)
 					),
 				},
 			}),

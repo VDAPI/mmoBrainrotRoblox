@@ -25,7 +25,8 @@
 --   offhand: ItemInstance  -- S68: equipped off-hand (a two-handed candidate also replaces it)
 --   input: "mouse"|"touch" -- S68: picks the details hint; nil = no hint (tests, admin dump)
 --   detailsKey: string     -- S68: label of the details key on PC (Keybinds.label("item_details"))
---   view: "compact"|"full" -- 2026-10-21: "compact" = the short tooltip (TooltipModel.compactOf); nil = the full one
+--   view: "compact"|"more"|"full" -- 2026-10-21: "compact" = the short tooltip (TooltipModel.compactOf); nil = the full
+--                          one; 2026-12-09: "more" = the compact one with what it lacks (Alt held, "More ›" on touch)
 --
 -- 2026-10-21 (owner: descriptions too long, the game unreadable): the item tooltip opens compact (name, head, rarity,
 -- the main value in one line, at most COMPACT_STATS + 1 stat rows, the trait in one line, the skill effects by name in
@@ -33,10 +34,13 @@
 -- only in a shop or at a merchant, the "Alt: details" / "More ›" line). Holding the details key (PC) or "More ›"
 -- (touch) shows the full tooltip below; the compact one only leaves lines out, every one stays in the full view.
 -- Owner 2026-11-10 ("bardzo dużo napisów, zbyt szczegółowe opisy"; UI plan, tooltip content): every line of the
--- compact view is at most COMPACT_LINE characters and the view at most COMPACT_MAX_LINES lines. A longer line carries
--- `short`, the text the compact view shows (an effect's `<key>.short`, the head without the item's kind, a material's
--- uses cut to the names that fit); the full view keeps the whole line. Effect rows over the budget (a mythic
--- blessing's six) become "+N more" like the stat rows.
+-- compact view is at most COMPACT_LINE characters and the view at most COMPACT_MAX_OTHER lines besides its statistics.
+-- A longer line carries `short`, the text the compact view shows (an effect's `<key>.short`, the head without the
+-- item's kind, a material's uses cut to the names that fit); the full view keeps the whole line.
+-- Owner 2026-12-09 ("show all the stats"; "Alt shows nothing new, it even confuses"): the compact view shows every
+-- statistic and effect row with its change, never "+N more"; Alt / "More ›" shows the "more" view (TooltipModel.compactOf
+-- with `more`): the compact lines and, in place, only what they lack (ranges, the DPS's make-up, what the trait and the
+-- effects do, the full view's own lines). No details panels any more; no hint where the more view adds nothing.
 --
 -- Line fields: `text` (may hold rich text), `role` (what the line is, for tests and the admin dump), `tone`
 -- (colour role), `hex` (explicit colour, overrides tone), `size`, `font`; bonus rows have `kind = "bonus"`,
@@ -137,7 +141,7 @@ export type Ctx = {
 	offhand: ItemInstance?,
 	input: ("mouse" | "touch")?,
 	detailsKey: string?,
-	view: ("compact" | "full")?,
+	view: ("compact" | "more" | "full")?,
 	now: number?, -- owner 2026-11-01: server time (os.time seconds) for the rest of an everlasting stone
 }
 
@@ -1306,13 +1310,21 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	return { lines = b.lines }
 end
 
+-- A multiplier like "0,6" (at most two decimals, trailing zeros dropped).
+local function fraction(value: number, lang: string): string
+	local text = string.format("%.2f", value)
+	text = string.gsub(text, "0+$", "")
+	text = string.gsub(text, "%.$", "")
+	return if lang == "pl" then (string.gsub(text, "%.", ",")) else text
+end
+
 -- Compact view (2026-10-21) --------------------------------------------------------------------------------------
 
--- The most lines of a compact tooltip (tests/tooltip.spec: every legendary item with the hint line; a mythic one with
--- two effects may need one more): the stat rows (base statistics and lines) get what the other lines leave, at least
--- COMPACT_MIN_STATS of them are shown; rows over the budget become "+N more".
-TooltipModel.COMPACT_MAX_LINES = 13 -- owner 2026-12-08: + the requirements and the value (one row in the tooltip)
-TooltipModel.COMPACT_MIN_STATS = 2
+-- The most lines of a compact tooltip besides its statistics (tests/tooltip.spec: every item with the hint line; a
+-- mythic one with two effects may need one more). Owner 2026-12-09 ("show all the stats"): every statistic shows with
+-- its change, so the statistic rows are not counted (until then they got what the other lines left of 13, the rest
+-- "+N more").
+TooltipModel.COMPACT_MAX_OTHER = 11
 -- Material uses shown before "+N more".
 TooltipModel.COMPACT_USES = 2
 
@@ -1344,29 +1356,112 @@ local function moreLine(b: Builder, n: number, lang: string)
 	b.add("more", Locale.T("tooltip.compact.more", { n = n }, lang), "muted", { size = "small" })
 end
 
--- The compact tooltip made from the full one (`full` = buildFull's lines): it keeps COMPACT_KEEP, folds the weapon's
--- main value and the trait into one line each and the skill effects into one line of names, cuts the stat rows to the
--- line budget and the material
--- uses, and ends with the details hint when the caller says the input ("moreHint"). Every line it leaves out stays in
--- the full view.
-function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang: string): { Line }
+-- Owner 2026-12-09 ("Alt shows nothing new, it even confuses"): what the "more" view (Alt held, "More ›" on touch)
+-- adds to the compact one, and nothing else: each rolled line's range and quality, how the DPS is made, what the
+-- trait and every skill effect do, and the full view's lines the compact one leaves out (the element, what the rarity
+-- adds, the description, "Replaces", the item level, the rerolls, the look; the whole text of a shortened line, every
+-- material use). Action hints and the stack count stay out: they are not about the item. A tooltip with none of it has
+-- no "Alt: details" hint at all.
+local MORE_SKIP: { [string]: boolean } = { hint = true, stack = true, detailsHint = true }
+
+-- "5,0–8,0%": the range of a line in the number style of its text (`bonus.<id>` says whether a "%" follows).
+local function rangeOf(lang: string, id: string, low: number, high: number): string
+	local def = Bonuses.get(id)
+	local places = if def then def.decimals else 0
+	local function f(value: number): string
+		return if places == 0 then tostring(math.floor(value + 0.5)) else decimal(value, places, lang)
+	end
+	local probe = Locale.T(`bonus.{id}`, { v = "\u{1}" }, lang)
+	local pct = string.find(probe, "\u{1}%", 1, true) ~= nil
+	return `{f(low)}–{f(high)}{if pct then "%" else ""}`
+end
+
+-- The range line under a rolled line: "range 5,0–8,0% · quality 73%" (nil for a named item's fixed lines).
+local function rangeLine(item: ItemInstance, ref: DetailRef, lang: string): string?
+	if ref.kind ~= "bonus" then
+		return nil
+	end
+	local bonus = ref :: { kind: "bonus", id: string, v: number, quality: number?, rerolled: boolean? }
+	local itemDef = Items.get(item.id)
+	if not itemDef or itemDef.fixedBonuses then
+		return nil
+	end
+	local low, high = ItemRoll.bonusRange(bonus.id, item.ilvl, item.rarity)
+	-- S87: the range of a two-handed line as its shown value (x twoHandedBonusMul), as the details panel did
+	local lineMul = ItemRoll.lineMultiplier(item, bonus.id)
+	local q = bonus.quality or ItemRoll.bonusQuality(bonus.id, bonus.v / lineMul, item.ilvl, item.rarity)
+	return Locale.T("tooltip.more.range", {
+		range = rangeOf(lang, bonus.id, low * lineMul, high * lineMul),
+		q = math.floor(math.clamp(q, 0, 1) * 100 + 0.5),
+	}, lang)
+end
+
+-- "DPS 43,4 = damage 31 × speed 1,40/s (−0,10)": how the weapon's DPS is made (TooltipModel.dps: the higher damage
+-- kind times the attacks per second), the speed with its change against the worn weapon.
+local function dpsLine(
+	weapon: { dmg: number, mdmg: number, speed: number },
+	worn: ItemCompare.Worn?,
+	lang: string
+): string
+	local magic = weapon.mdmg > weapon.dmg
+	return Locale.T(if magic then "tooltip.more.dpsMagic" else "tooltip.more.dps", {
+		dps = decimal(TooltipModel.dps(weapon), 1, lang),
+		dmg = if magic then weapon.mdmg else weapon.dmg,
+		speed = decimal(weapon.speed, 2, lang),
+		change = speedChange(weapon, worn, lang),
+	}, lang)
+end
+
+-- What the trait does, in full (`trait.<id>.info`, the details panel's text), with the item's power.
+local function traitInfo(item: ItemInstance, traitId: string, lang: string): string?
+	local key = `trait.{traitId}.info`
+	if not ItemTraits.get(traitId) or not Locale.has(key, lang) then
+		return nil
+	end
+	local roll = ItemRoll.trait(item)
+	local power = if roll and roll.id == traitId then roll.power else ItemRoll.traitPower(item.rarity, item.up)
+	local args: { [string]: any } = TooltipModel.traitArgs(traitId, power, lang)
+	args.dot = fraction(Combat.pvp.dot, lang)
+	args.frost = fraction(Combat.pvp.frostbite, lang)
+	return Locale.T(key, args, lang)
+end
+
+-- The compact tooltip made from the full one (`full` = buildFull's lines): it keeps COMPACT_KEEP and every statistic
+-- with its change (owner 2026-12-09: never "+N more"), folds the weapon's main value and the trait into one line each
+-- and the skill effects into one line of names, and cuts the material uses. With `more` it is the "more" view: the
+-- same lines, each followed by what MORE_SKIP's note lists, and the whole text of shortened lines. The hint line
+-- ("Alt: details" / "More ›"; "Less ▼" ends the more view on touch) shows only when the more view adds something and
+-- the caller says the input.
+function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang: string, more: boolean?): { Line }
 	local b = builder()
-	local hidden = false
+	local extra = false -- the more view adds a line
 	local mainDone = false
-	local statRows: { Line } = {}
-	local statsAt: number? = nil
 	local itemDef = Items.get(item.id)
 	local worn = if itemDef then wornOf(item, itemDef, c) else nil
 	local i = 1
-	-- owner 2026-11-10: a line over COMPACT_LINE shows its `short` text here (the whole one stays in the full view)
+	-- a line only the more view shows: added there, here it only says that there is more
+	local function moreOnly(role: string, text: string, tone: Tone?, opts: { [string]: any }?)
+		extra = true
+		if more then
+			b.add(role, text, tone or "muted", opts or { size = "small" })
+		end
+	end
+	-- owner 2026-11-10: a line over COMPACT_LINE shows its `short` text here, the whole one in the more view
 	local function shortened(line: Line): Line
 		if not line.short then
 			return line
 		end
+		extra = true
 		local copy = table.clone(line)
-		copy.text = line.short :: string
+		if not more then
+			copy.text = line.short :: string
+		end
 		copy.short = nil
-		hidden = true
+		return copy
+	end
+	local function plainCopy(line: Line): Line
+		local copy = table.clone(line)
+		copy.detail = nil -- 2026-12-09: no details panels, the more view says it in place
 		return copy
 	end
 	while i <= #full do
@@ -1374,7 +1469,7 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 		local role = line.role
 		-- "cannot be sold" only matters at a merchant or in a shop (red)
 		if COMPACT_KEEP[role] or (role == "noSell" and (c.merchantOpen or c.shopEntry ~= nil)) then
-			table.insert(b.lines, shortened(line))
+			table.insert(b.lines, plainCopy(shortened(line)))
 		elseif role == "bind" then
 			-- owner 2026-10-31: bound / binds when equipped joins the rarity line ("Heroiczny · +3 · Wiąże się po
 			-- założeniu"), so the short view keeps its line count
@@ -1395,7 +1490,7 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 			-- weapon: "Damage 191 · DPS 229.2" in one line (2026-10-31: with the changes); armour: its line as it is
 			local weapon = ItemRoll.itemStats(item).weapon
 			if not weapon then
-				table.insert(b.lines, line)
+				table.insert(b.lines, plainCopy(line))
 			elseif not mainDone then
 				local parts: { string } = {}
 				for _, part in damageParts(weapon, worn, lang) do
@@ -1410,21 +1505,27 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 					Locale.T("tooltip.compact.dps", { dps = decimal(dps, 1, lang) }, lang) .. dpsChange(dps, worn, lang)
 				)
 				b.add("mainShort", table.concat(parts, " · "), "dark", { size = "body", font = "bold" })
+				moreOnly("dpsBreak", dpsLine(weapon, worn, lang))
 			end
 			mainDone = true
-			hidden = hidden or role == "speedDps"
 		elseif STAT_ROLES[role] then
-			-- the grouped statistics are one block, cut to the budget below (the place is kept)
+			-- every statistic with its change, in the full order (owner 2026-12-09: "show all the stats"); the more
+			-- view puts each rolled line's range under it
 			while i <= #full and STAT_ROLES[full[i].role] and not full[i].main do
-				if full[i].role ~= "gap" then
-					local copy = table.clone(full[i])
-					copy.detail = nil -- the details panels belong to the full view
-					table.insert(statRows, copy)
+				local row = full[i]
+				if row.role ~= "gap" then
+					table.insert(b.lines, plainCopy(row))
+					local range = if row.detail then rangeLine(item, row.detail, lang) else nil
+					if range then
+						moreOnly("range", range)
+					end
 				end
 				i += 1
 			end
 			i -= 1
-			statsAt = #b.lines + 1
+			if itemDef and itemDef.fixedBonuses then
+				moreOnly("fixedNote", Locale.T("tooltip.more.fixed", nil, lang))
+			end
 		elseif role == "traitName" then
 			-- "◆ Fencing · 10%: counter after a blow"
 			local ref = line.detail
@@ -1441,12 +1542,16 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 			if nextLine and nextLine.role == "trait" then
 				i += 1
 			end
-			hidden = true
+			local info = if def and ref then traitInfo(item, ref.id, lang) else nil
+			if info then
+				moreOnly("traitInfo", info)
+			end
 		elseif role == "fxTitle" then
 			-- 2026-10-31 (Studio check: a mythic tooltip ran past 14 lines): every skill effect in one line, by name in
 			-- its tier's colour ("Lodowe Odpryski · Lodowy Wir"), another class's muted with "(works for: Mage)"; what
-			-- each does is in the full view (Alt / "More ›")
+			-- each does follows in the more view
 			local parts: { string } = {}
+			local infos: { string } = {}
 			local tier: Tier? = nil
 			while i <= #full and STAT_FX[full[i].role] do
 				local title = full[i]
@@ -1456,12 +1561,15 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 					local name = if def then Locale.T(def.nameKey, nil, lang) else TooltipModel.plain(title.text)
 					local hex = title.hex or Rarities.get(Rarities.LEGENDARY).textHex
 					local other: string? = nil
+					local does: { string } = {}
 					local j = i + 1
 					while
 						j <= #full and (full[j].role == "fx" or full[j].role == "fxPool" or full[j].role == "fxClass")
 					do
 						if full[j].role == "fxClass" then
 							other = full[j].text
+						elseif full[j].role == "fx" then
+							table.insert(does, full[j].text)
 						end
 						j += 1
 					end
@@ -1472,98 +1580,65 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 							then `<font color="{UiPalette.paper.textMuted}"><b>{name}</b> {other}</font>`
 							else `<font color="{hex}"><b>{name}</b></font>`
 					)
+					if #does > 0 then
+						table.insert(infos, `<b>{name}</b>: {table.concat(does, " ")}`)
+					end
 					tier = if title.tier == "mythic" or tier == "mythic" then "mythic" else title.tier :: Tier?
 				end
 				i += 1
 			end
 			i -= 1
 			b.add("fxShort", table.concat(parts, " · "), "dark", { tier = tier })
-			hidden = true
+			for _, info in infos do
+				moreOnly("fxInfo", info)
+			end
 		elseif role == "use" then
-			-- material uses: the first ones, the rest counted
+			-- material uses: the first ones, the rest counted (all of them in the more view)
 			local uses: { Line } = {}
 			while i <= #full and full[i].role == "use" do
 				table.insert(uses, full[i])
 				i += 1
 			end
 			i -= 1
-			local shown = if #uses <= TooltipModel.COMPACT_USES + 1 then #uses else TooltipModel.COMPACT_USES
+			local shown = if #uses <= TooltipModel.COMPACT_USES + 1 or more then #uses else TooltipModel.COMPACT_USES
 			for n = 1, shown do
-				table.insert(b.lines, shortened(uses[n]))
+				table.insert(b.lines, plainCopy(shortened(uses[n])))
 			end
 			if shown < #uses then
 				moreLine(b, #uses - shown, lang)
-				hidden = true
+				extra = true
 			end
-		elseif role ~= "detailsHint" then
-			hidden = true
+		elseif not MORE_SKIP[role] then
+			-- the full view's own lines (element, rarity bonus, description, "Replaces", item level, rerolls, look)
+			extra = true
+			if more then
+				table.insert(b.lines, plainCopy(line))
+			end
 		end
 		i += 1
 	end
-	-- the stat rows: as many as the other lines leave (the hint line counted), the rest "+N more"
-	local at = statsAt
-	if at then
-		local others = #b.lines + (if c.input then 1 else 0)
-		local budget = math.max(TooltipModel.COMPACT_MIN_STATS + 1, TooltipModel.COMPACT_MAX_LINES - others)
-		local shown = if #statRows <= budget then #statRows else budget - 1
-		local block: { Line } = table.move(statRows, 1, shown, 1, {})
-		if shown < #statRows then
-			table.insert(block, {
-				kind = "text",
-				role = "more",
-				text = Locale.T("tooltip.compact.more", { n = #statRows - shown }, lang),
-				tone = "muted",
-				size = "small",
-			})
-			hidden = true
+	if extra and c.input then
+		if not more then
+			local text = if c.input == "touch"
+				then Locale.T("ui.details.more", nil, lang)
+				else Locale.T("tooltip.more.mouse", { key = c.detailsKey or "Alt" }, lang)
+			b.add("moreHint", text, if c.input == "touch" then "bonus" else "muted", { size = "small" })
+		elseif c.input == "touch" then
+			b.add("lessHint", Locale.T("ui.details.less", nil, lang), "bonus", { size = "small" })
 		end
-		for n, line in block do
-			table.insert(b.lines, at + n - 1, line)
-		end
-	end
-	-- owner 2026-11-10: effect rows over the line budget (a mythic blessing's six statistics) end in "+N more"
-	local limit = TooltipModel.COMPACT_MAX_LINES - (if c.input then 1 else 0)
-	if #b.lines > limit then
-		local effects: { number } = {}
-		for n, line in b.lines do
-			if line.role == "effect" then
-				table.insert(effects, n)
-			end
-		end
-		local cut = #b.lines - limit + 1 -- the "+N more" line takes a place too
-		if #effects - cut >= TooltipModel.COMPACT_MIN_STATS then
-			local after = effects[#effects - cut]
-			for k = #effects, #effects - cut + 1, -1 do
-				table.remove(b.lines, effects[k])
-			end
-			local more: Line = {
-				kind = "text",
-				role = "more",
-				text = Locale.T("tooltip.compact.more", { n = cut }, lang),
-				tone = "muted",
-				size = "small",
-			}
-			table.insert(b.lines, after + 1, more)
-			hidden = true
-		end
-	end
-	if hidden and c.input then
-		local text = if c.input == "touch"
-			then Locale.T("ui.details.more", nil, lang)
-			else Locale.T("tooltip.more.mouse", { key = c.detailsKey or "Alt" }, lang)
-		b.add("moreHint", text, if c.input == "touch" then "bonus" else "muted", { size = "small" })
 	end
 	return b.lines
 end
 
 -- Builds the tooltip lines of `item` (def defaults to Items.get(item.id)): the full view, or with ctx.view "compact"
--- the short one (TooltipModel.compactOf). ctx.view "full" on touch ends with "Less ▼" (role lessHint), the way back.
+-- the short one and with "more" the short one with what it lacks (TooltipModel.compactOf; the client's two views since
+-- 2026-12-09). ctx.view "full" on touch ends with "Less ▼" (role lessHint) too (tests, the admin dump).
 function TooltipModel.build(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Model
 	local c: Ctx = ctx or {}
 	local lang = c.lang or Locale.getLanguage()
 	local model = buildFull(item, def, c, lang)
-	if c.view == "compact" then
-		return { lines = TooltipModel.compactOf(model.lines, item, c, lang) }
+	if c.view == "compact" or c.view == "more" then
+		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more") }
 	end
 	if c.view == "full" and c.input == "touch" and #model.lines > 3 then
 		table.insert(model.lines, {
@@ -1593,14 +1668,6 @@ function TooltipModel.capValue(ref: Types.CapRef): number?
 		value = (Luck :: any)[ref.key]
 	end
 	return if type(value) == "number" then value else nil
-end
-
--- A multiplier like "0,6" (at most two decimals, trailing zeros dropped).
-local function fraction(value: number, lang: string): string
-	local text = string.format("%.2f", value)
-	text = string.gsub(text, "0+$", "")
-	text = string.gsub(text, "%.$", "")
-	return if lang == "pl" then (string.gsub(text, "%.", ",")) else text
 end
 
 -- Cap text: stats format like the Character window, everything else as a percentage.

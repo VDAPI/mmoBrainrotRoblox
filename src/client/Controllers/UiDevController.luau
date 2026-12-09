@@ -257,7 +257,7 @@ local function showTooltip(itemId: string, rarityText: string?): { [string]: any
 	if not ok then
 		return { ok = false, error = tostring(item) }
 	end
-	local compact, full = linesOf(item, "compact"), linesOf(item, "full")
+	local compact, full = linesOf(item, "compact"), linesOf(item, "more") -- 2026-12-09: what Alt shows now
 	closePreview()
 	local holder = Instance.new("Frame")
 	holder.Name = PREVIEW

@@ -27,8 +27,6 @@ local SHORT = {
 	"arena.rules.3v3.short",
 	"arena.net.waitingLocal.short",
 	"arena.season.yourTier.short",
-	"tourney.desc.short",
-	"tourney.rewards.champion.short",
 	"bloodmoon.desc.short",
 	"bloodmoon.window.localOnly.short",
 	"leaderboard.week.rewards.short",
