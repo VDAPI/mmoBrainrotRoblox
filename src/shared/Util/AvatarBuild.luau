@@ -14,6 +14,7 @@ local BodyLooks = require("../Data/BodyLooks")
 local CharacterLook = require("../Logic/CharacterLook")
 local ClassKit = require("../Logic/ClassKit")
 local ClassKits = require("../Data/ClassKits")
+local ClothSway = require("../Logic/ClothSway")
 local LayeredLook = require("../Logic/LayeredLook")
 local LayeredLooks = require("../Data/LayeredLooks")
 local ClassLooks = require("../Data/ClassLooks")
@@ -1591,6 +1592,31 @@ local function clearNeck(
 	return if drop > 0 then seat - Vector3.new(0, drop, 0) else seat
 end
 
+-- Studio round 8 (2026-12-09): how far the kit's pieces on a leg reach round it (a robe's tube), as the leg's attributes
+-- ClothSway.REACH_TOP / REACH_BOTTOM (Vector2: across, front to back) at its top and bottom end (ClassKit.legReach),
+-- so the hanging panels ride out over the tube instead of through it (Controllers/ClothController). Cleared with the
+-- look (clearProcedural).
+local function raiseReach(to: BasePart, name: string, reach: ClassKit.Reach?)
+	if not reach then
+		return
+	end
+	local old = to:GetAttribute(name)
+	local x, z = reach.x, reach.z
+	if typeof(old) == "Vector2" then
+		x, z = math.max(x, old.X), math.max(z, old.Y)
+	end
+	to:SetAttribute(name, Vector2.new(x, z))
+end
+
+local function noteReach(to: BasePart, seat: CFrame, size: Vector3)
+	local half = halfExtent(seat.Rotation, size)
+	local c = seat.Position
+	local top, bottom =
+		ClassKit.legReach({ x = c.X, y = c.Y, z = c.Z, hx = half.X, hy = half.Y, hz = half.Z }, to.Size.Y / 2)
+	raiseReach(to, ClothSway.REACH_TOP, top)
+	raiseReach(to, ClothSway.REACH_BOTTOM, bottom)
+end
+
 -- One mesh of a kit model (`kit` lists it in Data/ClassKitPieces) welded to its part of `ctx.model`: the markers give
 -- the model's frame and scale (whatever the import did), the piece keeps its offset from where its part stood in
 -- Blender and grows with the part. False (the mesh destroyed) when it is not worn: a marker, a mesh without a listed
@@ -1697,6 +1723,9 @@ local function wearKitPiece(
 		CollectionService:AddTag(joint, CLOTH_TAG)
 	else
 		weld(item, to, seat)
+		if string.find(piece.attach, "Leg", 1, true) then
+			noteReach(to, seat, item.Size)
+		end
 	end
 	return true
 end
@@ -1865,6 +1894,10 @@ function AvatarBuild.clearProcedural(model: Model)
 			if typeof(original) == "Color3" then
 				child.Color = original
 				child:SetAttribute(COLOR_ATTRIBUTE, nil)
+			end
+			if child:GetAttribute(ClothSway.REACH_TOP) ~= nil or child:GetAttribute(ClothSway.REACH_BOTTOM) ~= nil then
+				child:SetAttribute(ClothSway.REACH_TOP, nil)
+				child:SetAttribute(ClothSway.REACH_BOTTOM, nil)
 			end
 		end
 	end

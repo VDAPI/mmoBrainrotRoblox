@@ -141,12 +141,19 @@ local function rootOf(part: BasePart): BasePart?
 end
 
 -- The legs and the trunk of a figure in world space: thighs, shins, heels and toes, and the trunk from the neck to the
--- hips (Logic/ClothSway.Limb, before they are put in a panel's frame).
-type WorldLimb = { a: Vector3, b: Vector3, w: number, r: number }
+-- hips (Logic/ClothSway.Limb, before they are put in a panel's frame). Studio round 8 (2026-12-09): a leg is as wide
+-- as the kit pieces round it reach (a robe's tube: the leg's attributes ClothSway.REACH_TOP / REACH_BOTTOM), at its top
+-- (w, r) and its bottom (wb, rb).
+type WorldLimb = { a: Vector3, b: Vector3, w: number, r: number, wb: number?, rb: number? }
 
 local function partOf(model: Instance, name: string): BasePart?
 	local p = model:FindFirstChild(name)
 	return if p and p:IsA("BasePart") then p else nil
+end
+
+local function reachOf(p: BasePart, name: string): Vector2
+	local v = p:GetAttribute(name)
+	return if typeof(v) == "Vector2" then v else Vector2.zero
 end
 
 local function limbsOf(model: Instance): { WorldLimb }
@@ -154,11 +161,15 @@ local function limbsOf(model: Instance): { WorldLimb }
 	local function axis(p: BasePart?)
 		if p then
 			local half = p.Size.Y / 2
+			local top, bottom = reachOf(p, ClothSway.REACH_TOP), reachOf(p, ClothSway.REACH_BOTTOM)
+			local w, r = p.Size.X / 2, p.Size.Z / 2
 			table.insert(out, {
 				a = p.CFrame:PointToWorldSpace(Vector3.new(0, half, 0)),
 				b = p.CFrame:PointToWorldSpace(Vector3.new(0, -half, 0)),
-				w = p.Size.X / 2,
-				r = p.Size.Z / 2,
+				w = math.max(w, top.X),
+				r = math.max(r, top.Y),
+				wb = math.max(w, bottom.X),
+				rb = math.max(r, bottom.Y),
 			})
 		end
 	end
@@ -190,7 +201,18 @@ local function inFrame(part: BasePart, limbs: { WorldLimb }): { ClothSway.Limb }
 	local frame = part.CFrame
 	for _, limb in limbs do
 		local a, b = frame:PointToObjectSpace(limb.a), frame:PointToObjectSpace(limb.b)
-		table.insert(out, { ax = a.X, ay = a.Y, az = a.Z, bx = b.X, by = b.Y, bz = b.Z, w = limb.w, r = limb.r })
+		table.insert(out, {
+			ax = a.X,
+			ay = a.Y,
+			az = a.Z,
+			bx = b.X,
+			by = b.Y,
+			bz = b.Z,
+			w = limb.w,
+			r = limb.r,
+			wb = limb.wb,
+			rb = limb.rb,
+		})
 	end
 	return out
 end

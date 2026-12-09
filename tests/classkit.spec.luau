@@ -188,4 +188,29 @@ describe("class kits", function()
 		local chest = { x = 0, y = 0.4, z = -0.4, hx = 0.9, hy = 0.5, hz = 0.2 }
 		expect(ClassKit.neckDrop(chest, 0.7, 0.8, 1.04, 1)).toBe(0)
 	end)
+
+	it(
+		"Studio round 8 (2026-12-09): a robe's tube widens its leg for the hanging panels, narrower at the top",
+		function()
+			local function near(a: number, b: number): boolean
+				return math.abs(a - b) < 0.02
+			end
+			-- the mage's thigh tube on the right thigh (kit y -0.61..-1.99, centre x 0.545, half size 0.785 at its bottom;
+			-- the thigh 1.2 long, its centre at kit y -1.35): 0.70 round the hip, 0.785 at the knee
+			local tube = { x = 0.045, y = 0.05, z = 0, hx = 0.785, hy = 0.69, hz = 0.785 }
+			local top, bottom = ClassKit.legReach(tube, 0.6)
+			assert(top and bottom, "the tube reaches both ends")
+			expect(near(top.z, 0.69) and near(bottom.z, 0.785)).toBe(true)
+			expect(near(bottom.x, 0.83)).toBe(true)
+			-- a band at the bottom of the shin (the hem) widens only the bottom end
+			local hem = { x = 0, y = -0.75, z = 0, hx = 0.93, hy = 0.05, hz = 0.91 }
+			local hemTop, hemBottom = ClassKit.legReach(hem, 0.6)
+			expect(hemTop == nil and hemBottom ~= nil).toBe(true)
+			-- a knee pad in the middle counts whole at both ends
+			local pad = { x = 0, y = 0, z = -0.1, hx = 0.4, hy = 0.15, hz = 0.5 }
+			local padTop, padBottom = ClassKit.legReach(pad, 0.6)
+			assert(padTop and padBottom, "the pad counts at both ends")
+			expect(near(padTop.z, 0.6) and near(padBottom.z, 0.6)).toBe(true)
+		end
+	)
 end)

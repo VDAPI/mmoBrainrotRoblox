@@ -106,6 +106,29 @@ describe("ClothSway", function()
 		expect(ClothSway.bound("back", TABARD, {})).toBe(Config.Cloth.maxSwing)
 	end)
 
+	it("Studio round 8 (2026-12-09): a front flap rides out over a robe's tube, not through it", function()
+		local function robe(limbs: { ClothSway.Limb }): { ClothSway.Limb }
+			local out = {}
+			for i, limb in limbs do
+				local tube = table.clone(limb)
+				-- thigh: 0.69 round the hip to 0.785 at the knee; shin: 0.81 to 0.91
+				tube.w, tube.r = if i % 2 == 1 then 0.75 else 0.81, if i % 2 == 1 then 0.69 else 0.81
+				tube.wb, tube.rb = if i % 2 == 1 then 0.83 else 0.91, if i % 2 == 1 then 0.785 else 0.91
+				out[i] = tube
+			end
+			return out
+		end
+		-- the warlock's tabard (face 0.85 in front of the hips' axis, 2.07 long) over the mage's robe
+		local tabard = { y = 0, z = -0.89, hem = 2.07, inner = 0.04, x0 = -0.46, x1 = 0.46 }
+		local still = ClothSway.bound("front", tabard, both(robe(leg(-0.5, 0)), robe(leg(0.5, 0))))
+		expect(still < 0.03).toBe(true) -- standing it hangs as modelled
+		local bare = ClothSway.bound("front", tabard, both(leg(-0.5, -24, 38), leg(0.5, 32, 8)))
+		local robed = ClothSway.bound("front", tabard, both(robe(leg(-0.5, -24, 38)), robe(leg(0.5, 32, 8))))
+		-- a walking stride: the bare thigh would let the tabard hang 0.28 inside the tube; the tube pushes it out
+		expect(robed > bare + 0.15).toBe(true)
+		expect(robed <= Config.Cloth.maxSwing).toBe(true)
+	end)
+
 	it("every swinging piece is a kit piece with a known side", function()
 		for name, sway in ClassKits.SWAY do
 			local found = false

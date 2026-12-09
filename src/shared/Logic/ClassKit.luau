@@ -82,6 +82,32 @@ function ClassKit.neckDrop(box: Box, restTop: number, neckRest: number, partHalf
 	return math.max(0, box.y + box.hy - wanted)
 end
 
+-- Studio round 8 (2026-12-09, a stride in the warlock's and the cleric's robes): the robe's tubes round the legs reach
+-- 0.7-0.95 studs from a leg's axis, the bare leg 0.5, so a tabard or a stole kept off the bare leg (Logic/ClothSway)
+-- still vanished into the forward leg's tube. Every kit piece on a leg widens that leg for the hanging panels: how far
+-- it reaches across (x) and front to back (z) from the leg's axis at the leg's top and bottom end. `box` is the piece on
+-- its leg (the leg's frame), `partHalf` the leg's half length. A tall piece is taken as a cone widening downwards by
+-- LEG_TAPER studs per stud (a robe's tube: 0.06-0.12 in the kits), its box being its bottom; a piece reaches an end of
+-- the leg it comes within LEG_END of, and one in the middle of the leg counts whole at both ends. Nil = not at that end.
+ClassKit.LEG_TAPER = 0.08
+ClassKit.LEG_END = 0.3
+
+export type Reach = { x: number, z: number }
+
+function ClassKit.legReach(box: Box, partHalf: number): (Reach?, Reach?)
+	local w, r = math.abs(box.x) + box.hx, math.abs(box.z) + box.hz
+	local y0, y1 = box.y - box.hy, box.y + box.hy
+	local function at(y: number): Reach
+		local narrower = ClassKit.LEG_TAPER * (math.clamp(y, y0, y1) - y0)
+		return { x = math.max(0, w - narrower), z = math.max(0, r - narrower) }
+	end
+	local nearTop = y1 >= partHalf - ClassKit.LEG_END
+	local nearBottom = y0 <= -partHalf + ClassKit.LEG_END
+	local top: Reach? = if nearTop then at(partHalf) elseif not nearBottom then { x = w, z = r } else nil
+	local bottom: Reach? = if nearBottom then at(-partHalf) elseif not nearTop then { x = w, z = r } else nil
+	return top, bottom
+end
+
 -- The listed piece of a mesh name ("w_cuirass", "w_cuirass.003" after an import), or nil.
 function ClassKit.piece(kit: string, name: string): ClassKitPieces.Piece?
 	local pieces = ClassKitPieces[kit]

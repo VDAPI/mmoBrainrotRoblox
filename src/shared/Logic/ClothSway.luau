@@ -38,7 +38,7 @@ end
 -- Owner 2026-12-08 ("stroje się bugują"): a rigid tabard, skirt or cape must not let the legs through when they swing.
 -- A panel hangs `hem` studs below its hinge (y, z) in the frame of the part it hangs on (+Y up, -Z forward), its face
 -- towards the body `inner` studs (z) from the hinge, across x0..x1. A limb is a segment a -> b along its axis, `w` half
--- its width (x) and `r` half its depth (z).
+-- its width (x) and `r` half its depth (z) at a, `wb` and `rb` at b (a robe's tube widening down the leg; nil = as at a).
 export type Panel = { y: number, z: number, hem: number, inner: number, x0: number, x1: number }
 export type Limb = {
 	ax: number,
@@ -49,9 +49,17 @@ export type Limb = {
 	bz: number,
 	w: number,
 	r: number,
+	wb: number?,
+	rb: number?,
 }
 
 local SAMPLES = 6
+
+-- Studio round 8 (2026-12-09): attributes of a leg (Vector2: half width across, half depth front to back) when kit
+-- pieces round it reach further than the leg itself, at its top and bottom end (Util/AvatarBuild, Logic/ClassKit.legReach):
+-- a limb's w, r and wb, rb (Controllers/ClothController).
+ClothSway.REACH_TOP = "ClothReachTop"
+ClothSway.REACH_BOTTOM = "ClothReachBottom"
 
 -- The pitch limit that keeps the panel off every limb (Config.Cloth.margin): a front panel needs pitch >= the bound
 -- (it swings forward, out of the way of a thigh coming up), a back panel pitch <= the bound (a cape stops at the
@@ -76,7 +84,9 @@ function ClothSway.bound(side: string, panel: Panel, limbs: { Limb }): number
 			local t = if math.abs(span) > 1e-6 then (y - ay) / span else 0
 			local x = limb.ax + (limb.bx - limb.ax) * t
 			local z = limb.az + (limb.bz - limb.az) * t
-			if x + limb.w < panel.x0 - C.margin or x - limb.w > panel.x1 + C.margin then
+			local w = limb.w + ((limb.wb or limb.w) - limb.w) * t
+			local r = limb.r + ((limb.rb or limb.r) - limb.r) * t
+			if x + w < panel.x0 - C.margin or x - w > panel.x1 + C.margin then
 				continue
 			end
 			local dy = panel.y - y
@@ -85,11 +95,11 @@ function ClothSway.bound(side: string, panel: Panel, limbs: { Limb }): number
 			end
 			if front then
 				-- the face must stay in front of the limb's front: face - dy * tan(pitch) <= z - r - margin
-				local need = math.atan2(face - (z - limb.r) + C.margin, dy)
+				local need = math.atan2(face - (z - r) + C.margin, dy)
 				limit = math.max(limit, need)
 			else
 				-- behind the limb's back: face + dy * tan(-pitch) >= z + r + margin
-				local need = -math.atan2((z + limb.r) + C.margin - face, dy)
+				local need = -math.atan2((z + r) + C.margin - face, dy)
 				limit = math.min(limit, need)
 			end
 		end
