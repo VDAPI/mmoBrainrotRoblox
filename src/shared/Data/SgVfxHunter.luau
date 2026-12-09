@@ -25,8 +25,8 @@ local list: { [string]: Spec } = {
 	sghAimedSplinters = spec("trail", "impact", c(3, 0, 0, 0)), -- wood splinters, leaves, a dust puff
 	-- Double Shot
 	sghTwinRelease = spec("body", "release", c(1, 0, 0, 0)), -- a thin quick streak per shot
-	sghTwinHit = spec("core", "impact", c(3, 0, 0, 0)), -- a small star, one side then the other
-	sghTwinChips = spec("trail", "impact", c(2, 0, 0, 0)), -- splinters and a feather of the fletching
+	sghTwinHit = spec("core", "impact", c(4, 0, 0, 1)), -- a small star, one side then the other, streaks running on through, a ring facing the bow
+	sghTwinChips = spec("trail", "impact", c(3, 0, 0, 0)), -- splinters, a little dust and a feather of the fletching
 	-- Disengage
 	sghLeapKick = spec("core", "impact", c(4, 0, 0, 0)), -- leaves and dust bursting where the leap starts
 	sghLeapArc = spec("body", "impact", c(1, 0, 0, 0)), -- wind and leaf ribbons along the backflip
@@ -37,7 +37,7 @@ local list: { [string]: Spec } = {
 	sghRainShower = spec("trail", "impact", c(6, 0, 0, 1)), -- dust and leaves thrown up every wave, a dusty ring
 	-- Venom Arrow
 	sghVenomRelease = spec("body", "release", c(1, 0, 0, 0)), -- a green streak dripping venom
-	sghVenomPop = spec("core", "impact", c(4, 0, 1, 0)), -- a small green pop of bubbles
+	sghVenomPop = spec("core", "impact", c(5, 0, 1, 1)), -- a small green pop of bubbles, venom drops arcing to the ground, a toxic swirl under the enemy
 	sghVenomBubbles = spec("trail", "impact", c(2, 0, 0, 0)), -- bubbles rising from the struck, green mist
 	-- Volley
 	sghVolleyBurst = spec("core", "impact", c(3, 0, 1, 0)), -- a burst of wind at the bow

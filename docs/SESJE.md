@@ -16191,3 +16191,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   Wir Ostrzy w niebieskiej stali z iskrami z ostrza, Krok Wiatru szersze zielone smugi (pierwsza od razu), Strumień
   Arkanów szerszy z ciemnofioletowym trzonem; `UiCall "skill <id> [small]"` (`UiDevController`): podgląd z okna
   umiejętności dowolnej umiejętności w osobnym panelu, do przeglądu w Studio.
+- Przegląd wszystkich 335 kawałków w Lune na makiecie silnika (skrypt poza repo): bez błędów i pustych kawałków;
+  cięcia Wojownika (`swing`) i dolne ramię celownika Namierzenia nie chowają się pod ziemią; najuboższe trafienia
+  bogatsze: Podwójny Strzał (smugi przelatujące przez cel, pierścień w stronę łuku), Zatruta Strzała (krople jadu
+  spadające na ziemię, wir trucizny pod celem), Oczyszczenie (słup czystego światła i wznoszące się drobiny).

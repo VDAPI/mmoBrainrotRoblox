@@ -38,6 +38,7 @@ local DUST = Color3.fromHex("#A8916C")
 local IRON = Color3.fromHex("#9A938A")
 local GOLD = Color3.fromHex("#FFC24A")
 local VENOM = Color3.fromHex("#9BFF4A")
+local POISON_DARK = Color3.fromHex("#2F5A12") -- the deep green of a toxic swirl on the ground
 local ROPE = Color3.fromHex("#C9B288")
 
 local pieces: { [string]: Piece } = {}
@@ -370,6 +371,29 @@ pieces.sghTwinHit = function(ctx: Ctx)
 		simple = ctx.simple,
 	})
 	SgKit.sparks(spot, WIND, 8, 18, { dir = blowDir(ctx), spread = 45, simple = ctx.simple })
+	-- (2026-12-09, the thinnest hit of all by count: each arrow's speed runs on through the body in thin streaks, and a
+	-- small ring snaps open facing the bow, on the side of its arrow)
+	SgKit.spray(spot, "spark", WHITE:Lerp(WIND, 0.4), 10, {
+		dir = blowDir(ctx),
+		spread = 10,
+		speed = { 34, 52 },
+		life = { 0.08, 0.14 },
+		size = { 0.22, 0 },
+		parallel = true,
+		squash = -1.2,
+		simple = ctx.simple,
+	})
+	if not ctx.simple then
+		local facing = -blowDir(ctx)
+		SgKit.disc(spot, "ring", 1.5, WHITE:Lerp(ctx.color, 0.3), {
+			seconds = 0.2,
+			from = 0.25,
+			grow = 0.6,
+			alpha = 0.1,
+			onGround = false,
+			tilt = CFrame.lookAt(Vector3.zero, facing) * CFrame.Angles(-math.pi / 2, 0, 0),
+		})
+	end
 end
 
 pieces.sghTwinChips = function(ctx: Ctx)
@@ -377,7 +401,8 @@ pieces.sghTwinChips = function(ctx: Ctx)
 	if not at then
 		return
 	end
-	splinters(at, -blowDir(ctx) + UP * 0.8, 6, ctx.simple)
+	splinters(at, -blowDir(ctx) + UP * 0.8, 9, ctx.simple)
+	puff(at, DUST, 3, 0.9, { simple = ctx.simple })
 	SgKit.spray(at, "feather", FEATHER, 2, {
 		speed = { 2, 4 },
 		life = { 0.9, 1.3 },
@@ -617,6 +642,32 @@ pieces.sghVenomPop = function(ctx: Ctx)
 		drag = 3,
 		simple = ctx.simple,
 	})
+	-- (2026-12-09, one of the thinnest hits: the venom splashes off the body in arcing green drops that fall to the
+	-- ground, where a small toxic swirl spreads and turns under the poisoned enemy)
+	SgKit.spray(at, "poisonBubble", VENOM, 16, {
+		dir = UP,
+		spread = 70,
+		speed = { 8, 15 },
+		life = { 0.5, 0.75 },
+		size = { 0.32, 0.12 },
+		accel = Vector3.new(0, -45, 0),
+		drag = 1,
+		simple = ctx.simple,
+	})
+	if not ctx.simple then
+		local target = ctx.target
+		local fixed = at
+		SgKit.disc(at, "swirl", 1.8, ctx.color:Lerp(POISON_DARK, 0.35), {
+			seconds = 1.4,
+			from = 0.3,
+			grow = 0.35,
+			alpha = 0.3,
+			spin = 2.5,
+			follow = function(): Vector3?
+				return if target and target.Parent then SgKit.centre(target) else fixed
+			end,
+		})
+	end
 	light(ctx, at, ctx.color, 8, 2, 0.15)
 end
 
@@ -883,6 +934,7 @@ pieces.sghBeadCross = function(ctx: Ctx)
 	local look = blowDir(ctx)
 	local side = look:Cross(UP)
 	local arms = { UP, -UP, side, -side }
+	local floorY = SgKit.ground(SgKit.centre(target)).Y + 0.3
 	local n = if ctx.simple then 2 else 4
 	for i = 1, n do
 		local arm = arms[i]
@@ -899,6 +951,11 @@ pieces.sghBeadCross = function(ctx: Ctx)
 				local c = SgKit.centre(target)
 				local outer = 5 - 2.5 * k
 				local inner = 2.4 - 1.5 * k
+				if arm.Y < -0.5 then
+					-- (2026-12-09: the lower arm started two studs under the ground: it closes from just above it)
+					local room = math.max(inner + 0.3, c.Y - floorY)
+					outer = math.min(outer, room)
+				end
 				return c + arm * outer, c + arm * inner
 			end,
 		})

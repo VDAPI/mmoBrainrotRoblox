@@ -1377,6 +1377,44 @@ pieces.sgcPurify = function(ctx: Ctx)
 			emission = 0,
 		})
 	end
+	-- (2026-12-09, one of the thinnest looks: once the darkness is thrown out, a soft column of pure light settles on
+	-- the cleansed body and white motes rise out of it)
+	local target = ctx.target
+	local function body(): CFrame?
+		if target and not target.Parent then
+			return nil
+		end
+		local c = if target then SgKit.centre(target) else at
+		return CFrame.new(c)
+	end
+	SgKit.after(0.1, function()
+		local frame = body()
+		if not frame then
+			return
+		end
+		local c = frame.Position
+		local g = SgKit.ground(c)
+		SgKit.beam(c + UP * 6, g, "beamHoly", PALE, {
+			width = 2.2,
+			width1 = 1.4,
+			seconds = 0.65,
+			hold = 0.35,
+			alpha = 0.35,
+			speed = -2,
+			ends = 0.2,
+		})
+		SgKit.stream(body, "star", WHITE:Lerp(PALE, 0.4), 22, 0.6, {
+			area = Vector3.new(2, 3, 2),
+			speed = { 1.5, 3.5 },
+			dir = UP,
+			spread = 15,
+			life = { 0.5, 0.8 },
+			size = { 0.4, 0 },
+			rot = { 0, 360 },
+			rotSpeed = { -120, 120 },
+			simple = ctx.simple,
+		})
+	end)
 end
 
 -- Brand of Light: embers gather on the weapon, then a burning glyph of light is seared onto the enemy and pours

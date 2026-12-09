@@ -220,9 +220,13 @@ end
 local function swing(frame: CFrame, radius: number, from: number, to: number, tilt: number): Path
 	local base = CFrame.new(frame.Position, frame.Position + flatUnit(frame.LookVector, Vector3.new(0, 0, -1)))
 		* CFrame.Angles(0, 0, math.rad(tilt))
+	-- (2026-12-09: a steep slash's low end dipped two studs into the ground, where its trail is hidden: the arc
+	-- skims the ground there instead)
+	local floor = SgKit.ground(frame.Position).Y + 0.35
 	return function(u: number): Vector3?
 		local a = math.rad(from + (to - from) * u)
-		return (base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -radius)).Position
+		local p = (base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -radius)).Position
+		return if p.Y < floor then Vector3.new(p.X, floor, p.Z) else p
 	end
 end
 
