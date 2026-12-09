@@ -113,10 +113,9 @@ local list: { [string]: Texture } = {
 	-- 2026-12-09 (Studio round 13: Titan's Wrath's crossed swords turning on the ground read as "a four-armed cross
 	-- with flared ends"; owner's rule the same night: no real religious symbols, so the Cleric's flared cross and the
 	-- Mage's hexagram went too) the three runes are redrawn (a shield with three swords, a sun, a triangle with its
-	-- circle); until the owner uploads them (docs/ANIMACJE.md, "Tekstury efektów") the neutral magic circle stands in.
+	-- circle), uploaded by the owner the same day.
 	runeWarrior = t({
-		id = "",
-		stand = "magicCircle",
+		id = "rbxassetid://120390824594851",
 		file = "rune_warrior.png",
 		w = 512,
 		h = 512,
@@ -132,8 +131,7 @@ local list: { [string]: Texture } = {
 		emission = 1,
 	}),
 	runeMage = t({
-		id = "",
-		stand = "magicCircle",
+		id = "rbxassetid://125556441972460",
 		file = "rune_mage.png",
 		w = 512,
 		h = 512,
@@ -141,8 +139,7 @@ local list: { [string]: Texture } = {
 		emission = 1,
 	}),
 	runeCleric = t({
-		id = "",
-		stand = "magicCircle",
+		id = "rbxassetid://110889815536437",
 		file = "rune_cleric.png",
 		w = 512,
 		h = 512,

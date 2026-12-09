@@ -60,20 +60,15 @@
   Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
   przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
   dalej z `Library`. Runy Wojownika, Maga i Kapłana przerysowane bez symboli religijnych (`art/vfx/rune_warrior.png`,
-  `rune_mage.png`, `rune_cleric.png`) czekają na wgranie (`docs/ANIMACJE.md`, „Tekstury efektów”) i wpisanie ID w
-  `Data/VfxTextures`; do tego czasu rysuje się za nie `magicCircle`.
-- **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `art/loot/loot_pouch.glb` i `loot_chest.glb` czekają na
-  Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.Loot`); do tego czasu sakiewka i skrzynia z części
-  (`Logic/LootShapes`). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
+  `rune_mage.png`, `rune_cleric.png`) wgrane 2026-12-09 (ID w `Data/VfxTextures`); nieobejrzane w Play.
+- **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `loot_pouch` i `loot_chest` zaimportowane do `Assets.Loot`
+  (2026-12-09, razem z nowym `ClassLooks.kit_parts` i `FaceLooks.face_kit` z fryzurami). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
   Boru, Pustkowi i Szczytów (obejrzane w Studio Play: Łąki i Szczyty, okno M i minimapa, pierwszy obraz po ~9 s);
   niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki (2026-12-09) kładzie tę samą rzeźbę pod mapy
   krain (`<mapa>-relief.webp`, `npm run data`).
 - **Kreator wyglądu: modele twarzy z Blendera (2026-12-08):** kod gotowy (`Data/FaceKit`, `AvatarBuild.kitFace`),
-  `art/face/face_kit.glb` czeka na Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.FaceLooks.face_kit`); do tego
-  czasu brody i ozdoby rysują się po staremu z części. W miejscu jest starszy import bez fryzur (sprawdzone 2026-12-09),
-  więc postacie noszą fryzury Robloxa, a start serwera daje dwa niegroźne ostrzeżenia „Request asset was not found”
-  (tekstury `hair_short` i `hair_fringe`); po imporcie serwer ich nie wczytuje. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt
+  `art/face/face_kit.glb` z fryzurami zaimportowany 2026-12-09 do `Assets.FaceLooks.face_kit`; nieobejrzany w Play. 15 obrazków `art/face` wgranych (brwi, malunki). Kształt
   głowy zmierzony w Studio (walec z zaokrągleniem ok. 0,3, jak w `headgeo.py`). Do ustawienia w Studio
   `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy, `brows = false` dla twarzy z własnymi brwiami). Typ ciała
   na figurze blokowej i podglądy kształtu nieobejrzane.
