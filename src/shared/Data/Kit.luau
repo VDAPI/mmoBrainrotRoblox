@@ -18,7 +18,7 @@
 --     tint:   colour of the leaves (SurfaceAppearance.Color of the model's "Canopy" / "Leaves" parts; the packs' leaf
 --             textures are colourless), so one model serves several regions.
 -- Looks only, no gameplay: the collision of a replaced prop is its old shell pieces inside the model's box, a whole
--- house's is its model (Kit.MODEL_COLLISION, Logic/KitCollision).
+-- building's is its model (Kit.KEEP_PIECES, Logic/KitCollision).
 
 export type Variant = {
 	model: string,
@@ -127,9 +127,22 @@ local ROCKS = {
 -- screenshots).
 -- 2026-12-08: a bridge model's deck top over its foot (the piles / the abutments under it), as built
 -- (tools/kit/build_props.py)
--- 2026-12-09: slot keys (prefixes) whose kit model collides by itself, its hidden shell pieces not built
--- (Logic/KitCollision): a whole house's model differs from the generator's house (one model for every floor count).
-Kit.MODEL_COLLISION = table.freeze({ "house:" }) :: { string }
+-- 2026-12-09: a server-placed kit model collides by itself, its hidden shell pieces not built (Logic/KitCollision): a
+-- whole house's model differs from the generator's house (one model for every floor count), the Blender post mill
+-- stands on a stone mound where the generator's mill was an open trestle (walked through). These slot key prefixes
+-- keep the generator's hidden pieces instead (inside the model's box): a tree's crown must not hold a player, a town
+-- wall's and a bridge's walkway is the generator's.
+-- Walk-through landmarks (a gate, a ribcage, a frozen fall) keep theirs too, so their openings stay open.
+Kit.KEEP_PIECES = table.freeze({
+	"tree:",
+	"under:",
+	"wall:",
+	"prop:woodBridge",
+	"prop:stoneBridge",
+	"landmark:meadowsGate",
+	"landmark:ribcage",
+	"landmark:frozenFalls",
+}) :: { string }
 
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
 

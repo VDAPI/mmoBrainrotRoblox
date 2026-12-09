@@ -6529,3 +6529,6 @@
 - Fryzur nie sprzedajemy (hair_mane, hair_warrior za darmo). U Cyrulika zmiana samych włosów / koloru / brwi / brody nic nie kosztuje i nie zużywa darmowej zmiany (CharacterLook.hairOnly). Płatne brody zostają jako odblokowanie.
 - Każdy zwierzak daje 2 małe bonusy (Data/PetBonuses, źródło statystyk "pet"): złoto/łup/EXP 1–3 %, szybkość 2 %, kryt 0,5 %, odporność 3 %, mikstury −3–4 %. Nigdy obrażenia ani obrona decydująca o walce.
 - Lista garderoby = półka kart jak u handlarzy (VendorShop): grupy Twoje / Oferta tygodnia / Do kupienia / Do zdobycia, pasek wybranej karty z przyciskami.
+- 2026-12-09 (właściciel: „mogę wejść do środka budynku”, wiatrak w Kruczym Polu): każdy model kitu stawiany przez
+  serwer koliduje sam (nie tylko domy), poza `Data/Kit.KEEP_PIECES` (drzewa, podszyt, mury, mosty, brama Łąk, żebra,
+  zamarznięty wodospad) i modelami z kolizją Box/Hull (`KitAssets.solidOk`); te mają ukryte kawałki w obrysie modelu.

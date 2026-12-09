@@ -216,6 +216,31 @@ function KitAssets.resolver(mapId: string): Resolver?
 	end
 end
 
+-- 2026-12-09 (Logic/KitCollision): can the model collide by itself? Not with a Box or Hull collision on any mesh part
+-- (the pack trees, the colossus, the elder tree: a box round them would hold a player in the air).
+local solid: { [Model]: boolean } = {}
+function KitAssets.solidOk(template: Model): boolean
+	local cached = solid[template]
+	if cached ~= nil then
+		return cached
+	end
+	local ok = true
+	for _, d in template:GetDescendants() do
+		if
+			d:IsA("MeshPart")
+			and (
+				d.CollisionFidelity == Enum.CollisionFidelity.Box
+				or d.CollisionFidelity == Enum.CollisionFidelity.Hull
+			)
+		then
+			ok = false
+			break
+		end
+	end
+	solid[template] = ok
+	return ok
+end
+
 -- W12: the prepared model `name` of the kit (pivot at its bottom centre) and its height, or nil when the place has none
 -- (one warning); for horizons and other placements outside the Blueprint slots.
 function KitAssets.model(name: string): (Model?, number)

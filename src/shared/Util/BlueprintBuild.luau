@@ -180,7 +180,10 @@ function BlueprintBuild.build(
 			local placement = kit(slot, base)
 			if placement then
 				placed[i] = placement
-				solidModel[i] = KitCollision.modelCollides(slot.key)
+				-- only on the server's level (a client-placed model's collision would be the local player's alone)
+				solidModel[i] = slot.lod == "shell"
+					and KitCollision.modelCollides(slot.key)
+					and KitAssets.solidOk(placement.template)
 			end
 		end
 	end

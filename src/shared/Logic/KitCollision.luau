@@ -4,10 +4,12 @@
 -- invisible collision. A city house's model is fitted to the lot's depth and shares one model across floor counts,
 -- so the generator's 3-floor house (its roof, walls, chimney) stood invisible over a lower model: players walked and
 -- stood in the air above the roofs.
---   * "model" slots (Data/Kit.MODEL_COLLISION: whole houses): the model's own parts collide, the hidden pieces are
---     not built (the model is the only thing a player can stand on).
---   * every other slot keeps its hidden shell pieces (a tree's trunk, not its crown; a wall's walkway), but only those
---     inside the placed model's box: a hidden piece over the model's top or beside it loses its collision.
+--   * a slot placed on the server's shell level collides through its model's own parts, the hidden pieces are not
+--     built (the model is the only thing a player can stand on) ...
+--   * ... except the keys of Data/Kit.KEEP_PIECES (trees, undergrowth, town walls, bridges) and models with a Box or
+--     Hull collision (Util/KitAssets.solidOk: a box round a colossus would be an invisible block): those keep their
+--     hidden shell pieces, but only those inside the placed model's box (a hidden piece over the model's top or
+--     beside it loses its collision).
 -- Pure (no Roblox API): boxes are axis-aligned world boxes { min = {x, y, z}, max = {x, y, z} }.
 
 local Kit = require("../Data/Kit")
@@ -23,12 +25,12 @@ KitCollision.TOP_SLACK = 0.5
 
 -- Does the slot `key` collide through its kit model (true) or through its hidden shell pieces (false)?
 function KitCollision.modelCollides(key: string): boolean
-	for _, prefix in Kit.MODEL_COLLISION do
+	for _, prefix in Kit.KEEP_PIECES do
 		if string.sub(key, 1, #prefix) == prefix then
-			return true
+			return false
 		end
 	end
-	return false
+	return true
 end
 
 -- Does a hidden shell piece with the world box `piece` keep its collision under a placed model with the world box

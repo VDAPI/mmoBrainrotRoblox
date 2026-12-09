@@ -17,20 +17,36 @@ local function box(x0: number, y0: number, z0: number, x1: number, y1: number, z
 end
 
 describe("KitCollision", function()
-	it("makes every whole-house model collide by itself (one model serves several floor counts)", function()
-		local houses = 0
-		for key in Kit.slots do
-			if string.sub(key, 1, 6) == "house:" then
-				houses += 1
-				expect(`{key} {KitCollision.modelCollides(key)}`).toBe(`{key} true`)
+	it(
+		"makes buildings and props collide through their model, trees, walls and bridges through their pieces",
+		function()
+			local houses = 0
+			for key in Kit.slots do
+				if string.sub(key, 1, 6) == "house:" then
+					houses += 1
+					expect(`{key} {KitCollision.modelCollides(key)}`).toBe(`{key} true`)
+				end
+			end
+			expect(houses > 0).toBe(true)
+			-- owner 2026-12-09: walked into the Blender post mill (the generator's mill was an open trestle)
+			expect(KitCollision.modelCollides("prop:postMill")).toBe(true)
+			expect(KitCollision.modelCollides("landmark:mageTower")).toBe(true)
+			expect(KitCollision.modelCollides("rock")).toBe(true)
+			-- a crown must not hold a player; walkways and openings are the generator's
+			expect(KitCollision.modelCollides("tree:oak")).toBe(false)
+			expect(KitCollision.modelCollides("under:bush")).toBe(false)
+			expect(KitCollision.modelCollides("wall:segment")).toBe(false)
+			expect(KitCollision.modelCollides("prop:woodBridge")).toBe(false)
+			expect(KitCollision.modelCollides("landmark:meadowsGate")).toBe(false)
+			for _, prefix in Kit.KEEP_PIECES do
+				local found = false
+				for key in Kit.slots do
+					found = found or string.sub(key, 1, #prefix) == prefix
+				end
+				expect(`{prefix} {found}`).toBe(`{prefix} true`)
 			end
 		end
-		expect(houses > 0).toBe(true)
-		-- trees keep their trunk pieces (a crown must not hold a player), walls their walkway
-		expect(KitCollision.modelCollides("tree:oak")).toBe(false)
-		expect(KitCollision.modelCollides("wall:segment")).toBe(false)
-		expect(KitCollision.modelCollides("rock")).toBe(false)
-	end)
+	)
 
 	it("drops hidden pieces over the model's top or beside it, keeps those inside", function()
 		local model = box(-5, 0, -5, 5, 12, 5)
@@ -61,6 +77,7 @@ describe("KitCollision", function()
 		local build = fs.readFile("src/shared/Util/BlueprintBuild.luau")
 		expect(string.find(build, "BlueprintBuild.fitCollision(placedModel", 1, true) ~= nil).toBe(true)
 		expect(string.find(build, "KitCollision.keepPiece", 1, true) ~= nil).toBe(true)
+		expect(string.find(build, "KitAssets.solidOk(placement.template)", 1, true) ~= nil).toBe(true)
 		local world = fs.readFile("src/server/World/WorldBuilder.luau")
 		expect(string.find(world, "WorldBuilder.auditInvisible(root)", 1, true) ~= nil).toBe(true)
 		expect(string.find(world, "stashWorkFolders()", 1, true) ~= nil).toBe(true)
