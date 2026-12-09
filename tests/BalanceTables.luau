@@ -2620,7 +2620,23 @@ BalanceTables.FIXTURE_TOLERANCE = 0.005
 export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
-BalanceTables.ALLOWED_1_20_DIFFS = {} :: { [string]: AllowedDiff }
+BalanceTables.ALLOWED_1_20_DIFFS = {
+	["Elita II: przedmioty na zabicie|unique|na zabicie (do klasy)"] = {
+		before = 0.57375,
+		after = 1.08375,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	},
+	["Elita II: przedmioty na zabicie|heroic|na zabicie (do klasy)"] = {
+		before = 0.6375,
+		after = 0.17,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	},
+	["Elita II: przedmioty na zabicie|legendary|na zabicie (do klasy)"] = {
+		before = 0.06375,
+		after = 0.02125,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	},
+} :: { [string]: AllowedDiff }
 
 -- The fixture file ({ meta, values }) or nil.
 function BalanceTables.readFixture(): any?

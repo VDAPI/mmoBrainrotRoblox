@@ -6458,3 +6458,6 @@
   tylko inne linie). Alt / „Więcej ›” to widok `more`: te same linie i w miejscu tylko to, czego brakuje (zakres i
   jakość linii, skład DPS, działanie cechy i efektów, poziom przedmiotu, opis). Bez paneli szczegółów; bez podpowiedzi
   Alt, gdy nie ma nic więcej (mikstury, plecaki, błogosławieństwa, narzędzia).
+- 2026-12-09 (właściciel: „e2 zmień heroik na jakieś 20%, legenda 2.5%”): Elita II daje na zabicie ~20% Heroika i
+  ~2,5% Legendy (było ~75% / ~7,5%). Wagi `Rarities.dropWeights.elite2` Unikat 255 / Heroik 40 / Legenda 5 przy 1–2
+  przedmiotach; zwolniona część idzie w Unikaty. Liczba przedmiotów, sloty i materiały bez zmian.

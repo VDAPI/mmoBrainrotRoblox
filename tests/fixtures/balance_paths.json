@@ -25,7 +25,7 @@
     "Paths/Mage": "87838630",
     "Paths/Warrior": "6eafa17c",
     "Paths/init": "109dd366",
-    "Rarities": "a5240c4f",
+    "Rarities": "6e5bfeef",
     "SkillCurves": "10181530",
     "SkillMotions": "28aa5fde",
     "Skills/Cleric": "aced5fda",
@@ -36,8 +36,8 @@
     "Stats": "c7f27c8b"
   },
   "meta": {
-    "note": "2026-12-09 UI sweep: only the data hash moved (glyphs and other threads' data), 0 values moved",
-    "session": "UI-2026-12-09",
+    "note": "S86: mechaniki klas i cele ścieżek w modelu umiejętności (tests/BalanceTables.tablesPaths)",
+    "session": "S86",
     "tolerance": 0.005
   },
   "values": {

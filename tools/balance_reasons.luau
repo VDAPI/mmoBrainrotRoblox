@@ -371,6 +371,12 @@ return {
 				why = "FIX 2026-10-15 (owner): 12 -> 4, Elite II is for drops, not levelling (HP x10)",
 			},
 		},
+		["Rarities:dropWeights.elite2*"] = {
+			{
+				session = "2026-12-09",
+				why = "owner: Elite II per kill Heroic ~20 %, Legendary ~2.5 % (was 75 % / 7.5 %); Unique takes the rest",
+			},
+		},
 		["Rarities:twoHandedBonusMul"] = {
 			{
 				session = "S87",

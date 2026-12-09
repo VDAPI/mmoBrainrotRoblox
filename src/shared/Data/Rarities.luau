@@ -250,7 +250,9 @@ local DROP_WEIGHTS: { [string]: { [number]: number } } = {
 	-- Heroic about every 1-2 h of cave Elites (was 15: ~2.5 per hour).
 	normal = { [COMMON] = 70, [UNIQUE] = 30 },
 	elite = { [COMMON] = 45, [UNIQUE] = 49, [HEROIC] = 6 },
-	elite2 = { [UNIQUE] = 45, [HEROIC] = 50, [LEGENDARY] = 5 },
+	-- Owner 2026-12-09: per kill (1-2 items, 1.5 on average) a Heroic ~20 % and a Legendary ~2.5 % (was 75 % / 7.5 %:
+	-- weights 45 / 50 / 5); the freed share goes to Unique.
+	elite2 = { [UNIQUE] = 255, [HEROIC] = 40, [LEGENDARY] = 5 },
 	boss = { [UNIQUE] = 35, [HEROIC] = 65 },
 }
 

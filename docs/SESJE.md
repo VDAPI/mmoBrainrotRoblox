@@ -16424,3 +16424,8 @@ Zgłoszenia właściciela z gry na żywo (wątek „Przebuduj wygląd i układ c
 - **Testy:** `glyphs.spec` (nowy), `tooltip.spec`, `itemcompare.spec`, `uiframe.spec`, `gearlayout.spec`,
   `hudbar.spec`, `worldlayout.spec`, `socialshort.spec`; fixture ścieżek balansu odświeżony (tylko skrót danych, 0
   wartości), dane wiki po zmianie znaków.
+
+## 2026-12-09: droprate Elity II
+- **Elita II:** `Data/Rarities` wagi elite2 45/50/5 → 255/40/5 (Heroik ~20%, Legenda ~2,5% na zabicie);
+  `tools/balance_reasons` (wpis), `tests/BalanceTables.ALLOWED_1_20_DIFFS` (3 wiersze „Elita II: przedmioty na
+  zabicie”), fixture ścieżek, dane wiki (`npm run data`).
