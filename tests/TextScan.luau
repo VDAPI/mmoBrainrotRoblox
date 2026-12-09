@@ -380,6 +380,7 @@ TextScan.OWNERS = table.freeze({
 			"CostBadge",
 			"CurrencyIcon",
 			"PathBadge",
+			"VendorShop",
 		}),
 		expandOwners("src/client/UI/", {
 			"SkillInfo",

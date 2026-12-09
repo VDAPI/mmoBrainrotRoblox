@@ -233,6 +233,10 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
 
 - Quest ma jeden wygląd: `Components/QuestCard` (znacznik kategorii i tytuł, jedna linia „co teraz”, cele z
   licznikami, rząd nagród, „⌖ Mapa”, zwinięta „Opowieść ▸”) w dzienniku, rozmowie z NPC i na tablicy.
+- Sklep NPC ma jeden wygląd (właściciel 2026-12-09): `Components/VendorShop`: u góry linia handlarza z „i” i portfel,
+  półka z grupami tematycznymi (karty 84×98: ikona z podpowiedzią przedmiotu, cena pod nią, plakietka w rogu,
+  przyciemnienie, gdy teraz nie kupisz), pod półką pasek wybranej karty (nazwa, cena razy ilość, powód na czerwono,
+  − n + Max, przyciski). Liczby w `GearLayout.VENDOR` / `vendorBar`. Nowy handlarz nie rysuje własnych wierszy.
 
 ## 8. Rozmiary (Theme)
 

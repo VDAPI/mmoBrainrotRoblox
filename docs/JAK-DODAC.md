@@ -266,6 +266,13 @@
   pod nim linie z `Build(scope)` budowane dopiero po otwarciu (`FoldRow.line` dla linii tekstu). Który wiersz jest
   otwarty, trzyma okno (jedna wartość z id wiersza, zerowana przy otwarciu okna), stan nie trafia na konto. Przykłady:
   `Screens/AreaPicker` (wybór + stopka „Ruszaj”), `Screens/StonePicker` (przycisk w rozwiniętym wierszu).
+- **Sklep NPC / nowy towar u handlarza** (2026-12-09, właściciel: „te same interfejsy u handlarzy”): okno zwraca
+  `VendorShop.new(scope, { Groups, Entries, Wallet, Line?, LineColor?, Info?, Empty? })`; `Groups` = `{ Id, Title, Info? }`
+  w kolejności półki, każdy `Entry` ma `Key`, `Group`, `Name`, `Price` (`{ currency, amount }`, waluty
+  `CurrencyIcon`), `Icon(s, size)` (przedmiot: `ItemSlot` z `ItemRoll.makeStack`, `SlotId = "view:<sklep>:<klucz>"`),
+  `Badge`, `Dim`, `Note` (powód przez `VendorShop.red`), `Max`/`Afford` dla ilości i `Actions` (`Text`, `Run(n)`,
+  `Width`, `TextSize`). Reguła zakupu zostaje w `Logic/<Sklep>.canBuy` (serwer i okno); okno nie rysuje własnych
+  wierszy. Napis przycisku musi się mieścić (`tests/gearlayout.spec`, pasek handlarza).
 - **Walka z podsumowaniem** (S134f): `FightLogService.Begin/End` + `Logic/FightStats`; nowe źródło liczb przez sygnał, nie kopię.
 - **Wiązka / kanał z tykami** (S80): typ `beam` (`Offense.beam` → `services.Beam`), koniec tylko przez `closeChannel` i
   `Logic/Channel.stops`; stosy z licznikiem przez `StatusEffectService.Stacks` / `UseStack` i `ApplyOptions.stacks` (S76).

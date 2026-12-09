@@ -1,0 +1,760 @@
+--!strict
+-- One shop for every NPC that sells items (owner 2026-12-09: "Zrób żeby u handlarzy sprzedających itemy były te same
+-- interfejsy i fajnie poukładane tematycznie itemy"): the shop's Buy tab (general and class vendors), the backpack
+-- merchant, the Portal Master, the Huntmaster, the wandering merchant and the Arena Master's token shop.
+-- Logic/GearLayout.VENDOR holds its numbers:
+--   * the top row: the vendor's tabs or its short line on the left (an "i" with the rules), the wallet on the right
+--     (the currencies this vendor takes, each with its icon);
+--   * the shelf: the goods in themed groups, each a header (its "i" where the group needs a word) over a grid of cards:
+--     the icon (an item's tooltip with its stats on hover, a long press on touch; a cosmetic, a chest or a random
+--     piece of gear its name and line), its price under it, a corner badge (a weekly or visit limit, how many the
+--     character carries, ✓ owned); a card that cannot be bought now is dimmed;
+--   * the bar under the shelf: a click or a tap picks a card for it: its name, one line (the price, the limit, why not
+--     in red), the amount (− n + Max) for what can be bought in numbers and the vendor's buttons.
+-- Each window still decides what it sells and how a purchase goes (its remote, a question first); this module draws.
+--
+--   VendorShop.new(scope, { Wallet = ..., Line = ..., Groups = ..., Entries = ... })   -- a whole vendor window
+--   VendorShop.shelf / VendorShop.bar / VendorShop.wallet                              -- its parts (ShopWindow)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Button = require(script.Parent.Button)
+local CurrencyIcon = require(script.Parent.CurrencyIcon)
+local DragDrop = require(script.Parent.Parent.DragDrop)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
+local InfoTip = require(script.Parent.InfoTip)
+local Sounds = require(script.Parent.Parent.Sounds)
+local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
+local Theme = require(script.Parent.Parent.Theme)
+local Tooltip = require(script.Parent.Tooltip)
+local ViewSize = require(script.Parent.Parent.ViewSize)
+
+local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
+
+type Scope = Fusion.Scope<typeof(Fusion)>
+type Use = Fusion.Use
+type UsedAs<T> = Fusion.UsedAs<T>
+
+local V = GearLayout.VENDOR
+
+export type Price = { currency: CurrencyIcon.Currency, amount: number }
+
+-- A button of the bar: `Run(n)` buys n (the amount; 1 without one).
+export type Action = {
+	Text: string,
+	Run: (n: number) -> (),
+	Variant: Button.Variant?, -- default "primary"
+	Disabled: boolean?,
+	Width: number?, -- default GearLayout.VENDOR.button
+	TextSize: number?, -- default Body (Small on a button narrower than GearLayout.VENDOR.button)
+}
+
+export type Entry = {
+	Key: string,
+	Group: string, -- the id of its group (Props.Groups)
+	Name: string, -- the bar's first line
+	NameColor: Color3?, -- a rarity's colour
+	Price: Price?, -- under the icon: one piece's price
+	-- builds the icon in a box GearLayout.VENDOR.icon wide (an ItemSlot with its tooltip, ItemIcon centred, ArtIcon)
+	Icon: (s: Scope, size: number) -> Instance,
+	Tip: string?, -- the hover line of an icon that is no item slot (its name and what it is)
+	TipDetails: string?,
+	Badge: string?, -- the corner badge: "1/2", "×3", "✓"
+	Dim: boolean?, -- cannot be bought now (level, class, limit, owned)
+	Note: string?, -- the bar's second line (rich text: the reason in red)
+	Max: number?, -- the amount goes up to this (more than 1: − n + Max)
+	Afford: number?, -- what Max picks at most (the wallet's share); default Max
+	Actions: { Action },
+}
+
+export type Group = { Id: string, Title: string, Info: string? }
+
+export type Props = {
+	Groups: UsedAs<{ Group }>,
+	Entries: UsedAs<{ Entry }>,
+	Wallet: UsedAs<{ Price }>,
+	Line: UsedAs<string?>?, -- the vendor's short line in the top row (rich text)
+	LineColor: UsedAs<Color3?>?, -- Theme.Paper.Warning while the player is not at the vendor
+	Info: UsedAs<string?>?, -- the rules behind the line's "i"
+	Empty: UsedAs<string?>?, -- shown when there is nothing to buy
+}
+
+local VendorShop = {}
+
+-- The bar's width until it is measured: an NPC window's content on PC (WindowFrame.NPC less its padding).
+VendorShop.WIDTH = 1036
+-- The least height of a whole vendor (VendorShop.new): the top row, one group's header over a row of cards, the bar.
+VendorShop.MIN_HEIGHT = V.top + V.header + 4 + V.card.h + 10 + V.gap + V.bar
+
+local RED = Theme.hex(Theme.Paper.Danger)
+
+-- "<font color=red>text</font>" for a bar line's reason
+function VendorShop.red(text: string): string
+	return `<font color="{RED}">{text}</font>`
+end
+
+-- A price as the shelf shows it: whole up to 99 999, then short ("120,5k").
+local function amountText(use: Use, n: number): string
+	if n < 100000 then
+		return Format.number(n)
+	end
+	return Format.short(n, Text.get(use, "format.decimal"))
+end
+
+-- The wallet: a chip per currency (its icon and the amount), right-aligned in the top row.
+function VendorShop.wallet(
+	scope: Scope,
+	prices: UsedAs<{ Price }>,
+	props: { Position: UDim2?, AnchorPoint: Vector2? }?
+): Instance
+	return scope:New("Frame")({
+		Name = "Wallet",
+		AnchorPoint = if props and props.AnchorPoint then props.AnchorPoint else Vector2.new(1, 0),
+		Position = if props and props.Position then props.Position else UDim2.fromScale(1, 0),
+		Size = UDim2.new(0.6, 0, 0, V.top - V.gap),
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Right,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 14),
+			}),
+			scope:Computed(function(use, s: Scope): { Instance }
+				local out: { Instance } = {}
+				for i, price in use(prices) do
+					local text = Format.number(price.amount)
+					table.insert(
+						out,
+						s:New("Frame")({
+							Name = price.currency,
+							LayoutOrder = i,
+							Size = UDim2.fromOffset(
+								24 + 6 + TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Body),
+								V.top - V.gap
+							),
+							BackgroundTransparency = 1,
+							[Children] = {
+								s:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 6),
+								}),
+								CurrencyIcon(s, {
+									Currency = price.currency,
+									Size = UDim2.fromOffset(24, 24),
+									LayoutOrder = 1,
+								}),
+								s:New("TextLabel")({
+									LayoutOrder = 2,
+									Size = UDim2.new(
+										0,
+										TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Body),
+										1,
+										0
+									),
+									BackgroundTransparency = 1,
+									Text = text,
+									FontFace = Theme.Fonts.BodyBold,
+									TextSize = Theme.TextSize.Body,
+									TextColor3 = Theme.Paper.Heading,
+									TextXAlignment = Enum.TextXAlignment.Left,
+								}),
+							},
+						})
+					)
+				end
+				return out
+			end) :: any,
+		},
+	})
+end
+
+-- A click picks the card; a touch picks it only when it ends near where it began (a swipe that scrolls the shelf keeps
+-- the pick) and not on something that blocks taps (DragDrop: the tooltip of the tapped slot).
+local function pickOn(s: Scope, gui: GuiObject, pick: () -> ())
+	local touchFrom: Vector2? = nil
+	table.insert(
+		s,
+		gui.InputBegan:Connect(function(input: InputObject)
+			local kind = input.UserInputType
+			if kind == Enum.UserInputType.MouseButton1 then
+				pick()
+			elseif kind == Enum.UserInputType.Touch then
+				local at = Vector2.new(input.Position.X, input.Position.Y)
+				touchFrom = if DragDrop.IsBlocked(at) then nil else at
+			end
+		end)
+	)
+	table.insert(
+		s,
+		gui.InputEnded:Connect(function(input: InputObject)
+			if input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local from = touchFrom
+			touchFrom = nil
+			local at = Vector2.new(input.Position.X, input.Position.Y)
+			if from and (at - from).Magnitude <= DragDrop.TAP_SLOP and not DragDrop.IsBlocked(at) then
+				pick()
+			end
+		end)
+	)
+end
+
+-- One card of the shelf: the icon, the price under it, the corner badge; lit while picked, dimmed when it cannot be
+-- bought now.
+local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fusion.Value<string?>): Instance
+	local isPicked = s:Computed(function(use2): boolean
+		return use2(picked) == entry.Key
+	end)
+	local function pick()
+		if Fusion.peek(picked) ~= entry.Key then
+			Sounds.play("click")
+		end
+		picked:set(entry.Key)
+	end
+	local icon = entry.Icon(s, V.icon)
+	if icon:IsA("GuiObject") then
+		pickOn(s, icon, pick)
+	end
+	local hit = s:New("TextButton")({
+		Name = "Hit",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		ZIndex = 1,
+	}) :: GuiObject
+	pickOn(s, hit, pick)
+	local price = entry.Price
+	local priceText = if price then amountText(use, price.amount) else ""
+	local priceWidth = if price
+		then TextMeasure.width(use, priceText, Theme.Fonts.BodyBold, Theme.TextSize.Small)
+		else 0
+	local badge = entry.Badge
+	local root = s:New("Frame")({
+		Name = entry.Key,
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(V.card.w, V.card.h),
+		BackgroundColor3 = s:Computed(function(use2): Color3
+			return if use2(isPicked) then Theme.Paper.Selected else Theme.Paper.Sunken
+		end),
+		BackgroundTransparency = s:Computed(function(use2): number
+			return if use2(isPicked) then 0.1 else 0.4
+		end),
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.Brass.Frame,
+				Thickness = 2,
+				Enabled = isPicked,
+			}),
+			hit,
+			s:New("Frame")({
+				Name = "IconBox",
+				Position = UDim2.fromOffset((V.card.w - V.icon) / 2, 6),
+				Size = UDim2.fromOffset(V.icon, V.icon),
+				BackgroundTransparency = 1,
+				ZIndex = 2,
+				[Children] = {
+					icon,
+					-- dimmed: a shade over the icon (it lets the pointer through, so the tooltip still shows)
+					if entry.Dim
+						then s:New("Frame")({
+							Name = "Dim",
+							Size = UDim2.fromScale(1, 1),
+							BackgroundColor3 = Theme.Shade,
+							BackgroundTransparency = 0.45,
+							Active = false,
+							ZIndex = 8,
+							[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						})
+						else nil :: any,
+				} :: any,
+			}),
+			-- the price under the icon
+			if price
+				then s:New("Frame")({
+					Name = "Price",
+					Position = UDim2.fromOffset(0, 6 + V.icon + 4),
+					Size = UDim2.new(1, 0, 0, 22),
+					BackgroundTransparency = 1,
+					ZIndex = 2,
+					[Children] = {
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							HorizontalAlignment = Enum.HorizontalAlignment.Center,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 3),
+						}),
+						CurrencyIcon(
+							s,
+							{ Currency = price.currency, Size = UDim2.fromOffset(16, 16), LayoutOrder = 1 }
+						),
+						s:New("TextLabel")({
+							LayoutOrder = 2,
+							Size = UDim2.new(0, priceWidth, 1, 0),
+							BackgroundTransparency = 1,
+							Text = priceText,
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
+						}),
+					},
+				})
+				else nil :: any,
+			-- the corner badge
+			if badge
+				then s:New("TextLabel")({
+					Name = "Badge",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -3, 0, 3),
+					Size = UDim2.fromOffset(
+						TextMeasure.width(use, badge, Theme.Fonts.BodyBold, Theme.TextSize.Caption) + 6,
+						18
+					),
+					BackgroundColor3 = Theme.Paper.Raised,
+					BackgroundTransparency = 0.1,
+					Text = badge,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Paper.Heading,
+					ZIndex = 9,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				})
+				else nil :: any,
+		} :: any,
+	}) :: GuiObject
+	-- an icon that is no item slot: its name and line on hover (an item slot shows the item's own tooltip)
+	if entry.Tip then
+		Tooltip.attach(s, root, entry.Tip, entry.TipDetails)
+	end
+	return root
+end
+
+-- The shelf: the groups in their order, each with cards (a group without any is left out); `Empty` when none has any.
+function VendorShop.shelf(
+	s: Scope,
+	use: Use,
+	groups: { Group },
+	entries: { Entry },
+	picked: Fusion.Value<string?>,
+	empty: string?
+): { Instance }
+	local byGroup: { [string]: { Entry } } = {}
+	for _, entry in entries do
+		local list = byGroup[entry.Group]
+		if not list then
+			list = {}
+			byGroup[entry.Group] = list
+		end
+		table.insert(list, entry)
+	end
+	local out: { Instance } = {}
+	for order, group in groups do
+		local list = byGroup[group.Id]
+		if not list or #list == 0 then
+			continue
+		end
+		local cards: { Instance } = {}
+		for i, entry in list do
+			table.insert(cards, card(s, use, entry, i, picked))
+		end
+		local title = group.Title
+		table.insert(
+			out,
+			s:New("Frame")({
+				Name = `Group_{group.Id}`,
+				LayoutOrder = order,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+					s:New("Frame")({
+						Name = "Header",
+						LayoutOrder = 1,
+						Size = UDim2.new(1, 0, 0, V.header),
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								VerticalAlignment = Enum.VerticalAlignment.Center,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 6),
+							}),
+							s:New("TextLabel")({
+								Name = "Title",
+								LayoutOrder = 1,
+								Size = UDim2.new(
+									0,
+									TextMeasure.width(use, title, Theme.Fonts.Display, Theme.TextSize.Body),
+									1,
+									0
+								),
+								BackgroundTransparency = 1,
+								Text = title,
+								FontFace = Theme.Fonts.Display,
+								TextSize = Theme.TextSize.Body,
+								TextColor3 = Theme.Paper.Heading,
+								TextXAlignment = Enum.TextXAlignment.Left,
+							}),
+							if group.Info then InfoTip.new(s, { Text = group.Info, LayoutOrder = 2 }) else nil :: any,
+						} :: any,
+					}),
+					s:New("Frame")({
+						Name = "Cards",
+						LayoutOrder = 2,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UIGridLayout")({
+								CellSize = UDim2.fromOffset(V.card.w, V.card.h),
+								CellPadding = UDim2.fromOffset(V.gap, V.gap),
+								SortOrder = Enum.SortOrder.LayoutOrder,
+							}),
+							cards :: any,
+						},
+					}),
+				},
+			})
+		)
+	end
+	if #out == 0 and empty then
+		table.insert(
+			out,
+			s:New("TextLabel")({
+				Name = "Empty",
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				TextWrapped = true,
+				Text = empty,
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			})
+		)
+	end
+	return out
+end
+
+-- The card of `key` among `entries`, or nil.
+function VendorShop.find(entries: { Entry }, key: string?): Entry?
+	if not key then
+		return nil
+	end
+	for _, entry in entries do
+		if entry.Key == key then
+			return entry
+		end
+	end
+	return nil
+end
+
+-- The bar's content for the picked card (`entry`; nil: the hint "pick an item"). `amount` is the shop's own value, so
+-- it stays when the card is drawn again (a purchase changes the wallet); `width` is the bar's (virtual px).
+function VendorShop.bar(s: Scope, use: Use, entry: Entry?, amount: Fusion.Value<number>, width: number): { Instance }
+	if not entry then
+		return {
+			s:New("TextLabel")({
+				Name = "Hint",
+				Position = UDim2.fromOffset(V.pad, 0),
+				Size = UDim2.new(1, -2 * V.pad, 1, 0),
+				BackgroundTransparency = 1,
+				Text = Text.get(use, "shop.pick"),
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.TextMuted,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+		}
+	end
+	local max = math.max(1, entry.Max or 1)
+	local counted = max > 1
+	local price = entry.Price
+	local widths: { number } = {}
+	for _, action in entry.Actions do
+		table.insert(widths, action.Width or V.button)
+	end
+	local layout = GearLayout.vendorBar(width, widths, counted)
+	local nameWidth = math.max(0, layout.name.right - layout.name.left)
+	local function n(): number
+		return if counted then math.clamp(Fusion.peek(amount), 1, max) else 1
+	end
+	local out: { Instance } = {
+		s:New("TextLabel")({
+			Name = "ItemName",
+			Position = UDim2.fromOffset(layout.name.left, 6),
+			Size = UDim2.fromOffset(nameWidth, 26),
+			BackgroundTransparency = 1,
+			Text = entry.Name,
+			FontFace = Theme.Fonts.BodyBold,
+			-- the name shrinks a step rather than end in "…" (owner 2026-12-09)
+			TextSize = TextMeasure.fitSize(
+				use,
+				entry.Name,
+				Theme.Fonts.BodyBold,
+				Theme.TextSize.Body,
+				Theme.TextSize.Small,
+				nameWidth
+			),
+			TextColor3 = entry.NameColor or Theme.Paper.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}),
+		-- the price (of the amount picked) with its currency's icon, then the line: the limit, why not in red
+		s:New("Frame")({
+			Name = "Line",
+			Position = UDim2.fromOffset(layout.name.left, 34),
+			Size = UDim2.fromOffset(nameWidth, 24),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 4),
+				}),
+				if price
+					then CurrencyIcon(
+						s,
+						{ Currency = price.currency, Size = UDim2.fromOffset(18, 18), LayoutOrder = 1 }
+					)
+					else nil :: any,
+				if price
+					then s:New("TextLabel")({
+						Name = "Price",
+						LayoutOrder = 2,
+						Size = s:Computed(function(use2): UDim2
+							local total = Format.number(price.amount * math.clamp(use2(amount), 1, max))
+							local width = TextMeasure.width(use2, total, Theme.Fonts.BodyBold, Theme.TextSize.Small)
+							return UDim2.new(0, width + 8, 1, 0)
+						end),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use2): string
+							return Format.number(price.amount * math.clamp(use2(amount), 1, max))
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Heading,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					})
+					else nil :: any,
+				s:New("TextLabel")({
+					Name = "Note",
+					LayoutOrder = 3,
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					RichText = true,
+					Text = entry.Note or "",
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+				}),
+			} :: any,
+		}),
+	}
+	local span = layout.amount
+	if counted and span then
+		local text = s:Value(tostring(math.clamp(Fusion.peek(amount), 1, max)))
+		local function set(value: number)
+			local v = math.clamp(math.floor(value), 1, max)
+			amount:set(v)
+			text:set(tostring(v))
+		end
+		table.insert(
+			out,
+			s:New("Frame")({
+				Name = "Amount",
+				Position = UDim2.new(0, span.left, 0.5, 0),
+				AnchorPoint = Vector2.new(0, 0.5),
+				Size = UDim2.fromOffset(span.right - span.left, Theme.Size.MinTouch),
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Right,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 4),
+					}),
+					Button(s, {
+						LayoutOrder = 1,
+						Text = "−",
+						Size = UDim2.fromOffset(44, 44),
+						OnClick = function()
+							set(n() - 1)
+						end,
+					}),
+					s:New("TextBox")({
+						LayoutOrder = 2,
+						Size = UDim2.fromOffset(52, 40),
+						BackgroundColor3 = Theme.Paper.Sunken,
+						Text = text,
+						[Out("Text")] = text,
+						[OnEvent("FocusLost")] = function()
+							set(tonumber(Fusion.peek(text)) or 1)
+						end,
+						ClearTextOnFocus = false,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Text,
+						[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					}),
+					Button(s, {
+						LayoutOrder = 3,
+						Text = "+",
+						Size = UDim2.fromOffset(44, 44),
+						OnClick = function()
+							set(n() + 1)
+						end,
+					}),
+					Button(s, {
+						LayoutOrder = 4,
+						Text = Text.get(use, "shop.max"),
+						TextSize = Theme.TextSize.Small,
+						Size = UDim2.fromOffset(40, 44),
+						OnClick = function()
+							set(math.min(max, math.max(1, entry.Afford or max)))
+						end,
+					}),
+				},
+			})
+		)
+	end
+	for i, action in entry.Actions do
+		local at = layout.buttons[i]
+		table.insert(
+			out,
+			Button(s, {
+				Name = `Action{i}`,
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, at.left, 0.5, 0),
+				Size = UDim2.fromOffset(at.right - at.left, 48),
+				Variant = action.Variant or "primary",
+				Text = action.Text,
+				TextSize = action.TextSize
+					or if (action.Width or V.button) < V.button then Theme.TextSize.Small else nil,
+				Disabled = action.Disabled == true,
+				OnClick = function()
+					if action.Disabled then
+						return
+					end
+					action.Run(n())
+				end,
+			})
+		)
+	end
+	return out
+end
+
+-- A whole vendor window's content: the top row (the line and its "i", the wallet), the shelf and the bar.
+function VendorShop.new(scope: Scope, props: Props): { Instance }
+	local picked = scope:Value(nil :: string?)
+	local amount = scope:Value(1)
+	scope:Observer(picked):onChange(function()
+		amount:set(1)
+	end)
+	-- the bar's own width (UI/ViewSize: without the window's opening motion), for GearLayout.vendorBar
+	local view = ViewSize.new(scope)
+	local top: { Instance } = {
+		scope:New("Frame")({
+			Name = "Line",
+			Size = UDim2.new(0.4, 0, 0, V.top - V.gap),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 6),
+				}),
+				scope:New("TextLabel")({
+					LayoutOrder = 1,
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					RichText = true,
+					TextWrapped = true,
+					Text = scope:Computed(function(use): string
+						return if props.Line then use(props.Line) or "" else ""
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = scope:Computed(function(use): Color3
+						return (if props.LineColor then use(props.LineColor) else nil) or Theme.Paper.Heading
+					end),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+				}),
+				scope:Computed(function(use, s: Scope): Instance?
+					local info = if props.Info then use(props.Info) else nil
+					return if info then InfoTip.new(s, { Text = info, LayoutOrder = 2 }) else nil
+				end) :: any,
+			},
+		}),
+		VendorShop.wallet(scope, props.Wallet),
+	}
+	local entries = scope:Computed(function(use): { Entry }
+		return use(props.Entries)
+	end)
+	local shelf = scope:New("ScrollingFrame")({
+		Name = "Shelf",
+		Position = UDim2.fromOffset(0, V.top),
+		Size = UDim2.new(1, 0, 1, -(V.top + V.bar + V.gap)),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Rule,
+		[Children] = {
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingBottom = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
+			scope:Computed(function(use, s: Scope): { Instance }
+				local empty = if props.Empty then use(props.Empty) else nil
+				return VendorShop.shelf(s, use, use(props.Groups), use(entries), picked, empty)
+			end) :: any,
+		},
+	})
+	local bar = scope:New("Frame")({
+		Name = "BuyBar",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, V.bar),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 0.4,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			view.ruler,
+			scope:Computed(function(use, s: Scope): { Instance }
+				local size = use(view.size)
+				local width = if size then size.w else VendorShop.WIDTH
+				return VendorShop.bar(s, use, VendorShop.find(use(entries), use(picked)), amount, width)
+			end) :: any,
+		},
+	})
+	view.watch(bar)
+	return { top[1], top[2], shelf, bar }
+end
+
+return VendorShop

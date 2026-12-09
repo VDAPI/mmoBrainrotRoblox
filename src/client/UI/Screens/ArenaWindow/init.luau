@@ -37,9 +37,9 @@ local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
-local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
+local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
-local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local RewardChips = require(script.RewardChips)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
@@ -52,6 +52,9 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local TourneyTab = require(script.Tourney)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local VendorShop = require(script.Parent.Parent.Components.VendorShop)
+local ViewSize = require(script.Parent.Parent.ViewSize)
+local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 
 local Children = Fusion.Children
 
@@ -199,6 +202,27 @@ local function shopName(use: Use, entry: Arena.ArenaShopEntry): string
 	end
 	local def = Cosmetics.get(entry.id)
 	return if def then Text.get(use, def.nameKey) else entry.id
+end
+
+-- The shop card's icon: an item's slot (its tooltip with the stats), a cosmetic's picture.
+local function shopIcon(entry: Arena.ArenaShopEntry): (s: Scope, size: number) -> Instance
+	return function(s: Scope, size: number): Instance
+		if entry.kind == "item" then
+			return ItemSlot(s, {
+				SlotId = `view:arenashop:{entry.key}`,
+				Item = ItemRoll.makeStack(entry.id, entry.n or 1, `preview:{entry.key}`),
+				Size = size,
+				TooltipCtx = { merchantOpen = false, hints = false },
+			})
+		end
+		local def = Cosmetics.get(entry.id)
+		return ArtIcon(s, {
+			Key = UiArt.cosmetic(entry.id),
+			Glyph = if def then def.icon else "?",
+			GlyphColor = if def then Theme.readable(def.color, "paper", 3) else Theme.Paper.Text,
+			Size = UDim2.fromOffset(size, size),
+		})
+	end
 end
 
 -- S128: the name of a season title of a tier with its season ("Gladiator Złota 11.2026").
@@ -862,149 +886,104 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	end
 
 	-- S128: the arena shop -----------------------------------------------------------------------------------------------
-	-- 2026-12-09: the week of the weekly limits; it changes once a week, so the tab (and the "i" of its groups) is not
-	-- rebuilt by the clock
+	-- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/
+	-- VendorShop like every NPC that sells items (the groups one under another, a card's bar under them). The week of
+	-- the weekly limits changes once a week, so the shelf (and the "i" of its groups) is not rebuilt by the clock.
 	local shopWeek = scope:Computed(function(use): number
 		return ArenaRules.weekOf(use(clock))
 	end)
-	local shopBody = scope:Computed(function(use, s: Scope): any
-		use(shopWeek)
+	local shopGroups = scope:Computed(function(use): { VendorShop.Group }
+		local out: { VendorShop.Group } = {}
+		for _, group in Arena.SHOP_GROUPS do
+			-- 2026-12-09: the new groups say what they are behind an "i" (short header, details folded)
+			local info = if group == "upgrade" or group == "look" then Text.get(use, `arena.shop.info.{group}`) else nil
+			table.insert(out, { Id = group, Title = Text.get(use, `arena.shop.group.{group}`), Info = info })
+		end
+		return out
+	end)
+	local shopEntries = scope:Computed(function(use): { VendorShop.Entry }
+		local week = use(shopWeek)
 		local t = Fusion.peek(clock)
 		local a = use(arena)
 		local ownedMap = use(owned)
 		local ownedSet: { [string]: boolean } = if type(ownedMap) == "table" then ownedMap else {}
 		local char = { level = use(myLevel), arena = a }
 		local atMaster = use(props.AtMaster)
-		local isTouch = use(touch)
-		local items: { any } = {}
-		local order = 0
-		local function nextOrder(): number
-			order += 1
-			return order
-		end
-		if not atMaster then
-			table.insert(items, label(s, nextOrder(), Text.get(use, "arena.shop.atMaster"), nil, Theme.Paper.Warning))
-		end
-		for _, group in Arena.SHOP_GROUPS do
-			-- 2026-12-09: the new groups say what they are behind an "i" (short header, details folded)
-			if group == "upgrade" or group == "look" then
-				table.insert(
-					items,
-					InfoLine.new(s, {
-						LayoutOrder = nextOrder(),
-						Text = Text.get(use, `arena.shop.group.{group}`),
-						Info = Text.get(use, `arena.shop.info.{group}`),
-						Font = Theme.Fonts.Display,
-						TextSize = Theme.TextSize.Body,
-						Color = Theme.Paper.Heading,
-					})
-				)
-			else
-				table.insert(
-					items,
-					label(
-						s,
-						nextOrder(),
-						Text.get(use, `arena.shop.group.{group}`),
-						Theme.TextSize.Body,
-						Theme.Paper.Heading,
-						Theme.Fonts.Display
-					)
-				)
+		local out: { VendorShop.Entry } = {}
+		for _, entry in Arena.SHOP do
+			local name = shopName(use, entry)
+			local isOwned = entry.kind == "cosmetic" and ownedSet[entry.id] == true
+			local ok, err = ArenaRules.canBuyShop(entry, char, ownedSet, t)
+			local badge: string? = nil
+			local note: string? = nil
+			if isOwned then
+				badge = "✓"
+				note = Text.get(use, "arena.shop.owned")
+			elseif not ok and err then
+				note = VendorShop.red(props.ErrorText(err))
 			end
-			for _, entry in Arena.SHOP do
-				if entry.group ~= group then
-					continue
+			-- 2026-12-09: the weekly limit: bought / limit on the card, what is left on the bar
+			if entry.weeklyLimit and not isOwned then
+				local left = ArenaRules.shopLeft(a, entry, week)
+				badge = `{entry.weeklyLimit - left}/{entry.weeklyLimit}`
+				if note == nil then
+					note = Text.get(use, "arena.shop.weekly", { left = left, limit = entry.weeklyLimit })
 				end
-				local name = shopName(use, entry)
-				local isOwned = entry.kind == "cosmetic" and ownedSet[entry.id] == true
-				local ok, err = ArenaRules.canBuyShop(entry, char, ownedSet, t)
-				local icon: any
-				if entry.kind == "item" then
-					icon = ItemIcon(s, { Def = Items.get(entry.id), Size = UDim2.fromOffset(48, 48), LayoutOrder = 1 })
-				else
-					local def = Cosmetics.get(entry.id)
-					icon = ArtIcon(s, {
-						Key = UiArt.cosmetic(entry.id),
-						Glyph = if def then def.icon else "?",
-						GlyphColor = if def then Theme.readable(def.color, "paper", 3) else Theme.Paper.Text,
-						Size = UDim2.fromOffset(48, 48),
-						LayoutOrder = 1,
-					})
-				end
-				local priceText = Text.get(use, "arena.shop.price", { price = entry.price })
-				local action: any
-				if isOwned then
-					action = label(s, 4, Text.get(use, "arena.shop.owned"), nil, Theme.Paper.Success)
-				else
-					action = Button(s, {
-						LayoutOrder = 4,
-						Size = UDim2.fromOffset(if isTouch then 96 else 120, Theme.Size.MinTouch),
-						Variant = "primary",
-						Disabled = not ok or not atMaster,
-						Text = Text.get(use, "arena.shop.buy"),
-						OnClick = function()
-							props.Buy(entry, name)
-						end,
-					})
-				end
-				local hint = if isOwned then nil elseif not ok and err then props.ErrorText(err) else nil
-				-- 2026-12-09: what the weekly limit leaves ("1/2 left this week")
-				if hint == nil and not isOwned and entry.weeklyLimit then
-					hint = Text.get(use, "arena.shop.weekly", {
-						left = ArenaRules.shopLeft(a, entry, ArenaRules.weekOf(t)),
-						limit = entry.weeklyLimit,
-					})
-				end
-				table.insert(
-					items,
-					s:New("Frame")({
-						LayoutOrder = nextOrder(),
-						Size = UDim2.new(1, 0, 0, 64),
-						BackgroundColor3 = Theme.Paper.Surface,
-						[Children] = {
-							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							s:New("UIPadding")({ PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
-							s:New("UIListLayout")({
-								FillDirection = Enum.FillDirection.Horizontal,
-								SortOrder = Enum.SortOrder.LayoutOrder,
-								VerticalAlignment = Enum.VerticalAlignment.Center,
-								Padding = UDim.new(0, 8),
-							}),
-							icon,
-							s:New("Frame")({
-								LayoutOrder = 2,
-								Size = UDim2.new(1, -(48 + (if isTouch then 96 else 120) + 110 + 32), 1, 0),
-								BackgroundTransparency = 1,
-								[Children] = {
-									s:New("UIListLayout")({
-										SortOrder = Enum.SortOrder.LayoutOrder,
-										VerticalAlignment = Enum.VerticalAlignment.Center,
-									}),
-									label(s, 1, name, Theme.TextSize.Small, Theme.Paper.Text, Theme.Fonts.BodyBold),
-									if hint
-										then label(s, 2, hint, Theme.TextSize.Small, Theme.Paper.TextMuted)
-										else nil :: any,
-								} :: any,
-							}),
-							s:New("TextLabel")({
-								LayoutOrder = 3,
-								Size = UDim2.fromOffset(110, 40),
-								BackgroundTransparency = 1,
-								Text = `⚔ {priceText}`,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.readable(UiPalette.currency.token, "paper"),
-								TextXAlignment = Enum.TextXAlignment.Right,
-							}),
-							action,
+			end
+			table.insert(out, {
+				Key = entry.key,
+				Group = entry.group :: string,
+				Name = name,
+				Price = { currency = "token", amount = entry.price },
+				Icon = shopIcon(entry),
+				Tip = if entry.kind == "item" then nil else name,
+				Badge = badge,
+				Dim = isOwned or not ok,
+				Note = note,
+				Actions = if isOwned
+					then {}
+					else {
+						{
+							Text = Text.get(use, "arena.shop.buy"),
+							Disabled = not ok or not atMaster,
+							Run = function()
+								props.Buy(entry, name)
+							end,
 						},
-					})
-				)
-			end
+					},
+			})
 		end
-		return items
+		return out
 	end)
+	-- the page is as high as the window's view under the tab strip (UI/ViewSize, measured on the window's root): the
+	-- shelf scrolls inside it and the bar stays at its bottom; the tokens row hides on this tab (the shop's wallet
+	-- shows them)
+	local view = ViewSize.new(scope)
+	local shopHead = Theme.Stroke.Room + WindowFrame.tabStrip(true).height + 12 + 8
+	local shopPage = scope:New("Frame")({
+		Name = "shop",
+		LayoutOrder = 4,
+		Size = scope:Computed(function(use): UDim2
+			local size = use(view.size)
+			local h = if size then size.h - shopHead else VendorShop.MIN_HEIGHT
+			return UDim2.new(1, 0, 0, math.max(VendorShop.MIN_HEIGHT, h))
+		end),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(props.Tab) == "shop"
+		end),
+		[Children] = VendorShop.new(scope, {
+			Groups = shopGroups,
+			Entries = shopEntries,
+			Wallet = scope:Computed(function(use): { VendorShop.Price }
+				return { { currency = "token", amount = tonumber(use(arena).tokens) or 0 } }
+			end),
+			Line = scope:Computed(function(use): string?
+				return if use(props.AtMaster) then nil else Text.get(use, "arena.shop.atMaster")
+			end),
+			LineColor = Theme.Paper.Warning,
+		}),
+	})
 
 	-- S128: the season rewards ------------------------------------------------------------------------------------------
 	-- The tier the season counts now (the best peak of 1 vs 1 or 3 vs 3; a state from the month before counts the start).
@@ -1259,8 +1238,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		card(scope, 2, "arena.history", UDim2.fromScale(1, 0), historyBody :: any),
 	})
 
-	return scope:New("ScrollingFrame")({
-		Name = "Arena",
+	local scroll = scope:New("ScrollingFrame")({
+		Name = "Scroll",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -1281,6 +1260,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			scope:New("Frame")({
 				Name = "Tokens",
 				LayoutOrder = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(props.Tab) ~= "shop"
+				end),
 				Size = UDim2.new(1, 0, 0, 28),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
@@ -1323,10 +1305,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				Scroll = true,
 			}),
 			mainPage,
-			page("shop", 4, {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-				shopBody :: any,
-			}),
+			shopPage,
 			-- 2026-12-09: everything the arena gives, in three cards
 			page("season", 5, {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
@@ -1345,6 +1324,15 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			),
 		},
 	})
+	-- the window's root: the view and the ruler beside it (the shop page's height, UI/ViewSize)
+	local root = scope:New("Frame")({
+		Name = "Arena",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		[Children] = { view.ruler, scroll },
+	})
+	view.watch(root)
+	return root
 end
 
 return ArenaWindow

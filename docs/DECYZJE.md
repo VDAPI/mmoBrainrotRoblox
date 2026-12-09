@@ -6506,3 +6506,12 @@
   NPC”): cele `talk` / `deliver` (fabuła, poboczne, bossowe; kontrakty i dzienne ich nie mają) liczą się tylko po dobrej
   z 3 odpowiedzi w oknie NPC, po kolei (najpierw wcześniejsze cele questu). Zła odpowiedź = krótka riposta NPC, bez
   kary. NPC z czekającym krokiem ma złote „?”. Zapisany postęp bez migracji.
+- 2026-12-09 (właściciel: „u handlarzy sprzedających itemy te same interfejsy i fajnie poukładane tematycznie
+  itemy”): każdy NPC, który sprzedaje, rysuje sklep przez `Components/VendorShop`: u góry jego linia i portfel (waluty
+  tego handlarza), półka z grupami (nagłówek, „i” gdy grupa wymaga słowa, karty z ikoną, ceną pod nią i plakietką:
+  limit „kupione/limit”, „×n” w plecaku, ✓ posiadane; przyciemniona, gdy teraz nie kupisz), pasek wybranej karty
+  (nazwa, cena razy ilość, powód na czerwono, − n + Max, przyciski). Zwykły sklep, łowczy, wędrowny kupiec, Mistrz
+  Portali, plecaki i sklep areny. Każde okno nadal samo decyduje, co sprzedaje i czy pyta przed zakupem.
+- 2026-12-09: Mistrz Portali w nowym sklepie: grupy „Podróże”, „Lochy”, „Wieczne kamienie” (wieczny kamień to osobna
+  karta); ilość z paska, złoto kupuje od razu jak każdy sklep, Smocza Waluta i wieczny kamień pytają z sumą. Zakładka
+  sklepu areny chowa wiersz żetonów okna (portfel sklepu je pokazuje), jej strona ma wysokość widoku pod zakładkami.

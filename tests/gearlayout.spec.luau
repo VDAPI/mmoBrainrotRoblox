@@ -1070,11 +1070,12 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					check({ name = `{case.name} {tab} drop {drop}`, area = case.area, touch = case.touch }, rects)
 				end
 			end
-			-- on touch with nothing picked (the strip hidden) the Buy list shows a class vendor's header line (30 + 6),
-			-- a group's header (24 + 4) over a row of 68-px icons, and the next group's header (6 + 28)
+			-- on touch with nothing picked (the strip hidden) the Buy list shows a class vendor's header line (30 + 6)
+			-- and a group's header over a row of cards (Components/VendorShop, owner 2026-12-09: the price under each)
 			if case.touch then
 				local cut = GearLayout.npcShop("buy", false)
-				T.expect({ case.name, case.area.h - cut >= 36 + 28 + 68 + 6 + 28 }).toEqual({ case.name, true })
+				local V = GearLayout.VENDOR
+				T.expect({ case.name, case.area.h - cut >= 36 + V.header + 4 + V.card.h }).toEqual({ case.name, true })
 			end
 		end
 		local source = fs.readFile("src/client/UI/Screens/ShopWindow.luau")
@@ -1090,14 +1091,65 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		end
 	end)
 
-	T.it("the backpack shop: a row's text ends before its button", function()
-		for _, case in cases("backpacks") do
-			local row = GearLayout.backpackShop(case.area)
-			local rowArea: Case = { name = case.name, area = { w = case.area.w, h = row.height }, touch = case.touch }
-			check(rowArea, { icon = row.icon, text = row.text, button = row.button })
-			T.expect({ case.name, row.text.right - row.text.left >= 200 }).toEqual({ case.name, true })
+	T.it(
+		"every vendor (Components/VendorShop): the bar's parts meet nowhere, its name keeps room, a row of cards shows",
+		function()
+			local V = GearLayout.VENDOR
+			-- the buttons of each vendor's bar: one "Buy" (the shop, the Huntmaster, the wandering merchant, the arena)
+			-- with the amount, the backpack merchant's "Buy and equip", the Portal Master's two prices with the amount
+			local bars = {
+				{
+					name = "buy",
+					buttons = { V.button },
+					amount = true,
+					labels = { "shop.buy", "huntshop.buy", "wanderer.buy", "arena.shop.buy" },
+				},
+				{
+					name = "backpack",
+					buttons = { 176 },
+					amount = false,
+					labels = { "backpacks.buy", "backpacks.current" },
+				},
+				{ name = "portal", buttons = { 176, 176 }, amount = true, labels = {} },
+			}
+			for _, case in cases("shop") do
+				for _, bar in bars do
+					local layout = GearLayout.vendorBar(case.area.w, bar.buttons, bar.amount)
+					local rects: { [string]: Rect } = {
+						name = { left = layout.name.left, top = 0, right = layout.name.right, bottom = V.bar },
+					}
+					local amount = layout.amount
+					if amount then
+						rects.amount = { left = amount.left, top = 0, right = amount.right, bottom = V.bar }
+					end
+					for i, span in layout.buttons do
+						rects[`button{i}`] = { left = span.left, top = 0, right = span.right, bottom = V.bar }
+					end
+					check(
+						{ name = `{case.name} {bar.name}`, area = { w = case.area.w, h = V.bar }, touch = case.touch },
+						rects
+					)
+					T.expect({ case.name, bar.name, layout.name.right - layout.name.left >= V.name })
+						.toEqual({ case.name, bar.name, true })
+					-- a label never shrinks (UI-ZASADY §8): it fits its button in Body with the button's padding
+					for _, lang in { "pl", "en" } do
+						for _, key in bar.labels do
+							local need = TextCaps.width(Locale.T(key, nil, lang), 20) + 2 * 14
+							T.expect({ case.name, lang, key, need <= bar.buttons[1] })
+								.toEqual({ case.name, lang, key, true })
+						end
+					end
+				end
+				-- a whole vendor window: the top row, a group's header over a row of cards, the bar under the shelf (the
+				-- arena's shop tab has less under its tab strip: its page keeps this height and the window scrolls)
+				T.expect({ case.name, case.area.h >= V.top + V.header + 4 + V.card.h + V.gap + V.bar })
+					.toEqual({ case.name, true })
+				-- at least 5 cards in a row on a phone
+				T.expect({ case.name, math.floor((case.area.w - 14 + V.gap) / (V.card.w + V.gap)) >= 5 })
+					.toEqual({ case.name, true })
+			end
 		end
-	end)
+	)
 
 	T.it("the windows read GearLayout", function()
 		local readers = {
@@ -1111,7 +1163,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			"src/client/UI/Screens/AuctionWindow/Browse.luau",
 			"src/client/UI/Screens/AlchemyWindow.luau",
 			"src/client/UI/Screens/LookWindow.luau",
-			"src/client/UI/Screens/BackpackShop.luau",
+			"src/client/UI/Components/VendorShop.luau",
 			"src/client/UI/Screens/Wardrobe.luau",
 		}
 		for _, path in readers do

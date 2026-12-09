@@ -1,25 +1,21 @@
 --!strict
--- S160k (owner 2026-10-21): the Portal Master's shop (Data/PortalShop). The Dragon Currency on top, then every teleport
--- stone of the game with its icon, name, how many the character carries and its buttons. Logic/PortalShop.canBuy (the
--- server's own rule) says why a button is off. Buying works only at the Portal Master (the window opens from his
--- dialog and closes when the player walks away).
--- 2026-10-21 (owner: too many detailed descriptions): one short line on top (the rules behind its "i"); where the
--- stone leads is behind the "i" after its name.
--- Owner 2026-12-08 (POPRAWKI1 #6): three ways to buy, each its own button: for gold and for Dragon Shards (the price of
--- one on the button; a click asks how many, the player types it, the total follows the typing), and for good for
--- shards (asks first). No free copy for another character any more ("Take your copy" is gone): an everlasting stone
--- moves to another character through the deposit.
+-- S160k (owner 2026-10-21): the Portal Master's shop (Data/PortalShop): every teleport stone of the game. Logic/
+-- PortalShop.canBuy (the server's own rule) says why a button is off. Buying works only at the Portal Master (the
+-- window opens from his dialog and closes when the player walks away).
+-- Owner 2026-12-08 (POPRAWKI1 #6): three ways to buy: for gold and for Dragon Shards (the price of one on the button,
+-- the amount picked by the player), and for good for shards (asks first). No free copy for another character: an
+-- everlasting stone moves to another character through the deposit.
+-- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
+-- like every NPC that sells items: travel stones, dungeon stones and the everlasting stones in their own groups; a
+-- card's bar takes the amount (− n + Max); shards are spent only after a question with the total.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Button = require(script.Parent.Parent.Components.Button)
-local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Data = require(ReplicatedStorage.Shared.Data.PortalShop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
-local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
+local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
-local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PortalShop = require(ReplicatedStorage.Shared.Logic.PortalShop)
@@ -28,8 +24,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
-
-local Children = Fusion.Children
+local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 type Use = Fusion.Use
@@ -39,8 +34,13 @@ export type Props = {
 	ShowModal: (spec: Modal.Spec) -> (),
 }
 
-local ICON = 48
-local INTRO = 24 -- the one-line intro under the balance
+-- The shelf's groups in their order: stones that take the player somewhere, stones to a dungeon's door, the
+-- everlasting copies of both.
+local GROUPS = { "travel", "dungeon", "perm" }
+
+local function groupOf(entry: Data.Entry): string
+	return if string.sub(entry.itemId, 1, 13) == "stone_dungeon" then "dungeon" else "travel"
+end
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -52,20 +52,16 @@ local function count(inv: any, itemId: string): number
 	return n
 end
 
-local function label(s: Scope, order: number, text: string, size: number, color: Color3, font: Font?): Instance
-	return s:New("TextLabel")({
-		LayoutOrder = order,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		RichText = true,
-		TextWrapped = true,
-		Text = text,
-		FontFace = font or Theme.Fonts.Body,
-		TextSize = size,
-		TextColor3 = color,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
+-- The card's icon: the stone's item slot (its tooltip: what it is and where it leads).
+local function stoneIcon(itemId: string): (s: Scope, size: number) -> Instance
+	return function(s: Scope, size: number): Instance
+		return ItemSlot(s, {
+			SlotId = `view:portalshop:{itemId}`,
+			Item = ItemRoll.makeStack(itemId, 1, `preview:{itemId}`),
+			Size = size,
+			TooltipCtx = { merchantOpen = false, hints = false },
+		})
+	end
 end
 
 local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
@@ -92,274 +88,159 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		return false, Text.now(err or "error.internal")
 	end
 
-	local function buy(entry: Data.Entry, mode: string, name: string)
+	-- gold buys at once (like any shop), Dragon Shards and the everlasting stone ask first with the total
+	local function buy(entry: Data.Entry, mode: string, n: number, name: string)
 		if Fusion.peek(busy) or Fusion.peek(props.NpcId) ~= Data.NPC then
 			return
 		end
-		if mode == "perm" then
-			props.ShowModal({
-				Title = Text.now("portalshop.permTitle"),
-				Message = Text.now("portalshop.permConfirm", { name = name, price = entry.perm }),
-				ConfirmText = Text.now("portalshop.buyPerm"),
-				CancelText = Text.now("common.cancel"),
-				OnConfirm = function(): (boolean, string?)
-					return send(entry, mode, 1, name)
-				end,
-			})
+		local ok, err = PortalShop.canBuy(entry, mode, n, wallet())
+		if not ok then
+			Sounds.play("error")
+			Toast.push(Text.now(err or "error.internal"), "error")
 			return
 		end
-		-- the amount: typed by the player, the total under the title follows the typing
-		local amount = scope:Value(1)
-		local key = if mode == "gold" then "portalshop.amountGold" else "portalshop.amountShards"
-		props.ShowModal({
-			Title = Text.now("portalshop.amountTitle"),
-			Message = scope:Computed(function(use): string
-				local n = use(amount)
-				return Text.get(use, key, { name = name, n = n, price = PortalShop.price(entry, mode, n) or 0 })
-			end),
-			ConfirmText = Text.now("shop.buy"),
-			CancelText = Text.now("common.cancel"),
-			Input = {
-				Initial = "1",
-				Placeholder = Text.now("portalshop.amountHint", { max = Data.MAX_PIECES }),
-				MaxLength = 3,
-				OnChange = function(text: string)
-					amount:set(PortalShop.amount(text))
-				end,
-			},
-			OnConfirm = function(text: string): (boolean, string?)
-				local n = PortalShop.amount(text)
-				local ok, err = PortalShop.canBuy(entry, mode, n, wallet())
-				if not ok then
-					Sounds.play("error")
-					return false, Text.now(err or "error.internal")
+		if mode == "gold" then
+			task.spawn(function()
+				local done, why = send(entry, mode, n, name)
+				if not done then
+					Toast.push(why or Text.now("error.internal"), "error")
 				end
+			end)
+			return
+		end
+		local perm = mode == "perm"
+		props.ShowModal({
+			Title = Text.now(if perm then "portalshop.permTitle" else "portalshop.shardsTitle"),
+			Message = if perm
+				then Text.now("portalshop.permConfirm", { name = name, price = entry.perm })
+				else Text.now(
+					"portalshop.amountShards",
+					{ name = name, n = n, price = PortalShop.price(entry, mode, n) or 0 }
+				),
+			ConfirmText = Text.now(if perm then "portalshop.buyPerm" else "shop.buy"),
+			CancelText = Text.now("common.cancel"),
+			OnConfirm = function(): (boolean, string?)
 				return send(entry, mode, n, name)
 			end,
 		})
 	end
 
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
-		local purse = { dragonShards = use(shards) or 0, gold = use(gold) or 0 }
-		local inv = use(inventory)
-		local here = use(props.NpcId) == Data.NPC
-		local locked = use(busy) or not here
-		local out: { Instance } = {}
-		if not here then
-			table.insert(
-				out,
-				label(s, 0, Text.get(use, "portalshop.atMaster"), Theme.TextSize.Small, Theme.Paper.Warning)
-			)
-		end
-		-- owner 2026-10-22 (Studio: "10 szt. · 100 ◆" wrapped, the ◆ alone on a second line): wide enough for the
-		-- longest label ("600 złota / szt.", "Na stałe 700 ◆") in Small with the button's padding, at every scale
-		-- (tests/uifit.spec); three of them (540 px) fit the 720 px window on every device
-		local buttonWidth = 176
-		for order, entry in Data.list do
-			local def = Items.get(entry.itemId)
-			local name = ItemText.get(use, entry.itemId)
-			local permName = ItemText.get(use, entry.permId)
-			local notes = {
-				Text.get(use, "portalshop.carry", { n = count(inv, entry.itemId) + count(inv, entry.permId) }),
-			}
-			-- (one stone's price: the cheapest purchase of a mode is one stone)
-			local function priceButton(layout: number, mode: string, textKey: string, variant: string): Instance
-				local ok = PortalShop.canBuy(entry, mode, 1, purse)
-				return Button(s, {
-					LayoutOrder = layout,
-					Size = UDim2.fromOffset(buttonWidth, Theme.Size.MinTouch),
-					Variant = variant :: any,
-					Disabled = not ok or locked,
-					Text = Text.get(use, textKey, { price = PortalShop.price(entry, mode, 1) or 0 }),
-					TextSize = Theme.TextSize.Small,
-					OnClick = function()
-						buy(entry, mode, if mode == "perm" then permName else name)
-					end,
-				})
-			end
-			table.insert(
-				out,
-				s:New("Frame")({
-					LayoutOrder = order,
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundColor3 = Theme.Paper.Surface,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIPadding")({
-							PaddingLeft = UDim.new(0, 8),
-							PaddingRight = UDim.new(0, 8),
-							PaddingTop = UDim.new(0, 6),
-							PaddingBottom = UDim.new(0, 6),
-						}),
-						s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-						-- icon, name and notes
-						s:New("Frame")({
-							LayoutOrder = 1,
-							Size = UDim2.fromScale(1, 0),
-							AutomaticSize = Enum.AutomaticSize.Y,
-							BackgroundTransparency = 1,
-							[Children] = {
-								s:New("UIListLayout")({
-									FillDirection = Enum.FillDirection.Horizontal,
-									SortOrder = Enum.SortOrder.LayoutOrder,
-									VerticalAlignment = Enum.VerticalAlignment.Center,
-									Padding = UDim.new(0, 8),
-								}),
-								ItemIcon(s, { Def = def, Size = UDim2.fromOffset(ICON, ICON), LayoutOrder = 1 }),
-								s:New("Frame")({
-									LayoutOrder = 2,
-									Size = UDim2.new(1, -(ICON + 8), 0, 0),
-									AutomaticSize = Enum.AutomaticSize.Y,
-									BackgroundTransparency = 1,
-									[Children] = {
-										s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
-										-- the name and its "i" (where the stone leads)
-										s:New("Frame")({
-											LayoutOrder = 1,
-											Size = UDim2.fromScale(1, 0),
-											AutomaticSize = Enum.AutomaticSize.Y,
-											BackgroundTransparency = 1,
-											[Children] = {
-												s:New("UIListLayout")({
-													FillDirection = Enum.FillDirection.Horizontal,
-													VerticalAlignment = Enum.VerticalAlignment.Center,
-													SortOrder = Enum.SortOrder.LayoutOrder,
-													Padding = UDim.new(0, 6),
-												}),
-												s:New("TextLabel")({
-													LayoutOrder = 1,
-													Size = UDim2.new(),
-													AutomaticSize = Enum.AutomaticSize.XY,
-													BackgroundTransparency = 1,
-													TextWrapped = true,
-													Text = name,
-													FontFace = Theme.Fonts.BodyBold,
-													TextSize = Theme.TextSize.Body,
-													TextColor3 = Theme.Paper.Text,
-													TextXAlignment = Enum.TextXAlignment.Left,
-													[Children] = s:New("UIFlexItem")({
-														FlexMode = Enum.UIFlexMode.Shrink,
-													}),
-												}),
-												InfoTip.new(s, {
-													Text = Text.get(use, `item.{entry.itemId}.desc`),
-													LayoutOrder = 2,
-												}),
-											},
-										}),
-										label(
-											s,
-											2,
-											table.concat(notes, " · "),
-											Theme.TextSize.Small,
-											Theme.Paper.TextMuted
-										),
-									},
-								}),
-							},
-						}),
-						-- buttons: gold, shards, forever
-						s:New("Frame")({
-							LayoutOrder = 2,
-							Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
-							BackgroundTransparency = 1,
-							[Children] = {
-								s:New("UIListLayout")({
-									FillDirection = Enum.FillDirection.Horizontal,
-									SortOrder = Enum.SortOrder.LayoutOrder,
-									HorizontalAlignment = Enum.HorizontalAlignment.Right,
-									VerticalAlignment = Enum.VerticalAlignment.Center,
-									Padding = UDim.new(0, 6),
-								}),
-								priceButton(1, "gold", "portalshop.buyGold", "secondary"),
-								priceButton(2, "piece", "portalshop.buyShards", "secondary"),
-								priceButton(3, "perm", "portalshop.perm", "primary"),
-							},
-						}),
-					},
-				})
-			)
+	local groups = scope:Computed(function(use): { VendorShop.Group }
+		local out: { VendorShop.Group } = {}
+		for _, group in GROUPS do
+			table.insert(out, { Id = group, Title = Text.get(use, `portalshop.group.{group}`) })
 		end
 		return out
 	end)
 
-	return {
-		scope:New("Frame")({
-			Size = UDim2.new(1, 0, 0, 28),
-			BackgroundTransparency = 1,
-			[Children] = {
-				scope:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 6),
-				}),
-				CurrencyIcon(scope, { Currency = "dragon", Size = UDim2.fromOffset(22, 22), LayoutOrder = 1 }),
-				scope:New("TextLabel")({
-					LayoutOrder = 2,
-					Size = UDim2.fromOffset(0, 28),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
-						return Text.get(use, "portalshop.balance", { n = use(shards) or 0 })
-					end),
-					FontFace = Theme.Fonts.Display,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-				}),
-			},
-		}),
-		-- one short line, the rules of the pieces and the everlasting stone behind its "i"
-		scope:New("Frame")({
-			Position = UDim2.fromOffset(0, 32),
-			Size = UDim2.new(1, 0, 0, INTRO),
-			BackgroundTransparency = 1,
-			[Children] = {
-				scope:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 6),
-				}),
-				scope:New("TextLabel")({
-					LayoutOrder = 1,
-					Size = UDim2.fromScale(0, 1),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					Text = Text.T(scope, "portalshop.intro.short"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
-				}),
-				InfoTip.new(scope, { Text = Text.T(scope, "portalshop.intro"), LayoutOrder = 2 }),
-			},
-		}),
-		scope:New("ScrollingFrame")({
-			Position = UDim2.fromOffset(0, 32 + INTRO + 4),
-			Size = UDim2.new(1, 0, 1, -(32 + INTRO + 4)),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Rule,
-			CanvasSize = UDim2.new(),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			ScrollingDirection = Enum.ScrollingDirection.Y,
-			[Children] = {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
-					PaddingBottom = UDim.new(0, 8),
-					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-					PaddingTop = UDim.new(0, Theme.Stroke.Room),
-				}),
-				rows :: any,
-			},
-		}),
-	}
+	-- owner 2026-10-22 (Studio: "10 szt. · 100 ◆" wrapped, the ◆ alone on a second line): wide enough for the longest
+	-- label ("600 złota/szt.", "Kup na stałe") in Small with the button's padding, at every scale (tests/uifit.spec);
+	-- two of them and the amount leave a phone's bar its name (GearLayout.vendorBar, tests/gearlayout.spec)
+	local buttonWidth = 176
+
+	local entries = scope:Computed(function(use): { VendorShop.Entry }
+		local purse = { dragonShards = use(shards) or 0, gold = use(gold) or 0 }
+		local inv = use(inventory)
+		local locked = use(busy) or use(props.NpcId) ~= Data.NPC
+		local out: { VendorShop.Entry } = {}
+		local perms: { VendorShop.Entry } = {}
+		for _, entry in Data.list do
+			-- the stone by the piece: gold or shards, as many as the amount
+			local name = ItemText.get(use, entry.itemId)
+			local carried = count(inv, entry.itemId)
+			local byGold = PortalShop.canBuy(entry, "gold", 1, purse)
+			local byShards = PortalShop.canBuy(entry, "piece", 1, purse)
+			local afford = math.max(math.floor(purse.gold / entry.gold), math.floor(purse.dragonShards / entry.piece))
+			table.insert(out, {
+				Key = entry.itemId,
+				Group = groupOf(entry),
+				Name = name,
+				Price = { currency = "gold", amount = entry.gold },
+				Icon = stoneIcon(entry.itemId),
+				Badge = if carried > 0 then `×{carried}` else nil,
+				Dim = not byGold and not byShards,
+				Note = Text.get(use, "portalshop.carry", { n = carried }),
+				Max = Data.MAX_PIECES,
+				Afford = math.clamp(afford, 1, Data.MAX_PIECES),
+				Actions = {
+					{
+						Text = Text.get(use, "portalshop.buyGold", { price = entry.gold }),
+						Variant = "secondary",
+						Width = buttonWidth,
+						TextSize = Theme.TextSize.Small,
+						Disabled = not byGold or locked,
+						Run = function(n: number)
+							buy(entry, "gold", n, name)
+						end,
+					},
+					{
+						Text = Text.get(use, "portalshop.buyShards", { price = entry.piece }),
+						Variant = "secondary",
+						Width = buttonWidth,
+						TextSize = Theme.TextSize.Small,
+						Disabled = not byShards or locked,
+						Run = function(n: number)
+							buy(entry, "piece", n, name)
+						end,
+					},
+				},
+			})
+			-- its everlasting copy: one at a time, for shards
+			local permName = ItemText.get(use, entry.permId)
+			local permCarried = count(inv, entry.permId)
+			local byPerm = PortalShop.canBuy(entry, "perm", 1, purse)
+			table.insert(perms, {
+				Key = entry.permId,
+				Group = "perm",
+				Name = permName,
+				Price = { currency = "dragon", amount = entry.perm },
+				Icon = stoneIcon(entry.permId),
+				Badge = if permCarried > 0 then `×{permCarried}` else nil,
+				Dim = not byPerm,
+				Note = Text.get(use, "portalshop.carry", { n = permCarried }),
+				Actions = {
+					{
+						Text = Text.get(use, "portalshop.buyPerm"),
+						Width = buttonWidth,
+						TextSize = Theme.TextSize.Small,
+						Disabled = not byPerm or locked,
+						Run = function()
+							buy(entry, "perm", 1, permName)
+						end,
+					},
+				},
+			})
+		end
+		for _, entry in perms do
+			table.insert(out, entry)
+		end
+		return out
+	end)
+
+	return VendorShop.new(scope, {
+		Groups = groups,
+		Entries = entries,
+		Wallet = scope:Computed(function(use): { VendorShop.Price }
+			return {
+				{ currency = "gold", amount = use(gold) or 0 },
+				{ currency = "dragon", amount = use(shards) or 0 },
+			}
+		end),
+		-- one short line (the rules of the pieces and the everlasting stone behind its "i"); away from the Portal
+		-- Master: where to buy
+		Line = scope:Computed(function(use): string?
+			return Text.get(
+				use,
+				if use(props.NpcId) == Data.NPC then "portalshop.intro.short" else "portalshop.atMaster"
+			)
+		end),
+		LineColor = scope:Computed(function(use): Color3?
+			return if use(props.NpcId) == Data.NPC then nil else Theme.Paper.Warning
+		end),
+		Info = scope:Computed(function(use): string?
+			return Text.get(use, "portalshop.intro")
+		end),
+	})
 end
 
 return PortalShopWindow

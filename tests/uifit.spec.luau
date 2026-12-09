@@ -138,7 +138,7 @@ describe("uifit", function()
 		expect(table.concat(bad, "\n")).toBe("")
 	end)
 
-	it("F2 the Portal Master's price buttons hold every label on one line in both languages", function()
+	it("F2 the Portal Master's buttons hold every label on one line in both languages", function()
 		local path = "src/client/UI/Screens/PortalShopWindow.luau"
 		local buttonWidth = number(path, "local buttonWidth = (%d+)")
 		local room = buttonWidth - 2 * PADDING.Medium
@@ -148,7 +148,7 @@ describe("uifit", function()
 				local labels = {
 					Locale.T("portalshop.buyGold", { price = entry.gold }, lang),
 					Locale.T("portalshop.buyShards", { price = entry.piece }, lang),
-					Locale.T("portalshop.perm", { price = entry.perm }, lang),
+					Locale.T("portalshop.buyPerm", {}, lang),
 				}
 				for _, label in labels do
 					if width(label, TEXT.Small) > room then

@@ -27,7 +27,8 @@
 --   GearLayout.alchemy(area)              the recipes and the brewing queue ("Odbierz wszystko" in the footer)
 --   GearLayout.look(area)                 the appearance window: preview and picker side by side
 --   GearLayout.wardrobe(area, touch, compact)  the wardrobe: preview, saved looks, hint; tabs, balance and list
---   GearLayout.backpackShop(area)         a row of the backpack shop: its text and its button
+--   GearLayout.vendorBar(width, buttons, amount)  the bar of every NPC item shop (Components/VendorShop): name, amount,
+--                                         buttons
 --   GearLayout.npcShop(tab, drop)         the NPC shop: what its list gives up to the bars, where the buy bar stands
 
 local CharacterSections = require("./CharacterSections")
@@ -480,23 +481,44 @@ function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Ward
 	}
 end
 
--- A row of the backpack shop (UI/Screens/BackpackShop): the icon, two lines of text and the buy button; the text ends
--- before the button (truncated, never under it).
-export type ShopRow = { icon: Rect, text: Rect, button: Rect, height: number }
+-- Owner 2026-12-09 ("Zrób żeby u handlarzy sprzedających itemy były te same interfejsy i fajnie poukładane
+-- tematycznie itemy"): every NPC that sells items (the shop's Buy tab, the backpack merchant, the Portal Master, the
+-- Huntmaster, the wandering merchant, the Arena Master's tokens) shows Components/VendorShop: a top row (the tabs or
+-- the vendor's line on the left, the wallet on the right), the shelf of themed groups (a header over a grid of cards:
+-- the icon, its price under it, a corner badge) and the bar of the picked card (its name and line on the left, the
+-- amount and the vendor's buttons on the right). `top` and `bar` are NPC_SHOP's `tabs` and `buyBar`.
+GearLayout.VENDOR = table.freeze({
+	top = 50,
+	card = table.freeze({ w = 84, h = 98 }),
+	icon = 60,
+	gap = 6,
+	header = 30,
+	bar = 64,
+	amount = 190, -- − n + Max
+	button = 150, -- a button's default width
+	pad = 8, -- the bar's padding on both sides
+	name = 180, -- the least the picked card's name and line keep on its left
+})
 
-GearLayout.SHOP_ROW = table.freeze({ height = 70, icon = 56, button = 170, buttonNarrow = 130, scroll = 10 })
+export type Span = { left: number, right: number }
+export type VendorBar = { name: Span, amount: Span?, buttons: { Span } }
 
-function GearLayout.backpackShop(area: Size): ShopRow
-	local R = GearLayout.SHOP_ROW
-	local w = area.w - R.scroll
-	local buttonW = if w < 560 then R.buttonNarrow else R.button
-	local button = rect(w - 8 - buttonW, (R.height - 48) / 2, w - 8, (R.height + 48) / 2)
-	return {
-		icon = rect(7, 7, 7 + R.icon, 7 + R.icon),
-		text = rect(74, 6, button.left - 8, R.height - 6),
-		button = button,
-		height = R.height,
-	}
+-- The bar of a VendorShop `width` wide: the buttons of these widths at its right end (in order, the last at the end),
+-- the amount (− n + Max) left of them when `amount`, the name and line on the left in what remains.
+function GearLayout.vendorBar(width: number, buttons: { number }, amount: boolean): VendorBar
+	local V = GearLayout.VENDOR
+	local right = width - V.pad
+	local spans: { Span } = {}
+	for i = #buttons, 1, -1 do
+		spans[i] = { left = right - buttons[i], right = right }
+		right -= buttons[i] + V.gap
+	end
+	local amountSpan: Span? = nil
+	if amount then
+		amountSpan = { left = right - V.amount, right = right }
+		right -= V.amount + V.gap
+	end
+	return { name = { left = V.pad, right = right }, amount = amountSpan, buttons = spans }
 end
 
 -- The NPC shop (UI/Screens/ShopWindow): the tab row over the list; under the list the buy bar (Buy tab, 6 px over

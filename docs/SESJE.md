@@ -16496,6 +16496,16 @@ Zgłoszenia właściciela z gry na żywo.
   (`Components/Tabs`), etykiety w `MailCompose`, `SkillsWindow/Header`, `AuctionWindow/Sell`, `PremiumShop/Cards`,
   imię w HUD, pigułka „Idziesz do”. `Components/Button` o stałej szerokości mierzy napis (mały margines, gdy brak
   miejsca). Test: `tests/uifit.spec` (zakładki).
+- **Jeden sklep u handlarzy:** `Components/VendorShop` (`new` cały sklep; części `shelf`, `bar`, `wallet` dla
+  zwykłego sklepu z zakładkami), liczby `Logic/GearLayout.VENDOR` i `vendorBar` (przyciski od prawej, ilość obok, nazwa
+  w reszcie; zamiast `backpackShop`). Na nim: `ShopWindow` (zakładka Kup, portfel zamiast linii złota),
+  `HuntShopWindow`, `WanderingMerchantWindow`, `PortalShopWindow` (grupy podróże / lochy / wieczne, ilość z paska,
+  Smocza Waluta pyta z sumą), `BackpackShop` (✓ założony, linia „stary plecak trafi do nowego”), zakładka sklepu w
+  `ArenaWindow` (strona o wysokości widoku pod zakładkami, `ViewSize` na korzeniu okna, wiersz żetonów schowany).
+  Teksty pl/en: `portalshop.group.*`, `portalshop.shardsTitle`, `backpacks.line`; usunięte `portalshop.balance`,
+  `.perm`, `.amountTitle`, `.amountGold`, `.amountHint`, `arena.shop.price`, `wanderer.window.wallet`. Testy:
+  `tests/gearlayout.spec` (pasek każdego handlarza, napisy przycisków, rząd kart na telefonie), `tests/uifit.spec` F2
+  (`portalshop.buyPerm`).
 
 ## 2026-12-09: bossowie trudni solo
 
