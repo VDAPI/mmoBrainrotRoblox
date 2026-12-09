@@ -6407,3 +6407,12 @@
   ramionami” na obracającym się kole), krzyż Kapłana i heksagram Maga zastąpione (tarcza z trzema mieczami, słońce,
   trójkąt z okręgiem); do wgrania nowych obrazków stoi za nie `magicCircle` (`VfxTextures.stand`). Bez czterech
   jednakowych ramion i bez oka w trójkącie.
+- 2026-12-09 (efekty umiejętności, czternasta runda w Studio): światło `Juice` przy umiejętności z własnym wyglądem
+  (`sg`) ma `Config.Vfx.juice.bareLight` (0,6) jasności i `bareRange` (0,8) zasięgu, a czerwona bierze pomarańcz
+  `EMBER` zamiast swojej czerwieni: jej kawałki błyskają własnym światłem, wspólne zalewało kadr brzoskwinią.
+- 2026-12-09: czerwony rdzeń (`SgKit.core`, `Library.isRed`) ma mgiełkę 0,35 ku `#FF6A24`, rośnie 1,6× (inne 2,2×);
+  serce ciosu Wojownika: czerwone rdzeń 0,75 rozmiaru, inne światło 3 na 3× rozmiaru. Furia Wojownika nie ma ciemnej
+  czerwieni (`FURY` = `RAGE` 0,3 ku `EMBER`, dym `ASH`); `tests/sgvfx.spec.luau` odrzuca ciemną czerwień w `SgWarrior`.
+- 2026-12-09: kolor żywiołu błyskawicy w efektach umiejętności (`VfxController.ELEMENT_COLORS.lightning`) to fiolet
+  burzy `#9A7DFF` (≈ `SgMage` `STORM_TINT`), także dla pocisków, smug i świateł; interfejs i `Data/Elements` zostają
+  przy żółci `#F2E85A`, ogłuszenie (`stunBurst`, `SgExtra.STUN`) też żółte.

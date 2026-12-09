@@ -107,10 +107,13 @@ local SfxController: any
 local player = Players.LocalPlayer
 
 local STORM_VIOLET = Color3.fromHex("#B49BFF") -- the storm's violet (Vfx/SgMage), a chain preview's tint
+-- (Studio rounds 11-14, 2026-12-09: the lightning element's yellow read cream in the storm's whites, and its projectile
+-- trails and lights stayed yellow round violet bolts) a skill's lightning is drawn in the storm's violet (Vfx/SgMage
+-- STORM_DEEP toward STORM_VIOLET); the element keeps its yellow in the UI (Data/Elements)
 local ELEMENT_COLORS: { [string]: Color3 } = {
 	fire = Color3.fromHex("#FF7A1A"),
 	ice = Color3.fromHex("#9FE0FF"),
-	lightning = Color3.fromHex("#F2E85A"),
+	lightning = Color3.fromHex("#9A7DFF"),
 	poison = Color3.fromHex("#7ACB3A"),
 }
 local HOLY = Color3.fromHex("#FFE7A0")

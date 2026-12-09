@@ -158,4 +158,25 @@ describe("skill signatures (sg pieces, owner 2026-12-08)", function()
 			expect({ path, #scope > 0, string.find(scope, '"darkSpark"', 1, true) == nil }).toEqual({ path, true, true })
 		end
 	end)
+
+	-- Studio round 14 (2026-12-09): deep crimson glows (#C3182B, #5E0A14) and red-black smoke (#22080E) still read as
+	-- blood; the fury burns red-orange (RAGE #D8352A toward EMBER) and its smoke is charcoal, so no dark red is written
+	it("the Warrior's pieces and the rage school use no dark red", function()
+		for _, path in { "src/client/Vfx/SgWarrior.luau", "src/client/Vfx/SgExtra.luau" } do
+			local source = fs.readFile(path)
+			local scope = if path == "src/client/Vfx/SgWarrior.luau"
+				then source
+				else string.match(source, "\n\trage = (%b{})") or ""
+			local dark = {}
+			for hex in string.gmatch(scope, 'fromHex%("#(%x%x%x%x%x%x)"%)') do
+				local r = (tonumber(string.sub(hex, 1, 2), 16) :: number) / 255
+				local g = (tonumber(string.sub(hex, 3, 4), 16) :: number) / 255
+				local b = (tonumber(string.sub(hex, 5, 6), 16) :: number) / 255
+				if r > g * 1.6 and r > b * 1.6 and math.max(r, g, b) < 0.8 then
+					table.insert(dark, hex)
+				end
+			end
+			expect({ path, #scope > 0, table.concat(dark, ",") }).toEqual({ path, true, "" })
+		end
+	end)
 end)

@@ -16281,6 +16281,18 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   do wgrania zastępuje je koło magiczne (`VfxTextures.stand`). Pliki: `Vfx/Library`, `Vfx/SgKit`, `Vfx/SgWarrior`,
   `Vfx/SgMage`, `Vfx/SgCleric`, `Controllers/VfxController`, `Data/SkillVfx`, `Data/SgVfxWarrior`,
   `Data/VfxTextures`, `art/vfx/*`, `tools/vfx/make_textures.py`, `tests/vfxtextures.spec.luau`.
+- Czternasta runda w Studio (bez obrysu stożka, okrągłe łuki, Egzekucja bez różowej kuli, fiolet łańcucha i lądowania
+  Pioruna, Młot dobre): światło trafienia od `Juice` przy umiejętności z własnym wyglądem słabsze i bliższe
+  (`Config.Vfx.juice.bareLight` 0,6, `bareRange` 0,8), u czerwonej umiejętności pomarańczowe (było brzoskwiniowe
+  5,4 na 21 studów przy Rozdarciu i Egzekucji); rdzeń czerwonego serca mniejszy, jego mgiełka ku pomarańczowi
+  i rośnie 1,6× zamiast 2,2× (`SgKit.core`), światło innych serc 3 na 3× rozmiaru (było 5 na 4×, stal Rozpłatania
+  prześwietlała klatkę); Wojownik bez ciemnego karmazynu i czerwono-czarnego dymu (Żądza Krwi, Rozdarcie, Egzekucja,
+  zużycie Furii, ogony zamachów i spiral): poświata furii `FURY` (wściekłość ku żarowi), dym `ASH`, test
+  `sgvfx.spec` pilnuje braku ciemnej czerwieni; kolor błyskawicy w `VfxController` fioletowy (`#9A7DFF`: pociski,
+  smugi i światła `Juice` były żółte przy fioletowych wiązkach), `SgMage`: łuki na dłoni Pioruna żyją tyle, co krok
+  między nimi (zostawały drzazgi obok głowy po rzucie), wstęgi Nawałnicy fioletowe zamiast prawie białych. Pliki:
+  `Vfx/Juice`, `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Controllers/VfxController`, `Config`,
+  `tests/sgvfx.spec.luau`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

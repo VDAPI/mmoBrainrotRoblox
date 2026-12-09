@@ -363,14 +363,14 @@ end
 -- far its core is lightened toward white and its brightness (SgKit.BoltOpts white / brightness). (Studio round 13,
 -- 2026-12-09: "core (217,204,235) at brightness 3", "segments make a white streak": a bolt's default core 0.4 toward
 -- white at brightness 3 clips to white under bloom) by default a quarter toward white at 1.6, which keeps the violet.
-type ArcLook = { white: number?, brightness: number? }
+type ArcLook = { white: number?, brightness: number?, life: number? }
 local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: boolean, pieces: number?, look: ArcLook?)
 	SgKit.bolt(a, b, color, {
 		width = width,
 		pieces = pieces or 2,
 		flickers = 1,
 		forks = 0,
-		seconds = 0.14,
+		seconds = if look and look.life then look.life else 0.14,
 		jag = math.min(1.2, (b - a).Magnitude * 0.25),
 		glow = false,
 		white = if look and look.white then look.white else 0.25,
@@ -2464,12 +2464,16 @@ end
 -- LIGHTNING ----------------------------------------------------------------------------------------------------------
 
 -- Crackling arcs flicking off a moving point every `step` s for the cast (a charged hand or tip).
+-- (Studio round 14: "slivers remain beside the head" after the release: an arc stays where it was drawn while the hand
+-- swings on, so an arm thrown from the sky to the target left them hanging) the hand's arcs live as long as the step
+-- between them and a little more, so none outlives the hand by much.
 local function handArcs(k: Cast, f: Follow, color: Color3, reach: number, step: number, s: boolean, look: ArcLook?)
+	local o: ArcLook = { white = look and look.white, brightness = look and look.brightness, life = step + 0.03 }
 	every(k.seconds, step, function()
 		local cf = f()
 		if cf then
 			local p = cf.Position
-			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s, nil, look)
+			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s, nil, o)
 		end
 	end, k.live)
 end
@@ -3243,11 +3247,13 @@ pieces.sgmTempestCast = function(ctx: Ctx)
 		SgKit.ribbon(
 			SgKit.helix(body, 2.6, 2, -2, 3.5, 1.2, i * math.pi),
 			k.seconds,
-			STORM_WHITE:Lerp(STORM_VIOLET, 0.3),
+			-- (Studio round 14: "near-white lavender") the storm's violet, a fifth toward white
+			STORM_VIOLET,
 			{
 				width = 0.35,
 				life = 0.3,
 				key = "trailStreak",
+				white = 0.2,
 				emit = "spark",
 				rate = 30,
 				emitOpts = { speed = { 2, 4 }, life = { 0.06, 0.14 }, size = { 0.2, 0 }, parallel = true },
@@ -3302,10 +3308,11 @@ pieces.sgmTempestEye = function(ctx: Ctx)
 		{ seconds = seconds, from = 0.4, grow = 0.1, spin = -1.6, alpha = 0.4 }
 	)
 	every(seconds - 0.4, 0.45, function(i: number)
-		SgKit.ribbon(SgKit.helix(SgKit.fixed(g), r * 0.95, r * 0.8, 0.5, 3, -0.45, i * 1.9), 0.6, STORM_WHITE, {
+		SgKit.ribbon(SgKit.helix(SgKit.fixed(g), r * 0.95, r * 0.8, 0.5, 3, -0.45, i * 1.9), 0.6, STORM_VIOLET, {
 			width = 0.4,
 			life = 0.35,
 			key = "trailStreak",
+			white = 0.25,
 			simple = s,
 		})
 	end)
@@ -4150,7 +4157,8 @@ end
 
 -- (Studio rounds 11-13, 2026-12-09: the lightning element's yellow mixed into the storm's whites read cream: "thin cream
 -- arcs", "core white/cream", "landed, all cream-white") every piece draws the lightning element's colour as the
--- storm's violet; the UI keeps the element's yellow.
+-- storm's violet; the UI keeps the element's yellow. (Round 14) the skill's colour already comes violet from the
+-- controller (VfxController ELEMENT_COLORS.lightning, about STORM_TINT); this catches the element's own yellow.
 local LIGHTNING = EL.lightning
 local STORM_TINT = STORM_DEEP:Lerp(STORM_VIOLET, 0.35)
 for name, piece in pieces do

@@ -186,6 +186,23 @@ local function tintOf(style: SkillJuiceData.Style, color: Color3): Color3
 	return Color3.fromHex(style.glow):Lerp(color, style.share)
 end
 
+-- (Studio round 14, 2026-12-09: Rend's and Execute's light (236,167,135) at 5.4 over 21 studs washed the scene
+-- peach-pink, over the lights their own pieces flash) the light of a skill drawing its own look (`bare`): softer and
+-- nearer (Config.Vfx.juice bareLight / bareRange), a red skill's taking warm orange instead of its red.
+local EMBER = Color3.fromHex("#FF6A24")
+local function bareLight(
+	at: Vector3,
+	style: SkillJuiceData.Style,
+	o: Opts,
+	range: number,
+	brightness: number,
+	t: number
+)
+	local cfg = Config.Vfx.juice
+	local tint = tintOf(style, if Library.isRed(o.color) then EMBER else o.color)
+	fadingLight(at, tint, range * cfg.bareRange, brightness * cfg.bareLight, t)
+end
+
 -- The cast's flare at `at` (the hand or the weapon's tip).
 function Juice.flare(at: Vector3, o: Opts)
 	if Pool.inViewport() then
@@ -199,7 +216,7 @@ function Juice.flare(at: Vector3, o: Opts)
 	if o.bare then
 		if layers.light then
 			local cfg = Config.Vfx.juice
-			fadingLight(at, tint, w.light * 0.6, cfg.lightBrightness * 0.6, cfg.lightTime * 0.6)
+			bareLight(at, style, o, w.light * 0.6, cfg.lightBrightness * 0.6, cfg.lightTime * 0.6)
 		end
 		return
 	end
@@ -226,7 +243,7 @@ function Juice.punch(at: Vector3, o: Opts)
 	if o.bare then
 		if layers.light then
 			local cfg = Config.Vfx.juice
-			fadingLight(at + Vector3.new(0, 1, 0), tint, w.light, cfg.lightBrightness, cfg.lightTime)
+			bareLight(at + Vector3.new(0, 1, 0), style, o, w.light, cfg.lightBrightness, cfg.lightTime)
 		end
 		return
 	end

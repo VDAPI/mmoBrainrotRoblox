@@ -764,6 +764,11 @@ local Config = {
 			ownFloor = 0.6,
 			lightTime = 0.34, -- owner 2026-12-07: lights carry the skills (was 0.24 s, 4)
 			lightBrightness = 6,
+			-- 2026-12-09 (Studio round 14: a crimson blade's light at 5.4 over 21 studs washed the scene peach): a skill
+			-- drawing its own look (SkillVfx sg) flashes its own lights too, so the juice's light there is bareLight x
+			-- as bright and reaches bareRange x as far (a red skill's light is warm orange, Vfx/Juice)
+			bareLight = 0.6,
+			bareRange = 0.8,
 			-- owner 2026-11-10 (DECYZJE: fewer particles on lower graphics, on a phone and for other players; in group
 			-- fights on a phone the juice took the shared pools, so skill pieces, hit sparks and boss breaths were
 			-- dropped): a juice layer takes an emitter, a beam or ground image, or a light only while `reserve` x the

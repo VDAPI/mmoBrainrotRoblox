@@ -1429,9 +1429,13 @@ end
 
 -- Common layers ------------------------------------------------------------------------------------------------------
 
--- A soft glowing core at a point (a few large glow particles that swell and fade): the heart of a flash.
+-- A soft glowing core at a point (a few large glow particles that swell and fade): the heart of a flash. (Studio round
+-- 14, 2026-12-09: a red core's haze, crimson swelling to 2.2 times its size, still read as a red-pink ball) a red's
+-- haze burns toward warm orange and swells less.
+local HAZE_RED = Color3.fromHex("#FF6A24")
 function SgKit.core(at: Vector3, color: Color3, size: number, seconds: number?, simple: boolean?)
 	local s = seconds or 0.25
+	local red = SgKit.isRed(color)
 	SgKit.spray(at, "glow", SgKit.lighten(color, 0.5), 3, {
 		speed = { 0, 0 },
 		life = { s * 0.8, s },
@@ -1441,11 +1445,11 @@ function SgKit.core(at: Vector3, color: Color3, size: number, seconds: number?, 
 		zOffset = 1,
 		simple = simple,
 	})
-	SgKit.spray(at, "glow", color, 2, {
+	SgKit.spray(at, "glow", if red then color:Lerp(HAZE_RED, 0.35) else color, 2, {
 		speed = { 0, 0 },
 		life = { s * 1.2, s * 1.5 },
-		sizeSeq = NumberSequence.new({ kp(0, size), kp(1, size * 2.2) }),
-		alphaSeq = NumberSequence.new({ kp(0, 0.4), kp(1, 1) }),
+		sizeSeq = NumberSequence.new({ kp(0, size), kp(1, size * (if red then 1.6 else 2.2)) }),
+		alphaSeq = NumberSequence.new({ kp(0, if red then 0.5 else 0.4), kp(1, 1) }),
 		exact = true,
 		simple = simple,
 	})
