@@ -1271,8 +1271,9 @@ function Library.snare(at: Vector3, color: Color3, seconds: number, simple: bool
 	local teeth = if simple then 4 else 8
 	for i = 1, teeth do
 		local a = i / teeth * math.pi * 2
+		-- owner 2026-12-08 ("nie kwadraty"): ice crystals are glass wedges (a shard's edge up), not glass blocks
 		local tooth = if crystal
-			then Pool.part("Block", color, Vector3.new(0.28, 0.9, 0.28), Enum.Material.Glass, 0.15)
+			then Pool.part("Wedge", color, Vector3.new(0.26, 1, 0.38), Enum.Material.Glass, 0.15)
 			else Pool.part("Wedge", color, Vector3.new(0.14, 0.5, 0.34), Enum.Material.Metal, 0)
 		local spot = base + Vector3.new(math.cos(a) * 0.85, if crystal then 0.4 else 0.25, math.sin(a) * 0.85)
 		-- teeth lean inwards over the plate, crystals stand tilted outwards
@@ -1645,12 +1646,19 @@ end
 
 -- S76 (ROZWOJ 11.3): the aiming line of castTime, from the caster's left hand (or 1.5 studs above its centre) to the
 -- target's centre or the point, kept in place every frame for `seconds`. Returns a function that takes it down at
--- once. Nothing without a target and a point. One part, so the simple version is the same.
+-- once. Nothing without a target and a point. One beam (a part in a viewport), so the simple version is the same.
 function Library.aimLine(caster: Model, target: Model?, point: Vector3?, color: Color3, seconds: number): () -> ()
 	if not target and not point then
 		return function() end
 	end
-	local p = Pool.part("Block", color, Vector3.new(0.15, 0.15, 1), Enum.Material.Neon, 0.2)
+	-- owner 2026-12-08 ("nie kwadraty"): a soft glowing line of light flowing to the target (a camera-facing textured
+	-- beam), not a square neon bar; the bar stays in a viewport and without the texture
+	local holder = if Textures.id("beamHoly") and not Pool.inViewport() then Pool.holder("beam", "beamHoly") else nil
+	local ray = if holder then setupBeam(holder, color, 0.35, true, false) else nil
+	if ray then
+		Textures.beam(ray, "beamHoly", { speed = 6, length = 2 })
+	end
+	local p = if ray then nil else Pool.part("Block", color, Vector3.new(0.15, 0.15, 1), Enum.Material.Neon, 0.2)
 	local connection: RBXScriptConnection? = nil
 	local done = false
 	local function stop()
@@ -1661,7 +1669,13 @@ function Library.aimLine(caster: Model, target: Model?, point: Vector3?, color: 
 		if connection then
 			connection:Disconnect()
 		end
-		Pool.release(p)
+		if p then
+			Pool.release(p)
+		end
+		if holder and ray then
+			ray.Transparency = NumberSequence.new(1)
+			Pool.releaseHolder(holder)
+		end
 	end
 	local function place()
 		local hand = caster:FindFirstChild("LeftHand", true)
@@ -1675,8 +1689,15 @@ function Library.aimLine(caster: Model, target: Model?, point: Vector3?, color: 
 		if length < 0.1 then
 			return
 		end
-		p.Size = Vector3.new(0.15, 0.15, length)
-		p.CFrame = CFrame.lookAt((from + to) / 2, to)
+		if holder and ray then
+			local a0, a1 = attachments(holder)
+			holder.CFrame = CFrame.lookAt(from, to)
+			a0.CFrame = CFrame.new()
+			a1.CFrame = CFrame.new(0, 0, -length)
+		elseif p then
+			p.Size = Vector3.new(0.15, 0.15, length)
+			p.CFrame = CFrame.lookAt((from + to) / 2, to)
+		end
 	end
 	local started = Clock.now()
 	local ends = started + seconds
@@ -1693,7 +1714,12 @@ function Library.aimLine(caster: Model, target: Model?, point: Vector3?, color: 
 		local u = math.clamp((now - started) / math.max(0.1, seconds), 0, 1)
 		phase += (now - last) * (6 + 16 * u * u)
 		last = now
-		p.Transparency = 0.15 + 0.35 * (0.5 + 0.5 * math.sin(phase))
+		local alpha = 0.15 + 0.35 * (0.5 + 0.5 * math.sin(phase))
+		if ray then
+			ray.Transparency = NumberSequence.new(alpha)
+		elseif p then
+			p.Transparency = alpha
+		end
 		place()
 	end)
 	return stop
