@@ -16222,3 +16222,5 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   rdzeń; `Library.projectile` z rdzeniem pod smugą węższą niż 1,2 studa; zwykła smuga strzały i bełtu
   (`CombatFxController`, `LmStreak`) bez tekstury. Pliki: `Vfx/SgKit`, `Vfx/SgMage`, `Vfx/Library`,
   `Controllers/CombatFxController`.
+- Podgląd bez celu: `SgHunter` `preyOf` i `pointFollow` (Namierzenie: `sghBeadCross`, `sghBeadGlint`, `sghBeadMotes`;
+  `sghMarkMotes`), `sgwShieldBashStun` nad punktem trafienia. Pliki: `Vfx/SgHunter`, `Vfx/SgWarrior`.

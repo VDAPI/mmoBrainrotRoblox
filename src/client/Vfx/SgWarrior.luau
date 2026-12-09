@@ -1980,10 +1980,17 @@ end
 
 pieces.sgwShieldBashStun = function(ctx: Ctx)
 	local target = ctx.target
-	if not target then
+	local at = ctx.at
+	local centre: (() -> Vector3?)? = nil
+	if target then
+		centre = centreOf(ctx, target, "head", 1)
+	elseif at then
+		-- (the skills window has no target: the stars circle over the point the blow lands on)
+		centre = SgKit.fixed(at + Vector3.new(0, 2.5, 0))
+	end
+	if not centre then
 		return
 	end
-	local centre = centreOf(ctx, target, "head", 1)
 	for k = 0, 1 do
 		SgKit.ribbon(SgKit.helix(centre, 1.2, 1.2, 0, 0, 2, k * math.pi), 0.9, GOLD_PALE, {
 			width = 0.3,

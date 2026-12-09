@@ -159,6 +159,31 @@ local function modelFollow(model: Model?, lift: number?): Follow
 	end
 end
 
+-- The prey's centre now: the target's, or (the skills window has no target) the point the debuff lands on.
+local function preyOf(ctx: Ctx): (() -> Vector3?)?
+	local target = ctx.target
+	if target then
+		return function(): Vector3?
+			return if target.Parent then SgKit.centre(target) else nil
+		end
+	end
+	local at = ctx.at
+	if at then
+		return function(): Vector3?
+			return at
+		end
+	end
+	return nil
+end
+
+-- A frame on a moving point, `lift` studs over it.
+local function pointFollow(point: () -> Vector3?, lift: number?): Follow
+	return function(): CFrame?
+		local p = point()
+		return if p then CFrame.new(p + Vector3.new(0, lift or 0, 0)) else nil
+	end
+end
+
 -- A one-shot star (hitStar / star) flash at a point.
 local function star(at: Vector3, key: string, color: Color3, size: number, life: number?, simple: boolean?)
 	SgKit.spray(at, key, color, 1, {
@@ -924,8 +949,9 @@ end
 local BEAD_CLOSE = 0.55
 
 pieces.sghBeadCross = function(ctx: Ctx)
-	local target = ctx.target
-	if not target then
+	local prey = preyOf(ctx)
+	local start = if prey then prey() else nil
+	if not prey or not start then
 		return
 	end
 	local k = 0
@@ -936,7 +962,7 @@ pieces.sghBeadCross = function(ctx: Ctx)
 	local look = blowDir(ctx)
 	local side = look:Cross(UP)
 	local arms = { UP, -UP, side, -side }
-	local floorY = SgKit.ground(SgKit.centre(target)).Y + 0.3
+	local floorY = SgKit.ground(start).Y + 0.3
 	local n = if ctx.simple then 2 else 4
 	for i = 1, n do
 		local arm = arms[i]
@@ -947,10 +973,10 @@ pieces.sghBeadCross = function(ctx: Ctx)
 			hold = 0.6,
 			faceCamera = true,
 			follow = function(): (Vector3?, Vector3?)
-				if not target.Parent then
+				local c = prey()
+				if not c then
 					return nil, nil
 				end
-				local c = SgKit.centre(target)
 				local outer = 5 - 2.5 * k
 				local inner = 2.4 - 1.5 * k
 				if arm.Y < -0.5 then
@@ -962,7 +988,7 @@ pieces.sghBeadCross = function(ctx: Ctx)
 			end,
 		})
 	end
-	SgKit.spray(SgKit.centre(target), "spark", WIND, 24, {
+	SgKit.spray(start, "spark", WIND, 24, {
 		area = Vector3.one * 9,
 		shape = "sphere",
 		surface = true,
@@ -976,15 +1002,15 @@ pieces.sghBeadCross = function(ctx: Ctx)
 end
 
 pieces.sghBeadGlint = function(ctx: Ctx)
-	local target = ctx.target
-	if not target then
+	local prey = preyOf(ctx)
+	if not prey then
 		return
 	end
 	SgKit.after(BEAD_CLOSE, function()
-		if not target.Parent then
+		local c = prey()
+		if not c then
 			return
 		end
-		local c = SgKit.centre(target)
 		star(c, "star", WHITE:Lerp(ctx.color, 0.4), 3, 0.18, ctx.simple)
 		SgKit.spray(c, "glow", ctx.color, 2, {
 			exact = true,
@@ -999,20 +1025,19 @@ pieces.sghBeadGlint = function(ctx: Ctx)
 end
 
 pieces.sghBeadMotes = function(ctx: Ctx)
-	local target = ctx.target
-	if not target then
+	local prey = preyOf(ctx)
+	if not prey then
 		return
 	end
-	local centre = SgKit.centreOf(target)
 	for i = 1, if ctx.simple then 1 else 2 do
-		SgKit.ribbon(SgKit.helix(centre, 2, 1.2, -1.5, 1.8, 1.5, i * math.pi), 1.1, ctx.color:Lerp(WIND, 0.3), {
+		SgKit.ribbon(SgKit.helix(prey, 2, 1.2, -1.5, 1.8, 1.5, i * math.pi), 1.1, ctx.color:Lerp(WIND, 0.3), {
 			width = 0.25,
 			life = 0.35,
 			key = "trailSoft",
 			simple = ctx.simple,
 		})
 	end
-	SgKit.stream(modelFollow(target), "spark", ctx.color:Lerp(WHITE, 0.3), 18, 1.2, {
+	SgKit.stream(pointFollow(prey), "spark", ctx.color:Lerp(WHITE, 0.3), 18, 1.2, {
 		area = Vector3.new(2.5, 3.5, 2.5),
 		speed = { 0.3, 1 },
 		life = { 0.4, 0.7 },
@@ -1769,11 +1794,11 @@ pieces.sghMarkReticle = function(ctx: Ctx)
 end
 
 pieces.sghMarkMotes = function(ctx: Ctx)
-	local target = ctx.target
-	if not target then
+	local prey = preyOf(ctx)
+	if not prey then
 		return
 	end
-	SgKit.stream(modelFollow(target, 2), "spark", ctx.color, 20, 1.6, {
+	SgKit.stream(pointFollow(prey, 2), "spark", ctx.color, 20, 1.6, {
 		area = Vector3.new(3, 1, 3),
 		speed = { 0.5, 1.5 },
 		life = { 0.6, 0.9 },
