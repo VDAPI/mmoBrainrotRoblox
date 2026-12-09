@@ -452,7 +452,12 @@ end
 function ScreenController.Start()
 	local phase = State.Value({ "session", "phase" })
 	local function apply()
-		show(if Fusion.peek(phase) == "playing" then "hud" else "select")
+		local now = Fusion.peek(phase)
+		show(if now == "playing" then "hud" else "select")
+		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the list or the world is up
+		if now == "select" or now == "playing" then
+			Players.LocalPlayer:SetAttribute("VaelUiReady", true)
+		end
 	end
 	UIController.Scope:Observer(phase):onBind(apply)
 
