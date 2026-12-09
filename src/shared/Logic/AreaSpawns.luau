@@ -33,6 +33,9 @@ local AreaSpawns = {}
 
 AreaSpawns.GROUP_SIZE_WEIGHTS = { [1] = 30, [2] = 30, [3] = 25, [4] = 15 }
 AreaSpawns.MIN_GROUP_DISTANCE = 45
+-- 2026-12-09 (owner: too few monsters): the server runs this many times more groups than the generated ones (the
+-- generated points stay as they are: the map, contracts and scenery read them; every group rolls its place anyway)
+AreaSpawns.EXTRA_GROUPS = 0.6
 AreaSpawns.MIN_CAVE_GROUP_DISTANCE = 16
 AreaSpawns.ROAD_CLEARANCE = 14
 AreaSpawns.WATER_CLEARANCE = 16
@@ -40,7 +43,7 @@ AreaSpawns.CAVE_CLEARANCE = 45
 AreaSpawns.STREAM_CLEARANCE = 12 -- from a stream's water edge (S26)
 AreaSpawns.CLIFF_CLEARANCE = 10 -- radius of gentle, dry ground around a group (S26, maps with a height function)
 AreaSpawns.EDGE = 40
-AreaSpawns.RESPAWN = { min = 30, max = 45 }
+AreaSpawns.RESPAWN = { min = 18, max = 28 } -- 2026-12-09: was 30-45 (owner: monsters barely come back)
 AreaSpawns.ELITE_RESPAWN = { min = 90, max = 150 }
 AreaSpawns.THREE_GROUPS_RADIUS = 70 -- S134h: rooms this big (after the cave's scale) hold three normal groups
 AreaSpawns.ELITE2_SEPARATION = 140 -- S134h: least distance between the two Elite IIs of a cave (tests)
@@ -171,16 +174,92 @@ local function levelRange(range: { number }, kinds: { string }): { min: number, 
 	return { min = min, max = max }
 end
 
+-- Whether a map-relative point is a place for an area group: off roads, water, streams, the `avoid` circles, cave
+-- entrances (`caves`) and reserved places (`lairs`), on gentle dry ground.
+local function groundOk(
+	def: AreaTypes.MapAreas,
+	caves: { AreaTypes.Circle },
+	lairs: { AreaTypes.Circle },
+	x: number,
+	z: number
+): boolean
+	return not AreaSpawns.nearRoad(def.roads, x, z, AreaSpawns.ROAD_CLEARANCE)
+		and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
+		and not inCircles(def.avoid, x, z, 0)
+		and not inCircles(caves, x, z, 0)
+		and not inCircles(lairs, x, z, 0)
+		and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)
+		and MapTerrain.walkable(def.map, x, z, AreaSpawns.CLIFF_CLEARANCE)
+end
+
+local function caveCircles(def: AreaTypes.MapAreas): { AreaTypes.Circle }
+	local caves: { AreaTypes.Circle } = {}
+	for _, entrance in def.caves do
+		table.insert(caves, { x = entrance.x, z = entrance.z, r = AreaSpawns.CAVE_CLEARANCE })
+	end
+	return caves
+end
+
+-- 2026-12-09 (owner: groups always come back on the same spots with the same sizes): every time a group of an area
+-- spawns, the server rolls a fresh place anywhere in its area (the same ground rules as the generated points, at least
+-- `gap` studs from the points in `taken`), a fresh size (the area profile's weights) and fresh members. The generated
+-- point stays the fallback (and what the map, contracts and events read). nil when no place was found in `tries`.
+local CIRCLES: { [any]: { { AreaTypes.Circle } } } = {}
+function AreaSpawns.randomSpot(
+	def: AreaTypes.MapAreas,
+	area: AreaTypes.Area,
+	size: { x: number, z: number },
+	rng: Rng.Rng,
+	taken: { { number } },
+	gap: number,
+	tries: number?
+): (number?, number?)
+	local circles = CIRCLES[def]
+	if not circles then
+		circles = { caveCircles(def), AreaSpawns.reservedCircles(def) }
+		CIRCLES[def] = circles
+	end
+	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
+	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
+	local x1, z1 = math.max(area.rect[1], -hx), math.max(area.rect[2], -hz)
+	local x2, z2 = math.min(area.rect[3], hx), math.min(area.rect[4], hz)
+	if x1 >= x2 or z1 >= z2 then
+		return nil, nil
+	end
+	for _ = 1, tries or 30 do
+		local x, z = rng:float(x1, x2), rng:float(z1, z2)
+		if farFrom(taken, x, z, gap) and groundOk(def, circles[1], circles[2], x, z) then
+			return x, z
+		end
+	end
+	return nil, nil
+end
+
+-- A fresh group of an area: its size from the profile's weights (GROUP_SIZE_WEIGHTS without one) and its members
+-- mixed from the area's kinds (the first is the main kind, the others repeat it 65 % of the time).
+function AreaSpawns.rollGroup(area: AreaTypes.Area, rng: Rng.Rng): { string }
+	local profile = AreaProfiles.get(area.profile)
+	local count = rng:weighted(if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
+	return members(area.kinds, count, rng)
+end
+
+-- 2026-12-09: the extra groups the server adds to `count` generated ones (AreaSpawns.EXTRA_GROUPS, rounded up).
+function AreaSpawns.extraGroups(count: number): number
+	return math.ceil(count * AreaSpawns.EXTRA_GROUPS)
+end
+
+-- A fresh roll of a cave group's members (same size weights, the cave's normal kinds).
+function AreaSpawns.rollCaveGroup(kinds: { string }, rng: Rng.Rng): { string }
+	return members(kinds, rng:weighted(AreaSpawns.GROUP_SIZE_WEIGHTS), rng)
+end
+
 -- Groups of a region map.
 function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number }): { Spawner }
 	local spawners: { Spawner } = {}
 	local placed: { { number } } = {}
 	local fx, fz = def.spawnFrame or size.x, def.spawnFrame or size.z
 	local hx, hz = fx / 2 - AreaSpawns.EDGE, fz / 2 - AreaSpawns.EDGE
-	local caves: { AreaTypes.Circle } = {}
-	for _, entrance in def.caves do
-		table.insert(caves, { x = entrance.x, z = entrance.z, r = AreaSpawns.CAVE_CLEARANCE })
-	end
+	local caves = caveCircles(def)
 	local lairs = AreaSpawns.reservedCircles(def) -- S149b: hideouts and the world boss's arena
 	for _, area in def.areas do
 		local rng = Rng.new(seedOf(area.id))
@@ -193,14 +272,7 @@ function AreaSpawns.region(def: AreaTypes.MapAreas, size: { x: number, z: number
 		while made < area.groups and tries < area.groups * 60 do
 			tries += 1
 			local x, z = rng:float(x1, x2), rng:float(z1, z2)
-			local ok = farFrom(placed, x, z, AreaSpawns.MIN_GROUP_DISTANCE)
-				and not AreaSpawns.nearRoad(def.roads, x, z, AreaSpawns.ROAD_CLEARANCE)
-				and not inCircles(def.lakes, x, z, AreaSpawns.WATER_CLEARANCE)
-				and not inCircles(def.avoid, x, z, 0)
-				and not inCircles(caves, x, z, 0)
-				and not inCircles(lairs, x, z, 0)
-				and not AreaSpawns.nearStream(def.streams, x, z, AreaSpawns.STREAM_CLEARANCE)
-				and MapTerrain.walkable(def.map, x, z, AreaSpawns.CLIFF_CLEARANCE)
+			local ok = farFrom(placed, x, z, AreaSpawns.MIN_GROUP_DISTANCE) and groundOk(def, caves, lairs, x, z)
 			if ok then
 				made += 1
 				local u = rng:next()
@@ -391,6 +463,30 @@ local function fightRooms(cave: AreaTypes.Cave): { AreaTypes.Room }
 		table.insert(list, rooms[i])
 	end
 	return list
+end
+
+-- 2026-12-09: a fresh place for a normal group of a cave: a random fighting room, anywhere in its spawn area (0.65 r,
+-- as the generated groups), `gap` studs from the points in `taken`. nil when none was found.
+function AreaSpawns.randomCaveSpot(
+	cave: AreaTypes.Cave,
+	rng: Rng.Rng,
+	taken: { { number } },
+	gap: number
+): (number?, number?)
+	local rooms = fightRooms(cave)
+	if #rooms == 0 then
+		return nil, nil
+	end
+	for _ = 1, 30 do
+		local room = rooms[rng:int(1, #rooms)]
+		local angle = rng:float(0, math.pi * 2)
+		local distance = math.sqrt(rng:next()) * room.r * 0.65
+		local x, z = room.x + math.cos(angle) * distance, room.z + math.sin(angle) * distance
+		if farFrom(taken, x, z, gap) and MapTerrain.height(cave.id, x, z) ~= nil then
+			return x, z
+		end
+	end
+	return nil, nil
 end
 
 -- `opts.pairChance` (tests only) replaces the region's chance that an Elite group is a pair.

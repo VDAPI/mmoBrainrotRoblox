@@ -2,8 +2,12 @@
 -- Monster spawners and the AI loop (DESIGN §15.1, ARCHITECTURE §7).
 --   * spawners come from Data/Spawns (per map), positions relative to the map offset; since S19 every
 --     spawner is a group of 1–4 (Logic/AreaSpawns) that spawns, fights and respawns together: hitting or
---     aggroing one member pulls the whole group, the group comes back 30–45 s after its last member died,
---     models carry GroupId / GroupSize (living members) for the client's group rings
+--     aggroing one member pulls the whole group, the group comes back its respawn window (AreaSpawns.RESPAWN /
+--     the area profile) after its last death: whole when none lives, else the missing members join the living ones
+--     once they are out of the fight (2026-12-09); a group of an area rolls a fresh place in its area, size and
+--     members every spawn (2026-12-09, owner); members that can no longer be fought (fallen under the world, idle far
+--     from the group, model gone) are removed; models carry GroupId / GroupSize (living members) for the client's
+--     group rings
 --   * a spawner sleeps (no spawning, no AI) while no player is within Combat.sleepRadius; groups asleep for
 --     SLEEP_DESPAWN seconds with nobody fighting are removed and spawn fresh on the next wake
 --   * AI ticks at Combat.aiTickRate per monster, staggered across frames
@@ -17,9 +21,12 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local AreaSpawns = require(Shared.Logic.AreaSpawns)
+local Areas = require(Shared.Data.Areas)
 local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
 local LevelLock = require(Shared.Logic.LevelLock)
+local MapTerrain = require(Shared.Logic.MapTerrain)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Monster = require(script.Parent.Parent.Entities.Monster)
@@ -28,6 +35,7 @@ local Monsters = require(Shared.Data.Monsters)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local Net = require(Shared.Net)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
+local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Spawns = require(Shared.Data.Spawns)
 local Types = require(Shared.Types)
@@ -68,6 +76,16 @@ type SpawnerRuntime = {
 	spawned: boolean, -- the group has been populated since the last despawn
 	awake: boolean,
 	asleepSince: number,
+	-- 2026-12-09: the map offset (origin = offset + the generated point; a group of an area moves `origin` each spawn)
+	offset: Vector3,
+	-- 2026-12-09: the members and variant of the group as it last spawned (a refill brings back the missing ones)
+	kinds: { string },
+	variant: "normal" | "elite" | "elite2",
+	-- 2026-12-09: the named area of a region map whose groups roll a fresh place, size and members each spawn
+	area: any?,
+	areas: any?, -- the map's Data/Areas entry
+	cave: any?, -- 2026-12-09: a cave's normal group rolls a fresh room and place, size and members each spawn
+	size: { x: number, z: number }?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -89,6 +107,7 @@ local monsters: { Monster.Monster } = {}
 local nextTick: { [Monster.Monster]: number } = {}
 local spawnerOf: { [Monster.Monster]: SpawnerRuntime } = {}
 local random = Random.new()
+local rng = Rng.new(math.floor(os.clock() * 1000) % 2147483647 + 1)
 
 local TICK = 1 / Combat.aiTickRate
 local CORPSE_SECONDS = Config.CorpseSeconds
@@ -341,7 +360,7 @@ function MonsterService.SpawnAt(
 	spawner: SpawnerRuntime?,
 	attributes: { [string]: any }?,
 	mods: MonsterStats.Mods?,
-	opts: { noKit: boolean? }?
+	opts: { noKit: boolean?, grounded: boolean? }?
 ): Monster.Monster?
 	local def = Monsters.get(monsterId)
 	if not def then
@@ -352,7 +371,8 @@ function MonsterService.SpawnAt(
 		return nil
 	end
 	local actualVariant: "normal" | "elite" | "elite2" = if def.elites then variant else "normal"
-	local ground = groundAt(at.Position)
+	-- 2026-12-09: `grounded` = the caller already stood the point on the ground (a spawner's checked spot)
+	local ground = if opts and opts.grounded then at.Position else groundAt(at.Position)
 	local monster =
 		Monster.new(def, actualVariant, level, CFrame.new(ground) * at.Rotation, context, folder, attributes, mods)
 	if opts and opts.noKit then
@@ -500,13 +520,14 @@ function MonsterService.OnDied(monster: Monster.Monster)
 	if spawner then
 		removeFrom(spawner.alive, monster)
 		refreshGroupSize(spawner)
-		if #spawner.alive == 0 then
-			local respawn = spawner.data.respawn
-			local delay = respawn.min + random:NextNumber() * (respawn.max - respawn.min)
-			spawner.respawnAt = os.clock() + delay
-			if monster.variant == "elite2" then
-				startTimers(monster, spawner, delay)
-			end
+		-- 2026-12-09 (owner: monsters barely come back): every death (re)starts the group's timer; when it runs out the
+		-- whole group comes back if none lives, else the missing members join the living ones once they are out of the
+		-- fight (a member left alive, stuck or out of reach, no longer holds the group back forever)
+		local respawn = spawner.data.respawn
+		local delay = respawn.min + random:NextNumber() * (respawn.max - respawn.min)
+		spawner.respawnAt = os.clock() + delay
+		if #spawner.alive == 0 and monster.variant == "elite2" then
+			startTimers(monster, spawner, delay)
 		end
 	end
 	fadeAndDestroy(monster)
@@ -528,6 +549,155 @@ function MonsterService.Despawn(monster: Monster.Monster)
 	monster:Destroy()
 end
 
+-- 2026-12-09: the ground a member may stand on at `position`, or nil. With a height function the ray ignores parts
+-- that do not collide (leaves, invisible markers) and the hit must lie near the terrain's height there: a group never
+-- spawns on a roof, a rock or a tree, inside a cliff or under the ground (out of reach, it held its group's respawn
+-- back for good). `clear` also asks for no colliding part (a trunk, a wall) where the body stands.
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Exclude
+overlap.RespectCanCollide = true
+local function standAt(spawner: SpawnerRuntime, position: Vector3, clear: boolean): Vector3?
+	local expected = MapTerrain.height(spawner.mapId, position.X - spawner.offset.X, position.Z - spawner.offset.Z)
+	if expected == nil then
+		return groundAt(position)
+	end
+	local y = spawner.offset.Y + expected
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { folder }
+	params.RespectCanCollide = true
+	local hit = Workspace:Raycast(Vector3.new(position.X, y + 14, position.Z), Vector3.new(0, -40, 0), params)
+	if hit == nil then
+		return Vector3.new(position.X, y, position.Z) -- terrain not streamed / written yet: trust the height function
+	end
+	if math.abs(hit.Position.Y - y) > 4 then
+		return nil
+	end
+	if clear then
+		local exclude: { Instance } = { folder, Workspace.Terrain }
+		for _, player in Players:GetPlayers() do
+			if player.Character then
+				table.insert(exclude, player.Character)
+			end
+		end
+		overlap.FilterDescendantsInstances = exclude
+		local box =
+			Workspace:GetPartBoundsInBox(CFrame.new(hit.Position + Vector3.new(0, 4, 0)), Vector3.new(6, 6, 6), overlap)
+		if #box > 0 then
+			return nil
+		end
+	end
+	return hit.Position
+end
+
+-- 2026-12-09: a fresh place for a group of an area (AreaSpawns.randomSpot: anywhere in the area) or of a cave
+-- (AreaSpawns.randomCaveSpot: anywhere in a fighting room), off the places of the other living groups of the map,
+-- checked on the ground (standAt); the generated point when none fits.
+local function pickSpot(spawner: SpawnerRuntime): Vector3
+	local fallback = spawner.offset
+		+ Vector3.new(spawner.data.position.x, spawner.data.position.y, spawner.data.position.z)
+	local taken: { { number } } = {}
+	for _, other in spawners do
+		if other ~= spawner and other.mapId == spawner.mapId and #other.alive > 0 then
+			table.insert(taken, { other.origin.X - spawner.offset.X, other.origin.Z - spawner.offset.Z })
+		end
+	end
+	for _ = 1, 6 do
+		local x, z
+		if spawner.cave then
+			x, z = AreaSpawns.randomCaveSpot(spawner.cave, rng, taken, AreaSpawns.MIN_CAVE_GROUP_DISTANCE)
+		else
+			x, z = AreaSpawns.randomSpot(
+				spawner.areas :: any,
+				spawner.area :: any,
+				spawner.size :: any,
+				rng,
+				taken,
+				AreaSpawns.MIN_GROUP_DISTANCE * 0.75,
+				20
+			)
+		end
+		if not x or not z then
+			break
+		end
+		local ground = standAt(spawner, spawner.offset + Vector3.new(x, 0, z), true)
+		if ground then
+			return ground
+		end
+	end
+	return fallback
+end
+
+-- 2026-12-09: one member of a group somewhere in its circle (standAt; the group's centre when no point fits).
+local function spawnMember(
+	spawner: SpawnerRuntime,
+	kind: string,
+	variant: "normal" | "elite" | "elite2",
+	attributes: { [string]: any }
+): Monster.Monster?
+	local data = spawner.data
+	local position: Vector3? = nil
+	for _ = 1, 4 do
+		local angle = random:NextNumber() * math.pi * 2
+		-- sqrt keeps the members evenly spread over the circle instead of bunched in the middle.
+		local radius = math.sqrt(random:NextNumber()) * data.radius
+		position =
+			standAt(spawner, spawner.origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius), false)
+		if position then
+			break
+		end
+	end
+	local grounded = position ~= nil
+	local at = position or spawner.origin
+	if not grounded and MapTerrain.has(spawner.mapId) then
+		at = standAt(spawner, spawner.origin, false) or spawner.origin
+		grounded = true
+	end
+	local level = random:NextInteger(data.level.min, data.level.max)
+	local facing = CFrame.Angles(0, random:NextNumber() * math.pi * 2, 0)
+	return MonsterService.SpawnAt(kind, variant, level, CFrame.new(at) * facing, spawner, attributes, nil, {
+		grounded = grounded,
+	})
+end
+
+-- 2026-12-09: brings back the members of a group that died while others of it live (spawner.kinds minus the living).
+local function refillGroup(spawner: SpawnerRuntime)
+	spawner.respawnAt = nil
+	local missing = table.clone(spawner.kinds)
+	for _, member in spawner.alive do
+		local index = table.find(missing, member.def.id)
+		if index then
+			table.remove(missing, index)
+		end
+	end
+	local attributes = { GroupId = spawner.data.id, GroupSize = #spawner.kinds, AreaId = spawner.data.areaId }
+	for _, kind in missing do
+		spawnMember(spawner, kind, spawner.variant, attributes)
+	end
+	refreshGroupSize(spawner)
+end
+
+-- 2026-12-09: a member that can no longer be fought (its model gone, fallen under the world, or at rest far from its
+-- group or far above / below it) leaves without rewards, so its group respawns.
+local function lostMember(spawner: SpawnerRuntime, member: Monster.Monster): boolean
+	if member.model.Parent == nil or member.root.Parent == nil then
+		return true
+	end
+	local position = member.root.Position
+	if position.Y < spawner.origin.Y - 60 then
+		return true
+	end
+	if member.state == "idle" then
+		local d = position - spawner.origin
+		if math.abs(d.Y) > 30 then
+			return true -- in the rock or under the ground at rest
+		end
+		local limit = Combat.leashMax + 60
+		return d.X * d.X + d.Z * d.Z > limit * limit
+	end
+	return false
+end
+
 -- Spawns the whole group (all members at once). A spawner with `choices` picks its kind from them (S134h: the cave
 -- Elite IIs have fixed kinds and none).
 local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
@@ -539,6 +709,17 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 		kinds = { data.choices[random:NextInteger(1, #data.choices)] }
 	end
 	local variant: "normal" | "elite" | "elite2" = data.variant :: any
+	-- 2026-12-09 (owner: groups always on the same spots, always the same size): a group of an area rolls a fresh
+	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
+	if variant == "normal" and data.lair == nil then
+		if spawner.area then
+			kinds = AreaSpawns.rollGroup(spawner.area, rng)
+			spawner.origin = pickSpot(spawner)
+		elseif spawner.cave then
+			kinds = AreaSpawns.rollCaveGroup(spawner.cave.normal, rng)
+			spawner.origin = pickSpot(spawner)
+		end
+	end
 	-- S129: the Blood Moon may bring the group back as one Elite of its first kind that has Elites (the same spawner:
 	-- level cap, home and loot of the hunting ground; after its death the group respawns and rolls again)
 	-- S134i: never in an Elite II hideout (its guards stay what the map's card says)
@@ -554,18 +735,14 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 		end
 	end
 	-- S27: AreaId = the named area (or cave) of the group, for "kill / collect in an area" side quests.
+	spawner.kinds = kinds
+	spawner.variant = variant
 	local attributes = { GroupId = data.id, GroupSize = #kinds, AreaId = data.areaId }
 	if data.variant == "elite2" then
 		clearTimers(data.id)
 	end
 	for _, kind in kinds do
-		local angle = random:NextNumber() * math.pi * 2
-		-- sqrt keeps the members evenly spread over the circle instead of bunched in the middle.
-		local radius = math.sqrt(random:NextNumber()) * data.radius
-		local position = spawner.origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-		local level = random:NextInteger(data.level.min, data.level.max)
-		local facing = CFrame.Angles(0, random:NextNumber() * math.pi * 2, 0)
-		local monster = MonsterService.SpawnAt(kind, variant, level, CFrame.new(position) * facing, spawner, attributes)
+		local monster = spawnMember(spawner, kind, variant, attributes)
 		-- S134i: a hideout's Elite II comes back quietly (the map never tells whether it lives)
 		if monster and announce and monster.variant == "elite2" and data.lair == nil then
 			for _, player in Players:GetPlayers() do
@@ -639,8 +816,18 @@ local function updateSpawners()
 			end
 			continue
 		end
+		for _, member in table.clone(spawner.alive) do
+			if lostMember(spawner, member) then
+				MonsterService.Despawn(member)
+				spawner.respawnAt = spawner.respawnAt or now + spawner.data.respawn.min
+			end
+		end
 		if spawner.respawnAt and spawner.respawnAt <= now then
-			spawnGroup(spawner, true)
+			if #spawner.alive == 0 then
+				spawnGroup(spawner, true)
+			elseif groupIdle(spawner) then
+				refillGroup(spawner)
+			end
 		elseif not spawner.spawned or (#spawner.alive == 0 and spawner.respawnAt == nil) then
 			spawnGroup(spawner, false)
 		end
@@ -771,12 +958,34 @@ function MonsterService.Init(registry)
 			log:warn("spawns for unknown map %s", mapId)
 			continue
 		end
+		local areaDefs = Areas.byMap[mapId]
+		local areaById: { [string]: any } = {}
+		if areaDefs then
+			for _, area in areaDefs.areas do
+				areaById[area.id] = area
+			end
+		end
+		local offset = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 		for _, data in list do
 			if not Monsters.get(data.monster) then
 				log:warn("spawner %s uses unknown monster %s", data.id, data.monster)
 				continue
 			end
+			local area = if data.lair == nil
+					and data.variant == "normal"
+					and data.areaId
+				then areaById[data.areaId]
+				else nil
+			local cave = Areas.caves.byId[mapId]
+			local roams = data.lair == nil and data.variant == "normal" and (area ~= nil or cave ~= nil)
 			table.insert(spawners, {
+				offset = offset,
+				kinds = data.members or { data.monster },
+				variant = data.variant :: any,
+				area = area,
+				areas = if area then areaDefs else nil,
+				cave = if roams and area == nil and cave and #cave.normal > 0 then cave else nil,
+				size = map.size,
 				data = data,
 				mapId = mapId,
 				origin = Vector3.new(
@@ -790,6 +999,38 @@ function MonsterService.Init(registry)
 				awake = false,
 				asleepSince = 0,
 			})
+		end
+		-- 2026-12-09 (owner: too few monsters): extra groups per area / cave (AreaSpawns.extraGroups), copies of its
+		-- generated groups; they roll their own place, size and members each spawn like every group there
+		local byArea: { [string]: { SpawnerRuntime } } = {}
+		local order: { string } = {}
+		for i = #spawners, 1, -1 do
+			local spawner = spawners[i]
+			if spawner.mapId ~= mapId then
+				break
+			end
+			if spawner.area or spawner.cave then
+				local key = spawner.data.areaId or mapId
+				if not byArea[key] then
+					byArea[key] = {}
+					table.insert(order, key)
+				end
+				table.insert(byArea[key], 1, spawner)
+			end
+		end
+		table.sort(order)
+		for _, key in order do
+			local group = byArea[key]
+			for n = 1, AreaSpawns.extraGroups(#group) do
+				local source = group[(n - 1) % #group + 1]
+				local data = table.clone(source.data)
+				data.id = `{source.data.id}_x{n}`
+				local copy = table.clone(source)
+				copy.data = data
+				copy.alive = {}
+				copy.kinds = data.members or { data.monster }
+				table.insert(spawners, copy)
+			end
 		end
 	end
 end

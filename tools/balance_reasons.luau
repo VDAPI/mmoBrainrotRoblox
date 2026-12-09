@@ -7924,5 +7924,41 @@ return {
 				why = "new rung C8 at level 55: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER)",
 			},
 		},
+		["AreaProfiles:byId.exp.respawn.min"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["AreaProfiles:byId.exp.respawn.max"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["AreaProfiles:byId.loot.respawn.min"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["AreaProfiles:byId.loot.respawn.max"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["AreaProfiles:byId.gold.respawn.min"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
+		["AreaProfiles:byId.gold.respawn.max"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09: monsters barely come back on the hunting grounds; every respawn window ~40 % shorter (exp 20-30 -> 11-17, loot 45-60 -> 28-38, gold and neutral 30-45 -> 18-28), the profiles keep their order (exp fastest, loot slowest); with the server's extra groups (AreaSpawns.EXTRA_GROUPS) and the refill of half-killed groups the EXP/h of a crowded ground rises on purpose",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

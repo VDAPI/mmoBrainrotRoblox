@@ -53,7 +53,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.exp",
 		descKey = "area.profile.exp.desc",
 		sizeWeights = { [1] = 10, [2] = 25, [3] = 35, [4] = 30 },
-		respawn = { min = 20, max = 30 },
+		respawn = { min = 11, max = 17 }, -- 2026-12-09: was 20-30
 		hpMul = 0.85,
 		atkMul = 1,
 		expMul = 1,
@@ -69,7 +69,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.loot",
 		descKey = "area.profile.loot.desc",
 		sizeWeights = { [1] = 40, [2] = 35, [3] = 20, [4] = 5 },
-		respawn = { min = 45, max = 60 },
+		respawn = { min = 28, max = 38 }, -- 2026-12-09: was 45-60
 		hpMul = 1.25,
 		atkMul = 1.1,
 		expMul = 0.8,
@@ -85,7 +85,7 @@ local byId: { [string]: Profile } = {
 		nameKey = "area.profile.gold",
 		descKey = "area.profile.gold.desc",
 		sizeWeights = { [1] = 30, [2] = 30, [3] = 25, [4] = 15 },
-		respawn = { min = 30, max = 45 },
+		respawn = { min = 18, max = 28 }, -- 2026-12-09: was 30-45
 		hpMul = 1,
 		atkMul = 1,
 		expMul = 0.85,
