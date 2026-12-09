@@ -488,6 +488,11 @@ export type RibbonOpts = {
 	-- each bent like an arc of a circle (keep each under half a turn), smooth at any frame rate; `ease` is not used
 	beams: number?,
 	coreOnly: boolean?, -- only the crisp core (no halo)
+	brightness: number?, -- beams only: the beams' Brightness (default 1.5; lower keeps a colour under bloom)
+	-- 2026-12-09 (Studio round 12: "Cleave at 0.3 s: only the hit flash", its arc only began at the far edge at the hit,
+	-- when the blade was already halfway across) seconds of the ribbon already drawn when it is called: the swing is
+	-- caught up to the blade (beams only; the skills window draws it from the start)
+	pre: number?,
 }
 
 -- (Studio review 2026-12-09, round 4: trailStreak is a few hairlines on a clear image, so a streak of it narrower than
@@ -585,8 +590,10 @@ local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color:
 	if not lite then
 		table.insert(layers, { width = width, alpha = RIBBON_BODY_ALPHA, white = (o.white or 0.45) * 0.5, taper = 0.4 })
 	end
+	local pre = math.clamp(o.pre or 0, 0, seconds)
 	for k, layer in layers do
 		for i = 0, n - 1 do
+			local due = each * i - pre -- when this piece starts, from now (< 0: it has already run that long)
 			local piece: BeamOpts = {
 				width = layer.width,
 				seconds = each + life,
@@ -599,18 +606,22 @@ local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color:
 				to = o.to,
 				white = layer.white,
 				taper = layer.taper,
+				brightness = o.brightness,
+				age = if due < 0 then -due else nil,
 			}
 			-- (core: the key only names a texture for the skills window, which draws a trail instead)
-			if i == 0 then
-				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, piece)
+			if due <= 0 then
+				if -due < each + life then
+					SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, piece)
+				end
 			else
-				Clock.after(each * i, function()
+				Clock.after(due, function()
 					SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, piece)
 				end)
 			end
 		end
 	end
-	local started = Clock.now()
+	local started = Clock.now() - pre
 	local function headAt(): Vector3?
 		local u = if seconds > 0 then math.clamp((Clock.now() - started) / seconds, 0, 1) else 1
 		return path(u)
@@ -619,11 +630,11 @@ local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color:
 		SgKit.stream(function(): CFrame?
 			local p = headAt()
 			return if p then CFrame.new(p) else nil
-		end, o.emit, color, o.rate or 30, seconds + 0.05, o.emitOpts)
+		end, o.emit, color, o.rate or 30, seconds - pre + 0.05, o.emitOpts)
 	end
 	local onEnd = o.onEnd
 	if onEnd then
-		Clock.after(seconds, function()
+		Clock.after(seconds - pre, function()
 			local p = path(1)
 			if p then
 				onEnd(p)
@@ -752,6 +763,9 @@ export type BeamOpts = {
 	to: Color3?,
 	white: number?,
 	taper: number?,
+	-- 2026-12-09 (Studio round 12): seconds the beam has already run when it is made (a piece of a ribbon that began
+	-- before the call: a swing whose blade is halfway across at the hit)
+	age: number?,
 }
 
 -- A piece of a path: path(u) from u0 to u1, its far end growing from u0 to u1 over `grow` seconds (0: whole at once).
@@ -935,11 +949,12 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			beam.Width1 = w * (1 - (1 - taper) * f1)
 		end
 	end
+	local age = math.max(0, o.age or 0)
 	if path then
 		beam.Segments = math.max(beam.Segments, 16)
-		placePath(path, 0)
+		placePath(path, age)
 		if o.trail and not folded then
-			trailLook(path, 0, o.trail, o.alpha or 0)
+			trailLook(path, age, o.trail, o.alpha or 0)
 		end
 	else
 		place(a, b)
@@ -947,7 +962,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local seconds = o.seconds or 0.4
 	local alpha = o.alpha or 0
 	local hold = seconds * (o.hold or 0.3)
-	local started = Clock.now()
+	local started = Clock.now() - age
 	local follow = o.follow
 	animate(function(now: number): boolean
 		local t = now - started
@@ -1023,6 +1038,11 @@ export type BoltOpts = {
 	white: number?,
 	whiteEnd: number?,
 	brightness: number?,
+	-- 2026-12-09 (Studio round 12: Chain Lightning still "white with a slight lavender halo"): the halo's transparency
+	-- (default 0.25), LightEmission (default the texture's: lower shows its colour over light ground) and colour
+	haloAlpha: number?,
+	haloEmission: number?,
+	haloColor: Color3?,
 }
 
 local FLICKER_GAP = 0.07 -- seconds between the strikes of a bolt
@@ -1055,11 +1075,12 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	-- the strikes are crisp white-hot cores (CORE of the width, untextured: round 5) bent along the jagged path, the
 	-- halo a long soft spindle of glow)
 	if o.halo and not o.simple then
-		SgKit.beam(a, b, "glow", color, {
+		SgKit.beam(a, b, "glow", o.haloColor or color, {
 			width = width * o.halo,
 			seconds = seconds + (flickers - 1) * FLICKER_GAP,
 			hold = 0.35,
-			alpha = 0.25,
+			alpha = o.haloAlpha or 0.25,
+			emission = o.haloEmission,
 		})
 	end
 	local function strike(f: number)

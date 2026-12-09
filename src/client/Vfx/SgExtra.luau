@@ -116,15 +116,17 @@ local LOOKS: { [string]: Look } = {
 		puffTint = Color3.fromHex("#9C8A72"),
 		cracks = true,
 	},
+	-- (Studio round 12, the blood rule: the darkSpark texture is a droplet, and dark red droplets and a dark red cloud
+	-- read as blood) glowing crimson sparks rising like heat, ember-orange bright sparks, charcoal smoke
 	rage = {
-		key = "darkSpark",
-		tint = Color3.fromHex("#C3182B"),
-		size = { 0.45, 0 },
+		key = "spark",
+		tint = Color3.fromHex("#D8352A"),
+		size = { 0.4, 0 },
 		drift = 4,
 		streak = true,
-		spark = Color3.fromHex("#FF5A5A"),
+		spark = Color3.fromHex("#FF8A3C"),
 		puff = "smoke",
-		puffTint = Color3.fromHex("#5E0A14"),
+		puffTint = Color3.fromHex("#2E2828"),
 	},
 }
 

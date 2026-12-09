@@ -142,7 +142,9 @@ local SkillVfx: { [string]: Entry } = {
 	bladeWhirl = e({
 		color = "class",
 		sound = "",
-		trail = true,
+		-- Studio review 2026-12-09, round 11: no weapon trail. A Trail adds one point a frame, so a turn of the body in
+		-- 0.2 s drew the blade's sweep as a polygon at 15-30 fps; the ring of steel (sgwBladeWhirlCast / Tornado) is
+		-- drawn by bent beams round the body instead and is round at any frame rate.
 		sg = true,
 		castFx = { "sgwBladeWhirlCast" },
 		impact = { "sgwBladeWhirlCore", "sgwBladeWhirlTornado", "sgwBladeWhirlDust" },

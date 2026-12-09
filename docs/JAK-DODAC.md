@@ -124,7 +124,10 @@
   Podpis umiejętności (2026-12-08/09): kawałki `sg<w|c|h|m>…` w `client/Vfx/Sg<Klasa>` z kosztem w `Data/SgVfx<Klasa>`
   (`tests/sgvfx.spec`), narzędzia w `Vfx/SgKit`; szybki łuk lub spirala (ponad ~10 rad/s, np. zamach, wir) to
   `SgKit.ribbon(…, { beams = n })` (wiązki do pół obrotu każda, gładkie przy każdym FPS; koszt 2 wiązki na kawałek,
-  1 z `coreOnly`), wolniejsze i proste smugi zostają na `Trail`.
+  1 z `coreOnly`), wolniejsze i proste smugi zostają na `Trail`. Łuk zamachu, który w chwili trafienia jest już w
+  połowie, dostaje `pre` (sekundy łuku narysowane przed trafieniem, z czasów `Data/SkillMotions`). Czerwień nie jaśnieje
+  ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`), a tekstura `darkSpark` (kropla) nigdy w czerwieni
+  (krew; `sgvfx.spec` pilnuje Wojownika i szkoły furii).
 - **Okno umiejętności** (S139): drzewko puli i szczegóły tylko z `PathView.poolView` / `skillDetails` (rezerwacja przez
   `PathView.planned`), kafelek `SkillsWindow/Tile`; nowa umiejętność dostaje `skill.<id>.short` (PL, EN, ≤ 60 znaków,
   najwyżej jeden placeholder z `values`), nowe pole `values` etykietę `skills.field.<pole>` (`localization.spec`).

@@ -16254,6 +16254,16 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `sgwCarnageVortex`; `BoltOpts.white` / `whiteEnd` / `brightness`, `sgmChainLink` i `CORE_TINT` (fiolet do końca),
   `sgmLightningBoltShot` (wiązka za czubkiem, `STORM_DEEP`), `sgcHammer` (`DEEP_GOLD`, jasność ≤ 1,4). Pełne testy
   10621/0. Pliki: `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Vfx/SgCleric`, `Data/SgVfxWarrior`, `Data/SgVfxMage`.
+- Dwunasta runda w Studio (Wir okrągły przy 15 FPS; reszta do poprawy): Wir Ostrzy stalowy od głowy do ogona (bez
+  koloru klasy, `brightness` 1,2), spirala rzutu przeciwnie do wskazówek zegara jak ciało, od ostrza z prawej, bez
+  smugi broni (`SkillVfx.bladeWhirl.trail`); `RibbonOpts.pre` / `brightness`, `BeamOpts.age` (łuk dogoniony do broni
+  w chwili trafienia); Rozpłatanie (szeroki półksiężyc stali i gorąca krawędź, `CLEAVE_PRE`), Zamach Tarczą (jedno
+  pasmo bursztynowego złota z jasnym brzegiem, słabsze światło, `SWEEP_PRE`); szkoła furii bez kropli i czerwonej mgły
+  (`RAGE`, `ASH`: Rzeź, Rozdarcie, Brutalny Cios, Egzekucja, Krwawy Szał, Prowokacja, Furia, `SgExtra.rage`, test
+  w `sgvfx.spec`); `BoltOpts.haloAlpha` / `haloEmission` / `haloColor`, Łańcuch czysty fiolet (jasność 1,4), łuki
+  ładowania Pioruna fioletowe przy dłoni, gdy czubek broni jest za plecami (`chargePoint`); Młot Niebios głębsze złoto
+  (245, 168, 48), szerokie warstwy `LightEmission` 0,5. Pliki: `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`,
+  `Vfx/SgCleric`, `Vfx/SgExtra`, `Data/SgVfxWarrior`, `Data/SgVfxMage`, `Data/SkillVfx`, `tests/sgvfx.spec.luau`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

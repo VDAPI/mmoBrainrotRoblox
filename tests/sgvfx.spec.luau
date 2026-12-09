@@ -147,4 +147,15 @@ describe("skill signatures (sg pieces, owner 2026-12-08)", function()
 			end
 		end
 	end)
+
+	-- Studio round 12 (2026-12-09): Carnage's dark-red darkSpark particles "READ AS BLOOD" (the texture is a droplet);
+	-- the owner's rule is no blood, so the Warrior's pieces and the rage school's breakpoint extras never use it
+	it("the Warrior's pieces and the rage school never use the droplet texture", function()
+		for _, path in { "src/client/Vfx/SgWarrior.luau", "src/client/Vfx/SgExtra.luau" } do
+			local source = fs.readFile(path)
+			local rage = string.match(source, "\n\trage = (%b{})") or ""
+			local scope = if path == "src/client/Vfx/SgWarrior.luau" then source else rage
+			expect({ path, #scope > 0, string.find(scope, '"darkSpark"', 1, true) == nil }).toEqual({ path, true, true })
+		end
+	end)
 end)

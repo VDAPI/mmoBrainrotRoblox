@@ -4,8 +4,9 @@
 -- when the blow lands), described in Data/SgVfxWarrior, registered through Vfx/LmPieces. Built only from Vfx/SgKit:
 -- textured particles, beams, trails on invisible carriers and glowing ground images.
 -- The class's look: steel, weight, earth and fury. Steel glints and white-hot spark showers on blade hits, rolling
--- dust and stone debris on slams, heat and embers on rage, golden light on the shield school (Guardian), dark crimson
--- energy on the two-handed school (energy and mist only, never blood). Every skill has four pieces of its own: the
+-- dust and stone debris on slams, heat and embers on rage, golden light on the shield school (Guardian), crimson
+-- energy on the two-handed school (glowing energy, sparks and charcoal smoke only: never droplets or a red mist, nothing
+-- that reads as blood). Every skill has four pieces of its own: the
 -- wind-up (cast), the core flash, the body (the skill's shape) and what lingers (trail); a few add one for allies.
 
 local LmTypes = require(script.Parent.LmTypes)
@@ -40,9 +41,15 @@ local ROCK = Color3.fromHex("#5E5348")
 local CRACK = Color3.fromHex("#2A221C")
 local GOLD = Color3.fromHex("#F2C14E")
 local GOLD_PALE = Color3.fromHex("#FFF1BE")
+local GOLD_DEEP = Color3.fromHex("#E0962A") -- (Studio round 12: pale gold under bloom read as a yellow screen) amber gold
 local CRIMSON = Color3.fromHex("#C3182B")
 local DARK_CRIMSON = Color3.fromHex("#5E0A14")
 local SHADOW = Color3.fromHex("#22080E")
+-- (Studio round 12: Carnage's "dark-red droplets READ AS BLOOD": the darkSpark texture is a droplet, and dark red smoke
+-- on a body reads as a mist of blood) the fury is glowing energy (RAGE, never lightened toward white: that is pink)
+-- and charcoal smoke (ASH); the droplet texture and dark red mist are never used on this class
+local RAGE = Color3.fromHex("#D8352A")
+local ASH = Color3.fromHex("#2E2828")
 
 -- Helpers ------------------------------------------------------------------------------------------------------------
 
@@ -232,7 +239,7 @@ local function swing(frame: CFrame, radius: number, from: number, to: number, ti
 end
 
 -- The heart of a blow: a star of `key` (hitStar, rays, star) flashing over a soft core, and a light.
-local function heart(ctx: Ctx, at: Vector3, color: Color3, size: number, key: string, star: number)
+local function heart(ctx: Ctx, at: Vector3, color: Color3, size: number, key: string, star: number, glare: number?)
 	spray(ctx, at, key, color:Lerp(WHITE, 0.4), 2, {
 		speed = { 0, 0 },
 		life = { 0.14, 0.2 },
@@ -243,7 +250,7 @@ local function heart(ctx: Ctx, at: Vector3, color: Color3, size: number, key: st
 		zOffset = 2,
 	})
 	SgKit.core(at, color, size, 0.24, ctx.simple)
-	light(ctx, at, color, size * 4, 5, 0.3)
+	light(ctx, at, color, size * 4, glare or 5, 0.3)
 end
 
 -- Dust thrown up and rolling (the texture lit like the scene).
@@ -491,15 +498,20 @@ pieces.sgwBladeWhirlCast = function(ctx: Ctx)
 	-- (round 6: the whirl read white over the body) blue steel, not near-white; (round 10: "the spin trail thin and
 	-- pale, barely visible on the floor") wider, with a body of colour (less added light) that reads on a light floor
 	local steel = STEEL_DEEP:Lerp(STEEL, 0.4)
-	-- (round 11: a trail turning this fast is a polygon at a low frame rate) drawn by beams, two arcs a streak
+	-- (round 11: a trail turning this fast is a polygon at a low frame rate) drawn by beams, two arcs a streak.
+	-- (Studio round 12: "cream and salmon, not steel", "turning against the body") steel to the tail (the class's red
+	-- lightened read pink), counterclockwise from above like the spin, from the blade wound back on the right
+	local look = SgKit.facing(ctx.caster)
+	local wound = math.atan2(look.Z, look.X) + math.pi / 2 + 0.6
 	for k = 0, 1 do
-		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, 0.9, k * math.pi), ctx.seconds + 0.05, steel, {
+		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, -0.9, wound + k * math.pi), ctx.seconds + 0.05, steel, {
 			width = 0.7,
 			life = 0.25,
 			key = "trailStreak",
-			to = ctx.color,
+			to = STEEL_DARK,
 			emission = 0.5,
 			white = 0.2,
+			brightness = 1.2,
 			simple = ctx.simple,
 			beams = 2,
 		})
@@ -560,15 +572,18 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	local front = math.atan2(look.Z, look.X)
 	-- (Studio review 2026-12-09, round 3: "the disc is weak and whitish, not steel": a darker blue steel with a body of
 	-- colour (lower light emission), a bright edge at the sweep's head, sparks thrown off the blade's tip)
-	local edge = STEEL_DEEP:Lerp(ctx.color, 0.15)
+	-- (Studio round 12: "cream with salmon, pinkish red at 0.5 s, not steel": the tail turned the class's red and the
+	-- head was lightened to near white) steel from head to tail, darker as it fades, the head a cool steel, dimmer beams
+	local edge = STEEL_DEEP:Lerp(STEEL, 0.25)
 	local ring = SgKit.helix(centre, reach, reach, -0.6, -0.6, -1, front)
 	SgKit.ribbon(ring, WHIRL_TURN, edge, {
 		width = 2.2,
 		life = 0.3,
 		key = "trailStreak",
-		to = ctx.color,
+		to = STEEL_DARK,
 		emission = 0.5,
-		white = 0.6,
+		white = 0.4,
+		brightness = 1.2,
 		simple = ctx.simple,
 		beams = 2,
 		emit = "spark",
@@ -612,14 +627,15 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 		SgKit.ribbon(
 			SgKit.helix(centre, reach * 1.08, reach * 1.08, 0.25, 0.25, -1, front + math.pi),
 			WHIRL_TURN,
-			STEEL,
+			STEEL:Lerp(STEEL_DEEP, 0.25),
 			{
 				width = 1.2,
 				life = 0.22,
 				key = "trailStreak",
-				to = ctx.color,
+				to = STEEL_DEEP,
 				emission = 0.8,
-				white = 0.3,
+				white = 0.15,
+				brightness = 1.2,
 				beams = 2,
 				coreOnly = true,
 			}
@@ -634,7 +650,7 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	local level = blades()
 	if level then
 		-- (round 4: "big soft white / pale blue discs, not steel": the image is drawn 1.6x bright, so a darker steel)
-		SgKit.disc(level, "swirl", reach, STEEL_DARK:Lerp(ctx.color, 0.1), {
+		SgKit.disc(level, "swirl", reach, STEEL_DARK, {
 			seconds = 0.42,
 			from = 0.75,
 			grow = 0.3,
@@ -655,9 +671,10 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 					width = 0.95,
 					life = 0.28,
 					key = "trailStreak",
-					to = ctx.color,
+					to = STEEL_DARK,
 					emission = 0.5,
 					white = 0.2,
+					brightness = 1.2,
 					beams = 1,
 					coreOnly = true,
 				}
@@ -741,7 +758,7 @@ pieces.sgwTauntPull = function(ctx: Ctx)
 		parallel = true,
 		squash = -0.5,
 	})
-	spray(ctx, CFrame.new(g + UP * 0.8), "smoke", DARK_CRIMSON, 20, {
+	spray(ctx, CFrame.new(g + UP * 0.8), "smoke", ASH:Lerp(DUST_DARK, 0.4), 20, {
 		shape = "sphere",
 		surface = true,
 		inward = true,
@@ -750,7 +767,7 @@ pieces.sgwTauntPull = function(ctx: Ctx)
 		life = { 0.55, 0.6 },
 		sizeSeq = ns({ { 0, 3 }, { 1, 1.2 } }),
 		alphaSeq = ns({ { 0, 1 }, { 0.3, 0.5 }, { 1, 1 } }),
-		emission = 0.3,
+		emission = 0,
 		rot = { 0, 360 },
 	})
 end
@@ -777,7 +794,7 @@ pieces.sgwTauntEmbers = function(ctx: Ctx)
 end
 
 -- Bloodlust ----------------------------------------------------------------------------------------------------------
--- Crimson mist draws into the body; an aura flare: mist bursting out, a ring rolling, a rising column, embers.
+-- Crimson glow draws into the body; an aura flare: a burst of heat, a ring of smoke rolling, a rising column, embers.
 
 pieces.sgwBloodlustCast = function(ctx: Ctx)
 	gather(
@@ -814,23 +831,24 @@ pieces.sgwBloodlustMist = function(ctx: Ctx)
 		return
 	end
 	local feet = SgKit.ground(chest)
-	spray(ctx, chest, "smoke", CRIMSON, 24, {
+	-- (Studio round 12, the blood rule) a burst of glowing heat, not a crimson mist; the rolling ring is charcoal smoke
+	spray(ctx, chest, "smoke", RAGE:Lerp(EMBER, 0.5), 24, {
 		shape = "sphere",
 		area = Vector3.new(3, 3, 3),
 		speed = { 4, 8 },
 		drag = 3,
 		sizeSeq = ns({ { 0, 2 }, { 1, 5 } }),
-		life = { 0.7, 1.1 },
-		alphaSeq = ns({ { 0, 0.35 }, { 0.6, 0.6 }, { 1, 1 } }),
-		emission = 0.35,
+		life = { 0.6, 0.9 },
+		alphaSeq = ns({ { 0, 0.45 }, { 0.6, 0.7 }, { 1, 1 } }),
+		emission = 0.7,
 		rot = { 0, 360 },
 		rotSpeed = { -60, 60 },
 	})
-	ring(ctx, feet + UP * 0.4, "smoke", DARK_CRIMSON, 18, 12, {
+	ring(ctx, feet + UP * 0.4, "smoke", ASH, 18, 12, {
 		life = { 0.8, 1.2 },
 		sizeSeq = ns({ { 0, 1.5 }, { 1, 4 } }),
 		alphaSeq = ns({ { 0, 0.4 }, { 1, 1 } }),
-		emission = 0.25,
+		emission = 0,
 		rot = { 0, 360 },
 	})
 	stream(ctx, SgKit.fixedFrame(feet + UP * 0.3), "glow", CRIMSON, 50, 0.5, {
@@ -1283,6 +1301,12 @@ pieces.sgwCleaveCore = function(ctx: Ctx)
 	heart(ctx, frame.Position + frame.LookVector * r * 0.45, STEEL, 3, "hitStar", 5)
 end
 
+-- The blade's sweep across Cleave's cone (Data/SkillMotions cleave): from the far left at 0.2 s to the far right at
+-- 0.36 s, crossing the middle at the hit (0.27), so the arc is already CLEAVE_PRE s drawn when the hit's pieces start.
+local CLEAVE_SWEEP = 0.16
+local CLEAVE_PRE = 0.07
+local CLEAVE_OVER = 25 -- degrees the swing runs past the cone at each side
+
 pieces.sgwCleaveFan = function(ctx: Ctx)
 	local frame, r, angle = coneOf(ctx)
 	local half = angle / 2
@@ -1292,22 +1316,43 @@ pieces.sgwCleaveFan = function(ctx: Ctx)
 		local dir = (frame * CFrame.Angles(0, math.rad(a), 0)).LookVector
 		local lift = UP * (0.3 * math.sin(i * 1.7))
 		SgKit.after(i * 0.018, function()
+			-- (Studio round 12: "a red wedge": the streaks' tails turned the class's red) steel to the tail
 			SgKit.ribbon(
 				SgKit.line(frame.Position + dir * 1.2 + lift, frame.Position + dir * r + lift),
 				0.09,
 				STEEL,
-				{ width = 0.55, life = 0.2, key = "trailStreak", to = ctx.color, simple = ctx.simple }
+				{ width = 0.55, life = 0.2, key = "trailStreak", to = STEEL_DEEP, simple = ctx.simple }
 			)
 		end)
 	end
-	-- (round 11: a 0.14 s trail is two or three points at a low frame rate) the swing is drawn by a beam bent like an arc
-	SgKit.ribbon(swing(frame, r * 0.85, half, -half, 0), 0.14, HOT, {
-		width = 0.8,
-		life = 0.22,
+	-- (round 11: a 0.14 s trail is two or three points at a low frame rate) the swing is drawn by beams bent like arcs.
+	-- (Studio round 12: "at 0.3 s only the hit flash and a red wedge": a thin white line that only began at the far
+	-- edge at the hit, when the blade was already halfway across) a wide crescent of blue steel caught up to the blade
+	-- (`pre`), running past the cone at both sides, its white-hot edge on the outside throwing sparks
+	local reach = half + CLEAVE_OVER
+	local arcs = math.max(1, math.ceil(reach * 2 / 100))
+	SgKit.ribbon(swing(frame, r * 0.78, reach, -reach, 0), CLEAVE_SWEEP, STEEL_DEEP:Lerp(STEEL, 0.3), {
+		width = 2.6,
+		life = 0.3,
+		key = "trailStreak",
+		to = STEEL_DARK,
+		white = 0.35,
+		emission = 0.45,
+		brightness = 1.1,
+		simple = ctx.simple,
+		beams = arcs,
+		pre = CLEAVE_PRE,
+	})
+	SgKit.ribbon(swing(frame, r * 0.9, reach, -reach, 0), CLEAVE_SWEEP, HOT, {
+		width = 0.55,
+		life = 0.2,
 		key = "trailStreak",
 		to = SPARK,
+		white = 0.2,
 		simple = ctx.simple,
-		beams = math.ceil(angle / 150),
+		beams = arcs,
+		coreOnly = true,
+		pre = CLEAVE_PRE,
 		emit = "spark",
 		rate = 320,
 		emitOpts = {
@@ -1333,19 +1378,24 @@ pieces.sgwCleaveDust = function(ctx: Ctx)
 		speed = { r * 0.8, r * 1.4 },
 		drag = 3,
 	})
-	spray(ctx, frame.Position + frame.LookVector * r * 0.5, "darkSpark", ROCK, 20, {
+	-- stone chips (the droplet texture is never used on this class: Studio round 12)
+	spray(ctx, frame.Position + frame.LookVector * r * 0.5, "debris", ROCK, 20, {
 		dir = frame.LookVector,
 		spread = angle / 2,
 		speed = { 6, 14 },
 		life = { 0.4, 0.7 },
-		size = { 0.3, 0.1 },
+		size = { 0.3, 0.15 },
 		accel = Vector3.new(0, -40, 0),
+		rot = { 0, 360 },
 		rotSpeed = { -200, 200 },
+		emission = 0,
 	})
 end
 
 -- Rend ---------------------------------------------------------------------------------------------------------------
--- Crimson energy creeps along the blade; two crossing crimson streaks tear the target, dark sparks, a crimson haze.
+-- Crimson energy creeps along the blade; two crossing streaks of glowing crimson tear the target, hot sparks, smoke and
+-- embers smouldering. (Studio round 12, the blood rule: the droplets falling off the streaks and the crimson mist on the
+-- target read as blood; the bleed itself is never drawn, Data/StatusAuras)
 
 pieces.sgwRendCast = function(ctx: Ctx)
 	local tip = tipOf(ctx)
@@ -1355,12 +1405,12 @@ pieces.sgwRendCast = function(ctx: Ctx)
 		size = { 1, 0.3 },
 		alpha = { 0.4, 1 },
 	})
-	stream(ctx, tip, "darkSpark", DARK_CRIMSON, 30, ctx.seconds, {
-		speed = { 0.5, 1.5 },
-		life = { 0.3, 0.5 },
-		size = { 0.3, 0 },
-		accel = Vector3.new(0, 2, 0),
-		rotSpeed = { -200, 200 },
+	stream(ctx, tip, "spark", RAGE:Lerp(EMBER, 0.4), 30, ctx.seconds, {
+		speed = { 1, 2.5 },
+		life = { 0.2, 0.35 },
+		size = { 0.25, 0 },
+		accel = Vector3.new(0, 5, 0),
+		parallel = true,
 	})
 end
 
@@ -1381,26 +1431,29 @@ pieces.sgwRendTear = function(ctx: Ctx)
 	local cuts = { { side + UP, -side - UP }, { -side + UP, side - UP } }
 	for i, c in cuts do
 		SgKit.after((i - 1) * 0.07, function()
-			SgKit.ribbon(SgKit.line(at + back + c[1] * 1.7, at + back + c[2] * 1.7), 0.08, CRIMSON, {
+			SgKit.ribbon(SgKit.line(at + back + c[1] * 1.7, at + back + c[2] * 1.7), 0.08, RAGE:Lerp(EMBER, 0.35), {
 				width = 0.8,
 				life = 0.3,
 				key = "trailStreak",
-				to = DARK_CRIMSON,
+				to = CRIMSON,
+				white = 0,
+				emission = 0.9,
 				simple = ctx.simple,
-				emit = "darkSpark",
-				rate = 260,
+				emit = "spark",
+				rate = 220,
 				emitOpts = {
 					speed = { 3, 8 },
-					life = { 0.3, 0.55 },
-					size = { 0.35, 0 },
-					accel = Vector3.new(0, -25, 0),
-					rotSpeed = { -300, 300 },
+					life = { 0.15, 0.3 },
+					size = { 0.25, 0 },
+					colorSeq = ColorSequence.new(HOT, RAGE),
+					parallel = true,
+					drag = 3,
 					simple = ctx.simple,
 				},
 			})
 		end)
 	end
-	spray(ctx, at, "spark", CRIMSON:Lerp(WHITE, 0.2), 24, {
+	spray(ctx, at, "spark", RAGE:Lerp(HOT, 0.35), 24, {
 		speed = { 10, 18 },
 		life = { 0.2, 0.35 },
 		size = { 0.3, 0 },
@@ -1415,18 +1468,19 @@ pieces.sgwRendMist = function(ctx: Ctx)
 	if not at then
 		return
 	end
-	spray(ctx, at, "smoke", CRIMSON, 12, {
+	-- charcoal smoke smouldering off the struck and glowing embers rising (was a crimson mist: the blood rule)
+	spray(ctx, at, "smoke", ASH, 10, {
 		area = Vector3.new(1.5, 2, 1.5),
 		speed = { 0.5, 1.5 },
 		life = { 1, 1.4 },
 		sizeSeq = ns({ { 0, 1 }, { 1, 2.6 } }),
-		alphaSeq = ns({ { 0, 1 }, { 0.25, 0.55 }, { 1, 1 } }),
+		alphaSeq = ns({ { 0, 1 }, { 0.25, 0.6 }, { 1, 1 } }),
 		accel = Vector3.new(0, 1.5, 0),
-		emission = 0.3,
+		emission = 0,
 		rot = { 0, 360 },
 		rotSpeed = { -30, 30 },
 	})
-	SgKit.embers(at - UP * 0.8, DARK_CRIMSON:Lerp(CRIMSON, 0.5), 14, 1.5, { simple = ctx.simple })
+	SgKit.embers(at - UP * 0.8, RAGE:Lerp(EMBER, 0.4), 14, 1.5, { simple = ctx.simple })
 end
 
 -- Titan's Wrath ------------------------------------------------------------------------------------------------------
@@ -1505,19 +1559,30 @@ pieces.sgwTitansWrathEmbers = function(ctx: Ctx)
 end
 
 -- Carnage ------------------------------------------------------------------------------------------------------------
--- A dark-red swirl wakes under the feet; a vortex inhales into the chest, a dark pulse, a dark-red haze stays.
+-- A glowing crimson swirl wakes under the feet in charcoal smoke; a vortex of fiery spirals and sparks inhales into the
+-- chest, a burning pulse, smoke and embers stay. (Studio round 12: "many dark-red droplets that READ AS BLOOD", "pinkish
+-- white spirals", "a red ground ring": the droplet texture in dark red, red lightened toward white, a dark red pool)
 
 pieces.sgwCarnageCast = function(ctx: Ctx)
-	castDisc(ctx, "swirl", 3, DARK_CRIMSON:Lerp(CRIMSON, 0.4), { spin = -4, from = 0.6, grow = 0.8, alpha = 0.3 })
-	stream(ctx, partOf(ctx, "feet"), "smoke", DARK_CRIMSON, 25, ctx.seconds, {
+	castDisc(ctx, "swirl", 3, RAGE:Lerp(EMBER, 0.25), { spin = -4, from = 0.6, grow = 0.8, alpha = 0.35 })
+	stream(ctx, partOf(ctx, "feet"), "smoke", ASH, 25, ctx.seconds, {
 		area = Vector3.new(4, 0.2, 4),
 		speed = { 0.5, 1.5 },
 		life = { 0.6, 0.9 },
 		sizeSeq = ns({ { 0, 1 }, { 1, 2.4 } }),
-		alphaSeq = ns({ { 0, 1 }, { 0.3, 0.5 }, { 1, 1 } }),
-		emission = 0.2,
+		alphaSeq = ns({ { 0, 1 }, { 0.3, 0.55 }, { 1, 1 } }),
+		emission = 0,
 		rot = { 0, 360 },
 		rotSpeed = { -90, -30 },
+	})
+	stream(ctx, partOf(ctx, "feet"), "spark", RAGE:Lerp(EMBER, 0.4), 30, ctx.seconds, {
+		area = Vector3.new(3, 0.2, 3),
+		speed = { 2, 5 },
+		spread = 15,
+		life = { 0.3, 0.5 },
+		size = { 0.25, 0 },
+		accel = Vector3.new(0, 6, 0),
+		parallel = true,
 	})
 end
 
@@ -1534,30 +1599,36 @@ pieces.sgwCarnageVortex = function(ctx: Ctx)
 	-- (round 11: a 6-stud spiral turning this fast was a polygon at a low frame rate) four crisp spirals drawn by beams,
 	-- two arcs each (just under a turn)
 	for k = 0, 3 do
-		SgKit.ribbon(SgKit.helix(centre, 6, 0.4, -1.8, 0.2, -0.9, k * math.pi / 2), 0.4, CRIMSON, {
+		-- fiery heads, crimson tails, never lightened toward white (red toward white is pink)
+		SgKit.ribbon(SgKit.helix(centre, 6, 0.4, -1.8, 0.2, -0.9, k * math.pi / 2), 0.4, RAGE:Lerp(EMBER, 0.5), {
 			width = 0.7,
 			life = 0.25,
 			key = "trailSoft",
-			to = DARK_CRIMSON,
+			to = CRIMSON,
+			white = 0,
+			emission = 0.9,
+			brightness = 1.3,
 			ease = Enum.EasingStyle.Quad,
 			simple = ctx.simple,
 			beams = 2,
 			coreOnly = true,
 		})
 	end
+	-- sparks of rage drawn in, streaks along their flight (were dark-red droplets)
 	local life = 0.4
-	spray(ctx, CFrame.new(chest), "darkSpark", DARK_CRIMSON, 45, {
+	spray(ctx, CFrame.new(chest), "spark", RAGE, 45, {
 		shape = "sphere",
 		surface = true,
 		inward = true,
 		area = Vector3.new(12, 5, 12),
 		speed = { 6 / life * 0.9, 6 / life },
 		life = { life * 0.9, life },
-		size = { 0.45, 0.15 },
+		size = { 0.4, 0.15 },
+		colorSeq = ColorSequence.new(RAGE, EMBER:Lerp(HOT, 0.3)),
 		alphaSeq = ns({ { 0, 0.8 }, { 0.3, 0 }, { 1, 0.3 } }),
-		rotSpeed = { -300, 300 },
+		parallel = true,
 	})
-	SgKit.disc(chest, "swirl", 1.5, CRIMSON, { from = 3, grow = 0.8, spin = -10, seconds = 0.55, alpha = 0.2 })
+	SgKit.disc(chest, "swirl", 1.5, RAGE, { from = 3, grow = 0.8, spin = -10, seconds = 0.55, alpha = 0.2 })
 end
 
 pieces.sgwCarnageCore = function(ctx: Ctx)
@@ -1566,7 +1637,7 @@ pieces.sgwCarnageCore = function(ctx: Ctx)
 	SgKit.after(0.36, function()
 		local at = SgKit.point(caster, "chest") or fallback
 		if at then
-			heart(ctx, at, CRIMSON:Lerp(DARK_CRIMSON, 0.3), 4.5, "star", 7)
+			heart(ctx, at, RAGE, 4.5, "star", 7)
 		end
 	end)
 end
@@ -1579,25 +1650,25 @@ pieces.sgwCarnageHaze = function(ctx: Ctx)
 		if not at then
 			return
 		end
-		spray(ctx, at, "smoke", DARK_CRIMSON, 16, {
+		spray(ctx, at, "smoke", ASH, 16, {
 			shape = "sphere",
 			area = Vector3.new(3, 4, 3),
 			speed = { 1, 2.5 },
 			drag = 1,
 			life = { 1, 1.4 },
 			sizeSeq = ns({ { 0, 1.5 }, { 1, 3.5 } }),
-			alphaSeq = ns({ { 0, 0.5 }, { 1, 1 } }),
-			emission = 0.2,
+			alphaSeq = ns({ { 0, 0.55 }, { 1, 1 } }),
+			emission = 0,
 			rot = { 0, 360 },
 		})
-		spray(ctx, at - UP, "darkSpark", CRIMSON, 18, {
+		spray(ctx, at - UP, "spark", RAGE:Lerp(EMBER, 0.4), 18, {
 			area = Vector3.new(2.5, 1, 2.5),
 			speed = { 2, 5 },
 			spread = 25,
-			life = { 0.7, 1.1 },
-			size = { 0.35, 0 },
+			life = { 0.5, 0.8 },
+			size = { 0.25, 0 },
 			accel = Vector3.new(0, 4, 0),
-			rotSpeed = { -200, 200 },
+			parallel = true,
 		})
 	end)
 end
@@ -1910,36 +1981,73 @@ pieces.sgwShieldSweepCast = function(ctx: Ctx)
 	})
 end
 
+-- (Studio round 12: "a gold flash, a gold wedge, the whole screen warm yellow, no arc readable": three stacked wide
+-- bands of added pale-gold light and a bright light, right in front of the camera) a smaller star and a dimmer light
 pieces.sgwShieldSweepCore = function(ctx: Ctx)
 	local frame, r = coneOf(ctx)
-	heart(ctx, frame.Position + frame.LookVector * r * 0.55, GOLD, 3.5, "hitStar", 5)
+	heart(ctx, frame.Position + frame.LookVector * r * 0.55, GOLD_DEEP, 2.4, "hitStar", 4, 1.8)
 end
+
+-- The shield's sweep (Data/SkillMotions shieldSweep): wound to the right at 0.14 s, its face crossing the middle of the
+-- cone at the hit (0.24), far to the left at 0.33, so the arc is already SWEEP_PRE s drawn when the hit's pieces start.
+local SWEEP_SECONDS = 0.19
+local SWEEP_PRE = 0.09
 
 pieces.sgwShieldSweepArc = function(ctx: Ctx)
 	local frame, r, angle = coneOf(ctx)
-	local half = angle / 2
-	for i, h in { -0.7, 0, 0.7 } do
-		local f = frame * CFrame.new(0, h, 0)
-		SgKit.ribbon(swing(f, r * 0.7, -half, half, 0), 0.15, GOLD, {
-			width = 1.6,
-			life = 0.3,
-			key = "trailSoft",
-			to = GOLD_PALE,
+	local half = angle / 2 + 15
+	local arcs = math.max(1, math.ceil(half * 2 / 100))
+	-- one band of deep gold at the shield's height (a body of colour, not added light) caught up to the shield, with a
+	-- bright golden rim over it shedding stars and a thin echo under it
+	SgKit.ribbon(swing(frame, r * 0.72, -half, half, 0), SWEEP_SECONDS, GOLD:Lerp(GOLD_DEEP, 0.45), {
+		width = 2,
+		life = 0.32,
+		key = "trailSoft",
+		to = GOLD_DEEP:Lerp(DUST_DARK, 0.3),
+		white = 0.2,
+		emission = 0.35,
+		brightness = 1,
+		simple = ctx.simple,
+		beams = arcs,
+		pre = SWEEP_PRE,
+	})
+	SgKit.ribbon(swing(frame * CFrame.new(0, 0.75, 0), r * 0.76, -half, half, 0), SWEEP_SECONDS, GOLD, {
+		width = 0.5,
+		life = 0.22,
+		key = "trailSoft",
+		to = GOLD_DEEP,
+		white = 0.25,
+		emission = 0.8,
+		brightness = 1.2,
+		simple = ctx.simple,
+		beams = arcs,
+		coreOnly = true,
+		pre = SWEEP_PRE,
+		emit = "star",
+		rate = 200,
+		emitOpts = {
+			speed = { 0.5, 2.5 },
+			life = { 0.3, 0.6 },
+			sizeSeq = ns({ { 0, 0.6 }, { 1, 0 } }),
+			rotSpeed = { -200, 200 },
 			simple = ctx.simple,
-			beams = math.ceil(angle / 150),
-			emit = if i == 2 then "star" else nil,
-			rate = 300,
-			emitOpts = {
-				speed = { 0.5, 2.5 },
-				life = { 0.3, 0.6 },
-				sizeSeq = ns({ { 0, 0.6 }, { 1, 0 } }),
-				rotSpeed = { -200, 200 },
-				simple = ctx.simple,
-			},
-		})
-	end
+		},
+	})
+	SgKit.ribbon(swing(frame * CFrame.new(0, -0.7, 0), r * 0.66, -half, half, 0), SWEEP_SECONDS, GOLD_DEEP, {
+		width = 0.35,
+		life = 0.18,
+		key = "trailSoft",
+		to = GOLD_DEEP:Lerp(DUST_DARK, 0.4),
+		white = 0.1,
+		emission = 0.6,
+		brightness = 1,
+		simple = ctx.simple,
+		beams = 1,
+		coreOnly = true,
+		pre = SWEEP_PRE,
+	})
 	local endDir = (frame * CFrame.Angles(0, math.rad(half), 0)).LookVector
-	SgKit.after(0.14, function()
+	SgKit.after(SWEEP_SECONDS - SWEEP_PRE, function()
 		SgKit.sparks(frame.Position + endDir * r * 0.7, GOLD_PALE, 20, 20, {
 			dir = sideOf(endDir) * -1,
 			spread = 30,
@@ -2129,7 +2237,8 @@ pieces.sgwVindicateMotes = function(ctx: Ctx)
 end
 
 -- Brutal Strike ------------------------------------------------------------------------------------------------------
--- Dark crimson energy coils round the weapon; a standing crimson shock ring, dark sparks through the target, stone.
+-- Crimson energy coils round the weapon; a standing crimson shock ring, hot sparks driven through the target, stone.
+-- (Studio round 12, the blood rule: dark-red droplets sprayed through the target read as blood)
 
 pieces.sgwBrutalStrikeCast = function(ctx: Ctx)
 	local tip = tipOf(ctx)
@@ -2138,26 +2247,28 @@ pieces.sgwBrutalStrikeCast = function(ctx: Ctx)
 		return if f then f.Position else nil
 	end
 	for k = 0, 1 do
-		SgKit.ribbon(SgKit.helix(centre, 0.9, 0.5, -0.6, 0.6, 2, k * math.pi), ctx.seconds, CRIMSON, {
+		SgKit.ribbon(SgKit.helix(centre, 0.9, 0.5, -0.6, 0.6, 2, k * math.pi), ctx.seconds, RAGE:Lerp(EMBER, 0.35), {
 			width = 0.3,
 			life = 0.18,
 			key = "trailSoft",
-			to = DARK_CRIMSON,
+			to = CRIMSON,
+			white = 0,
 			simple = ctx.simple,
 		})
 	end
-	stream(ctx, tip, "darkSpark", DARK_CRIMSON, 30, ctx.seconds, {
-		speed = { 0.5, 2 },
-		life = { 0.3, 0.5 },
-		size = { 0.35, 0 },
-		rotSpeed = { -200, 200 },
+	stream(ctx, tip, "spark", RAGE:Lerp(EMBER, 0.3), 30, ctx.seconds, {
+		speed = { 1, 2.5 },
+		life = { 0.2, 0.35 },
+		size = { 0.25, 0 },
+		accel = Vector3.new(0, 4, 0),
+		parallel = true,
 	})
 end
 
 pieces.sgwBrutalStrikeCore = function(ctx: Ctx)
 	local at = ctx.at
 	if at then
-		heart(ctx, at, CRIMSON:Lerp(HOT, 0.3), 3.6, "hitStar", 6.5)
+		heart(ctx, at, RAGE:Lerp(HOT, 0.3), 3.6, "hitStar", 6.5)
 	end
 end
 
@@ -2167,7 +2278,7 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		return
 	end
 	local look = lookOf(ctx)
-	SgKit.disc(at, "ring", 3.2, CRIMSON, {
+	SgKit.disc(at, "ring", 3.2, RAGE, {
 		onGround = false,
 		lift = 0,
 		tilt = CFrame.Angles(0, yawOf(look), 0) * CFrame.Angles(math.pi / 2, 0, 0),
@@ -2176,17 +2287,19 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		seconds = 0.45,
 		alpha = 0.1,
 	})
-	spray(ctx, at, "darkSpark", DARK_CRIMSON, 36, {
+	spray(ctx, at, "spark", RAGE, 36, {
 		dir = look,
 		spread = 30,
 		speed = { 10, 22 },
 		drag = 2,
-		life = { 0.4, 0.7 },
-		size = { 0.45, 0.1 },
+		life = { 0.25, 0.45 },
+		size = { 0.4, 0.1 },
+		colorSeq = ColorSequence.new(HOT, RAGE),
 		accel = Vector3.new(0, -20, 0),
-		rotSpeed = { -300, 300 },
+		parallel = true,
+		squash = -0.5,
 	})
-	spray(ctx, at, "glow", CRIMSON, 10, {
+	spray(ctx, at, "glow", RAGE, 10, {
 		dir = look,
 		spread = 45,
 		speed = { 6, 12 },
@@ -2196,11 +2309,12 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		alpha = { 0.3, 1 },
 	})
 	local side = sideOf(look)
-	SgKit.ribbon(SgKit.line(at + UP * 2.2 - side * 2, at - UP * 1.6 + side * 1.6), 0.08, CRIMSON, {
+	SgKit.ribbon(SgKit.line(at + UP * 2.2 - side * 2, at - UP * 1.6 + side * 1.6), 0.08, RAGE:Lerp(EMBER, 0.35), {
 		width = 1,
 		life = 0.25,
 		key = "trailStreak",
-		to = DARK_CRIMSON,
+		to = CRIMSON,
+		white = 0.1,
 		simple = ctx.simple,
 	})
 end
@@ -2374,11 +2488,12 @@ pieces.sgwWarStompEmbers = function(ctx: Ctx)
 end
 
 -- Execute ------------------------------------------------------------------------------------------------------------
--- Darkness gathers on the blade; a dark downward slash through the target, a heavy burst of dark sparks, smoke.
+-- Darkness gathers on the blade; a dark downward slash through the target, a heavy burst of hot sparks and smoke.
+-- (Studio round 12, the blood rule: a burst of dark-red droplets at the hit read as blood)
 
 pieces.sgwExecuteCast = function(ctx: Ctx)
 	local tip = tipOf(ctx)
-	gather(ctx, tip, "darkSpark", SHADOW, 3, 45, ctx.seconds, { size = { 0.5, 0.15 }, alpha = { 0.4, 0 } })
+	gather(ctx, tip, "spark", ASH, 3, 45, ctx.seconds, { size = { 0.4, 0.12 }, alpha = { 0.3, 0 }, emission = 0 })
 	stream(ctx, tip, "glow", DARK_CRIMSON:Lerp(CRIMSON, 0.5), 25, ctx.seconds, {
 		speed = { 0, 0 },
 		life = { 0.15, 0.25 },
@@ -2403,31 +2518,37 @@ pieces.sgwExecuteSlash = function(ctx: Ctx)
 	local look = lookOf(ctx)
 	local g = SgKit.ground(at)
 	local top = at + UP * 5 - look * 0.5
-	SgKit.ribbon(SgKit.line(top, g), 0.08, DARK_CRIMSON, {
+	-- (the blood rule) a charcoal slash, not a dark-red smear, with a glowing crimson edge
+	SgKit.ribbon(SgKit.line(top, g), 0.08, ASH:Lerp(RAGE, 0.25), {
 		width = 1.8,
 		life = 0.35,
 		key = "trailSoft",
-		to = SHADOW,
+		to = ASH,
+		white = 0,
+		emission = 0.3,
 		simple = ctx.simple,
 	})
-	SgKit.ribbon(SgKit.line(top + look * 0.2, g + look * 0.2), 0.08, CRIMSON, {
+	SgKit.ribbon(SgKit.line(top + look * 0.2, g + look * 0.2), 0.08, RAGE:Lerp(EMBER, 0.3), {
 		width = 0.4,
 		life = 0.25,
 		key = "trailStreak",
+		to = CRIMSON,
+		white = 0,
 		simple = ctx.simple,
 	})
-	spray(ctx, at, "darkSpark", SHADOW, 50, {
+	spray(ctx, at, "spark", RAGE, 44, {
 		shape = "sphere",
 		area = Vector3.new(1.5, 1.5, 1.5),
 		speed = { 10, 24 },
 		drag = 2,
-		life = { 0.5, 0.8 },
-		size = { 0.5, 0.1 },
+		life = { 0.3, 0.55 },
+		size = { 0.45, 0.1 },
+		colorSeq = ColorSequence.new(HOT, RAGE),
 		accel = Vector3.new(0, -35, 0),
-		rot = { 0, 360 },
-		rotSpeed = { -400, 400 },
+		parallel = true,
+		squash = -0.5,
 	})
-	ring(ctx, g + UP * 0.4, "smoke", SHADOW:Lerp(DARK_CRIMSON, 0.4), 18, 12, {
+	ring(ctx, g + UP * 0.4, "smoke", ASH:Lerp(SHADOW, 0.3), 18, 12, {
 		life = { 0.6, 0.9 },
 		sizeSeq = ns({ { 0, 1.2 }, { 1, 3 } }),
 		alphaSeq = ns({ { 0, 0.3 }, { 1, 1 } }),
@@ -2453,13 +2574,13 @@ pieces.sgwExecuteSmoke = function(ctx: Ctx)
 		rot = { 0, 360 },
 		rotSpeed = { -30, 30 },
 	})
-	SgKit.embers(at - UP, CRIMSON, 18, 2, { simple = ctx.simple })
+	SgKit.embers(at - UP, RAGE:Lerp(EMBER, 0.3), 18, 2, { simple = ctx.simple })
 end
 
 -- Fury spent ---------------------------------------------------------------------------------------------------------
 -- Rend, Carnage and Execute spending the Fury (the event furyConsume, SkillVfx extras): crimson energy torn out of the
--- air round the Warrior and drawn into the chest, then a dark pulse at the feet and a crimson haze; more Fury, more of
--- it. Energy and mist only, never blood.
+-- air round the Warrior and drawn into the chest, then a pulse and a puff of charcoal smoke; more Fury, more of it.
+-- Glowing energy and smoke only, never blood (no droplets, no red mist).
 
 pieces.sgwFuryDraw = function(ctx: Ctx)
 	local model = ctx.target or ctx.caster
@@ -2476,7 +2597,7 @@ pieces.sgwFuryDraw = function(ctx: Ctx)
 		colorSeq = ColorSequence.new(DARK_CRIMSON, CRIMSON:Lerp(HOT, 0.25)),
 		simple = s,
 	})
-	SgKit.gather(follow, "spark", CRIMSON:Lerp(WHITE, 0.2), 2.6, 20 + stacks * 6, 0.3, {
+	SgKit.gather(follow, "spark", RAGE:Lerp(HOT, 0.25), 2.6, 20 + stacks * 6, 0.3, {
 		size = { 0.25, 0.05 },
 		parallel = true,
 		simple = s,
@@ -2485,14 +2606,14 @@ pieces.sgwFuryDraw = function(ctx: Ctx)
 		local now = SgKit.point(model, "chest") or at
 		SgKit.core(now, CRIMSON, 2 + stacks * 0.15, 0.22, s)
 		SgKit.disc(now, "ring", 2.5 + stacks * 0.2, CRIMSON, { seconds = 0.45, from = 0.3, grow = 0.6, alpha = 0.2 })
-		SgKit.spray(now, "smoke", DARK_CRIMSON, 6, {
+		SgKit.spray(now, "smoke", ASH, 6, {
 			speed = { 1, 3 },
 			life = { 0.6, 1 },
 			size = { 1.2, 2.4 },
-			alpha = { 0.5, 1 },
+			alpha = { 0.55, 1 },
 			rot = { 0, 360 },
 			rotSpeed = { -30, 30 },
-			emission = 0.3,
+			emission = 0,
 			simple = s,
 		})
 	end)

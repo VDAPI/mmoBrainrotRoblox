@@ -6378,3 +6378,10 @@
 - Kolory przy bloomie (2026-12-09, jedenasta runda): jasne pastele (`#FFE7A0`, liliowy) przy `Brightness` 1,5–3
   i `LightEmission` 1 wychodzą na biało; Młot Niebios ma głęboki złoty (255, 190, 70) przy jasności ≤ 1,4, Łańcuch
   i lot Pioruna głęboki fiolet (`STORM_DEEP`), biały tylko przy dłoni rzucającego.
+- Krew w efektach (2026-12-09, dwunasta runda w Studio: kropelki Rzezi „wyglądają jak krew”): tekstura `darkSpark` to
+  kropla, więc nigdy w czerwieni; szkoła furii Wojownika to świecąca energia (`RAGE`), iskry, żar i dym węglowy
+  (`ASH`), bez czerwonej mgły; `sgvfx.spec` pilnuje, że Wojownik i `SgExtra.rage` nie używają `darkSpark`.
+- Czerwień nie jaśnieje ku bieli (2026-12-09): czerwona wstęga rozjaśniona ku bieli to róż (Wir Ostrzy „łososiowy”,
+  spirale Rzezi „różowo-białe”); stal zostaje stalą bez koloru klasy, czerwień jaśnieje ku pomarańczy (`EMBER`, `HOT`).
+- Łuk ciosu dogania broń (2026-12-09): łuk zamachu startuje w chwili trafienia już narysowany do miejsca broni
+  (`RibbonOpts.pre`); Wir Ostrzy nie ma smugi broni (`Trail` dodaje punkt na klatkę, przy obrocie rysował wielokąt).

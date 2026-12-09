@@ -359,8 +359,10 @@ local function glowAt(at: SgKit.Point, color: Color3, size: number, life: number
 	)
 end
 
--- Short jagged lightning a -> b (textured beams): `pieces` segments, one flicker, no glow at the ends.
-local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: boolean, pieces: number?)
+-- Short jagged lightning a -> b (textured beams): `pieces` segments, one flicker, no glow at the ends; `look` sets how
+-- far its core is lightened toward white and its brightness (SgKit.BoltOpts white / brightness).
+type ArcLook = { white: number?, brightness: number? }
+local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: boolean, pieces: number?, look: ArcLook?)
 	SgKit.bolt(a, b, color, {
 		width = width,
 		pieces = pieces or 2,
@@ -369,6 +371,8 @@ local function arc(a: Vector3, b: Vector3, color: Color3, width: number, s: bool
 		seconds = 0.14,
 		jag = math.min(1.2, (b - a).Magnitude * 0.25),
 		glow = false,
+		white = look and look.white,
+		brightness = look and look.brightness,
 		simple = s,
 	})
 end
@@ -2458,14 +2462,34 @@ end
 -- LIGHTNING ----------------------------------------------------------------------------------------------------------
 
 -- Crackling arcs flicking off a moving point every `step` s for the cast (a charged hand or tip).
-local function handArcs(k: Cast, f: Follow, color: Color3, reach: number, step: number, s: boolean)
+local function handArcs(k: Cast, f: Follow, color: Color3, reach: number, step: number, s: boolean, look: ArcLook?)
 	every(k.seconds, step, function()
 		local cf = f()
 		if cf then
 			local p = cf.Position
-			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s)
+			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s, nil, look)
 		end
 	end, k.live)
+end
+
+-- (Studio round 12: Lightning Bolt's charge arcs "float 1-2 studs behind the caster's back, detached from the hand":
+-- with the arm thrust up to the sky a held weapon points back over the shoulder) the weapon's tip while it is not
+-- behind the body, else the right hand.
+local function chargePoint(ctx: Ctx, k: Cast): Follow
+	local caster = ctx.caster
+	local hand = k.at("r")
+	return function(): CFrame?
+		local tip = k.follow()
+		local root = SgKit.root(caster)
+		if tip and root then
+			local look = SgKit.facing(caster)
+			local off = tip.Position - root.Position
+			if Vector3.new(off.X, 0, off.Z):Dot(look) > -0.3 then
+				return tip
+			end
+		end
+		return hand() or tip
+	end
 end
 
 -- Lightning Bolt: two fingers pointed crackling at the tip, a bolt chased by lightning along its flight, forks into the
@@ -2475,15 +2499,26 @@ pieces.sgmLightningBoltCast = function(ctx: Ctx)
 	if not k then
 		return
 	end
-	local s, color = ctx.simple, ctx.color
-	SgKit.stream(k.follow, "spark", STORM_WHITE:Lerp(color, 0.3), 40, k.seconds + 0.05, {
+	local s = ctx.simple
+	-- (Studio round 12: "thin cream arcs") violet like the bolt it lets go (the element's yellow made them cream)
+	local charge = chargePoint(ctx, k)
+	SgKit.stream(charge, "spark", STORM_VIOLET, 40, k.seconds + 0.05, {
 		speed = { 4, 9 },
 		life = { 0.06, 0.14 },
 		size = { 0.25, 0 },
 		parallel = true,
 		simple = s,
 	})
-	handArcs(k, k.follow, STORM_WHITE:Lerp(color, 0.3), 1.2, 0.05, s)
+	SgKit.stream(charge, "glow", STORM_DEEP, 18, k.seconds + 0.05, {
+		speed = { 0, 0 },
+		life = { 0.08, 0.12 },
+		size = { 0.8, 1.1 },
+		alpha = { 0.35, 0.8 },
+		emission = 0.8,
+		locked = true,
+		simple = s,
+	})
+	handArcs(k, charge, STORM_DEEP:Lerp(STORM_VIOLET, 0.35), 1.2, 0.05, s, { white = 0.25, brightness = 1.6 })
 end
 
 pieces.sgmLightningBoltShot = function(ctx: Ctx)
@@ -2629,7 +2664,7 @@ pieces.sgmChainLink = function(ctx: Ctx)
 	if not b or not b.Parent then
 		return
 	end
-	local s, color = ctx.simple, ctx.color
+	local s = ctx.simple
 	local a = ctx.caster
 	local to = SgKit.centre(b)
 	local from = (a and (SgKit.point(a, "r") or (a.Parent and SgKit.centre(a)))) or ctx.at
@@ -2641,24 +2676,30 @@ pieces.sgmChainLink = function(ctx: Ctx)
 	-- and strikes again on a new path a moment later, under one halo that lasts both)
 	-- (Studio round 11: "core white/cream, no violet tint at the end": the element's yellow halfway to lilac, lightened
 	-- to white again for the core, read cream) a violet bolt, its core white only at the caster's end
-	SgKit.bolt(from, to, STORM_DEEP:Lerp(color, 0.12), {
+	-- (Studio round 12: "violet only faint, on screen white with a slight lavender halo": the core at brightness 2.4
+	-- clipped to white under bloom, the element's yellow greyed the violet, the halo was 75% clear) a pure violet core
+	-- at a brightness that keeps its colour, a deeper, denser halo that shows its colour over light ground
+	SgKit.bolt(from, to, STORM_DEEP, {
 		width = 1.5,
 		pieces = 3,
 		flickers = 2,
 		forks = 1,
 		seconds = 0.3,
 		halo = 2.4,
-		white = 0.35,
-		whiteEnd = 0.05,
-		brightness = 2.4,
+		haloAlpha = 0.1,
+		haloEmission = 0.55,
+		haloColor = STORM_DEEP:Lerp(ARC_DEEP, 0.3),
+		white = 0.2,
+		whiteEnd = 0,
+		brightness = 1.4,
 		jag = math.min(2.5, (to - from).Magnitude * 0.22), -- (round 6: "nearly straight")
 		-- (Studio round 10: "a huge white bloom ball at the target swallows the bolt": the bolt's own end glow is
 		-- 3-5x its width, 4.5-7.5 studs here) no end glow; a small violet glow and the crackle on the struck body
 		glow = false,
 		simple = s,
 	})
-	glowAt(to, STORM_DEEP, 2.2, 0.2, s)
-	crackle(to, STORM_VIOLET, 16, 18, s)
+	glowAt(to, STORM_DEEP, 2.2, 0.2, s, { emission = 0.6 })
+	crackle(to, STORM_DEEP, 16, 18, s)
 end
 
 -- Static Shock: the charged right hand at the hip and arcs round the thrust palm, quick zaps palm to target and small
