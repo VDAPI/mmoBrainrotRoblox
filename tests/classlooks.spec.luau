@@ -6,6 +6,8 @@
 local BodyLooks = require("../src/shared/Data/BodyLooks")
 local Bosses = require("../src/shared/Data/Bosses")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
+local ClassKit = require("../src/shared/Logic/ClassKit")
+local ClassKitPieces = require("../src/shared/Data/ClassKitPieces")
 local ClassLooks = require("../src/shared/Data/ClassLooks")
 local FaceParts = require("../src/shared/Data/FaceParts")
 local Classes = require("../src/shared/Data/Classes")
@@ -119,7 +121,7 @@ T.describe("Class looks: data (S132)", function()
 	T.it("2. the creator (W10): every choice list, its ids unique, its names in both languages", function()
 		T.expect(#ClassLooks.FACES).toBe(8)
 		T.expect(#ClassLooks.SKINS).toBe(16) -- owner 2026-12-07: + two natural, two premium fantasy
-		T.expect(#ClassLooks.HAIRS).toBe(12)
+		T.expect(#ClassLooks.HAIRS).toBe(16) -- owner 2026-12-08 night: + four modelled only in the face kit
 		T.expect(#ClassLooks.HAIR_COLORS).toBe(12)
 		T.expect(#ClassLooks.BROWS).toBe(6)
 		T.expect(#ClassLooks.BEARDS).toBe(16) -- owner 2026-12-07: + seven; owner 2026-12-08: + three (face kit)
@@ -273,7 +275,32 @@ T.describe("Class looks: resolve (S132)", function()
 		T.expect(face.beard).toBe("beard_none")
 		local hunter = CharacterLook.resolve(input("Hunter", { look = look }))
 		T.expect(names(hunter).hood).toBe(true)
-		T.expect(hunter.hair).toBeNil()
+		-- owner 2026-12-08 night: the Hunter's Blender kit has no hood up, the hair is worn with it (only the drawn
+		-- hood of a place without the kit covers it)
+		T.expect((hunter.hair :: CharacterLook.HairSpec).hooded).toBe(true)
+		local bare: any = deepCopy((ClassLooks.get("Hunter") :: any).outfit)
+		bare.kit = nil
+		T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = bare })).hair).toBeNil()
+	end)
+
+	T.it("5a2. owner 2026-12-08 night: a kit with a piece on the head covers the hair, one without keeps it", function()
+		local look = { face = "face_calm", skin = "skin_3", hair = "hair_long" }
+		local hatted: string?, open: string? = nil, nil
+		for kit in ClassKitPieces do
+			if ClassKit.coversHair(kit) then
+				hatted = hatted or kit
+			else
+				open = open or kit
+			end
+		end
+		local hooded: any = deepCopy((ClassLooks.get("Hunter") :: any).outfit)
+		hooded.kit = assert(open, "a kit without a head piece")
+		local kept = CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair
+		T.expect(kept ~= nil and kept.hooded == true).toBe(true)
+		hooded.kit = assert(hatted, "a kit with a head piece")
+		T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair).toBeNil()
+		local plain = CharacterLook.resolve(input("Warrior", { look = look })).hair
+		T.expect(plain ~= nil and plain.hooded == nil).toBe(true)
 	end)
 
 	T.it("5b. an own class outfit replaces colours and garments, another class's is ignored", function()
@@ -656,6 +683,7 @@ T.describe("Class looks: catalog clothing (2026-11-01)", function()
 		function()
 			local look = { face = "face_calm", skin = "skin_3", hair = "hair_long" }
 			local hunter: any = procedural("Hunter")
+			hunter.kit = nil -- the drawn garments (with a Blender kit the hair stays, 5a)
 			T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = hunter })).hair).toBeNil()
 			hunter.garments[2].catalog = 617605556 -- the hood as a catalog hat
 			T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = hunter })).hair).toBeNil()

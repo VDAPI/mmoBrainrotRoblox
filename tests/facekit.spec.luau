@@ -62,8 +62,9 @@ describe("Face kit (owner 2026-12-08)", function()
 			expect(`{name} {FaceKit.ROLES[piece.role] ~= nil}`).toBe(`{name} true`)
 			expect(`{name} {ANCHORS[piece.anchor] == true}`).toBe(`{name} true`)
 		end
-		for group in FaceKit.TRANSPARENCY do
-			expect(`{group} {groups()[group] ~= nil}`).toBe(`{group} true`)
+		for key in FaceKit.TRANSPARENCY do
+			local known = groups()[key] ~= nil or (FaceKitPieces :: any)[key] ~= nil
+			expect(`{key} {known}`).toBe(`{key} true`)
 		end
 	end)
 

@@ -884,8 +884,8 @@ end
 -- of the look's choices are welded to the head where they sat on the modelled head (the markers give the frame back),
 -- grown with the live head and moved with the face's features (Data/BodyLooks.faceLayout).
 
-type KitItem = { item: BasePart, piece: FaceKitPieces.Piece }
-type FaceKitModel = { frame: CFrame, scale: number, items: { KitItem } }
+type KitItem = { item: BasePart, piece: FaceKitPieces.Piece, name: string }
+type FaceKitModel = { frame: CFrame, scale: number, items: { KitItem }, groups: { [string]: boolean } }
 local faceKits: { [Instance]: FaceKitModel } = setmetatable({}, { __mode = "k" }) :: any
 
 local function faceKit(): FaceKitModel?
@@ -905,15 +905,18 @@ local function faceKit(): FaceKitModel?
 		return nil
 	end
 	local items: { KitItem } = {}
+	local groups: { [string]: boolean } = {}
 	for _, item in template:GetDescendants() do
 		if item:IsA("BasePart") then
-			local piece = FaceKitPieces[MarkerFrame.baseName(item.Name)]
+			local name = MarkerFrame.baseName(item.Name)
+			local piece = FaceKitPieces[name]
 			if piece then
-				table.insert(items, { item = item, piece = piece })
+				table.insert(items, { item = item, piece = piece, name = name })
+				groups[piece.group] = true
 			end
 		end
 	end
-	local made: FaceKitModel = { frame = frame, scale = scale, items = items }
+	local made: FaceKitModel = { frame = frame, scale = scale, items = items, groups = groups }
 	faceKits[template] = made
 	return made
 end
@@ -921,6 +924,23 @@ end
 -- Whether the face kit is in the place (ReplicatedStorage.Assets.FaceLooks.face_kit with its markers).
 function AvatarBuild.hasFaceKit(): boolean
 	return faceKit() ~= nil
+end
+
+-- The hairstyles modelled only in the face kit (no Roblox hair of their own, Data/BodyLooks.hairStandIn).
+local kitOnlyHairs: { [string]: boolean } = {}
+for hairId in BodyLooks.hairStandIn do
+	kitOnlyHairs[hairId] = true
+end
+
+-- Owner 2026-12-08 night: whether the creator offers a hairstyle. One modelled only in the face kit waits for a place
+-- whose kit has its pieces (an older import wears a close Roblox hair in its stead, Data/BodyLooks.hairStandIn); every
+-- other hairstyle is always there.
+function AvatarBuild.hairAvailable(hairId: string): boolean
+	if not kitOnlyHairs[hairId] then
+		return true
+	end
+	local kit = faceKit()
+	return kit ~= nil and kit.groups[hairId] == true
 end
 
 -- The vertical shift (studs on the standard head) of a piece that follows a feature of the face.
@@ -994,7 +1014,10 @@ local function placeFaceKit(
 			end)
 			part.Material = if ok and material then material else Enum.Material.SmoothPlastic
 		end
-		part.Transparency = FaceKit.TRANSPARENCY[piece.group] or role.transparency or 0
+		part.Transparency = FaceKit.TRANSPARENCY[entry.name]
+			or FaceKit.TRANSPARENCY[piece.group]
+			or role.transparency
+			or 0
 		part.CastShadow = not role.skin and part.Transparency == 0
 		if part:IsA("MeshPart") then
 			part.TextureID = ""
@@ -1544,8 +1567,9 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		item.CanTouch = false
 		item.Massless = true
 		item.CastShadow = true
-		local role = ClassKits.ROLES[piece.role]
-		item.Color = Color3.fromHex(colors[piece.role] or "#808080")
+		local roleName = ClassKits.RECOLOR[(string.gsub(item.Name, "%.%d+$", ""))] or piece.role
+		local role = ClassKits.ROLES[roleName]
+		item.Color = Color3.fromHex(colors[roleName] or "#808080")
 		if role then
 			local ok, material = pcall(function()
 				return (Enum.Material :: any)[role.material]
@@ -1641,10 +1665,12 @@ local function placeLayered(ctx: Ctx, worn: { string }, colors: { [string]: stri
 end
 
 -- The Roblox hairstyle of the look (Data/BodyLooks.hairs, loaded by the server), tinted with the hair colour; false
--- when there is none (the procedural hairstyle is drawn instead).
+-- when there is none (the procedural hairstyle is drawn instead). A hairstyle modelled only in the face kit wears its
+-- stand-in (Data/BodyLooks.hairStandIn) when the kit could not place it.
 local function placeHair(ctx: Ctx, hairId: string, hex: string, preview: boolean?): boolean
-	local def = BodyLooks.hairs[hairId]
-	local template = lookPart(`hair_{hairId}`)
+	local id = if BodyLooks.hairs[hairId] then hairId else BodyLooks.hairStandIn[hairId] or hairId
+	local def = BodyLooks.hairs[id]
+	local template = lookPart(`hair_{id}`)
 	if not def or not template or not template:IsA("Accessory") then
 		return false
 	end
@@ -1824,7 +1850,7 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair
-	local hair = if hatted then nil else spec.hair
+	local hair = if hatted or (spec.hair and spec.hair.hooded and not kitWorn) then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]

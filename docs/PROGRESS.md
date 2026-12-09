@@ -56,6 +56,9 @@
   Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
   przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
   dalej z `Library`.
+- **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `art/loot/loot_pouch.glb` i `loot_chest.glb` czekają na
+  Import 3D (potem `tools/studio/sort_imports.luau` → `Assets.Loot`); do tego czasu sakiewka i skrzynia z części
+  (`Logic/LootShapes`). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
   Boru, Pustkowi i Szczytów (obejrzane w Studio Play: Łąki i Szczyty, okno M i minimapa, pierwszy obraz po ~9 s);
   niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki nadal pokazuje te mapy jako kwadraty.

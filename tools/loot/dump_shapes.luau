@@ -11,6 +11,8 @@ local LootShapes = require("../../src/shared/Logic/LootShapes")
 
 print(serde.encode("json", {
 	palette = LootShapes.PALETTE,
+	meshMaterial = LootShapes.MESH_MATERIAL,
+	accent = LootShapes.ACCENT,
 	hinge = LootShapes.HINGE,
 	pouchHeight = LootShapes.POUCH_HEIGHT,
 	chestHeight = LootShapes.CHEST_HEIGHT,

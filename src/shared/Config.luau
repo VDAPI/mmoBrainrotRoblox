@@ -631,20 +631,23 @@ local Config = {
 	-- characters further than `radius` studs from the camera stay still, at most `budget` characters per frame.
 	-- Owner 2026-12-08 ("stroje się bugują"): a hanging panel never passes through the legs or the body: it keeps
 	-- `margin` studs off them (Logic/ClothSway.bound), swinging out at most `maxSwing`.
+	-- Studio review 2026-12-09 (walking: the knight's tabard stood out like a plank, the capes like wings, the druid's
+	-- sash flew 45 degrees out): a rigid panel swings little (a walk trails a cape ~12 degrees, a run ~15), rides a thigh
+	-- with no gap and at most ~29 degrees out (a hem may touch a leg at the top of a long stride), springs back faster.
 	Cloth = {
-		pitch = 0.6,
-		runSpeed = 18,
+		pitch = 0.32,
+		runSpeed = 22,
 		fall = 0.7,
 		fallSpeed = 45,
 		front = 0.35,
-		roll = 0.16,
+		roll = 0.12,
 		flutter = 0.05,
 		flutterHz = 2.1,
-		stiffness = 7,
+		stiffness = 10,
 		radius = 90,
 		budget = 24,
-		margin = 0.06,
-		maxSwing = 1.35,
+		margin = 0.02,
+		maxSwing = 0.5,
 	},
 	Companion = {
 		followDist = 6,

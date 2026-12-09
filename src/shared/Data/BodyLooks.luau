@@ -150,6 +150,16 @@ BodyLooks.hairs = table.freeze({
 -- no hair yet; false = back to their textures' limits.
 BodyLooks.kitHair = true
 
+-- Owner 2026-12-08 night: the hairstyles modelled only in the face kit (no Roblox hair of their own) wear the Roblox hair
+-- of a close one while the place's kit has no pieces of them (an older import); the creator offers them only once it
+-- has (Util/AvatarBuild.hairAvailable).
+BodyLooks.hairStandIn = table.freeze({
+	hair_curls = "hair_fringe",
+	hair_mane = "hair_long",
+	hair_twinbraids = "hair_braid",
+	hair_warrior = "hair_slicked",
+} :: { [string]: string })
+
 -- W10: build (Data/ClassLooks.BUILDS id) -> width and depth scale of the body (height and hitbox unchanged, within 5%).
 -- Owner 2026-12-07: Logic/CharacterLook.normalize folds a build into the body notches (`sliders`), the creator sets
 -- the body only.

@@ -521,7 +521,7 @@ Nic w miejscu ani w repo: serwer zakłada części przez `HumanoidDescription`, 
 | W10: głowy, rzęsy, brwi kreatora | 8 dynamicznych głów z pakietów „Base Body” (Dawson, Jordan, Billie, Rene, Andi, Robin, Harper, Addison), ich rzęsy, brwi 6 z nich (`Data/BodyLooks.heads`, `.brows`) | katalog Roblox, darmowe | Roblox | darmowy przedmiot Roblox | 2026-10-17 |
 | fryzury kreatora | 11 darmowych fryzur Roblox (`Data/BodyLooks.hairs`, lista niżej) | katalog Roblox, darmowe | Roblox | darmowy przedmiot Roblox | 2026-10-31 |
 | W10: malunki twarzy | `art/paint/*.png` (5), wgrane przez MCP Studio (`Data/BodyLooks.paints`) | własne, `tools/paint/make_paints.py` | własne | własne | 2026-10-17 |
-| brody, wąsy, ozdoby głowy, maska twarzy, fryzury (2026-12-09) | `face_kit.glb` (138 części) → `ReplicatedStorage.Assets.FaceLooks.face_kit` (Import 3D, `sort_imports`) | własne, Blender `tools/faces/face_kit.py` + `hair_kit.py` | własne | własne | 2026-12-09 |
+| brody, wąsy, ozdoby głowy, maska twarzy, fryzury (2026-12-09) | `face_kit.glb` (164 części) → `ReplicatedStorage.Assets.FaceLooks.face_kit` (Import 3D, `sort_imports`) | własne, Blender `tools/faces/face_kit.py` + `hair_kit.py` | własne | własne | 2026-12-09 |
 | brwi i malunki na masce twarzy | `art/face/*.png` (6 brwi, 9 malunków), wgrane przez MCP Studio 2026-12-08 → `Data/FaceKit.BROWS`, `Data/BodyLooks.paints` (zastąpiły 5 obrazków `art/paint`, ułożonych pod głowę dynamiczną) | własne, `tools/faces/make_face_art.py` | własne | własne | 2026-12-08 |
 
 **Fryzury kreatora** (kolejność kreatora; wymiana 2026-10-31 po zgłoszeniu testera „fryzury poza 7, 9 i 12 są słabe”,
@@ -723,3 +723,11 @@ Puste ID usuń przed commitem: test `tests/anatomy.spec.luau` wymaga formatu `rb
 | Własne (Blender, 2026-12-08) | `city_postmill_01` (korpus wiatraka bez śmigieł), `common_antlers_01` (poroże na tarczy), `city_maypole_01` (gaik majowy ze wstążkami) | `tools/kit/build_props.py` | projekt | własne | 2026-12-08 | wiatrak: przód (okno, piasta) −Y, dyszel +Y, środek bryły 4,83 za słupem |
 | Własne (Blender, 2026-12-08) | `common_anvil_01` (kowadło na pniu z młotkiem), `common_quenchtub_01` (kadź z klepek), `common_grindstone_01` (toczydło z korbą) | `tools/kit/build_props.py` | projekt | własne | 2026-12-08 | róg kowadła, kleszcze i korba w +X |
 | Własne (Blender, 2026-12-08) | `city_ruin_01` (ruina okrągłej wieży z kurtyną i gruzem) | `tools/kit/build_props.py` | projekt | własne | 2026-12-08 | środek bryły 3,48 w +X i 0,84 w +Y od osi wieży, gruz 0,25 pod stopą |
+
+## Łup na ziemi (2026-12-09)
+
+Bez modelu gra buduje sakiewkę i skrzynię z części (`Logic/LootShapes`); model zastępuje je w całości (`Vfx/LootModel`).
+
+| Co | Plik | Źródło | Twórca | Licencja | Data |
+|---|---|---|---|---|---|
+| sakiewka i skrzynia łupu | `art/loot/loot_pouch.glb` (8 siatek), `art/loot/loot_chest.glb` (13 siatek) → `ReplicatedStorage.Assets.Loot.loot_pouch` / `loot_chest` (Import 3D, `tools/studio/sort_imports.luau`) | własne, Blender `tools/loot/build_loot.py` | własne | własne | 2026-12-09 |

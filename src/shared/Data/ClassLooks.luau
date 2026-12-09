@@ -353,17 +353,24 @@ end
 -- Owner 2026-12-07: a new hairstyle needs only its entry here (`hair(id, style)`, `style` = the procedural fallback,
 -- or `paid(hair(id, style), 250)`), its Roblox hair in Data/BodyLooks.hairs (with its `tone` unless the texture is
 -- light) and its name in Locale (look.hair.<id>).
+-- Owner 2026-12-08 night: every hairstyle is modelled in the face kit (tools/faces/hair_kit.py, Util/AvatarBuild
+-- kitHair); four more there with no Roblox hair at all (short curls, the warrior's braid, twin braids, the mane), shown
+-- in the creator once the place has their pieces (AvatarBuild.hairAvailable).
 local HAIRS: { Hair } = {
 	hair("hair_short", "swept"),
 	hair("hair_fringe", "short"),
 	hair("hair_charmer", "short"),
 	hair("hair_slicked", "short"),
+	hair("hair_curls", "short"),
 	hair("hair_bob", "long"),
 	hair("hair_long", "long"),
 	hair("hair_straight", "long"),
+	paid(hair("hair_mane", "long"), 250, true),
 	hair("hair_ponytail", "ponytail"),
 	hair("hair_sidetail", "ponytail"),
 	hair("hair_braid", "braid"),
+	hair("hair_twinbraids", "braid"),
+	paid(hair("hair_warrior", "braid"), 200),
 	hair("hair_bun", "topknot"),
 	hair("hair_shaved", "shaved"),
 }

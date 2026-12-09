@@ -79,6 +79,10 @@ def camera(name, loc, target, lens=50):
     return cam
 
 
+# Data/FaceKit.TRANSPARENCY
+SEE_THROUGH = {"beard_stubble": 0.45, "hair_warrior-cap_dark": 0.5}
+
+
 def render(out_dir, groups, face_png=None, hair_hex="#5A3A24", skin_hex="#D6A57C", res=(340, 380), tall=False,
            close=False):
     from PIL import Image
@@ -113,6 +117,13 @@ def render(out_dir, groups, face_png=None, hair_hex="#5A3A24", skin_hex="#D6A57C
     head.data.materials.append(fb.material("skin", skin, rough=0.55))
     body(None)
     objs = fb.build_kit()
+    # the see-through pieces as the game wears them (Data/FaceKit.TRANSPARENCY, by group or by piece)
+    for name, ob in objs.items():
+        alpha = SEE_THROUGH.get(name, SEE_THROUGH.get(name.split("-")[0]))
+        if alpha is not None and ob.data.materials:
+            mat = ob.data.materials[0].copy()
+            mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1 - alpha
+            ob.data.materials[0] = mat
     # the hair's roughness: a little sheen
     for mat in bpy.data.materials:
         if mat.name.startswith("role_hair"):

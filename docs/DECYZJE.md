@@ -6301,6 +6301,17 @@
 - Wachlarze i pierścienie cząsteczek (2026-12-08): `SgKit.ring` i opcja `yawSpread` obracają jeden emiter w krokach po 10–20° między `Emit`, bo osie `SpreadAngle` silnika zależą od kierunku emisji; kawałek, który rzuci błąd, nie zabiera reszty wyglądu (`VfxController.lmPiece` w pcall, tykacze SgKit oddają uchwyty).
 - Animacje umiejętności (2026-12-08): `Logic/SkillPose` zna dwa nowe wygładzenia klucza: `snap` (prawie od razu, potem dochodzi) i `back` (przelatuje ok. 10% i wraca), do uderzeń i odrzutu.
 - Nowe animacje umiejętności (właściciel 2026-12-08, „animacje… na jedno kopyto”): wszystkie 105 ruchów aktywnych umiejętności przerobione na zamach → uderzenie całym ciałem → dobicie i uspokojenie (`Data/SkillMotions`); czasy zdarzeń (hit / release / land / loop / lock) bez zmian, ruchy z blokadą zachowują czas ostatniego klucza i `recover` (długość blokady ruchu). Łowca strzela z ustawionymi bokiem stopami (`planted`, poza `nock`), Mag ma język gestów szkoły (ogień pcha od piersi z krokiem, lód zgarnia dłońmi nisko, błyskawica w niebo i w dół, arkana kreślą koła), Wojownik i Kapłan nowe pomocnicze pozy w swoich blokach (`lungeLeft`, `loadBack`, `braced`, `stride`, `stepIn`). Smuga Rozdarcia sięga 0,47 s (drugie cięcie).
+- Łup na ziemi (właściciel 2026-12-08, POPRAWKI1 #1: „pomarańczowa kula i biały klocek pod nazwą wyglądają źle”): worek
+  pokazuje swój najlepszy przedmiot (rzadkość, potem ekwipunek, potem broń). Broń i druga ręka leżą jako one same (miecz,
+  włócznia i kostur wbite w ziemię, topór wbity ostrzem, buzdygan, łuk, kusza, tarcza i kołczan na boku, różdżka, berło,
+  księga, kula i relikwia unoszą się i obracają); reszta to skórzana sakiewka, od Heroicznego albo przy 4+ przedmiotach
+  skrzynia z uchylonym wiekiem nad złotem i klejnotami w kolorze rzadkości (szerzej od Heroicznego). Rzadkość widać też
+  na ziemi: aureola od Unikatowego, krąg run i iskry od Heroicznego, snop światła dla Heroicznego (Legendarny i Mityczny
+  mają swój słup). `Logic/LootLook`, `Logic/LootShapes`, `Vfx/LootModel`.
+- Modele łupu z Blendera (2026-12-09): `art/loot/loot_pouch.glb` i `loot_chest.glb` (`tools/loot/build_loot.py`, te same
+  wymiary co wersja z części) po Import 3D i `sort_imports` stoją w `Assets.Loot` i zastępują części. Siatki
+  `<część>-<klucz koloru>` maluje gra (`LootShapes.PALETTE`, `MESH_MATERIAL`; „accent” w kolorze rzadkości według
+  `LootShapes.ACCENT`), części `lid…` obracają się na znaczniku `__hinge`. Każda siatka poniżej 8,5 tys. trójkątów.
 - Podgląd w oknie umiejętności (2026-12-09): `ViewportFrame` nie rysuje cząsteczek, wiązek ani smug, więc w podglądzie każda warstwa `SgKit` to jeden miękki kształt ze zwykłych części (kula, płaski dysk, lecąca kulka, neonowy pasek); prawdziwy wygląd podpisu tylko w świecie.
 - Sokół Łowcy (2026-12-09, „nie kwadraty”): ptak ze światła (świecące ciało, skrzydła ze smug od barku do machającej końcówki, smuga ogona, gubione pióra) zamiast klocka z dwoma klinami (`Library.falcon` → `falconLight`); podgląd w oknie i brak tekstur zostawiają ptaka z części.
 - Zdarzenia dodatkowe z podpisem (2026-12-09): `SkillVfx.extras[v]` (kawałki fazy impact) zastępują wspólny stos `Library` dla `falconStrike` / `falconDive`, `detonate` (Zapłon), `finale` (Kulisty Piorun), `shatter` (Roztrzaskanie), `angelSave` (Anioł Stróż) i `furyConsume` (Rozdarcie, Rzeź, Egzekucja); dźwięk, wstrząs i punch zostają. Przeskok `arc` umiejętności z podpisem to poszarpany piorun `SgKit.bolt`.

@@ -1694,7 +1694,7 @@ T.describe("Wiki export: class looks (S132)", function()
 			T.expect(type(look.name.pl) == "string" and type(look.name.en) == "string").toBe(true)
 		end
 		T.expect(looks.faces).toBe(8)
-		T.expect(looks.hairs).toBe(12)
+		T.expect(looks.hairs).toBe(16) -- owner 2026-12-08 night: + four of the face kit
 		T.expect(#looks.skins).toBe(16) -- owner 2026-12-07: two natural tones and two premium fantasy ones
 		local classOf: { [string]: string } = {}
 		for _, c in d.cosmetics.cosmetics do

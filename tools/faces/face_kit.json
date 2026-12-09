@@ -414,6 +414,36 @@
   "group": "hair_charmer",
   "role": "hairlight"
  },
+ "hair_curls-cap_dark": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hairdark"
+ },
+ "hair_curls-crown": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hair"
+ },
+ "hair_curls-curls_light": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hairlight"
+ },
+ "hair_curls-front": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hair"
+ },
+ "hair_curls-left": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hair"
+ },
+ "hair_curls-right": {
+  "anchor": "",
+  "group": "hair_curls",
+  "role": "hair"
+ },
  "hair_fringe-back": {
   "anchor": "",
   "group": "hair_fringe",
@@ -467,6 +497,36 @@
  "hair_long-under_dark": {
   "anchor": "",
   "group": "hair_long",
+  "role": "hairdark"
+ },
+ "hair_mane-cap_dark": {
+  "anchor": "",
+  "group": "hair_mane",
+  "role": "hairdark"
+ },
+ "hair_mane-left": {
+  "anchor": "",
+  "group": "hair_mane",
+  "role": "hair"
+ },
+ "hair_mane-left_light": {
+  "anchor": "",
+  "group": "hair_mane",
+  "role": "hairlight"
+ },
+ "hair_mane-right": {
+  "anchor": "",
+  "group": "hair_mane",
+  "role": "hair"
+ },
+ "hair_mane-right_light": {
+  "anchor": "",
+  "group": "hair_mane",
+  "role": "hairlight"
+ },
+ "hair_mane-under_dark": {
+  "anchor": "",
+  "group": "hair_mane",
   "role": "hairdark"
  },
  "hair_ponytail-cap": {
@@ -678,6 +738,76 @@
   "anchor": "",
   "group": "hair_straight",
   "role": "hairdark"
+ },
+ "hair_twinbraids-back": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-braids": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-cap": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-front": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-front_light": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hairlight"
+ },
+ "hair_twinbraids-nape": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-tassel": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "hair"
+ },
+ "hair_twinbraids-tie_leather": {
+  "anchor": "",
+  "group": "hair_twinbraids",
+  "role": "leather"
+ },
+ "hair_warrior-braid": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "hair"
+ },
+ "hair_warrior-cap_dark": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "hairdark"
+ },
+ "hair_warrior-strip": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "hair"
+ },
+ "hair_warrior-strip_light": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "hairlight"
+ },
+ "hair_warrior-tassel": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "hair"
+ },
+ "hair_warrior-tie_leather": {
+  "anchor": "",
+  "group": "hair_warrior",
+  "role": "leather"
  },
  "mask_brows-skin": {
   "anchor": "brows",

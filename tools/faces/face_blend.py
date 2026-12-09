@@ -141,9 +141,20 @@ def markers():
     return out
 
 
+# The most triangles one piece may have: the importer thins a mesh past it (Roblox takes 20k a mesh at most).
+MAX_PIECE_TRIS = 8500
+
+
 def export(out_dir):
     clear()
     objs = build_kit()
+    over = []
+    for name, (m, *_rest) in face_kit.PIECES.items():
+        n = sum(len(f) - 2 for f in m.faces)
+        if n > MAX_PIECE_TRIS:
+            over.append(f"{name} {n}")
+    if over:
+        raise SystemExit("pieces over the triangle budget (split them): " + ", ".join(over))
     marks = markers()
     for ob in bpy.context.scene.objects:
         ob.select_set(True)

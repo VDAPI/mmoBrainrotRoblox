@@ -254,12 +254,36 @@ ClassKits.SWAY = table.freeze({
 	md_sash_tail = sway({ 0.35, -0.6, -0.74 }, "front", 1),
 } :: { [string]: Sway })
 
+-- Studio review 2026-12-09: a piece worn in another colour role than its kit's export gives it (until the kit is
+-- exported again with it): the mail's rows of rings took the outfit's metal over the lighter steel of the mail and read
+-- as a striped sailor's shirt (now one steel, the rows only in relief); the shadow hunter's gold buckle read as a
+-- yellow square at the crotch.
+ClassKits.RECOLOR = table.freeze({
+	wm_mailrows = "steel",
+	wm_skirtrows_L = "steel",
+	wm_skirtrows_R = "steel",
+	wm_sleeverows_L = "steel",
+	wm_sleeverows_R = "steel",
+	wb_mailrows = "steel",
+	wb_skirtrows_L = "steel",
+	wb_skirtrows_R = "steel",
+	wb_sleeverows_L = "steel",
+	wb_sleeverows_R = "steel",
+	hs_buckle = "metal",
+} :: { [string]: string })
+
 -- Owner's review 2026-12-08 ("the NPCs' hats cover their eyes"), measured in Studio 2026-12-09: the brims of these
 -- kits' hats sat 0.06-0.12 studs over the face's centre, on the eye line. Every Head piece of the kit is worn this many
--- studs higher (on the standard head; it grows with the head), the brim above the brows.
+-- studs higher (on the standard head; it grows with the head), the brim above the brows. The second Studio check
+-- (eye rays at +0.06..+0.18 over the face's centre): the guard's helmet brim reached down to -0.10, the healer's coif
+-- edge (npc_dress) to +0.09, the noble's beret to -0.06 on one side, the smith's scarf band to +0.13.
 ClassKits.HAT_LIFT = table.freeze({
 	npc_worker = 0.26,
 	npc_merchant = 0.24,
+	npc_guard = 0.26,
+	npc_noble = 0.2,
+	npc_dress = 0.16,
+	npc_smith = 0.13,
 } :: { [string]: number })
 
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })

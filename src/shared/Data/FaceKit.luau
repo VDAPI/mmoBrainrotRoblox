@@ -45,9 +45,11 @@ FaceKit.ROLES = table.freeze({
 	lens = { hex = "#E8F0F4", material = "Glass", transparency = 0.55 },
 } :: { [string]: Role })
 
--- A look choice whose pieces are see-through (stubble: a shadow over the skin).
+-- A look choice (a group) or one piece (`<group>-<part>`) that is see-through (stubble: a shadow over the skin; the
+-- warrior's braid has its sides cut to stubble, owner 2026-12-08 night).
 FaceKit.TRANSPARENCY = table.freeze({
 	beard_stubble = 0.45,
+	["hair_warrior-cap_dark"] = 0.5,
 } :: { [string]: number })
 
 -- The face masks (groups of FaceKitPieces): the face and the paint go on MASK_FACE (an opaque sheet in the skin
