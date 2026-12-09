@@ -6498,3 +6498,7 @@
   `TextTruncate` pod `UIScale` Roblox zaokrągla o piksel za wąsko (błąd Robloxa, otwarty) i przed wczytaniem czcionki
   mierzy domyślną. Takie napisy biorą szerokość z `UI/TextMeasure` (pomiar czcionką + 6 px zapasu); tytuł okna nie ma
   już „…” wcale (za długi zmniejsza tekst do 15), przycisk o stałej szerokości mierzy napis i bierze mały margines.
+- 2026-12-09 (bossy, właściciel: „ciężko zbić solo”, Grimrok padł solo na 23 poziomie w 10 min): bossowie lochów
+  dostają `Bosses.FEW` (1 gracz ×1,4 HP ×1,5 obrażeń, 2 graczy ×1,15 / ×1,2), wściekłość 600 → 480 s, `Bosses.FURY`
+  (od wściekłości + 60 s co 6 s 20% maks. HP, +10% na impuls, bez obrony) i `Bosses.STILL` (5 s w promieniu 5 st. =
+  krąg pod stopy). Boss świata bez zmian (zasady S149). Model `Balance.bossFight` liczy FEW dla 1–2 graczy.

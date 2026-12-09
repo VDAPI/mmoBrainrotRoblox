@@ -148,7 +148,7 @@ T.describe("A boss's regular blow (studio review 2026-10-21, 2)", function()
 		end
 		-- the world: a boss is a monster of the "boss" variant with the boss's attack, drawn by Monster.windUp
 		local src = fs.readFile("src/server/Entities/Boss.luau")
-		T.expect(string.find(src, 'services.spawnCustom(kindFor(def), "boss"', 1, true) ~= nil).toBe(true)
+		T.expect(string.find(src, 'services.spawnCustom(kindFor(def, partyHp), "boss"', 1, true) ~= nil).toBe(true)
 		T.expect(string.find(src, "attack = def.attack,", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(src, "damageKind = def.damageKind,", 1, true) ~= nil).toBe(true)
 	end)

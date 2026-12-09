@@ -194,6 +194,10 @@ S.file(
 		})),
 		dailyRuns = "int",
 		entryRange = "number",
+		-- owner 2026-12-09 (Data/Bosses FEW / FURY / STILL): a party of 1 / 2, the fury after the enrage, standing still
+		small = arr(rec("BossSmallParty", { players = "int", hp = "number", damage = "number" })),
+		fury = rec("BossFury", { after = "number", every = "number", pct = "number", grow = "number" }),
+		still = rec("BossStill", { seconds = "number", radius = "number", damage = "number" }),
 		countdown = "number",
 		releaseAfter = "number",
 	})
@@ -509,6 +513,23 @@ function Bosses.build(ctx: any): any
 		world = world,
 		dailyRuns = (Config :: any).Boss and (Config :: any).Boss.dailyRuns or 1,
 		entryRange = BossData.ENTRY_RANGE,
+		small = (function()
+			local out = {}
+			for players = 1, 2 do
+				local few = BossData.FEW[players]
+				if few then
+					table.insert(out, { players = players, hp = few.hp, damage = few.damage })
+				end
+			end
+			return out
+		end)(),
+		fury = {
+			after = BossData.FURY.after,
+			every = BossData.FURY.every,
+			pct = BossData.FURY.pct,
+			grow = BossData.FURY.grow,
+		},
+		still = { seconds = BossData.STILL.seconds, radius = BossData.STILL.radius, damage = BossData.STILL.damage },
 		countdown = BossData.COUNTDOWN,
 		releaseAfter = BossData.RELEASE_AFTER,
 	}

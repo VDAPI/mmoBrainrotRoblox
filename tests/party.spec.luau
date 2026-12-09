@@ -337,7 +337,7 @@ describe("Boss data", function()
 	it("matches the DESIGN §16 rules", function()
 		for _, def in Bosses.list do
 			expect(def.timeLimit).toBe(900)
-			expect(def.enrageAfter).toBe(600)
+			expect(def.enrageAfter).toBe(480) -- owner 2026-12-09: 10 -> 8 min
 			expect(#def.phases).toBe(2)
 			expect(def.phases[1]).toBe(0.7)
 			expect(def.phases[2]).toBe(0.35)

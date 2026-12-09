@@ -1807,6 +1807,7 @@ return {
 	["announce.boss"] = "⚔ {name}: {boss} pada!",
 	["boss.phase"] = "Faza {phase}/3",
 	["boss.enraged"] = "SZAŁ",
+	["boss.fury"] = "Furia bossa! Kończcie walkę!",
 	["boss.shielded"] = "nietykalna",
 	["boss.grimrok.name"] = "Grimrok, Wódz Goblinów",
 	["boss.morvane.name"] = "Morvane, Królowa Krypt",

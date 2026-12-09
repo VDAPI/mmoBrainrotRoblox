@@ -258,6 +258,108 @@ return {
 		["Data/GatherNodes"] = "zbieractwo",
 	} :: { [string]: string },
 	reasons = {
+		["Bosses:FEW[1].hp"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+			},
+		},
+		["Bosses:FEW[1].damage"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+			},
+		},
+		["Bosses:FEW[2].hp"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+			},
+		},
+		["Bosses:FEW[2].damage"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (Grimrok solo at 23 in 10 min, \"must be hard solo\"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged",
+			},
+		},
+		["Bosses:FURY.after"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): the fury a minute after the enrage, every fighter loses a growing share of max HP each pulse (hard wall ~9.3 min; dungeon bosses only)",
+			},
+		},
+		["Bosses:FURY.every"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): the fury a minute after the enrage, every fighter loses a growing share of max HP each pulse (hard wall ~9.3 min; dungeon bosses only)",
+			},
+		},
+		["Bosses:FURY.pct"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): the fury a minute after the enrage, every fighter loses a growing share of max HP each pulse (hard wall ~9.3 min; dungeon bosses only)",
+			},
+		},
+		["Bosses:FURY.grow"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): the fury a minute after the enrage, every fighter loses a growing share of max HP each pulse (hard wall ~9.3 min; dungeon bosses only)",
+			},
+		},
+		["Bosses:STILL.seconds"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (punish standing still): a circle under a fighter who stays 5 s in one spot (a big blow to dodge, ~45 % of a Mage's HP)",
+			},
+		},
+		["Bosses:STILL.radius"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (punish standing still): a circle under a fighter who stays 5 s in one spot (a big blow to dodge, ~45 % of a Mage's HP)",
+			},
+		},
+		["Bosses:STILL.size"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (punish standing still): a circle under a fighter who stays 5 s in one spot (a big blow to dodge, ~45 % of a Mage's HP)",
+			},
+		},
+		["Bosses:STILL.windup"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (punish standing still): a circle under a fighter who stays 5 s in one spot (a big blow to dodge, ~45 % of a Mage's HP)",
+			},
+		},
+		["Bosses:STILL.damage"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (punish standing still): a circle under a fighter who stays 5 s in one spot (a big blow to dodge, ~45 % of a Mage's HP)",
+			},
+		},
+		["Bosses:byId.grimrok.enrageAfter"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): enrage 10 -> 8 min (3 players of the model still finish before 0.8 x enrage); the fury follows a minute later",
+			},
+		},
+		["Bosses:byId.morvane.enrageAfter"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): enrage 10 -> 8 min (3 players of the model still finish before 0.8 x enrage); the fury follows a minute later",
+			},
+		},
+		["Bosses:byId.azgor.enrageAfter"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): enrage 10 -> 8 min (3 players of the model still finish before 0.8 x enrage); the fury follows a minute later",
+			},
+		},
+		["Bosses:byId.vaelgrath.enrageAfter"] = {
+			{
+				session = "2026-12-09",
+				why = "owner 2026-12-09 (hard solo): enrage 10 -> 8 min (3 players of the model still finish before 0.8 x enrage); the fury follows a minute later",
+			},
+		},
 		-- S87: global balance fixes 20-100 (balance plan C, D; docs/SESJE.md S87). Anchors 45 / 70 / 100 are provisional:
 		-- S92 owns 45, S93 70, S94 100.
 		["LevelCurves:curves.monsterHp[*"] = {

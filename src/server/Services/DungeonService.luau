@@ -559,6 +559,10 @@ local function services(run: Run): Boss.Services
 			announceTo(run, players, key, args)
 		end,
 		nameOf = nameOf,
+		-- owner 2026-12-09: the party on the arena map (Data/Bosses.FEW: 1-2 players meet a harder boss)
+		partySize = function(): number
+			return #present(run)
+		end,
 	}
 end
 

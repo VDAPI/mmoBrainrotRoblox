@@ -16496,3 +16496,13 @@ Zgłoszenia właściciela z gry na żywo.
   (`Components/Tabs`), etykiety w `MailCompose`, `SkillsWindow/Header`, `AuctionWindow/Sell`, `PremiumShop/Cards`,
   imię w HUD, pigułka „Idziesz do”. `Components/Button` o stałej szerokości mierzy napis (mały margines, gdy brak
   miejsca). Test: `tests/uifit.spec` (zakładki).
+
+## 2026-12-09: bossowie trudni solo
+
+- `Data/Bosses`: `FEW`, `FURY`, `STILL`, `enrageAfter` 480 u czterech bossów lochów. `Logic/BossScaling`: `fewMul`,
+  `furyPct`, `furyStart`, `furyWall`.
+- `Entities/Boss`: HP przy pojawieniu się według `services.partySize` (DungeonService: członkowie na mapie lochu),
+  mnożnik obrażeń na bieżąco (`stepSmallParty`), impulsy furii (`stepFury`, `CombatService` `ResolveOpts.maxHpPct`),
+  krąg pod stojącym w miejscu (`stepStill`, telegraf „avoid”). Tekst `boss.fury` (pl/en).
+- Model: `tests/Balance.bossFight` (FEW dla 1–2 graczy), raport `tools/boss_solo_diag.luau`.
+- Wiki: karta bossa pokazuje solo / we dwóch, stanie w miejscu i furię (`tools/WikiData/Bosses`, `BossView`).

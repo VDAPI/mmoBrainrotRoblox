@@ -394,6 +394,13 @@ export interface BossContractLevel {
   reward: QuestReward;
 }
 
+export interface BossFury {
+  after: number;
+  every: number;
+  grow: number;
+  pct: number;
+}
+
 export interface BossItemChance {
   chance: number;
   id: string; // id in items.json
@@ -438,6 +445,12 @@ export interface BossQuest {
   where?: PlaceRef;
 }
 
+export interface BossSmallParty {
+  damage: number;
+  hp: number;
+  players: number;
+}
+
 export interface BossSplit {
   missAll: number;
 }
@@ -448,6 +461,12 @@ export interface BossStats {
   dmgMin: number;
   hp: number;
   mres: number;
+}
+
+export interface BossStill {
+  damage: number;
+  radius: number;
+  seconds: number;
 }
 
 export interface BossSummon {
@@ -464,7 +483,10 @@ export interface BossesFile {
   countdown: number;
   dailyRuns: number;
   entryRange: number;
+  fury: BossFury;
   releaseAfter: number;
+  small: BossSmallParty[];
+  still: BossStill;
   world: WorldBoss[];
 }
 

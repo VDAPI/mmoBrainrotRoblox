@@ -2621,6 +2621,81 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
+		before = 102.06291126119666,
+		after = 164.6522682583576,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
+		before = 102.06291126119666,
+		after = 164.6522682583576,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
+		before = 56.11480081534271,
+		after = 80.29798953083714,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
+		before = 56.114800815342704,
+		after = 80.19565060699422,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
+		before = 22.120149289638007,
+		after = 30.101589649347368,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
+		before = 22.120149289638007,
+		after = 30.101589649347368,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
+		before = 1.007161938342504,
+		after = 1.208594326011005,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
+		before = 0.7865455137531936,
+		after = 0.9438546165038324,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
+		before = 0.7636364211196054,
+		after = 0.9163637053435265,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok bez wsparcia (S91)|3|limit s"] = {
+		before = 480,
+		after = 384,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok bez wsparcia (S91)|4|limit s"] = {
+		before = 480,
+		after = 384,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok bez wsparcia (S91)|5|limit s"] = {
+		before = 480,
+		after = 384,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
+		before = 0.977827124604373,
+		after = 1.1733925495252475,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
+		before = 9.524335692998685,
+		after = 10.809386197312612,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
+		before = 9.497986836721015,
+		after = 10.779474408257848,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
 	["Elita II: przedmioty na zabicie|unique|na zabicie (do klasy)"] = {
 		before = 0.57375,
 		after = 1.08375,

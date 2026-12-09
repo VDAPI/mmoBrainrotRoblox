@@ -18,6 +18,9 @@
 --   * S159 (owner 2026-10-21): dodgeable hazards (Data/BossTuning.patterns, HazardService): an attack may deliver its
 --     damage by a pattern of projectiles / waves instead of its area (`replace`), be followed by one (`add`), and the
 --     later phases add patterns on their own timers (`ambient`); the shield and kiting casts may be patterns too.
+--   * owner 2026-12-09 (a boss must be hard solo; dungeon bosses only, Data/Bosses FEW / FURY / STILL): a party of 1-2
+--     meets more HP and harder blows, the enrage comes at 8 min and a minute later the fury pulses take a growing
+--     share of every fighter's max HP, and a fighter who stands in one spot gets a circle under its feet.
 -- Services are injected (DungeonService), so the module never requires them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -55,6 +58,8 @@ export type Services = {
 	-- S134: a big message to some players only (the marked one and the rest)
 	announceTo: (players: { Player }, key: string, args: { [string]: any }?) -> (),
 	nameOf: (player: Player) -> string,
+	-- Owner 2026-12-09: party members on the arena map (alive or not); nil = no small-party rules (the world boss)
+	partySize: (() -> number)?,
 }
 
 -- S134: a mark in flight (the blast comes at `at`).
@@ -97,6 +102,12 @@ export type Boss = typeof(setmetatable(
 		staggerUntil: number,
 		-- S159: the next cast of each ambient pattern (index of BossTuning.patterns[id].ambient)
 		nextAmbient: { [number]: number },
+		-- owner 2026-12-09: the small-party damage multiplier now (Data/Bosses.FEW), the fury pulses so far and the
+		-- next one, and where each fighter has stood since when (Data/Bosses.STILL)
+		fewDamage: number,
+		furyPulses: number,
+		nextFury: number,
+		still: { [Player]: { at: Vector3, since: number } },
 	},
 	Boss
 ))
@@ -107,15 +118,19 @@ export type Boss = typeof(setmetatable(
 local hold: (self: any, seconds: number) -> ()
 local farthest: (self: any) -> { Player }
 local stepAmbient: (self: any, now: number) -> boolean
+-- owner 2026-12-09: small party, fury, standing still (defined above Step)
+local stepSmallParty: (self: any) -> ()
+local stepFury: (self: any, now: number) -> ()
+local stepStill: (self: any, now: number) -> ()
 
 -- S134: the same kind for every party (BossScaling.hpMultiplier() = Bosses.HP_BASE).
-local function kindFor(def: Bosses.BossDef): Monsters.MonsterDef
+local function kindFor(def: Bosses.BossDef, partyHp: number): Monsters.MonsterDef
 	return {
 		id = def.id,
 		region = 0,
 		cave = true,
 		levels = { min = def.level, max = def.level },
-		hpMul = BossScaling.hpMultiplier() * (def.hpMul or 1),
+		hpMul = BossScaling.hpMultiplier() * (def.hpMul or 1) * partyHp, -- owner 2026-12-09: Data/Bosses.FEW
 		atkMul = def.atkMul,
 		defMul = def.defMul,
 		mresMul = def.mresMul or 1, -- S66
@@ -143,7 +158,10 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local scriptModule = script.Parent:FindFirstChild("BossScripts")
 		and (script.Parent :: any).BossScripts:FindFirstChild(def.id)
 	local bossScript: Script = if scriptModule then (require :: any)(scriptModule) else {}
-	local monster = services.spawnCustom(kindFor(def), "boss", def.level, centre)
+	-- owner 2026-12-09: a party of 1-2 meets a sturdier boss (Data/Bosses.FEW; never the world boss)
+	local party = if services.partySize then services.partySize() else 3
+	local partyHp, partyDamage = BossScaling.fewMul(def, party)
+	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
 	monster.leashRange = 400
 	local self = setmetatable({
@@ -170,7 +188,14 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		channel = nil,
 		staggerUntil = 0,
 		nextAmbient = {},
+		fewDamage = partyDamage,
+		furyPulses = 0,
+		nextFury = 0,
+		still = {},
 	}, Boss)
+	if partyDamage ~= 1 then
+		monster.stats.attack = self.baseAttack * partyDamage
+	end
 	for _, attack in def.attacks do
 		self.nextAttack[attack.id] = os.clock() + 3 + self.random:NextNumber() * 4
 	end
@@ -189,7 +214,9 @@ local function applySpeed(self: Boss)
 	local haste = (self.def.haste or {})[self.phase] or 1
 	self.monster.stats.attackInterval = self.baseInterval / haste
 	self.monster:RefreshSpeed(haste)
-	self.monster.stats.attack = self.baseAttack * (if self.enraged then self.def.enrageDamage else 1)
+	self.monster.stats.attack = self.baseAttack
+		* (if self.enraged then self.def.enrageDamage else 1)
+		* (self.fewDamage or 1)
 end
 
 -- Helpers go straight for the fighters (spread over them) instead of waiting to be hit.
@@ -809,6 +836,110 @@ local function nobodyNear(self: Boss): boolean
 	return any
 end
 
+-- Owner 2026-12-09 (Data/Bosses.FEW): the damage multiplier follows the party members on the arena map (1-2 = harder
+-- blows); the world boss has no partySize and stays at 1.
+stepSmallParty = function(self: Boss)
+	if not self.services.partySize then
+		return
+	end
+	local _, damage = BossScaling.fewMul(self.def, self.services.partySize())
+	if damage ~= self.fewDamage then
+		self.fewDamage = damage
+		applySpeed(self)
+	end
+end
+
+-- Owner 2026-12-09 (Data/Bosses.FURY): from enrageAfter + after, every `every` s every fighter loses a growing share of
+-- its max HP (no defence, no dodge: CombatService ResolveOpts.maxHpPct). Not the world boss.
+stepFury = function(self: Boss, now: number)
+	local start = BossScaling.furyStart(self.def)
+	if not start or now - self.startedAt < start or now < self.nextFury then
+		return
+	end
+	self.furyPulses += 1
+	self.nextFury = now + Bosses.FURY.every
+	if self.furyPulses == 1 then
+		self.services.announce("boss.fury", nil)
+	end
+	local pct = BossScaling.furyPct(self.furyPulses)
+	local ability = {
+		id = "fury",
+		shape = "circle",
+		origin = "self",
+		radius = BossTuning.arenaRadius.dungeon,
+		windup = 0,
+		damage = 0,
+		cooldown = Bosses.FURY.every,
+	}
+	local area = CFrame.new(groundOf(self))
+	self.services.blow(self.monster, ability, area)
+	self.services.resolve(
+		self.monster,
+		ability,
+		area,
+		{ all = true, fighters = self.services.fighters(), maxHpPct = pct }
+	)
+end
+
+-- Owner 2026-12-09 (Data/Bosses.STILL): a fighter who has stood within `radius` of one spot for `seconds` gets a
+-- circle under its feet (a big blow to dodge); then its clock starts again after the windup. Not the world boss.
+stepStill = function(self: Boss, now: number)
+	if self.def.world then
+		return
+	end
+	local spec = Bosses.STILL
+	local fighters = self.services.fighters()
+	for player in self.still do
+		if not table.find(fighters, player) then
+			self.still[player] = nil
+		end
+	end
+	for _, player in fighters do
+		local p = self.services.position(player)
+		if not p then
+			continue
+		end
+		local entry = self.still[player]
+		local flat = if entry then Vector3.new(p.X - entry.at.X, 0, p.Z - entry.at.Z).Magnitude else math.huge
+		if not entry or flat > spec.radius then
+			self.still[player] = { at = p, since = now }
+		elseif now - entry.since >= spec.seconds then
+			self.still[player] = { at = p, since = now + spec.windup }
+			local attack = {
+				id = "stillQuake",
+				shape = "circle",
+				target = "random",
+				radius = spec.size,
+				windup = spec.windup,
+				damage = spec.damage,
+				cooldown = spec.seconds,
+				phases = { 1, 2, 3 },
+				avoid = true,
+				damageKind = self.def.damageKind,
+			} :: any
+			local ability = {
+				id = attack.id,
+				shape = "circle",
+				origin = "self",
+				radius = spec.size,
+				windup = spec.windup,
+				damage = spec.damage,
+				cooldown = spec.seconds,
+				damageKind = self.def.damageKind,
+				avoid = true,
+			}
+			local area = areaFor(self, attack, p)
+			local monster = self.monster
+			self.services.telegraph(monster, ability, area, teleOpts(attack))
+			task.delay(spec.windup, function()
+				if monster:IsAlive() then
+					self.services.resolve(monster, ability, area, nil)
+				end
+			end)
+		end
+	end
+end
+
 -- One tick (DungeonService calls it ~10x per second).
 function Boss.Step(self: Boss, now: number)
 	local monster = self.monster
@@ -861,6 +992,10 @@ function Boss.Step(self: Boss, now: number)
 			self.script.onEnrage(self)
 		end
 	end
+	-- owner 2026-12-09: small party, fury, standing still (dungeon bosses only)
+	stepSmallParty(self)
+	stepFury(self, now)
+	stepStill(self, now)
 	if self.script.onTick then
 		self.script.onTick(self, now)
 	end

@@ -14,6 +14,47 @@ function BossScaling.hpMultiplier(): number
 	return Bosses.HP_BASE
 end
 
+-- Owner 2026-12-09 (Data/Bosses.FEW): HP and damage multipliers of a dungeon boss against a party of `party` players
+-- (HP: the party at the start of the fight; damage: the members on the arena map now). The world boss and 3+ players: 1.
+function BossScaling.fewMul(def: Bosses.BossDef, party: number): (number, number)
+	if def.world then
+		return 1, 1
+	end
+	local few = Bosses.FEW[math.max(1, math.floor(party))]
+	if not few then
+		return 1, 1
+	end
+	return few.hp, few.damage
+end
+
+-- Owner 2026-12-09 (Data/Bosses.FURY): the share of max HP the fury pulse number `pulse` (1-based) takes off.
+function BossScaling.furyPct(pulse: number): number
+	local fury = Bosses.FURY
+	return fury.pct + fury.grow * math.max(0, pulse - 1)
+end
+
+-- Seconds of fight when the first fury pulse lands (a dungeon boss; nil for the world boss).
+function BossScaling.furyStart(def: Bosses.BossDef): number?
+	if def.world then
+		return nil
+	end
+	return def.enrageAfter + Bosses.FURY.after
+end
+
+-- Seconds of fight by which the fury has taken a whole max HP off a fighter who heals nothing (the hard wall).
+function BossScaling.furyWall(def: Bosses.BossDef): number?
+	local start = BossScaling.furyStart(def)
+	if not start then
+		return nil
+	end
+	local total, pulse = 0, 0
+	while total < 1 do
+		pulse += 1
+		total += BossScaling.furyPct(pulse)
+	end
+	return start + (pulse - 1) * Bosses.FURY.every
+end
+
 -- Item drops: 3–4 (rolled by the caller) + 1 per player above 3.
 -- Phase (1-based) for an HP fraction and descending thresholds like { 0.7, 0.35 }.
 function BossScaling.phaseFor(hpFraction: number, thresholds: { number }): number

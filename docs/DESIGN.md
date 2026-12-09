@@ -1092,9 +1092,17 @@ nazw obcych) i tabelą własnej drużyny.
 - Boss: HP `84 × HP zwykłego potwora tego poziomu × hpMul bossa` (S134, `Bosses.HP_BASE`): **to samo HP i ta sama fala
   pomocników (8) dla każdej drużyny**, więc większa drużyna tylko szybciej bije. Boss jest projektowany pod 3–5 graczy;
   solo wygrywa tylko gracz z przepakowanym sprzętem (w modelu Wojownik Furii z Mitycznym kompletem +9). 2–3 fazy
-  (przejścia przy 70% i 35%), wściekłość po 10 min. Cele (S134, `Balance.targetsS134`): 5 graczy na poziomie bossa − 1
+  (przejścia przy 70% i 35%), wściekłość po 8 min (właściciel 2026-12-09; wcześniej 10). Cele (S134, `Balance.targetsS134`): 5 graczy na poziomie bossa − 1
   3–4,5 min, 3 graczy 5–7,5 min, każdy kolejny gracz skraca walkę; wynik modelu bez węzłów: 5 graczy ok. 3,7–4,2 min,
   3 graczy 5,6–6,2 min, 2 graczy ok. 8,7–9,5 min.
+- **Trudny solo** (właściciel 2026-12-09: „ciężko zbić solo”, tylko bossowie lochów, boss świata bez zmian;
+  `Bosses.FEW / FURY / STILL`, `Logic/BossScaling`): **1 gracz**: boss ma ×1,4 HP i bije ×1,5; **2 graczy**: ×1,15 HP
+  i ×1,2 obrażeń; od 3 bez zmian (HP liczy się z drużyny na mapie w chwili pojawienia się bossa, obrażenia z członków
+  na mapie areny teraz). **Furia**: minutę po wściekłości (od 9 min) co 6 s każdy traci 20% maks. HP, +10% z każdym
+  impulsem, bez obrony (twarda ściana ok. 9,3 min). **Stanie w miejscu**: kto stoi 5 s w promieniu 5 st., dostaje krąg
+  7 st. pod stopy (1,3 s na zejście, ok. 45% HP Maga). Model (Wojownik Furii z umiejętnościami, poziom bossa − 1):
+  solo 10–17 min (przegrywa ze ścianą), 2 graczy 3,6–6,7 min, 3 graczy 1,9–3,5 min; solo +5 poziomów ok. 9 min na
+  granicy ściany. Raport: `lune run tools/boss_solo_diag.luau`.
 - **Bossowie 2.0** (S134, `Logic/BossMechanics`): ataki zwykłe zabierają najwyżej połowę HP Maga z ekwipunkiem na
   poziomie bossa; **wielkie ciosy do unikania** (`avoid`, zapowiedź ≥ 1,8 s, grubszy brzeg telegrafu) zabierają 60–90%
   HP Maga i co najwyżej 70% HP Wojownika; trzy **mechaniki drużyny**: **wspólny cios** (złoty krąg „Razem”: obrażenia

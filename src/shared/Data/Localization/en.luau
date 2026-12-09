@@ -1807,6 +1807,7 @@ return {
 	["announce.boss"] = "⚔ {name} defeats {boss}!",
 	["boss.phase"] = "Phase {phase}/3",
 	["boss.enraged"] = "ENRAGED",
+	["boss.fury"] = "Boss fury! Finish it now!",
 	["boss.shielded"] = "invulnerable",
 	["boss.grimrok.name"] = "Grimrok, Goblin Warchief",
 	["boss.morvane.name"] = "Morvane, Queen of the Crypts",

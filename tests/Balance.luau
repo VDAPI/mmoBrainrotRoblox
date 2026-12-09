@@ -2673,6 +2673,13 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 	local avoidHit = o.avoidHit or 0
 	local splitInside = o.splitInside or n
 	local m = Balance.monster(Balance.bossKind(def), def.level, "boss")
+	-- owner 2026-12-09: a party of 1-2 meets Data/Bosses.FEW (more HP, harder blows; the world boss and 3+: as before)
+	local fewHp, fewDamage = BossScaling.fewMul(def, n)
+	if fewHp ~= 1 or fewDamage ~= 1 then
+		m = table.clone(m)
+		m.maxHp = math.floor(m.maxHp * fewHp + 0.5)
+		m.attack *= fewDamage
+	end
 	local function memberDps(i: number, p: Player, target: any): number
 		return Balance.dps(p, target) * (if o.dpsMul then o.dpsMul[i] or 1 else 1)
 	end
@@ -6744,7 +6751,13 @@ Balance.S134 = {
 
 -- S134: rows of targetsS134 out of reach of the S134 levers (printed with the reason; docs/DECYZJE.md S134).
 -- S146: the S143 entry (the Warrior's solo on Vaelgrath with the two-handed pool) is in band again (5.05 s >= 4.5 s)
-Balance.S134_REPORT = {} :: { [string]: string }
+Balance.S134_REPORT = {
+	-- owner 2026-12-09 (a boss must be hard solo, Data/Bosses.FEW x1.5 damage solo): the overpowered solo no longer
+	-- survives the shared blow standing in the circle; alone it steps out and takes missAll (Grimrok 0.25 = ~0.3 HP)
+	["S134.grimrok.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
+	["S134.azgor.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
+	["S134.vaelgrath.op.split"] = "2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll)",
+} :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
 -- asserts every row without `report`.

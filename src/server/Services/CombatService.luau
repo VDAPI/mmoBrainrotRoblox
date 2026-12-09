@@ -2215,6 +2215,8 @@ export type ResolveOpts = {
 	marked: Player?,
 	markSelf: number?,
 	all: boolean?,
+	-- owner 2026-12-09 (boss fury, Data/Bosses.FURY): each target loses this share of its max HP (no defence, no dodge)
+	maxHpPct: number?,
 }
 
 local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
@@ -2248,6 +2250,27 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 		end
 	end
 	local targets: { Player } = inside
+	if o.maxHpPct then
+		for _, player in targets do
+			if playerAlive(player) then
+				local hp = ResourceService.Get(player)
+				local amount = math.floor((hp + ResourceService.Missing(player, "hp")) * o.maxHpPct)
+				local _, taken = ResourceService.Damage(player, amount, "monster", monster)
+				local playerEntity = EntityService.GetPlayerEntity(player)
+				if playerEntity then
+					local event = {
+						k = "dmg",
+						e = playerEntity.id,
+						s = if monster.entity then monster.entity.id else nil,
+						a = math.floor(taken),
+						bg = true,
+					}
+					queueFx(EntityService.Position(playerEntity), event :: any)
+				end
+			end
+		end
+		return
+	end
 	local multiplier = ability.damage
 	if o.split then
 		multiplier = BossMechanics.splitShare(ability.damage, #inside, o.missAll or 0)

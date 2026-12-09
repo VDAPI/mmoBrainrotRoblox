@@ -192,7 +192,7 @@ boss({
 		{ phase = 3, monster = "goblinScout", level = 20, count = 8, shield = true },
 	},
 	haste = { [3] = 1.25 },
-	enrageAfter = 600,
+	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,
 	timeLimit = 900,
 	look = { size = 2.6, aura = "#D64A3E" },
@@ -317,7 +317,7 @@ boss({
 		{ phase = 2, monster = "skeletonGuard", level = 36, count = 8, shield = true },
 		{ phase = 3, monster = "skeletonGuard", level = 37, count = 8, shield = true },
 	},
-	enrageAfter = 600,
+	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,
 	timeLimit = 900,
 	look = { size = 2.4, aura = "#7A3FA0" },
@@ -449,7 +449,7 @@ boss({
 		{ phase = 3, monster = "fireGolem", level = 59, count = 8, shield = true },
 	},
 	haste = { [3] = 1.2 },
-	enrageAfter = 600,
+	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,
 	timeLimit = 900,
 	look = { size = 2.8, aura = "#FF5A1A" },
@@ -598,7 +598,7 @@ boss({
 		{ phase = 3, monster = "dragonspawn", level = 87, count = 8, shield = true },
 	},
 	haste = { [3] = 1.2 },
-	enrageAfter = 600,
+	enrageAfter = 480, -- owner 2026-12-09 (a boss must be hard solo): 600 -> 480, then the fury (FURY)
 	enrageDamage = 1.6,
 	timeLimit = 900,
 	look = { size = 2.8, aura = "#9FE0FF" },
@@ -781,4 +781,19 @@ return table.freeze({
 	-- S134c: the boss quest, the weekly boss contract and the lower winner's EXP rule stay at boss level - QUEST_GAP
 	-- (the old entry level; BossScaling.questLevel, Exp.bossExpFor)
 	QUEST_GAP = 5,
+	-- Owner 2026-12-09 ("a boss must be hard to kill solo, doable in a party"; dungeon bosses only, the world boss keeps
+	-- its S149 rules; Logic/BossScaling, Entities/Boss). A party of 1 or 2 at the start of the fight: the boss gets
+	-- `hp` x its HP, and while only 1 or 2 members are on the arena map, `damage` x its damage (every blow, hazard
+	-- and summon wave stays as it is). 3+ players: the S134 boss.
+	FEW = table.freeze({
+		[1] = table.freeze({ hp = 1.4, damage = 1.5 }),
+		[2] = table.freeze({ hp = 1.15, damage = 1.2 }),
+	}) :: { [number]: { hp: number, damage: number } },
+	-- The fury after the enrage: `after` s past enrageAfter, every `every` s, every fighter loses `pct` of its max HP
+	-- (no defence, no dodge), `grow` more with each pulse: a hard wall a few pulses past the enrage, whatever the gear.
+	FURY = table.freeze({ after = 60, every = 6, pct = 0.2, grow = 0.1 }),
+	-- Standing still: a fighter who stays within `radius` studs of one spot for `seconds` gets a circle of `size`
+	-- studs under its feet, `windup` s to step out, `damage` x the boss attack (a big blow to dodge, ~45 % of a Mage's
+	-- HP at the boss level); then its clock starts again.
+	STILL = table.freeze({ seconds = 5, radius = 5, size = 7, windup = 1.3, damage = 5 }),
 })

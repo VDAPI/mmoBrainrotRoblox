@@ -318,6 +318,9 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               {stone && <div><dt>{t(lang, "boss.stone")}</dt><dd>{itemHref(lang, stone.id) ? <a href={itemHref(lang, stone.id)!}>{name(stone.name, lang)}</a> : name(stone.name, lang)} <span class="muted">— {t(lang, "boss.stoneText")}</span></dd></div>}
               <div><dt>{t(lang, "boss.daily")}</dt><dd>{t(lang, "boss.dailyText", { n: file.dailyRuns })}</dd></div>
               <div><dt>{t(lang, "boss.party")}</dt><dd>{t(lang, "boss.partyText", { range: formatNumber(file.entryRange, lang) })}</dd></div>
+              {file.small.map((f) => <div><dt>{t(lang, f.players === 1 ? "boss.solo" : "boss.duo")}</dt><dd>{t(lang, "boss.smallText", { hp: Math.round((f.hp - 1) * 100), damage: Math.round((f.damage - 1) * 100) })}</dd></div>)}
+              <div><dt>{t(lang, "boss.still")}</dt><dd>{t(lang, "boss.stillText", { seconds: formatNumber(file.still.seconds, lang), radius: formatNumber(file.still.radius, lang) })}</dd></div>
+              <div><dt>{t(lang, "boss.fury")}</dt><dd>{t(lang, "boss.furyText", { time: formatDuration(boss.enrageAfter + file.fury.after, lang), every: formatNumber(file.fury.every, lang), pct: Math.round(file.fury.pct * 100), grow: Math.round(file.fury.grow * 100) })}</dd></div>
               <div><dt>{t(lang, "boss.countdown")}</dt><dd>{t(lang, "boss.countdownText", { n: file.countdown })}</dd></div>
               <div><dt>{t(lang, "boss.release")}</dt><dd>{t(lang, "boss.releaseText", { n: file.releaseAfter })}</dd></div>
               <div><dt>{t(lang, "monster.stat.time")}</dt><dd>{t(lang, "boss.timeText", { time: formatDuration(boss.timeLimit, lang) })}</dd></div>
