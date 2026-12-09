@@ -6480,3 +6480,5 @@
   kamieni, bez EXP i dropu. Przy otwarciu okna wszystko zwinięte.
 
 - 2026-12-09 (premiera): Roblox „paid random items”: wpisy sklepu z `random = true` (Zwój Ochrony, Kamienie Przemiany bonusu i efektu, Zwój Transformacji) `Premium.canBuy` odrzuca graczom z PolicyService ArePaidRandomItemsRestricted (`PlayerPolicyService`, atrybut gracza PaidRandomRestricted; nieznana odpowiedź = ograniczony, w Studio po błędzie nie). Szanse pokazuje kowal przed użyciem (Reroll/EffectReroll.preview, Upgrade.chance). Otwarte: IsPaidItemTradingAllowed (handel przedmiotami ze sklepu) jeszcze nieobsłużone.
+
+- 2026-12-09 (premiera, sklep): 7 produktów dewelopera i 7 przepustek założone w Creator Hub, id w `Data/Products` (lista `docs/SKLEP-ID.md`). Zarządzanie cenami (ceny regionalne) wyłączone, żeby cena Robux w grze zgadzała się z ceną Roblox; kategorie Others (produkty) i Passes; bez ikon (domyślne, do podmiany). VIP (subskrypcja) czeka.

@@ -33,7 +33,8 @@
   uprawnieniami, kronika, sztandar), poczta, aukcja, czat, znajomi 2.0 między serwerami (S150).
 - PvP i rankingi: arena 1v1 / 3v3 na osobnych serwerach, turnieje, Sala Sław (S124–S130).
 - Monetyzacja bez pay2win: sklep Robux, VIP, kosmetyki, wierzchowce, przepustka sezonu (S152), premia powrotu i list
-  „Co się zmieniło” (S153); płatne auto-leczenie / auto-EXP z limitami (S134d). Id produktów puste do uzupełnienia.
+  „Co się zmieniło” (S153); płatne auto-leczenie / auto-EXP z limitami (S134d). Id produktów i przepustek wpisane (2026-12-09); VIP
+  (subskrypcja) jeszcze bez id.
 - Wygląd: interfejs „Pergamin i żelazo” (S135–S136), od 2026-12-09 okna jak drewniana tablica (`UI/Wood`), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
   wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118). Dźwięki broni, questów i muzyka z paczki CC0
   właściciela (2026-12-08, `docs/DZWIEKI.md`): działają po wgraniu paczki (`tools/audio/wgraj_dzwieki.py`).
@@ -45,7 +46,7 @@
 - Reroll tylko za pył albo Kamień Przemiany; „E” przy portalach z powrotem? (Zamknięte, DECYZJE: punkty umiejętności
   1 na poziom + 7 na start; boss świata bez PvP, nagroda od 70.)
 - Backfill 738 Znaków Łowcy; przepustka: czy 1 h dziennie ma kończyć sezon w 8. tygodniu (SESJE → S152).
-- Do zrobienia przez właściciela: wgranie paczki dźwięków i muzyki (`docs/DZWIEKI.md` → „Wgrywanie”), id produktów
+- Do zrobienia przez właściciela: wgranie paczki dźwięków i muzyki (`docs/DZWIEKI.md` → „Wgrywanie”), id subskrypcji VIP
   (`docs/SKLEP-ID.md`), id dźwięków bez `ids` (`docs/ASSETS.md`), osierocone
   assety z krwią do archiwum (`docs/ASSETS.md` → „Osierocone”), sekcje „Dla właściciela” w `docs/SESJE.md`.
 - Zasada stała: żadnych obrazków z krwią / ranami do Roblox (`tools/icons/content_block.json`).
@@ -516,8 +517,8 @@
 - **Poboczne Pustkowi (S107)**: uproszczenia wyglądu: runa snu (efekt `rune` z S104) to płyta na ziemi przy sarkofagu
   i przy wrotach piramidy, nie znak na wieku; przecięta skóra bębna leży oparta o róg podestu (pozycja liczona od
   kotwicy), kikut kolumny bez kolizji.
-- **Sklep (właściciel)**: id produktów, przepustek i subskrypcji w `Data/Products` = 0 / pusty: lista w
-  `docs/SKLEP-ID.md` (do tego czasu „Wkrótce” na żywym serwerze).
+- **Sklep (właściciel)**: 7 produktów i 7 przepustek założone w Creator Hub 2026-12-09, id w `Data/Products`; brak
+  ikon produktów (domyślne Roblox) i id subskrypcji VIP (do tego czasu VIP „Wkrótce” na żywym serwerze).
 - **Kosmetyki 2 (S123)**: nowe kosmetyki bez obrazków (znak zamiast
   `kosmetyki/<id>.png`). Koło emotek nie przygasza wpisów w walce (klient nie zna stanu walki; serwer odmawia z
   komunikatem). Emotki bez dźwięku; atak gracza kończy emotkę tylko u klientów (atrybut `Emote` zostaje do następnej,

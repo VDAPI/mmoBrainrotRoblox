@@ -68,28 +68,28 @@ export type StarterPack = {
 }
 
 local SHARD_PACKS: { ShardPack } = {
-	{ key = "shards_100", productId = 0, shards = 100, robux = 99 },
-	{ key = "shards_550", productId = 0, shards = 550, robux = 499 },
-	{ key = "shards_1200", productId = 0, shards = 1200, robux = 999 },
-	{ key = "shards_2600", productId = 0, shards = 2600, robux = 1999 },
-	{ key = "shards_7000", productId = 0, shards = 7000, robux = 4999 },
+	{ key = "shards_100", productId = 3742096356, shards = 100, robux = 99 },
+	{ key = "shards_550", productId = 3742096471, shards = 550, robux = 499 },
+	{ key = "shards_1200", productId = 3742096572, shards = 1200, robux = 999 },
+	{ key = "shards_2600", productId = 3742096664, shards = 2600, robux = 1999 },
+	{ key = "shards_7000", productId = 3742096771, shards = 7000, robux = 4999 },
 }
 
 -- W28 (owner): the instant respawn is bought only for Dragon Shards (Config.RespawnNowCost, DeathService RespawnNow);
 -- the Robux Developer Product "respawn" is gone.
 
 local PASSES: { Pass } = {
-	{ key = "autoLoot", passId = 0, robux = 199, icon = "✋" },
-	{ key = "vault", passId = 0, robux = 149, icon = "▣" },
-	{ key = "fastRespawn", passId = 0, robux = 99, icon = "⇄" },
+	{ key = "autoLoot", passId = 2113463640, robux = 199, icon = "✋" },
+	{ key = "vault", passId = 2113199778, robux = 149, icon = "▣" },
+	{ key = "fastRespawn", passId = 2114875626, robux = 99, icon = "⇄" },
 	-- S121: kept as "VIP forever" (owner decides; it would also grant the daily shards forever). The VIP is the
 	-- subscription in SUBSCRIPTIONS.
 	{ key = "vip", passId = 0, robux = 399, icon = "★", enabled = false },
 	-- S121 (DESIGN-17 §2): comfort passes.
-	{ key = "pockets", passId = 0, robux = 249, icon = "▣" }, -- +POCKETS_SLOTS in every backpack
-	{ key = "slot4", passId = 0, robux = 99, icon = "♟" }, -- character slot 4 (SLOT_PASSES)
-	{ key = "slot5", passId = 0, robux = 149, icon = "♟", requires = "slot4" }, -- character slot 5
-	{ key = "wardrobePlus", passId = 0, robux = 79, icon = "👑" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
+	{ key = "pockets", passId = 2114785721, robux = 249, icon = "▣" }, -- +POCKETS_SLOTS in every backpack
+	{ key = "slot4", passId = 2114351659, robux = 99, icon = "♟" }, -- character slot 4 (SLOT_PASSES)
+	{ key = "slot5", passId = 2114953819, robux = 149, icon = "♟", requires = "slot4" }, -- character slot 5
+	{ key = "wardrobePlus", passId = 2114531635, robux = 79, icon = "👑" }, -- OUTFITS_PLUS saved looks instead of OUTFITS_FREE
 }
 
 -- S121: Experience Subscriptions (see the Subscription type).
@@ -177,7 +177,7 @@ local MOUNTS: { MountProduct } = {
 local STARTER_PACKS: { StarterPack } = {
 	{
 		key = "starter_wanderer",
-		productId = 0,
+		productId = 3742096877,
 		robux = 199,
 		shards = 500,
 		cosmetics = { "outfit_wayfarer", "pet_hound" },
@@ -186,7 +186,7 @@ local STARTER_PACKS: { StarterPack } = {
 	},
 	{
 		key = "starter_hero",
-		productId = 0,
+		productId = 3742096976,
 		robux = 799,
 		shards = 2200,
 		cosmetics = { "aura_valor" },

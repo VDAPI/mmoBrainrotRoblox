@@ -58,23 +58,23 @@ Na koniec:
 
 | Klucz | Nazwa (PL) | Rodzaj | Proponowana cena | Co daje | Ikona | Gdzie wkleić id | Stan |
 |---|---|---|---|---|---|---|---|
-| `shards_100` | 100 Smoczej Waluty | Developer Product | 99 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_100.png` | `SHARD_PACKS[1].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `shards_550` | 550 Smoczej Waluty | Developer Product | 499 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_550.png` | `SHARD_PACKS[2].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `shards_1200` | 1 200 Smoczej Waluty | Developer Product | 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_1200.png` | `SHARD_PACKS[3].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `shards_2600` | 2 600 Smoczej Waluty | Developer Product | 1 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_2600.png` | `SHARD_PACKS[4].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `shards_7000` | 7 000 Smoczej Waluty | Developer Product | 4 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_7000.png` | `SHARD_PACKS[5].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `autoLoot` | Auto-łup | Game Pass | 199 R$ | Worki z łupem w promieniu 15 st. podnoszą się same. | `Graphics/tylko_2d/sklep/pass_autoLoot.png` | `PASSES[1].passId` | bez id: „Wkrótce” na żywym serwerze |
-| `vault` | Skarbiec | Game Pass | 149 R$ | +60 miejsc w depozycie konta. | `Graphics/tylko_2d/sklep/pass_vault.png` | `PASSES[2].passId` | bez id: „Wkrótce” na żywym serwerze |
-| `fastRespawn` | Szybki Powrót | Game Pass | 99 R$ | Czas odrodzenia o połowę krótszy. | `Graphics/tylko_2d/sklep/pass_fastRespawn.png` | `PASSES[3].passId` | bez id: „Wkrótce” na żywym serwerze |
+| `shards_100` | 100 Smoczej Waluty | Developer Product | 99 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_100.png` | `SHARD_PACKS[1].productId` | gotowy |
+| `shards_550` | 550 Smoczej Waluty | Developer Product | 499 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_550.png` | `SHARD_PACKS[2].productId` | gotowy |
+| `shards_1200` | 1 200 Smoczej Waluty | Developer Product | 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_1200.png` | `SHARD_PACKS[3].productId` | gotowy |
+| `shards_2600` | 2 600 Smoczej Waluty | Developer Product | 1 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_2600.png` | `SHARD_PACKS[4].productId` | gotowy |
+| `shards_7000` | 7 000 Smoczej Waluty | Developer Product | 4 999 R$ | Smocza Waluta na konto | `Graphics/tylko_2d/sklep/shards_7000.png` | `SHARD_PACKS[5].productId` | gotowy |
+| `autoLoot` | Auto-łup | Game Pass | 199 R$ | Worki z łupem w promieniu 15 st. podnoszą się same. | `Graphics/tylko_2d/sklep/pass_autoLoot.png` | `PASSES[1].passId` | gotowy |
+| `vault` | Skarbiec | Game Pass | 149 R$ | +60 miejsc w depozycie konta. | `Graphics/tylko_2d/sklep/pass_vault.png` | `PASSES[2].passId` | gotowy |
+| `fastRespawn` | Szybki Powrót | Game Pass | 99 R$ | Czas odrodzenia o połowę krótszy. | `Graphics/tylko_2d/sklep/pass_fastRespawn.png` | `PASSES[3].passId` | gotowy |
 | `vip` | VIP na zawsze | Game Pass | 399 R$ | Wszystkie korzyści VIP bez subskrypcji. | `Graphics/tylko_2d/sklep/pass_vip.png` | `PASSES[4].passId` | wyłączony (`enabled = false`) |
-| `pockets` | Kieszenie Kupca | Game Pass | 249 R$ | +10 miejsc w każdym plecaku, także w tym, który dopiero zdobędziesz. | `Graphics/tylko_2d/sklep/pass_pockets.png` | `PASSES[5].passId` | bez id: „Wkrótce” na żywym serwerze |
-| `slot4` | Miejsce na postać 4 | Game Pass | 99 R$ | Czwarte miejsce na postać na koncie. | `Graphics/tylko_2d/sklep/pass_slot4.png` | `PASSES[6].passId` | bez id: „Wkrótce” na żywym serwerze |
-| `slot5` | Miejsce na postać 5 | Game Pass | 149 R$ | Piąte miejsce na postać. Wymaga miejsca 4. | `Graphics/tylko_2d/sklep/pass_slot5.png` | `PASSES[7].passId` | bez id: „Wkrótce” na żywym serwerze |
-| `wardrobePlus` | Garderoba+ | Game Pass | 79 R$ | Pięć zapisanych zestawów wyglądu zamiast jednego. | `Graphics/tylko_2d/sklep/pass_wardrobePlus.png` | `PASSES[8].passId` | bez id: „Wkrótce” na żywym serwerze |
+| `pockets` | Kieszenie Kupca | Game Pass | 249 R$ | +10 miejsc w każdym plecaku, także w tym, który dopiero zdobędziesz. | `Graphics/tylko_2d/sklep/pass_pockets.png` | `PASSES[5].passId` | gotowy |
+| `slot4` | Miejsce na postać 4 | Game Pass | 99 R$ | Czwarte miejsce na postać na koncie. | `Graphics/tylko_2d/sklep/pass_slot4.png` | `PASSES[6].passId` | gotowy |
+| `slot5` | Miejsce na postać 5 | Game Pass | 149 R$ | Piąte miejsce na postać. Wymaga miejsca 4. | `Graphics/tylko_2d/sklep/pass_slot5.png` | `PASSES[7].passId` | gotowy |
+| `wardrobePlus` | Garderoba+ | Game Pass | 79 R$ | Pięć zapisanych zestawów wyglądu zamiast jednego. | `Graphics/tylko_2d/sklep/pass_wardrobePlus.png` | `PASSES[8].passId` | gotowy |
 | `vip` (subskrypcja) | VIP (subskrypcja miesięczna) | Subscription | ok. 349 R$ / mies. (próg Roblox) | Codzienna Smocza Waluta, wygoda i kosmetyk co miesiąc. Bez przewagi w walce. | `Graphics/tylko_2d/sklep/pass_vip.png` | `SUBSCRIPTIONS[1].subscriptionId` | bez id: „Wkrótce” na żywym serwerze |
-| `starter_wanderer` | Paczka Wędrowca | Developer Product (raz na konto) | 199 R$ | Na pierwszą drogę: Smocza Waluta, płaszcz wędrowca z peleryną i wierny chart. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[1].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `starter_hero` | Paczka Bohatera | Developer Product (raz na konto) | 799 R$ | Dużo Smoczej Waluty, Aura Męstwa i Kieszenie Kupca na zawsze. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[2].productId` | bez id: „Wkrótce” na żywym serwerze |
-| `mount_royal` | Królewski Rumak | Developer Product | do decyzji | Wierzchowiec premium (szybkość jak każdy wierzchowiec) | brak obrazka (512×512 do zrobienia) | `MOUNTS[1].productId` | wyłączony (`enabled = false`) |
+| `starter_wanderer` | Paczka Wędrowca | Developer Product (raz na konto) | 199 R$ | Na start: ◆, płaszcz wędrowca z peleryną i wierny chart. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[1].productId` | gotowy |
+| `starter_hero` | Paczka Bohatera | Developer Product (raz na konto) | 799 R$ | Dużo ◆, Aura Męstwa i Kieszenie Kupca na zawsze. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[2].productId` | gotowy |
+| `mount_royal` | Królewski Gryf | Developer Product | do decyzji | Wierzchowiec premium (szybkość jak każdy wierzchowiec) | brak obrazka (512×512 do zrobienia) | `MOUNTS[1].productId` | wyłączony (`enabled = false`) |
 
 Ceny za Smoczą Walutę (sklep, garderoba) są w grze (`Data/Products.shop`, `Data/Cosmetics`); w Creator Hub nic
 się dla nich nie ustawia.
@@ -145,7 +145,7 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 
 | Rodzaj | Sztuk | Min | Mediana | Max | Max w R$ (najdrożej) |
 |---|---|---|---|---|---|
-| outfit | 20 | 300 | 600 | 900 | 891 |
+| outfit | 36 | 300 | 700 | 1 200 | 1 188 |
 | aura | 4 | 500 | 500 | 650 | 643,50 |
 | trail | 2 | 250 | 250 | 250 | 247,50 |
 | weapon | 3 | 400 | 400 | 500 | 495 |
@@ -157,6 +157,7 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | title | 5 | 100 | 200 | 250 | 247,50 |
 | emote | 6 | 50 | 80 | 120 | 118,80 |
 | levelup | 4 | 250 | 350 | 400 | 396 |
+| look | 20 | 150 | 200 | 350 | 346,50 |
 
 ### VIP
 

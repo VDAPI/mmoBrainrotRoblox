@@ -365,7 +365,8 @@ T.describe("Cosmetics 2: Premium rules and starter packs (S123)", function()
 		for _, pack in packs do
 			local w = want[pack.key]
 			T.expect({ pack.key, w ~= nil }).toEqual({ pack.key, true })
-			T.expect({ pack.key, pack.robux, pack.shards, pack.productId }).toEqual({ pack.key, w.robux, w.shards, 0 })
+			T.expect({ pack.key, pack.robux, pack.shards }).toEqual({ pack.key, w.robux, w.shards })
+			T.expect({ pack.key, pack.productId >= 0 }).toEqual({ pack.key, true })
 			T.expect({ pack.key, other[pack.key] }).toEqual({ pack.key, nil })
 			T.expect(Products.getStarterPack(pack.key)).toBe(pack)
 			for _, id in pack.cosmetics do
