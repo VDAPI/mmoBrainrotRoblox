@@ -295,7 +295,7 @@ function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
 		})
 	end
 	return {
-		icon = if variant == "elite2" then "♛" elseif variant == "elite" then "★" else "⚔",
+		icon = if variant == "elite2" then "👑" elseif variant == "elite" then "★" else "⚔",
 		iconColor = if variant == "normal" then color else Theme.Paper.Heading,
 		-- S119: Elite II has no picture of its own (glyph).
 		art = if variant == "elite2"
@@ -389,7 +389,7 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 		accent = Theme.Paper.Danger,
 		back = ctx.back,
 		preview = if cave.elite2[1]
-			then { kind = "monster", id = cave.elite2[1], variant = "elite2", glyph = "♛" }
+			then { kind = "monster", id = cave.elite2[1], variant = "elite2", glyph = "👑" }
 			else nil,
 		sections = sections,
 		actions = actions,
@@ -472,7 +472,7 @@ function CreatureCards.lair(ctx: Context, lairId: string): Spec?
 		subtitleColor = color,
 		accent = LAIR_COLOR,
 		back = ctx.back,
-		preview = { kind = "monster", id = lair.elite2, variant = "elite2", glyph = "♛" },
+		preview = { kind = "monster", id = lair.elite2, variant = "elite2", glyph = "👑" },
 		sections = sections,
 		actions = actions,
 	}
@@ -572,7 +572,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		})
 	end
 	return {
-		icon = "♛",
+		icon = "👑",
 		iconColor = WORLD_BOSS_COLOR,
 		art = UiArt.mapIcon("worldboss"),
 		title = T(card.nameKey),
@@ -580,7 +580,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		subtitleColor = Theme.Paper.Text,
 		accent = WORLD_BOSS_COLOR,
 		back = ctx.back,
-		preview = { kind = "boss", id = card.boss, glyph = "♛", color = WORLD_BOSS_COLOR },
+		preview = { kind = "boss", id = card.boss, glyph = "👑", color = WORLD_BOSS_COLOR },
 		sections = sections,
 		actions = actions,
 		info = T("worldboss.card.every", { times = WorldBoss.timesText() }),

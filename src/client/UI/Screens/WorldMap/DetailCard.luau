@@ -1,10 +1,10 @@
 --!strict
 -- Detail card of the world map (S25, DESIGN §23): header (icon, name, levels / role, colour of the zone or
--- band, "← back" for sub-cards, ✕) -> 3D preview (when it makes sense) -> content sections -> action bar.
+-- band, "← back" for sub-cards, the close ×) -> 3D preview (when it makes sense) -> content sections -> action bar.
 -- PC: a panel at the right edge of the map; touch: a bottom sheet over the lower part of the map with the
 -- preview on its left and big buttons (>= 44 px). The content is a declarative spec built by WorldMap/Cards
 -- and rendered here in its own scope, rebuilt on every show (a card has a few dozen objects at most).
--- 2026-10-21 (owner: too many descriptions): `info` puts an "i" (Components/InfoTip) in the header next to ✕ with the
+-- 2026-10-21 (owner: too many descriptions): `info` puts an "i" (Components/InfoTip) in the header next to × with the
 -- card's longer text; the header is built once, so the popover stays open while a live card refreshes its content.
 -- Owner 2026-11-10 (UI plan E): a section marked `shop` (an NPC's shop list) is a Section folded under its title
 -- (mapShop, saved on the account), so the card's quests and actions are not pushed down by six priced items.
@@ -88,7 +88,7 @@ local DetailCard = {}
 local WIDTH = 340 -- owner 2026-10-20 "Mapa": wider for the bigger body text (was 316)
 local PREVIEW_HEIGHT = 176
 local SHEET_PREVIEW = 150
-local INFO_ROOM = 34 -- the header's "i" left of ✕
+local INFO_ROOM = 34 -- the header's "i" left of ×
 DetailCard.WIDTH = WIDTH -- the window keeps the filter panel clear of the card
 
 function DetailCard.new(scope: Scope, props: Props): Api
@@ -163,7 +163,13 @@ function DetailCard.new(scope: Scope, props: Props): Api
 		},
 	})
 
-	local headerButton = function(text: string, onClick: () -> (), visible: Fusion.UsedAs<boolean>, right: boolean)
+	local headerButton = function(
+		text: string,
+		onClick: () -> (),
+		visible: Fusion.UsedAs<boolean>,
+		right: boolean,
+		size: number?
+	)
 		return scope:New("TextButton")({
 			AnchorPoint = Vector2.new(if right then 1 else 0, 0),
 			Position = if right then UDim2.fromScale(1, 0) else UDim2.fromOffset(0, 0),
@@ -172,7 +178,7 @@ function DetailCard.new(scope: Scope, props: Props): Api
 			Visible = visible,
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Body,
+			TextSize = size or Theme.TextSize.Body,
 			TextColor3 = Theme.Paper.Text,
 			ZIndex = 3,
 			[OnEvent("Activated")] = onClick,
@@ -293,7 +299,7 @@ function DetailCard.new(scope: Scope, props: Props): Api
 					}),
 				},
 			}),
-			headerButton("✕", props.OnClose, true, true),
+			headerButton("×", props.OnClose, true, true, Theme.TextSize.Large),
 			infoTip,
 			-- Stripe in the zone / band colour.
 			scope:New("Frame")({

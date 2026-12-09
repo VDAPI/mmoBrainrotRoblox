@@ -52,6 +52,8 @@
 
 ## Niedokończone (kod)
 
+- **Mapa M (2026-12-09):** przeciąganie po drewnianym oknie, zwinięte legenda i filtry oraz nowe znaki (◆ 💎 💰 👑
+  🏦 🚩, rysowana lupa) nieobejrzane w Studio Play.
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
   Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
   `ach.*` okna zostały w Locale.

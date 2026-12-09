@@ -1,6 +1,6 @@
 --!strict
 -- Ground menu of the world map (S25): opened by a double click / long press on the map. "Walk here" (only on
--- the player's map), "Guide here" and "Place a mark ▸" with the six icons of Data/MapMarks. It lives in the
+-- the player's map), "Guide here" and "Place a mark ▶" with the six icons of Data/MapMarks. It lives in the
 -- canvas at the clicked point and is counter-scaled, so it keeps its size at every zoom.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

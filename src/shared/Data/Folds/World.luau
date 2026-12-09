@@ -10,12 +10,15 @@ return table.freeze({
 	-- the quest journal (QuestJournal): the story so far (up to 70 rows) and the finished side arcs
 	journalHistory = false,
 	journalArcsDone = false,
-	-- the world map (WorldMap): the band legend over the map (a phone's map keeps its room: folded, it is one
-	-- "Legenda" line) and an NPC card's shop list
-	mapLegend = { pc = true, phone = false },
+	-- the world map (WorldMap): the band legend over the map (folded, it is one "Legenda" line) and an NPC card's
+	-- shop list
 	mapShop = false,
-	-- owner 2026-12-07 ("filtry da się zwijać"): the world map's filter panel (WorldMap/Panels.filters)
-	mapFilters = { pc = true, phone = false },
+	-- owner 2026-12-09 ("filtry i legenda niech domyślnie będą zwinięte"): the map's legend and its filter panel
+	-- (WorldMap/Panels; filters foldable since owner 2026-12-07) start folded on every device. New ids (they were
+	-- mapLegend and mapFilters, open on PC): a choice saved under the old ids, often a reopened panel kept as open,
+	-- no longer counts.
+	mapLegendPanel = false,
+	mapFilterPanel = false,
 	-- the guild window (GuildWindow): the guild's chronicle, the banner pickers and the ranks' rights table
 	guildLog = false,
 	guildBanner = false,

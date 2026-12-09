@@ -1,6 +1,6 @@
 --!strict
 -- Shared collapsible section (owner 2026-11-10: "a lot of text, some things cover others, too detailed descriptions,
--- nothing can be collapsed"). A window part under one header: "▾ Title" while open, "▸ Title" and under it one short
+-- nothing can be collapsed"). A window part under one header: "▼ Title" while open, "▶ Title" and under it one short
 -- line (the `Summary`, e.g. the free stat points) while folded. The whole header is the button (a full row of at least
 -- Theme.Size.MinTouch on touch), the folded line too; the "i" next to the title (`Info`, InfoTip) opens its own
 -- popover, it does not fold. The line stands under the title, so a narrow column (the backpack window's 260) keeps it.
@@ -8,12 +8,13 @@
 -- after reopening the window, a relog and on another device; every id needs its default in Data/Folds. UI plan
 -- 2026-11-10: a default may differ on a phone ({ pc, phone }: UI/PhoneLayout.Compact picks it), and a header that is
 -- not a Section (a HUD panel's line, a settings group) shares the same state through Section.state.
--- Full width, grows with its content (AutomaticSize Y). Details (More ▸ / Less ▾) stays for a longer text under a
+-- Full width, grows with its content (AutomaticSize Y). Details (More / Less) stays for a longer text under a
 -- short one; a Section is a whole part of a window with its own title.
--- UI plan 2026-11-10 (package C): the header line looks like the HUD panels' (Hud/PanelHeader): ▾ / ▸, the title on
+-- UI plan 2026-11-10 (package C): the header line looks like the HUD panels' (Hud/PanelHeader): the arrow, the title on
 -- one line, the "i"; Theme.Size.SectionHeader (32) on PC, at least Theme.Size.MinTouch on touch.
 -- Owner 2026-12-09 (the wooden board, UI/Wood; his reference's "Główne 1 ˄" bars): the header is a stone bar with
--- white text, lighter under the pointer.
+-- white text, lighter under the pointer. The arrow is Builder Sans' ▲ turned (180° open, 90° folded), as in
+-- Hud/PanelHeader: the small triangles it had are in none of Roblox's fonts, which drew its logo (owner 2026-12-09).
 --
 --   Section.new(scope, { Id = "charStats", Title = Text.T(scope, "character.section.stats"), Children = { ... } })
 --   Section.new(scope, { Id = ..., Title = ..., Summary = points, Accent = true, Build = function(s) ... end })
@@ -238,11 +239,12 @@ function Section.new(scope: Scope, props: Props): Instance
 								LayoutOrder = 1,
 								Size = UDim2.new(0, ARROW_WIDTH, 1, 0),
 								BackgroundTransparency = 1,
-								Text = scope:Computed(function(use): string
-									return if use(open) then "▾" else "▸"
+								Text = "▲",
+								Rotation = scope:Computed(function(use): number
+									return if use(open) then 180 else 90
 								end),
 								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Body,
+								TextSize = Theme.TextSize.Caption,
 								TextColor3 = Theme.Stone.TextMuted,
 							}),
 							scope:New("TextLabel")({

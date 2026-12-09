@@ -16373,3 +16373,21 @@ i `82348279` („not found”).
   `src/server/Admin/World.luau`, `src/shared/Data/AdminCommands.luau`, `src/client/UI/Screens/DevWindow/World.luau`,
   `src/shared/Data/Localization/pl.luau`, `en.luau`, `src/shared/Util/AvatarBuild.luau`,
   `src/server/Services/CosmeticService.luau`, `tests/daycycle.spec.luau`, `docs/ANIMACJE.md`, `docs/PROGRESS.md`.
+
+## 2026-12-09: mapa M, przesuwanie, zwinięte panele, brakujące znaki
+
+Zgłoszenie właściciela ze zrzutem: mapy nie da się przesuwać, filtry i legenda mają być domyślnie zwinięte, przy
+części ikon brakuje grafik (w ich miejscu małe logo Robloxa).
+- **Przesuwanie:** od drewnianych okien (`Components/Window`) pod treścią leży nieprzezroczysta deska `Wood.board`
+  (ZIndex 2, rodzeństwo `Content`). `overOverlay` liczył ją jako panel nad mapą, więc każde naciśnięcie kończyło się
+  przed przeciąganiem. Sprawdzenie idzie teraz od wierzchu i kończy na pierwszym obiekcie mapy.
+- **Panele:** `Data/Folds/World` `mapLegendPanel` i `mapFilterPanel` = false; nowe klucze, bo zapisany wybór
+  (rozwinięta legenda zostaje zapisana jako `true`, gdy telefon ma inny domyślny stan) trzymałby je otwarte.
+- **Znaki:** Roblox rysuje swoje logo w miejscu znaku, którego nie ma żadna jego czcionka. Na mapie zamienione: lupa
+  (rysowana), strzałki legendy i filtrów, ☰, gwiazdka Expowisk i jej filtr, profile łowisk, zamykanie karty i
+  wyszukiwania, korona bossa świata i Elity II, bank, flaga znaczników, pola wyboru, symbole usług i ziół na kartach.
+  Resztę gry, test `tests/glyphs.spec.luau` i dane czcionek robi wątek „Przebuduj wygląd i układ całego UI”.
+- **Pliki:** `src/client/UI/Screens/WorldMap/` (`Gestures`, `Search`, `Panels`, `Canvas`, `Cards`, `CreatureCards`,
+  `DetailCard`, `Overlay`, `GroundMenu`, `init`), `src/client/UI/Components/Section.luau`,
+  `src/shared/Data/Folds/World.luau`, `src/shared/Logic/MapMarkers.luau`, `src/shared/Data/AreaProfiles.luau`,
+  `tests/sectionfold.spec.luau`, dane wiki (`wiki/src/data/mechanics.json`, `meta.json`, `docs/PRZEDMIOTY.md`).

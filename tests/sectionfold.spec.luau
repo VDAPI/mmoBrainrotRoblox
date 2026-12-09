@@ -397,8 +397,10 @@ T.describe("SectionFold", function()
 		T.expect(string.find(types, "sections: { [string]: boolean }", 1, true) ~= nil).toBe(true)
 		local component = fs.readFile("src/client/UI/Components/Section.luau")
 		T.expect(string.find(component, '"SetSetting", "sections"', 1, true) ~= nil).toBe(true)
-		-- one header control: the arrow says open or folded, the whole header is the button
-		T.expect(string.find(component, '"▾" else "▸"', 1, true) ~= nil).toBe(true)
+		-- one header control: the arrow (Builder Sans' ▲ turned, owner 2026-12-09) says open or folded, the whole header
+		-- is the button
+		T.expect(string.find(component, 'Text = "▲"', 1, true) ~= nil).toBe(true)
+		T.expect(string.find(component, "if use(open) then 180 else 90", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(component, "Theme.Size.MinTouch", 1, true) ~= nil).toBe(true)
 	end)
 

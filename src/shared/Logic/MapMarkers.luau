@@ -20,23 +20,25 @@ export type Category = {
 }
 
 -- Filter chip order. Shapes: round = people, diamond = ways (portals, caves), square = danger (dungeons, lairs, bosses).
+-- Owner 2026-12-09: glyphs only from Roblox's fonts (Builder Sans, the CJK subset, Twemoji colour emoji); Roblox draws
+-- its logo in place of any other symbol (tests/glyphs.spec).
 MapMarkers.CATEGORIES = {
 	{ id = "quest", glyph = "!", color = "catQuest", shape = "round" },
 	{ id = "shop", glyph = "⚖", color = "catShop", shape = "round" },
 	{ id = "smith", glyph = "⚒", color = "catSmith", shape = "round" },
-	{ id = "bank", glyph = "⛃", color = "catBank", shape = "round" },
+	{ id = "bank", glyph = "🏦", color = "catBank", shape = "round" },
 	{ id = "npc", glyph = "☺", color = "catNpc", shape = "round" },
 	{ id = "travel", glyph = "◎", color = "catTravel", shape = "diamond" },
 	{ id = "cave", glyph = "⛰", color = "catCave", shape = "diamond" },
 	{ id = "dungeon", glyph = "☠", color = "catDungeon", shape = "square" },
 	{ id = "lair", glyph = "☠", color = "catLair", shape = "square" },
-	{ id = "worldboss", glyph = "♛", color = "worldBoss", shape = "square" },
+	{ id = "worldboss", glyph = "👑", color = "worldBoss", shape = "square" },
 	{ id = "area", glyph = "⚔", color = "catArea", shape = "square" },
 	-- owner 2026-12-07 ("oznaczenie expowisk"): one marker per monster area with its level range (Data/Areas)
-	{ id = "exp", glyph = "✦", color = "catExp", shape = "square" },
+	{ id = "exp", glyph = "◆", color = "catExp", shape = "square" },
 	{ id = "node", glyph = "●", color = "node", shape = "round" },
 	{ id = "party", glyph = "●", color = "party", shape = "round", overlay = true },
-	{ id = "mark", glyph = "⚑", color = "flag", shape = "round", overlay = true },
+	{ id = "mark", glyph = "🚩", color = "flag", shape = "round", overlay = true },
 	{ id = "objective", glyph = "★", color = "quest", shape = "round", overlay = true },
 	{ id = "event", glyph = "⚔", color = "event", shape = "round", overlay = true },
 } :: { Category }

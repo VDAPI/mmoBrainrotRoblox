@@ -1,8 +1,10 @@
 --!strict
 -- Hunting ground profiles (S33, DESIGN §3.6): an area marked `profile` in Data/Areas trades EXP for drops or gold.
 --   exp  ⚡ "Fast EXP"    : bigger groups, quick respawn, softer monsters, fewer items and less gold;
---   loot ✦ "Better drops" : fewer, tougher monsters, items more often and of the source's top rarity more often;
---   gold ⛁ "More gold"    : monsters with purses, a bit less EXP and fewer items.
+--   loot 💎 "Better drops" : fewer, tougher monsters, items more often and of the source's top rarity more often;
+--   gold 💰 "More gold"    : monsters with purses, a bit less EXP and fewer items.
+-- Owner 2026-12-09: the icons are Twemoji colour emoji like ⚡ (the earlier star and coin stack are in none of Roblox's
+-- fonts, which drew its logo instead).
 -- An area without a profile uses NEUTRAL (all multipliers 1). The server applies the multipliers when a monster
 -- spawns (HP, attack), when its group respawns and when it pays out (EXP before the party split, gold, loot);
 -- clients only show them. Targets per hour (tests/balance.spec, docs/BALANS.md): exp ≥ 1.25× the EXP/h of loot,
@@ -62,7 +64,7 @@ local byId: { [string]: Profile } = {
 	},
 	loot = {
 		id = "loot",
-		icon = "✦",
+		icon = "💎",
 		color = "#5FA8E8",
 		nameKey = "area.profile.loot",
 		descKey = "area.profile.loot.desc",
@@ -78,7 +80,7 @@ local byId: { [string]: Profile } = {
 	},
 	gold = {
 		id = "gold",
-		icon = "⛁",
+		icon = "💰",
 		color = "#D9A441",
 		nameKey = "area.profile.gold",
 		descKey = "area.profile.gold.desc",

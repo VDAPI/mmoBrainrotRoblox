@@ -1,8 +1,8 @@
 --!strict
 -- Pointer gestures of the world map (S20, S25): drag to pan (after a few pixels, so taps stay taps), wheel and
 -- pinch to zoom, taps on icons and areas (their buttons call `buttonTap`), a tap on empty ground, and a double
--- tap / long press (touch) that opens the ground menu at that point. Presses that start on a panel over the map
--- (card, legend, chips) are left to that panel. InputObject.Position and AbsolutePosition share one space, so
+-- tap / long press (touch) that opens the ground menu at that point. Presses that start on a panel drawn over the
+-- map (card, legend, chips) are left to that panel. InputObject.Position and AbsolutePosition share one space, so
 -- the canvas pixel under a press is (position - canvas.AbsolutePosition) / scale.
 
 local Players = game:GetService("Players")
@@ -53,21 +53,21 @@ function Gestures.new(scope: Scope, props: Props): Api
 	local pressPosition = Vector2.zero
 	local lastTap = { at = -math.huge, position = Vector2.zero }
 
-	-- True when a panel or button outside the map view (card, legend, chips, search) is under the point.
+	-- True when a panel or button drawn above the map view (card, legend, chips, search) is under the point.
+	-- GetGuiObjectsAtPosition lists objects topmost first, so the walk ends at the first map object: whatever
+	-- follows it is drawn under the map. The wooden window board and its seams lie under the view as siblings of
+	-- the window content, and counting them blocked every drag (2026-12-09); the window and frames holding the
+	-- view are skipped too (counting them blocked every drag, 2026-10-10).
 	local function overOverlay(position: Vector2): boolean
 		local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
 		if not playerGui then
 			return false
 		end
 		for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
-			-- The window and frames holding the view are under every point of the map too: they are not overlays
-			-- (counting them blocked every drag, 2026-10-10).
-			if
-				object.Visible
-				and object ~= view
-				and not object:IsDescendantOf(view)
-				and not view:IsDescendantOf(object)
-			then
+			if object == view or object:IsDescendantOf(view) then
+				return false
+			end
+			if object.Visible and not view:IsDescendantOf(object) then
 				if
 					object:IsA("GuiButton")
 					or object:IsA("TextBox")

@@ -195,11 +195,12 @@ function Overlay.new(scope: Scope): Api
 	local eventClock = 0
 	-- S149b: the world boss over its barrow
 	local bossColor = Theme.tint(UiPalette.map.worldBoss)
-	local bossMarker = label(frame, "♛", bossColor, Theme.TextSize.Large, 12)
+	local bossMarker = label(frame, "👑", bossColor, Theme.TextSize.Large, 12)
 	bossMarker.Visible = false
 	counter(scales, bossMarker)
 	UiArtState.decorate(bossMarker, UiArt.mapIcon("worldboss"), { size = 26 })
-	local bossCross = label(frame, "✕", Theme.Iron.Danger, Theme.TextSize.Large, 13)
+	-- owner 2026-12-09: × (Builder Sans' own, a smaller sign than the heavy cross the fonts lack, hence the size)
+	local bossCross = label(frame, "×", Theme.Iron.Danger, Theme.TextSize.Large + 8, 13)
 	bossCross.Visible = false
 	counter(scales, bossCross)
 	local bossCaption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
@@ -269,7 +270,7 @@ function Overlay.new(scope: Scope): Api
 	end
 	local markButtons: { TextButton } = {}
 	for i = 1, MARKS do
-		markButtons[i] = marker(scales, frame, "⚑", Theme.Brass.Bright, Theme.TextSize.Body, 10, "mark")
+		markButtons[i] = marker(scales, frame, "🚩", Theme.Brass.Bright, Theme.TextSize.Body, 10, "mark")
 		UiArtState.decorate(markButtons[i]:FindFirstChild("Glyph") :: TextLabel, nil, { size = MARKER_ART })
 	end
 
@@ -382,7 +383,7 @@ function Overlay.new(scope: Scope): Api
 						local button = markButtons[used]
 						local icon = MapMarks.get(mark.icon)
 						local glyph = button:FindFirstChild("Glyph") :: TextLabel
-						glyph.Text = if icon then icon.glyph else "⚑"
+						glyph.Text = if icon then icon.glyph else "🚩"
 						glyph.TextColor3 = if icon then Theme.tint(icon.color) else Theme.Brass.Bright
 						UiArtState.retarget(glyph, if icon then UiArt.mark(icon.id) else nil, glyph.TextColor3)
 						local plate = button:FindFirstChild("Plate")

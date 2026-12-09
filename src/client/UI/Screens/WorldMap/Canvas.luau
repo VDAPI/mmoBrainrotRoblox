@@ -341,16 +341,17 @@ local function worldBossIcon(cached: Cached, layers: { [string]: Frame })
 		return
 	end
 	local spot = WorldBoss.spot()
-	icon(cached, layers.icons, "worldboss", spot.id, spot.x, spot.z, "♛", "worldboss", UiArt.mapIcon("worldboss"))
+	icon(cached, layers.icons, "worldboss", spot.id, spot.x, spot.z, "👑", "worldboss", UiArt.mapIcon("worldboss"))
 end
 
 -- Owner 2026-12-07: an EXP spot per monster area of the map (Data/Areas), at the area's centre; colour, glyph and the
--- level caption come from Canvas.refresh (the band follows the player's level).
+-- level caption come from Canvas.refresh (the band follows the player's level). Owner 2026-12-09: the glyph is ◆ (★ when
+-- recommended), symbols Roblox's fonts draw (the earlier four-pointed star drew Roblox's logo).
 local function expIcons(cached: Cached, layers: { [string]: Frame })
 	local data = Areas.byMap[cached.mapId]
 	for _, area in (if data then data.areas else {}) :: { Areas.Area } do
 		local x, z = AreaAdvice.centre(area)
-		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "✦", "exp", nil)
+		local entry = icon(cached, layers.icons, "exp", area.id, x, z, "◆", "exp", nil)
 		entry.area = area
 	end
 end
@@ -801,7 +802,7 @@ function Canvas.refresh(cached: Cached, level: number, view: View)
 		entry.stroke.Thickness = if recommended then 3.5 else 2
 		entry.stroke.Transparency = if dim then 0.6 else 0
 		entry.plate.BackgroundTransparency = if dim then 0.6 else 0.08
-		entry.glyph.Text = if recommended then "★" else "✦"
+		entry.glyph.Text = if recommended then "★" else "◆"
 		entry.glyph.TextColor3 = color
 		entry.glyph.TextTransparency = if dim then 0.6 else 0
 		local caption = entry.caption

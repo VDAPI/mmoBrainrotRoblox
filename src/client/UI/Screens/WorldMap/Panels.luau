@@ -4,8 +4,8 @@
 -- "Show only recommended" (S22), the filter panel (owner 2026-10-20 "Mapa": one chip per symbol category with its
 -- symbol and count, All / None, collapsible; it replaced the S25 service chips and the layer toggles) and the bottom
 -- bar (zoom, "Centre on me"). S101: the world event's glyph after its map and its hunting ground.
--- Owner 2026-11-10 (UI plan E): the band legend is a Section (mapLegend, saved on the account): open on PC, folded on a
--- phone, where it covered about a third of the map; folded it is one "Legenda" line.
+-- Owner 2026-11-10 (UI plan E): the band legend is a Section (mapLegendPanel, saved on the account); folded it is one
+-- "Legenda" line. Owner 2026-12-09: it starts folded on every device (it was open on PC).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -63,7 +63,8 @@ local function eventGlyph(event: any, mapId: string, areaId: string?): string
 	return if def then ` <font color="{def.color}">{def.glyph}</font>` else ""
 end
 
--- S149b: the world boss's crown (rich text) on its map's row while it wakes, fights or has just fallen.
+-- S149b: the world boss's crown (rich text, the Twemoji crown since owner 2026-12-09) on its map's row while it wakes,
+-- fights or has just fallen.
 local function bossGlyph(branch: any, mapId: string): string
 	if type(branch) ~= "table" or branch.map ~= mapId then
 		return ""
@@ -72,7 +73,7 @@ local function bossGlyph(branch: any, mapId: string): string
 	if not WorldBoss.markerLive(marker) then
 		return ""
 	end
-	return ` <font color="{UiPalette.map.worldBoss}">♛</font>`
+	return " 👑"
 end
 
 -- Rows of the map list.
@@ -257,8 +258,9 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return if use(showProfiles) then Theme.Paper.Hover else Theme.Paper.Raised
 			end),
+			-- owner 2026-12-09: □ / ▣ (the CJK fallback font draws both and tints them; the ballot box drew Roblox's logo)
 			Text = scope:Computed(function(use): string
-				return `{if use(showProfiles) then "☑" else "☐"} {Text.get(use, "worldmap.showProfiles")}`
+				return `{if use(showProfiles) then "▣" else "□"} {Text.get(use, "worldmap.showProfiles")}`
 			end),
 			FontFace = Theme.Fonts.BodyMedium,
 			TextSize = Theme.TextSize.Small,
@@ -291,7 +293,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 				PaddingRight = UDim.new(0, 8),
 			}),
 			Section.new(scope, {
-				Id = "mapLegend",
+				Id = "mapLegendPanel",
 				Title = Text.T(scope, "worldmap.legend"),
 				Padding = 3,
 				Children = {
@@ -317,7 +319,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 							return if use(onlyRecommended) then Theme.Paper.Hover else Theme.Paper.Raised
 						end),
 						Text = scope:Computed(function(use): string
-							return `{if use(onlyRecommended) then "☑" else "☐"} {Text.get(
+							return `{if use(onlyRecommended) then "▣" else "□"} {Text.get(
 								use,
 								"worldmap.onlyRecommended"
 							)}`
@@ -342,13 +344,13 @@ export type FilterProps = {
 	RightGap: number, -- space kept free on the right (the card) on desktop
 	Hidden: Fusion.Value<{ [string]: boolean }>, -- hidden categories (Logic/MapMarkers)
 	Counts: Fusion.UsedAs<{ [string]: number }>, -- symbols per category on the shown map
-	Open: Fusion.UsedAs<boolean>, -- Section "mapFilters" (Data/Folds/World), kept on the account
+	Open: Fusion.UsedAs<boolean>, -- Section "mapFilterPanel" (Data/Folds/World), kept on the account
 	SetOpen: (open: boolean) -> (),
 	Labels: Fusion.Value<boolean>, -- names under the symbols where they fit (owner's session 2026-10-21)
 	Touch: Fusion.UsedAs<boolean>,
 }
 
--- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (☰ Filters, how many categories
+-- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (Filters ▼, how many categories
 -- show, All, None) and, while open, one chip per category present on the shown map: its symbol (the map's shape and
 -- colour), name and count; a tap hides or shows the category. Collapsible (closed by default on touch); the hidden
 -- set is saved on the account by the window. Owner 2026-12-07 ("filtry da się zwijać"): the fold is the account's
@@ -570,8 +572,9 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 									shown += 1
 								end
 							end
-							local arrow = if use(props.Open) then "▾" else "▸"
-							return `☰ {Text.get(use, "worldmap.filter.title")} {arrow}   {Text.get(
+							-- owner 2026-12-09: ▼ / ▶ are Builder Sans' own (the small triangles drew Roblox's logo)
+							local arrow = if use(props.Open) then "▼" else "▶"
+							return `{Text.get(use, "worldmap.filter.title")} {arrow}   {Text.get(
 								use,
 								"worldmap.filter.shown",
 								{ shown = shown, total = #ids }
@@ -591,7 +594,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 					headerButton(
 						4,
 						scope:Computed(function(use): string
-							return `{if use(props.Labels) then "☑" else "☐"} {Text.get(use, "worldmap.layer.labels")}`
+							return `{if use(props.Labels) then "▣" else "□"} {Text.get(use, "worldmap.layer.labels")}`
 						end),
 						function()
 							props.Labels:set(not Fusion.peek(props.Labels))

@@ -4,7 +4,7 @@
 -- monster areas, portals, caves, dungeons, NPCs, nodes), zoom with the wheel / pinch / buttons, drag to pan,
 -- "Centre on me", the filter panel, the band legend and "Show only recommended".
 -- S25 (interactive map): every icon is clickable. PC: hover = a small hint, click = a pinned card
--- (WorldMap/DetailCard + WorldMap/Cards) that stays until ✕, a click on empty ground or another icon; the
+-- (WorldMap/DetailCard + WorldMap/Cards) that stays until ×, a click on empty ground or another icon; the
 -- selected icon gets a pulsing gold ring. Touch: tap = the card as a bottom sheet; dragging the map keeps it.
 -- Cards have a 3D preview (WorldMap/Preview) and actions: Guide (NavController draws a path, the HUD shows the
 -- distance), Walk (the character walks there itself), Centre, Show map, Profile, Remove. A double click / long
@@ -92,12 +92,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local showProfiles = scope:Value(true) -- S33: hunting ground profile icons on the areas
 	local highlight = scope:Value(nil :: string?)
 	-- Hidden symbol categories (Logic/MapMarkers), from the account setting. Owner 2026-12-07 ("filtry da się
-	-- zwijać"): the panel's fold is the account's (Section "mapFilters": open on PC, folded on a phone).
+	-- zwijać"): the panel's fold is the account's (Section "mapFilterPanel", folded by default: owner 2026-12-09).
 	local hidden = scope:Value(MapMarkers.hiddenSet(State.Get({ "account", "settings", "mapHide" })))
-	local filterOpen, setFilterOpen = Section.state(scope, "mapFilters")
+	local filterOpen, setFilterOpen = Section.state(scope, "mapFilterPanel")
 	-- Owner 2026-12-08 ("filtry legenda zasłaniają mapę"): an open legend takes a column left of the map and open
 	-- filters a strip under it, so neither covers the drawing; folded they stay small buttons over its corners.
-	local legendOpen = Section.state(scope, "mapLegend")
+	local legendOpen = Section.state(scope, "mapLegendPanel")
 	local filterHeight = scope:Value(0)
 	local viewLeft = scope:Computed(function(use): number
 		return if Areas.byMap[use(selected)] ~= nil and use(legendOpen) then LEGEND_WIDTH + 20 else 0

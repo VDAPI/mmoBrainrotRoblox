@@ -6424,3 +6424,13 @@
 - 2026-12-09 (szesnasta runda w Studio): wielki piorun z nieba (Grom) nie ma poświaty na końcu (`SgKit.bolt`
   `glow = false`), uderzenie znaczy rdzeń burzy 3,5; łuki na dłoni kończą się 0,04 s przed wypuszczeniem. Ogony wstęg
   i zamachów furii Wojownika w `FURY`, czysta `RAGE` zostaje tylko w iskrach i sercach.
+- 2026-12-09 (mapa M, właściciel: „po mapie nie mogę przesuwać”): `WorldMap/Gestures.overOverlay` idzie po
+  `GetGuiObjectsAtPosition` od wierzchu i kończy na pierwszym obiekcie mapy: to, co leży pod nią (deska drewnianego okna
+  i jej szwy, rodzeństwo `Content`), nie blokuje już przeciągania.
+- 2026-12-09 (właściciel: „filtry i legenda niech domyślnie będą zwinięte”): legenda i filtry mapy zwinięte na każdym
+  urządzeniu pod nowymi kluczami `mapLegendPanel` / `mapFilterPanel` (były `mapLegend` / `mapFilters`, otwarte na PC);
+  wybór zapisany pod starymi kluczami przestaje się liczyć, bo zapis rozwiniętej legendy zostawał na koncie.
+- 2026-12-09 (właściciel: „brakuje grafik przy niektórych ikonach”): na mapie tylko znaki z czcionek Robloxa (Builder
+  Sans, podzbiór CJK, kolorowe emoji Twemoji; lista z czcionek na PC właściciela, wątek UI). Expowiska ◆ (★ polecane),
+  Lepszy drop 💎, Więcej złota 💰, bank 🏦, boss świata i Elita II 👑, znacznik 🚩, zamykanie ×, strzałki ▼ / ▶
+  (w `Section` obrócony ▲ jak w `PanelHeader`), pola wyboru □ / ▣, lupa wyszukiwania rysowana z ramek.

@@ -30,16 +30,18 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local Search = {}
 
+-- Glyphs of the result kinds while their pictures are not loaded. Owner 2026-12-09: only symbols the game's fonts
+-- draw (Builder Sans, the CJK subset, Twemoji); Roblox draws its logo in place of any other.
 local KIND_ICONS: { [string]: string } = {
 	npc = "☺",
-	map = "⌖",
+	map = "🗺",
 	cave = "⛰",
 	area = "⚔",
-	monster = "☗",
+	monster = "🐾",
 	boss = "☠",
 	node = "●",
 	lair = "☠", -- S134i
-	worldboss = "♛", -- S149b
+	worldboss = "👑", -- S149b
 }
 
 -- S119: map silhouettes of the result kinds (none for whole maps).
@@ -177,14 +179,34 @@ function Search.new(scope: Scope, props: Props): Api
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
-			scope:New("TextLabel")({
-				Position = UDim2.fromOffset(8, 0),
-				Size = UDim2.fromOffset(20, 44),
+			-- owner 2026-12-09: a drawn lens, a ring and a handle (the fonts have no lens symbol, Roblox drew its logo)
+			scope:New("Frame")({
+				Name = "Lens",
+				Position = UDim2.fromOffset(9, 13),
+				Size = UDim2.fromOffset(18, 18),
 				BackgroundTransparency = 1,
-				Text = "⌕",
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.Heading,
+				[Children] = {
+					scope:New("Frame")({
+						Name = "Ring",
+						Position = UDim2.fromOffset(2, 2),
+						Size = UDim2.fromOffset(10, 10),
+						BackgroundTransparency = 1,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+							scope:New("UIStroke")({ Color = Theme.Paper.Heading, Thickness = 2 }),
+						},
+					}),
+					scope:New("Frame")({
+						Name = "Handle",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromOffset(14, 14),
+						Size = UDim2.fromOffset(3, 7),
+						Rotation = -45,
+						BackgroundColor3 = Theme.Paper.Heading,
+						BorderSizePixel = 0,
+						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					}),
+				},
 			}),
 			(function(): TextBox
 				box = scope:New("TextBox")({
@@ -222,9 +244,9 @@ function Search.new(scope: Scope, props: Props): Api
 				Size = UDim2.fromOffset(36, 36),
 				BackgroundTransparency = 1,
 				Visible = active,
-				Text = "✕",
+				Text = "×",
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
+				TextSize = Theme.TextSize.Large,
 				TextColor3 = Theme.Paper.TextMuted,
 				[OnEvent("Activated")] = function()
 					box.Text = ""

@@ -70,20 +70,21 @@ local whereLine, moveActions, centreAction = CardKit.whereLine, CardKit.moveActi
 local kindRow, rarityWord = CardKit.kindRow, CardKit.rarityWord
 local ZONE_COLORS = CardKit.ZONE_COLORS
 
+-- Owner 2026-12-09: only symbols Roblox's fonts draw (Builder Sans, the CJK subset, Twemoji), as Data/Npcs.
 local SERVICE_ICONS: { [string]: string } = {
 	shop = "⚖",
 	heal = "✚",
-	deposit = "⛃",
+	deposit = "🏦",
 	blacksmith = "⚒",
 	backpacks = "▣",
 	alchemy = "⚗",
-	guild = "⚑",
+	guild = "🚩",
 	auction = "⚱",
 	mail = "✉",
-	quests = "✎",
+	quests = "✏",
 	story = "❗",
 	vendors = "⚔", -- S95: the dealer points to the class vendors
-	huntshop = "➶", -- S134k: the Huntmaster's shop (Hunter's Marks)
+	huntshop = "🏹", -- S134k: the Huntmaster's shop (Hunter's Marks)
 	portalshop = "◈", -- S160k: the Portal Master's teleport stones
 	expreset = "⌛", -- owner 2026-12-08: the Monk of Oblivion
 }
@@ -546,7 +547,7 @@ function Cards.node(ctx: Context, mapId: string, kindId: string, x: number, z: n
 	end
 	local target: Target = { map = mapId, x = x, z = z, kind = "node", id = kindId, labelKey = kind.nameKey }
 	return {
-		icon = if kind.category == "fishing" then "≈" elseif kind.category == "herb" then "❀" else "⛏",
+		icon = if kind.category == "fishing" then "≈" elseif kind.category == "herb" then "🌿" else "⛏",
 		iconColor = Theme.readable(kind.look.color, "paper", 3),
 		art = UiArt.mapIcon(
 			if kind.category == "fishing" then "fishing" elseif kind.category == "herb" then "herb" else "vein"
@@ -660,7 +661,7 @@ function Cards.mark(ctx: Context, index: number): Spec?
 	local name = Cards.markName(mark)
 	local target: Target = { map = mark.map, x = mark.x, z = mark.z, kind = "mark", id = tostring(index), label = name }
 	return {
-		icon = if icon then icon.glyph else "⚑",
+		icon = if icon then icon.glyph else "🚩",
 		iconColor = if icon then Theme.readable(icon.color, "paper", 3) else Theme.Paper.Heading,
 		art = if icon then UiArt.mark(icon.id) else nil, -- S119
 		title = name,

@@ -1,8 +1,8 @@
 {
   "areaProfiles": {
     "exp": {"atkMul":1,"color":"#E8C14A","desc":{"en":"Many weaker monsters in bigger groups that respawn fast. Fewer items and less gold.","pl":"Dużo słabszych potworów w większych grupach i szybki respawn. Mniej przedmiotów i złota."},"expMul":1,"goldMul":0.7,"hpMul":0.85,"icon":"⚡","id":"exp","itemChanceMul":0.6,"materialMul":1,"name":{"en":"Fast EXP","pl":"Szybki exp"},"respawn":{"max":30,"min":20},"sizeWeights":[10,25,35,30],"topTierMul":1},
-    "gold": {"atkMul":1,"color":"#D9A441","desc":{"en":"Monsters with purses: much more gold, a little less experience and fewer items.","pl":"Potwory z sakiewkami: dużo więcej złota, trochę mniej doświadczenia i przedmiotów."},"expMul":0.85,"goldMul":1.9,"hpMul":1,"icon":"⛁","id":"gold","itemChanceMul":0.8,"materialMul":1.3,"name":{"en":"More gold","pl":"Więcej złota"},"respawn":{"max":45,"min":30},"sizeWeights":[30,30,25,15],"topTierMul":1},
-    "loot": {"atkMul":1.1,"color":"#5FA8E8","desc":{"en":"Fewer but tougher monsters. Items more often, the best ones more often, more materials.","pl":"Mniej, ale twardszych potworów. Częściej przedmioty, częściej najlepsze, więcej materiałów."},"expMul":0.8,"goldMul":1,"hpMul":1.25,"icon":"✦","id":"loot","itemChanceMul":1.7,"materialMul":1.5,"name":{"en":"Better drops","pl":"Lepszy drop"},"respawn":{"max":60,"min":45},"sizeWeights":[40,35,20,5],"topTierMul":2}
+    "gold": {"atkMul":1,"color":"#D9A441","desc":{"en":"Monsters with purses: much more gold, a little less experience and fewer items.","pl":"Potwory z sakiewkami: dużo więcej złota, trochę mniej doświadczenia i przedmiotów."},"expMul":0.85,"goldMul":1.9,"hpMul":1,"icon":"💰","id":"gold","itemChanceMul":0.8,"materialMul":1.3,"name":{"en":"More gold","pl":"Więcej złota"},"respawn":{"max":45,"min":30},"sizeWeights":[30,30,25,15],"topTierMul":1},
+    "loot": {"atkMul":1.1,"color":"#5FA8E8","desc":{"en":"Fewer but tougher monsters. Items more often, the best ones more often, more materials.","pl":"Mniej, ale twardszych potworów. Częściej przedmioty, częściej najlepsze, więcej materiałów."},"expMul":0.8,"goldMul":1,"hpMul":1.25,"icon":"💎","id":"loot","itemChanceMul":1.7,"materialMul":1.5,"name":{"en":"Better drops","pl":"Lepszy drop"},"respawn":{"max":60,"min":45},"sizeWeights":[40,35,20,5],"topTierMul":2}
   },
   "bestiary": {"bossPoints":[5,10,25],"bossTiers":[1,10,50],"familyCap":3,"familyPct":1,"monsterPoints":[2,5,10],"monsterTiers":[10,100,1000],"regions":[{"bosses":1,"id":"meadows","map":"meadows","monsters":12,"points":244,"title":"ach_lore_meadows"},{"bosses":1,"id":"duskwood","map":"duskwood","monsters":13,"points":261,"title":"ach_lore_duskwood"},{"bosses":1,"id":"ashen","map":"ashen","monsters":13,"points":261,"title":"ach_lore_ashen"},{"bosses":2,"id":"frostpeak","map":"frostpeak","monsters":12,"points":284,"title":"ach_lore_frostpeak"}],"reveal":{"drops":2,"portrait":1,"weak":3}},
   "bossDailyRuns": 3,
@@ -58,18 +58,18 @@
     {"color":"#F5C542","glyph":"!","id":"quest","live":false,"name":{"en":"Quests","pl":"Questy"},"shape":"round"},
     {"color":"#62D37E","glyph":"⚖","id":"shop","live":false,"name":{"en":"Shops","pl":"Sklepy"},"shape":"round"},
     {"color":"#F08A3C","glyph":"⚒","id":"smith","live":false,"name":{"en":"Blacksmith","pl":"Kowal"},"shape":"round"},
-    {"color":"#4FB8E8","glyph":"⛃","id":"bank","live":false,"name":{"en":"Bank and mail","pl":"Bank i poczta"},"shape":"round"},
+    {"color":"#4FB8E8","glyph":"🏦","id":"bank","live":false,"name":{"en":"Bank and mail","pl":"Bank i poczta"},"shape":"round"},
     {"color":"#F2E8C9","glyph":"☺","id":"npc","live":false,"name":{"en":"Townsfolk","pl":"Mieszkańcy"},"shape":"round"},
     {"color":"#B58CFF","glyph":"◎","id":"travel","live":false,"name":{"en":"Passages","pl":"Przejścia"},"shape":"diamond"},
     {"color":"#D9B98A","glyph":"⛰","id":"cave","live":false,"name":{"en":"Caves","pl":"Jaskinie"},"shape":"diamond"},
     {"color":"#E0453A","glyph":"☠","id":"dungeon","live":false,"name":{"en":"Dungeons and bosses","pl":"Lochy i bossowie"},"shape":"square"},
     {"color":"#FF9F1C","glyph":"☠","id":"lair","live":false,"name":{"en":"Elite hideouts","pl":"Kryjówki Elit"},"shape":"square"},
-    {"color":"#8FD8FF","glyph":"♛","id":"worldboss","live":false,"name":{"en":"World boss","pl":"Boss świata"},"shape":"square"},
+    {"color":"#8FD8FF","glyph":"👑","id":"worldboss","live":false,"name":{"en":"World boss","pl":"Boss świata"},"shape":"square"},
     {"color":"#D8C27A","glyph":"⚔","id":"area","live":false,"name":{"en":"Hunting grounds","pl":"Łowiska"},"shape":"square"},
-    {"color":"#9FE36B","glyph":"✦","id":"exp","live":false,"name":{"en":"EXP spots","pl":"Expowiska"},"shape":"square"},
+    {"color":"#9FE36B","glyph":"◆","id":"exp","live":false,"name":{"en":"EXP spots","pl":"Expowiska"},"shape":"square"},
     {"color":"#E8C25A","glyph":"●","id":"node","live":false,"name":{"en":"Gathering","pl":"Zbieractwo"},"shape":"round"},
     {"color":"#4A8FE7","glyph":"●","id":"party","live":true,"name":{"en":"Party","pl":"Grupa"},"shape":"round"},
-    {"color":"#E8C25A","glyph":"⚑","id":"mark","live":true,"name":{"en":"My marks","pl":"Moje znaczniki"},"shape":"round"},
+    {"color":"#E8C25A","glyph":"🚩","id":"mark","live":true,"name":{"en":"My marks","pl":"Moje znaczniki"},"shape":"round"},
     {"color":"#E8C25A","glyph":"★","id":"objective","live":true,"name":{"en":"Quest target","pl":"Cel questa"},"shape":"round"},
     {"color":"#E0564A","glyph":"⚔","id":"event","live":true,"name":{"en":"Events","pl":"Wydarzenia"},"shape":"round"}
   ],
