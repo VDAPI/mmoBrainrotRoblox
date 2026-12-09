@@ -87,6 +87,34 @@ describe("Companion.want (S101b T6)", function()
 		expect(other.def.npc).toBe("hunter_borys")
 	end)
 
+	it("where the player stands: one that can walk with them there goes first (owner 2026-12-08)", function()
+		local both = quests({
+			main = { id = "test_lead", progress = { 1, 0 } },
+			side = { active = { test_follow = { progress = { 1, 0, 0 }, used = {} } }, done = {} },
+		})
+		local function want(x: number, z: number, current: string?, map: string?): string?
+			local w = Companion.want(both, 5, SOURCE, { map = map or "meadows", x = x, z = z, current = current })
+			return if w then w.quest else nil
+		end
+		-- far from the story leader's start and route: Borys walks with them meanwhile
+		expect(want(500, 500)).toBe("test_follow")
+		-- at the leader's start or on its route: the story
+		expect(want(10, 0)).toBe("test_lead")
+		expect(want(60, 20)).toBe("test_lead")
+		-- Borys walking with them stays near the route, gives way right at the leader's start
+		expect(want(60, 20, "test_follow")).toBe("test_follow")
+		expect(want(5, 0, "test_follow")).toBe("test_lead")
+		-- the leader walking with them stays while they are on its route
+		expect(want(60, 20, "test_lead")).toBe("test_lead")
+		-- on another map nobody can: the story first (it waits for them)
+		expect(want(0, 0, nil, "duskwood")).toBe("test_lead")
+		-- a leader whose start is far: it appears only once they come (spawnNow)
+		local state = Companion.newState(LEAD.companion, { x = 0, z = 0 }, (Companion.escortOf(LEAD)))
+		expect(Companion.spawnNow(state, { x = 500, z = 500 })).toBe(false)
+		expect(Companion.spawnNow(state, { x = 30, z = 30 })).toBe(true)
+		expect(Companion.spawnNow(state, { x = 70, z = 10 })).toBe(true)
+	end)
+
 	it("only while an open objective of `during` comes first (focus may skip within `during`)", function()
 		local function want(progress: { number }): string?
 			local w = Companion.want(
