@@ -88,7 +88,7 @@ local healer: Types.PathDef = {
 				values = { solace = 2 },
 				passive = { hooks = { healBonus = "solace" } },
 			}),
-			node(H, "blessedHands", "passive", 3, "✙", {
+			node(H, "blessedHands", "passive", 3, "✋", {
 				values = { blessedHands = { 3, 9 } },
 				passive = { hooks = { healBonus = "blessedHands" } },
 			}),
@@ -153,7 +153,7 @@ local healer: Types.PathDef = {
 				values = { halo = 2 },
 				modify = { skill = "circleOfLight", bp = { add = { radius = ref("halo") } } },
 			}),
-			node(H, "salvation", "modify", 3, "☩", {
+			node(H, "salvation", "modify", 3, "✪", {
 				values = { salvation = { 0.92, 0.75 } },
 				modify = { skill = "divineIntervention", bp = { mul = { cooldown = ref("salvation") } } },
 			}),
@@ -181,7 +181,7 @@ local healer: Types.PathDef = {
 			}),
 		}),
 		row(false, {
-			node(H, "choir", "modify", 2, "✟", {
+			node(H, "choir", "modify", 2, "♫", {
 				values = { choir = { 2, 4 }, choirHeal = { 10, 20 } },
 				modify = {
 					skill = "guardianAngel",
@@ -238,7 +238,7 @@ local fortune: Types.PathDef = {
 				values = { luckyStep = { 2, 6 } },
 				passive = { flat = { dodge = "luckyStep" } },
 			}),
-			node(F, "luckyHeal", "passive", 3, "✙", {
+			node(F, "luckyHeal", "passive", 3, "✚", {
 				values = { luckyHeal = { 100 / 3, 100 } },
 				passive = { hooks = { healCrit = "luckyHeal" } },
 			}),
@@ -349,7 +349,7 @@ local inquisitor: Types.PathDef = {
 	rows = {
 		row(false, {
 			-- S145: Purify is the light pool's K2; Vow takes its one rank (+1 % holy damage; not HP: the S32 group at 20)
-			node(I, "vow", "passive", 1, "✠", {
+			node(I, "vow", "passive", 1, "❖", {
 				values = { vow = 1 },
 				passive = { hooks = { holyDamage = "vow" } },
 			}),

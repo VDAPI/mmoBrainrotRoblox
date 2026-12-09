@@ -273,7 +273,7 @@ local function townsfolk(id: string, colors: { body: string, accent: string }, i
 end
 
 townsfolk("granary_keeper", { body = "#8A7A52", accent = "#5A4A2E" }, "⚖")
-townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "✝")
+townsfolk("brother_anzelm", { body = "#5A4A3A", accent = "#2E2620" }, "☀")
 townsfolk("fishwife", { body = "#3E6B5A", accent = "#C9B98A" }, "🐟")
 townsfolk("innkeeper", { body = "#7A3E2A", accent = "#E8D8B0" }, "🍺", { gossip = true })
 townsfolk("miller_widow", { body = "#4A4A52", accent = "#1E1E22" }, "⚙")
@@ -404,7 +404,7 @@ regionfolk(
 	"☽",
 	{ showFrom = "warcampCages" }
 )
-regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9A45C" }, "✝")
+regionfolk("ashen", "hermit_kaspar", "hermit", { body = "#4A4236", accent = "#C9A45C" }, "🕯")
 
 -- S107: Ashen side arc NPCs (Data/Quests/Side arcs S-Z), on the places of Areas/ashen npcSpots.
 regionfolk("ashen", "waterkeeper_orren", "waterkeeper", { body = "#5A6B7A", accent = "#C9B98A" }, "💧")

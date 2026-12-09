@@ -575,7 +575,7 @@ return Build.class("Hunter", "energy", "phys", {
 			{ a = { values = { venomMul = 20 } }, b = { values = { dmg = 26 } } },
 			{ a = { values = { venomMul = 35 } }, b = { values = { dmg = 52 } } }
 		),
-		glyph = "✠",
+		glyph = "➵",
 	},
 	{
 		id = "quickReload",

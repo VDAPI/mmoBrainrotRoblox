@@ -124,7 +124,7 @@ local guardian: Types.PathDef = {
 				values = { twinGuard = 100 },
 				modify = { skill = "intercept", bp = { secondTarget = ref("twinGuard") } },
 			}),
-			node(G, "sacrifice", "modify", 3, "✠", {
+			node(G, "sacrifice", "modify", 3, "🛡", {
 				values = { sacrificeTime = { 0.5, 1.5 }, sacrifice = { 5, 15 } },
 				modify = {
 					skill = "intercept",
@@ -195,7 +195,7 @@ local guardian: Types.PathDef = {
 		-- S143: Shield Wall is the one-handed U; Last Bastion is the Guardian's capstone (DESIGN-18 §7: rows 4 and 8)
 		row(false, { skill(G, "lastBastion") }),
 		row(true, {
-			node(G, "martyr", "passive", 3, "✝", {
+			node(G, "martyr", "passive", 3, "★", {
 				values = { martyr = { 10, 30 } },
 				passive = { hooks = { interceptMitigation = "martyr" } },
 			}),

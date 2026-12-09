@@ -292,7 +292,7 @@ local LIST: { Base } = {
 		classes = { CLERIC },
 		bonusGroup = "weapon",
 		trait = "savingBlow",
-		glyph = "✟",
+		glyph = "☼",
 		gender = "m",
 		weapon = weapon(0.5, 1.5, 0.8, false, true),
 	},

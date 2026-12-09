@@ -73,7 +73,7 @@
     {"color":"#B8902E","color2":"#3A2A1A","icon":"◐","id":"dye_gold","kind":"dye","name":{"en":"Dye: Gold","pl":"Barwnik: złoto"}},
     {"color":"#4A3E2E","color2":"#7A2E22","icon":"✣","id":"outfit_wayfarer","kind":"outfit","name":{"en":"Wayfarer's Cloak","pl":"Płaszcz Wędrowca"},"parts":["hood","cape"]},
     {"color":"#8A7A6A","color2":"#E8E0CC","flies":false,"icon":"🐕","id":"pet_hound","kind":"pet","name":{"en":"Hound","pl":"Chart"}},
-    {"color":"#E8C25A","icon":"✠","id":"aura_valor","kind":"aura","name":{"en":"Aura of Valour","pl":"Aura Męstwa"}},
+    {"color":"#E8C25A","icon":"✪","id":"aura_valor","kind":"aura","name":{"en":"Aura of Valour","pl":"Aura Męstwa"}},
     {"color":"#8A5A2A","color2":"#D9B26A","icon":"⚔","id":"frame_gladiator","kind":"frame","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"}},
     {"color":"#3A2A18","color2":"#E8D2A0","icon":"⚔","id":"chatframe_gladiator","kind":"chatframe","name":{"en":"Gladiator's Chat Frame","pl":"Ramka czatu Gladiatora"}},
     {"color":"#B8B2A6","icon":"✎","id":"title_ironwill","kind":"title","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"}},

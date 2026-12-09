@@ -10,7 +10,7 @@ local EMBLEMS: { Emblem } = {
 	{ id = "swords", glyph = "⚔", level = 1 },
 	{ id = "star", glyph = "✦", level = 1 },
 	{ id = "clover", glyph = "☘", level = 1 },
-	{ id = "cross", glyph = "✠", level = 3 },
+	{ id = "shield", glyph = "⛊", level = 3 },
 	{ id = "sun", glyph = "☀", level = 5 },
 	{ id = "moon", glyph = "☾", level = 5 },
 	{ id = "frost", glyph = "❄", level = 8 },
@@ -41,6 +41,9 @@ local emblemById: { [string]: Emblem } = {}
 for _, emblem in EMBLEMS do
 	emblemById[emblem.id] = emblem
 end
+-- 2026-12-09: the level-3 emblem was a cross (no real religious symbols in the game); guilds saved with "cross" keep
+-- their level-3 emblem, now the shield.
+emblemById.cross = emblemById.shield
 local colourById: { [string]: Colour } = {}
 for _, colour in COLOURS do
 	colourById[colour.id] = colour

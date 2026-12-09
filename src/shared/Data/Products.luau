@@ -183,7 +183,7 @@ local STARTER_PACKS: { StarterPack } = {
 		shards = 2200,
 		cosmetics = { "aura_valor" },
 		passes = { "pockets" },
-		icon = "✠",
+		icon = "✪",
 	},
 }
 

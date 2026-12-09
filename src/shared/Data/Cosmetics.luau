@@ -443,7 +443,7 @@ add("pet_hound", "pet", 0, "🐕", "#8A7A6A", {
 		colors = { base = "#8A7A6A", accent = "#E8E0CC", detail = "#3A2E24" },
 	},
 })
-add("aura_valor", "aura", 0, "✠", "#E8C25A", { obtain = { pack = "starter_hero" } })
+add("aura_valor", "aura", 0, "✪", "#E8C25A", { obtain = { pack = "starter_hero" } })
 
 -- S128 (DESIGN-17 §6): the arena cosmetics, never sold for shards (price 0, obtain.arena): bought with Arena Tokens at
 -- the Arena Master (Data/Arena.SHOP) or given as a season reward (Data/Arena.SEASON_REWARDS). On the wiki with the
@@ -499,11 +499,11 @@ add("title_huntlord", "title", 0, "✎", "#7FA04A", { obtain = { quest = "contra
 
 -- S151 (docs/DESIGN.md §20b): achievement rewards, never sold (price 0, obtain.achievement = the achievement id, never in
 -- the offer of the week). Looks from the existing fields only; off the wiki until S151b.
-add("frame_elitehunter", "frame", 0, "✠", "#5A3A2A", {
+add("frame_elitehunter", "frame", 0, "✸", "#5A3A2A", {
 	color2 = "#D9A441",
 	obtain = { achievement = "elite3" },
 	wiki = false,
-	frame = { stroke = "#5A3A2A", stroke2 = "#D9A441", thickness = 4, ornament = "✠", glow = true },
+	frame = { stroke = "#5A3A2A", stroke2 = "#D9A441", thickness = 4, ornament = "✸", glow = true },
 })
 add("chatframe_five", "chatframe", 0, "⁘", "#1E2A3A", {
 	color2 = "#C9D8E8",

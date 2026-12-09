@@ -84,7 +84,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { secondTarget = 50 }, b = { selfHeal = 6 } },
 			{ a = { overhealShield = true }, b = { chainHeal = { jumps = 2, pct = 60 } } }
 		),
-		glyph = "✙",
+		glyph = "✚",
 	},
 	{
 		id = "radiance",
@@ -116,7 +116,7 @@ return Build.class("Cleric", "mana", "magic", {
 		-- S145: rank 1 at 45 = the old rank 4 at 37; S146: 20-25 -> 6-9 (T-SK5 of the light pool at 95-100 <= 0.35)
 		values = { heal = { 6, 9 } },
 		passive = { hooks = { healBonus = "heal" } },
-		glyph = "🙏",
+		glyph = "♡",
 	},
 	{
 		id = "circleOfLight",
@@ -268,7 +268,7 @@ return Build.class("Cleric", "mana", "magic", {
 				},
 			},
 		}),
-		glyph = "☩",
+		glyph = "✪",
 	},
 	{
 		id = "guardianAngel",
@@ -287,7 +287,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { add = { effectDuration = 2 } }, b = { add = { radius = 10 } } },
 			{ a = { values = { saveHeal = 15 } }, b = { mul = { cooldown = 0.75 } } }
 		),
-		glyph = "✟",
+		glyph = "☆",
 	},
 	-- The old Priest of Fortune skills (ROZWOJ 9.4) ----------------------------------------------------------------
 	{
@@ -306,7 +306,7 @@ return Build.class("Cleric", "mana", "magic", {
 			{ a = { values = { hp = 20 } }, b = { mul = { cooldown = 0.7 } } },
 			{ a = { allyEffect = { kind = "invuln", duration = 3, target = "allies" } }, b = { values = { hp = 25 } } }
 		),
-		glyph = "✝",
+		glyph = "✷",
 	},
 	{
 		id = "fortuneDice",

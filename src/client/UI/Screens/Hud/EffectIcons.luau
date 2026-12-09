@@ -52,7 +52,7 @@ local GLYPHS: { [string]: Glyph } = {
 	armorBreak = { glyph = "⛨", good = false },
 	vulnerability = { glyph = "🎯", good = false },
 	taunt = { glyph = "❗", good = false },
-	invuln = { glyph = "☩", good = true },
+	invuln = { glyph = "✪", good = true },
 	damageReduction = { glyph = "🛡", good = true },
 	shield = { glyph = "◍", good = true },
 	statBuff = { glyph = "▲", good = true },
@@ -66,7 +66,7 @@ local GLYPHS: { [string]: Glyph } = {
 	misfortune = { glyph = "✗", good = false }, -- S61: misses regular attacks
 	attackSlow = { glyph = "⧗", good = false }, -- S63: slower attacks
 	weaken = { glyph = "⇓", good = false }, -- S63: deals less damage
-	guardianAngel = { glyph = "✟", good = true }, -- S70: a lethal monster blow leaves 1 HP
+	guardianAngel = { glyph = "☆", good = true }, -- S70: a lethal monster blow leaves 1 HP
 	emberShield = { glyph = "🜂", good = true }, -- S140: melee attackers catch fire
 	iceBarrier = { glyph = "⛉", good = true }, -- S141: melee attackers are slowed
 	stormArmor = { glyph = "⛨", good = true }, -- S142: melee attackers are struck back
