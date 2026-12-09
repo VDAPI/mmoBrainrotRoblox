@@ -123,6 +123,7 @@ export type Line = {
 	rerolled: boolean?, -- S134j: the item's locked reroll line (ItemTooltip adds TooltipModel.REROLL_MARK)
 	main: boolean?, -- 2026-10-21: the main value (damage, magic damage, armour), not a grouped statistic
 	short: string?, -- owner 2026-11-10: the compact view's text of a line over COMPACT_LINE (the full view keeps `text`)
+	split: string?, -- owner 2026-12-09: a base row joined with rolled lines: its split, shown by the "more" view
 }
 
 export type Ctx = {
@@ -698,6 +699,86 @@ TooltipModel.groupOf = StatGroups.groupOf
 -- The main value of a non-weapon item: its armour; everything else goes to the grouped statistics.
 local MAIN_BASE = "armor"
 
+-- Owner 2026-12-09 ("the same stat joined into one, even when one more was rolled"): a rolled line that adds to a base
+-- stat of the item (flat armour to the armour, a flat +HP to the HP, a % attack line to the base attack %) is summed
+-- into that base row: "Pancerz: 72" instead of "Pancerz: 82" and "-10 Pancerza". The comparison sums the worn items
+-- the same way, so the change is the change of the joined number. `merged[key]` = what the lines added (the "more"
+-- view writes the split). A key joins when the item or the worn items have it as a base stat.
+type Merged = { [string]: { lines: number, rerolled: boolean } }
+
+local function mergeKeyOf(bonusId: string): string?
+	local def = Bonuses.get(bonusId)
+	if not def or def.hook or not def.stat or def.tier ~= "regular" then
+		return nil
+	end
+	local stat = def.stat
+	for alias, target in ALIASES do
+		if target == stat then
+			stat = alias -- the base keys use the short names ("hp"); a line names the StatCalc stat ("maxHp")
+			break
+		end
+	end
+	return if def.mode == "pct" then stat .. "Pct" else stat
+end
+
+local function mergeStats(
+	item: ItemInstance,
+	stats: ItemRoll.ItemStats,
+	worn: ItemCompare.Worn?
+): (ItemRoll.ItemStats, ItemCompare.Worn?, Merged)
+	local itemDef = Items.get(item.id)
+	local rerolledAt = if itemDef and itemDef.fixedBonuses == nil then Reroll.state(item).line else nil
+	local function joins(key: string): boolean
+		return stats.base[key] ~= nil or (worn ~= nil and worn.base[key] ~= nil)
+	end
+	local merged: Merged = {}
+	local base = table.clone(stats.base)
+	local bonuses = {}
+	for _, bonus in stats.bonuses do
+		local key = mergeKeyOf(bonus.id)
+		if key and joins(key) then
+			base[key] = (base[key] or 0) + bonus.v
+			local entry = merged[key] or { lines = 0, rerolled = false }
+			entry.lines += bonus.v
+			entry.rerolled = entry.rerolled or (rerolledAt ~= nil and bonus.at == rerolledAt)
+			merged[key] = entry
+		else
+			table.insert(bonuses, bonus)
+		end
+	end
+	local shown = table.clone(stats)
+	shown.base = base
+	shown.bonuses = bonuses
+	if not worn then
+		return shown, nil, merged
+	end
+	local w = table.clone(worn)
+	w.base = table.clone(worn.base)
+	w.lines = {}
+	w.lineOrder = {}
+	for _, id in worn.lineOrder do
+		local key = mergeKeyOf(id)
+		if key and joins(key) then
+			for _, v in worn.lines[id] do
+				w.base[key] = (w.base[key] or 0) + v
+			end
+		else
+			w.lines[id] = worn.lines[id]
+			table.insert(w.lineOrder, id)
+		end
+	end
+	return shown, w, merged
+end
+
+-- The "more" view's split of a joined row ("82 bazowo, -10 z losowania").
+local function splitText(key: string, total: number, part: { lines: number, rerolled: boolean }, lang: string): string
+	local lines = formatStat(key, part.lines, lang)
+	return Locale.T("tooltip.more.split", {
+		base = formatStat(key, total - part.lines, lang),
+		lines = if part.lines >= 0 then `+{lines}` else lines,
+	}, lang)
+end
+
 -- Equipment main block: element, then weapon damage with speed and DPS in one line, or the armour of the base (FIX
 -- 2026-10-15: the item level is in the footer; S134g: the grip, level and classes are in the head line).
 -- 2026-10-31: with `worn` every number carries its change (a damage kind only the worn weapon deals: a red part).
@@ -706,7 +787,8 @@ local function mainValue(
 	item: ItemInstance,
 	stats: ItemRoll.ItemStats,
 	lang: string,
-	worn: ItemCompare.Worn?
+	worn: ItemCompare.Worn?,
+	merged: Merged
 )
 	local element = ItemRoll.elementOf(item)
 	if element then
@@ -734,7 +816,15 @@ local function mainValue(
 		if worn then
 			text ..= statChange(MAIN_BASE, value, worn.base[MAIN_BASE] or 0, lang)
 		end
-		b.add("stat", text, "dark", { size = "body", main = true })
+		local part = merged[MAIN_BASE]
+		if part and part.rerolled then
+			text ..= ` {TooltipModel.REROLL_MARK}` -- the joined row holds the locked reroll line
+		end
+		b.add("stat", text, "dark", {
+			size = "body",
+			main = true,
+			split = if part then splitText(MAIN_BASE, value, part, lang) else nil,
+		})
 	end
 end
 
@@ -753,7 +843,8 @@ local function groupedStats(
 	item: ItemInstance,
 	stats: ItemRoll.ItemStats,
 	lang: string,
-	worn: ItemCompare.Worn?
+	worn: ItemCompare.Worn?,
+	merged: Merged
 )
 	type Row = { group: number, place: number, base: boolean, index: number, line: Line }
 	local rows: { Row } = {}
@@ -774,6 +865,10 @@ local function groupedStats(
 		if worn then
 			text ..= statChange(stat, stats.base[stat], worn.base[stat] or 0, lang)
 		end
+		local part = merged[stat]
+		if part and part.rerolled then
+			text ..= ` {TooltipModel.REROLL_MARK}`
+		end
 		table.insert(rows, {
 			group = group or others,
 			place = place or 0,
@@ -785,6 +880,7 @@ local function groupedStats(
 				text = text,
 				tone = "dark",
 				size = "small",
+				split = if part then splitText(stat, stats.base[stat], part, lang) else nil,
 			},
 		})
 	end
@@ -1162,8 +1258,9 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	local use = d.use
 	if d.category == "equipment" then
 		local stats = ItemRoll.itemStats(item)
-		mainValue(b, item, stats, lang, worn)
-		groupedStats(b, item, stats, lang, worn)
+		local shown, shownWorn, merged = mergeStats(item, stats, worn)
+		mainValue(b, item, shown, lang, shownWorn, merged)
+		groupedStats(b, item, shown, lang, shownWorn, merged)
 		traitLines(b, stats, lang)
 		effectLines(b, item, c, lang)
 	elseif d.category == "backpack" then
@@ -1472,6 +1569,7 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 	local function plainCopy(line: Line): Line
 		local copy = table.clone(line)
 		copy.detail = nil -- 2026-12-09: no details panels, the more view says it in place
+		copy.split = nil
 		return copy
 	end
 	while i <= #full do
@@ -1501,6 +1599,9 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 			local weapon = ItemRoll.itemStats(item).weapon
 			if not weapon then
 				table.insert(b.lines, plainCopy(line))
+				if line.split then
+					moreOnly("split", line.split)
+				end
 			elseif not mainDone then
 				local parts: { string } = {}
 				for _, part in damageParts(weapon, worn, lang) do
@@ -1525,6 +1626,9 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 				local row = full[i]
 				if row.role ~= "gap" then
 					table.insert(b.lines, plainCopy(row))
+					if row.split then
+						moreOnly("split", row.split)
+					end
 					local range = if row.detail then rangeLine(item, row.detail, lang) else nil
 					if range then
 						moreOnly("range", range)

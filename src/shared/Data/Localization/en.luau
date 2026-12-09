@@ -4334,6 +4334,7 @@ return {
 	["tooltip.more.range"] = "range {range} · quality {q}%",
 	["tooltip.more.dps"] = "DPS {dps} = damage {dmg} × speed {speed}/s{change}",
 	["tooltip.more.dpsMagic"] = "DPS {dps} = magic damage {dmg} × speed {speed}/s{change}",
+	["tooltip.more.split"] = "{base} base, {lines} rolled",
 	["tooltip.more.fixed"] = "Named item: its stats are fixed",
 	["tooltip.more.touch"] = "Hold longer: details",
 	["tooltip.compact.dps"] = "DPS {dps}",

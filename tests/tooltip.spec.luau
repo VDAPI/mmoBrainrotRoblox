@@ -978,3 +978,37 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 		T.expect(skills > 50).toBe(true)
 	end)
 end)
+
+-- Owner 2026-12-09: a rolled line of a base stat joins the base row (one "Armour" row), the change is the joined change.
+T.describe("TooltipModel joins a rolled line into its base stat", function()
+	T.it("armour line summed into the main armour, no own row, the more view writes the split", function()
+		local plain = made("armor_heavy_60", Rarities.HEROIC, { { stat = "str", v = 3 } })
+		plain.uid = "worn"
+		local base = ItemRoll.itemStats(plain).base.armor
+		local item = made("armor_heavy_60", Rarities.HEROIC, { { stat = "armor", v = -10 }, { stat = "str", v = 3 } })
+		local lines = TooltipModel.build(item, nil, { lang = "pl" }).lines
+		for _, line in lines do
+			T.expect(line.text == TooltipModel.bonusText("pl", "armor", -10)).toBe(false)
+		end
+		local main
+		for _, line in lines do
+			if line.main then
+				main = line
+			end
+		end
+		T.expect(string.find(main.text, `<b>{base - 10}</b>`, 1, true) ~= nil).toBe(true)
+		local more = TooltipModel.build(item, nil, { lang = "pl", view = "more" }).lines
+		local split = false
+		for _, line in more do
+			split = split or line.role == "split"
+		end
+		T.expect(split).toBe(true)
+		-- compared with the plain one: the change is -10 on the joined number
+		local compared = TooltipModel.build(item, nil, { lang = "pl", compare = { plain } }).lines
+		for _, line in compared do
+			if line.main then
+				T.expect(string.find(line.text, "-10", 1, true) ~= nil).toBe(true)
+			end
+		end
+	end)
+end)

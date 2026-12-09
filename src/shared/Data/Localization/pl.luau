@@ -4332,6 +4332,7 @@ return {
 	["tooltip.more.range"] = "zakres {range} · jakość {q}%",
 	["tooltip.more.dps"] = "DPS {dps} = obrażenia {dmg} × szybkość {speed}/s{change}",
 	["tooltip.more.dpsMagic"] = "DPS {dps} = obrażenia magiczne {dmg} × szybkość {speed}/s{change}",
+	["tooltip.more.split"] = "{base} bazowo, {lines} z losowania",
 	["tooltip.more.fixed"] = "Przedmiot nazwany: jego statystyki są stałe",
 	["tooltip.more.touch"] = "Przytrzymaj dłużej: szczegóły",
 	["tooltip.compact.dps"] = "DPS {dps}",
