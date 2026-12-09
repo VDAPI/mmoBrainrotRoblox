@@ -26,14 +26,15 @@
   przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło u kowala.
 - Treść: fabuła z przerywnikami (S102–S105), questy poboczne regionów (S106–S108), rozmowy i towarzysze (S101b),
   zlecenia łowieckie i sklep Łowczego (S99, S134k), budżet EXP questów (S98, S109), wydarzenia świata i Inwazja (S101),
-  Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151), samouczek z działaniem (S155), zestawy zleceń
+  Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151; od 2026-12-09 wstrzymane, okno to księga
+  statystyk z bestiariuszem według map), samouczek z działaniem (S155), zestawy zleceń
   dziennych i tygodniowych z premią, serią, zamianą i Smoczymi Odłamkami (S159).
 - Społeczne: drużyna i tablica „Szukam drużyny”, gildie (S159g: poziomy, cele tygodnia, skarbiec przedmiotów, rangi z
   uprawnieniami, kronika, sztandar), poczta, aukcja, czat, znajomi 2.0 między serwerami (S150).
 - PvP i rankingi: arena 1v1 / 3v3 na osobnych serwerach, turnieje, Sala Sław (S124–S130).
 - Monetyzacja bez pay2win: sklep Robux, VIP, kosmetyki, wierzchowce, przepustka sezonu (S152), premia powrotu i list
   „Co się zmieniło” (S153); płatne auto-leczenie / auto-EXP z limitami (S134d). Id produktów puste do uzupełnienia.
-- Wygląd: interfejs „Pergamin i żelazo” (S135–S136), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
+- Wygląd: interfejs „Pergamin i żelazo” (S135–S136), od 2026-12-09 okna jak drewniana tablica (`UI/Wood`), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
   wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118). Dźwięki broni, questów i muzyka z paczki CC0
   właściciela (2026-12-08, `docs/DZWIEKI.md`): działają po wgraniu paczki (`tools/audio/wgraj_dzwieki.py`).
 - Wiki: Astro w `wiki/`, dane z `tools/wikidump.luau`, wdrożenie Actions → https://vaelthorn-wiki.pages.dev.
@@ -51,6 +52,9 @@
 
 ## Niedokończone (kod)
 
+- **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).
+  Osiągnięcia wstrzymane (`Config.Achievements.paused`) do przebudowy mechanizmu przez właściciela; stare klucze
+  `ach.*` okna zostały w Locale.
 - **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
   `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
   Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po

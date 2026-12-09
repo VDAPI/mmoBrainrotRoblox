@@ -1,42 +1,38 @@
 --!strict
--- The bestiary tab of the achievements window (S151c, docs/DESIGN.md §20c). The middle: the four regions with their
--- progress bars (tiers reached / all, ✔ when complete: the region's title achievement) and the entries of the chosen
--- region (the name or "???" before the first kill, kills / the next goal, a bar). The details (PC a panel on
--- the right, phone a sheet): the model preview once the first tier reveals it (WorldMap/Preview, the map cards'
--- builder), the tiers with their points, then what the tiers reveal: levels, where and how it attacks (I), the drops
--- seen and the defence (II), the weaknesses (III), and the character's bonus against the family. Everything from
--- Logic/Bestiary over Context.st (the replicated character.ach); the window computes no rule of its own.
--- 2026-10-21 (owner: too many descriptions): the family bonus is one short line, how it grows behind an "i".
--- Owner 2026-11-10 ("nic się nie zwija"; UI plan E, Logic/WorldLayout.bestiary): the regions are a Section
--- (bestiaryRegions: open on PC and tablets, folded on a phone). Its header shows the bestiary points while open and the
--- chosen region with its tiers while folded. Open on a screen too short for both, the region rows scroll in what is
--- left and the entries keep the rest, never a negative height.
--- Review 2026-11-10 (a phone with the regions open had room for no entry): on a phone the regions are a picker, a tap on
--- one folds them again (back to the phone's default, so nothing open stays saved), and its entries show under the
--- header that names it.
--- UI package C's rows (same owner note): a region row is ListRow's one-line height (48), and so is an entry (the name,
--- kills and the bar; the tiers and points are in the details: PC's panel, the sheet a tap opens). Review 2026-11-11: a
--- second line on PC and a tablet left two entries under the open regions, one line leaves three.
+-- The bestiary of the statistics book (S151c data, docs/DESIGN.md §20c; rebuilt for owner 2026-12-09: "jedna zakładka
+-- to potwory i jest zakładka z nazwą mapy i na niej są potwory i za zabicie potwora pokazuje się w bestiariuszu i
+-- pokazane ile razy został zabity, tam też będą bossy", the sketch with the map headings, the monster tiles and the
+-- monster's look and statistics on the right).
+-- The middle: every map with creatures in the world's order (Logic/Bestiary.places: a region's map with its monsters
+-- and the world boss, its cave, its boss dungeon) under a stone heading with how many of them are known (a click folds
+-- the map; remembered while the game runs), then their tiles: the family's sign (a boss its portrait, gold-edged) with
+-- the name and how many were slain, "?" and "???" until the first kill. The details of the chosen one (PC and a
+-- tablet a panel on the right, a phone a sheet over the window): the model from the first kill (WorldMap/Preview, the
+-- map cards' builder), the name, the map, the family, "Slain: N" and what the kills reveal (Data/Bestiary.REVEAL: the
+-- levels, where and how it attacks, then the drops seen and the defence, then the weaknesses; "Kill N to learn more"
+-- before). Everything from Logic/Bestiary over Context.st (the replicated character.ach); no rule of its own. While the
+-- achievements are paused (Config.Achievements.paused) the bestiary has no points and no bonus to show.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Bar = require(script.Parent.Parent.Parent.Components.Bar)
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local BestiaryData = require(ReplicatedStorage.Shared.Data.Bestiary)
 local Bestiary = require(ReplicatedStorage.Shared.Logic.Bestiary)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Context = require(script.Parent.Context)
 local Families = require(ReplicatedStorage.Shared.Data.Families)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local ItemName = require(ReplicatedStorage.Shared.Logic.ItemName)
-local ListRow = require(script.Parent.Parent.Parent.Components.ListRow)
-local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Preview = require(script.Parent.Parent.WorldMap.Preview)
-local Scale = require(script.Parent.Parent.Parent.Scale)
-local Section = require(script.Parent.Parent.Parent.Components.Section)
 local SectionLabel = require(script.Parent.Parent.Parent.Components.SectionLabel)
+local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local Stats = require(script.Parent.Stats)
+local StatsBook = require(ReplicatedStorage.Shared.Logic.StatsBook)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -45,257 +41,260 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local BestiaryTab = {}
 
-local GAP = WorldLayout.BESTIARY.gap
-local REGIONS_ID = "bestiaryRegions"
-local COUNT = 96
-local PREVIEW = 150
+local B = WorldLayout.STATS_BOOK
+local GAP = 6
+local PREVIEW = 190
 local TOP = 44
+
+-- The sign of a family on a known monster's tile.
+local FAMILY_GLYPH: { [string]: string } = {
+	animal = "🐾",
+	humanoid = "⚔",
+	undead = "☠",
+	beast = "🐺",
+	elemental = "✺",
+	dragon = "🐉",
+}
+
+-- The maps folded by a click (place id -> true), kept while the game runs.
+local folded: { [string]: boolean } = {}
 
 local function chr(use: Fusion.Use, ctx: Context.Ctx): any
 	return use(ctx.st).chr
 end
 
-local function regionName(use: Fusion.Use, region: string): string
-	return Text.get(use, `map.{region}.name`)
-end
-
-local function bar(s: Scope, value: Fusion.UsedAs<number>, done: boolean, layout: { [any]: any }): Instance
-	local spec: { [any]: any } = {
-		Value = value,
-		Max = 1,
-		Color = if done then Theme.Paper.Success else Theme.Brass.Frame,
-		Surface = "paper",
-	}
-	for k, v in layout do
-		spec[k] = v
+-- The tile's picture: "?" before the first kill, a boss's portrait, a monster's family sign.
+local function picture(s: Scope, row: Bestiary.Row, size: number): Instance
+	local entry = BestiaryData.get(row.id)
+	if row.known and row.boss then
+		local key = UiArt.boss(row.id)
+		if UiArt.single(key) then
+			UiArtState.ensureKey(key)
+		end
+		return ArtIcon(s, {
+			Key = key,
+			Glyph = "♛",
+			GlyphColor = Theme.Brass.Bright,
+			Size = UDim2.fromScale(1, 1),
+			Corner = Theme.Corner.Round,
+			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = math.floor(size * 0.55) },
+		})
 	end
-	return Bar(s, spec :: any)
-end
-
--- The region rows (progress bars; a click shows the region's entries), `height` tall (they scroll past it).
-local function regionRows(scope: Scope, ctx: Context.Ctx, height: Fusion.Computed<number>): Instance
-	local regions = scope:Computed(function(use): { Bestiary.RegionRow }
-		return Bestiary.regions(chr(use, ctx))
-	end)
-	local rows: { Instance } = {}
-	for i, region in BestiaryData.REGIONS do
-		local live = scope:Computed(function(use): Bestiary.RegionRow
-			return use(regions)[i]
-		end)
-		table.insert(
-			rows,
-			ListRow(scope, {
-				Name = region,
-				LayoutOrder = i,
-				Index = i,
-				Dense = true,
-				RightInset = COUNT,
-				Text = scope:Computed(function(use): string
-					local r = use(live)
-					local name = regionName(use, region)
-					return if r.complete then `{name}  ✔` else name
-				end),
-				Value = scope:Computed(function(use): string?
-					local r = use(live)
-					return Text.get(use, "best.region.tiers", { done = r.done, max = r.max })
-				end),
-				Selected = scope:Computed(function(use): boolean
-					return use(ctx.region) == region
-				end),
-				OnClick = function()
-					ctx.region:set(region)
-					if Fusion.peek(PhoneLayout.Compact) then
-						Section.set(REGIONS_ID, false)
-					end
-				end,
-				[Children] = scope:Computed(function(use, s: Scope): Instance
-					local r = use(live)
-					return bar(s, r.pct, r.complete, {
-						Name = "Progress",
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.new(0, Theme.Padding.Small + 4, 1, -4),
-						Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 8), 0, 5),
-					})
-				end) :: any,
-			})
-		)
-	end
-	return scope:New("ScrollingFrame")({
-		Name = "Regions",
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, use(height))
-		end),
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	return s:New("TextLabel")({
+		Name = "Glyph",
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		Text = if row.known and entry then FAMILY_GLYPH[entry.family] or "✦" else "?",
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = math.floor(size * 0.55),
+		TextColor3 = if row.known then Theme.Paper.Heading else Theme.Paper.TextMuted,
+	})
+end
+
+-- One creature: its picture, its name ("???" before the first kill) and how many were slain.
+local function tile(
+	s: Scope,
+	ctx: Context.Ctx,
+	row: Bestiary.Row,
+	live: Fusion.Computed<Bestiary.Row>,
+	order: number,
+	phone: boolean,
+	touch: boolean
+): Instance
+	local id = row.id
+	local hovered = s:Value(false)
+	local selected = s:Computed(function(use): boolean
+		return use(ctx.entry) == id
+	end)
+	local pic = if phone then 44 else 52
+	return s:New("TextButton")({
+		Name = id,
+		LayoutOrder = order,
+		AutoButtonColor = false,
+		Text = "",
+		BackgroundColor3 = s:Computed(function(use): Color3
+			if use(selected) then
+				return Theme.Paper.Selected
+			end
+			return if use(hovered) then Theme.Paper.Hover else Theme.Paper.Raised
+		end),
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[OnEvent("Activated")] = function()
+			Sounds.play("click")
+			ctx.entry:set(id)
+			if touch then
+				ctx.sheet:set(true)
+			end
+		end,
 		[Children] = {
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
-			rows :: any,
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			s:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = s:Computed(function(use): number
+					return if use(selected) then Theme.Stroke.Normal else Theme.Stroke.Thin
+				end),
+				Color = s:Computed(function(use): Color3
+					if use(selected) then
+						return Theme.Brass.Bright
+					end
+					return if row.boss and row.known then Theme.Brass.Line else Theme.Paper.Border
+				end),
+			}),
+			s:New("Frame")({
+				Name = "Medallion",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 6),
+				Size = UDim2.fromOffset(pic, pic),
+				BackgroundColor3 = Theme.Paper.Sunken,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					s:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = Theme.Stroke.Thin,
+						Color = if row.boss and row.known then Theme.Brass.Line else Theme.Paper.Rule,
+					}),
+					picture(s, row, pic),
+				},
+			}),
+			s:New("TextLabel")({
+				Name = "Name",
+				Position = UDim2.fromOffset(4, 6 + pic + 4),
+				Size = UDim2.new(1, -8, 0, Theme.TextSize.Small + 2),
+				BackgroundTransparency = 1,
+				Text = if row.nameKey then Text.T(s, row.nameKey) else Text.T(s, "best.unknown"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = if row.known then Theme.Paper.Text else Theme.Paper.TextMuted,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			s:New("TextLabel")({
+				Name = "Kills",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 4, 1, -5),
+				Size = UDim2.new(1, -8, 0, Theme.TextSize.Small + 2),
+				BackgroundTransparency = 1,
+				Text = s:Computed(function(use): string
+					local r = use(live)
+					return if r.known then `× {Format.number(r.kills)}` else ""
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Label,
+			}),
 		},
 	})
 end
 
--- The shape of the entry list: what forces a rebuild (the region, known entries, tiers).
-local function shapeOf(region: string, rows: { Bestiary.Row }): string
-	local parts: { string } = { region }
-	for _, row in rows do
-		table.insert(parts, `{row.id}:{if row.known then 1 else 0}:{row.tier}`)
+-- The shape of the middle: what forces a rebuild (the maps and which creatures are known).
+local function shapeOf(places: { Bestiary.Place }): string
+	local parts: { string } = {}
+	for _, place in places do
+		table.insert(parts, place.id)
+		for _, row in place.rows do
+			table.insert(parts, `{row.id}:{if row.known then 1 else 0}`)
+		end
 	end
 	return table.concat(parts, ",")
 end
 
--- The entries of the chosen region: one line each (Logic/WorldLayout.BESTIARY.entryRow).
-local function entryRows(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
-	local rows = scope:Computed(function(use): { Bestiary.Row }
-		return Bestiary.rows(chr(use, ctx), use(ctx.region))
-	end)
-	local byId = scope:Computed(function(use): { [string]: Bestiary.Row }
-		local out: { [string]: Bestiary.Row } = {}
-		for _, row in use(rows) do
-			out[row.id] = row
+-- The middle: every map with its creatures (the page of the bestiary tab).
+function BestiaryTab.list(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device): Instance
+	local phone = device == "phone"
+	local touch = device ~= "pc"
+	local tileSize = if phone then B.tilePhone else B.tile
+	local measured = scope:Value(Vector2.zero)
+	local cellWidth = Stats.cellWidth(scope, measured, tileSize.w)
+	local places = scope:Computed(function(use): { Bestiary.Place }
+		local branch = chr(use, ctx)
+		local out: { Bestiary.Place } = {}
+		for _, region in BestiaryData.REGIONS do
+			for _, place in Bestiary.places(branch, region) do
+				table.insert(out, place)
+			end
 		end
 		return out
 	end)
-	local shape = scope:Computed(function(use): string
-		return shapeOf(use(ctx.region), use(rows))
+	local rowsById = scope:Computed(function(use): { [string]: Bestiary.Row }
+		local out: { [string]: Bestiary.Row } = {}
+		for _, place in use(places) do
+			for _, row in place.rows do
+				out[row.id] = row
+			end
+		end
+		return out
 	end)
-	local items = scope:Computed(function(use, s: Scope): { Instance }
+	-- PC opens on the first creature known (a phone would open its sheet: it waits for a tap)
+	if not touch and Fusion.peek(ctx.entry) == nil then
+		for _, place in Fusion.peek(places) do
+			for _, row in place.rows do
+				if row.known and Fusion.peek(ctx.entry) == nil then
+					ctx.entry:set(row.id)
+				end
+			end
+		end
+	end
+	local shape = scope:Computed(function(use): string
+		return shapeOf(use(places))
+	end)
+	local content = scope:Computed(function(use, s: Scope): { Instance }
 		use(shape)
 		local out: { Instance } = {}
-		for i, row in Fusion.peek(rows) do
-			local id = row.id
-			local live = s:Computed(function(use2): Bestiary.Row
-				return use2(byId)[id] or row
+		for pi, place in Fusion.peek(places) do
+			local placeId = place.id
+			local open = s:Value(folded[placeId] ~= true)
+			s:Observer(open):onChange(function()
+				if Fusion.peek(open) then
+					folded[placeId] = nil
+				else
+					folded[placeId] = true
+				end
 			end)
-			local name = if row.nameKey then Text.get(use, row.nameKey) else Text.get(use, "best.unknown")
-			if row.boss then
-				name = `☠ {name}`
-			end
 			table.insert(
 				out,
-				ListRow(s, {
-					Name = id,
-					LayoutOrder = i,
-					Index = i,
-					RightInset = COUNT + 8,
-					Text = name,
-					Muted = not row.known,
-					Selected = s:Computed(function(use2): boolean
-						return use2(ctx.entry) == id
+				Stats.heading(s, {
+					Order = pi * 2 - 1,
+					Title = Text.T(s, place.key),
+					Right = s:Computed(function(use2): string
+						local p = use2(places)[pi]
+						return if p then `{p.known}/{p.total}` else ""
 					end),
-					OnClick = function()
-						ctx.entry:set(id)
-						if touch then
-							ctx.sheet:set(true)
-						end
-					end,
-					[Children] = {
-						s:New("TextLabel")({
-							Name = "Count",
-							-- beside the name
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -8, 0.5, 0),
-							Size = UDim2.fromOffset(COUNT, 20),
-							BackgroundTransparency = 1,
-							Text = s:Computed(function(use2): string
-								local r = use2(live)
-								return if r.mastered then `✔ {r.kills}` else `{r.kills} / {r.goal}`
-							end),
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Caption,
-							TextColor3 = if row.mastered then Theme.Paper.Success else Theme.Paper.Label,
-							TextXAlignment = Enum.TextXAlignment.Right,
-							ZIndex = 2,
-						}),
-						bar(
-							s,
-							s:Computed(function(use2): number
-								return use2(live).pct
-							end),
-							row.mastered,
-							{
-								Name = "Progress",
-								AnchorPoint = Vector2.new(0, 1),
-								Position = UDim2.new(0, Theme.Padding.Small + 4, 1, -3),
-								Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 12), 0, 3),
-							}
-						),
-					},
+					Open = open,
 				})
 			)
+			local tiles: { Instance } = {}
+			for ri, row in place.rows do
+				local rowId = row.id
+				local live = s:Computed(function(use2): Bestiary.Row
+					return use2(rowsById)[rowId] or row
+				end)
+				table.insert(tiles, tile(s, ctx, row, live, ri, phone, touch))
+			end
+			table.insert(out, Stats.grid(s, pi * 2, cellWidth, tileSize.h, tiles, open))
 		end
 		return out
 	end)
 	return scope:New("ScrollingFrame")({
-		Name = "Entries",
+		Name = "Bestiary",
+		Size = UDim2.fromScale(1, 1),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
 		ScrollBarImageColor3 = Theme.Paper.Label,
-		Size = UDim2.fromScale(1, 1),
-		[Children] = {
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
-			items :: any,
-		},
-	})
-end
-
--- The middle of the tab: the regions on top (a Section), the entries of the chosen one under them. The heights come
--- from Logic/WorldLayout.bestiary over the middle's measured size.
-function BestiaryTab.list(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device): Instance
-	local touch = device ~= "pc"
-	local open = Section.Open(REGIONS_ID)
-	local measured = scope:Value(Vector2.zero)
-	local layout = scope:Computed(function(use): WorldLayout.Bestiary
-		local middle = Scale.toVirtual(use(measured))
-		return WorldLayout.bestiary({ w = middle.X, h = middle.Y }, device, use(open), #BestiaryData.REGIONS)
-	end)
-	local regionsHeight = scope:Computed(function(use): number
-		return use(layout).regions
-	end)
-	-- the header: the points while open, the chosen region and its tiers while folded
-	local title = scope:Computed(function(use): string
-		local c = chr(use, ctx)
-		if use(open) then
-			return Text.get(use, "best.head", { points = Bestiary.points(c), max = Bestiary.pointsMax() })
-		end
-		local region = use(ctx.region)
-		for _, row in Bestiary.regions(c) do
-			if row.region == region then
-				local tiers = Text.get(use, "best.region.tiers", { done = row.done, max = row.max })
-				return `{regionName(use, region)} · {tiers}`
-			end
-		end
-		return regionName(use, region)
-	end)
-	return scope:New("Frame")({
-		Name = "Bestiary",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(ctx.tab) == StatsBook.BESTIARY
+		end),
 		[Out("AbsoluteSize")] = measured,
 		[Children] = {
-			Section.new(scope, {
-				Id = "bestiaryRegions",
-				Title = title,
-				Children = { regionRows(scope, ctx, regionsHeight) },
-			}),
-			scope:New("Frame")({
-				Name = "List",
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(layout).list.top)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(layout).list.height)
-				end),
-				BackgroundTransparency = 1,
-				[Children] = entryRows(scope, ctx, touch),
-			}),
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, B.gap) }),
+			scope:New("UIPadding")({ PaddingRight = UDim.new(0, B.scroll - 6) }),
+			content :: any,
 		},
 	})
 end
@@ -342,27 +341,28 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 	local function section(key: string)
 		table.insert(out, SectionLabel(s, { LayoutOrder = #out + 1, Text = Text.get(use, key) }))
 	end
-	local function locked(tier: number, entry: BestiaryData.Entry)
-		text(
-			Text.get(use, "best.locked", { tier = Context.ROMAN[tier] or tostring(tier), n = entry.tiers[tier] }),
-			Theme.Fonts.Body,
-			Theme.TextSize.Small,
-			Theme.Paper.TextMuted
-		)
-	end
 	local view = selection(use, ctx)
 	local entry = if view then BestiaryData.get(view.id) else nil
 	if not view or not entry then
 		text(Text.get(use, "best.select"), Theme.Fonts.Body, Theme.TextSize.Body, Theme.Paper.TextMuted)
 		return out
 	end
+	local function locked(tier: number)
+		text(
+			Text.get(use, "best.lockedAt", { n = entry.tiers[tier] }),
+			Theme.Fonts.Body,
+			Theme.TextSize.Small,
+			Theme.Paper.TextMuted
+		)
+	end
+	local region = Text.get(use, `map.{view.region}.name`)
 	text(
 		if view.nameKey then Text.get(use, view.nameKey) else Text.get(use, "best.unknown"),
 		Theme.Fonts.Display,
 		Theme.TextSize.Large,
 		Theme.Paper.Heading
 	)
-	local meta = { regionName(use, view.region) }
+	local meta = { Text.get(use, Bestiary.placeKey(view.id) or `map.{view.region}.name`) }
 	local family = if view.family then Families.get(view.family) else nil
 	if family then
 		table.insert(meta, Text.get(use, family.nameKey))
@@ -373,45 +373,19 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 	text(table.concat(meta, " · "), Theme.Fonts.BodyMedium, Theme.TextSize.Small, Theme.Paper.TextMuted)
 	if not view.known then
 		text(
-			Text.get(use, "best.unknownHint", { region = regionName(use, view.region) }),
+			Text.get(use, "best.unknownHint", { region = region }),
 			Theme.Fonts.Body,
 			Theme.TextSize.Small,
 			Theme.Paper.Text
 		)
+		return out
 	end
-
-	section("best.section.progress")
-	table.insert(
-		out,
-		Bar(s, {
-			LayoutOrder = #out + 1,
-			Size = UDim2.new(1, 0, 0, 12),
-			Value = view.pct,
-			Max = 1,
-			Color = if view.mastered then Theme.Paper.Success else Theme.Brass.Frame,
-			Surface = "paper",
-		})
-	)
 	text(
-		Text.get(use, "best.kills", { kills = view.kills, goal = view.goal }),
+		Text.get(use, "best.killed", { n = Format.number(view.kills) }),
 		Theme.Fonts.BodyBold,
-		Theme.TextSize.Small,
-		Theme.Paper.Label
+		Theme.TextSize.Large,
+		Theme.Paper.Text
 	)
-	for i, step in view.steps do
-		local parts = {
-			Context.ROMAN[i] or tostring(i),
-			Text.get(use, "best.step", { n = step.goal }),
-			Text.get(use, "best.points", { n = step.points }),
-			Text.get(use, `best.reveal{i}`),
-		}
-		text(
-			`{table.concat(parts, " · ")}{if step.done then "  ✔" else ""}`,
-			if i == view.tier + 1 then Theme.Fonts.BodyBold else Theme.Fonts.Body,
-			Theme.TextSize.Small,
-			if step.done then Theme.Paper.Success else Theme.Paper.Text
-		)
-	end
 
 	section("best.section.about")
 	if view.levels then
@@ -425,9 +399,7 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 			Theme.Paper.Text
 		)
 		text(
-			Text.get(use, if view.cave then "best.where.cave" else "best.where.open", {
-				region = regionName(use, view.region),
-			}),
+			Text.get(use, if view.cave then "best.where.cave" else "best.where.open", { region = region }),
 			Theme.Fonts.Body,
 			Theme.TextSize.Small,
 			Theme.Paper.Text
@@ -439,7 +411,7 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 		end
 		text(table.concat(attack, " · "), Theme.Fonts.Body, Theme.TextSize.Small, Theme.Paper.Text)
 	else
-		locked(BestiaryData.REVEAL.portrait, entry)
+		locked(BestiaryData.REVEAL.portrait)
 	end
 
 	section("best.section.drops")
@@ -463,7 +435,7 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 			)
 		end
 	else
-		locked(BestiaryData.REVEAL.drops, entry)
+		locked(BestiaryData.REVEAL.drops)
 	end
 
 	section("best.section.weak")
@@ -472,31 +444,12 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 			text(`• {lineText(use, line)}`, Theme.Fonts.Body, Theme.TextSize.Small, Theme.Paper.Text)
 		end
 	else
-		locked(BestiaryData.REVEAL.weak, entry)
-	end
-
-	if family then
-		section("best.section.bonus")
-		local args = {
-			pct = view.familyPct,
-			per = BestiaryData.FAMILY_PCT,
-			cap = BestiaryData.FAMILY_CAP,
-			family = Text.get(use, family.nameKey),
-		}
-		table.insert(
-			out,
-			InfoLine.new(s, {
-				LayoutOrder = #out + 1,
-				Text = Text.get(use, "best.bonus.short", args),
-				Info = Text.get(use, "best.bonus", args),
-				Color = if view.familyPct > 0 then Theme.Paper.Success else Theme.Paper.Text,
-			})
-		)
+		locked(BestiaryData.REVEAL.weak)
 	end
 	return out
 end
 
--- The preview of the selection: the model once the first tier reveals it, "?" before.
+-- The preview of the selection: the model from the first kill, "?" before.
 local function preview(scope: Scope, ctx: Context.Ctx): (Instance, Fusion.Computed<boolean>)
 	local api = Preview.new(scope, ctx.props.BuildLook)
 	local spec = scope:Computed(function(use): Preview.Spec?
@@ -504,7 +457,7 @@ local function preview(scope: Scope, ctx: Context.Ctx): (Instance, Fusion.Comput
 		if not view then
 			return nil
 		end
-		if view.levels == nil then
+		if not view.known then
 			return { kind = "glyph", id = view.id, glyph = "?", color = Theme.Paper.TextMuted }
 		end
 		return { kind = if view.boss then "boss" else "monster", id = view.id, variant = "normal" }
@@ -522,13 +475,18 @@ local function preview(scope: Scope, ctx: Context.Ctx): (Instance, Fusion.Comput
 		Visible = shown,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Paper.Rule,
+			}),
 			api.frame,
 		},
 	})
 	return holder, shown
 end
 
-local function scroller(scope: Scope, ctx: Context.Ctx, offset: Fusion.Computed<number>, bottom: number): Instance
+local function scroller(scope: Scope, ctx: Context.Ctx, offset: Fusion.Computed<number>): Instance
 	local lines = scope:Computed(function(use, s: Scope): { Instance }
 		return BestiaryTab.lines(s, use, ctx)
 	end)
@@ -538,8 +496,7 @@ local function scroller(scope: Scope, ctx: Context.Ctx, offset: Fusion.Computed<
 			return UDim2.fromOffset(0, use(offset))
 		end),
 		Size = scope:Computed(function(use): UDim2
-			local top: number = use(offset)
-			return UDim2.new(1, 0, 1, -(top + bottom))
+			return UDim2.new(1, 0, 1, -use(offset))
 		end),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -555,11 +512,11 @@ local function scroller(scope: Scope, ctx: Context.Ctx, offset: Fusion.Computed<
 	})
 end
 
--- PC: the panel at the right edge (shown while the bestiary tab is open).
+-- PC and a tablet: the panel at the right edge (shown while the bestiary tab is open).
 function BestiaryTab.panel(scope: Scope, ctx: Context.Ctx, width: number): Instance
 	local holder, shown = preview(scope, ctx)
 	local offset = scope:Computed(function(use): number
-		return if use(shown) then PREVIEW + GAP else 0
+		return if use(shown) then PREVIEW + GAP * 2 else 0
 	end)
 	return scope:New("Frame")({
 		Name = "BestiaryDetails",
@@ -568,7 +525,7 @@ function BestiaryTab.panel(scope: Scope, ctx: Context.Ctx, width: number): Insta
 		Size = UDim2.new(0, width, 1, 0),
 		BackgroundColor3 = Theme.Paper.Raised,
 		Visible = scope:Computed(function(use): boolean
-			return use(ctx.cat) == Context.BESTIARY
+			return use(ctx.tab) == StatsBook.BESTIARY
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -584,12 +541,12 @@ function BestiaryTab.panel(scope: Scope, ctx: Context.Ctx, width: number): Insta
 				PaddingRight = UDim.new(0, Theme.Padding.Medium),
 			}),
 			holder,
-			scroller(scope, ctx, offset, 0),
+			scroller(scope, ctx, offset),
 		},
 	})
 end
 
--- Phone: the sheet over the window (Back, the preview, the lines).
+-- A phone: the sheet over the window (Back, the preview, the lines).
 function BestiaryTab.sheet(scope: Scope, ctx: Context.Ctx): Instance
 	local height = Theme.Size.MinTouch
 	local holder, shown = preview(scope, ctx)
@@ -606,13 +563,13 @@ function BestiaryTab.sheet(scope: Scope, ctx: Context.Ctx): Instance
 		Text = "",
 		ZIndex = 10,
 		Visible = scope:Computed(function(use): boolean
-			return use(ctx.cat) == Context.BESTIARY and use(ctx.sheet) and use(ctx.entry) ~= nil
+			return use(ctx.tab) == StatsBook.BESTIARY and use(ctx.sheet) and use(ctx.entry) ~= nil
 		end),
 		[OnEvent("Activated")] = function() end,
 		[Children] = {
 			Button(scope, {
 				Size = UDim2.fromOffset(height + 72, height),
-				Variant = "ghost",
+				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,
 				Text = scope:Computed(function(use): string
 					return `← {Text.get(use, "ach.back")}`
@@ -622,7 +579,7 @@ function BestiaryTab.sheet(scope: Scope, ctx: Context.Ctx): Instance
 				end,
 			}),
 			holder,
-			scroller(scope, ctx, offset, 0),
+			scroller(scope, ctx, offset),
 		},
 	})
 end

@@ -278,6 +278,21 @@ local function bump(player: Player, field: string)
 	end
 end
 
+-- Owner 2026-12-09 (the statistics book): +1 under the other player's class in character.pvp.killsBy / deathsBy
+-- (`field`); the whole small table is written, so the client sees it in one change.
+local function bumpBy(player: Player, field: string, other: Player)
+	local them: Types.CharacterData? = PlayerStateService.GetCharacter(other)
+	if not them or not PlayerStateService.HasState(player) or not PlayerStateService.GetCharacter(player) then
+		return
+	end
+	local classId = them.class
+	PlayerStateService.Update(player, { "character", "pvp", field }, function(value: { [string]: number }?)
+		local counts = if type(value) == "table" then table.clone(value) else {}
+		counts[classId] = (counts[classId] or 0) + 1
+		return counts
+	end)
+end
+
 -- Duels count their own wins and losses.
 function PvpService.CountDuel(winner: Player, loser: Player)
 	bump(winner, "duelsWon")
@@ -292,6 +307,8 @@ local function onDied(victim: Player)
 	end
 	bump(killer, "kills")
 	bump(victim, "deaths")
+	bumpBy(killer, "killsBy", victim)
+	bumpBy(victim, "deathsBy", killer)
 	QuestEvents.fire(killer, "pvpkill", nil) -- S151: the same kill as pvp.kills (achievements)
 	local killerName, victimName = nameOf(killer), nameOf(victim)
 	Net.Fire(victim, "Toast", "pvp.killedBy", { name = killerName }, "error")

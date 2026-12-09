@@ -42,6 +42,9 @@ export type View = Row & {
 	familyPct: number, -- the character's bonus against the family now
 }
 export type RegionRow = { region: string, done: number, max: number, pct: number, complete: boolean, known: number }
+-- Owner 2026-12-09 (the statistics book: the bestiary by map): the entries of one map of a region (`place` "open" the
+-- region's map, "cave" its cave, "dungeon" its boss dungeon), `key` the map's name, `known` of `total` killed once.
+export type Place = { id: string, place: string, key: string, known: number, total: number, rows: { Row } }
 
 local Bestiary = {}
 
@@ -342,6 +345,62 @@ function Bestiary.rows(branch: any, region: string): { Row }
 	local out: { Row } = {}
 	for _, entry in Data.forRegion(region) do
 		table.insert(out, Bestiary.row(branch, entry))
+	end
+	return out
+end
+
+local PLACES = { "open", "cave", "dungeon" }
+
+local function placeOf(entry: Entry): string
+	local dungeon = Bosses.forRegion(entry.region)
+	if entry.boss and dungeon ~= nil and entry.id == dungeon.id then
+		return "dungeon"
+	end
+	return if entry.cave then "cave" else "open"
+end
+
+local function placeKey(region: string, place: string): string
+	if place == "cave" then
+		return `map.{region}_cave.name`
+	elseif place == "dungeon" then
+		return `map.dungeon_{region}.name`
+	end
+	return `map.{region}.name`
+end
+
+-- The name key of the map entry `id` lives on (nil for an unknown id).
+function Bestiary.placeKey(id: string): string?
+	local entry = Data.get(id)
+	return if entry then placeKey(entry.region, placeOf(entry)) else nil
+end
+
+-- Owner 2026-12-09 ("zakładka z nazwą mapy i na niej są potwory ... tam też będą bossy"): the entries of a region under
+-- the map they live on, in the world's order: the region's map (its monsters and a world boss), its cave, then its
+-- dungeon (the dungeon boss). A map without entries is left out.
+function Bestiary.places(branch: any, region: string): { Place }
+	local groups: { [string]: { Row } } = { open = {}, cave = {}, dungeon = {} }
+	for _, entry in Data.forRegion(region) do
+		table.insert(groups[placeOf(entry)], Bestiary.row(branch, entry))
+	end
+	local out: { Place } = {}
+	for _, place in PLACES do
+		local rows = groups[place]
+		if #rows > 0 then
+			local known = 0
+			for _, row in rows do
+				if row.known then
+					known += 1
+				end
+			end
+			table.insert(out, {
+				id = `{region}_{place}`,
+				place = place,
+				key = placeKey(region, place),
+				known = known,
+				total = #rows,
+				rows = rows,
+			})
+		end
 	end
 	return out
 end

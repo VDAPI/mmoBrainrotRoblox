@@ -191,6 +191,10 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - odstęp od brzegu 22 na PC, 14 na telefonie;
   - 8 między elementami, 14 między sekcjami;
   - gdy treść się nie mieści, ma jedno przewijanie w pionie, a główny przycisk stoi w przypiętej stopce (52).
+- Wygląd (właściciel 2026-12-09): drewniana tablica (`UI/Wood`): ramka z desek z ćwiekami, tytuł na ciemnej tabliczce
+  na środku nagłówka, czerwony ✕, treść na ciemnobrązowej desce z białym tekstem; zakładki (u góry `Tabs`, z lewej
+  `SideTabs`), paski sekcji i zwykłe przyciski są kamienne; główny przycisk zielony. Kolory tylko z ról `Theme`
+  (`Paper`, `Wood`, `Stone`, `Brass`).
 - Jeden wygląd na typ:
   - nagłówek sekcji: `Section`;
   - wiersz listy: 48, dwulinijkowy 64;

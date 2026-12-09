@@ -67,6 +67,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	gathered = { scope = "character", mode = "add" },
 	fish = { scope = "character", mode = "add" },
 	bestiaryRegions = { scope = "character", mode = "set" }, -- S151c: complete bestiary regions (Logic/Bestiary)
+	deaths = { scope = "character", mode = "add" }, -- owner 2026-12-09: every death (the statistics book)
 	-- account
 	bosses = { scope = "account", mode = "set" },
 	bossKills = { scope = "account", mode = "add" },

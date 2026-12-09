@@ -999,8 +999,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local achLines = scope:Computed(function(use, s: Scope): { Instance }
 		local out: { Instance } = {}
 		local list = use(tracked)
+		-- owner 2026-12-09: while the achievements are paused (Config.Achievements.paused) none is tracked
 		if
 			use(collapsed)
+			or Config.Achievements.paused
 			or type(list) ~= "table"
 			or not HudReveal.trackerGroup("ach", HudReveal.stage(use(tutorial)))
 		then

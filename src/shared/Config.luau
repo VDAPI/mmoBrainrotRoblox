@@ -1090,6 +1090,12 @@ local Config = {
 	-- S151b: at most trackMax achievements in the HUD tracker (trackPhone shown on a phone before it is expanded), the
 	-- open window refreshes its list at most every listRefresh seconds, a profile shows profileRecent latest ones.
 	Achievements = {
+		-- Owner 2026-12-09: the achievements mechanism is to be rebuilt; until then nothing is received and the window is
+		-- a book of statistics (Logic/StatsBook). Paused: the counters and the bestiary keep counting, but no achievement
+		-- is marked done or rewarded (no title, cosmetic, shards, gold, toast or season points), the bestiary gives no
+		-- family bonus and the HUD tracks no achievement. false = S151 as before (entering the world then grants every
+		-- achievement met meanwhile).
+		paused = true,
 		shardBudget = 500,
 		toastSeconds = 5,
 		backfillToastMax = 3,

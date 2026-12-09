@@ -23,6 +23,7 @@ local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
+local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Respawn = require(Shared.Logic.Respawn)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -315,6 +316,7 @@ local function onDied(player: Player, source: string)
 		bloodMoon = if blocked then true else nil,
 	})
 	log:info("%s died (%s), choice in %.1f s", player.Name, source, delay)
+	QuestEvents.fire(player, "death", { source = source }) -- owner 2026-12-09: the statistics book counts deaths
 	task.delay(delay + Config.DeathChoiceTimeout, onDeadline, player, token)
 end
 

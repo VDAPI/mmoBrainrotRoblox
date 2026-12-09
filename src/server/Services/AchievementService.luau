@@ -15,6 +15,9 @@
 -- bosses (the rewarded wins of QuestEvents "boss" / "worldboss"), drops seen (QuestEvents "drop"); a crossed tier sends
 -- AchievementDone { bestiary, tier, points }, a complete region grants bestiary_<region> (counter bestiaryRegions), and
 -- the mastered entries give the hook vs_<family> through CombatService.RegisterHookProvider (cached per character).
+-- Owner 2026-12-09: while Config.Achievements.paused the counters and the bestiary keep counting (the statistics book)
+-- but nothing is granted (grantAll gives nothing, so no reward, toast or season points), no bestiary tier toast, no
+-- family hook, and AchievementTrack only stops following.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -174,6 +177,9 @@ end
 
 local function grantAll(player: Player, st: State, ids: { string }): { Payload }
 	local out: { Payload } = {}
+	if Config.Achievements.paused then
+		return out
+	end
 	for _, id in ids do
 		local def = AchData.get(id)
 		if def then
@@ -191,7 +197,12 @@ end
 -- vs_<family> hooks of the mastered entries per character (rebuilt when the character changes or masters an entry).
 local familyCache: { [Player]: { character: any, hooks: { [string]: number } } } = {}
 
+local NO_HOOKS: { [string]: number } = table.freeze({})
+
 local function familyHooks(player: Player): { [string]: number }
+	if Config.Achievements.paused then
+		return NO_HOOKS
+	end
 	local character = PlayerStateService.GetCharacter(player)
 	local cached = familyCache[player]
 	if cached and cached.character == character then
@@ -232,8 +243,10 @@ local function bestiaryKill(player: Player, id: string, n: number?)
 		return
 	end
 	local entry = BestiaryData.get(id) :: BestiaryData.Entry
-	for tier = kill.from + 1, kill.to do
-		Net.Fire(player, "AchievementDone", { bestiary = id, tier = tier, points = entry.points[tier] })
+	if not Config.Achievements.paused then
+		for tier = kill.from + 1, kill.to do
+			Net.Fire(player, "AchievementDone", { bestiary = id, tier = tier, points = entry.points[tier] })
+		end
 	end
 	if kill.to >= #entry.tiers then
 		familyCache[player] = nil
@@ -455,6 +468,9 @@ end
 
 -- S151b: (achId, on) -> (ok, errKey?): the tracker list of the character (character.ach.track).
 local function track(player: Player, id: string, on: boolean): (boolean, string?)
+	if on and Config.Achievements.paused then
+		return false, "ach.error.paused"
+	end
 	local st = stateOf(player)
 	if not st then
 		return false, "error.internal"

@@ -212,6 +212,22 @@ function Achievements.goalOf(def: AchDef): number
 	return def.goal
 end
 
+-- Owner 2026-12-09 (the statistics book, Logic/StatsBook): the value of a counter in a state (a set counter: how many
+-- ids it holds) and the size of a group (`world`, `caves`, `lairs`, ...).
+function Achievements.counterValue(st: State, counter: string): number
+	local b = branchFor(st, counter)
+	local mode = (AchData.COUNTERS[counter] or { mode = "add" }).mode
+	if mode == "set" then
+		return setSize(b.s[counter])
+	end
+	return number(b.c[counter])
+end
+
+function Achievements.groupSize(name: string): number
+	groupsOf()
+	return groupSizes[name] or 0
+end
+
 -- (value, goal) of an achievement in a state (the window of S151b, tests).
 function Achievements.progress(st: State, def: AchDef): (number, number)
 	local b = branchFor(st, def.counter)
@@ -495,6 +511,10 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 	end,
 	pvpkill = function(_data)
 		return { add("pvpKills") }
+	end,
+	-- owner 2026-12-09 (the statistics book): every death of the character (DeathService)
+	death = function(_data)
+		return { add("deaths") }
 	end,
 	upgrade = function(data)
 		local to = if type(data.to) == "number" then data.to else 0

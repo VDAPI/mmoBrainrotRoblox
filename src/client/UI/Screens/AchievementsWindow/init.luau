@@ -1,24 +1,23 @@
 --!strict
--- Achievements window (N, the game menu and the HUD menu; S151b, docs/DESIGN.md §20b). On top the summary (points,
--- earned, the range switch All / Account / Character and the filter All / Unearned / Earned); under it the
--- categories (PC a column with icons, phone a scrolling tab strip), the list of the category (a series folded to its
--- current step, the tracking star) and the details of the selection (PC a panel on the right, phone a sheet over the
--- window). Everything comes from Logic/AchievementView over the replicated save (Context: read at most every
--- Config.Achievements.listRefresh seconds); the server decides tracking (AchievementTrack).
--- S151c: the bestiary is the last category (BestiaryTab: its own list and details in the same places).
--- Owner 2026-11-10 ("bardzo dużo napisów, niektóre rzeczy zasłaniają inne"; UI plan E, L10): the summary, the tabs and
--- the list's top and rows come from Logic/WorldLayout.achievements, so a phone shows at least three rows.
+-- The achievements window (N, the game menu and the HUD menu; S151b), since owner 2026-12-09 a book of statistics
+-- ("Do przebudowy jest mechanizm achievementów, na razie zakładamy że nic się nie dostaje, pokazywać ma statystyki
+-- ogólne ... po lewo mamy te 5 zakładek i wybierając jedną na środku pojawia się wybrana (po lewo nadal widoczne są
+-- zakładki) ... tak żeby bestiary wyglądało, reszta z zakładek nie będzie miała tego prawego okienka"): the five tabs of
+-- Logic/StatsBook in a stone column on the left (UI/Components/SideTabs), the chosen page in the middle (Stats: the
+-- numbers; BestiaryTab: the creatures by map) and, on the bestiary only, the chosen creature on the right (PC and a
+-- tablet; a phone opens it as a sheet over the window). The sizes come from Logic/WorldLayout.statsBook.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BestiaryTab = require(script.BestiaryTab)
 local Context = require(script.Context)
-local Details = require(script.Details)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local List = require(script.List)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
-local Summary = require(script.Summary)
+local SideTabs = require(script.Parent.Parent.Components.SideTabs)
+local Stats = require(script.Stats)
+local StatsBook = require(ReplicatedStorage.Shared.Logic.StatsBook)
+local Text = require(script.Parent.Parent.Text)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children = Fusion.Children
@@ -27,84 +26,48 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = Context.Props
 
-local GAP = 8
-
--- A transparent full-size frame shown only while the bestiary tab is (`bestiary`) or is not open.
-local function only(scope: Scope, ctx: Context.Ctx, bestiary: boolean, name: string, child: Instance): Instance
+local function book(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device): Instance
+	local B = WorldLayout.STATS_BOOK
+	local phone = device == "phone"
+	local side = if phone then B.sidePhone else B.side
+	local panel = if phone then 0 else B.panel
+	local tabs: { SideTabs.Tab } = {}
+	for _, id in StatsBook.TABS do
+		table.insert(tabs, {
+			id = id,
+			label = scope:Computed(function(use): string
+				return `{Context.TAB_GLYPH[id] or "•"}  {Text.get(use, `stats.tab.{id}`)}`
+			end),
+		})
+	end
+	local bestiary = scope:Computed(function(use): boolean
+		return use(ctx.tab) == StatsBook.BESTIARY
+	end)
 	return scope:New("Frame")({
-		Name = name,
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Visible = scope:Computed(function(use): boolean
-			return (use(ctx.cat) == Context.BESTIARY) == bestiary
-		end),
-		[Children] = child,
-	})
-end
-
-local function desktop(scope: Scope, ctx: Context.Ctx): Instance
-	local layout = WorldLayout.achievements(WorldLayout.CHROME, "pc")
-	local top = layout.list.top
-	return scope:New("Frame")({
-		Name = "Desktop",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		[Children] = {
-			Summary.new(scope, ctx, false, layout),
-			scope:New("Frame")({
-				Name = "Body",
-				Position = UDim2.fromOffset(0, top),
-				Size = UDim2.new(1, 0, 1, -top),
-				BackgroundTransparency = 1,
-				[Children] = {
-					List.categories(scope, ctx),
-					scope:New("Frame")({
-						Name = "Middle",
-						Position = UDim2.fromOffset(List.CATEGORY_WIDTH + GAP, 0),
-						Size = UDim2.new(1, -(List.CATEGORY_WIDTH + Details.WIDTH + GAP * 2), 1, 0),
-						BackgroundTransparency = 1,
-						[Children] = {
-							only(scope, ctx, false, "Achievements", List.rows(scope, ctx, false, layout.list.row)),
-							only(scope, ctx, true, "Bestiary", BestiaryTab.list(scope, ctx, "pc")),
-						},
-					}),
-					only(scope, ctx, false, "AchievementDetails", Details.panel(scope, ctx)),
-					BestiaryTab.panel(scope, ctx, Details.WIDTH),
-				},
-			}),
-		},
-	})
-end
-
-local function touchLayout(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device): Instance
-	local layout = WorldLayout.achievements(WorldLayout.CHROME, device)
-	local tabsTop = layout.tabsTop
-	local listTop = layout.list.top
-	return scope:New("Frame")({
-		Name = "Touch",
+		Name = "Book",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
-			Summary.new(scope, ctx, true, layout),
 			scope:New("Frame")({
-				Name = "Categories",
-				Position = UDim2.fromOffset(0, tabsTop),
-				Size = UDim2.new(1, 0, 0, layout.tabs),
+				Name = "Tabs",
+				Size = UDim2.new(0, side, 1, 0),
 				BackgroundTransparency = 1,
-				[Children] = List.categoryTabs(scope, ctx),
+				[Children] = SideTabs(scope, { Tabs = tabs, Selected = ctx.tab, Size = UDim2.fromScale(1, 1) }),
 			}),
 			scope:New("Frame")({
-				Name = "Middle",
-				Position = UDim2.fromOffset(0, listTop),
-				Size = UDim2.new(1, 0, 1, -listTop),
+				Name = "Page",
+				Position = UDim2.fromOffset(side + B.gap, 0),
+				Size = scope:Computed(function(use): UDim2
+					local right = if use(bestiary) and panel > 0 then panel + B.gap else 0
+					return UDim2.new(1, -(side + B.gap + right), 1, 0)
+				end),
 				BackgroundTransparency = 1,
 				[Children] = {
-					only(scope, ctx, false, "Achievements", List.rows(scope, ctx, true, layout.list.row)),
-					only(scope, ctx, true, "Bestiary", BestiaryTab.list(scope, ctx, device)),
+					Stats.page(scope, ctx, device),
+					BestiaryTab.list(scope, ctx, device),
 				},
 			}),
-			only(scope, ctx, false, "AchievementSheet", Details.sheet(scope, ctx)),
-			BestiaryTab.sheet(scope, ctx),
+			if panel > 0 then BestiaryTab.panel(scope, ctx, panel) else BestiaryTab.sheet(scope, ctx),
 		},
 	})
 end
@@ -113,10 +76,7 @@ local function AchievementsWindow(scope: Scope, props: Props): Fusion.Child
 	local ctx = Context.new(scope, props)
 	-- the layout follows the input device (touch = full-screen window, the skills window pattern; a phone compact)
 	local layout = scope:Computed(function(use, s: Scope): Instance
-		if use(Device.Touch) then
-			return touchLayout(s, ctx, WorldLayout.device(true, use(PhoneLayout.Compact)))
-		end
-		return desktop(s, ctx)
+		return book(s, ctx, WorldLayout.device(use(Device.Touch), use(PhoneLayout.Compact)))
 	end)
 	return layout :: any
 end

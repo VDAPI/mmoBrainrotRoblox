@@ -179,92 +179,73 @@ function WorldLayout.seasonStrip(): number
 	return 4 + strip.tierRow + 6 + strip.cell + 6 + strip.cell
 end
 
--- Achievements ------------------------------------------------------------------------------------------------------
--- The summary (points, earned, the range and filter switches), PC the categories column with the list in the middle;
--- touch the category tabs over the list. Touch (owner 2026-11-10, a phone kept one row of the list): the numbers on
--- one line with a thin bar under it, both switches in one row under them. UI package C's rows: PC and a tablet ROW_TALL
--- (the name, the short line and the bar), a phone ROW (the name and a 3-px bar; the description, where it counts and
--- the points are in the sheet a tap opens), so three rows show.
--- Review 2026-11-10: `switchButton` is one button of the range and filter switches (three buttons 6 apart): PC's switch
--- is ACH_SWITCH wide, a touch screen's half the content; the labels fit it in one line with the button's padding.
-export type Achievements = {
-	summary: number,
-	numbers: number,
-	switches: number,
-	switchButton: number,
-	tabsTop: number,
-	tabs: number,
-	list: List,
+-- The statistics book (the achievements window) ----------------------------------------------------------------------
+-- Owner 2026-12-09 ("po lewo mamy te 5 zakładek i wybierając jedna na środku pojawia się wybrana"; the sketch: the
+-- bestiary's map headings with monster tiles in the middle, the monster's look and statistics on the right): the five
+-- tabs in a stone column on the left (`side`), the chosen page in the middle and, on the bestiary only, the chosen
+-- entry's panel on the right (`panel`; a phone has none: a tap opens it as a sheet over the window). The middle's
+-- tiles and statistic cards fill whole columns of a UIGridLayout (`columns`, `cardColumns`), the scroll bar's room
+-- kept. tests/worldlayout.spec: every screen keeps 2 tile columns on a phone and 3 elsewhere, the tab labels fit the
+-- column, nothing negative.
+export type StatsBook = {
+	side: number,
+	gap: number,
+	panel: number,
+	middle: number,
+	tile: { w: number, h: number },
+	columns: number,
+	card: { w: number, h: number },
+	cardColumns: number,
 }
 
-WorldLayout.ACH_SWITCH = 372
-
-function WorldLayout.achievements(content: Size, device: Device): Achievements
-	if device == "pc" then
-		local summary = 40 * 2 + 6 -- Summary.HEIGHT: two ButtonHeightSmall rows
-		local top = summary + 8
-		return {
-			summary = summary,
-			numbers = 0,
-			switches = 40,
-			switchButton = WorldLayout.ACH_SWITCH / 3 - 6,
-			tabsTop = 0,
-			tabs = 0,
-			list = { top = top, height = content.h - top, row = WorldLayout.ROW_TALL, gap = 0 },
-		}
-	end
-	local phone = device == "phone"
-	local numbers = 26 + 4 -- the line and the bar
-	local summary = numbers + 4 + 44
-	local gap = if phone then 4 else 8
-	local tabsTop = summary + gap
-	local top = tabsTop + STRIP + gap
-	return {
-		summary = summary,
-		numbers = numbers,
-		switches = 44,
-		switchButton = content.w / 2 / 3 - 6,
-		tabsTop = tabsTop,
-		tabs = STRIP,
-		list = {
-			top = top,
-			height = content.h - top,
-			row = if phone then WorldLayout.ROW else WorldLayout.ROW_TALL,
-			gap = 0,
-		},
-	}
-end
-
--- The bestiary tab in the achievements list's place: the regions as a Section (bestiaryRegions, folded on a phone; the
--- folded header names the chosen region and its tiers), the entries of the chosen region under it. Open on a screen
--- too short for both, the region rows scroll in what is left and the entries keep the rest, never less than nothing.
--- UI package C's rows: a region and an entry are one line (ROW). An entry shows its name, kills and bar; its tiers and
--- points are in the details (PC's panel, a touch screen's sheet). Review 2026-11-11: PC's two-line entries (ROW_TALL)
--- left 2 under the open regions, one line leaves 3 (7 with the regions folded), and a phone keeps 2 under the header.
-WorldLayout.BESTIARY = table.freeze({
-	regionRow = WorldLayout.ROW,
-	entryRow = WorldLayout.ROW,
-	gap = 6,
+WorldLayout.STATS_BOOK = table.freeze({
+	side = 180,
+	sidePhone = 156,
+	gap = 8,
+	panel = 300,
+	scroll = 14, -- the scroll bar and the gap beside it
+	tile = table.freeze({ w = 112, h = 108 }),
+	tilePhone = table.freeze({ w = 100, h = 100 }),
+	tileGap = 8,
+	card = table.freeze({ w = 210, h = 80 }),
+	cardPhone = table.freeze({ w = 206, h = 76 }),
+	cardPad = 10, -- a card's padding left and right (its label fits the rest in one line)
+	heading = 36, -- a map's or a group's stone heading
+	tabPad = 14 + 6, -- SideTabs' padding left and right
 })
 
-export type Bestiary = { regions: number, list: List }
-
-function WorldLayout.bestiaryRegions(regions: number): number
-	local B = WorldLayout.BESTIARY
-	return regions * (B.regionRow + 2) - 2
+local function fill(room: number, cell: number, gap: number): number
+	return math.max(1, math.floor((room + gap) / (cell + gap) + 1e-6))
 end
 
-function WorldLayout.bestiary(middle: Size, device: Device, regionsOpen: boolean, regions: number): Bestiary
-	local B = WorldLayout.BESTIARY
-	local header = WorldLayout.section(device, false, 0)
-	local free = math.max(0, middle.h - header - B.gap)
-	local shown = 0
-	if regionsOpen then
-		shown = math.min(WorldLayout.bestiaryRegions(regions), math.max(0, free - WorldLayout.SECTION.gap))
-		free = math.max(0, free - WorldLayout.SECTION.gap - shown)
-	end
-	local top = middle.h - free
-	return { regions = shown, list = { top = top, height = free, row = B.entryRow, gap = 0 } }
+-- A grid of cells at least `cell` wide in a row `width` wide (the scroll bar's room taken off): how many columns and
+-- the cell width that fills the row exactly.
+function WorldLayout.gridCells(width: number, cell: number): (number, number)
+	local B = WorldLayout.STATS_BOOK
+	local room = math.max(0, width - B.scroll)
+	local columns = fill(room, cell, B.tileGap)
+	return columns, math.max(1, math.floor((room - (columns - 1) * B.tileGap) / columns))
+end
+
+function WorldLayout.statsBook(content: Size, device: Device): StatsBook
+	local B = WorldLayout.STATS_BOOK
+	local phone = device == "phone"
+	local side = if phone then B.sidePhone else B.side
+	local panel = if phone then 0 else B.panel
+	local middle = math.max(0, content.w - side - B.gap - (if panel > 0 then panel + B.gap else 0))
+	local tile = if phone then B.tilePhone else B.tile
+	local card = if phone then B.cardPhone else B.card
+	local room = math.max(0, middle - B.scroll)
+	return {
+		side = side,
+		gap = B.gap,
+		panel = panel,
+		middle = middle,
+		tile = { w = tile.w, h = tile.h },
+		columns = fill(room, tile.w, B.tileGap),
+		card = { w = card.w, h = card.h },
+		cardColumns = fill(room, card.w, B.tileGap),
+	}
 end
 
 -- Quest board -------------------------------------------------------------------------------------------------------

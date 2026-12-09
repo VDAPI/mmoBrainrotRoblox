@@ -267,7 +267,16 @@ export type CharacterData = {
 	elixirs: { [string]: number }, -- resistance stat -> expiresAt (Clock time)
 	-- S122: Elixir of Wholeness uses on UTC `day` (Time.dayNumber) and the os.time when the next one is allowed
 	fullElixir: { day: number, used: number, readyAt: number },
-	pvp: { kills: number, deaths: number, duelsWon: number, duelsLost: number },
+	-- owner 2026-12-09 (the statistics book): killsBy / deathsBy = players beaten / deaths by the other player's class
+	-- (class id -> count, PvpService; no migration, missing until the first PvP death)
+	pvp: {
+		kills: number,
+		deaths: number,
+		duelsWon: number,
+		duelsLost: number,
+		killsBy: { [string]: number }?,
+		deathsBy: { [string]: number }?,
+	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
 	visitedMaps: { [string]: boolean },

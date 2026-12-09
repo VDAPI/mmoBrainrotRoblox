@@ -16,6 +16,7 @@
 
 local fs = require("@lune/fs")
 
+local Achievements = require("../src/shared/Logic/Achievements")
 local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
@@ -26,6 +27,7 @@ local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local Rarities = require("../src/shared/Data/Rarities")
 local Seasons = require("../src/shared/Data/Seasons")
 local SectionFold = require("../src/shared/Logic/SectionFold")
+local StatsBook = require("../src/shared/Logic/StatsBook")
 local T = require("./Test")
 local TextCaps = require("../src/shared/Logic/TextCaps")
 local TextScan = require("./TextScan")
@@ -347,77 +349,62 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- The labels of the achievements' range and filter switches (AchievementsWindow/Summary).
-	local SWITCH_KEYS = {
-		"ach.scope.all",
-		"ach.scope.account",
-		"ach.scope.character",
-		"ach.filter.all",
-		"ach.filter.open",
-		"ach.filter.done",
-	}
-
-	T.it("achievements: 3 rows on a phone, 5 on PC; the bestiary's entries never go negative", function()
-		-- Review 2026-11-10: open on a phone, the regions leave the entries less than a row, so the regions work as a
-		-- picker there: a tap on one folds them again (the header names the chosen region)
-		local bestiary = fs.readFile("src/client/UI/Screens/AchievementsWindow/BestiaryTab.luau")
-		local foldsOnPick = "ctx%.region:set%(region%)%s+if Fusion%.peek%(PhoneLayout%.Compact%) then%s+"
-			.. "Section%.set%(REGIONS_ID, false%)"
-		T.expect(string.find(bestiary, foldsOnPick) ~= nil).toBe(true)
+	-- Owner 2026-12-09: the achievements window is a book of statistics (Logic/StatsBook): the five tabs in a column on
+	-- the left, the page in the middle, the bestiary's creature on the right (a phone: a sheet over the window).
+	T.it("statistics book: the tabs fit their column, 3 tile columns (2 on a phone), the panel beside them", function()
+		local init = fs.readFile("src/client/UI/Screens/AchievementsWindow/init.luau")
+		T.expect(string.find(init, "WorldLayout.STATS_BOOK", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(init, "SideTabs(", 1, true) ~= nil).toBe(true)
+		local B = WorldLayout.STATS_BOOK
+		local st = Achievements.state(nil, nil)
 		local problems: { string } = {}
-		local regions = 4
 		for _, screen in screens() do
 			local content = contentOf("achievements", screen)
-			local a = WorldLayout.achievements(content, screen.device)
-			negatives(`{screen.name} achievements`, a, problems)
-			local rows = WorldLayout.rows(a.list)
-			local want = wanted(screen.device, 3, 5)
-			if rows < want then
-				table.insert(problems, `{screen.name}: {rows} rows < {want}`)
+			local book = WorldLayout.statsBook(content, screen.device)
+			negatives(`{screen.name} statistics book`, book, problems)
+			local phone = screen.device == "phone"
+			if book.columns < (if phone then 2 else 3) then
+				table.insert(problems, `{screen.name}: {book.columns} tile columns`)
 			end
-			-- review 2026-11-10: the range and filter labels fit their buttons in one line (Small 17, the padding 14
-			-- each side)
+			if book.cardColumns < 2 then
+				table.insert(problems, `{screen.name}: {book.cardColumns} card columns`)
+			end
+			if (book.panel > 0) == phone then
+				table.insert(problems, `{screen.name}: panel {book.panel} on a {screen.device}`)
+			end
+			-- the tab labels (the glyph, two spaces, the name) in one line beside SideTabs' padding
 			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				for _, key in SWITCH_KEYS do
-					if TextCaps.width(t[key], WorldLayout.SMALL) + 28 > a.switchButton then
-						table.insert(
-							problems,
-							`{screen.name} {lang}: "{t[key]}" wider than its {a.switchButton} button`
-						)
+				for _, id in { "combat", "bestiary", "explore", "craft", "social" } do
+					local label = `⚔  {t[`stats.tab.{id}`]}`
+					if TextCaps.width(label, WorldLayout.SMALL) + B.tabPad > book.side then
+						table.insert(problems, `{screen.name} {lang}: "{label}" wider than the {book.side} column`)
 					end
 				end
 			end
-			-- the bestiary in the list's place, the regions open on PC and folded on a phone (bestiaryRegions)
-			local middle = { w = content.w, h = a.list.height }
-			for _, open in { true, false } do
-				local b = WorldLayout.bestiary(middle, screen.device, open, regions)
-				negatives(`{screen.name} bestiary open {open}`, b, problems)
-				if math.abs(b.list.top + b.list.height - middle.h) > 1e-6 then
-					table.insert(problems, `{screen.name} regions open {open}: the entries do not end at the bottom`)
-				end
-				-- open: the region rows show (they scroll when the screen is short)
-				if open and b.regions < WorldLayout.BESTIARY.regionRow then
-					table.insert(problems, `{screen.name}: the open regions show {b.regions} px`)
+			-- a card's label in one line (Small; Stats.card)
+			local size = WorldLayout.SMALL
+			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
+				for _, tab in StatsBook.TABS do
+					for _, group in StatsBook.page(tab, st, nil).groups do
+						for _, card in group.cards do
+							local w = TextCaps.width(t[card.key], size) + 2 * B.cardPad
+							if w > book.card.w then
+								table.insert(problems, `{screen.name} {lang}: "{t[card.key]}" {w} > card {book.card.w}`)
+							end
+						end
+					end
 				end
 			end
-			-- review 2026-11-11 (PC's two-line entries left 2 under the open regions): one-line entries keep 3 under
-			-- the regions as Data/Folds/World opens them on PC and a tablet, 2 under a phone's folded header, and 5 on
-			-- PC with the regions folded
-			local open = SectionFold.default("bestiaryRegions", screen.compact)
-			local default = WorldLayout.rows(WorldLayout.bestiary(middle, screen.device, open, regions).list)
-			local want = if screen.device == "phone" then 2 else 3
-			if default < want then
-				table.insert(problems, `{screen.name} regions open {open}: {default} bestiary rows < {want}`)
-			end
-			local folded = WorldLayout.rows(WorldLayout.bestiary(middle, screen.device, false, regions).list)
-			if folded < wanted(screen.device, 2, 5) then
-				table.insert(problems, `{screen.name} regions folded: {folded} bestiary rows`)
+			-- the grid's cells fill the row and never pass it
+			local columns, width = WorldLayout.gridCells(book.middle, book.tile.w)
+			if columns * width + (columns - 1) * B.tileGap > book.middle - B.scroll + 1e-6 then
+				table.insert(problems, `{screen.name}: {columns} cells of {width} overflow {book.middle}`)
 			end
 		end
 		T.expect(problems).toEqual({})
-		-- the entries are ListRow's one line on every device: their tiers and points are in the details
-		T.expect(WorldLayout.BESTIARY.entryRow).toBe(WorldLayout.ROW)
-		T.expect(string.find(bestiary, "Tall = ", 1, true)).toBe(nil)
+		-- a row narrower than one cell gets one cell as wide as the row
+		local one, narrow = WorldLayout.gridCells(60, 112)
+		T.expect({ one, narrow }).toEqual({ 1, 60 - B.scroll })
 	end)
 
 	T.it("quest board: 2 cards under the hunting block (folded on a phone); the tabs and the set's line fit", function()

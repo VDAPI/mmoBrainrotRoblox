@@ -32,6 +32,8 @@
 --   dodge    { n }                                        (FightLogService.End: dodged telegraphed blows)
 --   social   { friends } | { guild = true }               (SocialService list writes, Guild/Runtime joining)
 --   cosmetic { id }                                       (CosmeticService.Grant)
+--   death    { source }                                   (DeathService, every death; owner 2026-12-09: the counter
+--            "deaths" of the statistics book, Logic/StatsBook)
 -- S151c (the bestiary only, Logic/Bestiary):
 --   drop     { monsterId, ids }                           (LootService: the materials of a kill, every credited player;
 --            DungeonService / WorldBossService: the boss bag's item ids)

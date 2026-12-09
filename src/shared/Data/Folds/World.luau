@@ -5,8 +5,6 @@
 return table.freeze({
 	-- the rankings' podium of the first three (RankingsWindow): a phone keeps its rows
 	rankPodium = { pc = true, phone = false },
-	-- the bestiary's regions (AchievementsWindow/BestiaryTab): folded, the header names the chosen region
-	bestiaryRegions = { pc = true, phone = false },
 	-- the hunting contracts' block over the board's tabs (QuestBoard)
 	boardHunt = { pc = true, phone = false },
 	-- the quest journal (QuestJournal): the story so far (up to 70 rows) and the finished side arcs

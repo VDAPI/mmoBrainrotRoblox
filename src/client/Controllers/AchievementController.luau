@@ -13,6 +13,9 @@
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the notices go into
 -- UI/Notify's queue as banners (one banner at a time in the band under the target, a phone's M zone one row); each
 -- waits while a window is open (docs/UI-ZASADY.md §6) and does not drop while it waits.
+-- Owner 2026-12-09: the window is a book of statistics (AchievementsWindow, Logic/StatsBook) and the achievements are
+-- paused (Config.Achievements.paused: the server sends no notice, nothing is tracked, no hint about the star); Open(id)
+-- still opens the bestiary on "best:<id>".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -39,7 +42,6 @@ local AchievementController = {
 }
 
 local scope = Fusion.scoped(Fusion)
-local Registry: any
 local NotificationController: any
 local SfxController: any
 local WindowManager: any
@@ -198,53 +200,19 @@ function AchievementController.Open(id: string?)
 	WindowManager.Open("achievements")
 end
 
-local function errorText(err: string?): string
-	return Text.now(err or "error.internal", { n = Config.Achievements.trackMax })
-end
-
--- S151b: follow / stop following in the HUD tracker (the server checks and writes character.ach.track).
-local function track(id: string, on: boolean)
-	task.spawn(function()
-		local ok, err = Net.Invoke("AchievementTrack", id, on)
-		if not ok then
-			Toast.push(errorText(err), "error")
-		end
-	end)
-end
-
-local function setTitle(titleId: string)
-	task.spawn(function()
-		local ok, err = Net.Invoke("SetTitle", titleId)
-		if ok then
-			Toast.push(Text.now("ach.titleSet"), "success", 3)
-		else
-			Toast.push(Text.now(err or "error.internal"), "error")
-		end
-	end)
-end
-
-local function openWardrobe(cosmeticId: string)
-	local def = Cosmetics.get(cosmeticId)
-	WindowManager.Close("achievements")
-	Registry.Get("PremiumController").OpenWardrobe({ kind = if def then def.kind else nil, try = cosmeticId })
-end
-
 function AchievementController.Init(registry)
-	Registry = registry
 	NotificationController = registry.Get("NotificationController")
 	SfxController = registry.Get("SfxController")
 	WindowManager = registry.Get("WindowManager")
 	WindowManager.Register({
 		id = "achievements",
 		titleKey = "window.achievements.title",
-		size = Vector2.new(820, 600),
+		-- owner 2026-12-09: the statistics book (the tabs on the left, the page, the bestiary's creature on the right)
+		size = Vector2.new(1040, 680),
 		hotkey = Enum.KeyCode.N,
 		build = function(s)
 			return AchievementsWindow(s, {
 				Focus = focus,
-				Track = track,
-				SetTitle = setTitle,
-				OpenWardrobe = openWardrobe,
 				-- S151c: the bestiary's model preview (from the registry: no Deps cycle)
 				BuildLook = registry.Get("MonsterViewController").BuildPreview,
 			})
@@ -262,7 +230,8 @@ function AchievementController.Start()
 			return
 		end
 		MenuAttention.Achievements:set(false)
-		if State.Get({ "account", "settings", "achHint" }) ~= true then
+		-- owner 2026-12-09: nothing is tracked while the achievements are paused, so no hint about the star
+		if not Config.Achievements.paused and State.Get({ "account", "settings", "achHint" }) ~= true then
 			Toast.push(Text.now("ach.hint"), "info", 8)
 			Net.Send("SetSetting", "achHint", true)
 		end

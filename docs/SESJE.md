@@ -16250,3 +16250,25 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `tests/wikimap.spec.luau`, `wiki/scripts/map-relief.mjs`, `wiki/scripts/data.mjs`, `wiki/src/lib/mapsvg.ts`,
   `wiki/src/lib/mapsvg.test.ts`, `wiki/src/lib/mapdata.ts`, `wiki/src/lib/mapdata.types.ts`,
   `wiki/src/islands/WorldMap.svelte`, `wiki/public/img/maps/*`, `docs/WIKI.md`, `docs/PROGRESS.md`.
+
+## 2026-12-09: interfejs jak drewniana tablica, osiągnięcia jako księga statystyk
+
+Zlecenie właściciela (wątek łupu, docx „Poprawki UI”): „UI ogólnie wymaga przebudowy, może trochę kontrastu, chujowo
+poukładane, ucina przyciski”; plan: drewniana tablica jak w dzienniku questów z obrazka, kamienne zakładki u góry i z
+lewej, brązowe tło, biały tekst; ikony w sklepie wychodzą poza ramkę; osiągnięcia na razie bez nagród, jako statystyki
+z 5 zakładkami i bestiariuszem według map.
+- Drewniany wygląd: `Data/UiPalette` (nowe grupy `wood`, `stone`, `parchment`; `paper` = ciemna deska; pary kontrastu),
+  `UI/Theme` (`Theme.Wood`, `Theme.Stone`), nowy `UI/Wood` (słoje, szwy desek, ćwieki, deska, tabliczka tytułu, ✕,
+  kamień), `Components/Window`, `Modal`, `Button`, `Tabs` (równe szerokości, gdy się mieszczą), `SideTabs`, `Section`,
+  `InfoTip`, `UI/ItemText` (rzadkości na desce), `BossReward`, `DungeonWindow`, `LegendReveal`,
+  `WorldMap/CreatureCards`, `SeasonPass`, `Hud/AttackButton`. Testy: `uipalette`, `uifit`.
+- Sklep: `ItemIcon` kotwiczy się w środku, więc obrazek w (0,0) wychodził z karty: `PremiumShop/Cards`,
+  `ItemTooltip`, `MountWindow` podają kotwicę.
+- Księga statystyk: `Config.Achievements.paused`, `AchievementService` (bez przyznawania, powiadomień, premii rodziny,
+  śledzenia), `Logic/Achievements` (`counterValue`, `groupSize`, zdarzenie `death`), `Data/Achievements` (`deaths`),
+  `DeathService` (QuestEvents `death`), `PvpService` (`killsBy` / `deathsBy`), `Types`, nowy `Logic/StatsBook`,
+  `Logic/Bestiary` (`places`, `placeKey`), `Logic/WorldLayout` (`statsBook`, `gridCells`; usunięte `achievements`,
+  `bestiary`), okno `AchievementsWindow` (`init`, `Context`, nowe `Stats`, `BestiaryTab`; usunięte `List`, `Summary`,
+  `Details`), `AchievementController` (1040×680), `Hud/QuestTracker` (bez śledzonych osiągnięć), `Data/Folds/World`
+  (bez `bestiaryRegions`), Locale `stats.*`, `best.killed`, `best.lockedAt`, `best.empty`, `ach.error.paused`. Testy:
+  nowy `statsbook`, `worldlayout` (księga zamiast starego układu).
