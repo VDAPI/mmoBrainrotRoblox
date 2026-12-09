@@ -52,6 +52,9 @@ describe("Face kit (owner 2026-12-08)", function()
 		for _, d in ClassLooks.DETAILS do
 			known[d.id] = true
 		end
+		for _, h in ClassLooks.HAIRS do
+			known[h.id] = true
+		end
 		for name, piece in FaceKitPieces :: { [string]: FaceKitPieces.Piece } do
 			local group = string.match(name, "^(.-)%-[%w_]+$")
 			expect(`{name} {group}`).toBe(`{name} {piece.group}`)
@@ -61,6 +64,21 @@ describe("Face kit (owner 2026-12-08)", function()
 		end
 		for group in FaceKit.TRANSPARENCY do
 			expect(`{group} {groups()[group] ~= nil}`).toBe(`{group} true`)
+		end
+	end)
+
+	it("owner 2026-12-08 night: has every hairstyle but the bare head, in the hair colours", function()
+		local have = groups()
+		for _, h in ClassLooks.HAIRS do
+			local want = h.id ~= "hair_shaved"
+			expect(`{h.id} {(have[h.id] or 0) > 0}`).toBe(`{h.id} {want}`)
+		end
+		local hairRoles = { hair = true, hairdark = true, hairlight = true, leather = true }
+		for name, piece in FaceKitPieces :: { [string]: FaceKitPieces.Piece } do
+			if ClassLooks.hairById[piece.group] then
+				-- a hairstyle follows the head, not a feature of the face; its locks take the hair colour
+				expect(`{name} {piece.anchor} {hairRoles[piece.role] == true}`).toBe(`{name}  true`)
+			end
 		end
 	end)
 

@@ -157,13 +157,28 @@ for _, hair in ClassLooks.HAIRS do
 	hairColorIds[hair.id] = table.freeze(ids)
 end
 
-function CharacterLook.hairColors(hairId: string): { string }
+local allColorIds: { string } = {}
+for _, c in ClassLooks.HAIR_COLORS do
+	table.insert(allColorIds, c.id)
+end
+table.freeze(allColorIds)
+
+-- The colours the Roblox hair of a hairstyle reaches (its texture's tone, above).
+function CharacterLook.textureHairColors(hairId: string): { string }
 	return hairColorIds[hairId] or hairColorIds[ClassLooks.DEFAULT_LOOK.hair]
 end
 
--- The hair colour `colorId` when the hairstyle offers it, else the offered one that looks nearest (HairTint.distance).
-function CharacterLook.fitHairColor(hairId: string, colorId: string): string
-	local offered = CharacterLook.hairColors(hairId)
+-- Owner 2026-12-08 night: the face kit's hairstyles take any colour (Data/BodyLooks.kitHair), so every hairstyle offers
+-- the whole palette; without them the Roblox hairs' limits (textureHairColors).
+function CharacterLook.hairColors(hairId: string): { string }
+	if BodyLooks.kitHair then
+		return allColorIds
+	end
+	return CharacterLook.textureHairColors(hairId)
+end
+
+-- The colour `colorId` when `offered` has it, else the offered one that looks nearest (HairTint.distance).
+function CharacterLook.nearestHairColor(offered: { string }, colorId: string): string
 	if table.find(offered, colorId) then
 		return colorId
 	end
@@ -179,6 +194,11 @@ function CharacterLook.fitHairColor(hairId: string, colorId: string): string
 		end
 	end
 	return best
+end
+
+-- The hair colour `colorId` when the hairstyle offers it, else the offered one that looks nearest.
+function CharacterLook.fitHairColor(hairId: string, colorId: string): string
+	return CharacterLook.nearestHairColor(CharacterLook.hairColors(hairId), colorId)
 end
 
 -- Owner 2026-12-07, the body editor ----------------------------------------------------------------------------

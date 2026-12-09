@@ -946,15 +946,17 @@ local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3): Color3
 	return Color3.fromHex(role.hex or "#808080")
 end
 
--- Wears every piece of the kit whose group is in `groups` on `head`; the placed parts by group.
+-- Wears every piece of the kit whose group is in `groups` on `head` (`hairHex` the hair colour, `faceId` the face whose
+-- features the pieces follow); the placed parts by group.
 local function placeFaceKit(
 	ctx: Ctx,
 	kit: FaceKitModel,
 	head: BasePart,
 	groups: { [string]: boolean },
-	face: CharacterLook.FaceSpec
+	hairHex: string,
+	faceId: string
 ): { [string]: { BasePart } }
-	local hair = Color3.fromHex(face.hair)
+	local hair = Color3.fromHex(hairHex)
 	local skin = head.Color
 	local grow = head.Size / FaceKit.HEAD_SIZE
 	local out: { [string]: { BasePart } } = {}
@@ -976,7 +978,7 @@ local function placeFaceKit(
 			(turn.ZVector * grow).Magnitude
 		)
 		part.Size = item.Size * kit.scale * along
-		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(face.id, piece.anchor), 0)) * grow
+		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(faceId, piece.anchor), 0)) * grow
 		part.Name = `Face_{piece.group}`
 		part.Anchored = false
 		part.CanCollide = false
@@ -1053,7 +1055,7 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 	if brows ~= 0 and not (layout and layout.brows == false) then
 		groups[FaceKit.MASK_BROWS] = true
 	end
-	local placed = placeFaceKit(ctx, kit, head, groups, face)
+	local placed = placeFaceKit(ctx, kit, head, groups, face.hair, face.id)
 	local masks = placed[FaceKit.MASK_FACE]
 	local mask = masks and masks[1]
 	if not mask then
@@ -1098,6 +1100,20 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 		decal.Color3 = Color3.fromHex(face.hair)
 	end
 	return true
+end
+
+-- Owner 2026-12-08 night ("the character's look is better but still not it"): the hairstyles modelled on the block head
+-- in the face kit (tools/faces/hair_kit.py: a group per hairstyle, its pieces in the hair colour, a shade darker under
+-- and lighter on a few locks) instead of the classic Roblox hairs. False when the imported kit has no pieces of the
+-- hairstyle (an older import): the Roblox hair is worn.
+local function kitHair(ctx: Ctx, hairId: string, hairHex: string): boolean
+	local head = ctx.head
+	local kit = faceKit()
+	if not head or not kit then
+		return false
+	end
+	local placed = placeFaceKit(ctx, kit, head, { [hairId] = true }, hairHex, "")
+	return placed[hairId] ~= nil
 end
 
 -- W10: a look part the server loaded into ReplicatedStorage (Data/BodyLooks.PARTS_FOLDER).
@@ -1805,12 +1821,14 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		ctx.color = foot.Color:Lerp(Color3.new(), 0.45)
 		shoes(ctx)
 	end
-	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair)
+	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
+	-- kit's own (owner 2026-12-08 night), else the Roblox hair
 	local hair = if hatted then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
 		local placed = (hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color))
+			or (blocky and kitHair(ctx, hair.id, hair.color))
 			or (ctx.head ~= nil and ctx.head:IsA("MeshPart") and placeHair(ctx, hair.id, hair.color, preview))
 		if draw and not placed then
 			draw(ctx)

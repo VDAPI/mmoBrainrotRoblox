@@ -144,6 +144,12 @@ BodyLooks.hairs = table.freeze({
 	hair_bun = { id = 451220849, light = false, tone = "#E2A6DC" }, -- Lavender Updo (classic messy bun, pink)
 } :: { [string]: Hair })
 
+-- Owner 2026-12-08 night ("the character's look is better but still not it"): on the block head every hairstyle is the
+-- face kit's own (tools/faces/hair_kit.py, Util/AvatarBuild kitHair) and takes any hair colour, so every hairstyle
+-- offers the whole palette (Logic/CharacterLook.hairColors). The Roblox hairs above stay for a place whose face kit has
+-- no hair yet; false = back to their textures' limits.
+BodyLooks.kitHair = true
+
 -- W10: build (Data/ClassLooks.BUILDS id) -> width and depth scale of the body (height and hitbox unchanged, within 5%).
 -- Owner 2026-12-07: Logic/CharacterLook.normalize folds a build into the body notches (`sliders`), the creator sets
 -- the body only.
@@ -237,7 +243,7 @@ BodyLooks.blockFaces = table.freeze({
 	face_young = 78376590377486,
 	face_weary = 115284237231981,
 	face_scarred = 78917813716802,
-	face_bearded = 128942310664933,
+	face_bearded = 113348804467997, -- redrawn without the stubble 2026-12-08 (uploaded 12-09)
 	face_freckled = 92705744727183,
 	face_sharp = 82152652777273,
 } :: { [string]: number })
@@ -251,14 +257,14 @@ BodyLooks.irises = table.freeze({
 	face_young = 81790984978608,
 	face_weary = 140625433342628,
 	face_scarred = 78404899446462,
-	face_bearded = 106410784112499,
+	face_bearded = 116032186974435, -- redrawn 2026-12-08 (uploaded 12-09)
 	face_freckled = 91112808687178,
 	face_sharp = 136499423401705,
 } :: { [string]: number })
 
 -- Owner 2026-12-08 review: the light accents laid over every face on a dark skin (art/face/face_light.png, drawn by
 -- tools/faces/make_faces.py on the same anchors as the faces; Data/FaceKit.lightWeight says how much). 0 = none.
-BodyLooks.faceLight = 0
+BodyLooks.faceLight = 86133227064934 -- uploaded 2026-12-09
 
 -- Owner 2026-12-08: where each block face draws its features, as a vertical shift in studs (head of 1.2, + up) from
 -- the place the face kit was modelled for (tools/faces/face_kit.py: eyes 0.09, mouth -0.16, brows 0.21 over the

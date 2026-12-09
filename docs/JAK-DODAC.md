@@ -452,8 +452,11 @@
 - **Wygląd do kupienia w edytorze** (2026-12-07): opcja kreatora (twarz, skóra, fryzura, broda, ozdoba, malunek) staje
   się płatna przez `paid(wpis, cena, weekly?)` w `Data/ClassLooks` (cena w Smoczych Odłamkach, 150–400); kosmetyk
   `look_<id>` rodzaju `look` robi się sam (`Data/Cosmetics`), potrzebna tylko nazwa `cosmetic.look_<id>` w obu Locale.
-  Nowa twarz: wpis w `FACES`, obraz klasycznej twarzy w `BodyLooks.blockFaces`, `look.face.<id>`; nowa fryzura: wpis w
-  `HAIRS` (`hair(id, styl)`), włosy Roblox w `BodyLooks.hairs` (z `tone`, chyba że tekstura jasna), `look.hair.<id>`.
+  Nowa twarz: wpis w `FACES`, obraz klasycznej twarzy w `BodyLooks.blockFaces`, `look.face.<id>`; nowa fryzura
+  (2026-12-09): funkcja w `tools/faces/hair_kit.py` (czapka `Hair(id, Hairline(...))` + pasma `h.lock(...)`, role
+  hair / hairdark / hairlight, wpis w `STYLES`), podgląd `hair_preview.py --out <dir> [--tall|--close] <id>`, potem
+  eksport zestawu twarzy jak niżej; w grze wpis w `HAIRS` (`hair(id, styl)`) i `look.hair.<id>`. Włosy Roblox w
+  `BodyLooks.hairs` są już tylko zapasem, gdy w zaimportowanym modelu brak fryzury (`BodyLooks.kitHair`).
   Nowa broda / ozdoba (2026-12-08): model w `tools/faces/face_kit.py` (`build_beards` / `build_details`, części
   `<id>-<część>` z rolą koloru i kotwicą), `face_blend.py --out <dir>` (GLB + `face_kit.json`), `gen_pieces.py`
   (`Data/FaceKitPieces`), import GLB w Studio i `sort_imports`; do tego zapasowy rysunek z części w `Data/FaceParts`,
