@@ -44,6 +44,7 @@ local ICE_DEEP = Color3.fromHex("#3F8FD6")
 local MIST = Color3.fromHex("#D8F1FF")
 local STORM_WHITE = Color3.fromHex("#F4F0FF")
 local STORM_VIOLET = Color3.fromHex("#B49BFF")
+local STORM_DEEP = Color3.fromHex("#8C6CFF") -- (Studio round 11: lilac under bloom read white) a deeper violet
 local CLOUD = Color3.fromHex("#2A2A36")
 local ARC_VIOLET = Color3.fromHex("#B07CFF")
 local ARC_BLUE = Color3.fromHex("#6FA8FF")
@@ -616,9 +617,12 @@ local function coreIce(ctx: Ctx, at: Vector3)
 	light(ctx, at, color, size * 3.5, 4, 0.28)
 end
 
+-- (Studio round 11: Chain Lightning "core white/cream, no violet tint at the end") a violet core where the chain strikes
+local CORE_TINT: { [string]: number } = { chainLightning = 0.7 }
+
 local function coreStorm(ctx: Ctx, at: Vector3)
 	local size, s, color = coreSize(ctx), ctx.simple, ctx.color
-	SgKit.core(at, STORM_WHITE, size, 0.14, s)
+	SgKit.core(at, STORM_WHITE:Lerp(STORM_DEEP, CORE_TINT[ctx.skill.id] or 0), size, 0.14, s)
 	crackle(at, color, 18, size * 7, s)
 	light(ctx, at, STORM_VIOLET:Lerp(color, 0.3), size * 4, 6, 0.12)
 	if not ctx.simple then
@@ -2487,7 +2491,7 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 	if not shot then
 		return
 	end
-	local s, color = ctx.simple, ctx.color
+	local s = ctx.simple
 	glowAt(shot.from, STORM_WHITE, 2, 0.12, s)
 	light(ctx, shot.from, STORM_VIOLET, 12, 4, 0.12)
 	local last = shot.from
@@ -2496,41 +2500,67 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 		local u = math.min(1, (i * 0.05) / shot.seconds)
 		local p = path(u)
 		if p then
-			arc(last, p, STORM_WHITE:Lerp(color, 0.25), 0.75, s, 2)
+			arc(last, p, STORM_VIOLET:Lerp(STORM_WHITE, 0.35), 0.75, s, 2)
 			last = p
 		end
 	end)
 	-- (Studio round 10: "the bolt small in flight") a wider crackling streak and a violet glow riding its head
-	SgKit.ribbon(path, shot.seconds, color, {
+	SgKit.ribbon(path, shot.seconds, STORM_VIOLET:Lerp(STORM_WHITE, 0.2), {
 		width = 0.65,
 		life = 0.14,
 		key = "trailStreak",
-		to = STORM_VIOLET,
+		to = STORM_DEEP,
 		emission = 0.9,
-		white = 0.5,
+		white = 0.3,
 		emit = "spark",
 		rate = 60,
 		emitOpts = { speed = { 3, 9 }, life = { 0.06, 0.16 }, size = { 0.3, 0 }, parallel = true },
 		simple = s,
 	})
 	local head: Vector3? = shot.from
+	local headU = 0
 	SgKit.over(shot.seconds, function(u: number): boolean?
+		headU = u
 		head = path(u)
 		return true
 	end)
+	-- (Studio round 11: "in flight a bright white-lilac glow ball, no streak readable from the side; the head glow reads
+	-- white, not violet") a violet bolt stretched behind the head (a beam: a whole line at any frame rate, where a 0.2 s
+	-- trail was two or three points) in a violet glow, and a deeper, dimmer glow on the head
+	local function streak(): (Vector3?, Vector3?)
+		return path(math.max(0, headU - 0.35)), path(math.max(headU, 0.12))
+	end
+	SgKit.beam(shot.from, shot.from, "trailSoft", STORM_DEEP:Lerp(STORM_WHITE, 0.3), {
+		width = 0.42,
+		seconds = shot.seconds + 0.08,
+		hold = 0.75,
+		brightness = 2.2,
+		core = true,
+		follow = streak,
+	})
+	if not s then
+		SgKit.beam(shot.from, shot.from, "glow", STORM_DEEP, {
+			width = 1.8,
+			seconds = shot.seconds + 0.08,
+			hold = 0.75,
+			alpha = 0.3,
+			follow = streak,
+		})
+	end
 	SgKit.stream(
 		function(): CFrame?
 			return if head then CFrame.new(head) else nil
 		end,
 		"glow",
-		STORM_VIOLET:Lerp(STORM_WHITE, 0.35),
+		STORM_DEEP,
 		30,
 		shot.seconds,
 		{
 			speed = { 0, 0 },
 			life = { 0.06, 0.1 },
-			size = { 1.4, 2 },
-			alpha = { 0.3, 0.7 },
+			size = { 1.1, 1.6 },
+			alpha = { 0.4, 0.8 },
+			emission = 0.8,
 			locked = true,
 			simple = s,
 		}
@@ -2609,21 +2639,26 @@ pieces.sgmChainLink = function(ctx: Ctx)
 	-- (Studio review 2026-12-09: "thin, pale, barely seen on a light floor": one thick bolt with a violet halo, a
 	-- bigger glow and crackling sparks on the struck body; round 3: "no bolt at the hit": it strikes on the hit's frame
 	-- and strikes again on a new path a moment later, under one halo that lasts both)
-	SgKit.bolt(from, to, color:Lerp(STORM_VIOLET, 0.55), {
+	-- (Studio round 11: "core white/cream, no violet tint at the end": the element's yellow halfway to lilac, lightened
+	-- to white again for the core, read cream) a violet bolt, its core white only at the caster's end
+	SgKit.bolt(from, to, STORM_DEEP:Lerp(color, 0.12), {
 		width = 1.5,
 		pieces = 3,
 		flickers = 2,
 		forks = 1,
 		seconds = 0.3,
 		halo = 2.4,
+		white = 0.35,
+		whiteEnd = 0.05,
+		brightness = 2.4,
 		jag = math.min(2.5, (to - from).Magnitude * 0.22), -- (round 6: "nearly straight")
 		-- (Studio round 10: "a huge white bloom ball at the target swallows the bolt": the bolt's own end glow is
 		-- 3-5x its width, 4.5-7.5 studs here) no end glow; a small violet glow and the crackle on the struck body
 		glow = false,
 		simple = s,
 	})
-	glowAt(to, STORM_VIOLET:Lerp(color, 0.2), 2.2, 0.2, s)
-	crackle(to, color:Lerp(STORM_WHITE, 0.3), 16, 18, s)
+	glowAt(to, STORM_DEEP, 2.2, 0.2, s)
+	crackle(to, STORM_VIOLET, 16, 18, s)
 end
 
 -- Static Shock: the charged right hand at the hip and arcs round the thrust palm, quick zaps palm to target and small

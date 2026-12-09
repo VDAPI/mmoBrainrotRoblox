@@ -6371,3 +6371,10 @@
 - HUD zostaje w żelazie (właściciel 2026-12-09, odpowiedź na pytanie po przebudowie okien): paski, minimapa i przyciski
   na ekranie zostają ciemne i półprzezroczyste, bo leżą na świecie gry; drewniana tablica (`UI/Wood`) jest tylko dla okien
   i okienek z pytaniem.
+- Szybkie łuki z wiązek (2026-12-09, jedenasta runda w Studio: Wir Ostrzy rysował kwadrat przy 15 kl./s): smuga
+  (`Trail`) dodaje jeden punkt na klatkę, więc szybki obrót to wielokąt. Szybkie łuki i spirale (`RibbonOpts.beams`)
+  rysują wiązki wygięte jak łuk okręgu (do pół obrotu na wiązkę), każdy punkt gaśnie jak punkt smugi; Wir obraca się
+  z ciałem (przeciwnie do wskazówek zegara z góry, obrót na falę, od przodu).
+- Kolory przy bloomie (2026-12-09, jedenasta runda): jasne pastele (`#FFE7A0`, liliowy) przy `Brightness` 1,5–3
+  i `LightEmission` 1 wychodzą na biało; Młot Niebios ma głęboki złoty (255, 190, 70) przy jasności ≤ 1,4, Łańcuch
+  i lot Pioruna głęboki fiolet (`STORM_DEEP`), biały tylko przy dłoni rzucającego.

@@ -483,6 +483,11 @@ export type RibbonOpts = {
 	-- its head is lightened toward white (default 0.45)
 	emission: number?,
 	white: number?,
+	-- 2026-12-09 (Studio round 11: a trail adds one point a frame, so Blade Whirl's sweep, a full turn in 0.28 s, drew a
+	-- square at 15 fps and an octagon at 30) a fast curve drawn by this many beams along the path instead of trails,
+	-- each bent like an arc of a circle (keep each under half a turn), smooth at any frame rate; `ease` is not used
+	beams: number?,
+	coreOnly: boolean?, -- only the crisp core (no halo)
 }
 
 -- (Studio review 2026-12-09, round 4: trailStreak is a few hairlines on a clear image, so a streak of it narrower than
@@ -560,6 +565,72 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts, lite: boolean)
 	return list
 end
 
+-- A ribbon drawn by beams (RibbonOpts.beams): the crisp core and, unless lite, a translucent body as wide as the
+-- ribbon (the trails' soft halo has no beam texture: a beam lays trailSoft along its length, bright at one end only),
+-- each in `beams` pieces of the path growing one after another; every point fades like a trail's point.
+local RIBBON_BODY_ALPHA = 0.5
+local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color: Color3, o: RibbonOpts, lite: boolean)
+	local n = math.max(1, math.floor(o.beams or 1))
+	local width = o.width or 0.6
+	local life = o.life or 0.35
+	local each = seconds / n
+	local layers = {
+		{
+			width = math.clamp(width * RIBBON_CORE, RIBBON_CORE_MIN, RIBBON_CORE_MAX),
+			alpha = 0.05,
+			white = o.white or 0.45,
+			taper = 0.15,
+		},
+	}
+	if not lite then
+		table.insert(layers, { width = width, alpha = RIBBON_BODY_ALPHA, white = (o.white or 0.45) * 0.5, taper = 0.4 })
+	end
+	for _, layer in layers do
+		for i = 0, n - 1 do
+			local piece: BeamOpts = {
+				width = layer.width,
+				seconds = each + life,
+				alpha = layer.alpha,
+				core = true,
+				emission = o.emission,
+				path = { fn = path, u0 = i / n, u1 = (i + 1) / n, grow = each },
+				trail = life,
+				to = o.to,
+				white = layer.white,
+				taper = layer.taper,
+			}
+			-- (core: the key only names a texture for the skills window, which draws a trail instead)
+			if i == 0 then
+				SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, piece)
+			else
+				Clock.after(each * i, function()
+					SgKit.beam(Vector3.zero, Vector3.zero, "trailSoft", color, piece)
+				end)
+			end
+		end
+	end
+	local started = Clock.now()
+	local function headAt(): Vector3?
+		local u = if seconds > 0 then math.clamp((Clock.now() - started) / seconds, 0, 1) else 1
+		return path(u)
+	end
+	if o.emit then
+		SgKit.stream(function(): CFrame?
+			local p = headAt()
+			return if p then CFrame.new(p) else nil
+		end, o.emit, color, o.rate or 30, seconds + 0.05, o.emitOpts)
+	end
+	local onEnd = o.onEnd
+	if onEnd then
+		Clock.after(seconds, function()
+			local p = path(1)
+			if p then
+				onEnd(p)
+			end
+		end)
+	end
+end
+
 -- A glowing ribbon drawn along `path(u)` (u 0..1) over `seconds` by an invisible carrier.
 function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Color3, opts: RibbonOpts?)
 	local o: RibbonOpts = opts or {}
@@ -568,6 +639,10 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		return
 	end
 	local inPreview = preview()
+	if o.beams and not inPreview then
+		beamRibbon(path, seconds, color, o, o.coreOnly == true or (o.simple == true and SgKit.low()))
+		return
+	end
 	-- (2026-12-09: in the preview a stream of glow sprites draws the trail behind an invisible carrier)
 	local sprites = inPreview and ViewportFx.ready()
 	local carrier = if inPreview and not sprites
@@ -576,7 +651,9 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 	carrier.CFrame = CFrame.new(start)
 	-- (2026-12-09, Studio round 9: on low graphics a simple ribbon drew no trail at all, so every spiral, sweep and
 	-- streak of the skills vanished there, and the review account plays on low) low keeps the crisp core alone
-	local trails = if inPreview then nil else trailOn(carrier, color, o, o.simple == true and SgKit.low())
+	local trails = if inPreview
+		then nil
+		else trailOn(carrier, color, o, o.coreOnly == true or (o.simple == true and SgKit.low()))
 	local stopEmit: (() -> ())? = nil
 	local stopGlow: (() -> ())? = nil
 	local last = start
@@ -666,7 +743,41 @@ export type BeamOpts = {
 	-- 2026-12-09 (Studio review, rounds 4-5): a crisp untextured band of light (lightning cores, a sword of light), the
 	-- key is then ignored in the world; in the skills window a soft sprite (trailSoft's bright head)
 	core: boolean?,
+	-- 2026-12-09 (Studio round 11): the beam is a piece of a path (a ribbon drawn by beams, SgKit.ribbon `beams`), its
+	-- ends and bend set every frame; with `trail` every point of it fades like a trail's point, `trail` seconds after the
+	-- head passed it, from the head's colour (lightened toward white by `white`) to `to`, narrowing to `taper` of the width
+	path: PathSpec?,
+	trail: number?,
+	to: Color3?,
+	white: number?,
+	taper: number?,
 }
+
+-- A piece of a path: path(u) from u0 to u1, its far end growing from u0 to u1 over `grow` seconds (0: whole at once).
+export type PathSpec = {
+	fn: (u: number) -> Vector3?,
+	u0: number,
+	u1: number,
+	grow: number,
+}
+
+-- A frame whose X axis (an attachment's Axis, along which a beam bends) is `axis`.
+local function axisFrame(at: Vector3, axis: Vector3): CFrame
+	local ref = if math.abs(axis.Y) < 0.95 then Vector3.yAxis else Vector3.xAxis
+	local up = (ref - axis * ref:Dot(axis)).Unit
+	return CFrame.fromMatrix(at, axis, up)
+end
+
+-- The bend of a beam from p0 to p1 leaving along t0 and arriving along t1 (unit vectors): the handles of a cubic
+-- through an arc of a circle with that turn (4/3 tan(turn/4) of the radius), so a circle is exact and any smooth path
+-- close; a straight piece gets a third of its length.
+local function arcHandle(chord: number, t0: Vector3, t1: Vector3): number
+	local turn = math.acos(math.clamp(t0:Dot(t1), -1, 1))
+	if turn < 1e-3 then
+		return chord / 3
+	end
+	return 4 / 3 * math.tan(turn / 4) * chord / (2 * math.sin(turn / 2))
+end
 
 -- (Studio review 2026-12-09, rounds 4-5) beamLightning and trailStreak are a few hairlines on a mostly clear image: on
 -- a beam narrower than 1.2 studs (THIN) they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
@@ -684,7 +795,14 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local o: BeamOpts = opts or {}
 	local thin = THIN[key]
 	local core = o.core == true or (thin ~= nil and math.max(o.width or 1, o.width1 or 0) < thin)
-	if o.follow then
+	local path = o.path
+	if path then
+		local p, q = path.fn(path.u0), path.fn(path.u1)
+		if not p or not q then
+			return nil
+		end
+		a, b = p, q
+	elseif o.follow then
 		-- 2026-12-09: a moving beam starts where its ends are now; callers may pass placeholder ends (a == b), which
 		-- used to return before the first frame (Judgement's crossguard, the whole Hammer of Light never showed).
 		local p, q = o.follow()
@@ -692,7 +810,7 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			a, b = p, q
 		end
 	end
-	local length = (b - a).Magnitude
+	local length = if path then math.max((b - a).Magnitude, 0.1) else (b - a).Magnitude
 	if length < 0.05 then
 		return nil
 	end
@@ -753,7 +871,78 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 		a0.CFrame = CFrame.new()
 		a1.CFrame = CFrame.new(0, 0, -d)
 	end
-	place(a, b)
+	-- a piece of a path: both ends on it, the attachments' axes along its direction there, bent like an arc of a circle
+	-- (arcHandle), so a ring stays round at any frame rate; it grows from u0 over `grow` seconds. False once the path
+	-- is gone; `folded` while the piece is too short to place (it is hidden then).
+	local folded = false
+	local function placePath(spec: PathSpec, t: number): boolean
+		local g = if spec.grow > 0 then math.clamp(t / spec.grow, 0, 1) else 1
+		local du = (spec.u1 - spec.u0) * math.max(g, 0.02)
+		local u1 = spec.u0 + du
+		local p0, p1 = spec.fn(spec.u0), spec.fn(u1)
+		if not p0 or not p1 then
+			return false
+		end
+		local eps = du * 0.002
+		local q0, q1 = spec.fn(spec.u0 + eps), spec.fn(u1 - eps)
+		local chord = p1 - p0
+		local c = chord.Magnitude
+		local d0 = if q0 then q0 - p0 else chord
+		local d1 = if q1 then p1 - q1 else chord
+		if d0.Magnitude < 1e-6 then
+			d0 = chord
+		end
+		if d1.Magnitude < 1e-6 then
+			d1 = chord
+		end
+		folded = c < 1e-3 or d0.Magnitude < 1e-6 or d1.Magnitude < 1e-6
+		if folded then
+			return true
+		end
+		local t0, t1 = d0.Unit, d1.Unit
+		local handle = arcHandle(c, t0, t1)
+		holder.CFrame = CFrame.new(p0)
+		a0.CFrame = axisFrame(Vector3.zero, t0)
+		a1.CFrame = axisFrame(chord, t1)
+		beam.CurveSize0 = handle
+		beam.CurveSize1 = handle
+		return true
+	end
+	-- a trail's look at any frame rate: the point x (0..1) along the drawn piece was drawn x * min(t, grow) seconds after
+	-- it started, so it is t minus that old; it fades over `trail` seconds, turns `to` and narrows to `taper`
+	local TRAIL_KEYS = 6
+	local head = color:Lerp(SgKit.WHITE, o.white or 0)
+	local tail = o.to or color
+	local taper = o.taper or 1
+	local function trailLook(spec: PathSpec, t: number, life: number, alpha0: number)
+		local drawn = math.min(t, spec.grow)
+		local tk = table.create(TRAIL_KEYS + 1)
+		local ck = table.create(TRAIL_KEYS + 1)
+		for i = 0, TRAIL_KEYS do
+			local x = i / TRAIL_KEYS
+			local f = math.clamp((t - x * drawn) / life, 0, 1)
+			tk[i + 1] = kp(x, alpha0 + (1 - alpha0) * f ^ 1.4)
+			ck[i + 1] = ColorSequenceKeypoint.new(x, head:Lerp(tail, f))
+		end
+		beam.Transparency = NumberSequence.new(tk)
+		beam.Color = ColorSequence.new(ck)
+		if taper < 1 then
+			local w = o.width or 1
+			local f0 = math.clamp(t / life, 0, 1)
+			local f1 = math.clamp((t - drawn) / life, 0, 1)
+			beam.Width0 = w * (1 - (1 - taper) * f0)
+			beam.Width1 = w * (1 - (1 - taper) * f1)
+		end
+	end
+	if path then
+		beam.Segments = math.max(beam.Segments, 16)
+		placePath(path, 0)
+		if o.trail and not folded then
+			trailLook(path, 0, o.trail, o.alpha or 0)
+		end
+	else
+		place(a, b)
+	end
 	local seconds = o.seconds or 0.4
 	local alpha = o.alpha or 0
 	local hold = seconds * (o.hold or 0.3)
@@ -761,7 +950,12 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	local follow = o.follow
 	animate(function(now: number): boolean
 		local t = now - started
-		if follow then
+		if path then
+			if not placePath(path, t) then
+				Pool.releaseHolder(holder)
+				return true
+			end
+		elseif follow then
 			local p, q = follow()
 			if not p or not q then
 				Pool.releaseHolder(holder)
@@ -773,7 +967,11 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 			Pool.releaseHolder(holder)
 			return true
 		end
-		if o.alphaSeq then
+		if folded then
+			beam.Transparency = NumberSequence.new(1)
+		elseif path and o.trail then
+			trailLook(path, t, o.trail, alpha)
+		elseif o.alphaSeq then
 			beam.Transparency = o.alphaSeq
 		else
 			local fade = if t <= hold then 0 else (t - hold) / math.max(0.01, seconds - hold)
@@ -819,6 +1017,11 @@ export type BoltOpts = {
 	flickers: number?,
 	glow: boolean?, -- sparks and a glow at both ends (default true)
 	halo: number?, -- 2026-12-09: a soft glow of the colour itself under the whole bolt (this many times its width)
+	-- 2026-12-09 (Studio round 11: Chain Lightning "core white/cream, no violet at the end"): how far the strike's core is
+	-- lightened toward white at its start and at its end (default 0.4 both), and its brightness (default 3)
+	white: number?,
+	whiteEnd: number?,
+	brightness: number?,
 }
 
 local FLICKER_GAP = 0.07 -- seconds between the strikes of a bolt
@@ -841,7 +1044,9 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	local flickers = if o.simple then 1 else o.flickers or 2
 	-- (round 6: Chain Lightning "nearly straight, not jagged, violet barely visible, reads white") a core less white,
 	-- the path more jagged, the segments straighter (strongly curved short segments read as crescents), the halo denser
-	local white = color:Lerp(SgKit.WHITE, 0.4)
+	local w0 = o.white or 0.4
+	local w1 = o.whiteEnd or w0
+	local white = color:Lerp(SgKit.WHITE, w0)
 	-- (Studio review 2026-12-09, round 3: "no bolt at the moment of the hit": the first strike is drawn on the frame
 	-- of the call, not a frame later; the halo is ONE soft straight glow under the whole bolt for all its strikes,
 	-- not a wide beam under every segment; forks only with the first strike. Round 4: the beamLightning texture is a
@@ -859,11 +1064,12 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	local function strike(f: number)
 		local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.18))
 		for i = 1, #points - 1 do
-			SgKit.beam(points[i], points[i + 1], "trailSoft", white, {
+			local share = (i - 1) / math.max(1, #points - 2)
+			SgKit.beam(points[i], points[i + 1], "trailSoft", color:Lerp(SgKit.WHITE, w0 + (w1 - w0) * share), {
 				width = math.max(CORE_MIN, width * CORE),
 				seconds = seconds,
 				hold = 0.2,
-				brightness = 3,
+				brightness = o.brightness or 3,
 				core = true,
 				curve0 = rng:NextNumber(-0.3, 0.3),
 				curve1 = rng:NextNumber(-0.3, 0.3),
@@ -882,7 +1088,7 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 						)
 						* length
 						* rng:NextNumber(0.15, 0.3)
-				SgKit.beam(from, to, "trailSoft", color:Lerp(SgKit.WHITE, 0.3), {
+				SgKit.beam(from, to, "trailSoft", color:Lerp(SgKit.WHITE, (w0 + w1) * 0.375), {
 					width = math.max(CORE_MIN * 0.7, width * CORE * 0.6),
 					seconds = seconds * 0.8,
 					hold = 0.1,

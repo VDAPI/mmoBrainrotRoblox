@@ -29,9 +29,9 @@ local list: { [string]: Spec } = {
 	sgwChargeImpact = spec("core", "impact", c(4, 0, 1, 0)), -- (after coreDelay) an impact star, core and light, sparks forward
 	sgwChargeDust = spec("trail", "impact", c(2, 0, 0, 1)), -- (after coreDelay) dust thrown forward, stone chips, a dust ring on the ground
 	-- BladeWhirl
-	sgwBladeWhirlCast = spec("body", "cast", c(1, 0, 0, 0)), -- two steel streaks winding in round the body, dust lifting at the feet
+	sgwBladeWhirlCast = spec("body", "cast", c(1, 8, 0, 0)), -- two steel streaks winding in round the body, dust lifting at the feet
 	sgwBladeWhirlCore = spec("core", "impact", c(3, 0, 1, 0)), -- a shell of steel glints round the body, a core, a light (first wave)
-	sgwBladeWhirlTornado = spec("body", "impact", c(1, 0, 0, 2)), -- two full sweeps throwing sparks, a whirling disc of blue steel at the blades' height, wind spiralling up, a ground swirl (every wave)
+	sgwBladeWhirlTornado = spec("body", "impact", c(1, 8, 0, 2)), -- a ring of steel drawn by arcs of beams (body and core, round at any frame rate) throwing sparks, a thinner ring half a turn behind, a whirling disc of blue steel at the blades' height, wind winding up, a ground swirl (every wave)
 	sgwBladeWhirlDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust thrown outward in a ring, sparks skidding out (every wave)
 	-- Taunt
 	sgwTauntCast = spec("body", "cast", c(2, 0, 0, 0)), -- red sparks converging on the chest over a pulsing red glow
@@ -67,7 +67,7 @@ local list: { [string]: Spec } = {
 	-- Cleave
 	sgwCleaveCast = spec("body", "cast", c(2, 0, 0, 0)), -- steel streaks streaming off the drawn blade, dust at the feet
 	sgwCleaveCore = spec("core", "impact", c(3, 0, 1, 0)), -- a steel impact star in the cone, a light
-	sgwCleaveFan = spec("body", "impact", c(1, 0, 0, 0)), -- a fan of steel streaks across the cone, a crescent of sparks on its rim
+	sgwCleaveFan = spec("body", "impact", c(1, 2, 0, 0)), -- a fan of steel streaks across the cone, a crescent of sparks on its rim
 	sgwCleaveDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust kicked across the cone, dark stone chips
 	-- Rend
 	sgwRendCast = spec("body", "cast", c(2, 0, 0, 0)), -- crimson glow and dark sparks creeping off the blade
@@ -81,7 +81,7 @@ local list: { [string]: Spec } = {
 	sgwTitansWrathEmbers = spec("trail", "impact", c(2, 0, 0, 0)), -- golden embers rising over the area, stone chips (first wave)
 	-- Carnage
 	sgwCarnageCast = spec("body", "cast", c(1, 0, 0, 1)), -- a dark-red swirl waking under the feet, dark smoke curling
-	sgwCarnageVortex = spec("body", "impact", c(1, 0, 0, 1)), -- a dark-red vortex inhaling: ribbons spiralling into the chest, dark sparks drawn in, a swirl closing
+	sgwCarnageVortex = spec("body", "impact", c(1, 8, 0, 1)), -- a dark-red vortex inhaling: ribbons spiralling into the chest, dark sparks drawn in, a swirl closing
 	sgwCarnageCore = spec("core", "impact", c(3, 0, 1, 0)), -- (as the vortex closes) a dark crimson star over a core, a light
 	sgwCarnageHaze = spec("trail", "impact", c(2, 0, 0, 0)), -- a dark-red haze round the body, dark sparks rising
 	-- BattleCry
@@ -108,7 +108,7 @@ local list: { [string]: Spec } = {
 	-- ShieldSweep
 	sgwShieldSweepCast = spec("body", "cast", c(2, 0, 0, 0)), -- gold glow and stars streaming off the shield
 	sgwShieldSweepCore = spec("core", "impact", c(3, 0, 1, 0)), -- a golden impact star in the cone, a light
-	sgwShieldSweepArc = spec("body", "impact", c(2, 0, 0, 0)), -- three stacked golden arcs sweeping across the cone, stars shed, sparks at its end
+	sgwShieldSweepArc = spec("body", "impact", c(2, 6, 0, 0)), -- three stacked golden arcs sweeping across the cone, stars shed, sparks at its end
 	sgwShieldSweepDust = spec("trail", "impact", c(2, 0, 0, 0)), -- dust pushed over the cone, golden motes hanging on the arc
 	-- ShieldBash
 	sgwShieldBashCast = spec("body", "cast", c(2, 0, 0, 0)), -- gold converging on the braced shield, dust at the feet
@@ -118,7 +118,7 @@ local list: { [string]: Spec } = {
 	-- Vindicate
 	sgwVindicateCast = spec("body", "cast", c(1, 0, 0, 1)), -- golden stars rising off the blade, a rune under the feet
 	sgwVindicateCore = spec("core", "impact", c(3, 0, 1, 0)), -- a golden star, a light
-	sgwVindicateColumn = spec("body", "impact", c(1, 1, 0, 1)), -- a column of light falling on the target, a crescent of golden sparks along the swing, a ring
+	sgwVindicateColumn = spec("body", "impact", c(1, 3, 0, 1)), -- a column of light falling on the target, a crescent of golden sparks along the swing, a ring
 	sgwVindicateMotes = spec("trail", "impact", c(1, 0, 0, 1)), -- golden motes rising from the ground, a small rune fading
 	-- BrutalStrike
 	sgwBrutalStrikeCast = spec("body", "cast", c(1, 0, 0, 0)), -- dark crimson ribbons coiling round the weapon's tip, dark sparks

@@ -491,6 +491,7 @@ pieces.sgwBladeWhirlCast = function(ctx: Ctx)
 	-- (round 6: the whirl read white over the body) blue steel, not near-white; (round 10: "the spin trail thin and
 	-- pale, barely visible on the floor") wider, with a body of colour (less added light) that reads on a light floor
 	local steel = STEEL_DEEP:Lerp(STEEL, 0.4)
+	-- (round 11: a trail turning this fast is a polygon at a low frame rate) drawn by beams, two arcs a streak
 	for k = 0, 1 do
 		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, 0.9, k * math.pi), ctx.seconds + 0.05, steel, {
 			width = 0.7,
@@ -500,6 +501,7 @@ pieces.sgwBladeWhirlCast = function(ctx: Ctx)
 			emission = 0.5,
 			white = 0.2,
 			simple = ctx.simple,
+			beams = 2,
 		})
 	end
 	stream(ctx, partOf(ctx, "feet"), "dust", DUST, 50, ctx.seconds, {
@@ -534,9 +536,14 @@ pieces.sgwBladeWhirlCore = function(ctx: Ctx)
 	light(ctx, chest, STEEL_DEEP:Lerp(STEEL, 0.5), 12, 1.6, 0.2)
 end
 
--- Studio sweep 2026-12-09 ("the arc is weak and small"): every wave the blades sweep a full ring of steel round the
--- body at their own reach and height (two sweeps, half a turn apart), the whirl's wind winds up round the body in
--- spirals over a spinning swirl on the ground, and sparks fly off the blades' edge.
+-- Studio sweep 2026-12-09 ("the arc is weak and small"): every wave the blade sweeps a full ring of steel round the
+-- body at its reach (a second, thinner ring half a turn behind it), the whirl's wind winds up round the body over a
+-- spinning swirl on the ground, and sparks fly off the blade's edge.
+-- (Studio round 11, 2026-12-09: "draws a SQUARE": the sweeps were trails, which add one point a frame, and at 15 fps the
+-- sweep turned a quarter turn a frame) the rings are drawn by beams bent like arcs of a circle (SgKit.ribbon `beams`),
+-- round at any frame rate. They turn with the body: counterclockwise seen from above, one turn a wave
+-- (Data/SkillMotions whirl, WHIRL_STEP), starting at the front, where the blade passes at every wave.
+local WHIRL_TURN = 0.2
 pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	local at = ctx.at or SgKit.point(ctx.caster, "chest")
 	if not at then
@@ -548,37 +555,48 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	local centre = function(): Vector3?
 		return SgKit.point(caster, "chest") or fallback
 	end
-	local start = ctx.wave * 1.3
 	local reach = math.clamp(r * 0.8, 3.2, 7)
+	local look = SgKit.facing(caster)
+	local front = math.atan2(look.Z, look.X)
 	-- (Studio review 2026-12-09, round 3: "the disc is weak and whitish, not steel": a darker blue steel with a body of
-	-- colour (lower light emission), a bright edge only at the sweep's head, sparks thrown off the blade's tip)
+	-- colour (lower light emission), a bright edge at the sweep's head, sparks thrown off the blade's tip)
 	local edge = STEEL_DEEP:Lerp(ctx.color, 0.15)
-	for k = 0, 1 do
-		local h = if k == 0 then -0.6 else 0.25
+	SgKit.ribbon(SgKit.helix(centre, reach, reach, -0.6, -0.6, -1, front), WHIRL_TURN, edge, {
+		width = 2.2,
+		life = 0.3,
+		key = "trailStreak",
+		to = ctx.color,
+		emission = 0.5,
+		white = 0.6,
+		simple = ctx.simple,
+		beams = 2,
+		emit = "spark",
+		rate = 70,
+		emitOpts = {
+			colorSeq = ColorSequence.new(SPARK:Lerp(WHITE, 0.5), SPARK),
+			speed = { 6, 14 },
+			spread = 40,
+			life = { 0.12, 0.25 },
+			size = { 0.3, 0 },
+			parallel = true,
+			drag = 3,
+			simple = ctx.simple,
+		},
+	})
+	if not ctx.simple then
 		SgKit.ribbon(
-			SgKit.helix(centre, reach * (0.8 + 0.2 * k), reach, h, h + 0.25, 1.05, start + k * math.pi),
-			0.28,
-			if k == 0 then edge else STEEL,
+			SgKit.helix(centre, reach * 1.08, reach * 1.08, 0.25, 0.25, -1, front + math.pi),
+			WHIRL_TURN,
+			STEEL,
 			{
-				width = if k == 0 then 2.2 else 1.2,
-				life = 0.45,
+				width = 1.2,
+				life = 0.22,
 				key = "trailStreak",
 				to = ctx.color,
-				emission = if k == 0 then 0.5 else 0.8,
-				white = if k == 0 then 0.6 else 0.3,
-				emit = if k == 0 then "spark" else nil,
-				rate = 70,
-				emitOpts = {
-					colorSeq = ColorSequence.new(SPARK:Lerp(WHITE, 0.5), SPARK),
-					speed = { 6, 14 },
-					spread = 40,
-					life = { 0.12, 0.25 },
-					size = { 0.3, 0 },
-					parallel = true,
-					drag = 3,
-					simple = ctx.simple,
-				},
-				simple = ctx.simple,
+				emission = 0.8,
+				white = 0.3,
+				beams = 2,
+				coreOnly = true,
 			}
 		)
 	end
@@ -602,17 +620,10 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 		})
 	end
 	if not ctx.simple then
-		for k = 0, 2 do
+		-- the whirl's wind winding up round the body with it (half a turn each)
+		for k = 0, 1 do
 			SgKit.ribbon(
-				SgKit.helix(
-					centre,
-					r * 0.3,
-					r * 0.55,
-					-1.8 + 0.4 * k,
-					1.2 + 0.5 * k,
-					1.1,
-					start + 0.5 + k * math.pi * 2 / 3
-				),
+				SgKit.helix(centre, r * 0.3, r * 0.55, -1.8 + 0.6 * k, 1.2 + 0.6 * k, -0.45, front + 0.5 + k * math.pi),
 				0.3,
 				STEEL_DEEP:Lerp(STEEL, 0.35),
 				{
@@ -622,6 +633,8 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 					to = ctx.color,
 					emission = 0.5,
 					white = 0.2,
+					beams = 1,
+					coreOnly = true,
 				}
 			)
 		end
@@ -1262,12 +1275,14 @@ pieces.sgwCleaveFan = function(ctx: Ctx)
 			)
 		end)
 	end
+	-- (round 11: a 0.14 s trail is two or three points at a low frame rate) the swing is drawn by a beam bent like an arc
 	SgKit.ribbon(swing(frame, r * 0.85, half, -half, 0), 0.14, HOT, {
 		width = 0.8,
 		life = 0.22,
 		key = "trailStreak",
 		to = SPARK,
 		simple = ctx.simple,
+		beams = math.ceil(angle / 150),
 		emit = "spark",
 		rate = 320,
 		emitOpts = {
@@ -1491,14 +1506,18 @@ pieces.sgwCarnageVortex = function(ctx: Ctx)
 	local centre = function(): Vector3?
 		return SgKit.point(caster, "chest") or fallback
 	end
+	-- (round 11: a 6-stud spiral turning this fast was a polygon at a low frame rate) four crisp spirals drawn by beams,
+	-- two arcs each (just under a turn)
 	for k = 0, 3 do
-		SgKit.ribbon(SgKit.helix(centre, 6, 0.4, -1.8, 0.2, -1.25, k * math.pi / 2), 0.4, CRIMSON, {
+		SgKit.ribbon(SgKit.helix(centre, 6, 0.4, -1.8, 0.2, -0.9, k * math.pi / 2), 0.4, CRIMSON, {
 			width = 0.7,
 			life = 0.25,
 			key = "trailSoft",
 			to = DARK_CRIMSON,
 			ease = Enum.EasingStyle.Quad,
 			simple = ctx.simple,
+			beams = 2,
+			coreOnly = true,
 		})
 	end
 	local life = 0.4
@@ -1882,6 +1901,7 @@ pieces.sgwShieldSweepArc = function(ctx: Ctx)
 			key = "trailSoft",
 			to = GOLD_PALE,
 			simple = ctx.simple,
+			beams = math.ceil(angle / 150),
 			emit = if i == 2 then "star" else nil,
 			rate = 300,
 			emitOpts = {
@@ -2051,6 +2071,7 @@ pieces.sgwVindicateColumn = function(ctx: Ctx)
 		key = "trailStreak",
 		to = GOLD,
 		simple = ctx.simple,
+		beams = 1,
 		emit = "spark",
 		rate = 300,
 		emitOpts = {

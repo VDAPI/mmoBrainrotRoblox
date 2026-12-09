@@ -26,6 +26,9 @@ local PALE = Color3.fromHex("#FFF4D6")
 local GREEN = Color3.fromHex("#7CF29A")
 local LEAF = Color3.fromHex("#9BE36A")
 local AMBER = Color3.fromHex("#FFAA3C")
+-- (Studio round 11: the Hammer of Heaven's head "still not gold in the middle": the holy colour #FFE7A0 a third of the way
+-- to GOLD is a pale cream, and a 4-stud glow of it at Brightness 1.5 clipped to blue-white under bloom) a deep gold
+local DEEP_GOLD = Color3.fromRGB(255, 190, 70)
 local EMBER = Color3.fromHex("#FF9A3C")
 local SHADOW = Color3.fromHex("#3B3150")
 local UP = Vector3.yAxis
@@ -1654,12 +1657,15 @@ pieces.sgcHammer = function(ctx: Ctx)
 	-- the haft, up from the head's middle
 	-- (round 6: "reads clearly as a hammer, but as flat white solid bars, no glow or depth") gold bars, not white: a
 	-- deeper gold band behind the head's bar, a cloud of soft gold glow round the head
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.2), {
+	-- (round 11) every bar of the hammer is a deep gold at a brightness that keeps its colour under bloom
+	local bar = DEEP_GOLD:Lerp(GOLD, 0.5)
+	SgKit.beam(h0, h0, "trailSoft", bar, {
 		width = 0.7,
 		width1 = 0.5,
 		seconds = life,
 		hold = hold,
-		brightness = 2,
+		brightness = 1.3,
+		emission = 0.8,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
@@ -1668,11 +1674,13 @@ pieces.sgcHammer = function(ctx: Ctx)
 	})
 	-- the head: a soft gold glow rounded at both ends, a white-hot bar across it and the two striking faces standing
 	-- at its ends (round 5: a soft band alone read as a ball of light, not a hammer's head)
-	SgKit.beam(h0, h0, "glow", gold, {
-		width = 4,
+	SgKit.beam(h0, h0, "glow", DEEP_GOLD, {
+		width = 2.6,
 		seconds = life,
 		hold = hold,
-		alpha = 0.1,
+		alpha = 0.2,
+		brightness = 0.9,
+		emission = 0.75,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
 			return h - side * 3.4, h + side * 3.4
@@ -1680,23 +1688,25 @@ pieces.sgcHammer = function(ctx: Ctx)
 	})
 	-- (Studio round 10: "the centre still flat cream-white, gold only at the edges": the white bar and the glow cloud
 	-- piled up light to cream) a fuller amber band, a thinner gold bar, a deeper and thinner cloud
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(AMBER, 0.55), {
-		width = 1.7,
+	SgKit.beam(h0, h0, "trailSoft", DEEP_GOLD:Lerp(AMBER, 0.35), {
+		width = 1.6,
 		seconds = life,
 		hold = hold,
 		alpha = 0.2,
-		brightness = 1.3,
+		brightness = 1,
+		emission = 0.7,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
 			return h - side * 2.4, h + side * 2.4
 		end,
 	})
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.15), {
+	SgKit.beam(h0, h0, "trailSoft", bar:Lerp(WHITE, 0.15), {
 		width = 0.45,
 		seconds = life,
 		hold = hold,
-		brightness = 1.6,
+		brightness = 1.4,
+		emission = 0.85,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
@@ -1709,25 +1719,27 @@ pieces.sgcHammer = function(ctx: Ctx)
 			return CFrame.lookAt(h, h + side)
 		end,
 		"glow",
-		gold:Lerp(AMBER, 0.35),
+		DEEP_GOLD:Lerp(AMBER, 0.25),
 		10,
 		d,
 		{
 			area = Vector3.new(1.2, 1.2, 4.4),
 			speed = { 0, 0 },
 			life = { 0.25, 0.4 },
-			size = { 1.8, 2.6 },
-			alpha = { 0.7, 1 },
+			size = { 1.6, 2.2 },
+			alpha = { 0.75, 1 },
+			emission = 0.6,
 			locked = true,
 			simple = ctx.simple,
 		}
 	)
 	for _, sign in { -1, 1 } do
-		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.2), {
+		SgKit.beam(h0, h0, "trailSoft", bar, {
 			width = 0.55,
 			seconds = life,
 			hold = hold,
-			brightness = 2,
+			brightness = 1.3,
+			emission = 0.8,
 			core = true,
 			follow = function(): (Vector3?, Vector3?)
 				local face = head() + side * (2.2 * sign)
@@ -1756,7 +1768,7 @@ pieces.sgcHammer = function(ctx: Ctx)
 		)
 	end
 	SgKit.after(fallFrom, function()
-		SgKit.ribbon(SgKit.line(g + UP * (HAMMER_UP + 1), g + UP * 1.5), d - fallFrom, WHITE, {
+		SgKit.ribbon(SgKit.line(g + UP * (HAMMER_UP + 1), g + UP * 1.5), d - fallFrom, DEEP_GOLD:Lerp(WHITE, 0.45), {
 			width = 3,
 			life = 0.2,
 			key = "trailStreak",

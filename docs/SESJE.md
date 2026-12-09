@@ -16247,6 +16247,13 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   cząsteczka, iskry, obłok, łuki błyskawic, pęknięcia), `VfxController` `sgExtra` (dla wpisów `sg`, bez podpisu stary
   wygląd). Przegląd 5 rodzajów × 11 szkół w Lune na makiecie silnika: bez błędów. Pliki: `Vfx/SgExtra`,
   `Controllers/VfxController`.
+- Jedenasta runda w Studio (migracja 14 zadziałała: Wysoka; Krok Wiatru i Łańcuch dobre): `RibbonOpts.beams` /
+  `coreOnly` (`beamRibbon`: rdzeń i ciało wstęgi z wiązek wygiętych jak łuk okręgu, `BeamOpts.path` / `trail` / `to` /
+  `white` / `taper`, `arcHandle`, `axisFrame`), Wir Ostrzy (`sgwBladeWhirlCast`, `sgwBladeWhirlTornado`: pierścień z
+  obrotem ciała od przodu, `WHIRL_TURN`), `sgwCleaveFan`, `sgwShieldSweepArc`, `sgwVindicateColumn`,
+  `sgwCarnageVortex`; `BoltOpts.white` / `whiteEnd` / `brightness`, `sgmChainLink` i `CORE_TINT` (fiolet do końca),
+  `sgmLightningBoltShot` (wiązka za czubkiem, `STORM_DEEP`), `sgcHammer` (`DEEP_GOLD`, jasność ≤ 1,4). Pełne testy
+  10621/0. Pliki: `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Vfx/SgCleric`, `Data/SgVfxWarrior`, `Data/SgVfxMage`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały
