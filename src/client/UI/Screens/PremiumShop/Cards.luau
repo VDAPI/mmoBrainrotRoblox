@@ -70,8 +70,10 @@ local RIGHT_HEIGHT = 56
 
 local function tile(scope: Scope, spec: CardSpec): Instance
 	if spec.item then
+		-- owner 2026-12-09 (the picture stood half out of the card): ItemIcon anchors at its centre by default
 		return ItemIcon(scope, {
 			Def = spec.item,
+			AnchorPoint = Vector2.zero,
 			Position = UDim2.fromOffset(0, 0),
 			Size = UDim2.fromOffset(TILE, TILE),
 		})

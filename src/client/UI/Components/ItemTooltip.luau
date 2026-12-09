@@ -989,10 +989,12 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 						PaddingLeft = UDim.new(0, 6),
 						PaddingRight = UDim.new(0, 8),
 					}),
+					-- the picture's corner at the top-left (ItemIcon anchors at its centre by default)
 					if icon
 						then ItemIcon(s, {
 							Def = def,
 							Element = element,
+							AnchorPoint = Vector2.zero,
 							Position = UDim2.fromOffset(0, 0),
 							Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE),
 						}) :: any

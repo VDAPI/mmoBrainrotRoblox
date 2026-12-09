@@ -541,7 +541,13 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 					Size = UDim2.fromOffset(150, 48),
 					BackgroundTransparency = 1,
 					[Children] = {
-						ItemIcon(s, { Def = item, Size = UDim2.fromOffset(44, 44) }),
+						-- at the left end, beside its name (ItemIcon's default centre stood under the label)
+						ItemIcon(s, {
+							Def = item,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.fromScale(0, 0.5),
+							Size = UDim2.fromOffset(44, 44),
+						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(50, 0),
 							Size = UDim2.new(1, -50, 1, 0),
