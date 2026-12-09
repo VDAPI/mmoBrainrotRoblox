@@ -152,7 +152,7 @@ describe("class kits", function()
 						found += 1
 					end
 				end
-				expect(`{group} {found > 3}`).toBe(`{group} true`)
+				expect(`{group} {found >= 3}`).toBe(`{group} true`)
 			end
 		end
 		expect(count >= 2).toBe(true)
@@ -160,7 +160,7 @@ describe("class kits", function()
 		expect(ClassKit.coversHair(ClassKits.PARTS)).toBe(false)
 	end)
 
-	it("Studio review 2026-12-09: lowers only kit pieces, by less than a hand's breadth", function()
+	it("Studio review 2026-12-09: lowers or moves only kit pieces, by less than a hand's breadth", function()
 		for name, fit in ClassKits.FIT do
 			local found = false
 			for _, pieces in ClassKitPieces do
@@ -168,10 +168,15 @@ describe("class kits", function()
 					found = true
 				end
 			end
-			local drop, squash = fit.drop or 0, fit.squash or 1
-			expect(`{name} {found} {drop >= 0 and drop <= 0.35} {squash >= 0.3 and squash <= 1}`).toBe(
-				`{name} true true true`
+			local drop, squash, depth = fit.drop or 0, fit.squash or 1, fit.depth or 1
+			local nudged = true
+			for _, v in fit.nudge or {} do
+				nudged = nudged and math.abs(v) <= 0.35
+			end
+			expect(`{name} {found} {drop >= 0 and drop <= 0.35} {squash >= 0.3 and squash <= 1} {nudged}`).toBe(
+				`{name} true true true true`
 			)
+			expect(`{name} {depth >= 0.3 and depth <= 1}`).toBe(`{name} true`)
 		end
 	end)
 

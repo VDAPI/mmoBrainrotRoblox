@@ -28,6 +28,8 @@ ClassKits.ROLES = table.freeze({
 	cloth = { from = "trim", material = "Fabric" },
 	cloth2 = { from = "main", material = "Fabric" },
 	cloth3 = { from = "second", material = "Fabric" },
+	-- the inside of a robe, in its shadow (tools/kits/parts_kit.py: the caps under the leg tubes)
+	lining = { from = "main", shade = -0.45, material = "Fabric" },
 	fur = { hex = "#7A6650", material = "Fabric" },
 	furdark = { hex = "#5A4A3B", material = "Fabric" },
 	furlight = { hex = "#968469", material = "Fabric" },
@@ -295,7 +297,10 @@ ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
 -- (the mouth at 1.69, the chin's mark under it); `drop` moves the piece down by so many studs, `squash` keeps that
 -- share of its height from its bottom, both on the standard body (they grow with the part). The pieces of one garment
 -- move together (a mantle with its trim, studs and clasp). Front tops after: about 1.48-1.5.
-export type Fit = { drop: number?, squash: number? }
+-- Later in the same review, pieces that hung off what they belong to: `nudge` moves a piece by so many studs along the
+-- kit's axes (x to the right, y up, z backwards), `depth` keeps that share of its depth front to back, its end nearer
+-- the body where it was.
+export type Fit = { drop: number?, squash: number?, nudge: { number }?, depth: number? }
 ClassKits.FIT = table.freeze({
 	-- the shadow hunter's high collar (1.77)
 	hs_collar = { drop = 0.27 },
@@ -317,6 +322,13 @@ ClassKits.FIT = table.freeze({
 	-- the noble's collar (1.62)
 	nn_collar = { drop = 0.12 },
 	nn_collartrim = { drop = 0.12 },
+	-- the warlock's hip chains hung 0.12 in front of the sash they hang from (its front at z -0.72)
+	mw_chains = { nudge = { 0, 0, 0.11 } },
+	mw_chainlinks = { nudge = { 0, 0, 0.11 } },
+	-- the arcane mage's halo stood half a stud off the back (z 1.15 behind a back at 0.66), held by a long strut
+	ma_halo = { nudge = { 0, 0, -0.25 } },
+	ma_halorunes = { nudge = { 0, 0, -0.25 } },
+	ma_halostrut = { depth = 0.57 },
 } :: { [string]: Fit })
 
 -- Owner 2026-12-08 ("the outfits are nice though they glitch too, not all are nice"), Studio review 2026-12-09 (the
@@ -338,6 +350,25 @@ ClassKits.PATCH = table.freeze({
 		add = { "fur_berserk" },
 		hide = { "wb_fur", "wb_furtufts", "wb_clasp_dark", "wb_clasp_darkleather" },
 	},
+	-- the chainmail warrior's fur collar was a flat, even band: a ring of fur clumps like the others, low in front
+	kit_warrior_mail = { add = { "fur_mail" }, hide = { "wm_furcollar", "wm_furtufts" } },
+	-- Studio review 2026-12-09 (the robes part like trousers in a stride, a dark crease between the legs, the druid's
+	-- "hole", the scholar's dark diamond): the kits model a robe's skirt as a tube round each leg, so these wear a robe
+	-- core between them (the skirt's middle on the LowerTorso, in line with the legs' hem, piping and underskirt) and a
+	-- lining in the tubes' open ends (under the hem, at the knee), seen when a stride lifts them
+	kit_cleric = { add = { "robe_cleric" }, hide = {} },
+	kit_cleric_oracle = { add = { "robe_cleric" }, hide = {} },
+	kit_cleric_pilgrim = { add = { "robe_cleric" }, hide = {} },
+	kit_cleric_templar = { add = { "robe_cleric" }, hide = {} },
+	kit_cleric_warden = { add = { "robe_cleric" }, hide = {} },
+	npc_dress = { add = { "robe_plain" }, hide = {} },
+	npc_monk = { add = { "robe_plain" }, hide = {} },
+	kit_mage = { add = { "robe_mage" }, hide = {} },
+	kit_mage_arcane = { add = { "robe_mage" }, hide = {} },
+	kit_mage_druid = { add = { "robe_mage" }, hide = {} },
+	kit_mage_scholar = { add = { "robe_mage" }, hide = {} },
+	kit_mage_warlock = { add = { "robe_mage" }, hide = {} },
+	npc_shaman = { add = { "robe_mage" }, hide = {} },
 } :: { [string]: Patch })
 
 return table.freeze(ClassKits)

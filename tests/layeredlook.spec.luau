@@ -42,9 +42,22 @@ describe("Layered robes and capes (owner 2026-12-07)", function()
 					local item = LayeredLooks.ITEMS[id]
 					expect({ id, item ~= nil }).toEqual({ id, true })
 					expect({ id, ClassKits.ROLES[item.role] ~= nil }).toEqual({ id, true })
+					-- the kit's own pieces and the shared parts its patch adds (a robe core, Data/ClassKits.PATCH)
+					local names: { string } = {}
+					for name in pieces do
+						table.insert(names, name)
+					end
+					local patch = ClassKits.PATCH[kit]
+					for name in (ClassKitPieces :: any)[ClassKits.PARTS] or {} do
+						for _, group in if patch then patch.add else {} do
+							if string.sub(name, 1, #group + 1) == group .. "-" then
+								table.insert(names, name)
+							end
+						end
+					end
 					for _, pattern in item.replaces do
 						local hit = false
-						for name in pieces do
+						for _, name in names do
 							if string.find(name, pattern) then
 								hit = true
 							end

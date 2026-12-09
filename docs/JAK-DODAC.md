@@ -473,7 +473,11 @@
   figurze `fitting.py --glb art/kits/kit_parts.glb --kit kit_parts --only <grupa> --close [--standin "..."]`
   (pudełka części zestawu z `kits_boxes.json`). W grze wpis w `ClassKits.PATCH` (`add` grupy, `hide` zastępowane
   części); dopóki w miejscu nie ma modelu `ClassLooks.kit_parts` z tymi grupami, strój wygląda po staremu. Część
-  zestawu, która tylko stoi za wysoko (kołnierz na ustach), obniża `ClassKits.FIT` (`drop` / `squash`) bez importu.
+  zestawu, która tylko stoi za wysoko (kołnierz na ustach) albo odstaje (łańcuchy przed pasem, aureola za plecami),
+  poprawia `ClassKits.FIT` (`drop` / `squash` / `nudge` / `depth`) bez importu. Szaty: spódnica zestawów to rura na
+  każdej nodze (`flap()` w skryptach zestawów), więc rdzeń szaty `robe_core` w `parts_kit.py` (wymiary rur
+  w `CLERIC_SKIRT` / `MAGE_SKIRT`) wypełnia środek, a `lining` zakrywa otwarte końce rur; podgląd w chodzie i biegu
+  ze zrekonstruowanymi rurami nóg jak przy futrach (`--poses idle,walk,run`).
 - **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
   `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i
   `front` (gdzie zaczyna się skała, za licem fasady wylotu). Fasada generatora przy wylocie zostawia przejście przez

@@ -40,6 +40,7 @@ LayeredLooks.ITEMS = table.freeze({
 			"^m_collar",
 			"^m_sash",
 			"^m_wrap",
+			"^robe_mage%-", -- the robe core (Data/ClassKits.PATCH)
 		},
 	},
 	cleric_robe = {
@@ -55,6 +56,7 @@ LayeredLooks.ITEMS = table.freeze({
 			"^c_hempipe_",
 			"^c_hemsuns_",
 			"^c_belt",
+			"^robe_cleric%-", -- the robe core (Data/ClassKits.PATCH)
 		},
 	},
 	hunter_coat = {

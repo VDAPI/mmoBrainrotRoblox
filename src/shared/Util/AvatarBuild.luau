@@ -1526,8 +1526,9 @@ local function halfExtent(turn: CFrame, size: Vector3): Vector3
 	) / 2
 end
 
--- Studio review 2026-12-09 (collars up to the mouth): a piece worn lower than modelled (Data/ClassKits.FIT), on the
--- standard body: `offset` its place on its part, `size` its size, `turn` its rotation in the kit.
+-- Studio review 2026-12-09 (collars up to the mouth, pieces hanging off what they belong to): a piece worn lower,
+-- shorter or moved from where it was modelled (Data/ClassKits.FIT), on the standard body: `offset` its place on its
+-- part, `size` its size, `turn` its rotation in the kit.
 local function fitPiece(offset: CFrame, size: Vector3, turn: CFrame, fit: ClassKits.Fit): (CFrame, Vector3)
 	local squash = fit.squash
 	if squash then
@@ -1542,8 +1543,26 @@ local function fitPiece(offset: CFrame, size: Vector3, turn: CFrame, fit: ClassK
 		)
 		offset = offset - Vector3.new(0, before - halfExtent(turn, size).Y, 0)
 	end
+	local depth = fit.depth
+	if depth then
+		-- the piece's own axis that lies most front to back keeps `depth` of its length, the end nearer the body
+		local fronts = { math.abs(turn.XVector.Z), math.abs(turn.YVector.Z), math.abs(turn.ZVector.Z) }
+		local k = if fronts[1] >= fronts[2] and fronts[1] >= fronts[3] then 1 elseif fronts[2] >= fronts[3] then 2 else 3
+		local before = halfExtent(turn, size).Z
+		size = Vector3.new(
+			if k == 1 then size.X * depth else size.X,
+			if k == 2 then size.Y * depth else size.Y,
+			if k == 3 then size.Z * depth else size.Z
+		)
+		local shrink = before - halfExtent(turn, size).Z
+		offset = offset + Vector3.new(0, 0, if offset.Position.Z > 0 then -shrink else shrink)
+	end
 	if fit.drop then
 		offset = offset - Vector3.new(0, fit.drop, 0)
+	end
+	local nudge = fit.nudge
+	if nudge then
+		offset = offset + Vector3.new(nudge[1] or 0, nudge[2] or 0, nudge[3] or 0)
 	end
 	return offset, size
 end

@@ -512,6 +512,184 @@ def berserk():
     thong("fur_berserk", y=1.25, half=0.3, z=-0.92, toggle_role="dark")
 
 
+def mail():
+    """The fur collar of kit_warrior_mail (it was a flat, even band, Studio review 2026-12-09): a short ring of fur round
+    the neck over the mail's shoulders, short over the chest (the tabard's top at 1.21), down to the spaulders' inner
+    edge (x 0.84) at the sides, a little longer down the back; low under the chin like the others."""
+    pelt("fur_mail", seed=37, open_front=12.0, lengths=(0.42, 0.46, 0.62), count=26, ruff=0.28, shaggy=1.1,
+         bulk=0.09, width=0.17, depth=0.13, clump=0.36, light=0.14)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# robes that part like trousers in the walk (Studio review 2026-12-09): every robe kit models its skirt as tubes round
+# each leg (the kit scripts' flap(): a superellipse ring, n 3, about x +-0.5, half sizes growing to the hem, shifted out
+# a little at the bottom, solidified 0.035 outwards), so a stride opens the robe between the legs, and standing the two
+# tubes meet in a dark crease down the middle. The robe core fills it: the skirt's middle on the LowerTorso (it stays
+# put while the legs swing through it), a flat-fronted superellipse just inside the tubes, so that standing only the
+# crease fills, and in the walk it shows where the legs part. Its hem band, piping and underskirt line up with the
+# legs'. Measured on the kits' GLBs (Studio session, kits_boxes 2026-12-09): (Roblox y, tube half size, tube centre x).
+
+CLERIC_SKIRT = {  # kit_cleric and its variants (oracle, warden), pilgrim, templar, npc_dress, npc_monk
+    "body": [(-0.61, 0.700, 0.500), (-0.70, 0.705, 0.505), (-0.85, 0.715, 0.515), (-1.00, 0.730, 0.520),
+             (-1.15, 0.740, 0.520), (-1.30, 0.750, 0.530), (-1.45, 0.765, 0.535), (-1.60, 0.775, 0.545),
+             (-1.75, 0.790, 0.550), (-1.90, 0.805, 0.555), (-2.05, 0.825, 0.505), (-2.20, 0.845, 0.515),
+             (-2.35, 0.860, 0.520), (-2.50, 0.875, 0.525), (-2.65, 0.890, 0.530), (-2.80, 0.905, 0.535),
+             (-2.95, 0.925, 0.545), (-3.10, 0.940, 0.550), (-3.25, 0.955, 0.555), (-3.40, 0.960, 0.560)],
+    "hem": (-3.29, -3.47, 1.00, 0.98, 0.53),  # top, bottom, half width, half depth, centre x
+    "pipe": (-3.20, 0.04),  # the gold piping's height and its band's height
+    "under": (-3.46, -3.54, 0.95, 0.95, 0.56),
+    "knee": ((-1.99, 0.79, 0.555), (-1.93, 0.785, 0.50)),  # the thigh tube's bottom, the shin tube's top
+}
+MAGE_SKIRT = {  # kit_mage and its variants (druid, warlock), arcane, scholar, npc_shaman
+    "body": [(-0.61, 0.700, 0.500), (-0.70, 0.705, 0.505), (-0.85, 0.710, 0.510), (-1.00, 0.725, 0.515),
+             (-1.15, 0.730, 0.520), (-1.30, 0.745, 0.525), (-1.45, 0.750, 0.530), (-1.60, 0.765, 0.535),
+             (-1.75, 0.770, 0.540), (-1.90, 0.785, 0.545), (-2.05, 0.805, 0.505), (-2.20, 0.820, 0.510),
+             (-2.35, 0.835, 0.515), (-2.50, 0.850, 0.520), (-2.65, 0.865, 0.525), (-2.80, 0.880, 0.530),
+             (-2.95, 0.893, 0.537), (-3.10, 0.906, 0.543), (-3.25, 0.920, 0.550)],
+    "hem": (-3.25, -3.35, 0.93, 0.91, 0.53),
+    "pipe": (-3.08, 0.04),
+    "under": (-3.33, -3.42, 0.91, 0.91, 0.56),
+    "knee": ((-1.99, 0.77, 0.545), (-1.93, 0.765, 0.50)),
+}
+CORE_IN = 0.03  # the core's front and back this far inside the tubes' (fills the crease, stays off the tubes)
+CORE_SIDE = 0.08  # its sides this far inside the tubes' outer sides
+CORE_N = 4.0  # its section: a superellipse flatter than the tubes' (n 3) across the front
+
+
+def superellipse(cy, ax, az, cz, n_pts, n=CORE_N):
+    """n_pts points (Blender x, y at height cz) round a superellipse about (0, cy) with half sizes ax (across) and az
+    (front to back), starting at the front, the faces of the tube they make looking out."""
+    pts = []
+    for i in range(n_pts):
+        t = 2 * math.pi * i / n_pts
+        s, c = math.sin(t), math.cos(t)
+        pts.append((ax * math.copysign(abs(s) ** (2 / n), s), cy + az * math.copysign(abs(c) ** (2 / n), c), cz))
+    return pts
+
+
+def tube(rings, close_top=False, inner=None):
+    """Quads between consecutive closed rings (top to bottom, the same count each, outward faces); `inner` rings (bottom
+    to top) become the inside wall, joined under the last ring and over the first (a band's thickness); `close_top`
+    fans the first ring shut."""
+    m = Mesh()
+    n = len(rings[0])
+    idx = [[m.add(p) for p in ring] for ring in rings]
+
+    def band(r0, r1):
+        for i in range(n):
+            j = (i + 1) % n
+            m.face(r0[i], r0[j], r1[j], r1[i])
+
+    for r0, r1 in zip(idx, idx[1:]):
+        band(r0, r1)
+    if inner:
+        inn = [[m.add(p) for p in ring] for ring in inner]
+        band(idx[-1], inn[0])
+        for r0, r1 in zip(inn, inn[1:]):
+            band(r0, r1)
+        band(inn[-1], idx[0])  # the top lip back to the outside
+    if close_top:
+        top = rings[0]
+        c = m.add((sum(p[0] for p in top) / n, sum(p[1] for p in top) / n, top[0][2]))
+        for i in range(n):
+            m.face(c, idx[0][(i + 1) % n], idx[0][i])
+    return m
+
+
+FOOT_LOW = -3.45  # the block foot's sole (Data/ClassKits.REST)
+
+
+def disc(cx, ax, az, y, down=True, low=None, flat=0.86):
+    """A flat superellipse (n 3, a leg tube's section) about (cx, 0) at Roblox height y, facing down or up; `low`
+    sinks its middle (out to `flat` of its size) to that height: a shallow bowl round a foot that reaches lower."""
+    m = Mesh()
+    rim = [m.add((cx + p[0], p[1], y)) for p in superellipse(0.0, ax, az, y, 48, n=3.0)]
+    if low is None:
+        ring, mid = rim, y
+    else:
+        ring = [m.add((cx + p[0], p[1], low)) for p in superellipse(0.0, ax * flat, az * flat, low, 48, n=3.0)]
+        mid = low
+        for i in range(len(rim)):
+            j = (i + 1) % len(rim)
+            m.face(ring[i], rim[i], rim[j], ring[j]) if down else m.face(ring[i], ring[j], rim[j], rim[i])
+    centre = m.add((cx, 0.0, mid))
+    for i in range(len(ring)):
+        j = (i + 1) % len(ring)
+        m.face(centre, ring[i], ring[j]) if down else m.face(centre, ring[j], ring[i])
+    return m
+
+
+def body_at(skirt, y):
+    """The tubes' half size and centre x at Roblox height y (the measured rows, interpolated, clamped)."""
+    rows = skirt["body"]
+    if y >= rows[0][0]:
+        return rows[0][1:]
+    for (y0, a0, c0), (y1, a1, c1) in zip(rows, rows[1:]):
+        if y1 <= y <= y0:
+            t = (y0 - y) / (y0 - y1)
+            return lerp(a0, a1, t), lerp(c0, c1, t)
+    return rows[-1][1:]
+
+
+def band_rings(y0, y1, ax, az, n_pts, inset=0.012, steps=3):
+    """A band's rings: its outside from y0 down to y1, then (bottom to top) its inside `inset` in, up to y0."""
+    out = [superellipse(0.0, ax, az, lerp(y0, y1, k / steps), n_pts) for k in range(steps + 1)]
+    inn = [superellipse(0.0, ax - inset, az - inset, lerp(y1, y0, k / steps), n_pts) for k in range(steps + 1)]
+    return out, inn
+
+
+def robe_core(gid, skirt, body_role="cloth2", hem_role="cloth", pipe_role="gold", under_role="cloth3", n_pts=72):
+    """The robe core of a kit whose skirt is `skirt` (CLERIC_SKIRT, MAGE_SKIRT), in the kit's colour roles (the leg
+    pieces': the skirt cloth2, its hem cloth, the piping gold, the underskirt cloth3); pipe_role None = no piping."""
+    hem_top, hem_low, hax, haz, hc = skirt["hem"]
+    top = skirt["body"][0][0]
+    # the body: from under the belt to inside the hem band
+    rings = []
+    y = top
+    while y > hem_top - 0.06:
+        a, c = body_at(skirt, y)
+        rings.append(superellipse(0.0, c + a - CORE_SIDE, a - CORE_IN, y, n_pts))
+        y -= 0.075
+    put(f"{gid}-core", tube(rings, close_top=True), body_role, "LowerTorso")
+    # the hem band, a little proud of the body like the legs' bands
+    out, inn = band_rings(hem_top, hem_low, hc + hax - CORE_SIDE, haz - CORE_IN, n_pts)
+    put(f"{gid}-hem", tube(out, inner=inn), hem_role, "LowerTorso")
+    # the underskirt peeking under the hem
+    u_top, u_low, uax, uaz, uc = skirt["under"]
+    out, inn = band_rings(u_top + 0.02, u_low, uc + uax - CORE_SIDE, uaz - CORE_IN, n_pts, inset=0.02)
+    put(f"{gid}-under", tube(out, inner=inn), under_role, "LowerTorso")
+    # caps in the leg tubes' open ends (the robe's lining): a stride lifts a tube's hem and bends the knee open, and
+    # the leg would show inside a hollow pipe. Standing they are inside the tubes or under the ground.
+    (ky, ka, kc), (sy, sa, sc) = skirt["knee"]
+    for side, S in ((1, "R"), (-1, "L")):
+        leg = "Right" if side > 0 else "Left"
+        rim = u_low + 0.012
+        put(f"{gid}-cap_{S}", disc(side * uc, uax - 0.02, uaz - 0.02, rim, down=True,
+                                   low=FOOT_LOW - 0.012 if rim > FOOT_LOW - 0.012 else None), "lining", leg + "LowerLeg")
+        put(f"{gid}-knee_{S}", disc(side * kc, ka, ka, ky, down=True), "lining", leg + "UpperLeg")
+        put(f"{gid}-shin_{S}", disc(side * sc, sa, sa, sy, down=False), "lining", leg + "LowerLeg")
+    # the piping: a thin band on the body, in line with the legs' rings
+    if pipe_role:
+        py, ph = skirt["pipe"]
+        a, c = body_at(skirt, py)
+        out, inn = band_rings(py + ph / 2, py - ph / 2, c + a - CORE_SIDE + 0.008, a - CORE_IN + 0.008, n_pts,
+                              inset=0.016, steps=1)
+        put(f"{gid}-pipe", tube(out, inner=inn), pipe_role, "LowerTorso")
+
+
+def robe_cleric():
+    robe_core("robe_cleric", CLERIC_SKIRT)
+
+
+def robe_plain():
+    """npc_dress and npc_monk: the cleric's skirt without the gold piping."""
+    robe_core("robe_plain", CLERIC_SKIRT, pipe_role=None)
+
+
+def robe_mage():
+    robe_core("robe_mage", MAGE_SKIRT)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # the kit
 
@@ -521,6 +699,12 @@ GROUPS = {
     "fur_wolf": wolf,
     # the berserker's bear fur
     "fur_berserk": berserk,
+    # the chainmail warrior's fur collar
+    "fur_mail": mail,
+    # robe cores: the middle of a skirt the kits model round each leg (the cleric's, without its piping, the mage's)
+    "robe_cleric": robe_cleric,
+    "robe_plain": robe_plain,
+    "robe_mage": robe_mage,
 }
 
 
