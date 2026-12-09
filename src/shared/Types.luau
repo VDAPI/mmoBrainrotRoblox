@@ -319,6 +319,7 @@ export type ArenaSeasonSummary = {
 	losses3: number?,
 	played3: number?,
 }
+export type ArenaShopWeek = { week: number, counts: { [string]: number } }
 export type ArenaState = {
 	season: string, -- "YYYYMM" (UTC) of the numbers below; "" = never played
 	rating: number,
@@ -339,6 +340,9 @@ export type ArenaState = {
 	played3: number,
 	vs3: { [string]: number }, -- 3v3 matches today against an opponent (same rule as vs)
 	tokensWeek: { week: number, n: number }, -- tokens earned in UTC week `week` (Logic/Time.weekNumber)
+	-- 2026-12-09: purchases of the arena shop entries with a weekly limit in week `week` (Logic/ArenaRules.shopLeft);
+	-- nil until the first such purchase
+	shopWeek: ArenaShopWeek?,
 	titles: { [string]: string }, -- [tier] = season id of the latest finished season at this tier (Data/Titles)
 	pendingReward: { season: string, tier: string, shards: number }?, -- the season mail still to send
 }

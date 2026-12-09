@@ -11,6 +11,7 @@ local Cosmetics = require("../src/shared/Data/Cosmetics")
 local Items = require("../src/shared/Data/Items")
 local Mounts = require("../src/shared/Data/Mounts")
 local Auction = require("../src/shared/Logic/Auction")
+local Binding = require("../src/shared/Logic/Binding")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local ItemValue = require("../src/shared/Logic/ItemValue")
 local Lure = require("../src/shared/Logic/Lure")
@@ -1099,7 +1100,16 @@ end)
 -- no power and the arena never depends on purchases. The kinds the arena shop may sell (explicit):
 local ARENA_SHOP_KINDS: { [string]: string } = {
 	cosmetic = "looks: an arena cosmetic (obtain.arena = shop), never for Dragon Shards",
-	item = "a blessing up to Heroic (rarity <= 3) or the Return Stone; bound to the character",
+	item = "a blessing up to Heroic (rarity <= 3), the Return Stone or (group upgrade, owner 2026-12-09) a smith stone / essence with a weekly limit; bound to the character",
+}
+-- 2026-12-09 (owner): the upgrade items the arena shop may sell, always with a weekly limit of at most this many: a
+-- second road to the smith next to the dungeons and the Dragon Shop, never a farm and never a Dragon Shard exchange
+local ARENA_UPGRADE_ITEMS: { [string]: number } = {
+	reroll_stone = 2,
+	effect_stone = 1,
+	essence_dust = 1,
+	essence_shard = 1,
+	essence_crystal = 1,
 }
 
 T.describe("S128 arena tokens, shop and season rewards", function()
@@ -1160,7 +1170,7 @@ T.describe("S128 arena tokens, shop and season rewards", function()
 				})
 			end
 		end
-		T.expect(n).toBe(7)
+		T.expect(n).toBe(10) -- 2026-12-09: + two weapon looks and a mount look
 	end)
 
 	T.it("the arena shop sells only the allowed kinds, nothing with power", function()
@@ -1174,6 +1184,20 @@ T.describe("S128 arena tokens, shop and season rewards", function()
 				local def = Items.get(entry.id) :: any
 				T.expect({ where, def ~= nil }).toEqual({ where, true })
 				local blessing = def.use and def.use.kind == "blessing"
+				local upgradeCap = ARENA_UPGRADE_ITEMS[entry.id]
+				if entry.group == "upgrade" or upgradeCap then
+					T.expect({ where, entry.group }).toEqual({ where, "upgrade" })
+					T.expect({ where, upgradeCap ~= nil }).toEqual({ where, true })
+					T.expect({ where, entry.weeklyLimit ~= nil and entry.weeklyLimit <= upgradeCap }).toEqual({
+						where,
+						true,
+					})
+					T.expect({ where, Binding.bindsFrom(entry.id, "currency") }).toEqual({ where, true })
+					for _, field in { "base", "weapon", "bonusGroup", "fixedBonuses", "trait" } do
+						T.expect({ where, field, def[field] }).toEqual({ where, field, nil })
+					end
+					continue
+				end
 				if blessing then
 					local b = Blessings.get(def.use.target)
 					T.expect({ where, b ~= nil and b.rarity <= 3 }).toEqual({ where, true })

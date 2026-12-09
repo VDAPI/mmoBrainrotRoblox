@@ -6434,3 +6434,7 @@
   Sans, podzbiór CJK, kolorowe emoji Twemoji; lista z czcionek na PC właściciela, wątek UI). Expowiska ◆ (★ polecane),
   Lepszy drop 💎, Więcej złota 💰, bank 🏦, boss świata i Elita II 👑, znacznik 🚩, zamykanie ×, strzałki ▼ / ▶
   (w `Section` obrócony ▲ jak w `PanelHeader`), pola wyboru □ / ▣, lupa wyszukiwania rysowana z ramek.
+- 2026-12-09 (właściciel: „sklep areny wydaje się useless”): sklep areny dostał grupy „Ulepszenia” (Kamień Przemiany
+  Bonusu 40 ×2/tydz., Efektu 60 ×1, esencja w pasmach Łowczego raz na tydzień) i „Wygląd tylko z areny” (Ostrze
+  Gladiatora 1500, Rząd Gladiatora 2000, Gwiazda Areny 2400). Limity w `character.arena.shopWeek`. Bez wymiany żetonów
+  na Smocze Odłamki i bez statystyk.

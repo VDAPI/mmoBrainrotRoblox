@@ -55,7 +55,14 @@ export type ArenaShopEntry = {
 	n: number?, -- stack size for items (default 1)
 	price: number, -- Arena Tokens
 	level: number?, -- character level needed (default: the arena minimum, MIN_LEVEL)
-	group: "cosmetic" | "blessing" | "travel", -- the group of the shop tab
+	-- 2026-12-09 (owner): the last character level it is sold to (default: every level) and the purchases a character
+	-- may make in a week (Monday 00:00 UTC, Logic/Time.weekNumber; default: no limit), counted in
+	-- character.arena.shopWeek (Logic/ArenaRules.shopLeft)
+	maxLevel: number?,
+	weeklyLimit: number?,
+	-- the group of the shop tab (SHOP_GROUPS); 2026-12-09: "upgrade" (smith stones and essence, weekly limits) and
+	-- "look" (exclusive weapon and mount looks)
+	group: "upgrade" | "look" | "cosmetic" | "blessing" | "travel",
 }
 -- S128: the reward of the best tier of a finished season (Data/Titles id, Data/Cosmetics ids, Dragon Shards by mail).
 export type SeasonReward = { title: string, cosmetics: { string }?, shards: number? }
@@ -184,21 +191,57 @@ for rarity = 1, SHOP_MAX_BLESSING_RARITY do
 		)
 	end
 end
-for _, entry in
+for _, entry: any in
 	{
-		{ id = "frame_gladiator", price = 250 },
-		{ id = "chatframe_gladiator", price = 250 },
-		{ id = "title_ironwill", price = 400 },
-		{ id = "title_sandveteran", price = 600 },
-		{ id = "aura_gladiator", price = 1200 },
+		-- 2026-12-09 (owner): exclusive looks, never sold anywhere else (Data/Cosmetics obtain.arena = "shop")
+		{ id = "weapon_gladiator", price = 1500, group = "look" },
+		{ id = "mountskin_gladiator", price = 2000, group = "look" },
+		{ id = "weapon_arenastar", price = 2400, group = "look" },
+		{ id = "frame_gladiator", price = 250, group = "cosmetic" },
+		{ id = "chatframe_gladiator", price = 250, group = "cosmetic" },
+		{ id = "title_ironwill", price = 400, group = "cosmetic" },
+		{ id = "title_sandveteran", price = 600, group = "cosmetic" },
+		{ id = "aura_gladiator", price = 1200, group = "cosmetic" },
 	}
 do
-	table.insert(SHOP, { key = entry.id, kind = "cosmetic", id = entry.id, price = entry.price, group = "cosmetic" })
+	table.insert(SHOP, { key = entry.id, kind = "cosmetic", id = entry.id, price = entry.price, group = entry.group })
 end
+-- 2026-12-09 (owner: "the arena shop feels useless"): the smith's stones and essence with small weekly limits, so the
+-- arena is a second road to upgrades next to the dungeons and the Dragon Shop, never the only one and never a farm
+-- (the 600-a-week cap buys all of it with room left for looks). Bound on pickup (Data/Binding "currency"); essence by
+-- the level bands of the Huntmaster's (Data/HuntShop), one purchase a week each.
+for _, entry: any in
+	{
+		{ key = "reroll_stone", id = "reroll_stone", n = 1, price = 40, weeklyLimit = 2 },
+		{ key = "effect_stone", id = "effect_stone", n = 1, price = 60, weeklyLimit = 1 },
+		{ key = "essence_dust", id = "essence_dust", n = 10, price = 15, weeklyLimit = 1 },
+		{ key = "essence_shard", id = "essence_shard", n = 5, price = 50, level = 45, maxLevel = 69, weeklyLimit = 1 },
+		{ key = "essence_crystal", id = "essence_crystal", n = 1, price = 80, level = 70, weeklyLimit = 1 },
+	}
+do
+	table.insert(SHOP, {
+		key = entry.key,
+		kind = "item",
+		id = entry.id,
+		n = entry.n,
+		price = entry.price,
+		level = entry.level,
+		maxLevel = entry.maxLevel,
+		weeklyLimit = entry.weeklyLimit,
+		group = "upgrade",
+	})
+end
+-- The tab's groups in order (the window).
+local SHOP_GROUPS = { "upgrade", "look", "cosmetic", "blessing", "travel" }
 local shopByKey: { [string]: ArenaShopEntry } = {}
 for _, entry in SHOP do
 	assert(shopByKey[entry.key] == nil, `Data/Arena: duplicate shop key {entry.key}`)
 	assert(entry.price > 0 and entry.price % 1 == 0, `Data/Arena: bad price of {entry.key}`)
+	assert(table.find(SHOP_GROUPS, entry.group) ~= nil, `Data/Arena: unknown shop group of {entry.key}`)
+	assert(
+		entry.weeklyLimit == nil or (entry.weeklyLimit >= 1 and entry.weeklyLimit % 1 == 0),
+		`Data/Arena: bad weekly limit of {entry.key}`
+	)
 	shopByKey[entry.key] = entry
 end
 
@@ -312,6 +355,7 @@ local Arena = {
 	SHOP_MAX_BLESSING_RARITY = SHOP_MAX_BLESSING_RARITY,
 	BLESSING_PRICE = BLESSING_PRICE,
 	SHOP = SHOP,
+	SHOP_GROUPS = SHOP_GROUPS,
 	shopByKey = shopByKey,
 	SEASON_REWARDS = SEASON_REWARDS,
 	seasonMinPlayed = seasonMinPlayed,

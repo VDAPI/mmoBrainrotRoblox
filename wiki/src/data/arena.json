@@ -33,11 +33,19 @@
     {"group":"blessing","id":"blessing_sage_3","item":"blessing_sage_3","kind":"item","name":{"en":"Blessing of the Sage","pl":"Błogosławieństwo Mędrca"},"tokens":70},
     {"group":"blessing","id":"blessing_guardian_3","item":"blessing_guardian_3","kind":"item","name":{"en":"Blessing of the Guardian","pl":"Błogosławieństwo Strażnika"},"tokens":70},
     {"group":"blessing","id":"blessing_fortune_3","item":"blessing_fortune_3","kind":"item","name":{"en":"Blessing of Fortune","pl":"Błogosławieństwo Fortuny"},"tokens":70},
+    {"cosmetic":"weapon_gladiator","group":"look","id":"weapon_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Edge","pl":"Ostrze Gladiatora"},"tokens":1500},
+    {"cosmetic":"mountskin_gladiator","group":"look","id":"mountskin_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"tokens":2000},
+    {"cosmetic":"weapon_arenastar","group":"look","id":"weapon_arenastar","kind":"cosmetic","name":{"en":"Arena Star","pl":"Gwiazda Areny"},"tokens":2400},
     {"cosmetic":"frame_gladiator","group":"cosmetic","id":"frame_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"},"tokens":250},
     {"cosmetic":"chatframe_gladiator","group":"cosmetic","id":"chatframe_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Chat Frame","pl":"Ramka czatu Gladiatora"},"tokens":250},
     {"cosmetic":"title_ironwill","group":"cosmetic","id":"title_ironwill","kind":"cosmetic","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"},"tokens":400},
     {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Veteran of the Ristalle","pl":"Tytuł: Weteran Ristalle"},"tokens":600},
-    {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200}
+    {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200},
+    {"group":"upgrade","id":"reroll_stone","item":"reroll_stone","kind":"item","name":{"en":"Stone of Bonus Transmutation","pl":"Kamień Przemiany Bonusu"},"tokens":40,"weekly":2},
+    {"group":"upgrade","id":"effect_stone","item":"effect_stone","kind":"item","name":{"en":"Stone of Effect Transmutation","pl":"Kamień Przemiany Efektu"},"tokens":60,"weekly":1},
+    {"group":"upgrade","id":"essence_dust","item":"essence_dust","kind":"item","n":10,"name":{"en":"Essence Dust","pl":"Pył Esencji"},"tokens":15,"weekly":1},
+    {"group":"upgrade","id":"essence_shard","item":"essence_shard","kind":"item","n":5,"name":{"en":"Essence Shard","pl":"Odłamek Esencji"},"tokens":50,"weekly":1},
+    {"group":"upgrade","id":"essence_crystal","item":"essence_crystal","kind":"item","name":{"en":"Essence Crystal","pl":"Kryształ Esencji"},"tokens":80,"weekly":1}
   ],
   "tiers": [
     {"id":"bronze","min":0,"name":{"en":"Bronze","pl":"Brąz"}},

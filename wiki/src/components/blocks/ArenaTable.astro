@@ -80,7 +80,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
       <tbody>
         {arena.shop.map((e) => {
           const h = e.item ? sectionHref(lang, "items", e.item) : null;
-          const label = `${name(e.name, lang)}${e.n !== undefined ? ` ×${n(e.n)}` : ""}`;
+          const label = `${name(e.name, lang)}${e.n !== undefined ? ` ×${n(e.n)}` : ""}${e.weekly !== undefined ? ` (${t(lang, "arena.shop.weekly")} ${n(e.weekly)})` : ""}`;
           return (
             <tr>
               <td>{h ? <a href={h}>{label}</a> : label}</td>

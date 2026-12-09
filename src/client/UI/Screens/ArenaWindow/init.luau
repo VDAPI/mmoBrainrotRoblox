@@ -844,7 +844,14 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	-- S128: the arena shop -----------------------------------------------------------------------------------------------
+	-- 2026-12-09: the week of the weekly limits; it changes once a week, so the tab (and the "i" of its groups) is not
+	-- rebuilt by the clock
+	local shopWeek = scope:Computed(function(use): number
+		return ArenaRules.weekOf(use(clock))
+	end)
 	local shopBody = scope:Computed(function(use, s: Scope): any
+		use(shopWeek)
+		local t = Fusion.peek(clock)
 		local a = use(arena)
 		local ownedMap = use(owned)
 		local ownedSet: { [string]: boolean } = if type(ownedMap) == "table" then ownedMap else {}
@@ -860,25 +867,40 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		if not atMaster then
 			table.insert(items, label(s, nextOrder(), Text.get(use, "arena.shop.atMaster"), nil, Theme.Paper.Warning))
 		end
-		for _, group in { "cosmetic", "blessing", "travel" } do
-			table.insert(
-				items,
-				label(
-					s,
-					nextOrder(),
-					Text.get(use, `arena.shop.group.{group}`),
-					Theme.TextSize.Body,
-					Theme.Paper.Heading,
-					Theme.Fonts.Display
+		for _, group in Arena.SHOP_GROUPS do
+			-- 2026-12-09: the new groups say what they are behind an "i" (short header, details folded)
+			if group == "upgrade" or group == "look" then
+				table.insert(
+					items,
+					InfoLine.new(s, {
+						LayoutOrder = nextOrder(),
+						Text = Text.get(use, `arena.shop.group.{group}`),
+						Info = Text.get(use, `arena.shop.info.{group}`),
+						Font = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Body,
+						Color = Theme.Paper.Heading,
+					})
 				)
-			)
+			else
+				table.insert(
+					items,
+					label(
+						s,
+						nextOrder(),
+						Text.get(use, `arena.shop.group.{group}`),
+						Theme.TextSize.Body,
+						Theme.Paper.Heading,
+						Theme.Fonts.Display
+					)
+				)
+			end
 			for _, entry in Arena.SHOP do
 				if entry.group ~= group then
 					continue
 				end
 				local name = shopName(use, entry)
 				local isOwned = entry.kind == "cosmetic" and ownedSet[entry.id] == true
-				local ok, err = ArenaRules.canBuyShop(entry, char, ownedSet)
+				local ok, err = ArenaRules.canBuyShop(entry, char, ownedSet, t)
 				local icon: any
 				if entry.kind == "item" then
 					icon = ItemIcon(s, { Def = Items.get(entry.id), Size = UDim2.fromOffset(48, 48), LayoutOrder = 1 })
@@ -909,6 +931,13 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 					})
 				end
 				local hint = if isOwned then nil elseif not ok and err then props.ErrorText(err) else nil
+				-- 2026-12-09: what the weekly limit leaves ("1/2 left this week")
+				if hint == nil and not isOwned and entry.weeklyLimit then
+					hint = Text.get(use, "arena.shop.weekly", {
+						left = ArenaRules.shopLeft(a, entry, ArenaRules.weekOf(t)),
+						limit = entry.weeklyLimit,
+					})
+				end
 				table.insert(
 					items,
 					s:New("Frame")({

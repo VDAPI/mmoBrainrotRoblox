@@ -147,6 +147,7 @@ export interface ArenaShopEntry {
   n?: number;
   name: Name;
   tokens: number;
+  weekly?: number;
 }
 
 export interface ArenaTier {

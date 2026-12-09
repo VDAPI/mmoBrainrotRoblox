@@ -29,6 +29,7 @@
     {"id":"mountskin_meadow","name":{"en":"Meadow Colours","pl":"Barwy Łąk"},"quest":{"en":"The First Ride","pl":"Pierwsza jazda"},"source":"quest"},
     {"id":"mountskin_dragonslayer","name":{"en":"Dragonslayer's Colours","pl":"Barwy Pogromcy Smoka"},"quest":{"en":"Vaelgrath","pl":"Vaelgrath"},"source":"quest"},
     {"id":"mountskin_spring","name":{"en":"First Spring Tack","pl":"Rząd Pierwszej Wiosny"},"quest":{"en":"The First Spring","pl":"Pierwsza Wiosna"},"source":"quest"},
-    {"id":"mountskin_lantern","name":{"en":"Lantern Warden's Caparison","pl":"Czaprak straży latarń"},"quest":{"en":"The Lamplighter","pl":"Latarnik"},"source":"quest"}
+    {"id":"mountskin_lantern","name":{"en":"Lantern Warden's Caparison","pl":"Czaprak straży latarń"},"quest":{"en":"The Lamplighter","pl":"Latarnik"},"source":"quest"},
+    {"id":"mountskin_gladiator","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"source":"shop"}
   ]
 }

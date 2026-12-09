@@ -16391,3 +16391,13 @@ części ikon brakuje grafik (w ich miejscu małe logo Robloxa).
   `DetailCard`, `Overlay`, `GroundMenu`, `init`), `src/client/UI/Components/Section.luau`,
   `src/shared/Data/Folds/World.luau`, `src/shared/Logic/MapMarkers.luau`, `src/shared/Data/AreaProfiles.luau`,
   `tests/sectionfold.spec.luau`, dane wiki (`wiki/src/data/mechanics.json`, `meta.json`, `docs/PRZEDMIOTY.md`).
+## 2026-12-09: sklep areny z ulepszeniami i wyglądem
+
+- `Data/Arena`: `SHOP_GROUPS` (upgrade, look, cosmetic, blessing, travel), pola wpisu `weeklyLimit`, `maxLevel`; nowe
+  wpisy kamieni przemiany, esencji i trzech wyglądów; powód w `tools/balance_reasons.luau`.
+- `Logic/ArenaRules`: `shopBought`, `shopLeft`, `shopCounted`, `canBuyShop(..., now)` (limit tygodnia, `maxLevel`),
+  `copy` zachowuje `shopWeek`; `ArenaService.buyShop` liczy zakupy, `AdminWeek` zeruje też limity.
+- `Data/Cosmetics`: `weapon_gladiator`, `weapon_arenastar`, `mountskin_gladiator` (obtain.arena = shop);
+  `Util/CosmeticLook.applyWeapon`: przy `color2` gradient, iskry i poświata.
+- Okno areny, zakładka sklepu: nowe grupy z „i”, linia „Zostało X/Y w tym tygodniu”. Wiki: kolumna limitu tygodnia.
+- Testy: `arena.spec` (limit tygodnia, pasma poziomów), `paywall.spec` (dozwolone ulepszenia z limitem, 10 kosmetyków).

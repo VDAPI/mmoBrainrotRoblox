@@ -1627,6 +1627,7 @@ end
 function ArenaService.AdminWeek(player: Player): boolean
 	return adminWrite(player, function(s)
 		s.tokensWeek = { week = 0, n = 0 }
+		s.shopWeek = nil -- 2026-12-09: the weekly limits of the arena shop start over too
 	end) ~= nil
 end
 
@@ -1858,7 +1859,8 @@ local function buyShop(player: Player, key: string): (boolean, string?)
 	local owned = if type(account) == "table" and type(account.cosmetics) == "table"
 		then account.cosmetics.owned
 		else {}
-	local ok, err = ArenaRules.canBuyShop(entry, char, owned)
+	local now = os.time()
+	local ok, err = ArenaRules.canBuyShop(entry, char, owned, now)
 	if not ok or not entry then
 		return false, err
 	end
@@ -1879,6 +1881,9 @@ local function buyShop(player: Player, key: string): (boolean, string?)
 	end
 	local copy = ArenaRules.copy(char.arena)
 	copy.tokens -= entry.price
+	if entry.weeklyLimit ~= nil then
+		copy.shopWeek = ArenaRules.shopCounted(char.arena, entry, ArenaRules.weekOf(now))
+	end
 	PlayerStateService.Set(player, { "character", "arena" }, copy)
 	if item then
 		InventoryService.AddItem(player, item)

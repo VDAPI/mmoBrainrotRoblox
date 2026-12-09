@@ -648,7 +648,7 @@ T.describe("S128 arena data", function()
 		T.expect(Arena.tokensWeekCap).toBe(600)
 	end)
 
-	T.it("sells only arena cosmetics, blessings up to Heroic and Return Stones", function()
+	T.it("sells only arena cosmetics, blessings up to Heroic, Return Stones and weekly-limited upgrades", function()
 		local keys: { [string]: boolean } = {}
 		local blessings: { [string]: boolean } = {}
 		for _, entry in Arena.SHOP do
@@ -662,6 +662,12 @@ T.describe("S128 arena data", function()
 				if line then
 					T.expect(tonumber(rarity) :: number <= Arena.SHOP_MAX_BLESSING_RARITY).toBe(true)
 					blessings[entry.id] = true
+				elseif entry.group == "upgrade" then
+					-- 2026-12-09 (owner): the smith's stones and essence, always with a small weekly limit
+					T.expect({ entry.key, entry.weeklyLimit ~= nil and entry.weeklyLimit <= 2 }).toEqual({
+						entry.key,
+						true,
+					})
 				else
 					T.expect(entry.id).toBe("stone_return")
 				end
@@ -1043,9 +1049,55 @@ T.describe("S128 arena shop", function()
 			"arena.shop.error.level",
 		})
 		T.expect({ ArenaRules.canBuyShop(Arena.shopByKey["nope"], char, {}) }).toEqual({ false, "error.badRequest" })
-		for _, key in { "arena.shop.error.tokens", "arena.shop.error.owned", "arena.shop.error.level" } do
+		for _, key in
+			{
+				"arena.shop.error.tokens",
+				"arena.shop.error.owned",
+				"arena.shop.error.level",
+				"arena.shop.error.weekly",
+				"arena.shop.error.maxLevel",
+			}
+		do
 			T.expect({ key, pl[key] ~= nil and en[key] ~= nil }).toEqual({ key, true })
 		end
+	end)
+
+	T.it("counts the weekly limit per week and starts over on Monday (2026-12-09)", function()
+		local week = 2965
+		local monday = Time.weekStart(week)
+		local entry = Arena.shopByKey["reroll_stone"]
+		T.expect(entry.weeklyLimit).toBe(2)
+		local s0 = state({ tokens = 999 })
+		local char = { level = 50, arena = s0 }
+		T.expect(ArenaRules.shopLeft(s0, entry, week)).toBe(2)
+		T.expect({ ArenaRules.canBuyShop(entry, char, {}, monday + 60) }).toEqual({ true } :: any)
+		local s1: any = ArenaRules.copy(s0)
+		s1.shopWeek = ArenaRules.shopCounted(s0, entry, week)
+		s1.shopWeek = ArenaRules.shopCounted(s1, entry, week)
+		T.expect(ArenaRules.copy(s1).shopWeek).toEqual({ week = week, counts = { reroll_stone = 2 } })
+		T.expect(ArenaRules.shopLeft(s1, entry, week)).toBe(0)
+		T.expect({ ArenaRules.canBuyShop(entry, { level = 50, arena = s1 }, {}, monday + 60) }).toEqual({
+			false,
+			"arena.shop.error.weekly",
+		})
+		-- the next week starts over
+		T.expect({ ArenaRules.canBuyShop(entry, { level = 50, arena = s1 }, {}, monday + 7 * 86400 + 60) }).toEqual({
+			true,
+		} :: any)
+		-- entries without a limit are never counted
+		local aura = Arena.shopByKey["aura_gladiator"]
+		T.expect(ArenaRules.shopLeft(s1, aura, week)).toBe(math.huge)
+		T.expect(ArenaRules.shopCounted(s1, aura, week).counts.aura_gladiator).toBe(nil)
+		-- level bands of the essence
+		local shard = Arena.shopByKey["essence_shard"]
+		T.expect({ ArenaRules.canBuyShop(shard, { level = 70, arena = s0 }, {}, monday) }).toEqual({
+			false,
+			"arena.shop.error.maxLevel",
+		})
+		T.expect({ ArenaRules.canBuyShop(shard, { level = 44, arena = s0 }, {}, monday) }).toEqual({
+			false,
+			"arena.shop.error.level",
+		})
 	end)
 end)
 

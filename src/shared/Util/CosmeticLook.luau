@@ -288,6 +288,23 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	local e = emitter(Color3.fromHex(def.color), 18, 0.3, 0.6)
 	e.Name = WEAPON_FX
 	e.Parent = weapon
+	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it, adds
+	-- slower sparks of it and a soft glow of the main colour
+	if def.color2 then
+		local second = Color3.fromHex(def.color2)
+		e.Color = ColorSequence.new(Color3.fromHex(def.color), second)
+		local sparks = emitter(second, 6, 0.18, 1.4)
+		sparks.Name = WEAPON_FX
+		sparks.LightEmission = 1
+		sparks.Parent = weapon
+		local light = Instance.new("PointLight")
+		light.Name = WEAPON_FX
+		light.Color = Color3.fromHex(def.color)
+		light.Brightness = 0.8
+		light.Range = 6
+		light.Shadows = false
+		light.Parent = weapon
+	end
 end
 
 -- Pets ---------------------------------------------------------------------------------------------

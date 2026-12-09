@@ -71,6 +71,7 @@ S.file(
 			["cosmetic?"] = "string",
 			name = "name",
 			tokens = "int",
+			["weekly?"] = "int", -- 2026-12-09: purchases a week (Data/Arena weeklyLimit)
 		})),
 		seasonRewards = arr(rec("ArenaSeasonReward", {
 			tier = "string",
@@ -164,6 +165,7 @@ function ArenaWiki.build(ctx: any): any
 				cosmetic = if e.kind == "cosmetic" then e.id else nil,
 				name = if e.kind == "item" then Names.item(e.id) else cosmeticName(e.id),
 				tokens = e.price,
+				weekly = e.weeklyLimit,
 			})
 		end
 	end

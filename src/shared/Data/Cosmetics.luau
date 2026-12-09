@@ -461,6 +461,20 @@ add("chatframe_gladiator", "chatframe", 0, "⚔", "#3A2A18", {
 add("title_ironwill", "title", 0, "✎", "#B8B2A6", { obtain = { arena = "shop" }, title = "ironwill" })
 add("title_sandveteran", "title", 0, "✎", "#D9B26A", { obtain = { arena = "shop" }, title = "sandveteran" })
 add("aura_gladiator", "aura", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
+-- 2026-12-09 (owner: the arena shop needs things worth the tokens): the exclusive looks of the arena, only for Arena
+-- Tokens (Data/Arena.SHOP group "look"): two weapon effects (a gradient from color to color2, sparks and a glow,
+-- Util/CosmeticLook.applyWeapon) and a gladiator's barding for every mount
+add("weapon_gladiator", "weapon", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
+add("weapon_arenastar", "weapon", 0, "★", "#FFE08A", { color2 = "#FF9F1C", obtain = { arena = "shop" } })
+add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
+	color2 = "#D9A441",
+	obtain = { arena = "shop" },
+	skin = {
+		colors = { base = "#5A3E24", accent = "#3A2A18", detail = "#2A1E14", cloth = "#7A2E1E", trim = "#D9A441" },
+		materials = { detail = "Metal" },
+		parts = { "peytral", "chamfron" },
+	},
+})
 add("frame_arena_season", "frame", 0, "❦", "#C9D1D9", {
 	color2 = "#8A9098",
 	obtain = { arena = "season" },

@@ -12,6 +12,7 @@ local Types = require("../Types")
 export type ArenaState = Types.ArenaState
 export type ArenaSeasonSummary = Types.ArenaSeasonSummary
 export type ArenaHistoryEntry = Types.ArenaHistoryEntry
+export type ShopWeek = Types.ArenaShopWeek
 export type Mode = Arena.Mode
 export type Venue = Arena.Venue
 
@@ -524,6 +525,9 @@ local function copy(state: ArenaState): ArenaState
 	if type(s.tokensWeek) == "table" then
 		out.tokensWeek = { week = tonumber(s.tokensWeek.week) or 0, n = tonumber(s.tokensWeek.n) or 0 }
 	end
+	if type(s.shopWeek) == "table" and type(s.shopWeek.counts) == "table" then
+		out.shopWeek = { week = tonumber(s.shopWeek.week) or 0, counts = table.clone(s.shopWeek.counts) }
+	end
 	if type(s.titles) == "table" then
 		out.titles = table.clone(s.titles)
 	end
@@ -933,10 +937,44 @@ end
 
 -- Whether a character may buy a shop entry (the same rule on the server and in the window). The server also checks
 -- the distance to the Arena Master and the room in the backpack.
+-- 2026-12-09: purchases of `entry` counted in the week `week` (character.arena.shopWeek; another week counts 0).
+function ArenaRules.shopBought(state: any, entry: Arena.ArenaShopEntry, week: number): number
+	local shopWeek = if type(state) == "table" then state.shopWeek else nil
+	if type(shopWeek) ~= "table" or shopWeek.week ~= week or type(shopWeek.counts) ~= "table" then
+		return 0
+	end
+	return tonumber(shopWeek.counts[entry.key]) or 0
+end
+
+-- 2026-12-09: how many more of `entry` the weekly limit allows in `week` (math.huge without a limit).
+function ArenaRules.shopLeft(state: any, entry: Arena.ArenaShopEntry, week: number): number
+	local limit = entry.weeklyLimit
+	if limit == nil then
+		return math.huge
+	end
+	return math.max(0, limit - ArenaRules.shopBought(state, entry, week))
+end
+
+-- 2026-12-09: the weekly counter after one purchase of `entry` in `week` (a new table; another week starts over;
+-- entries without a limit are not counted).
+function ArenaRules.shopCounted(state: any, entry: Arena.ArenaShopEntry, week: number): ShopWeek
+	local shopWeek = if type(state) == "table" then state.shopWeek else nil
+	local counts: { [string]: number } = {}
+	if type(shopWeek) == "table" and shopWeek.week == week and type(shopWeek.counts) == "table" then
+		counts = table.clone(shopWeek.counts)
+	end
+	if entry.weeklyLimit ~= nil then
+		counts[entry.key] = (counts[entry.key] or 0) + 1
+	end
+	return { week = week, counts = counts }
+end
+
+-- `now` (2026-12-09, the weekly limits): the server time of the purchase (default os.time()).
 function ArenaRules.canBuyShop(
 	entry: Arena.ArenaShopEntry?,
 	character: any,
-	ownedCosmetics: { [string]: boolean }?
+	ownedCosmetics: { [string]: boolean }?,
+	now: number?
 ): (boolean, string?)
 	if entry == nil then
 		return false, "error.badRequest"
@@ -946,10 +984,16 @@ function ArenaRules.canBuyShop(
 	if level < (e.level or Arena.MIN_LEVEL) then
 		return false, "arena.shop.error.level"
 	end
+	if e.maxLevel ~= nil and level > e.maxLevel then
+		return false, "arena.shop.error.maxLevel"
+	end
 	if e.kind == "cosmetic" and ownedCosmetics ~= nil and ownedCosmetics[e.id] == true then
 		return false, "arena.shop.error.owned"
 	end
 	local arena = if type(character) == "table" then character.arena else nil
+	if ArenaRules.shopLeft(arena, e, ArenaRules.weekOf(now or os.time())) <= 0 then
+		return false, "arena.shop.error.weekly"
+	end
 	local tokens = if type(arena) == "table" then tonumber(arena.tokens) or 0 else 0
 	if tokens < e.price then
 		return false, "arena.shop.error.tokens"
