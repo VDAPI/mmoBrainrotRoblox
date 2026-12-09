@@ -300,16 +300,18 @@ q({
 	pages = 3,
 	objectives = {
 		talk("sergeant", "quest.frostSign.sergeant"),
-		-- the guardhouse by the east gate -> the market street -> past the fountain -> the temple (every point
-		-- TownPlaces.isFree; S102 build/s102_cand.luau: only the leg through the temple lane is not a straight line)
+		-- the guardhouse by the east gate -> the market street -> past the fountain -> up the Great Stairs -> the
+		-- temple (every point TownPlaces.isFree). Studio Play 2026-12-08: the old legs (-62,-78) -> (-90,-80) ->
+		-- (-110,-100) ran into the retaining wall of the upper terrace and the sergeant stood stuck under it; the only
+		-- ways up nearby are the stairs (Data/Town/city ramps "schody", x = -50, z -79..-102).
 		Talk.escort("sergeant", "city", -118, -128, 10, "place.temple", {
 			{ x = 234, z = -12 },
 			{ x = 120, z = -8 },
 			{ x = 60, z = -28 },
 			{ x = -4, z = -58 },
-			{ x = -62, z = -78 },
-			{ x = -90, z = -80 },
-			{ x = -110, z = -100 },
+			{ x = -50, z = -72 },
+			{ x = -50, z = -112 },
+			{ x = -84, z = -118 },
 		}),
 		talk("brother_anzelm", "quest.frostSign.anzelm"),
 	},

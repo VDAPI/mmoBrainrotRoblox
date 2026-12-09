@@ -153,6 +153,7 @@ return {
 		"SkillPools", -- S137: the lock after a weapon pool switch in combat
 		"Returning", -- S153: the returning player's bonus (outside the pace model)
 		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
+		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -209,6 +210,8 @@ return {
 		["Data/Locomotion"] = "wygląd", -- W08: base motion clips of player characters
 		["Data/BodyLooks"] = "wygląd", -- W09: the base body, its scale and the Roblox hairstyles
 		["Data/Sfx"] = "wygląd", -- S111: sound effect keys (ids, volume, pitch, roll-off)
+		["Data/AudioIds"] = "wygląd", -- owner 2026-12-08: ids of the owner's own sound uploads
+		["Data/Music"] = "wygląd", -- owner 2026-12-08: music tracks and where they play
 		["Data/VfxTextures"] = "wygląd", -- S112: effect texture ids, sizes and flipbooks
 		["Data/HitFx"] = "wygląd", -- S113: hit sparks by the target's material
 		["Data/MonsterMotions"] = "wygląd", -- S117: attack, death and hit styles of generated monsters
@@ -4330,6 +4333,13 @@ return {
 			{
 				session = "S132",
 				why = "300 gold below level 20 (= 15 x 20, the price of level 20): a new character pays no more than at 20; the free first change covers the creator's regrets",
+			},
+		},
+		-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion, the current level's EXP back to 0 for gold
+		["Config:ExpReset*"] = {
+			{
+				session = "2026-12-08",
+				why = "new: EXP reset within the level = 60 x level gold, at least 600: 1200 / 2700 / 4200 at 20 / 45 / 70 = 53 / 18 / 12.5% of a level's income (Balance.levelIncome 2260 / 14926 / 33468); dearest low, where holding a level is cheapest to abuse; a sink that only takes progress away, outside the pace model",
 			},
 		},
 		-- S125 (DESIGN-17 §5): the weekly EXP ranking

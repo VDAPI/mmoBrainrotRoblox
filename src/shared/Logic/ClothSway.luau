@@ -10,7 +10,7 @@ local C = Config.Cloth
 
 -- Target (pitch, roll) of a piece: pitch < 0 swings the bottom backwards (around the torso's X axis), roll tilts it
 -- sideways. `forward`, `right` and `up` are the root's velocity in its own frame (studs/s), `t` the clock, `phase` a
--- per-piece offset.
+-- per-panel offset (every piece of one panel shares it, so trims stay on their cloth).
 function ClothSway.target(
 	side: string,
 	amp: number,
@@ -33,6 +33,76 @@ end
 -- One spring step from `current` towards `target` over `dt` seconds.
 function ClothSway.step(current: number, target: number, dt: number): number
 	return current + (target - current) * math.min(1, dt * C.stiffness)
+end
+
+-- Owner 2026-12-08 ("stroje się bugują"): a rigid tabard, skirt or cape must not let the legs through when they swing.
+-- A panel hangs `hem` studs below its hinge (y, z) in the frame of the part it hangs on (+Y up, -Z forward), its face
+-- towards the body `inner` studs (z) from the hinge, across x0..x1. A limb is a segment a -> b along its axis, `w` half
+-- its width (x) and `r` half its depth (z).
+export type Panel = { y: number, z: number, hem: number, inner: number, x0: number, x1: number }
+export type Limb = {
+	ax: number,
+	ay: number,
+	az: number,
+	bx: number,
+	by: number,
+	bz: number,
+	w: number,
+	r: number,
+}
+
+local SAMPLES = 6
+
+-- The pitch limit that keeps the panel off every limb (Config.Cloth.margin): a front panel needs pitch >= the bound
+-- (it swings forward, out of the way of a thigh coming up), a back panel pitch <= the bound (a cape stops at the
+-- calves and the back instead of passing through them). No limb under the panel = no limit (the widest swing).
+function ClothSway.bound(side: string, panel: Panel, limbs: { Limb }): number
+	local front = side == "front"
+	local top = panel.y - 0.05
+	local bottom = panel.y - panel.hem
+	local face = panel.z + panel.inner
+	local limit = if front then -C.maxSwing else C.maxSwing
+	for _, limb in limbs do
+		-- the part of the limb between the hinge and the hem
+		local ay, by = limb.ay, limb.by
+		local lo, hi = math.min(ay, by), math.max(ay, by)
+		if hi < bottom or lo > top then
+			continue
+		end
+		local from, to = math.max(lo, bottom), math.min(hi, top)
+		local span = by - ay
+		for i = 0, SAMPLES do
+			local y = from + (to - from) * i / SAMPLES
+			local t = if math.abs(span) > 1e-6 then (y - ay) / span else 0
+			local x = limb.ax + (limb.bx - limb.ax) * t
+			local z = limb.az + (limb.bz - limb.az) * t
+			if x + limb.w < panel.x0 - C.margin or x - limb.w > panel.x1 + C.margin then
+				continue
+			end
+			local dy = panel.y - y
+			if dy <= 0.05 then
+				continue
+			end
+			if front then
+				-- the face must stay in front of the limb's front: face - dy * tan(pitch) <= z - r - margin
+				local need = math.atan2(face - (z - limb.r) + C.margin, dy)
+				limit = math.max(limit, need)
+			else
+				-- behind the limb's back: face + dy * tan(-pitch) >= z + r + margin
+				local need = -math.atan2((z + limb.r) + C.margin - face, dy)
+				limit = math.min(limit, need)
+			end
+		end
+	end
+	return math.clamp(limit, -C.maxSwing, C.maxSwing)
+end
+
+-- The pitch a panel takes: its spring value, kept off the limbs by `bound`.
+function ClothSway.keep(side: string, pitch: number, bound: number): number
+	if side == "front" then
+		return math.max(pitch, bound)
+	end
+	return math.min(pitch, bound)
 end
 
 return ClothSway

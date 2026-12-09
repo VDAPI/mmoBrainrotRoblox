@@ -9,9 +9,13 @@ local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
 local Maps = require("../src/shared/Data/Maps")
 local MapTerrain = require("../src/shared/Logic/MapTerrain")
+local Dressing = require("../src/shared/Logic/MeadowsGen/Dressing")
 local MeadowsGen = require("../src/shared/Logic/MeadowsGen")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local Portals = require("../src/shared/Data/Portals")
+local SignSpots = require("../src/shared/Logic/SignSpots")
 local Spawns = require("../src/shared/Data/Spawns")
+local TerrainLayers = require("../src/shared/Logic/TerrainLayers")
 local Test = require("./Test")
 
 local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -190,7 +194,8 @@ describe("Meadows generator (S26)", function()
 	it("stays within the server part budget (S20 map ~2150 parts, +30%)", function()
 		local counts = MeadowsGen.counts()
 		local map = assert(Maps.get("meadows"))
-		-- portals, cave mouths, signposts and road lanterns from Prefabs add ~300 more parts
+		-- portals, cave mouths and signposts from Prefabs add ~300 more parts (2026-12-08: the road lanterns are
+		-- MeadowsGen's, counted here)
 		expect(counts.shell + 300 <= (map.maxParts or 0)).toBe(true)
 		expect(counts.detail > counts.shell).toBe(true)
 	end)
@@ -202,6 +207,62 @@ describe("Meadows generator (S26)", function()
 			expect(math.abs(b.at.x) <= half and math.abs(b.at.z) <= half).toBe(true)
 			expect(b.at.y == b.at.y and b.at.y > -24 and b.at.y < 48).toBe(true)
 			expect(#b.bp.pieces > 0).toBe(true)
+		end
+	end)
+
+	it("owner 2026-12-08: lights the roads with Blender lanterns beside them, the lamp over the road", function()
+		local signs = SignSpots.forMap("meadows", function(x: number, z: number): boolean
+			return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5
+		end)
+		local lanterns = {}
+		for _, b in MeadowsGen.all() do
+			if string.match(b.name, "^RoadLantern_") then
+				table.insert(lanterns, b)
+			end
+		end
+		expect(#lanterns >= 25).toBe(true)
+		for i, b in lanterns do
+			local x, z = b.at.x, b.at.z
+			-- on dry, even ground inside the land, on the road's verge
+			expect(MeadowsTerrain.rim.inside(x, z, 30)).toBe(true)
+			expect(MeadowsTerrain.isWater(x, z)).toBe(false)
+			expect(MeadowsTerrain.streamDistance(x, z) > 5).toBe(true)
+			-- off every road, LANTERN_OFF past the edge of the road it lights (near a junction another road may
+			-- pass closer to its centre line)
+			expect(MeadowsTerrain.roadDistance(x, z) > 1.5).toBe(true)
+			local own, ownD = 0, math.huge
+			for ri, road in DATA.roads do
+				local d = TerrainLayers.nearest(MeadowsTerrain.roadLine(ri), x, z) - road.width / 2
+				if math.abs(d - Dressing.LANTERN_OFF) < math.abs(ownD - Dressing.LANTERN_OFF) then
+					own, ownD = ri, d
+				end
+			end
+			expect(math.abs(ownD - Dressing.LANTERN_OFF) < 0.5).toBe(true)
+			-- its arm (local +X) and lamp lean over that road
+			local r = math.rad(b.at.rot)
+			local lx, lz = x + math.cos(r) * 1.1, z - math.sin(r) * 1.1
+			local lampD = TerrainLayers.nearest(MeadowsTerrain.roadLine(own), lx, lz) - DATA.roads[own].width / 2
+			expect(lampD < ownD - 1).toBe(true)
+			-- the Blender lantern around the lamp
+			local slot, lamp = false, false
+			for _, kit in b.bp.kits do
+				slot = slot or kit.key == "prop:lantern"
+			end
+			for _, piece in b.bp.pieces do
+				lamp = lamp or piece.tag == "lamp"
+			end
+			expect(slot and lamp).toBe(true)
+			-- clear of the signs, the portals and each other
+			for _, sign in signs do
+				expect(SignSpots.distance(sign, x, z) >= 4).toBe(true)
+			end
+			for _, p in Portals.onMap("meadows") do
+				expect((x - p.x) ^ 2 + (z - p.z) ^ 2 >= 18 * 18).toBe(true)
+			end
+			for k = i + 1, #lanterns do
+				local o = lanterns[k].at
+				expect((x - o.x) ^ 2 + (z - o.z) ^ 2 >= 40 * 40).toBe(true)
+			end
 		end
 	end)
 

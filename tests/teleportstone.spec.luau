@@ -222,23 +222,18 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 		T.expect(Inventory.used(inv)).toBe(2)
 	end)
 
-	T.it("the Everlasting Map Stone is bought again and again; the other stones once per account", function()
+	T.it("every everlasting stone is bought again and again, each for its price; no free copies", function()
 		for _, entry in PortalData.list do
-			local owner = { dragonShards = 100000, portalStones = { [entry.itemId] = true } }
-			local wanted = entry.itemId == "stone_map"
-			T.expect({ entry.itemId, entry.many == true }).toEqual({ entry.itemId, wanted })
-			local ok, err = PortalShop.canBuy(entry, "perm", 1, owner, 3)
-			T.expect({ entry.itemId, ok, err }).toEqual({
+			local rich = { dragonShards = 100000, gold = 0 }
+			T.expect({ entry.itemId, PortalShop.canBuy(entry, "perm", 1, rich) }).toEqual({ entry.itemId, true, nil })
+			T.expect({ entry.itemId, PortalShop.canBuy(entry, "claim", 1, rich) }).toEqual({
 				entry.itemId,
-				wanted,
-				if wanted then nil else "portalshop.error.owned",
+				false,
+				"error.badRequest",
 			})
-			-- the free copy stays one at a time
-			T.expect({ PortalShop.canBuy(entry, "claim", 1, owner, 1) }).toEqual({ false, "portalshop.error.have" })
-			T.expect({ PortalShop.canBuy(entry, "claim", 1, owner, 0) }).toEqual({ true, nil })
 		end
 		local map = PortalData.get("stone_map") :: PortalData.Entry
-		local poor = { dragonShards = map.perm - 1, portalStones = { stone_map = true } }
+		local poor = { dragonShards = map.perm - 1 }
 		T.expect({ PortalShop.canBuy(map, "perm", 1, poor) }).toEqual({ false, "premium.error.shards" })
 	end)
 
@@ -306,13 +301,19 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 		end
 	end)
 
-	T.it("an everlasting stone stays out of the vault (no free copies past the rest)", function()
-		local deposit = require("@lune/fs").readFile("src/server/Services/DepositService.luau")
-		T.expect(string.find(deposit, "TeleportStone.everlasting(Items.get(item.id))", 1, true) ~= nil).toBe(true)
-		for _, lang in { "pl", "en" } do
-			T.expect(Locale.has("deposit.error.stone", lang)).toBe(true)
+	T.it(
+		"owner 2026-12-08: an everlasting stone goes through the deposit, the Portal Master binds what he sells",
+		function()
+			local fs = require("@lune/fs")
+			local deposit = fs.readFile("src/server/Services/DepositService.luau")
+			T.expect(string.find(deposit, "TeleportStone.everlasting", 1, true)).toBe(nil)
+			local shop = fs.readFile("src/server/Services/PortalShopService.luau")
+			T.expect(string.find(shop, 'Binding.apply(item, "premium")', 1, true) ~= nil).toBe(true)
+			for _, lang in { "pl", "en" } do
+				T.expect(Locale.has("deposit.error.stone", lang)).toBe(false)
+			end
 		end
-	end)
+	)
 
 	T.it("one main quest gives one unset Everlasting Map Stone", function()
 		local found = 0

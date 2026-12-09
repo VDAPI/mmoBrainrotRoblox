@@ -28,6 +28,7 @@ export type Service =
 	| "huntshop" -- S134k: the Huntmaster's shop for Hunter's Marks (Data/HuntShop)
 	| "wanderer" -- S159w: the wandering merchant's goods (Data/WanderingMerchant, WanderingMerchantController)
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
+	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 
 export type NpcDef = {
 	id: string,
@@ -307,6 +308,10 @@ townsfolk(
 -- S160k (owner 2026-10-21): the Portal Master inside the east gate (Data/Town/npcExtra): every teleport stone of the
 -- game for Dragon Shards, by the piece or forever (Data/PortalShop, PortalShopService).
 townsfolk("portalmaster", { body = "#2E3A6B", accent = "#7FB8FF" }, "◈", { services = { "talk", "portalshop" } })
+
+-- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (Data/Town/npcExtra):
+-- for gold the EXP of the current level goes back to 0, never a level down (Logic/ExpReset, ExpResetService).
+townsfolk("oblivion_monk", { body = "#3B3650", accent = "#B9A9E3" }, "⌛", { services = { "talk", "expreset" } })
 
 -- S102: an NPC of a region map standing on a prepared spot of Areas.byMap[map].npcSpots (S27 on the Meadows, S103-S108
 -- elsewhere); `extra.services` / `shop` / `wiki` as for townsfolk; S103: `extra.ghost`; S104: `extra.showFrom`.

@@ -254,6 +254,14 @@ ClassKits.SWAY = table.freeze({
 	md_sash_tail = sway({ 0.35, -0.6, -0.74 }, "front", 1),
 } :: { [string]: Sway })
 
+-- Owner's review 2026-12-08 ("the NPCs' hats cover their eyes"), measured in Studio 2026-12-09: the brims of these
+-- kits' hats sat 0.06-0.12 studs over the face's centre, on the eye line. Every Head piece of the kit is worn this many
+-- studs higher (on the standard head; it grows with the head), the brim above the brows.
+ClassKits.HAT_LIFT = table.freeze({
+	npc_worker = 0.26,
+	npc_merchant = 0.24,
+} :: { [string]: number })
+
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
 
 return table.freeze(ClassKits)

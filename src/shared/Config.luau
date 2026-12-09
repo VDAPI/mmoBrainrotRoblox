@@ -339,6 +339,10 @@ local Config = {
 	-- max(goldMin, goldPerLevel x character level) gold (Logic/CharacterLook.changeCost): 2-15% of a level's income
 	-- on 20 / 45 / 70 / 100 (tests/balance.spec "S132 look change"); goldMin covers levels 1-20.
 	LookChange = { goldPerLevel = 15, goldMin = 300 },
+	-- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion takes the EXP of the current level back to 0 (never a level
+	-- down) for goldPerLevel x level gold, at least goldMin (Logic/ExpReset, ExpResetService). A gold sink outside the
+	-- pace model (it only takes progress away).
+	ExpReset = { goldPerLevel = 60, goldMin = 600 },
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item
@@ -618,11 +622,15 @@ local Config = {
 	-- on foot, at most 2x: riding and sprinting players are caught up by teleport) and `speedLead`; the server loop
 	-- ticks every `tick` seconds; companion lines at most every `lineGap` seconds; a leading companion aims
 	-- `lookAhead` studs ahead along its route; a following one recomputes its path at most every `pathEvery` seconds.
+	-- Owner 2026-12-08 (relog mid-escort): a leader that joins again (relog, back on its map) next to a player standing
+	-- within `resumeRoute` studs of its route picks the walk up there instead of calling them back to its start.
 	-- Owner 2026-12-07 ("animations are boring"): capes, tabards, stoles and cords of the Blender class kits swing with
 	-- the character (Logic/ClothSway, Controllers/ClothController; pieces in Data/ClassKits.SWAY). Angles in radians:
 	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
 	-- front, `roll` at full side speed, `flutter` the idle wave at `flutterHz`, `stiffness` = spring per second;
 	-- characters further than `radius` studs from the camera stay still, at most `budget` characters per frame.
+	-- Owner 2026-12-08 ("stroje się bugują"): a hanging panel never passes through the legs or the body: it keeps
+	-- `margin` studs off them (Logic/ClothSway.bound), swinging out at most `maxSwing`.
 	Cloth = {
 		pitch = 0.6,
 		runSpeed = 18,
@@ -635,6 +643,8 @@ local Config = {
 		stiffness = 7,
 		radius = 90,
 		budget = 24,
+		margin = 0.06,
+		maxSwing = 1.35,
 	},
 	Companion = {
 		followDist = 6,
@@ -657,6 +667,7 @@ local Config = {
 		lineGap = 30,
 		lookAhead = 8,
 		pathEvery = 1,
+		resumeRoute = 40,
 	},
 	-- Story cutscenes (S102, Data/Cutscenes + Logic/Cutscenes + CutsceneController; client timing, not balance):
 	-- fades last `fade` s, a chapter title stays `titleSeconds`, a line `lineMin`..`lineMax` s at `lineCharsPerSecond`

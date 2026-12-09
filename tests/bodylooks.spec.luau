@@ -99,22 +99,22 @@ describe("Creator looks (W10)", function()
 		end
 	)
 
-	it("hair fixes 2026-10-31: toned hairs offer the colours they reach, a save gets the nearest", function()
+	it("hair fixes 2026-10-31: toned Roblox hairs reach only some colours, a save gets the nearest", function()
 		-- a light texture takes every colour (block body 2026-11-01: every hairstyle is a toned classic one, the brown
 		-- ones offer the browns and reds, the golden ones reach dark blond)
 		for id, def in BodyLooks.hairs do
 			if def.light then
-				expect(`{id} {#CharacterLook.hairColors(id)}`).toBe(`{id} {#ClassLooks.HAIR_COLORS}`)
+				expect(`{id} {#CharacterLook.textureHairColors(id)}`).toBe(`{id} {#ClassLooks.HAIR_COLORS}`)
 			end
 		end
 		for _, id in { "hair_short", "hair_fringe", "hair_bob", "hair_long", "hair_ponytail" } do
-			expect(`{id} {table.find(CharacterLook.hairColors(id), "hc_chestnut") ~= nil}`).toBe(`{id} true`)
+			expect(`{id} {table.find(CharacterLook.textureHairColors(id), "hc_chestnut") ~= nil}`).toBe(`{id} true`)
 		end
-		expect(table.find(CharacterLook.hairColors("hair_slicked"), "hc_darkblond") ~= nil).toBe(true)
-		expect(#CharacterLook.hairColors("hair_shaved")).toBe(#ClassLooks.HAIR_COLORS)
+		expect(table.find(CharacterLook.textureHairColors("hair_slicked"), "hc_darkblond") ~= nil).toBe(true)
+		expect(#CharacterLook.textureHairColors("hair_shaved")).toBe(#ClassLooks.HAIR_COLORS)
 		-- every range keeps black and is in the palette's order
 		for _, hair in ClassLooks.HAIRS do
-			local offered = CharacterLook.hairColors(hair.id)
+			local offered = CharacterLook.textureHairColors(hair.id)
 			expect(`{hair.id} {offered[1]}`).toBe(`{hair.id} hc_black`)
 			local last = 0
 			for _, id in offered do
@@ -129,7 +129,7 @@ describe("Creator looks (W10)", function()
 			end
 		end
 		-- Belle Of Belfast (red): the reds and browns, no blond, grey or white
-		local braid = CharacterLook.hairColors("hair_braid")
+		local braid = CharacterLook.textureHairColors("hair_braid")
 		for _, id in { "hc_black", "hc_brown", "hc_auburn", "hc_red" } do
 			expect(`{id} {table.find(braid, id) ~= nil}`).toBe(`{id} true`)
 		end
@@ -138,28 +138,42 @@ describe("Creator looks (W10)", function()
 		end
 		-- the blue-black side ponytail stays black, the red-brown charmer stops before the blonds, the golden straight
 		-- hair reaches dark blond but not the pale colours, the pastel bun takes the whole palette
-		expect(table.find(CharacterLook.hairColors("hair_sidetail"), "hc_brown") ~= nil).toBe(false)
-		expect(table.find(CharacterLook.hairColors("hair_charmer"), "hc_chestnut") ~= nil).toBe(true)
-		expect(table.find(CharacterLook.hairColors("hair_charmer"), "hc_blond") ~= nil).toBe(false)
-		expect(table.find(CharacterLook.hairColors("hair_straight"), "hc_darkblond") ~= nil).toBe(true)
-		expect(table.find(CharacterLook.hairColors("hair_straight"), "hc_white") ~= nil).toBe(false)
-		expect(#CharacterLook.hairColors("hair_bun")).toBe(#ClassLooks.HAIR_COLORS)
+		expect(table.find(CharacterLook.textureHairColors("hair_sidetail"), "hc_brown") ~= nil).toBe(false)
+		expect(table.find(CharacterLook.textureHairColors("hair_charmer"), "hc_chestnut") ~= nil).toBe(true)
+		expect(table.find(CharacterLook.textureHairColors("hair_charmer"), "hc_blond") ~= nil).toBe(false)
+		expect(table.find(CharacterLook.textureHairColors("hair_straight"), "hc_darkblond") ~= nil).toBe(true)
+		expect(table.find(CharacterLook.textureHairColors("hair_straight"), "hc_white") ~= nil).toBe(false)
+		expect(#CharacterLook.textureHairColors("hair_bun")).toBe(#ClassLooks.HAIR_COLORS)
 		-- a colour a hairstyle does not offer: the nearest one, never a different hairstyle; a client may not send it
-		expect(CharacterLook.fitHairColor("hair_braid", "hc_red")).toBe("hc_red")
-		expect(CharacterLook.fitHairColor("hair_braid", "hc_blond")).toBe("hc_chestnut")
-		expect(CharacterLook.fitHairColor("hair_braid", "hc_grey")).toBe("hc_dark")
-		expect(CharacterLook.fitHairColor("hair_sidetail", "hc_brown")).toBe("hc_black")
+		expect(CharacterLook.nearestHairColor(braid, "hc_red")).toBe("hc_red")
+		expect(CharacterLook.nearestHairColor(braid, "hc_blond")).toBe("hc_chestnut")
+		expect(CharacterLook.nearestHairColor(braid, "hc_grey")).toBe("hc_dark")
+		expect(CharacterLook.nearestHairColor(CharacterLook.textureHairColors("hair_sidetail"), "hc_brown")).toBe(
+			"hc_black"
+		)
+	end)
+
+	it("owner 2026-12-08 night: the face kit's hairstyles take every hair colour", function()
+		expect(BodyLooks.kitHair).toBe(true)
+		for _, hair in ClassLooks.HAIRS do
+			local offered = CharacterLook.hairColors(hair.id)
+			expect(`{hair.id} {#offered}`).toBe(`{hair.id} {#ClassLooks.HAIR_COLORS}`)
+			for i, c in ClassLooks.HAIR_COLORS do
+				expect(`{hair.id} {offered[i]}`).toBe(`{hair.id} {c.id}`)
+			end
+		end
+		-- a colour the old red braid did not reach stays, and a client may send it
 		local look = CharacterLook.normalize({
 			face = "face_calm",
 			skin = "skin_2",
 			hair = "hair_braid",
 			hairColor = "hc_white",
 		})
-		expect(`{look.hair} {table.find(braid, look.hairColor :: string) ~= nil}`).toBe("hair_braid true")
-		local sent = table.clone(look) :: any
-		sent.hairColor = "hc_white"
-		expect(CharacterLook.isValid(sent)).toBe(false)
+		expect(`{look.hair} {look.hairColor}`).toBe("hair_braid hc_white")
 		expect(CharacterLook.isValid(look)).toBe(true)
+		expect(CharacterLook.fitHairColor("hair_sidetail", "hc_paleblond")).toBe("hc_paleblond")
+		-- an unknown colour falls back to the first of the palette
+		expect(CharacterLook.fitHairColor("hair_bun", "hc_nope")).toBe("hc_black")
 	end)
 
 	it("random looks are always valid, with natural skin tones", function()
@@ -201,6 +215,7 @@ describe("Creator looks (W10)", function()
 			build = "build_strong",
 			paint = "paint_rune",
 			paintColor = "pc_woad",
+			eyes = "ec_blue",
 		})
 		local spec = CharacterLook.resolve({ classId = "Mage", look = look, robloxAvatar = false })
 		local face = spec.face :: CharacterLook.FaceSpec
@@ -208,6 +223,10 @@ describe("Creator looks (W10)", function()
 		expect(face.browsId).toBe(BodyLooks.brows.brows_3)
 		expect(face.beard).toBe("beard_goatee")
 		expect(face.paintColor).toBe(ClassLooks.paintColorById.pc_woad.color)
+		expect(face.eyes).toBe(ClassLooks.eyeColorById.ec_blue.color)
+		local plain =
+			CharacterLook.resolve({ classId = "Mage", look = CharacterLook.normalize(nil), robloxAvatar = false })
+		expect((plain.face :: CharacterLook.FaceSpec).eyes).toBe(ClassLooks.eyeColorById.ec_brown.color)
 		expect(spec.build.width).toBe(BodyLooks.builds.build_strong.width)
 		local other =
 			CharacterLook.resolve({ classId = "Mage", look = CharacterLook.normalize(nil), robloxAvatar = false })
@@ -270,9 +289,9 @@ describe("Hair tint (W09)", function()
 			local kr, kg = HairTint.channels("#2B2724")
 			expect(close((n[1] * kr) / (n[2] * kg), cr / cg)).toBe(true)
 		end
-		-- every offered colour of every toned hair keeps at least 1 / REACH of its brightness
+		-- every colour a toned Roblox hair offers keeps at least 1 / REACH of its brightness
 		for hairId, def in BodyLooks.hairs do
-			for _, id in CharacterLook.hairColors(hairId) do
+			for _, id in CharacterLook.textureHairColors(hairId) do
 				local c = ClassLooks.hairColorById[id].color :: string
 				local ok = def.tone == nil or HairTint.reach(c, def.tone) <= HairTint.REACH
 				expect(`{hairId} {id} {ok}`).toBe(`{hairId} {id} true`)

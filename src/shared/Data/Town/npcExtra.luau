@@ -25,6 +25,10 @@ local spots: { [string]: Types.Spot } = {
 	-- he stood with his back to the gate and the guard behind him showed its plate over his head): facing 270 (east,
 	-- the gate) and 11 studs nearer the street, off the line from the town to the guard at 270, -16
 	portalmaster = { x = 250, z = -5, facing = 270 },
+	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (south side, between
+	-- the lamps l062, l073 and l074, more than 10 studs from each, so the lamp plan stays), facing the town street (west):
+	-- facing north the stablemaster's plate stood behind him (tests/npcplates)
+	oblivion_monk = { x = 240, z = 10, facing = 90 },
 }
 
 return spots

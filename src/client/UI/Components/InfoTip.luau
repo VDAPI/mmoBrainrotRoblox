@@ -22,6 +22,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Popover = require(ReplicatedStorage.Shared.Logic.Popover)
 local Scale = require(script.Parent.Parent.Scale)
 local Theme = require(script.Parent.Parent.Theme)
+local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
 local Tooltip = require(script.Parent.Tooltip)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -239,6 +240,47 @@ function InfoTip.mount(scope: Scope, parent: Instance)
 		local size = use(own)
 		return Vector2.new(size.X, math.min(size.Y, MAX_HEIGHT))
 	end)
+	local shown = scope:Computed(function(use): string
+		local body = TipText.safeRich(use(shownText) or "")
+		local heading = use(shownTitle)
+		if heading then
+			return `<font color="{Theme.hex(Theme.Iron.Heading)}"><b>{TipText.safeRich(heading)}</b></font>\n{body}`
+		end
+		return body
+	end)
+	local function padding(): Instance
+		return scope:New("UIPadding")({
+			PaddingTop = UDim.new(0, Theme.Padding.Small),
+			PaddingBottom = UDim.new(0, Theme.Padding.Small),
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
+		})
+	end
+	-- Owner 2026-12-08 (POPRAWKI1 #3, the text ran down letter by letter in a sliver): a wrapped label with automatic
+	-- width inside the ScrollingFrame wrapped at the canvas width, 0, and the box took its width from that label. The
+	-- text is measured by an invisible twin in the layer itself (the whole screen wide, capped at MAX_WIDTH), and the
+	-- label in the box gets the measured size outright.
+	scope:New("TextLabel")({
+		Name = "InfoTipMeasure",
+		Parent = parent,
+		BackgroundTransparency = 1,
+		TextTransparency = 1,
+		Position = UDim2.fromOffset(-4000, -4000),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = UDim2.fromOffset(0, 0),
+		Text = shown,
+		RichText = true,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		Interactable = false,
+		[Out("AbsoluteSize")] = textSize,
+		[Children] = {
+			padding(),
+			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(MAX_WIDTH, math.huge) }),
+		},
+	})
 	local box = scope:New("ScrollingFrame")({
 		Name = "InfoTip",
 		Parent = parent,
@@ -279,33 +321,20 @@ function InfoTip.mount(scope: Scope, parent: Instance)
 			scope:New("TextLabel")({
 				Name = "Text",
 				BackgroundTransparency = 1,
-				AutomaticSize = Enum.AutomaticSize.XY,
-				Size = UDim2.fromOffset(0, 0),
-				Text = scope:Computed(function(use): string
-					local body = use(shownText) or ""
-					local heading = use(shownTitle)
-					if heading then
-						return `<font color="{Theme.hex(Theme.Iron.Heading)}"><b>{heading}</b></font>\n{body}`
-					end
-					return body
+				Size = scope:Computed(function(use): UDim2
+					local size = use(own)
+					return UDim2.fromOffset(size.X, size.Y)
 				end),
+				Text = shown,
 				RichText = true,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Top,
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Iron.Text,
 				ZIndex = Z,
-				[Out("AbsoluteSize")] = textSize,
-				[Children] = {
-					scope:New("UIPadding")({
-						PaddingTop = UDim.new(0, Theme.Padding.Small),
-						PaddingBottom = UDim.new(0, Theme.Padding.Small),
-						PaddingLeft = UDim.new(0, 12),
-						PaddingRight = UDim.new(0, 12),
-					}),
-					scope:New("UISizeConstraint")({ MaxSize = Vector2.new(MAX_WIDTH, math.huge) }),
-				},
+				[Children] = padding(),
 			}),
 		},
 	}) :: ScrollingFrame

@@ -16072,6 +16072,66 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Do zrobienia w Studio: import `art/face/face_kit.glb`, wgranie obrazków `art/face`, ustawienie `BodyLooks.faceLayout`.
 - Przegląd w Studio Play: Łąki i Mroźne Szczyty w oknie M i na minimapie (pierwszy obraz po ~9 s); góry za brzegiem krainy przyciemnione do jednej szarości kamienia (`MapRelief` `EDGE_TONE`, `MOUNTAIN`), bo śnieg i skała dawały tam szum.
 
+## Noc 2026-12-08: towarzysz z questu w całości
+- Zmienione: `Services/NpcService` (`Figure`: `RigJoints.motorize`), `Services/CompanionService` (wyłączone stany
+  przewracania, `RequiresNeck = false`, spaw luźnych części, `keepUpright`, `teleport` zeruje prędkość).
+
+## 2026-12-08: podpowiedzi przedmiotów, dymek (i), tytuły, tracker (POPRAWKI1 #3, #7, #8, #10, #11, #12)
+- Zmienione: `Components/ItemTooltip` (nowy wygląd, panel „Założone” obok, `blockWhile`), `Logic/TooltipModel` (`headLine` = typ, `requirements`, wymagania i wartość w widoku skróconym), `Logic/TipText` (`safeRich`, `colorValues`), `Components/InfoTip` (pomiar tekstu), `Components/Tooltip`, `Data/UiPalette` (`itemTip` z parami kontrastu), `UI/Theme`, `CharacterWindow/TitleChooser`, `Hud/QuestTracker` (wszystkie poboczne, „➤” na wierszu, podłoga nad strefami), `Controllers/QuestController` (`Track` do trackera), `UI/HudDrag`, `Logic/HudLayout` (`nearestUsable`), Locale, testy (`tiptext`, `tooltip`, `itemcompare`, `itemvalue`, `hudlayout`).
+- Plan i opis dla właściciela: `/mnt/project-files/wyglad/noc-2026-12-08/TOOLTIPY-UI.md`.
+
+## Noc 2026-12-08: wszyscy towarzysze questów (18)
+- Zmienione: `Logic/Companion` (`resumeAt`, `resume`), `Config.Companion.resumeRoute`,
+  `Services/CompanionService` (`templates`, `figureOf`, `groundAt`, `refOf`, budowa w `task.spawn`),
+  `Controllers/NpcController` (`away`, `touched`), test „joining again…” w `tests/companion.spec`.
+
+## Noc 2026-12-08: dźwięki broni, questów i muzyka (POPRAWKI1 pkt 2)
+- Właściciel: „dźwięki trzeba dodać, bo jest jeden na wszystko, kusza dźwięk kuszy, odbieranie questów zmienić na lepszy
+  dźwięk, podczas cutscenki muzyczka i ogólnie podczas gameplayu”. Przyczyna: ok. 20 dźwięków Creator Store dzielonych
+  przez wszystko, puste trafienia w zbroję / drewno / kamień, ciche potwory i bossowie, brak muzyki, fanfara poziomu na
+  każdą udaną akcję.
+- Nowe: `Data/AudioIds` (ID wgranych plików), `Data/Music` (14 utworów, biom / mapa / nastrój sceny), `Logic/MusicPick`,
+  `Controllers/MusicController` (dwa Soundy na zmianę, przenikanie, powrót muzyki mapy od miejsca), `tools/audio/wgraj_dzwieki.py`
+  (Open Cloud: wgrywa paczkę, zapisuje ID, `--git`), `docs/DZWIEKI.md` (pliki, źródła CC0, instrukcja), `tests/music.spec`.
+- Zmienione: `Data/Sfx` (`WEAPON_GROUP`, klucze `weapon.<grupa>.<start|swing|release|hit>`, `swing.unarmed`,
+  `ui.quest.accept`, `ui.success`, `UPLOADS` / `applyUploads`), `Logic/SfxRules` (`weaponKey`, `attackKeys` z bronią),
+  `CombatFxController` (klucze broni, warstwa trafienia broni), `SfxController` („levelUp” → `ui.success`),
+  `QuestDialog` / `ContractActions` (przyjęcie → `ui.quest.accept`, oddanie słychać z `QuestCompleted`),
+  `CutsceneController.Current`, `WorldController` (bez muzyki), `AttackMotions.SFX.unarmed`, `tools/balance_reasons`.
+- Paczka: 93 pliki OGG (79 dźwięków, 14 utworów) w `Downloads\do_wgrania` właściciela; przed wgraniem gra brzmi jak dotąd.
+- Dla właściciela: klucz API Open Cloud (Assets Read + Write) i `py tools\audio\wgraj_dzwieki.py --user-id <ID> --git`
+  (`docs/DZWIEKI.md` → „Wgrywanie”); limit Roblox 100 audio / 30 dni z weryfikacją ID.
+## Noc 2026-12-08: Mistrz Portali i portale w bramach (POPRAWKI1 #5, #6)
+- Mistrz Portali: `Data/PortalShop` (pole `gold`, nowe ceny wiecznych), `Logic/PortalShop` (tryby `gold` / `piece` /
+  `perm`, `amount`, `counted`, `currency`; bez `claim` i `owned`), `Services/PortalShopService` (złoto albo odłamki,
+  wiązanie „premium” dla wszystkiego), `UI/Screens/PortalShopWindow` (trzy przyciski, okno ilości z ceną na żywo),
+  `UI/Components/Modal` (`Input.Initial`, `Input.OnChange`), `Services/DepositService` (wieczne kamienie wchodzą),
+  Locale (nowe klucze, usunięte `portalshop.claim*`, `owned*`, `error.*`, `deposit.error.stone`, kwestie Teodora),
+  `tests/portalshop.spec`, `tests/teleportstone.spec`, `tests/uifit.spec`.
+- Portale: `Data/Portals.MODEL_OPENING.common_portal_02` (pole w runicznym łuku, pomiar siatki), `tests/portals.spec`.
+- Po Studio Play: `Data/Quests/Main` (frostSign przez schody), `Logic/Companion` (`ahead`, `hurry`, `bestAlong` / `sinceBest`),
+  `Services/CompanionService` (szybkość `hurry`), 2 testy w `tests/companion.spec`.
+
+## Noc 2026-12-08: latarnie przy drogach i jeziorko pod wodospadem (Łąki)
+- Właściciel (zrzuty): „brzydkie lampy na mapach”, „jeziorko pobugowane przy jaskini mnichów”. Plany i wynik:
+  `wyglad/noc-2026-12-08/LAMPY.md`, `JEZIORKO.md` w plikach projektu. Przyczyna jeziorka sprawdzona w Studio Play.
+- Zmienione: `Logic/MeadowsGen/Dressing` (`lanternSpots`, `LANTERN_*`, `roadLanterns`), `World/Prefabs` (bez `lantern`,
+  `areaFeatures(ctx, data, color)`), `World/RegionLayout`, `World/Layouts/meadows`, `Util/BlueprintBuild` (Neon modelu
+  wokół lampy), `Data/Terrain/meadows` (`pond`), `Logic/MeadowsTerrain` (`pondCut`, `lowBank`, `waterOf`, `materialAt`),
+  `Logic/TerrainLayers` (`lipLow`, `voxels`, `voxelWater`), `tests/PerfBudgets` (Łąki shell 2550).
+- Testy: `meadows.spec` (latarnie), `meadowsterrain.spec` (misa, brzeg, skalne ściany), `waterfall.spec` (krawędź
+  uskoku, próg); dane wiki (łowisko przy sadzawce o 1 stud).
+
+## 2026-12-08: zwierzaki na ziemi i chodzące, zestawy wszędzie, Mnich Zapomnienia
+- Właściciel (POPRAWKI1 #4, #13, #14): zmiana zestawu umiejętności kiedy się chce; towarzysze w połowie pod ziemią i
+  sztywni; NPC do cofania postępu doświadczenia w obecnym poziomie za złoto.
+- Nowe: `Logic/PetWander` (pierścień wokół właściciela, przystanki, spojrzenia; `tests/petwander.spec`),
+  `Logic/ExpReset` (cena, warunki; `tests/expreset.spec`), `Services/ExpResetService` (remote `ResetLevelExp`).
+- Zmienione: `Controllers/PetController` (grunt promieniem, przechył na zboczu, trucht za właścicielem, spacer, oddech,
+  ogon szybciej w biegu), `Util/CosmeticLook` (zwierzak z Blendera na łapach), `Logic/Paths.canEdit` (zestaw wszędzie poza
+  walką), `PathService` (bez `inRun`), `Data/Npcs` (usługa `expreset`, `oblivion_monk`), `Data/Town/npcExtra` (240, 10),
+  `Data/NpcLooks`, `Data/NpcStyles`, `Logic/MapMarkers`, `WorldMap/Cards`, `NpcController` (okno potwierdzenia z poziomem,
+  procentem i ceną), `Config.ExpReset`, `tools/balance_reasons`, Locale, `docs/ROZWOJ.md` 2.9, `docs/DESIGN.md`, dane wiki.
 ## 2026-12-08: podpisy umiejętności (efekty każdej umiejętności osobno)
 - Właściciel: umiejętności „na jedno kopyto”, mało cząsteczek, „kwadraty pobugowane”. Przyczyny: każde trafienie to ta
   sama paczka (gwiazda trafienia, iskry, pierścień, wspólny sok), a błyskawice, odłamki, kolce i drzazgi to świecące klocki.

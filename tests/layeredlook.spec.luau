@@ -12,7 +12,17 @@ describe("Layered robes and capes (owner 2026-12-07)", function()
 		return true
 	end
 
+	it("the robes are off for now: every kit wears its own cloth (owner 2026-12-08, POPRAWKI1 #9)", function()
+		expect(LayeredLooks.ENABLED).toBe(false)
+		for kit in LayeredLooks.BY_KIT do
+			expect({ kit, LayeredLook.worn(kit, false, all) }).toEqual({ kit, {} })
+		end
+	end)
+
 	it("a base kit wears its layered pieces only once they are in the place and never in a preview", function()
+		if not LayeredLooks.ENABLED then
+			return
+		end
 		expect(LayeredLook.worn("kit_mage", false, all)).toEqual({ "mage_robe" })
 		expect(LayeredLook.worn("kit_mage", true, all)).toEqual({})
 		expect(LayeredLook.worn("kit_mage", false, function()

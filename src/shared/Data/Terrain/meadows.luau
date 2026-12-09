@@ -244,6 +244,13 @@ return table.freeze({
 	-- down to `floor` and holds the pool's water; the wall above keeps its face. Within `wet` studs of the point the
 	-- dry ground under `wetTop` (the wall and the bank beside the fall, not the plateau) is wet dark rock (Basalt).
 	plunge = { x = 745, z = 269, r = 6, blend = 4, floor = 0.9, wet = 17, wetTop = 25 },
+	-- 2026-12-08 (owner: "jeziorko pobugowane przy jaskini mnichów", the bowl under the waterfall by the Moss Cave): the
+	-- pond the waterfall falls into, where the brook's head was a ragged sheet of shallow water. Within `r` studs of the
+	-- point (the shore wavers `ragged` studs either way) the low ground of the bowl is cut into a round basin `deep`
+	-- studs under the pool's water in the middle, rising to `shore` studs over it at the edge and blending back into the
+	-- bowl over `blend`; like the plunge pool only the low bank is cut, so the walls keep their faces. Its bed is sand
+	-- in the shallows and grey gravel in the deep, its dry shore a ring of sand (Logic/MeadowsTerrain).
+	pond = { x = 738, z = 278, r = 16, ragged = 1.8, blend = 6, deep = 4.5, shore = 0.3 },
 	-- Old Quarry: elliptic pit, three terraces (outer ring -> bottom), each `y` deep, walls between them.
 	quarry = {
 		x = sites.quarry.x,

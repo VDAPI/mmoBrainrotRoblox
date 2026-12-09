@@ -262,6 +262,26 @@ local function wetTop(h: number, level: number): number
 	return math.min(top, if wet - bottom >= V / 8 then bottom else bottom - V)
 end
 
+-- 2026-12-08 (owner: the pond under the Bear Ravine waterfall "pobugowane"): the voxel water never flows, so the
+-- water at the edge of a drop (a waterfall's lip) stood over it as a sheer wall of water. A column whose neighbour
+-- (its ground and its water, whichever is higher) lies more than a cell under the column's water surface is the
+-- lip of a drop: its water cells over that neighbour's fill are written as the drop's ground, a sill the stream
+-- stops at (a falling curtain of parts carries the water on, MeadowsGen/Water). Returns that neighbour's top or nil.
+local LIP_SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+local function lipLow(level: number, top: (side: number) -> number): (number?, number)
+	local low, side = math.huge, 0
+	for s = 1, #LIP_SIDES do
+		local t = top(s)
+		if t < low then
+			low, side = t, s
+		end
+	end
+	if low < level - TerrainLayers.VOXEL then
+		return low, side
+	end
+	return nil, 0
+end
+
 -- Studio review 2026-10-21: the water surface that the voxels of `voxels` below show at a point, or nil. A 4-stud cell
 -- is water only where the ground fills less than half of it, so the shallow rim of a pond or a pool (ground less than
 -- about 2 studs under the surface, depending on where the surface cuts the cell) is written as ground: things that
@@ -282,10 +302,18 @@ function TerrainLayers.voxelWater(
 		return nil
 	end
 	local h = height(cx, cz)
-	if shows(h, level, TerrainLayers.LIFT) or shows(h, level, 0) then
-		return level
+	if not (shows(h, level, TerrainLayers.LIFT) or shows(h, level, 0)) then
+		return nil
 	end
-	return nil
+	-- 2026-12-08: the lip of a drop is written as ground (lipLow)
+	local low = lipLow(level, function(s: number): number
+		local ax, az = cx + V * LIP_SIDES[s][1], cz + V * LIP_SIDES[s][2]
+		return math.max(height(ax, az), water(ax, az) or -math.huge)
+	end)
+	if low then
+		return nil
+	end
+	return level
 end
 
 export type Voxels = { materials: { { { string } } }, occupancy: { { { number } } } }
@@ -314,15 +342,19 @@ function TerrainLayers.voxels(
 ): Voxels
 	local V = TerrainLayers.VOXEL
 	local LIFT = TerrainLayers.LIFT
-	-- heights at cell centres, with a one-cell ring for the slope
+	-- heights, records and water (-inf: dry) at cell centres, with a one-cell ring for the slope and the lips of drops
 	local heights: { { number } } = {}
 	local infos: { { any } } = {}
+	local levels: { { number } } = {}
 	for i = 0, nx + 1 do
-		local row, info = {}, {}
+		local row: { number }, info: { any }, wet: { number } = {}, {}, {}
 		for k = 0, nz + 1 do
-			row[k], info[k] = sample(x0 + V * (i - 0.5), z0 + V * (k - 0.5))
+			local x, z = x0 + V * (i - 0.5), z0 + V * (k - 0.5)
+			local h, rec = sample(x, z)
+			row[k], info[k] = h, rec
+			wet[k] = water(x, z, h, rec) or -math.huge
 		end
-		heights[i], infos[i] = row, info
+		heights[i], infos[i], levels[i] = row, info, wet
 	end
 	local materials: { { { string } } } = table.create(nx)
 	local occupancy: { { { number } } } = table.create(nx)
@@ -338,15 +370,32 @@ function TerrainLayers.voxels(
 			local gx = (heights[i + 1][k] - heights[i - 1][k]) / (2 * V)
 			local gz = (heights[i][k + 1] - heights[i][k - 1]) / (2 * V)
 			local mat = material(x, z, h, math.sqrt(gx * gx + gz * gz), info)
-			local level = water(x, z, h, info)
+			local level: number? = if levels[i][k] > -math.huge then levels[i][k] else nil
 			-- 2026-10-31: the filled tops, LIFT under the drawn ground, water and ice bed
 			local top = h - LIFT
 			local wet = if level then level - LIFT else nil
 			-- S47: ice over water (frozen lakes and streams): the bed, water up to the ice, at least one full voxel
 			-- of ice under the top
 			local bed = if type(info) == "table" and info.iceBed then info.iceBed - LIFT else nil
+			-- 2026-12-08: the lip of a drop (lipLow): water cells over the low side's fill take its ground
+			local sill, sillMat = math.huge, mat
 			if level and not bed then
 				top = wetTop(h, level)
+				local low, side = lipLow(level, function(s: number): number
+					local a, c = i + LIP_SIDES[s][1], k + LIP_SIDES[s][2]
+					return math.max(heights[a][c], levels[a][c])
+				end)
+				if low then
+					local a, c = i + LIP_SIDES[side][1], k + LIP_SIDES[side][2]
+					sill = low - LIFT
+					sillMat = material(
+						x0 + V * (a - 0.5),
+						z0 + V * (c - 0.5),
+						heights[a][c],
+						(level - heights[a][c]) / V,
+						infos[a][c]
+					)
+				end
 			end
 			for j = 1, ny do
 				local y = yBottom + V * (j - 1)
@@ -364,7 +413,7 @@ function TerrainLayers.voxels(
 				elseif solid >= 0.5 or (solid > 0 and wet == nil) then
 					mi[j][k], oi[j][k] = mat, solid
 				elseif wet and y < wet then
-					mi[j][k], oi[j][k] = "Water", math.clamp((wet - y) / V, 0, 1)
+					mi[j][k], oi[j][k] = if y + V / 2 > sill then sillMat else "Water", math.clamp((wet - y) / V, 0, 1)
 				end
 			end
 		end

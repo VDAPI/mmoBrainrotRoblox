@@ -182,6 +182,69 @@ function HudLayout.usable(rect: Rect, w: number, h: number, touch: boolean, comp
 	return true
 end
 
+-- Owner 2026-12-08 (POPRAWKI1 #8: "moving the quests is buggy, I cannot put them where I want"): a drop on a reserved
+-- place used to send the element back where it stood. It now goes to the nearest place next to the drop that meets
+-- no reserved place and stays whole on the screen: the rectangle slid left, right, up or down off each place it meets
+-- (two rounds, so it can clear two places), the shortest slide wins. Returns the new top-left corner, or nil when no
+-- slide fits (then the element goes back). `rect` and the result are virtual pixels on a w x h layer.
+HudLayout.NUDGE_GAP = 6
+function HudLayout.nearestUsable(rect: Rect, w: number, h: number, touch: boolean, compact: boolean): (number?, number?)
+	if HudLayout.usable(rect, w, h, touch, compact) then
+		return rect.left, rect.top
+	end
+	local width = rect.right - rect.left
+	local height = rect.bottom - rect.top
+	local zones = HudLayout.reserved(w, h, touch, compact)
+	local gap = HudLayout.NUDGE_GAP
+	local function at(x: number, y: number): Rect
+		return { left = x, top = y, right = x + width, bottom = y + height }
+	end
+	local function onScreen(r: Rect): boolean
+		return r.left >= 0 and r.top >= 0 and r.right <= w and r.bottom <= h
+	end
+	local best: Rect? = nil
+	local bestDistance = math.huge
+	local frontier: { Rect } = { rect }
+	for _ = 1, 2 do
+		local nextFrontier: { Rect } = {}
+		for _, r in frontier do
+			for _, z in zones do
+				local empty = z.right <= z.left or z.bottom <= z.top
+				local meets = not empty
+					and r.left < z.right
+					and z.left < r.right
+					and r.top < z.bottom
+					and z.top < r.bottom
+				if meets then
+					for _, moved in
+						{
+							at(z.left - gap - width, r.top),
+							at(z.right + gap, r.top),
+							at(r.left, z.top - gap - height),
+							at(r.left, z.bottom + gap),
+						}
+					do
+						local dx, dy = moved.left - rect.left, moved.top - rect.top
+						local distance = math.sqrt(dx * dx + dy * dy)
+						if onScreen(moved) and HudLayout.usable(moved, w, h, touch, compact) then
+							if distance < bestDistance then
+								best, bestDistance = moved, distance
+							end
+						else
+							table.insert(nextFrontier, moved)
+						end
+					end
+				end
+			end
+		end
+		frontier = nextFrontier
+	end
+	if best then
+		return best.left, best.top
+	end
+	return nil, nil
+end
+
 -- A copy of `layout` with element `id` set to `entry` (nil = back to the built-in place).
 function HudLayout.with(layout: any, id: string, entry: Entry?): { [string]: Entry }
 	local out: { [string]: Entry } = {}

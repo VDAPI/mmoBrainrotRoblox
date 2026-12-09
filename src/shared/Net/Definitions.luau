@@ -34,7 +34,7 @@ local Definitions: { [string]: Definition } = {
 	CheckName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	-- (slot, classId, name, face?, skin?, hair?), S132 look; W10: (..., hairColor?, brows?, beard?, build?, paint?,
 	-- paintColor?); owner 2026-12-07: (..., body?) the body editor's code (Logic/CharacterLook.bodyValid), (..., detail?)
-	-- the head detail; the look in Logic/CharacterLook.WIRE order
+	-- the head detail; owner 2026-12-08: (..., eyes?) the eye colour; the look in Logic/CharacterLook.WIRE order
 	CreateCharacter = {
 		kind = "function",
 		dir = "c2s",
@@ -43,6 +43,7 @@ local Definitions: { [string]: Definition } = {
 			"integer",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",
@@ -134,6 +135,7 @@ local Definitions: { [string]: Definition } = {
 	Sell = { kind = "function", dir = "c2s", rate = 8, args = { "string", "table" } }, -- (npcId, { index }); S134f: 4 → 8
 	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
+	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
 	BuyBackpack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (npcId, itemId)
 	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inv index, vault index?)
 	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (vault index, inv index?)
@@ -249,8 +251,8 @@ local Definitions: { [string]: Definition } = {
 	ContractTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ContractAcceptOne = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } },
 	ContractAbandon = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },
-	-- S160k: (stone item id of Data/PortalShop, "piece" | "perm" | "claim", amount of a piece purchase) at the Portal
-	-- Master for Dragon Shards (Logic/PortalShop)
+	-- S160k: (stone item id of Data/PortalShop, "gold" | "piece" | "perm", amount of a purchase by the piece) at the
+	-- Portal Master for gold or Dragon Shards (Logic/PortalShop; owner 2026-12-08: no free copies)
 	PortalShopBuy = {
 		kind = "function",
 		dir = "c2s",
@@ -392,8 +394,8 @@ local Definitions: { [string]: Definition } = {
 	CosmeticEquip = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (kind, id | nil)
 	-- (face, skin, hair), S132: free once, then gold at the barber (CosmeticService, Logic/CharacterLook.canChange)
 	-- W10: (face, skin, hair, hairColor?, brows?, beard?, build?, paint?, paintColor?): a missing field keeps its value;
-	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail (Logic/CharacterLook.WIRE);
-	-- a premium choice needs its "look" cosmetic (look.error.locked)
+	-- owner 2026-12-07: (..., body?) the body editor's code, (..., detail?) the head detail; owner 2026-12-08: (...,
+	-- eyes?) the eye colour (Logic/CharacterLook.WIRE); a premium choice needs its "look" cosmetic (look.error.locked)
 	SetCharacterLook = {
 		kind = "function",
 		dir = "c2s",
@@ -402,6 +404,7 @@ local Definitions: { [string]: Definition } = {
 			"string",
 			"string",
 			"string",
+			"string?",
 			"string?",
 			"string?",
 			"string?",

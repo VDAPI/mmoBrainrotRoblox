@@ -1,7 +1,7 @@
 --!strict
 -- The world on the client (S08):
---   * environment: on entering a map, Lighting / Atmosphere / colour grading (and music, once maps have
---     tracks) tween to the map's settings from Data/Maps; on maps with `dayNight` (S21: the city) the clock
+--   * environment: on entering a map, Lighting / Atmosphere / colour grading tween to the map's settings from
+--     Data/Maps (the music is MusicController's since 2026-12-08); on maps with `dayNight` (S21: the city) the clock
 --     runs from the shared server time (Logic/DayCycle, offset from the Workspace attribute "DayOffset" set by
 --     /daytime) and the lighting blends between the day and night presets once a second,
 --   * look (W01, Data/MapLooks): a fixed hour per map (no day and night outside the city), the sun's colour, bloom,
@@ -20,7 +20,6 @@ local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -62,7 +61,6 @@ local grade: ColorCorrectionEffect
 local bloom: BloomEffect
 local sunRays: SunRaysEffect
 local farBlur: DepthOfFieldEffect
-local music: Sound
 local appliedMap = ""
 
 -- Environment ------------------------------------------------------------------------------------
@@ -347,21 +345,7 @@ local function applyEnvironment(mapId: string)
 	TweenService:Create(grade, info, gradeProps):Play()
 	applyPost(map, Config.Graphics.fade)
 	tweenUntil = os.clock() + 1.6
-	-- Music crossfade (tracks arrive with S14; empty id = silence).
-	local volume = 0.35
-	TweenService:Create(music, TweenInfo.new(1), { Volume = 0 }):Play()
-	task.delay(1, function()
-		if appliedMap ~= mapId then
-			return
-		end
-		music.SoundId = map.music
-		if map.music ~= "" then
-			music:Play()
-			TweenService:Create(music, TweenInfo.new(1.5), { Volume = volume }):Play()
-		else
-			music:Stop()
-		end
-	end)
+	-- Owner 2026-12-08: the map's music is MusicController's (Data/Music, Logic/MusicPick).
 end
 
 -- S102: for CutsceneController: the lighting of another map (and an hour of its day) while a cutscene shows it;
@@ -909,13 +893,6 @@ function WorldController.Start()
 	farBlur.NearIntensity = 0
 	farBlur.FarIntensity = 0
 	farBlur.Parent = Lighting
-	music = Instance.new("Sound")
-	music.Name = "VaelthornMusic"
-	music.Looped = true
-	music.Volume = 0
-	-- The options window's music volume scales this group (SettingsController).
-	music.SoundGroup = SoundService:FindFirstChild("VaelthornMusicGroup") :: SoundGroup?
-	music.Parent = SoundService
 	buildLoading()
 
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(function()

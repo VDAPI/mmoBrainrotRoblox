@@ -160,7 +160,9 @@ local MAPS: { [string]: Budget } = {
 		lowParts = 200,
 	},
 	["meadows"] = {
-		shell = 2450,
+		-- 2026-12-08: the road lanterns are MeadowsGen's now (31 Blender lanterns on 3 fallback pieces each; the old
+		-- Prefabs post and cube of the layout were never counted here) (+100)
+		shell = 2550,
 		cellShell = 100,
 		cellClient = 580,
 		cellLights = 10,

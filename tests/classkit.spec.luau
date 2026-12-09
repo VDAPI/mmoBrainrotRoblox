@@ -100,4 +100,10 @@ describe("class kits", function()
 		expect(ClassKit.coversHair(nil)).toBe(false)
 		expect(ClassKit.coversHair("kit_none")).toBe(false)
 	end)
+	it("owner's review 2026-12-08: lifts the hats of kits that wear one, never more than a brow's height", function()
+		for kit, lift in ClassKits.HAT_LIFT do
+			expect(`{kit} {ClassKit.coversHair(kit)}`).toBe(`{kit} true`)
+			expect(`{kit} {lift > 0 and lift <= 0.4}`).toBe(`{kit} true`)
+		end
+	end)
 end)

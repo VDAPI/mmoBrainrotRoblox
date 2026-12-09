@@ -57,9 +57,24 @@ FaceKit.MASK_FACE = "mask_face"
 FaceKit.MASK_BROWS = "mask_brows"
 FaceKit.FACE_HALF = 0.552
 
--- Decal order on the face mask (higher = over).
+-- Decal order on the face mask (higher = over): the paint, the irises in the eye colour (owner 2026-12-08), the face
+-- (its see-through irises show the iris image under it), the light accents of a dark skin over it.
 FaceKit.Z_PAINT = 1
-FaceKit.Z_FACE = 2
+FaceKit.Z_IRIS = 2
+FaceKit.Z_FACE = 3
+FaceKit.Z_LIGHT = 4
+
+-- Owner 2026-12-08 review ("on dark skin the nose, the mouth and the brows almost disappear"): the drawn lines sink into
+-- a dark skin, so one image of light accents (Data/BodyLooks.faceLight: the lips, the nose, the brow bones, the
+-- cheekbones) lies over the face, fully at LIGHT_FULL luminance and below, not at all from LIGHT_NONE up.
+FaceKit.LIGHT_NONE = 0.5
+FaceKit.LIGHT_FULL = 0.18
+
+-- How much of the light accents a skin colour (r, g, b in 0..1) wears: 0..1, from its luminance.
+function FaceKit.lightWeight(r: number, g: number, b: number): number
+	local luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+	return math.clamp((FaceKit.LIGHT_NONE - luminance) / (FaceKit.LIGHT_NONE - FaceKit.LIGHT_FULL), 0, 1)
+end
 
 -- The brow images (Data/ClassLooks.BROWS id -> image: white on transparent, tinted with the hair colour; art/face,
 -- tools/faces/make_face_art.py, uploaded through Studio MCP 2026-12-08). 0 = not uploaded: no brows drawn (the creator

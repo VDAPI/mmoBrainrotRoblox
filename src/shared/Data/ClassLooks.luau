@@ -105,6 +105,8 @@ export type Look = {
 	body: string?,
 	-- owner 2026-12-07 (look shop): a head detail drawn from parts (DETAILS); missing = "detail_none"
 	detail: string?,
+	-- owner 2026-12-08: the eye colour (EYE_COLORS); missing = "ec_brown"
+	eyes: string?,
 }
 
 local CATALOG_TYPES: { [string]: CatalogType } = {
@@ -305,9 +307,11 @@ end
 
 -- W10: eight faces = eight dynamic heads (Data/BodyLooks.heads); the ids are those of the S132 faces, so a saved face
 -- stays a face (the beard and the freckles of two old faces became their own choices).
--- Owner 2026-12-07: a new face needs only its entry here (`face("face_x")`, or `paid(face("face_x"), 250)`), the
--- image of a classic Roblox face in Data/BodyLooks.blockFaces and its name in Locale (look.face.<id>); without a
--- dynamic head in BodyLooks.heads the old previews use the first face's head.
+-- Owner 2026-12-07: a new face needs only its entry here (`face("face_x")`, or `paid(face("face_x"), 250)`), its
+-- image in Data/BodyLooks.blockFaces and its name in Locale (look.face.<id>); without a dynamic head in BodyLooks.heads
+-- the old previews use the first face's head. Owner 2026-12-08: the images are our own (art/face, drawn for the face
+-- kit's mask by tools/faces/make_faces.py, no longer classic Roblox faces), each with its iris image
+-- (BodyLooks.irises) that takes the eye colour.
 local FACES: { Face } = {
 	face("face_calm"),
 	face("face_stern"),
@@ -457,6 +461,21 @@ local PAINT_COLORS: { Choice } = {
 	{ id = "pc_moss", color = "#4E6A34" },
 }
 
+-- Owner 2026-12-08 ("the character's look is better but still not it"): the eye colour. The faces of art/face
+-- (tools/faces/make_faces.py) leave the iris see-through; a white iris image under the face (Data/BodyLooks.irises)
+-- takes this colour (Decal.Color3, so the image's darker streaks and rim stay). Natural colours only, in the order of
+-- the creator's tiles.
+local EYE_COLORS: { Choice } = {
+	{ id = "ec_brown", color = "#5C3C24" },
+	{ id = "ec_darkbrown", color = "#3B2617" },
+	{ id = "ec_amber", color = "#94642A" },
+	{ id = "ec_hazel", color = "#6E6232" },
+	{ id = "ec_green", color = "#4A6A3A" },
+	{ id = "ec_grey", color = "#6F7880" },
+	{ id = "ec_blue", color = "#41679A" },
+	{ id = "ec_ice", color = "#8FA7BA" },
+}
+
 -- Old hair ids -> hairstyle and hair colour. S132 ids (style and colour in one) give both; hair fixes 2026-10-31: a
 -- removed or renamed W10 id gives the nearest hairstyle and keeps the save's own colour (no second entry), and an S132
 -- id whose colour the new hairstyle no longer offers (Logic/CharacterLook.hairColors) points at a near one that has it.
@@ -514,10 +533,12 @@ local DEFAULT_LOOK: Look = table.freeze({
 	paintColor = "pc_ochre",
 	body = "0,0,0,0,0,0,0",
 	detail = "detail_none",
+	eyes = "ec_brown",
 })
 
 -- The choice lists of a look (Logic/CharacterLook.FIELDS reads them; Data/Cosmetics makes the "look" cosmetics of
--- their premium entries). `build` is the W10 field folded into the body (kept so old saves stay valid).
+-- their premium entries). `build` is the W10 field folded into the body (kept so old saves stay valid). A new field
+-- goes at the end (owner 2026-12-08: the eye colour).
 local FIELDS: { { key: string, list: { any } } } = {
 	{ key = "face", list = FACES },
 	{ key = "skin", list = SKINS },
@@ -529,6 +550,7 @@ local FIELDS: { { key: string, list: { any } } } = {
 	{ key = "paint", list = PAINTS },
 	{ key = "paintColor", list = PAINT_COLORS },
 	{ key = "detail", list = DETAILS },
+	{ key = "eyes", list = EYE_COLORS },
 }
 
 return table.freeze({
@@ -546,6 +568,7 @@ return table.freeze({
 	BUILDS = BUILDS,
 	PAINTS = PAINTS,
 	PAINT_COLORS = PAINT_COLORS,
+	EYE_COLORS = EYE_COLORS,
 	hairColorById = index(HAIR_COLORS),
 	browsById = index(BROWS),
 	beardById = index(BEARDS),
@@ -554,6 +577,7 @@ return table.freeze({
 	buildById = index(BUILDS),
 	paintById = index(PAINTS),
 	paintColorById = index(PAINT_COLORS),
+	eyeColorById = index(EYE_COLORS),
 	LEGACY_HAIRS = LEGACY_HAIRS,
 	DEFAULT_LOOK = DEFAULT_LOOK,
 	BODY_ROLES = BODY_ROLES,

@@ -210,9 +210,12 @@ describe("Look shop: the wire and the remotes (owner 2026-12-07)", function()
 		local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
 		look.detail = "detail_feather"
 		look.body = "2,0,0,0,1"
+		look.eyes = "ec_green"
 		local wire = CharacterLook.toWire(look)
 		expect(wire.n).toBe(#CharacterLook.WIRE)
-		expect(wire[#CharacterLook.WIRE]).toBe("detail_feather")
+		-- owner 2026-12-08: the eye colour went last, after the head detail
+		expect(wire[#CharacterLook.WIRE - 1]).toBe("detail_feather")
+		expect(wire[#CharacterLook.WIRE]).toBe("ec_green")
 		local back = CharacterLook.fromWire(wire :: any)
 		for _, key in CharacterLook.WIRE do
 			expect(`{key} {back[key]}`).toBe(`{key} {look[key]}`)
@@ -225,7 +228,8 @@ describe("Look shop: the wire and the remotes (owner 2026-12-07)", function()
 		expect(#(Definitions :: any).SetCharacterLook.args).toBe(#CharacterLook.WIRE)
 		-- an old client without the last fields: nil
 		local short = CharacterLook.fromWire({ "face_calm", "skin_1", "hair_short" })
-		expect(`{short.face} {short.detail}`).toBe("face_calm nil")
+		expect(`{short.face} {short.detail} {short.eyes}`).toBe("face_calm nil nil")
+		expect((CharacterLook.normalize(short) :: any).eyes).toBe("ec_brown")
 	end)
 end)
 

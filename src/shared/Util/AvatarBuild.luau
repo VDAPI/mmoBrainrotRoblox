@@ -784,8 +784,8 @@ local function headParts(ctx: Ctx, head: BasePart, list: { { any } }, face: Char
 	end
 end
 
--- Owner 2026-11-01: the chosen classic face on the block head (Data/BodyLooks.blockFaces): a decal on the head's mesh
--- stretches over its texture map, so the texture goes and the image sits on an unseen sheet before the head.
+-- Owner 2026-11-01: the chosen face on the block head (Data/BodyLooks.blockFaces) without the face kit: a decal on the
+-- head's mesh stretches over its texture map, so the texture goes and the image sits on an unseen sheet before the head.
 local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 	local head = ctx.head
 	local image = BodyLooks.blockFaces[face.id]
@@ -804,7 +804,30 @@ local function blockFace(ctx: Ctx, face: CharacterLook.FaceSpec)
 		decal.Name = "face"
 		decal.Face = Enum.NormalId.Front
 		decal.Texture = `rbxassetid://{image}`
+		decal.ZIndex = FaceKit.Z_FACE
 		decal.Parent = sheet
+		-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through), the light
+		-- accents of a dark skin over it
+		local iris = BodyLooks.irises[face.id]
+		if iris and iris ~= 0 then
+			local under = Instance.new("Decal")
+			under.Name = "Iris"
+			under.Face = Enum.NormalId.Front
+			under.Texture = `rbxassetid://{iris}`
+			under.Color3 = Color3.fromHex(face.eyes)
+			under.ZIndex = FaceKit.Z_IRIS
+			under.Parent = sheet
+		end
+		local weight = FaceKit.lightWeight(head.Color.R, head.Color.G, head.Color.B)
+		if BodyLooks.faceLight ~= 0 and weight > 0 then
+			local over = Instance.new("Decal")
+			over.Name = "FaceLight"
+			over.Face = Enum.NormalId.Front
+			over.Texture = `rbxassetid://{BodyLooks.faceLight}`
+			over.Transparency = 1 - weight
+			over.ZIndex = FaceKit.Z_LIGHT
+			over.Parent = sheet
+		end
 	end
 end
 
@@ -923,15 +946,17 @@ local function roleColor(role: FaceKit.Role, hair: Color3, skin: Color3): Color3
 	return Color3.fromHex(role.hex or "#808080")
 end
 
--- Wears every piece of the kit whose group is in `groups` on `head`; the placed parts by group.
+-- Wears every piece of the kit whose group is in `groups` on `head` (`hairHex` the hair colour, `faceId` the face whose
+-- features the pieces follow); the placed parts by group.
 local function placeFaceKit(
 	ctx: Ctx,
 	kit: FaceKitModel,
 	head: BasePart,
 	groups: { [string]: boolean },
-	face: CharacterLook.FaceSpec
+	hairHex: string,
+	faceId: string
 ): { [string]: { BasePart } }
-	local hair = Color3.fromHex(face.hair)
+	local hair = Color3.fromHex(hairHex)
 	local skin = head.Color
 	local grow = head.Size / FaceKit.HEAD_SIZE
 	local out: { [string]: { BasePart } } = {}
@@ -953,7 +978,7 @@ local function placeFaceKit(
 			(turn.ZVector * grow).Magnitude
 		)
 		part.Size = item.Size * kit.scale * along
-		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(face.id, piece.anchor), 0)) * grow
+		local at = (local0.Position * kit.scale + Vector3.new(0, featureShift(faceId, piece.anchor), 0)) * grow
 		part.Name = `Face_{piece.group}`
 		part.Anchored = false
 		part.CanCollide = false
@@ -1008,7 +1033,8 @@ local function decalOn(part: BasePart, head: BasePart, name: string, image: numb
 	return decal
 end
 
--- The whole face from the kit: the face mask with the face and the paint, the brows, the beard and the head detail.
+-- The whole face from the kit: the face mask with the face, the irises and the paint, the brows, the beard and the head
+-- detail.
 -- False when the kit or its face mask is missing (the face is drawn the old way).
 local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 	local head = ctx.head
@@ -1029,7 +1055,7 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 	if brows ~= 0 and not (layout and layout.brows == false) then
 		groups[FaceKit.MASK_BROWS] = true
 	end
-	local placed = placeFaceKit(ctx, kit, head, groups, face)
+	local placed = placeFaceKit(ctx, kit, head, groups, face.hair, face.id)
 	local masks = placed[FaceKit.MASK_FACE]
 	local mask = masks and masks[1]
 	if not mask then
@@ -1046,6 +1072,18 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 		head.TextureID = ""
 	end
 	decalOn(mask, head, "face", image, FaceKit.Z_FACE)
+	-- owner 2026-12-08: the irises in the eye colour under the face (its irises are see-through), the light accents of
+	-- a dark skin over it
+	local iris = BodyLooks.irises[face.id]
+	if iris and iris ~= 0 then
+		local decal = decalOn(mask, head, "Iris", iris, FaceKit.Z_IRIS)
+		decal.Color3 = Color3.fromHex(face.eyes)
+	end
+	local weight = FaceKit.lightWeight(head.Color.R, head.Color.G, head.Color.B)
+	if BodyLooks.faceLight ~= 0 and weight > 0 then
+		local decal = decalOn(mask, head, "FaceLight", BodyLooks.faceLight, FaceKit.Z_LIGHT)
+		decal.Transparency = 1 - weight
+	end
 	local paint = BodyLooks.paints[face.paint]
 	if paint and paint ~= 0 then
 		local decal = decalOn(mask, head, "FacePaint", paint, FaceKit.Z_PAINT)
@@ -1062,6 +1100,20 @@ local function kitFace(ctx: Ctx, face: CharacterLook.FaceSpec): boolean
 		decal.Color3 = Color3.fromHex(face.hair)
 	end
 	return true
+end
+
+-- Owner 2026-12-08 night ("the character's look is better but still not it"): the hairstyles modelled on the block head
+-- in the face kit (tools/faces/hair_kit.py: a group per hairstyle, its pieces in the hair colour, a shade darker under
+-- and lighter on a few locks) instead of the classic Roblox hairs. False when the imported kit has no pieces of the
+-- hairstyle (an older import): the Roblox hair is worn.
+local function kitHair(ctx: Ctx, hairId: string, hairHex: string): boolean
+	local head = ctx.head
+	local kit = faceKit()
+	if not head or not kit then
+		return false
+	end
+	local placed = placeFaceKit(ctx, kit, head, { [hairId] = true }, hairHex, "")
+	return placed[hairId] ~= nil
 end
 
 -- W10: a look part the server loaded into ReplicatedStorage (Data/BodyLooks.PARTS_FOLDER).
@@ -1475,7 +1527,8 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		end
 		-- the piece in the kit's frame (studs), then relative to where its part stood
 		local local0 = frame:ToObjectSpace(item.CFrame)
-		local offset = CFrame.new(local0.Position * scale - vec(rest.at)) * local0.Rotation
+		local lift = if piece.attach == "Head" then ClassKits.HAT_LIFT[kit] or 0 else 0
+		local offset = CFrame.new(local0.Position * scale - vec(rest.at) + Vector3.new(0, lift, 0)) * local0.Rotation
 		local grow = to.Size / vec(rest.size)
 		-- owner 2026-12-07 (body editor): a turned piece grows along its own axes as much as the part does along them
 		local turn = local0.Rotation
@@ -1520,9 +1573,31 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 			joint.Part0 = to
 			joint.Part1 = item
 			joint.C0 = seat
-			joint:SetAttribute("Hinge", (vec(swing.hinge) - vec(rest.at)) * grow)
+			local hinge = (vec(swing.hinge) - vec(rest.at)) * grow
+			joint:SetAttribute("Hinge", hinge)
 			joint:SetAttribute("Side", swing.side)
 			joint:SetAttribute("Amp", swing.amp)
+			-- owner 2026-12-08 ("stroje się bugują"): the piece's extent around its hinge, in the part's frame, so the
+			-- legs never pass through it (Logic/ClothSway.bound): how far it hangs, its face towards the body, its width
+			local half = item.Size / 2
+			local low, near, x0, x1 = math.huge, nil :: number?, math.huge, -math.huge
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = seat:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+						low = math.min(low, p.Y)
+						x0, x1 = math.min(x0, p.X), math.max(x1, p.X)
+						local n = near
+						near = if n == nil
+							then p.Z
+							elseif swing.side == "front" then math.max(n, p.Z)
+							else math.min(n, p.Z)
+					end
+				end
+			end
+			joint:SetAttribute("Hem", math.max(0, hinge.Y - low))
+			joint:SetAttribute("Inner", (near :: number) - hinge.Z)
+			joint:SetAttribute("Span", Vector2.new(x0, x1))
 			joint.Parent = item
 			CollectionService:AddTag(joint, CLOTH_TAG)
 		else
@@ -1747,12 +1822,14 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		ctx.color = foot.Color:Lerp(Color3.new(), 0.45)
 		shoes(ctx)
 	end
-	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair)
+	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
+	-- kit's own (owner 2026-12-08 night), else the Roblox hair
 	local hair = if hatted then nil else spec.hair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
 		local placed = (hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color))
+			or (blocky and kitHair(ctx, hair.id, hair.color))
 			or (ctx.head ~= nil and ctx.head:IsA("MeshPart") and placeHair(ctx, hair.id, hair.color, preview))
 		if draw and not placed then
 			draw(ctx)

@@ -60,7 +60,7 @@ export type Aura = {
 	radius: number,
 }
 export type EditAction = "buy" | "refund" | "chooseBp" | "changeBp" | "switchSet" | "copySet"
--- dead / inRun (S58): only the build set actions read them; nil = false. level (S138): a refund below
+-- dead (S58): only the build set actions read it; nil = false. level (S138): a refund below
 -- Progression.freeRespecLevel may happen anywhere out of combat (nil = the town / gate rule).
 export type EditCtx = {
 	action: EditAction,
@@ -68,7 +68,6 @@ export type EditCtx = {
 	inTown: boolean,
 	nearGate: boolean,
 	dead: boolean?,
-	inRun: boolean?,
 	level: number?,
 }
 export type RefundOpts = { path: string?, fromRow: number?, points: number? }
@@ -290,25 +289,20 @@ local function nodeValues(node: PathNode, rank: number, scale: number?): { [stri
 end
 
 -- ROZWOJ 2.10 (B5): where an edit may happen. The server builds the context itself. Build sets (S58, ROZWOJ 2.9):
--- switching needs a living character outside a dungeon run, out of combat, in town or at a gate; copying only a
--- living character out of combat (it does not touch the active set). S138 (DESIGN-18 §3.2): a node refund below
--- Progression.freeRespecLevel (ctx.level) works anywhere out of combat, from it in town or at a gate (and costs gold).
+-- switching and copying need a living character out of combat, anywhere (owner 2026-12-08, POPRAWKI1 #4: "kiedy się
+-- chce", no longer only in town, at a gate and outside a dungeon run; the server keeps the 5 s gap between switches).
+-- S138 (DESIGN-18 §3.2): a node refund below Progression.freeRespecLevel (ctx.level) works anywhere out of combat, from
+-- it in town or at a gate (and costs gold).
 local function canEdit(ctx: EditCtx): (boolean, string?)
 	local action = ctx.action
 	if action == "switchSet" or action == "copySet" then
 		if ctx.dead then
 			return false, "buildset.error.dead"
 		end
-		if action == "switchSet" and ctx.inRun then
-			return false, "buildset.error.run"
-		end
 		if ctx.inCombat then
 			return false, "paths.error.combat"
 		end
-		if action == "copySet" or ctx.inTown or ctx.nearGate then
-			return true, nil
-		end
-		return false, "paths.error.place"
+		return true, nil
 	end
 	if ctx.inCombat then
 		return false, "paths.error.combat"

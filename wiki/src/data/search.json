@@ -1108,6 +1108,7 @@
     {"id":"arenamaster","key":"mistrz areny arena master","map":"city","name":{"en":"Arena Master","pl":"Mistrz Areny"},"type":"npc"},
     {"id":"huntmaster","key":"lowczy bartosz huntmaster dalibor","map":"city","name":{"en":"Huntmaster Dalibor","pl":"Łowczy Bartosz"},"type":"npc"},
     {"id":"portalmaster","key":"mistrz portali teodor portal master teodor","map":"city","name":{"en":"Portal Master Teodor","pl":"Mistrz Portali Teodor"},"type":"npc"},
+    {"id":"oblivion_monk","key":"mnich zapomnienia ignacy ignatius monk of oblivion","map":"city","name":{"en":"Ignatius, Monk of Oblivion","pl":"Mnich Zapomnienia Ignacy"},"type":"npc"},
     {"id":"farmer_bartosz","key":"farmer bartosz piast the farmer","map":"meadows","name":{"en":"Piast the Farmer","pl":"Farmer Bartosz"},"type":"npc"},
     {"id":"fisher_wit","key":"rybak wit wit the fisherman","map":"meadows","name":{"en":"Wit the Fisherman","pl":"Rybak Wit"},"type":"npc"},
     {"id":"woodcutter_gerwazy","key":"drwal gerwazy bolko the woodcutter","map":"meadows","name":{"en":"Bolko the Woodcutter","pl":"Drwal Gerwazy"},"type":"npc"},

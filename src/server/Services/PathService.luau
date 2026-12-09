@@ -85,7 +85,6 @@ local function ctxFor(player: Player, action: Paths.EditAction): Paths.EditCtx
 		inTown = ZoneService.GetPvpZone(player) == "green",
 		nearGate = DungeonService.NearAnyEntrance(player),
 		dead = ResourceService.IsDead(player),
-		inRun = DungeonService.InRun(player),
 		level = if char then char.level else nil, -- S138: a refund below freeRespecLevel anywhere
 	}
 end

@@ -2571,10 +2571,12 @@ T.describe("Build sets (S58)", function()
 		end
 		local town = { inTown = true }
 		T.expect(select(2, api.canEdit(ctx("switchSet", { inTown = true, dead = true })))).toBe("buildset.error.dead")
-		T.expect(select(2, api.canEdit(ctx("switchSet", { nearGate = true, inRun = true })))).toBe("buildset.error.run")
 		T.expect(select(2, api.canEdit(ctx("switchSet", { inTown = true, inCombat = true }))))
 			.toBe("paths.error.combat")
-		T.expect(select(2, api.canEdit(ctx("switchSet", {})))).toBe("paths.error.place")
+		-- owner 2026-12-08 (POPRAWKI1 #4): anywhere, also out in the field and during a dungeon run
+		T.expect(api.canEdit(ctx("switchSet", {}))).toBe(true)
+		T.expect(api.canEdit(ctx("switchSet", { inRun = true }))).toBe(true)
+		T.expect(select(2, api.canEdit(ctx("switchSet", { inCombat = true })))).toBe("paths.error.combat")
 		T.expect(api.canEdit(ctx("switchSet", town))).toBe(true)
 		T.expect(api.canEdit(ctx("switchSet", { nearGate = true }))).toBe(true)
 		T.expect(select(2, api.canEdit(ctx("copySet", { dead = true })))).toBe("buildset.error.dead")

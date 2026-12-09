@@ -396,6 +396,71 @@ describe("Companion.step: lead (S101b T7)", function()
 		expect(gone.phase).toBe("back")
 		expect(a1.kind).toBe("despawn")
 	end)
+
+	it("a player ahead along the route: no waiting, it hurries, past catchUp it jumps next to them", function()
+		local s = leadState()
+		-- the player 30 studs ahead on the road (past leadWait): it walks on, hurrying, never waits
+		local s1, a1 = Companion.step(s, input({ figure = { x = 10, z = 0 }, player = { x = 40, z = 0 }, now = 1 }))
+		expect(s1.phase).toBe("lead")
+		expect(a1.kind).toBe("walk")
+		expect(a1.hurry).toBe(true)
+		-- far ahead: next to them on the route; never counted as lost
+		local s2, a2 = Companion.step(s1, input({ figure = { x = 0, z = 0 }, player = { x = 95, z = 0 }, now = 2 }))
+		expect(a2.kind).toBe("teleport")
+		expect((assert(a2.to, "expected a value")).x > 85).toBe(true)
+		expect(s2.farFor).toBe(0)
+		-- the same distance behind it: it waits as before
+		local s3 = Companion.step(s, input({ figure = { x = 40, z = 0 }, player = { x = 10, z = 0 }, now = 1 }))
+		expect(s3.phase).toBe("wait")
+	end)
+
+	it("sliding against a wall without getting farther along the route counts as stuck", function()
+		local state = leadState()
+		local t = 0
+		local action: Companion.Action = { kind = "stand" }
+		local repaths, teleported = 0, false
+		while t < 10 * C.stuckSeconds and not teleported do
+			t += 0.25
+			-- it moves (sideways, to and fro) but stays at x = 20 along the road
+			local z = if math.floor(t * 4) % 2 == 0 then 1 else -1
+			state, action = Companion.step(
+				state,
+				input({ figure = { x = 20, z = z }, player = { x = 14, z = 0 }, moved = 2, now = t })
+			)
+			if action.repath then
+				repaths += 1
+			end
+			teleported = action.kind == "teleport"
+		end
+		expect(repaths > 0).toBe(true)
+		expect(teleported).toBe(true)
+	end)
+
+	it("joining again (relog, back on the map) it picks the walk up next to a player on its route", function()
+		local objective = Companion.escortOf(LEAD)
+		local fresh = Companion.newState(LEAD.companion, { x = 0, z = 0 }, objective)
+		-- relog mid-route: next to the player, a little ahead of them, never farther than followDist
+		local player = { x = 60, z = 6 }
+		local at = Companion.spawnPoint(fresh, player)
+		local gap = math.sqrt((at.x - player.x) ^ 2 + (at.z - player.z) ^ 2)
+		expect(gap <= C.followDist + 1e-6).toBe(true)
+		expect(at.x > player.x).toBe(true)
+		-- at the start, off the route or past resumeRoute: at its start
+		expect(Companion.spawnPoint(fresh, { x = 5, z = 0 }).x).toBe(0)
+		expect(Companion.spawnPoint(fresh, { x = 60, z = C.resumeRoute + 5 }).x).toBe(0)
+		-- back on the map after a map change: it joins next to the player on the route
+		local gone = Companion.step(leadState(), input({ sameMap = false, now = 1 }))
+		local again, spawn = Companion.step(gone, input({ figure = false, player = player, now = 2 }))
+		expect(again.phase).toBe("join")
+		expect(spawn.kind).toBe("spawn")
+		expect((assert(spawn.to, "expected a value")).x > 50).toBe(true)
+		-- after failing (death) the walk starts again at its start
+		local failed = Companion.step(leadState(), input({ alive = false, now = 1 }))
+		expect(failed.resume).toBe(false)
+		expect(Companion.spawnPoint(failed, player).x).toBe(0)
+		-- a follower has no route to resume
+		expect(Companion.resumeAt(followState(), player)).toBeNil()
+	end)
 end)
 
 describe("Companion data and the escort objective (S101b T8)", function()

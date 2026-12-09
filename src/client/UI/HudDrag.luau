@@ -86,7 +86,7 @@ function HudDrag.new(
 	-- the element's height as drawn (virtual px, with its scale): a sized one keeps its own, a scaled panel is measured
 	local measured = scope:Value(0)
 	-- the corner entry `e` gives on the screen now, and whether the element stands clear of the reserved places there
-	local function placed(use: Fusion.Use, e: HudLayout.Entry): (Vector2, boolean)
+	local function placed(use: Fusion.Use, e: HudLayout.Entry): (Vector2, boolean, HudLayout.Rect)
 		local screen = use(Scale.HudSize)
 		local s = HudLayout.scaleOf(e)
 		local w = width(use, e) * s
@@ -99,9 +99,11 @@ function HudDrag.new(
 		if not compact then
 			y = HudStack.belowMenu(x, x + w, y, use(HudSlots.Menu))
 		end
-		local h = if e.w and e.h then e.h * s elseif height then height(use, e, x, y) * s else use(measured)
+		-- owner 2026-12-08 (POPRAWKI1 #8, sizing "did not stick"): the height as drawn at that place (a sized tracker's
+		-- list stops at its floor), not the saved one: a tall saved size was refused where the drawn tracker fitted
+		local h = if height then height(use, e, x, y) * s elseif e.w and e.h then e.h * s else use(measured)
 		local rect = { left = x, top = y, right = x + w, bottom = y + h }
-		return Vector2.new(x, y), HudLayout.usable(rect, screen.X, screen.Y, use(Device.Touch) == true, compact)
+		return Vector2.new(x, y), HudLayout.usable(rect, screen.X, screen.Y, use(Device.Touch) == true, compact), rect
 	end
 	local corner = scope:Computed(function(use): Vector2?
 		local e = use(entry)
@@ -195,11 +197,33 @@ function HudDrag.new(
 			drag = nil
 			local now = Fusion.peek(live)
 			if now then
-				local _, free = placed(Fusion.peek, now)
+				local _, free, rect = placed(Fusion.peek, now)
+				if not free then
+					-- owner 2026-12-08 (POPRAWKI1 #8: "I cannot put it where I want"): dropped on a reserved place, it
+					-- slides to the nearest free place next to the drop (Logic/HudLayout.nearestUsable); it went back
+					-- where it stood before
+					local screen = Fusion.peek(Scale.HudSize)
+					local nx, ny = HudLayout.nearestUsable(
+						rect,
+						screen.X,
+						screen.Y,
+						Fusion.peek(Device.Touch) == true,
+						Fusion.peek(PhoneLayout.Compact) == true
+					)
+					if nx and ny then
+						local slid = HudLayout.entryAt(nx, ny, screen.X, screen.Y, now.w, now.h, now.s)
+						local _, fits = placed(Fusion.peek, slid)
+						if fits then
+							now = slid
+							live:set(slid)
+							free = true
+						end
+					end
+				end
 				if free then
 					Net.Send("SetSetting", "hud", HudLayout.with(Fusion.peek(saved), id, now))
 				else
-					-- dropped on a reserved place: it goes back where it stood
+					-- no free place near the drop: it goes back where it stood
 					live:set(nil)
 				end
 			end

@@ -148,39 +148,49 @@ def lock(top, bottom, width, depth, bend=(0.0, 0.06), lobes=5, lobe_depth=0.16, 
 
 
 def moustache(width, height, thick, droop=0.03, z=None, tips=0.0, curl=0.0, gap=0.006, lobes=4, n=20, ring=12,
-              spread=1.0, lift=0.004):
+              spread=1.0, lift=0.004, strands=3):
     """Two halves on the upper lip from the middle out to `width` studs: `height` half-height, `thick` half-depth out
     of the face (they lie flat on it); `droop` lowers the ends, `tips` = their width at the end (part of `height`),
-    `curl` (handlebar) rolls them up and out."""
-    z = MOUTH_Z + 0.07 if z is None else z
+    `curl` (handlebar) rolls them up and out. Owner's review 2026-12-08 ("cartoonish": a roll with the mouth line as a
+    dark outline under it): each half is `strands` combed strands, a little apart in length and droop, and it sits low
+    enough to cover the mouth line (the lower lip shows under it)."""
+    z = MOUTH_Z + 0.035 if z is None else z
+    if strands <= 1:
+        rows = [(0.0, 1.0, 1.0, 1.0, 0.0)]
+    else:
+        # (z offset in half-heights, length, droop, height, lift) from the top strand down
+        rows = [(0.42, 0.9, 0.8, 0.64, 0.0), (0.0, 1.0, 1.0, 0.68, 0.006), (-0.4, 0.86, 1.18, 0.6, 0.002)]
     out = Mesh()
     for side in (-1, 1):
-        pts, ups = [], []
-        for i in range(n):
-            t = i / (n - 1)
-            x = side * (gap + (width - gap) * t * spread)
-            th = math.asin(max(-0.99, min(0.99, x / R)))
-            zz = z - droop * smooth(t) ** 1.2
-            s = hg.s_of_z(zz)
-            off = lift + thick * 0.6 * (1 - 0.3 * t)
-            p, nrm = surface(th, s, off)
-            if curl and t > 0.6:
-                k = (t - 0.6) / 0.4
-                a = k * math.pi * 1.15
-                p = (p[0] + side * curl * 0.12 * math.sin(a), p[1] + nrm[1] * curl * 0.35 * math.sin(a) ** 2,
-                     p[2] + curl * (1 - math.cos(a)) * 0.5)
-            pts.append(p)
-            ups.append((math.sin(th), math.cos(th), 0.0))
-        tip = tips if tips else 0.3
+        for dz, ln, dr, hh, up in rows:
+            pts, ups = [], []
+            for i in range(n):
+                t = i / (n - 1)
+                x = side * (gap + (width * ln - gap) * t * spread)
+                th = math.asin(max(-0.99, min(0.99, x / R)))
+                zz = z + dz * height - droop * dr * smooth(t) ** 1.2
+                s = hg.s_of_z(zz)
+                off = lift + up + thick * 0.6 * (1 - 0.3 * t)
+                p, nrm = surface(th, s, off)
+                if curl and t > 0.6:
+                    k = (t - 0.6) / 0.4
+                    a = k * math.pi * 1.15
+                    p = (p[0] + side * curl * 0.12 * math.sin(a), p[1] + nrm[1] * curl * 0.35 * math.sin(a) ** 2,
+                         p[2] + curl * (1 - math.cos(a)) * 0.5)
+                pts.append(p)
+                ups.append((math.sin(th), math.cos(th), 0.0))
+            tip = tips if tips else 0.3
 
-        def w(t):
-            # fullest a third of the way out, tapering to the tip
-            return height * (lerp(0.8, 1.0, smooth(t / 0.3)) if t < 0.3 else lerp(1.0, tip, smooth((t - 0.3) / 0.7)))
+            def w(t, hh=hh, tip=tip):
+                # fullest a third of the way out, tapering to the tip
+                k = lerp(0.8, 1.0, smooth(t / 0.3)) if t < 0.3 else lerp(1.0, tip, smooth((t - 0.3) / 0.7))
+                return height * hh * k
 
-        def d(t):
-            return thick * lerp(1.0, 0.55, smooth(t))
+            def d(t):
+                return thick * lerp(1.0, 0.55, smooth(t))
 
-        out.extend(loft_up(pts, w, d, ups, ring=ring, lobes=lobes, lobe_depth=0.12))
+            out.extend(loft_up(pts, w, d, ups, ring=ring, lobes=min(lobes, 2) if strands > 1 else lobes,
+                               lobe_depth=0.12))
     return out
 
 
@@ -352,8 +362,10 @@ def strap(top_side, half, bottom_s, back=95, side_deg=88):
 
 
 def full_shell(t_front=0.085, t_side=0.042, top_side=0.13, back=98, grooves=0.35, wave=0.055):
+    # the upper border thin and the thickness rising slowly from it, so the cheek line fades into the skin instead of
+    # ending in a step (owner's review 2026-12-08: "cartoonish")
     return jaw(top_front=MOUTH_Z - 0.065, top_side=top_side, corner=18, back=back, bottom_front=2.02,
-               bottom_side=1.64, t_front=t_front, t_side=t_side, grooves=grooves, wave=wave,
+               bottom_side=1.64, t_front=t_front, t_side=t_side, edge=0.004, band=0.1, grooves=grooves, wave=wave,
                lip=(MOUTH_W + 0.02, MOUTH_Z + 0.045))
 
 
@@ -362,7 +374,8 @@ def build_beards():
     stub = jaw(top_front=MOUTH_Z - 0.05, top_side=0.12, corner=16, back=98, bottom_front=1.98, bottom_side=1.6,
                t_front=0.005, t_side=0.005, edge=0.004, band=0.03, grooves=0.0, lip=(MOUTH_W + 0.02, MOUTH_Z + 0.02),
                res=(64, 16))
-    lip = moustache(MOUTH_W + 0.01, 0.028, 0.006, droop=0.02, lobes=0, tips=0.9, lift=0.002)
+    lip = moustache(MOUTH_W + 0.01, 0.028, 0.006, droop=0.02, lobes=0, tips=0.9, lift=0.002, z=MOUTH_Z + 0.05,
+                   strands=1)
     put("beard_stubble-shadow", merge(stub, lip), "hairdark")
 
     # --- chin strap: a narrow strap along the jaw line from ear to ear, under the chin
@@ -372,7 +385,7 @@ def build_beards():
     put("beard_moustache-main", moustache(MOUTH_W + 0.02, 0.048, 0.03, droop=0.055), "hair", "mouth")
 
     # --- handlebar: a thick moustache, ends rolled up
-    put("beard_handlebar-main", moustache(MOUTH_W + 0.06, 0.046, 0.034, droop=0.0, curl=0.13, tips=0.35),
+    put("beard_handlebar-main", moustache(MOUTH_W + 0.06, 0.046, 0.034, droop=0.0, curl=0.1, tips=0.35),
         "hair", "mouth")
 
     # --- goatee: moustache + a short pointed chin tuft
@@ -408,11 +421,11 @@ def build_beards():
     put("beard_forked-moustache", moustache(MOUTH_W + 0.03, 0.05, 0.032, droop=0.07), "hair", "mouth")
     forks = Mesh()
     for side in (-1, 1):
-        for dx, ln, w in ((0.0, 0.5, 0.14), (0.07, 0.42, 0.11), (-0.06, 0.4, 0.1), (0.13, 0.3, 0.09)):
+        for dx, ln, w in ((0.0, 0.4, 0.11), (0.07, 0.33, 0.085), (-0.06, 0.31, 0.08), (0.13, 0.22, 0.07)):
             x = side * (0.12 + dx)
             th = math.asin(x / R)
             st, _ = surface(th, hg.s_of_z(-0.44), -0.025)
-            forks.extend(lock(st, (side * (0.2 + dx * 0.4), 0.71, -0.6 - ln), w, 0.08, bend=(side * 0.05, 0.1),
+            forks.extend(lock(st, (side * (0.2 + dx * 0.4), 0.75, -0.6 - ln), w, 0.065, bend=(side * 0.05, 0.12),
                               lobes=4, tip=0.12))
     put("beard_forked-forks", forks, "hair")
     put("beard_forked-shade", locks_fan(5, 0.22, -0.5, 0.12, 0.1, 0.065, forward=0.1, seed=12, tip=0.45),
@@ -423,11 +436,11 @@ def build_beards():
     put("beard_braided-moustache", moustache(MOUTH_W + 0.03, 0.05, 0.032, droop=0.07), "hair", "mouth")
     gather = locks_fan(7, 0.27, -0.43, 0.14, 0.13, 0.09, forward=0.12, seed=14, tip=0.4, sides_short=0.1,
                        inward=0.2)
-    put("beard_braided-gather", merge(gather, braid((0, 0.71, -0.7), (0, 0.73, -1.28), 0.12, n_cross=8,
+    put("beard_braided-gather", merge(gather, braid((0, 0.71, -0.7), (0, 0.73, -1.08), 0.12, n_cross=6,
                                                      strand=0.034)), "hair")
-    put("beard_braided-tie", merge(torus((0, 0.725, -1.22), (0, 0, 1), 0.05, 0.016),
+    put("beard_braided-tie", merge(torus((0, 0.725, -1.03), (0, 0, 1), 0.048, 0.016),
                                    torus((0, 0.712, -0.74), (0, 0, 1), 0.062, 0.017)), "gold")
-    put("beard_braided-tassel", lock((0, 0.725, -1.24), (0, 0.735, -1.42), 0.05, 0.045, bend=(0, 0.01), lobes=6,
+    put("beard_braided-tassel", lock((0, 0.725, -1.05), (0, 0.735, -1.17), 0.05, 0.045, bend=(0, 0.01), lobes=6,
                                      tip=0.7), "hairdark")
 
     # --- twin braids
@@ -439,9 +452,9 @@ def build_beards():
             x = side * 0.15 + dx
             st, _ = surface(math.asin(x / R), hg.s_of_z(-0.43), -0.025)
             twins.extend(lock(st, (side * 0.16, 0.71, -0.72), 0.1, 0.075, bend=(0, 0.08), lobes=4, tip=0.6))
-        twins.extend(braid((side * 0.16, 0.71, -0.7), (side * 0.17, 0.72, -1.15), 0.1, n_cross=7, strand=0.029))
-        ties.extend(torus((side * 0.17, 0.72, -1.1), (0, 0, 1), 0.042, 0.014))
-        tassels.extend(lock((side * 0.17, 0.72, -1.12), (side * 0.17, 0.73, -1.27), 0.042, 0.04, bend=(0, 0.01),
+        twins.extend(braid((side * 0.16, 0.71, -0.7), (side * 0.17, 0.72, -1.04), 0.1, n_cross=6, strand=0.029))
+        ties.extend(torus((side * 0.17, 0.72, -0.99), (0, 0, 1), 0.042, 0.014))
+        tassels.extend(lock((side * 0.17, 0.72, -1.01), (side * 0.17, 0.73, -1.13), 0.042, 0.04, bend=(0, 0.01),
                             lobes=6, tip=0.7))
     put("beard_twinbraids-braids", twins, "hair")
     put("beard_twinbraids-ties", ties, "silver")
@@ -702,9 +715,12 @@ def build_masks():
 
 
 def build_all():
+    import hair_kit
+
     build_beards()
     build_details()
     build_masks()
+    hair_kit.build_hair()
 
 
 if __name__ == "__main__":

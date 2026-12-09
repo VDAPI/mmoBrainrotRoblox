@@ -60,6 +60,14 @@ Locomotion.fallback = {
 	swimIdle = "rbxassetid://507785072",
 } :: ClipSet
 
+-- Owner's review 2026-12-08 ("the character's head is bowed"): measured in Studio 2026-12-09, the Breathing Idle clip
+-- itself pitches the neck 27-34 degrees down (the Mixamo neck after the R15 conversion), the head looking ~24 degrees
+-- down at rest. Degrees the neck gets back while a clip plays (+ lifts the head), times the track's weight
+-- (Controllers/AnimationController, on top of the clip like the living layer). A clip without an entry adds nothing.
+Locomotion.neckPitch = {
+	["rbxassetid://101792382460064"] = 24, -- Breathing Idle
+} :: { [string]: number }
+
 -- Stride: studs per second the character moves when the clip plays at speed 1.0 (feet do not slide). Measured in
 -- Studio on the game's body (W09) as the planted foot's speed against the root: the owner's Mixamo walk 6.5, run 16.9
 -- (2026-10-18; the Roblox defaults stepped 6.6 for both, so the run was capped at 8 and slid). A new clip gets its own

@@ -59,6 +59,7 @@ local SERVICE_CATEGORY: { [string]: string } = {
 	huntshop = "shop",
 	portalshop = "shop", -- S160k: the Portal Master
 	look = "shop",
+	expreset = "shop", -- owner 2026-12-08: the Monk of Oblivion (a paid service)
 	blacksmith = "smith",
 	deposit = "bank",
 	mail = "bank",

@@ -69,6 +69,7 @@ local Items = require("../Data/Items")
 local Locale = require("../Util/Locale")
 local Luck = require("../Data/Luck")
 local PathData = require("../Data/Paths")
+local Potions = require("./Potions")
 local Quests = require("../Data/Quests")
 local Rarities = require("../Data/Rarities")
 local Recipes = require("../Data/Recipes")
@@ -465,22 +466,26 @@ function TooltipModel.kindParts(d: ItemDef, lang: string): { string }
 	return parts
 end
 
--- S134g (F1, owner 2026-10-15): the second line of every tooltip, "Kind · Category · Level N · Classes". The level
--- (ItemRoll.requiredLevel) is left out at 1, the classes when the item has none; the part the character does not meet
--- is red (`level` / `class` of the context; nil = met).
-function TooltipModel.headLine(item: ItemInstance, d: ItemDef, c: Ctx, lang: string, noKind: boolean?): string
+-- S134g (F1, owner 2026-10-15): the second line of every tooltip. Owner 2026-12-08 (POPRAWKI1 #10, #12, the tooltip
+-- of his reference): "Type: Kind · Category" alone; the level and the classes the item needs moved to their own lines
+-- at the bottom (TooltipModel.requirements), the level on every piece of gear, level 1 too.
+function TooltipModel.headLine(_item: ItemInstance, d: ItemDef, _c: Ctx, lang: string, noKind: boolean?): string
 	local parts = TooltipModel.kindParts(d, lang)
 	if noKind and #parts > 1 then
 		table.remove(parts, 1)
 	end
+	return Locale.T("tooltip.head.type", { kind = table.concat(parts, " · ") }, lang)
+end
+
+-- Owner 2026-12-08 (POPRAWKI1 #10: "some items do not say their level, let every item have it, even level 1"): the
+-- requirement lines at the bottom of the tooltip, each red when the character does not meet it (`level` / `class` of
+-- the context; nil = met): "Required class: …" for an item with classes, "Required level: N" for everything worn
+-- (ItemRoll.requiredLevel) and every potion (Logic/Potions.requiredLevel). Returns (class line?, level line?).
+function TooltipModel.requirements(item: ItemInstance, d: ItemDef, c: Ctx, lang: string): (string?, string?)
 	local function red(text: string, met: boolean): string
 		return if met then text else `<font color="{TooltipModel.BAD_HEX}">{text}</font>`
 	end
-	local required = ItemRoll.requiredLevel(item)
-	if required > 1 then
-		local met = c.level == nil or c.level >= required
-		table.insert(parts, red(Locale.T("tooltip.head.level", { level = required }, lang), met))
-	end
+	local classLine: string? = nil
 	if d.classes and #d.classes > 0 then
 		local names = {}
 		for _, id in d.classes do
@@ -488,9 +493,20 @@ function TooltipModel.headLine(item: ItemInstance, d: ItemDef, c: Ctx, lang: str
 			table.insert(names, if class then Locale.T(class.nameKey, nil, lang) else id)
 		end
 		local met = c.class == nil or table.find(d.classes, c.class) ~= nil
-		table.insert(parts, red(table.concat(names, ", "), met))
+		classLine = red(Locale.T("tooltip.req.class", { classes = table.concat(names, ", ") }, lang), met)
 	end
-	return table.concat(parts, " · ")
+	local required: number? = nil
+	if d.slot or d.category == "equipment" then
+		required = ItemRoll.requiredLevel(item)
+	elseif d.use and d.use.kind == "potion" then
+		required = Potions.requiredLevel(d)
+	end
+	local levelLine: string? = nil
+	if required then
+		local met = c.level == nil or c.level >= required
+		levelLine = red(Locale.T("tooltip.req.level", { level = required }, lang), met)
+	end
+	return classLine, levelLine
 end
 
 -- S134g (F1): the rarity in its colour and the upgrade ("Legendarny · +3"); a stack shows the rarity alone.
@@ -1211,6 +1227,14 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	if item.n > 1 then
 		b.add("stack", Locale.T("tooltip.stack", { n = item.n }, lang), "muted")
 	end
+	-- owner 2026-12-08: what the item needs, in the footer by its value (red when not met)
+	local classLine, levelLine = TooltipModel.requirements(item, d, c, lang)
+	if classLine then
+		b.add("reqClass", classLine, "dark")
+	end
+	if levelLine then
+		b.add("reqLevel", levelLine, "dark")
+	end
 	-- FIX 2026-10-15: the item level is a detail (the requirement above says what matters): footer, small.
 	if d.category == "equipment" then
 		local ilvl = Locale.T("tooltip.ilvl", { ilvl = item.ilvl }, lang)
@@ -1287,7 +1311,7 @@ end
 -- The most lines of a compact tooltip (tests/tooltip.spec: every legendary item with the hint line; a mythic one with
 -- two effects may need one more): the stat rows (base statistics and lines) get what the other lines leave, at least
 -- COMPACT_MIN_STATS of them are shown; rows over the budget become "+N more".
-TooltipModel.COMPACT_MAX_LINES = 10
+TooltipModel.COMPACT_MAX_LINES = 13 -- owner 2026-12-08: + the requirements and the value (one row in the tooltip)
 TooltipModel.COMPACT_MIN_STATS = 2
 -- Material uses shown before "+N more".
 TooltipModel.COMPACT_USES = 2
@@ -1305,6 +1329,10 @@ local COMPACT_KEEP: { [string]: boolean } = {
 	sellFor = true, -- a merchant is open
 	stoneAt = true, -- owner 2026-11-01: the place an everlasting stone is set to
 	stoneRest = true, -- and the minutes it still rests
+	-- owner 2026-12-08 (his reference tooltip): the requirements and the value close every tooltip
+	reqClass = true,
+	reqLevel = true,
+	value = true,
 }
 
 -- Roles folded into one compact line (mainShort, traitShort, fxShort) or counted in "+N more".

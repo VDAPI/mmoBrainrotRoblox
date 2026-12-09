@@ -362,6 +362,56 @@ describe("Meadows terrain", function()
 		end
 	end)
 
+	-- the steepest slope round a point, as the voxels see it (4-stud steps)
+	local function slope4(x: number, z: number): number
+		local sx = (MeadowsTerrain.height(x + 2, z) - MeadowsTerrain.height(x - 2, z)) / 4
+		local sz = (MeadowsTerrain.height(x, z + 2) - MeadowsTerrain.height(x, z - 2)) / 4
+		return math.sqrt(sx * sx + sz * sz)
+	end
+
+	it("owner 2026-12-08: digs a round pond under the waterfall, deep in the middle, with a sandy shore", function()
+		local P = Shape.pond
+		local pool = MeadowsTerrain.streamLevel(1, 0)
+		expect(MeadowsTerrain.water(P.x, P.z)).toBe(pool)
+		expect(MeadowsTerrain.height(P.x, P.z) < pool - 4).toBe(true)
+		local sand = 0
+		for a = 0, 15 do
+			local t = a * math.pi / 8
+			-- the voxels show its water all the way round, not a thin strip by the wall
+			for _, f in { 0.3, 0.6, 0.85 } do
+				local x, z = P.x + math.cos(t) * P.r * f, P.z + math.sin(t) * P.r * f
+				-- (one level: the brook that runs through it shows its own, lower surface only past its outlet)
+				expect(TerrainLayers.voxelWater(MeadowsTerrain.height, MeadowsTerrain.water, x, z)).toBe(pool)
+			end
+			local x, z = P.x + math.cos(t) * P.r * 1.15, P.z + math.sin(t) * P.r * 1.15
+			local h, info = MeadowsTerrain.sample(x, z)
+			if MeadowsTerrain.materialAt(x, z, h, slope4(x, z), info) == "Sand" then
+				sand += 1
+			end
+		end
+		expect(sand >= 6).toBe(true)
+	end)
+
+	it("owner 2026-12-08: draws Bear Ravine's steep walls as rock, never as a smooth sheet of slate", function()
+		local rock, slate = 0, 0
+		for x = 700, 800, 4 do
+			for z = 200, 330, 4 do
+				local h, info = MeadowsTerrain.sample(x, z)
+				local s = slope4(x, z)
+				if info.ravine and s > 1.2 then
+					local m = MeadowsTerrain.materialAt(x, z, h, s, info)
+					if m == "Rock" then
+						rock += 1
+					elseif m == "Slate" then
+						slate += 1
+					end
+				end
+			end
+		end
+		expect(slate).toBe(0)
+		expect(rock > 20).toBe(true)
+	end)
+
 	it("fills voxel blocks with known materials and water in the pond", function()
 		local known: { [string]: boolean } = {}
 		for _, name in MeadowsTerrain.MATERIALS do

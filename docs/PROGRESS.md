@@ -34,7 +34,8 @@
 - Monetyzacja bez pay2win: sklep Robux, VIP, kosmetyki, wierzchowce, przepustka sezonu (S152), premia powrotu i list
   „Co się zmieniło” (S153); płatne auto-leczenie / auto-EXP z limitami (S134d). Id produktów puste do uzupełnienia.
 - Wygląd: interfejs „Pergamin i żelazo” (S135–S136), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
-  wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118).
+  wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118). Dźwięki broni, questów i muzyka z paczki CC0
+  właściciela (2026-12-08, `docs/DZWIEKI.md`): działają po wgraniu paczki (`tools/audio/wgraj_dzwieki.py`).
 - Wiki: Astro w `wiki/`, dane z `tools/wikidump.luau`, wdrożenie Actions → https://vaelthorn-wiki.pages.dev.
 
 **Decyzje właściciela (otwarte, z rekomendacją):**
@@ -43,7 +44,8 @@
 - Reroll tylko za pył albo Kamień Przemiany; „E” przy portalach z powrotem? (Zamknięte, DECYZJE: punkty umiejętności
   1 na poziom + 7 na start; boss świata bez PvP, nagroda od 70.)
 - Backfill 738 Znaków Łowcy; przepustka: czy 1 h dziennie ma kończyć sezon w 8. tygodniu (SESJE → S152).
-- Do zrobienia przez właściciela: id produktów (`docs/SKLEP-ID.md`), id dźwięków bez `ids` (`docs/ASSETS.md`), osierocone
+- Do zrobienia przez właściciela: wgranie paczki dźwięków i muzyki (`docs/DZWIEKI.md` → „Wgrywanie”), id produktów
+  (`docs/SKLEP-ID.md`), id dźwięków bez `ids` (`docs/ASSETS.md`), osierocone
   assety z krwią do archiwum (`docs/ASSETS.md` → „Osierocone”), sekcje „Dla właściciela” w `docs/SESJE.md`.
 - Zasada stała: żadnych obrazków z krwią / ranami do Roblox (`tools/icons/content_block.json`).
 

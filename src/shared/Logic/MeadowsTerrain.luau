@@ -627,6 +627,10 @@ end
 -- on the low bank only (fading out from 1.5 to 4.5 studs over the pool), so the wall above keeps its face.
 local PLUNGE = Shape.plunge
 local POOL = streamProfiles[1][1]
+-- the low bank a cut by the pool may take: all of it up to 1.5 studs over the pool's water, none from 4.5 (the wall)
+local function lowBank(h: number): number
+	return 1 - smoothstep((h - POOL - 1.5) / 3)
+end
 local function plungeWeight(x: number, z: number, h: number): number
 	local dx, dz = x - PLUNGE.x, z - PLUNGE.z
 	local reach = PLUNGE.r + PLUNGE.blend
@@ -638,7 +642,39 @@ local function plungeWeight(x: number, z: number, h: number): number
 		return 0
 	end
 	local w = if d <= PLUNGE.r then 1 else 1 - smoothstep((d - PLUNGE.r) / PLUNGE.blend)
-	return w * (1 - smoothstep((h - POOL - 1.5) / 3))
+	return w * lowBank(h)
+end
+
+-- 2026-12-08 (owner: "jeziorko pobugowane", Data/Terrain/meadows `pond`): the pond under the waterfall. The ground `h`
+-- of a column with the pond's basin cut into it, and the pond's share of the column (0 outside its shore and blend).
+local POND = Shape.pond
+local function pondCut(x: number, z: number, h: number): (number, number)
+	local dx, dz = x - POND.x, z - POND.z
+	local reach = POND.r + POND.ragged + POND.blend
+	if math.abs(dx) > reach or math.abs(dz) > reach then
+		return h, 0
+	end
+	local d = math.sqrt(dx * dx + dz * dz)
+	local r = POND.r + POND.ragged * (fbm(x, z, 9, SEED + 41, 2) - 0.5) * 2
+	if d >= r + POND.blend then
+		return h, 0
+	end
+	local edge = POOL + POND.shore
+	local target, share
+	if d <= r then
+		target = edge - (POND.deep + POND.shore) * math.sqrt(1 - smoothstep(d / r)) -- a short shelf, then deep
+		share = 1
+	else
+		local k = smoothstep((d - r) / POND.blend)
+		target = lerp(edge, h, k)
+		share = 1 - k
+	end
+	local w = lowBank(h)
+	if w <= 0 then
+		return h, 0
+	end
+	-- (the brook's bed runs deeper than the bowl in places: still the pond, its ground kept)
+	return math.min(h, lerp(h, target, w)), share * w
 end
 
 -- Column record shared by the height, material and water of one column.
@@ -655,6 +691,7 @@ export type Info = {
 	ravine: boolean, -- inside Bear Ravine (floor or walls)
 	quarry: number, -- normalised quarry radius (1 = rim)
 	plunge: number, -- weight of the plunge pool's cut (0: outside it)
+	pond: number, -- 2026-12-08: the pond under the waterfall's share of the column (0: outside its shore and blend)
 	rim: number, -- signed distance to the land's edge (Logic/MapRim: > 0 in the cliffs and mountains)
 }
 
@@ -705,6 +742,8 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 			h = math.min(h, target)
 		end
 	end
+	local pond
+	h, pond = pondCut(x, z, h)
 	local plunge = plungeWeight(x, z, h)
 	if plunge > 0 then
 		h = lerp(h, math.min(h, PLUNGE.floor), plunge)
@@ -722,6 +761,7 @@ function MeadowsTerrain.sample(x: number, z: number): (number, Info)
 		ravine = rv ~= nil and rv < ravineHalf + RAVINE.wall + 2,
 		quarry = quarryE(x, z),
 		plunge = plunge,
+		pond = pond,
 		rim = Rim.signed(x, z),
 	}
 	return h, info
@@ -734,13 +774,18 @@ end
 -- Water surface over a column (nil when dry): streams (only as deep as their channel, so the end of a stream at a
 -- cliff never makes a hanging column of water), lakes and marsh pools.
 local function waterOf(h: number, info: Info): number?
+	-- 2026-12-08: the pond under the waterfall holds the pool's one level; the brook (a little lower already) runs
+	-- through it and leaves it at its outlet, so its own surface shows from there on, not as a step in the pond
+	if info.pond > 0.5 and h < POOL then
+		return POOL
+	end
 	if info.stream > 0 and info.streamD < STREAMS[info.stream].bank and h < info.streamW then
 		if info.streamW - h <= info.streamDepth + 0.8 then
 			return info.streamW
 		end
 	end
-	-- the plunge pool (its cut may lie nearer the upper brook's end than the brook's head)
-	if info.plunge > 0 and h < POOL then
+	-- the plunge pool (its cut may lie nearer the upper brook's end than the brook's head) and the pond round it
+	if (info.plunge > 0 or info.pond > 0) and h < POOL then
 		return POOL
 	end
 	if (info.lake < Shape.lakeShore or info.marsh > 0.02) and h < LAKE then
@@ -841,9 +886,10 @@ local THEME_GROUND: { [string]: (n: number) -> string } = {
 	end,
 }
 
--- Surface material of a column (first match wins): the wet rock round the waterfall, stream / lake bed, ramps and
--- roads, cliffs (slate in the ravine and the quarry, rock elsewhere), banks and shores, rocky slopes, quarry terraces,
--- the ravine floor, painted patches (camps, the wallow, the vegetable plot), then the area theme.
+-- Surface material of a column (first match wins): the wet rock round the waterfall, the pond's, stream and lake beds,
+-- ramps and roads, the pond's shore, the edge's cliffs, the ravine's walls (rock, moss), cliffs (slate in the quarry,
+-- rock elsewhere), banks and shores, rocky slopes, quarry terraces, the ravine floor, painted patches (camps, the
+-- wallow, the vegetable plot), then the area theme.
 function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: number, info: Info): string
 	local n = fbm(x, z, 21, SEED + 20, 2)
 	local water = waterOf(h, info)
@@ -854,6 +900,10 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		return "Basalt"
 	end
 	if water then
+		-- 2026-12-08: the pond under the waterfall, sand in the shallows (a bright rim), grey gravel in the deep
+		if info.pond > 0.5 then
+			return if water - h < 1.4 then "Sand" else "Salt"
+		end
 		if info.stream > 0 and info.streamD < 0 then
 			return if info.ravine or n > 0.62 then "Salt" else "Sand"
 		end
@@ -865,6 +915,10 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 	if info.road < -0.6 + 1.6 * (n - 0.5) then
 		return "Ground"
 	end
+	-- 2026-12-08: the pond's dry shore, a ring of sand (not up the walls)
+	if info.pond > 0.05 and slope < ROCKY then
+		return "Sand"
+	end
 	-- 2026-12-08: the cliffs and mountains past the edge: rock and slate, grassy ledges and tops, barer higher up
 	if info.rim > 2 then
 		if slope > ROCKY or n > 0.7 - math.min(info.rim, 120) / 400 then
@@ -872,8 +926,14 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		end
 		return if n < 0.3 then "LeafyGrass" else "Grass"
 	end
+	-- 2026-12-08 (owner: the pond by the Moss Cave "pobugowane"; Studio: the walls of Bear Ravine and of the bowl under
+	-- the waterfall were Slate, which the game draws as a smooth brown sheet, so they read as a slab of ground lying
+	-- over the water): the ravine's walls are Rock, stacked stone, with moss on the gentler pitches
+	if info.ravine and slope > ROCKY then
+		return if slope > STEEP or n > 0.3 then "Rock" else "LeafyGrass"
+	end
 	if slope > STEEP then
-		return if info.ravine or info.quarry < 1.1 then "Slate" else "Rock"
+		return if info.quarry < 1.1 then "Slate" else "Rock"
 	end
 	if info.stream > 0 and info.streamD < 2.5 then
 		return if info.marsh > 0.3 or n < 0.3 then "Mud" elseif info.ravine then "Salt" else "Sand"
@@ -882,7 +942,7 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		return if info.marsh > 0.3 then "Mud" else "Sand"
 	end
 	if slope > ROCKY and n > 0.42 then
-		return if info.ravine then "Slate" else "Rock"
+		return "Rock" -- (the ravine's pitches are its walls' above)
 	end
 	if info.quarry < 1.0 then
 		return if n > 0.55 then "Ground" else "Salt"

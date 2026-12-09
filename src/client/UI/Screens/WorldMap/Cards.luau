@@ -85,6 +85,7 @@ local SERVICE_ICONS: { [string]: string } = {
 	vendors = "⚔", -- S95: the dealer points to the class vendors
 	huntshop = "➶", -- S134k: the Huntmaster's shop (Hunter's Marks)
 	portalshop = "◈", -- S160k: the Portal Master's teleport stones
+	expreset = "⌛", -- owner 2026-12-08: the Monk of Oblivion
 }
 
 -- The item a shop entry sells (S31: the same instance as the shop window and the price).

@@ -348,7 +348,14 @@ end
 -- S101b: shared by CompanionService. The NPC's figure (W31: in its outfit, or the owner's model over the plain one),
 -- unparented and unanchored, without NpcId, plate or placement; nil when Roblox could not build it. Yields.
 function NpcService.Figure(def: Npcs.NpcDef): Model?
-	return (figure(def))
+	local npc = figure(def)
+	if npc then
+		-- owner 2026-12-08 (Dobiesław fell apart in "Znak Długiej Zimy"): the dressed body's AnimationConstraints hold
+		-- the limbs as loose bodies; unanchored, with only the root colliding, they sank through the ground. Motor6Ds
+		-- make the figure one rigid body that the client's walk / idle animations still move (like the placed NPCs).
+		RigJoints.motorize(npc, Instance.new)
+	end
+	return npc
 end
 
 local function build(def: Npcs.NpcDef, parent: Instance)

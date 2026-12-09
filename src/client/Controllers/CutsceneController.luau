@@ -659,6 +659,12 @@ function CutsceneController.IsPlaying(): boolean
 	return playing ~= nil
 end
 
+-- Owner 2026-12-08: the id of the scene on screen (MusicController plays its mood's music), nil = none.
+function CutsceneController.Current(): string?
+	local current = playing
+	return if current then current.id else nil
+end
+
 local function poll()
 	if playing or not idle() then
 		return

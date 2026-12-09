@@ -98,6 +98,8 @@ Theme.Glyph = hexes(UiPalette.glyph :: any)
 Theme.Mark = hexes(UiPalette.mark :: any)
 Theme.Announce = hexes(UiPalette.announce :: any)
 Theme.Pvp = hexes(UiPalette.pvp :: any)
+-- owner 2026-12-08: the item tooltip (navy panel, blue frame; Components/ItemTooltip)
+Theme.ItemTip = hexes(UiPalette.itemTip :: any)
 Theme.HudAlpha = UiPalette.HUD_ALPHA
 Theme.BadgeAlpha = UiPalette.BADGE_ALPHA
 

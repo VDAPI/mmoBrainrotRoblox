@@ -214,6 +214,35 @@ function BlueprintBuild.build(
 		if (lods :: any)[(slots :: any)[i].lod] then
 			local placedModel = KitAssets.place(placement, ensureModel())
 			result.parts += #placedModel:GetChildren()
+			-- 2026-12-08: a prop around a lamp (Blueprint.beginProp over a piece tagged "lamp", the generators'
+			-- lanterns): the model's glowing (Neon) parts take the lamp's colour and its tag, so they glow at night and
+			-- dim by day like the generator's lamp did (TownFxController); the lamp piece stays the invisible anchor.
+			-- Before, the Blender lantern's glass glowed a flat grey day and night, whatever the lamp's colour.
+			local lamp: any = nil
+			if (slots :: any)[i].fx then
+				for _, piece in bp.pieces do
+					if piece.k == i and piece.tag == "lamp" then
+						lamp = piece
+						break
+					end
+				end
+			end
+			if lamp then
+				for _, d in placedModel:GetDescendants() do
+					if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
+						d.Color = colorOf(lamp.c)
+						d:SetAttribute("Fx", "lamp")
+						d:SetAttribute("Build", build.name)
+						if lamp.fxColor then
+							d:SetAttribute("FxColor", colorOf(lamp.fxColor))
+						end
+						CollectionService:AddTag(d, BlueprintBuild.FX_TAG)
+						local list: { BasePart } = result.tagged.lamp or {}
+						result.tagged.lamp = list
+						table.insert(list, d)
+					end
+				end
+			end
 		end
 	end
 	for _, light in bp.lights do

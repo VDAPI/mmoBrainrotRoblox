@@ -1084,7 +1084,8 @@ local function attackFx(
 		end
 	end
 	local timing, clipped = AnimationController.Attack(attacker, weaponType, nil, onHit, step)
-	local keys = SfxRules.attackKeys(motion, timing.step)
+	-- owner 2026-12-08: the weapon's own sounds (Data/Sfx.WEAPON_GROUP) over the motion's when they can play
+	local keys = SfxRules.attackKeys(motion, timing.step, weaponType, Sfx.playable)
 	release = keys.release
 	attackSounds(attacker, keys, timing, clipped)
 	if ranged or AttackPose.projectile(motion) then
@@ -1851,12 +1852,29 @@ local namedAt: { [string]: number } = {}
 -- target's and the attacker's (a hit on us is ours).
 local ABSORBED_VOLUME = 0.6
 
+-- Owner 2026-12-08: the weapon type a basic hit came from (the attacker's held weapon), nil for skills and weaponless
+-- attackers.
+local function hitWeapon(attacker: Model?, event: { [string]: any }): string?
+	if not attacker or event.sk ~= nil then
+		return nil
+	end
+	local weapon = weaponOf(attacker)
+	local kind = weapon and weapon:GetAttribute("WeaponType")
+	return if type(kind) == "string" then kind else nil
+end
+
 local function hitSounds(model: Model, event: { [string]: any }, result: DamageText.Result)
 	local attackerId = if type(event.s) == "string" then event.s elseif type(event.by) == "string" then event.by else nil
-	local who = SfxController.Higher(SfxController.WhoOf(model), SfxController.WhoOf(findModel(attackerId)))
+	local attacker = findModel(attackerId)
+	local who = SfxController.Higher(SfxController.WhoOf(model), SfxController.WhoOf(attacker))
 	if result.amount > 0 and not event.dot then
 		local info = SfxController.Mob(model)
 		SfxController.Play(SfxRules.hitKey(materialOf(model), Sfx.playable), model, who)
+		-- owner 2026-12-08: a basic hit also sounds like its weapon (a blade's cut, a mace's thud, an arrow's thunk)
+		local weaponHit = SfxRules.weaponKey(hitWeapon(attacker, event), "hit", Sfx.playable)
+		if weaponHit then
+			SfxController.Play(weaponHit, model, who)
+		end
 		if event.c then
 			SfxController.Play("hit.crit", model, who)
 		end

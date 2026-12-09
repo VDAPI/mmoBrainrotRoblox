@@ -114,22 +114,31 @@ T.describe("TooltipModel order (S134g)", function()
 		end
 	end)
 
-	T.it("head: kind, grip, level and classes; the unmet part red", function()
+	T.it("head: 'Type: kind · grip'; the requirements at the bottom, the unmet one red (owner 2026-12-08)", function()
 		local sword = sample("sword1h_60", Rarities.HEROIC)
 		local def = Items.get("sword1h_60") :: Items.ItemDef
 		local lines = TooltipModel.build(sword, nil, { lang = "pl", class = "Warrior", level = 99 }).lines
 		local head = lines[2].text
 		T.expect(string.find(head, Locale.T("itemBase.sword1h", nil, "pl"), 1, true) ~= nil).toBe(true)
 		T.expect(string.find(head, Locale.T("itemCat.weapon1h", nil, "pl"), 1, true) ~= nil).toBe(true)
-		T.expect(string.find(head, Locale.T("tooltip.head.level", { level = def.level }, "pl"), 1, true) ~= nil)
-			.toBe(true)
-		T.expect(string.find(head, TooltipModel.BAD_HEX, 1, true)).toBeNil()
-		local low = TooltipModel.build(sword, nil, { lang = "pl", class = "Warrior", level = 1 }).lines[2].text
-		local red = `<font color="{TooltipModel.BAD_HEX}">{Locale.T("tooltip.head.level", { level = def.level }, "pl")}`
-		T.expect(string.find(low, red, 1, true) ~= nil).toBe(true)
-		local mage = TooltipModel.build(sword, nil, { lang = "pl", class = "Mage", level = 99 }).lines[2].text
+		local byRole = firstOf(lines)
+		local levelText = Locale.T("tooltip.req.level", { level = def.level }, "pl")
+		T.expect(lines[byRole.reqLevel].text).toBe(levelText)
+		T.expect(byRole.reqClass < byRole.reqLevel and byRole.reqLevel < byRole.value).toBe(true)
+		local low = firstOf(TooltipModel.build(sword, nil, { lang = "pl", class = "Warrior", level = 1 }).lines)
+		local lowLines = TooltipModel.build(sword, nil, { lang = "pl", class = "Warrior", level = 1 }).lines
+		T.expect(lowLines[low.reqLevel].text).toBe(`<font color="{TooltipModel.BAD_HEX}">{levelText}</font>`)
+		local mage = TooltipModel.build(sword, nil, { lang = "pl", class = "Mage", level = 99 }).lines
 		local className = Locale.T("class.Warrior.name", nil, "pl")
-		T.expect(string.find(mage, `<font color="{TooltipModel.BAD_HEX}">{className}`, 1, true) ~= nil).toBe(true)
+		T.expect(
+			string.find(mage[firstOf(mage).reqClass].text, `<font color="{TooltipModel.BAD_HEX}">`, 1, true) ~= nil
+		)
+			.toBe(true)
+		T.expect(string.find(mage[firstOf(mage).reqClass].text, className, 1, true) ~= nil).toBe(true)
+		-- level 1 gear says its level too (POPRAWKI1 #10)
+		local starter = ItemRoll.makeStack("potion_hp_1", 1, "lvl1")
+		local potion = firstOf(TooltipModel.build(starter, nil, { lang = "pl" }).lines)
+		T.expect(potion.reqLevel ~= nil).toBe(true)
 		-- every weapon names its grip (owner 2026-10-15), ranged ones too
 		local bow = TooltipModel.build(sample("bow_60", Rarities.COMMON), nil, { lang = "pl" }).lines[2].text
 		T.expect(string.find(bow, Locale.T("itemCat.weaponRanged1h", nil, "pl"), 1, true) ~= nil).toBe(true)
@@ -724,7 +733,9 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 	T.it("prices only where they matter: a shop price, a merchant's offer, 'cannot be sold' at a merchant", function()
 		local sword = sample("sword1h_60", Rarities.LEGENDARY)
 		local roles = firstOf(TooltipModel.build(sword, nil, ctxFor("sword1h_60")).lines)
-		T.expect({ roles.value, roles.sellFor, roles.bind, roles.ilvl, roles.hint }).toEqual({})
+		-- owner 2026-12-08: the value closes every tooltip (his reference), the selling price still only at a merchant
+		T.expect(roles.value ~= nil).toBe(true)
+		T.expect({ roles.sellFor, roles.bind, roles.ilvl, roles.hint }).toEqual({})
 		local merchant = firstOf(TooltipModel.build(sword, nil, ctxFor("sword1h_60", { merchantOpen = true })).lines)
 		T.expect(merchant.sellFor ~= nil).toBe(true)
 		local elixir = ItemRoll.makeStack("potion_full", 1, "compact")

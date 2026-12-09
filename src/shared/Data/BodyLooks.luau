@@ -144,6 +144,12 @@ BodyLooks.hairs = table.freeze({
 	hair_bun = { id = 451220849, light = false, tone = "#E2A6DC" }, -- Lavender Updo (classic messy bun, pink)
 } :: { [string]: Hair })
 
+-- Owner 2026-12-08 night ("the character's look is better but still not it"): on the block head every hairstyle is the
+-- face kit's own (tools/faces/hair_kit.py, Util/AvatarBuild kitHair) and takes any hair colour, so every hairstyle
+-- offers the whole palette (Logic/CharacterLook.hairColors). The Roblox hairs above stay for a place whose face kit has
+-- no hair yet; false = back to their textures' limits.
+BodyLooks.kitHair = true
+
 -- W10: build (Data/ClassLooks.BUILDS id) -> width and depth scale of the body (height and hitbox unchanged, within 5%).
 -- Owner 2026-12-07: Logic/CharacterLook.normalize folds a build into the body notches (`sliders`), the creator sets
 -- the body only.
@@ -224,19 +230,41 @@ export type Style = {
 -- Owner 2026-11-01, after trying the styles in Studio: every character and the creator's mannequin wear the classic
 -- block R15 (BodyLooks.parts, the dynamic heads and `scales` above are what a character wore before, kept for the
 -- previews of old saves until the creator is rebuilt on it).
--- Owner 2026-11-01: the faces on the block head (Data/ClassLooks.FACES id -> the image of a classic Roblox face). The
--- engine ignores a description's Face on the block head (a dynamic one, its own eyes and mouth), so Util/AvatarBuild
--- clears the head's texture and shows the image on a sheet before it.
+-- Owner 2026-11-01: the faces on the block head (Data/ClassLooks.FACES id -> its image). The engine ignores a
+-- description's Face on the block head (a dynamic one, its own eyes and mouth), so Util/AvatarBuild clears the head's
+-- texture and shows the image on the face kit's mask (or, without the kit, on a sheet before the head).
+-- Owner 2026-12-08 ("the character's look is better but still not it"): our own faces in one serious style instead of
+-- the classic Roblox ones (Smile, Chill, Stitchface...): art/face/face_<id>.png, drawn by tools/faces/make_faces.py in
+-- the mask's frame (eyes, nose and mouth where the face kit's anchors are, so `faceLayout` stays empty), uploaded
+-- through Studio MCP. The classic ones were 144080495, 7074749, 7317606, 7131482, 8329438, 83017053, 7699086, 31117192.
 BodyLooks.blockFaces = table.freeze({
-	face_calm = 144080495, -- Smile
-	face_stern = 7074749, -- Chill
-	face_young = 7317606, -- Good Intentions
-	face_weary = 7131482, -- Okay
-	face_scarred = 8329438, -- Stitchface
-	face_bearded = 83017053, -- Man Face
-	face_freckled = 7699086, -- Silly Fun
-	face_sharp = 31117192, -- Skeptic
+	face_calm = 103823761026098,
+	face_stern = 95358783327450,
+	face_young = 78376590377486,
+	face_weary = 115284237231981,
+	face_scarred = 78917813716802,
+	face_bearded = 113348804467997, -- redrawn without the stubble 2026-12-08 (uploaded 12-09)
+	face_freckled = 92705744727183,
+	face_sharp = 82152652777273,
 } :: { [string]: number })
+
+-- Owner 2026-12-08: each face's iris image (art/face/iris_<id>.png: white irises on transparent, with darker streaks
+-- and a rim), laid under the face image (which leaves the irises see-through) and tinted with the look's eye colour
+-- (Data/ClassLooks.EYE_COLORS). 0 = none (a face drawn with its own irises).
+BodyLooks.irises = table.freeze({
+	face_calm = 118388010492043,
+	face_stern = 75744352745978,
+	face_young = 81790984978608,
+	face_weary = 140625433342628,
+	face_scarred = 78404899446462,
+	face_bearded = 116032186974435, -- redrawn 2026-12-08 (uploaded 12-09)
+	face_freckled = 91112808687178,
+	face_sharp = 136499423401705,
+} :: { [string]: number })
+
+-- Owner 2026-12-08 review: the light accents laid over every face on a dark skin (art/face/face_light.png, drawn by
+-- tools/faces/make_faces.py on the same anchors as the faces; Data/FaceKit.lightWeight says how much). 0 = none.
+BodyLooks.faceLight = 86133227064934 -- uploaded 2026-12-09
 
 -- Owner 2026-12-08: where each block face draws its features, as a vertical shift in studs (head of 1.2, + up) from
 -- the place the face kit was modelled for (tools/faces/face_kit.py: eyes 0.09, mouth -0.16, brows 0.21 over the

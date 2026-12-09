@@ -235,22 +235,26 @@ local ARCH = table.freeze({
 --   the server's rays found on 2026-10-31 (3.75 studs left of the box's centre to 8.5 right, turned) was the gap
 --   between the stele and the arch. It stands as made now, 2.2 studs forward; the fallback field is a guess at the
 --   arch's opening (about 8.6 wide, from the slab to 14.7 over the foot) for when the rays find none.
---   Owner 2026-12-07 (Play, card "Kapliczka na mapie do miasta": the light and the portal still in the wrong place,
---   the sixth time): the shrine's portal is the dark arched door on its stele, not the rune arch in front of it (one
---   walks up the steps, through the arch, to the door). Measured on the mesh (EditableMesh, 0.5-stud voxels): the
---   stele's flat face 9.0 studs behind the mesh's middle at its 20-stud size, 7 wide (centre 0.25 left), from 4.5 over
---   the foot to its round top at 16. The field (no rays) stands 0.15 before that face at 18 studs: 6.7 x 10.4 (the
---   veil 6 x 9.8 under the round top), its bottom 4.05 over the foot.
+--   Owner 2026-12-07 (card "Kapliczka na mapie do miasta") had the field moved onto the stele's round door at the
+--   back; owner 2026-12-08 (POPRAWKI1 #5, Play screenshot: the purple field in that round frame beside the arch, "the
+--   portal must stand in the gate, not outside it, everywhere"): the field stands in the rune arch, the gate one walks
+--   through, and the stele stays plain stone. Measured on the mesh in Studio (EditableMesh, 0.5-stud voxels, native
+--   box 17.78 x 20 x 23.2, in game x0.9): the arch's pillars 3.6..7.6 behind the box's front (native), its opening
+--   centred across, 6.0 wide from the plinths (5.0 up) to 11.0, narrowing to 5.0 at 11.5..14.0 and closed at 15.5,
+--   the slab under it 2.5..3.0 over the foot. The field's plane at the arch's mid-depth (5.6 behind the front), a
+--   little bigger than the opening (0.3 into each pillar and into the crown, from the slab's top) so the stone hides
+--   its edges: 5.94 x 11.75 in game, its bottom 2.48 over the foot, 5.04 behind the front. No rays: the server's rays
+--   meet the mesh's collision, not its look (scan = false).
 export type Opening = { turn: boolean, scan: boolean, x: number, foot: number, w: number, h: number, z: number }
 local MODEL_OPENING: { [string]: Opening } = {
 	common_portal_02 = table.freeze({
 		turn = false,
 		scan = false,
-		x = -0.0125,
-		foot = 0.225,
-		w = 0.417,
-		h = 0.578,
-		z = 0.881,
+		x = 0,
+		foot = 0.1375,
+		w = 0.371,
+		h = 0.6525,
+		z = 0.2414,
 	}),
 }
 table.freeze(MODEL_OPENING)

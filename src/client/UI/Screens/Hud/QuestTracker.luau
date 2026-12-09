@@ -99,6 +99,8 @@ local INDENT = 12
 -- an objective's line (Theme.TextSize.Small and a little room)
 local OBJECTIVE = 20
 local LONG_PRESS = 0.45 -- Components/Tooltip: a touch held this long shows the tooltip
+-- owner 2026-12-08: the active side quests the tracker lists (then "+N in Quests")
+local SIDE_SHOWN = 5
 
 -- World position the arrow points to (nil = hide the arrow).
 local function aimPoint(target: QuestTrack.Target?): Vector3?
@@ -127,6 +129,9 @@ end
 export type Props = {
 	-- S25: "Guide" to the tracked quest's target (NavController).
 	Guide: ((target: QuestTrack.Target) -> ())?,
+	-- Owner 2026-12-08 (POPRAWKI1 #8): an entry's "➤" sets the quest the arrow, the minimap and the map lead to
+	-- (QuestController.Track; nil = the story quest).
+	Track: ((focus: QuestTrack.Focus) -> ())?,
 	-- S151b: a tracked achievement's row opens the achievements window on it.
 	OpenAchievement: ((id: string) -> ())?,
 }
@@ -223,6 +228,11 @@ export type Entry = {
 	pulse: string?, -- the pulse key of the whole entry (it turned done)
 	body: (() -> ())?, -- the lines under it while unfolded (a click on the entry folds and unfolds it)
 	openFirst: boolean?, -- unfolded until the player folds it
+	-- owner 2026-12-08 (POPRAWKI1 #8: "I should pick which quest the arrow leads to"): the focus this entry sets with its
+	-- "➤" (nil focus = the story quest), and whether the arrow leads to it now
+	focus: QuestTrack.Focus?,
+	focusable: boolean?,
+	focused: boolean?,
 }
 
 -- Entries unfolded or folded by the player this session (key -> open).
@@ -650,6 +660,37 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				},
 			}) :: TextButton
 			Tooltip.attach(s, row, e.tip)
+			-- owner 2026-12-08 (POPRAWKI1 #8): "➤" picks this quest for the arrow; on the one it leads to now it starts
+			-- the walk there ("Prowadź", like the header's ➤)
+			if e.focusable and props and props.Track then
+				local side = if touch then ROW_TOUCH else ROW_PC
+				local focused = e.focused == true
+				local pick = s:New("TextButton")({
+					Name = "Pick",
+					LayoutOrder = 4,
+					Size = UDim2.fromOffset(side + 2, side - 2),
+					AutoButtonColor = true,
+					BackgroundColor3 = if focused then Theme.Brass.Bright else Theme.Iron.Raised,
+					BackgroundTransparency = if focused then 0.1 else 0.35,
+					Text = "➤",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = if focused then Theme.Iron.Surface else Theme.Iron.TextMuted,
+					[OnEvent("Activated")] = function()
+						if focused then
+							local target = Fusion.peek(QuestTrack.Target)
+							if props.Guide and target and target.x ~= nil then
+								props.Guide(target)
+							end
+						elseif props.Track then
+							props.Track(e.focus)
+						end
+					end,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				}) :: TextButton
+				pick.Parent = row
+				Tooltip.attach(s, pick, Text.get(use, if focused then "tracker.pick.walk" else "tracker.pick.arrow"))
+			end
 			table.insert(list, row)
 			if isOpen and e.body then
 				e.body()
@@ -700,6 +741,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					table.insert(tip, if back ~= "" then back else Text.get(use, "contract.whereTurnIn.short"))
 					entry({
 						key = key,
+						focus = { kind = "contract", id = t.contract.id },
+						focusable = true,
+						focused = focus ~= nil
+							and focus.kind == "contract"
+							and (focus.id == t.contract.id or (focus.id == nil and i == 1)),
 						text = `◈ {QuestText.contractMonster(lookup, t.contract)}`,
 						progress = QuestRows.compact(rowList),
 						color = if rowList.complete then Theme.Iron.Success else Theme.Iron.Text,
@@ -741,11 +787,34 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			contractBlock()
 		end
 
-		-- the story and the tracked side quest: one entry each, unfolded at first (their objectives say what to do)
+		-- the story and the side quests: one entry each. Owner 2026-12-08 (POPRAWKI1 #8): every active side quest is here
+		-- (the tracked one first and unfolded, the others folded, at most SIDE_SHOWN, then "+N in Quests"), each with its
+		-- "➤" that makes the arrow lead to it; before, only the one tracked from the journal showed.
 		local questEntries: { Entry } = {}
-		local sideQuest = if focus and focus.id then Quests.npcQuest(focus.id) else nil
-		local sideEntry = if focus and focus.id then SideQuests.activeOf(q)[focus.id] else nil
-		if sideQuest and type(sideEntry) == "table" then
+		local activeSides = SideQuests.activeOf(q)
+		local sideIds: { string } = {}
+		for id, sideEntry in activeSides do
+			if type(sideEntry) == "table" and Quests.npcQuest(id) then
+				table.insert(sideIds, id)
+			end
+		end
+		local focusedSide = if focus and focus.kind == "side" then focus.id else nil
+		table.sort(sideIds, function(a: string, b: string): boolean
+			if (a == focusedSide) ~= (b == focusedSide) then
+				return a == focusedSide
+			end
+			local la = (Quests.npcQuest(a) :: any).level or 0
+			local lb = (Quests.npcQuest(b) :: any).level or 0
+			if la ~= lb then
+				return la < lb
+			end
+			return a < b
+		end)
+		local sideMore = math.max(0, #sideIds - SIDE_SHOWN)
+		for index = 1, math.min(#sideIds, SIDE_SHOWN) do
+			local id = sideIds[index]
+			local sideQuest = Quests.npcQuest(id) :: any
+			local sideEntry = activeSides[id]
 			local key = `side:{sideQuest.id}`
 			local rowList = QuestText.rows(use, sideQuest.objectives, sideEntry.progress, sideQuest.turnIn)
 			track(key, rowList)
@@ -755,6 +824,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				table.insert(tip, QuestRows.line(row))
 			end
 			local quest = sideQuest
+			local isFocused = id == focusedSide
 			table.insert(questEntries, {
 				key = key,
 				text = `◆ {title}`,
@@ -762,7 +832,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
 				tip = table.concat(tip, "\n"),
 				pulse = if rowList.complete then `{key}#all` else nil,
-				openFirst = true,
+				openFirst = isFocused,
+				focus = { kind = "side", id = id },
+				focusable = true,
+				focused = isFocused,
 				body = function()
 					objectives(key, rowList, QuestText.sideTarget(quest, sideEntry, level, q))
 					companionLine(quest.id)
@@ -781,8 +854,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			for _, row in rowList.rows do
 				table.insert(tip, QuestRows.line(row))
 			end
-			table.insert(questEntries, {
+			table.insert(questEntries, if focus == nil then 1 else #questEntries + 1, {
 				key = key,
+				focus = nil,
+				focusable = true,
+				focused = focus == nil,
 				text = title,
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Iron.Success else Theme.Brass.Bright,
@@ -814,6 +890,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		if #questEntries > 0 and group("quests", Text.get(use, "tracker.group.quests"), nil) then
 			for _, e in questEntries do
 				entry(e)
+			end
+			if sideMore > 0 then
+				line(
+					Text.get(use, "tracker.contracts.more", { n = sideMore }),
+					Theme.Iron.TextMuted,
+					Theme.TextSize.Small,
+					Theme.Fonts.Body,
+					INDENT
+				)
 			end
 		end
 
@@ -981,18 +1066,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local function widthOf(use: Fusion.Use, e: HudLayout.Entry?): number
 		return if e and e.w then e.w elseif use(PhoneLayout.Compact) then PhoneHud.TRACKER_WIDTH else WIDTH
 	end
-	-- the height of a tracker moved to `at` (set below, once its body's helpers exist)
-	local movedHeight: (use: Fusion.Use, at: Vector2) -> number
-	-- package A review (owner 2026-11-10): a saved place is checked with the height the tracker has there as the player
-	-- folded it, not with the height drawn while the column folds it (UI/HudDrag)
-	local handle = HudDrag.new(scope, ELEMENT, widthOf, function(use: Fusion.Use, _, x: number, y: number): number
-		return movedHeight(use, Vector2.new(x, y))
-	end)
-	local entry = handle.entry
-	local width = scope:Computed(function(use): number
-		return widthOf(use, use(entry))
-	end)
-	local corner = handle.corner
+	-- Owner 2026-12-08 (POPRAWKI1 #8, "moving and sizing the tracker is buggy"; Studio console: Fusion's
+	-- possiblyOutlives warnings from HudDrag's `placed` on every move of a drag): everything the drag handle's place
+	-- check reads (through the height below) is made before the handle, so it is never destroyed before the handle's
+	-- Computeds (a scope cleans up its last object first), and the height takes the entry being checked, not the
+	-- handle's own one.
 	local contentHeight = scope:Value(0)
 	-- Package A review (owner 2026-11-10): on touch the header line is Hud/PanelHeader's height (44 on a tablet, a
 	-- phone's stack line of 52) with its buttons Theme.Size.MinTouch tall; a phone drops the paddings round it, so the
@@ -1014,25 +1092,48 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local function chromeOf(use: Fusion.Use): number
 		return lineOf(use) + GAP
 	end
-	-- the body of a tracker at `top` whose list may reach down to `floor` (a sized one keeps its height, the list
-	-- scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
-	local function bodyTo(use: Fusion.Use, top: number, floor: number): number
-		local e = use(entry)
+	-- the body of a tracker with entry `e` at `top` whose list may reach down to `floor` (a sized one keeps its height,
+	-- the list scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
+	local function bodyTo(use: Fusion.Use, e: HudLayout.Entry?, top: number, floor: number): number
 		return HudStack.trackerBody(top, floor, chromeOf(use), use(contentHeight), if e then e.h else nil)
 	end
-	-- the floor of a tracker moved to `at`: the bottom of the screen (a phone: of its stack), at least a few lines
-	-- under its top, but above the corner's buttons in its lane (owner 2026-10-22: a tracker moved near its built-in
-	-- place ran into the PvP toggle; HudStack.floorUnder)
-	local function movedFloor(use: Fusion.Use, at: Vector2): number
-		local screen = use(Scale.HudSize).Y - (if use(PhoneLayout.Compact) then PhoneHud.STACK_BOTTOM else 24)
+	-- the floor of a tracker with entry `e` moved to `at`: the bottom of the screen (a phone: of its stack), at least a
+	-- few lines under its top, but above the corner's buttons in its lane (owner 2026-10-22: a tracker moved near its
+	-- built-in place ran into the PvP toggle; HudStack.floorUnder)
+	local function movedFloor(use: Fusion.Use, e: HudLayout.Entry?, at: Vector2): number
+		local size = use(Scale.HudSize)
+		local compact = use(PhoneLayout.Compact) == true
+		local screen = size.Y - (if compact then PhoneHud.STACK_BOTTOM else 24)
 		local bottom = math.max(at.Y + 80 + chromeOf(use), screen)
-		return HudStack.floorUnder(at.X, at.X + use(width), at.Y, bottom, use(HudSlots.Corner))
+		-- owner 2026-12-08 (POPRAWKI1 #8): the list also ends over the places the HUD keeps (the message zone, the card
+		-- slot; Logic/HudLayout.reserved) under it, so a moved tracker fits where it is dropped instead of being refused
+		local under = table.clone(use(HudSlots.Corner))
+		for _, r in HudLayout.reserved(size.X, size.Y, use(touch) == true, compact) do
+			table.insert(under, r)
+		end
+		return HudStack.floorUnder(at.X, at.X + widthOf(use, e), at.Y, bottom, under)
 	end
-	movedHeight = function(use: Fusion.Use, at: Vector2): number
+	-- the height of a tracker with entry `e` moved to `at`
+	local function movedHeight(use: Fusion.Use, e: HudLayout.Entry?, at: Vector2): number
 		local folded = use(collapsed)
-		local body = if folded then 0 else bodyTo(use, at.Y, movedFloor(use, at))
+		local body = if folded then 0 else bodyTo(use, e, at.Y, movedFloor(use, e, at))
 		return lineOf(use) + (if folded then 0 else GAP + body)
 	end
+	-- package A review (owner 2026-11-10): a saved place is checked with the height the tracker has there as the player
+	-- folded it, not with the height drawn while the column folds it (UI/HudDrag)
+	local handle = HudDrag.new(
+		scope,
+		ELEMENT,
+		widthOf,
+		function(use: Fusion.Use, e: HudLayout.Entry, x: number, y: number): number
+			return movedHeight(use, e, Vector2.new(x, y))
+		end
+	)
+	local entry = handle.entry
+	local width = scope:Computed(function(use): number
+		return widthOf(use, use(entry))
+	end)
+	local corner = handle.corner
 	-- owner 2026-10-21: the built-in place in the HUD column (UI/HudSlots): under the event panels, over the corner's
 	-- buttons (PC) or the sprint row (touch); a moved tracker is in the panels' way instead (they go round it)
 	local slot = HudSlots.join(
@@ -1043,7 +1144,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local folded = use(collapsed)
 			local at = use(corner)
 			if at then
-				local h = movedHeight(use, at)
+				local h = movedHeight(use, use(entry), at)
 				return { shown = true, w = w, h = h, custom = HudSlots.moved(at, w, h, 1) }
 			end
 			local line = lineOf(use)
@@ -1061,11 +1162,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return 0
 		end
 		local at = use(corner)
+		local e = use(entry)
 		if at then
-			return bodyTo(use, at.Y, movedFloor(use, at))
+			return bodyTo(use, e, at.Y, movedFloor(use, e, at))
 		end
 		local place = use(slot)
-		return if place then bodyTo(use, place.top, place.bottom) else 0
+		return if place then bodyTo(use, e, place.top, place.bottom) else 0
 	end)
 	local position = HudSlots.position(scope, slot)
 

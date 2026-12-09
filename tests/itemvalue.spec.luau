@@ -185,10 +185,10 @@ T.describe("TooltipModel (S31)", function()
 		local item = sample("sword1h_45", 45)
 		T.expect(roles(item, { lang = "pl", merchantOpen = true }).sellFor).toBe(1)
 		T.expect(roles(item, { lang = "pl" }).sellFor).toBeNil()
-		-- S134g: the unmet level is the red part of the head line; the comparison is "Zastąpi: <name>" (no numbers)
+		-- owner 2026-12-08: the unmet level is the red "Wymagany poziom" line; the comparison is "Zastąpi: <name>"
 		local low = false
 		for _, line in TooltipModel.build(item, nil, { lang = "pl", level = 10 }).lines do
-			if line.role == "head" then
+			if line.role == "reqLevel" then
 				low = string.find(line.text, TooltipModel.BAD_HEX, 1, true) ~= nil
 			end
 		end

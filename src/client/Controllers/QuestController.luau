@@ -252,6 +252,8 @@ function QuestController.Init(registry)
 				labelKey = if npc then npc.nameKey else "quest.tracker",
 			})
 		end,
+		-- owner 2026-12-08: an entry's "➤" picks the quest the arrow leads to
+		Track = QuestController.Track,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
 		OpenAchievement = function(id: string)
 			registry.Get("AchievementController").Open(id)

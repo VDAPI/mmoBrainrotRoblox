@@ -41,6 +41,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.ArtIcon)
+local CurrencyIcon = require(script.Parent.CurrencyIcon)
 local Device = require(script.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.DragDrop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -59,6 +60,7 @@ local RarityFrame = require(script.Parent.RarityFrame)
 local Scale = require(script.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Tooltip)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
@@ -77,12 +79,41 @@ local ItemTooltip = {}
 
 local WIDTH = Theme.Size.TooltipWidth
 local ICON_SIZE = 44 -- S35: item picture next to the name (the atlas cell is 128 px)
--- S135: the tooltip is on iron (dark surface, parchment-coloured text, brass edge); colours from the roles.
-local DARK = Theme.Iron.Text
-local MUTED = Theme.Iron.TextMuted
-local GOOD = Theme.Iron.Success
-local BAD = Theme.Iron.Danger
-local BONUS = Theme.Iron.Link
+-- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): a dark navy panel with a blue frame (Theme.ItemTip,
+-- Data/UiPalette.itemTip), white text, the numbers of the statistics yellow; the S135 rarity colours (made for iron)
+-- read on it as they are.
+local DARK = Theme.ItemTip.Text
+local MUTED = Theme.ItemTip.Muted
+local GOOD = Theme.ItemTip.Good
+local BAD = Theme.ItemTip.Bad
+local BONUS = Theme.ItemTip.Text
+local VALUE_HEX = UiPalette.itemTip.value
+-- The model's roles whose numbers are drawn yellow (name white, value yellow), the footer under the thin rule, the
+-- rows that end in a gold coin.
+local VALUE_ROLES: { [string]: boolean } = {
+	stat = true,
+	speedDps = true,
+	mainShort = true,
+	rarityBonus = true,
+	effect = true,
+	duration = true,
+	capacity = true,
+}
+local FOOTER_ROLES: { [string]: boolean } = {
+	bind = true,
+	stack = true,
+	reqClass = true,
+	reqLevel = true,
+	ilvl = true,
+	rerollCount = true,
+	transmog = true,
+	value = true,
+	price = true,
+	sellFor = true,
+	noSell = true,
+}
+local COIN_ROLES: { [string]: boolean } = { value = true, price = true, sellFor = true }
+local COIN = 16
 
 -- A colour from game data or TooltipModel (made for parchment) as text on the iron tooltip: a rarity's parchment name
 -- colour becomes its night colour (Rarities.nightHex), anything else is lightened to 4.5:1 (Theme.readable).
@@ -102,12 +133,11 @@ local function night(hex: string): Color3
 	return Theme.readable(nightHex(hex), "iron")
 end
 -- RichText from TooltipModel carries parchment colours (`<font color="#…">`): the same mapping for each.
+-- Owner 2026-12-08 (POPRAWKI1 #11): a lone "<" ("targets < 30% HP") printed the line's tags; TipText.safeRich.
 local function nightText(text: string): string
-	return (
-		string.gsub(text, 'color="(#%x%x%x%x%x%x)"', function(hex: string): string
-			return `color="{nightHex(hex)}"`
-		end)
-	)
+	return TipText.safeRich((string.gsub(text, 'color="(#%x%x%x%x%x%x)"', function(hex: string): string
+		return `color="{nightHex(hex)}"`
+	end)))
 end
 
 local moduleScope = Fusion.scoped(Fusion)
@@ -236,10 +266,11 @@ local function bonusRow(
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, if icon then -54 - ICON - 4 else -54, 0, 20),
 				AutomaticSize = Enum.AutomaticSize.Y,
-				Text = nightText(text), -- the comparison's change is rich text
+				-- the comparison's change is rich text; owner 2026-12-08: the number yellow
+				Text = TipText.colorValues(nightText(text), VALUE_HEX),
 				RichText = true,
 				TextWrapped = true,
-				FontFace = Theme.Fonts.BodyBold,
+				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = if mythic then MYTHIC_LINE elseif legendary then LEGENDARY_LINE else BONUS,
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -249,7 +280,7 @@ local function bonusRow(
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, 0, 0, 10),
 				Size = UDim2.fromOffset(46, 6),
-				BackgroundColor3 = Theme.Iron.Raised,
+				BackgroundColor3 = Theme.ItemTip.Header,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
 					s:New("Frame")({
@@ -401,7 +432,7 @@ local function viewToggle(s: Scope, order: number, text: string): Instance
 		Text = text,
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Small,
-		TextColor3 = BONUS,
+		TextColor3 = Theme.ItemTip.Caption,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		[OnEvent("Activated")] = function()
 			closeDetail()
@@ -410,6 +441,90 @@ local function viewToggle(s: Scope, order: number, text: string): Instance
 	})
 end
 
+-- Owner 2026-12-08: the thin rule over the footer (requirements, binding, value).
+local function rule(s: Scope, order: number): Instance
+	return s:New("Frame")({
+		Name = "Rule",
+		LayoutOrder = order,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 7),
+		[Children] = s:New("Frame")({
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.fromScale(0, 0.5),
+			Size = UDim2.new(1, 0, 0, 1),
+			BorderSizePixel = 0,
+			BackgroundColor3 = Theme.ItemTip.Rule,
+		}),
+	})
+end
+
+-- A label that ends in the gold coin ("Wartość: 50,1k ◉"), as wide as its text.
+local function coinLabel(s: Scope, order: number, text: string, color: Color3): Instance
+	return s:New("Frame")({
+		Name = "Coin",
+		LayoutOrder = order,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		[Children] = {
+			s:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 4),
+			}),
+			s:New("TextLabel")({
+				LayoutOrder = 1,
+				BackgroundTransparency = 1,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				Text = nightText(text),
+				RichText = true,
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = color,
+			}),
+			CurrencyIcon(s, {
+				Currency = "gold",
+				Size = UDim2.fromOffset(COIN, COIN),
+				LayoutOrder = 2,
+				Surface = "iron",
+			}),
+		},
+	})
+end
+
+-- One footer row: `left` (the required level) on the left and, when given, the value with its coin on the right; a
+-- value alone stands on the left.
+local function footerRow(s: Scope, order: number, left: Instance?, coinText: string?, coinColor: Color3): Instance
+	local children: { Instance } = {
+		s:New("UIListLayout")({
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 8),
+		}),
+	}
+	if left then
+		table.insert(children, left)
+	end
+	if coinText then
+		local coin = coinLabel(s, 2, coinText, coinColor)
+		table.insert(children, coin)
+	end
+	return s:New("Frame")({
+		Name = "Footer",
+		LayoutOrder = order,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		[Children] = children :: any,
+	})
+end
+
+-- What the header box shows: the name in the rarity colour and the "Type: …" line.
+type Header = { name: string, nameHex: string?, head: string? }
+
 -- The tooltip's rows, and on touch the view switch ("More ▸" / "Less ▾") kept apart, pinned under the rows.
 local function build(
 	s: Scope,
@@ -417,14 +532,15 @@ local function build(
 	lang: string,
 	extra: TooltipModel.Ctx?,
 	merchant: boolean,
-	full: boolean
-): ({ Instance }, Instance?)
+	full: boolean,
+	wornPanel: boolean? -- owner 2026-12-08: the worn item's own panel beside the hovered one (no comparison, no hints)
+): ({ Instance }, Instance?, Header)
 	local def = Items.get(item.id)
 	local equipment = State.Get({ "character", "equipment" })
 	local gear: { [string]: any } = if type(equipment) == "table" then equipment else {}
 	local touch = Fusion.peek(Device.Touch)
 	-- A worn item is not compared against anything (e.g. the other ring).
-	local worn = false
+	local worn = wornPanel == true
 	for _, other in gear do
 		if type(other) == "table" and other.uid == item.uid then
 			worn = true
@@ -446,14 +562,63 @@ local function build(
 		view = if full then "full" else "compact",
 		now = Workspace:GetServerTimeNow(), -- owner 2026-11-01: an everlasting stone's rest
 	}
-	if extra then
+	if extra and not wornPanel then
 		for k, v in extra :: any do
 			(ctx :: any)[k] = v
 		end
 	end
+	if wornPanel then
+		ctx.hints = false
+		ctx.input = nil -- no "Alt: details" line on the worn panel (the hovered one says it)
+	end
 	local out: { Instance } = {}
 	local toggle: Instance? = nil
-	for order, entry in TooltipModel.build(item, def, ctx).lines do
+	local header: Header = { name = "" }
+	local model = TooltipModel.build(item, def, ctx).lines
+	local skip: { [number]: boolean } = {}
+	local ruled = false
+	for index, entry in model do
+		-- owner 2026-12-08: LayoutOrder 2 * index, so the rule over the footer can stand between two rows
+		local order = 2 * index
+		if skip[index] then
+			continue
+		elseif entry.role == "name" then
+			header.name = entry.text
+			header.nameHex = entry.hex
+			continue
+		elseif entry.role == "head" then
+			header.head = entry.text
+			continue
+		end
+		if FOOTER_ROLES[entry.role] and not ruled then
+			ruled = true
+			table.insert(out, rule(s, order - 1))
+		end
+		if entry.role == "reqLevel" or COIN_ROLES[entry.role] then
+			-- "Wymagany poziom: N" on the left, the value with its coin on the right (his reference); a price or a
+			-- merchant's offer on a row of its own with the coin
+			local left: Instance? = nil
+			local coinText: string? = nil
+			local coinColor = DARK
+			if entry.role == "reqLevel" then
+				left = line(s, 1, entry.text, DARK)
+				local label = left :: TextLabel
+				label.Size = UDim2.fromScale(0, 0)
+				label.AutomaticSize = Enum.AutomaticSize.XY
+				for later = index + 1, #model do
+					if model[later].role == "value" then
+						coinText = model[later].text
+						skip[later] = true
+						break
+					end
+				end
+			else
+				coinText = entry.text
+				coinColor = if entry.role == "sellFor" then GOOD else DARK
+			end
+			table.insert(out, footerRow(s, order, left, coinText, coinColor))
+			continue
+		end
 		if entry.role == "gap" then
 			-- S134g: a thin space between two stat groups
 			table.insert(
@@ -493,6 +658,9 @@ local function build(
 			local size = if entry.size then SIZES[entry.size] else nil
 			local font = if entry.font then FONTS[entry.font] else nil
 			local label = line(s, order, entry.text, color, size, font) :: TextLabel
+			if VALUE_ROLES[entry.role] and entry.tone ~= "bad" then
+				label.Text = TipText.colorValues(label.Text, VALUE_HEX)
+			end
 			if icon then
 				label.Size = UDim2.new(1, -(ICON + 4), 0, 0)
 			end
@@ -523,7 +691,7 @@ local function build(
 			table.insert(out, row)
 		end
 	end
-	return out, toggle
+	return out, toggle, header
 end
 
 -- Show / hide -----------------------------------------------------------------------------------------------
@@ -582,11 +750,44 @@ function ItemTooltip.hide()
 end
 
 -- WindowManager: true while a modal is visible (hides the tooltip and keeps it hidden).
-function ItemTooltip.setBlocked(value: boolean)
-	blocked = value
-	if value then
+local modalBlocked = false
+local holds = 0 -- owner 2026-12-08: panels over a window's slots (ItemTooltip.blockWhile) that are open now
+local function refreshBlocked()
+	blocked = modalBlocked or holds > 0
+	if blocked then
 		hide(nil)
 	end
+end
+function ItemTooltip.setBlocked(value: boolean)
+	modalBlocked = value
+	refreshBlocked()
+end
+
+-- Owner 2026-12-08 (POPRAWKI1 #7: changing the title showed the stats of the item under the title list): a panel that
+-- stands over a window's item slots (the title list over the backpack) keeps item tooltips away while `open` is true.
+-- The slots under it still get MouseEnter (Roblox sends it through other frames). Until `scope` is cleaned up.
+function ItemTooltip.blockWhile(scope: Scope, open: Fusion.UsedAs<boolean>)
+	local holding = false
+	local function sync()
+		local now = Fusion.peek(open) == true
+		if now ~= holding then
+			holding = now
+			holds += if now then 1 else -1
+			refreshBlocked()
+		end
+	end
+	if type(open) == "table" then
+		table.insert(scope, scope:Observer(open :: any):onBind(sync))
+	else
+		sync()
+	end
+	table.insert(scope, function()
+		if holding then
+			holding = false
+			holds -= 1
+			refreshBlocked()
+		end
+	end)
 end
 
 function ItemTooltip.attach(
@@ -692,36 +893,26 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 		end
 	end)
 
-	local shownDef = scope:Computed(function(use): Items.ItemDef?
+	-- Owner 2026-12-08 (POPRAWKI1 #12, his reference): on PC the worn item's own tooltip stands beside the hovered one
+	-- (left of it, "Założone" over it) whenever equipping the hovered item would take it off (Logic/ItemCompare); the
+	-- hovered tooltip keeps its changes after each number. Touch has no room for two: the changes alone.
+	local wornShown = scope:Computed(function(use): ItemInstance?
 		local item = use(shown)
-		return if item then Items.get(item.id) else nil
-	end)
-	local showIcon = scope:Computed(function(use): boolean
-		local item = use(shown)
-		return IconState.picture(use, use(shownDef), if item then ItemRoll.elementOf(item) else nil) ~= nil
-	end)
-	-- the rows (the scroll's content) and, on touch, the view switch pinned under them
-	type Built = { lines: { Instance }, toggle: Instance? }
-	local built = scope:Computed(function(use, s: Scope): Built
-		local item = use(shown)
-		local lang = use(Text.Lang)
-		if item then
-			local lines, toggle = build(s, item, lang, use(shownCtx), use(merchantOpen), use(fullView))
-			-- The name, the head line and the rarity line keep clear of the picture.
-			if use(showIcon) then
-				for i = 1, math.min(3, #lines) do
-					s:New("UIPadding")({ PaddingRight = UDim.new(0, ICON_SIZE + 6), Parent = lines[i] })
-				end
-			end
-			return { lines = lines, toggle = toggle }
+		if not item or use(Device.Touch) then
+			return nil
 		end
-		local text = use(emptyText)
-		return { lines = if text then { line(s, 1, text, DARK) } else {}, toggle = nil }
+		use(State.Value({ "character", "equipment" }))
+		use(State.Value({ "character", "level" }))
+		local list = compareFor(item)
+		local other = if list then list[1] else nil
+		if not other or other.uid == item.uid then
+			return nil
+		end
+		return other
 	end)
 	-- Review 2026-11-11: the room the panel has (Popover.awayRoom on touch, under the full-screen window's title bar
 	-- and over its action strip, where Popover.away puts it; the safe area less its margins on PC) and the height its
 	-- scrolling rows show in it (Popover.capped: whole while they fit).
-	local contentSize = scope:Value(Vector2.zero)
 	local room = scope:Computed(function(use): number
 		local safe = use(Tooltip.SafeArea)
 		if use(onTouch) then
@@ -731,94 +922,229 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 		end
 		return Popover.awayRoom(safe)
 	end)
-	local linesHeight = scope:Computed(function(use): number
-		local fixed = PADDING_Y + (if use(built).toggle then LIST_GAP + Theme.Size.MinTouch else 0)
-		local _, shownHeight = Popover.capped(use(contentSize).Y / use(Scale.Value), fixed, use(room))
-		return shownHeight
-	end)
-	local lines = scope:New("ScrollingFrame")({
-		Name = "Lines",
-		LayoutOrder = 1,
-		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, use(linesHeight))
-		end),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = MUTED,
-		ZIndex = 200,
-		-- a details panel stands at its row's place: scrolling the rows closes it
-		[OnChange("CanvasPosition")] = function()
-			if Fusion.peek(detail) then
-				closeDetail()
+	type Built = { lines: { Instance }, toggle: Instance?, header: Header? }
+
+	-- One tooltip panel ("Item"): the header box (picture, name in the rarity colour, "Type: …") and the scrolling
+	-- rows under it, on the navy panel with the blue frame. `wornPanel`: the worn item's panel beside the hovered one.
+	local function makePanel(
+		itemState: Fusion.UsedAs<ItemInstance?>,
+		order: number,
+		wornPanel: boolean
+	): (Instance, ScrollingFrame)
+		local def = scope:Computed(function(use): Items.ItemDef?
+			local item = use(itemState)
+			return if item then Items.get(item.id) else nil
+		end)
+		local element = scope:Computed(function(use): string?
+			local item = use(itemState)
+			return if item then ItemRoll.elementOf(item) else nil
+		end)
+		local showIcon = scope:Computed(function(use): boolean
+			return IconState.picture(use, use(def), use(element)) ~= nil
+		end)
+		local built = scope:Computed(function(use, s: Scope): Built
+			local item = use(itemState)
+			local lang = use(Text.Lang)
+			if item then
+				local rows, toggle, header = build(
+					s,
+					item,
+					lang,
+					if wornPanel then nil else use(shownCtx),
+					use(merchantOpen),
+					use(fullView),
+					wornPanel
+				)
+				return { lines = rows, toggle = if wornPanel then nil else toggle, header = header }
 			end
-		end,
-		[Children] = {
-			scope:New("UIListLayout")({
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, LIST_GAP),
-				[Out("AbsoluteContentSize")] = contentSize,
-			}),
-			-- S35: the item's picture in the top right corner (only with the atlases; the glyph is not repeated here).
-			scope:New("Frame")({
-				Name = "IconHolder",
+			local text = if wornPanel then nil else use(emptyText)
+			return { lines = if text then { line(s, 1, text, DARK) } else {}, toggle = nil }
+		end)
+		local headerBox = scope:Computed(function(use, s: Scope): Instance?
+			local header = use(built).header
+			if not header or header.name == "" then
+				return nil
+			end
+			local item = use(itemState)
+			local icon = use(showIcon)
+			local textLeft = if icon then ICON_SIZE + 10 else 0
+			return s:New("Frame")({
+				Name = "Header",
 				LayoutOrder = 0,
-				Size = UDim2.fromScale(1, 0),
-				BackgroundTransparency = 1,
-				[Children] = ItemIcon(scope, {
-					Def = shownDef,
-					Element = scope:Computed(function(use): string?
-						local item = use(shown)
-						return if item then ItemRoll.elementOf(item) else nil
-					end),
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.fromScale(1, 0),
-					Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE),
-					Visible = showIcon,
+				Size = UDim2.new(1, 0, 0, ICON_SIZE + 12),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundColor3 = Theme.ItemTip.Header,
+				ZIndex = 200,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					-- W28: the rarity edge (3 px from Unique, gradient for Legendary / Mythic) on the header box
+					RarityFrame.panelStroke(
+						s,
+						if item then Rarities.get(item.rarity).id else nil,
+						Theme.ItemTip.FrameDim
+					),
+					s:New("UIPadding")({
+						PaddingTop = UDim.new(0, 6),
+						PaddingBottom = UDim.new(0, 6),
+						PaddingLeft = UDim.new(0, 6),
+						PaddingRight = UDim.new(0, 8),
+					}),
+					if icon
+						then ItemIcon(s, {
+							Def = def,
+							Element = element,
+							Position = UDim2.fromOffset(0, 0),
+							Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE),
+						}) :: any
+						else nil,
+					s:New("Frame")({
+						Name = "Titles",
+						Position = UDim2.fromOffset(textLeft, 0),
+						Size = UDim2.new(1, -textLeft, 0, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UIListLayout")({
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 1),
+							}),
+							line(
+								s,
+								1,
+								header.name,
+								if header.nameHex then night(header.nameHex) else DARK,
+								Theme.TextSize.Body + 2,
+								Theme.Fonts.Display
+							),
+							if header.head
+								then line(s, 2, header.head, MUTED, Theme.TextSize.Small, Theme.Fonts.BodyMedium) :: any
+								else nil,
+						},
+					}),
+				},
+			})
+		end)
+		local contentSize = scope:Value(Vector2.zero)
+		local linesHeight = scope:Computed(function(use): number
+			local fixed = PADDING_Y + (if use(built).toggle then LIST_GAP + Theme.Size.MinTouch else 0)
+			local _, shownHeight = Popover.capped(use(contentSize).Y / use(Scale.Value), fixed, use(room))
+			return shownHeight
+		end)
+		local rows = scope:New("ScrollingFrame")({
+			Name = "Lines",
+			LayoutOrder = 1,
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(1, 0, 0, use(linesHeight))
+			end),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = MUTED,
+			ZIndex = 200,
+			-- a details panel stands at its row's place: scrolling the rows closes it
+			[OnChange("CanvasPosition")] = function()
+				if Fusion.peek(detail) then
+					closeDetail()
+				end
+			end,
+			[Children] = {
+				scope:New("UIListLayout")({
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, LIST_GAP),
+					[Out("AbsoluteContentSize")] = contentSize,
 				}),
-			}),
-			scope:Computed(function(use): { Instance }
-				return use(built).lines
-			end) :: any,
-		},
-	}) :: ScrollingFrame
-	local mainPanel = scope:New("Frame")({
-		Name = "Item",
-		LayoutOrder = 2,
-		Size = UDim2.fromOffset(WIDTH, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = Theme.Iron.Surface,
-		ZIndex = 200,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			-- W28: the rarity border (3 px from Unique, gradient for Legendary / Mythic)
-			RarityFrame.panelStroke(
-				scope,
-				scope:Computed(function(use): number?
-					local item = use(shown)
-					return if item then Rarities.get(item.rarity).id else nil
-				end),
-				Theme.Brass.Line
-			),
-			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, PADDING_Y / 2),
-				PaddingBottom = UDim.new(0, PADDING_Y / 2),
-				PaddingLeft = UDim.new(0, 12),
-				PaddingRight = UDim.new(0, 12),
-			}),
-			scope:New("UIListLayout")({
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, LIST_GAP),
-			}),
-			lines,
-			scope:Computed(function(use): Instance?
-				return use(built).toggle
-			end) :: any,
-		},
-	})
+				-- the header box: 3 px of room round it for the rarity edge
+				scope:New("UIPadding")({
+					PaddingTop = UDim.new(0, 3),
+					PaddingLeft = UDim.new(0, 3),
+					PaddingRight = UDim.new(0, 3),
+				}),
+				headerBox :: any,
+				scope:Computed(function(use): { Instance }
+					return use(built).lines
+				end) :: any,
+			},
+		}) :: ScrollingFrame
+		local body = scope:New("Frame")({
+			Name = "Item",
+			LayoutOrder = 2,
+			Size = UDim2.fromOffset(WIDTH, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Theme.ItemTip.Surface,
+			ZIndex = 200,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = 2,
+					Color = if wornPanel then Theme.ItemTip.FrameDim else Theme.ItemTip.Frame,
+				}),
+				scope:New("UIPadding")({
+					PaddingTop = UDim.new(0, PADDING_Y / 2),
+					PaddingBottom = UDim.new(0, PADDING_Y / 2),
+					PaddingLeft = UDim.new(0, 10),
+					PaddingRight = UDim.new(0, 10),
+				}),
+				scope:New("UIListLayout")({
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, LIST_GAP),
+				}),
+				rows,
+				scope:Computed(function(use): Instance?
+					return use(built).toggle
+				end) :: any,
+			},
+		})
+		if not wornPanel then
+			return body, rows
+		end
+		-- the worn panel: "Założone" on its top edge (his reference: "Wyposażony" on the left panel's frame)
+		return scope:New("Frame")({
+			Name = "Worn",
+			LayoutOrder = order,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(WIDTH, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Visible = scope:Computed(function(use): boolean
+				return use(itemState) ~= nil
+			end),
+			[Children] = {
+				body,
+				scope:New("TextLabel")({
+					Name = "Caption",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0),
+					Size = UDim2.fromOffset(0, 18),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundColor3 = Theme.ItemTip.Surface,
+					Text = Text.T(scope, "tooltip.worn.caption"),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.ItemTip.Caption,
+					ZIndex = 205,
+					[Children] = {
+						scope:New("UIPadding")({
+							PaddingLeft = UDim.new(0, 8),
+							PaddingRight = UDim.new(0, 8),
+						}),
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						scope:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Thickness = 1,
+							Color = Theme.ItemTip.FrameDim,
+						}),
+					},
+				}),
+			},
+		}),
+			rows
+	end
+
+	local mainPanel, lines = makePanel(shown, 2, false)
+	local wornPanel, wornLines = makePanel(wornShown, 1, true)
 	local rootSize = scope:Value(Vector2.zero)
 	local root = scope:New("Frame")({
 		Name = "ItemTooltip",
@@ -864,6 +1190,13 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 				VerticalAlignment = Enum.VerticalAlignment.Top,
 				Padding = UDim.new(0, GAP),
 			}),
+			-- room for the worn panel's caption standing on its top edge
+			scope:New("UIPadding")({
+				PaddingTop = scope:Computed(function(use): UDim
+					return UDim.new(0, if use(wornShown) then 10 else 0)
+				end),
+			}),
+			wornPanel,
 			mainPanel,
 		},
 	})
@@ -873,10 +1206,12 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 		closeDetail()
 		touchFull:set(false) -- 2026-10-21: every new item opens compact
 		lines.CanvasPosition = Vector2.zero
+		wornLines.CanvasPosition = Vector2.zero
 	end)
 	-- review 2026-11-11: the other view starts at its top too
 	scope:Observer(fullView):onChange(function()
 		lines.CanvasPosition = Vector2.zero
+		wornLines.CanvasPosition = Vector2.zero
 	end)
 	local detailSize = scope:Value(Vector2.zero)
 	local model = scope:Computed(function(use): TooltipModel.Details?

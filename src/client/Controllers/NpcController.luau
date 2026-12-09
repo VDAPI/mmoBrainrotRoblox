@@ -14,7 +14,11 @@ local AlchemyWindow = require(script.Parent.Parent.UI.Screens.AlchemyWindow)
 local BackpackShop = require(script.Parent.Parent.UI.Screens.BackpackShop)
 local BlacksmithWindow = require(script.Parent.Parent.UI.Screens.BlacksmithWindow)
 local DepositWindow = require(script.Parent.Parent.UI.Screens.DepositWindow)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
+local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
+local ExpReset = require(ReplicatedStorage.Shared.Logic.ExpReset)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
@@ -127,6 +131,38 @@ local function heal(npcId: string)
 	end)
 end
 
+-- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion's "Reset level progress": one confirmation with the level,
+-- the progress that goes and the price (Logic/ExpReset); the server checks again and takes the gold.
+local function expReset(npcId: string)
+	local level = State.Get({ "character", "level" }) or 1
+	local exp = State.Get({ "character", "exp" }) or 0
+	local gold = State.Get({ "character", "gold" }) or 0
+	local ok, err, price = ExpReset.check(level, exp, gold, Config.MaxLevel)
+	if not ok and err ~= "shop.error.gold" then
+		Sounds.play("error")
+		Toast.push(Text.now(err or "error.internal"), "warning")
+		return
+	end
+	local progress = Exp.progress(level, exp, Config.MaxLevel) * 100
+	local pct = if progress < 1 then "<1" else tostring(math.floor(progress))
+	WindowManager.ShowModal({
+		Title = Text.now("expreset.title"),
+		Message = Text.now("expreset.message", { level = level, pct = pct, gold = Format.number(price) }),
+		Details = Text.now("expreset.message.info"),
+		ConfirmText = Text.now("expreset.confirm"),
+		CancelText = Text.now("common.cancel"),
+		Variant = "danger",
+		OnConfirm = function(): (boolean, string?)
+			local done, failure = Net.Invoke("ResetLevelExp", npcId)
+			if done then
+				Sounds.play("coin")
+				return true, nil
+			end
+			return false, Text.now(failure or "error.internal")
+		end,
+	})
+end
+
 -- S95: leads to the vendor of the player's class (the dealer's "Where can I buy gear?", the shop's "Guide me").
 function NpcController.GuideToNpc(npcId: string)
 	local def = Npcs.get(npcId)
@@ -185,6 +221,10 @@ function NpcController.OpenService(service: string)
 		return
 	elseif service == "vendors" then
 		guideToClassVendor()
+		return
+	elseif service == "expreset" then
+		WindowManager.Close("npc")
+		expReset(npcId)
 		return
 	elseif service == "arenashop" or service == "arena" then
 		-- S128: the arena window at the Arena Master (the shop's buttons work), "arenashop" on the shop tab; it closes
@@ -278,15 +318,24 @@ type Figure = {
 	physics: { [BasePart]: { collide: boolean, query: boolean } },
 }
 local figures: { [string]: Figure } = {}
+-- Owner 2026-12-08: the NPC walking with this player as a quest companion (Workspace.World.Companions, its figure
+-- here) is not also standing at its place for them: the placed figure hides until the companion goes. id -> true.
+local away: { [string]: boolean } = {}
+-- NPCs hidden here at least once (restored when shown again even without showFrom)
+local touched: { [string]: boolean? } = {}
 
 local function applyVisibility(npcId: string)
 	local entry = figures[npcId]
 	local def = Npcs.get(npcId)
-	-- only an NPC with showFrom can ever be hidden; the others are left exactly as built
-	if not entry or not entry.model.Parent or not def or def.showFrom == nil then
+	if not entry or not entry.model.Parent or not def then
 		return
 	end
-	local hidden = NpcMarkState.isHidden(npcId)
+	local hidden = NpcMarkState.isHidden(npcId) or away[npcId] == true
+	-- only an NPC with showFrom or a companion's place can ever be hidden; the others are left exactly as built
+	if def.showFrom == nil and not hidden and not touched[npcId] then
+		return
+	end
+	touched[npcId] = if hidden then true else nil
 	for _, part in entry.model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.LocalTransparencyModifier = if hidden then 1 else 0
@@ -312,7 +361,8 @@ local function applyVisibility(npcId: string)
 	if entry.prompt then
 		entry.prompt.Enabled = not hidden
 	end
-	if hidden and Fusion.peek(NpcController.Current) == npcId then
+	-- (a companion's place: the talk that sent it off may still be open, it closes the usual way)
+	if NpcMarkState.isHidden(npcId) and Fusion.peek(NpcController.Current) == npcId then
 		closeServiceWindows()
 		NpcController.Current:set(nil)
 	end
@@ -544,6 +594,62 @@ function NpcController.Start()
 		if folder then
 			watch(folder)
 		end
+	end)
+	-- the player's own quest companion (CompanionService): its NPC is away from its place while it walks with them
+	-- (until it heads off after the arrival)
+	task.spawn(function()
+		local world = Workspace:WaitForChild("World")
+		local companions = world:WaitForChild("Companions", 120)
+		if not companions then
+			return
+		end
+		local function refreshAway()
+			local now: { [string]: boolean } = {}
+			for _, model in companions:GetChildren() do
+				local npcId = model:GetAttribute("CompanionNpc")
+				if
+					model:GetAttribute("CompanionOf") == Players.LocalPlayer.UserId
+					and type(npcId) == "string"
+					and model:GetAttribute("CompanionPhase") ~= "arrived"
+				then
+					now[npcId] = true
+				end
+			end
+			local changed: { [string]: boolean } = {}
+			for npcId in away do
+				if not now[npcId] then
+					changed[npcId] = true
+				end
+			end
+			for npcId in now do
+				if not away[npcId] then
+					changed[npcId] = true
+				end
+			end
+			away = now
+			for npcId in changed do
+				applyVisibility(npcId)
+			end
+		end
+		local watched: { [Instance]: RBXScriptConnection } = {}
+		local function track(model: Instance)
+			if not watched[model] then
+				watched[model] = model:GetAttributeChangedSignal("CompanionPhase"):Connect(refreshAway)
+			end
+			refreshAway()
+		end
+		for _, child in companions:GetChildren() do
+			track(child)
+		end
+		companions.ChildAdded:Connect(track)
+		companions.ChildRemoved:Connect(function(child)
+			local connection = watched[child]
+			if connection then
+				connection:Disconnect()
+				watched[child] = nil
+			end
+			refreshAway()
+		end)
 	end)
 
 	-- Close service windows when walking away from the NPC.

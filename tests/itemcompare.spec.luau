@@ -313,12 +313,13 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		T.expect(#withRole(mage, "replaces")).toBe(0)
 		local offhand = TooltipModel.build(shield, nil, ctx(nil, { class = "Mage", mainHand = staff })).lines
 		T.expect(#withRole(offhand, "compareNote")).toBe(0)
-		-- level 20 against a level 30 sword: the changes are there and the level part of the head line is red
+		-- level 20 against a level 30 sword: the changes are there and the required level line is red
 		local worn = made("sword1h_30", "worn")
 		local low = TooltipModel.build(sword, nil, ctx({ worn }, { level = 20, equipped = worn })).lines
 		T.expect(#withRole(low, "replaces")).toBe(1)
 		T.expect(string.find(withRole(low, "stat")[1].text, GOOD, 1, true) ~= nil).toBe(true)
-		T.expect(string.find(withRole(low, "head")[1].text, TooltipModel.BAD_HEX, 1, true) ~= nil).toBe(true)
+		-- owner 2026-12-08: the level requirement is its own line at the bottom
+		T.expect(string.find(withRole(low, "reqLevel")[1].text, TooltipModel.BAD_HEX, 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it("an identical copy: every number grey '(=)', nothing green or red, no loss rows", function()

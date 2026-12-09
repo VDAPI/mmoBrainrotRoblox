@@ -83,4 +83,22 @@ describe("Locomotion pick (W08)", function()
 		expect(LocomotionPick.variantDelay(0)).toBe(e[1])
 		expect(LocomotionPick.variantDelay(1)).toBe(e[2])
 	end)
+	it("owner's review 2026-12-08: lifts the bowed head of the idle clip, and only of the game's clips", function()
+		local known: { [string]: boolean } = {}
+		for _, id in Locomotion.clips :: any do
+			if type(id) == "string" then
+				known[id] = true
+			else
+				for _, variant in id do
+					known[variant] = true
+				end
+			end
+		end
+		for id, degrees in Locomotion.neckPitch do
+			expect(`{id} {known[id] == true}`).toBe(`{id} true`)
+			-- a lift of the head, never a full turn of it
+			expect(`{id} {degrees > 0 and degrees <= 40}`).toBe(`{id} true`)
+		end
+		expect((Locomotion.neckPitch[Locomotion.clips.idle] or 0) > 15).toBe(true)
+	end)
 end)
