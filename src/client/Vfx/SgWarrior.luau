@@ -2315,6 +2315,48 @@ pieces.sgwExecuteSmoke = function(ctx: Ctx)
 	SgKit.embers(at - UP, CRIMSON, 18, 2, { simple = ctx.simple })
 end
 
+-- Fury spent ---------------------------------------------------------------------------------------------------------
+-- Rend, Carnage and Execute spending the Fury (the event furyConsume, SkillVfx extras): crimson energy torn out of the
+-- air round the Warrior and drawn into the chest, then a dark pulse at the feet and a crimson haze; more Fury, more of
+-- it. Energy and mist only, never blood.
+
+pieces.sgwFuryDraw = function(ctx: Ctx)
+	local model = ctx.target or ctx.caster
+	local at = ctx.at
+	if not at then
+		return
+	end
+	local stacks = math.clamp(tonumber(ctx.data.n) or 1, 1, 10)
+	local s = ctx.simple
+	local follow = SgKit.follow(model, "chest")
+	SgKit.gather(follow, "glow", CRIMSON, 3.2, 30 + stacks * 8, 0.35, {
+		size = { 0.55, 0.15 },
+		life = { 0.25, 0.32 },
+		colorSeq = ColorSequence.new(DARK_CRIMSON, CRIMSON:Lerp(HOT, 0.25)),
+		simple = s,
+	})
+	SgKit.gather(follow, "spark", CRIMSON:Lerp(WHITE, 0.2), 2.6, 20 + stacks * 6, 0.3, {
+		size = { 0.25, 0.05 },
+		parallel = true,
+		simple = s,
+	})
+	SgKit.after(0.3, function()
+		local now = SgKit.point(model, "chest") or at
+		SgKit.core(now, CRIMSON, 2 + stacks * 0.15, 0.22, s)
+		SgKit.disc(now, "ring", 2.5 + stacks * 0.2, CRIMSON, { seconds = 0.45, from = 0.3, grow = 0.6, alpha = 0.2 })
+		SgKit.spray(now, "smoke", DARK_CRIMSON, 6, {
+			speed = { 1, 3 },
+			life = { 0.6, 1 },
+			size = { 1.2, 2.4 },
+			alpha = { 0.5, 1 },
+			rot = { 0, 360 },
+			rotSpeed = { -30, 30 },
+			emission = 0.3,
+			simple = s,
+		})
+	end)
+end
+
 return {
 	pieces = pieces,
 }

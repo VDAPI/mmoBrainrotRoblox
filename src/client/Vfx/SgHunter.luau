@@ -2206,6 +2206,79 @@ pieces.sghDeadlyFumes = function(ctx: Ctx)
 	})
 end
 
+-- Falcon strikes ------------------------------------------------------------------------------------------------------
+-- The falcon's strikes (falconStrike / falconDive, SkillVfx extras; the bird itself is Vfx/Library.falcon, a bird of
+-- light): a gust snaps round the prey, three claw streaks rake across it on the hunter's side, feathers burst off and
+-- drift down; a dive adds the streak of the stoop from above, a gust ring and dust over the ground.
+
+-- The prey's chest (a strike's point), else the event's point.
+local function preyAt(ctx: Ctx): Vector3?
+	local target = ctx.target
+	if target and target.Parent then
+		return SgKit.centre(target) + Vector3.new(0, 0.6, 0)
+	end
+	return ctx.at
+end
+
+pieces.sghFalconStrike = function(ctx: Ctx)
+	local at = preyAt(ctx)
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	SgKit.core(at, color:Lerp(WIND, 0.5), 1.6, 0.14, s)
+	local dir = blowDir(ctx)
+	local right = unitOr(dir:Cross(UP), Vector3.xAxis)
+	local rake = right * 0.9 - UP * 1.1
+	local across = (right + UP).Unit
+	for i = -1, 1 do
+		local off = across * (i * 0.32) - dir * 0.6
+		SgKit.beam(at - rake * 0.5 + off, at + rake * 0.5 + off, "trailStreak", WHITE:Lerp(color, 0.35), {
+			width = 0.45,
+			width1 = 0.15,
+			seconds = 0.24,
+			hold = 0.25,
+		})
+	end
+	SgKit.spray(at, "feather", FEATHER:Lerp(color, 0.25), 9, {
+		speed = { 4, 8 },
+		life = { 0.9, 1.4 },
+		size = { 0.45, 0.4 },
+		alpha = { 0, 1 },
+		rot = { 0, 360 },
+		rotSpeed = { -200, 200 },
+		drag = 3,
+		accel = Vector3.new(0, -4, 0),
+		emission = 0,
+		simple = s,
+	})
+	SgKit.sparks(at, WHITE:Lerp(color, 0.5), 8, 14, { simple = s })
+	ringAround(at, dir, "smoke", WIND, 8, 7, {
+		life = { 0.25, 0.35 },
+		sizeSeq = NumberSequence.new({ kp(0, 0.4), kp(1, 1.2) }),
+		alphaSeq = NumberSequence.new({ kp(0, 0.55), kp(1, 1) }),
+		emission = 0.4,
+		simple = s,
+	})
+end
+
+pieces.sghFalconDive = function(ctx: Ctx)
+	local at = preyAt(ctx)
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	local g = SgKit.ground(at)
+	SgKit.beam(at + Vector3.new(0, 8, 0), at, "trailStreak", WIND:Lerp(color, 0.4), {
+		width = 0.7,
+		width1 = 0.25,
+		seconds = 0.2,
+		hold = 0.2,
+	})
+	SgKit.dustRing(g, 3, DUST, 12, s)
+	SgKit.disc(g, "ring", 3.2, WIND:Lerp(color, 0.3), { seconds = 0.4, from = 0.2, grow = 0.7, alpha = 0.35 })
+end
+
 return {
 	pieces = pieces,
 }

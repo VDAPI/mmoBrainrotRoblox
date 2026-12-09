@@ -81,6 +81,7 @@ local SgVfxPieces = require(ReplicatedStorage.Shared.Data.SgVfxPieces)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Pool = require(script.Parent.Parent.Vfx.Pool)
+local SgKit = require(script.Parent.Parent.Vfx.SgKit)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
@@ -1483,6 +1484,29 @@ local function firstStrike(data: { [string]: any }, skill: SkillData.SkillDef): 
 	return SkillJuice.firstStrike(stormsAwaiting, casterKey(data), skill.id)
 end
 
+-- Owner 2026-12-08 (skill signatures): plays the skill's own pieces of the extra event `v` (SkillVfx extras) on
+-- `target` (else the event's point); false when the skill has none there, so the caller draws the shared stack.
+local function ownExtra(
+	v: string,
+	skill: SkillData.SkillDef,
+	entry: SkillVfx.Entry?,
+	data: { [string]: any },
+	color: Color3,
+	caster: Model?,
+	target: Model?,
+	simple: boolean
+): boolean
+	local extras = if entry and entry.sg then entry.extras else nil
+	local list = if extras then extras[v] else nil
+	if not entry or not list then
+		return false
+	end
+	for _, name in list do
+		piece(name, skill, entry, data, color, caster, target, simple)
+	end
+	return true
+end
+
 local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caster: Model?)
 	local v = data.v
 	local entry = SkillVfx[skill.id]
@@ -1508,7 +1532,14 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		if type(path) == "table" then
 			local a, b = findModel(path[1]), findModel(path[2])
 			if a and b then
-				if v == "arc" then
+				if v == "arc" and entry and entry.sg then
+					-- owner 2026-12-08: a jagged, forking bolt of textured lightning leaping body to body
+					SgKit.bolt(centre(a), centre(b), ELEMENT_COLORS.lightning, {
+						width = 0.9,
+						seconds = 0.2,
+						simple = simpleAt(centre(b), caster),
+					})
+				elseif v == "arc" then
 					Library.lightning(centre(a), centre(b), ELEMENT_COLORS.lightning, 0.3, simple)
 				else
 					Library.projectile(
@@ -1556,6 +1587,9 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "furyConsume" then
 		-- S74 (ROZWOJ 10.4): the Fury spent by Rend / Carnage
 		local model = findModel(data.t) or caster
+		if model and ownExtra(v, skill, entry, data, color, caster, model, simpleAt(centre(model), model)) then
+			return
+		end
 		if model then
 			local far = simpleAt(centre(model), model)
 			Library.aura(model, color, 0.6, far)
@@ -1572,11 +1606,13 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		if target then
 			local hit = centre(target) + Vector3.new(0, 1, 0)
 			local far = simpleAt(hit, caster)
-			local flash = (if entry then entry.flash else nil) or 1.2
-			Library.impactFlash(hit, flash * (if dive then 2 else 1), color, { simple = far })
-			Library.sparks(hit, color, { simple = far, key = if entry then entry.sparks else nil, count = 4 })
-			if dive then
-				Library.ringWave(hit, 3, color, { simple = far })
+			if not ownExtra(v, skill, entry, data, color, caster, target, far) then
+				local flash = (if entry then entry.flash else nil) or 1.2
+				Library.impactFlash(hit, flash * (if dive then 2 else 1), color, { simple = far })
+				Library.sparks(hit, color, { simple = far, key = if entry then entry.sparks else nil, count = 4 })
+				if dive then
+					Library.ringWave(hit, 3, color, { simple = far })
+				end
 			end
 			phaseSound(skill, "strike", hit, caster, data)
 		end
@@ -1597,11 +1633,13 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		return
 	elseif v == "angelSave" then
 		-- S70: Guardian Angel saved this ally from death. S114: wings on the saved one, a stronger pillar, its own sound
-		Library.burst(at, 6, HOLY, nil, simple)
-		Library.pillar(at, 3, 16, HOLY, 0.9)
 		local saved = findModel(data.t)
-		if saved then
-			Library.wings(saved, HOLY, 1.5, simple)
+		if not ownExtra(v, skill, entry, data, HOLY, caster, saved, simple) then
+			Library.burst(at, 6, HOLY, nil, simple)
+			Library.pillar(at, 3, 16, HOLY, 0.9)
+			if saved then
+				Library.wings(saved, HOLY, 1.5, simple)
+			end
 		end
 		if Sfx.playable("skill.guardianAngel.save") and (not caster or caster:IsDescendantOf(Workspace)) then
 			SfxController.Play("skill.guardianAngel.save", at, SfxController.WhoOf(caster), casterKey(data))
@@ -1610,8 +1648,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "detonate" then
 		-- S140 (Combustion): the caster's burns on the target burst, bigger with more stacks (`n`)
 		local stacks = math.clamp(tonumber(data.n) or 1, 1, 5)
-		Library.burst(at, 3 + 2 * stacks, color, nil, simple)
-		Library.shockwave(at, radius, color, 0.4, simple)
+		if not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
+			Library.burst(at, 3 + 2 * stacks, color, nil, simple)
+			Library.shockwave(at, radius, color, 0.4, simple)
+		end
 		punch(skill, entry, data, at, caster, color, simple, stacks < 3) -- owner 2026-11-10: full from 3 stacks
 		shakeNear(at, 0.15 + 0.1 * stacks, caster)
 	elseif v == "phoenixSave" then
@@ -1626,9 +1666,11 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "shatter" then
 		-- S141 (Shatter): the freeze (or a boss's Deep Chill) breaks: ice sparks, cracks and a short ring
 		if at then
-			Library.sparks(at, color, { simple = simple, count = 12 })
-			Library.cracks(at, 4, color, 0.8, simple)
-			Library.shockwave(at, 5, color, 0.3, simple)
+			if not ownExtra(v, skill, entry, data, color, caster, findModel(data.t), simple) then
+				Library.sparks(at, color, { simple = simple, count = 12 })
+				Library.cracks(at, 4, color, 0.8, simple)
+				Library.shockwave(at, 5, color, 0.3, simple)
+			end
 			punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10
 			shakeNear(at, 0.2, caster)
 		end
@@ -1636,8 +1678,10 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 		-- S142 (Ball Lightning): the ball bursts: a flash, a ring and sparks
 		if at then
 			local burstRadius = tonumber(data.r) or 4
-			Library.sparks(at, color, { simple = simple, count = 14 })
-			Library.shockwave(at, burstRadius + 2, color, 0.3, simple)
+			if not ownExtra(v, skill, entry, data, color, caster, nil, simple) then
+				Library.sparks(at, color, { simple = simple, count = 14 })
+				Library.shockwave(at, burstRadius + 2, color, 0.3, simple)
+			end
 			punch(skill, entry, data, at, caster, color, simple) -- owner 2026-11-10
 			shakeNear(at, 0.25, caster)
 		end

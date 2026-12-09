@@ -118,6 +118,9 @@ local list: { [string]: Spec } = {
 	sghDeadlyBurst = spec("core", "impact", c(3, 0, 1, 0)), -- a dark-green flash with rays
 	sghDeadlySplash = spec("body", "impact", c(2, 0, 0, 1)), -- a crown splash of venom, a pool
 	sghDeadlyFumes = spec("trail", "impact", c(2, 0, 0, 0)), -- toxic fumes rising
+	-- Falcon strikes (falconStrike / falconDive: SkillVfx extras)
+	sghFalconStrike = spec("core", "impact", c(4, 3, 0, 0)), -- a gust snap, three claw streaks, feathers bursting
+	sghFalconDive = spec("body", "impact", c(1, 1, 0, 1)), -- the stoop's streak from above, a gust ring, dust
 }
 
 return table.freeze(list)

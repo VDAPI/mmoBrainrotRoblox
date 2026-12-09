@@ -1977,6 +1977,47 @@ pieces.sgcRebuke = function(ctx: Ctx)
 	end
 end
 
+-- Guardian Angel's save (angelSave, SkillVfx extras, with sgcAngelWings on the saved ally): a column of light slams
+-- down on the ally the angel caught at the edge of death, a rune turns under it, a ring of gold runs over the ground,
+-- feathers drift down.
+pieces.sgcAngelSave = function(ctx: Ctx)
+	local target = ctx.target
+	local at = if target and target.Parent then SgKit.centre(target) else ctx.at
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	local g = SgKit.ground(at)
+	SgKit.beam(g + Vector3.new(0, 30, 0), g, "beamHoly", color, { width = 4, seconds = 0.9, hold = 0.35, speed = 3 })
+	SgKit.beam(g + Vector3.new(0, 30, 0), g, "beamHoly", WHITE, { width = 1.4, seconds = 0.7, hold = 0.3, speed = 5 })
+	SgKit.core(at, color:Lerp(WHITE, 0.4), 4, 0.3, s)
+	SgKit.disc(g, "runeCleric", 3.5, color, { seconds = 1.2, from = 0.3, grow = 0.25, alpha = 0.15, spin = 0.8 })
+	SgKit.ring(
+		g + Vector3.new(0, 0.5, 0),
+		"glow",
+		GOLD,
+		18,
+		10,
+		{ life = { 0.35, 0.5 }, size = { 0.6, 0.1 }, simple = s }
+	)
+	SgKit.spray(g + Vector3.new(0, 6, 0), "feather", WHITE, 10, {
+		area = Vector3.new(4, 1, 4),
+		speed = { 0.3, 1 },
+		life = { 1.4, 2 },
+		size = { 0.6, 0.45 },
+		alpha = { 0.1, 1 },
+		rot = { 0, 360 },
+		rotSpeed = { -60, 60 },
+		accel = Vector3.new(0, -2.5, 0),
+		drag = 1,
+		emission = 0.6,
+		simple = s,
+	})
+	if not s then
+		SgKit.flash(at, color, 16, 3, 0.3)
+	end
+end
+
 return {
 	pieces = pieces,
 }

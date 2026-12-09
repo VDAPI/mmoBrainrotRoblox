@@ -40,7 +40,11 @@ end
 -- Every sg piece an entry uses, with the phase of the list it is in.
 local function usesOf(entry: SkillVfx.Entry): { { name: string, phase: string } }
 	local out = {}
-	for _, list in { entry.impact, entry.trigger or {}, entry.strike or {}, entry.allies or {}, entry.everyWave or {} } do
+	local lists = { entry.impact, entry.trigger or {}, entry.strike or {}, entry.allies or {}, entry.everyWave or {} }
+	for _, list in entry.extras or {} do
+		table.insert(lists, list)
+	end
+	for _, list in lists do
 		for _, name in list do
 			if isSg(name) then
 				table.insert(out, { name = name, phase = "impact" })

@@ -3905,6 +3905,86 @@ pieces.sgmCataclysmBlow = function(ctx: Ctx)
 	SgKit.disc(g, "ring", r * 0.9, color:Lerp(WHITE, 0.3), { seconds = 0.5, from = 0.1, grow = 0.4, alpha = 0.15 })
 end
 
+-- EXTRA EVENTS --------------------------------------------------------------------------------------------------------
+-- The skill's own look of its extra events (SkillVfx extras) instead of the shared flash, sparks and ring.
+
+-- Combustion's detonation (detonate): the burns on the target erupt, bigger with more stacks (`n`, 1-5): a white-hot
+-- heart, tongues of fire flung out, a ring of fire racing over the ground, sparks and black smoke climbing.
+pieces.sgmCombustionBurst = function(ctx: Ctx)
+	local at = ctx.at
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	local n = math.clamp(tonumber(ctx.data.n) or 1, 1, 5)
+	local k = 0.7 + 0.15 * n
+	glowAt(at, FIRE_HOT, 3 * k + 1, 0.3, s)
+	flames(at, color, 12 + 4 * n, 1.4 * k, s, { speed = { 10 * k, 18 * k }, drag = 6, life = { 0.25, 0.45 } })
+	SgKit.sparks(at, color:Lerp(FIRE_HOT, 0.4), 14 + 4 * n, 26 * k, { simple = s })
+	local g = ground(at)
+	local r = math.clamp(ctx.radius, 2.5, 8)
+	SgKit.ring(g + Vector3.new(0, 0.4, 0), "fire", color, 10 + 3 * n, r * 2.2, {
+		colorSeq = fireSeq(color),
+		life = { 0.28, 0.4 },
+		sizeSeq = ns({ 0, 0.6, 0.4, 1.6, 1, 0.2 }),
+		rot = { 0, 360 },
+		simple = s,
+	})
+	smoke(at + Vector3.new(0, 1, 0), 4 + n, 1.5 * k, s, { accel = Vector3.new(0, 4, 0), life = { 0.8, 1.3 } })
+	light(ctx, at, color, 14 + 2 * n, 3, 0.25)
+end
+
+-- Ball Lightning's finale (finale): the rolling ball bursts: a violet-white flash, bolts lashing down into the ground
+-- all round, a crackling shell of sparks and a ring of static.
+pieces.sgmBallFinale = function(ctx: Ctx)
+	local at = ctx.at
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	local r = math.clamp(ctx.radius, 2, 8)
+	local core = at + Vector3.new(0, 1.2, 0)
+	glowAt(core, STORM_WHITE, 4, 0.25, s)
+	local g = ground(at)
+	local n = if s then 2 else 4
+	for i = 1, n do
+		local a = (i / n) * math.pi * 2 + rng:NextNumber(-0.4, 0.4)
+		SgKit.bolt(core, g + onRing(r * rng:NextNumber(0.6, 1), a), STORM_VIOLET:Lerp(color, 0.4), {
+			width = 0.7,
+			seconds = 0.2,
+			forks = if i <= 2 then 1 else 0,
+			glow = i <= 2,
+			simple = s,
+		})
+	end
+	crackle(core, color, 26, 28, s)
+	SgKit.disc(g, "ring", r, STORM_VIOLET:Lerp(color, 0.4), { seconds = 0.45, from = 0.3, grow = 0.5, alpha = 0.25 })
+	light(ctx, core, STORM_VIOLET, 16, 4, 0.2)
+end
+
+-- Shatter's break (shatter): the ice on the target bursts apart: a white frost flash, ice shards flung out and falling,
+-- glitter hanging in a puff of cold mist, a rime star over the ground.
+pieces.sgmShatterBreak = function(ctx: Ctx)
+	local target = ctx.target
+	local at = if target and target.Parent then SgKit.centre(target) else ctx.at
+	if not at then
+		return
+	end
+	local s, color = ctx.simple, ctx.color
+	glowAt(at, ICE_WHITE, 3.5, 0.2, s)
+	shards(at, color, 22, 22, 0.6, s, { accel = Vector3.new(0, -35, 0), drag = 2, life = { 0.5, 0.9 } })
+	stars(at, ICE_WHITE, 18, 6, 0.3, s, { life = { 0.6, 1.1 } })
+	mist(at, MIST, 5, 2.2, s, { life = { 0.8, 1.3 } })
+	SgKit.disc(
+		ground(at),
+		"hitStar",
+		3,
+		ICE_DEEP:Lerp(color, 0.5),
+		{ seconds = 0.7, from = 0.4, grow = 0.2, alpha = 0.3 }
+	)
+	light(ctx, at, MIST, 12, 2.5, 0.2)
+end
+
 return {
 	pieces = pieces,
 }

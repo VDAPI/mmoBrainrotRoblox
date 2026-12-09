@@ -86,6 +86,8 @@ local list: { [string]: Spec } = {
 	sgcHolyChains = spec("body", "impact", c(5, 4, 0, 1)), -- four chains of light beads and rays, a binding band
 	sgcHolyNova = spec("body", "impact", c(3, 0, 0, 1)), -- a sphere of shards, a globe of light, a ground ring
 	sgcRebuke = spec("body", "impact", c(2, 0, 0, 0)), -- golden wind: lit dust, streaks, sweeping gusts
+	-- Guardian Angel's save (angelSave: SkillVfx extras)
+	sgcAngelSave = spec("body", "impact", c(4, 2, 1, 1)), -- a column of light on the saved ally, a rune, gold, feathers
 }
 
 return table.freeze(list)

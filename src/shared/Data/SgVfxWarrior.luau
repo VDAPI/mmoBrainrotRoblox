@@ -140,6 +140,8 @@ local list: { [string]: Spec } = {
 	sgwExecuteCore = spec("core", "impact", c(3, 0, 1, 0)), -- a crimson impact star, a light
 	sgwExecuteSlash = spec("body", "impact", c(2, 0, 0, 0)), -- a dark downward slash through the target, a heavy burst of dark sparks, a dark smoke ring
 	sgwExecuteSmoke = spec("trail", "impact", c(2, 0, 0, 0)), -- dark smoke rising, crimson embers
+	-- Fury spent (furyConsume of Rend, Carnage, Execute: SkillVfx extras)
+	sgwFuryDraw = spec("body", "impact", c(5, 0, 0, 1)), -- crimson energy drawn into the chest, a dark pulse ring, a haze
 }
 
 return table.freeze(list)

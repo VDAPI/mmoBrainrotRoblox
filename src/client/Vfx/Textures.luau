@@ -71,9 +71,13 @@ function Textures.particle(e: ParticleEmitter, key: string, emission: number?): 
 	return true
 end
 
--- Takes the texture off an emitter (a holder reused while textures are off or failed).
+-- The default particle of every Roblox client (a soft sparkle). Owner 2026-12-08 ("nie kwadraty"): a plain emitter
+-- shows it, never the empty texture, which draws square particles.
+local PLAIN_PARTICLE = "rbxasset://textures/particles/sparkles_main.dds"
+
+-- Takes the effect texture off an emitter (a holder reused while textures are off or failed): the plain sparkle.
 function Textures.plainParticle(e: ParticleEmitter)
-	e.Texture = ""
+	e.Texture = PLAIN_PARTICLE
 	e.FlipbookLayout = Enum.ParticleFlipbookLayout.None
 	e.LightInfluence = 0
 end

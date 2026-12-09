@@ -84,6 +84,10 @@ export type Entry = {
 	-- owner 2026-12-08 (skill signatures, Data/SgVfxPieces, Vfx/SgKit): the skill's own sg pieces draw its gathering
 	-- and its blow, so the shared juice (Vfx/Juice) keeps only its light there; the camera kick and the sound stay
 	sg: boolean?,
+	-- owner 2026-12-08: the skill's own pieces (impact phase) of an extra event `v` of the skill (falconStrike,
+	-- falconDive, detonate, finale, shatter, angelSave, furyConsume) instead of the shared Library stack of that event;
+	-- its sound, shake and punch stay (VfxController.onExtra)
+	extras: { [string]: { string } }?,
 }
 
 local function e(def: Entry): Entry
@@ -242,6 +246,7 @@ local SkillVfx: { [string]: Entry } = {
 		tex = { slash = "slashBoldNarrow" },
 		shake = 0.3,
 		hitstop = 0.08,
+		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
 	}),
 	carnage = e({
 		color = "#8E1B1B",
@@ -249,6 +254,7 @@ local SkillVfx: { [string]: Entry } = {
 		sg = true,
 		castFx = { "sgwCarnageCast" },
 		impact = { "sgwCarnageCore", "sgwCarnageVortex", "sgwCarnageHaze" },
+		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
 	}),
 	warBanner = e({
 		color = "class",
@@ -347,6 +353,7 @@ local SkillVfx: { [string]: Entry } = {
 		tex = { slash = "slashBold" },
 		shake = 0.45,
 		hitstop = 0.08,
+		extras = { furyConsume = { "sgwFuryDraw" } }, -- the Fury spent: crimson energy drawn into the blow
 	}),
 	-- Hunter (S115): the class colour, forest green and brown; arrows with a thin bright streak (trailStreak), sparks,
 	-- dust and feathers; magic light only on Storm Arrow and the marks. Arrows leave the bow in the left hand.
@@ -508,6 +515,7 @@ local SkillVfx: { [string]: Entry } = {
 		size = 0.6,
 		castFx = { "sghFalconPerch" },
 		sg = true,
+		extras = { falconStrike = { "sghFalconStrike" }, falconDive = { "sghFalconStrike", "sghFalconDive" } },
 	}),
 	drive = e({
 		color = "class",
@@ -722,6 +730,7 @@ local SkillVfx: { [string]: Entry } = {
 		shake = 0.3,
 		castFx = { "sgmCombustionCast" },
 		sg = true,
+		extras = { detonate = { "sgmCombustionBurst" } }, -- the burns on the target erupt
 	}),
 	immolate = e({
 		color = "element",
@@ -788,6 +797,7 @@ local SkillVfx: { [string]: Entry } = {
 		shake = 0.3,
 		castFx = { "sgmShatterCast" },
 		sg = true,
+		extras = { shatter = { "sgmShatterBreak" } }, -- the freeze (or the Deep Chill) breaks
 	}),
 	blizzard = e({
 		color = "element",
@@ -847,6 +857,7 @@ local SkillVfx: { [string]: Entry } = {
 		size = 0.7,
 		castFx = { "sgmBallLightningCast" },
 		sg = true,
+		extras = { finale = { "sgmBallFinale" } }, -- the ball bursts at the end of its roll
 	}),
 	lightningLance = e({
 		color = "element",
@@ -1034,6 +1045,7 @@ local SkillVfx: { [string]: Entry } = {
 		allies = { "sgcAngelWings" }, -- behind every ally of the groupBuff event's `al`
 		size = 1.6,
 		sg = true,
+		extras = { angelSave = { "sgcAngelSave", "sgcAngelWings" } }, -- the angel catches a falling ally
 	}),
 	fortuneDice = e({
 		color = "#E8C25A",

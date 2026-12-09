@@ -51,9 +51,11 @@
 
 ## Niedokończone (kod)
 
-- **Podpisy umiejętności (2026-12-08):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
-  `Data/SgVfxPieces`); nieobejrzane w Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane
-  przez umiejętności (do sprzątnięcia po przeglądzie).
+- **Podpisy umiejętności (2026-12-08/09):** każda aktywna umiejętność ma własne efekty z cząsteczek (`Vfx/Sg*`,
+  `Data/SgVfxPieces`), także momenty dodatkowe (`SkillVfx.extras`), sokół jest ptakiem ze światła; nieobejrzane w
+  Studio Play. Stare klockowe kawałki `wk` / `lm` zostały w modułach, nieużywane przez umiejętności (do sprzątnięcia po
+  przeglądzie). Wspólne efekty opcji przełomów (`splash`, `echo`, `stunBurst`, `pull`, `splitImpact`, `lingering`)
+  dalej z `Library`.
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,
   Boru, Pustkowi i Szczytów (obejrzane w Studio Play: Łąki i Szczyty, okno M i minimapa, pierwszy obraz po ~9 s);
   niesprawdzone w opublikowanej grze (EditableImage na telefonie). Wiki nadal pokazuje te mapy jako kwadraty.

@@ -16149,3 +16149,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Animacje: `Data/SkillMotions` (wszystkie 105 ruchów aktywnych umiejętności czterech klas: zamach, uderzenie całym
   ciałem z wygładzeniami `snap` / `back`, dobicie; warianty broni i fal tak samo; bez zmian czasów serwera).
 - Bez przeglądu w Studio (nikt tego jeszcze nie oglądał w grze).
+- 2026-12-09: podgląd w oknie umiejętności (`SgKit`: kształty zastępcze w `ViewportFrame`); sokół ze światła
+  (`Library.falconLight`); `SkillVfx.extras` + `VfxController.ownExtra` i nowe kawałki `sghFalconStrike`,
+  `sghFalconDive`, `sgmCombustionBurst`, `sgmBallFinale`, `sgmShatterBreak`, `sgcAngelSave`, `sgwFuryDraw`; przeskoki
+  `arc` jako `SgKit.bolt`; pociski `bolt` / `shard` jako kule; `Textures.plainParticle` z domyślną iskrą; `sgvfx.spec`
+  liczy też `extras`. Skrypt przeglądu w Studio (wszystkie 105 umiejętności po kolei w AnimLab, ostrzeżenia, szczyt
+  puli, wycieki): `/mnt/project-files/wyglad/umiejetnosci-2026-12-09/STUDIO-SWEEP.luau` (poza repo).

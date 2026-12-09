@@ -107,6 +107,10 @@ local list: { [string]: Spec } = {
 	sgmCataclysmCast = spec("body", "cast", c(1, 0, 0, 2)), -- Cataclysm: the element drawn in from far, a circle forming on the target
 	sgmCataclysmRift = spec("body", "impact", c(3, 0, 1, 1), true), -- a low rift over the circle for the whole cataclysm
 	sgmCataclysmBlow = spec("body", "impact", c(5, 4, 0, 1)), -- every wave a blow of the weapon's element with rock thrown out
+	-- Extra events (SkillVfx extras)
+	sgmCombustionBurst = spec("core", "impact", c(5, 0, 1, 0)), -- Combustion's detonate: the burns erupt, a fire ring, smoke
+	sgmBallFinale = spec("core", "impact", c(4, 8, 1, 1)), -- Ball Lightning's finale: bolts lash the ground, sparks, static
+	sgmShatterBreak = spec("core", "impact", c(4, 0, 1, 1)), -- Shatter's break: shards flung out, glitter, mist, rime
 }
 
 return table.freeze(list)
