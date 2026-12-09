@@ -354,8 +354,28 @@ local function groundHit(at: Vector3): RaycastResult?
 	return nil
 end
 
+-- 2026-12-09: the floor of the skill window's preview (the mannequin's feet in its WorldModel), nil outside a preview
+-- (the world under the same coordinates is no ground there).
+local function previewFloor(): number?
+	if not Pool.inViewport() then
+		return nil
+	end
+	for _, child in Pool.folder():GetChildren() do
+		local root = if child:IsA("Model") then child:FindFirstChild("HumanoidRootPart") else nil
+		if root and root:IsA("BasePart") then
+			local humanoid = child:FindFirstChildOfClass("Humanoid")
+			return root.Position.Y - root.Size.Y / 2 - (if humanoid then humanoid.HipHeight else 2)
+		end
+	end
+	return nil
+end
+
 -- Ground height under a point (the point itself when nothing is found).
 local function ground(at: Vector3): Vector3
+	local floor = previewFloor()
+	if floor then
+		return Vector3.new(at.X, floor, at.Z)
+	end
 	local hit = groundHit(at)
 	return if hit then hit.Position else at - Vector3.new(0, 2.8, 0)
 end

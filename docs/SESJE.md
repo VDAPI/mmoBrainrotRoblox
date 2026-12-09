@@ -16179,3 +16179,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Wspólne efekty bez kostek: `Library.shockwave` (pył zamiast odcinków przy teksturze pierścienia), `Library.lingering`
   (obraz na ziemi), `Library.arrowHead` (grot z dwóch klinów, także strzały „simple” Deszczu Strzał), rzucana pułapka
   jako dysk; `sghSnareCore` w `trigger` trzech pułapek (bez `impactFlash`; `skillmotion.spec` sprawdza rdzeń pułapki).
+- Podgląd w oknie umiejętności: `Vfx/ViewportFx` (sprite’y 2D nad `ViewportFrame`: `burst`, `stream`, `line`, naklejki
+  `disc`), `Pool.viewport`, `Textures.imageId`, gałęzie podglądu `SgKit.spray/ring/stream/ribbon/beam/disc`,
+  `Library.ground` w podglądzie = stopy manekina.

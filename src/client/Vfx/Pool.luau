@@ -50,6 +50,14 @@ function Pool.inViewport(): boolean
 	return override ~= nil and override.Parent ~= nil
 end
 
+-- 2026-12-09: the ViewportFrame of the preview the pieces go into (Vfx/ViewportFx draws its sprites over it), nil
+-- outside a preview.
+function Pool.viewport(): ViewportFrame?
+	local target = override
+	local frame = if target then target.Parent else nil
+	return if frame and frame:IsA("ViewportFrame") then frame else nil
+end
+
 -- A clean anchored part of the shape (Block / Ball / Cylinder / Wedge), parented and visible.
 function Pool.part(
 	shape: string?,

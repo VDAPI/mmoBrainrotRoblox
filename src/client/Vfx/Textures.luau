@@ -42,6 +42,15 @@ function Textures.id(key: string): string?
 	return VfxTextures.idOf(key)
 end
 
+-- 2026-12-09: the image of `key` for the skill window's preview sprites (Vfx/ViewportFx, ImageLabels over the
+-- viewport), nil when it must fall back; unlike id() it answers inside a preview.
+function Textures.imageId(key: string): string?
+	if not Textures.enabled or failed[key] then
+		return nil
+	end
+	return VfxTextures.idOf(key)
+end
+
 -- Texture, LightEmission (from the data unless `emission` is given), LightInfluence 0 for glowing textures, and the
 -- flipbook (layout, mode, frame rate: the whole sequence over the longest life for oneShot). False without a texture.
 function Textures.particle(e: ParticleEmitter, key: string, emission: number?): boolean

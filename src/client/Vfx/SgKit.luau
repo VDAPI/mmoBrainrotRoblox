@@ -17,8 +17,9 @@
 --   disc      a glowing ground image (magic circle, rune, ring) that grows, turns and fades
 --   flash     a short PointLight within the device's light budget
 -- Paths: helix (round a moving centre), arc (a lob from a to b), line. Points of a model: hand, tip, root, feet, head.
--- In the skill window's preview (a ViewportFrame draws no particles, beams or trails) every layer falls back to one
--- soft shape of plain parts (`preview`).
+-- In the skill window's preview (a ViewportFrame draws no particles, beams or trails) particles, beams and ribbons
+-- are 2D sprites with the same textures over the viewport and ground images are decals (Vfx/ViewportFx, 2026-12-09);
+-- without a texture a layer falls back to one soft shape of plain parts (`preview`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -29,6 +30,7 @@ local Library = require(script.Parent.Library)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
 local Textures = require(script.Parent.Textures)
+local ViewportFx = require(script.Parent.ViewportFx)
 
 local kit = Library.kit
 local kp = kit.kp
@@ -316,7 +318,10 @@ end
 function SgKit.spray(at: Point, key: string, color: Color3, n: number, opts: EmitOpts?)
 	local o: EmitOpts = opts or {}
 	if preview() then
-		previewSpray(at, key, color, o)
+		local count = math.max(1, math.floor(if o.exact then n else SgKit.amount(n, o.simple)))
+		if not ViewportFx.burst(frameOf(at, o.dir), key, color, count, o :: any) then
+			previewSpray(at, key, color, o)
+		end
 		return
 	end
 	local holder, e = take(key)
@@ -367,7 +372,7 @@ function SgKit.ring(at: Vector3, key: string, color: Color3, n: number, speed: n
 	o.spread = o.spread or 6
 	o.speed = o.speed or { speed * 0.85, speed * 1.1 }
 	o.drag = o.drag or 3
-	if preview() then
+	if preview() and not ViewportFx.ready() then
 		local _, lifeMax = pair(o.life, 0.4, 0.8)
 		local reach = math.clamp(speed * lifeMax / (1 + (o.drag or 3) * lifeMax * 0.5), 1, 30)
 		previewDisc(at, color, reach * 0.2, reach, math.clamp(lifeMax, 0.2, 0.8), if LIT[key] then 0.55 else 0.35)
@@ -388,6 +393,10 @@ function SgKit.stream(
 ): () -> ()
 	local o: EmitOpts = opts or {}
 	if preview() then
+		local stop = ViewportFx.stream(follow, key, color, SgKit.amount(rate, o.simple), seconds, o :: any)
+		if stop then
+			return stop
+		end
 		return previewFollower(follow, key, color, math.clamp(firstSize(o) * 1.6, 0.3, 3), seconds)
 	end
 	local holder, e = take(key)
@@ -504,13 +513,36 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		return
 	end
 	local inPreview = preview()
-	local carrier = if inPreview
+	-- (2026-12-09: in the preview a stream of glow sprites draws the trail behind an invisible carrier)
+	local sprites = inPreview and ViewportFx.ready()
+	local carrier = if inPreview and not sprites
 		then Pool.part("Ball", color, Vector3.one * math.clamp((o.width or 0.6) * 0.7, 0.3, 2), Enum.Material.Neon, 0.2)
 		else Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
 	carrier.CFrame = CFrame.new(start)
 	local trail = if inPreview or (o.simple and SgKit.low()) then nil else trailOn(carrier, color, o)
 	local stopEmit: (() -> ())? = nil
+	local stopGlow: (() -> ())? = nil
 	local last = start
+	if sprites then
+		local w = o.width or 0.6
+		local life = o.life or 0.35
+		stopGlow = ViewportFx.stream(
+			function(): CFrame?
+				return if carrier.Parent then carrier.CFrame else nil
+			end,
+			"glow",
+			color:Lerp(SgKit.WHITE, 0.3),
+			90,
+			seconds + 0.02,
+			{
+				speed = { 0, 0 },
+				life = { life * 0.7, life },
+				size = { w * 1.5, w * 0.3 },
+				alpha = { 0.2, 1 },
+				to = o.to or color,
+			}
+		)
+	end
 	if o.emit then
 		stopEmit = SgKit.stream(function(): CFrame?
 			return if carrier.Parent then carrier.CFrame else nil
@@ -527,6 +559,9 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		ended = true
 		if stopEmit then
 			stopEmit()
+		end
+		if stopGlow then
+			stopGlow()
 		end
 		if trail then
 			trail.Enabled = false
@@ -577,6 +612,9 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 		return nil
 	end
 	if preview() then
+		if ViewportFx.line(a, b, key, color, o.width or 1, o.seconds or 0.4, o.hold or 0.3, o.alpha or 0, o.follow) then
+			return nil
+		end
 		local w = math.clamp((o.width or 1) * 0.3, 0.1, 1.5)
 		local p = Pool.part("Block", color, Vector3.new(w, w, length), Enum.Material.Neon, 0.3)
 		p.CFrame = CFrame.lookAt((a + b) / 2, b)
@@ -766,8 +804,25 @@ function SgKit.disc(at: Vector3, key: string, radius: number, color: Color3, opt
 	local o: DiscOpts = opts or {}
 	if preview() then
 		local seconds = o.seconds or 1
-		local p = if o.onGround == false then at else kit.ground(at) + Vector3.new(0, o.lift or kit.SURFACE_LIFT, 0)
-		previewDisc(p, color, radius * (o.from or 1), radius, math.min(seconds, 1.5), 0.55)
+		local lift = o.lift or kit.SURFACE_LIFT
+		local p = if o.onGround == false then at else kit.ground(at) + Vector3.new(0, lift, 0)
+		local follow = o.follow
+		local moving = if follow
+			then function(): Vector3?
+				local q = follow()
+				if not q then
+					return nil
+				end
+				return if o.onGround == false then q else kit.ground(q) + Vector3.new(0, lift, 0)
+			end
+			else nil
+		local from = radius * (o.from or 1)
+		if
+			ViewportFx.disc(p, key, color, from, radius, seconds, o.grow or 0.2, o.alpha or 0.05, o.spin or 0, moving)
+		then
+			return function() end
+		end
+		previewDisc(p, color, from, radius, math.min(seconds, 1.5), 0.55)
 		return function() end
 	end
 	local base = if o.onGround == false then at else kit.ground(at)
