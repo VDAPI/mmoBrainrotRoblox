@@ -207,48 +207,105 @@ end
 local motions: { [string]: Motion } = {}
 
 -- Warrior ----------------------------------------------------------------------------------------------------
+-- Motion pass (owner 2026-12-08, "animations weak — really try"): weight and fury. A blow loads the back leg and winds
+-- the waist away (an "out" wind-up, a held coil), swings in fast with the hips, waist and off arm ("in"), lands on the
+-- server's event with a root dip and a "snap" / "back" recoil, follows through and settles. Stomps bend the knees for
+-- real, shield blows are driven from the legs, roars throw the chest open.
 
--- Mighty Strike: the blade raised high over the right shoulder (weight on the back leg), a lunge and a heavy diagonal
--- cut: the arm crosses the shoulder line exactly at the hit (0.3), the blade runs on low to the left hip and bounces back
--- a little. S114: a two-handed weapon (slash2h) holds the hilt with both hands and winds up a little longer.
-local MIGHTY_WINDUP: Pose = {
-	root = { 4, -8, 0, -0.25 },
-	rHip = { 8, 0, 4 },
-	lHip = { -14, 0, -4 },
-	rKnee = { 18 },
-	lKnee = { 30 },
-	rShoulder = { 170, 0, 25 },
-	rElbow = { 60, 0, 0 },
+-- Lunge on the left leg (the mirror of `lunge`): blows driven from the left foot.
+local function lungeLeft(depth: number): Pose
+	return {
+		root = { -6 * depth, 0, 0, -0.5 * depth },
+		rHip = { -22 * depth, 0, 4 },
+		lHip = { 50 * depth, 0, -4 },
+		rKnee = { 20 * depth },
+		lKnee = { 55 * depth },
+	}
+end
+
+-- The weight on the back (left) leg, the front knee soft: the load before a blow.
+local function loadBack(depth: number): Pose
+	return {
+		root = { 4 * depth, 0, 0, -0.35 * depth },
+		rHip = { 10 * depth, 0, 6 },
+		lHip = { -14 * depth, 0, -6 },
+		rKnee = { 18 * depth },
+		lKnee = { 45 * depth },
+	}
+end
+
+-- Feet set wide and the knees bent: a braced stance.
+local function braced(depth: number): Pose
+	return {
+		root = { 0, 0, 0, -0.6 * depth },
+		rHip = { 24 * depth, 0, 12 },
+		lHip = { 24 * depth, 0, -12 },
+		rKnee = { 48 * depth },
+		lKnee = { 48 * depth },
+	}
+end
+
+-- Mighty Strike: the blade drawn up over the right shoulder with the waist wound away and the weight on the back leg,
+-- coiled once more behind the head (the left hand reaching at the target), then a heavy diagonal cut with a lunge: the
+-- arm crosses the shoulder line exactly at the hit (0.3) while the left arm pulls back, the blade runs on low to the
+-- left hip and bounces back a little. S114: a two-handed weapon (slash2h) holds the hilt with both hands and winds up
+-- a little longer.
+local MIGHTY_DRAW: Pose = merge(loadBack(0.7), {
+	root = { 3, -8, 0, -0.22 },
+	rShoulder = { 150, 0, 38 },
+	rElbow = { 75, 0, 0 },
 	rWrist = { -20, 0, 0 },
-	lShoulder = { 40, 0, -15 },
-	waist = { 10, -18, 0 },
-}
-local MIGHTY_CUT: Pose = merge(lunge(0.9), {
-	rShoulder = { 95, 0, -12 },
-	rElbow = { 10, 0, 0 },
-	rWrist = { 10, 0, 0 },
-	lShoulder = { 0, 0, -12 },
-	waist = { -10, 14, 0 },
+	lShoulder = { 55, 20, -12 },
+	lElbow = { 30, 0, 0 },
+	waist = { 8, -22, 0 },
 })
-local MIGHTY_LOW: Pose = merge(lunge(1), {
-	rShoulder = { 20, 0, -40 },
+local MIGHTY_WINDUP: Pose = merge(loadBack(1), {
+	root = { 5, -14, 0, -0.35 },
+	rShoulder = { 172, 0, 28 },
+	rElbow = { 95, 0, 0 },
+	rWrist = { -30, 0, 0 },
+	lShoulder = { 78, 25, -14 },
+	lElbow = { 12, 0, 0 },
+	waist = { 12, -30, 0 },
+})
+local MIGHTY_CUT: Pose = merge(lunge(1), {
+	root = { -14, 10, 0, -0.55 },
+	rShoulder = { 98, 0, -16 },
+	rElbow = { 8, 0, 0 },
+	rWrist = { 12, 0, 0 },
+	lShoulder = { -18, 0, -24 },
+	lElbow = { 40, 0, 0 },
+	waist = { -14, 20, 0 },
+})
+local MIGHTY_LOW: Pose = merge(lunge(1.1), {
+	root = { -16, 16, 0, -0.65 },
+	rShoulder = { 22, 0, -44 },
 	rElbow = { 4, 0, 0 },
-	rWrist = { 22, 0, 0 },
-	lShoulder = { -10, 0, -10 },
-	waist = { -15, 24, 0 },
+	rWrist = { 24, 0, 0 },
+	lShoulder = { -28, 0, -30 },
+	lElbow = { 50, 0, 0 },
+	waist = { -20, 30, 0 },
 })
-local MIGHTY_BOUNCE: Pose =
-	merge(lunge(1), { rShoulder = { 28, 0, -30 }, rWrist = { 12, 0, 0 }, waist = { -12, 18, 0 } })
+local MIGHTY_BOUNCE: Pose = merge(lunge(1), {
+	root = { -10, 12, 0, -0.5 },
+	rShoulder = { 32, 0, -32 },
+	rElbow = { 14, 0, 0 },
+	rWrist = { 14, 0, 0 },
+	lShoulder = { -10, 0, -20 },
+	lElbow = { 40, 0, 0 },
+	waist = { -14, 22, 0 },
+})
 -- The left hand on the hilt of a two-handed weapon (S114 variant): the left arm follows the right one.
 local function twoHanded(pose: Pose, left: { number }, elbow: number): Pose
 	return merge(pose, { lShoulder = left, lElbow = { elbow, 0, 0 } })
 end
 motions.mightyStrike = {
 	keys = {
-		k(0.22, MIGHTY_WINDUP, "out"),
+		k(0.12, MIGHTY_DRAW, "out"),
+		k(0.23, MIGHTY_WINDUP, "inOut"),
 		k(0.3, MIGHTY_CUT, "in"),
-		k(0.4, MIGHTY_LOW, "out"),
-		k(0.46, MIGHTY_BOUNCE),
+		k(0.38, MIGHTY_LOW, "snap"),
+		k(0.5, MIGHTY_BOUNCE, "inOut"),
 	},
 	recover = 0.3,
 	hit = 0.3,
@@ -257,41 +314,61 @@ motions.mightyStrike = {
 		variant({
 			weapon = "slash2h",
 			keys = {
-				k(0.25, twoHanded(MIGHTY_WINDUP, { 158, 0, 34 }, 70), "out"),
-				k(0.3, twoHanded(MIGHTY_CUT, { 88, 0, 14 }, 30), "in"),
-				k(0.4, twoHanded(MIGHTY_LOW, { 26, 0, -14 }, 12), "out"),
-				k(0.46, twoHanded(MIGHTY_BOUNCE, { 32, 0, -8 }, 14)),
+				k(0.12, twoHanded(MIGHTY_DRAW, { 138, 0, 40 }, 80), "out"),
+				k(0.25, twoHanded(MIGHTY_WINDUP, { 160, 0, 36 }, 95), "inOut"),
+				k(0.3, twoHanded(MIGHTY_CUT, { 92, 0, 16 }, 30), "in"),
+				k(0.38, twoHanded(MIGHTY_LOW, { 28, 0, -10 }, 12), "snap"),
+				k(0.5, twoHanded(MIGHTY_BOUNCE, { 36, 0, -6 }, 16), "inOut"),
 			},
 			trail = { from = 0.24, to = 0.4 },
 		}),
 	},
 }
 
--- Battle Cry: weapon raised, the body arched back, a roar.
+-- Battle Cry: the breath drawn in (hunched over the fists, the weapon low, the knees bent), then the cry bursts out at
+-- the hit (0.3): the weapon thrust at the sky, the left fist flung back, the chest thrown open and the body up on wide
+-- feet, held with a shudder of fury while the rings of the cry roll out.
+local CRY_DRAW: Pose = merge(crouch(0.45), {
+	root = { -8, 0, 0, -0.4 },
+	rShoulder = { 20, 0, 22 },
+	rElbow = { 85, 0, 0 },
+	lShoulder = { 10, 0, -25 },
+	lElbow = { 95, 0, 0 },
+	waist = { -24, 0, 0 },
+})
+local CRY_ROAR: Pose = merge(braced(0.2), {
+	root = { 10, 0, 0, 0.1 },
+	rShoulder = { 165, 0, 14 },
+	rElbow = { 8, 0, 0 },
+	rWrist = { -10, 0, 0 },
+	lShoulder = { 40, 0, -70 },
+	lElbow = { 95, 0, 0 },
+	waist = { 26, 0, 0 },
+})
 motions.battleCry = {
 	keys = {
+		k(0.14, CRY_DRAW, "out"),
+		k(0.22, merge(CRY_DRAW, { waist = { -28, 0, 0 }, root = { -10, 0, 0, -0.45 } }), "inOut"),
+		k(0.3, CRY_ROAR, "back"),
 		k(
-			0.12,
-			merge(crouch(0.35), {
-				rShoulder = { -25, 0, 20 },
-				rElbow = { 40, 0, 0 },
-				lShoulder = { 20, 0, -20 },
-				lElbow = { 80, 0, 0 },
-				waist = { -18, 0, 0 },
+			0.45,
+			merge(CRY_ROAR, {
+				rShoulder = { 172, 0, 12 },
+				lShoulder = { 46, 0, -76 },
+				waist = { 30, 3, 0 },
+				root = { 12, 0, 0, 0.16 },
 			}),
-			"out"
-		), -- walka-wk: the breath drawn in, the weapon low
-		k(0.25, ROAR, "out"),
+			"inOut"
+		),
+		k(
+			0.6,
+			merge(CRY_ROAR, { rShoulder = { 170, 0, 14 }, waist = { 25, -3, 0 }, root = { 9, 0, 0, 0.1 } }),
+			"inOut"
+		),
 		k(
 			0.75,
-			merge(STAND, {
-				rShoulder = { 178, 0, 14 },
-				rElbow = { 6, 0, 0 },
-				lShoulder = { 70, 0, -55 },
-				lElbow = { 85, 0, 0 },
-				waist = { 22, 0, 0 },
-				root = { 8, 0, 0, 0.2 },
-			})
+			merge(CRY_ROAR, { rShoulder = { 172, 0, 14 }, waist = { 22, 0, 0 }, root = { 7, 0, 0, 0.05 } }),
+			"inOut"
 		),
 	},
 	recover = 0.3,
@@ -299,59 +376,122 @@ motions.battleCry = {
 	lock = true,
 }
 
--- Charge: bent forward running at the target (the server moves the body at 0.15), a shoulder bash at the end. S114:
--- the server deals the damage 0.15 s after the event (Movement.charge), so the bash peaks at 0.30 (the run held to
--- 0.27); the hit stays 0.15 (the event).
-local BASH: Pose = {
-	root = { -18, -28, 0, -0.2 },
-	waist = { -6, -25, 0 },
-	lShoulder = { 70, 30, -40 },
-	lElbow = { 100, 0, 0 },
-	rShoulder = { -20, 0, 20 },
-	rElbow = { 30, 0, 0 },
-	rHip = { 20, 0, 0 },
-	lHip = { 10, 0, 0 },
-	rKnee = { 25 },
-	lKnee = { 30 },
+-- Charge: a lean into a sprint, the legs and arms pumping in long strides while the server dashes the body (0.15), the
+-- shoulder dropped behind the shield arm and a slam at the server's damage (event + 0.15 = 0.30), the body jolted back
+-- by the impact. S114: the hit stays 0.15 (the event).
+local function stride(right: boolean, lean: number): Pose
+	local s = if right then 1 else -1
+	return {
+		root = { -lean, 0, 0, -0.32 },
+		waist = { -12, -8 * s, 0 },
+		rHip = { if right then 50 else -26, 0, 2 },
+		lHip = { if right then -26 else 50, 0, -2 },
+		rKnee = { if right then 58 else 28 },
+		lKnee = { if right then 28 else 58 },
+		rShoulder = { if right then -38 else 48, 0, 10 },
+		rElbow = { if right then 40 else 80, 0, 0 },
+		lShoulder = { if right then 48 else -38, 0, -10 },
+		lElbow = { if right then 80 else 40, 0, 0 },
+	}
+end
+local CHARGE_BASH: Pose = {
+	root = { -20, -30, 0, -0.3 },
+	waist = { -8, -28, 0 },
+	lShoulder = { 72, 35, -40 },
+	lElbow = { 105, 0, 0 },
+	rShoulder = { -30, 0, 25 },
+	rElbow = { 40, 0, 0 },
+	rHip = { -12, 0, 4 },
+	lHip = { 40, 0, -4 },
+	rKnee = { 30 },
+	lKnee = { 50 },
 }
 motions.charge = {
 	keys = {
-		k(0.12, CHARGE_RUN, "out"),
-		k(0.27, merge(CHARGE_RUN, { root = { -24, -8, 0, -0.35 }, waist = { -12, -10, 0 } })),
-		k(0.3, BASH, "in"),
-		k(0.4, merge(BASH, { root = { -8, -18, 0, -0.1 }, waist = { 0, -16, 0 }, lShoulder = { 55, 25, -30 } }), "out"),
+		k(0.08, CHARGE_RUN, "out"),
+		k(0.16, stride(false, 24), "linear"),
+		k(
+			0.24,
+			merge(stride(true, 26), { waist = { -14, -16, 0 }, lShoulder = { 62, 22, -28 }, lElbow = { 100, 0, 0 } }),
+			"linear"
+		),
+		k(0.3, CHARGE_BASH, "in"),
+		k(
+			0.38,
+			merge(CHARGE_BASH, {
+				root = { -9, -20, 0, -0.2 },
+				waist = { 2, -18, 0 },
+				lShoulder = { 58, 26, -30 },
+				lElbow = { 92, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.5,
+			merge(CHARGE_BASH, {
+				root = { -6, -10, 0, -0.15 },
+				waist = { -4, -10, 0 },
+				lShoulder = { 45, 14, -20 },
+				lElbow = { 80, 0, 0 },
+				rShoulder = { 0, 0, 20 },
+				rElbow = { 35, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.15,
 }
 
--- Blade Whirl: the blade out to the side, turns of the body in a low stance. S114: the blade (right arm out to the
--- right) passes the front (turn 90°) at every server wave (0.18 / 0.38 / 0.58, `interval` 0.2), one turn per wave,
--- easing out to a stop at a whole number of turns minus the 20° of the wind-up. Variants: 4 waves (10B, the 4th at
--- 0.78), walking (5A castMove: arms and turns only, the default animation walks the legs), two-handed (slash2h).
+-- Blade Whirl: wound up to the right in a low stance with the blade drawn back, then turns of the whole body leaning
+-- into the spin with the blade held out at arm's length. S114: the blade (right arm out to the right) passes the front
+-- (turn 90°) at every server wave (0.18 / 0.38 / 0.58, `interval` 0.2), one turn per wave, easing out to a stop at a
+-- whole number of turns minus 20° in a deeper finishing crouch. Variants: 4 waves (10B, the 4th at 0.78), walking (5A
+-- castMove: arms and turns only, the default animation walks the legs), two-handed (slash2h: both hands on the hilt,
+-- the arms out to the right).
 local WHIRL_STEP = 0.2 -- seconds between two waves (Data/Skills/Warrior bladeWhirl interval)
+local WHIRL_ARMS: { [string]: { [string]: Pose } } = {
+	one = {
+		wind = { rShoulder = { 20, -40, 80 }, rElbow = { 30, 0, 0 }, lShoulder = { 60, -50, 0 }, lElbow = { 85, 0, 0 } },
+		spin = { rShoulder = { 6, 0, 88 }, rElbow = { 4, 0, 0 }, lShoulder = { 18, 0, -62 }, lElbow = { 30, 0, 0 } },
+		finish = { rShoulder = { 24, 0, 74 }, rElbow = { 12, 0, 0 }, lShoulder = { 30, 0, -48 }, lElbow = { 45, 0, 0 } },
+	},
+	two = {
+		wind = {
+			rShoulder = { 70, -80, 10 },
+			rElbow = { 30, 0, 0 },
+			lShoulder = { 75, -95, 10 },
+			lElbow = { 50, 0, 0 },
+		},
+		spin = { rShoulder = { 72, -72, 0 }, rElbow = { 8, 0, 0 }, lShoulder = { 76, -88, 0 }, lElbow = { 35, 0, 0 } },
+		finish = {
+			rShoulder = { 60, -60, 0 },
+			rElbow = { 14, 0, 0 },
+			lShoulder = { 64, -76, 0 },
+			lElbow = { 40, 0, 0 },
+		},
+	},
+}
 local function whirl(waves: number, legs: boolean, twoHands: boolean): { Key }
-	local function at(yaw: number): Pose
-		local pose: Pose = {
-			rShoulder = { 10, 0, 92 },
-			rElbow = { 5, 0, 0 },
+	local arms = WHIRL_ARMS[if twoHands then "two" else "one"]
+	local function at(yaw: number, phase: string): Pose
+		local wound, finish = phase == "wind", phase == "finish"
+		local pose = merge(arms[phase], {
 			rWrist = { 0, 0, 0 },
-			lShoulder = if twoHands then { 40, 60, 0 } else { 10, 0, -70 },
-			lElbow = if twoHands then { 70, 0, 0 } else { 20, 0, 0 },
-			waist = { -6, -25, 0 },
-			root = { 0, yaw, 0, if legs then -0.35 else 0 },
-		}
-		return if legs then merge(crouch(0.35), pose) else pose
+			waist = if wound then { -6, -32, 0 } elseif finish then { -12, -10, 0 } else { -10, -22, 0 },
+			root = { if wound then 2 else -6, yaw, 0, if legs then (if finish then -0.55 else -0.45) else 0 },
+		})
+		return if legs then merge(crouch(if finish then 0.6 else 0.5), pose) else pose
 	end
-	local keys = { k(0.1, at(-20), "out") }
+	local keys = { k(0.1, at(-35, "wind"), "out") }
 	for wave = 1, waves do
 		table.insert(
 			keys,
-			k(0.18 + (wave - 1) * WHIRL_STEP, at(90 + 360 * (wave - 1)), if wave == 1 then "in" else "linear")
+			k(0.18 + (wave - 1) * WHIRL_STEP, at(90 + 360 * (wave - 1), "spin"), if wave == 1 then "in" else "linear")
 		)
 	end
 	local last = 0.18 + (waves - 1) * WHIRL_STEP
-	table.insert(keys, k(last + 0.12, at(360 * waves - 20), "out"))
+	table.insert(keys, k(last + 0.12, at(360 * waves - 20, "finish"), "out"))
 	return keys
 end
 motions.bladeWhirl = {
@@ -368,45 +508,70 @@ motions.bladeWhirl = {
 	},
 }
 
--- Cleave: a wide two-handed horizontal sweep from left to right (the Berserker's two-handed weapon is the base). S114:
--- the blade crosses the middle of the cone exactly at the hit (0.27), runs on to the right and slows (0.36).
+-- Cleave: a wide two-handed sweep from left to right (the Berserker's two-handed weapon is the base): the weapon drawn
+-- far back past the left shoulder with the waist wound left and the weight on the left leg, then swept flat across with
+-- a step of the right foot; the blade crosses the middle of the cone exactly at the hit (0.27), runs on far to the right
+-- with the hips following and settles.
+local CLEAVE_LOAD: Pose = {
+	root = { 2, 18, 0, -0.32 },
+	rHip = { 10, 0, 8 },
+	lHip = { -12, 0, -8 },
+	rKnee = { 15 },
+	lKnee = { 42 },
+	rShoulder = { 92, 88, 0 },
+	rElbow = { 50, 0, 0 },
+	lShoulder = { 86, 80, 0 },
+	lElbow = { 60, 0, 0 },
+	waist = { 6, 46, 0 },
+}
 motions.cleave = {
 	keys = {
 		k(
-			0.2,
-			merge(STAND, {
-				rShoulder = { 85, 65, 0 },
-				rElbow = { 35, 0, 0 },
-				lShoulder = { 80, 55, 0 },
-				lElbow = { 45, 0, 0 },
-				waist = { 0, 38, 0 },
-				root = { 0, 10, 0, -0.2 },
+			0.12,
+			merge(CLEAVE_LOAD, {
+				root = { 0, 12, 0, -0.25 },
+				rShoulder = { 88, 70, 0 },
+				lShoulder = { 82, 64, 0 },
+				waist = { 4, 36, 0 },
 			}),
 			"out"
 		),
+		k(0.2, CLEAVE_LOAD, "inOut"),
 		k(
 			0.27,
-			merge(lunge(0.4), {
-				rShoulder = { 88, -8, 0 },
-				rElbow = { 8, 0, 0 },
-				lShoulder = { 84, 2, 0 },
-				lElbow = { 22, 0, 0 },
-				waist = { -2, 0, 0 },
-				root = { -2, 0, 0, -0.25 },
+			merge(lunge(0.6), {
+				root = { -8, 0, 0, -0.42 },
+				rShoulder = { 86, -4, 0 },
+				rElbow = { 6, 0, 0 },
+				lShoulder = { 82, 6, 0 },
+				lElbow = { 20, 0, 0 },
+				waist = { -6, 0, 0 },
 			}),
 			"in"
 		),
 		k(
 			0.36,
-			merge(lunge(0.6), {
-				rShoulder = { 82, -88, 0 },
-				rElbow = { 5, 0, 0 },
-				lShoulder = { 76, -70, 0 },
-				lElbow = { 20, 0, 0 },
-				waist = { -4, -44, 0 },
-				root = { -4, -12, 0, -0.3 },
+			merge(lunge(0.75), {
+				root = { -8, -18, 0, -0.5 },
+				rShoulder = { 78, -96, 0 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 72, -82, 0 },
+				lElbow = { 18, 0, 0 },
+				waist = { -8, -46, 0 },
 			}),
-			"out"
+			"snap"
+		),
+		k(
+			0.5,
+			merge(lunge(0.6), {
+				root = { -4, -12, 0, -0.38 },
+				rShoulder = { 58, -80, 10 },
+				rElbow = { 14, 0, 0 },
+				lShoulder = { 56, -70, 0 },
+				lElbow = { 26, 0, 0 },
+				waist = { -6, -36, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
@@ -414,59 +579,126 @@ motions.cleave = {
 	trail = { from = 0.18, to = 0.36 },
 }
 
--- Taunt: a breath in (S114: the upper body draws back for 0.1 s), then the arms thrown wide, chest out, a challenge
--- peaking at the hit (0.2).
+-- Taunt: a breath in (the shoulders drawn back, the knees soft), then the arms thrown wide with the chest out at the hit
+-- (0.2), a challenge; then both fists pounded on the chest twice with the body leaning in ("come on") while the red
+-- rings sweep in to the Warrior.
+local TAUNT_WIDE: Pose = merge(braced(0.25), {
+	root = { 6, 0, 0, -0.1 },
+	rShoulder = { 30, 0, 105 },
+	rElbow = { 15, 0, 0 },
+	lShoulder = { 30, 0, -105 },
+	lElbow = { 15, 0, 0 },
+	waist = { 20, 0, 0 },
+})
+local TAUNT_THUMP: Pose = merge(braced(0.35), {
+	root = { -4, 0, 0, -0.22 },
+	rShoulder = { 55, 40, 15 },
+	rElbow = { 120, 0, 0 },
+	lShoulder = { 55, -40, -15 },
+	lElbow = { 120, 0, 0 },
+	waist = { -10, 0, 0 },
+})
 motions.taunt = {
 	keys = {
 		k(
 			0.1,
-			merge(STAND, {
-				rShoulder = { 35, 0, 30 },
-				rElbow = { 50, 0, 0 },
-				lShoulder = { 35, 0, -30 },
-				lElbow = { 50, 0, 0 },
-				waist = { -6, 0, 0 },
-				root = { -3, 0, 0, -0.1 },
+			merge(crouch(0.25), {
+				root = { -4, 0, 0, -0.22 },
+				rShoulder = { 15, 0, 35 },
+				rElbow = { 75, 0, 0 },
+				lShoulder = { 15, 0, -35 },
+				lElbow = { 75, 0, 0 },
+				waist = { -10, 0, 0 },
 			}),
 			"out"
 		),
+		k(0.2, TAUNT_WIDE, "back"),
+		k(0.3, TAUNT_THUMP, "in"),
 		k(
-			0.2,
-			merge(STAND, {
-				rShoulder = { 20, 0, 100 },
-				rElbow = { 20, 0, 0 },
-				lShoulder = { 20, 0, -100 },
-				lElbow = { 20, 0, 0 },
-				waist = { 16, 0, 0 },
-				root = { 4, 0, 0, 0 },
+			0.38,
+			merge(TAUNT_WIDE, {
+				rShoulder = { 40, 0, 80 },
+				rElbow = { 45, 0, 0 },
+				lShoulder = { 40, 0, -80 },
+				lElbow = { 45, 0, 0 },
+				waist = { 12, 0, 0 },
 			}),
-			"in"
+			"out"
 		),
-		k(
-			0.55,
-			merge(STAND, {
-				rShoulder = { 30, 0, 95 },
-				lShoulder = { 30, 0, -95 },
-				waist = { 20, 0, 0 },
-			})
-		),
+		k(0.47, TAUNT_THUMP, "in"),
+		k(0.55, merge(TAUNT_THUMP, { waist = { 4, 0, 0 }, root = { 2, 0, 0, -0.18 } }), "snap"),
 	},
 	recover = 0.3,
 	hit = 0.2,
 	lock = true,
 }
 
--- Earthquake: crouch, a jump with the weapon over the head, a two-handed blow into the ground.
+-- Earthquake: a deep crouch with the arms swung down behind, a jump with the weapon raised behind the head and the back
+-- arched (lift 2.4), a hang at the top, then the fall into a two-handed blow into the ground on bent knees (hit and land
+-- 0.48), the body jolted by the impact.
 motions.earthquake = {
 	keys = {
 		k(
-			0.16,
-			merge(crouch(0.9), { rShoulder = { -30, 0, 10 }, lShoulder = { -30, 0, -10 }, waist = { -12, 0, 0 } }),
+			0.14,
+			merge(crouch(1.1), {
+				root = { -10, 0, 0, -1 },
+				rShoulder = { -45, 0, 15 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { -45, 0, -15 },
+				lElbow = { 20, 0, 0 },
+				waist = { -20, 0, 0 },
+			}),
 			"out"
 		),
-		k(0.36, merge(air(2.4), OVERHEAD, { waist = { 12, 0, 0 } }), "out"),
-		k(0.48, merge(crouch(1.1), SLAMMED, { waist = { -28, 0, 0 }, root = { -12, 0, 0, -1 } }), "in"),
-		k(0.62, merge(crouch(0.9), SLAMMED, { waist = { -24, 0, 0 }, root = { -10, 0, 0, -0.8 } })),
+		k(
+			0.3,
+			merge(air(2.4), {
+				root = { 10, 0, 0, 2.4 },
+				rShoulder = { 175, 0, 10 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 165, 0, 24 },
+				lElbow = { 75, 0, 0 },
+				waist = { 16, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.38,
+			merge(air(2.2), {
+				root = { 12, 0, 0, 2.2 },
+				rShoulder = { 178, 0, 10 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 170, 0, 24 },
+				lElbow = { 100, 0, 0 },
+				waist = { 22, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.48,
+			merge(crouch(1.2), {
+				root = { -14, 0, 0, -1.1 },
+				rShoulder = { 18, 0, -4 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 20, 0, 12 },
+				lElbow = { 8, 0, 0 },
+				waist = { -32, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.54,
+			merge(crouch(1), {
+				root = { -10, 0, 0, -0.88 },
+				rShoulder = { 28, 0, -4 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 30, 0, 12 },
+				lElbow = { 14, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"snap"
+		),
+		k(0.62, merge(crouch(0.9), SLAMMED, { waist = { -24, 0, 0 }, root = { -10, 0, 0, -0.8 } }), "inOut"),
 	},
 	recover = 0.35,
 	hit = 0.48,
@@ -475,173 +707,553 @@ motions.earthquake = {
 	trail = { from = 0.36, to = 0.5 },
 }
 
--- Bloodlust: hunched, fists clenched, then a roar with the arms out.
+-- Bloodlust: hunched over clenched fists, the rage building in a trembling crouch, then the body erupts upright at the
+-- hit (0.4) into a roaring flex: the upper arms out with the fists up, the chest thrown open, the feet set wide; held
+-- shaking while the aura flares.
+local FLEX: Pose = merge(braced(0.3), {
+	root = { 8, 0, 0, 0 },
+	rShoulder = { 88, -80, 0 },
+	rElbow = { 110, 0, 0 },
+	lShoulder = { 88, 80, 0 },
+	lElbow = { 110, 0, 0 },
+	waist = { 24, 0, 0 },
+})
 motions.bloodlust = {
 	keys = {
-		k(0.16, HUNCH, "out"),
+		k(0.14, HUNCH, "out"),
 		k(
-			0.4,
-			merge(STAND, {
-				waist = { 26, 0, 0 },
-				root = { 8, 0, 0, 0.2 },
-				rShoulder = { 30, 0, 75 },
-				rElbow = { 40, 0, 0 },
-				lShoulder = { 30, 0, -75 },
-				lElbow = { 40, 0, 0 },
+			0.27,
+			merge(HUNCH, crouch(0.55), {
+				root = { -6, 0, 0, -0.5 },
+				rShoulder = { 48, 0, 14 },
+				rElbow = { 125, 0, 0 },
+				lShoulder = { 48, 0, -14 },
+				lElbow = { 125, 0, 0 },
+				waist = { -30, 3, 0 },
 			}),
-			"out"
+			"inOut"
 		),
-		k(0.7, merge(STAND, { waist = { 22, 0, 0 }, rShoulder = { 25, 0, 70 }, lShoulder = { 25, 0, -70 } })),
+		k(
+			0.34,
+			merge(HUNCH, crouch(0.55), {
+				root = { -5, 0, 0, -0.5 },
+				rShoulder = { 46, 0, 12 },
+				rElbow = { 125, 0, 0 },
+				lShoulder = { 46, 0, -12 },
+				lElbow = { 125, 0, 0 },
+				waist = { -28, -3, 0 },
+			}),
+			"linear"
+		),
+		k(0.4, FLEX, "back"),
+		k(
+			0.55,
+			merge(FLEX, {
+				root = { 10, 0, 0, 0.05 },
+				rElbow = { 120, 0, 0 },
+				lElbow = { 120, 0, 0 },
+				waist = { 28, 2, 0 },
+			}),
+			"inOut"
+		),
+		k(0.7, merge(FLEX, { rShoulder = { 80, -75, 0 }, lShoulder = { 80, 75, 0 }, waist = { 22, -2, 0 } }), "inOut"),
 	},
 	recover = 0.3,
 	hit = 0.4,
 	lock = true,
 }
 
--- Crushing Blow: both hands over the head, a hop forward and a crushing smash.
+-- Crushing Blow: the weapon heaved up behind the head on bent knees, a hop forward with the back arched like a bow,
+-- then the smash: both feet land in a deep squat as the weapon crashes down at the hit (0.4), jolting the body.
 motions.crushingBlow = {
 	keys = {
-		k(0.28, merge(air(0.6, 0.4), OVERHEAD, { waist = { 15, 0, 0 }, root = { 8, 0, 0, 0.6 } }), "out"),
-		k(0.4, merge(lunge(1.1), SLAMMED, { waist = { -30, 0, 0 }, root = { -15, 0, 0, -0.6 } }), "in"),
-		k(0.55, merge(lunge(1), SLAMMED, { waist = { -26, 0, 0 } })),
+		k(
+			0.12,
+			merge(crouch(0.6), {
+				root = { -4, 0, 0, -0.55 },
+				rShoulder = { 150, 0, 20 },
+				rElbow = { 90, 0, 0 },
+				lShoulder = { 140, 0, 30 },
+				lElbow = { 90, 0, 0 },
+				waist = { 4, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.28,
+			merge(air(0.8, 0.5), {
+				root = { 10, 0, 0, 0.8 },
+				rShoulder = { 178, 0, 12 },
+				rElbow = { 110, 0, 0 },
+				lShoulder = { 170, 0, 26 },
+				lElbow = { 110, 0, 0 },
+				waist = { 22, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.4,
+			merge(crouch(1.1), {
+				root = { -16, 0, 0, -1 },
+				rShoulder = { 26, 0, -6 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 28, 0, 14 },
+				lElbow = { 8, 0, 0 },
+				waist = { -34, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.47,
+			merge(crouch(1), {
+				root = { -12, 0, 0, -0.9 },
+				rShoulder = { 40, 0, -6 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 42, 0, 14 },
+				lElbow = { 16, 0, 0 },
+				waist = { -28, 0, 0 },
+			}),
+			"snap"
+		),
+		k(0.6, merge(crouch(0.8), SLAMMED, { root = { -8, 0, 0, -0.72 }, waist = { -22, 0, 0 } }), "inOut"),
 	},
 	recover = 0.35,
 	hit = 0.4,
 	trail = { from = 0.28, to = 0.42 },
 }
 
--- Last Bastion: a low guard, shield arm forward, the weapon held back.
+-- Last Bastion: the shield heaved up high on rising legs, then slammed down into a deep, wide, braced guard at the hit
+-- (0.18) as the dome flares: the shield forward, the weapon drawn back; the stance settles and holds.
+local BASTION: Pose = merge(braced(1), {
+	root = { -6, 8, 0, -0.62 },
+	lShoulder = { 90, 12, -22 },
+	lElbow = { 70, 0, 0 },
+	rShoulder = { 18, 0, 38 },
+	rElbow = { 80, 0, 0 },
+	waist = { -14, 12, 0 },
+})
 motions.lastBastion = {
 	keys = {
 		k(
-			0.07,
+			0.08,
 			merge(STAND, {
-				lShoulder = { 60, 10, -10 },
-				lElbow = { 60, 0, 0 },
-				rShoulder = { 40, 0, 20 },
-				rElbow = { 50, 0, 0 },
-				waist = { 6, 0, 0 },
-				root = { 4, 0, 0, 0.15 },
-			}),
-			"out"
-		), -- walka-wk: a rise before dropping into the guard
-		k(
-			0.18,
-			merge(crouch(0.45), {
-				lShoulder = { 85, 10, -20 },
-				lElbow = { 70, 0, 0 },
-				rShoulder = { 20, 0, 30 },
-				rElbow = { 65, 0, 0 },
-				waist = { -8, 10, 0 },
+				root = { 5, 0, 0, 0.15 },
+				lShoulder = { 125, 10, -20 },
+				lElbow = { 45, 0, 0 },
+				rShoulder = { 50, 0, 30 },
+				rElbow = { 70, 0, 0 },
+				waist = { 10, 0, 0 },
 			}),
 			"out"
 		),
-		k(0.8, GUARD),
+		k(0.18, BASTION, "in"),
+		k(0.26, merge(BASTION, { root = { -8, 8, 0, -0.7 }, waist = { -16, 12, 0 } }), "snap"),
+		k(0.5, merge(BASTION, { root = { -5, 8, 0, -0.6 }, waist = { -12, 12, 0 } }), "inOut"),
+		k(0.8, merge(GUARD, { waist = { -10, 10, 0 } }), "inOut"),
 	},
 	recover = 0.3,
 	hit = 0.18,
 }
 
--- S74 (ROZWOJ 14.2): the six path skills, from the poses above.
--- Intercept: the Charge sprint to the ally (the server moves the body at the hit), ending in the guard.
+-- S74 (ROZWOJ 14.2): the six path skills.
+-- Intercept: a quick crouch behind the shield, then a leaping dive to the ally (airborne with the shield forward at the
+-- hit, 0.15, when the server moves the body), a heavy landing on bent knees and the guard taken over the ally.
 motions.intercept = {
-	keys = { k(0.12, CHARGE_RUN, "out"), k(0.26, GUARD, "in"), k(0.7, GUARD) },
+	keys = {
+		k(
+			0.07,
+			merge(crouch(0.55), {
+				root = { -12, 0, 0, -0.5 },
+				lShoulder = { 60, 20, -20 },
+				lElbow = { 95, 0, 0 },
+				rShoulder = { 10, 0, 30 },
+				rElbow = { 60, 0, 0 },
+				waist = { -12, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.15,
+			merge(air(1, 0.8), {
+				root = { -18, 0, 0, 1 },
+				lShoulder = { 96, 10, -14 },
+				lElbow = { 35, 0, 0 },
+				rShoulder = { -25, 0, 30 },
+				rElbow = { 40, 0, 0 },
+				waist = { -8, 0, 0 },
+			}),
+			"out"
+		),
+		k(0.27, merge(GUARD, crouch(0.9), { root = { -8, 6, 0, -0.8 }, waist = { -14, 10, 0 } }), "in"),
+		k(0.36, merge(GUARD, { root = { -4, 4, 0, -0.5 } }), "back"),
+		k(0.7, GUARD, "inOut"),
+	},
 	recover = 0.3,
 	hit = 0.15,
 }
 
--- Shield Wall: the guard, the shield raised, then its edge driven into the ground in a crouch.
-local WALL_DOWN: Pose = merge(crouch(0.6), {
-	lShoulder = { 35, 10, -14 },
-	lElbow = { 10, 0, 0 },
-	rShoulder = { 25, 0, 30 },
-	rElbow = { 65, 0, 0 },
-	waist = { -26, 10, 0 },
-	root = { -10, 0, 0, -0.6 },
+-- Shield Wall: the guard, the shield heaved high on rising legs, then its edge driven down into the ground in front in
+-- a deep, wide crouch at the hit (0.46), the body leaning into it as the wall of light rises; held braced.
+local WALL_DOWN: Pose = merge(braced(1.2), {
+	root = { -12, 6, 0, -0.82 },
+	lShoulder = { 38, 10, -12 },
+	lElbow = { 8, 0, 0 },
+	rShoulder = { 28, 0, 36 },
+	rElbow = { 72, 0, 0 },
+	waist = { -30, 10, 0 },
 })
 motions.shieldWall = {
 	keys = {
-		k(0.18, GUARD, "out"),
+		k(0.16, GUARD, "out"),
 		k(
 			0.34,
-			merge(crouch(0.6), {
-				lShoulder = { 125, 10, -18 },
-				lElbow = { 35, 0, 0 },
-				rShoulder = { 30, 0, 30 },
-				rElbow = { 65, 0, 0 },
-				waist = { 8, 10, 0 },
+			merge(crouch(0.3), {
+				root = { 6, 0, 0, -0.15 },
+				lShoulder = { 140, 10, -18 },
+				lElbow = { 40, 0, 0 },
+				rShoulder = { 35, 0, 30 },
+				rElbow = { 70, 0, 0 },
+				waist = { 12, 10, 0 },
 			}),
 			"out"
 		),
 		k(0.46, WALL_DOWN, "in"),
-		k(0.9, WALL_DOWN),
+		k(0.54, merge(WALL_DOWN, { root = { -14, 6, 0, -0.9 }, waist = { -33, 10, 0 } }), "snap"),
+		k(0.9, merge(WALL_DOWN, { root = { -10, 6, 0, -0.78 }, waist = { -26, 10, 0 } }), "inOut"),
 	},
 	recover = 0.35,
 	hit = 0.46,
 	lock = true,
 }
 
--- Rend: a two-handed swing over the head, a lunge and a diagonal cut down.
+-- Rend: the weapon heaved over the right shoulder in both hands (the waist wound away, the weight back), a diagonal cut
+-- down to the left with a lunge at the hit (0.32), then torn back up across to the right (the second streak of the
+-- cross) with the body twisting after it.
+local REND_LOAD: Pose = merge(loadBack(1), {
+	root = { 5, -12, 0, -0.35 },
+	rShoulder = { 170, -5, 30 },
+	rElbow = { 100, 0, 0 },
+	lShoulder = { 158, 0, 42 },
+	lElbow = { 95, 0, 0 },
+	waist = { 14, -34, 0 },
+})
 motions.rend = {
 	keys = {
-		k(0.2, merge(STAND, OVERHEAD, { waist = { 14, -10, 0 } }), "out"),
-		k(0.32, merge(lunge(1), SLAMMED, { waist = { -24, 20, 0 }, root = { -10, 0, 0, -0.5 } }), "in"),
-		k(0.46, merge(lunge(1), SLAMMED, { waist = { -20, 16, 0 } })),
+		k(
+			0.12,
+			merge(REND_LOAD, {
+				root = { 3, -8, 0, -0.25 },
+				rShoulder = { 150, -5, 32 },
+				rElbow = { 80, 0, 0 },
+				lShoulder = { 140, 0, 42 },
+				lElbow = { 80, 0, 0 },
+				waist = { 10, -26, 0 },
+			}),
+			"out"
+		),
+		k(0.24, REND_LOAD, "inOut"),
+		k(
+			0.32,
+			merge(lunge(1), {
+				root = { -12, 10, 0, -0.55 },
+				rShoulder = { 72, 20, -20 },
+				rElbow = { 8, 0, 0 },
+				lShoulder = { 64, 10, 2 },
+				lElbow = { 20, 0, 0 },
+				waist = { -20, 22, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.37,
+			merge(lunge(1.1), {
+				root = { -14, 14, 0, -0.6 },
+				rShoulder = { 36, 28, -34 },
+				rElbow = { 6, 0, 0 },
+				lShoulder = { 32, 18, -6 },
+				lElbow = { 18, 0, 0 },
+				waist = { -24, 28, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.46,
+			merge(lunge(0.9), {
+				root = { -8, -8, 0, -0.5 },
+				rShoulder = { 100, -62, 20 },
+				rElbow = { 18, 0, 0 },
+				lShoulder = { 94, -72, 24 },
+				lElbow = { 34, 0, 0 },
+				waist = { -10, -28, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.58,
+			merge(lunge(0.7), {
+				root = { -5, -4, 0, -0.4 },
+				rShoulder = { 72, -46, 20 },
+				rElbow = { 22, 0, 0 },
+				lShoulder = { 68, -56, 20 },
+				lElbow = { 36, 0, 0 },
+				waist = { -8, -18, 0 },
+			}),
+			"out"
+		),
 	},
 	recover = 0.3,
 	hit = 0.32,
-	trail = { from = 0.18, to = 0.36 },
+	trail = { from = 0.18, to = 0.47 },
 }
 
--- Carnage: the Bloodlust hunch, then a roar with the weapon raised over the head in a wide stance (S114: unlike
--- Bloodlust the weapon goes up and the feet apart; the roar peaks at the hit, 0.4).
-local WIDE: Pose = { rHip = { 0, 0, 16 }, lHip = { 0, 0, -16 } }
+-- Carnage: the vortex drawn in: hunched over the weapon held across the body and sinking lower, then the dark pulse at
+-- the hit (0.4): the weapon thrust up over the head in both hands, the feet wide, the back arched, roaring at the sky.
+local CARNAGE_UP: Pose = merge(braced(0.35), {
+	root = { 10, 0, 0, -0.05 },
+	rShoulder = { 166, 0, 24 },
+	rElbow = { 14, 0, 0 },
+	lShoulder = { 166, 0, -24 },
+	lElbow = { 14, 0, 0 },
+	waist = { 26, 0, 0 },
+})
 motions.carnage = {
 	keys = {
-		k(0.16, HUNCH, "out"),
-		k(0.4, merge(STAND, OVERHEAD, WIDE, { waist = { 24, 0, 0 }, root = { 8, 0, 0, 0.1 } }), "out"),
-		k(0.75, merge(STAND, OVERHEAD, WIDE, { waist = { 20, 0, 0 }, root = { 0, 0, 0, -0.1 } })),
+		k(
+			0.14,
+			merge(HUNCH, {
+				rShoulder = { 35, 35, 0 },
+				rElbow = { 90, 0, 0 },
+				lShoulder = { 35, -35, 0 },
+				lElbow = { 90, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.3,
+			merge(crouch(0.65), {
+				root = { -8, 0, 0, -0.6 },
+				rShoulder = { 30, 38, 0 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 30, -38, 0 },
+				lElbow = { 100, 0, 0 },
+				waist = { -32, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(0.4, CARNAGE_UP, "back"),
+		k(
+			0.58,
+			merge(CARNAGE_UP, {
+				root = { 12, 0, 0, 0 },
+				rShoulder = { 174, 0, 20 },
+				lShoulder = { 174, 0, -20 },
+				waist = { 30, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.75,
+			merge(CARNAGE_UP, {
+				root = { 6, 0, 0, -0.1 },
+				rElbow = { 24, 0, 0 },
+				lElbow = { 24, 0, 0 },
+				waist = { 22, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.4,
 	lock = true,
 }
 
--- War Banner: the haft raised, a kneel and the banner planted (Earthquake without the jump).
+-- War Banner: the banner hoisted high in both hands with the body stretched up on the toes, then driven down into the
+-- ground in front as the Warrior drops to one knee at the hit (0.4); held kneeling, looking up at it.
 motions.warBanner = {
 	keys = {
-		k(0.18, merge(STAND, OVERHEAD, { waist = { 10, 0, 0 } }), "out"),
-		k(0.4, merge(crouch(0.5), SLAMMED, { waist = { -24, 0, 0 }, root = { -8, 0, 0, -0.45 } }), "in"),
-		k(0.7, merge(crouch(0.5), SLAMMED, { waist = { -18, 0, 0 } })),
+		k(
+			0.16,
+			merge(STAND, {
+				root = { 6, 0, 0, 0.2 },
+				rShoulder = { 172, 0, 10 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { 150, 0, 22 },
+				lElbow = { 40, 0, 0 },
+				waist = { 14, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.3,
+			merge(STAND, {
+				root = { 8, 0, 0, 0.28 },
+				rShoulder = { 176, 0, 8 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 160, 0, 20 },
+				lElbow = { 30, 0, 0 },
+				waist = { 18, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.4,
+			merge(KNEEL, {
+				root = { -8, 0, 0, -1.3 },
+				rShoulder = { 62, 10, 6 },
+				rElbow = { 22, 0, 0 },
+				lShoulder = { 70, -10, 28 },
+				lElbow = { 34, 0, 0 },
+				waist = { -22, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.48,
+			merge(KNEEL, {
+				root = { -10, 0, 0, -1.38 },
+				rShoulder = { 58, 10, 6 },
+				rElbow = { 18, 0, 0 },
+				lShoulder = { 66, -10, 28 },
+				lElbow = { 30, 0, 0 },
+				waist = { -26, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.7,
+			merge(KNEEL, {
+				root = { -4, 0, 0, -1.28 },
+				rShoulder = { 75, 10, 6 },
+				rElbow = { 30, 0, 0 },
+				lShoulder = { 80, -10, 26 },
+				lElbow = { 40, 0, 0 },
+				waist = { -8, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.4,
 	lock = true,
 }
 
--- Order to Advance: the Battle Cry roar, then a two-handed blow into the ground.
+-- Order to Advance: the war cry with the weapon raised (the call), the weapon drawn back over the shoulder with the
+-- weight on the back leg, then levelled straight at the enemy in a long lunge at the hit (0.54) with the off arm swept
+-- back ("forward!"), held pointing while the surge runs out.
 motions.advanceOrder = {
 	keys = {
-		k(0.22, ROAR, "out"),
-		k(0.4, merge(STAND, OVERHEAD, { waist = { 14, 0, 0 }, root = { 4, 0, 0, 0.1 } }), "inOut"),
-		k(0.54, merge(crouch(0.8), SLAMMED, { waist = { -26, 0, 0 }, root = { -10, 0, 0, -0.7 } }), "in"),
-		k(0.8, merge(crouch(0.7), SLAMMED, { waist = { -20, 0, 0 } })),
+		k(0.2, ROAR, "out"),
+		k(
+			0.38,
+			merge(loadBack(1), {
+				root = { 4, -10, 0, -0.32 },
+				rShoulder = { 150, -20, 42 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 88, 12, -10 },
+				lElbow = { 12, 0, 0 },
+				waist = { 8, -26, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.54,
+			merge(lunge(1.05), {
+				root = { -12, 8, 0, -0.55 },
+				rShoulder = { 94, 0, 2 },
+				rElbow = { 2, 0, 0 },
+				rWrist = { -15, 0, 0 },
+				lShoulder = { 12, 0, -55 },
+				lElbow = { 22, 0, 0 },
+				waist = { -12, 16, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.62,
+			merge(lunge(1.1), {
+				root = { -14, 10, 0, -0.6 },
+				rShoulder = { 98, 0, 2 },
+				rElbow = { 0, 0, 0 },
+				rWrist = { -18, 0, 0 },
+				lShoulder = { 6, 0, -62 },
+				lElbow = { 18, 0, 0 },
+				waist = { -14, 18, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.8,
+			merge(lunge(0.9), {
+				root = { -8, 6, 0, -0.45 },
+				rShoulder = { 92, 0, 4 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { -12, 0, 0 },
+				lShoulder = { 14, 0, -50 },
+				lElbow = { 26, 0, 0 },
+				waist = { -8, 12, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.54,
 	lock = true,
 }
 
--- Titan's Wrath: three leaping blows, each landing with a wave (the server's waves 0.45 s apart).
+-- Titan's Wrath: three leaping blows, each landing with a wave (the server's waves 0.45 s apart): a crouch with the arms
+-- swung back, a leap with the weapon raised behind the head and the back arched, a slam on bent knees turned to a new
+-- side, the body jolted by every landing.
 local function leap(base: number, yaw: number): { Key }
 	return {
 		k(
 			base + 0.07,
-			merge(crouch(0.8), { rShoulder = { -20, 0, 10 }, lShoulder = { -20, 0, -10 }, root = { 0, yaw, 0, -0.7 } }),
+			merge(crouch(0.9), {
+				root = { -8, yaw, 0, -0.8 },
+				rShoulder = { -40, 0, 14 },
+				rElbow = { 20, 0, 0 },
+				lShoulder = { -40, 0, -14 },
+				lElbow = { 20, 0, 0 },
+				waist = { -18, 0, 0 },
+			}),
 			"out"
 		),
-		k(base + 0.2, merge(air(1.8), OVERHEAD, { waist = { 10, 0, 0 }, root = { 0, yaw, 0, 1.8 } }), "out"),
-		k(base + 0.3, merge(crouch(1), SLAMMED, { waist = { -26, 0, 0 }, root = { -10, yaw, 0, -0.9 } }), "in"),
+		k(
+			base + 0.2,
+			merge(air(2), {
+				root = { 10, yaw, 0, 2 },
+				rShoulder = { 176, 0, 10 },
+				rElbow = { 95, 0, 0 },
+				lShoulder = { 168, 0, 24 },
+				lElbow = { 95, 0, 0 },
+				waist = { 20, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			base + 0.3,
+			merge(crouch(1.05), {
+				root = { -12, yaw, 0, -0.95 },
+				rShoulder = { 22, 0, -6 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 24, 0, 14 },
+				lElbow = { 8, 0, 0 },
+				waist = { -30, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			base + 0.36,
+			merge(crouch(0.95), {
+				root = { -9, yaw, 0, -0.82 },
+				rShoulder = { 34, 0, -6 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 36, 0, 14 },
+				lElbow = { 14, 0, 0 },
+				waist = { -24, 0, 0 },
+			}),
+			"snap"
+		),
 	}
 end
 -- S114: 4 waves (10B) leap a fourth time straight ahead, landing at 1.65 (hit + 3 x interval).
@@ -653,7 +1265,10 @@ local function leaps(yaws: { number }): { Key }
 		end
 	end
 	local last = (#yaws - 1) * 0.45 + 0.3
-	table.insert(keys, k(last + 0.25, merge(crouch(0.8), SLAMMED, { waist = { -20, 0, 0 } })))
+	table.insert(
+		keys,
+		k(last + 0.25, merge(crouch(0.8), SLAMMED, { root = { -6, 0, 0, -0.72 }, waist = { -20, 0, 0 } }), "inOut")
+	)
 	return keys
 end
 motions.titansWrath = {
@@ -666,126 +1281,447 @@ motions.titansWrath = {
 	variants = { variant({ hits = 4, keys = leaps({ 0, 35, -35, 0 }), trail = { from = 0.2, to = 1.65 } }) },
 }
 
--- S143 (DESIGN-18 §6.2): the Warrior pools' new skills from the poses above (the same rule as S140-S142); the look
--- apart is their SkillVfx. A full motion pass comes with W03-W07.
--- Shield Sweep: from the guard the shield arm sweeps from right to left across the cone; the shield's face crosses the
--- middle at the hit (0.24).
+-- S143 (DESIGN-18 §6.2): the Warrior pools' new skills, each with a motion of its own.
+-- Shield Sweep: the shield drawn across the body to the right with the waist wound and the weight on the right leg,
+-- then swept out flat to the left with a step of the left foot: the shield's face crosses the middle of the cone at the
+-- hit (0.24) and runs on far to the left (the arc of light runs from right to left).
 motions.shieldSweep = {
 	keys = {
-		k(0.14, merge(GUARD, { lShoulder = { 82, 70, -14 }, lElbow = { 40, 0, 0 }, waist = { -6, 32, 0 } }), "out"),
+		k(0.14, {
+			root = { 0, -14, 0, -0.4 },
+			rHip = { 16, 0, 8 },
+			lHip = { 6, 0, -8 },
+			rKnee = { 45 },
+			lKnee = { 22 },
+			lShoulder = { 82, -58, 10 },
+			lElbow = { 62, 0, 0 },
+			rShoulder = { 18, 0, 36 },
+			rElbow = { 75, 0, 0 },
+			waist = { -6, -36, 0 },
+		}, "out"),
 		k(
 			0.24,
-			merge(lunge(0.5), {
-				lShoulder = { 88, 0, -10 },
+			merge(lungeLeft(0.65), {
+				root = { -8, 0, 0, -0.42 },
+				lShoulder = { 90, 0, -10 },
 				lElbow = { 18, 0, 0 },
-				rShoulder = { 22, 0, 30 },
-				rElbow = { 65, 0, 0 },
-				waist = { -4, 0, 0 },
+				rShoulder = { 16, 0, 34 },
+				rElbow = { 72, 0, 0 },
+				waist = { -6, 0, 0 },
 			}),
 			"in"
 		),
 		k(
-			0.36,
-			merge(lunge(0.6), {
-				lShoulder = { 80, -70, -10 },
-				lElbow = { 14, 0, 0 },
-				rShoulder = { 22, 0, 30 },
-				rElbow = { 65, 0, 0 },
-				waist = { -6, -34, 0 },
+			0.33,
+			merge(lungeLeft(0.75), {
+				root = { -8, 16, 0, -0.48 },
+				lShoulder = { 84, 72, -16 },
+				lElbow = { 12, 0, 0 },
+				rShoulder = { 24, 25, 25 },
+				rElbow = { 80, 0, 0 },
+				waist = { -6, 40, 0 },
 			}),
-			"out"
+			"snap"
+		),
+		k(
+			0.46,
+			merge(lungeLeft(0.6), {
+				root = { -4, 10, 0, -0.38 },
+				lShoulder = { 80, 54, -20 },
+				lElbow = { 30, 0, 0 },
+				rShoulder = { 20, 10, 30 },
+				rElbow = { 75, 0, 0 },
+				waist = { -4, 28, 0 },
+			}),
+			"inOut"
 		),
 	},
 	recover = 0.3,
 	hit = 0.24,
 }
--- Shield Bash: the guard, then the shield driven straight into the target's face with a short lunge (hit 0.22).
-local BASH_OUT: Pose = merge(lunge(0.8), {
-	lShoulder = { 96, 0, -4 },
-	lElbow = { 4, 0, 0 },
-	rShoulder = { 20, 0, 30 },
-	rElbow = { 65, 0, 0 },
-	waist = { -12, -16, 0 },
-	root = { -6, -12, 0, -0.2 },
+-- Shield Bash: the shield pulled in to the chest with the left shoulder wound back and the weight on the back leg, then
+-- driven straight into the target's face from the legs: a long step of the left foot, the hips and shoulders turning in
+-- behind the shield at the hit (0.22), a jolt back from the impact and the guard again.
+local BASH_OUT: Pose = merge(lungeLeft(1), {
+	root = { -14, -12, 0, -0.55 },
+	lShoulder = { 98, 0, -6 },
+	lElbow = { 6, 0, 0 },
+	rShoulder = { -15, 0, 30 },
+	rElbow = { 55, 0, 0 },
+	waist = { -14, -20, 0 },
 })
 motions.shieldBash = {
-	keys = { k(0.12, GUARD, "out"), k(0.22, BASH_OUT, "in"), k(0.42, merge(GUARD, { waist = { -8, 0, 0 } })) },
+	keys = {
+		k(
+			0.12,
+			merge(crouch(0.5), {
+				root = { -2, 12, 0, -0.45 },
+				rKnee = { 50 },
+				lShoulder = { 58, 30, -25 },
+				lElbow = { 100, 0, 0 },
+				rShoulder = { 22, 0, 35 },
+				rElbow = { 70, 0, 0 },
+				waist = { -6, 24, 0 },
+			}),
+			"out"
+		),
+		k(0.22, BASH_OUT, "in"),
+		k(
+			0.3,
+			merge(BASH_OUT, {
+				root = { -8, -8, 0, -0.48 },
+				lShoulder = { 90, 4, -8 },
+				lElbow = { 22, 0, 0 },
+				waist = { -10, -14, 0 },
+			}),
+			"back"
+		),
+		k(0.46, merge(GUARD, { waist = { -8, 4, 0 } }), "inOut"),
+	},
 	recover = 0.3,
 	hit = 0.22,
 }
--- Vindicate: Mighty Strike's diagonal cut with the shield held up in the guard (the left arm stays on the shield).
-local SHIELD_UP: Pose = { lShoulder = { 85, 10, -20 }, lElbow = { 70, 0, 0 } }
+-- Vindicate: the sword raised straight at the sky over the braced shield with the body rising on the toes, then a steep
+-- chop down through the target as the light falls (the blade crosses the shoulder line at the hit, 0.3) with a lunge;
+-- the shield stays up in the guard all along.
+local SHIELD_UP: Pose = { lShoulder = { 85, 12, -20 }, lElbow = { 72, 0, 0 } }
 motions.vindicate = {
 	keys = {
-		k(0.22, merge(MIGHTY_WINDUP, SHIELD_UP), "out"),
-		k(0.3, merge(MIGHTY_CUT, SHIELD_UP), "in"),
-		k(0.4, merge(MIGHTY_LOW, SHIELD_UP), "out"),
-		k(0.46, merge(MIGHTY_BOUNCE, SHIELD_UP)),
+		k(
+			0.14,
+			merge(STAND, SHIELD_UP, {
+				root = { 5, -4, 0, 0.08 },
+				rShoulder = { 160, 0, 16 },
+				rElbow = { 40, 0, 0 },
+				rWrist = { -10, 0, 0 },
+				waist = { 10, -8, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.23,
+			merge(STAND, SHIELD_UP, {
+				root = { 8, -6, 0, 0.18 },
+				rShoulder = { 178, 0, 10 },
+				rElbow = { 25, 0, 0 },
+				rWrist = { -25, 0, 0 },
+				waist = { 14, -12, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.3,
+			merge(lunge(0.9), SHIELD_UP, {
+				root = { -12, 6, 0, -0.55 },
+				rShoulder = { 88, 0, -6 },
+				rElbow = { 6, 0, 0 },
+				rWrist = { 14, 0, 0 },
+				waist = { -18, 8, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.38,
+			merge(lunge(1), SHIELD_UP, {
+				root = { -15, 8, 0, -0.62 },
+				rShoulder = { 30, 0, -20 },
+				rElbow = { 4, 0, 0 },
+				rWrist = { 24, 0, 0 },
+				waist = { -24, 10, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.5,
+			merge(lunge(0.85), SHIELD_UP, {
+				root = { -8, 4, 0, -0.45 },
+				rShoulder = { 42, 0, -14 },
+				rElbow = { 12, 0, 0 },
+				rWrist = { 10, 0, 0 },
+				waist = { -14, 6, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.3,
 	trail = { from = 0.2, to = 0.4 },
 }
--- Brutal Strike: Mighty Strike's two-handed variant (both hands on the hilt, a longer wind-up).
+-- Brutal Strike: the two-handed weapon heaved up over the LEFT shoulder with the waist wound far to the left and the
+-- weight on the right leg, then a crushing diagonal down to the right through the target with a long step of the left
+-- foot (the hit, 0.3), the weapon driven on low past the right hip.
+local BRUTAL_LOAD: Pose = {
+	root = { 4, 16, 0, -0.35 },
+	rHip = { -14, 0, 6 },
+	lHip = { 10, 0, -6 },
+	rKnee = { 45 },
+	lKnee = { 18 },
+	rShoulder = { 160, 25, -34 },
+	rElbow = { 95, 0, 0 },
+	lShoulder = { 156, 0, -46 },
+	lElbow = { 85, 0, 0 },
+	waist = { 10, 36, 0 },
+}
 motions.brutalStrike = {
 	keys = {
-		k(0.25, twoHanded(MIGHTY_WINDUP, { 158, 0, 34 }, 70), "out"),
-		k(0.3, twoHanded(MIGHTY_CUT, { 88, 0, 14 }, 30), "in"),
-		k(0.4, twoHanded(MIGHTY_LOW, { 26, 0, -14 }, 12), "out"),
-		k(0.46, twoHanded(MIGHTY_BOUNCE, { 32, 0, -8 }, 14)),
+		k(
+			0.12,
+			merge(BRUTAL_LOAD, {
+				root = { 2, 10, 0, -0.25 },
+				rShoulder = { 140, 20, -30 },
+				rElbow = { 80, 0, 0 },
+				lShoulder = { 140, 0, -40 },
+				lElbow = { 75, 0, 0 },
+				waist = { 8, 26, 0 },
+			}),
+			"out"
+		),
+		k(0.25, BRUTAL_LOAD, "inOut"),
+		k(
+			0.3,
+			merge(lungeLeft(1), {
+				root = { -14, -10, 0, -0.6 },
+				rShoulder = { 94, -12, 10 },
+				rElbow = { 8, 0, 0 },
+				lShoulder = { 88, -28, 20 },
+				lElbow = { 20, 0, 0 },
+				waist = { -16, -22, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.38,
+			merge(lungeLeft(1.1), {
+				root = { -16, -16, 0, -0.68 },
+				rShoulder = { 30, -20, 36 },
+				rElbow = { 6, 0, 0 },
+				lShoulder = { 38, -40, 36 },
+				lElbow = { 18, 0, 0 },
+				waist = { -22, -34, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.5,
+			merge(lungeLeft(0.95), {
+				root = { -10, -10, 0, -0.5 },
+				rShoulder = { 38, -12, 28 },
+				rElbow = { 12, 0, 0 },
+				lShoulder = { 44, -30, 28 },
+				lElbow = { 22, 0, 0 },
+				waist = { -16, -26, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.3,
 	trail = { from = 0.24, to = 0.4 },
 }
--- Sunder: the weapon over the head turned to the right, a heavy slanting blow down across the target's armour (0.32).
+-- Sunder: the weapon heaved over the head in both hands, turned to the right and rising on the toes, then a heavy
+-- slanting blow down across the target into the ground in front (the hit, 0.32) in a deep lunge that cracks the earth;
+-- the weapon jolts on the stone and is wrenched free.
 motions.sunder = {
 	keys = {
-		k(0.2, merge(STAND, OVERHEAD, { waist = { 10, 26, 0 } }), "out"),
-		k(0.32, merge(lunge(0.9), SLAMMED, { waist = { -20, -26, 0 }, root = { -8, -20, 0, -0.4 } }), "in"),
-		k(0.46, merge(lunge(0.9), SLAMMED, { waist = { -16, -20, 0 } })),
+		k(
+			0.14,
+			merge(loadBack(0.6), {
+				root = { 4, -10, 0, -0.15 },
+				rShoulder = { 160, -10, 26 },
+				rElbow = { 70, 0, 0 },
+				lShoulder = { 150, -10, 36 },
+				lElbow = { 75, 0, 0 },
+				waist = { 12, -24, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.24,
+			merge(STAND, {
+				root = { 7, -14, 0, 0.12 },
+				rShoulder = { 176, -10, 22 },
+				rElbow = { 100, 0, 0 },
+				lShoulder = { 168, -10, 32 },
+				lElbow = { 100, 0, 0 },
+				waist = { 18, -30, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.32,
+			merge(lunge(1.25), {
+				root = { -18, 14, 0, -0.75 },
+				rShoulder = { 34, 10, -14 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 38, 0, 10 },
+				lElbow = { 10, 0, 0 },
+				waist = { -30, 20, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.38,
+			merge(lunge(1.3), {
+				root = { -20, 16, 0, -0.82 },
+				rShoulder = { 26, 10, -12 },
+				rElbow = { 2, 0, 0 },
+				lShoulder = { 30, 0, 10 },
+				lElbow = { 8, 0, 0 },
+				waist = { -34, 22, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.52,
+			merge(lunge(1), {
+				root = { -10, 8, 0, -0.55 },
+				rShoulder = { 48, 0, -8 },
+				rElbow = { 14, 0, 0 },
+				lShoulder = { 50, 0, 10 },
+				lElbow = { 20, 0, 0 },
+				waist = { -20, 12, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.3,
 	hit = 0.32,
 	trail = { from = 0.18, to = 0.36 },
 }
--- War Stomp: the right knee pulled up with the arms out, the foot stamped down in a crouch (the ground shakes at 0.3).
+-- War Stomp: the right knee pulled up high with the fists raised and the body rising on the standing leg, a hang at the
+-- top, then the foot stamped down into a wide, deep crouch at the hit (0.3) with the fists driven down and the shock
+-- jolting the body; held low while the cracks run out.
+local STOMP_LOW: Pose = {
+	root = { -10, 0, 0, -0.85 },
+	rHip = { 34, 0, 12 },
+	lHip = { 30, 0, -12 },
+	rKnee = { 66 },
+	lKnee = { 62 },
+	rShoulder = { 12, 0, 42 },
+	rElbow = { 25, 0, 0 },
+	lShoulder = { 12, 0, -42 },
+	lElbow = { 25, 0, 0 },
+	waist = { -24, 0, 0 },
+}
 motions.warStomp = {
 	keys = {
+		k(0.16, {
+			root = { 4, 0, 0, 0.12 },
+			rHip = { 84, 0, 4 },
+			lHip = { 4, 0, -4 },
+			rKnee = { 95 },
+			lKnee = { 12 },
+			rShoulder = { 70, 0, 55 },
+			rElbow = { 70, 0, 0 },
+			lShoulder = { 70, 0, -55 },
+			lElbow = { 70, 0, 0 },
+			waist = { 10, 0, 0 },
+		}, "out"),
+		k(0.24, {
+			root = { 6, 0, 0, 0.18 },
+			rHip = { 92, 0, 4 },
+			lHip = { 2, 0, -4 },
+			rKnee = { 102 },
+			lKnee = { 8 },
+			rShoulder = { 88, 0, 52 },
+			rElbow = { 80, 0, 0 },
+			lShoulder = { 88, 0, -52 },
+			lElbow = { 80, 0, 0 },
+			waist = { 12, 0, 0 },
+		}, "inOut"),
+		k(0.3, STOMP_LOW, "in"),
 		k(
-			0.15,
-			merge(STAND, {
-				rHip = { 62, 0, 0 },
-				rKnee = { 72 },
-				waist = { 8, 0, 0 },
-				rShoulder = { 40, 0, 45 },
-				lShoulder = { 40, 0, -45 },
+			0.36,
+			merge(STOMP_LOW, {
+				root = { -12, 0, 0, -0.95 },
+				rShoulder = { 8, 0, 46 },
+				lShoulder = { 8, 0, -46 },
+				waist = { -28, 0, 0 },
 			}),
-			"out"
+			"snap"
 		),
 		k(
-			0.3,
-			merge(crouch(0.6), {
-				rHip = { 12, 0, 0 },
-				rKnee = { 22 },
-				rShoulder = { 20, 0, 55 },
-				lShoulder = { 20, 0, -55 },
-				waist = { -14, 0, 0 },
+			0.6,
+			merge(STOMP_LOW, {
+				root = { -7, 0, 0, -0.7 },
+				rHip = { 28, 0, 12 },
+				lHip = { 25, 0, -12 },
+				rKnee = { 54 },
+				lKnee = { 50 },
+				waist = { -16, 0, 0 },
 			}),
-			"in"
+			"inOut"
 		),
-		k(0.6, merge(crouch(0.5), { rShoulder = { 18, 0, 50 }, lShoulder = { 18, 0, -50 }, waist = { -10, 0, 0 } })),
 	},
 	recover = 0.35,
 	hit = 0.3,
 	lock = true,
 }
--- Execute: the two-handed weapon raised high behind the head, a deep lunge and a chop straight down (0.4).
+-- Execute: the two-handed weapon raised slowly high behind the head, rising on the toes with the back arched (a hang
+-- that marks the doom), then a straight chop down with the whole body in a deep lunge: the blade passes through the
+-- target at the hit (0.4) and is driven on towards the ground, then slowly drawn back.
 motions.execute = {
 	keys = {
-		k(0.28, merge(STAND, OVERHEAD, { waist = { 20, 0, 0 }, root = { 6, 0, 0, 0.2 } }), "out"),
-		k(0.4, merge(lunge(1.2), SLAMMED, { waist = { -36, 0, 0 }, root = { -16, 0, 0, -0.7 } }), "in"),
-		k(0.56, merge(lunge(1.1), SLAMMED, { waist = { -30, 0, 0 } })),
+		k(
+			0.16,
+			merge(STAND, {
+				root = { 4, 0, 0, 0.05 },
+				rShoulder = { 160, 0, 14 },
+				rElbow = { 60, 0, 0 },
+				lShoulder = { 150, 0, 26 },
+				lElbow = { 65, 0, 0 },
+				waist = { 12, 0, 0 },
+			}),
+			"out"
+		),
+		k(
+			0.31,
+			merge(STAND, {
+				root = { 9, 0, 0, 0.25 },
+				rShoulder = { 178, 0, 10 },
+				rElbow = { 110, 0, 0 },
+				lShoulder = { 172, 0, 22 },
+				lElbow = { 110, 0, 0 },
+				waist = { 24, 0, 0 },
+			}),
+			"inOut"
+		),
+		k(
+			0.4,
+			merge(lunge(1.3), {
+				root = { -16, 0, 0, -0.72 },
+				rShoulder = { 64, 0, -4 },
+				rElbow = { 4, 0, 0 },
+				lShoulder = { 66, 0, 12 },
+				lElbow = { 8, 0, 0 },
+				waist = { -32, 0, 0 },
+			}),
+			"in"
+		),
+		k(
+			0.47,
+			merge(lunge(1.35), {
+				root = { -22, 0, 0, -0.88 },
+				rShoulder = { 24, 0, -4 },
+				rElbow = { 2, 0, 0 },
+				lShoulder = { 26, 0, 12 },
+				lElbow = { 6, 0, 0 },
+				waist = { -40, 0, 0 },
+			}),
+			"snap"
+		),
+		k(
+			0.62,
+			merge(lunge(1.1), {
+				root = { -14, 0, 0, -0.62 },
+				rShoulder = { 32, 0, -4 },
+				rElbow = { 10, 0, 0 },
+				lShoulder = { 34, 0, 12 },
+				lElbow = { 14, 0, 0 },
+				waist = { -28, 0, 0 },
+			}),
+			"inOut"
+		),
 	},
 	recover = 0.35,
 	hit = 0.4,
