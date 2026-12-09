@@ -1,4 +1,5 @@
-"""Writes src/shared/Data/ClassKitPieces.luau from the piece lists Blender prints (tools/kits/<kit>.json)."""
+"""Writes src/shared/Data/ClassKitPieces.luau from the piece lists Blender prints (tools/kits/<kit>.json; kit_parts.json
+from tools/kits/parts_kit.py)."""
 import json, os, sys
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 here = os.path.join(root, "tools", "kits")
@@ -13,7 +14,8 @@ for f in sorted(os.listdir(here)):
     out.append(f"\t{kit} = table.freeze({{")
     for name in sorted(data):
         d = data[name]
-        out.append(f'\t\t{name} = {{ attach = "{d["attach"]}", role = "{d["role"]}" }},')
+        key = name if name.isidentifier() else f'["{name}"]'  # kit_parts: "<group>-<part>"
+        out.append(f'\t\t{key} = {{ attach = "{d["attach"]}", role = "{d["role"]}" }},')
     out.append("\t} :: { [string]: Piece }),")
 out.append("} :: { [string]: { [string]: Piece } })")
 open(os.path.join(root, "src", "shared", "Data", "ClassKitPieces.luau"), "w").write("\n".join(out) + "\n")

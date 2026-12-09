@@ -135,6 +135,46 @@ describe("class kits", function()
 		expect(ClassKit.neckDrop(collar(0.8), 1.1, 0.8, 0.8 * 0.8, 1)).toBe(0)
 	end)
 
+	it("owner 2026-12-08: a patch hides pieces of its own kit and adds groups the parts kit has", function()
+		local parts = ClassKitPieces[ClassKits.PARTS]
+		expect(parts ~= nil).toBe(true)
+		local count = 0
+		for kit, patch in ClassKits.PATCH do
+			count += 1
+			expect(ClassKit.known(kit)).toBe(true)
+			for _, name in patch.hide do
+				expect(`{kit} {name} {ClassKitPieces[kit][name] ~= nil}`).toBe(`{kit} {name} true`)
+			end
+			for _, group in patch.add do
+				local found = 0
+				for name in parts do
+					if string.sub(name, 1, #group + 1) == group .. "-" then
+						found += 1
+					end
+				end
+				expect(`{group} {found > 3}`).toBe(`{group} true`)
+			end
+		end
+		expect(count >= 2).toBe(true)
+		-- the parts are worn only through a patch: never on the head (no hair goes under them)
+		expect(ClassKit.coversHair(ClassKits.PARTS)).toBe(false)
+	end)
+
+	it("Studio review 2026-12-09: lowers only kit pieces, by less than a hand's breadth", function()
+		for name, fit in ClassKits.FIT do
+			local found = false
+			for _, pieces in ClassKitPieces do
+				if pieces[name] then
+					found = true
+				end
+			end
+			local drop, squash = fit.drop or 0, fit.squash or 1
+			expect(`{name} {found} {drop >= 0 and drop <= 0.35} {squash >= 0.3 and squash <= 1}`).toBe(
+				`{name} true true true`
+			)
+		end
+	end)
+
 	it("Studio review 2026-12-09: pauldrons, capes and pieces under the shoulders keep their seat", function()
 		local pauldron = { x = 1.1, y = 1.04, z = 0, hx = 0.45, hy = 0.39, hz = 0.6 }
 		expect(ClassKit.neckDrop(pauldron, 1.1, 0.8, 1.04, 1)).toBe(0)

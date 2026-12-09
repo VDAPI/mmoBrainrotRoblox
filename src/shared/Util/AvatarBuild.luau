@@ -1526,6 +1526,28 @@ local function halfExtent(turn: CFrame, size: Vector3): Vector3
 	) / 2
 end
 
+-- Studio review 2026-12-09 (collars up to the mouth): a piece worn lower than modelled (Data/ClassKits.FIT), on the
+-- standard body: `offset` its place on its part, `size` its size, `turn` its rotation in the kit.
+local function fitPiece(offset: CFrame, size: Vector3, turn: CFrame, fit: ClassKits.Fit): (CFrame, Vector3)
+	local squash = fit.squash
+	if squash then
+		-- the piece's own axis that stands most upright keeps `squash` of its length, the bottom where it was
+		local ups = { math.abs(turn.XVector.Y), math.abs(turn.YVector.Y), math.abs(turn.ZVector.Y) }
+		local k = if ups[1] >= ups[2] and ups[1] >= ups[3] then 1 elseif ups[2] >= ups[3] then 2 else 3
+		local before = halfExtent(turn, size).Y
+		size = Vector3.new(
+			if k == 1 then size.X * squash else size.X,
+			if k == 2 then size.Y * squash else size.Y,
+			if k == 3 then size.Z * squash else size.Z
+		)
+		offset = offset - Vector3.new(0, before - halfExtent(turn, size).Y, 0)
+	end
+	if fit.drop then
+		offset = offset - Vector3.new(0, fit.drop, 0)
+	end
+	return offset, size
+end
+
 -- Studio review 2026-12-09 (a big body: the fur collar up to the eyes): a chest piece in front of the neck keeps its
 -- height over the shoulders as the head grows (Logic/ClassKit.neckDrop). `seat` is the piece's place on the live part,
 -- `restTop` its top over the part's centre as modelled.
@@ -1550,9 +1572,147 @@ local function clearNeck(
 	return if drop > 0 then seat - Vector3.new(0, drop, 0) else seat
 end
 
--- Welds every mesh of the kit to its part of `ctx.model`: the markers give the kit's frame and scale (whatever the
--- import did), a piece keeps its offset from where its part stood in Blender and grows with the part. False when the
--- model or its markers are missing (the procedural garments are drawn instead).
+-- One mesh of a kit model (`kit` lists it in Data/ClassKitPieces) welded to its part of `ctx.model`: the markers give
+-- the model's frame and scale (whatever the import did), the piece keeps its offset from where its part stood in
+-- Blender and grows with the part. False (the mesh destroyed) when it is not worn: a marker, a mesh without a listed
+-- part, a cloth a layered piece wears instead.
+local function wearKitPiece(
+	ctx: Ctx,
+	kit: string,
+	item: BasePart,
+	frame: CFrame,
+	scale: number,
+	colors: { [string]: string },
+	layered: { string }?
+): boolean
+	local piece = ClassKit.piece(kit, item.Name)
+	local swing = ClassKits.SWAY[(string.gsub(item.Name, "%.%d+$", ""))]
+	local rest = piece and ClassKits.REST[piece.attach]
+	local to = piece and ctx.part(piece.attach)
+	if not piece or not rest or not to then
+		item:Destroy() -- a marker, or a mesh without a listed part
+		return false
+	end
+	if layered and LayeredLook.covers(layered, item.Name) then
+		item:Destroy() -- owner 2026-12-07: a layered robe or cape wears this cloth instead
+		return false
+	end
+	-- the piece in the kit's frame (studs), then relative to where its part stood
+	local local0 = frame:ToObjectSpace(item.CFrame)
+	local lift = if piece.attach == "Head" then ClassKits.HAT_LIFT[kit] or 0 else 0
+	local offset = CFrame.new(local0.Position * scale - vec(rest.at) + Vector3.new(0, lift, 0)) * local0.Rotation
+	local grow = to.Size / vec(rest.size)
+	-- owner 2026-12-07 (body editor): a turned piece grows along its own axes as much as the part does along them
+	local turn = local0.Rotation
+	local along =
+		Vector3.new((turn.XVector * grow).Magnitude, (turn.YVector * grow).Magnitude, (turn.ZVector * grow).Magnitude)
+	local restSize = item.Size * scale
+	local fit = ClassKits.FIT[MarkerFrame.baseName(item.Name)]
+	if fit then
+		offset, restSize = fitPiece(offset, restSize, turn, fit)
+	end
+	local restTop = offset.Position.Y + halfExtent(turn, restSize).Y
+	item.Size = restSize * along
+	item.Anchored = false
+	item.CanCollide = false
+	item.CanQuery = false
+	item.CanTouch = false
+	item.Massless = true
+	item.CastShadow = true
+	local roleName = ClassKits.RECOLOR[(string.gsub(item.Name, "%.%d+$", ""))] or piece.role
+	local role = ClassKits.ROLES[roleName]
+	item.Color = Color3.fromHex(colors[roleName] or "#808080")
+	if role then
+		local ok, material = pcall(function()
+			return (Enum.Material :: any)[role.material]
+		end)
+		item.Material = if ok and material then material else Enum.Material.SmoothPlastic
+	end
+	if item:IsA("MeshPart") then
+		item.TextureID = ""
+	end
+	for _, child in item:GetChildren() do
+		if child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") then
+			child:Destroy()
+		end
+	end
+	if string.find(item.Name, "cape", 1, true) then
+		item.Name = OUTFIT_CAPE -- S122: the lure's cape hides an outfit's cape
+	end
+	item.Parent = ctx.folder
+	local seat = CFrame.new(offset.Position * grow) * offset.Rotation
+	if piece.attach == "UpperTorso" then
+		seat = clearNeck(seat, item.Size, restTop, rest, to, ctx.head)
+	end
+	if swing then
+		-- owner 2026-12-07: a hanging piece swings around its hinge (Controllers/ClothController moves C0)
+		item.CFrame = to.CFrame * seat
+		local joint = Instance.new("Weld")
+		joint.Name = "ClothSway"
+		joint.Part0 = to
+		joint.Part1 = item
+		joint.C0 = seat
+		local hinge = (vec(swing.hinge) - vec(rest.at)) * grow
+		joint:SetAttribute("Hinge", hinge)
+		joint:SetAttribute("Side", swing.side)
+		joint:SetAttribute("Amp", swing.amp)
+		-- owner 2026-12-08 ("stroje się bugują"): the piece's extent around its hinge, in the part's frame, so the
+		-- legs never pass through it (Logic/ClothSway.bound): how far it hangs, its face towards the body, its width
+		local half = item.Size / 2
+		local low, near, x0, x1 = math.huge, nil :: number?, math.huge, -math.huge
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local p = seat:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+					low = math.min(low, p.Y)
+					x0, x1 = math.min(x0, p.X), math.max(x1, p.X)
+					local n = near
+					near = if n == nil then p.Z elseif swing.side == "front" then math.max(n, p.Z) else math.min(n, p.Z)
+				end
+			end
+		end
+		joint:SetAttribute("Hem", math.max(0, hinge.Y - low))
+		joint:SetAttribute("Inner", (near :: number) - hinge.Z)
+		joint:SetAttribute("Span", Vector2.new(x0, x1))
+		joint.Parent = item
+		CollectionService:AddTag(joint, CLOTH_TAG)
+	else
+		weld(item, to, seat)
+	end
+	return true
+end
+
+-- The shared parts `kit` wears instead of some of its own pieces (Data/ClassKits.PATCH): the patch, the parts model and
+-- its frame and scale; nil when the kit has none, or the place lacks the parts model, its markers or a listed group.
+local function kitPatch(kit: string): (ClassKits.Patch?, Instance?, CFrame?, number)
+	local patch = ClassKits.PATCH[kit]
+	local parts = if patch then kitTemplate(ClassKits.PARTS) else nil
+	if not patch or not parts then
+		return nil, nil, nil, 1
+	end
+	local frame, scale = MarkerFrame.read(parts, ClassKits.MARKERS)
+	if not frame then
+		return nil, nil, nil, 1
+	end
+	local found: { [string]: boolean } = {}
+	for _, item in parts:GetDescendants() do
+		if item:IsA("BasePart") then
+			local group = string.match(MarkerFrame.baseName(item.Name), "^(.-)%-")
+			if group then
+				found[group] = true
+			end
+		end
+	end
+	for _, group in patch.add do
+		if not found[group] then
+			return nil, nil, nil, 1
+		end
+	end
+	return patch, parts, frame, scale
+end
+
+-- Welds every mesh of the kit to its part of `ctx.model` (wearKitPiece), the shared parts of its patch instead of the
+-- pieces they replace. False when the model or its markers are missing (the procedural garments are drawn instead).
 local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, layered: { string }?): boolean
 	local template = kitTemplate(kit)
 	if not template then
@@ -1563,112 +1723,47 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		warnOnce(`kit:{kit}`, `Assets.ClassLooks.{kit} has no __ref / __up / __fwd markers: procedural look instead`)
 		return false
 	end
+	local patch, parts, partsFrame, partsScale = kitPatch(kit)
+	local hidden: { [string]: boolean } = {}
+	if patch then
+		for _, name in patch.hide do
+			hidden[name] = true
+		end
+	end
 	local clone = template:Clone()
 	LookBuild.stripScripts(clone)
 	local placed = 0
 	for _, item in clone:GetDescendants() do
-		if not item:IsA("BasePart") then
-			continue
-		end
-		local piece = ClassKit.piece(kit, item.Name)
-		local swing = ClassKits.SWAY[(string.gsub(item.Name, "%.%d+$", ""))]
-		local rest = piece and ClassKits.REST[piece.attach]
-		local to = piece and ctx.part(piece.attach)
-		if not piece or not rest or not to then
-			item:Destroy() -- a marker, or a mesh without a listed part
-			continue
-		end
-		if layered and LayeredLook.covers(layered, item.Name) then
-			item:Destroy() -- owner 2026-12-07: a layered robe or cape wears this cloth instead
-			continue
-		end
-		-- the piece in the kit's frame (studs), then relative to where its part stood
-		local local0 = frame:ToObjectSpace(item.CFrame)
-		local lift = if piece.attach == "Head" then ClassKits.HAT_LIFT[kit] or 0 else 0
-		local offset = CFrame.new(local0.Position * scale - vec(rest.at) + Vector3.new(0, lift, 0)) * local0.Rotation
-		local grow = to.Size / vec(rest.size)
-		-- owner 2026-12-07 (body editor): a turned piece grows along its own axes as much as the part does along them
-		local turn = local0.Rotation
-		local along = Vector3.new(
-			(turn.XVector * grow).Magnitude,
-			(turn.YVector * grow).Magnitude,
-			(turn.ZVector * grow).Magnitude
-		)
-		local restSize = item.Size * scale
-		local restTop = offset.Position.Y + halfExtent(turn, restSize).Y
-		item.Size = restSize * along
-		item.Anchored = false
-		item.CanCollide = false
-		item.CanQuery = false
-		item.CanTouch = false
-		item.Massless = true
-		item.CastShadow = true
-		local roleName = ClassKits.RECOLOR[(string.gsub(item.Name, "%.%d+$", ""))] or piece.role
-		local role = ClassKits.ROLES[roleName]
-		item.Color = Color3.fromHex(colors[roleName] or "#808080")
-		if role then
-			local ok, material = pcall(function()
-				return (Enum.Material :: any)[role.material]
-			end)
-			item.Material = if ok and material then material else Enum.Material.SmoothPlastic
-		end
-		if item:IsA("MeshPart") then
-			item.TextureID = ""
-		end
-		for _, child in item:GetChildren() do
-			if child:IsA("SurfaceAppearance") or child:IsA("Decal") or child:IsA("Texture") then
-				child:Destroy()
+		if item:IsA("BasePart") then
+			if hidden[MarkerFrame.baseName(item.Name)] then
+				item:Destroy()
+			elseif wearKitPiece(ctx, kit, item, frame, scale, colors, layered) then
+				placed += 1
 			end
 		end
-		if string.find(item.Name, "cape", 1, true) then
-			item.Name = OUTFIT_CAPE -- S122: the lure's cape hides an outfit's cape
-		end
-		item.Parent = ctx.folder
-		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
-		if piece.attach == "UpperTorso" then
-			seat = clearNeck(seat, item.Size, restTop, rest, to, ctx.head)
-		end
-		if swing then
-			-- owner 2026-12-07: a hanging piece swings around its hinge (Controllers/ClothController moves C0)
-			item.CFrame = to.CFrame * seat
-			local joint = Instance.new("Weld")
-			joint.Name = "ClothSway"
-			joint.Part0 = to
-			joint.Part1 = item
-			joint.C0 = seat
-			local hinge = (vec(swing.hinge) - vec(rest.at)) * grow
-			joint:SetAttribute("Hinge", hinge)
-			joint:SetAttribute("Side", swing.side)
-			joint:SetAttribute("Amp", swing.amp)
-			-- owner 2026-12-08 ("stroje się bugują"): the piece's extent around its hinge, in the part's frame, so the
-			-- legs never pass through it (Logic/ClothSway.bound): how far it hangs, its face towards the body, its width
-			local half = item.Size / 2
-			local low, near, x0, x1 = math.huge, nil :: number?, math.huge, -math.huge
-			for _, sx in { -1, 1 } do
-				for _, sy in { -1, 1 } do
-					for _, sz in { -1, 1 } do
-						local p = seat:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
-						low = math.min(low, p.Y)
-						x0, x1 = math.min(x0, p.X), math.max(x1, p.X)
-						local n = near
-						near = if n == nil
-							then p.Z
-							elseif swing.side == "front" then math.max(n, p.Z)
-							else math.min(n, p.Z)
-					end
-				end
-			end
-			joint:SetAttribute("Hem", math.max(0, hinge.Y - low))
-			joint:SetAttribute("Inner", (near :: number) - hinge.Z)
-			joint:SetAttribute("Span", Vector2.new(x0, x1))
-			joint.Parent = item
-			CollectionService:AddTag(joint, CLOTH_TAG)
-		else
-			weld(item, to, seat)
-		end
-		placed += 1
 	end
 	clone:Destroy()
+	if patch and parts and partsFrame then
+		local wanted: { [string]: boolean } = {}
+		for _, group in patch.add do
+			wanted[group] = true
+		end
+		local extra = parts:Clone()
+		LookBuild.stripScripts(extra)
+		for _, item in extra:GetDescendants() do
+			if item:IsA("BasePart") then
+				local group = string.match(MarkerFrame.baseName(item.Name), "^(.-)%-")
+				if group and wanted[group] then
+					if wearKitPiece(ctx, ClassKits.PARTS, item, partsFrame, partsScale, colors, layered) then
+						placed += 1
+					end
+				else
+					item:Destroy()
+				end
+			end
+		end
+		extra:Destroy()
+	end
 	return placed > 0
 end
 

@@ -29,6 +29,8 @@ ClassKits.ROLES = table.freeze({
 	cloth2 = { from = "main", material = "Fabric" },
 	cloth3 = { from = "second", material = "Fabric" },
 	fur = { hex = "#7A6650", material = "Fabric" },
+	furdark = { hex = "#5A4A3B", material = "Fabric" },
+	furlight = { hex = "#968469", material = "Fabric" },
 	wood = { hex = "#6B4A2B", material = "Wood" },
 } :: { [string]: Role })
 
@@ -287,5 +289,55 @@ ClassKits.HAT_LIFT = table.freeze({
 } :: { [string]: number })
 
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
+
+-- Studio review 2026-12-09 ("the collar covers the mouth and the face is drawn on it"): pieces worn lower than
+-- modelled. Measured on the kit models, their highest point in front of the face stood 1.56-1.77 studs over the root
+-- (the mouth at 1.69, the chin's mark under it); `drop` moves the piece down by so many studs, `squash` keeps that
+-- share of its height from its bottom, both on the standard body (they grow with the part). The pieces of one garment
+-- move together (a mantle with its trim, studs and clasp). Front tops after: about 1.48-1.5.
+export type Fit = { drop: number?, squash: number? }
+ClassKits.FIT = table.freeze({
+	-- the shadow hunter's high collar (1.77)
+	hs_collar = { drop = 0.27 },
+	-- the dark warrior's gorget spikes (1.67): shorter spikes on the same gorget
+	wd_gspikes = { squash = 0.4 },
+	-- the cowls of the cleric, the oracle and the monk (1.60)
+	c_cowl = { drop = 0.11 },
+	co_cowl = { drop = 0.11 },
+	nmo_cowl = { drop = 0.11 },
+	-- the oracle's capelet (1.62)
+	co_capelet = { drop = 0.13 },
+	co_capelet_det = { drop = 0.13 },
+	co_capelet_trim = { drop = 0.13 },
+	-- the pilgrim's mantle (1.64; it lies over the arms too, so less)
+	cp_mantle = { drop = 0.09 },
+	cp_mantle_studs = { drop = 0.09 },
+	cp_mantle_trim = { drop = 0.09 },
+	cp_mclasp = { drop = 0.09 },
+	-- the noble's collar (1.62)
+	nn_collar = { drop = 0.12 },
+	nn_collartrim = { drop = 0.12 },
+} :: { [string]: Fit })
+
+-- Owner 2026-12-08 ("the outfits are nice though they glitch too, not all are nice"), Studio review 2026-12-09 (the
+-- fur collars of the wolf pelt and the berserker stood up to the mouth and the face was drawn on the fur): pieces worn
+-- from the shared parts kit (ReplicatedStorage.Assets.ClassLooks.kit_parts, modelled by tools/kits/parts_kit.py, its
+-- pieces named `<group>-<part>`) instead of some of a kit's own: the kit's `hide` pieces are left out and the parts'
+-- `add` groups worn. Only once the parts model is in the place with every listed group; until then the kit as modelled.
+ClassKits.PARTS = "kit_parts"
+export type Patch = { add: { string }, hide: { string } }
+ClassKits.PATCH = table.freeze({
+	-- the wolf pelt: a mantle open at the throat and low under the chin, fur over the pauldrons (on the arms, so they
+	-- swing with them), a thong with a toggle across the throat instead of the old fur's toggle, the quiver free
+	kit_hunter_fur = {
+		add = { "fur_wolf" },
+		hide = { "hf_fur1", "hf_fur2", "hf_fur3", "hf_furtips", "hf_toggle", "hf_thong" },
+	},
+	-- the berserker's bear fur: shaggier and longer down the back, short of the chest harness, its own arm pads kept
+	kit_warrior_berserk = {
+		add = { "fur_berserk" },
+		hide = { "wb_fur", "wb_furtufts", "wb_clasp_dark", "wb_clasp_darkleather" },
+	},
+} :: { [string]: Patch })
 
 return table.freeze(ClassKits)

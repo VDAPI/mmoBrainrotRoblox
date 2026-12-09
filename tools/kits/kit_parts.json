@@ -1,0 +1,130 @@
+{
+ "fur_berserk-back": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_berserk-back2": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_berserk-back2_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_berserk-back2_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_berserk-back_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_berserk-back_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_berserk-front": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_berserk-front_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_berserk-front_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_berserk-pelt_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_berserk-ruff": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_berserk-thong": {
+  "attach": "UpperTorso",
+  "role": "darkleather"
+ },
+ "fur_berserk-toggle": {
+  "attach": "UpperTorso",
+  "role": "dark"
+ },
+ "fur_wolf-back": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_wolf-back2": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_wolf-back2_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_wolf-back2_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_wolf-back_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_wolf-back_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_wolf-front": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_wolf-front_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_wolf-front_light": {
+  "attach": "UpperTorso",
+  "role": "furlight"
+ },
+ "fur_wolf-pad_L": {
+  "attach": "LeftUpperArm",
+  "role": "fur"
+ },
+ "fur_wolf-pad_R": {
+  "attach": "RightUpperArm",
+  "role": "fur"
+ },
+ "fur_wolf-pad_dark_L": {
+  "attach": "LeftUpperArm",
+  "role": "furdark"
+ },
+ "fur_wolf-pad_dark_R": {
+  "attach": "RightUpperArm",
+  "role": "furdark"
+ },
+ "fur_wolf-pad_light_L": {
+  "attach": "LeftUpperArm",
+  "role": "furlight"
+ },
+ "fur_wolf-pad_light_R": {
+  "attach": "RightUpperArm",
+  "role": "furlight"
+ },
+ "fur_wolf-pelt_dark": {
+  "attach": "UpperTorso",
+  "role": "furdark"
+ },
+ "fur_wolf-ruff": {
+  "attach": "UpperTorso",
+  "role": "fur"
+ },
+ "fur_wolf-thong": {
+  "attach": "UpperTorso",
+  "role": "darkleather"
+ },
+ "fur_wolf-toggle": {
+  "attach": "UpperTorso",
+  "role": "wood"
+ }
+}

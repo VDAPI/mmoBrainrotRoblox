@@ -1,0 +1,577 @@
+"""Shared kit parts (owner 2026-12-08: "the outfits are nice though they glitch too, not all are nice"): pieces
+modelled here that replace weak pieces of the Blender class kits (Data/ClassKits.PATCH), in the face kit's style:
+fur in clumps like the hair (a dark under layer, the fur, a few light tips) instead of a solid collar up to the mouth.
+
+One GLB, art/kits/kit_parts.glb, imported like a kit to ReplicatedStorage.Assets.ClassLooks.kit_parts: the markers
+kit_parts__ref / __up / __fwd at the root (Util/MarkerFrame), pieces `<group>-<part>` where they sit on the block figure
+(Data/ClassKits.REST); tools/kits/kit_parts.json lists each piece's part and colour role (python3 tools/kits/gen_kits.py
+-> Data/ClassKitPieces).
+
+    python tools/kits/parts_kit.py --out DIR      (pip install bpy==5.3.1)  -> DIR/kit_parts.glb, tools/kits/kit_parts.json
+    python tools/kits/fitting.py --glb DIR/kit_parts.glb --kit kit_parts --only fur_wolf --out DIR     (preview)
+
+Kit frame (Blender): +X the character's right, +Y forward (Roblox -Z), +Z up, the root at the origin; the UpperTorso
+2 x 1 x 1.6 centred at z 0.45 (its top at 1.25), the head's centre at 1.85 (tools/faces/headgeo.py's head).
+"""
+
+import json
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "faces"))
+import headgeo as hg  # noqa: E402
+from headgeo import Mesh, lerp, smooth  # noqa: E402
+
+KIT = "kit_parts"
+PIECES = {}  # name -> (Mesh, role, attach)
+
+# the block body (kit frame)
+TORSO_C = (0.0, 0.0, 0.45)
+TORSO_H = (1.0, 0.5, 0.8)
+TORSO_R = 0.1  # rounding of the chest pieces' edges over the block torso
+TOP = TORSO_C[2] + TORSO_H[2]  # 1.25
+HEAD_C = (0.0, 0.0, 1.85)
+# how far the kits' tunics and jerkins stand off the block torso (the fur lies on them): their boxes reach 1.36 on top
+# (0.11 over the body), +-0.64 in front and behind (0.14) and +-1.11 at the sides (Studio, kits_boxes 2026-12-09)
+SHELL = 0.125
+ARM_X = 1.04  # no clump runs past this over the shoulder (the upper arm swings under it; the pads cover the rest)
+
+# Roles (Data/ClassKits.ROLES): the fur, its darker under layer, its light tips.
+FUR, FUR_DARK, FUR_LIGHT = "fur", "furdark", "furlight"
+
+
+def put(name, mesh, role, attach="UpperTorso"):
+    if name in PIECES:
+        PIECES[name][0].extend(mesh)
+    else:
+        PIECES[name] = (mesh, role, attach)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# vectors and the body's surface
+
+
+def add(a, b, k=1.0):
+    return (a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k)
+
+
+def sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def norm(a):
+    n = math.sqrt(dot(a, a)) or 1.0
+    return (a[0] / n, a[1] / n, a[2] / n)
+
+
+def mix(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+
+def box_sdf(p, c, h, r):
+    """Signed distance from a box (centre c, half sizes h) with edges rounded by r (negative inside)."""
+    q = [abs(p[i] - c[i]) - (h[i] - r) for i in range(3)]
+    out = math.sqrt(sum(max(v, 0.0) ** 2 for v in q))
+    return out + min(max(q), 0.0) - r
+
+
+def rb_box(lo, hi):
+    """A box given in the kit frame's Roblox axes (min, max; as kits_boxes.json) as Blender (lo, hi)."""
+    a = (lo[0], -hi[2], lo[1])
+    b = (hi[0], -lo[2], hi[1])
+    return a, b
+
+
+def in_box(p, box, pad=0.0):
+    lo, hi = box
+    return all(lo[i] - pad <= p[i] <= hi[i] + pad for i in range(3))
+
+
+class Body:
+    """A surface the fur lies on: a rounded box (the torso; an upper arm with its pauldron)."""
+
+    def __init__(self, c, h, r):
+        self.c, self.h, self.r = c, h, r
+
+    def sdf(self, p):
+        return box_sdf(p, self.c, self.h, self.r)
+
+    def normal(self, p, e=1e-4):
+        return norm(tuple((self.sdf(add(p, d, e)) - self.sdf(add(p, d, -e))) for d in ((1, 0, 0), (0, 1, 0),
+                                                                                       (0, 0, 1))))
+
+    def onto(self, p, off):
+        """p moved onto the surface `off` studs off the body."""
+        for _ in range(6):
+            d = self.sdf(p) - off
+            if abs(d) < 1e-5:
+                break
+            p = add(p, self.normal(p), -d)
+        return p
+
+
+TORSO = Body(TORSO_C, TORSO_H, TORSO_R)
+
+
+def torso_sdf(p):
+    return TORSO.sdf(p)
+
+
+def torso_normal(p):
+    return TORSO.normal(p)
+
+
+def onto(p, off):
+    return TORSO.onto(p, off)
+
+
+def head_clear(p, margin):
+    """p pushed out of the head (headgeo's rounded cylinder about HEAD_C) to `margin` off its surface."""
+    import hair_kit
+
+    local = sub(p, HEAD_C)
+    q, n, dist = hair_kit.nearest(local)
+    if dist >= margin:
+        return p
+    return add(add(q, n, margin), HEAD_C)
+
+
+def walk(start, heading, length, off, step=0.015, sag=0.0, stop=None, body=TORSO):
+    """A path `length` studs long over the body's surface `off` studs out, from `start` towards `heading` (a straight
+    line over the surface: over the shoulder's edge it turns down the chest or the back); `sag` bends it down a little
+    every step (the weight of the fur); `stop(p)` ends it early."""
+    p = body.onto(start, off)
+    d = norm(heading)
+    pts = [p]
+    for _ in range(max(1, int(length / step))):
+        n = body.normal(p)
+        d = norm(sub(d, tuple(c * dot(d, n) for c in n)))
+        if sag:
+            d = norm(add(d, (0, 0, -sag)))
+            d = norm(sub(d, tuple(c * dot(d, n) for c in n)))
+        q = body.onto(add(p, d, step), off)
+        if stop and stop(q):
+            break
+        pts.append(q)
+        p = q
+    return pts
+
+
+def resample(pts, n):
+    """n points evenly along the polyline."""
+    acc = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        acc.append(acc[-1] + math.dist(a, b))
+    total = acc[-1] or 1.0
+    out, j = [], 0
+    for k in range(n):
+        s = total * k / (n - 1)
+        while j < len(acc) - 2 and acc[j + 1] < s:
+            j += 1
+        span = (acc[j + 1] - acc[j]) or 1.0
+        out.append(mix(pts[j], pts[j + 1], (s - acc[j]) / span))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# a clump of fur
+
+
+def clump_mesh(path, ups, width, depth, root=0.7, belly=0.4, tip=0.2, ring=8, lobes=3, lobe_depth=0.16, curl=0.0,
+               keep=1.8, twist=0.0):
+    """A clump along `path` (its depth along `ups`): swells from `root` of `width` to full by `belly` of its length,
+    stays broad (`keep` > 1 holds it longer) and ends in a point; `curl` lifts the tip off the surface."""
+    import face_kit as fk
+
+    if curl:
+        n = len(path)
+        path = [add(p, ups[k], curl * smooth(max(0.0, (k / (n - 1) - 0.5) / 0.5)) ** 1.5) for k, p in enumerate(path)]
+
+    def w(t):
+        if t < belly:
+            k = lerp(root, 1.0, smooth(t / belly))
+        else:
+            k = lerp(1.0, tip, smooth((t - belly) / (1 - belly)) ** keep)
+        return width * k
+
+    def d(t):
+        return depth * (0.45 + 0.55 * w(t) / width)
+
+    return fk.loft_up(path, w, d, ups, ring=ring, lobes=lobes, lobe_depth=lobe_depth, shape=2.0, twist=twist)
+
+
+def on_surface(path_pts, lift, body=TORSO):
+    """The points lifted `lift(t)` off the body's surface they lie on, with the surface normals as their ups."""
+    out, ups = [], []
+    n = len(path_pts)
+    for k, p in enumerate(path_pts):
+        t = k / (n - 1)
+        nrm = body.normal(p)
+        out.append(add(p, nrm, lift(t)))
+        ups.append(nrm)
+    return out, ups
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the wolf pelt (kit_hunter_fur): a mantle over the shoulders and down the back, open at the throat
+
+
+def neck_start(phi, r=0.6, front_clip=0.36):
+    """Where a clump at azimuth `phi` (0 = forward, pi/2 = the character's right) starts round the neck."""
+    x, y = r * math.sin(phi), r * math.cos(phi)
+    y = max(-0.44, min(front_clip, y))
+    return (x, y, TOP + 0.02)
+
+
+def mantle_length(phi, front, shoulder, back):
+    """Clump length by azimuth: `front` at the chest's sides, `shoulder` over the shoulders, `back` down the back."""
+    a = abs(math.atan2(math.sin(phi), math.cos(phi)))  # 0 front .. pi back
+    if a < math.pi / 2:
+        return lerp(front, shoulder, smooth((a - 0.45) / (math.pi / 2 - 0.45)))
+    return lerp(shoulder, back, smooth((a - math.pi / 2) / (math.pi / 2)) ** 0.8)
+
+
+def over_arm(p):
+    return abs(p[0]) > ARM_X or (abs(p[0]) > TORSO_H[0] - 0.05 and p[2] < TOP - 0.02)
+
+
+def sheet(paths, inner, outer, body=TORSO):
+    """A closed shell through `paths` (rows of points side by side, each from the root to the hem): its outer face
+    `outer(t)` and its inner face `inner(t)` studs off the body (t along the row)."""
+    m = Mesh()
+    rows = len(paths)
+    n = len(paths[0])
+    top, bot = [], []
+    for row in paths:
+        a, b = [], []
+        for k, p in enumerate(row):
+            t = k / (n - 1)
+            nrm = body.normal(p)
+            a.append(m.add(add(p, nrm, outer(t))))
+            b.append(m.add(add(p, nrm, inner(t))))
+        top.append(a)
+        bot.append(b)
+    for i in range(rows - 1):
+        for k in range(n - 1):
+            m.face(top[i][k], top[i][k + 1], top[i + 1][k + 1], top[i + 1][k])
+            m.face(bot[i][k], bot[i + 1][k], bot[i + 1][k + 1], bot[i][k + 1])
+    for i in range(rows - 1):  # the root's edge and the hem
+        m.face(top[i][0], top[i + 1][0], bot[i + 1][0], bot[i][0])
+        m.face(top[i][-1], bot[i][-1], bot[i + 1][-1], top[i + 1][-1])
+    for k in range(n - 1):  # the two ends
+        m.face(top[0][k], bot[0][k], bot[0][k + 1], top[0][k + 1])
+        m.face(top[-1][k], top[-1][k + 1], bot[-1][k + 1], bot[-1][k])
+    return m
+
+
+def arc(path):
+    acc = [0.0]
+    for a, b in zip(path, path[1:]):
+        acc.append(acc[-1] + math.dist(a, b))
+    return acc
+
+
+def segment(path, acc, s0, s1, n):
+    """n points of the polyline between arc lengths s0 and s1."""
+    out, j = [], 0
+    for k in range(n):
+        s = s0 + (s1 - s0) * k / (n - 1)
+        while j < len(acc) - 2 and acc[j + 1] < s:
+            j += 1
+        span = (acc[j + 1] - acc[j]) or 1.0
+        out.append(mix(path[j], path[j + 1], max(0.0, min(1.0, (s - acc[j]) / span))))
+    return out
+
+
+def face_cap(p):
+    """The highest a clump's centre line may run at p: low under the chin (the face's decals are drawn on a sheet before
+    the head, so fur that rises there shows the mouth on it; Studio review 2026-12-09), a little higher beside the
+    jaw, free behind the head."""
+    front = smooth((p[1] - 0.1) / 0.25)
+    centre = 1.0 - smooth((abs(p[0]) - 0.45) / 0.3)
+    return 1.95 - front * (0.52 * centre + 0.4 * (1.0 - centre))
+
+
+def capped(pts, cap, room):
+    """The points lowered under `cap(p) - room`."""
+    if not cap:
+        return pts
+    return [(p[0], p[1], min(p[2], cap(p) - room)) for p in pts]
+
+
+def shingle(paths, body, base, rnd, clump=0.36, overlap=0.4, width=0.14, depth=0.11, rise=0.03, light=0.12,
+            dark=0.1, curl=0.04, shaggy=1.0, min_len=0.12, split=None, cap=None):
+    """Fur laid like roof tiles along `paths` (side by side, each from the root to the hem over `body`): rows of
+    clumps from the hem up to the root, every row `clump` long starting `overlap` of a clump above the one below,
+    staggered by half a path; the rows nearer the root lie higher (`rise` each) and cover the roots of the ones below.
+    `base(t)` is the height of the shell under the fur at t along a path. Returns the meshes by (role, `split(centre)`)
+    (some clumps a shade darker or lighter: `dark`, `light` shares; `split` sorts clumps into pieces)."""
+    j = lambda a: (rnd.random() - 0.5) * 2 * a  # noqa: E731
+    out = {}
+    accs = [arc(p) for p in paths]
+    for i in range(len(paths)):
+        for odd in (0, 1):
+            if odd and i == len(paths) - 1:
+                continue
+            path = paths[i] if not odd else [mix(a, b, 0.5) for a, b in zip(paths[i], paths[i + 1])]
+            acc = accs[i] if not odd else arc(path)
+            total = acc[-1]
+            if total < min_len:
+                continue
+            row = 0
+            end = total - (0.0 if not odd else clump * overlap * 0.5)
+            while end > min_len * 0.5:
+                length = min(end, clump * (0.85 + j(0.15) * shaggy))
+                s0 = max(0.0, end - length)
+                if end - s0 >= min_len:
+                    pts = segment(path, acc, s0, end, 9)
+                    lift_root = base(s0 / total) + depth * 0.55 + rise * row
+                    lift_tip = base(end / total) + depth * 0.35 + rise * row
+                    lifted, ups = on_surface(pts, lambda t, a=lift_root, b=lift_tip: lerp(a, b, t), body)
+                    lifted = capped(lifted, cap, depth * 0.75 + width * 0.6)
+                    roll = rnd.random()
+                    hem = 1.0 if row == 0 else 0.6 if row == 1 else 0.3  # sun on the outer rows
+                    role = FUR_LIGHT if roll < light * hem * 1.6 else FUR_DARK if roll > 1 - dark * (1.6 - hem) else FUR
+                    w = width * (0.88 + j(0.16))
+                    key = (role, split(lifted[len(lifted) // 2]) if split else "")
+                    out.setdefault(key, Mesh()).extend(
+                        clump_mesh(lifted, ups, w, depth * (0.85 + j(0.12)), root=0.8, belly=0.45, tip=0.22, keep=1.7,
+                                   ring=7, curl=curl * shaggy + j(0.012), twist=j(0.05)))
+                row += 1
+                end = s0 + length * overlap
+                if s0 <= 0.0:
+                    break
+    return out
+
+
+def pelt(gid, seed, open_front=22.0, lengths=(0.72, 0.62, 1.0), count=28, ruff=0.24, shaggy=1.0, bulk=0.07,
+         avoid=(), width=0.15, depth=0.11, clump=0.36, light=0.12):
+    """A fur mantle over the shoulders: a dark shell, thick at the neck and thin at the hem, and over it the fur laid
+    like roof tiles from the hem up to the neck (Logic: shingle), a ruff round the back of the neck. `open_front`
+    degrees each side of the throat stay bare, `lengths` = how far it falls over the chest, the shoulders and the back,
+    `bulk` = how much higher it stands over the shoulders, `avoid` = boxes (Blender lo, hi) of the kit's own pieces it
+    stops short of (a quiver on the back, its arrows)."""
+    rnd = random.Random(seed)
+    j = lambda a: (rnd.random() - 0.5) * 2 * a  # noqa: E731
+    lo, hi = math.radians(open_front), 2 * math.pi - math.radians(open_front)
+
+    def blocked(p):
+        return over_arm(p) or any(in_box(p, b, 0.1) for b in avoid)
+
+    def shoulder(phi):
+        return abs(math.sin(phi)) ** 3  # 1 over the shoulders, 0 at the chest and the back
+
+    # the drape paths round the neck, from the neck to the hem
+    paths, phis = [], []
+    n = count
+    for i in range(n):
+        phi = lo + (hi - lo) * i / (n - 1)
+        L = mantle_length(phi, *lengths) * (0.92 + j(0.08) * shaggy)
+        path = walk(neck_start(phi, r=0.56), (math.sin(phi), math.cos(phi), 0.03), L, SHELL, sag=0.03, stop=blocked)
+        if len(path) < 2:
+            path = path * 2
+        paths.append(resample(path, 14))
+        phis.append(phi)
+
+    def base(t, phi=0.0):
+        return lerp(0.13, 0.035, smooth(t)) + bulk * shoulder(phi) * (1 - t)
+
+    # the shell: thick round the neck, thin at the hem, a little short of the fur's hem
+    shell_rows = [resample(segment(p, arc(p), 0.0, arc(p)[-1] * 0.9, 14), 14) for p in paths]
+    shell = sheet(shell_rows, lambda t: 0.004, lambda t: base(t))
+    shell.verts = [v if v[2] <= face_cap(v) - 0.03 else (v[0], v[1], max(face_cap(v) - 0.03, TOP + SHELL * 0.5))
+                   for v in shell.verts]
+    put(f"{gid}-pelt_dark", shell, FUR_DARK)
+
+    # the front half and the two sides of the back are pieces of their own (the importer's triangle budget)
+    meshes = shingle(paths, TORSO, base, rnd, clump=clump, width=width, depth=depth, shaggy=shaggy, light=light,
+                     split=lambda c: "front" if c[1] > 0 else "back" if c[0] < 0 else "back2", cap=face_cap)
+    for (role, half), m in meshes.items():
+        tag = {FUR: "", FUR_DARK: "_dark", FUR_LIGHT: "_light"}[role]
+        put(f"{gid}-{half}{tag}", m, role)
+
+    # the ruff: clumps rising behind and beside the neck and falling outwards (never in front of the face)
+    m = Mesh()
+    n_ruff = 17
+    for i in range(n_ruff):
+        phi = math.radians(lerp(80, 280, (i + 0.5) / n_ruff)) + j(0.03)
+        a = abs(math.atan2(math.sin(phi), math.cos(phi)))  # pi/2 at the side, pi behind
+        rise = ruff * lerp(0.4, 1.0, smooth((a - math.pi / 2) / (math.pi / 2))) * (0.9 + j(0.12))
+        sx, sy = math.sin(phi), math.cos(phi)
+        base_p = head_clear((0.6 * sx, 0.6 * sy, TOP + 0.08), 0.05)
+        up = head_clear((0.66 * sx, 0.66 * sy, TOP + 0.08 + rise), 0.07)
+        out = (0.84 * sx, 0.84 * sy, TOP + 0.08 + rise * 0.6)
+        fall = (1.0 * sx, 1.0 * sy, TOP + 0.06 + rise * 0.1)
+        pts = hair_spline([base_p, up, out, fall], 12)
+        pts = [p if torso_sdf(p) > SHELL + 0.06 else onto(p, SHELL + 0.06) for p in pts]
+        pts = [head_clear(p, 0.05) for p in pts]
+        if any(in_box(p, b, 0.08) for p in pts for b in avoid):
+            continue
+        ups = [norm((p[0] - HEAD_C[0], p[1] - HEAD_C[1], 0.3)) for p in pts]
+        m.extend(clump_mesh(pts, ups, width * 1.2 * (0.9 + j(0.12)), depth * 1.25, root=0.85, belly=0.4,
+                            tip=0.25, curl=0.03))
+    put(f"{gid}-ruff", m, FUR)
+
+
+def hair_spline(points, n):
+    import hair_kit
+
+    return hair_kit.spline(points, n)
+
+
+def arm_pads(gid, seed, side, top=1.33, outer=2.27, inner=0.84, depth=0.69, low=0.92, count=7, width=0.16,
+             fur_depth=0.1, clump=0.4):
+    """Fur over the shoulder: fur laid like roof tiles (shingle) from the top of an upper arm's pauldron (its box: x
+    `inner`..`outer`, top `top`, z +-`depth`, Roblox axes) out over its edges and down the arm's outer side to `low`.
+    Worn on the upper arm, so it swings with the arm. `side` 1 = the right arm, -1 = the left."""
+    rnd = random.Random(seed + (1 if side > 0 else 2))
+    j = lambda a: (rnd.random() - 0.5) * 2 * a  # noqa: E731
+    cx = side * (inner + outer) / 2
+    hx = (outer - inner) / 2
+    body = Body((cx, 0.0, (top + 0.11) / 2), (hx, depth, (top - 0.11) / 2), 0.16)
+    part = "RightUpperArm" if side > 0 else "LeftUpperArm"
+    hub = (side * (inner + 0.3), 0.0, top + 0.05)
+    paths = []
+    for i in range(count):
+        # from the shoulder's front, round its outer side, to its back
+        a = math.radians(lerp(-70, 70, i / (count - 1)) + j(3))
+        heading = (side * math.cos(a), math.sin(a), 0.0)
+        start = add(hub, (0.0, 0.16 * math.sin(a), 0.0))
+        L = (hx * 2 + (top - low)) * lerp(1.0, 0.7, abs(math.sin(a)) ** 1.5) * (0.92 + j(0.06))
+        path = walk(start, heading, L, 0.03, sag=0.05, body=body,
+                    stop=lambda p: p[2] < low or side * p[0] < inner + 0.1)
+        if len(path) < 2:
+            path = path * 2
+        paths.append(resample(path, 12))
+    if side < 0:
+        paths.reverse()  # side by side in one order round the shoulder
+
+    def base(t):
+        return lerp(0.08, 0.03, t)
+
+    put(f"{gid}-pad_dark_{'R' if side > 0 else 'L'}", sheet(paths, lambda t: 0.004, base, body), FUR_DARK, part)
+    meshes = shingle(paths, body, base, rnd, clump=clump, width=width, depth=fur_depth, light=0.22, dark=0.18,
+                     overlap=0.3)
+    suffix = "R" if side > 0 else "L"
+    for (role, _), m in meshes.items():
+        tag = {FUR: "", FUR_DARK: "dark", FUR_LIGHT: "light"}[role]
+        if tag == "dark":
+            PIECES[f"{gid}-pad_dark_{suffix}"][0].extend(m)
+        else:
+            put(f"{gid}-pad{'_' + tag if tag else ''}_{suffix}", m, role, part)
+
+
+def thong(gid, y, half, z, toggle=True, cord_role="darkleather", toggle_role="wood"):
+    """A cord across the open throat of a mantle, from one side of its opening to the other (Roblox height `y`,
+    `half` = half the span, `z` = Roblox z in front of the chest), sagging a little, with a toggle in the middle."""
+    import face_kit as fk
+
+    m = Mesh()
+    yb, zb = y, -z  # Blender z = Roblox y, Blender y = -Roblox z
+    for s0 in (-1, 1):
+        pts = hair_spline([(s0 * half, zb, yb + 0.02), (s0 * half * 0.55, zb + 0.015, yb - 0.035),
+                           (s0 * 0.07, zb + 0.02, yb - 0.05)], 12)
+        ups = [(0.0, 1.0, 0.0)] * len(pts)
+        m.extend(fk.loft_up(pts, 0.022, 0.016, ups, ring=6, twist=1.5))
+    put(f"{gid}-thong", m, cord_role)
+    if toggle:
+        t = Mesh()
+        pts = [(-0.11, zb + 0.035, yb - 0.05), (0.0, zb + 0.045, yb - 0.055), (0.11, zb + 0.035, yb - 0.05)]
+        pts = hair_spline(pts, 8)
+        ups = [(0.0, 1.0, 0.0)] * len(pts)
+        t.extend(fk.loft_up(pts, lambda k: 0.03 * (0.75 + 0.25 * math.sin(math.pi * k)), 0.028, ups, ring=8))
+        put(f"{gid}-toggle", t, toggle_role)
+
+
+# the hunter's wolf pelt over kit_hunter_fur: its quiver and arrows on the back stay free (kits_boxes 2026-12-09)
+WOLF_AVOID = (
+    rb_box((-0.48, -0.59, 0.69), (0.76, 1.31, 1.21)),  # hf_quiver
+    rb_box((-0.59, 1.12, 0.77), (-0.12, 1.77, 1.13)),  # hf_arrow1..5, hf_fletch1..5
+)
+
+
+def wolf():
+    pelt("fur_wolf", seed=11, avoid=WOLF_AVOID)
+    for side in (1, -1):
+        arm_pads("fur_wolf", 11, side)
+    thong("fur_wolf", y=1.06, half=0.3, z=-0.9)
+
+
+def berserk():
+    """The berserker's bear fur over kit_warrior_berserk: bigger and shaggier, its chest short of the leather harness
+    (its top at 1.19), its own arm pads (wb_furpad) kept."""
+    pelt("fur_berserk", seed=23, open_front=24.0, lengths=(0.34, 0.72, 1.15), count=30, ruff=0.3, shaggy=1.4,
+         bulk=0.1, width=0.17, depth=0.13, clump=0.42, light=0.1)
+    thong("fur_berserk", y=1.25, half=0.3, z=-0.92, toggle_role="dark")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the kit
+
+
+GROUPS = {
+    # the hunter's wolf pelt: a mantle over the shoulders and down the back, open at the throat
+    "fur_wolf": wolf,
+    # the berserker's bear fur
+    "fur_berserk": berserk,
+}
+
+
+def build(only=None):
+    PIECES.clear()
+    for gid, make in GROUPS.items():
+        if only is None or gid in only:
+            make()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Blender
+
+
+MAX_PIECE_TRIS = 8500  # tools/faces/face_blend.py: the importer thins a mesh past it
+
+
+def export(out_dir):
+    import bpy
+
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "faces"))
+    import face_blend as fb
+
+    fb.clear()
+    build()
+    over = [f"{n} {sum(len(f) - 2 for f in m.faces)}" for n, (m, _r, _a) in PIECES.items()
+            if sum(len(f) - 2 for f in m.faces) > MAX_PIECE_TRIS]
+    if over:
+        raise SystemExit("pieces over the triangle budget (split them): " + ", ".join(over))
+    for name, (m, role, attach) in PIECES.items():
+        ob = fb.mesh_object(name, m, True)
+        ob.data.materials.append(fb.material(f"role_{role}", (0.5, 0.45, 0.4)))
+    for suffix, loc, size in (("__ref", (0, 0, 0), 1.0), ("__up", (0, 0, 2), 0.1), ("__fwd", (0, 2, 0), 0.1)):
+        bpy.ops.mesh.primitive_cube_add(size=size, location=loc)
+        ob = bpy.context.active_object
+        ob.name = f"{KIT}{suffix}"
+        ob.data.name = ob.name
+    for ob in bpy.context.scene.objects:
+        ob.select_set(True)
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{KIT}.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
+                              export_yup=True, export_materials="NONE", export_normals=True)
+    info = {name: {"attach": attach, "role": role} for name, (m, role, attach) in PIECES.items()}
+    with open(os.path.join(HERE, f"{KIT}.json"), "w") as f:
+        json.dump(info, f, indent=1, sort_keys=True)
+    tris = sum(sum(len(f) - 2 for f in m.faces) for m, _r, _a in PIECES.values())
+    print("exported", path, len(PIECES), "pieces", tris, "triangles")
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    out = args[args.index("--out") + 1] if "--out" in args else os.path.join(HERE, "out")
+    export(out)

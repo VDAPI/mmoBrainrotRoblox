@@ -466,6 +466,14 @@
   wpis w `BEARDS` / `DETAILS` i nazwa w Locale. Nowy malunek: obrazek w `make_face_art.py` (układ klasycznych twarzy),
   wgrany, id w `BodyLooks.paints`, wpis w `PAINTS`. Podgląd: `face_blend.py --render mask_face+<id>`. Nowe pole wyglądu: `ClassLooks.FIELDS`, `DEFAULT_LOOK`, koniec `CharacterLook.WIRE` i `"string?"` na końcu
   `CreateCharacter` / `SetCharacterLook`. Potem `lune run tools/wikidump.luau`; `tests/lookshop.spec` sprawdza resztę.
+- **Część stroju z chmury zamiast części zestawu z PC** (2026-12-09): model w `tools/kits/parts_kit.py` (grupa w
+  `GROUPS`, części `<grupa>-<część>` z rolą koloru z `ClassKits.ROLES` i częścią ciała; futro układane jak dachówki
+  `shingle`, pod brodą najwyżej `face_cap`, bo twarz jest malowana na płachcie przed głową), eksport
+  `parts_kit.py --out art/kits` (GLB + `tools/kits/kit_parts.json`), `python3 tools/kits/gen_kits.py`, podgląd na
+  figurze `fitting.py --glb art/kits/kit_parts.glb --kit kit_parts --only <grupa> --close [--standin "..."]`
+  (pudełka części zestawu z `kits_boxes.json`). W grze wpis w `ClassKits.PATCH` (`add` grupy, `hide` zastępowane
+  części); dopóki w miejscu nie ma modelu `ClassLooks.kit_parts` z tymi grupami, strój wygląda po staremu. Część
+  zestawu, która tylko stoi za wysoko (kołnierz na ustach), obniża `ClassKits.FIT` (`drop` / `squash`) bez importu.
 - **Jaskinia z korytarzem** (2026-12-08): wpis w `Data/CaveTunnels` pod id portalu jaskini (`<mapa>_<jaskinia>`):
   `len`, `turn`, `down`, `stairs`, `wall` / `floor` (materiały terenu), `style` (styl z `WorldGen/Tunnel.STYLES`) i
   `front` (gdzie zaczyna się skała, za licem fasady wylotu). Fasada generatora przy wylocie zostawia przejście przez

@@ -6,6 +6,8 @@ rendered with Cycles from the front, three-quarter, side and back.
 
     python tools/kits/fitting.py --glb art/kits_src/kit_cleric.glb --out DIR [--kit kit_cleric]
                                  [--outfit outfit_cleric_dawn] [--poses idle,walk,run,reach] [--res 360]
+                                 [--only fur_wolf,...]  (only the pieces whose names start so: kit_parts' groups)
+                                 [--close]  (cameras on the upper body)
         -> DIR/<kit>__<outfit>.png (one row per pose) and DIR/<kit>__report.txt (pieces sunk into the body or
            floating off their part, panels the legs pass through in each pose)
 
@@ -107,6 +109,9 @@ POSES = {
         0,
     ),
 }
+
+CLOSE = False  # --close: cameras on the upper body
+STANDIN = None  # --standin: stand-in boxes for a kit's own pieces (its tunic, a quiver)
 
 # Config.Cloth (keep in step with src/shared/Config.luau)
 CLOTH = dict(pitch=0.32, runSpeed=22, front=0.35, margin=0.02, maxSwing=0.5)
@@ -419,7 +424,7 @@ def inside_box(p, name, poses_inv, pad):
     return all(abs(q[i] - c[i]) < s[i] / 2 - pad for i in range(3))
 
 
-def fit(glb, kit, outfit, pose_names, out_dir, res):
+def fit(glb, kit, outfit, pose_names, out_dir, res, only=None):
     clear()
     sc = bpy.context.scene
     pieces = kit_pieces(kit)
@@ -434,6 +439,10 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
     kit_objs = {}
     for o in objs:
         base = o.name.split(".")[0]
+        if only and o.type == "MESH" and not base.endswith(("__ref", "__up", "__fwd")) and \
+                not any(base.startswith(g) for g in only):
+            bpy.data.objects.remove(o)
+            continue
         if o.type != "MESH" or base.endswith(("__ref", "__up", "__fwd")) or base not in pieces:
             if o.type == "MESH" and not base.endswith(("__ref", "__up", "__fwd")) and base not in pieces:
                 print("unlisted mesh", o.name)
@@ -446,7 +455,6 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
         o.data.materials.clear()
         o.data.materials.append(material("role_" + role, hex_rgb(hexc), kind))
         kit_objs[o.name] = o
-    rest_world = {n: o.matrix_world.copy() for n, o in kit_objs.items()}
 
     # the body
     body = {}
@@ -460,6 +468,22 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
     body_rest = {n: o.matrix_world.copy() for n, o in body.items()}
     extras = [o for o in bpy.data.objects if o.get("part") == "Head"]
     extras_rest = {o.name: o.matrix_world.copy() for o in extras}
+
+    # --standin x0,y0,z0,x1,y1,z1: a box on the UpperTorso (kit frame, Roblox axes) standing for a kit's tunic when
+    # only some pieces are shown (kit_parts)
+    if STANDIN:
+        pieces = dict(pieces)
+        shades = ["#5B4A3A", "#3E3329", "#6B5A47", "#4A3C30"]
+        for k, (part, vals) in enumerate(STANDIN):
+            lo, hi = vals[:3], vals[3:]
+            c = [(a + b) / 2 for a, b in zip(lo, hi)]
+            sz = [b - a for a, b in zip(lo, hi)]
+            name = f"standin{k}"
+            o = box(name, c, sz, material(name, hex_rgb(shades[k % len(shades)]), "Leather"), bevel=0.06)
+            kit_objs[name] = o
+            pieces[name] = {"attach": part, "role": "leather"}
+    bpy.context.view_layer.update()  # matrix_world follows a new location only after an update
+    rest_world = {n: o.matrix_world.copy() for n, o in kit_objs.items()}
 
     # panels: the pieces of one panel share a part, a hinge and a side
     panels = {}
@@ -513,12 +537,21 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
         c.data.lens = lens
         return c
 
-    views = [
-        cam("front", (0, 13, 0.4)),
-        cam("three", (8.5, 9.5, 1.6)),
-        cam("side", (13, 0, 0.4)),
-        cam("back", (-3, -12.5, 1.2)),
-    ]
+    if CLOSE:
+        # the upper body: collars, mantles, pauldrons
+        views = [
+            cam("front", (0, 6.2, 1.5), (0, 0, 0.85)),
+            cam("three", (4.2, 4.6, 2.0), (0, 0, 0.85)),
+            cam("side", (6.2, 0, 1.4), (0, 0, 0.85)),
+            cam("back", (-1.6, -6.0, 1.9), (0, 0, 0.85)),
+        ]
+    else:
+        views = [
+            cam("front", (0, 13, 0.4)),
+            cam("three", (8.5, 9.5, 1.6)),
+            cam("side", (13, 0, 0.4)),
+            cam("back", (-3, -12.5, 1.2)),
+        ]
     sc.render.engine = "CYCLES"
     sc.cycles.samples = 24
     try:
@@ -577,7 +610,7 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
                 base = name.split(".")[0]
                 own = pieces[base]["attach"]
                 mw = o.matrix_world
-                for v in o.data.vertices[:: max(1, len(o.data.vertices) // 300)]:
+                for v in list(o.data.vertices)[:: max(1, len(o.data.vertices) // 300)]:
                     p_rb = bl2rb(mw @ v.co)
                     for part in REST:
                         if part == own or part == "Head":
@@ -616,11 +649,23 @@ def fit(glb, kit, outfit, pose_names, out_dir, res):
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     opts = {"--glb": None, "--out": os.path.join(HERE, "out"), "--kit": None, "--outfit": None,
-            "--poses": "idle,walk,run", "--res": "300"}
+            "--poses": "idle,walk,run", "--res": "300", "--only": None}
     i = 0
     while i < len(args):
+        if args[i] == "--close":
+            opts["--close"] = "1"
+            i += 1
+            continue
         opts[args[i]] = args[i + 1]
         i += 2
     glb = opts["--glb"]
     kit = opts["--kit"] or os.path.splitext(os.path.basename(glb))[0]
-    fit(glb, kit, opts["--outfit"], opts["--poses"].split(","), opts["--out"], int(opts["--res"]))
+    only = opts["--only"].split(",") if opts["--only"] else None
+    CLOSE = opts.get("--close") == "1"
+    if opts.get("--standin"):
+        # "x0,y0,z0,x1,y1,z1" (on the UpperTorso) or "Part:x0,...", several separated by ";"
+        STANDIN = []
+        for entry in opts["--standin"].split(";"):
+            part, _, vals = entry.strip().rpartition(":")
+            STANDIN.append((part or "UpperTorso", [float(v) for v in vals.split(",")]))
+    fit(glb, kit, opts["--outfit"], opts["--poses"].split(","), opts["--out"], int(opts["--res"]), only)
