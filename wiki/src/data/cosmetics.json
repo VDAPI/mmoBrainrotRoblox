@@ -126,6 +126,8 @@
     {"class":"Mage","color":"#7A3A1E","color2":"#5A3A22","icon":"❦","id":"outfit_mage_autumn","kind":"outfit","name":{"en":"Autumn Druid","pl":"Druid Jesieni"}},
     {"color":"#A8BCCB","icon":"◐","id":"look_skin_frost","kind":"look","name":{"en":"Skin: Frost","pl":"Skóra: mroźna"}},
     {"color":"#6A5A7E","icon":"◐","id":"look_skin_dusk","kind":"look","name":{"en":"Skin: Dusk","pl":"Skóra: zmierzchowa"}},
+    {"color":"#5A3A24","icon":"✂","id":"look_hair_mane","kind":"look","name":{"en":"Hairstyle: wild mane","pl":"Fryzura: grzywa"}},
+    {"color":"#5A3A24","icon":"✂","id":"look_hair_warrior","kind":"look","name":{"en":"Hairstyle: warrior's braid","pl":"Fryzura: warkocz wojownika"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_handlebar","kind":"look","name":{"en":"Beard: Handlebar moustache","pl":"Zarost: podkręcone wąsy"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_muttonchops","kind":"look","name":{"en":"Beard: Mutton chops","pl":"Zarost: bokobrody"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_forked","kind":"look","name":{"en":"Beard: Forked beard","pl":"Zarost: rozwidlona broda"}},
