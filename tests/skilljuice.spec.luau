@@ -154,6 +154,19 @@ describe("Skill juice of every class (owner 2026-11-10)", function()
 		end
 	)
 
+	-- Studio round 15 (2026-12-09): under Rend the juice's flare and punch lights stacked on the heart's own and lit the
+	-- floor coral; a skill drawing its own look with lights of its own (Data/SgVfxPieces cost) gets no juice light
+	it("a skill flashing its own lights gets no juice light, one without any keeps it", function()
+		expect(plan("rend").lit).toBe(true) -- its heart flashes
+		expect(plan("execute").lit).toBe(true)
+		expect(plan("thunderStrike").lit).toBe(true)
+		expect(plan("doubleShot").lit).toBe(false) -- an archer's shot: no light of its own
+		expect(SkillJuice.ownLight(nil)).toBe(false)
+		local plain = table.clone(SkillVfx.rend) :: any
+		plain.sg = nil
+		expect(SkillJuice.ownLight(plain)).toBe(false) -- the shared look keeps the juice's light
+	end)
+
 	it("weights: finishers and strong shakes are heavy, helping skills light, other blows medium", function()
 		expect(plan("execute").weight).toBe("heavy") -- a finisher
 		expect(plan("heartseeker").weight).toBe("heavy") -- a finisher

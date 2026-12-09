@@ -128,7 +128,8 @@
   połowie, dostaje `pre` (sekundy łuku narysowane przed trafieniem, z czasów `Data/SkillMotions`). Czerwień nie jaśnieje
   ku bieli (to róż: `white = 0`, jasny koniec ku `EMBER`/`HOT`; rozjaśnianie przez `SgKit.lighten`, które czerwień
   prowadzi ku złotu), a tekstura `darkSpark` (kropla) nigdy w czerwieni (krew; `sgvfx.spec` pilnuje Wojownika i szkoły
-  furii), tak samo ciemna czerwień i czerwono-czarny dym (poświata furii `FURY`, dym `ASH`). Pojedynczy zamach Wojownika: `bladeSweep(ctx, look)` w kawałku ciała (łuk z `SkillVfx.slash`), bez `slash`
+  furii), tak samo ciemna czerwień i czerwono-czarny dym (poświata furii `FURY`, dym `ASH`). Światło kawałka liczy
+  się w jego koszcie: umiejętność z własnym światłem nie dostaje światła `Juice` (`SkillJuice.ownLight`). Pojedynczy zamach Wojownika: `bladeSweep(ctx, look)` w kawałku ciała (łuk z `SkillVfx.slash`), bez `slash`
   i `trail`; umiejętność `sg` nie dostaje obrysu stożka ani linii. Runa i inny obrazek na ziemi bez symboli religijnych
   (krzyż, heksagram, oko w trójkącie, cztery jednakowe ramiona); przerysowany obrazek do czasu wgrania: `id = ""`
   i `stand = "<wgrany klucz>"` w `Data/VfxTextures`.

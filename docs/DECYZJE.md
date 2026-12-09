@@ -6416,3 +6416,8 @@
 - 2026-12-09: kolor żywiołu błyskawicy w efektach umiejętności (`VfxController.ELEMENT_COLORS.lightning`) to fiolet
   burzy `#9A7DFF` (≈ `SgMage` `STORM_TINT`), także dla pocisków, smug i świateł; interfejs i `Data/Elements` zostają
   przy żółci `#F2E85A`, ogłuszenie (`stunBurst`, `SgExtra.STUN`) też żółte.
+- 2026-12-09 (piętnasta runda w Studio): umiejętność `sg`, której kawałki gromadzenia, wypuszczenia lub ciosu mają
+  światło w koszcie (`Data/SgVfx<Klasa>`), nie dostaje światła `Juice` (`SkillJuice.ownLight`): trzy ciepłe światła
+  na jednym ciosie barwiły podłogę na koralowo. Bez własnego światła (strzały Łowcy) światło `Juice` zostaje.
+- 2026-12-09: biel burzy Maga to liliowa `#D0C4FF` (było `#F4F0FF`, w rdzeniach, łukach i światłach czytało się biało);
+  światła burzy najwyżej 5 (Grom 34 studów), łuki na dłoni kończą się przed wypuszczeniem (`HAND_ARC_LAST` 0,05 s).

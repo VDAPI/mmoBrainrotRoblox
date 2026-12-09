@@ -478,6 +478,7 @@ local function punch(
 		dir = away,
 		later = verdict == "beat",
 		bare = entry ~= nil and entry.sg == true, -- owner 2026-12-08: the skill's own signature replaces the spray
+		lit = plan.lit, -- Studio round 15: its own lights instead of the juice's
 	})
 end
 
@@ -823,6 +824,7 @@ local function onCast(data: { [string]: any }, skill: SkillData.SkillDef, caster
 			own = caster == player.Character,
 			support = plan.support,
 			bare = entry ~= nil and entry.sg == true, -- owner 2026-12-08: the signature's own gathering instead
+			lit = plan.lit, -- Studio round 15: its own lights instead of the juice's
 		})
 	end
 	if flareDelay > 0 then

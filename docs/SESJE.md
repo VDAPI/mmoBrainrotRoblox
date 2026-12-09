@@ -16293,6 +16293,17 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   między nimi (zostawały drzazgi obok głowy po rzucie), wstęgi Nawałnicy fioletowe zamiast prawie białych. Pliki:
   `Vfx/Juice`, `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Controllers/VfxController`, `Config`,
   `tests/sgvfx.spec.luau`.
+- Piętnasta runda w Studio (brzoskwinia, ciemny karmazyn i żółte światła zniknęły, mgiełki czerwieni 1,6×): pod
+  Rozdarciem trzy pomarańczowe światła (błysk i uderzenie `Juice` na sercu ciosu) barwiły podłogę na koralowo, więc
+  umiejętność, której kawałki mają własne światło (koszt w `Data/SgVfx<Klasa>`), nie dostaje światła od `Juice`
+  (`SkillJuice.ownLight`, `Plan.lit`, `Juice.Opts.lit`); 7 umiejętności Łowcy bez własnego światła (np. Podwójny Strzał)
+  je zachowuje. Burza Maga: biel burzy liliowa (`STORM_WHITE` `#D0C4FF`, było prawie białe (244,240,255) w Gromie,
+  Kulistym Piorunie, Pancerzu Burzy i drugim błysku rdzeni), rdzeń burzy domyślnie 0,3 ku fioletowi, drugi błysk 3
+  zamiast 4, piorun Gromu 0,2 ku bieli przy jasności 2, jego światło nieba fioletowe 5 na 34 (było białe 8 na 40),
+  wstęgi Pancerza Burzy 0,2 ku bieli; łuki na dłoni Pioruna nie zaczynają się w ostatnich 0,05 s rzutu i gasną
+  najpóźniej przy wypuszczeniu (wisiały 0,08 s po rzucie). Wojownik: krąg i poświata Brutalnego Ciosu oraz wir Rzezi w
+  kolorze furii zamiast czystej wściekłości. Pliki: `Logic/SkillJuice`, `Vfx/Juice`, `Vfx/SgMage`, `Vfx/SgWarrior`,
+  `Controllers/VfxController`, `tests/skilljuice.spec.luau`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

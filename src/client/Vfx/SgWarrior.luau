@@ -1703,7 +1703,7 @@ pieces.sgwCarnageVortex = function(ctx: Ctx)
 		alphaSeq = ns({ { 0, 0.8 }, { 0.3, 0 }, { 1, 0.3 } }),
 		parallel = true,
 	})
-	SgKit.disc(chest, "swirl", 1.5, RAGE, { from = 3, grow = 0.8, spin = -10, seconds = 0.55, alpha = 0.2 })
+	SgKit.disc(chest, "swirl", 1.5, FURY, { from = 3, grow = 0.8, spin = -10, seconds = 0.55, alpha = 0.2 })
 end
 
 pieces.sgwCarnageCore = function(ctx: Ctx)
@@ -2360,7 +2360,8 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		return
 	end
 	local look = lookOf(ctx)
-	SgKit.disc(at, "ring", 3.2, RAGE, {
+	-- (Studio round 15: plain rage (216,53,42) in the large glows read darker than the rest) the soft layers burn as fury
+	SgKit.disc(at, "ring", 3.2, FURY, {
 		onGround = false,
 		lift = 0,
 		tilt = CFrame.Angles(0, yawOf(look), 0) * CFrame.Angles(math.pi / 2, 0, 0),
@@ -2381,7 +2382,7 @@ pieces.sgwBrutalStrikeShock = function(ctx: Ctx)
 		parallel = true,
 		squash = -0.5,
 	})
-	spray(ctx, at, "glow", RAGE, 10, {
+	spray(ctx, at, "glow", FURY, 10, {
 		dir = look,
 		spread = 45,
 		speed = { 6, 12 },

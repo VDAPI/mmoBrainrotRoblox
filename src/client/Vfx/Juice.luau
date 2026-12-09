@@ -53,6 +53,8 @@ export type Opts = {
 	-- owner 2026-12-08 (skill signatures, Data/SgVfxPieces): the skill draws its own flare and blow (SkillVfx sg):
 	-- only the light stays (the camera kick and the sound are the controller's)
 	bare: boolean?,
+	-- (Studio round 15) a bare skill whose own pieces flash lights (SkillJuice.ownLight): not even the light stays
+	lit: boolean?,
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -208,7 +210,7 @@ function Juice.flare(at: Vector3, o: Opts)
 	local core = tint:Lerp(WHITE, style.white)
 	local layers = SkillJuice.flareLayers(o.weight, viewOf(o))
 	if o.bare then
-		if layers.light then
+		if layers.light and not o.lit then
 			local cfg = Config.Vfx.juice
 			bareLight(at, o, w.light * 0.6, cfg.lightBrightness * 0.6, cfg.lightTime * 0.6)
 		end
@@ -235,7 +237,7 @@ function Juice.punch(at: Vector3, o: Opts)
 	local support = o.support == true
 	local layers = SkillJuice.punchLayers(o.style, o.weight, viewOf(o), support, o.later == true)
 	if o.bare then
-		if layers.light then
+		if layers.light and not o.lit then
 			local cfg = Config.Vfx.juice
 			bareLight(at + Vector3.new(0, 1, 0), o, w.light, cfg.lightBrightness, cfg.lightTime)
 		end

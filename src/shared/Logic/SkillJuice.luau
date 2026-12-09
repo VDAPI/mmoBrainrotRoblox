@@ -14,6 +14,7 @@
 
 local Config = require("../Config")
 local GraphicsLevel = require("./GraphicsLevel")
+local SgVfxPieces = require("../Data/SgVfxPieces")
 local SkillJuiceData = require("../Data/SkillJuice")
 local SkillTypes = require("../Data/Skills/Types")
 local SkillVfx = require("../Data/SkillVfx")
@@ -31,6 +32,7 @@ export type Plan = {
 	anchor: string, -- "l" | "r" | "both" | "weapon": where the flare shows
 	flareAt: string, -- "start" (the cast event) | "release" (a gathered spell: when it is let go)
 	shake: number, -- our own camera kick when the blow lands (0 = none)
+	lit: boolean, -- the skill's own pieces flash lights of their own: the juice adds none (SkillJuice.ownLight)
 }
 
 -- Kinds that neither strike nor help much: a light punch unless the skill shakes or stops the blow.
@@ -57,6 +59,34 @@ function SkillJuice.weightOf(skill: SkillLike, entry: EntryLike?): string
 		return "light"
 	end
 	return "medium"
+end
+
+-- (Studio round 15, 2026-12-09: under Rend three warm lights stacked, the juice's flare and punch over the heart's
+-- own, and lit the floor coral) whether a skill drawing its own look (`sg`) flashes lights of its own: any piece of
+-- its gathering, release or blow with a light in its cost (Data/SgVfxPieces). Such a skill gets no juice light; one
+-- whose pieces have none (an archer's shot) keeps it.
+local function anyLit(list: { string }?): boolean
+	if not list then
+		return false
+	end
+	for _, name in list do
+		local spec = SgVfxPieces[name]
+		if spec and spec.cost.lights > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+function SkillJuice.ownLight(entry: EntryLike?): boolean
+	if not entry or entry.sg ~= true then
+		return false
+	end
+	return anyLit(entry.castFx)
+		or anyLit(entry.releaseFx)
+		or anyLit(entry.impact)
+		or anyLit(entry.strike)
+		or anyLit(entry.land)
 end
 
 -- One step lighter (later waves, further targets, later links of a chain).
@@ -108,6 +138,7 @@ function SkillJuice.plan(skill: SkillLike, entry: EntryLike?, element: any): Pla
 		anchor = SkillJuice.anchorOf(skill, entry),
 		flareAt = if castFx and #castFx > 0 then "release" else "start",
 		shake = SkillJuice.ownShake(weight, support, if entry then entry.shake else nil),
+		lit = SkillJuice.ownLight(entry),
 	}
 end
 

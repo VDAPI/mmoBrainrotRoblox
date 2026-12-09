@@ -42,7 +42,9 @@ local DUST = Color3.fromHex("#8A7A66")
 local ICE_WHITE = Color3.fromHex("#F2FCFF")
 local ICE_DEEP = Color3.fromHex("#3F8FD6")
 local MIST = Color3.fromHex("#D8F1FF")
-local STORM_WHITE = Color3.fromHex("#F4F0FF")
+-- (Studio round 15, 2026-12-09: the storm's white (244,240,255), and cores and lights lightened from it, read white,
+-- not violet: Thunder Strike, Ball Lightning, Storm Armor) the storm's brightest is a lilac white
+local STORM_WHITE = Color3.fromHex("#D0C4FF")
 local STORM_VIOLET = Color3.fromHex("#B49BFF")
 local STORM_DEEP = Color3.fromHex("#8C6CFF") -- (Studio round 11: lilac under bloom read white) a deeper violet
 local CLOUD = Color3.fromHex("#2A2A36")
@@ -623,16 +625,17 @@ local function coreIce(ctx: Ctx, at: Vector3)
 	light(ctx, at, color, size * 3.5, 4, 0.28)
 end
 
--- (Studio round 11: Chain Lightning "core white/cream, no violet tint at the end") a violet core where the chain strikes
+-- (Studio round 11: Chain Lightning "core white/cream, no violet tint at the end") a violet core where the chain strikes;
+-- (round 15: the other storm cores and their second flash, (244,240,255) at 4, read white) every core a third violet
 local CORE_TINT: { [string]: number } = { chainLightning = 0.7, lightningBolt = 0.5 }
 
 local function coreStorm(ctx: Ctx, at: Vector3)
 	local size, s, color = coreSize(ctx), ctx.simple, ctx.color
-	SgKit.core(at, STORM_WHITE:Lerp(STORM_DEEP, CORE_TINT[ctx.skill.id] or 0), size, 0.14, s)
+	SgKit.core(at, STORM_WHITE:Lerp(STORM_DEEP, CORE_TINT[ctx.skill.id] or 0.3), size, 0.14, s)
 	crackle(at, color, 18, size * 7, s)
 	light(ctx, at, STORM_VIOLET:Lerp(color, 0.3), size * 4, 4, 0.12)
 	if not ctx.simple then
-		SgKit.after(0.13, light, ctx, at, STORM_WHITE, size * 3, 4, 0.08)
+		SgKit.after(0.13, light, ctx, at, STORM_WHITE, size * 3, 3, 0.08)
 	end
 end
 
@@ -2466,12 +2469,19 @@ end
 -- Crackling arcs flicking off a moving point every `step` s for the cast (a charged hand or tip).
 -- (Studio round 14: "slivers remain beside the head" after the release: an arc stays where it was drawn while the hand
 -- swings on, so an arm thrown from the sky to the target left them hanging) the hand's arcs live as long as the step
--- between them and a little more, so none outlives the hand by much.
+-- between them and a little more; (round 15: an arc drawn 0.15 s into a 0.16 s cast still hung 3 studs off the thrown
+-- hand at 0.18 s) none starts in the cast's last 0.05 s and none outlives the release.
+local HAND_ARC_LAST = 0.05
 local function handArcs(k: Cast, f: Follow, color: Color3, reach: number, step: number, s: boolean, look: ArcLook?)
-	local o: ArcLook = { white = look and look.white, brightness = look and look.brightness, life = step + 0.03 }
-	every(k.seconds, step, function()
+	every(k.seconds, step, function(i: number)
+		local left = k.seconds - (i - 1) * step
 		local cf = f()
-		if cf then
+		if cf and left >= HAND_ARC_LAST then
+			local o: ArcLook = {
+				white = look and look.white,
+				brightness = look and look.brightness,
+				life = math.min(step + 0.03, left),
+			}
 			local p = cf.Position
 			arc(p, p + rng:NextUnitVector() * reach * rng:NextNumber(0.6, 1), color, 0.3, s, nil, o)
 		end
@@ -2827,6 +2837,7 @@ pieces.sgmStormArmor = function(ctx: Ctx)
 				width = 0.3,
 				life = 0.2,
 				key = "trailStreak",
+				white = 0.2, -- (round 15: the head 0.45 toward white read white)
 				emit = "spark",
 				rate = 40,
 				emitOpts = { speed = { 2, 5 }, life = { 0.06, 0.14 }, size = { 0.25, 0 }, parallel = true },
@@ -2854,7 +2865,7 @@ pieces.sgmThunderStrikeCast = function(ctx: Ctx)
 			arc(
 				p,
 				p + Vector3.new(rng:NextNumber(-2, 2), rng:NextNumber(5, 8), rng:NextNumber(-2, 2)),
-				STORM_WHITE,
+				STORM_WHITE:Lerp(STORM_VIOLET, 0.3),
 				0.35,
 				s,
 				3
@@ -2928,6 +2939,7 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 	local s, color = ctx.simple, ctx.color
 	local g = ground(at)
 	local sky = g + Vector3.new(rng:NextNumber(-3, 3), 34, rng:NextNumber(-3, 3))
+	-- (round 15: its core (239,233,255) at 3 read white) a fifth toward white at 2
 	SgKit.bolt(sky, at, STORM_WHITE:Lerp(STORM_VIOLET, 0.25), {
 		width = 2.4,
 		pieces = 3,
@@ -2935,6 +2947,8 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 		forks = 0,
 		seconds = 0.25,
 		jag = 3,
+		white = 0.2,
+		brightness = 2,
 		simple = s,
 	})
 	SgKit.spray(g + Vector3.new(0, 15, 0), "glow", STORM_WHITE, 8, {
@@ -2966,7 +2980,8 @@ pieces.sgmThunderStrike = function(ctx: Ctx)
 		STORM_WHITE:Lerp(STORM_VIOLET, 0.4),
 		{ seconds = 1.1, from = 0.3, grow = 0.1, alpha = 0.15 }
 	)
-	light(ctx, g + Vector3.new(0, 6, 0), STORM_WHITE, 40, 8, 0.2)
+	-- (round 15: a white light at 8 over 40 studs) the strike lights the scene violet, softer
+	light(ctx, g + Vector3.new(0, 6, 0), STORM_WHITE:Lerp(STORM_VIOLET, 0.4), 34, 5, 0.2)
 end
 
 -- Thunderstorm (firewall): arcs climbing from the raised tip into the gathering cloud, then rain and a faint sigil under
@@ -3067,6 +3082,8 @@ pieces.sgmThunderstormBolt = function(ctx: Ctx)
 		forks = 1,
 		seconds = 0.2,
 		jag = 2,
+		white = 0.25,
+		brightness = 2,
 		simple = s,
 	})
 	SgKit.ring(g + Vector3.new(0, 0.3, 0), "spark", STORM_WHITE:Lerp(color, 0.4), 18, 18, {
@@ -3230,7 +3247,7 @@ pieces.sgmLightningLance = function(ctx: Ctx)
 		simple = s,
 	})
 	crackle(b, color, 20, 20, s)
-	light(ctx, (a + b) / 2, STORM_WHITE, 30, 5, 0.25)
+	light(ctx, (a + b) / 2, STORM_WHITE:Lerp(STORM_VIOLET, 0.4), 26, 4, 0.25)
 end
 
 -- Tempest: wind and static whirling round the caster while the sky darkens, then the eye of the storm turning on the
