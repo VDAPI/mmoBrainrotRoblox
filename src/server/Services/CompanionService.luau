@@ -424,12 +424,23 @@ end
 
 -- Movement ------------------------------------------------------------------------------------------------------------
 
+-- Studio Play 2026-12-08: the risers of a staircase are walls to a level ray, and the leader steered off the Great
+-- Stairs and stood under the terrace. A hit is a step when a ray STEP_RISE higher, from the same point, passes it by
+-- more than STEP_DEPTH (a wall stops both at the same distance).
+local STEP_RISE = 1.6
+local STEP_DEPTH = 1
+local function isStep(origin: Vector3, direction: Vector3, hit: RaycastResult): boolean
+	local over = Workspace:Raycast(origin + Vector3.new(0, STEP_RISE, 0), direction, probeParams)
+	return over == nil or over.Distance > hit.Distance + STEP_DEPTH
+end
+
 local function blocked(root: BasePart, humanoid: Humanoid, dx: number, dz: number, reach: number): boolean
 	local direction = Vector3.new(dx, 0, dz) * reach
 	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 	for _, y in { feet + 1.5, root.Position.Y } do
-		local hit = Workspace:Raycast(Vector3.new(root.Position.X, y, root.Position.Z), direction, probeParams)
-		if hit and hit.Normal.Y < 0.6 then
+		local origin = Vector3.new(root.Position.X, y, root.Position.Z)
+		local hit = Workspace:Raycast(origin, direction, probeParams)
+		if hit and hit.Normal.Y < 0.6 and not isStep(origin, direction, hit) then
 			return true
 		end
 	end
@@ -566,7 +577,7 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 	}
 	entries[player] = entry
 	local root = playerRoot(player)
-	if mapOf(player, char) == def.map and root then
+	if mapOf(player, char) == def.map and root and Companion.spawnNow(entry.state, toFlat(root.Position, def.map)) then
 		-- the build yields: Refresh runs in the loop of every player's companion
 		task.spawn(spawnFigure, player, entry, Companion.spawnPoint(entry.state, toFlat(root.Position, def.map)))
 	else
@@ -589,8 +600,26 @@ function CompanionService.Refresh(player: Player)
 		remove(player)
 		return
 	end
-	local want = Companion.want(char.quests, char.level)
 	local entry = entries[player]
+	-- where the player stands: a companion that can walk with them there goes first (Logic/Companion.want)
+	local root = playerRoot(player)
+	if not root and entry then
+		-- no body for a moment (respawn, loading): the companion stays while its objectives are open
+		local quest = questOf(entry.quest)
+		if quest and Companion.openIn(entry.def, quest.objectives, progressOf(char, entry.quest)) then
+			return
+		end
+	end
+	local mapId = mapOf(player, char)
+	local where: Companion.Where? = if root
+		then {
+			map = mapId,
+			x = toFlat(root.Position, mapId).x,
+			z = toFlat(root.Position, mapId).z,
+			current = if entry then entry.quest else nil,
+		}
+		else nil
+	local want = Companion.want(char.quests, char.level, nil, where)
 	if entry and want and entry.quest == want.quest and entry.def == want.def then
 		return
 	end

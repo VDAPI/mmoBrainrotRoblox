@@ -16132,3 +16132,6 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   walką), `PathService` (bez `inRun`), `Data/Npcs` (usługa `expreset`, `oblivion_monk`), `Data/Town/npcExtra` (240, 10),
   `Data/NpcLooks`, `Data/NpcStyles`, `Logic/MapMarkers`, `WorldMap/Cards`, `NpcController` (okno potwierdzenia z poziomem,
   procentem i ceną), `Config.ExpReset`, `tools/balance_reasons`, Locale, `docs/ROZWOJ.md` 2.9, `docs/DESIGN.md`, dane wiki.
+- Druga runda Studio Play: `Logic/Companion` (`Where`, `candidates`, `reachable`, `spawnNow`), `Services/CompanionService`
+  (`Refresh` z miejscem gracza, bez ciała zostaje obecny; `isStep` w `blocked`), `UI/QuestText` (`companionFigure(questId)`,
+  wskazanie towarzysza tylko w fazie `wait`), test „where the player stands…”.

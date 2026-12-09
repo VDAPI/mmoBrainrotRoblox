@@ -125,12 +125,12 @@ local DATA: Source = {
 	side = Quests.npcList :: { any },
 }
 
--- The companion the character's quests want now (story first, then side quests in Quests.npcList order), or nil.
-function Companion.want(quests: any, _level: number?, source: Source?): Want?
-	if type(quests) ~= "table" then
-		return nil
-	end
-	local lists = source or DATA
+-- Where the player is for Companion.want: map, map-relative x / z and the quest of the companion they have now.
+export type Where = { map: string, x: number, z: number, current: string? }
+
+-- Every companion the character's quests want now, story first, then side quests in Quests.npcList order.
+local function candidates(quests: any, lists: Source): { { want: Want, quest: any, progress: { number }? } }
+	local out = {}
 	local main = quests.main
 	if type(main) == "table" and type(main.id) == "string" then
 		local quest = lists.main(main.id)
@@ -138,7 +138,11 @@ function Companion.want(quests: any, _level: number?, source: Source?): Want?
 		if quest and def then
 			local index = Companion.openIn(def, quest.objectives, main.progress)
 			if index then
-				return { quest = quest.id, kind = "main", def = def, objective = index }
+				table.insert(out, {
+					want = { quest = quest.id, kind = "main" :: Kind, def = def, objective = index },
+					quest = quest,
+					progress = main.progress,
+				})
 			end
 		end
 	end
@@ -149,11 +153,88 @@ function Companion.want(quests: any, _level: number?, source: Source?): Want?
 		if def and type(entry) == "table" then
 			local index = Companion.openIn(def, quest.objectives, entry.progress)
 			if index then
-				return { quest = quest.id, kind = "side", def = def, objective = index }
+				table.insert(out, {
+					want = { quest = quest.id, kind = "side" :: Kind, def = def, objective = index },
+					quest = quest,
+					progress = entry.progress,
+				})
 			end
 		end
 	end
-	return nil
+	return out
+end
+
+-- Whether a wanted companion can walk with a player standing at `where` now: on its map, and a leader whose escort is
+-- still ahead only with the player within `radius` of its start or (not `startOnly`) within resumeRoute of its route.
+local function reachable(
+	c: { want: Want, quest: any, progress: { number }? },
+	where: Where,
+	radius: number,
+	startOnly: boolean?
+): boolean
+	local def = c.want.def
+	if def.map ~= where.map then
+		return false
+	end
+	if def.mode ~= "lead" or Companion.escortDone(c.quest, c.progress) then
+		return true
+	end
+	local from = Companion.fromOf(def)
+	if not from then
+		return false
+	end
+	local player = { x = where.x, z = where.z }
+	if distance(from, player) <= radius then
+		return true
+	end
+	if startOnly then
+		return false
+	end
+	local route = Companion.route(def, Companion.escortOf(c.quest), from)
+	return #route >= 2 and NavPath.progress(route, flat(where.x, where.z), 1).distance <= Config.Companion.resumeRoute
+end
+
+-- The companion the character's quests want now (story first, then side quests in Quests.npcList order), or nil.
+-- With `where` (owner 2026-12-08, Studio Play: Borys never joined side_den while the story's leader waited for the
+-- player on another map): the one walking with the player stays while it can; else the first that can walk with
+-- them where they stand (a story leader whose start they reach within `rejoin` takes over from a side companion);
+-- when none can, the first one (it waits for them: phase "back").
+function Companion.want(quests: any, _level: number?, source: Source?, where: Where?): Want?
+	if type(quests) ~= "table" then
+		return nil
+	end
+	local list = candidates(quests, source or DATA)
+	if #list == 0 then
+		return nil
+	end
+	if not where then
+		return list[1].want
+	end
+	local c = Config.Companion
+	local first: Want? = nil
+	for _, candidate in list do
+		if reachable(candidate, where, c.catchUp) then
+			first = candidate.want
+			break
+		end
+	end
+	for _, candidate in list do
+		if candidate.want.quest == where.current and reachable(candidate, where, c.catchUp) then
+			-- the one with the player stays, unless the story's leader is right at its start
+			local story = list[1]
+			if
+				first
+				and first ~= candidate.want
+				and story.want == first
+				and first.kind == "main"
+				and reachable(story, where, c.rejoin, true)
+			then
+				return first
+			end
+			return candidate.want
+		end
+	end
+	return first or list[1].want
 end
 
 -- The escort objective of a leading companion's quest (one of `during`) and its index.
@@ -265,6 +346,15 @@ function Companion.resumeAt(state: State, player: Flat): Point?
 	end
 	local ahead = NavPath.at(state.route, math.min(progress.along + c.followDist, NavPath.length(state.route)))
 	return Companion.toward(player, ahead, math.min(c.followDist, distance(player, ahead)))
+end
+
+-- Whether a fresh companion appears at once (Studio Play 2026-12-08: a story leader appeared 1384 studs away at its
+-- start and stood there): a follower always, a leader with the player within catchUp of its start or on its route
+-- (resumeAt); else it waits unseen for them (phase "back").
+function Companion.spawnNow(state: State, player: Flat): boolean
+	return state.mode == "follow"
+		or distance(state.from, player) <= Config.Companion.catchUp
+		or Companion.resumeAt(state, player) ~= nil
 end
 
 -- Where the figure appears: a leading companion at its start (or, joining again, next to a player on its route:

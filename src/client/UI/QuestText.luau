@@ -192,34 +192,39 @@ end
 -- S101b: `place` = locale key of a point's name (a dialogue hint), shown under the star on the world map.
 export type Target = { map: string, x: number?, z: number?, npc: string?, place: string? }
 
--- S101b: the companion figure of the local player (Workspace.World.Companions), if streamed in.
-local function companionFigure(): BasePart?
+-- S101b: the companion figure of the local player (Workspace.World.Companions) for quest `questId`, if streamed in
+-- (2026-12-08: another quest's companion may walk with them).
+local function companionFigure(questId: string): BasePart?
 	local world = Workspace:FindFirstChild("World")
 	local folder = world and world:FindFirstChild("Companions")
 	if not folder then
 		return nil
 	end
 	for _, model in folder:GetChildren() do
-		if model:GetAttribute("CompanionOf") == Players.LocalPlayer.UserId then
+		if
+			model:GetAttribute("CompanionOf") == Players.LocalPlayer.UserId
+			and model:GetAttribute("CompanionQuest") == questId
+		then
 			return model:FindFirstChild("HumanoidRootPart") :: BasePart?
 		end
 	end
 	return nil
 end
 
--- S101b: an escort objective points at the companion while it is farther than Config.Companion.leadWait from the
--- player, else at the goal; when the companion went back, at its start.
+-- S101b: an escort objective points at the companion while it waits for the player farther than
+-- Config.Companion.leadWait from them (2026-12-08: not while it hurries after a player ahead of it), else at the goal;
+-- when the companion went back or walks with another quest, at its start.
 local function escortTarget(quest: any, objective: Objective): Target?
 	local map = Maps.get(objective.map or "")
 	if not map then
 		return nil
 	end
-	local figure = companionFigure()
+	local figure = companionFigure(quest.id)
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if figure and root then
 		local gap = Vector3.new(figure.Position.X - root.Position.X, 0, figure.Position.Z - root.Position.Z)
-		if gap.Magnitude > Config.Companion.leadWait then
+		if gap.Magnitude > Config.Companion.leadWait and State.Get({ "companion", "phase" }) == "wait" then
 			return {
 				map = map.id,
 				x = figure.Position.X - map.offset.x,
@@ -231,7 +236,8 @@ local function escortTarget(quest: any, objective: Objective): Target?
 	end
 	local def = quest.companion
 	local from = if def then Companion.fromOf(def) else nil
-	if from and State.Get({ "companion", "phase" }) == "back" then
+	local mine = State.Get({ "companion", "quest" }) == quest.id
+	if from and (not mine or State.Get({ "companion", "phase" }) == "back") then
 		return { map = map.id, x = from.x, z = from.z }
 	end
 	return { map = map.id, x = objective.x, z = objective.z, place = objective.place }
