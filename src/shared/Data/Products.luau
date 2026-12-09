@@ -32,12 +32,12 @@ export type Pass = {
 -- the Creator Hub, not here; paste the id (EXP-...) into subscriptionId. Empty id: simulated in Studio, "coming soon" on
 -- live servers.
 export type Subscription = { key: string, subscriptionId: string, enabled: boolean }
-export type ShopCat = "scroll" | "service" | "consumable" | "backpack"
+export type ShopCat = "scroll" | "service" | "consumable" | "backpack" | "gold"
 export type ShopEntry = {
 	key: string,
 	-- how the server grants it (S122: "lure" = Cloak of Luring time; S134d: "autoPotion" = Auto Potions time or forever,
 	-- "autoGrind" = Auto Hunt seconds in the bank)
-	kind: "item" | "rename" | "lure" | "autoPotion" | "autoGrind",
+	kind: "item" | "rename" | "lure" | "autoPotion" | "autoGrind" | "gold",
 	cat: ShopCat, -- the section of the "Items" tab (DESIGN-17 §1)
 	itemId: string?,
 	n: number?, -- S122: stack size of an item entry, default 1 (the price is per pack)
@@ -51,6 +51,9 @@ export type ShopEntry = {
 	-- (smith rerolls) or on changing one (the Scroll of Protection on a chance upgrade). The odds show at the smith before
 	-- it is spent; where PolicyService says ArePaidRandomItemsRestricted the shop refuses it (Logic/Premium.canBuy).
 	random: boolean?,
+	-- 2026-12-10 (owner: gold for Robux): a `gold` entry gives goldPerLevel x the active character's level in gold
+	-- (Logic/Premium.goldOf), always with a daily or weekly limit (tests/paywall.spec).
+	goldPerLevel: number?,
 }
 -- S97: a premium mount (Developer Product, granted to the active character; Data/Mounts entry with source "premium").
 export type MountProduct = { key: string, productId: number, robux: number, mount: string, enabled: boolean }
@@ -165,6 +168,12 @@ local SHOP: { ShopEntry } = {
 	{ key = "hunt_1h", kind = "autoGrind", cat = "service", seconds = 3600, price = 100 },
 	{ key = "hunt_5h", kind = "autoGrind", cat = "service", seconds = 5 * 3600, price = 420 },
 	{ key = "hunt_24h", kind = "autoGrind", cat = "service", seconds = 24 * 3600, price = 1500 },
+	-- 2026-12-10 (owner: "buy gold for Robux"; the fourth DESIGN-17 §0.2 exception, tests/paywall.spec): gold for the
+	-- active character, x its level so every level gets the same share of its income. Small limits on purpose: at
+	-- level 70 the daily packs give ~28,000 gold (about 0.8 of one level's income, Data/ItemValue), the weekly ~70,000.
+	{ key = "gold_small", kind = "gold", cat = "gold", goldPerLevel = 100, price = 50, dailyLimit = 2 },
+	{ key = "gold_medium", kind = "gold", cat = "gold", goldPerLevel = 300, price = 100, dailyLimit = 1 },
+	{ key = "gold_large", kind = "gold", cat = "gold", goldPerLevel = 1000, price = 300, weeklyLimit = 1 },
 }
 
 -- S97: disabled until the owner decides (price in Robux, product id from the Creator Hub). Same speed cap as every
@@ -210,7 +219,7 @@ for _, pass in PASSES do
 	passByKey[pass.key] = pass
 end
 -- Sections of the "Items" tab in order (S120; S122 fills `consumable` with the Elixir of Wholeness).
-local SHOP_CATS: { ShopCat } = { "scroll", "service", "consumable", "backpack" }
+local SHOP_CATS: { ShopCat } = { "gold", "scroll", "service", "consumable", "backpack" }
 
 local shopByKey: { [string]: ShopEntry } = {}
 local shopByCat: { [string]: { ShopEntry } } = {}

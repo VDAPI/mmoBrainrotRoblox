@@ -116,6 +116,14 @@ function Premium.canBuy(
 end
 
 -- The counters after one purchase of `entry` (an entry without limits returns limitsOf unchanged).
+-- 2026-12-10: gold of a `gold` shop entry for a character of `level` (0 for other entries).
+function Premium.goldOf(entry: Products.ShopEntry, level: number): number
+	if entry.kind ~= "gold" or not entry.goldPerLevel then
+		return 0
+	end
+	return math.floor(entry.goldPerLevel * math.max(1, level))
+end
+
 function Premium.countPurchase(
 	entry: Products.ShopEntry,
 	account: { shopLimits: ShopLimits?, dailyLimits: OldDailyLimits? },

@@ -16544,3 +16544,8 @@ Zgłoszenia właściciela z gry na żywo.
 - Wardrobe.luau: lista wierszy → VendorShop.shelf + własny pasek (VendorShop.bar), nazwa pod posiadaną kartą (VendorShop Entry.Caption), bonus zwierzaka nad podglądem i w pasku.
 - Data/PetBonuses + CosmeticService źródło "pet" (Invalidate przy spawnPet); tests/petbonuses.spec.
 - ClassLooks: fryzury bez `paid`; CharacterLook.changeCost/canChange: zmiana tylko włosów u Cyrulika za 0; LookWindow „Włosy i broda: za darmo.”
+
+## 2026-12-10 ekonomia: wartość przedmiotów, uczty gildii, paczki złota
+- `Data/ItemValue` (perLevel 8, buyMul 3, craftMul 2,25), `Data/Rarities.sellMul` (1/2,5/6/15/40), `Logic/ItemValue.equipment` (sellMul raz).
+- Gildie: `Data/GuildSkills` (MAX_LEVEL 10, `maxLevel` Rozbudowy 5, `feasts`), `Data/GuildProgress.SKILL_UNLOCK`, `Logic/Guild` (skillMax, feastCost/feastLeft/feastBonuses, feast), `GuildService` (remote `GuildFeast`, źródło statystyk z ucztami, pętla Invalidate po końcu uczty), `Guild/Runtime` (stan `feasts`), okno gildii: karty uczt w „Umiejętnościach”, wpis kroniki `feast`.
+- Sklep: `Data/Products` (kind/cat `gold`, `goldPerLevel`, gold_small/medium/large), `Logic/Premium.goldOf`, `PremiumShopService.buyGold`, `ShopPayload.PREMIUM_BUY_KINDS`, karta w `PremiumShop/Items`; testy `guild.spec`, `paywall.spec`.

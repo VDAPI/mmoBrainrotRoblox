@@ -3365,7 +3365,8 @@ function Balance.targets1_20(): { TargetRow }
 			c
 		)
 		local drops = eco.dropGold / eco.killGold
-		target(rows, `S32.economy.{c}.drops`, "economy", `{c}: sprzedaż dropu / złoto z zabić`, drops, 0.3, 0.55, c)
+		-- owner 2026-12-10 (items must be worth something): 0.30-0.55 -> 0.60-0.90 (Data/ItemValue, Rarities.sellMul)
+		target(rows, `S32.economy.{c}.drops`, "economy", `{c}: sprzedaż dropu / złoto z zabić`, drops, 0.6, 0.9, c)
 	end
 	-- S91: the new targets of the 1-20 retune (ids "S91.*"), asserted by the block "Balance 1-20: S91"
 	for _, row in Balance.targetsS91() do
@@ -7410,6 +7411,29 @@ do
 			"S88",
 			"poza zasięgiem dźwigni S88: Hunter Heroic 0.257-0.273 with traits after the D1 line cuts (owner: exception)"
 		)
+	end
+	-- owner 2026-12-10 (items must be worth something, Data/ItemValue): the sold drop is ~1.8x the gold of before, so the
+	-- upgrade gold (Config.Upgrade, unchanged: S87's owner curve; goldHigh 24 broke the S134j reroll cap by rounding)
+	-- is a smaller share of the income at 35-60; the guild skills 6-10 and feasts are the new gold sinks
+	do
+		local why =
+			"owner 2026-12-10: items sell for more (Data/ItemValue, Rarities.sellMul), the upgrade gold stays (S87 curve)"
+		for _, c in Balance.CLASSES do
+			for _, key in
+				{
+					`G9.up9|{c} 35: +1…+9 z ochroną (poziomy dochodu)`,
+					`G9.up3|{c} 40: +1…+3 broni / dochód poziomu`,
+					`G9.up3|{c} 45: +1…+3 broni / dochód poziomu`,
+					`G9.up9|{c} 45: +1…+9 z ochroną (poziomy dochodu)`,
+					`G9.up9|{c} 60: +1…+9 z ochroną (poziomy dochodu)`,
+					`G9.up9|{c} 70: +1…+9 z ochroną (poziomy dochodu)`,
+				}
+			do
+				if R[key] == nil then
+					add(key, "2026-12-10", why)
+				end
+			end
+		end
 	end
 	-- G9 (D3): at 25 +1..+9 protected 10.7 levels of income (band 12-25, S92's band). S91: at 20 poza zasięgiem
 	-- dźwigni S91: the upgrade gold (Config.Upgrade, global) against the income of level 20 (quests and kinds of the

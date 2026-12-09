@@ -175,9 +175,9 @@ end)
 
 T.describe("Economy data", function()
 	T.it("sell price follows DESIGN §18 (S31: the item value, weapon slotMul 1)", function()
-		T.expect(ItemRoll.sellPrice(item(1, 0, 50))).toBe(300)
-		T.expect(ItemRoll.sellPrice(item(4, 0, 50))).toBe(math.floor(50 * 6 * 1.45 * 1.45 + 0.5))
-		T.expect(ItemRoll.sellPrice(item(5, 0, 50))).toBe(math.floor(50 * 6 * 1.7 * 1.7 + 0.5))
+		T.expect(ItemRoll.sellPrice(item(1, 0, 50))).toBe(400)
+		T.expect(ItemRoll.sellPrice(item(4, 0, 50))).toBe(50 * 8 * 15) -- 2026-12-10: 8 x ilvl x sellMul
+		T.expect(ItemRoll.sellPrice(item(5, 0, 50))).toBe(50 * 8 * 40)
 		T.expect(ItemRoll.sellPrice(item(5, 0, 50)) > ItemRoll.sellPrice(item(4, 0, 50))).toBe(true)
 	end)
 

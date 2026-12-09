@@ -3,9 +3,13 @@
 -- for value x buyMul. Formula lives in Logic/ItemValue; S32 balance may change these numbers, not the formula.
 
 return table.freeze({
-	-- Equipment: round(perLevel x ilvl x sellMul² x slotMul x (1 + upgradePerLevel x up)).
-	-- A Common item of level L is worth about the gold of two kills at that level.
-	perLevel = 6,
+	-- Equipment: round(perLevel x ilvl x sellMul x slotMul x (1 + upgradePerLevel x up)).
+	-- A Common item of level L is worth about the gold of three kills at that level. Owner 2026-12-10 ("items are worth
+	-- nothing, the market means nothing"): perLevel 6 -> 8 and Rarities.sellMul used once with a steep ladder
+	-- (Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; before sellMul² = 1 / 1.25 / 1.56 / 2.10 / 2.89), so a
+	-- Legendary of level 70 sells for ~8,400 gold instead of ~880. buyMul and craftMul fall so the NPC prices and the
+	-- crafting gold of Common gear stay exactly the same (8 x 3 = 6 x 4, 8 x 2.25 = 6 x 3).
+	perLevel = 8,
 	upgradePerLevel = 0.1,
 	slotMul = table.freeze({
 		weapon = 1.0,
@@ -21,8 +25,8 @@ return table.freeze({
 	defaultSlotMul = 0.8,
 	-- Blacksmith crafting gold = the Common item's value x craftMul (S32; the player also brings the ore). Before:
 	-- priceAt(tier) x 3, e.g. 6120 for a tier 55 weapon the weapon merchant sells for 1320.
-	craftMul = 3,
-	-- NPC shops sell at value x buyMul unless the entry has a fixed price (DESIGN §8a: about 4x).
-	buyMul = 4,
+	craftMul = 2.25,
+	-- NPC shops sell at value x buyMul unless the entry has a fixed price (DESIGN §8a: 4x the old value, 3x the new).
+	buyMul = 3,
 	minValue = 1,
 })

@@ -76,6 +76,7 @@ export type GuildData = {
 	banner: { e: string, c: string }?, -- Data/GuildBanners emblem and colour ids
 	week: Week?,
 	rally: { from: number, to: number }?, -- weeks with the bonus of all weekly goals done
+	feasts: { [string]: number }?, -- 2026-12-10: feast id -> end (os.time) of the running feast
 }
 
 local Rules = GuildSkills.Rules
@@ -258,20 +259,26 @@ end
 
 -- Skills ------------------------------------------------------------------------------------------
 
+-- 2026-12-10: the highest level of a skill (GuildSkills.MAX_LEVEL unless the skill stops lower).
+function Guild.skillMax(id: string): number
+	local def = GuildSkills.get(id)
+	return if def and def.maxLevel then def.maxLevel else GuildSkills.MAX_LEVEL
+end
+
 function Guild.skillLevel(skills: { [string]: number }?, id: string): number
-	return if skills then math.clamp(skills[id] or 0, 0, GuildSkills.MAX_LEVEL) else 0
+	return if skills then math.clamp(skills[id] or 0, 0, Guild.skillMax(id)) else 0
 end
 
 -- Total effect of a skill at a level (EXP %, gold %, discount %, extra members, drop %).
 function Guild.skillEffect(id: string, level: number): number
 	local def = GuildSkills.get(id)
-	return if def then def.perLevel * math.clamp(level, 0, GuildSkills.MAX_LEVEL) else 0
+	return if def then def.perLevel * math.clamp(level, 0, Guild.skillMax(id)) else 0
 end
 
 -- Treasury cost of the next level, nil at max level / unknown skill.
 function Guild.upgradeCost(id: string, currentLevel: number): number?
 	local def = GuildSkills.get(id)
-	if not def or currentLevel >= GuildSkills.MAX_LEVEL then
+	if not def or currentLevel >= Guild.skillMax(id) then
 		return nil
 	end
 	return def.costs[currentLevel + 1]
@@ -288,6 +295,35 @@ function Guild.bonuses(skills: { [string]: number }?): { [string]: number }
 		local level = Guild.skillLevel(skills, def.id)
 		if def.stat ~= "members" and level > 0 then
 			result[def.stat] = (result[def.stat] or 0) + Guild.skillEffect(def.id, level)
+		end
+	end
+	return result
+end
+
+-- Feasts (2026-12-10) ------------------------------------------------------------------------------
+
+-- Treasury cost of a feast for a guild of `members` members.
+function Guild.feastCost(id: string, members: number): number?
+	local def = GuildSkills.feastById[id]
+	if not def then
+		return nil
+	end
+	return def.cost + def.perMember * math.max(1, members)
+end
+
+-- Seconds left of a running feast (0 when none).
+function Guild.feastLeft(guild: any?, id: string, now: number): number
+	local feasts = type(guild) == "table" and guild.feasts
+	local ends = type(feasts) == "table" and feasts[id]
+	return if type(ends) == "number" then math.max(0, ends - now) else 0
+end
+
+-- Derived stat bonuses of the running feasts.
+function Guild.feastBonuses(guild: any?, now: number): { [string]: number }
+	local result = {}
+	for _, def in GuildSkills.feasts do
+		if Guild.feastLeft(guild, def.id, now) > 0 then
+			result[def.stat] = (result[def.stat] or 0) + def.value
 		end
 	end
 	return result
@@ -577,6 +613,45 @@ function Guild.upgrade(guild: GuildData?, actorKey: string, skillId: string): (b
 	g.skills[skillId] = level + 1
 	local actor = g.members[actorKey]
 	Guild.addLog(g, { t = os.time(), k = "upgrade", n = actor and actor.name, a = level + 1, x = skillId })
+	bump(g)
+	return true, nil
+end
+
+-- 2026-12-10: the treasury pays a feast (the "upgrade" right); one of each kind at a time.
+function Guild.feast(guild: GuildData?, actorKey: string, id: string, now: number): (boolean, string?)
+	local ok, err = alive(guild)
+	if not ok then
+		return false, err
+	end
+	local g = guild :: GuildData
+	if not Guild.can(rankOf(g, actorKey), "upgrade", g) then
+		return false, "guild.error.permission"
+	end
+	local def = GuildSkills.feastById[id]
+	if not def then
+		return false, "error.badRequest"
+	end
+	if Guild.level(g) < def.guildLevel then
+		return false, "guild.error.guildLevel"
+	end
+	if Guild.feastLeft(g, id, now) > 0 then
+		return false, "guild.error.feastRunning"
+	end
+	local cost = Guild.feastCost(id, Guild.memberCount(g)) :: number
+	if g.treasury < cost then
+		return false, "guild.error.treasury"
+	end
+	g.treasury -= cost
+	local feasts: { [string]: number } = {}
+	for key, ends in (if type(g.feasts) == "table" then g.feasts else {}) :: { [string]: number } do
+		if ends > now then
+			feasts[key] = ends
+		end
+	end
+	feasts[id] = now + def.hours * 3600
+	g.feasts = feasts
+	local actor = g.members[actorKey]
+	Guild.addLog(g, { t = now, k = "feast", n = actor and actor.name, a = cost, x = id })
 	bump(g)
 	return true, nil
 end

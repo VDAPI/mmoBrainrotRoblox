@@ -506,6 +506,26 @@ local function upgrade(player: Player, skillId: string): (boolean, string?)
 	return ok, err
 end
 
+-- 2026-12-10: a feast paid from the treasury (Logic/Guild.feast); every member's stats on every server.
+local function feast(player: Player, feastId: string): (boolean, string?)
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	local ok, err = mutate(guildId, function(guild)
+		return Guild.feast(guild, key, feastId, os.time())
+	end)
+	if ok then
+		local def = GuildSkills.feastById[feastId]
+		notify(guildId, "guild.sys.feast", {
+			name = nameOf(player),
+			feast = if def then "@" .. def.nameKey else feastId,
+			hours = if def then def.hours else 0,
+		})
+	end
+	return ok, err
+end
+
 local function setMotd(player: Player, text: string): (boolean, string?)
 	local guildId, key = myGuild(player)
 	if not guildId or not key then
@@ -968,6 +988,10 @@ function GuildService.Init(registry)
 		for stat, value in GuildProgress.rallyBonus(entry.data, Time.weekNumber(os.time())) do
 			flat[stat] = (flat[stat] or 0) + value
 		end
+		-- 2026-12-10: the running feasts
+		for stat, value in Guild.feastBonuses(entry.data, os.time()) do
+			flat[stat] = (flat[stat] or 0) + value
+		end
 		return { key = "source.guild", flat = flat }
 	end)
 end
@@ -997,6 +1021,33 @@ function GuildService.Start()
 	Net.Handle("GuildDisband", locked(disband))
 	Net.Handle("GuildDeposit", locked(deposit))
 	Net.Handle("GuildUpgrade", locked(upgrade))
+	Net.Handle("GuildFeast", locked(feast))
+	-- 2026-12-10: a feast that ended drops from the members' stats (the modifier source reads the clock)
+	task.spawn(function()
+		local running: { [Player]: number } = {}
+		while true do
+			task.wait(15)
+			local now = os.time()
+			for _, player in Players:GetPlayers() do
+				local entry = guildOf[player] and cache[guildOf[player]]
+				local n = 0
+				if entry then
+					for _ in Guild.feastBonuses(entry.data, now) do
+						n += 1
+					end
+				end
+				if (running[player] or 0) ~= n then
+					running[player] = n
+					StatService.Invalidate(player)
+				end
+			end
+			for player in running do
+				if player.Parent == nil then
+					running[player] = nil
+				end
+			end
+		end
+	end)
 	Net.Handle("GuildSetMotd", locked(setMotd))
 	Net.Handle("GuildSetting", locked(setSetting))
 	Net.On("GuildChatSend", chat)

@@ -109,10 +109,38 @@ T.describe("Guild skills", function()
 		-- S159g: level 2 of a skill waits for guild level 2
 		T.expect({ Guild.upgrade(g, LEADER, "wisdom") }).toEqual({ false, "guild.error.guildLevel" })
 		g.exp = 1e9
-		for _ = 2, 5 do
+		g.treasury = 1e9
+		for _ = 2, GuildSkills.MAX_LEVEL do
 			assert(Guild.upgrade(g, LEADER, "wisdom"))
 		end
 		T.expect({ Guild.upgrade(g, LEADER, "wisdom") }).toEqual({ false, "guild.error.maxLevel" })
+		-- 2026-12-10: expansion stops at level 5 (45 members)
+		for _ = 1, 5 do
+			assert(Guild.upgrade(g, LEADER, "expansion"))
+		end
+		T.expect({ Guild.upgrade(g, LEADER, "expansion") }).toEqual({ false, "guild.error.maxLevel" })
+		T.expect(Guild.memberLimit(g.skills)).toBe(45)
+	end)
+
+	T.it("feasts (2026-12-10): paid from the treasury, one of a kind at a time, bonus until the end", function()
+		local g = sample()
+		local def = GuildSkills.feastById.hunters
+		local cost = Guild.feastCost("hunters", Guild.memberCount(g)) :: number
+		T.expect(cost).toBe(def.cost + def.perMember * Guild.memberCount(g))
+		T.expect({ Guild.feast(g, OFFICER, "hunters", 1000) }).toEqual({ false, "guild.error.guildLevel" })
+		g.exp = 1e9
+		T.expect({ Guild.feast(g, OFFICER, "hunters", 1000) }).toEqual({ false, "guild.error.treasury" })
+		g.treasury = cost
+		T.expect({ Guild.feast(g, MEMBER, "hunters", 1000) }).toEqual({ false, "guild.error.permission" })
+		T.expect((Guild.feast(g, OFFICER, "hunters", 1000))).toBe(true)
+		T.expect(g.treasury).toBe(0)
+		T.expect(Guild.feastBonuses(g, 1001)).toEqual({ expBonus = def.value })
+		g.treasury = 1e9
+		T.expect({ Guild.feast(g, OFFICER, "hunters", 2000) }).toEqual({ false, "guild.error.feastRunning" })
+		local ends = 1000 + def.hours * 3600
+		T.expect(Guild.feastLeft(g, "hunters", ends - 60)).toBe(60)
+		T.expect(Guild.feastBonuses(g, ends)).toEqual({})
+		T.expect((Guild.feast(g, OFFICER, "hunters", ends))).toBe(true)
 	end)
 end)
 

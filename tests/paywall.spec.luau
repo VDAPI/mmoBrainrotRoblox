@@ -53,6 +53,7 @@ local ALLOWED_SHOP_KINDS: { [string]: string } = {
 	lure = "DESIGN-17 §0.2/§3: faster farming without strength (Cloak of Luring)",
 	autoPotion = "comfort: drinks the player's own potions at thresholds; same cooldown and PotionService path; never in PvP",
 	autoGrind = "EXCEPTION (S134d, owner 2026-10-15): AFK farming time, x0.7 EXP and gold, daily cap, blocks, never in the weekly ranking",
+	gold = "EXCEPTION (owner 2026-12-10, 'kupno złota za robuxy'): gold x character level, every entry with a daily or weekly limit",
 }
 local ALLOWED_ITEM_CATEGORIES: { [string]: string } = {
 	scroll = "resets and unbinding (protection only with a daily limit of 1)",
@@ -254,6 +255,23 @@ T.describe("Paywall (S120, DESIGN-17 §0.2)", function()
 				end
 			end
 		end
+	end)
+
+	T.it("gold packs (owner 2026-12-10): always limited, at most ~1.5 levels of income a week at 70", function()
+		local perWeek = 0
+		for _, entry in Products.shop do
+			if entry.kind == "gold" then
+				T.expect({ entry.key, entry.cat, entry.itemId }).toEqual({ entry.key, "gold", nil })
+				T.expect({ entry.key, (entry.goldPerLevel or 0) > 0 }).toEqual({ entry.key, true })
+				T.expect({ entry.key, entry.dailyLimit ~= nil or entry.weeklyLimit ~= nil })
+					.toEqual({ entry.key, true })
+				perWeek += Premium.goldOf(entry, 1) * (if entry.dailyLimit
+					then entry.dailyLimit * 7
+					else entry.weeklyLimit or 0)
+			end
+		end
+		-- 100 x 2 x 7 + 300 x 7 + 1000 = 4,500 gold x level a week
+		T.expect(perWeek <= 4500).toBe(true)
 	end)
 
 	T.it("2. the Scroll of Protection is 1 a day", function()
@@ -1461,7 +1479,7 @@ end)
 
 -- S131 (DESIGN-17 §9): the audit of the whole series. The S120-S130 blocks above stay; these cases close what they
 -- did not cover. Every list here is an allowlist: a new entry needs the owner's decision and a change of the list.
-local SHOP_CATS_ALLOWED = { "scroll", "service", "consumable", "backpack" } -- new entry: owner's decision
+local SHOP_CATS_ALLOWED = { "gold", "scroll", "service", "consumable", "backpack" } -- new entry: owner's decision
 -- shop entries that are not items (kind ~= "item"), by key: new entry: owner's decision
 local SERVICE_KEYS: { [string]: string } = {
 	rename = "a new name for the active character",
@@ -1473,6 +1491,9 @@ local SERVICE_KEYS: { [string]: string } = {
 	hunt_1h = "Auto Hunt time (S134d, the third DESIGN-17 §0.2 exception)",
 	hunt_5h = "Auto Hunt time (S134d, the third DESIGN-17 §0.2 exception)",
 	hunt_24h = "Auto Hunt time (S134d, the third DESIGN-17 §0.2 exception)",
+	gold_small = "gold pack (owner 2026-12-10, 2 a day)",
+	gold_medium = "gold pack (owner 2026-12-10, 1 a day)",
+	gold_large = "gold pack (owner 2026-12-10, 1 a week)",
 }
 -- words that would name power in a key split at camelCase (statusRefresh = status + refresh, never "stat")
 local POWER_PARTS = { "exp", "gold", "drop", "loot", "luck", "stat", "stats", "dmg", "damage", "crit", "hp", "armor" }

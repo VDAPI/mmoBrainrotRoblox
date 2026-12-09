@@ -353,9 +353,19 @@ local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: numbe
 		local ok, e = Premium.canBuy(entry, accountOf(use, b), os.time(), use(b.restricted))
 		return if ok then nil else e
 	end)
+	-- 2026-12-10: gold packs show the gold for the active character's level in the title
+	local level = State.Value({ "character", "level" })
+	local function titleOf(lang: any, lvl: any): string
+		local name = Locale.T(`premium.{entry.key}`, nil, lang)
+		if entry.kind ~= "gold" then
+			return name
+		end
+		local gold = Format.number(Premium.goldOf(entry, if type(lvl) == "number" then lvl else 1))
+		return Locale.T("premium.gold.title", { name = name, gold = gold }, lang)
+	end
 	local function spec(shards: number): PremiumConfirm.Spec
 		return {
-			name = Text.now(`premium.{entry.key}`),
+			name = titleOf(Fusion.peek(Text.Lang), Fusion.peek(level)),
 			desc = Text.now(descKey(entry)),
 			price = entry.price,
 			shards = shards,
@@ -365,10 +375,20 @@ local function lureBuyCard(scope: Scope, entry: Products.ShopEntry, order: numbe
 	end
 	return Cards.card(scope, {
 		order = order,
-		glyph = if entry.kind == "autoPotion" then "⚗" elseif entry.kind == "autoGrind" then "⚔" else "◎",
+		glyph = if entry.kind == "autoPotion"
+			then "⚗"
+			elseif entry.kind == "autoGrind" then "⚔"
+			elseif entry.kind == "gold" then "◉"
+			else "◎",
 		art = UiArt.shop(entry.key),
-		title = Text.T(scope, `premium.{entry.key}`),
-		subtitle = Text.T(scope, shortKey(entry) or descKey(entry)),
+		title = scope:Computed(function(use): string
+			return titleOf(use(Text.Lang), use(level))
+		end),
+		subtitle = if entry.kind == "gold"
+			then scope:Computed(function(use): string
+				return subtitle(use, entry, b)
+			end)
+			else Text.T(scope, shortKey(entry) or descKey(entry)),
 		info = infoOf(scope, entry),
 		button = Cards.buyButton(
 			scope,
@@ -463,6 +483,8 @@ function Items.build(scope: Scope, ctx: Cards.Ctx): { any }
 					autoGrindShown = true
 					table.insert(list, autoGrindCard(scope, order - 1, now))
 				end
+				table.insert(list, lureBuyCard(scope, entry, order, b))
+			elseif entry.kind == "gold" then
 				table.insert(list, lureBuyCard(scope, entry, order, b))
 			elseif entry.kind == "item" and entry.itemId then
 				table.insert(list, itemCard(scope, entry, entry.itemId, order, b))

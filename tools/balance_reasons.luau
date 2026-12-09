@@ -41,7 +41,8 @@ return {
 		-- S94: the smith recipes (generated from Bases x tiers): only the materials (S94 K2 adds fur and scale)
 		{ path = "Data/Crafting", pick = { "materials" } },
 		{ path = "Data/Families", omit = LOOKS },
-		{ path = "Data/GuildSkills", omit = LOOKS },
+		-- 2026-12-10: feastById repeats `feasts`
+		{ path = "Data/GuildSkills", omit = { "feastById", table.unpack(LOOKS) } },
 		-- S159g: guild levels, guild EXP per activity, weekly goals and their rewards, vault and rank defaults; goalById
 		-- repeats GOALS
 		{ path = "Data/GuildProgress", omit = { "goalById", "GROUPS" } },
@@ -7966,6 +7967,246 @@ return {
 			{
 				session = "2026-12-09",
 				why = "owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight",
+			},
+		},
+		["AreaProfiles:byId.gold.goldMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: drops sell for more, so the loot grounds caught up with the gold grounds; 1.9 -> 2.3 keeps the gold profile at 1.5x the gold/h (drops sold) of the others",
+			},
+		},
+		["GuildSkills:MAX_LEVEL"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.costs[10]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.costs[6]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.costs[7]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.costs[8]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.costs[9]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.expansion.maxLevel"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.fortune.costs[10]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.fortune.costs[6]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.fortune.costs[7]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.fortune.costs[8]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.fortune.costs[9]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.healer.costs[10]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.healer.costs[6]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.healer.costs[7]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.healer.costs[8]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.healer.costs[9]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.luck.costs[10]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.luck.costs[6]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.luck.costs[7]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.luck.costs[8]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.luck.costs[9]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.wisdom.costs[10]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.wisdom.costs[6]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.wisdom.costs[7]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.wisdom.costs[8]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:byId.wisdom.costs[9]"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members)",
+			},
+		},
+		["GuildSkills:feasts*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink",
+			},
+		},
+		["ItemValue:buyMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["ItemValue:craftMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["ItemValue:perLevel"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["Items/Backpacks:[backpack_160].buyPrice"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: drops sell for more (Data/ItemValue), the backpacks 160 / 200 stay at 5+ levels of full income (T-EC5)",
+			},
+		},
+		["Items/Backpacks:[backpack_160].price"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: drops sell for more (Data/ItemValue), the backpacks 160 / 200 stay at 5+ levels of full income (T-EC5)",
+			},
+		},
+		["Items/Backpacks:[backpack_200].buyPrice"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: drops sell for more (Data/ItemValue), the backpacks 160 / 200 stay at 5+ levels of full income (T-EC5)",
+			},
+		},
+		["Items/Backpacks:[backpack_200].price"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: drops sell for more (Data/ItemValue), the backpacks 160 / 200 stay at 5+ levels of full income (T-EC5)",
+			},
+		},
+		["Rarities:get.f(20).sellMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["Rarities:list[2].sellMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["Rarities:list[3].sellMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["Rarities:list[4].sellMul"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
 			},
 		},
 	} :: { [string]: { Reason } },

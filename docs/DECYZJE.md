@@ -6532,3 +6532,8 @@
 - 2026-12-09 (właściciel: „mogę wejść do środka budynku”, wiatrak w Kruczym Polu): każdy model kitu stawiany przez
   serwer koliduje sam (nie tylko domy), poza `Data/Kit.KEEP_PIECES` (drzewa, podszyt, mury, mosty, brama Łąk, żebra,
   zamarznięty wodospad) i modelami z kolizją Box/Hull (`KitAssets.solidOk`); te mają ukryte kawałki w obrysie modelu.
+
+## 2026-12-10 ekonomia: wartość przedmiotów, gildie, złoto za Smoczą Walutę (właściciel + tester)
+- Wartość ekwipunku = 8 × ilvl × sellMul × slotMul (sellMul raz, nie do kwadratu): Zwykły 1, Unikatowy 2,5, Heroiczny 6, Legendarny 15, Mityczny 40. Legendarny ilvl 70 ~8,4 tys. złota zamiast ~0,9 tys.; daje rynkowi podłogę ceny. `buyMul` 4 → 3 i `craftMul` 3 → 2,25: ceny Zwykłych u NPC i złoto kucia dokładnie bez zmian. Dochód ze sprzedaży dropu ~×1,8 (zwykłe potwory), to ok. +3–5% całego dochodu poziomu (złoto questów dominuje).
+- Umiejętności gildii 1–10 (było 1–5), poziomy 6–10 od poziomu gildii 12/14/16/18/20 i 0,9–4 mln × mnożnik; Rozbudowa dalej max 5 (45 osób). Uczty gildii (Kupców / Łowców / Szczęścia, 2 h, koszt + za członka) to powtarzalny zlew złota skarbca.
+- Paczki złota za Smoczą Walutę (sekcja „Złoto”): 100/300/1000 × poziom, limity 2/dzień, 1/dzień, 1/tydzień. Ryzyko: złoto kupuje przedmioty od graczy na aukcji, czyli pośrednio moc; limity trzymają to poniżej ~2 poziomów dochodu na tydzień.

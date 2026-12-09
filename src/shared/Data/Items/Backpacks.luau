@@ -18,8 +18,8 @@ local DEFS: { { capacity: number, level: number, buyPrice: number, color: string
 	{ capacity = 130, level = 50, buyPrice = 76000, color = "#B455FF" },
 	-- S94: 160 slots 500 000 -> 185 000 and 200 slots 1 200 000 -> 285 000 (~8 levels of income at 65 / 80; 5-12
 	-- in the balance plan F)
-	{ capacity = 160, level = 65, buyPrice = 185000, color = "#FF9F1C" },
-	{ capacity = 200, level = 80, buyPrice = 285000, color = "#E8C25A" },
+	{ capacity = 160, level = 65, buyPrice = 205000, color = "#FF9F1C" }, -- 2026-12-10: 185 000 -> 205 000 (more income from drops)
+	{ capacity = 200, level = 80, buyPrice = 310000, color = "#E8C25A" }, -- 2026-12-10: 285 000 -> 310 000 (more income from drops)
 }
 
 -- 2026-10-10: backpacks from the premium shop (Data/Products, Dragon Shards): no level requirement, never sold by

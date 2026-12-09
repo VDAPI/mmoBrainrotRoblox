@@ -86,7 +86,7 @@ local function card(scope: Scope, def: GuildSkills.SkillDef, order: number, guil
 				Size = UDim2.new(1, -280, 0, 26),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					return `{Text.get(use, def.nameKey)}  ·  {use(level)}/{GuildSkills.MAX_LEVEL}`
+					return `{Text.get(use, def.nameKey)}  ·  {use(level)}/{Guild.skillMax(def.id)}`
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Body,
@@ -104,7 +104,7 @@ local function card(scope: Scope, def: GuildSkills.SkillDef, order: number, guil
 					local now = Text.get(use, "guild.skill.now", {
 						effect = Text.get(use, def.descKey, { value = Guild.skillEffect(def.id, lvl) }),
 					})
-					if lvl >= GuildSkills.MAX_LEVEL then
+					if lvl >= Guild.skillMax(def.id) then
 						return now
 					end
 					local next = Text.get(use, "guild.skill.next", {
@@ -162,11 +162,165 @@ local function card(scope: Scope, def: GuildSkills.SkillDef, order: number, guil
 	})
 end
 
+-- 2026-12-10: a feast card: the bonus for the members, its time, the treasury cost (cost + per member) and "Start";
+-- while it runs the time left instead of the button.
+local function feastCard(
+	scope: Scope,
+	def: GuildSkills.FeastDef,
+	order: number,
+	guild: Fusion.Value<any>,
+	now: Fusion.Value<number>
+): Instance
+	local cost = scope:Computed(function(use): number
+		local g = use(guild)
+		local members = if type(g) == "table" and type(g.members) == "table" then #g.members else 1
+		return Guild.feastCost(def.id, members) or 0
+	end)
+	local left = scope:Computed(function(use): number
+		local g = use(guild)
+		return Guild.feastLeft(if type(g) == "table" then g else nil, def.id, use(now))
+	end)
+	local locked = scope:Computed(function(use): boolean
+		local g = use(guild)
+		return type(g) ~= "table" or (g.level or 1) < def.guildLevel
+	end)
+	local canStart = scope:Computed(function(use): boolean
+		local g = use(guild)
+		return type(g) == "table"
+			and not use(locked)
+			and use(left) <= 0
+			and Guild.can(g.myRank, "upgrade", g)
+			and g.treasury >= use(cost)
+	end)
+	return scope:New("Frame")({
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 76),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 0.2,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ Color = Theme.Paper.Rule, Transparency = 0.4 }),
+			scope:New("TextLabel")({
+				Position = UDim2.fromOffset(10, 14),
+				Size = UDim2.fromOffset(48, 48),
+				BackgroundColor3 = Theme.Paper.Surface,
+				Text = def.icon,
+				TextScaled = true,
+				FontFace = Theme.Fonts.BodyBold,
+				TextColor3 = Theme.Paper.Heading,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIPadding")({
+						PaddingTop = UDim.new(0, 6),
+						PaddingBottom = UDim.new(0, 6),
+						PaddingLeft = UDim.new(0, 6),
+						PaddingRight = UDim.new(0, 6),
+					}),
+				},
+			}),
+			scope:New("TextLabel")({
+				Position = UDim2.fromOffset(70, 8),
+				Size = UDim2.new(1, -250, 0, 24),
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, def.nameKey),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			scope:New("TextLabel")({
+				Position = UDim2.fromOffset(70, 36),
+				Size = UDim2.new(1, -250, 0, 30),
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, "guild.feast.line", {
+					effect = Text.T(scope, def.descKey, { value = def.value }),
+					hours = def.hours,
+				}),
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			scope:New("TextLabel")({
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -10, 0, 4),
+				Size = UDim2.fromOffset(170, 22),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					if use(locked) then
+						return Text.get(use, "guild.skill.locked", { level = def.guildLevel })
+					end
+					local l = use(left)
+					if l > 0 then
+						return Text.get(use, "guild.feast.left", { min = math.ceil(l / 60) })
+					end
+					return `◉ {Format.number(use(cost))}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Right,
+			}),
+			Button(scope, {
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, -10, 1, -6),
+				Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
+				Variant = "primary",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, "guild.feast.start"),
+				Disabled = scope:Computed(function(use): boolean
+					return not use(canStart)
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(left) <= 0
+				end),
+				OnClick = function()
+					task.spawn(function()
+						if Common.invoke("GuildFeast", def.id) then
+							Sounds.play("levelUp")
+						end
+					end)
+				end,
+			}),
+		},
+	})
+end
+
 local function Skills(scope: Scope): Instance
 	local guild = State.Value({ "guild" })
 	local cards = {}
 	for i, def in GuildSkills.list do
 		table.insert(cards, card(scope, def, i + 1, guild))
+	end
+	-- 2026-12-10: feasts under the skills, a clock ticking every 20 s while the tab is open
+	local now = scope:Value(os.time())
+	local alive = true
+	table.insert(scope, function()
+		alive = false
+	end)
+	task.spawn(function()
+		while alive do
+			task.wait(20)
+			if alive then
+				now:set(os.time())
+			end
+		end
+	end)
+	table.insert(
+		cards,
+		scope:New("TextLabel")({
+			LayoutOrder = 50,
+			Size = UDim2.new(1, 0, 0, 30),
+			BackgroundTransparency = 1,
+			Text = Text.T(scope, "guild.feast.title"),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Paper.Heading,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+	)
+	for i, def in GuildSkills.feasts do
+		table.insert(cards, feastCard(scope, def, 50 + i, guild, now))
 	end
 	return scope:New("ScrollingFrame")({
 		Size = UDim2.fromScale(1, 1),

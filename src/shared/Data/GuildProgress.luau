@@ -45,7 +45,8 @@ local POINTS: { [string]: number } = {
 }
 
 -- The guild level that opens skill level n (index n) of every guild skill. Levels bought before S159g stay.
-local SKILL_UNLOCK: { number } = { 1, 2, 4, 7, 10 }
+-- 2026-12-10: levels 6-10 (owner: the guild must give good bonuses for the gold put in).
+local SKILL_UNLOCK: { number } = { 1, 2, 4, 7, 10, 12, 14, 16, 18, 20 }
 
 local GROUPS = { "fight", "adventure", "craft" }
 

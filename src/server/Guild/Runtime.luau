@@ -184,6 +184,7 @@ local function stateFor(entry: Cache, player: Player): any
 		banner = { e = emblem, c = colour },
 		week = { w = week, goals = thisWeek.goals, mine = if myKey then thisWeek.contrib[myKey] or 0 else 0 },
 		rally = if GuildProgress.rallyActive(data, week) then (data.rally :: any).to else nil,
+		feasts = data.feasts or {}, -- 2026-12-10: feast id -> end (os.time)
 		goldLeft = if goldLeft == math.huge then -1 else goldLeft, -- -1 = no limit (leader)
 		itemsLeft = if itemsLeft == math.huge then -1 else itemsLeft,
 	}

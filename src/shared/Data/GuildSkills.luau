@@ -11,12 +11,16 @@ export type SkillDef = {
 	stat: string, -- derived stat id, or "members"
 	perLevel: number,
 	costs: { number }, -- costs[n] = treasury gold to reach level n
+	maxLevel: number?, -- 2026-12-10: below MAX_LEVEL (expansion stops at 45 members)
 }
 
-local MAX_LEVEL = 5
+-- Owner 2026-12-10 (a tester: "gold should go into the guild, the guild must give good bonuses"): 5 -> 10 levels;
+-- levels 6-10 are the long gold sink of a big guild (about 11 M gold per skill in total, the guild level gates them,
+-- Data/GuildProgress.SKILL_UNLOCK).
+local MAX_LEVEL = 10
 
 -- Shared cost curve; each skill scales it (EXP and luck are the strongest, so the most expensive).
-local BASE_COSTS = { 20000, 50000, 120000, 250000, 500000 }
+local BASE_COSTS = { 20000, 50000, 120000, 250000, 500000, 900000, 1400000, 2000000, 2800000, 4000000 }
 
 local function costs(multiplier: number): { number }
 	local list = {}
@@ -30,7 +34,7 @@ local SKILLS: { SkillDef } = {
 	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, costs = costs(1.2) },
 	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, costs = costs(1) },
 	{ id = "healer", icon = "✚", stat = "potionDiscount", perLevel = 4, costs = costs(0.6) },
-	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8) },
+	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8), maxLevel = 5 },
 	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, costs = costs(1.2) },
 } :: any
 
@@ -39,6 +43,61 @@ for _, skill in SKILLS do
 	skill.nameKey = `guild.skill.{skill.id}.name`
 	skill.descKey = `guild.skill.{skill.id}.desc`
 	byId[skill.id] = skill
+end
+
+-- 2026-12-10: guild feasts. The treasury pays cost + perMember x members for `hours` of a bonus for every member
+-- (all servers); one feast of each kind at a time, the guild level opens it. The repeatable gold sink of a guild.
+export type FeastDef = {
+	id: string,
+	icon: string,
+	nameKey: string,
+	descKey: string, -- "{value}" = the bonus
+	stat: string, -- derived stat id
+	value: number,
+	hours: number,
+	cost: number,
+	perMember: number,
+	guildLevel: number,
+}
+
+local FEASTS: { FeastDef } = {
+	{
+		id = "hunters",
+		icon = "☆",
+		stat = "expBonus",
+		value = 10,
+		hours = 2,
+		cost = 30000,
+		perMember = 3000,
+		guildLevel = 3,
+	},
+	{
+		id = "merchants",
+		icon = "💰",
+		stat = "goldBonus",
+		value = 15,
+		hours = 2,
+		cost = 25000,
+		perMember = 2500,
+		guildLevel = 2,
+	},
+	{
+		id = "fortune",
+		icon = "☘",
+		stat = "dropBonus",
+		value = 5,
+		hours = 2,
+		cost = 40000,
+		perMember = 4000,
+		guildLevel = 5,
+	},
+} :: any
+
+local feastById: { [string]: FeastDef } = {}
+for _, feast in FEASTS do
+	feast.nameKey = `guild.feast.{feast.id}.name`
+	feast.descKey = `guild.feast.{feast.id}.desc`
+	feastById[feast.id] = feast
 end
 
 local Rules = table.freeze({
@@ -62,4 +121,6 @@ return table.freeze({
 	get = function(id: string): SkillDef?
 		return byId[id]
 	end,
+	feasts = FEASTS,
+	feastById = feastById,
 })

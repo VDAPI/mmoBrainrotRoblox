@@ -1,17 +1,17 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 328c4c50 (`wiki/src/data/meta.json`).
+> Odcisk danych 39c6288f (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
 | Rzadkość | Kolor | Bonusy | Efekty legendarne | Efekty mityczne | Mnożnik statystyk | Mnożnik zakresu linii | Mnożnik wartości |
 |---|---|---|---|---|---|---|---|
 | Zwykły | `#9DA3AB` | 0 | 0 | 0 | ×1 | ×1 | ×1 |
-| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×1,12 |
-| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×1,25 |
-| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×1,45 |
-| Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×1,7 |
+| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
+| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
+| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
+| Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×40 |
 
 ## Efekty przedmiotów Legendarnych i Mitycznych
 
@@ -75,79 +75,79 @@ Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazw
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Zbroja Płytowa | 1 | Pancerz 6, hp 9 | 5 | — |
-| Solidna Zbroja Płytowa | 5 | Pancerz 16, hp 21 | 24 | 96 |
-| Żelazna Zbroja Płytowa | 10 | Pancerz 28, hp 36 | 48 | — |
-| Wzmocniona Zbroja Płytowa | 15 | Pancerz 40, hp 51 | 72 | 288 |
-| Stalowa Zbroja Płytowa | 20 | Pancerz 52, hp 66 | 96 | — |
-| Hartowana Zbroja Płytowa | 25 | Pancerz 64, hp 81 | 120 | 480 |
-| Srebrna Zbroja Płytowa | 30 | Pancerz 76, hp 96 | 144 | — |
-| Szlachetna Zbroja Płytowa | 35 | Pancerz 88, hp 111 | 168 | 672 |
-| Runiczna Zbroja Płytowa | 40 | Pancerz 100, hp 126 | 192 | — |
-| Mithrilowa Zbroja Płytowa | 45 | Pancerz 112, hp 141 | 216 | 864 |
-| Elfia Zbroja Płytowa | 50 | Pancerz 124, hp 156 | 240 | — |
-| Obsydianowa Zbroja Płytowa | 55 | Pancerz 136, hp 171 | 264 | 1056 |
-| Adamantytowa Zbroja Płytowa | 60 | Pancerz 148, hp 186 | 288 | — |
-| Królewska Zbroja Płytowa | 65 | Pancerz 160, hp 201 | 312 | 1248 |
-| Płomienna Zbroja Płytowa | 70 | Pancerz 172, hp 216 | 336 | — |
-| Gwiezdna Zbroja Płytowa | 75 | Pancerz 184, hp 231 | 360 | 1440 |
-| Tytanowa Zbroja Płytowa | 80 | Pancerz 196, hp 246 | 384 | — |
-| Pradawna Zbroja Płytowa | 85 | Pancerz 208, hp 261 | 408 | 1632 |
-| Niebiańska Zbroja Płytowa | 90 | Pancerz 220, hp 276 | 432 | — |
-| Eteryczna Zbroja Płytowa | 95 | Pancerz 232, hp 291 | 456 | 1824 |
-| Smocza Zbroja Płytowa | 100 | Pancerz 244, hp 306 | 480 | — |
+| Prosta Zbroja Płytowa | 1 | Pancerz 6, hp 9 | 6 | — |
+| Solidna Zbroja Płytowa | 5 | Pancerz 16, hp 21 | 32 | 96 |
+| Żelazna Zbroja Płytowa | 10 | Pancerz 28, hp 36 | 64 | — |
+| Wzmocniona Zbroja Płytowa | 15 | Pancerz 40, hp 51 | 96 | 288 |
+| Stalowa Zbroja Płytowa | 20 | Pancerz 52, hp 66 | 128 | — |
+| Hartowana Zbroja Płytowa | 25 | Pancerz 64, hp 81 | 160 | 480 |
+| Srebrna Zbroja Płytowa | 30 | Pancerz 76, hp 96 | 192 | — |
+| Szlachetna Zbroja Płytowa | 35 | Pancerz 88, hp 111 | 224 | 672 |
+| Runiczna Zbroja Płytowa | 40 | Pancerz 100, hp 126 | 256 | — |
+| Mithrilowa Zbroja Płytowa | 45 | Pancerz 112, hp 141 | 288 | 864 |
+| Elfia Zbroja Płytowa | 50 | Pancerz 124, hp 156 | 320 | — |
+| Obsydianowa Zbroja Płytowa | 55 | Pancerz 136, hp 171 | 352 | 1056 |
+| Adamantytowa Zbroja Płytowa | 60 | Pancerz 148, hp 186 | 384 | — |
+| Królewska Zbroja Płytowa | 65 | Pancerz 160, hp 201 | 416 | 1248 |
+| Płomienna Zbroja Płytowa | 70 | Pancerz 172, hp 216 | 448 | — |
+| Gwiezdna Zbroja Płytowa | 75 | Pancerz 184, hp 231 | 480 | 1440 |
+| Tytanowa Zbroja Płytowa | 80 | Pancerz 196, hp 246 | 512 | — |
+| Pradawna Zbroja Płytowa | 85 | Pancerz 208, hp 261 | 544 | 1632 |
+| Niebiańska Zbroja Płytowa | 90 | Pancerz 220, hp 276 | 576 | — |
+| Eteryczna Zbroja Płytowa | 95 | Pancerz 232, hp 291 | 608 | 1824 |
+| Smocza Zbroja Płytowa | 100 | Pancerz 244, hp 306 | 640 | — |
 
 #### Szata (`armor_light`) · Mag, Kapłan
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Szata | 1 | Pancerz 3, hp 5, mana 8, Odporność magiczna 3 | 5 | — |
-| Solidna Szata | 5 | Pancerz 7, hp 11, mana 18, Odporność magiczna 9 | 24 | 96 |
-| Żelazna Szata | 10 | Pancerz 12, hp 18, mana 30, Odporność magiczna 16 | 48 | — |
-| Wzmocniona Szata | 15 | Pancerz 17, hp 26, mana 43, Odporność magiczna 23 | 72 | 288 |
-| Stalowa Szata | 20 | Pancerz 22, hp 33, mana 55, Odporność magiczna 30 | 96 | — |
-| Hartowana Szata | 25 | Pancerz 27, hp 41, mana 68, Odporność magiczna 37 | 120 | 480 |
-| Srebrna Szata | 30 | Pancerz 32, hp 48, mana 80, Odporność magiczna 44 | 144 | — |
-| Szlachetna Szata | 35 | Pancerz 37, hp 56, mana 93, Odporność magiczna 51 | 168 | 672 |
-| Runiczna Szata | 40 | Pancerz 42, hp 63, mana 105, Odporność magiczna 58 | 192 | — |
-| Mithrilowa Szata | 45 | Pancerz 47, hp 71, mana 118, Odporność magiczna 65 | 216 | 864 |
-| Elfia Szata | 50 | Pancerz 52, hp 78, mana 130, Odporność magiczna 72 | 240 | — |
-| Obsydianowa Szata | 55 | Pancerz 57, hp 86, mana 143, Odporność magiczna 79 | 264 | 1056 |
-| Adamantytowa Szata | 60 | Pancerz 62, hp 93, mana 155, Odporność magiczna 86 | 288 | — |
-| Królewska Szata | 65 | Pancerz 67, hp 101, mana 168, Odporność magiczna 93 | 312 | 1248 |
-| Płomienna Szata | 70 | Pancerz 72, hp 108, mana 180, Odporność magiczna 100 | 336 | — |
-| Gwiezdna Szata | 75 | Pancerz 77, hp 116, mana 193, Odporność magiczna 107 | 360 | 1440 |
-| Tytanowa Szata | 80 | Pancerz 82, hp 123, mana 205, Odporność magiczna 114 | 384 | — |
-| Pradawna Szata | 85 | Pancerz 87, hp 131, mana 218, Odporność magiczna 121 | 408 | 1632 |
-| Niebiańska Szata | 90 | Pancerz 92, hp 138, mana 230, Odporność magiczna 128 | 432 | — |
-| Eteryczna Szata | 95 | Pancerz 97, hp 146, mana 243, Odporność magiczna 135 | 456 | 1824 |
-| Smocza Szata | 100 | Pancerz 102, hp 153, mana 255, Odporność magiczna 142 | 480 | — |
+| Prosta Szata | 1 | Pancerz 3, hp 5, mana 8, Odporność magiczna 3 | 6 | — |
+| Solidna Szata | 5 | Pancerz 7, hp 11, mana 18, Odporność magiczna 9 | 32 | 96 |
+| Żelazna Szata | 10 | Pancerz 12, hp 18, mana 30, Odporność magiczna 16 | 64 | — |
+| Wzmocniona Szata | 15 | Pancerz 17, hp 26, mana 43, Odporność magiczna 23 | 96 | 288 |
+| Stalowa Szata | 20 | Pancerz 22, hp 33, mana 55, Odporność magiczna 30 | 128 | — |
+| Hartowana Szata | 25 | Pancerz 27, hp 41, mana 68, Odporność magiczna 37 | 160 | 480 |
+| Srebrna Szata | 30 | Pancerz 32, hp 48, mana 80, Odporność magiczna 44 | 192 | — |
+| Szlachetna Szata | 35 | Pancerz 37, hp 56, mana 93, Odporność magiczna 51 | 224 | 672 |
+| Runiczna Szata | 40 | Pancerz 42, hp 63, mana 105, Odporność magiczna 58 | 256 | — |
+| Mithrilowa Szata | 45 | Pancerz 47, hp 71, mana 118, Odporność magiczna 65 | 288 | 864 |
+| Elfia Szata | 50 | Pancerz 52, hp 78, mana 130, Odporność magiczna 72 | 320 | — |
+| Obsydianowa Szata | 55 | Pancerz 57, hp 86, mana 143, Odporność magiczna 79 | 352 | 1056 |
+| Adamantytowa Szata | 60 | Pancerz 62, hp 93, mana 155, Odporność magiczna 86 | 384 | — |
+| Królewska Szata | 65 | Pancerz 67, hp 101, mana 168, Odporność magiczna 93 | 416 | 1248 |
+| Płomienna Szata | 70 | Pancerz 72, hp 108, mana 180, Odporność magiczna 100 | 448 | — |
+| Gwiezdna Szata | 75 | Pancerz 77, hp 116, mana 193, Odporność magiczna 107 | 480 | 1440 |
+| Tytanowa Szata | 80 | Pancerz 82, hp 123, mana 205, Odporność magiczna 114 | 512 | — |
+| Pradawna Szata | 85 | Pancerz 87, hp 131, mana 218, Odporność magiczna 121 | 544 | 1632 |
+| Niebiańska Szata | 90 | Pancerz 92, hp 138, mana 230, Odporność magiczna 128 | 576 | — |
+| Eteryczna Szata | 95 | Pancerz 97, hp 146, mana 243, Odporność magiczna 135 | 608 | 1824 |
+| Smocza Szata | 100 | Pancerz 102, hp 153, mana 255, Odporność magiczna 142 | 640 | — |
 
 #### Kurta (`armor_medium`) · Łowca
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Kurta | 1 | Pancerz 5, Unik 0,5, hp 8 | 5 | — |
-| Solidna Kurta | 5 | Pancerz 12, Unik 0,6, hp 18 | 24 | 96 |
-| Żelazna Kurta | 10 | Pancerz 20, Unik 0,7, hp 30 | 48 | — |
-| Wzmocniona Kurta | 15 | Pancerz 29, Unik 0,8, hp 43 | 72 | 288 |
-| Stalowa Kurta | 20 | Pancerz 37, Unik 0,9, hp 55 | 96 | — |
-| Hartowana Kurta | 25 | Pancerz 46, Unik 1, hp 68 | 120 | 480 |
-| Srebrna Kurta | 30 | Pancerz 54, Unik 1,1, hp 80 | 144 | — |
-| Szlachetna Kurta | 35 | Pancerz 63, Unik 1,2, hp 93 | 168 | 672 |
-| Runiczna Kurta | 40 | Pancerz 71, Unik 1,3, hp 105 | 192 | — |
-| Mithrilowa Kurta | 45 | Pancerz 80, Unik 1,4, hp 118 | 216 | 864 |
-| Elfia Kurta | 50 | Pancerz 88, Unik 1,5, hp 130 | 240 | — |
-| Obsydianowa Kurta | 55 | Pancerz 97, Unik 1,6, hp 143 | 264 | 1056 |
-| Adamantytowa Kurta | 60 | Pancerz 105, Unik 1,7, hp 155 | 288 | — |
-| Królewska Kurta | 65 | Pancerz 114, Unik 1,8, hp 168 | 312 | 1248 |
-| Płomienna Kurta | 70 | Pancerz 122, Unik 1,9, hp 180 | 336 | — |
-| Gwiezdna Kurta | 75 | Pancerz 131, Unik 2, hp 193 | 360 | 1440 |
-| Tytanowa Kurta | 80 | Pancerz 139, Unik 2,1, hp 205 | 384 | — |
-| Pradawna Kurta | 85 | Pancerz 148, Unik 2,2, hp 218 | 408 | 1632 |
-| Niebiańska Kurta | 90 | Pancerz 156, Unik 2,3, hp 230 | 432 | — |
-| Eteryczna Kurta | 95 | Pancerz 165, Unik 2,4, hp 243 | 456 | 1824 |
-| Smocza Kurta | 100 | Pancerz 173, Unik 2,5, hp 255 | 480 | — |
+| Prosta Kurta | 1 | Pancerz 5, Unik 0,5, hp 8 | 6 | — |
+| Solidna Kurta | 5 | Pancerz 12, Unik 0,6, hp 18 | 32 | 96 |
+| Żelazna Kurta | 10 | Pancerz 20, Unik 0,7, hp 30 | 64 | — |
+| Wzmocniona Kurta | 15 | Pancerz 29, Unik 0,8, hp 43 | 96 | 288 |
+| Stalowa Kurta | 20 | Pancerz 37, Unik 0,9, hp 55 | 128 | — |
+| Hartowana Kurta | 25 | Pancerz 46, Unik 1, hp 68 | 160 | 480 |
+| Srebrna Kurta | 30 | Pancerz 54, Unik 1,1, hp 80 | 192 | — |
+| Szlachetna Kurta | 35 | Pancerz 63, Unik 1,2, hp 93 | 224 | 672 |
+| Runiczna Kurta | 40 | Pancerz 71, Unik 1,3, hp 105 | 256 | — |
+| Mithrilowa Kurta | 45 | Pancerz 80, Unik 1,4, hp 118 | 288 | 864 |
+| Elfia Kurta | 50 | Pancerz 88, Unik 1,5, hp 130 | 320 | — |
+| Obsydianowa Kurta | 55 | Pancerz 97, Unik 1,6, hp 143 | 352 | 1056 |
+| Adamantytowa Kurta | 60 | Pancerz 105, Unik 1,7, hp 155 | 384 | — |
+| Królewska Kurta | 65 | Pancerz 114, Unik 1,8, hp 168 | 416 | 1248 |
+| Płomienna Kurta | 70 | Pancerz 122, Unik 1,9, hp 180 | 448 | — |
+| Gwiezdna Kurta | 75 | Pancerz 131, Unik 2, hp 193 | 480 | 1440 |
+| Tytanowa Kurta | 80 | Pancerz 139, Unik 2,1, hp 205 | 512 | — |
+| Pradawna Kurta | 85 | Pancerz 148, Unik 2,2, hp 218 | 544 | 1632 |
+| Niebiańska Kurta | 90 | Pancerz 156, Unik 2,3, hp 230 | 576 | — |
+| Eteryczna Kurta | 95 | Pancerz 165, Unik 2,4, hp 243 | 608 | 1824 |
+| Smocza Kurta | 100 | Pancerz 173, Unik 2,5, hp 255 | 640 | — |
 
 ### Buty
 
@@ -155,79 +155,79 @@ Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazw
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Buty Płytowe | 1 | Pancerz 3, hp 5 | 5 | — |
-| Solidne Buty Płytowe | 5 | Pancerz 8, hp 11 | 24 | 96 |
-| Żelazne Buty Płytowe | 10 | Pancerz 14, hp 18 | 48 | — |
-| Wzmocnione Buty Płytowe | 15 | Pancerz 20, hp 26 | 72 | 288 |
-| Stalowe Buty Płytowe | 20 | Pancerz 26, hp 33 | 96 | — |
-| Hartowane Buty Płytowe | 25 | Pancerz 32, hp 41 | 120 | 480 |
-| Srebrne Buty Płytowe | 30 | Pancerz 38, hp 48 | 144 | — |
-| Szlachetne Buty Płytowe | 35 | Pancerz 44, hp 56 | 168 | 672 |
-| Runiczne Buty Płytowe | 40 | Pancerz 50, hp 63 | 192 | — |
-| Mithrilowe Buty Płytowe | 45 | Pancerz 56, hp 71 | 216 | 864 |
-| Elfie Buty Płytowe | 50 | Pancerz 62, hp 78 | 240 | — |
-| Obsydianowe Buty Płytowe | 55 | Pancerz 68, hp 86 | 264 | 1056 |
-| Adamantytowe Buty Płytowe | 60 | Pancerz 74, hp 93 | 288 | — |
-| Królewskie Buty Płytowe | 65 | Pancerz 80, hp 101 | 312 | 1248 |
-| Płomienne Buty Płytowe | 70 | Pancerz 86, hp 108 | 336 | — |
-| Gwiezdne Buty Płytowe | 75 | Pancerz 92, hp 116 | 360 | 1440 |
-| Tytanowe Buty Płytowe | 80 | Pancerz 98, hp 123 | 384 | — |
-| Pradawne Buty Płytowe | 85 | Pancerz 104, hp 131 | 408 | 1632 |
-| Niebiańskie Buty Płytowe | 90 | Pancerz 110, hp 138 | 432 | — |
-| Eteryczne Buty Płytowe | 95 | Pancerz 116, hp 146 | 456 | 1824 |
-| Smocze Buty Płytowe | 100 | Pancerz 122, hp 153 | 480 | — |
+| Proste Buty Płytowe | 1 | Pancerz 3, hp 5 | 6 | — |
+| Solidne Buty Płytowe | 5 | Pancerz 8, hp 11 | 32 | 96 |
+| Żelazne Buty Płytowe | 10 | Pancerz 14, hp 18 | 64 | — |
+| Wzmocnione Buty Płytowe | 15 | Pancerz 20, hp 26 | 96 | 288 |
+| Stalowe Buty Płytowe | 20 | Pancerz 26, hp 33 | 128 | — |
+| Hartowane Buty Płytowe | 25 | Pancerz 32, hp 41 | 160 | 480 |
+| Srebrne Buty Płytowe | 30 | Pancerz 38, hp 48 | 192 | — |
+| Szlachetne Buty Płytowe | 35 | Pancerz 44, hp 56 | 224 | 672 |
+| Runiczne Buty Płytowe | 40 | Pancerz 50, hp 63 | 256 | — |
+| Mithrilowe Buty Płytowe | 45 | Pancerz 56, hp 71 | 288 | 864 |
+| Elfie Buty Płytowe | 50 | Pancerz 62, hp 78 | 320 | — |
+| Obsydianowe Buty Płytowe | 55 | Pancerz 68, hp 86 | 352 | 1056 |
+| Adamantytowe Buty Płytowe | 60 | Pancerz 74, hp 93 | 384 | — |
+| Królewskie Buty Płytowe | 65 | Pancerz 80, hp 101 | 416 | 1248 |
+| Płomienne Buty Płytowe | 70 | Pancerz 86, hp 108 | 448 | — |
+| Gwiezdne Buty Płytowe | 75 | Pancerz 92, hp 116 | 480 | 1440 |
+| Tytanowe Buty Płytowe | 80 | Pancerz 98, hp 123 | 512 | — |
+| Pradawne Buty Płytowe | 85 | Pancerz 104, hp 131 | 544 | 1632 |
+| Niebiańskie Buty Płytowe | 90 | Pancerz 110, hp 138 | 576 | — |
+| Eteryczne Buty Płytowe | 95 | Pancerz 116, hp 146 | 608 | 1824 |
+| Smocze Buty Płytowe | 100 | Pancerz 122, hp 153 | 640 | — |
 
 #### Sandały (`boots_light`) · Mag, Kapłan
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Sandały | 1 | Pancerz 2, hp 2, mana 4, Odporność magiczna 2 | 5 | — |
-| Solidne Sandały | 5 | Pancerz 4, hp 5, mana 9, Odporność magiczna 5 | 24 | 96 |
-| Żelazne Sandały | 10 | Pancerz 6, hp 9, mana 15, Odporność magiczna 8 | 48 | — |
-| Wzmocnione Sandały | 15 | Pancerz 9, hp 13, mana 21, Odporność magiczna 12 | 72 | 288 |
-| Stalowe Sandały | 20 | Pancerz 11, hp 17, mana 28, Odporność magiczna 15 | 96 | — |
-| Hartowane Sandały | 25 | Pancerz 14, hp 20, mana 34, Odporność magiczna 19 | 120 | 480 |
-| Srebrne Sandały | 30 | Pancerz 16, hp 24, mana 40, Odporność magiczna 22 | 144 | — |
-| Szlachetne Sandały | 35 | Pancerz 19, hp 28, mana 46, Odporność magiczna 26 | 168 | 672 |
-| Runiczne Sandały | 40 | Pancerz 21, hp 32, mana 53, Odporność magiczna 29 | 192 | — |
-| Mithrilowe Sandały | 45 | Pancerz 24, hp 35, mana 59, Odporność magiczna 33 | 216 | 864 |
-| Elfie Sandały | 50 | Pancerz 26, hp 39, mana 65, Odporność magiczna 36 | 240 | — |
-| Obsydianowe Sandały | 55 | Pancerz 29, hp 43, mana 71, Odporność magiczna 40 | 264 | 1056 |
-| Adamantytowe Sandały | 60 | Pancerz 31, hp 47, mana 78, Odporność magiczna 43 | 288 | — |
-| Królewskie Sandały | 65 | Pancerz 34, hp 50, mana 84, Odporność magiczna 47 | 312 | 1248 |
-| Płomienne Sandały | 70 | Pancerz 36, hp 54, mana 90, Odporność magiczna 50 | 336 | — |
-| Gwiezdne Sandały | 75 | Pancerz 39, hp 58, mana 96, Odporność magiczna 54 | 360 | 1440 |
-| Tytanowe Sandały | 80 | Pancerz 41, hp 62, mana 103, Odporność magiczna 57 | 384 | — |
-| Pradawne Sandały | 85 | Pancerz 44, hp 65, mana 109, Odporność magiczna 60 | 408 | 1632 |
-| Niebiańskie Sandały | 90 | Pancerz 46, hp 69, mana 115, Odporność magiczna 64 | 432 | — |
-| Eteryczne Sandały | 95 | Pancerz 49, hp 73, mana 121, Odporność magiczna 68 | 456 | 1824 |
-| Smocze Sandały | 100 | Pancerz 51, hp 77, mana 128, Odporność magiczna 71 | 480 | — |
+| Proste Sandały | 1 | Pancerz 2, hp 2, mana 4, Odporność magiczna 2 | 6 | — |
+| Solidne Sandały | 5 | Pancerz 4, hp 5, mana 9, Odporność magiczna 5 | 32 | 96 |
+| Żelazne Sandały | 10 | Pancerz 6, hp 9, mana 15, Odporność magiczna 8 | 64 | — |
+| Wzmocnione Sandały | 15 | Pancerz 9, hp 13, mana 21, Odporność magiczna 12 | 96 | 288 |
+| Stalowe Sandały | 20 | Pancerz 11, hp 17, mana 28, Odporność magiczna 15 | 128 | — |
+| Hartowane Sandały | 25 | Pancerz 14, hp 20, mana 34, Odporność magiczna 19 | 160 | 480 |
+| Srebrne Sandały | 30 | Pancerz 16, hp 24, mana 40, Odporność magiczna 22 | 192 | — |
+| Szlachetne Sandały | 35 | Pancerz 19, hp 28, mana 46, Odporność magiczna 26 | 224 | 672 |
+| Runiczne Sandały | 40 | Pancerz 21, hp 32, mana 53, Odporność magiczna 29 | 256 | — |
+| Mithrilowe Sandały | 45 | Pancerz 24, hp 35, mana 59, Odporność magiczna 33 | 288 | 864 |
+| Elfie Sandały | 50 | Pancerz 26, hp 39, mana 65, Odporność magiczna 36 | 320 | — |
+| Obsydianowe Sandały | 55 | Pancerz 29, hp 43, mana 71, Odporność magiczna 40 | 352 | 1056 |
+| Adamantytowe Sandały | 60 | Pancerz 31, hp 47, mana 78, Odporność magiczna 43 | 384 | — |
+| Królewskie Sandały | 65 | Pancerz 34, hp 50, mana 84, Odporność magiczna 47 | 416 | 1248 |
+| Płomienne Sandały | 70 | Pancerz 36, hp 54, mana 90, Odporność magiczna 50 | 448 | — |
+| Gwiezdne Sandały | 75 | Pancerz 39, hp 58, mana 96, Odporność magiczna 54 | 480 | 1440 |
+| Tytanowe Sandały | 80 | Pancerz 41, hp 62, mana 103, Odporność magiczna 57 | 512 | — |
+| Pradawne Sandały | 85 | Pancerz 44, hp 65, mana 109, Odporność magiczna 60 | 544 | 1632 |
+| Niebiańskie Sandały | 90 | Pancerz 46, hp 69, mana 115, Odporność magiczna 64 | 576 | — |
+| Eteryczne Sandały | 95 | Pancerz 49, hp 73, mana 121, Odporność magiczna 68 | 608 | 1824 |
+| Smocze Sandały | 100 | Pancerz 51, hp 77, mana 128, Odporność magiczna 71 | 640 | — |
 
 #### Trzewiki (`boots_medium`) · Łowca
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Trzewiki | 1 | Pancerz 2, Unik 0,3, hp 4 | 5 | — |
-| Solidne Trzewiki | 5 | Pancerz 6, Unik 0,3, hp 9 | 24 | 96 |
-| Żelazne Trzewiki | 10 | Pancerz 10, Unik 0,4, hp 15 | 48 | — |
-| Wzmocnione Trzewiki | 15 | Pancerz 14, Unik 0,4, hp 21 | 72 | 288 |
-| Stalowe Trzewiki | 20 | Pancerz 19, Unik 0,5, hp 28 | 96 | — |
-| Hartowane Trzewiki | 25 | Pancerz 23, Unik 0,5, hp 34 | 120 | 480 |
-| Srebrne Trzewiki | 30 | Pancerz 27, Unik 0,6, hp 40 | 144 | — |
-| Szlachetne Trzewiki | 35 | Pancerz 31, Unik 0,6, hp 46 | 168 | 672 |
-| Runiczne Trzewiki | 40 | Pancerz 36, Unik 0,7, hp 53 | 192 | — |
-| Mithrilowe Trzewiki | 45 | Pancerz 40, Unik 0,7, hp 59 | 216 | 864 |
-| Elfie Trzewiki | 50 | Pancerz 44, Unik 0,8, hp 65 | 240 | — |
-| Obsydianowe Trzewiki | 55 | Pancerz 48, Unik 0,8, hp 71 | 264 | 1056 |
-| Adamantytowe Trzewiki | 60 | Pancerz 53, Unik 0,9, hp 78 | 288 | — |
-| Królewskie Trzewiki | 65 | Pancerz 57, Unik 0,9, hp 84 | 312 | 1248 |
-| Płomienne Trzewiki | 70 | Pancerz 61, Unik 1, hp 90 | 336 | — |
-| Gwiezdne Trzewiki | 75 | Pancerz 65, Unik 1, hp 96 | 360 | 1440 |
-| Tytanowe Trzewiki | 80 | Pancerz 70, Unik 1,1, hp 103 | 384 | — |
-| Pradawne Trzewiki | 85 | Pancerz 74, Unik 1,1, hp 109 | 408 | 1632 |
-| Niebiańskie Trzewiki | 90 | Pancerz 78, Unik 1,2, hp 115 | 432 | — |
-| Eteryczne Trzewiki | 95 | Pancerz 82, Unik 1,2, hp 121 | 456 | 1824 |
-| Smocze Trzewiki | 100 | Pancerz 87, Unik 1,3, hp 128 | 480 | — |
+| Proste Trzewiki | 1 | Pancerz 2, Unik 0,3, hp 4 | 6 | — |
+| Solidne Trzewiki | 5 | Pancerz 6, Unik 0,3, hp 9 | 32 | 96 |
+| Żelazne Trzewiki | 10 | Pancerz 10, Unik 0,4, hp 15 | 64 | — |
+| Wzmocnione Trzewiki | 15 | Pancerz 14, Unik 0,4, hp 21 | 96 | 288 |
+| Stalowe Trzewiki | 20 | Pancerz 19, Unik 0,5, hp 28 | 128 | — |
+| Hartowane Trzewiki | 25 | Pancerz 23, Unik 0,5, hp 34 | 160 | 480 |
+| Srebrne Trzewiki | 30 | Pancerz 27, Unik 0,6, hp 40 | 192 | — |
+| Szlachetne Trzewiki | 35 | Pancerz 31, Unik 0,6, hp 46 | 224 | 672 |
+| Runiczne Trzewiki | 40 | Pancerz 36, Unik 0,7, hp 53 | 256 | — |
+| Mithrilowe Trzewiki | 45 | Pancerz 40, Unik 0,7, hp 59 | 288 | 864 |
+| Elfie Trzewiki | 50 | Pancerz 44, Unik 0,8, hp 65 | 320 | — |
+| Obsydianowe Trzewiki | 55 | Pancerz 48, Unik 0,8, hp 71 | 352 | 1056 |
+| Adamantytowe Trzewiki | 60 | Pancerz 53, Unik 0,9, hp 78 | 384 | — |
+| Królewskie Trzewiki | 65 | Pancerz 57, Unik 0,9, hp 84 | 416 | 1248 |
+| Płomienne Trzewiki | 70 | Pancerz 61, Unik 1, hp 90 | 448 | — |
+| Gwiezdne Trzewiki | 75 | Pancerz 65, Unik 1, hp 96 | 480 | 1440 |
+| Tytanowe Trzewiki | 80 | Pancerz 70, Unik 1,1, hp 103 | 512 | — |
+| Pradawne Trzewiki | 85 | Pancerz 74, Unik 1,1, hp 109 | 544 | 1632 |
+| Niebiańskie Trzewiki | 90 | Pancerz 78, Unik 1,2, hp 115 | 576 | — |
+| Eteryczne Trzewiki | 95 | Pancerz 82, Unik 1,2, hp 121 | 608 | 1824 |
+| Smocze Trzewiki | 100 | Pancerz 87, Unik 1,3, hp 128 | 640 | — |
 
 ### Rękawice
 
@@ -235,79 +235,79 @@ Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazw
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Rękawice Płytowe | 1 | Pancerz 3, hp 4 | 5 | — |
-| Solidne Rękawice Płytowe | 5 | Pancerz 7, hp 9 | 24 | 96 |
-| Żelazne Rękawice Płytowe | 10 | Pancerz 13, hp 16 | 48 | — |
-| Wzmocnione Rękawice Płytowe | 15 | Pancerz 18, hp 23 | 72 | 288 |
-| Stalowe Rękawice Płytowe | 20 | Pancerz 23, hp 30 | 96 | — |
-| Hartowane Rękawice Płytowe | 25 | Pancerz 29, hp 36 | 120 | 480 |
-| Srebrne Rękawice Płytowe | 30 | Pancerz 34, hp 43 | 144 | — |
-| Szlachetne Rękawice Płytowe | 35 | Pancerz 40, hp 50 | 168 | 672 |
-| Runiczne Rękawice Płytowe | 40 | Pancerz 45, hp 57 | 192 | — |
-| Mithrilowe Rękawice Płytowe | 45 | Pancerz 50, hp 63 | 216 | 864 |
-| Elfie Rękawice Płytowe | 50 | Pancerz 56, hp 70 | 240 | — |
-| Obsydianowe Rękawice Płytowe | 55 | Pancerz 61, hp 77 | 264 | 1056 |
-| Adamantytowe Rękawice Płytowe | 60 | Pancerz 67, hp 84 | 288 | — |
-| Królewskie Rękawice Płytowe | 65 | Pancerz 72, hp 90 | 312 | 1248 |
-| Płomienne Rękawice Płytowe | 70 | Pancerz 77, hp 97 | 336 | — |
-| Gwiezdne Rękawice Płytowe | 75 | Pancerz 83, hp 104 | 360 | 1440 |
-| Tytanowe Rękawice Płytowe | 80 | Pancerz 88, hp 111 | 384 | — |
-| Pradawne Rękawice Płytowe | 85 | Pancerz 94, hp 117 | 408 | 1632 |
-| Niebiańskie Rękawice Płytowe | 90 | Pancerz 99, hp 124 | 432 | — |
-| Eteryczne Rękawice Płytowe | 95 | Pancerz 104, hp 131 | 456 | 1824 |
-| Smocze Rękawice Płytowe | 100 | Pancerz 110, hp 138 | 480 | — |
+| Proste Rękawice Płytowe | 1 | Pancerz 3, hp 4 | 6 | — |
+| Solidne Rękawice Płytowe | 5 | Pancerz 7, hp 9 | 32 | 96 |
+| Żelazne Rękawice Płytowe | 10 | Pancerz 13, hp 16 | 64 | — |
+| Wzmocnione Rękawice Płytowe | 15 | Pancerz 18, hp 23 | 96 | 288 |
+| Stalowe Rękawice Płytowe | 20 | Pancerz 23, hp 30 | 128 | — |
+| Hartowane Rękawice Płytowe | 25 | Pancerz 29, hp 36 | 160 | 480 |
+| Srebrne Rękawice Płytowe | 30 | Pancerz 34, hp 43 | 192 | — |
+| Szlachetne Rękawice Płytowe | 35 | Pancerz 40, hp 50 | 224 | 672 |
+| Runiczne Rękawice Płytowe | 40 | Pancerz 45, hp 57 | 256 | — |
+| Mithrilowe Rękawice Płytowe | 45 | Pancerz 50, hp 63 | 288 | 864 |
+| Elfie Rękawice Płytowe | 50 | Pancerz 56, hp 70 | 320 | — |
+| Obsydianowe Rękawice Płytowe | 55 | Pancerz 61, hp 77 | 352 | 1056 |
+| Adamantytowe Rękawice Płytowe | 60 | Pancerz 67, hp 84 | 384 | — |
+| Królewskie Rękawice Płytowe | 65 | Pancerz 72, hp 90 | 416 | 1248 |
+| Płomienne Rękawice Płytowe | 70 | Pancerz 77, hp 97 | 448 | — |
+| Gwiezdne Rękawice Płytowe | 75 | Pancerz 83, hp 104 | 480 | 1440 |
+| Tytanowe Rękawice Płytowe | 80 | Pancerz 88, hp 111 | 512 | — |
+| Pradawne Rękawice Płytowe | 85 | Pancerz 94, hp 117 | 544 | 1632 |
+| Niebiańskie Rękawice Płytowe | 90 | Pancerz 99, hp 124 | 576 | — |
+| Eteryczne Rękawice Płytowe | 95 | Pancerz 104, hp 131 | 608 | 1824 |
+| Smocze Rękawice Płytowe | 100 | Pancerz 110, hp 138 | 640 | — |
 
 #### Mitenki (`gloves_light`) · Mag, Kapłan
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Mitenki | 1 | Pancerz 1, hp 2, mana 3, Odporność magiczna 2 | 5 | — |
-| Solidne Mitenki | 5 | Pancerz 3, hp 5, mana 8, Odporność magiczna 4 | 24 | 96 |
-| Żelazne Mitenki | 10 | Pancerz 5, hp 8, mana 14, Odporność magiczna 7 | 48 | — |
-| Wzmocnione Mitenki | 15 | Pancerz 8, hp 11, mana 19, Odporność magiczna 10 | 72 | 288 |
-| Stalowe Mitenki | 20 | Pancerz 10, hp 15, mana 25, Odporność magiczna 14 | 96 | — |
-| Hartowane Mitenki | 25 | Pancerz 12, hp 18, mana 30, Odporność magiczna 17 | 120 | 480 |
-| Srebrne Mitenki | 30 | Pancerz 14, hp 22, mana 36, Odporność magiczna 20 | 144 | — |
-| Szlachetne Mitenki | 35 | Pancerz 17, hp 25, mana 42, Odporność magiczna 23 | 168 | 672 |
-| Runiczne Mitenki | 40 | Pancerz 19, hp 28, mana 47, Odporność magiczna 26 | 192 | — |
-| Mithrilowe Mitenki | 45 | Pancerz 21, hp 32, mana 53, Odporność magiczna 29 | 216 | 864 |
-| Elfie Mitenki | 50 | Pancerz 23, hp 35, mana 59, Odporność magiczna 32 | 240 | — |
-| Obsydianowe Mitenki | 55 | Pancerz 26, hp 38, mana 64, Odporność magiczna 36 | 264 | 1056 |
-| Adamantytowe Mitenki | 60 | Pancerz 28, hp 42, mana 70, Odporność magiczna 39 | 288 | — |
-| Królewskie Mitenki | 65 | Pancerz 30, hp 45, mana 75, Odporność magiczna 42 | 312 | 1248 |
-| Płomienne Mitenki | 70 | Pancerz 32, hp 49, mana 81, Odporność magiczna 45 | 336 | — |
-| Gwiezdne Mitenki | 75 | Pancerz 35, hp 52, mana 87, Odporność magiczna 48 | 360 | 1440 |
-| Tytanowe Mitenki | 80 | Pancerz 37, hp 55, mana 92, Odporność magiczna 51 | 384 | — |
-| Pradawne Mitenki | 85 | Pancerz 39, hp 59, mana 98, Odporność magiczna 54 | 408 | 1632 |
-| Niebiańskie Mitenki | 90 | Pancerz 41, hp 62, mana 104, Odporność magiczna 58 | 432 | — |
-| Eteryczne Mitenki | 95 | Pancerz 44, hp 65, mana 109, Odporność magiczna 61 | 456 | 1824 |
-| Smocze Mitenki | 100 | Pancerz 46, hp 69, mana 115, Odporność magiczna 64 | 480 | — |
+| Proste Mitenki | 1 | Pancerz 1, hp 2, mana 3, Odporność magiczna 2 | 6 | — |
+| Solidne Mitenki | 5 | Pancerz 3, hp 5, mana 8, Odporność magiczna 4 | 32 | 96 |
+| Żelazne Mitenki | 10 | Pancerz 5, hp 8, mana 14, Odporność magiczna 7 | 64 | — |
+| Wzmocnione Mitenki | 15 | Pancerz 8, hp 11, mana 19, Odporność magiczna 10 | 96 | 288 |
+| Stalowe Mitenki | 20 | Pancerz 10, hp 15, mana 25, Odporność magiczna 14 | 128 | — |
+| Hartowane Mitenki | 25 | Pancerz 12, hp 18, mana 30, Odporność magiczna 17 | 160 | 480 |
+| Srebrne Mitenki | 30 | Pancerz 14, hp 22, mana 36, Odporność magiczna 20 | 192 | — |
+| Szlachetne Mitenki | 35 | Pancerz 17, hp 25, mana 42, Odporność magiczna 23 | 224 | 672 |
+| Runiczne Mitenki | 40 | Pancerz 19, hp 28, mana 47, Odporność magiczna 26 | 256 | — |
+| Mithrilowe Mitenki | 45 | Pancerz 21, hp 32, mana 53, Odporność magiczna 29 | 288 | 864 |
+| Elfie Mitenki | 50 | Pancerz 23, hp 35, mana 59, Odporność magiczna 32 | 320 | — |
+| Obsydianowe Mitenki | 55 | Pancerz 26, hp 38, mana 64, Odporność magiczna 36 | 352 | 1056 |
+| Adamantytowe Mitenki | 60 | Pancerz 28, hp 42, mana 70, Odporność magiczna 39 | 384 | — |
+| Królewskie Mitenki | 65 | Pancerz 30, hp 45, mana 75, Odporność magiczna 42 | 416 | 1248 |
+| Płomienne Mitenki | 70 | Pancerz 32, hp 49, mana 81, Odporność magiczna 45 | 448 | — |
+| Gwiezdne Mitenki | 75 | Pancerz 35, hp 52, mana 87, Odporność magiczna 48 | 480 | 1440 |
+| Tytanowe Mitenki | 80 | Pancerz 37, hp 55, mana 92, Odporność magiczna 51 | 512 | — |
+| Pradawne Mitenki | 85 | Pancerz 39, hp 59, mana 98, Odporność magiczna 54 | 544 | 1632 |
+| Niebiańskie Mitenki | 90 | Pancerz 41, hp 62, mana 104, Odporność magiczna 58 | 576 | — |
+| Eteryczne Mitenki | 95 | Pancerz 44, hp 65, mana 109, Odporność magiczna 61 | 608 | 1824 |
+| Smocze Mitenki | 100 | Pancerz 46, hp 69, mana 115, Odporność magiczna 64 | 640 | — |
 
 #### Karwasze (`gloves_medium`) · Łowca
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Karwasze | 1 | Pancerz 2, Unik 0,2, hp 3 | 5 | — |
-| Solidne Karwasze | 5 | Pancerz 5, Unik 0,3, hp 8 | 24 | 96 |
-| Żelazne Karwasze | 10 | Pancerz 9, Unik 0,3, hp 14 | 48 | — |
-| Wzmocnione Karwasze | 15 | Pancerz 13, Unik 0,4, hp 19 | 72 | 288 |
-| Stalowe Karwasze | 20 | Pancerz 17, Unik 0,4, hp 25 | 96 | — |
-| Hartowane Karwasze | 25 | Pancerz 20, Unik 0,5, hp 30 | 120 | 480 |
-| Srebrne Karwasze | 30 | Pancerz 24, Unik 0,5, hp 36 | 144 | — |
-| Szlachetne Karwasze | 35 | Pancerz 28, Unik 0,5, hp 42 | 168 | 672 |
-| Runiczne Karwasze | 40 | Pancerz 32, Unik 0,6, hp 47 | 192 | — |
-| Mithrilowe Karwasze | 45 | Pancerz 36, Unik 0,6, hp 53 | 216 | 864 |
-| Elfie Karwasze | 50 | Pancerz 40, Unik 0,7, hp 59 | 240 | — |
-| Obsydianowe Karwasze | 55 | Pancerz 43, Unik 0,7, hp 64 | 264 | 1056 |
-| Adamantytowe Karwasze | 60 | Pancerz 47, Unik 0,8, hp 70 | 288 | — |
-| Królewskie Karwasze | 65 | Pancerz 51, Unik 0,8, hp 75 | 312 | 1248 |
-| Płomienne Karwasze | 70 | Pancerz 55, Unik 0,9, hp 81 | 336 | — |
-| Gwiezdne Karwasze | 75 | Pancerz 59, Unik 0,9, hp 87 | 360 | 1440 |
-| Tytanowe Karwasze | 80 | Pancerz 63, Unik 0,9, hp 92 | 384 | — |
-| Pradawne Karwasze | 85 | Pancerz 66, Unik 1, hp 98 | 408 | 1632 |
-| Niebiańskie Karwasze | 90 | Pancerz 70, Unik 1, hp 104 | 432 | — |
-| Eteryczne Karwasze | 95 | Pancerz 74, Unik 1,1, hp 109 | 456 | 1824 |
-| Smocze Karwasze | 100 | Pancerz 78, Unik 1,1, hp 115 | 480 | — |
+| Proste Karwasze | 1 | Pancerz 2, Unik 0,2, hp 3 | 6 | — |
+| Solidne Karwasze | 5 | Pancerz 5, Unik 0,3, hp 8 | 32 | 96 |
+| Żelazne Karwasze | 10 | Pancerz 9, Unik 0,3, hp 14 | 64 | — |
+| Wzmocnione Karwasze | 15 | Pancerz 13, Unik 0,4, hp 19 | 96 | 288 |
+| Stalowe Karwasze | 20 | Pancerz 17, Unik 0,4, hp 25 | 128 | — |
+| Hartowane Karwasze | 25 | Pancerz 20, Unik 0,5, hp 30 | 160 | 480 |
+| Srebrne Karwasze | 30 | Pancerz 24, Unik 0,5, hp 36 | 192 | — |
+| Szlachetne Karwasze | 35 | Pancerz 28, Unik 0,5, hp 42 | 224 | 672 |
+| Runiczne Karwasze | 40 | Pancerz 32, Unik 0,6, hp 47 | 256 | — |
+| Mithrilowe Karwasze | 45 | Pancerz 36, Unik 0,6, hp 53 | 288 | 864 |
+| Elfie Karwasze | 50 | Pancerz 40, Unik 0,7, hp 59 | 320 | — |
+| Obsydianowe Karwasze | 55 | Pancerz 43, Unik 0,7, hp 64 | 352 | 1056 |
+| Adamantytowe Karwasze | 60 | Pancerz 47, Unik 0,8, hp 70 | 384 | — |
+| Królewskie Karwasze | 65 | Pancerz 51, Unik 0,8, hp 75 | 416 | 1248 |
+| Płomienne Karwasze | 70 | Pancerz 55, Unik 0,9, hp 81 | 448 | — |
+| Gwiezdne Karwasze | 75 | Pancerz 59, Unik 0,9, hp 87 | 480 | 1440 |
+| Tytanowe Karwasze | 80 | Pancerz 63, Unik 0,9, hp 92 | 512 | — |
+| Pradawne Karwasze | 85 | Pancerz 66, Unik 1, hp 98 | 544 | 1632 |
+| Niebiańskie Karwasze | 90 | Pancerz 70, Unik 1, hp 104 | 576 | — |
+| Eteryczne Karwasze | 95 | Pancerz 74, Unik 1,1, hp 109 | 608 | 1824 |
+| Smocze Karwasze | 100 | Pancerz 78, Unik 1,1, hp 115 | 640 | — |
 
 ### Hełm
 
@@ -315,79 +315,79 @@ Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazw
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Hełm | 1 | Pancerz 4, hp 5 | 5 | — |
-| Solidny Hełm | 5 | Pancerz 10, hp 13 | 24 | 96 |
-| Żelazny Hełm | 10 | Pancerz 17, hp 22 | 48 | — |
-| Wzmocniony Hełm | 15 | Pancerz 24, hp 31 | 72 | 288 |
-| Stalowy Hełm | 20 | Pancerz 31, hp 40 | 96 | — |
-| Hartowany Hełm | 25 | Pancerz 38, hp 49 | 120 | 480 |
-| Srebrny Hełm | 30 | Pancerz 46, hp 58 | 144 | — |
-| Szlachetny Hełm | 35 | Pancerz 53, hp 67 | 168 | 672 |
-| Runiczny Hełm | 40 | Pancerz 60, hp 76 | 192 | — |
-| Mithrilowy Hełm | 45 | Pancerz 67, hp 85 | 216 | 864 |
-| Elfi Hełm | 50 | Pancerz 74, hp 94 | 240 | — |
-| Obsydianowy Hełm | 55 | Pancerz 82, hp 103 | 264 | 1056 |
-| Adamantytowy Hełm | 60 | Pancerz 89, hp 112 | 288 | — |
-| Królewski Hełm | 65 | Pancerz 96, hp 121 | 312 | 1248 |
-| Płomienny Hełm | 70 | Pancerz 103, hp 130 | 336 | — |
-| Gwiezdny Hełm | 75 | Pancerz 110, hp 139 | 360 | 1440 |
-| Tytanowy Hełm | 80 | Pancerz 118, hp 148 | 384 | — |
-| Pradawny Hełm | 85 | Pancerz 125, hp 157 | 408 | 1632 |
-| Niebiański Hełm | 90 | Pancerz 132, hp 166 | 432 | — |
-| Eteryczny Hełm | 95 | Pancerz 139, hp 175 | 456 | 1824 |
-| Smoczy Hełm | 100 | Pancerz 146, hp 184 | 480 | — |
+| Prosty Hełm | 1 | Pancerz 4, hp 5 | 6 | — |
+| Solidny Hełm | 5 | Pancerz 10, hp 13 | 32 | 96 |
+| Żelazny Hełm | 10 | Pancerz 17, hp 22 | 64 | — |
+| Wzmocniony Hełm | 15 | Pancerz 24, hp 31 | 96 | 288 |
+| Stalowy Hełm | 20 | Pancerz 31, hp 40 | 128 | — |
+| Hartowany Hełm | 25 | Pancerz 38, hp 49 | 160 | 480 |
+| Srebrny Hełm | 30 | Pancerz 46, hp 58 | 192 | — |
+| Szlachetny Hełm | 35 | Pancerz 53, hp 67 | 224 | 672 |
+| Runiczny Hełm | 40 | Pancerz 60, hp 76 | 256 | — |
+| Mithrilowy Hełm | 45 | Pancerz 67, hp 85 | 288 | 864 |
+| Elfi Hełm | 50 | Pancerz 74, hp 94 | 320 | — |
+| Obsydianowy Hełm | 55 | Pancerz 82, hp 103 | 352 | 1056 |
+| Adamantytowy Hełm | 60 | Pancerz 89, hp 112 | 384 | — |
+| Królewski Hełm | 65 | Pancerz 96, hp 121 | 416 | 1248 |
+| Płomienny Hełm | 70 | Pancerz 103, hp 130 | 448 | — |
+| Gwiezdny Hełm | 75 | Pancerz 110, hp 139 | 480 | 1440 |
+| Tytanowy Hełm | 80 | Pancerz 118, hp 148 | 512 | — |
+| Pradawny Hełm | 85 | Pancerz 125, hp 157 | 544 | 1632 |
+| Niebiański Hełm | 90 | Pancerz 132, hp 166 | 576 | — |
+| Eteryczny Hełm | 95 | Pancerz 139, hp 175 | 608 | 1824 |
+| Smoczy Hełm | 100 | Pancerz 146, hp 184 | 640 | — |
 
 #### Diadem (`helmet_light`) · Mag, Kapłan
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Diadem | 1 | Pancerz 2, hp 3, mana 5, Odporność magiczna 2 | 5 | — |
-| Solidny Diadem | 5 | Pancerz 4, hp 6, mana 11, Odporność magiczna 5 | 24 | 96 |
-| Żelazny Diadem | 10 | Pancerz 7, hp 11, mana 18, Odporność magiczna 10 | 48 | — |
-| Wzmocniony Diadem | 15 | Pancerz 10, hp 15, mana 26, Odporność magiczna 14 | 72 | 288 |
-| Stalowy Diadem | 20 | Pancerz 13, hp 20, mana 33, Odporność magiczna 18 | 96 | — |
-| Hartowany Diadem | 25 | Pancerz 16, hp 24, mana 41, Odporność magiczna 22 | 120 | 480 |
-| Srebrny Diadem | 30 | Pancerz 19, hp 29, mana 48, Odporność magiczna 26 | 144 | — |
-| Szlachetny Diadem | 35 | Pancerz 22, hp 33, mana 56, Odporność magiczna 31 | 168 | 672 |
-| Runiczny Diadem | 40 | Pancerz 25, hp 38, mana 63, Odporność magiczna 35 | 192 | — |
-| Mithrilowy Diadem | 45 | Pancerz 28, hp 42, mana 71, Odporność magiczna 39 | 216 | 864 |
-| Elfi Diadem | 50 | Pancerz 31, hp 47, mana 78, Odporność magiczna 43 | 240 | — |
-| Obsydianowy Diadem | 55 | Pancerz 34, hp 51, mana 86, Odporność magiczna 47 | 264 | 1056 |
-| Adamantytowy Diadem | 60 | Pancerz 37, hp 56, mana 93, Odporność magiczna 52 | 288 | — |
-| Królewski Diadem | 65 | Pancerz 40, hp 60, mana 101, Odporność magiczna 56 | 312 | 1248 |
-| Płomienny Diadem | 70 | Pancerz 43, hp 65, mana 108, Odporność magiczna 60 | 336 | — |
-| Gwiezdny Diadem | 75 | Pancerz 46, hp 69, mana 116, Odporność magiczna 64 | 360 | 1440 |
-| Tytanowy Diadem | 80 | Pancerz 49, hp 74, mana 123, Odporność magiczna 68 | 384 | — |
-| Pradawny Diadem | 85 | Pancerz 52, hp 78, mana 131, Odporność magiczna 73 | 408 | 1632 |
-| Niebiański Diadem | 90 | Pancerz 55, hp 83, mana 138, Odporność magiczna 77 | 432 | — |
-| Eteryczny Diadem | 95 | Pancerz 58, hp 87, mana 146, Odporność magiczna 81 | 456 | 1824 |
-| Smoczy Diadem | 100 | Pancerz 61, hp 92, mana 153, Odporność magiczna 85 | 480 | — |
+| Prosty Diadem | 1 | Pancerz 2, hp 3, mana 5, Odporność magiczna 2 | 6 | — |
+| Solidny Diadem | 5 | Pancerz 4, hp 6, mana 11, Odporność magiczna 5 | 32 | 96 |
+| Żelazny Diadem | 10 | Pancerz 7, hp 11, mana 18, Odporność magiczna 10 | 64 | — |
+| Wzmocniony Diadem | 15 | Pancerz 10, hp 15, mana 26, Odporność magiczna 14 | 96 | 288 |
+| Stalowy Diadem | 20 | Pancerz 13, hp 20, mana 33, Odporność magiczna 18 | 128 | — |
+| Hartowany Diadem | 25 | Pancerz 16, hp 24, mana 41, Odporność magiczna 22 | 160 | 480 |
+| Srebrny Diadem | 30 | Pancerz 19, hp 29, mana 48, Odporność magiczna 26 | 192 | — |
+| Szlachetny Diadem | 35 | Pancerz 22, hp 33, mana 56, Odporność magiczna 31 | 224 | 672 |
+| Runiczny Diadem | 40 | Pancerz 25, hp 38, mana 63, Odporność magiczna 35 | 256 | — |
+| Mithrilowy Diadem | 45 | Pancerz 28, hp 42, mana 71, Odporność magiczna 39 | 288 | 864 |
+| Elfi Diadem | 50 | Pancerz 31, hp 47, mana 78, Odporność magiczna 43 | 320 | — |
+| Obsydianowy Diadem | 55 | Pancerz 34, hp 51, mana 86, Odporność magiczna 47 | 352 | 1056 |
+| Adamantytowy Diadem | 60 | Pancerz 37, hp 56, mana 93, Odporność magiczna 52 | 384 | — |
+| Królewski Diadem | 65 | Pancerz 40, hp 60, mana 101, Odporność magiczna 56 | 416 | 1248 |
+| Płomienny Diadem | 70 | Pancerz 43, hp 65, mana 108, Odporność magiczna 60 | 448 | — |
+| Gwiezdny Diadem | 75 | Pancerz 46, hp 69, mana 116, Odporność magiczna 64 | 480 | 1440 |
+| Tytanowy Diadem | 80 | Pancerz 49, hp 74, mana 123, Odporność magiczna 68 | 512 | — |
+| Pradawny Diadem | 85 | Pancerz 52, hp 78, mana 131, Odporność magiczna 73 | 544 | 1632 |
+| Niebiański Diadem | 90 | Pancerz 55, hp 83, mana 138, Odporność magiczna 77 | 576 | — |
+| Eteryczny Diadem | 95 | Pancerz 58, hp 87, mana 146, Odporność magiczna 81 | 608 | 1824 |
+| Smoczy Diadem | 100 | Pancerz 61, hp 92, mana 153, Odporność magiczna 85 | 640 | — |
 
 #### Kaptur (`helmet_medium`) · Łowca
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Kaptur | 1 | Pancerz 3, Unik 0,3, hp 5 | 5 | — |
-| Solidny Kaptur | 5 | Pancerz 7, Unik 0,4, hp 11 | 24 | 96 |
-| Żelazny Kaptur | 10 | Pancerz 12, Unik 0,4, hp 18 | 48 | — |
-| Wzmocniony Kaptur | 15 | Pancerz 17, Unik 0,5, hp 26 | 72 | 288 |
-| Stalowy Kaptur | 20 | Pancerz 22, Unik 0,5, hp 33 | 96 | — |
-| Hartowany Kaptur | 25 | Pancerz 27, Unik 0,6, hp 41 | 120 | 480 |
-| Srebrny Kaptur | 30 | Pancerz 32, Unik 0,7, hp 48 | 144 | — |
-| Szlachetny Kaptur | 35 | Pancerz 38, Unik 0,7, hp 56 | 168 | 672 |
-| Runiczny Kaptur | 40 | Pancerz 43, Unik 0,8, hp 63 | 192 | — |
-| Mithrilowy Kaptur | 45 | Pancerz 48, Unik 0,8, hp 71 | 216 | 864 |
-| Elfi Kaptur | 50 | Pancerz 53, Unik 0,9, hp 78 | 240 | — |
-| Obsydianowy Kaptur | 55 | Pancerz 58, Unik 1, hp 86 | 264 | 1056 |
-| Adamantytowy Kaptur | 60 | Pancerz 63, Unik 1, hp 93 | 288 | — |
-| Królewski Kaptur | 65 | Pancerz 68, Unik 1,1, hp 101 | 312 | 1248 |
-| Płomienny Kaptur | 70 | Pancerz 73, Unik 1,1, hp 108 | 336 | — |
-| Gwiezdny Kaptur | 75 | Pancerz 78, Unik 1,2, hp 116 | 360 | 1440 |
-| Tytanowy Kaptur | 80 | Pancerz 83, Unik 1,3, hp 123 | 384 | — |
-| Pradawny Kaptur | 85 | Pancerz 89, Unik 1,3, hp 131 | 408 | 1632 |
-| Niebiański Kaptur | 90 | Pancerz 94, Unik 1,4, hp 138 | 432 | — |
-| Eteryczny Kaptur | 95 | Pancerz 99, Unik 1,4, hp 146 | 456 | 1824 |
-| Smoczy Kaptur | 100 | Pancerz 104, Unik 1,5, hp 153 | 480 | — |
+| Prosty Kaptur | 1 | Pancerz 3, Unik 0,3, hp 5 | 6 | — |
+| Solidny Kaptur | 5 | Pancerz 7, Unik 0,4, hp 11 | 32 | 96 |
+| Żelazny Kaptur | 10 | Pancerz 12, Unik 0,4, hp 18 | 64 | — |
+| Wzmocniony Kaptur | 15 | Pancerz 17, Unik 0,5, hp 26 | 96 | 288 |
+| Stalowy Kaptur | 20 | Pancerz 22, Unik 0,5, hp 33 | 128 | — |
+| Hartowany Kaptur | 25 | Pancerz 27, Unik 0,6, hp 41 | 160 | 480 |
+| Srebrny Kaptur | 30 | Pancerz 32, Unik 0,7, hp 48 | 192 | — |
+| Szlachetny Kaptur | 35 | Pancerz 38, Unik 0,7, hp 56 | 224 | 672 |
+| Runiczny Kaptur | 40 | Pancerz 43, Unik 0,8, hp 63 | 256 | — |
+| Mithrilowy Kaptur | 45 | Pancerz 48, Unik 0,8, hp 71 | 288 | 864 |
+| Elfi Kaptur | 50 | Pancerz 53, Unik 0,9, hp 78 | 320 | — |
+| Obsydianowy Kaptur | 55 | Pancerz 58, Unik 1, hp 86 | 352 | 1056 |
+| Adamantytowy Kaptur | 60 | Pancerz 63, Unik 1, hp 93 | 384 | — |
+| Królewski Kaptur | 65 | Pancerz 68, Unik 1,1, hp 101 | 416 | 1248 |
+| Płomienny Kaptur | 70 | Pancerz 73, Unik 1,1, hp 108 | 448 | — |
+| Gwiezdny Kaptur | 75 | Pancerz 78, Unik 1,2, hp 116 | 480 | 1440 |
+| Tytanowy Kaptur | 80 | Pancerz 83, Unik 1,3, hp 123 | 512 | — |
+| Pradawny Kaptur | 85 | Pancerz 89, Unik 1,3, hp 131 | 544 | 1632 |
+| Niebiański Kaptur | 90 | Pancerz 94, Unik 1,4, hp 138 | 576 | — |
+| Eteryczny Kaptur | 95 | Pancerz 99, Unik 1,4, hp 146 | 608 | 1824 |
+| Smoczy Kaptur | 100 | Pancerz 104, Unik 1,5, hp 153 | 640 | — |
 
 ### Naszyjnik
 
@@ -395,27 +395,27 @@ Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazw
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Naszyjnik | 1 | hp 18 | 4 | — |
-| Solidny Naszyjnik | 5 | hp 42 | 21 | — |
-| Żelazny Naszyjnik | 10 | hp 72 | 42 | — |
-| Wzmocniony Naszyjnik | 15 | hp 102 | 63 | — |
-| Stalowy Naszyjnik | 20 | hp 132 | 84 | — |
-| Hartowany Naszyjnik | 25 | hp 162 | 105 | — |
-| Srebrny Naszyjnik | 30 | hp 192 | 126 | — |
-| Szlachetny Naszyjnik | 35 | hp 222 | 147 | — |
-| Runiczny Naszyjnik | 40 | hp 252 | 168 | — |
-| Mithrilowy Naszyjnik | 45 | hp 282 | 189 | — |
-| Elfi Naszyjnik | 50 | hp 312 | 210 | — |
-| Obsydianowy Naszyjnik | 55 | hp 342 | 231 | — |
-| Adamantytowy Naszyjnik | 60 | hp 372 | 252 | — |
-| Królewski Naszyjnik | 65 | hp 402 | 273 | — |
-| Płomienny Naszyjnik | 70 | hp 432 | 294 | — |
-| Gwiezdny Naszyjnik | 75 | hp 462 | 315 | — |
-| Tytanowy Naszyjnik | 80 | hp 492 | 336 | — |
-| Pradawny Naszyjnik | 85 | hp 522 | 357 | — |
-| Niebiański Naszyjnik | 90 | hp 552 | 378 | — |
-| Eteryczny Naszyjnik | 95 | hp 582 | 399 | — |
-| Smoczy Naszyjnik | 100 | hp 612 | 420 | — |
+| Prosty Naszyjnik | 1 | hp 18 | 6 | — |
+| Solidny Naszyjnik | 5 | hp 42 | 28 | — |
+| Żelazny Naszyjnik | 10 | hp 72 | 56 | — |
+| Wzmocniony Naszyjnik | 15 | hp 102 | 84 | — |
+| Stalowy Naszyjnik | 20 | hp 132 | 112 | — |
+| Hartowany Naszyjnik | 25 | hp 162 | 140 | — |
+| Srebrny Naszyjnik | 30 | hp 192 | 168 | — |
+| Szlachetny Naszyjnik | 35 | hp 222 | 196 | — |
+| Runiczny Naszyjnik | 40 | hp 252 | 224 | — |
+| Mithrilowy Naszyjnik | 45 | hp 282 | 252 | — |
+| Elfi Naszyjnik | 50 | hp 312 | 280 | — |
+| Obsydianowy Naszyjnik | 55 | hp 342 | 308 | — |
+| Adamantytowy Naszyjnik | 60 | hp 372 | 336 | — |
+| Królewski Naszyjnik | 65 | hp 402 | 364 | — |
+| Płomienny Naszyjnik | 70 | hp 432 | 392 | — |
+| Gwiezdny Naszyjnik | 75 | hp 462 | 420 | — |
+| Tytanowy Naszyjnik | 80 | hp 492 | 448 | — |
+| Pradawny Naszyjnik | 85 | hp 522 | 476 | — |
+| Niebiański Naszyjnik | 90 | hp 552 | 504 | — |
+| Eteryczny Naszyjnik | 95 | hp 582 | 532 | — |
+| Smoczy Naszyjnik | 100 | hp 612 | 560 | — |
 
 ### Druga ręka
 
@@ -425,27 +425,27 @@ Cecha: **Soczewka mocy**: +6% obrażeń umiejętności
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Kula | 1 | Atak magiczny % 8 | 5 | — |
-| Solidna Kula | 5 | Atak magiczny % 8,2 | 24 | 96 |
-| Żelazna Kula | 10 | Atak magiczny % 8,4 | 48 | — |
-| Wzmocniona Kula | 15 | Atak magiczny % 8,6 | 72 | 288 |
-| Stalowa Kula | 20 | Atak magiczny % 8,8 | 96 | — |
-| Hartowana Kula | 25 | Atak magiczny % 9 | 120 | 480 |
-| Srebrna Kula | 30 | Atak magiczny % 9,2 | 144 | — |
-| Szlachetna Kula | 35 | Atak magiczny % 9,4 | 168 | 672 |
-| Runiczna Kula | 40 | Atak magiczny % 9,6 | 192 | — |
-| Mithrilowa Kula | 45 | Atak magiczny % 9,8 | 216 | 864 |
-| Elfia Kula | 50 | Atak magiczny % 10 | 240 | — |
-| Obsydianowa Kula | 55 | Atak magiczny % 10,2 | 264 | 1056 |
-| Adamantytowa Kula | 60 | Atak magiczny % 10,4 | 288 | — |
-| Królewska Kula | 65 | Atak magiczny % 10,6 | 312 | 1248 |
-| Płomienna Kula | 70 | Atak magiczny % 10,8 | 336 | — |
-| Gwiezdna Kula | 75 | Atak magiczny % 11 | 360 | 1440 |
-| Tytanowa Kula | 80 | Atak magiczny % 11,2 | 384 | — |
-| Pradawna Kula | 85 | Atak magiczny % 11,4 | 408 | 1632 |
-| Niebiańska Kula | 90 | Atak magiczny % 11,6 | 432 | — |
-| Eteryczna Kula | 95 | Atak magiczny % 11,8 | 456 | 1824 |
-| Smocza Kula | 100 | Atak magiczny % 12 | 480 | — |
+| Prosta Kula | 1 | Atak magiczny % 8 | 6 | — |
+| Solidna Kula | 5 | Atak magiczny % 8,2 | 32 | 96 |
+| Żelazna Kula | 10 | Atak magiczny % 8,4 | 64 | — |
+| Wzmocniona Kula | 15 | Atak magiczny % 8,6 | 96 | 288 |
+| Stalowa Kula | 20 | Atak magiczny % 8,8 | 128 | — |
+| Hartowana Kula | 25 | Atak magiczny % 9 | 160 | 480 |
+| Srebrna Kula | 30 | Atak magiczny % 9,2 | 192 | — |
+| Szlachetna Kula | 35 | Atak magiczny % 9,4 | 224 | 672 |
+| Runiczna Kula | 40 | Atak magiczny % 9,6 | 256 | — |
+| Mithrilowa Kula | 45 | Atak magiczny % 9,8 | 288 | 864 |
+| Elfia Kula | 50 | Atak magiczny % 10 | 320 | — |
+| Obsydianowa Kula | 55 | Atak magiczny % 10,2 | 352 | 1056 |
+| Adamantytowa Kula | 60 | Atak magiczny % 10,4 | 384 | — |
+| Królewska Kula | 65 | Atak magiczny % 10,6 | 416 | 1248 |
+| Płomienna Kula | 70 | Atak magiczny % 10,8 | 448 | — |
+| Gwiezdna Kula | 75 | Atak magiczny % 11 | 480 | 1440 |
+| Tytanowa Kula | 80 | Atak magiczny % 11,2 | 512 | — |
+| Pradawna Kula | 85 | Atak magiczny % 11,4 | 544 | 1632 |
+| Niebiańska Kula | 90 | Atak magiczny % 11,6 | 576 | — |
+| Eteryczna Kula | 95 | Atak magiczny % 11,8 | 608 | 1824 |
+| Smocza Kula | 100 | Atak magiczny % 12 | 640 | — |
 
 #### Kołczan (`quiver`) · Łowca
 
@@ -453,27 +453,27 @@ Cecha: **Naciąg**: Strzał po umiejętności +45% × szybk.
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Kołczan | 1 | Atak fizyczny % 8 | 5 | — |
-| Solidny Kołczan | 5 | Atak fizyczny % 8,2 | 24 | 96 |
-| Żelazny Kołczan | 10 | Atak fizyczny % 8,3 | 48 | — |
-| Wzmocniony Kołczan | 15 | Atak fizyczny % 8,5 | 72 | 288 |
-| Stalowy Kołczan | 20 | Atak fizyczny % 8,6 | 96 | — |
-| Hartowany Kołczan | 25 | Atak fizyczny % 8,8 | 120 | 480 |
-| Srebrny Kołczan | 30 | Atak fizyczny % 8,9 | 144 | — |
-| Szlachetny Kołczan | 35 | Atak fizyczny % 9,1 | 168 | 672 |
-| Runiczny Kołczan | 40 | Atak fizyczny % 9,2 | 192 | — |
-| Mithrilowy Kołczan | 45 | Atak fizyczny % 9,4 | 216 | 864 |
-| Elfi Kołczan | 50 | Atak fizyczny % 9,5 | 240 | — |
-| Obsydianowy Kołczan | 55 | Atak fizyczny % 9,7 | 264 | 1056 |
-| Adamantytowy Kołczan | 60 | Atak fizyczny % 9,8 | 288 | — |
-| Królewski Kołczan | 65 | Atak fizyczny % 10 | 312 | 1248 |
-| Płomienny Kołczan | 70 | Atak fizyczny % 10,1 | 336 | — |
-| Gwiezdny Kołczan | 75 | Atak fizyczny % 10,3 | 360 | 1440 |
-| Tytanowy Kołczan | 80 | Atak fizyczny % 10,4 | 384 | — |
-| Pradawny Kołczan | 85 | Atak fizyczny % 10,6 | 408 | 1632 |
-| Niebiański Kołczan | 90 | Atak fizyczny % 10,7 | 432 | — |
-| Eteryczny Kołczan | 95 | Atak fizyczny % 10,9 | 456 | 1824 |
-| Smoczy Kołczan | 100 | Atak fizyczny % 11 | 480 | — |
+| Prosty Kołczan | 1 | Atak fizyczny % 8 | 6 | — |
+| Solidny Kołczan | 5 | Atak fizyczny % 8,2 | 32 | 96 |
+| Żelazny Kołczan | 10 | Atak fizyczny % 8,3 | 64 | — |
+| Wzmocniony Kołczan | 15 | Atak fizyczny % 8,5 | 96 | 288 |
+| Stalowy Kołczan | 20 | Atak fizyczny % 8,6 | 128 | — |
+| Hartowany Kołczan | 25 | Atak fizyczny % 8,8 | 160 | 480 |
+| Srebrny Kołczan | 30 | Atak fizyczny % 8,9 | 192 | — |
+| Szlachetny Kołczan | 35 | Atak fizyczny % 9,1 | 224 | 672 |
+| Runiczny Kołczan | 40 | Atak fizyczny % 9,2 | 256 | — |
+| Mithrilowy Kołczan | 45 | Atak fizyczny % 9,4 | 288 | 864 |
+| Elfi Kołczan | 50 | Atak fizyczny % 9,5 | 320 | — |
+| Obsydianowy Kołczan | 55 | Atak fizyczny % 9,7 | 352 | 1056 |
+| Adamantytowy Kołczan | 60 | Atak fizyczny % 9,8 | 384 | — |
+| Królewski Kołczan | 65 | Atak fizyczny % 10 | 416 | 1248 |
+| Płomienny Kołczan | 70 | Atak fizyczny % 10,1 | 448 | — |
+| Gwiezdny Kołczan | 75 | Atak fizyczny % 10,3 | 480 | 1440 |
+| Tytanowy Kołczan | 80 | Atak fizyczny % 10,4 | 512 | — |
+| Pradawny Kołczan | 85 | Atak fizyczny % 10,6 | 544 | 1632 |
+| Niebiański Kołczan | 90 | Atak fizyczny % 10,7 | 576 | — |
+| Eteryczny Kołczan | 95 | Atak fizyczny % 10,9 | 608 | 1824 |
+| Smoczy Kołczan | 100 | Atak fizyczny % 11 | 640 | — |
 
 #### Relikwia (`relic`) · Kapłan
 
@@ -481,27 +481,27 @@ Cecha: **Pomyślność**: +8% szansy na przedmiot
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Relikwia | 1 | Regeneracja życia (na s) 0,6, Atak magiczny % 5 | 5 | — |
-| Solidna Relikwia | 5 | Regeneracja życia (na s) 0,8, Atak magiczny % 5,2 | 24 | 96 |
-| Żelazna Relikwia | 10 | Regeneracja życia (na s) 1, Atak magiczny % 5,3 | 48 | — |
-| Wzmocniona Relikwia | 15 | Regeneracja życia (na s) 1,3, Atak magiczny % 5,5 | 72 | 288 |
-| Stalowa Relikwia | 20 | Regeneracja życia (na s) 1,5, Atak magiczny % 5,6 | 96 | — |
-| Hartowana Relikwia | 25 | Regeneracja życia (na s) 1,8, Atak magiczny % 5,8 | 120 | 480 |
-| Srebrna Relikwia | 30 | Regeneracja życia (na s) 2, Atak magiczny % 5,9 | 144 | — |
-| Szlachetna Relikwia | 35 | Regeneracja życia (na s) 2,3, Atak magiczny % 6,1 | 168 | 672 |
-| Runiczna Relikwia | 40 | Regeneracja życia (na s) 2,5, Atak magiczny % 6,2 | 192 | — |
-| Mithrilowa Relikwia | 45 | Regeneracja życia (na s) 2,8, Atak magiczny % 6,4 | 216 | 864 |
-| Elfia Relikwia | 50 | Regeneracja życia (na s) 3, Atak magiczny % 6,5 | 240 | — |
-| Obsydianowa Relikwia | 55 | Regeneracja życia (na s) 3,3, Atak magiczny % 6,7 | 264 | 1056 |
-| Adamantytowa Relikwia | 60 | Regeneracja życia (na s) 3,5, Atak magiczny % 6,8 | 288 | — |
-| Królewska Relikwia | 65 | Regeneracja życia (na s) 3,8, Atak magiczny % 7 | 312 | 1248 |
-| Płomienna Relikwia | 70 | Regeneracja życia (na s) 4, Atak magiczny % 7,1 | 336 | — |
-| Gwiezdna Relikwia | 75 | Regeneracja życia (na s) 4,3, Atak magiczny % 7,3 | 360 | 1440 |
-| Tytanowa Relikwia | 80 | Regeneracja życia (na s) 4,5, Atak magiczny % 7,4 | 384 | — |
-| Pradawna Relikwia | 85 | Regeneracja życia (na s) 4,8, Atak magiczny % 7,6 | 408 | 1632 |
-| Niebiańska Relikwia | 90 | Regeneracja życia (na s) 5, Atak magiczny % 7,7 | 432 | — |
-| Eteryczna Relikwia | 95 | Regeneracja życia (na s) 5,3, Atak magiczny % 7,9 | 456 | 1824 |
-| Smocza Relikwia | 100 | Regeneracja życia (na s) 5,5, Atak magiczny % 8 | 480 | — |
+| Prosta Relikwia | 1 | Regeneracja życia (na s) 0,6, Atak magiczny % 5 | 6 | — |
+| Solidna Relikwia | 5 | Regeneracja życia (na s) 0,8, Atak magiczny % 5,2 | 32 | 96 |
+| Żelazna Relikwia | 10 | Regeneracja życia (na s) 1, Atak magiczny % 5,3 | 64 | — |
+| Wzmocniona Relikwia | 15 | Regeneracja życia (na s) 1,3, Atak magiczny % 5,5 | 96 | 288 |
+| Stalowa Relikwia | 20 | Regeneracja życia (na s) 1,5, Atak magiczny % 5,6 | 128 | — |
+| Hartowana Relikwia | 25 | Regeneracja życia (na s) 1,8, Atak magiczny % 5,8 | 160 | 480 |
+| Srebrna Relikwia | 30 | Regeneracja życia (na s) 2, Atak magiczny % 5,9 | 192 | — |
+| Szlachetna Relikwia | 35 | Regeneracja życia (na s) 2,3, Atak magiczny % 6,1 | 224 | 672 |
+| Runiczna Relikwia | 40 | Regeneracja życia (na s) 2,5, Atak magiczny % 6,2 | 256 | — |
+| Mithrilowa Relikwia | 45 | Regeneracja życia (na s) 2,8, Atak magiczny % 6,4 | 288 | 864 |
+| Elfia Relikwia | 50 | Regeneracja życia (na s) 3, Atak magiczny % 6,5 | 320 | — |
+| Obsydianowa Relikwia | 55 | Regeneracja życia (na s) 3,3, Atak magiczny % 6,7 | 352 | 1056 |
+| Adamantytowa Relikwia | 60 | Regeneracja życia (na s) 3,5, Atak magiczny % 6,8 | 384 | — |
+| Królewska Relikwia | 65 | Regeneracja życia (na s) 3,8, Atak magiczny % 7 | 416 | 1248 |
+| Płomienna Relikwia | 70 | Regeneracja życia (na s) 4, Atak magiczny % 7,1 | 448 | — |
+| Gwiezdna Relikwia | 75 | Regeneracja życia (na s) 4,3, Atak magiczny % 7,3 | 480 | 1440 |
+| Tytanowa Relikwia | 80 | Regeneracja życia (na s) 4,5, Atak magiczny % 7,4 | 512 | — |
+| Pradawna Relikwia | 85 | Regeneracja życia (na s) 4,8, Atak magiczny % 7,6 | 544 | 1632 |
+| Niebiańska Relikwia | 90 | Regeneracja życia (na s) 5, Atak magiczny % 7,7 | 576 | — |
+| Eteryczna Relikwia | 95 | Regeneracja życia (na s) 5,3, Atak magiczny % 7,9 | 608 | 1824 |
+| Smocza Relikwia | 100 | Regeneracja życia (na s) 5,5, Atak magiczny % 8 | 640 | — |
 
 #### Tarcza (`shield`) · Wojownik, Kapłan
 
@@ -509,27 +509,27 @@ Cecha: **Zastawa**: 5% bloku, blok leczy 0,1% HP
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Tarcza | 1 | Pancerz 5, hp 14 | 5 | — |
-| Solidna Tarcza | 5 | Pancerz 11, hp 30 | 24 | 96 |
-| Żelazna Tarcza | 10 | Pancerz 19, hp 50 | 48 | — |
-| Wzmocniona Tarcza | 15 | Pancerz 27, hp 70 | 72 | 288 |
-| Stalowa Tarcza | 20 | Pancerz 35, hp 90 | 96 | — |
-| Hartowana Tarcza | 25 | Pancerz 43, hp 110 | 120 | 480 |
-| Srebrna Tarcza | 30 | Pancerz 51, hp 130 | 144 | — |
-| Szlachetna Tarcza | 35 | Pancerz 59, hp 150 | 168 | 672 |
-| Runiczna Tarcza | 40 | Pancerz 67, hp 170 | 192 | — |
-| Mithrilowa Tarcza | 45 | Pancerz 75, hp 190 | 216 | 864 |
-| Elfia Tarcza | 50 | Pancerz 83, hp 210 | 240 | — |
-| Obsydianowa Tarcza | 55 | Pancerz 91, hp 230 | 264 | 1056 |
-| Adamantytowa Tarcza | 60 | Pancerz 99, hp 250 | 288 | — |
-| Królewska Tarcza | 65 | Pancerz 107, hp 270 | 312 | 1248 |
-| Płomienna Tarcza | 70 | Pancerz 115, hp 290 | 336 | — |
-| Gwiezdna Tarcza | 75 | Pancerz 123, hp 310 | 360 | 1440 |
-| Tytanowa Tarcza | 80 | Pancerz 131, hp 330 | 384 | — |
-| Pradawna Tarcza | 85 | Pancerz 139, hp 350 | 408 | 1632 |
-| Niebiańska Tarcza | 90 | Pancerz 147, hp 370 | 432 | — |
-| Eteryczna Tarcza | 95 | Pancerz 155, hp 390 | 456 | 1824 |
-| Smocza Tarcza | 100 | Pancerz 163, hp 410 | 480 | — |
+| Prosta Tarcza | 1 | Pancerz 5, hp 14 | 6 | — |
+| Solidna Tarcza | 5 | Pancerz 11, hp 30 | 32 | 96 |
+| Żelazna Tarcza | 10 | Pancerz 19, hp 50 | 64 | — |
+| Wzmocniona Tarcza | 15 | Pancerz 27, hp 70 | 96 | 288 |
+| Stalowa Tarcza | 20 | Pancerz 35, hp 90 | 128 | — |
+| Hartowana Tarcza | 25 | Pancerz 43, hp 110 | 160 | 480 |
+| Srebrna Tarcza | 30 | Pancerz 51, hp 130 | 192 | — |
+| Szlachetna Tarcza | 35 | Pancerz 59, hp 150 | 224 | 672 |
+| Runiczna Tarcza | 40 | Pancerz 67, hp 170 | 256 | — |
+| Mithrilowa Tarcza | 45 | Pancerz 75, hp 190 | 288 | 864 |
+| Elfia Tarcza | 50 | Pancerz 83, hp 210 | 320 | — |
+| Obsydianowa Tarcza | 55 | Pancerz 91, hp 230 | 352 | 1056 |
+| Adamantytowa Tarcza | 60 | Pancerz 99, hp 250 | 384 | — |
+| Królewska Tarcza | 65 | Pancerz 107, hp 270 | 416 | 1248 |
+| Płomienna Tarcza | 70 | Pancerz 115, hp 290 | 448 | — |
+| Gwiezdna Tarcza | 75 | Pancerz 123, hp 310 | 480 | 1440 |
+| Tytanowa Tarcza | 80 | Pancerz 131, hp 330 | 512 | — |
+| Pradawna Tarcza | 85 | Pancerz 139, hp 350 | 544 | 1632 |
+| Niebiańska Tarcza | 90 | Pancerz 147, hp 370 | 576 | — |
+| Eteryczna Tarcza | 95 | Pancerz 155, hp 390 | 608 | 1824 |
+| Smocza Tarcza | 100 | Pancerz 163, hp 410 | 640 | — |
 
 #### Księga (`tome`) · Mag
 
@@ -537,27 +537,27 @@ Cecha: **Wyuczone formuły**: Umiejętności -8% many
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Księga | 1 | Atak magiczny % 5, mana 11 | 5 | — |
-| Solidna Księga | 5 | Atak magiczny % 5,2, mana 23 | 24 | 96 |
-| Żelazna Księga | 10 | Atak magiczny % 5,3, mana 38 | 48 | — |
-| Wzmocniona Księga | 15 | Atak magiczny % 5,5, mana 53 | 72 | 288 |
-| Stalowa Księga | 20 | Atak magiczny % 5,6, mana 68 | 96 | — |
-| Hartowana Księga | 25 | Atak magiczny % 5,8, mana 83 | 120 | 480 |
-| Srebrna Księga | 30 | Atak magiczny % 5,9, mana 98 | 144 | — |
-| Szlachetna Księga | 35 | Atak magiczny % 6,1, mana 113 | 168 | 672 |
-| Runiczna Księga | 40 | Atak magiczny % 6,2, mana 128 | 192 | — |
-| Mithrilowa Księga | 45 | Atak magiczny % 6,4, mana 143 | 216 | 864 |
-| Elfia Księga | 50 | Atak magiczny % 6,5, mana 158 | 240 | — |
-| Obsydianowa Księga | 55 | Atak magiczny % 6,7, mana 173 | 264 | 1056 |
-| Adamantytowa Księga | 60 | Atak magiczny % 6,8, mana 188 | 288 | — |
-| Królewska Księga | 65 | Atak magiczny % 7, mana 203 | 312 | 1248 |
-| Płomienna Księga | 70 | Atak magiczny % 7,1, mana 218 | 336 | — |
-| Gwiezdna Księga | 75 | Atak magiczny % 7,3, mana 233 | 360 | 1440 |
-| Tytanowa Księga | 80 | Atak magiczny % 7,4, mana 248 | 384 | — |
-| Pradawna Księga | 85 | Atak magiczny % 7,6, mana 263 | 408 | 1632 |
-| Niebiańska Księga | 90 | Atak magiczny % 7,7, mana 278 | 432 | — |
-| Eteryczna Księga | 95 | Atak magiczny % 7,9, mana 293 | 456 | 1824 |
-| Smocza Księga | 100 | Atak magiczny % 8, mana 308 | 480 | — |
+| Prosta Księga | 1 | Atak magiczny % 5, mana 11 | 6 | — |
+| Solidna Księga | 5 | Atak magiczny % 5,2, mana 23 | 32 | 96 |
+| Żelazna Księga | 10 | Atak magiczny % 5,3, mana 38 | 64 | — |
+| Wzmocniona Księga | 15 | Atak magiczny % 5,5, mana 53 | 96 | 288 |
+| Stalowa Księga | 20 | Atak magiczny % 5,6, mana 68 | 128 | — |
+| Hartowana Księga | 25 | Atak magiczny % 5,8, mana 83 | 160 | 480 |
+| Srebrna Księga | 30 | Atak magiczny % 5,9, mana 98 | 192 | — |
+| Szlachetna Księga | 35 | Atak magiczny % 6,1, mana 113 | 224 | 672 |
+| Runiczna Księga | 40 | Atak magiczny % 6,2, mana 128 | 256 | — |
+| Mithrilowa Księga | 45 | Atak magiczny % 6,4, mana 143 | 288 | 864 |
+| Elfia Księga | 50 | Atak magiczny % 6,5, mana 158 | 320 | — |
+| Obsydianowa Księga | 55 | Atak magiczny % 6,7, mana 173 | 352 | 1056 |
+| Adamantytowa Księga | 60 | Atak magiczny % 6,8, mana 188 | 384 | — |
+| Królewska Księga | 65 | Atak magiczny % 7, mana 203 | 416 | 1248 |
+| Płomienna Księga | 70 | Atak magiczny % 7,1, mana 218 | 448 | — |
+| Gwiezdna Księga | 75 | Atak magiczny % 7,3, mana 233 | 480 | 1440 |
+| Tytanowa Księga | 80 | Atak magiczny % 7,4, mana 248 | 512 | — |
+| Pradawna Księga | 85 | Atak magiczny % 7,6, mana 263 | 544 | 1632 |
+| Niebiańska Księga | 90 | Atak magiczny % 7,7, mana 278 | 576 | — |
+| Eteryczna Księga | 95 | Atak magiczny % 7,9, mana 293 | 608 | 1824 |
+| Smocza Księga | 100 | Atak magiczny % 8, mana 308 | 640 | — |
 
 ### Pierścień
 
@@ -565,27 +565,27 @@ Cecha: **Wyuczone formuły**: Umiejętności -8% many
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Pierścień | 1 | Atak magiczny % 3,5, Atak fizyczny % 3,5 | 4 | — |
-| Solidny Pierścień | 5 | Atak magiczny % 3,7, Atak fizyczny % 3,7 | 21 | — |
-| Żelazny Pierścień | 10 | Atak magiczny % 3,8, Atak fizyczny % 3,8 | 42 | — |
-| Wzmocniony Pierścień | 15 | Atak magiczny % 4, Atak fizyczny % 4 | 63 | — |
-| Stalowy Pierścień | 20 | Atak magiczny % 4,1, Atak fizyczny % 4,1 | 84 | — |
-| Hartowany Pierścień | 25 | Atak magiczny % 4,3, Atak fizyczny % 4,3 | 105 | — |
-| Srebrny Pierścień | 30 | Atak magiczny % 4,4, Atak fizyczny % 4,4 | 126 | — |
-| Szlachetny Pierścień | 35 | Atak magiczny % 4,6, Atak fizyczny % 4,6 | 147 | — |
-| Runiczny Pierścień | 40 | Atak magiczny % 4,7, Atak fizyczny % 4,7 | 168 | — |
-| Mithrilowy Pierścień | 45 | Atak magiczny % 4,9, Atak fizyczny % 4,9 | 189 | — |
-| Elfi Pierścień | 50 | Atak magiczny % 5, Atak fizyczny % 5 | 210 | — |
-| Obsydianowy Pierścień | 55 | Atak magiczny % 5,2, Atak fizyczny % 5,2 | 231 | — |
-| Adamantytowy Pierścień | 60 | Atak magiczny % 5,3, Atak fizyczny % 5,3 | 252 | — |
-| Królewski Pierścień | 65 | Atak magiczny % 5,5, Atak fizyczny % 5,5 | 273 | — |
-| Płomienny Pierścień | 70 | Atak magiczny % 5,6, Atak fizyczny % 5,6 | 294 | — |
-| Gwiezdny Pierścień | 75 | Atak magiczny % 5,8, Atak fizyczny % 5,8 | 315 | — |
-| Tytanowy Pierścień | 80 | Atak magiczny % 5,9, Atak fizyczny % 5,9 | 336 | — |
-| Pradawny Pierścień | 85 | Atak magiczny % 6,1, Atak fizyczny % 6,1 | 357 | — |
-| Niebiański Pierścień | 90 | Atak magiczny % 6,2, Atak fizyczny % 6,2 | 378 | — |
-| Eteryczny Pierścień | 95 | Atak magiczny % 6,4, Atak fizyczny % 6,4 | 399 | — |
-| Smoczy Pierścień | 100 | Atak magiczny % 6,5, Atak fizyczny % 6,5 | 420 | — |
+| Prosty Pierścień | 1 | Atak magiczny % 3,5, Atak fizyczny % 3,5 | 6 | — |
+| Solidny Pierścień | 5 | Atak magiczny % 3,7, Atak fizyczny % 3,7 | 28 | — |
+| Żelazny Pierścień | 10 | Atak magiczny % 3,8, Atak fizyczny % 3,8 | 56 | — |
+| Wzmocniony Pierścień | 15 | Atak magiczny % 4, Atak fizyczny % 4 | 84 | — |
+| Stalowy Pierścień | 20 | Atak magiczny % 4,1, Atak fizyczny % 4,1 | 112 | — |
+| Hartowany Pierścień | 25 | Atak magiczny % 4,3, Atak fizyczny % 4,3 | 140 | — |
+| Srebrny Pierścień | 30 | Atak magiczny % 4,4, Atak fizyczny % 4,4 | 168 | — |
+| Szlachetny Pierścień | 35 | Atak magiczny % 4,6, Atak fizyczny % 4,6 | 196 | — |
+| Runiczny Pierścień | 40 | Atak magiczny % 4,7, Atak fizyczny % 4,7 | 224 | — |
+| Mithrilowy Pierścień | 45 | Atak magiczny % 4,9, Atak fizyczny % 4,9 | 252 | — |
+| Elfi Pierścień | 50 | Atak magiczny % 5, Atak fizyczny % 5 | 280 | — |
+| Obsydianowy Pierścień | 55 | Atak magiczny % 5,2, Atak fizyczny % 5,2 | 308 | — |
+| Adamantytowy Pierścień | 60 | Atak magiczny % 5,3, Atak fizyczny % 5,3 | 336 | — |
+| Królewski Pierścień | 65 | Atak magiczny % 5,5, Atak fizyczny % 5,5 | 364 | — |
+| Płomienny Pierścień | 70 | Atak magiczny % 5,6, Atak fizyczny % 5,6 | 392 | — |
+| Gwiezdny Pierścień | 75 | Atak magiczny % 5,8, Atak fizyczny % 5,8 | 420 | — |
+| Tytanowy Pierścień | 80 | Atak magiczny % 5,9, Atak fizyczny % 5,9 | 448 | — |
+| Pradawny Pierścień | 85 | Atak magiczny % 6,1, Atak fizyczny % 6,1 | 476 | — |
+| Niebiański Pierścień | 90 | Atak magiczny % 6,2, Atak fizyczny % 6,2 | 504 | — |
+| Eteryczny Pierścień | 95 | Atak magiczny % 6,4, Atak fizyczny % 6,4 | 532 | — |
+| Smoczy Pierścień | 100 | Atak magiczny % 6,5, Atak fizyczny % 6,5 | 560 | — |
 
 ### Talizman
 
@@ -593,27 +593,27 @@ Cecha: **Wyuczone formuły**: Umiejętności -8% many
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Talizman | 1 | Pancerz 3, hp 9, Odporność magiczna 3 | 4 | — |
-| Solidny Talizman | 5 | Pancerz 7, hp 21, Odporność magiczna 7 | 21 | — |
-| Żelazny Talizman | 10 | Pancerz 12, hp 36, Odporność magiczna 12 | 42 | — |
-| Wzmocniony Talizman | 15 | Pancerz 17, hp 51, Odporność magiczna 17 | 63 | — |
-| Stalowy Talizman | 20 | Pancerz 22, hp 66, Odporność magiczna 22 | 84 | — |
-| Hartowany Talizman | 25 | Pancerz 27, hp 81, Odporność magiczna 27 | 105 | — |
-| Srebrny Talizman | 30 | Pancerz 32, hp 96, Odporność magiczna 32 | 126 | — |
-| Szlachetny Talizman | 35 | Pancerz 37, hp 111, Odporność magiczna 37 | 147 | — |
-| Runiczny Talizman | 40 | Pancerz 42, hp 126, Odporność magiczna 42 | 168 | — |
-| Mithrilowy Talizman | 45 | Pancerz 47, hp 141, Odporność magiczna 47 | 189 | — |
-| Elfi Talizman | 50 | Pancerz 52, hp 156, Odporność magiczna 52 | 210 | — |
-| Obsydianowy Talizman | 55 | Pancerz 57, hp 171, Odporność magiczna 57 | 231 | — |
-| Adamantytowy Talizman | 60 | Pancerz 62, hp 186, Odporność magiczna 62 | 252 | — |
-| Królewski Talizman | 65 | Pancerz 67, hp 201, Odporność magiczna 67 | 273 | — |
-| Płomienny Talizman | 70 | Pancerz 72, hp 216, Odporność magiczna 72 | 294 | — |
-| Gwiezdny Talizman | 75 | Pancerz 77, hp 231, Odporność magiczna 77 | 315 | — |
-| Tytanowy Talizman | 80 | Pancerz 82, hp 246, Odporność magiczna 82 | 336 | — |
-| Pradawny Talizman | 85 | Pancerz 87, hp 261, Odporność magiczna 87 | 357 | — |
-| Niebiański Talizman | 90 | Pancerz 92, hp 276, Odporność magiczna 92 | 378 | — |
-| Eteryczny Talizman | 95 | Pancerz 97, hp 291, Odporność magiczna 97 | 399 | — |
-| Smoczy Talizman | 100 | Pancerz 102, hp 306, Odporność magiczna 102 | 420 | — |
+| Prosty Talizman | 1 | Pancerz 3, hp 9, Odporność magiczna 3 | 6 | — |
+| Solidny Talizman | 5 | Pancerz 7, hp 21, Odporność magiczna 7 | 28 | — |
+| Żelazny Talizman | 10 | Pancerz 12, hp 36, Odporność magiczna 12 | 56 | — |
+| Wzmocniony Talizman | 15 | Pancerz 17, hp 51, Odporność magiczna 17 | 84 | — |
+| Stalowy Talizman | 20 | Pancerz 22, hp 66, Odporność magiczna 22 | 112 | — |
+| Hartowany Talizman | 25 | Pancerz 27, hp 81, Odporność magiczna 27 | 140 | — |
+| Srebrny Talizman | 30 | Pancerz 32, hp 96, Odporność magiczna 32 | 168 | — |
+| Szlachetny Talizman | 35 | Pancerz 37, hp 111, Odporność magiczna 37 | 196 | — |
+| Runiczny Talizman | 40 | Pancerz 42, hp 126, Odporność magiczna 42 | 224 | — |
+| Mithrilowy Talizman | 45 | Pancerz 47, hp 141, Odporność magiczna 47 | 252 | — |
+| Elfi Talizman | 50 | Pancerz 52, hp 156, Odporność magiczna 52 | 280 | — |
+| Obsydianowy Talizman | 55 | Pancerz 57, hp 171, Odporność magiczna 57 | 308 | — |
+| Adamantytowy Talizman | 60 | Pancerz 62, hp 186, Odporność magiczna 62 | 336 | — |
+| Królewski Talizman | 65 | Pancerz 67, hp 201, Odporność magiczna 67 | 364 | — |
+| Płomienny Talizman | 70 | Pancerz 72, hp 216, Odporność magiczna 72 | 392 | — |
+| Gwiezdny Talizman | 75 | Pancerz 77, hp 231, Odporność magiczna 77 | 420 | — |
+| Tytanowy Talizman | 80 | Pancerz 82, hp 246, Odporność magiczna 82 | 448 | — |
+| Pradawny Talizman | 85 | Pancerz 87, hp 261, Odporność magiczna 87 | 476 | — |
+| Niebiański Talizman | 90 | Pancerz 92, hp 276, Odporność magiczna 92 | 504 | — |
+| Eteryczny Talizman | 95 | Pancerz 97, hp 291, Odporność magiczna 97 | 532 | — |
+| Smoczy Talizman | 100 | Pancerz 102, hp 306, Odporność magiczna 102 | 560 | — |
 
 ### Broń
 
@@ -623,27 +623,27 @@ Cecha: **Żniwo**: Zabicie potwora leczy 0,7% HP
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Topór | 1 | obr. 9, szybkość 1,05 | 6 | — |
-| Solidny Topór | 5 | obr. 19, szybkość 1,05 | 30 | 120 |
-| Żelazny Topór | 10 | obr. 32, szybkość 1,05 | 60 | — |
-| Wzmocniony Topór | 15 | obr. 44, szybkość 1,05 | 90 | 360 |
-| Stalowy Topór | 20 | obr. 57, szybkość 1,05 | 120 | — |
-| Hartowany Topór | 25 | obr. 70, szybkość 1,05 | 150 | 600 |
-| Srebrny Topór | 30 | obr. 82, szybkość 1,05 | 180 | — |
-| Szlachetny Topór | 35 | obr. 95, szybkość 1,05 | 210 | 840 |
-| Runiczny Topór | 40 | obr. 107, szybkość 1,05 | 240 | — |
-| Mithrilowy Topór | 45 | obr. 120, szybkość 1,05 | 270 | 1080 |
-| Elfi Topór | 50 | obr. 132, szybkość 1,05 | 300 | — |
-| Obsydianowy Topór | 55 | obr. 145, szybkość 1,05 | 330 | 1320 |
-| Adamantytowy Topór | 60 | obr. 157, szybkość 1,05 | 360 | — |
-| Królewski Topór | 65 | obr. 170, szybkość 1,05 | 390 | 1560 |
-| Płomienny Topór | 70 | obr. 182, szybkość 1,05 | 420 | — |
-| Gwiezdny Topór | 75 | obr. 195, szybkość 1,05 | 450 | 1800 |
-| Tytanowy Topór | 80 | obr. 207, szybkość 1,05 | 480 | — |
-| Pradawny Topór | 85 | obr. 220, szybkość 1,05 | 510 | 2040 |
-| Niebiański Topór | 90 | obr. 233, szybkość 1,05 | 540 | — |
-| Eteryczny Topór | 95 | obr. 245, szybkość 1,05 | 570 | 2280 |
-| Smoczy Topór | 100 | obr. 258, szybkość 1,05 | 600 | — |
+| Prosty Topór | 1 | obr. 9, szybkość 1,05 | 8 | — |
+| Solidny Topór | 5 | obr. 19, szybkość 1,05 | 40 | 120 |
+| Żelazny Topór | 10 | obr. 32, szybkość 1,05 | 80 | — |
+| Wzmocniony Topór | 15 | obr. 44, szybkość 1,05 | 120 | 360 |
+| Stalowy Topór | 20 | obr. 57, szybkość 1,05 | 160 | — |
+| Hartowany Topór | 25 | obr. 70, szybkość 1,05 | 200 | 600 |
+| Srebrny Topór | 30 | obr. 82, szybkość 1,05 | 240 | — |
+| Szlachetny Topór | 35 | obr. 95, szybkość 1,05 | 280 | 840 |
+| Runiczny Topór | 40 | obr. 107, szybkość 1,05 | 320 | — |
+| Mithrilowy Topór | 45 | obr. 120, szybkość 1,05 | 360 | 1080 |
+| Elfi Topór | 50 | obr. 132, szybkość 1,05 | 400 | — |
+| Obsydianowy Topór | 55 | obr. 145, szybkość 1,05 | 440 | 1320 |
+| Adamantytowy Topór | 60 | obr. 157, szybkość 1,05 | 480 | — |
+| Królewski Topór | 65 | obr. 170, szybkość 1,05 | 520 | 1560 |
+| Płomienny Topór | 70 | obr. 182, szybkość 1,05 | 560 | — |
+| Gwiezdny Topór | 75 | obr. 195, szybkość 1,05 | 600 | 1800 |
+| Tytanowy Topór | 80 | obr. 207, szybkość 1,05 | 640 | — |
+| Pradawny Topór | 85 | obr. 220, szybkość 1,05 | 680 | 2040 |
+| Niebiański Topór | 90 | obr. 233, szybkość 1,05 | 720 | — |
+| Eteryczny Topór | 95 | obr. 245, szybkość 1,05 | 760 | 2280 |
+| Smoczy Topór | 100 | obr. 258, szybkość 1,05 | 800 | — |
 
 #### Topór Bojowy (`axe2h`) · Wojownik
 
@@ -651,27 +651,27 @@ Cecha: **Rana rąbana**: 15%: rana 36% ciosu w 4 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Topór Bojowy | 1 | obr. 14, szybkość 0,8 | 6 | — |
-| Solidny Topór Bojowy | 5 | obr. 29, szybkość 0,8 | 30 | 120 |
-| Żelazny Topór Bojowy | 10 | obr. 47, szybkość 0,8 | 60 | — |
-| Wzmocniony Topór Bojowy | 15 | obr. 66, szybkość 0,8 | 90 | 360 |
-| Stalowy Topór Bojowy | 20 | obr. 85, szybkość 0,8 | 120 | — |
-| Hartowany Topór Bojowy | 25 | obr. 103, szybkość 0,8 | 150 | 600 |
-| Srebrny Topór Bojowy | 30 | obr. 122, szybkość 0,8 | 180 | — |
-| Szlachetny Topór Bojowy | 35 | obr. 140, szybkość 0,8 | 210 | 840 |
-| Runiczny Topór Bojowy | 40 | obr. 159, szybkość 0,8 | 240 | — |
-| Mithrilowy Topór Bojowy | 45 | obr. 177, szybkość 0,8 | 270 | 1080 |
-| Elfi Topór Bojowy | 50 | obr. 196, szybkość 0,8 | 300 | — |
-| Obsydianowy Topór Bojowy | 55 | obr. 215, szybkość 0,8 | 330 | 1320 |
-| Adamantytowy Topór Bojowy | 60 | obr. 233, szybkość 0,8 | 360 | — |
-| Królewski Topór Bojowy | 65 | obr. 252, szybkość 0,8 | 390 | 1560 |
-| Płomienny Topór Bojowy | 70 | obr. 270, szybkość 0,8 | 420 | — |
-| Gwiezdny Topór Bojowy | 75 | obr. 289, szybkość 0,8 | 450 | 1800 |
-| Tytanowy Topór Bojowy | 80 | obr. 308, szybkość 0,8 | 480 | — |
-| Pradawny Topór Bojowy | 85 | obr. 326, szybkość 0,8 | 510 | 2040 |
-| Niebiański Topór Bojowy | 90 | obr. 345, szybkość 0,8 | 540 | — |
-| Eteryczny Topór Bojowy | 95 | obr. 363, szybkość 0,8 | 570 | 2280 |
-| Smoczy Topór Bojowy | 100 | obr. 382, szybkość 0,8 | 600 | — |
+| Prosty Topór Bojowy | 1 | obr. 14, szybkość 0,8 | 8 | — |
+| Solidny Topór Bojowy | 5 | obr. 29, szybkość 0,8 | 40 | 120 |
+| Żelazny Topór Bojowy | 10 | obr. 47, szybkość 0,8 | 80 | — |
+| Wzmocniony Topór Bojowy | 15 | obr. 66, szybkość 0,8 | 120 | 360 |
+| Stalowy Topór Bojowy | 20 | obr. 85, szybkość 0,8 | 160 | — |
+| Hartowany Topór Bojowy | 25 | obr. 103, szybkość 0,8 | 200 | 600 |
+| Srebrny Topór Bojowy | 30 | obr. 122, szybkość 0,8 | 240 | — |
+| Szlachetny Topór Bojowy | 35 | obr. 140, szybkość 0,8 | 280 | 840 |
+| Runiczny Topór Bojowy | 40 | obr. 159, szybkość 0,8 | 320 | — |
+| Mithrilowy Topór Bojowy | 45 | obr. 177, szybkość 0,8 | 360 | 1080 |
+| Elfi Topór Bojowy | 50 | obr. 196, szybkość 0,8 | 400 | — |
+| Obsydianowy Topór Bojowy | 55 | obr. 215, szybkość 0,8 | 440 | 1320 |
+| Adamantytowy Topór Bojowy | 60 | obr. 233, szybkość 0,8 | 480 | — |
+| Królewski Topór Bojowy | 65 | obr. 252, szybkość 0,8 | 520 | 1560 |
+| Płomienny Topór Bojowy | 70 | obr. 270, szybkość 0,8 | 560 | — |
+| Gwiezdny Topór Bojowy | 75 | obr. 289, szybkość 0,8 | 600 | 1800 |
+| Tytanowy Topór Bojowy | 80 | obr. 308, szybkość 0,8 | 640 | — |
+| Pradawny Topór Bojowy | 85 | obr. 326, szybkość 0,8 | 680 | 2040 |
+| Niebiański Topór Bojowy | 90 | obr. 345, szybkość 0,8 | 720 | — |
+| Eteryczny Topór Bojowy | 95 | obr. 363, szybkość 0,8 | 760 | 2280 |
+| Smoczy Topór Bojowy | 100 | obr. 382, szybkość 0,8 | 800 | — |
 
 #### Łuk (`bow`) · Łowca
 
@@ -679,27 +679,27 @@ Cecha: **Jadowite groty**: 15%: trucizna 38% w 5 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Łuk | 1 | obr. 9, szybkość 1 | 6 | — |
-| Solidny Łuk | 5 | obr. 20, szybkość 1 | 30 | 120 |
-| Żelazny Łuk | 10 | obr. 32, szybkość 1 | 60 | — |
-| Wzmocniony Łuk | 15 | obr. 45, szybkość 1 | 90 | 360 |
-| Stalowy Łuk | 20 | obr. 57, szybkość 1 | 120 | — |
-| Hartowany Łuk | 25 | obr. 70, szybkość 1 | 150 | 600 |
-| Srebrny Łuk | 30 | obr. 83, szybkość 1 | 180 | — |
-| Szlachetny Łuk | 35 | obr. 95, szybkość 1 | 210 | 840 |
-| Runiczny Łuk | 40 | obr. 108, szybkość 1 | 240 | — |
-| Mithrilowy Łuk | 45 | obr. 121, szybkość 1 | 270 | 1080 |
-| Elfi Łuk | 50 | obr. 133, szybkość 1 | 300 | — |
-| Obsydianowy Łuk | 55 | obr. 146, szybkość 1 | 330 | 1320 |
-| Adamantytowy Łuk | 60 | obr. 159, szybkość 1 | 360 | — |
-| Królewski Łuk | 65 | obr. 171, szybkość 1 | 390 | 1560 |
-| Płomienny Łuk | 70 | obr. 184, szybkość 1 | 420 | — |
-| Gwiezdny Łuk | 75 | obr. 197, szybkość 1 | 450 | 1800 |
-| Tytanowy Łuk | 80 | obr. 209, szybkość 1 | 480 | — |
-| Pradawny Łuk | 85 | obr. 222, szybkość 1 | 510 | 2040 |
-| Niebiański Łuk | 90 | obr. 235, szybkość 1 | 540 | — |
-| Eteryczny Łuk | 95 | obr. 247, szybkość 1 | 570 | 2280 |
-| Smoczy Łuk | 100 | obr. 260, szybkość 1 | 600 | — |
+| Prosty Łuk | 1 | obr. 9, szybkość 1 | 8 | — |
+| Solidny Łuk | 5 | obr. 20, szybkość 1 | 40 | 120 |
+| Żelazny Łuk | 10 | obr. 32, szybkość 1 | 80 | — |
+| Wzmocniony Łuk | 15 | obr. 45, szybkość 1 | 120 | 360 |
+| Stalowy Łuk | 20 | obr. 57, szybkość 1 | 160 | — |
+| Hartowany Łuk | 25 | obr. 70, szybkość 1 | 200 | 600 |
+| Srebrny Łuk | 30 | obr. 83, szybkość 1 | 240 | — |
+| Szlachetny Łuk | 35 | obr. 95, szybkość 1 | 280 | 840 |
+| Runiczny Łuk | 40 | obr. 108, szybkość 1 | 320 | — |
+| Mithrilowy Łuk | 45 | obr. 121, szybkość 1 | 360 | 1080 |
+| Elfi Łuk | 50 | obr. 133, szybkość 1 | 400 | — |
+| Obsydianowy Łuk | 55 | obr. 146, szybkość 1 | 440 | 1320 |
+| Adamantytowy Łuk | 60 | obr. 159, szybkość 1 | 480 | — |
+| Królewski Łuk | 65 | obr. 171, szybkość 1 | 520 | 1560 |
+| Płomienny Łuk | 70 | obr. 184, szybkość 1 | 560 | — |
+| Gwiezdny Łuk | 75 | obr. 197, szybkość 1 | 600 | 1800 |
+| Tytanowy Łuk | 80 | obr. 209, szybkość 1 | 640 | — |
+| Pradawny Łuk | 85 | obr. 222, szybkość 1 | 680 | 2040 |
+| Niebiański Łuk | 90 | obr. 235, szybkość 1 | 720 | — |
+| Eteryczny Łuk | 95 | obr. 247, szybkość 1 | 760 | 2280 |
+| Smoczy Łuk | 100 | obr. 260, szybkość 1 | 800 | — |
 
 #### Kusza (`crossbow`) · Łowca
 
@@ -707,27 +707,27 @@ Cecha: **Łatwy cel**: +9% na celach pod kontrolą
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Kusza | 1 | obr. 13, szybkość 0,75 | 6 | — |
-| Solidna Kusza | 5 | obr. 26, szybkość 0,75 | 30 | 120 |
-| Żelazna Kusza | 10 | obr. 43, szybkość 0,75 | 60 | — |
-| Wzmocniona Kusza | 15 | obr. 60, szybkość 0,75 | 90 | 360 |
-| Stalowa Kusza | 20 | obr. 77, szybkość 0,75 | 120 | — |
-| Hartowana Kusza | 25 | obr. 94, szybkość 0,75 | 150 | 600 |
-| Srebrna Kusza | 30 | obr. 111, szybkość 0,75 | 180 | — |
-| Szlachetna Kusza | 35 | obr. 128, szybkość 0,75 | 210 | 840 |
-| Runiczna Kusza | 40 | obr. 145, szybkość 0,75 | 240 | — |
-| Mithrilowa Kusza | 45 | obr. 162, szybkość 0,75 | 270 | 1080 |
-| Elfia Kusza | 50 | obr. 179, szybkość 0,75 | 300 | — |
-| Obsydianowa Kusza | 55 | obr. 196, szybkość 0,75 | 330 | 1320 |
-| Adamantytowa Kusza | 60 | obr. 213, szybkość 0,75 | 360 | — |
-| Królewska Kusza | 65 | obr. 229, szybkość 0,75 | 390 | 1560 |
-| Płomienna Kusza | 70 | obr. 246, szybkość 0,75 | 420 | — |
-| Gwiezdna Kusza | 75 | obr. 263, szybkość 0,75 | 450 | 1800 |
-| Tytanowa Kusza | 80 | obr. 280, szybkość 0,75 | 480 | — |
-| Pradawna Kusza | 85 | obr. 297, szybkość 0,75 | 510 | 2040 |
-| Niebiańska Kusza | 90 | obr. 314, szybkość 0,75 | 540 | — |
-| Eteryczna Kusza | 95 | obr. 331, szybkość 0,75 | 570 | 2280 |
-| Smocza Kusza | 100 | obr. 348, szybkość 0,75 | 600 | — |
+| Prosta Kusza | 1 | obr. 13, szybkość 0,75 | 8 | — |
+| Solidna Kusza | 5 | obr. 26, szybkość 0,75 | 40 | 120 |
+| Żelazna Kusza | 10 | obr. 43, szybkość 0,75 | 80 | — |
+| Wzmocniona Kusza | 15 | obr. 60, szybkość 0,75 | 120 | 360 |
+| Stalowa Kusza | 20 | obr. 77, szybkość 0,75 | 160 | — |
+| Hartowana Kusza | 25 | obr. 94, szybkość 0,75 | 200 | 600 |
+| Srebrna Kusza | 30 | obr. 111, szybkość 0,75 | 240 | — |
+| Szlachetna Kusza | 35 | obr. 128, szybkość 0,75 | 280 | 840 |
+| Runiczna Kusza | 40 | obr. 145, szybkość 0,75 | 320 | — |
+| Mithrilowa Kusza | 45 | obr. 162, szybkość 0,75 | 360 | 1080 |
+| Elfia Kusza | 50 | obr. 179, szybkość 0,75 | 400 | — |
+| Obsydianowa Kusza | 55 | obr. 196, szybkość 0,75 | 440 | 1320 |
+| Adamantytowa Kusza | 60 | obr. 213, szybkość 0,75 | 480 | — |
+| Królewska Kusza | 65 | obr. 229, szybkość 0,75 | 520 | 1560 |
+| Płomienna Kusza | 70 | obr. 246, szybkość 0,75 | 560 | — |
+| Gwiezdna Kusza | 75 | obr. 263, szybkość 0,75 | 600 | 1800 |
+| Tytanowa Kusza | 80 | obr. 280, szybkość 0,75 | 640 | — |
+| Pradawna Kusza | 85 | obr. 297, szybkość 0,75 | 680 | 2040 |
+| Niebiańska Kusza | 90 | obr. 314, szybkość 0,75 | 720 | — |
+| Eteryczna Kusza | 95 | obr. 331, szybkość 0,75 | 760 | 2280 |
+| Smocza Kusza | 100 | obr. 348, szybkość 0,75 | 800 | — |
 
 #### Cep (`flail1h`) · Kapłan
 
@@ -735,27 +735,27 @@ Cecha: **Wstrząs**: 7%: ogłuszenie 0,5 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Cep | 1 | obr. 9, obr. mag. 10, szybkość 0,95 | 6 | — |
-| Solidny Cep | 5 | obr. 20, obr. mag. 20, szybkość 0,95 | 30 | 120 |
-| Żelazny Cep | 10 | obr. 32, obr. mag. 34, szybkość 0,95 | 60 | — |
-| Wzmocniony Cep | 15 | obr. 45, obr. mag. 47, szybkość 0,95 | 90 | 360 |
-| Stalowy Cep | 20 | obr. 57, obr. mag. 60, szybkość 0,95 | 120 | — |
-| Hartowany Cep | 25 | obr. 70, obr. mag. 73, szybkość 0,95 | 150 | 600 |
-| Srebrny Cep | 30 | obr. 83, obr. mag. 86, szybkość 0,95 | 180 | — |
-| Szlachetny Cep | 35 | obr. 95, obr. mag. 100, szybkość 0,95 | 210 | 840 |
-| Runiczny Cep | 40 | obr. 108, obr. mag. 113, szybkość 0,95 | 240 | — |
-| Mithrilowy Cep | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 270 | 1080 |
-| Elfi Cep | 50 | obr. 133, obr. mag. 139, szybkość 0,95 | 300 | — |
-| Obsydianowy Cep | 55 | obr. 146, obr. mag. 152, szybkość 0,95 | 330 | 1320 |
-| Adamantytowy Cep | 60 | obr. 159, obr. mag. 166, szybkość 0,95 | 360 | — |
-| Królewski Cep | 65 | obr. 171, obr. mag. 179, szybkość 0,95 | 390 | 1560 |
-| Płomienny Cep | 70 | obr. 184, obr. mag. 192, szybkość 0,95 | 420 | — |
-| Gwiezdny Cep | 75 | obr. 197, obr. mag. 205, szybkość 0,95 | 450 | 1800 |
-| Tytanowy Cep | 80 | obr. 209, obr. mag. 218, szybkość 0,95 | 480 | — |
-| Pradawny Cep | 85 | obr. 222, obr. mag. 232, szybkość 0,95 | 510 | 2040 |
-| Niebiański Cep | 90 | obr. 235, obr. mag. 245, szybkość 0,95 | 540 | — |
-| Eteryczny Cep | 95 | obr. 247, obr. mag. 258, szybkość 0,95 | 570 | 2280 |
-| Smoczy Cep | 100 | obr. 260, obr. mag. 271, szybkość 0,95 | 600 | — |
+| Prosty Cep | 1 | obr. 9, obr. mag. 10, szybkość 0,95 | 8 | — |
+| Solidny Cep | 5 | obr. 20, obr. mag. 20, szybkość 0,95 | 40 | 120 |
+| Żelazny Cep | 10 | obr. 32, obr. mag. 34, szybkość 0,95 | 80 | — |
+| Wzmocniony Cep | 15 | obr. 45, obr. mag. 47, szybkość 0,95 | 120 | 360 |
+| Stalowy Cep | 20 | obr. 57, obr. mag. 60, szybkość 0,95 | 160 | — |
+| Hartowany Cep | 25 | obr. 70, obr. mag. 73, szybkość 0,95 | 200 | 600 |
+| Srebrny Cep | 30 | obr. 83, obr. mag. 86, szybkość 0,95 | 240 | — |
+| Szlachetny Cep | 35 | obr. 95, obr. mag. 100, szybkość 0,95 | 280 | 840 |
+| Runiczny Cep | 40 | obr. 108, obr. mag. 113, szybkość 0,95 | 320 | — |
+| Mithrilowy Cep | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | 1080 |
+| Elfi Cep | 50 | obr. 133, obr. mag. 139, szybkość 0,95 | 400 | — |
+| Obsydianowy Cep | 55 | obr. 146, obr. mag. 152, szybkość 0,95 | 440 | 1320 |
+| Adamantytowy Cep | 60 | obr. 159, obr. mag. 166, szybkość 0,95 | 480 | — |
+| Królewski Cep | 65 | obr. 171, obr. mag. 179, szybkość 0,95 | 520 | 1560 |
+| Płomienny Cep | 70 | obr. 184, obr. mag. 192, szybkość 0,95 | 560 | — |
+| Gwiezdny Cep | 75 | obr. 197, obr. mag. 205, szybkość 0,95 | 600 | 1800 |
+| Tytanowy Cep | 80 | obr. 209, obr. mag. 218, szybkość 0,95 | 640 | — |
+| Pradawny Cep | 85 | obr. 222, obr. mag. 232, szybkość 0,95 | 680 | 2040 |
+| Niebiański Cep | 90 | obr. 235, obr. mag. 245, szybkość 0,95 | 720 | — |
+| Eteryczny Cep | 95 | obr. 247, obr. mag. 258, szybkość 0,95 | 760 | 2280 |
+| Smoczy Cep | 100 | obr. 260, obr. mag. 271, szybkość 0,95 | 800 | — |
 
 #### Młot Wojenny (`hammer2h`) · Wojownik
 
@@ -763,27 +763,27 @@ Cecha: **Niszczenie pancerza**: Pancerz celu −5%, do 25%, 6 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Młot Wojenny | 1 | obr. 15, szybkość 0,75 | 6 | — |
-| Solidny Młot Wojenny | 5 | obr. 31, szybkość 0,75 | 30 | 120 |
-| Żelazny Młot Wojenny | 10 | obr. 51, szybkość 0,75 | 60 | — |
-| Wzmocniony Młot Wojenny | 15 | obr. 71, szybkość 0,75 | 90 | 360 |
-| Stalowy Młot Wojenny | 20 | obr. 91, szybkość 0,75 | 120 | — |
-| Hartowany Młot Wojenny | 25 | obr. 111, szybkość 0,75 | 150 | 600 |
-| Srebrny Młot Wojenny | 30 | obr. 131, szybkość 0,75 | 180 | — |
-| Szlachetny Młot Wojenny | 35 | obr. 151, szybkość 0,75 | 210 | 840 |
-| Runiczny Młot Wojenny | 40 | obr. 171, szybkość 0,75 | 240 | — |
-| Mithrilowy Młot Wojenny | 45 | obr. 191, szybkość 0,75 | 270 | 1080 |
-| Elfi Młot Wojenny | 50 | obr. 211, szybkość 0,75 | 300 | — |
-| Obsydianowy Młot Wojenny | 55 | obr. 231, szybkość 0,75 | 330 | 1320 |
-| Adamantytowy Młot Wojenny | 60 | obr. 251, szybkość 0,75 | 360 | — |
-| Królewski Młot Wojenny | 65 | obr. 271, szybkość 0,75 | 390 | 1560 |
-| Płomienny Młot Wojenny | 70 | obr. 291, szybkość 0,75 | 420 | — |
-| Gwiezdny Młot Wojenny | 75 | obr. 311, szybkość 0,75 | 450 | 1800 |
-| Tytanowy Młot Wojenny | 80 | obr. 331, szybkość 0,75 | 480 | — |
-| Pradawny Młot Wojenny | 85 | obr. 351, szybkość 0,75 | 510 | 2040 |
-| Niebiański Młot Wojenny | 90 | obr. 371, szybkość 0,75 | 540 | — |
-| Eteryczny Młot Wojenny | 95 | obr. 391, szybkość 0,75 | 570 | 2280 |
-| Smoczy Młot Wojenny | 100 | obr. 411, szybkość 0,75 | 600 | — |
+| Prosty Młot Wojenny | 1 | obr. 15, szybkość 0,75 | 8 | — |
+| Solidny Młot Wojenny | 5 | obr. 31, szybkość 0,75 | 40 | 120 |
+| Żelazny Młot Wojenny | 10 | obr. 51, szybkość 0,75 | 80 | — |
+| Wzmocniony Młot Wojenny | 15 | obr. 71, szybkość 0,75 | 120 | 360 |
+| Stalowy Młot Wojenny | 20 | obr. 91, szybkość 0,75 | 160 | — |
+| Hartowany Młot Wojenny | 25 | obr. 111, szybkość 0,75 | 200 | 600 |
+| Srebrny Młot Wojenny | 30 | obr. 131, szybkość 0,75 | 240 | — |
+| Szlachetny Młot Wojenny | 35 | obr. 151, szybkość 0,75 | 280 | 840 |
+| Runiczny Młot Wojenny | 40 | obr. 171, szybkość 0,75 | 320 | — |
+| Mithrilowy Młot Wojenny | 45 | obr. 191, szybkość 0,75 | 360 | 1080 |
+| Elfi Młot Wojenny | 50 | obr. 211, szybkość 0,75 | 400 | — |
+| Obsydianowy Młot Wojenny | 55 | obr. 231, szybkość 0,75 | 440 | 1320 |
+| Adamantytowy Młot Wojenny | 60 | obr. 251, szybkość 0,75 | 480 | — |
+| Królewski Młot Wojenny | 65 | obr. 271, szybkość 0,75 | 520 | 1560 |
+| Płomienny Młot Wojenny | 70 | obr. 291, szybkość 0,75 | 560 | — |
+| Gwiezdny Młot Wojenny | 75 | obr. 311, szybkość 0,75 | 600 | 1800 |
+| Tytanowy Młot Wojenny | 80 | obr. 331, szybkość 0,75 | 640 | — |
+| Pradawny Młot Wojenny | 85 | obr. 351, szybkość 0,75 | 680 | 2040 |
+| Niebiański Młot Wojenny | 90 | obr. 371, szybkość 0,75 | 720 | — |
+| Eteryczny Młot Wojenny | 95 | obr. 391, szybkość 0,75 | 760 | 2280 |
+| Smoczy Młot Wojenny | 100 | obr. 411, szybkość 0,75 | 800 | — |
 
 #### Ciężka Kusza (`heavycrossbow`) · Łowca
 
@@ -791,27 +791,27 @@ Cecha: **Bełt przeciwpancerny**: Ignoruje 20% pancerza
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Ciężka Kusza | 1 | obr. 15, szybkość 0,62 | 6 | — |
-| Solidna Ciężka Kusza | 5 | obr. 31, szybkość 0,62 | 30 | 120 |
-| Żelazna Ciężka Kusza | 10 | obr. 52, szybkość 0,62 | 60 | — |
-| Wzmocniona Ciężka Kusza | 15 | obr. 72, szybkość 0,62 | 90 | 360 |
-| Stalowa Ciężka Kusza | 20 | obr. 93, szybkość 0,62 | 120 | — |
-| Hartowana Ciężka Kusza | 25 | obr. 113, szybkość 0,62 | 150 | 600 |
-| Srebrna Ciężka Kusza | 30 | obr. 133, szybkość 0,62 | 180 | — |
-| Szlachetna Ciężka Kusza | 35 | obr. 154, szybkość 0,62 | 210 | 840 |
-| Runiczna Ciężka Kusza | 40 | obr. 174, szybkość 0,62 | 240 | — |
-| Mithrilowa Ciężka Kusza | 45 | obr. 194, szybkość 0,62 | 270 | 1080 |
-| Elfia Ciężka Kusza | 50 | obr. 215, szybkość 0,62 | 300 | — |
-| Obsydianowa Ciężka Kusza | 55 | obr. 235, szybkość 0,62 | 330 | 1320 |
-| Adamantytowa Ciężka Kusza | 60 | obr. 255, szybkość 0,62 | 360 | — |
-| Królewska Ciężka Kusza | 65 | obr. 276, szybkość 0,62 | 390 | 1560 |
-| Płomienna Ciężka Kusza | 70 | obr. 296, szybkość 0,62 | 420 | — |
-| Gwiezdna Ciężka Kusza | 75 | obr. 316, szybkość 0,62 | 450 | 1800 |
-| Tytanowa Ciężka Kusza | 80 | obr. 337, szybkość 0,62 | 480 | — |
-| Pradawna Ciężka Kusza | 85 | obr. 357, szybkość 0,62 | 510 | 2040 |
-| Niebiańska Ciężka Kusza | 90 | obr. 377, szybkość 0,62 | 540 | — |
-| Eteryczna Ciężka Kusza | 95 | obr. 398, szybkość 0,62 | 570 | 2280 |
-| Smocza Ciężka Kusza | 100 | obr. 418, szybkość 0,62 | 600 | — |
+| Prosta Ciężka Kusza | 1 | obr. 15, szybkość 0,62 | 8 | — |
+| Solidna Ciężka Kusza | 5 | obr. 31, szybkość 0,62 | 40 | 120 |
+| Żelazna Ciężka Kusza | 10 | obr. 52, szybkość 0,62 | 80 | — |
+| Wzmocniona Ciężka Kusza | 15 | obr. 72, szybkość 0,62 | 120 | 360 |
+| Stalowa Ciężka Kusza | 20 | obr. 93, szybkość 0,62 | 160 | — |
+| Hartowana Ciężka Kusza | 25 | obr. 113, szybkość 0,62 | 200 | 600 |
+| Srebrna Ciężka Kusza | 30 | obr. 133, szybkość 0,62 | 240 | — |
+| Szlachetna Ciężka Kusza | 35 | obr. 154, szybkość 0,62 | 280 | 840 |
+| Runiczna Ciężka Kusza | 40 | obr. 174, szybkość 0,62 | 320 | — |
+| Mithrilowa Ciężka Kusza | 45 | obr. 194, szybkość 0,62 | 360 | 1080 |
+| Elfia Ciężka Kusza | 50 | obr. 215, szybkość 0,62 | 400 | — |
+| Obsydianowa Ciężka Kusza | 55 | obr. 235, szybkość 0,62 | 440 | 1320 |
+| Adamantytowa Ciężka Kusza | 60 | obr. 255, szybkość 0,62 | 480 | — |
+| Królewska Ciężka Kusza | 65 | obr. 276, szybkość 0,62 | 520 | 1560 |
+| Płomienna Ciężka Kusza | 70 | obr. 296, szybkość 0,62 | 560 | — |
+| Gwiezdna Ciężka Kusza | 75 | obr. 316, szybkość 0,62 | 600 | 1800 |
+| Tytanowa Ciężka Kusza | 80 | obr. 337, szybkość 0,62 | 640 | — |
+| Pradawna Ciężka Kusza | 85 | obr. 357, szybkość 0,62 | 680 | 2040 |
+| Niebiańska Ciężka Kusza | 90 | obr. 377, szybkość 0,62 | 720 | — |
+| Eteryczna Ciężka Kusza | 95 | obr. 398, szybkość 0,62 | 760 | 2280 |
+| Smocza Ciężka Kusza | 100 | obr. 418, szybkość 0,62 | 800 | — |
 
 #### Kostur Święty (`holystaff`) · Kapłan
 
@@ -819,27 +819,27 @@ Cecha: **Zbawczy cios**: 2,5% obrażeń leczy rannego
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Kostur Święty | 1 | obr. 4, obr. mag. 12, szybkość 0,8 | 6 | — |
-| Solidny Kostur Święty | 5 | obr. 9, obr. mag. 26, szybkość 0,8 | 30 | 120 |
-| Żelazny Kostur Święty | 10 | obr. 14, obr. mag. 42, szybkość 0,8 | 60 | — |
-| Wzmocniony Kostur Święty | 15 | obr. 20, obr. mag. 59, szybkość 0,8 | 90 | 360 |
-| Stalowy Kostur Święty | 20 | obr. 25, obr. mag. 75, szybkość 0,8 | 120 | — |
-| Hartowany Kostur Święty | 25 | obr. 31, obr. mag. 92, szybkość 0,8 | 150 | 600 |
-| Srebrny Kostur Święty | 30 | obr. 36, obr. mag. 108, szybkość 0,8 | 180 | — |
-| Szlachetny Kostur Święty | 35 | obr. 42, obr. mag. 125, szybkość 0,8 | 210 | 840 |
-| Runiczny Kostur Święty | 40 | obr. 47, obr. mag. 141, szybkość 0,8 | 240 | — |
-| Mithrilowy Kostur Święty | 45 | obr. 53, obr. mag. 158, szybkość 0,8 | 270 | 1080 |
-| Elfi Kostur Święty | 50 | obr. 58, obr. mag. 174, szybkość 0,8 | 300 | — |
-| Obsydianowy Kostur Święty | 55 | obr. 64, obr. mag. 191, szybkość 0,8 | 330 | 1320 |
-| Adamantytowy Kostur Święty | 60 | obr. 69, obr. mag. 207, szybkość 0,8 | 360 | — |
-| Królewski Kostur Święty | 65 | obr. 75, obr. mag. 224, szybkość 0,8 | 390 | 1560 |
-| Płomienny Kostur Święty | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 420 | — |
-| Gwiezdny Kostur Święty | 75 | obr. 86, obr. mag. 257, szybkość 0,8 | 450 | 1800 |
-| Tytanowy Kostur Święty | 80 | obr. 91, obr. mag. 273, szybkość 0,8 | 480 | — |
-| Pradawny Kostur Święty | 85 | obr. 97, obr. mag. 290, szybkość 0,8 | 510 | 2040 |
-| Niebiański Kostur Święty | 90 | obr. 102, obr. mag. 306, szybkość 0,8 | 540 | — |
-| Eteryczny Kostur Święty | 95 | obr. 108, obr. mag. 323, szybkość 0,8 | 570 | 2280 |
-| Smoczy Kostur Święty | 100 | obr. 113, obr. mag. 339, szybkość 0,8 | 600 | — |
+| Prosty Kostur Święty | 1 | obr. 4, obr. mag. 12, szybkość 0,8 | 8 | — |
+| Solidny Kostur Święty | 5 | obr. 9, obr. mag. 26, szybkość 0,8 | 40 | 120 |
+| Żelazny Kostur Święty | 10 | obr. 14, obr. mag. 42, szybkość 0,8 | 80 | — |
+| Wzmocniony Kostur Święty | 15 | obr. 20, obr. mag. 59, szybkość 0,8 | 120 | 360 |
+| Stalowy Kostur Święty | 20 | obr. 25, obr. mag. 75, szybkość 0,8 | 160 | — |
+| Hartowany Kostur Święty | 25 | obr. 31, obr. mag. 92, szybkość 0,8 | 200 | 600 |
+| Srebrny Kostur Święty | 30 | obr. 36, obr. mag. 108, szybkość 0,8 | 240 | — |
+| Szlachetny Kostur Święty | 35 | obr. 42, obr. mag. 125, szybkość 0,8 | 280 | 840 |
+| Runiczny Kostur Święty | 40 | obr. 47, obr. mag. 141, szybkość 0,8 | 320 | — |
+| Mithrilowy Kostur Święty | 45 | obr. 53, obr. mag. 158, szybkość 0,8 | 360 | 1080 |
+| Elfi Kostur Święty | 50 | obr. 58, obr. mag. 174, szybkość 0,8 | 400 | — |
+| Obsydianowy Kostur Święty | 55 | obr. 64, obr. mag. 191, szybkość 0,8 | 440 | 1320 |
+| Adamantytowy Kostur Święty | 60 | obr. 69, obr. mag. 207, szybkość 0,8 | 480 | — |
+| Królewski Kostur Święty | 65 | obr. 75, obr. mag. 224, szybkość 0,8 | 520 | 1560 |
+| Płomienny Kostur Święty | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
+| Gwiezdny Kostur Święty | 75 | obr. 86, obr. mag. 257, szybkość 0,8 | 600 | 1800 |
+| Tytanowy Kostur Święty | 80 | obr. 91, obr. mag. 273, szybkość 0,8 | 640 | — |
+| Pradawny Kostur Święty | 85 | obr. 97, obr. mag. 290, szybkość 0,8 | 680 | 2040 |
+| Niebiański Kostur Święty | 90 | obr. 102, obr. mag. 306, szybkość 0,8 | 720 | — |
+| Eteryczny Kostur Święty | 95 | obr. 108, obr. mag. 323, szybkość 0,8 | 760 | 2280 |
+| Smoczy Kostur Święty | 100 | obr. 113, obr. mag. 339, szybkość 0,8 | 800 | — |
 
 #### Łuk Długi (`longbow`) · Łowca
 
@@ -847,27 +847,27 @@ Cecha: **Siła krytyka**: +20 pkt obrażeń krytycznych
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Łuk Długi | 1 | obr. 12, szybkość 0,78 | 6 | — |
-| Solidny Łuk Długi | 5 | obr. 25, szybkość 0,78 | 30 | 120 |
-| Żelazny Łuk Długi | 10 | obr. 41, szybkość 0,78 | 60 | — |
-| Wzmocniony Łuk Długi | 15 | obr. 57, szybkość 0,78 | 90 | 360 |
-| Stalowy Łuk Długi | 20 | obr. 74, szybkość 0,78 | 120 | — |
-| Hartowany Łuk Długi | 25 | obr. 90, szybkość 0,78 | 150 | 600 |
-| Srebrny Łuk Długi | 30 | obr. 106, szybkość 0,78 | 180 | — |
-| Szlachetny Łuk Długi | 35 | obr. 122, szybkość 0,78 | 210 | 840 |
-| Runiczny Łuk Długi | 40 | obr. 138, szybkość 0,78 | 240 | — |
-| Mithrilowy Łuk Długi | 45 | obr. 154, szybkość 0,78 | 270 | 1080 |
-| Elfi Łuk Długi | 50 | obr. 171, szybkość 0,78 | 300 | — |
-| Obsydianowy Łuk Długi | 55 | obr. 187, szybkość 0,78 | 330 | 1320 |
-| Adamantytowy Łuk Długi | 60 | obr. 203, szybkość 0,78 | 360 | — |
-| Królewski Łuk Długi | 65 | obr. 219, szybkość 0,78 | 390 | 1560 |
-| Płomienny Łuk Długi | 70 | obr. 235, szybkość 0,78 | 420 | — |
-| Gwiezdny Łuk Długi | 75 | obr. 251, szybkość 0,78 | 450 | 1800 |
-| Tytanowy Łuk Długi | 80 | obr. 268, szybkość 0,78 | 480 | — |
-| Pradawny Łuk Długi | 85 | obr. 284, szybkość 0,78 | 510 | 2040 |
-| Niebiański Łuk Długi | 90 | obr. 300, szybkość 0,78 | 540 | — |
-| Eteryczny Łuk Długi | 95 | obr. 316, szybkość 0,78 | 570 | 2280 |
-| Smoczy Łuk Długi | 100 | obr. 332, szybkość 0,78 | 600 | — |
+| Prosty Łuk Długi | 1 | obr. 12, szybkość 0,78 | 8 | — |
+| Solidny Łuk Długi | 5 | obr. 25, szybkość 0,78 | 40 | 120 |
+| Żelazny Łuk Długi | 10 | obr. 41, szybkość 0,78 | 80 | — |
+| Wzmocniony Łuk Długi | 15 | obr. 57, szybkość 0,78 | 120 | 360 |
+| Stalowy Łuk Długi | 20 | obr. 74, szybkość 0,78 | 160 | — |
+| Hartowany Łuk Długi | 25 | obr. 90, szybkość 0,78 | 200 | 600 |
+| Srebrny Łuk Długi | 30 | obr. 106, szybkość 0,78 | 240 | — |
+| Szlachetny Łuk Długi | 35 | obr. 122, szybkość 0,78 | 280 | 840 |
+| Runiczny Łuk Długi | 40 | obr. 138, szybkość 0,78 | 320 | — |
+| Mithrilowy Łuk Długi | 45 | obr. 154, szybkość 0,78 | 360 | 1080 |
+| Elfi Łuk Długi | 50 | obr. 171, szybkość 0,78 | 400 | — |
+| Obsydianowy Łuk Długi | 55 | obr. 187, szybkość 0,78 | 440 | 1320 |
+| Adamantytowy Łuk Długi | 60 | obr. 203, szybkość 0,78 | 480 | — |
+| Królewski Łuk Długi | 65 | obr. 219, szybkość 0,78 | 520 | 1560 |
+| Płomienny Łuk Długi | 70 | obr. 235, szybkość 0,78 | 560 | — |
+| Gwiezdny Łuk Długi | 75 | obr. 251, szybkość 0,78 | 600 | 1800 |
+| Tytanowy Łuk Długi | 80 | obr. 268, szybkość 0,78 | 640 | — |
+| Pradawny Łuk Długi | 85 | obr. 284, szybkość 0,78 | 680 | 2040 |
+| Niebiański Łuk Długi | 90 | obr. 300, szybkość 0,78 | 720 | — |
+| Eteryczny Łuk Długi | 95 | obr. 316, szybkość 0,78 | 760 | 2280 |
+| Smoczy Łuk Długi | 100 | obr. 332, szybkość 0,78 | 800 | — |
 
 #### Buława (`mace1h`) · Wojownik, Kapłan
 
@@ -875,27 +875,27 @@ Cecha: **Łamanie kości**: Trafiony zadaje 6% mniej, 4 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Buława | 1 | obr. 8, obr. mag. 8, szybkość 1,1 | 6 | — |
-| Solidna Buława | 5 | obr. 17, obr. mag. 17, szybkość 1,1 | 30 | 120 |
-| Żelazna Buława | 10 | obr. 28, obr. mag. 28, szybkość 1,1 | 60 | — |
-| Wzmocniona Buława | 15 | obr. 39, obr. mag. 39, szybkość 1,1 | 90 | 360 |
-| Stalowa Buława | 20 | obr. 50, obr. mag. 50, szybkość 1,1 | 120 | — |
-| Hartowana Buława | 25 | obr. 61, obr. mag. 61, szybkość 1,1 | 150 | 600 |
-| Srebrna Buława | 30 | obr. 72, obr. mag. 72, szybkość 1,1 | 180 | — |
-| Szlachetna Buława | 35 | obr. 83, obr. mag. 83, szybkość 1,1 | 210 | 840 |
-| Runiczna Buława | 40 | obr. 94, obr. mag. 94, szybkość 1,1 | 240 | — |
-| Mithrilowa Buława | 45 | obr. 105, obr. mag. 105, szybkość 1,1 | 270 | 1080 |
-| Elfia Buława | 50 | obr. 116, obr. mag. 116, szybkość 1,1 | 300 | — |
-| Obsydianowa Buława | 55 | obr. 127, obr. mag. 127, szybkość 1,1 | 330 | 1320 |
-| Adamantytowa Buława | 60 | obr. 138, obr. mag. 138, szybkość 1,1 | 360 | — |
-| Królewska Buława | 65 | obr. 149, obr. mag. 149, szybkość 1,1 | 390 | 1560 |
-| Płomienna Buława | 70 | obr. 160, obr. mag. 160, szybkość 1,1 | 420 | — |
-| Gwiezdna Buława | 75 | obr. 171, obr. mag. 171, szybkość 1,1 | 450 | 1800 |
-| Tytanowa Buława | 80 | obr. 182, obr. mag. 182, szybkość 1,1 | 480 | — |
-| Pradawna Buława | 85 | obr. 193, obr. mag. 193, szybkość 1,1 | 510 | 2040 |
-| Niebiańska Buława | 90 | obr. 204, obr. mag. 204, szybkość 1,1 | 540 | — |
-| Eteryczna Buława | 95 | obr. 215, obr. mag. 215, szybkość 1,1 | 570 | 2280 |
-| Smocza Buława | 100 | obr. 226, obr. mag. 226, szybkość 1,1 | 600 | — |
+| Prosta Buława | 1 | obr. 8, obr. mag. 8, szybkość 1,1 | 8 | — |
+| Solidna Buława | 5 | obr. 17, obr. mag. 17, szybkość 1,1 | 40 | 120 |
+| Żelazna Buława | 10 | obr. 28, obr. mag. 28, szybkość 1,1 | 80 | — |
+| Wzmocniona Buława | 15 | obr. 39, obr. mag. 39, szybkość 1,1 | 120 | 360 |
+| Stalowa Buława | 20 | obr. 50, obr. mag. 50, szybkość 1,1 | 160 | — |
+| Hartowana Buława | 25 | obr. 61, obr. mag. 61, szybkość 1,1 | 200 | 600 |
+| Srebrna Buława | 30 | obr. 72, obr. mag. 72, szybkość 1,1 | 240 | — |
+| Szlachetna Buława | 35 | obr. 83, obr. mag. 83, szybkość 1,1 | 280 | 840 |
+| Runiczna Buława | 40 | obr. 94, obr. mag. 94, szybkość 1,1 | 320 | — |
+| Mithrilowa Buława | 45 | obr. 105, obr. mag. 105, szybkość 1,1 | 360 | 1080 |
+| Elfia Buława | 50 | obr. 116, obr. mag. 116, szybkość 1,1 | 400 | — |
+| Obsydianowa Buława | 55 | obr. 127, obr. mag. 127, szybkość 1,1 | 440 | 1320 |
+| Adamantytowa Buława | 60 | obr. 138, obr. mag. 138, szybkość 1,1 | 480 | — |
+| Królewska Buława | 65 | obr. 149, obr. mag. 149, szybkość 1,1 | 520 | 1560 |
+| Płomienna Buława | 70 | obr. 160, obr. mag. 160, szybkość 1,1 | 560 | — |
+| Gwiezdna Buława | 75 | obr. 171, obr. mag. 171, szybkość 1,1 | 600 | 1800 |
+| Tytanowa Buława | 80 | obr. 182, obr. mag. 182, szybkość 1,1 | 640 | — |
+| Pradawna Buława | 85 | obr. 193, obr. mag. 193, szybkość 1,1 | 680 | 2040 |
+| Niebiańska Buława | 90 | obr. 204, obr. mag. 204, szybkość 1,1 | 720 | — |
+| Eteryczna Buława | 95 | obr. 215, obr. mag. 215, szybkość 1,1 | 760 | 2280 |
+| Smocza Buława | 100 | obr. 226, obr. mag. 226, szybkość 1,1 | 800 | — |
 
 #### Kostur Runiczny (`runestaff`) · Mag
 
@@ -903,27 +903,27 @@ Cecha: **Pieczęć runiczna**: Stoisz 1,5 s: obrażenia +5,5%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Kostur Runiczny | 1 | obr. 0, obr. mag. 14, szybkość 0,72 | 6 | — |
-| Solidny Kostur Runiczny | 5 | obr. 0, obr. mag. 30, szybkość 0,72 | 30 | 120 |
-| Żelazny Kostur Runiczny | 10 | obr. 0, obr. mag. 49, szybkość 0,72 | 60 | — |
-| Wzmocniony Kostur Runiczny | 15 | obr. 0, obr. mag. 68, szybkość 0,72 | 90 | 360 |
-| Stalowy Kostur Runiczny | 20 | obr. 0, obr. mag. 88, szybkość 0,72 | 120 | — |
-| Hartowany Kostur Runiczny | 25 | obr. 0, obr. mag. 107, szybkość 0,72 | 150 | 600 |
-| Srebrny Kostur Runiczny | 30 | obr. 0, obr. mag. 126, szybkość 0,72 | 180 | — |
-| Szlachetny Kostur Runiczny | 35 | obr. 0, obr. mag. 145, szybkość 0,72 | 210 | 840 |
-| Runiczny Kostur Runiczny | 40 | obr. 0, obr. mag. 165, szybkość 0,72 | 240 | — |
-| Mithrilowy Kostur Runiczny | 45 | obr. 0, obr. mag. 184, szybkość 0,72 | 270 | 1080 |
-| Elfi Kostur Runiczny | 50 | obr. 0, obr. mag. 203, szybkość 0,72 | 300 | — |
-| Obsydianowy Kostur Runiczny | 55 | obr. 0, obr. mag. 222, szybkość 0,72 | 330 | 1320 |
-| Adamantytowy Kostur Runiczny | 60 | obr. 0, obr. mag. 242, szybkość 0,72 | 360 | — |
-| Królewski Kostur Runiczny | 65 | obr. 0, obr. mag. 261, szybkość 0,72 | 390 | 1560 |
-| Płomienny Kostur Runiczny | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 420 | — |
-| Gwiezdny Kostur Runiczny | 75 | obr. 0, obr. mag. 299, szybkość 0,72 | 450 | 1800 |
-| Tytanowy Kostur Runiczny | 80 | obr. 0, obr. mag. 319, szybkość 0,72 | 480 | — |
-| Pradawny Kostur Runiczny | 85 | obr. 0, obr. mag. 338, szybkość 0,72 | 510 | 2040 |
-| Niebiański Kostur Runiczny | 90 | obr. 0, obr. mag. 357, szybkość 0,72 | 540 | — |
-| Eteryczny Kostur Runiczny | 95 | obr. 0, obr. mag. 376, szybkość 0,72 | 570 | 2280 |
-| Smoczy Kostur Runiczny | 100 | obr. 0, obr. mag. 396, szybkość 0,72 | 600 | — |
+| Prosty Kostur Runiczny | 1 | obr. 0, obr. mag. 14, szybkość 0,72 | 8 | — |
+| Solidny Kostur Runiczny | 5 | obr. 0, obr. mag. 30, szybkość 0,72 | 40 | 120 |
+| Żelazny Kostur Runiczny | 10 | obr. 0, obr. mag. 49, szybkość 0,72 | 80 | — |
+| Wzmocniony Kostur Runiczny | 15 | obr. 0, obr. mag. 68, szybkość 0,72 | 120 | 360 |
+| Stalowy Kostur Runiczny | 20 | obr. 0, obr. mag. 88, szybkość 0,72 | 160 | — |
+| Hartowany Kostur Runiczny | 25 | obr. 0, obr. mag. 107, szybkość 0,72 | 200 | 600 |
+| Srebrny Kostur Runiczny | 30 | obr. 0, obr. mag. 126, szybkość 0,72 | 240 | — |
+| Szlachetny Kostur Runiczny | 35 | obr. 0, obr. mag. 145, szybkość 0,72 | 280 | 840 |
+| Runiczny Kostur Runiczny | 40 | obr. 0, obr. mag. 165, szybkość 0,72 | 320 | — |
+| Mithrilowy Kostur Runiczny | 45 | obr. 0, obr. mag. 184, szybkość 0,72 | 360 | 1080 |
+| Elfi Kostur Runiczny | 50 | obr. 0, obr. mag. 203, szybkość 0,72 | 400 | — |
+| Obsydianowy Kostur Runiczny | 55 | obr. 0, obr. mag. 222, szybkość 0,72 | 440 | 1320 |
+| Adamantytowy Kostur Runiczny | 60 | obr. 0, obr. mag. 242, szybkość 0,72 | 480 | — |
+| Królewski Kostur Runiczny | 65 | obr. 0, obr. mag. 261, szybkość 0,72 | 520 | 1560 |
+| Płomienny Kostur Runiczny | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
+| Gwiezdny Kostur Runiczny | 75 | obr. 0, obr. mag. 299, szybkość 0,72 | 600 | 1800 |
+| Tytanowy Kostur Runiczny | 80 | obr. 0, obr. mag. 319, szybkość 0,72 | 640 | — |
+| Pradawny Kostur Runiczny | 85 | obr. 0, obr. mag. 338, szybkość 0,72 | 680 | 2040 |
+| Niebiański Kostur Runiczny | 90 | obr. 0, obr. mag. 357, szybkość 0,72 | 720 | — |
+| Eteryczny Kostur Runiczny | 95 | obr. 0, obr. mag. 376, szybkość 0,72 | 760 | 2280 |
+| Smoczy Kostur Runiczny | 100 | obr. 0, obr. mag. 396, szybkość 0,72 | 800 | — |
 
 #### Szabla (`saber1h`) · Wojownik
 
@@ -931,27 +931,27 @@ Cecha: **Podwójne cięcie**: Co 5. cios drugie cięcie 58%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Szabla | 1 | obr. 7, szybkość 1,4 | 6 | — |
-| Solidna Szabla | 5 | obr. 14, szybkość 1,4 | 30 | 120 |
-| Żelazna Szabla | 10 | obr. 24, szybkość 1,4 | 60 | — |
-| Wzmocniona Szabla | 15 | obr. 33, szybkość 1,4 | 90 | 360 |
-| Stalowa Szabla | 20 | obr. 43, szybkość 1,4 | 120 | — |
-| Hartowana Szabla | 25 | obr. 52, szybkość 1,4 | 150 | 600 |
-| Srebrna Szabla | 30 | obr. 61, szybkość 1,4 | 180 | — |
-| Szlachetna Szabla | 35 | obr. 71, szybkość 1,4 | 210 | 840 |
-| Runiczna Szabla | 40 | obr. 80, szybkość 1,4 | 240 | — |
-| Mithrilowa Szabla | 45 | obr. 89, szybkość 1,4 | 270 | 1080 |
-| Elfia Szabla | 50 | obr. 99, szybkość 1,4 | 300 | — |
-| Obsydianowa Szabla | 55 | obr. 108, szybkość 1,4 | 330 | 1320 |
-| Adamantytowa Szabla | 60 | obr. 117, szybkość 1,4 | 360 | — |
-| Królewska Szabla | 65 | obr. 127, szybkość 1,4 | 390 | 1560 |
-| Płomienna Szabla | 70 | obr. 136, szybkość 1,4 | 420 | — |
-| Gwiezdna Szabla | 75 | obr. 145, szybkość 1,4 | 450 | 1800 |
-| Tytanowa Szabla | 80 | obr. 155, szybkość 1,4 | 480 | — |
-| Pradawna Szabla | 85 | obr. 164, szybkość 1,4 | 510 | 2040 |
-| Niebiańska Szabla | 90 | obr. 173, szybkość 1,4 | 540 | — |
-| Eteryczna Szabla | 95 | obr. 183, szybkość 1,4 | 570 | 2280 |
-| Smocza Szabla | 100 | obr. 192, szybkość 1,4 | 600 | — |
+| Prosta Szabla | 1 | obr. 7, szybkość 1,4 | 8 | — |
+| Solidna Szabla | 5 | obr. 14, szybkość 1,4 | 40 | 120 |
+| Żelazna Szabla | 10 | obr. 24, szybkość 1,4 | 80 | — |
+| Wzmocniona Szabla | 15 | obr. 33, szybkość 1,4 | 120 | 360 |
+| Stalowa Szabla | 20 | obr. 43, szybkość 1,4 | 160 | — |
+| Hartowana Szabla | 25 | obr. 52, szybkość 1,4 | 200 | 600 |
+| Srebrna Szabla | 30 | obr. 61, szybkość 1,4 | 240 | — |
+| Szlachetna Szabla | 35 | obr. 71, szybkość 1,4 | 280 | 840 |
+| Runiczna Szabla | 40 | obr. 80, szybkość 1,4 | 320 | — |
+| Mithrilowa Szabla | 45 | obr. 89, szybkość 1,4 | 360 | 1080 |
+| Elfia Szabla | 50 | obr. 99, szybkość 1,4 | 400 | — |
+| Obsydianowa Szabla | 55 | obr. 108, szybkość 1,4 | 440 | 1320 |
+| Adamantytowa Szabla | 60 | obr. 117, szybkość 1,4 | 480 | — |
+| Królewska Szabla | 65 | obr. 127, szybkość 1,4 | 520 | 1560 |
+| Płomienna Szabla | 70 | obr. 136, szybkość 1,4 | 560 | — |
+| Gwiezdna Szabla | 75 | obr. 145, szybkość 1,4 | 600 | 1800 |
+| Tytanowa Szabla | 80 | obr. 155, szybkość 1,4 | 640 | — |
+| Pradawna Szabla | 85 | obr. 164, szybkość 1,4 | 680 | 2040 |
+| Niebiańska Szabla | 90 | obr. 173, szybkość 1,4 | 720 | — |
+| Eteryczna Szabla | 95 | obr. 183, szybkość 1,4 | 760 | 2280 |
+| Smocza Szabla | 100 | obr. 192, szybkość 1,4 | 800 | — |
 
 #### Berło (`scepter`) · Kapłan
 
@@ -959,27 +959,27 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Proste Berło | 1 | obr. 3, obr. mag. 9, szybkość 1 | 6 | — |
-| Solidne Berło | 5 | obr. 7, obr. mag. 19, szybkość 1 | 30 | 120 |
-| Żelazne Berło | 10 | obr. 11, obr. mag. 31, szybkość 1 | 60 | — |
-| Wzmocnione Berło | 15 | obr. 16, obr. mag. 43, szybkość 1 | 90 | 360 |
-| Stalowe Berło | 20 | obr. 20, obr. mag. 55, szybkość 1 | 120 | — |
-| Hartowane Berło | 25 | obr. 24, obr. mag. 67, szybkość 1 | 150 | 600 |
-| Srebrne Berło | 30 | obr. 29, obr. mag. 79, szybkość 1 | 180 | — |
-| Szlachetne Berło | 35 | obr. 33, obr. mag. 91, szybkość 1 | 210 | 840 |
-| Runiczne Berło | 40 | obr. 38, obr. mag. 103, szybkość 1 | 240 | — |
-| Mithrilowe Berło | 45 | obr. 42, obr. mag. 116, szybkość 1 | 270 | 1080 |
-| Elfie Berło | 50 | obr. 46, obr. mag. 128, szybkość 1 | 300 | — |
-| Obsydianowe Berło | 55 | obr. 51, obr. mag. 140, szybkość 1 | 330 | 1320 |
-| Adamantytowe Berło | 60 | obr. 55, obr. mag. 152, szybkość 1 | 360 | — |
-| Królewskie Berło | 65 | obr. 60, obr. mag. 164, szybkość 1 | 390 | 1560 |
-| Płomienne Berło | 70 | obr. 64, obr. mag. 176, szybkość 1 | 420 | — |
-| Gwiezdne Berło | 75 | obr. 68, obr. mag. 188, szybkość 1 | 450 | 1800 |
-| Tytanowe Berło | 80 | obr. 73, obr. mag. 200, szybkość 1 | 480 | — |
-| Pradawne Berło | 85 | obr. 77, obr. mag. 212, szybkość 1 | 510 | 2040 |
-| Niebiańskie Berło | 90 | obr. 82, obr. mag. 224, szybkość 1 | 540 | — |
-| Eteryczne Berło | 95 | obr. 86, obr. mag. 237, szybkość 1 | 570 | 2280 |
-| Smocze Berło | 100 | obr. 90, obr. mag. 249, szybkość 1 | 600 | — |
+| Proste Berło | 1 | obr. 3, obr. mag. 9, szybkość 1 | 8 | — |
+| Solidne Berło | 5 | obr. 7, obr. mag. 19, szybkość 1 | 40 | 120 |
+| Żelazne Berło | 10 | obr. 11, obr. mag. 31, szybkość 1 | 80 | — |
+| Wzmocnione Berło | 15 | obr. 16, obr. mag. 43, szybkość 1 | 120 | 360 |
+| Stalowe Berło | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
+| Hartowane Berło | 25 | obr. 24, obr. mag. 67, szybkość 1 | 200 | 600 |
+| Srebrne Berło | 30 | obr. 29, obr. mag. 79, szybkość 1 | 240 | — |
+| Szlachetne Berło | 35 | obr. 33, obr. mag. 91, szybkość 1 | 280 | 840 |
+| Runiczne Berło | 40 | obr. 38, obr. mag. 103, szybkość 1 | 320 | — |
+| Mithrilowe Berło | 45 | obr. 42, obr. mag. 116, szybkość 1 | 360 | 1080 |
+| Elfie Berło | 50 | obr. 46, obr. mag. 128, szybkość 1 | 400 | — |
+| Obsydianowe Berło | 55 | obr. 51, obr. mag. 140, szybkość 1 | 440 | 1320 |
+| Adamantytowe Berło | 60 | obr. 55, obr. mag. 152, szybkość 1 | 480 | — |
+| Królewskie Berło | 65 | obr. 60, obr. mag. 164, szybkość 1 | 520 | 1560 |
+| Płomienne Berło | 70 | obr. 64, obr. mag. 176, szybkość 1 | 560 | — |
+| Gwiezdne Berło | 75 | obr. 68, obr. mag. 188, szybkość 1 | 600 | 1800 |
+| Tytanowe Berło | 80 | obr. 73, obr. mag. 200, szybkość 1 | 640 | — |
+| Pradawne Berło | 85 | obr. 77, obr. mag. 212, szybkość 1 | 680 | 2040 |
+| Niebiańskie Berło | 90 | obr. 82, obr. mag. 224, szybkość 1 | 720 | — |
+| Eteryczne Berło | 95 | obr. 86, obr. mag. 237, szybkość 1 | 760 | 2280 |
+| Smocze Berło | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
 
 #### Łuk Krótki (`shortbow`) · Łowca
 
@@ -987,27 +987,27 @@ Cecha: **Nękanie**: 6%: cel 20% wolniejszy, 2 s
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Łuk Krótki | 1 | obr. 7, szybkość 1,3 | 6 | — |
-| Solidny Łuk Krótki | 5 | obr. 15, szybkość 1,3 | 30 | 120 |
-| Żelazny Łuk Krótki | 10 | obr. 25, szybkość 1,3 | 60 | — |
-| Wzmocniony Łuk Krótki | 15 | obr. 35, szybkość 1,3 | 90 | 360 |
-| Stalowy Łuk Krótki | 20 | obr. 45, szybkość 1,3 | 120 | — |
-| Hartowany Łuk Krótki | 25 | obr. 55, szybkość 1,3 | 150 | 600 |
-| Srebrny Łuk Krótki | 30 | obr. 65, szybkość 1,3 | 180 | — |
-| Szlachetny Łuk Krótki | 35 | obr. 75, szybkość 1,3 | 210 | 840 |
-| Runiczny Łuk Krótki | 40 | obr. 85, szybkość 1,3 | 240 | — |
-| Mithrilowy Łuk Krótki | 45 | obr. 95, szybkość 1,3 | 270 | 1080 |
-| Elfi Łuk Krótki | 50 | obr. 104, szybkość 1,3 | 300 | — |
-| Obsydianowy Łuk Krótki | 55 | obr. 114, szybkość 1,3 | 330 | 1320 |
-| Adamantytowy Łuk Krótki | 60 | obr. 124, szybkość 1,3 | 360 | — |
-| Królewski Łuk Krótki | 65 | obr. 134, szybkość 1,3 | 390 | 1560 |
-| Płomienny Łuk Krótki | 70 | obr. 144, szybkość 1,3 | 420 | — |
-| Gwiezdny Łuk Krótki | 75 | obr. 154, szybkość 1,3 | 450 | 1800 |
-| Tytanowy Łuk Krótki | 80 | obr. 164, szybkość 1,3 | 480 | — |
-| Pradawny Łuk Krótki | 85 | obr. 174, szybkość 1,3 | 510 | 2040 |
-| Niebiański Łuk Krótki | 90 | obr. 184, szybkość 1,3 | 540 | — |
-| Eteryczny Łuk Krótki | 95 | obr. 194, szybkość 1,3 | 570 | 2280 |
-| Smoczy Łuk Krótki | 100 | obr. 203, szybkość 1,3 | 600 | — |
+| Prosty Łuk Krótki | 1 | obr. 7, szybkość 1,3 | 8 | — |
+| Solidny Łuk Krótki | 5 | obr. 15, szybkość 1,3 | 40 | 120 |
+| Żelazny Łuk Krótki | 10 | obr. 25, szybkość 1,3 | 80 | — |
+| Wzmocniony Łuk Krótki | 15 | obr. 35, szybkość 1,3 | 120 | 360 |
+| Stalowy Łuk Krótki | 20 | obr. 45, szybkość 1,3 | 160 | — |
+| Hartowany Łuk Krótki | 25 | obr. 55, szybkość 1,3 | 200 | 600 |
+| Srebrny Łuk Krótki | 30 | obr. 65, szybkość 1,3 | 240 | — |
+| Szlachetny Łuk Krótki | 35 | obr. 75, szybkość 1,3 | 280 | 840 |
+| Runiczny Łuk Krótki | 40 | obr. 85, szybkość 1,3 | 320 | — |
+| Mithrilowy Łuk Krótki | 45 | obr. 95, szybkość 1,3 | 360 | 1080 |
+| Elfi Łuk Krótki | 50 | obr. 104, szybkość 1,3 | 400 | — |
+| Obsydianowy Łuk Krótki | 55 | obr. 114, szybkość 1,3 | 440 | 1320 |
+| Adamantytowy Łuk Krótki | 60 | obr. 124, szybkość 1,3 | 480 | — |
+| Królewski Łuk Krótki | 65 | obr. 134, szybkość 1,3 | 520 | 1560 |
+| Płomienny Łuk Krótki | 70 | obr. 144, szybkość 1,3 | 560 | — |
+| Gwiezdny Łuk Krótki | 75 | obr. 154, szybkość 1,3 | 600 | 1800 |
+| Tytanowy Łuk Krótki | 80 | obr. 164, szybkość 1,3 | 640 | — |
+| Pradawny Łuk Krótki | 85 | obr. 174, szybkość 1,3 | 680 | 2040 |
+| Niebiański Łuk Krótki | 90 | obr. 184, szybkość 1,3 | 720 | — |
+| Eteryczny Łuk Krótki | 95 | obr. 194, szybkość 1,3 | 760 | 2280 |
+| Smoczy Łuk Krótki | 100 | obr. 203, szybkość 1,3 | 800 | — |
 
 #### Włócznia (`spear2h`) · Wojownik
 
@@ -1015,27 +1015,27 @@ Cecha: **Przeszycie**: Wróg za celem dostaje 55%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Włócznia | 1 | obr. 13, szybkość 0,88 | 6 | — |
-| Solidna Włócznia | 5 | obr. 26, szybkość 0,88 | 30 | 120 |
-| Żelazna Włócznia | 10 | obr. 43, szybkość 0,88 | 60 | — |
-| Wzmocniona Włócznia | 15 | obr. 60, szybkość 0,88 | 90 | 360 |
-| Stalowa Włócznia | 20 | obr. 77, szybkość 0,88 | 120 | — |
-| Hartowana Włócznia | 25 | obr. 93, szybkość 0,88 | 150 | 600 |
-| Srebrna Włócznia | 30 | obr. 110, szybkość 0,88 | 180 | — |
-| Szlachetna Włócznia | 35 | obr. 127, szybkość 0,88 | 210 | 840 |
-| Runiczna Włócznia | 40 | obr. 144, szybkość 0,88 | 240 | — |
-| Mithrilowa Włócznia | 45 | obr. 161, szybkość 0,88 | 270 | 1080 |
-| Elfia Włócznia | 50 | obr. 177, szybkość 0,88 | 300 | — |
-| Obsydianowa Włócznia | 55 | obr. 194, szybkość 0,88 | 330 | 1320 |
-| Adamantytowa Włócznia | 60 | obr. 211, szybkość 0,88 | 360 | — |
-| Królewska Włócznia | 65 | obr. 228, szybkość 0,88 | 390 | 1560 |
-| Płomienna Włócznia | 70 | obr. 245, szybkość 0,88 | 420 | — |
-| Gwiezdna Włócznia | 75 | obr. 262, szybkość 0,88 | 450 | 1800 |
-| Tytanowa Włócznia | 80 | obr. 278, szybkość 0,88 | 480 | — |
-| Pradawna Włócznia | 85 | obr. 295, szybkość 0,88 | 510 | 2040 |
-| Niebiańska Włócznia | 90 | obr. 312, szybkość 0,88 | 540 | — |
-| Eteryczna Włócznia | 95 | obr. 329, szybkość 0,88 | 570 | 2280 |
-| Smocza Włócznia | 100 | obr. 346, szybkość 0,88 | 600 | — |
+| Prosta Włócznia | 1 | obr. 13, szybkość 0,88 | 8 | — |
+| Solidna Włócznia | 5 | obr. 26, szybkość 0,88 | 40 | 120 |
+| Żelazna Włócznia | 10 | obr. 43, szybkość 0,88 | 80 | — |
+| Wzmocniona Włócznia | 15 | obr. 60, szybkość 0,88 | 120 | 360 |
+| Stalowa Włócznia | 20 | obr. 77, szybkość 0,88 | 160 | — |
+| Hartowana Włócznia | 25 | obr. 93, szybkość 0,88 | 200 | 600 |
+| Srebrna Włócznia | 30 | obr. 110, szybkość 0,88 | 240 | — |
+| Szlachetna Włócznia | 35 | obr. 127, szybkość 0,88 | 280 | 840 |
+| Runiczna Włócznia | 40 | obr. 144, szybkość 0,88 | 320 | — |
+| Mithrilowa Włócznia | 45 | obr. 161, szybkość 0,88 | 360 | 1080 |
+| Elfia Włócznia | 50 | obr. 177, szybkość 0,88 | 400 | — |
+| Obsydianowa Włócznia | 55 | obr. 194, szybkość 0,88 | 440 | 1320 |
+| Adamantytowa Włócznia | 60 | obr. 211, szybkość 0,88 | 480 | — |
+| Królewska Włócznia | 65 | obr. 228, szybkość 0,88 | 520 | 1560 |
+| Płomienna Włócznia | 70 | obr. 245, szybkość 0,88 | 560 | — |
+| Gwiezdna Włócznia | 75 | obr. 262, szybkość 0,88 | 600 | 1800 |
+| Tytanowa Włócznia | 80 | obr. 278, szybkość 0,88 | 640 | — |
+| Pradawna Włócznia | 85 | obr. 295, szybkość 0,88 | 680 | 2040 |
+| Niebiańska Włócznia | 90 | obr. 312, szybkość 0,88 | 720 | — |
+| Eteryczna Włócznia | 95 | obr. 329, szybkość 0,88 | 760 | 2280 |
+| Smocza Włócznia | 100 | obr. 346, szybkość 0,88 | 800 | — |
 
 #### Kostur (`staff`) · Mag
 
@@ -1043,27 +1043,27 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Kostur | 1 | obr. 0, obr. mag. 12, szybkość 0,85 | 6 | — |
-| Solidny Kostur | 5 | obr. 0, obr. mag. 25, szybkość 0,85 | 30 | 120 |
-| Żelazny Kostur | 10 | obr. 0, obr. mag. 41, szybkość 0,85 | 60 | — |
-| Wzmocniony Kostur | 15 | obr. 0, obr. mag. 57, szybkość 0,85 | 90 | 360 |
-| Stalowy Kostur | 20 | obr. 0, obr. mag. 74, szybkość 0,85 | 120 | — |
-| Hartowany Kostur | 25 | obr. 0, obr. mag. 90, szybkość 0,85 | 150 | 600 |
-| Srebrny Kostur | 30 | obr. 0, obr. mag. 106, szybkość 0,85 | 180 | — |
-| Szlachetny Kostur | 35 | obr. 0, obr. mag. 122, szybkość 0,85 | 210 | 840 |
-| Runiczny Kostur | 40 | obr. 0, obr. mag. 138, szybkość 0,85 | 240 | — |
-| Mithrilowy Kostur | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 270 | 1080 |
-| Elfi Kostur | 50 | obr. 0, obr. mag. 171, szybkość 0,85 | 300 | — |
-| Obsydianowy Kostur | 55 | obr. 0, obr. mag. 187, szybkość 0,85 | 330 | 1320 |
-| Adamantytowy Kostur | 60 | obr. 0, obr. mag. 203, szybkość 0,85 | 360 | — |
-| Królewski Kostur | 65 | obr. 0, obr. mag. 219, szybkość 0,85 | 390 | 1560 |
-| Płomienny Kostur | 70 | obr. 0, obr. mag. 235, szybkość 0,85 | 420 | — |
-| Gwiezdny Kostur | 75 | obr. 0, obr. mag. 251, szybkość 0,85 | 450 | 1800 |
-| Tytanowy Kostur | 80 | obr. 0, obr. mag. 268, szybkość 0,85 | 480 | — |
-| Pradawny Kostur | 85 | obr. 0, obr. mag. 284, szybkość 0,85 | 510 | 2040 |
-| Niebiański Kostur | 90 | obr. 0, obr. mag. 300, szybkość 0,85 | 540 | — |
-| Eteryczny Kostur | 95 | obr. 0, obr. mag. 316, szybkość 0,85 | 570 | 2280 |
-| Smoczy Kostur | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 600 | — |
+| Prosty Kostur | 1 | obr. 0, obr. mag. 12, szybkość 0,85 | 8 | — |
+| Solidny Kostur | 5 | obr. 0, obr. mag. 25, szybkość 0,85 | 40 | 120 |
+| Żelazny Kostur | 10 | obr. 0, obr. mag. 41, szybkość 0,85 | 80 | — |
+| Wzmocniony Kostur | 15 | obr. 0, obr. mag. 57, szybkość 0,85 | 120 | 360 |
+| Stalowy Kostur | 20 | obr. 0, obr. mag. 74, szybkość 0,85 | 160 | — |
+| Hartowany Kostur | 25 | obr. 0, obr. mag. 90, szybkość 0,85 | 200 | 600 |
+| Srebrny Kostur | 30 | obr. 0, obr. mag. 106, szybkość 0,85 | 240 | — |
+| Szlachetny Kostur | 35 | obr. 0, obr. mag. 122, szybkość 0,85 | 280 | 840 |
+| Runiczny Kostur | 40 | obr. 0, obr. mag. 138, szybkość 0,85 | 320 | — |
+| Mithrilowy Kostur | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | 1080 |
+| Elfi Kostur | 50 | obr. 0, obr. mag. 171, szybkość 0,85 | 400 | — |
+| Obsydianowy Kostur | 55 | obr. 0, obr. mag. 187, szybkość 0,85 | 440 | 1320 |
+| Adamantytowy Kostur | 60 | obr. 0, obr. mag. 203, szybkość 0,85 | 480 | — |
+| Królewski Kostur | 65 | obr. 0, obr. mag. 219, szybkość 0,85 | 520 | 1560 |
+| Płomienny Kostur | 70 | obr. 0, obr. mag. 235, szybkość 0,85 | 560 | — |
+| Gwiezdny Kostur | 75 | obr. 0, obr. mag. 251, szybkość 0,85 | 600 | 1800 |
+| Tytanowy Kostur | 80 | obr. 0, obr. mag. 268, szybkość 0,85 | 640 | — |
+| Pradawny Kostur | 85 | obr. 0, obr. mag. 284, szybkość 0,85 | 680 | 2040 |
+| Niebiański Kostur | 90 | obr. 0, obr. mag. 300, szybkość 0,85 | 720 | — |
+| Eteryczny Kostur | 95 | obr. 0, obr. mag. 316, szybkość 0,85 | 760 | 2280 |
+| Smoczy Kostur | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
 
 #### Miecz (`sword1h`) · Wojownik
 
@@ -1071,27 +1071,27 @@ Cecha: **Fechtunek**: 10%: kontra po ciosie, kontry +33%
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Miecz | 1 | obr. 8, szybkość 1,2 | 6 | — |
-| Solidny Miecz | 5 | obr. 17, szybkość 1,2 | 30 | 120 |
-| Żelazny Miecz | 10 | obr. 28, szybkość 1,2 | 60 | — |
-| Wzmocniony Miecz | 15 | obr. 39, szybkość 1,2 | 90 | 360 |
-| Stalowy Miecz | 20 | obr. 50, szybkość 1,2 | 120 | — |
-| Hartowany Miecz | 25 | obr. 61, szybkość 1,2 | 150 | 600 |
-| Srebrny Miecz | 30 | obr. 72, szybkość 1,2 | 180 | — |
-| Szlachetny Miecz | 35 | obr. 83, szybkość 1,2 | 210 | 840 |
-| Runiczny Miecz | 40 | obr. 94, szybkość 1,2 | 240 | — |
-| Mithrilowy Miecz | 45 | obr. 105, szybkość 1,2 | 270 | 1080 |
-| Elfi Miecz | 50 | obr. 116, szybkość 1,2 | 300 | — |
-| Obsydianowy Miecz | 55 | obr. 127, szybkość 1,2 | 330 | 1320 |
-| Adamantytowy Miecz | 60 | obr. 138, szybkość 1,2 | 360 | — |
-| Królewski Miecz | 65 | obr. 149, szybkość 1,2 | 390 | 1560 |
-| Płomienny Miecz | 70 | obr. 160, szybkość 1,2 | 420 | — |
-| Gwiezdny Miecz | 75 | obr. 171, szybkość 1,2 | 450 | 1800 |
-| Tytanowy Miecz | 80 | obr. 182, szybkość 1,2 | 480 | — |
-| Pradawny Miecz | 85 | obr. 193, szybkość 1,2 | 510 | 2040 |
-| Niebiański Miecz | 90 | obr. 204, szybkość 1,2 | 540 | — |
-| Eteryczny Miecz | 95 | obr. 215, szybkość 1,2 | 570 | 2280 |
-| Smoczy Miecz | 100 | obr. 226, szybkość 1,2 | 600 | — |
+| Prosty Miecz | 1 | obr. 8, szybkość 1,2 | 8 | — |
+| Solidny Miecz | 5 | obr. 17, szybkość 1,2 | 40 | 120 |
+| Żelazny Miecz | 10 | obr. 28, szybkość 1,2 | 80 | — |
+| Wzmocniony Miecz | 15 | obr. 39, szybkość 1,2 | 120 | 360 |
+| Stalowy Miecz | 20 | obr. 50, szybkość 1,2 | 160 | — |
+| Hartowany Miecz | 25 | obr. 61, szybkość 1,2 | 200 | 600 |
+| Srebrny Miecz | 30 | obr. 72, szybkość 1,2 | 240 | — |
+| Szlachetny Miecz | 35 | obr. 83, szybkość 1,2 | 280 | 840 |
+| Runiczny Miecz | 40 | obr. 94, szybkość 1,2 | 320 | — |
+| Mithrilowy Miecz | 45 | obr. 105, szybkość 1,2 | 360 | 1080 |
+| Elfi Miecz | 50 | obr. 116, szybkość 1,2 | 400 | — |
+| Obsydianowy Miecz | 55 | obr. 127, szybkość 1,2 | 440 | 1320 |
+| Adamantytowy Miecz | 60 | obr. 138, szybkość 1,2 | 480 | — |
+| Królewski Miecz | 65 | obr. 149, szybkość 1,2 | 520 | 1560 |
+| Płomienny Miecz | 70 | obr. 160, szybkość 1,2 | 560 | — |
+| Gwiezdny Miecz | 75 | obr. 171, szybkość 1,2 | 600 | 1800 |
+| Tytanowy Miecz | 80 | obr. 182, szybkość 1,2 | 640 | — |
+| Pradawny Miecz | 85 | obr. 193, szybkość 1,2 | 680 | 2040 |
+| Niebiański Miecz | 90 | obr. 204, szybkość 1,2 | 720 | — |
+| Eteryczny Miecz | 95 | obr. 215, szybkość 1,2 | 760 | 2280 |
+| Smoczy Miecz | 100 | obr. 226, szybkość 1,2 | 800 | — |
 
 #### Miecz Dwuręczny (`sword2h`) · Wojownik
 
@@ -1099,27 +1099,27 @@ Cecha: **Ścięcie**: +18% obrażeń celom < 30% HP
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosty Miecz Dwuręczny | 1 | obr. 13, szybkość 0,85 | 6 | — |
-| Solidny Miecz Dwuręczny | 5 | obr. 27, szybkość 0,85 | 30 | 120 |
-| Żelazny Miecz Dwuręczny | 10 | obr. 45, szybkość 0,85 | 60 | — |
-| Wzmocniony Miecz Dwuręczny | 15 | obr. 62, szybkość 0,85 | 90 | 360 |
-| Stalowy Miecz Dwuręczny | 20 | obr. 80, szybkość 0,85 | 120 | — |
-| Hartowany Miecz Dwuręczny | 25 | obr. 98, szybkość 0,85 | 150 | 600 |
-| Srebrny Miecz Dwuręczny | 30 | obr. 115, szybkość 0,85 | 180 | — |
-| Szlachetny Miecz Dwuręczny | 35 | obr. 133, szybkość 0,85 | 210 | 840 |
-| Runiczny Miecz Dwuręczny | 40 | obr. 150, szybkość 0,85 | 240 | — |
-| Mithrilowy Miecz Dwuręczny | 45 | obr. 168, szybkość 0,85 | 270 | 1080 |
-| Elfi Miecz Dwuręczny | 50 | obr. 186, szybkość 0,85 | 300 | — |
-| Obsydianowy Miecz Dwuręczny | 55 | obr. 203, szybkość 0,85 | 330 | 1320 |
-| Adamantytowy Miecz Dwuręczny | 60 | obr. 221, szybkość 0,85 | 360 | — |
-| Królewski Miecz Dwuręczny | 65 | obr. 238, szybkość 0,85 | 390 | 1560 |
-| Płomienny Miecz Dwuręczny | 70 | obr. 256, szybkość 0,85 | 420 | — |
-| Gwiezdny Miecz Dwuręczny | 75 | obr. 274, szybkość 0,85 | 450 | 1800 |
-| Tytanowy Miecz Dwuręczny | 80 | obr. 291, szybkość 0,85 | 480 | — |
-| Pradawny Miecz Dwuręczny | 85 | obr. 309, szybkość 0,85 | 510 | 2040 |
-| Niebiański Miecz Dwuręczny | 90 | obr. 326, szybkość 0,85 | 540 | — |
-| Eteryczny Miecz Dwuręczny | 95 | obr. 344, szybkość 0,85 | 570 | 2280 |
-| Smoczy Miecz Dwuręczny | 100 | obr. 362, szybkość 0,85 | 600 | — |
+| Prosty Miecz Dwuręczny | 1 | obr. 13, szybkość 0,85 | 8 | — |
+| Solidny Miecz Dwuręczny | 5 | obr. 27, szybkość 0,85 | 40 | 120 |
+| Żelazny Miecz Dwuręczny | 10 | obr. 45, szybkość 0,85 | 80 | — |
+| Wzmocniony Miecz Dwuręczny | 15 | obr. 62, szybkość 0,85 | 120 | 360 |
+| Stalowy Miecz Dwuręczny | 20 | obr. 80, szybkość 0,85 | 160 | — |
+| Hartowany Miecz Dwuręczny | 25 | obr. 98, szybkość 0,85 | 200 | 600 |
+| Srebrny Miecz Dwuręczny | 30 | obr. 115, szybkość 0,85 | 240 | — |
+| Szlachetny Miecz Dwuręczny | 35 | obr. 133, szybkość 0,85 | 280 | 840 |
+| Runiczny Miecz Dwuręczny | 40 | obr. 150, szybkość 0,85 | 320 | — |
+| Mithrilowy Miecz Dwuręczny | 45 | obr. 168, szybkość 0,85 | 360 | 1080 |
+| Elfi Miecz Dwuręczny | 50 | obr. 186, szybkość 0,85 | 400 | — |
+| Obsydianowy Miecz Dwuręczny | 55 | obr. 203, szybkość 0,85 | 440 | 1320 |
+| Adamantytowy Miecz Dwuręczny | 60 | obr. 221, szybkość 0,85 | 480 | — |
+| Królewski Miecz Dwuręczny | 65 | obr. 238, szybkość 0,85 | 520 | 1560 |
+| Płomienny Miecz Dwuręczny | 70 | obr. 256, szybkość 0,85 | 560 | — |
+| Gwiezdny Miecz Dwuręczny | 75 | obr. 274, szybkość 0,85 | 600 | 1800 |
+| Tytanowy Miecz Dwuręczny | 80 | obr. 291, szybkość 0,85 | 640 | — |
+| Pradawny Miecz Dwuręczny | 85 | obr. 309, szybkość 0,85 | 680 | 2040 |
+| Niebiański Miecz Dwuręczny | 90 | obr. 326, szybkość 0,85 | 720 | — |
+| Eteryczny Miecz Dwuręczny | 95 | obr. 344, szybkość 0,85 | 760 | 2280 |
+| Smoczy Miecz Dwuręczny | 100 | obr. 362, szybkość 0,85 | 800 | — |
 
 #### Różdżka (`wand`) · Mag
 
@@ -1127,27 +1127,27 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 
 | Przedmiot | Poziom | Statystyki (Zwykły +0) | Wartość | Cena u handlarza |
 |---|---|---|---|---|
-| Prosta Różdżka | 1 | obr. 0, obr. mag. 8, szybkość 1,15 | 6 | — |
-| Solidna Różdżka | 5 | obr. 0, obr. mag. 17, szybkość 1,15 | 30 | 120 |
-| Żelazna Różdżka | 10 | obr. 0, obr. mag. 28, szybkość 1,15 | 60 | — |
-| Wzmocniona Różdżka | 15 | obr. 0, obr. mag. 39, szybkość 1,15 | 90 | 360 |
-| Stalowa Różdżka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 120 | — |
-| Hartowana Różdżka | 25 | obr. 0, obr. mag. 61, szybkość 1,15 | 150 | 600 |
-| Srebrna Różdżka | 30 | obr. 0, obr. mag. 72, szybkość 1,15 | 180 | — |
-| Szlachetna Różdżka | 35 | obr. 0, obr. mag. 83, szybkość 1,15 | 210 | 840 |
-| Runiczna Różdżka | 40 | obr. 0, obr. mag. 94, szybkość 1,15 | 240 | — |
-| Mithrilowa Różdżka | 45 | obr. 0, obr. mag. 105, szybkość 1,15 | 270 | 1080 |
-| Elfia Różdżka | 50 | obr. 0, obr. mag. 116, szybkość 1,15 | 300 | — |
-| Obsydianowa Różdżka | 55 | obr. 0, obr. mag. 127, szybkość 1,15 | 330 | 1320 |
-| Adamantytowa Różdżka | 60 | obr. 0, obr. mag. 138, szybkość 1,15 | 360 | — |
-| Królewska Różdżka | 65 | obr. 0, obr. mag. 149, szybkość 1,15 | 390 | 1560 |
-| Płomienna Różdżka | 70 | obr. 0, obr. mag. 160, szybkość 1,15 | 420 | — |
-| Gwiezdna Różdżka | 75 | obr. 0, obr. mag. 171, szybkość 1,15 | 450 | 1800 |
-| Tytanowa Różdżka | 80 | obr. 0, obr. mag. 182, szybkość 1,15 | 480 | — |
-| Pradawna Różdżka | 85 | obr. 0, obr. mag. 193, szybkość 1,15 | 510 | 2040 |
-| Niebiańska Różdżka | 90 | obr. 0, obr. mag. 204, szybkość 1,15 | 540 | — |
-| Eteryczna Różdżka | 95 | obr. 0, obr. mag. 215, szybkość 1,15 | 570 | 2280 |
-| Smocza Różdżka | 100 | obr. 0, obr. mag. 226, szybkość 1,15 | 600 | — |
+| Prosta Różdżka | 1 | obr. 0, obr. mag. 8, szybkość 1,15 | 8 | — |
+| Solidna Różdżka | 5 | obr. 0, obr. mag. 17, szybkość 1,15 | 40 | 120 |
+| Żelazna Różdżka | 10 | obr. 0, obr. mag. 28, szybkość 1,15 | 80 | — |
+| Wzmocniona Różdżka | 15 | obr. 0, obr. mag. 39, szybkość 1,15 | 120 | 360 |
+| Stalowa Różdżka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
+| Hartowana Różdżka | 25 | obr. 0, obr. mag. 61, szybkość 1,15 | 200 | 600 |
+| Srebrna Różdżka | 30 | obr. 0, obr. mag. 72, szybkość 1,15 | 240 | — |
+| Szlachetna Różdżka | 35 | obr. 0, obr. mag. 83, szybkość 1,15 | 280 | 840 |
+| Runiczna Różdżka | 40 | obr. 0, obr. mag. 94, szybkość 1,15 | 320 | — |
+| Mithrilowa Różdżka | 45 | obr. 0, obr. mag. 105, szybkość 1,15 | 360 | 1080 |
+| Elfia Różdżka | 50 | obr. 0, obr. mag. 116, szybkość 1,15 | 400 | — |
+| Obsydianowa Różdżka | 55 | obr. 0, obr. mag. 127, szybkość 1,15 | 440 | 1320 |
+| Adamantytowa Różdżka | 60 | obr. 0, obr. mag. 138, szybkość 1,15 | 480 | — |
+| Królewska Różdżka | 65 | obr. 0, obr. mag. 149, szybkość 1,15 | 520 | 1560 |
+| Płomienna Różdżka | 70 | obr. 0, obr. mag. 160, szybkość 1,15 | 560 | — |
+| Gwiezdna Różdżka | 75 | obr. 0, obr. mag. 171, szybkość 1,15 | 600 | 1800 |
+| Tytanowa Różdżka | 80 | obr. 0, obr. mag. 182, szybkość 1,15 | 640 | — |
+| Pradawna Różdżka | 85 | obr. 0, obr. mag. 193, szybkość 1,15 | 680 | 2040 |
+| Niebiańska Różdżka | 90 | obr. 0, obr. mag. 204, szybkość 1,15 | 720 | — |
+| Eteryczna Różdżka | 95 | obr. 0, obr. mag. 215, szybkość 1,15 | 760 | 2280 |
+| Smocza Różdżka | 100 | obr. 0, obr. mag. 226, szybkość 1,15 | 800 | — |
 
 ## Mityki bossów (nazwane)
 
@@ -1219,9 +1219,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 |---|---|---|---|---|---|
 | Plecak Kupca | Plecak | 35 | 100 miejsc | — | 12500 |
 | Plecak Poszukiwacza Przygód | Plecak | 50 | 130 miejsc | — | 19000 |
-| Królewski Plecak | Plecak | 65 | 160 miejsc | — | 46250 |
+| Królewski Plecak | Plecak | 65 | 160 miejsc | — | 51250 |
 | Płócienny Plecak | Plecak | 1 | 20 miejsc | — | 25 |
-| Plecak ze Smoczej Skóry | Plecak | 80 | 200 miejsc | — | 71250 |
+| Plecak ze Smoczej Skóry | Plecak | 80 | 200 miejsc | — | 77500 |
 | Skórzany Tobołek | Plecak | 1 | 30 miejsc | — | 75 |
 | Plecak Wędrowca | Plecak | 8 | 45 miejsc | — | 375 |
 | Plecak Łowcy | Plecak | 15 | 60 miejsc | — | 1250 |

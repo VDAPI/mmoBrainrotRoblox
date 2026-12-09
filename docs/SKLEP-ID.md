@@ -139,6 +139,9 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | `hunt_1h` | service | 100 | - | 71,41 | 99 | - |
 | `hunt_5h` | service | 420 | - | 299,94 | 415,80 | - |
 | `hunt_24h` | service | 1 500 | - | 1 071,21 | 1 485 | - |
+| `gold_small` | gold | 50 | - | 35,71 | 49,50 | 2/dzień |
+| `gold_medium` | gold | 100 | - | 71,41 | 99 | 1/dzień |
+| `gold_large` | gold | 300 | - | 214,24 | 297 | 1/tydzień |
 | `season_pass` | season | 800 | - | 571,31 | 792 | 1/sezon |
 
 ### Kosmetyki za Smoczą Walutę (przedziały cen wg rodzaju)
@@ -157,7 +160,7 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 | title | 5 | 100 | 200 | 250 | 247,50 |
 | emote | 6 | 50 | 80 | 120 | 118,80 |
 | levelup | 4 | 250 | 350 | 400 | 396 |
-| look | 20 | 150 | 200 | 350 | 346,50 |
+| look | 18 | 150 | 200 | 350 | 346,50 |
 
 ### VIP
 

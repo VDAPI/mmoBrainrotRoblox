@@ -33,7 +33,7 @@ export type RarityDef = {
 	-- S134g: skill effects instead of the legendary / mythic lines (Data/ItemEffects, Logic/ItemEffects.roll)
 	legendaryEffects: number, -- distinct effects from the class's legendary effect pool
 	mythicEffects: number, -- distinct effects from the class's mythic effect pool
-	sellMul: number, -- "mnożnik rzadkości" in the sell price formula (DESIGN §18)
+	sellMul: number, -- "mnożnik rzadkości" in the sell price formula (DESIGN §18); 2026-12-10: used once, not squared
 	frame: FrameStyle,
 	valuable: boolean, -- confirm before selling/dismantling, light at the weapon
 	announce: ("legendary" | "mythic")?, -- server-wide announcement on drop
@@ -145,7 +145,7 @@ local LIST: { RarityDef } = {
 		bonusMax = 2,
 		baseMul = 1.05,
 		rangeMul = 1.0,
-		sellMul = 1.12,
+		sellMul = 2.5,
 		thickness = 3, -- owner 2026-10-20: thicker, more visible frames
 		glow = false,
 		spin = false,
@@ -168,7 +168,7 @@ local LIST: { RarityDef } = {
 		bonusMax = 3,
 		baseMul = 1.12,
 		rangeMul = 1.0, -- FIX 2026-10-09: 3 bonuses always (was 2-3), so no extra range
-		sellMul = 1.25,
+		sellMul = 6,
 		thickness = 3.5, -- owner 2026-10-20: thicker, more visible frames
 		glow = true,
 		spin = false,
@@ -193,7 +193,7 @@ local LIST: { RarityDef } = {
 		-- S134g: stats about Heroic +5 % (was rangeMul 1.1 and a 4th, legendary line); the edge is one skill effect
 		rangeMul = 1.05,
 		legendaryEffects = 1,
-		sellMul = 1.45,
+		sellMul = 15,
 		thickness = 4, -- owner 2026-10-20: thicker, more visible frames
 		gradient = { "#FF9F1C", "#FFE08A" },
 		glow = true,
@@ -222,7 +222,7 @@ local LIST: { RarityDef } = {
 		rangeMul = 1.10,
 		legendaryEffects = 1,
 		mythicEffects = 1,
-		sellMul = 1.70,
+		sellMul = 40,
 		thickness = 4.5, -- owner 2026-10-20: thicker, more visible frames
 		gradient = { "#E5302A", "#FF8FB1" },
 		glow = true,

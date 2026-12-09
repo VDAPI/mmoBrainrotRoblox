@@ -329,6 +329,7 @@ local Definitions: { [string]: Definition } = {
 	GuildDisband = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } }, -- (guild name as confirmation)
 	GuildDeposit = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (gold)
 	GuildUpgrade = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (skillId)
+	GuildFeast = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (feastId) 2026-12-10
 	GuildSetMotd = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } },
 	GuildSetting = { kind = "function", dir = "c2s", rate = 1, args = { "string", "any" } }, -- (name, value), whitelisted
 	GuildChatSend = { kind = "event", dir = "c2s", rate = 1, args = { "string" } }, -- relay of a guild channel line

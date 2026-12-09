@@ -1193,7 +1193,7 @@ nazw obcych) i tabelą własnej drużyny.
 - Waluty: **Złoto** (grywalna, per postać), **Smocza Waluta / Dragon Shards** (premium, kontowa, za Robux, rzadkie wydarzenia i małe kwoty z gry: osiągnięcia, komplety zleceń S159).
 - **Poczta (S125):** przesyłka od systemu albo admina może mieć Smocze Odłamki (na konto) i tytuł czasowy (dla
   postaci); gracz nie wyśle odłamków (`Logic/Mail.add`). Odbiór jak zawsze przy skrzynce, tytuł po terminie nic nie daje.
-- **Wartość przedmiotu** (S31, `Logic/ItemValue`, stałe w `Data/ItemValue`): ekwipunek `round(6 × ilvl × sellMul² × slotMul × (1 + 0,1 × ulepszenie))`, `slotMul` broń 1,0 / pancerz i druga ręka 0,8 / biżuteria 0,7; pozostałe `def.price × ilość` (każdy przedmiot ma cenę > 0). Kupiec płaci wartość; zakup u NPC = wartość × `shop.buyMul` (domyślnie 4), chyba że wpis ma stałą cenę (mikstury, kamienie, narzędzia, plecaki, ruda — nie niższą niż wartość). Ta sama funkcja liczy cenę na serwerze i w UI. Zablokowane i `noSell`: „Nie można sprzedać”.
+- **Wartość przedmiotu** (S31, `Logic/ItemValue`, stałe w `Data/ItemValue`): ekwipunek `round(8 × ilvl × sellMul × slotMul × (1 + 0,1 × ulepszenie))`, `sellMul` rzadkości Zwykły 1 / Unikatowy 2,5 / Heroiczny 6 / Legendarny 15 / Mityczny 40 (2026-12-10, właściciel: „przedmioty nic nie są warte, rynek nic nie znaczy”; wcześniej 6 × sellMul² = 1 / 1,25 / 1,56 / 2,1 / 2,89), `slotMul` broń 1,0 / pancerz i druga ręka 0,8 / biżuteria 0,7; pozostałe `def.price × ilość` (każdy przedmiot ma cenę > 0). Kupiec płaci wartość; zakup u NPC = wartość × `shop.buyMul` (domyślnie 3: ceny Zwykłych u NPC i złoto kucia `craftMul` 2,25 bez zmian), chyba że wpis ma stałą cenę (mikstury, kamienie, narzędzia, plecaki, ruda — nie niższą niż wartość). Ta sama funkcja liczy cenę na serwerze i w UI. Zablokowane i `noSell`: „Nie można sprzedać”.
 - Odbiorniki złota: ulepszanie, mikstury, plecaki, alchemik, wytwarzanie, opłaty aukcji, zwoje resetu, gildie.
 - **Budżet 1→20** (S32, `docs/BALANS.md`, Wojownik, fabuła + połowa questów pobocznych; S91 po przestrojeniu zadań):
   ok. 5 tys. złota z zabić, 2,5 tys. ze sprzedaży dropu (≈ 48% złota z zabić), 14 tys. z questów (złoto zadań
@@ -1217,12 +1217,17 @@ nazw obcych) i tabelą własnej drużyny.
 - Założenie u Mistrza Gildii: 50 000 złota, poziom 20, nazwa (unikalna, filtrowana) + tag 2–4 znaki.
 - Rangi: Przywódca, Oficer, Członek (uprawnienia: zapraszanie, wyrzucanie, wydawanie skarbca, ulepszanie).
 - Skarbiec gildii (złoto z wpłat członków).
-- **Umiejętności gildii** (ulepszane ze skarbca, poziomy 1–5):
-  - Mądrość: +2% EXP / poziom
-  - Fortuna: +3% złota / poziom
-  - Łaska Uzdrowiciela: −4% ceny mikstur / poziom
-  - Rozbudowa: +5 miejsc w gildii / poziom (start 20, max 45)
-  - Szczęście: +1% szansy na drop / poziom
+- **Umiejętności gildii** (ulepszane ze skarbca, poziomy 1–10; 2026-12-10: było 1–5):
+  - Mądrość: +2% EXP / poziom (max +20%)
+  - Fortuna: +3% złota / poziom (max +30%)
+  - Łaska Uzdrowiciela: −4% ceny mikstur / poziom (limit statystyki 50%)
+  - Rozbudowa: +5 miejsc w gildii / poziom (start 20, max 45, tylko poziomy 1–5)
+  - Szczęście: +1% szansy na drop / poziom (max +10%)
+  - Koszt poziomów 6–10: 0,9 / 1,4 / 2 / 2,8 / 4 mln × mnożnik umiejętności (duży, długi zlew złota gildii).
+- **Uczty gildii** (2026-12-10, `Data/GuildSkills.feasts`): skarbiec płaci koszt + za członka, 2 h bonusu dla wszystkich
+  członków na każdym serwerze; jedna uczta danego rodzaju naraz, uprawnienie „ulepszanie”. Uczta Kupców +15% złota
+  (gildia 2, 25 000 + 2500/członka), Uczta Łowców +10% EXP (gildia 3, 30 000 + 3000), Uczta Szczęścia +5% dropu (gildia 5,
+  40 000 + 4000). Powtarzalny zlew złota.
 - Czat gildii (między serwerami), lista członków z online/offline i serwerem, tag nad głową.
 - Dane gildii w osobnym DataStore (`UpdateAsync`), zmiany rozsyłane przez MessagingService.
 - **Rozwój gildii (S159g)**, liczby w `Data/GuildProgress`, reguły w `Logic/Guild`, `Logic/GuildBank`, `Logic/GuildProgress`:
@@ -1230,7 +1235,7 @@ nazw obcych) i tabelą własnej drużyny.
     Elita 4, Elita II 10, boss lochu 25, boss świata 40, zadanie 10, zlecenie 4, wydarzenie świata 12, zbieranie / ryba /
     ulepszenie / mikstura 1, kucie 2; jedna postać daje najwyżej 400 EXP gildii na dzień UTC. Próg poziomu n → n+1:
     1500 × n^1,5 (zaokrąglone do 100). Serwer zbiera EXP członków i zapisuje rekord gildii co ~60–90 s.
-  - Poziom gildii otwiera poziomy umiejętności gildii (poziom umiejętności 1/2/3/4/5 od poziomu gildii 1/2/4/7/10;
+  - Poziom gildii otwiera poziomy umiejętności gildii (poziom umiejętności 1–10 od poziomu gildii 1/2/4/7/10/12/14/16/18/20;
     kupione wcześniej zostają), miejsca w skarbcu przedmiotów (10 + 2 na poziom) i godła / barwy sztandaru.
   - **Cele tygodnia**: trzy wspólne cele (walka, przygoda, rzemiosło) losowane z ziarna gildii i tygodnia, cele rosną z
     liczbą członków. Wykonany cel: +1200 EXP gildii i 3000 + 1500 × poziom gildii złota do skarbca; każdy członek z co
@@ -1548,6 +1553,7 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
 - **Gamepassy**: Auto-łup, Skarbiec (+60 depozytu), Szybki Powrót (−50% czasu odrodzenia), od S121 Kieszenie Kupca (+10 miejsc w każdym plecaku, także bez plecaka: 20 → 30; utrata przepustki zostawia przedmioty w nadmiarze, którego nie da się uzupełniać), Miejsce na postać 4 i 5, Garderoba+ (5 zapisanych zestawów wyglądu zamiast 1). Dawna przepustka VIP to „VIP na zawsze”, wyłączona (`enabled = false`) do decyzji właściciela.
 - **VIP od S121 to subskrypcja Roblox** (Experience Subscriptions, `docs/DESIGN-17.md` §2): 15 Smoczej Waluty raz na dzień UTC, tytuł VIP, złota gwiazdka w czacie i złote imię, +1 kolejka u alchemika, +5 ogłoszeń na aukcji i opłata od sprzedaży 2,5% zamiast 5% (zapisana w ogłoszeniu przy wystawieniu), darmowy powrót do miasta co 10 min (kanał Kamienia Powrotu bez kamienia), jedno darmowe natychmiastowe odrodzenie dziennie, kosmetyk miesiąca na zawsze. Bez EXP, złota, łupów i statystyk. Okno VIP z menu gry i z zakładki „Przepustki” sklepu.
 - Brak sprzedaży EXP, statystyk, przedmiotów z bonusami.
+- **Złoto za Smoczą Walutę** (2026-12-10, właściciel, czwarty wyjątek `paywall.spec`): sekcja „Złoto” w zakładce Przedmioty: Sakiewka 100 × poziom postaci (50, 2 dziennie), Mieszek 300 × poziom (100, 1 dziennie), Skrzynia 1000 × poziom (300, 1 na tydzień); złoto trafia do aktywnej postaci. Na 70. poziomie razem ok. 28 tys. dziennie i 70 tys. tygodniowo (ok. 0,8 i 2 poziomy dochodu).
 - **Arena (S128):** Żetonów Areny nie da się kupić, a kosmetyki areny (`obtain.arena`: sklep areny za Żetony albo nagroda sezonu) nie są na sprzedaż za Smoczą Walutę, nie trafiają do oferty tygodnia ani paczek; rating, Żetony i nagrody sezonu zależą tylko od meczów (`tests/paywall.spec.luau`).
 - Odrodzenie natychmiastowe także jako osobny Developer Product (bez kupowania waluty).
 - **Smoczy Sklep od S120** (`docs/DESIGN-17.md` §1): okno z pięcioma zakładkami (Waluta, Przepustki, Przedmioty w sekcjach Zwoje / Usługi / Plecaki, Kosmetyki, Wierzchowce tylko z włączonym produktem), saldo z „Doładuj” stale w nagłówku, podpowiedź i potwierdzenie przy każdym zakupie za Smoczą Walutę (także w garderobie), produkty Robux bez id na żywym serwerze jako nieaktywne „Wkrótce”. Limity dzienne i tygodniowe na wpis sklepu (`account.shopLimits`). Zasadę bez pay-to-win pilnuje `tests/paywall.spec.luau` (jawne listy tego, co wolno sprzedawać, z powodem przy każdym wpisie).

@@ -41,6 +41,9 @@ local function logLine(use: Fusion.Use, entry: any): string
 		local def = GuildSkills.get(entry.x or "")
 		args.skill = if def then Text.get(use, def.nameKey) else tostring(entry.x)
 		args.level = entry.a
+	elseif entry.k == "feast" then
+		local def = GuildSkills.feastById[entry.x or ""]
+		args.feast = if def then Text.get(use, def.nameKey) else tostring(entry.x)
 	elseif entry.k == "goal" then
 		local def = GuildProgressData.goalById[entry.x or ""]
 		args.goal = if def then Text.get(use, def.nameKey) else tostring(entry.x)

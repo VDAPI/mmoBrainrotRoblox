@@ -25,7 +25,7 @@ function ItemValue.equipment(def: ItemDef, ilvl: number, rarity: number, up: num
 	local mul = Rarities.get(rarity).sellMul
 	local slotMul = Data.slotMul[def.slot or ""] or Data.defaultSlotMul
 	local level = math.max(1, ilvl)
-	local value = Data.perLevel * level * mul * mul * slotMul * (1 + Data.upgradePerLevel * (up or 0))
+	local value = Data.perLevel * level * mul * slotMul * (1 + Data.upgradePerLevel * (up or 0))
 	return math.max(Data.minValue, round(value))
 end
 

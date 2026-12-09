@@ -15,7 +15,8 @@ local ShopPayload = {}
 export type Payload = { remote: string, args: { any }, n: number }
 
 -- The kinds PremiumShopService.buy serves through PremiumBuy.
-ShopPayload.PREMIUM_BUY_KINDS = table.freeze({ item = true, lure = true, autoPotion = true, autoGrind = true })
+ShopPayload.PREMIUM_BUY_KINDS =
+	table.freeze({ item = true, lure = true, autoPotion = true, autoGrind = true, gold = true })
 
 function ShopPayload.pack(remote: string, ...: any): Payload
 	local args = table.pack(...)

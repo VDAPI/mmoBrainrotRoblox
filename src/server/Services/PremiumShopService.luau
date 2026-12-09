@@ -201,6 +201,38 @@ local function buyAutoGrind(player: Player, key: string): (boolean, string?)
 	return true, nil
 end
 
+-- 2026-12-10: a gold pack: goldPerLevel x the active character's level, checked, paid and given in one step.
+local function buyGold(player: Player, key: string): (boolean, string?)
+	local data = account(player)
+	local entry = Products.getShop(key)
+	if not data or not entry or entry.kind ~= "gold" then
+		return false, "error.badRequest"
+	end
+	local char = PlayerStateService.GetCharacter(player)
+	if not char then
+		return false, "error.wrongPhase"
+	end
+	local now = os.time()
+	local ok, err = Premium.canBuy(entry, data, now)
+	if not ok then
+		return false, err
+	end
+	local gold = Premium.goldOf(entry, char.level)
+	if gold <= 0 then
+		return false, "error.badRequest"
+	end
+	PremiumFunnel.step(player, "shop", "prompt")
+	spend(player, entry.price, key, entry.cat)
+	countLimit(player, entry, data, now)
+	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(value: number?)
+		return (value or 0) + gold
+	end)
+	Analytics.gold(player, gold, balance, "premium_" .. key)
+	DataService.Save(player)
+	Net.Fire(player, "Toast", "premium.gold.added", { gold = gold }, "success")
+	return true, nil
+end
+
 -- PremiumBuy: one remote for every shop entry, split by the entry's kind.
 local function buy(player: Player, key: string): (boolean, string?)
 	local entry = Products.getShop(key)
@@ -210,6 +242,8 @@ local function buy(player: Player, key: string): (boolean, string?)
 		return buyAutoPotion(player, key)
 	elseif entry and entry.kind == "autoGrind" then
 		return buyAutoGrind(player, key)
+	elseif entry and entry.kind == "gold" then
+		return buyGold(player, key)
 	end
 	return buyItem(player, key)
 end
