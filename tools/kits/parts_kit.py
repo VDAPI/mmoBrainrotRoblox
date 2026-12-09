@@ -544,61 +544,6 @@ def tube_along(path, radius, ring=8):
     return m
 
 
-def hood_down(gid, rim, back, length, width, bulge, seed, body_role="cloth2", rim_role="cloth", span=78.0,
-              rim_r=0.05, folds=4):
-    """A hood thrown back: its rolled rim round the back of the neck from shoulder to shoulder (`rim` = (Roblox y at the
-    nape, y at the shoulders, its distance from the neck's axis)), and the hood itself hanging from it down the back
-    (`back` = the Roblox z it lies on, `length`, `width` = half its width at the top, `bulge` = how far the gathered
-    crown stands off the back), soft vertical folds in it and a rounded point. Pieces <gid>-hood, <gid>-rim."""
-    rnd = random.Random(seed)
-    y_nape, y_side, r_neck = rim
-    # the rim: Blender (x, y, z) = (right, forward, up), the back at -y
-    path = []
-    for i in range(25):
-        phi = math.radians(lerp(-span, span, i / 24))
-        lift = lerp(y_side, y_nape, math.cos(phi) ** 2)
-        path.append((r_neck * 1.08 * math.sin(phi), -r_neck * math.cos(phi) - 0.02, lift))
-    put(f"{gid}-rim", tube_along(path, lambda t: rim_r * (0.75 + 0.25 * math.sin(math.pi * t)), ring=10), rim_role)
-    # the hood: rows from the rim down to the point, each a half ring standing off the back
-    top_w = r_neck * 1.08 * math.sin(math.radians(span))
-    rows_v = [k / 22 for k in range(23)]
-    w_prof = [(0.0, top_w), (0.12, width * 1.02), (0.35, width * 0.95), (0.6, width * 0.74), (0.8, width * 0.48),
-              (0.93, width * 0.25), (1.0, 0.02)]
-    d_prof = [(0.0, bulge * 0.45), (0.15, bulge), (0.35, bulge * 1.05), (0.6, bulge * 0.85), (0.8, bulge * 0.6),
-              (0.93, bulge * 0.35), (1.0, 0.03)]
-
-    def prof(tab, v):
-        for (v0, a), (v1, b) in zip(tab, tab[1:]):
-            if v0 <= v <= v1:
-                return lerp(a, b, smooth((v - v0) / (v1 - v0)))
-        return tab[-1][1]
-
-    phase = [rnd.uniform(0, 2 * math.pi) for _ in range(3)]
-    n_u = 28
-    rings = []
-    for v in rows_v:
-        w, d = prof(w_prof, v), prof(d_prof, v)
-        # the top rows tuck under the rim (it sits on the nape), the rest falls down the back
-        z_top = lerp(y_nape - rim_r * 0.5, y_nape - length, v)
-        y_back = back if v > 0.08 else lerp(r_neck * 0.95, back, v / 0.08)
-        ring = []
-        for i in range(n_u):
-            a = 2 * math.pi * i / n_u
-            u = math.sin(a)  # -1..1 across
-            out = max(0.0, -math.cos(a))  # 1 on the outer face, 0 at the edges and against the back
-            fold = 1 + 0.18 * smooth(v / 0.2) * math.sin(folds * math.pi * u + phase[0]) * (1 - abs(u) ** 3)
-            depth = d * out * fold
-            ring.append((w * u, -(y_back + 0.012 + depth), z_top - 0.03 * (1 - abs(u)) * smooth(v / 0.3)))
-        rings.append(ring)
-    m = Mesh()
-    idx = [[m.add(p) for p in r] for r in rings]
-    for r0, r1 in zip(idx, idx[1:]):
-        for i in range(n_u):
-            j = (i + 1) % n_u
-            m.face(r0[i], r0[j], r1[j], r1[i])
-    put(f"{gid}-hood", m, body_role)
-
-
 # ---------------------------------------------------------------------------------------------------------------
 # robes that part like trousers in the walk (Studio review 2026-12-09): every robe kit models its skirt as tubes round
 # each leg (the kit scripts' flap(): a superellipse ring, n 3, about x +-0.5, half sizes growing to the hem, shifted out
@@ -770,6 +715,298 @@ def robe_mage():
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# the pilgrim's shoulder cape and thrown-back hood (Studio review 2026-12-09: the kit's mantle rose round the lower head
+# like a plate the head sat on, 4.5 studs wide and flat; its hood was one flat board on the back). Measured on
+# kit_cleric_pilgrim (Studio session, round 7): tunic x +-1.14, z +-0.66, top 1.37; the old mantle x +-2.26, y 0.78..1.64
+# (and FIT drop .09), up to 0.56 x 0.46 round the head at its top; hood y 0.36..1.61 at z 0.97..1.23; the satchel strap
+# rises to y 1.59 over the right shoulder (squashed under the new cape by ClassKits.FIT); shoulder pads y 1.01..1.37
+# (hidden: the cape covers them). Coordinates below are Roblox's kit frame (x right, y up, z back), `rb` turns them.
+
+
+def rb(x, y, z):
+    """Roblox kit frame (x right, y up, z back) -> Blender (x right, y forward, z up)."""
+    return (x, -z, y)
+
+
+def se(u, n):
+    return math.copysign(abs(u) ** (2 / n), u)
+
+
+class Cape:
+    """A cape round the neck: superellipse sections (n `n`) along a profile from the neck ring (s 0) over the shoulders
+    down to the hem (s 1): `top` from the neck ring (A half width, B half depth, Y height) to where the shoulders round
+    off, a quarter-ellipse `roll` down to the wall, the `wall` to the hem. `back_drop` lets the back hang lower, `dip`
+    lowers the neck ring in front, `fold` (amplitude, waves round) ripples the wall more towards the hem."""
+
+    def __init__(self, neck, shoulder, wall_top, hem, n=2.6, back_drop=0.08, dip=0.035, fold=(0.04, 11), seed=3):
+        self.n, self.back_drop, self.dip = n, back_drop, dip
+        rnd = random.Random(seed)
+        self.fold_amp, self.fold_k = fold
+        self.phase = (rnd.uniform(0, 2 * math.pi), rnd.uniform(0, 2 * math.pi))
+        pts = []  # (A, B, Y) along the profile, dense
+        for k in range(41):
+            pts.append(tuple(lerp(neck[i], shoulder[i], k / 40) for i in range(3)))
+        for k in range(1, 41):
+            ph = math.pi / 2 * k / 40
+            pts.append((lerp(shoulder[0], wall_top[0], math.sin(ph)), lerp(shoulder[1], wall_top[1], math.sin(ph)),
+                        lerp(wall_top[2], shoulder[2], math.cos(ph))))
+        for k in range(1, 41):
+            pts.append(tuple(lerp(wall_top[i], hem[i], k / 40) for i in range(3)))
+        # arc length in the (radius, height) plane, the radius taken as the mean of A and B
+        acc = [0.0]
+        for p, q in zip(pts, pts[1:]):
+            acc.append(acc[-1] + math.hypot((q[0] + q[1] - p[0] - p[1]) / 2, q[2] - p[2]))
+        self.prof = [(a / acc[-1], *p) for a, p in zip(acc, pts)]
+        self.s_wall = next(t for t, *_ in self.prof if _[2] <= wall_top[2] + 1e-9)
+        self.hem_y = hem[2]
+
+    def at(self, s):
+        """(A, B, Y) at profile parameter s; past 1 the wall goes on straight down."""
+        prof = self.prof
+        if s >= 1.0:
+            (s0, a0, b0, y0), (s1, a1, b1, y1) = prof[-2], prof[-1]
+            return a1, b1, y1 - (y0 - y1) / (s1 - s0) * (s - 1.0)
+        lo, hi = 0, len(prof) - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if prof[mid][0] <= s:
+                lo = mid
+            else:
+                hi = mid
+        (s0, *p0), (s1, *p1) = prof[lo], prof[hi]
+        t = (s - s0) / (s1 - s0) if s1 > s0 else 0.0
+        return tuple(lerp(p0[i], p1[i], t) for i in range(3))
+
+    def raw(self, s, th):
+        """The surface point (Roblox axes) at profile s and angle th (0 in front, pi/2 at +x)."""
+        a, b, y = self.at(s)
+        down = smooth(max(0.0, min(1.0, (s - self.s_wall) / max(1e-6, 1.0 - self.s_wall))))
+        wave = (0.65 * math.sin(self.fold_k * th + self.phase[0])
+                + 0.35 * math.sin((self.fold_k + 6) * th + self.phase[1]))
+        f = 1.0 + self.fold_amp * down * wave
+        x = a * f * se(math.sin(th), self.n)
+        z = -b * f * se(math.cos(th), self.n)
+        y -= self.back_drop * down * (1 - math.cos(th)) / 2  # the back hangs lower than the front
+        y += 0.03 * down ** 2 * wave  # the hem rises a little on every fold
+        y -= self.dip * max(0.0, math.cos(th)) ** 2 * (1 - smooth(min(1.0, s / 0.12)))  # the neck ring dips in front
+        return (x, y, z)
+
+    def normal(self, s, th):
+        e = 1e-4
+        p0, p1 = self.raw(s, th - e), self.raw(s, th + e)
+        q0, q1 = self.raw(max(0.0, s - e), th), self.raw(s + e, th)
+        dt = sub(p1, p0)
+        ds = sub(q1, q0)
+        # Roblox axes: the angle runs clockwise round the down direction, the profile runs down/out: dt x ds is out
+        return norm((dt[1] * ds[2] - dt[2] * ds[1], dt[2] * ds[0] - dt[0] * ds[2], dt[0] * ds[1] - dt[1] * ds[0]))
+
+    def point(self, s, th, off=0.0):
+        p = self.raw(s, th)
+        return add(p, self.normal(s, th), off) if off else p
+
+    def s_at_height(self, y):
+        """The profile parameter on the wall where the (front, unfolded) height is y."""
+        lo, hi = self.s_wall, 1.3
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            if self.at(mid)[2] > y:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    def theta_at_x(self, s, x, back=True):
+        """The angle on the back (or front) half where the unfolded section reaches x."""
+        a = self.at(s)[0]
+        u = max(-1.0, min(1.0, x / a))
+        sn = math.copysign(abs(u) ** (self.n / 2), u)
+        th = math.asin(max(-1.0, min(1.0, sn)))
+        return math.pi - th if back else th
+
+
+def rings_mesh(rings, closed_ring=True):
+    """Quads between rows of points (Blender axes; rows in order, the same count each); `closed_ring` joins each row's
+    last point to its first. Which side looks out follows hg's rule: check it with hg.outward / the audit."""
+    m = Mesh()
+    idx = [[m.add(p) for p in row] for row in rings]
+    n = len(rings[0])
+    for r0, r1 in zip(idx, idx[1:]):
+        for i in range(n if closed_ring else n - 1):
+            j = (i + 1) % n
+            m.face(r0[i], r0[j], r1[j], r1[i])
+    return m
+
+
+def shell(top, bot):
+    """A closed slab between two grids of the same shape (rows x columns, Blender axes), turned to look out."""
+    m = Mesh()
+    t = [[m.add(p) for p in row] for row in top]
+    b = [[m.add(p) for p in row] for row in bot]
+    rows, cols = len(top), len(top[0])
+    for i in range(rows - 1):
+        for k in range(cols - 1):
+            m.face(t[i][k], t[i][k + 1], t[i + 1][k + 1], t[i + 1][k])
+            m.face(b[i][k], b[i + 1][k], b[i + 1][k + 1], b[i][k + 1])
+    for i in range(rows - 1):
+        m.face(t[i][0], t[i + 1][0], b[i + 1][0], b[i][0])
+        m.face(t[i][-1], b[i][-1], b[i + 1][-1], t[i + 1][-1])
+    for k in range(cols - 1):
+        m.face(t[0][k], b[0][k], b[0][k + 1], t[0][k + 1])
+        m.face(t[-1][k], t[-1][k + 1], b[-1][k + 1], b[-1][k])
+    return hg.outward(m)
+
+
+def dome(c, nrm, r, h, seg=14, rows=4):
+    """A low dome (a stud, a button, a clasp's boss) of radius r and height h on the point c (Roblox axes), facing nrm,
+    with a flat back."""
+    nrm = norm(nrm)
+    helper = (0.0, 1.0, 0.0) if abs(nrm[1]) < 0.9 else (1.0, 0.0, 0.0)
+    u = norm((helper[1] * nrm[2] - helper[2] * nrm[1], helper[2] * nrm[0] - helper[0] * nrm[2],
+              helper[0] * nrm[1] - helper[1] * nrm[0]))
+    v = (nrm[1] * u[2] - nrm[2] * u[1], nrm[2] * u[0] - nrm[0] * u[2], nrm[0] * u[1] - nrm[1] * u[0])
+    m = Mesh()
+    ring_ids = []
+    for j in range(rows):
+        ph = (math.pi / 2) * j / rows
+        rr, hh = r * math.cos(ph), h * math.sin(ph)
+        ring_ids.append([m.add(rb(*add(add(add(c, u, rr * math.cos(2 * math.pi * i / seg)), v,
+                                           rr * math.sin(2 * math.pi * i / seg)), nrm, hh))) for i in range(seg)])
+    apex = m.add(rb(*add(c, nrm, h)))
+    base = m.add(rb(*c))
+    for r0, r1 in zip(ring_ids, ring_ids[1:]):
+        for i in range(seg):
+            j = (i + 1) % seg
+            m.face(r0[i], r0[j], r1[j], r1[i])
+    for i in range(seg):
+        j = (i + 1) % seg
+        m.face(ring_ids[-1][i], ring_ids[-1][j], apex)
+        m.face(ring_ids[0][j], ring_ids[0][i], base)
+    return hg.outward(m)
+
+
+# a bell to the elbows; flat over the shoulders out to the arms' outer faces (x 2), so that its rounded edge (n 3.5)
+# clears the arms' top corners (x 2, z +-0.5, y 1.245); the back's hem just over the bedroll (y 0.23)
+PILGRIM_CAPE = dict(neck=(0.66, 0.60, 1.44), shoulder=(2.0, 0.72, 1.38), wall_top=(2.24, 0.9, 0.98),
+                    hem=(2.38, 1.02, 0.35), n=3.5, back_drop=0.05, fold=(0.06, 9))
+
+
+def mantle_pilgrim(gid="mantle_pilgrim", n_th=88):
+    """The pilgrim's cape (cloth3, as the kit's mantle) with its lining, hem band and gold studs, a front placket with
+    buttons and a clasp at the throat, and the hood thrown back over it: a rolled rim round the back of the neck and the
+    hood lying on the cape's back with a few soft folds, its point just past the hem."""
+    cape = Cape(**PILGRIM_CAPE)
+    ths = [2 * math.pi * i / n_th for i in range(n_th)]
+    s_band = cape.s_at_height(cape.hem_y + 0.075)
+    # the cape: denser over the shoulders' roll, where it bends
+    s_out = [0.0, 0.03, 0.07, 0.12, 0.17, 0.22, 0.27, 0.31, 0.35, 0.39, 0.43, 0.47, 0.51, 0.55, 0.59]
+    s_out = [s for s in s_out if s < cape.s_wall - 0.01] + [cape.s_wall + (s_band - cape.s_wall) * k / 9
+                                                             for k in range(10)] + [1.0]
+    put(f"{gid}-cape", rings_mesh([[rb(*cape.point(s, th)) for th in ths] for s in s_out]), "cloth3")
+    # the lining: the same shape 0.035 in, looking at the body (rows from the hem up)
+    s_in = [0.0, 0.08, 0.18, 0.3, 0.42, 0.52, cape.s_wall, (cape.s_wall + 1) / 2, 1.0]
+    put(f"{gid}-lining", rings_mesh([[rb(*cape.point(s, th, -0.035)) for th in ths] for s in reversed(s_in)]),
+        "lining")
+    # the hem band: 0.075 up the outside, under the edge, up the inside
+    band_s = [s_band + (1.0 - s_band) * k / 3 for k in range(4)]
+    outer = [[rb(*cape.point(s, th, 0.012)) for th in ths] for s in band_s] + \
+            [[rb(*add(cape.point(1.0, th, 0.012), (0.0, -0.022, 0.0))) for th in ths]]
+    inner = [[rb(*add(cape.point(1.0, th, -0.047), (0.0, -0.022, 0.0))) for th in ths]] + \
+            [[rb(*cape.point(s, th, -0.047)) for th in ths] for s in reversed(band_s)]
+    rings = [[rb(*cape.point(s, th)) for th in ths] for s in band_s]
+    del rings
+    put(f"{gid}-trim", tube(outer, inner=inner), "cloth")
+    # gold: studs round the band (not on the placket), buttons down the placket, the clasp at the throat
+    gold = Mesh()
+    s_mid = (s_band + 1.0) / 2
+    for k in range(20):
+        th = 2 * math.pi * (k + 0.5) / 20
+        gold.extend(dome(cape.point(s_mid, th, 0.03), cape.normal(s_mid, th), 0.034, 0.022, seg=10, rows=3))
+    for y in (0.98, 0.8, 0.62, 0.44):
+        s = cape.s_at_height(y)
+        gold.extend(dome(cape.point(s, 0.0, 0.032), cape.normal(s, 0.0), 0.04, 0.028, seg=12, rows=3))
+    s_cl = 0.1
+    chain = []
+    for side in (-1, 1):
+        th = side * 0.2
+        gold.extend(dome(cape.point(s_cl, th, 0.012), cape.normal(s_cl, th), 0.075, 0.03, seg=16, rows=4))
+    for k in range(9):
+        t = k / 8
+        th = lerp(-0.2, 0.2, t)
+        p = cape.point(s_cl, th, 0.035)
+        chain.append(rb(*add(p, (0.0, -0.05 * math.sin(math.pi * t), 0.0))))
+    gold.extend(tube_along(chain, 0.012, ring=6))
+    put(f"{gid}-gold", gold, "gold")
+    # the placket: a strip down the front from the clasp to the band
+    rows = [cape.s_at_height(y) for y in (1.0, 0.85, 0.7, 0.55, 0.42)] + [s_band]
+    rows = [0.1, 0.16, 0.22] + [s for s in rows if s > 0.22]
+    cols = [-0.07, -0.035, 0.0, 0.035, 0.07]
+
+    def grid(off):
+        return [[rb(*cape.point(s, cape.theta_at_x(s, x, back=False), off)) for x in cols] for s in rows]
+
+    put(f"{gid}-placket", shell(grid(0.018), grid(0.004)), "cloth")
+    hood_back(gid, cape)
+
+
+def hood_back(gid, cape, n_u=30):
+    """The hood thrown back: its rolled rim round the back of the neck from side to side, on the cape's top, and the
+    hood lying down the cape's back (over its shoulders' roll and wall) to a rounded point just past the hem."""
+    rnd = random.Random(11)
+    # the rim: just outside the neck ring, on the cape, from one side round the back to the other
+    a0, b0, y0 = cape.at(0.0)
+    path = []
+    for i in range(29):
+        ph = math.radians(lerp(-84.0, 84.0, i / 28))  # 0 = straight back
+        th = math.pi + ph
+        x, z = (a0 + 0.07) * se(math.sin(th), cape.n), -(b0 + 0.07) * se(math.cos(th), cape.n)
+        path.append(rb(x, y0 + 0.05 + 0.015 * math.cos(ph) ** 2, z))
+    put(f"{gid}-rim", tube_along(path, lambda t: 0.06 + 0.025 * math.sin(math.pi * t) ** 0.7, ring=10), "cloth")
+    # the hood: rows from under the rim down the back; each a lens across it, flat on the cape, bulging out
+    # rows evenly spaced along the back itself (the profile's s runs fast there: the back's share of the top is short)
+    s0, s1 = 0.02, cape.s_at_height(0.5)
+    dense = [lerp(s0, s1, k / 400) for k in range(401)]
+    acc = [0.0]
+    for a, b in zip(dense, dense[1:]):
+        acc.append(acc[-1] + math.dist(cape.raw(a, math.pi), cape.raw(b, math.pi)))
+
+    def s_along(v):
+        goal = v * acc[-1]
+        k = next((i for i, d in enumerate(acc) if d >= goal), len(acc) - 1)
+        if k == 0:
+            return dense[0]
+        t = (goal - acc[k - 1]) / max(1e-9, acc[k] - acc[k - 1])
+        return lerp(dense[k - 1], dense[k], t)
+
+    w_prof = [(0.0, 0.6), (0.2, 0.76), (0.48, 0.7), (0.72, 0.48), (0.89, 0.24), (1.0, 0.03)]
+    d_prof = [(0.0, 0.06), (0.12, 0.16), (0.3, 0.22), (0.5, 0.19), (0.72, 0.12), (0.9, 0.06), (1.0, 0.02)]
+
+    def prof(tab, v):
+        for (v0, a), (v1, b) in zip(tab, tab[1:]):
+            if v0 <= v <= v1:
+                return lerp(a, b, smooth((v - v0) / (v1 - v0)))
+        return tab[-1][1]
+
+    folds = [(rnd.uniform(-0.75, 0.75), rnd.uniform(0.12, 0.2), rnd.uniform(0.35, 0.8)) for _ in range(4)]
+    rows = []
+    for k in range(25):
+        v = k / 24
+        s = s_along(v)
+        w, d = prof(w_prof, v), prof(d_prof, v)
+        outer, inner = [], []
+        for i in range(n_u):
+            u = lerp(1.0, -1.0, i / (n_u - 1))  # the outside from +x to -x
+            th = cape.theta_at_x(s, w * u)
+            fold = 1.0 + sum(a * math.exp(-((u - c) / wid) ** 2) for c, wid, a in folds) * 0.35 * smooth(v / 0.25)
+            bulge = d * (1 - u * u) ** 0.55 * fold
+            outer.append(cape.point(s, th, 0.016 + bulge))
+        for i in range(1, n_u - 1):
+            u = lerp(-1.0, 1.0, i / (n_u - 1))  # back along the cape from -x to +x
+            inner.append(cape.point(s, cape.theta_at_x(s, w * u), 0.01))
+        rows.append([rb(*p) for p in outer + inner])
+    put(f"{gid}-hood", rings_mesh(rows), "cloth2")
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # the kit
 
 
@@ -784,6 +1021,8 @@ GROUPS = {
     "robe_cleric": robe_cleric,
     "robe_plain": robe_plain,
     "robe_mage": robe_mage,
+    # the pilgrim's shoulder cape with the hood thrown back over it (instead of the mantle and the hood board)
+    "mantle_pilgrim": mantle_pilgrim,
 }
 
 

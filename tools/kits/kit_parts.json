@@ -171,6 +171,34 @@
   "attach": "UpperTorso",
   "role": "wood"
  },
+ "mantle_pilgrim-cape": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "mantle_pilgrim-gold": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "mantle_pilgrim-hood": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "mantle_pilgrim-lining": {
+  "attach": "UpperTorso",
+  "role": "lining"
+ },
+ "mantle_pilgrim-placket": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "mantle_pilgrim-rim": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "mantle_pilgrim-trim": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
  "robe_cleric-cap_L": {
   "attach": "LeftLowerLeg",
   "role": "lining"

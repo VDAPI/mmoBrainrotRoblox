@@ -809,7 +809,7 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "♨", {
 	wear("cape", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 -- Cleric
-classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "✝", {
+classOutfit("outfit_cleric_pilgrim", "Cleric", 400, "☼", {
 	main = "#8A8680",
 	second = "#6B4A2B",
 	trim = "#A8916A",
@@ -834,7 +834,7 @@ classOutfit("outfit_cleric_dawn", "Cleric", 700, "☀", {
 	wear("sash", "trim"),
 	wear("shoulder_mantle", "trim"),
 })
-classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "✝", {
+classOutfit("outfit_cleric_inquisitor", "Cleric", 900, "⚖", {
 	main = "#1E1C20",
 	second = "#A8AEB6",
 	trim = "#8E1A22",

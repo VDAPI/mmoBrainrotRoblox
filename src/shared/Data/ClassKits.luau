@@ -137,6 +137,8 @@ ClassKits.SWAY = table.freeze({
 	cp_cord2 = CORD,
 	cp_hood = PHOOD,
 	cp_hood_det = PHOOD,
+	-- the parts kit's pilgrim hood (tools/kits/parts_kit.py), lying on the cape from the nape
+	["mantle_pilgrim-hood"] = sway({ 0, 1.42, 0.7 }, "back", 0.3),
 	c_hood_back_det_gold = HOOD,
 	c_hood_back_det_gem = HOOD,
 	h_skirt_f = sway({ 0, -0.3, -0.67 }, "front", 0.5),
@@ -319,6 +321,10 @@ ClassKits.FIT = table.freeze({
 	cp_mantle_studs = { drop = 0.09 },
 	cp_mantle_trim = { drop = 0.09 },
 	cp_mclasp = { drop = 0.09 },
+	-- the pilgrim's satchel strap rose to 1.59 over the right shoulder; under the parts kit's cape (its top 1.38..1.44)
+	-- it keeps 0.885 of its height, the satchel end at the hip where it was
+	cp_strap = { squash = 0.885 },
+	cp_strapbuckle = { squash = 0.885 },
 	-- the noble's collar (1.62)
 	nn_collar = { drop = 0.12 },
 	nn_collartrim = { drop = 0.12 },
@@ -358,7 +364,30 @@ ClassKits.PATCH = table.freeze({
 	-- lining in the tubes' open ends (under the hem, at the knee), seen when a stride lifts them
 	kit_cleric = { add = { "robe_cleric" }, hide = {} },
 	kit_cleric_oracle = { add = { "robe_cleric" }, hide = {} },
-	kit_cleric_pilgrim = { add = { "robe_cleric" }, hide = {} },
+	-- the pilgrim's mantle rose round the lower head like a plate the head sat on, and its hood was a flat board: a
+	-- shoulder cape to the elbows (lining, hem band with studs, a buttoned placket, a clasp at the throat) with the
+	-- hood thrown back over it (a rolled rim round the neck, the hood lying down the back); the shoulder pads and the
+	-- pendant it covers are left out
+	kit_cleric_pilgrim = {
+		add = { "robe_cleric", "mantle_pilgrim" },
+		hide = {
+			"cp_mantle",
+			"cp_mantle_trim",
+			"cp_mantle_studs",
+			"cp_mclasp",
+			"cp_hood",
+			"cp_hood_det",
+			"cp_shoulder_L",
+			"cp_shoulder_R",
+			"cp_shclasp_gem_L",
+			"cp_shclasp_gem_R",
+			"cp_shclasp_gold_L",
+			"cp_shclasp_gold_R",
+			"cp_pendant",
+			"cp_pendant_g",
+			"cp_pendant_w",
+		},
+	},
 	kit_cleric_templar = { add = { "robe_cleric" }, hide = {} },
 	kit_cleric_warden = { add = { "robe_cleric" }, hide = {} },
 	npc_dress = { add = { "robe_plain" }, hide = {} },
