@@ -15,7 +15,7 @@ export type Variant = {
 local MonsterAssetVariants: { [string]: Variant } = {
 	iceWolf = { from = "wolf", tint = "#C4DCF6" }, -- pale icy blue over the grey wolf
 	snowLeopard = { from = "lynx", tint = "#D2D6DE" }, -- cool white-grey over the tawny lynx, the dark spots stay
-	blackBear = { from = "brownBear", tint = "#463C36" }, -- near-black brown over the brown bear
+	blackBear = { from = "brownBear", tint = "#34343C" }, -- cool near-black over the brown bear (cancels the brown)
 }
 
 return MonsterAssetVariants

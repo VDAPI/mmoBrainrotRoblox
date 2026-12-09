@@ -296,7 +296,7 @@ end
 -- A real (imported) model drawn in `color` (W26: a monster variant over its base's model, Data/MonsterAssetVariants;
 -- 2026-11-01: a mount skin over a real mount, Logic/Mounts.coatTint). Tripo textures are multiplied by it
 -- (SurfaceAppearance.Color, the way hair colours tint, AvatarBuild); a textured MeshPart without a SurfaceAppearance
--- gets one over its texture when the engine allows it (else it keeps its texture as it is); untextured parts take the
+-- gets one over its texture when the engine allows it (else it drops the texture and takes `color` flat); untextured parts take the
 -- product as their Color. The HumanoidRootPart is left alone.
 function LookBuild.recolor(model: Model, color: Color3)
 	for _, item in model:GetDescendants() do
@@ -317,7 +317,12 @@ function LookBuild.recolor(model: Model, color: Color3)
 				if ok and (surface :: any).ColorMap == item.TextureID then
 					surface.Parent = item
 				else
+					-- 2026-12-09 (black bear showed brown): a game script may not write ColorMap (Plugin capability), so
+					-- a texture that cannot be tinted is dropped and the part takes the colour flat; the real fix is a
+					-- SurfaceAppearance put on the base model in Studio (Assets.Monsters brownBear/wolf/lynx, Mounts)
 					surface:Destroy()
+					item.TextureID = ""
+					item.Color = color
 				end
 			end
 		elseif item:IsA("BasePart") and item.Name ~= "HumanoidRootPart" then
