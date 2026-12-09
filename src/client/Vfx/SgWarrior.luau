@@ -561,7 +561,8 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	-- (Studio review 2026-12-09, round 3: "the disc is weak and whitish, not steel": a darker blue steel with a body of
 	-- colour (lower light emission), a bright edge at the sweep's head, sparks thrown off the blade's tip)
 	local edge = STEEL_DEEP:Lerp(ctx.color, 0.15)
-	SgKit.ribbon(SgKit.helix(centre, reach, reach, -0.6, -0.6, -1, front), WHIRL_TURN, edge, {
+	local ring = SgKit.helix(centre, reach, reach, -0.6, -0.6, -1, front)
+	SgKit.ribbon(ring, WHIRL_TURN, edge, {
 		width = 2.2,
 		life = 0.3,
 		key = "trailStreak",
@@ -584,6 +585,30 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 		},
 	})
 	if not ctx.simple then
+		-- a soft glow of steel riding the blade's head round the ring (the beams' body has crisp edges)
+		local u = 0
+		SgKit.over(WHIRL_TURN, function(t: number): boolean?
+			u = t
+			return true
+		end)
+		stream(
+			ctx,
+			function(): CFrame?
+				local p = ring(u)
+				return if p then CFrame.new(p) else nil
+			end,
+			"glow",
+			edge:Lerp(STEEL, 0.3),
+			60,
+			WHIRL_TURN,
+			{
+				speed = { 0, 0.5 },
+				life = { 0.16, 0.24 },
+				size = { 1.6, 0.6 },
+				alpha = { 0.55, 1 },
+				emission = 0.6,
+			}
+		)
 		SgKit.ribbon(
 			SgKit.helix(centre, reach * 1.08, reach * 1.08, 0.25, 0.25, -1, front + math.pi),
 			WHIRL_TURN,

@@ -585,14 +585,15 @@ local function beamRibbon(path: (u: number) -> Vector3?, seconds: number, color:
 	if not lite then
 		table.insert(layers, { width = width, alpha = RIBBON_BODY_ALPHA, white = (o.white or 0.45) * 0.5, taper = 0.4 })
 	end
-	for _, layer in layers do
+	for k, layer in layers do
 		for i = 0, n - 1 do
 			local piece: BeamOpts = {
 				width = layer.width,
 				seconds = each + life,
 				alpha = layer.alpha,
 				core = true,
-				emission = o.emission,
+				-- the core is the bright edge even where the body keeps a body of colour (a lower emission)
+				emission = if k == 1 then math.max(o.emission or 1, 0.8) else o.emission,
 				path = { fn = path, u0 = i / n, u1 = (i + 1) / n, grow = each },
 				trail = life,
 				to = o.to,
