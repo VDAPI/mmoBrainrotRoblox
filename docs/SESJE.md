@@ -16235,7 +16235,8 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `SgKit.amount` bez podwójnego cięcia. Plik: `Vfx/SgKit`.
 - Jakość grafiki za urządzeniem: `Logic/AutoQuality.pick(touchOnly, shortSide, current, byDevice)`,
   `settings.qualityByDevice` (`AccountSchema`), `SettingsService` (`qualityAuto` przyjmuje `high`, nie ustawia
-  `qualityPicked`), `SettingsController.autoQuality`; `tests/autoquality.spec`.
+  `qualityPicked`), `SettingsController.autoQuality`; `tests/autoquality.spec`. Migracja 14 (`AccountSchema`): niski /
+  średni poziom z `qualityPicked` wraca do automatu; przypięte listy migracji w testach o 14 dłuższe.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

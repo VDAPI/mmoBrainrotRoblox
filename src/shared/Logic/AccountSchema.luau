@@ -29,7 +29,7 @@ type CharacterData = Types.CharacterData
 
 local AccountSchema = {}
 
-AccountSchema.CURRENT = 13
+AccountSchema.CURRENT = 14
 
 function AccountSchema.accountTemplate(): AccountData
 	return {
@@ -641,6 +641,21 @@ MIGRATIONS[13] = function(data, _newId)
 	end
 	if type(data.deposit) == "table" then
 		Binding.migrateAll(data.deposit.items)
+	end
+end
+
+-- 2026-12-09 (Logic/AutoQuality): until now the device pick also set qualityPicked, so one session on a phone (or in
+-- Studio's phone emulator) left the account below the default for good, on the PC too (no skill ribbons, a third of the
+-- particles). A saved level below the default goes back to the device pick: a keyboard device returns to the default,
+-- a phone or a tablet picks its own level again, and the player can still choose any level in the menu.
+MIGRATIONS[14] = function(data, _newId)
+	local settings = data.settings
+	if type(settings) ~= "table" or settings.qualityPicked ~= true then
+		return
+	end
+	if settings.quality == "low" or settings.quality == "medium" then
+		settings.qualityPicked = false
+		settings.qualityByDevice = true
 	end
 end
 

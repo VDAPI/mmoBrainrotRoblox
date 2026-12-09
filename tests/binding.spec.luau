@@ -297,7 +297,7 @@ T.describe("Binding: migration of old saves (schema 13)", function()
 		}
 		data.deposit.items = { ["1"] = oldItem("potion_energy_2", true), ["2"] = oldItem("scroll_hunt", true) }
 		local applied = AccountSchema.migrate(data)
-		T.expect(applied[#applied]).toBe(13)
+		T.expect(table.find(applied, 13) ~= nil).toBe(true) -- 13 = binding (14 = graphics level by device)
 		local inv = data.characters["1"].inventory
 		local bound = {}
 		for i = 1, 10 do

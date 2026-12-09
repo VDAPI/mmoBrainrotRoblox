@@ -6350,7 +6350,9 @@
   niską, tablet średnią, a komputer wraca do domyślnej wysokiej, gdy poziom ustawił automat
   (`settings.qualityByDevice`); wybór w menu kończy automat na zawsze. Wcześniej jedna sesja na telefonie albo
   w emulatorze telefonu w Studio zostawiała konto na niskiej także na PC (bez smug umiejętności, 1/3 cząsteczek).
-  Stare konta z automatem sprzed zmiany mają `qualityPicked = true`: zostają, aż gracz sam wybierze poziom.
+  Migracja 14: zapisany poziom niski albo średni z `qualityPicked = true` wraca do automatu (`qualityPicked = false`,
+  `qualityByDevice = true`), bo przed zmianą nie dało się odróżnić automatu od wyboru; kto wybrał niższy poziom sam,
+  wybiera go raz jeszcze.
 - Okna jak drewniana tablica (2026-12-09, plan właściciela z docx „Poprawki UI”): ramka z desek z ćwiekami, tytuł na ciemnej tabliczce z jasną kamienną krawędzią, czerwony ✕ z jasną krawędzią, treść na ciemnobrązowej desce z białym tekstem; zakładki u góry i w lewej kolumnie, paski sekcji i zwykłe przyciski kamienne, główne zielone z jasną krawędzią, groźne ciemnoczerwone. Kolory tylko w `Data/UiPalette` (rola `paper` to teraz ciemna deska, `wood`, `stone`; pergamin `parchment` został dla wiki), rysunek w `UI/Wood`.
 - Rzadkości na desce (2026-12-09): nazwy i ramki przedmiotów z kolorów nocnych (`nightHex`) rozjaśnionych do kontrastu 4,5 (tekst) i 3 (ramka) na każdym tle deski (`ItemText.rarityName` / `rarityFrame`); kolory pergaminowe zostają dla wiki.
 - Osiągnięcia wstrzymane (2026-12-09, właściciel: „do przebudowy jest mechanizm achievementów, na razie zakładamy że nic się nie dostaje”): `Config.Achievements.paused = true`. Liczniki i bestiariusz liczą dalej, ale nic się nie przyznaje (bez nagród, powiadomień, punktów przepustki, premii rodziny z bestiariusza i śledzenia w HUD). `false` przywraca S151 (wejście do świata przyznaje zaległe).
