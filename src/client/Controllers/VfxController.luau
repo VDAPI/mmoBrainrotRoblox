@@ -1909,7 +1909,8 @@ local function previewHops(from: Vector3, forward: Vector3, color: Color3, hops:
 	local at = from
 	for i = 1, hops do
 		local side = if i % 2 == 1 then 1 else -1
-		local nextAt = at + ahead * 3.5 + right * side * 2.5
+		-- (round 4: three hops of 3.5 studs ran out under the skills window's bottom edge)
+		local nextAt = at + ahead * 2.6 + right * side * 2
 		local a, b = at, nextAt
 		Clock.after(i * CHAIN_STEP * 2, function()
 			SgKit.bolt(a, b, color, { width = 1.3, seconds = 0.24, halo = 2.2, simple = simple })

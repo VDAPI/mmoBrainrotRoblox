@@ -64,11 +64,12 @@ function Preview.new(
 ): (Instance, () -> ())
 	local world = scope:New("WorldModel")({}) :: WorldModel
 	-- (Studio review 2026-12-09, round 4: from the old spot, chest high and 11 studs out, a landing a few studs in
-	-- front of the copy fell under the bottom edge and rings on the ground were seen edge-on) Higher and further out,
-	-- looking down past the copy at the ground in front of it: the copy and a landing up to 8 studs out both fit.
+	-- front of the copy fell under the bottom edge and rings on the ground were seen edge-on, a thin line at head
+	-- height) Higher, looking down about 35 degrees like the game's camera, past the copy at the ground in front of
+	-- it: the copy, a landing 6 studs out and a ring of 8 studs round the copy all fit.
 	local camera = scope:New("Camera")({
-		FieldOfView = 40,
-		CFrame = CFrame.lookAt(Vector3.new(9, 8, -14), Vector3.new(0, 2, -2)),
+		FieldOfView = 42,
+		CFrame = CFrame.lookAt(Vector3.new(8, 11, -13), Vector3.new(0, 1.5, -2.5)),
 	}) :: Camera
 	local copy: Model? = nil
 	local function play()

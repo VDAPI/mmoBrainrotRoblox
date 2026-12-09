@@ -16198,7 +16198,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Czwarta runda w Studio: pioruny (`SgKit.bolt`: jasne pasma `trailSoft` z `BeamOpts.wrapLength`, poświata `glow`,
   `CORE_MIN`), smugi `trailStreak` z ciałem `trailSoft` (`trailOn` zwraca listę smug), nowy miecz Wyroku (`sword`,
   `SWORD_UP`) i Młot Światła (`HAMMER_UP`, iskry z głowicy), `rayFrom` w `VfxController` (wiązka, `launch` kawałków,
-  podgląd wiązki), podgląd w oknie: kamera `SkillsWindow/Preview`, `PREVIEW_REACH` 6, lądowanie na ziemi,
-  `ViewportFx` rozjaśnia świecące sprite’y (`GLOW_LIFT`) i pokazuje głowę tekstury przy `wrapLength`. Pliki:
-  `Vfx/SgKit`, `Vfx/ViewportFx`, `Vfx/SgCleric`, `Controllers/VfxController`, `UI/Screens/SkillsWindow/Preview`,
-  `Data/SgVfxCleric`.
+  podgląd wiązki), podgląd w oknie: kamera `SkillsWindow/Preview` (z góry ok. 35°), `PREVIEW_REACH` 6, lądowanie na
+  ziemi, krótsze `previewHops`, `ViewportFx` rozjaśnia świecące sprite’y (`GLOW_LIFT`) i pokazuje głowę tekstury przy
+  `wrapLength`; dysk Wiru Ostrzy w ciemnej stali, wir kurzu pod stopami. Pliki: `Vfx/SgKit`, `Vfx/ViewportFx`,
+  `Vfx/SgCleric`, `Vfx/SgWarrior`, `Controllers/VfxController`, `UI/Screens/SkillsWindow/Preview`, `Data/SgVfxCleric`.

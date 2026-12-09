@@ -28,7 +28,8 @@ local pieces: { [string]: Piece } = {}
 -- Palette ------------------------------------------------------------------------------------------------------------
 
 local STEEL = Color3.fromHex("#DCE6F2")
-local STEEL_DEEP = Color3.fromHex("#6F849C") -- blue steel with a body (Blade Whirl's sweeps and disc)
+local STEEL_DEEP = Color3.fromHex("#6F849C") -- blue steel with a body (Blade Whirl's sweeps)
+local STEEL_DARK = Color3.fromHex("#46566A") -- dark blue steel (Blade Whirl's disc: a ground image is drawn brighter)
 local HOT = Color3.fromHex("#FFE6A8") -- white-hot metal
 local SPARK = Color3.fromHex("#FFC35C")
 local EMBER = Color3.fromHex("#FF6A24")
@@ -581,7 +582,8 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 	end
 	local level = blades()
 	if level then
-		SgKit.disc(level, "swirl", reach, edge, {
+		-- (round 4: "big soft white / pale blue discs, not steel": the image is drawn 1.6x bright, so a darker steel)
+		SgKit.disc(level, "swirl", reach, STEEL_DARK:Lerp(ctx.color, 0.1), {
 			seconds = 0.42,
 			from = 0.75,
 			grow = 0.3,
@@ -614,7 +616,14 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 			)
 		end
 	end
-	SgKit.disc(at, "swirl", math.max(3, r * 0.85), STEEL, { seconds = 0.55, spin = 9, from = 0.6, alpha = 0.3 })
+	-- the whirl's wind sweeping the dust round under the feet (was a near-white swirl)
+	SgKit.disc(
+		at,
+		"swirl",
+		math.max(3, r * 0.85),
+		DUST:Lerp(STEEL_DEEP, 0.35),
+		{ seconds = 0.55, spin = 9, from = 0.6, alpha = 0.35 }
+	)
 end
 
 pieces.sgwBladeWhirlDust = function(ctx: Ctx)
