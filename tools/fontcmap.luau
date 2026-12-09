@@ -5,6 +5,7 @@
 -- tests/fixtures/fontglyphs.luau: per font file, the Unicode code points it maps to a real glyph, as hex ranges.
 -- tests/glyphs.spec.luau checks every symbol the game shows against it. Run from the repository root:
 --   lune run tools/fontcmap.luau "<Roblox>/Versions/version-…/content/fonts" [--version version-…] [--out path]
+--     [--only buildersans,merriweather,emoji,symbol]   (only the files whose name holds one of these, any case)
 -- The font files stay where they are (they are Roblox's, not ours to commit); only the code point lists are kept.
 
 local fs = require("@lune/fs")
@@ -14,6 +15,7 @@ local args = process.args
 local dir: string? = nil
 local version = "?"
 local out = "tests/fixtures/fontglyphs.luau"
+local only: { string }? = nil
 local i = 1
 while i <= #args do
 	local a = args[i]
@@ -22,6 +24,9 @@ while i <= #args do
 		i += 1
 	elseif a == "--out" then
 		out = args[i + 1]
+		i += 1
+	elseif a == "--only" then
+		only = string.split(string.lower(args[i + 1]), ",")
 		i += 1
 	else
 		dir = a
@@ -173,8 +178,16 @@ local function walk(path: string, rel: string)
 			walk(full, relName)
 		else
 			local ext = string.lower(string.match(name, "%.(%w+)$") or "")
-			if ext == "ttf" or ext == "otf" or ext == "ttc" then
+			local wanted = only == nil
+			for _, part in only or {} do
+				if string.find(string.lower(relName), part, 1, true) then
+					wanted = true
+				end
+			end
+			if (ext == "ttf" or ext == "otf" or ext == "ttc") and wanted then
 				table.insert(names, relName)
+			elseif ext == "ttf" or ext == "otf" or ext == "ttc" then
+				print(`{relName}: not read (--only)`)
 			end
 		end
 	end
