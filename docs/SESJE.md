@@ -16215,3 +16215,10 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   w oknie miękki sprite) zamiast `wrapLength`, `Library.coreBand` zamiast `softBand`, `CORE` 0,4 / `CORE_MIN` 0,14,
   głowica Młota z prętem i dwiema ścianami. Pliki: `Vfx/SgKit`, `Vfx/Library`, `Vfx/SgCleric`, `Vfx/ViewportFx`
   (komentarze), `Data/SgVfxCleric`.
+- Po piątej rundzie (smug Kroku Wiatru nie widać czwartą rundę z rzędu): `SgKit` `trailOn` rysuje każdą smugę
+  `SgKit.ribbon` jako ostry rdzeń bez tekstury (`RIBBON_CORE` 0,7 szerokości, 0,14–0,6 studa) w miękkiej poświacie
+  `trailSoft` (`RIBBON_HALO` 2,5 raza, najwyżej 2,4 studa); `SgKit.beam` `THIN` (włosowe `beamLightning` /
+  `trailStreak` / `beamArcane` poniżej 1,2 studa, `beamHoly` poniżej 0,6 → rdzeń); jasny środek Strumienia Arkanów jako
+  rdzeń; `Library.projectile` z rdzeniem pod smugą węższą niż 1,2 studa; zwykła smuga strzały i bełtu
+  (`CombatFxController`, `LmStreak`) bez tekstury. Pliki: `Vfx/SgKit`, `Vfx/SgMage`, `Vfx/Library`,
+  `Controllers/CombatFxController`.

@@ -3667,13 +3667,15 @@ pieces.sgmArcaneTorrent = function(ctx: Ctx)
 		follow = ends,
 	})
 	SgKit.beam(a, b, "beamArcane", color, { width = width, seconds = seconds, hold = 0.8, speed = 6, follow = ends })
-	SgKit.beam(
-		a,
-		b,
-		"beamArcane",
-		ARC_PALE,
-		{ width = width * 0.35, seconds = seconds, hold = 0.8, speed = -9, follow = ends }
-	)
+	-- (2026-12-09) the pale middle is a crisp core at every width (beamArcane's waves are hairlines on a narrow beam)
+	SgKit.beam(a, b, "beamArcane", ARC_PALE, {
+		width = width * 0.35,
+		seconds = seconds,
+		hold = 0.8,
+		brightness = 2,
+		core = true,
+		follow = ends,
+	})
 	for i = 0, 1 do
 		local function path(u: number): Vector3?
 			local p, q = ends()

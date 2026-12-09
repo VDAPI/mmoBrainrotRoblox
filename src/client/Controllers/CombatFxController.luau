@@ -708,7 +708,9 @@ local function takeProjectile(kind: string, color: Color3?): BasePart
 				ColorSequence.new(if kind == "bolt" then Color3.fromHex("#FFE0A0") else Color3.fromHex("#F4F1E0"))
 			trail.Transparency = NumberSequence.new(0.25, 1)
 			trail.WidthScale = NumberSequence.new(1, 0)
-			Textures.trail(trail, "trailStreak")
+			-- (2026-12-09, Studio review of the skills: trailStreak is a few hairlines on a clear image, so on this
+			-- 0.16-stud trail it was all but invisible) an untextured trail: a crisp bright tracer
+			trail.Texture = ""
 			trail.Parent = p
 			Clock.track(trail)
 			streak = trail

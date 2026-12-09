@@ -1051,6 +1051,30 @@ function Library.projectile(
 		Textures.trail(trail, key)
 		trail.Parent = p
 		Clock.track(trail)
+		-- (2026-12-09, after Studio round 5) trailSoft's bright middle is 0.4 of its width, so on a trail this
+		-- narrow it is a hairline: a crisp untextured core runs inside it (the look of the skills' ribbons)
+		if 0.5 * size < HAIRLINE_TRAIL then
+			local w = math.clamp(0.25 * size, 0.1, 0.35)
+			local c0 = Instance.new("Attachment")
+			c0.Position = Vector3.new(0, w / 2, 0)
+			c0.Parent = p
+			local c1 = Instance.new("Attachment")
+			c1.Position = Vector3.new(0, -w / 2, 0)
+			c1.Parent = p
+			local core = Instance.new("Trail")
+			core.Attachment0 = c0
+			core.Attachment1 = c1
+			core.FaceCamera = true
+			core.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.5), color)
+			core.LightEmission = 1
+			core.LightInfluence = 0
+			core.Lifetime = trail.Lifetime * 0.8
+			core.Transparency = NumberSequence.new(0.3, 1)
+			core.WidthScale = NumberSequence.new(1, 0)
+			core.Texture = ""
+			core.Parent = p
+			Clock.track(core)
+		end
 		if shape ~= "arrow" and shape ~= "snare" then
 			light(p, color, 10, 1.5)
 			local e = Instance.new("ParticleEmitter")

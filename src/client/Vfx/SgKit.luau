@@ -487,16 +487,26 @@ export type RibbonOpts = {
 -- about two studs vanished: Windstep's wind, Blade Whirl's sweeps, Heal's spirals) A trailStreak ribbon's body is the
 -- soft trailSoft band; on a ribbon at least STREAK_LINES wide its hairlines run over the body as speed lines.
 local STREAK_LINES = 1.2
+-- (2026-12-09, after round 5: Wind Step's streaks still unseen, the fourth round running) trailSoft is a narrow
+-- gaussian across the trail, its bright middle 0.4 of the width, so the 0.2-0.75 stud ribbons of the skills
+-- showed a hairline at most. Every ribbon is a crisp untextured core (RIBBON_CORE of its width, kept between the two
+-- limits; the look the lightning cores got in round 5) inside a soft trailSoft halo RIBBON_HALO times as wide (at most
+-- RIBBON_HALO_MAX studs, never narrower than the ribbon).
+local RIBBON_CORE = 0.7
+local RIBBON_CORE_MIN = 0.14
+local RIBBON_CORE_MAX = 0.6
+local RIBBON_HALO = 2.5
+local RIBBON_HALO_MAX = 2.4
 
 local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
 	local width = o.width or 0.6
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, width / 2, 0)
-	a0.Parent = p
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -width / 2, 0)
-	a1.Parent = p
-	local function make(key: string, head: Color3, alpha: NumberSequence): Trail
+	local function make(w: number, key: string?, head: Color3, alpha: NumberSequence, taper: number): Trail
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, w / 2, 0)
+		a0.Parent = p
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -w / 2, 0)
+		a1.Parent = p
 		local t = Instance.new("Trail")
 		t.Attachment0 = a0
 		t.Attachment1 = a1
@@ -506,9 +516,9 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
 		t.LightInfluence = 0
 		t.Lifetime = o.life or 0.35
 		t.Transparency = alpha
-		t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.1) })
+		t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, taper) })
 		t.MinLength = 0.05
-		if not Textures.trail(t, key) then
+		if not (key and Textures.trail(t, key)) then
 			t.Texture = ""
 		end
 		t.Parent = p
@@ -517,17 +527,28 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
 	end
 	local key = o.key or "trailSoft"
 	local head = color:Lerp(SgKit.WHITE, o.white or 0.45)
+	local halo = math.max(width, math.min(width * RIBBON_HALO, RIBBON_HALO_MAX))
+	local core = math.clamp(width * RIBBON_CORE, RIBBON_CORE_MIN, RIBBON_CORE_MAX)
 	local list = {
 		make(
+			halo,
 			if key == "trailStreak" then "trailSoft" else key,
 			head,
-			NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) })
+			NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) }),
+			0.1
 		),
+		make(core, nil, head, NumberSequence.new({ kp(0, 0.05), kp(0.5, 0.45), kp(1, 1) }), 0.15),
 	}
 	if key == "trailStreak" and width >= STREAK_LINES and not o.simple then
 		table.insert(
 			list,
-			make("trailStreak", head:Lerp(SgKit.WHITE, 0.5), NumberSequence.new({ kp(0, 0.1), kp(0.5, 0.5), kp(1, 1) }))
+			make(
+				width,
+				"trailStreak",
+				head:Lerp(SgKit.WHITE, 0.5),
+				NumberSequence.new({ kp(0, 0.1), kp(0.5, 0.5), kp(1, 1) }),
+				0.1
+			)
 		)
 	end
 	return list
@@ -640,19 +661,21 @@ export type BeamOpts = {
 }
 
 -- (Studio review 2026-12-09, rounds 4-5) beamLightning and trailStreak are a few hairlines on a mostly clear image: on
--- a beam narrower than HAIRLINE_MIN studs they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
+-- a beam narrower than 1.2 studs (THIN) they all but vanish (Draw a Bead's arms, the falcon's claw rakes, the net's
 -- strands, Lightning Lance's core), so there the beam is a crisp core. A soft texture cannot stand in: a beam lays its
 -- texture from Attachment1 back to Attachment0, so a long wrap of trailSoft showed only its clear tail (round 5 probe:
 -- Wrap 200 barely visible, Stretch 1 a band bright at one end only).
-local HAIRLINE: { [string]: boolean } = { beamLightning = true, trailStreak = true }
-local HAIRLINE_MIN = 1.2
+-- (2026-12-09, after round 5) beamArcane's two waves are lines of a few pixels too, and beamHoly a faint gaussian with
+-- streaks: a slit or tether of them under their THIN width was a faint thread, so it is a crisp core as well.
+local THIN: { [string]: number } = { beamLightning = 1.2, trailStreak = 1.2, beamArcane = 1.2, beamHoly = 0.6 }
 local SOFT_WRAP = 200 -- studs: the skills window's sprite of a core shows only the start of trailSoft (its bright head)
 local CORE_KEY = "core" -- the pool tag of untextured core beams (no texture of that name)
 
 -- A textured beam a -> b; returns the holder (nil past the limit).
 function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: BeamOpts?): BasePart?
 	local o: BeamOpts = opts or {}
-	local core = o.core == true or (HAIRLINE[key] == true and math.max(o.width or 1, o.width1 or 0) < HAIRLINE_MIN)
+	local thin = THIN[key]
+	local core = o.core == true or (thin ~= nil and math.max(o.width or 1, o.width1 or 0) < thin)
 	if o.follow then
 		-- 2026-12-09: a moving beam starts where its ends are now; callers may pass placeholder ends (a == b), which
 		-- used to return before the first frame (Judgement's crossguard, the whole Hammer of Light never showed).
