@@ -1,18 +1,19 @@
 --!strict
--- "Where to?" window (S22, DESIGN §3.6): the monster areas of a region map for a portal or the Map Stone.
--- Rows sorted by level: name, monster kinds, level range in the band colour relative to the player,
--- "Recommended" when the player's level fits, a lock with "from level X" when the area is still closed.
--- The lowest area is selected at first; a row click selects, "Set off" (or Enter) travels. Warnings of the
--- portal (red zone, map above your level) sit on top. Works with touch: tall rows in a scrolling list.
--- S33: a third line with the hunting ground profile ("⚡ Fast EXP · EXP ×1 · items ×0.6 · gold ×0.7"), "Recommended"
--- on the best area of every profile. Owner 2026-11-10 ("zbyt szczegółowe opisy"): the selected area's profile
--- description moved from under the list to the (i) of the header line, so the list keeps that room.
+-- "Where to?" window (S22, DESIGN §3.6): the monster areas of a region map for a portal or a city gate.
+-- Rows sorted by level. The lowest area is selected at first; "Set off" (or Enter) travels. Warnings of the portal (red
+-- zone, map above your level) sit on top. Works with touch: tall rows in a scrolling list.
+-- S33: the hunting ground profile ("⚡ Fast EXP · EXP ×1 · items ×0.6 · gold ×0.7"), "Recommended" on the best area of
+-- every profile; owner 2026-11-10 ("zbyt szczegółowe opisy"): the profile's description behind an (i).
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: "Set off"
 -- is the window's pinned footer (Window.Parts `Footer`) and the list fills what the header line and the warnings leave
 -- (UIFlexItem), so no fixed reserve under it can cut a row or leave a gap.
--- Review 2026-11-11 (a phone under a warning showed 1.7 rows, PC 4): the column and the rows are Logic/WorldLayout's
--- AREA_PICKER. A phone's rows are compact (the levels beside the name, the tag beside the kinds, no spare padding), and
--- the portal passes its two dangers as one line (WorldController), so a phone shows 2 rows under the warning.
+-- Review 2026-11-11: the column and the rows are Logic/WorldLayout's AREA_PICKER; the portal passes its two dangers as
+-- one line (WorldController).
+-- Owner 2026-12-09 ("żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po kliknięciu"): a row
+-- is the area's name (Components/FoldRow: the level band's stripe, "🔒" when locked, "◈" on an active contract's hunting
+-- ground, "★" when recommended). A click selects it and folds out the rest: the levels in the band colour with
+-- "★ Recommended" / "◈ Contract" / "from level X", the monsters, the hunting ground's EXP, items and gold with its (i).
+-- A second click folds it back and keeps the choice. A locked area folds out too, to be read; it is never the choice.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,6 +24,7 @@ local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Button = require(script.Parent.Parent.Components.Button)
 local Device = require(script.Parent.Parent.Device)
+local FoldRow = require(script.Parent.Parent.Components.FoldRow)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
@@ -43,15 +45,19 @@ export type Props = {
 	MapId: Fusion.UsedAs<string?>,
 	Warnings: Fusion.UsedAs<{ string }>,
 	Selected: Fusion.Value<string?>,
+	-- owner 2026-12-09: the area whose levels, monsters and hunting ground are folded out (nil: names only)
+	Open: Fusion.Value<string?>,
 	Busy: Fusion.UsedAs<boolean>,
 	OnGo: () -> (),
 }
 
 local A = WorldLayout.AREA_PICKER
+-- the open area's hunting ground line leaves room for its (i)
+local INFO_ROOM = 30
 
 local CONTRACT_HEX = "#" .. Theme.Paper.Heading:ToHex()
 
--- The tag under an area's levels: "from level X" when locked, else S99 "◈ Contract" and "★ Recommended".
+-- The tag after an open area's levels: "from level X" when locked, else S99 "◈ Contract" and "★ Recommended".
 local function tagText(use: Fusion.Use, area: any, locked: boolean, recommended: boolean, contract: boolean): string
 	if locked then
 		return Text.get(use, "portal.choose.fromLevel", { level = area.lv[1] })
@@ -66,6 +72,21 @@ local function tagText(use: Fusion.Use, area: any, locked: boolean, recommended:
 	return table.concat(parts, "  ")
 end
 
+-- The marks after a folded area's name: the tag's glyphs alone.
+local function marksText(locked: boolean, recommended: boolean, contract: boolean): string
+	if locked then
+		return ""
+	end
+	local parts: { string } = {}
+	if contract then
+		table.insert(parts, "◈")
+	end
+	if recommended then
+		table.insert(parts, "★")
+	end
+	return table.concat(parts, " ")
+end
+
 local function kindsText(use: Fusion.Use, kinds: { string }): string
 	local names = {}
 	for _, kind in kinds do
@@ -75,6 +96,39 @@ local function kindsText(use: Fusion.Use, kinds: { string }): string
 		end
 	end
 	return table.concat(names, " · ")
+end
+
+-- The open area's hunting ground: its line in the profile's colour (wrapped when it must) and the (i) of what it feels
+-- like at its right.
+local function profileLine(s: Scope, order: number, text: string, color: Color3, info: string, dim: boolean): Instance
+	return s:New("Frame")({
+		Name = "Profile",
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		[Children] = {
+			s:New("TextLabel")({
+				Name = "Line",
+				Size = UDim2.new(1, -INFO_ROOM, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Text = text,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = color,
+				TextTransparency = if dim then 0.4 else 0,
+			}),
+			InfoTip.new(s, {
+				Name = "ProfileInfo",
+				Text = info,
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+			}),
+		},
+	})
 end
 
 local function AreaPicker(scope: Scope, props: Props): Window.Parts
@@ -92,11 +146,6 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		local mapId = use(props.MapId)
 		local playerLevel = use(level) or 1
 		local small = use(compact)
-		-- the lines' tops: the name (the levels at its right), the kinds (the tag at their right), the profile
-		local nameTop = if small then 4 else 8
-		local nameHeight = if small then 24 else 26
-		local kindsTop = nameTop + nameHeight + (if small then 0 else 2)
-		local profileTop = kindsTop + 20 + (if small then 0 else 4)
 		local list = {}
 		local best = AreaAdvice.bestByProfile(playerLevel, mapId or "")
 		-- S134k: every hunting ground of an active, unfinished contract
@@ -109,120 +158,68 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		for i, area in AreaAdvice.sorted(mapId or "") do
 			local locked = AreaAdvice.locked(area, playerLevel)
 			local bandHex = LevelBand.COLORS[AreaAdvice.bandOf(area, playerLevel)]
-			local band = Theme.tint(bandHex)
-			local bandText = Theme.readable(bandHex, "paper")
 			local recommended = best[area.profile or "none"] == area
+			local contract = contractAreas[area.id] == true
 			local profile = AreaProfiles.get(area.profile)
-			local selected = s:Computed(function(use2): boolean
-				return use2(props.Selected) == area.id
-			end)
+			-- what the open row shows, in the language of the moment: the levels in the band colour with the tag, the
+			-- monsters, the hunting ground
+			local levels = Text.get(use, "portal.choose.levels", { min = area.lv[1], max = area.lv[2] })
+			local tag = tagText(use, area, locked, recommended, contract)
+			local head = `<b><font color="{Theme.readableHex(bandHex, "paper")}">{levels}</font></b>`
+			local levelsText = if tag ~= "" then `{head}   {tag}` else head
+			local monsters = Text.get(use, "portal.choose.monsters", { list = kindsText(use, area.kinds) })
+			local profileText = if profile
+				then `{AreaProfileText.tag(use, profile)} · {AreaProfileText.mults(use, profile)}`
+				else nil
+			local profileInfo = if profile
+				then `{AreaProfileText.tag(use, profile)}: {Text.get(use, profile.descKey)}`
+				else ""
 			table.insert(
 				list,
-				s:New("TextButton")({
+				FoldRow.new(s, {
 					Name = area.id,
 					LayoutOrder = i,
-					Size = UDim2.new(
-						1,
-						0,
-						0,
-						if small
-							then (if profile then A.compactProfileRow else A.compactRow)
-							else (if profile then A.profileRow else A.row)
-					),
-					AutoButtonColor = false,
-					Text = "",
-					BackgroundColor3 = s:Computed(function(use2): Color3
-						return if use2(selected) then Theme.Paper.Hover else Theme.Paper.Raised
+					Title = Text.get(use, area.nameKey),
+					Height = if small then A.compactRow else A.row,
+					Locked = locked,
+					Stripe = Theme.tint(bandHex),
+					Marks = marksText(locked, recommended, contract),
+					Selected = s:Computed(function(use2): boolean
+						return use2(props.Selected) == area.id
 					end),
-					BackgroundTransparency = if locked then 0.45 else 0,
-					[Fusion.OnEvent("Activated")] = function()
+					Open = s:Computed(function(use2): boolean
+						return use2(props.Open) == area.id
+					end),
+					OnToggle = function()
+						if Fusion.peek(props.Open) == area.id then
+							props.Open:set(nil)
+							return
+						end
+						props.Open:set(area.id)
 						if not locked then
 							props.Selected:set(area.id)
 						end
 					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-						s:New("UIStroke")({
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							Thickness = s:Computed(function(use2): number
-								return if use2(selected) then 2 else 1
-							end),
-							Color = s:Computed(function(use2): Color3
-								return if use2(selected) then Theme.Brass.Frame else Theme.Paper.Rule
-							end),
-						}),
-						-- band stripe
-						s:New("Frame")({
-							Size = UDim2.new(0, 6, 1, -12),
-							Position = UDim2.fromOffset(6, 6),
-							BackgroundColor3 = band,
-							BorderSizePixel = 0,
-						}),
-						s:New("TextLabel")({
-							Name = "Name",
-							Position = UDim2.fromOffset(20, nameTop),
-							Size = UDim2.new(1, -150, 0, nameHeight),
-							BackgroundTransparency = 1,
-							Text = (if locked then "🔒 " else "") .. Text.get(use, area.nameKey),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if locked then Theme.Paper.TextMuted else Theme.Paper.Text,
-						}),
-						s:New("TextLabel")({
-							Name = "Kinds",
-							Position = UDim2.fromOffset(20, kindsTop),
-							Size = UDim2.new(1, -150, 0, 20),
-							BackgroundTransparency = 1,
-							Text = kindsText(use, area.kinds),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.TextMuted,
-						}),
-						if profile
-							then s:New("TextLabel")({
-								Name = "Profile",
-								Position = UDim2.fromOffset(20, profileTop),
-								Size = UDim2.new(1, -32, 0, 20),
-								BackgroundTransparency = 1,
-								Text = `{AreaProfileText.tag(use, profile)} · {AreaProfileText.mults(use, profile)}`,
-								TextXAlignment = Enum.TextXAlignment.Left,
-								TextTruncate = Enum.TextTruncate.AtEnd,
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = AreaProfileText.color(profile),
-								TextTransparency = if locked then 0.4 else 0,
-							})
-							else nil :: any,
-						s:New("TextLabel")({
-							Name = "Levels",
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -12, 0, if small then nameTop else 6),
-							Size = UDim2.fromOffset(120, if small then nameHeight else 30),
-							BackgroundTransparency = 1,
-							Text = `{area.lv[1]}–{area.lv[2]}`,
-							TextXAlignment = Enum.TextXAlignment.Right,
-							FontFace = Theme.Fonts.Display,
-							TextSize = if small then Theme.TextSize.Large else Theme.TextSize.Title,
-							TextColor3 = bandText,
-						}),
-						s:New("TextLabel")({
-							Name = "Tag",
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -12, 0, kindsTop + (if small then 0 else 2)),
-							Size = UDim2.fromOffset(220, 20),
-							BackgroundTransparency = 1,
-							RichText = true,
-							Text = tagText(use, area, locked, recommended, contractAreas[area.id] == true),
-							TextXAlignment = Enum.TextXAlignment.Right,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = if locked then Theme.Paper.TextMuted else Theme.Paper.Heading,
-						}),
-					},
+					Build = function(b: Scope): { Instance }
+						local lines = {
+							FoldRow.line(
+								b,
+								1,
+								levelsText,
+								if locked then Theme.Paper.TextMuted else Theme.Paper.Heading,
+								true,
+								true
+							),
+							FoldRow.line(b, 2, monsters),
+						}
+						if profile and profileText then
+							table.insert(
+								lines,
+								profileLine(b, 3, profileText, AreaProfileText.color(profile), profileInfo, locked)
+							)
+						end
+						return lines
+					end,
 				})
 			)
 		end
@@ -235,18 +232,6 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 	local hasWarnings = scope:Computed(function(use): boolean
 		return #(use(props.Warnings) or {}) > 0
 	end)
-	-- What the selected area's profile feels like (touch: tap a row to read it).
-	local detail = scope:Computed(function(use): string
-		local area = Areas.areaById(use(props.Selected) or "")
-		local profile = area and AreaProfiles.get(area.profile)
-		if not profile then
-			return ""
-		end
-		return `{AreaProfileText.tag(use, profile)}: {Text.get(use, profile.descKey)}`
-	end)
-	local hasDetail = scope:Computed(function(use): boolean
-		return use(detail) ~= ""
-	end)
 
 	local content = {
 		scope:New("Frame")({
@@ -258,38 +243,23 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, A.gap),
 				}),
-				scope:New("Frame")({
-					Name = "HeaderRow",
+				scope:New("TextLabel")({
+					Name = "Header",
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, A.header),
 					BackgroundTransparency = 1,
-					[Children] = {
-						scope:New("TextLabel")({
-							Name = "Header",
-							Size = UDim2.new(1, -36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = scope:Computed(function(use): string
-								local map = Maps.get(use(props.MapId) or "")
-								return Text.get(use, "portal.choose.header", {
-									map = if map then Text.get(use, map.nameKey) else "",
-									level = use(level) or 1,
-								})
-							end),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.Text,
-						}),
-						-- the selected area's profile in full (touch: tap a row, then the (i))
-						InfoTip.new(scope, {
-							Name = "ProfileInfo",
-							Text = detail,
-							Visible = hasDetail,
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.fromScale(1, 0.5),
-						}),
-					},
+					Text = scope:Computed(function(use): string
+						local map = Maps.get(use(props.MapId) or "")
+						return Text.get(use, "portal.choose.header", {
+							map = if map then Text.get(use, map.nameKey) else "",
+							level = use(level) or 1,
+						})
+					end),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Text,
 				}),
 				scope:New("TextLabel")({
 					Name = "Warnings",
@@ -321,7 +291,12 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, A.rowGap),
 						}),
-						scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, A.pad) }),
+						-- the selected row's frame keeps its room at the top and the left edge
+						scope:New("UIPadding")({
+							PaddingRight = UDim.new(0, 10),
+							PaddingTop = UDim.new(0, A.pad),
+							PaddingLeft = UDim.new(0, A.pad),
+						}),
 						rows :: any,
 					},
 				}),
@@ -334,8 +309,10 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 			Name = "Go",
 			Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
 			Variant = "primary",
+			-- a locked area is never the choice (the lowest one is chosen at first, even when it is locked)
 			Disabled = scope:Computed(function(use): boolean
-				return use(props.Busy) or use(props.Selected) == nil
+				local area = Areas.areaById(use(props.Selected) or "")
+				return use(props.Busy) or area == nil or AreaAdvice.locked(area, use(level) or 1)
 			end),
 			Text = Text.T(scope, "portal.choose.go"),
 			OnClick = props.OnGo,

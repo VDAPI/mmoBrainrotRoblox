@@ -1639,6 +1639,9 @@ return {
 	["teleport.hereRow"] = "Here, where you stand",
 	["teleport.backToMaps"] = "← All maps",
 	["teleport.pickPlace"] = "The stone is set to {map}. Pick its place on that map too, also for good.",
+	-- owner 2026-12-09: the button of an open place in the Map Stone's list
+	["teleport.go"] = "Teleport",
+	["teleport.setHere"] = "Set it here",
 	["teleport.alreadyHere"] = "You are already here.",
 	["teleport.spotBad"] = "Stand on dry, open ground to set the stone here.",
 	["tooltip.stonePick"] = "On use you pick its place on this map",
@@ -1705,6 +1708,9 @@ return {
 	["portal.choose.go"] = "Set off",
 	["portal.choose.recommended"] = "★ Recommended",
 	["portal.choose.fromLevel"] = "from level {level}",
+	-- owner 2026-12-09: the open area of "Dokąd?" and of the Map Stone (Components/FoldRow)
+	["portal.choose.levels"] = "Levels {min}–{max}",
+	["portal.choose.monsters"] = "Monsters: {list}",
 	["portal.areaLocked"] = "This hunting ground opens at a higher level.",
 	["portal.warnRed"] = "You are entering a zone of unrestricted PvP. Other players can attack you at any time.",
 	["portal.warnLevel"] = "Monsters there are dangerous for you. Recommended level: {level}+.",

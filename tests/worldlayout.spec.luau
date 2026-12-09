@@ -13,16 +13,22 @@
 -- footer row on the screen; the quest journal's six tabs fit its strip whole. Review 2026-11-11: the area picker shows 2
 -- areas under the portal's longest warning on a phone and 5 on PC (WorldLayout.areaPicker); the character creator keeps
 -- the name field, "Wróć" and "Utwórz" in a footer pinned on the screen, the classes and the look scrolling over it.
+-- Owner 2026-12-09 ("sama nazwa, a to w opcji rozwijanej"): the area picker's rows are names that fold out
+-- (Components/FoldRow); under the longest warning a phone shows 3 names and PC 9, and the longest open area (its real
+-- texts wrapped at the row's width) stands whole on every screen, with 5 more names under it on PC.
 
 local fs = require("@lune/fs")
 
 local Achievements = require("../src/shared/Logic/Achievements")
+local AreaProfiles = require("../src/shared/Data/AreaProfiles")
+local Areas = require("../src/shared/Data/Areas")
 local Classes = require("../src/shared/Data/Classes")
 local Config = require("../src/shared/Config")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
 local Cutscenes = require("../src/shared/Logic/Cutscenes")
 local Folds = require("../src/shared/Data/Folds")
 local Leaderboards = require("../src/shared/Data/Leaderboards")
+local Monsters = require("../src/shared/Data/Monsters")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local Rarities = require("../src/shared/Data/Rarities")
 local Seasons = require("../src/shared/Data/Seasons")
@@ -708,47 +714,110 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-11 (the footer test counted 48-px rows; the picker's are 66/88 under its header line and a
-	-- warning, 1.7 of them on a phone): WorldLayout.areaPicker models the column, the spec counts the rows with a
-	-- profile line (the taller ones) under the longest warning a portal passes (pl and en, wrapped at the body's width).
-	T.it("area picker: 2 areas under the portal's longest warning on a phone, 5 on PC", function()
-		local warnings: { string } = {}
-		for _, strings in { pl, en } :: { { [string]: string } } do
-			for _, key in { "portal.warnRed", "portal.warnLevel", "portal.warnBoth" } do
-				table.insert(warnings, TextCaps.expand(strings[key]))
+	-- Review 2026-11-11 (the footer test counted 48-px rows; the picker's were 66/88 under its header line and a
+	-- warning, 1.7 of them on a phone): WorldLayout.areaPicker models the column, the spec counts the rows under the
+	-- longest warning a portal passes (pl and en, wrapped at the body's width).
+	-- Owner 2026-12-09 ("żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po kliknięciu"): a
+	-- row is the area's name (Components/FoldRow); the open one adds its levels, monsters and hunting ground, measured
+	-- here on the longest area of the game (its real texts, pl and en, wrapped at the row's text width).
+	T.it(
+		"area picker: names under the portal's longest warning, the longest open area whole on every screen",
+		function()
+			local warnings: { string } = {}
+			for _, strings in { pl, en } :: { { [string]: string } } do
+				for _, key in { "portal.warnRed", "portal.warnLevel", "portal.warnBoth" } do
+					table.insert(warnings, TextCaps.expand(strings[key]))
+				end
 			end
+			-- AreaProfileText.mul: 1 -> "1", 0.6 -> "0,6" (pl)
+			local function mul(strings: { [string]: string }, value: number): string
+				local text = string.gsub(string.gsub(string.format("%.2f", value), "0+$", ""), "%.$", "")
+				return (string.gsub(text, "%.", strings["format.decimal"]))
+			end
+			-- the open area's text width: the list's padding (A.pad left, 10 right), the row's (FoldRow.INDENT left, 12
+			-- right); the hunting ground's line leaves room for its (i)
+			local A = WorldLayout.AREA_PICKER
+			local inset = A.pad + 10 + 20 + 12
+			local infoRoom = 30
+			local function openLines(width: number): number
+				local most = 0
+				for _, strings in { pl, en } :: { { [string]: string } } do
+					for _, data in Areas.byMap do
+						for _, area in data.areas do
+							local names = {}
+							for _, kind in area.kinds do
+								local def = Monsters.get(kind)
+								if def then
+									table.insert(names, strings[def.nameKeys.normal])
+								end
+							end
+							local monsters =
+								string.gsub(strings["portal.choose.monsters"], "{list}", table.concat(names, " · "))
+							local lines = 1 + TextCaps.lines(monsters, WorldLayout.SMALL, width)
+							local profile = AreaProfiles.get(area.profile)
+							if profile then
+								local mults = string.gsub(strings["area.profile.mults"], "{(%w+)}", {
+									exp = mul(strings, profile.expMul),
+									drop = mul(strings, profile.itemChanceMul),
+									gold = mul(strings, profile.goldMul),
+								})
+								local text = `{profile.icon} {strings[profile.nameKey]} · {mults}`
+								if profile.topTierMul ~= 1 then
+									text ..= " · " .. string.gsub(
+										strings["area.profile.rare"],
+										"{mul}",
+										mul(strings, profile.topTierMul)
+									)
+								end
+								lines += TextCaps.lines(text, WorldLayout.SMALL, width - infoRoom)
+							end
+							most = math.max(most, lines)
+						end
+					end
+				end
+				return most
+			end
+			local problems: { string } = {}
+			for _, screen in screens() do
+				local body = bodyOf("areapicker", screen)
+				local lines = 0
+				for _, text in warnings do
+					lines = math.max(lines, TextCaps.lines(text, WorldLayout.SMALL, body.w))
+				end
+				local open = openLines(body.w - inset)
+				local picker = WorldLayout.areaPicker(body, screen.device, lines, open)
+				local folded = WorldLayout.rows(picker.list)
+				local withOpen = WorldLayout.rows(picker.list, picker.open)
+				if folded < wanted(screen.device, 3, 9) then
+					table.insert(problems, `{screen.name}: {folded} names under {lines} warning lines`)
+				end
+				if withOpen < wanted(screen.device, 1, 6) then
+					table.insert(problems, `{screen.name}: {withOpen} rows with an open area of {open} lines`)
+				end
+				if picker.compact ~= (screen.device == "phone") or picker.list.row < 44 then
+					table.insert(problems, `{screen.name}: the rows {picker.list.row}`)
+				end
+			end
+			T.expect(problems).toEqual({})
+			-- the window reads the column and its rows, its open area is a FoldRow's, and a portal passes its two dangers
+			-- as one line
+			local src = fs.readFile("src/client/UI/Screens/AreaPicker.luau")
+			T.expect(string.find(src, "local A = WorldLayout.AREA_PICKER", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(src, "ROW_HEIGHT", 1, true)).toBe(nil)
+			for _, field in { "A.compactRow", "A.row", "A.header", "A.gap", "A.rowGap", "A.pad", "FoldRow.new(s, {" } do
+				T.expect(`{field} {string.find(src, field, 1, true) ~= nil}`).toBe(`{field} true`)
+			end
+			local fold = fs.readFile("src/client/UI/Components/FoldRow.luau")
+			for _, line in { `FoldRow.GAP = {A.openGap}`, `FoldRow.BOTTOM = {A.openBottom}`, "FoldRow.INDENT = 20" } do
+				T.expect(`{line} {string.find(fold, line, 1, true) ~= nil}`).toBe(`{line} true`)
+			end
+			local controller = fs.readFile("src/client/Controllers/WorldController.luau")
+			local merged = 'if both then { Text.now("portal.warnBoth", { level = target.minLevel }) } else warnings'
+			T.expect(string.find(controller, merged, 1, true) ~= nil).toBe(true)
+			-- the touch rows stay touch targets
+			T.expect(WorldLayout.AREA_PICKER.compactRow >= 44).toBe(true)
 		end
-		local problems: { string } = {}
-		for _, screen in screens() do
-			local body = bodyOf("areapicker", screen)
-			local lines = 0
-			for _, text in warnings do
-				lines = math.max(lines, TextCaps.lines(text, WorldLayout.SMALL, body.w))
-			end
-			local picker = WorldLayout.areaPicker(body, screen.device, lines)
-			local want = wanted(screen.device, 2, 5)
-			local rows = WorldLayout.rows(picker.list)
-			if rows < want then
-				table.insert(problems, `{screen.name}: {rows} areas under {lines} warning lines < {want}`)
-			end
-			if picker.compact ~= (screen.device == "phone") or picker.plainRow > picker.list.row then
-				table.insert(problems, `{screen.name}: the rows {picker.plainRow} / {picker.list.row}`)
-			end
-		end
-		T.expect(problems).toEqual({})
-		-- the window reads the column and its rows, and a portal passes its two dangers as one line
-		local src = fs.readFile("src/client/UI/Screens/AreaPicker.luau")
-		T.expect(string.find(src, "local A = WorldLayout.AREA_PICKER", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(src, "ROW_HEIGHT", 1, true)).toBe(nil)
-		for _, field in { "A.compactProfileRow", "A.profileRow", "A.header", "A.gap", "A.rowGap", "A.pad" } do
-			T.expect(`{field} {string.find(src, field, 1, true) ~= nil}`).toBe(`{field} true`)
-		end
-		local controller = fs.readFile("src/client/Controllers/WorldController.luau")
-		local merged = 'if both then { Text.now("portal.warnBoth", { level = target.minLevel }) } else warnings'
-		T.expect(string.find(controller, merged, 1, true) ~= nil).toBe(true)
-		-- the touch rows stay touch targets
-		T.expect(WorldLayout.AREA_PICKER.compactRow >= 44).toBe(true)
-	end)
+	)
 
 	-- UI package C's tabs (owner 2026-11-10, "too much text, things covering each other"; the plan found the journal's
 	-- "Tygodniowe" past the strip's end): the journal is wide enough that its six tabs fit their strip whole on every

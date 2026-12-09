@@ -442,42 +442,45 @@ function WorldLayout.finderStepperText(): number
 end
 
 -- Area picker --------------------------------------------------------------------------------------------------------
--- "Dokąd?" (a portal's or the Map Stone's region map): the header line (the map and the player's level, the (i) of the
--- selected area's profile), the portal's warning when there is one, then the areas; "Ruszaj" is the window's pinned
--- footer, so `body` is the content above it (Logic/WindowFrame.body). A row: the name with the levels at its right,
--- the monster kinds with the tag ("★ Polecane", "◈ Zlecenie", "od poz. X"), and the hunting ground profile when the
--- area has one. Review 2026-11-11 (a phone under a warning showed 1.7 rows of 88, PC 4): a phone's rows are compact
--- (56, 72 with the profile), the portal's two dangers make one line there as in its modal (portal.warnBoth), and PC's
--- window is 720 high, so a phone shows 2 rows under the longest warning and PC 5.
-export type AreaPicker = { list: List, plainRow: number, compact: boolean }
+-- "Dokąd?" (a portal's or a city gate's region map): the header line (the map and the player's level), the portal's
+-- warning when there is one, then the areas; "Ruszaj" is the window's pinned footer, so `body` is the content above it
+-- (Logic/WindowFrame.body). Review 2026-11-11 (a phone under a warning showed 1.7 rows of 88, PC 4): the portal's two
+-- dangers make one line there as in its modal (portal.warnBoth).
+-- Owner 2026-12-09 ("żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po kliknięciu"): an
+-- area is a row of its name (Components/FoldRow); a click folds out its levels, its monsters and its hunting ground
+-- (EXP, items, gold), a line each when they fit the width. The list shows the open area and the names of the others
+-- under it: `open` is what the open area adds to its row with `openLines` lines (tests/worldlayout.spec measures the
+-- longest area's lines at each screen's width).
+export type AreaPicker = { list: List, open: number, compact: boolean }
 
 WorldLayout.AREA_PICKER = table.freeze({
 	header = 24, -- the header line
 	gap = 8, -- the column's gap under the header line and under the warning
-	line = WorldLayout.SMALL + 3, -- a line of the warning (Theme.TextSize.Small, wrapped)
-	pad = 2, -- the list's top padding
-	row = 66, -- an area without a profile: the name and the kinds
-	profileRow = 88, -- and the profile line
-	compactRow = 56,
-	compactProfileRow = 72,
+	line = WorldLayout.SMALL + 3, -- a line of Theme.TextSize.Small (the warning's, the open area's)
+	pad = 4, -- the list's top and left padding: room for the selected row's frame (Theme.Stroke.Room)
+	row = 48, -- an area's name (Theme.Size.RowHeight)
+	compactRow = 44, -- a phone's (Theme.Size.MinTouch)
+	openLines = 3, -- the open area's lines when none wraps: the levels, the monsters, the hunting ground
+	openGap = 4, -- between those lines (Components/FoldRow.GAP)
+	openBottom = 10, -- under the last one (Components/FoldRow.BOTTOM)
 	rowGap = 6,
 })
 
--- `warningLines`: the lines of the portal's warning at the body's width (0 without one). The list's row is an area
--- with a profile, the taller one (`plainRow` is the other).
-function WorldLayout.areaPicker(body: Size, device: Device, warningLines: number): AreaPicker
+-- `warningLines`: the lines of the portal's warning at the body's width (0 without one).
+function WorldLayout.areaPicker(body: Size, device: Device, warningLines: number, openLines: number?): AreaPicker
 	local A = WorldLayout.AREA_PICKER
 	local compact = device == "phone"
 	local warning = if warningLines > 0 then warningLines * A.line + A.gap else 0
 	local top = A.header + A.gap + warning + A.pad
+	local lines = openLines or A.openLines
 	return {
 		list = {
 			top = top,
 			height = math.max(0, body.h - top),
-			row = if compact then A.compactProfileRow else A.profileRow,
+			row = if compact then A.compactRow else A.row,
 			gap = A.rowGap,
 		},
-		plainRow = if compact then A.compactRow else A.row,
+		open = lines * A.line + (lines - 1) * A.openGap + A.openBottom,
 		compact = compact,
 	}
 end

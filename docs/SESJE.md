@@ -16453,3 +16453,23 @@ wybór obszaru.
 - Testy: `tests/stoneplaces.spec.luau` (nowy), `tests/teleportstone.spec.luau`.
 - Do sprawdzenia w Studio: okno kamienia (mapa → miejsca), „Tutaj” w wodzie i na moście, lądowanie przy postaci i w
   stolicy przy budynku.
+
+## 2026-12-09: listy teleportów: sama nazwa, szczegóły po kliknięciu
+
+Właściciel: „Zrób żeby przy teleportach z miasta i ogólnie teleportach, gdzie pokazuje ile expa na danej lokacji i
+statystyka dropa itp., żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po kliknięciu”.
+- `UI/Components/FoldRow` (nowy): wiersz z samą nazwą (pasek koloru, 🔒, znaki ★ ◈, strzałka), który po kliknięciu
+  rozwija linie budowane dopiero wtedy (`Build`), `FoldRow.line`.
+- `Screens/AreaPicker` („Dokąd?” portali i bram miasta): wiersze `FoldRow`; rozwinięty: „Poziomy 8–14” w kolorze pasma
+  z „★ Polecane” / „◈ Zlecenie” / „od poz. X”, „Potwory: …”, profil expowiska z (i) (opis przeniesiony z nagłówka do
+  wiersza). Zamknięty obszar rozwija się, nie zostaje wyborem; „Ruszaj” i Enter wyłączone na zamkniętym.
+  `WorldController`: `pickerOpen`, zerowany przy otwarciu.
+- `Screens/StonePicker`: mapy jako wiersze nawigacji (nazwa, „tu jesteś”, ▶), miejsca, „Tutaj, gdzie stoisz” i lochy
+  jako `FoldRow` z przyciskiem „Teleportuj” / „Ustaw tutaj”; łowiska z profilem expowiska. `GatherController`:
+  `stoneOpen`.
+- `Logic/WorldLayout.AREA_PICKER` / `areaPicker`: wiersz nazwy 48 (telefon 44), rozwinięty obszar z `openLines` linii;
+  `tests/worldlayout.spec` mierzy najdłuższy obszar gry (pl i en) na szerokości wiersza każdego ekranu.
+- Teksty pl/en: `portal.choose.levels`, `portal.choose.monsters`, `teleport.go`, `teleport.setHere`.
+- Testy: `tests/worldlayout.spec.luau`, `tests/teleportstone.spec.luau`.
+- Do sprawdzenia w Studio: brama miasta i portal (nazwy, rozwijanie, (i) profilu), Kamień Mapy (mapa → miejsce →
+  „Teleportuj”).

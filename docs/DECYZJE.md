@@ -6469,3 +6469,12 @@
   miejsca na postać i w łowisku powyżej poziomu). Zostaje ustawiony na stałe z miejscem (`pl`, dla „tutaj” `sp`);
   kamień ustawiony wcześniej tylko na mapę wybiera raz miejsce na tej samej mapie. Mapa z jednym miejscem prowadzi od
   razu. Bez teleportu na znaczniki z mapy M (możliwe później).
+- 2026-12-09 (właściciel: „Zrób żeby przy teleportach z miasta i ogólnie teleportach, gdzie pokazuje ile expa na danej
+  lokacji i statystyka dropa itp., żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po
+  kliknięciu”): listy celów to wiersze z samą nazwą (`Components/FoldRow`). „Dokąd?” (portale i bramy miasta): przy
+  nazwie tylko pasek koloru poziomu, 🔒, ◈ zlecenia i ★ polecanego; klik zaznacza obszar i rozwija poziomy, potwory i
+  profil expowiska (EXP, przedmioty, złoto, opis pod (i)), drugi klik zwija i zostawia wybór, „Ruszaj” jak dotąd.
+  Zamknięty obszar też się rozwija (do przeczytania), ale wyborem nie zostaje. Kamień Mapy: mapy same nazwy (poziomy
+  map znikają z listy), miejsca rozwijają szczegóły i przycisk „Teleportuj” („Ustaw tutaj” dla wiecznego, potem
+  pytanie); łowiska kamienia pokazują też profil expowiska. Kamień Lochu tak samo. Teodor bez zmian: jego okno to sklep
+  kamieni, bez EXP i dropu. Przy otwarciu okna wszystko zwinięte.

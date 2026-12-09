@@ -47,6 +47,8 @@ local stoneSets = scope:Value(false)
 -- before the places came (only its places)
 local stoneShown = scope:Value(nil :: string?)
 local stoneMap = scope:Value(nil :: string?)
+-- owner 2026-12-09: the place whose details and button are folded out (names only at first)
+local stoneOpen = scope:Value(nil :: string?)
 
 local function toastError(err: string?)
 	Sounds.play("error")
@@ -280,6 +282,7 @@ function GatherController.OpenStonePicker(index: number, kind: string, sets: boo
 	stoneSets:set(sets == true)
 	stoneShown:set(nil)
 	stoneMap:set(map)
+	stoneOpen:set(nil)
 	WindowManager.Open("stonepicker")
 end
 
@@ -307,6 +310,7 @@ function GatherController.Init(registry)
 				Sets = stoneSets,
 				Shown = stoneShown,
 				Map = stoneMap,
+				Open = stoneOpen,
 				ShowModal = function(spec: any)
 					WindowManager.ShowModal(spec)
 				end,

@@ -304,6 +304,34 @@ T.describe("Everlasting teleport stones (owner 2026-11-01)", function()
 		end
 	end)
 
+	-- Owner 2026-12-09 ("żeby była sama nazwa, a to w opcji rozwijanej, wtedy będzie czytelniej, np. po kliknięciu"): the
+	-- Map Stone's places (and the portals' areas) are rows of their names; a click folds out the levels, the monsters,
+	-- the hunting ground and the button that goes, which sets an Everlasting stone not set yet (asked first).
+	T.it("the Map Stone's places are names that fold out, the button inside", function()
+		local fs = require("@lune/fs")
+		local picker = fs.readFile("src/client/UI/Screens/StonePicker.luau")
+		for _, needle in
+			{
+				"FoldRow.new(s, {",
+				'T(if everlasting then "teleport.setHere" else "teleport.go")',
+				"Disabled = row.locked == true or row.pick == nil",
+				"AreaProfileText.mults(use, profile)",
+			}
+		do
+			T.expect({ needle, string.find(picker, needle, 1, true) ~= nil }).toEqual({ needle, true })
+		end
+		-- the opener folds every row: a stone opens its list with names only
+		local gather = fs.readFile("src/client/Controllers/GatherController.luau")
+		T.expect(string.find(gather, "stoneOpen:set(nil)", 1, true) ~= nil).toBe(true)
+		local world = fs.readFile("src/client/Controllers/WorldController.luau")
+		T.expect(string.find(world, "pickerOpen:set(nil)", 1, true) ~= nil).toBe(true)
+		for _, lang in { "pl", "en" } do
+			for _, key in { "teleport.go", "teleport.setHere", "portal.choose.levels", "portal.choose.monsters" } do
+				T.expect({ lang, key, Locale.has(key, lang) }).toEqual({ lang, key, true })
+			end
+		end
+	end)
+
 	T.it(
 		"owner 2026-12-08: an everlasting stone goes through the deposit, the Portal Master binds what he sells",
 		function()

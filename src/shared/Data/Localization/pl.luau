@@ -1639,6 +1639,9 @@ return {
 	["teleport.hereRow"] = "Tutaj, gdzie stoisz",
 	["teleport.backToMaps"] = "← Wszystkie mapy",
 	["teleport.pickPlace"] = "Kamień jest ustawiony na mapę {map}. Wybierz jeszcze miejsce na niej, też na stałe.",
+	-- owner 2026-12-09: the button of an open place in the Map Stone's list
+	["teleport.go"] = "Teleportuj",
+	["teleport.setHere"] = "Ustaw tutaj",
 	["teleport.alreadyHere"] = "Już tu jesteś.",
 	["teleport.spotBad"] = "Stań na suchym, wolnym miejscu, by ustawić tu kamień.",
 	["tooltip.stonePick"] = "Przy użyciu wybierzesz miejsce na tej mapie",
@@ -1705,6 +1708,9 @@ return {
 	["portal.choose.go"] = "Ruszaj",
 	["portal.choose.recommended"] = "★ Polecane",
 	["portal.choose.fromLevel"] = "od poz. {level}",
+	-- owner 2026-12-09: the open area of "Dokąd?" and of the Map Stone (Components/FoldRow)
+	["portal.choose.levels"] = "Poziomy {min}–{max}",
+	["portal.choose.monsters"] = "Potwory: {list}",
 	["portal.areaLocked"] = "To expowisko otworzy się na wyższym poziomie.",
 	["portal.warnRed"] = "Wchodzisz do strefy PvP bez ograniczeń. Inni gracze mogą Cię zaatakować w każdej chwili.",
 	["portal.warnLevel"] = "Potwory są tam dla Ciebie groźne. Zalecany poziom: {level}+.",

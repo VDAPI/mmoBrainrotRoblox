@@ -129,7 +129,10 @@ lawy przecinają tunele tylko pod mostami (kaniony mają łagodne zbocza żużlu
   - domyślnie najniższy obszar;
   - wyższy można wybrać, gdy poziom gracza ≥ minimalny poziom obszaru (inaczej kłódka „od poz. X”);
   - każdy obszar ma punkt przybycia przy drodze, min. 35 st. od grup potworów;
-  - kamień teleportu na mapę daje ten sam wybór.
+  - kamień teleportu na mapę daje ten sam wybór (od 2026-12-09 miejsca mapy, §13b);
+  - wiersz to sama nazwa obszaru (pasek koloru poziomu, kłódka, ◈ zlecenia i ★ polecanego); klik zaznacza go i rozwija
+    poziomy, potwory i profil expowiska (EXP, przedmioty, złoto, opis pod (i)), drugi klik zwija; zamknięty obszar też
+    się rozwija, ale wyborem nie zostaje (właściciel 2026-12-09: „żeby była sama nazwa, a to w opcji rozwijanej”).
 - **Czytelność poziomów na mapie** (zmiana po testach S20):
   - mocniejsze kolory obszarów i legenda pasm względem poziomu gracza („łatwe” … „niebezpieczne”);
   - znacznik „Polecane” i lista obszarów przy każdej mapie;
@@ -142,8 +145,8 @@ lawy przecinają tunele tylko pod mostami (kaniony mają łagodne zbocza żużlu
 - **Profile expowisk** (zmiana S33): na tym samym przedziale poziomów gracz wybiera, czego szuka. Obszar może mieć profil
   (`profile` w `Data/Areas/*`, mnożniki tylko w `Data/AreaProfiles`); bez profilu wszystko ×1. Serwer stosuje mnożniki
   przy pojawieniu się potwora (HP, atak), przy odrodzeniu grupy i przy nagrodzie (EXP przed podziałem w grupie, tylko
-  za zabicia, nie za questy; złoto; drop). Klient tylko je pokazuje: linia profilu w oknie „Dokąd?” (opis po tapnięciu
-  wiersza, „Polecane” = najlepszy obszar każdego profilu), karta i znaczek na mapie świata (przełącznik „Profile
+  za zabicia, nie za questy; złoto; drop). Klient tylko je pokazuje: linia profilu w rozwiniętym wierszu okna „Dokąd?” i
+  Kamienia Mapy (opis pod (i), „Polecane” = najlepszy obszar każdego profilu), karta i znaczek na mapie świata (przełącznik „Profile
   expowisk” w legendzie), znaczek za nazwą na banerze, minimapie i na pasku potwora.
 
   | profil | gracz czuje | grupy 1/2/3/4 | respawn | HP / atak | EXP | złoto | szansa przedmiotu | najlepsza rzadkość źródła | materiały |
@@ -778,10 +781,12 @@ konkretne miejsce na mapie”. Reguły w `Logic/StonePlaces` (okno `StonePicker`
   skupiec, apteka, karczma, świątynia, dom gildii, stajnia, loża łowców, wieża magów, zbrojmistrz, arena); serwer
   szuka wolnego miejsca przy drzwiach. Jaskinia i krypta: wejście. Miejsce w łowisku otwiera się na jego poziomie
   minimalnym, jak w oknie portalu (zamknięte: kłódka i „od poz. X”).
-- **Wybór.** Kamień otwiera listę odwiedzonych map; klik w mapę pokazuje jej miejsca (sekcje: Łowiska, Jaskinie,
-  Postacie; „← Wszystkie mapy” wraca). Mapa z jednym miejscem (jaskinia) prowadzi od razu. Zwykły kamień leci po kliknięciu
-  miejsca (5 s kanału jak dotąd), wieczny pyta przed ustawieniem („Kamień zawsze przeniesie Cię tutaj: Łąki · Wilcze
-  Wzgórza”).
+- **Wybór.** Kamień otwiera listę odwiedzonych map (same nazwy, „tu jesteś” przy obecnej); klik w mapę pokazuje jej
+  miejsca (sekcje: Łowiska, Jaskinie, Postacie; „← Wszystkie mapy” wraca). Mapa z jednym miejscem (jaskinia) prowadzi od
+  razu. Miejsce to wiersz z samą nazwą (właściciel 2026-12-09): klik rozwija poziomy, potwory i profil expowiska
+  łowiska, poziomy jaskini, rolę postaci i przycisk. Zwykły kamień leci po „Teleportuj” (5 s kanału jak dotąd), wieczny
+  po „Ustaw tutaj” pyta przed ustawieniem („Kamień zawsze przeniesie Cię tutaj: Łąki · Wilcze Wzgórza”). Kamień Lochu:
+  lochy w ten sam sposób (wymagany poziom i przycisk).
 - **„Tutaj, gdzie stoisz”** (tylko Wieczny Kamień Mapy, na mapie, na którą wolno go ustawić): kamień zapamiętuje
   dokładnie to miejsce. Serwer sam mierzy podłogę pod postacią (także w skoku i na wierzchowcu), odmawia w wodzie, bez
   miejsca na postać i w łowisku powyżej poziomu postaci („Stań na suchym, wolnym miejscu, by ustawić tu kamień.”);
@@ -1938,7 +1943,8 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
   Co nowego, „Dokąd?”, rozmowa z questem, nowy list, zakładanie gildii) mają akcję w przypiętej stopce okna, a treść
   przewija się nad nią; Krwawy Księżyc bez akcji ma w stopce miejsce gracza. Pod paskiem tytułu okno nie powtarza
   tytułu: nagroda dnia zaczyna od „Dzień 3 z 7”, Krwawy Księżyc od stanu i krótkiego opisu z (i). „Dokąd?”: 560×720, na
-  telefonie zwarte wiersze, ostrzeżenia portalu jedną linią, pod nimi 2 regiony na telefonie i 5 na PC. Wiersze list
+  telefonie zwarte wiersze, ostrzeżenia portalu jedną linią, pod nimi same nazwy obszarów (3 na telefonie, 9 na PC),
+  a rozwinięty obszar mieści się cały, na PC z 5 nazwami pod nim (właściciel 2026-12-09). Wiersze list
   mają 48, z drugą linią 64 (osiągnięcia na telefonie jedną linią, bestiariusz jedną linią na każdym urządzeniu, znajomi
   56); małe przyciski mają na dotyku 44 px wysokości, na PC 40. Dziennik: 680 szerokości, sześć zakładek całych w
   1280×720. Koło emotek i panel łowienia układają się w warstwie okien (bezpieczny obszar urządzenia). Koło emotek:

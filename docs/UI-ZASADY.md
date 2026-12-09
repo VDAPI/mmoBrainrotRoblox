@@ -97,6 +97,11 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - Nagłówek, który nie jest `Section` (panel HUD, grupa ustawień), bierze ten sam stan i zapis z
     `Section.state(scope, id)`.
 - `Details` („Więcej ▸”) służy tylko dłuższemu tekstowi pod krótką linią. Stan trwa do końca sesji.
+- Listy celów podróży to wiersze z samą nazwą (`Components/FoldRow`, właściciel 2026-12-09: „żeby była sama nazwa, a
+  to w opcji rozwijanej”): okno „Dokąd?” portali i bram miasta, miejsca Kamienia Mapy, lochy Kamienia Lochu. Klik w
+  nazwę rozwija szczegóły (poziomy, potwory, profil expowiska z (i), przycisk kamienia), drugi klik zwija. Otwarty jest
+  jeden wiersz naraz, okno otwiera się ze wszystkimi zwiniętymi i niczego nie zapisuje. Przy nazwie zostają tylko
+  znaki: pasek koloru poziomu, 🔒, ◈ zlecenia, ★ polecanego.
 - Domyślnie otwarte jest to, czego okno dotyczy. Zwinięte jest wszystko, czego nie trzeba do głównej akcji.
 - HUD:
   - grupy tropiciela jak w decyzjach: fabuła i śledzone poboczne rozwinięte; zlecenia łowieckie, dnia i tygodnia oraz

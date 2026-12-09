@@ -473,6 +473,8 @@ end
 local pickerMap = scope:Value(nil :: string?)
 local pickerWarnings = scope:Value({} :: { string })
 local pickerSelected = scope:Value(nil :: string?)
+-- owner 2026-12-09: the area whose details are folded out (only names at first)
+local pickerOpen = scope:Value(nil :: string?)
 local pickerBusy = scope:Value(false)
 local pickerGo: ((areaId: string) -> (boolean, string?))? = nil
 
@@ -480,6 +482,12 @@ local function pickerConfirm()
 	local areaId = Fusion.peek(pickerSelected)
 	local go = pickerGo
 	if not areaId or not go or Fusion.peek(pickerBusy) then
+		return
+	end
+	-- Enter on a locked area (the lowest one is chosen at first, even when it is locked) does what the button does
+	local area = Areas.areaById(areaId)
+	if area and AreaAdvice.locked(area, State.Get({ "character", "level" }) or 1) then
+		Sounds.play("error")
 		return
 	end
 	pickerBusy:set(true)
@@ -502,6 +510,7 @@ function WorldController.OpenAreaPicker(mapId: string, warnings: { string }, go:
 	pickerMap:set(mapId)
 	pickerWarnings:set(warnings)
 	pickerSelected:set(if first then first.id else nil)
+	pickerOpen:set(nil)
 	pickerGo = go
 	WindowManager.Open("areapicker")
 end
@@ -776,6 +785,7 @@ function WorldController.Init(registry)
 				MapId = pickerMap,
 				Warnings = pickerWarnings,
 				Selected = pickerSelected,
+				Open = pickerOpen,
 				Busy = pickerBusy,
 				OnGo = pickerConfirm,
 			})
