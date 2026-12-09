@@ -6364,3 +6364,7 @@
   światła; Łańcuch Błyskawic bez poświaty końca pioruna (3–5 × szerokość, tu 4,5–7,5 studa zasłaniało piorun),
   mniejszy rdzeń trafienia; Piorun większy w locie (szersza smuga, poświata na czubku) i przy trafieniu (dłuższy
   piorun, ślad pęknięć); środek głowicy Młota złoty (cieńszy pręt, mniej nakładającego się światła).
+- Dodatkowe ciosy przełomów w szkole umiejętności (2026-12-09, „na jedno kopyto”): rozprysk, echo, podział wybuchu,
+  ogłuszenie wokół i przyciąganie umiejętności z podpisem (`sg`) rysuje `Vfx/SgExtra` w jej szkole (ogień, lód,
+  błyskawica, arkana, święte światło, leczenie, wiatr, jad, stal, szał) zamiast wspólnego `Library.shockwave`; szkoła
+  z żywiołu, potem z koloru wpisu (`holy`, `heal`), potem z klasy (szał: ciemnokarmazynowe umiejętności Wojownika).

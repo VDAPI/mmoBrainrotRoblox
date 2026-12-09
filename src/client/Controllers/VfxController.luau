@@ -76,6 +76,7 @@ local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Juice = require(script.Parent.Parent.Vfx.Juice)
 local Library = require(script.Parent.Parent.Vfx.Library)
 local LmPieces = require(script.Parent.Parent.Vfx.LmPieces)
+local SgExtra = require(script.Parent.Parent.Vfx.SgExtra)
 local LmVfxPieces = require(ReplicatedStorage.Shared.Data.LmVfxPieces)
 local SgVfxPieces = require(ReplicatedStorage.Shared.Data.SgVfxPieces)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -1562,6 +1563,31 @@ local function ownExtra(
 	return true
 end
 
+-- 2026-12-09 (owner: "na jedno kopyto"): a signed skill's splash, echo, split blast, stun round and pull in its own
+-- school (Vfx/SgExtra) instead of the shared shock ring; false when the skill has no signature (the shared look).
+local function sgExtra(
+	kind: string,
+	skill: SkillData.SkillDef,
+	entry: SkillVfx.Entry?,
+	data: { [string]: any },
+	at: Vector3?,
+	radius: number,
+	color: Color3,
+	simple: boolean
+): boolean
+	if not entry or not entry.sg or not at then
+		return false
+	end
+	local element = if type(data.el) == "string" then data.el else skill.element
+	local school = SgExtra.school(skill.class, element, entry.color, color)
+	local ok, err = pcall((SgExtra :: any)[kind], at, radius, school, color, simple)
+	if not ok and not pieceErrors["sgx:" .. kind] then
+		pieceErrors["sgx:" .. kind] = true
+		warn(`[VfxController] SgExtra.{kind}: {tostring(err)}`)
+	end
+	return true
+end
+
 local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caster: Model?)
 	local v = data.v
 	local entry = SkillVfx[skill.id]
@@ -1812,21 +1838,31 @@ local function onExtra(data: { [string]: any }, skill: SkillData.SkillDef, caste
 	elseif v == "lingering" then
 		Library.lingering(at, radius, tostring(data.k or "burn"), color, tonumber(data.d) or 3, simple)
 	elseif v == "splitImpact" then
-		Library.burst(at, 4, color, nil, simple)
-		Library.shockwave(at, radius, color, 0.3, true)
+		if not sgExtra("split", skill, entry, data, at, radius, color, simple) then
+			Library.burst(at, 4, color, nil, simple)
+			Library.shockwave(at, radius, color, 0.3, true)
+		end
 	elseif v == "echo" then
-		Library.shockwave(at, radius, color, 0.5, simple)
-		Library.cracks(at, radius * 0.6, color, 0.9, true)
+		if not sgExtra("echo", skill, entry, data, at, radius, color, simple) then
+			Library.shockwave(at, radius, color, 0.5, simple)
+			Library.cracks(at, radius * 0.6, color, 0.9, true)
+		end
 		shakeNear(at, 0.3, caster)
 	elseif v == "splash" then
-		Library.shockwave(at, radius, color, 0.3, true)
+		if not sgExtra("splash", skill, entry, data, at, radius, color, simple) then
+			Library.shockwave(at, radius, color, 0.3, true)
+		end
 	elseif v == "stunBurst" then
-		Library.shockwave(at, radius, Color3.fromHex("#F2E85A"), 0.35, simple)
-		Library.burst(at, 3, Color3.fromHex("#F2E85A"), nil, simple)
+		if not sgExtra("stun", skill, entry, data, at, radius, color, simple) then
+			Library.shockwave(at, radius, Color3.fromHex("#F2E85A"), 0.35, simple)
+			Library.burst(at, 3, Color3.fromHex("#F2E85A"), nil, simple)
+		end
 	elseif v == "pull" then
-		Library.shockwave(at, radius, color, 0.35, simple)
-		Library.rune(at, radius * 0.5, color, 0.5, true, circleOf(skill, entry))
-		Library.dust(at, 1, simple) -- S80 (ROZWOJ 12.4): dust of the dragged enemies
+		if not sgExtra("pull", skill, entry, data, at, radius, color, simple) then
+			Library.shockwave(at, radius, color, 0.35, simple)
+			Library.rune(at, radius * 0.5, color, 0.5, true, circleOf(skill, entry))
+			Library.dust(at, 1, simple) -- S80 (ROZWOJ 12.4): dust of the dragged enemies
+		end
 	end
 end
 

@@ -16243,6 +16243,10 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `CORE.chainLightning` 1,6, `sgmLightningBoltShot` (smuga 0,65, poświata na czubku przez `SgKit.over`),
   `sgmLightningBoltHit` (piorun z 8 studów, `cracks`), `sgcHammer` (pasmo bursztynu, pręt 0,45). Pliki:
   `Vfx/SgHunter`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Vfx/SgCleric`, `Data/SgVfxMage`.
+- Dodatkowe ciosy przełomów: `Vfx/SgExtra` (`school`, `splash`, `echo`, `split`, `stun`, `pull`; wygląd szkoły:
+  cząsteczka, iskry, obłok, łuki błyskawic, pęknięcia), `VfxController` `sgExtra` (dla wpisów `sg`, bez podpisu stary
+  wygląd). Przegląd 5 rodzajów × 11 szkół w Lune na makiecie silnika: bez błędów. Pliki: `Vfx/SgExtra`,
+  `Controllers/VfxController`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały
