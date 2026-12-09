@@ -81,6 +81,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EmoteClip = require(ReplicatedStorage.Shared.Logic.EmoteClip)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
 local Gait = require(ReplicatedStorage.Shared.Logic.Gait)
+local Locomotion = require(ReplicatedStorage.Shared.Data.Locomotion)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
 local LookAnim = require(ReplicatedStorage.Shared.Logic.LookAnim)
@@ -1699,6 +1700,39 @@ local function lifeOf(
 	}, CharacterLife.familyOf(if type(kind) == "string" then kind else nil))
 end
 
+-- Owner's review 2026-12-08 (the head bowed at idle): the neck pitch the playing locomotion clips give back
+-- (Data/Locomotion.neckPitch) by their weights, read a few times a second and eased so a blend never snaps the head.
+type NeckFix = { at: number, target: number, value: number }
+local neckFixes: { [Model]: NeckFix } = setmetatable({}, { __mode = "k" }) :: any
+local NECK_FIX_EVERY = 0.15
+local NECK_FIX_RATE = 8
+
+local function neckFixOf(model: Model, now: number, dt: number): number
+	local fix = neckFixes[model]
+	if not fix then
+		fix = { at = -math.huge, target = 0, value = 0 }
+		neckFixes[model] = fix
+	end
+	if now - fix.at >= NECK_FIX_EVERY then
+		fix.at = now
+		local target = 0
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+		if animator then
+			for _, track in animator:GetPlayingAnimationTracks() do
+				local animation = track.Animation
+				local degrees = animation and Locomotion.neckPitch[animation.AnimationId]
+				if degrees then
+					target += degrees * track.WeightCurrent
+				end
+			end
+		end
+		fix.target = target
+	end
+	fix.value += (fix.target - fix.value) * math.min(1, NECK_FIX_RATE * dt)
+	return fix.value
+end
+
 local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPose.Pose?, dt: number)
 	-- A skill motion owns its joints; the basic attack the rest of the arms (S28).
 	local skillPose: AttackPose.Pose? = nil
@@ -1779,6 +1813,18 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 	local busy = pose ~= nil or skillPose ~= nil or attackClip or skillClip
 	-- 2026-12-07: the living layer (lean, bank, landing, combat stance, head; Logic/CharacterLife)
 	local life, stanceArms, stanceWeight = lifeOf(model, now, dt, busy, ride, hold)
+	-- the idle clip's bowed head lifted back (Data/Locomotion.neckPitch)
+	local neckFix = if hold then 0 else neckFixOf(model, now, dt)
+	if math.abs(neckFix) > 0.2 then
+		local pose: CharacterLife.Pose = life or {}
+		local neck = pose.neck
+		if neck then
+			neck[1] += neckFix
+		else
+			pose.neck = { neckFix, 0, 0, 0 }
+		end
+		life = pose
+	end
 	-- owner 2026-12-07: the whole body takes part in a basic attack (anticipation, lunge; Logic/AttackBody)
 	if attack and pose and not ride then
 		local t = hold or (attack.frozenAt or now) - attack.start

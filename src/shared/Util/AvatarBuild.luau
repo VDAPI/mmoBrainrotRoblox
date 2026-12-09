@@ -1527,7 +1527,8 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 		end
 		-- the piece in the kit's frame (studs), then relative to where its part stood
 		local local0 = frame:ToObjectSpace(item.CFrame)
-		local offset = CFrame.new(local0.Position * scale - vec(rest.at)) * local0.Rotation
+		local lift = if piece.attach == "Head" then ClassKits.HAT_LIFT[kit] or 0 else 0
+		local offset = CFrame.new(local0.Position * scale - vec(rest.at) + Vector3.new(0, lift, 0)) * local0.Rotation
 		local grow = to.Size / vec(rest.size)
 		-- owner 2026-12-07 (body editor): a turned piece grows along its own axes as much as the part does along them
 		local turn = local0.Rotation
