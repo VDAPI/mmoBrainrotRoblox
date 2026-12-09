@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Config = require(Shared.Config)
 local Keybinds = require(Shared.Logic.Keybinds)
 local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
@@ -59,9 +60,9 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	quality = function(value)
 		return value == "high" or value == "medium" or value == "low" -- W01: medium
 	end,
-	-- W29: the client's first-entry pick (Logic/AutoQuality); applied only while the player has not chosen a level.
+	-- W29: the client's device pick (Logic/AutoQuality); applied only while the player has not chosen a level.
 	qualityAuto = function(value)
-		return value == "medium" or value == "low"
+		return value == "high" or value == "medium" or value == "low"
 	end,
 	-- W01: the camera: free (the Roblox camera) or from above at an angle (CameraController).
 	cameraMode = function(value)
@@ -188,16 +189,22 @@ function SettingsService.Start()
 			CosmeticService.SetRobloxAvatar(player, value) -- S132: writes the setting and refreshes the appearance
 			return
 		end
-		-- W29: the automatic level once, then never again; a choice in the menu ends the automatic pick for good
+		-- W29: the automatic level follows the device (2026-12-09: before, the first pick stuck to the account, so a
+		-- phone session left the PC on low); a choice in the menu ends the automatic pick for good
 		if name == "qualityAuto" then
 			if PlayerStateService.Get(player, { "account", "settings", "qualityPicked" }) ~= true then
 				PlayerStateService.Set(player, { "account", "settings", "quality" }, value)
-				PlayerStateService.Set(player, { "account", "settings", "qualityPicked" }, true)
+				PlayerStateService.Set(
+					player,
+					{ "account", "settings", "qualityByDevice" },
+					value ~= Config.Graphics.default
+				)
 			end
 			return
 		end
 		if name == "quality" then
 			PlayerStateService.Set(player, { "account", "settings", "qualityPicked" }, true)
+			PlayerStateService.Set(player, { "account", "settings", "qualityByDevice" }, false)
 		end
 		PlayerStateService.Set(player, { "account", "settings", name }, value)
 	end)

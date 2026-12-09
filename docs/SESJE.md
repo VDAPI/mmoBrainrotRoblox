@@ -16233,6 +16233,9 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - Dziewiąta runda w Studio: brak smug Kroku Wiatru / Leczenia / Wiru to niska jakość grafiki konta przeglądu
   (`SgKit.ribbon` przy `simple` i `SgKit.low()` nie rysował smugi) → `trailOn(…, lite)` (sam rdzeń na niskiej),
   `SgKit.amount` bez podwójnego cięcia. Plik: `Vfx/SgKit`.
+- Jakość grafiki za urządzeniem: `Logic/AutoQuality.pick(touchOnly, shortSide, current, byDevice)`,
+  `settings.qualityByDevice` (`AccountSchema`), `SettingsService` (`qualityAuto` przyjmuje `high`, nie ustawia
+  `qualityPicked`), `SettingsController.autoQuality`; `tests/autoquality.spec`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

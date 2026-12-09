@@ -6346,3 +6346,8 @@
   złoty z poświatą zamiast białych desek, słup Leczenia z poświatą i jasną nitką, w oknie umiejętności obszar
   najwyżej 4,5 studa promienia (`PREVIEW_RADIUS`).
 - Mapy krain na wiki (2026-12-09, workflow Wiki czerwony od przebudowy Łąk): krainy leżą na tej samej rzeźbie terenu co mapa świata w grze (`Logic/MapRelief` 1024 px → `wiki/public/img/maps/<mapa>-relief.webp`, krok `npm run data`), nad nią tylko kształty szkicu, które nie są samym lądem (`LAND` z `UI/MapSketch`), i ostra linia wolnego brzegu (`MapRim.contour(0)`); viewBox zostaje kwadratem mapy z danych. Szczegóły: `docs/WIKI.md` → „Decyzje” 2026-12-09.
+- Automatyczna jakość grafiki idzie za urządzeniem (2026-12-09, zmienia W29 „raz i nigdy więcej”): telefon dostaje
+  niską, tablet średnią, a komputer wraca do domyślnej wysokiej, gdy poziom ustawił automat
+  (`settings.qualityByDevice`); wybór w menu kończy automat na zawsze. Wcześniej jedna sesja na telefonie albo
+  w emulatorze telefonu w Studio zostawiała konto na niskiej także na PC (bez smug umiejętności, 1/3 cząsteczek).
+  Stare konta z automatem sprzed zmiany mają `qualityPicked = true`: zostają, aż gracz sam wybierze poziom.

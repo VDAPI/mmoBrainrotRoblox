@@ -83,7 +83,8 @@ function SettingsController.Init()
 	sfxGroup.Parent = SoundService
 end
 
--- W29: on a phone or a tablet that never chose a level, ask the server once for the lighter one (Logic/AutoQuality).
+-- W29: while the player never chose a level, once a session ask the server for this device's level: the lighter one
+-- on a phone or a tablet, back to the default on a keyboard device after a phone's pick (Logic/AutoQuality).
 local autoAsked = false
 local function autoQuality()
 	if autoAsked or State.Get({ "account", "settings", "qualityPicked" }) ~= false then
@@ -95,7 +96,12 @@ local function autoQuality()
 	end
 	local view = camera.ViewportSize
 	local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local level = AutoQuality.pick(touchOnly, math.min(view.X, view.Y))
+	local level = AutoQuality.pick(
+		touchOnly,
+		math.min(view.X, view.Y),
+		State.Get({ "account", "settings", "quality" }),
+		State.Get({ "account", "settings", "qualityByDevice" }) == true
+	)
 	autoAsked = true
 	if level then
 		Net.Send("SetSetting", "qualityAuto", level)

@@ -50,7 +50,8 @@ function AccountSchema.accountTemplate(): AccountData
 			musicVolume = 0.6,
 			ambientVolume = 0.7,
 			quality = "high",
-			qualityPicked = false, -- W29: the player chose the level (or the first-entry pick ran); reconcile
+			qualityPicked = false, -- W29: the player chose the level in the menu (before 2026-12-09 also the device pick)
+			qualityByDevice = false, -- 2026-12-09: the level came from the device pick (Logic/AutoQuality; reconcile)
 			minimapRotate = false,
 			cameraSens = 1,
 			shake = 1,
