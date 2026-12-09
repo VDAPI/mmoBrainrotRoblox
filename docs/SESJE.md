@@ -16539,3 +16539,8 @@ Zgłoszenia właściciela z gry na żywo.
   `TargetController.OnGroundClick` podaje punkt ekranu i czy to dotyk; `NavController.WalkToNpc`.
 - Ustawienie `account.settings.clickMove` (Types, AccountSchema, SettingsService, GameMenu, `menu.clickMove*` pl/en),
   `Config.Nav.clickRange` / `clickArrive`.
+
+## 2026-12-09 Garderoba + bonusy zwierzaków
+- Wardrobe.luau: lista wierszy → VendorShop.shelf + własny pasek (VendorShop.bar), nazwa pod posiadaną kartą (VendorShop Entry.Caption), bonus zwierzaka nad podglądem i w pasku.
+- Data/PetBonuses + CosmeticService źródło "pet" (Invalidate przy spawnPet); tests/petbonuses.spec.
+- ClassLooks: fryzury bez `paid`; CharacterLook.changeCost/canChange: zmiana tylko włosów u Cyrulika za 0; LookWindow „Włosy i broda: za darmo.”

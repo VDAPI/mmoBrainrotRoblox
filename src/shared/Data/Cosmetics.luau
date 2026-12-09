@@ -1,5 +1,6 @@
 --!strict
--- Cosmetics and pets (DESIGN §22): looks only, never stats. Bought with Dragon Shards in the wardrobe and
+-- Cosmetics and pets (DESIGN §22): looks only, never stats (owner 2026-12-09: except pets, two small bonuses each,
+-- Data/PetBonuses). Bought with Dragon Shards in the wardrobe and
 -- owned by the account. Visuals are placeholders built from parts/particles (Util/CosmeticLook); real
 -- models can replace them later without touching this table's shape.
 --   outfit  : body colours + accessory parts ("hood", "crown", "cape", "pauldrons", "horns", "halo", "mask")

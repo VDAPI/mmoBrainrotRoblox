@@ -129,8 +129,6 @@
     {"class":"Mage","color":"#7A3A1E","color2":"#5A3A22","icon":"☘","id":"outfit_mage_autumn","kind":"outfit","name":{"en":"Autumn Druid","pl":"Druid Jesieni"}},
     {"color":"#A8BCCB","icon":"◐","id":"look_skin_frost","kind":"look","name":{"en":"Skin: Frost","pl":"Skóra: mroźna"}},
     {"color":"#6A5A7E","icon":"◐","id":"look_skin_dusk","kind":"look","name":{"en":"Skin: Dusk","pl":"Skóra: zmierzchowa"}},
-    {"color":"#5A3A24","icon":"✂","id":"look_hair_mane","kind":"look","name":{"en":"Hairstyle: wild mane","pl":"Fryzura: grzywa"}},
-    {"color":"#5A3A24","icon":"✂","id":"look_hair_warrior","kind":"look","name":{"en":"Hairstyle: warrior's braid","pl":"Fryzura: warkocz wojownika"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_handlebar","kind":"look","name":{"en":"Beard: Handlebar moustache","pl":"Zarost: podkręcone wąsy"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_muttonchops","kind":"look","name":{"en":"Beard: Mutton chops","pl":"Zarost: bokobrody"}},
     {"color":"#4A3020","icon":"✂","id":"look_beard_forked","kind":"look","name":{"en":"Beard: Forked beard","pl":"Zarost: rozwidlona broda"}},
@@ -153,7 +151,7 @@
     {"id":"aura","name":{"en":"Auras","pl":"Aury"}},
     {"id":"trail","name":{"en":"Trails","pl":"Ślady"}},
     {"id":"weapon","name":{"en":"Weapon FX","pl":"Efekty broni"}},
-    {"id":"pet","name":{"en":"Pets","pl":"Pety"}},
+    {"id":"pet","name":{"en":"Pets","pl":"Zwierzaki"}},
     {"id":"mountskin","name":{"en":"Mounts","pl":"Wierzchowce"}},
     {"id":"dye","name":{"en":"Dyes","pl":"Barwniki"}},
     {"id":"frame","name":{"en":"Frames","pl":"Ramki"}},
@@ -164,7 +162,7 @@
     {"id":"look","name":{"en":"Features","pl":"Rysy postaci"}}
   ],
   "texts": {
-    "hint": {"en":"Click an item to try it on. Looks only, no stats.","pl":"Kliknij przedmiot, by go przymierzyć. Tylko wygląd, bez statystyk."},
+    "hint": {"en":"Click an item to try it on. Looks only (pets: two small bonuses).","pl":"Kliknij przedmiot, by go przymierzyć. Tylko wygląd (zwierzaki: 2 małe bonusy)."},
     "pack": {"en":"For cosmetics, pets, scrolls and services. Never for power.","pl":"Na kosmetyki, pety, zwoje i usługi. Nigdy na siłę postaci."},
     "wardrobe": {"en":"Outfits, auras, trails, weapon effects and pets.","pl":"Stroje, aury, ślady, efekty broni i pety."}
   }

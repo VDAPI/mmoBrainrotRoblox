@@ -6524,3 +6524,8 @@
   na to miejsce (ścieżka `Util/PathAgent`, złoty pierścień w celu), klik w NPC idzie do niego jak „Idź”. Tylko myszka
   (dotyk bez zmian), nie w shift lock / 1. osobie i nie w Auto Polowaniu. Cel przewodnika zostaje. Ustawienie „Chodzenie
   kliknięciem” (Walka, domyślnie włączone).
+
+## 2026-12-09 garderoba, fryzury, zwierzaki (właściciel)
+- Fryzur nie sprzedajemy (hair_mane, hair_warrior za darmo). U Cyrulika zmiana samych włosów / koloru / brwi / brody nic nie kosztuje i nie zużywa darmowej zmiany (CharacterLook.hairOnly). Płatne brody zostają jako odblokowanie.
+- Każdy zwierzak daje 2 małe bonusy (Data/PetBonuses, źródło statystyk "pet"): złoto/łup/EXP 1–3 %, szybkość 2 %, kryt 0,5 %, odporność 3 %, mikstury −3–4 %. Nigdy obrażenia ani obrona decydująca o walce.
+- Lista garderoby = półka kart jak u handlarzy (VendorShop): grupy Twoje / Oferta tygodnia / Do kupienia / Do zdobycia, pasek wybranej karty z przyciskami.

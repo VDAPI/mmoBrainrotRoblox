@@ -63,6 +63,7 @@ export type Entry = {
 	Tip: string?, -- the hover line of an icon that is no item slot (its name and what it is)
 	TipDetails: string?,
 	Badge: string?, -- the corner badge: "1/2", "×3", "✓"
+	Caption: string?, -- under the icon where a card without a price has none (the wardrobe: an owned look's name)
 	Dim: boolean?, -- cannot be bought now (level, class, limit, owned)
 	Note: string?, -- the bar's second line (rich text: the reason in red)
 	Max: number?, -- the amount goes up to this (more than 1: − n + Max)
@@ -86,6 +87,8 @@ local VendorShop = {}
 
 -- The bar's width until it is measured: an NPC window's content on PC (WindowFrame.NPC less its padding).
 VendorShop.WIDTH = 1036
+-- The bar's height (the wardrobe places its own bar under its shelf).
+VendorShop.BAR = V.bar
 -- The least height of a whole vendor (VendorShop.new): the top row, one group's header over a row of cards, the bar.
 VendorShop.MIN_HEIGHT = V.top + V.header + 4 + V.card.h + 10 + V.gap + V.bar
 
@@ -308,6 +311,25 @@ local function card(s: Scope, use: Use, entry: Entry, order: number, picked: Fus
 							TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
 						}),
 					},
+				})
+				elseif entry.Caption then s:New("TextLabel")({
+					Name = "Caption",
+					Position = UDim2.fromOffset(3, 6 + V.icon + 4),
+					Size = UDim2.new(1, -6, 0, 22),
+					BackgroundTransparency = 1,
+					Text = entry.Caption,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = TextMeasure.fitSize(
+						use,
+						entry.Caption,
+						Theme.Fonts.BodyMedium,
+						Theme.TextSize.Caption,
+						Theme.TextSize.Caption - 2,
+						V.card.w - 6
+					),
+					TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 2,
 				})
 				else nil :: any,
 			-- the corner badge

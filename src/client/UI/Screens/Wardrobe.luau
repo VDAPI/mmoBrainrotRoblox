@@ -65,6 +65,7 @@ local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
+local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -91,6 +92,7 @@ local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local VendorShop = require(script.Parent.Parent.Components.VendorShop)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 local WardrobeTransmog = require(script.Parent.WardrobeTransmog)
 local WardrobeStart = require(script.Parent.Parent.WardrobeStart)
@@ -267,6 +269,19 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 		)
 	end
 	return ""
+end
+
+-- Owner 2026-12-09: a pet's two small bonuses in one short line ("+3% złota · +1% łupu"; "" for none).
+local function petBonusText(use: Fusion.Use, id: string?): string
+	local parts: { string } = {}
+	local decimal = Text.get(use, "format.decimal")
+	for _, b in PetBonuses.get(id) do
+		local v = if b.value == math.floor(b.value)
+			then tostring(b.value)
+			else (string.gsub(string.format("%.1f", b.value), "%.", decimal))
+		table.insert(parts, Text.get(use, `petbonus.{b.stat}`, { v = v }))
+	end
+	return table.concat(parts, " · ")
 end
 
 local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
@@ -580,16 +595,55 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			arg2 = price,
 		}
 	end
-	local rows = scope:Computed(function(use, s: Scope): { Instance }
-		local list = {}
+	-- Owner 2026-12-09 ("the wardrobe is all wrong"): the list is the shelf every vendor has (Components/VendorShop):
+	-- cards in groups (yours, the offer of the week, for sale, to earn), the name under an owned card and the price
+	-- under one for sale, and the bar of the picked (tried-on) card under the shelf: its name, one line (where it comes
+	-- from, a pet's two bonuses, why not) and its buttons. A click on a card tries it on, as the rows did.
+	local SHELF_GROUPS = { "owned", "weekly", "shop", "earned" }
+	local shelfGroups = scope:Computed(function(use): { VendorShop.Group }
+		local out: { VendorShop.Group } = {}
+		for _, id in SHELF_GROUPS do
+			table.insert(out, { Id = id, Title = Text.get(use, `wardrobe.shelf.{id}`) })
+		end
+		return out
+	end)
+	-- a cosmetic's square: its colour with the glyph, the picture once loaded
+	local function swatch(color: string, glyph: string, art: string?): (s: Scope, size: number) -> Instance
+		return function(s: Scope, size: number): Instance
+			return s:New("TextLabel")({
+				Size = UDim2.fromOffset(size, size),
+				BackgroundColor3 = Theme.tint(color),
+				Text = s:Computed(function(use): string
+					return if art and UiArtState.ready(use, art) then "" else glyph
+				end),
+				TextScaled = true,
+				FontFace = Theme.Fonts.BodyBold,
+				TextColor3 = Theme.Plain,
+				TextStrokeTransparency = 0.4,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					s:New("UIPadding")({
+						PaddingTop = UDim.new(0, 8),
+						PaddingBottom = UDim.new(0, 8),
+						PaddingLeft = UDim.new(0, 8),
+						PaddingRight = UDim.new(0, 8),
+					}),
+					if art then ArtIcon.Image(s, { Key = art, Corner = Theme.Corner.Small }) else nil :: any,
+				} :: any,
+			})
+		end
+	end
+	local entries = scope:Computed(function(use): { VendorShop.Entry }
+		local list: { VendorShop.Entry } = {}
 		local acc = use(account)
 		local k = use(kind)
 		local now = use(WeeklyClock.WeekStart)
 		local offer = WeeklyOffer.at(now)
 		local equipped = if k == "title" then nil else equippedOf(acc, k)
 		local wornTitle = use(titleState)
-		local index = 0
-		-- S132: the class filter of the outfits and the class's default outfit on top
+		local balance = use(shards) or 0
+		use(Text.Lang)
+		-- S132: the class filter of the outfits and the class's default outfit first
 		local mine = use(classId)
 		local f = use(filter)
 		local shownClass = if k == "outfit" then (filterClass(f) or (if f == "mine" then mine else nil)) else nil
@@ -597,86 +651,40 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			local classLook = ClassLooks.get(shownClass)
 			local isMine = shownClass == mine
 			local isOn = isMine and equipped == nil
-			local button = Button(s, {
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -8, 0.5, 0),
-				Size = UDim2.fromOffset(150, 44),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(s, "wardrobe.wear"),
-				Visible = not isOn,
-				Disabled = not isMine,
-				OnClick = function()
-					invoke("CosmeticEquip", "outfit", nil)
-				end,
-			})
+			local class = Classes.get(shownClass)
+			local name = Text.get(use, if classLook then classLook.nameKey else "wardrobe.classDefault")
+			local note = Text.get(use, "wardrobe.classDefault")
 			if not isMine then
-				local class = Classes.get(shownClass)
-				Tooltip.attach(
-					s,
-					button :: GuiObject,
-					s:Computed(function(use2): string
-						local name = if class then Text.get(use2, class.nameKey) else shownClass
-						return Text.get(use2, "wardrobe.onlyFor", { class = name })
-					end)
-				)
+				local className = if class then Text.get(use, class.nameKey) else shownClass
+				note = VendorShop.red(Text.get(use, "wardrobe.onlyFor", { class = className }))
 			end
-			local color = if classLook then classLook.outfit.colors.main else UiPalette.neutral.swatch
-			table.insert(
-				list,
-				s:New("TextButton")({
-					LayoutOrder = 0,
-					Size = UDim2.new(1, 0, 0, 64),
-					AutoButtonColor = false,
-					Text = "",
-					BackgroundColor3 = if use(tried) == CLASS_DEFAULT then Theme.Paper.Hover else Theme.Paper.Raised,
-					BackgroundTransparency = 0.2,
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
-						tried:set(if Fusion.peek(tried) == CLASS_DEFAULT then nil else CLASS_DEFAULT)
-					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(8, 8),
-							Size = UDim2.fromOffset(48, 48),
-							BackgroundColor3 = Theme.tint(color),
-							Text = (Classes.get(shownClass) or { icon = "" } :: any).icon,
-							TextScaled = true,
-							FontFace = Theme.Fonts.BodyBold,
-							TextColor3 = Theme.Plain,
-							TextStrokeTransparency = 0.4,
-							[Children] = { s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(66, 8),
-							Size = UDim2.new(1, -240, 0, 26),
-							BackgroundTransparency = 1,
-							Text = `{if isOn then "✔ " else ""}{Text.get(
-								use,
-								if classLook then classLook.nameKey else "wardrobe.classDefault"
-							)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if isOn then Theme.Paper.Heading else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(66, 34),
-							Size = UDim2.new(1, -240, 0, 22),
-							BackgroundTransparency = 1,
-							Text = `{Text.get(use, "wardrobe.classDefault")} · {Text.get(use, "premium.owned")}`,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.Success,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-						button,
+			table.insert(list, {
+				Key = CLASS_DEFAULT,
+				Group = "owned",
+				Name = if isOn then `✔ {name}` else name,
+				Icon = swatch(
+					if classLook then classLook.outfit.colors.main else UiPalette.neutral.swatch,
+					if class then class.icon else "",
+					nil
+				),
+				Tip = name,
+				Caption = name,
+				Badge = if isOn then "✔" else nil,
+				Dim = not isMine,
+				Note = note,
+				Actions = if isOn
+					then {}
+					else {
+						{
+							Text = Text.get(use, "wardrobe.wear"),
+							Variant = "secondary",
+							Disabled = not isMine,
+							Run = function()
+								invoke("CosmeticEquip", "outfit", nil)
+							end,
+						},
 					},
-				})
-			)
+			})
 		end
 		for _, def in Cosmetics.list do
 			if def.kind ~= k then
@@ -691,7 +699,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					continue
 				end
 			end
-			index += 1
 			-- S132: an outfit of another class: bought like any cosmetic, never worn by this class
 			local otherClass = k == "outfit" and def.class ~= nil and def.class ~= mine
 			local onlyFor: string? = nil
@@ -707,160 +714,126 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			local isOn = if k == "title" then def.title ~= nil and wornTitle == def.title else equipped == def.id
 			local price = WeeklyOffer.priceOf(def.id, now) or def.price
 			local inOffer = table.find(offer.items, def.id) ~= nil
-			-- the main button: wear / take off / preview (owned emote) / buy
-			local action = if isOn
-				then "wardrobe.takeOff"
-				elseif isOwned and k == "emote" then "wardrobe.preview"
-				elseif isOwned and k == "look" then "wardrobe.changeLook"
-				elseif isOwned then "wardrobe.wear"
-				else nil
-			-- S97: earned in the game (or S123: in a starter pack), not for sale: no button until owned
+			-- S97: earned in the game (or S123: in a starter pack), not for sale
 			local earned = def.obtain ~= nil and not isOwned
-			-- S123: emotes and level-up effects also preview before buying (a second, smaller button)
-			local hasPreview = (k == "emote" and not isOwned) or k == "levelup"
-			local button = Button(s, {
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -8, 0.5, 0),
-				Size = UDim2.fromOffset(150, 44),
-				Variant = if action then "secondary" else "primary",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(s, action or "wardrobe.buy"),
-				Visible = not earned,
-				Disabled = if action then otherClass and isOwned else (use(shards) or 0) < price,
-				OnClick = function()
-					if k == "look" and isOwned then
-						local open = props and props.OpenLook -- owner 2026-12-07: worn through the look window
-						if open then
-							open()
-						end
-					elseif k == "emote" and isOwned then
-						preview(def)
-					elseif k == "title" and isOn then
-						invoke("SetTitle", nil) -- hides the title (Titles.NONE)
-					elseif k == "title" and isOwned then
-						invoke("SetTitle", def.title)
-					elseif isOn then
-						invoke("CosmeticEquip", def.kind, nil)
-					elseif isOwned then
-						invoke("CosmeticEquip", def.kind, def.id)
-					else
-						-- S120: every purchase for Dragon Currency asks first.
-						PremiumConfirm.ask(buySpec(def, price, Fusion.peek(shards) or 0))
-					end
-				end,
-			})
-			if otherClass and isOwned and onlyFor then
-				Tooltip.attach(s, button :: GuiObject, onlyFor)
-			end
-			-- S120: price and balance after on the buy button (with the reason while it is greyed out), as in the shop.
-			if action == nil and not earned then
-				Tooltip.attach(
-					s,
-					button :: GuiObject,
-					s:Computed(function(use2): string
-						use2(Text.Lang)
-						return PremiumConfirm.describe(buySpec(def, price, use2(shards) or 0), "tooltip")
-					end)
-				)
-			end
-			local previewButton = if hasPreview
-				then Button(s, {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -166, 0.5, 0),
-					Size = UDim2.fromOffset(110, 44),
-					Variant = "secondary",
-					TextSize = Theme.TextSize.Small,
-					Text = Text.T(s, "wardrobe.preview"),
-					OnClick = function()
-						preview(def)
-					end,
-				})
-				else nil
-			local textRight = if hasPreview then 360 else 240
-			local priceText: string
+			local name = Text.get(use, def.nameKey)
+			local notes: { string } = {}
 			if isOwned and def.free == true then
-				priceText = Text.get(use, "wardrobe.free")
+				table.insert(notes, Text.get(use, "wardrobe.free"))
 			elseif isOwned then
-				priceText = Text.get(use, "premium.owned")
+				table.insert(notes, Text.get(use, "premium.owned"))
 			elseif earned then
-				priceText = obtainText(use, def)
+				table.insert(notes, obtainText(use, def))
 			elseif price < def.price then
-				priceText = `◆ {Format.number(price)}  <s>{Format.number(def.price)}</s>  · {Text.get(
-					use,
-					"wardrobe.weekly"
-				)}`
+				table.insert(notes, `<s>{Format.number(def.price)}</s> · {Text.get(use, "wardrobe.weekly")}`)
 			elseif inOffer then
-				priceText = `◆ {Format.number(price)}  · {Text.get(use, "wardrobe.weekly")}`
-			else
-				priceText = `◆ {Format.number(price)}`
+				table.insert(notes, Text.get(use, "wardrobe.weekly"))
+			end
+			-- owner 2026-12-09: a pet's two small bonuses
+			local bonus = if k == "pet" then petBonusText(use, def.id) else ""
+			if bonus ~= "" then
+				table.insert(notes, bonus)
 			end
 			if onlyFor then
-				priceText = `{priceText} · {onlyFor}`
+				table.insert(notes, VendorShop.red(onlyFor))
 			end
-			table.insert(
-				list,
-				s:New("TextButton")({
-					LayoutOrder = index,
-					Size = UDim2.new(1, 0, 0, 64),
-					AutoButtonColor = false,
-					Text = "",
-					BackgroundColor3 = if use(tried) == def.id then Theme.Paper.Hover else Theme.Paper.Raised,
-					BackgroundTransparency = 0.2,
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
-						tried:set(if Fusion.peek(tried) == def.id then nil else def.id)
+			local actions: { VendorShop.Action } = {}
+			-- S123: emotes and level-up effects also preview before buying
+			if (k == "emote" and not isOwned) or k == "levelup" then
+				table.insert(actions, {
+					Text = Text.get(use, "wardrobe.preview"),
+					Variant = "secondary",
+					Width = 110,
+					Run = function()
+						preview(def)
 					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(8, 8),
-							Size = UDim2.fromOffset(48, 48),
-							BackgroundColor3 = Theme.tint(def.color),
-							Text = if UiArtState.ready(use, UiArt.cosmetic(def.id)) then "" else def.icon,
-							TextScaled = true,
-							FontFace = Theme.Fonts.BodyBold,
-							TextColor3 = Theme.Plain,
-							TextStrokeTransparency = 0.4,
-							[Children] = {
-								s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-								-- S119: the cosmetic's picture on its colour once loaded (mount skins: no files, glyph).
-								ArtIcon.Image(s, { Key = UiArt.cosmetic(def.id), Corner = Theme.Corner.Small }),
-							},
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(66, 8),
-							Size = UDim2.new(1, -textRight, 0, 26),
-							BackgroundTransparency = 1,
-							Text = `{if isOn then "✔ " else ""}{Text.get(use, def.nameKey)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if isOn then Theme.Paper.Heading else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(66, 34),
-							Size = UDim2.new(1, -textRight, 0, 22),
-							BackgroundTransparency = 1,
-							RichText = true,
-							Text = priceText,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = if isOwned
-								then Theme.Paper.Success
-								elseif earned then Theme.Paper.TextMuted
-								else Theme.Paper.Link,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-						button,
-						previewButton :: any,
-					},
 				})
-			)
+			end
+			if isOn then
+				table.insert(actions, {
+					Text = Text.get(use, "wardrobe.takeOff"),
+					Variant = "secondary",
+					Run = function()
+						if k == "title" then
+							invoke("SetTitle", nil) -- hides the title (Titles.NONE)
+						else
+							invoke("CosmeticEquip", def.kind, nil)
+						end
+					end,
+				})
+			elseif isOwned then
+				table.insert(actions, {
+					Text = Text.get(
+						use,
+						if k == "emote"
+							then "wardrobe.preview"
+							elseif k == "look" then "wardrobe.changeLook"
+							else "wardrobe.wear"
+					),
+					Variant = "secondary",
+					Disabled = otherClass,
+					Run = function()
+						if k == "look" then
+							local open = props and props.OpenLook -- owner 2026-12-07: worn through the look window
+							if open then
+								open()
+							end
+						elseif k == "emote" then
+							preview(def)
+						elseif k == "title" then
+							invoke("SetTitle", def.title)
+						else
+							invoke("CosmeticEquip", def.kind, def.id)
+						end
+					end,
+				})
+			elseif not earned then
+				local short = balance < price
+				if short then
+					table.insert(notes, VendorShop.red(Text.get(use, "error.notEnoughShards")))
+				end
+				table.insert(actions, {
+					Text = Text.get(use, "wardrobe.buy"),
+					Disabled = short,
+					Run = function()
+						-- S120: every purchase for Dragon Currency asks first.
+						PremiumConfirm.ask(buySpec(def, price, Fusion.peek(shards) or 0))
+					end,
+				})
+			end
+			local group = if isOwned then "owned" elseif earned then "earned" elseif inOffer then "weekly" else "shop"
+			table.insert(list, {
+				Key = def.id,
+				Group = group,
+				Name = if isOn then `✔ {name}` else name,
+				Price = if isOwned or earned then nil else { currency = "dragon", amount = price },
+				Icon = swatch(def.color, def.icon, UiArt.cosmetic(def.id)),
+				Tip = name,
+				TipDetails = if bonus ~= "" then bonus else nil,
+				Caption = if isOwned or earned then name else nil,
+				Badge = if isOn then "✔" elseif price < def.price and not isOwned then "%" else nil,
+				Dim = earned or (otherClass and isOwned),
+				Note = table.concat(notes, " · "),
+				Actions = actions,
+			})
 		end
 		return list
 	end)
+	-- the picked card is the tried one; a picked card of another tab stays tried on
+	local picked = scope:Value(Fusion.peek(tried))
+	scope:Observer(picked):onChange(function()
+		local key = Fusion.peek(picked)
+		if Fusion.peek(tried) ~= key then
+			tried:set(key)
+		end
+	end)
+	scope:Observer(tried):onChange(function()
+		local key = Fusion.peek(tried)
+		if Fusion.peek(picked) ~= key then
+			picked:set(key)
+		end
+	end)
+	local barAmount = scope:Value(1)
 
 	local openShop = props and props.OpenShop
 
@@ -1296,6 +1269,29 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				TextColor3 = Theme.Paper.Text,
 				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
 			}),
+			-- owner 2026-12-09: the two small bonuses of the shown (tried or worn) pet
+			scope:New("TextLabel")({
+				Name = "PetBonus",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -10),
+				Size = UDim2.new(1, -20, 0, 44),
+				BackgroundColor3 = Theme.Paper.Surface,
+				BackgroundTransparency = 0.25,
+				Visible = scope:Computed(function(use): boolean
+					local def = shownOf(use, "pet")
+					return use(kind) == "pet" and def ~= nil and petBonusText(use, def.id) ~= ""
+				end),
+				Text = scope:Computed(function(use): string
+					local def = shownOf(use, "pet")
+					local bonus = if def then petBonusText(use, def.id) else ""
+					return Text.get(use, "wardrobe.pet.bonus", { bonus = bonus })
+				end),
+				TextWrapped = true,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Success,
+				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+			}),
 			-- a dye needs a worn (or tried) outfit
 			scope:New("TextLabel")({
 				Name = "PreviewNote",
@@ -1330,6 +1326,46 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			return LOOK_AT, orbit / math.cos(PreviewOrbit.PITCH)
 		end,
 	})
+	-- the bar of the picked card (VendorShop.bar; the hint while none is picked), its own width measured
+	local barView = ViewSize.new(scope)
+	local barFrame = scope:New("Frame")({
+		Name = "PickBar",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, VendorShop.BAR),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 0.4,
+		Visible = notTransmog,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			barView.ruler,
+			scope:Computed(function(use, s: Scope): { Instance }
+				local size = use(barView.size)
+				local width = if size
+					then size.w
+					else AREA_PC.w - GearLayout.WARDROBE.preview - GearLayout.WARDROBE.gutter
+				local entry = VendorShop.find(use(entries), use(picked))
+				if entry == nil then
+					return {
+						s:New("TextLabel")({
+							Name = "Hint",
+							Position = UDim2.fromOffset(8, 0),
+							Size = UDim2.new(1, -16, 1, 0),
+							BackgroundTransparency = 1,
+							Text = Text.get(use, "wardrobe.pick"),
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextWrapped = true,
+							TextXAlignment = Enum.TextXAlignment.Left,
+						}),
+					}
+				end
+				return VendorShop.bar(s, use, entry, barAmount, width)
+			end) :: any,
+		},
+	})
+	barView.watch(barFrame)
 	local root = scope:New("Frame")({
 		Name = "Wardrobe",
 		Size = UDim2.fromScale(1, 1),
@@ -1460,34 +1496,43 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 							Scroll = true,
 						}),
 					}),
+					-- owner 2026-12-09: the shelf of cards (VendorShop) and the bar of the picked card under it
 					scope:New("ScrollingFrame")({
+						Name = "Shelf",
 						Position = scope:Computed(function(use): UDim2
 							local l = use(layout)
 							return UDim2.fromOffset(0, if use(kind) == "outfit" then l.listTop else l.listTopPlain)
 						end),
 						Size = scope:Computed(function(use): UDim2
 							local l = use(layout)
-							return UDim2.new(1, 0, 1, -(if use(kind) == "outfit" then l.listTop else l.listTopPlain))
+							local top = if use(kind) == "outfit" then l.listTop else l.listTopPlain
+							return UDim2.new(1, 0, 1, -(top + VendorShop.BAR + 6))
 						end),
 						CanvasSize = UDim2.new(),
 						AutomaticCanvasSize = Enum.AutomaticSize.Y,
+						ScrollingDirection = Enum.ScrollingDirection.Y,
 						BackgroundTransparency = 1,
 						BorderSizePixel = 0,
 						ScrollBarThickness = 6,
+						ScrollBarImageColor3 = Theme.Paper.Rule,
 						Visible = notTransmog,
 						[Children] = {
 							scope:New("UIListLayout")({
 								SortOrder = Enum.SortOrder.LayoutOrder,
-								Padding = UDim.new(0, 6),
+								Padding = UDim.new(0, 10),
 							}),
 							scope:New("UIPadding")({
-								PaddingRight = UDim.new(0, 8),
+								PaddingRight = UDim.new(0, 10),
+								PaddingBottom = UDim.new(0, 8),
 								PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 								PaddingTop = UDim.new(0, Theme.Stroke.Room),
 							}),
-							rows :: any,
+							scope:Computed(function(use, s: Scope): { Instance }
+								return VendorShop.shelf(s, use, use(shelfGroups), use(entries), picked, nil)
+							end) :: any,
 						},
 					}),
+					barFrame,
 					-- S154: the weapon looks (the collection of item looks) under the group tabs
 					WardrobeTransmog(scope, {
 						Visible = scope:Computed(function(use): boolean
