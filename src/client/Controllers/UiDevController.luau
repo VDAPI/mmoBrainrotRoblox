@@ -64,14 +64,32 @@ local SIZES: { [string]: number } = {
 	small = Theme.TextSize.Small,
 }
 
-local preview: ScreenGui? = nil
+local DEV_GUI = "UiDev"
+local devGui: ScreenGui? = nil
+local preview: Frame? = nil
 
--- The skill preview panel (`skill <id>`): its gui, Fusion scope, play and the skill it shows.
-local SKILL_PREVIEW = "UiDevSkillPreview"
-local skillGui: ScreenGui? = nil
+-- The skill preview panel (`skill <id>`): the panel, its Fusion scope, play and the skill it shows.
+local skillPanel: Frame? = nil
 local skillScope: Fusion.Scope<typeof(Fusion)>? = nil
 local skillPlay: (() -> ())? = nil
 local skillShown: string? = nil
+
+-- The one ScreenGui of this tool (tests/topband.spec: no message makes a gui of its own; the previews hold none):
+-- the tooltip columns and the skill panel are frames in it.
+local function layer(): ScreenGui
+	local existing = devGui
+	if existing and existing.Parent then
+		return existing
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = DEV_GUI
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 50
+	gui.Parent = player:WaitForChild("PlayerGui")
+	devGui = gui
+	return gui
+end
 
 local function rarityOf(text: string?): number
 	local n = tonumber(text)
@@ -107,9 +125,9 @@ local function closeSkill()
 	if scope then
 		Fusion.doCleanup(scope)
 	end
-	if skillGui then
-		skillGui:Destroy()
-		skillGui = nil
+	if skillPanel then
+		skillPanel:Destroy()
+		skillPanel = nil
 	end
 	skillPlay = nil
 	skillShown = nil
@@ -126,21 +144,16 @@ local function showSkill(skillId: string, option: string?): { [string]: any }
 	end
 	local small = option == "small"
 	local play = skillPlay
-	if skillShown == skillId and play and skillGui and (skillGui:GetAttribute("Small") == true) == small then
+	if skillShown == skillId and play and skillPanel and (skillPanel:GetAttribute("Small") == true) == small then
 		play()
 		return { ok = true, skill = skillId, type = skill.type, replay = true }
 	end
 	closeSkill()
 	local scope = Fusion.scoped(Fusion)
 	local frame, run = SkillPreview.new(scope, VfxController.Preview, skillId, nil, false)
-	local gui = Instance.new("ScreenGui")
-	gui.Name = SKILL_PREVIEW
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 50
-	gui:SetAttribute("Small", small)
 	local panel = Instance.new("Frame")
 	panel.Name = skillId
+	panel:SetAttribute("Small", small)
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
 	panel.Size = if small then UDim2.fromOffset(360, 150) else UDim2.fromOffset(540, 340)
@@ -162,9 +175,8 @@ local function showSkill(skillId: string, option: string?): { [string]: any }
 	title.Parent = panel
 	local view = frame :: any
 	view.Parent = panel
-	panel.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
-	skillGui = gui
+	panel.Parent = layer()
+	skillPanel = panel
 	skillScope = scope
 	skillPlay = run
 	skillShown = skillId
@@ -247,15 +259,14 @@ local function showTooltip(itemId: string, rarityText: string?): { [string]: any
 	end
 	local compact, full = linesOf(item, "compact"), linesOf(item, "full")
 	closePreview()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = PREVIEW
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 50
-	column(gui, 20, `{itemId} · compact`, compact)
-	column(gui, 40 + WIDTH, `{itemId} · full ({Keybinds.label("item_details")})`, full)
-	gui.Parent = player:WaitForChild("PlayerGui")
-	preview = gui
+	local holder = Instance.new("Frame")
+	holder.Name = PREVIEW
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromScale(1, 1)
+	column(holder, 20, `{itemId} · compact`, compact)
+	column(holder, 40 + WIDTH, `{itemId} · full ({Keybinds.label("item_details")})`, full)
+	holder.Parent = layer()
+	preview = holder
 	local result =
 		{ ok = true, item = itemId, rarity = (item :: any).rarity, compact = texts(compact), full = texts(full) }
 	print("[UiDev] tooltip", HttpService:JSONEncode(result))
