@@ -2010,30 +2010,50 @@ pieces.sghWindGust = function(ctx: Ctx)
 	-- (Studio review 2026-12-09, round 2: "only a tiny pale whirl at the feet": more, wider, longer streaks over half a
 	-- second, a bigger and stronger whirl in the wind's green)
 	local strong = ctx.color:Lerp(LEAF, 0.25)
-	local lines = if ctx.simple then 3 else 6
+	local lines = if ctx.simple then 3 else 7
 	-- (round 3: "no wind streaks seen" on the light stage: the first streak at once, wider, a body of green under the
 	-- added light so they read on light ground and snow too)
 	local deep = ctx.color:Lerp(LEAF, 0.45)
+	-- (Studio round 10: "flat horizontal bars of equal length, read as stacked planks") every streak its own height,
+	-- length, width and pace, bowing out round the body like air parting, rising or sinking a little as it goes
+	local heights = { -1.3, 1.2, -0.4, 0.6, -0.9, 1.6, 0.1 }
+	local delay = 0
 	for i = 1, lines do
-		local offset = side * (if i % 2 == 1 then 1.4 else -1.4) * (1 + 0.15 * (i // 2)) + UP * (-1.2 + (i - 1) * 0.5)
+		local sign = if i % 2 == 1 then 1 else -1
+		local h = heights[i] + rng:NextNumber(-0.2, 0.2)
+		local reach = rng:NextNumber(1.1, 1.9)
+		local length = rng:NextNumber(6, 11)
+		local ahead = rng:NextNumber(3.5, 5.5)
+		local bow = rng:NextNumber(0.4, 1.1)
+		local rise = rng:NextNumber(-0.5, 0.7)
+		local width = rng:NextNumber(0.45, 0.85)
+		local pace = rng:NextNumber(0.2, 0.32)
 		local function streak()
 			local now = centre() or here
-			local from = now + offset + look * 4.5
-			SgKit.ribbon(SgKit.line(from, from - look * 10), 0.26, deep, {
-				width = 0.75,
-				life = 0.4,
-				key = "trailStreak",
-				to = strong,
-				emission = 0.45,
-				white = 0.3,
-				simple = ctx.simple,
-			})
+			local base = now + side * (sign * reach) + UP * h + look * ahead
+			SgKit.ribbon(
+				function(u: number): Vector3?
+					return base - look * (length * u) + side * (sign * bow * math.sin(math.pi * u)) + UP * (rise * u)
+				end,
+				pace,
+				deep,
+				{
+					width = width,
+					life = pace + 0.12,
+					key = "trailStreak",
+					to = strong,
+					emission = 0.45,
+					white = 0.3,
+					simple = ctx.simple,
+				}
+			)
 		end
 		if i == 1 then
 			streak()
 		else
-			SgKit.after((i - 1) * 0.06, streak)
+			SgKit.after(delay, streak)
 		end
+		delay += rng:NextNumber(0.03, 0.08)
 	end
 	local feet = SgKit.point(caster, "feet")
 	if feet then

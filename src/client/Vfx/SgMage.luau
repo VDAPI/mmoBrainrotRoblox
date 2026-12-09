@@ -581,7 +581,7 @@ local CORE: { [string]: number } = {
 	deepFreeze = 4,
 	shatter = 5,
 	lightningBolt = 2.4,
-	chainLightning = 2.6,
+	chainLightning = 1.6, -- (Studio round 10: the white core swallowed the bolt)
 	staticShock = 3,
 	stormArmor = 4,
 	thunderStrike = 6.5,
@@ -2496,19 +2496,45 @@ pieces.sgmLightningBoltShot = function(ctx: Ctx)
 		local u = math.min(1, (i * 0.05) / shot.seconds)
 		local p = path(u)
 		if p then
-			arc(last, p, STORM_WHITE:Lerp(color, 0.25), 0.5, s, 2)
+			arc(last, p, STORM_WHITE:Lerp(color, 0.25), 0.75, s, 2)
 			last = p
 		end
 	end)
+	-- (Studio round 10: "the bolt small in flight") a wider crackling streak and a violet glow riding its head
 	SgKit.ribbon(path, shot.seconds, color, {
-		width = 0.3,
-		life = 0.1,
+		width = 0.65,
+		life = 0.14,
 		key = "trailStreak",
+		to = STORM_VIOLET,
+		emission = 0.9,
+		white = 0.5,
 		emit = "spark",
-		rate = 50,
-		emitOpts = { speed = { 3, 8 }, life = { 0.06, 0.14 }, size = { 0.25, 0 }, parallel = true },
+		rate = 60,
+		emitOpts = { speed = { 3, 9 }, life = { 0.06, 0.16 }, size = { 0.3, 0 }, parallel = true },
 		simple = s,
 	})
+	local head: Vector3? = shot.from
+	SgKit.over(shot.seconds, function(u: number): boolean?
+		head = path(u)
+		return true
+	end)
+	SgKit.stream(
+		function(): CFrame?
+			return if head then CFrame.new(head) else nil
+		end,
+		"glow",
+		STORM_VIOLET:Lerp(STORM_WHITE, 0.35),
+		30,
+		shot.seconds,
+		{
+			speed = { 0, 0 },
+			life = { 0.06, 0.1 },
+			size = { 1.4, 2 },
+			alpha = { 0.3, 0.7 },
+			locked = true,
+			simple = s,
+		}
+	)
 end
 
 pieces.sgmLightningBoltHit = function(ctx: Ctx)
@@ -2519,21 +2545,27 @@ pieces.sgmLightningBoltHit = function(ctx: Ctx)
 	local s, color = ctx.simple, ctx.color
 	local g = ground(at)
 	-- (round 6: "visible but small") a short crack of lightning down onto the struck and three wider forks running out
-	-- over the ground
-	SgKit.bolt(at + Vector3.new(rng:NextNumber(-1, 1), 6, rng:NextNumber(-1, 1)), at, STORM_WHITE:Lerp(color, 0.35), {
-		width = 0.9,
-		pieces = 2,
-		flickers = 1,
-		forks = 0,
-		seconds = 0.16,
-		glow = false,
-		simple = s,
-	})
+	-- over the ground; (round 10: "modest") a longer, wider crack and a scorch of glowing cracks left on the ground
+	SgKit.bolt(
+		at + Vector3.new(rng:NextNumber(-1.5, 1.5), 8, rng:NextNumber(-1.5, 1.5)),
+		at,
+		STORM_WHITE:Lerp(color, 0.35),
+		{
+			width = 1.15,
+			pieces = 2,
+			flickers = 1,
+			forks = 0,
+			seconds = 0.18,
+			glow = false,
+			simple = s,
+		}
+	)
 	for _ = 1, 3 do
-		arc(at, g + around(4.5), STORM_WHITE:Lerp(color, 0.3), 0.7, s, 2)
+		arc(at, g + around(5.5), STORM_WHITE:Lerp(color, 0.3), 0.8, s, 2)
 	end
-	crackle(at, color, 30, 34, s)
+	crackle(at, color, 34, 36, s)
 	glowAt(at, STORM_VIOLET, 3.6, 0.22, s)
+	SgKit.disc(g, "cracks", 2.6, STORM_VIOLET:Lerp(color, 0.3), { seconds = 1.1, from = 0.5, grow = 0.12, alpha = 0.3 })
 end
 
 -- Chain Lightning: the arm thrown back with a crackling ball in the hand, thick violet-white bolts leaping from body to
@@ -2585,10 +2617,13 @@ pieces.sgmChainLink = function(ctx: Ctx)
 		seconds = 0.3,
 		halo = 2.4,
 		jag = math.min(2.5, (to - from).Magnitude * 0.22), -- (round 6: "nearly straight")
+		-- (Studio round 10: "a huge white bloom ball at the target swallows the bolt": the bolt's own end glow is
+		-- 3-5x its width, 4.5-7.5 studs here) no end glow; a small violet glow and the crackle on the struck body
+		glow = false,
 		simple = s,
 	})
-	glowAt(to, STORM_VIOLET, 3.4, 0.22, s)
-	crackle(to, color:Lerp(STORM_WHITE, 0.3), 12, 16, s)
+	glowAt(to, STORM_VIOLET:Lerp(color, 0.2), 2.2, 0.2, s)
+	crackle(to, color:Lerp(STORM_WHITE, 0.3), 16, 18, s)
 end
 
 -- Static Shock: the charged right hand at the hip and arcs round the thrust palm, quick zaps palm to target and small

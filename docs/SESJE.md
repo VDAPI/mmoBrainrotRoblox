@@ -16237,6 +16237,12 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   `settings.qualityByDevice` (`AccountSchema`), `SettingsService` (`qualityAuto` przyjmuje `high`, nie ustawia
   `qualityPicked`), `SettingsController.autoQuality`; `tests/autoquality.spec`. Migracja 14 (`AccountSchema`): niski /
   średni poziom z `qualityPicked` wraca do automatu; przypięte listy migracji w testach o 14 dłuższe.
+- Dziesiąta runda w Studio (na Wysokiej; Leczenie, Namierzenie, Strumień Arkanów, okno umiejętności dobre):
+  `sghWindGust` (smugi z losową wysokością, długością, szerokością, tempem i łukiem), `sgwBladeWhirlCast` /
+  `sgwBladeWhirlTornado` (szersze spirale, `emission` 0,5), `sgmChainLink` (`glow = false`, mała poświata),
+  `CORE.chainLightning` 1,6, `sgmLightningBoltShot` (smuga 0,65, poświata na czubku przez `SgKit.over`),
+  `sgmLightningBoltHit` (piorun z 8 studów, `cracks`), `sgcHammer` (pasmo bursztynu, pręt 0,45). Pliki:
+  `Vfx/SgHunter`, `Vfx/SgWarrior`, `Vfx/SgMage`, `Vfx/SgCleric`, `Data/SgVfxMage`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

@@ -488,15 +488,17 @@ end
 
 pieces.sgwBladeWhirlCast = function(ctx: Ctx)
 	local centre = centreOf(ctx, ctx.caster, "chest", 0)
-	-- (round 6: the whirl read white over the body) blue steel, not near-white
-	local steel = STEEL_DEEP:Lerp(STEEL, 0.55)
+	-- (round 6: the whirl read white over the body) blue steel, not near-white; (round 10: "the spin trail thin and
+	-- pale, barely visible on the floor") wider, with a body of colour (less added light) that reads on a light floor
+	local steel = STEEL_DEEP:Lerp(STEEL, 0.4)
 	for k = 0, 1 do
 		SgKit.ribbon(SgKit.helix(centre, 3.5, 1.4, 2.2, 0, 0.9, k * math.pi), ctx.seconds + 0.05, steel, {
-			width = 0.35,
-			life = 0.2,
+			width = 0.7,
+			life = 0.25,
 			key = "trailStreak",
-			emission = 0.8,
-			white = 0.3,
+			to = ctx.color,
+			emission = 0.5,
+			white = 0.2,
 			simple = ctx.simple,
 		})
 	end
@@ -612,14 +614,14 @@ pieces.sgwBladeWhirlTornado = function(ctx: Ctx)
 					start + 0.5 + k * math.pi * 2 / 3
 				),
 				0.3,
-				STEEL_DEEP:Lerp(STEEL, 0.5),
+				STEEL_DEEP:Lerp(STEEL, 0.35),
 				{
-					width = 0.6,
-					life = 0.22,
+					width = 0.95,
+					life = 0.28,
 					key = "trailStreak",
 					to = ctx.color,
-					emission = 0.8,
-					white = 0.3,
+					emission = 0.5,
+					white = 0.2,
 				}
 			)
 		end

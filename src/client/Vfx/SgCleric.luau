@@ -1678,23 +1678,25 @@ pieces.sgcHammer = function(ctx: Ctx)
 			return h - side * 3.4, h + side * 3.4
 		end,
 	})
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(AMBER, 0.45), {
-		width = 1.6,
+	-- (Studio round 10: "the centre still flat cream-white, gold only at the edges": the white bar and the glow cloud
+	-- piled up light to cream) a fuller amber band, a thinner gold bar, a deeper and thinner cloud
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(AMBER, 0.55), {
+		width = 1.7,
 		seconds = life,
 		hold = hold,
-		alpha = 0.35,
-		brightness = 1.2,
+		alpha = 0.2,
+		brightness = 1.3,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
 			return h - side * 2.4, h + side * 2.4
 		end,
 	})
-	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.4), {
-		width = 0.7,
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.15), {
+		width = 0.45,
 		seconds = life,
 		hold = hold,
-		brightness = 2.5,
+		brightness = 1.6,
 		core = true,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
@@ -1707,25 +1709,25 @@ pieces.sgcHammer = function(ctx: Ctx)
 			return CFrame.lookAt(h, h + side)
 		end,
 		"glow",
-		gold,
-		18,
+		gold:Lerp(AMBER, 0.35),
+		10,
 		d,
 		{
 			area = Vector3.new(1.2, 1.2, 4.4),
 			speed = { 0, 0 },
 			life = { 0.25, 0.4 },
-			size = { 2.2, 3.2 },
-			alpha = { 0.55, 1 },
+			size = { 1.8, 2.6 },
+			alpha = { 0.7, 1 },
 			locked = true,
 			simple = ctx.simple,
 		}
 	)
 	for _, sign in { -1, 1 } do
-		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.25), {
+		SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.2), {
 			width = 0.55,
 			seconds = life,
 			hold = hold,
-			brightness = 2.5,
+			brightness = 2,
 			core = true,
 			follow = function(): (Vector3?, Vector3?)
 				local face = head() + side * (2.2 * sign)

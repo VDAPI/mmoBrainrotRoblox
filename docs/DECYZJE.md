@@ -6359,3 +6359,8 @@
 - Księga statystyk (2026-12-09): okno osiągnięć ma po lewej 5 kamiennych zakładek (Walka, Bestiariusz, Odkrywanie, Rzemiosło, Społeczność; otwiera się na Bestiariuszu), na środku wybraną stronę, prawy panel tylko w bestiariuszu (telefon: arkusz nad oknem). Liczby z liczników osiągnięć i `character.pvp` (`Logic/StatsBook`); karty „całe konto” przy licznikach konta. Okno 1040×680.
 - Śmierci i PvP według klas (2026-12-09, „ile razy umarłem i ile razy pokonałem innego gracza, jaką miał klasę”): licznik `deaths` (QuestEvents `death` z `DeathService`, każda śmierć), `character.pvp.killsBy` / `deathsBy` (klasa drugiego gracza, bez migracji, od teraz).
 - Bestiariusz według map (2026-12-09): nagłówek każdej mapy z „znane/wszystkie” (mapa regionu z potworami i bossem świata, jej jaskinia, loch z bossem; klik zwija do końca gry), pod nim kafelki: znak rodziny (boss: portret, złota ramka), nazwa, „× zabicia”; „?” i „???” przed pierwszym zabiciem. Model w panelu od pierwszego zabicia (wcześniej od stopnia I); reszta odkryć jak była (10/100/1000, bossowie 1/10/50). Punktów bestiariusza i premii rodziny okno nie pokazuje (wstrzymane).
+- Dziesiąta runda w Studio (2026-12-09, pierwsza na Wysokiej): smugi Kroku Wiatru każda inna (wysokość, długość,
+  szerokość, tempo) i wygięte wokół ciała zamiast równych desek; spirale Wiru Ostrzy szersze, z kolorem zamiast samego
+  światła; Łańcuch Błyskawic bez poświaty końca pioruna (3–5 × szerokość, tu 4,5–7,5 studa zasłaniało piorun),
+  mniejszy rdzeń trafienia; Piorun większy w locie (szersza smuga, poświata na czubku) i przy trafieniu (dłuższy
+  piorun, ślad pęknięć); środek głowicy Młota złoty (cieńszy pręt, mniej nakładającego się światła).
