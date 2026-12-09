@@ -1204,15 +1204,19 @@ pieces.sgcFortuneDiceCast = function(ctx: Ctx)
 		return if f then f.Position else nil
 	end
 	local phase = rng:NextNumber(0, math.pi * 2)
+	-- (2026-12-09, after Studio round 12: a trail adds one point a frame, so two turns in the 0.25 s cast were a
+	-- jagged polygon even at 60 fps) just under a turn each, drawn by beams bent like arcs
 	for i = 0, 1 do
 		SgKit.ribbon(
-			guarded(ctx, SgKit.helix(centre, 0.7, 0.5, -0.3, 0.5, 2, phase + i * math.pi)),
+			guarded(ctx, SgKit.helix(centre, 0.7, 0.5, -0.3, 0.5, 0.9, phase + i * math.pi)),
 			ctx.seconds,
 			GOLD,
 			{
-				width = 0.2,
+				width = 0.3,
 				life = 0.2,
 				simple = ctx.simple,
+				beams = 2,
+				coreOnly = true,
 			}
 		)
 	end
@@ -2072,11 +2076,15 @@ pieces.sgcHolyChainsCast = function(ctx: Ctx)
 		local f = follow()
 		return if f then f.Position else nil
 	end
-	SgKit.ribbon(guarded(ctx, SgKit.helix(centre, 0.9, 0.4, -0.4, 0.4, 2.5)), ctx.seconds, GOLD, {
-		width = 0.18,
+	-- (2026-12-09, after Studio round 12: two and a half turns in the 0.25 s cast, a jagged polygon even at 60 fps)
+	-- just under a turn, drawn by beams bent like arcs
+	SgKit.ribbon(guarded(ctx, SgKit.helix(centre, 0.9, 0.4, -0.4, 0.4, 0.9)), ctx.seconds, GOLD, {
+		width = 0.3,
 		life = 0.25,
 		key = "trailStreak",
 		simple = ctx.simple,
+		beams = 2,
+		coreOnly = true,
 	})
 end
 

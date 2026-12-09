@@ -16264,6 +16264,10 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   ładowania Pioruna fioletowe przy dłoni, gdy czubek broni jest za plecami (`chargePoint`); Młot Niebios głębsze złoto
   (245, 168, 48), szerokie warstwy `LightEmission` 0,5. Pliki: `Vfx/SgKit`, `Vfx/SgWarrior`, `Vfx/SgMage`,
   `Vfx/SgCleric`, `Vfx/SgExtra`, `Data/SgVfxWarrior`, `Data/SgVfxMage`, `Data/SkillVfx`, `tests/sgvfx.spec.luau`.
+- Najszybsze spirale rzutu (2–2,5 obrotu w 0,25–0,4 s, wielokąt nawet przy 60 FPS): Brutalny Cios, Gniew Tytana, Rzut
+  Kośćmi, Kajdany Światła, Wir Żywiołów i Bełt Przebijający rysują wiązki (`beams`, `coreOnly`, poniżej pół obrotu na
+  wiązkę, mniej obrotów), Nawałnica i Wyładowanie Arkanów zostają smugami z mniejszą liczbą obrotów. Pliki:
+  `Vfx/SgWarrior`, `Vfx/SgCleric`, `Vfx/SgMage`, `Vfx/SgHunter`, `Data/SgVfx<Klasa>`.
 
 ## Wiki: mapy krain po przebudowie (2026-12-09)
 - Od 9789206 (Łąki bez kwadratu, mapa 2016 studów) każdy workflow Wiki padał na 2 testach `mapsvg.test.ts` (stały

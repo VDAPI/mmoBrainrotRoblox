@@ -75,7 +75,7 @@ local list: { [string]: Spec } = {
 	sgwRendTear = spec("body", "impact", c(3, 0, 0, 0)), -- two crossing streaks of glowing crimson shedding hot sparks, a burst of sparks
 	sgwRendMist = spec("trail", "impact", c(2, 0, 0, 0)), -- charcoal smoke smouldering off the struck, glowing embers rising
 	-- TitansWrath
-	sgwTitansWrathCast = spec("body", "cast", c(1, 0, 0, 1)), -- golden ribbons spiralling up the body, dust, a rune under the feet
+	sgwTitansWrathCast = spec("body", "cast", c(1, 6, 0, 1)), -- golden ribbons spiralling up the body (arcs of beams), dust, a rune under the feet
 	sgwTitansWrathCore = spec("core", "impact", c(3, 0, 1, 0)), -- a golden burst of rays over the ground, a light (every wave)
 	sgwTitansWrathWave = spec("body", "impact", c(5, 0, 0, 1)), -- a giant ring of light, a rolling dust ring, four pillars of dust rising on the ring (every wave)
 	sgwTitansWrathEmbers = spec("trail", "impact", c(2, 0, 0, 0)), -- golden embers rising over the area, stone chips (first wave)
@@ -121,7 +121,7 @@ local list: { [string]: Spec } = {
 	sgwVindicateColumn = spec("body", "impact", c(1, 3, 0, 1)), -- a column of light falling on the target, a crescent of golden sparks along the swing, a ring
 	sgwVindicateMotes = spec("trail", "impact", c(1, 0, 0, 1)), -- golden motes rising from the ground, a small rune fading
 	-- BrutalStrike
-	sgwBrutalStrikeCast = spec("body", "cast", c(1, 0, 0, 0)), -- fiery crimson ribbons coiling round the weapon's tip, rising sparks
+	sgwBrutalStrikeCast = spec("body", "cast", c(1, 4, 0, 0)), -- fiery crimson ribbons coiling round the weapon's tip (arcs of beams), rising sparks
 	sgwBrutalStrikeCore = spec("core", "impact", c(3, 0, 1, 0)), -- a crimson-hot impact star, a light
 	sgwBrutalStrikeShock = spec("body", "impact", c(2, 0, 0, 1)), -- a standing crimson shock ring, hot sparks and crimson glow driven through the target, a diagonal streak
 	sgwBrutalStrikeDebris = spec("trail", "impact", c(2, 0, 0, 0)), -- stone chips and a dust puff at the target's feet

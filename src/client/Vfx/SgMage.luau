@@ -3227,8 +3227,9 @@ pieces.sgmTempestCast = function(ctx: Ctx)
 	local s, color = ctx.simple, ctx.color
 	local body = centreFn(ctx.caster, nil)
 	for i = 0, 1 do
+		-- (2026-12-09, after Studio round 12: two turns in the 0.55 s cast, a polygon at 30 fps) a turn and a fifth
 		SgKit.ribbon(
-			SgKit.helix(body, 2.6, 2, -2, 3.5, 2, i * math.pi),
+			SgKit.helix(body, 2.6, 2, -2, 3.5, 1.2, i * math.pi),
 			k.seconds,
 			STORM_WHITE:Lerp(STORM_VIOLET, 0.3),
 			{
@@ -3668,8 +3669,9 @@ pieces.sgmArcaneDischargeCast = function(ctx: Ctx)
 	local charges = math.clamp(math.floor(tonumber(ctx.data.ch) or 3), 1, 6)
 	local tip = pos(k.follow)
 	for i = 1, charges do
+		-- (2026-12-09, after Studio round 12: one and a half turns in the 0.4 s cast, a polygon at 30 fps) under a turn
 		SgKit.ribbon(
-			SgKit.helix(tip, 1.8, 0.2, -0.3, 0.3, 1.5, i * math.pi * 2 / charges),
+			SgKit.helix(tip, 1.8, 0.2, -0.3, 0.3, 0.8, i * math.pi * 2 / charges),
 			k.seconds,
 			ARC_PALE:Lerp(color, 0.3),
 			{
@@ -3868,12 +3870,16 @@ pieces.sgmVortexCast = function(ctx: Ctx)
 	end
 	local s, color = ctx.simple, ctx.color
 	local hands = pos(k.at("both"))
+	-- (2026-12-09, after Studio round 12: a trail adds one point a frame, so two turns in the 0.3 s cast were a jagged
+	-- polygon even at 60 fps) under half a turn each, one beam bent like an arc
 	for i, c in FOUR do
-		SgKit.ribbon(SgKit.helix(hands, 0.9, 0.5, -0.3, 0.3, 2, i * math.pi / 2), k.seconds, c, {
-			width = 0.3,
+		SgKit.ribbon(SgKit.helix(hands, 0.9, 0.5, -0.3, 0.3, 0.45, i * math.pi / 2), k.seconds, c, {
+			width = 0.4,
 			life = 0.2,
 			key = "trailStreak",
 			simple = s,
+			beams = 1,
+			coreOnly = true,
 		})
 	end
 	local key, seq = schoolKey(schoolOf(ctx), color)

@@ -812,11 +812,15 @@ pieces.sghPierceDraw = function(ctx: Ctx)
 		local f = follow()
 		return if f then f.Position else nil
 	end
-	SgKit.ribbon(SgKit.helix(centre, 1.6, 0.3, -0.4, 0.4, 2.5), seconds, WIND, {
-		width = 0.3,
+	-- (2026-12-09, after Studio round 12: a trail adds one point a frame, so two and a half turns in the 0.4 s draw
+	-- were a jagged polygon even at 60 fps) a turn and a fifth, drawn by beams bent like arcs
+	SgKit.ribbon(SgKit.helix(centre, 1.6, 0.3, -0.4, 0.4, 1.2), seconds, WIND, {
+		width = 0.4,
 		life = 0.3,
 		key = "trailStreak",
 		simple = ctx.simple,
+		beams = 3,
+		coreOnly = true,
 	})
 	SgKit.gather(follow, "spark", WIND, 2.2, 30, seconds, {
 		size = { 0.18, 0.05 },

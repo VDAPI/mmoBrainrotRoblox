@@ -1488,12 +1488,17 @@ end
 
 pieces.sgwTitansWrathCast = function(ctx: Ctx)
 	local centre = centreOf(ctx, ctx.caster, "feet", 0)
+	-- (2026-12-09, after Studio round 12: 1.2 turns in the 0.3 s cast, a polygon at 30 fps) just under a turn each,
+	-- drawn by beams bent like arcs
 	for k = 0, 2 do
-		SgKit.ribbon(SgKit.helix(centre, 2.6, 1.6, 0.2, 4.2, 1.2, k * math.pi * 2 / 3), ctx.seconds, GOLD, {
-			width = 0.3,
+		SgKit.ribbon(SgKit.helix(centre, 2.6, 1.6, 0.2, 4.2, 0.9, k * math.pi * 2 / 3), ctx.seconds, GOLD, {
+			width = 0.45,
 			life = 0.25,
 			key = "trailSoft",
+			brightness = 1.2,
 			simple = ctx.simple,
+			beams = 2,
+			coreOnly = true,
 		})
 	end
 	stream(ctx, partOf(ctx, "feet"), "dust", DUST, 35, ctx.seconds, {
@@ -2246,14 +2251,19 @@ pieces.sgwBrutalStrikeCast = function(ctx: Ctx)
 		local f = tip()
 		return if f then f.Position else nil
 	end
+	-- (2026-12-09, after Studio round 12: a trail adds one point a frame, so two turns in the 0.3 s cast were a jagged
+	-- polygon even at 60 fps) just under a turn each, drawn by beams bent like arcs
 	for k = 0, 1 do
-		SgKit.ribbon(SgKit.helix(centre, 0.9, 0.5, -0.6, 0.6, 2, k * math.pi), ctx.seconds, RAGE:Lerp(EMBER, 0.35), {
-			width = 0.3,
+		SgKit.ribbon(SgKit.helix(centre, 0.9, 0.5, -0.6, 0.6, 0.9, k * math.pi), ctx.seconds, RAGE:Lerp(EMBER, 0.35), {
+			width = 0.45,
 			life = 0.18,
 			key = "trailSoft",
 			to = CRIMSON,
 			white = 0,
+			emission = 0.9,
 			simple = ctx.simple,
+			beams = 2,
+			coreOnly = true,
 		})
 	end
 	stream(ctx, tip, "spark", RAGE:Lerp(EMBER, 0.3), 30, ctx.seconds, {

@@ -44,7 +44,7 @@ local list: { [string]: Spec } = {
 	sghVolleyStreaks = spec("body", "impact", c(0, 0, 0, 0)), -- a fan of streaks with the arrows
 	sghVolleyDust = spec("trail", "impact", c(4, 0, 0, 0)), -- dust and leaves kicked up on the far arc
 	-- Piercing Arrow
-	sghPierceDraw = spec("body", "cast", c(1, 0, 0, 0)), -- a helix of wind round the drawing bow
+	sghPierceDraw = spec("body", "cast", c(1, 3, 0, 0)), -- a helix of wind round the drawing bow (arcs of beams)
 	sghPierceFlash = spec("core", "impact", c(3, 0, 1, 0)), -- a ring of wind bursting at the bow
 	sghPierceTear = spec("body", "impact", c(3, 0, 0, 0)), -- the arrow, a line of wind, rings along it
 	sghPierceLeaves = spec("trail", "impact", c(2, 0, 0, 0)), -- leaves and dust sucked after the shot

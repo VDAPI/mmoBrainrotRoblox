@@ -40,7 +40,7 @@ local list: { [string]: Spec } = {
 	sgcDivineInterventionCast = spec("body", "cast", c(3, 0, 0, 0)),
 	sgcGuardianAngelCast = spec("body", "cast", c(2, 0, 0, 0)),
 	sgcResurrectionCast = spec("body", "cast", c(2, 0, 0, 1)),
-	sgcFortuneDiceCast = spec("body", "cast", c(1, 0, 0, 0)),
+	sgcFortuneDiceCast = spec("body", "cast", c(1, 4, 0, 0)),
 	sgcWheelOfFortuneCast = spec("body", "cast", c(1, 0, 0, 1)),
 	sgcPurifyCast = spec("body", "cast", c(2, 0, 0, 0)),
 	sgcBrandOfLightCast = spec("body", "cast", c(2, 0, 0, 0)),
@@ -50,7 +50,7 @@ local list: { [string]: Spec } = {
 	sgcBlindingLightCast = spec("body", "cast", c(2, 0, 0, 0)),
 	sgcMiracleCast = spec("body", "cast", c(2, 0, 0, 1)),
 	sgcConsecrateCast = spec("body", "cast", c(2, 0, 0, 0)),
-	sgcHolyChainsCast = spec("body", "cast", c(2, 0, 0, 0)),
+	sgcHolyChainsCast = spec("body", "cast", c(2, 2, 0, 0)),
 	sgcHolyNovaCast = spec("body", "cast", c(2, 0, 0, 0)),
 	sgcRebukeCast = spec("body", "cast", c(2, 0, 0, 0)),
 	-- release
