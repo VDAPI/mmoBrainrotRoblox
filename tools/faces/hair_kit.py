@@ -523,11 +523,13 @@ def layered_chin():
                 start = on_top(part_x + side * 0.05, lerp(0.3, -0.1, u))
                 ze = z_end - 0.08 * math.sin(math.pi * u) + h.jitter(0.03)
                 pts = [start, on_top(0.4 * math.sin(deg * DEG), 0.4 * math.cos(deg * DEG)),
-                       on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36), on_head(low, 0.2), on_head(low + side * 2, -0.1),
+                       on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36),
+                       on_head(low, 0.2), on_head(low + side * 2, -0.1),
                        on_head(low + side * 4, ze, 0.01)]
                 rl = "hairlight" if (layer == 1 and i in (2, 5)) else role
-                h.lock(f"layer{layer}", pts, 0.13 + h.jitter(0.012), 0.03, role=rl, n=26, lift=lift, lobes=3,
-                       root=0.6, tip=0.14)
+                part = f"{'right' if side > 0 else 'left'}{layer}"
+                h.lock(part, pts, 0.13 + h.jitter(0.012), 0.03, role=rl, n=26, lift=lift, lobes=3, root=0.6,
+                       tip=0.14)
     flow_down(h, "back", 122, 238, 13, -0.5, crown_y=-0.08, width=0.14, depth=0.03, lift=0.016, tip=0.16,
               z_free=-0.55, lights=(3, 8))
     return h
@@ -572,13 +574,14 @@ def shoulder_length():
             z_end = -0.72 if behind else -0.56
             r_end = R * (1.1 if not behind else 1.02)
             pts = [start, on_top(0.4 * math.sin(deg * DEG), 0.4 * math.cos(deg * DEG)),
-                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36), on_head(low, 0.2), on_head(low, -0.2, 0.012),
+                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36),
+                   on_head(low, 0.2), on_head(low, -0.2, 0.012),
                    (r_end * a, r_end * c * (0.95 if not behind else 1.0), z_end + 0.08),
                    (r_end * 0.96 * a, r_end * 0.96 * c, z_end)]
             pts = [keep_out(p, 0.035) for p in pts]
             role = "hairlight" if i in (3, 7) else "hair"
-            h.lock("main", pts, 0.14 + h.jitter(0.012), 0.032, role=role, n=28, lift=0.014, hug=("z", -0.35),
-                   lobes=3, root=0.6, tip=0.45, flat_tip=True)
+            h.lock("right" if side > 0 else "left", pts, 0.14 + h.jitter(0.012), 0.032, role=role, n=28, lift=0.014,
+                   hug=("z", -0.35), lobes=3, root=0.6, tip=0.45, flat_tip=True)
     flow_down(h, "under", 140, 220, 6, -0.56, crown_y=-0.1, width=0.15, depth=0.03, lift=0.006, z_free=-0.4,
               role="hairdark", tip=0.2)
     return h
@@ -596,12 +599,13 @@ def long_wavy():
             low = off_face(u, 178, side) + h.jitter(2)
             start = on_top(side * 0.03, lerp(0.32, -0.2, u))
             pts = [start, on_top(0.4 * math.sin(deg * DEG), 0.4 * math.cos(deg * DEG)),
-                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36), on_head(low, 0.2), on_head(low, -0.15, 0.014)]
+                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36),
+                   on_head(low, 0.2), on_head(low, -0.15, 0.014)]
             pts = over_shoulders(back_y=-0.6 - 0.04 * (1 - abs(math.cos(low * DEG))), low=-1.25 + h.jitter(0.08),
                                  wave=0.05)(low, pts)
             role = "hairlight" if i in (3, 8) else "hair"
-            h.lock("main", pts, 0.15 + h.jitter(0.015), 0.034, role=role, n=36, lift=0.016, hug=("z", -0.3),
-                   lobes=3, root=0.6, tip=0.15)
+            h.lock("right" if side > 0 else "left", pts, 0.15 + h.jitter(0.015), 0.034, role=role, n=36, lift=0.016,
+                   hug=("z", -0.3), lobes=3, root=0.6, tip=0.15)
     flow_down(h, "under", 135, 225, 7, -1.15, crown_y=-0.1, width=0.16, depth=0.03, lift=0.006, z_free=-0.4,
               role="hairdark", hang=over_shoulders(back_y=-0.565, low=-1.15))
     return h
@@ -619,11 +623,12 @@ def long_straight():
             low = off_face(u, 178, side) + h.jitter(1.5)
             start = on_top(side * 0.015, lerp(0.34, -0.2, u))
             pts = [start, on_top(0.4 * math.sin(deg * DEG), 0.4 * math.cos(deg * DEG)),
-                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36), on_head(low, 0.2), on_head(low, -0.15, 0.012)]
+                   on_head(lerp(deg, low, 0.25), 0.47), on_head(lerp(deg, low, 0.6), 0.36),
+                   on_head(low, 0.2), on_head(low, -0.15, 0.012)]
             pts = over_shoulders(back_y=-0.58, low=-1.3)(low, pts)
             role = "hairlight" if i in (4, 9) else "hair"
-            h.lock("main", pts, 0.14 + h.jitter(0.008), 0.03, role=role, n=36, lift=0.014, hug=("z", -0.3),
-                   lobes=2, lobe_depth=0.08, root=0.6, tip=0.3)
+            h.lock("right" if side > 0 else "left", pts, 0.14 + h.jitter(0.008), 0.03, role=role, n=36, lift=0.014,
+                   hug=("z", -0.3), lobes=2, lobe_depth=0.08, root=0.6, tip=0.3)
     flow_down(h, "under", 135, 225, 7, -1.2, crown_y=-0.1, width=0.16, depth=0.028, lift=0.006, z_free=-0.4,
               role="hairdark", hang=over_shoulders(back_y=-0.555, low=-1.2))
     return h

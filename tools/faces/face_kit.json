@@ -289,12 +289,22 @@
   "group": "hair_bob",
   "role": "hairdark"
  },
- "hair_bob-main": {
+ "hair_bob-left": {
   "anchor": "",
   "group": "hair_bob",
   "role": "hair"
  },
- "hair_bob-main_light": {
+ "hair_bob-left_light": {
+  "anchor": "",
+  "group": "hair_bob",
+  "role": "hairlight"
+ },
+ "hair_bob-right": {
+  "anchor": "",
+  "group": "hair_bob",
+  "role": "hair"
+ },
+ "hair_bob-right_light": {
   "anchor": "",
   "group": "hair_bob",
   "role": "hairlight"
@@ -434,12 +444,22 @@
   "group": "hair_long",
   "role": "hairdark"
  },
- "hair_long-main": {
+ "hair_long-left": {
   "anchor": "",
   "group": "hair_long",
   "role": "hair"
  },
- "hair_long-main_light": {
+ "hair_long-left_light": {
+  "anchor": "",
+  "group": "hair_long",
+  "role": "hairlight"
+ },
+ "hair_long-right": {
+  "anchor": "",
+  "group": "hair_long",
+  "role": "hair"
+ },
+ "hair_long-right_light": {
   "anchor": "",
   "group": "hair_long",
   "role": "hairlight"
@@ -599,17 +619,32 @@
   "group": "hair_slicked",
   "role": "hairdark"
  },
- "hair_slicked-layer0_dark": {
+ "hair_slicked-left0_dark": {
   "anchor": "",
   "group": "hair_slicked",
   "role": "hairdark"
  },
- "hair_slicked-layer1": {
+ "hair_slicked-left1": {
   "anchor": "",
   "group": "hair_slicked",
   "role": "hair"
  },
- "hair_slicked-layer1_light": {
+ "hair_slicked-left1_light": {
+  "anchor": "",
+  "group": "hair_slicked",
+  "role": "hairlight"
+ },
+ "hair_slicked-right0_dark": {
+  "anchor": "",
+  "group": "hair_slicked",
+  "role": "hairdark"
+ },
+ "hair_slicked-right1": {
+  "anchor": "",
+  "group": "hair_slicked",
+  "role": "hair"
+ },
+ "hair_slicked-right1_light": {
   "anchor": "",
   "group": "hair_slicked",
   "role": "hairlight"
@@ -619,12 +654,22 @@
   "group": "hair_straight",
   "role": "hairdark"
  },
- "hair_straight-main": {
+ "hair_straight-left": {
   "anchor": "",
   "group": "hair_straight",
   "role": "hair"
  },
- "hair_straight-main_light": {
+ "hair_straight-left_light": {
+  "anchor": "",
+  "group": "hair_straight",
+  "role": "hairlight"
+ },
+ "hair_straight-right": {
+  "anchor": "",
+  "group": "hair_straight",
+  "role": "hair"
+ },
+ "hair_straight-right_light": {
   "anchor": "",
   "group": "hair_straight",
   "role": "hairlight"
