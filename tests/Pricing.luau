@@ -30,9 +30,10 @@ export type ShopRow = {
 }
 export type RangeRow = { kind: string, n: number, min: number, median: number, max: number }
 
--- Proposal for the Creator Hub, not game data (DECYZJE S131): the VIP subscription in Robux a month (KATALOG.md).
+-- Proposal for the Creator Hub, not game data (DECYZJE S131): the VIP subscription in Robux a month (KATALOG.md);
+-- the owner set 249 on 2026-12-09.
 Pricing.PROPOSED = table.freeze({
-	vipSubscription = 349,
+	vipSubscription = 249, -- set in the Creator Hub on 2026-12-09 (EXP-4446670166861939267)
 	privateServer = 100, -- Robux a month, set in the game settings (KATALOG.md)
 })
 

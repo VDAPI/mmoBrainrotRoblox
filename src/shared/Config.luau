@@ -14,7 +14,7 @@ local Config = {
 	-- Roblox UserIds with admin commands in live servers. Everyone is admin in Studio.
 	-- To add yourself: open your Roblox profile, the number in the URL (roblox.com/users/<id>/profile)
 	-- is your UserId. Example: AdminUserIds = { 123456789 },
-	AdminUserIds = {} :: { number },
+	AdminUserIds = { 10670497748 } :: { number }, -- 2026-12-09: the owner (VDaPii), commands in Roblox Player
 
 	-- DataStore names. Bump the profile store suffix only together with a migration plan.
 	ProfileStoreName = "Vaelthorn_v1",

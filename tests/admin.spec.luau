@@ -165,6 +165,25 @@ describe("S138 path commands", function()
 	end)
 end)
 
+-- 2026-12-09: the owner gives a tester VIP, shards or a pass in Roblox Player: the economy grants end with an optional
+-- player of this server (the caller without one); /vip takes the player in its second argument ("month" keeps YYYYMM).
+describe("Economy grants for another player (2026-12-09)", function()
+	it("end with an optional player argument and say so in both languages", function()
+		for _, name in { "gold", "shards", "setgold", "setshards", "premium" } do
+			local def = assert(AdminCommands.get(name), name)
+			local last = def.args[#def.args]
+			expect({ name, last.kind, last.optional }).toEqual({ name, "player", true })
+		end
+		local vip = assert(AdminCommands.get("vip"), "vip")
+		expect({ vip.args[2].name, vip.args[2].optional }).toEqual({ "value", true })
+		for _, name in { "gold", "shards", "setgold", "setshards", "premium", "vip" } do
+			local key = `admin.usage.{name}`
+			expect({ key, string.find((pl :: any)[key], "[gracz]", 1, true) ~= nil }).toEqual({ key, true })
+			expect({ key, string.find((en :: any)[key], "[player]", 1, true) ~= nil }).toEqual({ key, true })
+		end
+	end)
+end)
+
 describe("S101b /companion", function()
 	it("has its entry, its usage in both languages and its implementation", function()
 		local def = assert(AdminCommands.get("companion"), "companion")

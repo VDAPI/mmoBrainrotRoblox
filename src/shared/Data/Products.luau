@@ -94,7 +94,7 @@ local PASSES: { Pass } = {
 
 -- S121: Experience Subscriptions (see the Subscription type).
 local SUBSCRIPTIONS: { Subscription } = {
-	{ key = "vip", subscriptionId = "", enabled = true },
+	{ key = "vip", subscriptionId = "EXP-4446670166861939267", enabled = true },
 }
 
 local SHOP: { ShopEntry } = {

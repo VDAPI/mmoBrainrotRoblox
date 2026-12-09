@@ -563,25 +563,28 @@ cmd(
 cmd("quests", "huntmarks", { int("amount", -BIG, BIG) })
 
 -- Economy and community
-cmd("economy", "gold", { int("amount", -BIG, BIG) })
-cmd("economy", "shards", { int("amount", -BIG, BIG) })
-cmd("economy", "setgold", { int("amount", 0, BIG) })
-cmd("economy", "setshards", { int("amount", 0, BIG) })
+-- 2026-12-09: gold / shards / setgold / setshards / premium / vip take an optional player of this server as the
+-- last argument (the caller without one), so the owner can give a tester VIP, shards or a pass in Roblox Player.
+cmd("economy", "gold", { int("amount", -BIG, BIG), ref("player", "player", true) })
+cmd("economy", "shards", { int("amount", -BIG, BIG), ref("player", "player", true) })
+cmd("economy", "setgold", { int("amount", 0, BIG), ref("player", "player", true) })
+cmd("economy", "setshards", { int("amount", 0, BIG), ref("player", "player", true) })
 cmd("economy", "pass", { ref("pass", "pass"), enum("mode", { "on", "off" }) })
 -- S131: grant / take = a pass saved in the account (account.grantedPasses, like a starter pack); list = every pass and
 -- where it comes from. /pass on|off stays the session-only test.
 cmd(
 	"economy",
 	"premium",
-	{ enum("action", { "grant", "take", "list" }), str("key", true) },
+	{ enum("action", { "grant", "take", "list" }), str("key", true), ref("player", "player", true) },
 	{ dangerActions = { "take" } }
 )
 -- S121: VIP test (a session-only subscription), its state, today's benefits again, a month's cosmetic
 -- S131: grant / take = the VIP for good through the "vip" pass saved in the account (account.grantedPasses)
+-- 2026-12-09: `value` = the month (YYYYMM) of "month", the player of this server for every other action (optional)
 cmd(
 	"economy",
 	"vip",
-	{ enum("action", { "on", "off", "status", "reset", "month", "grant", "take" }), str("month", true) },
+	{ enum("action", { "on", "off", "status", "reset", "month", "grant", "take" }), str("value", true) },
 	{ dangerActions = { "take" } }
 )
 -- S152: the caller's season pass (account.season): state, points / tier without limits, the premium track without shards,

@@ -6482,3 +6482,11 @@
 - 2026-12-09 (premiera): Roblox „paid random items”: wpisy sklepu z `random = true` (Zwój Ochrony, Kamienie Przemiany bonusu i efektu, Zwój Transformacji) `Premium.canBuy` odrzuca graczom z PolicyService ArePaidRandomItemsRestricted (`PlayerPolicyService`, atrybut gracza PaidRandomRestricted; nieznana odpowiedź = ograniczony, w Studio po błędzie nie). Szanse pokazuje kowal przed użyciem (Reroll/EffectReroll.preview, Upgrade.chance). Otwarte: IsPaidItemTradingAllowed (handel przedmiotami ze sklepu) jeszcze nieobsłużone.
 
 - 2026-12-09 (premiera, sklep): 7 produktów dewelopera i 7 przepustek założone w Creator Hub, id w `Data/Products` (lista `docs/SKLEP-ID.md`). Zarządzanie cenami (ceny regionalne) wyłączone, żeby cena Robux w grze zgadzała się z ceną Roblox; kategorie Others (produkty) i Passes; bez ikon (domyślne, do podmiany). VIP (subskrypcja) czeka.
+- 2026-12-09 (premiera, sklep): subskrypcja VIP w Creator Hub: 249 R$ / mies. (właściciel; nie 349), typ Trwały,
+  aktywna, id `EXP-4446670166861939267` w `Data/Products.SUBSCRIPTIONS`; krótka nazwa gry „Vaelthorn” (stała). Ceny
+  regionalne subskrypcji zostały włączone (Roblox wymaga dla niej dynamicznych cen). Przy 249 R$ miesiąc VIP daje 450
+  Smoczej Waluty, więcej niż paczki za tę cenę (`docs/SKLEP-ID.md` → VIP); `Config.Vip.dailyShards` bez zmian.
+- 2026-12-09 (premiera, testy): właściciel (VDaPii) w `Config.AdminUserIds`, żeby komendy admina działały w Roblox
+  Player (jego postacie wypadają z rankingów, Krwawego Księżyca i rankingu areny, jak każdy admin). `/gold`, `/shards`,
+  `/setgold`, `/setshards`, `/premium grant|take` i `/vip` (oprócz `month`) przyjmują na końcu gracza z tego serwera
+  (bez niego: wywołujący), żeby dać testerowi VIP, walutę albo przepustkę bez Robux.

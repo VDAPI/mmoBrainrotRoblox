@@ -16473,3 +16473,13 @@ statystyka dropa itp., żeby była sama nazwa, a to w opcji rozwijanej, wtedy b�
 - Testy: `tests/worldlayout.spec.luau`, `tests/teleportstone.spec.luau`.
 - Do sprawdzenia w Studio: brama miasta i portal (nazwy, rozwijanie, (i) profilu), Kamień Mapy (mapa → miejsce →
   „Teleportuj”).
+
+## 2026-12-09: VIP w Creator Hub, komendy ekonomii dla innego gracza
+
+- Subskrypcja VIP założona i aktywna (249 R$ / mies.), id w `Data/Products.SUBSCRIPTIONS`; `tests/Pricing.luau`
+  `PROPOSED.vipSubscription` = 249, `docs/SKLEP-ID.md` przeliczony (`tools/shop_report.luau`).
+- `Config.AdminUserIds` = właściciel. `Data/AdminCommands`: `gold`, `shards`, `setgold`, `setshards`, `premium` z
+  opcjonalnym `player` na końcu, `vip` drugi argument `value` (miesiąc dla `month`, gracz dla reszty).
+  `Admin/Economy`: `targetOf` (gracz z serwera albo wywołujący, `admin.player.none`), odpowiedzi z `{name}`.
+- Teksty pl/en: `admin.usage.*` i odpowiedzi tych komend. Test: `tests/admin.spec.luau` („Economy grants for another
+  player”).

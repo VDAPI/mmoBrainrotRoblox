@@ -71,7 +71,7 @@ Na koniec:
 | `slot4` | Miejsce na postać 4 | Game Pass | 99 R$ | Czwarte miejsce na postać na koncie. | `Graphics/tylko_2d/sklep/pass_slot4.png` | `PASSES[6].passId` | gotowy |
 | `slot5` | Miejsce na postać 5 | Game Pass | 149 R$ | Piąte miejsce na postać. Wymaga miejsca 4. | `Graphics/tylko_2d/sklep/pass_slot5.png` | `PASSES[7].passId` | gotowy |
 | `wardrobePlus` | Garderoba+ | Game Pass | 79 R$ | Pięć zapisanych zestawów wyglądu zamiast jednego. | `Graphics/tylko_2d/sklep/pass_wardrobePlus.png` | `PASSES[8].passId` | gotowy |
-| `vip` (subskrypcja) | VIP (subskrypcja miesięczna) | Subscription | ok. 349 R$ / mies. (próg Roblox) | Codzienna Smocza Waluta, wygoda i kosmetyk co miesiąc. Bez przewagi w walce. | `Graphics/tylko_2d/sklep/pass_vip.png` | `SUBSCRIPTIONS[1].subscriptionId` | bez id: „Wkrótce” na żywym serwerze |
+| `vip` (subskrypcja) | VIP (subskrypcja miesięczna) | Subscription | ok. 249 R$ / mies. (próg Roblox) | Codzienna Smocza Waluta, wygoda i kosmetyk co miesiąc. Bez przewagi w walce. | `Graphics/tylko_2d/sklep/pass_vip.png` | `SUBSCRIPTIONS[1].subscriptionId` | gotowy |
 | `starter_wanderer` | Paczka Wędrowca | Developer Product (raz na konto) | 199 R$ | Na start: ◆, płaszcz wędrowca z peleryną i wierny chart. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[1].productId` | gotowy |
 | `starter_hero` | Paczka Bohatera | Developer Product (raz na konto) | 799 R$ | Dużo ◆, Aura Męstwa i Kieszenie Kupca na zawsze. | brak obrazka (512×512 do zrobienia) | `STARTER_PACKS[2].productId` | gotowy |
 | `mount_royal` | Królewski Gryf | Developer Product | do decyzji | Wierzchowiec premium (szybkość jak każdy wierzchowiec) | brak obrazka (512×512 do zrobienia) | `MOUNTS[1].productId` | wyłączony (`enabled = false`) |
@@ -161,8 +161,8 @@ bez produktu Robux, w Creator Hub nic do utworzenia (stary produkt `respawn` za 
 
 ### VIP
 
-Miesiąc VIP (30 dni × 15) daje 450 Smoczej Waluty, czyli 321,36–445,50 R$ według kursu paczek, wobec proponowanej ceny 349 R$ / mies.
-(stosunek przy najdroższym kursie: 1,28). Do tego wygoda i kosmetyk miesiąca.
+Miesiąc VIP (30 dni × 15) daje 450 Smoczej Waluty, czyli 321,36–445,50 R$ według kursu paczek, wobec proponowanej ceny 249 R$ / mies.
+(stosunek przy najdroższym kursie: 1,79). Do tego wygoda i kosmetyk miesiąca.
 
 ### Paczki startowe
 
@@ -175,7 +175,7 @@ Miesiąc VIP (30 dni × 15) daje 450 Smoczej Waluty, czyli 321,36–445,50 R$ we
 
 - Szybki Powrót (`fastRespawn`) kosztuje w kodzie 99 R$, KATALOG podawał 149 R$: domyślnie 99 R$.
 - Miesiąc VIP oddaje w dziennej Smoczej Walucie 321,36–445,50 R$ wartości paczek
-  przy proponowanej cenie 349 R$: domyślnie bez zmian (`Config.Vip.dailyShards` = 15).
+  przy proponowanej cenie 249 R$: domyślnie bez zmian (`Config.Vip.dailyShards` = 15).
 - Paczki startowe dają odłamki warte więcej niż ich cena (starter_wanderer ×2,49, starter_hero ×2,73 wobec kursu najmniejszej paczki),
   raz na konto, plus kosmetyki i przepustka: celowo jako oferta na start, domyślnie bez zmian.
 - „VIP na zawsze” i wierzchowiec premium: punkt 3 (domyślnie wyłączone).

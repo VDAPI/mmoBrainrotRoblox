@@ -47,20 +47,37 @@ local SeasonService = Context.services.SeasonService -- S152: /seasonpass
 
 local commands: { [string]: (player: Player, args: { string }) -> ...any } = {}
 
+-- 2026-12-09: the player an economy grant goes to: the named player of this server, the caller without a name. Replies
+-- "admin.player.none" to the caller and returns nil when nobody matches.
+local function targetOf(player: Player, name: string?): Player?
+	if name == nil or name == "" then
+		return player
+	end
+	local target = Context.services.AdminService.FindPlayer(name)
+	if not target then
+		reply(player, "admin.player.none")
+	end
+	return target
+end
+
 commands.gold = function(player, args)
 	local amount = parseAmount(args[1])
 	if amount == nil then
 		reply(player, "admin.usage.gold")
 		return
 	end
-	if PlayerStateService.GetCharacter(player) == nil then
+	local target = targetOf(player, args[2])
+	if not target then
+		return
+	end
+	if PlayerStateService.GetCharacter(target) == nil then
 		reply(player, "admin.needCharacter")
 		return
 	end
-	local total = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
+	local total = PlayerStateService.Update(target, { "character", "gold" }, function(gold: number)
 		return math.max(0, gold + amount)
 	end)
-	reply(player, "admin.gold.ok", { amount = amount, total = total })
+	reply(player, "admin.gold.ok", { name = target.Name, amount = amount, total = total })
 end
 
 commands.shards = function(player, args)
@@ -69,10 +86,18 @@ commands.shards = function(player, args)
 		reply(player, "admin.usage.shards")
 		return
 	end
-	local total = PlayerStateService.Update(player, { "account", "dragonShards" }, function(shards: number)
+	local target = targetOf(player, args[2])
+	if not target then
+		return
+	end
+	if PlayerStateService.Get(target, { "account" }) == nil then
+		reply(player, "admin.usage.shards")
+		return
+	end
+	local total = PlayerStateService.Update(target, { "account", "dragonShards" }, function(shards: number)
 		return math.max(0, shards + amount)
 	end)
-	reply(player, "admin.shards.ok", { amount = amount, total = total })
+	reply(player, "admin.shards.ok", { name = target.Name, amount = amount, total = total })
 end
 
 commands.pass = function(player, args)
@@ -164,63 +189,74 @@ commands.premium = function(player, args)
 		reply(player, "admin.premium.unknown", { key = key })
 		return
 	end
-	if PlayerStateService.Get(player, { "account" }) == nil then
+	local target = targetOf(player, args[3])
+	if not target then
+		return
+	end
+	if PlayerStateService.Get(target, { "account" }) == nil then
 		reply(player, "admin.usage.premium")
 		return
 	end
 	if action == "grant" then
-		MonetizationService.GrantProfilePass(player, pass.key)
-		reply(player, "admin.premium.granted", { pass = pass.key })
-	elseif MonetizationService.PassSource(player, pass.key).roblox then
-		PlayerStateService.Set(player, { "account", "grantedPasses", pass.key }, nil)
-		reply(player, "admin.premium.ownedOnRoblox", { pass = pass.key })
+		MonetizationService.GrantProfilePass(target, pass.key)
+		reply(player, "admin.premium.granted", { name = target.Name, pass = pass.key })
+	elseif MonetizationService.PassSource(target, pass.key).roblox then
+		PlayerStateService.Set(target, { "account", "grantedPasses", pass.key }, nil)
+		reply(player, "admin.premium.ownedOnRoblox", { name = target.Name, pass = pass.key })
 	else
-		MonetizationService.RevokeProfilePass(player, pass.key)
-		reply(player, "admin.premium.taken", { pass = pass.key })
+		MonetizationService.RevokeProfilePass(target, pass.key)
+		reply(player, "admin.premium.taken", { name = target.Name, pass = pass.key })
 	end
 end
 
 -- S121: VIP test. on/off = a session-only subscription (also on live servers for admins; never saved).
+-- 2026-12-09: every action but "month" takes an optional player of this server as its second argument.
 commands.vip = function(player, args)
 	local action = args[1]
+	local target = if action == "month" then player else targetOf(player, args[2])
+	if not target then
+		return
+	end
+	local name = target.Name
 	if action == "on" or action == "off" then
 		-- VipChanged runs VipService.Refresh (daily shards, cosmetic of the month) when it turns on
-		MonetizationService.SetTestSubscription(player, "vip", action == "on")
-		reply(player, if action == "on" then "admin.vip.on" else "admin.vip.off")
+		MonetizationService.SetTestSubscription(target, "vip", action == "on")
+		reply(player, if action == "on" then "admin.vip.on" else "admin.vip.off", { name = name })
 	elseif action == "grant" or action == "take" then
 		-- S131: the VIP for good = the "vip" pass saved in the account (HasVip = subscription or pass)
-		if PlayerStateService.Get(player, { "account" }) == nil then
+		if PlayerStateService.Get(target, { "account" }) == nil then
 			reply(player, "admin.usage.vip")
 			return
 		end
 		if action == "grant" then
-			MonetizationService.GrantProfilePass(player, "vip")
-			reply(player, "admin.vip.granted")
-		elseif MonetizationService.PassSource(player, "vip").roblox then
-			PlayerStateService.Set(player, { "account", "grantedPasses", "vip" }, nil)
-			reply(player, "admin.premium.ownedOnRoblox", { pass = "vip" })
+			MonetizationService.GrantProfilePass(target, "vip")
+			reply(player, "admin.vip.granted", { name = name })
+		elseif MonetizationService.PassSource(target, "vip").roblox then
+			PlayerStateService.Set(target, { "account", "grantedPasses", "vip" }, nil)
+			reply(player, "admin.premium.ownedOnRoblox", { name = name, pass = "vip" })
 		else
-			MonetizationService.RevokeProfilePass(player, "vip")
-			reply(player, "admin.vip.taken")
+			MonetizationService.RevokeProfilePass(target, "vip")
+			reply(player, "admin.vip.taken", { name = name })
 		end
 	elseif action == "status" then
-		local status = VipService.Status(player)
+		local status = VipService.Status(target)
 		if not status then
 			reply(player, "admin.usage.vip")
 			return
 		end
 		reply(player, "admin.vip.status", {
+			name = name,
 			active = tostring(status.active),
 			sub = tostring(status.sub),
-			pass = `{tostring(status.pass)} ({sourceText("vip", player)})`,
+			pass = `{tostring(status.pass)} ({sourceText("vip", target)})`,
 			shards = if status.shardsToday then "@admin.vip.shardsDone" else "@admin.vip.shardsWait",
 			respawns = status.respawns,
 			recall = Time.format(status.recall),
 			months = if #status.months > 0 then table.concat(status.months, ", ") else "-",
 		})
 	elseif action == "reset" then
-		VipService.Reset(player)
-		reply(player, "admin.vip.reset")
+		VipService.Reset(target)
+		reply(player, "admin.vip.reset", { name = name })
 	elseif action == "month" then
 		local month = args[2]
 		if type(month) ~= "string" or Time.monthLabel(month) == nil then
@@ -567,10 +603,16 @@ commands.setgold = function(player, args)
 		reply(player, "admin.usage.setgold")
 		return
 	end
-	withCharacter(player, function()
-		PlayerStateService.Set(player, { "character", "gold" }, amount)
-		reply(player, "admin.setgold.ok", { total = amount })
-	end)
+	local target = targetOf(player, args[2])
+	if not target then
+		return
+	end
+	if PlayerStateService.GetCharacter(target) == nil then
+		reply(player, "admin.needCharacter")
+		return
+	end
+	PlayerStateService.Set(target, { "character", "gold" }, amount)
+	reply(player, "admin.setgold.ok", { name = target.Name, total = amount })
 end
 
 commands.setshards = function(player, args)
@@ -579,8 +621,16 @@ commands.setshards = function(player, args)
 		reply(player, "admin.usage.setshards")
 		return
 	end
-	PlayerStateService.Set(player, { "account", "dragonShards" }, amount)
-	reply(player, "admin.setshards.ok", { total = amount })
+	local target = targetOf(player, args[2])
+	if not target then
+		return
+	end
+	if PlayerStateService.Get(target, { "account" }) == nil then
+		reply(player, "admin.usage.setshards")
+		return
+	end
+	PlayerStateService.Set(target, { "account", "dragonShards" }, amount)
+	reply(player, "admin.setshards.ok", { name = target.Name, total = amount })
 end
 
 -- S100: the login reward streak of the caller's account -------------------------------------------------------------
