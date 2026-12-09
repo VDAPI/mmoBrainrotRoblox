@@ -998,7 +998,11 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 6),
 			}),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			content :: any,
 		},
 	}) :: ScrollingFrame

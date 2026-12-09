@@ -124,7 +124,12 @@ function DetailCard.new(scope: Scope, props: Props): Api
 		end),
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 6) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 8),
+				PaddingBottom = UDim.new(0, 6),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 		},
 	}) :: ScrollingFrame
 

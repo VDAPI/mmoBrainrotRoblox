@@ -186,7 +186,11 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 		ScrollBarImageColor3 = Theme.Paper.Rule,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, GearLayout.SHOP_ROW.scroll) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, GearLayout.SHOP_ROW.scroll),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			rows :: any,
 		},
 	})

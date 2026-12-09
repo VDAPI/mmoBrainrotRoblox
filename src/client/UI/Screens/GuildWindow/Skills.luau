@@ -177,7 +177,11 @@ local function Skills(scope: Scope): Instance
 		ScrollBarThickness = 6,
 		[Children] = {
 			Common.list(scope, 8),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			scope:New("TextLabel")({
 				LayoutOrder = 1,
 				Size = UDim2.new(1, 0, 0, 30),

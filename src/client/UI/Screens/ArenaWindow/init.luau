@@ -1271,7 +1271,13 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }),
+			-- 2026-12-09: room for the cards' and tabs' strokes at the top and left edge (Theme.Stroke.Room)
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 8),
+				PaddingBottom = UDim.new(0, 8),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+			}),
 			scope:New("Frame")({
 				Name = "Tokens",
 				LayoutOrder = 1,

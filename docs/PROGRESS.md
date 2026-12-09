@@ -52,6 +52,9 @@
 
 ## Niedokończone (kod)
 
+- **Poprawki UI 2026-12-09 (ucinanie, znaki, pasek HUD w dwóch rzędach, nagrody areny, podpowiedź przedmiotu):**
+  nieobejrzane w Studio Play (zawijanie chipów nagród areny `UIListLayout.Wraps`, drugi rząd ikon obok minimapy,
+  widok Alt podpowiedzi).
 - **Mapa M (2026-12-09):** przeciąganie po drewnianym oknie, zwinięte legenda i filtry oraz nowe znaki (◆ 💎 💰 👑
   🏦 🚩, rysowana lupa) nieobejrzane w Studio Play.
 - **Drewniane okna i księga statystyk (2026-12-09):** nieobejrzane w Studio Play (kontrast, ucinanie, telefon).

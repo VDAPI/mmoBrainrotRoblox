@@ -531,7 +531,11 @@ local function scroller(scope: Scope, ctx: Context.Ctx, offset: Fusion.Computed<
 		ScrollBarImageColor3 = Theme.Paper.Label,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			lines :: any,
 		},
 	})

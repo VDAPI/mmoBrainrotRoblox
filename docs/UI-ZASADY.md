@@ -131,7 +131,8 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - lewy górny róg: postać (portret, Auto, rząd efektów: 9 ikon i „+N”), pod nią drużyna i miejsce na kwestie NPC;
   - góra, środek: pasmo celu (ramka celu z efektami, pasek bossa lochu, panel areny), pod nim pas wiadomości
     (propozycja, pytanie do właściciela);
-  - prawy górny róg: sześć przycisków, minimapa, belka prowadzenia, rząd „coś czeka”;
+  - prawy górny róg: przypięte ikony (zębatka = Ustawienia, reszta pod ⋯; właściciel 2026-12-09: drugi rząd na lewo
+    od minimapy, `HudBar.rows`), minimapa, belka prowadzenia, rząd „coś czeka”;
   - prawa kolumna: panele i tropiciel, do podłogi;
   - prawy dolny róg: jedna karta naraz (pytanie do właściciela);
   - dół: pasek akcji, linia rzucania, pasek EXP;
@@ -211,6 +212,17 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   - odbijają się nad albo pod kotwicę (`Logic/Popover`);
   - nigdy nie stoją na kotwicy ani na przycisku akcji;
   - na dotyku stoją po drugiej stronie niż dotknięty slot.
+
+- Krawędzie (właściciel 2026-12-09: „ucina”): lista przewijana i ramka z `ClipsDescendants` trzymają
+  `Theme.Stroke.Room` (4) od brzegu u góry i z lewej (z prawej pasek przewijania), bo `UIStroke` i pierścień portretu
+  rysują się na zewnątrz elementu; lista wierszy bez obrysu (`ListRow`, wiersze alchemika) go nie potrzebuje, a jej
+  szerokość liczą testy układu. Element ustawiany przez `Position` nie stoi obok `UIListLayout` w tej samej ramce
+  (lista go przestawia): lista dostaje własną ramkę.
+- Znaki (właściciel 2026-12-09: logo Robloxa zamiast ✕): w napisach tylko znaki z czcionek Robloxa, pilnuje
+  `tests/glyphs.spec.luau`. Nie rysują się m.in. ✕ ✦ ✧ ✗ ▸ ▾ ➶ ♛ ⛨ ☐ Ψ ✪; zamiast nich × ★ ☆ ▶ ▼ 👑 🛡 □.
+- Podpowiedź przedmiotu (właściciel 2026-12-09): zwykła pokazuje każdą statystykę ze zmianą; Alt / „Więcej ›” dokłada
+  w miejscu tylko to, czego w niej nie ma (zakres linii, skład DPS, działanie cechy i efektów); bez Alt, gdy nie ma nic
+  więcej.
 
 - Quest ma jeden wygląd: `Components/QuestCard` (znacznik kategorii i tytuł, jedna linia „co teraz”, cele z
   licznikami, rząd nagród, „⌖ Mapa”, zwinięta „Opowieść ▸”) w dzienniku, rozmowie z NPC i na tablicy.

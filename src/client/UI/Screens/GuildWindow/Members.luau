@@ -297,7 +297,11 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 				ScrollBarThickness = 6,
 				[Children] = {
 					Common.list(scope, 6),
-					scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+					scope:New("UIPadding")({
+						PaddingRight = UDim.new(0, 8),
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					}),
 					rows :: any,
 				},
 			}),

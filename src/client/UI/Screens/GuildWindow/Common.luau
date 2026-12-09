@@ -150,7 +150,12 @@ function Common.page(scope: Scope, padding: number, children: { any }): Instance
 		ScrollBarImageColor3 = Theme.Paper.Rule,
 		[Children] = {
 			Common.list(scope, padding),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingBottom = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			children :: any,
 		},
 	})

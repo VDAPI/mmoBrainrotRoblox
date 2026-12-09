@@ -299,7 +299,11 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 				ZIndex = 2,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-					scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+					scope:New("UIPadding")({
+						PaddingRight = UDim.new(0, 8),
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					}),
 					scope:New("TextLabel")({
 						Name = "Name",
 						LayoutOrder = 1,

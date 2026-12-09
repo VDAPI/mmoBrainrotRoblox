@@ -16401,3 +16401,26 @@ części ikon brakuje grafik (w ich miejscu małe logo Robloxa).
   `Util/CosmeticLook.applyWeapon`: przy `color2` gradient, iskry i poświata.
 - Okno areny, zakładka sklepu: nowe grupy z „i”, linia „Zostało X/Y w tym tygodniu”. Wiki: kolumna limitu tygodnia.
 - Testy: `arena.spec` (limit tygodnia, pasma poziomów), `paywall.spec` (dozwolone ulepszenia z limitem, 10 kosmetyków).
+## 2026-12-09: UI bez ucinania i logo Robloxa, podpowiedź przedmiotu, nagrody areny
+
+Zgłoszenia właściciela z gry na żywo (wątek „Przebuduj wygląd i układ całego UI”).
+- **Znaki:** każdy znak spoza czcionek Robloxa w `src` zamieniony (ok. 145 plików, m.in. ✕ → ×, ▸ → ▶, ♛ → 👑);
+  nowy `tests/glyphs.spec.luau` (lekser napisów Luau, listy punktów kodowych czcionek w `tests/fixtures/fontglyphs.luau`,
+  ręczne zakresy CJK i znane znaki w `fontfallback.luau`). Dane: `Skills/Mage` 💧, `Paths/Mage` 〰, `Npcs` bankier 🏦.
+- **Ucinanie i środek:** `Theme.Stroke.Room`; karty ścieżek w umiejętnościach (kropka poza listą), portrety
+  (`CosmeticRules.frameReach`: plecak, profil, garderoba, wybór postaci), chipy i zakładki szukania grupy, ustawienia,
+  marginesy list w ok. 30 oknach (`UIPadding` góra/lewo; alchemik bez, jego wiersze nie mają obrysu), drabinka
+  turnieju (notatka poza listą imion), okno areny; tabliczka tytułu i stopka okna wyśrodkowane, przyciski na półce
+  (`Wood.shelf`, `WindowFrame.FOOTER_DROP`).
+- **Grupa:** zakładka „Walki” z `FightLogWindow` w oknie grupy (`PartyController` daje stan `FightLogController`),
+  ikony klas z grafik herbów (`ArtIcon`). **Smoczy sklep:** `Cards.priceButton` z `CurrencyIcon` „dragon”.
+- **HUD:** zębatka = Ustawienia (`WindowManager.MenuWindowId`), bez okna kafelków (`GameMenu` = ustawienia);
+  `HudBar.rows` i drugi rząd w `Hud/init` (`HudZones.menuSpace2`, strefa Z4).
+- **Arena:** `ArenaWindow/RewardChips` (żetony nagród, miejsca z medalami, `tourneyArgs`), zakładka „Nagrody” z trzema
+  kartami, „i” przy żetonach (`arena.tokens.info`), zakładka turnieju krótsza (📅, ⏳, Czempioni jedną linią).
+- **Podpowiedź przedmiotu:** `TooltipModel.compactOf(..., more)`: wszystkie statystyki, widok `more` z zakresami
+  (`tooltip.more.range`), składem DPS (`tooltip.more.dps` / `dpsMagic`), `trait.<id>.info`, opisami efektów; Ctx
+  `view = "more"` w `ItemTooltip` i `/ui`; `COMPACT_MAX_OTHER` zamiast `COMPACT_MAX_LINES` / `COMPACT_MIN_STATS`.
+- **Testy:** `glyphs.spec` (nowy), `tooltip.spec`, `itemcompare.spec`, `uiframe.spec`, `gearlayout.spec`,
+  `hudbar.spec`, `worldlayout.spec`, `socialshort.spec`; fixture ścieżek balansu odświeżony (tylko skrót danych, 0
+  wartości), dane wiki po zmianie znaków.

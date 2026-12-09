@@ -695,7 +695,11 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 						return UDim.new(0, use(layout).list.gap)
 					end),
 				}),
-				scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+				scope:New("UIPadding")({
+					PaddingRight = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				}),
 				scope:Computed(function(use): any
 					return if use(tab) == "friends" then use(friendRows) else use(ignoredRows)
 				end) :: any,

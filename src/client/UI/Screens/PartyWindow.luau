@@ -403,7 +403,11 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 						return UDim.new(0, use(layout).list.gap)
 					end),
 				}),
-				scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+				scope:New("UIPadding")({
+					PaddingRight = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				}),
 				rows :: any,
 			},
 		}),

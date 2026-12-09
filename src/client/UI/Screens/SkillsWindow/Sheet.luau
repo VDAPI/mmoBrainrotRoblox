@@ -188,7 +188,12 @@ function Sheet.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): In
 				end),
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-					scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, GAP) }),
+					scope:New("UIPadding")({
+						PaddingRight = UDim.new(0, 10),
+						PaddingBottom = UDim.new(0, GAP),
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					}),
 					body :: any,
 				},
 			}),

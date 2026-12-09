@@ -246,7 +246,11 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		ScrollBarThickness = 4,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 8),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			scope:New("Frame")({
 				LayoutOrder = 1,
 				Size = UDim2.fromScale(1, 0),
@@ -437,7 +441,11 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 				ScrollBarThickness = 6,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
-					scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+					scope:New("UIPadding")({
+						PaddingRight = UDim.new(0, 8),
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					}),
 					rows :: any,
 				},
 			}),

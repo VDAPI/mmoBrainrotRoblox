@@ -320,7 +320,11 @@ local function column(
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
 			-- room for the scroll bar
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, LAYOUT.scrollPad) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, LAYOUT.scrollPad),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
 			children :: any,
 		},
 	})

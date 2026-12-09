@@ -549,7 +549,11 @@ local function list(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number, layou
 		end,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 4) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, 4),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+			}),
 			rows :: any,
 		},
 	}) :: ScrollingFrame
@@ -675,7 +679,11 @@ local function howTab(scope: Scope, ctx: Ctx): Instance
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
-			scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 4) }),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, 4),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+			}),
 			SectionLabel(scope, { LayoutOrder = 1, Text = Text.T(scope, "season.how.sources") }),
 			rows :: any,
 			SectionLabel(scope, { LayoutOrder = 100, Text = Text.T(scope, "season.how.limitsTitle") }),

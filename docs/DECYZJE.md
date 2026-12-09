@@ -6438,3 +6438,23 @@
   Bonusu 40 ×2/tydz., Efektu 60 ×1, esencja w pasmach Łowczego raz na tydzień) i „Wygląd tylko z areny” (Ostrze
   Gladiatora 1500, Rząd Gladiatora 2000, Gwiazda Areny 2400). Limity w `character.arena.shopWeek`. Bez wymiany żetonów
   na Smocze Odłamki i bez statystyk.
+- 2026-12-09 (właściciel: „logo Robloxa zamiast ✕ i wielu znaków”): w napisach gry tylko znaki z czcionek Robloxa
+  (Builder Sans, Merriweather, Twemoji, wspólny podzbiór CJK); `tests/glyphs.spec.luau` sprawdza każdy napis w `src`
+  z listami z `tests/fixtures/fontglyphs.luau` i `fontfallback.luau`. Zamienniki: × ★ ☆ ▶ ▼ 👑 🛡 □ 💧 〰.
+- 2026-12-09 (właściciel: „ucina”): lista przewijana i ramka przycinająca trzymają `Theme.Stroke.Room` (4) od brzegu,
+  bo obrys rysuje się na zewnątrz; pierścień portretu liczy `CosmeticRules.frameReach`. Przyciski stopki okna stoją
+  na półce deski (`WindowFrame.FOOTER_DROP` 12, telefon 6), tytuł na tabliczce i stopka wyśrodkowane.
+- 2026-12-09 (właściciel: „menu to powinny być po prostu ustawienia”): zębatka (i Esc) otwiera Ustawienia; okno kafelków
+  menu usunięte, wszystkie okna są pod ⋯. Zapisane przypięcie `settings` przechodzi na `menu` (`HudBar.LEGACY`).
+- 2026-12-09 (właściciel: „za mały limit ikonek”): przypięte ikony w dwóch rzędach, drugi na lewo od minimapy
+  (`HudBar.rows`, `HudZones.menuSpace2`); na 1920 mieści się 13 ikon i ⋯ zamiast 8. Telefon bez zmian (jeden rząd).
+- 2026-12-09 (właściciel): „Walki” to zakładka okna grupy (to samo okno), nie osobne okno; smoczy sklep pokazuje ikonę
+  Smoczej Waluty na przyciskach ceny (`PremiumShop/Cards.priceButton`).
+- 2026-12-09 (właściciel: „co się dostaje z areny?”): zakładka „Nagrody” areny to trzy karty z ikonami (za każdy mecz,
+  za sezon, za turniej), nagrody jako żetony z ikoną (`ArenaWindow/RewardChips`); „i” przy żetonach mówi, ile płaci
+  mecz i na co je wydać; zakładka turnieju bez powtórzonego opisu, z medalami miejsc.
+- 2026-12-09 (właściciel: „staty niech pokazuje wszystkie”; „to więcej pod Altem nie pokazuje nic nowego”): zwykła
+  podpowiedź przedmiotu pokazuje każdą statystykę ze zmianą, nigdy „+N więcej” (limit `COMPACT_MAX_OTHER` 11 liczy
+  tylko inne linie). Alt / „Więcej ›” to widok `more`: te same linie i w miejscu tylko to, czego brakuje (zakres i
+  jakość linii, skład DPS, działanie cechy i efektów, poziom przedmiotu, opis). Bez paneli szczegółów; bez podpowiedzi
+  Alt, gdy nie ma nic więcej (mikstury, plecaki, błogosławieństwa, narzędzia).

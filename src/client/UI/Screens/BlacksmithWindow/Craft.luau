@@ -249,7 +249,11 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, GearLayout.CRAFT.gap),
 					}),
-					scope:New("UIPadding")({ PaddingRight = UDim.new(0, GearLayout.CRAFT.inset) }),
+					scope:New("UIPadding")({
+						PaddingRight = UDim.new(0, GearLayout.CRAFT.inset),
+						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+						PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					}),
 					rows :: any,
 				},
 			}),

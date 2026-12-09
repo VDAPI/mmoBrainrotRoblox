@@ -132,7 +132,11 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			ScrollBarThickness = 4,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-				scope:New("UIPadding")({ PaddingRight = UDim.new(0, 6) }),
+				scope:New("UIPadding")({
+					PaddingRight = UDim.new(0, 6),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				}),
 				scope:New("TextLabel")({
 					LayoutOrder = 0,
 					Size = UDim2.new(1, 0, 0, 26),
@@ -156,7 +160,11 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
 			[Children] = {
-				scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+				scope:New("UIPadding")({
+					PaddingRight = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				}),
 				detail :: any,
 			},
 		}),
