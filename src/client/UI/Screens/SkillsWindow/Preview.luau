@@ -63,9 +63,12 @@ function Preview.new(
 	withButton: boolean
 ): (Instance, () -> ())
 	local world = scope:New("WorldModel")({}) :: WorldModel
+	-- (Studio review 2026-12-09, round 4: from the old spot, chest high and 11 studs out, a landing a few studs in
+	-- front of the copy fell under the bottom edge and rings on the ground were seen edge-on) Higher and further out,
+	-- looking down past the copy at the ground in front of it: the copy and a landing up to 8 studs out both fit.
 	local camera = scope:New("Camera")({
 		FieldOfView = 40,
-		CFrame = CFrame.lookAt(Vector3.new(7, 5, -11), Vector3.new(0, 3, 0)),
+		CFrame = CFrame.lookAt(Vector3.new(9, 8, -14), Vector3.new(0, 2, -2)),
 	}) :: Camera
 	local copy: Model? = nil
 	local function play()

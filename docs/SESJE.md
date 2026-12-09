@@ -16195,3 +16195,10 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
   cięcia Wojownika (`swing`) i dolne ramię celownika Namierzenia nie chowają się pod ziemią; najuboższe trafienia
   bogatsze: Podwójny Strzał (smugi przelatujące przez cel, pierścień w stronę łuku), Zatruta Strzała (krople jadu
   spadające na ziemię, wir trucizny pod celem), Oczyszczenie (słup czystego światła i wznoszące się drobiny).
+- Czwarta runda w Studio: pioruny (`SgKit.bolt`: jasne pasma `trailSoft` z `BeamOpts.wrapLength`, poświata `glow`,
+  `CORE_MIN`), smugi `trailStreak` z ciałem `trailSoft` (`trailOn` zwraca listę smug), nowy miecz Wyroku (`sword`,
+  `SWORD_UP`) i Młot Światła (`HAMMER_UP`, iskry z głowicy), `rayFrom` w `VfxController` (wiązka, `launch` kawałków,
+  podgląd wiązki), podgląd w oknie: kamera `SkillsWindow/Preview`, `PREVIEW_REACH` 6, lądowanie na ziemi,
+  `ViewportFx` rozjaśnia świecące sprite’y (`GLOW_LIFT`) i pokazuje głowę tekstury przy `wrapLength`. Pliki:
+  `Vfx/SgKit`, `Vfx/ViewportFx`, `Vfx/SgCleric`, `Controllers/VfxController`, `UI/Screens/SkillsWindow/Preview`,
+  `Data/SgVfxCleric`.

@@ -143,6 +143,8 @@ local BEAM_WIDTH_STEP = 0.06
 -- Preview (S28/S80): how long a beam / channel preview loops its motion.
 local PREVIEW_BEAM_SECONDS = 2
 local PREVIEW_CHANNEL_SECONDS = 2.5
+-- 2026-12-09: how far ahead a preview without a target lands a ranged skill (studs, at most the skill's range)
+local PREVIEW_REACH = 6
 local CHARGE_COLOR = Color3.fromHex("#B07CFF")
 -- S114: the core layer (DESIGN-16 §2.6) that SkillVfx.coreDelay holds back; pieces that show at once when the blow
 -- lands after the event's `d` (SkillVfx.landsAfter: the mark on the ground before the blow).
@@ -251,6 +253,32 @@ local function pointAt(caster: Model, where: string?): Vector3
 		end
 	end
 	return weaponTip(caster)
+end
+
+-- (Studio review 2026-12-09, round 4: Arcane Torrent's rays all began 2.7 studs behind the caster, at a staff tip held
+-- back over the shoulder by the channel's pose) Where a ray toward `toward` leaves the caster: the weapon's tip while it
+-- is not behind the body, else the right hand, else in front of the chest.
+local BEHIND = -0.3 -- studs along the flat direction to the target
+
+local function rayFrom(model: Model, toward: Vector3): Vector3
+	local root = centre(model)
+	local flat = Vector3.new(toward.X - root.X, 0, toward.Z - root.Z)
+	if flat.Magnitude < 0.05 then
+		return weaponTip(model)
+	end
+	local dir = flat.Unit
+	local function ahead(p: Vector3): boolean
+		return Vector3.new(p.X - root.X, 0, p.Z - root.Z):Dot(dir) > BEHIND
+	end
+	local tip = weaponTip(model)
+	if ahead(tip) then
+		return tip
+	end
+	local hand = handOf(model, "RightHand")
+	if hand and ahead(hand.Position) then
+		return hand.Position
+	end
+	return root + dir * 1.6 + Vector3.new(0, 0.8, 0)
 end
 
 -- S115: where a projectile leaves the caster: SkillVfx launch, else the glow's hand, else the weapon's tip.
@@ -1231,7 +1259,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 		if caster and target then
 			local n = tonumber(data.n) or 1
 			local interval = skill.interval or 0.5
-			local tip = weaponTip(caster)
+			local tip = rayFrom(caster, centre(target))
 			-- S115: the ray flows to the target in the entry's texture; a small core on the target every tick, sparkles
 			-- there and sparks at the tip
 			local key = if entry.tex then entry.tex.beam else nil
@@ -1256,7 +1284,7 @@ local function onImpact(data: { [string]: any }, skill: SkillData.SkillDef, cast
 						at = centre(target),
 						wave = n,
 						launch = function(): Vector3
-							return weaponTip(caster)
+							return if target.Parent then rayFrom(caster, centre(target)) else weaponTip(caster)
 						end,
 					})
 				end
@@ -1898,7 +1926,10 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 	local entity = model:GetAttribute("EntityId")
 	local id = if type(entity) == "string" then entity else nil
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local ahead = if root then root.Position + root.CFrame.LookVector * math.min(skill.range or 10, 12) else nil
+	-- (Studio review 2026-12-09, round 4: 12 studs out put a landing up in the corner of the skills window)
+	local ahead = if root
+		then root.Position + root.CFrame.LookVector * math.min(skill.range or 10, PREVIEW_REACH)
+		else nil
 	local aim: Model? = if target and target.Parent and target ~= model then target else nil
 	local aimRoot = if aim then aim:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	local front = if aimRoot then aimRoot.Position elseif aim then centre(aim) else ahead
@@ -1933,14 +1964,14 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 					if entry and entry.sg and key then
 						-- (2026-12-09: a signed beam's own texture, a sprite in the skills window)
 						SgKit.beam(
-							weaponTip(model),
+							rayFrom(model, point),
 							point,
 							key,
 							color,
 							{ width = 0.9 + 0.25 * (i - 1), seconds = 0.55 }
 						)
 					else
-						Library.beam(weaponTip(model), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
+						Library.beam(rayFrom(model, point), point, color, BEAM_WIDTH + BEAM_WIDTH_STEP * (i - 1), 0.55)
 					end
 				end
 			end)
@@ -1987,7 +2018,8 @@ function VfxController.Preview(model: Model, skillId: string, target: Model?)
 			end
 			return
 		elseif skill.type == "circleTarget" or skill.type == "trap" or skill.type == "healZone" then
-			data.p = front
+			-- on the ground, as the server's aimed point is (a landing at hip height hung in the air)
+			data.p = if front then Library.ground(front) else nil
 			data.d = def.delay
 			-- S115: an orb's flight from the release (Fireball), as the server's event says it; a per-wave skill's
 			-- wave lands WAVE_LAND after its event (Cataclysm's rock)

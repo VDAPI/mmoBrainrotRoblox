@@ -67,6 +67,7 @@ type Line = {
 	alpha: number,
 	width: number,
 	color: Color3,
+	head: Vector2?, -- the part of the image a long wrap shows (SgKit BeamOpts.wrapLength), else the whole image
 }
 
 type Disc = {
@@ -177,16 +178,29 @@ local function alphaOf(o: Opts): (t: number) -> number
 	end
 end
 
-local function colorOf(o: Opts, color: Color3): (t: number) -> Color3
+-- (Studio review 2026-12-09, round 4: the window's sprites looked dull next to the same effect in the world) A glowing
+-- particle, beam or trail adds its light to what is behind it; a sprite here only covers it, so a glowing texture's
+-- colour goes up to GLOW_LIFT of the way to white (smoke, dust and other unlit textures keep their colour).
+local GLOW_LIFT = 0.25
+local WHITE = Color3.new(1, 1, 1)
+
+local function liftOf(key: string, emission: number?): number
+	local def = VfxTextures.get(key)
+	local glow = emission or (if def then def.emission else nil) or 1
+	return if glow > 0.3 then GLOW_LIFT * math.min(1, glow) else 0
+end
+
+local function colorOf(o: Opts, color: Color3, lift: number): (t: number) -> Color3
 	local seq = o.colorSeq
 	if typeof(seq) == "ColorSequence" then
 		return function(t: number): Color3
-			return evalColor(seq, t)
+			return evalColor(seq, t):Lerp(WHITE, lift)
 		end
 	end
-	local to = if typeof(o.to) == "Color3" then o.to :: Color3 else color
+	local from = color:Lerp(WHITE, lift)
+	local to = (if typeof(o.to) == "Color3" then o.to :: Color3 else color):Lerp(WHITE, lift)
 	return function(t: number): Color3
-		return color:Lerp(to, t)
+		return from:Lerp(to, t)
 	end
 end
 
@@ -345,6 +359,9 @@ local function drawLine(item: Line, t: number)
 	local fade = if t <= item.hold then 0 else (t - item.hold) / math.max(0.01, 1 - item.hold)
 	l.ImageTransparency = math.clamp(item.alpha + (1 - item.alpha) * fade, 0, 1)
 	l.ImageColor3 = item.color
+	if item.head then
+		l.ImageRectSize = item.head
+	end
 end
 
 local function drawDisc(item: Disc, t: number, now: number)
@@ -507,7 +524,8 @@ spawnBurst = function(view: View, at: CFrame, key: string, color: Color3, n: num
 	local yaw = tonumber(o.yawSpread) or 0
 	local accel: Vector3 = if typeof(o.accel) == "Vector3" then o.accel else Vector3.zero
 	local drag = tonumber(o.drag) or 0
-	local size, alpha, tint = sizeOf(o), alphaOf(o), colorOf(o, color)
+	local size, alpha, tint =
+		sizeOf(o), alphaOf(o), colorOf(o, color, liftOf(key, if type(o.emission) == "number" then o.emission else nil))
 	local now = Clock.now()
 	local anchor = at.Position
 	for _ = 1, n do
@@ -626,12 +644,20 @@ function ViewportFx.line(
 	seconds: number,
 	hold: number,
 	alpha: number,
-	follow: (() -> (Vector3?, Vector3?))?
+	follow: (() -> (Vector3?, Vector3?))?,
+	wrap: number?
 ): boolean
 	local view = viewNow()
 	local image = Textures.imageId(key)
 	if not view or not image then
 		return false
+	end
+	-- a wrap far longer than the line shows only the image's start (SgKit BeamOpts.wrapLength)
+	local def = VfxTextures.get(key)
+	local head: Vector2? = nil
+	if wrap and def and wrap > 0 then
+		local share = math.clamp((b - a).Magnitude / wrap, 0.02, 1)
+		head = Vector2.new(math.max(1, def.w * share), def.h)
 	end
 	local item: Line = {
 		view = view,
@@ -644,7 +670,8 @@ function ViewportFx.line(
 		hold = math.clamp(hold, 0, 0.95),
 		alpha = math.clamp(alpha, 0, 1),
 		width = width,
-		color = color,
+		color = color:Lerp(WHITE, liftOf(key, nil)),
+		head = head,
 	}
 	table.insert(lines, item)
 	drawLine(item, 0)
@@ -674,7 +701,7 @@ function ViewportFx.disc(
 	local decal = Instance.new("Decal")
 	decal.Face = Enum.NormalId.Top
 	decal.Texture = image
-	decal.Color3 = color
+	decal.Color3 = color:Lerp(WHITE, liftOf(key, nil) * 0.6)
 	decal.Transparency = 1
 	decal.Parent = part
 	local item: Disc = {

@@ -483,7 +483,12 @@ export type RibbonOpts = {
 	white: number?,
 }
 
-local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): Trail
+-- (Studio review 2026-12-09, round 4: trailStreak is a few hairlines on a clear image, so a streak of it narrower than
+-- about two studs vanished: Windstep's wind, Blade Whirl's sweeps, Heal's spirals) A trailStreak ribbon's body is the
+-- soft trailSoft band; on a ribbon at least STREAK_LINES wide its hairlines run over the body as speed lines.
+local STREAK_LINES = 1.2
+
+local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): { Trail }
 	local width = o.width or 0.6
 	local a0 = Instance.new("Attachment")
 	a0.Position = Vector3.new(0, width / 2, 0)
@@ -491,23 +496,41 @@ local function trailOn(p: BasePart, color: Color3, o: RibbonOpts): Trail
 	local a1 = Instance.new("Attachment")
 	a1.Position = Vector3.new(0, -width / 2, 0)
 	a1.Parent = p
-	local t = Instance.new("Trail")
-	t.Attachment0 = a0
-	t.Attachment1 = a1
-	t.FaceCamera = true
-	t.Color = ColorSequence.new(color:Lerp(SgKit.WHITE, o.white or 0.45), o.to or color)
-	t.LightEmission = o.emission or 1
-	t.LightInfluence = 0
-	t.Lifetime = o.life or 0.35
-	t.Transparency = NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) })
-	t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.1) })
-	t.MinLength = 0.05
-	if not Textures.trail(t, o.key or "trailSoft") then
-		t.Texture = ""
+	local function make(key: string, head: Color3, alpha: NumberSequence): Trail
+		local t = Instance.new("Trail")
+		t.Attachment0 = a0
+		t.Attachment1 = a1
+		t.FaceCamera = true
+		t.Color = ColorSequence.new(head, o.to or color)
+		t.LightEmission = o.emission or 1
+		t.LightInfluence = 0
+		t.Lifetime = o.life or 0.35
+		t.Transparency = alpha
+		t.WidthScale = NumberSequence.new({ kp(0, 1), kp(1, 0.1) })
+		t.MinLength = 0.05
+		if not Textures.trail(t, key) then
+			t.Texture = ""
+		end
+		t.Parent = p
+		Clock.track(t)
+		return t
 	end
-	t.Parent = p
-	Clock.track(t)
-	return t
+	local key = o.key or "trailSoft"
+	local head = color:Lerp(SgKit.WHITE, o.white or 0.45)
+	local list = {
+		make(
+			if key == "trailStreak" then "trailSoft" else key,
+			head,
+			NumberSequence.new({ kp(0, 0), kp(0.6, 0.5), kp(1, 1) })
+		),
+	}
+	if key == "trailStreak" and width >= STREAK_LINES and not o.simple then
+		table.insert(
+			list,
+			make("trailStreak", head:Lerp(SgKit.WHITE, 0.5), NumberSequence.new({ kp(0, 0.1), kp(0.5, 0.5), kp(1, 1) }))
+		)
+	end
+	return list
 end
 
 -- A glowing ribbon drawn along `path(u)` (u 0..1) over `seconds` by an invisible carrier.
@@ -524,7 +547,7 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		then Pool.part("Ball", color, Vector3.one * math.clamp((o.width or 0.6) * 0.7, 0.3, 2), Enum.Material.Neon, 0.2)
 		else Pool.part("Ball", color, Vector3.one * 0.2, Enum.Material.SmoothPlastic, 1)
 	carrier.CFrame = CFrame.new(start)
-	local trail = if inPreview or (o.simple and SgKit.low()) then nil else trailOn(carrier, color, o)
+	local trails = if inPreview or (o.simple and SgKit.low()) then nil else trailOn(carrier, color, o)
 	local stopEmit: (() -> ())? = nil
 	local stopGlow: (() -> ())? = nil
 	local last = start
@@ -568,8 +591,10 @@ function SgKit.ribbon(path: (u: number) -> Vector3?, seconds: number, color: Col
 		if stopGlow then
 			stopGlow()
 		end
-		if trail then
-			trail.Enabled = false
+		if trails then
+			for _, trail in trails do
+				trail.Enabled = false
+			end
 		end
 		Pool.later(carrier, (o.life or 0.35) + 0.05)
 	end
@@ -609,6 +634,9 @@ export type BeamOpts = {
 	ends: number?, -- 2026-12-09: share of the length at each end fading out (a soft column, no flat cut ends)
 	follow: (() -> (Vector3?, Vector3?))?, -- moving ends (a tether)
 	emission: number?, -- 2026-12-09: LightEmission instead of the texture's (lower: a body of colour on light ground)
+	-- 2026-12-09 (Studio review, round 4): wrap the texture every this many studs whatever its kind; a length far over
+	-- the beam's shows only the start of the texture (trailSoft's bright head: an even soft band, a lightning core)
+	wrapLength: number?,
 }
 
 -- A textured beam a -> b; returns the holder (nil past the limit).
@@ -627,7 +655,20 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 		return nil
 	end
 	if preview() then
-		if ViewportFx.line(a, b, key, color, o.width or 1, o.seconds or 0.4, o.hold or 0.3, o.alpha or 0, o.follow) then
+		if
+			ViewportFx.line(
+				a,
+				b,
+				key,
+				color,
+				o.width or 1,
+				o.seconds or 0.4,
+				o.hold or 0.3,
+				o.alpha or 0,
+				o.follow,
+				o.wrapLength
+			)
+		then
 			return nil
 		end
 		local w = math.clamp((o.width or 1) * 0.3, 0.1, 1.5)
@@ -659,6 +700,10 @@ function SgKit.beam(a: Vector3, b: Vector3, key: string, color: Color3, opts: Be
 	end
 	if o.emission then
 		beam.LightEmission = o.emission
+	end
+	if o.wrapLength and beam.Texture ~= "" then
+		beam.TextureMode = Enum.TextureMode.Wrap
+		beam.TextureLength = o.wrapLength
 	end
 	local a0, a1 = kit.attachments(holder)
 	local function place(p: Vector3, q: Vector3)
@@ -735,10 +780,12 @@ export type BoltOpts = {
 	simple: boolean?,
 	flickers: number?,
 	glow: boolean?, -- sparks and a glow at both ends (default true)
-	halo: number?, -- 2026-12-09: a wide beam of the colour itself under the white core (this many times its width)
+	halo: number?, -- 2026-12-09: a soft glow of the colour itself under the whole bolt (this many times its width)
 }
 
 local FLICKER_GAP = 0.07 -- seconds between the strikes of a bolt
+local CORE = 0.5 -- a strike's soft band, a share of the bolt's width
+local CORE_MIN = 0.16 -- studs: the thinnest band still reads as a bright line from the game's camera
 
 -- Lightning a -> b: textured beam segments on a jagged path (two flickers), forks off the middle, a glow and sparks.
 function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
@@ -757,27 +804,27 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 	local white = color:Lerp(SgKit.WHITE, 0.55)
 	-- (Studio review 2026-12-09, round 3: "no bolt at the moment of the hit": the first strike is drawn on the frame
 	-- of the call, not a frame later; the halo is ONE soft straight glow under the whole bolt for all its strikes,
-	-- not a wide beam under every segment; forks only with the first strike)
+	-- not a wide beam under every segment; forks only with the first strike. Round 4: the beamLightning texture is a
+	-- hairline zigzag on a mostly clear image, so a bolt of it vanished at any distance and its halo showed no colour:
+	-- the strikes are soft bright bands (trailSoft's even head, CORE of the width) bent along the jagged path, the
+	-- halo a long soft spindle of glow)
 	if o.halo and not o.simple then
-		SgKit.beam(a, b, "beamLightning", color, {
+		SgKit.beam(a, b, "glow", color, {
 			width = width * o.halo,
 			seconds = seconds + (flickers - 1) * FLICKER_GAP,
 			hold = 0.35,
-			alpha = 0.4,
-			speed = 6,
-			length = width * o.halo * 2,
-			ends = 0.08,
+			alpha = 0.35,
 		})
 	end
 	local function strike(f: number)
 		local points = SgKit.jagged(a, b, pieces, o.jag or math.min(3, length * 0.12))
 		for i = 1, #points - 1 do
-			SgKit.beam(points[i], points[i + 1], "beamLightning", white, {
-				width = width,
+			SgKit.beam(points[i], points[i + 1], "trailSoft", white, {
+				width = math.max(CORE_MIN, width * CORE),
 				seconds = seconds,
 				hold = 0.2,
-				speed = 8,
-				length = width * 3,
+				brightness = 3,
+				wrapLength = 200,
 				curve0 = rng:NextNumber(-0.8, 0.8),
 				curve1 = rng:NextNumber(-0.8, 0.8),
 			})
@@ -795,12 +842,12 @@ function SgKit.bolt(a: Vector3, b: Vector3, color: Color3, opts: BoltOpts?)
 						)
 						* length
 						* rng:NextNumber(0.15, 0.3)
-				SgKit.beam(from, to, "beamLightning", color, {
-					width = width * 0.55,
+				SgKit.beam(from, to, "trailSoft", color:Lerp(SgKit.WHITE, 0.3), {
+					width = math.max(CORE_MIN * 0.7, width * CORE * 0.6),
 					seconds = seconds * 0.8,
 					hold = 0.1,
-					speed = 8,
-					length = width * 2,
+					brightness = 2.5,
+					wrapLength = 200,
 					curve0 = rng:NextNumber(-0.5, 0.5),
 				})
 			end

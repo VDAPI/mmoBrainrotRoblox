@@ -776,22 +776,87 @@ pieces.sgcShieldOfFaith = function(ctx: Ctx)
 	end)
 end
 
--- Judgement: a sword of light forms high over the enemy during the swing and plunges down onto it: a burst of sparks,
--- a shock ring, a scorched rune and a puff of golden dust.
+-- Judgement: a sword of light forms over the enemy during the swing and plunges down onto it: a burst of sparks, a
+-- shock ring, a scorched rune and a puff of golden dust.
+-- (Studio review 2026-12-09, round 4: the blade was two pale blocks with a dark gap, the lined beamHoly texture on a
+-- short wide beam, and hung 16 studs up, over the top of the view) The sword is a soft white-gold core tapering to its
+-- point inside a gold glow, with a guard and a grip, its point SWORD_UP over the enemy; the swing shows its outline there.
+local SWORD_UP = 7
+local SWORD_BLADE = 5 -- point to guard
+local SWORD_GRIP = 1.4 -- guard to pommel
+
+-- The falling sword of light: `tip` says where its point is every frame.
+local function sword(tip: () -> Vector3, right: Vector3, gold: Color3, seconds: number, hold: number)
+	local function ends(from: number, to: number): () -> (Vector3?, Vector3?)
+		return function(): (Vector3?, Vector3?)
+			local p = tip()
+			return p + UP * from, p + UP * to
+		end
+	end
+	local p = tip()
+	-- the glow round the blade, rounded at both ends (the glow image stretched once along it)
+	SgKit.beam(p, p, "glow", gold, {
+		width = 2.6,
+		seconds = seconds,
+		hold = hold,
+		alpha = 0.25,
+		follow = ends(-0.6, SWORD_BLADE + 0.6),
+	})
+	-- the blade's white-hot core, a point at the bottom
+	SgKit.beam(p, p, "trailSoft", gold:Lerp(WHITE, 0.55), {
+		width = 0.2,
+		width1 = 1.05,
+		seconds = seconds,
+		hold = hold,
+		brightness = 2.5,
+		wrapLength = 200,
+		follow = ends(0, SWORD_BLADE),
+	})
+	SgKit.beam(p, p, "trailSoft", gold:Lerp(WHITE, 0.3), {
+		width = 0.5,
+		seconds = seconds,
+		hold = hold,
+		brightness = 2,
+		wrapLength = 200,
+		follow = function(): (Vector3?, Vector3?)
+			local guard = tip() + UP * SWORD_BLADE
+			return guard - right * 1.5, guard + right * 1.5
+		end,
+	})
+	SgKit.beam(p, p, "trailSoft", gold, {
+		width = 0.4,
+		width1 = 0.55,
+		seconds = seconds,
+		hold = hold,
+		brightness = 2,
+		wrapLength = 200,
+		follow = ends(SWORD_BLADE, SWORD_BLADE + SWORD_GRIP),
+	})
+end
+
 pieces.sgcJudgementCast = function(ctx: Ctx)
 	tipGlint(ctx, GOLD, 30)
 	local aim = ctx.aim
 	if aim then
-		local top = aim + Vector3.new(0, 16, 0)
-		SgKit.gather(castFixed(ctx, top), "spark", ctx.color:Lerp(WHITE, 0.3), 3, 50, ctx.seconds, {
-			size = { 0.4, 0 },
-			simple = ctx.simple,
-		})
-		SgKit.beam(top - Vector3.new(0, 3.5, 0), top + Vector3.new(0, 3.5, 0), "beamHoly", ctx.color, {
-			width = 1,
+		local tip = aim + UP * SWORD_UP
+		SgKit.gather(
+			castFixed(ctx, tip + UP * (SWORD_BLADE * 0.5)),
+			"spark",
+			ctx.color:Lerp(WHITE, 0.3),
+			3.5,
+			50,
+			ctx.seconds,
+			{
+				size = { 0.4, 0 },
+				simple = ctx.simple,
+			}
+		)
+		-- the outline only: the glow round the blade, fading in (the impact's sword takes over in the same place)
+		SgKit.beam(tip - UP * 0.6, tip + UP * (SWORD_BLADE + 0.6), "glow", ctx.color:Lerp(GOLD, 0.3), {
+			width = 2.6,
 			seconds = ctx.seconds + 0.05,
 			hold = 0.9,
-			alpha = 0.45,
+			alpha = 0.55,
 		})
 	end
 end
@@ -804,32 +869,14 @@ pieces.sgcJudgement = function(ctx: Ctx)
 	local gold = ctx.color:Lerp(GOLD, 0.3)
 	local right = rightOf(look(ctx))
 	local fall = 0.13
-	local top = at + Vector3.new(0, 16, 0)
+	local top = at + UP * SWORD_UP
 	local rest = at - Vector3.new(0, 1.2, 0)
 	local started = Clock.now()
 	local function tip(): Vector3
 		local u = math.clamp((Clock.now() - started) / fall, 0, 1)
 		return top:Lerp(rest, u * u)
 	end
-	SgKit.beam(top, top + UP * 7, "beamHoly", gold:Lerp(WHITE, 0.4), {
-		width = 1.5,
-		width1 = 0.9,
-		seconds = 0.65,
-		hold = 0.55,
-		follow = function(): (Vector3?, Vector3?)
-			local p = tip()
-			return p, p + UP * 7
-		end,
-	})
-	SgKit.beam(top, top, "beamHoly", gold, {
-		width = 0.7,
-		seconds = 0.65,
-		hold = 0.55,
-		follow = function(): (Vector3?, Vector3?)
-			local hilt = tip() + UP * 5.6
-			return hilt - right * 1.7, hilt + right * 1.7
-		end,
-	})
+	sword(tip, right, gold, 0.65, 0.55)
 	SgKit.ribbon(
 		SgKit.line(top + UP * 3, at),
 		fall,
@@ -1535,14 +1582,19 @@ pieces.sgcEnduranceMark = function(ctx: Ctx)
 	})
 end
 
--- Hammer of Heaven: light gathers in the sky over the circle during the swing; a rune marks the ground, a hammer of
--- light forms high above and slams down when the blow lands: a golden shock ring and dust of light rising.
+-- Hammer of Heaven: light gathers in the air over the circle during the swing; a rune marks the ground, a hammer of
+-- light forms over it and slams down when the blow lands: a golden shock ring and dust of light rising.
+-- (Studio review 2026-12-09, round 4: the head was two flat lined panels, beamHoly on wide beams, "like two tilted
+-- boards", and it formed 22 studs up, over the top of the view) The head is a soft gold glow with a white-hot core
+-- across it, the haft a soft band up from it; it forms HAMMER_UP over the ground and trails light as it falls.
+local HAMMER_UP = 12
+
 pieces.sgcHammerCast = function(ctx: Ctx)
 	tipGlint(ctx, GOLD, 30)
 	local aim = ctx.aim
 	if aim then
 		SgKit.gather(
-			castFixed(ctx, SgKit.ground(aim) + Vector3.new(0, 20, 0)),
+			castFixed(ctx, SgKit.ground(aim) + UP * HAMMER_UP),
 			"glow",
 			ctx.color:Lerp(WHITE, 0.3),
 			5,
@@ -1572,39 +1624,68 @@ pieces.sgcHammer = function(ctx: Ctx)
 	local function head(): Vector3
 		local t = Clock.now() - started
 		local u = math.clamp((t - fallFrom) / math.max(0.05, d - fallFrom), 0, 1)
-		return g + Vector3.new(0, 22 - 20.5 * u * u, 0)
+		return g + Vector3.new(0, HAMMER_UP - (HAMMER_UP - 1.5) * u * u, 0)
 	end
 	local life = d + 0.3
 	local hold = d / life
-	SgKit.beam(g, g, "beamHoly", gold:Lerp(WHITE, 0.3), {
-		width = 1.1,
+	local h0 = head()
+	-- the haft, up from the head's middle
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.35), {
+		width = 0.7,
+		width1 = 0.5,
 		seconds = life,
 		hold = hold,
+		brightness = 2,
+		wrapLength = 200,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
-			return h + UP * 1.2, h + UP * 8
+			return h + UP * 0.8, h + UP * 6.5
 		end,
 	})
-	SgKit.beam(g, g, "beamHoly", gold, {
-		width = 3.2,
+	-- the head: a soft gold glow rounded at both ends with a white-hot core across it
+	SgKit.beam(h0, h0, "glow", gold, {
+		width = 4,
 		seconds = life,
 		hold = hold,
+		alpha = 0.1,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
-			return h - side * 2.8, h + side * 2.8
+			return h - side * 3.4, h + side * 3.4
 		end,
 	})
-	SgKit.beam(g, g, "beamHoly", WHITE, {
-		width = 1.3,
+	SgKit.beam(h0, h0, "trailSoft", gold:Lerp(WHITE, 0.6), {
+		width = 1.6,
 		seconds = life,
 		hold = hold,
+		brightness = 2.5,
+		wrapLength = 200,
 		follow = function(): (Vector3?, Vector3?)
 			local h = head()
-			return h - side * 2.6, h + side * 2.6
+			return h - side * 2.3, h + side * 2.3
 		end,
 	})
+	-- light gathering into the head while it hangs, sparks shed off it as it falls
+	if not ctx.simple then
+		SgKit.stream(
+			function(): CFrame?
+				local h = head()
+				return CFrame.lookAt(h, h + side)
+			end,
+			"spark",
+			gold:Lerp(WHITE, 0.4),
+			40,
+			d,
+			{
+				area = Vector3.new(1.6, 1.6, 5),
+				speed = { 0.5, 2 },
+				life = { 0.3, 0.5 },
+				size = { 0.35, 0 },
+				accel = Vector3.new(0, 4, 0),
+			}
+		)
+	end
 	SgKit.after(fallFrom, function()
-		SgKit.ribbon(SgKit.line(g + Vector3.new(0, 22, 0), g + UP * 1.5), d - fallFrom, WHITE, {
+		SgKit.ribbon(SgKit.line(g + UP * (HAMMER_UP + 1), g + UP * 1.5), d - fallFrom, WHITE, {
 			width = 3,
 			life = 0.2,
 			key = "trailStreak",
