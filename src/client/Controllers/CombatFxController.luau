@@ -2216,7 +2216,8 @@ local function handle(event: { [string]: any })
 		end
 		if character then
 			-- S109: a reward without EXP (contracts 1-3, firstSpring) shows the gold alone
-			local exp = tonumber(event.exp) or 0
+			-- owner 2026-12-10: a frozen character gains no EXP (the Monk of Oblivion), so the reward shows the gold alone
+			local exp = if State.Get({ "character", "expFrozen" }) == true then 0 else tonumber(event.exp) or 0
 			local text = Text.now(
 				if exp > 0 then "combat.reward" else "combat.rewardGold",
 				{ exp = Format.number(exp), gold = Format.number(event.gold or 0) }

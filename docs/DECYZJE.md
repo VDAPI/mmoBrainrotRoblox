@@ -6544,3 +6544,8 @@
   Vaelthornu stoją obok siebie na nowym Placu Czempionów (`city.squares` placCzempionow, Limestone) przed północną bramą
   Ristalle; ogrody g116 g117 g126 g127 g133 g134 usunięte. Każda sala na kamiennym podium (`FameSpec.dais`), posągi
   w płytkim łuku obok tablicy, dwa sztandary za tablicą. Latarnie przeliczone (`tools/town_lamps.luau`).
+
+## 2026-12-10 zamrożenie EXP i cofnięcie poziomu u Mnicha Zapomnienia (właściciel: „freezować wbijanie poziomu albo resetować postęp”)
+- Zamiast nowego NPC: Mnich Zapomnienia Ignacy (przy wschodniej bramie, miał już „Cofnij postęp”) dostał „Zamrożenie EXP” i „Cofnij poziom”; jeden NPC od trzymania przedziału poziomów.
+- Zamrożenie: 40 × poziom złota (min 400), odmrożenie u mnicha za darmo. Zamrożony nie dostaje EXP z żadnego źródła (`LevelService.GiveExp` zwraca 0); EXP przepada, nie odkłada się. Złoto, łupy i reszta nagród bez zmian. Nie na 100.
+- Cofnięcie poziomu: 250 × poziom złota (min 2500), o 1 poziom (pasek 0), najniżej 10, raz na 20 h, nie w kolejce/meczu areny, bez założonych przedmiotów powyżej nowego poziomu (żeby nie wnosić ekwipunku z wyższego przedziału). Punkty, ścieżki i rangi przez `LevelService.SetLevel`.

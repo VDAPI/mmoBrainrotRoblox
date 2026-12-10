@@ -29,6 +29,8 @@ export type Service =
 	| "wanderer" -- S159w: the wandering merchant's goods (Data/WanderingMerchant, WanderingMerchantController)
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
+	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
+	| "leveldown" -- owner 2026-12-10: the Monk of Oblivion, one level down for gold (Logic/ExpFreeze)
 
 export type NpcDef = {
 	id: string,
@@ -310,8 +312,14 @@ townsfolk(
 townsfolk("portalmaster", { body = "#2E3A6B", accent = "#7FB8FF" }, "◈", { services = { "talk", "portalshop" } })
 
 -- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across the street from the Portal Master (Data/Town/npcExtra):
--- for gold the EXP of the current level goes back to 0, never a level down (Logic/ExpReset, ExpResetService).
-townsfolk("oblivion_monk", { body = "#3B3650", accent = "#B9A9E3" }, "⌛", { services = { "talk", "expreset" } })
+-- for gold the EXP of the current level goes back to 0 (Logic/ExpReset, ExpResetService). Owner 2026-12-10: he also
+-- freezes the EXP and takes one level down for gold, to stay in a level range (Logic/ExpFreeze, ExpFreezeService).
+townsfolk(
+	"oblivion_monk",
+	{ body = "#3B3650", accent = "#B9A9E3" },
+	"⌛",
+	{ services = { "talk", "expfreeze", "expreset", "leveldown" } }
+)
 
 -- S102: an NPC of a region map standing on a prepared spot of Areas.byMap[map].npcSpots (S27 on the Meadows, S103-S108
 -- elsewhere); `extra.services` / `shop` / `wiki` as for townsfolk; S103: `extra.ghost`; S104: `extra.showFrom`.

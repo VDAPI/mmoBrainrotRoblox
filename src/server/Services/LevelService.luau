@@ -96,6 +96,10 @@ function LevelService.GiveExp(player: Player, amount: number, source: string?): 
 	if not character or amount <= 0 or amount ~= amount then
 		return 0
 	end
+	-- Owner 2026-12-10: a frozen character (the Monk of Oblivion, Logic/ExpFreeze) gains nothing; the EXP is lost
+	if character.expFrozen == true then
+		return 0
+	end
 	local bonus = StatService.GetValue(player, "expBonus")
 	local gained = math.floor(amount * (1 + bonus / 100))
 	local from = character.level

@@ -16554,3 +16554,6 @@ Zgłoszenia właściciela z gry na żywo.
 - `Data/Town/fame.luau` (arena + tourney na placu przed północną bramą, plinty w łuku), `Data/Town/city.luau` (plac
   placCzempionow, bez 6 ogrodów, nowe latarnie), `Logic/TownGen/Props.fameHall` (`dais`, `daisFront`: podium + sztandary).
 - Testy: `town.spec` (sala na placu, ogrody ≥ 4 studs, blisko północnej bramy), `cityseason.spec` (34 sady).
+## 2026-12-10 Mnich Zapomnienia: zamrożenie EXP i cofnięcie poziomu
+- `Logic/ExpFreeze` (ceny, checkFreeze, checkLevelDown, cooldownLeft), `Config.ExpFreeze` / `Config.LevelDown` (+ powody w `tools/balance_reasons`), `ExpFreezeService` (remote `ToggleExpFreeze`, `LevelDown`), pola `character.expFrozen` / `levelDownAt` (Types, AccountSchema, bez migracji), `LevelService.GiveExp` (0 przy zamrożeniu).
+- `Data/Npcs` oblivion_monk: usługi `expfreeze`, `leveldown`; `NpcController` (okna potwierdzeń), HUD: 🧊 nad paskiem EXP z podpowiedzią, `CombatFxController` (nagroda bez EXP przy zamrożeniu), MapMarkers/Cards, teksty pl/en; test `tests/expfreeze.spec`.

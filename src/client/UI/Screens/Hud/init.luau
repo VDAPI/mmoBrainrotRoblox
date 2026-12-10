@@ -1048,6 +1048,31 @@ local function expBar(scope: Scope): Instance
 			})
 		end)
 	)
+	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze shows as an ice cube over the bar's left end, its tooltip says
+	-- where to unfreeze (Logic/ExpFreeze)
+	local frozen = State.Value({ "character", "expFrozen" })
+	local badge = scope:New("TextLabel")({
+		Name = "ExpFrozen",
+		Parent = bar,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromOffset(2, -2),
+		Size = UDim2.fromOffset(20, 20),
+		BackgroundTransparency = 1,
+		Text = "🧊",
+		TextSize = Theme.TextSize.Body,
+		FontFace = Theme.Fonts.BodyBold,
+		ZIndex = 5,
+		Visible = scope:Computed(function(use): boolean
+			return use(frozen) == true
+		end),
+	})
+	Tooltip.attach(
+		scope,
+		badge :: GuiObject,
+		scope:Computed(function(use): string
+			return `{Text.get(use, "expfreeze.hud")}\n{Text.get(use, "expfreeze.hud.info")}`
+		end)
+	)
 	return bar
 end
 

@@ -157,6 +157,8 @@ return {
 		"Returning", -- S153: the returning player's bonus (outside the pace model)
 		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
+		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
+		"LevelDown", -- owner 2026-12-10: the Monk of Oblivion's level down (a gold sink outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -4452,6 +4454,19 @@ return {
 			{
 				session = "2026-12-08",
 				why = "new: EXP reset within the level = 60 x level gold, at least 600: 1200 / 2700 / 4200 at 20 / 45 / 70 = 53 / 18 / 12.5% of a level's income (Balance.levelIncome 2260 / 14926 / 33468); dearest low, where holding a level is cheapest to abuse; a sink that only takes progress away, outside the pace model",
+			},
+		},
+		-- owner 2026-12-10: the Monk of Oblivion freezes the EXP and takes a level down (stay in a level range)
+		["Config:ExpFreeze*"] = {
+			{
+				session = "2026-12-10",
+				why = "new: EXP freeze = 40 x level gold, at least 400 (800 / 1800 / 2800 at 20 / 45 / 70, below the EXP reset: one payment holds a level for as long as wanted, unfreezing free); the frozen EXP is lost, never banked",
+			},
+		},
+		["Config:LevelDown*"] = {
+			{
+				session = "2026-12-10",
+				why = "new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above",
 			},
 		},
 		-- S125 (DESIGN-17 §5): the weekly EXP ranking

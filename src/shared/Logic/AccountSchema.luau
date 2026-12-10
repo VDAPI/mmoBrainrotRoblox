@@ -202,6 +202,8 @@ function AccountSchema.characterTemplate(): CharacterData
 			hair = ClassLooks.DEFAULT_LOOK.hair,
 		},
 		lookFree = true,
+		expFrozen = nil, -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (no migration)
+		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)
 		expWeek = { week = 0, exp = 0, b = 0 }, -- S125: weekly EXP ranking (no migration, reconcile)

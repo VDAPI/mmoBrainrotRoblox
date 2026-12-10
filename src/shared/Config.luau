@@ -343,6 +343,13 @@ local Config = {
 	-- down) for goldPerLevel x level gold, at least goldMin (Logic/ExpReset, ExpResetService). A gold sink outside the
 	-- pace model (it only takes progress away).
 	ExpReset = { goldPerLevel = 60, goldMin = 600 },
+	-- Owner 2026-12-10: the same monk freezes the EXP (stay on a level: arena brackets, level-locked content) for
+	-- goldPerLevel x level gold, at least goldMin; unfreezing is free and the EXP gained while frozen is lost
+	-- (Logic/ExpFreeze, ExpFreezeService).
+	ExpFreeze = { goldPerLevel = 40, goldMin = 400 },
+	-- ... and takes one level down for goldPerLevel x level gold (at least goldMin), not below minLevel, once per
+	-- cooldown seconds, only with no equipped item above the new level.
+	LevelDown = { goldPerLevel = 250, goldMin = 2500, minLevel = 10, cooldown = 20 * 3600 },
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item

@@ -247,6 +247,10 @@ export type CharacterData = {
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
 	look: { face: string, skin: string, hair: string },
 	lookFree: boolean,
+	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze (Logic/ExpFreeze; nil = off, no migration) and the unix time of
+	-- the last level down there (its cooldown; nil = never)
+	expFrozen: boolean?,
+	levelDownAt: number?,
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)
 	-- S125: EXP gained in the UTC week `week` (Logic/Time.weekNumber) from Data/Leaderboards.WEEK_SOURCES; `b` = bracket
