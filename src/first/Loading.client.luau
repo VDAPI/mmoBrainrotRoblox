@@ -88,6 +88,7 @@ backdrop.BackgroundTransparency = 1
 backdrop.Image = BACKDROP
 backdrop.ImageTransparency = 1 -- fades in once it has loaded
 backdrop.ScaleType = Enum.ScaleType.Crop
+backdrop.ZIndex = -1 -- under the embers and the halo (0)
 backdrop.Parent = root
 
 -- darkening: top and bottom bands deep, the middle lighter, so the title and the bar read on any sky
@@ -96,6 +97,7 @@ shade.Name = "Shade"
 shade.Size = UDim2.fromScale(1, 1)
 shade.BackgroundColor3 = COLOR.night
 shade.BorderSizePixel = 0
+shade.ZIndex = -1 -- under the embers and the halo (0)
 shade.Parent = root
 local shadeGradient = Instance.new("UIGradient")
 shadeGradient.Rotation = 90
@@ -113,6 +115,7 @@ vignette.Name = "Vignette"
 vignette.Size = UDim2.fromScale(1, 1)
 vignette.BackgroundColor3 = COLOR.night
 vignette.BorderSizePixel = 0
+vignette.ZIndex = -1 -- under the embers and the halo (0)
 vignette.Parent = root
 local vignetteGradient = Instance.new("UIGradient")
 vignetteGradient.Transparency = NumberSequence.new({
@@ -150,6 +153,19 @@ titleStroke.Color = COLOR.night
 titleStroke.Thickness = 3
 titleStroke.Transparency = 0.15
 titleStroke.Parent = title
+-- a warm halo behind the title (the same text, wide soft stroke)
+local halo = label("TitleHalo", DISPLAY, COLOR.gold, 110)
+halo.Text = title.Text
+halo.AnchorPoint = title.AnchorPoint
+halo.Position = title.Position
+halo.Size = title.Size
+halo.TextTransparency = 0.75
+halo.ZIndex = 0
+local haloStroke = Instance.new("UIStroke")
+haloStroke.Color = Color3.fromHex("#FFB547")
+haloStroke.Thickness = 14
+haloStroke.Transparency = 0.88
+haloStroke.Parent = halo
 local titleGradient = Instance.new("UIGradient")
 titleGradient.Rotation = 90
 titleGradient.Color = ColorSequence.new({
@@ -203,9 +219,38 @@ local panel = Instance.new("Frame")
 panel.Name = "Panel"
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.fromScale(0.5, 0.9)
-panel.Size = UDim2.fromScale(0.56, 0.2)
-panel.BackgroundTransparency = 1
+panel.Size = UDim2.fromScale(0.56, 0.21)
+panel.BackgroundColor3 = COLOR.iron
+panel.BackgroundTransparency = 0.18
+panel.BorderSizePixel = 0
 panel.Parent = root
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 8)
+panelCorner.Parent = panel
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = COLOR.frame
+panelStroke.Thickness = 2
+panelStroke.Parent = panel
+local panelPad = Instance.new("UIPadding")
+panelPad.PaddingLeft = UDim.new(0, 22)
+panelPad.PaddingRight = UDim.new(0, 22)
+panelPad.PaddingTop = UDim.new(0, 14)
+panelPad.PaddingBottom = UDim.new(0, 10)
+panelPad.Parent = panel
+-- brass corner studs
+for _, corner in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
+	local stud = Instance.new("TextLabel")
+	stud.Name = "Stud"
+	stud.AnchorPoint = Vector2.new(0.5, 0.5)
+	stud.Position = UDim2.new(corner.X, if corner.X == 0 then -22 else 22, corner.Y, if corner.Y == 0 then -14 else 10)
+	stud.Size = UDim2.fromOffset(18, 18)
+	stud.BackgroundTransparency = 1
+	stud.FontFace = BODY_BOLD
+	stud.Text = "◆"
+	stud.TextSize = 16
+	stud.TextColor3 = COLOR.gold
+	stud.Parent = panel
+end
 local panelCap = Instance.new("UISizeConstraint")
 panelCap.MinSize = Vector2.new(280, 0)
 panelCap.MaxSize = Vector2.new(820, math.huge)
@@ -281,6 +326,36 @@ tip.TextYAlignment = Enum.TextYAlignment.Top
 tip.Text = ""
 tip.TextTransparency = 1
 
+-- embers drifting up from the bottom (gold sparks, behind the text)
+local EMBERS = 36
+local embers: { { frame: Frame, x: number, speed: number, sway: number, phase: number, born: number, life: number } } =
+	{}
+local function respawn(e: any, now: number)
+	e.x = math.random()
+	e.speed = 0.04 + math.random() * 0.06
+	e.sway = 0.004 + math.random() * 0.012
+	e.phase = math.random() * 6.28
+	e.born = now
+	e.life = 6 + math.random() * 8
+	local size = math.random(2, 5)
+	e.frame.Size = UDim2.fromOffset(size, size)
+end
+for i = 1, EMBERS do
+	local f = Instance.new("Frame")
+	f.Name = "Ember"
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.BackgroundColor3 = if i % 3 == 0 then Color3.fromHex("#FFD27A") else Color3.fromHex("#FF9A3C")
+	f.BorderSizePixel = 0
+	f.ZIndex = 0
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = f
+	f.Parent = root
+	local e = { frame = f, x = 0, speed = 0, sway = 0, phase = 0, born = 0, life = 1 }
+	respawn(e, os.clock() - math.random() * 12)
+	table.insert(embers, e)
+end
+
 gui.Parent = playerGui
 
 -- Progress ---------------------------------------------------------------------------------------
@@ -344,6 +419,16 @@ RunService.RenderStepped:Connect(function(dt: number)
 	local drift = math.sin(t * 0.05)
 	backdrop.Size = UDim2.fromScale(1.08 + drift * 0.02, 1.08 + drift * 0.02)
 	gem.Rotation = math.sin(t * 1.3) * 6
+	for _, e in embers do
+		local age = t - e.born
+		if age > e.life then
+			respawn(e, t)
+			age = 0
+		end
+		local k = age / e.life
+		e.frame.Position = UDim2.fromScale(e.x + math.sin(t * 0.9 + e.phase) * e.sway, 1.02 - age * e.speed)
+		e.frame.BackgroundTransparency = 0.25 + 0.75 * math.max(k, 1 - math.min(1, age * 2))
+	end
 end)
 
 -- the backdrop shows only once its image is in (no grey square before)
