@@ -22,6 +22,7 @@ S.file(
 	rec("CraftingFile", {
 		rows = arr(rec("CraftRow", {
 			level = "int",
+			rarity = "string", -- 2026-12-10: the crafted rarity's key (unique / heroic)
 			gold = "int",
 			materials = arr(Amount),
 			slot = "string",
@@ -47,11 +48,12 @@ function Crafting.build(ctx: any): any
 			for _, m in recipe.materials do
 				table.insert(mats, `{m.id}x{m.n}`)
 			end
-			local key = `{recipe.level}|{recipe.gold}|{recipe.slot}|{table.concat(mats, ",")}`
+			local key = `{recipe.level}|{recipe.rarity}|{recipe.gold}|{recipe.slot}|{table.concat(mats, ",")}`
 			local row = rows[key]
 			if not row then
 				row = {
 					level = recipe.level,
+					rarity = Rarities.get(recipe.rarity).key,
 					gold = recipe.gold,
 					materials = Clean.clean(recipe.materials),
 					slot = recipe.slot,
@@ -74,6 +76,9 @@ function Crafting.build(ctx: any): any
 		local ra, rb = rows[a], rows[b]
 		if ra.level ~= rb.level then
 			return ra.level < rb.level
+		end
+		if ra.rarity ~= rb.rarity then
+			return ra.rarity > rb.rarity -- "unique" before "heroic"
 		end
 		if ra.slot ~= rb.slot then
 			return ra.slot < rb.slot

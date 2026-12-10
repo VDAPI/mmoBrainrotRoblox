@@ -8,6 +8,8 @@
 -- Roblox's 58-px top bar showed 1.8) takes compact 58-px rows, a 44-px item and a 44-px "Wykuj"
 -- (Logic/GearLayout.smithCraft from the view's measured size, UI/ViewSize). The gold stands left of "Wykuj" on the
 -- name's line (red when short, like a missing material), so the materials keep one line on a 667-px phone.
+-- Owner 2026-12-10: recipes make Unique or Heroic items with random bonuses (Data/Crafting); the footer's rarity
+-- button switches between the two lists, the name takes the rarity's colour.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,6 +22,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Parent.Components.Tabs)
@@ -61,6 +64,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 	local mine = scope:Value(true)
 	local group = scope:Value("weapon")
 	local tierIndex = scope:Value(1)
+	local rarity = scope:Value(Rarities.UNIQUE)
 
 	-- Start at the highest tier the character can use.
 	do
@@ -101,7 +105,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 		local list = {}
 		local order = 0
 		for _, recipe in Crafting.list do
-			local fits = recipe.level == use(tier) and slots[recipe.slot] == true
+			local fits = recipe.level == use(tier) and slots[recipe.slot] == true and recipe.rarity == use(rarity)
 			if fits and use(mine) and recipe.classes then
 				fits = table.find(recipe.classes, use(classId) or "") ~= nil
 			end
@@ -110,7 +114,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 				local preview: Types.ItemInstance = {
 					uid = `craft:{recipe.id}`,
 					id = recipe.item,
-					rarity = 1,
+					rarity = recipe.rarity,
 					ilvl = recipe.level,
 					bonuses = {},
 					up = 0,
@@ -118,21 +122,52 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 					n = 1,
 					el = recipe.el,
 				}
-				local parts: { string } = {}
+				-- 2026-12-10: each material is a chip (its small slot with the name on hover, then "have/need" in green or
+				-- red), so three long names never wrap the row on a phone
+				local chips: { Instance } = {}
 				local poor = (use(gold) or 0) < recipe.gold
 				local missing = poor
 				local inv = use(inventory)
-				for _, material in recipe.materials do
+				for i, material in recipe.materials do
 					local have = count(inv, material.id)
 					if have < material.n then
 						missing = true
 					end
-					local color = if have >= material.n
-						then Theme.hex(Theme.Paper.Success)
-						else Theme.hex(Theme.Paper.Danger)
 					table.insert(
-						parts,
-						`<font color="{color}">{ItemText.get(use, material.id)} {have}/{material.n}</font>`
+						chips,
+						s:New("Frame")({
+							Name = material.id,
+							LayoutOrder = i,
+							Size = UDim2.new(0, C.chipIcon + 3 + C.chipText, 1, 0),
+							BackgroundTransparency = 1,
+							[Children] = {
+								ItemSlot(s, {
+									SlotId = `view:craftmat:{recipe.id}:{material.id}`,
+									Item = {
+										uid = `craftmat:{material.id}`,
+										id = material.id,
+										rarity = 1,
+										ilvl = 1,
+										bonuses = {},
+										up = 0,
+										bound = false,
+										n = 1,
+									} :: Types.ItemInstance,
+									Size = C.chipIcon,
+									Position = UDim2.new(0, 0, 0.5, -C.chipIcon / 2),
+								}),
+								s:New("TextLabel")({
+									Position = UDim2.fromOffset(C.chipIcon + 3, 0),
+									Size = UDim2.new(0, C.chipText, 1, 0),
+									BackgroundTransparency = 1,
+									Text = `{have}/{material.n}`,
+									FontFace = Theme.Fonts.BodyMedium,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = if have >= material.n then Theme.Paper.Success else Theme.Paper.Danger,
+									TextXAlignment = Enum.TextXAlignment.Left,
+								}),
+							},
+						})
 					)
 				end
 				table.insert(
@@ -158,7 +193,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 								Text = ItemText.get(use, recipe.item, nil, recipe.el),
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Body,
-								TextColor3 = Theme.Paper.Text,
+								TextColor3 = Rarities.get(recipe.rarity).textColor,
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextTruncate = Enum.TextTruncate.AtEnd,
 							}),
@@ -174,17 +209,19 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 								TextColor3 = if poor then Theme.Paper.Danger else Theme.Paper.Heading,
 								TextXAlignment = Enum.TextXAlignment.Right,
 							}),
-							s:New("TextLabel")({
+							s:New("Frame")({
+								Name = "Materials",
 								Position = UDim2.fromOffset(L.x, top + 28),
 								Size = UDim2.new(1, -(L.x + right), 0, L.row - 2 * top - 28),
 								BackgroundTransparency = 1,
-								RichText = true,
-								TextWrapped = true,
-								Text = table.concat(parts, "  "),
-								FontFace = Theme.Fonts.BodyMedium,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Paper.Heading,
-								TextXAlignment = Enum.TextXAlignment.Left,
+								[Children] = {
+									s:New("UIListLayout")({
+										FillDirection = Enum.FillDirection.Horizontal,
+										SortOrder = Enum.SortOrder.LayoutOrder,
+										Padding = UDim.new(0, C.chipGap),
+									}),
+									chips :: any,
+								},
 							}),
 							Button(s, {
 								AnchorPoint = Vector2.new(1, 0.5),
@@ -286,6 +323,18 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 					end),
 					OnClick = function()
 						mine:set(not Fusion.peek(mine))
+					end,
+				}),
+				Button(scope, {
+					LayoutOrder = 5,
+					Size = UDim2.new(0, 150, 1, 0),
+					TextSize = Theme.TextSize.Small,
+					Variant = "secondary",
+					Text = scope:Computed(function(use): string
+						return Text.get(use, Rarities.get(use(rarity)).nameKey)
+					end),
+					OnClick = function()
+						rarity:set(if Fusion.peek(rarity) == Rarities.UNIQUE then Rarities.HEROIC else Rarities.UNIQUE)
 					end,
 				}),
 				Button(scope, {

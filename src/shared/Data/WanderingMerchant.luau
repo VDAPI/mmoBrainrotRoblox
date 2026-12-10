@@ -165,39 +165,7 @@ local MATERIALS: { PoolEntry } = {
 		limit = 2,
 		weight = 1,
 	},
-	{
-		key = "mat_silver",
-		kind = "item",
-		id = "ore_silver",
-		n = 10,
-		currency = "gold",
-		price = 1200,
-		minLevel = 45,
-		limit = 2,
-		weight = 2,
-	},
-	{
-		key = "mat_mithril",
-		kind = "item",
-		id = "ore_mithril",
-		n = 10,
-		currency = "gold",
-		price = 2800,
-		minLevel = 70,
-		limit = 2,
-		weight = 2,
-	},
-	{
-		key = "mat_adamantite",
-		kind = "item",
-		id = "ore_adamantite",
-		n = 5,
-		currency = "gold",
-		price = 2800,
-		minLevel = 90,
-		limit = 2,
-		weight = 1,
-	},
+	-- owner 2026-12-10: no ore from any NPC (silver, mithril and adamantite offers removed; mined or bought from players)
 }
 
 -- Consumables (3 a visit, different). Potions: 10 of the level's quality at 80 % of the alchemist's price

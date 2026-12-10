@@ -32,7 +32,7 @@ const slots = load("items").slots;
 const ref = (id: string) => materialRef(id);
 const itemLink = (id: string) => sectionHref(lang, "items", id);
 const range = (a: number, b: number) => (a === b ? formatNumber(a, lang) : `${formatNumber(a, lang)}–${formatNumber(b, lang)}`);
-const rows = [...crafting.rows].sort((a, b) => a.level - b.level || (a.slot < b.slot ? -1 : 1));
+const rows = [...crafting.rows].sort((a, b) => a.level - b.level || (a.rarity === b.rarity ? 0 : a.rarity === "unique" ? -1 : 1) || (a.slot < b.slot ? -1 : 1));
 const steps = upgrade.steps;
 const firstCost = upgrade.costs[String(upgrade.tiers[0])].common;
 const essenceIds = [...new Set(Object.values(upgrade.costs).flatMap((r) => Object.values(r).flatMap((list) => list.flatMap((c) => c.materials.map((m) => m.id)))))];
@@ -66,7 +66,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
             <tbody>
               {rows.map((r) => (
                 <tr>
-                  <td class="strong">{r.level}</td>
+                  <td class="strong">{r.level} <RarityBadge rarity={r.rarity} label={name(rarities().find((x) => x.key === r.rarity)?.name, lang)} /></td>
                   <td>{name(slots[r.slot]?.name, lang) || r.slot}</td>
                   <td class="gold">{formatNumber(r.gold, lang)}</td>
                   <td>

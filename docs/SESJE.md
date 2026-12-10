@@ -16573,3 +16573,8 @@ Zgłoszenia właściciela z gry na żywo.
   `TutorialService.TryGifts` (po nagrodzie poziomu 5, plecak albo poczta `mail.subject.levelGift`), `Types.TutorialState.gifts`.
 - Teksty: `tutorial.move.pc` mówi o kliknięciu w ziemię, `tutorial.gift*`. Audyt współrzędnych questów Łąk po
   przebudowie mapy: `lune run tools/audit_first_hour.luau` (0 problemów). Test `tests/storyguide.spec.luau`.
+## 2026-12-10 Kucie Unikatowe/Heroiczne, ruda bez NPC, Wieczne Kamienie u alchemika
+- `Data/Crafting` (rarity, `h:` id Heroicznej, materialsFor/goldFor, bandFor, RARITIES), `BlacksmithService.craft` (rollItem z rzadkością receptury, forClass = klasa gracza).
+- `BlacksmithWindow/Craft`: przełącznik Unikatowe/Heroiczne w stopce, nazwa w kolorze rzadkości, materiały jako chipy (mały slot z nazwą w dymku + „ma/potrzeba”), `GearLayout.CRAFT.chip*`.
+- `Data/Shops` (bez rud u kowala i handlarza), `Data/WanderingMerchant` (bez ofert rud), `Data/Recipes` (Wieczne Kamienie, `short` nazwy w kolejce `alchemy.queue.stone_dungeon_*_perm`), `AlchemyWindow.orderName`.
+- Testy: smith, classvendors, gearlayout, alchemy, Balance (ore -1); `tools/balance_reasons` wpisy 2026-12-10; wiki: `WikiData/Crafting` (rarity w wierszu), CraftingView, teksty pl/en.

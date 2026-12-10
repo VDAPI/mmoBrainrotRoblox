@@ -3328,11 +3328,49 @@ return {
 		},
 		["Items/Backpacks:[backpack_160].price"] = { { session = "S94", why = "derived: buyPrice / 4" } },
 		["Items/Backpacks:[backpack_200].price"] = { { session = "S94", why = "derived: buyPrice / 4" } },
+		["Shops:byId.blacksmith.entries[1]*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
+		},
+		["Shops:byId.blacksmith.entries[2]*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
+		},
+		["Shops:byId.blacksmith.entries[3]*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
+		},
+		["Shops:byId.blacksmith.entries[4]*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
+		},
+		["Shops:byId.merchant.entries*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
+		},
 		["Shops:byId.blacksmith.entries[5]*"] = {
 			{ session = "S94", why = "J4: mithril ore at the smith, 320 (~4 x Materials 80) from 70" },
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
 		},
 		["Shops:byId.blacksmith.entries[6]*"] = {
 			{ session = "S94", why = "J4: adamantite ore at the smith, 640 (~4 x Materials 160) from 90" },
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools",
+			},
 		},
 		["Recipes:byId.elixir_resIce.level"] = {
 			{
@@ -3355,6 +3393,28 @@ return {
 			{
 				session = "S94",
 				why = "K2: chest pieces, gloves and boots of tiers 75-85 take 2 yeti fur, of 90-100 2 frost scale (first use of the scale)",
+			},
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul",
+			},
+		},
+		["Recipes:byId.stone_*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
+			},
+		},
+		["Recipes:list*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
+			},
+		},
+		["Recipes:dungeons*"] = {
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
 			},
 		},
 		["Skills/Mage:[meteorStorm].breakpoints[10].a.add.radius"] = {
@@ -4984,6 +5044,10 @@ return {
 			{
 				session = "S134c",
 				why = "the dungeon stones from the level the dungeon opens (boss level - Bosses.ENTRY_GAP; before boss level - 5)",
+			},
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10: the alchemist brews the everlasting dungeon stones (1,500 x the dungeon's level gold, 40 ore, 15 herbs, shards / crystals, 3 h) instead of the cheap ones the Portal Master sells for gold",
 			},
 		},
 		["MonsterAbilities:byId.warlordCleave*"] = {

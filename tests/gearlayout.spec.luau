@@ -560,17 +560,19 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		-- a row's longest texts: a recipe's name (Body 20), its gold (Body 20) and its materials (Small 17) with
 		-- counts in the hundreds
 		local names: { string } = {}
-		local materials: { string } = {}
+		local materials: { number } = {}
 		local dearest = 0
 		for _, recipe in Crafting.list do
 			dearest = math.max(dearest, recipe.gold)
 			for _, lang in { "pl", "en" } do
 				table.insert(names, ItemName.get(lang, recipe.item, nil, recipe.el))
-				local parts: { string } = {}
-				for _, material in recipe.materials do
-					table.insert(parts, `{ItemName.get(lang, material.id)} 999/{material.n}`)
+				-- 2026-12-10: the materials are chips (a small slot and "have/need"); the row's width of them
+				local w = 0
+				for i, material in recipe.materials do
+					T.expect(TextCaps.width(`999/{material.n}`, 17) <= C.chipText).toBe(true)
+					w += C.chipIcon + 3 + C.chipText + (if i > 1 then C.chipGap else 0)
 				end
-				table.insert(materials, table.concat(parts, "  "))
+				table.insert(materials, w)
 			end
 		end
 		T.expect(TextCaps.width(`◉ {Format.number(dearest)}`, 20) <= C.gold).toBe(true)
@@ -591,8 +593,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			for _, name in names do
 				T.expect({ case.name, name, TextCaps.width(name, 20) <= c.name }).toEqual({ case.name, name, true })
 			end
-			for _, line in materials do
-				T.expect({ case.name, line, TextCaps.lines(line, 17, c.text) }).toEqual({ case.name, line, 1 })
+			for _, w in materials do
+				T.expect({ case.name, w <= c.text }).toEqual({ case.name, true })
 			end
 		end
 		-- a row from its top (3 compact, else 6): the name 26 high, 2 px, the materials (one line of 17 is 20 high);
@@ -847,7 +849,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					for _, recipe in Recipes.list do
 						-- every order's name reads apart in every queue (final UI review 2026-11-11: the four resistance
 						-- elixirs read "Eliksir Odporności …" in a phone's; their short queue name shows whole)
-						local elixir = recipe.group == "elixir"
+						local elixir = recipe.group == "elixir" or recipe.short == true
 						local name = if elixir
 							then Locale.T(`alchemy.queue.{recipe.id}`, nil, lang)
 							else ItemName.get(lang, recipe.result.id)

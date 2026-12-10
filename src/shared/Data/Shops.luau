@@ -84,22 +84,17 @@ local SHOPS: { [string]: ShopDef } = {
 			{ item = "pickaxe" },
 			{ item = "fishing_rod" },
 			{ item = "essence_dust", price = 40 },
-			{ item = "ore_copper", price = 25 },
-			{ item = "ore_iron", price = 60 },
+			-- owner 2026-12-10: no ore at NPCs any more (mined or bought from players, Data/Crafting)
 			{ item = "potion_hp_1" },
 			{ item = "potion_mana_1" },
 		},
 	},
 	blacksmith = {
 		id = "blacksmith",
+		-- owner 2026-12-10: ore is no longer sold by any NPC (only mined or bought from players): the smith keeps the
+		-- essence dust for upgrades
 		entries = {
-			{ item = "ore_copper", price = 25 },
-			{ item = "ore_iron", price = 60 },
-			{ item = "ore_silver", price = 140 },
 			{ item = "essence_dust", price = 40 },
-			-- S94: the Frost Peaks' ores (~4 x their Materials price, like copper, iron and silver)
-			{ item = "ore_mithril", price = 320, level = 70 },
-			{ item = "ore_adamantite", price = 640, level = 90 },
 		},
 	},
 	-- S95 (DESIGN-15 §1): one gear vendor per class (replaces the shared weaponsmith) and the dealer who only buys

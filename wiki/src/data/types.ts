@@ -652,6 +652,7 @@ export interface CraftRow {
   items: CraftItem[];
   level: number;
   materials: CraftAmount[];
+  rarity: string;
   slot: string;
 }
 

@@ -54,7 +54,8 @@ type Layout = Fusion.Computed<GearLayout.Alchemy>
 -- whole in a phone's 270-px queue, where the four full names all read "Eliksir Odporności …"); its icon's tooltip keeps
 -- the full name.
 local function orderName(use: Fusion.Use, recipe: Recipes.Recipe): string
-	return if recipe.group == "elixir"
+	-- 2026-12-10: the everlasting dungeon stones too ("Wieczny: Jaskinia Mchów")
+	return if recipe.group == "elixir" or recipe.short
 		then Text.get(use, `alchemy.queue.{recipe.id}`)
 		else ItemText.get(use, recipe.result.id)
 end

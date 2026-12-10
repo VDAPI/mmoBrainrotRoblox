@@ -367,8 +367,9 @@ T.describe("Shop gear is weaker than any Unique (DESIGN-15 §1)", function()
 	end)
 end)
 
-T.describe("Shop armour = the blacksmith's recipe (S95 I2)", function()
-	T.it("same stats as the crafted Common, price >= the recipe's gold", function()
+-- Owner 2026-12-10: the smith no longer makes the vendors' Common items; his recipe for the same item is better.
+T.describe("Shop armour < the blacksmith's recipe (owner 2026-12-10)", function()
+	T.it("the smith crafts the same item as Unique and Heroic, never Common", function()
 		for _, v in VENDORS do
 			local shop = Shops.get(v.id) :: Shops.ShopDef
 			for _, entry in shop.entries do
@@ -379,9 +380,12 @@ T.describe("Shop armour = the blacksmith's recipe (S95 I2)", function()
 				local recipe = Crafting.get(entry.item) :: Crafting.Recipe
 				T.expect(recipe ~= nil).toBe(true)
 				T.expect(recipe.level).toBe(entry.ilvl)
-				local crafted = ItemRoll.rollItem(recipe.item, recipe.level, Rarities.COMMON, Rng.new(5), "c")
-				T.expect(ItemRoll.itemStats(shopItem(entry)).flat).toEqual(ItemRoll.itemStats(crafted).flat)
-				T.expect(ShopPrice.unit(entry, 1, 0, shop) >= recipe.gold).toBe(true)
+				T.expect(recipe.rarity).toBe(Rarities.UNIQUE)
+				local heroic = Crafting.get(Crafting.HEROIC_PREFIX .. entry.item) :: Crafting.Recipe
+				T.expect(heroic.rarity).toBe(Rarities.HEROIC)
+				local crafted = ItemRoll.rollItem(recipe.item, recipe.level, recipe.rarity, Rng.new(5), "c")
+				local armour = ItemRoll.itemStats(shopItem(entry)).flat.armor or 0
+				T.expect((ItemRoll.itemStats(crafted).flat.armor or 0) >= armour).toBe(true)
 			end
 		end
 	end)

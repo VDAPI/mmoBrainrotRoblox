@@ -6560,3 +6560,9 @@
 - Tracker mówi „Fabuła od poz. X / Teraz: questy poboczne (złote !)” zamiast pustki, gdy następny quest fabuły czeka na poziom.
 - Po przyjęciu albo oddaniu questu okno NPC otwiera się samo, gdy NPC ma coś więcej (quest fabuły, oddanie, krok rozmowy; po oddaniu także oferty poboczne). Łańcuch Aldric → Mira bez ponownego E.
 - Prezenty za poziomy 2–4 i 6–10 (`Data/Tutorial.GIFTS`): mikstury, kamienie, błogosławieństwa linii klasy; bez EXP, złota, Fortuny i esencji, więc tempo 1–20 bez zmian. Stare postacie bez wyrównania wstecz.
+
+## 2026-12-10 kowal i alchemik robią rzeczy lepsze niż sklep, ruda tylko od graczy (właściciel)
+- Kowal: każdy typ i próg ma recepturę Unikatową i Heroiczną (id Heroicznej `h:<id>`), bonusy losowe jak z dropu, rzadkość pewna; Zwykłych już nie kuje (sprzedają je klasowi handlarze). Limit źródła: kucie ≤ Heroiczny (Legendarny i Mityczny tylko z dropu).
+- Składniki (3, żeby wiersz mieścił się na telefonie): ruda progu, część potwora regionu dla grupy slotu (broń: kieł/pazur/odłamek magmy/łuska mrozu; pancerz: skóra/łuska salamandry/futro yeti; dodatkowa ręka i biżuteria: części magów i latających), esencja: Unikatowy Odłamki (Elity), Heroiczny 2,5× rudy i części + Kryształy (Elita II, bossowie; poniżej progu 20: 5 Odłamków). Rozbiórka nigdy nie oddaje esencji z kucia. Złoto = wartość przedmiotu tej rzadkości × craftMul.
+- Rudy nie sprzedaje żaden NPC (kowal, handlarz, wędrowny kupiec): tylko wykopać albo kupić od gracza (aukcja, handel).
+- Alchemik: tanie Kamienie Mapy i Lochu (Mistrz Portali sprzedaje je za złoto) zastąpione Wiecznymi Kamieniami (`*_perm`, związane): Powrotu 40 tys., Mapy 150 tys., Lochu 350 tys. + Rdzeń Legendy, kamienie konkretnych lochów 1500 × poziom lochu; 40–60 rudy, zioła, Odłamki/Kryształy, 2–6 h warzenia.

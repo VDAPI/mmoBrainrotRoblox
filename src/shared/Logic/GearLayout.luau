@@ -283,6 +283,10 @@ GearLayout.CRAFT = table.freeze({
 	forge = 130, -- "Wykuj", `edge` in from the row's right end
 	edge = 8,
 	gold = 90, -- the gold, left of "Wykuj" on the name's line
+	-- 2026-12-10: a material chip under the name: its small slot, 3 px, "have/need" (Small 17), `chipGap` apart
+	chipIcon = 22,
+	chipText = 64,
+	chipGap = 8,
 })
 
 function GearLayout.smithCraft(area: Size): SmithCraft

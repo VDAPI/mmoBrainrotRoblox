@@ -603,7 +603,7 @@ export const en: Record<Key, string> = {
   "craft.title": "Crafting",
   "craft.lead": "Blacksmith, upgrading, dismantling, alchemy, gathering and fishing with numbers from the game data.",
   "craft.blacksmith": "Blacksmith",
-  "craft.blacksmith.text": "{npc} forges Common equipment without bonuses for gold and ore.",
+  "craft.blacksmith.text": "{npc} forges Unique and Heroic equipment with random bonuses for gold, ore, monster parts and essence. No NPC sells ore: mine it or buy it from players.",
   "craft.blacksmith.elements": "Mage weapons (wand, staff, runestaff) have a recipe for every element.",
   "craft.onMap": "Show on the map →",
   "craft.col.level": "Level",

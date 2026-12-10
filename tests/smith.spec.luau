@@ -6,6 +6,7 @@ local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local ItemValue = require("../src/shared/Logic/ItemValue")
 local Items = require("../src/shared/Data/Items")
 local Npcs = require("../src/shared/Data/Npcs")
+local Rarities = require("../src/shared/Data/Rarities")
 local Rng = require("../src/shared/Logic/Rng")
 local Shops = require("../src/shared/Data/Shops")
 local T = require("./Test")
@@ -207,14 +208,39 @@ T.describe("Economy data", function()
 		end
 	end)
 
-	T.it("one recipe per equipment base and tier, using existing materials", function()
-		-- 39 bases x 21 tiers, mage weapons (3 bases) once per element (+2 each)
-		T.expect(#Crafting.list).toBe(39 * 21 + 3 * 21 * 2)
+	T.it("a Unique and a Heroic recipe per equipment base and tier, using existing materials", function()
+		-- 39 bases x 21 tiers, mage weapons (3 bases) once per element (+2 each); x2 rarities (owner 2026-12-10)
+		T.expect(#Crafting.list).toBe(2 * (39 * 21 + 3 * 21 * 2))
 		for _, recipe in Crafting.list do
 			T.expect(Items.get(recipe.item) ~= nil).toBe(true)
+			T.expect(recipe.rarity == Rarities.UNIQUE or recipe.rarity == Rarities.HEROIC).toBe(true)
 			for _, material in recipe.materials do
 				T.expect(Items.get(material.id) ~= nil).toBe(true)
 			end
+		end
+	end)
+
+	T.it("no NPC sells ore (owner 2026-12-10)", function()
+		for _, shop in Shops.byId do
+			for _, entry in shop.entries do
+				T.expect(string.sub(entry.item, 1, 4) == "ore_").toBe(false)
+			end
+		end
+	end)
+
+	T.it("a Heroic recipe costs more than its Unique and dismantling never pays its essence back", function()
+		for _, recipe in Crafting.list do
+			if recipe.rarity ~= Rarities.HEROIC then
+				continue
+			end
+			local plain = Crafting.get(string.sub(recipe.id, #Crafting.HEROIC_PREFIX + 1)) :: Crafting.Recipe
+			T.expect(recipe.gold > plain.gold).toBe(true)
+			local shards = 0
+			for _, m in recipe.materials do
+				shards += if m.id == "essence_shard" then m.n elseif m.id == "essence_crystal" then 8 * m.n else 0
+			end
+			-- a Heroic dismantles into 1-3 shards and 20 % of a crystal (~3.6 shards)
+			T.expect(shards > 3.6).toBe(true)
 		end
 		T.expect(Crafting.oreFor(1)).toBe("ore_copper")
 		T.expect(Crafting.oreFor(100)).toBe("ore_adamantite")

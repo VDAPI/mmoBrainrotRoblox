@@ -1,5 +1,5 @@
 --!strict
--- Blacksmith (DESIGN §6–§8): crafting fixed-stat Common items for gold + ore, upgrading +0..+9 (backpack or
+-- Blacksmith (DESIGN §6–§8): crafting Unique / Heroic items for gold + gathered materials (2026-12-10), upgrading +0..+9 (backpack or
 -- equipped items, optional Scroll of Protection), dismantling into essences. Each operation checks the NPC
 -- distance, the costs and changes data in one step. +7 and higher is announced on the server; +9 on a
 -- legendary also across servers. S134j: bonus reroll (Logic/Reroll, docs/DESIGN.md §6a): one regular line, locked
@@ -103,8 +103,11 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	if not hasMaterials(player, recipe.materials) then
 		return false, "smith.missing"
 	end
-	local item = ItemRoll.rollItem(recipe.item, recipe.level, Rarities.COMMON, rng, InventoryService.NewUid())
-	item.el = recipe.el
+	-- owner 2026-12-10: a Unique or Heroic item with random bonuses (Data/Crafting); the element is the recipe's
+	local item = ItemRoll.rollItem(recipe.item, recipe.level, recipe.rarity, rng, InventoryService.NewUid(), char.class)
+	if recipe.el then
+		item.el = recipe.el
+	end
 	if not InventoryService.CanFit(player, { item }) then
 		return false, "inventory.full"
 	end

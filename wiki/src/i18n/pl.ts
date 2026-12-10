@@ -601,7 +601,7 @@ export const pl = {
   "craft.title": "Rzemiosło",
   "craft.lead": "Kowal, ulepszanie, rozbijanie, alchemia, zbieractwo i rybołówstwo z liczbami z danych gry.",
   "craft.blacksmith": "Kowal",
-  "craft.blacksmith.text": "{npc} wykuwa ekwipunek Zwykły bez bonusów za złoto i rudę.",
+  "craft.blacksmith.text": "{npc} wykuwa ekwipunek Unikatowy i Heroiczny z losowymi bonusami za złoto, rudę, części potworów i esencje. Rudy nie kupisz u NPC: wykop ją albo kup od graczy.",
   "craft.blacksmith.elements": "Broń maga (różdżka, kostur, kostur runiczny) ma przepis na każdy żywioł.",
   "craft.onMap": "Pokaż na mapie →",
   "craft.col.level": "Poziom",

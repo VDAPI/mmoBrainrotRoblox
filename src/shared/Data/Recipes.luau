@@ -17,6 +17,8 @@ export type Recipe = {
 	gold: number,
 	time: number, -- seconds
 	level: number, -- required character level
+	-- 2026-12-10: the order's name in the queue is `alchemy.queue.<id>` (a short one), like the resistance elixirs'
+	short: boolean?,
 }
 
 local list: { Recipe } = {}
@@ -102,33 +104,95 @@ add({
 	time = 20 * 60,
 	level = 20,
 })
+-- Owner 2026-12-10 ("the alchemist should craft sensible things, e.g. permanent stones, but very expensive, not
+-- pebbles you can buy cheaply"): the cheap Map Stone and dungeon stone recipes are gone (the Portal Master sells
+-- those for gold); the alchemist brews the everlasting stones instead (`*_perm`, never used up, each its own 30-min
+-- rest, bound on pickup, Data/Items/Consumables), the gold-and-materials way to what the Portal Master sells for
+-- Dragon Shards: a lot of gold, gathered ore and herbs, monster parts and Elite essence, hours of brewing.
 add({
-	id = "stone_map",
+	id = "stone_return_perm",
 	group = "travel",
-	result = { id = "stone_map", n = 2 },
-	ingredients = { { id = "ore_copper", n = 3 }, { id = "fish_pike", n = 2 } },
-	gold = 300,
-	time = 10 * 60,
-	level = 10,
+	result = { id = "stone_return_perm", n = 1 },
+	ingredients = {
+		{ id = "ore_iron", n = 40 },
+		{ id = "herb_nightshade", n = 20 },
+		{ id = "essence_shard", n = 15 },
+	},
+	gold = 40000,
+	time = 2 * 3600,
+	level = 25,
+})
+add({
+	id = "stone_map_perm",
+	group = "travel",
+	result = { id = "stone_map_perm", n = 1 },
+	ingredients = {
+		{ id = "ore_silver", n = 60 },
+		{ id = "herb_moonpetal", n = 20 },
+		{ id = "essence_crystal", n = 4 },
+	},
+	gold = 150000,
+	time = 4 * 3600,
+	level = 45,
+})
+add({
+	id = "stone_dungeon_perm",
+	group = "travel",
+	result = { id = "stone_dungeon_perm", n = 1 },
+	ingredients = {
+		{ id = "ore_mithril", n = 60 },
+		{ id = "essence_crystal", n = 10 },
+		{ id = "legend_core", n = 1 },
+	},
+	gold = 350000,
+	time = 6 * 3600,
+	level = 70,
 })
 
--- One stone per boss dungeon (DESIGN §3.2): region ore + a shard.
-local DUNGEONS: { { region: string, level: number, ore: string } } = {
-	{ region = "meadows", level = 20, ore = "ore_copper" },
-	{ region = "duskwood", level = 45, ore = "ore_iron" },
-	{ region = "ashen", level = 70, ore = "ore_silver" },
-	{ region = "frostpeak", level = 100, ore = "ore_mithril" },
+-- One everlasting stone per boss dungeon (DESIGN §3.2): the region's ore, herb and essence, from the level the
+-- dungeon opens (S134c). Gold 1,500 x the dungeon's level.
+local DUNGEONS: { { region: string, level: number, ore: string, herb: string, essence: string, n: number } } = {
+	{
+		region = "meadows",
+		level = 20,
+		ore = "ore_copper",
+		herb = "herb_meadowsweet",
+		essence = "essence_shard",
+		n = 8,
+	},
+	{
+		region = "duskwood",
+		level = 45,
+		ore = "ore_iron",
+		herb = "herb_nightshade",
+		essence = "essence_shard",
+		n = 15,
+	},
+	{ region = "ashen", level = 70, ore = "ore_silver", herb = "herb_firebloom", essence = "essence_crystal", n = 3 },
+	{
+		region = "frostpeak",
+		level = 100,
+		ore = "ore_mithril",
+		herb = "herb_frostleaf",
+		essence = "essence_crystal",
+		n = 6,
+	},
 }
 for _, dungeon in DUNGEONS do
-	local id = `stone_dungeon_{dungeon.region}`
+	local id = `stone_dungeon_{dungeon.region}_perm`
 	add({
 		id = id,
 		group = "travel",
 		result = { id = id, n = 1 },
-		ingredients = { { id = dungeon.ore, n = 4 }, { id = "essence_shard", n = 1 } },
-		gold = dungeon.level * 30,
-		time = 20 * 60,
+		ingredients = {
+			{ id = dungeon.ore, n = 40 },
+			{ id = dungeon.herb, n = 15 },
+			{ id = dungeon.essence, n = dungeon.n },
+		},
+		gold = dungeon.level * 1500,
+		time = 3 * 3600,
 		level = dungeon.level - Bosses.ENTRY_GAP, -- S134c: from the level the dungeon opens
+		short = true, -- the four full names read "Wieczny Kamień Lochu: …" in the queue
 	})
 end
 

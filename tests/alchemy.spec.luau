@@ -99,9 +99,10 @@ describe("Recipes", function()
 		expect(shard.time).toBe(300)
 	end)
 
-	it("takes 2 to 60 minutes", function()
+	it("takes 2 to 60 minutes (the everlasting stones up to 6 hours, owner 2026-12-10)", function()
 		for _, recipe in Recipes.list do
-			expect(recipe.time >= 120 and recipe.time <= 3600).toBe(true)
+			local most = if string.sub(recipe.result.id, -5) == "_perm" then 6 * 3600 else 3600
+			expect(recipe.time >= 120 and recipe.time <= most).toBe(true)
 		end
 	end)
 end)

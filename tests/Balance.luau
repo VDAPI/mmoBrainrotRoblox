@@ -6570,7 +6570,8 @@ function Balance.targetsS94(): { TargetRow }
 					level = e.level or 0
 				end
 			end
-			add(`gold.ore.{ore.item}`, "gold", `Kowal sprzedaje {ore.item} od poziomu`, level, ore.level, ore.level)
+			-- owner 2026-12-10: no NPC sells ore any more (mined or bought from players): -1 = not in the shop
+			add(`gold.ore.{ore.item}`, "gold", `Kowal nie sprzedaje {ore.item} (2026-12-10)`, level, -1, -1)
 		end
 	end
 	do
