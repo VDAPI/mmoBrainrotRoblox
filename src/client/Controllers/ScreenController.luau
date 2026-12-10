@@ -456,8 +456,23 @@ function ScreenController.Start()
 		show(if now == "playing" then "hud" else "select")
 		-- owner 2026-12-09: the join screen (ReplicatedFirst/Loading) fades out once the world is up; on the select
 		-- screen CharacterSelect says when its list is in (not while it still loads or auto-picks)
+		-- owner 2026-12-10: and stays over the entry until the character stands in the world (or 20 s)
 		if now == "playing" then
-			Players.LocalPlayer:SetAttribute("VaelUiReady", true)
+			task.spawn(function()
+				local player = Players.LocalPlayer
+				local from = os.clock()
+				while os.clock() - from < 20 do
+					local character = player.Character
+					if character and character:FindFirstChild("HumanoidRootPart") then
+						break
+					end
+					task.wait(0.1)
+				end
+				task.wait(0.6) -- the first frames of the world draw under it
+				if Fusion.peek(phase) == "playing" then
+					player:SetAttribute("VaelUiReady", true)
+				end
+			end)
 		end
 	end
 	UIController.Scope:Observer(phase):onBind(apply)

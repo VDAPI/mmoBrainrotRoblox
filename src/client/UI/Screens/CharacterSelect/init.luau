@@ -93,10 +93,13 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 			return
 		end
 		busy:set(true)
+		-- owner 2026-12-10: entering the world with the chosen character is under the loading screen too
+		Players.LocalPlayer:SetAttribute("VaelUiReady", false)
 		task.spawn(function()
 			local ok, err = Net.Invoke("PlayCharacter", slot)
 			busy:set(false)
 			if not ok then
+				Players.LocalPlayer:SetAttribute("VaelUiReady", true)
 				Toast.push(Text.now(err or "error.internal"), "error")
 			end
 		end)
