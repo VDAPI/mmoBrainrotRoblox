@@ -1,7 +1,8 @@
 --!strict
 -- Fishing minigame (DESIGN §12). Waiting: "Waiting for a bite..." with a Cancel button. Bite: a horizontal
 -- bar with a green zone and an indicator sweeping back and forth; click / Space / tap while the indicator is
--- inside the zone, 3 times in a row. Every hit narrows the zone and speeds up the indicator; a miss lets the
+-- inside the zone, 3 times. Every hit narrows the zone and speeds up the indicator a little. Owner 2026-12-10 (too
+-- hard): `misses` misses are forgiven (the bar flashes red, the count shows under the title); the next one lets the
 -- fish escape. Big touch targets: the whole bar area is the button.
 -- Owner 2026-11-10 (UI plan E, Logic/WorldLayout.fishing): the panel never stands under Roblox's top bar (it is in the
 -- Windows layer, which reaches under it). On a phone it is 170 tall between the HUD's left and right columns, at the
@@ -17,6 +18,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Scale)
+local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
@@ -29,6 +31,7 @@ export type Params = {
 	zone: number,
 	speed: number,
 	hits: number,
+	misses: number?, -- owner 2026-12-10: forgiven misses (Data/Fish.MISSES)
 	shrink: number,
 	speedUp: number,
 	timeLimit: number,
@@ -52,6 +55,7 @@ local function FishingGame(scope: Scope, props: Props): Instance
 	local zoneCenter = scope:Value(0.5)
 	local zoneWidth = scope:Value(0.2)
 	local hits = scope:Value(0)
+	local misses = scope:Value(0)
 	local flash = scope:Value(Theme.Iron.Success)
 	local running = false
 	local direction = 1
@@ -82,6 +86,7 @@ local function FishingGame(scope: Scope, props: Props): Instance
 		speed = params.speed
 		startedAt = os.clock()
 		hits:set(0)
+		misses:set(0)
 		position:set(0)
 		zoneWidth:set(params.zone)
 		newZone()
@@ -113,7 +118,13 @@ local function FishingGame(scope: Scope, props: Props): Instance
 			newZone()
 		else
 			flash:set(Theme.Iron.Danger)
-			finish(Fusion.peek(hits))
+			local missed = Fusion.peek(misses) + 1
+			misses:set(missed)
+			if missed > (current.misses or 0) then
+				finish(Fusion.peek(hits))
+			else
+				Sounds.play("error")
+			end
 		end
 	end
 	props.PressSignal.press = press
@@ -188,7 +199,13 @@ local function FishingGame(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					if use(isBite) then
-						return `❗ {Text.get(use, "fish.bite")}  {use(hits)}/{(use(props.Params) or { hits = 3 }).hits}`
+						local p = use(props.Params) or { hits = 3, misses = 0 }
+						local line = `❗ {Text.get(use, "fish.bite")}  {use(hits)}/{p.hits}`
+						local missed = use(misses)
+						if missed > 0 then
+							line ..= `   {Text.get(use, "fish.misses", { n = missed, max = (p.misses or 0) + 1 })}`
+						end
+						return line
 					end
 					return Text.get(use, "fish.waiting")
 				end),

@@ -1,15 +1,21 @@
 --!strict
 -- Gathering and fishing on the client (DESIGN §12): prompts on nodes tagged "GatherNode" ("Mine" / "Pick" /
 -- "Fish" [E], hidden while the node is depleted), a placeholder pickaxe swinging while mining (state
--- `gather`), the bobber on the water and the fishing minigame (state `fishing` + FishingBite event). Also
--- owns the stone destination picker window.
+-- `gather`) and the fishing minigame (state `fishing` + FishingBite event). Also owns the stone destination picker
+-- window.
+-- Owner 2026-12-10: fishing needs the rod in the hand (the backpack's "Use", FishingService); with it a spot's prompt
+-- says "Zarzuć" and casts at the water in front of the player, and a click / tap on the water near a spot casts right
+-- there (ClickMoveController.Claim, before click to move). An attack target puts the rod away (StowRod). The rod, the
+-- line, the bobber and the poses of every character: Controllers/FishingLookController, AnimationController.
 
 local CollectionService = game:GetService("CollectionService")
+local Workspace = game:GetService("Workspace")
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Fish = require(ReplicatedStorage.Shared.Data.Fish)
 local FishingGame = require(script.Parent.Parent.UI.Screens.FishingGame)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
@@ -24,7 +30,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local GatherController = {
 	Name = "GatherController",
-	Deps = { "UIController", "WindowManager" },
+	Deps = { "UIController", "WindowManager", "ClickMoveController", "TargetController" },
 }
 
 local TAG = "GatherNode"
@@ -38,7 +44,6 @@ local fishingParams = scope:Value(nil :: FishingGame.Params?)
 local fishingRound = scope:Value(0)
 local currentSession: string? = nil
 local pressSignal: { press: (() -> ())? } = {}
-local bobber: BasePart? = nil
 
 local stoneIndex = scope:Value(nil :: number?)
 local stoneKind = scope:Value("map")
@@ -53,68 +58,6 @@ local stoneOpen = scope:Value(nil :: string?)
 local function toastError(err: string?)
 	Sounds.play("error")
 	Toast.push(Text.now(err or "error.internal"), "error")
-end
-
--- Bobber ------------------------------------------------------------------------------------------
-
-local function removeBobber()
-	if bobber then
-		bobber:Destroy()
-		bobber = nil
-	end
-end
-
-local function placeBobber(nodeUid: string)
-	removeBobber()
-	local model: Model? = nil
-	for _, instance in CollectionService:GetTagged(TAG) do
-		if instance:GetAttribute("Uid") == nodeUid and instance:IsA("Model") then
-			model = instance
-		end
-	end
-	local character = Players.LocalPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not model or not root then
-		return
-	end
-	local centre = model:GetPivot().Position
-	-- Land a few studs out from the player towards the middle of the pond.
-	local toward = (centre - root.Position) * Vector3.new(1, 0, 1)
-	local spot = if toward.Magnitude > 1 then root.Position + toward.Unit * math.min(toward.Magnitude, 8) else centre
-	local y = centre.Y + 0.6
-	-- Studio review 2026-10-21: a fishing spot lands it on the water among its buoys (GatherService sets "Pond" at
-	-- their middle, on the surface); before, it hung 3.6 studs over the ground by the sign post.
-	local pond = model:GetAttribute("Pond")
-	if typeof(pond) == "Vector3" and pond ~= Vector3.zero then
-		spot, y = pond, pond.Y + 0.15
-	end
-	local part = Instance.new("Part")
-	part.Name = "VaelthornBobber"
-	part.Shape = Enum.PartType.Ball
-	part.Size = Vector3.new(0.9, 0.9, 0.9)
-	part.Color = Color3.fromHex("#D64A3E")
-	part.Material = Enum.Material.SmoothPlastic
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.Position = Vector3.new(spot.X, y, spot.Z)
-	part.Parent = workspace
-	TweenService:Create(
-		part,
-		TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Position = part.Position + Vector3.new(0, 0.25, 0) }
-	):Play()
-	bobber = part
-end
-
-local function bite()
-	if not bobber then
-		return
-	end
-	local origin = bobber.Position
-	TweenService:Create(bobber, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 3, true), {
-		Position = origin - Vector3.new(0, 0.6, 0),
-	}):Play()
 end
 
 -- Pickaxe placeholder --------------------------------------------------------------------------------
@@ -183,6 +126,129 @@ local function stopSwing()
 	swingToken += 1
 end
 
+-- The rod and the cast (owner 2026-12-10) ------------------------------------------------------------------------
+
+local function rodOut(): boolean
+	local character = Players.LocalPlayer.Character
+	return character ~= nil and character:GetAttribute("RodOut") == true
+end
+
+local function rootPart(): BasePart?
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+local function waterParams(): RaycastParams
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = false
+	return params
+end
+
+-- The water surface straight under a point (terrain water), or nil.
+local function waterAt(x: number, z: number, y: number): Vector3?
+	local hit = Workspace:Raycast(Vector3.new(x, y + 12, z), Vector3.new(0, -40, 0), waterParams())
+	return if hit and hit.Material == Enum.Material.Water then hit.Position else nil
+end
+
+-- The pond of a fishing spot's model (the buoys' middle) or its pivot.
+local function pondOf(model: Model): Vector3
+	local pond = model:GetAttribute("Pond")
+	return if typeof(pond) == "Vector3" and pond ~= Vector3.zero then pond else model:GetPivot().Position
+end
+
+-- Water in front of the player (towards the pond when they face away), the nearer the middle distance the better.
+local function aimAhead(model: Model): Vector3?
+	local root = rootPart()
+	if not root then
+		return nil
+	end
+	local flat = Vector3.new(1, 0, 1)
+	local look = root.CFrame.LookVector * flat
+	local toPond = (pondOf(model) - root.Position) * flat
+	if toPond.Magnitude > 1 and (look.Magnitude < 0.1 or look.Unit:Dot(toPond.Unit) < 0.3) then
+		look = toPond
+	end
+	if look.Magnitude < 0.1 then
+		return nil
+	end
+	look = look.Unit
+	for _, d in { 12, 10, 14, 8, 16, 6, 18 } do
+		local p = root.Position + look * d
+		local hit = waterAt(p.X, p.Z, root.Position.Y)
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+local function startFishing(uid: string, aim: Vector3?)
+	if not rodOut() then
+		toastError("fish.needRodHeld")
+		return
+	end
+	task.spawn(function()
+		local ok, err, sessionId = Net.Invoke("StartFishing", uid, aim)
+		if ok then
+			currentSession = sessionId
+			Sounds.play("click")
+		else
+			toastError(err)
+		end
+	end)
+end
+
+-- A click / tap on the water while the rod is in the hand: cast there at the nearest spot (true = the click is taken).
+local function castAtClick(screenPosition: Vector2): boolean
+	if not rodOut() then
+		return false
+	end
+	local camera = Workspace.CurrentCamera
+	local root = rootPart()
+	if not camera or not root then
+		return false
+	end
+	local ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { Players.LocalPlayer.Character :: any }
+	params.IgnoreWater = false
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction * 500, params)
+	if not hit or hit.Material ~= Enum.Material.Water then
+		return false
+	end
+	if State.Get({ "fishing" }) ~= nil then
+		return true -- already fishing: the click is the minigame's
+	end
+	local flat = Vector3.new(1, 0, 1)
+	if ((hit.Position - root.Position) * flat).Magnitude > Fish.CAST_RANGE then
+		Toast.push(Text.now("fish.tooFar"), "warning")
+		return true
+	end
+	local best: Model? = nil
+	local bestDistance = Fish.POND_RANGE
+	for _, instance in CollectionService:GetTagged(TAG) do
+		local kindId = instance:GetAttribute("Kind")
+		local kind = if type(kindId) == "string" then GatherNodes.get(kindId) else nil
+		if instance:IsA("Model") and kind and kind.category == "fishing" then
+			local d = ((pondOf(instance) - hit.Position) * flat).Magnitude
+			if d <= bestDistance then
+				best, bestDistance = instance, d
+			end
+		end
+	end
+	local uid = best and best:GetAttribute("Uid")
+	if type(uid) ~= "string" then
+		Toast.push(Text.now("fish.noSpot"), "warning")
+		return true
+	end
+	startFishing(uid, hit.Position)
+	return true
+end
+
 -- Prompts ----------------------------------------------------------------------------------------
 
 local function decorate(model: Instance)
@@ -202,33 +268,36 @@ local function decorate(model: Instance)
 	prompt.RequiresLineOfSight = false
 	prompt.MaxActivationDistance = GatherNodes.RANGE + (if kind.category == "fishing" then 12 else 0)
 	local function refresh()
-		prompt.ActionText = Text.now(`gather.action.{kind.category}`)
+		local action = `gather.action.{kind.category}`
+		if kind.category == "fishing" and rodOut() then
+			action = "gather.action.cast"
+		end
+		prompt.ActionText = Text.now(action)
 		prompt.ObjectText = Text.now(kind.nameKey)
 		prompt.Enabled = model:GetAttribute("Available") ~= false
 	end
 	refresh()
 	model:GetAttributeChangedSignal("Available"):Connect(refresh)
 	scope:Observer(Text.Lang):onChange(refresh)
+	if kind.category == "fishing" then
+		prompt.PromptShown:Connect(refresh) -- the rod may have come out since
+	end
 	prompt.Parent = anchor
 	prompt.Triggered:Connect(function()
 		local uid = model:GetAttribute("Uid")
 		if type(uid) ~= "string" then
 			return
 		end
+		if kind.category == "fishing" then
+			if State.Get({ "fishing" }) == nil then
+				startFishing(uid, aimAhead(model :: Model))
+			end
+			return
+		end
 		task.spawn(function()
-			if kind.category == "fishing" then
-				local ok, err, sessionId = Net.Invoke("StartFishing", uid)
-				if ok then
-					currentSession = sessionId
-					Sounds.play("click")
-				else
-					toastError(err)
-				end
-			else
-				local ok, err = Net.Invoke("StartGather", uid)
-				if not ok then
-					toastError(err)
-				end
+			local ok, err = Net.Invoke("StartGather", uid)
+			if not ok then
+				toastError(err)
 			end
 		end)
 	end)
@@ -288,6 +357,14 @@ end
 
 function GatherController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
+	registry.Get("ClickMoveController").Claim(castAtClick)
+	-- an attack target puts the rod away (the weapon comes back)
+	local TargetController = registry.Get("TargetController")
+	scope:Observer(TargetController.Target):onChange(function()
+		if Fusion.peek(TargetController.Target) ~= nil and rodOut() then
+			Net.Send("StowRod")
+		end
+	end)
 	local UIController = registry.Get("UIController")
 	FishingGame(scope, {
 		Phase = fishingPhase,
@@ -344,7 +421,6 @@ function GatherController.Start()
 	scope:Observer(State.Value({ "fishing" })):onChange(function()
 		local fishing = State.Get({ "fishing" })
 		if type(fishing) ~= "table" then
-			removeBobber()
 			fishingPhase:set(nil)
 			bindPress(false)
 			return
@@ -352,9 +428,6 @@ function GatherController.Start()
 		currentSession = fishing.sessionId
 		if fishing.phase == "waiting" then
 			fishingPhase:set("waiting")
-			if not bobber and type(fishing.node) == "string" then
-				placeBobber(fishing.node)
-			end
 		end
 	end)
 
@@ -363,7 +436,6 @@ function GatherController.Start()
 			return
 		end
 		Sounds.play("levelUp")
-		bite()
 		fishingParams:set(params)
 		fishingPhase:set("bite")
 		fishingRound:set(Fusion.peek(fishingRound) + 1)

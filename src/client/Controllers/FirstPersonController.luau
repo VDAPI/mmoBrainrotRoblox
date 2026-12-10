@@ -14,7 +14,7 @@ local FirstPersonController = {
 }
 
 local SHOWN_PARTS = { "RightLowerArm", "RightHand", "LeftLowerArm", "LeftHand", "Right Arm", "Left Arm" }
-local SHOWN_MODELS = { "VaelthornWeapon", "VaelthornOffhand" }
+local SHOWN_MODELS = { "VaelthornWeapon", "VaelthornOffhand", "VaelthornRod" } -- owner 2026-12-10: the fishing rod
 local FIRST_PERSON = 1.2 -- studs from the camera to the head
 
 local function reveal(part: Instance)

@@ -6549,3 +6549,9 @@
 - Zamiast nowego NPC: Mnich Zapomnienia Ignacy (przy wschodniej bramie, miał już „Cofnij postęp”) dostał „Zamrożenie EXP” i „Cofnij poziom”; jeden NPC od trzymania przedziału poziomów.
 - Zamrożenie: 40 × poziom złota (min 400), odmrożenie u mnicha za darmo. Zamrożony nie dostaje EXP z żadnego źródła (`LevelService.GiveExp` zwraca 0); EXP przepada, nie odkłada się. Złoto, łupy i reszta nagród bez zmian. Nie na 100.
 - Cofnięcie poziomu: 250 × poziom złota (min 2500), o 1 poziom (pasek 0), najniżej 10, raz na 20 h, nie w kolejce/meczu areny, bez założonych przedmiotów powyżej nowego poziomu (żeby nie wnosić ekwipunku z wyższego przedziału). Punkty, ścieżki i rangi przez `LevelService.SetLevel`.
+
+
+## 2026-12-10 łowienie: wędka w ręce, spławik, łatwiejsza minigra (właściciel)
+- Wędkę trzeba wziąć do ręki („Użyj” w plecaku, `use.kind = "rod"`, drugi raz chowa). Broń i druga ręka znikają z rąk na ten czas (tylko wygląd, statystyki zostają). Atak (cel ataku na kliencie, trafienie, umiejętność), obrażenia, wierzchowiec i nowa postać chowają wędkę.
+- Zarzut: E przy tabliczce rzuca w wodę przed graczem (albo w stronę stawu, gdy stoi tyłem), klik/dotyk w wodę rzuca dokładnie tam (do 22 studs od gracza, do 20 od boi łowiska, serwer sprawdza, że to woda; inaczej środek stawu). Każdy klient rysuje zarzut, spławik na żyłce, branie i zwijanie z rybą w kolorze rzadkości (atrybuty postaci).
+- Minigra: strefa ×1,6, wskaźnik ×0,55 wolniej, zwężanie 0,9 i przyspieszenie 1,08 po trafieniu, 2 pudła wybaczone, 20 s na branie, branie 2,5–6 s po wylądowaniu spławika.

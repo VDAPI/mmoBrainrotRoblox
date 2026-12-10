@@ -388,7 +388,20 @@ local function groundAt(ray: Ray, exclude: { Instance }): (Vector3?, Vector3?)
 	return nil, nil
 end
 
+-- Owner 2026-12-10: handlers that may take a ground click first (GatherController: a click on the water casts the
+-- fishing rod there); the first that returns true takes it.
+local claims: { (screenPosition: Vector2) -> boolean } = {}
+
+function ClickMoveController.Claim(handler: (screenPosition: Vector2) -> boolean)
+	table.insert(claims, handler)
+end
+
 local function onGroundClick(screenPosition: Vector2, touch: boolean)
+	for _, claim in claims do
+		if claim(screenPosition) then
+			return
+		end
+	end
 	if touch or not enabled() then
 		return
 	end

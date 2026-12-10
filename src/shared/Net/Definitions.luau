@@ -185,7 +185,8 @@ local Definitions: { [string]: Definition } = {
 	UseBlessing = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (inv index), replaces active
 	StartGather = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (node uid) -> (ok, err, seconds)
 	CancelGather = { kind = "event", dir = "c2s", rate = 4, args = {} },
-	StartFishing = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (node uid) -> (ok, err, sessionId)
+	StartFishing = { kind = "function", dir = "c2s", rate = 1, args = { "string", "any?" } }, -- (node uid, aim: Vector3?) -> (ok, err, sessionId); owner 2026-12-10: the bobber lands at `aim` when it is water near the spot
+	StowRod = { kind = "event", dir = "c2s", rate = 2, args = {} }, -- owner 2026-12-10: the rod back into the backpack (an attack starts)
 	FishingBite = { kind = "event", dir = "s2c" }, -- (sessionId, { zone, speed, hits, timeLimit })
 	FishingResult = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } }, -- (sessionId, hits)
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },

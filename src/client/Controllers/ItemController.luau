@@ -8,6 +8,7 @@
 -- S29: eq:ring1 ↔ eq:ring2 swaps the rings; a drop on a slot the item cannot go to says why (Logic/EquipFit)
 -- instead of doing nothing; holding a slot on touch opens its action menu (equip / use / unequip / sell).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -475,8 +476,15 @@ local function openMenu(slotId: string)
 				end,
 			})
 		elseif def.use and def.use.kind ~= "none" then
+			-- owner 2026-12-10: the fishing rod goes into the hand / away (FishingService)
+			local label = "inventory.action.use"
+			if def.use.kind == "rod" then
+				local character = Players.LocalPlayer.Character
+				local out = character ~= nil and character:GetAttribute("RodOut") == true
+				label = if out then "inventory.action.stowRod" else "inventory.action.holdRod"
+			end
 			table.insert(options, {
-				label = Text.now("inventory.action.use"),
+				label = Text.now(label),
 				variant = "primary",
 				run = function()
 					ItemController.Use(index)

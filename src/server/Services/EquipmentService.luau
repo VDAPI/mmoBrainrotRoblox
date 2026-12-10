@@ -80,6 +80,8 @@ local HELD_NAMES = { weapon = "VaelthornWeapon", offhand = "VaelthornOffhand" }
 
 -- S52 /weaponpreview: a look shown in the hand without an item, until the next equipment change or respawn.
 local previews: { [Player]: { slot: string, def: Items.ItemDef } } = {}
+-- Owner 2026-12-10: the fishing rod in the hand (FishingService) puts the weapon and the off-hand away until it goes.
+local stowed: { [Player]: boolean } = {}
 
 -- Builds the held model of `slot`. S22: the main part carries Attachments "VaelthornGrip" (the palm) and
 -- "VaelthornTip" (the farthest point) and the attribute "WeaponType" for the client's attack animation (trail
@@ -94,6 +96,9 @@ local function updateHeldModel(player: Player, slot: "weapon" | "offhand")
 	local old = model:FindFirstChild(name)
 	if old then
 		old:Destroy()
+	end
+	if stowed[player] then
+		return
 	end
 	local char = character(player)
 	local item = char and (char.equipment :: any)[slot] :: ItemInstance?
@@ -124,6 +129,23 @@ end
 function EquipmentService.RefreshHeld(player: Player)
 	updateHeldModel(player, "weapon")
 	updateHeldModel(player, "offhand")
+end
+
+-- Owner 2026-12-10 (FishingService): `true` takes the held weapon and off-hand out of the hands (the fishing rod is
+-- there), `false` builds them again. Only the looks: the equipment and its stats stay. `quiet` only forgets the flag
+-- (the character is leaving; the next one builds its weapon as always).
+function EquipmentService.SetStowed(player: Player, value: boolean, quiet: boolean?)
+	if (stowed[player] == true) == value then
+		return
+	end
+	if value then
+		stowed[player] = true
+	else
+		stowed[player] = nil
+	end
+	if not quiet then
+		EquipmentService.RefreshHeld(player)
+	end
 end
 
 -- Which real model an item shows and its source part, or nil (Part look); S110: Util/WeaponBuild.modelFor.
@@ -451,11 +473,13 @@ function EquipmentService.Start()
 	end)
 	CharacterService.ModelSpawned:Connect(function(player: Player)
 		previews[player] = nil
+		stowed[player] = nil -- a new body holds no rod (FishingService forgets it too)
 		updateWeaponModel(player)
 	end)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		hookCache[player] = nil
 		previews[player] = nil
+		stowed[player] = nil
 	end)
 	-- S134g: once after migration 10 converted a Legendary / Mythic of the account: one toast in the world, then the
 	-- flag is cleared (no remote: the server shows it and forgets it)

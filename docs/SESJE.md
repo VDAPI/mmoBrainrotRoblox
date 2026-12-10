@@ -16557,3 +16557,9 @@ Zgłoszenia właściciela z gry na żywo.
 ## 2026-12-10 Mnich Zapomnienia: zamrożenie EXP i cofnięcie poziomu
 - `Logic/ExpFreeze` (ceny, checkFreeze, checkLevelDown, cooldownLeft), `Config.ExpFreeze` / `Config.LevelDown` (+ powody w `tools/balance_reasons`), `ExpFreezeService` (remote `ToggleExpFreeze`, `LevelDown`), pola `character.expFrozen` / `levelDownAt` (Types, AccountSchema, bez migracji), `LevelService.GiveExp` (0 przy zamrożeniu).
 - `Data/Npcs` oblivion_monk: usługi `expfreeze`, `leveldown`; `NpcController` (okna potwierdzeń), HUD: 🧊 nad paskiem EXP z podpowiedzią, `CombatFxController` (nagroda bez EXP przy zamrożeniu), MapMarkers/Cards, teksty pl/en; test `tests/expfreeze.spec`.
+
+
+## 2026-12-10 Łowienie z wędką
+- `Util/RodBuild` (wędka z części na prawej dłoni, `VaelthornTip`), `Logic/FishPose` (pozy hold/cast/wait/bite/reel), `Data/Fish` (łatwiejsze liczby, MISSES, CAST_*/REEL_SECONDS, CAST_RANGE, POND_RANGE).
+- `FishingService`: wędka w ręce (UseHandlers.rod, `Stow`, remote `StowRod`), zarzut z `aim`, atrybuty postaci RodOut/FishPhase/FishAt/FishCatch; `EquipmentService.SetStowed`.
+- Klient: `Controllers/FishingLookController` (spławik, żyłka Beam, kręgi na wodzie, ryba przy zwijaniu), `AnimationController` (pozy wędki jak ruch umiejętności), `GatherController` (Zarzuć [E], klik w wodę przez `ClickMoveController.Claim`, StowRod przy celu ataku), `FishingGame` (pudła), `ItemController` (Weź do ręki / Schowaj). Test `tests/fishpose.spec.luau`.

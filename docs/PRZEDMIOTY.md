@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 02fcbe54 (`wiki/src/data/meta.json`).
+> Odcisk danych a796d453 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1259,7 +1259,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Lód | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
-| Wędka | Narzędzie | 1 | Potrzebna do łowienia. | 100 | 25 |
+| Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 100 | 25 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 100 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |

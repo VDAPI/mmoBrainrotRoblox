@@ -177,7 +177,8 @@ do
 end
 -- Gathering tools (S07)
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 100, { kind = "none" }, false)
-other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 100, { kind = "none" }, false)
+-- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
+other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 100, { kind = "rod" }, false)
 
 -- Blessings (DESIGN §11): one item per line and rarity; using it starts the 1 h blessing.
 local BLESSING_COLORS: { [string]: string } = {

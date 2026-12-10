@@ -46,6 +46,9 @@
 --     fly a leap on the boss's arc; a phase, the enrage and the first aggro roar once the running blow ends, a broken
 --     channel staggers at once, the enraged and shielded stances follow the attributes; the dead boss's look clone
 --     (MonsterViewController.OnBossClone) plays the rest of its long death.
+--   Owner 2026-12-10: a character holding the fishing rod (attributes RodOut / FishPhase, FishingService) poses its arms
+--     and waist from Logic/FishPose (hold, cast, wait, bite, reel) like a skill motion, while no attack or skill plays;
+--     a new phase blends in from the last pose, putting the rod away fades out.
 -- Everything runs locally on every client, so other players see the same motion.
 
 local CollectionService = game:GetService("CollectionService")
@@ -85,6 +88,8 @@ local Gait = require(ReplicatedStorage.Shared.Logic.Gait)
 local Locomotion = require(ReplicatedStorage.Shared.Data.Locomotion)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
+local Fish = require(ReplicatedStorage.Shared.Data.Fish)
+local FishPose = require(ReplicatedStorage.Shared.Logic.FishPose)
 local LookAnim = require(ReplicatedStorage.Shared.Logic.LookAnim)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MonsterMotions = require(ReplicatedStorage.Shared.Data.MonsterMotions)
@@ -1665,6 +1670,48 @@ local function restPoseOf(model: Model): AttackPose.Pose?
 	return if name then WeaponLooks.REST_POSES[name] :: any else nil
 end
 
+-- Owner 2026-12-10: the fishing poses of each character (the phase shown, when it began, the pose it began from, the
+-- pose shown last); phase "off" = fading out after the rod went away.
+type FishState = { phase: string, since: number, from: FishPose.Pose?, last: FishPose.Pose? }
+local fishStates: { [Model]: FishState } = {}
+local FISH_FADE = 0.25
+
+-- The fishing pose of a character now and its weight, or nil.
+local function fishPoseOf(model: Model, now: number): (FishPose.Pose?, number)
+	local phase = model:GetAttribute("FishPhase")
+	local name: string? = if type(phase) == "string"
+		then phase
+		elseif model:GetAttribute("RodOut") == true then "hold"
+		else nil
+	local st = fishStates[model]
+	if not name then
+		if not st then
+			return nil, 0
+		end
+		local off: FishState = st
+		if off.phase ~= "off" then
+			off = { phase = "off", since = now, from = st.last, last = st.last }
+			fishStates[model] = off
+		end
+		local u = (now - off.since) / FISH_FADE
+		if u >= 1 or not off.from then
+			fishStates[model] = nil
+			return nil, 0
+		end
+		return off.from, 1 - u
+	end
+	local current: FishState
+	if st and st.phase == name then
+		current = st
+	else
+		current = { phase = name, since = now, from = if st then st.last else nil, last = nil }
+		fishStates[model] = current
+	end
+	local pose = FishPose.sample(name, now - current.since, current.from, Fish.CAST_SECONDS, Fish.REEL_SECONDS)
+	current.last = pose
+	return pose, 1
+end
+
 local function releaseJoint(ref: JointRef)
 	local motor = ref.motor
 	if written[motor] and motor.Transform == written[motor] then
@@ -1807,6 +1854,13 @@ local function poseCharacter(model: Model, rig: Rig, now: number, ride: AttackPo
 		end
 	end
 	local attack = attacks[model]
+	-- owner 2026-12-10: the fishing rod's poses play like a skill motion while nothing else does
+	if not play and not attack and not hold then
+		local fish, w = fishPoseOf(model, now)
+		if fish then
+			skillPose, skillWeight = fish :: any, w
+		end
+	end
 	local pose: AttackPose.Pose? = nil
 	local weight = 0
 	local attackClip = false
@@ -2008,6 +2062,7 @@ local function stepCharacters(dt: number)
 			skills[model] = nil
 			riders[model] = nil
 			restWeights[model] = nil
+			fishStates[model] = nil
 		elseif
 			model:GetAttribute("VaelthornPreview") ~= true and (root.Position - eye).Magnitude > Config.EffectRadius
 		then
@@ -2018,6 +2073,7 @@ local function stepCharacters(dt: number)
 			riders[model] = nil
 			restWeights[model] = nil
 			lifeStates[model] = nil
+			fishStates[model] = nil
 			release(rig)
 		else
 			local ride = riderPose(model)
