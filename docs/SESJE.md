@@ -16588,3 +16588,11 @@ Zgłoszenia właściciela z gry na żywo.
 - Klient: `Controllers/FilmController` (AdminClient "film": chowa interfejs, wycisza muzykę, dzierżawa kamery "film",
   czarny ekran, `AdminRun film prep`, ruch kamery, `MoveTo`, atak na najbliższego, `SkillController.Cast`, Escape
   przerywa). Wyjątki w testach: `cameralease.spec` (pisarz klatek jak w przerywniku), `topband.spec` (czarny ekran).
+
+## 2026-12-10 /film: boss i umiejętności klas
+- `Data/FilmShots`: pola `here` (ujęcie w miejscu postaci), `focus = "boss"`; ujęcia `boss_wide`, `boss_low`,
+  `boss_top` (zestaw `boss`), `skills_warrior`, `skills_mage`, `skills_hunter`, `skills_cleric`; `perClass` i
+  `resolve(id, classId)` (`/film skills` = ujęcie klasy postaci). `Logic/FilmPath.scaleOrbit`.
+- `Admin/Film`: Prep bez teleportu dla `here` (miejsce postaci w układzie mapy), potwory ujęcia wokół miejsca.
+- `FilmController`: najbliższy boss w 400 studach (`Workspace.Monsters`, `MonsterId` z `Data/Bosses`), kamera i
+  wygładzanie celują w bossa, umiejętności celują w środek potworów ujęcia. Test `filmpath.spec` (+2).

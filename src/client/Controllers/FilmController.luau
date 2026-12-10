@@ -18,11 +18,13 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Bosses = require(Shared.Data.Bosses)
 local FilmPath = require(Shared.Logic.FilmPath)
 local FilmShots = require(Shared.Data.FilmShots)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
+local State = require(script.Parent.Parent.UI.State)
 
 local log = Log.new("FilmController")
 
@@ -50,6 +52,8 @@ local MOVE_RENEW = 6 -- seconds: Humanoid:MoveTo gives up after 8 s, so a long m
 local FOLLOW_RATE = 10 -- per second: how fast a follow camera catches up with the character (flat)
 local FOLLOW_RATE_Y = 3 -- and in height (no bobbing with the mount's gait)
 local ORBIT_RATE = 3
+local BOSS_RANGE = 400 -- studs: the boss a boss shot circles must be this close
+local BOSS_SIZE = 10 -- studs: the boss height the boss orbits are drawn for (a bigger one scales them, up to 4x)
 
 local player = Players.LocalPlayer
 local Registry: any
@@ -279,6 +283,26 @@ end
 
 -- One shot --------------------------------------------------------------------------------------------------------
 
+-- The nearest boss model (Workspace.Monsters, MonsterId of Data/Bosses) within BOSS_RANGE of `from`.
+local function nearestBoss(from: Vector3): Model?
+	local folder = Workspace:FindFirstChild("Monsters")
+	if not folder then
+		return nil
+	end
+	local best: Model? = nil
+	local bestDistance = BOSS_RANGE
+	for _, model in folder:GetChildren() do
+		local id = model:GetAttribute("MonsterId")
+		if model:IsA("Model") and type(id) == "string" and Bosses.get(id) then
+			local distance = (model:GetPivot().Position - from).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = model, distance
+			end
+		end
+	end
+	return best
+end
+
 local function worldKeys(keys: { Vec }, offset: Vec): { Vec }
 	local out = {}
 	for _, k in keys do
@@ -288,7 +312,8 @@ local function worldKeys(keys: { Vec }, offset: Vec): { Vec }
 end
 
 local function playShot(run: Run, shot: FilmShots.Shot)
-	local map = Maps.get(shot.map)
+	local mapId = if shot.here then State.Get({ "character", "location", "map" }) else shot.map
+	local map = if type(mapId) == "string" then Maps.get(mapId) else nil
 	if not map then
 		return
 	end
@@ -320,15 +345,48 @@ local function playShot(run: Run, shot: FilmShots.Shot)
 		or (facePoint and FilmPath.flatDir(start, facePoint))
 		or vecOf((root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit)
 	local faceDir = (facePoint and FilmPath.flatDir(start, facePoint)) or moveDir
-	local smooth = start
+	-- a boss shot circles the boss (scaled to its height), facing the filming character
+	local boss: Model? = nil
+	local orbit = shot.orbit
+	if shot.focus == "boss" then
+		boss = nearestBoss(root.Position)
+		if not boss then
+			log:warn("shot %s: no boss within %d studs", shot.id, BOSS_RANGE)
+			return
+		end
+		local bossModel = boss :: Model
+		local bossAt = vecOf(bossModel:GetPivot().Position)
+		faceDir = FilmPath.flatDir(bossAt, start) or faceDir
+		if orbit then
+			orbit = FilmPath.scaleOrbit(orbit, math.clamp(bossModel:GetExtentsSize().Y / BOSS_SIZE, 1, 4))
+		end
+	end
+	local function focusPosition(): Vector3?
+		if boss then
+			return if boss.Parent then boss:GetPivot().Position else nil
+		end
+		local live = rootPart()
+		return if live then live.Position else nil
+	end
+	local smooth = vecOf(focusPosition() or root.Position)
+	-- skills aim at the middle of the shot's monsters (in front of the character)
+	local aimAt: Vector3? = nil
+	local spawns = shot.spawns
+	if spawns and #spawns > 0 then
+		local sx, sz = 0, 0
+		for _, s in spawns do
+			sx += s.dx
+			sz += s.dz
+		end
+		aimAt = Vector3.new(start.x + sx / #spawns, start.y - 3, start.z + sz / #spawns)
+	end
 
 	local function frameAt(elapsed: number, dt: number): CFrame
 		local p = FilmPath.phase(elapsed, FilmShots.PREROLL, shot.seconds)
 		local u = FilmPath.ease(shot.ease, math.clamp(p, 0, 1))
-		local live = rootPart()
-		if live then
-			local r = live.Position
-			local k = 1 - math.exp(-dt * (if shot.orbit then ORBIT_RATE else FOLLOW_RATE))
+		local r = focusPosition()
+		if r then
+			local k = 1 - math.exp(-dt * (if orbit then ORBIT_RATE else FOLLOW_RATE))
 			local ky = 1 - math.exp(-dt * FOLLOW_RATE_Y)
 			smooth = {
 				x = smooth.x + (r.X - smooth.x) * k,
@@ -341,8 +399,8 @@ local function playShot(run: Run, shot: FilmShots.Shot)
 			pos, look = FilmPath.sample(posKeys, u), FilmPath.sample(lookKeys, u)
 		elseif shot.follow then
 			pos, look = FilmPath.follow(shot.follow, smooth, moveDir, u)
-		elseif shot.orbit then
-			pos, look = FilmPath.orbit(shot.orbit, smooth, faceDir, u)
+		elseif orbit then
+			pos, look = FilmPath.orbit(orbit, smooth, faceDir, u)
 		else
 			pos, look = { x = start.x, y = start.y + 6, z = start.z + 12 }, start
 		end
@@ -413,7 +471,7 @@ local function playShot(run: Run, shot: FilmShots.Shot)
 		for i, c in casts do
 			if not cast[i] and inMove >= c.at then
 				cast[i] = true
-				SkillController.Cast(c.skill)
+				SkillController.Cast(c.skill, aimAt)
 			end
 		end
 		task.wait()

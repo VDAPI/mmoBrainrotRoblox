@@ -548,4 +548,6 @@
   `to`, `ride` = id wierzchowca) albo `orbit` (dookoła postaci, kąt 0 = za plecami); `moveAt`, `walkSpeed`, `attack`,
   `casts`, `spawns` z przesunięciem od `stand`), ewentualnie id w `FilmShots.sets`. Współrzędne najprościej zmierzyć w
   Studio Play (pozycja kamery i celu minus `Maps.offset`). Test `filmpath.spec` sprawdza mapy, potwory, wierzchowce i
-  umiejętności. Nagranie: `/film <id>` w Roblox Player, Escape przerywa.
+  umiejętności. Nagranie: `/film <id>` w Roblox Player, Escape przerywa. Ujęcie w miejscu postaci: `here = true` (bez
+  `map` i `stand`); kamera wokół bossa: `focus = "boss"` + `orbit` liczone dla bossa wysokości 10 (większy boss mnoży
+  promień). Słowo zależne od klasy (`/film skills`): `FilmShots.perClass[słowo] = true` i ujęcia `<słowo>_<klasa>`.

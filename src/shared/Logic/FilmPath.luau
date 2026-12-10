@@ -129,6 +129,24 @@ function FilmPath.orbit(o: Orbit, center: Vec, face: Vec, u: number): (Vec, Vec)
 	return pos, look
 end
 
+-- An orbit grown k times (radius, height and look height), for a focus bigger than the one it was drawn for.
+function FilmPath.scaleOrbit(o: Orbit, k: number): Orbit
+	local function times(pair: Pair): Pair
+		local out = {}
+		for i, value in pair do
+			out[i] = value * k
+		end
+		return out
+	end
+	return {
+		angle = o.angle,
+		radius = times(o.radius),
+		height = times(o.height),
+		lookUp = (o.lookUp or 2) * k,
+		lookAhead = if o.lookAhead then o.lookAhead * k else nil,
+	}
+end
+
 -- Where a shot is at `elapsed` seconds: -1 before the move (pre-roll), 0..1 during it, > 1 after it.
 function FilmPath.phase(elapsed: number, preroll: number, seconds: number): number
 	if elapsed < preroll then

@@ -6573,3 +6573,6 @@
 - Interfejs znika cały (HUD, okna, inne ScreenGui, tabliczki, czat i dymki, pasek Roblox, kursor), muzyka gry wycisza
   się (podkład idzie w montażu); liczby obrażeń zostają. Czarny ekran między ujęciami i 1 s stopklatki na początku
   ujęcia ułatwiają cięcie. Potwory ujęcia znikają przy następnym; zegar wraca na koniec (`/daytime auto`).
+## 2026-12-10 /film: walka z bossem i umiejętności klasy (plan filmu 1 v2)
+- `/film boss` gra trzy przeloty kamery wokół najbliższego bossa tam, gdzie stoi postać (bez teleportu), promień rośnie
+  z wysokością bossa (1–4x). `/film skills` wybiera ujęcie klasy postaci: 3 umiejętności na 5 potworach poz. 100.

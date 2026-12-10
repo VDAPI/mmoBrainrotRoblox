@@ -51,14 +51,15 @@ end
 
 -- /film <shot|set> [delay]: the client plays it after `delay` seconds (black screen meanwhile).
 function Film.Start(player: Player, id: string, delayText: string?): (boolean, string?)
-	local ids = FilmShots.resolve(id)
+	local character = Context.services.PlayerStateService.GetCharacter(player)
+	if not character then
+		reply(player, "admin.needCharacter")
+		return false, "admin.needCharacter"
+	end
+	local ids = FilmShots.resolve(id, character.class)
 	if not ids then
 		reply(player, "admin.film.unknown", { id = id })
 		return false, "admin.film.unknown"
-	end
-	if not Context.services.PlayerStateService.GetCharacter(player) then
-		reply(player, "admin.needCharacter")
-		return false, "admin.needCharacter"
 	end
 	local delay = math.clamp(math.floor(tonumber(delayText) or FilmShots.DEFAULT_DELAY), 0, FilmShots.MAX_DELAY)
 	reply(player, "admin.film.start", {
@@ -84,31 +85,44 @@ function Film.Prep(player: Player, shotId: string?): (boolean, string?)
 	local MountService = services.MountService
 	local MonsterService = services.MonsterService
 	local PlayerStateService = services.PlayerStateService
-	local map = Maps.get(shot.map)
 	local character = PlayerStateService.GetCharacter(player)
-	if not map or not WorldService.IsBuilt(shot.map) then
-		reply(player, "admin.maps.notBuilt", { map = shot.map })
-		return false, "admin.maps.notBuilt"
-	end
-	if not character or not player.Character then
+	local model = player.Character
+	if not character or not model then
 		reply(player, "admin.needCharacter")
 		return false, "admin.needCharacter"
 	end
+	-- a `here` shot stays on the character's map; the others go to theirs
+	local mapId: string = if shot.here then character.location.map else shot.map or ""
+	local map = Maps.get(mapId)
+	if not map or not WorldService.IsBuilt(mapId) then
+		reply(player, "admin.maps.notBuilt", { map = mapId })
+		return false, "admin.maps.notBuilt"
+	end
 	clearMonsters(player)
 	holdHour(shot.hour)
-	MountService.Interrupt(player)
-	MountService.Dismount(player, "admin")
-
-	local at: CFrame
-	if shot.face then
-		local look = Vector3.new(map.offset.x + shot.face.x, 0, map.offset.z + shot.face.z)
-		at = (WorldService.SafeSpotFacing(shot.map, shot.stand.x, shot.stand.z, look))
-	else
-		at = (WorldService.SafeSpot(shot.map, shot.stand.x, shot.stand.z))
+	if not shot.here or shot.ride then
+		MountService.Interrupt(player)
+		MountService.Dismount(player, "admin")
 	end
-	services.TravelService.TeleportToMap(player, shot.map, at)
-	if player.Parent == nil then
-		return false, "admin.needCharacter"
+
+	-- the stand in map-local coordinates (`here`: where the character stands now)
+	local standX: number, standZ: number
+	local at: CFrame
+	if shot.here or not shot.stand then
+		at = model:GetPivot()
+		standX, standZ = at.Position.X - map.offset.x, at.Position.Z - map.offset.z
+	else
+		standX, standZ = shot.stand.x, shot.stand.z
+		if shot.face then
+			local look = Vector3.new(map.offset.x + shot.face.x, 0, map.offset.z + shot.face.z)
+			at = (WorldService.SafeSpotFacing(mapId, standX, standZ, look))
+		else
+			at = (WorldService.SafeSpot(mapId, standX, standZ))
+		end
+		services.TravelService.TeleportToMap(player, mapId, at)
+		if player.Parent == nil then
+			return false, "admin.needCharacter"
+		end
 	end
 
 	local ride = shot.ride
@@ -127,7 +141,7 @@ function Film.Prep(player: Player, shotId: string?): (boolean, string?)
 	local spawns: { FilmShots.Spawn } = shot.spawns or {}
 	for _, s in spawns do
 		if Monsters.get(s.monster) then
-			local spot: CFrame = (WorldService.SafeSpot(shot.map, shot.stand.x + s.dx, shot.stand.z + s.dz))
+			local spot: CFrame = (WorldService.SafeSpot(mapId, standX + s.dx, standZ + s.dz))
 			local facing = Vector3.new(at.Position.X, spot.Position.Y, at.Position.Z)
 			local level = math.clamp(s.level, 1, Config.MaxLevel)
 			local monster = MonsterService.SpawnAt(s.monster, "normal", level, CFrame.lookAt(spot.Position, facing))

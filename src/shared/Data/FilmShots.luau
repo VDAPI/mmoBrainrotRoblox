@@ -8,6 +8,10 @@
 -- Camera kinds: `pos` + `look` keys (a spline, Logic/FilmPath.sample), `follow` (beside the riding / walking
 -- character) or `orbit` (around the stand, angle 0 = behind the character).
 -- The paths come from the Studio takes of film 1 (2026-12-10 morning), measured on the built maps.
+-- Gameplay shots (owner 2026-12-10: "pokaż gameplay, walkę z bossem wspólną, umiejętności"): `here` shots play where
+-- the character stands (no teleport; spawns around it); `focus = "boss"` orbits the nearest boss instead of the
+-- character (its size scales the orbit), the other players fight; `skills_<class>` shots cast the class's showiest
+-- skills at spawned monsters (/film skills picks the shot of the character's class).
 
 local FilmPath = require("../Logic/FilmPath")
 
@@ -15,10 +19,14 @@ export type Point = { x: number, z: number }
 export type Cast = { at: number, skill: string }
 export type Spawn = { monster: string, level: number, dx: number, dz: number }
 
+export type Focus = "character" | "boss"
+
 export type Shot = {
 	id: string,
-	map: string,
-	stand: Point,
+	map: string?, -- nil only with `here`
+	stand: Point?, -- map-local; nil only with `here`
+	here: boolean?, -- plays where the character stands (spawn offsets from it)
+	focus: Focus?, -- what an orbit circles (default the character)
 	face: Point?,
 	hour: number?, -- held time of day (DayHold); nil keeps the clock
 	seconds: number,
@@ -34,7 +42,7 @@ export type Shot = {
 	walkSpeed: number?, -- the character's speed while going to `to` (on foot only; default its own)
 	attack: boolean?, -- the character attacks the nearest monster when the move starts
 	casts: { Cast }?,
-	spawns: { Spawn }?,
+	spawns: { Spawn }?, -- dx / dz from the stand (or from the character with `here`)
 }
 
 local FilmShots = {}
@@ -168,6 +176,123 @@ local list: { Shot } = {
 		pos = { v(-30, 16, 12), v(-18, 33, 56), v(-2, 65, 136) },
 		look = { v(-30, 11, -34), v(-32, 15, -54), v(-35, 17, -74) },
 	},
+	-- Co-op boss (the hook): the camera circles the nearest boss while the others fight; the filming character can stand
+	-- anywhere near (no teleport). Orbit numbers are for a 10-stud boss and grow with its height.
+	{
+		id = "boss_wide",
+		here = true,
+		focus = "boss",
+		seconds = 12,
+		ease = "linear",
+		orbit = { angle = { 150, 250 }, radius = { 34, 28 }, height = { 12, 8 }, lookUp = 5 },
+	},
+	{
+		id = "boss_low",
+		here = true,
+		focus = "boss",
+		seconds = 10,
+		ease = "linear",
+		fov = { 72, 64 },
+		orbit = { angle = { 215, 165 }, radius = { 16, 13 }, height = { 1.5, 2.5 }, lookUp = 8 },
+	},
+	{
+		id = "boss_top",
+		here = true,
+		focus = "boss",
+		seconds = 10,
+		ease = "linear",
+		orbit = { angle = { 110, 40 }, radius = { 22, 18 }, height = { 26, 20 }, lookUp = 2 },
+	},
+	-- One class's showiest skills at a group of monsters, the camera close and circling (needs the class's pool ranked:
+	-- /skillmax <pool>, and its weapon). Casts come every ~1.7 s (the global cooldown and the cast animations fit).
+	{
+		id = "skills_warrior",
+		map = "ashen",
+		stand = { x = 30, z = 60 },
+		face = { x = 30, z = 40 },
+		hour = 14,
+		seconds = 6.5,
+		ease = "linear",
+		orbit = { angle = { 55, 125 }, radius = { 13, 10.5 }, height = { 5.5, 4 }, lookUp = 2, lookAhead = 3 },
+		casts = {
+			{ at = 0.3, skill = "cleave" },
+			{ at = 2.0, skill = "bladeWhirl" },
+			{ at = 3.8, skill = "titansWrath" },
+		},
+		spawns = {
+			{ monster = "fireImp", level = 100, dx = -4, dz = -7 },
+			{ monster = "fireImp", level = 100, dx = 3, dz = -8 },
+			{ monster = "fireImp", level = 100, dx = 7, dz = -5 },
+			{ monster = "fireImp", level = 100, dx = -7, dz = -4 },
+			{ monster = "fireGolem", level = 100, dx = 0, dz = -12 },
+		},
+	},
+	{
+		id = "skills_mage",
+		map = "frostpeak",
+		stand = { x = 330, z = -430 },
+		face = { x = 330, z = -470 },
+		hour = 13,
+		seconds = 6.5,
+		ease = "linear",
+		orbit = { angle = { 35, 75 }, radius = { 15, 12 }, height = { 6, 4.5 }, lookUp = 2, lookAhead = 7 },
+		casts = {
+			{ at = 0.3, skill = "fireball" },
+			{ at = 2.0, skill = "meteor" },
+			{ at = 3.8, skill = "meteorStorm" },
+		},
+		spawns = {
+			{ monster = "iceWolf", level = 100, dx = -4, dz = -12 },
+			{ monster = "iceWolf", level = 100, dx = 4, dz = -13 },
+			{ monster = "iceWolf", level = 100, dx = 0, dz = -16 },
+			{ monster = "frozenKnight", level = 100, dx = -6, dz = -17 },
+			{ monster = "frozenKnight", level = 100, dx = 6, dz = -17 },
+		},
+	},
+	{
+		id = "skills_hunter",
+		map = "meadows",
+		stand = { x = -100, z = -220 },
+		face = { x = -100, z = -260 },
+		hour = 15.5,
+		seconds = 6.5,
+		ease = "linear",
+		orbit = { angle = { -40, -80 }, radius = { 14, 11 }, height = { 5, 3.5 }, lookUp = 2, lookAhead = 7 },
+		casts = {
+			{ at = 0.3, skill = "volley" },
+			{ at = 2.0, skill = "arrowRain" },
+			{ at = 3.8, skill = "stormArrow" },
+		},
+		spawns = {
+			{ monster = "goblinScout", level = 100, dx = -4, dz = -12 },
+			{ monster = "goblinScout", level = 100, dx = 3, dz = -13 },
+			{ monster = "goblinScout", level = 100, dx = 7, dz = -15 },
+			{ monster = "goblinScout", level = 100, dx = -7, dz = -16 },
+			{ monster = "goblinScout", level = 100, dx = 0, dz = -18 },
+		},
+	},
+	{
+		id = "skills_cleric",
+		map = "ashen",
+		stand = { x = 88, z = 3 },
+		face = { x = 88, z = -20 },
+		hour = 14,
+		seconds = 6.5,
+		ease = "linear",
+		orbit = { angle = { 125, 60 }, radius = { 13, 10.5 }, height = { 5.5, 4 }, lookUp = 2, lookAhead = 3 },
+		casts = {
+			{ at = 0.3, skill = "holyStrike" },
+			{ at = 2.0, skill = "judgement" },
+			{ at = 3.8, skill = "hammerOfHeaven" },
+		},
+		spawns = {
+			{ monster = "fireImp", level = 100, dx = -3, dz = -6 },
+			{ monster = "fireImp", level = 100, dx = 3, dz = -7 },
+			{ monster = "fireImp", level = 100, dx = 6, dz = -10 },
+			{ monster = "fireImp", level = 100, dx = -6, dz = -10 },
+			{ monster = "fireGolem", level = 100, dx = 0, dz = -12 },
+		},
+	},
 }
 
 -- Sets: shots played one after another (/film <set>).
@@ -184,7 +309,11 @@ FilmShots.sets = {
 		"city_pull",
 	},
 	rides = { "meadows_horse", "meadows_lion" },
+	boss = { "boss_wide", "boss_low", "boss_top" },
 } :: { [string]: { string } }
+
+-- Words that pick the shot of the character's class: /film skills -> skills_<class in lower case>.
+FilmShots.perClass = { skills = true } :: { [string]: boolean }
 
 FilmShots.list = list
 FilmShots.byId = {} :: { [string]: Shot }
@@ -196,8 +325,12 @@ function FilmShots.get(id: string): Shot?
 	return FilmShots.byId[id]
 end
 
--- The shot ids of a set or of one shot (nil: unknown).
-function FilmShots.resolve(id: string): { string }?
+-- The shot ids of a set or of one shot (nil: unknown). `classId` picks a per-class shot ("skills").
+function FilmShots.resolve(id: string, classId: string?): { string }?
+	if FilmShots.perClass[id] then
+		local shotId = if classId then `{id}_{string.lower(classId)}` else nil
+		return if shotId and FilmShots.byId[shotId] then { shotId } else nil
+	end
 	local set = FilmShots.sets[id]
 	if set then
 		return table.clone(set)
@@ -224,6 +357,9 @@ end
 function FilmShots.names(): ({ string }, { string })
 	local sets, shots = {}, {}
 	for id in FilmShots.sets do
+		table.insert(sets, id)
+	end
+	for id in FilmShots.perClass do
 		table.insert(sets, id)
 	end
 	for _, shot in list do

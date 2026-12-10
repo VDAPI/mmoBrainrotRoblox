@@ -73,6 +73,16 @@ T.describe("FilmPath", function()
 		T.expect(side.z).toBeNear(0, 1e-9)
 	end)
 
+	T.it("grows an orbit for a bigger focus and keeps its angles", function()
+		local o = { angle = { 10, 20 }, radius = { 10, 8 }, height = { 4 }, lookUp = 2 }
+		local big = FilmPath.scaleOrbit(o, 2.5)
+		T.expect(big.angle).toEqual({ 10, 20 })
+		T.expect(big.radius).toEqual({ 25, 20 })
+		T.expect(big.height).toEqual({ 10 })
+		T.expect(big.lookUp).toBe(5)
+		T.expect(big.lookAhead).toBeNil()
+	end)
+
 	T.it("splits a shot into pre-roll, move and after", function()
 		T.expect(FilmPath.phase(0.5, 1, 8)).toBe(-1)
 		T.expect(FilmPath.phase(5, 1, 8)).toBeNear(0.5, 1e-9)
@@ -83,7 +93,14 @@ end)
 T.describe("FilmShots", function()
 	T.it("has shots that point at real maps, monsters, mounts and skills", function()
 		for _, shot in FilmShots.list do
-			T.expect(Maps.get(shot.map) ~= nil).toBe(true)
+			if shot.here then
+				T.expect(shot.map == nil and shot.stand == nil and shot.pos == nil).toBe(true)
+			else
+				T.expect(shot.map ~= nil and Maps.get(shot.map :: string) ~= nil and shot.stand ~= nil).toBe(true)
+			end
+			if shot.focus == "boss" then
+				T.expect(shot.orbit ~= nil and shot.here == true).toBe(true)
+			end
 			T.expect(shot.seconds > 0).toBe(true)
 			local kinds = (if shot.pos then 1 else 0) + (if shot.follow then 1 else 0) + (if shot.orbit then 1 else 0)
 			T.expect(kinds).toBe(1)
@@ -116,6 +133,11 @@ T.describe("FilmShots", function()
 		end
 		T.expect(FilmShots.resolve("city_push")).toEqual({ "city_push" })
 		T.expect(FilmShots.resolve("nope")).toBeNil()
+		-- /film skills: the shot of the character's class
+		for _, class in { "Warrior", "Mage", "Hunter", "Cleric" } do
+			T.expect(FilmShots.resolve("skills", class)).toEqual({ `skills_{string.lower(class)}` })
+		end
+		T.expect(FilmShots.resolve("skills")).toBeNil()
 		local seconds = FilmShots.length({ "city_push" })
 		T.expect(seconds).toBeNear(FilmShots.PREROLL + 7.5 + FilmShots.HOLD, 1e-9)
 	end)
