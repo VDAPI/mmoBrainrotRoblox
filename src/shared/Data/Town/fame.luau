@@ -5,9 +5,9 @@
 -- like city.npcs (facing 180 looks into the market square). tests/town.spec checks open ground, distance and reach.
 
 export type Spot = { x: number, z: number, facing: number }
--- S128: `arena` = the arena Hall of Fame east of the Ristalle (board + one plinth per arena bracket, Data/Arena).
--- S130: `tourney` = the Champions of Vaelthorn (the Champion's Tournament) east of the arena Hall of Fame: board + one
--- statue plinth per arena bracket (the newest champion of the bracket).
+-- S128: `arena` = the arena Hall of Fame (board + one plinth per arena bracket, Data/Arena).
+-- S130: `tourney` = the Champions of Vaelthorn (the Champion's Tournament): board + one statue plinth per arena bracket
+-- (the newest champion of the bracket). Both on the Champions' Square north of the Ristalle (2026-12-10).
 export type Fame = {
 	board: Spot,
 	plinths: { Spot },
@@ -25,26 +25,27 @@ local fame: Fame = {
 		{ x = 80, z = -56, facing = 180 },
 		{ x = 86, z = -56, facing = 180 },
 	},
-	-- S128 (DESIGN-17 §6): the arena Hall of Fame on the open ground east of the Ristalle's north gate, the board facing
-	-- east (the street side), one plinth per arena bracket two by two beside the view of the board
+	-- S128 (DESIGN-17 §6) / S130 (§8), moved 2026-12-10 (owner: "squeezed between gardens, ugly"): both halls stand
+	-- side by side on the Champions' Square (city.squares placCzempionow) before the Ristalle's north gate, the boards
+	-- facing the arena (south). Each hall has its board on a stone dais and four statues in a shallow arc beside the view
+	-- of the board (the inner pair 10 studs in front, the outer pair 6, turned 8 / 15 degrees toward the board's axis);
+	-- the gap between the halls opens on the north gate (x 184..196).
 	arena = {
-		board = { x = 234, z = -80, facing = 270 },
+		board = { x = 164, z = -242, facing = 180 },
 		plinths = {
-			{ x = 243, z = -94, facing = 270 },
-			{ x = 243, z = -88, facing = 270 },
-			{ x = 243, z = -72, facing = 270 },
-			{ x = 243, z = -66, facing = 270 },
+			{ x = 147.5, z = -236, facing = 195 },
+			{ x = 153.5, z = -232, facing = 188 },
+			{ x = 174.5, z = -232, facing = 172 },
+			{ x = 180.5, z = -236, facing = 165 },
 		},
 	},
-	-- S130 (DESIGN-17 §8): the Champions of Vaelthorn behind the arena Hall of Fame (the same facing), the statues of
-	-- the newest champion of each bracket two by two beside the view of the board
 	tourney = {
-		board = { x = 248, z = -84, facing = 270 },
+		board = { x = 206, z = -242, facing = 180 },
 		plinths = {
-			{ x = 257, z = -98, facing = 270 },
-			{ x = 257, z = -92, facing = 270 },
-			{ x = 257, z = -76, facing = 270 },
-			{ x = 257, z = -70, facing = 270 },
+			{ x = 189.5, z = -236, facing = 195 },
+			{ x = 195.5, z = -232, facing = 188 },
+			{ x = 216.5, z = -232, facing = 172 },
+			{ x = 222.5, z = -236, facing = 165 },
 		},
 	},
 }

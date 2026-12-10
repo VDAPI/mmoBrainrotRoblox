@@ -525,9 +525,26 @@ T.describe("S128 arena Hall of Fame", function()
 						T.expect({ what, street.id, gap >= 3 }).toEqual({ what, street.id, true })
 					end
 				end
-				-- near the arena's way out (the players walk over from the Ristalle)
-				local d = math.sqrt((spec.board.x - a.exit[1]) ^ 2 + (spec.board.z - a.exit[2]) ^ 2)
+				-- 2026-12-10: on the Champions' Square before the Ristalle's north gate, every plinth and the board on the
+				-- paving, no garden (fences, orchard trees) within reach of the dais
+				local d = math.sqrt((spec.board.x - a.x) ^ 2 + (spec.board.z - (a.z - a.half - a.stands)) ^ 2)
 				T.expect(d < 60).toBe(true)
+				local square
+				for _, q in city.squares do
+					if q.id == "placCzempionow" then
+						square = q
+					end
+				end
+				T.expect(square ~= nil).toBe(true)
+				for _, item in points do
+					T.expect({ item.what, TownGeom.inPoly(square.poly, item.p.x, item.p.z) })
+						.toEqual({ item.what, true })
+					for _, g in city.gardens do
+						local inside = TownGeom.inPoly(g.poly, item.p.x, item.p.z)
+						local gap = TownGeom.edgeDist(g.poly, item.p.x, item.p.z)
+						T.expect({ item.what, g.id, not inside and gap >= 4 }).toEqual({ item.what, g.id, true })
+					end
+				end
 			end
 		)
 	end

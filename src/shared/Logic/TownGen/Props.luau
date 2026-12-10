@@ -537,6 +537,10 @@ type FameSpec = {
 	pose: (i: number) -> string, -- S156: heroStatue pose of plinth i
 	name: string,
 	tag: string,
+	-- 2026-12-10 (the Champions' Square): a stone dais under the board and the plinths, `dais` studs to each side of
+	-- the board's axis and `daisFront` studs in front of it, with two banner poles in the emblem colour behind the board
+	dais: number?,
+	daisFront: number?,
 }
 
 -- S156 (owner 2026-10-20: "the statues look weak"): a hero in white marble, half again a man's height, on the pedestal
@@ -695,6 +699,24 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 		bp:box(0.7, 0.9, 0.7, x, 6.6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
 		bp:light(x, 6.6, -1.6, "#FFB860", 14, 0.7, "lamp")
 	end
+	-- the dais and the banners (the Champions' Square): one stone floor for the whole hall, a gilt edge at the front
+	local dais = spec.dais
+	if dais then
+		local front = spec.daisFront or 13
+		local depth = front + 1.5
+		local zc = (1.5 - front) / 2
+		bp:box(2 * dais + 0.8, 0.18, depth + 0.8, 0, 0.09, zc, o(Palette.ashlar[3], "shell", { q = true, jitter = 0 }))
+		bp:box(2 * dais, 0.34, depth, 0, 0.17, zc, o(Palette.ashlar[2], "shell", { q = true, jitter = 0 }))
+		bp:box(2 * dais, 0.1, 0.3, 0, 0.36, -front + 0.15, o(GILT, "fine", { col = false, jitter = 0 }))
+		local banner = spec.emblem(1)
+		for _, x in { -9.6, 9.6 } do
+			bp:box(0.4, 11, 0.4, x, 5.5, 0.9, o(Palette.timber[1]))
+			bp:add("ball", 0.7, 0.7, 0.7, x, 11.2, 0.9, 0, 0, 0, o(GILT, "fine", { col = false }))
+			bp:box(2.8, 0.25, 0.25, x, 10.2, 0.6, o(Palette.timber[1], "detail", { col = false }))
+			bp:box(2.4, 5.2, 0.12, x, 7.4, 0.6, { c = banner, m = "Fabric", lod = "detail", col = false, tag = "flag" })
+			bp:box(2.4, 0.3, 0.14, x, 5.0, 0.6, o(GILT, "fine", { col = false, jitter = 0 }))
+		end
+	end
 	-- the plinths, placed in the board's frame
 	local a = math.rad(b.facing)
 	local cosA, sinA = math.cos(a), math.sin(a)
@@ -786,7 +808,7 @@ function Props.all(city: any, ground: Ground): { Build }
 			tag = "fame",
 		})
 	)
-	-- S128: the arena Hall of Fame by the Ristalle (World/Layouts/city tags it for ArenaService)
+	-- S128: the arena Hall of Fame on the Champions' Square by the Ristalle (World/Layouts/city tags it for ArenaService)
 	table.insert(
 		out,
 		fameHall(ground, {
@@ -797,6 +819,8 @@ function Props.all(city: any, ground: Ground): { Build }
 			emblem = arenaEmblem,
 			pose = arenaPose,
 			name = "ArenaFameHall",
+			dais = 19,
+			daisFront = 13,
 			tag = "arenaFame",
 		})
 	)
@@ -811,6 +835,8 @@ function Props.all(city: any, ground: Ground): { Build }
 			emblem = tourneyEmblem,
 			pose = tourneyPose,
 			name = "TourneyFameHall",
+			dais = 19,
+			daisFront = 13,
 			tag = "tourneyFame",
 		})
 	)

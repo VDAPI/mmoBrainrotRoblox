@@ -6540,3 +6540,7 @@
 - 2026-12-09 (właściciel: „drzwi są pootwierane”): skrzydło drzwi z paczki Quaternius jest jednostronne (widać je tylko
   od środka), więc drzwi domów kitu były czarną dziurą w pusty dom. `KitAssets.place` wstawia zamknięte skrzydło
   (`Data/Kit.doorLeaf`, pozycja `leaf` wariantu domu) tuż za licem ściany, przed skalą i rozciągnięciem.
+- 2026-12-10 (właściciel: Sala Sław Areny „w chujowym miejscu i brzydko wygląda”): Sala Sław Areny i Czempioni
+  Vaelthornu stoją obok siebie na nowym Placu Czempionów (`city.squares` placCzempionow, Limestone) przed północną bramą
+  Ristalle; ogrody g116 g117 g126 g127 g133 g134 usunięte. Każda sala na kamiennym podium (`FameSpec.dais`), posągi
+  w płytkim łuku obok tablicy, dwa sztandary za tablicą. Latarnie przeliczone (`tools/town_lamps.luau`).
