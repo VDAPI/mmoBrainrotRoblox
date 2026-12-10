@@ -38,6 +38,9 @@ local DISPLAY = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.Fon
 local BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
 local BODY_BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
 
+-- Owner 2026-12-10: the language saved on the account wins over the Roblox locale. The server puts it on the player
+-- as "VaelLang" once the profile loads (SettingsService); until then the Roblox locale.
+local LANG_ATTRIBUTE = "VaelLang"
 local lang = if string.lower(string.sub(LocalizationService.RobloxLocaleId, 1, 2)) == "pl" then "pl" else "en"
 local STAGES = {
 	pl = { "Łączenie ze światem…", "Wczytywanie świata…", "Wczytywanie postaci…", "Gotowe" },
@@ -47,7 +50,11 @@ local STALLED = {
 	pl = "Serwer wczytuje się dłużej…",
 	en = "The server is taking longer…",
 }
-local TIP_LABEL = if lang == "pl" then "Porada" else "Tip"
+local TAGLINE = {
+	pl = "Kraina czeka na Twój powrót",
+	en = "The realm awaits your return",
+}
+local TIP_LABEL = { pl = "Porada", en = "Tip" }
 -- the bar's share reached when a stage ends (stage 1, 2, 3)
 local STAGE_END = { 0.3, 0.7, 1 }
 
@@ -186,7 +193,7 @@ gem.TextColor3 = COLOR.gold
 gem.Parent = ornament
 
 local tagline = label("Tagline", BODY, COLOR.muted, 26)
-tagline.Text = if lang == "pl" then "Kraina czeka na Twój powrót" else "The realm awaits your return"
+tagline.Text = TAGLINE[lang]
 tagline.AnchorPoint = Vector2.new(0.5, 0)
 tagline.Position = UDim2.fromScale(0.5, 0.48)
 tagline.Size = UDim2.fromScale(0.7, 0.04)
@@ -289,6 +296,21 @@ local function setStage(n: number)
 	end
 end
 
+-- the saved language arrives (or changes): every text of the screen switches; the next tip comes in it
+local stalled = false
+local function applyLang()
+	local saved = player:GetAttribute(LANG_ATTRIBUTE)
+	if (saved ~= "pl" and saved ~= "en") or saved == lang then
+		return
+	end
+	lang = saved :: string
+	tagline.Text = TAGLINE[lang]
+	status.Text = if stalled then STALLED[lang] else STAGES[lang][math.min(stage, 4)]
+	tip.Text = ""
+end
+applyLang()
+player:GetAttributeChangedSignal(LANG_ATTRIBUTE):Connect(applyLang)
+
 -- The goal inside the current stage: its start plus a share that creeps up with time (never stands still), plus the
 -- asset queue's progress during stage 2.
 local stageStart = os.clock()
@@ -355,7 +377,7 @@ task.spawn(function()
 		if Locale.has(key, lang) then
 			TweenService:Create(tip, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
 			task.wait(0.3)
-			tip.Text = `{TIP_LABEL}: {Locale.T(key, nil, lang)}`
+			tip.Text = `{TIP_LABEL[lang]}: {Locale.T(key, nil, lang)}`
 			TweenService:Create(tip, TweenInfo.new(0.5), { TextTransparency = 0.05 }):Play()
 		end
 		task.wait(TIP_EVERY)
@@ -384,10 +406,12 @@ stageStart = os.clock()
 -- showed): the screen never gives up by itself, it says the server is slow and keeps waiting
 while not ready() do
 	if os.clock() - started > TIMEOUT then
+		stalled = true
 		status.Text = STALLED[lang]
 	end
 	task.wait(0.1)
 end
+stalled = false
 setStage(4)
 local hold = MIN_SHOWN - (os.clock() - started)
 task.wait(math.max(0.35, hold))

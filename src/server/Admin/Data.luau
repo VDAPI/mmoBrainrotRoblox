@@ -57,14 +57,19 @@ commands.wipe = function(player, args)
 	end
 	-- Replace contents in place: the profile keeps referencing the same table.
 	local fresh = AccountSchema.accountTemplate()
-	local keepLang = data.settings.lang
+	-- owner 2026-12-10: a wipe keeps the player's settings (language, keys, HUD layout, sound...), not only the language
+	local keepSettings = data.settings
 	for key in data :: any do
 		(data :: any)[key] = nil
 	end
 	for key, value in fresh :: any do
 		(data :: any)[key] = value
 	end
-	data.settings.lang = keepLang
+	if type(keepSettings) == "table" then
+		for key, value in keepSettings :: any do
+			(data.settings :: any)[key] = value
+		end
+	end
 	data.stats.createdAt = os.time()
 	PlayerStateService.Reset(player)
 	log:info("%s wiped their account", player.Name)

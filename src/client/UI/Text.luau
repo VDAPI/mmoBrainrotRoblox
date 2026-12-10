@@ -3,6 +3,7 @@
 -- re-renders when the language or any argument state changes.
 
 local LocalizationService = game:GetService("LocalizationService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -13,8 +14,21 @@ local Text = {}
 
 local moduleScope = Fusion.scoped(Fusion)
 local savedLang = State.Value({ "account", "settings", "lang" })
--- Language picked before the profile arrived (or when the saved one is empty).
-local fallbackLang = Locale.fromRobloxLocale(LocalizationService.RobloxLocaleId)
+-- Language before the profile arrived (or when the saved one is empty): the saved language the server put on the
+-- player as "VaelLang" (SettingsService, owner 2026-12-10), else the Roblox locale.
+local LANG_ATTRIBUTE = "VaelLang"
+local robloxLang = Locale.fromRobloxLocale(LocalizationService.RobloxLocaleId)
+local localPlayer = Players.LocalPlayer
+local function attributeLang(): string?
+	local lang = if localPlayer then localPlayer:GetAttribute(LANG_ATTRIBUTE) else nil
+	return if type(lang) == "string" and Locale.isSupported(lang) then lang else nil
+end
+local fallbackLang = moduleScope:Value(attributeLang() or robloxLang)
+if localPlayer then
+	localPlayer:GetAttributeChangedSignal(LANG_ATTRIBUTE):Connect(function()
+		fallbackLang:set(attributeLang() or robloxLang)
+	end)
+end
 -- Language chosen in this session: applies instantly, before the server echoes the saved setting.
 local preferredLang = moduleScope:Value(nil :: string?)
 
@@ -28,7 +42,7 @@ Text.Lang = moduleScope:Computed(function(use): string
 	if type(lang) == "string" and Locale.isSupported(lang) then
 		return lang
 	end
-	return fallbackLang
+	return use(fallbackLang)
 end)
 
 moduleScope:Observer(Text.Lang):onBind(function()

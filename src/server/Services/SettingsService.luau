@@ -1,6 +1,10 @@
 --!strict
 -- Account-wide player settings (options window, S14) and the per-character HUD guide flag.
+-- Owner 2026-12-10 ("zapisuje ustawienia między sesjami"): every change is written to the DataStore a few seconds
+-- later (not only at the 5-minute autosave or when the session ends, which a Studio Stop or a crash could miss), and
+-- the saved language goes out as the player's "VaelLang" attribute so the loading screen speaks it before the UI.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -18,17 +22,45 @@ local TrackerFold = require(Shared.Logic.TrackerFold)
 local SettingsService = {
 	Name = "SettingsService",
 	-- S132: CosmeticService for "Show my Roblox avatar" (nothing depends on this service, so no cycle)
-	Deps = { "PlayerStateService", "AdminService", "CosmeticService" },
+	Deps = { "PlayerStateService", "AdminService", "CosmeticService", "DataService" },
 }
 
 local PlayerStateService: any
 local AdminService: any
 local CosmeticService: any
+local DataService: any
 
 function SettingsService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	AdminService = registry.Get("AdminService")
 	CosmeticService = registry.Get("CosmeticService")
+	DataService = registry.Get("DataService")
+end
+
+-- The player attribute the loading screen (src/first/Loading) and UI/Text read before the state snapshot.
+SettingsService.LANG_ATTRIBUTE = "VaelLang"
+
+-- Owner 2026-12-10: a changed setting is saved SAVE_DELAY s later (a slider drag or several clicks make one save),
+-- and never more often than every SAVE_GAP s per player (DataStore budget).
+local SAVE_DELAY = 3
+local SAVE_GAP = 12
+local saveQueued: { [Player]: boolean } = {}
+local lastSave: { [Player]: number } = {}
+
+function SettingsService.SaveSoon(player: Player)
+	if saveQueued[player] then
+		return
+	end
+	saveQueued[player] = true
+	local delay = math.max(SAVE_DELAY, (lastSave[player] or -math.huge) + SAVE_GAP - os.clock())
+	task.delay(delay, function()
+		saveQueued[player] = nil
+		if player.Parent ~= Players then
+			return -- leaving: the session end saves
+		end
+		lastSave[player] = os.clock()
+		DataService.Save(player)
+	end)
 end
 
 local MAX_PINS = 12
@@ -189,6 +221,7 @@ function SettingsService.Start()
 		if not validate or not validate(value, player) or not PlayerStateService.HasState(player) then
 			return
 		end
+		SettingsService.SaveSoon(player)
 		if name == "robloxAvatar" then
 			CosmeticService.SetRobloxAvatar(player, value) -- S132: writes the setting and refreshes the appearance
 			return
@@ -218,6 +251,7 @@ function SettingsService.Start()
 		if not PlayerStateService.HasState(player) then
 			return false, "error.internal"
 		end
+		SettingsService.SaveSoon(player)
 		if action == "*" then
 			PlayerStateService.Set(player, { "account", "settings", "keys" }, {})
 			return true
@@ -236,6 +270,22 @@ function SettingsService.Start()
 			return
 		end
 		PlayerStateService.Set(player, { "account", "settings", "lang" }, lang)
+		player:SetAttribute(SettingsService.LANG_ATTRIBUTE, lang)
+		SettingsService.SaveSoon(player)
+	end)
+
+	-- the saved language for the loading screen and the UI before the snapshot ("" = never chosen: the Roblox locale)
+	DataService.ProfileLoaded:Connect(function(player: Player, data: any)
+		local settings = data and data.settings
+		local lang = if type(settings) == "table" then settings.lang else nil
+		if type(lang) == "string" and Locale.isSupported(lang) then
+			player:SetAttribute(SettingsService.LANG_ATTRIBUTE, lang)
+		end
+	end)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		saveQueued[player] = nil
+		lastSave[player] = nil
 	end)
 end
 
