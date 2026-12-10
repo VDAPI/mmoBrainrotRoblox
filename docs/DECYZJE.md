@@ -6555,3 +6555,8 @@
 - Wędkę trzeba wziąć do ręki („Użyj” w plecaku, `use.kind = "rod"`, drugi raz chowa). Broń i druga ręka znikają z rąk na ten czas (tylko wygląd, statystyki zostają). Atak (cel ataku na kliencie, trafienie, umiejętność), obrażenia, wierzchowiec i nowa postać chowają wędkę.
 - Zarzut: E przy tabliczce rzuca w wodę przed graczem (albo w stronę stawu, gdy stoi tyłem), klik/dotyk w wodę rzuca dokładnie tam (do 22 studs od gracza, do 20 od boi łowiska, serwer sprawdza, że to woda; inaczej środek stawu). Każdy klient rysuje zarzut, spławik na żyłce, branie i zwijanie z rybą w kolorze rzadkości (atrybuty postaci).
 - Minigra: strefa ×1,6, wskaźnik ×0,55 wolniej, zwężanie 0,9 i przyspieszenie 1,08 po trafieniu, 2 pudła wybaczone, 20 s na branie, branie 2,5–6 s po wylądowaniu spławika.
+## 2026-12-10 pierwsza godzina gry (właściciel: „3. Tak zróbmy”)
+- Po samouczku złota strzałka prowadzi dalej do poz. 15 (`Config.Onboarding.guideMaxLevel`, `Logic/StoryGuide`): cel śledzonego questu, potem dający następny quest fabuły, a gdy fabuła czeka na poziom: najbliższy NPC z „?” albo złotym „!” (z tej mapy, inaczej z miasta). Samouczek ma pierwszeństwo, ukrycie strzałki w trackerze ją wyłącza.
+- Tracker mówi „Fabuła od poz. X / Teraz: questy poboczne (złote !)” zamiast pustki, gdy następny quest fabuły czeka na poziom.
+- Po przyjęciu albo oddaniu questu okno NPC otwiera się samo, gdy NPC ma coś więcej (quest fabuły, oddanie, krok rozmowy; po oddaniu także oferty poboczne). Łańcuch Aldric → Mira bez ponownego E.
+- Prezenty za poziomy 2–4 i 6–10 (`Data/Tutorial.GIFTS`): mikstury, kamienie, błogosławieństwa linii klasy; bez EXP, złota, Fortuny i esencji, więc tempo 1–20 bez zmian. Stare postacie bez wyrównania wstecz.

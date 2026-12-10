@@ -23,6 +23,24 @@ Tutorial.REWARD = table.freeze({
 	}),
 } :: Reward)
 
+-- Owner 2026-12-10 (the first hour, "Dopracuj pierwszą godzinę gry"): a small gift on every level 2-10 but the reward
+-- level (5, REWARD above), so each level of the first hour brings something into the hands. Comfort only, like REWARD:
+-- potions, teleport stones and 30-minute blessings of the class's own line (`blessing` = its rarity; Logic/Tutorial
+-- .blessingLine), never EXP, gold, Fortune or essence, so the pace and the economy of 1-20 stay as they are. Characters
+-- made before it start counting from the level they had (Logic/Tutorial.gifts nil -> the level, no back pay).
+export type Gift = { level: number, items: { RewardItem }, blessing: number? }
+
+Tutorial.GIFTS = table.freeze({
+	table.freeze({ level = 2, items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }) }),
+	table.freeze({ level = 3, items = table.freeze({ table.freeze({ id = "blessing_guardian_1", n = 1 }) }) }),
+	table.freeze({ level = 4, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }) }),
+	table.freeze({ level = 6, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
+	table.freeze({ level = 7, items = table.freeze({}), blessing = 1 }),
+	table.freeze({ level = 8, items = table.freeze({ table.freeze({ id = "stone_map", n = 1 }) }) }),
+	table.freeze({ level = 9, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
+	table.freeze({ level = 10, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }), blessing = 2 }),
+} :: { Gift })
+
 -- S155b: the first valuable drop of a new character: the first monster it kills drops, next to the usual loot, a
 -- Heroic copy of the weapon it wields (the same weapon kind and element, so the skill pool stays) at its level. It
 -- opens the reveal window and serves the gearUp quest ("equip an item"). Once per character (state.drop).

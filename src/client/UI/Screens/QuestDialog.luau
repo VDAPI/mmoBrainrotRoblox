@@ -64,6 +64,9 @@ export type Props = {
 	Back: () -> (),
 	-- S27: "Track" after accepting a side quest.
 	OnAccepted: ((row: NpcQuests.Row) -> ())?,
+	-- Owner 2026-12-10 (the first hour): after a successful accept / hand-in (instead of Close; the controller goes
+	-- back to the NPC's window when the NPC has more for the player).
+	Done: ((row: NpcQuests.Row) -> ())?,
 }
 
 -- What the conversation shows for the selected quest.
@@ -384,7 +387,11 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 						props.OnAccepted(v.row)
 					end
 				end
-				props.Close()
+				if props.Done then
+					props.Done(v.row)
+				else
+					props.Close()
+				end
 			else
 				Sounds.play("error")
 				Toast.push(Text.now(err or "error.internal"), "error")

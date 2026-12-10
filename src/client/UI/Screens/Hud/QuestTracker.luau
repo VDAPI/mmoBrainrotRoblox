@@ -63,6 +63,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PanelHeader = require(script.Parent.PanelHeader)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
+local StoryGuide = require(ReplicatedStorage.Shared.Logic.StoryGuide)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
@@ -862,6 +863,21 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					openFirst = true,
 					body = function()
 						line(from, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+					end,
+				})
+			elseif nextQuest then
+				-- owner 2026-12-10 (the first hour): the story waits for a level; the tracker said nothing, now it says
+				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide)
+				local waitText = Text.get(use, "quest.tracker.storyWait", { level = StoryGuide.waitLevel(q, level) })
+				local tipText = Text.get(use, "quest.tracker.storyWaitTip")
+				table.insert(questEntries, {
+					key = `wait:{nextQuest.id}`,
+					text = waitText,
+					color = Theme.Iron.TextMuted,
+					tip = `{waitText}\n{tipText}`,
+					openFirst = true,
+					body = function()
+						line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
 					end,
 				})
 			end

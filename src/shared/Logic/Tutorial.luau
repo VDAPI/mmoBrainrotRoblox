@@ -43,6 +43,9 @@ export type State = {
 	reward: boolean,
 	drop: boolean, -- S155b: the first valuable drop was picked up (Data/Tutorial.FIRST_DROP; audit 2026-10-21: not on spawn)
 	pending: { [string]: boolean }?, -- later steps already done (counted when their turn comes)
+	-- owner 2026-12-10: the highest level whose gift (Data/Tutorial.GIFTS) is settled; nil = a save from before the
+	-- gifts (the server sets it to the character's level, no back pay)
+	gifts: number?,
 }
 export type FunnelKind = "tutorial" | "quest" | "level"
 export type FunnelEntry = { kind: FunnelKind, key: string }
@@ -124,7 +127,7 @@ end
 
 -- A new character's state (CharacterFactory).
 function Tutorial.newState(): State
-	return { step = 1, done = false, skipped = false, reward = false, drop = false }
+	return { step = 1, done = false, skipped = false, reward = false, drop = false, gifts = 1 }
 end
 
 -- A clean copy of a saved state (bad or missing fields: a finished tutorial with the reward taken, like the
@@ -141,6 +144,7 @@ function Tutorial.sanitize(raw: any): State
 		skipped = raw.skipped == true,
 		reward = raw.reward ~= false,
 		drop = if raw.drop == nil then raw.reward ~= false else raw.drop == true,
+		gifts = if type(raw.gifts) == "number" then math.max(0, math.floor(raw.gifts)) else nil,
 	}
 	if type(raw.pending) == "table" then
 		local pending: { [string]: boolean } = {}
@@ -158,8 +162,14 @@ function Tutorial.sanitize(raw: any): State
 end
 
 local function copy(state: State): State
-	local out: State =
-		{ step = state.step, done = state.done, skipped = state.skipped, reward = state.reward, drop = state.drop }
+	local out: State = {
+		step = state.step,
+		done = state.done,
+		skipped = state.skipped,
+		reward = state.reward,
+		drop = state.drop,
+		gifts = state.gifts,
+	}
 	if state.pending then
 		out.pending = table.clone(state.pending)
 	end
@@ -300,6 +310,47 @@ end
 -- reward is for reaching the level, not for clicking through.
 function Tutorial.rewardDue(state: State, level: number): boolean
 	return level >= TutorialData.REWARD_LEVEL and not state.reward
+end
+
+-- Owner 2026-12-10: the gifts of the levels a character of `level` reached and has not had yet (Data/Tutorial.GIFTS, in
+-- level order); none while `gifts` is unset (an older save: Tutorial.withGifts(state, level) first).
+function Tutorial.giftsDue(state: State, level: number): { TutorialData.Gift }
+	local out: { TutorialData.Gift } = {}
+	local settled = state.gifts
+	if settled == nil then
+		return out
+	end
+	for _, gift in TutorialData.GIFTS do
+		if gift.level > settled and gift.level <= level then
+			table.insert(out, gift)
+		end
+	end
+	return out
+end
+
+-- The state with every gift up to `level` settled.
+function Tutorial.withGifts(state: State, level: number): State
+	local out = copy(state)
+	out.gifts = math.max(out.gifts or 0, level)
+	return out
+end
+
+-- The blessing line of a gift's class blessing (Data/Blessings): the class's main stat (the Cleric's Faith is Int).
+local BLESSING_LINE: { [string]: string } = { Warrior = "warrior", Hunter = "hunter", Mage = "sage", Cleric = "sage" }
+function Tutorial.blessingLine(classId: string): string
+	return BLESSING_LINE[classId] or "guardian"
+end
+
+-- The stacks of one gift for a character of `classId` (items, then the class blessing).
+function Tutorial.giftItems(gift: TutorialData.Gift, classId: string): { TutorialData.RewardItem }
+	local out: { TutorialData.RewardItem } = {}
+	for _, item in gift.items do
+		table.insert(out, { id = item.id, n = item.n })
+	end
+	if gift.blessing then
+		table.insert(out, { id = `blessing_{Tutorial.blessingLine(classId)}_{gift.blessing}`, n = 1 })
+	end
+	return out
 end
 
 -- S155b: whether the first valuable drop is still due (Data/Tutorial.FIRST_DROP; skipping does not matter). Audit

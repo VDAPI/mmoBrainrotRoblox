@@ -20,7 +20,9 @@ local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
+local NpcPresence = require(script.Parent.Parent.UI.NpcPresence)
 local NpcQuests = require(script.Parent.Parent.UI.NpcQuests)
+local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local NpcMarkState = require(script.Parent.Parent.UI.NpcMarkState)
 local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPanel)
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
@@ -56,6 +58,8 @@ local NotificationController: any
 local SfxController: any
 local dialogNpc = scope:Value(nil :: string?)
 local dialogRow = scope:Value(nil :: NpcQuests.Row?)
+local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before giving up on it
+local continueAt: (registry: any, npcId: string, handedIn: boolean) -> ()
 
 -- Opens the conversation about one quest of an NPC (a row of UI/NpcQuests).
 function QuestController.OpenQuest(npcId: string, row: NpcQuests.Row)
@@ -157,6 +161,61 @@ local function refreshTarget()
 	)
 end
 
+-- Owner 2026-12-10 (the first hour): the story quests 1-10 follow each other at the same NPC (the captain, then
+-- Mira), and every accept and hand-in used to close the window, so the player pressed E again for the next one. Now,
+-- once the state of the accept / hand-in has arrived (and an arrival scene has played), the NPC's window opens again
+-- when the NPC still has something for the player: a quest to take or hand in, or a talk step (Logic/QuestTalk) — and
+-- the player still stands by it (NpcPresence, cleared on walking away).
+-- After an accept only the story, a hand-in or a talk step reopen it (an NPC's side offers would nag after every
+-- accept); after a hand-in any offer does (the next quest of an arc).
+local function hasMore(npcId: string, handedIn: boolean): boolean
+	local quests = State.Get({ "character", "quests" })
+	local level = tonumber(State.Get({ "character", "level" })) or 1
+	for _, row in NpcQuests.rows(quests, level, npcId) do
+		if row.mode == "turnIn" or (row.mode == "offer" and (handedIn or row.kind == "main")) then
+			return true
+		end
+	end
+	local class = State.Get({ "character", "class" })
+	return #QuestTalk.pending(quests, if type(class) == "string" then class else nil, npcId) > 0
+end
+
+continueAt = function(registry: any, npcId: string, handedIn: boolean)
+	local arrived = false
+	local connection = State.Changed:Connect(function(diffs: { any }?)
+		local list: { any } = diffs or {}
+		for _, diff in list do
+			local path = diff.path
+			if type(path) == "table" and path[1] == "character" and (path[2] == "quests" or path[2] == nil) then
+				arrived = true
+			end
+		end
+	end)
+	local deadline = os.clock() + CONTINUE_WAIT
+	while not arrived and os.clock() < deadline do
+		task.wait(0.05)
+	end
+	connection:Disconnect()
+	task.wait(0.3) -- a scene queued by the accept starts meanwhile (the arrival)
+	local cutscenes = registry.Get("CutsceneController")
+	local waited = 0
+	while cutscenes and cutscenes.IsPlaying() and waited < 120 do
+		waited += task.wait(0.25)
+	end
+	local npcs = registry.Get("NpcController")
+	if not npcs or Fusion.peek(NpcPresence.Current) ~= npcId or WindowManager.HasModal() then
+		return
+	end
+	for _, id in { "npc", "questnpc", "questboard", "quests" } do
+		if Fusion.peek(WindowManager.IsOpen(id)) then
+			return -- the player opened something else meanwhile
+		end
+	end
+	if hasMore(npcId, handedIn) then
+		npcs.Talk(npcId)
+	end
+end
+
 function QuestController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
 	SfxController = registry.Get("SfxController")
@@ -217,6 +276,13 @@ function QuestController.Init(registry)
 					-- A freshly taken side quest gets the arrow (one tracked quest at a time).
 					if row.kind == "side" then
 						QuestController.Track({ kind = "side", id = row.id })
+					end
+				end,
+				Done = function(row: NpcQuests.Row)
+					local npcId = Fusion.peek(dialogNpc)
+					WindowManager.Close("questnpc")
+					if npcId then
+						task.spawn(continueAt, registry, npcId, row.mode ~= "offer")
 					end
 				end,
 			})

@@ -231,6 +231,79 @@ function TutorialService.TryReward(player: Player): boolean
 	return true
 end
 
+-- Owner 2026-12-10 (the first hour): the gifts of levels 2-10 (Data/Tutorial.GIFTS) on every level up and on entering
+-- the world; an older save starts counting from its level (no back pay). Items to the backpack, else by mail; a toast
+-- per item names the level. Yields when the backpack is full (the mail).
+function TutorialService.TryGifts(player: Player): boolean
+	local char = character(player)
+	if not char or busy[player] or PlayerStateService.GetPhase(player) ~= "playing" then
+		return false
+	end
+	local before = Tutorial.sanitize(char.tutorial)
+	if before.gifts == nil then
+		write(player, Tutorial.withGifts(before, char.level))
+		return false
+	end
+	local due = Tutorial.giftsDue(before, char.level)
+	if #due == 0 then
+		return false
+	end
+	write(player, Tutorial.withGifts(before, char.level))
+	local items: { ItemInstance } = {}
+	local lines: { { level: number, id: string, n: number } } = {}
+	for _, gift in due do
+		for _, entry in Tutorial.giftItems(gift, char.class) do
+			local item = ItemRoll.makeStack(entry.id, entry.n, InventoryService.NewUid())
+			table.insert(items, Binding.apply(item, "reward"))
+			table.insert(lines, { level = gift.level, id = entry.id, n = entry.n })
+		end
+	end
+	local mailed = false
+	if InventoryService.CanFit(player, items) and not InventoryService.IsTradeLocked(player) then
+		for _, item in items do
+			local leftover = InventoryService.AddItem(player, item)
+			if leftover > 0 then
+				log:warn("%s: %d x %s did not fit after CanFit", player.Name, leftover, item.id)
+			end
+		end
+	else
+		busy[player] = true
+		local sent, err = MailService.Send(player.UserId, {
+			from = "system",
+			subjectKey = "mail.subject.levelGift",
+			items = items,
+			charId = char.id,
+			once = `levelgift_{char.id}_{due[#due].level}`,
+		})
+		busy[player] = nil
+		if not sent then
+			-- the gifts stay settled: a failed mail of comfort items is not worth a second gift later
+			log:warn("level gifts for %s not mailed: %s", player.Name, tostring(err))
+			return false
+		end
+		mailed = true
+		if player.Parent ~= nil then
+			MailService.Refresh(player)
+		end
+	end
+	if player.Parent ~= nil then
+		if mailed then
+			Net.Fire(player, "Toast", "tutorial.giftMailed", { level = due[#due].level }, "info")
+		else
+			for _, line in lines do
+				Net.Fire(
+					player,
+					"Toast",
+					"tutorial.gift",
+					{ level = line.level, n = line.n, item = `@item.{line.id}.name` },
+					"success"
+				)
+			end
+		end
+	end
+	return true
+end
+
 -- Admin (/tutorial) --------------------------------------------------------------------------------------------------
 
 function TutorialService.Info(player: Player): State?
@@ -259,6 +332,7 @@ function TutorialService.SetStep(player: Player, id: string): boolean
 		skipped = false,
 		reward = before.reward,
 		drop = before.drop,
+		gifts = before.gifts,
 	}
 	write(player, after)
 	return true
@@ -317,8 +391,13 @@ function TutorialService.Start()
 
 	LootService.FirstPicked:Connect(firstPicked)
 
+	-- the level reward first, then the gifts (one after the other: both write character.tutorial)
+	local function rewards(player: Player)
+		TutorialService.TryReward(player)
+		TutorialService.TryGifts(player)
+	end
 	LevelService.LeveledUp:Connect(function(player: Player)
-		task.spawn(TutorialService.TryReward, player)
+		task.spawn(rewards, player)
 	end)
 	CharacterService.CharacterEntered:Connect(function(player: Player)
 		local char = character(player)
@@ -326,7 +405,7 @@ function TutorialService.Start()
 		if char and (char.quests.main ~= nil or (tonumber(char.quests.mainDone) or 0) > 0) then
 			TutorialService.Event(player, "quest")
 		end
-		task.spawn(TutorialService.TryReward, player)
+		task.spawn(rewards, player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		busy[player] = nil

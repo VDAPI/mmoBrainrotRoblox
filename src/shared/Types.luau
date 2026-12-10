@@ -108,6 +108,9 @@ export type TutorialState = {
 	-- deliberately not in the AccountSchema template so reconcile does not fill it)
 	drop: boolean?,
 	pending: { [string]: boolean }?,
+	-- owner 2026-12-10: the highest level whose gift (Data/Tutorial.GIFTS) is settled; nil in older saves (the server
+	-- sets the level then), likewise not in the AccountSchema template
+	gifts: number?,
 }
 
 -- S129: the character's Blood Moon (Logic/BloodMoon): the occurrence id ("" = none), points, kills per victim key

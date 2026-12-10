@@ -138,7 +138,8 @@ return {
 		-- S155: the tutorial reward at level 5 (bound comfort items, no EXP, no gold); MOVE_STUDS / DONE_SECONDS are hint
 		-- timings, not balance
 		-- S155b: the first valuable drop (FIRST_DROP: the rarity of a one-time copy of the starting weapon)
-		{ path = "Data/Tutorial", pick = { "REWARD", "REWARD_LEVEL", "FIRST_DROP" } },
+		-- owner 2026-12-10 (the first hour): the gifts of levels 2-10 (GIFTS, comfort items like REWARD)
+		{ path = "Data/Tutorial", pick = { "REWARD", "REWARD_LEVEL", "FIRST_DROP", "GIFTS" } },
 	} :: { ModuleEntry },
 	-- S134d: AutoPotion and AutoGrind (premium services with limits, like FullElixir / Lure)
 	CONFIG_KEYS = {
@@ -7560,6 +7561,10 @@ return {
 			{
 				session = "S155",
 				why = "new module: the tutorial reward at level 5 for every character made from S155 on (skipped or not): the title First Steps, 3 Stones of Return and 10 Small Health Potions, all bound; no EXP and no gold, so the pace of levels 1-20 is unchanged (balance1_20 without new entries). The stones are worth about one trip each, the potions one start pack (the arrival quest gives 5, Items.startingPotions 10): comfort, not power",
+			},
+			{
+				session = "2026-12-10",
+				why = "owner 2026-12-10 (the first hour): GIFTS, a small gift on levels 2-4 and 6-10: 20 Small / Medium Health Potions, 4 Stones of Return, 1 Map Stone, a Guardian blessing and two blessings of the class's line (rarity 1 and 2, 30 min each); no EXP, gold, Fortune or essence, so the pace and the upgrade economy of 1-20 are unchanged (balance1_20 without new entries): comfort, not power",
 			},
 		},
 		["Stats:Formula.energyRegenBase"] = {

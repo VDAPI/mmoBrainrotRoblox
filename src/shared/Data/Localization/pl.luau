@@ -2923,6 +2923,8 @@ return {
 	["quest.tracker.from"] = "Od: {npc}",
 	["quest.tracker.turnIn"] = "Wykonane: oddaj u {npc}",
 	["quest.tracker.returnTo"] = "Wróć do: {npc}",
+	["quest.tracker.storyWait"] = "Fabuła od poz. {level}",
+	["quest.tracker.storyWaitTip"] = "Teraz: questy poboczne (złote !)",
 	["quest.tracker.contracts"] = "Zlecenia: {npc}",
 	["quest.journal.giver"] = "Od: {npc}",
 
@@ -11335,7 +11337,7 @@ return {
 	-- S155: the hands-on tutorial (Logic/Tutorial, TutorialController, Hud/TutorialHint)
 	["tutorial.title"] = "Pierwsze kroki",
 	["tutorial.caption"] = "{title} · {n}/{total}",
-	["tutorial.move.pc"] = "W A S D: ruch. Prawy przycisk myszy: kamera.",
+	["tutorial.move.pc"] = "W A S D albo klik na ziemi: ruch. Prawy przycisk myszy: kamera.",
 	["tutorial.move.touch"] = "Przesuń palcem po lewej części ekranu, żeby iść.",
 	["tutorial.quest.pc"] = "Idź za złotą strzałką do kapitana i porozmawiaj z nim ({interact}).",
 	["tutorial.quest.touch"] = "Idź za złotą strzałką do kapitana i dotknij go.",
@@ -11356,6 +11358,9 @@ return {
 	["tutorial.skipConfirm"] = "Na pewno?",
 	["tutorial.skipYes"] = "Pomiń",
 	["tutorial.reward"] = "Nagroda za pierwsze kroki: {items}",
+	["tutorial.gift"] = "Prezent za poz. {level}: {n}× {item}",
+	["tutorial.giftMailed"] = "Prezent za poz. {level} czeka na poczcie",
+	["mail.subject.levelGift"] = "Prezent za poziom",
 	["tutorial.rewardMailed"] = "Plecak pełny: nagroda za pierwsze kroki czeka na poczcie.",
 	["tutorial.skipVeteran"] = "Znam grę, pomiń",
 	["loot.firstDrop"] = "Coś błyszczy! Twój pierwszy cenny łup, podnieś go.",

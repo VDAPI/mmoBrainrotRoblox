@@ -16563,3 +16563,13 @@ Zgłoszenia właściciela z gry na żywo.
 - `Util/RodBuild` (wędka z części na prawej dłoni, `VaelthornTip`), `Logic/FishPose` (pozy hold/cast/wait/bite/reel), `Data/Fish` (łatwiejsze liczby, MISSES, CAST_*/REEL_SECONDS, CAST_RANGE, POND_RANGE).
 - `FishingService`: wędka w ręce (UseHandlers.rod, `Stow`, remote `StowRod`), zarzut z `aim`, atrybuty postaci RodOut/FishPhase/FishAt/FishCatch; `EquipmentService.SetStowed`.
 - Klient: `Controllers/FishingLookController` (spławik, żyłka Beam, kręgi na wodzie, ryba przy zwijaniu), `AnimationController` (pozy wędki jak ruch umiejętności), `GatherController` (Zarzuć [E], klik w wodę przez `ClickMoveController.Claim`, StowRod przy celu ataku), `FishingGame` (pudła), `ItemController` (Weź do ręki / Schowaj). Test `tests/fishpose.spec.luau`.
+## 2026-12-10: pierwsza godzina gry
+- `Logic/StoryGuide` (pick, waitLevel, NEAR), `Controllers/StoryGuideController` (źródło „story” prowadnicy co 0,5 s),
+  `GuidePointerController.Set` z priorytetem źródeł (tutorial > story), `Config.Onboarding.guideMaxLevel` 15.
+- `Hud/QuestTracker`: wpis `wait:<id>` „Fabuła od poz. X” (`quest.tracker.storyWait`, `.storyWaitTip`).
+- `QuestDialog` prop `Done`, `QuestController.continueAt` (czeka na stan i przerywnik, `NpcController.Talk` gdy NPC ma
+  więcej: `hasMore`).
+- `Data/Tutorial.GIFTS`, `Logic/Tutorial` (`gifts` w stanie, `giftsDue`, `withGifts`, `giftItems`, `blessingLine`),
+  `TutorialService.TryGifts` (po nagrodzie poziomu 5, plecak albo poczta `mail.subject.levelGift`), `Types.TutorialState.gifts`.
+- Teksty: `tutorial.move.pc` mówi o kliknięciu w ziemię, `tutorial.gift*`. Audyt współrzędnych questów Łąk po
+  przebudowie mapy: `lune run tools/audit_first_hour.luau` (0 problemów). Test `tests/storyguide.spec.luau`.

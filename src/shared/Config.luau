@@ -578,6 +578,11 @@ local Config = {
 		useRange = 10,
 		useMoveLimit = 3,
 	},
+	-- Owner 2026-12-10 (the first hour): the golden world guide keeps leading a new character after the tutorial, up to
+	-- this level (Logic/StoryGuide); not a balance number.
+	Onboarding = {
+		guideMaxLevel = 15,
+	},
 	-- Quest marks (S98, DESIGN-15 §3.1): an offer more than `greyGap` levels under the character shows a grey "!"
 	-- instead of a gold one.
 	Quest = {

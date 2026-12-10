@@ -7,8 +7,9 @@
 -- Everything is client-only and rebuilt from scratch every frame from the character of now (no attachments on the
 -- character), so respawns, teleports and map changes never leave it on an old model; a target on another map leads
 -- to the next portal of the route (Logic/MapRoute), an NPC follows its streamed model or falls back to Data/Npcs.
--- It hides once the target is reached (Logic/GuidePointer.REACH) and while nothing is set. Today the tutorial sets it
--- (TutorialController, Logic/Tutorial.guide); the quest tracker's small header arrow uses the same maths.
+-- It hides once the target is reached (Logic/GuidePointer.REACH) and while nothing is set. The tutorial sets it
+-- (TutorialController, Logic/Tutorial.guide), after it the story guide up to Config.Onboarding.guideMaxLevel
+-- (StoryGuideController, Logic/StoryGuide); the quest tracker's small header arrow uses the same maths.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -395,12 +396,22 @@ end
 
 -- Points the guide at `spec` for `source` (nil clears it when that source set it). Safe to call every tick: an
 -- equal spec keeps the cached resolution.
+-- Owner 2026-12-10 (the first hour): several sources, the highest wins while it has a spec: the tutorial's steps over
+-- the story guide (Controllers/StoryGuideController), which only fills the time after the tutorial.
+local PRIORITY: { [string]: number } = { tutorial = 2, story = 1 }
+local function rank(source: string?): number
+	return if source then PRIORITY[source] or 2 else 0
+end
+
 function GuidePointerController.Set(source: string, spec: Spec?)
 	if spec == nil then
 		if currentSource == source then
 			current, currentSource, lastGoal = nil, nil, nil
 		end
 		return
+	end
+	if current ~= nil and currentSource ~= source and rank(currentSource) > rank(source) then
+		return -- a higher source leads now
 	end
 	local old = current
 	local same = old ~= nil

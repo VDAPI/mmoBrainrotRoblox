@@ -53,6 +53,8 @@
 
 ## Niedokończone (kod)
 
+- **Pierwsza godzina (2026-12-10):** złota strzałka po samouczku, „Fabuła od poz. X”, okno NPC wraca po przyjęciu /
+  oddaniu, prezenty za poziomy 2–10: nieobejrzane w Studio Play (zwłaszcza powrót okna po przerywniku „Przybycie”).
 - **Poprawki UI 2026-12-09 (ucinanie, znaki, pasek HUD w dwóch rzędach, nagrody areny, podpowiedź przedmiotu):**
   nieobejrzane w Studio Play (zawijanie chipów nagród areny `UIListLayout.Wraps`, drugi rząd ikon obok minimapy,
   widok Alt podpowiedzi).

@@ -2925,6 +2925,8 @@ return {
 	["quest.tracker.from"] = "From: {npc}",
 	["quest.tracker.turnIn"] = "Done: turn in to {npc}",
 	["quest.tracker.returnTo"] = "Return to: {npc}",
+	["quest.tracker.storyWait"] = "Story from lv. {level}",
+	["quest.tracker.storyWaitTip"] = "Meanwhile: side quests (gold !)",
 	["quest.tracker.contracts"] = "Contracts: {npc}",
 	["quest.journal.giver"] = "From: {npc}",
 
@@ -11337,7 +11339,7 @@ return {
 	-- S155: the hands-on tutorial (Logic/Tutorial, TutorialController, Hud/TutorialHint)
 	["tutorial.title"] = "First steps",
 	["tutorial.caption"] = "{title} · {n}/{total}",
-	["tutorial.move.pc"] = "W A S D: walk. Right mouse button: camera.",
+	["tutorial.move.pc"] = "W A S D or click the ground: walk. Right mouse button: camera.",
 	["tutorial.move.touch"] = "Slide your finger on the left part of the screen to walk.",
 	["tutorial.quest.pc"] = "Follow the golden arrow to the captain and talk to him ({interact}).",
 	["tutorial.quest.touch"] = "Follow the golden arrow to the captain and tap him.",
@@ -11358,6 +11360,9 @@ return {
 	["tutorial.skipConfirm"] = "Are you sure?",
 	["tutorial.skipYes"] = "Skip",
 	["tutorial.reward"] = "First steps reward: {items}",
+	["tutorial.gift"] = "Level {level} gift: {n}× {item}",
+	["tutorial.giftMailed"] = "Your level {level} gift is in the mail",
+	["mail.subject.levelGift"] = "Level gift",
 	["tutorial.rewardMailed"] = "Backpack full: your first steps reward is in the mail.",
 	["tutorial.skipVeteran"] = "Skip, I know it",
 	["loot.firstDrop"] = "Something shines! Your first valuable find, pick it up.",
