@@ -235,6 +235,7 @@ return {
 	["hud.stack.elite"] = "Elite II",
 	["hud.stack.guide"] = "Guide",
 	["hud.stack.questTracker"] = "Objectives",
+	["hud.stack.timers"] = "Timers",
 	["toast.levelUp"] = "Level {level}! +{stat} stat points",
 
 	-- Zones and PvP (DESIGN §3.3)
@@ -5057,6 +5058,7 @@ return {
 	["quest.tracker.collect"] = "Done: collect at the board",
 	-- Opisy, grupa 3 (2026-10-21, właściciel: za dużo opisów): postać, umiejętności, zadania, menu, samouczek
 	["tracker.title"] = "Objectives",
+	["timers.title"] = "Timers",
 	["tracker.group.quests"] = "Quests",
 	["tracker.group.contracts"] = "Hunting contracts",
 	["tracker.group.daily"] = "Daily contracts",
@@ -5074,7 +5076,7 @@ return {
 	["menu.section.loot"] = "Loot and trade",
 	["menu.section.social"] = "Social",
 	["keys.hint.info"] = "Esc cancels. A key in use swaps places.",
-	["menu.hudLayout.info"] = "Drag Objectives and the event panels by ≡ and resize them by ↘. The button puts them back.",
+	["menu.hudLayout.info"] = "Drag Objectives, Timers and the event panels by ≡ and resize them by ↘. The button puts them back.",
 	["menu.achToasts.info"] = "Off: a chat line instead of the notice.",
 	["menu.lowHpWarn.info"] = "A red vignette and a heartbeat at low health.",
 	["menu.fightCard.info"] = "A card after Elite II and Invasion fights.",

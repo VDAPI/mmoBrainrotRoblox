@@ -25,6 +25,7 @@ local NpcMarkState = require(script.Parent.Parent.UI.NpcMarkState)
 local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPanel)
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
+local TimerPanel = require(script.Parent.Parent.UI.Screens.Hud.TimerPanel)
 local WorldBossPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldBossPanel)
 local WorldEventPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldEventPanel)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -260,7 +261,8 @@ function QuestController.Init(registry)
 		end,
 	}).Parent =
 		hud
-	-- UI plan phase 3: the Elite II timers are a group of the quest tracker (Hud/Elite2Timer)
+	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
+	TimerPanel(scope).Parent = hud
 	WorldBossPanel(scope, {
 		Guide = function(target)
 			Nav.Guide({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })

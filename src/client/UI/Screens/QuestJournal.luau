@@ -94,6 +94,19 @@ export type Props = {
 }
 
 -- S102: whether a page key has text in both languages (page variants of `recall`).
+-- Owner 2026-12-10: the quests of a category from the highest level to the lowest (a copy; ties by id).
+local function byLevelDesc<T>(list: { T }): { T }
+	local out = table.clone(list) :: { any }
+	table.sort(out, function(a: any, b: any): boolean
+		local la, lb = a.level or 0, b.level or 0
+		if la ~= lb then
+			return la > lb
+		end
+		return tostring(a.id) < tostring(b.id)
+	end)
+	return out :: any
+end
+
 local function hasText(key: string): boolean
 	return Locale.has(key, "pl") and Locale.has(key, "en")
 end
@@ -609,7 +622,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			local finishedArcs: { Instance } = {}
 			for _, arc in Quests.Side.ARCS do
 				local done, total = SideQuests.arcProgress(q, arc)
-				local arcQuests: { Quests.SideQuest } = Quests.Side.byArc[arc] or {}
+				-- owner 2026-12-10: a category's quests from the highest level to the lowest
+				local arcQuests: { Quests.SideQuest } = byLevelDesc(Quests.Side.byArc[arc] or {})
 				local shown: { Instance } = {}
 				for _, quest in arcQuests do
 					local entry = active[quest.id]
@@ -678,7 +692,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				done += if SideQuests.isDone(q, quest.id) then 1 else 0
 			end
 			add(heading(s, Text.get(use, "quest.arc.bosses"), `{done}/{#Quests.Boss.list}`, done == #Quests.Boss.list))
-			for _, quest in Quests.Boss.list do
+			for _, quest in byLevelDesc(Quests.Boss.list) do
 				local entry = active[quest.id]
 				if SideQuests.isDone(q, quest.id) then
 					add(
@@ -895,7 +909,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					)
 				)
 			end
-			-- the active contracts by map, then hunting ground (the world's order of maps; finished first)
+			-- the active contracts by map, then hunting ground (owner 2026-12-10: highest level first, the last map first;
+			-- finished first in a ground)
 			type Group = { area: string, map: string, list: { Contracts.Taken } }
 			local groups: { Group } = {}
 			local byArea: { [string]: Group } = {}
@@ -913,9 +928,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			table.sort(groups, function(a, b)
 				local ma, mb = MAP_ORDER[a.map] or 9, MAP_ORDER[b.map] or 9
 				if ma ~= mb then
-					return ma < mb
+					return ma > mb
 				end
-				return a.list[1].contract.level < b.list[1].contract.level
+				return a.list[1].contract.level > b.list[1].contract.level
 			end)
 			for _, g in groups do
 				table.sort(g.list, function(a, b)
@@ -923,7 +938,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					if da ~= db then
 						return da
 					end
-					return a.contract.level < b.contract.level
+					return a.contract.level > b.contract.level
 				end)
 				local area = Areas.areaById(g.area)
 				add(heading(
@@ -995,6 +1010,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			end
 			-- to take (folded): every contract up to the level not taken yet
 			local eligible = Contracts.eligible(state, lvl)
+			table.sort(eligible, function(a, b)
+				return a.level > b.level
+			end)
 			if #eligible > 0 then
 				local open = use(availableOpen)
 				add(Button(s, {

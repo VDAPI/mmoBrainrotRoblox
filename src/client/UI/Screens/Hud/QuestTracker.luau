@@ -26,6 +26,9 @@
 -- line folds), the groups keep their own fold (Logic/TrackerFold, defaults unchanged), an objective is one line of at
 -- most 32 characters (QuestRows.short, the whole one in its tooltip), and the column folds the tracker to its header
 -- line or puts it behind the '+N' chip while it has no room (UI/HudSlots.forced, Hud/StackChip).
+-- Owner 2026-12-10 ("a separate window for the quests and for the timers"): the daily and weekly sets and the Elite II
+-- timers left the tracker for Hud/TimerPanel; the tracker lists the quests, the hunting contracts and the tracked
+-- achievements only, each group from the highest level to the lowest (the tracked one first).
 -- Package A review (owner 2026-11-10): an objective's count stays whole ("0/12" read "0/1…"): only the name before it
 -- is cut (QuestRows.oneLine), the count stands in a label of its own after it, so a narrow tracker cuts the name in
 -- pixels too, never the count, and the area after the count is in the tooltip with the whole line.
@@ -39,14 +42,10 @@ local Workspace = game:GetService("Workspace")
 local AchData = require(ReplicatedStorage.Shared.Data.Achievements)
 local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
 local Achievements = require(ReplicatedStorage.Shared.Logic.Achievements)
-local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
-local Elite2Timer = require(script.Parent.Elite2Timer)
-local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
-local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -73,7 +72,6 @@ local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
 
@@ -138,8 +136,6 @@ export type Props = {
 
 -- S151b: the layout order of the achievement section (after every quest line).
 local ACH_ORDER = 100000
-local E2_ORDER = 200000 -- UI plan phase 3: the Elite II timers under the achievements
-local E2_ROW = 24
 local ACH_ROW = 40 -- PC; a phone row is Theme.Size.RowHeight (a tap target)
 
 -- S151b: one tracked achievement: the name and "value / goal" over a thin bar; the numbers follow only its counter.
@@ -272,23 +268,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	local seen: QuestRows.Seen = {}
 	local pulseUntil: { [string]: number } = {}
 	local arrow = scope:Value(nil :: number?)
-	-- S159: the minute of the clock (the daily set's countdown)
-	local minute = scope:Value(math.floor(Clock.now() / 60))
-	local minuteAcc = 0
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function(dt)
-			minuteAcc += dt
-			if minuteAcc >= 5 then
-				minuteAcc = 0
-				local m = math.floor(Clock.now() / 60)
-				if m ~= Fusion.peek(minute) then
-					minute:set(m)
-				end
-			end
-		end)
-	)
-
 	table.insert(
 		scope,
 		RunService.RenderStepped:Connect(function()
@@ -704,16 +683,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local focus = use(QuestTrack.Focus)
 
 		-- S99: the hunting contracts. S134k: up to Config.Quest.trackerContracts active contracts in the tracker's order
-		-- (the tracked one, the finished ones, the nearest on this map; QuestText.contractOrder), "+N" under them; none
-		-- active: how many to take. Owner 2026-10-21: one line each, the monster kind and the kills.
+		-- (the tracked one, then the highest level first; QuestText.contractOrder), "+N" under them; none active: how
+		-- many to take. Owner 2026-10-21: one line each, the monster kind and the kills.
 		local contractState = Contracts.stateOf(q)
 		local function contractBlock()
 			local map = use(State.Value({ "character", "location", "map" }))
-			-- the nearest-ground order follows the player: re-sorted on entering another monster area
-			use(AreaState.Current)
-			local x, z = QuestText.mapPosition()
 			local focusId = if focus and focus.kind == "contract" then focus.id else nil
-			local taken = QuestText.contractOrder(contractState, focusId, map, x, z)
+			local taken = QuestText.contractOrder(contractState, focusId, map)
 			if #taken > 0 then
 				local finished = 0
 				for _, t in taken do
@@ -807,8 +783,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 			local la = (Quests.npcQuest(a) :: any).level or 0
 			local lb = (Quests.npcQuest(b) :: any).level or 0
+			-- owner 2026-12-10: the highest level first
 			if la ~= lb then
-				return la < lb
+				return la > lb
 			end
 			return a < b
 		end)
@@ -908,89 +885,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			contractBlock()
 		end
 
-		-- S159: the daily set (progress, countdown, open contracts) and the weekly set's progress; owner 2026-10-21: the
-		-- open contracts of a set one line each (the label without its count, the count on the right), the weekly ones
-		-- folded at first.
-		local function setEntries(prefix: string, setList: any, progress: Dailies.SetProgress)
-			if progress.complete >= progress.total then
-				line(
-					Text.get(use, "quest.tracker.collect"),
-					Theme.Brass.Bright,
-					Theme.TextSize.Small,
-					Theme.Fonts.BodyMedium,
-					INDENT
-				)
-				return
-			end
-			for i, setEntry in setList or {} do
-				if not setEntry.claimed then
-					local need = setEntry.objective.n
-					local have = math.min(setEntry.progress, need)
-					local done = have >= need
-					local full = QuestText.objective(use, setEntry.objective, setEntry.progress)
-					local label = QuestRows.withoutCount(full, have, need)
-					entry({
-						key = `{prefix}:{i}`,
-						text = `{if done then QuestRows.DONE_MARK else QuestRows.OPEN_MARK} {label}`,
-						progress = if done then QuestRows.DONE_MARK elseif need > 1 then `{have}/{need}` else "",
-						color = if done then Theme.Iron.Success else Theme.Iron.Text,
-						tip = full,
-					})
-				end
-			end
-		end
-		local daily = q.daily
-		local dailyList = if type(daily) == "table" then daily.list else nil
-		local p = Dailies.progress(dailyList)
-		if p.claimed < p.total then
-			local t = use(minute) * 60
-			local left = (Time.dayNumber(t) + 1) * 86400 - t
-			local hh = math.floor(left / 3600)
-			local mm = math.floor((left % 3600) / 60)
-			local summary = `{p.complete}/{p.total} · {string.format("%d:%02d", hh, mm)}`
-			if group("daily", Text.get(use, "tracker.group.daily"), summary) then
-				setEntries("daily", dailyList, p)
-			end
-		end
-		local weekly = q.weekly
-		local weeklyList = if type(weekly) == "table" then weekly.list else nil
-		local wp = Dailies.progress(weeklyList)
-		if wp.claimed < wp.total then
-			if group("weekly", Text.get(use, "tracker.group.weekly"), `{wp.complete}/{wp.total}`) then
-				setEntries("weekly", weeklyList, wp)
-			end
-		end
+		-- owner 2026-12-10: the daily and weekly sets moved to the timers panel (Hud/TimerPanel)
 		return list
-	end)
-
-	-- UI plan phase 3 (plan §3 row 17): the Elite II timers are a group of the tracker (Hud/Elite2Timer), under the
-	-- achievements and only while a timer runs; they had a panel of their own over the corner's buttons.
-	local e2 = Elite2Timer.state(scope)
-	local e2Lines = scope:Computed(function(use, s: Scope): { Instance }
-		local out: { Instance } = {}
-		local list = use(e2.list)
-		if use(collapsed) or #list == 0 or not HudReveal.trackerGroup("e2", HudReveal.stage(use(tutorial))) then
-			return out
-		end
-		local touch = use(Device.Touch)
-		table.insert(
-			out,
-			s:New("Frame")({
-				Name = "Elite2Gap",
-				LayoutOrder = E2_ORDER - 1,
-				Size = UDim2.new(1, 0, 0, 4),
-				BackgroundTransparency = 1,
-			})
-		)
-		if
-			not groupHeader(s, out, E2_ORDER, "e2", Text.get(use, "e2timer.header"), tostring(#list), touch, use(fold))
-		then
-			return out
-		end
-		for i, timer in list do
-			table.insert(out, Elite2Timer.row(s, timer, e2.now, E2_ORDER + i, E2_ROW))
-		end
-		return out
 	end)
 
 	-- S151b: the tracked achievements under the quests (the list from AchievementView.trackedRows: no unknown, done or
@@ -1330,7 +1226,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					}),
 					lines :: any,
 					achLines :: any,
-					e2Lines :: any,
 				},
 			}),
 			scope:New("TextButton")({

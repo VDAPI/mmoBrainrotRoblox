@@ -235,6 +235,7 @@ return {
 	["hud.stack.elite"] = "Elity II",
 	["hud.stack.guide"] = "Prowadzenie",
 	["hud.stack.questTracker"] = "Cele",
+	["hud.stack.timers"] = "Minutniki",
 	["toast.levelUp"] = "Poziom {level}! +{stat} pkt statystyk",
 
 	-- Zones and PvP (DESIGN §3.3)
@@ -5055,6 +5056,7 @@ return {
 	["quest.tracker.collect"] = "Gotowe: odbierz na tablicy",
 	-- Opisy, grupa 3 (2026-10-21, właściciel: za dużo opisów): postać, umiejętności, zadania, menu, samouczek
 	["tracker.title"] = "Cele",
+	["timers.title"] = "Minutniki", -- owner 2026-12-10: Hud/TimerPanel
 	["tracker.group.quests"] = "Questy",
 	["tracker.group.contracts"] = "Zlecenia łowieckie",
 	["tracker.group.daily"] = "Zlecenia dnia",
@@ -5072,7 +5074,7 @@ return {
 	["menu.section.loot"] = "Łup i handel",
 	["menu.section.social"] = "Społeczność",
 	["keys.hint.info"] = "Esc anuluje. Zajęty klawisz zamieni się miejscami.",
-	["menu.hudLayout.info"] = "Cele i panele wydarzeń przesuniesz za ≡, a ich rozmiar zmienisz za ↘. Przycisk przywraca ich miejsca.",
+	["menu.hudLayout.info"] = "Cele, minutniki i panele wydarzeń przesuniesz za ≡, a ich rozmiar zmienisz za ↘. Przycisk przywraca ich miejsca.",
 	["menu.achToasts.info"] = "Wyłączone: zamiast okienka wpis w czacie.",
 	["menu.lowHpWarn.info"] = "Czerwona winieta i bicie serca przy niskim zdrowiu.",
 	["menu.fightCard.info"] = "Karta po walce z Elitą II i Inwazją.",

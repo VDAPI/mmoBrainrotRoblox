@@ -11,4 +11,5 @@ return table.freeze({
 	hudBloodMoon = { pc = true, phone = false }, -- Hud/BloodMoonPanel
 	hudTourney = { pc = true, phone = false }, -- Hud/TourneyPanel
 	hudArena = { pc = true, phone = false }, -- Hud/ArenaPanel's queue pill and Hud/ArenaTeams
+	hudTimers = { pc = true, phone = false }, -- Hud/TimerPanel (owner 2026-12-10)
 } :: { [string]: boolean | { pc: boolean, phone: boolean } })

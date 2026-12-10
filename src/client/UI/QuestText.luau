@@ -548,42 +548,26 @@ function QuestText.contractObjective(
 	return text
 end
 
--- S134k: the active contracts in the tracker's order: the tracked one (`focusId`), then the finished ones, then the
--- ones on the current map by the distance from (x, z) to their hunting ground, then the rest by level.
+-- S134k: the active contracts in the tracker's order: the tracked one (`focusId`) first. Owner 2026-12-10 ("sort the
+-- quests of a category from the highest level to the lowest"): then by level, highest first (before: the finished
+-- ones, then the nearest on this map). The map and position stay in the signature for the callers.
 function QuestText.contractOrder(
 	state: Contracts.State,
 	focusId: string?,
-	currentMap: string?,
-	x: number?,
-	z: number?
+	_currentMap: string?,
+	_x: number?,
+	_z: number?
 ): { Contracts.Taken }
 	local list = Contracts.activeList(state)
-	local function rank(taken: Contracts.Taken): (number, number)
-		if taken.contract.id == focusId then
-			return 0, 0
-		end
-		if Contracts.isTakenComplete(taken) then
-			return 1, taken.contract.level
-		end
-		if taken.contract.map == currentMap and x and z then
-			local area = Areas.areaById(taken.contract.area)
-			if area then
-				local cx, cz = AreaAdvice.centre(area)
-				return 2, math.sqrt((cx - x) ^ 2 + (cz - z) ^ 2)
-			end
-		end
-		return 3, taken.contract.level
-	end
 	table.sort(list, function(a, b)
-		local ra, ka = rank(a)
-		local rb, kb = rank(b)
-		if ra ~= rb then
-			return ra < rb
+		local fa, fb = a.contract.id == focusId, b.contract.id == focusId
+		if fa ~= fb then
+			return fa
 		end
-		if ka ~= kb then
-			return ka < kb
+		if a.contract.level ~= b.contract.level then
+			return a.contract.level > b.contract.level
 		end
-		return a.contract.level < b.contract.level
+		return a.contract.id < b.contract.id
 	end)
 	return list
 end
