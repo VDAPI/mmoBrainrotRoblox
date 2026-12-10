@@ -250,7 +250,22 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 				"inventory.action.use",
 				scope:Computed(function(use): boolean
 					local def = use(selectedDef)
-					return def ~= nil and def.slot == nil and def.use ~= nil and def.use.kind ~= "none"
+					return def ~= nil
+						and def.slot == nil
+						and def.use ~= nil
+						and def.use.kind ~= "none"
+						and def.use.kind ~= "rod"
+				end),
+				actions.Use,
+				"primary"
+			),
+			-- owner 2026-12-10 ("nie mogę założyć wędki"): the rod says what it does
+			actionButton(
+				2,
+				"inventory.action.holdRod",
+				scope:Computed(function(use): boolean
+					local def = use(selectedDef)
+					return def ~= nil and def.use ~= nil and def.use.kind == "rod"
 				end),
 				actions.Use,
 				"primary"

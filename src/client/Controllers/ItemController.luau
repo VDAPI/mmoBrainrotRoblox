@@ -113,6 +113,11 @@ function ItemController.Equip(index: number, slot: string?)
 		return
 	end
 	local def = Items.get(item.id)
+	-- owner 2026-12-10: the fishing rod has no slot; dropping it on the equipment takes it into the hand
+	if def and def.use and def.use.kind == "rod" then
+		ItemController.Use(index)
+		return
+	end
 	local equipment = State.Get({ "character", "equipment" })
 	if slot == nil and def and type(equipment) == "table" then
 		slot = ItemCompare.targetSlot(def, equipment, ItemScore.contextFor(State.Get({ "character" })))

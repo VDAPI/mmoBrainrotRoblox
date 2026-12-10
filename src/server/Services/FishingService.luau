@@ -166,6 +166,8 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	return true, nil, { fish = session.fish.id, rarity = session.fish.rarity, chest = chest, gold = gold }
 end
 
+local hold: (player: Player) -> (boolean, string?)
+
 -- Where the bobber lands: `aim` when it is water near the player and the spot, else the spot's pond.
 local function castSpot(node: any, root: BasePart, aim: any): Vector3
 	local pond = node.model and node.model:GetAttribute("Pond")
@@ -211,7 +213,11 @@ local function startFishing(player: Player, uid: string, aim: any): (boolean, st
 		return false, "gather.needTool.fishing_rod"
 	end
 	if not rods[player] then
-		return false, "fish.needRodHeld" -- owner 2026-12-10: the rod must be in the hand
+		-- owner 2026-12-10 ("nie mogę założyć wędki"): E at a spot takes the rod from the backpack into the hand itself
+		local held, holdErr = hold(player)
+		if not held then
+			return false, holdErr
+		end
 	end
 	local spot = Fish.get(node.kind.spot)
 	local root = rootOf(player)
@@ -320,7 +326,7 @@ function FishingService.Stow(player: Player)
 end
 
 -- Takes the rod into the hand (it must be in the backpack): off the mount, the weapon away.
-local function hold(player: Player): (boolean, string?)
+function hold(player: Player): (boolean, string?)
 	local model = player.Character
 	if not model or not PlayerStateService.GetCharacter(player) or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
@@ -336,6 +342,7 @@ local function hold(player: Player): (boolean, string?)
 		return false, "error.wrongPhase"
 	end
 	model:SetAttribute("RodOut", true)
+	Net.Fire(player, "Toast", "fish.rodInHand", nil, "info")
 	rods[player] = {
 		model = model,
 		part = part,

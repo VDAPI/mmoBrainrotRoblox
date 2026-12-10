@@ -1614,6 +1614,7 @@ return {
 	["fish.chest"] = "Zatopiona skrzynia! +{gold} złota i esencje.",
 	["fish.escaped"] = "Ryba uciekła.",
 	["fish.cancelled"] = "Łowienie przerwane.",
+	["fish.rodInHand"] = "Wędka w ręce. Podejdź do łowiska i wciśnij E.",
 	["fish.needRodHeld"] = "Najpierw weź wędkę do ręki: Użyj jej w plecaku.",
 	["fish.tooFar"] = "Za daleko, podejdź bliżej wody.",
 	["fish.noSpot"] = "Tu nic nie bierze. Szukaj tabliczki łowiska.",

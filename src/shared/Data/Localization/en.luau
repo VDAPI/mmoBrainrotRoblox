@@ -1614,6 +1614,7 @@ return {
 	["fish.chest"] = "A sunken chest! +{gold} gold and essences.",
 	["fish.escaped"] = "The fish got away.",
 	["fish.cancelled"] = "Fishing interrupted.",
+	["fish.rodInHand"] = "Rod in hand. Go to a fishing spot and press E.",
 	["fish.needRodHeld"] = "Take the rod in hand first: Use it in your backpack.",
 	["fish.tooFar"] = "Too far, get closer to the water.",
 	["fish.noSpot"] = "Nothing bites here. Look for a fishing spot sign.",

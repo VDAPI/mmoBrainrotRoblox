@@ -185,11 +185,8 @@ local function aimAhead(model: Model): Vector3?
 	return nil
 end
 
+-- owner 2026-12-10: without the rod in the hand the server takes it from the backpack first
 local function startFishing(uid: string, aim: Vector3?)
-	if not rodOut() then
-		toastError("fish.needRodHeld")
-		return
-	end
 	task.spawn(function()
 		local ok, err, sessionId = Net.Invoke("StartFishing", uid, aim)
 		if ok then
@@ -269,7 +266,7 @@ local function decorate(model: Instance)
 	prompt.MaxActivationDistance = GatherNodes.RANGE + (if kind.category == "fishing" then 12 else 0)
 	local function refresh()
 		local action = `gather.action.{kind.category}`
-		if kind.category == "fishing" and rodOut() then
+		if kind.category == "fishing" then
 			action = "gather.action.cast"
 		end
 		prompt.ActionText = Text.now(action)
