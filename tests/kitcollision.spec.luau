@@ -84,6 +84,30 @@ describe("KitCollision", function()
 	end)
 end)
 
+describe("House doors", function()
+	it("gives every whole-house model a closed door leaf in its doorway", function()
+		for key, entry in Kit.slots do
+			if string.sub(key, 1, 6) == "house:" then
+				for biome, list in entry do
+					if type(list) == "table" then
+						for _, variant in list do
+							local leaf = variant.leaf
+							expect(`{key} {biome} {variant.model} {leaf ~= nil}`).toBe(
+								`{key} {biome} {variant.model} true`
+							)
+							if leaf then
+								-- the door's module is on the front (-Z) within the front's modules
+								expect(leaf[2] < 0 and math.abs(leaf[1]) <= 2).toBe(true)
+							end
+						end
+					end
+				end
+			end
+		end
+		expect(Kit.doorLeaf.depth > 0 and Kit.doorLeaf.h > 2).toBe(true)
+	end)
+end)
+
 describe("Horizon rocks", function()
 	it("are crags of wedges, never flat boxes", function()
 		for mapId, def in Horizons.byMap do

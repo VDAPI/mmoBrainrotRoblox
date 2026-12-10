@@ -41,6 +41,7 @@ export type Placement = {
 	axis: Vector3?,
 	extent: number, -- W29: the template's larger side (height or width) before scaling
 	skirt: number?, -- 2026-10-31: depth of the stone skirt under the foot (a house on a slope)
+	leaf: { number }?, -- 2026-12-09: a house's closed door leaf (Data/Kit `leaf`, the template's frame)
 }
 -- (slot, frame of the Build) -> where the slot's model stands, or nil (keep the pieces)
 export type Resolver = (slot: Slot, base: CFrame) -> Placement?
@@ -212,6 +213,7 @@ function KitAssets.resolver(mapId: string): Resolver?
 			axis = if stretch then (base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)).XVector else nil,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
+			leaf = choice.variant.leaf,
 		}
 	end
 end
@@ -330,6 +332,25 @@ end
 -- A placed copy of a placement's model.
 function KitAssets.place(placement: Placement, parent: Instance): Model
 	local model = placement.template:Clone()
+	local leaf = placement.leaf
+	if leaf then
+		-- added before the scale and the stretch, so it follows the house's front like its own parts
+		local look = Kit.doorLeaf
+		local door = Instance.new("Part")
+		door.Name = "DoorLeaf"
+		door.Anchored = true
+		door.CanCollide = false
+		door.CanQuery = false
+		door.CanTouch = false
+		door.Locked = true
+		door.TopSurface = Enum.SurfaceType.Smooth
+		door.BottomSurface = Enum.SurfaceType.Smooth
+		door.Color = Color3.fromHex(look.color)
+		door.Material = (Enum.Material :: any)[look.material]
+		door.Size = Vector3.new(look.w, look.h, look.thick)
+		door.CFrame = model:GetPivot() * CFrame.new(leaf[1], look.h / 2 + 0.02, leaf[2] + look.depth)
+		door.Parent = model
+	end
 	if math.abs(placement.scale - 1) > 1e-3 then
 		model:ScaleTo(placement.scale)
 	end

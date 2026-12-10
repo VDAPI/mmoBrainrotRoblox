@@ -34,6 +34,9 @@ export type Variant = {
 	-- 2026-10-31: a house's door: its middle off the front's middle (either way) and its half width, as fractions of
 	-- the front's width (Logic/LotPads levels the ground before it)
 	door: { number }?,
+	-- 2026-12-09 (owner: "the doors are open"): a house's closed door leaf in the model's own frame (kit units, pivot
+	-- at the bottom centre): the door's middle along X and the front wall's outer face along Z (Util/KitAssets.place)
+	leaf: { number }?,
 }
 
 export type Entry = {
@@ -58,9 +61,34 @@ end
 -- stands just under the lot's level pad and a stone skirt meets a slope (Logic/LotPads, Logic/TownGen/Houses). `w`
 -- the front's wall modules in kit units and `door` the door module's middle off the front's middle
 -- (tools/kit/build_houses.py: the module `w // 4` of 2 units from the left).
+-- 2026-12-09: the plan's depth of each house model in kit units (tools/kit/build_houses.py `d`): the front wall's outer
+-- face is at -depth / 2. The Quaternius door leaf is seen through from outside (one-sided, facing in), so the doorway
+-- was a black hole onto the empty inside; Util/KitAssets.place sets a closed leaf just behind the wall's face.
+local HOUSE_DEPTH: { [string]: number } = {
+	city_house_01 = 8,
+	city_house_02 = 8,
+	city_house_03 = 8,
+	city_house_04 = 10,
+	city_cottage_01 = 6,
+	city_workshop_01 = 8,
+}
+
 local function house(model: string, w: number, door: number): Variant
-	return { model = model, weight = 1, scale = { 1, 1 }, yaw = false, turn = 0, door = { door / w, 1 / w } }
+	local depth = HOUSE_DEPTH[model]
+	return {
+		model = model,
+		weight = 1,
+		scale = { 1, 1 },
+		yaw = false,
+		turn = 0,
+		door = { door / w, 1 / w },
+		leaf = if depth then { door, -depth / 2 } else nil,
+	}
 end
+
+-- 2026-12-09: the closed door leaf (Util/KitAssets.place): kit units, in the wall behind its face (the arched opening
+-- hides its corners), dark planks
+Kit.doorLeaf = { w = 1.7, h = 2.7, depth = 0.15, thick = 0.08, color = "#3E2A1E", material = "WoodPlanks" }
 
 -- 2026-10-31: the stone block under a house model without a plinth part on a slope (Util/KitAssets)
 Kit.skirt = { color = "#8A8378", material = "Cobblestone" }
