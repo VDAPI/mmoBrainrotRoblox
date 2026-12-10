@@ -22,7 +22,10 @@ export type Entry = {
 	-- instead of the clips of Data/MonsterClips (a Data/QuadStyles one: Logic/QuadMotion; Data/FlyerStyles:
 	-- Logic/FlyerMotion; Data/RigidStyles: the models without bones moved whole by Logic/RigidMotion, 2026-10-26)
 	motion: string?,
-	grip: { number }?, -- template animation: the weapon's direction in the right hand at rest (root space)
+	-- template animation: the weapon's direction in the right hand at rest (root space, -Z = forward): from the hand to
+	-- the head/blade end, measured 2026-12-10 from the mesh's hand-weighted vertices (EditableMesh). A grip without the
+	-- forward (-Z) part turned the blade backwards in the sword/great-sword mocap (owner: fire humanoids).
+	grip: { number }?,
 	-- template animation (2026-10-31): the kind's new model, animated by the style `motion` once it replaces the old one
 	-- in Assets: a look with every bone named in `marker` takes it (the old model keeps the entry's own `motion`)
 	remodel: { marker: { string }, motion: string }?,
@@ -52,7 +55,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 5.18,
 		walkSpeed = 7.8,
 		motion = "humanoid1h",
-		grip = { 0, 1, 0 },
+		grip = { 0.16, 0.98, -0.06 },
 	},
 	flameSmith = {
 		rig = "bones",
@@ -61,7 +64,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 4.73,
 		walkSpeed = 7.1,
 		motion = "humanoid1h",
-		grip = { 0.95, 0.25, 0 },
+		grip = { 0.84, 0.35, -0.41 },
 	},
 	darkCultist = {
 		rig = "bones",
@@ -78,7 +81,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 4.12,
 		walkSpeed = 6.2,
 		motion = "humanoid2h", -- 2026-10-31: a two-handed weapon (the great sword mocap)
-		grip = { 0.97, -0.15, 0 },
+		grip = { 0.42, -0.17, -0.89 },
 	},
 	koboldMiner = {
 		rig = "bones",
@@ -87,7 +90,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 3.45,
 		walkSpeed = 5.2,
 		motion = "humanoid1h",
-		grip = { 1, 0.1, 0 },
+		grip = { 0.25, 0.07, -0.96 },
 	},
 	fireImp = {
 		rig = "bones",
@@ -120,7 +123,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 6.91,
 		walkSpeed = 10.4,
 		motion = "humanoid2h", -- 2026-10-31: a two-handed weapon (the great sword mocap)
-		grip = { 0, 1, 0 },
+		grip = { 0.19, 0.92, -0.33 },
 	},
 	goblinShaman = {
 		rig = "bones",
@@ -145,7 +148,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 5.00,
 		walkSpeed = 7.5,
 		motion = "humanoid1h",
-		grip = { 0.3, -0.95, 0 },
+		grip = { 0.31, -0.62, -0.72 },
 	},
 	fireGolem = {
 		rig = "bones",
@@ -187,7 +190,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 5.01,
 		walkSpeed = 7.5,
 		motion = "humanoid2h", -- 2026-10-31: a two-handed weapon (the great sword mocap)
-		grip = { 0.95, -0.25, 0 },
+		grip = { 0.46, -0.25, -0.85 },
 	},
 	skeletonGuard = {
 		rig = "bones",
@@ -196,7 +199,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 4.82,
 		walkSpeed = 7.2,
 		motion = "humanoid1h",
-		grip = { 0.05, -1, 0 },
+		grip = { -0.11, -0.41, -0.9 },
 	},
 	swampTroll = {
 		rig = "bones",
@@ -205,7 +208,7 @@ local MonsterAssets: { [string]: Entry } = {
 		height = 4.72,
 		walkSpeed = 7.1,
 		motion = "humanoid1h",
-		grip = { 0.45, -0.85, 0 },
+		grip = { -0.12, -0.23, -0.97 },
 	},
 	morvane = {
 		rig = "bones",
