@@ -106,6 +106,8 @@ T.describe("CameraLease", function()
 		local allowed = {
 			["src/client/Controllers/CameraController.luau"] = true,
 			["src/client/Controllers/CutsceneController.luau"] = true,
+			-- admin /film (2026-12-10): its frame writer, like the cutscene's, only while it holds the "film" lease
+			["src/client/Controllers/FilmController.luau"] = true,
 		}
 		local function walk(dir: string, out: { string })
 			for _, name in fs.readDir(dir) do

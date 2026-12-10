@@ -27,6 +27,7 @@ local TownTerrain = require(Shared.Logic.TownTerrain)
 local WorldBoss = require(Shared.Logic.WorldBoss)
 
 local Context = require(script.Parent.Context)
+local Film = require(script.Parent.Film)
 
 local reply = Context.reply
 local withCharacter = Context.withCharacter
@@ -558,6 +559,25 @@ commands.daytime = function(player, args)
 	workspace:SetAttribute("DayHold", nil)
 	workspace:SetAttribute("DayOffset", offset)
 	reply(player, "admin.daytime.ok", { hour = hour })
+end
+
+-- /film <shot|set> [delay] | list | stop (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
+-- FilmController): the camera plays ready shots by itself. "prep <shot>" and "end" are FilmController's own steps.
+commands.film = function(player, args)
+	local what = args[1]
+	if what == "list" then
+		Film.List(player)
+		return
+	elseif what == "stop" then
+		Film.Stop(player)
+		return
+	elseif what == "prep" then
+		return Film.Prep(player, args[2])
+	elseif what == "end" then
+		Film.Finish(player)
+		return
+	end
+	return Film.Start(player, what, args[2])
 end
 
 commands.portalpick = function(player, args)

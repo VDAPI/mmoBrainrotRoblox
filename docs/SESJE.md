@@ -16578,3 +16578,13 @@ Zgłoszenia właściciela z gry na żywo.
 - `BlacksmithWindow/Craft`: przełącznik Unikatowe/Heroiczne w stopce, nazwa w kolorze rzadkości, materiały jako chipy (mały slot z nazwą w dymku + „ma/potrzeba”), `GearLayout.CRAFT.chip*`.
 - `Data/Shops` (bez rud u kowala i handlarza), `Data/WanderingMerchant` (bez ofert rud), `Data/Recipes` (Wieczne Kamienie, `short` nazwy w kolejce `alchemy.queue.stone_dungeon_*_perm`), `AlchemyWindow.orderName`.
 - Testy: smith, classvendors, gearlayout, alchemy, Balance (ore -1); `tools/balance_reasons` wpisy 2026-12-10; wiki: `WikiData/Crafting` (rarity w wierszu), CraftingView, teksty pl/en.
+## 2026-12-10 Komenda /film do nagrań promocyjnych
+- `Data/FilmShots` (9 ujęć z dubli Studio: `city_push`, `meadows_grass`, `meadows_horse`, `meadows_lion`, `ashen_lava`,
+  `ashen_fight`, `frost_wide`, `frost_cave`, `city_pull`; zestawy `world`, `rides`), `Logic/FilmPath` (ease, spline
+  Catmull-Rom, kamera przy jeździe `follow`, kamera dookoła `orbit`), test `tests/filmpath.spec.luau`.
+- Serwer: `Admin/Film` (Start, Prep: godzina, teleport twarzą do ujęcia, wierzchowiec `MountService.Ride(force)`,
+  potwory ujęcia; Finish, Stop, List), `commands.film` w `Admin/World`, wpis `film` w `Data/AdminCommands`, teksty
+  `admin.usage.film`, `admin.film.*` (pl/en), `Data/FilmShots` w `NOT_BALANCE` (sekret).
+- Klient: `Controllers/FilmController` (AdminClient "film": chowa interfejs, wycisza muzykę, dzierżawa kamery "film",
+  czarny ekran, `AdminRun film prep`, ruch kamery, `MoveTo`, atak na najbliższego, `SkillController.Cast`, Escape
+  przerywa). Wyjątki w testach: `cameralease.spec` (pisarz klatek jak w przerywniku), `topband.spec` (czarny ekran).

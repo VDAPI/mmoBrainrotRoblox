@@ -529,6 +529,7 @@ local SCREEN_GUIS: { [string]: number } = {
 	["src/client/Controllers/PartyController.luau"] = 1,
 	["src/client/Controllers/UiDevController.luau"] = 1,
 	["src/client/Controllers/WorldController.luau"] = 1,
+	["src/client/Controllers/FilmController.luau"] = 1, -- admin /film: the black screen between shots, not a message
 	["src/client/Vfx/Textures.luau"] = 1,
 }
 

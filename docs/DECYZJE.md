@@ -6566,3 +6566,10 @@
 - Składniki (3, żeby wiersz mieścił się na telefonie): ruda progu, część potwora regionu dla grupy slotu (broń: kieł/pazur/odłamek magmy/łuska mrozu; pancerz: skóra/łuska salamandry/futro yeti; dodatkowa ręka i biżuteria: części magów i latających), esencja: Unikatowy Odłamki (Elity), Heroiczny 2,5× rudy i części + Kryształy (Elita II, bossowie; poniżej progu 20: 5 Odłamków). Rozbiórka nigdy nie oddaje esencji z kucia. Złoto = wartość przedmiotu tej rzadkości × craftMul.
 - Rudy nie sprzedaje żaden NPC (kowal, handlarz, wędrowny kupiec): tylko wykopać albo kupić od gracza (aukcja, handel).
 - Alchemik: tanie Kamienie Mapy i Lochu (Mistrz Portali sprzedaje je za złoto) zastąpione Wiecznymi Kamieniami (`*_perm`, związane): Powrotu 40 tys., Mapy 150 tys., Lochu 350 tys. + Rdzeń Legendy, kamienie konkretnych lochów 1500 × poziom lochu; 40–60 rudy, zioła, Odłamki/Kryształy, 2–6 h warzenia.
+
+## 2026-12-10 /film: kamera sama prowadzi ujęcia do filmów promocyjnych (właściciel: nagranie w Roblox Player)
+- Film 1 ze Studio cinął (zapis MCP nierówny, 15–30 kl./s, 1456x752); właściciel wybrał nagranie w Roblox Player
+  60 kl./s (Win+Alt+R). Komenda admina `/film <ujęcie|zestaw> [opóźnienie]` gra `Data/FilmShots` bez ręki na myszce.
+- Interfejs znika cały (HUD, okna, inne ScreenGui, tabliczki, czat i dymki, pasek Roblox, kursor), muzyka gry wycisza
+  się (podkład idzie w montażu); liczby obrażeń zostają. Czarny ekran między ujęciami i 1 s stopklatki na początku
+  ujęcia ułatwiają cięcie. Potwory ujęcia znikają przy następnym; zegar wraca na koniec (`/daytime auto`).

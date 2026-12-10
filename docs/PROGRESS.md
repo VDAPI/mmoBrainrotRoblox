@@ -53,6 +53,8 @@
 
 ## Niedokończone (kod)
 
+- **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox
+  Player; ścieżki ujęć z dubli Studio, jazda konna mogła utknąć po ~5 s (ujęcie skrócone do 6 s).
 - **Pierwsza godzina (2026-12-10):** złota strzałka po samouczku, „Fabuła od poz. X”, okno NPC wraca po przyjęciu /
   oddaniu, prezenty za poziomy 2–10: nieobejrzane w Studio Play (zwłaszcza powrót okna po przerywniku „Przybycie”).
 - **Poprawki UI 2026-12-09 (ucinanie, znaki, pasek HUD w dwóch rzędach, nagrody areny, podpowiedź przedmiotu):**

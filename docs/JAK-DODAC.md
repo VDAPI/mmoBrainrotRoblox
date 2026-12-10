@@ -543,3 +543,9 @@
   `Tunnel.opening(bp, id, ...)` zamiast pełnej bryły, bez `Kit.portalHole` i bez `frames` (ramę portalu daje sala). Nowy
   styl: wpis w `Tunnel.STYLES` (rodzaj światła, kolor, kamień) i gałęzie w `passage` / `hallProps`. Potem
   `lune run tests/run.luau` (`cavetunnel.spec`: skała nad stropem, próg, wolne przejście, schody) i `npm run data`.
+- **Ujęcie do filmu promocyjnego** (2026-12-10, `/film`): wpis w `Data/FilmShots.list` (`map`, `stand` i `face` we
+  współrzędnych mapy, `hour`, `seconds`, kamera: `pos` + `look` (klucze, y bezwzględne) albo `follow` (jazda / marsz do
+  `to`, `ride` = id wierzchowca) albo `orbit` (dookoła postaci, kąt 0 = za plecami); `moveAt`, `walkSpeed`, `attack`,
+  `casts`, `spawns` z przesunięciem od `stand`), ewentualnie id w `FilmShots.sets`. Współrzędne najprościej zmierzyć w
+  Studio Play (pozycja kamery i celu minus `Maps.offset`). Test `filmpath.spec` sprawdza mapy, potwory, wierzchowce i
+  umiejętności. Nagranie: `/film <id>` w Roblox Player, Escape przerywa.
