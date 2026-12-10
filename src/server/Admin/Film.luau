@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 
+local Bosses = require(Shared.Data.Bosses)
 local Config = require(Shared.Config)
 local FilmShots = require(Shared.Data.FilmShots)
 local Maps = require(Shared.Data.Maps)
@@ -175,6 +176,24 @@ end
 -- leader too while the camera runs. God mode and no cooldowns for the crew until /film crew stop.
 local crews: { [Player]: { Player } } = {}
 
+-- The body (EntityService.Body) of the living boss nearest `at` within FilmShots.CREW_BOSS_NEAR, if any.
+local function nearestBoss(at: Vector3): any
+	local EntityService = Context.services.EntityService
+	local best, bestDistance = nil, math.huge
+	for _, entity in EntityService.QueryMonsterBodies(at, FilmShots.CREW_BOSS_NEAR) do
+		local model = entity.model
+		local id = model and model:GetAttribute("MonsterId")
+		local body = EntityService.Body(entity)
+		if type(id) == "string" and Bosses.get(id) and body and entity.monster and entity.monster:IsAlive() then
+			local distance = EntityService.BodyDistance(entity, at) or math.huge
+			if distance < bestDistance then
+				best, bestDistance = body, distance
+			end
+		end
+	end
+	return best
+end
+
 -- The leader keeps its own /god and /nocd (it may have set them before); the others get theirs back off.
 local function crewOff(member: Player, leader: Player)
 	local services = Context.services
@@ -210,6 +229,7 @@ function Film.Crew(player: Player, arg: string?): (boolean, string?)
 		return false, "admin.needCharacter"
 	end
 	local at = model:GetPivot().Position
+	local boss = nearestBoss(at)
 	local others = {}
 	for _, other in Players:GetPlayers() do
 		if other ~= player and other.Character and PlayerStateService.GetCharacter(other) then
@@ -221,9 +241,16 @@ function Film.Crew(player: Player, arg: string?): (boolean, string?)
 		if not PartyService.SameParty(player, other) and not PartyService.Get(other) then
 			PartyService.AddMember(player, other)
 		end
+		-- 2026-12-11: near a boss the crew lands round it at its role's distance (not under it beside the leader)
 		local angle = 2 * math.pi * i / #others
-		local x = at.X - map.offset.x + math.cos(angle) * FilmShots.CREW_TELEPORT
-		local z = at.Z - map.offset.z + math.sin(angle) * FilmShots.CREW_TELEPORT
+		local centre, distance = at, FilmShots.CREW_TELEPORT
+		local otherChar = PlayerStateService.GetCharacter(other)
+		local role = otherChar and FilmShots.crew[otherChar.class]
+		if boss then
+			centre, distance = boss.at, boss.radius + (if role then role.radius else FilmShots.CREW_TELEPORT)
+		end
+		local x = centre.X - map.offset.x + math.cos(angle) * distance
+		local z = centre.Z - map.offset.z + math.sin(angle) * distance
 		local spot: CFrame = (services.WorldService.SafeSpot(mapId, x, z))
 		task.spawn(services.TravelService.TeleportToMap, other, mapId, spot)
 		table.insert(members, other)

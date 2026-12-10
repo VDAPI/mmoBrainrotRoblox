@@ -142,6 +142,69 @@ function EntityService.QueryMonsters(position: Vector3, radius: number): { Entit
 	return result
 end
 
+-- Body of an entity for reach (2026-12-11): a vertical cylinder of its root part's footprint (`radius`), from its
+-- feet (`bottom`, root bottom minus the hip height) to the top of the root (`top`); `at` = the root's position.
+-- A huge boss's root sits high above the ground and its body is wide, so its centre says nothing about how near
+-- it is: a warrior at its feet stands ~25 studs from the centre of Hrimvald.
+export type Body = { at: Vector3, radius: number, bottom: number, top: number }
+
+function EntityService.Body(entity: Entity): Body?
+	local model = entity.model
+	if not model or not model.Parent then
+		return nil
+	end
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		local at = model:GetPivot().Position
+		return { at = at, radius = 1, bottom = at.Y - 3, top = at.Y + 3 }
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local hip = if humanoid then humanoid.HipHeight else 0
+	local at = root.Position
+	return {
+		at = at,
+		radius = math.max(root.Size.X, root.Size.Z) / 2,
+		bottom = at.Y - root.Size.Y / 2 - hip,
+		top = at.Y + root.Size.Y / 2,
+	}
+end
+
+-- Distance from `from` to the entity's body (0 inside it); nil without a model.
+function EntityService.BodyDistance(entity: Entity, from: Vector3): number?
+	local body = EntityService.Body(entity)
+	if not body then
+		return nil
+	end
+	local dx, dz = from.X - body.at.X, from.Z - body.at.Z
+	local side = math.max(0, math.sqrt(dx * dx + dz * dz) - body.radius)
+	local up = if from.Y < body.bottom then body.bottom - from.Y elseif from.Y > body.top then from.Y - body.top else 0
+	return math.sqrt(side * side + up * up)
+end
+
+-- Monster entities whose body (EntityService.Body) comes within `radius` of `position`. The grid is scanned
+-- BODY_SCAN studs wider, so a wide boss whose centre stands in a farther cell is still found.
+local BODY_SCAN = 48
+function EntityService.QueryMonsterBodies(position: Vector3, radius: number): { Entity }
+	local result = {}
+	local scan = radius + BODY_SCAN
+	local minX, maxX = (position.X - scan) // CELL, (position.X + scan) // CELL
+	local minZ, maxZ = (position.Z - scan) // CELL, (position.Z + scan) // CELL
+	for cx = minX, maxX do
+		for cz = minZ, maxZ do
+			local cell = grid[`{cx},{cz}`]
+			if cell then
+				for entity in cell do
+					local d = EntityService.BodyDistance(entity, position)
+					if d and d <= radius then
+						table.insert(result, entity)
+					end
+				end
+			end
+		end
+	end
+	return result
+end
+
 -- Player entities (with a spawned model) within `radius`.
 function EntityService.QueryPlayers(position: Vector3, radius: number): { Entity }
 	local result = {}

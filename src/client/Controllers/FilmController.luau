@@ -600,6 +600,37 @@ local function crewWaits(): boolean
 	return shot ~= nil and shot.focus ~= "boss"
 end
 
+-- Radius of a model's body: its root part's footprint (the server's EntityService.Body), 1 without a root.
+local function bodyRadius(model: Model): number
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if root then math.max(root.Size.X, root.Size.Z) / 2 else 1
+end
+
+-- The learned skills of `list` (2026-12-11: an unlearned one only says "not learned" and does nothing on screen).
+local function learned(list: { string }?): { string }
+	local out = {}
+	local ids: { string } = list or {}
+	for _, id in ids do
+		if SkillController.Rank(id) > 0 then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- A living crew member's character to heal (the healer itself too), at random.
+local function healTarget(rng: Random): Model?
+	local list = {}
+	for _, other in Players:GetPlayers() do
+		local character = other.Character
+		local hum = character and character:FindFirstChildOfClass("Humanoid")
+		if character and hum and hum.Health > 0 and character:GetAttribute("CharName") ~= nil then
+			table.insert(list, character)
+		end
+	end
+	return if #list > 0 then list[rng:NextInteger(1, #list)] else nil
+end
+
 local function runCrew(state: Crew, slot: number, of: number, seconds: number)
 	local class = State.Get({ "character", "class" })
 	local role = if type(class) == "string" then FilmShots.crew[class] else nil
@@ -607,12 +638,25 @@ local function runCrew(state: Crew, slot: number, of: number, seconds: number)
 		log:warn("crew: no role for class %s", tostring(class))
 		return
 	end
+	local skills, heals = learned(role.skills), learned(role.heals)
+	if #skills == 0 then
+		log:warn("crew: %s knows none of its crew skills", tostring(class))
+	end
 	local rng = Random.new()
 	local angle = 360 * slot / math.max(of, 1)
 	local deadline = os.clock() + seconds
 	local nextStep, nextEngage, nextCast = 0, 0, os.clock() + rng:NextNumber(0.3, 1.2)
-	local castIndex = 1
+	local nextHeal = os.clock() + rng:NextNumber(FilmShots.CREW_HEAL_GAP[1], FilmShots.CREW_HEAL_GAP[2])
+	local castIndex, healIndex = 1, 1
 	local engaged: Model? = nil
+	-- A ranged role only selects the boss: the auto-attack would walk it into weapon reach.
+	local function engage(boss: Model)
+		if role.ranged then
+			TargetController.SetTarget(boss, false)
+		else
+			TargetController.Retaliate(boss)
+		end
+	end
 	while not state.stop and os.clock() < deadline do
 		local root, hum = rootPart(), humanoid()
 		local boss = if root then nearestBoss(root.Position) else nil
@@ -621,23 +665,33 @@ local function runCrew(state: Crew, slot: number, of: number, seconds: number)
 			local bossAt = boss:GetPivot().Position
 			if now >= nextStep then
 				angle += rng:NextNumber(-FilmShots.CREW_DRIFT, FilmShots.CREW_DRIFT)
-				local size = boss:GetExtentsSize()
-				local radius = math.max(size.X, size.Z) / 2 + role.radius
+				local radius = bodyRadius(boss) + role.radius
 				local a = math.rad(angle)
 				hum:MoveTo(
 					Vector3.new(bossAt.X + math.cos(a) * radius, root.Position.Y, bossAt.Z + math.sin(a) * radius)
 				)
 				nextStep = now + rng:NextNumber(FilmShots.CREW_STEP[1], FilmShots.CREW_STEP[2])
 			end
-			if now >= nextEngage and (engaged ~= boss or not TargetController.IsAttacking()) then
+			if now >= nextEngage and (engaged ~= boss or role.ranged or not TargetController.IsAttacking()) then
 				engaged = boss
 				nextEngage = now + CREW_ENGAGE
-				TargetController.Retaliate(boss)
+				engage(boss)
 			end
-			if now >= nextCast then
+			if #heals > 0 and now >= nextHeal then
+				local ally = healTarget(rng)
+				if ally then
+					-- the heal goes to the selected ally; the boss is selected again right after the cast
+					TargetController.SetTarget(ally, false)
+					SkillController.Cast(heals[healIndex])
+					healIndex = healIndex % #heals + 1
+					engage(boss)
+				end
+				nextHeal = now + rng:NextNumber(FilmShots.CREW_HEAL_GAP[1], FilmShots.CREW_HEAL_GAP[2])
+				nextCast = math.max(nextCast, now + 0.6)
+			elseif #skills > 0 and now >= nextCast then
 				-- ground skills land at the boss's feet
-				SkillController.Cast(role.skills[castIndex], Vector3.new(bossAt.X, root.Position.Y - 3, bossAt.Z))
-				castIndex = castIndex % #role.skills + 1
+				SkillController.Cast(skills[castIndex], Vector3.new(bossAt.X, root.Position.Y - 3, bossAt.Z))
+				castIndex = castIndex % #skills + 1
 				nextCast = now + rng:NextNumber(FilmShots.CREW_CAST_GAP[1], FilmShots.CREW_CAST_GAP[2])
 			end
 		end

@@ -316,23 +316,32 @@ FilmShots.sets = {
 FilmShots.perClass = { skills = true } :: { [string]: boolean }
 
 -- /film crew (owner 2026-12-10: the party boss fight with 4 Studio test characters): every player of the server
--- joins the leader's party, comes to the leader and fights the nearest boss by itself: it stands `radius` studs off
--- the boss's side, steps to another spot round the boss every few seconds and casts its class's `skills` in turn.
+-- joins the leader's party, lands round the nearest boss and fights it by itself: it stands `radius` studs off the
+-- boss's body (its root footprint, EntityService.Body), steps to another spot round the boss every few seconds and
+-- casts its class's `skills` in turn (only the ones it has learned). 2026-12-11 (owner: "why do the mage and the
+-- hunter fight at close range", "the cleric does not heal"): a `ranged` role only selects the boss (no auto-attack
+-- that would walk it in) and a role with `heals` casts one on a crew member every CREW_HEAL_GAP seconds.
 -- God mode and no cooldowns while it lasts (the server sets them).
-export type CrewRole = { skills: { string }, radius: number }
+export type CrewRole = { skills: { string }, radius: number, ranged: boolean?, heals: { string }? }
 
 FilmShots.crew = {
-	Warrior = { skills = { "cleave", "bladeWhirl", "titansWrath" }, radius = 3 },
-	Mage = { skills = { "fireball", "meteor", "meteorStorm" }, radius = 18 }, -- range 38
-	Hunter = { skills = { "volley", "arrowRain", "stormArrow" }, radius = 16 }, -- Volley's cone is 25 long
-	Cleric = { skills = { "holyStrike", "judgement", "hammerOfHeaven" }, radius = 5 }, -- Holy Strike's range 12
+	Warrior = { skills = { "cleave", "bladeWhirl", "titansWrath", "brutalStrike", "warStomp" }, radius = 3 },
+	Mage = { skills = { "fireball", "meteor", "meteorStorm" }, radius = 22, ranged = true }, -- Fireball's range 38
+	Hunter = { skills = { "volley", "arrowRain", "stormArrow" }, radius = 18, ranged = true }, -- Volley's cone 25
+	Cleric = {
+		skills = { "holyStrike", "judgement", "hammerOfHeaven" },
+		radius = 6, -- Holy Strike's range 12
+		heals = { "heal", "renew", "miracle" },
+	},
 } :: { [string]: CrewRole }
 
 FilmShots.CREW_SECONDS = 900 -- a crew fights this long unless /film crew stop
 FilmShots.CREW_STEP = { 4, 7 } :: FilmPath.Pair -- seconds between steps to a new spot
 FilmShots.CREW_DRIFT = 35 -- degrees round the boss one step may go
 FilmShots.CREW_CAST_GAP = { 1.4, 2.4 } :: FilmPath.Pair -- seconds between casts
-FilmShots.CREW_TELEPORT = 8 -- studs from the leader where the crew lands
+FilmShots.CREW_TELEPORT = 8 -- studs from the leader where the crew lands when no boss is near
+FilmShots.CREW_BOSS_NEAR = 120 -- studs: a boss this near the leader gets the crew landed round it at the role's radius
+FilmShots.CREW_HEAL_GAP = { 3, 5 } :: FilmPath.Pair -- seconds between a healer's heals
 
 FilmShots.list = list
 FilmShots.byId = {} :: { [string]: Shot }

@@ -101,14 +101,27 @@ local function targetModel(): Model?
 	return if model and model.Parent then model else nil
 end
 
--- Distance to the current target for range display (math.huge without a target).
+-- Distance to the current target's body for range display (math.huge without a target). 2026-12-11: measured like
+-- the server's EntityService.BodyDistance (root footprint from the feet to the top of the root), so a huge boss
+-- whose centre is high above its feet does not grey out melee skills.
 function SkillController.TargetDistance(): number
 	local root = myRoot()
 	local model = targetModel()
 	if not root or not model then
 		return math.huge
 	end
-	return (model:GetPivot().Position - root.Position).Magnitude
+	local from = root.Position
+	local targetRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not targetRoot then
+		return (model:GetPivot().Position - from).Magnitude
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local at, size = targetRoot.Position, targetRoot.Size
+	local bottom = at.Y - size.Y / 2 - (if humanoid then humanoid.HipHeight else 0)
+	local top = at.Y + size.Y / 2
+	local side = math.max(0, Vector3.new(from.X - at.X, 0, from.Z - at.Z).Magnitude - math.max(size.X, size.Z) / 2)
+	local up = if from.Y < bottom then bottom - from.Y elseif from.Y > top then from.Y - top else 0
+	return math.sqrt(side * side + up * up)
 end
 
 -- S57: the character as Logic/Paths reads it (class, level, path, hotbar, equipment).
@@ -127,6 +140,12 @@ end
 -- Rank of an own-class skill (0: not available; S137: bought in the active pool, path skills with their node).
 local function rankOf(skill: SkillData.SkillDef): number
 	return Paths.skillRank(me(), skill.id)
+end
+
+-- The character's rank in a skill (0 = not learned); /film crew casts only learned skills (2026-12-11).
+function SkillController.Rank(skillId: string): number
+	local skill = SkillData.get(skillId)
+	return if skill then rankOf(skill) else 0
 end
 
 -- The skill as it works for the character (rank at least 1, chosen breakpoints, modify nodes).

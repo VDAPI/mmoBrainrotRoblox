@@ -16604,3 +16604,15 @@ Zgłoszenia właściciela z gry na żywo.
 - `FilmController`: tryb drużyny (krąży przy najbliższym bossie, `TargetController.Retaliate`, rzuca umiejętności
   klasy w stopy bossa; u prowadzącego czeka, gdy kamera gra ujęcie inne niż boss). `DungeonService.ForceStart`
   bierze drużynę z serwera. Test `filmpath.spec` (+1).
+
+## 2026-12-11 Zasięg do ciała bossa, /film crew po nagraniu
+- `EntityService`: `Body` (walec z obrysu korzenia, stopy = dół korzenia minus HipHeight), `BodyDistance`,
+  `QueryMonsterBodies` (siatka szersza o 48 studów). `SkillService`: zasięg celu i wiązki przez `BodyDistance`.
+  `Skills/Context.enemiesWhere`: potwory z `QueryMonsterBodies`, punkt na osi ciała na wysokości środka, kształty
+  poszerzone o `max(0, promień - 1,5)` (`inCone` z parametrem `inside`). `SkillController.TargetDistance` liczy tak
+  samo (szarzenie umiejętności poza zasięgiem), nowe `SkillController.Rank`.
+- `Data/FilmShots.crew`: `ranged`, `heals`, promień od ciała bossa, wojownik +2 umiejętności; `CREW_BOSS_NEAR`,
+  `CREW_HEAL_GAP`. `FilmController.runCrew`: tylko wyuczone umiejętności, `SetTarget(boss, false)` dla ranged,
+  leczenie sojusznika (zaznacz, rzuć, wróć do bossa). `Admin/Film.Crew`: lądowanie wokół najbliższego bossa.
+- Film 1 v2 (TikTok) zmontowany poza repo: `promo/filmy/2026-12-10_v2/` w plikach projektu, narzędzia
+  `promo/filmy/narzedzia/v2/`.

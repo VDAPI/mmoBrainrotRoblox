@@ -313,12 +313,13 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 	return healed, attempted
 end
 
-local function inCone(origin: CFrame, position: Vector3, radius: number, angle: number): boolean
+-- `inside`: a body this wide (studs past 1.5) counts as hit whenever its centre is that near (2026-12-11).
+local function inCone(origin: CFrame, position: Vector3, radius: number, angle: number, inside: number?): boolean
 	local offset = flat(position - origin.Position)
 	if offset.Magnitude > radius then
 		return false
 	end
-	if offset.Magnitude < 1.5 then
+	if offset.Magnitude < 1.5 + (inside or 0) then
 		return true
 	end
 	local forward = flat(origin.LookVector).Unit
@@ -418,17 +419,26 @@ function Context.new(
 	local onHit: (entity: any, percent: number, result: Damage.Result, opts: { [string]: any }) -> ()
 	local hpFraction = Context.hpFraction
 
-	local function enemiesWhere(center: Vector3, reach: number, test: (position: Vector3) -> boolean): { any }
+	-- `test(position, grow)`: `position` = the body's axis at the centre's height, `grow` = studs the shape widens by
+	-- for a body wider than the shapes' own 1.5-stud slack (2026-12-11: huge bosses; small bodies grow 0).
+	local function enemiesWhere(
+		center: Vector3,
+		reach: number,
+		test: (position: Vector3, grow: number) -> boolean
+	): { any }
 		local found = {}
-		for _, entity in Entity.QueryMonsters(center, reach + 4) do
-			local p = Entity.Position(entity)
-			if p and isEnemy(entity) and test(p) then
-				table.insert(found, entity)
+		for _, entity in Entity.QueryMonsterBodies(center, reach + 4) do
+			local body = Entity.Body(entity)
+			if body and isEnemy(entity) then
+				local p = Vector3.new(body.at.X, math.clamp(center.Y, body.bottom, body.top), body.at.Z)
+				if test(p, math.max(0, body.radius - 1.5)) then
+					table.insert(found, entity)
+				end
 			end
 		end
 		for _, entity in Entity.QueryPlayers(center, reach + 4) do
 			local p = Entity.Position(entity)
-			if p and isEnemy(entity) and test(p) then
+			if p and isEnemy(entity) and test(p, 0) then
 				table.insert(found, entity)
 			end
 		end
@@ -1222,18 +1232,18 @@ function Context.new(
 			return Context.mostWounded(player, center, radius, except)
 		end,
 		enemiesInCircle = function(center: Vector3, radius: number): { any }
-			return enemiesWhere(center, radius, function(p)
-				return flat(p - center).Magnitude <= radius + 1.5
+			return enemiesWhere(center, radius, function(p, grow)
+				return flat(p - center).Magnitude <= radius + 1.5 + grow
 			end)
 		end,
 		enemiesInCone = function(origin: CFrame, radius: number, angle: number): { any }
-			return enemiesWhere(origin.Position, radius, function(p)
-				return inCone(origin, p, radius + 1.5, angle)
+			return enemiesWhere(origin.Position, radius, function(p, grow)
+				return inCone(origin, p, radius + 1.5 + grow, angle, grow)
 			end)
 		end,
 		enemiesInLine = function(origin: CFrame, length: number, width: number): { any }
-			return enemiesWhere(origin.Position, length, function(p)
-				return inLine(origin, p, length, width)
+			return enemiesWhere(origin.Position, length, function(p, grow)
+				return inLine(origin, p, length + grow, width + 2 * grow)
 			end)
 		end,
 		alliesInCircle = function(center: Vector3, radius: number): { Player }

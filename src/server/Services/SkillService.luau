@@ -642,8 +642,8 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 					if not ctx.isEnemy(beam.target) then
 						table.insert(events, "target")
 					else
-						local at = Entity.Position(beam.target)
-						if not at or (at - root.Position).Magnitude > beam.range + RANGE_TOLERANCE then
+						local distance = Entity.BodyDistance(beam.target, root.Position)
+						if not distance or distance > beam.range + RANGE_TOLERANCE then
 							table.insert(events, "range")
 						end
 					end
@@ -849,11 +849,9 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if CombatService.OverCap(player, target) then
 			return false, "cast.error.overLevel" -- S157 (Logic/LevelLock)
 		end
-		local position = EntityService.Position(target)
-		if
-			not position
-			or (position - root.Position).Magnitude > (skill.range or Combat.meleeRange) + RANGE_TOLERANCE
-		then
+		-- 2026-12-11: measured to the target's body, not its centre (a huge boss's centre is ~25 studs up)
+		local distance = EntityService.BodyDistance(target, root.Position)
+		if not distance or distance > (skill.range or Combat.meleeRange) + RANGE_TOLERANCE then
 			return false, "cast.error.range"
 		end
 	elseif skill.target == "point" and skill.type ~= "blink" then

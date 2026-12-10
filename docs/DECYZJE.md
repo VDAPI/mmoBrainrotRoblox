@@ -6580,3 +6580,13 @@
 - `/film crew` wciąga pozostałych graczy serwera do drużyny prowadzącego, stawia ich przy nim i każe im samym walczyć
   z najbliższym bossem (nieśmiertelni, bez odnowień, umiejętności klasy po kolei); `/boss spawn` wpuszcza do lochu
   całą drużynę z serwera, nie tylko wpisującego.
+## 2026-12-11 Zasięg umiejętności liczony do ciała celu, nie do jego środka (wielkie bossy)
+- Umiejętność na cel i wiązka mierzą odległość do ciała celu: walec z obrysu korzenia od stóp do góry korzenia
+  (`EntityService.BodyDistance`). Środek Hrimvalda wisi ~25 studów nad ziemią, więc wojownik przy jego nogach dostawał
+  „za daleko”. Zwykły potwór bywa teraz osiągalny ~1–2 studa dalej (jak atak podstawowy, który liczy do krawędzi).
+- Obszarówki (koło, stożek, linia) szukają potworów po ciele (`QueryMonsterBodies`) i poszerzają kształt o promień
+  ciała ponad dotychczasowy luz 1,5 studa; małe potwory trafiają się tak jak wcześniej.
+## 2026-12-11 /film crew po nagraniu z 4 postaciami (uwagi właściciela)
+- Mag i łowca (`ranged`) tylko zaznaczają bossa (bez autoataku) i stoją 22 / 18 studów od jego ciała; kapłan co 3–5 s
+  leczy losowego członka drużyny (`heals`); rzucane są tylko wyuczone umiejętności; boss w 120 studach od prowadzącego
+  = drużyna ląduje wokół niego w odległości swojej roli, nie pod nim.
