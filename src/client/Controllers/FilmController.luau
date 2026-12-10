@@ -7,6 +7,9 @@
 -- then the first frame for PREROLL seconds, the move (Logic/FilmPath: spline keys, follow or orbit), walking / riding
 -- to `to`, attacking and casts on time, HOLD seconds on the last frame and black again. At the end AdminRun "film end"
 -- and everything comes back. Damage numbers stay (CombatFxController's own ScreenGui). Escape or /film stop ends it.
+-- Crew mode (/film crew, AdminClient "film" { crew }): the character fights the nearest boss by itself (stands round
+-- it, steps to another spot now and then, casts Data/FilmShots.crew skills of its class in turn) until "crewStop"; on
+-- the leader's client it waits while the camera plays a shot that is not a boss shot.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -66,6 +69,7 @@ local SettingsController: any
 
 local current: Run? = nil
 local overlay: Frame? = nil
+local activeShot: FilmShots.Shot? = nil -- the shot the camera plays now
 
 -- Interface state taken while filming -----------------------------------------------------------------------------
 
@@ -311,7 +315,7 @@ local function worldKeys(keys: { Vec }, offset: Vec): { Vec }
 	return out
 end
 
-local function playShot(run: Run, shot: FilmShots.Shot)
+local function playShotIn(run: Run, shot: FilmShots.Shot)
 	local mapId = if shot.here then State.Get({ "character", "location", "map" }) else shot.map
 	local map = if type(mapId) == "string" then Maps.get(mapId) else nil
 	if not map then
@@ -495,6 +499,16 @@ local function playShot(run: Run, shot: FilmShots.Shot)
 	end
 end
 
+-- `activeShot` is set while the shot plays (the leader's crew waits in shots that are not about the boss).
+local function playShot(run: Run, shot: FilmShots.Shot)
+	activeShot = shot
+	local ok: boolean, err: any = pcall(playShotIn, run, shot)
+	activeShot = nil
+	if not ok then
+		error(err, 0)
+	end
+end
+
 -- A run of shots --------------------------------------------------------------------------------------------------
 
 local function play(run: Run, ids: { string }, delay: number)
@@ -571,6 +585,90 @@ local function start(ids: { string }, delay: number)
 	end)
 end
 
+-- Crew mode -------------------------------------------------------------------------------------------------------
+
+type Crew = { stop: boolean }
+
+local CREW_TICK = 0.2
+local CREW_ENGAGE = 2 -- seconds between attempts to (re)start the auto-attack on the boss
+
+local crew: Crew? = nil
+
+-- The leader's crew waits while its camera plays a shot that is not about the boss (skills, rides, views).
+local function crewWaits(): boolean
+	local shot = activeShot
+	return shot ~= nil and shot.focus ~= "boss"
+end
+
+local function runCrew(state: Crew, slot: number, of: number, seconds: number)
+	local class = State.Get({ "character", "class" })
+	local role = if type(class) == "string" then FilmShots.crew[class] else nil
+	if not role then
+		log:warn("crew: no role for class %s", tostring(class))
+		return
+	end
+	local rng = Random.new()
+	local angle = 360 * slot / math.max(of, 1)
+	local deadline = os.clock() + seconds
+	local nextStep, nextEngage, nextCast = 0, 0, os.clock() + rng:NextNumber(0.3, 1.2)
+	local castIndex = 1
+	local engaged: Model? = nil
+	while not state.stop and os.clock() < deadline do
+		local root, hum = rootPart(), humanoid()
+		local boss = if root then nearestBoss(root.Position) else nil
+		if root and hum and hum.Health > 0 and boss and not crewWaits() then
+			local now = os.clock()
+			local bossAt = boss:GetPivot().Position
+			if now >= nextStep then
+				angle += rng:NextNumber(-FilmShots.CREW_DRIFT, FilmShots.CREW_DRIFT)
+				local size = boss:GetExtentsSize()
+				local radius = math.max(size.X, size.Z) / 2 + role.radius
+				local a = math.rad(angle)
+				hum:MoveTo(
+					Vector3.new(bossAt.X + math.cos(a) * radius, root.Position.Y, bossAt.Z + math.sin(a) * radius)
+				)
+				nextStep = now + rng:NextNumber(FilmShots.CREW_STEP[1], FilmShots.CREW_STEP[2])
+			end
+			if now >= nextEngage and (engaged ~= boss or not TargetController.IsAttacking()) then
+				engaged = boss
+				nextEngage = now + CREW_ENGAGE
+				TargetController.Retaliate(boss)
+			end
+			if now >= nextCast then
+				-- ground skills land at the boss's feet
+				SkillController.Cast(role.skills[castIndex], Vector3.new(bossAt.X, root.Position.Y - 3, bossAt.Z))
+				castIndex = castIndex % #role.skills + 1
+				nextCast = now + rng:NextNumber(FilmShots.CREW_CAST_GAP[1], FilmShots.CREW_CAST_GAP[2])
+			end
+		end
+		task.wait(CREW_TICK)
+	end
+	if engaged then
+		TargetController.Clear()
+	end
+	local root, hum = rootPart(), humanoid()
+	if root and hum then
+		hum:MoveTo(root.Position)
+	end
+end
+
+local function startCrew(slot: number, of: number, seconds: number)
+	if crew then
+		crew.stop = true
+	end
+	local state: Crew = { stop = false }
+	crew = state
+	task.spawn(function()
+		local ok: boolean, err: any = pcall(runCrew, state, slot, of, seconds)
+		if not ok then
+			log:warn("crew failed: %s", tostring(err))
+		end
+		if crew == state then
+			crew = nil
+		end
+	end)
+end
+
 function FilmController.Init(registry)
 	Registry = registry
 	UIController = registry.Get("UIController")
@@ -590,6 +688,18 @@ function FilmController.Start()
 			local run = current
 			if run then
 				run.stop = true
+			end
+			return
+		elseif arg == "crewStop" then
+			if crew then
+				crew.stop = true
+			end
+			return
+		end
+		if type(arg) == "table" and type(arg.crew) == "table" then
+			local c = arg.crew
+			if type(c.slot) == "number" and type(c.of) == "number" and type(c.seconds) == "number" then
+				startCrew(c.slot, c.of, math.min(c.seconds, FilmShots.CREW_SECONDS))
 			end
 			return
 		end

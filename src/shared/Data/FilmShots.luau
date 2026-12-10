@@ -315,6 +315,25 @@ FilmShots.sets = {
 -- Words that pick the shot of the character's class: /film skills -> skills_<class in lower case>.
 FilmShots.perClass = { skills = true } :: { [string]: boolean }
 
+-- /film crew (owner 2026-12-10: the party boss fight with 4 Studio test characters): every player of the server
+-- joins the leader's party, comes to the leader and fights the nearest boss by itself: it stands `radius` studs off
+-- the boss's side, steps to another spot round the boss every few seconds and casts its class's `skills` in turn.
+-- God mode and no cooldowns while it lasts (the server sets them).
+export type CrewRole = { skills: { string }, radius: number }
+
+FilmShots.crew = {
+	Warrior = { skills = { "cleave", "bladeWhirl", "titansWrath" }, radius = 3 },
+	Mage = { skills = { "fireball", "meteor", "meteorStorm" }, radius = 18 }, -- range 38
+	Hunter = { skills = { "volley", "arrowRain", "stormArrow" }, radius = 16 }, -- Volley's cone is 25 long
+	Cleric = { skills = { "holyStrike", "judgement", "hammerOfHeaven" }, radius = 5 }, -- Holy Strike's range 12
+} :: { [string]: CrewRole }
+
+FilmShots.CREW_SECONDS = 900 -- a crew fights this long unless /film crew stop
+FilmShots.CREW_STEP = { 4, 7 } :: FilmPath.Pair -- seconds between steps to a new spot
+FilmShots.CREW_DRIFT = 35 -- degrees round the boss one step may go
+FilmShots.CREW_CAST_GAP = { 1.4, 2.4 } :: FilmPath.Pair -- seconds between casts
+FilmShots.CREW_TELEPORT = 8 -- studs from the leader where the crew lands
+
 FilmShots.list = list
 FilmShots.byId = {} :: { [string]: Shot }
 for _, shot in list do

@@ -16596,3 +16596,11 @@ Zgłoszenia właściciela z gry na żywo.
 - `Admin/Film`: Prep bez teleportu dla `here` (miejsce postaci w układzie mapy), potwory ujęcia wokół miejsca.
 - `FilmController`: najbliższy boss w 400 studach (`Workspace.Monsters`, `MonsterId` z `Data/Bosses`), kamera i
   wygładzanie celują w bossa, umiejętności celują w środek potworów ujęcia. Test `filmpath.spec` (+2).
+
+## 2026-12-10 /film crew (walka drużyny z bossem do filmu)
+- `Data/FilmShots.crew` (umiejętności i odległość od bossa dla każdej klasy), `CREW_*`; `Admin/Film.Crew` (drużyna,
+  teleport obok prowadzącego, /god i /nocd dla reszty, stop), `commands.film crew [stop]` w `Admin/World`, teksty
+  `admin.film.crew`, `admin.film.crewStop`, `admin.usage.film`, `admin.usage.boss`.
+- `FilmController`: tryb drużyny (krąży przy najbliższym bossie, `TargetController.Retaliate`, rzuca umiejętności
+  klasy w stopy bossa; u prowadzącego czeka, gdy kamera gra ujęcie inne niż boss). `DungeonService.ForceStart`
+  bierze drużynę z serwera. Test `filmpath.spec` (+1).

@@ -1048,7 +1048,7 @@ function DungeonService.ResetAll(player: Player)
 	end
 end
 
--- /boss spawn <id>: starts the boss's dungeon for the player alone, ignoring level and lockout.
+-- /boss spawn <id>: starts the boss's dungeon for the player and its party on this server, ignoring level and lockout.
 function DungeonService.ForceStart(player: Player, bossId: string): boolean
 	local def = Bosses.get(bossId)
 	-- S149: a world boss has no dungeon (its region is another boss's map)
@@ -1059,7 +1059,14 @@ function DungeonService.ForceStart(player: Player, bossId: string): boolean
 	if existing then
 		finish(existing)
 	end
-	start(def.region, player, { player }, true)
+	-- 2026-12-10 (/film crew, the party fight for the promo film): the party on this server comes along
+	local members = {}
+	for _, member in PartyService.Members(player) do
+		if member.Parent ~= nil and character(member) then
+			table.insert(members, member)
+		end
+	end
+	start(def.region, player, members, true)
 	return true
 end
 

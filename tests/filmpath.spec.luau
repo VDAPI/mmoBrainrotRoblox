@@ -123,6 +123,18 @@ T.describe("FilmShots", function()
 		end
 	end)
 
+	T.it("gives every class a crew role with its own skills", function()
+		for class, list in Skills.byClass do
+			local role = FilmShots.crew[class]
+			T.expect(role ~= nil and #role.skills > 0 and role.radius >= 0).toBe(true)
+			for _, skillId in (role :: FilmShots.CrewRole).skills do
+				T.expect(table.find(list, Skills.get(skillId) :: any) ~= nil).toBe(true)
+			end
+		end
+		T.expect(FilmShots.CREW_STEP[1] <= FilmShots.CREW_STEP[2]).toBe(true)
+		T.expect(FilmShots.CREW_CAST_GAP[1] > 0 and FilmShots.CREW_CAST_GAP[1] <= FilmShots.CREW_CAST_GAP[2]).toBe(true)
+	end)
+
 	T.it("resolves sets and single shots", function()
 		for id, ids in FilmShots.sets do
 			T.expect(#ids > 0).toBe(true)

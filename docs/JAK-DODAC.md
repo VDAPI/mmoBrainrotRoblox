@@ -551,3 +551,5 @@
   umiejętności. Nagranie: `/film <id>` w Roblox Player, Escape przerywa. Ujęcie w miejscu postaci: `here = true` (bez
   `map` i `stand`); kamera wokół bossa: `focus = "boss"` + `orbit` liczone dla bossa wysokości 10 (większy boss mnoży
   promień). Słowo zależne od klasy (`/film skills`): `FilmShots.perClass[słowo] = true` i ujęcia `<słowo>_<klasa>`.
+  Walka drużyny: `/film crew` (pozostali gracze serwera walczą sami z najbliższym bossem); umiejętności i odległość
+  od bossa każdej klasy w `FilmShots.crew`.

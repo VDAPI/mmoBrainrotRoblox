@@ -3,7 +3,8 @@
 -- tells the client's FilmController to play Data/FilmShots while the owner records the screen in Roblox Player. The
 -- controller asks back for every shot ("prep": the held hour, the character teleported to the stand facing the shot,
 -- the shot's mount, the shot's monsters) and at the end ("end": the monsters go, the clock runs again). The camera,
--- the hidden interface, walking, attacking and casting are the client's.
+-- the hidden interface, walking, attacking and casting are the client's. `/film crew` makes the server's other players
+-- fight the nearest boss beside the leader (the party boss fight recorded in Studio with test players).
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
@@ -169,6 +170,80 @@ function Film.Stop(player: Player)
 	reply(player, "admin.film.stop")
 end
 
+-- /film crew [stop]: every player of the server with a character (Studio's test players) joins the leader's party,
+-- lands round the leader and fights the nearest boss by itself (FilmController crew mode, Data/FilmShots.crew), the
+-- leader too while the camera runs. God mode and no cooldowns for the crew until /film crew stop.
+local crews: { [Player]: { Player } } = {}
+
+-- The leader keeps its own /god and /nocd (it may have set them before); the others get theirs back off.
+local function crewOff(member: Player, leader: Player)
+	local services = Context.services
+	if member.Parent then
+		Net.Fire(member, "AdminClient", "film", "crewStop")
+	end
+	if member.Parent and member ~= leader then
+		services.ResourceService.SetGod(member, false)
+		services.SkillService.SetNoCooldowns(member, false)
+		services.SkillService.SetInfiniteResources(member, false)
+	end
+end
+
+function Film.Crew(player: Player, arg: string?): (boolean, string?)
+	local list: { Player } = crews[player] or {}
+	crews[player] = nil
+	for _, member in list do
+		crewOff(member, player)
+	end
+	if arg == "stop" then
+		reply(player, "admin.film.crewStop", { n = #list })
+		return true, nil
+	end
+	local services = Context.services
+	local PlayerStateService = services.PlayerStateService
+	local PartyService = services.PartyService
+	local character = PlayerStateService.GetCharacter(player)
+	local model = player.Character
+	local mapId = character and character.location.map
+	local map = mapId and Maps.get(mapId)
+	if not character or not model or not mapId or not map then
+		reply(player, "admin.needCharacter")
+		return false, "admin.needCharacter"
+	end
+	local at = model:GetPivot().Position
+	local others = {}
+	for _, other in Players:GetPlayers() do
+		if other ~= player and other.Character and PlayerStateService.GetCharacter(other) then
+			table.insert(others, other)
+		end
+	end
+	local members = { player }
+	for i, other in others do
+		if not PartyService.SameParty(player, other) and not PartyService.Get(other) then
+			PartyService.AddMember(player, other)
+		end
+		local angle = 2 * math.pi * i / #others
+		local x = at.X - map.offset.x + math.cos(angle) * FilmShots.CREW_TELEPORT
+		local z = at.Z - map.offset.z + math.sin(angle) * FilmShots.CREW_TELEPORT
+		local spot: CFrame = (services.WorldService.SafeSpot(mapId, x, z))
+		task.spawn(services.TravelService.TeleportToMap, other, mapId, spot)
+		table.insert(members, other)
+	end
+	for i, member in members do
+		services.ResourceService.SetGod(member, true)
+		services.SkillService.SetNoCooldowns(member, true)
+		services.SkillService.SetInfiniteResources(member, true)
+		Net.Fire(
+			member,
+			"AdminClient",
+			"film",
+			{ crew = { slot = i, of = #members, seconds = FilmShots.CREW_SECONDS } }
+		)
+	end
+	crews[player] = members
+	reply(player, "admin.film.crew", { n = #others })
+	return true, nil
+end
+
 function Film.List(player: Player)
 	local sets, shots = FilmShots.names()
 	reply(player, "admin.film.list", { sets = table.concat(sets, ", "), shots = table.concat(shots, ", ") })
@@ -176,6 +251,13 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	clearMonsters(player)
+	local list: { Player } = crews[player] or {}
+	crews[player] = nil
+	for _, member in list do
+		if member ~= player then
+			crewOff(member, player)
+		end
+	end
 end)
 
 return Film

@@ -561,7 +561,7 @@ commands.daytime = function(player, args)
 	reply(player, "admin.daytime.ok", { hour = hour })
 end
 
--- /film <shot|set> [delay] | list | stop (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
+-- /film <shot|set> [delay] | list | stop | crew [stop] (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
 -- FilmController): the camera plays ready shots by itself. "prep <shot>" and "end" are FilmController's own steps.
 commands.film = function(player, args)
 	local what = args[1]
@@ -571,6 +571,8 @@ commands.film = function(player, args)
 	elseif what == "stop" then
 		Film.Stop(player)
 		return
+	elseif what == "crew" then
+		return Film.Crew(player, args[2])
 	elseif what == "prep" then
 		return Film.Prep(player, args[2])
 	elseif what == "end" then

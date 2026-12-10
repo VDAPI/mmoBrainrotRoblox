@@ -6576,3 +6576,7 @@
 ## 2026-12-10 /film: walka z bossem i umiejętności klasy (plan filmu 1 v2)
 - `/film boss` gra trzy przeloty kamery wokół najbliższego bossa tam, gdzie stoi postać (bez teleportu), promień rośnie
   z wysokością bossa (1–4x). `/film skills` wybiera ujęcie klasy postaci: 3 umiejętności na 5 potworach poz. 100.
+## 2026-12-10 /film crew: walkę z bossem do filmu grają 4 postacie testowe w Studio (wybór właściciela)
+- `/film crew` wciąga pozostałych graczy serwera do drużyny prowadzącego, stawia ich przy nim i każe im samym walczyć
+  z najbliższym bossem (nieśmiertelni, bez odnowień, umiejętności klasy po kolei); `/boss spawn` wpuszcza do lochu
+  całą drużynę z serwera, nie tylko wpisującego.
