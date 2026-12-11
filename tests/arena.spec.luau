@@ -914,6 +914,29 @@ T.describe("S128 teams", function()
 		)
 		T.expect(low.rating3).toBe(0)
 	end)
+
+	T.it("gives every member of a 3v3 team the same change (owner 2026-12-11)", function()
+		-- a 1000 carried by two 1800s (team mean 1533) against a 1533 team: all three get the same +/- delta
+		local team = Elo.sideRating({ 1000, 1800, 1800 })
+		local function play(rating: number, score: number): number
+			local _, r = ArenaRules.applyResult(
+				state({ rating3 = rating, played3 = 20 }),
+				input({
+					mode = MODE3,
+					oppKeys = { "7_1" },
+					oppRating = team,
+					score = score,
+					teamRating = team,
+					teamPlayed = 20,
+				})
+			)
+			return r.delta
+		end
+		T.expect({ play(1000, 1), play(1800, 1) }).toEqual({ 16, 16 })
+		T.expect({ play(1000, 0), play(1800, 0) }).toEqual({ -16, -16 })
+		-- without a team (1v1) the own rating still decides
+		T.expect(ArenaRules.matchDelta(1000, 20, input({ oppRating = 1533 }))).toBe(Elo.delta(1000, 1533, 1, 32))
+	end)
 end)
 
 T.describe("S128 tokens", function()

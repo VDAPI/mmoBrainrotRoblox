@@ -704,6 +704,18 @@ local function applyFor(
 	char = character(player) :: Types.CharacterData
 	local oppKeys, oppRatings = {}, {}
 	local oppName, oppClass = "", ""
+	-- 2026-12-11: a team side (3v3) shares one change from its mean rating and mean played matches
+	local ownList = spec.sides[side] or {}
+	local teamRating: number?, teamPlayed: number? = nil, nil
+	if #ownList > 1 then
+		local ratings, playedSum = {}, 0
+		for _, entrant in ownList do
+			table.insert(ratings, entrant.rating)
+			playedSum += tonumber(entrant.played) or 0
+		end
+		teamRating = Elo.sideRating(ratings)
+		teamPlayed = math.floor(playedSum / #ownList)
+	end
 	for s, list in spec.sides do
 		if s ~= side then
 			for _, entrant in list do
@@ -727,6 +739,8 @@ local function applyFor(
 		myKey = key,
 		oppKeys = oppKeys,
 		oppRating = Elo.sideRating(oppRatings),
+		teamRating = teamRating,
+		teamPlayed = teamPlayed,
 		oppName = oppName,
 		oppClass = oppClass,
 		score = score,

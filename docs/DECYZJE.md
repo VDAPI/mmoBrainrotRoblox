@@ -6662,3 +6662,7 @@
 - Energia (Wojownik, Łowca) bez zmian: pula 100–200, koszty już ważą (T-SK4 4–10).
 - Raport zamiast asercji (`Balance.GLOBAL_REPORT_ONLY`, „2026-12-11”): r5a Maga na 45 i 100 (0,14 / 0,13 > 0,10, Arkanista boss
   180 s z pełnej puli) i 5 strażników T-SK1 Maga na 40–44 / 90–95 (wartość jak przed zmianą, kotwica 45 / 70 niżej).
+
+## 2026-12-11 właściciel: arena 3v3 — wspólna zmiana rankingu drużyny
+- Każdy członek drużyny 3v3 dostaje tę samą zmianę: średni ranking drużyny vs średni rywali, K ze średniej rozegranych
+  (`ArenaRules.matchDelta`, `teamRating` / `teamPlayed`). Słaby gracz noszony przez mocnych nie wbija już rankingu. 1v1 bez zmian.

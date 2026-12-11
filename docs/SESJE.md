@@ -16687,3 +16687,7 @@ Zgłoszenia właściciela z gry na żywo.
   `SkillInfo` (Strumień z poziomem). Model testów `tests/SkillModel` tak samo.
 - Testy: `skills.spec`, `globalbalance.spec`, `balance.spec` (koszt × krzywa), wpis w `tools/balance_reasons.luau`,
   7 wierszy raportu w `tests/Balance.luau`. Wiki przeliczona (`wikidump`).
+
+## 2026-12-11 Arena 3v3: wspólna zmiana rankingu (decyzja z audytu)
+- `Logic/ArenaRules.matchDelta` + pola `ResultInput.teamRating/teamPlayed`; `ArenaService.applyFor` liczy średnią
+  ze swojej strony meczu. Test w `tests/arena.spec.luau`.

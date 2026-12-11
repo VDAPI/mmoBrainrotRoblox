@@ -87,6 +87,10 @@ export type ResultInput = {
 	score: number, -- 1 win, 0.5 draw, 0 loss
 	rounds: string, -- "2:1" (own:opponent)
 	rated: boolean,
+	-- 2026-12-11 (owner): a team match (3v3) gives every member the same change: the team's mean rating
+	-- (`teamRating`) against oppRating with K from the team's mean played matches (`teamPlayed`); nil = 1v1 (own)
+	teamRating: number?,
+	teamPlayed: number?,
 	-- S130: a Champion's Tournament match: never rated, the daily and same-opponent counters stay, the history entry
 	-- has mode "tourney"
 	tourney: boolean?,
@@ -740,6 +744,16 @@ function ArenaRules.roundsText(score: { number }, side: number): string
 	return `{score[side] or 0}:{other}`
 end
 
+-- Elo change of one match before the floor: 1v1 own rating and K; a team (teamRating set) the same change for every
+-- member, from the team mean against the opponents (owner 2026-12-11: a weak player carried by strong ones no
+-- longer gains much and loses little).
+function ArenaRules.matchDelta(own: number, played: number, input: ResultInput): number
+	if input.teamRating ~= nil then
+		return Elo.delta(input.teamRating, input.oppRating, input.score, Elo.k(input.teamPlayed or played))
+	end
+	return Elo.delta(own, input.oppRating, input.score, Elo.k(played))
+end
+
 -- Writes one match into a state (the only rule that changes character.arena after a match):
 --   1. the season first (a match ended after midnight at the turn of the month counts for the new season);
 --   2. the day counters: a new day resets `daily` and `vs`; the match is rated when `input.rated` and every opponent
@@ -786,7 +800,7 @@ function ArenaRules.applyResult(state: ArenaState, input: ResultInput): (ArenaSt
 	if rated then
 		local before = ArenaRules.ratingOf(out, mode)
 		local played = tonumber(fields[playedField]) or 0
-		delta = Elo.delta(before, input.oppRating, input.score, Elo.k(played))
+		delta = ArenaRules.matchDelta(before, played, input)
 		local after = Elo.apply(before, delta)
 		delta = after - before
 		fields[mode.ratingField] = after
