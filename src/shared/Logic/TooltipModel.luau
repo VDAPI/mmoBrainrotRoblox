@@ -738,7 +738,7 @@ local function mergeStats(
 		local key = mergeKeyOf(bonus.id)
 		if key and joins(key) then
 			base[key] = (base[key] or 0) + bonus.v
-			local entry = merged[key] or { lines = 0, rerolled = false }
+			local entry: { lines: number, rerolled: boolean } = merged[key] or { lines = 0, rerolled = false }
 			entry.lines += bonus.v
 			entry.rerolled = entry.rerolled or (rerolledAt ~= nil and bonus.at == rerolledAt)
 			merged[key] = entry

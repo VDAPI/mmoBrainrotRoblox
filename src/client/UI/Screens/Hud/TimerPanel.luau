@@ -151,7 +151,7 @@ local function TimerPanel(scope: Scope): Instance
 				},
 			})
 			if tip and tip ~= "" then
-				Tooltip.attach(s, row, tip)
+				Tooltip.attach(s, row :: GuiObject, tip)
 			end
 			return row
 		end
@@ -161,7 +161,7 @@ local function TimerPanel(scope: Scope): Instance
 	local groups = scope:Computed(function(use): { Group }
 		local out: { Group } = {}
 		local q = use(quests)
-		local stage = HudReveal.stage(use(tutorial))
+		local stage: HudReveal.Stage = HudReveal.stage(use(tutorial))
 		local t = use(minute) * 60
 		local function setRows(setList: any, progress: Dailies.SetProgress)
 			local rows = {}

@@ -82,7 +82,7 @@ local function weaponBars(list: { { entry: Shops.Entry, index: number, level: nu
 		local bar = barOf[weaponType]
 		if not bar then
 			local twoHanded = def ~= nil and def.weapon ~= nil and def.weapon.twoHanded == true
-			bar = {
+			local fresh: { group: Group, level: number } = {
 				group = {
 					id = `weapon_{weaponType}`,
 					kind = "weapon",
@@ -92,8 +92,9 @@ local function weaponBars(list: { { entry: Shops.Entry, index: number, level: nu
 				},
 				level = row.level,
 			}
-			barOf[weaponType] = bar
-			table.insert(bars, bar)
+			barOf[weaponType] = fresh
+			table.insert(bars, fresh)
+			bar = fresh
 		end
 		bar.level = math.min(bar.level, row.level)
 		table.insert(bar.group.entries, row.entry)
