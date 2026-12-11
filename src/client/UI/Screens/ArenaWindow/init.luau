@@ -395,7 +395,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local wins = if current then tonumber(a[m.winsField]) or 0 else 0
 		local losses = if current then tonumber(a[m.lossesField]) or 0 else 0
 		local played = if current then tonumber(a[m.playedField]) or 0 else 0
-		local peak = if current then tonumber(a[m.peakField]) or rating else rating
+		local peak = if current and played > 0 then tonumber(a[m.peakField]) or rating else rating
 		table.insert(
 			items,
 			label(
@@ -989,9 +989,11 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	-- The tier the season counts now (the best peak of 1 vs 1 or 3 vs 3; a state from the month before counts the start).
 	local function seasonTierOf(a: any, t: number): string
 		local current = a.season == ArenaRules.seasonOf(t) or a.season == ""
-		local peak = if current then tonumber(a.peak) or Arena.ELO.start else Arena.ELO.start
-		local peak3 = if current then tonumber(a.peak3) or Arena.ELO.start else Arena.ELO.start
-		return ArenaRules.seasonTier(peak, peak3)
+		local peak = if current then tonumber(a.peak) or Arena.ELO.floor else Arena.ELO.floor
+		local peak3 = if current then tonumber(a.peak3) or Arena.ELO.floor else Arena.ELO.floor
+		local played = if current then tonumber(a.played) or 0 else 0
+		local played3 = if current then tonumber(a.played3) or 0 else 0
+		return ArenaRules.seasonTier(peak, peak3, played, played3)
 	end
 	-- 2026-10-21: the own tier as one short line (built once: its "i" holds where the tier comes from and when the
 	-- reward arrives, and stays open while the tab ticks).
@@ -1105,7 +1107,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local last = a.last
 		if type(last) == "table" and last.rewarded == true then
 			local month, year = ArenaRules.seasonLabel(last.season)
-			local lastTier = ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0)
+			local played, played3 = ArenaRules.seasonCounts(last)
+			local lastTier = ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0, played, played3)
 			table.insert(
 				items,
 				label(

@@ -383,6 +383,13 @@ T.describe("Tourney T2: the rules", function()
 		T.expect(TOURNEY.rewards[3].shards).toBe(50)
 		T.expect(TOURNEY.participantTokens).toBe(30)
 		T.expect(TOURNEY.rewards[1].titleDays).toBe(7)
+		-- owner 2026-12-11: shards scale with the players at the start (full at 16, at least 25 %); the title stays
+		T.expect(Tourney.rewardsFor(1, true, 4).shards).toBe(50)
+		T.expect(Tourney.rewardsFor(1, true, 8).shards).toBe(100)
+		T.expect(Tourney.rewardsFor(1, true, 16).shards).toBe(200)
+		T.expect(Tourney.rewardsFor(1, true, 32).shards).toBe(200)
+		T.expect(Tourney.rewardsFor(1, true, 4).title).toBe("tourney_champion")
+		T.expect(Tourney.rewardsFor(3, true, 6).shards).toBe(19)
 	end)
 
 	T.it("a signup of last week is stale on Wednesday; this week's is not while inviting", function()

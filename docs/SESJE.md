@@ -16691,3 +16691,9 @@ Zgłoszenia właściciela z gry na żywo.
 ## 2026-12-11 Arena 3v3: wspólna zmiana rankingu (decyzja z audytu)
 - `Logic/ArenaRules.matchDelta` + pola `ResultInput.teamRating/teamPlayed`; `ArenaService.applyFor` liczy średnią
   ze swojej strony meczu. Test w `tests/arena.spec.luau`.
+
+## 2026-12-11 Sezon areny, turniej wg liczby graczy, Krwawy Księżyc bez Łąk
+- `ArenaRules.rollSeason` (szczyt = floor), `seasonTier(peak, peak3, played?, played3?)`, `seasonCounts`, `seasonReward`
+  (tryb z ≥5 meczami); `ArenaWindow` (szczyt/tier z liczbą meczów). `Tourney.shardShare` + `rewardsFor(place, showed,
+  players)`, `TourneyService` podaje `#players`; `Data/Arena.TOURNEY.fullAt/minShare`. `ScheduledEvents.bloodMoon.regions`
+  bez `meadows`; wiki (Krwawy Księżyc pl/en), DESIGN. Testy: arena, tourney, bloodmoon, balance (wpisy powodów).

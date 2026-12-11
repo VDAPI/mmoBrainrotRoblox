@@ -225,9 +225,18 @@ function Tourney.seedOrder(entries: { Entry }, openAt: number?): { string }
 	return out
 end
 
+-- The share of the place shards for a bracket of `players` (nil = full): players / fullAt within [minShare, 1].
+function Tourney.shardShare(players: number?): number
+	if players == nil then
+		return 1
+	end
+	return math.clamp(players / RULES.fullAt, RULES.minShare, 1)
+end
+
 -- The reward of a place (Data/Arena.TOURNEY.rewards; 3 = both semifinal losers) plus the participation tokens when
 -- the player showed up. `showed == false` (lost by walkover for not being there before any match) gets nothing.
-function Tourney.rewardsFor(place: number?, showed: boolean): Rewards
+-- Owner 2026-12-11: `players` (present at the start; nil = a full bracket) scales the shards by Tourney.shardShare.
+function Tourney.rewardsFor(place: number?, showed: boolean, players: number?): Rewards
 	local out: Rewards = { shards = 0, tokens = 0, title = nil, titleDays = nil, cosmetics = {} }
 	if not showed then
 		return out
@@ -238,7 +247,7 @@ function Tourney.rewardsFor(place: number?, showed: boolean): Rewards
 	end
 	for _, r in RULES.rewards do
 		if r.place == place then
-			out.shards = r.shards or 0
+			out.shards = math.floor((r.shards or 0) * Tourney.shardShare(players) + 0.5)
 			out.title = r.title
 			out.titleDays = r.titleDays
 			out.cosmetics = if r.cosmetics then table.clone(r.cosmetics) else {}

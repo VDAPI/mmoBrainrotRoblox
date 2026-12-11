@@ -80,7 +80,7 @@ return table.freeze({
 	end,
 	-- Blood Moon rules (DESIGN-17 §7). Balance ledger: tools/balance_reasons.luau, session S129.
 	bloodMoon = table.freeze({
-		regions = table.freeze({ "meadows", "duskwood", "ashen", "frostpeak" }), -- open regions forced red
+		regions = table.freeze({ "duskwood", "ashen", "frostpeak" }), -- open regions forced red (no Meadows 1-20: owner 2026-12-11)
 		points = table.freeze({ player = 10, elite = 1, elite2 = 5 }),
 		levelGap = 8, -- a victim this many levels (or more) below the killer gives 0 points
 		sameVictimMax = 2, -- one victim counts at most this many times per event

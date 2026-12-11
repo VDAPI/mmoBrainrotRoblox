@@ -338,8 +338,8 @@ end
 
 -- Rewards (F1-F4) ---------------------------------------------------------------------------------------------------
 
-local function sendReward(id: string, bracket: string, key: string, place: number, showed: boolean)
-	local r = Tourney.rewardsFor(place, showed)
+local function sendReward(id: string, bracket: string, key: string, place: number, showed: boolean, size: number)
+	local r = Tourney.rewardsFor(place, showed, size)
 	if r.shards <= 0 and r.tokens <= 0 and r.title == nil and #r.cosmetics == 0 then
 		return
 	end
@@ -368,13 +368,21 @@ local function sendReward(id: string, bracket: string, key: string, place: numbe
 	end)
 end
 
-local function onPlace(id: string, bracket: string, key: string, place: number, showed: boolean, player: Player?)
+local function onPlace(
+	id: string,
+	bracket: string,
+	key: string,
+	place: number,
+	showed: boolean,
+	player: Player?,
+	size: number
+)
 	local paidKey = `{id}|{bracket}|{key}`
 	if paid[paidKey] then
 		return
 	end
 	paid[paidKey] = true
-	sendReward(id, bracket, key, place, showed)
+	sendReward(id, bracket, key, place, showed, size)
 	if player and keyOf(player) == key then
 		local char = character(player)
 		if char then
@@ -566,7 +574,7 @@ local function startRunner(
 				end
 				return
 			end
-			onPlace(id, bracket, key, place, showed, player)
+			onPlace(id, bracket, key, place, showed, player, #players) -- the bracket size scales shards (2026-12-11)
 		end,
 		onDone = function(championKey: string?, cancelled: boolean)
 			onBracketDone(id, bracket, championKey, cancelled, isLocal, isTest)

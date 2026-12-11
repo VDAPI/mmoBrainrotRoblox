@@ -554,7 +554,8 @@ end
 ArenaRules.copy = copy
 
 -- Moves the state to `season`. Same season: an unchanged copy. Never played (""): only the season. A new season: the
--- soft reset start + (rating - start) x keep, peak = the new rating, wins / losses / played = 0; the closed season
+-- soft reset start + (rating - start) x keep, peak = ELO.floor (owner 2026-12-11: only rated matches of the new season
+-- raise it, so the reset rating is no free tier), wins / losses / played = 0; the closed season
 -- goes to `last` only when it had rated matches (else the older `last` stays). Returns the copy and the summary of
 -- the closed season (nil when nothing closed).
 function ArenaRules.rollSeason(state: ArenaState, season: string): (ArenaState, ArenaSeasonSummary?)
@@ -585,7 +586,7 @@ function ArenaRules.rollSeason(state: ArenaState, season: string): (ArenaState, 
 		}
 		out.last = table.clone(summary :: ArenaSeasonSummary)
 	end
-	-- the soft reset of every mode: rating, peak = the new rating, wins / losses / played = 0
+	-- the soft reset of every mode: rating; peak = the floor (rated matches raise it); wins / losses / played = 0
 	local fields: any = out
 	for _, mode in Arena.MODES do
 		local value = fields[mode.ratingField]
@@ -594,7 +595,7 @@ function ArenaRules.rollSeason(state: ArenaState, season: string): (ArenaState, 
 		end
 		local reset = Elo.apply(math.floor(ELO.start + (value - ELO.start) * Arena.SEASON.keep + 0.5), 0)
 		fields[mode.ratingField] = reset
-		fields[mode.peakField] = reset
+		fields[mode.peakField] = ELO.floor
 		fields[mode.winsField] = 0
 		fields[mode.lossesField] = 0
 		fields[mode.playedField] = 0
@@ -910,21 +911,31 @@ end
 
 -- Season rewards (S128) ------------------------------------------------------------------------------------------------
 
--- The tier of a finished season: the better of the 1v1 and the 3v3 peak (DECYZJE S128).
-function ArenaRules.seasonTier(peak: number, peak3: number): string
-	return ArenaRules.tierOf(math.max(peak, peak3))
+-- The tier of a finished season: the better of the 1v1 and the 3v3 peak (DECYZJE S128). Owner 2026-12-11: with the
+-- played counts given, a mode counts only after Arena.seasonMinPlayed rated matches of the season (else the floor).
+function ArenaRules.seasonTier(peak: number, peak3: number, played: number?, played3: number?): string
+	local min = Arena.seasonMinPlayed
+	local one = if played == nil or played >= min then peak else ELO.floor
+	local three = if played3 == nil or played3 >= min then peak3 else ELO.floor
+	return ArenaRules.tierOf(math.max(one, three))
 end
 
--- The reward of the season closed into `last` (nil: none, already given, or fewer than seasonMinPlayed matches).
+-- The rated 1v1 and 3v3 matches of a season summary (owner 2026-12-11: each mode needs seasonMinPlayed to count).
+local function seasonCounts(last: ArenaSeasonSummary): (number, number)
+	return tonumber(last.played) or 0, tonumber(last.played3) or 0
+end
+ArenaRules.seasonCounts = seasonCounts
+
+-- The reward of the season closed into `last` (nil: none, already given, or no mode with seasonMinPlayed matches).
 function ArenaRules.seasonReward(last: ArenaSeasonSummary?): SeasonRewardOut?
 	if last == nil or last.rewarded then
 		return nil
 	end
-	local played = (tonumber(last.played) or 0) + (tonumber(last.played3) or 0)
-	if played < Arena.seasonMinPlayed then
+	local played, played3 = seasonCounts(last)
+	if played < Arena.seasonMinPlayed and played3 < Arena.seasonMinPlayed then
 		return nil
 	end
-	local tier = ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0)
+	local tier = ArenaRules.seasonTier(tonumber(last.peak) or 0, tonumber(last.peak3) or 0, played, played3)
 	local reward = Arena.SEASON_REWARDS[tier]
 	if not reward then
 		return nil

@@ -20,11 +20,11 @@ local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 
 local RULES = ScheduledEvents.bloodMoon
-local REGIONS = { "meadows", "duskwood", "ashen", "frostpeak" }
+local REGIONS = { "duskwood", "ashen", "frostpeak" } -- owner 2026-12-11: no Meadows (levels 1-20)
 local START = 1791918000 -- Tuesday 2026-10-13 19:00 UTC
 
 T.describe("BloodMoon: regions", function()
-	T.it("the four open regions and their caves count, the city and dungeons do not", function()
+	T.it("the three open regions and their caves count; the Meadows, city and dungeons do not", function()
 		T.expect(RULES.regions).toEqual(REGIONS)
 		for _, id in REGIONS do
 			T.expect(BloodMoon.regionOf(id)).toBe(id)
@@ -35,7 +35,12 @@ T.describe("BloodMoon: regions", function()
 			if map.biome == "cave" or map.biome == "crypt" then
 				caves += 1
 				local region = BloodMoon.regionOf(id)
-				T.expect({ id, region ~= nil and table.find(REGIONS, region) ~= nil }).toEqual({ id, true })
+				local owner = map.dungeonRegion
+				if owner == "meadows" or (owner == nil and table.find(map.links, "meadows") ~= nil) then
+					T.expect({ id, region }).toEqual({ id, nil })
+				else
+					T.expect({ id, region ~= nil and table.find(REGIONS, region) ~= nil }).toEqual({ id, true })
+				end
 				T.expect(BloodMoon.isEventMap(id)).toBe(false)
 			elseif map.biome == "dungeon" then
 				T.expect({ id, BloodMoon.regionOf(id) }).toEqual({ id, nil })
@@ -44,15 +49,18 @@ T.describe("BloodMoon: regions", function()
 		T.expect(caves >= 4).toBe(true)
 		T.expect(BloodMoon.regionOf("city")).toBeNil()
 		T.expect(BloodMoon.regionOf("dungeon_meadows")).toBeNil()
-		T.expect(BloodMoon.regionOf("meadows_cave")).toBe("meadows")
+		T.expect(BloodMoon.regionOf("meadows")).toBeNil()
+		T.expect(BloodMoon.regionOf("meadows_cave")).toBeNil()
+		T.expect(BloodMoon.isEventMap("meadows")).toBe(false)
 		T.expect(BloodMoon.isEventMap("meadows_cave")).toBe(false)
 		T.expect(BloodMoon.regionOf("no_such_map")).toBeNil()
 	end)
 
 	T.it("turns yellow red in the open regions only while active", function()
-		T.expect(BloodMoon.forcedZone("meadows", "yellow", true)).toBe("red")
-		T.expect(BloodMoon.forcedZone("meadows", "yellow", false)).toBe("yellow")
-		T.expect(BloodMoon.forcedZone("meadows", "green", true)).toBe("green")
+		T.expect(BloodMoon.forcedZone("duskwood", "yellow", true)).toBe("red")
+		T.expect(BloodMoon.forcedZone("duskwood", "yellow", false)).toBe("yellow")
+		T.expect(BloodMoon.forcedZone("duskwood", "green", true)).toBe("green")
+		T.expect(BloodMoon.forcedZone("meadows", "yellow", true)).toBe("yellow")
 		T.expect(BloodMoon.forcedZone("city", "green", true)).toBe("green")
 		T.expect(BloodMoon.forcedZone("meadows_cave", "red", true)).toBe("red")
 		T.expect(BloodMoon.forcedZone("meadows_cave", "yellow", true)).toBe("yellow")
@@ -121,9 +129,9 @@ T.describe("BloodMoon: rewards", function()
 	end)
 
 	T.it("best rank among the regions with points", function()
-		local state = BloodMoon.addPoints(BloodMoon.newState("x"), "meadows", 10, START + 5)
+		local state = BloodMoon.addPoints(BloodMoon.newState("x"), "frostpeak", 10, START + 5)
 		state = BloodMoon.addPoints(state, "ashen", 5, START + 9)
-		local ranks = { meadows = { k = 40 }, ashen = { k = 3 }, duskwood = { k = 1 } }
+		local ranks = { frostpeak = { k = 40 }, ashen = { k = 3 }, duskwood = { k = 1 } }
 		T.expect(BloodMoon.bestRank(state, "k", ranks)).toBe(3)
 		T.expect(BloodMoon.bestRank(state, "other", ranks)).toBeNil()
 		T.expect(BloodMoon.bestRank(state, "k", nil)).toBeNil()
@@ -134,15 +142,15 @@ T.describe("BloodMoon: state", function()
 	T.it("starts empty and adds without touching the input", function()
 		local fresh = BloodMoon.newState("x")
 		T.expect(fresh).toEqual({ id = "x", points = 0, kills = {}, regions = {}, at = 0, paid = false })
-		local one = BloodMoon.addPoints(fresh, "meadows", 10, START + 60)
+		local one = BloodMoon.addPoints(fresh, "frostpeak", 10, START + 60)
 		T.expect(fresh.points).toBe(0)
-		T.expect(fresh.regions.meadows).toBeNil()
+		T.expect(fresh.regions.frostpeak).toBeNil()
 		T.expect(one.points).toBe(10)
-		T.expect(one.regions.meadows).toBe(10)
+		T.expect(one.regions.frostpeak).toBe(10)
 		T.expect(one.at).toBe(START + 60)
-		local two = BloodMoon.addPoints(one, "meadows", 5, START + 90)
-		T.expect(two.regions.meadows).toBe(15)
-		T.expect(one.regions.meadows).toBe(10)
+		local two = BloodMoon.addPoints(one, "frostpeak", 5, START + 90)
+		T.expect(two.regions.frostpeak).toBe(15)
+		T.expect(one.regions.frostpeak).toBe(10)
 		local zero = BloodMoon.addPoints(two, "ashen", 0, START + 120)
 		T.expect(zero.at).toBe(START + 90)
 		T.expect(zero.regions.ashen).toBeNil()

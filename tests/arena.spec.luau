@@ -266,7 +266,7 @@ T.describe("Arena rules (S126)", function()
 			local s, closed = ArenaRules.rollSeason(old, "202612")
 			T.expect(old).toEqual(before)
 			T.expect(s.rating).toBe(case[2])
-			T.expect(s.peak).toBe(case[2])
+			T.expect(s.peak).toBe(Arena.ELO.floor) -- owner 2026-12-11: only rated matches raise the new peak
 			T.expect({ s.wins, s.losses, s.played }).toEqual({ 0, 0, 0 })
 			T.expect(s.season).toBe("202612")
 			T.expect(closed).toEqual({
@@ -1020,7 +1020,10 @@ T.describe("S128 season rewards", function()
 		T.expect(ArenaRules.seasonReward(nil)).toBeNil()
 		T.expect(ArenaRules.seasonReward(last({ played = 2, played3 = 2 }))).toBeNil()
 		T.expect(ArenaRules.seasonReward(last({ played = 9, rewarded = true }))).toBeNil()
-		local master = ArenaRules.seasonReward(last({ played = 3, played3 = 2, peak3 = 1720 })) :: any
+		-- owner 2026-12-11: a mode counts only with seasonMinPlayed rated matches of its own
+		T.expect(ArenaRules.seasonReward(last({ played = 3, played3 = 2, peak3 = 1720 }))).toBeNil()
+		T.expect(ArenaRules.seasonTier(1100, 1720, 5, 4)).toBe(ArenaRules.tierOf(1100))
+		local master = ArenaRules.seasonReward(last({ played = 3, played3 = 5, peak3 = 1720 })) :: any
 		T.expect(master.tier).toBe("master")
 		T.expect(master.shards).toBe(300)
 		T.expect(master.title).toBe("arena_master")
@@ -1037,11 +1040,29 @@ T.describe("S128 season rewards", function()
 		T.expect(ArenaRules.prevSeason("202611")).toBe("202610")
 	end)
 
+	T.it("gives no free tier after the soft reset: only rated matches raise the new peak (owner 2026-12-11)", function()
+		local old = state({ rating = 2100, peak = 2150, played = 30, wins = 25, losses = 5 })
+		local s: any = ArenaRules.rollSeason(old, "202612")
+		T.expect(s.rating).toBe(1550)
+		T.expect(s.peak).toBe(Arena.ELO.floor)
+		local cur = s
+		for i = 1, 5 do
+			cur = ArenaRules.applyResult(
+				cur,
+				input({ season = "202612", score = 0, rounds = "0:2", oppKeys = { `{i + 1}_1` } })
+			)
+		end
+		T.expect(cur.played).toBe(5)
+		T.expect(cur.peak < 1550).toBe(true)
+		T.expect(ArenaRules.seasonTier(cur.peak, cur.peak3, cur.played, cur.played3)).toBe(ArenaRules.tierOf(cur.peak))
+		T.expect(ArenaRules.seasonTier(cur.peak, cur.peak3, cur.played, cur.played3) ~= "diamond").toBe(true)
+	end)
+
 	T.it("soft resets the 3v3 rating and closes a season of 3v3 matches only", function()
 		local old = state({ rating3 = 1400, peak3 = 1450, wins3 = 4, losses3 = 2, played3 = 6, played = 0 })
 		local s: any, closed = ArenaRules.rollSeason(old, "202612")
 		T.expect(s.rating3).toBe(1200)
-		T.expect(s.peak3).toBe(1200)
+		T.expect(s.peak3).toBe(Arena.ELO.floor)
 		T.expect({ s.played3, s.wins3, s.losses3 }).toEqual({ 0, 0, 0 })
 		T.expect(closed ~= nil).toBe(true)
 		T.expect({ (closed :: any).peak3, (closed :: any).played3 }).toEqual({ 1450, 6 })

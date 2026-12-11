@@ -80,6 +80,9 @@ export type Tourney = {
 	restBetween: number,
 	hallWeeks: number,
 	participantTokens: number,
+	-- owner 2026-12-11: place shards x clamp(players / fullAt, minShare, 1) (an empty bracket of friends pays less)
+	fullAt: number,
+	minShare: number,
 	rewards: { TourneyReward },
 }
 
@@ -255,7 +258,7 @@ local SEASON_REWARDS: { [string]: SeasonReward } = {
 	diamond = { title = "arena_diamond", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 150 },
 	master = { title = "arena_master", cosmetics = { "frame_arena_season", "aura_arena_season" }, shards = 300 },
 }
-local seasonMinPlayed = 5 -- matches (1v1 + 3v3) in the finished season needed for any season reward
+local seasonMinPlayed = 5 -- rated matches of one mode in the finished season for that mode's peak to count (2026-12-11)
 
 -- S130 (DESIGN-17 §8): the Champion's Tournament. Offsets in seconds relative to the bracket start (the "tourney" slot
 -- of Data/ScheduledEvents, Saturday 19:00 UTC): signups 18:00-18:50, the organizer at 18:55, `invite` s to accept.
@@ -272,6 +275,8 @@ local TOURNEY: Tourney = {
 	restBetween = 30, -- seconds a player rests after a match before the next one is called
 	hallWeeks = 4, -- champions kept per bracket on the Hall of Fame board
 	participantTokens = 30,
+	fullAt = 16, -- players present at the start for the full place shards
+	minShare = 0.25, -- the least share of the place shards (4 players)
 	rewards = {
 		reward({ place = 1, shards = 200, title = "tourney_champion", titleDays = 7, cosmetics = { "aura_champion" } }),
 		reward({ place = 2, shards = 100, cosmetics = { "frame_tourney" } }),

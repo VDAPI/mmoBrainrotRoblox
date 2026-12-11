@@ -1039,7 +1039,7 @@ czacie przed startem i na starcie, znak na mapie i minimapie, panel na HUD; ucze
 ### 15.5 Krwawy Księżyc (S129, `docs/DESIGN-17.md` §7)
 
 We wtorek i czwartek o 19:00 UTC na 30 minut każdy serwer sam (z zegara, bez komunikacji) zaczyna Krwawy Księżyc:
-cztery otwarte regiony stają się czerwoną strefą (miasto zostaje zielone, jaskinie i lochy bez zmian), niebo nad nimi
+trzy otwarte regiony (bez Łąk 1–20, 2026-12-11) stają się czerwoną strefą (miasto zostaje zielone, jaskinie i lochy bez zmian), niebo nad nimi
 czerwienieje, a odradzające się grupy potworów mogą wrócić jako Elita. Punkty za pokonanych graczy i Elity (w regionie i
 jego jaskiniach) trafiają do rankingu regionu wspólnego dla wszystkich serwerów; po końcu nagrody pocztą (Żetony Areny,
 błogosławieństwo, tytuł, ramka, Smocze Odłamki dla zwycięzcy). W trakcie nie działają Eliksir Pełni, Płaszcz Przynęty

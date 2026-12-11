@@ -6666,3 +6666,9 @@
 ## 2026-12-11 właściciel: arena 3v3 — wspólna zmiana rankingu drużyny
 - Każdy członek drużyny 3v3 dostaje tę samą zmianę: średni ranking drużyny vs średni rywali, K ze średniej rozegranych
   (`ArenaRules.matchDelta`, `teamRating` / `teamPlayed`). Słaby gracz noszony przez mocnych nie wbija już rankingu. 1v1 bez zmian.
+
+## 2026-12-11 właściciel: sezon areny, turniej, Krwawy Księżyc (decyzje z audytu)
+- Po miękkim resecie sezonu szczyt (`peak`, `peak3`) startuje od `ELO.floor`; podnoszą go tylko mecze rankingowe nowego
+  sezonu, a tryb liczy się do nagrody sezonu dopiero od `seasonMinPlayed` (5) meczów w tym trybie (`ArenaRules.seasonTier`).
+- Odłamki za miejsce w Turnieju Czempiona × clamp(gracze / 16, 0,25, 1) (`TOURNEY.fullAt`, `minShare`); tytuł i ozdoby bez zmian.
+- Krwawy Księżyc bez Łąk (poz. 1–20): tylko Bór, Pustkowia, Mroźne Szczyty (`ScheduledEvents.bloodMoon.regions`).
