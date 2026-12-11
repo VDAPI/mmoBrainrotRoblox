@@ -383,12 +383,19 @@ function SideQuests.choiceIds(class: string, level: number, count: number, rng: 
 	return out
 end
 
--- Rolled reward items for a finished quest (class items, item level = quest level).
+-- Item level of a quest's reward choice: the character's level capped at the quest's (owner 2026-12-11: a quest
+-- taken up to 2 levels early never offers gear the player cannot equip yet; ItemRoll.requiredLevel = ilvl).
+function SideQuests.choiceLevel(questLevel: number, charLevel: number?): number
+	return math.max(1, math.min(questLevel, charLevel or questLevel))
+end
+
+-- Rolled reward items for a finished quest (class items, item level = SideQuests.choiceLevel).
 function SideQuests.rollChoice(
 	quest: SideQuest,
 	class: string,
 	rng: Rng.Rng,
-	newUid: () -> string
+	newUid: () -> string,
+	charLevel: number?
 ): { Types.ItemInstance }
 	local kind = quest.reward.choice
 	if not kind then
@@ -396,8 +403,9 @@ function SideQuests.rollChoice(
 	end
 	local rarity = Config.SideQuest.choiceRarity[kind] or 2
 	local out = {}
-	for _, id in SideQuests.choiceIds(class, quest.level, Config.SideQuest.choiceCount, rng) do
-		table.insert(out, ItemRoll.rollItem(id, quest.level, rarity, rng, newUid()))
+	local level = SideQuests.choiceLevel(quest.level, charLevel)
+	for _, id in SideQuests.choiceIds(class, level, Config.SideQuest.choiceCount, rng) do
+		table.insert(out, ItemRoll.rollItem(id, level, rarity, rng, newUid()))
 	end
 	return out
 end

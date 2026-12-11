@@ -392,6 +392,15 @@ describe("Side quest levels and balance", function()
 						expect(item.rarity).toBe(Config.SideQuest.choiceRarity.final)
 						expect(item.ilvl).toBe(quest.level)
 					end
+					-- owner 2026-12-11: taken 2 levels early, the choice is rolled at the character's level
+					local early = SideQuests.rollChoice(quest, class, rng, function()
+						n += 1
+						return `uid{n}`
+					end, quest.level - 2)
+					for _, item in early do
+						expect(item.ilvl).toBe(math.max(1, quest.level - 2))
+					end
+					expect(SideQuests.choiceLevel(quest.level, quest.level + 5)).toBe(quest.level)
 				end
 			end
 		end

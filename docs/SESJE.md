@@ -16715,3 +16715,8 @@ Zgłoszenia właściciela z gry na żywo.
   gra brała stare. Przeniesione do `Assets.Pets`, stare sztywne do `ServerStorage._StareImporty.pety_sztywne`.
 - `client/Controllers/PetController` (folder bez limitu czasu, kości w `pcall`, ponowna próba rigu przy strumieniowaniu),
   `Util/CosmeticLook` (`skinnedPet`: `RootPart` importu pomijany, wysokość z siatki; `buildPet`: `pcall`).
+
+## 2026-12-11 Nagroda z questa pobocznego wg poziomu postaci
+- `Logic/SideQuests.choiceLevel` + `rollChoice(..., charLevel)`, `SideQuestService.ensureChoice` podaje poziom postaci;
+  test w `sidequests.spec`. Wygładzenia mnożnika EXP 18–22 nie wprowadzono: skok mnożnika trzyma równe tempo
+  (h(20)/h(19) 1,01), po wygładzeniu poziom 20 trwałby 1,8× dłużej niż 19 (strażnik S91 ≤ 1,30).

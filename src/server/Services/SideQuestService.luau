@@ -127,7 +127,7 @@ local function ensureChoice(player: Player, quest: Quests.SideQuest, entry: Type
 		return entry
 	end
 	local updated = copyEntry(entry)
-	updated.choice = SideQuests.rollChoice(quest, char.class, rng, InventoryService.NewUid)
+	updated.choice = SideQuests.rollChoice(quest, char.class, rng, InventoryService.NewUid, char.level)
 	return updated
 end
 

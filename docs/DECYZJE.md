@@ -6687,3 +6687,7 @@
   pet dalej idzie za graczem w całości; zepsuty import w `CosmeticLook.buildPet` daje stary model albo Anatomy.
 - Import 3D wkłada w model peta własny `RootPart` (pudełko 2 x 2 x 1 z kośćmi): zostaje niewidoczny i nie liczy się do
   stóp ani wysokości peta (liczony podnosił każdego peta o studa, a ognikowi pokazywał szare pudełko).
+
+### 2026-12-11 właściciel: nagroda z questa pobocznego wg poziomu postaci
+- Wybór przedmiotów z questa pobocznego losuje się na poziomie postaci, najwyżej na poziomie questa
+  (`SideQuests.choiceLevel`): quest wzięty 2 poziomy wcześniej nie daje rzeczy, których nie da się założyć.
