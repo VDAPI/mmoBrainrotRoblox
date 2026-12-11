@@ -22,13 +22,13 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | 20–100: globalne G1–G13 (S87) | 1925 | 1401 | 1276 | S103 4, S134 12, S87 24, S88 285, S91 12, S92 5, – 307 |
 | region meadows (S91) | 412 | 412 | 412 | 0 |
 | region duskwood (S92) | 1062 | 765 | 714 | S134 1, S32 3, S90 20, S92 324 |
-| region ashen (S93) | 1272 | 786 | 901 | S32 3, S90 24, S93 344 |
-| region frostpeak (S94) | 1473 | 874 | 993 | S32 3, S90 28, S94 449 |
+| region ashen (S93) | 1272 | 787 | 901 | S32 3, S90 24, S93 344 |
+| region frostpeak (S94) | 1473 | 874 | 992 | S32 3, S90 28, S94 450 |
 | 1–100: wiersze przekrojowe (S94) | 240 | 240 | 240 | 0 |
 | 20–100: cechy, linie, obrona (S88) | 516 | 444 | 451 | S134 3, S89 25, S90 22, S94 3, – 12 |
 | 20–100: umiejętności 2.0, Wojownik i Kapłan (S146) | 84 | 56 | 53 | S146 14, S147 3, S89 11, – 3 |
 | 20–100: umiejętności 2.0, Łowca i Mag (S147) | 216 | 168 | 168 | S147 30, S90 16, – 2 |
-| 20–100: ścieżki (S89–S90) | 1293 | 753 | 645 | S146 6, S147 53, S90 24, S94 24, – 541 |
+| 20–100: ścieżki (S89–S90) | 1293 | 752 | 645 | S146 6, S147 53, S90 24, S94 24, – 541 |
 
 ### Otwarte cele 1–100 (wiersze w trybie raportu, po powodach)
 
@@ -68,15 +68,16 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | region duskwood (S92) | S92 | 6/9 | poza zasięgiem dźwigni S92: Łowca na 40–44 ponad limit, na 45 w paśmie (spadek na 45, S90); dla S93 |
 | region duskwood (S92) | S92 | 1/1 | poza zasięgiem dźwigni S92: 1,31 na 40 wobec 1,29 na 45 (rangi z 37–42 trzymają też 45, blok ścieżek); dla S93 |
 | region duskwood (S92) | S92 | 1/1 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.32 |
-| region duskwood (S92) | S92 | 3/3 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.44 |
+| region duskwood (S92) | S92 | 3/3 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.43 |
 | region duskwood (S92) | S92 | 3/3 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.60 |
-| region duskwood (S92) | S92 | 8/8 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.49 |
+| region duskwood (S92) | S92 | 3/3 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.48 |
 | region duskwood (S92) | S92 | 7/7 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.71 |
 | region duskwood (S92) | S92 | 1/1 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.28 |
 | region duskwood (S92) | S92 | 1/1 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.24 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.95 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.68 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.89 |
+| region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.49 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.57 |
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.81 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.65 |
@@ -87,7 +88,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.33 |
 | region duskwood (S92) | S92 | 19/19 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.67 |
 | region duskwood (S92) | S92 | 10/10 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.73 |
-| region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.97 |
+| region duskwood (S92) | S92 | 10/10 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.97 |
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.10 |
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.99 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.19 |
@@ -99,7 +100,6 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.62 |
 | region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.08 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.26 |
-| region duskwood (S92) | S92 | 5/5 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 1.98 |
 | region duskwood (S92) | S92 | 4/4 | poza zasięgiem dźwigni S92: na 45 blok ścieżek S89–S90 trzyma 2.14 |
 | region duskwood (S92) | S92 | 1/1 | poza zasięgiem dźwigni S92: 1,90 < 2,0 (kotwica 45 trzyma arcanistOverload ≤ 2,8 na 45) |
 | region duskwood (S92) | S92 | 10/10 | poza zasięgiem dźwigni S92: wygrywa Elitę II solo z miksturami (krzywe Elit II trzyma duet ≤ 150%); dla właściciela |
@@ -110,7 +110,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | region ashen (S93) | S93 | 1/1 | poza zasięgiem dźwigni S93: na 45 (pasmo S92) build ma już 1.40 |
 | region ashen (S93) | S90 | 0/24 | tylko raport (T-SK3 podstawy, S90 I3) |
 | region ashen (S93) | S93 | 4/9 | poza zasięgiem dźwigni S93: T-SK3 Strażnika ≤ 2,2 (S89 C1, Groźba), tu do 2,18 |
-| region ashen (S93) | S93 | 3/6 | poza zasięgiem dźwigni S93: Furia to zamrożone odniesienie obrażeń (S89); dla właściciela |
+| region ashen (S93) | S93 | 2/6 | poza zasięgiem dźwigni S93: Furia to zamrożone odniesienie obrażeń (S89); dla właściciela |
 | region ashen (S93) | S93 | 197/197 | poza zasięgiem dźwigni S93: na 45 już ponad limitem D1 (S92), w paśmie rośnie z poziomem klasy (do +28% nad 45); dla właściciela |
 | region ashen (S93) | S93 | 5/6 | poza zasięgiem dźwigni S93: skok na 70 z węzła rzędu 9 ścieżki (S89); dla właściciela |
 | region ashen (S93) | S93 | 1/1 | poza zasięgiem dźwigni S93: skok przy progu sprzętu 65 (żadna ranga na 65), na 64 / 66 1,16 / 1,23; dla właściciela |
@@ -133,10 +133,11 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | region frostpeak (S94) | S94 | 28/28 | poza zasięgiem dźwigni S94: skoki z węzłów rzędów 9–11 Chorążego (S89) i rang zwieńczenia do 95; dla właściciela |
 | region frostpeak (S94) | S94 | 14/24 | poza zasięgiem dźwigni S94: przekracza limit D1 w paśmie przez sprzęt i rangi 71–95 klasy (blok ścieżek S90 trzyma 100); dla właściciela |
 | region frostpeak (S94) | S94 | 2/2 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.34 |
-| region frostpeak (S94) | S94 | 3/3 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.46 |
-| region frostpeak (S94) | S94 | 2/2 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.79 |
-| region frostpeak (S94) | S94 | 1/1 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.57 |
+| region frostpeak (S94) | S94 | 1/1 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.45 |
+| region frostpeak (S94) | S94 | 3/3 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.78 |
+| region frostpeak (S94) | S94 | 1/1 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.56 |
 | region frostpeak (S94) | S94 | 1/1 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.67 |
+| region frostpeak (S94) | S94 | 2/2 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.46 |
 | region frostpeak (S94) | S94 | 4/4 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.81 |
 | region frostpeak (S94) | S94 | 3/3 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 1.88 |
 | region frostpeak (S94) | S94 | 2/2 | poza zasięgiem dźwigni S94: na 70 (pasmo S93) build ma już 2.32 |
@@ -172,7 +173,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | 20–100: umiejętności 2.0, Łowca i Mag (S147) | S147 | 8/8 | poza zasięgiem dźwigni S147: Niszczyciel lodu na 65–95 bez rang Zamieci, czary lodu najtańsze (1,20–1,82); droższy lód podnosi Arkanistę lodu ponad 2,4 |
 | 20–100: umiejętności 2.0, Łowca i Mag (S147) | S90 | 16/16 | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
 | 20–100: ścieżki (S89–S90) | S146 | 5/6 | S146 |
-| 20–100: ścieżki (S89–S90) | – | 37/44 | właściciel (F4) |
+| 20–100: ścieżki (S89–S90) | – | 38/44 | właściciel (F4) |
 | 20–100: ścieżki (S89–S90) | – | 6/8 | F4 |
 | 20–100: ścieżki (S89–S90) | – | 4/8 | tylko raport (healer.S, tempo solo) |
 | 20–100: ścieżki (S89–S90) | – | 4/4 | tylko raport (tempo solo) |
@@ -1133,10 +1134,24 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Rarities:list[4].sellMul` | 1,45 | 15 | 2026-12-10 | owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
 | `Seasons:POINTS.daily` | 80 | 60 | S159 | 4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day |
 | `Shops:byId.blacksmith.entries[1].price` | 25 | 40 | 2026-12-10 | owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools |
+| `SkillCurves:knots.brandOfLight.dot[8]` | 237 | 210 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `SkillPools/Cleric:version` | 3 | 4 | 2026-12-07 | pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
 | `SkillPools/Hunter:version` | 3 | 4 | 2026-12-07 | pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
 | `SkillPools/Mage:version` | 5 | 6 | 2026-12-07 | pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
 | `SkillPools/Warrior:version` | 3 | 4 | 2026-12-07 | pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
+| `Skills/Cleric:[brandOfLight].breakpoints[5].a.values.dot` | 80 | 67 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Cleric:[brandOfLight].values.dot[1]` | 35 | 27 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[piercingArrow].breakpoints[5].b.effect.value` | 40 | 33 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[toxicTips].values.tip[1]` | 10 | 8 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[toxicTips].values.tip[2]` | 30 | 23 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison` | 28 | 23 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomArrow].values.poison[1]` | 50 | 48 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomArrow].values.poison[2]` | 57,5 | 55 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomSnare].breakpoints[10].b.values.poison` | 98 | 88 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomSnare].values.poison[1]` | 405 | 350 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomSnare].values.poison[2]` | 412 | 356 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Warrior:[cleave].breakpoints[5].b.values.bleed` | 15 | 14 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Warrior:[rend].breakpoints[10].a.values.bleed` | 70 | 58 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/init:HOTBAR_SLOTS` | 8 | 10 | S156 | 8 -> 10 (owner 2026-10-20: the pools have more actives than 8): keys 1-9 and 0, bars keep their slots |
 | `Stats:Formula.energyRegenBase` | 8 | 4 | S158 | owner 2026-10-20: slower regen so potions matter: energy 8 -> 4 per second out of combat (pool 101-200, a refill 25-50 s); with the in-combat x0.6 Warrior / Hunter sustained 60 s without potions -25 to -36 %, with potions -0 to -5 % (SkillModel.fight, potions as PotionService); grind kill times unchanged |
 | `Stats:byId.costReduce.order` | 31 | 32 | S158 | display order only: the new energyRegenCombat stat sits after energyRegen |
@@ -1178,6 +1193,8 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Arena:SHOP[reroll_stone].weeklyLimit` | 2 | 2026-12-09 | owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats |
 | `Arena:SHOP[weapon_arenastar].price` | 2400 | 2026-12-09 | owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats |
 | `Arena:SHOP[weapon_gladiator].price` | 1500 | 2026-12-09 | owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats |
+| `Arena:TOURNEY.fullAt` | 16 | 2026-12-11 | owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week |
+| `Arena:TOURNEY.minShare` | 0,25 | 2026-12-11 | owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week |
 | `BossTuning:arenaRadius.dungeon` | 46 | S159 | new: studs of the circle bouncing projectiles reflect off (dungeon floor 74 with nothing solid within 50; world boss spot 70) |
 | `BossTuning:arenaRadius.world` | 64 | S159 | new: studs of the circle bouncing projectiles reflect off (dungeon floor 74 with nothing solid within 50; world boss spot 70) |
 | `BossTuning:patterns.azgor.ambient[1].count` | 1 | S159 | new: which boss attacks fly as dodgeable patterns (replace: same damage, one hit), extra patterns after area attacks and timed ambient patterns per phase (phase 2+ escalation); damage = x the boss attack per hit, capped by tests/hazards.spec (owner COMBAT 2026-10-21) |
@@ -1258,6 +1275,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Combat:pathMove` | 8 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: a new path once the target moved 8 studs from the old path's end; no fight change |
 | `Combat:pathPerFrame` | 1 | S162e | S162e (Studio test 2026-10-31: a wolf under a perched target never evaded; Logic/Pursuit): new: at most 1 path computation started per server frame (performance only); no fight change |
 | `Combat:pathPerSecond` | 8 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: the server's PathfindingService budget, 8 paths a second (server cost only; phones are clients); no fight change |
+| `Combat:playerArmorMul` | 1 | 2026-12-11 | new lever (owner: stronger armour), 1 = no change yet; 2.2 hits the target but breaks the survival bands |
 | `Combat:pursuitEvade` | 4,5 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: 4.5 s without progress (or no path after 1.75 s) while its blow, shot or Elite II throw cannot reach = evade (immune, full HP, damage record cleared, home); a cheesing player loses the kill and its EXP, fights in the open are unchanged (standing in reach is progress) |
 | `Combat:pursuitProgress` | 1,5 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: studs towards where it walks (its target or its path's next point) that count as progress; sliding along a wall or jittering counts nothing, a chase at 13 studs/s gains it in ~0.1 s; no fight change |
 | `Combat:pursuitRepath` | 1,75 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: 1.75 s without progress = a new path (owner's ~1.5-2 s); no fight change |
@@ -2139,6 +2157,43 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `WorldEvents:kinds.invasion.waveEvery` | 90 | S156 | S134d invasion zone (owner 2026-10-20, commit S134d; ledger session S156 because the snapshot is S154): removed: phaseEvery 120 (6 phases over 15 min, the commander at the latest at 600 s) |
 | `WorldEvents:kinds.invasion.waves` | 6 | S156 | S134d invasion zone (owner 2026-10-20, commit S134d; ledger session S156 because the snapshot is S154): removed: the waves became 6 intensity phases (phases) |
 
+### Rangi (liczby pochodne, bez osobnego powodu)
+
+| umiejętność.pole | ranga | pasmo rangi | przed | po |
+| --- | --: | --: | --: | --: |
+| brandOfLight.dot | 1 | ≤ 20 **UWAGA: pasmo 1–20** | 35 | 27 |
+| brandOfLight.dot | 2 | ≤ 20 **UWAGA: pasmo 1–20** | 80 | 74,67 |
+| brandOfLight.dot | 3 | 21–45 | 125 | 122,3 |
+| brandOfLight.dot | 5 | 21–45 | 186,8 | 180 |
+| brandOfLight.dot | 6 | 21–45 | 203,5 | 190 |
+| brandOfLight.dot | 7 | 21–45 | 220,2 | 200 |
+| brandOfLight.dot | 8 | 21–45 | 237 | 210 |
+| brandOfLight.dot | 9 | 46–70 | 278,5 | 265 |
+| toxicTips.tip | 1 | ≤ 20 **UWAGA: pasmo 1–20** | 10 | 8 |
+| toxicTips.tip | 2 | 21–45 | 15 | 11,75 |
+| toxicTips.tip | 3 | 21–45 | 20 | 15,5 |
+| toxicTips.tip | 4 | 46–70 | 25 | 19,25 |
+| toxicTips.tip | 5 | 46–70 | 30 | 23 |
+| venomArrow.poison | 1 | ≤ 20 **UWAGA: pasmo 1–20** | 50 | 48 |
+| venomArrow.poison | 10 | 46–70 | 57,5 | 55 |
+| venomArrow.poison | 3 | 21–45 | 50,94 | 50,62 |
+| venomArrow.poison | 4 | 21–45 | 51,88 | 51,25 |
+| venomArrow.poison | 5 | 21–45 | 52,81 | 51,88 |
+| venomArrow.poison | 6 | 21–45 | 53,75 | 52,5 |
+| venomArrow.poison | 7 | 21–45 | 54,69 | 53,12 |
+| venomArrow.poison | 8 | 21–45 | 55,62 | 53,75 |
+| venomArrow.poison | 9 | 46–70 | 56,56 | 54,38 |
+| venomSnare.poison | 1 | 21–45 | 405 | 350 |
+| venomSnare.poison | 10 | 46–70 | 412 | 356 |
+| venomSnare.poison | 2 | 21–45 | 405,8 | 350,7 |
+| venomSnare.poison | 3 | 21–45 | 406,6 | 351,3 |
+| venomSnare.poison | 4 | 21–45 | 407,3 | 352 |
+| venomSnare.poison | 5 | 21–45 | 408,1 | 352,7 |
+| venomSnare.poison | 6 | 46–70 | 408,9 | 353,3 |
+| venomSnare.poison | 7 | 46–70 | 409,7 | 354 |
+| venomSnare.poison | 8 | 46–70 | 410,4 | 354,7 |
+| venomSnare.poison | 9 | 46–70 | 411,2 | 355,3 |
+
 ### Księga: pominięte funkcje
 
 Funkcje modułów księgi, które dla poziomów 1, 20, 45, 70, 100 nie zwracają liczby ani tabeli (np. `get(id)`):
@@ -2148,7 +2203,7 @@ AreaProfiles:get, AreaProfiles:ofArea, Areas/Caves:get, Blessings:get, Blessings
 
 Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz: dane gry. Dla każdego klucza: wartość przed S83, po S94 i wszystkie powody z `tools/balance_reasons.luau` (sesja: powód). Rangi (`Rangi:`) to liczby pochodne i ich tu nie ma.
 
-6696 kluczy zmienionych od bazy, 0 bez powodu.
+6698 kluczy zmienionych od bazy, 0 bez powodu.
 
 | klucz | przed S83 | po S94 | sesja | powody (sesja: powód) |
 | --- | --: | --: | --: | --: |
@@ -2531,6 +2586,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Combat:pathMove` | – | 8 | nowy od S162e | S162e: S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: a new path once the target moved 8 studs from the old path's end; no fight change |
 | `Combat:pathPerFrame` | – | 1 | nowy od S162e | S162e: S162e (Studio test 2026-10-31: a wolf under a perched target never evaded; Logic/Pursuit): new: at most 1 path computation started per server frame (performance only); no fight change |
 | `Combat:pathPerSecond` | – | 8 | nowy od S162e | S162e: S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: the server's PathfindingService budget, 8 paths a second (server cost only; phones are clients); no fight change |
+| `Combat:playerArmorMul` | – | 1 | nowy od 2026-12-11 | 2026-12-11: new lever (owner: stronger armour), 1 = no change yet; 2.2 hits the target but breaks the survival bands |
 | `Combat:pursuitEvade` | – | 4,5 | nowy od S162e | S162e: S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: 4.5 s without progress (or no path after 1.75 s) while its blow, shot or Elite II throw cannot reach = evade (immune, full HP, damage record cleared, home); a cheesing player loses the kill and its EXP, fights in the open are unchanged (standing in reach is progress) |
 | `Combat:pursuitProgress` | – | 1,5 | nowy od S162e | S162e: S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: studs towards where it walks (its target or its path's next point) that count as progress; sliding along a wall or jittering counts nothing, a chase at 13 studs/s gains it in ~0.1 s; no fight change |
 | `Combat:pursuitRepath` | – | 1,75 | nowy od S162e | S162e: S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): new: 1.75 s without progress = a new path (owner's ~1.5-2 s); no fight change |
@@ -5041,11 +5097,11 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Cleric:[blindingLight].values.dmg[1]` | – | 60 | nowy od S145 | S145: new (K1 of the light pool, 6): a 90-degree cone 60-110 %, the enemies miss their regular attacks for 3 s (misfortune, enemyMiss), cost 25, cooldown 12; 5B +14, 10A cooldown x0.8 in the R4 bands, 5A +1 s and 10B the wider cone (control, geometry) |
 | `Skills/Cleric:[blindingLight].values.dmg[2]` | – | 110 | nowy od S145 | S145: new (K1 of the light pool, 6): a 90-degree cone 60-110 %, the enemies miss their regular attacks for 3 s (misfortune, enemyMiss), cost 25, cooldown 12; 5B +14, 10A cooldown x0.8 in the R4 bands, 5A +1 s and 10B the wider cone (control, geometry) |
 | `Skills/Cleric:[blindingLight].values.miss` | – | 15 | nowy od S145 | S145: new (K1 of the light pool, 6): a 90-degree cone 60-110 %, the enemies miss their regular attacks for 3 s (misfortune, enemyMiss), cost 25, cooldown 12; 5B +14, 10A cooldown x0.8 in the R4 bands, 5A +1 s and 10B the wider cone (control, geometry) |
-| `Skills/Cleric:[brandOfLight].breakpoints[5].a.values.dot` | 30 | 80 | S89 | S89: R4: 5A +30 -> +80 burn, gain 0.04 -> 0.11-0.16 (band 0.08-0.17) |
+| `Skills/Cleric:[brandOfLight].breakpoints[5].a.values.dot` | 30 | 67 | S89 | S89: R4: 5A +30 -> +80 burn, gain 0.04 -> 0.11-0.16 (band 0.08-0.17); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Cleric:[brandOfLight].unlock` | 26 | 15 | S145 | S145: the Inquisitor's row 4 (26) -> 15: S2 of the hammer pool |
 | `Skills/Cleric:[brandOfLight].values.dmg[1]` | 100 | 30 | S89 | S89: D Inquisitor / Furia: 100 -> 120 (0.80 / 0.81 / 0.86 after statPlan 1 : 2 -> 0.84 / 0.87 / 0.93); S145: dmg 120 -> 30, dot 170 -> 35 at 15: rank 4 (27) keeps the old rank 1 (knots); ranks 1-3 low, R1 of the hammer pool at 20 (2.09) under the S91 cap 2.104 |
 | `Skills/Cleric:[brandOfLight].values.dmg[2]` | 170 | 260 | S89 | S89: D: 170 -> 260 (rank 10 at 62: 70 and 100); S145: dmg 120 -> 30, dot 170 -> 35 at 15: rank 4 (27) keeps the old rank 1 (knots); ranks 1-3 low, R1 of the hammer pool at 20 (2.09) under the S91 cap 2.104 |
-| `Skills/Cleric:[brandOfLight].values.dot[1]` | 140 | 35 | S89 | S89: D: burn 140 -> 170; S145: dmg 120 -> 30, dot 170 -> 35 at 15: rank 4 (27) keeps the old rank 1 (knots); ranks 1-3 low, R1 of the hammer pool at 20 (2.09) under the S91 cap 2.104 |
+| `Skills/Cleric:[brandOfLight].values.dot[1]` | 140 | 27 | S89 | S89: D: burn 140 -> 170; S145: dmg 120 -> 30, dot 170 -> 35 at 15: rank 4 (27) keeps the old rank 1 (knots); ranks 1-3 low, R1 of the hammer pool at 20 (2.09) under the S91 cap 2.104; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Cleric:[brandOfLight].values.dot[2]` | 240 | 320 | S89 | S89: D: burn 240 -> 320 (ratio at 100 0.925, band 0.87-0.93); S145: dmg 120 -> 30, dot 170 -> 35 at 15: rank 4 (27) keeps the old rank 1 (knots); ranks 1-3 low, R1 of the hammer pool at 20 (2.09) under the S91 cap 2.104 |
 | `Skills/Cleric:[circleOfLight].breakpoints[10].b.healZone.pct` | 25 | 6 | S89 | S89: R4: 10B field 25 -> 6 % per second, gain 1.00 -> 0.24 |
 | `Skills/Cleric:[circleOfLight].unlock` | 14 | 12 | S145 | S145: 14 -> 12: C2 of the Cleric; rank 3 (level 20) keeps the old rank 2 (knot) |
@@ -5332,7 +5388,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Hunter:[netShot].values.dmg[1]` | – | 60 | nowy od S144 | S144: new (K2 of the Crossbow, 33): a 5-stud circle at up to 30 studs, 60-110 % and a 2.5 s root (bosses: a 40 % slow, Logic/Snare), cost 30, cooldown 18; 5B +12 / 10B +26 in the R4 bands, 5A radius, 10A +0.5 s (control) |
 | `Skills/Hunter:[netShot].values.dmg[2]` | – | 110 | nowy od S144 | S144: new (K2 of the Crossbow, 33): a 5-stud circle at up to 30 studs, 60-110 % and a 2.5 s root (bosses: a 40 % slow, Logic/Snare), cost 30, cooldown 18; 5B +12 / 10B +26 in the R4 bands, 5A radius, 10A +0.5 s (control) |
 | `Skills/Hunter:[netShot].values.slow` | – | 40 | nowy od S144 | S144: new (K2 of the Crossbow, 33): a 5-stud circle at up to 30 studs, 60-110 % and a 2.5 s root (bosses: a 40 % slow, Logic/Snare), cost 30, cooldown 18; 5B +12 / 10B +26 in the R4 bands, 5A radius, 10A +0.5 s (control) |
-| `Skills/Hunter:[piercingArrow].breakpoints[5].b.effect.value` | 50 | 40 | S144 | S144: 5B bleed 50 -> 40: rank 5 is reached at 19 now, R4 at 20 0.20 -> 0.16 (the S91 band 0.08-0.17) |
+| `Skills/Hunter:[piercingArrow].breakpoints[5].b.effect.value` | 50 | 33 | S144 | S144: 5B bleed 50 -> 40: rank 5 is reached at 19 now, R4 at 20 0.20 -> 0.16 (the S91 band 0.08-0.17); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[piercingArrow].unlock` | 10 | 3 | S144 | S144: the Marksman's row 1 (10) -> 3: A1 of the Crossbow (Piercing Bolt) |
 | `Skills/Hunter:[piercingArrow].values.dmg[1]` | 200 | 164,4 | S144 | S144: 200 -> 164.4 at level 3: rank 3 (11) keeps the old rank 1 at 10, rank 5 (19) the old rank 3 (knot) |
 | `Skills/Hunter:[piercingArrow].values.dmg[2]` | 360 | 410 | S90 | S90: 360 -> 410: C R1: rank > 20 nearly flat (R1 of every Hunter build; rank <= 20 pinned in SkillCurves) |
@@ -5383,8 +5439,8 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Hunter:[toxicTips].maxLevel` | – | 5 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt |
 | `Skills/Hunter:[toxicTips].order` | – | 24 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt |
 | `Skills/Hunter:[toxicTips].unlock` | – | 20 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt |
-| `Skills/Hunter:[toxicTips].values.tip[1]` | – | 10 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt |
-| `Skills/Hunter:[toxicTips].values.tip[2]` | – | 30 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt; S147: 20 -> 30 (ranks 2-5 from 29): R9 of the Crossbow, damage over time 0.20-0.24 -> 0.26-0.32 at 45-100 |
+| `Skills/Hunter:[toxicTips].values.tip[1]` | – | 8 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[toxicTips].values.tip[2]` | – | 23 | nowy od S144 | S144: new (P1 of the Crossbow, 20): every main hit of a Crossbow skill adds a stack of the tip poison worth 10-20 % of the attack over 6 s (Data/Skills.CROSSBOW: at most 5 stacks, once a second per target); it feeds the Executioner's Bolt; S147: 20 -> 30 (ranks 2-5 from 29): R9 of the Crossbow, damage over time 0.20-0.24 -> 0.26-0.32 at 45-100; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[trackerStamina].cooldown` | – | 0 | nowy od 2026-12-07 | 2026-12-07: new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last |
 | `Skills/Hunter:[trackerStamina].cost` | – | 0 | nowy od 2026-12-07 | 2026-12-07: new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last |
 | `Skills/Hunter:[trackerStamina].maxLevel` | – | 10 | nowy od 2026-12-07 | 2026-12-07: new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last |
@@ -5393,20 +5449,21 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Hunter:[trackerStamina].values.energy[1]` | – | 2 | nowy od 2026-12-07 | 2026-12-07: new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last |
 | `Skills/Hunter:[trackerStamina].values.energy[2]` | – | 20 | nowy od 2026-12-07 | 2026-12-07: new common passive C7 (owner 2026-12-07: points must be scarce): max energy +2..20 or max mana +1..10 %, 10 ranks from 25 (rank 10 at 61); a sink competing with skill ranks, the model buys it last |
 | `Skills/Hunter:[venomArrow].breakpoints[10].a.splash.pct` | 40 | 21 | S90 | S90: 40 -> 19: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7); S147: 19 -> 21: R4 of 10A 0.166 -> 0.18 with the lower dmg (|A - B| <= 0.05) |
-| `Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison` | 70 | 28 | S144 | S144: 10B 60 -> 28: R4 on the Crossbow's Trapper 0.45 -> 0.22 (band 0.17-0.28, |A - B| <= 0.05) |
+| `Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison` | 70 | 23 | S144 | S144: 10B 60 -> 28: R4 on the Crossbow's Trapper 0.45 -> 0.22 (band 0.17-0.28, |A - B| <= 0.05); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[venomArrow].breakpoints[5].a.values.poison` | 40 | 15 | S144 | S144: 5A 21 -> 15: R4 on the Crossbow's Trapper (stacks and poison nodes) 0.19 -> 0.14 (band 0.08-0.17) |
 | `Skills/Hunter:[venomArrow].breakpoints[5].b.values.dmg` | 40 | 28 | S90 | S90: 40 -> 28: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7) |
 | `Skills/Hunter:[venomArrow].unlock` | 18 | 15 | S144 | S144: 18 -> 15: S2 of the Crossbow (the values stay: no drop at 18) |
 | `Skills/Hunter:[venomArrow].values.dmg[2]` | 210 | 137 | S90 | S90: 210 -> 152: C R1: rank > 20 nearly flat (R1 of every Hunter build; rank <= 20 pinned in SkillCurves); S147: 152 -> 137 (rank 2 pinned): the Crossbow's damage moves to its poison (R9) |
-| `Skills/Hunter:[venomArrow].values.poison[2]` | 120 | 57,5 | S90 | S90: 120 -> 50: C R1: rank > 20 nearly flat (R1 of every Hunter build; rank <= 20 pinned in SkillCurves); S147: 50 -> 57.5 (rank 2 pinned): R9 of the Crossbow, damage over time >= 25 % |
+| `Skills/Hunter:[venomArrow].values.poison[1]` | 50 | 48 | 2026-12-11 | 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomArrow].values.poison[2]` | 120 | 55 | S90 | S90: 120 -> 50: C R1: rank > 20 nearly flat (R1 of every Hunter build; rank <= 20 pinned in SkillCurves); S147: 50 -> 57.5 (rank 2 pinned): R9 of the Crossbow, damage over time >= 25 %; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[venomSnare].breakpoints[10].a.echo.pct` | 60 | 135 | S144 | S144: 10A 38 -> 44: R4 on the Crossbow's Trapper 0.15 -> 0.18 at 100 (band 0.17-0.28); S147: 44 -> 135: the echo repeats the trap's hit, a third of what it was (R4 of 10A 0.06 -> 0.18-0.22) |
-| `Skills/Hunter:[venomSnare].breakpoints[10].b.values.poison` | 50 | 98 | S90 | S90: 50 -> 98: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7) |
+| `Skills/Hunter:[venomSnare].breakpoints[10].b.values.poison` | 50 | 88 | S90 | S90: 50 -> 98: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[venomSnare].cooldown` | 10 | 14 | S90 | S90: 10 -> 14: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6) |
 | `Skills/Hunter:[venomSnare].cost` | 25 | 16 | S90 | S90: 25 -> 16: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6) |
 | `Skills/Hunter:[venomSnare].values.dmg[1]` | 130 | 80 | S90 | S90: 130 -> 232: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 232 -> 80: the trap's damage moves to its poison (R9 of the Crossbow, R3 of the Trapper) |
 | `Skills/Hunter:[venomSnare].values.dmg[2]` | 220 | 82 | S90 | S90: 220 -> 236: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 236 -> 82: see dmg[1] |
-| `Skills/Hunter:[venomSnare].values.poison[1]` | 60 | 405 | S90 | S90: 60 -> 285: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 285 -> 405: R9 of the Crossbow, damage over time >= 25 % (the Poacher 0.20 -> 0.26 at 70) |
-| `Skills/Hunter:[venomSnare].values.poison[2]` | 110 | 412 | S90 | S90: 110 -> 290: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 290 -> 412: see poison[1] |
+| `Skills/Hunter:[venomSnare].values.poison[1]` | 60 | 350 | S90 | S90: 60 -> 285: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 285 -> 405: R9 of the Crossbow, damage over time >= 25 % (the Poacher 0.20 -> 0.26 at 70); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
+| `Skills/Hunter:[venomSnare].values.poison[2]` | 110 | 356 | S90 | S90: 110 -> 290: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6); S147: 290 -> 412: see poison[1]; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Hunter:[volley].breakpoints[10].b.values.dmg` | 20 | 9 | S90 | S90: 20 -> 9: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7) |
 | `Skills/Hunter:[volley].breakpoints[5].a.add.hits` | 3 | 1 | S90 | S90: 3 -> 1: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7) |
 | `Skills/Hunter:[volley].breakpoints[5].b.values.dmg` | 15 | 4 | S144 | S144: 5B 5 -> 4: R4 0.176 -> 0.14 at 70 (rank 5 at 42 from 26) |
@@ -5977,7 +6034,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Warrior:[charge].unlock` | 3 | 4 | S143 | S143: 3 -> 4: C1 of the Warrior (DESIGN-18 §5 common ladder) |
 | `Skills/Warrior:[charge].values.dmg[1]` | 120 | 102 | S91 | S91: 120 -> 102: E2 R1 / T-SK2 of the Fury at L20 (with Mighty Strike); ranks 1-5 x0.85, rank 6 pinned |
 | `Skills/Warrior:[charge].values.dmg[2]` | 210 | 165 | S89 | S89: B R1: rank 10 210 -> 165 (shared base) |
-| `Skills/Warrior:[cleave].breakpoints[5].b.values.bleed` | 20 | 15 | S146 | S146: +20 -> +15: R4 of 5B 0.22 -> 0.16 at 45-100 (10A's stacks with Rending Cuts first), 0.12 -> 0.09 at 20 (0.08-0.17); R4_REPORT entry removed |
+| `Skills/Warrior:[cleave].breakpoints[5].b.values.bleed` | 20 | 14 | S146 | S146: +20 -> +15: R4 of 5B 0.22 -> 0.16 at 45-100 (10A's stacks with Rending Cuts first), 0.12 -> 0.09 at 20 (0.08-0.17); R4_REPORT entry removed; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Warrior:[cleave].unlock` | 10 | 3 | S143 | S143: the Berserker's row 1 (10) -> 3: A1 of Two-Handed |
 | `Skills/Warrior:[cleave].values.dmg[1]` | 140 | 115 | S143 | S143: 140 -> 115 at level 3: rank 3 (11) near the old rank 1 at 10, rank 5 (19) keeps the old rank 3 (knot) |
 | `Skills/Warrior:[cleave].values.dmg[2]` | 250 | 168 | S89 | S89: B R1: rank 10 250 -> 168 (shared base) |
@@ -6029,7 +6086,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Skills/Warrior:[rage].values.hp[2]` | – | 17 | nowy od S143 | S143: new (P1 of Two-Handed, 20): Fury exists only with Rage (Logic/Fury.cap): 6 stacks alone, the Berserker's nodes raise the cap to 10; +0.2-0.5 % damage per stack (0.4-1.2 put the Berserker, the damage reference of every class, 22 % above S142 at 70 and broke the Hunter's R7 and the Inquisitor's ratio); S146: new: rank 5 (56) +17 % maxHp: Morvane's biggest blow on the Berserker 1.06 -> 0.98 HP (no support), the Inquisitor's HP / Furia 1.39-1.40 (1.3-1.4), the Guardian's EHP band |
 | `Skills/Warrior:[rage].values.perStack[1]` | – | 0,2 | nowy od S143 | S143: new (P1 of Two-Handed, 20): Fury exists only with Rage (Logic/Fury.cap): 6 stacks alone, the Berserker's nodes raise the cap to 10; +0.2-0.5 % damage per stack (0.4-1.2 put the Berserker, the damage reference of every class, 22 % above S142 at 70 and broke the Hunter's R7 and the Inquisitor's ratio) |
 | `Skills/Warrior:[rage].values.perStack[2]` | – | 0,5 | nowy od S143 | S143: new (P1 of Two-Handed, 20): Fury exists only with Rage (Logic/Fury.cap): 6 stacks alone, the Berserker's nodes raise the cap to 10; +0.2-0.5 % damage per stack (0.4-1.2 put the Berserker, the damage reference of every class, 22 % above S142 at 70 and broke the Hunter's R7 and the Inquisitor's ratio) |
-| `Skills/Warrior:[rend].breakpoints[10].a.values.bleed` | 30 | 70 | S89 | S89: R4: 10A +30 -> +70 bleed, gain 0.07 -> 0.18 (band 0.17-0.28) |
+| `Skills/Warrior:[rend].breakpoints[10].a.values.bleed` | 30 | 58 | S89 | S89: R4: 10A +30 -> +70 bleed, gain 0.07 -> 0.18 (band 0.17-0.28); 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
 | `Skills/Warrior:[rend].unlock` | 26 | 15 | S143 | S143: the Berserker's row 4 (26) -> 15: S2 of Two-Handed |
 | `Skills/Warrior:[rend].values.bleed` | 40 | 10 | S89 | S89: B R1: bleed 40 -> 10 (armour-free bleed grows R1 70-100) |
 | `Skills/Warrior:[rend].values.dmg[1]` | 140 | 200 | S143 | S143: 280 -> 200 at level 15 (rank 4 at 27 226.7; the S91 band of the two-handed R1 at 20) |
@@ -6192,7 +6249,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 
 | moduł | kluczy | zmiany (sesja: powód) |
 | --- | --: | --: |
-| Arena | 132 | S128: arena blessings of every line by rarity 1-3: 15 / 35 / 70 tokens = 0.4 / 0.8 / 1.7 days of 3 matches; the gold price 20 x rarity^2 (20 / 80 / 180) is not comparable, they are bound; S126: DESIGN-17 §6 level brackets 20-39 / 40-59 / 60-79 / 80-100: matches only within a bracket, no gear levelling; S126: DESIGN-17 §6: Elo start 1000, K 32 (48 for the first 10 rated matches of a season), minimum 0, the usual 400-point scale; S126: DESIGN-17 §6 anti-farming: more than 3 matches a UTC day against the same opponent do not change the rating; the window shows the last 10 matches; S126: DESIGN-17 §6: the ranked arena opens at level 20 (the first bracket); S126: DESIGN-17 §6 1v1 rules: first to 2 of at most 3 rounds, 180 s a round, 3 potions a match, the duel countdown of 3 s; 5 s between rounds is an S126 decision; S128: DESIGN-17 §6 3v3: one round of at most 240 s, teams of 3, the team with fighters left wins; potions (3) and the countdown (3 s) copied from 1v1, no break between rounds (one round); S126: DESIGN-17 §6 rating window ±100 widened by 100 every 15 s; 15 s to accept and 300 s penalty for declining come from §6 S127 and are used locally already; 1 s queue tick technical; S126: DESIGN-17 §6 monthly season with the soft reset 1000 + (rating - 1000) x 0.5; S128: DESIGN-17 §6 season rewards: Diamond 150 and Master 300 Dragon Shards = about 2-4 of the smallest packs (100 SO), once a month for Diamond / Master; free shards for play, never sold; S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S128: DESIGN-17 §6: blessings in the arena shop up to Heroic (rarity 3); S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S126: DESIGN-17 §6 tiers: Bronze below 1100, Silver 1100, Gold 1300, Diamond 1500, Master 1700; S128: DESIGN-17 §6: 1v1 win 10 / loss 4, 3v3 win 12 / loss 5, the first 3 matches of a UTC day x2; 3 matches a day at 50% wins = 3 x 7 x 2 = 42 a day, ok. 294 a week; 10 matches a day = 42 + 7 x 7 = 91 a day (the cap in 6.6 days); S130: new table (DESIGN-17 §8): 32 per bracket, at least 4, signups 18:00-18:50 UTC (open -3600, close -600 s), organizer 18:55 (-300), 120 s to accept, 4 fields on a tournament server; restBetween 30 s and hallWeeks 4 are S130 decisions. Rewards: a weekly reward for 1 of 32 in a bracket; 200 SO (champion) = about the price of an average cosmetic, 100 (finalist) and 50 (each semifinal loser) less, looks and the cosmetic shop's currency only; 30 Arena Tokens to every fighter who showed up = 5% of the 600 week cap (outside it, like the S129 event tokens); a 7-day title, an aura and a frame never sold; S128: 5 rated matches (1v1 + 3v3) in a season before any season reward (S128 decision): without it every character that queued once would get Bronze; S128: DESIGN-17 §6: 600 a week (Monday 00:00 UTC) = 2.04 weeks of the 3-matches-a-day income (294): the cap stops farming (about 15 matches a day for 6 days), not normal play |
+| Arena | 134 | S128: arena blessings of every line by rarity 1-3: 15 / 35 / 70 tokens = 0.4 / 0.8 / 1.7 days of 3 matches; the gold price 20 x rarity^2 (20 / 80 / 180) is not comparable, they are bound; S126: DESIGN-17 §6 level brackets 20-39 / 40-59 / 60-79 / 80-100: matches only within a bracket, no gear levelling; S126: DESIGN-17 §6: Elo start 1000, K 32 (48 for the first 10 rated matches of a season), minimum 0, the usual 400-point scale; S126: DESIGN-17 §6 anti-farming: more than 3 matches a UTC day against the same opponent do not change the rating; the window shows the last 10 matches; S126: DESIGN-17 §6: the ranked arena opens at level 20 (the first bracket); S126: DESIGN-17 §6 1v1 rules: first to 2 of at most 3 rounds, 180 s a round, 3 potions a match, the duel countdown of 3 s; 5 s between rounds is an S126 decision; S128: DESIGN-17 §6 3v3: one round of at most 240 s, teams of 3, the team with fighters left wins; potions (3) and the countdown (3 s) copied from 1v1, no break between rounds (one round); S126: DESIGN-17 §6 rating window ±100 widened by 100 every 15 s; 15 s to accept and 300 s penalty for declining come from §6 S127 and are used locally already; 1 s queue tick technical; S126: DESIGN-17 §6 monthly season with the soft reset 1000 + (rating - 1000) x 0.5; S128: DESIGN-17 §6 season rewards: Diamond 150 and Master 300 Dragon Shards = about 2-4 of the smallest packs (100 SO), once a month for Diamond / Master; free shards for play, never sold; S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S128: DESIGN-17 §6: blessings in the arena shop up to Heroic (rarity 3); S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S126: DESIGN-17 §6 tiers: Bronze below 1100, Silver 1100, Gold 1300, Diamond 1500, Master 1700; S128: DESIGN-17 §6: 1v1 win 10 / loss 4, 3v3 win 12 / loss 5, the first 3 matches of a UTC day x2; 3 matches a day at 50% wins = 3 x 7 x 2 = 42 a day, ok. 294 a week; 10 matches a day = 42 + 7 x 7 = 91 a day (the cap in 6.6 days); S130: new table (DESIGN-17 §8): 32 per bracket, at least 4, signups 18:00-18:50 UTC (open -3600, close -600 s), organizer 18:55 (-300), 120 s to accept, 4 fields on a tournament server; restBetween 30 s and hallWeeks 4 are S130 decisions. Rewards: a weekly reward for 1 of 32 in a bracket; 200 SO (champion) = about the price of an average cosmetic, 100 (finalist) and 50 (each semifinal loser) less, looks and the cosmetic shop's currency only; 30 Arena Tokens to every fighter who showed up = 5% of the 600 week cap (outside it, like the S129 event tokens); a 7-day title, an aura and a frame never sold; 2026-12-11: owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week; S128: 5 rated matches (1v1 + 3v3) in a season before any season reward (S128 decision): without it every character that queued once would get Bronze; S128: DESIGN-17 §6: 600 a week (Monday 00:00 UTC) = 2.04 weeks of the 3-matches-a-day income (294): the cap stops farming (about 15 matches a day for 6 days), not normal play |
 | BossTuning | 87 | S159: new: studs of the circle bouncing projectiles reflect off (dungeon floor 74 with nothing solid within 50; world boss spot 70); S117: FIX 2026-10-15 (owner): new table, shield-phase casts and anti-kiting ranged attacks outside the S87 schedule; S117: FIX 2026-10-15 (owner): new table, shield-phase casts and anti-kiting ranged attacks outside the S87 schedule; S159: the shield extra is now a 3-arm spiral of soul bolts (mv_spiral), longer than the old single area: every 6 s instead of 4 so the shield phase keeps the same pressure; S117: FIX 2026-10-15 (owner): new keys, kiting = no fighter within 14 studs for 2.5 s; S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S93: 0.7 -> 2.2 (C2): one lava tick 6.5 % -> 20 % of a level 70 Mage after atkMul 0.36 (15-25 %); S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S94: C4: 1.4 -> 3.9: one storm tick 38 % of a level 100 Mage's HP after atkMul 0.38 (30-45 %); S159: new: which boss attacks fly as dodgeable patterns (replace: same damage, one hit), extra patterns after area attacks and timed ambient patterns per phase (phase 2+ escalation); damage = x the boss attack per hit, capped by tests/hazards.spec (owner COMBAT 2026-10-21) |
 | Crafting | 9306 | S94: K2: chest pieces, gloves and boots of tiers 75-85 take 2 yeti fur, of 90-100 2 frost scale (first use of the scale); 2026-12-10: owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
 | GuildProgress | 110 | S159a: new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds) |
@@ -6208,9 +6265,9 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | Quests/Boss | 28 | S98: new module: one Slayer quest per boss from the dungeon entry level (15 / 40 / 65 / 95), EXP = 2% of the band's EXP (QuestBudget.bossQuestExp), gold 1.5x the main-quest gold, 2 dungeon stones of the region |
 | Quests/Contracts | 551 | S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S109: S109 audit (D3): contracts 1-3 give gold only; the tutorial pays levels 1-2 in full (no grinding in the S94 base), so their EXP (12 + 25 + 45) only carried into level 3 and clamped monsterExpMul(3) at MUL_MIN (raw 0.14); now 0.875 as in S98; S134k: new: Hunter's Marks per contract base 2 + 1 per 10 levels + 10 on every 10th (2 / 13 / 14 / 6 / 19 / 11 at L1 / 10 / 20 / 45 / 70 / 99, 738 over 1-99): 10-15 marks an hour of contracts of the own level (decade mean), the shop's value of that hour 6-13% of its gold (Balance.targetsS134k value); S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S134k: new: at least 4 kills of the kind (6, the start, made contracts 5 and 8 1.8-4.3 x as long as in S99; 4 keeps every level 4-99 <= 1.2 x); S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S134k: new: a kind under 20% of the area's normal monsters is not the target while the area has another (the Bandit of the Crow Field, 8%: 2 kills took 25 kills of the area); S134k: regenerated list: n = the kills of one monster kind (max(minKindKills, round(killsAt x the kind's share of the area))), a contract takes 0.95-1.19 x the S99 time on 4-99 (Balance.targetsS134k time); reward.marks = Logic/Contracts.marksFor(L) (2-11, +10 on every 10th, 738 over 1-99); EXP and gold unchanged; S109: S109 audit (D3): contracts below RULES.expFrom give no EXP (L3 was clamped at MUL_MIN); S134k: regenerated list: n = the kills of one monster kind (max(minKindKills, round(killsAt x the kind's share of the area))), a contract takes 0.95-1.19 x the S99 time on 4-99 (Balance.targetsS134k time); reward.marks = Logic/Contracts.marksFor(L) (2-11, +10 on every 10th, 738 over 1-99); EXP and gold unchanged |
 | Quests/Weekly | 151 | S98: new module: 3 weekly contracts (0.30 of expToNext = 2x the daily, gold 2x, a blessing one rarity above the daily, essences) and the boss contract (2 wins, 0.50 of expToNext, gold 5x the daily, a fortune blessing 3 / 4, essences; no Legend Cores or dungeon stones), outside the quest EXP budget; S159: owner 2026-10-20: a weekly contract 0.25 of expToNext (was 0.30), hunts in the level range, a hand-in template (8); set bonus 0.20 of expToNext, essence, 8 shards once per account and week from level 10, no gold (T-EC3); the boss contract unchanged |
-| ScheduledEvents | 29 | S129: new module (DESIGN-17 §7): the Blood Moon Tuesday and Thursday 19:00 UTC (weekday 2 / 4, hour 19, minute 0), 30 min, warnings 10 min and 1 min before; quietBefore 600 s = no S101 world event in the 10 min before (S129 decision); points: player 10, Elite 1, Elite II 5, 0 for a victim 8+ levels lower, the same victim at most 2 times; rewards: participation from 5 points = 20 Arena Tokens (3.3% of the 600 week cap, outside it) + a Unique blessing (rarity 2), title for the region top 100 for 7 days, frame for the top 10, 100 Dragon Shards for the 1st place (the smallest shop pack); eliteChance 0.15 (S129 decision, odejście from eliteMul 1.5): open regions have no Elites, so a normal group respawning during the event comes back as one Elite with 0.15; a group killed at every respawn (30-45 s) brings about 7 Elites in 30 min, see BALANS.md Blood Moon; S130: the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0) |
+| ScheduledEvents | 29 | S129: new module (DESIGN-17 §7): the Blood Moon Tuesday and Thursday 19:00 UTC (weekday 2 / 4, hour 19, minute 0), 30 min, warnings 10 min and 1 min before; quietBefore 600 s = no S101 world event in the 10 min before (S129 decision); points: player 10, Elite 1, Elite II 5, 0 for a victim 8+ levels lower, the same victim at most 2 times; rewards: participation from 5 points = 20 Arena Tokens (3.3% of the 600 week cap, outside it) + a Unique blessing (rarity 2), title for the region top 100 for 7 days, frame for the top 10, 100 Dragon Shards for the 1st place (the smallest shop pack); eliteChance 0.15 (S129 decision, odejście from eliteMul 1.5): open regions have no Elites, so a normal group respawning during the event comes back as one Elite with 0.15; a group killed at every respawn (30-45 s) brings about 7 Elites in 30 min, see BALANS.md Blood Moon; 2026-12-11: owner 2026-12-11: Blood Moon regions without the Meadows (levels 1-20): high levels could gank new players twice a week; S130: the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0) |
 | Seasons | 46 | S152: new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day; S152: new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day; S159: 4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day |
-| SkillCurves | 70 | S91: 232.2 -> 196 (x0.845, R1 / T-SK2 Kingslayer at L20); S91: new, 232.38 pinned (rank 6 before S91); S144: new: Arrow Rain unlocks at 3, rank 5 (19) keeps the old rank 3 (18); S143: new: Bloodlust unlocks at 10, rank 3 (18) and rank 4 (22) keep the old ranks 1 and 2; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 213.3 -> 186, rank 10 kept: R9 of the hammer pool at 45 <= 0.86 x Furia; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 270 -> 237 with dmg[8]; S143: new: Brutal Strike on Mighty Strike's S91 knots (rank 5 187, rank 6 pinned); S142: Chain Lightning unlocks at 3: rank 5 (level 19) 140 (the old rank 3 at 18 was 129: lightning's area at 20), rank 6 (level 23) keeps the old rank 4 (level 22); S91: 160 -> 136 (x0.85, R1 Fury at L20); S91: new, 161 pinned (rank 6 before S91); S145: new: Circle of Light unlocks at 12, rank 3 (20) keeps the old rank 2 (18); S143: Cleave unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 164.4; S143: new: Crushing Blow unlocks at 15, rank 9 (47) keeps the old rank 1 (300); S147: new: rank 8 (level 68) pinned for the rank 10 260 -> 248; S90: - -> 30: C3 / F1: rank 4 pinned at today's 30 so rank 10 can move without changing 1-20; S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S146: new, 14.67 pinned (rank 4 at 47 before S146) for the rank 5 20 -> 22; S144: Double Shot unlocks at 15: the S91 knots move from ranks 5 / 6 (19 / 23) to ranks 2 / 3 (19 / 23), the same numbers; S144: new: the Drive unlocks at 60 (row 8), rank 6 (79) keeps the old rank 1 at 80; S143: new: Earthquake unlocks at 26, rank 2 (30) keeps the old rank 1; S140: 173 -> 162: Fireball's ranks <= 20 x0.94 (the fire variants' R1 at 20), rank 6 pinned; S91: new, 207.03 pinned (rank 6 before S91); S140: 174 -> 160: Magic Bolt's ranks <= 20 x0.92 (the fire variants' R1 at 20), rank 6 pinned; S142: 160 -> 115: Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S91: new, 236.92 pinned (rank 6 before S91); S142: 236.9 -> 170.6 (x0.72): Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S142: new: Thunderstorm unlocks at 26, rank 6 (level 46) 32 near the old rank 1 at 45 x 1.3; S141: new: Frost Nova unlocks at 6, rank 4 (level 18) keeps the old rank 1 (120), rank 5 (level 22) the old rank 2; S147: new: rank 7 (level 39) pinned for the rank 10 330 -> 360; S92: new, 16.89 pinned (rank 5 at 19 before S92); S92: new 17.9 (G2): rank 6 (L23) near rank 10; T-SK5 0.249 -> 0.269 at 30; S92: new, 9.78 pinned (rank 5 at 19 before S92); S92: new 11.6 (G2): rank 6 (L23) with the heal knot of 25; S144: new: Heartseeker unlocks at 40, rank 6 (60) keeps the old rank 1; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S147: x0.93 (level 21): with the rank 10 302.9 -> 281.7, the Crossbow's damage moves to its poison (R9: damage over time >= 25 % from 45; R7 of the heavy crossbow <= 1.35 at 100); S91: new, 226 (x0.88 of 256.7, R1 Inquisitor at L20); S145: 226 -> 190: R1 of the Mace and Flail pool at 20 in the S91 band with Brand of Light from 15 (DESIGN-18 §6.4); S91: new, 273.33 pinned (rank 6 before S91); S145: 273.33 -> 240: no jump at 21 after the lower rank 5 (190); S91: new, 182.72 pinned (rank 5 before S91); S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S147: new: rank 8 (level 68) pinned for the rank 10 300 -> 283.3; S143: new: Intercept unlocks at 10, ranks 5 and 6 (26, 30) keep the old ranks 1 and 2; S145: new: Judgement unlocks at 40, rank 2 (44) keeps the old rank 1 (45); S146: 320 -> 290 with the rank 1 300 -> 270 (R9 of the hammer pool at 45); S145: new: Light Ray on Holy Strike's knots before S145 x0.85; S142: new: Lightning Bolt's ranks <= 20 cut like Fire Bolt's (rank 5 170 at 17 for the S91 band), rank 6 265 near rank 10; S147: new: rank 8 (level 68) pinned for the rank 10 200 -> 280; S140: new: Meteor unlocks at 26, rank 2 (level 30) keeps the old rank 1 (98); S91: 220 -> 187 (x0.85, R1 Fury at L20); S91: new, 220.4 pinned (rank 6 before S91); S146: 220.4 -> 196 (with rank 10 222 -> 200): R1 of Sword and Shield (the Defender) at 45 / 100 <= 1.15 x its R1 at 20 (2.26 / 2.30 -> 2.19 / 2.24, limit 2.26); S144: Piercing Arrow unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 235.6; S145: new: Radiance unlocks at 3, ranks 5 / 6 (19 / 23) keep the old ranks 4 / 5 (18 / 22); S147: new: rank 8 (level 68) of the x1.15 pair pinned for the rank 10 265 -> 420; S145: new: Shield of Faith unlocks at 10, rank 3 (18) keeps the old rank 1; S147: new: rank 7 (level 39) pinned for the rank 10 400 -> 460; S147: new: rank 2 (level 19) pinned (1-20 frozen) for the rank 10 152 -> 137; S147: new: rank 2 (level 19) pinned for the poison 50 -> 57.5 at rank 10; S144: new: Volley unlocks at 26, rank 2 (30) keeps the old rank 1 |
+| SkillCurves | 70 | S91: 232.2 -> 196 (x0.845, R1 / T-SK2 Kingslayer at L20); S91: new, 232.38 pinned (rank 6 before S91); S144: new: Arrow Rain unlocks at 3, rank 5 (19) keeps the old rank 3 (18); S143: new: Bloodlust unlocks at 10, rank 3 (18) and rank 4 (22) keep the old ranks 1 and 2; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 213.3 -> 186, rank 10 kept: R9 of the hammer pool at 45 <= 0.86 x Furia; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 270 -> 237 with dmg[8]; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band; S143: new: Brutal Strike on Mighty Strike's S91 knots (rank 5 187, rank 6 pinned); S142: Chain Lightning unlocks at 3: rank 5 (level 19) 140 (the old rank 3 at 18 was 129: lightning's area at 20), rank 6 (level 23) keeps the old rank 4 (level 22); S91: 160 -> 136 (x0.85, R1 Fury at L20); S91: new, 161 pinned (rank 6 before S91); S145: new: Circle of Light unlocks at 12, rank 3 (20) keeps the old rank 2 (18); S143: Cleave unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 164.4; S143: new: Crushing Blow unlocks at 15, rank 9 (47) keeps the old rank 1 (300); S147: new: rank 8 (level 68) pinned for the rank 10 260 -> 248; S90: - -> 30: C3 / F1: rank 4 pinned at today's 30 so rank 10 can move without changing 1-20; S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S146: new, 14.67 pinned (rank 4 at 47 before S146) for the rank 5 20 -> 22; S144: Double Shot unlocks at 15: the S91 knots move from ranks 5 / 6 (19 / 23) to ranks 2 / 3 (19 / 23), the same numbers; S144: new: the Drive unlocks at 60 (row 8), rank 6 (79) keeps the old rank 1 at 80; S143: new: Earthquake unlocks at 26, rank 2 (30) keeps the old rank 1; S140: 173 -> 162: Fireball's ranks <= 20 x0.94 (the fire variants' R1 at 20), rank 6 pinned; S91: new, 207.03 pinned (rank 6 before S91); S140: 174 -> 160: Magic Bolt's ranks <= 20 x0.92 (the fire variants' R1 at 20), rank 6 pinned; S142: 160 -> 115: Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S91: new, 236.92 pinned (rank 6 before S91); S142: 236.9 -> 170.6 (x0.72): Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S142: new: Thunderstorm unlocks at 26, rank 6 (level 46) 32 near the old rank 1 at 45 x 1.3; S141: new: Frost Nova unlocks at 6, rank 4 (level 18) keeps the old rank 1 (120), rank 5 (level 22) the old rank 2; S147: new: rank 7 (level 39) pinned for the rank 10 330 -> 360; S92: new, 16.89 pinned (rank 5 at 19 before S92); S92: new 17.9 (G2): rank 6 (L23) near rank 10; T-SK5 0.249 -> 0.269 at 30; S92: new, 9.78 pinned (rank 5 at 19 before S92); S92: new 11.6 (G2): rank 6 (L23) with the heal knot of 25; S144: new: Heartseeker unlocks at 40, rank 6 (60) keeps the old rank 1; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S147: x0.93 (level 21): with the rank 10 302.9 -> 281.7, the Crossbow's damage moves to its poison (R9: damage over time >= 25 % from 45; R7 of the heavy crossbow <= 1.35 at 100); S91: new, 226 (x0.88 of 256.7, R1 Inquisitor at L20); S145: 226 -> 190: R1 of the Mace and Flail pool at 20 in the S91 band with Brand of Light from 15 (DESIGN-18 §6.4); S91: new, 273.33 pinned (rank 6 before S91); S145: 273.33 -> 240: no jump at 21 after the lower rank 5 (190); S91: new, 182.72 pinned (rank 5 before S91); S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S147: new: rank 8 (level 68) pinned for the rank 10 300 -> 283.3; S143: new: Intercept unlocks at 10, ranks 5 and 6 (26, 30) keep the old ranks 1 and 2; S145: new: Judgement unlocks at 40, rank 2 (44) keeps the old rank 1 (45); S146: 320 -> 290 with the rank 1 300 -> 270 (R9 of the hammer pool at 45); S145: new: Light Ray on Holy Strike's knots before S145 x0.85; S142: new: Lightning Bolt's ranks <= 20 cut like Fire Bolt's (rank 5 170 at 17 for the S91 band), rank 6 265 near rank 10; S147: new: rank 8 (level 68) pinned for the rank 10 200 -> 280; S140: new: Meteor unlocks at 26, rank 2 (level 30) keeps the old rank 1 (98); S91: 220 -> 187 (x0.85, R1 Fury at L20); S91: new, 220.4 pinned (rank 6 before S91); S146: 220.4 -> 196 (with rank 10 222 -> 200): R1 of Sword and Shield (the Defender) at 45 / 100 <= 1.15 x its R1 at 20 (2.26 / 2.30 -> 2.19 / 2.24, limit 2.26); S144: Piercing Arrow unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 235.6; S145: new: Radiance unlocks at 3, ranks 5 / 6 (19 / 23) keep the old ranks 4 / 5 (18 / 22); S147: new: rank 8 (level 68) of the x1.15 pair pinned for the rank 10 265 -> 420; S145: new: Shield of Faith unlocks at 10, rank 3 (18) keeps the old rank 1; S147: new: rank 7 (level 39) pinned for the rank 10 400 -> 460; S147: new: rank 2 (level 19) pinned (1-20 frozen) for the rank 10 152 -> 137; S147: new: rank 2 (level 19) pinned for the poison 50 -> 57.5 at rank 10; S144: new: Volley unlocks at 26, rank 2 (30) keeps the old rank 1 |
 | SkillPools/Cleric | 1 | S137: new module (DESIGN-18 §4.2): pool version 1 (light, hammer; transitional); S145: 2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset; 2026-12-07: pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
 | SkillPools/Hunter | 1 | S137: new module (DESIGN-18 §4.2): pool version 1 (bow, crossbow; transitional); S144: 2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset; 2026-12-07: pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
 | SkillPools/Mage | 1 | S137: new module (DESIGN-18 §4.2): pool version 1 (fire, ice, lightning; transitional); S142: 4 -> 5 (DESIGN-18 §10): the lightning pool, Fire Bolt fire only, a free reset; 2026-12-07: pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
@@ -6890,9 +6947,9 @@ Gracz konwencji S32 (Zwykły, ilvl = poziom − 2, `Balance.statsFor`) z pasywka
 
 | klasa · build · poziom | R1 | T-SK2 | T-SK3 | DPS 1 cel 60 s | grupa 3 × 8 s | maks. HP | EHP |
 | --- | --: | --: | --: | --: | --: | --: | --: |
-| Warrior base 5 | 1,79 | 1,97 | 1,39 | 48 | 73 | 408 | 32,0 |
-| Warrior base 10 | 1,81 | 2,17 | 1,22 | 112 | 163 | 664 | 37,3 |
-| Warrior base 15 | 1,86 | 2,35 | 1,00 | 200 | 253 | 911 | 38,4 |
+| Warrior base 5 | 1,79 → 1,80 | 1,97 → 1,98 | 1,39 → 1,40 | 48 | 73 | 408 | 32,0 |
+| Warrior base 10 | 1,81 → 1,82 | 2,17 → 2,18 | 1,22 → 1,23 | 112 | 163 → 165 | 664 | 37,3 |
+| Warrior base 15 | 1,86 | 2,35 → 2,36 | 1,00 | 200 | 253 → 254 | 911 | 38,4 |
 | Warrior base.loadout 5 | 1,79 | 1,99 | 1,37 | 42 | 64 | 430 | 36,1 |
 | Warrior base.loadout 10 | 1,84 | 2,19 | 1,36 | 97 | 157 | 706 | 42,7 |
 | Warrior base.loadout 15 | 1,88 | 2,54 | 1,18 | 172 | 273 | 975 | 44,3 |
@@ -6900,10 +6957,10 @@ Gracz konwencji S32 (Zwykły, ilvl = poziom − 2, `Balance.statsFor`) z pasywka
 | Warrior guardian.defender 15 | 1,86 | 2,34 | 1,19 | 148 | 222 | 1158 | 53,4 |
 | Warrior guardian.loner 10 | 1,73 | 1,82 | 1,22 | 82 | 105 | 829 | 50,5 |
 | Warrior guardian.loner 15 | 1,78 | 2,34 | 1,19 | 142 | 222 | 1158 | 53,0 |
-| Warrior berserker.fury 10 | 1,82 | 2,18 | 1,23 | 114 | 168 | 664 | 33,4 |
-| Warrior berserker.fury 15 | 1,94 | 2,63 | 1,21 | 210 | 345 | 911 | 37,1 |
-| Warrior berserker.butcher 10 | 1,82 | 2,18 | 1,23 | 114 | 168 | 664 | 33,4 |
-| Warrior berserker.butcher 15 | 1,94 | 2,63 | 1,21 | 210 | 345 | 911 | 37,1 |
+| Warrior berserker.fury 10 | 1,82 → 1,83 | 2,18 → 2,19 | 1,23 → 1,24 | 114 | 168 → 170 | 664 | 33,4 |
+| Warrior berserker.fury 15 | 1,94 | 2,63 → 2,65 | 1,21 → 1,22 | 210 | 345 → 350 | 911 | 37,1 |
+| Warrior berserker.butcher 10 | 1,82 → 1,83 | 2,18 → 2,19 | 1,23 → 1,24 | 114 | 168 → 170 | 664 | 33,4 |
+| Warrior berserker.butcher 15 | 1,94 | 2,63 → 2,65 | 1,21 → 1,22 | 210 | 345 → 350 | 911 | 37,1 |
 | Warrior standard.commander 10 | 1,82 | 2,01 | 1,39 | 87 | 134 | 809 | 44,3 |
 | Warrior standard.commander 15 | 1,94 | 2,34 | 1,19 | 156 | 225 | 1135 | 50,6 |
 | Warrior standard.warden 10 | 1,73 | 1,90 | 1,37 | 90 | 135 | 809 | 44,3 |
@@ -6916,9 +6973,9 @@ Gracz konwencji S32 (Zwykły, ilvl = poziom − 2, `Balance.statsFor`) z pasywka
 | Hunter marksman.eliteHunter 10 | 1,67 | 1,70 | 1,44 | 102 | 149 | 638 | 31,3 |
 | Hunter marksman.eliteHunter 15 | 2,02 | 2,25 | 1,34 | 224 | 334 | 884 | 32,6 |
 | Hunter trapper.poacher 10 | 1,83 | 2,09 | 1,25 | 104 | 149 | 668 | 32,8 |
-| Hunter trapper.poacher 15 | 1,95 | 2,41 | 1,25 | 203 | 315 | 921 | 34,1 |
+| Hunter trapper.poacher 15 | 1,95 → 1,96 | 2,41 → 2,43 | 1,25 | 203 → 204 | 315 → 316 | 921 | 34,1 |
 | Hunter trapper.poisoner 10 | 1,84 | 2,14 | 1,27 | 105 | 154 | 668 | 32,8 |
-| Hunter trapper.poisoner 15 | 1,96 | 2,44 | 1,27 | 204 | 324 | 921 | 34,1 |
+| Hunter trapper.poisoner 15 | 1,96 → 1,97 | 2,44 → 2,46 | 1,27 | 204 → 206 | 324 → 325 | 921 | 34,1 |
 | Hunter scout.partyHunter 10 | 1,67 | 1,71 | 1,43 | 91 | 134 | 746 | 37,0 |
 | Hunter scout.partyHunter 15 | 2,12 | 2,34 | 1,37 | 207 | 314 | 1044 | 39,0 |
 | Hunter scout.tracker 10 | 1,69 | 1,76 | 1,40 | 88 | 129 | 746 | 37,0 |
@@ -6951,17 +7008,17 @@ Gracz konwencji S32 (Zwykły, ilvl = poziom − 2, `Balance.statsFor`) z pasywka
 | Mage arcanist.arcanistLightning 15 | 2,25 | 2,28 | 1,15 | 304 | 352 | 689 | 23,4 |
 | Cleric base 5 | 1,71 | 1,80 | 1,35 | 36 | 52 | 514 | 42,8 |
 | Cleric base 10 | 1,74 | 1,83 | 1,39 | 81 | 118 | 861 | 46,1 |
-| Cleric base 15 | 1,84 | 1,95 | 1,44 | 145 | 221 | 1220 | 49,2 |
+| Cleric base 15 | 1,84 | 1,95 | 1,44 | 145 → 144 | 221 → 220 | 1220 | 49,2 |
 | Cleric healer.dungeon 10 | 1,69 | 1,78 | 1,00 | 78 | 82 | 861 | 46,1 |
 | Cleric healer.dungeon 15 | 1,74 | 1,84 | 1,00 | 135 | 142 | 1220 | 49,2 |
 | Cleric healer.solo 10 | 1,76 | 1,88 | 1,43 | 87 | 133 | 819 | 40,8 |
 | Cleric healer.solo 15 | 1,82 | 1,95 | 1,48 | 154 | 245 | 1158 | 43,2 |
 | Cleric fortune.plunder 10 | 1,75 | 1,84 | 1,39 | 85 | 125 | 819 | 40,8 |
-| Cleric fortune.plunder 15 | 1,85 | 1,96 | 1,44 | 159 | 244 | 1158 | 43,2 |
+| Cleric fortune.plunder 15 | 1,85 → 1,84 | 1,96 | 1,44 | 159 | 244 → 243 | 1158 | 43,2 |
 | Cleric inquisitor.solo 10 | 1,75 | 1,84 | 1,39 | 80 | 118 | 915 | 46,1 |
-| Cleric inquisitor.solo 15 | 1,85 | 1,96 | 1,44 | 138 | 212 | 1302 | 49,2 |
+| Cleric inquisitor.solo 15 | 1,85 → 1,84 | 1,96 | 1,44 | 138 | 212 | 1302 | 49,2 |
 | Cleric inquisitor.bulwark 10 | 1,75 | 1,84 | 1,39 | 77 | 113 | 957 | 51,8 |
-| Cleric inquisitor.bulwark 15 | 1,85 | 1,96 | 1,44 | 132 | 202 | 1364 | 55,6 |
+| Cleric inquisitor.bulwark 15 | 1,85 → 1,84 | 1,96 | 1,44 | 132 | 202 | 1364 | 55,6 |
 
 ### Kotwica L20 (S91)
 
@@ -6973,15 +7030,15 @@ Stan po przestrojeniu 1–20 (S91): podstawa klasy bez ścieżki głównej i ka�
 | Warrior base.loadout | 1,95 | 2,65 | 1,18 | 273 | 438 | 1243 | 45,9 | – |
 | Warrior guardian.defender | 1,96 | 2,46 | 1,22 | 233 | 355 | 1588 | 59,7 | – |
 | Warrior guardian.loner | 1,86 | 2,46 | 1,22 | 220 | 355 | 1588 | 59,7 | – |
-| Warrior berserker.fury | 2,11 | 2,75 | 1,21 | 391 | 616 | 1159 | 38,1 | – |
-| Warrior berserker.butcher | 2,11 | 2,75 | 1,21 | 391 | 616 | 1159 | 38,1 | – |
+| Warrior berserker.fury | 2,11 | 2,75 → 2,76 | 1,21 → 1,22 | 391 → 392 | 616 → 623 | 1159 | 38,1 | – |
+| Warrior berserker.butcher | 2,11 | 2,75 → 2,76 | 1,21 → 1,22 | 391 → 392 | 616 → 623 | 1159 | 38,1 | – |
 | Warrior standard.commander | 2,04 | 2,46 | 1,22 | 246 | 362 | 1562 | 58,7 | – |
 | Warrior standard.warden | 1,94 | 2,30 | 1,21 | 257 | 370 | 1562 | 58,7 | – |
 | Hunter base | 2,09 | 2,64 | 1,30 | 392 | 647 | 1123 | 33,6 | – |
 | Hunter marksman.kingslayer | 2,17 | 2,61 | 1,22 | 393 | 577 | 1123 | 33,6 | – |
 | Hunter marksman.eliteHunter | 2,11 | 2,24 | 1,50 | 382 | 609 | 1123 | 33,6 | – |
-| Hunter trapper.poacher | 2,17 | 2,51 | 1,27 | 359 | 525 | 1183 | 35,5 | – |
-| Hunter trapper.poisoner | 2,18 | 2,61 | 1,28 | 360 | 550 | 1183 | 35,5 | – |
+| Hunter trapper.poacher | 2,17 → 2,20 | 2,51 → 2,54 | 1,27 → 1,26 | 359 → 363 | 525 → 529 | 1183 | 35,5 | – |
+| Hunter trapper.poisoner | 2,18 → 2,20 | 2,61 → 2,63 | 1,28 → 1,27 | 360 → 364 | 550 → 554 | 1183 | 35,5 | – |
 | Hunter scout.partyHunter | 2,12 | 2,26 | 1,51 | 338 | 545 | 1340 | 40,5 | – |
 | Hunter scout.tracker | 2,15 | 2,41 | 1,50 | 333 | 559 | 1340 | 40,5 | – |
 | Mage base | 2,51 | 2,56 | 1,38 | 435 | 614 | 1092 | 30,2 | 3,12 |
@@ -6996,13 +7053,13 @@ Stan po przestrojeniu 1–20 (S91): podstawa klasy bez ścieżki głównej i ka�
 | Mage arcanist.arcanistFire | 2,44 | 2,29 | 1,26 | 519 | 614 | 857 | 23,3 | 2,46 |
 | Mage arcanist.arcanistIce | 2,16 | 2,13 | 1,39 | 461 | 629 | 857 | 23,3 | 2,68 |
 | Mage arcanist.arcanistLightning | 2,70 | 2,54 | 1,17 | 575 | 634 | 857 | 23,3 | 3,06 |
-| Cleric base | 1,96 | 2,10 | 1,79 | 239 | 457 | 1567 | 50,9 | 0,20 |
+| Cleric base | 1,96 → 1,97 | 2,10 → 2,12 | 1,79 → 1,78 | 239 → 240 | 457 → 459 | 1567 | 50,9 | 0,20 |
 | Cleric healer.dungeon | 1,80 | 1,90 | 1,00 | 217 | 229 | 1567 | 50,9 | 0,22 |
 | Cleric healer.solo | 1,88 | 2,02 | 1,51 | 246 | 399 | 1485 | 44,7 | 0,21 |
-| Cleric fortune.plunder | 1,98 | 2,12 | 1,85 | 261 | 518 | 1485 | 44,7 | 0,18 |
-| Cleric inquisitor.solo | 2,09 | 2,25 | 1,48 | 231 | 366 | 1677 | 51,1 | 0,20 |
-| Cleric inquisitor.bulwark | 2,09 | 2,25 | 1,48 | 220 | 350 | 1759 | 57,9 | 0,19 |
-| T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy) | 1,79 |
+| Cleric fortune.plunder | 1,98 → 1,99 | 2,12 → 2,14 | 1,85 → 1,84 | 261 → 263 | 518 → 520 | 1485 | 44,7 | 0,18 |
+| Cleric inquisitor.solo | 2,09 → 2,10 | 2,25 → 2,26 | 1,48 → 1,47 | 231 → 232 | 366 → 368 | 1677 | 51,1 | 0,20 |
+| Cleric inquisitor.bulwark | 2,09 → 2,10 | 2,25 → 2,26 | 1,48 → 1,47 | 220 → 221 | 350 → 351 | 1759 | 57,9 | 0,19 |
+| T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy) | 1,79 → 1,80 |
 | konwencja Warrior 20: 1 na 1 s / HP, grupa | 7,6 | 14% | 40% |
 | konwencja Hunter 20: 1 na 1 s / HP, grupa | 6,1 | 15% | 41% |
 | konwencja Mage 20: 1 na 1 s / HP, grupa | 6,0 | 17% | 47% |
@@ -7357,9 +7414,9 @@ Odpowiedź 26, ROZWOJ 7.5: bez przechwytu, leczenia innych i prowokacji; mikstur
 
 | drużyna | walka s | limit s | przyjmowane / podtrzymanie (najgorszy) | największy cios / HP | mikstury (najwięcej) |
 | --- | --: | --: | --: | --: | --: |
-| 3 | 209,0 | 480,0 → 384,0 | 0,05 | 45% | 7,1 |
-| 4 | 179,4 | 480,0 → 384,0 | 0,05 | 45% | 5,8 |
-| 5 | 141,7 | 480,0 → 384,0 | 0,05 | 45% | 4,4 |
+| 3 | 209,0 → 208,9 | 480,0 → 384,0 | 0,05 | 45% | 7,1 |
+| 4 | 179,4 → 179,2 | 480,0 → 384,0 | 0,05 | 45% | 5,8 |
+| 5 | 141,7 → 141,6 | 480,0 → 384,0 | 0,05 | 45% | 4,4 |
 
 ### Rodzaje regionu (1-20, meadows)
 
@@ -8472,18 +8529,18 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | Tempo: m(19) / m(18) | 1,04 | 0,97–1,30 | w paśmie | S91 (asertowane) |
 | Tempo: m(20) / m(19) | 1,03 | ≤ 1,30 | w paśmie | S91 (asertowane) |
 | Tempo: h(20) / h(19) | 1,01 | ≤ 1,30 | w paśmie | S91 (asertowane) |
-| T-SK6 Grimrok: Uzdrowiciel lochowy na Obrońcy | 1,79 | 1,00–2,00 | w paśmie | S91 (asertowane) |
-| Grimrok bez wsparcia, 3 graczy: s | 209,00 | ≤ 384,00 | w paśmie | S91 (asertowane) |
+| T-SK6 Grimrok: Uzdrowiciel lochowy na Obrońcy | 1,80 | 1,00–2,00 | w paśmie | S91 (asertowane) |
+| Grimrok bez wsparcia, 3 graczy: s | 208,90 | ≤ 384,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 3 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,05 | ≤ 1,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 3 graczy: największy cios / HP | 0,45 | ≤ 1,00 | w paśmie | S91 (asertowane) |
-| Grimrok bez wsparcia, 4 graczy: s | 179,36 | ≤ 384,00 | w paśmie | S91 (asertowane) |
+| Grimrok bez wsparcia, 4 graczy: s | 179,23 | ≤ 384,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 4 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,05 | ≤ 1,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 4 graczy: największy cios / HP | 0,45 | ≤ 1,00 | w paśmie | S91 (asertowane) |
-| Grimrok bez wsparcia, 5 graczy: s | 141,72 | ≤ 384,00 | w paśmie | S91 (asertowane) |
+| Grimrok bez wsparcia, 5 graczy: s | 141,64 | ≤ 384,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 5 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,05 | ≤ 1,00 | w paśmie | S91 (asertowane) |
 | Grimrok bez wsparcia, 5 graczy: największy cios / HP | 0,45 | ≤ 1,00 | w paśmie | S91 (asertowane) |
 | R1 berserker.fury L20 | 2,11 | 1,60–2,18 | w paśmie | S91 (asertowane) |
-| T-SK2 berserker.fury L20 | 2,75 | ≤ 2,89 | w paśmie | S91 (asertowane) |
+| T-SK2 berserker.fury L20 | 2,76 | ≤ 2,89 | w paśmie | S91 (asertowane) |
 | berserker.fury L20: obrażenia / bez węzłów | 1,09 | ≥ 1,03 | w paśmie | S91 (asertowane) |
 | R1 berserker.fury L10 / L20 | 0,86 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 berserker.fury L15 / L20 | 0,92 | ≤ 1,05 | w paśmie | S91 (asertowane) |
@@ -8492,26 +8549,26 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | standard.commander L20: obrażenia / bez węzłów | 1,00 | ≥ 1,03 | **poza** | właściciel: Chorąży z bronią jednoręczną: węzły rzędów 1–2 wsparcia, bez obrażeń na 20 (S143) |
 | R1 standard.commander L10 / L20 | 0,89 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 standard.commander L15 / L20 | 0,95 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 inquisitor.solo L20 | 2,09 | 1,60–2,10 | w paśmie | S91 (asertowane) |
-| T-SK2 inquisitor.solo L20 | 2,25 | ≤ 2,45 | w paśmie | S91 (asertowane) |
+| R1 inquisitor.solo L20 | 2,10 | 1,60–2,10 | w paśmie | S91 (asertowane) |
+| T-SK2 inquisitor.solo L20 | 2,26 | ≤ 2,45 | w paśmie | S91 (asertowane) |
 | inquisitor.solo L20: obrażenia / bez węzłów | 1,07 | ≥ 1,03 | w paśmie | S91 (asertowane) |
-| R1 inquisitor.solo L10 / L20 | 0,84 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 inquisitor.solo L10 / L20 | 0,83 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 inquisitor.solo L15 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 marksman.kingslayer L20 | 2,17 | 1,60–2,44 | w paśmie | S91 (asertowane) |
 | T-SK2 marksman.kingslayer L20 | 2,61 | ≤ 3,23 | w paśmie | S91 (asertowane) |
 | marksman.kingslayer L20: obrażenia / bez węzłów | 1,03 | ≥ 1,03 | **poza** | właściciel: rzędy 1–2 Strzelca z długim łukiem +2,6% (dźwignie globalne psują S90) |
 | R1 marksman.kingslayer L10 / L20 | 0,87 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 marksman.kingslayer L15 / L20 | 0,95 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 marksman.kingslayer@heavycrossbow+quiver L20 | 2,22 | 1,60–2,44 | w paśmie | S91 (asertowane) |
-| T-SK2 marksman.kingslayer@heavycrossbow+quiver L20 | 2,45 | ≤ 3,23 | w paśmie | S91 (asertowane) |
+| R1 marksman.kingslayer@heavycrossbow+quiver L20 | 2,23 | 1,60–2,44 | w paśmie | S91 (asertowane) |
+| T-SK2 marksman.kingslayer@heavycrossbow+quiver L20 | 2,46 | ≤ 3,23 | w paśmie | S91 (asertowane) |
 | marksman.kingslayer@heavycrossbow+quiver L20: obrażenia / bez węzłów | 1,03 | ≥ 1,03 | **poza** | właściciel: rzędy 1–2 Strzelca z ciężką kuszą +2,9% (S144: Rytm Strzelca tylko na Celnym Strzale łuku) |
-| R1 marksman.kingslayer@heavycrossbow+quiver L10 / L20 | 0,81 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 marksman.kingslayer@heavycrossbow+quiver L10 / L20 | 0,80 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 marksman.kingslayer@heavycrossbow+quiver L15 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 trapper.poacher L20 | 2,17 | 1,60–2,44 | w paśmie | S91 (asertowane) |
-| T-SK2 trapper.poacher L20 | 2,51 | ≤ 3,23 | w paśmie | S91 (asertowane) |
-| trapper.poacher L20: obrażenia / bez węzłów | 1,04 | ≥ 1,03 | w paśmie | właściciel: rzędy 1–2 Trapera z kuszą +1,4% (dźwignie globalne psują S90) |
-| R1 trapper.poacher L10 / L20 | 0,84 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 trapper.poacher L15 / L20 | 0,90 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 trapper.poacher L20 | 2,20 | 1,60–2,44 | w paśmie | S91 (asertowane) |
+| T-SK2 trapper.poacher L20 | 2,54 | ≤ 3,23 | w paśmie | S91 (asertowane) |
+| trapper.poacher L20: obrażenia / bez węzłów | 1,05 | ≥ 1,03 | w paśmie | właściciel: rzędy 1–2 Trapera z kuszą +1,4% (dźwignie globalne psują S90) |
+| R1 trapper.poacher L10 / L20 | 0,83 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 trapper.poacher L15 / L20 | 0,89 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 trapper.poacher@bow+quiver L20 | 2,15 | 1,60–2,44 | w paśmie | S91 (asertowane) |
 | T-SK2 trapper.poacher@bow+quiver L20 | 2,40 | ≤ 3,23 | w paśmie | S91 (asertowane) |
 | trapper.poacher@bow+quiver L20: obrażenia / bez węzłów | 1,04 | ≥ 1,03 | w paśmie | S91 (asertowane) |
@@ -8552,8 +8609,8 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | arcanist.arcanistLightning L20: obrażenia / bez węzłów | 1,05 | ≥ 1,03 | w paśmie | S91 (asertowane) |
 | R1 arcanist.arcanistLightning L10 / L20 | 0,75 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 arcanist.arcanistLightning L15 / L20 | 0,84 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 podstawy Warrior L5 / L20 | 0,87 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 podstawy Warrior L10 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 podstawy Warrior L5 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 podstawy Warrior L10 / L20 | 0,89 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 podstawy Warrior L15 / L20 | 0,91 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 podstawy Hunter L5 / L20 | 0,85 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 podstawy Hunter L10 / L20 | 0,90 | ≤ 1,05 | w paśmie | S91 (asertowane) |
@@ -8562,8 +8619,8 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | R1 podstawy Mage L10 / L20 | 0,78 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 podstawy Mage L15 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R1 podstawy Cleric L5 / L20 | 0,87 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 podstawy Cleric L10 / L20 | 0,89 | ≤ 1,05 | w paśmie | S91 (asertowane) |
-| R1 podstawy Cleric L15 / L20 | 0,94 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 podstawy Cleric L10 / L20 | 0,88 | ≤ 1,05 | w paśmie | S91 (asertowane) |
+| R1 podstawy Cleric L15 / L20 | 0,93 | ≤ 1,05 | w paśmie | S91 (asertowane) |
 | R4 holyStrike 5A L20 (inquisitor.solo) | 0,80 | 0,08–0,17 | **poza** | właściciel (R4_REPORT) |
 | R4 holyStrike 5B L20 (inquisitor.solo) | 0,14 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 mightyStrike 5B L20 (standard.commander) | 0,14 | 0,08–0,17 | w paśmie | S91 (asertowane) |
@@ -8585,24 +8642,24 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | R4 brutalStrike 5A L20 (berserker.fury) | 0,14 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 brutalStrike 5B L20 (berserker.fury) | 0,15 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 brutalStrike 5: |A − B| L20 | 0,01 | ≤ 0,05 | w paśmie | S91 (asertowane) |
-| R4 cleave 5B L20 (berserker.fury) | 0,09 | 0,08–0,17 | w paśmie | S91 (asertowane) |
+| R4 cleave 5B L20 (berserker.fury) | 0,10 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 shieldSweep 5B L20 (standard.commander) | 0,14 | 0,08–0,17 | w paśmie | S91 (asertowane) |
-| R4 heavyBolt 5A L20 (trapper.poacher) | 0,14 | 0,08–0,17 | w paśmie | S91 (asertowane) |
+| R4 heavyBolt 5A L20 (trapper.poacher) | 0,17 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 heavyBolt 5B L20 (trapper.poacher) | 0,15 | 0,08–0,17 | w paśmie | S91 (asertowane) |
-| R4 heavyBolt 5: |A − B| L20 | 0,01 | ≤ 0,05 | w paśmie | S91 (asertowane) |
+| R4 heavyBolt 5: |A − B| L20 | 0,02 | ≤ 0,05 | w paśmie | S91 (asertowane) |
 | R4 arrowRain 5B L20 (marksman.kingslayer) | 0,15 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 piercingArrow 5B L20 (trapper.poacher) | 0,16 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 lightRay 5B L20 (healer.solo) | 0,16 | 0,08–0,17 | w paśmie | S91 (asertowane) |
 | R4 consecrate 5B L20 (inquisitor.solo) | 0,12 | 0,08–0,17 | w paśmie | S91 (asertowane) |
-| warrior.solo guardian.loner L20 | 1,42 | ≤ 1,50 | w paśmie | S91 (asertowane) |
-| warrior.solo standard.commander L20 | 1,40 | ≤ 1,50 | w paśmie | S91 (asertowane) |
+| warrior.solo guardian.loner L20 | 1,43 | ≤ 1,50 | w paśmie | S91 (asertowane) |
+| warrior.solo standard.commander L20 | 1,41 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | cleric.solo healer.solo L20 9.0 mówi 1,35 | 0,47 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | cleric.solo fortune.plunder L20 9.0 mówi 1,35 | 0,88 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | scout.solo scout.partyHunter L20 (a) grupa 8 s | 1,03 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | scout.solo scout.partyHunter@shortbow+quiver L20 (a) grupa 8 s | 1,02 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | scout.solo scout.partyHunter L20 (b) 3 potwory, które oddają | 1,10 | ≤ 1,50 | w paśmie | S91 (asertowane) |
 | scout.solo scout.partyHunter@shortbow+quiver L20 (b) 3 potwory, które oddają | 1,10 | ≤ 1,50 | w paśmie | S91 (asertowane) |
-| trapper.r3 trapper.poacher L20 | 1,27 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| trapper.r3 trapper.poacher L20 | 1,26 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | trapper.r3 trapper.poacher@bow+quiver L20 | 1,32 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | mage.tsk3 destroyer.destroyerExp L20 | 1,31 | ≤ 3,00 | w paśmie | S91 (asertowane) |
 | mage.tsk3 destroyer.destroyerBoss L20 | 1,27 | ≤ 3,00 | w paśmie | S91 (asertowane) |
@@ -8611,25 +8668,25 @@ Gracze na poziomie bossa (najwyżej 100), kolejność Wojownik (tank), Mag, Łow
 | all.tsk3 base L20 | 1,00 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 guardian.defender L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 guardian.loner L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 berserker.fury L20 | 1,21 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 berserker.butcher L20 | 1,21 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 berserker.fury L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 berserker.butcher L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 standard.commander L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 standard.warden L20 | 1,21 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 base L20 | 1,30 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 marksman.kingslayer L20 | 1,22 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 marksman.eliteHunter L20 | 1,50 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 trapper.poisoner L20 | 1,28 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 trapper.poisoner L20 | 1,27 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 scout.partyHunter L20 | 1,51 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 scout.tracker L20 | 1,50 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 base L20 | 1,38 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 base L20 | 1,79 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 base L20 | 1,78 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 healer.dungeon L20 | 1,00 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 | all.tsk3 healer.solo L20 | 1,51 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 fortune.plunder L20 | 1,85 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 inquisitor.solo L20 | 1,48 | ≤ 2,00 | w paśmie | S91 (asertowane) |
-| all.tsk3 inquisitor.bulwark L20 | 1,48 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 fortune.plunder L20 | 1,84 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 inquisitor.solo L20 | 1,47 | ≤ 2,00 | w paśmie | S91 (asertowane) |
+| all.tsk3 inquisitor.bulwark L20 | 1,47 | ≤ 2,00 | w paśmie | S91 (asertowane) |
 
-G12 (fixture 1–20): 72 różnic powyżej 0,5% (72 dozwolonych), 0 brakujących kluczy (`tests/balance1_20.spec.luau`, tryb ścisły od S91, lista `BalanceTables.ALLOWED_1_20_DIFFS`).
+G12 (fixture 1–20): 121 różnic powyżej 0,5% (121 dozwolonych), 0 brakujących kluczy (`tests/balance1_20.spec.luau`, tryb ścisły od S91, lista `BalanceTables.ALLOWED_1_20_DIFFS`).
 
 ### Przed przebudową (05b859d) a S91
 
@@ -9463,8 +9520,8 @@ Start = stan po S91 (`10f94d2`), zmierzony tym samym modelem przed zmianą danyc
 | Morvane: tank HP na minutę (model S32) | 770% | 338% | ≤ 350% |
 | Morvane: tank HP na minutę (bossFight, z Polem Klątwy; 3 / 4 / 5) | – | 622% / 592% / 573% | raport |
 | Morvane: fala tarczy, HP na członka (3 / 4 / 5; pomocnicy bez redukcji grupy) | 239% / 158% / 154% | 40% / 19% / 17% | ≤ 110% |
-| Morvane: T-SK6 Uzdrowiciela lochowego | 2,70 | 3,24 | 1,0–2,70 |
-| Morvane bez wsparcia 3 / 4 / 5: s | 107 / 109 / 103 | 122,6 / 102,4 / 75,8 | ≤ 480 |
+| Morvane: T-SK6 Uzdrowiciela lochowego | 2,70 | 3,25 | 1,0–2,70 |
+| Morvane bez wsparcia 3 / 4 / 5: s | 107 / 109 / 103 | 122,5 / 102,3 / 75,7 | ≤ 480 |
 | Morvane bez wsparcia 3 / 4 / 5: przyjmowane / podtrzymanie (najgorszy) | 0,99 / 0,97 / 0,96 | 0,78 / 0,75 / 0,72 | ≤ 1,0 |
 | Morvane bez wsparcia: największy cios / HP członka | 110% | 98% | ≤ 100% |
 | Morvane: G11 (najmniejsze tempo ataku) | 53% | 54% | ≥ 50% |
@@ -9499,16 +9556,16 @@ Start = stan po S91 (`10f94d2`), zmierzony tym samym modelem przed zmianą danyc
 | Morvane (bossFight): tank HP na minutę, 4 graczy | 5,92 | ≤  | w paśmie | tylko raport: z Polem Klątwy w tanka (miara S32 liczy atak podstawowy i threat) |
 | Morvane (bossFight): tank HP na minutę, 5 graczy | 5,73 | ≤  | w paśmie | tylko raport: z Polem Klątwy w tanka (miara S32 liczy atak podstawowy i threat) |
 | Morvane ma hpMul | 1,00 | ≥ 1,00 | w paśmie | S92 (asertowane) |
-| T-SK6 Morvane: Uzdrowiciel lochowy na Obrońcy | 3,24 | 1,00–2,70 | **poza** | poza zasięgiem dźwigni S134: ok. 3,5 > 2,7 (wielkie ciosy do unikania nie trafiają tanka; Pole Klątwy trzyma noSupport.hit ≤ 1,0, atak podstawowy wiersz tanka S32 ≤ 3,5); dla właściciela |
-| Morvane bez wsparcia, 3 graczy: s | 122,55 | ≤ 384,00 | w paśmie | S92 (asertowane) |
+| T-SK6 Morvane: Uzdrowiciel lochowy na Obrońcy | 3,25 | 1,00–2,70 | **poza** | poza zasięgiem dźwigni S134: ok. 3,5 > 2,7 (wielkie ciosy do unikania nie trafiają tanka; Pole Klątwy trzyma noSupport.hit ≤ 1,0, atak podstawowy wiersz tanka S32 ≤ 3,5); dla właściciela |
+| Morvane bez wsparcia, 3 graczy: s | 122,51 | ≤ 384,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 3 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,78 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 3 graczy: największy cios / HP | 0,98 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, fala tarczy, 3 graczy: HP na członka | 0,09 | ≤ 1,10 | w paśmie | S92 (asertowane) |
-| Morvane bez wsparcia, 4 graczy: s | 102,42 | ≤ 384,00 | w paśmie | S92 (asertowane) |
+| Morvane bez wsparcia, 4 graczy: s | 102,34 | ≤ 384,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 4 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,75 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 4 graczy: największy cios / HP | 0,98 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, fala tarczy, 4 graczy: HP na członka | 0,08 | ≤ 1,10 | w paśmie | S92 (asertowane) |
-| Morvane bez wsparcia, 5 graczy: s | 75,76 | ≤ 384,00 | w paśmie | S92 (asertowane) |
+| Morvane bez wsparcia, 5 graczy: s | 75,72 | ≤ 384,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 5 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,72 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, 5 graczy: największy cios / HP | 0,98 | ≤ 1,00 | w paśmie | S92 (asertowane) |
 | Morvane bez wsparcia, fala tarczy, 5 graczy: HP na członka | 0,06 | ≤ 1,10 | w paśmie | S92 (asertowane) |
@@ -9744,19 +9801,19 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 
 | build | 25 | 30 | 35 | 40 | 44 | 45 |
 | --- | --: | --: | --: | --: | --: | --: |
-| Warrior base | 1,04 / 1,16 / 0,59 | 1,12 / 1,24 / 0,60 | 1,15 / 1,29 / 0,54* | 1,22 / 1,36 / 0,48* | 1,29 / 1,40 / 0,55* | 1,29 / 1,40 / 0,55 |
+| Warrior base | 1,04 / 1,16 / 0,59 | 1,13 / 1,24 / 0,61 | 1,15 / 1,30 / 0,54* | 1,22 / 1,36 / 0,49* | 1,29 / 1,40 / 0,55* | 1,29 / 1,40 / 0,55 |
 | Warrior base.loadout | 1,02 / 1,02 / 0,59 | 1,10 / 1,09 / 0,60 | 1,13 / 1,10 / 0,61 | 1,16 / 1,20 / 0,72* | 1,16 / 1,22 / 0,71* | 1,17 / 1,22 / 0,71 |
 | Warrior guardian.defender | 1,04 / 1,04 / 0,61 | 1,05 / 1,06 / 0,61 | 1,05 / 1,07 / 0,62 | 1,11 / 1,10 / 0,76 | 1,11 / 1,11 / 0,76 | 1,12 / 1,12 / 0,76 |
 | Warrior guardian.loner | 1,02 / 1,04 / 0,61 | 1,04 / 1,06 / 0,61 | 1,04 / 1,07 / 0,62 | 1,07 / 1,10 / 0,76 | 1,07 / 1,11 / 0,76 | 1,07 / 1,12 / 0,76 |
-| Warrior berserker.fury | 1,06 / 1,08 / 0,60 | 1,07 / 1,01 / 0,67 | 0,99 / 1,02 / 0,65 | 1,09 / 1,04 / 0,57 | 1,07 / 1,07 / 0,63 | 1,07 / 1,07 / 0,63 |
-| Warrior berserker.butcher | 1,06 / 1,08 / 0,60 | 1,13 / 1,05 / 0,66 | 1,06 / 1,09 / 0,64 | 1,17 / 1,11 / 0,56* | 1,18 / 1,17 / 0,62* | 1,17 / 1,17 / 0,63 |
+| Warrior berserker.fury | 1,06 / 1,08 / 0,60 | 1,07 / 1,01 / 0,67 | 0,99 / 1,02 / 0,65 | 1,09 / 1,04 / 0,57 | 1,07 / 1,07 / 0,63 | 1,06 / 1,07 / 0,63 |
+| Warrior berserker.butcher | 1,06 / 1,08 / 0,60 | 1,13 / 1,05 / 0,67 | 1,06 / 1,09 / 0,64 | 1,17 / 1,10 / 0,56* | 1,18 / 1,16 / 0,63* | 1,17 / 1,16 / 0,63 |
 | Warrior standard.commander | 1,04 / 1,04 / 0,61 | 1,13 / 1,35 / 0,68 | 1,17 / 1,46 / 0,68* | 1,27 / 1,76 / 0,78* | 1,33 / 1,91 / 0,77* | 1,33 / 1,91 / 0,78 |
 | Warrior standard.warden | 1,04 / 1,04 / 0,61 | 1,13 / 1,35 / 0,68 | 1,17 / 1,44 / 0,68* | 1,20 / 1,62 / 0,77* | 1,22 / 1,69 / 0,76* | 1,22 / 1,70 / 0,77 |
 | Hunter base | 1,12 / 1,12 / 0,65 | 1,19 / 1,29 / 0,54* | 1,28 / 1,39 / 0,64 | 1,31 / 1,44 / 0,65 | 1,27 / 1,18 / 0,52* | 1,27 / 1,18 / 0,52 |
 | Hunter marksman.kingslayer | 1,13 / 1,12 / 0,61 | 1,23 / 1,59 / 0,58* | 1,33 / 1,76 / 0,59 | 1,38 / 1,56 / 0,61 | 1,38 / 1,51 / 0,49* | 1,27 / 1,36 / 0,49 |
 | Hunter marksman.eliteHunter | 1,11 / 1,13 / 0,75 | 1,29 / 1,42 / 0,72* | 1,41 / 1,60 / 0,70 | 1,41 / 1,49 / 0,68 | 1,45 / 1,52 / 0,76* | 1,32 / 1,38 / 0,75 |
-| Hunter trapper.poacher | 1,03 / 1,06 / 0,65 | 1,27 / 1,43 / 0,85* | 1,29 / 1,38 / 0,92* | 1,40 / 1,59 / 0,92* | 1,41 / 1,62 / 0,92* | 1,44 / 1,60 / 0,92 |
-| Hunter trapper.poisoner | 1,03 / 1,06 / 0,66 | 1,28 / 1,39 / 0,86* | 1,38 / 1,44 / 0,91* | 1,48 / 1,69 / 0,89* | 1,50 / 1,71 / 0,88* | 1,49 / 1,71 / 0,88 |
+| Hunter trapper.poacher | 1,03 / 1,06 / 0,65 | 1,27 / 1,43 / 0,86* | 1,29 / 1,38 / 0,93* | 1,40 / 1,59 / 0,92* | 1,41 / 1,62 / 0,92* | 1,43 / 1,60 / 0,93 |
+| Hunter trapper.poisoner | 1,03 / 1,06 / 0,65 | 1,28 / 1,39 / 0,87* | 1,39 / 1,45 / 0,91* | 1,48 / 1,69 / 0,89* | 1,49 / 1,71 / 0,88* | 1,48 / 1,71 / 0,88 |
 | Hunter scout.partyHunter | 1,10 / 1,12 / 0,76 | 1,10 / 1,11 / 0,78 | 1,21 / 1,24 / 0,78* | 1,28 / 1,23 / 0,80* | 1,28 / 1,28 / 0,80* | 1,28 / 1,28 / 0,80 |
 | Hunter scout.tracker | 1,10 / 1,11 / 0,75 | 1,10 / 1,10 / 0,78 | 1,22 / 1,23 / 0,79* | 1,26 / 1,20 / 0,82* | 1,24 / 1,22 / 0,80* | 1,24 / 1,22 / 0,80 |
 | Mage base | 1,24 / 1,24 / 0,68* | 1,34 / 1,44 / 0,71* | 1,47 / 1,62 / 0,75* | 1,72 / 1,92 / 0,80 | 1,71 / 1,94 / 0,80* | 1,71 / 1,95 / 0,80 |
@@ -9771,12 +9828,12 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 | Mage arcanist.arcanistFire | 1,28 / 1,26 / 0,63* | 1,41 / 1,47 / 0,67* | 1,52 / 1,61 / 0,72* | 1,79 / 1,85 / 0,68* | 1,85 / 1,93 / 0,68* | 1,97 / 2,10 / 0,67 |
 | Mage arcanist.arcanistIce | 1,17 / 1,16 / 0,69* | 1,28 / 1,38 / 0,73* | 1,47 / 1,72 / 0,71* | 1,92 / 2,15 / 0,69* | 1,99 / 2,19 / 0,66* | 1,99 / 2,19 / 0,66 |
 | Mage arcanist.arcanistLightning | 1,30 / 1,30 / 0,57* | 1,43 / 1,63 / 0,57* | 1,56 / 1,77 / 0,57* | 1,85 / 2,01 / 0,57* | 1,96 / 2,11 / 0,57* | 2,04 / 2,30 / 0,63 |
-| Cleric base | 1,21 / 1,22 / 0,89* | 1,31 / 1,33 / 0,88* | 1,45 / 1,50 / 0,84* | 1,64 / 1,78 / 0,77* | 1,67 / 1,82 / 0,76* | 1,67 / 1,82 / 0,77 |
+| Cleric base | 1,21 / 1,23 / 0,89* | 1,32 / 1,35 / 0,87* | 1,46 / 1,50 / 0,83* | 1,65 / 1,78 / 0,77* | 1,67 / 1,82 / 0,76* | 1,67 / 1,82 / 0,77 |
 | Cleric healer.dungeon | 1,13 / 1,14 / 0,50 | 1,16 / 1,17 / 0,50* | 1,19 / 1,21 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50 |
 | Cleric healer.solo | 1,12 / 1,13 / 0,74 | 1,16 / 1,17 / 0,75* | 1,20 / 1,21 / 0,78* | 1,37 / 1,39 / 0,76* | 1,39 / 1,39 / 0,76* | 1,39 / 1,39 / 0,76 |
-| Cleric fortune.plunder | 1,21 / 1,22 / 0,92* | 1,29 / 1,32 / 0,91* | 1,49 / 1,54 / 0,91* | 1,60 / 1,65 / 0,96* | 1,62 / 1,67 / 0,95* | 1,62 / 1,67 / 0,95 |
-| Cleric inquisitor.solo | 1,22 / 1,23 / 0,71* | 1,42 / 1,45 / 0,71* | 1,65 / 1,70 / 0,71* | 1,82 / 1,88 / 0,76* | 1,94 / 2,01 / 0,76* | 2,08 / 2,26 / 0,73 |
-| Cleric inquisitor.bulwark | 1,22 / 1,23 / 0,71* | 1,42 / 1,45 / 0,71* | 1,65 / 1,70 / 0,71* | 1,75 / 1,81 / 0,75* | 1,84 / 1,91 / 0,75* | 1,98 / 2,14 / 0,73 |
+| Cleric fortune.plunder | 1,21 / 1,23 / 0,91* | 1,31 / 1,33 / 0,90* | 1,50 / 1,55 / 0,90* | 1,60 / 1,65 / 0,96* | 1,62 / 1,67 / 0,95* | 1,62 / 1,67 / 0,95 |
+| Cleric inquisitor.solo | 1,22 / 1,24 / 0,71* | 1,43 / 1,47 / 0,71* | 1,65 / 1,71 / 0,70* | 1,82 / 1,88 / 0,75* | 1,94 / 2,01 / 0,76* | 2,08 / 2,26 / 0,73 |
+| Cleric inquisitor.bulwark | 1,22 / 1,24 / 0,71* | 1,43 / 1,47 / 0,71* | 1,65 / 1,71 / 0,70* | 1,75 / 1,81 / 0,75* | 1,84 / 1,91 / 0,75* | 1,97 / 2,14 / 0,72 |
 
 ### Podstawy klas: T-SK3 i T-SK4 Maga (tylko raport, S92)
 
@@ -9784,10 +9841,10 @@ T-SK3 bazy (Mag z projektu 2,1–2,4, S90 I3) i T-SK4 bazy Maga (ROZWOJ 8: ok. 1
 
 | podstawa | 25 | 30 | 35 | 40 | 44 |
 | --- | --: | --: | --: | --: | --: |
-| Warrior base: T-SK3 | 1,18 | 1,21 | 1,09 | 0,97 | 1,10 |
+| Warrior base: T-SK3 | 1,18 | 1,21 | 1,08 | 0,97 | 1,10 |
 | Hunter base: T-SK3 | 1,31 | 1,08 | 1,28 | 1,30 | 1,04 |
 | Mage base: T-SK3 / T-SK4 | 1,36 / 2,59 | 1,41 / 2,40 | 1,50 / 2,03 | 1,60 / 1,99 | 1,60 / 2,16 |
-| Cleric base: T-SK3 | 1,78 | 1,75 | 1,68 | 1,53 | 1,52 |
+| Cleric base: T-SK3 | 1,77 | 1,74 | 1,67 | 1,53 | 1,52 |
 
 ### Tempo 19 → 45 (model okna S91, Wojownik; S92)
 
@@ -9893,8 +9950,8 @@ Unikaty dla klasy na h expienia / Heroiki na h Elit: K0, K1, K1 z Kapłanem Fort
 | bez wsparcia, 3 graczy: mikstury na walkę | berserker.fury 16,6, marksman.kingslayer 3,1, arcanist.arcanistBoss 2,8 |
 | bez wsparcia, 4 graczy: mikstury na walkę | berserker.fury 13,2, marksman.kingslayer 1,9, arcanist.arcanistBoss 1,7, inquisitor.solo 1,5 |
 | bez wsparcia, 5 graczy: mikstury na walkę | berserker.fury 9,4, marksman.kingslayer 1,1, arcanist.arcanistBoss 1,0, inquisitor.solo 0,8, destroyer.destroyerBoss 1,0 |
-| trapper.poisoner na Morvane: DPS 300 s ÷ DPS 60 s | 0,93 (1929 → 1795) |
-| inquisitor.solo na Morvane: DPS 300 s ÷ DPS 60 s | 0,83 (1542 → 1279) |
+| trapper.poisoner na Morvane: DPS 300 s ÷ DPS 60 s | 0,93 (1945 → 1807) |
+| inquisitor.solo na Morvane: DPS 300 s ÷ DPS 60 s | 0,83 (1548 → 1282) |
 | fale tarczy: czas fali 2 / 3 (drużyna S32) | 3: 9,4 / 11,0 s, 4: 7,8 / 9,1 s, 5: 6,4 / 7,5 s |
 
 ### Przełomy A / B osiągane w 21–45 (tylko raport, S92, G3)
@@ -9903,14 +9960,14 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 
 | umiejętność · przełom (build) | poziom | A | B |
 | --- | --: | --: | --: |
-| mightyStrike 10 (standard.commander) | 37 | użyteczność | 0,19 |
+| mightyStrike 10 (standard.commander) | 37 | użyteczność | 0,23 |
 | charge 10 (berserker.fury) | 40 | użyteczność | użyteczność |
 | bladeWhirl 5 (berserker.fury) | 42 | użyteczność | użyteczność |
 | taunt 5 (guardian.defender) | 28 | użyteczność | użyteczność |
 | bloodlust 5 (berserker.fury) | 26 | użyteczność | użyteczność |
 | earthquake 5 (standard.commander) | 42 | 0,15 | użyteczność |
 | intercept 5 (guardian.defender) | 26 | użyteczność | użyteczność |
-| cleave 10 (berserker.fury) | 39 | 0,26 | użyteczność |
+| cleave 10 (berserker.fury) | 39 | 0,28 | użyteczność |
 | rend 5 (berserker.fury) | 31 | 0,13 | użyteczność |
 | crushingBlow 5 (standard.commander) | 31 | użyteczność | 0,18 |
 | shieldSweep 10 (standard.commander) | 39 | użyteczność | 0,20 |
@@ -9923,7 +9980,7 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 | doubleShot 5 (marksman.kingslayer) | 31 | 0,50 | 0,17 |
 | disengage 10 (marksman.kingslayer) | 40 | użyteczność | użyteczność |
 | arrowRain 10 (marksman.kingslayer) | 39 | użyteczność | 0,25 |
-| venomArrow 5 (trapper.poacher) | 31 | 0,14 | 0,11 |
+| venomArrow 5 (trapper.poacher) | 31 | 0,15 | 0,11 |
 | volley 5 (marksman.kingslayer) | 42 | – | – |
 | piercingArrow 10 (trapper.poacher) | 39 | użyteczność | 0,25 |
 | frostTrap 5 (trapper.poacher) | 22 | użyteczność | – |
@@ -9934,7 +9991,7 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 | pinningShot 5 (marksman.kingslayer) | 22 | użyteczność | 0,14 |
 | pinningShot 10 (marksman.kingslayer) | 42 | 0,25 | 0,22 |
 | windstep 5 (marksman.kingslayer) | 26 | użyteczność | użyteczność |
-| heavyBolt 10 (trapper.poacher) | 37 | użyteczność | 0,19 |
+| heavyBolt 10 (trapper.poacher) | 37 | użyteczność | 0,18 |
 | firebolt 10 (arcanist.arcanistBoss) | 37 | 0,19 | 0,19 |
 | fireball 10 (arcanist.arcanistBoss) | 39 | użyteczność | 0,25 |
 | iceShard 10 (arcanist.arcanistIce) | 37 | 0,26 | 0,27 |
@@ -9965,11 +10022,11 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 | radiance 10 (healer.solo) | 39 | użyteczność | 0,25 |
 | circleOfLight 5 (healer.dungeon) | 28 | użyteczność | użyteczność |
 | shieldOfFaith 5 (healer.dungeon) | 26 | 0,19 | użyteczność |
-| renew 5 (healer.dungeon) | 31 | -0,29 | użyteczność |
+| renew 5 (healer.dungeon) | 31 | -0,31 | użyteczność |
 | sanctuary 5 (healer.dungeon) | 42 | użyteczność | użyteczność |
 | fortuneDice 5 (fortune.plunder) | 42 | użyteczność | użyteczność |
 | prayer 5 (healer.dungeon) | 42 | użyteczność | użyteczność |
-| brandOfLight 5 (inquisitor.solo) | 31 | 0,23 | użyteczność |
+| brandOfLight 5 (inquisitor.solo) | 31 | 0,21 | użyteczność |
 | auraOfEndurance 5 (inquisitor.solo) | 26 | użyteczność | użyteczność |
 | lightRay 10 (healer.solo) | 37 | 0,21 | użyteczność |
 | blindingLight 5 (healer.solo) | 22 | użyteczność | 0,17 |
@@ -10664,8 +10721,8 @@ Start = stan po S92 (`15def98`), zmierzony tym samym modelem przed zmianą danyc
 | Azgor: tick lawy / HP Maga L70 | 23% (6% po cięciu atkMul) | 20% | 15–25% |
 | Azgor: fala tarczy, HP na członka (3 / 4 / 5) | 275% / 183% / 179% | 37% / 17% / 15% | ≤ 110% |
 | Azgor: G11 (najmniejsze tempo ataku; inferno w fazie 3) | 53% (inferno 68%) | 63% | ≥ 50% |
-| Azgor: T-SK6 Uzdrowiciela lochowego | 5,23 | 11,51 | 1,0–2,50 |
-| Azgor bez wsparcia 3 / 4 / 5: s | 108 / 107 / 101 | 114,8 / 94,8 / 73,6 | ≤ 480 |
+| Azgor: T-SK6 Uzdrowiciela lochowego | 5,23 | 11,60 | 1,0–2,50 |
+| Azgor bez wsparcia 3 / 4 / 5: s | 108 / 107 / 101 | 114,8 / 94,6 / 73,4 | ≤ 480 |
 | Azgor bez wsparcia: przyjmowane / podtrzymanie (najgorszy, 3 / 4 / 5) | 0,79 / 0,81 / 0,83 | 0,41 / 0,39 / 0,37 | ≤ 1,0 |
 | Azgor bez wsparcia: największy cios / HP członka | 111% | 38% | ≤ 100% |
 | Elity: spotkanie Wojownik / Mag (najgorsze) | 158% / 163% | 106% / 117% | ≤ 110% / ≤ 125% |
@@ -10685,7 +10742,7 @@ Start = stan po S92 (`15def98`), zmierzony tym samym modelem przed zmianą danyc
 
 ### Cele S93 (`Balance.targetsS93`)
 
-581/1067 w paśmie (z wierszami raportu). Strażniki T-SK, złoto i tempo w tabelach niżej; pozostałe wiersze regionu (Elity, Elity II, rodzaje, harmonogram, D5) w „Cele (45–70)”.
+582/1067 w paśmie (z wierszami raportu). Strażniki T-SK, złoto i tempo w tabelach niżej; pozostałe wiersze regionu (Elity, Elity II, rodzaje, harmonogram, D5) w „Cele (45–70)”.
 
 | cel | wartość | próg | wynik | kto asertuje |
 | --- | --: | --: | --: | --: |
@@ -10706,16 +10763,16 @@ Start = stan po S92 (`15def98`), zmierzony tym samym modelem przed zmianą danyc
 | Azgor, 3 graczy: wściekłość | 0,00 | ≤ 0,00 | w paśmie | S93 (asertowane) |
 | Azgor, 4 graczy: wściekłość | 0,00 | ≤ 0,00 | w paśmie | S93 (asertowane) |
 | Azgor, 5 graczy: wściekłość | 0,00 | ≤ 0,00 | w paśmie | S93 (asertowane) |
-| T-SK6 Azgor: Uzdrowiciel lochowy na Obrońcy | 11,51 | 1,00–2,50 | **poza** | NIEDOKOŃCZONE S93: T-SK6 12,8 wobec ≤ 2,5 (C6) nieosiągalne dźwigniami S93 (Leczenie z rang ≤ 45 samo daje ok. 4, tank S32 346%/min); decyzja właściciela |
-| Azgor bez wsparcia, 3 graczy: s | 114,84 | ≤ 384,00 | w paśmie | S93 (asertowane) |
+| T-SK6 Azgor: Uzdrowiciel lochowy na Obrońcy | 11,60 | 1,00–2,50 | **poza** | NIEDOKOŃCZONE S93: T-SK6 12,8 wobec ≤ 2,5 (C6) nieosiągalne dźwigniami S93 (Leczenie z rang ≤ 45 samo daje ok. 4, tank S32 346%/min); decyzja właściciela |
+| Azgor bez wsparcia, 3 graczy: s | 114,81 | ≤ 384,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 3 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,41 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 3 graczy: największy cios / HP | 0,38 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, fala tarczy, 3 graczy: HP na członka | 0,06 | ≤ 1,10 | w paśmie | S93 (asertowane) |
-| Azgor bez wsparcia, 4 graczy: s | 94,81 | ≤ 384,00 | w paśmie | S93 (asertowane) |
+| Azgor bez wsparcia, 4 graczy: s | 94,58 | ≤ 384,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 4 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,39 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 4 graczy: największy cios / HP | 0,38 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, fala tarczy, 4 graczy: HP na członka | 0,06 | ≤ 1,10 | w paśmie | S93 (asertowane) |
-| Azgor bez wsparcia, 5 graczy: s | 73,57 | ≤ 384,00 | w paśmie | S93 (asertowane) |
+| Azgor bez wsparcia, 5 graczy: s | 73,43 | ≤ 384,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 5 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,37 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, 5 graczy: największy cios / HP | 0,38 | ≤ 1,00 | w paśmie | S93 (asertowane) |
 | Azgor bez wsparcia, fala tarczy, 5 graczy: HP na członka | 0,05 | ≤ 1,10 | w paśmie | S93 (asertowane) |
@@ -10818,19 +10875,19 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 
 | build | 50 | 55 | 60 | 65 | 69 | 70 |
 | --- | --: | --: | --: | --: | --: | --: |
-| Warrior base | 1,20 / 1,32 / 0,56* | 1,31 / 1,46 / 0,52 | 1,33 / 1,50 / 0,51 | 1,34 / 1,51 / 0,57 | 1,36 / 1,52 / 0,57* | 1,42 / 1,58 / 0,57* |
+| Warrior base | 1,20 / 1,32 / 0,56* | 1,31 / 1,45 / 0,52 | 1,33 / 1,50 / 0,51 | 1,34 / 1,51 / 0,57 | 1,36 / 1,52 / 0,57* | 1,41 / 1,57 / 0,57* |
 | Warrior base.loadout | 1,17 / 1,23 / 0,71 | 1,14 / 1,32 / 0,80 | 1,13 / 1,33 / 0,80 | 1,15 / 1,35 / 0,79 | 1,18 / 1,36 / 0,79* | 1,18 / 1,37 / 0,79* |
 | Warrior guardian.defender | 1,12 / 1,13 / 0,76 | 1,16 / 1,17 / 0,92 | 1,12 / 1,28 / 1,00 | 1,13 / 1,31 / 1,01* | 1,10 / 1,35 / 1,02* | 1,11 / 1,35 / 1,02* |
 | Warrior guardian.loner | 1,08 / 1,13 / 0,76 | 1,10 / 1,17 / 0,85 | 1,10 / 1,28 / 0,96 | 1,10 / 1,31 / 1,01* | 1,08 / 1,18 / 0,94 | 1,08 / 1,18 / 0,94 |
-| Warrior berserker.fury | 1,08 / 1,07 / 0,63 | 1,10 / 1,10 / 0,63 | 1,16 / 1,09 / 0,63* | 1,19 / 1,10 / 0,63* | 1,15 / 1,10 / 0,73* | 1,14 / 1,10 / 0,73 |
-| Warrior berserker.butcher | 1,16 / 1,13 / 0,64* | 1,20 / 1,17 / 0,64* | 1,20 / 1,16 / 0,64* | 1,20 / 1,17 / 0,64* | 1,21 / 1,17 / 0,75* | 1,20 / 1,17 / 0,75* |
+| Warrior berserker.fury | 1,08 / 1,06 / 0,63 | 1,09 / 1,09 / 0,63 | 1,16 / 1,09 / 0,63* | 1,19 / 1,09 / 0,63* | 1,15 / 1,09 / 0,73 | 1,14 / 1,09 / 0,73 |
+| Warrior berserker.butcher | 1,16 / 1,13 / 0,64* | 1,20 / 1,16 / 0,64* | 1,20 / 1,16 / 0,64* | 1,20 / 1,16 / 0,64* | 1,21 / 1,16 / 0,75* | 1,20 / 1,16 / 0,75* |
 | Warrior standard.commander | 1,35 / 1,94 / 0,77* | 1,38 / 2,02 / 0,77* | 1,43 / 2,07 / 0,77* | 1,43 / 2,17 / 0,77* | 1,48 / 2,20 / 0,77* | 1,48 / 2,21 / 0,77* |
 | Warrior standard.warden | 1,23 / 1,72 / 0,77 | 1,26 / 1,80 / 0,76 | 1,30 / 1,84 / 0,76 | 1,31 / 1,91 / 0,77 | 1,34 / 1,93 / 0,77 | 1,34 / 1,93 / 0,76* |
 | Hunter base | 1,30 / 1,36 / 0,54 | 1,33 / 1,41 / 0,54 | 1,31 / 1,42 / 0,57 | 1,32 / 1,46 / 0,57* | 1,34 / 1,35 / 0,55 | 1,34 / 1,35 / 0,55 |
 | Hunter marksman.kingslayer | 1,31 / 1,43 / 0,49* | 1,30 / 1,42 / 0,49* | 1,29 / 1,53 / 0,52* | 1,28 / 1,52 / 0,52* | 1,36 / 1,66 / 0,52* | 1,35 / 1,66 / 0,52* |
 | Hunter marksman.eliteHunter | 1,37 / 1,46 / 0,74* | 1,38 / 1,44 / 0,74* | 1,29 / 1,66 / 0,61* | 1,27 / 1,66 / 0,61* | 1,34 / 1,80 / 0,60* | 1,34 / 1,79 / 0,60* |
-| Hunter trapper.poacher | 1,44 / 1,65 / 0,93* | 1,48 / 1,67 / 0,94* | 1,55 / 1,73 / 0,93* | 1,61 / 1,94 / 0,98* | 1,60 / 1,99 / 1,00* | 1,46 / 1,79 / 0,99* |
-| Hunter trapper.poisoner | 1,54 / 1,74 / 0,90* | 1,54 / 1,77 / 0,89* | 1,62 / 1,82 / 0,89* | 1,69 / 1,79 / 0,99* | 1,73 / 1,83 / 1,02* | 1,57 / 1,67 / 0,99* |
+| Hunter trapper.poacher | 1,43 / 1,64 / 0,93* | 1,47 / 1,66 / 0,94* | 1,54 / 1,72 / 0,93* | 1,60 / 1,93 / 0,98* | 1,59 / 1,98 / 1,00* | 1,45 / 1,78 / 0,99* |
+| Hunter trapper.poisoner | 1,53 / 1,73 / 0,90* | 1,53 / 1,76 / 0,90* | 1,60 / 1,81 / 0,89* | 1,68 / 1,79 / 0,99* | 1,72 / 1,83 / 1,02* | 1,56 / 1,67 / 0,99* |
 | Hunter scout.partyHunter | 1,32 / 1,31 / 0,79 | 1,33 / 1,33 / 0,79 | 1,35 / 1,36 / 0,78 | 1,38 / 1,36 / 0,78 | 1,40 / 1,46 / 0,76 | 1,41 / 1,46 / 0,76 |
 | Hunter scout.tracker | 1,24 / 1,23 / 0,79 | 1,26 / 1,25 / 0,79 | 1,28 / 1,28 / 0,78 | 1,30 / 1,28 / 0,78 | 1,32 / 1,35 / 0,77 | 1,34 / 1,35 / 0,77 |
 | Mage base | 1,78 / 2,05 / 0,80* | 1,87 / 2,13 / 0,80* | 1,74 / 2,36 / 0,85* | 1,73 / 2,44 / 0,86* | 1,74 / 2,47 / 0,85* | 1,74 / 2,47 / 0,85* |
@@ -10845,21 +10902,21 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 | Mage arcanist.arcanistFire | 1,96 / 2,01 / 0,68* | 2,18 / 2,34 / 0,66 | 2,25 / 2,41 / 0,66 | 2,37 / 2,55 / 0,67 | 2,36 / 2,31 / 0,73 | 2,37 / 2,32 / 0,74 |
 | Mage arcanist.arcanistIce | 2,04 / 2,26 / 0,66 | 2,18 / 2,45 / 0,64 | 2,21 / 2,55 / 0,64 | 2,26 / 2,60 / 0,64 | 2,28 / 2,65 / 0,63 | 2,29 / 2,85 / 0,65 |
 | Mage arcanist.arcanistLightning | 2,01 / 2,24 / 0,56* | 2,29 / 2,59 / 0,62 | 2,35 / 2,69 / 0,63 | 2,49 / 2,94 / 0,64 | 2,50 / 2,95 / 0,64 | 2,50 / 2,95 / 0,69 |
-| Cleric base | 1,74 / 1,90 / 0,78* | 1,80 / 1,99 / 0,79* | 1,83 / 2,04 / 0,80* | 1,85 / 2,07 / 0,80* | 1,87 / 2,10 / 0,80* | 1,87 / 2,10 / 0,80* |
+| Cleric base | 1,75 / 1,92 / 0,77* | 1,83 / 2,02 / 0,79* | 1,86 / 2,08 / 0,80* | 1,88 / 2,10 / 0,79* | 1,89 / 2,13 / 0,79* | 1,90 / 2,13 / 0,79* |
 | Cleric healer.dungeon | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* |
 | Cleric healer.solo | 1,40 / 1,39 / 0,76* | 1,40 / 1,39 / 0,76* | 1,40 / 1,39 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* |
-| Cleric fortune.plunder | 1,67 / 1,73 / 0,94* | 1,75 / 1,83 / 0,93* | 1,94 / 2,03 / 0,96* | 1,96 / 2,05 / 0,96* | 2,12 / 2,32 / 0,77* | 2,13 / 2,34 / 0,77* |
-| Cleric inquisitor.solo | 2,21 / 2,42 / 0,72* | 2,28 / 2,52 / 0,76* | 2,41 / 2,69 / 0,79* | 2,55 / 2,86 / 0,80* | 2,57 / 2,89 / 0,88* | 2,57 / 2,90 / 0,88* |
-| Cleric inquisitor.bulwark | 2,10 / 2,30 / 0,72* | 2,17 / 2,39 / 0,76* | 2,29 / 2,55 / 0,79* | 2,43 / 2,72 / 0,79* | 2,45 / 2,75 / 0,87* | 2,45 / 2,75 / 0,87* |
+| Cleric fortune.plunder | 1,68 / 1,75 / 0,93* | 1,78 / 1,86 / 0,92* | 1,97 / 2,07 / 0,95* | 1,99 / 2,08 / 0,95* | 2,15 / 2,35 / 0,77* | 2,16 / 2,37 / 0,76* |
+| Cleric inquisitor.solo | 2,22 / 2,43 / 0,72* | 2,30 / 2,55 / 0,76* | 2,43 / 2,72 / 0,79* | 2,57 / 2,88 / 0,79* | 2,59 / 2,92 / 0,87* | 2,59 / 2,92 / 0,87* |
+| Cleric inquisitor.bulwark | 2,11 / 2,31 / 0,72* | 2,19 / 2,41 / 0,75* | 2,31 / 2,58 / 0,78* | 2,45 / 2,74 / 0,79* | 2,47 / 2,78 / 0,86* | 2,47 / 2,78 / 0,87* |
 
 ### Podstawy klas: T-SK3 i T-SK4 Maga (tylko raport, S93)
 
 | podstawa | 50 | 55 | 60 | 65 | 69 | 70 |
 | --- | --: | --: | --: | --: | --: | --: |
-| Warrior base: T-SK3 | 1,13 | 1,04 | 1,03 | 1,14 | 1,14 | 1,14 |
+| Warrior base: T-SK3 | 1,12 | 1,04 | 1,03 | 1,14 | 1,14 | 1,14 |
 | Hunter base: T-SK3 | 1,08 | 1,08 | 1,14 | 1,13 | 1,10 | 1,10 |
 | Mage base: T-SK3 / T-SK4 | 1,60 / 2,26 | 1,59 / 2,48 | 1,70 / 2,78 | 1,72 / 2,61 | 1,69 / 2,66 | 1,69 / 2,67 |
-| Cleric base: T-SK3 | 1,56 | 1,59 | 1,61 | 1,60 | 1,59 | 1,59 |
+| Cleric base: T-SK3 | 1,55 | 1,57 | 1,59 | 1,59 | 1,58 | 1,58 |
 
 ### Leczenie Fortuny wobec „Lochowego” (tylko raport, S93; ROZWOJ 9.6: ok. 21% słabiej)
 
@@ -10982,11 +11039,11 @@ Unikaty dla klasy na h expienia / Heroiki na h Elit: K0, K1, K1 z Kapłanem Fort
 | --- | --: |
 | bez wsparcia, 3 graczy: mikstury na walkę | berserker.fury 4,7, marksman.kingslayer 1,5, arcanist.arcanistBoss 1,4 |
 | bez wsparcia, 4 graczy: mikstury na walkę | berserker.fury 3,7, marksman.kingslayer 1,0, arcanist.arcanistBoss 0,9, inquisitor.solo 0,8 |
-| bez wsparcia, 5 graczy: mikstury na walkę | berserker.fury 2,8, marksman.kingslayer 0,7, arcanist.arcanistBoss 0,6, inquisitor.solo 0,6, destroyer.destroyerBoss 0,6 |
+| bez wsparcia, 5 graczy: mikstury na walkę | berserker.fury 2,7, marksman.kingslayer 0,7, arcanist.arcanistBoss 0,6, inquisitor.solo 0,6, destroyer.destroyerBoss 0,6 |
 | lawa przy hazardShare = 1: tank HP na minutę w fazie 3 (z lawą / bez) | 1448% / 291% |
 | faza 3: sekundy, przez które bezpieczny krąg mieści walczących z dystansu poza inferno (promień ≥ zasięg inferno) | 80 s z 79 s fazy 3 (5 graczy) |
-| trapper.poisoner na Azgorze: DPS 300 s ÷ DPS 60 s | 0,92 (4853 → 4461) |
-| inquisitor.solo na Azgorze: DPS 300 s ÷ DPS 60 s | 0,79 (4410 → 3495) |
+| trapper.poisoner na Azgorze: DPS 300 s ÷ DPS 60 s | 0,92 (4876 → 4477) |
+| inquisitor.solo na Azgorze: DPS 300 s ÷ DPS 60 s | 0,79 (4470 → 3539) |
 | fale tarczy: czas fali 2 / 3 (drużyna S32) | 3: 11,7 / 13,2 s, 4: 9,8 / 11,1 s, 5: 8,1 / 9,1 s |
 | harmonogram fazy 1 | fireWave 4,2/min (70%), flameCleave 4,2/min (63%), meteor 2,4/min (72%), eruption 2,4/min (64%), volcanoHeart 1,8/min (78%) |
 | harmonogram fazy 2 | flameCleave 4,8/min (72%), meteor 2,7/min (81%), eruption 2,8/min (75%), volcanoHeart 2,1/min (91%), cinderBrand 2,1/min (84%) |
@@ -11014,12 +11071,12 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 | warStomp 10 (berserker.fury) | 69 | użyteczność | – |
 | execute 5 (berserker.fury) | 56 | – | – |
 | doubleShot 10 (marksman.kingslayer) | 51 | użyteczność | 0,25 |
-| venomArrow 10 (trapper.poacher) | 51 | 0,18 | 0,22 |
+| venomArrow 10 (trapper.poacher) | 51 | 0,18 | 0,19 |
 | volley 10 (marksman.kingslayer) | 62 | użyteczność | – |
 | drawBead 5 (marksman.kingslayer) | 46 | użyteczność | użyteczność |
 | drawBead 10 (marksman.kingslayer) | 66 | użyteczność | użyteczność |
 | heartseeker 5 (marksman.kingslayer) | 56 | 0,18 | 0,11 |
-| venomSnare 10 (trapper.poacher) | 62 | 0,22 | 0,20 |
+| venomSnare 10 (trapper.poacher) | 62 | 0,21 | 0,21 |
 | camouflage 10 (trapper.poacher) | 46 | użyteczność | użyteczność |
 | falcon 5 (scout.partyHunter) | 49 | – | użyteczność |
 | falcon 10 (scout.partyHunter) | 69 | – | – |
@@ -11069,7 +11126,7 @@ R4 = zysk opcji w roli umiejętności na poziomie rangi (S89 E1, `SkillModel.opt
 | rebuke 5 (inquisitor.solo) | 49 | użyteczność | – |
 | rebuke 10 (inquisitor.solo) | 69 | użyteczność | – |
 
-Rozpłatanie 10A (3 stosy krwawienia) w „Furii” z węzłem / bez węzła „Rozdzierające Cięcia”: 46: 0,26 / 0,00; 55: 0,25 / 0,00; 70: 0,25 / 0,00. 10B (kradzież życia) to opcja użytkowa (`R4_UTILITY`).
+Rozpłatanie 10A (3 stosy krwawienia) w „Furii” z węzłem / bez węzła „Rozdzierające Cięcia”: 46: 0,27 / 0,00; 55: 0,27 / 0,00; 70: 0,26 / 0,00. 10B (kradzież życia) to opcja użytkowa (`R4_UTILITY`).
 
 ### Kotwice 70 a poziomy 71–99 (S93 → S94)
 
@@ -11881,8 +11938,8 @@ Start = stan po S93 (`ef4fb39`), zmierzony tym samym modelem przed zmianą danyc
 | Vaelgrath: fala tarczy, HP na członka (3 / 4 / 5) | 291% / 198% / 191% | 36% / 16% / 15% | ≤ 110% |
 | Vaelgrath: nietykalność fazy 2 / max(lot, fala) (3 / 4 / 5) | 1,00 (model) | 1,00 / 1,00 / 1,00 | 1,00 |
 | Vaelgrath: G11 (najmniejsze tempo ataku; pierścień w fazie 3) | 53% (pierścień 53%) | 56% | ≥ 50% |
-| Vaelgrath: T-SK6 Uzdrowiciela lochowego | 5,98 | 21,92 | 1,0–2,0 |
-| Vaelgrath bez wsparcia 3 / 4 / 5: s | 89 / 90 / 89 | 115,7 / 96,1 / 77,2 | ≤ 480 |
+| Vaelgrath: T-SK6 Uzdrowiciela lochowego | 5,98 | 22,03 | 1,0–2,0 |
+| Vaelgrath bez wsparcia 3 / 4 / 5: s | 89 / 90 / 89 | 115,7 / 95,9 / 77,0 | ≤ 480 |
 | Vaelgrath bez wsparcia: przyjmowane / podtrzymanie (najgorszy, 3 / 4 / 5) | 0,60 / 0,61 / 0,63 | 0,22 / 0,21 / 0,20 | ≤ 1,0 |
 | Vaelgrath bez wsparcia: największy cios / HP członka | 117% | 44% | ≤ 100% |
 | Vaelgrath: Mityki nieużyteczne (4 klasy) | 0% | 0%–0% | 0% |
@@ -11934,16 +11991,16 @@ Start = stan po S93 (`ef4fb39`), zmierzony tym samym modelem przed zmianą danyc
 | Vaelgrath, 4 graczy: wściekłość | 0,00 | ≤ 0,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath, 5 graczy: nietykalność fazy 2 / max(lot, fala) | 1,00 | 1,00–1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath, 5 graczy: wściekłość | 0,00 | ≤ 0,00 | w paśmie | S94 (asertowane) |
-| T-SK6 Vaelgrath: Uzdrowiciel lochowy na Obrońcy | 21,92 | 1,00–2,00 | **poza** | NIEDOKOŃCZONE S94: T-SK6 15,9 wobec ≤ 2,5 (C6) nieosiągalne dźwigniami S94 (tank S32 3,45 / min ≤ 3,5, leczenie od maks. HP celu, S69); decyzja właściciela jak dla Azgora (S93) |
-| Vaelgrath bez wsparcia, 3 graczy: s | 115,73 | ≤ 384,00 | w paśmie | S94 (asertowane) |
+| T-SK6 Vaelgrath: Uzdrowiciel lochowy na Obrońcy | 22,03 | 1,00–2,00 | **poza** | NIEDOKOŃCZONE S94: T-SK6 15,9 wobec ≤ 2,5 (C6) nieosiągalne dźwigniami S94 (tank S32 3,45 / min ≤ 3,5, leczenie od maks. HP celu, S69); decyzja właściciela jak dla Azgora (S93) |
+| Vaelgrath bez wsparcia, 3 graczy: s | 115,70 | ≤ 384,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 3 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,22 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 3 graczy: największy cios / HP | 0,44 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, fala tarczy, 3 graczy: HP na członka | 0,06 | ≤ 1,10 | w paśmie | S94 (asertowane) |
-| Vaelgrath bez wsparcia, 4 graczy: s | 96,13 | ≤ 384,00 | w paśmie | S94 (asertowane) |
+| Vaelgrath bez wsparcia, 4 graczy: s | 95,88 | ≤ 384,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 4 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,21 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 4 graczy: największy cios / HP | 0,44 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, fala tarczy, 4 graczy: HP na członka | 0,05 | ≤ 1,10 | w paśmie | S94 (asertowane) |
-| Vaelgrath bez wsparcia, 5 graczy: s | 77,19 | ≤ 384,00 | w paśmie | S94 (asertowane) |
+| Vaelgrath bez wsparcia, 5 graczy: s | 77,04 | ≤ 384,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 5 graczy: przyjmowane / podtrzymanie (najgorszy) | 0,20 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, 5 graczy: największy cios / HP | 0,44 | ≤ 1,00 | w paśmie | S94 (asertowane) |
 | Vaelgrath bez wsparcia, fala tarczy, 5 graczy: HP na członka | 0,04 | ≤ 1,10 | w paśmie | S94 (asertowane) |
@@ -12057,19 +12114,19 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 
 | build | 75 | 80 | 85 | 90 | 95 | 99 | 100 |
 | --- | --: | --: | --: | --: | --: | --: | --: |
-| Warrior base | 1,43 / 1,59 / 0,57 | 1,39 / 1,70 / 0,70* | 1,40 / 1,74 / 0,72* | 1,41 / 1,74 / 0,73* | 1,39 / 1,84 / 0,68* | 1,39 / 1,84 / 0,68* | 1,39 / 1,84 / 0,68* |
+| Warrior base | 1,42 / 1,59 / 0,57 | 1,39 / 1,71 / 0,70* | 1,40 / 1,74 / 0,72* | 1,42 / 1,74 / 0,73* | 1,39 / 1,84 / 0,68* | 1,39 / 1,85 / 0,68* | 1,39 / 1,85 / 0,68* |
 | Warrior base.loadout | 1,19 / 1,39 / 0,78 | 1,17 / 1,40 / 0,85* | 1,17 / 1,40 / 0,85* | 1,17 / 1,39 / 0,89* | 1,18 / 1,48 / 0,83* | 1,19 / 1,52 / 0,82* | 1,19 / 1,52 / 0,82* |
 | Warrior guardian.defender | 1,11 / 1,35 / 1,02* | 1,11 / 1,35 / 1,02* | 1,13 / 1,35 / 1,02* | 1,13 / 1,35 / 1,02* | 1,13 / 1,35 / 1,02* | 1,13 / 1,35 / 1,02* | 1,13 / 1,35 / 1,02* |
 | Warrior guardian.loner | 1,06 / 1,34 / 1,02* | 1,09 / 1,34 / 1,02* | 1,09 / 1,35 / 1,02* | 1,09 / 1,35 / 1,02* | 1,11 / 1,35 / 1,02* | 1,11 / 1,35 / 1,02* | 1,11 / 1,35 / 1,02* |
-| Warrior berserker.fury | 1,13 / 1,10 / 0,74 | 1,19 / 1,04 / 0,91* | 1,18 / 1,04 / 0,91* | 1,20 / 1,04 / 0,92* | 1,20 / 1,04 / 0,93* | 1,18 / 1,04 / 0,93* | 1,23 / 1,04 / 0,93* |
-| Warrior berserker.butcher | 1,21 / 1,17 / 0,78* | 1,25 / 1,09 / 0,94* | 1,26 / 1,09 / 0,94* | 1,25 / 1,09 / 0,95* | 1,28 / 1,09 / 0,96* | 1,26 / 1,09 / 0,96* | 1,27 / 1,09 / 0,96* |
+| Warrior berserker.fury | 1,13 / 1,09 / 0,74 | 1,19 / 1,04 / 0,91* | 1,17 / 1,04 / 0,91* | 1,19 / 1,04 / 0,92* | 1,20 / 1,04 / 0,93* | 1,18 / 1,04 / 0,93* | 1,23 / 1,04 / 0,93* |
+| Warrior berserker.butcher | 1,21 / 1,16 / 0,78* | 1,25 / 1,08 / 0,94* | 1,25 / 1,08 / 0,94* | 1,25 / 1,08 / 0,95* | 1,28 / 1,08 / 0,96* | 1,26 / 1,08 / 0,96* | 1,27 / 1,08 / 0,96* |
 | Warrior standard.commander | 1,53 / 2,23 / 0,77* | 1,63 / 2,35 / 0,82* | 1,67 / 2,45 / 0,83* | 1,85 / 2,47 / 0,83* | 1,88 / 2,57 / 0,84* | 1,91 / 2,57 / 0,84* | 1,91 / 2,57 / 0,84* |
 | Warrior standard.warden | 1,38 / 1,95 / 0,76* | 1,48 / 2,09 / 0,81* | 1,50 / 2,18 / 0,82* | 1,66 / 2,20 / 0,83* | 1,68 / 2,28 / 0,83* | 1,71 / 2,28 / 0,83* | 1,71 / 2,28 / 0,83* |
 | Hunter base | 1,36 / 1,38 / 0,55 | 1,36 / 1,57 / 0,56 | 1,38 / 1,60 / 0,56* | 1,38 / 1,59 / 0,56 | 1,43 / 1,65 / 0,56* | 1,32 / 1,38 / 0,54* | 1,31 / 1,36 / 0,54* |
 | Hunter marksman.kingslayer | 1,32 / 1,63 / 0,52* | 1,43 / 1,81 / 0,52 | 1,41 / 1,83 / 0,52 | 1,42 / 1,89 / 0,53 | 1,42 / 2,05 / 0,58* | 1,42 / 2,09 / 0,58* | 1,42 / 2,10 / 0,58* |
 | Hunter marksman.eliteHunter | 1,31 / 1,76 / 0,49* | 1,41 / 1,96 / 0,50 | 1,41 / 2,17 / 0,45 | 1,43 / 2,18 / 0,51 | 1,43 / 2,20 / 0,51 | 1,44 / 2,22 / 0,52 | 1,44 / 2,24 / 0,52* |
-| Hunter trapper.poacher | 1,40 / 1,70 / 0,97* | 1,51 / 1,80 / 0,98 | 1,49 / 1,77 / 0,98* | 1,53 / 1,79 / 0,99 | 1,53 / 1,79 / 0,99 | 1,53 / 1,81 / 0,99* | 1,53 / 1,82 / 1,00* |
-| Hunter trapper.poisoner | 1,46 / 1,56 / 0,98* | 1,61 / 1,82 / 0,95* | 1,58 / 1,78 / 0,95* | 1,61 / 1,81 / 0,95* | 1,62 / 1,82 / 0,95* | 1,64 / 1,83 / 0,96* | 1,64 / 1,84 / 0,96* |
+| Hunter trapper.poacher | 1,39 / 1,69 / 0,97* | 1,50 / 1,79 / 0,98 | 1,48 / 1,76 / 0,98* | 1,52 / 1,78 / 0,99 | 1,52 / 1,78 / 0,99* | 1,52 / 1,80 / 1,00* | 1,52 / 1,82 / 1,00* |
+| Hunter trapper.poisoner | 1,45 / 1,56 / 0,98* | 1,60 / 1,82 / 0,95* | 1,57 / 1,78 / 0,95* | 1,60 / 1,81 / 0,96* | 1,61 / 1,81 / 0,96* | 1,63 / 1,83 / 0,96* | 1,64 / 1,85 / 0,97* |
 | Hunter scout.partyHunter | 1,43 / 1,49 / 0,76 | 1,46 / 1,54 / 0,75 | 1,46 / 1,54 / 0,75* | 1,63 / 1,54 / 0,75* | 1,62 / 1,54 / 0,75* | 1,52 / 1,42 / 0,74* | 1,56 / 1,45 / 0,72* |
 | Hunter scout.tracker | 1,36 / 1,38 / 0,76 | 1,38 / 1,42 / 0,76 | 1,39 / 1,44 / 0,75* | 1,61 / 1,48 / 0,75* | 1,62 / 1,48 / 0,75* | 1,52 / 1,36 / 0,73* | 1,58 / 1,39 / 0,72* |
 | Mage base | 1,93 / 2,54 / 0,86* | 2,21 / 2,79 / 0,87* | 2,34 / 2,92 / 0,88* | 2,40 / 2,93 / 0,88* | 2,42 / 3,03 / 0,91* | 2,43 / 3,03 / 0,92* | 2,43 / 3,03 / 0,92* |
@@ -12084,12 +12141,12 @@ T-SK1 / T-SK2 względem własnego L20 (limity 1,15 / 1,25) i T-SK3 / areaCap (�
 | Mage arcanist.arcanistFire | 2,43 / 2,41 / 0,75 | 2,50 / 2,53 / 0,74 | 2,52 / 2,53 / 0,74 | 2,58 / 2,79 / 0,64 | 2,60 / 2,99 / 0,63 | 2,64 / 3,29 / 0,62 | 2,62 / 3,29 / 0,56 |
 | Mage arcanist.arcanistIce | 2,45 / 3,06 / 0,65 | 2,71 / 3,46 / 0,64 | 2,74 / 3,50 / 0,66 | 2,48 / 3,55 / 0,54 | 2,51 / 3,77 / 0,54 | 2,56 / 4,04 / 0,53 | 2,59 / 4,25 / 0,53 |
 | Mage arcanist.arcanistLightning | 2,56 / 3,01 / 0,73 | 2,69 / 3,16 / 0,78 | 2,71 / 3,16 / 0,78 | 2,68 / 2,92 / 0,79* | 2,70 / 3,10 / 0,77 | 2,70 / 3,47 / 0,74 | 2,63 / 3,30 / 0,74 |
-| Cleric base | 1,88 / 2,13 / 0,89* | 1,96 / 2,26 / 0,95* | 1,96 / 2,26 / 0,97* | 1,96 / 2,26 / 1,00* | 1,96 / 2,26 / 1,09* | 1,96 / 2,26 / 1,10* | 1,96 / 2,26 / 1,11* |
+| Cleric base | 1,91 / 2,16 / 0,88* | 1,99 / 2,29 / 0,94* | 1,99 / 2,29 / 0,97* | 1,99 / 2,29 / 0,99* | 1,99 / 2,29 / 1,08* | 1,99 / 2,29 / 1,09* | 1,99 / 2,29 / 1,10* |
 | Cleric healer.dungeon | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* | 1,37 / 1,39 / 0,50* |
 | Cleric healer.solo | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* | 1,40 / 1,40 / 0,76* |
-| Cleric fortune.plunder | 2,23 / 2,51 / 0,75* | 2,21 / 2,47 / 0,75* | 2,37 / 2,72 / 0,74* | 2,37 / 2,72 / 0,74* | 2,49 / 2,72 / 0,74* | 2,46 / 2,72 / 0,74* | 2,46 / 2,72 / 0,74* |
-| Cleric inquisitor.solo | 2,59 / 2,93 / 0,90* | 2,85 / 3,16 / 0,86* | 2,85 / 3,16 / 0,89* | 2,96 / 3,17 / 0,89* | 2,96 / 3,17 / 0,94* | 2,96 / 3,17 / 0,94* | 2,96 / 3,17 / 0,94* |
-| Cleric inquisitor.bulwark | 2,47 / 2,79 / 0,89* | 2,71 / 3,00 / 0,85* | 2,71 / 3,00 / 0,88* | 2,82 / 3,01 / 0,89* | 2,82 / 3,01 / 0,93* | 2,82 / 3,01 / 0,93* | 2,82 / 3,01 / 0,93* |
+| Cleric fortune.plunder | 2,26 / 2,54 / 0,75* | 2,24 / 2,50 / 0,75* | 2,39 / 2,74 / 0,73* | 2,39 / 2,74 / 0,73* | 2,51 / 2,74 / 0,73* | 2,49 / 2,74 / 0,73* | 2,49 / 2,74 / 0,73* |
+| Cleric inquisitor.solo | 2,61 / 2,96 / 0,89* | 2,87 / 3,18 / 0,86* | 2,87 / 3,18 / 0,89* | 2,99 / 3,19 / 0,89* | 2,99 / 3,19 / 0,94* | 2,99 / 3,19 / 0,94* | 2,99 / 3,19 / 0,94* |
+| Cleric inquisitor.bulwark | 2,49 / 2,82 / 0,89* | 2,74 / 3,03 / 0,85* | 2,74 / 3,03 / 0,88* | 2,85 / 3,04 / 0,89* | 2,85 / 3,04 / 0,93* | 2,85 / 3,04 / 0,93* | 2,85 / 3,04 / 0,93* |
 
 ### Tempo 69 → 100 i całe 1 → 100 (model okna S91, Wojownik; S94)
 
@@ -12217,8 +12274,8 @@ Legendarne z obozowania przy Elicie II (Serce Lodowca, poziom 95, odrodzenie 9,7
 | bez wsparcia, 5 graczy: mikstury na walkę | berserker.fury 1,5, marksman.kingslayer 0,4, arcanist.arcanistBoss 0,3, inquisitor.solo 0,4, destroyer.destroyerBoss 0,3 |
 | burza przy hazardShare 0 / 0,5 / 1 (faza 3) | 0,0: tank 277%/min, 0,5: tank 634%/min, 1,0: tank 990%/min |
 | fale tarczy i okno bez obrażeń w fazie 2 (drużyna S32) | 3: fale 7,4 / 8,2 s, okno fazy 2 12,0 s (lot po fali 4,6 s); 4: fale 6,3 / 7,0 s, okno fazy 2 12,0 s (lot po fali 5,7 s); 5: fale 5,1 / 5,7 s, okno fazy 2 12,0 s (lot po fali 6,9 s) |
-| trapper.poisoner na Vaelgracie: DPS 300 s ÷ DPS 60 s | 0,92 (1,168e+04 → 1,074e+04) |
-| inquisitor.solo na Vaelgracie: DPS 300 s ÷ DPS 60 s | 0,86 (9364 → 8064) |
+| trapper.poisoner na Vaelgracie: DPS 300 s ÷ DPS 60 s | 0,92 (1,175e+04 → 1,079e+04) |
+| inquisitor.solo na Vaelgracie: DPS 300 s ÷ DPS 60 s | 0,86 (9500 → 8180) |
 | harmonogram fazy 1 | frostBreath 4,4/min (73%), wingBuffet 3,3/min (77%), tailSwipe 3,3/min (77%), iceComet 2,2/min (95%), frostTomb 2,2/min (88%) |
 | harmonogram fazy 2 | frostBreath 4,1/min (68%), tailSwipe 3,2/min (75%), blizzard 3,1/min (83%), avalanche 3,1/min (72%), frostTomb 2,0/min (80%) |
 | harmonogram fazy 3 | frostBreath 3,5/min (58%), blizzard 2,3/min (61%), glacialRing 2,3/min (69%), avalanche 2,5/min (58%), iceComet 1,3/min (56%), absoluteZero 1,3/min (78%) |
@@ -16243,10 +16300,10 @@ DPS na manekinach poziomu L (`SkillModel.metrics`, ekwipunek konwencji z bronią
 
 | build · broń · poziom | atak podst. | na odnowieniu | wybuch 8 s | 60 s | obszar 3 · 8 s | obszar 3 · 60 s | T-SK1 | T-SK1 / L20 | T-SK2 | T-SK2 / L20 | T-SK3 | areaCap |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| base · axe2h · 20 | 167 | 426 | 424 | 342 | 424 | 355 | 2,05 | 1,00 | 2,54 | 1,00 | 1,00 | 2,0 |
-| base · axe2h · 45 | 632 | 1871 | 2253 | 1670 | 2499 | 1611 | 2,64 | **1,29** | 3,57 | **1,40** | 1,11 | 2,0 |
-| base · axe2h · 70 | 1398 | 4591 | 5591 | 4050 | 6375 | 4030 | 2,90 | **1,42** | 4,00 | **1,58** | 1,14 | 2,0 |
-| base · axe2h · 100 | 2735 | 10 831 | 12 800 | 7770 | 17 360 | 10 083 | 2,84 | **1,39** | 4,68 | **1,84** | 1,36 | 2,0 |
+| base · axe2h · 20 | 167 | 426 → 429 | 424 | 342 | 424 | 355 → 356 | 2,05 | 1,00 | 2,54 | 1,00 | 1,00 | 2,0 |
+| base · axe2h · 45 | 632 | 1871 → 1873 | 2253 → 2256 | 1670 → 1672 | 2499 → 2502 | 1611 → 1612 | 2,64 → 2,65 | **1,29** | 3,57 | **1,40** | 1,11 | 2,0 |
+| base · axe2h · 70 | 1398 | 4591 → 4594 | 5591 → 5596 | 4050 → 4053 | 6375 → 6379 | 4030 → 4033 | 2,90 | **1,42 → 1,41** | 4,00 | **1,58 → 1,57** | 1,14 | 2,0 |
+| base · axe2h · 100 | 2735 | 10 831 → 10 883 | 12 800 → 12 853 | 7770 → 7787 | 17 360 → 17 370 | 10 083 → 10 106 | 2,84 → 2,85 | **1,39** | 4,68 → 4,70 | **1,84 → 1,85** | 1,36 → 1,35 | 2,0 |
 | base.loadout · sword1h + shield · 20 | 140 | 330 | 372 | 273 | 438 | 317 | 1,95 | 1,00 | 2,65 | 1,00 | 1,18 | 2,0 |
 | base.loadout · sword1h + shield · 45 | 527 | 1477 | 1709 | 1199 | 2441 | 1834 | 2,27 | **1,17** | 3,24 | 1,22 | 1,43 | 2,0 |
 | base.loadout · sword1h + shield · 70 | 1164 | 3533 | 4230 | 2677 | 6665 | 3981 | 2,30 | **1,18** | 3,63 | **1,37** | 1,58 | 2,0 |
@@ -16259,14 +16316,14 @@ DPS na manekinach poziomu L (`SkillModel.metrics`, ekwipunek konwencji z bronią
 | guardian.loner · sword1h + shield · 45 | 420 | 1053 | 1156 | 838 | 1752 | 1306 | 2,00 | 1,07 | 2,75 | 1,12 | 1,52 | 2,0 |
 | guardian.loner · sword1h + shield · 70 | 959 | 2733 | 2791 | 1918 | 5273 | 3293 | 2,00 | 1,08 | 2,91 | 1,18 | 1,89 | 2,0 |
 | guardian.loner · sword1h + shield · 100 | 1845 | 5265 | 6143 | 3800 | 12 580 | 6679 | 2,06 | 1,11 | 3,33 | **1,35** | **2,05** | 2,0 |
-| berserker.fury · axe2h · 20 | 185 | 467 | 509 | 391 | 616 | 416 | 2,11 | 1,00 | 2,75 | 1,00 | 1,21 | 2,0 |
-| berserker.fury · axe2h · 45 | 827 | 2370 | 2436 | 1858 | 3088 | 2171 | 2,25 | 1,07 | 2,95 | 1,07 | 1,27 | 2,0 |
-| berserker.fury · axe2h · 70 | 1978 | 6487 | 5954 | 4753 | 8732 | 5303 | 2,40 | 1,14 | 3,01 | 1,10 | 1,47 | 2,0 |
-| berserker.fury · axe2h · 100 | 3876 | 12 851 | 11 108 | 10 089 | 20 652 | 11 306 | 2,60 | **1,23** | 2,87 | 1,04 | 1,86 | 2,0 |
-| berserker.butcher · axe2h · 20 | 185 | 467 | 509 | 391 | 616 | 416 | 2,11 | 1,00 | 2,75 | 1,00 | 1,21 | 2,0 |
-| berserker.butcher · axe2h · 45 | 786 | 2419 | 2516 | 1941 | 3147 | 2268 | 2,47 | **1,17** | 3,20 | 1,17 | 1,25 | 2,0 |
-| berserker.butcher · axe2h · 70 | 1869 | 6365 | 5983 | 4746 | 8945 | 5450 | 2,54 | **1,20** | 3,20 | 1,17 | 1,50 | 2,0 |
-| berserker.butcher · axe2h · 100 | 3663 | 12 855 | 10 945 | 9808 | 21 085 | 11 404 | 2,68 | **1,27** | 2,99 | 1,09 | 1,93 | 2,0 |
+| berserker.fury · axe2h · 20 | 185 | 467 → 470 | 509 → 511 | 391 → 392 | 616 → 623 | 416 → 418 | 2,11 | 1,00 | 2,75 → 2,76 | 1,00 | 1,21 → 1,22 | 2,0 |
+| berserker.fury · axe2h · 45 | 827 | 2370 → 2377 | 2436 → 2439 | 1858 → 1861 | 3088 → 3094 | 2171 → 2177 | 2,25 | 1,07 → 1,06 | 2,95 | 1,07 | 1,27 | 2,0 |
+| berserker.fury · axe2h · 70 | 1978 | 6487 → 6502 | 5954 → 5960 | 4753 → 4759 | 8732 → 8742 | 5303 → 5313 | 2,40 → 2,41 | 1,14 | 3,01 | 1,10 → 1,09 | 1,47 | 2,0 |
+| berserker.fury · axe2h · 100 | 3876 | 12 851 → 12 882 | 11 108 → 11 124 | 10 089 → 10 103 | 20 652 → 20 679 | 11 306 → 11 333 | 2,60 → 2,61 | **1,23** | 2,87 | 1,04 | 1,86 | 2,0 |
+| berserker.butcher · axe2h · 20 | 185 | 467 → 470 | 509 → 511 | 391 → 392 | 616 → 623 | 416 → 418 | 2,11 | 1,00 | 2,75 → 2,76 | 1,00 | 1,21 → 1,22 | 2,0 |
+| berserker.butcher · axe2h · 45 | 786 | 2419 → 2427 | 2516 → 2519 | 1941 → 1944 | 3147 → 3153 | 2268 → 2274 | 2,47 | **1,17** | 3,20 → 3,21 | 1,17 → 1,16 | 1,25 | 2,0 |
+| berserker.butcher · axe2h · 70 | 1869 | 6365 → 6380 | 5983 → 5989 | 4746 → 4752 | 8945 → 8955 | 5450 → 5462 | 2,54 | **1,20** | 3,20 | 1,17 → 1,16 | 1,50 | 2,0 |
+| berserker.butcher · axe2h · 100 | 3663 | 12 855 → 12 885 | 10 945 → 10 960 | 9808 → 9823 | 21 085 → 21 111 | 11 404 → 11 431 | 2,68 | **1,27** | 2,99 | 1,09 → 1,08 | 1,93 | 2,0 |
 | standard.commander · sword1h + shield · 20 | 120 | 271 | 297 | 246 | 362 | 315 | 2,04 | 1,00 | 2,46 | 1,00 | 1,22 | 2,0 |
 | standard.commander · sword1h + shield · 45 | 429 | 1616 | 2023 | 1165 | 3136 | 1753 | 2,72 | **1,33** | 4,72 | **1,91** | 1,55 | 2,0 |
 | standard.commander · sword1h + shield · 70 | 925 | 4015 | 5030 | 2806 | 7767 | 4187 | 3,03 | **1,48** | 5,44 | **2,21** | 1,54 | 2,0 |
@@ -16294,14 +16351,14 @@ DPS na manekinach poziomu L (`SkillModel.metrics`, ekwipunek konwencji z bronią
 | marksman.eliteHunter · longbow + quiver · 45 | 899 | 2687 | 2790 | 2510 | 4180 | 2690 | 2,79 | **1,32** | 3,10 | **1,38** | 1,50 | 2,0 |
 | marksman.eliteHunter · longbow + quiver · 70 | 2181 | 7068 | 8781 | 6178 | 10 525 | 6965 | 2,83 | **1,34** | 4,03 | **1,79** | 1,20 | 2,0 |
 | marksman.eliteHunter · longbow + quiver · 100 | 4612 | 17 684 | 23 149 | 14 062 | 23 952 | 15 160 | 3,05 | **1,44** | 5,02 | **2,24** | 1,03 | 2,0 |
-| trapper.poacher · crossbow + quiver · 20 | 165 | 395 | 415 | 359 | 525 | 417 | 2,17 | 1,00 | 2,51 | 1,00 | 1,27 | 2,0 |
-| trapper.poacher · crossbow + quiver · 45 | 624 | 2425 | 2515 | 1950 | 4639 | 2911 | 3,13 | **1,44** | 4,03 | **1,60** | 1,84 | 2,0 |
-| trapper.poacher · crossbow + quiver · 70 | 1585 | 6304 | 7128 | 5029 | 14 054 | 8669 | 3,17 | **1,46** | 4,50 | **1,79** | 1,97 | 2,0 |
-| trapper.poacher · crossbow + quiver · 100 | 3493 | 14 802 | 15 969 | 11 633 | 31 880 | 19 764 | 3,33 | **1,53** | 4,57 | **1,82** | 2,00 | 2,0 |
-| trapper.poisoner · crossbow + quiver · 20 | 165 | 395 | 430 | 360 | 550 | 419 | 2,18 | 1,00 | 2,61 | 1,00 | 1,28 | 2,0 |
-| trapper.poisoner · crossbow + quiver · 45 | 624 | 2468 | 2778 | 2027 | 4880 | 2787 | 3,25 | **1,49** | 4,45 | **1,71** | 1,76 | 2,0 |
-| trapper.poisoner · crossbow + quiver · 70 | 1585 | 6531 | 6885 | 5419 | 13 606 | 7926 | 3,42 | **1,57** | 4,34 | **1,67** | 1,98 | 2,0 |
-| trapper.poisoner · crossbow + quiver · 100 | 3493 | 15 795 | 16 781 | 12 520 | 32 314 | 19 306 | 3,58 | **1,64** | 4,80 | **1,84** | 1,93 | 2,0 |
+| trapper.poacher · crossbow + quiver · 20 | 165 | 395 → 400 | 415 → 419 | 359 → 363 | 525 → 529 | 417 → 421 | 2,17 → 2,20 | 1,00 | 2,51 → 2,54 | 1,00 | 1,27 → 1,26 | 2,0 |
+| trapper.poacher · crossbow + quiver · 45 | 624 | 2425 → 2445 | 2515 → 2537 | 1950 → 1965 | 4639 → 4697 | 2911 → 2946 | 3,13 → 3,15 | **1,44 → 1,43** | 4,03 → 4,07 | **1,60** | 1,84 → 1,85 | 2,0 |
+| trapper.poacher · crossbow + quiver · 70 | 1585 | 6304 → 6335 | 7128 → 7177 | 5029 → 5046 | 14 054 → 14 168 | 8669 → 8718 | 3,17 → 3,18 | **1,46 → 1,45** | 4,50 → 4,53 | **1,79 → 1,78** | 1,97 | 2,0 |
+| trapper.poacher · crossbow + quiver · 100 | 3493 | 14 802 → 14 879 | 15 969 → 16 110 | 11 633 → 11 692 | 31 880 → 32 205 | 19 764 → 19 902 | 3,33 → 3,35 | **1,53 → 1,52** | 4,57 → 4,61 | **1,82** | 2,00 | 2,0 |
+| trapper.poisoner · crossbow + quiver · 20 | 165 | 395 → 399 | 430 → 435 | 360 → 364 | 550 → 554 | 419 → 423 | 2,18 → 2,20 | 1,00 | 2,61 → 2,63 | 1,00 | 1,28 → 1,27 | 2,0 |
+| trapper.poisoner · crossbow + quiver · 45 | 624 | 2468 → 2489 | 2778 → 2804 | 2027 → 2040 | 4880 → 4938 | 2787 → 2823 | 3,25 → 3,27 | **1,49 → 1,48** | 4,45 → 4,50 | **1,71** | 1,76 | 2,0 |
+| trapper.poisoner · crossbow + quiver · 70 | 1585 | 6531 → 6559 | 6885 → 6955 | 5419 → 5443 | 13 606 → 13 783 | 7926 → 8009 | 3,42 → 3,43 | **1,57 → 1,56** | 4,34 → 4,39 | **1,67** | 1,98 | 2,0 |
+| trapper.poisoner · crossbow + quiver · 100 | 3493 | 15 795 → 15 879 | 16 781 → 16 980 | 12 520 → 12 587 | 32 314 → 32 795 | 19 306 → 19 542 | 3,58 → 3,60 | **1,64** | 4,80 → 4,86 | **1,84 → 1,85** | 1,93 | 2,0 |
 | scout.partyHunter · bow + quiver · 20 | 159 | 338 | 360 | 338 | 545 | 396 | 2,12 | 1,00 | 2,26 | 1,00 | 1,51 | 2,0 |
 | scout.partyHunter · bow + quiver · 45 | 607 | 1689 | 1764 | 1655 | 2820 | 2014 | 2,72 | **1,28** | 2,91 | **1,28** | 1,60 | 2,0 |
 | scout.partyHunter · bow + quiver · 70 | 1327 | 4035 | 4396 | 3965 | 6717 | 4728 | 2,99 | **1,41** | 3,31 | **1,46** | 1,53 | 2,0 |
@@ -16372,10 +16429,10 @@ DPS na manekinach poziomu L (`SkillModel.metrics`, ekwipunek konwencji z bronią
 
 | build · broń · poziom | atak podst. | na odnowieniu | wybuch 8 s | 60 s | obszar 3 · 8 s | obszar 3 · 60 s | T-SK1 | T-SK1 / L20 | T-SK2 | T-SK2 / L20 | T-SK3 | areaCap |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| base · mace1h + shield · 20 | 122 | 239 | 256 | 239 | 457 | 408 | 1,96 | 1,00 | 2,10 | 1,00 | 1,79 | 2,0 |
-| base · mace1h + shield · 45 | 450 | 1477 | 1722 | 1477 | 2656 | 2276 | 3,28 | **1,67** | 3,82 | **1,82** | 1,54 | 2,0 |
-| base · mace1h + shield · 70 | 976 | 3572 | 4307 | 3572 | 6850 | 5718 | 3,66 | **1,87** | 4,41 | **2,10** | 1,59 | 2,0 |
-| base · mace1h + shield · 100 | 1878 | 7225 | 8941 | 7225 | 19 802 | 13 876 | 3,85 | **1,96** | 4,76 | **2,26** | **2,21** | 2,0 |
+| base · mace1h + shield · 20 | 122 | 239 → 240 | 256 → 258 | 239 → 240 | 457 → 459 | 408 → 409 | 1,96 → 1,97 | 1,00 | 2,10 → 2,12 | 1,00 | 1,79 → 1,78 | 2,0 |
+| base · mace1h + shield · 45 | 450 | 1477 → 1485 | 1722 → 1732 | 1477 → 1485 | 2656 → 2667 | 2276 → 2284 | 3,28 → 3,30 | **1,67** | 3,82 → 3,85 | **1,82** | 1,54 | 2,0 |
+| base · mace1h + shield · 70 | 976 | 3572 → 3647 | 4307 → 4401 | 3572 → 3647 | 6850 → 6945 | 5718 → 5794 | 3,66 → 3,74 | **1,87 → 1,90** | 4,41 → 4,51 | **2,10 → 2,13** | 1,59 → 1,58 | 2,0 |
+| base · mace1h + shield · 100 | 1878 | 7225 → 7371 | 8941 → 9123 | 7225 → 7371 | 19 802 → 19 984 | 13 876 → 14 021 | 3,85 → 3,92 | **1,96 → 1,99** | 4,76 → 4,86 | **2,26 → 2,29** | **2,21 → 2,19** | 2,0 |
 | healer.dungeon · scepter + shield · 20 | 120 | 217 | 229 | 217 | 229 | 217 | 1,80 | 1,00 | 1,90 | 1,00 | 1,00 | 2,0 |
 | healer.dungeon · scepter + shield · 45 | 450 | 1108 | 1190 | 1108 | 1190 | 1108 | 2,46 | **1,37** | 2,65 | **1,39** | 1,00 | 2,0 |
 | healer.dungeon · scepter + shield · 70 | 972 | 2397 | 2575 | 2397 | 2575 | 2397 | 2,47 | **1,37** | 2,65 | **1,39** | 1,00 | 2,0 |
@@ -16384,18 +16441,18 @@ DPS na manekinach poziomu L (`SkillModel.metrics`, ekwipunek konwencji z bronią
 | healer.solo · holystaff · 45 | 489 | 1285 | 1380 | 1285 | 2104 | 1781 | 2,62 | **1,39** | 2,82 | **1,39** | 1,52 | 2,0 |
 | healer.solo · holystaff · 70 | 1060 | 2784 | 2990 | 2784 | 4559 | 3859 | 2,63 | **1,40** | 2,82 | **1,40** | 1,52 | 2,0 |
 | healer.solo · holystaff · 100 | 2043 | 5369 | 5767 | 5369 | 8792 | 7442 | 2,63 | **1,40** | 2,82 | **1,40** | 1,52 | 2,0 |
-| fortune.plunder · mace1h + relic · 20 | 132 | 261 | 280 | 261 | 518 | 441 | 1,98 | 1,00 | 2,12 | 1,00 | 1,85 | 2,0 |
-| fortune.plunder · mace1h + relic · 45 | 481 | 1540 | 1709 | 1540 | 3263 | 2706 | 3,20 | **1,62** | 3,55 | **1,67** | 1,91 | 2,0 |
-| fortune.plunder · mace1h + relic · 70 | 1049 | 4430 | 5209 | 4430 | 8011 | 7947 | 4,22 | **2,13** | 4,97 | **2,34** | 1,54 | 2,0 |
-| fortune.plunder · mace1h + relic · 100 | 2031 | 9890 | 11 718 | 9890 | 17 300 | 17 674 | 4,87 | **2,46** | 5,77 | **2,72** | 1,48 | 2,0 |
-| inquisitor.solo · mace1h + relic · 20 | 110 | 231 | 248 | 231 | 366 | 325 | 2,09 | 1,00 | 2,25 | 1,00 | 1,48 | 2,0 |
-| inquisitor.solo · mace1h + relic · 45 | 365 | 1589 | 1854 | 1589 | 2711 | 2275 → 2133 | 4,35 | **2,08** | 5,08 | **2,26** | 1,46 | 2,0 |
-| inquisitor.solo · mace1h + relic · 70 | 788 | 4228 | 5125 | 4228 | 9019 | 6982 → 6766 | 5,37 | **2,57** | 6,51 | **2,90** | 1,76 | 2,0 |
-| inquisitor.solo · mace1h + relic · 100 | 1488 | 9202 | 10 595 | 9202 | 19 864 | 15 553 | 6,18 | **2,96** | 7,12 | **3,17** | 1,87 | 2,0 |
-| inquisitor.bulwark · mace1h + shield · 20 | 105 | 220 | 237 | 220 | 350 | 311 | 2,09 | 1,00 | 2,25 | 1,00 | 1,48 | 2,0 |
-| inquisitor.bulwark · mace1h + shield · 45 | 346 | 1429 | 1665 | 1429 | 2417 | 2031 → 1907 | 4,13 | **1,98** | 4,81 | **2,14** | 1,45 | 2,0 |
-| inquisitor.bulwark · mace1h + shield · 70 | 743 | 3805 | 4601 | 3805 | 8033 | 6232 → 6042 | 5,12 | **2,45** | 6,19 | **2,75** | 1,75 | 2,0 |
-| inquisitor.bulwark · mace1h + shield · 100 | 1396 | 8231 | 9460 | 8231 | 17 636 | 13 844 | 5,90 | **2,82** | 6,78 | **3,01** | 1,86 | 2,0 |
+| fortune.plunder · mace1h + relic · 20 | 132 | 261 → 263 | 280 → 282 | 261 → 263 | 518 → 520 | 441 → 443 | 1,98 → 1,99 | 1,00 | 2,12 → 2,14 | 1,00 | 1,85 → 1,84 | 2,0 |
+| fortune.plunder · mace1h + relic · 45 | 481 | 1540 → 1549 | 1709 → 1720 | 1540 → 1549 | 3263 → 3274 | 2706 → 2715 | 3,20 → 3,22 | **1,62** | 3,55 → 3,57 | **1,67** | 1,91 → 1,90 | 2,0 |
+| fortune.plunder · mace1h + relic · 70 | 1049 | 4430 → 4510 | 5209 → 5309 | 4430 → 4510 | 8011 → 8110 | 7947 → 8026 | 4,22 → 4,30 | **2,13 → 2,16** | 4,97 → 5,06 | **2,34 → 2,37** | 1,54 → 1,53 | 2,0 |
+| fortune.plunder · mace1h + relic · 100 | 2031 | 9890 → 10 061 | 11 718 → 11 912 | 9890 → 10 061 | 17 300 → 17 494 | 17 674 → 17 850 | 4,87 → 4,95 | **2,46 → 2,49** | 5,77 → 5,86 | **2,72 → 2,74** | 1,48 → 1,47 | 2,0 |
+| inquisitor.solo · mace1h + relic · 20 | 110 | 231 → 232 | 248 → 250 | 231 → 232 | 366 → 368 | 325 → 327 | 2,09 → 2,10 | 1,00 | 2,25 → 2,26 | 1,00 | 1,48 → 1,47 | 2,0 |
+| inquisitor.solo · mace1h + relic · 45 | 365 | 1589 → 1595 | 1854 → 1863 | 1589 → 1595 | 2711 → 2720 | 2275 → 2140 | 4,35 → 4,37 | **2,08** | 5,08 → 5,10 | **2,26** | 1,46 | 2,0 |
+| inquisitor.solo · mace1h + relic · 70 | 788 | 4228 → 4290 | 5125 → 5202 | 4228 → 4290 | 9019 → 9097 | 6982 → 6828 | 5,37 → 5,45 | **2,57 → 2,59** | 6,51 → 6,60 | **2,90 → 2,92** | 1,76 → 1,75 | 2,0 |
+| inquisitor.solo · mace1h + relic · 100 | 1488 | 9202 → 9337 | 10 595 → 10 748 | 9202 → 9337 | 19 864 → 20 109 | 15 553 → 15 782 | 6,18 → 6,27 | **2,96 → 2,99** | 7,12 → 7,22 | **3,17 → 3,19** | 1,87 | 2,0 |
+| inquisitor.bulwark · mace1h + shield · 20 | 105 | 220 → 221 | 237 → 238 | 220 → 221 | 350 → 351 | 311 → 312 | 2,09 → 2,10 | 1,00 | 2,25 → 2,26 | 1,00 | 1,48 → 1,47 | 2,0 |
+| inquisitor.bulwark · mace1h + shield · 45 | 346 | 1429 → 1436 | 1665 → 1673 | 1429 → 1436 | 2417 → 2424 | 2031 → 1913 | 4,13 → 4,15 | **1,98 → 1,97** | 4,81 → 4,83 | **2,14** | 1,45 | 2,0 |
+| inquisitor.bulwark · mace1h + shield · 70 | 743 | 3805 → 3863 | 4601 → 4674 | 3805 → 3863 | 8033 → 8107 | 6232 → 6100 | 5,12 → 5,20 | **2,45 → 2,47** | 6,19 → 6,29 | **2,75 → 2,78** | 1,75 → 1,73 | 2,0 |
+| inquisitor.bulwark · mace1h + shield · 100 | 1396 | 8231 → 8358 | 9460 → 9604 | 8231 → 8358 | 17 636 → 17 867 | 13 844 → 14 060 | 5,90 → 5,99 | **2,82 → 2,85** | 6,78 → 6,88 | **3,01 → 3,04** | 1,86 | 2,0 |
 
 ### Mag: żywioły broni
 
@@ -16482,10 +16539,10 @@ Pula i regeneracja z `StatCalc`, koszt `Skills.cost` (mana Maga z krzywą `manaC
 
 | build · poziom | pula | regeneracja / s | na odnowieniu / s | zapotrzebowanie / regeneracja | 60 s | 60 s z miksturami | mikstury / min | punkty wydane | punkty wolne |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| base · 20 | 120 | 8,0 → 2,4 | 15,8 | 1,97 → 6,56 | 342 | 426 | 4,0 | 10 | 0 |
-| base · 45 | 145 | 8,0 → 2,4 | 12,4 | 1,55 → 5,17 | 1670 | 1871 | 2,0 | 12 | 10 |
-| base · 70 | 170 | 8,0 → 2,4 | 12,4 | 1,55 → 5,17 | 4050 | 4591 | 1,0 | 12 | 23 |
-| base · 100 | 200 | 8,0 → 2,4 | 19,9 | 2,49 → 8,30 | 7770 | 10 831 | 3,0 | 12 | 38 |
+| base · 20 | 120 | 8,0 → 2,4 | 15,8 | 1,97 → 6,56 | 342 | 426 → 429 | 4,0 | 10 | 0 |
+| base · 45 | 145 | 8,0 → 2,4 | 12,4 | 1,55 → 5,17 | 1670 → 1672 | 1871 → 1873 | 2,0 | 12 | 10 |
+| base · 70 | 170 | 8,0 → 2,4 | 12,4 | 1,55 → 5,17 | 4050 → 4053 | 4591 → 4594 | 1,0 | 12 | 23 |
+| base · 100 | 200 | 8,0 → 2,4 | 19,9 | 2,49 → 8,30 | 7770 → 7787 | 10 831 → 10 883 | 3,0 | 12 | 38 |
 | base.loadout · 20 | 120 | 8,0 → 2,4 | 14,2 | 1,77 → 5,90 | 273 | 330 | 4,0 | 10 | 0 |
 | base.loadout · 45 | 145 | 8,0 → 2,4 | 14,2 | 1,77 → 5,90 | 1199 | 1477 | 2,0 | 12 | 10 |
 | base.loadout · 70 | 170 | 8,0 → 2,4 | 16,1 | 2,01 → 6,70 | 2677 | 3533 | 3,0 | 12 | 23 |
@@ -16498,14 +16555,14 @@ Pula i regeneracja z `StatCalc`, koszt `Skills.cost` (mana Maga z krzywą `manaC
 | guardian.loner · 45 | 145 | 8,0 → 2,4 | 14,2 | 1,77 → 5,90 | 838 | 1053 | 2,0 | 22 | 0 |
 | guardian.loner · 70 | 170 | 8,0 → 2,4 | 18,2 | 2,27 → 7,57 | 1918 | 2733 | 3,0 | 35 | 0 |
 | guardian.loner · 100 | 200 | 8,0 → 2,4 | 18,8 | 2,35 → 7,85 | 3800 | 5265 | 3,0 | 50 | 0 |
-| berserker.fury · 20 | 120 | 8,0 → 2,4 | 14,8 | 1,84 → 6,15 | 391 | 467 | 4,0 | 10 | 0 |
-| berserker.fury · 45 | 145 | 8,0 → 2,4 | 17,1 | 2,14 → 7,12 | 1858 | 2381 | 4,0 | 22 | 0 |
-| berserker.fury · 70 | 170 | 8,0 → 2,4 | 19,2 | 2,40 → 7,99 | 4753 | 6486 | 4,0 | 35 | 0 |
-| berserker.fury · 100 | 200 | 8,0 → 2,4 | 19,0 | 2,38 → 7,92 | 10 089 | 12 937 | 3,0 | 50 | 0 |
-| berserker.butcher · 20 | 120 | 8,0 → 2,4 | 14,8 | 1,84 → 6,15 | 391 | 467 | 4,0 | 10 | 0 |
-| berserker.butcher · 45 | 145 | 8,0 → 2,4 | 17,1 | 2,14 → 7,12 | 1941 | 2404 | 4,0 | 22 | 0 |
-| berserker.butcher · 70 | 170 | 8,0 → 2,4 | 19,2 | 2,40 → 7,99 | 4746 | 6226 | 4,0 | 35 | 0 |
-| berserker.butcher · 100 | 200 | 8,0 → 2,4 | 18,5 | 2,31 → 7,71 | 9808 | 12 851 | 3,0 | 50 | 0 |
+| berserker.fury · 20 | 120 | 8,0 → 2,4 | 14,8 | 1,84 → 6,15 | 391 → 392 | 467 → 470 | 4,0 | 10 | 0 |
+| berserker.fury · 45 | 145 | 8,0 → 2,4 | 17,1 | 2,14 → 7,12 | 1858 → 1861 | 2381 → 2389 | 4,0 | 22 | 0 |
+| berserker.fury · 70 | 170 | 8,0 → 2,4 | 19,2 | 2,40 → 7,99 | 4753 → 4759 | 6486 → 6501 | 4,0 | 35 | 0 |
+| berserker.fury · 100 | 200 | 8,0 → 2,4 | 19,0 | 2,38 → 7,92 | 10 089 → 10 103 | 12 937 → 12 968 | 3,0 | 50 | 0 |
+| berserker.butcher · 20 | 120 | 8,0 → 2,4 | 14,8 | 1,84 → 6,15 | 391 → 392 | 467 → 470 | 4,0 | 10 | 0 |
+| berserker.butcher · 45 | 145 | 8,0 → 2,4 | 17,1 | 2,14 → 7,12 | 1941 → 1944 | 2404 → 2411 | 4,0 | 22 | 0 |
+| berserker.butcher · 70 | 170 | 8,0 → 2,4 | 19,2 | 2,40 → 7,99 | 4746 → 4752 | 6226 → 6241 | 4,0 | 35 | 0 |
+| berserker.butcher · 100 | 200 | 8,0 → 2,4 | 18,5 | 2,31 → 7,71 | 9808 → 9823 | 12 851 → 12 881 | 3,0 | 50 | 0 |
 | standard.commander · 20 | 120 | 8,0 → 2,4 | 11,5 | 1,44 → 4,79 | 246 | 271 | 2,0 | 10 | 0 |
 | standard.commander · 45 | 145 | 8,0 → 2,4 | 17,8 | 2,23 → 7,43 | 1165 | 1616 | 4,0 | 22 | 0 |
 | standard.commander · 70 | 170 | 8,0 → 2,4 | 18,2 | 2,28 → 7,60 | 2806 | 4014 | 4,0 | 35 | 0 |
@@ -16533,14 +16590,14 @@ Pula i regeneracja z `StatCalc`, koszt `Skills.cost` (mana Maga z krzywą `manaC
 | marksman.eliteHunter · 45 | 145 | 8,0 → 2,4 | 12,2 | 1,52 → 5,07 | 2510 | 2686 | 1,0 | 22 | 0 |
 | marksman.eliteHunter · 70 | 170 | 8,0 → 2,4 | 14,6 | 1,82 → 6,08 | 6178 | 7144 | 2,0 | 35 | 0 |
 | marksman.eliteHunter · 100 | 200 | 8,0 → 2,4 | 18,0 | 2,25 → 7,50 | 14 062 | 17 684 | 3,0 | 50 | 0 |
-| trapper.poacher · 20 | 120 | 8,0 → 2,4 | 12,3 | 1,54 → 5,14 | 359 | 395 | 2,0 | 10 | 0 |
-| trapper.poacher · 45 | 145 | 8,0 → 2,4 | 16,9 | 2,12 → 7,06 | 1950 | 2421 | 4,0 | 22 | 0 |
-| trapper.poacher · 70 | 170 | 8,0 → 2,4 | 17,5 | 2,10 → 6,39 | 5029 | 6295 | 3,0 | 35 | 0 |
-| trapper.poacher · 100 | 200 | 8,0 → 2,4 | 19,6 | 2,35 → 7,18 | 11 633 | 14 802 | 3,0 | 50 | 0 |
-| trapper.poisoner · 20 | 120 | 8,0 → 2,4 | 12,3 | 1,54 → 5,14 | 360 | 395 | 2,0 | 10 | 0 |
-| trapper.poisoner · 45 | 145 | 8,0 → 2,4 | 15,3 | 1,91 → 6,36 | 2027 | 2468 | 3,0 | 22 | 0 |
-| trapper.poisoner · 70 | 170 | 8,0 → 2,4 | 16,3 | 1,95 → 5,90 | 5419 | 6531 | 3,0 | 35 | 0 |
-| trapper.poisoner · 100 | 200 | 8,0 → 2,4 | 18,1 | 2,17 → 6,56 | 12 520 | 15 776 | 3,0 | 50 | 0 |
+| trapper.poacher · 20 | 120 | 8,0 → 2,4 | 12,3 | 1,54 → 5,14 | 359 → 363 | 395 → 400 | 2,0 | 10 | 0 |
+| trapper.poacher · 45 | 145 | 8,0 → 2,4 | 16,9 | 2,12 → 7,06 | 1950 → 1965 | 2421 → 2441 | 4,0 | 22 | 0 |
+| trapper.poacher · 70 | 170 | 8,0 → 2,4 | 17,5 | 2,10 → 6,39 | 5029 → 5046 | 6295 → 6326 | 3,0 | 35 | 0 |
+| trapper.poacher · 100 | 200 | 8,0 → 2,4 | 19,6 | 2,35 → 7,18 | 11 633 → 11 692 | 14 802 → 14 879 | 3,0 | 50 | 0 |
+| trapper.poisoner · 20 | 120 | 8,0 → 2,4 | 12,3 | 1,54 → 5,14 | 360 → 364 | 395 → 399 | 2,0 | 10 | 0 |
+| trapper.poisoner · 45 | 145 | 8,0 → 2,4 | 15,3 | 1,91 → 6,36 | 2027 → 2040 | 2468 → 2489 | 3,0 | 22 | 0 |
+| trapper.poisoner · 70 | 170 | 8,0 → 2,4 | 16,3 | 1,95 → 5,90 | 5419 → 5443 | 6531 → 6559 | 3,0 | 35 | 0 |
+| trapper.poisoner · 100 | 200 | 8,0 → 2,4 | 18,1 | 2,17 → 6,56 | 12 520 → 12 587 | 15 776 → 15 860 | 3,0 | 50 | 0 |
 | scout.partyHunter · 20 | 120 | 8,0 → 2,4 | 9,8 | 1,22 → 4,06 | 338 | 338 | 1,0 | 10 | 0 |
 | scout.partyHunter · 45 | 145 | 8,0 → 2,4 | 10,5 | 1,31 → 4,38 | 1655 | 1689 | 1,0 | 22 | 0 |
 | scout.partyHunter · 70 | 170 | 8,0 → 2,4 | 11,0 | 1,38 → 4,58 | 3965 | 4035 | 1,0 | 35 | 0 |
@@ -16611,10 +16668,10 @@ Pula i regeneracja z `StatCalc`, koszt `Skills.cost` (mana Maga z krzywą `manaC
 
 | build · poziom | pula | regeneracja / s | na odnowieniu / s | zapotrzebowanie / regeneracja | 60 s | 60 s z miksturami | mikstury / min | punkty wydane | punkty wolne |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| base · 20 | 616 | 3,1 | 7,7 | 2,49 | 239 | 239 | 0,0 | 10 | 0 |
-| base · 45 | 1262 | 6,3 → 13,9 | 10,7 → 23,5 | 1,69 | 1477 | 1477 | 0,0 | 12 | 10 |
-| base · 70 | 1916 | 9,6 → 23,9 | 11,3 → 28,3 | 1,18 | 3572 | 3572 | 0,0 | 12 | 23 |
-| base · 100 | 2696 | 13,5 → 31,0 | 11,3 → 26,1 | 0,84 | 7225 | 7225 | 0,0 | 12 | 38 |
+| base · 20 | 616 | 3,1 | 7,7 | 2,49 | 239 → 240 | 239 → 240 | 0,0 | 10 | 0 |
+| base · 45 | 1262 | 6,3 → 13,9 | 10,7 → 23,5 | 1,69 | 1477 → 1485 | 1477 → 1485 | 0,0 | 12 | 10 |
+| base · 70 | 1916 | 9,6 → 23,9 | 11,3 → 28,3 | 1,18 | 3572 → 3647 | 3572 → 3647 | 0,0 | 12 | 23 |
+| base · 100 | 2696 | 13,5 → 31,0 | 11,3 → 26,1 | 0,84 | 7225 → 7371 | 7225 → 7371 | 0,0 | 12 | 38 |
 | healer.dungeon · 20 | 616 | 3,1 | 4,0 | 1,30 | 217 | 217 | 0,0 | 10 | 0 |
 | healer.dungeon · 45 | 1262 | 7,9 → 17,4 | 4,0 → 8,8 | 0,51 | 1108 | 1108 | 0,0 | 22 | 0 |
 | healer.dungeon · 70 | 1916 | 12,0 → 29,9 | 4,0 → 10,0 | 0,33 | 2397 | 2397 | 0,0 | 35 | 0 |
@@ -16623,18 +16680,18 @@ Pula i regeneracja z `StatCalc`, koszt `Skills.cost` (mana Maga z krzywą `manaC
 | healer.solo · 45 | 1262 | 7,9 → 17,4 | 6,9 → 15,2 | 0,88 | 1285 | 1285 | 0,0 | 22 | 0 |
 | healer.solo · 70 | 1916 | 12,0 → 29,9 | 6,9 → 17,3 | 0,58 | 2784 | 2784 | 0,0 | 35 | 0 |
 | healer.solo · 100 | 2696 | 18,9 → 43,4 | 6,9 → 15,9 | 0,37 | 5369 | 5369 | 0,0 | 50 | 0 |
-| fortune.plunder · 20 | 616 | 3,1 | 7,0 | 2,27 | 261 | 261 | 0,0 | 10 | 0 |
-| fortune.plunder · 45 | 1262 | 6,3 → 13,9 | 7,0 → 15,4 | 1,11 | 1540 | 1540 | 0,0 | 22 | 0 |
-| fortune.plunder · 70 | 1916 | 9,6 → 23,9 | 13,3 → 33,3 | 1,39 | 4430 | 4430 | 0,0 | 35 | 0 |
-| fortune.plunder · 100 | 2696 | 13,5 → 31,0 | 14,6 → 33,5 | 1,08 | 9890 | 9890 | 0,0 | 50 | 0 |
-| inquisitor.solo · 20 | 488 | 2,4 | 7,7 | 3,14 | 231 | 231 | 0,0 | 10 | 0 |
-| inquisitor.solo · 45 | 966 | 4,8 → 10,6 | 10,7 → 23,5 | 2,21 | 1589 | 1589 | 0,0 | 22 | 0 |
-| inquisitor.solo · 70 | 1452 | 7,3 → 18,1 | 11,3 → 28,3 | 1,56 | 4228 | 4228 | 0,0 | 35 | 0 |
-| inquisitor.solo · 100 | 2032 | 10,2 → 23,4 | 14,3 → 33,0 | 1,41 | 9202 | 9202 | 0,0 | 50 | 0 |
-| inquisitor.bulwark · 20 | 488 | 2,4 | 7,7 | 3,14 | 220 | 220 | 0,0 | 10 | 0 |
-| inquisitor.bulwark · 45 | 966 | 4,8 → 10,6 | 10,7 → 23,5 | 2,21 | 1429 | 1429 | 0,0 | 22 | 0 |
-| inquisitor.bulwark · 70 | 1452 | 7,3 → 18,1 | 11,3 → 28,3 | 1,56 | 3805 | 3805 | 0,0 | 35 | 0 |
-| inquisitor.bulwark · 100 | 2032 | 10,2 → 23,4 | 14,3 → 33,0 | 1,41 | 8231 | 8231 | 0,0 | 50 | 0 |
+| fortune.plunder · 20 | 616 | 3,1 | 7,0 | 2,27 | 261 → 263 | 261 → 263 | 0,0 | 10 | 0 |
+| fortune.plunder · 45 | 1262 | 6,3 → 13,9 | 7,0 → 15,4 | 1,11 | 1540 → 1549 | 1540 → 1549 | 0,0 | 22 | 0 |
+| fortune.plunder · 70 | 1916 | 9,6 → 23,9 | 13,3 → 33,3 | 1,39 | 4430 → 4510 | 4430 → 4510 | 0,0 | 35 | 0 |
+| fortune.plunder · 100 | 2696 | 13,5 → 31,0 | 14,6 → 33,5 | 1,08 | 9890 → 10 061 | 9890 → 10 061 | 0,0 | 50 | 0 |
+| inquisitor.solo · 20 | 488 | 2,4 | 7,7 | 3,14 | 231 → 232 | 231 → 232 | 0,0 | 10 | 0 |
+| inquisitor.solo · 45 | 966 | 4,8 → 10,6 | 10,7 → 23,5 | 2,21 | 1589 → 1595 | 1589 → 1595 | 0,0 | 22 | 0 |
+| inquisitor.solo · 70 | 1452 | 7,3 → 18,1 | 11,3 → 28,3 | 1,56 | 4228 → 4290 | 4228 → 4290 | 0,0 | 35 | 0 |
+| inquisitor.solo · 100 | 2032 | 10,2 → 23,4 | 14,3 → 33,0 | 1,41 | 9202 → 9337 | 9202 → 9337 | 0,0 | 50 | 0 |
+| inquisitor.bulwark · 20 | 488 | 2,4 | 7,7 | 3,14 | 220 → 221 | 220 → 221 | 0,0 | 10 | 0 |
+| inquisitor.bulwark · 45 | 966 | 4,8 → 10,6 | 10,7 → 23,5 | 2,21 | 1429 → 1436 | 1429 → 1436 | 0,0 | 22 | 0 |
+| inquisitor.bulwark · 70 | 1452 | 7,3 → 18,1 | 11,3 → 28,3 | 1,56 | 3805 → 3863 | 3805 → 3863 | 0,0 | 35 | 0 |
+| inquisitor.bulwark · 100 | 2032 | 10,2 → 23,4 | 14,3 → 33,0 | 1,41 | 8231 → 8358 | 8231 → 8358 | 0,0 | 50 | 0 |
 
 ### Brak do S86 (liczby)
 
@@ -16775,7 +16832,7 @@ Pięć największych udziałów umiejętności (i ataku podstawowego, `basic`) w
 | Warrior guardian.loner · 100 · shieldSweep | 11% |
 | Warrior guardian.loner · 100 · shieldBash | 6% |
 | Warrior guardian.loner · 100 · crushingBlow | 3% |
-| Warrior berserker.fury · 45 · basic | 42% |
+| Warrior berserker.fury · 45 · basic | 42% → 41% |
 | Warrior berserker.fury · 45 · brutalStrike | 27% |
 | Warrior berserker.fury · 45 · rend | 13% |
 | Warrior berserker.fury · 45 · cleave | 7% |
@@ -16793,13 +16850,13 @@ Pięć największych udziałów umiejętności (i ataku podstawowego, `basic`) w
 | Warrior berserker.butcher · 45 · basic | 38% |
 | Warrior berserker.butcher · 45 · brutalStrike | 28% |
 | Warrior berserker.butcher · 45 · rend | 13% |
-| Warrior berserker.butcher · 45 · cleave | 7% |
+| Warrior berserker.butcher · 45 · cleave | 7% → 8% |
 | Warrior berserker.butcher · 45 · item | 7% |
 | Warrior berserker.butcher · 70 · basic | 37% |
 | Warrior berserker.butcher · 70 · brutalStrike | 27% |
 | Warrior berserker.butcher · 70 · rend | 15% |
-| Warrior berserker.butcher · 70 · item | 6% |
 | Warrior berserker.butcher · 70 · cleave | 6% |
+| Warrior berserker.butcher · 70 · item | 6% |
 | Warrior berserker.butcher · 100 · basic | 33% |
 | Warrior berserker.butcher · 100 · brutalStrike | 25% |
 | Warrior berserker.butcher · 100 · rend | 14% |
@@ -16884,32 +16941,32 @@ Pięć największych udziałów umiejętności (i ataku podstawowego, `basic`) w
 | Hunter trapper.poacher · 45 · heavyBolt | 19% |
 | Hunter trapper.poacher · 45 · venomSnare | 16% |
 | Hunter trapper.poacher · 45 · venomArrow | 9% |
-| Hunter trapper.poacher · 45 · toxicTips | 8% |
-| Hunter trapper.poacher · 70 · basic | 38% |
-| Hunter trapper.poacher · 70 · venomSnare | 15% |
+| Hunter trapper.poacher · 45 · toxicTips | 8% → 7% |
+| Hunter trapper.poacher · 70 · basic | 38% → 37% |
+| Hunter trapper.poacher · 70 · venomSnare | 15% → 16% |
 | Hunter trapper.poacher · 70 · heavyBolt | 15% |
-| Hunter trapper.poacher · 70 · deadlyBolt | 11% |
-| Hunter trapper.poacher · 70 · toxicTips | 10% |
+| Hunter trapper.poacher · 70 · deadlyBolt | 11% → 10% |
+| Hunter trapper.poacher · 70 · toxicTips | 10% → 9% |
 | Hunter trapper.poacher · 100 · basic | 36% |
-| Hunter trapper.poacher · 100 · venomSnare | 17% |
+| Hunter trapper.poacher · 100 · venomSnare | 17% → 18% |
 | Hunter trapper.poacher · 100 · heavyBolt | 16% |
-| Hunter trapper.poacher · 100 · toxicTips | 10% |
+| Hunter trapper.poacher · 100 · toxicTips | 10% → 9% |
 | Hunter trapper.poacher · 100 · deadlyBolt | 9% |
 | Hunter trapper.poisoner · 45 · basic | 37% |
-| Hunter trapper.poisoner · 45 · heavyBolt | 21% |
+| Hunter trapper.poisoner · 45 · heavyBolt | 21% → 22% |
 | Hunter trapper.poisoner · 45 · venomSnare | 15% |
-| Hunter trapper.poisoner · 45 · deadlyBolt | 8% |
 | Hunter trapper.poisoner · 45 · venomArrow | 8% |
+| Hunter trapper.poisoner · 45 · deadlyBolt | 8% |
 | Hunter trapper.poisoner · 70 · basic | 35% |
 | Hunter trapper.poisoner · 70 · heavyBolt | 18% |
 | Hunter trapper.poisoner · 70 · venomSnare | 16% |
 | Hunter trapper.poisoner · 70 · deadlyBolt | 10% |
-| Hunter trapper.poisoner · 70 · toxicTips | 10% |
+| Hunter trapper.poisoner · 70 · toxicTips | 10% → 9% |
 | Hunter trapper.poisoner · 100 · basic | 35% |
-| Hunter trapper.poisoner · 100 · heavyBolt | 16% |
-| Hunter trapper.poisoner · 100 · venomSnare | 16% |
-| Hunter trapper.poisoner · 100 · toxicTips | 9% |
+| Hunter trapper.poisoner · 100 · venomSnare | 16% → 17% |
+| Hunter trapper.poisoner · 100 · heavyBolt | 16% → 17% |
 | Hunter trapper.poisoner · 100 · venomArrow | 9% |
+| Hunter trapper.poisoner · 100 · deadlyBolt | 9% |
 | Hunter scout.partyHunter · 45 · basic | 41% |
 | Hunter scout.partyHunter · 45 · aimedShot | 29% |
 | Hunter scout.partyHunter · 45 · doubleShot | 22% |
@@ -17123,14 +17180,14 @@ Pięć największych udziałów umiejętności (i ataku podstawowego, `basic`) w
 | Cleric base · 45 · basic | 30% |
 | Cleric base · 45 · brandOfLight | 19% |
 | Cleric base · 45 · judgement | 7% |
-| Cleric base · 70 · holyStrike | 39% |
+| Cleric base · 70 · holyStrike | 39% → 38% |
 | Cleric base · 70 · basic | 27% |
-| Cleric base · 70 · brandOfLight | 22% |
-| Cleric base · 70 · judgement | 12% |
-| Cleric base · 100 · holyStrike | 39% |
+| Cleric base · 70 · brandOfLight | 22% → 24% |
+| Cleric base · 70 · judgement | 12% → 11% |
+| Cleric base · 100 · holyStrike | 39% → 38% |
 | Cleric base · 100 · basic | 27% |
-| Cleric base · 100 · brandOfLight | 22% |
-| Cleric base · 100 · judgement | 13% |
+| Cleric base · 100 · brandOfLight | 22% → 23% |
+| Cleric base · 100 · judgement | 13% → 12% |
 | Cleric healer.dungeon · 45 · lightRay | 59% |
 | Cleric healer.dungeon · 45 · basic | 41% |
 | Cleric healer.dungeon · 70 · lightRay | 59% |
@@ -17149,37 +17206,37 @@ Pięć największych udziałów umiejętności (i ataku podstawowego, `basic`) w
 | Cleric fortune.plunder · 45 · holyStrike | 50% |
 | Cleric fortune.plunder · 45 · basic | 31% |
 | Cleric fortune.plunder · 45 · brandOfLight | 19% |
-| Cleric fortune.plunder · 70 · holyStrike | 47% |
+| Cleric fortune.plunder · 70 · holyStrike | 47% → 46% |
 | Cleric fortune.plunder · 70 · basic | 25% |
-| Cleric fortune.plunder · 70 · brandOfLight | 21% |
+| Cleric fortune.plunder · 70 · brandOfLight | 21% → 22% |
 | Cleric fortune.plunder · 70 · judgement | 7% |
 | Cleric fortune.plunder · 100 · holyStrike | 40% |
 | Cleric fortune.plunder · 100 · basic | 23% |
-| Cleric fortune.plunder · 100 · brandOfLight | 21% |
-| Cleric fortune.plunder · 100 · judgement | 16% |
-| Cleric inquisitor.solo · 45 · holyStrike | 55% |
+| Cleric fortune.plunder · 100 · brandOfLight | 21% → 22% |
+| Cleric fortune.plunder · 100 · judgement | 16% → 15% |
+| Cleric inquisitor.solo · 45 · holyStrike | 55% → 54% |
 | Cleric inquisitor.solo · 45 · basic | 23% |
 | Cleric inquisitor.solo · 45 · brandOfLight | 16% |
 | Cleric inquisitor.solo · 45 · judgement | 7% |
 | Cleric inquisitor.solo · 70 · holyStrike | 50% |
-| Cleric inquisitor.solo · 70 · basic | 20% |
-| Cleric inquisitor.solo · 70 · brandOfLight | 18% |
+| Cleric inquisitor.solo · 70 · brandOfLight | 18% → 19% |
+| Cleric inquisitor.solo · 70 · basic | 20% → 19% |
 | Cleric inquisitor.solo · 70 · judgement | 12% |
-| Cleric inquisitor.solo · 100 · holyStrike | 43% |
-| Cleric inquisitor.solo · 100 · judgement | 22% |
-| Cleric inquisitor.solo · 100 · brandOfLight | 19% |
+| Cleric inquisitor.solo · 100 · holyStrike | 43% → 42% |
+| Cleric inquisitor.solo · 100 · judgement | 22% → 21% |
+| Cleric inquisitor.solo · 100 · brandOfLight | 19% → 20% |
 | Cleric inquisitor.solo · 100 · basic | 17% |
 | Cleric inquisitor.bulwark · 45 · holyStrike | 53% |
 | Cleric inquisitor.bulwark · 45 · basic | 24% |
 | Cleric inquisitor.bulwark · 45 · brandOfLight | 16% |
 | Cleric inquisitor.bulwark · 45 · judgement | 7% |
-| Cleric inquisitor.bulwark · 70 · holyStrike | 49% |
-| Cleric inquisitor.bulwark · 70 · basic | 21% |
-| Cleric inquisitor.bulwark · 70 · brandOfLight | 19% |
+| Cleric inquisitor.bulwark · 70 · holyStrike | 49% → 48% |
+| Cleric inquisitor.bulwark · 70 · basic | 21% → 20% |
+| Cleric inquisitor.bulwark · 70 · brandOfLight | 19% → 20% |
 | Cleric inquisitor.bulwark · 70 · judgement | 12% |
-| Cleric inquisitor.bulwark · 100 · holyStrike | 42% |
+| Cleric inquisitor.bulwark · 100 · holyStrike | 42% → 41% |
 | Cleric inquisitor.bulwark · 100 · judgement | 21% |
-| Cleric inquisitor.bulwark · 100 · brandOfLight | 19% |
+| Cleric inquisitor.bulwark · 100 · brandOfLight | 19% → 20% |
 | Cleric inquisitor.bulwark · 100 · basic | 18% |
 
 ### T-SK5: jedno Leczenie / maks. HP tanka
@@ -17223,10 +17280,10 @@ Rotacja buildu Kapłana z ograniczeniem many przez czas `Balance.bossFight`, lec
 | base · morvane (44) | **0,84 → 0,76** | 1,25 → 1,18 | 163 → 149 | 195 | 228,1 | 3,31 |
 | base · azgor (69) | 1,49 → 1,38 | **2,79 → 2,65** | 228 → 212 | 153 | 242,7 | 2,24 |
 | base · vaelgrath (99) | 1,88 → 1,74 | **3,50 → 3,18** | 382 → 355 | 204 | 252,6 | 1,59 |
-| healer.dungeon · grimrok (19) | 1,38 | 1,79 | 63 | 46 | 246,5 | 5,55 |
-| healer.dungeon · morvane (44) | **2,78 → 2,60** | **3,45 → 3,24** | 544 → 507 | 195 | 228,0 | 2,10 |
-| healer.dungeon · azgor (69) | **8,62 → 8,01** | **12,36 → 11,51** | 1319 → 1226 | 153 | 242,6 | 1,84 |
-| healer.dungeon · vaelgrath (99) | **14,40** | **22,08 → 21,92** | 2934 | 204 | 252,6 | 1,22 |
+| healer.dungeon · grimrok (19) | 1,38 → 1,39 | 1,79 → 1,80 | 63 → 64 | 46 | 246,5 | 5,55 |
+| healer.dungeon · morvane (44) | **2,78 → 2,60** | **3,45 → 3,25** | 544 → 509 | 195 | 228,0 | 2,10 |
+| healer.dungeon · azgor (69) | **8,62 → 8,05** | **12,36 → 11,60** | 1319 → 1233 | 153 | 242,6 | 1,84 |
+| healer.dungeon · vaelgrath (99) | **14,40 → 14,46** | **22,08 → 22,03** | 2934 → 2945 | 204 | 252,6 | 1,22 |
 | healer.solo · grimrok (19) | **0,88** | **0,81** | 40 | 46 | 243,6 | 2,08 |
 | healer.solo · morvane (44) | 1,69 | 1,73 | 330 | 195 | 225,0 | 0,89 |
 | healer.solo · azgor (69) | **5,74** | **6,32** | 879 | 153 | 239,7 | 0,59 |
@@ -17259,16 +17316,16 @@ L20: baza z bronią `Balance.LOADOUT` wobec diagnozy `3f935c1` (plan balansu D1)
 | D1 T-SK1 Mag L20 (rangi) | 2,32 | 2,37 | -2% |
 | D1 T-SK2 Mag L20 (rangi) | 2,35 | 2,62 | **-10%** |
 | D1 T-SK3 Mag L20 (rangi) | 1,41 | 1,21 | **17%** |
-| D1 T-SK1 Kapłan L20 (normalizacja) | 1,96 | 1,83 | 7% |
-| D1 T-SK2 Kapłan L20 (normalizacja) | 2,10 | 1,96 | 7% |
-| D1 T-SK3 Kapłan L20 (rotacja) | 1,79 | 1,48 | **21%** |
+| D1 T-SK1 Kapłan L20 (normalizacja) | 1,96 → 1,97 | 1,83 | 7% → 8% |
+| D1 T-SK2 Kapłan L20 (normalizacja) | 2,10 → 2,12 | 1,96 | 7% → 8% |
+| D1 T-SK3 Kapłan L20 (rotacja) | 1,79 → 1,78 | 1,48 | **21% → 20%** |
 | D1 T-SK4 Mag L20 (rotacja) | 3,12 | 2,80 | **11%** |
 | D1 T-SK5 Kapłan L20 (tank Wojownik) (wzór) | 0,20 | 0,28 | **-28%** |
 | D1 T-SK6 Kapłan Grimrok (rotacja) | 1,09 | 1,11 | -2% |
 | ROZWOJ 2.5 T-SK1 Wojownik L20 (węzły) | 2,05 | 1,84 | **11%** |
 | ROZWOJ 2.5 T-SK1 Łowca L20 (węzły) | 2,09 | 1,97 | 6% |
 | ROZWOJ 2.5 T-SK1 Mag L20 (rangi) | 2,51 | 2,22 | **13%** |
-| ROZWOJ 2.5 T-SK1 Kapłan L20 (normalizacja) | 1,96 | 1,74 | **13%** |
+| ROZWOJ 2.5 T-SK1 Kapłan L20 (normalizacja) | 1,96 → 1,97 | 1,74 | **13%** |
 | ROZWOJ 9.6 T-SK5 Uzdrowiciel „Lochowy” L20 (węzły) | 0,23 | 0,21 | 8% |
 | ROZWOJ 9.6 T-SK5 Fortuna „Łupieżczy” L20 (węzły) | 0,19 | 0,20 | -7% |
 | ROZWOJ 11.6 obszar / jeden cel baza Łowcy L20 (węzły) | 1,30 | 1,52 | **-14%** |
@@ -17562,15 +17619,15 @@ Pozycje `unmodelled` (po S86 tylko nieznane klucze; haki bez wpływu na metryki 
 | T-SK3 Warrior base.loadout 20 | 1,18 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Warrior guardian.defender 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Warrior guardian.loner 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Warrior berserker.fury 20 | 1,21 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Warrior berserker.butcher 20 | 1,21 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Warrior berserker.fury 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Warrior berserker.butcher 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Warrior standard.commander 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Warrior standard.warden 20 | 1,21 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Hunter base 20 | 1,30 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Hunter marksman.kingslayer 20 | 1,22 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Hunter marksman.eliteHunter 20 | 1,50 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Hunter trapper.poacher 20 | 1,27 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Hunter trapper.poisoner 20 | 1,28 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Hunter trapper.poacher 20 | 1,26 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Hunter trapper.poisoner 20 | 1,27 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Hunter scout.partyHunter 20 | 1,51 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Hunter scout.tracker 20 | 1,50 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Mage base 20 | 1,38 | ≤ 2,00 | w paśmie | S86 (asercja) |
@@ -17585,20 +17642,20 @@ Pozycje `unmodelled` (po S86 tylko nieznane klucze; haki bez wpływu na metryki 
 | T-SK3 Mage arcanist.arcanistFire 20 | 1,26 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Mage arcanist.arcanistIce 20 | 1,39 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Mage arcanist.arcanistLightning 20 | 1,17 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Cleric base 20 | 1,79 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Cleric base 20 | 1,78 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Cleric healer.dungeon 20 | 1,00 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK3 Cleric healer.solo 20 | 1,51 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Cleric fortune.plunder 20 | 1,85 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Cleric inquisitor.solo 20 | 1,48 | ≤ 2,00 | w paśmie | S86 (asercja) |
-| T-SK3 Cleric inquisitor.bulwark 20 | 1,48 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Cleric fortune.plunder 20 | 1,84 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Cleric inquisitor.solo 20 | 1,47 | ≤ 2,00 | w paśmie | S86 (asercja) |
+| T-SK3 Cleric inquisitor.bulwark 20 | 1,47 | ≤ 2,00 | w paśmie | S86 (asercja) |
 | T-SK6 Cleric base grimrok | 1,09 | 1,00–2,00 | w paśmie | S86 (asercja) |
-| T-SK6 Cleric healer.dungeon grimrok | 1,38 | 1,00–2,00 | w paśmie | S86 (asercja) |
+| T-SK6 Cleric healer.dungeon grimrok | 1,39 | 1,00–2,00 | w paśmie | S86 (asercja) |
 | T-SK6 Cleric healer.solo grimrok | 0,88 | 1,00–2,00 | **poza** | właściciel |
 | T-SK6 Cleric fortune.plunder grimrok | 1,01 | 1,00–2,00 | w paśmie | S86 (asercja) |
 | T-SK6 Cleric inquisitor.solo grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 | T-SK6 Cleric inquisitor.bulwark grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 
-Tabele S85 liczą się 5,8 s (siatka, leczenie, porównania).
+Tabele S85 liczą się 5,9 s (siatka, leczenie, porównania).
 
 ## Klasy i ścieżki (S86)
 
@@ -17610,10 +17667,10 @@ Od S89 to liczby zamrożone: dane Berserkera i wspólnej podstawy Wojownika się
 
 | poziom | 1 cel 60 s | atak podst. | R1 | wybuch 8 s | grupa 3 · 8 s | maks. HP | EHP | EHP czerwone | Furia 1 cel | Furia grupa | Furia ROZWOJ | kradzież / obrażenia w grupie | × baza (topór) |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| L20 | 391 | 185 | 2,11 | 509 | 616 | 1159 | 38 | 38 | 7,27 | 7,27 | 7,5 | 0,76 | **1,14** |
-| L45 | 1858 | 827 | 2,25 | 2436 | 3088 | 2601 | 44 | 44 | 7,41 | 7,41 | 7,5 | 2,39 | **1,04** |
-| L70 | 4753 | 1978 | 2,40 | 5954 | 8732 | 4248 | 49 | 49 | 6,58 | 6,61 | 7,5 | 5,28 | **1,06** |
-| L100 | 10 089 | 3876 | 2,60 | 11 108 | 20 652 | 6286 | 55 | 55 | 5,99 | 6,83 | 7,5 | 2,45 | **1,18** |
+| L20 | 391 → 392 | 185 | 2,11 | 509 → 511 | 616 → 623 | 1159 | 38 | 38 | 7,27 | 7,27 | 7,5 | 0,76 | **1,14** |
+| L45 | 1858 → 1861 | 827 | 2,25 | 2436 → 2439 | 3088 → 3094 | 2601 | 44 | 44 | 7,41 | 7,41 | 7,5 | 2,39 | **1,04** |
+| L70 | 4753 → 4759 | 1978 | 2,40 → 2,41 | 5954 → 5960 | 8732 → 8742 | 4248 | 49 | 49 | 6,58 | 6,61 | 7,5 | 5,28 | **1,06** |
+| L100 | 10 089 → 10 103 | 3876 | 2,60 → 2,61 | 11 108 → 11 124 | 20 652 → 20 679 | 6286 | 55 | 55 | 5,99 | 6,83 | 7,5 | 2,45 | **1,18** |
 
 ### Cele ścieżek: podsumowanie
 
@@ -17627,7 +17684,7 @@ Wiersze `SkillModel.PATH_TARGETS` (bez R4–R6) na 20 / 45 / 70 / 100; na 20 cel
 | Wojownik · 100 | 53 | 112 |
 | Łowca · 20 | 39 | 47 |
 | Łowca · 45 | 57 | 86 |
-| Łowca · 70 | 75 | 113 |
+| Łowca · 70 | 75 → 74 | 113 |
 | Łowca · 100 | 88 | 148 |
 | Mag · 20 | 9 | 19 |
 | Mag · 45 | 63 → 61 | 92 |
@@ -17660,15 +17717,15 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | guardian.ehpRed · guardian.defender · 45 | 1,39 | 1 | 1 | – | – | 10,6 |
 | guardian.ehpRed · guardian.defender · 70 | 1,30 | 1 | 1 | – | – | 10,6 |
 | guardian.ehpRed · guardian.defender · 100 | 1,32 | 1 | 1 | – | – | 10,6 |
-| guardian.group · guardian.loner · 20 | 0,58 | 1 | 0 | 0,83 | **-30%** | 10,6 |
+| guardian.group · guardian.loner · 20 | 0,58 → 0,57 | 1 | 0 | 0,83 | **-30% → -31%** | 10,6 |
 | guardian.group · guardian.loner · 45 | 0,57 | 1 | 1 | 0,78 | **-27%** | 10,6 |
 | guardian.group · guardian.loner · 70 | 0,60 | 1 | 1 | 0,83 | **-27%** | 10,6 |
 | guardian.group · guardian.loner · 100 | 0,61 | 1 | 1 | 0,61 | 0% | 10,6 |
-| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 20 | 0,59 | 1 | 0 | 0,93 | **-37%** | 10,6 |
-| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 45 | 1,02 | 1 | 1 | 0,82 | **24%** | 10,6 |
+| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 20 | 0,59 → 0,58 | 1 | 0 | 0,93 | **-37% → -38%** | 10,6 |
+| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 45 | 1,02 → 1,01 | 1 | 1 | 0,82 | **24%** | 10,6 |
 | guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 70 | 0,89 | 1 | 1 | 0,74 | **20%** | 10,6 |
-| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 100 | 0,92 | 1 | 1 | 0,73 | **25%** | 10,6 |
-| standard.support · standard.commander · 20 | **4,65** | 0 | 0 | – | – | 7,5 |
+| guardian.group · standard.commander (10.6 stawia ten próg Strażnikowi i Chorążemu) · 100 | 0,92 → 0,91 | 1 | 1 | 0,73 | **25%** | 10,6 |
+| standard.support · standard.commander · 20 | **4,65 → 4,64** | 0 | 0 | – | – | 7,5 |
 | standard.support · standard.commander · 45 [raport: F4] | **4,70** | 0 | 0 | 4,90 | -4% | 7,5 |
 | standard.support · standard.commander · 70 [raport: F4] | **4,71** | 0 | 0 | 5,00 | -6% | 7,5 |
 | standard.support · standard.commander · 100 | 5,07 | 1 | 1 | 5,08 | 0% | 7,5 |
@@ -17680,18 +17737,18 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | standard.S · standard.commander · 45 | 0,63 | 1 | 1 | – | – | 7,5 |
 | standard.S · standard.commander · 70 | 0,59 | 1 | 1 | – | – | 7,5 |
 | standard.S · standard.commander · 100 | 0,69 | 1 | 1 | 0,74 | -7% | 7,5 |
-| warrior.solo · guardian.loner · 20 | 1,42 | 1 | 0 | 1,12 | **27%** | 1,0 |
+| warrior.solo · guardian.loner · 20 | 1,42 → 1,43 | 1 | 0 | 1,12 | **27% → 28%** | 1,0 |
 | warrior.solo · guardian.loner · 45 | 1,44 | 1 | 1 | 1,16 | **24%** | 1,0 |
-| warrior.solo · guardian.loner · 70 | 1,37 | 1 | 1 | 1,12 | **23%** | 1,0 |
+| warrior.solo · guardian.loner · 70 | 1,37 → 1,38 | 1 | 1 | 1,12 | **23%** | 1,0 |
 | warrior.solo · guardian.loner · 100 | 1,37 | 1 | 1 | 1,37 | 0% | 1,0 |
-| warrior.solo · standard.commander · 20 | 1,40 | 1 | 0 | 1,04 | **35%** | 1,0 |
+| warrior.solo · standard.commander · 20 | 1,40 → 1,41 | 1 | 0 | 1,04 | **35% → 36%** | 1,0 |
 | warrior.solo · standard.commander · 45 | 0,99 | 1 | 1 | 1,12 | **-11%** | 1,0 |
 | warrior.solo · standard.commander · 70 | 1,07 | 1 | 1 | 1,20 | **-11%** | 1,0 |
 | warrior.solo · standard.commander · 100 | 1,05 | 1 | 1 | 1,21 | **-13%** | 1,0 |
 | all.r1 · berserker.fury · 20 | 2,11 | 1 | 0 | – | – | 0,0 |
 | all.r1 · berserker.fury · 45 | 2,25 | 1 | 1 | – | – | 0,0 |
-| all.r1 · berserker.fury · 70 | 2,40 | 1 | 1 | – | – | 0,0 |
-| all.r1 · berserker.fury · 100 | 2,60 | 1 | 1 | – | – | 0,0 |
+| all.r1 · berserker.fury · 70 | 2,40 → 2,41 | 1 | 1 | – | – | 0,0 |
+| all.r1 · berserker.fury · 100 | 2,60 → 2,61 | 1 | 1 | – | – | 0,0 |
 | support.elites · guardian.loner · 20 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · guardian.loner · 45 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · guardian.loner · 70 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
@@ -17703,7 +17760,7 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | all.tsk3 · base · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,00 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · base · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,11 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · base · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,14 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · base · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,36 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · base · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,36 → 1,35 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · guardian.defender · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,22 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · guardian.defender · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,52 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · guardian.defender · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | **2,05** | 0 | 0 | – | – | 0,0 |
@@ -17712,11 +17769,11 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | all.tsk3 · guardian.loner · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,52 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · guardian.loner · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,89 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · guardian.loner · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | **2,05** | 0 | 0 | – | – | 0,0 |
-| all.tsk3 · berserker.fury · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,21 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · berserker.fury · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,21 → 1,22 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.fury · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,27 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.fury · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,47 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.fury · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,86 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · berserker.butcher · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,21 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · berserker.butcher · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,21 → 1,22 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.butcher · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,25 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.butcher · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,50 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · berserker.butcher · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,93 | 1 | 0 | – | – | 0,0 |
@@ -17737,9 +17794,9 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.mightyStrike.10 · standard.commander (a: obszar przy roli 1 cel (bez metryki)) · 45 [raport: użyteczność (R4_UTILITY)] | **1,00** | 0 | 0 | – | – | 0,0 |
 | r4.mightyStrike.10 · standard.commander (a: obszar przy roli 1 cel (bez metryki)) · 70 [raport: użyteczność (R4_UTILITY)] | **1,00** | 0 | 0 | – | – | 0,0 |
 | r4.mightyStrike.10 · standard.commander (a: obszar przy roli 1 cel (bez metryki)) · 100 [raport: użyteczność (R4_UTILITY)] | **1,00** | 0 | 0 | – | – | 0,0 |
-| r4.mightyStrike.10 · standard.commander (b) · 45 | 0,19 | 1 | 1 | – | – | 0,0 |
-| r4.mightyStrike.10 · standard.commander (b) · 70 | 0,20 | 1 | 1 | – | – | 0,0 |
-| r4.mightyStrike.10 · standard.commander (b) · 100 | 0,20 | 1 | 1 | – | – | 0,0 |
+| r4.mightyStrike.10 · standard.commander (b) · 45 | 0,19 → 0,23 | 1 | 1 | – | – | 0,0 |
+| r4.mightyStrike.10 · standard.commander (b) · 70 | 0,20 → 0,23 | 1 | 1 | – | – | 0,0 |
+| r4.mightyStrike.10 · standard.commander (b) · 100 | 0,20 → 0,24 | 1 | 1 | – | – | 0,0 |
 | r4.bladeWhirl.5 · berserker.fury (a: ruch w trakcie rzutu) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.bladeWhirl.5 · berserker.fury (a: ruch w trakcie rzutu) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.bladeWhirl.5 · berserker.fury (b: kradzież życia (podtrzymanie, bez metryki w roli)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -17797,12 +17854,12 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.cleave.5 · berserker.fury (a: geometria albo czas kontroli) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.cleave.5 · berserker.fury (a: geometria albo czas kontroli) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.cleave.5 · berserker.fury (a: geometria albo czas kontroli) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
-| r4.cleave.5 · berserker.fury (b) · 45 | 0,17 | 1 | 1 | – | – | 0,0 |
+| r4.cleave.5 · berserker.fury (b) · 45 | 0,17 → 0,16 | 1 | 1 | – | – | 0,0 |
 | r4.cleave.5 · berserker.fury (b) · 70 | 0,16 | 1 | 1 | – | – | 0,0 |
 | r4.cleave.5 · berserker.fury (b) · 100 | 0,16 | 1 | 1 | – | – | 0,0 |
-| r4.cleave.10 · berserker.fury (a) · 45 | 0,26 | 1 | 1 | – | – | 0,0 |
-| r4.cleave.10 · berserker.fury (a) · 70 | 0,25 | 1 | 1 | – | – | 0,0 |
-| r4.cleave.10 · berserker.fury (a) · 100 | 0,26 | 1 | 1 | – | – | 0,0 |
+| r4.cleave.10 · berserker.fury (a) · 45 | 0,26 → 0,27 | 1 | 1 | – | – | 0,0 |
+| r4.cleave.10 · berserker.fury (a) · 70 | 0,25 → 0,26 | 1 | 1 | – | – | 0,0 |
+| r4.cleave.10 · berserker.fury (a) · 100 | 0,26 → 0,27 | 1 | 1 | – | – | 0,0 |
 | r4.cleave.10 · berserker.fury (b: kradzież życia (podtrzymanie, bez metryki w roli)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.cleave.10 · berserker.fury (b: kradzież życia (podtrzymanie, bez metryki w roli)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.cleave.10 · berserker.fury (b: kradzież życia (podtrzymanie, bez metryki w roli)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -17913,8 +17970,8 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r5.berserker · berserker.fury (miecz, topór, młot, włócznia dwuręczne) · 45 | 0,04 | 1 | 1 | – | – | 0,0 |
 | r5.berserker · berserker.fury (miecz, topór, młot, włócznia dwuręczne) · 70 | 0,04 | 1 | 1 | – | – | 0,0 |
 | r5.berserker · berserker.fury (miecz, topór, młot, włócznia dwuręczne) · 100 | 0,04 | 1 | 1 | – | – | 0,0 |
-| r6.berserker · berserker.fury (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | 0,64 | 1 | 0 | – | – | 0,0 |
-| r6.berserker · berserker.fury (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | 1,36 | 1 | 0 | – | – | 0,0 |
+| r6.berserker · berserker.fury (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | 0,64 → 0,62 | 1 | 0 | – | – | 0,0 |
+| r6.berserker · berserker.fury (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | 1,36 → 1,37 | 1 | 0 | – | – | 0,0 |
 | r6.standard · standard.commander (najsłabsza trzecia część / średnia) · 100 | 0,62 | 1 | 1 | – | – | 0,0 |
 | r6.standard · standard.commander (najmocniejsza trzecia część / średnia) · 100 | 1,22 | 1 | 1 | – | – | 0,0 |
 | r6.guardian · guardian.defender (najsłabsza trzecia część / średnia) · 100 [raport: tylko raport (E3)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -17927,32 +17984,32 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | cel · build · poziom | wartość | mieści się | asertowany | projekt (ROZWOJ) | różnica | źródło |
 | --- | --: | --: | --: | --: | --: | --: |
 | marksman.base · marksman.kingslayer@heavycrossbow+quiver · 20 | **1,04** | 0 | 0 | 1,16 | **-11%** | 11,6 |
-| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 45 [raport: S147] | **1,16** | 0 | 0 | 1,29 | -10% | 11,6 |
-| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 70 [raport: S147] | **1,25** | 0 | 0 | 1,37 | -9% | 11,6 |
+| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 45 [raport: S147] | **1,16 → 1,15** | 0 | 0 | 1,29 | **-10% → -11%** | 11,6 |
+| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 70 [raport: S147] | **1,25 → 1,24** | 0 | 0 | 1,37 | -9% → -10% | 11,6 |
 | marksman.base · marksman.kingslayer@heavycrossbow+quiver · 100 [raport: S147] | **1,17** | 0 | 0 | 1,36 | **-14%** | 11,6 |
 | marksman.base · marksman.kingslayer · 20 | **1,00** | 0 | 0 | 1,15 | **-13%** | 11,6 |
 | marksman.base · marksman.kingslayer · 45 [raport: S147] | **1,22** | 0 | 0 | 1,29 | -5% | 11,6 |
 | marksman.base · marksman.kingslayer · 70 | 1,33 | 1 | 1 | 1,36 | -2% | 11,6 |
 | marksman.base · marksman.kingslayer · 100 [raport: S147] | **1,24** | 0 | 0 | 1,35 | -8% | 11,6 |
 | marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 20 | **1,01** | 0 | 0 | 1,16 | **-13%** | 0,0 |
-| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 45 | 1,18 | 1 | 1 | 1,29 | -8% | 0,0 |
-| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 70 | 1,27 | 1 | 1 | 1,38 | -8% | 0,0 |
+| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 45 | 1,18 | 1 | 1 | 1,29 | -8% → -9% | 0,0 |
+| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 70 | 1,27 → 1,26 | 1 | 1 | 1,38 | -8% | 0,0 |
 | marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 100 | 1,34 | 1 | 1 | 1,35 | -1% | 0,0 |
-| marksman.r7 · marksman.kingslayer · 20 | **1,01** | 0 | 0 | 1,15 | **-13%** | 0,0 |
-| marksman.r7 · marksman.kingslayer · 45 | 1,24 | 1 | 1 | 1,29 | -4% | 0,0 |
+| marksman.r7 · marksman.kingslayer · 20 | **1,01 → 1,00** | 0 | 0 | 1,15 | **-13%** | 0,0 |
+| marksman.r7 · marksman.kingslayer · 45 | 1,24 → 1,23 | 1 | 1 | 1,29 | -4% | 0,0 |
 | marksman.r7 · marksman.kingslayer · 70 | 1,26 | 1 | 1 | 1,37 | -8% | 0,0 |
 | marksman.r7 · marksman.kingslayer · 100 | 1,32 | 1 | 1 | 1,34 | -1% | 0,0 |
-| trapper.aoe · trapper.poacher · 20 | **0,91** | 0 | 0 | – | – | 11,6 |
-| trapper.aoe · trapper.poacher · 45 | 1,25 | 1 | 1 | 1,18 | 6% | 11,6 |
-| trapper.aoe · trapper.poacher · 70 | 1,41 | 1 | 1 | 1,11 | **27%** | 11,6 |
-| trapper.aoe · trapper.poacher · 100 | 1,16 | 1 | 1 | 1,29 | -10% | 11,6 |
+| trapper.aoe · trapper.poacher · 20 | **0,91 → 0,92** | 0 | 0 | – | – | 11,6 |
+| trapper.aoe · trapper.poacher · 45 | 1,25 → 1,26 | 1 | 1 | 1,18 | 6% → 7% | 11,6 |
+| trapper.aoe · trapper.poacher · 70 | 1,41 → 1,42 | 1 | 1 | 1,11 | **27% → 28%** | 11,6 |
+| trapper.aoe · trapper.poacher · 100 | 1,16 → 1,18 | 1 | 1 | 1,29 | -10% → -9% | 11,6 |
 | trapper.aoe · trapper.poacher@bow+quiver · 20 | **0,98** | 0 | 0 | – | – | 11,6 |
 | trapper.aoe · trapper.poacher@bow+quiver · 45 [raport: S147] | **0,92** | 0 | 0 | 1,24 | **-26%** | 11,6 |
 | trapper.aoe · trapper.poacher@bow+quiver · 70 [raport: S147] | **0,83** | 0 | 0 | 1,17 | **-29%** | 11,6 |
 | trapper.aoe · trapper.poacher@bow+quiver · 100 [raport: S147] | **0,61** | 0 | 0 | 1,35 | **-55%** | 11,6 |
-| trapper.single · trapper.poacher (bez R7) · 20 | **0,95** | 0 | 0 | 0,98 | -3% | 11,6 |
-| trapper.single · trapper.poacher (bez R7) · 45 | 1,10 | 1 | 1 | 1,01 | 9% | 11,6 |
-| trapper.single · trapper.poacher (bez R7) · 70 [raport: S147] | **1,20** | 0 | 0 | 1,05 | **14%** | 11,6 |
+| trapper.single · trapper.poacher (bez R7) · 20 | **0,95 → 0,96** | 0 | 0 | 0,98 | -3% | 11,6 |
+| trapper.single · trapper.poacher (bez R7) · 45 | 1,10 → 1,09 | 1 | 1 | 1,01 | 9% → 8% | 11,6 |
+| trapper.single · trapper.poacher (bez R7) · 70 [raport: S147] | **1,20 → 1,18** | 0 | 0 | 1,05 | **14% → 13%** | 11,6 |
 | trapper.single · trapper.poacher (bez R7) · 100 | 1,06 | 1 | 1 | 1,05 | 1% | 11,6 |
 | trapper.single · trapper.poacher@bow+quiver (bez R7) · 20 | **0,97** | 0 | 0 | 1,02 | -5% | 11,6 |
 | trapper.single · trapper.poacher@bow+quiver (bez R7) · 45 [raport: S147] | **1,02** | 0 | 0 | 1,06 | -3% | 11,6 |
@@ -17975,13 +18032,13 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | scout.S · scout.partyHunter@shortbow+quiver · 70 | 0,64 | 1 | 1 | – | – | 7,5 |
 | scout.S · scout.partyHunter@shortbow+quiver · 100 | 0,74 | 1 | 1 | – | – | 7,5 |
 | scout.solo · scout.partyHunter ((a) grupa 8 s) · 20 | 1,03 | 1 | 0 | 1,03 | 0% | 1,0 |
-| scout.solo · scout.partyHunter ((a) grupa 8 s) · 45 | 1,37 | 1 | 1 | 1,23 | **11%** | 1,0 |
-| scout.solo · scout.partyHunter ((a) grupa 8 s) · 70 [raport: S147] | **1,62** | 0 | 0 | 1,24 | **31%** | 1,0 |
-| scout.solo · scout.partyHunter ((a) grupa 8 s) · 100 [raport: S147] | **1,68** | 0 | 0 | 1,33 | **26%** | 1,0 |
+| scout.solo · scout.partyHunter ((a) grupa 8 s) · 45 | 1,37 → 1,38 | 1 | 1 | 1,23 | **11% → 12%** | 1,0 |
+| scout.solo · scout.partyHunter ((a) grupa 8 s) · 70 [raport: S147] | **1,62 → 1,63** | 0 | 0 | 1,24 | **31% → 32%** | 1,0 |
+| scout.solo · scout.partyHunter ((a) grupa 8 s) · 100 [raport: S147] | **1,68 → 1,69** | 0 | 0 | 1,33 | **26% → 27%** | 1,0 |
 | scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 20 | 1,02 | 1 | 0 | 1,01 | 1% | 1,0 |
-| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 45 | 1,36 | 1 | 1 | 1,21 | **12%** | 1,0 |
-| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 70 [raport: S147] | **1,62** | 0 | 0 | 1,23 | **32%** | 1,0 |
-| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 100 [raport: S147] | **1,71** | 0 | 0 | 1,32 | **29%** | 1,0 |
+| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 45 | 1,36 → 1,37 | 1 | 1 | 1,21 | **12% → 13%** | 1,0 |
+| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 70 [raport: S147] | **1,62 → 1,63** | 0 | 0 | 1,23 | **32% → 33%** | 1,0 |
+| scout.solo · scout.partyHunter@shortbow+quiver ((a) grupa 8 s) · 100 [raport: S147] | **1,71 → 1,72** | 0 | 0 | 1,32 | **29% → 30%** | 1,0 |
 | scout.solo · scout.partyHunter ((b) 3 potwory, które oddają) · 20 | 1,10 | 1 | 0 | – | – | 1,0 |
 | scout.solo · scout.partyHunter ((b) 3 potwory, które oddają) · 45 [raport: S147] | **2,16** | 0 | 0 | – | – | 1,0 |
 | scout.solo · scout.partyHunter ((b) 3 potwory, które oddają) · 70 [raport: S147] | **1,79** | 0 | 0 | – | – | 1,0 |
@@ -17990,8 +18047,8 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | scout.solo · scout.partyHunter@shortbow+quiver ((b) 3 potwory, które oddają) · 45 [raport: S147] | **2,16** | 0 | 0 | – | – | 1,0 |
 | scout.solo · scout.partyHunter@shortbow+quiver ((b) 3 potwory, które oddają) · 70 [raport: S147] | **1,79** | 0 | 0 | – | – | 1,0 |
 | scout.solo · scout.partyHunter@shortbow+quiver ((b) 3 potwory, które oddają) · 100 [raport: S147] | **1,66** | 0 | 0 | – | – | 1,0 |
-| trapper.r3 · trapper.poacher · 20 | 1,27 | 1 | 0 | – | – | 11,6 |
-| trapper.r3 · trapper.poacher · 45 | 1,84 | 1 | 1 | – | – | 11,6 |
+| trapper.r3 · trapper.poacher · 20 | 1,27 → 1,26 | 1 | 0 | – | – | 11,6 |
+| trapper.r3 · trapper.poacher · 45 | 1,84 → 1,85 | 1 | 1 | – | – | 11,6 |
 | trapper.r3 · trapper.poacher · 70 | 1,97 | 1 | 1 | – | – | 11,6 |
 | trapper.r3 · trapper.poacher · 100 | 2,00 | 1 | 1 | – | – | 11,6 |
 | trapper.r3 · trapper.poacher@bow+quiver · 20 | 1,32 | 1 | 0 | – | – | 11,6 |
@@ -18006,10 +18063,10 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | all.r1 · marksman.kingslayer · 45 [raport: właściciel (S90, S91)] | **2,77** | 0 | 0 | – | – | 0,0 |
 | all.r1 · marksman.kingslayer · 70 [raport: właściciel (S90, S91)] | **2,94** | 0 | 0 | – | – | 0,0 |
 | all.r1 · marksman.kingslayer · 100 [raport: właściciel (S90, S91)] | **3,09** | 0 | 0 | – | – | 0,0 |
-| all.r1 · trapper.poacher · 20 [raport: właściciel (S90, S91)] | 2,17 | 1 | 0 | – | – | 0,0 |
-| all.r1 · trapper.poacher · 45 [raport: właściciel (S90, S91)] | **3,13** | 0 | 0 | – | – | 0,0 |
-| all.r1 · trapper.poacher · 70 [raport: właściciel (S90, S91)] | **3,17** | 0 | 0 | – | – | 0,0 |
-| all.r1 · trapper.poacher · 100 [raport: właściciel (S90, S91)] | **3,33** | 0 | 0 | – | – | 0,0 |
+| all.r1 · trapper.poacher · 20 [raport: właściciel (S90, S91)] | 2,17 → 2,20 | 1 | 0 | – | – | 0,0 |
+| all.r1 · trapper.poacher · 45 [raport: właściciel (S90, S91)] | **3,13 → 3,15** | 0 | 0 | – | – | 0,0 |
+| all.r1 · trapper.poacher · 70 [raport: właściciel (S90, S91)] | **3,17 → 3,18** | 0 | 0 | – | – | 0,0 |
+| all.r1 · trapper.poacher · 100 [raport: właściciel (S90, S91)] | **3,33 → 3,35** | 0 | 0 | – | – | 0,0 |
 | all.r1 · trapper.poacher@bow+quiver · 20 | 2,15 | 1 | 0 | – | – | 0,0 |
 | all.r1 · trapper.poacher@bow+quiver · 45 | 2,53 | 1 | 1 | – | – | 0,0 |
 | all.r1 · trapper.poacher@bow+quiver · 70 | 2,51 | 1 | 1 | – | – | 0,0 |
@@ -18030,7 +18087,7 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | all.tsk3 · marksman.eliteHunter · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,50 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · marksman.eliteHunter · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,20 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · marksman.eliteHunter · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,03 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · trapper.poisoner · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,28 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · trapper.poisoner · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,28 → 1,27 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · trapper.poisoner · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,76 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · trapper.poisoner · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,98 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · trapper.poisoner · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,93 | 1 | 0 | – | – | 0,0 |
@@ -18149,20 +18206,20 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.arrowRain.10 · marksman.kingslayer (b) · 70 | 0,25 | 1 | 1 | – | – | 0,0 |
 | r4.arrowRain.10 · marksman.kingslayer (b) · 100 | 0,25 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.5 · trapper.poacher (a) · 45 | 0,14 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.5 · trapper.poacher (a) · 70 | 0,13 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.5 · trapper.poacher (a) · 100 | 0,13 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.5 · trapper.poacher (a) · 70 | 0,13 → 0,14 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.5 · trapper.poacher (a) · 100 | 0,13 → 0,14 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.5 · trapper.poacher (b) · 45 | 0,10 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.5 · trapper.poacher (b) · 70 | 0,10 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.5 · trapper.poacher (b) · 100 | 0,10 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.5 · trapper.poacher (|A − B|) · 45 | 0,03 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.5 · trapper.poacher (|A − B|) · 70 | 0,03 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.5 · trapper.poacher (|A − B|) · 100 | 0,03 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.5 · trapper.poacher (|A − B|) · 45 | 0,03 → 0,04 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.5 · trapper.poacher (|A − B|) · 70 | 0,03 → 0,04 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.5 · trapper.poacher (|A − B|) · 100 | 0,03 → 0,04 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.10 · trapper.poacher (a) · 70 | 0,18 | 1 | 1 | – | – | 0,0 |
 | r4.venomArrow.10 · trapper.poacher (a) · 100 | 0,18 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.10 · trapper.poacher (b) · 70 | 0,22 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.10 · trapper.poacher (b) · 100 | 0,22 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.10 · trapper.poacher (|A − B|) · 70 | 0,03 | 1 | 1 | – | – | 0,0 |
-| r4.venomArrow.10 · trapper.poacher (|A − B|) · 100 | 0,04 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.10 · trapper.poacher (b) · 70 | 0,22 → 0,19 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.10 · trapper.poacher (b) · 100 | 0,22 → 0,19 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.10 · trapper.poacher (|A − B|) · 70 | 0,03 → 0,01 | 1 | 1 | – | – | 0,0 |
+| r4.venomArrow.10 · trapper.poacher (|A − B|) · 100 | 0,04 → 0,01 | 1 | 1 | – | – | 0,0 |
 | r4.volley.5 · marksman.kingslayer (a) · 70 | 0,14 | 1 | 1 | – | – | 0,0 |
 | r4.volley.5 · marksman.kingslayer (a) · 100 | 0,14 | 1 | 1 | – | – | 0,0 |
 | r4.volley.5 · marksman.kingslayer (b) · 70 | 0,14 | 1 | 1 | – | – | 0,0 |
@@ -18208,33 +18265,33 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.frostTrap.5 · trapper.poacher (a: geometria albo czas kontroli) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.frostTrap.5 · trapper.poacher (a: geometria albo czas kontroli) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.frostTrap.5 · trapper.poacher (b) · 45 [raport: bez metryki na tym poziomie] | **0,00** | 0 | 0 | – | – | 0,0 |
-| r4.frostTrap.5 · trapper.poacher (b) · 70 | 0,13 | 1 | 1 | – | – | 0,0 |
-| r4.frostTrap.5 · trapper.poacher (b) · 100 | 0,14 | 1 | 1 | – | – | 0,0 |
+| r4.frostTrap.5 · trapper.poacher (b) · 70 | 0,13 → 0,15 | 1 | 1 | – | – | 0,0 |
+| r4.frostTrap.5 · trapper.poacher (b) · 100 | 0,14 → 0,16 | 1 | 1 | – | – | 0,0 |
 | r4.frostTrap.10 · trapper.poacher (a: zamrożenie (kontrola)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.frostTrap.10 · trapper.poacher (a: zamrożenie (kontrola)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.frostTrap.10 · trapper.poacher (a: zamrożenie (kontrola)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.frostTrap.10 · trapper.poacher (b: druga pułapka łapie 1 z 3 wrogów (groupSpread), a liczba sideł jest całkowita: 0,11–0,12) · 45 [raport: właściciel (F4)] | **0,00** | 0 | 0 | – | – | 0,0 |
-| r4.frostTrap.10 · trapper.poacher (b: druga pułapka łapie 1 z 3 wrogów (groupSpread), a liczba sideł jest całkowita: 0,11–0,12) · 70 [raport: właściciel (F4)] | 0,18 | 1 | 0 | – | – | 0,0 |
-| r4.frostTrap.10 · trapper.poacher (b: druga pułapka łapie 1 z 3 wrogów (groupSpread), a liczba sideł jest całkowita: 0,11–0,12) · 100 [raport: właściciel (F4)] | **0,16** | 0 | 0 | – | – | 0,0 |
+| r4.frostTrap.10 · trapper.poacher (b: druga pułapka łapie 1 z 3 wrogów (groupSpread), a liczba sideł jest całkowita: 0,11–0,12) · 70 [raport: właściciel (F4)] | **0,18 → 0,16** | 1 → 0 | 0 | – | – | 0,0 |
+| r4.frostTrap.10 · trapper.poacher (b: druga pułapka łapie 1 z 3 wrogów (groupSpread), a liczba sideł jest całkowita: 0,11–0,12) · 100 [raport: właściciel (F4)] | **0,16 → 0,15** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (a: geometria albo czas kontroli) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (a: geometria albo czas kontroli) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (a: geometria albo czas kontroli) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (b: przyciąganie (kontrola)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (b: przyciąganie (kontrola)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.venomSnare.5 · trapper.poacher (b: przyciąganie (kontrola)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
-| r4.venomSnare.10 · trapper.poacher (a) · 70 | 0,22 | 1 | 1 | – | – | 0,0 |
+| r4.venomSnare.10 · trapper.poacher (a) · 70 | 0,22 → 0,21 | 1 | 1 | – | – | 0,0 |
 | r4.venomSnare.10 · trapper.poacher (a) · 100 | 0,18 | 1 | 1 | – | – | 0,0 |
-| r4.venomSnare.10 · trapper.poacher (b) · 70 | 0,20 | 1 | 1 | – | – | 0,0 |
-| r4.venomSnare.10 · trapper.poacher (b) · 100 | 0,20 | 1 | 1 | – | – | 0,0 |
-| r4.venomSnare.10 · trapper.poacher (|A − B|) · 70 | 0,02 | 1 | 1 | – | – | 0,0 |
-| r4.venomSnare.10 · trapper.poacher (|A − B|) · 100 | 0,02 | 1 | 1 | – | – | 0,0 |
+| r4.venomSnare.10 · trapper.poacher (b) · 70 | 0,20 → 0,21 | 1 | 1 | – | – | 0,0 |
+| r4.venomSnare.10 · trapper.poacher (b) · 100 | 0,20 → 0,21 | 1 | 1 | – | – | 0,0 |
+| r4.venomSnare.10 · trapper.poacher (|A − B|) · 70 | 0,02 → 0,01 | 1 | 1 | – | – | 0,0 |
+| r4.venomSnare.10 · trapper.poacher (|A − B|) · 100 | 0,02 → 0,03 | 1 | 1 | – | – | 0,0 |
 | r4.camouflage.5 · trapper.poacher (a: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.camouflage.5 · trapper.poacher (b: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.camouflage.10 · trapper.poacher (a: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.camouflage.10 · trapper.poacher (b: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.snarefield.5 · trapper.poacher (a: geometria albo czas kontroli) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.snarefield.5 · trapper.poacher (b: kontrola albo osłabienie wroga dla drużyny (bez metryki w roli)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
-| r4.snarefield.10 · trapper.poacher (a) · 100 | 0,19 | 1 | 1 | – | – | 0,0 |
+| r4.snarefield.10 · trapper.poacher (a) · 100 | 0,19 → 0,17 | 1 | 1 | – | – | 0,0 |
 | r4.snarefield.10 · trapper.poacher (b: przyciąganie (kontrola)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.falcon.5 · scout.partyHunter (a: z Królewskim Sokołem (od 60.) ptak zostaje do końca walki, więc +4 s czasu nic nie daje (0 na 100)) · 100 [raport: właściciel (F4)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.falcon.5 · scout.partyHunter (b: spowolnienie (kontrola)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -18270,21 +18327,21 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.pinningShot.10 · marksman.kingslayer (|A − B|) · 45 | 0,03 | 1 | 1 | – | – | 0,0 |
 | r4.pinningShot.10 · marksman.kingslayer (|A − B|) · 70 | 0,03 | 1 | 1 | – | – | 0,0 |
 | r4.pinningShot.10 · marksman.kingslayer (|A − B|) · 100 | 0,03 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (a) · 45 | 0,13 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (a) · 70 | 0,13 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (a) · 100 | 0,14 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (a) · 45 | 0,13 → 0,16 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (a) · 70 | 0,13 → 0,16 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (a) · 100 | 0,14 → 0,17 | 1 | 1 | – | – | 0,0 |
 | r4.heavyBolt.5 · trapper.poacher (b) · 45 | 0,14 | 1 | 1 | – | – | 0,0 |
 | r4.heavyBolt.5 · trapper.poacher (b) · 70 | 0,14 | 1 | 1 | – | – | 0,0 |
 | r4.heavyBolt.5 · trapper.poacher (b) · 100 | 0,14 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 45 | 0,01 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 70 | 0,01 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 100 | 0,00 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,53** | 0 | 0 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,53** | 0 | 0 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,53** | 0 | 0 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (b) · 45 | 0,19 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (b) · 70 | 0,19 | 1 | 1 | – | – | 0,0 |
-| r4.heavyBolt.10 · trapper.poacher (b) · 100 | 0,19 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 45 | 0,01 → 0,02 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 70 | 0,01 → 0,02 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.5 · trapper.poacher (|A − B|) · 100 | 0,00 → 0,03 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,53 → 0,52** | 0 | 0 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,53 → 0,52** | 0 | 0 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (a: obszar przy roli 1 cel (bez metryki)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,53 → 0,51** | 0 | 0 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (b) · 45 | 0,19 → 0,18 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (b) · 70 | 0,19 → 0,18 | 1 | 1 | – | – | 0,0 |
+| r4.heavyBolt.10 · trapper.poacher (b) · 100 | 0,19 → 0,18 | 1 | 1 | – | – | 0,0 |
 | r4.netShot.5 · trapper.poacher (a: geometria albo czas kontroli) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.netShot.5 · trapper.poacher (a: geometria albo czas kontroli) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.netShot.5 · trapper.poacher (b) · 70 | 0,09 | 1 | 1 | – | – | 0,0 |
@@ -18305,19 +18362,19 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r5.marksman · marksman.kingslayer (Łuk Długi, Ciężka Kusza (1 cel 60 s)) · 45 | 0,02 | 1 | 1 | – | – | 0,0 |
 | r5.marksman · marksman.kingslayer (Łuk Długi, Ciężka Kusza (1 cel 60 s)) · 70 | 0,00 | 1 | 1 | – | – | 0,0 |
 | r5.marksman · marksman.kingslayer (Łuk Długi, Ciężka Kusza (1 cel 60 s)) · 100 | 0,01 | 1 | 1 | – | – | 0,0 |
-| r5.trapper · trapper.poacher (Kusza, Łuk (obszar 3 cele 8 s)) · 45 [raport: S147] | **0,15** | 0 | 0 | – | – | 0,0 |
+| r5.trapper · trapper.poacher (Kusza, Łuk (obszar 3 cele 8 s)) · 45 [raport: S147] | **0,15 → 0,16** | 0 | 0 | – | – | 0,0 |
 | r5.trapper · trapper.poacher (Kusza, Łuk (obszar 3 cele 8 s)) · 70 [raport: S147] | **0,26** | 0 | 0 | – | – | 0,0 |
-| r5.trapper · trapper.poacher (Kusza, Łuk (obszar 3 cele 8 s)) · 100 [raport: S147] | **0,31** | 0 | 0 | – | – | 0,0 |
+| r5.trapper · trapper.poacher (Kusza, Łuk (obszar 3 cele 8 s)) · 100 [raport: S147] | **0,31 → 0,32** | 0 | 0 | – | – | 0,0 |
 | r5a.hunter · marksman.kingslayer (Strzelec 1 cel / baza) · 45 [raport: S147] | **0,11** | 0 | 0 | – | – | 0,0 |
-| r5a.hunter · marksman.kingslayer (Strzelec 1 cel / baza) · 70 [raport: S147] | **0,11** | 0 | 0 | – | – | 0,0 |
-| r5a.hunter · marksman.kingslayer (Strzelec 1 cel / baza) · 100 [raport: S147] | **0,12** | 0 | 0 | – | – | 0,0 |
+| r5a.hunter · marksman.kingslayer (Strzelec 1 cel / baza) · 70 [raport: S147] | **0,11 → 0,10** | 0 | 0 | – | – | 0,0 |
+| r5a.hunter · marksman.kingslayer (Strzelec 1 cel / baza) · 100 [raport: S147] | **0,12 → 0,11** | 0 | 0 | – | – | 0,0 |
 | r5a.hunter · trapper.poacher (Traper obszar 8 s / baza) · 45 [raport: S147] | **0,11** | 0 | 0 | – | – | 0,0 |
-| r5a.hunter · trapper.poacher (Traper obszar 8 s / baza) · 70 [raport: S147] | **0,11** | 0 | 0 | – | – | 0,0 |
-| r5a.hunter · trapper.poacher (Traper obszar 8 s / baza) · 100 [raport: S147] | **0,12** | 0 | 0 | – | – | 0,0 |
+| r5a.hunter · trapper.poacher (Traper obszar 8 s / baza) · 70 [raport: S147] | **0,11 → 0,10** | 0 | 0 | – | – | 0,0 |
+| r5a.hunter · trapper.poacher (Traper obszar 8 s / baza) · 100 [raport: S147] | **0,12 → 0,11** | 0 | 0 | – | – | 0,0 |
 | r6.marksman · marksman.kingslayer (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **0,24** | 0 | 0 | – | – | 0,0 |
 | r6.marksman · marksman.kingslayer (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,57** | 0 | 0 | – | – | 0,0 |
 | r6.trapper · trapper.poacher (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **0,22** | 0 | 0 | – | – | 0,0 |
-| r6.trapper · trapper.poacher (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,66** | 0 | 0 | – | – | 0,0 |
+| r6.trapper · trapper.poacher (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,66 → 1,68** | 0 | 0 | – | – | 0,0 |
 | r6.scout · scout.partyHunter (najsłabsza trzecia część / średnia) · 100 [raport: S147] | **-7713666798,46** | 0 | 0 | – | – | 0,0 |
 | r6.scout · scout.partyHunter (najmocniejsza trzecia część / średnia) · 100 [raport: S147] | **1516770031,87** | 0 | 0 | – | – | 0,0 |
 
@@ -18762,29 +18819,29 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | cel · build · poziom | wartość | mieści się | asertowany | projekt (ROZWOJ) | różnica | źródło |
 | --- | --: | --: | --: | --: | --: | --: |
 | inquisitor.ratio · inquisitor.solo · 20 | **0,59** | 0 | 0 | 0,78 | **-24%** | 9,0 |
-| inquisitor.ratio · inquisitor.solo · 45 | 0,85 | 1 | 1 | 0,83 | 3% | 9,0 |
-| inquisitor.ratio · inquisitor.solo · 70 | 0,89 | 1 | 1 | 0,88 | 1% | 9,0 |
-| inquisitor.ratio · inquisitor.solo · 100 | 0,91 | 1 | 1 | 0,90 | 1% | 9,0 |
+| inquisitor.ratio · inquisitor.solo · 45 | 0,85 → 0,86 | 1 | 1 | 0,83 | 3% | 9,0 |
+| inquisitor.ratio · inquisitor.solo · 70 | 0,89 → 0,90 | 1 | 1 | 0,88 | 1% → 2% | 9,0 |
+| inquisitor.ratio · inquisitor.solo · 100 | 0,91 → 0,92 | 1 | 1 | 0,90 | 1% → 3% | 9,0 |
 | inquisitor.hp · inquisitor.solo · 20 | **1,45** | 0 | 0 | – | – | 9,0 |
 | inquisitor.hp · inquisitor.solo · 45 | 1,38 | 1 | 1 | – | – | 9,0 |
 | inquisitor.hp · inquisitor.solo · 70 | 1,40 | 1 | 1 | – | – | 9,0 |
 | inquisitor.hp · inquisitor.solo · 100 | 1,34 | 1 | 1 | – | – | 9,0 |
-| healer.dps · healer.dungeon (berło + tarcza) · 20 [raport: tylko raport (healer.S, tempo solo)] | **0,55** | 0 | 0 | 0,54 | 3% | 9,6 |
-| healer.dps · healer.dungeon (berło + tarcza) · 45 [raport: tylko raport (healer.S, tempo solo)] | **0,60** | 0 | 0 | 0,46 | **30%** | 9,6 |
+| healer.dps · healer.dungeon (berło + tarcza) · 20 [raport: tylko raport (healer.S, tempo solo)] | **0,55** | 0 | 0 | 0,54 | 3% → 2% | 9,6 |
+| healer.dps · healer.dungeon (berło + tarcza) · 45 [raport: tylko raport (healer.S, tempo solo)] | **0,60** | 0 | 0 | 0,46 | **30% → 29%** | 9,6 |
 | healer.dps · healer.dungeon (berło + tarcza) · 70 [raport: tylko raport (healer.S, tempo solo)] | 0,50 | 1 | 0 | 0,45 | **12%** | 9,6 |
-| healer.dps · healer.dungeon (berło + tarcza) · 100 [raport: tylko raport (healer.S, tempo solo)] | 0,46 | 1 | 0 | 0,48 | -4% | 9,6 |
+| healer.dps · healer.dungeon (berło + tarcza) · 100 [raport: tylko raport (healer.S, tempo solo)] | 0,46 | 1 | 0 | 0,48 | -4% → -5% | 9,6 |
 | healer.dps · healer.solo (kostur) · 20 [raport: tylko raport (healer.S, tempo solo)] | 0,63 | 1 | 0 | 0,66 | -5% | 9,6 |
 | healer.dps · healer.solo (kostur) · 45 [raport: tylko raport (healer.S, tempo solo)] | **0,69** | 0 | 0 | 0,58 | **19%** | 9,6 |
 | healer.dps · healer.solo (kostur) · 70 [raport: tylko raport (healer.S, tempo solo)] | 0,59 | 1 | 0 | 0,58 | 1% | 9,6 |
 | healer.dps · healer.solo (kostur) · 100 [raport: tylko raport (healer.S, tempo solo)] | **0,53** | 0 | 0 | 0,61 | **-13%** | 9,6 |
-| healer.S · healer.solo (kostur) · 20 | 1,07 | 1 | 0 | – | – | 7,5 |
+| healer.S · healer.solo (kostur) · 20 | 1,07 → 1,06 | 1 | 0 | – | – | 7,5 |
 | healer.S · healer.solo (kostur) · 45 | 0,81 | 1 | 1 | – | – | 7,5 |
-| healer.S · healer.solo (kostur) · 70 | 0,66 | 1 | 1 | – | – | 7,5 |
-| healer.S · healer.solo (kostur) · 100 | 0,58 | 1 | 1 | – | – | 7,5 |
+| healer.S · healer.solo (kostur) · 70 | 0,66 → 0,65 | 1 | 1 | – | – | 7,5 |
+| healer.S · healer.solo (kostur) · 100 | 0,58 → 0,57 | 1 | 1 | – | – | 7,5 |
 | fortune.dps · fortune.plunder · 20 [raport: tylko raport (tempo solo)] | **0,67** | 0 | 0 | 0,55 | **22%** | 9,6 |
-| fortune.dps · fortune.plunder · 45 [raport: tylko raport (tempo solo)] | **0,83** | 0 | 0 | 0,49 | **69%** | 9,6 |
-| fortune.dps · fortune.plunder · 70 [raport: tylko raport (tempo solo)] | **0,93** | 0 | 0 | 0,50 | **86%** | 9,6 |
-| fortune.dps · fortune.plunder · 100 [raport: tylko raport (tempo solo)] | **0,98** | 0 | 0 | 0,55 | **78%** | 9,6 |
+| fortune.dps · fortune.plunder · 45 [raport: tylko raport (tempo solo)] | **0,83** | 0 | 0 | 0,49 | **69% → 70%** | 9,6 |
+| fortune.dps · fortune.plunder · 70 [raport: tylko raport (tempo solo)] | **0,93 → 0,95** | 0 | 0 | 0,50 | **86% → 90%** | 9,6 |
+| fortune.dps · fortune.plunder · 100 [raport: tylko raport (tempo solo)] | **0,98 → 1,00** | 0 | 0 | 0,55 | **78% → 81%** | 9,6 |
 | healer.tsk5 · healer.dungeon (tank Obrońca) · 20 | **0,22** | 0 | 0 | – | – | 7,5 |
 | healer.tsk5 · healer.dungeon (tank Obrońca) · 45 | 0,28 | 1 | 1 | – | – | 7,5 |
 | healer.tsk5 · healer.dungeon (tank Obrońca) · 70 | 0,29 | 1 | 1 | – | – | 7,5 |
@@ -18796,19 +18853,19 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | cleric.solo · healer.solo (9.0 mówi 1,35) · 20 | 0,47 | 1 | 0 | 0,92 | **-49%** | 7,5 |
 | cleric.solo · healer.solo (9.0 mówi 1,35) · 45 | 0,96 → 0,90 | 1 | 1 | 1,06 | **-10% → -15%** | 7,5 |
 | cleric.solo · healer.solo (9.0 mówi 1,35) · 70 | 1,45 → 1,19 | 1 | 1 | 1,16 | 25% → 3% | 7,5 |
-| cleric.solo · healer.solo (9.0 mówi 1,35) · 100 [raport: S146] | 1,68 → 1,18 | 0 → 1 | 0 | 1,07 | **57% → 10%** | 7,5 |
+| cleric.solo · healer.solo (9.0 mówi 1,35) · 100 [raport: S146] | 1,68 → 1,23 | 0 → 1 | 0 | 1,07 | **57% → 15%** | 7,5 |
 | cleric.solo · fortune.plunder (9.0 mówi 1,35) · 20 | 0,88 | 1 | 0 | 1,11 | **-21%** | 7,5 |
 | cleric.solo · fortune.plunder (9.0 mówi 1,35) · 45 | 0,59 → 0,72 | 1 | 1 | 1,14 | **-48% → -37%** | 7,5 |
 | cleric.solo · fortune.plunder (9.0 mówi 1,35) · 70 | 0,74 → 0,71 | 1 | 1 | 1,35 | **-45% → -47%** | 7,5 |
-| cleric.solo · fortune.plunder (9.0 mówi 1,35) · 100 | 0,81 → 0,62 | 1 | 1 | 1,11 | **-27% → -44%** | 7,5 |
-| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 20 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | 1,79 | 1 | 0 | – | – | 0,0 |
-| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 45 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **3,45 → 3,24** | 0 | 0 | – | – | 0,0 |
-| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 70 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **12,36 → 11,51** | 0 | 0 | – | – | 0,0 |
-| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 100 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **22,08 → 21,92** | 0 | 0 | – | – | 0,0 |
-| all.r1 · inquisitor.solo · 20 [raport: właściciel (F4)] | 2,09 | 1 | 0 | – | – | 0,0 |
-| all.r1 · inquisitor.solo · 45 [raport: właściciel (F4)] | **4,35** | 0 | 0 | – | – | 0,0 |
-| all.r1 · inquisitor.solo · 70 [raport: właściciel (F4)] | **5,37** | 0 | 0 | – | – | 0,0 |
-| all.r1 · inquisitor.solo · 100 [raport: właściciel (F4)] | **6,18** | 0 | 0 | – | – | 0,0 |
+| cleric.solo · fortune.plunder (9.0 mówi 1,35) · 100 | 0,81 → 0,65 | 1 | 1 | 1,11 | **-27% → -41%** | 7,5 |
+| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 20 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | 1,79 → 1,80 | 1 | 0 | – | – | 0,0 |
+| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 45 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **3,45 → 3,25** | 0 | 0 | – | – | 0,0 |
+| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 70 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **12,36 → 11,60** | 0 | 0 | – | – | 0,0 |
+| healer.tsk6 · healer.dungeon (tank Obrońca, drużyna S92) · 100 [raport: poza zasięgiem dźwigni S94: T-SK6 Azgora 12,8 i Vaelgratha 15,9 (decyzja właściciela; wiersze regionów)] | **22,08 → 22,03** | 0 | 0 | – | – | 0,0 |
+| all.r1 · inquisitor.solo · 20 [raport: właściciel (F4)] | 2,09 → 2,10 | 1 | 0 | – | – | 0,0 |
+| all.r1 · inquisitor.solo · 45 [raport: właściciel (F4)] | **4,35 → 4,37** | 0 | 0 | – | – | 0,0 |
+| all.r1 · inquisitor.solo · 70 [raport: właściciel (F4)] | **5,37 → 5,45** | 0 | 0 | – | – | 0,0 |
+| all.r1 · inquisitor.solo · 100 [raport: właściciel (F4)] | **6,18 → 6,27** | 0 | 0 | – | – | 0,0 |
 | support.elites · healer.solo · 20 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · healer.solo · 45 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · healer.solo · 70 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
@@ -18817,10 +18874,10 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | support.elites · fortune.plunder · 45 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · fortune.plunder · 70 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
 | support.elites · fortune.plunder · 100 [raport: poza zasięgiem dźwigni S94: wygrywa Elitę II solo z miksturami (wiersze regionów R.<map>.support.*)] | **0,00** | 0 | 0 | – | – | 7,5 |
-| all.tsk3 · base · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,79 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · base · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,79 → 1,78 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · base · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,54 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · base · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,59 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · base · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | **2,21** | 0 | 0 | – | – | 0,0 |
+| all.tsk3 · base · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,59 → 1,58 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · base · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | **2,21 → 2,19** | 0 | 0 | – | – | 0,0 |
 | all.tsk3 · healer.dungeon · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,00 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · healer.dungeon · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,00 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · healer.dungeon · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,00 | 1 | 0 | – | – | 0,0 |
@@ -18829,17 +18886,17 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | all.tsk3 · healer.solo · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,52 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · healer.solo · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,52 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · healer.solo · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,52 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · fortune.plunder · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,85 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · fortune.plunder · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,91 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · fortune.plunder · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,54 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · fortune.plunder · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · inquisitor.solo · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · fortune.plunder · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,85 → 1,84 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · fortune.plunder · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,91 → 1,90 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · fortune.plunder · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,54 → 1,53 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · fortune.plunder · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 → 1,47 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · inquisitor.solo · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 → 1,47 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · inquisitor.solo · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,46 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · inquisitor.solo · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,76 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · inquisitor.solo · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,76 → 1,75 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · inquisitor.solo · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,87 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · inquisitor.bulwark · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · inquisitor.bulwark · 20 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,48 → 1,47 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · inquisitor.bulwark · 45 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,45 | 1 | 0 | – | – | 0,0 |
-| all.tsk3 · inquisitor.bulwark · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,75 | 1 | 0 | – | – | 0,0 |
+| all.tsk3 · inquisitor.bulwark · 70 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,75 → 1,73 | 1 | 0 | – | – | 0,0 |
 | all.tsk3 · inquisitor.bulwark · 100 [raport: tylko raport: T-SK3 asertują strażniki regionów (R.<map>.guard.tsk3.*)] | 1,86 | 1 | 0 | – | – | 0,0 |
 | r4.holyStrike.5 · inquisitor.solo (a: S91: odprysk 40% na 3 manekinach daje 0,80; 6,5% (0,13) psuje cleric.solo Fortuny na 100 (1,36 → 1,59 > 1,50)) · 45 [raport: właściciel (F4)] | **0,80** | 0 | 0 | – | – | 0,0 |
 | r4.holyStrike.5 · inquisitor.solo (a: S91: odprysk 40% na 3 manekinach daje 0,80; 6,5% (0,13) psuje cleric.solo Fortuny na 100 (1,36 → 1,59 > 1,50)) · 70 [raport: właściciel (F4)] | **0,80** | 0 | 0 | – | – | 0,0 |
@@ -18903,9 +18960,9 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.judgement.5 · inquisitor.solo (b: ogłuszenie (kontrola)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.judgement.10 · inquisitor.solo (a: kontrola albo osłabienie wroga dla drużyny (bez metryki w roli)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.judgement.10 · inquisitor.solo (b) · 100 | 0,17 | 1 | 1 | – | – | 0,0 |
-| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 45 [raport: właściciel (F4)] | **-0,29** | 0 | 0 | – | – | 0,0 |
-| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 70 [raport: właściciel (F4)] | **-0,29** | 0 | 0 | – | – | 0,0 |
-| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 100 [raport: właściciel (F4)] | **-0,29** | 0 | 0 | – | – | 0,0 |
+| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 45 [raport: właściciel (F4)] | **-0,29 → -0,31** | 0 | 0 | – | – | 0,0 |
+| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 70 [raport: właściciel (F4)] | **-0,29 → -0,31** | 0 | 0 | – | – | 0,0 |
+| r4.renew.5 · healer.dungeon (a: dłuższa Odnowa rzucana na odnowieniu traci tyknięcia (odświeżenie bez reszty): -0,29) · 100 [raport: właściciel (F4)] | **-0,29 → -0,31** | 0 | 0 | – | – | 0,0 |
 | r4.renew.5 · healer.dungeon (b: drugi cel (bez metryki na jednym tanku)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.renew.5 · healer.dungeon (b: drugi cel (bez metryki na jednym tanku)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.renew.5 · healer.dungeon (b: drugi cel (bez metryki na jednym tanku)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -18938,11 +18995,11 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r4.wheelOfFortune.10 · fortune.plunder (a: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.wheelOfFortune.10 · fortune.plunder (b: wzmocnienie, obrona albo wskrzeszenie (optionGain bez roli, S86)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.brandOfLight.5 · inquisitor.solo (a) · 45 | 0,16 | 1 | 1 | – | – | 0,0 |
-| r4.brandOfLight.5 · inquisitor.solo (a) · 70 | 0,11 | 1 | 1 | – | – | 0,0 |
-| r4.brandOfLight.5 · inquisitor.solo (a) · 100 | 0,11 | 1 | 1 | – | – | 0,0 |
-| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,42** | 0 | 0 | – | – | 0,0 |
-| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,45** | 0 | 0 | – | – | 0,0 |
-| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,35** | 0 | 0 | – | – | 0,0 |
+| r4.brandOfLight.5 · inquisitor.solo (a) · 70 | 0,11 → 0,10 | 1 | 1 | – | – | 0,0 |
+| r4.brandOfLight.5 · inquisitor.solo (a) · 100 | 0,11 → 0,10 | 1 | 1 | – | – | 0,0 |
+| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 45 [raport: użyteczność (R4_UTILITY)] | **0,42 → 0,40** | 0 | 0 | – | – | 0,0 |
+| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,45 → 0,41** | 0 | 0 | – | – | 0,0 |
+| r4.brandOfLight.5 · inquisitor.solo (b: obszar przy roli 1 cel (bez metryki)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,35 → 0,31** | 0 | 0 | – | – | 0,0 |
 | r4.brandOfLight.10 · inquisitor.solo (a: kradzież życia (podtrzymanie, bez metryki w roli)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.brandOfLight.10 · inquisitor.solo (a: kradzież życia (podtrzymanie, bez metryki w roli)) · 100 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
 | r4.brandOfLight.10 · inquisitor.solo (b: kontrola albo osłabienie wroga dla drużyny (bez metryki w roli)) · 70 [raport: użyteczność (R4_UTILITY)] | **0,00** | 0 | 0 | – | – | 0,0 |
@@ -19019,12 +19076,12 @@ Wartość z pasmem (poza pasmem pogrubiona), 1 = mieści się; asertowany = 1, g
 | r5.inquisitor · inquisitor.solo (buława i korbacz z relikwią) · 45 | 0,02 | 1 | 1 | – | – | 0,0 |
 | r5.inquisitor · inquisitor.solo (buława i korbacz z relikwią) · 70 | 0,02 | 1 | 1 | – | – | 0,0 |
 | r5.inquisitor · inquisitor.solo (buława i korbacz z relikwią) · 100 | 0,02 | 1 | 1 | – | – | 0,0 |
-| r6.inquisitor · inquisitor.solo (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **0,43** | 0 | 0 | – | – | 0,0 |
+| r6.inquisitor · inquisitor.solo (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **0,43 → 0,44** | 0 | 0 | – | – | 0,0 |
 | r6.inquisitor · inquisitor.solo (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,53** | 0 | 0 | – | – | 0,0 |
 | r6.healer · healer.dungeon (najsłabsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **0,27** | 0 | 0 | – | – | 0,0 |
-| r6.healer · healer.dungeon (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,51** | 0 | 0 | – | – | 0,0 |
-| r6.fortune · fortune.plunder (najsłabsza trzecia część / średnia) · 100 [raport: tylko raport (E3)] | **-6,85** | 0 | 0 | – | – | 0,0 |
-| r6.fortune · fortune.plunder (najmocniejsza trzecia część / średnia) · 100 [raport: tylko raport (E3)] | **7,54** | 0 | 0 | – | – | 0,0 |
+| r6.healer · healer.dungeon (najmocniejsza trzecia część / średnia) · 100 [raport: właściciel (F4)] | **1,51 → 1,52** | 0 | 0 | – | – | 0,0 |
+| r6.fortune · fortune.plunder (najsłabsza trzecia część / średnia) · 100 [raport: tylko raport (E3)] | **-6,85 → -6,84** | 0 | 0 | – | – | 0,0 |
+| r6.fortune · fortune.plunder (najmocniejsza trzecia część / średnia) · 100 [raport: tylko raport (E3)] | **7,54 → 7,59** | 0 | 0 | – | – | 0,0 |
 
 ### Mechaniki: przypadki kontrolne
 
@@ -19054,7 +19111,7 @@ Założenia S84 (Balance.SITUATIONS) w kolumnach obok: atak podst. 0.5 (Mag 0.4)
 
 | build · poziom | atak podst. 1 cel | atak podst. grupa | odstęp rzutów s | żywioł broni | lód: kontrola | obszar w grupie | kontrola 1 cel | kontrola boss | bez ruchu | bez ruchu boss | mana (boss 180 s) | leczenie / s tanka |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| berserker.fury · 45 | 42% | 36% | 2,1 | 0% | 25% | 21% | 25% | 25% | 97% | 28% | – | – |
+| berserker.fury · 45 | 42% → 41% | 36% → 35% | 2,1 | 0% | 25% | 21% → 22% | 25% | 25% | 97% | 28% | – | – |
 | berserker.fury · 70 | 38% | 34% | 2,1 | 0% | 25% | 20% | 25% | 25% | 97% | 28% | – | – |
 | berserker.fury · 100 | 33% | 30% | 1,9 | 0% | 25% | 27% | 25% | 25% | 97% | 29% | – | – |
 | guardian.defender · 45 | 46% | 29% | 1,9 | 0% | 15% | 32% | 15% | 2% | 97% | 28% | – | – |
@@ -19069,9 +19126,9 @@ Założenia S84 (Balance.SITUATIONS) w kolumnach obok: atak podst. 0.5 (Mag 0.4)
 | marksman.kingslayer · 45 | 46% | 46% | 1,9 | 0% | 13% | 1% | 13% | 13% | 97% | 28% | – | – |
 | marksman.kingslayer · 70 | 46% | 46% | 1,9 | 0% | 38% | 0% | 38% | 38% | 97% | 28% | – | – |
 | marksman.kingslayer · 100 | 44% | 43% | 1,8 | 0% | 39% | 5% | 39% | 39% | 97% | 29% | – | – |
-| trapper.poacher · 45 | 38% | 26% | 2,0 | 0% | 41% | 38% | 41% | 41% | 97% | 28% | – | – |
-| trapper.poacher · 70 | 38% | 22% | 1,9 | 0% | 39% | 42% | 39% | 38% | 97% | 28% | – | – |
-| trapper.poacher · 100 | 36% | 21% | 1,8 | 0% | 46% | 43% | 46% | 46% | 97% | 29% | – | – |
+| trapper.poacher · 45 | 38% | 26% → 25% | 2,0 | 0% | 41% | 38% → 39% | 41% | 41% | 97% | 28% | – | – |
+| trapper.poacher · 70 | 38% → 37% | 22% | 1,9 | 0% | 39% | 42% → 43% | 39% | 38% | 97% | 28% | – | – |
+| trapper.poacher · 100 | 36% | 21% | 1,8 | 0% | 46% | 43% → 44% | 46% | 46% | 97% | 29% | – | – |
 | scout.partyHunter · 45 | 41% | 34% | 1,7 | 0% | 17% | 11% | 17% | 17% | 97% | 28% | – | – |
 | scout.partyHunter · 70 | 39% | 33% | 1,7 | 0% | 41% | 10% | 41% | 41% | 97% | 28% | – | – |
 | scout.partyHunter · 100 | 35% | 30% | 1,6 | 0% | 46% | 8% | 46% | 41% | 97% | 29% | – | – |
@@ -19085,15 +19142,15 @@ Założenia S84 (Balance.SITUATIONS) w kolumnach obok: atak podst. 0.5 (Mag 0.4)
 | arcanist.arcanistBoss · 70 | 23% → 25% | 19% → 20% | 1,6 → 1,5 | 0% | 86% → 89% | 26% → 27% | 29% → 30% | 28% → 30% | 97% | 28% | 97% → 95% | – |
 | arcanist.arcanistBoss · 100 | 19% → 20% | 15% → 16% | 1,6 | 0% | 78% → 77% | 24% | 26% | 26% → 25% | 97% | 29% | 93% → 91% | – |
 | inquisitor.solo · 45 | 23% | 16% → 17% | 2,0 | 0% | 32% | 30% → 27% | 32% | 42% → 40% | 97% | 28% | – | – |
-| inquisitor.solo · 70 | 20% | 12% | 2,0 | 0% | 31% | 32% | 31% | 41% | 97% | 29% | – | – |
+| inquisitor.solo · 70 | 20% → 19% | 12% | 2,0 | 0% | 31% | 32% → 31% | 31% | 41% | 97% | 29% | – | – |
 | inquisitor.solo · 100 | 17% | 10% | 1,8 | 0% | 32% | 23% | 32% | 42% | 97% | 29% | – | – |
-| healer.dungeon · 45 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 28% | – | 544 → 507 |
-| healer.dungeon · 70 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 29% | – | 1319 → 1226 |
-| healer.dungeon · 100 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 29% | – | 2934 |
+| healer.dungeon · 45 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 28% | – | 544 → 509 |
+| healer.dungeon · 70 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 29% | – | 1319 → 1233 |
+| healer.dungeon · 100 | 41% | 41% | 3,0 | 0% | 0% | 0% | 0% | 0% | 97% | 29% | – | 2934 → 2945 |
 | healer.solo · 45 | 38% | 27% | 2,2 | 0% | 0% | 36% | 0% | 0% | 97% | 28% | – | 330 |
 | healer.solo · 70 | 38% | 27% | 2,2 | 0% | 0% | 36% | 0% | 0% | 97% | 29% | – | 879 |
 | healer.solo · 100 | 38% | 27% | 2,2 | 0% | 0% | 36% | 0% | 0% | 97% | 29% | – | 1763 |
-| fortune.plunder · 45 | 31% | 18% | 2,3 | 0% | 27% | 26% | 27% | 37% | 97% | 28% | – | 168 → 148 |
+| fortune.plunder · 45 | 31% | 18% | 2,3 | 0% | 27% | 26% → 25% | 27% | 37% | 97% | 28% | – | 168 → 148 |
 | fortune.plunder · 70 | 25% | 14% | 2,0 | 0% | 31% | 23% | 31% | 41% | 97% | 29% | – | 234 → 207 |
 | fortune.plunder · 100 | 23% | 13% | 1,9 | 0% | 30% | 24% | 30% | 30% | 97% | 29% | – | 452 → 437 |
 
@@ -19255,37 +19312,37 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | build · poziom | T-SK1 / własne L20 | T-SK2 / własne L20 | T-SK3 / areaCap | T-SK1 L20 | T-SK2 L20 |
 | --- | --: | --: | --: | --: | --: |
 | Warrior base · 25 | 1,04 | 1,16 | 0,59 | 2,05 | 2,54 |
-| Warrior base · 30 | 1,12 | 1,24 | 0,60 | 2,05 | 2,54 |
-| Warrior base · 35 | **1,15** | **1,29** | 0,54 | 2,05 | 2,54 |
-| Warrior base · 40 | **1,22** | **1,36** | 0,48 | 2,05 | 2,54 |
+| Warrior base · 30 | 1,12 → 1,13 | 1,24 | 0,60 → 0,61 | 2,05 | 2,54 |
+| Warrior base · 35 | **1,15** | **1,29 → 1,30** | 0,54 | 2,05 | 2,54 |
+| Warrior base · 40 | **1,22** | **1,36** | 0,48 → 0,49 | 2,05 | 2,54 |
 | Warrior base · 45 | **1,29** | **1,40** | 0,55 | 2,05 | 2,54 |
 | Warrior base · 50 | **1,20** | **1,32** | 0,56 | 2,05 | 2,54 |
-| Warrior base · 55 | **1,31** | **1,46** | 0,52 | 2,05 | 2,54 |
+| Warrior base · 55 | **1,31** | **1,46 → 1,45** | 0,52 | 2,05 | 2,54 |
 | Warrior base · 60 | **1,33** | **1,50** | 0,51 | 2,05 | 2,54 |
 | Warrior base · 65 | **1,34** | **1,51** | 0,57 | 2,05 | 2,54 |
-| Warrior base · 70 | **1,42** | **1,58** | 0,57 | 2,05 | 2,54 |
-| Warrior base · 75 | **1,43** | **1,59** | 0,57 | 2,05 | 2,54 |
-| Warrior base · 80 | **1,39** | **1,70** | 0,70 | 2,05 | 2,54 |
+| Warrior base · 70 | **1,42 → 1,41** | **1,58 → 1,57** | 0,57 | 2,05 | 2,54 |
+| Warrior base · 75 | **1,43 → 1,42** | **1,59** | 0,57 | 2,05 | 2,54 |
+| Warrior base · 80 | **1,39** | **1,70 → 1,71** | 0,70 | 2,05 | 2,54 |
 | Warrior base · 85 | **1,40** | **1,74** | 0,72 | 2,05 | 2,54 |
-| Warrior base · 90 | **1,41** | **1,74** | 0,73 | 2,05 | 2,54 |
+| Warrior base · 90 | **1,41 → 1,42** | **1,74** | 0,73 | 2,05 | 2,54 |
 | Warrior base · 95 | **1,39** | **1,84** | 0,68 | 2,05 | 2,54 |
-| Warrior base · 100 | **1,39** | **1,84** | 0,68 | 2,05 | 2,54 |
-| Warrior berserker.fury · 25 | 1,06 | 1,08 | 0,60 | 2,11 | 2,75 |
-| Warrior berserker.fury · 30 | 1,07 | 1,01 | 0,67 | 2,11 | 2,75 |
-| Warrior berserker.fury · 35 | 0,99 | 1,02 | 0,65 | 2,11 | 2,75 |
-| Warrior berserker.fury · 40 | 1,09 | 1,04 | 0,57 | 2,11 | 2,75 |
-| Warrior berserker.fury · 45 | 1,07 | 1,07 | 0,63 | 2,11 | 2,75 |
-| Warrior berserker.fury · 50 | 1,08 | 1,07 | 0,63 | 2,11 | 2,75 |
-| Warrior berserker.fury · 55 | 1,10 | 1,10 | 0,63 | 2,11 | 2,75 |
-| Warrior berserker.fury · 60 | **1,16** | 1,09 | 0,63 | 2,11 | 2,75 |
-| Warrior berserker.fury · 65 | **1,19** | 1,10 | 0,63 | 2,11 | 2,75 |
-| Warrior berserker.fury · 70 | 1,14 | 1,10 | 0,73 | 2,11 | 2,75 |
-| Warrior berserker.fury · 75 | 1,13 | 1,10 | 0,74 | 2,11 | 2,75 |
-| Warrior berserker.fury · 80 | **1,19** | 1,04 | 0,91 | 2,11 | 2,75 |
-| Warrior berserker.fury · 85 | **1,18** | 1,04 | 0,91 | 2,11 | 2,75 |
-| Warrior berserker.fury · 90 | **1,20** | 1,04 | 0,92 | 2,11 | 2,75 |
-| Warrior berserker.fury · 95 | **1,20** | 1,04 | 0,93 | 2,11 | 2,75 |
-| Warrior berserker.fury · 100 | **1,23** | 1,04 | 0,93 | 2,11 | 2,75 |
+| Warrior base · 100 | **1,39** | **1,84 → 1,85** | 0,68 | 2,05 | 2,54 |
+| Warrior berserker.fury · 25 | 1,06 | 1,08 | 0,60 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 30 | 1,07 | 1,01 | 0,67 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 35 | 0,99 | 1,02 | 0,65 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 40 | 1,09 | 1,04 | 0,57 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 45 | 1,07 → 1,06 | 1,07 | 0,63 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 50 | 1,08 | 1,07 → 1,06 | 0,63 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 55 | 1,10 → 1,09 | 1,10 → 1,09 | 0,63 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 60 | **1,16** | 1,09 | 0,63 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 65 | **1,19** | 1,10 → 1,09 | 0,63 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 70 | 1,14 | 1,10 → 1,09 | 0,73 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 75 | 1,13 | 1,10 → 1,09 | 0,74 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 80 | **1,19** | 1,04 | 0,91 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 85 | **1,18 → 1,17** | 1,04 | 0,91 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 90 | **1,20 → 1,19** | 1,04 | 0,92 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 95 | **1,20** | 1,04 | 0,93 | 2,11 | 2,75 → 2,76 |
+| Warrior berserker.fury · 100 | **1,23** | 1,04 | 0,93 | 2,11 | 2,75 → 2,76 |
 | Warrior guardian.defender · 25 | 1,04 | 1,04 | 0,61 | 1,96 | 2,46 |
 | Warrior guardian.defender · 30 | 1,05 | 1,06 | 0,61 | 1,96 | 2,46 |
 | Warrior guardian.defender · 35 | 1,05 | 1,07 | 0,62 | 1,96 | 2,46 |
@@ -19366,22 +19423,22 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | Hunter marksman.kingslayer · 90 | **1,42** | **1,89** | 0,53 | 2,17 | 2,61 |
 | Hunter marksman.kingslayer · 95 | **1,42** | **2,05** | 0,58 | 2,17 | 2,61 |
 | Hunter marksman.kingslayer · 100 | **1,42** | **2,10** | 0,58 | 2,17 | 2,61 |
-| Hunter trapper.poacher · 25 | 1,03 | 1,06 | 0,65 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 30 | **1,27** | **1,43** | 0,85 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 35 | **1,29** | **1,38** | 0,92 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 40 | **1,40** | **1,59** | 0,92 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 45 | **1,44** | **1,60** | 0,92 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 50 | **1,44** | **1,65** | 0,93 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 55 | **1,48** | **1,67** | 0,94 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 60 | **1,55** | **1,73** | 0,93 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 65 | **1,61** | **1,94** | 0,98 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 70 | **1,46** | **1,79** | 0,99 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 75 | **1,40** | **1,70** | 0,97 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 80 | **1,51** | **1,80** | 0,98 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 85 | **1,49** | **1,77** | 0,98 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 90 | **1,53** | **1,79** | 0,99 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 95 | **1,53** | **1,79** | 0,99 | 2,17 | 2,51 |
-| Hunter trapper.poacher · 100 | **1,53** | **1,82** | 1,00 | 2,17 | 2,51 |
+| Hunter trapper.poacher · 25 | 1,03 | 1,06 | 0,65 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 30 | **1,27** | **1,43** | 0,85 → 0,86 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 35 | **1,29** | **1,38** | 0,92 → 0,93 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 40 | **1,40** | **1,59** | 0,92 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 45 | **1,44 → 1,43** | **1,60** | 0,92 → 0,93 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 50 | **1,44 → 1,43** | **1,65 → 1,64** | 0,93 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 55 | **1,48 → 1,47** | **1,67 → 1,66** | 0,94 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 60 | **1,55 → 1,54** | **1,73 → 1,72** | 0,93 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 65 | **1,61 → 1,60** | **1,94 → 1,93** | 0,98 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 70 | **1,46 → 1,45** | **1,79 → 1,78** | 0,99 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 75 | **1,40 → 1,39** | **1,70 → 1,69** | 0,97 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 80 | **1,51 → 1,50** | **1,80 → 1,79** | 0,98 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 85 | **1,49 → 1,48** | **1,77 → 1,76** | 0,98 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 90 | **1,53 → 1,52** | **1,79 → 1,78** | 0,99 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 95 | **1,53 → 1,52** | **1,79 → 1,78** | 0,99 | 2,17 → 2,20 | 2,51 → 2,54 |
+| Hunter trapper.poacher · 100 | **1,53 → 1,52** | **1,82** | 1,00 | 2,17 → 2,20 | 2,51 → 2,54 |
 | Hunter scout.partyHunter · 25 | 1,10 | 1,12 | 0,76 | 2,12 | 2,26 |
 | Hunter scout.partyHunter · 30 | 1,10 | 1,11 | 0,78 | 2,12 | 2,26 |
 | Hunter scout.partyHunter · 35 | **1,21** | 1,24 | 0,78 | 2,12 | 2,26 |
@@ -19462,38 +19519,38 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | Mage arcanist.arcanistBoss · 90 | **1,96 → 1,92** | **2,46** | 0,63 | 2,15 | 2,15 |
 | Mage arcanist.arcanistBoss · 95 | **2,08 → 2,00** | **2,75** | 0,62 | 2,15 | 2,15 |
 | Mage arcanist.arcanistBoss · 100 | **2,13 → 2,09** | **2,82** | 0,60 | 2,15 | 2,15 |
-| Cleric base · 25 | **1,21** | 1,22 | 0,89 | 1,96 | 2,10 |
-| Cleric base · 30 | **1,31** | **1,33** | 0,88 | 1,96 | 2,10 |
-| Cleric base · 35 | **1,45** | **1,50** | 0,84 | 1,96 | 2,10 |
-| Cleric base · 40 | **1,64** | **1,78** | 0,77 | 1,96 | 2,10 |
-| Cleric base · 45 | **1,67** | **1,82** | 0,77 | 1,96 | 2,10 |
-| Cleric base · 50 | **1,74** | **1,90** | 0,78 | 1,96 | 2,10 |
-| Cleric base · 55 | **1,80** | **1,99** | 0,79 | 1,96 | 2,10 |
-| Cleric base · 60 | **1,83** | **2,04** | 0,80 | 1,96 | 2,10 |
-| Cleric base · 65 | **1,85** | **2,07** | 0,80 | 1,96 | 2,10 |
-| Cleric base · 70 | **1,87** | **2,10** | 0,80 | 1,96 | 2,10 |
-| Cleric base · 75 | **1,88** | **2,13** | 0,89 | 1,96 | 2,10 |
-| Cleric base · 80 | **1,96** | **2,26** | 0,95 | 1,96 | 2,10 |
-| Cleric base · 85 | **1,96** | **2,26** | 0,97 | 1,96 | 2,10 |
-| Cleric base · 90 | **1,96** | **2,26** | 1,00 | 1,96 | 2,10 |
-| Cleric base · 95 | **1,96** | **2,26** | **1,09** | 1,96 | 2,10 |
-| Cleric base · 100 | **1,96** | **2,26** | **1,11** | 1,96 | 2,10 |
-| Cleric inquisitor.solo · 25 | **1,22** | 1,23 | 0,71 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 30 | **1,42** | **1,45** | 0,71 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 35 | **1,65** | **1,70** | 0,71 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 40 | **1,82** | **1,88** | 0,76 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 45 | **2,08** | **2,26** | 0,73 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 50 | **2,21** | **2,42** | 0,72 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 55 | **2,28** | **2,52** | 0,76 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 60 | **2,41** | **2,69** | 0,79 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 65 | **2,55** | **2,86** | 0,80 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 70 | **2,57** | **2,90** | 0,88 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 75 | **2,59** | **2,93** | 0,90 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 80 | **2,85** | **3,16** | 0,86 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 85 | **2,85** | **3,16** | 0,89 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 90 | **2,96** | **3,17** | 0,89 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 95 | **2,96** | **3,17** | 0,94 | 2,09 | 2,25 |
-| Cleric inquisitor.solo · 100 | **2,96** | **3,17** | 0,94 | 2,09 | 2,25 |
+| Cleric base · 25 | **1,21** | 1,22 → 1,23 | 0,89 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 30 | **1,31 → 1,32** | **1,33 → 1,35** | 0,88 → 0,87 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 35 | **1,45 → 1,46** | **1,50** | 0,84 → 0,83 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 40 | **1,64 → 1,65** | **1,78** | 0,77 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 45 | **1,67** | **1,82** | 0,77 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 50 | **1,74 → 1,75** | **1,90 → 1,92** | 0,78 → 0,77 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 55 | **1,80 → 1,83** | **1,99 → 2,02** | 0,79 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 60 | **1,83 → 1,86** | **2,04 → 2,08** | 0,80 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 65 | **1,85 → 1,88** | **2,07 → 2,10** | 0,80 → 0,79 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 70 | **1,87 → 1,90** | **2,10 → 2,13** | 0,80 → 0,79 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 75 | **1,88 → 1,91** | **2,13 → 2,16** | 0,89 → 0,88 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 80 | **1,96 → 1,99** | **2,26 → 2,29** | 0,95 → 0,94 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 85 | **1,96 → 1,99** | **2,26 → 2,29** | 0,97 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 90 | **1,96 → 1,99** | **2,26 → 2,29** | 1,00 → 0,99 | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 95 | **1,96 → 1,99** | **2,26 → 2,29** | **1,09 → 1,08** | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric base · 100 | **1,96 → 1,99** | **2,26 → 2,29** | **1,11 → 1,10** | 1,96 → 1,97 | 2,10 → 2,12 |
+| Cleric inquisitor.solo · 25 | **1,22** | 1,23 → 1,24 | 0,71 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 30 | **1,42 → 1,43** | **1,45 → 1,47** | 0,71 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 35 | **1,65** | **1,70 → 1,71** | 0,71 → 0,70 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 40 | **1,82** | **1,88** | 0,76 → 0,75 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 45 | **2,08** | **2,26** | 0,73 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 50 | **2,21 → 2,22** | **2,42 → 2,43** | 0,72 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 55 | **2,28 → 2,30** | **2,52 → 2,55** | 0,76 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 60 | **2,41 → 2,43** | **2,69 → 2,72** | 0,79 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 65 | **2,55 → 2,57** | **2,86 → 2,88** | 0,80 → 0,79 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 70 | **2,57 → 2,59** | **2,90 → 2,92** | 0,88 → 0,87 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 75 | **2,59 → 2,61** | **2,93 → 2,96** | 0,90 → 0,89 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 80 | **2,85 → 2,87** | **3,16 → 3,18** | 0,86 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 85 | **2,85 → 2,87** | **3,16 → 3,18** | 0,89 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 90 | **2,96 → 2,99** | **3,17 → 3,19** | 0,89 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 95 | **2,96 → 2,99** | **3,17 → 3,19** | 0,94 | 2,09 → 2,10 | 2,25 → 2,26 |
+| Cleric inquisitor.solo · 100 | **2,96 → 2,99** | **3,17 → 3,19** | 0,94 | 2,09 → 2,10 | 2,25 → 2,26 |
 | Cleric healer.dungeon · 25 | 1,13 | 1,14 | 0,50 | 1,80 | 1,90 |
 | Cleric healer.dungeon · 30 | **1,16** | 1,17 | 0,50 | 1,80 | 1,90 |
 | Cleric healer.dungeon · 35 | **1,19** | 1,21 | 0,50 | 1,80 | 1,90 |
@@ -19526,22 +19583,22 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | Cleric healer.solo · 90 | **1,40** | **1,40** | 0,76 | 1,88 | 2,02 |
 | Cleric healer.solo · 95 | **1,40** | **1,40** | 0,76 | 1,88 | 2,02 |
 | Cleric healer.solo · 100 | **1,40** | **1,40** | 0,76 | 1,88 | 2,02 |
-| Cleric fortune.plunder · 25 | **1,21** | 1,22 | 0,92 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 30 | **1,29** | **1,32** | 0,91 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 35 | **1,49** | **1,54** | 0,91 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 40 | **1,60** | **1,65** | 0,96 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 45 | **1,62** | **1,67** | 0,95 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 50 | **1,67** | **1,73** | 0,94 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 55 | **1,75** | **1,83** | 0,93 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 60 | **1,94** | **2,03** | 0,96 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 65 | **1,96** | **2,05** | 0,96 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 70 | **2,13** | **2,34** | 0,77 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 75 | **2,23** | **2,51** | 0,75 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 80 | **2,21** | **2,47** | 0,75 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 85 | **2,37** | **2,72** | 0,74 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 90 | **2,37** | **2,72** | 0,74 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 95 | **2,49** | **2,72** | 0,74 | 1,98 | 2,12 |
-| Cleric fortune.plunder · 100 | **2,46** | **2,72** | 0,74 | 1,98 | 2,12 |
+| Cleric fortune.plunder · 25 | **1,21** | 1,22 → 1,23 | 0,92 → 0,91 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 30 | **1,29 → 1,31** | **1,32 → 1,33** | 0,91 → 0,90 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 35 | **1,49 → 1,50** | **1,54 → 1,55** | 0,91 → 0,90 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 40 | **1,60** | **1,65** | 0,96 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 45 | **1,62** | **1,67** | 0,95 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 50 | **1,67 → 1,68** | **1,73 → 1,75** | 0,94 → 0,93 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 55 | **1,75 → 1,78** | **1,83 → 1,86** | 0,93 → 0,92 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 60 | **1,94 → 1,97** | **2,03 → 2,07** | 0,96 → 0,95 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 65 | **1,96 → 1,99** | **2,05 → 2,08** | 0,96 → 0,95 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 70 | **2,13 → 2,16** | **2,34 → 2,37** | 0,77 → 0,76 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 75 | **2,23 → 2,26** | **2,51 → 2,54** | 0,75 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 80 | **2,21 → 2,24** | **2,47 → 2,50** | 0,75 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 85 | **2,37 → 2,39** | **2,72 → 2,74** | 0,74 → 0,73 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 90 | **2,37 → 2,39** | **2,72 → 2,74** | 0,74 → 0,73 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 95 | **2,49 → 2,51** | **2,72 → 2,74** | 0,74 → 0,73 | 1,98 → 1,99 | 2,12 → 2,14 |
+| Cleric fortune.plunder · 100 | **2,46 → 2,49** | **2,72 → 2,74** | 0,74 → 0,73 | 1,98 → 1,99 | 2,12 → 2,14 |
 
 ### G10 w modelu S86 (F3)
 
@@ -19908,15 +19965,15 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | T-SK3 Warrior base.loadout 20 | 1,18 | 1 |
 | T-SK3 Warrior guardian.defender 20 | 1,22 | 1 |
 | T-SK3 Warrior guardian.loner 20 | 1,22 | 1 |
-| T-SK3 Warrior berserker.fury 20 | 1,21 | 1 |
-| T-SK3 Warrior berserker.butcher 20 | 1,21 | 1 |
+| T-SK3 Warrior berserker.fury 20 | 1,21 → 1,22 | 1 |
+| T-SK3 Warrior berserker.butcher 20 | 1,21 → 1,22 | 1 |
 | T-SK3 Warrior standard.commander 20 | 1,22 | 1 |
 | T-SK3 Warrior standard.warden 20 | 1,21 | 1 |
 | T-SK3 Hunter base 20 | 1,30 | 1 |
 | T-SK3 Hunter marksman.kingslayer 20 | 1,22 | 1 |
 | T-SK3 Hunter marksman.eliteHunter 20 | 1,50 | 1 |
-| T-SK3 Hunter trapper.poacher 20 | 1,27 | 1 |
-| T-SK3 Hunter trapper.poisoner 20 | 1,28 | 1 |
+| T-SK3 Hunter trapper.poacher 20 | 1,27 → 1,26 | 1 |
+| T-SK3 Hunter trapper.poisoner 20 | 1,28 → 1,27 | 1 |
 | T-SK3 Hunter scout.partyHunter 20 | 1,51 | 1 |
 | T-SK3 Hunter scout.tracker 20 | 1,50 | 1 |
 | T-SK3 Mage base 20 | 1,38 | 1 |
@@ -19931,14 +19988,14 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | T-SK3 Mage arcanist.arcanistFire 20 | 1,26 | 1 |
 | T-SK3 Mage arcanist.arcanistIce 20 | 1,39 | 1 |
 | T-SK3 Mage arcanist.arcanistLightning 20 | 1,17 | 1 |
-| T-SK3 Cleric base 20 | 1,79 | 1 |
+| T-SK3 Cleric base 20 | 1,79 → 1,78 | 1 |
 | T-SK3 Cleric healer.dungeon 20 | 1,00 | 1 |
 | T-SK3 Cleric healer.solo 20 | 1,51 | 1 |
-| T-SK3 Cleric fortune.plunder 20 | 1,85 | 1 |
-| T-SK3 Cleric inquisitor.solo 20 | 1,48 | 1 |
-| T-SK3 Cleric inquisitor.bulwark 20 | 1,48 | 1 |
+| T-SK3 Cleric fortune.plunder 20 | 1,85 → 1,84 | 1 |
+| T-SK3 Cleric inquisitor.solo 20 | 1,48 → 1,47 | 1 |
+| T-SK3 Cleric inquisitor.bulwark 20 | 1,48 → 1,47 | 1 |
 | T-SK6 Cleric base grimrok | 1,09 | 1 |
-| T-SK6 Cleric healer.dungeon grimrok | 1,38 | 1 |
+| T-SK6 Cleric healer.dungeon grimrok | 1,38 → 1,39 | 1 |
 | T-SK6 Cleric healer.solo grimrok | **0,88** | 0 |
 | T-SK6 Cleric fortune.plunder grimrok | 1,01 | 1 |
 | T-SK6 Cleric inquisitor.solo grimrok | **0,00** | 0 |
@@ -19971,8 +20028,8 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | berserker.fury · brutalStrike · 10 · a · 45 | **100%** | 0 |
 | berserker.fury · brutalStrike · 10 · b · 45 | 20% | 1 |
 | berserker.fury · cleave · 5 · a · 45 | **0%** | 1 |
-| berserker.fury · cleave · 5 · b · 45 | 17% | 0 |
-| berserker.fury · cleave · 10 · a · 45 | 26% | 1 |
+| berserker.fury · cleave · 5 · b · 45 | 17% → 16% | 0 |
+| berserker.fury · cleave · 10 · a · 45 | 26% → 27% | 1 |
 | berserker.fury · cleave · 10 · b · 45 | **0%** | 0 |
 | berserker.fury · bladeWhirl · 5 · a · 70 | **0%** | 0 |
 | berserker.fury · bladeWhirl · 5 · b · 70 | **0%** | 1 |
@@ -19983,7 +20040,7 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | inquisitor.solo · heal · 10 · a · 45 | **0%** | 1 |
 | inquisitor.solo · heal · 10 · b · 45 | **0%** | 0 |
 | inquisitor.solo · brandOfLight · 5 · a · 45 | 16% | 1 |
-| inquisitor.solo · brandOfLight · 5 · b · 45 | **42%** | 0 |
+| inquisitor.solo · brandOfLight · 5 · b · 45 | **42% → 40%** | 0 |
 | inquisitor.solo · brandOfLight · 10 · a · 70 | **0%** | 1 |
 | inquisitor.solo · brandOfLight · 10 · b · 70 | **0%** | 0 |
 | inquisitor.solo · judgement · 5 · a · 70 | **0%** | 0 |
@@ -20014,7 +20071,7 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | healer.dungeon · shieldOfFaith · 5 · b · 45 | **0%** | 0 |
 | healer.dungeon · shieldOfFaith · 10 · a · 70 | **0%** | 1 |
 | healer.dungeon · shieldOfFaith · 10 · b · 70 | 21% | 0 |
-| healer.dungeon · renew · 5 · a · 45 | **-29%** | 1 |
+| healer.dungeon · renew · 5 · a · 45 | **-29% → -31%** | 1 |
 | healer.dungeon · renew · 5 · b · 45 | **0%** | 0 |
 | healer.dungeon · renew · 10 · a · 70 | **0%** | 1 |
 | healer.dungeon · renew · 10 · b · 70 | 24% | 0 |
@@ -20068,12 +20125,12 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | marksman.kingslayer · arrowRain · 10 · b · 45 | 25% | 0 |
 | trapper.poacher · snarefield · 5 · a · 100 | **0%** | 1 |
 | trapper.poacher · snarefield · 5 · b · 100 | **0%** | 0 |
-| trapper.poacher · snarefield · 10 · a · 100 | 19% | 0 |
+| trapper.poacher · snarefield · 10 · a · 100 | 19% → 17% | 0 |
 | trapper.poacher · snarefield · 10 · b · 100 | **0%** | 1 |
 | trapper.poacher · venomSnare · 5 · a · 45 | **0%** | 0 |
 | trapper.poacher · venomSnare · 5 · b · 45 | **0%** | 1 |
-| trapper.poacher · venomSnare · 10 · a · 70 | 22% | 1 |
-| trapper.poacher · venomSnare · 10 · b · 70 | 20% | 0 |
+| trapper.poacher · venomSnare · 10 · a · 70 | 22% → 21% | 1 |
+| trapper.poacher · venomSnare · 10 · b · 70 | 20% → 21% | 0 |
 | trapper.poacher · piercingArrow · 5 · a · 45 | **0%** | 1 |
 | trapper.poacher · piercingArrow · 5 · b · 45 | 9% | 0 |
 | trapper.poacher · piercingArrow · 10 · a · 45 | **0%** | 1 |
@@ -20085,15 +20142,15 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | trapper.poacher · venomArrow · 5 · a · 45 | 14% | 1 |
 | trapper.poacher · venomArrow · 5 · b · 45 | 10% | 0 |
 | trapper.poacher · venomArrow · 10 · a · 70 | 18% | 1 |
-| trapper.poacher · venomArrow · 10 · b · 70 | 22% | 0 |
+| trapper.poacher · venomArrow · 10 · b · 70 | 22% → 19% | 0 |
 | trapper.poacher · deadlyBolt · 5 · a · 70 | 13% | 1 |
 | trapper.poacher · deadlyBolt · 5 · b · 70 | 11% | 0 |
 | trapper.poacher · deadlyBolt · 10 · a · 100 | 21% | 1 |
 | trapper.poacher · deadlyBolt · 10 · b · 100 | 21% | 0 |
-| trapper.poacher · heavyBolt · 5 · a · 45 | 13% | 1 |
+| trapper.poacher · heavyBolt · 5 · a · 45 | 13% → 16% | 1 |
 | trapper.poacher · heavyBolt · 5 · b · 45 | 14% | 0 |
-| trapper.poacher · heavyBolt · 10 · a · 45 | **53%** | 1 |
-| trapper.poacher · heavyBolt · 10 · b · 45 | 19% | 0 |
+| trapper.poacher · heavyBolt · 10 · a · 45 | **53% → 52%** | 1 |
+| trapper.poacher · heavyBolt · 10 · b · 45 | 19% → 18% | 0 |
 | destroyer.destroyerExp · elementalVortex · 5 · a · 45 | **0%** | 1 |
 | destroyer.destroyerExp · elementalVortex · 5 · b · 45 | 17% | 0 |
 | destroyer.destroyerExp · elementalVortex · 10 · a · 70 | 22% | 1 |
@@ -20157,8 +20214,8 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | b single60 · inquisitor.solo · flail1h+relic · 45 | 2% |
 | b single60 · marksman.kingslayer · longbow+quiver · 45 | 2% |
 | b single60 · marksman.kingslayer · heavycrossbow+quiver · 45 | -2% |
-| b aoe3burst · trapper.poacher · crossbow+quiver · 45 | **15%** |
-| b aoe3burst · trapper.poacher · bow+quiver · 45 | **-15%** |
+| b aoe3burst · trapper.poacher · crossbow+quiver · 45 | **15% → 16%** |
+| b aoe3burst · trapper.poacher · bow+quiver · 45 | **-15% → -16%** |
 | b aoe3sus · destroyer.destroyerExp · staff · 45 | 2% |
 | b aoe3sus · destroyer.destroyerExp · wand · 45 | -2% |
 | b boss180 · arcanist.arcanistBoss · runestaff · 45 | 4% |
@@ -20169,7 +20226,7 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | a boss180 · arcanist.arcanistBoss · runestaff · 70 | **18% → 21%** |
 | b single60 · berserker.fury · sword2h · 70 | 1% |
 | b single60 · berserker.fury · axe2h · 70 | 2% |
-| b single60 · berserker.fury · hammer2h · 70 | 0% |
+| b single60 · berserker.fury · hammer2h · 70 | 0% → 1% |
 | b single60 · berserker.fury · spear2h · 70 | -4% |
 | b single60 · inquisitor.solo · mace1h+relic · 70 | -2% |
 | b single60 · inquisitor.solo · flail1h+relic · 70 | 2% |
@@ -20193,8 +20250,8 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | b single60 · inquisitor.solo · flail1h+relic · 100 | 2% |
 | b single60 · marksman.kingslayer · longbow+quiver · 100 | -1% |
 | b single60 · marksman.kingslayer · heavycrossbow+quiver · 100 | 1% |
-| b aoe3burst · trapper.poacher · crossbow+quiver · 100 | **31%** |
-| b aoe3burst · trapper.poacher · bow+quiver · 100 | **-31%** |
+| b aoe3burst · trapper.poacher · crossbow+quiver · 100 | **31% → 32%** |
+| b aoe3burst · trapper.poacher · bow+quiver · 100 | **-31% → -32%** |
 | b aoe3sus · destroyer.destroyerExp · staff · 100 | 4% → 3% |
 | b aoe3sus · destroyer.destroyerExp · wand · 100 | -4% → -3% |
 | b boss180 · arcanist.arcanistBoss · runestaff · 100 | 5% |
@@ -20206,27 +20263,27 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 
 | build · węzeł | rangi | zysk na punkt | × średnia ścieżki |
 | --- | --: | --: | --: |
-| berserker.fury · berserker_rendingCuts | 3 | 0% | 0,97 |
-| berserker.fury · berserker_frenzy | 1 | 1% | 3,80 |
-| berserker.fury · berserker_executioner | 3 | 0% | 1,43 |
-| berserker.fury · berserker_might | 3 | 1% | 3,03 |
+| berserker.fury · berserker_rendingCuts | 3 | 0% | 0,97 → 0,84 |
+| berserker.fury · berserker_frenzy | 1 | 1% | 3,80 → 3,84 |
+| berserker.fury · berserker_executioner | 3 | 0% | 1,43 → 1,45 |
+| berserker.fury · berserker_might | 3 | 1% | 3,03 → 3,07 |
 | berserker.fury · berserker_bloodfury | 3 | 0% | 0,00 |
-| berserker.fury · berserker_reaper | 1 | 0% | 1,54 |
+| berserker.fury · berserker_reaper | 1 | 0% | 1,54 → 1,55 |
 | berserker.fury · berserker_thunder | 3 | 0% | 0,00 |
 | berserker.fury · berserker_giantSlayer | 3 | 0% | 0,00 |
 | berserker.fury · berserker_openWounds | 3 | 0% | 0,25 |
 | berserker.fury · berserker_hardened | 3 | 0% | 0,00 |
 | berserker.fury · berserker_carnage2 | 2 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_conviction | 1 | 0% | 0,44 |
-| inquisitor.solo · inquisitor_ember | 3 | 1% | 1,81 |
+| inquisitor.solo · inquisitor_ember | 3 | 1% | 1,81 → 1,80 |
 | inquisitor.solo · inquisitor_finalVerdict | 3 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_grit | 3 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_holyWrath | 3 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_enduring | 1 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_faithArmor | 3 | 0% | 0,00 |
-| inquisitor.solo · inquisitor_wanderingBrand | 1 | 3% | 6,35 |
-| inquisitor.solo · inquisitor_inquisition | 3 | 1% | 3,12 |
-| inquisitor.solo · inquisitor_truth | 3 | 0% | 0,27 |
+| inquisitor.solo · inquisitor_wanderingBrand | 1 | 3% → 2% | 6,35 → 6,33 |
+| inquisitor.solo · inquisitor_inquisition | 3 | 1% | 3,12 → 3,10 |
+| inquisitor.solo · inquisitor_truth | 3 | 0% | 0,27 → 0,33 |
 | inquisitor.solo · inquisitor_retribution | 3 | 0% | 0,00 |
 | inquisitor.solo · inquisitor_thunder | 2 | 0% | 0,00 |
 | marksman.kingslayer · marksman_patience | 1 | 0% | 0,44 |
@@ -20241,18 +20298,18 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | marksman.kingslayer · marksman_grit | 3 | 0% | 0,00 |
 | marksman.kingslayer · marksman_coldBlood | 3 | 0% | 0,00 |
 | marksman.kingslayer · marksman_heartseeker2 | 2 | 0% | 0,22 |
-| trapper.poacher · trapper_bait | 1 | 0% | 0,48 |
-| trapper.poacher · trapper_huntingGround | 3 | 1% | 0,56 |
+| trapper.poacher · trapper_bait | 1 | 0% → 1% | 0,48 → 0,55 |
+| trapper.poacher · trapper_huntingGround | 3 | 1% | 0,56 → 0,53 |
 | trapper.poacher · trapper_bitingRain | 3 | 0% | 0,00 |
 | trapper.poacher · trapper_spoils | 3 | 0% | 0,00 |
-| trapper.poacher · trapper_blastTrap | 3 | 1% | 1,39 |
+| trapper.poacher · trapper_blastTrap | 3 | 1% | 1,39 → 1,36 |
 | trapper.poacher · trapper_stalker | 1 | 0% | 0,00 |
 | trapper.poacher · trapper_ambush | 3 | 0% | 0,00 |
-| trapper.poacher · trapper_masterTrapper | 1 | 8% | 7,65 |
-| trapper.poacher · trapper_denseSnares | 3 | 0% | 0,19 |
-| trapper.poacher · trapper_basilisk | 3 | 1% | 0,57 |
+| trapper.poacher · trapper_masterTrapper | 1 | 8% | 7,65 → 7,52 |
+| trapper.poacher · trapper_denseSnares | 3 | 0% | 0,19 → 0,18 |
+| trapper.poacher · trapper_basilisk | 3 | 1% | 0,57 → 0,55 |
 | trapper.poacher · trapper_woodsman | 3 | 0% | 0,00 |
-| trapper.poacher · trapper_snarefield2 | 2 | 1% | 1,15 |
+| trapper.poacher · trapper_snarefield2 | 2 | 1% | 1,15 → 1,31 |
 | destroyer.destroyerExp · destroyer_eye | 3 | 1% | 1,00 → 1,09 |
 | destroyer.destroyerExp · destroyer_might | 3 | 4% | 3,63 → 3,67 |
 | destroyer.destroyerExp · destroyer_mantle | 3 | 0% | 0,00 |
@@ -20295,10 +20352,10 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 | healer.solo · 45 | 1 | 18,8 | 100% | 1 | 66,1 | 97% |
 | healer.solo · 70 | 1 | 19,9 | 100% | 1 | 64,2 | 100% |
 | healer.solo · 100 | 1 | 20,1 | 100% | 1 | 64,2 | 100% |
-| fortune.plunder · 20 | 1 | 20,2 | 97% | 1 | 82,2 | 97% |
-| fortune.plunder · 45 | 1 | 14,6 | 100% | 1 | 52,6 | 100% |
-| fortune.plunder · 70 | 1 | 11,8 | 100% | 1 | 38,0 | 100% |
-| fortune.plunder · 100 | 1 | 11,4 | 100% | 1 | 33,9 | 100% |
+| fortune.plunder · 20 | 1 | 20,2 | 97% | 1 | 82,2 → 81,2 | 97% |
+| fortune.plunder · 45 | 1 | 14,6 → 14,2 | 100% | 1 | 52,6 → 52,2 | 100% |
+| fortune.plunder · 70 | 1 | 11,8 | 100% | 1 | 38,0 → 36,2 | 100% |
+| fortune.plunder · 100 | 1 | 11,4 | 100% | 1 | 33,9 → 32,2 | 100% |
 | scout.partyHunter · 20 | 1 | 16,9 | 71% | 0 | 44,1 | 0% |
 | scout.partyHunter · 45 | 1 | 16,1 | 78% | 0 | 55,4 | 0% |
 | scout.partyHunter · 70 | 1 | 13,7 | 80% | 1 | 44,2 | 25% |
@@ -20332,9 +20389,9 @@ Wartość cechy = M(z) / M(bez) − 1 (definicja S84 / S88): S84 `Balance.traitV
 
 | build · poziom | obszar 8 s | obszar 8 s: koła | 1 cel 60 s | 1 cel 60 s: koła |
 | --- | --: | --: | --: | --: |
-| trapper.poacher · 45 | 4639 | 4641 | 1950 | 1961 |
-| trapper.poacher · 70 | 14 054 | 14 054 | 5029 | 5089 |
-| trapper.poacher · 100 | 31 880 | 31 973 | 11 633 | 11 657 |
+| trapper.poacher · 45 | 4639 → 4697 | 4641 → 4700 | 1950 → 1965 | 1961 → 1976 |
+| trapper.poacher · 70 | 14 054 → 14 168 | 14 054 → 14 168 | 5029 → 5046 | 5089 → 5107 |
+| trapper.poacher · 100 | 31 880 → 32 205 | 31 973 → 32 298 | 11 633 → 11 692 | 11 657 → 11 715 |
 
 ### Wsparcie: B na źródła
 
@@ -20428,8 +20485,8 @@ Chorąży (`SkillModel.standardSupport`): średnie w czasie premii drużynowych 
 | Łowca · base | 2,09 | 2,12 | 1,97 |
 | Łowca · marksman.kingslayer | 2,17 | 2,12 | 1,97 |
 | Łowca · marksman.eliteHunter | 2,11 | 2,12 | 1,97 |
-| Łowca · trapper.poacher | 2,17 | 2,12 | 1,97 |
-| Łowca · trapper.poisoner | 2,18 | 2,12 | 1,97 |
+| Łowca · trapper.poacher | 2,17 → 2,20 | 2,12 | 1,97 |
+| Łowca · trapper.poisoner | 2,18 → 2,20 | 2,12 | 1,97 |
 | Łowca · scout.partyHunter | 2,12 | 2,12 | 1,97 |
 | Łowca · scout.tracker | 2,15 | 2,12 | 1,97 |
 | Mag · base | 2,51 | 2,37 | 2,22 |
@@ -20453,16 +20510,16 @@ Pozycje „Tylko raport” S90 (kto asertuje w etykiecie): moc √(1 cel 60 s ×
 | --- | --: | --: |
 | moc Strzelca (longbow) / Furia · 20 [raport: S92–S94] | **0,94** | – |
 | moc Strzelca (heavycrossbow) / Furia · 20 [raport: S92–S94] | **0,94** | – |
-| Traper (crossbow) / Furia, 1 cel 60 s · 20 [zwolniony z R7] | **0,92** | – |
+| Traper (crossbow) / Furia, 1 cel 60 s · 20 [zwolniony z R7] | **0,92 → 0,93** | – |
 | Traper (bow) / Furia, 1 cel 60 s · 20 [zwolniony z R7] | **0,98** | – |
 | Truciciel / baza, boss 60 s · 20 [raport] | 0,95 | – |
 | Truciciel / baza, boss 180 s · 20 [raport] | 0,95 | – |
 | EHP Zwiadowcy / bazy · 20 [raport] | 1,21 | 1,20 |
 | Przeciążenie / baza, boss 180 s · 20 [raport] | 1,16 | – |
 | Przeciążenie / Niszczyciel (boss) · 20 [raport] | 1,22 | – |
-| moc Strzelca (longbow) / Furia · 45 [raport: S92–S94] | 0,99 | – |
+| moc Strzelca (longbow) / Furia · 45 [raport: S92–S94] | 0,99 → 0,98 | – |
 | moc Strzelca (heavycrossbow) / Furia · 45 [raport: S92–S94] | 0,96 | – |
-| Traper (crossbow) / Furia, 1 cel 60 s · 45 [zwolniony z R7] | 1,05 | – |
+| Traper (crossbow) / Furia, 1 cel 60 s · 45 [zwolniony z R7] | 1,05 → 1,06 | – |
 | Traper (bow) / Furia, 1 cel 60 s · 45 [zwolniony z R7] | 1,08 | – |
 | Truciciel / baza, boss 60 s · 45 [raport] | 1,08 | – |
 | Truciciel / baza, boss 180 s · 45 [raport] | 1,06 | – |
@@ -20480,8 +20537,8 @@ Pozycje „Tylko raport” S90 (kto asertuje w etykiecie): moc √(1 cel 60 s ×
 | moc Strzelca (heavycrossbow) / Furia · 70 [raport: S92–S94] | **0,95** | – |
 | Traper (crossbow) / Furia, 1 cel 60 s · 70 [zwolniony z R7] | 1,06 | – |
 | Traper (bow) / Furia, 1 cel 60 s · 70 [zwolniony z R7] | **0,99** | – |
-| Truciciel / baza, boss 60 s · 70 [raport] | 1,17 | – |
-| Truciciel / baza, boss 180 s · 70 [raport] | 1,17 | – |
+| Truciciel / baza, boss 60 s · 70 [raport] | 1,17 → 1,16 | – |
+| Truciciel / baza, boss 180 s · 70 [raport] | 1,17 → 1,15 | – |
 | EHP Zwiadowcy / bazy · 70 [raport] | 1,36 | 1,20 |
 | Przeciążenie / baza, boss 180 s · 70 [raport] | 0,99 → 1,30 | – |
 | Przeciążenie / Niszczyciel (boss) · 70 [raport] | 1,07 → 1,18 | – |
@@ -20495,7 +20552,7 @@ Pozycje „Tylko raport” S90 (kto asertuje w etykiecie): moc √(1 cel 60 s ×
 | rozrzut żywiołów arcanist.arcanistBoss aoe3sus · 70 [właściciel] | **81% → 95%** | – |
 | moc Strzelca (longbow) / Furia · 100 [raport: S92–S94] | 1,07 | – |
 | moc Strzelca (heavycrossbow) / Furia · 100 [raport: S92–S94] | 1,00 | – |
-| Traper (crossbow) / Furia, 1 cel 60 s · 100 [zwolniony z R7] | **1,15** | – |
+| Traper (crossbow) / Furia, 1 cel 60 s · 100 [zwolniony z R7] | **1,15 → 1,16** | – |
 | Traper (bow) / Furia, 1 cel 60 s · 100 [zwolniony z R7] | **0,96** | – |
 | Truciciel / baza, boss 60 s · 100 [raport] | 1,07 | – |
 | Truciciel / baza, boss 180 s · 100 [raport] | 1,06 | – |
@@ -20528,14 +20585,14 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | guardian.ehp · guardian.defender · 45 (3 wrogów w 10 st.) (węzły i Furia Strażnika w EHP) | 1,68 | 1,57 | 7% |
 | guardian.ehp · guardian.defender · 70 (3 wrogów w 10 st.) (węzły i Furia Strażnika w EHP) | 1,71 | 1,57 | 9% |
 | guardian.ehp · guardian.defender · 100 (3 wrogów w 10 st.) (węzły i Furia Strażnika w EHP) | 1,73 | 1,80 | -4% |
-| guardian.group · guardian.loner · 20 (Furia Berserkera w grupie, rotacja z danych) | 0,58 | 0,83 | **-30%** |
+| guardian.group · guardian.loner · 20 (Furia Berserkera w grupie, rotacja z danych) | 0,58 → 0,57 | 0,83 | **-30% → -31%** |
 | guardian.group · guardian.loner · 45 (Furia Berserkera w grupie, rotacja z danych) | 0,57 | 0,78 | **-27%** |
 | guardian.group · guardian.loner · 70 (Furia Berserkera w grupie, rotacja z danych) | 0,60 | 0,83 | **-27%** |
 | guardian.group · guardian.loner · 100 (Furia Berserkera w grupie, rotacja z danych) | 0,61 | 0,61 | 0% |
-| guardian.group · standard.commander · 20 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 0,59 | 0,93 | **-37%** |
-| guardian.group · standard.commander · 45 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 1,02 | 0,82 | **24%** |
+| guardian.group · standard.commander · 20 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 0,59 → 0,58 | 0,93 | **-37% → -38%** |
+| guardian.group · standard.commander · 45 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 1,02 → 1,01 | 0,82 | **24%** |
 | guardian.group · standard.commander · 70 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 0,89 | 0,74 | **20%** |
-| guardian.group · standard.commander · 100 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 0,92 | 0,73 | **25%** |
+| guardian.group · standard.commander · 100 (10.6 stawia ten próg Strażnikowi i Chorążemu) (Furia Berserkera w grupie, rotacja z danych) | 0,92 → 0,91 | 0,73 | **25%** |
 | standard.support · standard.commander · 45 (sztandar raz (opener), Rozkaz bez energii) | 4,70 | 4,90 | -4% |
 | standard.support · standard.commander · 70 (sztandar raz (opener), Rozkaz bez energii) | 4,71 | 5,00 | -6% |
 | standard.support · standard.commander · 100 (sztandar raz (opener), Rozkaz bez energii) | 5,07 | 5,08 | 0% |
@@ -20543,66 +20600,66 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | standard.support · standard.commander@saber1h+shield · 70 (sztandar raz (opener), Rozkaz bez energii) | 4,73 | 5,00 | -5% |
 | standard.support · standard.commander@saber1h+shield · 100 (sztandar raz (opener), Rozkaz bez energii) | 5,09 | 5,08 | 0% |
 | standard.S · standard.commander · 100 (Furia Berserkera) | 0,69 | 0,74 | -7% |
-| warrior.solo · guardian.loner · 20 (grupa Furii po S86) | 1,42 | 1,12 | **27%** |
+| warrior.solo · guardian.loner · 20 (grupa Furii po S86) | 1,42 → 1,43 | 1,12 | **27% → 28%** |
 | warrior.solo · guardian.loner · 45 (grupa Furii po S86) | 1,44 | 1,16 | **24%** |
-| warrior.solo · guardian.loner · 70 (grupa Furii po S86) | 1,37 | 1,12 | **23%** |
+| warrior.solo · guardian.loner · 70 (grupa Furii po S86) | 1,37 → 1,38 | 1,12 | **23%** |
 | warrior.solo · guardian.loner · 100 (grupa Furii po S86) | 1,37 | 1,37 | 0% |
-| warrior.solo · standard.commander · 20 (grupa Furii po S86) | 1,40 | 1,04 | **35%** |
+| warrior.solo · standard.commander · 20 (grupa Furii po S86) | 1,40 → 1,41 | 1,04 | **35% → 36%** |
 | warrior.solo · standard.commander · 45 (grupa Furii po S86) | 0,99 | 1,12 | **-11%** |
 | warrior.solo · standard.commander · 70 (grupa Furii po S86) | 1,07 | 1,20 | **-11%** |
 | warrior.solo · standard.commander · 100 (grupa Furii po S86) | 1,05 | 1,21 | **-13%** |
 | inquisitor.ratio · inquisitor.solo · 20 (normalizacja broni, Piętno jako podpalenie) | 0,59 | 0,78 | **-24%** |
-| inquisitor.ratio · inquisitor.solo · 45 (normalizacja broni, Piętno jako podpalenie) | 0,85 | 0,83 | 3% |
-| inquisitor.ratio · inquisitor.solo · 70 (normalizacja broni, Piętno jako podpalenie) | 0,89 | 0,88 | 1% |
-| inquisitor.ratio · inquisitor.solo · 100 (normalizacja broni, Piętno jako podpalenie) | 0,91 | 0,90 | 1% |
-| healer.dps · healer.dungeon · 20 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,55 | 0,54 | 3% |
-| healer.dps · healer.dungeon · 45 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,60 | 0,46 | **30%** |
+| inquisitor.ratio · inquisitor.solo · 45 (normalizacja broni, Piętno jako podpalenie) | 0,85 → 0,86 | 0,83 | 3% |
+| inquisitor.ratio · inquisitor.solo · 70 (normalizacja broni, Piętno jako podpalenie) | 0,89 → 0,90 | 0,88 | 1% → 2% |
+| inquisitor.ratio · inquisitor.solo · 100 (normalizacja broni, Piętno jako podpalenie) | 0,91 → 0,92 | 0,90 | 1% → 3% |
+| healer.dps · healer.dungeon · 20 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,55 | 0,54 | 3% → 2% |
+| healer.dps · healer.dungeon · 45 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,60 | 0,46 | **30% → 29%** |
 | healer.dps · healer.dungeon · 70 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,50 | 0,45 | **12%** |
-| healer.dps · healer.dungeon · 100 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,46 | 0,48 | -4% |
+| healer.dps · healer.dungeon · 100 (berło + tarcza) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,46 | 0,48 | -4% → -5% |
 | healer.dps · healer.solo · 20 (kostur) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,63 | 0,66 | -5% |
 | healer.dps · healer.solo · 45 (kostur) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,69 | 0,58 | **19%** |
 | healer.dps · healer.solo · 70 (kostur) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,59 | 0,58 | 1% |
 | healer.dps · healer.solo · 100 (kostur) (rotacja z danych (Sanktuarium tylko w drużynie)) | 0,53 | 0,61 | **-13%** |
 | fortune.dps · fortune.plunder · 20 (kości w rotacji, normalizacja) | 0,67 | 0,55 | **22%** |
-| fortune.dps · fortune.plunder · 45 (kości w rotacji, normalizacja) | 0,83 | 0,49 | **69%** |
-| fortune.dps · fortune.plunder · 70 (kości w rotacji, normalizacja) | 0,93 | 0,50 | **86%** |
-| fortune.dps · fortune.plunder · 100 (kości w rotacji, normalizacja) | 0,98 | 0,55 | **78%** |
+| fortune.dps · fortune.plunder · 45 (kości w rotacji, normalizacja) | 0,83 | 0,49 | **69% → 70%** |
+| fortune.dps · fortune.plunder · 70 (kości w rotacji, normalizacja) | 0,93 → 0,95 | 0,50 | **86% → 90%** |
+| fortune.dps · fortune.plunder · 100 (kości w rotacji, normalizacja) | 0,98 → 1,00 | 0,55 | **78% → 81%** |
 | fortune.healLess · fortune.plunder · 45 (węzły leczenia tej kolejności) | 0,17 | 0,21 | **-20%** |
 | fortune.healLess · fortune.plunder · 70 (węzły leczenia tej kolejności) | 0,31 | 0,21 | **49%** |
 | fortune.healLess · fortune.plunder · 100 (węzły leczenia tej kolejności) | 0,32 | 0,21 | **55%** |
 | cleric.solo · healer.solo · 20 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,47 | 0,92 | **-49%** |
 | cleric.solo · healer.solo · 45 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,96 → 0,90 | 1,06 | **-10% → -15%** |
 | cleric.solo · healer.solo · 70 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 1,45 → 1,19 | 1,16 | 25% → 3% |
-| cleric.solo · healer.solo · 100 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 1,68 → 1,18 | 1,07 | **57% → 10%** |
+| cleric.solo · healer.solo · 100 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 1,68 → 1,23 | 1,07 | **57% → 15%** |
 | cleric.solo · fortune.plunder · 20 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,88 | 1,11 | **-21%** |
 | cleric.solo · fortune.plunder · 45 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,59 → 0,72 | 1,14 | **-48% → -37%** |
 | cleric.solo · fortune.plunder · 70 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,74 → 0,71 | 1,35 | **-45% → -47%** |
-| cleric.solo · fortune.plunder · 100 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,81 → 0,62 | 1,11 | **-27% → -44%** |
+| cleric.solo · fortune.plunder · 100 (9.0 mówi 1,35) (walka, w której potwory oddają, i Leczenie między walkami) | 0,81 → 0,65 | 1,11 | **-27% → -41%** |
 | marksman.base · marksman.kingslayer@heavycrossbow+quiver · 20 (baza z przełomami Strzelca, cechy broni) | 1,04 | 1,16 | **-11%** |
-| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 45 (baza z przełomami Strzelca, cechy broni) | 1,16 | 1,29 | -10% |
-| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 70 (baza z przełomami Strzelca, cechy broni) | 1,25 | 1,37 | -9% |
+| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 45 (baza z przełomami Strzelca, cechy broni) | 1,16 → 1,15 | 1,29 | **-10% → -11%** |
+| marksman.base · marksman.kingslayer@heavycrossbow+quiver · 70 (baza z przełomami Strzelca, cechy broni) | 1,25 → 1,24 | 1,37 | -9% → -10% |
 | marksman.base · marksman.kingslayer@heavycrossbow+quiver · 100 (baza z przełomami Strzelca, cechy broni) | 1,17 | 1,36 | **-14%** |
 | marksman.base · marksman.kingslayer · 20 (baza z przełomami Strzelca, cechy broni) | 1,00 | 1,15 | **-13%** |
 | marksman.base · marksman.kingslayer · 45 (baza z przełomami Strzelca, cechy broni) | 1,22 | 1,29 | -5% |
 | marksman.base · marksman.kingslayer · 70 (baza z przełomami Strzelca, cechy broni) | 1,33 | 1,36 | -2% |
 | marksman.base · marksman.kingslayer · 100 (baza z przełomami Strzelca, cechy broni) | 1,24 | 1,35 | -8% |
 | marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 20 (Furia krok po kroku) | 1,01 | 1,16 | **-13%** |
-| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 45 (Furia krok po kroku) | 1,18 | 1,29 | -8% |
-| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 70 (Furia krok po kroku) | 1,27 | 1,38 | -8% |
+| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 45 (Furia krok po kroku) | 1,18 | 1,29 | -8% → -9% |
+| marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 70 (Furia krok po kroku) | 1,27 → 1,26 | 1,38 | -8% |
 | marksman.r7 · marksman.kingslayer@heavycrossbow+quiver · 100 (Furia krok po kroku) | 1,34 | 1,35 | -1% |
-| marksman.r7 · marksman.kingslayer · 20 (Furia krok po kroku) | 1,01 | 1,15 | **-13%** |
-| marksman.r7 · marksman.kingslayer · 45 (Furia krok po kroku) | 1,24 | 1,29 | -4% |
+| marksman.r7 · marksman.kingslayer · 20 (Furia krok po kroku) | 1,01 → 1,00 | 1,15 | **-13%** |
+| marksman.r7 · marksman.kingslayer · 45 (Furia krok po kroku) | 1,24 → 1,23 | 1,29 | -4% |
 | marksman.r7 · marksman.kingslayer · 70 (Furia krok po kroku) | 1,26 | 1,37 | -8% |
 | marksman.r7 · marksman.kingslayer · 100 (Furia krok po kroku) | 1,32 | 1,34 | -1% |
-| trapper.aoe · trapper.poacher · 45 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,25 | 1,18 | 6% |
-| trapper.aoe · trapper.poacher · 70 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,41 | 1,11 | **27%** |
-| trapper.aoe · trapper.poacher · 100 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,16 | 1,29 | -10% |
+| trapper.aoe · trapper.poacher · 45 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,25 → 1,26 | 1,18 | 6% → 7% |
+| trapper.aoe · trapper.poacher · 70 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,41 → 1,42 | 1,11 | **27% → 28%** |
+| trapper.aoe · trapper.poacher · 100 (pułapki z danymi S76 (obrażenia, pierścień)) | 1,16 → 1,18 | 1,29 | -10% → -9% |
 | trapper.aoe · trapper.poacher@bow+quiver · 45 (pułapki z danymi S76 (obrażenia, pierścień)) | 0,92 | 1,24 | **-26%** |
 | trapper.aoe · trapper.poacher@bow+quiver · 70 (pułapki z danymi S76 (obrażenia, pierścień)) | 0,83 | 1,17 | **-29%** |
 | trapper.aoe · trapper.poacher@bow+quiver · 100 (pułapki z danymi S76 (obrażenia, pierścień)) | 0,61 | 1,35 | **-55%** |
-| trapper.single · trapper.poacher · 20 (bez R7) (pułapki z obrażeniami na jednym celu) | 0,95 | 0,98 | -3% |
-| trapper.single · trapper.poacher · 45 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,10 | 1,01 | 9% |
-| trapper.single · trapper.poacher · 70 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,20 | 1,05 | **14%** |
+| trapper.single · trapper.poacher · 20 (bez R7) (pułapki z obrażeniami na jednym celu) | 0,95 → 0,96 | 0,98 | -3% |
+| trapper.single · trapper.poacher · 45 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,10 → 1,09 | 1,01 | 9% → 8% |
+| trapper.single · trapper.poacher · 70 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,20 → 1,18 | 1,05 | **14% → 13%** |
 | trapper.single · trapper.poacher · 100 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,06 | 1,05 | 1% |
 | trapper.single · trapper.poacher@bow+quiver · 20 (bez R7) (pułapki z obrażeniami na jednym celu) | 0,97 | 1,02 | -5% |
 | trapper.single · trapper.poacher@bow+quiver · 45 (bez R7) (pułapki z obrażeniami na jednym celu) | 1,02 | 1,06 | -3% |
@@ -20618,13 +20675,13 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | scout.S · scout.partyHunter · 70 (Królobójca z cechami) | 0,66 | 0,83 | **-21%** |
 | scout.S · scout.partyHunter · 100 (Królobójca z cechami) | 0,76 | 0,86 | **-12%** |
 | scout.solo · scout.partyHunter · 20 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,03 | 1,03 | 0% |
-| scout.solo · scout.partyHunter · 45 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,37 | 1,23 | **11%** |
-| scout.solo · scout.partyHunter · 70 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,62 | 1,24 | **31%** |
-| scout.solo · scout.partyHunter · 100 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,68 | 1,33 | **26%** |
+| scout.solo · scout.partyHunter · 45 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,37 → 1,38 | 1,23 | **11% → 12%** |
+| scout.solo · scout.partyHunter · 70 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,62 → 1,63 | 1,24 | **31% → 32%** |
+| scout.solo · scout.partyHunter · 100 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,68 → 1,69 | 1,33 | **26% → 27%** |
 | scout.solo · scout.partyHunter@shortbow+quiver · 20 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,02 | 1,01 | 1% |
-| scout.solo · scout.partyHunter@shortbow+quiver · 45 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,36 | 1,21 | **12%** |
-| scout.solo · scout.partyHunter@shortbow+quiver · 70 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,62 | 1,23 | **32%** |
-| scout.solo · scout.partyHunter@shortbow+quiver · 100 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,71 | 1,32 | **29%** |
+| scout.solo · scout.partyHunter@shortbow+quiver · 45 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,36 → 1,37 | 1,21 | **12% → 13%** |
+| scout.solo · scout.partyHunter@shortbow+quiver · 70 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,62 → 1,63 | 1,23 | **32% → 33%** |
+| scout.solo · scout.partyHunter@shortbow+quiver · 100 ((a) grupa 8 s) (Traper z pułapkami w grupie) | 1,71 → 1,72 | 1,32 | **29% → 30%** |
 | destroyer.aoe · destroyer.destroyerExp · 45 (próg obszaru i Kaskada w modelu) | 0,82 → 0,83 | 1,21 | **-32%** |
 | destroyer.aoe · destroyer.destroyerExp · 70 (próg obszaru i Kaskada w modelu) | 0,93 → 1,06 | 1,38 | **-33% → -23%** |
 | destroyer.aoe · destroyer.destroyerExp · 100 (próg obszaru i Kaskada w modelu) | 0,82 → 0,77 | 1,46 | **-44% → -47%** |
@@ -20653,7 +20710,7 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | mage.tsk4 · arcanist.arcanistOverload · 70 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,09 | 2,75 | **-24%** |
 | mage.tsk4 · arcanist.arcanistOverload · 100 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,06 | 2,79 | **-26%** |
 
-Tabele S86 liczą się 44,0 s.
+Tabele S86 liczą się 43,6 s.
 
 ## Poprawki globalne (S87)
 
@@ -21018,10 +21075,10 @@ Zwykły +0 na 20 / 45 / 70 / 100 (20. tylko raport: S91 nie zmienia przedmiotów
 | bonebreaker | guardian.defender@mace1h + shield | tank | 5,4% | 5,4% | 5,4% | 5,4% | 10,7% / 10,7% / 10,7% | – | – | S88 |
 | bonebreaker | inquisitor.solo@mace1h + shield | tank | 5,4% | 5,4% | 5,4% | 5,4% | 10,7% / 10,7% / 10,7% | – | – | S88 |
 | bonebreaker | fortune.plunder@mace1h + relic | tank | 5,4% | 5,4% | 5,4% | 5,4% | 10,6% / 10,6% / 10,6% | – | – | S88 |
-| beheading | berserker.fury@sword2h | single, group | 5,2% | 5,1% | 4,9% | 4,9% | 9,3% / 9,0% / 9,0% | 5,1% / 4,9% / 4,9% | – | S88 |
-| rendingGash | berserker.fury@axe2h | single, elite | 5,2% | **6,2%** | 5,2% | **6,2%** | 11,4% / 16,7% / 17,1% | 4,9% / 5,7% / 5,9% | – | S88; raport → S89 (45, 100) |
+| beheading | berserker.fury@sword2h | single, group | 5,2% | 5,1% | 4,9% | 4,9% | 9,3% / 9,0% / 9,0% | 5,1% / 4,8% / 4,9% | – | S88 |
+| rendingGash | berserker.fury@axe2h | single, elite | 5,2% | **6,2%** | 5,1% | **6,2%** | 11,3% / 16,7% / 17,0% | 4,8% / 5,7% / 5,9% | – | S88; raport → S89 (45, 100) |
 | sundering | berserker.fury@hammer2h | single, armored | 5,5% | **6,1%** | **6,1%** | **6,2%** | 8,0% / 7,9% / 8,1% | – | – | S88 |
-| runThrough | berserker.fury@spear2h | group | 7,5% | **6,1%** | 5,9% | 5,0% | 10,8% / 10,6% / 9,2% | – | boss 0,0% (70) | S88; raport → S89 (45) |
+| runThrough | berserker.fury@spear2h | group | 7,4% | **6,1%** | 5,9% | 5,0% | 10,8% / 10,5% / 9,2% | – | boss 0,0% (70) | S88; raport → S89 (45) |
 | parry | guardian.defender@sword1h + shield | tank | 5,4% | 5,4% | 5,4% | 5,4% | 6,0% / 6,0% / 6,0% | – | – | S88 |
 | parry | standard.commander@sword1h + shield | tank | 5,4% | 5,4% | 5,4% | 5,4% | 6,0% / 6,0% / 6,0% | – | – | S88 |
 | parry | healer.dungeon@scepter + shield | tank | 5,5% | 5,5% | 5,6% | 5,6% | 6,3% / 6,3% / 6,3% | – | – | S88 |
@@ -21030,10 +21087,10 @@ Zwykły +0 na 20 / 45 / 70 / 100 (20. tylko raport: S91 nie zmienia przedmiotów
 | toxicBarbs | trapper.poacher@bow + quiver | single, elite | 5,1% | 6,0% | 5,3% | 4,8% | 8,5% / 9,9% / 9,4% | 7,7% / 6,9% / 6,9% | – | S88 |
 | toxicBarbs | scout.partyHunter@bow + quiver | single, elite | 5,4% | 5,0% | 4,2% | 4,5% | 13,4% / 13,0% / 10,0% | – | – | S88; raport → S90 (45) |
 | criticalForce | marksman.kingslayer@longbow + quiver | single, group | 2,6% | 4,6% | 5,2% | 5,6% | 9,1% / 9,8% / 10,6% | – | – | S88 |
-| easyPrey | trapper.poacher@crossbow + quiver | controlled | 1,1% | **2,9%** | **2,7%** | **3,1%** | 4,4% / 4,9% / 5,3% | – | – | S88 |
-| bodkinBolt | marksman.kingslayer@heavycrossbow + quiver | single, armored | 4,2% | 4,5% | 4,5% | 4,7% | 9,1% / 9,2% / 9,5% | – | – | S88 |
+| easyPrey | trapper.poacher@crossbow + quiver | controlled | 1,1% | **2,9%** | **2,7%** | **3,1%** | 4,4% / 4,9% / 5,2% | – | – | S88 |
+| bodkinBolt | marksman.kingslayer@heavycrossbow + quiver | single, armored | 4,1% | 4,5% | 4,6% | 4,7% | 9,1% / 9,3% / 9,5% | – | – | S88 |
 | fullDraw | marksman.kingslayer@longbow + quiver | single, group | 7,7% | **7,1%** | **6,7%** | **6,3%** | 13,4% / 12,7% / 11,9% | – | – | raport → S90 |
-| fullDraw | marksman.kingslayer@heavycrossbow + quiver | single, group | 5,3% | 5,0% | 5,0% | 4,7% | 10,3% / 10,2% / 9,5% | – | – | raport → S90 |
+| fullDraw | marksman.kingslayer@heavycrossbow + quiver | single, group | 5,3% | 5,0% | 5,0% | 4,7% | 10,3% / 10,2% / 9,6% | – | – | raport → S90 |
 | fullDraw | trapper.poacher@bow + quiver | single, group | 7,4% | 5,0% | 4,9% | 4,8% | 9,3% / 9,2% / 10,2% | – | – | S88 |
 | fullDraw | scout.partyHunter@shortbow + quiver | single, group | 9,3% | **7,5%** | **7,1%** | 5,7% | 14,0% / 13,2% / 10,6% | – | – | S88; raport → S90 (45) |
 | elementalSpark fire | destroyer.destroyerExp@wand + orb | mana, group | 11,0% | **6,8%** | **6,4%** | **6,6%** | 7,9% / 6,6% / 6,6% | – | – | raport → S90 |
@@ -21050,7 +21107,7 @@ Zwykły +0 na 20 / 45 / 70 / 100 (20. tylko raport: S91 nie zmienia przedmiotów
 | powerLens | destroyer.destroyerExp@wand + orb | single, group | 3,0% | 4,1% | 4,4% | 4,5% | 7,5% / 8,1% / 8,3% | – | – | S88 |
 | anointment | healer.dungeon@scepter + shield | dungeon | 5,0% | 5,0% | 5,2% | 5,1% | 9,2% / 9,4% / 9,4% | – | – | S88 |
 | anointment | fortune.plunder@scepter + relic | dungeon | 5,0% | 4,8% | 4,6% | 4,5% | 8,8% / 8,3% / 8,2% | – | – | S88 |
-| savingBlow | healer.dungeon@holystaff | dungeon | 3,9% | 5,1% | 5,4% | 4,3% | 12,0% / 13,8% / 12,4% | – | solo -0,0% (70) | S88 |
+| savingBlow | healer.dungeon@holystaff | dungeon | 3,8% | 5,1% | 5,4% | 4,3% | 11,9% / 13,8% / 12,4% | – | solo -0,0% (70) | S88 |
 | concussion | inquisitor.solo@flail1h + shield | group | 4,4% | 4,5% | 4,5% | 4,6% | 6,2% / 6,2% / 6,3% | – | boss 0,0% (70) | S88 |
 | concussion | fortune.plunder@flail1h + relic | group | 4,4% | 4,4% | 4,5% | 4,5% | 6,0% / 6,1% / 6,1% | – | boss 0,0% (70) | S88 |
 
@@ -21086,11 +21143,11 @@ Zestawy broni jednej ścieżki w `Balance.MIX` (grupa 0,5, Elita 0,3, boss 0,2) 
 | standard · 70 | sword1h + shield 1,00, saber1h + shield 1,01 | 1,2% | S88 |
 | standard · 100 | sword1h + shield 1,00, saber1h + shield 1,01 | 1,0% | S88 |
 | marksman · 45 | longbow + quiver 1,00, heavycrossbow + quiver 0,99 | 0,7% | S88 |
-| marksman · 70 | longbow + quiver 1,00, heavycrossbow + quiver 1,04 | 3,9% | S88 |
-| marksman · 100 | longbow + quiver 1,00, heavycrossbow + quiver 1,03 | 2,8% | S88 |
-| trapper · 45 | crossbow + quiver 1,00, bow + quiver 0,97 | 3,1% | S88 |
-| trapper · 70 | crossbow + quiver 1,00, bow + quiver 0,82 | **21,5%** | S88 |
-| trapper · 100 | crossbow + quiver 1,00, bow + quiver 0,75 | **33,6%** | S88 |
+| marksman · 70 | longbow + quiver 1,00, heavycrossbow + quiver 1,03 | 3,5% | S88 |
+| marksman · 100 | longbow + quiver 1,00, heavycrossbow + quiver 1,02 | 2,5% | S88 |
+| trapper · 45 | crossbow + quiver 1,00, bow + quiver 0,96 | 4,1% | S88 |
+| trapper · 70 | crossbow + quiver 1,00, bow + quiver 0,82 | **22,0%** | S88 |
+| trapper · 100 | crossbow + quiver 1,00, bow + quiver 0,74 | **34,3%** | S88 |
 | scout · 45 | shortbow + quiver 1,00, bow + quiver 1,01 | 0,8% | S88 |
 | scout · 70 | shortbow + quiver 1,00, bow + quiver 1,01 | 1,0% | S88 |
 | scout · 100 | shortbow + quiver 1,00, bow + quiver 1,01 | 0,8% | S88 |
@@ -21103,12 +21160,12 @@ Zestawy broni jednej ścieżki w `Balance.MIX` (grupa 0,5, Elita 0,3, boss 0,2) 
 | inquisitor · 45 | mace1h + shield 1,00, flail1h + shield 1,03 | 3,5% | S88 |
 | inquisitor · 70 | mace1h + shield 1,00, flail1h + shield 1,04 | 3,5% | S88 |
 | inquisitor · 100 | mace1h + shield 1,00, flail1h + shield 1,03 | 3,5% | S88 |
-| fortune · 45 | mace1h + relic 1,00, flail1h + relic 1,03, scepter + relic 0,24 | **329,8%** | raport → S89 |
-| fortune · 70 | mace1h + relic 1,00, flail1h + relic 1,04, scepter + relic 0,18 | **462,7%** | raport → S89 |
-| fortune · 100 | mace1h + relic 1,00, flail1h + relic 1,04, scepter + relic 0,17 | **502,0%** | raport → S89 |
-| healer · 45 | scepter + shield 1,00, holystaff 1,08 | **8,3%** | raport → S89 |
+| fortune · 45 | mace1h + relic 1,00, flail1h + relic 1,03, scepter + relic 0,24 | **331,8%** | raport → S89 |
+| fortune · 70 | mace1h + relic 1,00, flail1h + relic 1,04, scepter + relic 0,18 | **470,6%** | raport → S89 |
+| fortune · 100 | mace1h + relic 1,00, flail1h + relic 1,04, scepter + relic 0,17 | **510,7%** | raport → S89 |
+| healer · 45 | scepter + shield 1,00, holystaff 1,08 | **8,2%** | raport → S89 |
 | healer · 70 | scepter + shield 1,00, holystaff 1,07 | **6,9%** | raport → S89 |
-| healer · 100 | scepter + shield 1,00, holystaff 1,07 | **6,7%** | raport → S89 |
+| healer · 100 | scepter + shield 1,00, holystaff 1,07 | **6,6%** | raport → S89 |
 
 - guardian: poza zasięgiem dźwigni S89: 0.106-0.110 (mace + shield): the mace base and Bonebreaker outside `tank`; the Guardian's nodes act on every weapon alike (owner: bases / traits) → S89.
 - destroyer: poza zasięgiem dźwigni S90: staff / wand + orb spread 0.053 / 0.050 / 0.061 at 45 / 70 / 100 (the Spark and the Lens on the wand and Might on the staff weigh more as the S90 skills above rank 20 fall; owner: bases / traits, S88) → S90.
@@ -21381,12 +21438,12 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | T1 · beheading · berserker.fury@sword2h · L45 | 5,1% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
 | T1.nodes · beheading · berserker.fury@sword2h · L45 (z węzłami) | 5,1% | ≤ 8,0% | w paśmie | S88 (asertowane) |
 | T1 · beheading · berserker.fury@sword2h · L70 | 4,9% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
-| T1.nodes · beheading · berserker.fury@sword2h · L70 (z węzłami) | 4,9% | ≤ 8,0% | w paśmie | S88 (asertowane) |
+| T1.nodes · beheading · berserker.fury@sword2h · L70 (z węzłami) | 4,8% | ≤ 8,0% | w paśmie | S88 (asertowane) |
 | T1 · beheading · berserker.fury@sword2h · L100 | 4,9% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
 | T1.nodes · beheading · berserker.fury@sword2h · L100 (z węzłami) | 4,9% | ≤ 8,0% | w paśmie | S88 (asertowane) |
 | T1 · rendingGash · berserker.fury@axe2h · L45 | 6,2% | 4,0%–6,0% | **poza** | raport → S89 |
-| T1.nodes · rendingGash · berserker.fury@axe2h · L45 (z węzłami) | 4,9% | ≤ 8,0% | w paśmie | S88 (asertowane) |
-| T1 · rendingGash · berserker.fury@axe2h · L70 | 5,2% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
+| T1.nodes · rendingGash · berserker.fury@axe2h · L45 (z węzłami) | 4,8% | ≤ 8,0% | w paśmie | S88 (asertowane) |
+| T1 · rendingGash · berserker.fury@axe2h · L70 | 5,1% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
 | T1.nodes · rendingGash · berserker.fury@axe2h · L70 (z węzłami) | 5,7% | ≤ 8,0% | w paśmie | S88 (asertowane) |
 | T1 · rendingGash · berserker.fury@axe2h · L100 | 6,2% | 4,0%–6,0% | **poza** | raport → S89 |
 | T1.nodes · rendingGash · berserker.fury@axe2h · L100 (z węzłami) | 5,9% | ≤ 8,0% | w paśmie | S88 (asertowane) |
@@ -21427,7 +21484,7 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | T1 · easyPrey · trapper.poacher@crossbow · L70 | 2,7% | 4,0%–6,0% | **poza** | S88 (asertowane) |
 | T1 · easyPrey · trapper.poacher@crossbow · L100 | 3,1% | 4,0%–6,0% | **poza** | S88 (asertowane) |
 | T1 · bodkinBolt · marksman.kingslayer@heavycrossbow · L45 | 4,5% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
-| T1 · bodkinBolt · marksman.kingslayer@heavycrossbow · L70 | 4,5% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
+| T1 · bodkinBolt · marksman.kingslayer@heavycrossbow · L70 | 4,6% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
 | T1 · bodkinBolt · marksman.kingslayer@heavycrossbow · L100 | 4,7% | 4,0%–6,0% | w paśmie | S88 (asertowane) |
 | T1 · fullDraw · marksman.kingslayer@longbow · L45 | 7,1% | 4,0%–6,0% | **poza** | raport → S90 |
 | T1 · fullDraw · marksman.kingslayer@longbow · L70 | 6,7% | 4,0%–6,0% | **poza** | raport → S90 |
@@ -21502,11 +21559,11 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | T2 · standard · L70 | 1,2% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · standard · L100 | 1,0% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · marksman · L45 | 0,7% | ≤ 5,0% | w paśmie | S88 (asertowane) |
-| T2 · marksman · L70 | 3,9% | ≤ 5,0% | w paśmie | S88 (asertowane) |
-| T2 · marksman · L100 | 2,8% | ≤ 5,0% | w paśmie | S88 (asertowane) |
-| T2 · trapper · L45 | 3,1% | ≤ 5,0% | w paśmie | S88 (asertowane) |
-| T2 · trapper · L70 | 21,5% | ≤ 5,0% | **poza** | S88 (asertowane) |
-| T2 · trapper · L100 | 33,6% | ≤ 5,0% | **poza** | S88 (asertowane) |
+| T2 · marksman · L70 | 3,5% | ≤ 5,0% | w paśmie | S88 (asertowane) |
+| T2 · marksman · L100 | 2,5% | ≤ 5,0% | w paśmie | S88 (asertowane) |
+| T2 · trapper · L45 | 4,1% | ≤ 5,0% | w paśmie | S88 (asertowane) |
+| T2 · trapper · L70 | 22,0% | ≤ 5,0% | **poza** | S88 (asertowane) |
+| T2 · trapper · L100 | 34,3% | ≤ 5,0% | **poza** | S88 (asertowane) |
 | T2 · scout · L45 | 0,8% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · scout · L70 | 1,0% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · scout · L100 | 0,8% | ≤ 5,0% | w paśmie | S88 (asertowane) |
@@ -21519,12 +21576,12 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | T2 · inquisitor · L45 | 3,5% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · inquisitor · L70 | 3,5% | ≤ 5,0% | w paśmie | S88 (asertowane) |
 | T2 · inquisitor · L100 | 3,5% | ≤ 5,0% | w paśmie | S88 (asertowane) |
-| T2 · fortune · L45 | 329,8% | ≤ 5,0% | **poza** | raport → S89 |
-| T2 · fortune · L70 | 462,7% | ≤ 5,0% | **poza** | raport → S89 |
-| T2 · fortune · L100 | 502,0% | ≤ 5,0% | **poza** | raport → S89 |
-| T2 · healer · L45 | 8,3% | ≤ 5,0% | **poza** | raport → S89 |
+| T2 · fortune · L45 | 331,8% | ≤ 5,0% | **poza** | raport → S89 |
+| T2 · fortune · L70 | 470,6% | ≤ 5,0% | **poza** | raport → S89 |
+| T2 · fortune · L100 | 510,7% | ≤ 5,0% | **poza** | raport → S89 |
+| T2 · healer · L45 | 8,2% | ≤ 5,0% | **poza** | raport → S89 |
 | T2 · healer · L70 | 6,9% | ≤ 5,0% | **poza** | raport → S89 |
-| T2 · healer · L100 | 6,7% | ≤ 5,0% | **poza** | raport → S89 |
+| T2 · healer · L100 | 6,6% | ≤ 5,0% | **poza** | raport → S89 |
 | B1 · pancerz zwykły · L45 | 0,18 | 0,15–0,21 | w paśmie | S88 (asertowane) |
 | B1 · pancerz ×1.8 · L45 | 0,29 | 0,25–0,33 | w paśmie | S88 (asertowane) |
 | B1 · odporność zwykła · L45 | 0,15 | 0,12–0,17 | w paśmie | S88 (asertowane) |
@@ -21953,10 +22010,10 @@ HP bossa bez skalowania z drużyną (`Bosses.HP_BASE` × `hpMul`), stała liczba
 | Grimrok: solo na równym sprzęcie przegrywa (1 = tak) | 1,00 | ≥ 1,00 | w paśmie | S134 (asertowane) |
 | Grimrok: solo Mityczny +9 L20, wspólny cios / HP | 1,20 | ≤ 1,00 | **poza** | właściciel: 2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll) |
 | Grimrok: solo Mityczny +9 L20, przyjmowane / podtrzymanie | 0,09 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Grimrok: solo Mityczny +9 L20: s | 298,72 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Grimrok: solo Mityczny +9 L20: s | 298,29 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 | Grimrok: solo Mityczny +9 L30, wspólny cios / HP | 0,71 | ≤ 1,00 | w paśmie | S134 (asertowane) |
 | Grimrok: solo Mityczny +9 L30, przyjmowane / podtrzymanie | 0,14 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Grimrok: solo Mityczny +9 L30: s | 76,28 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Grimrok: solo Mityczny +9 L30: s | 76,12 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 | Morvane, 3 graczy L44: min | 5,62 | 5,00–6,40 | w paśmie | S134 (asertowane) |
 | Morvane, 5 graczy L44: min | 3,83 | 3,00–4,50 | w paśmie | S134 (asertowane) |
 | Morvane: czas 3 graczy / 2 graczy | 0,57 | ≤ 1,00 | w paśmie | S134 (asertowane) |
@@ -21971,15 +22028,15 @@ HP bossa bez skalowania z drużyną (`Bosses.HP_BASE` × `hpMul`), stała liczba
 | Morvane: największy cios do uniknięcia / HP Wojownika L45 | 0,69 | ≤ 0,70 | w paśmie | S134 (asertowane) |
 | Morvane: największy cios nie do uniknięcia / HP Maga L45 | 0,49 | ≤ 0,50 | w paśmie | S134 (asertowane) |
 | Morvane: przerwanie zaklęcia, 3 graczy: s | 3,81 | ≤ 4,50 | w paśmie | S134 (asertowane) |
-| Morvane: przerwanie zaklęcia w pojedynkę: s | 8,13 | ≥ 4,50 | w paśmie | S134 (asertowane) |
+| Morvane: przerwanie zaklęcia w pojedynkę: s | 8,12 | ≥ 4,50 | w paśmie | S134 (asertowane) |
 | Morvane, fala tarczy, 3 graczy: HP na członka | 0,40 | ≤ 1,10 | w paśmie | S134 (asertowane) |
 | Morvane: solo na równym sprzęcie przegrywa (1 = tak) | 1,00 | ≥ 1,00 | w paśmie | S134 (asertowane) |
-| Morvane: solo Mityczny +9 L45, przerwanie: s | 2,73 | ≤ 4,50 | w paśmie | S134 (asertowane) |
+| Morvane: solo Mityczny +9 L45, przerwanie: s | 2,72 | ≤ 4,50 | w paśmie | S134 (asertowane) |
 | Morvane: solo Mityczny +9 L45, przyjmowane / podtrzymanie | 0,39 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Morvane: solo Mityczny +9 L45: s | 236,96 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Morvane: solo Mityczny +9 L45: s | 236,62 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 | Morvane: solo Mityczny +9 L55, przerwanie: s | 1,03 | ≤ 4,50 | w paśmie | S134 (asertowane) |
 | Morvane: solo Mityczny +9 L55, przyjmowane / podtrzymanie | 0,38 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Morvane: solo Mityczny +9 L55: s | 89,76 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Morvane: solo Mityczny +9 L55: s | 89,69 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 | Azgor, 3 graczy L69: min | 5,94 | 5,00–6,40 | w paśmie | S134 (asertowane) |
 | Azgor, 5 graczy L69: min | 4,08 | 3,00–4,50 | w paśmie | S134 (asertowane) |
 | Azgor: czas 3 graczy / 2 graczy | 0,57 | ≤ 1,00 | w paśmie | S134 (asertowane) |
@@ -21999,7 +22056,7 @@ HP bossa bez skalowania z drużyną (`Bosses.HP_BASE` × `hpMul`), stała liczba
 | Azgor: solo na równym sprzęcie przegrywa (1 = tak) | 1,00 | ≥ 1,00 | w paśmie | S134 (asertowane) |
 | Azgor: solo Mityczny +9 L70, wspólny cios / HP | 1,19 | ≤ 1,00 | **poza** | właściciel: 2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll) |
 | Azgor: solo Mityczny +9 L70, przyjmowane / podtrzymanie | 0,26 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Azgor: solo Mityczny +9 L70: s | 232,67 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Azgor: solo Mityczny +9 L70: s | 232,38 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 | Vaelgrath, 3 graczy L99: min | 6,05 | 5,00–6,40 | w paśmie | S134 (asertowane) |
 | Vaelgrath, 5 graczy L99: min | 4,24 | 3,00–4,50 | w paśmie | S134 (asertowane) |
 | Vaelgrath: czas 3 graczy / 2 graczy | 0,57 | ≤ 1,00 | w paśmie | S134 (asertowane) |
@@ -22016,13 +22073,13 @@ HP bossa bez skalowania z drużyną (`Bosses.HP_BASE` × `hpMul`), stała liczba
 | Vaelgrath: wspólny cios, 3 graczy razem / HP Maga | 0,63 | ≤ 0,75 | w paśmie | S134 (asertowane) |
 | Vaelgrath: wspólny cios w pojedynkę / HP | 1,75 | ≥ 1,00 | w paśmie | S134 (asertowane) |
 | Vaelgrath: przerwanie zaklęcia, 3 graczy: s | 4,11 | ≤ 4,50 | w paśmie | S134 (asertowane) |
-| Vaelgrath: przerwanie zaklęcia w pojedynkę: s | 7,07 | ≥ 4,50 | w paśmie | S134 (asertowane) |
+| Vaelgrath: przerwanie zaklęcia w pojedynkę: s | 7,06 | ≥ 4,50 | w paśmie | S134 (asertowane) |
 | Vaelgrath, fala tarczy, 3 graczy: HP na członka | 0,36 | ≤ 1,10 | w paśmie | S134 (asertowane) |
 | Vaelgrath: solo na równym sprzęcie przegrywa (1 = tak) | 1,00 | ≥ 1,00 | w paśmie | S134 (asertowane) |
 | Vaelgrath: solo Mityczny +9 L100, wspólny cios / HP | 1,20 | ≤ 1,00 | **poza** | właściciel: 2026-12-09: boss solo ×1,5 obrażeń; sam gracz wychodzi z kręgu (missAll) |
 | Vaelgrath: solo Mityczny +9 L100, przerwanie: s | 2,42 | ≤ 4,50 | w paśmie | S134 (asertowane) |
 | Vaelgrath: solo Mityczny +9 L100, przyjmowane / podtrzymanie | 0,30 | ≤ 1,00 | w paśmie | S134 (asertowane) |
-| Vaelgrath: solo Mityczny +9 L100: s | 216,74 | ≤ 900,00 | w paśmie | S134 (asertowane) |
+| Vaelgrath: solo Mityczny +9 L100: s | 216,49 | ≤ 900,00 | w paśmie | S134 (asertowane) |
 
 
 | walka bez pasma (2 i 4 graczy) | min |
@@ -22067,72 +22124,72 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość pul: dwuręczna / jednoręczna, E
 | R8 hammer: punkty na 45 / suma limitów rang puli | 0,43 | ≤ 0,75 | w paśmie | S146 (asertowane) |
 | R8 hammer: punkty na 100 / suma limitów rang puli | 0,61 | 0,55–0,65 | w paśmie | S146 (asertowane) |
 | R9 dwuręczna / jednoręczna: jeden cel 60 s L20 | 1,59 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: R9 1,15–1,25 sprzeczne z R1 puli jednoręcznej (atak podstawowy broni jednoręcznej ok. 0,5 dwuręcznej; Items/Bases, twoHandedBonusMul); 20 zamrożone; dla właściciela |
-| R9 dwuręczna / jednoręczna: 3 cele 8 s L20 | 1,70 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
+| R9 dwuręczna / jednoręczna: 3 cele 8 s L20 | 1,72 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
 | R9 EHP jednoręczna (Strażnik) / dwuręczna L20 | 1,57 | ≥ 1,40 | w paśmie | S146 (asertowane) |
 | grimrok (model S32): Strażnik jednoręczny, HP na minutę L19 | 3,38 | ≤ 3,50 | w paśmie | S146 (asertowane) |
-| R9 / T-SK6 berło (Uzdrowiciel lochowy) na grimrok L20 | 1,38 | 1,00–2,00 | w paśmie | S146 (asertowane) |
+| R9 / T-SK6 berło (Uzdrowiciel lochowy) na grimrok L20 | 1,39 | 1,00–2,00 | w paśmie | S146 (asertowane) |
 | R9 dwuręczna / jednoręczna: jeden cel 60 s L45 | 1,60 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: R9 1,15–1,25 sprzeczne z R1 puli jednoręcznej (atak podstawowy broni jednoręcznej ok. 0,5 dwuręcznej; Items/Bases, twoHandedBonusMul); 20 zamrożone; dla właściciela |
-| R9 dwuręczna / jednoręczna: 3 cele 8 s L45 | 0,98 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
+| R9 dwuręczna / jednoręczna: 3 cele 8 s L45 | 0,99 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
 | R9 EHP jednoręczna (Strażnik) / dwuręczna L45 | 1,68 | ≥ 1,40 | w paśmie | S146 (asertowane) |
 | morvane (model S32): Strażnik jednoręczny, HP na minutę L44 | 2,64 | ≤ 3,50 | w paśmie | S146 (asertowane) |
 | R9 / T-SK6 berło (Uzdrowiciel lochowy) na morvane L45 | 2,60 | 1,00–2,00 | **poza** | S146: poza zasięgiem dźwigni S146: tank bossa przyjmuje 1,5–3,5 maks. HP na minutę, samo Leczenie daje > 1,5; T-SK6 × podtrzymanie bez wsparcia ok. 2,55 (S92); decyzja właściciela (S93, S94) |
-| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L45 | 0,85 | 0,80–0,86 | w paśmie | S146 (asertowane) |
+| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L45 | 0,86 | 0,80–0,86 | w paśmie | S146 (asertowane) |
 | T-SK5 berło (Uzdrowiciel lochowy) na Obrońcy L45 | 0,28 | 0,25–0,35 | w paśmie | S146 (asertowane) |
 | R1 twohand (berserker.fury) L45 | 2,25 | 1,60–2,61 | w paśmie | S146 (asertowane) |
 | R1 onehand (guardian.defender) L45 | 2,19 | 1,60–2,26 | w paśmie | S146 (asertowane) |
 | R1 onehand (standard.commander) L45 | 2,72 | 1,60–2,35 | **poza** | S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca |
-| R1 hammer (inquisitor.solo) L45 | 4,35 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
+| R1 hammer (inquisitor.solo) L45 | 4,37 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
 | R5 onehand (standard.commander): najdalszy typ broni od średniej L45 | 0,07 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 twohand (berserker.fury): najdalszy typ broni od średniej L45 | 0,04 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 light (healer.dungeon): najdalszy typ broni od średniej L45 | 0,05 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 hammer (inquisitor.solo): najdalszy typ broni od średniej L45 | 0,02 | ≤ 0,10 | w paśmie | S146 (asertowane) |
-| R7 Łowca / Wojownik dwuręczny: jeden cel L45 | 1,24 | 1,15–1,35 | w paśmie | S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146) |
+| R7 Łowca / Wojownik dwuręczny: jeden cel L45 | 1,23 | 1,15–1,35 | w paśmie | S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146) |
 | Fortuna: 4 × (1 + B) + S (kości i koło, B = 0.000) L45 | 4,83 | 4,90–5,10 | **poza** | ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport) |
-| R9 dwuręczna / jednoręczna: jeden cel 60 s L70 | 1,69 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: R9 1,15–1,25 sprzeczne z R1 puli jednoręcznej (atak podstawowy broni jednoręcznej ok. 0,5 dwuręcznej; Items/Bases, twoHandedBonusMul); 20 zamrożone; dla właściciela |
-| R9 dwuręczna / jednoręczna: 3 cele 8 s L70 | 1,12 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
+| R9 dwuręczna / jednoręczna: jeden cel 60 s L70 | 1,70 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: R9 1,15–1,25 sprzeczne z R1 puli jednoręcznej (atak podstawowy broni jednoręcznej ok. 0,5 dwuręcznej; Items/Bases, twoHandedBonusMul); 20 zamrożone; dla właściciela |
+| R9 dwuręczna / jednoręczna: 3 cele 8 s L70 | 1,13 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
 | R9 EHP jednoręczna (Strażnik) / dwuręczna L70 | 1,71 | ≥ 1,40 | w paśmie | S146 (asertowane) |
 | azgor (model S32): Strażnik jednoręczny, HP na minutę L69 | 2,49 | ≤ 3,50 | w paśmie | S146 (asertowane) |
-| R9 / T-SK6 berło (Uzdrowiciel lochowy) na azgor L70 | 8,01 | 1,00–2,00 | **poza** | S146: poza zasięgiem dźwigni S146: tank Azgora przyjmuje 1,5 maks. HP na minutę (S93: 12,8 przed przebudową); decyzja właściciela |
-| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L70 | 0,89 | 0,85–0,91 | w paśmie | S146 (asertowane) |
+| R9 / T-SK6 berło (Uzdrowiciel lochowy) na azgor L70 | 8,05 | 1,00–2,00 | **poza** | S146: poza zasięgiem dźwigni S146: tank Azgora przyjmuje 1,5 maks. HP na minutę (S93: 12,8 przed przebudową); decyzja właściciela |
+| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L70 | 0,90 | 0,85–0,91 | w paśmie | S146 (asertowane) |
 | T-SK5 berło (Uzdrowiciel lochowy) na Obrońcy L70 | 0,29 | 0,25–0,35 | w paśmie | S146 (asertowane) |
-| R1 twohand (berserker.fury) L70 | 2,40 | 1,60–2,61 | w paśmie | S146 (asertowane) |
+| R1 twohand (berserker.fury) L70 | 2,41 | 1,60–2,61 | w paśmie | S146 (asertowane) |
 | R1 onehand (guardian.defender) L70 | 2,18 | 1,60–2,26 | w paśmie | S146 (asertowane) |
 | R1 onehand (standard.commander) L70 | 3,03 | 1,60–2,35 | **poza** | S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca |
-| R1 hammer (inquisitor.solo) L70 | 5,37 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
+| R1 hammer (inquisitor.solo) L70 | 5,45 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
 | R5 onehand (standard.commander): najdalszy typ broni od średniej L70 | 0,07 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 twohand (berserker.fury): najdalszy typ broni od średniej L70 | 0,04 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 light (healer.dungeon): najdalszy typ broni od średniej L70 | 0,04 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 hammer (inquisitor.solo): najdalszy typ broni od średniej L70 | 0,02 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R7 Łowca / Wojownik dwuręczny: jeden cel L70 | 1,26 | 1,15–1,35 | w paśmie | S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146) |
-| Fortuna: 4 × (1 + B) + S (kości i koło, B = 0.064) L70 | 5,19 | 4,90–5,10 | **poza** | ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport) |
+| Fortuna: 4 × (1 + B) + S (kości i koło, B = 0.064) L70 | 5,20 | 4,90–5,10 | **poza** | ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport) |
 | R9 dwuręczna / jednoręczna: jeden cel 60 s L100 | 1,45 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: R9 1,15–1,25 sprzeczne z R1 puli jednoręcznej (atak podstawowy broni jednoręcznej ok. 0,5 dwuręcznej; Items/Bases, twoHandedBonusMul); 20 zamrożone; dla właściciela |
 | R9 dwuręczna / jednoręczna: 3 cele 8 s L100 | 1,09 | 1,15–1,25 | **poza** | S146: poza zasięgiem dźwigni S146: obszar puli jednoręcznej (Trzęsienie Ziemi, Zamach Tarczą, sztandar) nie mniejszy niż dwuręcznej; mocniejszy obszar Furii psuje tempo Strażnika (≤ 1,5); 20 zamrożone |
 | R9 EHP jednoręczna (Strażnik) / dwuręczna L100 | 1,73 | ≥ 1,40 | w paśmie | S146 (asertowane) |
 | vaelgrath (model S32): Strażnik jednoręczny, HP na minutę L99 | 2,29 | ≤ 3,50 | w paśmie | S146 (asertowane) |
-| R9 / T-SK6 berło (Uzdrowiciel lochowy) na vaelgrath L100 | 14,40 | 1,00–2,00 | **poza** | S146: poza zasięgiem dźwigni S146: tank Vaelgratha przyjmuje ok. 2 maks. HP na minutę (S94: 15,9 przed przebudową); decyzja właściciela |
-| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L100 | 0,91 | 0,87–0,93 | w paśmie | S146 (asertowane) |
+| R9 / T-SK6 berło (Uzdrowiciel lochowy) na vaelgrath L100 | 14,46 | 1,00–2,00 | **poza** | S146: poza zasięgiem dźwigni S146: tank Vaelgratha przyjmuje ok. 2 maks. HP na minutę (S94: 15,9 przed przebudową); decyzja właściciela |
+| R9 buzdygan (Inkwizytor) / Furia: jeden cel 60 s L100 | 0,92 | 0,87–0,93 | w paśmie | S146 (asertowane) |
 | T-SK5 berło (Uzdrowiciel lochowy) na Obrońcy L100 | 0,34 | 0,25–0,35 | w paśmie | S146 (asertowane) |
-| R1 twohand (berserker.fury) L100 | 2,60 | 1,60–2,61 | w paśmie | S146 (asertowane) |
+| R1 twohand (berserker.fury) L100 | 2,61 | 1,60–2,61 | w paśmie | S146 (asertowane) |
 | R1 onehand (guardian.defender) L100 | 2,23 | 1,60–2,26 | w paśmie | S146 (asertowane) |
 | R1 onehand (standard.commander) L100 | 3,90 | 1,60–2,35 | **poza** | S146: R1 Chorążego liczy jego okrzyki i sztandar (wsparcie); R1 puli jednoręcznej asertuje Obrońca |
-| R1 hammer (inquisitor.solo) L100 | 6,18 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
+| R1 hammer (inquisitor.solo) L100 | 6,27 | 1,60–2,37 | **poza** | właściciel (F4, S89): R1 Inkwizytora 4,4–6,2 przy 0,86–0,91 Furii; R1 ≤ 2,4 wymaga ok. 0,35 Furii (słaby atak podstawowy Kapłana) |
 | R5 onehand (standard.commander): najdalszy typ broni od średniej L100 | 0,07 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 twohand (berserker.fury): najdalszy typ broni od średniej L100 | 0,04 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 light (healer.dungeon): najdalszy typ broni od średniej L100 | 0,04 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R5 hammer (inquisitor.solo): najdalszy typ broni od średniej L100 | 0,02 | ≤ 0,10 | w paśmie | S146 (asertowane) |
 | R7 Łowca / Wojownik dwuręczny: jeden cel L100 | 1,32 | 1,15–1,35 | w paśmie | S147: R7 asertuje sesja Łowcy (odniesienie Furii z S146) |
-| Fortuna: 4 × (1 + B) + S (kości i koło, B = 0.108) L100 | 5,41 | 4,90–5,10 | **poza** | ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport) |
-| R6 berserker.fury: najsłabsza trzecia część / średnia L100 | 0,64 | ≥ 0,60 | w paśmie | S146 (asertowane) |
-| R6 berserker.fury: najmocniejsza trzecia część / średnia L100 | 1,36 | ≤ 1,50 | w paśmie | S146 (asertowane) |
+| Fortuna: 4 × (1 + B) + S (kości i koło, B = 0.108) L100 | 5,43 | 4,90–5,10 | **poza** | ROZWOJ 7.5: Fortuna daje przeżycie i łup zamiast 4 × (1 + B) + S (tylko raport) |
+| R6 berserker.fury: najsłabsza trzecia część / średnia L100 | 0,62 | ≥ 0,60 | w paśmie | S146 (asertowane) |
+| R6 berserker.fury: najmocniejsza trzecia część / średnia L100 | 1,37 | ≤ 1,50 | w paśmie | S146 (asertowane) |
 | R6 guardian.defender: najsłabsza trzecia część / średnia L100 | 0,00 | ≥ 0,60 | **poza** | właściciel (E3, S89): rzędy 4–11 Strażnika to obrona i groźba (EHP, nie obrażenia) |
 | R6 guardian.defender: najmocniejsza trzecia część / średnia L100 | 2,15 | ≤ 1,50 | **poza** | właściciel (E3, S89): rzędy 4–11 Strażnika to obrona i groźba (EHP, nie obrażenia) |
 | R6 standard.commander: najsłabsza trzecia część / średnia L100 | 0,62 | ≥ 0,60 | w paśmie | S146 (asertowane) |
 | R6 standard.commander: najmocniejsza trzecia część / średnia L100 | 1,22 | ≤ 1,50 | w paśmie | S146 (asertowane) |
 | R6 healer.dungeon: najsłabsza trzecia część / średnia L100 | 0,27 | ≥ 0,60 | **poza** | właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką) |
-| R6 healer.dungeon: najmocniejsza trzecia część / średnia L100 | 1,51 | ≤ 1,50 | **poza** | właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką) |
-| R6 fortune.plunder: najsłabsza trzecia część / średnia L100 | -6,85 | ≥ 0,60 | **poza** | właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką) |
-| R6 fortune.plunder: najmocniejsza trzecia część / średnia L100 | 7,54 | ≤ 1,50 | **poza** | właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką) |
-| R6 inquisitor.solo: najsłabsza trzecia część / średnia L100 | 0,43 | ≥ 0,60 | **poza** | właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką) |
+| R6 healer.dungeon: najmocniejsza trzecia część / średnia L100 | 1,52 | ≤ 1,50 | **poza** | właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką) |
+| R6 fortune.plunder: najsłabsza trzecia część / średnia L100 | -6,84 | ≥ 0,60 | **poza** | właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką) |
+| R6 fortune.plunder: najmocniejsza trzecia część / średnia L100 | 7,59 | ≤ 1,50 | **poza** | właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką) |
+| R6 inquisitor.solo: najsłabsza trzecia część / średnia L100 | 0,44 | ≥ 0,60 | **poza** | właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką) |
 | R6 inquisitor.solo: najmocniejsza trzecia część / średnia L100 | 1,53 | ≤ 1,50 | **poza** | właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką) |
 
 
@@ -22173,7 +22230,7 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość żywiołów: błyskawica / ogień
 | R9 lód (arcanist): boss pod Głębokim Chłodem, udział okna L20 | 0,53 | ≥ 0,50 | w paśmie | S147 (asertowane) |
 | R9 obrażenia przyjmowane lód / ogień (arcanist, Elita) L20 | 0,90 | ≤ 1,00 | w paśmie | S147 (asertowane) |
 | R9 obrażenia przyjmowane błyskawica / ogień (arcanist, Elita) L20 | 1,00 | ≥ 1,00 | **poza** | 1–20 zamrożone: paraliż Porażenia na Elicie (0,8 s) na 20. daje błyskawicy 0,995 ognia; ten sam pancerz i HP, bez osłon żywiołów na pasku |
-| R9 łuk / kusza (Strzelec): jeden cel 60 s L20 | 1,00 | 0,90–1,10 | w paśmie | S147 (asertowane) |
+| R9 łuk / kusza (Strzelec): jeden cel 60 s L20 | 0,99 | 0,90–1,10 | w paśmie | S147 (asertowane) |
 | R9 błyskawica / ogień (Arkanista): jeden cel 60 s L45 | 1,15 | 1,10–1,20 | w paśmie | S147 (asertowane) |
 | R9 lód / ogień (Arkanista): jeden cel 60 s L45 | 0,90 | 0,85–0,95 | w paśmie | S147 (asertowane) |
 | R9 ogień z podpaleniem / błyskawica (Niszczyciel): 3 cele 8 s L45 | 1,20 | ≥ 1,00 | w paśmie | S147 (asertowane) |
@@ -22186,9 +22243,9 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość żywiołów: błyskawica / ogień
 | R9 obrażenia przyjmowane lód / ogień (arcanist, Elita) L45 | 0,85 | ≤ 1,00 | w paśmie | S147 (asertowane) |
 | R9 obrażenia przyjmowane błyskawica / ogień (arcanist, Elita) L45 | 0,99 | ≥ 1,00 | **poza** | poza zasięgiem dźwigni S147: bez paraliżu Porażenia błyskawica i ogień przyjmują na 45. tyle samo (ten sam pancerz i HP); 0,991; dla właściciela (osłona żywiołu na pasku albo Elity w połowie odporne na paraliż) |
 | R9 łuk / kusza (Strzelec): jeden cel 60 s L45 | 1,05 | 0,90–1,10 | w paśmie | S147 (asertowane) |
-| R9 kusza: udział obrażeń w czasie trapper.poacher L45 | 0,28 | ≥ 0,25 | w paśmie | S147 (asertowane) |
-| R9 kusza: udział obrażeń w czasie trapper.poisoner L45 | 0,26 | ≥ 0,25 | w paśmie | S147 (asertowane) |
-| R7 Łowca z łukiem (Strzelec) / Wojownik dwuręczny: jeden cel L45 | 1,24 | 1,15–1,35 | w paśmie | S147 (asertowane) |
+| R9 kusza: udział obrażeń w czasie trapper.poacher L45 | 0,29 | ≥ 0,25 | w paśmie | S147 (asertowane) |
+| R9 kusza: udział obrażeń w czasie trapper.poisoner L45 | 0,27 | ≥ 0,25 | w paśmie | S147 (asertowane) |
+| R7 Łowca z łukiem (Strzelec) / Wojownik dwuręczny: jeden cel L45 | 1,23 | 1,15–1,35 | w paśmie | S147 (asertowane) |
 | R7 Łowca z kuszą (Strzelec) / Wojownik dwuręczny: jeden cel L45 | 1,18 | 1,15–1,35 | w paśmie | S147 (asertowane) |
 | R5 bow (marksman.kingslayer): najdalszy typ broni od średniej L45 | 0,03 | ≤ 0,10 | w paśmie | S147 (asertowane) |
 | R5 crossbow (trapper.poacher): najdalszy typ broni od średniej L45 | 0,02 | ≤ 0,10 | w paśmie | S147 (asertowane) |
@@ -22201,7 +22258,7 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość żywiołów: błyskawica / ogień
 | T-SK3 arcanist.arcanistFire L45 | 1,34 | ≤ 2,00 | w paśmie | S147 (asertowane) |
 | T-SK3 arcanist.arcanistIce L45 | 1,32 | ≤ 2,00 | w paśmie | S147 (asertowane) |
 | T-SK3 arcanist.arcanistLightning L45 | 1,26 | ≤ 2,00 | w paśmie | S147 (asertowane) |
-| T-SK3 trapper.poacher L45 | 1,84 | ≤ 2,00 | w paśmie | S147 (asertowane) |
+| T-SK3 trapper.poacher L45 | 1,85 | ≤ 2,00 | w paśmie | S147 (asertowane) |
 | R9 błyskawica / ogień (Arkanista): jeden cel 60 s L70 | 1,17 | 1,10–1,20 | w paśmie | S147 (asertowane) |
 | R9 lód / ogień (Arkanista): jeden cel 60 s L70 | 0,86 | 0,85–0,95 | w paśmie | S147 (asertowane) |
 | R9 ogień z podpaleniem / błyskawica (Niszczyciel): 3 cele 8 s L70 | 1,05 | ≥ 1,00 | w paśmie | S147 (asertowane) |
@@ -22217,7 +22274,7 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość żywiołów: błyskawica / ogień
 | R9 kusza: udział obrażeń w czasie trapper.poacher L70 | 0,26 | ≥ 0,25 | w paśmie | S147 (asertowane) |
 | R9 kusza: udział obrażeń w czasie trapper.poisoner L70 | 0,31 | ≥ 0,25 | w paśmie | S147 (asertowane) |
 | R7 Łowca z łukiem (Strzelec) / Wojownik dwuręczny: jeden cel L70 | 1,26 | 1,15–1,35 | w paśmie | S147 (asertowane) |
-| R7 Łowca z kuszą (Strzelec) / Wojownik dwuręczny: jeden cel L70 | 1,27 | 1,15–1,35 | w paśmie | S147 (asertowane) |
+| R7 Łowca z kuszą (Strzelec) / Wojownik dwuręczny: jeden cel L70 | 1,26 | 1,15–1,35 | w paśmie | S147 (asertowane) |
 | R5 bow (marksman.kingslayer): najdalszy typ broni od średniej L70 | 0,03 | ≤ 0,10 | w paśmie | S147 (asertowane) |
 | R5 crossbow (trapper.poacher): najdalszy typ broni od średniej L70 | 0,02 | ≤ 0,10 | w paśmie | S147 (asertowane) |
 | R5 fire (arcanist.arcanistFire): najdalszy typ broni od średniej L70 | 0,05 | ≤ 0,10 | w paśmie | S147 (asertowane) |
@@ -22344,8 +22401,8 @@ R8 (punkty puli na 45 i 100), R9 (tożsamość żywiołów: błyskawica / ogień
 | T-SK4 arcanist.arcanistLightning L100 | 2,37 | 2,00–2,40 | w paśmie | S147 (asertowane) |
 | R1 bow (marksman.kingslayer) L45 | 2,77 | 1,60–2,62 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
 | R1 bow (marksman.kingslayer) L100 | 3,09 | 1,60–2,62 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
-| R1 crossbow (trapper.poacher) L45 | 3,13 | 1,60–2,55 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
-| R1 crossbow (trapper.poacher) L100 | 3,33 | 1,60–2,55 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
+| R1 crossbow (trapper.poacher) L45 | 3,15 | 1,60–2,55 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
+| R1 crossbow (trapper.poacher) L100 | 3,35 | 1,60–2,55 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
 | R1 fire (destroyer.destroyerFire) L45 | 3,92 | 1,60–2,74 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
 | R1 fire (destroyer.destroyerFire) L100 | 3,05 | 1,60–2,74 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
 | R1 fire (arcanist.arcanistFire) L45 | 4,79 | 1,60–2,80 | **poza** | właściciel (S90, S91): R1 Łowcy i Maga na 45–100 to rangi powyżej 20 (pasma S90: Strzelec × baza, R7, pasma 12.7 Maga) |
