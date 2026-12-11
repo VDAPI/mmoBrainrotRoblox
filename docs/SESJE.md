@@ -16700,3 +16700,9 @@ Zgłoszenia właściciela z gry na żywo.
 ## 2026-12-11 Spawny wg składu z danych
 - `Logic/AreaSpawns.liveWeights` (skład z `kindShares` + podłoga `MIN_EVEN_SHARE`), `rollGroup` / `rollCaveGroup` z
   wagami (generator bez zmian), `MonsterService.spawnGroup` z wagami z pamięci podręcznej. Test `areaspawns.spec`.
+## 2026-12-11 DoT / HoT bez zgubionego ostatniego tiku
+- `Skills/Context.applyEffect`, `Skills/Types/Support.hotOn`, `CombatService` Zatrute Groty: tik = suma / `Traits.ticks`;
+  to samo w `tests/SkillModel.luau` i strażniku B3. Przycięte sumy (powód w `tools/balance_reasons.luau`): brandOfLight
+  dot r1 35→27, węzeł r8 237→210, 5A 80→67; cleave 5B 15→14; rend 10A 70→58; piercingArrow 5B 40→33; venomArrow
+  poison 50/57,5→48/55, 10B 28→23; venomSnare poison 405/412→350/356, 10B 98→88; toxicTips 10/30→8/23.
+  `ALLOWED_1_20_DIFFS` +49 wpisów (różnice 1–20 ≤ 1%). Testy balance, balancemodel, globalbalance, questbudget zielone.

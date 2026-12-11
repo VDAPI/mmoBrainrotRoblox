@@ -6675,3 +6675,4 @@
 - 2026-12-11 właściciel: serwer losuje członków grup wg składu z danych (`AreaSpawns.kindShares`, to samo co zlecenia
   i polowania), żeby zabicia zleceń szły jak zaplanowano; każdy rodzaj ma min. połowę równego udziału
   (`AreaSpawns.MIN_EVEN_SHARE`), bo w danych Iglica Wyrmów ma 0 % wyrmów, a Rozstaje Boru 0 % upiorów.
+- 2026-12-11 właściciel („Napraw tik”): DoT / HoT umiejętności i Zatrute Groty dają pełną wartość z opisu (tik = suma / `Traits.ticks(czas)`, jak efekty przedmiotów). Tam, gdzie pasmo balansu pękało, przycięto sumy (Piętno Światła, Rozpłatanie 5B, Rozdarcie 10A, Przeszywająca Strzała 5B, Jadowita Strzała, Jadowita Sidła, Zatrute Groty); reszta DoT-ów jest teraz mocniejsza o 10–20%.

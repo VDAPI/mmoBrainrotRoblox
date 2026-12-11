@@ -148,12 +148,12 @@ return Build.class("Hunter", "energy", "phys", {
 		cooldown = 8,
 		range = 38,
 		element = "poison",
-		values = { dmg = { 120, 137 }, poison = { 50, 57.5 } }, -- S147: ranks 3-10 dmg x0.9, poison up to 57.5 (rank 2 pinned; the Crossbow's damage over time >= 25 %)
+		values = { dmg = { 120, 137 }, poison = { 48, 55 } }, -- S147: ranks 3-10 dmg x0.9, poison up to 57.5 (rank 2 pinned; the Crossbow's damage over time >= 25 %)
 		effects = { { kind = "poison", duration = 6, value = "poison" } },
 		-- S144: 5A 21 -> 15 and 10B 60 -> 28 (R4 on the Crossbow's Trapper, whose nodes stack and strengthen the poison)
 		breakpoints = Build.bp2(
 			{ a = { values = { poison = 15 } }, b = { values = { dmg = 28 } } },
-			{ a = { splash = { radius = 5, pct = 21 } }, b = { values = { poison = 28 } } } -- S147: 10A 19 -> 21 (R4)
+			{ a = { splash = { radius = 5, pct = 21 } }, b = { values = { poison = 23 } } } -- S147: 10A 19 -> 21 (R4)
 		),
 		glyph = "☠",
 		vfx = "arrow",
@@ -208,7 +208,7 @@ return Build.class("Hunter", "energy", "phys", {
 		breakpoints = Build.bp2({
 			a = { add = { width = 2 } },
 			-- no category, like every DoT (ROZWOJ 7.1, 7.2); S144: 50 -> 40 (R4 at 20: rank 5 at 19)
-			b = { effect = { kind = "bleed", duration = 6, value = 40 } },
+			b = { effect = { kind = "bleed", duration = 6, value = 33 } },
 		}, { a = { knockback = 6 }, b = { mul = { cooldown = 0.8 } } }),
 		glyph = "→",
 	},
@@ -312,14 +312,14 @@ return Build.class("Hunter", "energy", "phys", {
 		radius = 6,
 		duration = 20,
 		element = "poison",
-		values = { dmg = { 80, 82 }, poison = { 405, 412 }, slow = 30 }, -- S147: dmg 232-236 -> 80-82, poison x1.42 (the Crossbow's damage over time >= 25 %)
+		values = { dmg = { 80, 82 }, poison = { 350, 356 }, slow = 30 }, -- S147: dmg 232-236 -> 80-82, poison x1.42 (the Crossbow's damage over time >= 25 %)
 		effects = {
 			{ kind = "poison", duration = 6, value = "poison" },
 			{ kind = "slow", duration = 3, value = "slow", category = "enemySlow" },
 		},
 		breakpoints = Build.bp2(
 			{ a = { add = { radius = 2 } }, b = { pull = 8 } },
-			{ a = { echo = { delay = 1, pct = 135 } }, b = { values = { poison = 98 } } } -- S144: 10A 38 -> 44 (R4). S147: 44 -> 135 (the hit is a third of what it was)
+			{ a = { echo = { delay = 1, pct = 135 } }, b = { values = { poison = 88 } } } -- S144: 10A 38 -> 44 (R4). S147: 44 -> 135 (the hit is a third of what it was)
 		),
 		glyph = "☣",
 	},
@@ -534,7 +534,7 @@ return Build.class("Hunter", "energy", "phys", {
 		unlock = 20,
 		maxLevel = 5,
 		type = "passive",
-		values = { tip = { 10, 30 } }, -- S147: rank 5 20 -> 30 (ranks 2-5 from level 29). % of the attack over CROSSBOW.tipDuration per stack
+		values = { tip = { 8, 23 } }, -- S147: rank 5 20 -> 30 (ranks 2-5 from level 29). % of the attack over CROSSBOW.tipDuration per stack
 		passive = { hooks = { toxicTips = "tip" } },
 		glyph = "⚗",
 	},

@@ -68,7 +68,7 @@ return table.freeze({
 		-- S146 (R9 of the hammer pool at 45 <= 0.86 x "Furia"): rank 8 (level 43) 213.3 / 270 -> 186 / 237, rank 10 kept
 		brandOfLight = table.freeze({
 			dmg = table.freeze({ [4] = 120, [8] = 186 }),
-			dot = table.freeze({ [4] = 170, [8] = 237 }),
+			dot = table.freeze({ [4] = 170, [8] = 210 }),
 		}),
 		-- S145: Divine Wrath unlocks at 20 (was 30): rank 2 (level 29) keeps the old rank 1
 		-- S146 (R9 of the hammer pool at 70 / 100 in 0.85-0.91 / 0.87-0.93 x "Furia"): rank 4 (level 47) pinned, rank 5 (56) 20 -> 22

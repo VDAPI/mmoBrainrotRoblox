@@ -2621,320 +2621,190 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
-	["Ceny|stone_return|cena kupna"] = {
-		before = 20,
-		after = 100,
-		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
-	},
 	["Ceny|miecz ilvl 10|cena kupna"] = {
 		before = 240,
 		after = 400,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
-	},
-	["Ceny|miecz ilvl 15|cena kupna"] = {
-		before = 360,
-		after = 600,
-		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
-	},
-	["Ceny|miecz ilvl 20|cena kupna"] = {
-		before = 480,
-		after = 800,
-		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
-	},
-	["Ceny|miecz ilvl 5|cena kupna"] = {
-		before = 120,
-		after = 200,
-		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
-	},
-	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
-		before = 120.71553236188176,
-		after = 194.59178114056843,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
-		before = 229.2618109649417,
-		after = 368.0736134900118,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
-		before = 212.39524042225793,
-		after = 338.7929746130182,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
-		before = 167.46245013224947,
-		after = 264.0300078843103,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
-		before = 157.92887926083247,
-		after = 247.437940856824,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
-		before = 201.31971879523425,
-		after = 315.04293152374095,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
-		before = 143.20601334545395,
-		after = 222.57374163560854,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
-		before = 1804.4767762130796,
-		after = 2798.1717516132326,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
-		before = 117.59246206992302,
-		after = 179.0342984256527,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
-		before = 78.98005002488352,
-		after = 119.48662924553724,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
-		before = 94.70936831548062,
-		after = 142.69236183006245,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
-		before = 82.56756972205037,
-		after = 122.90057899659256,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
-		before = 55.68613650393343,
-		after = 82.66971658550605,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
-		before = 46.450883253042434,
-		after = 67.55865021982441,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
-		before = 33.889552716667296,
-		after = 48.8067138457149,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
-		before = 26.397747277993247,
-		after = 36.9255991402842,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
-		before = 17.603494828775347,
-		after = 24.37207336764515,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|złoto/h (z dropem)"] = {
-		before = 5229.499701075227,
-		after = 7212.118576,
-		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Ceny|miecz ilvl 10|wartość"] = {
 		before = 60,
 		after = 80,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Ceny|miecz ilvl 15|cena kupna"] = {
+		before = 360,
+		after = 600,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
 	["Ceny|miecz ilvl 15|wartość"] = {
 		before = 90,
 		after = 120,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Ceny|miecz ilvl 20|cena kupna"] = {
+		before = 480,
+		after = 800,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
 	["Ceny|miecz ilvl 20|wartość"] = {
 		before = 120,
 		after = 160,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Ceny|miecz ilvl 5|cena kupna"] = {
+		before = 120,
+		after = 200,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
 	["Ceny|miecz ilvl 5|wartość"] = {
 		before = 30,
 		after = 40,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|złoto/h (z dropem)"] = {
-		before = 4779.806037069195,
-		after = 6369.9645694924,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	["Ceny|stone_return|cena kupna"] = {
+		before = 20,
+		after = 100,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|złoto/h (z dropem)"] = {
-		before = 3821.5985533167295,
-		after = 5044.164448827535,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	["Elita II: przedmioty na zabicie|heroic|na zabicie (do klasy)"] = {
+		before = 0.6375,
+		after = 0.17,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
 	},
-	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
-		before = 8.957714907156564,
-		after = 11.669056305624993,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	["Elita II: przedmioty na zabicie|legendary|na zabicie (do klasy)"] = {
+		before = 0.06375,
+		after = 0.02125,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
 	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|złoto/h (z dropem)"] = {
-		before = 2477.113256701321,
-		after = 3211.0951079805186,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|złoto/h (z dropem)"] = {
-		before = 8775.486077594684,
-		after = 11280.52551,
-		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
-	},
-	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
-		before = 5.576021134133889,
-		after = 7.042133895218474,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|złoto/h (z dropem)"] = {
-		before = 8128.017575954915,
-		after = 10255.891484361871,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|złoto/h (z dropem)"] = {
-		before = 6409.745961816002,
-		after = 8045.09742730042,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|złoto/h (z dropem)"] = {
-		before = 4192.758047391195,
-		after = 5229.890359603379,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|złoto/h (z dropem)"] = {
-		before = 1229.4531204493169,
-		after = 1533.2504882870423,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|złoto/h (z dropem)"] = {
-		before = 2085.184263622758,
-		after = 2562.5002290645093,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|monety/h"] = {
-		before = 5109.155178148057,
-		after = 6184.76679460028,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|monety/h"] = {
-		before = 7167.158493317696,
-		after = 8676.033965595107,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|monety/h"] = {
-		before = 3330.933439361908,
-		after = 4032.1825844907307,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|monety/h"] = {
-		before = 1606.2577238589167,
-		after = 1944.4172446713203,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|monety/h"] = {
-		before = 6645.796674934692,
-		after = 8044.911764394627,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|złoto/h (z dropem)"] = {
-		before = 5518.676985842503,
-		after = 6691.668977,
-		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
-	},
-	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
-		before = 3.776130176188322,
-		after = 4.470948611487657,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|złoto/h (z dropem)"] = {
-		before = 5077.507406652647,
-		after = 5988.455930336423,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	["Elita II: przedmioty na zabicie|unique|na zabicie (do klasy)"] = {
+		before = 0.57375,
+		after = 1.08375,
+		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|złoto/h (z dropem)"] = {
-		before = 4028.124494456083,
-		after = 4727.799305746329,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|złoto/h (z dropem)"] = {
-		before = 4379.212791986193,
-		after = 5239.382907,
-		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|złoto/h (z dropem)"] = {
-		before = 2619.5773804877253,
-		after = 3039.431339341927,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|złoto/h (z dropem)"] = {
-		before = 4058.612903654312,
-		after = 4687.857366581735,
+		before = 4028.124494,
+		after = 4727.799306,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|złoto/h (z dropem)"] = {
-		before = 3262.061273215115,
-		after = 3746.097035817366,
+		before = 3262.061273,
+		after = 3746.097036,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|złoto/h (z dropem)"] = {
-		before = 2139.059525224153,
-		after = 2429.510982698559,
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|monety/h"] = {
+		before = 5109.155178,
+		after = 6184.766795,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|złoto/h (z dropem)"] = {
+		before = 6409.745962,
+		after = 8045.097427,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|złoto/h (z dropem)"] = {
+		before = 3821.598553,
+		after = 5044.164449,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|złoto/h (z dropem)"] = {
+		before = 5077.507407,
+		after = 5988.45593,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|złoto/h (z dropem)"] = {
+		before = 4058.612904,
+		after = 4687.857367,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|monety/h"] = {
+		before = 6645.796675,
+		after = 8044.911764,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|złoto/h (z dropem)"] = {
+		before = 8128.017576,
+		after = 10255.89148,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|złoto/h (z dropem)"] = {
+		before = 4779.806037,
+		after = 6369.964569,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|złoto/h (z dropem)"] = {
+		before = 5518.676986,
+		after = 6691.668977,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|złoto/h (z dropem)"] = {
+		before = 4379.212792,
+		after = 5239.382907,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|monety/h"] = {
+		before = 7167.158493,
+		after = 8676.033966,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|złoto/h (z dropem)"] = {
+		before = 8775.486078,
+		after = 11280.52551,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|złoto/h (z dropem)"] = {
+		before = 5229.499701,
+		after = 7212.118576,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|złoto/h (z dropem)"] = {
-		before = 1297.790640907513,
-		after = 1471.7361966941976,
+		before = 1297.790641,
+		after = 1471.736197,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|złoto/h (z dropem)"] = {
-		before = 1089.0161434846625,
-		after = 1209.791391180596,
+		before = 1089.016143,
+		after = 1209.791391,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
-		before = 102.06291126119666,
-		after = 164.6522682583576,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|monety/h"] = {
+		before = 1606.257724,
+		after = 1944.417245,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
-		before = 102.06291126119666,
-		after = 164.6522682583576,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|złoto/h (z dropem)"] = {
+		before = 2085.184264,
+		after = 2562.500229,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
-		before = 56.11480081534271,
-		after = 80.29798953083714,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|złoto/h (z dropem)"] = {
+		before = 1229.45312,
+		after = 1533.250488,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
-		before = 56.114800815342704,
-		after = 80.19565060699422,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|złoto/h (z dropem)"] = {
+		before = 2619.57738,
+		after = 3039.431339,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
-		before = 22.120149289638007,
-		after = 30.101589649347368,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|złoto/h (z dropem)"] = {
+		before = 2139.059525,
+		after = 2429.510983,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
-		before = 22.120149289638007,
-		after = 30.101589649347368,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|monety/h"] = {
+		before = 3330.933439,
+		after = 4032.182584,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
-		before = 1.007161938342504,
-		after = 1.208594326011005,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|złoto/h (z dropem)"] = {
+		before = 4192.758047,
+		after = 5229.89036,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
-		before = 0.7865455137531936,
-		after = 0.9438546165038324,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
-		before = 0.7636364211196054,
-		after = 0.9163637053435265,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|złoto/h (z dropem)"] = {
+		before = 2477.113257,
+		after = 3211.095108,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Grimrok bez wsparcia (S91)|3|limit s"] = {
 		before = 480,
@@ -2951,35 +2821,410 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
-		before = 0.977827124604373,
-		after = 1.1733925495252475,
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
+		before = 102.0629113,
+		after = 164.6522683,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
-		before = 9.524335692998685,
-		after = 10.809386197312612,
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
+		before = 22.12014929,
+		after = 30.10158965,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
+		before = 102.0629113,
+		after = 164.6522683,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
+		before = 22.12014929,
+		after = 30.10158965,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
+		before = 0.7636364211,
+		after = 0.9163637053,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
+		before = 56.11480082,
+		after = 80.19565061,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
-		before = 9.497986836721015,
-		after = 10.779474408257848,
+		before = 9.497986837,
+		after = 10.77947441,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
-	["Elita II: przedmioty na zabicie|unique|na zabicie (do klasy)"] = {
-		before = 0.57375,
-		after = 1.08375,
-		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
+		before = 0.9778271246,
+		after = 1.17339255,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
-	["Elita II: przedmioty na zabicie|heroic|na zabicie (do klasy)"] = {
-		before = 0.6375,
-		after = 0.17,
-		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
+		before = 0.7865455138,
+		after = 0.9438546165,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
-	["Elita II: przedmioty na zabicie|legendary|na zabicie (do klasy)"] = {
-		before = 0.06375,
-		after = 0.02125,
-		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
+	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
+		before = 56.11480082,
+		after = 80.29798953,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
+		before = 9.524335693,
+		after = 10.8093862,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
+		before = 1.007161938,
+		after = 1.208594326,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Kotwica L20 (S91)|Cleric base|DPS 1 cel 60 s"] = {
+		before = 238.7859663,
+		after = 240.1479918,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric base|R1"] = {
+		before = 1.961628315,
+		after = 1.972817364,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric base|T-SK2"] = {
+		before = 2.102880715,
+		after = 2.116867026,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|DPS 1 cel 60 s"] = {
+		before = 261.494966,
+		after = 262.9735612,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|R1"] = {
+		before = 1.978824082,
+		after = 1.990013131,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|T-SK2"] = {
+		before = 2.122411965,
+		after = 2.136398276,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|DPS 1 cel 60 s"] = {
+		before = 220.1115566,
+		after = 221.2899041,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|R1"] = {
+		before = 2.090078614,
+		after = 2.101267662,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|T-SK2"] = {
+		before = 2.247573312,
+		after = 2.261559623,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.solo|DPS 1 cel 60 s"] = {
+		before = 230.638631,
+		after = 231.8733343,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.solo|R1"] = {
+		before = 2.090078614,
+		after = 2.101267662,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.solo|T-SK2"] = {
+		before = 2.247573312,
+		after = 2.261559623,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|DPS 1 cel 60 s"] = {
+		before = 358.9701842,
+		after = 362.748868,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|R1"] = {
+		before = 2.17450522,
+		after = 2.197395053,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|T-SK2"] = {
+		before = 2.513267131,
+		after = 2.539688589,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poacher|grupa 3 × 8 s"] = {
+		before = 524.8951895,
+		after = 529.039879,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|DPS 1 cel 60 s"] = {
+		before = 360.0500059,
+		after = 363.8257964,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|R1"] = {
+		before = 2.18104637,
+		after = 2.203918677,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|T-SK2"] = {
+		before = 2.606092002,
+		after = 2.63251346,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter trapper.poisoner|grupa 3 × 8 s"] = {
+		before = 549.6307495,
+		after = 553.775439,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
+		before = 1.789726389,
+		after = 1.799699667,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Warrior berserker.butcher|T-SK3"] = {
+		before = 1.209737443,
+		after = 1.217407564,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Warrior berserker.butcher|grupa 3 × 8 s"] = {
+		before = 615.8519613,
+		after = 622.5906933,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Warrior berserker.fury|T-SK3"] = {
+		before = 1.209737443,
+		after = 1.217407564,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Warrior berserker.fury|grupa 3 × 8 s"] = {
+		before = 615.8519613,
+		after = 622.5906933,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|DPS 1 cel 60 s"] = {
+		before = 203.3085803,
+		after = 204.3829096,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|R1"] = {
+		before = 1.949140303,
+		after = 1.959440008,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|T-SK2"] = {
+		before = 2.412179415,
+		after = 2.425054047,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|DPS 1 cel 60 s"] = {
+		before = 204.4441094,
+		after = 205.5184386,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|R1"] = {
+		before = 1.960026737,
+		after = 1.970326443,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|T-SK2"] = {
+		before = 2.443872077,
+		after = 2.456746709,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|T-SK3"] = {
+		before = 1.22021188,
+		after = 1.228417592,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|grupa 3 × 8 s"] = {
+		before = 162.9697976,
+		after = 164.8256696,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 5|DPS 1 cel 60 s"] = {
+		before = 47.50985116,
+		after = 47.78359708,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 5|R1"] = {
+		before = 1.790632359,
+		after = 1.800949762,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 5|T-SK3"] = {
+		before = 1.3920304,
+		after = 1.39989497,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 5|grupa 3 × 8 s"] = {
+		before = 72.68438459,
+		after = 73.45429499,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 10|T-SK2"] = {
+		before = 2.182126966,
+		after = 2.194976541,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 10|T-SK3"] = {
+		before = 1.229212325,
+		after = 1.239578664,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 10|grupa 3 × 8 s"] = {
+		before = 167.8758629,
+		after = 170.2884965,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 15|T-SK2"] = {
+		before = 2.632537196,
+		after = 2.649249292,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 15|T-SK3"] = {
+		before = 1.213109774,
+		after = 1.221639191,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 15|grupa 3 × 8 s"] = {
+		before = 345.3332237,
+		after = 349.9689615,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 10|T-SK2"] = {
+		before = 2.182126966,
+		after = 2.194976541,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 10|T-SK3"] = {
+		before = 1.229212325,
+		after = 1.239578664,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 10|grupa 3 × 8 s"] = {
+		before = 167.8758629,
+		after = 170.2884965,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 15|T-SK2"] = {
+		before = 2.632537196,
+		after = 2.649249292,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 15|T-SK3"] = {
+		before = 1.213109774,
+		after = 1.221639191,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 15|grupa 3 × 8 s"] = {
+		before = 345.3332237,
+		after = 349.9689615,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
+		before = 82.56756972,
+		after = 122.900579,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
+		before = 94.70936832,
+		after = 142.6923618,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
+		before = 117.5924621,
+		after = 179.0342984,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
+		before = 120.7155324,
+		after = 194.5917811,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
+		before = 143.2060133,
+		after = 222.5737416,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
+		before = 157.9288793,
+		after = 247.4379409,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
+		before = 167.4624501,
+		after = 264.0300079,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
+		before = 201.3197188,
+		after = 315.0429315,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
+		before = 212.3952404,
+		after = 338.7929746,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
+		before = 229.261811,
+		after = 368.0736135,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
+		before = 3.776130176,
+		after = 4.470948611,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
+		before = 5.576021134,
+		after = 7.042133895,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
+		before = 8.957714907,
+		after = 11.66905631,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
+		before = 17.60349483,
+		after = 24.37207337,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
+		before = 26.39774728,
+		after = 36.92559914,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
+		before = 33.88955272,
+		after = 48.80671385,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
+		before = 46.45088325,
+		after = 67.55865022,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
+		before = 55.6861365,
+		after = 82.66971659,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
+		before = 78.98005002,
+		after = 119.4866292,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
+		before = 1804.476776,
+		after = 2798.171752,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 } :: { [string]: AllowedDiff }
 

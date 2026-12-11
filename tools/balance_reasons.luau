@@ -892,6 +892,10 @@ return {
 			{ session = "S89", why = "B: +8 -> +6 % per Fury stack (R1 at 100 2.65 -> 2.60)" },
 		},
 		["Skills/Warrior:[rend].breakpoints[10].a.values.bleed"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{ session = "S89", why = "R4: 10A +30 -> +70 bleed, gain 0.07 -> 0.18 (band 0.17-0.28)" },
 		},
 		["Skills/Warrior:[titansWrath].values.dmg[1]"] = {
@@ -1029,11 +1033,21 @@ return {
 		["Skills/Cleric:[brandOfLight].values.dmg[2]"] = {
 			{ session = "S89", why = "D: 170 -> 260 (rank 10 at 62: 70 and 100)" },
 		},
-		["Skills/Cleric:[brandOfLight].values.dot[1]"] = { { session = "S89", why = "D: burn 140 -> 170" } },
+		["Skills/Cleric:[brandOfLight].values.dot[1]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+			{ session = "S89", why = "D: burn 140 -> 170" },
+		},
 		["Skills/Cleric:[brandOfLight].values.dot[2]"] = {
 			{ session = "S89", why = "D: burn 240 -> 320 (ratio at 100 0.925, band 0.87-0.93)" },
 		},
 		["Skills/Cleric:[brandOfLight].breakpoints[5].a.values.dot"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{ session = "S89", why = "R4: 5A +30 -> +80 burn, gain 0.04 -> 0.11-0.16 (band 0.08-0.17)" },
 		},
 		["Skills/Cleric:[hammerOfHeaven].values.dmg[1]"] = {
@@ -1951,6 +1965,10 @@ return {
 		},
 		["Skills/Hunter:[venomArrow].values.poison[2]"] = {
 			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+			{
 				session = "S90",
 				why = "120 -> 50: C R1: rank > 20 nearly flat (R1 of every Hunter build; rank <= 20 pinned in SkillCurves)",
 			},
@@ -1963,6 +1981,10 @@ return {
 			},
 		},
 		["Skills/Hunter:[venomSnare].breakpoints[10].b.values.poison"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{
 				session = "S90",
 				why = "50 -> 98: G1 R4: option gain into 0.08-0.17 (5) / 0.17-0.28 (10), |A - B| <= 0.05 (ROZWOJ 0, 2.7)",
@@ -1999,6 +2021,10 @@ return {
 		},
 		["Skills/Hunter:[venomSnare].values.poison[1]"] = {
 			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+			{
 				session = "S90",
 				why = "60 -> 285: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6)",
 			},
@@ -2008,6 +2034,10 @@ return {
 			},
 		},
 		["Skills/Hunter:[venomSnare].values.poison[2]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{
 				session = "S90",
 				why = "110 -> 290: D: Kłusownik area 8 s >= 1.15 Marksman, 1 target 1.05-1.15 base, R3 <= 2.0 (ROZWOJ 11.6)",
@@ -6734,6 +6764,10 @@ return {
 		},
 		["Skills/Hunter:[venomArrow].breakpoints[10].b.values.poison"] = {
 			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+			{
 				session = "S144",
 				why = "10B 60 -> 28: R4 on the Crossbow's Trapper 0.45 -> 0.22 (band 0.17-0.28, |A - B| <= 0.05)",
 			},
@@ -6755,6 +6789,10 @@ return {
 			},
 		},
 		["Skills/Hunter:[piercingArrow].breakpoints[5].b.effect.value"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{
 				session = "S144",
 				why = "5B bleed 50 -> 40: rank 5 is reached at 19 now, R4 at 20 0.20 -> 0.16 (the S91 band 0.08-0.17)",
@@ -7328,6 +7366,10 @@ return {
 		},
 		["Skills/Warrior:[cleave].breakpoints[5].b.values.bleed"] = {
 			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+			{
 				session = "S146",
 				why = "+20 -> +15: R4 of 5B 0.22 -> 0.16 at 45-100 (10A's stacks with Rending Cuts first), 0.12 -> 0.09 at 20 (0.08-0.17); R4_REPORT entry removed",
 			},
@@ -7351,6 +7393,10 @@ return {
 			},
 		},
 		["SkillCurves:knots.brandOfLight.dot[8]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{ session = "S146", why = "new: rank 8 (43) 270 -> 237 with dmg[8]" },
 		},
 		["SkillCurves:knots.judgement.dmg[2]"] = {
@@ -7436,6 +7482,10 @@ return {
 			},
 		},
 		["Skills/Hunter:[toxicTips].values.tip[2]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
 			{
 				session = "S147",
 				why = "20 -> 30 (ranks 2-5 from 29): R9 of the Crossbow, damage over time 0.20-0.24 -> 0.26-0.32 at 45-100",
@@ -8897,6 +8947,18 @@ return {
 			{
 				session = "2026-12-11",
 				why = "audit 2026-12-11: witchCounsel (lvl 39) gave Great potions that need lvl 45; same 5 as Large potions (potions of its level)",
+			},
+		},
+		["Skills/Hunter:[toxicTips].values.tip[1]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
+			},
+		},
+		["Skills/Hunter:[venomArrow].values.poison[1]"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
 			},
 		},
 	} :: { [string]: { Reason } },

@@ -31,6 +31,7 @@ local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local Traits = require(ReplicatedStorage.Shared.Logic.Traits)
 
 local NO_EFFECTS: { SkillData.SkillEffect } = {}
 
@@ -281,7 +282,7 @@ local function hotOn(ctx: Ctx, entity: any, total: number, duration: number)
 	ctx.services.StatusEffect.Apply(entity, "hot", {
 		duration = duration,
 		source = ctx.player,
-		tickAmount = total / math.max(1, duration),
+		tickAmount = total / Traits.ticks(duration), -- every tick lands (Logic/Traits.ticks)
 		skillId = ctx.skill.id,
 	})
 end

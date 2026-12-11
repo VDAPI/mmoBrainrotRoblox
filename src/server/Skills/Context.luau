@@ -1037,7 +1037,7 @@ function Context.new(
 			if effect.kind == "bleed" or effect.kind == "poison" or effect.kind == "burn" then
 				-- value % of attack spread over the duration, one tick per second; S63: + dotPower (STATY 4); S70: burn
 				-- too (Brand of Light); PvP x0.6 comes once in StatusEffectService.Apply
-				tickAmount = math.max(1, ctx.attack() * effectValue / 100 / math.max(1, duration))
+				tickAmount = math.max(1, ctx.attack() * effectValue / 100 / Traits.ticks(duration))
 					* (1 + services.Combat.DotBonus(player, effect.kind) / 100)
 			elseif effect.kind == "hot" and effect.hpPct ~= nil and entity.kind == "player" and entity.player then
 				-- S73 (ROZWOJ 7.5, 14.2): hpPct % of the target's max HP per second with the caster's heal bonuses,

@@ -398,9 +398,9 @@ return Build.class("Cleric", "mana", "magic", {
 		range = 12,
 		holy = true,
 		-- S145: rank 4 (level 27) keeps the old rank 1 (26, Data/SkillCurves); ranks 1-3 lower (R1 at 20)
-		values = { dmg = { 30, 260 }, dot = { 35, 320 } },
+		values = { dmg = { 30, 260 }, dot = { 27, 320 } },
 		effects = { { kind = "burn", duration = 6, value = "dot" } },
-		breakpoints = Build.bp2({ a = { values = { dot = 80 } }, b = { splash = { radius = 5, pct = 40 } } }, {
+		breakpoints = Build.bp2({ a = { values = { dot = 67 } }, b = { splash = { radius = 5, pct = 40 } } }, {
 			a = { lifesteal = 20 },
 			b = { effect = { kind = "vulnerability", duration = 8, value = 8, category = "enemyWeak" } },
 		}),

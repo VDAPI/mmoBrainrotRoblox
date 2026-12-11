@@ -289,7 +289,7 @@ return Build.class("Warrior", "energy", "phys", {
 		effects = { { kind = "bleed", duration = 5, value = "bleed" } },
 		breakpoints = Build.bp2(
 			-- S146: 5B bleed +20 -> +15 (R4 0.22 -> 0.16 at 45-100 with 10A's stacks, 0.09 at 20)
-			{ a = { add = { angle = 30 } }, b = { values = { bleed = 15 } } },
+			{ a = { add = { angle = 30 } }, b = { values = { bleed = 14 } } },
 			{ a = { bleedStacks = 3 }, b = { lifesteal = 12 } }
 		),
 		glyph = "🪓",
@@ -311,7 +311,7 @@ return Build.class("Warrior", "energy", "phys", {
 		effects = { { kind = "bleed", duration = 6, value = "bleed" } },
 		breakpoints = Build.bp2(
 			{ a = { execute = 30 }, b = { lifesteal = 15 } },
-			{ a = { values = { bleed = 70 } }, b = { splash = { radius = 6, pct = 50 } } }
+			{ a = { values = { bleed = 58 } }, b = { splash = { radius = 6, pct = 50 } } }
 		),
 		glyph = "🗡",
 	},

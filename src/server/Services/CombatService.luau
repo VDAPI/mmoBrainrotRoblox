@@ -447,7 +447,7 @@ function CombatService.ToxicTip(player: Player, entity: any, pct: number, attack
 		return false
 	end
 	state.tips = Crossbow.tipRecord(tips, entity.id, t, rules.tipGap)
-	local tick = math.max(1, attack * pct / 100 / rules.tipDuration)
+	local tick = math.max(1, attack * pct / 100 / Traits.ticks(rules.tipDuration))
 		* (1 + CombatService.DotBonus(player, "poison") / 100)
 	return CombatService.ApplyPoison(player, entity, {
 		duration = rules.tipDuration,

@@ -3015,7 +3015,8 @@ function Hunt.toxicTip(state: any, tg: any, pct: number, attack: number, gapless
 	applyPoison(state, tg, {
 		duration = rules.tipDuration,
 		value = pct,
-		tickAmount = math.max(1, attack * pct / 100 / rules.tipDuration) * (1 + dotBonus(state, "poison") / 100),
+		tickAmount = math.max(1, attack * pct / 100 / Traits.ticks(rules.tipDuration))
+			* (1 + dotBonus(state, "poison") / 100),
 		maxStacks = rules.tipStacks,
 		skillId = rules.tipKey,
 	})
@@ -3538,7 +3539,7 @@ local function applyEffect(ctx: Ctx, entity: any, effect: any, scale: number?, d
 	end
 	local tickAmount: number? = nil
 	if kind == "bleed" or kind == "poison" or kind == "burn" then
-		tickAmount = math.max(1, attackOf(ctx) * value / 100 / math.max(1, duration))
+		tickAmount = math.max(1, attackOf(ctx) * value / 100 / Traits.ticks(duration))
 			* (1 + dotBonus(state, kind) / 100)
 	elseif kind == "hot" then
 		if entity.who == nil then
@@ -4682,7 +4683,7 @@ H.hot = function(ctx)
 	local total = healAmount(ctx, who, "heal") * healFactor(state, who, false)
 	apply(state, entityOf(state, who), "hot", {
 		duration = duration,
-		tickAmount = total / math.max(1, duration),
+		tickAmount = total / Traits.ticks(duration),
 		skillId = ctx.id,
 	})
 	return true

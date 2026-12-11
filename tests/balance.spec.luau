@@ -2208,7 +2208,7 @@ T.describe("SkillModel: class mechanics (S86)", function()
 	end)
 
 	T.it(
-		"B3 burn: Brand of Light's ticks = Traits.ticks(duration) x max(1, attack x value / duration) x DotBonus",
+		"B3 burn: Brand of Light's ticks = Traits.ticks(duration) x max(1, attack x value / Traits.ticks(duration)) x DotBonus",
 		function()
 			local inq = SkillModel.byKey("inquisitor.solo")
 			local L = 45
@@ -2233,7 +2233,7 @@ T.describe("SkillModel: class mechanics (S86)", function()
 			local attack = sp.p.values.magAtk * sp.speedMul
 			local dot = (sp.p.hooks.dotPower or 0)
 			local expected = Traits.ticks(duration)
-				* math.max(1, attack * value / 100 / math.max(1, duration))
+				* math.max(1, attack * value / 100 / Traits.ticks(duration))
 				* (1 + dot / 100)
 			T.expect(near1(ticks, expected, 0.01)).toBe(true)
 			-- a dying target: no tick after its death. The first target has the hit plus 1.5 ticks of HP (it dies on a
