@@ -323,6 +323,10 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	local duration = options.duration
 	local tickAmount = options.tickAmount
+	-- owner 2026-12-11: stuns from players last Config.BossStunMultiplier as long on bosses and Elite II
+	if kind == "stun" and options.source ~= nil and StatusEffectService.IsBossLike(entity) then
+		duration = Traits.bossStun(duration)
+	end
 	if entity.kind == "player" and options.source and options.source ~= entity.player then
 		-- Taunt only works on monsters; crowd control from players is shorter on players (S10).
 		if kind == "taunt" then
@@ -1218,6 +1222,9 @@ local function tickEntity(entity: any, list: { Effect }, t: number)
 				if effect.kind == "poison" then
 					-- S63 (STATY 5): poison resistance weakens every poison tick (items and skills).
 					amount *= Damage.resMul(StatService.GetValue(entity.player, "resPoison"))
+				elseif effect.kind == "burn" then
+					-- owner 2026-12-11: fire resistance weakens every burn tick the same way
+					amount *= Damage.resMul(StatService.GetValue(entity.player, "resFire"))
 				end
 				local _, filtered = ResourceService.Damage(entity.player, amount, effect.kind)
 				StatusEffectService.Ticked:Fire(entity, effect, filtered)

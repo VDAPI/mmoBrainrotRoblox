@@ -1203,7 +1203,10 @@ local function applyTraitEffect(
 			end
 			state.shockAt[target.id] = clock
 			if target.kind == "monster" and target.monster then
-				target.monster:DelayAttack(spec.duration, spec.delayShare or 0)
+				target.monster:DelayAttack(
+					if StatusEffectService.IsBossLike(target) then Traits.bossStun(spec.duration) else spec.duration,
+					spec.delayShare or 0
+				)
 			end
 		end
 	end

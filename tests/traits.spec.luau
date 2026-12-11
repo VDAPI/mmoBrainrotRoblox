@@ -1,5 +1,6 @@
 --!strict
 local Combat = require("../src/shared/Data/Combat")
+local Config = require("../src/shared/Config")
 local Damage = require("../src/shared/Logic/Damage")
 local ItemTraits = require("../src/shared/Data/ItemTraits")
 local SkillData = require("../src/shared/Data/Skills")
@@ -259,6 +260,14 @@ T.describe("Traits: rhythm and player state (S65)", function()
 			T.expect({ id, byHook[id] or 1 }).toEqual({ id, 1 })
 		end
 		T.expect(Combat.pvp.frostbite * 6).toBe(3)
+	end)
+end)
+
+T.describe("Traits: stuns on bosses (owner 2026-12-11)", function()
+	T.it("a player's stun lasts half as long on a boss", function()
+		T.expect(Config.BossStunMultiplier).toBe(0.5)
+		T.expect(Traits.bossStun(2)).toBe(1)
+		T.expect(Traits.bossStun(-1)).toBe(0)
 	end)
 end)
 

@@ -6,6 +6,7 @@
 
 local BuffCategories = require("../Data/BuffCategories")
 local Combat = require("../Data/Combat")
+local Config = require("../Config")
 local Stats = require("../Data/Stats")
 
 local Traits = {}
@@ -244,6 +245,11 @@ function Traits.elementPlan(
 		return { kind = "arc", pct = spec.arcPct * (1 + r / 100), duration = 0, sameTarget = sameTarget }
 	end
 	return nil
+end
+
+-- owner 2026-12-11: how long a stun from a player lasts on a boss or Elite II (Config.BossStunMultiplier).
+function Traits.bossStun(duration: number): number
+	return math.max(0, duration) * Config.BossStunMultiplier
 end
 
 return Traits

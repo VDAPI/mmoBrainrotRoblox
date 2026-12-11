@@ -267,6 +267,8 @@ local Config = {
 	PvpCombatLock = 15,
 	-- Crowd control from players lasts this fraction on players (DESIGN §3.3, S10).
 	PvpCcMultiplier = 0.5,
+	-- owner 2026-12-11: stuns from players last this fraction on bosses and Elite II (Logic/Traits.bossStun).
+	BossStunMultiplier = 0.5,
 	-- A kill counts for the last player who hit the victim within this many seconds.
 	PvpKillCredit = 10,
 	-- Duels on the city arena (S10).
