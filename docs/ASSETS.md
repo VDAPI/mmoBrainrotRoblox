@@ -20,11 +20,13 @@ właściciel (`docs/GRAFIKA.md` 6).
 | `Data/Ambience` (pętle otoczenia) | Creator Store, twórcy ProSoundEffects i APMOfficial | warunki Creator Store | W27, 2026-10-20 | — | lista w „Dźwięk otoczenia (W27)” |
 | `art/vfx/*.png` (25 tekstur efektów) | własne, wygenerowane (`tools/vfx/make_textures.py`) | własne | S112, 2026-10-14 | — | przebudowa i wgranie: `docs/ANIMACJE.md` → „Tekstury efektów” |
 | `art/ui/**` (232 grafiki interfejsu: 6 atlasów, 30 obrazów JPEG), `wiki/public/img/og/{base,default-art}.png` | własne, ChatGPT / Codex (właściciel, folder Graphics, `BRAKI-GRAFIK*.md`) | własne (warunki OpenAI) | S119, 2026-10-14 | — | `tools/icons/import_ui.py` (128 px, JPEG 90), oryginały poza repo |
+| `art/pets/*.glb` (8 petów ze szkieletem i teksturą: lis, lis śnieżny, ogar, kot, sowa, smok, żaba, ognik) → `ReplicatedStorage.Assets.Pets.pet_*` (Import 3D, Rig Type Custom, `sort_imports`) | własne, Blender `tools/pets` (chmura, bpy 5.3.1) | własne | 2026-12-11 | — | przebudowa: `docs/JAK-DODAC.md` → „Pet ze szkieletem” |
 
 ## Gdzie co leży
 
 - `assets/Monsters/<nazwa>.rbxm` → `ReplicatedStorage.Assets.Monsters.<nazwa>` (Rojo, `default.project.json`).
-- `assets/Pets/<petId>.rbxm` → `ReplicatedStorage.Assets.Pets.<petId>` (statyczny model peta, zastępuje generator bez wpisu w danych).
+- `assets/Pets/<petId>.rbxm` → `ReplicatedStorage.Assets.Pets.<petId>` (statyczny model peta, zastępuje generator bez wpisu w danych);
+  od 2026-12-11 pety ze szkieletem `pet_<model>` z `art/pets` (Import 3D, `sort_imports`; ruch `Data/PetRigs`).
 - `assets/Npcs/<npcId>.rbxm` → `ReplicatedStorage.Assets.Npcs.<npcId>` (W30: model NPC z Tripo, bez wpisu w danych;
   `NpcService` dopasowuje go do wysokości figury, przyspawa i chowa figurę R15; atrybuty modelu `Scale` 0,5–2 i `Yaw`
   w stopniach; `guard` służy obu strażnikom; prompty `wyglad/TRIPO-NPC.md`).
