@@ -17655,7 +17655,7 @@ Pozycje `unmodelled` (po S86 tylko nieznane klucze; haki bez wpływu na metryki 
 | T-SK6 Cleric inquisitor.solo grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 | T-SK6 Cleric inquisitor.bulwark grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 
-Tabele S85 liczą się 5,9 s (siatka, leczenie, porównania).
+Tabele S85 liczą się 5,5 s (siatka, leczenie, porównania).
 
 ## Klasy i ścieżki (S86)
 
@@ -20710,7 +20710,7 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | mage.tsk4 · arcanist.arcanistOverload · 70 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,09 | 2,75 | **-24%** |
 | mage.tsk4 · arcanist.arcanistOverload · 100 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,06 | 2,79 | **-26%** |
 
-Tabele S86 liczą się 43,6 s.
+Tabele S86 liczą się 43,9 s.
 
 ## Poprawki globalne (S87)
 
