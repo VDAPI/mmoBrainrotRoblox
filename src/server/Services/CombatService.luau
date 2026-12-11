@@ -48,6 +48,7 @@ local Crossbow = require(Shared.Logic.Crossbow)
 local Burn = require(Shared.Logic.Burn)
 local Chill = require(Shared.Logic.Chill)
 local Shock = require(Shared.Logic.Shock)
+local Skills = require(Shared.Logic.Skills)
 local Classes = require(Shared.Data.Classes)
 local Context = require(script.Parent.Parent.Skills.Context)
 local DamageText = require(Shared.Logic.DamageText)
@@ -1057,8 +1058,11 @@ local function maxResourceOf(player: Player): (Types.ResourceId?, number)
 	if not class then
 		return nil, 0
 	end
-	local id = if class.resource == "mana" then "maxMana" else "maxEnergy"
-	return class.resource, StatService.GetValue(player, id)
+	if class.resource == "mana" and character then
+		-- 2026-12-11: returns on mana follow the level's mana flow (Skills.manaFlow), as costs and regeneration do
+		return class.resource, StatService.GetValue(player, "maxMana") * Skills.manaFlow(character.level)
+	end
+	return class.resource, StatService.GetValue(player, "maxEnergy")
 end
 
 -- resourceOnHit (STATY 4, 6): at most Combat.resourceOnHitCap % of the maximum per hit, once per resourceOnHitGap.
@@ -1498,7 +1502,9 @@ function CombatService.DealDamage(
 	end
 	local manaOnHit = hook(player, "manaOnHit")
 	if manaOnHit > 0 and result.amount > 0 then
-		ResourceService.Add(player, "mana", StatService.GetValue(player, "maxMana") * manaOnHit / 100)
+		local character = PlayerStateService.GetCharacter(player)
+		local flow = if character then Skills.manaFlow(character.level) else 1 -- 2026-12-11 (Skills.manaFlow)
+		ResourceService.Add(player, "mana", StatService.GetValue(player, "maxMana") * flow * manaOnHit / 100)
 	end
 	if result.lifesteal > 0 then
 		local healed = ResourceService.Heal(player, result.lifesteal)

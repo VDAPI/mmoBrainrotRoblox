@@ -41,6 +41,14 @@ local Data: LevelCurvesData = {
 			{ 70, 1.865 },
 			{ 100, 2.1 },
 		},
+		-- Mana flow (owner 2026-12-11: "at 100 the Mage's spells cost 50 mana out of 4000"). Every mana cost
+		-- (Skills.cost on top of "manaCost.<classId>", Skills.drain), the mana regeneration (StatCalc) and the returns per
+		-- hit / kill / charge are multiplied by this, so T-SK4 (demand / regeneration) keeps its tuning while a full pool
+		-- lasts 1 / manaFlow as long: an 8 s Mage burst takes ~35-45 % of the pool from 30 up (was 15-20 %). The top
+		-- eases to 2.3 at 100: the ultimates there already put the burst at ~46 % (x2.3 = ~105 %, the R9 fire burst
+		-- still holds), and manaCost.Mage x manaFlow never falls (4.66 / 4.75 / 4.83 at 70 / 85 / 100).
+		-- Pool restores (Evocation, potions) stay % / flat. 1-20 unchanged.
+		manaFlow = { { 20, 1 }, { 30, 1.5 }, { 45, 2.2 }, { 70, 2.5 }, { 85, 2.4 }, { 100, 2.3 } },
 		-- Potion interval = Config.PotionCooldown x this (owner answer 28): 1.5 s to 20, 6 s at 45, ~10 s from 70.
 		potionCooldown = { { 20, 1 }, { 45, 4 }, { 70, 6.67 }, { 100, 6.67 } },
 		-- Magic-attack part of heals and shields (ROZWOJ 9.2). S87 (T-SK5): mid-band 0.30 for the dungeon Healer on the

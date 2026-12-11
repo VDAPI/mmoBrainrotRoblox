@@ -216,7 +216,7 @@ local function costAndCooldown(use: any, skill: SkillData.SkillDef, rank: number
 		-- S80: mana per tick as the server drains it; without the character's pool (preview) the data's percent
 		local maxMana = use(maxManaValue)
 		local drain = if type(maxMana) == "number" and maxMana > 0
-			then Skills.drain(def, rank, maxMana, mods) / maxMana * 100
+			then Skills.drain(def, rank, maxMana, mods, levelOf(use)) / maxMana * 100
 			else Skills.valueAt(def, "drain", rank)
 		text = Text.get(use, "skills.cost.drain", { drain = math.floor(drain * 10 + 0.5) / 10 })
 	elseif cost > 0 and skill.resource then

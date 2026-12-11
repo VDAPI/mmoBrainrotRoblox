@@ -1929,7 +1929,7 @@ T.describe("Skill model (S85)", function()
 	end)
 
 	T.it("resources and formulas: Skills.cost, flat energy / Cleric mana, weapon normalisation, DEX rating", function()
-		-- Mage mana per cast = Skills.cost (the manaCost curve), Cleric and energy flat
+		-- Mage mana per cast = Skills.cost (the manaCost curve), all mana x manaFlow (2026-12-11), energy flat
 		for _, spec in { { "Mage", "firebolt", 70 }, { "Cleric", "holyStrike", 70 }, { "Warrior", "brutalStrike", 70 } } do
 			local classId, skillId, L = spec[1], spec[2], spec[3]
 			local base = SkillModel.builds(classId)[1]
@@ -1948,7 +1948,10 @@ T.describe("Skill model (S85)", function()
 			T.expect(math.abs(r.spent / casts - cost) < 1e-6).toBe(true)
 			local flat = Skills.scaled(def, def.cost, rank)
 			if classId == "Mage" then
-				T.expect(math.abs(cost / flat - LevelCurves.at("manaCost.Mage", L)) < 1e-6).toBe(true)
+				local curve = LevelCurves.at("manaCost.Mage", L) * LevelCurves.at("manaFlow", L)
+				T.expect(math.abs(cost / flat - curve) < 1e-6).toBe(true)
+			elseif sp.resource == "mana" then
+				T.expect(math.abs(cost / flat - LevelCurves.at("manaFlow", L)) < 1e-6).toBe(true)
 			else
 				T.expect(math.abs(cost - flat) < 1e-6).toBe(true)
 			end
@@ -2551,7 +2554,8 @@ T.describe("SkillModel: class mechanics (S86)", function()
 				def,
 				rank,
 				r.poolMax,
-				{ costReduce = sp.p.values.costReduce or 0, hooks = sp.pathHooks, charges = 0 }
+				{ costReduce = sp.p.values.costReduce or 0, hooks = sp.pathHooks, charges = 0 },
+				sp.level
 			)
 			T.expect(near1(r.spent, drain * ticks, 1e-6)).toBe(true)
 			local dmg, growth = Skills.valueAt(def, "dmg", rank), Skills.valueAt(def, "growth", rank)

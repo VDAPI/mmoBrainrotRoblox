@@ -755,7 +755,13 @@ function SkillController.Cost(skillId: string): (number, string?)
 	local cost = Skills.cost(def, rank, State.Get({ "character", "level" }) or 1, skill.class, mods)
 	if def.type == "beam" then
 		-- S80: a beam needs the mana of one tick (Skills.drain, as the server counts it)
-		cost = Skills.drain(def, rank, State.Get({ "derived", "values", "maxMana" }) or 0, mods)
+		cost = Skills.drain(
+			def,
+			rank,
+			State.Get({ "derived", "values", "maxMana" }) or 0,
+			mods,
+			State.Get({ "character", "level" }) or 1
+		)
 	end
 	return cost, skill.resource
 end

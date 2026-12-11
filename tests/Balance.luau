@@ -8165,6 +8165,28 @@ do
 	do
 		add(key, "S147", baseWhy)
 	end
+	-- 2026-12-11 (owner: "at 100 the Mage's spells cost 50 of 4000 mana"): Data/LevelCurves manaFlow multiplies every
+	-- mana cost, the mana regeneration and the returns, so T-SK4 holds but a full pool lasts ~1/2 as long. Fights from a
+	-- full pool (Arcanist boss 180 s, the guards' sustained 60 s) feel the pool more at the curve's top (45, 70-85):
+	-- the Arcanist's boss gain against the Destroyer's area gain 0.14 at 45 and 0.13 at 100 (r5a), and a guard at 40-44 / 90-95 is now
+	-- above the value at its anchor (45 / 70, same T-SK1 as before the change); the owner judges in play
+	local flowWhy = "2026-12-11 manaFlow: koszt i regeneracja many rosną z poziomem, pełna pula starcza na krócej; "
+		.. "walki z pełnej puli (boss 180 s, 60 s) czują ją mocniej na szczycie krzywej (45, 70-85); ocena właściciela w grze"
+	for _, key in
+		{
+			"path.destroyer.destroyerExp.L45.r5a.mage|Niszczyciel obszar 60 s / baza",
+			"path.arcanist.arcanistBoss.L45.r5a.mage|Arkanista boss 180 s / baza",
+			"path.destroyer.destroyerExp.L100.r5a.mage|Niszczyciel obszar 60 s / baza",
+			"path.arcanist.arcanistBoss.L100.r5a.mage|Arkanista boss 180 s / baza",
+			"R.duskwood.guard.tsk1.Mage.base.40",
+			"R.duskwood.guard.tsk1.Mage.destroyer.destroyerFire.44",
+			"R.duskwood.guard.tsk1.Mage.destroyer.destroyerLightning.44",
+			"R.frostpeak.guard.tsk1.Mage.destroyer.destroyerIce.90",
+			"R.frostpeak.guard.tsk1.Mage.destroyer.destroyerIce.95",
+		}
+	do
+		add(key, "2026-12-11", flowWhy)
+	end
 end
 
 -- Whether a GLOBAL_REPORT_ONLY key matches `row` (an id, `id|label` or a prefix of it ending in `*`).

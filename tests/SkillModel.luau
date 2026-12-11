@@ -3138,7 +3138,8 @@ local function applyOnHit(state: any, tg: any, hit: number, o: any)
 	end
 	local pct = hook(state, "resourceOnHit")
 	if pct > 0 then
-		local amount = Traits.resourceOnHit(pct, state.poolMax, state.resourceAt, state.t)
+		local flow = if state.resource == "mana" then Skills.manaFlow(state.sp.level) else 1 -- 2026-12-11
+		local amount = Traits.resourceOnHit(pct, state.poolMax * flow, state.resourceAt, state.t)
 		if amount > 0 then
 			state.gainReturn(amount)
 			state.resourceAt = state.t
@@ -3287,7 +3288,7 @@ dealDamage = function(state: any, tg: any, o: HitOpts): number
 	if amount > 0 then
 		local manaOnHit = hook(state, "manaOnHit")
 		if manaOnHit > 0 and state.resource == "mana" then
-			state.gainReturn(v.maxMana * manaOnHit / 100)
+			state.gainReturn(v.maxMana * Skills.manaFlow(state.sp.level) * manaOnHit / 100)
 		end
 		local lifesteal = math.clamp(v.lifesteal or 0, 0, LIFESTEAL_CAP) -- mirrors Damage.lifestealOf (final amount)
 		if lifesteal > 0 then
@@ -3818,7 +3819,8 @@ damage = function(ctx: Ctx, tg: any, percent: number, options: { [string]: any }
 	-- S86 (B14) mirrors Context.damage Cascade: an area spell's kill gives areaKillMana % of max mana
 	local killPct = pathHook(state, "areaKillMana")
 	if killPct > 0 and not tg.dummy then
-		local mana = Skills.areaKillMana(ctx.tag, before > 0 and tg.hp <= 0, amount, killPct, state.poolMax)
+		local poolFlow = state.poolMax * Skills.manaFlow(state.sp.level) -- 2026-12-11 (Skills.manaFlow)
+		local mana = Skills.areaKillMana(ctx.tag, before > 0 and tg.hp <= 0, amount, killPct, poolFlow)
 		if mana > 0 and state.resource == "mana" then
 			state.gainReturn(mana)
 			state.cascade += mana
@@ -4964,7 +4966,7 @@ H.beam = function(ctx)
 	if not tg then
 		return false
 	end
-	local drain = Skills.drain(ctx.def, ctx.rank, state.poolMax, ctx.costMods)
+	local drain = Skills.drain(ctx.def, ctx.rank, state.poolMax, ctx.costMods, state.sp.level)
 	if drain > 0 and not state.unlimited and state.pool + EPS < drain then
 		return false
 	end
@@ -5250,7 +5252,7 @@ local function finished(ctx: Ctx)
 		state.charges = { stacks = 0, expiresAt = 0 }
 		local reclaim = pathHook(state, "chargeReclaim")
 		if reclaim > 0 and spent > 0 and state.resource == "mana" then
-			state.gainReturn(state.poolMax * reclaim / 100 * spent)
+			state.gainReturn(state.poolMax * Skills.manaFlow(state.sp.level) * reclaim / 100 * spent)
 		end
 	elseif ctx.spell and chargesEnabled(state) then
 		giveCharges(state, nil)

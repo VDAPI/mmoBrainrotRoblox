@@ -612,9 +612,13 @@ function Skills.cost(skill: SkillDef, rank: number, level: number, classId: stri
 	if base <= 0 then
 		return 0, 0
 	end
-	local curve = "manaCost." .. classId
-	if skill.resource == "mana" and LevelCurves.has(curve) then
-		base *= LevelCurves.at(curve, level)
+	if skill.resource == "mana" then
+		local curve = "manaCost." .. classId
+		if LevelCurves.has(curve) then
+			base *= LevelCurves.at(curve, level)
+		end
+		-- 2026-12-11: every mana cost follows the pool (Skills.manaFlow; regeneration grows with it)
+		base *= Skills.manaFlow(level)
 	end
 	return applyCostMods(skill, base, mods)
 end
@@ -632,11 +636,12 @@ function Skills.manaDemand(list: { DemandEntry }, level: number, classId: string
 	return total
 end
 
--- S80: Arcane Torrent's mana per tick. Percent of max mana, so no mana curve (ROZWOJ 12.5); the same modifiers as
--- Skills.cost (one rule for the server, the bar and the tooltip).
-function Skills.drain(skill: SkillDef, rank: number, maxMana: number, mods: CostMods?): (number, number)
+-- S80: Arcane Torrent's mana per tick. Percent of max mana, so no "manaCost.<classId>" curve (ROZWOJ 12.5); the
+-- same modifiers as Skills.cost (one rule for the server, the bar and the tooltip). 2026-12-11: x the manaFlow curve
+-- at `level` (the regeneration grows with it, so the beam keeps its weight against it); no level = 1 (as level 1-20).
+function Skills.drain(skill: SkillDef, rank: number, maxMana: number, mods: CostMods?, level: number?): (number, number)
 	local pct = if skill.values.drain ~= nil then Skills.valueAt(skill, "drain", rank) else 0
-	local base = maxMana * pct / 100
+	local base = maxMana * pct / 100 * Skills.manaFlow(level or 1)
 	if base <= 0 then
 		return 0, 0
 	end
@@ -1183,7 +1188,15 @@ function Skills.zoneKind(element: string?): string
 	return "arcane"
 end
 
--- Cascade (areaKillMana): mana an area spell's killing hit gives, pct % of max mana.
+-- 2026-12-11: multiplier of every mana flow at character level `level` (Data/LevelCurves manaFlow): mana costs,
+-- the regeneration (StatCalc) and the passive returns per hit / kill / charge (manaOnHit, resourceOnHit on mana,
+-- Cascade, Charge Reclaim). The pool and pool restores (Evocation, potions) do not use it. 1 up to level 20.
+function Skills.manaFlow(level: number): number
+	return LevelCurves.at("manaFlow", level)
+end
+
+-- Cascade (areaKillMana): mana an area spell's killing hit gives, pct % of max mana (callers pass max mana x
+-- Skills.manaFlow).
 function Skills.areaKillMana(tag: string, killed: boolean, dealt: number, pct: number, maxMana: number): number
 	if tag == "area" and killed and dealt > 0 and pct > 0 then
 		return maxMana * pct / 100

@@ -785,6 +785,10 @@ czekają na koniec przebudowy, więc nie robią ich wcześniej; jeśli któryś 
   czynnych źródeł jak Inwokacja, które ścieżka liczy osobno. Sama podstawa z tą krzywą ma po 45. ok. 1,0–1,3 (S87);
   cel osiągają umiejętności i koszty ścieżek (12.7). Kapłan bez zmian. Jedna funkcja `Skills.cost(skill, rank, L,
   classId, mods)` dla serwera, opisu, paska i wiki.
+- Przepływ many (2026-12-11, właściciel: „na 100 skille kosztują 50 many przy 4000 many”): krzywa `manaFlow`
+  (1 / 1,5 / 2,2 / 2,5 / 2,4 / 2,3 na 20 / 30 / 45 / 70 / 85 / 100) mnoży każdy koszt many (Mag na `manaCost.Mage`,
+  Kapłan płasko, Strumień), regenerację many i bierne zwroty many (manaOnHit, resourceOnHit na manie, Kaskada,
+  Odzysk Ładunków). T-SK4 bez zmian, pełna pula starcza na 1 / manaFlow tyle walki. Energia bez zmian.
 - Mikstury: odstęp `1,5 s × potionCooldown(L)`, kotwice 1 / 4 / 6,67 / 6,67 (1,5 s do 20., ok. 6 s na 45., ok. 10 s od
   70.), od poziomu postaci. `PotionService.drink` i `Hud/PotionBar` (dziś dzieli przez `Config.PotionCooldown`) biorą
   odstęp z jednej funkcji w `Logic`; wiki pokazuje tę funkcję.

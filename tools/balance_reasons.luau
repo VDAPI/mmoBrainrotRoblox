@@ -410,6 +410,12 @@ return {
 				why = "manaCost.Mage lowered from 25 (T-SK4 of the element variants: the pools cast every spell of their bar; at 45 / 70 / 100 the Arcanist's variants 2.0-2.4, the Destroyer's 2.0-2.8 but the ice Destroyer at 70); 25: 1.37 -> 1.02 (the curve never falls)",
 			},
 		},
+		["LevelCurves:curves.manaFlow*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11 (at 100 the Mage's spells cost ~50 of 4000 mana): new curve on every mana cost, the mana regeneration and the per-hit returns, so a cast is again a few % of the pool while T-SK4 keeps its tuning; 1-20 unchanged",
+			},
+		},
 		["LevelCurves:curves.manaCost.Mage[3][2]"] = {
 			{
 				session = "S87",

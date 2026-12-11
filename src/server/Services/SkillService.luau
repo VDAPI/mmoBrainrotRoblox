@@ -695,7 +695,8 @@ end
 local function startBeam(ctx: Context.Ctx, target: any, tick: (n: number) -> ()): (boolean, string?)
 	local player = ctx.player
 	local rt = runtime(player)
-	local drain = Skills.drain(ctx.skill, ctx.rank, StatService.GetValue(player, "maxMana"), ctx.costMods)
+	local drain =
+		Skills.drain(ctx.skill, ctx.rank, StatService.GetValue(player, "maxMana"), ctx.costMods, ctx.character.level)
 	if drain > 0 and not rt.infiniteResources then
 		local _, mana = ResourceService.Get(player)
 		if mana < drain then
@@ -1012,7 +1013,12 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			local spent = ctx.chargesSpent or 0
 			local reclaim = ctx.hook("chargeReclaim")
 			if reclaim > 0 and spent > 0 then
-				ResourceService.Add(player, "mana", StatService.GetValue(player, "maxMana") * reclaim / 100 * spent)
+				local flow = Skills.manaFlow(char.level) -- 2026-12-11 (Skills.manaFlow)
+				ResourceService.Add(
+					player,
+					"mana",
+					StatService.GetValue(player, "maxMana") * flow * reclaim / 100 * spent
+				)
 			end
 		elseif spell and chargesEnabled(char) then
 			giveCharges(player, caster, nil)

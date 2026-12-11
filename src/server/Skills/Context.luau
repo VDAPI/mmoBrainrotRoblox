@@ -850,7 +850,7 @@ function Context.new(
 						not entity.monster:IsAlive(),
 						result.amount,
 						killPct,
-						services.Stat.GetValue(player, "maxMana")
+						services.Stat.GetValue(player, "maxMana") * Skills.manaFlow(character.level)
 					)
 					if mana > 0 then
 						services.Resource.Add(player, "mana", mana)

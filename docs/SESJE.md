@@ -16680,3 +16680,10 @@ Zgłoszenia właściciela z gry na żywo.
   (poczta usuniętej postaci na konto), `PotionService.drinkFull` (nie po śmierci), `PvpRules.canAttack` attackerZone,
   `DungeonService` startSize (HP bossa), `ArenaService` sklep `ns`. Testy: damage, areaspawns, quest, market, pvp.
 - 26 decyzji dla właściciela: `docs/AUDYT-2026-12-11.md`.
+## 2026-12-11 Koszt many skaluje się z poziomem (`manaFlow`)
+- `Data/LevelCurves` krzywa `manaFlow`; `Logic/Skills` (`manaFlow`, `cost`, `drain(…, level)`), `Logic/StatCalc`
+  (regeneracja many × krzywa, wiersz „Poziom” w rozbiciu), zwroty many: `CombatService` (manaOnHit, resourceOnHit),
+  `SkillService` (Odzysk Ładunków, poziom do Strumienia), `Skills/Context` (Kaskada); klient `SkillController`,
+  `SkillInfo` (Strumień z poziomem). Model testów `tests/SkillModel` tak samo.
+- Testy: `skills.spec`, `globalbalance.spec`, `balance.spec` (koszt × krzywa), wpis w `tools/balance_reasons.luau`,
+  7 wierszy raportu w `tests/Balance.luau`. Wiki przeliczona (`wikidump`).

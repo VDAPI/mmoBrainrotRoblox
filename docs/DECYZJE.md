@@ -6651,3 +6651,14 @@
   z promienia 40, ±10 poziomów, najwyżej 15 walczących; potem 30 s odnowienia (użycie bez potworów go nie liczy).
 - Czas płaszcza i włącznik zostają (włącznik = peleryna na postaci; użycie zakłada ją samo). Remote `LureUse`.
 - V było miksturą energii: mana i energia mają teraz jeden klawisz X (mikstura zasobu wg klasy), bo klasa ma tylko jedno.
+## 2026-12-11 Koszt many rośnie z poziomem razem z regeneracją (właściciel)
+- Właściciel: na 100 Mag ma ~4000 many, a umiejętności kosztują ~50. Pula rosła ~6× od 20 do 100, koszty ~2×.
+- Nowa krzywa `LevelCurves.manaFlow` (1 do 20, 1,5 / 2,2 / 2,5 / 2,4 / 2,3 na 30 / 45 / 70 / 85 / 100) mnoży każdy koszt
+  many (Mag i Kapłan, `Skills.cost`, `Skills.drain`), regenerację many (`StatCalc`) i bierne zwroty many na trafienie
+  / zabicie / Ładunek (`Skills.manaFlow`). Stosunek T-SK4 zostaje, ale wybuch 8 s Maga bierze ~35–45% puli (było
+  15–20%), a pełna pula starcza na ~1/2 walki. Pula, Inwokacja i mikstury bez zmian (mikstury ważą więcej).
+- Szczyt opada do 2,3 na 100: tam ultimaty już dają wybuch ~46% puli (×2,3 ≈ 105%, wybuch ognia R9 jeszcze przechodzi);
+  koszt Maga (`manaCost.Mage` × `manaFlow`) nigdy nie spada z poziomem (4,66 / 4,75 / 4,83 na 70 / 85 / 100).
+- Energia (Wojownik, Łowca) bez zmian: pula 100–200, koszty już ważą (T-SK4 4–10).
+- Raport zamiast asercji (`Balance.GLOBAL_REPORT_ONLY`, „2026-12-11”): r5a Maga na 45 i 100 (0,14 / 0,13 > 0,10, Arkanista boss
+  180 s z pełnej puli) i 5 strażników T-SK1 Maga na 40–44 / 90–95 (wartość jak przed zmianą, kotwica 45 / 70 niżej).

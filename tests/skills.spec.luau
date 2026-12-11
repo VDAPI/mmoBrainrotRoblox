@@ -6,6 +6,7 @@ local SkillData = require("../src/shared/Data/Skills")
 local SkillGeom = require("../src/shared/Logic/SkillGeom")
 local SkillPools = require("../src/shared/Logic/SkillPools")
 local Skills = require("../src/shared/Logic/Skills")
+local LevelCurves = require("../src/shared/Logic/LevelCurves")
 local StatCalc = require("../src/shared/Logic/StatCalc")
 local RankFill = require("./RankFill")
 local T = require("./Test")
@@ -391,14 +392,17 @@ T.describe("S54 formulas", function()
 		return math.floor(value * 10 + 0.5) / 10
 	end
 
-	T.it("Mage mana follows the level curve, Cleric and energy stay flat", function()
+	T.it("Mage mana follows the level curve, every mana cost the manaFlow curve, energy stays flat", function()
 		local firebolt = skill("firebolt")
 		T.expect(Skills.cost(firebolt, 1, 20, "Mage")).toBe(12)
 		-- S87 (G10): manaCost.Mage 1.89 / 2.59 / 3.49 at 45 / 70 / 100 (was 1.4 / 1.9 / 2.5). S147: 1.096 / 1.865 / 2.1 (T-SK4
 		-- of the element variants)
-		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(1.096 * Skills.cost(firebolt, 1, 20, "Mage"))
-		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(12 * 1.096)
-		T.expect(Skills.cost(firebolt, 1, 100, "Mage")).toBeNear(12 * 2.1)
+		-- 2026-12-11: x manaFlow (Data/LevelCurves) on every mana cost
+		local flow45, flow100 = LevelCurves.at("manaFlow", 45), LevelCurves.at("manaFlow", 100)
+		T.expect(flow45 > 1 and flow100 > 1).toBe(true)
+		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(1.096 * flow45 * Skills.cost(firebolt, 1, 20, "Mage"))
+		T.expect(Skills.cost(firebolt, 1, 45, "Mage")).toBeNear(12 * 1.096 * flow45)
+		T.expect(Skills.cost(firebolt, 1, 100, "Mage")).toBeNear(12 * 2.1 * flow100)
 		for _, def in SkillData.byId do
 			if def.class == "Mage" and def.type ~= "passive" then
 				for _, rank in { 1, def.maxLevel } do
@@ -411,8 +415,11 @@ T.describe("S54 formulas", function()
 		end
 		local heal = skill("heal")
 		local clericBase = Skills.cost(heal, 1, 20, "Cleric")
-		T.expect(Skills.cost(heal, 1, 45, "Cleric")).toBe(clericBase)
-		T.expect(Skills.cost(heal, 1, 100, "Cleric")).toBe(clericBase)
+		for level = 1, 20 do
+			T.expect(Skills.cost(heal, 1, level, "Cleric")).toBe(clericBase)
+		end
+		T.expect(Skills.cost(heal, 1, 45, "Cleric")).toBeNear(clericBase * flow45)
+		T.expect(Skills.cost(heal, 1, 100, "Cleric")).toBeNear(clericBase * flow100)
 		local strike = skill("mightyStrike")
 		T.expect(Skills.cost(strike, 1, 100, "Warrior")).toBe(Skills.cost(strike, 1, 1, "Warrior"))
 		T.expect(Skills.cost(firebolt, 1, 20, "Mage", { costPct = -20 })).toBeNear(12 * 0.8)
@@ -455,7 +462,8 @@ T.describe("S54 formulas", function()
 								else nil,
 						})
 					end
-					if def.class ~= "Mage" then
+					-- no level: the rank's unlock level (2026-12-11: mana costs above 20 follow manaFlow)
+					if def.class ~= "Mage" and (def.resource ~= "mana" or Skills.rankLevel(def, rank) <= 20) then
 						T.expect({ id = def.id, cost = plain.cost }).toEqual({ id = def.id, cost = args.cost })
 					end
 				end

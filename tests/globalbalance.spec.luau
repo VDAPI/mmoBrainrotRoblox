@@ -302,7 +302,8 @@ T.describe("S87: /balance numbers", function()
 		}
 		-- level 20: no mana curve, firebolt rank 1 costs 12
 		T.expect(Skills.manaDemand(list, 20, "Mage")).toBeNear(12 / 4)
-		T.expect(Skills.manaDemand(list, 45, "Mage")).toBeNear(12 * LevelCurves.at("manaCost.Mage", 45) / 4)
+		T.expect(Skills.manaDemand(list, 45, "Mage"))
+			.toBeNear(12 * LevelCurves.at("manaCost.Mage", 45) * LevelCurves.at("manaFlow", 45) / 4)
 		T.expect(Skills.manaDemand({}, 45, "Mage")).toBe(0)
 	end)
 end)

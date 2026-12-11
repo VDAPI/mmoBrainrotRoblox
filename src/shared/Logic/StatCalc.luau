@@ -255,6 +255,15 @@ function StatCalc.compute(input: Input): Result
 		maxMana * F.manaRegenPct / 100,
 		{ { key = "breakdown.maxManaPct", value = maxMana * F.manaRegenPct / 100 } }
 	)
+	do
+		-- 2026-12-11: mana costs grow with the level curve manaFlow (Logic/Skills.cost), so the whole regeneration
+		-- (gear included) grows with it and T-SK4 keeps its tuning; 1 up to level 20.
+		local flow = LevelCurves.at("manaFlow", L)
+		if flow ~= 1 then
+			values.manaRegen *= flow
+			table.insert(breakdown.manaRegen, { key = "breakdown.level", value = (flow - 1) * 100, pct = true })
+		end
+	end
 	finish("energyRegen", F.energyRegenBase, { { key = "breakdown.base", value = F.energyRegenBase } })
 	do
 		-- S158: in combat only the base slows to x energyRegenCombatMul; gear and path bonuses (flat and %) count in
