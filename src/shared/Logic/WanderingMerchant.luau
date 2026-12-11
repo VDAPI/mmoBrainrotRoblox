@@ -8,6 +8,7 @@ local Data = require("../Data/WanderingMerchant")
 local Items = require("../Data/Items")
 local LoginReward = require("./LoginReward")
 local Loot = require("./Loot")
+local LootRules = require("../Data/LootRules")
 local LootTables = require("../Data/LootTables")
 local Rng = require("./Rng")
 local Classes = require("../Data/Classes")
@@ -215,6 +216,10 @@ function WanderingMerchant.stock(index: number): { Offer }
 		local slot = rng:weighted(slots)
 		slots[slot] = nil
 		local rarity = rng:weighted(Data.gear.rarity)
+		-- owner 2026-12-11: Legendary chest armour is crafted only (Data/LootRules.craftOnly): a Heroic one instead
+		if LootRules.craftOnly.slots[slot] and rarity >= LootRules.craftOnly.from then
+			rarity = LootRules.craftOnly.from - 1
+		end
 		local price = Data.gear.price[rarity]
 		table.insert(out, {
 			key = `gear{i}`,

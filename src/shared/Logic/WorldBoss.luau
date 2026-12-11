@@ -289,7 +289,8 @@ end
 
 -- S149c: the named items a class may get (reward.named.byClass; {} for an unknown class).
 function WorldBoss.namedOf(classId: string?): { string }
-	return (classId and Data.reward.named.byClass[classId]) or {}
+	-- owner 2026-12-11: the named Mythic chest armours are crafted, never dropped (Loot.droppableNamed)
+	return Loot.droppableNamed((classId and Data.reward.named.byClass[classId]) or {}, Rarities.MYTHIC)
 end
 
 -- S149c: the named item roll: (item id or nil, the new dry count). Uses the rng twice at most.
@@ -317,7 +318,12 @@ function WorldBoss.rollItem(charLevel: number, classId: string?, rng: Rng.Rng, f
 	if not defId then
 		return nil
 	end
-	return { defId = defId, ilvl = ilvl, rarity = rarity, forClass = classId }
+	return Loot.keepDroppable(
+		{ defId = defId, ilvl = ilvl, rarity = rarity, forClass = classId },
+		LootTables.bossSlots,
+		classId,
+		rng
+	)
 end
 
 -- The materials of the reward (reward.materials: chance, then min..max).

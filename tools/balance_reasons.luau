@@ -8348,5 +8348,521 @@ return {
 				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
 			},
 		},
+		["Items/Materials:[basilisk_fang]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[bear_claw]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[ent_bark]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[giant_rune]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[golem_core]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[grave_dust]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[harpy_plume]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[imp_horn]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[mammoth_hide]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rare_emberheart]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rare_frostcore]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rare_heartwood]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rare_moonshard]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[rime_crystal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[shaman_totem]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[troll_tusk]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[witch_charm]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["Items/Materials:[wyvern_hide]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: more crafting materials from monsters; 14 parts for the Legendary smith recipes and 5 rare materials (region rares, Star Metal) for Legendary / Mythic; noSell (crafting and the auction only)",
+			},
+		},
+		["LootRules:craftOnly*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: Legendary / Mythic chest armour never drops, only the smith crafts it",
+			},
+		},
+		["LootTables:bosses.azgor.materials[rare_emberheart]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.azgor.materials[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.azgor.materials[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.grimrok.materials[rare_heartwood]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.grimrok.materials[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.grimrok.materials[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.morvane.materials[rare_moonshard]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.morvane.materials[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.morvane.materials[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.vaelgrath.materials[rare_frostcore]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.vaelgrath.materials[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:bosses.vaelgrath.materials[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_emberheart].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_emberheart]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite[rare_emberheart].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite[rare_emberheart]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite2[rare_heartwood].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite2[rare_heartwood]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite2[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite2[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite[rare_heartwood].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.bandit.variantMaterials.elite[rare_heartwood]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.basilisk.materials[basilisk_fang].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.basilisk.materials[basilisk_fang]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite2[rare_moonshard].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite2[rare_moonshard]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite2[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite2[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite[rare_moonshard].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.blackBear.variantMaterials.elite[rare_moonshard]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.brownBear.materials[bear_claw].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.brownBear.materials[bear_claw]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite2[rare_frostcore].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite2[rare_frostcore]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite2[rare_starmetal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite2[rare_starmetal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite[rare_frostcore].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.crystalGuardian.variantMaterials.elite[rare_frostcore]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.fireGolem.materials[golem_core].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.fireGolem.materials[golem_core]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.fireImp.materials[imp_horn].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.fireImp.materials[imp_horn]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.frostGiant.materials[giant_rune].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.frostGiant.materials[giant_rune]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.goblinShaman.materials[shaman_totem].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.goblinShaman.materials[shaman_totem]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.iceElemental.materials[rime_crystal].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.iceElemental.materials[rime_crystal]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.iceMammoth.materials[mammoth_hide].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.iceMammoth.materials[mammoth_hide]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.magmaGolem.materials[golem_core].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.magmaGolem.materials[golem_core]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.marshWitch.materials[witch_charm].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.marshWitch.materials[witch_charm]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.peakHarpy.materials[harpy_plume].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.peakHarpy.materials[harpy_plume]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.rotEnt.materials[ent_bark].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.rotEnt.materials[ent_bark]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.skeletonGuard.materials[grave_dust].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.skeletonGuard.materials[grave_dust]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.swampTroll.materials[troll_tusk].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.swampTroll.materials[troll_tusk]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.wyvern.materials[wyvern_hide].chance nil 0*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.wyvern.materials[wyvern_hide]*"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

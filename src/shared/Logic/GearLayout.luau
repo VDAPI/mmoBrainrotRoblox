@@ -270,6 +270,7 @@ export type SmithCraft = {
 	x: number,
 	text: number,
 	name: number,
+	strip: number, -- 2026-12-11: the rarity pills' strip above the list (0: the footer's rarity button instead)
 }
 
 GearLayout.CRAFT = table.freeze({
@@ -282,16 +283,21 @@ GearLayout.CRAFT = table.freeze({
 	inset = 10, -- the list's right padding, clear of its scroll bar
 	forge = 130, -- "Wykuj", `edge` in from the row's right end
 	edge = 8,
-	gold = 90, -- the gold, left of "Wykuj" on the name's line
+	gold = 104, -- the gold, left of "Wykuj" on the name's line (2026-12-11: six digits, Mythic recipes)
 	-- 2026-12-10: a material chip under the name: its small slot, 3 px, "have/need" (Small 17), `chipGap` apart
 	chipIcon = 22,
-	chipText = 64,
+	chipText = 64, -- 2026-12-11: the widest "have/need" a chip takes (chips size to their text)
 	chipGap = 8,
+	-- owner 2026-12-11: the rarity pills' strip between the slot tabs and the list
+	strip = 36,
 })
 
 function GearLayout.smithCraft(area: Size): SmithCraft
 	local C = GearLayout.CRAFT
-	local list = rect(0, GearLayout.tabsTop(), area.w, area.h)
+	-- owner 2026-12-11: the rarity pills' strip when two compact rows still fit under it (else the footer's button)
+	local below = area.h - GearLayout.tabsTop()
+	local strip = if below - C.strip >= 2 * C.compactRow + C.gap then C.strip else 0
+	local list = rect(0, GearLayout.tabsTop() + strip, area.w, area.h)
 	local h = list.bottom - list.top
 	local compact = h < 2 * C.row + C.gap
 	local row = if compact then C.compactRow else C.row
@@ -308,6 +314,7 @@ function GearLayout.smithCraft(area: Size): SmithCraft
 		x = x,
 		text = text,
 		name = text - C.gold - C.edge,
+		strip = strip,
 	}
 end
 

@@ -567,10 +567,12 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			for _, lang in { "pl", "en" } do
 				table.insert(names, ItemName.get(lang, recipe.item, nil, recipe.el))
 				-- 2026-12-10: the materials are chips (a small slot and "have/need"); the row's width of them
+				-- 2026-12-11: a chip as wide as its text (up to four chips, Legendary / Mythic)
 				local w = 0
 				for i, material in recipe.materials do
-					T.expect(TextCaps.width(`999/{material.n}`, 17) <= C.chipText).toBe(true)
-					w += C.chipIcon + 3 + C.chipText + (if i > 1 then C.chipGap else 0)
+					local text = TextCaps.width(`999/{material.n}`, 17)
+					T.expect(text <= C.chipText + 4).toBe(true)
+					w += C.chipIcon + 3 + text + (if i > 1 then C.chipGap else 0)
 				end
 				table.insert(materials, w)
 			end
@@ -579,7 +581,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		for _, case in cases("blacksmith", GearLayout.tabsTop(true), true) do
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
-			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() })
+			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() + c.strip })
 			T.expect({ case.name, c.rows >= (if case.touch then 2 else 5) }).toEqual({ case.name, true })
 			local h = c.list.bottom - c.list.top
 			T.expect({ case.name, c.rows * c.row + (c.rows - 1) * C.gap <= h }).toEqual({ case.name, true })
@@ -620,7 +622,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				"Size = UDim2.new(1, -(L.x + right), 0, L.row - 2 * top - 28),",
 				"Position = UDim2.new(1, -C.edge, 0.5, 0),",
 				"Size = UDim2.fromOffset(C.forge, if L.compact then GearLayout.TOUCH else C.button),",
-				"Position = UDim2.fromOffset(0, GearLayout.tabsTop()),",
+				-- 2026-12-11: the list under the rarity strip (smithCraft's list.top)
+				"return UDim2.fromOffset(0, use(layout).list.top)",
 				"Padding = UDim.new(0, GearLayout.CRAFT.gap),",
 				"PaddingRight = UDim.new(0, GearLayout.CRAFT.inset)",
 			}

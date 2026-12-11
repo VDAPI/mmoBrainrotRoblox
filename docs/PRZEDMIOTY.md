@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 9366b8c7 (`wiki/src/data/meta.json`).
+> Odcisk danych 8e9d8c63 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1178,11 +1178,14 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 
 | Materiał | Wartość | Skąd | Do czego |
 |---|---|---|---|
+| Kieł Bazyliszka | 70 | — | kowal (125 przepisów) |
+| Pazur Niedźwiedzia | 10 | — | kowal (50 przepisów) |
 | Kieł Dzika | 7 | — | kowal (200 przepisów) |
 | Krucze Pióro | 7 | — | kowal (54 przepisów), alchemik (3 receptur) |
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
 | Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
-| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (4 receptur) |
+| Kora Enta | 28 | — | kowal (60 przepisów) |
+| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (3 receptur) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
 | Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (15 receptur) |
 | Karp | 6 | — | — |
@@ -1192,25 +1195,41 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Magmopłetwy | 55 | — | — |
 | Szczupak | 14 | — | — |
 | Mroźna Łuska | 120 | — | kowal (392 przepisów) |
-| Ucho Goblina | 10 | — | — |
-| Ognik | 28 | zbieractwo | alchemik (7 receptur) |
-| Szronolist | 60 | zbieractwo | alchemik (7 receptur) |
-| Wiązówka | 5 | zbieractwo | alchemik (6 receptur) |
-| Księżycowy Płatek | 120 | zbieractwo | alchemik (5 receptur) |
-| Psianka | 12 | zbieractwo | alchemik (8 receptur) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, alchemik (1 receptur) |
+| Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
+| Ucho Goblina | 10 | — | kowal (6 przepisów) |
+| Rdzeń Golema | 70 | — | kowal (15 przepisów) |
+| Proch z Kurhanu | 30 | — | kowal (25 przepisów) |
+| Pióro Harpii | 115 | — | kowal (21 przepisów) |
+| Ognik | 28 | zbieractwo | alchemik (6 receptur) |
+| Szronolist | 60 | zbieractwo | alchemik (6 receptur) |
+| Wiązówka | 5 | zbieractwo | alchemik (5 receptur) |
+| Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
+| Psianka | 12 | zbieractwo | alchemik (6 receptur) |
+| Róg Chochlika | 55 | — | kowal (25 przepisów) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (1 receptur) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
-| Ruda Adamantytu | 160 | zbieractwo | kowal (270 przepisów) |
-| Ruda Miedzi | 6 | zbieractwo | kowal (360 przepisów), alchemik (1 receptur) |
-| Ruda Żelaza | 15 | zbieractwo | kowal (450 przepisów), alchemik (3 receptur) |
-| Ruda Mithrilu | 80 | zbieractwo | kowal (360 przepisów), alchemik (2 receptur) |
-| Ruda Srebra | 35 | zbieractwo | kowal (450 przepisów), alchemik (2 receptur) |
+| Skóra Mamuta | 125 | — | kowal (84 przepisów) |
+| Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
+| Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
+| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (3 receptur) |
+| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów), alchemik (2 receptur) |
+| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów), alchemik (2 receptur) |
+| Żarzące Serce | 200 | — | kowal (240 przepisów), alchemik (2 receptur) |
+| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (1 receptur) |
+| Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (2 receptur) |
+| Gwiezdny Metal | 600 | — | kowal (54 przepisów), alchemik (1 receptur) |
+| Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
+| Totem Szamana | 14 | — | kowal (10 przepisów) |
 | Pajęczy Jedwab | 12 | — | kowal (40 przepisów), alchemik (2 receptur) |
 | Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (2 receptur) |
 | Jad Ropuchy | 6 | — | kowal (50 przepisów), alchemik (3 receptur) |
+| Kieł Trolla | 28 | — | kowal (125 przepisów) |
 | Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (1 receptur) |
-| Wilcza Skóra | 4 | — | alchemik (2 receptur) |
+| Wiedźmi Talizman | 34 | — | kowal (15 przepisów) |
+| Wilcza Skóra | 4 | — | kowal (24 przepisów), alchemik (2 receptur) |
+| Skóra Wywerny | 65 | — | kowal (60 przepisów) |
 | Futro Yeti | 80 | — | kowal (168 przepisów), alchemik (1 receptur) |
 
 ## Przedmioty użytkowe i plecaki

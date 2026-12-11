@@ -16633,3 +16633,13 @@ Zgłoszenia właściciela z gry na żywo.
   `CharacterSelect/Creator`, `Wardrobe` (przyciski „Strój z gry” / „Awatar Roblox” pod podglądem; manekin pokazuje strój
   z gry przy stroju, barwniku i wyglądzie). Teksty `wardrobe.mode.*`, `look.bodyLocked`, `wardrobe.dye.avatar`,
   `wardrobe.outfit.avatar`, `look.avatarOn*`, `menu.robloxAvatar.hint` (pl/en). Test `classlooks.spec` (5e, 15).
+## 2026-12-11 Kowal: legendarne / mityczne, nowe materiały, droższe wieczne kamienie
+- `Data/Crafting`: receptury Legendarne / Mityczne (`LEGEND_PARTS`, `RARE`, `STARMETAL`, `TOP_GOLD_MUL`, nazwane
+  mityczne zbroje z `Items.uniques`, pole `named`). `Data/LootRules.craftOnly`; `Logic/Loot.isCraftOnly`,
+  `droppableSlots`, `keepDroppable`, `droppableNamed` w Loot, WorldBoss, WorldEvents, LoginReward; WanderingMerchant
+  obniża ofertę do Heroicznej. `BlacksmithService`: `Binding.apply(item, "craft")`, ogłoszenie `announce.crafted`.
+- `Items/Materials`: 14 części + 5 `rare_*` (`noSell`); `LootTables` `EXTRA_PARTS`, `RARE_DROPS` (pierwsze na liście:
+  skorelowane xorshift w 500 rzutach testu wiki), bossowie; `WorldBoss` materiały. `ItemIcons`: aliasy ikon.
+- `Recipes`: wieczne kamienie droższe (150k / 500k / 1,2 mln, loch 5000 x poziom) z rzadkim materiałem zamiast zioła.
+- UI `BlacksmithWindow/Craft`: pigułki rzadkości pod zakładkami (`GearLayout.CRAFT.strip`, na niskim telefonie przycisk
+  w stopce), kolor rzadkości w wierszu, czipy materiałów wg tekstu, pusta lista mówi dlaczego. Testy smith (+2).

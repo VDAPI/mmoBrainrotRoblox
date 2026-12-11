@@ -65,6 +65,9 @@ return table.freeze({
 		materials = table.freeze({
 			table.freeze({ id = "essence_crystal", chance = 1, min = 2, max = 4 }),
 			table.freeze({ id = "legend_core", chance = 0.25, min = 1, max = 1 }),
+			-- owner 2026-12-11: the rare materials of the Legendary / Mythic smith recipes (Data/Crafting)
+			table.freeze({ id = "rare_frostcore", chance = 1, min = 2, max = 4 }),
+			table.freeze({ id = "rare_starmetal", chance = 0.5, min = 1, max = 2 }),
 		}),
 		-- the one item: Heroic / Legendary / Mythic (never Unique or Common); S149c: 60 / 34 / 6, the Legendary and
 		-- Mythic weights times the contribution factor (Logic/WorldBoss.rarityWeights)

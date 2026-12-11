@@ -277,7 +277,8 @@ describe("Boss item per winner (FIX 2026-10-09)", function()
 				local rng = Rng.new(87)
 				local named = 0
 				local fits = false
-				for _, id in table_.named do
+				-- owner 2026-12-11: a named chest armour never drops (Loot.droppableNamed)
+				for _, id in Loot.droppableNamed(table_.named, Rarities.MYTHIC) do
 					fits = fits or usable(id, classId)
 				end
 				for _ = 1, 500 do

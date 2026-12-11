@@ -2733,8 +2733,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 5229.499701075227,
-		after = 7077.78311181106,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 7212.118576,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Ceny|miecz ilvl 10|wartość"] = {
 		before = 60,
@@ -2778,8 +2778,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 8775.486077594684,
-		after = 11130.322553865932,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 11280.52551,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 5.576021134133889,
@@ -2838,8 +2838,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|złoto/h (z dropem)"] = {
 		before = 5518.676985842503,
-		after = 6576.1282408348,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 6691.668977,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 3.776130176188322,
@@ -2858,8 +2858,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 4379.212791986193,
-		after = 5107.992265672962,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 5239.382907,
+		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|złoto/h (z dropem)"] = {
 		before = 2619.5773804877253,

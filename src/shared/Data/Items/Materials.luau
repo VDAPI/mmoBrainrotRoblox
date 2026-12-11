@@ -5,7 +5,15 @@ local Types = require("./Types")
 
 local LIST: { Types.ItemDef } = {}
 
-local function material(id: string, kind: string, level: number, price: number, glyph: string, color: string)
+local function material(
+	id: string,
+	kind: string,
+	level: number,
+	price: number,
+	glyph: string,
+	color: string,
+	noSell: boolean?
+)
 	table.insert(LIST, {
 		id = id,
 		category = "material",
@@ -18,6 +26,7 @@ local function material(id: string, kind: string, level: number, price: number, 
 		descKey = `item.{id}.desc`,
 		icon = { glyph = glyph, color = color },
 		price = price,
+		noSell = noSell,
 	})
 end
 
@@ -66,5 +75,33 @@ material("toad_venom", "part", 4, 6, "✽", "#7FB04A")
 material("crow_feather", "part", 6, 7, "✽", "#3A3A44")
 -- S92: the part of the Dark Forest's ghoul and marsh witch (docs/SWIAT.md §2), between the claw and the ectoplasm.
 material("cursed_bone", "part", 27, 26, "✽", "#CFC6A8")
+
+-- Owner 2026-12-11: the smith's Legendary / Mythic materials are for crafting and the auction house: merchants
+-- refuse them (their value still shows), so they never turn into NPC gold.
+local CRAFT_ONLY = true
+
+-- Owner 2026-12-11 ("more different crafting items dropping from monsters"): one more part each for kinds that shared
+-- a part, the Legendary smith recipes' parts (Data/Crafting LEGEND_PARTS; dropped by Data/LootTables EXTRA_PARTS).
+material("bear_claw", "part", 8, 10, "✽", "#6B4A36", CRAFT_ONLY)
+material("shaman_totem", "part", 15, 14, "✽", "#9A7A3A", CRAFT_ONLY)
+material("ent_bark", "part", 30, 28, "✽", "#5E4A2E", CRAFT_ONLY)
+material("troll_tusk", "part", 28, 28, "✽", "#D8CFB4", CRAFT_ONLY)
+material("grave_dust", "part", 32, 30, "✽", "#A8A29A", CRAFT_ONLY)
+material("witch_charm", "part", 34, 34, "✽", "#7A4A9A", CRAFT_ONLY)
+material("imp_horn", "part", 50, 55, "✽", "#B8321E", CRAFT_ONLY)
+material("wyvern_hide", "part", 55, 65, "✽", "#7A8A4A", CRAFT_ONLY)
+material("golem_core", "part", 60, 70, "✽", "#FF8A3A", CRAFT_ONLY)
+material("basilisk_fang", "part", 62, 70, "✽", "#C9D86A", CRAFT_ONLY)
+material("harpy_plume", "part", 78, 115, "✽", "#B8C8E0", CRAFT_ONLY)
+material("rime_crystal", "part", 80, 120, "✽", "#BFEFFF", CRAFT_ONLY)
+material("mammoth_hide", "part", 82, 125, "✽", "#8A7262", CRAFT_ONLY)
+material("giant_rune", "part", 85, 130, "✽", "#6FA8D8", CRAFT_ONLY)
+-- Owner 2026-12-11: the rare materials of the Legendary / Mythic recipes (one per region from its Elites, Elite IIs and
+-- boss; Star Metal only from Elite IIs and bosses). The only way to Legendary / Mythic chest armour.
+material("rare_heartwood", "rare", 10, 40, "✽", "#6FCF5A", CRAFT_ONLY)
+material("rare_moonshard", "rare", 25, 90, "✽", "#C9C3FF", CRAFT_ONLY)
+material("rare_emberheart", "rare", 50, 200, "✽", "#FF6A2A", CRAFT_ONLY)
+material("rare_frostcore", "rare", 75, 400, "✽", "#8FE6FF", CRAFT_ONLY)
+material("rare_starmetal", "rare", 45, 600, "✽", "#FFE08A", CRAFT_ONLY)
 
 return LIST

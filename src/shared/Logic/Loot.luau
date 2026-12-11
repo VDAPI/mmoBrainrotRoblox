@@ -8,6 +8,7 @@ local Combat = require("../Data/Combat")
 local Config = require("../Config")
 local Items = require("../Data/Items")
 local LevelCurves = require("./LevelCurves")
+local LootRules = require("../Data/LootRules")
 local LootTables = require("../Data/LootTables")
 local Monsters = require("../Data/Monsters")
 local MonsterStats = require("./MonsterStats")
@@ -139,6 +140,69 @@ function Loot.pickUsable(slotWeights: { [string]: number }, ilvl: number, classI
 	return rng:pick(usable)
 end
 
+-- Craft-only gear (owner 2026-12-11, Data/LootRules.craftOnly) --------------------------------------------------
+
+-- Whether an item of `defId` at `rarity` may only come from the smith (Legendary / Mythic chest armour).
+function Loot.isCraftOnly(defId: string, rarity: number): boolean
+	local rule = LootRules.craftOnly
+	if rarity < rule.from then
+		return false
+	end
+	local def = Items.get(defId)
+	return def ~= nil and def.slot ~= nil and rule.slots[def.slot] == true
+end
+
+-- `slotWeights` without the craft-only slots (DEFAULT_SLOTS cut the same way when nothing else is left).
+function Loot.droppableSlots(slotWeights: { [string]: number }): { [string]: number }
+	local out: { [string]: number } = {}
+	local any = false
+	for slot, weight in slotWeights do
+		if not LootRules.craftOnly.slots[slot] and weight > 0 then
+			out[slot] = weight
+			any = true
+		end
+	end
+	if not any then
+		for slot, weight in LootTables.defaultSlots do
+			if not LootRules.craftOnly.slots[slot] then
+				out[slot] = weight
+			end
+		end
+	end
+	return out
+end
+
+-- Every drop source passes its rolled item through here: a craft-only item becomes a class-usable item of another
+-- slot (the source's weights without the craft-only ones), same level and rarity. The Rng is used only then, so
+-- every other roll keeps its sequence.
+function Loot.keepDroppable(
+	drop: ItemDrop?,
+	slotWeights: { [string]: number },
+	classId: string?,
+	rng: Rng.Rng
+): ItemDrop?
+	if not drop or not Loot.isCraftOnly(drop.defId, drop.rarity) then
+		return drop
+	end
+	local defId = Loot.pickUsable(Loot.droppableSlots(slotWeights), drop.ilvl, classId, rng)
+	if not defId then
+		return nil
+	end
+	drop.defId = defId
+	return drop
+end
+
+-- The named items of a list that may drop at `rarity` (the craft-only ones taken out).
+function Loot.droppableNamed(list: { string }, rarity: number): { string }
+	local out = {}
+	for _, id in list do
+		if not Loot.isCraftOnly(id, rarity) then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
 -- Amount `n` x `mul`, the fraction rounded up with its probability (expected value = n x mul, at least 1).
 local function scaleAmount(n: number, mul: number, rng: Rng.Rng): number
 	if mul == 1 then
@@ -188,14 +252,17 @@ function Loot.rollMonsterLoot(
 			local ilvl = ItemRoll.dropLevel(mods.dropLevel or level, rng)
 			local defId = Loot.pickItem(slots, ilvl, tableDef.classBias, mods.classId, rng)
 			if defId then
-				table.insert(result.items, {
+				local drop = Loot.keepDroppable({
 					defId = defId,
 					ilvl = ilvl,
 					-- S87 (balance plan D5): the region's Unique / Heroic factor (1 until S91-S94)
 					rarity = ItemRoll.rollRarity(variant, rng, mods.topTierMul, LevelCurves.dropFactor(def.region)),
 					forClass = mods.classId,
 					family = def.family :: string?,
-				})
+				}, slots, mods.classId, rng)
+				if drop then
+					table.insert(result.items, drop)
+				end
 			end
 		end
 	end
@@ -284,7 +351,7 @@ function Loot.rollBossItem(
 	if roll < chances.mythic then
 		if #boss.named > 0 and rng:chance(Config.BossLoot.mythicNamedShare) then
 			local usable = {}
-			for _, id in boss.named do
+			for _, id in Loot.droppableNamed(boss.named, Rarities.MYTHIC) do
 				if usableBy(id, classId) then
 					table.insert(usable, id)
 				end
@@ -294,12 +361,18 @@ function Loot.rollBossItem(
 			end
 			-- S87: no named item for this class -> a rolled Mythic for the class (below)
 		end
-		local defId = Loot.pickUsable(slots, boss.level, classId, rng)
+		-- owner 2026-12-11: no Mythic chest armour from a boss (craft only)
+		local defId = Loot.pickUsable(Loot.droppableSlots(slots), boss.level, classId, rng)
 		return if defId then { defId = defId, ilvl = boss.level, rarity = Rarities.MYTHIC, forClass = classId } else nil
 	end
 	if roll < chances.mythic + chances.legendary then
 		local defId = Loot.pickItem(slots, boss.level, Config.BossLoot.legendaryClassShare, classId, rng)
-		return if defId then { defId = defId, ilvl = boss.level, rarity = Rarities.LEGENDARY } else nil
+		return Loot.keepDroppable(
+			if defId then { defId = defId, ilvl = boss.level, rarity = Rarities.LEGENDARY } else nil,
+			slots,
+			classId,
+			rng
+		)
 	end
 	local drop = rollCommon(boss, classId, rng)
 	local upgrade = if luck and luck.upgrade then luck.upgrade else 0

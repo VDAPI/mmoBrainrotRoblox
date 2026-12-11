@@ -48,11 +48,31 @@ ItemIcons.CELL = Atlas.CELL
 ItemIcons.SHEETS = Atlas.SHEETS
 ItemIcons.SVG_SHEETS = Atlas.SVG_SHEETS
 
-local DATA_ACCENT_MATERIALS: { [string]: string } = { ore = "mat/ore", herb = "mat/herb", fish = "mat/fish" }
+-- owner 2026-12-11: the rare materials (`rare_*`) show the ore's drawn chunk in their own colour until their pictures
+local DATA_ACCENT_MATERIALS: { [string]: string } =
+	{ ore = "mat/ore", herb = "mat/herb", fish = "mat/fish", rare = "mat/ore" }
 local DATA_ACCENT_MISC: { [string]: string } =
 	{ stone = "misc/stone", scroll = "misc/scroll", backpack = "misc/backpack" }
 -- Materials added after the atlas was drawn (S32 parts), shown with the drawn icon of the same thing.
-local MATERIAL_ALIASES: { [string]: string } = { crow_feather = "mat/feather", toad_venom = "mat/venom_sac" }
+-- Owner 2026-12-11: the Legendary recipes' parts borrow the drawn icon nearest to them until their own pictures.
+local MATERIAL_ALIASES: { [string]: string } = {
+	crow_feather = "mat/feather",
+	toad_venom = "mat/venom_sac",
+	bear_claw = "mat/werewolf_claw",
+	shaman_totem = "mat/cursed_bone",
+	ent_bark = "mat/thick_hide",
+	troll_tusk = "mat/boar_tusk",
+	grave_dust = "mat/essence_dust",
+	witch_charm = "mat/ectoplasm",
+	imp_horn = "mat/boar_tusk",
+	wyvern_hide = "mat/salamander_scale",
+	golem_core = "mat/magma_shard",
+	basilisk_fang = "mat/werewolf_claw",
+	harpy_plume = "mat/feather",
+	rime_crystal = "mat/frost_scale",
+	mammoth_hide = "mat/yeti_fur",
+	giant_rune = "mat/frost_scale",
+}
 
 -- Code-drawn atlas key (Atlas.ICONS) of a definition and whether the accent comes from def.icon.color.
 function ItemIcons.keyOf(def: ItemDef): (string?, boolean)

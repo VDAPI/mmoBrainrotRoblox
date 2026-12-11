@@ -184,7 +184,13 @@ function LoginReward.rollItem(level: number, classId: string, rarity: number?, r
 		return nil
 	end
 	local picked = rarity or rng:weighted(Data.chest.rarity :: { [number]: number })
-	return { defId = defId, ilvl = ilvl, rarity = picked, forClass = classId }
+	-- owner 2026-12-11: no Legendary chest armour from a chest (craft only)
+	return Loot.keepDroppable(
+		{ defId = defId, ilvl = ilvl, rarity = picked, forClass = classId },
+		LootTables.bossSlots,
+		classId,
+		rng
+	)
 end
 
 -- What the server gives instead of a chest item when rollChest finds nothing: the band's essence twice.

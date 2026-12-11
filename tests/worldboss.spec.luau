@@ -489,7 +489,8 @@ T.describe("World boss: the view (S149b)", function()
 			endlessWinter = "channel",
 		})
 		T.expect(card.rarities).toEqual({ Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC })
-		T.expect(card.materials).toEqual({ "essence_crystal", "legend_core" })
+		-- owner 2026-12-11: the rare materials of the Legendary / Mythic smith recipes
+		T.expect(card.materials).toEqual({ "essence_crystal", "legend_core", "rare_frostcore", "rare_starmetal" })
 	end)
 
 	T.it("panelOf: full on the boss's map, one line elsewhere during the warning and the fight", function()
@@ -700,8 +701,13 @@ T.describe("World boss: contribution factor, named items and pity (S149c)", func
 	T.it("eight named items, two per class: Mythic, bound, the class wears them, localized", function()
 		local all: { [string]: boolean } = {}
 		for _, classId in { "Warrior", "Hunter", "Mage", "Cleric" } do
-			local list = WorldBoss.namedOf(classId)
+			-- owner 2026-12-11: the two named chest armours (Hunter, Mage) are crafted, the drop list keeps the rest
+			local list = Data.reward.named.byClass[classId]
 			T.expect(#list).toBe(2)
+			for _, id in list do
+				T.expect({ id, table.find(WorldBoss.namedOf(classId), id) ~= nil })
+					.toEqual({ id, (Items.get(id) :: any).slot ~= "armor" })
+			end
 			local weapon = 0
 			for _, id in list do
 				local def = Items.get(id) :: any

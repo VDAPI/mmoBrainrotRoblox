@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local Binding = require(Shared.Logic.Binding)
 local Crafting = require(Shared.Data.Crafting)
 local Dismantle = require(Shared.Logic.Dismantle)
 local EffectReroll = require(Shared.Logic.EffectReroll)
@@ -108,6 +109,7 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	if recipe.el then
 		item.el = recipe.el
 	end
+	Binding.apply(item, "craft") -- owner 2026-12-11: a crafted Mythic binds on pickup like a dropped one
 	if not InventoryService.CanFit(player, { item }) then
 		return false, "inventory.full"
 	end
@@ -115,6 +117,11 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	takeMaterials(player, recipe.materials)
 	InventoryService.AddItem(player, item)
 	QuestEvents.fire(player, "craft", { recipeId = recipeId, n = 1 }) -- S151: achievements
+	-- owner 2026-12-11: a crafted Legendary / Mythic is announced on the server like a drop
+	if recipe.rarity >= Rarities.LEGENDARY then
+		Analytics.custom(player, if recipe.rarity >= Rarities.MYTHIC then "CraftMythic" else "CraftLegendary")
+		AnnounceService.Server("announce.crafted", { player = char.name, item = `#item:{item.id}:0` })
+	end
 	return true, nil
 end
 

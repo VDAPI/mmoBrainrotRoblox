@@ -114,12 +114,12 @@ add({
 	group = "travel",
 	result = { id = "stone_return_perm", n = 1 },
 	ingredients = {
-		{ id = "ore_iron", n = 40 },
-		{ id = "herb_nightshade", n = 20 },
-		{ id = "essence_shard", n = 15 },
+		{ id = "ore_iron", n = 60 },
+		{ id = "essence_shard", n = 30 },
+		{ id = "rare_moonshard", n = 2 }, -- owner 2026-12-11: a premium item, dearer
 	},
-	gold = 40000,
-	time = 2 * 3600,
+	gold = 150000,
+	time = 3 * 3600,
 	level = 25,
 })
 add({
@@ -127,12 +127,12 @@ add({
 	group = "travel",
 	result = { id = "stone_map_perm", n = 1 },
 	ingredients = {
-		{ id = "ore_silver", n = 60 },
-		{ id = "herb_moonpetal", n = 20 },
-		{ id = "essence_crystal", n = 4 },
+		{ id = "ore_silver", n = 90 },
+		{ id = "essence_crystal", n = 10 },
+		{ id = "rare_emberheart", n = 3 },
 	},
-	gold = 150000,
-	time = 4 * 3600,
+	gold = 500000,
+	time = 5 * 3600,
 	level = 45,
 })
 add({
@@ -140,25 +140,29 @@ add({
 	group = "travel",
 	result = { id = "stone_dungeon_perm", n = 1 },
 	ingredients = {
-		{ id = "ore_mithril", n = 60 },
-		{ id = "essence_crystal", n = 10 },
-		{ id = "legend_core", n = 1 },
+		{ id = "ore_mithril", n = 90 },
+		{ id = "legend_core", n = 2 },
+		{ id = "rare_starmetal", n = 1 },
 	},
-	gold = 350000,
+	gold = 1200000,
 	time = 6 * 3600,
 	level = 70,
 })
 
 -- One everlasting stone per boss dungeon (DESIGN §3.2): the region's ore, herb and essence, from the level the
--- dungeon opens (S134c). Gold 1,500 x the dungeon's level.
-local DUNGEONS: { { region: string, level: number, ore: string, herb: string, essence: string, n: number } } = {
+-- dungeon opens (S134c). Owner 2026-12-11 (a premium item): gold 5,000 x the dungeon's level, the region's rare
+-- material in place of the herb (`herb` kept for reference).
+type DungeonStone =
+	{ region: string, level: number, ore: string, herb: string, essence: string, n: number, rare: string }
+local DUNGEONS: { DungeonStone } = {
 	{
 		region = "meadows",
 		level = 20,
 		ore = "ore_copper",
 		herb = "herb_meadowsweet",
 		essence = "essence_shard",
-		n = 8,
+		n = 16,
+		rare = "rare_heartwood",
 	},
 	{
 		region = "duskwood",
@@ -166,16 +170,26 @@ local DUNGEONS: { { region: string, level: number, ore: string, herb: string, es
 		ore = "ore_iron",
 		herb = "herb_nightshade",
 		essence = "essence_shard",
-		n = 15,
+		n = 30,
+		rare = "rare_moonshard",
 	},
-	{ region = "ashen", level = 70, ore = "ore_silver", herb = "herb_firebloom", essence = "essence_crystal", n = 3 },
+	{
+		region = "ashen",
+		level = 70,
+		ore = "ore_silver",
+		herb = "herb_firebloom",
+		essence = "essence_crystal",
+		n = 6,
+		rare = "rare_emberheart",
+	},
 	{
 		region = "frostpeak",
 		level = 100,
 		ore = "ore_mithril",
 		herb = "herb_frostleaf",
 		essence = "essence_crystal",
-		n = 6,
+		n = 12,
+		rare = "rare_frostcore",
 	},
 }
 for _, dungeon in DUNGEONS do
@@ -185,12 +199,12 @@ for _, dungeon in DUNGEONS do
 		group = "travel",
 		result = { id = id, n = 1 },
 		ingredients = {
-			{ id = dungeon.ore, n = 40 },
-			{ id = dungeon.herb, n = 15 },
+			{ id = dungeon.ore, n = 60 },
 			{ id = dungeon.essence, n = dungeon.n },
+			{ id = dungeon.rare, n = 3 },
 		},
-		gold = dungeon.level * 1500,
-		time = 3 * 3600,
+		gold = dungeon.level * 5000,
+		time = 4 * 3600,
 		level = dungeon.level - Bosses.ENTRY_GAP, -- S134c: from the level the dungeon opens
 		short = true, -- the four full names read "Wieczny Kamień Lochu: …" in the queue
 	})

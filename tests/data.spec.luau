@@ -402,7 +402,8 @@ T.describe("Data: Items", function()
 		-- S92: 1 monster part (cursed_bone); S122: potion_full; S134d: scroll_hunt
 		-- S134j: reroll_stone (Stone of Transmutation); S156: transmute_scroll (Scroll of Transformation); S149c: 8
 		-- named items of the world boss (20 uniques); S160k: effect_stone and 7 everlasting teleport stones
-		T.expect(count).toBe(39 * 21 + 30 + 24 + 9 + 20 + 25 + 4 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 7)
+		-- owner 2026-12-11: 14 monster parts and 5 rare materials of the Legendary / Mythic smith recipes
+		T.expect(count).toBe(39 * 21 + 30 + 24 + 9 + 20 + 25 + 4 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 7 + 14 + 5)
 	end)
 
 	T.it("class weapon types exist as item bases", function()

@@ -1217,7 +1217,7 @@ function Balance.dropValue(monsterLevel: number, variant: string, partId: string
 	end
 	for _, mat in list do
 		local def = Items.get(mat.id) :: any
-		if def then
+		if def and not def.noSell then -- 2026-12-11: merchants refuse noSell materials (the smith's rare ones)
 			materials += mat.chance * (mat.min + mat.max) / 2 * def.price
 		end
 	end

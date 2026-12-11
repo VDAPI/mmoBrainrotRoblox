@@ -614,7 +614,13 @@ function WorldEvents.rollChest(eventLevel: number, charLevel: number, classId: s
 		return nil
 	end
 	local rarity = rng:weighted(chest.rarity :: { [number]: number })
-	return { defId = defId, ilvl = ilvl, rarity = rarity, forClass = classId }
+	-- owner 2026-12-11: no Legendary chest armour from a chest (craft only)
+	return Loot.keepDroppable(
+		{ defId = defId, ilvl = ilvl, rarity = rarity, forClass = classId },
+		LootTables.bossSlots,
+		classId,
+		rng
+	)
 end
 
 -- Client state (B5) -----------------------------------------------------------------------------------------

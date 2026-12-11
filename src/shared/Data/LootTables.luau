@@ -217,6 +217,60 @@ local PARTS: { [string]: string } = {
 
 local PART_CHANCE: { [string]: number } = { koboldMiner = 0.25 }
 
+-- Owner 2026-12-11 ("more different crafting items from monsters"): a second part of these kinds, the parts of the
+-- Legendary smith recipes (Data/Crafting LEGEND_PARTS), chance EXTRA_CHANCE, 1 each.
+local EXTRA_PARTS: { [string]: string } = {
+	brownBear = "bear_claw",
+	goblinShaman = "shaman_totem",
+	rotEnt = "ent_bark",
+	swampTroll = "troll_tusk",
+	skeletonGuard = "grave_dust",
+	marshWitch = "witch_charm",
+	fireImp = "imp_horn",
+	wyvern = "wyvern_hide",
+	magmaGolem = "golem_core",
+	fireGolem = "golem_core",
+	basilisk = "basilisk_fang",
+	peakHarpy = "harpy_plume",
+	iceElemental = "rime_crystal",
+	iceMammoth = "mammoth_hide",
+	frostGiant = "giant_rune",
+}
+local EXTRA_CHANCE = 0.12
+
+-- Owner 2026-12-11: the rare material of each region (Legendary / Mythic smith recipes, Data/Crafting RARE): a normal
+-- monster never, an Elite sometimes, an Elite II often; Star Metal (Mythic recipes) from Elite IIs and bosses.
+local RARE: { [number]: string } =
+	{ [1] = "rare_heartwood", [2] = "rare_moonshard", [3] = "rare_emberheart", [4] = "rare_frostcore" }
+local RARE_DROPS: { [string]: { MaterialDrop } } = {
+	elite = { { id = "", chance = 0.04, min = 1, max = 1 } },
+	elite2 = {
+		{ id = "", chance = 0.3, min = 1, max = 2 },
+		{ id = "rare_starmetal", chance = 0.02, min = 1, max = 1 },
+	},
+}
+
+-- VARIANT_MATERIALS with the region's rare drops (built once per region)
+local function withRare(base: { [string]: { MaterialDrop } }, region: number): { [string]: { MaterialDrop } }
+	local rare = RARE[region]
+	if not rare then
+		return base
+	end
+	local out: { [string]: { MaterialDrop } } = {}
+	for variant, list in base do
+		-- the rare drops first, then the variant's own
+		local copy: { MaterialDrop } = {}
+		local drops: { MaterialDrop } = RARE_DROPS[variant] or {}
+		for _, drop in drops do
+			local id = if drop.id == "" then rare else drop.id
+			table.insert(copy, { id = id, chance = drop.chance, min = drop.min, max = drop.max })
+		end
+		table.move(list, 1, #list, #copy + 1, copy)
+		out[variant] = copy
+	end
+	return out
+end
+
 local VARIANT_MATERIALS: { [string]: { MaterialDrop } } = {
 	normal = {},
 	elite = {
@@ -231,6 +285,11 @@ local VARIANT_MATERIALS: { [string]: { MaterialDrop } } = {
 	},
 }
 
+local VARIANTS_BY_REGION: { [number]: { [string]: { MaterialDrop } } } = {}
+for region in RARE do
+	VARIANTS_BY_REGION[region] = withRare(VARIANT_MATERIALS, region)
+end
+
 local TABLES: { [string]: LootTable } = {}
 for _, def in Monsters.list do
 	local materials = table.clone(REGION_MATERIALS[def.region] or {})
@@ -238,12 +297,18 @@ for _, def in Monsters.list do
 	if part then
 		table.insert(materials, { id = part, chance = PART_CHANCE[def.id] or 0.3, min = 1, max = 2 })
 	end
+	local extra = EXTRA_PARTS[def.id]
+	if extra then
+		-- first in the list: rolled before the region's materials (keeps the wiki's 500-roll check off a correlated
+		-- draw right before the next kill's item chance)
+		table.insert(materials, 1, { id = extra, chance = EXTRA_CHANCE, min = 1, max = 1 })
+	end
 	TABLES[def.lootTable] = {
 		id = def.lootTable,
 		slotWeights = DEFAULT_SLOTS,
 		classBias = 0.8,
 		materials = materials,
-		variantMaterials = VARIANT_MATERIALS,
+		variantMaterials = VARIANTS_BY_REGION[def.region] or VARIANT_MATERIALS,
 	}
 end
 
@@ -260,6 +325,9 @@ local BOSSES: { [string]: BossTable } = {
 			{ id = "legend_core", chance = 0.1, min = 1, max = 1 },
 			{ id = "scroll_protection", chance = 0.25, min = 1, max = 1 },
 			{ id = "scroll_unbind", chance = 0.08, min = 1, max = 1 },
+			-- owner 2026-12-11: rare materials of the Legendary / Mythic smith recipes (Data/Crafting)
+			{ id = "rare_heartwood", chance = 1, min = 2, max = 4 },
+			{ id = "rare_starmetal", chance = 0.1, min = 1, max = 1 },
 			-- S134d: Scroll of the Hunt (Auto Hunt time; the free way, slower than buying)
 			{ id = "scroll_hunt", chance = 0.15, min = 1, max = 1 },
 		},
@@ -277,6 +345,9 @@ local BOSSES: { [string]: BossTable } = {
 			{ id = "legend_core", chance = 0.15, min = 1, max = 1 },
 			{ id = "scroll_protection", chance = 0.3, min = 1, max = 1 },
 			{ id = "scroll_unbind", chance = 0.1, min = 1, max = 1 },
+			-- owner 2026-12-11: rare materials of the Legendary / Mythic smith recipes (Data/Crafting)
+			{ id = "rare_moonshard", chance = 1, min = 2, max = 4 },
+			{ id = "rare_starmetal", chance = 0.2, min = 1, max = 1 },
 			{ id = "scroll_hunt", chance = 0.2, min = 1, max = 1 }, -- S134d
 		},
 		legendaryChance = BOSS_ROLL.legendaryChance,
@@ -292,6 +363,9 @@ local BOSSES: { [string]: BossTable } = {
 			{ id = "legend_core", chance = 0.2, min = 1, max = 1 },
 			{ id = "scroll_protection", chance = 0.35, min = 1, max = 2 },
 			{ id = "scroll_unbind", chance = 0.12, min = 1, max = 1 },
+			-- owner 2026-12-11: rare materials of the Legendary / Mythic smith recipes (Data/Crafting)
+			{ id = "rare_emberheart", chance = 1, min = 2, max = 4 },
+			{ id = "rare_starmetal", chance = 0.25, min = 1, max = 1 },
 			{ id = "scroll_hunt", chance = 0.25, min = 1, max = 1 }, -- S134d
 		},
 		legendaryChance = BOSS_ROLL.legendaryChance,
@@ -307,6 +381,9 @@ local BOSSES: { [string]: BossTable } = {
 			{ id = "legend_core", chance = 0.3, min = 1, max = 2 },
 			{ id = "scroll_protection", chance = 0.4, min = 1, max = 2 },
 			{ id = "scroll_unbind", chance = 0.15, min = 1, max = 1 },
+			-- owner 2026-12-11: rare materials of the Legendary / Mythic smith recipes (Data/Crafting)
+			{ id = "rare_frostcore", chance = 1, min = 3, max = 5 },
+			{ id = "rare_starmetal", chance = 0.35, min = 1, max = 1 },
 			{ id = "scroll_hunt", chance = 0.3, min = 1, max = 1 }, -- S134d
 		},
 		legendaryChance = BOSS_ROLL.legendaryChance,

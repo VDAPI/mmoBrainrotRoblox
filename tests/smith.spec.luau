@@ -5,6 +5,8 @@ local Dismantle = require("../src/shared/Logic/Dismantle")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
 local ItemValue = require("../src/shared/Logic/ItemValue")
 local Items = require("../src/shared/Data/Items")
+local Loot = require("../src/shared/Logic/Loot")
+local LootTables = require("../src/shared/Data/LootTables")
 local Npcs = require("../src/shared/Data/Npcs")
 local Rarities = require("../src/shared/Data/Rarities")
 local Rng = require("../src/shared/Logic/Rng")
@@ -210,14 +212,79 @@ T.describe("Economy data", function()
 
 	T.it("a Unique and a Heroic recipe per equipment base and tier, using existing materials", function()
 		-- 39 bases x 21 tiers, mage weapons (3 bases) once per element (+2 each); x2 rarities (owner 2026-12-10)
-		T.expect(#Crafting.list).toBe(2 * (39 * 21 + 3 * 21 * 2))
+		local low = 0
+		for _, recipe in Crafting.list do
+			if recipe.rarity <= Rarities.HEROIC then
+				low += 1
+			end
+		end
+		T.expect(low).toBe(2 * (39 * 21 + 3 * 21 * 2))
 		for _, recipe in Crafting.list do
 			T.expect(Items.get(recipe.item) ~= nil).toBe(true)
-			T.expect(recipe.rarity == Rarities.UNIQUE or recipe.rarity == Rarities.HEROIC).toBe(true)
+			T.expect(recipe.rarity >= Rarities.UNIQUE and recipe.rarity <= Rarities.MYTHIC).toBe(true)
 			for _, material in recipe.materials do
 				T.expect(Items.get(material.id) ~= nil).toBe(true)
 			end
 		end
+	end)
+
+	T.it(
+		"Legendary recipes from tier 10, Mythic only chest armour from tier 20 and the named chest armours (owner 2026-12-11)",
+		function()
+			local legendary, mythic, named = 0, 0, 0
+			for _, recipe in Crafting.list do
+				if recipe.rarity == Rarities.LEGENDARY then
+					legendary += 1
+					T.expect(recipe.level >= 10).toBe(true)
+					T.expect(string.sub(recipe.id, 1, 2)).toBe("l:")
+				elseif recipe.rarity == Rarities.MYTHIC then
+					mythic += 1
+					T.expect(recipe.slot).toBe("armor")
+					T.expect(string.sub(recipe.id, 1, 2)).toBe("m:")
+					if recipe.named then
+						named += 1
+						T.expect(Items.get(recipe.item).fixedBonuses ~= nil).toBe(true)
+					else
+						T.expect(recipe.level >= 20).toBe(true)
+					end
+					-- Star Metal and Legend Cores in every Mythic recipe
+					local ids = {}
+					for _, m in recipe.materials do
+						ids[m.id] = true
+					end
+					T.expect(ids.rare_starmetal == true and ids.legend_core == true).toBe(true)
+				end
+				if recipe.rarity >= Rarities.LEGENDARY then
+					T.expect(#recipe.materials <= 4).toBe(true)
+					-- dearer than the Heroic recipe of the same item
+					local heroic = Crafting.get("h:" .. string.sub(recipe.id, 3))
+					if heroic then
+						T.expect(recipe.gold > heroic.gold * 5).toBe(true)
+					end
+				end
+			end
+			T.expect(legendary > 0 and mythic > 0).toBe(true)
+			T.expect(named).toBe(3) -- Morvane's shroud, Hrimvald's mantle and robe
+		end
+	)
+
+	T.it("Legendary / Mythic chest armour never drops (owner 2026-12-11)", function()
+		local rng = Rng.new(7)
+		for _ = 1, 4000 do
+			local loot = Loot.rollMonsterLoot("frozenKnight", "elite2", 90, rng, { classId = "Warrior" })
+			for _, drop in loot.items do
+				T.expect(Loot.isCraftOnly(drop.defId, drop.rarity)).toBe(false)
+			end
+		end
+		for _, boss in LootTables.bosses do
+			for _ = 1, 400 do
+				local drop = Loot.rollBossItem(boss, 30, "Mage", rng)
+				T.expect(drop == nil or not Loot.isCraftOnly(drop.defId, drop.rarity)).toBe(true)
+			end
+		end
+		T.expect(Loot.isCraftOnly("armor_heavy_50", Rarities.LEGENDARY)).toBe(true)
+		T.expect(Loot.isCraftOnly("armor_heavy_50", Rarities.HEROIC)).toBe(false)
+		T.expect(Loot.isCraftOnly("helmet_heavy_50", Rarities.MYTHIC)).toBe(false)
 	end)
 
 	T.it("no NPC sells ore (owner 2026-12-10)", function()

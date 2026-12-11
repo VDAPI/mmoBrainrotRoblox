@@ -10,6 +10,11 @@
 -- name's line (red when short, like a missing material), so the materials keep one line on a 667-px phone.
 -- Owner 2026-12-10: recipes make Unique or Heroic items with random bonuses (Data/Crafting); the footer's rarity
 -- button switches between the two lists, the name takes the rarity's colour.
+-- Owner 2026-12-11 ("Heroic and Legendary at the smith too, make it nicer, expensive"): four rarity pills under the
+-- slot tabs (Unique, Heroic, Legendary, Mythic) in their frame colours replace the footer toggle; a row wears its
+-- rarity (accent bar, tinted gradient, stroke from Legendary up, the name in the rarity's bright colour on the dark
+-- board); material chips size to their text (up to four on a row); an empty list says why (Legendary from level 10,
+-- Mythic only chest armour from level 20).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -38,6 +43,10 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- the smith's view on PC (under its tabs, above its footer) until it is measured
 local AREA_PC = { w = 816, h = 448 }
+-- the rarity pills' strip under the slot tabs (GearLayout.smithCraft puts the list under it; on a low phone no strip
+-- and the footer's button cycles the rarity)
+local STRIP = GearLayout.CRAFT.strip
+local PILL_W = 132
 
 local SLOT_GROUPS: { { id: string, slots: { [string]: boolean } } } = {
 	{ id = "weapon", slots = { weapon = true } },
@@ -124,6 +133,8 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 				}
 				-- 2026-12-10: each material is a chip (its small slot with the name on hover, then "have/need" in green or
 				-- red), so three long names never wrap the row on a phone
+				local look = Rarities.get(recipe.rarity)
+				local top3 = recipe.rarity >= Rarities.LEGENDARY
 				local chips: { Instance } = {}
 				local poor = (use(gold) or 0) < recipe.gold
 				local missing = poor
@@ -138,7 +149,8 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						s:New("Frame")({
 							Name = material.id,
 							LayoutOrder = i,
-							Size = UDim2.new(0, C.chipIcon + 3 + C.chipText, 1, 0),
+							Size = UDim2.new(0, 0, 1, 0),
+							AutomaticSize = Enum.AutomaticSize.X,
 							BackgroundTransparency = 1,
 							[Children] = {
 								ItemSlot(s, {
@@ -158,9 +170,10 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 								}),
 								s:New("TextLabel")({
 									Position = UDim2.fromOffset(C.chipIcon + 3, 0),
-									Size = UDim2.new(0, C.chipText, 1, 0),
+									Size = UDim2.new(0, 0, 1, 0),
+									AutomaticSize = Enum.AutomaticSize.X,
 									BackgroundTransparency = 1,
-									Text = `{have}/{material.n}`,
+									Text = `{Format.number(have)}/{Format.number(material.n)}`,
 									FontFace = Theme.Fonts.BodyMedium,
 									TextSize = Theme.TextSize.Small,
 									TextColor3 = if have >= material.n then Theme.Paper.Success else Theme.Paper.Danger,
@@ -177,9 +190,33 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						LayoutOrder = order,
 						Size = UDim2.new(1, 0, 0, L.row),
 						BackgroundColor3 = Theme.Paper.Raised,
-						BackgroundTransparency = 0.4,
+						BackgroundTransparency = 0.25,
 						[Children] = {
 							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							-- the rarity's tint from the left, its bar on the edge, a stroke from Legendary up
+							s:New("UIGradient")({
+								Color = ColorSequence.new(look.color, Theme.Paper.Raised),
+								Transparency = NumberSequence.new({
+									NumberSequenceKeypoint.new(0, if top3 then 0.55 else 0.75),
+									NumberSequenceKeypoint.new(0.45, 0.9),
+									NumberSequenceKeypoint.new(1, 1),
+								}),
+							}),
+							s:New("Frame")({
+								Name = "RarityBar",
+								Size = UDim2.new(0, 4, 1, -8),
+								Position = UDim2.fromOffset(0, 4),
+								BackgroundColor3 = look.color,
+								BorderSizePixel = 0,
+							}),
+							if top3
+								then s:New("UIStroke")({
+									Color = look.color,
+									Thickness = 1.5,
+									Transparency = 0.25,
+									ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								})
+								else nil :: any,
 							ItemSlot(s, {
 								SlotId = `view:craft:{recipe.id}`,
 								Item = preview,
@@ -193,7 +230,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 								Text = ItemText.get(use, recipe.item, nil, recipe.el),
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Body,
-								TextColor3 = Rarities.get(recipe.rarity).textColor,
+								TextColor3 = look.nightColor, -- bright on the dark board
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextTruncate = Enum.TextTruncate.AtEnd,
 							}),
@@ -254,8 +291,70 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 				)
 			end
 		end
+		if #list == 0 then
+			local r = use(rarity)
+			local key = if r == Rarities.MYTHIC
+				then "smith.empty.mythic"
+				elseif r == Rarities.LEGENDARY then "smith.empty.legendary"
+				else "smith.empty"
+			table.insert(
+				list,
+				s:New("TextLabel")({
+					Name = "Empty",
+					Size = UDim2.new(1, 0, 0, 60),
+					BackgroundTransparency = 1,
+					Text = Text.get(use, key),
+					TextWrapped = true,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.TextMuted,
+				})
+			)
+		end
 		return list
 	end)
+
+	-- the rarity pills (owner 2026-12-11): each in its frame colour, the chosen one filled
+	local pills: { Instance } = {}
+	for i, r in Crafting.RARITIES do
+		local look = Rarities.get(r)
+		local chosen = scope:Computed(function(use): boolean
+			return use(rarity) == r
+		end)
+		table.insert(
+			pills,
+			scope:New("TextButton")({
+				Name = look.key,
+				LayoutOrder = i,
+				Size = UDim2.new(0, PILL_W, 1, 0),
+				AutoButtonColor = true,
+				BackgroundColor3 = look.color,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if use(chosen) then 0.15 else 0.85
+				end),
+				Text = Text.T(scope, look.nameKey),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(chosen) then Theme.Paper.DangerText else look.nightColor
+				end),
+				[Fusion.OnEvent("Activated")] = function()
+					Sounds.play("click")
+					rarity:set(r)
+				end,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					scope:New("UIStroke")({
+						Color = look.color,
+						Thickness = scope:Computed(function(use): number
+							return if use(chosen) then 2 else 1
+						end),
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
+				},
+			})
+		)
+	end
 
 	local root = scope:New("Frame")({
 		Name = "Craft",
@@ -272,9 +371,30 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 					{ id = "jewelry", label = Text.T(scope, "slot.necklace") },
 				},
 			}),
+			scope:New("Frame")({
+				Name = "Rarities",
+				Position = UDim2.fromOffset(Theme.Stroke.Room, GearLayout.tabsTop()),
+				Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, STRIP - 8),
+				Visible = scope:Computed(function(use): boolean
+					return use(layout).strip > 0
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 8),
+					}),
+					pills :: any,
+				},
+			}),
 			scope:New("ScrollingFrame")({
-				Position = UDim2.fromOffset(0, GearLayout.tabsTop()),
-				Size = UDim2.new(1, 0, 1, -GearLayout.tabsTop()),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(0, use(layout).list.top)
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 1, -use(layout).list.top)
+				end),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
@@ -325,16 +445,22 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						mine:set(not Fusion.peek(mine))
 					end,
 				}),
+				-- a low phone: no pills, this button cycles the four rarities (owner 2026-12-11)
 				Button(scope, {
 					LayoutOrder = 5,
-					Size = UDim2.new(0, 150, 1, 0),
+					Size = UDim2.new(0, 130, 1, 0),
 					TextSize = Theme.TextSize.Small,
 					Variant = "secondary",
+					Visible = scope:Computed(function(use): boolean
+						return use(layout).strip == 0
+					end),
 					Text = scope:Computed(function(use): string
 						return Text.get(use, Rarities.get(use(rarity)).nameKey)
 					end),
 					OnClick = function()
-						rarity:set(if Fusion.peek(rarity) == Rarities.UNIQUE then Rarities.HEROIC else Rarities.UNIQUE)
+						local list = Crafting.RARITIES
+						local i = table.find(list, Fusion.peek(rarity)) or 1
+						rarity:set(list[i % #list + 1])
 					end,
 				}),
 				Button(scope, {

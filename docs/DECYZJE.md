@@ -6610,3 +6610,12 @@
   nic z wyglądu gry na nie nie idzie (strój, zestaw, barwnik, kolor skóry, buty). Strój i barwnik zostają zapisane.
 - Przy awatarze suwaki ciała w kreatorze i oknie wyglądu są wyłączone. Trafienia dalej liczy korzeń R15 (stroje to wygląd).
 - Stroje z gry przechodzą na odzież warstwową Roblox (klatki z Blendera, `tools/layered`) dopasowaną do ciała z klocków.
+## 2026-12-11 Kowal: legendarne i mityczne, zbroja tylko z craftu (właściciel)
+- Kowal robi też Legendarne (każda baza od poziomu 10, `l:`) i Mityczne (tylko zbroja na tors od 20 + nazwane mityczne
+  zbroje bossów: Całun Morvane, Płaszcz i Szata Hrimvalda, `m:`). Złoto = wartość x craftMul x 3; składniki: ruda,
+  część potwora (`LEGEND_PARTS`), rzadki materiał regionu (`rare_*`), Rdzeń Legendy; mityczne też Gwiezdny Metal.
+  Zastępuje „crafting <= Heroiczny” z 2026-12-10.
+- Legendarna / mityczna zbroja na tors (`LootRules.craftOnly`) nie wypada nigdzie: `Loot.keepDroppable` daje inny slot
+  (potwory, bossowie, boss świata, skrzynie), wędrowny kupiec daje wtedy Heroiczną, nazwane zbroje wypadły z list.
+- 14 nowych części i 5 rzadkich materiałów: `noSell` (tylko kowal i aukcja), rzadkie z elit 4 %, Elit II 30 %
+  (+ Gwiezdny Metal 2 %), bossów regionu i Hrimvalda. Wieczne kamienie alchemika 3-4x droższe + rzadki materiał.
