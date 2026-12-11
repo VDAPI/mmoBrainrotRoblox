@@ -1872,6 +1872,7 @@ local function buyShop(player: Player, key: string): (boolean, string?)
 		local stack = ItemRoll.makeStack(entry.id, entry.n or 1, InventoryService.NewUid())
 		-- owner 2026-10-31 (Data/Binding "currency"): the stones and blessings sold here stay free
 		Binding.apply(stack, "currency")
+		stack.ns = true -- tokens never turn into gold through the merchant (like the Hunt shop)
 		if not InventoryService.CanFit(player, { stack }) then
 			return false, "inventory.full"
 		end
