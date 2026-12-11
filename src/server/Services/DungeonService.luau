@@ -563,6 +563,18 @@ local function services(run: Run): Boss.Services
 		partySize = function(): number
 			return #present(run)
 		end,
+		-- audit 2026-12-11: the HP multiplier counts the party that entered (still in the game), not only those whose
+		-- teleport finished before the boss spawned (TravelService.TeleportToMap streams first, which may take longer
+		-- than the countdown): a full party never met the solo boss because of a slow load
+		startSize = function(): number
+			local n = 0
+			for _, member in run.members do
+				if member.Parent ~= nil then
+					n += 1
+				end
+			end
+			return math.max(n, #present(run))
+		end,
 	}
 end
 

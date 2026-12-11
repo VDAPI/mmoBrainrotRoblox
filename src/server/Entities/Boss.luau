@@ -60,6 +60,9 @@ export type Services = {
 	nameOf: (player: Player) -> string,
 	-- Owner 2026-12-09: party members on the arena map (alive or not); nil = no small-party rules (the world boss)
 	partySize: (() -> number)?,
+	-- audit 2026-12-11: the party that entered the fight (HP of Data/Bosses.FEW): a member still behind the loading
+	-- screen when the boss spawns is not "on the arena map" yet, but the party is not smaller for it (nil: partySize)
+	startSize: (() -> number)?,
 }
 
 -- S134: a mark in flight (the blast comes at `at`).
@@ -160,7 +163,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local bossScript: Script = if scriptModule then (require :: any)(scriptModule) else {}
 	-- owner 2026-12-09: a party of 1-2 meets a sturdier boss (Data/Bosses.FEW; never the world boss)
 	local party = if services.partySize then services.partySize() else 3
-	local partyHp, partyDamage = BossScaling.fewMul(def, party)
+	local partyHp = BossScaling.fewMul(def, if services.startSize then services.startSize() else party)
+	local _, partyDamage = BossScaling.fewMul(def, party)
 	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
 	monster.leashRange = 400
