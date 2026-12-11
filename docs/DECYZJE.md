@@ -6596,3 +6596,11 @@
   `KitAssets.closeHouse` mierzy jednostkę na samym modelu i wstawia głęboki blok zamkniętych drzwi we wnęce (z kolizją
   przy domach, które kolidują same, więc nie da się wejść) oraz ciemny rdzeń z desek wypełniający wnętrze za każdymi
   drzwiami i oknami. Sala kultu w Mrocznym Borze dostała mur nad drzwiami (była luka nad ciemnymi drzwiami).
+## 2026-12-11 Droższe sklepy i mnich, zamrożenie EXP na czas (właściciel: „ceny za niskie”)
+- Zamrożenie EXP to kupiony czas, nie przełącznik: 1 h / 6 h / 1 dzień / 1 tydzień za 100 / 450 / 1400 / 7000 × poziom
+  złota (min. 10×), zakup w trakcie dokłada czas (najwyżej 14 dni), wcześniejsze odmrożenie darmowe bez zwrotu. Stary
+  przełącznik `expFrozen = true` działa do odmrożenia.
+- Cofnięcie poziomu 250 → 1200 × poziom (min. 12 000), cofnięcie EXP 60 → 200 × poziom (min. 2000).
+- Kamienie teleportu ×4–5 (powrotu 100, mapy 800, lochu 2400, konkretnego lochu 1600), kilof i wędka 300, wędrowny kupiec
+  3 kamienie mapy / kamień lochu po 2100; u Łowczego dalej 25 złota na Znak (5 kamieni powrotu 20 Znaków, kamień mapy 32).
+- `ItemValue.buyMul` 3 → 5: zwykły sprzęt u sprzedawców klas +67 % (wartość sprzedaży bez zmian).

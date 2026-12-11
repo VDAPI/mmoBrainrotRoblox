@@ -341,15 +341,26 @@ local Config = {
 	LookChange = { goldPerLevel = 15, goldMin = 300 },
 	-- Owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion takes the EXP of the current level back to 0 (never a level
 	-- down) for goldPerLevel x level gold, at least goldMin (Logic/ExpReset, ExpResetService). A gold sink outside the
-	-- pace model (it only takes progress away).
-	ExpReset = { goldPerLevel = 60, goldMin = 600 },
-	-- Owner 2026-12-10: the same monk freezes the EXP (stay on a level: arena brackets, level-locked content) for
-	-- goldPerLevel x level gold, at least goldMin; unfreezing is free and the EXP gained while frozen is lost
-	-- (Logic/ExpFreeze, ExpFreezeService).
-	ExpFreeze = { goldPerLevel = 40, goldMin = 400 },
+	-- pace model (it only takes progress away). Owner 2026-12-11 ("too cheap"): 60 -> 200 (~1 h of farming / 17).
+	ExpReset = { goldPerLevel = 200, goldMin = 2000 },
+	-- Owner 2026-12-10: the same monk freezes the EXP (stay on a level: arena brackets, level-locked content); the EXP
+	-- gained while frozen is lost (Logic/ExpFreeze, ExpFreezeService). Owner 2026-12-11: no longer a switch but a time
+	-- bought for gold, one option = `seconds` for goldPerLevel x level (at least goldMin); a purchase while frozen adds
+	-- to the time left, up to maxSeconds; unfreezing early is free (no refund). Farming gives ~210-350 x level gold an
+	-- hour: 1 h ~ 20-30 min of farming, 1 week ~ 20-33 h.
+	ExpFreeze = {
+		options = {
+			{ id = "1h", seconds = 3600, goldPerLevel = 100, goldMin = 1000 },
+			{ id = "6h", seconds = 6 * 3600, goldPerLevel = 450, goldMin = 4500 },
+			{ id = "1d", seconds = 24 * 3600, goldPerLevel = 1400, goldMin = 14000 },
+			{ id = "1w", seconds = 7 * 24 * 3600, goldPerLevel = 7000, goldMin = 70000 },
+		},
+		maxSeconds = 14 * 24 * 3600,
+	},
 	-- ... and takes one level down for goldPerLevel x level gold (at least goldMin), not below minLevel, once per
-	-- cooldown seconds, only with no equipped item above the new level.
-	LevelDown = { goldPerLevel = 250, goldMin = 2500, minLevel = 10, cooldown = 20 * 3600 },
+	-- cooldown seconds, only with no equipped item above the new level. Owner 2026-12-11 ("too cheap"): 250 -> 1200
+	-- (~4-6 h of farming).
+	LevelDown = { goldPerLevel = 1200, goldMin = 12000, minLevel = 10, cooldown = 20 * 3600 },
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item

@@ -14,6 +14,7 @@ local AlchemyWindow = require(script.Parent.Parent.UI.Screens.AlchemyWindow)
 local BackpackShop = require(script.Parent.Parent.UI.Screens.BackpackShop)
 local BlacksmithWindow = require(script.Parent.Parent.UI.Screens.BlacksmithWindow)
 local DepositWindow = require(script.Parent.Parent.UI.Screens.DepositWindow)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
@@ -165,30 +166,61 @@ local function expReset(npcId: string)
 	})
 end
 
--- Owner 2026-12-10: the Monk of Oblivion's EXP freeze: freezing asks with the price (Logic/ExpFreeze), unfreezing is
--- free; the server checks again and takes the gold.
-local function expFreeze(npcId: string)
+-- Owner 2026-12-11: the Monk of Oblivion's timed EXP freeze: each option (Config.ExpFreeze.options) asks with its time and
+-- price (Logic/ExpFreeze; while frozen it adds to the time left), "off" ends the freeze early for free; the server checks
+-- again and takes the gold.
+local function expFreeze(npcId: string, optionId: string)
+	local now = Clock.now()
+	local left =
+		ExpFreeze.left(State.Get({ "character", "expFrozen" }), State.Get({ "character", "expFrozenUntil" }), now)
+	if optionId == "off" then
+		if left <= 0 then
+			Sounds.play("error")
+			Toast.push(Text.now("expfreeze.error.notFrozen"), "warning")
+			return
+		end
+		local key, args = ExpFreeze.leftText(left)
+		WindowManager.ShowModal({
+			Title = Text.now("expfreeze.offTitle"),
+			Message = Text.now("expfreeze.offMessage", { left = Text.now(key, args) }),
+			ConfirmText = Text.now("expfreeze.offConfirm"),
+			CancelText = Text.now("common.cancel"),
+			Variant = "danger",
+			OnConfirm = function(): (boolean, string?)
+				local done, failure = Net.Invoke("UnfreezeExp", npcId)
+				if done then
+					Sounds.play("levelUp")
+					return true, nil
+				end
+				return false, Text.now(failure or "error.internal")
+			end,
+		})
+		return
+	end
 	local level = State.Get({ "character", "level" }) or 1
 	local gold = State.Get({ "character", "gold" }) or 0
-	local frozen = State.Get({ "character", "expFrozen" }) == true
-	local ok, err, price = ExpFreeze.checkFreeze(level, frozen, gold, Config.MaxLevel)
+	local ok, err, price = ExpFreeze.checkFreeze(level, optionId, left, gold, Config.MaxLevel)
 	if not ok and err ~= "shop.error.gold" then
 		Sounds.play("error")
 		Toast.push(Text.now(err or "error.internal"), "warning")
 		return
 	end
+	local after = ExpFreeze.extendedUntil(State.Get({ "character", "expFrozenUntil" }), now, optionId) - now
+	local key, args = ExpFreeze.leftText(after)
 	WindowManager.ShowModal({
-		Title = Text.now(if frozen then "expfreeze.offTitle" else "expfreeze.title"),
-		Message = if frozen
-			then Text.now("expfreeze.offMessage")
-			else Text.now("expfreeze.message", { level = level, gold = Format.number(price) }),
-		Details = if frozen then nil else Text.now("expfreeze.message.info"),
-		ConfirmText = Text.now(if frozen then "expfreeze.offConfirm" else "expfreeze.confirm"),
+		Title = Text.now("expfreeze.title"),
+		Message = Text.now(if left > 0 then "expfreeze.messageMore" else "expfreeze.message", {
+			level = level,
+			time = Text.now(`expfreeze.option.{optionId}`),
+			gold = Format.number(price),
+		}),
+		Details = Text.now("expfreeze.message.info", { total = Text.now(key, args) }),
+		ConfirmText = Text.now("expfreeze.confirm"),
 		CancelText = Text.now("common.cancel"),
 		OnConfirm = function(): (boolean, string?)
-			local done, failure = Net.Invoke("ToggleExpFreeze", npcId)
+			local done, failure = Net.Invoke("BuyExpFreeze", npcId, optionId)
 			if done then
-				Sounds.play(if frozen then "levelUp" else "coin")
+				Sounds.play("coin")
 				return true, nil
 			end
 			return false, Text.now(failure or "error.internal")
@@ -301,9 +333,9 @@ function NpcController.OpenService(service: string)
 		WindowManager.Close("npc")
 		expReset(npcId)
 		return
-	elseif service == "expfreeze" then
+	elseif string.sub(service, 1, 10) == "expfreeze:" then
 		WindowManager.Close("npc")
-		expFreeze(npcId)
+		expFreeze(npcId, string.sub(service, 11))
 		return
 	elseif service == "leveldown" then
 		WindowManager.Close("npc")

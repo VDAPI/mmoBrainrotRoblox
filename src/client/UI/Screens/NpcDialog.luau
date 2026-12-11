@@ -15,6 +15,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Components.Button)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local Config = require(ReplicatedStorage.Shared.Config)
+local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local CitySeasonState = require(script.Parent.Parent.CitySeasonState)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -151,6 +155,8 @@ end
 local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 	local quests = State.Value({ "character", "quests" })
 	local level = State.Value({ "character", "level" })
+	local frozenOld = State.Value({ "character", "expFrozen" })
+	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
 	local def = scope:Computed(function(use): Npcs.NpcDef?
 		local id = use(props.NpcId)
 		return if id then Npcs.get(id) else nil
@@ -420,11 +426,27 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 				})
 			)
 		end
-		local services = {}
+		-- Owner 2026-12-11: the monk's EXP freeze is one button per time bought (with its price) and, while frozen, one to
+		-- unfreeze early ("expfreeze:<option id>" / "expfreeze:off", NpcController.OpenService)
+		local services: { { id: string, key: string, args: { [string]: any }? } } = {}
 		for _, service in d.services do
-			if not HIDDEN_SERVICES[service] then
-				table.insert(services, service)
+			if HIDDEN_SERVICES[service] then
+				continue
 			end
+			if service == "expfreeze" then
+				if ExpFreeze.isFrozen(use(frozenOld), use(frozenUntil), Clock.now()) then
+					table.insert(services, { id = "expfreeze:off", key = "npc.service.expfreeze.off" })
+				end
+				for _, option in Config.ExpFreeze.options do
+					table.insert(services, {
+						id = `expfreeze:{option.id}`,
+						key = `npc.service.expfreeze.{option.id}`,
+						args = { gold = Format.short(ExpFreeze.freezeCost(use(level) or 1, option.id)) },
+					})
+				end
+				continue
+			end
+			table.insert(services, { id = service, key = `npc.service.{service}` })
 		end
 		if #questRows == 0 and #services == 0 and #talkSteps == 0 then
 			order += 1
@@ -455,11 +477,11 @@ local function NpcDialog(scope: Scope, props: Props): Fusion.Child
 				list,
 				Button(s, {
 					LayoutOrder = order,
-					Text = Text.T(s, `npc.service.{service}`),
+					Text = Text.T(s, service.key, service.args),
 					Variant = if i == 1 and #questRows == 0 and #talkSteps == 0 then "primary" else "secondary",
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 					OnClick = function()
-						props.OnService(service)
+						props.OnService(service.id)
 					end,
 				})
 			)

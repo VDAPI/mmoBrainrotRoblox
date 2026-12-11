@@ -4517,6 +4517,10 @@ return {
 				session = "2026-12-08",
 				why = "new: EXP reset within the level = 60 x level gold, at least 600: 1200 / 2700 / 4200 at 20 / 45 / 70 = 53 / 18 / 12.5% of a level's income (Balance.levelIncome 2260 / 14926 / 33468); dearest low, where holding a level is cheapest to abuse; a sink that only takes progress away, outside the pace model",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the monk is too cheap: EXP reset 60 -> 200 gold per level (min 2000)",
+			},
 		},
 		-- owner 2026-12-10: the Monk of Oblivion freezes the EXP and takes a level down (stay in a level range)
 		["Config:ExpFreeze*"] = {
@@ -4524,11 +4528,19 @@ return {
 				session = "2026-12-10",
 				why = "new: EXP freeze = 40 x level gold, at least 400 (800 / 1800 / 2800 at 20 / 45 / 70, below the EXP reset: one payment holds a level for as long as wanted, unfreezing free); the frozen EXP is lost, never banked",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the EXP freeze is a time bought for gold, not a switch: 1 h / 6 h / 1 day / 1 week for 100 / 450 / 1400 / 7000 x level (min 10x), at most 14 days stacked",
+			},
 		},
 		["Config:LevelDown*"] = {
 			{
 				session = "2026-12-10",
 				why = "new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above",
+			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming",
 			},
 		},
 		-- S125 (DESIGN-17 §5): the weekly EXP ranking
@@ -5728,6 +5740,10 @@ return {
 			{
 				session = "S134k",
 				why = "new module: the Huntmaster's shop for Hunter's Marks: 5 potions of the level's quality 4 / 6 / 10 / 20 marks (50-175 gold a mark), 5 Return Stones 4, 2 Map Stones 16, Fortune blessings 6 / 14 / 30, essence 10 dust a week (8), 5 shards a week 45-69 (6 each), 1 crystal a week from 70 (15): 1-10% of 14 h of the band's essence; Hunter's Chest (Unique) 60 = 4.6-5.3 h of contracts, Heroic chest 200 once a week (the loot gives 11-13 Heroics a week at 14 h); title 200, frame 400",
+			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: teleport stones x4-5 in gold, so the marks keep 25 gold per mark: 5 Return Stones 4 -> 20 marks, 1 Map Stone 32 (was 2 for 16)",
 			},
 		},
 		-- S138 (DESIGN-18 §7): directions instead of the main path
@@ -7741,6 +7757,10 @@ return {
 				session = "S159w",
 				why = "new module (owner 2026-10-20): the wandering merchant every 3 h for 45 min; gear of the band's levels Unique 70 / Heroic 27 / Legendary 3 (never Mythic), Unique 360 x ilvl and Heroic 1080 x ilvl gold (about 120 / 360 kills of that level), Legendary 400 Hunter's Marks, 1 each a visit; 2 materials (essences 1 a visit, ores and herbs ~3-4x their value), a caravan dye 12000 gold, 3 consumables (potions at 80 % of the alchemist, a Heroic blessing 60 x level, stones, a Scroll of Protection 400 x level); everything bound and never sold back",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
+			},
 		},
 		["Quests/Main:byId.gearUp.reward.items[backpack_30].n"] = {
 			{
@@ -8233,6 +8253,10 @@ return {
 				session = "2026-12-10",
 				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: ordinary items too cheap in the NPC shops: buyMul 3 -> 5 (Common class-vendor gear +67 %, sell value unchanged)",
+			},
 		},
 		["ItemValue:craftMul"] = {
 			{
@@ -8292,6 +8316,36 @@ return {
 			{
 				session = "2026-12-10",
 				why = "owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly",
+			},
+		},
+		["Items/Consumables:[stone_return].buyPrice"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
+			},
+		},
+		["Items/Consumables:[stone_map].buyPrice"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
+			},
+		},
+		["Items/Consumables:[stone_dungeon].buyPrice"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
+			},
+		},
+		["Items/Consumables:[pickaxe].buyPrice"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
+			},
+		},
+		["Items/Consumables:[fishing_rod].buyPrice"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300",
 			},
 		},
 	} :: { [string]: { Reason } },

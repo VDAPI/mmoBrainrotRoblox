@@ -136,7 +136,8 @@ local Definitions: { [string]: Definition } = {
 	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
-	ToggleExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-10: (npcId) the monk's EXP freeze
+	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze
+	UnfreezeExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-11: (npcId) end the freeze early (free)
 	LevelDown = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-10: (npcId) the monk's level down
 	BuyBackpack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (npcId, itemId)
 	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inv index, vault index?)

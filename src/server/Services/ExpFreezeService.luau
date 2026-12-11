@@ -1,7 +1,8 @@
 --!strict
 -- Owner 2026-12-10: the Monk of Oblivion's EXP freeze and level down (Data/Npcs services "expfreeze" / "leveldown",
--- rules Logic/ExpFreeze). ToggleExpFreeze(npcId): freezing pays Config.ExpFreeze gold, unfreezing is free; while frozen
--- LevelService.GiveExp gives nothing. LevelDown(npcId): one level down through LevelService.SetLevel (points, paths and
+-- rules Logic/ExpFreeze). Owner 2026-12-11: BuyExpFreeze(npcId, option id) pays the option's gold and moves
+-- character.expFrozenUntil (Util/Clock seconds) on by its time; UnfreezeExp(npcId) ends the freeze early for free; while
+-- frozen LevelService.GiveExp gives nothing. LevelDown(npcId): one level down through LevelService.SetLevel (points, paths and
 -- skill ranks fit the lower level) for gold, once per cooldown. Both next to the monk, out of combat, in one block
 -- without yields (a double click cannot pay twice).
 
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Analytics = require(script.Parent.Parent.Analytics)
+local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local ExpFreeze = require(Shared.Logic.ExpFreeze)
 local ItemRoll = require(Shared.Logic.ItemRoll)
@@ -56,26 +58,43 @@ local function pay(player: Player, price: number, reason: string)
 	Analytics.gold(player, -price, balance, reason)
 end
 
-local function toggleExpFreeze(player: Player, npcId: string): (boolean, string?)
+local function buyExpFreeze(player: Player, npcId: string, optionId: string): (boolean, string?)
 	local char, err = atMonk(player, npcId, "expfreeze")
 	if not char then
 		return false, err
 	end
-	local frozen = char.expFrozen == true
-	local ok, why, price = ExpFreeze.checkFreeze(char.level, frozen, char.gold, Config.MaxLevel)
+	local now = Clock.now()
+	local left = ExpFreeze.left(char.expFrozen, char.expFrozenUntil, now)
+	local ok, why, price = ExpFreeze.checkFreeze(char.level, optionId, left, char.gold, Config.MaxLevel)
 	if not ok then
 		return false, why
 	end
-	if frozen then
-		PlayerStateService.Set(player, { "character", "expFrozen" }, false)
-		Net.Fire(player, "Toast", "expfreeze.doneOff", { level = char.level }, "success")
-		log:info("%s unfroze EXP at level %d", player.Name, char.level)
-		return true, nil
-	end
+	local until_ = ExpFreeze.extendedUntil(char.expFrozenUntil, now, optionId)
 	pay(player, price, "expfreeze")
-	PlayerStateService.Set(player, { "character", "expFrozen" }, true)
-	Net.Fire(player, "Toast", "expfreeze.doneOn", { level = char.level }, "success")
-	log:info("%s froze EXP at level %d for %d gold", player.Name, char.level, price)
+	PlayerStateService.Set(player, { "character", "expFrozenUntil" }, until_)
+	Net.Fire(
+		player,
+		"Toast",
+		"expfreeze.doneOn",
+		{ level = char.level, hours = math.ceil((until_ - now) / 3600) },
+		"success"
+	)
+	log:info("%s froze EXP at level %d (%s) for %d gold", player.Name, char.level, optionId, price)
+	return true, nil
+end
+
+local function unfreezeExp(player: Player, npcId: string): (boolean, string?)
+	local char, err = atMonk(player, npcId, "expfreeze")
+	if not char then
+		return false, err
+	end
+	if not ExpFreeze.isFrozen(char.expFrozen, char.expFrozenUntil, Clock.now()) then
+		return false, "expfreeze.error.notFrozen"
+	end
+	PlayerStateService.Set(player, { "character", "expFrozen" }, nil)
+	PlayerStateService.Set(player, { "character", "expFrozenUntil" }, nil)
+	Net.Fire(player, "Toast", "expfreeze.doneOff", { level = char.level }, "success")
+	log:info("%s unfroze EXP at level %d", player.Name, char.level)
 	return true, nil
 end
 
@@ -118,7 +137,8 @@ function ExpFreezeService.Init(registry)
 end
 
 function ExpFreezeService.Start()
-	Net.Handle("ToggleExpFreeze", toggleExpFreeze)
+	Net.Handle("BuyExpFreeze", buyExpFreeze)
+	Net.Handle("UnfreezeExp", unfreezeExp)
 	Net.Handle("LevelDown", levelDown)
 end
 

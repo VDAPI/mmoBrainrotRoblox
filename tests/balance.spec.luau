@@ -3113,10 +3113,10 @@ T.describe("S128 arena tokens", function()
 			end
 		end
 		T.expect(days.stone_return_5 <= 0.5).toBe(true)
-		-- the gold column compares with the merchant's price (5 stones × 20), not the sell value
+		-- the gold column compares with the merchant's price (5 stones × 100, owner 2026-12-11), not the sell value
 		for _, row in t.shop do
 			if row.key == "stone_return_5" then
-				T.expect(row.gold).toBe(100)
+				T.expect(row.gold).toBe(500)
 			end
 		end
 	end)

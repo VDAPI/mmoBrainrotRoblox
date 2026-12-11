@@ -2621,6 +2621,31 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
+	["Ceny|stone_return|cena kupna"] = {
+		before = 20,
+		after = 100,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
+	["Ceny|miecz ilvl 10|cena kupna"] = {
+		before = 240,
+		after = 400,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
+	["Ceny|miecz ilvl 15|cena kupna"] = {
+		before = 360,
+		after = 600,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
+	["Ceny|miecz ilvl 20|cena kupna"] = {
+		before = 480,
+		after = 800,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
+	["Ceny|miecz ilvl 5|cena kupna"] = {
+		before = 120,
+		after = 200,
+		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
+	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 120.71553236188176,
 		after = 194.59178114056843,

@@ -91,10 +91,10 @@ local function other(
 	})
 end
 
--- Teleport stones (S07)
-other("stone_return", "stone", "stone", "◈", "#4A8FE7", 5, 20, { kind = "teleport", target = "city" })
-other("stone_map", "stone", "stone", "◈", "#B455FF", 50, 200, { kind = "teleport", target = "map" })
-other("stone_dungeon", "stone", "stone", "◈", "#D64A3E", 150, 600, { kind = "teleport", target = "dungeon" })
+-- Teleport stones (S07). Owner 2026-12-11: buy prices x4 (Data/PortalShop gold)
+other("stone_return", "stone", "stone", "◈", "#4A8FE7", 5, 100, { kind = "teleport", target = "city" })
+other("stone_map", "stone", "stone", "◈", "#B455FF", 50, 800, { kind = "teleport", target = "map" })
+other("stone_dungeon", "stone", "stone", "◈", "#D64A3E", 150, 2400, { kind = "teleport", target = "dungeon" })
 -- One stone per boss dungeon (alchemist, S07): teleports in front of that dungeon's entrance.
 for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
 	other(`stone_dungeon_{region}`, "stone", "stone", "◈", "#D64A3E", 150, nil, {
@@ -176,9 +176,9 @@ do
 	scroll.noSell = true
 end
 -- Gathering tools (S07)
-other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 100, { kind = "none" }, false)
+other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
-other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 100, { kind = "rod" }, false)
+other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 300, { kind = "rod" }, false)
 
 -- Blessings (DESIGN §11): one item per line and rarity; using it starts the 1 h blessing.
 local BLESSING_COLORS: { [string]: string } = {

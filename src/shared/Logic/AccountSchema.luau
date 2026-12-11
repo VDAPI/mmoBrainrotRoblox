@@ -203,6 +203,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		},
 		lookFree = true,
 		expFrozen = nil, -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (no migration)
+		expFrozenUntil = nil, -- owner 2026-12-11: the end of the bought EXP freeze (no migration)
 		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)

@@ -9,16 +9,36 @@ local Test = require("./Test")
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
 describe("ExpFreeze", function()
-	it("freezing costs gold by level, unfreezing is free", function()
-		local price = ExpFreeze.freezeCost(40)
-		expect(price).toBe(math.max(Config.ExpFreeze.goldMin, Config.ExpFreeze.goldPerLevel * 40))
-		expect((ExpFreeze.checkFreeze(40, false, price, 100))).toBe(true)
-		expect(select(2, ExpFreeze.checkFreeze(40, false, price - 1, 100))).toBe("shop.error.gold")
-		expect(select(2, ExpFreeze.checkFreeze(100, false, price, 100))).toBe("expfreeze.error.max")
-		local ok, err, free = ExpFreeze.checkFreeze(40, true, 0, 100)
-		expect(ok).toBe(true)
-		expect(err).toBeNil()
-		expect(free).toBe(0)
+	it("each freeze time has its price by level; unknown, too long and the top level are refused", function()
+		local options = Config.ExpFreeze.options
+		expect(#options).toBe(4)
+		local last = 0
+		for _, option in options do
+			local price = ExpFreeze.freezeCost(40, option.id)
+			expect(price).toBe(math.max(option.goldMin, option.goldPerLevel * 40))
+			expect(price > last).toBe(true)
+			last = price
+			expect((ExpFreeze.checkFreeze(40, option.id, 0, price, 100))).toBe(true)
+			expect(select(2, ExpFreeze.checkFreeze(40, option.id, 0, price - 1, 100))).toBe("shop.error.gold")
+			expect(select(2, ExpFreeze.checkFreeze(100, option.id, 0, price, 100))).toBe("expfreeze.error.max")
+		end
+		expect(select(2, ExpFreeze.checkFreeze(40, "2h", 0, 10 ^ 9, 100))).toBe("error.badRequest")
+		local max = Config.ExpFreeze.maxSeconds
+		expect(select(2, ExpFreeze.checkFreeze(40, "1w", max - 3600, 10 ^ 9, 100))).toBe("expfreeze.error.long")
+		expect(select(2, ExpFreeze.checkFreeze(40, "1h", math.huge, 10 ^ 9, 100))).toBe("expfreeze.error.long")
+	end)
+
+	it("a purchase adds to the time left; the old switch stays frozen", function()
+		local now = 1_000_000
+		expect(ExpFreeze.extendedUntil(nil, now, "1h")).toBe(now + 3600)
+		expect(ExpFreeze.extendedUntil(now - 10, now, "6h")).toBe(now + 6 * 3600)
+		expect(ExpFreeze.extendedUntil(now + 600, now, "1h")).toBe(now + 4200)
+		expect(ExpFreeze.isFrozen(nil, now + 1, now)).toBe(true)
+		expect(ExpFreeze.isFrozen(nil, now, now)).toBe(false)
+		expect(ExpFreeze.isFrozen(true, nil, now)).toBe(true)
+		expect(ExpFreeze.left(nil, nil, now)).toBe(0)
+		expect((ExpFreeze.leftText(90 * 60))).toBe("expfreeze.left.hours")
+		expect((ExpFreeze.leftText(3 * 86400))).toBe("expfreeze.left.days")
 	end)
 
 	it("level down: floor, cooldown, gear and gold", function()

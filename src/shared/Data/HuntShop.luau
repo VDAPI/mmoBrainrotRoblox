@@ -55,8 +55,10 @@ local ENTRIES: { Entry } = {
 		qualityPrices = { 4, 6, 10, 20 },
 		group = "consumable",
 	}),
-	entry({ key = "stone_return", kind = "item", id = "stone_return", n = 5, price = 4, group = "consumable" }),
-	entry({ key = "stone_map", kind = "item", id = "stone_map", n = 2, price = 16, group = "consumable" }),
+	-- owner 2026-12-11: the stones cost 4-5x the gold, so the same 25 gold per mark: 5 Return Stones 4 -> 20 marks, the
+	-- Map Stone 1 for 32 (was 2 for 16)
+	entry({ key = "stone_return", kind = "item", id = "stone_return", n = 5, price = 20, group = "consumable" }),
+	entry({ key = "stone_map", kind = "item", id = "stone_map", n = 1, price = 32, group = "consumable" }),
 	-- Fortune blessings up to Heroic (the contract milestones give the same line)
 	entry({ key = "blessing_fortune_1", kind = "item", id = "blessing_fortune_1", price = 6, group = "consumable" }),
 	entry({

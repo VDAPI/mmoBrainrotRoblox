@@ -252,7 +252,8 @@ export type CharacterData = {
 	lookFree: boolean,
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze (Logic/ExpFreeze; nil = off, no migration) and the unix time of
 	-- the last level down there (its cooldown; nil = never)
-	expFrozen: boolean?,
+	expFrozen: boolean?, -- the old switch (2026-12-10): true = frozen until unfrozen at the monk
+	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
 	levelDownAt: number?,
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)

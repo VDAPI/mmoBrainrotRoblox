@@ -27,6 +27,7 @@ return table.freeze({
 	-- priceAt(tier) x 3, e.g. 6120 for a tier 55 weapon the weapon merchant sells for 1320.
 	craftMul = 2.25,
 	-- NPC shops sell at value x buyMul unless the entry has a fixed price (DESIGN §8a: 4x the old value, 3x the new).
-	buyMul = 3,
+	-- Owner 2026-12-11 ("ordinary items too cheap in the shops"): 3 -> 5 (Common class-vendor gear +67 %).
+	buyMul = 5,
 	minValue = 1,
 })

@@ -17,14 +17,22 @@ export type Entry = {
 	perm: number,
 }
 
+-- Owner 2026-12-11 ("teleport stones too cheap"): gold x4-5 (return 20 -> 100, map 200 -> 800, dungeon 600 -> 2400,
+-- one dungeon 400 -> 1600); the items' buyPrice (Data/Items/Consumables) follows.
 local LIST: { Entry } = {
-	{ itemId = "stone_return", permId = "stone_return_perm", gold = 20, piece = 5, perm = 250 },
-	{ itemId = "stone_map", permId = "stone_map_perm", gold = 200, piece = 10, perm = 500 },
-	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", gold = 600, piece = 15, perm = 700 },
-	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 400, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 400, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 400, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_frostpeak", permId = "stone_dungeon_frostpeak_perm", gold = 400, piece = 10, perm = 400 },
+	{ itemId = "stone_return", permId = "stone_return_perm", gold = 100, piece = 5, perm = 250 },
+	{ itemId = "stone_map", permId = "stone_map_perm", gold = 800, piece = 10, perm = 500 },
+	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", gold = 2400, piece = 15, perm = 700 },
+	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 1600, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 1600, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 1600, piece = 10, perm = 400 },
+	{
+		itemId = "stone_dungeon_frostpeak",
+		permId = "stone_dungeon_frostpeak_perm",
+		gold = 1600,
+		piece = 10,
+		perm = 400,
+	},
 }
 
 local byItem: { [string]: Entry } = {}

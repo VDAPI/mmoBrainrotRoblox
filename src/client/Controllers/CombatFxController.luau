@@ -49,6 +49,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
+local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local MonsterAbilities = require(ReplicatedStorage.Shared.Data.MonsterAbilities)
@@ -61,6 +62,7 @@ local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
 local BossCast = require(ReplicatedStorage.Shared.Logic.BossCast)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local WallClock = require(ReplicatedStorage.Shared.Util.Clock)
 local BossCastBar = require(script.Parent.Parent.Vfx.BossCastBar)
 local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
 local FightView = require(script.Parent.Parent.UI.FightView)
@@ -2217,7 +2219,12 @@ local function handle(event: { [string]: any })
 		if character then
 			-- S109: a reward without EXP (contracts 1-3, firstSpring) shows the gold alone
 			-- owner 2026-12-10: a frozen character gains no EXP (the Monk of Oblivion), so the reward shows the gold alone
-			local exp = if State.Get({ "character", "expFrozen" }) == true then 0 else tonumber(event.exp) or 0
+			local frozen = ExpFreeze.isFrozen(
+				State.Get({ "character", "expFrozen" }),
+				State.Get({ "character", "expFrozenUntil" }),
+				WallClock.now()
+			)
+			local exp = if frozen then 0 else tonumber(event.exp) or 0
 			local text = Text.now(
 				if exp > 0 then "combat.reward" else "combat.rewardGold",
 				{ exp = Format.number(exp), gold = Format.number(event.gold or 0) }

@@ -16616,3 +16616,13 @@ Zgłoszenia właściciela z gry na żywo.
   leczenie sojusznika (zaznacz, rzuć, wróć do bossa). `Admin/Film.Crew`: lądowanie wokół najbliższego bossa.
 - Film 1 v2 (TikTok) zmontowany poza repo: `promo/filmy/2026-12-10_v2/` w plikach projektu, narzędzia
   `promo/filmy/narzedzia/v2/`.
+
+## 2026-12-11 Ceny sklepów, mnich, zamrożenie EXP na czas
+- `Config.ExpFreeze.options` (1h/6h/1d/1w) + `maxSeconds`, `Config.LevelDown` / `ExpReset` droższe. `Logic/ExpFreeze`:
+  `option`, `freezeCost(level, id)`, `left`, `isFrozen`, `extendedUntil`, `leftText`, nowe `checkFreeze`.
+- `character.expFrozenUntil` (Types, AccountSchema); remote `BuyExpFreeze` (npcId, opcja) i `UnfreezeExp` zamiast
+  `ToggleExpFreeze`; `LevelService.GiveExp` i `CombatFxController` przez `ExpFreeze.isFrozen`.
+- `NpcDialog`: usługa „expfreeze” to przycisk na każdą opcję z ceną (+ „Odmroź EXP wcześniej”), `NpcController`
+  `expfreeze:<id>`; HUD 🧊 pokazuje pozostały czas (`WeeklyClock.Now`).
+- Ceny: `PortalShop`, `Items/Consumables`, `WanderingMerchant`, `HuntShop`, `ItemValue.buyMul`; powody w
+  `tools/balance_reasons`, `ALLOWED_1_20_DIFFS`, test `expfreeze.spec`; dane wiki odświeżone.

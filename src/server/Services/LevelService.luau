@@ -12,8 +12,10 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local Exp = require(Shared.Logic.Exp)
+local ExpFreeze = require(Shared.Logic.ExpFreeze)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Paths = require(Shared.Logic.Paths)
@@ -96,8 +98,9 @@ function LevelService.GiveExp(player: Player, amount: number, source: string?): 
 	if not character or amount <= 0 or amount ~= amount then
 		return 0
 	end
-	-- Owner 2026-12-10: a frozen character (the Monk of Oblivion, Logic/ExpFreeze) gains nothing; the EXP is lost
-	if character.expFrozen == true then
+	-- Owner 2026-12-10: a frozen character (the Monk of Oblivion, Logic/ExpFreeze) gains nothing; the EXP is lost.
+	-- Owner 2026-12-11: frozen until character.expFrozenUntil
+	if ExpFreeze.isFrozen(character.expFrozen, character.expFrozenUntil, Clock.now()) then
 		return 0
 	end
 	local bonus = StatService.GetValue(player, "expBonus")

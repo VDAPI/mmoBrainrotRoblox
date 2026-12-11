@@ -32,6 +32,7 @@ local DeathScreen = require(script.DeathScreen)
 local PremiumShop = require(script.Parent.PremiumShop)
 local Device = require(script.Parent.Parent.Device)
 local Exp = require(ReplicatedStorage.Shared.Logic.Exp)
+local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.HudCover)
@@ -76,6 +77,7 @@ local SeasonButton = require(script.SeasonButton) -- S152b
 local StackChip = require(script.StackChip) -- UI plan package A
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local WeeklyClock = require(script.Parent.Parent.WeeklyClock)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
@@ -1050,7 +1052,12 @@ local function expBar(scope: Scope): Instance
 	)
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze shows as an ice cube over the bar's left end, its tooltip says
 	-- where to unfreeze (Logic/ExpFreeze)
-	local frozen = State.Value({ "character", "expFrozen" })
+	-- (owner 2026-12-11: until character.expFrozenUntil, the tooltip shows the time left; WeeklyClock ticks every 20 s)
+	local frozenOld = State.Value({ "character", "expFrozen" })
+	local frozenUntil = State.Value({ "character", "expFrozenUntil" })
+	local frozenLeft = scope:Computed(function(use): number
+		return ExpFreeze.left(use(frozenOld), use(frozenUntil), use(WeeklyClock.Now))
+	end)
 	local badge = scope:New("TextLabel")({
 		Name = "ExpFrozen",
 		Parent = bar,
@@ -1063,14 +1070,18 @@ local function expBar(scope: Scope): Instance
 		FontFace = Theme.Fonts.BodyBold,
 		ZIndex = 5,
 		Visible = scope:Computed(function(use): boolean
-			return use(frozen) == true
+			return use(frozenLeft) > 0
 		end),
 	})
 	Tooltip.attach(
 		scope,
 		badge :: GuiObject,
 		scope:Computed(function(use): string
-			return `{Text.get(use, "expfreeze.hud")}\n{Text.get(use, "expfreeze.hud.info")}`
+			local key, args = ExpFreeze.leftText(use(frozenLeft))
+			return `{Text.get(use, "expfreeze.hud", { left = Text.get(use, key, args) })}\n{Text.get(
+				use,
+				"expfreeze.hud.info"
+			)}`
 		end)
 	)
 	return bar
