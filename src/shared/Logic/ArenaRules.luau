@@ -811,7 +811,11 @@ function ArenaRules.applyResult(state: ArenaState, input: ResultInput): (ArenaSt
 		elseif input.score <= 0 then
 			fields[lossesField] = (tonumber(fields[lossesField]) or 0) + 1
 		end
-		fields[peakField] = math.max(tonumber(fields[peakField]) or after, after)
+		-- owner 2026-12-11: the season peak is earned, so only a won match raises it (losses after the soft reset
+		-- never lift a floor peak into the old tier)
+		if input.score >= 1 then
+			fields[peakField] = math.max(tonumber(fields[peakField]) or after, after)
+		end
 	end
 	local entry: ArenaHistoryEntry = {
 		t = input.now,

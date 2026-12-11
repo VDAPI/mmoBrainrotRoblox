@@ -1330,8 +1330,8 @@ T.describe("S129 Blood Moon", function()
 	end)
 
 	T.it("paid and VIP respawns are off on the event maps during the event", function()
-		T.expect(BloodMoon.paidRespawnBlocked(true, "meadows")).toBe(true)
-		T.expect(BloodMoon.paidRespawnBlocked(true, "meadows_cave")).toBe(true)
+		T.expect(BloodMoon.paidRespawnBlocked(true, "duskwood")).toBe(true)
+		T.expect(BloodMoon.paidRespawnBlocked(true, "meadows")).toBe(false) -- no Meadows since 2026-12-11
 		T.expect(BloodMoon.paidRespawnBlocked(true, "city")).toBe(false)
 		T.expect(BloodMoon.paidRespawnBlocked(false, "meadows")).toBe(false)
 	end)
