@@ -16643,3 +16643,12 @@ Zgłoszenia właściciela z gry na żywo.
 - `Recipes`: wieczne kamienie droższe (150k / 500k / 1,2 mln, loch 5000 x poziom) z rzadkim materiałem zamiast zioła.
 - UI `BlacksmithWindow/Craft`: pigułki rzadkości pod zakładkami (`GearLayout.CRAFT.strip`, na niskim telefonie przycisk
   w stopce), kolor rzadkości w wierszu, czipy materiałów wg tekstu, pusta lista mówi dlaczego. Testy smith (+2).
+## 2026-12-11 Stroje warstwowe: pipeline Blender i trzy szaty
+- `tools/layered/lclib.py` (ciało blokowe z szablonu, szkielet R15, klatka ciała w topologii szablonu przez UV, kierunki
+  z pudełek części, klatka zewnętrzna z promieni + spódnica na połówkach nóg, wagi, eksport FBX jak szablony Robloxa,
+  podgląd Cycles), `garments.py` (szata maga, szata kapłana, płaszcz łowcy), `build.py` (FBX na warstwę, manifest,
+  podglądy; `--kits` = podgląd z częściami zestawu), `kitview.py` (części zestawu ustawione jak w grze).
+- `Data/LayeredLooks` (warstwy `lc_*` z rolami, `ORDER`, `ENABLED = true`), `Logic/LayeredLook` (`worn` wymaga
+  wszystkich warstw, `layers`), `Util/AvatarBuild.placeLayered` (kolor, materiał, `WrapLayer.Order`, `AutoSkin`),
+  `tools/studio/sort_imports.luau` (`lc_*` → `Assets.Layered`, znacznik `_Att` jako attachment), test `layeredlook.spec`,
+  przepis w `docs/JAK-DODAC.md`. Pliki do importu: `do_wgrania\stroje_warstwowe` (10 FBX, instrukcja, podgląd).

@@ -6619,3 +6619,14 @@
   (potwory, bossowie, boss świata, skrzynie), wędrowny kupiec daje wtedy Heroiczną, nazwane zbroje wypadły z list.
 - 14 nowych części i 5 rzadkich materiałów: `noSell` (tylko kowal i aukcja), rzadkie z elit 4 %, Elit II 30 %
   (+ Gwiezdny Metal 2 %), bossów regionu i Hrimvalda. Wieczne kamienie alchemika 3-4x droższe + rzadki materiał.
+## 2026-12-11 Stroje warstwowe z klatkami (Blender, `tools/layered`)
+- Wygląd klasy jako stos warstw odzieży warstwowej Roblox: jedna rola koloru = jedna warstwa (Handle.Color i materiał z
+  `ClassKits.ROLES`, więc kolory stroju i farby działają bez tekstur); klatka wewnętrzna warstwy = zewnętrzna poprzedniej,
+  pierwszej = klatka ciała blokowego (`BlockyCharacter.fbx`) przeniesiona przez UV na topologię szablonu.
+- Na start podstawowe zestawy maga, kapłana i łowcy; warianty, NPC i peleryna wojownika zostają sztywne. Płaszcz, kołnierz,
+  naramienniki, tabardy, stuła, księga, fiolki, karwasze, spodnie i buty zostają częściami zestawu nad warstwami, więc
+  warstwy trzymają obrys starych sztywnych szat (szaty prawie do ziemi, rękawy maga i kapłana do dłoni).
+- Własne wagi (AutoSkin wyłączony): spódnica dzielona między nogi jak w przykładzie Robloxa, krótki płaszcz łowcy idzie
+  za udami (sztywne spodnie pod nim), szerokie rękawy biorą najwyżej 0.3 ruchu dłoni. Warstwa ≤ 4000 trójkątów.
+- Wygląd zakłada się dopiero, gdy wszystkie jego warstwy są w miejscu; w podglądach okien zostaje sztywny zestaw.
+  Assety z 2026-12-07 (`Layered.mage_robe` itd.) nie są już czytane. Szablony Robloxa nie idą do publicznego repo.

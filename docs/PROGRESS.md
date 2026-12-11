@@ -89,7 +89,10 @@
   głowy zmierzony w Studio (walec z zaokrągleniem ok. 0,3, jak w `headgeo.py`). Do ustawienia w Studio
   `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy, `brows = false` dla twarzy z własnymi brwiami). Typ ciała
   na figurze blokowej i podglądy kształtu nieobejrzane.
-- **Warstwowe szaty (2026-12-07):** FBX w `do_wgrania\warstwowe` czekają na import w Studio (jako odzież warstwowa, potem `Assets.Layered.<id>`); dopasowanie klatek i przezroczysta komórka koloru nieobejrzane.
+- **Stroje warstwowe (2026-12-11):** 10 FBX `lc_*` w `do_wgrania\stroje_warstwowe` czekają na import (Import 3D, potem
+  `sort_imports.luau`); do tego czasu mag, kapłan i łowca noszą sztywne szaty. Nieobejrzane w Studio: klatki ciała na
+  żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
+  nad szatą. Podglądy w oknach pokazują sztywny zestaw.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`

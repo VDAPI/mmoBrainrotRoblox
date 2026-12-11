@@ -1891,12 +1891,12 @@ local function placeKit(ctx: Ctx, kit: string, colors: { [string]: string }, lay
 	return placed > 0
 end
 
--- Owner 2026-12-07: a layered robe or cape (Data/LayeredLooks) in the place: ReplicatedStorage.Assets.Layered.<id>, an
--- Accessory whose Handle carries a WrapLayer.
-local function layeredTemplate(id: string): Accessory?
+-- Owner 2026-12-11: a layer of a layered look (Data/LayeredLooks) in the place: ReplicatedStorage.Assets.Layered.<asset>,
+-- an Accessory whose Handle carries a WrapLayer.
+local function layeredTemplate(asset: string): Accessory?
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild(LayeredLooks.FOLDER)
-	local template = folder and folder:FindFirstChild(id)
+	local template = folder and folder:FindFirstChild(asset)
 	local handle = template and template:FindFirstChild("Handle")
 	if template and template:IsA("Accessory") and handle and handle:FindFirstChildOfClass("WrapLayer") then
 		return template
@@ -1904,18 +1904,30 @@ local function layeredTemplate(id: string): Accessory?
 	return nil
 end
 
--- Wears the layered pieces over the body, the handle in the colour of the piece's kit role (the texture's transparent
--- main cell shows it).
+-- Wears the layered looks over the body, layer on layer (Logic/LayeredLook.layers): each handle in the colour and
+-- the material of its kit role, its WrapLayer in its order and skinned by its own weights (modelled in Blender: a robe's
+-- skirt shares both legs, so it does not tear between them as the body's own skinning would make it).
 local function placeLayered(ctx: Ctx, worn: { string }, colors: { [string]: string })
-	for _, id in worn do
-		local template = layeredTemplate(id)
-		local item = LayeredLooks.ITEMS[id]
-		if template and item then
+	for _, layer in LayeredLook.layers(worn) do
+		local template = layeredTemplate(layer.asset)
+		if template then
 			local clone = template:Clone()
 			LookBuild.stripScripts(clone)
 			local handle = clone:FindFirstChild("Handle")
 			if handle and handle:IsA("BasePart") then
-				handle.Color = Color3.fromHex(colors[item.role] or "#808080")
+				handle.Color = Color3.fromHex(colors[layer.role] or "#808080")
+				local role = ClassKits.ROLES[layer.role]
+				local material = role and (Enum.Material :: any)[role.material]
+				if material then
+					handle.Material = material
+				end
+				local wrap = handle:FindFirstChildOfClass("WrapLayer")
+				if wrap then
+					wrap.Order = layer.order
+					pcall(function()
+						(wrap :: any).AutoSkin = Enum.WrapLayerAutoSkin.Disabled
+					end)
+				end
 			end
 			wear(ctx, clone)
 		end
@@ -2071,9 +2083,9 @@ function AvatarBuild.applyProcedural(model: Model, spec: CharacterLook.LookSpec,
 		part = part,
 	}
 	-- owner 2026-12-07: the outfit's Blender kit replaces its garments and their catalog pieces
-	-- owner 2026-12-07: a base kit's layered robe or cape covers its rigid cloth pieces (never in a preview)
-	local layered = LayeredLook.worn(spec.kit, preview == true, function(id: string): boolean
-		return layeredTemplate(id) ~= nil
+	-- owner 2026-12-11: a base kit's layered look (Data/LayeredLooks) covers its rigid cloth pieces (never in a preview)
+	local layered = LayeredLook.worn(spec.kit, preview == true, function(asset: string): boolean
+		return layeredTemplate(asset) ~= nil
 	end)
 	local kitWorn = spec.kit ~= nil and spec.kitColors ~= nil and placeKit(ctx, spec.kit, spec.kitColors, layered)
 	if kitWorn and spec.kitColors and #layered > 0 then

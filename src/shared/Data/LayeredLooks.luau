@@ -1,16 +1,24 @@
 --!strict
--- Owner 2026-12-07: layered (caged) versions of the robes and the cape, modelled in Blender on Roblox's clothing cage
--- template (Graphics/blender/warstwowe.blend, its text block robes.py builds and exports them; FBX in
--- Downloads/do_wgrania/warstwowe). Imported
--- as layered clothing and kept as ReplicatedStorage.Assets.Layered.<id> (an Accessory whose Handle has a WrapLayer).
--- A character in a base class kit wears them over its body instead of the kit's rigid cloth pieces (`replaces`, Lua
--- patterns of kit piece names), so the cloth bends with the legs and arms; until the accessory is in the place, or in a
--- preview (a ViewportFrame does not fit layered clothing), the kit stays as it was. The handle's colour is the kit's
--- colour `role` (Data/ClassKits.ROLES): the texture's transparent main cell shows it, the trim and belt stay painted.
--- Looks only.
+-- Owner 2026-12-11 ("stroje mają się dopasowywać"): the base class kits' cloth as Roblox layered clothing, modelled in
+-- Blender on the game's block body (tools/layered: garments.py, build.py; FBX in Downloads/do_wgrania/stroje_warstwowe).
+-- Each look is a stack of layers, one accessory each (an Accessory whose Handle has a WrapLayer, kept as
+-- ReplicatedStorage.Assets.Layered.<asset> by tools/studio/sort_imports.luau after Import 3D): a layer's inner cage is
+-- the outer cage of the one under it and the first one's is the block body's own cage, so Roblox fits every layer back
+-- where it was modelled, on any body the sliders make, and it bends with the arms and legs. A layer's handle takes the
+-- colour and the material of its kit colour role (Data/ClassKits.ROLES), so an outfit's colours and its dye show.
+-- A character in a base class kit wears its look instead of the kit's rigid cloth pieces (`replaces`, Lua patterns of
+-- kit piece names); until every layer of the look is in the place, and in a preview (a ViewportFrame does not fit
+-- layered clothing), the kit stays as it was. Looks only.
+-- (2026-12-07/08: the first robes were modelled on the clothing template's slim mannequin cage, so Roblox blew them up
+-- over the block body, POPRAWKI1 #9; their assets, Layered.mage_robe and the rest, are no longer read.)
+
+export type Layer = {
+	asset: string, -- Assets.Layered.<asset>
+	role: string, -- ClassKits.ROLES key: the handle's colour and material
+}
 
 export type Item = {
-	role: string, -- ClassKits.ROLES key giving the handle's colour (the outfit's colour and its dye)
+	layers: { Layer }, -- bottom to top
 	replaces: { string }, -- patterns of the kit pieces it covers
 }
 
@@ -18,14 +26,18 @@ local LayeredLooks = {}
 
 LayeredLooks.FOLDER = "Layered"
 
--- Owner 2026-12-08 (POPRAWKI1 #9, "zepsuty strój kapłana"): in the game the robes did not wrap the block body, they
--- ballooned it (a black bulk with white shreds over the cleric). Off: the base kits wear their own Blender cloth again,
--- which swings clear of the legs (Logic/ClothSway.bound). The items stay listed for a later remake.
-LayeredLooks.ENABLED = false
+LayeredLooks.ENABLED = true
+
+-- WrapLayer.Order of a look's first layer (the face's brows and lashes are 1 and 2, Util/AvatarBuild).
+LayeredLooks.ORDER = 5
 
 LayeredLooks.ITEMS = table.freeze({
 	mage_robe = {
-		role = "cloth2",
+		layers = {
+			{ asset = "lc_mage_robe", role = "cloth2" },
+			{ asset = "lc_mage_robe_trim", role = "cloth" },
+			{ asset = "lc_mage_robe_gold", role = "gold" },
+		},
 		replaces = {
 			"^m_tunic$",
 			"^m_skirt_",
@@ -36,15 +48,17 @@ LayeredLooks.ITEMS = table.freeze({
 			"^m_cuffrunes_",
 			"^m_hempipe_",
 			"^m_hemrunes_",
-			"^m_mantle",
-			"^m_collar",
 			"^m_sash",
 			"^m_wrap",
 			"^robe_mage%-", -- the robe core (Data/ClassKits.PATCH)
 		},
 	},
 	cleric_robe = {
-		role = "cloth2",
+		layers = {
+			{ asset = "lc_cleric_robe", role = "cloth2" },
+			{ asset = "lc_cleric_robe_trim", role = "cloth" },
+			{ asset = "lc_cleric_robe_gold", role = "gold" },
+		},
 		replaces = {
 			"^c_tunic$",
 			"^c_skirt_",
@@ -56,11 +70,18 @@ LayeredLooks.ITEMS = table.freeze({
 			"^c_hempipe_",
 			"^c_hemsuns_",
 			"^c_belt",
+			"^c_cord%d$",
+			"^c_knot$",
 			"^robe_cleric%-", -- the robe core (Data/ClassKits.PATCH)
 		},
 	},
 	hunter_coat = {
-		role = "cloth2",
+		layers = {
+			{ asset = "lc_hunter_coat", role = "cloth2" },
+			{ asset = "lc_hunter_coat_leather", role = "leather" },
+			{ asset = "lc_hunter_coat_belt", role = "darkleather" },
+			{ asset = "lc_hunter_coat_metal", role = "metal" },
+		},
 		replaces = {
 			"^h_tunic$",
 			"^h_jerkin$",
@@ -71,24 +92,17 @@ LayeredLooks.ITEMS = table.freeze({
 			"^h_upsleeve_",
 			"^h_belt",
 			"^h_buckle$",
+			"^h_stitch$",
 		},
-	},
-	cape_long = {
-		role = "cloth",
-		replaces = { "^w_cape" },
-	},
-	warrior_surcoat = {
-		role = "cloth",
-		replaces = {},
 	},
 } :: { [string]: Item })
 
--- The layered pieces each base kit wears (variants and NPC kits keep their rigid cloth).
+-- The layered looks each base kit wears (variants and NPC kits keep their rigid cloth; the warrior's cape stays a
+-- swinging kit piece).
 LayeredLooks.BY_KIT = table.freeze({
 	kit_mage = { "mage_robe" },
 	kit_cleric = { "cleric_robe" },
 	kit_hunter = { "hunter_coat" },
-	kit_warrior = { "cape_long" },
 } :: { [string]: { string } })
 
 return table.freeze(LayeredLooks)

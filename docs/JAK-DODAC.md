@@ -553,3 +553,21 @@
   promień). Słowo zależne od klasy (`/film skills`): `FilmShots.perClass[słowo] = true` i ujęcia `<słowo>_<klasa>`.
   Walka drużyny: `/film crew` (pozostali gracze serwera walczą sami z najbliższym bossem); umiejętności i odległość
   od bossa każdej klasy w `FilmShots.crew`.
+- **Strój warstwowy (odzież warstwowa Roblox z klatkami)** (2026-12-11): wygląd klasy to stos warstw w
+  `Data/LayeredLooks` (`ITEMS[id].layers` od spodu: `asset` = `lc_<wygląd>[_<warstwa>]`, `role` = rola koloru z
+  `ClassKits.ROLES`, daje kolor i materiał uchwytu; `replaces` = wzorce części zestawu, które zakrywa; `BY_KIT`).
+  Model: przepis w `tools/layered/garments.py` (pierścienie `Robe` / `Sleeve`, `band`, `studs`, `front_strip`; pierwsza
+  warstwa ze spódnicą podaje `skirt`; `weights`: `hips` = gdzie nogi oddają LowerTorso, `hand` = udział dłoni w
+  rękawie). Budowa (bpy 5.3.1, Python 3.13): `python tools/layered/build.py --templates <szablony> --out <katalog>
+  [--looks ...] [--kits <art/kits_src z gałęzi rc/stroje-zrodla>]`; szablony Robloxa (`BlockyCharacter.fbx`,
+  `Combined-Template.fbx` z Avatar Templates) nie idą do repo (w projekcie: `stroje-warstwowe/szablony`). Wyjście: FBX
+  na warstwę (szkielet R15, siatka z wagami, `<nazwa>_InnerCage` / `_OuterCage`, `BodyFront_Att`), `manifest.json`,
+  podgląd (`<wygląd>_kit.png` z częściami zestawu, które zostają, ustawionymi jak w grze: `tools/layered/kitview.py`).
+  Klatka wewnętrzna pierwszej warstwy = klatka ciała blokowego przeniesiona przez UV na topologię szablonu, każdej
+  następnej = zewnętrzna poprzedniej. Zasady: warstwa ≤ 4000 trójkątów (build przerywa), części zestawu, które
+  zostają, robiono pod obrys starej sztywnej szaty, więc nowa go trzyma (`kitview.kit_on_body(..., covered=True)` daje
+  stary obrys), punkty poza klatką zewnętrzną (wypisuje build) tylko w zakryciach (wnętrze rękawa przy tułowiu).
+  Import: Studio Import 3D wszystkich `lc_*.fbx`, potem `tools/studio/sort_imports.luau` w Command Bar
+  (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są,
+  nigdy w podglądzie) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
+  wyłączony: własne wagi). Test `layeredlook.spec`.

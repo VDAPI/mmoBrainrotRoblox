@@ -11,8 +11,9 @@
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
---   cape_long, cleric_robe, hunter_coat, mage_robe, warrior_surcoat -> ReplicatedStorage.Assets.Layered.<id>
---                     (an Accessory whose MeshPart "Handle" keeps the WrapLayer; made here from the imported model)
+--   lc_*           -> ReplicatedStorage.Assets.Layered.<name> (2026-12-11: the layers of the layered class looks,
+--                     tools/layered; an Accessory whose MeshPart "Handle" keeps the WrapLayer and the attachment, made
+--                     here from the imported model)
 -- Import 3D names the root of every .glb "Scene" (and wraps each piece in a "<piece>_Node" Model): such a model is
 -- named after its marker part (`ClericOracle__ref` -> kit_cleric_oracle, `NpcGuard__ref` -> npc_guard,
 -- `pet_cat__ref` -> pet_cat) or, for an effect, after its only MeshPart (fx_*). A model of the same name already in
@@ -36,8 +37,10 @@ local ROUTES: { { prefix: string, folder: string } } = {
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
 local KIT_ALPHA = { grass_flowers_01 = true, grass_flowers_02 = true, forest_fern_01 = true }
 
--- Layered clothing (Data/LayeredLooks).
-local LAYERED = { cape_long = true, cleric_robe = true, hunter_coat = true, mage_robe = true, warrior_surcoat = true }
+-- Layered clothing (Data/LayeredLooks): every layer's file is named lc_<look>[_<layer>].
+local function layered(name: string): boolean
+	return string.sub(name, 1, 3) == "lc_"
+end
 
 local function folder(parent: Instance, name: string): Instance
 	local found = parent:FindFirstChild(name)
@@ -71,7 +74,7 @@ end
 
 -- The file name of an imported model: its own name when it already is one, else from its marker or its only mesh.
 local function fileName(item: Instance): string?
-	if route(item.Name) or LAYERED[item.Name] then
+	if route(item.Name) or layered(item.Name) then
 		return item.Name
 	end
 	local meshes: { MeshPart } = {}
@@ -94,6 +97,11 @@ local function fileName(item: Instance): string?
 				return "kit_" .. snake(prefix)
 			end
 			if d:IsA("MeshPart") then
+				-- a layer of a layered look: its mesh with the WrapLayer the importer made from its cages
+				local mesh = string.gsub(string.gsub(base, "%.%d+$", ""), "_Node$", "")
+				if layered(mesh) and d:FindFirstChildWhichIsA("WrapLayer") then
+					return mesh
+				end
 				table.insert(meshes, d)
 			end
 		end
@@ -102,9 +110,6 @@ local function fileName(item: Instance): string?
 	local best: string? = nil
 	for _, mesh in meshes do
 		local base = string.gsub(string.gsub(mesh.Name, "%.%d+$", ""), "_Node$", "")
-		if LAYERED[base] and #meshes == 1 then
-			return base
-		end
 		-- an FBX of the kit (tools/kit/*.py): one mesh named after the model
 		local kitName = string.match(base, "^(%l+_%l+_%d%d)")
 		if kitName and route(kitName) then
@@ -165,6 +170,16 @@ local function toAccessory(item: Instance, id: string): Instance?
 	end
 	local accessory = Instance.new("Accessory")
 	accessory.Name = id
+	-- an attachment marker (`BodyFront_Att`) the importer left as a part: the attachment where it stands
+	for _, d in item:GetDescendants() do
+		local point = if d:IsA("BasePart") then string.match(d.Name, "^(%a+)_Att$") else nil
+		if point and d ~= handle and not handle:FindFirstChild(point .. "Attachment") then
+			local attachment = Instance.new("Attachment")
+			attachment.Name = point .. "Attachment"
+			attachment.CFrame = handle.CFrame:ToObjectSpace(CFrame.new((d :: BasePart).Position))
+			attachment.Parent = handle
+		end
+	end
 	for _, c in handle:GetChildren() do
 		if not (c:IsA("WrapLayer") or c:IsA("SurfaceAppearance") or c:IsA("Attachment")) then
 			c:Destroy()
@@ -200,7 +215,7 @@ for _, item in workspace:GetChildren() do
 		end
 		continue
 	end
-	local target = if LAYERED[name] then "Layered" else route(name)
+	local target = if layered(name) then "Layered" else route(name)
 	if not target then
 		continue
 	end
