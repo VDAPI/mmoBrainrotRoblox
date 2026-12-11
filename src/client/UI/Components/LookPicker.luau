@@ -52,6 +52,9 @@ export type Props = {
 	LayoutOrder: number?,
 	Surface: Theme.SurfaceName?, -- S135: the background its buttons stand on (default "paper")
 	Keep: Fusion.UsedAs<any>?, -- owner 2026-12-07: the character's look (its premium choices are never locked)
+	-- owner 2026-12-11: the body silhouettes, sliders and reset greyed out (the Roblox avatar is worn: they would not
+	-- change it), with one short line saying why
+	BodyLocked: Fusion.UsedAs<boolean>?,
 }
 
 local TILE = Theme.Size.MinTouch
@@ -307,6 +310,31 @@ end
 
 -- Owner 2026-12-07, the body editor ------------------------------------------------------------------------------
 
+-- Owner 2026-12-11: whether the body editor is greyed out (Props.BodyLocked).
+local function bodyLocked(scope: Scope, props: Props): Fusion.Computed<boolean>
+	return scope:Computed(function(use): boolean
+		return if props.BodyLocked ~= nil then use(props.BodyLocked) == true else false
+	end)
+end
+
+-- Owner 2026-12-11: the line over the body editor while it is greyed out.
+local function bodyLockNote(scope: Scope, order: number, props: Props): Instance
+	return scope:New("TextLabel")({
+		Name = "bodyLocked",
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Visible = bodyLocked(scope, props),
+		Text = Text.T(scope, "look.bodyLocked"),
+		TextWrapped = true,
+		FontFace = Theme.Fonts.Body,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Paper.TextMuted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+end
+
 local function bodyOf(look: Look): { number }
 	return CharacterLook.bodyNotches(CharacterLook.normalize(look).body)
 end
@@ -340,6 +368,7 @@ local function bodyPresets(scope: Scope, order: number, props: Props): Instance
 				Surface = props.Surface,
 				TextSize = Theme.TextSize.Small,
 				Text = Text.T(scope, `look.body.{preset.id}`),
+				Disabled = bodyLocked(scope, props),
 				OnClick = function()
 					Sounds.play("click")
 					props.Look:set(withBody(Fusion.peek(props.Look), table.clone(preset.notches)))
@@ -393,6 +422,7 @@ local function bodySlider(scope: Scope, order: number, props: Props, index: numb
 				Min = low,
 				Max = high,
 				Mid = if low < 0 then 0 else nil,
+				Disabled = bodyLocked(scope, props),
 				OnChange = function(value: number)
 					local notches = bodyOf(Fusion.peek(props.Look))
 					notches[index] = value
@@ -439,6 +469,7 @@ local function bodyReset(scope: Scope, order: number, props: Props): Instance
 				Surface = props.Surface,
 				TextSize = Theme.TextSize.Small,
 				Text = Text.T(scope, "look.body.reset"),
+				Disabled = bodyLocked(scope, props),
 				OnClick = function()
 					Sounds.play("click")
 					props.Look:set(withBody(Fusion.peek(props.Look), {}))
@@ -647,12 +678,13 @@ local function LookPicker(scope: Scope, props: Props): Instance
 				(function(): { Instance }
 					local rows = {
 						tiles(scope, 1, props, memory, lockOf, "skin", ClassLooks.SKINS),
-						bodyPresets(scope, 2, props),
+						bodyLockNote(scope, 2, props),
+						bodyPresets(scope, 3, props),
 					}
 					for i in BodyLooks.sliders do
-						table.insert(rows, bodySlider(scope, 2 + i, props, i))
+						table.insert(rows, bodySlider(scope, 3 + i, props, i))
 					end
-					table.insert(rows, bodyReset(scope, 3 + #BodyLooks.sliders, props))
+					table.insert(rows, bodyReset(scope, 4 + #BodyLooks.sliders, props))
 					return rows
 				end)()
 			),

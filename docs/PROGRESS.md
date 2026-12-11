@@ -53,6 +53,8 @@
 
 ## Niedokończone (kod)
 
+- **Przełącznik awatar Roblox / strój z gry (2026-12-11):** nieobejrzany w Studio Play (awatar z własnym ciałem i
+  ubraniem, przyciski w garderobie, wyłączone suwaki ciała).
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox
   Player; ścieżki ujęć z dubli Studio, jazda konna mogła utknąć po ~5 s (ujęcie skrócone do 6 s). `/film crew` po
   poprawkach 2026-12-11 (dystans, leczenie, lądowanie wokół bossa) nieuruchomiony.

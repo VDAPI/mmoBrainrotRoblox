@@ -405,6 +405,8 @@ local function Creator(scope: Scope, props: Props): Instance
 						LayoutOrder = 1,
 						Look = look,
 						Tab = tab,
+						-- owner 2026-12-11: the body editor is off while the account shows its Roblox avatar
+						BodyLocked = State.Value({ "account", "settings", "robloxAvatar" }),
 						Size = scope:Computed(function(use): UDim2
 							return if use(Device.Touch) then UDim2.fromOffset(340, 0) else UDim2.fromOffset(500, 0)
 						end),

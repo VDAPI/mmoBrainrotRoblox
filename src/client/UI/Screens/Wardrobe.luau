@@ -503,6 +503,12 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 		end
 		local avatar = acc.settings.robloxAvatar == true
+		-- owner 2026-12-11: the Roblox avatar wears nothing of the game's look, so an outfit, a dye or a look shown here
+		-- is the game outfit worn after the switch (the mannequin in the class look)
+		local shownKind = Fusion.peek(kind)
+		if shownKind == "outfit" or shownKind == "dye" or shownKind == "look" then
+			avatar = false
+		end
 		-- owner 2026-12-07: a tried "look" cosmetic: its choice over the character's look, in the class look
 		local shownLook: any = Fusion.peek(charLook)
 		if def and def.kind == "look" and def.unlock then
@@ -1123,6 +1129,30 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		return if type(id) == "string" then Cosmetics.get(id) else nil
 	end
 	local charName = State.Value({ "character", "name" })
+	-- owner 2026-12-11: one side of the game outfit / Roblox avatar switch (lit while it is the worn one)
+	local function modeButton(s: Scope, order: number, avatarSide: boolean): Instance
+		local on = s:Computed(function(use): boolean
+			local acc = use(account)
+			local avatar = type(acc) == "table" and acc.settings.robloxAvatar == true
+			return avatar == avatarSide
+		end)
+		return Button(s, {
+			Name = if avatarSide then "AvatarMode" else "ClassMode",
+			LayoutOrder = order,
+			Size = UDim2.new(0.5, -3, 1, 0),
+			Variant = s:Computed(function(use): any
+				return if use(on) then "primary" else "secondary"
+			end),
+			TextSize = Theme.TextSize.Small,
+			Text = Text.T(s, if avatarSide then "wardrobe.mode.avatar" else "wardrobe.mode.class"),
+			OnClick = function()
+				if not Fusion.peek(on) then
+					Sounds.play("click")
+					Net.Send("SetSetting", "robloxAvatar", avatarSide)
+				end
+			end,
+		})
+	end
 	local overlay = scope:New("Frame")({
 		Name = "PreviewOverlay",
 		Position = at(previewRect),
@@ -1257,25 +1287,27 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					end
 				end,
 			}),
-			scope:New("TextLabel")({
+			-- owner 2026-12-11: the switch between the game outfit and the own Roblox avatar (the same setting as in the
+			-- settings window; the server changes the look), under the preview of the look group
+			scope:New("Frame")({
 				Name = "LookMode",
 				AnchorPoint = Vector2.new(0.5, 1),
 				Position = UDim2.new(0.5, 0, 1, -10),
-				Size = UDim2.new(1, -20, 0, 24),
-				BackgroundColor3 = Theme.Paper.Surface,
-				BackgroundTransparency = 0.35,
+				Size = UDim2.new(1, -20, 0, 40),
+				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
-					return use(group) == "look" and use(kind) ~= "dye"
+					return use(group) == "look"
 				end),
-				Text = scope:Computed(function(use): string
-					local acc = use(account)
-					local avatar = type(acc) == "table" and acc.settings.robloxAvatar == true
-					return Text.get(use, if avatar then "wardrobe.mode.avatar" else "wardrobe.mode.class")
-				end),
-				FontFace = Theme.Fonts.Body,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Text,
-				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 6),
+					}),
+					modeButton(scope, 1, false),
+					modeButton(scope, 2, true),
+				},
 			}),
 			-- owner 2026-12-09: the two small bonuses of the shown (tried or worn) pet
 			scope:New("TextLabel")({
@@ -1300,21 +1332,23 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				TextColor3 = Theme.Paper.Success,
 				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
 			}),
-			-- a dye needs a worn (or tried) outfit
+			-- owner 2026-12-11: over the switch, why an outfit or a dye does not show on the Roblox avatar
 			scope:New("TextLabel")({
 				Name = "PreviewNote",
 				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -10),
+				Position = UDim2.new(0.5, 0, 1, -56),
 				Size = UDim2.new(1, -20, 0, 44),
 				BackgroundColor3 = Theme.Paper.Surface,
 				BackgroundTransparency = 0.25,
 				Visible = scope:Computed(function(use): boolean
-					-- S132: the class look always has an outfit; only the Roblox avatar can be without one
 					local acc = use(account)
 					local avatar = type(acc) == "table" and acc.settings.robloxAvatar == true
-					return use(kind) == "dye" and avatar and shownOf(use, "outfit") == nil
+					local k = use(kind)
+					return avatar and use(group) == "look" and (k == "outfit" or k == "dye" or k == "look")
 				end),
-				Text = Text.T(scope, "wardrobe.dye.needOutfit"),
+				Text = scope:Computed(function(use): string
+					return Text.get(use, if use(kind) == "dye" then "wardrobe.dye.avatar" else "wardrobe.outfit.avatar")
+				end),
 				TextWrapped = true,
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Small,

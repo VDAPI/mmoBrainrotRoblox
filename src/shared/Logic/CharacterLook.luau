@@ -82,9 +82,6 @@ CharacterLook.GARMENTS = table.freeze({
 -- Parts of the S122 Cloak of Luring (CosmeticLook.applyLure: the cape and its hem), for the piece budget.
 CharacterLook.LURE_PIECES = 2
 
--- Hands keep the avatar's colour in avatar mode only through an outfit (as before S132: the outfit's second colour).
-local HANDS = { LeftHand = true, RightHand = true }
-
 export type Look = ClassLooks.Look
 
 -- W10: the fields of a look, each with the list of its choices (Data/ClassLooks.FIELDS; owner 2026-12-07: the head
@@ -508,8 +505,7 @@ function CharacterLook.allowed(def: Def?, classId: string?): boolean
 	return def ~= nil and def.kind == "outfit" and (def.class == nil or def.class == classId)
 end
 
--- The parts each outfit before S132 coloured (Util/CosmeticLook BODY_MAIN / BODY_SECOND); hands are "skin" (in avatar
--- mode they still take the second colour, as before).
+-- The parts each outfit before S132 coloured (Util/CosmeticLook BODY_MAIN / BODY_SECOND); hands are "skin".
 local LEGACY_BODY: { [string]: string } = {
 	UpperTorso = "main",
 	LowerTorso = "main",
@@ -625,7 +621,7 @@ export type LookSpec = {
 	-- `hair` = the hair colour (a beard takes it)
 	face: FaceSpec?,
 	hair: HairSpec?, -- nil = avatar mode or covered by a hood / helmet
-	body: { [string]: string }, -- R15 part -> hex (empty in avatar mode without an outfit)
+	body: { [string]: string }, -- R15 part -> hex (empty in avatar mode)
 	garments: { GarmentSpec }, -- procedural or catalog / asset pieces, hats hide hair
 	shirt: number,
 	pants: number, -- catalog clothing (0 = none)
@@ -818,7 +814,9 @@ local function colorOf(colors: ClassLooks.Colors, role: string, skin: string?, h
 end
 
 -- What a character looks like (the only source of the outfit's colours: the dye is already in it). The input is
--- never changed.
+-- never changed. Owner 2026-12-11 ("own Roblox avatar or the game's outfit, picked with a switch"): avatar mode wears
+-- nothing of the game's look, no outfit, kit, garment, body colour or shoes (a dev trial and the lure cape still go
+-- over it); the outfit and the dye stay saved for the switch back.
 function CharacterLook.resolve(input: LookInput): LookSpec
 	local avatar = input.robloxAvatar == true
 	local outfitDef = if input.outfitId then Cosmetics.get(input.outfitId) else nil
@@ -826,11 +824,13 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		outfitDef = nil
 	end
 	local spec: OutfitSpec? = nil
-	if input.spec then
+	if avatar then
+		spec = nil
+	elseif input.spec then
 		spec = input.spec
 	elseif outfitDef then
 		spec = CharacterLook.outfitSpec(outfitDef)
-	elseif not avatar then
+	else
 		local classLook = ClassLooks.get(input.classId)
 		spec = if classLook then classLook.outfit else nil
 	end
@@ -893,16 +893,9 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		local roles = spec.body
 		for part, defaultRole in ClassLooks.BODY_ROLES do
 			local role = if roles and roles[part] then roles[part] else defaultRole
-			if avatar and role == "skin" then
-				-- the avatar keeps its own head and skin; hands take the second colour as before S132
-				if HANDS[part] then
-					body[part] = colors.second
-				end
-			else
-				local c = colorOf(colors, role, skinHex, nil)
-				if c then
-					body[part] = c
-				end
+			local c = colorOf(colors, role, skinHex, nil)
+			if c then
+				body[part] = c
 			end
 		end
 		-- a garment is not worn when a worn catalog item covers it (`hides`) or a trial takes it off

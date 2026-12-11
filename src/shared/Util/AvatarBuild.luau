@@ -89,13 +89,14 @@ end
 
 -- Description ---------------------------------------------------------------------------------------
 
--- The description of a character (server; the client never applies descriptions). Class mode: a standard R15 body in
--- the skin colour, the catalog face, clothing and accessories of the spec and nothing else. Avatar mode: a copy of
--- `base` (the player's own description) with the outfit's catalog clothing over it. Both: the game's body (W09,
--- Data/BodyLooks: one base body with a dynamic head for everybody; a dev trial's body over it), scales of that body /
--- clamped (Logic/CharacterLook), no animations. Catalog clothing 2026-11-01: every catalog item goes in with its own
--- accessory type, layered clothing with IsLayered and its layering order (fitted over the body), a rigid accessory on
--- its attachment (Logic/CharacterLook.accessoryList).
+-- The description of a character (server; the client never applies descriptions). Class mode: the game's body (W09,
+-- Data/BodyLooks) in the skin colour, the catalog face, clothing and accessories of the spec and nothing else, scaled
+-- by the body editor. Avatar mode (owner 2026-12-11: the player's own Roblox avatar or the game's outfit, never both): a
+-- copy of `base` (the player's own description) with its own body, head, colours, clothing and accessories, its scales
+-- clamped (Logic/CharacterLook.clampScales: the R15 hitbox stays standard). Both: a dev trial's body over it, no
+-- animations. Catalog clothing 2026-11-01: every catalog item goes in with its own accessory type, layered clothing
+-- with IsLayered and its layering order (fitted over the body), a rigid accessory on its attachment
+-- (Logic/CharacterLook.accessoryList).
 function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDescription?): HumanoidDescription
 	local desc: any = if base and spec.mode == "avatar" then base:Clone() else Instance.new("HumanoidDescription")
 	local style = BodyLooks.current() -- Studio test 2026-11-01 (Data/BodyLooks.styles)
@@ -120,8 +121,10 @@ function AvatarBuild.description(spec: CharacterLook.LookSpec, base: HumanoidDes
 	-- owner 2026-12-08: and its shape scales (Roblox's body type and slenderness; 0 in avatar mode)
 	desc.BodyTypeScale = math.clamp(scales.bodyType + spec.build.bodyType, 0, 1)
 	desc.ProportionScale = math.clamp(scales.proportion + spec.build.slender, 0, 1)
-	for _, field in BodyLooks.PART_FIELDS do
-		desc[field] = if style.blocky then 0 else BodyLooks.parts[field] or 0
+	if not (spec.mode == "avatar" and base) then
+		for _, field in BodyLooks.PART_FIELDS do
+			desc[field] = if style.blocky then 0 else BodyLooks.parts[field] or 0
+		end
 	end
 	if spec.mode == "class" and spec.face and not style.blocky then
 		desc.Head = spec.face.head -- W10: the face is a dynamic head

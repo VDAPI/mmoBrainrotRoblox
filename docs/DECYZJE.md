@@ -6604,3 +6604,9 @@
 - Kamienie teleportu ×4–5 (powrotu 100, mapy 800, lochu 2400, konkretnego lochu 1600), kilof i wędka 300, wędrowny kupiec
   3 kamienie mapy / kamień lochu po 2100; u Łowczego dalej 25 złota na Znak (5 kamieni powrotu 20 Znaków, kamień mapy 32).
 - `ItemValue.buyMul` 3 → 5: zwykły sprzęt u sprzedawców klas +67 % (wartość sprzedaży bez zmian).
+## 2026-12-11 Awatar Roblox albo strój z gry, przełącznikiem i bez mieszania (właściciel)
+- Gracz wybiera przełącznikiem (garderoba pod podglądem, ustawienia) swój awatar Roblox albo strój z gry. Awatar to całe
+  jego ciało, głowa, kolory, ubrania i akcesoria z Roblox (skale przycięte jak dotąd do `Config.CharacterLook.avatarScale`);
+  nic z wyglądu gry na nie nie idzie (strój, zestaw, barwnik, kolor skóry, buty). Strój i barwnik zostają zapisane.
+- Przy awatarze suwaki ciała w kreatorze i oknie wyglądu są wyłączone. Trafienia dalej liczy korzeń R15 (stroje to wygląd).
+- Stroje z gry przechodzą na odzież warstwową Roblox (klatki z Blendera, `tools/layered`) dopasowaną do ciała z klocków.

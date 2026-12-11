@@ -1,7 +1,8 @@
 --!strict
 -- Slider (owner 2026-12-07, the body editor): a track with a knob over whole numbers Min..Max. Mouse or finger: press
 -- anywhere on the track and drag; the value snaps to whole steps and OnChange runs only when it changes. The hit area
--- is Theme.Size.MinTouch high, the drawn track thin. A mark shows `Mid` (the standard value) when given.
+-- is Theme.Size.MinTouch high, the drawn track thin. A mark shows `Mid` (the standard value) when given. Owner
+-- 2026-12-11: `Disabled` greys the track and the knob out and takes no input (the body sliders with the Roblox avatar).
 --
 --   Slider(scope, { Value = notch, Min = -10, Max = 10, Mid = 0, OnChange = function(n) ... end })
 
@@ -27,6 +28,7 @@ export type Props = {
 	AnchorPoint: UsedAs<Vector2>?,
 	LayoutOrder: number?,
 	Name: string?,
+	Disabled: UsedAs<boolean>?,
 }
 
 local TRACK = 6
@@ -39,6 +41,12 @@ local function Slider(scope: Scope, props: Props): Instance
 	end
 	local dragging: InputObject? = nil
 	local hit: GuiObject
+	local off = scope:Computed(function(use): boolean
+		return if props.Disabled ~= nil then use(props.Disabled) == true else false
+	end)
+	local tone = scope:Computed(function(use): Color3
+		return if use(off) then Theme.Paper.Rule else Theme.Brass.Frame
+	end)
 
 	local function setFrom(x: number)
 		local width = hit.AbsoluteSize.X
@@ -78,7 +86,7 @@ local function Slider(scope: Scope, props: Props): Instance
 		Text = "",
 		[OnEvent("InputBegan")] = function(input: InputObject)
 			local t = input.UserInputType
-			if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+			if (t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch) and not Fusion.peek(off) then
 				dragging = input
 				setFrom(input.Position.X)
 			end
@@ -98,7 +106,7 @@ local function Slider(scope: Scope, props: Props): Instance
 						Size = scope:Computed(function(use): UDim2
 							return UDim2.fromScale(fraction(use), 1)
 						end),
-						BackgroundColor3 = Theme.Brass.Frame,
+						BackgroundColor3 = tone,
 						BorderSizePixel = 0,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
@@ -114,7 +122,7 @@ local function Slider(scope: Scope, props: Props): Instance
 					return UDim2.fromScale(fraction(use), 0.5)
 				end),
 				Size = UDim2.fromOffset(KNOB, KNOB),
-				BackgroundColor3 = Theme.Brass.Frame,
+				BackgroundColor3 = tone,
 				BorderSizePixel = 0,
 				ZIndex = 2,
 				[Children] = {
@@ -130,6 +138,9 @@ local function Slider(scope: Scope, props: Props): Instance
 		UserInputService.InputChanged:Connect(function(input: InputObject)
 			local d = dragging
 			if not d then
+				return
+			elseif Fusion.peek(off) then
+				dragging = nil
 				return
 			end
 			if

@@ -340,16 +340,27 @@ T.describe("Class looks: resolve (S132)", function()
 		T.expect(CharacterLook.resolve(input("Warrior", { dye = "aura_gold" }))).toEqual(plain)
 	end)
 
-	T.it("5e. avatar mode: nothing without an outfit, the outfit's pieces with one", function()
+	T.it("5e. avatar mode (owner 2026-12-11): the game's look never goes over the Roblox avatar", function()
 		local bare = CharacterLook.resolve(input("Cleric", { robloxAvatar = true }))
 		T.expect(bare.mode).toBe("avatar")
 		T.expect(next(bare.body)).toBeNil()
 		T.expect(#bare.garments).toBe(0)
 		T.expect({ bare.face, bare.hair, bare.skin }).toEqual({ nil, nil, nil })
-		local dressed = CharacterLook.resolve(input("Cleric", { robloxAvatar = true, outfitId = "outfit_cleric_dawn" }))
-		T.expect(names(dressed).holy_symbol).toBe(true)
-		T.expect(dressed.body.Head).toBeNil()
-		T.expect(dressed.body.UpperTorso).toBe((Cosmetics.get("outfit_cleric_dawn") :: any).color)
+		-- a worn outfit, its dye and a given spec stay saved for the switch back, nothing of them is drawn
+		local dressed = CharacterLook.resolve(
+			input("Cleric", { robloxAvatar = true, outfitId = "outfit_cleric_dawn", dye = "dye_azure" })
+		)
+		T.expect(#dressed.garments).toBe(0)
+		T.expect(next(dressed.body)).toBeNil()
+		T.expect(#dressed.accessories).toBe(0)
+		T.expect(dressed.kit).toBeNil()
+		T.expect(dressed.shoes).toBe(false)
+		T.expect(dressed.catalogKey).toBe(bare.catalogKey)
+		local given = CharacterLook.resolve(input("Cleric", { robloxAvatar = true, spec = procedural("Cleric") }))
+		T.expect(#given.garments).toBe(0)
+		-- the same outfit in the class look is drawn
+		local class = CharacterLook.resolve(input("Cleric", { outfitId = "outfit_cleric_dawn" }))
+		T.expect(names(class).holy_symbol).toBe(true)
 	end)
 
 	T.it("5f. the catalog key: stable with every id 0, changed by a catalog id; the input is never changed", function()
@@ -758,8 +769,9 @@ T.describe("Class looks: catalog clothing (2026-11-01)", function()
 			spec.shirt, spec.pants = 90288143423440, 115998093387659
 			local mage = CharacterLook.resolve(input("Mage", { spec = spec }))
 			T.expect({ mage.shirt, mage.pants }).toEqual({ 90288143423440, 115998093387659 })
+			-- owner 2026-12-11: the Roblox avatar keeps its own clothing (no class Shirt / Pants over it)
 			local avatar = CharacterLook.resolve(input("Mage", { spec = spec, robloxAvatar = true }))
-			T.expect({ avatar.shirt, avatar.pants }).toEqual({ 90288143423440, 115998093387659 })
+			T.expect({ avatar.shirt, avatar.pants }).toEqual({ 0, 0 })
 			local brows = { AssetId = 1, AccessoryType = "Eyebrow", IsLayered = true, Order = 1 }
 			local hat = { AssetId = 2, AccessoryType = "Hat", IsLayered = false }
 			local jacket = CharacterLook.catalogPiece(9001, "Jacket") :: CharacterLook.CatalogPiece

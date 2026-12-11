@@ -4,7 +4,7 @@
 -- Every apply* call first removes what it added before, so it can be called again at any time.
 -- S132 (DESIGN-17 §9a): outfits and the dye are drawn by Util/AvatarBuild from Logic/CharacterLook.resolve (the class
 -- look); applyOutfit / applyDye / applyAll stay with their names and signatures as a compatibility path (an outfit over
--- the model as it is, avatar mode). CosmeticService and the wardrobe use AvatarBuild directly.
+-- the model as it is). CosmeticService and the wardrobe use AvatarBuild directly.
 
 local Anatomy = require("../Logic/Anatomy")
 local AvatarBuild = require("./AvatarBuild")
@@ -113,17 +113,17 @@ function CosmeticLook.applyOutfit(model: Model, id: string?, dyeId: string?)
 		AvatarBuild.clearProcedural(model)
 		return
 	end
-	AvatarBuild.applyProcedural(
-		model,
-		CharacterLook.resolve({
-			classId = def.class or "",
-			look = nil,
-			outfitId = def.id,
-			dye = dyeId,
-			robloxAvatar = true,
-		}),
-		true
-	)
+	-- owner 2026-12-11: avatar mode wears nothing of the game's look, so the outfit comes from the class look without
+	-- its face and hair (the model keeps its own)
+	local spec = CharacterLook.resolve({
+		classId = def.class or "",
+		look = nil,
+		outfitId = def.id,
+		dye = dyeId,
+		robloxAvatar = false,
+	})
+	spec.face, spec.hair = nil, nil
+	AvatarBuild.applyProcedural(model, spec, true)
 end
 
 -- Whether `color` is the hex colour `hex` (part colours are stored with 8 bits per channel).

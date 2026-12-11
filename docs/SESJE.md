@@ -16626,3 +16626,10 @@ Zgłoszenia właściciela z gry na żywo.
   `expfreeze:<id>`; HUD 🧊 pokazuje pozostały czas (`WeeklyClock.Now`).
 - Ceny: `PortalShop`, `Items/Consumables`, `WanderingMerchant`, `HuntShop`, `ItemValue.buyMul`; powody w
   `tools/balance_reasons`, `ALLOWED_1_20_DIFFS`, test `expfreeze.spec`; dane wiki odświeżone.
+## 2026-12-11 Przełącznik: awatar Roblox albo strój z gry
+- `Logic/CharacterLook.resolve`: tryb awatara bez stroju, zestawu, koloru ciała i butów (bez tabeli `HANDS`);
+  `Util/AvatarBuild.description` zostawia części ciała awatara; `Util/CosmeticLook.applyOutfit` zawsze w trybie klasy.
+- UI: `Components/Slider` (`Disabled`), `Components/LookPicker` (`BodyLocked`, notka `look.bodyLocked`), `LookWindow`,
+  `CharacterSelect/Creator`, `Wardrobe` (przyciski „Strój z gry” / „Awatar Roblox” pod podglądem; manekin pokazuje strój
+  z gry przy stroju, barwniku i wyglądzie). Teksty `wardrobe.mode.*`, `look.bodyLocked`, `wardrobe.dye.avatar`,
+  `wardrobe.outfit.avatar`, `look.avatarOn*`, `menu.robloxAvatar.hint` (pl/en). Test `classlooks.spec` (5e, 15).

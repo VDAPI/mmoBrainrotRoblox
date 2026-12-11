@@ -174,7 +174,8 @@ local function LookWindow(scope: Scope): Window.Parts
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, Theme.Padding.Medium),
 			}),
-			LookPicker(scope, { Look = choice, Tab = tab, LayoutOrder = 1, Keep = look }), -- S135: still the legacy dark look
+			-- S135: still the legacy dark look; owner 2026-12-11: the body editor is off while the Roblox avatar is worn
+			LookPicker(scope, { Look = choice, Tab = tab, LayoutOrder = 1, Keep = look, BodyLocked = avatar }),
 			-- 2026-10-21 (owner: too many detailed descriptions): one short line, what the avatar hides behind the "i"
 			scope:New("Frame")({
 				Name = "AvatarOn",
