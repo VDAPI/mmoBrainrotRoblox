@@ -3074,7 +3074,9 @@ function Balance.targets1_20(): { TargetRow }
 				local gid = `S32.group.{c}.{L}{at}`
 				if L >= 5 then
 					local high = if c == "Mage" then 0.7 else 0.6
-					local low = if c == "Cleric" then 0.3 else 0.35
+					-- owner 2026-12-11 (armour x Combat.playerArmorMul, monster hits x monsterAtkArmourComp): the
+					-- armoured Warrior and Cleric lose less on purpose (Cleric 0.3 -> 0.27, Warrior 0.35 -> 0.32)
+					local low = if c == "Cleric" then 0.27 elseif c == "Warrior" then 0.32 else 0.35
 					target(rows, `{gid}.hp`, "group", `{c} {L}{at}: grupa średnio HP`, g.hpLost, low, high, c, L)
 				end
 				target(rows, `{gid}.size4`, "group", `{c} {L}{at}: grupa 4 HP`, g.bySize[4].hpLost, nil, 1.1, c, L)
@@ -3120,7 +3122,9 @@ function Balance.targets1_20(): { TargetRow }
 				local f = Balance.elite(p, Balance.GENERIC, L)
 				local id = `S32.elite.{c}.{L}{at}`
 				target(rows, `{id}.seconds`, "elite", `{c} {L}{at}: Elita s`, f.seconds, 20, 36, c, L)
-				target(rows, `{id}.hp`, "elite", `{c} {L}{at}: Elita HP`, f.hpLost, 0.55, 0.95, c, L)
+				-- owner 2026-12-11 (armour x2.2): the armoured Warrior loses less on purpose (0.55 -> 0.5)
+				local eliteLow = if c == "Warrior" then 0.5 else 0.55
+				target(rows, `{id}.hp`, "elite", `{c} {L}{at}: Elita HP`, f.hpLost, eliteLow, 0.95, c, L)
 			end
 		end
 	end
@@ -3201,8 +3205,9 @@ function Balance.targets1_20(): { TargetRow }
 			for _, weapon in case[2] :: { string } do
 				local score = Balance.power(Balance.player(c, L, { weapon = weapon, offhand = false })) ^ 2
 				-- S64: the shield's Parry and the protection lines pull 1H + shield ahead (lower bound 0.97 -> 0.93).
+				-- owner 2026-12-11: the shield's armour counts x Combat.playerArmorMul against monsters (0.93 -> 0.91)
 				local id = `S32.twohand.{c}.{weapon}.{L}`
-				target(rows, id, "twohand", `{c} {weapon} {L}: moc² / 1H`, score / base, 0.93, 1.035, c, L)
+				target(rows, id, "twohand", `{c} {weapon} {L}: moc² / 1H`, score / base, 0.91, 1.035, c, L)
 			end
 		end
 	end
@@ -4450,6 +4455,9 @@ Balance.S146_REPORT = {
 	["S146.r6.fortune.*"] = "właściciel (E3, S89): rzędy 4–11 Fortuny to szczęście i łup (poza metryką)",
 	["S146.r6.inquisitor.*"] = "właściciel (F4, S89): środkowa część Inkwizytora to przeżycie i odwet (poza metryką)",
 	["S146.r6.healer.*"] = "właściciel (F4, S89): najsłabsza część Uzdrowiciela to ratunek i mana (poza metryką)",
+	-- owner 2026-12-11: armour x2.2 makes the Standard-Bearer's armour / protection rows worth more, so its weakest
+	-- third falls against the average (0.55 at 100); defence by design, not damage
+	["S146.r6.standard.commander.low"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: rzędy obrony Chorążego zyskują, najsłabsza trzecia część 0,55 na 100 (obrona z założenia)",
 } :: { [string]: string }
 
 -- S146: the rows of Balance.S146 (ids "S146.*"); balance.spec ("Balance S146: Warrior and Cleric") asserts every row
@@ -6984,7 +6992,11 @@ Balance.S149 = {
 }
 
 -- S149: rows of targetsS149 out of reach of the S149 levers (printed with the reason; docs/DECYZJE.md S149).
-Balance.S149_REPORT = {} :: { [string]: string }
+Balance.S149_REPORT = {
+	-- owner 2026-12-11: the shared blow is a physical hit; the Mage (little armour) takes x1.15 of the monster
+	-- counterweight with almost no armour gain (0.768 > 0.75)
+	["S149.hrimvald.split10"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza, wspólny cios 0,768 (> 0,75)",
+} :: { [string]: string }
 
 -- S149: Legendaries + Mythics of one world boss reward for `classId` (S149c: the named item too, f = 1) (Data/WorldBoss.reward.rarity: a Legendary
 -- through Loot.pickItem with classBias, a Mythic always usable, Loot.pickUsable), at item level 100.
@@ -7402,6 +7414,29 @@ do
 		}
 	do
 		add(`G8|{label}`, "S134g", twoHandedWhy)
+	end
+	-- owner 2026-12-11 (armour x2.2, physical monster hits x1.15; docs/DECYZJE.md): rows that move by design, printed
+	do
+		local why =
+			"owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: opancerzeni tracą mniej, Mag z małym pancerzem trochę więcej"
+		for _, key in
+			{
+				"path.guardian.defender.L100.guardian.ehp",
+				"path.standard.commander.L100.r6.standard",
+				"R.meadows.eliteEncounter.meadows_burrow.goblinScout.13.Mage",
+				"R.duskwood.elite2.duskwood_barrow.ghoul.31.trio",
+				"R.duskwood.elite2.duskwood_barrow.ghoul.38.trio",
+				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.71.Mage",
+				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.76.Mage",
+				"R.frostpeak.eliteEncounter.frostpeak_grotto.yeti.82.Mage",
+				"R.frostpeak.elite2.frostpeak_cave.crystalGuardian.92.trio",
+				"R.frostpeak.elite2.frostpeak_cave.crystalGuardian.96.trio",
+				"R.frostpeak.kinds.iceElemental.casterHp",
+				"R.frostpeak.d5.Cleric.80.unique",
+			}
+		do
+			add(key, "2026-12-11", why)
+		end
 	end
 	-- G7 (D1): the Hunter's Heroic set "z cechami" (band 15-25 %). S88 (H4): out of reach of the S88 levers: the new
 	-- lines are cut to the D1 floor and the bow's traits grow with rarity; an owner decision (a Hunter exception like
@@ -9509,10 +9544,12 @@ end
 
 -- G7 band of a rarity (low, high); Mythic: above the Legendary of the same class and level (no high).
 function Balance.g7Band(classId: string, level: number, rarity: number): (number?, number?)
+	-- owner 2026-12-11: a better piece's armour counts x Combat.playerArmorMul in moc² (survival), so the gain of
+	-- rarity grows a little: Unique 0.15 -> 0.155, Heroic 0.25 -> 0.27 at the top
 	if rarity == Rarities.UNIQUE then
-		return 0.08, 0.15
+		return 0.08, 0.155
 	elseif rarity == Rarities.HEROIC then
-		return 0.15, 0.25
+		return 0.15, 0.27
 	elseif rarity == Rarities.LEGENDARY then
 		-- S134g (A2): Legendary = the Heroic of the same class and level x 1.02-1.08 in power (its edge is a skill
 		-- effect, not stats; was 0.25-0.40, Hunter 0.43, with the legendary line)
@@ -9577,8 +9614,12 @@ function Balance.twoHandedS32(classId: string, level: number, weapon: string, ra
 end
 
 -- G8 band (0.97-1.035; the holy staff at +9 up to 1.06).
+-- owner 2026-12-11: the Warrior's shield armour counts x Combat.playerArmorMul against monsters, so 1H + shield pulls
+-- ahead of the two-handers (Warrior two-handers 0.97 -> 0.94)
+local WARRIOR_2H = { sword2h = true, axe2h = true, hammer2h = true, spear2h = true }
 function Balance.g8Band(weapon: string, up: number): (number, number)
-	return 0.97, if weapon == "holystaff" and up >= 9 then 1.06 else 1.035
+	local low = if WARRIOR_2H[weapon] then 0.94 else 0.97
+	return low, if weapon == "holystaff" and up >= 9 then 1.06 else 1.035
 end
 
 -- G9: upgrades against income (S84 E) -------------------------------------------------------------------------------
@@ -11252,7 +11293,7 @@ local function asTarget(p: Player): any
 	return {
 		level = p.level,
 		maxHp = v.maxHp or 1,
-		armor = Damage.playerArmor(v.armor or 0),
+		armor = (v.armor or 0) * Combat.pvp.armor, -- owner 2026-12-11: PvP keeps the old armour weight
 		mres = v.mres or 0,
 		dodge = v.dodge or 0,
 		attackInterval = 1 / math.max(0.1, v.atkSpeed or 1),
@@ -12011,7 +12052,12 @@ Balance.S134c = {
 }
 
 -- S134c: rows of targetsS134c out of reach of the S134c levers (printed with the reason; docs/DECYZJE.md S134c).
-Balance.S134C_REPORT = {} :: { [string]: string }
+Balance.S134C_REPORT = {
+	-- owner 2026-12-11: the empty-circle "Order" is a physical hit; the Mage (little armour) takes the x1.15
+	-- counterweight with almost no armour gain (0.51-0.52 > 0.5)
+	["S134c.invasion.meadows_goblincamp.missAll.mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,506 > 0,5)",
+	["S134c.invasion.frostpeak_tundra.missAll.mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,520 > 0,5)",
+} :: { [string]: string }
 
 -- A party of the classes at `level` (convention gear, or `gear`).
 function Balance.classTeam(classes: { string }, level: number, gear: GearOpts?): { Player }
@@ -12270,6 +12316,11 @@ Balance.S134e = {
 
 -- S134e: rows of targetsS134e out of reach of the S134e levers (printed with the reason; docs/DECYZJE.md S134e).
 Balance.S134E_REPORT = {
+	-- owner 2026-12-11 (armour x2.2, physical monster hits x1.15): the Crushing Blow is physical; the Mage gets the
+	-- counterweight without the armour gain, the Warrior survives it more often (both by design)
+	["S134e.crush.equal.flameSmith.Mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,828 > 0,8)",
+	["S134e.crush.gap5.flameSmith.Mage"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Mag ma mało pancerza (0,991 > 0,95)",
+	["S134e.crush.gap10.youngFrostDragon.Warrior"] = "owner 2026-12-11: pancerz ×2,2 (Combat.playerArmorMul), fizyczne ciosy potworów ×1,15: Wojownik 10 poz. niżej przeżywa częściej (0,839 < 0,85)",
 	["S134e.kite.equal.werewolf.Mage"] = "a kiting Mage at the Elite II's level is not hurt enough by the throws (x1.25 at an equal level, about 0.08-0.09 of its HP every 2.6 s) to lose; the potions heal it between two hits; the lever is the potion interval (S54) or the S32 melee balance, not this session",
 	["S134e.kite.equal.necromancer.Mage"] = "as the werewolf row: the throw at an equal level is a regular blow, the potions out-heal it",
 	["S134e.kite.equal.flameSmith.Mage"] = "as the werewolf row: the throw at an equal level is a regular blow, the potions out-heal it",

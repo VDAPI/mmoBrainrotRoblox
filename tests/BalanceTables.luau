@@ -2621,6 +2621,416 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
+	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
+		before = 0.1156774216,
+		after = 0.1107386386,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|10|Mag HP"] = {
+		before = 0.1743053677,
+		after = 0.1852013262,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|10|Wojownik HP"] = {
+		before = 0.1466069661,
+		after = 0.1400915722,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|10|Łowca HP"] = {
+		before = 0.1655336439,
+		after = 0.1712317175,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|11|Kapłan HP"] = {
+		before = 0.1155945457,
+		after = 0.110109322,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|11|Mag HP"] = {
+		before = 0.175930551,
+		after = 0.1866473073,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|11|Wojownik HP"] = {
+		before = 0.1472711909,
+		after = 0.1401718287,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|11|Łowca HP"] = {
+		before = 0.1623656649,
+		after = 0.1677523703,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|12|Kapłan HP"] = {
+		before = 0.1161617033,
+		after = 0.1102970005,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|12|Mag HP"] = {
+		before = 0.1775726614,
+		after = 0.1886864115,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|12|Wojownik HP"] = {
+		before = 0.1480540752,
+		after = 0.1404327383,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|12|Łowca HP"] = {
+		before = 0.1632908644,
+		after = 0.1683057319,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|13|Kapłan HP"] = {
+		before = 0.1162011706,
+		after = 0.1100164646,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|13|Mag HP"] = {
+		before = 0.1777872675,
+		after = 0.188406303,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|13|Wojownik HP"] = {
+		before = 0.1485227821,
+		after = 0.1405892544,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|13|Łowca HP"] = {
+		before = 0.1600596152,
+		after = 0.1646264552,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|14|Kapłan HP"] = {
+		before = 0.1162880049,
+		after = 0.1098233591,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|14|Mag HP"] = {
+		before = 0.178694208,
+		after = 0.1896441809,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|14|Wojownik HP"] = {
+		before = 0.1486100351,
+		after = 0.1402858652,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|14|Łowca HP"] = {
+		before = 0.1603489386,
+		after = 0.1648097367,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|15|Kapłan HP"] = {
+		before = 0.1132445224,
+		after = 0.1066071683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|15|Mag HP"] = {
+		before = 0.1747568076,
+		after = 0.1850262269,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|15|Wojownik HP"] = {
+		before = 0.1450886021,
+		after = 0.1366279949,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|15|Łowca HP"] = {
+		before = 0.1568627864,
+		after = 0.1611258975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|16|Kapłan HP"] = {
+		before = 0.1132060166,
+		after = 0.1063606813,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|16|Mag HP"] = {
+		before = 0.1751792072,
+		after = 0.1855100142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|16|Wojownik HP"] = {
+		before = 0.1449040413,
+		after = 0.1361529807,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|16|Łowca HP"] = {
+		before = 0.15682539,
+		after = 0.1609969854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|17|Kapłan HP"] = {
+		before = 0.1128891104,
+		after = 0.1058667585,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|17|Mag HP"] = {
+		before = 0.1749042917,
+		after = 0.1850472999,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|17|Wojownik HP"] = {
+		before = 0.1445898229,
+		after = 0.135693624,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|17|Łowca HP"] = {
+		before = 0.1532439827,
+		after = 0.1570794738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|18|Kapłan HP"] = {
+		before = 0.1129793501,
+		after = 0.1058633502,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|18|Mag HP"] = {
+		before = 0.174849052,
+		after = 0.1850286062,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|18|Wojownik HP"] = {
+		before = 0.1446706054,
+		after = 0.1356210347,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|18|Łowca HP"] = {
+		before = 0.1528293132,
+		after = 0.156588826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|19|Kapłan HP"] = {
+		before = 0.1124916173,
+		after = 0.1051599562,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|19|Mag HP"] = {
+		before = 0.174347243,
+		after = 0.1843467543,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|19|Wojownik HP"] = {
+		before = 0.1439972695,
+		after = 0.1347566936,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|19|Łowca HP"] = {
+		before = 0.1497432447,
+		after = 0.1533674571,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|1|Mag HP"] = {
+		before = 0.07775308357,
+		after = 0.08191862699,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|1|Wojownik HP"] = {
+		before = 0.06573229075,
+		after = 0.06510784217,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|1|Łowca HP"] = {
+		before = 0.07589579592,
+		after = 0.07840368828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|20|Kapłan HP"] = {
+		before = 0.1102713103,
+		after = 0.1029467659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|20|Mag HP"] = {
+		before = 0.1712785634,
+		after = 0.1811403915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|20|Wojownik HP"] = {
+		before = 0.1411948537,
+		after = 0.1319283114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|20|Łowca HP"] = {
+		before = 0.1488287634,
+		after = 0.152241761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|2|Kapłan HP"] = {
+		before = 0.09405283318,
+		after = 0.09493022845,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|2|Mag HP"] = {
+		before = 0.1150500337,
+		after = 0.122642054,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|2|Łowca HP"] = {
+		before = 0.1140278277,
+		after = 0.1194626793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|3|Kapłan HP"] = {
+		before = 0.1237767064,
+		after = 0.1257262228,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|3|Mag HP"] = {
+		before = 0.1586476205,
+		after = 0.1706562463,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|3|Wojownik HP"] = {
+		before = 0.1418687302,
+		after = 0.1432849557,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|3|Łowca HP"] = {
+		before = 0.15901382,
+		after = 0.1684151748,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|4|Mag HP"] = {
+		before = 0.1657714532,
+		after = 0.1780691773,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|4|Łowca HP"] = {
+		before = 0.1570765734,
+		after = 0.1655209296,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|5|Kapłan HP"] = {
+		before = 0.1151638887,
+		after = 0.1137508665,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|5|Mag HP"] = {
+		before = 0.1614996389,
+		after = 0.1728449969,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|5|Wojownik HP"] = {
+		before = 0.1398330633,
+		after = 0.137596053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|5|Łowca HP"] = {
+		before = 0.1643162204,
+		after = 0.1720592748,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|6|Kapłan HP"] = {
+		before = 0.1173527334,
+		after = 0.1151145858,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|6|Mag HP"] = {
+		before = 0.1673844737,
+		after = 0.1786213956,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|6|Wojownik HP"] = {
+		before = 0.143982184,
+		after = 0.1406627171,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|6|Łowca HP"] = {
+		before = 0.1627722508,
+		after = 0.1699374737,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|7|Kapłan HP"] = {
+		before = 0.117628585,
+		after = 0.114346771,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|7|Mag HP"] = {
+		before = 0.1721578834,
+		after = 0.1836560332,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|7|Wojownik HP"] = {
+		before = 0.1467158428,
+		after = 0.1422646006,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|7|Łowca HP"] = {
+		before = 0.1606867733,
+		after = 0.1670264113,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|8|Kapłan HP"] = {
+		before = 0.1191087311,
+		after = 0.1152721429,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|8|Mag HP"] = {
+		before = 0.1758387127,
+		after = 0.1871727966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|8|Wojownik HP"] = {
+		before = 0.1492206408,
+		after = 0.144007924,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|8|Łowca HP"] = {
+		before = 0.1653997203,
+		after = 0.1716031816,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|9|Kapłan HP"] = {
+		before = 0.1193797927,
+		after = 0.1149331575,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|9|Mag HP"] = {
+		before = 0.1782048094,
+		after = 0.1896754163,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|9|Wojownik HP"] = {
+		before = 0.150923073,
+		after = 0.1450663724,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["1 na 1 z potworem na poziomie gracza|9|Łowca HP"] = {
+		before = 0.163152721,
+		after = 0.1690005442,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Cleric holystaff|moc / domyślny zestaw"] = {
+		before = 0.9709052389,
+		after = 0.9605173856,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Cleric mace1h + relic|moc / domyślny zestaw"] = {
+		before = 0.9599281025,
+		after = 0.9496576951,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Warrior axe2h|moc / domyślny zestaw"] = {
+		before = 0.9731912215,
+		after = 0.9628387224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Warrior hammer2h|moc / domyślny zestaw"] = {
+		before = 0.9783122793,
+		after = 0.967905304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Warrior spear2h|moc / domyślny zestaw"] = {
+		before = 0.9731912215,
+		after = 0.9628387224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Broń dwuręczna vs jednoręczna + druga ręka (moc, poziom 20)|Warrior sword2h|moc / domyślny zestaw"] = {
+		before = 0.976739429,
+		after = 0.9663491851,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Ceny|miecz ilvl 10|cena kupna"] = {
 		before = 240,
 		after = 400,
@@ -2666,6 +3076,486 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 100,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
+		before = 0.9382789353,
+		after = 0.9588741033,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
+		before = 1.051545271,
+		after = 1.08935482,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
+		before = 1.094544849,
+		after = 1.138962458,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
+		before = 1.047140357,
+		after = 1.027944446,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|Heroiczne do klasy/h (Elity)"] = {
+		before = 0.7942252261,
+		after = 0.7760073398,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|Heroiczne do klasy/h (Elity)"] = {
+		before = 0.7815203367,
+		after = 0.7775840452,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|2 graczy HP"] = {
+		before = 1.352851371,
+		after = 1.297432688,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|3 graczy HP"] = {
+		before = 0.8975272746,
+		after = 0.8607821975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|solo HP"] = {
+		before = 2.976319187,
+		after = 2.854319363,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|goblinScout 16|2 graczy HP"] = {
+		before = 1.282593599,
+		after = 1.219198071,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|goblinScout 16|3 graczy HP"] = {
+		before = 0.8446240311,
+		after = 0.8029014484,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|goblinScout 16|solo HP"] = {
+		before = 2.841626187,
+		after = 2.70108186,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|2 graczy HP"] = {
+		before = 1.324751933,
+		after = 1.266764577,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|3 graczy HP"] = {
+		before = 0.8747315094,
+		after = 0.8364647177,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|4 graczy HP"] = {
+		before = 0.7172019267,
+		after = 0.6858383157,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13 z węzłami|solo HP"] = {
+		before = 2.920714246,
+		after = 2.792789446,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13|2 graczy HP"] = {
+		before = 1.350772164,
+		after = 1.291680987,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13|3 graczy HP"] = {
+		before = 0.8971341228,
+		after = 0.8579097939,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13|4 graczy HP"] = {
+		before = 0.7428072801,
+		after = 0.7103416169,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 13|solo HP"] = {
+		before = 2.978116979,
+		after = 2.847757063,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|2 graczy HP"] = {
+		before = 1.253610969,
+		after = 1.191608983,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|3 graczy HP"] = {
+		before = 0.8214145065,
+		after = 0.7808138191,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|4 graczy HP"] = {
+		before = 0.6776434079,
+		after = 0.6441619093,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16 z węzłami|solo HP"] = {
+		before = 2.784651274,
+		after = 2.646835962,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16|2 graczy HP"] = {
+		before = 1.282593599,
+		after = 1.219198071,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16|3 graczy HP"] = {
+		before = 0.8446240311,
+		after = 0.8029014484,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16|4 graczy HP"] = {
+		before = 0.7034825897,
+		after = 0.6687443978,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow goblinScout 16|solo HP"] = {
+		before = 2.841626187,
+		after = 2.70108186,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|2 graczy HP"] = {
+		before = 1.243892588,
+		after = 1.192859022,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|3 graczy HP"] = {
+		before = 0.8266900937,
+		after = 0.7927953881,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|4 graczy HP"] = {
+		before = 0.6738562797,
+		after = 0.6462400536,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12 z węzłami|solo HP"] = {
+		before = 2.784689047,
+		after = 2.670358893,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12|2 graczy HP"] = {
+		before = 1.267998591,
+		after = 1.216008573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12|3 graczy HP"] = {
+		before = 0.847561319,
+		after = 0.8128318147,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12|4 graczy HP"] = {
+		before = 0.6978456087,
+		after = 0.6692624912,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 12|solo HP"] = {
+		before = 2.838693564,
+		after = 2.722220676,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|2 graczy HP"] = {
+		before = 1.140523038,
+		after = 1.085675616,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|3 graczy HP"] = {
+		before = 0.7535008429,
+		after = 0.7172914935,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|4 graczy HP"] = {
+		before = 0.6196180915,
+		after = 0.5898562185,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15 z węzłami|solo HP"] = {
+		before = 2.566150112,
+		after = 2.442647865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15|2 graczy HP"] = {
+		before = 1.163587948,
+		after = 1.107668795,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15|3 graczy HP"] = {
+		before = 0.7732448174,
+		after = 0.7361105572,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15|4 graczy HP"] = {
+		before = 0.6419896071,
+		after = 0.6111718794,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_burrow koboldMiner 15|solo HP"] = {
+		before = 2.61808634,
+		after = 2.492170831,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|2 graczy HP"] = {
+		before = 1.230050518,
+		after = 1.179775424,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|3 graczy HP"] = {
+		before = 0.8062829721,
+		after = 0.7732137991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|4 graczy HP"] = {
+		before = 0.6653157714,
+		after = 0.6379701854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16 z węzłami|solo HP"] = {
+		before = 2.731231687,
+		after = 2.620005245,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16|2 graczy HP"] = {
+		before = 1.258420212,
+		after = 1.207016292,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16|3 graczy HP"] = {
+		before = 0.8290152833,
+		after = 0.7950356772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16|4 graczy HP"] = {
+		before = 0.6906339091,
+		after = 0.662269517,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_cave caveSpider 16|solo HP"] = {
+		before = 2.786965407,
+		after = 2.67353646,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|2 graczy HP"] = {
+		before = 1.327155612,
+		after = 1.272756459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|3 graczy HP"] = {
+		before = 0.8753602115,
+		after = 0.8395016351,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|4 graczy HP"] = {
+		before = 0.7158109719,
+		after = 0.6864999057,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12 z węzłami|solo HP"] = {
+		before = 2.919752018,
+		after = 2.799996606,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12|2 graczy HP"] = {
+		before = 1.352851371,
+		after = 1.297432688,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12|3 graczy HP"] = {
+		before = 0.8975272746,
+		after = 0.8607821975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12|4 graczy HP"] = {
+		before = 0.7412443607,
+		after = 0.7109087084,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 12|solo HP"] = {
+		before = 2.976319187,
+		after = 2.854319363,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|2 graczy HP"] = {
+		before = 1.417271211,
+		after = 1.372969996,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|3 graczy HP"] = {
+		before = 0.9420791888,
+		after = 0.9126479556,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|4 graczy HP"] = {
+		before = 0.7642189385,
+		after = 0.7403534106,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9 z węzłami|solo HP"] = {
+		before = 3.097058585,
+		after = 3.000192497,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9|2 graczy HP"] = {
+		before = 1.445312274,
+		after = 1.400161834,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9|3 graczy HP"] = {
+		before = 0.9662117199,
+		after = 0.9360441948,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9|4 graczy HP"] = {
+		before = 0.7919223138,
+		after = 0.7672053424,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout bandit 9|solo HP"] = {
+		before = 3.158371306,
+		after = 3.059648359,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|2 graczy HP"] = {
+		before = 1.255890734,
+		after = 1.21645587,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|3 graczy HP"] = {
+		before = 0.8291506551,
+		after = 0.8030279329,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|4 graczy HP"] = {
+		before = 0.6778897382,
+		after = 0.656485595,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11 z węzłami|solo HP"] = {
+		before = 2.75234678,
+		after = 2.666230023,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11|2 graczy HP"] = {
+		before = 1.281420564,
+		after = 1.241204811,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11|3 graczy HP"] = {
+		before = 0.8509252022,
+		after = 0.8241315415,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11|4 graczy HP"] = {
+		before = 0.7026309628,
+		after = 0.6804608568,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 11|solo HP"] = {
+		before = 2.808327592,
+		after = 2.720505552,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 7|2 graczy HP"] = {
+		before = 1.47404436,
+		after = 1.448959054,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 7|3 graczy HP"] = {
+		before = 0.9802454842,
+		after = 0.9635141175,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 7|4 graczy HP"] = {
+		before = 0.7999330931,
+		after = 0.7862521964,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II jaskiń Łąk (S91)|meadows_hideout carrionCrow 7|solo HP"] = {
+		before = 3.200237709,
+		after = 3.14594919,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|2 graczy HP"] = {
+		before = 1.423063145,
+		after = 1.37292189,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|3 graczy HP"] = {
+		before = 0.949233449,
+		after = 0.915806311,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|4 graczy HP"] = {
+		before = 0.7691883699,
+		after = 0.7421122364,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10 z węzłami|solo HP"] = {
+		before = 3.147549106,
+		after = 3.036577429,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10|2 graczy HP"] = {
+		before = 1.451769984,
+		after = 1.400649996,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10|3 graczy HP"] = {
+		before = 0.9738983179,
+		after = 0.9396238586,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10|4 graczy HP"] = {
+		before = 0.7974024744,
+		after = 0.7693496977,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_poacherspen boar 10|solo HP"] = {
+		before = 3.211082539,
+		after = 3.097944748,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|2 graczy HP"] = {
+		before = 1.400957597,
+		after = 1.370655135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|3 graczy HP"] = {
+		before = 0.9400423952,
+		after = 0.9196445523,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|4 graczy HP"] = {
+		before = 0.7569214611,
+		after = 0.7404587091,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8 z węzłami|solo HP"] = {
+		before = 3.056082042,
+		after = 2.990212565,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8|2 graczy HP"] = {
+		before = 1.428255899,
+		after = 1.397383647,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8|3 graczy HP"] = {
+		before = 0.9637306656,
+		after = 0.9428337133,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8|4 graczy HP"] = {
+		before = 0.7843485875,
+		after = 0.7673037188,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elita II kryjówek Łąk (S134i)|meadows_snarecamp swampToad 8|solo HP"] = {
+		before = 3.115667996,
+		after = 3.048559946,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Elita II: przedmioty na zabicie|heroic|na zabicie (do klasy)"] = {
 		before = 0.6375,
 		after = 0.17,
@@ -2681,55 +3571,3275 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 1.08375,
 		why = "owner 2026-12-09: Elite II Heroic ~20 % and Legendary ~2.5 % a kill, Unique takes the rest",
 	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Cleric 10|HP"] = {
+		before = 0.5929437237,
+		after = 0.5782394809,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Cleric 15|HP"] = {
+		before = 0.5203173945,
+		after = 0.4975112372,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Cleric 18|HP"] = {
+		before = 0.4981735696,
+		after = 0.4734114694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Hunter 10|HP"] = {
+		before = 0.7988537696,
+		after = 0.8356184256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Hunter 15|HP"] = {
+		before = 0.6674274371,
+		after = 0.691830913,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Hunter 18|HP"] = {
+		before = 0.6203396082,
+		after = 0.6408013683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 10|HP"] = {
+		before = 0.8234014109,
+		after = 0.882388992,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 15|HP"] = {
+		before = 0.734336405,
+		after = 0.7828399975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Mage 18|HP"] = {
+		before = 0.704011172,
+		after = 0.7495250458,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Warrior 10|HP"] = {
+		before = 0.7284367806,
+		after = 0.7087358955,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Warrior 15|HP"] = {
+		before = 0.6411702112,
+		after = 0.6127636853,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity solo (poziom spawnera = poziom gracza, +2)|Warrior 18|HP"] = {
+		before = 0.6124065897,
+		after = 0.5817427765,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|para HP"] = {
+		before = 1.511414558,
+		after = 1.456056817,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5945026413,
+		after = 0.5724511544,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.8237306204,
+		after = 0.7933525701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|para HP"] = {
+		before = 1.55215897,
+		after = 1.495306509,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.6102571709,
+		after = 0.5876195192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.8457326207,
+		after = 0.8145412667,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|para HP"] = {
+		before = 1.463843556,
+		after = 1.410230971,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5761084932,
+		after = 0.5547413811,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.7980422589,
+		after = 0.7686137787,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric|para HP"] = {
+		before = 1.555819084,
+		after = 1.498832351,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric|pojedyncza HP"] = {
+		before = 0.611672417,
+		after = 0.5889821094,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Cleric|spotkanie HP"] = {
+		before = 0.8477090837,
+		after = 0.8164446697,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.918748689,
+		after = 1.992467305,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7654015066,
+		after = 0.7949935485,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 1.053738302,
+		after = 1.094361988,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|para HP"] = {
+		before = 1.93717448,
+		after = 2.011601914,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7725740901,
+		after = 0.8024440995,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 1.063724188,
+		after = 1.104733553,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|para HP"] = {
+		before = 1.918637322,
+		after = 1.992370254,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7651345603,
+		after = 0.794725845,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 1.053510251,
+		after = 1.094136947,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter|para HP"] = {
+		before = 1.951061492,
+		after = 2.026023142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter|pojedyncza HP"] = {
+		before = 0.7779798687,
+		after = 0.8080593746,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Hunter|spotkanie HP"] = {
+		before = 1.071250274,
+		after = 1.112550316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 2.07460738,
+		after = 2.213960855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.8282808506,
+		after = 0.884236436,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 1.139862483,
+		after = 1.216667541,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|para HP"] = {
+		before = 2.07460738,
+		after = 2.213960855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.8282808506,
+		after = 0.884236436,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 1.139862483,
+		after = 1.216667541,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|para HP"] = {
+		before = 2.137871364,
+		after = 2.281377757,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|pojedyncza HP"] = {
+		before = 0.8536836851,
+		after = 0.9113068209,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Mage|spotkanie HP"] = {
+		before = 1.174730605,
+		after = 1.253824555,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior berserker.fury|para HP"] = {
+		before = 1.856585887,
+		after = 1.786414417,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.7362797433,
+		after = 0.7082250498,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior berserker.fury|spotkanie HP"] = {
+		before = 1.016356279,
+		after = 0.9777723915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.defender|para HP"] = {
+		before = 1.856585887,
+		after = 1.786414417,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.7362797433,
+		after = 0.7082250498,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior guardian.defender|spotkanie HP"] = {
+		before = 1.016356279,
+		after = 0.9777723915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior standard.commander|para HP"] = {
+		before = 1.866047313,
+		after = 1.78802236,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.7400624403,
+		after = 0.7088679088,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior standard.commander|spotkanie HP"] = {
+		before = 1.021558659,
+		after = 0.9786565216,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior|para HP"] = {
+		before = 1.894533163,
+		after = 1.822972158,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior|pojedyncza HP"] = {
+		before = 0.7514511396,
+		after = 0.7228409077,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 13 Warrior|spotkanie HP"] = {
+		before = 1.037221645,
+		after = 0.9978737203,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|para HP"] = {
+		before = 1.456995675,
+		after = 1.399380895,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5732540326,
+		after = 0.5502945133,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.7941894434,
+		after = 0.7625661089,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|para HP"] = {
+		before = 1.522279175,
+		after = 1.462078551,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5984927217,
+		after = 0.574519146,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.829439335,
+		after = 0.7964089973,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|para HP"] = {
+		before = 1.435844418,
+		after = 1.379067427,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5650769278,
+		after = 0.5424459535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.7827688002,
+		after = 0.7516013219,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric|para HP"] = {
+		before = 1.525867859,
+		after = 1.465525089,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric|pojedyncza HP"] = {
+		before = 0.5998801116,
+		after = 0.5758507925,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Cleric|spotkanie HP"] = {
+		before = 0.8313770484,
+		after = 0.7982693666,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.865930165,
+		after = 1.935480899,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7444770161,
+		after = 0.7724038669,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 1.024840303,
+		after = 1.063173125,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|para HP"] = {
+		before = 1.892000325,
+		after = 1.962507087,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.754834735,
+		after = 0.7831423205,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 1.039126132,
+		after = 1.077983512,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|para HP"] = {
+		before = 1.874827581,
+		after = 1.944710389,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7479400923,
+		after = 0.7759971682,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 1.029661964,
+		after = 1.068175473,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter|para HP"] = {
+		before = 1.914803177,
+		after = 1.986160793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter|pojedyncza HP"] = {
+		before = 0.7637107302,
+		after = 0.7923519844,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Hunter|spotkanie HP"] = {
+		before = 1.051483842,
+		after = 1.090804187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 2.041583507,
+		after = 2.180844953,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.8153891726,
+		after = 0.8713274506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 1.121937756,
+		after = 1.198706826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|para HP"] = {
+		before = 2.041583507,
+		after = 2.180844953,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.8153891726,
+		after = 0.8713274506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 1.121937756,
+		after = 1.198706826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|para HP"] = {
+		before = 2.103993232,
+		after = 2.247415005,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|pojedyncza HP"] = {
+		before = 0.8404577947,
+		after = 0.8980671848,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Mage|spotkanie HP"] = {
+		before = 1.156341654,
+		after = 1.23540414,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior berserker.fury|para HP"] = {
+		before = 1.821739927,
+		after = 1.747114083,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.722566864,
+		after = 0.6927252321,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.9973601297,
+		after = 0.9563224448,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.defender|para HP"] = {
+		before = 1.812498286,
+		after = 1.730876331,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.7188712857,
+		after = 0.6862320255,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.9922780357,
+		after = 0.9473931018,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.loner|para HP"] = {
+		before = 1.821739927,
+		after = 1.747114083,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.722566864,
+		after = 0.6927252321,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.9973601297,
+		after = 0.9563224448,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior standard.commander|para HP"] = {
+		before = 1.829873838,
+		after = 1.747494119,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.7258194795,
+		after = 0.6928772023,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior standard.commander|spotkanie HP"] = {
+		before = 1.001833069,
+		after = 0.9565314315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior|para HP"] = {
+		before = 1.856989881,
+		after = 1.780965426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior|pojedyncza HP"] = {
+		before = 0.7366627332,
+		after = 0.7062618205,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 14 Warrior|spotkanie HP"] = {
+		before = 1.01674452,
+		after = 0.9749377219,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|para HP"] = {
+		before = 1.347890149,
+		after = 1.28679752,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5305057842,
+		after = 0.5061429418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.7348518754,
+		after = 0.7013065863,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|para HP"] = {
+		before = 1.432304591,
+		after = 1.367379014,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.563124275,
+		after = 0.537258316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.780419354,
+		after = 0.7447884906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+		before = 1.351057747,
+		after = 1.289821289,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5317297724,
+		after = 0.5073105265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.7365617661,
+		after = 0.7029382173,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric|para HP"] = {
+		before = 1.435677878,
+		after = 1.370599132,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric|pojedyncza HP"] = {
+		before = 0.564427743,
+		after = 0.5385017179,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Cleric|spotkanie HP"] = {
+		before = 0.7822402766,
+		after = 0.7465260715,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.755948554,
+		after = 1.8178991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.9649571918,
+		after = 0.9991208258,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|para HP"] = {
+		before = 1.772948912,
+		after = 1.835483898,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7081267828,
+		after = 0.7332630309,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.974332315,
+		after = 1.008818248,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|para HP"] = {
+		before = 1.755948554,
+		after = 1.8178991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.9649571918,
+		after = 0.9991208258,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter|para HP"] = {
+		before = 1.802972617,
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter|pojedyncza HP"] = {
+		before = 0.7198120656,
+		after = 0.7453641718,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Hunter|spotkanie HP"] = {
+		before = 0.9906022035,
+		after = 1.025665139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.925147834,
+		after = 2.05111466,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 1.058657226,
+		after = 1.128143888,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.925147834,
+		after = 2.05111466,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 1.058657226,
+		after = 1.128143888,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|para HP"] = {
+		before = 1.984169536,
+		after = 2.113909975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|pojedyncza HP"] = {
+		before = 0.7935637165,
+		after = 0.8457412865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Mage|spotkanie HP"] = {
+		before = 1.091215171,
+		after = 1.162783459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior berserker.fury|para HP"] = {
+		before = 1.709511095,
+		after = 1.630221576,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.9362922178,
+		after = 0.8926696031,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.defender|para HP"] = {
+		before = 1.700547579,
+		after = 1.614644587,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6749651692,
+		after = 0.6405846453,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.9313607715,
+		after = 0.8840996307,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.loner|para HP"] = {
+		before = 1.709511095,
+		after = 1.630221576,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.9362922178,
+		after = 0.8926696031,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior standard.commander|para HP"] = {
+		before = 1.717341264,
+		after = 1.630617216,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6816864217,
+		after = 0.6469772906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.9406001323,
+		after = 0.892887272,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior|para HP"] = {
+		before = 1.743595589,
+		after = 1.662775754,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior|pojedyncza HP"] = {
+		before = 0.6921940585,
+		after = 0.6598479409,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow goblinScout 16 Warrior|spotkanie HP"] = {
+		before = 0.955044441,
+		after = 0.910579894,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|para HP"] = {
+		before = 1.3308309,
+		after = 1.286257312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5243945555,
+		after = 0.5065945506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.7260036416,
+		after = 0.701510241,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|para HP"] = {
+		before = 1.366504971,
+		after = 1.320734151,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5381735277,
+		after = 0.5199040198,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.7452563885,
+		after = 0.7201115527,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|para HP"] = {
+		before = 1.289179758,
+		after = 1.246003995,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5083069628,
+		after = 0.4910551245,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.7035251616,
+		after = 0.6797923422,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric|para HP"] = {
+		before = 1.369709611,
+		after = 1.323831242,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric|pojedyncza HP"] = {
+		before = 0.5394113073,
+		after = 0.5210996236,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Cleric|spotkanie HP"] = {
+		before = 0.7469858832,
+		after = 0.7217825282,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.802325062,
+		after = 1.876330738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7198020933,
+		after = 0.7495589749,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.9904328354,
+		after = 1.031251916,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|para HP"] = {
+		before = 1.819588777,
+		after = 1.894304373,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7265177167,
+		after = 0.7565529982,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.9997854817,
+		after = 1.040990842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|para HP"] = {
+		before = 1.801103726,
+		after = 1.875080782,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7190868222,
+		after = 0.7488252145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.989591048,
+		after = 1.030389106,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter|para HP"] = {
+		before = 1.832475009,
+		after = 1.907720514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter|pojedyncza HP"] = {
+		before = 0.7315304898,
+		after = 0.7617735786,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Hunter|spotkanie HP"] = {
+		before = 1.00676662,
+		after = 1.048260312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.838781025,
+		after = 1.968143521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7361523779,
+		after = 0.7882600026,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 1.01180954,
+		after = 1.083230882,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.838781025,
+		after = 1.968143521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7361523779,
+		after = 0.7882600026,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 1.01180954,
+		after = 1.083230882,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|para HP"] = {
+		before = 1.895007113,
+		after = 2.028227789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|pojedyncza HP"] = {
+		before = 0.758800425,
+		after = 0.8124621368,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Mage|spotkanie HP"] = {
+		before = 1.042852097,
+		after = 1.11640355,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior berserker.fury|para HP"] = {
+		before = 1.693119296,
+		after = 1.633374709,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6723853382,
+		after = 0.6484513572,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.9275688278,
+		after = 0.8946821953,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.defender|para HP"] = {
+		before = 1.693119296,
+		after = 1.633374709,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6723853382,
+		after = 0.6484513572,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.9275688278,
+		after = 0.8946821953,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior standard.commander|para HP"] = {
+		before = 1.702976344,
+		after = 1.636079649,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6763341207,
+		after = 0.6495349695,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.9329946764,
+		after = 0.8961711393,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior|para HP"] = {
+		before = 1.727324229,
+		after = 1.666413456,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior|pojedyncza HP"] = {
+		before = 0.6860880054,
+		after = 0.6616868446,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 12 Warrior|spotkanie HP"] = {
+		before = 0.9463970612,
+		after = 0.9128684975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|para HP"] = {
+		before = 1.305689721,
+		after = 1.257643375,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5142274923,
+		after = 0.4950432187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.7120930495,
+		after = 0.6856932577,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|para HP"] = {
+		before = 1.340698311,
+		after = 1.291361093,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5277438672,
+		after = 0.5080533696,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.7309824781,
+		after = 0.7038803006,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|para HP"] = {
+		before = 1.26481556,
+		after = 1.218276366,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.4984464942,
+		after = 0.4798532607,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.6900387606,
+		after = 0.6644590369,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric|para HP"] = {
+		before = 1.34384317,
+		after = 1.294389992,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric|pojedyncza HP"] = {
+		before = 0.5289580575,
+		after = 0.5092220853,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Cleric|spotkanie HP"] = {
+		before = 0.7326793355,
+		after = 0.7055140619,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.719750273,
+		after = 1.785981719,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.6874539259,
+		after = 0.7141098226,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.9455280127,
+		after = 0.9820777968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|para HP"] = {
+		before = 1.736167798,
+		after = 1.803032501,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.6938398722,
+		after = 0.7207441053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.9544218535,
+		after = 0.9913162043,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|para HP"] = {
+		before = 1.719514239,
+		after = 1.785755011,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.6871390092,
+		after = 0.7137921919,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.9452328166,
+		after = 0.9817828966,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter|para HP"] = {
+		before = 1.748541234,
+		after = 1.815883206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter|pojedyncza HP"] = {
+		before = 0.698652784,
+		after = 0.7257441814,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Hunter|spotkanie HP"] = {
+		before = 0.9611248964,
+		after = 0.9982789376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.801356447,
+		after = 1.922614139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7213838886,
+		after = 0.7702430885,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.9913770283,
+		after = 1.058335851,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.801356447,
+		after = 1.922614139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7213838886,
+		after = 0.7702430885,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.9913770283,
+		after = 1.058335851,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|para HP"] = {
+		before = 1.856405269,
+		after = 1.981276601,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|pojedyncza HP"] = {
+		before = 0.743565091,
+		after = 0.7938803597,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Mage|spotkanie HP"] = {
+		before = 1.021775136,
+		after = 1.09072942,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior berserker.fury|para HP"] = {
+		before = 1.66130145,
+		after = 1.598318569,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6598088275,
+		after = 0.6345731887,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.9101819831,
+		after = 0.8755095336,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.defender|para HP"] = {
+		before = 1.66130145,
+		after = 1.598318569,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6598088275,
+		after = 0.6345731887,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.9101819831,
+		after = 0.8755095336,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior standard.commander|para HP"] = {
+		before = 1.669793617,
+		after = 1.599761789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6632114231,
+		after = 0.6351514504,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.9148569717,
+		after = 0.8763040351,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior|para HP"] = {
+		before = 1.695361286,
+		after = 1.631131219,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior|pojedyncza HP"] = {
+		before = 0.6734557376,
+		after = 0.6477203831,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 13 Warrior|spotkanie HP"] = {
+		before = 0.9289321246,
+		after = 0.893573092,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|para HP"] = {
+		before = 1.202761161,
+		after = 1.150803379,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.4739004047,
+		after = 0.4531366121,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.6561155937,
+		after = 0.627553304,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|para HP"] = {
+		before = 1.256303209,
+		after = 1.202027338,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.4945605619,
+		after = 0.4728877147,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.6849962236,
+		after = 0.6551726206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|para HP"] = {
+		before = 1.185414026,
+		after = 1.134207284,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.4672067024,
+		after = 0.4467374352,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.6467585333,
+		after = 0.6186048975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric|para HP"] = {
+		before = 1.259246456,
+		after = 1.204843158,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric|pojedyncza HP"] = {
+		before = 0.4956962664,
+		after = 0.4739734478,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Cleric|spotkanie HP"] = {
+		before = 0.6865838137,
+		after = 0.6566908754,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.599414732,
+		after = 1.65750638,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.640036235,
+		after = 0.6634441212,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.8798808594,
+		after = 0.9119596858,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|para HP"] = {
+		before = 1.62331435,
+		after = 1.682257982,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.6495594266,
+		after = 0.6733076221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.8929981574,
+		after = 0.9255452121,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|para HP"] = {
+		before = 1.606971227,
+		after = 1.665337789,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.6429748361,
+		after = 0.6664905318,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.8839739338,
+		after = 0.916202346,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter|para HP"] = {
+		before = 1.642810999,
+		after = 1.702463732,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter|pojedyncza HP"] = {
+		before = 0.6571420081,
+		after = 0.6811682826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Hunter|spotkanie HP"] = {
+		before = 0.9035592558,
+		after = 0.936492145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.6946424,
+		after = 1.805979712,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.6796687823,
+		after = 0.7245971287,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.9334121866,
+		after = 0.9949427747,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.6946424,
+		after = 1.805979712,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.6796687823,
+		after = 0.7245971287,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.9334121866,
+		after = 0.9949427747,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|para HP"] = {
+		before = 1.746598628,
+		after = 1.86126441,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|pojedyncza HP"] = {
+		before = 0.7006348659,
+		after = 0.7469063617,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Mage|spotkanie HP"] = {
+		before = 0.9621258064,
+		after = 1.025495874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior berserker.fury|para HP"] = {
+		before = 1.556767302,
+		after = 1.488353082,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6188478331,
+		after = 0.5914084903,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.8533277003,
+		after = 0.8156446381,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.defender|para HP"] = {
+		before = 1.548706051,
+		after = 1.474270776,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6156146541,
+		after = 0.5857604069,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.8488875034,
+		after = 0.8078879991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.loner|para HP"] = {
+		before = 1.556767302,
+		after = 1.488353082,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.6188478331,
+		after = 0.5914084903,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.8533277003,
+		after = 0.8156446381,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior standard.commander|para HP"] = {
+		before = 1.564853568,
+		after = 1.489669258,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6220910453,
+		after = 0.5919363779,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.857781676,
+		after = 0.816369598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior|para HP"] = {
+		before = 1.5874663,
+		after = 1.517749779,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior|pojedyncza HP"] = {
+		before = 0.6311604831,
+		after = 0.6031988177,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_burrow koboldMiner 15 Warrior|spotkanie HP"] = {
+		before = 0.8702369374,
+		after = 0.8318365581,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|para HP"] = {
+		before = 1.347890149,
+		after = 1.28679752,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5305057842,
+		after = 0.5061429418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5305057842,
+		after = 0.5061429418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|para HP"] = {
+		before = 1.432304591,
+		after = 1.367379014,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.563124275,
+		after = 0.537258316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.563124275,
+		after = 0.537258316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|para HP"] = {
+		before = 1.351057747,
+		after = 1.289821289,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5317297724,
+		after = 0.5073105265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.5317297724,
+		after = 0.5073105265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric|para HP"] = {
+		before = 1.435677878,
+		after = 1.370599132,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric|pojedyncza HP"] = {
+		before = 0.564427743,
+		after = 0.5385017179,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Cleric|spotkanie HP"] = {
+		before = 0.564427743,
+		after = 0.5385017179,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.755948554,
+		after = 1.8178991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|para HP"] = {
+		before = 1.772948912,
+		after = 1.835483898,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7081267828,
+		after = 0.7332630309,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.7081267828,
+		after = 0.7332630309,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|para HP"] = {
+		before = 1.755948554,
+		after = 1.8178991,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.7012934045,
+		after = 0.7261947343,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter|para HP"] = {
+		before = 1.802972617,
+		after = 1.866568041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter|pojedyncza HP"] = {
+		before = 0.7198120656,
+		after = 0.7453641718,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Hunter|spotkanie HP"] = {
+		before = 0.7198120656,
+		after = 0.7453641718,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.925147834,
+		after = 2.05111466,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.925147834,
+		after = 2.05111466,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.7698270238,
+		after = 0.8204869636,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|para HP"] = {
+		before = 1.984169536,
+		after = 2.113909975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|pojedyncza HP"] = {
+		before = 0.7935637165,
+		after = 0.8457412865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Mage|spotkanie HP"] = {
+		before = 0.7935637165,
+		after = 0.8457412865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior berserker.fury|para HP"] = {
+		before = 1.709511095,
+		after = 1.630221576,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.defender|para HP"] = {
+		before = 1.700547579,
+		after = 1.614644587,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6749651692,
+		after = 0.6405846453,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.6749651692,
+		after = 0.6405846453,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.loner|para HP"] = {
+		before = 1.709511095,
+		after = 1.630221576,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.6785525922,
+		after = 0.6468189455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior standard.commander|para HP"] = {
+		before = 1.717341264,
+		after = 1.630617216,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6816864217,
+		after = 0.6469772906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.6816864217,
+		after = 0.6469772906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior|para HP"] = {
+		before = 1.743595589,
+		after = 1.662775754,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior|pojedyncza HP"] = {
+		before = 0.6921940585,
+		after = 0.6598479409,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 16 Warrior|spotkanie HP"] = {
+		before = 0.6921940585,
+		after = 0.6598479409,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|para HP"] = {
+		before = 1.327425992,
+		after = 1.264413533,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.522278901,
+		after = 0.4971521265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.522278901,
+		after = 0.4971521265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|para HP"] = {
+		before = 1.410414162,
+		after = 1.343455075,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5543369583,
+		after = 0.5276624866,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.5543369583,
+		after = 0.5276624866,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|para HP"] = {
+		before = 1.330545848,
+		after = 1.267385019,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5234840911,
+		after = 0.4982991325,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.5234840911,
+		after = 0.4982991325,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric|para HP"] = {
+		before = 1.413736231,
+		after = 1.346619158,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric|pojedyncza HP"] = {
+		before = 0.5556202626,
+		after = 0.5288838356,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Cleric|spotkanie HP"] = {
+		before = 0.5556202626,
+		after = 0.5288838356,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.682952835,
+		after = 1.739223968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.6727049631,
+		after = 0.6953427041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.6727049631,
+		after = 0.6953427041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|para HP"] = {
+		before = 1.698495023,
+		after = 1.755272451,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.6789575476,
+		after = 0.7017989701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.6789575476,
+		after = 0.7017989701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|para HP"] = {
+		before = 1.682952835,
+		after = 1.739223968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.6727049631,
+		after = 0.6953427041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.6727049631,
+		after = 0.6953427041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter|para HP"] = {
+		before = 1.727284174,
+		after = 1.785025344,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter|pojedyncza HP"] = {
+		before = 0.6901616055,
+		after = 0.7133809659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Hunter|spotkanie HP"] = {
+		before = 0.6901616055,
+		after = 0.7133809659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.893629782,
+		after = 2.015251778,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7574337028,
+		after = 0.8063606105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.7574337028,
+		after = 0.8063606105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.893629782,
+		after = 2.015251778,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7574337028,
+		after = 0.8063606105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.7574337028,
+		after = 0.8063606105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|para HP"] = {
+		before = 1.95172089,
+		after = 2.076988231,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|pojedyncza HP"] = {
+		before = 0.7808029809,
+		after = 0.8311963627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Mage|spotkanie HP"] = {
+		before = 0.7808029809,
+		after = 0.8311963627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior berserker.fury|para HP"] = {
+		before = 1.680064764,
+		after = 1.599398662,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6669466409,
+		after = 0.6346561701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.6669466409,
+		after = 0.6346561701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.defender|para HP"] = {
+		before = 1.671168318,
+		after = 1.583989341,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6633854123,
+		after = 0.6284878513,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.6633854123,
+		after = 0.6284878513,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.loner|para HP"] = {
+		before = 1.680064764,
+		after = 1.599398662,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.6669466409,
+		after = 0.6346561701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.6669466409,
+		after = 0.6346561701,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior standard.commander|para HP"] = {
+		before = 1.68887241,
+		after = 1.600799798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6704723228,
+		after = 0.6352170419,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.6704723228,
+		after = 0.6352170419,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior|para HP"] = {
+		before = 1.713987168,
+		after = 1.631744832,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior|pojedyncza HP"] = {
+		before = 0.6805257078,
+		after = 0.6476042737,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 17 Warrior|spotkanie HP"] = {
+		before = 0.6805257078,
+		after = 0.6476042737,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|para HP"] = {
+		before = 1.311463752,
+		after = 1.247573046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5160036618,
+		after = 0.4905243627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5160036618,
+		after = 0.4905243627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|para HP"] = {
+		before = 1.393436483,
+		after = 1.325544908,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5476662556,
+		after = 0.5206179883,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.5476662556,
+		after = 0.5206179883,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|para HP"] = {
+		before = 1.311463752,
+		after = 1.247573046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5160036618,
+		after = 0.4905243627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.5160036618,
+		after = 0.4905243627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric|para HP"] = {
+		before = 1.396717903,
+		after = 1.32866617,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric|pojedyncza HP"] = {
+		before = 0.5489337293,
+		after = 0.5218226551,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Cleric|spotkanie HP"] = {
+		before = 0.5489337293,
+		after = 0.5218226551,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.65471857,
+		after = 1.708798267,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.6615651875,
+		after = 0.6833268333,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.6615651875,
+		after = 0.6833268333,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|para HP"] = {
+		before = 1.671433967,
+		after = 1.726045813,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.6682914558,
+		after = 0.6902672383,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.6682914558,
+		after = 0.6902672383,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|para HP"] = {
+		before = 1.65471857,
+		after = 1.708798267,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.6615651875,
+		after = 0.6833268333,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.6615651875,
+		after = 0.6833268333,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter|para HP"] = {
+		before = 1.699827622,
+		after = 1.75536854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter|pojedyncza HP"] = {
+		before = 0.6793410798,
+		after = 0.7016812043,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Hunter|spotkanie HP"] = {
+		before = 0.6793410798,
+		after = 0.7016812043,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.859767898,
+		after = 1.97910142,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7441550339,
+		after = 0.7921787643,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.7441550339,
+		after = 0.7921787643,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.86834283,
+		after = 1.988227287,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7474947212,
+		after = 0.7957345049,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.7474947212,
+		after = 0.7957345049,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|para HP"] = {
+		before = 1.925689585,
+		after = 2.049169013,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|pojedyncza HP"] = {
+		before = 0.7705702318,
+		after = 0.82025658,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Mage|spotkanie HP"] = {
+		before = 0.7705702318,
+		after = 0.82025658,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior berserker.fury|para HP"] = {
+		before = 1.658699307,
+		after = 1.576589162,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6585345137,
+		after = 0.6256612395,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.6585345137,
+		after = 0.6256612395,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.defender|para HP"] = {
+		before = 1.649837487,
+		after = 1.561286254,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.loner|para HP"] = {
+		before = 1.649837487,
+		after = 1.561286254,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.loner|pojedyncza HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior guardian.loner|spotkanie HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior standard.commander|para HP"] = {
+		before = 1.649837487,
+		after = 1.561286254,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.6549866327,
+		after = 0.6195346315,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior|para HP"] = {
+		before = 1.692644871,
+		after = 1.608908782,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior|pojedyncza HP"] = {
+		before = 0.6721248175,
+		after = 0.6386005874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_cave goblinScout 18 Warrior|spotkanie HP"] = {
+		before = 0.6721248175,
+		after = 0.6386005874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|para HP"] = {
+		before = 1.502477243,
+		after = 1.465694046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5915792517,
+		after = 0.5769089605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5915792517,
+		after = 0.5769089605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|para HP"] = {
+		before = 1.502477243,
+		after = 1.465694046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5915792517,
+		after = 0.5769089605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.5915792517,
+		after = 0.5769089605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|para HP"] = {
+		before = 1.417143609,
+		after = 1.38245324,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5585957643,
+		after = 0.5447461895,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.5585957643,
+		after = 0.5447461895,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric|para HP"] = {
+		before = 1.506007353,
+		after = 1.46913758,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric|pojedyncza HP"] = {
+		before = 0.5929437237,
+		after = 0.5782394809,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Cleric|spotkanie HP"] = {
+		before = 0.5929437237,
+		after = 0.5782394809,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.971464539,
+		after = 2.061582274,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7860485096,
+		after = 0.8222223659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.7860485096,
+		after = 0.8222223659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|para HP"] = {
+		before = 2.000114889,
+		after = 2.091544036,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7971952275,
+		after = 0.8338833628,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.7971952275,
+		after = 0.8338833628,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|para HP"] = {
+		before = 1.980911156,
+		after = 2.071485825,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7894892698,
+		after = 0.8258345253,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.7894892698,
+		after = 0.8258345253,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter|para HP"] = {
+		before = 2.004377831,
+		after = 2.096002105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter|pojedyncza HP"] = {
+		before = 0.7988537696,
+		after = 0.8356184256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Hunter|spotkanie HP"] = {
+		before = 0.7988537696,
+		after = 0.8356184256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.999638855,
+		after = 2.142139762,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.999638855,
+		after = 2.142139762,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|para HP"] = {
+		before = 2.060531975,
+		after = 2.207265583,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|pojedyncza HP"] = {
+		before = 0.8234014109,
+		after = 0.882388992,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Mage|spotkanie HP"] = {
+		before = 0.8234014109,
+		after = 0.882388992,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior berserker.fury|para HP"] = {
+		before = 1.800031963,
+		after = 1.751725358,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.defender|para HP"] = {
+		before = 1.800031963,
+		after = 1.751725358,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior standard.commander|para HP"] = {
+		before = 1.810509055,
+		after = 1.754880166,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.7186187665,
+		after = 0.6963503564,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.7186187665,
+		after = 0.6963503564,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior|para HP"] = {
+		before = 1.835035513,
+		after = 1.785820578,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior|pojedyncza HP"] = {
+		before = 0.7284367806,
+		after = 0.7087358955,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 10 Warrior|spotkanie HP"] = {
+		before = 0.7284367806,
+		after = 0.7087358955,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|para HP"] = {
+		before = 1.398557408,
+		after = 1.351710898,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.5505536574,
+		after = 0.5318623106,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.5505536574,
+		after = 0.5318623106,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|para HP"] = {
+		before = 1.436119764,
+		after = 1.388012651,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.5650619726,
+		after = 0.5458762714,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.5650619726,
+		after = 0.5458762714,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|para HP"] = {
+		before = 1.354701604,
+		after = 1.309326909,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.5336145228,
+		after = 0.5155003579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.5336145228,
+		after = 0.5155003579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric|para HP"] = {
+		before = 1.439494031,
+		after = 1.391273676,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric|pojedyncza HP"] = {
+		before = 0.5663652699,
+		after = 0.5471351603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Cleric|spotkanie HP"] = {
+		before = 0.5663652699,
+		after = 0.5471351603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|para HP"] = {
+		before = 1.833359888,
+		after = 1.90864178,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.7318747095,
+		after = 0.7621320681,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.7318747095,
+		after = 0.7621320681,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|para HP"] = {
+		before = 1.850937198,
+		after = 1.926941906,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.7387123221,
+		after = 0.7692531377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.7387123221,
+		after = 0.7692531377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|para HP"] = {
+		before = 1.832133213,
+		after = 1.907386639,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.7311563556,
+		after = 0.7613952851,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.7311563556,
+		after = 0.7613952851,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter|para HP"] = {
+		before = 1.864057509,
+		after = 1.940601751,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter|pojedyncza HP"] = {
+		before = 0.7438161522,
+		after = 0.7745685498,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Hunter|spotkanie HP"] = {
+		before = 0.7438161522,
+		after = 0.7745685498,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 1.930692523,
+		after = 2.066530596,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.7719309707,
+		after = 0.8265780376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.7719309707,
+		after = 0.8265780376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|para HP"] = {
+		before = 1.930692523,
+		after = 2.066530596,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.7719309707,
+		after = 0.8265780376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.7719309707,
+		after = 0.8265780376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|para HP"] = {
+		before = 1.989733155,
+		after = 2.129622539,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|pojedyncza HP"] = {
+		before = 0.7956827604,
+		after = 0.8519596521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Mage|spotkanie HP"] = {
+		before = 0.7956827604,
+		after = 0.8519596521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior berserker.fury|para HP"] = {
+		before = 1.722503316,
+		after = 1.661720228,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.6837924617,
+		after = 0.6594512256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.6837924617,
+		after = 0.6594512256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.defender|para HP"] = {
+		before = 1.722503316,
+		after = 1.661720228,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.6837924617,
+		after = 0.6594512256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.6837924617,
+		after = 0.6594512256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior standard.commander|para HP"] = {
+		before = 1.732531701,
+		after = 1.664472186,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.6878084358,
+		after = 0.6605532764,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.6878084358,
+		after = 0.6605532764,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior|para HP"] = {
+		before = 1.75730281,
+		after = 1.695333265,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior|pojedyncza HP"] = {
+		before = 0.6977282904,
+		after = 0.6729119251,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 12 Warrior|spotkanie HP"] = {
+		before = 0.6977282904,
+		after = 0.6729119251,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Cleric|para HP"] = {
+		before = 1.615954449,
+		after = 1.586242145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Cleric|pojedyncza HP"] = {
+		before = 0.6358575149,
+		after = 0.6240172028,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Cleric|spotkanie HP"] = {
+		before = 0.6358575149,
+		after = 0.6240172028,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Hunter|para HP"] = {
+		before = 2.040554225,
+		after = 2.137966589,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Hunter|pojedyncza HP"] = {
+		before = 0.8131377133,
+		after = 0.852216575,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Hunter|spotkanie HP"] = {
+		before = 0.8131377133,
+		after = 0.852216575,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|para HP"] = {
+		before = 2.196685467,
+		after = 2.358006404,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|pojedyncza HP"] = {
+		before = 0.876551411,
+		after = 0.9413122351,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Mage|spotkanie HP"] = {
+		before = 0.876551411,
+		after = 0.9413122351,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Warrior|para HP"] = {
+		before = 1.967467001,
+		after = 1.927168195,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Warrior|pojedyncza HP"] = {
+		before = 0.7802263063,
+		after = 0.7641118001,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout bandit 9 Warrior|spotkanie HP"] = {
+		before = 0.7802263063,
+		after = 0.7641118001,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|para HP"] = {
+		before = 1.575229906,
+		after = 1.536662434,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|pojedyncza HP"] = {
+		before = 0.6196998936,
+		after = 0.6043298865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric fortune.plunder|spotkanie HP"] = {
+		before = 0.6196998936,
+		after = 0.6043298865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|para HP"] = {
+		before = 1.575229906,
+		after = 1.536662434,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|pojedyncza HP"] = {
+		before = 0.6196998936,
+		after = 0.6043298865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric healer.dungeon|spotkanie HP"] = {
+		before = 0.6196998936,
+		after = 0.6043298865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|para HP"] = {
+		before = 1.485611049,
+		after = 1.4492415,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|pojedyncza HP"] = {
+		before = 0.585060065,
+		after = 0.5705519884,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric inquisitor.solo|spotkanie HP"] = {
+		before = 0.585060065,
+		after = 0.5705519884,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric|para HP"] = {
+		before = 1.578937289,
+		after = 1.540278892,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric|pojedyncza HP"] = {
+		before = 0.6211328858,
+		after = 0.605727222,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Cleric|spotkanie HP"] = {
+		before = 0.6211328858,
+		after = 0.605727222,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|para HP"] = {
+		before = 2.098503692,
+		after = 2.194436387,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|pojedyncza HP"] = {
+		before = 0.8354744194,
+		after = 0.8739286521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter marksman.kingslayer|spotkanie HP"] = {
+		before = 0.8354744194,
+		after = 0.8739286521,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|para HP"] = {
+		before = 2.12909427,
+		after = 2.226427187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|pojedyncza HP"] = {
+		before = 0.8473760031,
+		after = 0.8863793424,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter scout.partyHunter|spotkanie HP"] = {
+		before = 0.8473760031,
+		after = 0.8863793424,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|para HP"] = {
+		before = 2.108650512,
+		after = 2.205073776,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|pojedyncza HP"] = {
+		before = 0.8391837611,
+		after = 0.8778225832,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter trapper.poacher|spotkanie HP"] = {
+		before = 0.8391837611,
+		after = 0.8778225832,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter|para HP"] = {
+		before = 2.133645902,
+		after = 2.231187161,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter|pojedyncza HP"] = {
+		before = 0.8491468633,
+		after = 0.8882319052,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Hunter|spotkanie HP"] = {
+		before = 0.8491468633,
+		after = 0.8882319052,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|para HP"] = {
+		before = 2.094884858,
+		after = 2.244182376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|pojedyncza HP"] = {
+		before = 0.8360003665,
+		after = 0.8959517201,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage arcanist.arcanistBoss|spotkanie HP"] = {
+		before = 0.8360003665,
+		after = 0.8959517201,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|para HP"] = {
+		before = 2.094884858,
+		after = 2.244182376,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|pojedyncza HP"] = {
+		before = 0.8360003665,
+		after = 0.8959517201,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage destroyer.destroyerExp|spotkanie HP"] = {
+		before = 0.8360003665,
+		after = 0.8959517201,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|para HP"] = {
+		before = 2.158682289,
+		after = 2.312414386,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|pojedyncza HP"] = {
+		before = 0.8616186243,
+		after = 0.9233507112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Mage|spotkanie HP"] = {
+		before = 0.8616186243,
+		after = 0.9233507112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior berserker.fury|para HP"] = {
+		before = 1.916694324,
+		after = 1.86525226,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior berserker.fury|pojedyncza HP"] = {
+		before = 0.7597254023,
+		after = 0.7391585329,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior berserker.fury|spotkanie HP"] = {
+		before = 0.7597254023,
+		after = 0.7391585329,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.defender|para HP"] = {
+		before = 1.916694324,
+		after = 1.86525226,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.defender|pojedyncza HP"] = {
+		before = 0.7597254023,
+		after = 0.7391585329,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior guardian.defender|spotkanie HP"] = {
+		before = 0.7597254023,
+		after = 0.7391585329,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior standard.commander|para HP"] = {
+		before = 1.927851457,
+		after = 1.868611839,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior standard.commander|pojedyncza HP"] = {
+		before = 0.7641860962,
+		after = 0.7405017143,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior standard.commander|spotkanie HP"] = {
+		before = 0.7641860962,
+		after = 0.7405017143,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior|para HP"] = {
+		before = 1.953969864,
+		after = 1.901560514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior|pojedyncza HP"] = {
+		before = 0.7746284042,
+		after = 0.7536748073,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 10 Warrior|spotkanie HP"] = {
+		before = 0.7746284042,
+		after = 0.7536748073,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Cleric|para HP"] = {
+		before = 1.809191872,
+		after = 1.795886909,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Cleric|pojedyncza HP"] = {
+		before = 0.7118701947,
+		after = 0.7065722114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Cleric|spotkanie HP"] = {
+		before = 0.7118701947,
+		after = 0.7065722114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Hunter|para HP"] = {
+		before = 2.339667458,
+		after = 2.463048935,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Hunter|pojedyncza HP"] = {
+		before = 0.9299002763,
+		after = 0.9792693761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Hunter|spotkanie HP"] = {
+		before = 0.9299002763,
+		after = 0.9792693761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|para HP"] = {
+		before = 2.422180956,
+		after = 2.608586605,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|pojedyncza HP"] = {
+		before = 0.9645785501,
+		after = 1.039260998,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Mage|spotkanie HP"] = {
+		before = 0.9645785501,
+		after = 1.039260998,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Warrior|para HP"] = {
+		before = 2.216610967,
+		after = 2.194228676,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Warrior|pojedyncza HP"] = {
+		before = 0.877660683,
+		after = 0.8687256453,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 7 Warrior|spotkanie HP"] = {
+		before = 0.877660683,
+		after = 0.8687256453,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Cleric|para HP"] = {
+		before = 1.751387586,
+		after = 1.729277461,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Cleric|pojedyncza HP"] = {
+		before = 0.6890209204,
+		after = 0.6802156239,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Cleric|spotkanie HP"] = {
+		before = 0.6890209204,
+		after = 0.6802156239,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Hunter|para HP"] = {
+		before = 2.304418495,
+		after = 2.419773912,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Hunter|pojedyncza HP"] = {
+		before = 0.9160513928,
+		after = 0.9622182627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Hunter|spotkanie HP"] = {
+		before = 0.9160513928,
+		after = 0.9622182627,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|para HP"] = {
+		before = 2.362678786,
+		after = 2.537914051,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|pojedyncza HP"] = {
+		before = 0.9413430356,
+		after = 1.011583978,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Mage|spotkanie HP"] = {
+		before = 0.9413430356,
+		after = 1.011583978,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Warrior|para HP"] = {
+		before = 2.153554462,
+		after = 2.119764675,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Warrior|pojedyncza HP"] = {
+		before = 0.8528450696,
+		after = 0.8393524603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Elity z prawdziwych spawnerów Łąk (S91)|meadows_hideout boar 8 Warrior|spotkanie HP"] = {
+		before = 0.8528450696,
+		after = 0.8393524603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|EXP/h"] = {
+		before = 10606.72566,
+		after = 11041.32162,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|monety/h"] = {
+		before = 2689.029041,
+		after = 2799.208299,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|najlepsze/h"] = {
+		before = 4.481715069,
+		after = 4.665347164,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|przedmioty/h"] = {
+		before = 14.93905023,
+		after = 15.55115721,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|s / zabicie"] = {
+		before = 48.19583501,
+		after = 46.2988053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|złoto/h (z dropem)"] = {
 		before = 4028.124494,
-		after = 4727.799306,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 4921.514364,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|EXP/h"] = {
+		before = 12058.91456,
+		after = 12589.45426,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|monety/h"] = {
+		before = 2140.032724,
+		after = 2234.18484,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|najlepsze/h"] = {
+		before = 3.057189606,
+		after = 3.191692628,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|przedmioty/h"] = {
+		before = 10.19063202,
+		after = 10.63897543,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|s / zabicie"] = {
+		before = 42.39187512,
+		after = 40.60541383,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 3262.061273,
-		after = 3746.097036,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 3903.857299,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|EXP/h"] = {
+		before = 9015.716813,
+		after = 9385.123379,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|monety/h"] = {
 		before = 5109.155178,
-		after = 6184.766795,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 6438.179087,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|najlepsze/h"] = {
+		before = 3.585372055,
+		after = 3.732277731,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|przedmioty/h"] = {
+		before = 11.95124018,
+		after = 12.44092577,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|s / zabicie"] = {
+		before = 48.19583501,
+		after = 46.2988053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 6409.745962,
-		after = 8045.097427,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 8374.734202,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|EXP/h"] = {
+		before = 6576.887459,
+		after = 6841.076776,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|monety/h"] = {
+		before = 2084.224899,
+		after = 2167.946866,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|najlepsze/h"] = {
+		before = 9.085082893,
+		after = 9.450024798,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|przedmioty/h"] = {
+		before = 19.68434627,
+		after = 20.47505373,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|s / zabicie"] = {
+		before = 62.18138938,
+		after = 59.78006291,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 3821.598553,
-		after = 5044.164449,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 5250.677749,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|EXP/h"] = {
+		before = 14574.11552,
+		after = 15289.20276,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|monety/h"] = {
+		before = 3497.787724,
+		after = 3669.408663,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|najlepsze/h"] = {
+		before = 4.269286409,
+		after = 4.47876137,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|przedmioty/h"] = {
+		before = 14.2309547,
+		after = 14.92920457,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|s / zabicie"] = {
+		before = 50.59393521,
+		after = 48.22761968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|złoto/h (z dropem)"] = {
 		before = 5077.507407,
-		after = 5988.45593,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 6282.282919,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|EXP/h"] = {
+		before = 16563.99934,
+		after = 17428.1866,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|monety/h"] = {
+		before = 2782.75189,
+		after = 2927.935348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|najlepsze/h"] = {
+		before = 2.911317282,
+		after = 3.063208334,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|przedmioty/h"] = {
+		before = 9.704390941,
+		after = 10.21069445,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|s / zabicie"] = {
+		before = 44.51593125,
+		after = 42.30858168,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 4058.612904,
-		after = 4687.857367,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 4923.965945,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|EXP/h"] = {
+		before = 12387.99819,
+		after = 12995.82235,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|monety/h"] = {
 		before = 6645.796675,
-		after = 8044.911764,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 8439.639926,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|najlepsze/h"] = {
+		before = 3.415429128,
+		after = 3.583009096,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|przedmioty/h"] = {
+		before = 11.38476376,
+		after = 11.94336365,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|s / zabicie"] = {
+		before = 50.59393521,
+		after = 48.22761968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 8128.017576,
-		after = 10255.89148,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 10759.10262,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|EXP/h"] = {
+		before = 9032.791335,
+		after = 9469.011855,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|monety/h"] = {
+		before = 2709.837401,
+		after = 2840.703556,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|najlepsze/h"] = {
+		before = 8.650488617,
+		after = 9.068246594,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|przedmioty/h"] = {
+		before = 18.74272534,
+		after = 19.64786762,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|s / zabicie"] = {
+		before = 65.3053373,
+		after = 62.29683667,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 4779.806037,
-		after = 6369.964569,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 6682.306198,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|złoto/h (z dropem)"] = {
 		before = 5518.676986,
@@ -2758,73 +6868,1163 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|złoto/h (z dropem)"] = {
 		before = 1297.790641,
-		after = 1471.736197,
+		after = 1474.602347,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 1089.016143,
-		after = 1209.791391,
+		after = 1212.204407,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|monety/h"] = {
 		before = 1606.257724,
-		after = 1944.417245,
+		after = 1948.203923,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 2085.184264,
-		after = 2562.500229,
+		after = 2567.4906,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 1229.45312,
-		after = 1533.250488,
+		after = 1536.23474,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|EXP/h"] = {
+		before = 6501.16395,
+		after = 6680.344683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|monety/h"] = {
+		before = 1753.122863,
+		after = 1801.441263,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|najlepsze/h"] = {
+		before = 4.225327613,
+		after = 4.341783267,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|przedmioty/h"] = {
+		before = 14.08442538,
+		after = 14.47261089,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|s / zabicie"] = {
+		before = 51.12029641,
+		after = 49.74914377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|złoto/h (z dropem)"] = {
 		before = 2619.57738,
-		after = 3039.431339,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 3123.202113,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|EXP/h"] = {
+		before = 7389.197112,
+		after = 7611.138052,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|monety/h"] = {
+		before = 1394.814736,
+		after = 1436.709205,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|najlepsze/h"] = {
+		before = 2.881494345,
+		after = 2.968042526,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|przedmioty/h"] = {
+		before = 9.604981151,
+		after = 9.893475085,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|s / zabicie"] = {
+		before = 44.97666296,
+		after = 43.66514256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 2139.059525,
-		after = 2429.510983,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 2498.230585,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|EXP/h"] = {
+		before = 5525.989357,
+		after = 5678.29298,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|monety/h"] = {
 		before = 3330.933439,
-		after = 4032.182584,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 4143.314904,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|najlepsze/h"] = {
+		before = 3.380262091,
+		after = 3.473426614,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|przedmioty/h"] = {
+		before = 11.2675403,
+		after = 11.57808871,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|s / zabicie"] = {
+		before = 51.12029641,
+		after = 49.74914377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 4192.758047,
-		after = 5229.89036,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 5374.0331,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|EXP/h"] = {
+		before = 4035.160927,
+		after = 4143.427773,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|monety/h"] = {
+		before = 1360.166604,
+		after = 1396.661047,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|najlepsze/h"] = {
+		before = 8.573846555,
+		after = 8.803890249,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|przedmioty/h"] = {
+		before = 18.57666753,
+		after = 19.07509554,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|s / zabicie"] = {
+		before = 65.88910512,
+		after = 64.16743745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 2477.113257,
-		after = 3211.095108,
-		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+		after = 3299.560067,
+		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|1 na 1 HP"] = {
+		before = 0.1154489299,
+		after = 0.1105200739,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|grupa 4 HP"] = {
+		before = 0.6561186749,
+		after = 0.6287397465,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|grupa średnio HP"] = {
+		before = 0.3335415902,
+		after = 0.319541947,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|1 na 1 HP"] = {
+		before = 0.1154489299,
+		after = 0.1105200739,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|grupa 4 HP"] = {
+		before = 0.6561186749,
+		after = 0.6287397465,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 healer.dungeon|grupa średnio HP"] = {
+		before = 0.3335415902,
+		after = 0.319541947,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|1 na 1 HP"] = {
+		before = 0.109925583,
+		after = 0.105236692,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa 4 HP"] = {
+		before = 0.6206387749,
+		after = 0.59474763,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 inquisitor.solo|grupa średnio HP"] = {
+		before = 0.3160941175,
+		after = 0.302832367,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|1 na 1 HP"] = {
+		before = 0.1089105408,
+		after = 0.1025317717,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa 4 HP"] = {
+		before = 0.6208361273,
+		after = 0.5853580846,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 fortune.plunder|grupa średnio HP"] = {
+		before = 0.3153506811,
+		after = 0.2972163829,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|1 na 1 HP"] = {
+		before = 0.1130186941,
+		after = 0.1063948139,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|grupa 4 HP"] = {
+		before = 0.6472923432,
+		after = 0.6102946116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 healer.dungeon|grupa średnio HP"] = {
+		before = 0.328352877,
+		after = 0.3094648622,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|1 na 1 HP"] = {
+		before = 0.1075795366,
+		after = 0.1012801813,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa 4 HP"] = {
+		before = 0.6122645549,
+		after = 0.5772788774,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 15 inquisitor.solo|grupa średnio HP"] = {
+		before = 0.3111380883,
+		after = 0.2932479874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|1 na 1 HP"] = {
+		before = 0.1071043974,
+		after = 0.1003650997,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa 4 HP"] = {
+		before = 0.6111914863,
+		after = 0.5736896475,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 fortune.plunder|grupa średnio HP"] = {
+		before = 0.3103630505,
+		after = 0.2911970447,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|1 na 1 HP"] = {
+		before = 0.112753224,
+		after = 0.1056517233,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|grupa 4 HP"] = {
+		before = 0.6475987991,
+		after = 0.607851302,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 healer.dungeon|grupa średnio HP"] = {
+		before = 0.3282524128,
+		after = 0.3079726328,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|1 na 1 HP"] = {
+		before = 0.1071043974,
+		after = 0.1003650997,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa 4 HP"] = {
+		before = 0.6111914863,
+		after = 0.5736896475,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 18 inquisitor.solo|grupa średnio HP"] = {
+		before = 0.3103630505,
+		after = 0.2911970447,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|1 na 1 HP"] = {
+		before = 0.1045470218,
+		after = 0.09760972502,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa 4 HP"] = {
+		before = 0.5963674812,
+		after = 0.5577926535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 fortune.plunder|grupa średnio HP"] = {
+		before = 0.3028724797,
+		after = 0.2831538582,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|1 na 1 HP"] = {
+		before = 0.1076071394,
+		after = 0.1004628259,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa 4 HP"] = {
+		before = 0.6161039914,
+		after = 0.5762456603,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 healer.dungeon|grupa średnio HP"] = {
+		before = 0.3125687592,
+		after = 0.2922135614,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|1 na 1 HP"] = {
+		before = 0.1045470218,
+		after = 0.09760972502,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa 4 HP"] = {
+		before = 0.5963674812,
+		after = 0.5577926535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 20 inquisitor.solo|grupa średnio HP"] = {
+		before = 0.3028724797,
+		after = 0.2831538582,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|1 na 1 HP"] = {
+		before = 0.1633497203,
+		after = 0.1689716984,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|Elita HP"] = {
+		before = 0.7860485096,
+		after = 0.8222223659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|grupa 4 HP"] = {
+		before = 0.883005589,
+		after = 0.9130821979,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 marksman.kingslayer|grupa średnio HP"] = {
+		before = 0.4552721386,
+		after = 0.4708213144,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|1 na 1 HP"] = {
+		before = 0.1652507813,
+		after = 0.1709389989,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|Elita HP"] = {
+		before = 0.7971952275,
+		after = 0.8338833628,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|grupa 4 HP"] = {
+		before = 0.8950190055,
+		after = 0.9255062992,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 scout.partyHunter|grupa średnio HP"] = {
+		before = 0.4612029655,
+		after = 0.4769558278,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|1 na 1 HP"] = {
+		before = 0.1636423229,
+		after = 0.1692773796,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|Elita HP"] = {
+		before = 0.7894892698,
+		after = 0.8258345253,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|grupa 4 HP"] = {
+		before = 0.8863981077,
+		after = 0.9166004734,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 10 trapper.poacher|grupa średnio HP"] = {
+		before = 0.4567485257,
+		after = 0.4723541649,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|1 na 1 HP"] = {
+		before = 0.1532190948,
+		after = 0.1573841449,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|Elita HP"] = {
+		before = 0.6500390382,
+		after = 0.6738139011,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|grupa 4 HP"] = {
+		before = 0.8212922412,
+		after = 0.8433933312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 marksman.kingslayer|grupa średnio HP"] = {
+		before = 0.4245087019,
+		after = 0.4359624234,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|1 na 1 HP"] = {
+		before = 0.1553778879,
+		after = 0.1596001223,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|Elita HP"] = {
+		before = 0.6597155952,
+		after = 0.6838362519,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|grupa 4 HP"] = {
+		before = 0.8333367434,
+		after = 0.8557555741,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 scout.partyHunter|grupa średnio HP"] = {
+		before = 0.4306604011,
+		after = 0.442276579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|1 na 1 HP"] = {
+		before = 0.1537944713,
+		after = 0.1579753691,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|Elita HP"] = {
+		before = 0.6530277336,
+		after = 0.6769122439,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|grupa 4 HP"] = {
+		before = 0.8249292639,
+		after = 0.8471286096,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 15 trapper.poacher|grupa średnio HP"] = {
+		before = 0.4263041179,
+		after = 0.4378065709,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|1 na 1 HP"] = {
+		before = 0.149283764,
+		after = 0.1529568823,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|Elita HP"] = {
+		before = 0.6041688988,
+		after = 0.6241032828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|grupa 4 HP"] = {
+		before = 0.7972756915,
+		after = 0.8166976406,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 marksman.kingslayer|grupa średnio HP"] = {
+		before = 0.4125424344,
+		after = 0.4226183423,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|1 na 1 HP"] = {
+		before = 0.1508132892,
+		after = 0.1545225515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|Elita HP"] = {
+		before = 0.610330382,
+		after = 0.6304609222,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|grupa 4 HP"] = {
+		before = 0.8053631961,
+		after = 0.8249762591,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 scout.partyHunter|grupa średnio HP"] = {
+		before = 0.4167381488,
+		after = 0.4269132047,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|1 na 1 HP"] = {
+		before = 0.149283764,
+		after = 0.1529568823,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|Elita HP"] = {
+		before = 0.6041688988,
+		after = 0.6241032828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|grupa 4 HP"] = {
+		before = 0.7972756915,
+		after = 0.8166976406,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 18 trapper.poacher|grupa średnio HP"] = {
+		before = 0.4125424344,
+		after = 0.4226183423,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|1 na 1 HP"] = {
+		before = 0.1429593505,
+		after = 0.1462375524,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|grupa 4 HP"] = {
+		before = 0.7582546169,
+		after = 0.7754740046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 marksman.kingslayer|grupa średnio HP"] = {
+		before = 0.3931566114,
+		after = 0.4021075949,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|1 na 1 HP"] = {
+		before = 0.1443060762,
+		after = 0.1476139451,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|grupa 4 HP"] = {
+		before = 0.7653285534,
+		after = 0.7827037726,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 scout.partyHunter|grupa średnio HP"] = {
+		before = 0.3968337856,
+		after = 0.4058657735,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|1 na 1 HP"] = {
+		before = 0.1454970381,
+		after = 0.1488342574,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|grupa 4 HP"] = {
+		before = 0.7742993437,
+		after = 0.7918846392,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Hunter 20 trapper.poacher|grupa średnio HP"] = {
+		before = 0.4010766496,
+		after = 0.4102091116,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|1 na 1 HP"] = {
+		before = 0.1690940953,
+		after = 0.1796757473,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|Elita HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|grupa 4 HP"] = {
+		before = 0.9060711283,
+		after = 0.9622512727,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 arcanist.arcanistBoss|grupa średnio HP"] = {
+		before = 0.4683617733,
+		after = 0.4974719902,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|1 na 1 HP"] = {
+		before = 0.1690940953,
+		after = 0.1796757473,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|Elita HP"] = {
+		before = 0.7989220983,
+		after = 0.8562081145,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|grupa 4 HP"] = {
+		before = 0.9060711283,
+		after = 0.9622512727,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 10 destroyer.destroyerExp|grupa średnio HP"] = {
+		before = 0.4683617733,
+		after = 0.4974719902,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|1 na 1 HP"] = {
+		before = 0.1695037154,
+		after = 0.1794750384,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|Elita HP"] = {
+		before = 0.7123589357,
+		after = 0.7594545865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|grupa 4 HP"] = {
+		before = 0.9053970568,
+		after = 0.9581855683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 arcanist.arcanistBoss|grupa średnio HP"] = {
+		before = 0.4684490216,
+		after = 0.4958251989,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|1 na 1 HP"] = {
+		before = 0.1695037154,
+		after = 0.1794750384,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|Elita HP"] = {
+		before = 0.7123589357,
+		after = 0.7594545865,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|grupa 4 HP"] = {
+		before = 0.9053970568,
+		after = 0.9581855683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 15 destroyer.destroyerExp|grupa średnio HP"] = {
+		before = 0.4684490216,
+		after = 0.4958251989,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|1 na 1 HP"] = {
+		before = 0.168964624,
+		after = 0.1788116059,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|Elita HP"] = {
+		before = 0.6798470847,
+		after = 0.7238394591,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|grupa 4 HP"] = {
+		before = 0.9012972299,
+		after = 0.9533617877,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 arcanist.arcanistBoss|grupa średnio HP"] = {
+		before = 0.4665143289,
+		after = 0.4935252377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|1 na 1 HP"] = {
+		before = 0.1695785228,
+		after = 0.1794617103,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|Elita HP"] = {
+		before = 0.6828734569,
+		after = 0.7270622432,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|grupa 4 HP"] = {
+		before = 0.9051693454,
+		after = 0.9574583779,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 18 destroyer.destroyerExp|grupa średnio HP"] = {
+		before = 0.4684267964,
+		after = 0.4955490372,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|1 na 1 HP"] = {
+		before = 0.1657155899,
+		after = 0.1752663608,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|grupa 4 HP"] = {
+		before = 0.8806599739,
+		after = 0.93097783,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistBoss|grupa średnio HP"] = {
+		before = 0.4563400425,
+		after = 0.4824727659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|1 na 1 HP"] = {
+		before = 0.1657155899,
+		after = 0.1752663608,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|grupa 4 HP"] = {
+		before = 0.8806599739,
+		after = 0.93097783,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 arcanist.arcanistOverload|grupa średnio HP"] = {
+		before = 0.4563400425,
+		after = 0.4824727659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|1 na 1 HP"] = {
+		before = 0.1663134897,
+		after = 0.1758991406,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|grupa 4 HP"] = {
+		before = 0.8844311225,
+		after = 0.9349652347,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Mage 20 destroyer.destroyerExp|grupa średnio HP"] = {
+		before = 0.4582026481,
+		after = 0.4844426275,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 berserker.fury|1 na 1 HP"] = {
+		before = 0.1437588139,
+		after = 0.1373636705,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 berserker.fury|Elita HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 berserker.fury|grupa 4 HP"] = {
+		before = 0.7922228419,
+		after = 0.7574724886,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 berserker.fury|grupa średnio HP"] = {
+		before = 0.4062128754,
+		after = 0.388329818,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.defender|1 na 1 HP"] = {
+		before = 0.1437588139,
+		after = 0.1373636705,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.defender|Elita HP"] = {
+		before = 0.7144247554,
+		after = 0.6950874772,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.defender|grupa 4 HP"] = {
+		before = 0.7922228419,
+		after = 0.7574724886,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 guardian.defender|grupa średnio HP"] = {
+		before = 0.4062128754,
+		after = 0.388329818,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 standard.commander|1 na 1 HP"] = {
+		before = 0.1445353125,
+		after = 0.1375040218,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 standard.commander|Elita HP"] = {
+		before = 0.7186187665,
+		after = 0.6963503564,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 standard.commander|grupa 4 HP"] = {
+		before = 0.7964422314,
+		after = 0.7582351385,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 10 standard.commander|grupa średnio HP"] = {
+		before = 0.408384237,
+		after = 0.3887222892,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 berserker.fury|1 na 1 HP"] = {
+		before = 0.1422339749,
+		after = 0.1339314114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 berserker.fury|Elita HP"] = {
+		before = 0.6286616712,
+		after = 0.6007857778,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 berserker.fury|grupa 4 HP"] = {
+		before = 0.7841755722,
+		after = 0.7390487786,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 berserker.fury|grupa średnio HP"] = {
+		before = 0.4020360848,
+		after = 0.3788149313,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.defender|1 na 1 HP"] = {
+		before = 0.1414233306,
+		after = 0.1325535886,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.defender|Elita HP"] = {
+		before = 0.6253770534,
+		after = 0.5950478353,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.defender|grupa 4 HP"] = {
+		before = 0.7797694901,
+		after = 0.7315599198,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.defender|grupa średnio HP"] = {
+		before = 0.3997688218,
+		after = 0.3749613462,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.loner|1 na 1 HP"] = {
+		before = 0.1422339749,
+		after = 0.1339314114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.loner|Elita HP"] = {
+		before = 0.6286616712,
+		after = 0.6007857778,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.loner|grupa 4 HP"] = {
+		before = 0.7841755722,
+		after = 0.7390487786,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 guardian.loner|grupa średnio HP"] = {
+		before = 0.4020360848,
+		after = 0.3788149313,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 standard.commander|1 na 1 HP"] = {
+		before = 0.1429242356,
+		after = 0.1339652384,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 standard.commander|Elita HP"] = {
+		before = 0.6319564817,
+		after = 0.6013220639,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 standard.commander|grupa 4 HP"] = {
+		before = 0.7879273358,
+		after = 0.7392326378,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 15 standard.commander|grupa średnio HP"] = {
+		before = 0.4039666514,
+		after = 0.3789095407,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 berserker.fury|1 na 1 HP"] = {
+		before = 0.1417105383,
+		after = 0.1328366874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 berserker.fury|Elita HP"] = {
+		before = 0.5999758632,
+		after = 0.5699074638,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 berserker.fury|grupa 4 HP"] = {
+		before = 0.7819049778,
+		after = 0.7336427011,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 berserker.fury|grupa średnio HP"] = {
+		before = 0.4007821162,
+		after = 0.3759521014,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.defender|1 na 1 HP"] = {
+		before = 0.1408833544,
+		after = 0.1314427171,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.defender|Elita HP"] = {
+		before = 0.5967307011,
+		after = 0.5643036016,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.defender|grupa 4 HP"] = {
+		before = 0.7774061666,
+		after = 0.7260613046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.defender|grupa średnio HP"] = {
+		before = 0.3984675642,
+		after = 0.3720516184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.loner|1 na 1 HP"] = {
+		before = 0.1408833544,
+		after = 0.1314427171,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.loner|Elita HP"] = {
+		before = 0.5967307011,
+		after = 0.5643036016,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.loner|grupa 4 HP"] = {
+		before = 0.7774061666,
+		after = 0.7260613046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 guardian.loner|grupa średnio HP"] = {
+		before = 0.3984675642,
+		after = 0.3720516184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 standard.commander|1 na 1 HP"] = {
+		before = 0.1408833544,
+		after = 0.1314427171,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 standard.commander|Elita HP"] = {
+		before = 0.5967307011,
+		after = 0.5643036016,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 standard.commander|grupa 4 HP"] = {
+		before = 0.7774061666,
+		after = 0.7260613046,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 18 standard.commander|grupa średnio HP"] = {
+		before = 0.3984675642,
+		after = 0.3720516184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.fury|1 na 1 HP"] = {
+		before = 0.1383955301,
+		after = 0.129303309,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.fury|grupa 4 HP"] = {
+		before = 0.7617748005,
+		after = 0.7124412213,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 berserker.fury|grupa średnio HP"] = {
+		before = 0.3907382564,
+		after = 0.3653395348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.defender|1 na 1 HP"] = {
+		before = 0.1279878191,
+		after = 0.118978155,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.defender|grupa 4 HP"] = {
+		before = 0.7053034906,
+		after = 0.656417859,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.defender|grupa średnio HP"] = {
+		before = 0.3616647714,
+		after = 0.3364966696,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.loner|1 na 1 HP"] = {
+		before = 0.1279878191,
+		after = 0.118978155,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.loner|grupa 4 HP"] = {
+		before = 0.7053034906,
+		after = 0.656417859,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 guardian.loner|grupa średnio HP"] = {
+		before = 0.3616647714,
+		after = 0.3364966696,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 standard.commander|1 na 1 HP"] = {
+		before = 0.1279878191,
+		after = 0.118978155,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 standard.commander|grupa 4 HP"] = {
+		before = 0.7053034906,
+		after = 0.656417859,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Gracz z węzłami rzędów 1–3 (S91)|Warrior 20 standard.commander|grupa średnio HP"] = {
+		before = 0.3616647714,
+		after = 0.3364966696,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|1|max cios Mag"] = {
+		before = 0.6906253291,
+		after = 0.7311158573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|1|max cios Wojownik"] = {
+		before = 0.5126885133,
+		after = 0.4843840506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|1|tank HP/min"] = {
+		before = 3.468658223,
+		after = 3.277160842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|1|zwykły cios Mag"] = {
+		before = 0.08868176327,
+		after = 0.09388106784,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|2|max cios Mag"] = {
+		before = 0.6906253291,
+		after = 0.7311158573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|2|max cios Wojownik"] = {
+		before = 0.5126885133,
+		after = 0.4843840506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|2|tank HP/min"] = {
+		before = 3.468658223,
+		after = 3.277160842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|2|zwykły cios Mag"] = {
+		before = 0.08868176327,
+		after = 0.09388106784,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|3|max cios Mag"] = {
+		before = 0.6906253291,
+		after = 0.7311158573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|3|max cios Wojownik"] = {
+		before = 0.5126885133,
+		after = 0.4843840506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|3|tank HP/min"] = {
+		before = 3.468658223,
+		after = 3.277160842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|3|zwykły cios Mag"] = {
+		before = 0.08868176327,
+		after = 0.09388106784,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|4|max cios Mag"] = {
+		before = 0.6906253291,
+		after = 0.7311158573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|4|max cios Wojownik"] = {
+		before = 0.5126885133,
+		after = 0.4843840506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|4|tank HP/min"] = {
+		before = 3.468658223,
+		after = 3.277160842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|4|zwykły cios Mag"] = {
+		before = 0.08868176327,
+		after = 0.09388106784,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|5|max cios Mag"] = {
+		before = 0.6906253291,
+		after = 0.7311158573,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|5|max cios Wojownik"] = {
+		before = 0.5126885133,
+		after = 0.4843840506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|5|tank HP/min"] = {
+		before = 3.468658223,
+		after = 3.277160842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok (poziom 20)|5|zwykły cios Mag"] = {
+		before = 0.08868176327,
+		after = 0.09388106784,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok bez wsparcia (S91)|3|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
+	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
+		before = 7.078807274,
+		after = 6.772344422,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
+		before = 0.4469362115,
+		after = 0.4283138694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|3|przyjmowane / podtrzymanie (najgorszy)"] = {
+		before = 0.0518564137,
+		after = 0.04968304309,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+	},
+	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
+		before = 5.759342685,
+		after = 5.508314071,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
+		before = 0.4469362115,
+		after = 0.4283138694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|4|przyjmowane / podtrzymanie (najgorszy)"] = {
+		before = 0.04922122212,
+		after = 0.04715759899,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
 		after = 384,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
 	},
+	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
+		before = 4.401317629,
+		after = 4.20993257,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
+		before = 0.4469362115,
+		after = 0.4283138694,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok bez wsparcia (S91)|5|przyjmowane / podtrzymanie (najgorszy)"] = {
+		before = 0.04764179566,
+		after = 0.04564391723,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
-		after = 164.6522683,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 155.5621602,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
 		before = 22.12014929,
@@ -2833,8 +8033,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
 		before = 102.0629113,
-		after = 164.6522683,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 155.5621602,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
 		before = 22.12014929,
@@ -2843,13 +8043,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
-		after = 0.9163637053,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 0.9700890016,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 80.19565061,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 75.76821612,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
 		before = 9.497986837,
@@ -2858,18 +8058,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
 		before = 0.9778271246,
-		after = 1.17339255,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 1.242187136,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|cios do uniknięcia Mag"] = {
 		before = 0.7865455138,
-		after = 0.9438546165,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 0.9991916717,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 80.29798953,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 75.86490513,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
 		before = 9.524335693,
@@ -2878,13 +8078,758 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
 		before = 1.007161938,
-		after = 1.208594326,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage)",
+		after = 1.27945275,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|cios do uniknięcia Mag"] = {
+		before = 0.7636364211,
+		after = 0.8084075013,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|tank obrażenia/s"] = {
+		before = 50.35410154,
+		after = 47.57415669,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|wspólny cios Mag"] = {
+		before = 0.6518847497,
+		after = 0.6901039646,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3|cios do uniknięcia Mag"] = {
+		before = 0.7865455138,
+		after = 0.8326597264,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3|tank obrażenia/s"] = {
+		before = 50.35410154,
+		after = 47.57415669,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3|wspólny cios Mag"] = {
+		before = 0.6714412922,
+		after = 0.7108070835,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|cios do uniknięcia Mag"] = {
+		before = 0.7636364211,
+		after = 0.8084075013,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|tank obrażenia/s"] = {
+		before = 47.4737519,
+		after = 44.85282515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
+		before = 0.4889135623,
+		after = 0.5175779734,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4|cios do uniknięcia Mag"] = {
+		before = 0.7865455138,
+		after = 0.8326597264,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4|tank obrażenia/s"] = {
+		before = 47.4737519,
+		after = 44.85282515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|4|wspólny cios Mag"] = {
+		before = 0.5035809692,
+		after = 0.5331053126,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|cios do uniknięcia Mag"] = {
+		before = 0.7636364211,
+		after = 0.8084075013,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|tank obrażenia/s"] = {
+		before = 45.74554212,
+		after = 43.22002622,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|wspólny cios Mag"] = {
+		before = 0.3911308498,
+		after = 0.4140623787,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5|cios do uniknięcia Mag"] = {
+		before = 0.7865455138,
+		after = 0.8326597264,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5|tank obrażenia/s"] = {
+		before = 45.74554212,
+		after = 43.22002622,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5|wspólny cios Mag"] = {
+		before = 0.4028647753,
+		after = 0.4264842501,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|1"] = {
+		before = 0.1156774216,
+		after = 0.1107386386,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|2"] = {
+		before = 0.2818081021,
+		after = 0.2699408135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|3"] = {
+		before = 0.4655189726,
+		after = 0.4460298695,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|4"] = {
+		before = 0.6575864194,
+		after = 0.6301459438,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 10|średnio"] = {
+		before = 0.3342633632,
+		after = 0.3202331946,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 15|1"] = {
+		before = 0.1132445224,
+		after = 0.1066071683,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 15|2"] = {
+		before = 0.2770582882,
+		after = 0.2610630826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 15|3"] = {
+		before = 0.4586591007,
+		after = 0.4323491457,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 15|4"] = {
+		before = 0.6487466615,
+		after = 0.6116653914,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 15|średnio"] = {
+		before = 0.3290676176,
+		after = 0.3101381704,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 18|1"] = {
+		before = 0.1129793501,
+		after = 0.1058633502,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 18|2"] = {
+		before = 0.2768394877,
+		after = 0.2596720578,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 18|3"] = {
+		before = 0.4586578114,
+		after = 0.4304029024,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 18|4"] = {
+		before = 0.6490562069,
+		after = 0.6092188146,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 18|średnio"] = {
+		before = 0.3289685352,
+		after = 0.3086441702,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 20|1"] = {
+		before = 0.1102713103,
+		after = 0.1029467659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 20|2"] = {
+		before = 0.2701633129,
+		after = 0.2524994211,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 20|3"] = {
+		before = 0.4475481413,
+		after = 0.4184820909,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 20|4"] = {
+		before = 0.6332868073,
+		after = 0.5923110446,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 20|średnio"] = {
+		before = 0.3210104434,
+		after = 0.3001010355,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 2|1"] = {
+		before = 0.09405283318,
+		after = 0.09493022845,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 2|2"] = {
+		before = 0.2235971722,
+		after = 0.2256613105,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 2|3"] = {
+		before = 0.3645324391,
+		after = 0.3678826047,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 2|4"] = {
+		before = 0.5106955573,
+		after = 0.5153773169,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 2|średnio"] = {
+		before = 0.263032445,
+		after = 0.2654547104,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 5|1"] = {
+		before = 0.1151638887,
+		after = 0.1137508665,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 5|2"] = {
+		before = 0.2785143281,
+		after = 0.2751380658,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 5|3"] = {
+		before = 0.4583334814,
+		after = 0.4528059312,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 5|4"] = {
+		before = 0.6459193405,
+		after = 0.6381518184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Cleric 5|średnio"] = {
+		before = 0.3295747365,
+		after = 0.3255909352,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 10|1"] = {
+		before = 0.1655336439,
+		after = 0.1712317175,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 10|2"] = {
+		before = 0.3928452751,
+		after = 0.406283237,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 10|3"] = {
+		before = 0.6402030939,
+		after = 0.6620434877,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 10|4"] = {
+		before = 0.8968065054,
+		after = 0.9273549058,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 10|średnio"] = {
+		before = 0.462085425,
+		after = 0.4778685941,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 15|1"] = {
+		before = 0.1568627864,
+		after = 0.1611258975,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 15|2"] = {
+		before = 0.3706396461,
+		after = 0.380651663,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 15|3"] = {
+		before = 0.6025372597,
+		after = 0.6187712416,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 15|4"] = {
+		before = 0.8427211044,
+		after = 0.865393371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 15|średnio"] = {
+		before = 0.4352932103,
+		after = 0.4470350842,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 18|1"] = {
+		before = 0.1528293132,
+		after = 0.156588826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 18|2"] = {
+		before = 0.3604356752,
+		after = 0.3692491243,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 18|3"] = {
+		before = 0.5853329043,
+		after = 0.5996088859,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 18|4"] = {
+		before = 0.8181055748,
+		after = 0.8380301917,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 18|średnio"] = {
+		before = 0.4230285588,
+		after = 0.4333581353,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 1|1"] = {
+		before = 0.07589579592,
+		after = 0.07840368828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 1|2"] = {
+		before = 0.1753354306,
+		after = 0.181084724,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 1|3"] = {
+		before = 0.2812660639,
+		after = 0.2904589854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 1|4"] = {
+		before = 0.3899544403,
+		after = 0.4026769076,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 1|średnio"] = {
+		before = 0.20417905,
+		after = 0.2108628062,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 20|1"] = {
+		before = 0.1488287634,
+		after = 0.152241761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 20|2"] = {
+		before = 0.3503674377,
+		after = 0.3583545782,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 20|3"] = {
+		before = 0.5684014452,
+		after = 0.5813261039,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 20|4"] = {
+		before = 0.7939183473,
+		after = 0.8119453647,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 20|średnio"] = {
+		before = 0.4109469737,
+		after = 0.4203022324,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 2|1"] = {
+		before = 0.1140278277,
+		after = 0.1194626793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 2|2"] = {
+		before = 0.2683857663,
+		after = 0.281082384,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 2|3"] = {
+		before = 0.4352535315,
+		after = 0.4557785981,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 2|4"] = {
+		before = 0.6077725069,
+		after = 0.6363820167,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 2|średnio"] = {
+		before = 0.3147033371,
+		after = 0.329565471,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|1"] = {
+		before = 0.1643162204,
+		after = 0.1720592748,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|2"] = {
+		before = 0.3915134322,
+		after = 0.4098372374,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|3"] = {
+		before = 0.6394177015,
+		after = 0.6692567263,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|4"] = {
+		before = 0.8969346095,
+		after = 0.9387226536,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Hunter 5|średnio"] = {
+		before = 0.4611435126,
+		after = 0.4826915333,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|1"] = {
+		before = 0.1743053677,
+		after = 0.1852013262,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|2"] = {
+		before = 0.4112009152,
+		after = 0.4367678221,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|3"] = {
+		before = 0.6679412763,
+		after = 0.7093760279,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|4"] = {
+		before = 0.9337388343,
+		after = 0.9915876958,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 10|średnio"] = {
+		before = 0.4826980291,
+		after = 0.5126729058,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|1"] = {
+		before = 0.1747568076,
+		after = 0.1850262269,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|2"] = {
+		before = 0.4115844317,
+		after = 0.4356455927,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|3"] = {
+		before = 0.6679516086,
+		after = 0.7069133189,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|4"] = {
+		before = 0.9332070995,
+		after = 0.9875737429,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 15|średnio"] = {
+		before = 0.4828713389,
+		after = 0.5110659371,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|1"] = {
+		before = 0.174849052,
+		after = 0.1850286062,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|2"] = {
+		before = 0.411652608,
+		after = 0.4354954761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|3"] = {
+		before = 0.6679279423,
+		after = 0.7065290404,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|4"] = {
+		before = 0.9330541619,
+		after = 0.9869111835,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 18|średnio"] = {
+		before = 0.4828906079,
+		after = 0.5108261623,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|1"] = {
+		before = 0.07775308357,
+		after = 0.08191862699,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|2"] = {
+		before = 0.1784620475,
+		after = 0.1879586425,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|3"] = {
+		before = 0.2852236673,
+		after = 0.3003586172,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|4"] = {
+		before = 0.394489999,
+		after = 0.4153904722,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 1|średnio"] = {
+		before = 0.207343956,
+		after = 0.218361406,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|1"] = {
+		before = 0.1712785634,
+		after = 0.1811403915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|2"] = {
+		before = 0.4024689619,
+		after = 0.4255251535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|3"] = {
+		before = 0.6523158388,
+		after = 0.6896041418,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|4"] = {
+		before = 0.9106062456,
+		after = 0.9625963227,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 20|średnio"] = {
+		before = 0.4717941541,
+		after = 0.4987901474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|1"] = {
+		before = 0.1150500337,
+		after = 0.122642054,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|2"] = {
+		before = 0.2690592759,
+		after = 0.2866969917,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|3"] = {
+		before = 0.4347923342,
+		after = 0.4632141186,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|4"] = {
+		before = 0.6057439892,
+		after = 0.6452785128,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 2|średnio"] = {
+		before = 0.3147924748,
+		after = 0.3353970203,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|1"] = {
+		before = 0.1614996389,
+		after = 0.1728449969,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|2"] = {
+		before = 0.3811745759,
+		after = 0.4077973357,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|3"] = {
+		before = 0.6192990424,
+		after = 0.6624461999,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|4"] = {
+		before = 0.865844842,
+		after = 0.9260855915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Mage 5|średnio"] = {
+		before = 0.4475037513,
+		after = 0.4787170885,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|1"] = {
+		before = 0.1466069661,
+		after = 0.1400915722,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|2"] = {
+		before = 0.3510743397,
+		after = 0.3356006535,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|3"] = {
+		before = 0.5748720608,
+		after = 0.5496239444,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|4"] = {
+		before = 0.8076993197,
+		after = 0.772295541,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 10|średnio"] = {
+		before = 0.4141773049,
+		after = 0.395957985,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 15|1"] = {
+		before = 0.1450886021,
+		after = 0.1366279949,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 15|2"] = {
+		before = 0.3475245859,
+		after = 0.3274283883,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 15|3"] = {
+		before = 0.5691297778,
+		after = 0.5363367048,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 15|4"] = {
+		before = 0.7996912829,
+		after = 0.7537054767,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 15|średnio"] = {
+		before = 0.4100200933,
+		after = 0.3863569127,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 18|1"] = {
+		before = 0.1446706054,
+		after = 0.1356210347,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 18|2"] = {
+		before = 0.3466673716,
+		after = 0.325165151,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 18|3"] = {
+		before = 0.5678509213,
+		after = 0.5327570569,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 18|4"] = {
+		before = 0.7980039159,
+		after = 0.7487859505,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 18|średnio"] = {
+		before = 0.4090647108,
+		after = 0.3837430125,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 1|1"] = {
+		before = 0.06573229075,
+		after = 0.06510784217,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 1|2"] = {
+		before = 0.1522957894,
+		after = 0.1508621725,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 1|3"] = {
+		before = 0.2446647208,
+		after = 0.242370456,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 1|4"] = {
+		before = 0.3395151933,
+		after = 0.3363382758,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 1|średnio"] = {
+		before = 0.1775018832,
+		after = 0.1758343598,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 20|1"] = {
+		before = 0.1411948537,
+		after = 0.1319283114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 20|2"] = {
+		before = 0.337912962,
+		after = 0.3159223014,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 20|3"] = {
+		before = 0.5531245897,
+		after = 0.5172581716,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 20|4"] = {
+		before = 0.7769636799,
+		after = 0.7266842501,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 20|średnio"] = {
+		before = 0.3985580441,
+		after = 0.3726723643,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 5|1"] = {
+		before = 0.1398330633,
+		after = 0.137596053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 5|2"] = {
+		before = 0.3340263164,
+		after = 0.3287263812,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 5|3"] = {
+		before = 0.5462055861,
+		after = 0.5375694578,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 5|4"] = {
+		before = 0.766751521,
+		after = 0.7546520817,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grupy na poziomie gracza (strata HP na całe starcie)|Warrior 5|średnio"] = {
+		before = 0.3937219386,
+		after = 0.3874869069,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Kotwica L20 (S91)|Cleric base|DPS 1 cel 60 s"] = {
 		before = 238.7859663,
 		after = 240.1479918,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric base|EHP"] = {
+		before = 50.9456543,
+		after = 54.24118443,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Kotwica L20 (S91)|Cleric base|R1"] = {
 		before = 1.961628315,
@@ -2901,6 +8846,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 262.9735612,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Cleric fortune.plunder|EHP"] = {
+		before = 44.6696398,
+		after = 46.54695136,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Kotwica L20 (S91)|Cleric fortune.plunder|R1"] = {
 		before = 1.978824082,
 		after = 1.990013131,
@@ -2911,10 +8861,25 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2.136398276,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Cleric healer.dungeon|EHP"] = {
+		before = 50.9456543,
+		after = 54.24118443,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Cleric healer.solo|EHP"] = {
+		before = 44.6696398,
+		after = 46.54695136,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|DPS 1 cel 60 s"] = {
 		before = 220.1115566,
 		after = 221.2899041,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|EHP"] = {
+		before = 57.93178606,
+		after = 62.31032778,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Kotwica L20 (S91)|Cleric inquisitor.bulwark|R1"] = {
 		before = 2.090078614,
@@ -2931,6 +8896,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 231.8733343,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Cleric inquisitor.solo|EHP"] = {
+		before = 51.1188327,
+		after = 53.85400697,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Kotwica L20 (S91)|Cleric inquisitor.solo|R1"] = {
 		before = 2.090078614,
 		after = 2.101267662,
@@ -2940,6 +8910,31 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 2.247573312,
 		after = 2.261559623,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Kotwica L20 (S91)|Hunter base|EHP"] = {
+		before = 33.58508333,
+		after = 33.38640068,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.eliteHunter|EHP"] = {
+		before = 33.58508333,
+		after = 33.38640068,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Hunter marksman.kingslayer|EHP"] = {
+		before = 33.58508333,
+		after = 33.38640068,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.partyHunter|EHP"] = {
+		before = 40.50291446,
+		after = 40.87585824,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Hunter scout.tracker|EHP"] = {
+		before = 40.50291446,
+		after = 40.87585824,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Kotwica L20 (S91)|Hunter trapper.poacher|DPS 1 cel 60 s"] = {
 		before = 358.9701842,
@@ -2981,10 +8976,85 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 553.775439,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Mage arcanist.arcanistBoss|EHP"] = {
+		before = 23.25761818,
+		after = 22.03210459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage arcanist.arcanistFire|EHP"] = {
+		before = 23.25761818,
+		after = 22.03210459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage arcanist.arcanistIce|EHP"] = {
+		before = 23.25761818,
+		after = 22.03210459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage arcanist.arcanistLightning|EHP"] = {
+		before = 23.25761818,
+		after = 22.03210459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage arcanist.arcanistOverload|EHP"] = {
+		before = 23.25761818,
+		after = 22.03210459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage base.loadout|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage base|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage destroyer.destroyerBoss|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage destroyer.destroyerExp|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage destroyer.destroyerFire|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage destroyer.destroyerIce|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Mage destroyer.destroyerLightning|EHP"] = {
+		before = 30.15626252,
+		after = 29.07050112,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
-		after = 1.799699667,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+		after = 1.936550881,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior base.loadout|EHP"] = {
+		before = 45.87449591,
+		after = 49.44198965,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior base|EHP"] = {
+		before = 39.56040697,
+		after = 41.74143409,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior berserker.butcher|EHP"] = {
+		before = 38.07910364,
+		after = 40.00837192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Kotwica L20 (S91)|Warrior berserker.butcher|T-SK3"] = {
 		before = 1.209737443,
@@ -2996,6 +9066,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 622.5906933,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Warrior berserker.fury|EHP"] = {
+		before = 38.07910364,
+		after = 40.00837192,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Kotwica L20 (S91)|Warrior berserker.fury|T-SK3"] = {
 		before = 1.209737443,
 		after = 1.217407564,
@@ -3006,10 +9081,1150 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 622.5906933,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Kotwica L20 (S91)|Warrior guardian.defender|EHP"] = {
+		before = 59.74441231,
+		after = 64.8188291,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior guardian.loner|EHP"] = {
+		before = 59.74441231,
+		after = 64.8188291,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior standard.commander|EHP"] = {
+		before = 58.71819304,
+		after = 63.66566829,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|Warrior standard.warden|EHP"] = {
+		before = 58.71819304,
+		after = 63.66566829,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Cleric 20: 1 na 1 s / HP, grupa|T-SK2"] = {
+		before = 0.1102713103,
+		after = 0.1029467659,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Cleric 20: 1 na 1 s / HP, grupa|T-SK3"] = {
+		before = 0.3210104434,
+		after = 0.3001010355,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Hunter 20: 1 na 1 s / HP, grupa|T-SK2"] = {
+		before = 0.1488287634,
+		after = 0.152241761,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Hunter 20: 1 na 1 s / HP, grupa|T-SK3"] = {
+		before = 0.4109469737,
+		after = 0.4203022324,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Mage 20: 1 na 1 s / HP, grupa|T-SK2"] = {
+		before = 0.1712785634,
+		after = 0.1811403915,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Mage 20: 1 na 1 s / HP, grupa|T-SK3"] = {
+		before = 0.4717941541,
+		after = 0.4987901474,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Warrior 20: 1 na 1 s / HP, grupa|T-SK2"] = {
+		before = 0.1411948537,
+		after = 0.1319283114,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Kotwica L20 (S91)|konwencja Warrior 20: 1 na 1 s / HP, grupa|T-SK3"] = {
+		before = 0.3985580441,
+		after = 0.3726723643,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|10|k=0 HP"] = {
+		before = 0.1179608382,
+		after = 0.1103299874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|10|k=4 HP"] = {
+		before = 0.1964045612,
+		after = 0.1920032241,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|10|k=9 HP"] = {
+		before = 0.558899507,
+		after = 0.5808215663,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|10|start HP"] = {
+		before = 0.7415585207,
+		after = 0.7930271895,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|14|k=0 HP"] = {
+		before = 0.1228320918,
+		after = 0.114064008,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|14|k=4 HP"] = {
+		before = 0.1791863754,
+		after = 0.1719230365,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|14|start HP"] = {
+		before = 1.066290048,
+		after = 1.141804301,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|15|k=0 HP"] = {
+		before = 0.1238722795,
+		after = 0.1149485678,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|15|k=4 HP"] = {
+		before = 0.177224968,
+		after = 0.1696194183,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|15|start HP"] = {
+		before = 1.145380495,
+		after = 1.226801938,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|20|k=0 HP"] = {
+		before = 0.1247136513,
+		after = 0.1151924076,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|20|k=4 HP"] = {
+		before = 0.1643847467,
+		after = 0.1555470359,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|20|k=9 HP"] = {
+		before = 0.2496459971,
+		after = 0.2439388868,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|20|start HP"] = {
+		before = 1.524696043,
+		after = 1.634642887,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|5|k=0 HP"] = {
+		before = 0.09871832486,
+		after = 0.09402496481,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|5|k=4 HP"] = {
+		before = 0.2451212867,
+		after = 0.2505620843,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|5|k=9 HP"] = {
+		before = 0.2451212867,
+		after = 0.2505620843,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Luka sprzętowa (Wojownik, przedmioty o k poziomów za nisko)|5|start HP"] = {
+		before = 0.3438363284,
+		after = 0.3665647362,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 10|Heroiczny"] = {
+		before = 0.2136817926,
+		after = 0.2276398085,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 10|Legendarny"] = {
+		before = 0.2522857732,
+		after = 0.2700742568,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 10|Mityczny"] = {
+		before = 0.2936082689,
+		after = 0.3157528045,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 10|Unikatowy"] = {
+		before = 0.1100700853,
+		after = 0.11825392,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 20|Heroiczny"] = {
+		before = 0.21225321,
+		after = 0.2269287872,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 20|Legendarny"] = {
+		before = 0.2630553389,
+		after = 0.2813623951,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 20|Mityczny"] = {
+		before = 0.3211971381,
+		after = 0.3444095926,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 20|Unikatowy"] = {
+		before = 0.1065481835,
+		after = 0.1135202927,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 5|Heroiczny"] = {
+		before = 0.2028518283,
+		after = 0.2157029898,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 5|Legendarny"] = {
+		before = 0.2142206337,
+		after = 0.2282916166,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 5|Mityczny"] = {
+		before = 0.3083319673,
+		after = 0.3281677971,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Cleric 5|Unikatowy"] = {
+		before = 0.1084713108,
+		after = 0.1136823284,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 10|Heroiczny"] = {
+		before = 0.2213017877,
+		after = 0.2333690266,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 10|Legendarny"] = {
+		before = 0.2821263814,
+		after = 0.2974732478,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 10|Mityczny"] = {
+		before = 0.3252656164,
+		after = 0.3449107767,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 10|Unikatowy"] = {
+		before = 0.1133435892,
+		after = 0.1196795856,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 20|Heroiczny"] = {
+		before = 0.2232340895,
+		after = 0.2362162441,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 20|Legendarny"] = {
+		before = 0.287184785,
+		after = 0.3039501257,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 20|Mityczny"] = {
+		before = 0.3574711509,
+		after = 0.3789997397,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 20|Unikatowy"] = {
+		before = 0.123641151,
+		after = 0.1305816313,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 5|Heroiczny"] = {
+		before = 0.2066686266,
+		after = 0.2167497489,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 5|Legendarny"] = {
+		before = 0.2229410874,
+		after = 0.2358275233,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 5|Mityczny"] = {
+		before = 0.3149024288,
+		after = 0.3315962455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Hunter 5|Unikatowy"] = {
+		before = 0.1033506601,
+		after = 0.1062397742,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Heroiczny"] = {
+		before = 0.2266119874,
+		after = 0.2396351362,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Legendarny"] = {
+		before = 0.2673998988,
+		after = 0.2827648316,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Mityczny"] = {
+		before = 0.3081233473,
+		after = 0.3252902591,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 10|Unikatowy"] = {
+		before = 0.1129361472,
+		after = 0.1194511582,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Heroiczny"] = {
+		before = 0.2270346199,
+		after = 0.2396535095,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Legendarny"] = {
+		before = 0.2800693066,
+		after = 0.2960861654,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Mityczny"] = {
+		before = 0.3447379489,
+		after = 0.3653137339,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 20|Unikatowy"] = {
+		before = 0.1156738514,
+		after = 0.1228787864,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Heroiczny"] = {
+		before = 0.2104280718,
+		after = 0.220562543,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Legendarny"] = {
+		before = 0.2268116983,
+		after = 0.2399383726,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Mityczny"] = {
+		before = 0.3191116179,
+		after = 0.3347476514,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Mage 5|Unikatowy"] = {
+		before = 0.1056451469,
+		after = 0.1092200482,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 10|Heroiczny"] = {
+		before = 0.2388757873,
+		after = 0.2536390512,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 10|Legendarny"] = {
+		before = 0.2814320559,
+		after = 0.300124167,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 10|Mityczny"] = {
+		before = 0.3269547137,
+		after = 0.3500566502,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 10|Unikatowy"] = {
+		before = 0.1265842278,
+		after = 0.1352150544,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 20|Heroiczny"] = {
+		before = 0.2373218694,
+		after = 0.2523860093,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 20|Legendarny"] = {
+		before = 0.2936039924,
+		after = 0.3124233348,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 20|Mityczny"] = {
+		before = 0.3512942387,
+		after = 0.3752364478,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 20|Unikatowy"] = {
+		before = 0.1217435692,
+		after = 0.1288772924,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 5|Heroiczny"] = {
+		before = 0.2140841302,
+		after = 0.2270998832,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 5|Legendarny"] = {
+		before = 0.227406493,
+		after = 0.2416609686,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 5|Mityczny"] = {
+		before = 0.3395684628,
+		after = 0.3610159899,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Moc przedmiotów (pełny komplet tej rzadkości vs Zwykły, ten sam ilvl)|Warrior 5|Unikatowy"] = {
+		before = 0.1247364457,
+		after = 0.1302619222,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|EXP/h"] = {
+		before = 2038.686544,
+		after = 2052.005736,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
+		before = 0.005940498411,
+		after = 0.00590193973,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|s/zabicie"] = {
+		before = 25.60085914,
+		after = 25.43468868,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|złoto/h"] = {
+		before = 436.8614024,
+		after = 439.7155148,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|EXP/h"] = {
+		before = 5657.545977,
+		after = 5856.64793,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|godziny"] = {
+		before = 0.06929277402,
+		after = 0.06693710456,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|odpoczynek"] = {
+		before = 0.7728238881,
+		after = 0.7648290423,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|s/zabicie"] = {
+		before = 47.63796902,
+		after = 46.01847391,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|złoto/h"] = {
+		before = 2267.099169,
+		after = 2346.883563,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|EXP/h"] = {
+		before = 6262.045972,
+		after = 6501.719964,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|godziny"] = {
+		before = 0.07480722665,
+		after = 0.07204959533,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|odpoczynek"] = {
+		before = 0.7726177533,
+		after = 0.763914909,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|s/zabicie"] = {
+		before = 47.90459881,
+		after = 46.13868356,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|złoto/h"] = {
+		before = 2479.92892,
+		after = 2574.845896,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|EXP/h"] = {
+		before = 6279.181592,
+		after = 6536.4624,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|godziny"] = {
+		before = 0.08781484679,
+		after = 0.08435837854,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|odpoczynek"] = {
+		before = 0.7725994039,
+		after = 0.763281978,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|s/zabicie"] = {
+		before = 48.19583501,
+		after = 46.2988053,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|złoto/h"] = {
+		before = 2689.029041,
+		after = 2799.208299,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|EXP/h"] = {
+		before = 6723.827698,
+		after = 7009.812113,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|godziny"] = {
+		before = 0.09530035672,
+		after = 0.09141231858,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|odpoczynek"] = {
+		before = 0.771854996,
+		after = 0.7621513095,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|s/zabicie"] = {
+		before = 47.58005437,
+		after = 45.6388962,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|złoto/h"] = {
+		before = 2839.454264,
+		after = 2960.22471,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|EXP/h"] = {
+		before = 7153.507713,
+		after = 7478.697577,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|godziny"] = {
+		before = 0.1029506977,
+		after = 0.09847417983,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|odpoczynek"] = {
+		before = 0.7871258671,
+		after = 0.7774488648,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|s/zabicie"] = {
+		before = 51.86832822,
+		after = 49.6129817,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|złoto/h"] = {
+		before = 2985.366892,
+		after = 3121.078082,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|EXP/h"] = {
+		before = 7979.071857,
+		after = 8356.760135,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|godziny"] = {
+		before = 0.1051092028,
+		after = 0.1003587357,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|odpoczynek"] = {
+		before = 0.7857867665,
+		after = 0.7756470123,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|s/zabicie"] = {
+		before = 50.60480212,
+		after = 48.31769081,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|złoto/h"] = {
+		before = 3278.471819,
+		after = 3433.657835,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|EXP/h"] = {
+		before = 8933.932811,
+		after = 9372.281294,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|godziny"] = {
+		before = 0.1060076999,
+		after = 0.1010496419,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|odpoczynek"] = {
+		before = 0.7852415756,
+		after = 0.7747043317,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|s/zabicie"] = {
+		before = 50.59393521,
+		after = 48.22761968,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|złoto/h"] = {
+		before = 3497.787724,
+		after = 3669.408663,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|EXP/h"] = {
+		before = 9315.696446,
+		after = 9786.185195,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|godziny"] = {
+		before = 0.1139878476,
+		after = 0.1085076734,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|odpoczynek"] = {
+		before = 0.7949593863,
+		after = 0.7846038211,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|s/zabicie"] = {
+		before = 49.25647178,
+		after = 46.88837682,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|złoto/h"] = {
+		before = 3604.844787,
+		after = 3786.90728,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/h"] = {
+		before = 2022.549388,
+		after = 2007.03406,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
+		before = 0.02293363939,
+		after = 0.02311092732,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|s/zabicie"] = {
+		before = 51.61023742,
+		after = 52.00920909,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|złoto/h"] = {
+		before = 650.1051603,
+		after = 645.1180908,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|EXP/h"] = {
+		before = 2284.534234,
+		after = 2313.681673,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|godziny"] = {
+		before = 0.04829409666,
+		after = 0.04768569437,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|s/zabicie"] = {
+		before = 56.73103517,
+		after = 56.0163455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|złoto/h"] = {
+		before = 996.2500659,
+		after = 1008.960814,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|EXP/h"] = {
+		before = 3385.882899,
+		after = 3445.506454,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|godziny"] = {
+		before = 0.04521145467,
+		after = 0.0444290827,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|odpoczynek"] = {
+		before = 0.7543135369,
+		after = 0.7499871319,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|s/zabicie"] = {
+		before = 46.55790506,
+		after = 45.75223313,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|złoto/h"] = {
+		before = 1456.084962,
+		after = 1481.725826,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|EXP/h"] = {
+		before = 3514.544987,
+		after = 3598.232594,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|godziny"] = {
+		before = 0.05765011458,
+		after = 0.05630928959,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|odpoczynek"] = {
+		before = 0.7742575723,
+		after = 0.768882241,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|s/zabicie"] = {
+		before = 50.14533775,
+		after = 48.97905868,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|złoto/h"] = {
+		before = 1563.807202,
+		after = 1601.044251,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/h"] = {
+		before = 4030.721649,
+		after = 4141.813703,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|godziny"] = {
+		before = 0.06426896666,
+		after = 0.06254513935,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|odpoczynek"] = {
+		before = 0.7755129679,
+		after = 0.7693258064,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|s/zabicie"] = {
+		before = 51.12029641,
+		after = 49.74914377,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|złoto/h"] = {
+		before = 1753.122863,
+		after = 1801.441263,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/h"] = {
+		before = 4207.829017,
+		after = 4340.741465,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|godziny"] = {
+		before = 0.0765878946,
+		after = 0.07424279189,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|odpoczynek"] = {
+		before = 0.8050685177,
+		after = 0.7989112284,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|s/zabicie"] = {
+		before = 46.56054589,
+		after = 45.1348733,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|złoto/h"] = {
+		before = 1796.51144,
+		after = 1853.257741,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|10|h"] = {
+		before = 0.1495426638,
+		after = 0.144458828,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|10|m (średnia h z 5 poziomów)"] = {
+		before = 0.1285062259,
+		after = 0.1250383014,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|11|h"] = {
+		before = 0.1613851468,
+		after = 0.1554359791,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|11|m (średnia h z 5 poziomów)"] = {
+		before = 0.1401307107,
+		after = 0.1358366267,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|12|h"] = {
+		before = 0.1716426666,
+		after = 0.164886663,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|12|m (średnia h z 5 poziomów)"] = {
+		before = 0.1510600866,
+		after = 0.1459577267,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|13|h"] = {
+		before = 0.1823654441,
+		after = 0.1749192728,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|13|m (średnia h z 5 poziomów)"] = {
+		before = 0.1615292393,
+		after = 0.1556334157,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|14|h"] = {
+		before = 0.192549714,
+		after = 0.184308874,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|14|m (średnia h z 5 poziomów)"] = {
+		before = 0.1714971271,
+		after = 0.1648019234,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|15|h"] = {
+		before = 0.1965525686,
+		after = 0.1878095255,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|15|m (średnia h z 5 poziomów)"] = {
+		before = 0.180899108,
+		after = 0.1734720629,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|16|h"] = {
+		before = 0.2066082346,
+		after = 0.1970980066,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|16|m (średnia h z 5 poziomów)"] = {
+		before = 0.1899437256,
+		after = 0.1818044684,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|17|h"] = {
+		before = 0.2151526808,
+		after = 0.2050696228,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|17|m (średnia h z 5 poziomów)"] = {
+		before = 0.1986457284,
+		after = 0.1898410604,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|18|h"] = {
+		before = 0.2241978376,
+		after = 0.2135168009,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|18|m (średnia h z 5 poziomów)"] = {
+		before = 0.2070122071,
+		after = 0.197560566,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|19|h"] = {
+		before = 0.2313562011,
+		after = 0.220062398,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|19|m (średnia h z 5 poziomów)"] = {
+		before = 0.2147735045,
+		after = 0.2047112708,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|3|h"] = {
+		before = 0.04504205797,
+		after = 0.04538210088,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|3|m (średnia h z 5 poziomów)"] = {
+		before = 0.01501401932,
+		after = 0.01512736696,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|4|h / h − 1"] = {
+		before = 1.726292827,
+		after = 1.710104011,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|4|m / m − 1"] = {
+		before = 2.04471962,
+		after = 2.032578008,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|5|h"] = {
+		before = 0.08659581014,
+		after = 0.08554127325,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|5|h / h − 1"] = {
+		before = 1.113689663,
+		after = 1.102220763,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|5|m / m − 1"] = {
+		before = 1.364152011,
+		after = 1.356410275,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|6|h"] = {
+		before = 0.1032627227,
+		after = 0.1014443526,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|6|h / h − 1"] = {
+		before = 1.192467886,
+		after = 1.185911184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
+		before = 0.06253127446,
+		after = 0.0619951679,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|7|h"] = {
+		before = 0.1169957872,
+		after = 0.1142811626,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|7|h / h − 1"] = {
+		before = 1.132991501,
+		after = 1.12654041,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|7|m (średnia h z 5 poziomów)"] = {
+		before = 0.0859304319,
+		after = 0.08485140042,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|h"] = {
+		before = 0.1300196807,
+		after = 0.1265408281,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|m (średnia h z 5 poziomów)"] = {
+		before = 0.1029259564,
+		after = 0.1010831459,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|m / m − 1"] = {
+		before = 1.197782371,
+		after = 1.191296141,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|9|h"] = {
+		before = 0.1427102751,
+		after = 0.1384663356,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|9|m (średnia h z 5 poziomów)"] = {
+		before = 0.1159168551,
+		after = 0.1132547904,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|9|m / m − 1"] = {
+		before = 1.126215963,
+		after = 1.120412206,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z rodzajami Łąk (`kindAt`)|h"] = {
+		before = 2.78995164,
+		after = 2.71135979,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z zadaniem Grimroka|h"] = {
+		before = 1.756420319,
+		after = 1.701083308,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|suma 1–19|h"] = {
+		before = 2.633735273,
+		after = 2.536830136,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 3|HP"] = {
+		before = 0.6652563849,
+		after = 0.6755049414,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 5|HP"] = {
+		before = 0.6179435397,
+		after = 0.6105346687,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 6|HP"] = {
+		before = 0.6322314852,
+		after = 0.6204546044,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Hunter 3|HP"] = {
+		before = 0.8335844038,
+		after = 0.8821662738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Hunter 5|HP"] = {
+		before = 0.8559125632,
+		after = 0.8957182487,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Hunter 6|HP"] = {
+		before = 0.8432881949,
+		after = 0.8799434035,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 3|HP"] = {
+		before = 0.829044861,
+		after = 0.8909965042,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 5|HP"] = {
+		before = 0.8324758356,
+		after = 0.8903047898,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Mage 6|HP"] = {
+		before = 0.8640454354,
+		after = 0.9214161631,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Warrior 3|HP"] = {
+		before = 0.7492406651,
+		after = 0.7565946579,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Warrior 5|HP"] = {
+		before = 0.7320561459,
+		after = 0.7205288363,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Trzy wilki na poziomie gracza (bez umiejętności)|Warrior 6|HP"] = {
+		before = 0.7559144055,
+		after = 0.7387608016,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric base 10|EHP"] = {
+		before = 46.13408977,
+		after = 48.02817435,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric base 15|EHP"] = {
+		before = 49.16721752,
+		after = 51.96267804,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric base 5|EHP"] = {
+		before = 42.76693009,
+		after = 43.2609044,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 10|EHP"] = {
+		before = 40.75787348,
+		after = 41.62119522,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric fortune.plunder 15|EHP"] = {
+		before = 43.24106717,
+		after = 44.76526882,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric healer.dungeon 10|EHP"] = {
+		before = 46.13408977,
+		after = 48.02817435,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric healer.dungeon 15|EHP"] = {
+		before = 49.16721752,
+		after = 51.96267804,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric healer.solo 10|EHP"] = {
+		before = 40.75787348,
+		after = 41.62119522,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric healer.solo 15|EHP"] = {
+		before = 43.24106717,
+		after = 44.76526882,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 10|EHP"] = {
+		before = 51.84930258,
+		after = 54.47623455,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.bulwark 15|EHP"] = {
+		before = 55.64712198,
+		after = 59.39026788,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 10|EHP"] = {
+		before = 46.05427456,
+		after = 47.49258932,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Cleric inquisitor.solo 15|EHP"] = {
+		before = 49.23167349,
+		after = 51.50554599,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 10|EHP"] = {
+		before = 31.59275616,
+		after = 30.98215448,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 15|EHP"] = {
+		before = 32.62154915,
+		after = 32.26598596,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter base 5|EHP"] = {
+		before = 30.89777101,
+		after = 29.83190999,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 10|EHP"] = {
+		before = 31.29841371,
+		after = 30.69350086,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.eliteHunter 15|EHP"] = {
+		before = 32.62154915,
+		after = 32.26598596,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 10|EHP"] = {
+		before = 31.29841371,
+		after = 30.69350086,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter marksman.kingslayer 15|EHP"] = {
+		before = 32.62154915,
+		after = 32.26598596,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.partyHunter 10|EHP"] = {
+		before = 36.98404523,
+		after = 36.72529987,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter scout.tracker 10|EHP"] = {
+		before = 36.98404523,
+		after = 36.72529987,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 10|EHP"] = {
+		before = 32.84739397,
+		after = 32.30348922,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|DPS 1 cel 60 s"] = {
 		before = 203.3085803,
 		after = 204.3829096,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|EHP"] = {
+		before = 34.06784968,
+		after = 33.80069251,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poacher 15|R1"] = {
 		before = 1.949140303,
@@ -3021,10 +10236,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2.425054047,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 10|EHP"] = {
+		before = 32.84739397,
+		after = 32.30348922,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|DPS 1 cel 60 s"] = {
 		before = 204.4441094,
 		after = 205.5184386,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|EHP"] = {
+		before = 34.06784968,
+		after = 33.80069251,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Hunter trapper.poisoner 15|R1"] = {
 		before = 1.960026737,
@@ -3036,6 +10261,141 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2.456746709,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistBoss 10|EHP"] = {
+		before = 23.8023895,
+		after = 22.44845976,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistBoss 15|EHP"] = {
+		before = 23.36788225,
+		after = 22.11303738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistFire 10|EHP"] = {
+		before = 23.8023895,
+		after = 22.44845976,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistFire 15|EHP"] = {
+		before = 23.36788225,
+		after = 22.11303738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistIce 10|EHP"] = {
+		before = 23.8023895,
+		after = 22.44845976,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistIce 15|EHP"] = {
+		before = 23.36788225,
+		after = 22.11303738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistLightning 10|EHP"] = {
+		before = 23.8023895,
+		after = 22.44845976,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistLightning 15|EHP"] = {
+		before = 23.36788225,
+		after = 22.11303738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistOverload 10|EHP"] = {
+		before = 23.8023895,
+		after = 22.44845976,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage arcanist.arcanistOverload 15|EHP"] = {
+		before = 23.36788225,
+		after = 22.11303738,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 10|EHP"] = {
+		before = 28.45057793,
+		after = 27.21170632,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base 5|EHP"] = {
+		before = 28.66295586,
+		after = 27.10771361,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 10|EHP"] = {
+		before = 28.45057793,
+		after = 27.21170632,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage base.loadout 5|EHP"] = {
+		before = 28.66295586,
+		after = 27.10771361,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerBoss 10|EHP"] = {
+		before = 29.28599457,
+		after = 28.010745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerBoss 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerExp 10|EHP"] = {
+		before = 29.28599457,
+		after = 28.010745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerExp 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerFire 10|EHP"] = {
+		before = 29.28599457,
+		after = 28.010745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerFire 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerIce 10|EHP"] = {
+		before = 29.28599457,
+		after = 28.010745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerIce 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerLightning 10|EHP"] = {
+		before = 29.28599457,
+		after = 28.010745,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Mage destroyer.destroyerLightning 15|EHP"] = {
+		before = 29.70928382,
+		after = 28.57213918,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|EHP"] = {
+		before = 37.30029329,
+		after = 38.41882174,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 10|T-SK3"] = {
 		before = 1.22021188,
 		after = 1.228417592,
@@ -3045,6 +10405,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 162.9697976,
 		after = 164.8256696,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 15|EHP"] = {
+		before = 38.37994662,
+		after = 40.04863996,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base 5|DPS 1 cel 60 s"] = {
 		before = 47.50985116,
@@ -3066,6 +10431,26 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 73.45429499,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 10|EHP"] = {
+		before = 42.69247903,
+		after = 44.80470063,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 15|EHP"] = {
+		before = 44.32259755,
+		after = 47.18970089,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior base.loadout 5|EHP"] = {
+		before = 36.09829117,
+		after = 36.79397558,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 10|EHP"] = {
+		before = 33.3837625,
+		after = 34.38484546,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 10|T-SK2"] = {
 		before = 2.182126966,
 		after = 2.194976541,
@@ -3080,6 +10465,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 167.8758629,
 		after = 170.2884965,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 15|EHP"] = {
+		before = 37.1351916,
+		after = 38.74976515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.butcher 15|T-SK2"] = {
 		before = 2.632537196,
@@ -3096,6 +10486,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 349.9689615,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 10|EHP"] = {
+		before = 33.3837625,
+		after = 34.38484546,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 10|T-SK2"] = {
 		before = 2.182126966,
 		after = 2.194976541,
@@ -3111,6 +10506,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 170.2884965,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
 	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 15|EHP"] = {
+		before = 37.1351916,
+		after = 38.74976515,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior berserker.fury 15|T-SK2"] = {
 		before = 2.632537196,
 		after = 2.649249292,
@@ -3125,6 +10525,46 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 345.3332237,
 		after = 349.9689615,
 		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior guardian.defender 10|EHP"] = {
+		before = 50.47613076,
+		after = 53.27200936,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior guardian.defender 15|EHP"] = {
+		before = 53.35018347,
+		after = 57.40238011,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior guardian.loner 10|EHP"] = {
+		before = 50.47613076,
+		after = 53.27200936,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior guardian.loner 15|EHP"] = {
+		before = 53.04283993,
+		after = 56.81441857,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior standard.commander 10|EHP"] = {
+		before = 44.29066959,
+		after = 46.91926256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior standard.commander 15|EHP"] = {
+		before = 50.56851317,
+		after = 54.38755726,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior standard.warden 10|EHP"] = {
+		before = 44.29066959,
+		after = 46.91926256,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Warstwa umiejętności na 5 / 10 / 15 / 20 (S91)|Warrior standard.warden 15|EHP"] = {
+		before = 50.56851317,
+		after = 54.38755726,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 82.56756972,
@@ -3151,15 +10591,30 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 222.5737416,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
+		before = 18.27812669,
+		after = 9.969887287,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 157.9288793,
 		after = 247.4379409,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
+		before = 18.4383317,
+		after = 10.05727184,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 167.4624501,
 		after = 264.0300079,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
+		before = 20.3646957,
+		after = 11.10801584,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 201.3197188,
@@ -3196,6 +10651,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 24.37207337,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
+		before = 7.491279674,
+		after = 5.448203399,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 26.39774728,
 		after = 36.92559914,
@@ -3206,10 +10666,20 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 48.80671385,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
+	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
+		before = 7.357827265,
+		after = 2.759185224,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 46.45088325,
 		after = 67.55865022,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
+		before = 8.046146355,
+		after = 3.017304883,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 55.6861365,
@@ -3220,6 +10690,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 78.98005002,
 		after = 119.4866292,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
+	},
+	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
+		before = 177.8305576,
+		after = 140.2140187,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 1804.476776,

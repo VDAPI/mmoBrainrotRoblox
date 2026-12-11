@@ -889,6 +889,11 @@ T.describe("Balance: party EXP pool (S134b)", function()
 			local pace = B.pace("Warrior", L)
 			local key = `Tempo (Wojownik): zabicia i czas na poziom|{L} {pace.kind}|godziny`
 			local before = values[key]
+			-- a later allowed 1-20 change (ALLOWED_1_20_DIFFS, e.g. owner 2026-12-11 armour) moves the reference
+			local allowed = BalanceTables.ALLOWED_1_20_DIFFS[key]
+			if allowed then
+				before = allowed.after
+			end
 			if before then
 				checked += 1
 				T.expect({ key, close(pace.hours, before) }).toEqual({ key, true })

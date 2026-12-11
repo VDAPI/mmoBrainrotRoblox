@@ -77,6 +77,7 @@ function FightSim.hit(m: any, p: Player, mul: number?, kind: string?, canDodge: 
 	return m.attack
 		* (mul or 1)
 		* (1 - Damage.reduction(defense, m.level))
+		* (if magic then 1 else Combat.monsterAtkArmourComp)
 		* crit
 		* gapMul
 		* (1 - avoid)

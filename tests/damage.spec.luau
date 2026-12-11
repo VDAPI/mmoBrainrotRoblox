@@ -281,6 +281,22 @@ T.describe("Damage", function()
 		T.expect(Combat.playerArmorMul >= 1).toBe(true)
 	end)
 
+	T.it(
+		"monster hits on a player x physTaken; PvP uses Combat.pvp.armor and no physTaken (owner 2026-12-11)",
+		function()
+			local _, d = Damage.fromStats(50, { armor = 600 })
+			T.expect(d.physTaken).toBe(Combat.monsterAtkArmourComp)
+			local a = { level = 50, physAtk = 500, magAtk = 0, critChance = 0, critDmg = 150, accuracy = 0 } :: any
+			local pve = Damage.computeDamage(a, d, { kind = "phys", canDodge = false, canCrit = false }, Rng.new(3))
+			local raw = 500 * (1 - Damage.reduction(600 * Combat.playerArmorMul, 50)) * Combat.monsterAtkArmourComp
+			T.expect(pve.amount / raw > 0.9 and pve.amount / raw < 1.1).toBe(true)
+			local pvp =
+				Damage.computeDamage(a, d, { kind = "phys", canDodge = false, canCrit = false, pvp = true }, Rng.new(3))
+			local rawPvp = 500 * (1 - Damage.reduction(600 * Combat.pvp.armor, 50)) * Combat.pvpModifier
+			T.expect(pvp.amount / rawPvp > 0.9 and pvp.amount / rawPvp < 1.1).toBe(true)
+		end
+	)
+
 	T.it("fromStats maps StatCalc values", function()
 		local a, d = Damage.fromStats(7, { physAtk = 12, armor = 30, resIce = 10 })
 		T.expect(a.level).toBe(7)

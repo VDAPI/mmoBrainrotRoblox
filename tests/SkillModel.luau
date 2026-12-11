@@ -8990,7 +8990,12 @@ function SkillModel.pvpTickRatio(L: number): number
 	local attacker = Damage.fromStats(L, a.values)
 	local _, defender = Damage.fromStats(L, b.values)
 	local Rng = require("../src/shared/Logic/Rng") :: any
-	local pve = Damage.computeDamage(attacker, defender, { kind = "phys", canDodge = false }, Rng.new(7))
+	-- owner 2026-12-11: the same armour on both passes (PvP keeps Combat.pvp.armor, monster hits playerArmorMul and
+	-- physTaken), so the ratio is the tick rule alone
+	local reference: any = table.clone(defender)
+	reference.armor = (b.values.armor or 0) * Combat.pvp.armor
+	reference.physTaken = nil
+	local pve = Damage.computeDamage(attacker, reference, { kind = "phys", canDodge = false }, Rng.new(7))
 	local pvp = Damage.computeDamage(attacker, defender, { kind = "phys", canDodge = false, pvp = true }, Rng.new(7))
 	local tick = Traits.dotTick(pve.dotBase or 0, 30, 4, 0)
 	local pvpTick = Traits.pvpTick(Traits.dotTick(pvp.dotBase or 0, 30, 4, 0))

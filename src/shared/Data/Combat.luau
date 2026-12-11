@@ -8,7 +8,7 @@ return table.freeze({
 	-- owner 2026-12-11 ("Wzmocnij pancerz"): a player's armour counts x this against hits (Damage.playerArmor); the shown
 	-- stat stays, monsters' armour is unchanged. 2.2 gives the owner's target (L100 Warrior ~37 %, Hunter ~22 %) but
 	-- breaks 128 asserted survival rows of tests/balance (S32 group HP, Elite II trio, pace): a balance session sets it.
-	playerArmorMul = 1,
+	playerArmorMul = 2.2,
 	randomMin = 0.92,
 	randomMax = 1.08,
 	pvpModifier = 0.6,
@@ -40,6 +40,9 @@ return table.freeze({
 		finisher = 1.5, -- S76 (ROZWOJ 11.3): a skill's finisher multiplier on players, at most this
 		-- S140: Phoenix Heart saves from a player's lethal blow too; its invulnerability lasts x this then
 		phoenix = 0.5,
+		-- owner 2026-12-11: a player's armour against players counts x this instead of playerArmorMul (PvP keeps the
+		-- old armour weight; Damage.computeDamage)
+		armor = 1,
 	}),
 	-- S64 (STATY 3, 5, 6, 8): defensive and conditional item traits.
 	blockCap = 25, -- % block chance from every source (Parry trait, blockChance lines, Block / Shield Master nodes)
@@ -103,6 +106,9 @@ return table.freeze({
 	monsterAtkBase = 4,
 	monsterAtkFactor = 2.5,
 	monsterAtkExponent = 0.88,
+	-- owner 2026-12-11 (armour x playerArmorMul): every monster hits x this, so the Hunter / Mage / Cleric mix loses
+	-- about the HP it lost before while the heavily armoured (Warrior) loses clearly less
+	monsterAtkArmourComp = 1.15,
 	monsterArmorPerLevel = 10,
 	monsterMresPerLevel = 8,
 	monsterAttackInterval = 2.0, -- seconds between attacks before the kind's speed multiplier

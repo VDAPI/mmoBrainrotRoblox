@@ -8966,6 +8966,22 @@ return {
 				session = "2026-12-11",
 				why = "new lever (owner: stronger armour), 1 = no change yet; 2.2 hits the target but breaks the survival bands",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
+			},
+		},
+		["Combat:monsterAtkArmourComp"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
+			},
+		},
+		["Combat:pvp.armor"] = {
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
+			},
 		},
 	} :: { [string]: { Reason } },
 }

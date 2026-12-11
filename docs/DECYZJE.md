@@ -6695,3 +6695,9 @@
 - 2026-12-11 właściciel (audyt): przedmiot wykuty u kowala (`cr`) przy rozbiorze nie oddaje Rdzenia Legendy (rzemiosło + rozbiór nie tworzy rdzeni ani darmowych kryształów).
 - 2026-12-11 właściciel (audyt): Zwój Rozwiązania nie działa na przedmioty z nagród, sklepów za waluty i premium (`bl`, a w starych zapisach `ns`); `Binding.canUnbind`.
 - 2026-12-11 właściciel: paczki złota zostają (4 500 × poziom / tydz.); test paywall opisuje prawdziwą skalę.
+- 2026-12-11 właściciel („Pełna sesja balansu”): pancerz gracza liczy się ×2,2 przeciw potworom (`Combat.playerArmorMul`;
+  Wojownik/Kapłan ~37%, Łowca ~22%, Mag ~16% na 100), fizyczne ciosy potworów w gracza ×1,15 (`Combat.monsterAtkArmourComp`,
+  `Defender.physTaken`); PvP bez zmian (`Combat.pvp.armor` = 1). Opancerzeni tracą ~8% mniej HP, Łowca +1%, Mag +5%.
+- 2026-12-11 (pancerz): przesunięte progi z założenia: S32 grupa HP dolny Wojownik 0,32 / Kapłan 0,27, Elita HP Wojownik 0,5,
+  moc² 2H/1H 0,91, G7 Unikat ≤0,155 / Heroik ≤0,27, G8 dwuręczne Wojownika ≥0,94; tylko raport: wiersze Maga z małym
+  pancerzem (S149 split10, Inwazja, Druzgocący Cios), Elity II trio, EHP Strażnika, R6 Chorążego; 1–20: ALLOWED_1_20_DIFFS.

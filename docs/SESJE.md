@@ -16725,3 +16725,10 @@ Zgłoszenia właściciela z gry na żywo.
   (`LOCKED_SOURCES`, `bl`, `canUnbind`), `ScrollService` + `UnbindPicker` (błąd `scroll.unbind.locked`), `Types` (`bl`, `cr`),
   `Transmog.KEEP`. Testy: smith, binding, paywall (opis paczek złota).
 
+
+## 2026-12-11 Sesja balansu pancerza (decyzja właściciela)
+- `Data/Combat`: `playerArmorMul` 2,2, `monsterAtkArmourComp` 1,15, `pvp.armor` 1. `Logic/Damage`: `Defender.physTaken`
+  (z `fromStats`), mnożnik fizycznych ciosów potworów w gracza, PvP przelicza pancerz na `pvp.armor`; `FightSim.hit`,
+  `Admin/Monsters` tak samo. Model: `Balance` (pasma S32/G7/G8, raporty S134c/S134e/S146/S149, GLOBAL_REPORT_ONLY
+  „2026-12-11”), `SkillModel.pvpTickRatio` (ten sam pancerz w obu przebiegach), `BalanceTables.ALLOWED_1_20_DIFFS`
+  (`quest_budget allowed`), balance.spec S134b czyta dozwolone wartości. Tempo i czasy bossów bez zmian (boss_solo_diag).

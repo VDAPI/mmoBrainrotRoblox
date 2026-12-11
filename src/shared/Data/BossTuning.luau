@@ -198,7 +198,8 @@ return table.freeze({
 					every = 26,
 					count = 1,
 					centre = false,
-					damage = 4.2,
+					-- 2026-12-11: 4.2 -> 4 (armour session: physical monster hits x1.15 keep one breath <= 45 % of a Mage)
+					damage = 4,
 				}),
 				table.freeze({
 					pattern = "hv_iceVolley",

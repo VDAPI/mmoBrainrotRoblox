@@ -39,6 +39,9 @@ export type Defender = {
 	res: { [string]: number }?, -- element -> %
 	level: number?, -- for the level advantage (Damage.levelGap); nil = none
 	critResist: number?, -- % of the crit bonus removed
+	-- owner 2026-12-11: physical hits from monsters on a player x this (Combat.monsterAtkArmourComp, set by
+	-- Damage.fromStats), the counterweight of Combat.playerArmorMul; not in PvP, not on magic hits
+	physTaken: number?,
 }
 
 export type Params = {
@@ -252,6 +255,11 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 	local raw = math.max(0, attack * (params.multiplier or 1) + (params.flat or 0)) * Damage.bonusMul(attacker, params)
 
 	local defense = Damage.defenseOf(params.kind, attacker, defender, params.armorBreak)
+	if params.pvp and params.kind ~= "magic" and defender.physTaken then
+		-- owner 2026-12-11: Combat.playerArmorMul is for monster hits; against players armour keeps Combat.pvp.armor
+		-- (a player defender from Damage.fromStats carries physTaken and the playerArmorMul armour)
+		defense *= Combat.pvp.armor / Combat.playerArmorMul
+	end
 	local gapMul, gapCrit = Damage.levelGap(attacker.level, defender.level)
 	local amount = raw * (1 - Damage.reduction(defense, attacker.level)) * gapMul
 	amount *= rng:float(Combat.randomMin, Combat.randomMax)
@@ -266,6 +274,9 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 	if element and defender.res then
 		local res = defender.res[RES_KEYS[element] or element] or 0
 		amount *= Damage.resMul(res)
+	end
+	if params.kind ~= "magic" and not params.pvp and defender.physTaken then
+		amount *= defender.physTaken
 	end
 	local dotBase = math.max(Combat.minDamage, math.floor(amount + 0.5))
 	if params.pvp then
@@ -316,6 +327,7 @@ function Damage.fromStats(level: number, values: { [string]: number }): (Attacke
 			resPoison = values.resPoison or 0,
 		},
 		critResist = values.critResist or 0,
+		physTaken = Combat.monsterAtkArmourComp,
 	}
 end
 
