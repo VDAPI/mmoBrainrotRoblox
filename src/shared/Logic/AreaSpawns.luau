@@ -174,6 +174,10 @@ local function levelRange(range: { number }, kinds: { string }): { min: number, 
 	return { min = min, max = max }
 end
 
+-- The level range of a group of `kinds` in an area (or cave) of level range `range`: MonsterService asks it again for
+-- the members it rolls on every spawn, so a group's levels follow the kinds it holds now, not its first roll.
+AreaSpawns.levelRange = levelRange
+
 -- Whether a map-relative point is a place for an area group: off roads, water, streams, the `avoid` circles, cave
 -- entrances (`caves`) and reserved places (`lairs`), on gentle dry ground.
 local function groundOk(

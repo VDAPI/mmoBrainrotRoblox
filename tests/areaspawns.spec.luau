@@ -77,3 +77,18 @@ describe("Cave spawners: two Elite IIs (S134h)", function()
 		expect(math.abs((mid.min + mid.max) / 2 - (300 + 3 * 66)) <= 1).toBe(true)
 	end)
 end)
+
+-- A group rolls fresh members on every spawn (MonsterService.spawnGroup); its levels follow those members. The Wyrm
+-- Spire's generated groups are all dragonspawn (94-95): a group rolled as frost wyrms must still reach 100.
+describe("Area groups: levels of rolled members", function()
+	it("levelRange narrows the area range to the members, or keeps it when they miss it", function()
+		local area = Areas.areaById("frostpeak_wyrmspire")
+		assert(area, "frostpeak_wyrmspire")
+		expect(AreaSpawns.levelRange(area.lv, { "dragonspawn" })).toEqual({ min = 94, max = 95 })
+		expect(AreaSpawns.levelRange(area.lv, { "frostWyrm" })).toEqual({ min = 95, max = 100 })
+		expect(AreaSpawns.levelRange(area.lv, { "frostWyrm", "dragonspawn" })).toEqual({ min = 94, max = 100 })
+		expect(AreaSpawns.levelRange({ 1, 3 }, { "frostWyrm" })).toEqual({ min = 1, max = 3 })
+	end)
+end)
+
+return nil

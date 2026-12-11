@@ -86,6 +86,8 @@ type SpawnerRuntime = {
 	areas: any?, -- the map's Data/Areas entry
 	cave: any?, -- 2026-12-09: a cave's normal group rolls a fresh room and place, size and members each spawn
 	size: { x: number, z: number }?,
+	-- the level range of the members it rolled (AreaSpawns.levelRange); nil = the generated data.level
+	level: { min: number, max: number }?,
 }
 
 local SLEEP_DESPAWN = 90
@@ -382,7 +384,7 @@ function MonsterService.SpawnAt(
 	monster.spawnerId = if spawner then spawner.data.id else nil
 	if spawner then
 		monster.home = spawner.origin
-		monster.levelCap = spawner.data.level.max
+		monster.levelCap = (spawner.level or spawner.data.level).max
 	end
 	-- S157 (Logic/LevelLock): Elites and Elites II are capped, a world event's are not (dungeon bosses: DungeonService)
 	monster:SetCap(LevelLock.capOf({
@@ -653,7 +655,8 @@ local function spawnMember(
 		at = standAt(spawner, spawner.origin, false) or spawner.origin
 		grounded = true
 	end
-	local level = random:NextInteger(data.level.min, data.level.max)
+	local range = spawner.level or data.level
+	local level = random:NextInteger(range.min, range.max)
 	local facing = CFrame.Angles(0, random:NextNumber() * math.pi * 2, 0)
 	return MonsterService.SpawnAt(kind, variant, level, CFrame.new(at) * facing, spawner, attributes, nil, {
 		grounded = grounded,
@@ -715,9 +718,11 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 		if spawner.area then
 			kinds = AreaSpawns.rollGroup(spawner.area, rng)
 			spawner.origin = pickSpot(spawner)
+			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
 		elseif spawner.cave then
 			kinds = AreaSpawns.rollCaveGroup(spawner.cave.normal, rng)
 			spawner.origin = pickSpot(spawner)
+			spawner.level = AreaSpawns.levelRange(spawner.cave.levels, kinds)
 		end
 	end
 	-- S129: the Blood Moon may bring the group back as one Elite of its first kind that has Elites (the same spawner:
