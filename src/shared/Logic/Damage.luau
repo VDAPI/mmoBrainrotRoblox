@@ -87,6 +87,7 @@ local function capOf(id: string): number
 end
 local PIERCE_CAP, MAGIC_PIERCE_CAP, CRIT_RESIST_CAP = capOf("pierce"), capOf("magicPierce"), capOf("critResist")
 local CRIT_CAP = capOf("critChance")
+local LIFESTEAL_CAP = capOf("lifesteal")
 
 -- S62 (STATY 4, 13): defence that counts against a hit. Physical: armour after armour break, then pierce; magic:
 -- magic resistance after magic pierce.
@@ -127,6 +128,16 @@ function Damage.pvpArmorBreak(unit: number, stacks: number): number
 		math.max(0, unit) * math.clamp(stacks, 0, Combat.pvp.armorBreakStacks),
 		BuffCategories.caps.enemyArmorItem
 	)
+end
+
+-- HP the attacker heals from a hit of `amount` (the final damage): lifesteal % capped by Data/Stats; against players
+-- half (S63, STATY 8). CombatService recomputes it after its own multipliers, so it stays a share of what was dealt.
+function Damage.lifestealOf(amount: number, lifesteal: number?, pvp: boolean?): number
+	local heal = math.floor(math.max(0, amount) * math.clamp(lifesteal or 0, 0, LIFESTEAL_CAP) / 100)
+	if pvp then
+		heal = math.floor(heal * Combat.pvp.lifesteal)
+	end
+	return heal
 end
 
 -- Chance (0..1) that the defender dodges.
@@ -262,11 +273,8 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 	end
 
 	local final = math.max(Combat.minDamage, math.floor(amount + 0.5))
-	local lifesteal = math.floor(final * math.clamp(attacker.lifesteal or 0, 0, 15) / 100)
-	if params.pvp then
-		-- S63 (STATY 8): lifesteal against players heals half.
-		lifesteal = math.floor(lifesteal * Combat.pvp.lifesteal)
-	end
+	-- S63 (STATY 8): lifesteal against players heals half.
+	local lifesteal = Damage.lifestealOf(final, attacker.lifesteal, params.pvp)
 	return {
 		amount = final,
 		crit = crit,

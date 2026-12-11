@@ -267,6 +267,14 @@ T.describe("Damage", function()
 		T.expect(r.lifesteal).toBe(math.floor(r.amount * 0.15))
 	end)
 
+	T.it("lifestealOf: share of the final amount (CombatService recomputes it after its multipliers)", function()
+		T.expect(Damage.lifestealOf(200, 10)).toBe(20)
+		T.expect(Damage.lifestealOf(200, 50)).toBe(30) -- cap 15
+		T.expect(Damage.lifestealOf(0, 10)).toBe(0) -- an invulnerable target heals nothing
+		T.expect(Damage.lifestealOf(200, 10, true)).toBe(math.floor(20 * Combat.pvp.lifesteal))
+		T.expect(Damage.lifestealOf(200, nil)).toBe(0)
+	end)
+
 	T.it("fromStats maps StatCalc values", function()
 		local a, d = Damage.fromStats(7, { physAtk = 12, armor = 30, resIce = 10 })
 		T.expect(a.level).toBe(7)

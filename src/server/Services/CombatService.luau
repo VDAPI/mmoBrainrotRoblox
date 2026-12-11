@@ -1363,6 +1363,8 @@ function CombatService.DealDamage(
 			result.amount = 0
 		end
 		result.dotBase = if result.dodged then 0 else result.amount
+		-- lifesteal is a share of the damage dealt: after the multipliers above, none from an invulnerable monster
+		result.lifesteal = if result.dodged then 0 else Damage.lifestealOf(result.amount, attacker.lifesteal, false)
 		if style and selfEntity then
 			local weaponType, element = weaponFx(player)
 			queueFx(
@@ -1456,6 +1458,10 @@ function CombatService.DealDamage(
 			taken = filtered
 		end
 		pvpImmune = not result.dodged and taken <= 0 and blockedFlag(target) == "im"
+		-- lifesteal is a share of the damage dealt (after the multipliers and class lines above); none on an immune target
+		result.lifesteal = if result.dodged or pvpImmune
+			then 0
+			else Damage.lifestealOf(result.amount, attacker.lifesteal, true)
 		-- S29 (changes S22): a hit stopped in full by shields shows "Absorbed", by invulnerability "Immune".
 		local event = playerHitEvent(target, targetEntity.id, if selfEntity then selfEntity.id else nil, result, taken)
 		event.sk = options and options.skill

@@ -1547,7 +1547,7 @@ SkillModel.BOSS_AT = { [20] = "grimrok", [45] = "morvane", [70] = "azgor", [100]
 SkillModel.G10_LEVELS = { 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100 }
 
 local EPS = 1e-6
--- mirrors Damage.computeDamage's life steal clamp: the cap of the stat (Data/Stats; tests/Balance.luau lsCap too)
+-- the life steal cap of Damage.lifestealOf: the cap of the stat (Data/Stats; tests/Balance.luau lsCap too)
 local LIFESTEAL_CAP: number = ((Stats.get("lifesteal") :: any) or {}).cap or 100
 -- mirrors StatusEffectService TICK_INTERVAL (one DoT / HoT tick per second; Traits.ticks assumes the same)
 local TICK = 1
@@ -1580,11 +1580,6 @@ SkillModel.SERVER_CONSTANTS = {
 		file = "src/server/Skills/Types/Offense.luau",
 		pattern = "enemiesInCircle%(spot, ([%d%.]+)%)",
 		value = SPLIT_RADIUS,
-	},
-	{
-		file = "src/shared/Logic/Damage.luau",
-		pattern = "attacker%.lifesteal or 0, 0, ([%d%.]+)%)",
-		value = LIFESTEAL_CAP,
 	},
 } :: { { file: string, pattern: string, value: number } }
 
@@ -3294,7 +3289,7 @@ dealDamage = function(state: any, tg: any, o: HitOpts): number
 		if manaOnHit > 0 and state.resource == "mana" then
 			state.gainReturn(v.maxMana * manaOnHit / 100)
 		end
-		local lifesteal = math.clamp(v.lifesteal or 0, 0, LIFESTEAL_CAP) -- mirrors Damage.computeDamage
+		local lifesteal = math.clamp(v.lifesteal or 0, 0, LIFESTEAL_CAP) -- mirrors Damage.lifestealOf (final amount)
 		if lifesteal > 0 then
 			giveHeal(state, "self", amount * lifesteal / 100)
 			state.lifestealHeal += amount * lifesteal / 100
