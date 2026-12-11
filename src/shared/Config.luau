@@ -320,6 +320,10 @@ local Config = {
 		arrive = 12, -- studs from a group's centre that count as "visited" on the round of the ground
 		stopHpPct = 30,
 		minFreeSlots = 1,
+		-- owner 2026-12-11: the target is fought until it dies; only one whose HP has not gone down for this many
+		-- seconds (unreachable) is given up, and left alone for skipSeconds
+		giveUpSeconds = 20,
+		skipSeconds = 30,
 	},
 	-- S132 (DESIGN-17 §9a): class looks; looks only, not balance (not in CONFIG_KEYS). maxPieces = procedural parts
 	-- one character may wear (outfit + hairstyle + the S122 lure cape, Logic/CharacterLook.resolve); avatarScale =
@@ -383,7 +387,9 @@ local Config = {
 	-- a skill interrupts it. Levels are raised in S97.
 	-- Owner 2026-10-20 (Logic/LevelLock): a character this many levels or more above an Elite, an Elite II or a dungeon
 	-- boss cannot hurt it (the world boss and ordinary monsters never locked).
-	LevelLock = { gap = 10 },
+	-- Owner 2026-12-11: an Elite II locks only from 25 levels above (byVariant overrides the gap per variant; dungeon
+	-- bosses and their helpers keep `gap`).
+	LevelLock = { gap = 10, byVariant = { elite2 = 25 } },
 	Mount = {
 		minLevel = 20,
 		baseMul = 2.0, -- owner: 1.6 -> 2.0 and 2.0 -> 2.6 (a horse felt barely faster than the sprint, x1.35)

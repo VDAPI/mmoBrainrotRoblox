@@ -179,6 +179,42 @@ function AutoGrind.pickTarget(candidates: { Candidate }, playerLevel: number, ar
 	return best
 end
 
+-- Owner 2026-12-11 ("hits once and runs off"): the current target is fought until it dies. It is kept while it lives,
+-- the player may target it and nobody outside the hunter's party fights it, wherever it walks and whoever else hits
+-- the player (its pack-mates come next, one after another). Only a lost target lets pickTarget choose again.
+function AutoGrind.keeps(current: Candidate?): boolean
+	return current ~= nil and current.targetable and not current.fightsOther
+end
+
+-- The target of this tick: `current` (the candidate of the monster fought so far, nil = none or gone) while
+-- AutoGrind.keeps it, else pickTarget among the candidates not in `skip` (monsters given up on, by ref).
+function AutoGrind.chooseTarget(
+	current: Candidate?,
+	candidates: { Candidate },
+	playerLevel: number,
+	areaId: string,
+	skip: { [any]: boolean }?
+): Candidate?
+	if AutoGrind.keeps(current) then
+		return current
+	end
+	local list = candidates
+	if skip and next(skip) ~= nil then
+		list = {}
+		for _, c in candidates do
+			if not skip[c.ref] then
+				table.insert(list, c)
+			end
+		end
+	end
+	return AutoGrind.pickTarget(list, playerLevel, areaId)
+end
+
+-- Whether the hunter gives up on its target: `noProgress` seconds without its HP going down (it cannot be reached).
+function AutoGrind.givesUp(noProgress: number): boolean
+	return noProgress >= Config.AutoGrind.giveUpSeconds
+end
+
 local function distance(a: Point, b: Point): number
 	local dx, dz = a.x - b.x, a.z - b.z
 	return math.sqrt(dx * dx + dz * dz)

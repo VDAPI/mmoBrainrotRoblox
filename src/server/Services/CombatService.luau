@@ -531,12 +531,18 @@ function CombatService.SupportLocked(healer: Player, ally: Player): boolean
 end
 
 -- Owner 2026-10-20: the level lock message, at most every 4 s.
-local function lockToast(player: Player)
+-- Owner 2026-12-11: the gap of that monster (an Elite II 25) read from its cap.
+local function lockToast(player: Player, entity: any)
 	local state = attackerState(player)
 	local now = os.clock()
 	if now - (state.lockToast or 0) > 4 then
 		state.lockToast = now
-		Net.Fire(player, "Toast", "combat.levelLock", { gap = Config.LevelLock.gap }, "error")
+		local gap = Config.LevelLock.gap
+		local monster = if type(entity) == "table" then entity.monster else nil
+		if monster and type(monster.capLevel) == "number" and monster.stats then
+			gap = monster.capLevel - monster.stats.level + 1
+		end
+		Net.Fire(player, "Toast", "combat.levelLock", { gap = gap }, "error")
 	end
 end
 
@@ -1282,7 +1288,7 @@ function CombatService.DealDamage(
 	end
 	-- Owner 2026-10-20 / S157: no hit at all on a locked monster (no number, no procs; areas and pets skip it before)
 	if overCap(player, targetEntity) then
-		lockToast(player)
+		lockToast(player, targetEntity)
 		return nil
 	end
 	-- Any attack ends the attacker's respawn protection (S22).
@@ -1741,7 +1747,7 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 	end
 	-- S157: a monster over the level cap stays selected, but the attack stops with a message
 	if overCap(player, target) then
-		lockToast(player)
+		lockToast(player, target)
 		state.attack = false
 		return
 	end

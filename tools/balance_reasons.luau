@@ -5284,6 +5284,10 @@ return {
 				session = "S134d",
 				why = "new: Auto Hunt (owner 2026-10-15): at most 3 h a UTC day (answer 4c 'a few hours'; a capped day = about 1.7 h of hand play at x0.7 and 0.8 walking efficiency), Scroll of the Hunt 30 min, ordinary monsters of the ground within 10 levels (= Config.Lure.levelGap), seek 60 studs, stops: Elite II / boss within 90, HP under 30 % without Auto Potions, 1 free slot with autoLoot, no kill for 180 s, 40 studs off the ground; tick 1 s, bank saved every 60 s, a group visited within 12 studs (technical)",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11 ('hits once and runs off'): the target is fought until it dies; only one whose HP has not gone down for 20 s (unreachable) is given up and left alone 30 s (technical, no pace number)",
+			},
 		},
 		["Progression:autoGrindExpPct"] = {
 			{

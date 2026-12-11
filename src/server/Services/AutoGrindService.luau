@@ -74,6 +74,9 @@ type Run = {
 	visited: { [string]: boolean },
 	goal: AutoGrind.Group?,
 	target: any?, -- the monster
+	targetHp: number, -- its HP at the last step
+	progressAt: number, -- os.clock() of that
+	skip: { [any]: number }, -- monsters given up on (unreachable) -> os.clock() until when
 	lastKill: number, -- os.clock()
 	lastTick: number, -- os.clock()
 	saveAt: number, -- os.clock()
@@ -251,23 +254,47 @@ local function step(player: Player)
 		return
 	end
 
-	-- the target: keep the current one unless someone else is hitting the player
+	-- the target (owner 2026-12-11): the current one is fought until it dies (Logic/AutoGrind.chooseTarget), then the
+	-- next one; a target whose HP has not gone down for giveUpSeconds is unreachable and left alone a while
 	local list = candidates(player, position)
-	local picked = AutoGrind.pickTarget(list, character.level, run.area)
-	local current: AutoGrind.Candidate? = nil
-	for _, c in list do
-		if c.ref == run.target and AutoGrind.eligible(c, character.level, run.area) then
-			current = c
-			break
+	for ref, untilClock in run.skip do
+		if clock >= untilClock then
+			run.skip[ref] = nil
 		end
 	end
-	local chosen = picked
-	if current and (current.attacksMe or not (picked and picked.attacksMe)) then
-		chosen = current
+	local current: AutoGrind.Candidate? = nil
+	if run.target ~= nil then
+		for _, c in list do
+			if c.ref == run.target then
+				current = c
+				break
+			end
+		end
+		if current and run.target.IsAlive and not run.target:IsAlive() then
+			current = nil
+		end
+		if current then
+			local hpNow = run.target.hp or 0
+			local wentDown = hpNow < run.targetHp
+			run.targetHp = hpNow -- the last seen HP (a monster healing on its way home is no progress)
+			if wentDown then
+				run.progressAt = clock
+			elseif AutoGrind.givesUp(clock - run.progressAt) then
+				run.skip[run.target] = clock + Config.AutoGrind.skipSeconds
+				current = nil
+			end
+		end
 	end
+	local skipSet: { [any]: boolean } = {}
+	for ref in run.skip do
+		skipSet[ref] = true
+	end
+	local chosen = AutoGrind.chooseTarget(current, list, character.level, run.area, skipSet)
 	local monster = if chosen then chosen.ref else nil
 	if monster ~= run.target then
 		run.target = monster
+		run.targetHp = if monster then monster.hp or 0 else 0
+		run.progressAt = clock
 		CombatService.SetServerTarget(player, if monster and monster.entity then monster.entity.id else nil)
 	elseif monster and monster.entity then
 		-- resend: the server drops a target out of range for long (the walk brings the character back)
@@ -333,6 +360,9 @@ local function start(player: Player): (boolean, string?)
 		visited = {},
 		goal = nil,
 		target = nil,
+		targetHp = 0,
+		progressAt = clock,
+		skip = {},
 		lastKill = clock,
 		lastTick = clock,
 		saveAt = clock + Config.AutoGrind.saveEvery,

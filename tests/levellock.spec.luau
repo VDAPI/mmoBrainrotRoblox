@@ -6,8 +6,8 @@ local LevelLock = require("../src/shared/Logic/LevelLock")
 
 T.describe("LevelLock", function()
 	T.it("locks elites, Elite II and dungeon bosses from the gap on", function()
-		local gap = Config.LevelLock.gap
 		for _, variant in { "elite", "elite2", "boss" } do
+			local gap = LevelLock.gapOf(variant)
 			T.expect({ variant, LevelLock.blocked(30 + gap - 1, 30, variant) }).toEqual({ variant, false })
 			T.expect({ variant, LevelLock.blocked(30 + gap, 30, variant) }).toEqual({ variant, true })
 		end
@@ -26,6 +26,16 @@ T.describe("S157 LevelLock on the monster (capLevel)", function()
 	T.it("the gap is 10 and the highest allowed level is one below it", function()
 		T.expect(gap).toBe(10)
 		T.expect(LevelLock.maxLevel(40)).toBe(40 + gap - 1)
+	end)
+
+	T.it("an Elite II locks only from 25 levels above (owner 2026-12-11), dungeon bosses keep 10", function()
+		T.expect(LevelLock.gapOf("elite2")).toBe(25)
+		T.expect(LevelLock.gapOf("elite")).toBe(gap)
+		T.expect(LevelLock.blocked(54, 30, "elite2")).toBe(false)
+		T.expect(LevelLock.blocked(55, 30, "elite2")).toBe(true)
+		T.expect(LevelLock.capOf({ variant = "elite2" }, 30)).toBe(54)
+		T.expect(LevelLock.capOf({ variant = "elite2", dungeonBoss = true }, 30)).toBe(30 + gap - 1)
+		T.expect(LevelLock.capOf({ variant = "boss", dungeonBoss = true }, 30)).toBe(30 + gap - 1)
 	end)
 
 	T.it("covers Elites, Elites II, dungeon bosses and their helpers only", function()

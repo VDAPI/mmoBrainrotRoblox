@@ -142,6 +142,35 @@ T.describe("S134d AutoGrind targets", function()
 		T.expect(picked and picked.ref).toBe("farAttacker")
 	end)
 
+	T.it("chooseTarget keeps the current target until it dies, then the next one (owner 2026-12-11)", function()
+		local current = candidate({ ref = "current", distance = 6 })
+		local packMate = candidate({ ref = "packMate", distance = 2, attacksMe = true })
+		local nearer = candidate({ ref = "nearer", distance = 1 })
+		-- its pack-mate hitting the player, a nearer one: still the current one
+		local picked = AutoGrind.chooseTarget(current, { current, packMate, nearer }, 30, "ground")
+		T.expect(picked and picked.ref).toBe("current")
+		-- even when it walked off the ground or past seekRadius and is not hitting the player right now
+		local wandered = candidate({ ref = "current", distance = Config.AutoGrind.seekRadius + 15, area = "elsewhere" })
+		picked = AutoGrind.chooseTarget(wandered, { wandered, nearer }, 30, "ground")
+		T.expect(picked and picked.ref).toBe("current")
+		-- dead (gone from the list: current = nil): the next one, the attacker first
+		picked = AutoGrind.chooseTarget(nil, { packMate, nearer }, 30, "ground")
+		T.expect(picked and picked.ref).toBe("packMate")
+		-- someone outside the party fights it: let it go
+		local stolen = candidate({ ref = "current", distance = 6, fightsOther = true })
+		picked = AutoGrind.chooseTarget(stolen, { stolen, nearer }, 30, "ground")
+		T.expect(picked and picked.ref).toBe("nearer")
+		-- a monster given up on is skipped
+		picked = AutoGrind.chooseTarget(nil, { packMate, nearer }, 30, "ground", { packMate = true })
+		T.expect(picked and picked.ref).toBe("nearer")
+	end)
+
+	T.it("givesUp only after giveUpSeconds without the target's HP going down", function()
+		T.expect(AutoGrind.givesUp(Config.AutoGrind.giveUpSeconds - 1)).toBe(false)
+		T.expect(AutoGrind.givesUp(Config.AutoGrind.giveUpSeconds)).toBe(true)
+		T.expect(Config.AutoGrind.giveUpSeconds > Config.AutoGrind.tick * 5).toBe(true)
+	end)
+
 	T.it("nextGoal walks the whole ground, skips empty groups, starts the round again", function()
 		local groups: { AutoGrind.Group } = {
 			{ id = "a", area = "ground", x = 10, z = 0, ready = true },

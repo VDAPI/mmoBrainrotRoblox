@@ -13,13 +13,21 @@ local LevelLock = {}
 
 local LOCKED: { [string]: boolean } = { elite = true, elite2 = true, boss = true }
 
+-- Owner 2026-12-11: the gap of a monster variant (Config.LevelLock.byVariant, else Config.LevelLock.gap): an Elite II
+-- 25, the rest 10.
+function LevelLock.gapOf(variant: string?): number
+	local by = (Config.LevelLock :: any).byVariant
+	local own = if variant and by then by[variant] else nil
+	return if type(own) == "number" then own else Config.LevelLock.gap
+end
+
 -- Whether a character of `playerLevel` is locked out of a monster of `variant` and `monsterLevel` (`worldBoss`: the
 -- world boss, never locked).
 function LevelLock.blocked(playerLevel: number, monsterLevel: number, variant: string?, worldBoss: boolean?): boolean
 	if worldBoss or not variant or not LOCKED[variant] then
 		return false
 	end
-	return playerLevel - monsterLevel >= Config.LevelLock.gap
+	return playerLevel - monsterLevel >= LevelLock.gapOf(variant)
 end
 
 -- S157: what the rule needs to know about a monster.
@@ -38,14 +46,19 @@ function LevelLock.applies(kind: Kind): boolean
 	return kind.dungeonBoss == true or (kind.variant ~= "boss" and LOCKED[kind.variant] == true)
 end
 
--- S157: the highest character level that may still fight a monster of `monsterLevel` (one below the gap).
-function LevelLock.maxLevel(monsterLevel: number): number
-	return monsterLevel + Config.LevelLock.gap - 1
+-- S157: the highest character level that may still fight a monster of `monsterLevel` (one below the gap of `variant`;
+-- nil = the default gap, dungeon bosses).
+function LevelLock.maxLevel(monsterLevel: number, variant: string?): number
+	return monsterLevel + LevelLock.gapOf(variant) - 1
 end
 
 -- S157: the highest allowed level of a monster (nil = no lock).
 function LevelLock.capOf(kind: Kind, monsterLevel: number): number?
-	return if LevelLock.applies(kind) then LevelLock.maxLevel(monsterLevel) else nil
+	if not LevelLock.applies(kind) then
+		return nil
+	end
+	-- a dungeon boss and its helpers keep the default gap; an Elite / Elite II its variant's
+	return LevelLock.maxLevel(monsterLevel, if kind.dungeonBoss then nil else kind.variant)
 end
 
 -- S157: whether a character of `playerLevel` is over `cap` (nil = no lock). Exactly the cap is still allowed.
