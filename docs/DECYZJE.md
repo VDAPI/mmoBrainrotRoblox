@@ -6681,3 +6681,9 @@
 - 2026-12-11 właściciel „Wzmocnij pancerz”: dźwignia `Combat.playerArmorMul` (pancerz gracza × mnożnik w `Damage.playerArmor`),
   na razie 1. Cel (Wojownik L100 ~37 %, Łowca ~22 %) daje 2,2, ale łamie 128 pasm przeżycia w testach balansu (S32 HP
   grup, Elita II w trójkę, tempo); 1,15 łamie już 12. Ustawienie wymaga sesji balansu.
+## 2026-12-11 Pet nie chodził za postacią (zgłoszenie właściciela, wieczór)
+- `PetController` czeka na `Workspace.VaelthornPets` bez limitu (było 60 s: na świeżym serwerze świat buduje się dłużej
+  i kontroler się poddawał, pety stały tam, gdzie je postawiono). Błąd kości peta wyłącza tylko kości (jedno ostrzeżenie),
+  pet dalej idzie za graczem w całości; zepsuty import w `CosmeticLook.buildPet` daje stary model albo Anatomy.
+- Import 3D wkłada w model peta własny `RootPart` (pudełko 2 x 2 x 1 z kośćmi): zostaje niewidoczny i nie liczy się do
+  stóp ani wysokości peta (liczony podnosił każdego peta o studa, a ognikowi pokazywał szare pudełko).

@@ -525,6 +525,14 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 			item.CanCollide = false
 			item.CanTouch = false
 			item.CanQuery = false
+			-- Import 3D's own "RootPart" (a 2 x 2 x 1 box that holds the bones) and any other helper: kept for the bones,
+			-- never seen and never the pet's feet or size (counted, it lifted every pet a stud off the ground)
+			local helper = not item:IsA("MeshPart") or item.Transparency >= 1
+			if helper then
+				item.Transparency = 1
+				item.CastShadow = false
+				continue
+			end
 			if rig.transparency then
 				item.Transparency = rig.transparency
 			end
@@ -537,9 +545,11 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 		clone:Destroy()
 		return nil
 	end
-	local bottom = math.huge
+	local bottom, top = math.huge, -math.huge
 	for _, part in meshes do
-		bottom = math.min(bottom, lowestY(frame:ToObjectSpace(part.CFrame), part.Size))
+		local cf = frame:ToObjectSpace(part.CFrame)
+		bottom = math.min(bottom, lowestY(cf, part.Size))
+		top = math.max(top, 2 * cf.Position.Y - lowestY(cf, part.Size))
 	end
 	local root = Instance.new("Part")
 	root.Name = "PetRoot"
@@ -560,10 +570,9 @@ local function skinnedPet(template: Model, look: any, name: string): Model?
 	local glow = if type(look) == "table" then look.glow else nil
 	if type(glow) == "string" then
 		local g = PetRigs.GLOW
-		local _, size = clone:GetBoundingBox()
 		local at = Instance.new("Attachment")
 		at.Name = "PetGlow"
-		at.Position = Vector3.new(0, size.Y * g.at, 0)
+		at.Position = Vector3.new(0, (top - bottom) * scale * g.at, 0)
 		at.Parent = root
 		local light = Instance.new("PointLight")
 		light.Color = Color3.fromHex(glow)
@@ -607,7 +616,16 @@ function CosmeticLook.buildPet(id: string): Model?
 			end
 		end
 	end
-	local skinned = if template and template:IsA("Model") then skinnedPet(template, def.look, template.Name) else nil
+	local skinned: Model? = nil
+	if template and template:IsA("Model") then
+		-- a broken import never costs the player the pet: the rigid model or the generated look stands in
+		local ok, err = pcall(function()
+			skinned = skinnedPet(template, def.look, template.Name)
+		end)
+		if not ok then
+			warn(`[CosmeticLook] pet {template.Name}: {err}`)
+		end
+	end
 	local blender = if skinned
 		then nil
 		elseif template and template:IsA("Model") then blenderPet(template, def.look)

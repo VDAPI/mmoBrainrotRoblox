@@ -16710,3 +16710,8 @@ Zgłoszenia właściciela z gry na żywo.
 - `StatusEffectService` (resFire na tiki `burn` gracza; ogłuszenie od gracza na bossie/Elicie II × `Config.BossStunMultiplier`
   0,5), `CombatService` (Wstrząs: opóźnienie ciosu bossa też ×0,5), `Logic/Traits.bossStun`; test traits.
 - `Combat.playerArmorMul` + `Damage.playerArmor` (fromStats, FightSim, Admin/Monsters, tests/Balance) = 1; wpis powodu.
+## 2026-12-11 Pet nie chodził za postacią
+- Studio (MCP, tryb edycji): 8 nowych petów leżało w Workspace jako modele `Scene` (krok `sort_imports` nie przeszedł),
+  gra brała stare. Przeniesione do `Assets.Pets`, stare sztywne do `ServerStorage._StareImporty.pety_sztywne`.
+- `client/Controllers/PetController` (folder bez limitu czasu, kości w `pcall`, ponowna próba rigu przy strumieniowaniu),
+  `Util/CosmeticLook` (`skinnedPet`: `RootPart` importu pomijany, wysokość z siatki; `buildPet`: `pcall`).

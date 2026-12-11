@@ -91,7 +91,9 @@ local function yawOf(dx: number, dz: number): number
 end
 
 function PetController.Start()
-	local folder = Workspace:WaitForChild("VaelthornPets", 60)
+	-- the server makes the folder in CosmeticService.Start, after the whole world is built: on a fresh live server that
+	-- can take longer than a minute, and a controller that gave up then left every pet standing where it was put
+	local folder = Workspace:WaitForChild("VaelthornPets", math.huge)
 	if not folder then
 		return
 	end
@@ -109,12 +111,33 @@ function PetController.Start()
 		rigless[pet] = nil
 	end)
 
+	-- A bone rig that fails is dropped with one warning: the pet then follows as a whole model (never stands still).
+	local function dropRig(pet: Model, err: any)
+		warn(`[PetController] {pet:GetAttribute("PetModel")}: bones off ({err})`)
+		rigs[pet] = nil
+		rigless[pet] = true
+	end
+
 	local function rigOf(pet: Model): PetRig.Rig?
 		local known = rigs[pet]
 		if known or rigless[pet] then
 			return known
 		end
-		local made = PetRig.new(pet, Rng.seedOf(pet.Name) + (pet:GetAttribute("OwnerId") :: number? or 0))
+		if type(pet:GetAttribute("PetModel")) ~= "string" then
+			rigless[pet] = true -- a rigid look
+			return nil
+		end
+		if not pet.PrimaryPart then
+			return nil -- still streaming in: again next frame
+		end
+		local made: PetRig.Rig? = nil
+		local ok, err = pcall(function()
+			made = PetRig.new(pet, Rng.seedOf(pet.Name) + (pet:GetAttribute("OwnerId") :: number? or 0))
+		end)
+		if not ok then
+			dropRig(pet, err)
+			return nil
+		end
 		if made then
 			rigs[pet] = made
 		else
@@ -352,14 +375,20 @@ function PetController.Start()
 				local since = clock - state.animAt
 				if far < ANIM_OFF and (far < ANIM_FAR or since >= 1 / ANIM_FAR_RATE) then
 					local turned = wrap(state.yaw - state.shownYaw)
-					PetRig.step(rig, {
+					local input = {
 						now = clock,
 						dt = math.min(since, 0.25),
 						speed = pace,
 						yawRate = turned / math.max(since, 1e-3),
 						still = state.still,
 						snap = state.animAt == 0,
-					})
+					}
+					local ok, err = pcall(function()
+						PetRig.step(rig, input)
+					end)
+					if not ok then
+						dropRig(pet, err)
+					end
 					state.animAt = clock
 					state.shownYaw = state.yaw
 				end
