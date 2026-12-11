@@ -172,6 +172,10 @@ function CosmeticRules.frameReach(size: number): number
 		if f then
 			local ring = math.max(1, f.thickness * size / CosmeticRules.FRAME_BASE)
 			reach = math.max(reach, if f.glow then ring * CosmeticRules.FRAME_GLOW else ring)
+			if f.ornament then
+				-- 2026-12-11: the crest gem set on the band's middle (UI/Components/PortraitFrame)
+				reach = math.max(reach, ring / 2 + math.max(7, ring * 3.2) / 2 + 1)
+			end
 		end
 	end
 	return math.ceil(reach)

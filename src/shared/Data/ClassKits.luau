@@ -21,7 +21,10 @@ ClassKits.ROLES = table.freeze({
 	metal = { from = "metal", material = "Metal" },
 	steel = { from = "metal", shade = 0.3, material = "Metal" },
 	dark = { from = "metal", shade = -0.55, material = "Metal" },
-	gold = { hex = "#C9A04A", material = "Metal" },
+	-- owner 2026-12-11 ("the same outfits 1:1 in the same colours"): two outfits on one kit differed only in a few
+	-- small pieces while the gilding (the most pieces of many kits) was the same gold; an outfit may give its own
+	-- (its colours' `gilt`)
+	gold = { from = "gilt", hex = "#C9A04A", material = "Metal" },
 	gem = { from = "trim", shade = 0.15, material = "Glass" },
 	leather = { from = "leather", material = "Leather" },
 	darkleather = { from = "leather", shade = -0.4, material = "Leather" },

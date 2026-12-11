@@ -312,7 +312,11 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			end
 		end
 		for _, group in ShopGroups.group(entries) do
-			table.insert(out.groups, { Id = group.id, Title = Text.get(use, `shop.group.{group.id}`) })
+			local key, args = ShopGroups.title(group)
+			if args and args.type then
+				args = { type = Text.get(use, args.type) }
+			end
+			table.insert(out.groups, { Id = group.id, Title = Text.get(use, key, args) })
 			for _, entry in group.entries do
 				table.insert(out.entries, buyEntry(use, id, shop, entry, group.id, buyer))
 			end

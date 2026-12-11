@@ -2,8 +2,11 @@
 -- Round portrait tile with the portrait frame cosmetic (S123, DESIGN-17 §4): the HUD portrait, the character window
 -- header, another player's profile and the wardrobe preview. Without a frame the tile has today's stroke in the class
 -- colour (Theme.Stroke.Thick); with one the stroke takes the frame's colour with a gradient to stroke2, its thickness
--- scaled from the 84 px HUD portrait, a soft second stroke for `glow` and the ornament glyph in the four corners
--- (inside 10 % of the tile, so a phone's small tile keeps it). `Content` (the class emblem) sits inside.
+-- scaled from the 84 px HUD portrait and a soft ring for `glow`. `Content` (the class emblem) sits inside.
+-- Owner 2026-12-11 ("the frames are so-so"): a frame is drawn as a piece of metalwork instead of a coloured line with
+-- font glyphs (some never drew): a dark outer edge, the band with a metal sheen (stroke -> stroke2 -> stroke), a bright
+-- inner rim, and set on the band four studs (a plain frame) or four cut gems plus a bigger crest gem on top (a frame
+-- with an ornament); the glow is a soft ring.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -30,47 +33,16 @@ export type Props = {
 }
 
 local BASE = CosmeticRules.FRAME_BASE -- the HUD portrait the thickness is given for
-local CORNERS = { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) }
+local DIAGONALS = { 45, 135, 225, 315 } -- degrees on the band, counter-clockwise from the right
+local CREST = 90 -- the crest gem on top
+
+type FrameDef = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
 
 local function PortraitFrame(scope: Scope, props: Props): Instance
 	local size = props.Size
 	local frame = scope:Computed(function(use)
 		return CosmeticRules.frameOf(use(props.FrameId))
 	end)
-	local ornaments: { Instance } = {}
-	local glyphSize = math.clamp(math.floor(size * 0.2), 12, 18)
-	for i, corner in CORNERS do
-		-- the glyph's centre on the round tile's bounding square, pulled in by a tenth of the tile
-		local inset = 0.1
-		local x = if corner.X == 0 then inset else 1 - inset
-		local y = if corner.Y == 0 then inset else 1 - inset
-		table.insert(
-			ornaments,
-			scope:New("TextLabel")({
-				Name = `Ornament{i}`,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(x, y),
-				Size = UDim2.fromOffset(glyphSize, glyphSize),
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-				Visible = scope:Computed(function(use): boolean
-					local f = use(frame)
-					return f ~= nil and f.ornament ~= nil
-				end),
-				Text = scope:Computed(function(use): string
-					local f = use(frame)
-					return if f and f.ornament then f.ornament else ""
-				end),
-				TextColor3 = scope:Computed(function(use): Color3
-					local f = use(frame)
-					return if f then Theme.tint(f.stroke2 or f.stroke) else Theme.Brass.Line
-				end),
-				TextStrokeTransparency = 0.3,
-				TextScaled = true,
-				FontFace = Theme.Fonts.BodyBold,
-			})
-		)
-	end
 	local function thickness(use: Fusion.Use): number
 		local f = use(frame)
 		if not f then
@@ -78,6 +50,96 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 		end
 		return math.max(1, f.thickness * size / BASE)
 	end
+	local function main(f: FrameDef): Color3
+		return Theme.tint(f.stroke)
+	end
+	local function second(f: FrameDef): Color3
+		return Theme.tint(f.stroke2 or f.stroke)
+	end
+	-- the brighter of the two colours, lifted towards white: the rim, the gems' light side
+	local function bright(f: FrameDef): Color3
+		local a, b = main(f), second(f)
+		local la = a.R + a.G + a.B
+		local lb = b.R + b.G + b.B
+		return (if lb >= la then b else a):Lerp(Theme.Plain, 0.35)
+	end
+
+	-- a stud or a gem on the band at `angle` degrees (`crest`: the bigger one on top, only on a frame with an ornament)
+	local function setting(index: number, angle: number, crest: boolean): Instance
+		local rad = math.rad(angle)
+		local gemmed = scope:Computed(function(use): boolean
+			local f = use(frame)
+			return f ~= nil and f.ornament ~= nil
+		end)
+		local side = scope:Computed(function(use): number
+			local t = thickness(use)
+			if use(gemmed) then
+				return math.max(7, math.floor(t * (if crest then 3.2 else 2.3)))
+			end
+			return math.max(4, math.floor(t * 1.5))
+		end)
+		return scope:New("Frame")({
+			Name = if crest then "Crest" else `Setting{index}`,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = scope:Computed(function(use): UDim2
+				local r = size / 2 + thickness(use) / 2
+				return UDim2.new(0.5, math.cos(rad) * r, 0.5, -math.sin(rad) * r)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local n = use(side)
+				return UDim2.fromOffset(n, n)
+			end),
+			Rotation = scope:Computed(function(use): number
+				return if use(gemmed) then 45 else 0
+			end),
+			BackgroundColor3 = Theme.Plain,
+			ZIndex = 4,
+			Visible = scope:Computed(function(use): boolean
+				local f = use(frame)
+				if not f then
+					return false
+				end
+				return if crest then f.ornament ~= nil else true
+			end),
+			[Children] = {
+				scope:New("UICorner")({
+					CornerRadius = scope:Computed(function(use): UDim
+						return if use(gemmed) then UDim.new(0, 2) else UDim.new(1, 0)
+					end),
+				}),
+				scope:New("UIGradient")({
+					Rotation = -45,
+					Color = scope:Computed(function(use): ColorSequence
+						local f = use(frame)
+						if not f then
+							return ColorSequence.new(Theme.Plain)
+						end
+						if use(gemmed) then
+							-- a cut stone: light facet, its colour, a deep facet
+							return ColorSequence.new({
+								ColorSequenceKeypoint.new(0, bright(f)),
+								ColorSequenceKeypoint.new(0.45, second(f)),
+								ColorSequenceKeypoint.new(1, second(f):Lerp(Theme.Shade, 0.45)),
+							})
+						end
+						-- a metal stud: the band's colours, lit from the top left
+						return ColorSequence.new(bright(f), main(f):Lerp(Theme.Shade, 0.3))
+					end),
+				}),
+				scope:New("UIStroke")({
+					Thickness = 1,
+					Color = Theme.Shade,
+					Transparency = 0.25,
+				}),
+			},
+		})
+	end
+	local settings: { Instance } = {}
+	for i, angle in DIAGONALS do
+		table.insert(settings, setting(i, angle, false))
+	end
+	table.insert(settings, setting(0, CREST, true))
+
 	return scope:New("Frame")({
 		Name = props.Name or "PortraitFrame",
 		Position = props.Position,
@@ -88,6 +150,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 		BackgroundColor3 = props.Background or Theme.Iron.Sunken,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			-- the band: the class stroke without a frame, a metal sheen with one
 			scope:New("UIStroke")({
 				Thickness = scope:Computed(thickness),
 				Color = scope:Computed(function(use): Color3
@@ -105,7 +168,54 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 							if not f then
 								return ColorSequence.new(Theme.Plain)
 							end
-							return ColorSequence.new(Theme.tint(f.stroke), Theme.tint(f.stroke2 or f.stroke))
+							return ColorSequence.new({
+								ColorSequenceKeypoint.new(0, main(f)),
+								ColorSequenceKeypoint.new(0.3, bright(f)),
+								ColorSequenceKeypoint.new(0.5, second(f)),
+								ColorSequenceKeypoint.new(0.7, bright(f)),
+								ColorSequenceKeypoint.new(1, main(f)),
+							})
+						end),
+					}),
+				},
+			}),
+			-- the dark outer edge round the band
+			scope:New("Frame")({
+				Name = "Edge",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = scope:Computed(function(use): UDim2
+					local t = thickness(use) * 2
+					return UDim2.new(1, t, 1, t)
+				end),
+				BackgroundTransparency = 1,
+				ZIndex = 0,
+				Visible = scope:Computed(function(use): boolean
+					return use(frame) ~= nil
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Thickness = 1.5, Color = Theme.Shade, Transparency = 0.2 }),
+				},
+			}),
+			-- the bright inner rim
+			scope:New("Frame")({
+				Name = "Rim",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ZIndex = 2,
+				Visible = scope:Computed(function(use): boolean
+					return use(frame) ~= nil
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Transparency = 0.15,
+						Color = scope:Computed(function(use): Color3
+							local f = use(frame)
+							return if f then bright(f) else Theme.Plain
 						end),
 					}),
 				},
@@ -125,18 +235,18 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					scope:New("UIStroke")({
-						Transparency = 0.6,
+						Transparency = 0.55,
 						Thickness = scope:Computed(function(use): number
 							return thickness(use) * CosmeticRules.FRAME_GLOW
 						end),
 						Color = scope:Computed(function(use): Color3
 							local f = use(frame)
-							return if f then Theme.tint(f.stroke2 or f.stroke) else Theme.Brass.Line
+							return if f then second(f) else Theme.Brass.Line
 						end),
 					}),
 				},
 			}),
-			ornaments :: any,
+			settings :: any,
 			props.Content,
 		} :: any,
 	})

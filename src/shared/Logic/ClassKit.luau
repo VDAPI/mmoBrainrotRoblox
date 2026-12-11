@@ -51,7 +51,9 @@ end
 function ClassKit.colors(colors: { [string]: string? }): { [string]: string }
 	local out: { [string]: string } = {}
 	for name, role in ClassKits.ROLES do
-		local base = if role.from then colors[role.from] or colors.main or "#808080" else role.hex or "#808080"
+		-- a role with both `from` and `hex` takes the outfit's colour when it has one, else its own hex
+		local own = if role.from then colors[role.from] else nil
+		local base = own or role.hex or (if role.from then colors.main else nil) or "#808080"
 		out[name] = if role.shade and role.shade ~= 0
 			then ClassKit.shade(base :: string, role.shade)
 			else base :: string

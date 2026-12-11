@@ -228,14 +228,25 @@ function PreviewFx.start(
 			return
 		end
 		local fx = source.fx
-		local half = part.Size / 2
-		local at = part.CFrame:PointToWorldSpace(
-			Vector3.new(
-				rng:NextNumber(-half.X, half.X),
-				rng:NextNumber(-half.Y, half.Y),
-				rng:NextNumber(-half.Z, half.Z)
+		local at: Vector3
+		local ring, span = fx.ring, fx.span
+		if ring and span then
+			-- 2026-12-11: on the shell round the body (as the world's cylinder emitter), not inside the root
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = ring * rng:NextNumber(0.85, 1.1)
+			at = part.CFrame:PointToWorldSpace(
+				Vector3.new(math.cos(a) * r, rng:NextNumber(span[1], span[2]), math.sin(a) * r)
 			)
-		)
+		else
+			local half = part.Size / 2
+			at = part.CFrame:PointToWorldSpace(
+				Vector3.new(
+					rng:NextNumber(-half.X, half.X),
+					rng:NextNumber(-half.Y, half.Y),
+					rng:NextNumber(-half.Z, half.Z)
+				)
+			)
+		end
 		local vel = within(Vector3.yAxis, math.pi) * rng:NextNumber(fx.speed * 0.5, fx.speed)
 		local life = rng:NextNumber(fx.life[1], fx.life[2])
 		local rise = Vector3.new(0, fx.rise, 0)
@@ -252,13 +263,16 @@ function PreviewFx.start(
 		end
 		local main = Color3.fromHex(def.color)
 		local second = if kind == "weapon" and def.color2 then Color3.fromHex(def.color2) else nil
-		table.insert(sources, { fx = fx, color = main, color2 = second, key = "star", part = part, carry = 0 })
+		local key = fx.texture or "star"
+		table.insert(sources, { fx = fx, color = main, color2 = second, key = key, part = part, carry = 0 })
 		if second then
 			local sparks = CosmeticFx.WEAPON_SPARKS
-			table.insert(sources, { fx = sparks, color = second, color2 = nil, key = "glow", part = part, carry = 0 })
+			local sparkKey = sparks.texture or "glow"
+			table.insert(sources, { fx = sparks, color = second, color2 = nil, key = sparkKey, part = part, carry = 0 })
 		end
 	end
 	addSource("aura", CosmeticFx.AURA, rootPart)
+	addSource("aura", CosmeticFx.AURA_GLOW, rootPart)
 	addSource("weapon", CosmeticFx.WEAPON, function(): BasePart?
 		local weapon = model:FindFirstChild("VaelthornWeapon", true)
 		return if weapon and weapon:IsA("BasePart") then weapon else nil

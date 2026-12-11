@@ -786,6 +786,7 @@ classOutfit("outfit_warrior_blackiron", "Warrior", 700, "🛡", {
 	trim = "#7A7A80",
 	leather = "#3A2A1E",
 	metal = "#3C3C42",
+	gilt = "#9A9CA2",
 }, {
 	wear("breastplate", "metal"),
 	wear("plate_pauldrons", "metal"),
@@ -828,7 +829,8 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "♨", {
 	second = "#2A2422",
 	trim = "#FF7A2A",
 	leather = "#3A2A20",
-	metal = "#4A4442",
+	metal = "#5A3A30",
+	gilt = "#FF8A3A",
 }, {
 	wear("breastplate", "metal"),
 	wear("plate_pauldrons", "metal"),
@@ -882,6 +884,7 @@ classOutfit("outfit_cleric_duskwood", "Cleric", 0, "☘", {
 	trim = "#6B8A3A",
 	leather = "#5A4030",
 	metal = "#7A5A3A",
+	gilt = "#8E9A5A",
 }, {
 	wear("robe_skirt", "main"),
 	wear("wreath", "trim"),
@@ -947,8 +950,8 @@ classOutfit("outfit_hunter_duskwood", "Hunter", 0, "☘", {
 	main = "#4A5A2E",
 	second = "#6A5A3A",
 	trim = "#7A9A3A",
-	leather = "#4A3A24",
-	metal = "#6A6458",
+	leather = "#2E2A1C",
+	metal = "#56604A",
 }, {
 	wear("leather_vest", "leather"),
 	wear("hood", "main"),
@@ -991,6 +994,7 @@ classOutfit("outfit_mage_ember", "Mage", 700, "♨", {
 	trim = "#FF8A2A",
 	leather = "#3A2018",
 	metal = "#B8603A",
+	gilt = "#FFB040",
 }, {
 	wear("robe_skirt", "main"),
 	wear("high_collar", "trim"),
@@ -1030,6 +1034,7 @@ classOutfit("outfit_mage_ashen", "Mage", 0, "♨", {
 	trim = "#FF6A2A",
 	leather = "#2A2020",
 	metal = "#1A1A22",
+	gilt = "#6A6670",
 }, {
 	wear("robe_skirt", "main"),
 	wear("high_collar", "metal"),
@@ -1058,7 +1063,8 @@ classOutfit("outfit_warrior_bannerlord", "Warrior", 1200, "🛡", {
 	second = "#D8C080",
 	trim = "#E0C060",
 	leather = "#3A2A1E",
-	metal = "#C8CCD2",
+	metal = "#CDB46A",
+	gilt = "#F2DA8A",
 }, {
 	wear("breastplate", "metal"),
 	wear("plate_pauldrons", "metal"),
@@ -1086,6 +1092,7 @@ classOutfit("outfit_warrior_frostborn", "Warrior", 1000, "❄", {
 	trim = "#9EC8E8",
 	leather = "#4A3A2E",
 	metal = "#A8B6C4",
+	gilt = "#C8DCEC",
 }, {
 	wear("chain_mail", "metal"),
 	wear("fur_collar", "leather"),
@@ -1132,6 +1139,7 @@ classOutfit("outfit_cleric_dawnguard", "Cleric", 1200, "❖", {
 	trim = "#F2C860",
 	leather = "#6B4A2B",
 	metal = "#E2C47A",
+	gilt = "#F2D27A",
 }, {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
@@ -1154,8 +1162,9 @@ classOutfit("outfit_hunter_greenwarden", "Hunter", 1000, "☘", {
 	main = "#2E4A2A",
 	second = "#3E5A2E",
 	trim = "#B8D27A",
-	leather = "#4A3424",
-	metal = "#6A7A5A",
+	leather = "#2C4026",
+	metal = "#8A9E6E",
+	gilt = "#7FA88A",
 }, {
 	wear("leather_vest", "leather"),
 	wear("hood", "main"),
@@ -1206,6 +1215,7 @@ classOutfit("outfit_mage_voidcaller", "Mage", 1200, "★", {
 	trim = "#3AC8C0",
 	leather = "#1E1A22",
 	metal = "#3A4250",
+	gilt = "#8AD0D0",
 }, {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),
@@ -1228,6 +1238,7 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	trim = "#D88A2A",
 	leather = "#4A2E1E",
 	metal = "#8A6A3A",
+	gilt = "#C87A2A",
 }, {
 	wear("robe_skirt", "main"),
 	wear("hood", "second"),

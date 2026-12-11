@@ -28,7 +28,8 @@ export type Garment = {
 -- sweater 9, jacket 10. A rigid accessory sits on the attachment of its handle; `field` = its HumanoidDescription
 -- property. Layered "Shirt" / "Pants" are 3D items, not the classic Shirt / Pants of an outfit (`shirt`, `pants`).
 export type CatalogType = { layered: boolean, order: number?, field: string? }
-export type Colors = { main: string, second: string, trim: string?, leather: string?, metal: string? }
+-- gilt (2026-12-11): the kit's gilded pieces (Data/ClassKits role "gold"); nil = the common gold
+export type Colors = { main: string, second: string, trim: string?, leather: string?, metal: string?, gilt: string? }
 export type OutfitSpec = {
 	colors: Colors,
 	body: { [string]: string }?, -- R15 part name -> colour role ("main", "second", "trim", "leather", "metal", "skin"); default BODY_ROLES

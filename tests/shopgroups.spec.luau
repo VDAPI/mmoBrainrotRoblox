@@ -29,13 +29,14 @@ describe("ShopGroups", function()
 			local count = 0
 			local lastOrder = 0
 			for _, group in groups do
-				local order = table.find(ShopGroups.ORDER, group.id)
+				local order = table.find(ShopGroups.ORDER, group.kind)
 				expect({ shop = shop.id, group = group.id, known = order ~= nil }).toEqual({
 					shop = shop.id,
 					group = group.id,
 					known = true,
 				})
-				expect((order :: number) > lastOrder).toBe(true)
+				expect((order :: number) >= lastOrder).toBe(true)
+				expect(order == lastOrder and group.kind ~= "weapon").toBe(false)
 				lastOrder = order :: number
 				expect(#group.entries > 0).toBe(true)
 				count += #group.entries
@@ -57,7 +58,7 @@ describe("ShopGroups", function()
 		local shop = Shops.get("vendor_warrior")
 		assert(shop, "vendor_warrior")
 		local groups = ShopGroups.group(shop.entries)
-		expect(groups[1].id).toBe("weapon")
+		expect(groups[1].kind).toBe("weapon")
 		for _, group in groups do
 			local last = 0
 			for _, entry in group.entries do
@@ -66,6 +67,36 @@ describe("ShopGroups", function()
 				last = level
 			end
 		end
+	end)
+
+	it("splits weapons into one bar per type, two-handed first", function()
+		local shop = Shops.get("vendor_warrior")
+		assert(shop, "vendor_warrior")
+		local seen: { [string]: boolean } = {}
+		local sawOneHanded = false
+		for _, group in ShopGroups.group(shop.entries) do
+			if group.kind ~= "weapon" then
+				continue
+			end
+			local wt = group.weaponType :: string
+			expect(seen[wt] == nil).toBe(true)
+			seen[wt] = true
+			if group.twoHanded then
+				expect(sawOneHanded).toBe(false)
+			else
+				sawOneHanded = true
+			end
+			for _, entry in group.entries do
+				local def = Items.get(entry.item)
+				assert(def and def.weapon, entry.item)
+				expect(def.type).toBe(wt)
+				expect(def.weapon.twoHanded == true).toBe(group.twoHanded == true)
+			end
+			local key, args = ShopGroups.title(group)
+			expect((Pl :: any)[key] ~= nil and (En :: any)[key] ~= nil).toBe(true)
+			expect((Pl :: any)[(args :: any).type] ~= nil).toBe(true)
+		end
+		expect(seen.sword1h and seen.sword2h).toBe(true)
 	end)
 
 	it("has a header in both languages for every group", function()

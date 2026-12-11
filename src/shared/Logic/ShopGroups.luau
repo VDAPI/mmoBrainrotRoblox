@@ -60,9 +60,71 @@ local function levelOf(entry: Shops.Entry, def: Items.ItemDef?): number
 	return entry.level or (if def then def.level else 0)
 end
 
-export type Group = { id: string, entries: { Shops.Entry } }
+-- 2026-12-11 (owner: "weapons in class shops get mixed up"): the weapons are split into one bar per weapon type,
+-- two-handed types first, then one-handed; `kind` is the ORDER id ("weapon" for every weapon bar), `id` is
+-- "weapon_<type>" for a weapon bar, `weaponType` / `twoHanded` name its header.
+export type Group = {
+	id: string,
+	kind: string,
+	weaponType: string?,
+	twoHanded: boolean?,
+	entries: { Shops.Entry },
+}
 
--- The entries in groups (only non-empty ones, in ORDER).
+-- Weapon bar order: two-handed bars before one-handed, then the bar whose cheapest entry asks the lowest level,
+-- then the type id (stable).
+local function weaponBars(list: { { entry: Shops.Entry, index: number, level: number } }): { Group }
+	local bars: { { group: Group, level: number } } = {}
+	local barOf: { [string]: { group: Group, level: number } } = {}
+	for _, row in list do
+		local def = Items.get(row.entry.item)
+		local weaponType = if def then def.type else "other"
+		local bar = barOf[weaponType]
+		if not bar then
+			local twoHanded = def ~= nil and def.weapon ~= nil and def.weapon.twoHanded == true
+			bar = {
+				group = {
+					id = `weapon_{weaponType}`,
+					kind = "weapon",
+					weaponType = weaponType,
+					twoHanded = twoHanded,
+					entries = {},
+				},
+				level = row.level,
+			}
+			barOf[weaponType] = bar
+			table.insert(bars, bar)
+		end
+		bar.level = math.min(bar.level, row.level)
+		table.insert(bar.group.entries, row.entry)
+	end
+	table.sort(bars, function(a, b)
+		local a2, b2 = a.group.twoHanded == true, b.group.twoHanded == true
+		if a2 ~= b2 then
+			return a2
+		end
+		if a.level ~= b.level then
+			return a.level < b.level
+		end
+		return a.group.id < b.group.id
+	end)
+	local out: { Group } = {}
+	for _, bar in bars do
+		table.insert(out, bar.group)
+	end
+	return out
+end
+
+-- Header of a group: Locale key and its args (a weapon bar: "Two-handed: Battle Axe").
+function ShopGroups.title(group: Group): (string, { [string]: any }?)
+	if group.weaponType then
+		local key = if group.twoHanded then "shop.group.weapon2h" else "shop.group.weapon1h"
+		return key, { type = `itemBase.{group.weaponType}` }
+	end
+	return `shop.group.{group.id}`, nil
+end
+
+-- The entries in groups (only non-empty ones, in ORDER; weapons as one bar per type, see weaponBars).
 function ShopGroups.group(entries: { Shops.Entry }): { Group }
 	local byGroup: { [string]: { { entry: Shops.Entry, index: number, level: number } } } = {}
 	for index, entry in entries do
@@ -87,7 +149,13 @@ function ShopGroups.group(entries: { Shops.Entry }): { Group }
 			end
 			return a.index < b.index
 		end)
-		local group: Group = { id = id, entries = {} }
+		if id == "weapon" then
+			for _, bar in weaponBars(list) do
+				table.insert(out, bar)
+			end
+			continue
+		end
+		local group: Group = { id = id, kind = id, entries = {} }
 		for _, row in list do
 			table.insert(group.entries, row.entry)
 		end

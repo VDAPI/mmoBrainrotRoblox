@@ -143,8 +143,15 @@ end
 -- What a character in the world carries that is no part of its look (2026-12-09): the respawn protection's glowing
 -- ball (EffectsController), the gathering pickaxe (GatherController), and whatever a viewport draws wrong or not at
 -- all.
-local NOT_LOOK_NAMES =
-	{ VaelthornRespawnGlow = true, VaelthornPickaxe = true, VaelthornRod = true } :: { [string]: boolean }
+local NOT_LOOK_NAMES = {
+	VaelthornRespawnGlow = true,
+	VaelthornPickaxe = true,
+	VaelthornRod = true,
+	-- the effects in the world (the aura's shell, the trail's attachments): PreviewFx draws them here
+	VaelthornAura = true,
+	VaelthornTrail = true,
+	VaelthornWeaponFx = true,
+} :: { [string]: boolean }
 local NOT_LOOK_CLASSES = {
 	"LuaSourceContainer",
 	"BillboardGui",

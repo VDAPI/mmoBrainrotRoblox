@@ -15,6 +15,7 @@ local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
+local VfxTextures = require("../Data/VfxTextures")
 
 local CosmeticLook = {}
 
@@ -246,18 +247,57 @@ function CosmeticLook.applyLure(model: Model, on: boolean)
 	end
 end
 
+-- An effect emitter from its CosmeticFx numbers (its texture when uploaded, else the plain default particle).
+local function fxEmitter(fx: CosmeticFx.Emitter, color: Color3): ParticleEmitter
+	local e = emitter(color, fx.rate, fx.size, fx.speed)
+	e.LightEmission = fx.light
+	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, fx.alpha[1]),
+		NumberSequenceKeypoint.new(1, fx.alpha[2]),
+	})
+	e.Acceleration = Vector3.new(0, fx.rise, 0)
+	local image = fx.texture and VfxTextures.idOf(fx.texture)
+	if image then
+		e.Texture = image
+	end
+	return e
+end
+
+-- 2026-12-11 (owner: the aura could not be seen): the motes rise on a shell round the body (an invisible massless
+-- box welded to the root, the emitter on its cylinder's surface) and a soft glow of the colour fills the root.
 function CosmeticLook.applyAura(model: Model, id: string?)
 	clear(model, AURA)
 	local def = id and Cosmetics.get(id)
 	local root = model:FindFirstChild("HumanoidRootPart")
-	if not def or def.kind ~= "aura" or not root then
+	if not def or def.kind ~= "aura" or not root or not root:IsA("BasePart") then
 		return
 	end
+	local color = Color3.fromHex(def.color)
 	local fx = CosmeticFx.AURA
-	local e = emitter(Color3.fromHex(def.color), fx.rate, fx.size, fx.speed)
+	local ring = fx.ring or 1.6
+	local span = fx.span or { -3, 2.4 }
+	local shell = Instance.new("Part")
+	shell.Name = AURA
+	-- the emitter's cylinder stands along the part's Y
+	shell.Size = Vector3.new(ring * 2, span[2] - span[1], ring * 2)
+	shell.Transparency = 1
+	shell.CanCollide = false
+	shell.CanQuery = false
+	shell.CanTouch = false
+	shell.Massless = true
+	shell.CastShadow = false
+	weld(shell, root, CFrame.new(0, (span[1] + span[2]) / 2, 0))
+	local e = fxEmitter(fx, color)
 	e.Name = AURA
-	e.Acceleration = Vector3.new(0, fx.rise, 0)
-	e.Parent = root
+	e.Shape = Enum.ParticleEmitterShape.Cylinder
+	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	e.Parent = shell
+	shell.Parent = model
+	local glow = fxEmitter(CosmeticFx.AURA_GLOW, color)
+	glow.Name = AURA
+	glow.Parent = root
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)
@@ -284,6 +324,7 @@ function CosmeticLook.applyTrail(model: Model, id: string?)
 	trail.LightEmission = fx.light
 	trail.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
 	trail.Transparency = NumberSequence.new(fx.alpha[1], fx.alpha[2])
+	trail.MinLength = 0.05
 	trail.Parent = root
 end
 
@@ -295,26 +336,26 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		return
 	end
 	local fx = CosmeticFx.WEAPON
-	local e = emitter(Color3.fromHex(def.color), fx.rate, fx.size, fx.speed)
+	local main = Color3.fromHex(def.color)
+	local e = fxEmitter(fx, main)
 	e.Name = WEAPON_FX
 	e.Parent = weapon
-	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it, adds
-	-- slower sparks of it and a soft glow of the main colour
+	-- 2026-12-11: every weapon effect glows with its main colour (it was only the two-colour ones)
+	local light = Instance.new("PointLight")
+	light.Name = WEAPON_FX
+	light.Color = main
+	light.Brightness = CosmeticFx.WEAPON_LIGHT.brightness
+	light.Range = CosmeticFx.WEAPON_LIGHT.range
+	light.Shadows = false
+	light.Parent = weapon
+	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it and adds
+	-- sparks of it
 	if def.color2 then
 		local second = Color3.fromHex(def.color2)
-		e.Color = ColorSequence.new(Color3.fromHex(def.color), second)
-		local fxSparks = CosmeticFx.WEAPON_SPARKS
-		local sparks = emitter(second, fxSparks.rate, fxSparks.size, fxSparks.speed)
+		e.Color = ColorSequence.new(main, second)
+		local sparks = fxEmitter(CosmeticFx.WEAPON_SPARKS, second)
 		sparks.Name = WEAPON_FX
-		sparks.LightEmission = fxSparks.light
 		sparks.Parent = weapon
-		local light = Instance.new("PointLight")
-		light.Name = WEAPON_FX
-		light.Color = Color3.fromHex(def.color)
-		light.Brightness = 0.8
-		light.Range = 6
-		light.Shadows = false
-		light.Parent = weapon
 	end
 end
 

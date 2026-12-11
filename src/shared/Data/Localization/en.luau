@@ -2910,6 +2910,8 @@ return {
 	["shop.requiresLevel"] = "Requires level {level}",
 	-- FIX 2026-10-14: groups of the Buy grid (Logic/ShopGroups) and the buy bar hint
 	["shop.group.weapon"] = "Weapons",
+	["shop.group.weapon2h"] = "Two-handed: {type}",
+	["shop.group.weapon1h"] = "One-handed: {type}",
 	["shop.group.offhand"] = "Off-hand",
 	["shop.group.helmet"] = "Helmets",
 	["shop.group.armor"] = "Armour",
