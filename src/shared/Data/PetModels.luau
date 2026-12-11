@@ -7,14 +7,22 @@
 --     detail, eye) or a fixed colour below, the motion one of Controllers/PetController's (tail, flapL, flapR, orbit);
 --   * a moving piece has a marker `<piece>-pivot` (a small cube) where it turns.
 -- A pet without a model of its own keeps its generated look (Logic/Anatomy).
+-- Owner 2026-12-11: the pets remade in Blender (tools/pets) are skinned: one textured MeshPart on bones plus the same
+-- three markers; Util/CosmeticLook keeps their texture and client/Anim/PetRig moves the bones (Data/PetRigs).
 
 local PetModels = {}
 
 PetModels.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd", pivot = "-pivot" })
 
--- Pet id -> model name in Assets.Pets (a pet not listed uses its own id).
+-- Pet id -> model name in Assets.Pets (a pet not listed uses its own id). Owner 2026-12-11: the snow fox has its own
+-- skinned model (tools/pets); until it is imported it wears the fox's (FALLBACK).
 PetModels.MODEL = table.freeze({
-	pet_s1_snowfox = "pet_fox",
+	pet_s1_snowfox = "pet_snowfox",
+} :: { [string]: string })
+
+-- A model name -> the model used while it is not in Assets.Pets.
+PetModels.FALLBACK = table.freeze({
+	pet_snowfox = "pet_fox",
 } :: { [string]: string })
 
 -- Colours no look sets (look colours win when the look has the key).

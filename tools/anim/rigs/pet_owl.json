@@ -1,0 +1,293 @@
+{
+ "model": "pet_owl",
+ "source": "tools/pets/build.py (Blender bpy, owner 2026-12-11 pet remake)",
+ "units": "studs",
+ "frame": "Blender->Roblox axes (Y up, Blender +Y front -> -Z); x, z from the pet__ref marker, y = 0 at the lowest vertex",
+ "size": [
+  1.97,
+  1.234,
+  0.744
+ ],
+ "bones": [
+  {
+   "name": "PetRoot",
+   "parent": null,
+   "head": [
+    0.0,
+    0.02,
+    -0.0
+   ],
+   "tail": [
+    0.0,
+    0.02,
+    -0.2
+   ]
+  },
+  {
+   "name": "Hips",
+   "parent": "PetRoot",
+   "head": [
+    0.0,
+    0.3,
+    0.02
+   ],
+   "tail": [
+    0.0,
+    0.5,
+    -0.0
+   ]
+  },
+  {
+   "name": "Chest",
+   "parent": "Hips",
+   "head": [
+    0.0,
+    0.5,
+    -0.0
+   ],
+   "tail": [
+    0.0,
+    0.68,
+    -0.02
+   ]
+  },
+  {
+   "name": "Neck",
+   "parent": "Chest",
+   "head": [
+    0.0,
+    0.68,
+    -0.02
+   ],
+   "tail": [
+    0.0,
+    0.78,
+    -0.03
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck",
+   "head": [
+    0.0,
+    0.78,
+    -0.03
+   ],
+   "tail": [
+    0.0,
+    1.12,
+    -0.05
+   ]
+  },
+  {
+   "name": "EarL",
+   "parent": "Head",
+   "head": [
+    -0.13,
+    1.04,
+    -0.03
+   ],
+   "tail": [
+    -0.21,
+    1.23,
+    0.01
+   ]
+  },
+  {
+   "name": "EarR",
+   "parent": "Head",
+   "head": [
+    0.13,
+    1.04,
+    -0.03
+   ],
+   "tail": [
+    0.21,
+    1.23,
+    0.01
+   ]
+  },
+  {
+   "name": "LidL",
+   "parent": "Head",
+   "head": [
+    -0.0878,
+    0.9094,
+    -0.1683
+   ],
+   "tail": [
+    -0.0383,
+    0.9094,
+    -0.1752
+   ]
+  },
+  {
+   "name": "LidR",
+   "parent": "Head",
+   "head": [
+    0.0878,
+    0.9094,
+    -0.1683
+   ],
+   "tail": [
+    0.1374,
+    0.9094,
+    -0.1614
+   ]
+  },
+  {
+   "name": "Wing1L",
+   "parent": "Chest",
+   "head": [
+    -0.2,
+    0.62,
+    -0.02
+   ],
+   "tail": [
+    -0.55,
+    0.8,
+    -0.06
+   ]
+  },
+  {
+   "name": "Wing2L",
+   "parent": "Wing1L",
+   "head": [
+    -0.55,
+    0.8,
+    -0.06
+   ],
+   "tail": [
+    -0.97,
+    0.95,
+    0.08
+   ]
+  },
+  {
+   "name": "Wing1R",
+   "parent": "Chest",
+   "head": [
+    0.2,
+    0.62,
+    -0.02
+   ],
+   "tail": [
+    0.55,
+    0.8,
+    -0.06
+   ]
+  },
+  {
+   "name": "Wing2R",
+   "parent": "Wing1R",
+   "head": [
+    0.55,
+    0.8,
+    -0.06
+   ],
+   "tail": [
+    0.97,
+    0.95,
+    0.08
+   ]
+  },
+  {
+   "name": "ThighL",
+   "parent": "Hips",
+   "head": [
+    -0.09,
+    0.29,
+    -0.0
+   ],
+   "tail": [
+    -0.1,
+    0.15,
+    -0.03
+   ]
+  },
+  {
+   "name": "ShinL",
+   "parent": "ThighL",
+   "head": [
+    -0.1,
+    0.15,
+    -0.03
+   ],
+   "tail": [
+    -0.1,
+    0.065,
+    -0.04
+   ]
+  },
+  {
+   "name": "FootL",
+   "parent": "ShinL",
+   "head": [
+    -0.1,
+    0.065,
+    -0.04
+   ],
+   "tail": [
+    -0.1,
+    0.042,
+    -0.13
+   ]
+  },
+  {
+   "name": "ThighR",
+   "parent": "Hips",
+   "head": [
+    0.09,
+    0.29,
+    -0.0
+   ],
+   "tail": [
+    0.1,
+    0.15,
+    -0.03
+   ]
+  },
+  {
+   "name": "ShinR",
+   "parent": "ThighR",
+   "head": [
+    0.1,
+    0.15,
+    -0.03
+   ],
+   "tail": [
+    0.1,
+    0.065,
+    -0.04
+   ]
+  },
+  {
+   "name": "FootR",
+   "parent": "ShinR",
+   "head": [
+    0.1,
+    0.065,
+    -0.04
+   ],
+   "tail": [
+    0.1,
+    0.042,
+    -0.13
+   ]
+  },
+  {
+   "name": "Tail1",
+   "parent": "Hips",
+   "head": [
+    0.0,
+    0.32,
+    0.15
+   ],
+   "tail": [
+    0.0,
+    0.12,
+    0.33
+   ]
+  }
+ ]
+}

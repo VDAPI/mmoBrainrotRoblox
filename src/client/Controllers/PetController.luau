@@ -11,12 +11,17 @@
 -- (faster when left behind), once they stand still it ambles round them (Logic/PetWander: points of a ring, a pause,
 -- a look at the owner or aside, on again), breathes while it stands and wags faster on the move. Flyers do the same
 -- at shoulder height. Each client keeps its own pet minds (cosmetic, nothing on the server).
+-- Owner 2026-12-11 (pets remade in Blender, tools/pets): a skinned pet (attribute PetModel) moves its bones by
+-- client/Anim/PetRig (Logic/PetMotion: gaits by its pace, a sit after standing, wingbeats, a frog's hops, blinking):
+-- it stands on its feet (no whole-model hop or breath) and a flyer leans by its own motion. Far from the camera the
+-- bones are updated less often (ANIM_FAR) and not at all beyond ANIM_OFF.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local PetRig = require(script.Parent.Parent.Anim.PetRig)
 local PetWander = require(ReplicatedStorage.Shared.Logic.PetWander)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
 
@@ -27,6 +32,10 @@ local PetController = {
 local FOLLOW_OFFSET = Vector3.new(2.6, 0, 2.4) -- the owner's back right, in the owner's space
 local TELEPORT_DISTANCE = 60
 local ANIMATED = { flap = true, orbit = true, tail = true }
+-- skinned pets: studs from the camera beyond which the bones update ANIM_FAR_RATE times a second, and not at all
+local ANIM_FAR = 90
+local ANIM_FAR_RATE = 15
+local ANIM_OFF = 220
 
 local MOVE = {
 	ownerMoving = 1.2, -- studs/s: above this the owner counts as moving
@@ -68,6 +77,9 @@ type PetState = {
 	phase: number,
 	ownerAt: Vector3?,
 	ownerSpeed: number,
+	still: number, -- seconds without moving (a skinned pet sits after a while)
+	shownYaw: number, -- the yaw of the last frame (the turn rate of a skinned pet's motion)
+	animAt: number, -- the clock of the bones' last update
 }
 
 local function wrap(angle: number): number
@@ -87,10 +99,29 @@ function PetController.Start()
 	local states: { [Instance]: PetState } = {}
 	-- Rest offsets of the animated parts from the pet's pivot, captured before the first frame.
 	local moving: { [Instance]: { Moving } } = {}
+	-- the bones of the skinned pets (and the pets with a rigid look)
+	local rigs: { [Instance]: PetRig.Rig } = {}
+	local rigless: { [Instance]: boolean } = {}
 	folder.ChildRemoved:Connect(function(pet)
 		states[pet] = nil
 		moving[pet] = nil
+		rigs[pet] = nil
+		rigless[pet] = nil
 	end)
+
+	local function rigOf(pet: Model): PetRig.Rig?
+		local known = rigs[pet]
+		if known or rigless[pet] then
+			return known
+		end
+		local made = PetRig.new(pet, Rng.seedOf(pet.Name) + (pet:GetAttribute("OwnerId") :: number? or 0))
+		if made then
+			rigs[pet] = made
+		else
+			rigless[pet] = true
+		end
+		return made
+	end
 
 	-- The ground ray sees terrain and collidable parts only (no grass, leaves, loot, effects), never people or pets.
 	local params = RaycastParams.new()
@@ -175,6 +206,9 @@ function PetController.Start()
 			phase = (seed % 1000) / 1000 * math.pi * 2,
 			ownerAt = nil,
 			ownerSpeed = 0,
+			still = 0,
+			shownYaw = yawOf(look.X, look.Z),
+			animAt = 0,
 		}
 		states[pet] = created
 		return created
@@ -197,6 +231,7 @@ function PetController.Start()
 				continue
 			end
 			local flying = pet:GetAttribute("Flies") == true
+			local rig = rigOf(pet)
 			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
 			local ownerFeet = root.Position.Y - (root.Size.Y / 2 + (if humanoid then humanoid.HipHeight else 2))
 			local liftAttr = pet:GetAttribute("PetLift")
@@ -290,6 +325,10 @@ function PetController.Start()
 				state.stride += pace * dt / MOVE.strideLength
 				local hop = math.abs(math.sin(state.stride * math.pi)) * math.min(MOVE.hopMax, pace * MOVE.hopPerSpeed)
 				local breath = if pace < 0.3 then (math.sin(clock * 2.2 + state.phase) + 1) * 0.5 * MOVE.breath else 0
+				if rig then
+					-- its legs step and its body bobs on the bones
+					hop, breath = 0, 0
+				end
 				height = state.y + lift + hop + breath
 				local lean = if groundY then normal:Lerp(Vector3.yAxis, 1 - MOVE.slopeLean).Unit else Vector3.yAxis
 				state.up = state.up:Lerp(lean, math.min(1, dt * 10)).Unit
@@ -299,12 +338,32 @@ function PetController.Start()
 			-- keep the facing flat to the slope (lookAt fails when face and up are parallel, never the case here)
 			local flatFace = (face - up * face:Dot(up)).Unit
 			local look = CFrame.lookAt(position, position + flatFace, up)
-			if flying and pace > 0.4 then
+			if flying and pace > 0.4 and not (rig and rig.flies) then
 				look *= CFrame.Angles(-math.min(MOVE.flyPitchMax, pace * MOVE.flyPitch), 0, 0)
 			end
 
 			local parts = movingOf(pet)
 			pet:PivotTo(look)
+			if rig then
+				-- the bones: the pace and the turn of this frame, how long it has stood; far away less often
+				state.still = if pace < 0.3 then state.still + dt else 0
+				local camera = Workspace.CurrentCamera
+				local far = if camera then (camera.CFrame.Position - position).Magnitude else 0
+				local since = clock - state.animAt
+				if far < ANIM_OFF and (far < ANIM_FAR or since >= 1 / ANIM_FAR_RATE) then
+					local turned = wrap(state.yaw - state.shownYaw)
+					PetRig.step(rig, {
+						now = clock,
+						dt = math.min(since, 0.25),
+						speed = pace,
+						yawRate = turned / math.max(since, 1e-3),
+						still = state.still,
+						snap = state.animAt == 0,
+					})
+					state.animAt = clock
+					state.shownYaw = state.yaw
+				end
+			end
 			state.wag += dt * (1 + math.min(1.5, pace * 0.15))
 			for _, m in parts do
 				local turnPart: CFrame

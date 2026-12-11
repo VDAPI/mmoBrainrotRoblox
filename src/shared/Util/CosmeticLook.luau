@@ -15,6 +15,7 @@ local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
+local PetRigs = require("../Data/PetRigs")
 local VfxTextures = require("../Data/VfxTextures")
 
 local CosmeticLook = {}
@@ -485,6 +486,109 @@ local function blenderPet(template: Model, look: any): Model?
 	return clone
 end
 
+-- Owner 2026-12-11 (pets remade in Blender, tools/pets): a skinned pet: one textured MeshPart on bones and the same
+-- three markers. The markers give the frame and scale; the mesh keeps its texture; an invisible "PetRoot" part at the
+-- pet's lowest point (the feet), front -Z, is the PrimaryPart the client moves and reads the bones from
+-- (client/Anim/PetRig, Data/PetRigs by the attribute PetModel). Nil without bones, markers or a rig for `name`.
+local function skinnedPet(template: Model, look: any, name: string): Model?
+	local rig = PetRigs.get(name)
+	if not rig then
+		return nil
+	end
+	local boned = false
+	for _, item in template:GetDescendants() do
+		if item:IsA("Bone") then
+			boned = true
+			break
+		end
+	end
+	local ref = petMarker(template, PetModels.MARKERS.ref)
+	local up = petMarker(template, PetModels.MARKERS.up)
+	local fwd = petMarker(template, PetModels.MARKERS.fwd)
+	if not boned or not ref or not up or not fwd then
+		return nil
+	end
+	local scale = 1 / math.max(1e-3, ref.Size.X)
+	local yAxis = (up.Position - ref.Position).Unit
+	local zAxis = -(fwd.Position - ref.Position).Unit
+	local frame = CFrame.fromMatrix(ref.Position, yAxis:Cross(zAxis), yAxis, zAxis)
+	local clone = template:Clone()
+	LookBuild.stripScripts(clone)
+	local meshes: { BasePart } = {}
+	for _, item in clone:GetDescendants() do
+		if item:IsA("BasePart") then
+			if string.find(PetMesh.clean(item.Name), "__", 1, true) then
+				item:Destroy() -- a marker
+				continue
+			end
+			item.Anchored = true
+			item.CanCollide = false
+			item.CanTouch = false
+			item.CanQuery = false
+			if rig.transparency then
+				item.Transparency = rig.transparency
+			end
+			table.insert(meshes, item)
+		elseif item:IsA("Humanoid") or item:IsA("AnimationController") then
+			item:Destroy() -- the bones are driven by hand (an importer's rig would fight them)
+		end
+	end
+	if #meshes == 0 then
+		clone:Destroy()
+		return nil
+	end
+	local bottom = math.huge
+	for _, part in meshes do
+		bottom = math.min(bottom, lowestY(frame:ToObjectSpace(part.CFrame), part.Size))
+	end
+	local root = Instance.new("Part")
+	root.Name = "PetRoot"
+	root.Size = Vector3.new(0.2, 0.2, 0.2)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanTouch = false
+	root.CanQuery = false
+	root.CastShadow = false
+	root.CFrame = frame * CFrame.new(0, bottom, 0)
+	root.Parent = clone
+	clone.PrimaryPart = root
+	if math.abs(scale - 1) > 1e-3 then
+		clone:ScaleTo(clone:GetScale() * scale)
+	end
+	-- a glowing pet: a light and (a spirit) sparkles round its body
+	local glow = if type(look) == "table" then look.glow else nil
+	if type(glow) == "string" then
+		local g = PetRigs.GLOW
+		local _, size = clone:GetBoundingBox()
+		local at = Instance.new("Attachment")
+		at.Name = "PetGlow"
+		at.Position = Vector3.new(0, size.Y * g.at, 0)
+		at.Parent = root
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromHex(glow)
+		light.Range = g.range
+		light.Brightness = g.brightness
+		light.Shadows = false
+		light.Parent = at
+		if rig.sparkle then
+			local e = Instance.new("ParticleEmitter")
+			e.Color = ColorSequence.new(Color3.fromHex(glow))
+			e.LightEmission = 1
+			e.Rate = g.rate
+			e.Lifetime = NumberRange.new(g.life[1], g.life[2])
+			e.Speed = NumberRange.new(g.speed[1], g.speed[2])
+			e.SpreadAngle = Vector2.new(180, 180)
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, g.size), NumberSequenceKeypoint.new(1, 0) })
+			e.Transparency =
+				NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+			e.Parent = at
+		end
+	end
+	clone:SetAttribute("PetModel", name)
+	return clone
+end
+
 function CosmeticLook.buildPet(id: string): Model?
 	local def = Cosmetics.get(id)
 	if not def or def.kind ~= "pet" then
@@ -494,9 +598,24 @@ function CosmeticLook.buildPet(id: string): Model?
 	local lift = 0.5
 	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Pets")
-	local template = folder and (folder:FindFirstChild(PetMesh.model(id)) or folder:FindFirstChild(id))
-	local blender = if template and template:IsA("Model") then blenderPet(template, def.look) else nil
-	if blender then
+	local template: Instance? = nil
+	if folder then
+		for _, name in PetMesh.candidates(id) do
+			template = folder:FindFirstChild(name)
+			if template then
+				break
+			end
+		end
+	end
+	local skinned = if template and template:IsA("Model") then skinnedPet(template, def.look, template.Name) else nil
+	local blender = if skinned
+		then nil
+		elseif template and template:IsA("Model") then blenderPet(template, def.look)
+		else nil
+	if skinned then
+		model = skinned
+		lift = 0
+	elseif blender then
 		model = blender
 		lift = 0
 	elseif template and template:IsA("Model") then

@@ -89,6 +89,9 @@
   głowy zmierzony w Studio (walec z zaokrągleniem ok. 0,3, jak w `headgeo.py`). Do ustawienia w Studio
   `BodyLooks.faceLayout` (wysokość oczu i ust każdej twarzy, `brows = false` dla twarzy z własnymi brwiami). Typ ciała
   na figurze blokowej i podglądy kształtu nieobejrzane.
+- **Pety ze szkieletem (2026-12-11):** 8 GLB (`art/pets`, `do_wgrania\pety_nowe`) czekają na import (Import 3D, potem
+  `sort_imports.luau`, zastępują stare `pet_*`); do tego czasu pety mają stary sztywny wygląd. Nieobejrzane w Studio
+  Play: wielkość w grze, ruch kości (siad, lot, skoki), garderoba (model w pozie spoczynkowej), światło ognika.
 - **Stroje warstwowe (2026-12-11):** 10 FBX `lc_*` w `do_wgrania\stroje_warstwowe` czekają na import (Import 3D, potem
   `sort_imports.luau`); do tego czasu mag, kapłan i łowca noszą sztywne szaty. Nieobejrzane w Studio: klatki ciała na
   żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
@@ -96,8 +99,7 @@
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`
-  czekają na import GLB do `ReplicatedStorage.Assets.ClassLooks`; do tego czasu postaci noszą stare stroje. Pety z
-  Blendera (7 GLB) czekają na import do `Assets.Pets`.
+  czekają na import GLB do `ReplicatedStorage.Assets.ClassLooks`; do tego czasu postaci noszą stare stroje.
 - **Efekty umiejętności z Blendera (2026-12-07):** kod gotowy (`Vfx/MeshFx`, `Data/VfxMeshes`), 16 siatek `fx_*` czeka
   na import do `ReplicatedStorage.Assets.Vfx`; do tego czasu efekty mają stary wygląd. Nieobejrzane w Studio.
 - **Pasek HUD z przypinaniem (2026-12-07):** kod gotowy (`Logic/HudBar`, „⋯” z listą, PPM / przytrzymanie);

@@ -57,6 +57,10 @@ export type Input = {
 	-- (a style with `pinFeet`) where the root stands in the world: { x, z, yaw } (the skeleton's units; yaw + turns the
 	-- front, -Z, toward -X), from the client each frame; without it the root goes where `speed` and `yawRate` take it
 	rootAt: { number }?,
+	-- (owner 2026-12-11, Logic/PetMotion) an additive pose of QuadPose controls (a pet's sit) at `poseWeight` 0..1; while
+	-- it is held (weight over 0.1) no fidget starts
+	pose: Controls?,
+	poseWeight: number?,
 }
 export type Instance = {
 	skel: QuadPose.Skeleton,
@@ -1240,6 +1244,7 @@ function QuadMotion.step(inst: Instance, input: Input): QuadPose.Posed
 		and not stunned
 		and not input.combat
 		and inst.move < 0.05
+		and (input.poseWeight or 0) < 0.1
 		and now >= inst.nextFidget
 		and #style.fidgets > 0
 	then
@@ -1371,6 +1376,11 @@ function QuadMotion.step(inst: Instance, input: Input): QuadPose.Posed
 		end
 		add(controls, "kside", math.clamp((inst.trunkS - side) * trunk.gain, -0.6, 0.6))
 		add(controls, "kpitch", math.clamp((inst.trunkF - fwd) * trunk.gain, -0.6, 0.6))
+	end
+	-- (a pet's sit, Logic/PetMotion) the caller's pose on top
+	local pose, poseWeight = input.pose, input.poseWeight or 0
+	if pose and poseWeight > 0 then
+		addAll(controls, pose, poseWeight)
 	end
 	-- 6. a dragon: the tail's spring, the wings' controls turned into their joints'
 	if dragon then

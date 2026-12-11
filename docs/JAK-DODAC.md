@@ -571,3 +571,12 @@
   (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są,
   nigdy w podglądzie) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
+- **Pet ze szkieletem (Blender)** (2026-12-11): specyfikacja `tools/pets/spec_<id>.py` (kształty SDF, kości, malowanie;
+  czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
+  Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,
+  zrzut do `tools/anim/rigs/`. Ruch: wpis w `Data/PetRigs` (`kind` quad / owl / dragon / frog / wisp; `lids` = kierunek
+  kości `LidL` / `LidR` ze zrzutu; `ground` = łańcuchy nad ziemią z końcówką ostatniej kości ze zrzutu; czworonóg:
+  `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
+  `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
+  <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
+  `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`).

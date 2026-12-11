@@ -16652,3 +16652,16 @@ Zgłoszenia właściciela z gry na żywo.
   wszystkich warstw, `layers`), `Util/AvatarBuild.placeLayered` (kolor, materiał, `WrapLayer.Order`, `AutoSkin`),
   `tools/studio/sort_imports.luau` (`lc_*` → `Assets.Layered`, znacznik `_Att` jako attachment), test `layeredlook.spec`,
   przepis w `docs/JAK-DODAC.md`. Pliki do importu: `do_wgrania\stroje_warstwowe` (10 FBX, instrukcja, podgląd).
+## 2026-12-11 Pety od nowa w Blenderze (8 modeli ze szkieletem, tekstury, ruch)
+- `tools/pets` (bpy 5.3.1, Python 3.13): `sdf.py` / `creature.py` / `quad.py` (rzeźba SDF → siatka → wagi → UV →
+  malowanie tekseli i normalne futra → szkielet i skin → GLB ze znacznikami `__ref/__up/__fwd`, zrzut szkieletu,
+  podgląd), `petkit.py`, `texel.py`, specyfikacje `spec_fox|snowfox|hound|cat|owl|dragon|frog|wisp.py`, `build.py`;
+  QA ruchu: `qa_motion.luau` (ruch z kodu gry na zrzucie) + `qa_render.py` (pozuje GLB i renderuje).
+- Kod: `Data/PetRigs` (rodzaj ruchu, role kości czworonogów, siad dopasowany do zrzutu, powieki, łańcuchy nad ziemią,
+  stałe ruchu), `Logic/PetMotion` (czworonogi przez `QuadMotion` + siad, sowa, smok, żaba, ognik, mruganie),
+  `client/Anim/PetRig`, `PetController` (rig, prędkość, obrót, czas bezruchu, dławienie z odległością),
+  `Util/CosmeticLook.skinnedPet` (skala ze znaczników, `PetRoot`, przezroczystość i iskry ognika), `PetModels.FALLBACK`,
+  `PetMesh.candidates`, `QuadMotion` (`pose`, `poseWeight`).
+- Pliki: `art/pets/*.glb` (8), zrzuty `tools/anim/rigs/pet_*.json`; do importu `do_wgrania\pety_nowe` + INSTRUKCJA.
+  Testy `petrigs.spec` (nic pod ziemią z końcówkami kości, bez skoków między klatkami, siad, skrzydła, skok, orbita),
+  `petmesh.spec`. Przepis „pet ze szkieletem” w `docs/JAK-DODAC.md`.

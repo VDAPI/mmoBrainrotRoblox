@@ -6630,3 +6630,14 @@
   za udami (sztywne spodnie pod nim), szerokie rękawy biorą najwyżej 0.3 ruchu dłoni. Warstwa ≤ 4000 trójkątów.
 - Wygląd zakłada się dopiero, gdy wszystkie jego warstwy są w miejscu; w podglądach okien zostaje sztywny zestaw.
   Assety z 2026-12-07 (`Layered.mage_robe` itd.) nie są już czytane. Szablony Robloxa nie idą do publicznego repo.
+## 2026-12-11 Pety od nowa w Blenderze: jedna siatka ze szkieletem, ruch z kodu
+- Każdy pet to jedna siatka z teksturą (kolor + mapa normalnych futra / łusek / piór) na szkielecie (GLB z `tools/pets`);
+  ruch liczy `Logic/PetMotion` i pisze `Bone.Transform` (bez klipów animacji). Model z teksturą nie jest barwiony
+  kolorami wyglądu kosmetyku (te zostają dla starych modeli i podglądu Anatomy).
+- Lis śnieżny dostaje własny model `pet_snowfox` (lis polarny z szalikiem); bez niego bierze `pet_fox`
+  (`PetModels.FALLBACK`). Kolejność: model ze szkieletem, stary sztywny z Blendera, klon, Anatomy.
+- Czworonogi chodzą przez `QuadMotion` (styl canine) i po kilku sekundach stania siadają: siad to pozycja dodana do chodu
+  (`QuadMotion` `pose` / `poseWeight`, w czasie siadu bez wierceń); lisy i kot owijają ogon wokół łap, ogar kładzie go
+  za sobą. Sowa i smok latają (skrzydła rozłożone w modelu), żaba skacze, ognik unosi się z kryształami na orbicie.
+- Ogon czworonoga i łapy żaby nigdy nie wchodzą w ziemię: łańcuch obraca się o najmniejszy kąt w swoim górnym stawie
+  (`PetRigs.ground`), więc stopa żaby na ziemi odpycha ją przy wyskoku, a ogon przesuwa się po ziemi.

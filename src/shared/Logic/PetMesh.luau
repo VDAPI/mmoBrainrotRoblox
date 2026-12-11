@@ -56,4 +56,19 @@ function PetMesh.model(id: string): string
 	return PetModels.MODEL[id] or id
 end
 
+-- The model names to look for in Assets.Pets, in order: the pet's model, its stand-in, the pet's own id.
+function PetMesh.candidates(id: string): { string }
+	local out: { string } = {}
+	local function add(name: string?)
+		if name and not table.find(out, name) then
+			table.insert(out, name)
+		end
+	end
+	local model = PetMesh.model(id)
+	add(model)
+	add(PetModels.FALLBACK[model])
+	add(id)
+	return out
+end
+
 return PetMesh

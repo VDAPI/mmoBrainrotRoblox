@@ -1,0 +1,237 @@
+--!strict
+-- Owner 2026-12-11 (pets remade in Blender, tools/pets): the skinned pets (one textured mesh on an armature per pet,
+-- ReplicatedStorage.Assets.Pets.<model>) and how Logic/PetMotion moves their bones:
+--   * `quad` (fox, snow fox, hound, cat): Logic/QuadMotion in the `style` of Data/QuadStyles on the role `map` (the
+--     wolf's joints), a sit after `sitAfter` seconds standing (QuadPose controls `sit`, its feet planted);
+--   * `owl` and `dragon`: they fly beside the owner: wings opened from their modelled pose and beating, legs tucked;
+--   * `frog`: sits, hops along the ground while it travels, its throat pulsing;
+--   * `wisp`: floats, its flames flicker, its arms wave, its crystals (Mote bones) orbit it.
+-- Every pet blinks: its Lid bones turn by `blink` radians about their side axis (`lids`, model axes at rest, the lid
+-- bone's head to tail in the rig dump tools/anim/rigs/<model>.json; tests/petrigs.spec checks them).
+-- Model axes are the pet root's (Roblox: +X right, +Y up, front -Z). Bone names are tools/pets' skeletons.
+
+local QuadRigs = require("./QuadRigs")
+
+export type Lids = { L: { number }, R: { number } }
+-- A chain of bones (from its top joint down) that never sinks into the ground: when one of its joints after the first
+-- or the last bone's `tip` (model frame, from its joint at rest: the bone's tail in the rig dump, tests/petrigs.spec
+-- checks it) would go below `floor` studs, the chain turns about its first joint, the least turn that lifts it there.
+export type Grounded = { chain: { string }, tip: { number }, floor: number }
+export type Rig = {
+	kind: string, -- "quad" | "owl" | "dragon" | "frog" | "wisp"
+	style: string?, -- quad: Data/QuadStyles
+	map: QuadRigs.Rig?, -- quad: the bone roles
+	sit: { [string]: number }?, -- quad: QuadPose controls of the sit (added with the sit's weight)
+	sitAfter: number?, -- quad: seconds standing before it sits
+	lids: Lids,
+	blink: number, -- radians the lids turn to close
+	ground: { Grounded }?, -- chains kept out of the ground (a walker's tail, a frog's legs)
+	transparency: number?, -- the mesh's (a spirit's glassy body)
+	sparkle: boolean?, -- sparkles round the body in the look's glow colour (PetRigs.GLOW)
+}
+
+local PetRigs = {}
+
+local function rad(d: number): number
+	return math.rad(d)
+end
+
+-- The quadrupeds' skeleton (tools/pets/quad.py): Hips, Spine1, Spine2, Chest, Neck1, Neck2, Head, Jaw, ears, lids,
+-- legs scapula / arm / forearm / wrist / paw and thigh / shin / hock / foot, Tail1..Tail5.
+local function quadMap(): QuadRigs.Rig
+	local function front(t: string): { QuadRigs.Joint }
+		return {
+			{ bone = "Scap" .. t, swing = 0.25 },
+			{ bone = "Arm" .. t, swing = 0.75, fold = 0.35, spread = 1 },
+			{ bone = "Fore" .. t, fold = -1 },
+			{ bone = "Wrist" .. t, fold = 0.85 },
+			{ bone = "Paw" .. t, paw = 1 },
+		}
+	end
+	local function hind(t: string): { QuadRigs.Joint }
+		return {
+			{ bone = "Thigh" .. t, swing = 1, fold = 0.3, spread = 1 },
+			{ bone = "Shin" .. t, fold = -1 },
+			{ bone = "Hock" .. t, fold = 0.9 },
+			{ bone = "Foot" .. t, paw = 1 },
+		}
+	end
+	return {
+		body = "Hips",
+		spine = {
+			{ bone = "Spine1", share = 0.3 },
+			{ bone = "Spine2", share = 0.35 },
+			{ bone = "Chest", share = 0.35 },
+		},
+		neck = { { bone = "Neck1", share = 0.55 }, { bone = "Neck2", share = 0.45 } },
+		head = "Head",
+		jaw = { bone = "Jaw", sign = 1 },
+		ears = { L = "EarL", R = "EarR" },
+		tail = { "Tail1", "Tail2", "Tail3", "Tail4", "Tail5" },
+		legs = { FL = front("L"), FR = front("R"), HL = hind("L"), HR = hind("R") },
+	}
+end
+
+-- The sit (QuadPose controls; leg lengths, radians): the body turns nose up about the shoulders, the hind feet come
+-- forward under it and every foot stays planted, the paws curled to lie flat (the planted legs tilt them), the head a
+-- little up (at its owner); the tail lies on the ground (its bones' line about its own radius up), per bone (tP / tY,
+-- degrees Tail1..Tail5): the foxes and the cat wrap it round the right side to the front paws, the hound lays it out
+-- behind. The tails and curls were fitted on the rig dumps (tests/petrigs.spec keeps the whole sit above the ground).
+local function sitPose(
+	tailPitch: { number },
+	tailYaw: { number },
+	frontPaw: number,
+	hindPaw: number
+): { [string]: number }
+	local pose: { [string]: number } = {
+		bpitch = rad(30),
+		bpz = -1.15,
+		bpy = -0.1,
+		by = -0.06,
+		FLk = 1,
+		FRk = 1,
+		FLz = 0.04,
+		FRz = 0.04,
+		HLk = 1,
+		HRk = 1,
+		HLz = -0.3,
+		HRz = -0.3,
+		FLp = rad(frontPaw),
+		FRp = rad(frontPaw),
+		HLp = rad(hindPaw),
+		HRp = rad(hindPaw),
+		npitch = rad(-4),
+		hpitch = rad(14),
+		earL = rad(-8),
+		earR = rad(-8),
+	}
+	for i = 1, 5 do
+		pose["tP" .. i] = rad(tailPitch[i])
+		pose["tY" .. i] = rad(tailYaw[i])
+	end
+	return pose
+end
+
+local TAIL = { "Tail1", "Tail2", "Tail3", "Tail4", "Tail5" }
+
+local function tailGround(tip: { number }, floor: number): { Grounded }
+	return { { chain = TAIL, tip = tip, floor = floor } }
+end
+
+local function lids(x: number, z: number): Lids
+	return { L = { x, 0, -z }, R = { x, 0, z } }
+end
+
+local QUAD_BLINK = rad(125)
+
+local RIGS: { [string]: Rig } = {
+	pet_fox = {
+		kind = "quad",
+		style = "canine",
+		map = quadMap(),
+		sit = sitPose({ 30, 7, -8, -16, -17 }, { 52, 49, 46, 42, 40 }, 32, -35),
+		sitAfter = 7,
+		ground = tailGround({ 0, 0.06, 0.215 }, 0.04),
+		lids = lids(0.941, 0.339),
+		blink = QUAD_BLINK,
+	},
+	pet_snowfox = {
+		kind = "quad",
+		style = "canine",
+		map = quadMap(),
+		sit = sitPose({ 32, 7, -9, -16, -17 }, { 53, 49, 46, 42, 39 }, 34, -35),
+		sitAfter = 7,
+		ground = tailGround({ 0, 0.06, 0.215 }, 0.04),
+		lids = lids(0.941, 0.339),
+		blink = QUAD_BLINK,
+	},
+	pet_hound = {
+		kind = "quad",
+		style = "canine",
+		map = quadMap(),
+		sit = sitPose({ -54, -15, -4, -2, -2 }, { 19, 30, 30, 27, 25 }, 45, -35),
+		sitAfter = 6,
+		ground = tailGround({ 0, 0.09, -0.009 }, 0.03),
+		lids = lids(0.968, 0.251),
+		blink = QUAD_BLINK,
+	},
+	pet_cat = {
+		kind = "quad",
+		style = "canine",
+		map = quadMap(),
+		sit = sitPose({ -16, -36, -60, -66, -63 }, { 61, 40, 30, 21, 18 }, 52, -33),
+		sitAfter = 5,
+		ground = tailGround({ 0, 0.095, -0.076 }, 0.03),
+		lids = lids(0.972, 0.234),
+		blink = QUAD_BLINK,
+	},
+	pet_owl = { kind = "owl", lids = lids(0.99, 0.139), blink = QUAD_BLINK },
+	pet_dragon = { kind = "dragon", lids = lids(0.947, 0.323), blink = QUAD_BLINK },
+	pet_frog = {
+		kind = "frog",
+		lids = lids(0.671, 0.741),
+		blink = QUAD_BLINK,
+		ground = {
+			{ chain = { "ThighL", "ShinL", "FootL", "ToesL" }, tip = { -0.073, -0.007, -0.159 }, floor = 0.02 },
+			{ chain = { "ThighR", "ShinR", "FootR", "ToesR" }, tip = { 0.073, -0.007, -0.159 }, floor = 0.02 },
+			{ chain = { "ArmL", "ForeL", "HandL" }, tip = { 0, -0.012, -0.098 }, floor = 0.02 },
+			{ chain = { "ArmR", "ForeR", "HandR" }, tip = { 0, -0.012, -0.098 }, floor = 0.02 },
+		},
+	},
+	pet_wisp = { kind = "wisp", lids = lids(0.972, 0.234), blink = QUAD_BLINK, transparency = 0.12, sparkle = true },
+}
+
+-- A glowing pet (the look's `glow`): its light and (`sparkle`) its sparkles, at `at` of its height above the feet.
+PetRigs.GLOW = table.freeze({
+	range = 9,
+	brightness = 1.4,
+	at = 0.45,
+	rate = 7,
+	life = { 0.8, 1.5 },
+	size = 0.16,
+	speed = { 0.2, 0.7 },
+})
+
+-- How the motions move (seconds, studs per second, radians; the hop in the pet's own leg lengths).
+PetRigs.MOTION = table.freeze({
+	blinkEvery = { 2.4, 6.5 }, -- seconds between blinks (a double blink now and then)
+	blinkTime = 0.18,
+	quadSpeedCap = 16, -- leg lengths per second the gait is drawn at most (faster: the feet slide, the cadence holds)
+	sitIn = 0.9, -- seconds to sit down / stand up
+	sitOut = 0.3,
+	-- flyers
+	owlFlapHz = 2.6,
+	owlFlapAmp = rad(38),
+	owlGlide = 0.45, -- share of the time an owl on the move glides (wings held level)
+	dragonFlapHz = 1.7,
+	dragonFlapAmp = rad(34),
+	-- frog
+	hopTime = 0.42, -- seconds in the air
+	hopHeight = 0.9, -- leg lengths at the top of a hop
+	hopPitch = rad(18), -- nose up off the push, down into the landing
+	frogThigh = rad(155), -- the thighs swing back (then in toward the body) to throw the legs out behind
+	frogThighIn = rad(25),
+	frogKnee = rad(135), -- how far the knee and the ankle open (nearly straight)
+	frogAnkle = rad(140),
+	frogTuck = rad(55), -- the front legs swept back in the air
+	frogReach = rad(35), -- and reaching ahead for the landing
+	croakEvery = { 3.5, 7 },
+	-- wisp
+	wispBob = 0.06, -- studs
+	moteSpeed = { 1.3, -0.95, 1.7 }, -- radians per second of each crystal round the body
+})
+
+function PetRigs.get(model: string): Rig?
+	return RIGS[model]
+end
+
+function PetRigs.models(): { string }
+	local out = {}
+	for name in RIGS do
+		table.insert(out, name)
+	end
+	table.sort(out)
+	return out
+end
+
+return PetRigs
