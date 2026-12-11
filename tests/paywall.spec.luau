@@ -257,22 +257,27 @@ T.describe("Paywall (S120, DESIGN-17 §0.2)", function()
 		end
 	end)
 
-	T.it("gold packs (owner 2026-12-10): always limited, at most ~1.5 levels of income a week at 70", function()
-		local perWeek = 0
-		for _, entry in Products.shop do
-			if entry.kind == "gold" then
-				T.expect({ entry.key, entry.cat, entry.itemId }).toEqual({ entry.key, "gold", nil })
-				T.expect({ entry.key, (entry.goldPerLevel or 0) > 0 }).toEqual({ entry.key, true })
-				T.expect({ entry.key, entry.dailyLimit ~= nil or entry.weeklyLimit ~= nil })
-					.toEqual({ entry.key, true })
-				perWeek += Premium.goldOf(entry, 1) * (if entry.dailyLimit
-					then entry.dailyLimit * 7
-					else entry.weeklyLimit or 0)
+	T.it(
+		"gold packs (owner 2026-12-10): always limited, at most 4,500 gold x level a week (~8 levels of income at 70, kept by the owner 2026-12-11)",
+		function()
+			local perWeek = 0
+			for _, entry in Products.shop do
+				if entry.kind == "gold" then
+					T.expect({ entry.key, entry.cat, entry.itemId }).toEqual({ entry.key, "gold", nil })
+					T.expect({ entry.key, (entry.goldPerLevel or 0) > 0 }).toEqual({ entry.key, true })
+					T.expect({ entry.key, entry.dailyLimit ~= nil or entry.weeklyLimit ~= nil })
+						.toEqual({ entry.key, true })
+					perWeek += Premium.goldOf(entry, 1) * (if entry.dailyLimit
+						then entry.dailyLimit * 7
+						else entry.weeklyLimit or 0)
+				end
 			end
+			-- 100 x 2 x 7 + 300 x 7 + 1000 = 4,500 gold x level a week: at 70 ~315k gold, ~8 levels of monster income
+			-- (~12.5 h of farming, tests/Balance). Audit 2026-12-11 measured it; the owner chose to keep it, so this cap only
+			-- stops it from growing further without a decision.
+			T.expect(perWeek <= 4500).toBe(true)
 		end
-		-- 100 x 2 x 7 + 300 x 7 + 1000 = 4,500 gold x level a week
-		T.expect(perWeek <= 4500).toBe(true)
-	end)
+	)
 
 	T.it("2. the Scroll of Protection is 1 a day", function()
 		local found = 0

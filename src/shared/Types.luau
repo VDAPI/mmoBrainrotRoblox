@@ -39,6 +39,11 @@ export type ItemInstance = {
 	-- S134k: bought for Hunter's Marks (the Huntmaster's shop): merchants pay nothing for it (ItemValue.canSell), it
 	-- stacks only with the same (Inventory.canMerge)
 	ns: boolean?,
+	-- Owner 2026-12-11: bound for good by its source (a reward, a currency shop, the premium shops: Binding.LOCKED_SOURCES);
+	-- the Scroll of Unbinding refuses it (Binding.canUnbind)
+	bl: boolean?,
+	-- Owner 2026-12-11: made at the smith (BlacksmithService); dismantling it gives no Legend Core back (Logic/Dismantle)
+	cr: boolean?,
 	-- S154: the look worn (Logic/Transmog key; absent = the item's own look). Only the look: read through
 	-- Transmog.current / displayDef, never by stats, requirements or the weapon pool
 	tm: string?,

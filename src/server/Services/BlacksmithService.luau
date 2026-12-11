@@ -109,6 +109,7 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	if recipe.el then
 		item.el = recipe.el
 	end
+	item.cr = true -- owner 2026-12-11: no Legend Core back when dismantled (Logic/Dismantle.drops)
 	Binding.apply(item, "craft") -- owner 2026-12-11: a crafted Mythic binds on pickup like a dropped one
 	if not InventoryService.CanFit(player, { item }) then
 		return false, "inventory.full"

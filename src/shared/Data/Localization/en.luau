@@ -1555,6 +1555,7 @@ return {
 	["scroll.protection.hint"] = "Scrolls of Protection are used at the smith when upgrading.",
 	["scroll.oblivion.done"] = "The stat points of your active build set have been reset.",
 	["scroll.unbind.none"] = "You have no bound items.",
+	["scroll.unbind.locked"] = "Rewards and shop purchases stay bound.",
 	["scroll.unbind.done"] = "{name} is no longer bound.",
 	["scroll.unbind.pick"] = "Pick a bound item to unbind.",
 	["teleport.channel"] = "Returning to the city…",

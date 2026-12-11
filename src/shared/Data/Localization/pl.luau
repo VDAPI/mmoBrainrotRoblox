@@ -1555,6 +1555,7 @@ return {
 	["scroll.protection.hint"] = "Zwoju Ochrony używasz u kowala przy ulepszaniu.",
 	["scroll.oblivion.done"] = "Punkty statystyk aktywnego zestawu zostały zresetowane.",
 	["scroll.unbind.none"] = "Nie masz związanych przedmiotów.",
+	["scroll.unbind.locked"] = "Nagrody i zakupy ze sklepów zostają przypisane.",
 	["scroll.unbind.done"] = "{name} nie jest już związany.",
 	["scroll.unbind.pick"] = "Wybierz związany przedmiot do rozwiązania.",
 	["teleport.channel"] = "Powrót do miasta…",

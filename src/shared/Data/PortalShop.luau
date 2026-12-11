@@ -18,18 +18,20 @@ export type Entry = {
 }
 
 -- Owner 2026-12-11 ("teleport stones too cheap"): gold x4-5 (return 20 -> 100, map 200 -> 800, dungeon 600 -> 2400,
--- one dungeon 400 -> 1600); the items' buyPrice (Data/Items/Consumables) follows.
+-- one dungeon 400 -> 1600); the items' buyPrice (Data/Items/Consumables) follows. Owner 2026-12-11 (audit): one
+-- region's dungeon stone costs by that region's level (Meadows 500, Duskwood 1100, Ashen 1700, Frostpeak 2300), always
+-- below the any-dungeon stone (2400).
 local LIST: { Entry } = {
 	{ itemId = "stone_return", permId = "stone_return_perm", gold = 100, piece = 5, perm = 250 },
 	{ itemId = "stone_map", permId = "stone_map_perm", gold = 800, piece = 10, perm = 500 },
 	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", gold = 2400, piece = 15, perm = 700 },
-	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 1600, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 1600, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 1600, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 500, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 1100, piece = 10, perm = 400 },
+	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 1700, piece = 10, perm = 400 },
 	{
 		itemId = "stone_dungeon_frostpeak",
 		permId = "stone_dungeon_frostpeak_perm",
-		gold = 1600,
+		gold = 2300,
 		piece = 10,
 		perm = 400,
 	},

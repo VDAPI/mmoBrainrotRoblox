@@ -58,12 +58,27 @@ function Binding.ruleFrom(item: ItemInstance, source: Source, def: ItemDef?): Ru
 	return stronger(rule, if Data.CONSUMABLE[d.category] then spec.consumable else spec.goods)
 end
 
--- Binds `item` when its rule from `source` is "pickup" (never unbinds). Mutates and returns the item.
+-- Sources whose binding is for good (owner 2026-12-11): rewards and what earned currencies or shards buy stay bound,
+-- the Scroll of Unbinding works on loot and other gear only.
+local LOCKED_SOURCES: { [string]: boolean } = { reward = true, currency = true, premium = true }
+Binding.LOCKED_SOURCES = LOCKED_SOURCES
+
+-- Binds `item` when its rule from `source` is "pickup" (never unbinds); a locked source marks it `bl`. Mutates and
+-- returns the item.
 function Binding.apply(item: ItemInstance, source: Source): ItemInstance
 	if Binding.ruleFrom(item, source) == "pickup" then
 		item.bound = true
+		if LOCKED_SOURCES[source] then
+			item.bl = true
+		end
 	end
 	return item
+end
+
+-- Whether the Scroll of Unbinding may free `item`: bound, and neither bound for good (`bl`) nor a shop purchase that
+-- never turns into gold (`ns`: Hunter's Marks, Arena Tokens, the Wandering Merchant, older saves without `bl`).
+function Binding.canUnbind(item: ItemInstance): boolean
+	return item.bound == true and item.bl ~= true and item.ns ~= true
 end
 
 -- Whether a stack of `defId` (or a piece of gear of `rarity`) from `source` comes bound (shop windows say so first).

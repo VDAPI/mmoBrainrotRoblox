@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 
+local Binding = require(Shared.Logic.Binding)
 local Items = require(Shared.Data.Items)
 local Net = require(Shared.Net)
 local Types = require(Shared.Types)
@@ -69,6 +70,9 @@ local function unbind(player: Player, location: string, key: string): (boolean, 
 	local def = item and Items.get(item.id)
 	if not item or not def or def.category ~= "equipment" or not item.bound then
 		return false, "error.badRequest"
+	end
+	if not Binding.canUnbind(item) then
+		return false, "scroll.unbind.locked" -- owner 2026-12-11: rewards and currency purchases stay bound
 	end
 	InventoryService.Remove(player, "scroll_unbind", 1)
 	item.bound = false

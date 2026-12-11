@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -55,13 +56,13 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Fusion.Child
 		end
 		for slot, item in use(equipment) or {} do
 			local def = Items.get(item.id)
-			if item.bound and slot ~= "backpack" and def and def.category == "equipment" then
+			if Binding.canUnbind(item) and slot ~= "backpack" and def and def.category == "equipment" then
 				add("eq", slot, item)
 			end
 		end
 		for key, item in use(inventory) or {} do
 			local def = Items.get(item.id)
-			if item.bound and def and def.category == "equipment" then
+			if Binding.canUnbind(item) and def and def.category == "equipment" then
 				add("inv", key, item)
 			end
 		end

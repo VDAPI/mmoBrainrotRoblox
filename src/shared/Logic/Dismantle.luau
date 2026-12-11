@@ -2,7 +2,8 @@
 -- Dismantling equipment into essences (DESIGN §7). Pure. Outcomes per rarity in Data/Rarities `dismantle`:
 --   Common 1–2 dust · Unique 2–4 dust + 25 % shard · Heroic 1–3 shards + 20 % crystal ·
 --   Legendary 1–2 crystals + 1 Legend Core · Mythic 2–3 crystals + 2 Legend Cores.
--- Upgraded items also give back half of the essences spent on their upgrades (rounded down).
+-- Upgraded items also give back half of the essences spent on their upgrades (rounded down). Owner 2026-12-11: a crafted
+-- item (`cr`) gives no Legend Core back, so crafting and dismantling never makes cores or free crystals.
 
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
@@ -47,9 +48,20 @@ function Dismantle.upgradeRefund(item: Types.ItemInstance): { Material }
 	return refund
 end
 
+-- The rarity's dismantle drops for this item (a crafted one without the Legend Core).
+function Dismantle.drops(item: Types.ItemInstance): { any }
+	local list = {}
+	for _, drop in Rarities.get(item.rarity).dismantle do
+		if not (item.cr == true and drop.id == "legend_core") then
+			table.insert(list, drop)
+		end
+	end
+	return list
+end
+
 function Dismantle.roll(item: Types.ItemInstance, rng: Rng.Rng): { Material }
 	local result: { Material } = {}
-	for _, drop in Rarities.get(item.rarity).dismantle do
+	for _, drop in Dismantle.drops(item) do
 		if drop.chance == nil or rng:chance(drop.chance) then
 			add(result, drop.id, rng:int(drop.min, drop.max))
 		end
@@ -63,7 +75,7 @@ end
 -- Expected outcome for the preview: { id, min, max } ranges; chance-based drops have min 0.
 function Dismantle.preview(item: Types.ItemInstance): { { id: string, min: number, max: number } }
 	local list = {}
-	for _, drop in Rarities.get(item.rarity).dismantle do
+	for _, drop in Dismantle.drops(item) do
 		table.insert(list, { id = drop.id, min = if drop.chance then 0 else drop.min, max = drop.max })
 	end
 	for _, material in Dismantle.upgradeRefund(item) do

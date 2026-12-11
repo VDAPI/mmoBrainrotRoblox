@@ -52,6 +52,8 @@ Transmog.KEEP = table.freeze({
 	"rv",
 	"rr",
 	"ns",
+	"bl",
+	"cr",
 })
 
 local TIERS: { number } = Items.bases.tiers

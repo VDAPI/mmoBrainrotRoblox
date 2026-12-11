@@ -16720,3 +16720,8 @@ Zgłoszenia właściciela z gry na żywo.
 - `Logic/SideQuests.choiceLevel` + `rollChoice(..., charLevel)`, `SideQuestService.ensureChoice` podaje poziom postaci;
   test w `sidequests.spec`. Wygładzenia mnożnika EXP 18–22 nie wprowadzono: skok mnożnika trzyma równe tempo
   (h(20)/h(19) 1,01), po wygładzeniu poziom 20 trwałby 1,8× dłużej niż 19 (strażnik S91 ≤ 1,30).
+## 2026-12-11 Decyzje audytu: kamienie, rozbiór, zwój, paczki złota
+- `Data/PortalShop` (kamienie krain 500/1100/1700/2300), `Logic/Dismantle.drops` + `BlacksmithService` (`cr`), `Logic/Binding`
+  (`LOCKED_SOURCES`, `bl`, `canUnbind`), `ScrollService` + `UnbindPicker` (błąd `scroll.unbind.locked`), `Types` (`bl`, `cr`),
+  `Transmog.KEEP`. Testy: smith, binding, paywall (opis paczek złota).
+

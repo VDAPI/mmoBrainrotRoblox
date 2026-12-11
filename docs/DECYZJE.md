@@ -6536,7 +6536,7 @@
 ## 2026-12-10 ekonomia: wartość przedmiotów, gildie, złoto za Smoczą Walutę (właściciel + tester)
 - Wartość ekwipunku = 8 × ilvl × sellMul × slotMul (sellMul raz, nie do kwadratu): Zwykły 1, Unikatowy 2,5, Heroiczny 6, Legendarny 15, Mityczny 40. Legendarny ilvl 70 ~8,4 tys. złota zamiast ~0,9 tys.; daje rynkowi podłogę ceny. `buyMul` 4 → 3 i `craftMul` 3 → 2,25: ceny Zwykłych u NPC i złoto kucia dokładnie bez zmian. Dochód ze sprzedaży dropu ~×1,8 (zwykłe potwory), to ok. +3–5% całego dochodu poziomu (złoto questów dominuje).
 - Umiejętności gildii 1–10 (było 1–5), poziomy 6–10 od poziomu gildii 12/14/16/18/20 i 0,9–4 mln × mnożnik; Rozbudowa dalej max 5 (45 osób). Uczty gildii (Kupców / Łowców / Szczęścia, 2 h, koszt + za członka) to powtarzalny zlew złota skarbca.
-- Paczki złota za Smoczą Walutę (sekcja „Złoto”): 100/300/1000 × poziom, limity 2/dzień, 1/dzień, 1/tydzień. Ryzyko: złoto kupuje przedmioty od graczy na aukcji, czyli pośrednio moc; limity trzymają to poniżej ~2 poziomów dochodu na tydzień.
+- Paczki złota za Smoczą Walutę (sekcja „Złoto”): 100/300/1000 × poziom, limity 2/dzień, 1/dzień, 1/tydzień. Ryzyko: złoto kupuje przedmioty od graczy na aukcji, czyli pośrednio moc; limity: 4 500 × poziom złota na tydzień (audyt 2026-12-11: na 70. ok. 8 poziomów dochodu, nie ~2; właściciel zostawił).
 - 2026-12-09 (właściciel: „drzwi są pootwierane”): skrzydło drzwi z paczki Quaternius jest jednostronne (widać je tylko
   od środka), więc drzwi domów kitu były czarną dziurą w pusty dom. `KitAssets.place` wstawia zamknięte skrzydło
   (`Data/Kit.doorLeaf`, pozycja `leaf` wariantu domu) tuż za licem ściany, przed skalą i rozciągnięciem.
@@ -6691,3 +6691,7 @@
 ### 2026-12-11 właściciel: nagroda z questa pobocznego wg poziomu postaci
 - Wybór przedmiotów z questa pobocznego losuje się na poziomie postaci, najwyżej na poziomie questa
   (`SideQuests.choiceLevel`): quest wzięty 2 poziomy wcześniej nie daje rzeczy, których nie da się założyć.
+- 2026-12-11 właściciel (audyt): kamień do lochu jednej krainy kosztuje wg jej poziomu: Łąki 500, Bór 1100, Pustkowia 1700, Szczyty 2300 złota (kamień do dowolnego lochu 2400 bez zmian).
+- 2026-12-11 właściciel (audyt): przedmiot wykuty u kowala (`cr`) przy rozbiorze nie oddaje Rdzenia Legendy (rzemiosło + rozbiór nie tworzy rdzeni ani darmowych kryształów).
+- 2026-12-11 właściciel (audyt): Zwój Rozwiązania nie działa na przedmioty z nagród, sklepów za waluty i premium (`bl`, a w starych zapisach `ns`); `Binding.canUnbind`.
+- 2026-12-11 właściciel: paczki złota zostają (4 500 × poziom / tydz.); test paywall opisuje prawdziwą skalę.

@@ -170,6 +170,39 @@ T.describe("Dismantle", function()
 		T.expect(refund).toEqual({ { id = "essence_dust", n = 6 }, { id = "essence_shard", n = 2 } })
 	end)
 
+	T.it("a crafted Legendary / Mythic gives no Legend Core back (owner 2026-12-11)", function()
+		local rng = Rng.new(7)
+		for _, rarity in { Rarities.LEGENDARY, Rarities.MYTHIC } do
+			local dropped = item(rarity, 0)
+			local crafted = item(rarity, 0)
+			crafted.cr = true
+			local function cores(list: { any }): number
+				local n = 0
+				for _, m in list do
+					if m.id == "legend_core" then
+						n += m.n or m.max
+					end
+				end
+				return n
+			end
+			T.expect(cores(Dismantle.roll(dropped, rng)) > 0).toBe(true)
+			T.expect(cores(Dismantle.roll(crafted, rng))).toBe(0)
+			T.expect(cores(Dismantle.preview(crafted))).toBe(0)
+			-- every recipe of the rarity costs at least one Legend Core, so craft -> dismantle never makes one
+			for _, recipe in Crafting.list do
+				if recipe.rarity == rarity then
+					local spent = 0
+					for _, m in recipe.materials do
+						if m.id == "legend_core" then
+							spent += m.n
+						end
+					end
+					T.expect({ recipe.id, spent >= 1 }).toEqual({ recipe.id, true })
+				end
+			end
+		end
+	end)
+
 	T.it("only equipment can be dismantled", function()
 		T.expect(Dismantle.canDismantle(item(1, 0))).toBe(true)
 		T.expect(Dismantle.canDismantle(ItemRoll.makeStack("essence_dust", 5, "y"))).toBe(false)

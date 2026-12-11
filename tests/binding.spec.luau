@@ -76,6 +76,24 @@ T.describe("Binding: the rule of every category and source (owner 2026-10-31)", 
 		end
 	)
 
+	T.it(
+		"the Scroll of Unbinding frees loot only: rewards and currency / premium purchases stay bound (2026-12-11)",
+		function()
+			local dropped = Binding.apply(gear("sword1h_30", 5), "drop") -- a Mythic binds on pickup by its rarity
+			T.expect(dropped.bound).toBe(true)
+			T.expect(Binding.canUnbind(dropped)).toBe(true)
+			for _, source in { "reward", "currency", "premium" } do
+				local item = Binding.apply(gear("sword1h_30", 2), source :: any)
+				T.expect({ source, item.bound, Binding.canUnbind(item) }).toEqual({ source, true, false })
+			end
+			local old = gear("sword1h_30", 2)
+			old.bound = true
+			old.ns = true -- a Hunt shop chest item of an older save, without `bl`
+			T.expect(Binding.canUnbind(old)).toBe(false)
+			T.expect(Binding.canUnbind(gear("sword1h_30", 2))).toBe(false) -- not bound at all
+		end
+	)
+
 	T.it("materials, herbs, fish, ore, tools: free; a currency shop binds what it sells", function()
 		for _, id in { "essence_dust", "essence_crystal", "legend_core", "herb_moonpetal", "fish_goldfin", "ore_iron" } do
 			T.expect({ id, rules(stack(id)) })
