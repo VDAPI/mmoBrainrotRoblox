@@ -2,7 +2,9 @@
 -- Cloak of Luring on the HUD (S122, DESIGN-17 §3): right of the login reward button, below the elixir icons. Shown
 -- only while the account has cloak time (never a dead button); the time left under the icon. States: on (gold
 -- frame), off (grey), paused (on, but the state branch `lure.blocked` names a block: amber frame, dimmed glyph and
--- the reason in the tooltip). Click / tap switches it (LureToggle; the server answers with a toast).
+-- the reason in the tooltip). Owner 2026-12-11: click / tap USES it (UI/LureUse, like the key V): every ordinary
+-- monster around is pulled at once; the cooldown's seconds stand on the button until it is ready again. Switching
+-- the cape on and off stays in the game menu and the Dragon Shop.
 -- Owner 2026-11-10 ("too much text"; UI plan package A): the tooltip is "Cloak of Luring: on · 2 h" (the time left
 -- without its word, it is the countdown under the icon too).
 -- Package A review (owner 2026-11-10): paused, the line says "paused" and the block's sentence is its details (it named
@@ -14,14 +16,12 @@ local Workspace = game:GetService("Workspace")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
-local Net = require(ReplicatedStorage.Shared.Net)
+local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
+local LureUse = require(script.Parent.Parent.Parent.LureUse)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
-local RequestGuard = require(ReplicatedStorage.Shared.Logic.RequestGuard)
-local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -64,10 +64,15 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 		local rt = use(runtime)
 		return if use(on) and type(rt) == "table" and type(rt.blocked) == "string" then rt.blocked else nil
 	end)
+	local waitFor = scope:Computed(function(use): number
+		return LureUse.wait(use(runtime), use(now))
+	end)
 	local timeText = scope:Computed(function(use): string
 		local key, args = Lure.timeKey(use(left))
 		return Text.get(use, key, args)
 	end)
+
+	local keyLabel = Keybinds.Label(scope, "lure")
 
 	-- package A review (owner 2026-11-10, Logic/PotionPress): a touch held for the tooltip was reading it, so its release
 	-- does not switch the cloak
@@ -78,14 +83,17 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
-		Text = GLYPH,
+		Text = scope:Computed(function(use): string
+			local w = use(waitFor)
+			return if w > 0 then tostring(w) else GLYPH
+		end),
 		TextScaled = true,
 		FontFace = Theme.Fonts.BodyBold,
 		TextColor3 = scope:Computed(function(use): Color3
 			return if use(on) then CLOAK else Theme.Iron.TextMuted
 		end),
 		TextTransparency = scope:Computed(function(use): number
-			return if use(blocked) ~= nil then 0.45 else 0
+			return if use(blocked) ~= nil or use(waitFor) > 0 then 0.45 else 0
 		end),
 		[OnEvent("InputBegan")] = function(input: InputObject)
 			pressedAt = if input.UserInputType == Enum.UserInputType.Touch then os.clock() else nil
@@ -96,16 +104,7 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 			if heldFor >= PotionPress.TIP_HOLD then
 				return
 			end
-			local wanted = not Fusion.peek(on)
-			task.spawn(function()
-				local ok, err = Net.Invoke("LureToggle", wanted)
-				if ok then
-					Sounds.play("levelUp")
-				elseif not RequestGuard.isSilent(err) then
-					Sounds.play("error")
-					Toast.push(Text.now(err or "error.internal"), "error")
-				end
-			end)
+			LureUse.use()
 		end,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -137,6 +136,8 @@ local function LureButton(scope: Scope, position: Fusion.UsedAs<UDim2>): Instanc
 				elseif use(on) then Text.get(use, "hud.lure.on")
 				else Text.get(use, "hud.lure.off")
 			return Text.get(use, "hud.lure", { state = state, time = use(timeText) })
+				.. " · "
+				.. Text.get(use, "hud.lure.key", { key = use(keyLabel) })
 		end),
 		scope:Computed(function(use): string?
 			local reason = use(blocked)

@@ -280,25 +280,27 @@ T.describe("S122 Lure", function()
 			{ idle = false },
 			{ targetable = false },
 			{ level = 41 },
-			{ distance = 25.1 },
+			{ distance = Config.Lure.radius + 0.1 },
 			{ lair = true }, -- S134i: a guard of an Elite II hideout
 		}
 		for _, fields in refused do
 			T.expect(Lure.eligible(candidate(fields), 30)).toBe(false)
 		end
-		T.expect(Lure.eligible(candidate({ level = 40, distance = 25 }), 30)).toBe(true)
+		T.expect(Lure.eligible(candidate({ level = 40, distance = Config.Lure.radius }), 30)).toBe(true)
 		T.expect(Lure.eligible(candidate({ level = 20 }), 30)).toBe(true)
 	end)
 
 	T.it("pick: the limit counts whole groups, nearest first, deterministic", function()
 		T.expect(#Lure.pick({ candidate() }, 30, Config.Lure.maxPulled)).toBe(0)
+		-- the limit leaves room for 3 groups of 2 (owner 2026-12-11: maxPulled 15, so 9 already fight the player)
+		local fighting = Config.Lure.maxPulled - 6
 		local groups = {
 			candidate({ ref = "a", group = "g1", cost = 2, distance = 4 }),
 			candidate({ ref = "b", group = "g2", cost = 2, distance = 8 }),
 			candidate({ ref = "c", group = "g3", cost = 2, distance = 12 }),
 			candidate({ ref = "d", group = "g4", cost = 2, distance = 16 }),
 		}
-		local picked = Lure.pick(groups, 30, 0)
+		local picked = Lure.pick(groups, 30, fighting)
 		local refs, total = {}, 0
 		for _, c in picked do
 			table.insert(refs, c.ref)
@@ -306,14 +308,15 @@ T.describe("S122 Lure", function()
 		end
 		T.expect(refs).toEqual({ "a", "b", "c" })
 		T.expect(total).toBe(6)
-		T.expect(#Lure.pick({ candidate({ group = "big", cost = 7 }) }, 30, 0)).toBe(0)
+		T.expect(#Lure.pick({ candidate({ group = "big", cost = Config.Lure.maxPulled + 1 }) }, 30, 0)).toBe(0)
+		T.expect(#Lure.pick(groups, 30, 0)).toBe(4) -- with no fight going, one use takes every group around
 		local same = Lure.pick({
 			candidate({ ref = "x", group = "g", cost = 2, distance = 3 }),
 			candidate({ ref = "y", group = "g", cost = 2, distance = 5 }),
 		}, 30, 0)
 		T.expect(#same).toBe(1)
 		T.expect(same[1].ref).toBe("x")
-		local again = Lure.pick(groups, 30, 0)
+		local again = Lure.pick(groups, 30, fighting)
 		T.expect(#again).toBe(#picked)
 		for i, c in again do
 			T.expect(c.ref).toBe(picked[i].ref)

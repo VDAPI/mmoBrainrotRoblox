@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local ActionMenu = require(script.Parent.Parent.UI.Components.ActionMenu)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local EquipFit = require(ReplicatedStorage.Shared.Logic.EquipFit)
@@ -574,12 +575,17 @@ function ItemController.Init(registry)
 	})
 end
 
--- Potion hotkeys (DESIGN §9 uses Z/X/C; C opens the character window, so energy is on V). Rebindable (S17).
+-- Potion hotkeys (DESIGN §9 uses Z/X/C). Rebindable (S17). Owner 2026-12-11: one key (X) drinks the class
+-- resource potion, mana or energy by the character's class (V went to the Cloak of Luring).
 local POTION_ACTIONS: { [string]: string } = {
 	potion_hp = "hp",
-	potion_mana = "mana",
-	potion_energy = "energy",
+	potion_mana = "res",
 }
+
+local function resourceKind(): string
+	local def = Classes.get(State.Get({ "character", "class" }) or "")
+	return if def and def.resource == "energy" then "energy" else "mana"
+end
 
 function ItemController.Start()
 	UserInputService.InputBegan:Connect(function(input, processed)
@@ -589,7 +595,7 @@ function ItemController.Start()
 		local action = Keybinds.actionFor(input.KeyCode)
 		local kind = if action then POTION_ACTIONS[action] else nil
 		if kind then
-			ItemController.UsePotion(kind)
+			ItemController.UsePotion(if kind == "res" then resourceKind() else kind)
 		end
 	end)
 end

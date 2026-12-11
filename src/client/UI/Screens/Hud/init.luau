@@ -63,6 +63,7 @@ local SprintButton = require(script.SprintButton)
 local BlessingBadge = require(script.BlessingBadge)
 local BlessingIcon = require(script.BlessingIcon)
 local Minimap = require(script.Minimap)
+local LureTouchButton = require(script.LureTouchButton)
 local MountButton = require(script.MountButton)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NavBar = require(script.NavBar)
@@ -1326,6 +1327,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			}),
 			SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
 			MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
+			LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
 			PvpToggle(scope),
 			DeathScreen(scope, {
 				-- W28: "Top up" on the death screen opens the Dragon Shop on the currency tab

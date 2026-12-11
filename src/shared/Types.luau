@@ -616,7 +616,8 @@ export type PvpState = { pendingTarget: boolean?, switchAt: number?, lockedUntil
 
 -- S122: the Cloak of Luring at runtime (LureService; only while it has time and is on): the Locale key of the block
 -- that pauses it (Logic/UseBlocks.key) and how many monsters the last pulse drew.
-export type LureRuntime = { blocked: string?, pulled: number? }
+-- Owner 2026-12-11: `readyAt` = os.time() when the next use may pull (the key / button cooldown).
+export type LureRuntime = { blocked: string?, pulled: number?, readyAt: number? }
 
 -- S134d: Auto Potions at runtime (AutoPotionService; only while active): the Locale key of the block that pauses it.
 export type AutoPotionRuntime = { blocked: string? }

@@ -1294,7 +1294,7 @@ export const pl = {
   "premiumItems.bound": "Związany: bez sprzedaży, aukcji i wymiany",
   "premiumItems.blocked": "Nie działa:",
   "premiumItems.lure": "Płaszcz Przynęty",
-  "premiumItems.lure.pull": "Co {n} s przyciąga zwykłe potwory z promienia {r}",
+  "premiumItems.lure.pull": "Klawisz V: ściąga naraz wszystkie zwykłe potwory z promienia {r}, potem odnawia się {n} s",
   "premiumItems.lure.max": "Najwyżej {n} potworów walczących z tobą naraz",
   "premiumItems.lure.gap": "Tylko potwory w zasięgu {n} poziomów od ciebie",
   "premiumItems.lure.only": "Nigdy Elity, Elity II, bossowie ani potwory wydarzeń",

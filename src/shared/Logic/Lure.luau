@@ -1,6 +1,6 @@
 --!strict
 -- Cloak of Luring rules (DESIGN-17 §3, S122), pure: the account time (account.lure, real time, runs offline too)
--- and which monsters one pulse pulls (Config.Lure). Where it does not work: Logic/UseBlocks (LureService asks
+-- and which monsters one use pulls (Config.Lure; owner 2026-12-11: used on a key, V, every eligible monster around). Where it does not work: Logic/UseBlocks (LureService asks
 -- src/server/UseGuards first). The pull itself (threat) and the candidates' fields come from LureService.
 
 local Config = require("../Config")
@@ -85,7 +85,7 @@ function Lure.eligible(c: Candidate, playerLevel: number): boolean
 		and c.distance <= Config.Lure.radius
 end
 
--- The candidates one pulse pulls: at most Config.Lure.maxPulled monsters fighting the player at once (`fighting`
+-- The candidates one use pulls: at most Config.Lure.maxPulled monsters fighting the player at once (`fighting`
 -- already do). A group pull engages every member (S19), so a candidate costs its whole group and one group is taken
 -- once; a group bigger than the limit is never pulled. Nearest first (ties: lower level). Deterministic.
 function Lure.pick(candidates: { Candidate }, playerLevel: number, fighting: number): { Candidate }

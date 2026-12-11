@@ -55,7 +55,7 @@ S.file(
 			fullElixir = rec("FullElixirInfo", { cooldown = "int", dailyLimit = "int", blocked = arr("name") }),
 			lure = rec("LureInfo", {
 				radius = "int",
-				interval = "int",
+				cooldown = "int",
 				maxPulled = "int",
 				levelGap = "int",
 				blocked = arr("name"),
@@ -184,7 +184,7 @@ function Premium.build(ctx: any): any
 			},
 			lure = {
 				radius = Config.Lure.radius,
-				interval = Config.Lure.interval,
+				cooldown = Config.Lure.cooldown,
 				maxPulled = Config.Lure.maxPulled,
 				levelGap = Config.Lure.levelGap,
 				blocked = blocks("lure"),

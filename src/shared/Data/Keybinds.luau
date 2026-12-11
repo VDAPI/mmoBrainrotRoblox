@@ -43,8 +43,10 @@ local actions: { Action } = {
 	{ id = "skill_9", default = "Nine", labelKey = "keys.skill.9", group = "combat" },
 	{ id = "skill_10", default = "Zero", labelKey = "keys.skill.10", group = "combat" },
 	{ id = "potion_hp", default = "Z", labelKey = "keys.potion.hp", group = "combat" },
-	{ id = "potion_mana", default = "X", labelKey = "keys.potion.mana", group = "combat" },
-	{ id = "potion_energy", default = "V", labelKey = "keys.potion.energy", group = "combat" },
+	-- owner 2026-12-11: one key for the class resource potion (a class has mana or energy, never both), so V is free
+	-- for the Cloak of Luring; the old "potion_energy" override is ignored (Logic/Keybinds reads listed actions only)
+	{ id = "potion_mana", default = "X", labelKey = "keys.potion.res", group = "combat" },
+	{ id = "lure", default = "V", labelKey = "keys.lure", group = "combat" }, -- owner 2026-12-11: Cloak of Luring pull
 	{ id = "target_next", default = "Tab", labelKey = "menu.keys.target", group = "combat" },
 	{ id = "target_clear", default = "Q", labelKey = "keys.target.clear", group = "combat" },
 	{ id = "sprint", default = "LeftControl", labelKey = "keys.sprint", group = "world" },

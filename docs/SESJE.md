@@ -16667,3 +16667,9 @@ Zgłoszenia właściciela z gry na żywo.
   `petmesh.spec`. Przepis „pet ze szkieletem” w `docs/JAK-DODAC.md`.
 - Wiki: 7 obrazków petów (`wiki/public/img/mobs/pet_*.webp`, także nowy ogar) z `tools/pets/wiki_render.py`;
   `tools/wiki-renders/render.py` pomija wpisy `fixed` z istniejącymi plikami (manifest liczy ich bajty).
+
+## 2026-12-11 Płaszcz Przynęty pod V
+- `Config.Lure` { cooldown 30, radius 40, maxPulled 15 } (bez `interval`), `LureService` (use/LureUse, readyAt w stanie
+  `lure`), klient `Controllers/LureController`, `UI/LureUse`, `Hud/LureButton` (klik = użycie, sekundy odnowienia),
+  `Hud/LureTouchButton`; `Data/Keybinds` (`lure` = V, `potion_mana` = mikstura zasobu, bez `potion_energy`),
+  `ItemController`, `PotionBar`. Testy paywall/premiumuse na nowe limity; wiki (Premium: cooldown zamiast interval).

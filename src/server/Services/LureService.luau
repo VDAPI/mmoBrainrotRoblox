@@ -1,12 +1,14 @@
 --!strict
 -- Cloak of Luring (DESIGN-17 §3, S122): account time bought for Dragon Shards (account.lure = { untilTs, on }, real
--- time, runs offline too; Logic/Lure). While it is on and has time:
---   * the dark red cape (Util/CosmeticLook.applyLure) is on the character for everyone, also where it is paused;
---   * every Config.Lure.interval s ordinary idle monsters near the player are pulled onto them (Logic/Lure.pick:
---     never Elites, Elites II, bosses, boss helpers or world event monsters; whole groups, at most maxPulled
---     fighting the player at once) through Monster.AddThreat (the taunt path: engage pulls the group);
+-- time, runs offline too; Logic/Lure). While it is on and has time the dark red cape (Util/CosmeticLook.applyLure) is
+-- on the character for everyone, also where it is paused.
+-- Owner 2026-12-11: no more pulses every 8 s. The player uses it (LureUse: key "lure" = V, or the HUD button; a use
+-- with time left puts the cape on): every ordinary idle monster within Config.Lure.radius is pulled onto them at once
+-- (Logic/Lure.pick: never Elites, Elites II, bosses, boss helpers or world event monsters; whole groups, at most
+-- maxPulled fighting the player) through Monster.AddThreat (the taunt path: engage pulls the group), then
+-- Config.Lure.cooldown s pass before the next use (a use that pulls nothing does not start it);
 --   * where it does not work is the one list Logic/UseBlocks.LISTS.lure asked through src/server/UseGuards; the
---     state branch `lure` = { blocked = Locale key?, pulled = last pulse } tells the HUD.
+--     state branch `lure` = { blocked = Locale key?, pulled = last use, readyAt = os.time() of the next } tells the HUD.
 -- No stats and no rewards: a pulled monster dies through CombatService like any other (credit from damage).
 
 local Players = game:GetService("Players")
@@ -43,7 +45,7 @@ local PlayerStateService: any
 local CharacterService: any
 local MonsterService: any
 
-local nextPulse: { [Player]: number } = {}
+local readyAt: { [Player]: number } = {} -- os.time() when the next use may pull
 local published: { [Player]: string } = {}
 local capeOn: { [Player]: boolean } = {}
 local wasActive: { [Player]: boolean } = {}
@@ -55,7 +57,7 @@ local function lureOf(player: Player): Lure.State?
 end
 
 local function forget(player: Player)
-	nextPulse[player] = nil
+	readyAt[player] = nil
 	published[player] = nil
 	capeOn[player] = nil
 	wasActive[player] = nil
@@ -63,7 +65,7 @@ local function forget(player: Player)
 end
 
 local function publish(player: Player, value: Types.LureRuntime?)
-	local sig = if value then `{value.blocked or ""}|{value.pulled or 0}` else ""
+	local sig = if value then `{value.blocked or ""}|{value.pulled or 0}|{value.readyAt or 0}` else ""
 	if published[player] == sig then
 		return
 	end
@@ -140,13 +142,17 @@ local function pull(player: Player): number
 	return pulled
 end
 
--- One loop step for `player` (also right after toggling and from /lure pulse with `force`, which skips the
--- interval). Returns the monsters pulled now and the block key, if any.
-local function step(player: Player, force: boolean?): (number, string?)
+local function runtime(player: Player, blocked: string?): Types.LureRuntime
+	return { blocked = blocked, pulled = lastPulled[player], readyAt = readyAt[player] }
+end
+
+-- One loop step for `player` (also right after toggling): the cape, the expiry toast and the HUD's state branch.
+-- Returns the block key, if any.
+local function step(player: Player): string?
 	local character = PlayerStateService.GetCharacter(player)
 	if PlayerStateService.GetPhase(player) ~= "playing" or not character then
 		publish(player, nil)
-		return 0, nil
+		return nil
 	end
 	local state = lureOf(player)
 	local active = Lure.active(state, os.time())
@@ -158,23 +164,46 @@ local function step(player: Player, force: boolean?): (number, string?)
 	if not active then
 		lastPulled[player] = nil
 		publish(player, nil)
-		return 0, nil
+		return nil
 	end
 	local reason = UseGuards.first(player, UseBlocks.LISTS.lure)
 	local blocked = if reason then UseBlocks.key("lure", reason) else nil
-	publish(player, { blocked = blocked, pulled = lastPulled[player] })
+	publish(player, runtime(player, blocked))
+	return blocked
+end
+
+-- One use (LureUse, admin /lure pulse with `force`, which skips the cooldown): pulls every eligible monster around
+-- the player. Returns (ok, error key?, monsters pulled).
+local function use(player: Player, force: boolean?): (boolean, string?, number)
+	local data: Types.AccountData? = DataService.GetData(player)
+	if not data or PlayerStateService.GetPhase(player) ~= "playing" then
+		return false, "error.wrongPhase", 0
+	end
+	local now = os.time()
+	if Lure.left(data.lure, now) <= 0 then
+		return false, "lure.error.none", 0
+	end
+	if data.lure.on ~= true then
+		-- using the cloak puts it on (the cape shows while it is worn)
+		PlayerStateService.Set(player, { "account", "lure", "on" }, true)
+	end
+	local blocked = step(player)
 	if blocked then
-		return 0, blocked
+		return false, blocked, 0
 	end
-	local t = os.clock()
-	if not force and t < (nextPulse[player] or 0) then
-		return 0, nil
+	if not force and now < (readyAt[player] or 0) then
+		return false, "lure.error.cooldown", 0
 	end
-	nextPulse[player] = t + Config.Lure.interval
 	local n = pull(player)
 	lastPulled[player] = n
-	publish(player, { blocked = nil, pulled = n })
-	return n, nil
+	if n > 0 then
+		readyAt[player] = now + Config.Lure.cooldown
+		Net.Fire(player, "Toast", "lure.pulled", { n = n }, "info")
+	else
+		Net.Fire(player, "Toast", "lure.nothing", nil, "info")
+	end
+	publish(player, runtime(player, nil))
+	return true, nil, n
 end
 
 local function toggle(player: Player, on: boolean): (boolean, string?)
@@ -199,9 +228,11 @@ function LureService.Left(player: Player): number
 	return Lure.left(lureOf(player), os.time())
 end
 
--- One step now; `force` pulls without waiting for the interval (admin /lure pulse).
+-- One use now; `force` pulls without waiting for the cooldown (admin /lure pulse). Returns the monsters pulled and
+-- the error key, if any.
 function LureService.Step(player: Player, force: boolean?): (number, string?)
-	return step(player, force)
+	local ok, err, n = use(player, force)
+	return n, if ok then nil else err
 end
 
 -- The switch (LureToggle, admin /lure on|off).
@@ -219,6 +250,10 @@ end
 function LureService.Start()
 	Net.Handle("LureToggle", function(player: Player, on: boolean)
 		return toggle(player, on == true)
+	end)
+	Net.Handle("LureUse", function(player: Player)
+		local ok, err = use(player)
+		return ok, err
 	end)
 	CharacterService.ModelSpawned:Connect(function(player: Player)
 		-- a new model has no cape yet: the next step puts it back (after CosmeticService; applyLure works either way)

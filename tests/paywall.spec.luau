@@ -620,10 +620,11 @@ T.describe("S122 premium consumables", function()
 	end)
 
 	T.it("the Cloak of Luring: limits, places and ordinary monsters only", function()
-		T.expect(Config.Lure.maxPulled <= 6).toBe(true)
-		T.expect(Config.Lure.radius <= 25).toBe(true)
+		-- owner 2026-12-11: used on a key (V), one use pulls everything around, then a cooldown
+		T.expect(Config.Lure.maxPulled <= 15).toBe(true)
+		T.expect(Config.Lure.radius <= 40).toBe(true)
 		T.expect(Config.Lure.levelGap <= 10).toBe(true)
-		T.expect(Config.Lure.interval >= 8).toBe(true)
+		T.expect(Config.Lure.cooldown >= 30).toBe(true)
 		for _, reason in { "city", "underground", "redZone", "arena", "bloodMoon", "mounted", "dead" } do
 			if not has(UseBlocks.LISTS.lure, reason) then
 				error(`{reason}: DESIGN-17 §3: the cloak must not work there`)
@@ -1641,8 +1642,8 @@ T.describe("Paywall S131: the two exceptions and their blocks (C5)", function()
 	T.it("limits of the Elixir of Wholeness and the Cloak of Luring stay within DESIGN-17 §3", function()
 		T.expect(Config.FullElixir.cooldown >= 180).toBe(true)
 		T.expect(Config.FullElixir.dailyLimit <= 10).toBe(true)
-		T.expect(Config.Lure.radius <= 25).toBe(true)
-		T.expect(Config.Lure.maxPulled <= 6).toBe(true)
+		T.expect(Config.Lure.radius <= 40).toBe(true) -- owner 2026-12-11 (key V, one use)
+		T.expect(Config.Lure.maxPulled <= 15).toBe(true)
 		T.expect(Config.Lure.levelGap <= 10).toBe(true)
 	end)
 

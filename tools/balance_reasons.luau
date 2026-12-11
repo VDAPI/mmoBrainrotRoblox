@@ -4498,6 +4498,10 @@ return {
 				session = "S122",
 				why = "DESIGN-17 §3: every 8 s, radius 25, ±10 levels, at most 6 fighting; pullThreat 1 and tick 1 s technical",
 			},
+			{
+				session = "2026-12-11",
+				why = "owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown",
+			},
 		},
 		-- S132 (DESIGN-17 §9a): the paid look change at the barber, gold only (never shards or Robux)
 		["Config:LookChange.goldPerLevel"] = {

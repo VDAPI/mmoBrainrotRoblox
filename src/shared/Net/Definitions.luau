@@ -391,7 +391,8 @@ local Definitions: { [string]: Definition } = {
 	BuyProduct = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (product key) prompt or simulated grant
 	BuyPass = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (pass key)
 	PremiumBuy = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (shop key) for Dragon Shards
-	LureToggle = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true }, -- (on) Cloak of Luring switch, S122
+	LureToggle = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true }, -- (on) Cloak of Luring switch (wears the cape), S122
+	LureUse = { kind = "function", dir = "c2s", rate = 4, args = {} }, -- owner 2026-12-11: Cloak of Luring pull (key V / button)
 	-- (on, hp %, class resource %) S134d: Auto Potions switch and thresholds (Logic/AutoPotion.clampThreshold)
 	AutoPotionSet = { kind = "function", dir = "c2s", rate = 4, args = { "boolean", "number", "number" } },
 	AutoGrind = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true }, -- (on) S134d: Auto Hunt start / stop

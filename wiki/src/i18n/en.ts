@@ -1296,7 +1296,7 @@ export const en: Record<Key, string> = {
   "premiumItems.bound": "Bound: no selling, auction or trade",
   "premiumItems.blocked": "Does not work:",
   "premiumItems.lure": "Cloak of Luring",
-  "premiumItems.lure.pull": "Every {n} s it pulls ordinary monsters within {r}",
+  "premiumItems.lure.pull": "Key V: pulls every ordinary monster within {r} at once, then recovers for {n} s",
   "premiumItems.lure.max": "At most {n} monsters fighting you at once",
   "premiumItems.lure.gap": "Only monsters within {n} levels of you",
   "premiumItems.lure.only": "Never Elites, Elite IIs, bosses or event monsters",

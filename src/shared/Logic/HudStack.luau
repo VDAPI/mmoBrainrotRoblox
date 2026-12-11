@@ -138,6 +138,11 @@ HudStack.SPRINT = table.freeze({
 	x = HudStack.MOUNT.x - HudStack.TOUCH_BUTTON - HudStack.GAP,
 	y = HudStack.MOUNT.y,
 })
+-- Owner 2026-12-11: the Cloak of Luring's touch button (Hud/LureTouchButton) over the mount button, GAP apart.
+HudStack.LURE = table.freeze({
+	x = HudStack.MOUNT.x,
+	y = HudStack.MOUNT.y - HudStack.TOUCH_BUTTON - HudStack.GAP,
+})
 
 -- The "Auto" button right of the portrait (Hud/AutoGroup: GAP right of it, 44 px, aligned to the portrait's bottom;
 -- UI plan phase 2: it holds the Cloak of Luring, Auto Hunt and Auto Potions, the login reward and the season pass
@@ -210,6 +215,7 @@ function HudStack.fixed(touch: boolean, w: number, h: number): { [string]: Rect 
 		local side = HudStack.TOUCH_BUTTON
 		out.sprint = centred(w + HudStack.SPRINT.x, h + HudStack.SPRINT.y, side, side)
 		out.mount = centred(w + HudStack.MOUNT.x, h + HudStack.MOUNT.y, side, side)
+		out.lureUse = centred(w + HudStack.LURE.x, h + HudStack.LURE.y, side, side)
 	end
 	return out
 end

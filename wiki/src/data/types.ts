@@ -1087,7 +1087,7 @@ export interface LootGroup {
 
 export interface LureInfo {
   blocked: Name[];
-  interval: number;
+  cooldown: number;
   levelGap: number;
   maxPulled: number;
   radius: number;

@@ -258,7 +258,8 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					AutomaticSize = Enum.AutomaticSize.X,
 					BackgroundColor3 = Theme.Iron.Sunken, -- S136: the key on a plaque
 					BackgroundTransparency = Theme.BadgeAlpha,
-					Text = Keybinds.Label(scope, `potion_{entry.kind}`),
+					-- owner 2026-12-11: mana and energy share one key (the class resource potion)
+					Text = Keybinds.Label(scope, if entry.kind == "hp" then "potion_hp" else "potion_mana"),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = Theme.Iron.Text,

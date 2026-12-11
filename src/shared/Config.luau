@@ -292,10 +292,11 @@ local Config = {
 	-- S122 (DESIGN-17 §3): Elixir of Wholeness (potion_full): own cooldown, uses per character and UTC day. Where it
 	-- does not work: Logic/UseBlocks.LISTS.fullElixir.
 	FullElixir = { cooldown = 180, dailyLimit = 10 },
-	-- S122 (DESIGN-17 §3): Cloak of Luring (account.lure). Every `interval` s ordinary idle monsters within `radius`
-	-- studs and `levelGap` levels are pulled onto the player, at most `maxPulled` fighting the player at once;
-	-- `pullThreat` = threat of the pull (any real hit outweighs it); `tick` = LureService loop step.
-	Lure = { interval = 8, radius = 25, levelGap = 10, maxPulled = 6, pullThreat = 1, tick = 1 },
+	-- S122 (DESIGN-17 §3): Cloak of Luring (account.lure). Owner 2026-12-11: used on a key (Data/Keybinds "lure", V) or
+	-- its HUD button: one use pulls every ordinary idle monster within `radius` studs and `levelGap` levels onto the
+	-- player at once (at most `maxPulled` fighting the player), then waits `cooldown` s (a use that pulls nothing does
+	-- not start it); `pullThreat` = threat of the pull (any real hit outweighs it); `tick` = LureService loop step.
+	Lure = { cooldown = 30, radius = 40, levelGap = 10, maxPulled = 15, pullThreat = 1, tick = 1 },
 	-- S134d: Auto Potions (account.autoPotion, Logic/AutoPotion): the HP / class resource thresholds the player may set
 	-- (% of the maximum, `step` apart; 0 switches a threshold off), the default thresholds, the AutoPotionService loop
 	-- step and how often "no potion" may be said per kind (s). Where it does not work: Logic/UseBlocks.LISTS.autoPotion.

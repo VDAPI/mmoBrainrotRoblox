@@ -6643,3 +6643,11 @@
   (`PetRigs.ground`), więc stopa żaby na ziemi odpycha ją przy wyskoku, a ogon przesuwa się po ziemi.
 - Obrazki petów na wiki są renderowane z tych GLB (`tools/pets/wiki_render.py`, Cycles, cień na przezroczystym tle);
   wpis `{ "fixed": true }` w `tools/wiki-renders/overrides.json` chroni je przed `npm run renders` (stare kule).
+
+## 2026-12-11 Płaszcz Przynęty pod klawiszem V (właściciel)
+- Płaszcz nie ściąga już co 8 s sam z siebie. Gracz go używa: klawisz `lure` (V), przycisk w okienku Auto albo okrągły
+  przycisk dotykowy (`Hud/LureTouchButton`, telefon `PhoneHud.lureUse`, tablet `HudStack.LURE`). Jedno użycie ściąga
+  naraz wszystkie zwykłe potwory (te same wykluczenia: Elity, Elity II, bossowie, pomocnicy, wydarzenia, kryjówki)
+  z promienia 40, ±10 poziomów, najwyżej 15 walczących; potem 30 s odnowienia (użycie bez potworów go nie liczy).
+- Czas płaszcza i włącznik zostają (włącznik = peleryna na postaci; użycie zakłada ją samo). Remote `LureUse`.
+- V było miksturą energii: mana i energia mają teraz jeden klawisz X (mikstura zasobu wg klasy), bo klasa ma tylko jedno.

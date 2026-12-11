@@ -212,6 +212,8 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		potions = { edge = "br", x = 298, y = 28, w = 180, h = 56, touch = true },
 		sprint = { edge = "br", x = 298, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
 		mount = { edge = "br", x = 368, y = 92, w = 64, h = 64, touch = true, control = true },
+		-- owner 2026-12-11: the Cloak of Luring (Hud/LureTouchButton, only while the account has cloak time)
+		lureUse = { edge = "br", x = 438, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
 	}
 	if PhoneHud.guideInM(w, h) then
 		out.navBar =
