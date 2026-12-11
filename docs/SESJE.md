@@ -16673,3 +16673,10 @@ Zgłoszenia właściciela z gry na żywo.
   `lure`), klient `Controllers/LureController`, `UI/LureUse`, `Hud/LureButton` (klik = użycie, sekundy odnowienia),
   `Hud/LureTouchButton`; `Data/Keybinds` (`lure` = V, `potion_mana` = mikstura zasobu, bez `potion_energy`),
   `ItemController`, `PotionBar`. Testy paywall/premiumuse na nowe limity; wiki (Premium: cooldown zamiast interval).
+
+## 2026-12-11 Audyt błędów (wątek „Znajdź błędy i przygotuj decyzje”)
+- Poprawki: `Logic/Damage.lifestealOf` + `CombatService` (kradzież życia z obrażeń końcowych), `AreaSpawns.levelRange`
+  + `MonsterService` (poziom grupy z wylosowanych członków), `Quests/Main` (Duże mikstury), `Logic/Mail` + `MailService`
+  (poczta usuniętej postaci na konto), `PotionService.drinkFull` (nie po śmierci), `PvpRules.canAttack` attackerZone,
+  `DungeonService` startSize (HP bossa), `ArenaService` sklep `ns`. Testy: damage, areaspawns, quest, market, pvp.
+- 26 decyzji dla właściciela: `docs/AUDYT-2026-12-11.md`.
