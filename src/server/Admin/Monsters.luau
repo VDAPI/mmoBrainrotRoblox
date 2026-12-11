@@ -145,7 +145,7 @@ commands.mstats = function(player, args)
 		local defense = if magic then monster.mres else monster.armor
 		local perHit = attack * (1 - Damage.reduction(defense, character.level))
 		local dps = perHit * math.max(0.2, values.atkSpeed or 1)
-		local hit = monster.attack * (1 - Damage.reduction(values.armor or 0, level))
+		local hit = monster.attack * (1 - Damage.reduction(Damage.playerArmor(values.armor or 0), level))
 		reply(player, "admin.mstats.info", {
 			level = level,
 			hp = monster.maxHp,

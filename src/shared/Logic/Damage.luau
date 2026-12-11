@@ -285,6 +285,11 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 	}
 end
 
+-- Armour of a player as it counts against hits (Combat.playerArmorMul); monsters use their armour as is.
+function Damage.playerArmor(armor: number): number
+	return math.max(0, armor) * Combat.playerArmorMul
+end
+
 -- Builds Attacker/Defender tables from StatCalc values (players).
 function Damage.fromStats(level: number, values: { [string]: number }): (Attacker, Defender)
 	return {
@@ -301,7 +306,7 @@ function Damage.fromStats(level: number, values: { [string]: number }): (Attacke
 		lifesteal = values.lifesteal or 0,
 	}, {
 		level = level,
-		armor = values.armor or 0,
+		armor = Damage.playerArmor(values.armor or 0),
 		mres = values.mres or 0,
 		dodge = values.dodge or 0,
 		res = {

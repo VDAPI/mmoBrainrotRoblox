@@ -16706,3 +16706,7 @@ Zgłoszenia właściciela z gry na żywo.
   dot r1 35→27, węzeł r8 237→210, 5A 80→67; cleave 5B 15→14; rend 10A 70→58; piercingArrow 5B 40→33; venomArrow
   poison 50/57,5→48/55, 10B 28→23; venomSnare poison 405/412→350/356, 10B 98→88; toxicTips 10/30→8/23.
   `ALLOWED_1_20_DIFFS` +49 wpisów (różnice 1–20 ≤ 1%). Testy balance, balancemodel, globalbalance, questbudget zielone.
+## 2026-12-11 Decyzje z audytu: podpalenie, ogłuszenia bossów, pancerz
+- `StatusEffectService` (resFire na tiki `burn` gracza; ogłuszenie od gracza na bossie/Elicie II × `Config.BossStunMultiplier`
+  0,5), `CombatService` (Wstrząs: opóźnienie ciosu bossa też ×0,5), `Logic/Traits.bossStun`; test traits.
+- `Combat.playerArmorMul` + `Damage.playerArmor` (fromStats, FightSim, Admin/Monsters, tests/Balance) = 1; wpis powodu.

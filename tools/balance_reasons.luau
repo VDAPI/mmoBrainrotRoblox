@@ -8961,5 +8961,11 @@ return {
 				why = "owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band",
 			},
 		},
+		["Combat:playerArmorMul"] = {
+			{
+				session = "2026-12-11",
+				why = "new lever (owner: stronger armour), 1 = no change yet; 2.2 hits the target but breaks the survival bands",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

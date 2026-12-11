@@ -60,7 +60,7 @@ end
 function FightSim.hit(m: any, p: Player, mul: number?, kind: string?, canDodge: boolean?, canCrit: boolean?): number
 	local v = p.values
 	local magic = (kind or m.damageKind) == "magic"
-	local defense = if magic then v.mres or 0 else v.armor or 0
+	local defense = if magic then v.mres or 0 else Damage.playerArmor(v.armor or 0)
 	local gapMul, gapCrit = Damage.levelGap(m.level, p.level)
 	local critMul = Damage.critMultiplier(Combat.monsterCritDmg, v.critResist)
 	local crit = if canCrit == false

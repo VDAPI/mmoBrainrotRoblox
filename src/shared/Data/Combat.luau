@@ -5,6 +5,10 @@ return table.freeze({
 	-- Damage formula: reduction = def / (def + reductionPerLevel x attackerLevel + reductionBase)
 	reductionPerLevel = 40,
 	reductionBase = 200,
+	-- owner 2026-12-11 ("Wzmocnij pancerz"): a player's armour counts x this against hits (Damage.playerArmor); the shown
+	-- stat stays, monsters' armour is unchanged. 2.2 gives the owner's target (L100 Warrior ~37 %, Hunter ~22 %) but
+	-- breaks 128 asserted survival rows of tests/balance (S32 group HP, Elite II trio, pace): a balance session sets it.
+	playerArmorMul = 1,
 	randomMin = 0.92,
 	randomMax = 1.08,
 	pvpModifier = 0.6,

@@ -11252,7 +11252,7 @@ local function asTarget(p: Player): any
 	return {
 		level = p.level,
 		maxHp = v.maxHp or 1,
-		armor = v.armor or 0,
+		armor = Damage.playerArmor(v.armor or 0),
 		mres = v.mres or 0,
 		dodge = v.dodge or 0,
 		attackInterval = 1 / math.max(0.1, v.atkSpeed or 1),

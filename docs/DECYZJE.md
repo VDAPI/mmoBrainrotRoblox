@@ -6676,3 +6676,8 @@
   i polowania), żeby zabicia zleceń szły jak zaplanowano; każdy rodzaj ma min. połowę równego udziału
   (`AreaSpawns.MIN_EVEN_SHARE`), bo w danych Iglica Wyrmów ma 0 % wyrmów, a Rozstaje Boru 0 % upiorów.
 - 2026-12-11 właściciel („Napraw tik”): DoT / HoT umiejętności i Zatrute Groty dają pełną wartość z opisu (tik = suma / `Traits.ticks(czas)`, jak efekty przedmiotów). Tam, gdzie pasmo balansu pękało, przycięto sumy (Piętno Światła, Rozpłatanie 5B, Rozdarcie 10A, Przeszywająca Strzała 5B, Jadowita Strzała, Jadowita Sidła, Zatrute Groty); reszta DoT-ów jest teraz mocniejsza o 10–20%.
+- 2026-12-11 właściciel: odporność na ogień osłabia tiki podpalenia na graczu (jak trucizna). Ogłuszenia od graczy na
+  bossach i Elitach II trwają ×0,5 (`Config.BossStunMultiplier`, `Traits.bossStun`; też opóźnienie ciosu Wstrząsu).
+- 2026-12-11 właściciel „Wzmocnij pancerz”: dźwignia `Combat.playerArmorMul` (pancerz gracza × mnożnik w `Damage.playerArmor`),
+  na razie 1. Cel (Wojownik L100 ~37 %, Łowca ~22 %) daje 2,2, ale łamie 128 pasm przeżycia w testach balansu (S32 HP
+  grup, Elita II w trójkę, tempo); 1,15 łamie już 12. Ustawienie wymaga sesji balansu.
