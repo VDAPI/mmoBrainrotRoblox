@@ -41,7 +41,7 @@ export type Placement = {
 	axis: Vector3?,
 	extent: number, -- W29: the template's larger side (height or width) before scaling
 	skirt: number?, -- 2026-10-31: depth of the stone skirt under the foot (a house on a slope)
-	leaf: { number }?, -- 2026-12-09: a house's closed door leaf (Data/Kit `leaf`, the template's frame)
+	plan: { w: number, d: number, floors: number, door: number }?, -- 2026-12-11: a whole house's plan (Data/Kit)
 }
 -- (slot, frame of the Build) -> where the slot's model stands, or nil (keep the pieces)
 export type Resolver = (slot: Slot, base: CFrame) -> Placement?
@@ -213,7 +213,7 @@ function KitAssets.resolver(mapId: string): Resolver?
 			axis = if stretch then (base.Rotation * CFrame.Angles(0, math.rad(slot.ry or 0), 0)).XVector else nil,
 			extent = math.max(t.height, t.width),
 			skirt = slot.skirt,
-			leaf = choice.variant.leaf,
+			plan = choice.variant.plan,
 		}
 	end
 end
@@ -329,27 +329,80 @@ local function addSkirt(model: Model, pivot: CFrame, depth: number)
 	block.Parent = model
 end
 
+local function plank(model: Model, name: string, size: Vector3, cf: CFrame, color: string, material: string)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Locked = true
+	part.CastShadow = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Color = Color3.fromHex(color)
+	local ok, value = pcall(function()
+		return (Enum.Material :: any)[material]
+	end)
+	part.Material = if ok and value then value else Enum.Material.WoodPlanks
+	part.Size = size
+	part.CFrame = cf
+	part.Parent = model
+	return part
+end
+
+-- 2026-12-11 (owner: "NADAL są drzwi pootwierane w budynkach i widać pustkę w środku"): closes a whole house's model
+-- (a fresh clone of its template: pivot at the bottom centre, front to -Z, not scaled yet). The kit unit is measured
+-- on the model itself (its width over the plan's width plus the roof's overhang), so the door block and the core fit
+-- whatever size the FBX importer gave the template. The door block stands deep in the doorway's reveal (a closed,
+-- dark plank door seen from the street; with collision it also keeps players out of the empty house), the core fills
+-- the inside a little in from the walls so every window and the door look onto dark planks, never onto the void.
+function KitAssets.closeHouse(model: Model, plan: { w: number, d: number, floors: number, door: number })
+	local box, size = model:GetBoundingBox()
+	local pivot = model:GetPivot()
+	if size.X <= 0 or size.Z <= 0 or plan.w <= 0 then
+		return
+	end
+	local look = Kit.doorLeaf
+	local u = size.X / (plan.w + 2 * look.overhang)
+	-- the box in the pivot's frame (the template's pivot is its bottom centre, so this is ~0, but stay exact)
+	local centre = pivot:PointToObjectSpace(box.Position)
+	local bottom = centre.Y - size.Y / 2
+	local front = centre.Z - size.Z / 2
+	local storeys = math.max(1, plan.floors) * 3 * u
+	local door = Vector3.new(look.w * u, math.min(look.h * u, storeys - 0.2 * u), look.depth * u)
+	plank(
+		model,
+		"DoorLeaf",
+		door,
+		pivot
+			* CFrame.new(centre.X + plan.door * u, bottom + door.Y / 2 + 0.02 * u, front + look.inset * u + door.Z / 2),
+		look.color,
+		look.material
+	)
+	local core = look.core
+	local cw = size.X - 2 * core.inset * u
+	local cd = size.Z - 2 * core.insetFront * u
+	local ch = math.min(storeys - core.top * u, size.Y) - 0.05 * u
+	if cw > 0 and cd > 0 and ch > 0 then
+		plank(
+			model,
+			"HouseCore",
+			Vector3.new(cw, ch, cd),
+			pivot * CFrame.new(centre.X, bottom + 0.05 * u + ch / 2, centre.Z),
+			core.color,
+			core.material
+		)
+	end
+end
+
 -- A placed copy of a placement's model.
 function KitAssets.place(placement: Placement, parent: Instance): Model
 	local model = placement.template:Clone()
-	local leaf = placement.leaf
-	if leaf then
-		-- added before the scale and the stretch, so it follows the house's front like its own parts
-		local look = Kit.doorLeaf
-		local door = Instance.new("Part")
-		door.Name = "DoorLeaf"
-		door.Anchored = true
-		door.CanCollide = false
-		door.CanQuery = false
-		door.CanTouch = false
-		door.Locked = true
-		door.TopSurface = Enum.SurfaceType.Smooth
-		door.BottomSurface = Enum.SurfaceType.Smooth
-		door.Color = Color3.fromHex(look.color)
-		door.Material = (Enum.Material :: any)[look.material]
-		door.Size = Vector3.new(look.w, look.h, look.thick)
-		door.CFrame = model:GetPivot() * CFrame.new(leaf[1], look.h / 2 + 0.02, leaf[2] + look.depth)
-		door.Parent = model
+	local plan = placement.plan
+	if plan then
+		-- added before the scale and the stretch, so they follow the house's front like its own parts
+		KitAssets.closeHouse(model, plan)
 	end
 	if math.abs(placement.scale - 1) > 1e-3 then
 		model:ScaleTo(placement.scale)

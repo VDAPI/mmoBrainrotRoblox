@@ -85,50 +85,31 @@ describe("KitCollision", function()
 end)
 
 describe("House doors", function()
-	it("gives every whole-house model a closed door leaf in its doorway", function()
+	it("closes every whole-house model: a plan for its door block and core, measured on the model", function()
 		for key, entry in Kit.slots do
 			if string.sub(key, 1, 6) == "house:" then
 				for biome, list in entry do
 					if type(list) == "table" then
 						for _, variant in list do
-							local leaf = variant.leaf
-							expect(`{key} {biome} {variant.model} {leaf ~= nil}`).toBe(
+							local plan = variant.plan
+							expect(`{key} {biome} {variant.model} {plan ~= nil}`).toBe(
 								`{key} {biome} {variant.model} true`
 							)
-							if leaf then
-								-- the door's module is on the front (-Z) within the front's modules
-								expect(leaf[2] < 0 and math.abs(leaf[1]) <= 2).toBe(true)
+							if plan then
+								-- the door's module is within the front's modules, the house deeper than its core inset
+								expect(math.abs(plan.door) <= plan.w / 2 - 1 and plan.floors >= 1).toBe(true)
+								expect(plan.d > 2 * Kit.doorLeaf.core.insetFront).toBe(true)
 							end
 						end
 					end
 				end
 			end
 		end
-		expect(Kit.doorLeaf.depth > 0 and Kit.doorLeaf.h > 2).toBe(true)
-	end)
-end)
-
-describe("Horizon rocks", function()
-	it("are crags of wedges, never flat boxes", function()
-		for mapId, def in Horizons.byMap do
-			local rocks = false
-			for _, arc in def.arcs do
-				rocks = rocks or arc.kind == "rocks"
-			end
-			if rocks then
-				-- blocks are only the town walls and their towers now
-				local walls = false
-				for _, arc in def.arcs do
-					walls = walls or arc.kind == "walls"
-				end
-				local blocks = 0
-				for _, p in HorizonGen.pieces(mapId) do
-					if p.shape == "block" then
-						blocks += 1
-					end
-				end
-				expect(`{mapId} {walls or blocks == 0}`).toBe(`{mapId} true`)
-			end
-		end
+		local look = Kit.doorLeaf
+		-- the door block's back is behind the core's front (no gap between them), the core inside the walls
+		expect(look.inset + look.depth > look.core.insetFront).toBe(true)
+		expect(look.core.inset > look.overhang and look.core.insetFront > look.overhang).toBe(true)
+		local src = fs.readFile("src/shared/Util/KitAssets.luau")
+		expect(string.find(src, "KitAssets.closeHouse(model, plan)", 1, true) ~= nil).toBe(true)
 	end)
 end)

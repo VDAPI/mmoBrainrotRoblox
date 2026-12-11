@@ -6590,3 +6590,9 @@
 - Mag i łowca (`ranged`) tylko zaznaczają bossa (bez autoataku) i stoją 22 / 18 studów od jego ciała; kapłan co 3–5 s
   leczy losowego członka drużyny (`heals`); rzucane są tylko wyuczone umiejętności; boss w 120 studach od prowadzącego
   = drużyna ląduje wokół niego w odległości swojej roli, nie pod nim.
+- 2026-12-11 (właściciel: „NADAL są drzwi pootwierane w budynkach i widać pustkę w środku”): skrzydło z 12-09 stało w
+  metrach w układzie szablonu, a model domu w `Assets.Kit` ma taką skalę, jaką dał importer FBX, więc trafiało obok
+  drzwi albo było za małe. Teraz wariant domu niesie plan (`Data/Kit` `plan`: szerokość, głębokość, piętra, drzwi), a
+  `KitAssets.closeHouse` mierzy jednostkę na samym modelu i wstawia głęboki blok zamkniętych drzwi we wnęce (z kolizją
+  przy domach, które kolidują same, więc nie da się wejść) oraz ciemny rdzeń z desek wypełniający wnętrze za każdymi
+  drzwiami i oknami. Sala kultu w Mrocznym Borze dostała mur nad drzwiami (była luka nad ciemnymi drzwiami).

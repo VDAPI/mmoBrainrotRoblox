@@ -192,6 +192,8 @@ local function hall(env: Env.Env, out: { Build })
 		)
 	end
 	bp:box(3, 4.6, 0.4, 0, base + 2.3, -15.4, o(Kit.dark, "detail", { col = false }))
+	-- 2026-12-11 (owner: no open doors onto an empty inside): the wall over the door gap (the dark door stops at 4.6)
+	bp:box(3.2, h - 4.6, 1.2, 0, base + 4.6 + (h - 4.6) / 2, -15, o(WALL, "shell", { q = true }))
 	-- banners with the eye, candles by the door
 	for _, side in { -1, 1 } do
 		bp:box(2.6, 5, 0.15, side * 4.4, base + h - 1, -15.8, o(Kit.violet, "detail", { col = false, tag = "flag" }))
