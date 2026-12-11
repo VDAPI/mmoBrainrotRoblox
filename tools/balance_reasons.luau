@@ -8873,5 +8873,17 @@ return {
 				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
 			},
 		},
+		["Quests/Main:byId.witchCounsel.reward.items[potion_hp_3].n"] = {
+			{
+				session = "2026-12-11",
+				why = "audit 2026-12-11: witchCounsel (lvl 39) gave Great potions that need lvl 45; same 5 as Large potions (potions of its level)",
+			},
+		},
+		["Quests/Main:byId.witchCounsel.reward.items[potion_hp_4].n"] = {
+			{
+				session = "2026-12-11",
+				why = "audit 2026-12-11: witchCounsel (lvl 39) gave Great potions that need lvl 45; same 5 as Large potions (potions of its level)",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
