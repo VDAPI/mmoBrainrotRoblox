@@ -1472,7 +1472,7 @@ T.describe("S73 Warrior B options and breakpoint kinds", function()
 		T.expect(v(d, "reduction")).toBeNear(60)
 
 		d, b = at("cleave", 10, "b", "b")
-		T.expect(v(d, "bleed")).toBeNear(45) -- S146: 5B +20 -> +15
+		T.expect(v(d, "bleed")).toBeNear(44) -- S146: 5B +20 -> +15; 2026-12-11: +14 (DoT delivers every tick)
 		T.expect(b.lifesteal).toBe(12)
 		T.expect(d.angle).toBe(90)
 		T.expect(b.bleedStacks).toBeNil()
@@ -2161,7 +2161,7 @@ T.describe("S78 Hunter base, B options and nodes", function()
 
 	T.it("base B options: Venom Arrow, Volley, Hunter's Mark, Disengage", function()
 		local venom = eff("venomArrow", "trapper", {}, { ["venomArrow:5"] = "a", ["venomArrow:10"] = "b" }, BOW)
-		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(100.5, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28
+		T.expect(Skills.valueAt(venom, "poison", 10)).toBeNear(93, 1e-9) -- S144: 50 + 15 (5A) + 28 (10B). S147: 57.5 + 15 + 28. 2026-12-11: 55 + 15 + 23
 		local volley = eff("volley", "scout", {}, { ["volley:5"] = "b", ["volley:10"] = "b" }, BOW)
 		T.expect(Skills.valueAt(volley, "dmg", 10)).toBeNear(47, 1e-9) -- S144: 34 + 4 (5B) + 9 (10B)
 		local mark = SkillData.get("huntersMark") :: any
