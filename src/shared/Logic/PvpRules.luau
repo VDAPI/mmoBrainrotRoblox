@@ -16,6 +16,9 @@ export type Context = {
 	sameParty: boolean?,
 	sameGuild: boolean?,
 	guildProtection: boolean?, -- defaults to true
+	-- the zone the ATTACKER stands in (nil: not known, no check). Audit 2026-12-11: a green zone shelters both ways, so
+	-- nobody in the city's stands shoots a player on the Ristalle sand (a yellow zone) who cannot answer back.
+	attackerZone: Zone?,
 }
 
 local PvpRules = {}
@@ -28,7 +31,7 @@ function PvpRules.canAttack(attacker: Combatant, target: Combatant, context: Con
 	if context.sameGuild and context.guildProtection ~= false then
 		return false, "pvp.deny.guild"
 	end
-	if context.zone == "green" then
+	if context.zone == "green" or context.attackerZone == "green" then
 		return false, "pvp.deny.safeZone"
 	end
 	if context.zone == "red" then
@@ -48,6 +51,7 @@ end
 -- (PvpZone, PvpEnabled, GuildTag, DuelId) and our own state (party, guild, arenaLive) and model (PvpEnabled, DuelId).
 export type Seen = {
 	zone: string?, -- their PvpZone attribute (nil: not known yet, green as on the server)
+	myZone: string?, -- our own PvpZone attribute (nil: not known, no check)
 	pvpEnabled: boolean, -- their PvpEnabled attribute (the toggle, or standing on an arena sand)
 	myPvp: boolean, -- our own PvpEnabled attribute
 	sameParty: boolean?,
@@ -73,11 +77,13 @@ function PvpRules.hostile(seen: Seen): boolean
 		return seen.myDuel == seen.duel
 	end
 	local zone: Zone = if seen.zone == "yellow" then "yellow" elseif seen.zone == "red" then "red" else "green"
+	local myZone: Zone? = if seen.myZone == "green" then "green" else nil
 	local allowed = PvpRules.canAttack({ pvpEnabled = seen.myPvp }, { pvpEnabled = seen.pvpEnabled }, {
 		zone = zone,
 		sameParty = seen.sameParty == true,
 		sameGuild = seen.sameGuild == true,
 		guildProtection = seen.guildProtection,
+		attackerZone = myZone,
 	})
 	return allowed
 end

@@ -201,6 +201,7 @@ local function seen(model: Model): PvpRules.Seen
 	local mySide, side = matchSides(model:GetAttribute("CharName"))
 	return {
 		zone = stringAttribute(model, "PvpZone"),
+		myZone = stringAttribute(mine, "PvpZone"),
 		pvpEnabled = model:GetAttribute("PvpEnabled") == true,
 		myPvp = mine ~= nil and mine:GetAttribute("PvpEnabled") == true,
 		sameParty = other ~= nil and inParty(other.UserId),

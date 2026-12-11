@@ -42,11 +42,20 @@ T.describe("PvpRules.canAttack", function()
 		T.expect(select(2, PvpRules.canAttack(OFF, ON, { zone = "yellow" }))).toBe("pvp.deny.selfDisabled")
 		T.expect(select(2, PvpRules.canAttack(ON, OFF, { zone = "yellow" }))).toBe("pvp.deny.targetDisabled")
 	end)
+
+	T.it("audit 2026-12-11: nobody attacks out of a green zone (the city stands onto the Ristalle sand)", function()
+		local ok, reason = PvpRules.canAttack(ON, ON, { zone = "yellow", attackerZone = "green" })
+		T.expect({ ok, reason }).toEqual({ false, "pvp.deny.safeZone" })
+		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerZone = "green" }))).toBe(false)
+		T.expect((PvpRules.canAttack(ON, ON, { zone = "yellow", attackerZone = "yellow" }))).toBe(true)
+		T.expect((PvpRules.canAttack(ON, ON, { zone = "red", attackerZone = "yellow" }))).toBe(true)
+	end)
 end)
 
 T.describe("PvpRules.hostile and teammate: the client's view (review 2026-11-10)", function()
 	type Case = {
 		zone: string?,
+		myZone: string?,
 		pvp: boolean?,
 		mine: boolean?,
 		party: boolean?,
@@ -60,6 +69,7 @@ T.describe("PvpRules.hostile and teammate: the client's view (review 2026-11-10)
 	local function seen(c: Case): PvpRules.Seen
 		return {
 			zone = c.zone,
+			myZone = c.myZone,
 			pvpEnabled = c.pvp == true,
 			myPvp = c.mine == true,
 			sameParty = c.party,
@@ -119,6 +129,9 @@ T.describe("PvpRules.hostile and teammate: the client's view (review 2026-11-10)
 		T.expect(hostile({ zone = "yellow", pvp = true, mine = true })).toBe(true)
 		-- someone off the sand, in the green city around it
 		T.expect(hostile({ zone = "green", pvp = false, mine = true })).toBe(false)
+		-- audit 2026-12-11: and from the green stands nobody on the sand is an enemy (the server denies the shot)
+		T.expect(hostile({ zone = "yellow", pvp = true, mine = true, myZone = "green" })).toBe(false)
+		T.expect(hostile({ zone = "yellow", pvp = true, mine = true, myZone = "yellow" })).toBe(true)
 	end)
 	T.it("in an arena match only the other side, whatever party, guild or flags", function()
 		T.expect(hostile({ zone = "yellow", pvp = true, mine = true, party = true, mySide = 1, side = 2 })).toBe(true)

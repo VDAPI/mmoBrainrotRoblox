@@ -210,6 +210,7 @@ function PvpService.CanAttack(attacker: Player, target: Player): (boolean, strin
 		{ pvpEnabled = PvpService.IsEnabled(target) },
 		{
 			zone = ZoneService.GetPvpZone(target),
+			attackerZone = ZoneService.GetPvpZone(attacker), -- audit 2026-12-11: no shots out of a green zone
 			sameParty = PartyService.SameParty(attacker, target),
 			sameGuild = GuildService.SameGuild(attacker, target),
 			guildProtection = GuildService.Protection(attacker),
