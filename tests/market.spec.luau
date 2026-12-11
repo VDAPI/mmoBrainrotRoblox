@@ -173,6 +173,17 @@ T.describe("Mail rules", function()
 		T.expect(Mail.take(box, "a", "c1", 0)).toBe(nil) -- once only
 	end)
 
+	T.it("a parcel of a deleted character belongs to the account", function()
+		local box = Mail.newBox()
+		assert(Mail.add(box, parcel("gone", "c9"), 0))
+		assert(Mail.add(box, parcel("other", "c2"), 0))
+		local live = { c1 = true, c2 = true }
+		T.expect(#Mail.visible(box, "c1", 0)).toBe(0)
+		T.expect(#Mail.visible(box, "c1", 0, live)).toBe(1)
+		T.expect(Mail.take(box, "other", "c1", 0, live)).toBe(nil) -- a living character's parcel stays private
+		T.expect((Mail.take(box, "gone", "c1", 0, live) :: any).id).toBe("gone")
+	end)
+
 	T.it("rejects oversized parcels", function()
 		local box = Mail.newBox()
 		local big = parcel("big", nil)

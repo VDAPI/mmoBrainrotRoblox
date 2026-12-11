@@ -142,6 +142,21 @@ local function classOf(player: Player): (charId: string?) -> string?
 	end
 end
 
+-- The ids of the account's characters (Logic/Mail: a parcel of a deleted character is the account's).
+local function liveIds(player: Player): { [string]: boolean }?
+	local data = DataService.GetData(player)
+	if type(data) ~= "table" or type(data.characters) ~= "table" then
+		return nil
+	end
+	local ids: { [string]: boolean } = {}
+	for _, char in data.characters do
+		if type(char) == "table" and type(char.id) == "string" then
+			ids[char.id] = true
+		end
+	end
+	return ids
+end
+
 local function publish(player: Player)
 	if not PlayerStateService.HasState(player) then
 		return
@@ -152,7 +167,7 @@ local function publish(player: Player)
 		PlayerStateService.Set(player, { "mail" }, nil)
 		return
 	end
-	local list = Mail.visible(box, char.id, os.time())
+	local list = Mail.visible(box, char.id, os.time(), liveIds(player))
 	PlayerStateService.Set(player, { "mail" }, { list = list, count = #list })
 end
 
@@ -362,9 +377,10 @@ local function claim(player: Player, id: string): (boolean, string?)
 		return false, "inventory.full"
 	end
 	local taken: Mail.Parcel? = nil
+	local live = liveIds(player)
 	local ok, newBox, err = store:update(key(player.UserId), function(current: any?)
 		local b = Mail.box(current, classOf(player))
-		taken = Mail.take(b, id, char.id, os.time())
+		taken = Mail.take(b, id, char.id, os.time(), live)
 		if not taken then
 			return nil, "mail.error.gone"
 		end
@@ -443,7 +459,7 @@ local function claimAll(player: Player): (boolean, string?, number?)
 	end
 	local claimed = 0
 	local lastErr: string? = nil
-	for _, parcel in Mail.visible(box, char.id, os.time()) do
+	for _, parcel in Mail.visible(box, char.id, os.time(), liveIds(player)) do
 		local ok, err = claim(player, parcel.id)
 		if ok then
 			claimed += 1
@@ -675,13 +691,14 @@ local function sendBack(player: Player, id: string): (boolean, string?)
 		return false, "mail.error.notReturnable"
 	end
 	local taken: Mail.Parcel? = nil
+	local live = liveIds(player)
 	local ok, newBox, err = store:update(key(player.UserId), function(current: any?)
 		local b = Mail.box(current, classOf(player))
 		local parcel = b.parcels[id]
 		if not parcel or not Mail.returnable(parcel) then
 			return nil, "mail.error.gone"
 		end
-		taken = Mail.take(b, id, char.id, os.time())
+		taken = Mail.take(b, id, char.id, os.time(), live)
 		if not taken then
 			return nil, "mail.error.gone"
 		end

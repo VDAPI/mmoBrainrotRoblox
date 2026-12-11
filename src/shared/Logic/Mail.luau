@@ -222,15 +222,22 @@ function Mail.returnable(parcel: Parcel): boolean
 	return parcel.from == "player" and type(parcel.fromId) == "number" and (parcel.gold > 0 or #parcel.items > 0)
 end
 
-local function visibleTo(parcel: Parcel, charId: string?, now: number): boolean
-	return parcel.expiresAt > now and (parcel.charId == nil or parcel.charId == charId)
+-- `live` (optional): the ids of the account's characters. A parcel addressed to a character that is no longer among
+-- them (deleted with mail waiting, or paid later for its auction listing) belongs to the whole account, so nothing
+-- sent to a deleted character is lost or blocks the mailbox until it expires.
+local function visibleTo(parcel: Parcel, charId: string?, now: number, live: { [string]: boolean }?): boolean
+	if parcel.expiresAt <= now then
+		return false
+	end
+	local to = parcel.charId
+	return to == nil or to == charId or (live ~= nil and live[to] ~= true)
 end
 
 -- Parcels a character can see, newest first.
-function Mail.visible(box: Box, charId: string?, now: number): { Parcel }
+function Mail.visible(box: Box, charId: string?, now: number, live: { [string]: boolean }?): { Parcel }
 	local list = {}
 	for _, parcel in box.parcels do
-		if visibleTo(parcel, charId, now) then
+		if visibleTo(parcel, charId, now, live) then
 			table.insert(list, parcel)
 		end
 	end
@@ -256,9 +263,9 @@ function Mail.badge(state: any): (number, string?)
 end
 
 -- Removes and returns the parcel if the character may take it.
-function Mail.take(box: Box, id: string, charId: string?, now: number): Parcel?
+function Mail.take(box: Box, id: string, charId: string?, now: number, live: { [string]: boolean }?): Parcel?
 	local parcel = box.parcels[id]
-	if not parcel or not visibleTo(parcel, charId, now) then
+	if not parcel or not visibleTo(parcel, charId, now, live) then
 		return nil
 	end
 	box.parcels[id] = nil
