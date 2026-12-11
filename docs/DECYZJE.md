@@ -6641,3 +6641,5 @@
   za sobą. Sowa i smok latają (skrzydła rozłożone w modelu), żaba skacze, ognik unosi się z kryształami na orbicie.
 - Ogon czworonoga i łapy żaby nigdy nie wchodzą w ziemię: łańcuch obraca się o najmniejszy kąt w swoim górnym stawie
   (`PetRigs.ground`), więc stopa żaby na ziemi odpycha ją przy wyskoku, a ogon przesuwa się po ziemi.
+- Obrazki petów na wiki są renderowane z tych GLB (`tools/pets/wiki_render.py`, Cycles, cień na przezroczystym tle);
+  wpis `{ "fixed": true }` w `tools/wiki-renders/overrides.json` chroni je przed `npm run renders` (stare kule).

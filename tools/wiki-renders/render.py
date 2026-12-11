@@ -95,6 +95,13 @@ def main():
         o = overrides.get(e["file"])
         h = manifest.entry_hash(e, o, SIZES)
         names = outputs_of(e)
+        if o and o.get("fixed") and all((out_dir / n).is_file() for n in names):
+            # a picture made elsewhere (2026-12-11: the skinned pets, tools/pets/wiki_render.py): kept as it is
+            files[e["file"]] = {"hash": h, "id": e["id"], "kind": e["kind"], "variant": e["variant"],
+                                "asset": e["asset"], "outputs": names,
+                                "bytes": sum((out_dir / n).stat().st_size for n in names)}
+            skipped += 1
+            continue
         record = {"hash": h, "id": e["id"], "kind": e["kind"], "variant": e["variant"], "asset": e["asset"],
                   "outputs": names, "bytes": 0}
         prev = old.get("files", {}).get(e["file"])

@@ -7,5 +7,12 @@
   "wyvern-elite2": { "azimuth": 80, "elevation": 25 },
   "youngFrostDragon": { "azimuth": 75, "elevation": 22 },
   "youngFrostDragon-elite": { "azimuth": 75, "elevation": 22 },
-  "youngFrostDragon-elite2": { "azimuth": 75, "elevation": 22 }
+  "youngFrostDragon-elite2": { "azimuth": 75, "elevation": 22 },
+  "pet_fox": { "fixed": true },
+  "pet_owl": { "fixed": true },
+  "pet_dragon": { "fixed": true },
+  "pet_wisp": { "fixed": true },
+  "pet_cat": { "fixed": true },
+  "pet_frog": { "fixed": true },
+  "pet_hound": { "fixed": true }
 }

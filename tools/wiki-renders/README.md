@@ -33,6 +33,9 @@ tools/wiki-renders/manifest.json [--only id1,id2] [--force] [--sheet] [--og] [--
 - bossy dodatkowo `<id>-1024.webp` (hero i OG) oraz `<id>-p2.webp` / `-p3.webp` (kolory faz jak `LookBuild.tint`);
 - cały folder ≤ 10 MB (ok. 3,8 MB w S38). Nad budżetem skrypt wypisuje ostrzeżenie.
 
+`overrides.json` z `"fixed": true` (2026-12-11, pety ze szkieletem): obrazek robi `tools/pets/wiki_render.py` z modelu
+z Blendera; `render.py` go nie rusza (także z `--force`), dopóki oba pliki istnieją.
+
 `manifest.json`: `rendererVersion`, `files: { <plik>: { hash, id, kind, variant, asset, outputs, bytes } }`. Hash =
 sha256(kanoniczny JSON wpisu + override + `RENDERER_VERSION` + rozmiary). Ten sam hash i istniejące pliki → pominięte.
 Wpisy, których nie ma już w zrzucie, są usuwane razem z plikami z ich `outputs` (nic innego nie jest kasowane).

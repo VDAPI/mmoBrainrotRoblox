@@ -1306,8 +1306,8 @@
     },
     "pet_cat": {
       "asset": false,
-      "bytes": 23042,
-      "hash": "b7f2a702d353f6cef5f57e5f93519ceb62f299870526ef88b27866f5efcf890d",
+      "bytes": 39348,
+      "hash": "6d6b0dd2eaa6f89faf388ddba76f6c0baac0784ee59ecb191ab0fb743ca262ff",
       "id": "pet_cat",
       "kind": "pet",
       "outputs": [
@@ -1318,8 +1318,8 @@
     },
     "pet_dragon": {
       "asset": false,
-      "bytes": 21116,
-      "hash": "bea3d6ad03fbddc38960b5b1c225add87a8ac6993e0475533ba826dac186d333",
+      "bytes": 50150,
+      "hash": "0564f47c4ce8fe64c5fe3c65b36659612f4ff809d29dcc0a438b058336ca4318",
       "id": "pet_dragon",
       "kind": "pet",
       "outputs": [
@@ -1330,8 +1330,8 @@
     },
     "pet_fox": {
       "asset": false,
-      "bytes": 26376,
-      "hash": "53ced8c2b85e0cbcacf423d0194e703881b32f7231999174a5f6d7416bc07f32",
+      "bytes": 40878,
+      "hash": "2a8c77331ee073003ccd94a8a77ce0992df071d60e38873b740511cb3f877b73",
       "id": "pet_fox",
       "kind": "pet",
       "outputs": [
@@ -1342,8 +1342,8 @@
     },
     "pet_frog": {
       "asset": false,
-      "bytes": 25000,
-      "hash": "1b61b5c1f2756bbffda972599d9d234c49f79d55d8250188e5d813fb5ce4452a",
+      "bytes": 44500,
+      "hash": "dc121d4e99e55398c2abcbb40d80887417d3492b17d9d29ff55656cd4b8735d3",
       "id": "pet_frog",
       "kind": "pet",
       "outputs": [
@@ -1352,10 +1352,22 @@
       ],
       "variant": "pet"
     },
+    "pet_hound": {
+      "asset": false,
+      "bytes": 40288,
+      "hash": "d14ac21aeca6db70fcc9af9fcbb268998db8781c9f4d19f7701d9417dee76cfb",
+      "id": "pet_hound",
+      "kind": "pet",
+      "outputs": [
+        "pet_hound.webp",
+        "pet_hound-128.webp"
+      ],
+      "variant": "pet"
+    },
     "pet_owl": {
       "asset": false,
-      "bytes": 18924,
-      "hash": "d3e1afd915985d49ebb35d3ed69811194df5ac2882b9762a323abaf6a2f91934",
+      "bytes": 42684,
+      "hash": "4027911f1dbda1231c802f5c352a9463e1bd8c80303548668351a4427bb8474d",
       "id": "pet_owl",
       "kind": "pet",
       "outputs": [
@@ -1366,8 +1378,8 @@
     },
     "pet_wisp": {
       "asset": false,
-      "bytes": 18876,
-      "hash": "4246a4f426231fff6ac5700f52b86bae7e2445ae9b5dafddbc75d379a3f3af50",
+      "bytes": 24120,
+      "hash": "6e067d9c1ea2ed5805504411c65bf2dacc0d045d9a21bdaa02498cee53da6661",
       "id": "pet_wisp",
       "kind": "pet",
       "outputs": [

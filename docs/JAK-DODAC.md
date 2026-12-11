@@ -579,4 +579,6 @@
   `sitPose`, ogon i podwinięcie łap dopasowane do zrzutu), id kosmetyku → model w `Data/PetModels.MODEL`. QA:
   `lune run tools/pets/qa_motion.luau <model> <scenariusz> <czasy> > f.json`, potem `python tools/pets/qa_render.py
   <glb> f.json out.png` (podłoga łapie tylko cień: co jest pod ziemią, znika z obrazka, liczby sprawdza
-  `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`).
+  `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
+  na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
+  w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).

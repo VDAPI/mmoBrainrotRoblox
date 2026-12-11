@@ -16665,3 +16665,5 @@ Zgłoszenia właściciela z gry na żywo.
 - Pliki: `art/pets/*.glb` (8), zrzuty `tools/anim/rigs/pet_*.json`; do importu `do_wgrania\pety_nowe` + INSTRUKCJA.
   Testy `petrigs.spec` (nic pod ziemią z końcówkami kości, bez skoków między klatkami, siad, skrzydła, skok, orbita),
   `petmesh.spec`. Przepis „pet ze szkieletem” w `docs/JAK-DODAC.md`.
+- Wiki: 7 obrazków petów (`wiki/public/img/mobs/pet_*.webp`, także nowy ogar) z `tools/pets/wiki_render.py`;
+  `tools/wiki-renders/render.py` pomija wpisy `fixed` z istniejącymi plikami (manifest liczy ich bajty).
