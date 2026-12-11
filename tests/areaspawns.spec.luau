@@ -91,4 +91,53 @@ describe("Area groups: levels of rolled members", function()
 	end)
 end)
 
+-- 2026-12-11 (owner): live groups roll their members by the generated mix (AreaSpawns.liveWeights over kindShares,
+-- what ContractGen and Logic/Prey size kill counts on); no kind of an area drops below half an even share.
+describe("Area groups: live members follow the generated mix", function()
+	local Rng = require("../src/shared/Logic/Rng")
+	local Spawns = require("../src/shared/Data/Spawns")
+	it("liveWeights raises missing kinds to the floor and sums to 1", function()
+		local w = AreaSpawns.liveWeights({ "a", "b" }, { b = 1 })
+		assert(w, "weights")
+		expect(math.abs(w.a - 0.25 / 1.25) < 1e-9).toBe(true)
+		expect(math.abs(w.a + w.b - 1) < 1e-9).toBe(true)
+		expect(AreaSpawns.liveWeights({ "a" }, { a = 1 })).toBeNil()
+		expect(AreaSpawns.liveWeights({ "a", "b" }, {})).toBeNil()
+	end)
+	it("long-run member shares of every area match its live weights, every kind keeps spawning", function()
+		for mapId, def in Areas.byMap do
+			for _, area in def.areas do
+				local shares = AreaSpawns.kindShares(Spawns.byMap[mapId] or {}, area.id)
+				local weights = AreaSpawns.liveWeights(area.kinds, shares)
+				if weights then
+					local rng = Rng.new(Rng.seedOf(area.id))
+					local counts: { [string]: number } = {}
+					local total = 0
+					for _ = 1, 4000 do
+						for _, kind in AreaSpawns.rollGroup(area, rng, weights) do
+							counts[kind] = (counts[kind] or 0) + 1
+							total += 1
+						end
+					end
+					for _, kind in area.kinds do
+						local got = (counts[kind] or 0) / total
+						expect(got >= 0.5 / #area.kinds * 0.8).toBe(true)
+						if math.abs(got - weights[kind]) > 0.03 then
+							error(`{area.id} {kind}: {got} vs {weights[kind]}`)
+						end
+					end
+				end
+			end
+		end
+	end)
+	it("the Wyrm Spire keeps frost wyrms although its generated groups are all dragonspawn", function()
+		local area = Areas.areaById("frostpeak_wyrmspire")
+		assert(area, "frostpeak_wyrmspire")
+		local w = AreaSpawns.liveWeights(area.kinds, AreaSpawns.kindShares(Spawns.byMap.frostpeak, area.id))
+		assert(w, "weights")
+		expect(w.frostWyrm >= 0.2).toBe(true)
+		expect(w.dragonspawn > w.frostWyrm).toBe(true)
+	end)
+end)
+
 return nil

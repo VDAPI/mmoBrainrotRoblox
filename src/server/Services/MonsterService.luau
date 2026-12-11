@@ -703,6 +703,20 @@ end
 
 -- Spawns the whole group (all members at once). A spawner with `choices` picks its kind from them (S134h: the cave
 -- Elite IIs have fixed kinds and none).
+-- 2026-12-11: the live member weights of an area / cave (AreaSpawns.liveWeights over the generated mix), per map and
+-- area id; false = even picks.
+local liveWeightsCache: { [string]: { [string]: number } | false } = {}
+local function liveWeightsOf(mapId: string, areaId: string, kinds: { string }): { [string]: number }?
+	local key = `{mapId}/{areaId}`
+	local cached = liveWeightsCache[key]
+	if cached == nil then
+		local shares = AreaSpawns.kindShares(Spawns.byMap[mapId] or {}, areaId)
+		cached = AreaSpawns.liveWeights(kinds, shares) or false
+		liveWeightsCache[key] = cached
+	end
+	return if cached then cached else nil
+end
+
 local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	local data = spawner.data
 	spawner.spawned = true
@@ -716,11 +730,19 @@ local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)
 	-- place in its area, size and members; a cave's normal group a fresh room, place, size and members
 	if variant == "normal" and data.lair == nil then
 		if spawner.area then
-			kinds = AreaSpawns.rollGroup(spawner.area, rng)
+			kinds = AreaSpawns.rollGroup(
+				spawner.area,
+				rng,
+				liveWeightsOf(spawner.mapId, spawner.area.id, spawner.area.kinds)
+			)
 			spawner.origin = pickSpot(spawner)
 			spawner.level = AreaSpawns.levelRange(spawner.area.lv, kinds)
 		elseif spawner.cave then
-			kinds = AreaSpawns.rollCaveGroup(spawner.cave.normal, rng)
+			kinds = AreaSpawns.rollCaveGroup(
+				spawner.cave.normal,
+				rng,
+				liveWeightsOf(spawner.mapId, spawner.data.areaId or spawner.mapId, spawner.cave.normal)
+			)
 			spawner.origin = pickSpot(spawner)
 			spawner.level = AreaSpawns.levelRange(spawner.cave.levels, kinds)
 		end

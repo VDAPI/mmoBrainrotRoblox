@@ -6672,3 +6672,6 @@
   sezonu, a tryb liczy się do nagrody sezonu dopiero od `seasonMinPlayed` (5) meczów w tym trybie (`ArenaRules.seasonTier`).
 - Odłamki za miejsce w Turnieju Czempiona × clamp(gracze / 16, 0,25, 1) (`TOURNEY.fullAt`, `minShare`); tytuł i ozdoby bez zmian.
 - Krwawy Księżyc bez Łąk (poz. 1–20): tylko Bór, Pustkowia, Mroźne Szczyty (`ScheduledEvents.bloodMoon.regions`).
+- 2026-12-11 właściciel: serwer losuje członków grup wg składu z danych (`AreaSpawns.kindShares`, to samo co zlecenia
+  i polowania), żeby zabicia zleceń szły jak zaplanowano; każdy rodzaj ma min. połowę równego udziału
+  (`AreaSpawns.MIN_EVEN_SHARE`), bo w danych Iglica Wyrmów ma 0 % wyrmów, a Rozstaje Boru 0 % upiorów.

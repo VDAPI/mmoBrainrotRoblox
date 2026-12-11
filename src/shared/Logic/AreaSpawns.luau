@@ -36,6 +36,9 @@ AreaSpawns.MIN_GROUP_DISTANCE = 45
 -- 2026-12-09 (owner: too few monsters): the server runs this many times more groups than the generated ones (the
 -- generated points stay as they are: the map, contracts and scenery read them; every group rolls its place anyway)
 AreaSpawns.EXTRA_GROUPS = 0.6
+-- 2026-12-11 (owner: the server rolls members by the generated mix, so contracts and prey hunts match): every kind of
+-- an area keeps at least this part of an even share (1 / #kinds), so no kind a quest needs disappears.
+AreaSpawns.MIN_EVEN_SHARE = 0.5
 AreaSpawns.MIN_CAVE_GROUP_DISTANCE = 16
 AreaSpawns.ROAD_CLEARANCE = 14
 AreaSpawns.WATER_CLEARANCE = 16
@@ -147,14 +150,40 @@ local function weightedAt<K>(weights: { [K]: number }, u: number): K
 	return keys[#keys]
 end
 
--- Members: the first kind is the group's main kind; the others repeat it 65 % of the time.
-local function members(kinds: { string }, count: number, rng: Rng.Rng): { string }
-	local main = rng:pick(kinds)
+-- Members: the first kind is the group's main kind; the others repeat it 65 % of the time. With `weights` (live
+-- rolls, AreaSpawns.liveWeights) every pick follows them, so each member's kind has exactly those shares in the long
+-- run; without them (the generator) the picks stay even and the generated sequence is unchanged.
+local function members(kinds: { string }, count: number, rng: Rng.Rng, weights: { [string]: number }?): { string }
+	local function pick(): string
+		return if weights then rng:weighted(weights) else rng:pick(kinds)
+	end
+	local main = pick()
 	local list = { main }
 	for _ = 2, count do
-		table.insert(list, if #kinds > 1 and not rng:chance(0.65) then rng:pick(kinds) else main)
+		table.insert(list, if #kinds > 1 and not rng:chance(0.65) then pick() else main)
 	end
 	return list
+end
+
+-- 2026-12-11: the weights the server rolls an area's (or cave's) members by: the generated mix (`shares`,
+-- AreaSpawns.kindShares, the same numbers ContractGen and Logic/Prey size their kill counts on), each kind raised to at
+-- least MIN_EVEN_SHARE of 1 / #kinds, then normalised. Nil when there is nothing to weigh (one kind, no shares).
+function AreaSpawns.liveWeights(kinds: { string }, shares: { [string]: number }): { [string]: number }?
+	if #kinds < 2 or next(shares) == nil then
+		return nil
+	end
+	local floor = AreaSpawns.MIN_EVEN_SHARE / #kinds
+	local out: { [string]: number } = {}
+	local total = 0
+	for _, kind in kinds do
+		local w = math.max(shares[kind] or 0, floor)
+		out[kind] = w
+		total += w
+	end
+	for kind, w in out do
+		out[kind] = w / total
+	end
+	return out
 end
 
 -- Level range of a group: the area range narrowed to what its members naturally have (when they overlap).
@@ -241,10 +270,10 @@ end
 
 -- A fresh group of an area: its size from the profile's weights (GROUP_SIZE_WEIGHTS without one) and its members
 -- mixed from the area's kinds (the first is the main kind, the others repeat it 65 % of the time).
-function AreaSpawns.rollGroup(area: AreaTypes.Area, rng: Rng.Rng): { string }
+function AreaSpawns.rollGroup(area: AreaTypes.Area, rng: Rng.Rng, weights: { [string]: number }?): { string }
 	local profile = AreaProfiles.get(area.profile)
 	local count = rng:weighted(if profile then profile.sizeWeights else AreaSpawns.GROUP_SIZE_WEIGHTS)
-	return members(area.kinds, count, rng)
+	return members(area.kinds, count, rng, weights)
 end
 
 -- 2026-12-09: the extra groups the server adds to `count` generated ones (AreaSpawns.EXTRA_GROUPS, rounded up).
@@ -253,8 +282,8 @@ function AreaSpawns.extraGroups(count: number): number
 end
 
 -- A fresh roll of a cave group's members (same size weights, the cave's normal kinds).
-function AreaSpawns.rollCaveGroup(kinds: { string }, rng: Rng.Rng): { string }
-	return members(kinds, rng:weighted(AreaSpawns.GROUP_SIZE_WEIGHTS), rng)
+function AreaSpawns.rollCaveGroup(kinds: { string }, rng: Rng.Rng, weights: { [string]: number }?): { string }
+	return members(kinds, rng:weighted(AreaSpawns.GROUP_SIZE_WEIGHTS), rng, weights)
 end
 
 -- Groups of a region map.

@@ -16697,3 +16697,6 @@ Zgłoszenia właściciela z gry na żywo.
   (tryb z ≥5 meczami); `ArenaWindow` (szczyt/tier z liczbą meczów). `Tourney.shardShare` + `rewardsFor(place, showed,
   players)`, `TourneyService` podaje `#players`; `Data/Arena.TOURNEY.fullAt/minShare`. `ScheduledEvents.bloodMoon.regions`
   bez `meadows`; wiki (Krwawy Księżyc pl/en), DESIGN. Testy: arena, tourney, bloodmoon, balance (wpisy powodów).
+## 2026-12-11 Spawny wg składu z danych
+- `Logic/AreaSpawns.liveWeights` (skład z `kindShares` + podłoga `MIN_EVEN_SHARE`), `rollGroup` / `rollCaveGroup` z
+  wagami (generator bez zmian), `MonsterService.spawnGroup` z wagami z pamięci podręcznej. Test `areaspawns.spec`.
