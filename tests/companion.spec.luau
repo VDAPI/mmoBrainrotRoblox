@@ -345,8 +345,8 @@ describe("Companion.step: lead (S101b T7)", function()
 		expect(t - 1 >= C.failSeconds).toBe(true)
 	end)
 
-	it("stays ahead: waits once the player is ~15 studs behind", function()
-		expect(C.leadWait <= 20 and C.leadResume < C.leadWait).toBe(true)
+	it("stays ahead: waits once the player is leadWait studs behind", function()
+		expect(C.leadWait <= 30 and C.leadResume < C.leadWait).toBe(true)
 		local s = leadState()
 		local waiting = Companion.step(
 			s,
@@ -427,12 +427,13 @@ describe("Companion.step: lead (S101b T7)", function()
 
 	it("a player ahead along the route: no waiting, it hurries, past catchUp it jumps next to them", function()
 		local s = leadState()
-		-- the player 30 studs ahead on the road (past leadWait): it walks on, hurrying, never waits
-		local s1, a1 = Companion.step(s, input({ figure = { x = 10, z = 0 }, player = { x = 40, z = 0 }, now = 1 }))
+		-- the player 20 studs ahead on the road: it walks on, running at full speed, never waits
+		local s1, a1 = Companion.step(s, input({ figure = { x = 10, z = 0 }, player = { x = 30, z = 0 }, now = 1 }))
 		expect(s1.phase).toBe("lead")
 		expect(a1.kind).toBe("walk")
 		expect(a1.hurry).toBe(true)
-		-- far ahead: next to them on the route; never counted as lost
+		expect(a1.speed).toBe(C.speedLeadMax)
+		-- far ahead: back in front of them on the route; never counted as lost
 		local s2, a2 = Companion.step(s1, input({ figure = { x = 0, z = 0 }, player = { x = 95, z = 0 }, now = 2 }))
 		expect(a2.kind).toBe("teleport")
 		expect((assert(a2.to, "expected a value")).x > 85).toBe(true)
@@ -440,6 +441,61 @@ describe("Companion.step: lead (S101b T7)", function()
 		-- the same distance behind it: it waits as before
 		local s3 = Companion.step(s, input({ figure = { x = 40, z = 0 }, player = { x = 10, z = 0 }, now = 1 }))
 		expect(s3.phase).toBe("wait")
+	end)
+
+	it("owner 2026-12-11: it runs in front of the player, leadGap studs ahead, and gets back in front", function()
+		-- the speed: the player's own at leadGap, faster closer or behind them, slower farther
+		expect(Companion.leadSpeed(C.leadGap)).toBeNear(C.speedMatch, 1e-6)
+		expect(Companion.leadSpeed(0) > C.speedMatch).toBe(true)
+		expect(Companion.leadSpeed(-10)).toBe(C.speedLeadMax)
+		expect(Companion.leadSpeed(C.leadWait - 1) < C.speedMatch).toBe(true)
+		expect(C.speedLeadMax > C.speedMatch and C.speedLead < C.speedMatch).toBe(true)
+		expect(C.leadGap < C.leadResume and C.leadResume < C.leadWait).toBe(true)
+		-- side by side: it walks, faster than the player
+		local _, beside =
+			Companion.step(leadState(), input({ figure = { x = 20, z = 0 }, player = { x = 20, z = 3 }, now = 1 }))
+		expect(beside.kind).toBe("walk")
+		expect(assert(beside.speed, "expected a value") > C.speedMatch).toBe(true)
+		-- the player past leadLeap ahead: a jump leadGap in front of them on the route
+		local _, leap = Companion.step(
+			leadState(),
+			input({ figure = { x = 10, z = 0 }, player = { x = 10 + C.leadLeap + 4, z = 0 }, now = 1 })
+		)
+		expect(leap.kind).toBe("teleport")
+		expect((assert(leap.to, "expected a value")).x).toBeNear(10 + C.leadLeap + 4 + C.leadGap, 1e-6)
+	end)
+
+	it("owner 2026-12-11: a player walking after it at full speed stays behind it the whole way", function()
+		local state = leadState()
+		local fig, ply = 0, 0
+		local t, dt = 1, C.tick
+		local minLead, arrived = math.huge, false
+		while t < 60 and not arrived do
+			local action
+			state, action = Companion.step(
+				state,
+				input({ figure = { x = fig, z = 0 }, player = { x = ply, z = 0 }, moved = 1, now = t })
+			)
+			if action.kind == "arrived" then
+				arrived = true
+				break
+			end
+			if action.kind == "walk" and action.to then
+				local v = action.speed or C.speedLead
+				fig = math.min(fig + v * dt, action.to.x)
+			elseif action.kind == "teleport" and action.to then
+				fig = action.to.x
+			end
+			-- the player walks at 16 towards the leader, never past it
+			ply = math.min(ply + C.speedMatch * dt, fig)
+			if t > 3 and fig < 95 then
+				minLead = math.min(minLead, fig - ply)
+			end
+			t += dt
+		end
+		expect(arrived).toBe(true)
+		-- after the start it keeps well in front (owner: stops ~15 in front, not 2)
+		expect(minLead >= C.leadGap - 3).toBe(true)
 	end)
 
 	it("sliding against a wall without getting farther along the route counts as stuck", function()

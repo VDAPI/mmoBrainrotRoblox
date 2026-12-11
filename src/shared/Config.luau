@@ -660,6 +660,10 @@ local Config = {
 	-- `lookAhead` studs ahead along its route; a following one recomputes its path at most every `pathEvery` seconds.
 	-- Owner 2026-12-08 (relog mid-escort): a leader that joins again (relog, back on its map) next to a player standing
 	-- within `resumeRoute` studs of its route picks the walk up there instead of calling them back to its start.
+	-- Owner 2026-12-11 (the leader must really run in front): `leadWait` / `leadResume` count along the route; it keeps
+	-- `leadGap` studs in front of the player: at that gap it walks at `speedMatch` (the player's on foot), each stud
+	-- closer `leadPull` faster up to `speedLeadMax`, farther slower down to `speedLead`; a player more than `leadLeap`
+	-- studs ahead of it along the route gets it back in front of them (a jump leadGap ahead of them).
 	-- Owner 2026-12-07 ("animations are boring"): capes, tabards, stoles and cords of the Blender class kits swing with
 	-- the character (Logic/ClothSway, Controllers/ClothController; pieces in Data/ClassKits.SWAY). Angles in radians:
 	-- `pitch` at `runSpeed` studs/s forward, `fall` at `fallSpeed` studs/s down, `front` = share for pieces hanging in
@@ -699,8 +703,13 @@ local Config = {
 		stuckSeconds = 4,
 		waitDist = 28,
 		resumeDist = 16,
-		leadWait = 16,
-		leadResume = 9,
+		leadWait = 26,
+		leadResume = 18,
+		leadGap = 15,
+		leadLeap = 30,
+		leadPull = 1.5,
+		speedMatch = 16,
+		speedLeadMax = 24,
 		stuckHop = 6,
 		failDist = 150,
 		failSeconds = 20,
@@ -708,7 +717,7 @@ local Config = {
 		arriveLinger = 6,
 		legMax = 220,
 		speedFollow = 18,
-		speedLead = 13,
+		speedLead = 12,
 		tick = 0.25,
 		lineGap = 30,
 		lookAhead = 8,

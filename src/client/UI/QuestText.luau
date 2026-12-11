@@ -212,7 +212,7 @@ local function companionFigure(questId: string): BasePart?
 end
 
 -- S101b: an escort objective points at the companion while it waits for the player farther than
--- Config.Companion.leadWait from them (2026-12-08: not while it hurries after a player ahead of it), else at the goal;
+-- Config.Companion.leadResume from them (2026-12-08: not while it hurries after a player ahead of it), else at the goal;
 -- when the companion went back or walks with another quest, at its start.
 local function escortTarget(quest: any, objective: Objective): Target?
 	local map = Maps.get(objective.map or "")
@@ -224,7 +224,7 @@ local function escortTarget(quest: any, objective: Objective): Target?
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if figure and root then
 		local gap = Vector3.new(figure.Position.X - root.Position.X, 0, figure.Position.Z - root.Position.Z)
-		if gap.Magnitude > Config.Companion.leadWait and State.Get({ "companion", "phase" }) == "wait" then
+		if gap.Magnitude > Config.Companion.leadResume and State.Get({ "companion", "phase" }) == "wait" then
 			return {
 				map = map.id,
 				x = figure.Position.X - map.offset.x,

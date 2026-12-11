@@ -64,7 +64,15 @@ export type ActionKind = "walk" | "stand" | "teleport" | "arrived" | "reset" | "
 -- `face`: stand turned towards the point (a leader waiting for the player); `repath`: walk there along a fresh path
 -- (a leader got stuck on the pathfound route).
 -- `hurry`: walk at the follower's speed (a leader whose player went ahead along the route).
-export type Action = { kind: ActionKind, to: Point?, face: Point?, repath: boolean?, hurry: boolean? }
+-- `speed`: a leader's walk speed (Companion.leadSpeed: it keeps leadGap studs in front of the player).
+export type Action = {
+	kind: ActionKind,
+	to: Point?,
+	face: Point?,
+	repath: boolean?,
+	hurry: boolean?,
+	speed: number?,
+}
 
 local Companion = {}
 
@@ -451,6 +459,15 @@ local function stepFollow(s: State, input: Input, figure: Flat, dt: number): (St
 	return s, act("walk", Companion.toward(input.player, figure, c.followDist))
 end
 
+-- Lead (owner 2026-12-11): the leader's walk speed for a player `lag` studs behind it along the route (negative:
+-- ahead of it). At leadGap it walks at the player's own speed, closer (or behind them) faster, up to speedLeadMax (it
+-- overtakes a walking player and runs out in front), farther slower, down to speedLead (they catch up).
+function Companion.leadSpeed(lag: number): number
+	local c = Config.Companion
+	local speed = c.speedMatch + (c.leadGap - lag) * c.leadPull
+	return math.clamp(speed, c.speedLead, c.speedLeadMax)
+end
+
 local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (State, Action)
 	local c = Config.Companion
 	if not input.alive then
@@ -468,22 +485,31 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 	end
 	local d = distance(figure, input.player)
 	-- Studio Play 2026-12-08: a player who knows the way walks ahead (faster than the leader); the leader never
-	-- waits for them then, it hurries after them along its route (a jump next to them past catchUp), and being far
-	-- ahead is not getting lost
+	-- waits for them then, it hurries after them along its route, and being far ahead is not getting lost.
+	-- Owner 2026-12-11 ("niech bedzie bardziej przed toba biegał"): `lag` = how far the player is behind it along the
+	-- route (negative: ahead of it); it keeps ~leadGap studs in front of them (Companion.leadSpeed) and, with the
+	-- player more than leadLeap studs ahead, jumps back in front of them.
 	local ahead = false
+	local lag = d
+	local theirsAlong: number? = nil
 	if #s.route >= 2 then
 		local mine = NavPath.progress(s.route, flat(figure.x, figure.z), 1)
 		local theirs = NavPath.progress(s.route, flat(input.player.x, input.player.z), 1)
-		ahead = theirs.distance <= c.resumeRoute and theirs.along > mine.along + 2
+		if theirs.distance <= c.resumeRoute then
+			ahead = theirs.along > mine.along + 2
+			lag = mine.along - theirs.along
+			theirsAlong = theirs.along
+		end
 	end
-	if ahead and d > c.catchUp then
+	if ahead and theirsAlong and (d > c.catchUp or -lag > c.leadLeap) then
 		s.phase = "lead"
 		s.walking = false
 		s.stillFor = 0
 		s.farFor = 0
 		s.bestAlong, s.sinceBest = nil, 0
-		local resumed = Companion.resumeAt({ mode = "lead", resume = true, route = s.route } :: any, input.player)
-		return s, act("teleport", resumed or Companion.toward(input.player, figure, c.followDist))
+		local total = NavPath.length(s.route)
+		local spot = NavPath.at(s.route, math.min(theirsAlong + c.leadGap, total))
+		return s, act("teleport", flat(spot.x, spot.z))
 	end
 	if d > c.failDist and not ahead then
 		s.farFor += dt
@@ -501,9 +527,9 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 	end
 	-- the leader keeps ahead: past leadWait it stops, turns to the player (the wait line) and goes on once they are
 	-- within leadResume
-	if ahead or (s.phase == "wait" and d < c.leadResume) then
+	if ahead or (s.phase == "wait" and lag < c.leadResume) then
 		s.phase = "lead"
-	elseif s.phase ~= "wait" and d > c.leadWait then
+	elseif s.phase ~= "wait" and lag > c.leadWait then
 		s.phase = "wait"
 	end
 	if s.phase == "wait" then
@@ -552,7 +578,14 @@ local function stepLead(s: State, input: Input, figure: Flat?, dt: number): (Sta
 			return s, act("teleport", flat(hop.x, hop.z))
 		end
 	end
-	return s, { kind = "walk", to = flat(point.x, point.z), repath = s.stuck > 0, hurry = ahead }
+	return s,
+		{
+			kind = "walk",
+			to = flat(point.x, point.z),
+			repath = s.stuck > 0,
+			hurry = ahead,
+			speed = Companion.leadSpeed(lag),
+		}
 end
 
 -- One step of the companion. Phases: join (the first step), follow, lead, wait (lead: waiting for the player;

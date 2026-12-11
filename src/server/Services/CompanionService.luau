@@ -646,9 +646,10 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	local point = action.to
 	if kind == "walk" and point then
 		if entry.humanoid then
-			-- a leader whose player went ahead hurries at the follower's speed (Logic/Companion stepLead)
-			entry.humanoid.WalkSpeed = if entry.state.mode == "lead" and not action.hurry
-				then C.speedLead
+			-- a leader keeps leadGap in front of the player (Logic/Companion.leadSpeed, owner 2026-12-11)
+			entry.humanoid.WalkSpeed = if action.speed
+				then action.speed
+				elseif entry.state.mode == "lead" and not action.hurry then C.speedLead
 				else C.speedFollow
 		end
 		local target = toWorld(point, entry.def.map)
