@@ -149,7 +149,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						s:New("Frame")({
 							Name = material.id,
 							LayoutOrder = i,
-							Size = UDim2.new(0, 0, 1, 0),
+							Size = UDim2.fromScale(0, 1),
 							AutomaticSize = Enum.AutomaticSize.X,
 							BackgroundTransparency = 1,
 							[Children] = {
@@ -170,7 +170,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 								}),
 								s:New("TextLabel")({
 									Position = UDim2.fromOffset(C.chipIcon + 3, 0),
-									Size = UDim2.new(0, 0, 1, 0),
+									Size = UDim2.fromScale(0, 1),
 									AutomaticSize = Enum.AutomaticSize.X,
 									BackgroundTransparency = 1,
 									Text = `{Format.number(have)}/{Format.number(material.n)}`,

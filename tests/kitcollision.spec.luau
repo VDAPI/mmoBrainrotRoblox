@@ -4,8 +4,6 @@
 
 local fs = require("@lune/fs")
 
-local HorizonGen = require("../src/shared/Logic/HorizonGen")
-local Horizons = require("../src/shared/Data/Horizons")
 local Kit = require("../src/shared/Data/Kit")
 local KitCollision = require("../src/shared/Logic/KitCollision")
 local Test = require("./Test")
