@@ -112,6 +112,10 @@ local function drinkFull(player: Player, index: number): (boolean, string?)
 	if not character then
 		return false, "error.wrongPhase"
 	end
+	-- a dead pool would be "missing" everything: the limited elixir would be used up for nothing
+	if ResourceService.IsDead(player) then
+		return false, "error.wrongPhase"
+	end
 	local reason = UseGuards.first(player, UseBlocks.LISTS.fullElixir)
 	if reason then
 		return false, UseBlocks.key("fullElixir", reason)
