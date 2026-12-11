@@ -649,7 +649,8 @@ q({
 		collect(3, "boneChime", "marshWitch", 0.4, "duskwood_witchmarsh"),
 	},
 	weight = 1.02,
-	reward = { gold = gold(39), items = { { id = "potion_hp_4", n = 5 } } },
+	-- the Large potion: the Great one needs level 45 (Logic/Potions.requiredLevel)
+	reward = { gold = gold(39), items = { { id = "potion_hp_3", n = 5 } } },
 	barks = { accept = 1, half = 1, near = 1, done = 1, death = 1 },
 	choices = Talk.onPage(3, {
 		Talk.answer("witch"),
@@ -677,7 +678,7 @@ q({
 	choices = Talk.onPage(2, {
 		Talk.answer("ready"),
 		Talk.answer("seal"),
-		Talk.answer("supplies", Talk.gift("potion_hp_4", 2)),
+		Talk.answer("supplies", Talk.gift("potion_hp_3", 2)), -- drinkable before Morvane (Great: level 45)
 	}),
 })
 q({

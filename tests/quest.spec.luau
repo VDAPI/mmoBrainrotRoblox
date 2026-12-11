@@ -7,6 +7,7 @@ local Items = require("../src/shared/Data/Items")
 local Maps = require("../src/shared/Data/Maps")
 local Monsters = require("../src/shared/Data/Monsters")
 local Npcs = require("../src/shared/Data/Npcs")
+local Potions = require("../src/shared/Logic/Potions")
 local QuestLogic = require("../src/shared/Logic/QuestLogic")
 local Quests = require("../src/shared/Data/Quests")
 local Rng = require("../src/shared/Logic/Rng")
@@ -139,6 +140,31 @@ describe("Main quests data", function()
 			end
 		end
 		expect(count).toBe(1)
+	end)
+
+	-- Potions need a level (S87: Great 45, Mighty 70): a quest never hands out one its own level cannot drink.
+	it("reward and dialogue gift potions are drinkable at the quest's level", function()
+		local problems = {}
+		local function check(quest: any, id: string)
+			local need = Potions.requiredLevel(Items.get(id))
+			if need > quest.level then
+				table.insert(problems, `{quest.id} (lv {quest.level}): {id} needs {need}`)
+			end
+		end
+		for _, list in { Quests.Main.list, Quests.npcList } do
+			for _, quest in list :: { any } do
+				for _, item in quest.reward.items or {} do
+					check(quest, item.id)
+				end
+				for _, option in if quest.choices then quest.choices.options else {} do
+					local effect = option.effect
+					if effect and effect.kind == "item" then
+						check(quest, effect.id)
+					end
+				end
+			end
+		end
+		expect(problems).toEqual({})
 	end)
 end)
 
