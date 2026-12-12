@@ -1128,7 +1128,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		local id = equippedOf(acc, k)
 		return if type(id) == "string" then Cosmetics.get(id) else nil
 	end
-	local charName = State.Value({ "character", "name" })
 	-- owner 2026-12-11: one side of the game outfit / Roblox avatar switch (lit while it is the worn one)
 	local function modeButton(s: Scope, order: number, avatarSide: boolean): Instance
 		local on = s:Computed(function(use): boolean
