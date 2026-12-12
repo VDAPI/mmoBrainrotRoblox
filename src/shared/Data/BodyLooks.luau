@@ -215,15 +215,16 @@ BodyLooks.presets = table.freeze({
 -- only while their image is 0. Since 2026-12-08 every image is laid out for the block faces on the face mask (art/face,
 -- tools/faces/make_face_art.py; the W10 ones in art/paint were laid out for the dynamic head).
 BodyLooks.paints = table.freeze({
-	paint_freckles = 70784948430121,
-	paint_stripes = 73766296602394,
-	paint_rune = 131365078845707,
-	paint_tribal = 122078582512274,
-	paint_ash = 117942343607044,
-	paint_band = 130624637994493,
-	paint_cheeks = 82455580343862,
-	paint_chin = 117146134793767,
-	paint_half = 75944679239986,
+	-- 2026-12-12: the bold redraw (tools/faces/make_face_art.py), uploaded by the owner
+	paint_freckles = 139638799629626,
+	paint_stripes = 132495137554439,
+	paint_rune = 103970989718422,
+	paint_tribal = 87753507498147,
+	paint_ash = 74791326193256,
+	paint_band = 87214547869124,
+	paint_cheeks = 135637782528058,
+	paint_chin = 134984479252414,
+	paint_half = 70605857944067,
 } :: { [string]: number })
 
 -- ReplicatedStorage folder the server fills (W10) with the look parts the client previews need and the server puts on:
