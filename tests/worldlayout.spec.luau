@@ -853,7 +853,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			local layer = { w = screen.w, h = screen.h }
 			local wheel = WorldLayout.emoteWheel(layer, screen.bar)
 			local area = { left = 0, top = screen.bar, right = screen.w, bottom = screen.h }
-			for i, r in WorldLayout.emoteRects(layer, wheel, 8) do
+			for i, r in WorldLayout.emoteRects(layer, wheel, wheel.page) do
 				if not inside(r, area) then
 					table.insert(problems, `{screen.name}: part {i} of the wheel off the screen`)
 				end
@@ -861,8 +861,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			if wheel.radius < WorldLayout.EMOTE.minRadius then
 				table.insert(problems, `{screen.name}: radius {wheel.radius}`)
 			end
-			-- a page of 1 to 8 emotes: the buttons, "Zamknij", the arrows and the title never overlap
-			for count = 1, 8 do
+			-- a page of 1 to `page` emotes: the buttons, the centre disc, the arrows and the title never overlap
+			for count = 1, wheel.page do
 				local rects = WorldLayout.emoteRects(layer, wheel, count)
 				for i = 1, #rects do
 					for j = i + 1, #rects do

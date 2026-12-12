@@ -1,27 +1,31 @@
 --!strict
 -- Emote wheel (S123, DESIGN-17 §4): an overlay in the middle of the screen (not a window: it closes after a choice)
--- with up to PAGE owned emotes on a circle (glyph and name, buttons of at least 56 px for touch), "◀ ▶" when there
--- are more, "Close" in the middle and a click outside closing it. An emote that cannot start now (dead, riding, a
--- skill being cast; the server checks combat and the cooldown too) is dimmed and its tooltip says why; picking it
--- shows the reason instead of asking the server.
+-- with the owned emotes on a ring, "◀ ▶" when there are more, a click outside closing it. An emote that cannot start
+-- now (dead, riding, a skill being cast; the server checks combat and the cooldown too) is dimmed; picking it shows
+-- the reason instead of asking the server.
 -- Owner 2026-11-10 (UI plan E, Logic/WorldLayout.emoteWheel): the circle's size comes from the screen's height under
 -- Roblox's top bar (the wheel is in the Windows layer, which reaches under it): a short screen gets a smaller circle,
--- no title and the arrows at its sides, so no button stands under the top bar or past the bottom edge; the circle is
--- wider than tall, so neighbouring buttons never overlap. Review 2026-11-10 (a notched phone: the top button stood
--- under the top bar, the bottom one past the safe area): the circle takes the Windows layer's own size.
+-- no title and the arrows at its sides, so no button stands under the top bar or past the bottom edge.
+-- Owner 2026-12-12 (a nicer wheel): a dark ring with a gilt rim behind round glyph buttons (10 a page when they fit,
+-- WorldLayout `page`), each with its number key (1–9, 0) in a corner; the button under the pointer grows and glows and
+-- its name shows in the centre disc (no other text); the number keys pick, the mouse wheel turns the page;
+-- the wheel springs open (UI/Motion). While it is open the local player's attribute EmoteWheelOpen holds the number
+-- keys back from the skill bar (SkillController).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Motion = require(script.Parent.Parent.Motion)
 local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
-local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -35,12 +39,40 @@ export type Props = {
 	Blocked: Fusion.UsedAs<string?>,
 }
 
-local PAGE = 8
 local CENTER = WorldLayout.EMOTE.close
+local OPEN_ATTRIBUTE = "EmoteWheelOpen"
+local GROW = 1.14 -- scale of the button under the pointer
+local HOVER = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+-- The number keys of the slots of a page: 1..9, then 0 for the tenth.
+local NUMBER_KEYS: { [Enum.KeyCode]: number } = {
+	[Enum.KeyCode.One] = 1,
+	[Enum.KeyCode.Two] = 2,
+	[Enum.KeyCode.Three] = 3,
+	[Enum.KeyCode.Four] = 4,
+	[Enum.KeyCode.Five] = 5,
+	[Enum.KeyCode.Six] = 6,
+	[Enum.KeyCode.Seven] = 7,
+	[Enum.KeyCode.Eight] = 8,
+	[Enum.KeyCode.Nine] = 9,
+	[Enum.KeyCode.Zero] = 10,
+	[Enum.KeyCode.KeypadOne] = 1,
+	[Enum.KeyCode.KeypadTwo] = 2,
+	[Enum.KeyCode.KeypadThree] = 3,
+	[Enum.KeyCode.KeypadFour] = 4,
+	[Enum.KeyCode.KeypadFive] = 5,
+	[Enum.KeyCode.KeypadSix] = 6,
+	[Enum.KeyCode.KeypadSeven] = 7,
+	[Enum.KeyCode.KeypadEight] = 8,
+	[Enum.KeyCode.KeypadNine] = 9,
+	[Enum.KeyCode.KeypadZero] = 10,
+}
 
 local function EmoteWheel(scope: Scope, props: Props): Instance
 	local account = State.Value({ "account" })
 	local page = scope:Value(1)
+	local hovered = scope:Value(nil :: string?)
+	local progress = Motion.progress(scope)
 	-- The Windows layer is the device's safe area (UIController: DeviceSafeInsets): the HUD's layer (Scale.HudSize, the
 	-- same safe area under Roblox's top bar) with the top bar (Scale.TopBar, screen px) over it, not the whole screen.
 	local wheel = scope:Computed(function(use): WorldLayout.EmoteWheel
@@ -51,100 +83,168 @@ local function EmoteWheel(scope: Scope, props: Props): Instance
 	local owned = scope:Computed(function(use): { string }
 		return CosmeticRules.ownedEmotes(use(account))
 	end)
+	local perPage = scope:Computed(function(use): number
+		return use(wheel).page
+	end)
 	local pages = scope:Computed(function(use): number
-		return math.max(1, math.ceil(#use(owned) / PAGE))
+		return math.max(1, math.ceil(#use(owned) / use(perPage)))
+	end)
+	-- the emotes of the page shown now
+	local shown = scope:Computed(function(use): { string }
+		local list = use(owned)
+		local n = use(perPage)
+		local p = math.clamp(use(page), 1, use(pages))
+		local out = {}
+		for i = (p - 1) * n + 1, math.min(#list, p * n) do
+			table.insert(out, list[i])
+		end
+		return out
 	end)
 
-	local buttons = scope:Computed(function(use, s: Scope): { Instance }
-		local list = use(owned)
-		local w = use(wheel)
-		local p = math.clamp(use(page), 1, use(pages))
-		local first = (p - 1) * PAGE + 1
-		local count = math.min(PAGE, #list - first + 1)
-		local out: { Instance } = {}
-		if count <= 0 then
-			table.insert(
-				out,
-				s:New("TextLabel")({
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, 0, 0.5, w.centerY - CENTER),
-					Size = UDim2.fromOffset(280, 30),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "emote.wheel.empty"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Iron.TextMuted,
-				})
-			)
+	local function pick(id: string)
+		local why = Fusion.peek(props.Blocked)
+		if why then
+			Sounds.play("error")
+			Toast.push(Text.now(why), "error")
+			return
 		end
-		for i = 1, math.max(0, count) do
-			local id = list[first + i - 1]
+		Sounds.play("click")
+		props.Play(id)
+	end
+
+	local function turn(delta: number)
+		local n = Fusion.peek(pages)
+		if n <= 1 then
+			return
+		end
+		Sounds.play("click")
+		hovered:set(nil)
+		page:set((Fusion.peek(page) - 1 + delta) % n + 1)
+	end
+
+	-- number keys pick, the mouse wheel turns the page; the skill bar leaves the number keys alone meanwhile
+	Players.LocalPlayer:SetAttribute(OPEN_ATTRIBUTE, true)
+	table.insert(scope, function()
+		Players.LocalPlayer:SetAttribute(OPEN_ATTRIBUTE, nil)
+	end)
+	table.insert(
+		scope,
+		UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+			if processed or input.UserInputType ~= Enum.UserInputType.Keyboard then
+				return
+			end
+			local slot = NUMBER_KEYS[input.KeyCode]
+			if slot then
+				local id = Fusion.peek(shown)[slot]
+				if id then
+					pick(id)
+				end
+			end
+		end)
+	)
+	table.insert(
+		scope,
+		UserInputService.InputChanged:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.MouseWheel then
+				turn(if input.Position.Z > 0 then -1 else 1)
+			end
+		end)
+	)
+
+	local buttons = scope:Computed(function(use, s: Scope): { Instance }
+		local list = use(shown)
+		local w = use(wheel)
+		local count = #list
+		local out: { Instance } = {}
+		if count == 0 then
+			return out
+		end
+		local blocked = s:Computed(function(use2): string?
+			return use2(props.Blocked)
+		end)
+		for i, id in list do
 			local def = Cosmetics.get(id) :: Cosmetics.Def
-			local angle = math.rad(-90 + (i - 1) * 360 / math.max(count, 1))
-			local blocked = s:Computed(function(use2): string?
-				return use2(props.Blocked)
+			local x, y = WorldLayout.emoteSpot(w, i, count)
+			local over = s:Computed(function(use2): boolean
+				return use2(hovered) == id
 			end)
+			local tint = Theme.tint(def.color)
 			local button = s:New("TextButton")({
 				Name = id,
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, math.cos(angle) * w.radiusX, 0.5, w.centerY + math.sin(angle) * w.radius),
+				Position = UDim2.new(0.5, x, 0.5, w.centerY + y),
 				Size = UDim2.fromOffset(w.button.w, w.button.h),
-				AutoButtonColor = true,
-				BackgroundColor3 = Theme.Iron.Raised,
+				AutoButtonColor = false,
+				BackgroundColor3 = s:Computed(function(use2): Color3
+					return if use2(over) then Theme.Iron.Hover else Theme.Iron.Raised
+				end),
 				BackgroundTransparency = s:Computed(function(use2): number
-					return if use2(blocked) then 0.55 else 0.1
+					return if use2(blocked) then 0.5 else 0.05
 				end),
 				Text = "",
+				ZIndex = 3,
 				[OnEvent("Activated")] = function()
-					local why = Fusion.peek(blocked)
-					if why then
-						Sounds.play("error")
-						Toast.push(Text.now(why), "error")
-						return
+					pick(id)
+				end,
+				[OnEvent("MouseEnter")] = function()
+					hovered:set(id)
+				end,
+				[OnEvent("MouseLeave")] = function()
+					if Fusion.peek(hovered) == id then
+						hovered:set(nil)
 					end
-					Sounds.play("click")
-					props.Play(id)
+				end,
+				[OnEvent("SelectionGained")] = function()
+					hovered:set(id)
 				end,
 				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+					s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					s:New("UIScale")({
+						Scale = s:Tween(
+							s:Computed(function(use2): number
+								return if use2(over) then GROW else 1
+							end),
+							HOVER
+						),
+					}),
 					s:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Theme.tint(def.color),
-						Thickness = Theme.Stroke.Normal,
+						Color = s:Computed(function(use2): Color3
+							return if use2(over) then Theme.Brass.Bright else tint
+						end),
+						Thickness = s:Computed(function(use2): number
+							return if use2(over) then 3 else Theme.Stroke.Normal
+						end),
 					}),
 					s:New("TextLabel")({
-						Position = UDim2.fromOffset(0, 6),
-						Size = UDim2.new(1, 0, 0, 32),
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromScale(0.72, 0.72),
 						BackgroundTransparency = 1,
 						Text = def.icon,
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Large,
+						TextScaled = true,
 						TextColor3 = s:Computed(function(use2): Color3
-							return if use2(blocked) then Theme.Iron.TextMuted else Theme.Iron.Text
+							return if use2(blocked) then Theme.Iron.TextMuted else tint
 						end),
+						ZIndex = 4,
 					}),
+					-- the number key of the slot
 					s:New("TextLabel")({
-						Position = UDim2.fromOffset(4, 40),
-						Size = UDim2.new(1, -8, 0, 24),
-						BackgroundTransparency = 1,
-						Text = Text.get(use, def.nameKey),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = s:Computed(function(use2): Color3
-							return if use2(blocked) then Theme.Iron.TextMuted else Theme.Iron.Text
-						end),
-						TextTruncate = Enum.TextTruncate.AtEnd,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(1, -8, 1, -8),
+						Size = UDim2.fromOffset(22, 22),
+						BackgroundColor3 = Theme.Iron.Sunken,
+						BackgroundTransparency = 0.15,
+						Text = if i == 10 then "0" else tostring(i),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Iron.Label,
+						ZIndex = 5,
+						[Children] = { s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }) },
 					}),
 				},
-			}) :: GuiObject
-			Tooltip.attach(
-				s,
-				button,
-				s:Computed(function(use2): string
-					local why = use2(blocked)
-					return if why then Text.get(use2, why) else Text.get(use2, def.nameKey)
-				end)
-			)
+			})
 			table.insert(out, button)
 		end
 		return out
@@ -168,20 +268,89 @@ local function EmoteWheel(scope: Scope, props: Props): Instance
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Large,
 			TextColor3 = Theme.Iron.Heading,
+			ZIndex = 3,
 			[OnEvent("Activated")] = function()
-				Sounds.play("click")
-				local n = Fusion.peek(pages)
-				page:set((Fusion.peek(page) - 1 + delta) % n + 1)
+				turn(delta)
 			end,
-			[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }) },
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = Theme.Brass.Line,
+					Thickness = Theme.Stroke.Normal,
+				}),
+			},
 		})
 	end
+
+	-- the name (and glyph) of the emote under the pointer, else the page "2 / 3" (or nothing on one page)
+	local centreGlyph = scope:Computed(function(use): string
+		local id = use(hovered)
+		local def = if id then Cosmetics.get(id) else nil
+		return if def then def.icon else ""
+	end)
+	local centreName = scope:Computed(function(use): string
+		local id = use(hovered)
+		local def = if id then Cosmetics.get(id) else nil
+		if def then
+			return Text.get(use, def.nameKey)
+		end
+		local n = use(pages)
+		return if n > 1 then `{math.clamp(use(page), 1, n)} / {n}` else ""
+	end)
+
+	-- the dark ring behind the buttons (an ellipse when the screen is short)
+	local ring = scope:New("Frame")({
+		Name = "Ring",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.new(0.5, 0, 0.5, use(wheel).centerY)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			local w = use(wheel)
+			return UDim2.fromOffset(2 * w.radiusX + w.button.w + 24, 2 * w.radius + w.button.h + 24)
+		end),
+		BackgroundColor3 = Theme.Iron.Sunken,
+		BackgroundTransparency = 0.25,
+		Active = true, -- a click on the ring between the buttons does not close the wheel
+		ZIndex = 1,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.Brass.Frame,
+				Thickness = 3,
+			}),
+			-- the inner rim: a thin gilt line inside the ring of buttons
+			scope:New("Frame")({
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = scope:Computed(function(use): UDim2
+					local w = use(wheel)
+					return UDim2.fromOffset(2 * w.radiusX - w.button.w - 12, 2 * w.radius - w.button.h - 12)
+				end),
+				BackgroundTransparency = 1,
+				ZIndex = 1,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Color = Theme.Brass.Line,
+						Thickness = 1,
+						Transparency = 0.35,
+					}),
+				},
+			}),
+		},
+	})
 
 	return scope:New("TextButton")({
 		Name = "EmoteWheel",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Theme.Shade,
-		BackgroundTransparency = 0.6,
+		BackgroundTransparency = scope:Computed(function(use): number
+			return 1 - 0.45 * math.clamp(use(progress), 0, 1)
+		end),
 		AutoButtonColor = false,
 		Text = "",
 		-- a click outside the buttons closes the wheel
@@ -189,51 +358,93 @@ local function EmoteWheel(scope: Scope, props: Props): Instance
 			props.Close()
 		end,
 		[Children] = {
-			scope:New("TextLabel")({
+			scope:New("Frame")({
+				Name = "Wheel",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = scope:Computed(function(use): UDim2
-					local w = use(wheel)
-					return UDim2.new(0.5, 0, 0.5, w.centerY + w.titleY)
-				end),
-				Size = UDim2.fromOffset(300, 36),
-				Visible = scope:Computed(function(use): boolean
-					return use(wheel).title
-				end),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Text = Text.T(scope, "emote.wheel"),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = Theme.Iron.Heading,
-			}),
-			scope:New("TextButton")({
-				Name = "Close",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.new(0.5, 0, 0.5, use(wheel).centerY)
-				end),
-				Size = UDim2.fromOffset(CENTER, CENTER),
-				BackgroundColor3 = Theme.Iron.Surface,
-				BackgroundTransparency = Theme.HudAlpha,
-				Text = Text.T(scope, "emote.wheel.close"),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
-				[OnEvent("Activated")] = function()
-					Sounds.play("click")
-					props.Close()
-				end,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Theme.Iron.Rule,
-						Thickness = Theme.Stroke.Normal,
+					Motion.scale(scope, progress),
+					ring,
+					scope:New("TextLabel")({
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							local w = use(wheel)
+							return UDim2.new(0.5, 0, 0.5, w.centerY + w.titleY)
+						end),
+						Size = UDim2.fromOffset(300, 36),
+						Visible = scope:Computed(function(use): boolean
+							return use(wheel).title
+						end),
+						BackgroundTransparency = 1,
+						Text = scope:Computed(function(use): string
+							return if #use(owned) == 0
+								then Text.get(use, "emote.wheel.empty")
+								else Text.get(use, "emote.wheel")
+						end),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Large,
+						TextColor3 = Theme.Iron.Heading,
+						TextStrokeTransparency = 0.6,
+						ZIndex = 3,
 					}),
+					-- the centre disc: the emote under the pointer; a click closes the wheel
+					scope:New("TextButton")({
+						Name = "Close",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.new(0.5, 0, 0.5, use(wheel).centerY)
+						end),
+						Size = UDim2.fromOffset(CENTER, CENTER),
+						BackgroundColor3 = Theme.Iron.Surface,
+						BackgroundTransparency = 0.1,
+						AutoButtonColor = false,
+						Text = "",
+						ZIndex = 3,
+						[OnEvent("Activated")] = function()
+							Sounds.play("click")
+							props.Close()
+						end,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+							scope:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Color = Theme.Brass.Frame,
+								Thickness = 2,
+							}),
+							scope:New("TextLabel")({
+								AnchorPoint = Vector2.new(0.5, 0),
+								Position = UDim2.new(0.5, 0, 0, 14),
+								Size = UDim2.fromOffset(50, 46),
+								BackgroundTransparency = 1,
+								Text = centreGlyph,
+								FontFace = Theme.Fonts.BodyBold,
+								TextScaled = true,
+								TextColor3 = Theme.Iron.Heading,
+								ZIndex = 4,
+							}),
+							scope:New("TextLabel")({
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = scope:Computed(function(use): UDim2
+									return UDim2.new(0.5, 0, 0.5, if use(centreGlyph) ~= "" then 28 else 0)
+								end),
+								Size = UDim2.new(1, -16, 0, 40),
+								BackgroundTransparency = 1,
+								Text = centreName,
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Small,
+								TextWrapped = true,
+								TextColor3 = Theme.Iron.Text,
+								ZIndex = 4,
+							}),
+						},
+					}),
+					buttons :: any,
+					arrow("◀", -1, -1),
+					arrow("▶", 1, 1),
 				},
 			}),
-			buttons :: any,
-			arrow("◀", -1, -1),
-			arrow("▶", 1, 1),
 		},
 	})
 end

@@ -16748,3 +16748,12 @@ Zgłoszenia właściciela z gry na żywo.
   `HudZones.effectsShown`. `Data/Kit.doorLeaf.core` → `Kit.houseCore`. Cztery zasłonięte zmienne przemianowane.
 - Wyszukiwanie: funkcja `function M.f(` bez innego wystąpienia nazwy w `src/`, `tests/`, `tools/`; moduł bez `require`.
   Lista celowo zostawionych i kandydatów: `docs/UPROSZCZENIA.md` → „Przegląd 2026-12-12”. Zachowanie gry bez zmian.
+## 2026-12-12 Lepsze emotki (właściciel)
+- `Data/SkillMotions.smooth`, `Logic/SkillPose` (`hermite`, `tangentsOf`, wejście z pierwszego klucza bez zatrzymania).
+- `Data/Emotes`: 10 starych przerobionych (antycypacja, przestrzał, głowa, ciężar ciała), 19 nowych: nod, headshake, laugh,
+  clap, shrug, beckon, facepalm, stretch, lookout, flex, sad, heart, joy, nap, meditate, jig, dance, dance2, dance3; pole `fx`.
+  `Data/Cosmetics` (5 darmowych, 14 tygodniowych), teksty pl/en `cosmetic.emote_*`.
+- `UI/Screens/EmoteWheel` od nowa (pierścień, okrągłe przyciski z numerem, powiększenie pod kursorem, nazwa w środku,
+  otwarcie `UI/Motion`), `Logic/WorldLayout.emoteWheel` (`page`, `emoteSpot`), `SkillController` (klawisze przy otwartym kole),
+  `EmoteController` (unoszące się znaki). Testy: `emotesmooth.spec` (nowy), cosmetics2, emoteclip, paywall, worldlayout.
+- Brak w sklepie ikon PNG nowych emotek (`UiArt` kosmetyki/emote_*): sklep pokazuje znak emotki.

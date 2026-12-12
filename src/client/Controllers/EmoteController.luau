@@ -9,10 +9,12 @@
 -- (UI/Screens/EmoteWheel) opens with the key of Data/Keybinds "emote_wheel" (T) and the HUD button (Toggle); a
 -- choice asks the server (PlayEmote) and closes the wheel. The wheel dims everything while the character is dead,
 -- riding or casting (combat and the cooldown only the server knows: its answer is a toast).
+-- 2026-12-12: an emote with `fx` (Data/Emotes) floats its glyph up over the head while it plays (near the camera only).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local EmoteClip = require(ReplicatedStorage.Shared.Logic.EmoteClip)
@@ -63,6 +65,82 @@ local blocked = scope:Computed(function(use): string?
 	return nil
 end)
 
+local FX_RANGE = 90 -- studs from the camera: farther emotes float no glyphs
+local FX_RISE = 2.4 -- studs a glyph floats up
+local FX_SECONDS = 1.6
+local fxTokens: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local fxRandom = Random.new()
+
+-- One glyph rising over the head and fading out.
+local function floatGlyph(model: Model, fx: Emotes.Fx)
+	local head = model:FindFirstChild("Head")
+	local camera = workspace.CurrentCamera
+	if not (head and head:IsA("BasePart")) or not camera then
+		return
+	end
+	if (camera.CFrame.Position - head.Position).Magnitude > FX_RANGE then
+		return
+	end
+	local size = fx.size or 1.2
+	local start = Vector3.new(fxRandom:NextNumber(-0.7, 0.7), 1.3, fxRandom:NextNumber(-0.3, 0.3))
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "EmoteFx"
+	gui.Size = UDim2.fromScale(size, size)
+	gui.StudsOffsetWorldSpace = start
+	gui.LightInfluence = 0
+	gui.MaxDistance = FX_RANGE
+	gui.ResetOnSpawn = false
+	gui.Adornee = head
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = fx.glyph
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromHex(fx.color)
+	label.TextStrokeTransparency = 0.7
+	label.Parent = gui
+	local pop = Instance.new("UIScale")
+	pop.Scale = 0.3
+	pop.Parent = label
+	gui.Parent = head
+	local drift = Vector3.new(fxRandom:NextNumber(-0.4, 0.4), FX_RISE, 0)
+	TweenService:Create(pop, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	TweenService:Create(gui, TweenInfo.new(FX_SECONDS, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+		StudsOffsetWorldSpace = start + drift,
+	}):Play()
+	TweenService:Create(
+		label,
+		TweenInfo.new(FX_SECONDS * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, FX_SECONDS * 0.5),
+		{ TextTransparency = 1, TextStrokeTransparency = 1 }
+	):Play()
+	task.delay(FX_SECONDS + 0.1, function()
+		gui:Destroy()
+	end)
+end
+
+-- Floats an emote's glyphs while it plays on `model` (a new emote of the model ends the old one's glyphs).
+local function playFx(model: Model, emoteId: string)
+	local token = (fxTokens[model] or 0) + 1
+	fxTokens[model] = token
+	local emote = Emotes.get(emoteId)
+	local fx = emote and emote.fx
+	if not fx then
+		return
+	end
+	task.spawn(function()
+		task.wait(fx.from)
+		local n = 0
+		while fxTokens[model] == token and model.Parent and AnimationController.IsEmoting(model) do
+			floatGlyph(model, fx)
+			n += 1
+			if fx.count and n >= fx.count then
+				break
+			end
+			task.wait(fx.every)
+		end
+	end)
+end
+
 local function emoteOf(value: any): string?
 	if type(value) ~= "string" then
 		return nil
@@ -76,6 +154,7 @@ local function onAttribute(model: Model)
 	if id then
 		if AnimationController.Emote(model, id) then
 			playing[model] = true
+			playFx(model, id)
 		end
 	elseif playing[model] then
 		playing[model] = nil

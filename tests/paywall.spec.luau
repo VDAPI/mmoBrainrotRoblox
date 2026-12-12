@@ -788,7 +788,7 @@ T.describe("S123 cosmetics 2 and starter packs", function()
 				T.expect({ def.id, def.kind, def.price, def.weekly }).toEqual({ def.id, "emote", 0, nil })
 			end
 		end
-		T.expect(free).toBe(2)
+		T.expect(free).toBe(7) -- 2026-12-12: wave, point, yes, no, laugh, applause, shrug
 	end)
 end)
 

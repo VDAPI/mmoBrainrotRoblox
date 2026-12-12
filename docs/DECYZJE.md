@@ -6712,3 +6712,10 @@
   Sal Sław to teraz postacie gry (ciało i strój klasy z `AvatarBuild`, broń i druga ręka z `WeaponBuild`, chwyty
   `WeaponLooks.REST_POSES`) zamienione w marmur ze złoceniami, skala 1,35 (`Logic/FameStatue`, `World/FameStatues`).
   Pręgierz z brązowym katem stał na środku przed Salą Sław przy ratuszu i zasłaniał tablicę: usunięty z rynku.
+- 2026-12-12 (właściciel: „emotki są chujowe”): ruchy emotek `smooth` (`Logic/SkillPose`: krzywa Hermite'a z monotonicznymi
+  stycznymi przez klucze zamiast zatrzymania na każdym; klucz z własnym `ease` dalej się do siebie dociąga; pętla ma wspólną
+  styczną na szwie). Emotki ruszają głową (`neck`), talią i nogami. Klipy Robloxa (domyślny Animate) też dla śmiechu i trzech
+  tańców. Darmowe: machanie, wskazanie, tak, nie, śmiech, brawo, nie wiem; reszta w tygodniowym sklepie 50–150 odłamków.
+- 2026-12-12: koło emotek 10 na stronę, gdy mieści się na okręgu (`WorldLayout.EMOTE.page`, inaczej 8); klawisze 1–9/0
+  wybierają (atrybut gracza `EmoteWheelOpen` wstrzymuje wtedy pasek umiejętności), kółko myszy zmienia stronę; nazwa tylko
+  w środkowym kółku. `fx` emotki: znak unoszący się nad głową (EmoteController, do 90 studów od kamery).

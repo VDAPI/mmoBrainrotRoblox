@@ -8,12 +8,15 @@ local Emotes = require("../src/shared/Data/Emotes")
 local Locomotion = require("../src/shared/Data/Locomotion")
 local T = require("./Test")
 
--- Roblox's R15 emotes of the default Animate script that match an emote of the game (laugh and the three dances do
--- not: the game has no such emotes).
+-- Roblox's R15 emotes of the default Animate script (2026-12-12: laugh and the three dances joined).
 local ROBLOX = {
 	wave = "rbxassetid://507770239",
 	point = "rbxassetid://507770453",
 	cheer = "rbxassetid://507770677",
+	laugh = "rbxassetid://507770818",
+	dance = "rbxassetid://507771019",
+	dance2 = "rbxassetid://507776043",
+	dance3 = "rbxassetid://507777268",
 }
 
 local function emote(clip: any, loop: boolean?): Emotes.Emote
@@ -30,11 +33,19 @@ local function emote(clip: any, loop: boolean?): Emotes.Emote
 end
 
 T.describe("Emote clips: the data", function()
-	T.it("wave, point and cheer play Roblox's R15 emotes; the other emotes stay procedural", function()
+	T.it("wave, point, cheer, laugh and the dances play Roblox's R15 emotes; the rest stay procedural", function()
 		for _, e in Emotes.list do
 			T.expect({ e.id, EmoteClip.id(e) }).toEqual({ e.id, ROBLOX[e.id] })
 		end
-		T.expect(EmoteClip.ids()).toEqual({ ROBLOX.wave, ROBLOX.point, ROBLOX.cheer })
+		T.expect(EmoteClip.ids()).toEqual({
+			ROBLOX.wave,
+			ROBLOX.point,
+			ROBLOX.cheer,
+			ROBLOX.laugh,
+			ROBLOX.dance,
+			ROBLOX.dance2,
+			ROBLOX.dance3,
+		})
 	end)
 
 	T.it("every clip is a valid animation id, none a locomotion clip of the character", function()

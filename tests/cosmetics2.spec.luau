@@ -170,7 +170,15 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 		T.expect(CosmeticRules.owns(wave, nil)).toBe(true)
 		T.expect(CosmeticRules.owns(fox, account(nil, { pet_fox = true }))).toBe(true)
 		T.expect(CosmeticRules.owns(fox, account({ pet_fox = true }, nil))).toBe(false)
-		T.expect(CosmeticRules.ownedEmotes(account())).toEqual({ "emote_wave", "emote_point" })
+		T.expect(CosmeticRules.ownedEmotes(account())).toEqual({
+			"emote_wave",
+			"emote_point",
+			"emote_nod",
+			"emote_headshake",
+			"emote_laugh",
+			"emote_clap",
+			"emote_shrug",
+		})
 		local free = 0
 		for _, def in Cosmetics.list do
 			if def.free == true then
@@ -178,13 +186,14 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 				T.expect({ def.id, def.kind }).toEqual({ def.id, "emote" })
 			end
 		end
-		T.expect(free).toBe(2)
+		T.expect(free).toBe(7) -- 2026-12-12: yes, no, laugh, applause and shrug joined wave and point
 	end)
 
 	T.it("/e aliases: case-insensitive, owned, unknown", function()
 		T.expect({ CosmeticRules.emoteByAlias("UKLON", account({ emote_bow = true })) }).toEqual({ "emote_bow", nil })
 		T.expect({ CosmeticRules.emoteByAlias("bow", account()) }).toEqual({ nil, "emote.error.notOwned" })
-		T.expect({ CosmeticRules.emoteByAlias("dance", account()) }).toEqual({ nil, "emote.error.unknown" })
+		T.expect({ CosmeticRules.emoteByAlias("dance", account()) }).toEqual({ nil, "emote.error.notOwned" })
+		T.expect({ CosmeticRules.emoteByAlias("moonwalk", account()) }).toEqual({ nil, "emote.error.unknown" })
 		T.expect({ CosmeticRules.emoteByAlias("machaj", account()) }).toEqual({ "emote_wave", nil })
 		local seen: { [string]: boolean } = {}
 		for _, emote in Emotes.list do
@@ -248,7 +257,9 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 				T.expect({ emote.id, key.t > t }).toEqual({ emote.id, true })
 				t = key.t
 				for joint, value in key.pose do
-					T.expect({ emote.id, joint, table.find(SkillMotions.JOINTS, joint) ~= nil }).toEqual({
+					-- 2026-12-12: emotes move the head too
+					local known = table.find(SkillMotions.JOINTS, joint) ~= nil or joint == "neck"
+					T.expect({ emote.id, joint, known }).toEqual({
 						emote.id,
 						joint,
 						true,
@@ -274,7 +285,7 @@ T.describe("Cosmetics 2: ownership and emotes (S123)", function()
 			end
 			T.expect({ emote.id, n }).toEqual({ emote.id, 1 })
 		end
-		T.expect(#Emotes.list).toBe(10) -- S152: two emotes of season pass 1 (breath, brushfrost)
+		T.expect(#Emotes.list).toBe(29) -- S152: two of season pass 1 (breath, brushfrost); 2026-12-12: 19 new
 		T.expect(Emotes.COOLDOWN).toBe(3)
 	end)
 end)

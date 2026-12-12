@@ -51,6 +51,9 @@ export type Motion = {
 	trail: { from: number, to: number }?,
 	clip: Clip?, -- S113: e.g. clip = { id = "rbxassetid://1234567890", hit = "Hit", hitTime = 0.42 }
 	variants: { Variant }?, -- S114
+	-- 2026-12-12 (emotes): the keys are joined by a smooth curve (monotone cubic, Logic/SkillPose) instead of easing
+	-- to a stop at every key; a key with its own `ease` still eases into itself (a clap, a snap).
+	smooth: boolean?,
 }
 
 local SkillMotions = {}

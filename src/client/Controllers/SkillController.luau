@@ -699,7 +699,8 @@ function SkillController.Start()
 			return
 		end
 		local slot = slotFor(input.KeyCode)
-		if slot then
+		-- 2026-12-12: the open emote wheel takes the number keys (UI/Screens/EmoteWheel)
+		if slot and not Players.LocalPlayer:GetAttribute("EmoteWheelOpen") then
 			onKeyDown(slot)
 		end
 	end)

@@ -608,26 +608,55 @@ export type EmoteWheel = {
 	titleY: number,
 	arrowX: number,
 	arrowY: number,
+	page: number, -- emotes on one page (2026-12-12: 10 when they fit round the circle, else 8)
 }
 
 WorldLayout.EMOTE = table.freeze({
-	radius = 150,
-	minRadius = 102,
-	radiusX = 160,
-	button = { w = 112, h = 72 },
-	close = 84, -- "Zamknij" in the centre
+	radius = 166,
+	minRadius = 104,
+	radiusX = 176,
+	-- owner 2026-12-12 (a nicer wheel): round glyph buttons, the name of the emote under the pointer in the centre disc
+	button = { w = 74, h = 74 },
+	close = 116, -- the centre disc (name of the emote under the pointer; a click closes)
 	arrow = 56,
 	margin = 8,
+	page = 10, -- emotes on one page when they fit round the circle (else `fallbackPage`)
+	fallbackPage = 8,
+	gap = 6, -- px at least between two neighbouring buttons
 })
+
+-- The wheel's button centres for `count` buttons round an ellipse of radii (rx, ry), from the circle's centre.
+local function emoteSpots(count: number, rx: number, ry: number): { { x: number, y: number } }
+	local out = {}
+	for i = 1, count do
+		local angle = math.rad(-90 + (i - 1) * 360 / math.max(count, 1))
+		table.insert(out, { x = math.cos(angle) * rx, y = math.sin(angle) * ry })
+	end
+	return out
+end
+
+-- Whether `count` buttons round the ellipse keep the gap to their neighbours.
+local function emoteFits(count: number, rx: number, ry: number): boolean
+	local E = WorldLayout.EMOTE
+	local spots = emoteSpots(count, rx, ry)
+	for i = 1, count do
+		local a, b = spots[i], spots[i % count + 1]
+		if count > 1 and math.abs(a.x - b.x) < E.button.w + E.gap and math.abs(a.y - b.y) < E.button.h + E.gap then
+			return false
+		end
+	end
+	return true
+end
 
 function WorldLayout.emoteWheel(layer: Size, topBar: number): EmoteWheel
 	local E = WorldLayout.EMOTE
 	local free = layer.h - topBar - 2 * E.margin
 	local centerY = topBar / 2
-	-- today's wheel: title 36 over the circle, arrows under it
+	-- a tall screen: the title over the circle, the arrows under it
 	local tall = 2 * (E.radius + E.button.h + 10 + 18)
+	local out: EmoteWheel
 	if free >= tall then
-		return {
+		out = {
 			centerY = centerY,
 			radius = E.radius,
 			radiusX = math.max(E.radius, E.radiusX),
@@ -636,32 +665,38 @@ function WorldLayout.emoteWheel(layer: Size, topBar: number): EmoteWheel
 			titleY = -(E.radius + E.button.h + 10),
 			arrowX = 70,
 			arrowY = E.radius + E.button.h,
+			page = E.page,
+		}
+	else
+		local radius = math.clamp((free - E.button.h) / 2, E.minRadius, E.radius)
+		local radiusX = math.max(radius, E.radiusX)
+		out = {
+			centerY = centerY,
+			radius = radius,
+			radiusX = radiusX,
+			button = E.button,
+			title = false,
+			titleY = 0,
+			arrowX = radiusX + E.button.w / 2 + E.arrow / 2 + 12,
+			arrowY = 0,
+			page = E.page,
 		}
 	end
-	local radius = math.clamp((free - E.button.h) / 2, E.minRadius, E.radius)
-	local radiusX = math.max(radius, E.radiusX)
-	return {
-		centerY = centerY,
-		radius = radius,
-		radiusX = radiusX,
-		button = E.button,
-		title = false,
-		titleY = 0,
-		arrowX = radiusX + E.button.w / 2 + E.arrow / 2 + 12,
-		arrowY = 0,
-	}
+	if not emoteFits(out.page, out.radiusX, out.radius) then
+		out.page = E.fallbackPage
+	end
+	return out
 end
 
--- The rectangles of the wheel's buttons (count of a page), arrows, "Zamknij" in the centre and title in the layer.
+-- The rectangles of the wheel's buttons (count of a page), arrows, the centre disc and the title in the layer.
 function WorldLayout.emoteRects(layer: Size, wheel: EmoteWheel, count: number): { Rect }
 	local cx, cy = layer.w / 2, layer.h / 2 + wheel.centerY
 	local out: { Rect } = {}
 	local function box(x: number, y: number, w: number, h: number)
 		table.insert(out, { left = x - w / 2, top = y - h / 2, right = x + w / 2, bottom = y + h / 2 })
 	end
-	for i = 1, count do
-		local angle = math.rad(-90 + (i - 1) * 360 / math.max(count, 1))
-		box(cx + math.cos(angle) * wheel.radiusX, cy + math.sin(angle) * wheel.radius, wheel.button.w, wheel.button.h)
+	for _, spot in emoteSpots(count, wheel.radiusX, wheel.radius) do
+		box(cx + spot.x, cy + spot.y, wheel.button.w, wheel.button.h)
 	end
 	local arrow = WorldLayout.EMOTE.arrow
 	box(cx, cy, WorldLayout.EMOTE.close, WorldLayout.EMOTE.close)
@@ -671,6 +706,12 @@ function WorldLayout.emoteRects(layer: Size, wheel: EmoteWheel, count: number): 
 		box(cx, cy + wheel.titleY, 300, 36)
 	end
 	return out
+end
+
+-- The centre of button `i` of `count` on the wheel, from the circle's centre (px).
+function WorldLayout.emoteSpot(wheel: EmoteWheel, i: number, count: number): (number, number)
+	local spot = emoteSpots(count, wheel.radiusX, wheel.radius)[i]
+	return spot.x, spot.y
 end
 
 -- Fishing --------------------------------------------------------------------------------------------------------------
