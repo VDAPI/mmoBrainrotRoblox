@@ -6701,3 +6701,7 @@
 - 2026-12-11 (pancerz): przesunięte progi z założenia: S32 grupa HP dolny Wojownik 0,32 / Kapłan 0,27, Elita HP Wojownik 0,5,
   moc² 2H/1H 0,91, G7 Unikat ≤0,155 / Heroik ≤0,27, G8 dwuręczne Wojownika ≥0,94; tylko raport: wiersze Maga z małym
   pancerzem (S149 split10, Inwazja, Druzgocący Cios), Elity II trio, EHP Strażnika, R6 Chorążego; 1–20: ALLOWED_1_20_DIFFS.
+- 2026-12-12 (zrzut właściciela: „budynki posiadają czarną ścianę”): rdzeń z 12-11 liczył jednostkę z szerokości modelu
+  z zakładanym okapem 0,3, a dachy wystają dużo dalej, więc rdzeń wychodził przez fasady. Teraz rdzeń to ułamek pudełka
+  modelu (połowa szerokości, 0,6 głębokości, wysokość pięter z zapasem pod dach), zawsze wewnątrz ścian; bez osobnego
+  skrzydła drzwi (mogło stać przed ścianą). Przez drzwi i okna widać ciemne deski w środku.

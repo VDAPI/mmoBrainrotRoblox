@@ -94,19 +94,17 @@ describe("House doors", function()
 								`{key} {biome} {variant.model} true`
 							)
 							if plan then
-								-- the door's module is within the front's modules, the house deeper than its core inset
+								-- the door's module is within the front's modules
 								expect(math.abs(plan.door) <= plan.w / 2 - 1 and plan.floors >= 1).toBe(true)
-								expect(plan.d > 2 * Kit.doorLeaf.core.insetFront).toBe(true)
 							end
 						end
 					end
 				end
 			end
 		end
-		local look = Kit.doorLeaf
-		-- the door block's back is behind the core's front (no gap between them), the core inside the walls
-		expect(look.inset + look.depth > look.core.insetFront).toBe(true)
-		expect(look.core.inset > look.overhang and look.core.insetFront > look.overhang).toBe(true)
+		-- the core is a fraction of the model's box (inside the walls whatever the roof's overhang), under the roof
+		local core = Kit.doorLeaf.core
+		expect(core.width <= 0.55 and core.depth <= 0.65 and core.height < 1).toBe(true)
 		local src = fs.readFile("src/shared/Util/KitAssets.luau")
 		expect(string.find(src, "KitAssets.closeHouse(model, plan)", 1, true) ~= nil).toBe(true)
 	end)

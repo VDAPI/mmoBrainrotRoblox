@@ -92,21 +92,15 @@ local function house(model: string, w: number, door: number): Variant
 	}
 end
 
--- 2026-12-11: how a house is closed (Util/KitAssets.closeHouse), kit units (metres of the Quaternius grid):
---   overhang: the roof's / corner posts' reach past the walls on each side, assumed when measuring the kit unit
---   door: the closed door block (w x h, `depth` deep), its front `inset` behind the box's front (safe inside the
---     doorway's reveal whatever the real overhang), dark planks
---   core: the dark plank block filling the inside, `inset` in from the box on the sides and `insetFront` at the
---     front and back (behind the door block), up to the storeys' top less `top`
+-- 2026-12-11: how a house is closed (Util/KitAssets.closeHouse). 2026-12-12 (owner's screenshot: "budynki posiadają
+-- czarną ścianę"): the first try measured a kit unit off the model's width with a guessed 0.3 roof overhang, but the
+-- round-tile roofs reach far past the walls, so the core grew out through the fronts and hid the facades. Now nothing
+-- depends on the overhang: the core is a fraction of the model's box (`width` / `depth` of its sides, centred), so it
+-- stays inside the walls whatever the roof's reach, and its height is the storeys' share of the box with a steep
+-- roof guessed (`roof` x the plan's width), times `height`, so it never meets the sloped roof. No door leaf (it could
+-- stand in front of the wall): the doorway and the windows look onto the core's dark planks half a metre inside.
 Kit.doorLeaf = {
-	overhang = 0.3,
-	w = 1.75,
-	h = 2.75,
-	depth = 0.6,
-	inset = 0.65,
-	color = "#3E2A1E",
-	material = "WoodPlanks",
-	core = { inset = 0.75, insetFront = 1.1, top = 0.3, color = "#1C140F", material = "WoodPlanks" },
+	core = { width = 0.5, depth = 0.6, roof = 0.6, height = 0.85, color = "#24180F", material = "WoodPlanks" },
 }
 
 -- 2026-10-31: the stone block under a house model without a plinth part on a slope (Util/KitAssets)

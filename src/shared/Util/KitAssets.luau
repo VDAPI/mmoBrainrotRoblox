@@ -352,48 +352,30 @@ local function plank(model: Model, name: string, size: Vector3, cf: CFrame, colo
 end
 
 -- 2026-12-11 (owner: "NADAL są drzwi pootwierane w budynkach i widać pustkę w środku"): closes a whole house's model
--- (a fresh clone of its template: pivot at the bottom centre, front to -Z, not scaled yet). The kit unit is measured
--- on the model itself (its width over the plan's width plus the roof's overhang), so the door block and the core fit
--- whatever size the FBX importer gave the template. The door block stands deep in the doorway's reveal (a closed,
--- dark plank door seen from the street; with collision it also keeps players out of the empty house), the core fills
--- the inside a little in from the walls so every window and the door look onto dark planks, never onto the void.
+-- (a fresh clone of its template: pivot at the bottom centre, front to -Z, not scaled yet) with a dark plank core
+-- inside, so the doorway and every window look onto planks, never onto the void; with collision it also keeps
+-- players out of the empty house. 2026-12-12: sized only as fractions of the model's own box (Data/Kit.doorLeaf), so
+-- it never pokes out through a wall or the roof, whatever size the FBX importer gave the template.
 function KitAssets.closeHouse(model: Model, plan: { w: number, d: number, floors: number, door: number })
 	local box, size = model:GetBoundingBox()
 	local pivot = model:GetPivot()
-	if size.X <= 0 or size.Z <= 0 or plan.w <= 0 then
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 or plan.w <= 0 then
 		return
 	end
-	local look = Kit.doorLeaf
-	local u = size.X / (plan.w + 2 * look.overhang)
-	-- the box in the pivot's frame (the template's pivot is its bottom centre, so this is ~0, but stay exact)
+	local core = Kit.doorLeaf.core
+	local storeys = math.max(1, plan.floors) * 3
+	local share = storeys / (storeys + core.roof * plan.w)
 	local centre = pivot:PointToObjectSpace(box.Position)
 	local bottom = centre.Y - size.Y / 2
-	local front = centre.Z - size.Z / 2
-	local storeys = math.max(1, plan.floors) * 3 * u
-	local door = Vector3.new(look.w * u, math.min(look.h * u, storeys - 0.2 * u), look.depth * u)
+	local ch = size.Y * share * core.height
 	plank(
 		model,
-		"DoorLeaf",
-		door,
-		pivot
-			* CFrame.new(centre.X + plan.door * u, bottom + door.Y / 2 + 0.02 * u, front + look.inset * u + door.Z / 2),
-		look.color,
-		look.material
+		"HouseCore",
+		Vector3.new(size.X * core.width, ch, size.Z * core.depth),
+		pivot * CFrame.new(centre.X, bottom + 0.02 * size.Y + ch / 2, centre.Z),
+		core.color,
+		core.material
 	)
-	local core = look.core
-	local cw = size.X - 2 * core.inset * u
-	local cd = size.Z - 2 * core.insetFront * u
-	local ch = math.min(storeys - core.top * u, size.Y) - 0.05 * u
-	if cw > 0 and cd > 0 and ch > 0 then
-		plank(
-			model,
-			"HouseCore",
-			Vector3.new(cw, ch, cd),
-			pivot * CFrame.new(centre.X, bottom + 0.05 * u + ch / 2, centre.Z),
-			core.color,
-			core.material
-		)
-	end
 end
 
 -- A placed copy of a placement's model.
