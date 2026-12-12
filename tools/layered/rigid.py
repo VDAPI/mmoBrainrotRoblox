@@ -109,11 +109,23 @@ class Sway:
         self.folds = list(folds)
         self.attach = attach
 
-    def entry(self, frames):
+    def entry(self, frames, pieces=()):
         h = frames.to_rest(self.attach, self.hinge)
         folds = [frames.to_rest(self.attach, Vector((0, 0, z))).y for z in self.folds]
-        return {"hinge": [round(h.x, 3), round(h.y, 3), round(h.z, 3)], "side": self.side, "amp": self.amp,
-                "folds": [round(f, 3) for f in folds]}
+        out = {"hinge": [round(h.x, 3), round(h.y, 3), round(h.z, 3)], "side": self.side, "amp": self.amp,
+               "folds": [round(f, 3) for f in folds]}
+        # 2026-12-12 (owner: the capes stood off the back like boards): the face of the top segment below the hinge
+        # (Data/ClassKits.Sway face): a cape's top lying forward over the shoulders must not count as its face
+        zs = []
+        for p in pieces:
+            if p.sway == self.base and not p.segment:
+                for c in p.shape.co:
+                    v = frames.to_rest(p.attach, c)
+                    if v.y < h.y - 0.05:
+                        zs.append(v.z)
+        if zs:
+            out["face"] = round(min(zs) if self.side == "back" else max(zs), 3)
+        return out
 
 
 def segment_name(kit, base, k):
@@ -261,7 +273,7 @@ def export_kit(body, kit, pieces, out_dir, json_dir, sway_dir, sways):
         json.dump(info, f, indent=1, sort_keys=True)
     os.makedirs(sway_dir, exist_ok=True)
     with open(os.path.join(sway_dir, f"{kit}.json"), "w") as f:
-        json.dump({s.base: s.entry(frames) for s in sways}, f, indent=1, sort_keys=True)
+        json.dump({s.base: s.entry(frames, pieces) for s in sways}, f, indent=1, sort_keys=True)
     L.remove(made)
     tris = sum(tris_of(p.shape) for p in pieces)
     return path, len(pieces), tris
@@ -279,7 +291,7 @@ def write_sway_module(sway_dir, lua_path):
         "-- outfits' kits (capes, coat tails, tabards, hoods down), merged into Data/ClassKits.SWAY. Hinge and folds in",
         "-- the kit frame (Data/ClassKits.REST, studs from the root).",
         "",
-        "export type Entry = { hinge: { number }, side: string, amp: number, folds: { number } }",
+        "export type Entry = { hinge: { number }, side: string, amp: number, folds: { number }, face: number? }",
         "",
         "return table.freeze({",
     ]
@@ -287,7 +299,8 @@ def write_sway_module(sway_dir, lua_path):
         e = entries[base]
         h = ", ".join(f"{v:g}" for v in e["hinge"])
         folds = ", ".join(f"{v:g}" for v in e["folds"])
-        lines.append(f'\t{base} = {{ hinge = {{ {h} }}, side = "{e["side"]}", amp = {e["amp"]:g}, folds = {{ {folds} }} }},')
+        face = f', face = {e["face"]:g}' if e.get("face") is not None else ""
+        lines.append(f'\t{base} = {{ hinge = {{ {h} }}, side = "{e["side"]}", amp = {e["amp"]:g}, folds = {{ {folds} }}{face} }},')
     lines.append("} :: { [string]: Entry })")
     with open(lua_path, "w") as f:
         f.write("\n".join(lines) + "\n")

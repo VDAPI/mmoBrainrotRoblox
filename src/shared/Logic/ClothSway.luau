@@ -39,6 +39,14 @@ function ClothSway.target(
 	return pitch, roll
 end
 
+-- 2026-12-12 (owner: the cape "like cardboard on my back"): the pitch that keeps a hanging panel plumb while the part
+-- it hangs on leans by `tilt` (its pitch against the upright root, Controllers/ClothController): a warrior leaning
+-- into his stance no longer carries his cape out behind him like a board. Config.Cloth.gravity of the lean is made
+-- up, at most Config.Cloth.maxSwing either way.
+function ClothSway.hang(tilt: number): number
+	return math.clamp(-tilt * C.gravity, -C.maxSwing, C.maxSwing)
+end
+
 -- One spring step from `current` towards `target` over `dt` seconds.
 function ClothSway.step(current: number, target: number, dt: number): number
 	return current + (target - current) * math.min(1, dt * C.stiffness)
@@ -46,8 +54,10 @@ end
 
 -- Owner 2026-12-08 ("stroje się bugują"): a rigid tabard, skirt or cape must not let the legs through when they swing.
 -- A panel hangs `hem` studs below its hinge (y, z) in the frame of the part it hangs on (+Y up, -Z forward), its face
--- towards the body `inner` studs (z) from the hinge, across x0..x1. A limb is a segment a -> b along its axis, `w` half
--- its width (x) and `r` half its depth (z) at a, `wb` and `rb` at b (a robe's tube widening down the leg; nil = as at a).
+-- towards the body `inner` studs (z) from the hinge, across x0..x1. A limb is a segment a -> b along its axis (a leg: its
+-- top to its bottom), `w` half its width (x) and `r` half its depth (z) at a, `wb` and `rb` at b (a robe's tube widening
+-- down the leg; nil = as at a). 2026-12-12 (a tasset in front of the thigh pushed a cape off the back of it): `r` is how
+-- deep it is in front of its axis, `k` and `kb` behind it at a and b (nil = as deep as in front).
 export type Panel = { y: number, z: number, hem: number, inner: number, x0: number, x1: number }
 export type Limb = {
 	ax: number,
@@ -60,6 +70,8 @@ export type Limb = {
 	r: number,
 	wb: number?,
 	rb: number?,
+	k: number?,
+	kb: number?,
 }
 
 local SAMPLES = 6
@@ -106,7 +118,9 @@ local function need(side: string, panel: Panel, limbs: { Limb }, most: number): 
 	local limit = if front then -most else most
 	for _, limb in limbs do
 		local ay, by = limb.ay, limb.by
-		local thick = math.max(limb.r, limb.rb or limb.r)
+		local kTop = limb.k or limb.r
+		local kBottom = limb.kb or limb.k or limb.rb or limb.r
+		local thick = math.max(limb.r, limb.rb or limb.r, kTop, kBottom)
 		if math.max(ay, by) + thick < bottom or math.min(ay, by) - thick > top then
 			continue
 		end
@@ -131,9 +145,12 @@ local function need(side: string, panel: Panel, limbs: { Limb }, most: number): 
 				continue
 			end
 			local r = limb.r + ((limb.rb or limb.r) - limb.r) * t
+			local k = kTop + (kBottom - kTop) * t
 			local cy, cz = ay + span * t, limb.az + dz * t
 			for _, edge in EDGES do
-				local y, z = cy + edge * r * ey, cz + edge * r * ez
+				-- edge 1 is the limb's front (a leg's -Z), -1 its back, whichever way it swings
+				local d = if edge == 1 then r else k
+				local y, z = cy + edge * d * ey, cz + edge * d * ez
 				if y > top or y < bottom then
 					continue
 				end

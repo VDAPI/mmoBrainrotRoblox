@@ -73,9 +73,12 @@ ClassKits.REST = table.freeze({
 -- pieces there into the parts kit's group fold_<kit> (pieces fold_<kit>-<piece>_<k>, ClassKitPieces giving each
 -- segment below a fold the fold's {y, z}); a kit whose fold group is imported wears the segments, each swinging round
 -- its fold from the end of the one above (Controllers/ClothController, Logic/ClothSway.chain).
-export type Sway = { hinge: { number }, side: string, amp: number, folds: { number }? }
-local function sway(hinge: { number }, side: string, amp: number, folds: { number }?): Sway
-	return { hinge = hinge, side = side, amp = amp, folds = folds }
+-- `face` (2026-12-12, owner: the layered outfits' capes stood off the back like boards): the z (kit frame) of the top
+-- segment's face below the hinge, for a panel whose top lies forward over the shoulders (its box reaches the neck, so
+-- its face would be taken inside the torso and the panel always pushed out; Util/AvatarBuild.wearKitPiece).
+export type Sway = { hinge: { number }, side: string, amp: number, folds: { number }?, face: number? }
+local function sway(hinge: { number }, side: string, amp: number, folds: { number }?, face: number?): Sway
+	return { hinge = hinge, side = side, amp = amp, folds = folds, face = face }
 end
 -- the knee (the block leg's knee at -1.95): a front panel bends over a thigh coming up and hangs from the knee
 local KNEE = { -1.95 }
@@ -117,7 +120,7 @@ local ORACLE_F = sway({ 0, -0.5, -0.86 }, "front", 0.7, KNEE)
 local function withLayered(base: { [string]: Sway }): { [string]: Sway }
 	local out = table.clone(base)
 	for name, entry in LayeredKitSway do
-		out[name] = sway(entry.hinge, entry.side, entry.amp, if #entry.folds > 0 then entry.folds else nil)
+		out[name] = sway(entry.hinge, entry.side, entry.amp, if #entry.folds > 0 then entry.folds else nil, entry.face)
 	end
 	return table.freeze(out)
 end

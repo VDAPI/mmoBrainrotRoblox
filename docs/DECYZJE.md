@@ -6732,3 +6732,10 @@
   pas wspólny obu nóg ±0.16), nogawki i buty sięgają za środek o połowę grubości (`INNER_REACH`, nie leżą na skórze), szerokie
   rękawy i rozcięte poły mają podszewkę (ściany są jednostronne), pod długimi szatami, suknią i zbrojami są ciemne nogawice
   (`hose`, pierwsza warstwa, rola `lining`): w kroku przez środek spódnicy widać materiał, nie gołą nogę.
+- 2026-12-12 (właściciel: peleryna zbroi płytowej „jak tektura na plecach”): panel kołysany, którego góra leży na barkach
+  (peleryny `kit_lc_*`), podaje w `ClassKits.SWAY` `face` = z swojej twarzy poniżej zawiasu; pudełko sięgało szyi, więc
+  gra brała twarz w środku tułowia i odpychała pelerynę stale o 43° (`ClothSway.widest`).
+- Zasięg części zestawu na nodze jest osobno z przodu (`z`) i z tyłu (`back`): nakolannik albo tasset z przodu nie
+  pogrubia nogi pod peleryną. Atrybuty `ClothReachTop/Bottom` to Vector3 (w poprzek, przód, tył).
+- Panele kołysane wiszą pionowo, gdy część, na której wiszą, się pochyla (`ClothSway.hang`, `Config.Cloth.gravity` = 1,
+  najwyżej `maxSwing`); kolizje z nogami bez zmian.

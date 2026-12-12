@@ -94,19 +94,27 @@ end
 ClassKit.LEG_TAPER = 0.08
 ClassKit.LEG_END = 0.3
 
-export type Reach = { x: number, z: number }
+-- 2026-12-12 (owner: the plate outfit's cape stood off the thighs): `z` is how far the piece reaches in front of the
+-- leg's axis, `back` behind it (a tasset or a knee cop in front no longer thickens the leg behind, under a cape).
+export type Reach = { x: number, z: number, back: number }
 
 function ClassKit.legReach(box: Box, partHalf: number): (Reach?, Reach?)
-	local w, r = math.abs(box.x) + box.hx, math.abs(box.z) + box.hz
+	local w = math.abs(box.x) + box.hx
+	local front, back = math.max(0, box.hz - box.z), math.max(0, box.z + box.hz)
 	local y0, y1 = box.y - box.hy, box.y + box.hy
 	local function at(y: number): Reach
 		local narrower = ClassKit.LEG_TAPER * (math.clamp(y, y0, y1) - y0)
-		return { x = math.max(0, w - narrower), z = math.max(0, r - narrower) }
+		return {
+			x = math.max(0, w - narrower),
+			z = math.max(0, front - narrower),
+			back = math.max(0, back - narrower),
+		}
 	end
+	local whole = { x = w, z = front, back = back }
 	local nearTop = y1 >= partHalf - ClassKit.LEG_END
 	local nearBottom = y0 <= -partHalf + ClassKit.LEG_END
-	local top: Reach? = if nearTop then at(partHalf) elseif not nearBottom then { x = w, z = r } else nil
-	local bottom: Reach? = if nearBottom then at(-partHalf) elseif not nearTop then { x = w, z = r } else nil
+	local top: Reach? = if nearTop then at(partHalf) elseif not nearBottom then whole else nil
+	local bottom: Reach? = if nearBottom then at(-partHalf) elseif not nearTop then table.clone(whole) else nil
 	return top, bottom
 end
 

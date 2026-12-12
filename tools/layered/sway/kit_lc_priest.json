@@ -1,6 +1,7 @@
 {
  "lpriest_tabardb": {
   "amp": 0.8,
+  "face": 0.635,
   "folds": [
    -1.296
   ],
@@ -13,6 +14,7 @@
  },
  "lpriest_tabardbedge": {
   "amp": 0.8,
+  "face": 0.632,
   "folds": [
    -1.296
   ],
@@ -37,6 +39,7 @@
  },
  "lpriest_tabardf": {
   "amp": 0.8,
+  "face": -0.636,
   "folds": [
    -1.296
   ],
@@ -49,6 +52,7 @@
  },
  "lpriest_tabardfedge": {
   "amp": 0.8,
+  "face": -0.632,
   "folds": [
    -1.296
   ],

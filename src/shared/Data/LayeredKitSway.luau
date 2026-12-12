@@ -3,28 +3,40 @@
 -- outfits' kits (capes, coat tails, tabards, hoods down), merged into Data/ClassKits.SWAY. Hinge and folds in
 -- the kit frame (Data/ClassKits.REST, studs from the root).
 
-export type Entry = { hinge: { number }, side: string, amp: number, folds: { number } }
+export type Entry = { hinge: { number }, side: string, amp: number, folds: { number }, face: number? }
 
 return table.freeze({
-	ldread_cape = { hinge = { 0, 1.243, 0.735 }, side = "back", amp = 1, folds = { -0.447, -1.597 } },
-	lmonk_rope0 = { hinge = { -0.28, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {} },
-	lmonk_rope1 = { hinge = { -0.4, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {} },
-	lnightlord_cape = { hinge = { 0, 1.273, 0.68 }, side = "back", amp = 1, folds = { -0.447, -1.647 } },
-	lnightlord_capelining = { hinge = { 0, 1.273, 0.68 }, side = "back", amp = 1, folds = { -0.447, -1.647 } },
-	lplate_cape = { hinge = { 0, 1.253, 0.725 }, side = "back", amp = 1, folds = { -0.447, -1.597 } },
+	ldread_cape = { hinge = { 0, 1.243, 0.735 }, side = "back", amp = 1, folds = { -0.447, -1.597 }, face = 0.7 },
+	lmonk_rope0 = { hinge = { -0.28, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {}, face = -0.666 },
+	lmonk_rope1 = { hinge = { -0.4, -0.426, -0.688 }, side = "front", amp = 0.6, folds = {}, face = -0.666 },
+	lnightlord_cape = { hinge = { 0, 1.273, 0.68 }, side = "back", amp = 1, folds = { -0.447, -1.647 }, face = 0.645 },
+	lnightlord_capelining = {
+		hinge = { 0, 1.273, 0.68 },
+		side = "back",
+		amp = 1,
+		folds = { -0.447, -1.647 },
+		face = 0.623,
+	},
+	lplate_cape = { hinge = { 0, 1.253, 0.725 }, side = "back", amp = 1, folds = { -0.447, -1.597 }, face = 0.69 },
 	lplate_capehem = { hinge = { 0, 1.253, 0.725 }, side = "back", amp = 1, folds = { -0.447, -1.597 } },
-	lpriest_tabardb = { hinge = { 0, -0.367, 0.673 }, side = "back", amp = 0.8, folds = { -1.296 } },
-	lpriest_tabardbedge = { hinge = { 0, -0.367, 0.673 }, side = "back", amp = 0.8, folds = { -1.296 } },
+	lpriest_tabardb = { hinge = { 0, -0.367, 0.673 }, side = "back", amp = 0.8, folds = { -1.296 }, face = 0.635 },
+	lpriest_tabardbedge = { hinge = { 0, -0.367, 0.673 }, side = "back", amp = 0.8, folds = { -1.296 }, face = 0.632 },
 	lpriest_tabardbhem = { hinge = { 0, -0.367, 0.673 }, side = "back", amp = 0.8, folds = { -1.296 } },
-	lpriest_tabardf = { hinge = { 0, -0.367, -0.673 }, side = "front", amp = 0.8, folds = { -1.296 } },
-	lpriest_tabardfedge = { hinge = { 0, -0.367, -0.673 }, side = "front", amp = 0.8, folds = { -1.296 } },
+	lpriest_tabardf = { hinge = { 0, -0.367, -0.673 }, side = "front", amp = 0.8, folds = { -1.296 }, face = -0.636 },
+	lpriest_tabardfedge = {
+		hinge = { 0, -0.367, -0.673 },
+		side = "front",
+		amp = 0.8,
+		folds = { -1.296 },
+		face = -0.632,
+	},
 	lpriest_tabardfhem = { hinge = { 0, -0.367, -0.673 }, side = "front", amp = 0.8, folds = { -1.296 } },
-	lranger_cloak = { hinge = { 0, 1.263, 0.75 }, side = "back", amp = 1, folds = { -0.147 } },
-	lrose_cape = { hinge = { 0, 1.283, 0.651 }, side = "back", amp = 1, folds = { -0.447, -1.647 } },
+	lranger_cloak = { hinge = { 0, 1.263, 0.75 }, side = "back", amp = 1, folds = { -0.147 }, face = 0.665 },
+	lrose_cape = { hinge = { 0, 1.283, 0.651 }, side = "back", amp = 1, folds = { -0.447, -1.647 }, face = 0.607 },
 	lrose_capehem = { hinge = { 0, 1.283, 0.651 }, side = "back", amp = 1, folds = { -0.447, -1.647 } },
-	lshade_mantle = { hinge = { 0, 1.263, 0.7 }, side = "back", amp = 1, folds = { 0.153 } },
-	ltailcoat_tailL = { hinge = { -0.3, -0.297, 0.708 }, side = "back", amp = 0.8, folds = { -1.046 } },
-	ltailcoat_tailR = { hinge = { 0.3, -0.297, 0.708 }, side = "back", amp = 0.8, folds = { -1.046 } },
-	lwanderer_sashend0 = { hinge = { -0.08, -0.347, 0.689 }, side = "back", amp = 0.7, folds = {} },
-	lwanderer_sashend1 = { hinge = { 0.08, -0.347, 0.689 }, side = "back", amp = 0.7, folds = {} },
+	lshade_mantle = { hinge = { 0, 1.263, 0.7 }, side = "back", amp = 1, folds = { 0.153 }, face = 0.619 },
+	ltailcoat_tailL = { hinge = { -0.3, -0.297, 0.708 }, side = "back", amp = 0.8, folds = { -1.046 }, face = 0.596 },
+	ltailcoat_tailR = { hinge = { 0.3, -0.297, 0.708 }, side = "back", amp = 0.8, folds = { -1.046 }, face = 0.596 },
+	lwanderer_sashend0 = { hinge = { -0.08, -0.347, 0.689 }, side = "back", amp = 0.7, folds = {}, face = 0.659 },
+	lwanderer_sashend1 = { hinge = { 0.08, -0.347, 0.689 }, side = "back", amp = 0.7, folds = {}, face = 0.659 },
 } :: { [string]: Entry })

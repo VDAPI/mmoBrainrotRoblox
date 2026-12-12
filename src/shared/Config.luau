@@ -691,6 +691,9 @@ local Config = {
 		-- `follow` times as much (it hangs), a back panel `trail` times (a cape bends out), the wave comes `lag` radians
 		-- later and `flap` times wider, and the widest swing grows by `reach` of maxSwing
 		fold = { follow = 0.6, trail = 1.3, lag = 0.9, flap = 1.25, reach = 0.3 },
+		-- 2026-12-12 (owner: the cape "like cardboard on my back"): how much of the torso's lean a hanging panel makes
+		-- up to hang plumb (Logic/ClothSway.hang)
+		gravity = 1,
 	},
 	Companion = {
 		followDist = 6,

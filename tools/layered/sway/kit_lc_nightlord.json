@@ -1,6 +1,7 @@
 {
  "lnightlord_cape": {
   "amp": 1.0,
+  "face": 0.645,
   "folds": [
    -0.447,
    -1.647
@@ -14,6 +15,7 @@
  },
  "lnightlord_capelining": {
   "amp": 1.0,
+  "face": 0.623,
   "folds": [
    -0.447,
    -1.647

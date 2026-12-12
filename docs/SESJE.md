@@ -16782,3 +16782,14 @@ Zgłoszenia właściciela z gry na żywo.
   warstwami z 12-11: 70 warstw, 12 zestawów, 15/15 wyglądów kompletnych. Import 3D robi teraz ze znacznika
   `BodyFront_Att` Attachment `BodyFront`: `tools/studio/sort_imports.luau` zmienia mu nazwę na `BodyFrontAttachment`
   (pozycja znacznika zostaje).
+
+## 2026-12-12 Peleryny strojów z arkusza („tektura na plecach”)
+- Przyczyna: 6 peleryn `kit_lc_*` (płytowa, mroczna, władca nocy, róża, tropiciel, cień) ma górny segment leżący na
+  barkach; `wearKitPiece` brał twarz panelu z pudełka (z 0.08, w środku tułowia), więc `ClothSway.chain` odpychał go stale
+  do najszerszego pchnięcia (43°). Do tego tassety płytowej z przodu ud pogrubiały uda także z tyłu (środek peleryny -18°).
+- `ClassKits.Sway.face` (z `Data/LayeredKitSway`, liczy `tools/layered/rigid.py` `Sway.entry` z geometrii poniżej
+  zawiasu; dla obecnych GLB policzone z plików) i `AvatarBuild.wearKitPiece` (segment 0); `ClassKit.legReach` daje
+  `back`, atrybuty zasięgu nogi Vector3, `ClothSway.Limb` `k`/`kb` (głębokość z tyłu); `ClothSway.hang` +
+  `ClothController.swing` (pion przy pochyleniu tułowia), `Config.Cloth.gravity`.
+- Symulacja spoczynku na ciele REST (wszystkie zestawy): peleryny `kit_lc_*` 0° (było -43°), stare zestawy bez zmian.
+- Testy: `clothsway` (tasset z przodu, `hang`, `face` peleryn), `classkit` (`back`).

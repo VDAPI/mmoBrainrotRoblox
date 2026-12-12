@@ -177,17 +177,33 @@ end
 -- The legs and the trunk of a figure in world space: thighs, shins, heels and toes, and the trunk from the neck to the
 -- hips (Logic/ClothSway.Limb, before they are put in a panel's frame). Studio round 8 (2026-12-09): a leg is as wide
 -- as the kit pieces round it reach (a robe's tube: the leg's attributes ClothSway.REACH_TOP / REACH_BOTTOM), at its top
--- (w, r) and its bottom (wb, rb).
-type WorldLimb = { a: Vector3, b: Vector3, w: number, r: number, wb: number?, rb: number? }
+-- (w, r) and its bottom (wb, rb); 2026-12-12: as deep behind it as they reach there (k, kb).
+type WorldLimb = {
+	a: Vector3,
+	b: Vector3,
+	w: number,
+	r: number,
+	wb: number?,
+	rb: number?,
+	k: number?,
+	kb: number?,
+}
 
 local function partOf(model: Instance, name: string): BasePart?
 	local p = model:FindFirstChild(name)
 	return if p and p:IsA("BasePart") then p else nil
 end
 
-local function reachOf(p: BasePart, name: string): Vector2
+-- (across, in front, behind) of a reach attribute (Util/AvatarBuild); a Vector2 of an older server reaches as far
+-- behind as in front
+local function reachOf(p: BasePart, name: string): Vector3
 	local v = p:GetAttribute(name)
-	return if typeof(v) == "Vector2" then v else Vector2.zero
+	if typeof(v) == "Vector3" then
+		return v
+	elseif typeof(v) == "Vector2" then
+		return Vector3.new(v.X, v.Y, v.Y)
+	end
+	return Vector3.zero
 end
 
 local function limbsOf(model: Instance): { WorldLimb }
@@ -205,6 +221,8 @@ local function limbsOf(model: Instance): { WorldLimb }
 				r = math.max(r, top.Y),
 				wb = math.max(w, bottom.X),
 				rb = math.max(r, bottom.Y),
+				k = math.max(r, top.Z),
+				kb = math.max(r, bottom.Z),
 			})
 		end
 	end
@@ -247,6 +265,8 @@ local function inFrame(part: BasePart, limbs: { WorldLimb }): { ClothSway.Limb }
 			r = limb.r,
 			wb = limb.wb,
 			rb = limb.rb,
+			k = limb.k,
+			kb = limb.kb,
 		})
 	end
 	return out
@@ -273,9 +293,12 @@ local function swing(group: Group, m: Motion, root: BasePart, limbs: { ClothSway
 	local n = #group.pitch
 	local springs: { number } = table.create(n, 0)
 	local roll = 0
+	local tilt = tiltOf(root, part0)
+	-- 2026-12-12: every segment hangs plumb as the part leans (its pitches are against the part)
+	local hang = ClothSway.hang(tilt)
 	for k = 1, n do
 		local pitch, r = ClothSway.target(group.side, group.amp, m.forward, m.right, m.up, clock, group.phase, k - 1)
-		springs[k] = ClothSway.step(group.pitch[k], pitch, dt)
+		springs[k] = ClothSway.step(group.pitch[k], pitch + hang, dt)
 		if k == 1 then
 			roll = r
 		end
@@ -284,7 +307,6 @@ local function swing(group: Group, m: Motion, root: BasePart, limbs: { ClothSway
 	local angles = springs
 	local segs = group.segs
 	local waist = part0.Name == WAIST
-	local tilt = tiltOf(root, part0)
 	if segs then
 		local floors: { [number]: number } = {}
 		if not waist then

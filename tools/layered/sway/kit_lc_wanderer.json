@@ -1,6 +1,7 @@
 {
  "lwanderer_sashend0": {
   "amp": 0.7,
+  "face": 0.659,
   "folds": [],
   "hinge": [
    -0.08,
@@ -11,6 +12,7 @@
  },
  "lwanderer_sashend1": {
   "amp": 0.7,
+  "face": 0.659,
   "folds": [],
   "hinge": [
    0.08,

@@ -304,4 +304,46 @@ describe("ClothSway", function()
 		end
 		expect(count > 100).toBe(true)
 	end)
+
+	it(
+		"2026-12-12: a leg deep only in front (a tasset) leaves a cape behind it alone, a leg deep behind pushes it",
+		function()
+			-- the plate cape's middle segment in the UpperTorso's frame (its face 0.72 behind the torso's centre) over a thigh
+			local seg = { y = -0.9, z = 0.75, hem = 1.15, inner = -0.03, x0 = -1.2, x1 = 1.2 }
+			local thigh =
+				{ ax = 0.5, ay = -1.2, az = 0, bx = 0.5, by = -2.4, bz = 0, w = 0.6, r = 0.75, k = 0.5, kb = 0.5 }
+			expect(ClothSway.bound("back", seg, { thigh }) >= 0).toBe(true)
+			local deep = table.clone(thigh)
+			deep.k, deep.kb = 0.9, 0.9
+			expect(ClothSway.bound("back", seg, { deep }) < -0.05).toBe(true)
+			-- no back depth given: as deep behind as in front (a robe's tube)
+			local tube = table.clone(thigh)
+			tube.k, tube.kb = nil, nil
+			expect(ClothSway.bound("back", seg, { tube }) < -0.05).toBe(true)
+		end
+	)
+
+	it("2026-12-12: a cape hangs plumb as the torso leans, at most its widest swing", function()
+		-- leaning forward (the torso's up vector tips forward: a negative pitch) swings the cape's hem in towards it
+		expect(ClothSway.hang(-0.3)).toBe(0.3 * Config.Cloth.gravity)
+		expect(ClothSway.hang(0)).toBe(0)
+		expect(ClothSway.hang(-2)).toBe(Config.Cloth.maxSwing)
+		expect(ClothSway.hang(2)).toBe(-Config.Cloth.maxSwing)
+	end)
+
+	it("2026-12-12: the layered outfits' capes give the face below the hinge, behind the torso", function()
+		-- their tops lie forward over the shoulders: the box would put the face inside the torso (0.08) and push
+		-- the cape out to its widest push for good
+		for _, name in
+			{ "lplate_cape", "ldread_cape", "lnightlord_cape", "lrose_cape", "lranger_cloak", "lshade_mantle" }
+		do
+			local sway = ClassKits.SWAY[name]
+			assert(sway, name)
+			local face = sway.face
+			expect(`{name} {face ~= nil and face > ClassKits.REST.UpperTorso.size[3] / 2 + Config.Cloth.margin}`).toBe(
+				`{name} true`
+			)
+			expect(`{name} {face ~= nil and face <= sway.hinge[3]}`).toBe(`{name} true`)
+		end
+	end)
 end)

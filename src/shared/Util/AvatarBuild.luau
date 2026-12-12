@@ -1617,19 +1617,19 @@ local function clearNeck(
 end
 
 -- Studio round 8 (2026-12-09): how far the kit's pieces on a leg reach round it (a robe's tube), as the leg's attributes
--- ClothSway.REACH_TOP / REACH_BOTTOM (Vector2: across, front to back) at its top and bottom end (ClassKit.legReach),
--- so the hanging panels ride out over the tube instead of through it (Controllers/ClothController). Cleared with the
--- look (clearProcedural).
+-- ClothSway.REACH_TOP / REACH_BOTTOM at its top and bottom end (ClassKit.legReach), so the hanging panels ride out over
+-- the tube instead of through it (Controllers/ClothController). 2026-12-12: a Vector3 (across, in front, behind). Cleared
+-- with the look (clearProcedural).
 local function raiseReach(to: BasePart, name: string, reach: ClassKit.Reach?)
 	if not reach then
 		return
 	end
 	local old = to:GetAttribute(name)
-	local x, z = reach.x, reach.z
-	if typeof(old) == "Vector2" then
-		x, z = math.max(x, old.X), math.max(z, old.Y)
+	local x, front, back = reach.x, reach.z, reach.back
+	if typeof(old) == "Vector3" then
+		x, front, back = math.max(x, old.X), math.max(front, old.Y), math.max(back, old.Z)
 	end
-	to:SetAttribute(name, Vector2.new(x, z))
+	to:SetAttribute(name, Vector3.new(x, front, back))
 end
 
 local function noteReach(to: BasePart, seat: CFrame, size: Vector3)
@@ -1755,6 +1755,10 @@ local function wearKitPiece(
 					near = if n == nil then p.Z elseif swing.side == "front" then math.max(n, p.Z) else math.min(n, p.Z)
 				end
 			end
+		end
+		-- 2026-12-12: a top segment lying forward over the shoulders gives its face below the hinge (ClassKits.Sway face)
+		if swing.face and (segment == nil or segment == 0) then
+			near = (swing.face - rest.at[3]) * grow.Z
 		end
 		joint:SetAttribute("Hem", math.max(0, pivot.Y - low))
 		joint:SetAttribute("Inner", (near :: number) - pivot.Z)

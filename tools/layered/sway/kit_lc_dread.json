@@ -1,6 +1,7 @@
 {
  "ldread_cape": {
   "amp": 1.0,
+  "face": 0.7,
   "folds": [
    -0.447,
    -1.597

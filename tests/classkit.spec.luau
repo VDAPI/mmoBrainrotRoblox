@@ -218,6 +218,14 @@ describe("class kits", function()
 			local padTop, padBottom = ClassKit.legReach(pad, 0.6)
 			assert(padTop and padBottom, "the pad counts at both ends")
 			expect(near(padTop.z, 0.6) and near(padBottom.z, 0.6)).toBe(true)
+			-- 2026-12-12: the pad (0.6 in front of the axis, 0.4 behind) is as deep behind as it reaches there
+			expect(near(padTop.back, 0.4) and near(padBottom.back, 0.4)).toBe(true)
+			-- a tasset on the front of the thigh widens it only in front (a cape behind stays on the leg's back)
+			local tasset = { x = 0.1, y = 0.1, z = -0.55, hx = 0.55, hy = 0.4, hz = 0.12 }
+			local tTop = ClassKit.legReach(tasset, 0.6)
+			assert(tTop, "the tasset reaches the hip")
+			expect(near(tTop.z, 0.67 - 0.064) and tTop.back == 0).toBe(true) -- tapered 0.8 up from its bottom
+			expect(near(top.back, top.z)).toBe(true) -- a tube round the leg: as deep behind as in front
 			-- 2026-12-09: the tube on the shin reaching 0.3 past the ankle lengthens the shin for the panels
 			local shinTube = { x = 0, y = -0.15, z = 0, hx = 0.9, hy = 0.75, hz = 0.9 }
 			expect(near(ClassKit.legPast(shinTube, 0.6), 0.3)).toBe(true)

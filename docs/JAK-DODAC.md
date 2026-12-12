@@ -581,6 +581,8 @@
   `cosmetic.<id>` (pl, en); ten sam model w innych kolorach = kolejny wpis. Głowa w zestawie (hełm, kaptur) chowa włosy.
   Długa spódnica lub szata: najpierw `hose(o)` (nogawice), rozcięcie lub otwór w warstwie: podszewka od środka i pasy
   lamówek cięte tym samym `cut`; po budowie obejrzyj wiersz chodu w `<model>.png` (prześwity, gołe nogi, druty lamówek).
+  Panel, którego góra leży na barkach (peleryna): build zapisuje w `tools/layered/sway/<kit>.json` `face` (twarz pod
+  zawiasem), bez tego gra odpycha go od pleców (2026-12-12).
 - **Pet ze szkieletem (Blender)** (2026-12-11): specyfikacja `tools/pets/spec_<id>.py` (kształty SDF, kości, malowanie;
   czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
   Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,

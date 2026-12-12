@@ -1,6 +1,7 @@
 {
  "lmonk_rope0": {
   "amp": 0.6,
+  "face": -0.666,
   "folds": [],
   "hinge": [
    -0.28,
@@ -11,6 +12,7 @@
  },
  "lmonk_rope1": {
   "amp": 0.6,
+  "face": -0.666,
   "folds": [],
   "hinge": [
    -0.4,
