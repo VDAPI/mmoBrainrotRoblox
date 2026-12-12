@@ -185,6 +185,16 @@ local function toAccessory(item: Instance, id: string): Instance?
 			c:Destroy()
 		end
 	end
+	-- 2026-12-12: Import 3D now turns the marker into an Attachment named after the point (`BodyFront`), placed where
+	-- the marker stood; Humanoid:AddAccessory matches the body's `BodyFrontAttachment`, so it takes that name
+	for _, c in handle:GetChildren() do
+		if c:IsA("Attachment") and not string.find(c.Name, "Attachment$") then
+			local point = string.gsub(c.Name, "_Att$", "")
+			if string.match(point, "^%a+$") and not handle:FindFirstChild(point .. "Attachment") then
+				c.Name = point .. "Attachment"
+			end
+		end
+	end
 	handle.Name = "Handle"
 	handle.Anchored = false
 	handle.CanCollide = false

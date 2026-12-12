@@ -16776,3 +16776,7 @@ Zgłoszenia właściciela z gry na żywo.
   poza skórą po wewnętrznej stronie (`INNER_REACH` w `leg_keys`/`foot`), podszewka szerokich rękawów (`deep_lining`) i pół
   władcy nocy (lamówka dołu otwarta na rozcięciu), nogawice `hose` pod 9 strojami (szaty, suknia, cień, zbroje).
 - Do importu: 12 GLB `kit_lc_*` i 60 FBX `lc_*` w `do_wgrania\stroje_warstwowe\2026-12-12` (`INSTRUKCJA.txt`).
+- Import u właściciela (12-12 rano): w miejscu wylądowało 24 z 60 warstw i 4 z 12 zestawów (drugi import wysłał pliki na
+  Roblox, ale nie wstawił ich do Workspace); rozłożone przez MCP razem z 10 warstwami z 12-11, brakujące 36 + 8 w
+  `do_wgrania\stroje_warstwowe\2026-12-12_brakujace`. Import 3D robi teraz ze znacznika `BodyFront_Att` Attachment
+  `BodyFront`: `tools/studio/sort_imports.luau` zmienia mu nazwę na `BodyFrontAttachment` (pozycja znacznika zostaje).
