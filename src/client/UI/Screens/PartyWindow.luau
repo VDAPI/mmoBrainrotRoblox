@@ -24,14 +24,13 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
-local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local PartyBonus = require(ReplicatedStorage.Shared.Logic.PartyBonus)
 local PartyLoot = require(ReplicatedStorage.Shared.Logic.PartyLoot)
 local PartyFinder = require(script.Parent.PartyFinder)
 local PathBadge = require(script.Parent.Parent.Components.PathBadge)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
-local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
@@ -46,14 +45,7 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local function invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok
-end
+local invoke = NetCall.invoke
 
 -- Points the chat input at the party channel (or back to the general one).
 local function setChat(party: boolean): boolean

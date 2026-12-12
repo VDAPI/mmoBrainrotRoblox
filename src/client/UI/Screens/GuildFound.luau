@@ -15,6 +15,7 @@ local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -101,8 +102,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 				Toast.push(Text.now("guild.founded.toast", { name = Fusion.peek(name) }), "success")
 				onDone()
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

@@ -20,6 +20,7 @@ local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local PartyFinder = require(ReplicatedStorage.Shared.Logic.PartyFinder)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -46,14 +47,7 @@ local ROW = 64
 local MAX = Config.PartyFinder.maxMembers
 local CELL = WorldLayout.FINDER
 
-local function invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok
-end
+local invoke = NetCall.invoke
 
 local function small(scope: Scope, props: { [string]: any }): Instance
 	local base: { [string]: any } = {

@@ -17,12 +17,12 @@ local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
-local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
@@ -59,8 +59,7 @@ function Actions.slotOf(bar: any, id: string): string?
 end
 
 local function fail(err: string?)
-	Sounds.play("error")
-	Toast.push(Text.now(err or "error.internal"), "error")
+	NetCall.fail(err)
 end
 
 function Actions.new(ctx: Context.Ctx): Actions

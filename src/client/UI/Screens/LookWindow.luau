@@ -27,12 +27,12 @@ local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local LookPicker = require(script.Parent.Parent.Components.LookPicker)
 local LookPreview = require(script.Parent.Parent.Components.LookPreview)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Components.Toast)
 local Window = require(script.Parent.Parent.Components.Window)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 
@@ -134,8 +134,7 @@ local function LookWindow(scope: Scope): Window.Parts
 			if ok then
 				Sounds.play("levelUp")
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

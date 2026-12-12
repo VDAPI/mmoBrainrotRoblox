@@ -11,6 +11,7 @@ local Dismantle = require(ReplicatedStorage.Shared.Logic.Dismantle)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local SelectableSlot = require(script.Parent.Parent.Parent.Components.SelectableSlot)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
@@ -46,8 +47,7 @@ local function Dismantle_(scope: Scope, showModal: (spec: any) -> ()): { View: I
 				Sounds.play("levelUp")
 				Toast.push(Text.now("smith.dismantle.done", { list = describe(gained) }), "success", 5)
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

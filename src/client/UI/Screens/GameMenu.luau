@@ -35,6 +35,7 @@ local ListRow = require(script.Parent.Parent.Components.ListRow)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Section = require(script.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -437,8 +438,7 @@ local function lureRow(scope: Scope): Instance
 						if ok then
 							Sounds.play("levelUp")
 						else
-							Sounds.play("error")
-							Toast.push(Text.now(err or "error.internal"), "error")
+							NetCall.fail(err)
 						end
 					end)
 				end,

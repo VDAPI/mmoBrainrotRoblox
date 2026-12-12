@@ -21,6 +21,7 @@ local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Market = require(ReplicatedStorage.Shared.Data.Market)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local SelectableSlot = require(script.Parent.Parent.Parent.Components.SelectableSlot)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
@@ -192,8 +193,7 @@ local function Sell(scope: Scope): { View: Instance, Footer: Fusion.Child }
 				selected:set(nil)
 				priceText:set("")
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

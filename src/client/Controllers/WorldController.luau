@@ -35,6 +35,7 @@ local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
@@ -498,8 +499,7 @@ local function pickerConfirm()
 			Sounds.play("click")
 			WindowManager.Close("areapicker")
 		else
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end
@@ -527,8 +527,7 @@ local function travel(portalId: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("UsePortal", portalId)
 		if not ok then
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

@@ -6,10 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
 local Children = Fusion.Children
 
@@ -21,8 +20,7 @@ local Common = {}
 function Common.invoke(name: string, ...: any): (boolean, string?)
 	local ok, err = Net.Invoke(name, ...)
 	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
+		NetCall.fail(err)
 	end
 	return ok, err
 end

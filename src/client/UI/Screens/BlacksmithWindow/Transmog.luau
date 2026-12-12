@@ -29,6 +29,7 @@ local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
 local PreviewTurn = require(script.Parent.Parent.Parent.Components.PreviewTurn)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -272,8 +273,7 @@ local function Transmog(scope: Scope, props: Props): { View: Instance, Footer: F
 			end
 			busy:set(false)
 			if not ok then
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 				return
 			end
 			Sounds.play("levelUp")

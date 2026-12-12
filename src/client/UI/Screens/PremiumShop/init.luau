@@ -23,6 +23,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Items = require(script.Items)
 local Mounts = require(script.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Passes = require(script.Passes)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local SideTabs = require(script.Parent.Parent.Components.SideTabs)
@@ -31,7 +32,6 @@ local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Components.Toast)
 
 local Children = Fusion.Children
 
@@ -88,8 +88,7 @@ local function studioShards()
 		if ok then
 			Sounds.play("coin")
 		else
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

@@ -10,11 +10,10 @@ local Workspace = game:GetService("Workspace")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.NetCall)
 local RequestGuard = require(ReplicatedStorage.Shared.Logic.RequestGuard)
 local Sounds = require(script.Parent.Sounds)
 local State = require(script.Parent.State)
-local Text = require(script.Parent.Text)
-local Toast = require(script.Parent.Components.Toast)
 
 local LureUse = {}
 
@@ -43,8 +42,7 @@ function LureUse.use()
 		if ok then
 			Sounds.play("levelUp")
 		elseif not RequestGuard.isSilent(err) then
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

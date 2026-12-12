@@ -18,6 +18,7 @@ local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local PortalShop = require(ReplicatedStorage.Shared.Logic.PortalShop)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -95,8 +96,7 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		local ok, err = PortalShop.canBuy(entry, mode, n, wallet())
 		if not ok then
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 			return
 		end
 		if mode == "gold" then

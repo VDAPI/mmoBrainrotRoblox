@@ -16,6 +16,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -116,8 +117,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 				Sounds.play("levelUp")
 				Toast.push(Text.now("mail.claimed", { n = count or 1 }), "success")
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end
@@ -372,8 +372,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 											"success"
 										)
 									else
-										Sounds.play("error")
-										Toast.push(Text.now(err or "error.internal"), "error")
+										NetCall.fail(err)
 									end
 								end)
 							end,

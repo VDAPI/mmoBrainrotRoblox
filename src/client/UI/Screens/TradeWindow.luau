@@ -20,14 +20,12 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
-local Net = require(ReplicatedStorage.Shared.Net)
-local Sounds = require(script.Parent.Parent.Sounds)
+local NetCall = require(script.Parent.Parent.NetCall)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
 local Window = require(script.Parent.Parent.Components.Window)
-local Toast = require(script.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -43,14 +41,7 @@ local STROKE = 3
 -- the footer's buttons ("Akceptuj", "Potwierdź"); on touch the value warning takes the row's room left of them
 local ACCEPT, CONFIRM = 200, 220
 
-local function invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok
-end
+local invoke = NetCall.invoke
 
 local function value(side: any): number
 	if type(side) ~= "table" then

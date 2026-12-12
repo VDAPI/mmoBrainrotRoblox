@@ -41,6 +41,7 @@ local MapSketch = require(script.Parent.Parent.MapSketch)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local NavTarget = require(script.Parent.Parent.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local NpcMarkState = require(script.Parent.Parent.NpcMarkState)
 local Panels = require(script.Panels)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
@@ -459,8 +460,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					Sounds.play("click")
 					Toast.push(Text.now("worldmap.mark.added"), "success", 2)
 				else
-					Sounds.play("error")
-					Toast.push(Text.now(err or "error.internal"), "error")
+					NetCall.fail(err)
 				end
 			end)
 		end,

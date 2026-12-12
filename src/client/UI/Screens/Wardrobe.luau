@@ -66,6 +66,7 @@ local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
@@ -135,8 +136,7 @@ local function invoke(name: string, ...: any)
 		if ok then
 			Sounds.play("levelUp")
 		else
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

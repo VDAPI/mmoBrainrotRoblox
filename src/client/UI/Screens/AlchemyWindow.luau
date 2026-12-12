@@ -23,7 +23,7 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local ListRow = require(script.Parent.Parent.Components.ListRow)
-local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Recipes = require(ReplicatedStorage.Shared.Data.Recipes)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -86,14 +86,7 @@ local function count(inv: any, itemId: string): number
 	return n
 end
 
-local function invoke(name: string, ...: any): (boolean, any)
-	local ok, err, extra = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok, extra
-end
+local invoke = NetCall.invokeExtra
 
 local function recipeRow(scope: Scope, props: Props, recipe: Recipes.Recipe, order: number): Instance
 	local level = State.Value({ "character", "level" })

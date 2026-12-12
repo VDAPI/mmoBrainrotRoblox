@@ -6,9 +6,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.NetCall)
 local Sounds = require(script.Parent.Sounds)
-local Text = require(script.Parent.Text)
-local Toast = require(script.Parent.Components.Toast)
 
 local ContractActions = {}
 
@@ -27,8 +26,7 @@ local function call(name: string, ...: any)
 				Sounds.play("click")
 			end
 		else
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

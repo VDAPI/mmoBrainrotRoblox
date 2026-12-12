@@ -20,13 +20,12 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local RequestGuard = require(ReplicatedStorage.Shared.Logic.RequestGuard)
-local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -84,8 +83,7 @@ local function AutoPotionButton(scope: Scope, position: Fusion.UsedAs<UDim2>): I
 		task.spawn(function()
 			local ok, err = Net.Invoke("AutoPotionSet", wantOn, hp, res)
 			if not ok and not RequestGuard.isSilent(err) then
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

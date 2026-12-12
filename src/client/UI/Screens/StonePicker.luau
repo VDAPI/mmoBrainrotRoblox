@@ -32,6 +32,7 @@ local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Recipes = require(ReplicatedStorage.Shared.Data.Recipes)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -39,7 +40,6 @@ local StonePlaces = require(ReplicatedStorage.Shared.Logic.StonePlaces)
 local TeleportStone = require(ReplicatedStorage.Shared.Logic.TeleportStone)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Components.Toast)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -273,8 +273,7 @@ local function StonePicker(scope: Scope, props: Props): Fusion.Child
 				Sounds.play("click")
 				props.Close()
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

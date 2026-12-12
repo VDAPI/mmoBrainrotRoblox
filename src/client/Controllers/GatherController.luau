@@ -22,6 +22,7 @@ local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local StonePicker = require(script.Parent.Parent.UI.Screens.StonePicker)
@@ -56,8 +57,7 @@ local stoneMap = scope:Value(nil :: string?)
 local stoneOpen = scope:Value(nil :: string?)
 
 local function toastError(err: string?)
-	Sounds.play("error")
-	Toast.push(Text.now(err or "error.internal"), "error")
+	NetCall.fail(err)
 end
 
 -- Pickaxe placeholder --------------------------------------------------------------------------------

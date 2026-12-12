@@ -29,6 +29,7 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
 local Reroll = require(ReplicatedStorage.Shared.Logic.Reroll)
 local Bonuses = require(ReplicatedStorage.Shared.Data.Bonuses)
@@ -37,7 +38,6 @@ local State = require(script.Parent.Parent.Parent.State)
 local StatGroups = require(ReplicatedStorage.Shared.Logic.StatGroups)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -294,8 +294,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 			end
 			if not ok then
 				phase:set("idle")
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 				return
 			end
 			Sounds.play("levelUp")
@@ -363,8 +362,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 			end
 			if not ok then
 				phase:set("idle")
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 				return
 			end
 			Sounds.play("levelUp")

@@ -32,6 +32,7 @@ local AutoPotion = require(ReplicatedStorage.Shared.Logic.AutoPotion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
@@ -291,8 +292,7 @@ local function lureCard(scope: Scope, order: number, lure: Fusion.Value<any>, no
 					if ok then
 						Sounds.play("levelUp")
 					else
-						Sounds.play("error")
-						Toast.push(Text.now(err or "error.internal"), "error")
+						NetCall.fail(err)
 					end
 				end)
 			end,

@@ -35,6 +35,7 @@ local ItemText = require(script.Parent.Parent.ItemText)
 local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
@@ -82,14 +83,7 @@ local function preview(entry: Shops.Entry): Types.ItemInstance
 	return ItemValue.entryItem(entry)
 end
 
-local function invoke(name: string, ...: any): (boolean, any)
-	local ok, err, extra = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok, extra
-end
+local invoke = NetCall.invokeExtra
 
 -- S87: the entry's level or the potion's (Great 45, Mighty 70), the same expression as ShopService.buy.
 local function requiredLevelOf(entry: Shops.Entry): number

@@ -4,7 +4,7 @@
 -- HumanoidDescription, never bought) or an owner's model in assets/ClassLooks; with id 0 and no model the game draws
 -- the procedural look from parts (Util/AvatarBuild). Looks only: nothing here changes a number of the game.
 -- Procedural garment names live in Logic/CharacterLook.GARMENTS (tests/classlooks.spec checks every name used here).
--- Owner's list of empty catalog ids: docs/WYGLAD-KLAS.md (tools/classlooks_slots.luau prints it).
+-- Owner's list of empty catalog ids: docs/WYGLAD-KLAS.md (tools/diag/classlooks_slots.luau prints it).
 
 -- Catalog clothing 2026-11-01 (docs/WYGLAD-KLAS.md §3): a catalog item says its accessory type, a layered one its
 -- layering order, and may cover more procedural garments than its own.

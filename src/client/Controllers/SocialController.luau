@@ -25,6 +25,7 @@ local HudGate = require(script.Parent.Parent.UI.HudGate)
 local MailDraft = require(script.Parent.Parent.UI.MailDraft)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local Prompt = require(script.Parent.Parent.UI.Components.Prompt)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
@@ -55,14 +56,7 @@ local feed = scope:Value({} :: { { text: string, at: number } })
 local sheetScope: Fusion.Scope<typeof(Fusion)>? = nil -- S150: the "..." action sheet of a friend row
 local UIController: any
 
-local function invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok
-end
+local invoke = NetCall.invoke
 
 function SocialController.Challenge(userId: number)
 	task.spawn(function()

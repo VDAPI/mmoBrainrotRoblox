@@ -23,10 +23,8 @@ local EmoteWheel = require(script.Parent.Parent.UI.Screens.EmoteWheel)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Sounds = require(script.Parent.Parent.UI.Sounds)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local State = require(script.Parent.Parent.UI.State)
-local Text = require(script.Parent.Parent.UI.Text)
-local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local EmoteController = {
 	Name = "EmoteController",
@@ -225,8 +223,7 @@ function EmoteController.Play(cosmeticId: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke("PlayEmote", cosmeticId)
 		if not ok then
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

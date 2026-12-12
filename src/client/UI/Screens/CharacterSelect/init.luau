@@ -15,6 +15,7 @@ local Creator = require(script.Creator)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LanguageToggle = require(script.Parent.Parent.Components.LanguageToggle)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local Scale = require(script.Parent.Parent.Scale)
@@ -139,8 +140,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 					Sounds.play("levelUp")
 				end
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

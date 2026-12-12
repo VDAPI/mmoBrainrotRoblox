@@ -22,13 +22,13 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Upgrade = require(ReplicatedStorage.Shared.Logic.Upgrade)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
@@ -132,8 +132,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 			end
 			if not ok then
 				phase:set("idle")
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 				return
 			end
 			flash:set(0)

@@ -24,13 +24,13 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
+local NetCall = require(script.Parent.Parent.NetCall)
 local QuestRewards = require(script.Parent.Parent.Components.QuestRewards)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
-local Toast = require(script.Parent.Parent.Components.Toast)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Window = require(script.Parent.Parent.Components.Window)
 
@@ -243,8 +243,7 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 			local ok, err, got = props.Claim()
 			busy:set(false)
 			if not ok then
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 				return
 			end
 			Sounds.play("levelUp")

@@ -11,11 +11,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local SeasonPass = require(script.Parent.Parent.UI.Screens.SeasonPass)
 local SeasonPassBuy = require(script.Parent.Parent.UI.SeasonPassBuy)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
-local Text = require(script.Parent.Parent.UI.Text)
-local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local SeasonController = {
 	Name = "SeasonController",
@@ -41,8 +40,7 @@ local function send(name: string, ...: any)
 		if ok then
 			Sounds.play("levelUp")
 		else
-			Sounds.play("error")
-			Toast.push(Text.now(err or "error.internal"), "error")
+			NetCall.fail(err)
 		end
 	end)
 end

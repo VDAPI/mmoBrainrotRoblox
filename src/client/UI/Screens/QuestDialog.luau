@@ -30,6 +30,7 @@ local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.NetCall)
 local NpcQuests = require(script.Parent.Parent.NpcQuests)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
@@ -393,8 +394,7 @@ local function QuestDialog(scope: Scope, props: Props): Window.Parts
 					props.Close()
 				end
 			else
-				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal"), "error")
+				NetCall.fail(err)
 			end
 		end)
 	end

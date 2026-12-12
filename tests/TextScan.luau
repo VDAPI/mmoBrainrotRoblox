@@ -94,6 +94,8 @@ for _, list in
 		-- toasts: Toast.push on the client, the "Toast" remote and the services' toast(player, key, args?, kind?)
 		{
 			{ surface = "toast", call = "Toast.push", arg = 1 },
+			-- UI/NetCall.fail(err): the client's refused-call toast (cleanup 2026-12-12)
+			{ surface = "toast", call = "NetCall.fail", arg = 1 },
 			{ surface = "toast", call = "NotificationController.Show", arg = 1 },
 			{ surface = "toast", call = "toast", arg = 2, under = "src/server/" },
 			{ surface = "toast", call = "Toast", arg = 2, under = "src/server/" },

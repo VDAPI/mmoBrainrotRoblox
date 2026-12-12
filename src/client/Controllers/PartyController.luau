@@ -24,6 +24,7 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local PartyFrames = require(script.Parent.Parent.UI.Screens.PartyFrames)
 local PartyWindow = require(script.Parent.Parent.UI.Screens.PartyWindow)
@@ -52,14 +53,7 @@ local invite: Notify.Handle? = nil
 local menuFor = scope:Value(nil :: Player?)
 local menuAt = scope:Value(Vector2.zero)
 
-local function invoke(name: string, ...: any): boolean
-	local ok, err = Net.Invoke(name, ...)
-	if not ok then
-		Sounds.play("error")
-		Toast.push(Text.now(err or "error.internal"), "error")
-	end
-	return ok
-end
+local invoke = NetCall.invoke
 
 local function respond(accept: boolean)
 	invite = nil
