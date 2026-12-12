@@ -20,7 +20,7 @@ Co się zmieniło od części 5 (2026-12-09):
 Zasady:
 - Żadnej krwi, ran, odciętych części, surowego mięsa ani czerwonych plam (moderacja Roblox,
   `tools/icons/content_block.json`). Każdy prompt to powtarza. Czerwień tylko jako ogień, żar, metal albo tkanina.
-- Zapisuj dokładnie pod ścieżką z promptu, w folderze `D:\Users\vdapi\Downloads\Graphics\` (np.
+- Zapisuj dokładnie pod ścieżką z promptu, w folderze `D:\Dev\Graphics\` (np.
   `Graphics\tylko_2d\umiejetnosci\warrior\skill_spoilsOfWar.png`). PNG 1024×1024.
 - Osobna rozmowa w ChatGPT na każdą sekcję A2, A5, A6, A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
 - Gdy skończysz, napisz „grafiki gotowe”. Ja składam atlasy (`tools/icons/import_ui.py`, `import_graphics.py`) i kładę
@@ -280,7 +280,7 @@ Jak robić (jak broń z Łąk, `docs/GRAFIKA.md` 3):
 - Tripo → **Image to 3D** → wgraj **ikonę** przedmiotu (Azgor, Morvane, Vaelgrath: ikony już masz w
   `Graphics\tylko_2d\unikaty\`; Hrimvald: ikony już są).
 - **Smart Low Poly**, ok. **3000 trójkątów** (max 5000), tekstura 1024, **bez rigu, bez animacji**, eksport **GLB**.
-- Plik: `D:\Users\vdapi\Downloads\Graphics\modele_3d\bronie\<id>\<id>.glb` (jak `unique_grimrok_cleaver`).
+- Plik: `D:\Dev\Graphics\modele_3d\bronie\<id>\<id>.glb` (jak `unique_grimrok_cleaver`).
 - Dopisek do każdego promptu (jeśli Tripo pyta o tekst): `stylized hand-painted fantasy weapon, single object, no blood, no gore`.
 - Ja obracam je w osie dłoni (`tools/weapons/prepare_glb.py`) i kładę gotowe do Import 3D w
   `D:\Users\vdapi\Downloads\do_wgrania\bronie\`.

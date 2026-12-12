@@ -180,7 +180,7 @@ local BY_MAP: { [string]: Look } = {
 
 local MapLooks = {}
 
--- 2026-10-20: the generated painted skies (tools/sky/sky.py; PNGs in the owner's Downloads/Graphics/niebo/<folder>,
+-- 2026-10-20: the generated painted skies (tools/sky/sky.py; PNGs in the owner's D:/Dev/Graphics/niebo/<folder>,
 -- uploaded 2026-10-21 through Studio MCP); a sky with any id 0 is skipped and the map keeps its `sky` (or the place's
 -- sky). The glow of each is painted at the sun of
 -- its map's hour (east +X, Roblox latitude); `turn` corrects it if the engine's sun shows elsewhere.

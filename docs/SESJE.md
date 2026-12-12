@@ -4880,7 +4880,7 @@ jako osobne wiersze celów).
 ### S52: Modele broni i ikony właściciela w grze (hak, packer, import)
 
 Sesja z `docs/archiwum/sesje/S52.md` rozszerzona prośbą właściciela z 2026-10-12: zamiast samego haka gra dostaje już zrobione
-grafiki i modele z folderu `D:/Users/vdapi/Downloads/Graphics`. Kod wygrywa nad planem z S46: model to MeshPart z wpisem
+grafiki i modele z folderu `D:/Dev/Graphics`. Kod wygrywa nad planem z S46: model to MeshPart z wpisem
 w `WeaponLooks.assets` (było od 2026-10-09), grafika jest na próg przedmiotu, ikony PNG to warstwa nad SVG (`DECYZJE`, S52).
 - **Rozdzielacz progów** `Logic/ArtTiers` (`pick`, `modelId`, `iconKeys`): własny próg, potem najbliższy niższy tego
   samego typu, unikat bossa pierwszy; nigdy wyższy.
@@ -15991,7 +15991,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 ## 2026-12-08: runo i flora z modeli
 - `Data/Kit`: `under:poppies/wildflowers/mushrooms/toadstools/stump/reedbed/fern/deadfall/thorns/deadBush/snowShrub`, `tree:giantMushroom/deadPalm/iceSpike`, `tree:charredStump` na `desert_stump_01`.
 - `tools/kit/prepare_plants.py` (Quaternius → FBX z teksturą), `tools/kit/build_props.py` (proceduralne rekwizyty), `tools/studio/sort_imports.luau` (`KIT_ALPHA`, nazwy kitu z siatek). Pliki do wgrania: `Downloads\do_wgrania\DO_IMPORTU_3`.
-- Modele (Blender, `Downloads\Graphics\blender\mapa.blend`, bloki tekstowe `mapa_lib.py` i `mapa_props.py`, paleta 8×8 `mapa_palette.png`): `common_barrel_01/02`, `common_crate_01/02`, `common_campfire_01/02`, `common_lantern_01`, `common_tent_01`, `city_wall_01`, `city_tower_01`, `city_gate_01` → `Downloads\do_wgrania\mapa\*.glb`. `sort_imports` usuwa znaczniki `__ref` z modeli kitu (liczyłyby się do rozmiaru).
+- Modele (Blender, `D:\Dev\Graphics\blender\mapa.blend`, bloki tekstowe `mapa_lib.py` i `mapa_props.py`, paleta 8×8 `mapa_palette.png`): `common_barrel_01/02`, `common_crate_01/02`, `common_campfire_01/02`, `common_lantern_01`, `common_tent_01`, `city_wall_01`, `city_tower_01`, `city_gate_01` → `Downloads\do_wgrania\mapa\*.glb`. `sort_imports` usuwa znaczniki `__ref` z modeli kitu (liczyłyby się do rozmiaru).
 
 ## 2026-12-08: drogowskaz z Blendera
 - `Prefabs.signpost` (`SIGN_MODEL`, `SIGN_MODEL_HEIGHT`), `tools/kit/build_props.py` (`Builder.box`, `common_signpost_01`). Plik: `Downloads\do_wgrania\DO_IMPORTU_4`.

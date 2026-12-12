@@ -927,7 +927,7 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   `npm run icons` (S40, też na końcu `npm run data`): ikony przedmiotów z atlasów S35 do `wiki/public/img/items/` +
   manifest `wiki/src/generated/item-icons.json` (commitowane); po zmianie atlasów albo `Data/ItemIconAtlas` uruchom i zacommituj.
   `npm run art` (WIKI-GRAFIKA, tylko lokalnie): grafiki właściciela z folderu Graphics (`-- --src <folder>`, domyślnie
-  `D:/Users/vdapi/Downloads/Graphics`; `-- --unused` wypisuje nieużyte) do `wiki/public/img/art/` + `src/generated/art.json`
+  `D:/Dev/Graphics`; `-- --unused` wypisuje nieużyte) do `wiki/public/img/art/` + `src/generated/art.json`
   (commitowane). Po nowych obrazkach (także `tools/icons/import_graphics.py`) i po ukryciu albo publikacji czegokolwiek
   (ścieżka, umiejętność, przedmiot) uruchom i zacommituj; `art.test.ts` pilnuje, że nic nieopublikowanego nie ma pliku.
 - **Po zmianie skryptu bossa** (`src/server/Entities/BossScripts/*`, stałe `local NAZWA = liczba`): `npm run data` i sprawdź

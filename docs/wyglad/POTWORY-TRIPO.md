@@ -11,7 +11,7 @@ potwora”). Bez modelu gra dalej rysuje potwora z części, więc modele mogą 
 - **Rig w Tripo:** „Auto Rig” → `Biped` dla postaci na dwóch nogach, `Quadruped` dla zwierząt na czterech. Potem
   „Animate”: `Idle`, `Walk`, `Run`, `Attack` (jeśli jest), `Hit`/`Hurt`, `Die`. Eksport **FBX z animacjami**.
 - Bez rigu (latające, węże, duchy, pająk): eksport `.glb`; gra porusza je sama (`rig = "static"` kołysze i obraca).
-- Nazwa pliku = id z pierwszej kolumny (`wolf.fbx`). Pliki wrzuć do `D:\Users\vdapi\Downloads\Graphics\monsters\`, ja
+- Nazwa pliku = id z pierwszej kolumny (`wolf.fbx`). Pliki wrzuć do `D:\Dev\Graphics\monsters\`, ja
   przygotuję import (oś, skala, stopy na 0, gniazda `Head` / `Hand_R`), wpis `asset` i listę klipów do publikacji.
 - Wersje elitarne (Elita I / II) i warianty regionalne robi gra (barwa, skala, dodatki), osobnych modeli nie trzeba.
 

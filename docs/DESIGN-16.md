@@ -125,7 +125,7 @@ Sesja zapisuje w `docs/SESJE.md` krótką tabelę: ruch, co było źle (1 linia)
 
 ## 7. Modele z Tripo (S116 + `docs/sessions/IMPORT-MODELI.md`)
 
-Instrukcja dla właściciela: `Graphics/TRIPO-ANIMACJE.md` (kopia `docs/TRIPO-ANIMACJE.md`). Folder grafik: `D:\Users\vdapi\Downloads\Graphics` (zmienna `VAELTHORN_GRAPHICS` może go nadpisać). Modele: `modele_3d/potwory/<id>/model/<id>.fbx` i klipy `<id>@<slot>.fbx`, `uwagi.txt` („bez kości”, brakujące ruchy); NPC w `modele_3d/npc/<id>/model/`.
+Instrukcja dla właściciela: `Graphics/TRIPO-ANIMACJE.md` (kopia `docs/TRIPO-ANIMACJE.md`). Folder grafik: `D:\Dev\Graphics` (zmienna `VAELTHORN_GRAPHICS` może go nadpisać). Modele: `modele_3d/potwory/<id>/model/<id>.fbx` i klipy `<id>@<slot>.fbx`, `uwagi.txt` („bez kości”, brakujące ruchy); NPC w `modele_3d/npc/<id>/model/`.
 
 S116 (kod + pierwsza partia):
 - `tools/models/scan.luau` (albo `.py`): lista modeli w folderze grafik vs wpisy `asset` w danych: nowe, zmienione (data pliku), brakujące klipy, uwagi.

@@ -41,7 +41,7 @@ komórki zostają na miejscu (zmienia się tylko ostatni atlas).
 Tylko Python 3 + Pillow (Playwright jest potrzebny wyłącznie do pełnej przebudowy SVG). Z katalogu repo:
 
 ```
-py -3 tools/icons/import_graphics.py [--src D:/Users/vdapi/Downloads/Graphics] [--dry-run]
+py -3 tools/icons/import_graphics.py [--src D:/Dev/Graphics] [--dry-run]
 py -3 tools/icons/import_png.py [--dry-run] [--key FF00FF] [--selftest]
 ```
 

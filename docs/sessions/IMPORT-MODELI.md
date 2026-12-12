@@ -8,7 +8,7 @@ Jesteś Claude Code w projekcie **Vaelthorn** (Roblox MMORPG, Luau, Rojo). To **
 
 1. **S116 zrobiona:** commit „S116:” albo sekcja `### S116` w `docs/SESJE.md`; są `tools/models/scan.luau`, `tools/models/StudioImport.luau`, `docs/import/README.md`, `docs/import/models.json`, `docs/import/ids.txt`. Nazwy trybów i funkcji poniżej są z planu S116: **sprawdź je w nagłówkach tych plików i w sekcji `### S116`; wygrywa kod.**
 2. **Studio przez MCP:** `list_roblox_studios` pokazuje Studio z miejscem gry, `get_studio_state` działa, `get_console_output` nie pokazuje błędów Rojo. Bez MCP: zrób tylko krok 1 (skan) i krok 7 (lista dla właściciela z poleceniem włączenia MCP), nic nie commituj.
-3. **Folder grafik:** `VAELTHORN_GRAPHICS` albo `D:\Users\vdapi\Downloads\Graphics`. Brak folderu: napisz to i zakończ.
+3. **Folder grafik:** `VAELTHORN_GRAPHICS` albo `D:\Dev\Graphics`. Brak folderu: napisz to i zakończ.
 4. Drzewo git czyste (`git status`); jeśli nie, napisz właścicielowi, co jest zmienione, i zakończ bez zmian.
 
 ## Zasady

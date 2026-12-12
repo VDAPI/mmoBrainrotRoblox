@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 import content_block  # noqa: E402
 import import_png  # noqa: E402
 
-DEFAULT_SRC = "D:/Users/vdapi/Downloads/Graphics"
+DEFAULT_SRC = "D:/Dev/Graphics"
 TIERED = re.compile(r"^([a-z0-9_]+?)_(\d+)$")
 # Copies and test files the owner keeps next to the real picture (never a key of their own).
 COPY = re.compile(r"(\s*\(\d+\)|_v\d+|_wersja\d*|[-_ ]kopia\d*|[-_ ]copy\d*)$", re.IGNORECASE)

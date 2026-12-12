@@ -5,7 +5,7 @@
 # turned (positions, normals), textures stay as they are. Prints triangle counts, a suggested grip height and the
 # handle offset `hold` (WeaponLooks.Asset) per model and draws previews into build/weapons/<type>.png (grip height =
 # red line, palm = green ring). Needs Python 3 + numpy + Pillow.
-#   py -3 tools/weapons/prepare_glb.py [--src D:/Users/vdapi/Downloads/Graphics] [--dry-run] [--only sword1h]
+#   py -3 tools/weapons/prepare_glb.py [--src D:/Dev/Graphics] [--dry-run] [--only sword1h]
 import argparse
 import json
 import os
@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 
-DEFAULT_SRC = "D:/Users/vdapi/Downloads/Graphics"
+DEFAULT_SRC = "D:/Dev/Graphics"
 MAX_TRIS = 20000  # Roblox limit per MeshPart
 COMP = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}

@@ -394,7 +394,7 @@ także przy manekinach), `vfx tex` (wczytanie każdego ID i flipbooków, 10 s), 
 ## 9. Ikony przedmiotów (S118)
 
 **Co to jest.** Atlasy `art/icons/items_4.png` … `items_8.png` (1024 × 1024, komórki 128 px) z obrazkami przedmiotów z
-folderu grafik właściciela (`D:\Users\vdapi\Downloads\Graphics`, nazwa pliku = id przedmiotu, `quest_<item>` dla
+folderu grafik właściciela (`D:\Dev\Graphics`, nazwa pliku = id przedmiotu, `quest_<item>` dla
 przedmiotów questowych). Gra działa bez nich: atlas bez ID albo niewczytany pokazuje w miejscu swoich obrazków ikony
 rysowane kodem (S35). ID leżą w `src/shared/Data/ItemIconSheets.luau`, jeden wiersz na plik (komentarz `-- items_<n>.png`).
 

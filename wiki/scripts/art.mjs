@@ -1,5 +1,5 @@
 // npm run art (WIKI-GRAFIKA): the owner's pictures on the wiki. Reads his Graphics folder (1024 px originals; layout in
-// its PORADNIK-GRAFIKA.md; `--src <dir>`, else VAELTHORN_GRAPHICS, else D:/Users/vdapi/Downloads/Graphics), keeps only
+// its PORADNIK-GRAFIKA.md; `--src <dir>`, else VAELTHORN_GRAPHICS, else D:/Dev/Graphics), keeps only
 // pictures of published ids (scripts/lib/art-core.mjs RULES), writes WebP files to public/img/art/<kind>/<id>-<w>.webp
 // and the manifest src/generated/art.json ({ version, entries: { "<kind>/<id>": { file, sizes, hash, mask? } } }).
 // Item pictures (icon keys from art/icons/src, single layer) get a 256 px file for 2x screens of the 128 px item page
@@ -21,7 +21,7 @@ const ICON_SRC = join(root, "art", "icons", "src");
 const BUDGET = budgets.warn.artMb * 1024 * 1024; // one threshold with npm run check (budgets.mjs)
 
 const argSrc = process.argv.indexOf("--src");
-const SRC = argSrc > 0 ? process.argv[argSrc + 1] : (process.env.VAELTHORN_GRAPHICS ?? "D:/Users/vdapi/Downloads/Graphics");
+const SRC = argSrc > 0 ? process.argv[argSrc + 1] : (process.env.VAELTHORN_GRAPHICS ?? "D:/Dev/Graphics");
 
 const read = (name) => JSON.parse(readFileSync(join(WIKI, "src", "data", `${name}.json`), "utf8"));
 const data = Object.fromEntries(["items", "classes", "skills", "elements", "mechanics", "quests", "npcs", "premium"].map((n) => [n, read(n)]));

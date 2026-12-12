@@ -7,7 +7,7 @@
 > sprawdzenia, bez edycji skryptów, zapisu i publikacji miejsca).
 
 Jesteś Claude Code w repozytorium gry **Vaelthorn** (Roblox, Luau, Rojo). Właściciel dodał obrazki do folderu grafik
-(`VAELTHORN_GRAPHICS`, domyślnie `D:\Users\vdapi\Downloads\Graphics`). Folder grafik jest **tylko do odczytu**.
+(`VAELTHORN_GRAPHICS`, domyślnie `D:\Dev\Graphics`). Folder grafik jest **tylko do odczytu**.
 
 ## Zasady nazw (dla właściciela i dla sesji)
 

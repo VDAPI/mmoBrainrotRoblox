@@ -581,7 +581,7 @@ obrazków, które się wczytują; `UI/IconState` wczytuje więc instancje `Image
 
 ## Ikony przedmiotów z PNG (S118)
 
-- **Skąd:** folder grafik właściciela (`VAELTHORN_GRAPHICS`, domyślnie `D:\Users\vdapi\Downloads\Graphics`, tylko do
+- **Skąd:** folder grafik właściciela (`VAELTHORN_GRAPHICS`, domyślnie `D:\Dev\Graphics`, tylko do
   odczytu), nazwa pliku = id przedmiotu; przedmioty questowe `tylko_2d/questy/quest_<item>.png` → klucz `quest/<item>`;
   błogosławieństwa `blessing_<linia>.png` (wszystkie rzadkości) albo `blessing_<linia>_<n>.png`. Pełne zasady nazw:
   `docs/sessions/IMPORT-GRAFIK.md`.
@@ -715,7 +715,7 @@ Vaelgrath `frostBreath`, `wingBuffet`, `tailSwipe`, `blizzard`, `glacialRing`), 
 
 Puste ID usuń przed commitem: test `tests/anatomy.spec.luau` wymaga formatu `rbxassetid://<liczba>`. Brakujące klipy mają zastępstwa (`Logic/LookAnim`): `run` → `walk` → `idle`, `attack2` / `cast` → `attack1`, `spawn` → `idle`; bez `hit` i `death` model tylko błyska i zanika.
 
-| Quaternius Stylized Nature MegaKit + Medieval Village MegaKit (2026-10-21) | `forest_deadtree_01/02`, `desert_deadtree_01/02`, `snow_deadtree_01` (martwe drzewa, malowane per region); domy `city_cottage_01`, `city_house_01`–`04`, `city_workshop_01` złożone z modułów (`tools/kit/build_houses.py`, `tools/kit/prepare_kit.py`) | quaternius.com | Quaternius | CC0 | 2026-10-21 | jedna siatka na model, podstawa w początku, przód −Z; źródła w `Downloads\Graphics\props\quaternius` |
+| Quaternius Stylized Nature MegaKit + Medieval Village MegaKit (2026-10-21) | `forest_deadtree_01/02`, `desert_deadtree_01/02`, `snow_deadtree_01` (martwe drzewa, malowane per region); domy `city_cottage_01`, `city_house_01`–`04`, `city_workshop_01` złożone z modułów (`tools/kit/build_houses.py`, `tools/kit/prepare_kit.py`) | quaternius.com | Quaternius | CC0 | 2026-10-21 | jedna siatka na model, podstawa w początku, przód −Z; źródła w `D:\Dev\Graphics\props\quaternius` |
 | Quaternius Stylized Nature MegaKit (2026-12-08) | `grass_flowers_01/02`, `common_mushroom_01/02`, `common_reeds_01`, `forest_fern_01` (runo, grzyby, trzcina, paproć; `tools/kit/prepare_plants.py`) | quaternius.com | Quaternius | CC0 | 2026-12-08 | tekstura podpięta wprost do Base Color (bez mieszania z kolorem wierzchołków), alfa liści przez `AlphaMode.Transparency` |
 | Własne (Blender, 2026-12-08) | `common_stump_01/02`, `desert_stump_01`, `forest_log_01`, `common_twigs_01`, `snow_shrub_01`, `snow_icespike_01`, `desert_deadpalm_01`, `forest_giantmushroom_01` | `tools/kit/build_props.py` | projekt | własne | 2026-12-08 | proceduralne siatki z paletą 8×8 w FBX |
 | Własne (Blender, 2026-12-08) | `common_signpost_01` (drogowskaz: deska z desek między dwoma słupami pod daszkiem) | `tools/kit/build_props.py` | projekt | własne | 2026-12-08 | symetryczny przód/tył, wysokość 8,46 studa; napisy zostają na niewidzialnej desce gry |
