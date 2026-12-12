@@ -202,10 +202,6 @@ function ClickMoveController.Stop()
 	stop(true)
 end
 
-function ClickMoveController.IsWalking(): boolean
-	return active
-end
-
 -- Asks for a path from `from` to the destination; the straight line stays until it comes.
 local function compute(from: Vector3)
 	token += 1

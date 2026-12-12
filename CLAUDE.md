@@ -35,6 +35,7 @@ przedmiotów czyta STATY); odstępstwa idą do `docs/DECYZJE.md`, a kontrakt pop
   pusty (S83).
 
 ## Gdzie co leży
+- Pełna mapa (system → pliki, narzędzia, dokumenty): `docs/MAPA-KODU.md`.
 - `src/shared` → `ReplicatedStorage.Shared`: `Config`, `Types`, `Net/`, `Data/` (tabele), `Logic/` (czyste funkcje), `Util/`.
 - `src/server` → `ServerScriptService.Server`: `Services/` (1 plik = 1 serwis), `World/`.
 - `src/client` → `StarterPlayerScripts.Client`: `Controllers/`, `UI/` (`Theme`, `State`, `Text`, `Scale`, `Components/`, `Screens/`).
@@ -45,6 +46,7 @@ przedmiotów czyta STATY); odstępstwa idą do `docs/DECYZJE.md`, a kontrakt pop
 - `shared/Logic`, `shared/Data`, `shared/Util`: require po ścieżce tekstowej (`require("../Data/Classes")`), bez API Roblox
   w `Logic` i `Data` (muszą działać w Lune). Losowość tylko przez `Logic/Rng`.
 - Serwisy, kontrolery, UI: `require(ReplicatedStorage.Shared.X)` / `script.Parent...`.
+- Wołanie serwera z UI z toastem błędu: `UI/NetCall` (`invoke`, `invokeExtra`, `fail`), nie własna kopia.
 
 ## Jak dodać
 - **Serwis**: `src/server/Services/XService.luau` z `Name`, `Deps`, `Init(registry)` (bez yieldów), `Start()`.

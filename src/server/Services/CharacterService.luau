@@ -338,10 +338,6 @@ function CharacterService.ReturnToSelect(player: Player)
 	end
 end
 
-function CharacterService.GetActive(player: Player): Types.CharacterData?
-	return PlayerStateService.GetCharacter(player)
-end
-
 -- Handlers ---------------------------------------------------------------------------------------
 
 local function checkName(player: Player, name: string): (boolean, string?)

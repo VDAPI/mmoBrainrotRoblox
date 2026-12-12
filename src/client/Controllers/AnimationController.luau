@@ -2403,12 +2403,6 @@ function AnimationController.Hitstop(model: Model, seconds: number)
 	end
 end
 
--- Whether a character is playing a skill motion that holds it still (S28 `lock`).
-function AnimationController.SkillLock(model: Model): boolean
-	local play = skills[model]
-	return play ~= nil and play.motion.lock == true
-end
-
 -- A short lean of the upper body away from the blow when a character is hit (S113): `from` is the attacker's
 -- position (nil: pushed straight back), `crit` a stronger lean (AttackPose.flinch).
 function AnimationController.CharacterHit(model: Model, from: Vector3?, crit: boolean?)

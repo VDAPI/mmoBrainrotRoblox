@@ -818,12 +818,6 @@ function MonsterViewController.Distance(model: Model): number
 	return if view then view.distance else math.huge
 end
 
--- Rig of a generated full look (nil for real models and untracked monsters).
-function MonsterViewController.RigOf(model: Model): Anatomy.Rig?
-	local view = views[model]
-	return if view and not view.assetName then view.rig else nil
-end
-
 -- Counts for /lookstats.
 function MonsterViewController.Stats(): {
 	tracked: number,

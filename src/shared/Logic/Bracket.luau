@@ -254,15 +254,6 @@ function Bracket.champion(b: Bracket): string?
 	return nil
 end
 
--- The loser of the final (nil before it is decided).
-function Bracket.finalist(b: Bracket): string?
-	local m = final(b)
-	if m.winner == nil then
-		return nil
-	end
-	return if m.winner == m.a then m.b else m.a
-end
-
 -- The place range (from, to) shared by `place` ("5" = 5th to 8th).
 function Bracket.rangeOf(place: number): (number, number)
 	if place <= 2 then

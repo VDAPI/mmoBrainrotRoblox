@@ -286,11 +286,6 @@ local function buyBackpack(player: Player, npcId: string, itemId: string): (bool
 	return true, nil
 end
 
--- Sell price helper for the client preview (also used by rarity confirmations).
-function ShopService.IsValuable(item: ItemInstance): boolean
-	return Rarities.get(item.rarity).valuable
-end
-
 function ShopService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")

@@ -177,11 +177,6 @@ function BloodMoonService.Current(): Occurrence?
 	return occ
 end
 
--- The event runs and `mapId` counts for points (a region or its cave).
-function BloodMoonService.ActiveOn(mapId: string): boolean
-	return BloodMoonService.IsActive() and BloodMoon.regionOf(mapId) ~= nil
-end
-
 -- Board publication -------------------------------------------------------------------------------------------------
 
 local function payloadFor(player: Player, now: number): { [string]: any }?

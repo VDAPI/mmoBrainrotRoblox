@@ -148,10 +148,6 @@ function Damage.dodgeChance(defenderDodge: number, attackerAccuracy: number): nu
 	return math.clamp(defenderDodge - attackerAccuracy, 0, Combat.dodgeCap) / 100
 end
 
-function Damage.rollHit(defenderDodge: number, attackerAccuracy: number, rng: Rng.Rng): boolean
-	return not rng:chance(Damage.dodgeChance(defenderDodge, attackerAccuracy))
-end
-
 -- S66 (STATY 6, 7): monsters dodge only players' basic attacks; any other player hit on a monster cannot be dodged.
 -- Never changes `params` (an area skill reuses it for the next targets).
 function Damage.paramsVsMonster(params: Params, basic: boolean?): Params

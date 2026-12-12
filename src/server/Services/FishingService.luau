@@ -304,10 +304,6 @@ end
 
 -- The rod ------------------------------------------------------------------------------------------------------
 
-function FishingService.HoldsRod(player: Player): boolean
-	return rods[player] ~= nil
-end
-
 -- Puts the rod away (the line goes too) and gives the weapon back to the hand.
 function FishingService.Stow(player: Player)
 	local rod = rods[player]

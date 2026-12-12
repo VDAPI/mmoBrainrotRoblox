@@ -78,10 +78,6 @@ function BlessingService.SetSuspended(player: Player, on: boolean)
 	end
 end
 
-function BlessingService.IsSuspended(player: Player): boolean
-	return suspended[player] == true
-end
-
 -- Writes the active blessing onto the character model (nil attributes hide the ★ on every nameplate).
 function BlessingService.RefreshAttribute(player: Player)
 	local model = player.Character

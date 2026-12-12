@@ -256,19 +256,6 @@ function TownDetailController.Stats(): (number, number, number, number, number)
 	return stats.builds, stats.detail, stats.fine, stats.lastMs, stats.prepareMs
 end
 
--- Map-relative Build nearest to a map-relative point and its distance (admin /town info on the client).
-function TownDetailController.Nearest(x: number, z: number): (BlueprintBuild.Build?, number)
-	local best, bestDistance = nil, math.huge
-	local list: { Entry } = entries or {}
-	for _, entry in list do
-		local d = math.sqrt((entry.x - x) ^ 2 + (entry.z - z) ^ 2)
-		if d < bestDistance then
-			best, bestDistance = entry.build, d
-		end
-	end
-	return best, bestDistance
-end
-
 function TownDetailController.Init()
 	folder = Instance.new("Folder")
 	folder.Name = "Vaelthorn_TownDetail"

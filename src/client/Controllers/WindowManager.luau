@@ -582,15 +582,6 @@ function WindowManager.DismissModals()
 	ItemTooltip.setBlocked(false)
 end
 
--- Owner 2026-11-10 (UI plan, "things covering each other"): the plan's short message (text) in the title bar of the
--- top open window for a few seconds, coloured by its kind ("info", "success", "error"). Returns whether a window showed
--- it; false makes the caller show it its usual way. Package B's messages call it. It stays a stub: the owner's rule of
--- 2026-10-31 keeps toasts and banners off an open window's title bar, so the strip in Components/Window waits for the
--- owner's answer (UI question 8 in docs/DECYZJE.md).
-function WindowManager.Notice(_text: string, _kind: string?, _seconds: number?): boolean
-	return false
-end
-
 function WindowManager.SetHotkeysEnabled(enabled: boolean)
 	hotkeysEnabled = enabled
 end

@@ -210,7 +210,7 @@ type CharacterData = {
   `ProfileService` (`Deps` += `DataService`; profil ma pole `frame`). Klient: `EmoteController` (koło `UI/Screens/
   EmoteWheel`, klawisz `emote_wheel`, kafelek „Emotki” w menu gry od fazy 1 planu UI), `AnimationController.Emote` / `EndEmote` / `StopEmote`,
   `EffectsController.PlayLevelUp` (style efektu awansu), `UI/Components/PortraitFrame`, `UI/WeeklyClock`,
-  `CosmeticLook.applyDye`, ramka czatu w `ChatController` (`OnBubbleAdded`).
+  kolor stroju w `Logic/CharacterLook.resolve`, ramka czatu w `ChatController` (`OnBubbleAdded`).
 - **Rankingi (S124, DESIGN-17 §5):** `LeaderboardService` (`Deps`: `DataService`, `PlayerStateService`,
   `CharacterService`, `LevelService`, `AnnounceService`, `WorldService`; `GuildService` leniwie) + folder
   `src/server/Leaderboard/`: `Stores` (jedyne miejsce z API usług rankingów: OrderedDataStore
@@ -245,7 +245,7 @@ type CharacterData = {
   `Data/Arena.VENUES` i świata: start, trybuny, wyjście, „na piasku”), `Match` (przebieg jednego meczu z `MatchSpec`,
   serwisy w `deps`, iteruje po stronach). Czysta logika: `Logic/Elo`, `Logic/ArenaRules` (typy wymiany bez instancji),
   dane `Data/Arena`. API: `InMatch`, `InQueue`, `HasOffer`, `BlockedReason`, `Join`, `Leave`, `AddSource`, `SetHost`,
-  `RunMatch`, `ApplyResult`, `State`, sygnały `MatchFinished`, `SeasonClosed`. Haki w innych serwisach:
+  `RunMatch`, `State`, sygnały `MatchFinished`, `SeasonClosed`. Haki w innych serwisach:
   `PvpService.AddFightRule` (lista reguł; `SetDuelRule` to nakładka), `ResourceService.FilterPriority.arena`,
   `SkillService.ResetAllCooldowns`, `PotionService.AddGuard` / `Drank`, `BlessingService.SetSuspended`,
   `PartyService.SetAllyOverride` / `Allies` / `HasAllyOverride` (pomoc: `Skills/Context.alliesInCircle`, wskrzeszenie,
@@ -499,7 +499,7 @@ type CharacterData = {
   drugi „tak” daje `accepted` i `go`; (7) teleport: `RemoteHost` (`Host` „remote”) → `Arena/Transfer.toReserved`
   (`TeleportData = { serverMode, arenaMatch, returnJob, slot }`); (8) mecz: `Arena/ArenaHost` wpuszcza tylko graczy
   z rekordu (`CharacterService.Play` na punkt startu, lokalizacja w pamięci), oba obecne → `RunMatch(spec, "pit")`;
-  (9) wynik: S126 `ApplyResult` w profilach, rekord `done`; (10) powrót: `Transfer.home` na `returnJob`, potem dowolny
+  (9) wynik: S126 `applyFor` (ArenaService) w profilach, rekord `done`; (10) powrót: `Transfer.home` na `returnJob`, potem dowolny
   publiczny, na końcu kick; serwer świata sam wybiera postać (`TeleportData.arenaReturn`).
 - **Para z jednego serwera** (i całe Studio) wychodzi przez `take` do lokalnego przebiegu S126 na Ristalle; po
   `globalWait` s propozycja lokalna (`Pairing.fallback`).
@@ -552,7 +552,7 @@ type CharacterData = {
   `phaseOf`, `when`).
 - **Serwer:** `BloodMoonService` (pętla 1 s: `Schedule.crossed` z `lastStep`, start / koniec, zapis wyników co
   `Config.BloodMoon.writeEvery` i przy wyjściu, odczyt top 10 co `readEvery`, rozliczenie po `settleDelay`, `IsActive`,
-  `Current`, `ActiveOn`, admin `Force` / `Stop` / `Settle` / `AdminPoints` / `Info`), `src/server/BloodMoon/Board.luau`
+  `Current`, admin `Force` / `Stop` / `Settle` / `AdminPoints` / `Info`), `src/server/BloodMoon/Board.luau`
   (SortedMap `BloodMoon_<id>_<region>` przez `Leaderboard/Stores.sorted`, ta sama atrapa i prefiks `sortedPrefix`).
   Haki: `ZoneService.SetBloodMoon`, `MonsterService.SetGroupHook`, sygnał `PvpService.PlayerKilled(killer, victim,
   mapId)`, `WorldEventService.AddBlocker(check, nameKey)` i blokada `Schedule.blocking` w kroku wydarzeń świata,

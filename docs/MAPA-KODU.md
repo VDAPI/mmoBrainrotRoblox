@@ -85,6 +85,6 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `wiki/src/content`. Wszystko o wiki: `docs/WIKI.md`. Wdrożenie: GitHub Actions przy pushu na `main`.
 
 ## Poza repo
-- Miejsce Roblox (`.rbxl`) na PC właściciela: modele w `ServerStorage.Assets` / `Workspace`, Rojo serwuje kod
+- Miejsce Roblox (`.rbxl`) na PC właściciela (lista śmieci do usunięcia: `docs/STUDIO-PORZADKI.md`): modele w `ServerStorage.Assets` / `Workspace`, Rojo serwuje kod
   (VDaPi PC: `D:\Dev\mmoBrainrotRoblox`, port 34872, autopull co minutę).
 - Folder projektu (`/mnt/project-files/`): paczki do wgrania, plany, notatki z nocy.

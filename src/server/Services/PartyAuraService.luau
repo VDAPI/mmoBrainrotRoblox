@@ -309,13 +309,6 @@ function PartyAuraService.AddZone(zone: Zone)
 	pulseZone(zone)
 end
 
-function PartyAuraService.RemoveZone(key: string)
-	local zone = zones[key]
-	if zone then
-		endZone(zone)
-	end
-end
-
 function PartyAuraService.RemoveZonesOf(owner: Player)
 	local list: { Zone } = {}
 	for _, zone in zones do

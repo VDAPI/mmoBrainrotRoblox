@@ -161,10 +161,6 @@ local function filter(player: Player, text: string): string?
 	return result
 end
 
-function GuildService.GuildOf(player: Player): string?
-	return guildOf[player]
-end
-
 function GuildService.SameGuild(a: Player, b: Player): boolean
 	local id = guildOf[a]
 	return id ~= nil and guildOf[b] == id

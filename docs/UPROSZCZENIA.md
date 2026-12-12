@@ -44,7 +44,8 @@ Celowo zostawione (zmiana zachowania albo cudzy obszar):
 - Kopie mostów i terenu Łąk (`MeadowsGen/Water`, `MeadowsTerrain`) obok `WorldGen/Structures`, `RegionTerrain`: celowe
   (Łąki trzymają identyczne Buildy), opis w nagłówku `WorldGen/Structures`.
 Kandydaci na później:
-- ~51 plików powtarza `Net.Invoke` + dźwięk błędu + `Toast` (`local function invoke`); jeden helper w `client/UI`
-  zamiast kopii (dotyka wielu okien, robić, gdy nikt inny ich nie zmienia).
-- ~70 funkcji w `src/` wołanych tylko z testów (sposób wyszukania: SESJE 2026-12-12); część to celowe punkty testów.
+- ~~~51 kopii `local function invoke`~~ → zrobione 2026-12-12 wieczorem: `UI/NetCall` (39 plików). Zostały warianty
+  inne w zachowaniu (bez dźwięku, ton „warning”, tekst błędu zwracany do okna potwierdzenia): celowo.
+- ~70 funkcji w `src/` wołanych tylko z testów; 2026-12-12 wieczorem usunięte 29 funkcji, których nie woła **nic**
+  (ani gra, ani testy, ani narzędzia). Reszta (wołane z testów) zostaje: to punkty testów.
 - 17 ostrzeżeń `LocalShadow` z luau-lsp (stare generatory, `AnimationController`, `CombatFxController`): kosmetyka.

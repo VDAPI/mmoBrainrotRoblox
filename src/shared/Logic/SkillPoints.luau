@@ -77,14 +77,6 @@ function SkillPoints.free(character: any, poolId: string): number
 	return SkillPoints.pointsAt(character.level) - SkillPoints.spent(character, poolId)
 end
 
--- The pool asked for, else the active one.
-function SkillPoints.poolFor(character: any, poolId: string?): string?
-	if poolId ~= nil then
-		return poolId
-	end
-	return SkillPools.activePool(character)
-end
-
 local function wholeAtLeastOne(n: any): boolean
 	return type(n) == "number" and n == n and n >= 1 and n <= 1000 and n == math.floor(n)
 end

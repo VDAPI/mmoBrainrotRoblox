@@ -925,11 +925,6 @@ local function faceKit(): FaceKitModel?
 	return made
 end
 
--- Whether the face kit is in the place (ReplicatedStorage.Assets.FaceLooks.face_kit with its markers).
-function AvatarBuild.hasFaceKit(): boolean
-	return faceKit() ~= nil
-end
-
 -- The hairstyles modelled only in the face kit (no Roblox hair of their own, Data/BodyLooks.hairStandIn).
 local kitOnlyHairs: { [string]: boolean } = {}
 for hairId in BodyLooks.hairStandIn do

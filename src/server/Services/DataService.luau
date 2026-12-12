@@ -49,21 +49,9 @@ function DataService.HasDataStoreAccess(): boolean
 	return ProfileStore.DataStoreState == "Access"
 end
 
-function DataService.GetProfile(player: Player): Profile?
-	return profiles[player]
-end
-
 function DataService.GetData(player: Player): AccountData?
 	local profile = profiles[player]
 	return if profile then profile.Data else nil
-end
-
--- Yields until the profile is loaded or the player leaves (then returns nil).
-function DataService.WaitForData(player: Player): AccountData?
-	while player.Parent == Players and profiles[player] == nil do
-		task.wait(0.1)
-	end
-	return DataService.GetData(player)
 end
 
 -- Persists immediately (purchases, trades). Normal changes are auto-saved by ProfileStore.

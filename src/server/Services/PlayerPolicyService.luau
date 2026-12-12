@@ -58,12 +58,6 @@ function PlayerPolicyService.PaidRandomRestricted(player: Player): boolean
 	return policy == nil or policy.randomRestricted
 end
 
--- True when the player may trade items bought with Robux or with shards (false while unknown).
-function PlayerPolicyService.PaidTradingAllowed(player: Player): boolean
-	local policy = known[player]
-	return policy ~= nil and policy.tradingAllowed
-end
-
 function PlayerPolicyService.Init(_registry: any) end
 
 function PlayerPolicyService.Start()

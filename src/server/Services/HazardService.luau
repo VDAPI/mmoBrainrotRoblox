@@ -225,25 +225,6 @@ local function removeAt(i: number): Cast
 	return cast
 end
 
--- Drops every cast of `caster` (it died or was removed); the clients drop their pieces.
-function HazardService.ClearCaster(caster: any)
-	local h = handlers
-	for i = #casts, 1, -1 do
-		local cast = casts[i]
-		if cast.caster == caster then
-			removeAt(i)
-			if h then
-				h.fx(cast.origin, { k = "hzc", g = cast.id }, cast.reach + FX_MARGIN)
-			end
-		end
-	end
-end
-
--- Casts in flight (admin stats, tests of the wiring).
-function HazardService.ActiveCount(): number
-	return #casts
-end
-
 local function casterAlive(caster: any): boolean
 	if type(caster) ~= "table" then
 		return false

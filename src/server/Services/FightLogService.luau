@@ -167,23 +167,6 @@ function FightLogService.BindEvent(id: number, monster: any)
 	end
 end
 
--- The newest active fight the player takes part in.
-function FightLogService.OfPlayer(player: Player): number?
-	local best: number? = nil
-	for _, entry in fightsOf(player) do
-		if best == nil or entry.id > best then
-			best = entry.id
-		end
-	end
-	return best
-end
-
-function FightLogService.OfMonster(monster: any): number?
-	return if active(primary[monster])
-		then primary[monster]
-		else if active(eventOf[monster]) then eventOf[monster] else nil
-end
-
 -- A boss walking home after a leash: its numbers start over (deaths stay).
 function FightLogService.Reset(id: number)
 	local entry = active(id)

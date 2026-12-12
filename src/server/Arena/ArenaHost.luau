@@ -6,7 +6,7 @@
 --      and puts each character straight on its start point of the pit (CharacterService.Play with a spawn; never in
 --      the capital, the saved location stays as it was);
 --   3. both here: the record goes "live" and ArenaService.RunMatch(spec, "pit") plays it by the S126 rules (Arena/Match,
---      ApplyResult, history and ranking unchanged); nobody else comes in;
+--      ArenaService applyFor, history and ranking unchanged); nobody else comes in;
 --   4. one missing after arriveTimeout s: the match is cancelled without a rating, the one present goes home, the
 --      missing one gets the decline penalty unless its server reported a teleport failure;
 --   5. after the result (ArenaService.MatchFinished): the record "done", the return in returnDelay s (or "Return now",

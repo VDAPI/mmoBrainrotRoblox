@@ -63,11 +63,6 @@ function InventoryService.CapacityOf(char: Types.CharacterData, player: Player):
 	return Inventory.capacityOf(if backpack then backpack.id else nil, MonetizationService.HasPass(player, "pockets"))
 end
 
-function InventoryService.Capacity(player: Player): number
-	local char = character(player)
-	return if char then InventoryService.CapacityOf(char, player) else 0
-end
-
 -- S121: the capacity `player` would have with the backpack `backpackId` (equipping or buying a backpack).
 function InventoryService.CapacityFor(player: Player, backpackId: string?): number
 	return Inventory.capacityOf(backpackId, MonetizationService.HasPass(player, "pockets"))

@@ -16817,3 +16817,16 @@ Zgłoszenia właściciela z gry na żywo.
 - Peleryny: 6 GLB z `2026-12-12_peleryny` zaimportowane i przeniesione do `Assets.ClassLooks` przez MCP (stare
   w `ServerStorage._StareImporty.peleryny_stare_2026-12-12`; pierwszy import to był stary folder `2026-12-12_brakujace`,
   44 duplikaty odłożone do `_StareImporty.duplikaty_2026-12-12`). Miejsce czeka na Ctrl+S właściciela.
+
+### Porządki 2026-12-12 wieczorem (wątek „Uporządkuj cały kod i pliki projektu”, bez zmiany gry)
+- `UI/NetCall` (`invoke`, `invokeExtra`, `fail`) zamiast 39 kopii `local function invoke` i par „dźwięk błędu + toast”;
+  `tests/TextScan` liczy `NetCall.fail` jako toast.
+- Usunięte 29 funkcji bez żadnego wywołania (gra, testy, narzędzia): m.in. `DataService.GetProfile/WaitForData`,
+  `ArenaService.ApplyResult` (wynik pisze `applyFor`), `CosmeticLook.applyDye` (+ jej tabele), `Prefabs.house`,
+  `WindowManager.Notice` (zaślepka planu UI), `HazardService.ClearCaster/ActiveCount`.
+- Dokumenty skończone → `docs/archiwum/` (`sesje-w/` W08–W11 + DALEJ-WYGLAD, `wyglad/` listy testów po nocach,
+  POTWORY-TRIPO, research, `AUDYT-2026-12-11.md`, `balans-ref/` dawne `docs/balans/ref`).
+- Jednorazowe narzędzia: `tools/diag/` (diagnozy, zrzuty), `tools/maps/` (podglądy map, generatory `tests/fixtures`).
+- Nowe: `docs/MAPA-KODU.md` (gdzie co leży), `docs/STUDIO-PORZADKI.md` (śmieci w miejscu Studio, lista dla właściciela).
+- Uwaga: `tools/maps/fixture_ashen.luau` daje dziś inne wysokości niż `tests/fixtures/ashenHeights.luau` (Pustkowia
+  zmieniły kształt 12-08); fixture zostawiony bez zmian.

@@ -581,19 +581,6 @@ function Hazards.hits(inst: Inst, st: State, px: number, py: number, pz: number,
 	return math.abs(wrap(phi - mid)) <= span
 end
 
--- Where an instance is now (x, z; the lob's landing point, the wave's front centre, the ring's / sweep's origin).
-function Hazards.positionOf(inst: Inst, st: State): (number, number)
-	if inst.kind == "bolt" then
-		return st.x, st.z
-	elseif inst.kind == "lob" then
-		return inst.tx, inst.tz
-	elseif inst.kind == "wave" then
-		local f = frontAt(inst, math.max(0, st.t - Hazards.liveFrom(inst)))
-		return inst.x + math.cos(inst.a) * f, inst.z + math.sin(inst.a) * f
-	end
-	return inst.x, inst.z
-end
-
 -- The studs round the cast origin a player must be within to be worth checking (a safe upper bound).
 function Hazards.reach(list: { Inst }, origin: Point): number
 	local best = 10

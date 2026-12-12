@@ -5,7 +5,7 @@
 --   * pair sources (Arena/Types.PairSource): S126 Arena/LocalQueue; S127 puts a global Matchmaker in front (AddSource);
 --   * hosts (Arena/Types.Host): S126 "local" = Arena/LocalHost (the sand); S127 "remote" (SetHost) and RunMatch on an
 --     arena server;
---   * Arena/Match: one match, from the spec only; the result goes through ApplyResult (the one writer of
+--   * Arena/Match: one match, from the spec only; the result goes through applyFor (the one writer of
 --     character.arena after a match), computed from the ratings snapshotted in the MatchSpec.
 -- Other services ask the arena through hooks registered here (PvpService.AddFightRule, ResourceService damage filter,
 -- PotionService.AddGuard / Drank, BlessingService.SetSuspended, PartyService.SetAllyOverride, TravelService.AddGuard,
@@ -794,15 +794,6 @@ local function applyFor(
 		end
 	end
 	return info
-end
-
--- The one entry that writes a match into character.arena, the ranking and the history (S127: on the arena server).
-function ArenaService.ApplyResult(
-	player: Player,
-	spec: ArenaRules.MatchSpec,
-	result: ArenaRules.MatchResult
-): { delta: number, rated: boolean }?
-	return applyFor(player, spec, result, nil)
 end
 
 local function onFinished(match: Match.Match, result: ArenaRules.MatchResult)

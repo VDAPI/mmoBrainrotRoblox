@@ -241,20 +241,6 @@ function RegionLightController.ForceLights(n: number?)
 	forced = n
 end
 
--- Cave lights of the current map: total and on (admin /caveinfo, /lights).
-function RegionLightController.CaveStats(): (number, number)
-	local total, on = 0, 0
-	for part, isOn in caveOn do
-		if part.Parent then
-			total += 1
-			if isOn then
-				on += 1
-			end
-		end
-	end
-	return total, on
-end
-
 function RegionLightController.Init(_registry) end
 
 function RegionLightController.Start()
