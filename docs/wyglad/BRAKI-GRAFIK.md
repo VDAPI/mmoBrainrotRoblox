@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o któ
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 47 obrazków AI (ChatGPT) + 11 modeli Tripo** (A1, A3, A4 i barwniki zrobione 12.12).
+**Dla Ciebie: 1 obrazek AI (efekt Krwawienie, A2) + 11 modeli Tripo.** Reszta ikon zrobiona 12.12.
 **W trakcie: nic** (sekcja C: ikony strojów zrobione i wgrane 12.12).
 
 Co się zmieniło od części 5 (2026-12-09):
@@ -22,21 +22,23 @@ Zasady:
   `tools/icons/content_block.json`). Każdy prompt to powtarza. Czerwień tylko jako ogień, żar, metal albo tkanina.
 - Zapisuj dokładnie pod ścieżką z promptu, w folderze `D:\Dev\Graphics\` (np.
   `Graphics\tylko_2d\umiejetnosci\warrior\skill_spoilsOfWar.png`). PNG 1024×1024.
-- Osobna rozmowa w ChatGPT na każdą sekcję A2, A5, A6, A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
+- Osobna rozmowa w ChatGPT na każdą sekcję; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
 - Gdy skończysz, napisz „grafiki gotowe”. Ja składam atlasy (`tools/icons/import_ui.py`, `import_graphics.py`) i kładę
   gotowe pliki do wgrania w `D:\Users\vdapi\Downloads\do_wgrania\`, Ty wgrywasz wszystko naraz.
 
 ---
 
-## A. Ikony AI (ChatGPT) — 47 do zrobienia
-### A1. Umiejętności — ZROBIONE 2026-12-12
-
-16 pasywek C5–C8 jest w atlasie `art/ui/ui_skills_03.png` (pliki w `Graphics\tylko_2d\umiejetnosci\`). Został tylko
-upload atlasu: `do_wgrania\umiejetnosci_A1\ui_skills_03.png`, potem id do `Data/UiArtSheets`.
+## A. Ikony AI (ChatGPT) — 1 do zrobienia
+### A1. Umiejętności — ZROBIONE 2026-12-12 (atlas `ui_skills_03`, wgrany)
 
 ### A2. Efekt (1)
 
-Ta sama rozmowa co A1 (ten sam Start). Efekt „Krwawienie” narysuj **bez krwi**: jako rozdarcie i pazury.
+Folder `tylko_2d/efekty/`. Wklej najpierw Start, potem prompt. Efekt „Krwawienie” narysuj **bez krwi**: jako rozdarcie i pazury.
+
+**Start:**
+```
+We are painting status effect icons for a fantasy MMO on Roblox. Style: hand-painted, rich colours, World of Warcraft-like icon. Full square tile 1024x1024, dark background, one clear central symbol readable at 48 px, strong rim light. No text, no frame, no border. Never blood, wounds, gore, severed parts, raw meat or red splashes that could read as blood. Answer with one image.
+```
 
 - **Krwawienie (efekt)**
 ```
@@ -47,228 +49,11 @@ Icon `tylko_2d/efekty/effect_bleed.png`: "Bleeding" status effect, shown without
 
 ### A4. Usługi NPC na mapie — ZROBIONE 2026-12-12 (atlas `ui_map_01`)
 
-### A5. Kosmetyki (19 do zrobienia)
+### A5. Kosmetyki — ZROBIONE 2026-12-12 (zarost, ozdoby, malunki, skóra, rząd gladiatora; atlasy `ui_shop_04/05`)
 
-Folder `tylko_2d/kosmetyki/`. Kwadratowy malowany kafelek, rzecz w środku, ciemne tło (jak istniejące kosmetyki).
-Postać w grze jest **klockowa (Roblox R15)**, więc zarost, ozdoby i malunki pokazujemy na klockowym popiersiu.
+### A6. Emotki — ZROBIONE 2026-12-12 (atlasy `ui_shop_04/05`)
 
-**Start:**
-```
-We are painting cosmetic shop tiles for a fantasy MMO on Roblox. Style: hand-painted, rich colours, the item or look shown clearly in the middle, full square tile 1024x1024, dark background, soft rim light. Hair, beards, face details and face paint are shown on a simple blocky Roblox-style head bust (square head, plain neutral face) seen in three-quarter view. Outfits are shown on a blocky Roblox-style figure standing in three-quarter view, no face details. No text, no frame. Never blood, wounds, gore or red splashes that could read as blood. I will send one tile per message; answer each with one image.
-```
-
-**Barwniki z karawany — ZROBIONE 2026-12-12 (atlas `ui_shop_03`)**
-
-**Zarost, ozdoby, malunki, skóra (18)**
-
-- **Braided beard**
-```
-Icon `tylko_2d/kosmetyki/look_beard_braided.png`: cosmetic tile "Braided beard": a blocky Roblox-style head bust with a long brown beard braided into one thick plait with a small iron ring. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Forked beard**
-```
-Icon `tylko_2d/kosmetyki/look_beard_forked.png`: cosmetic tile "Forked beard": a blocky Roblox-style head bust with a long beard split into two pointed forks. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Handlebar moustache**
-```
-Icon `tylko_2d/kosmetyki/look_beard_handlebar.png`: cosmetic tile "Handlebar moustache": a blocky Roblox-style head bust with a big curled handlebar moustache with waxed tips. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Mutton chops**
-```
-Icon `tylko_2d/kosmetyki/look_beard_muttonchops.png`: cosmetic tile "Mutton chops": a blocky Roblox-style head bust with thick bushy mutton-chop sideburns, clean chin. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Sage's beard**
-```
-Icon `tylko_2d/kosmetyki/look_beard_sage.png`: cosmetic tile "Sage's beard": a blocky Roblox-style head bust with a very long flowing grey-white sage beard. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Twin-braided beard**
-```
-Icon `tylko_2d/kosmetyki/look_beard_twinbraids.png`: cosmetic tile "Twin-braided beard": a blocky Roblox-style head bust with a beard braided into two plaits with bronze beads. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Braid beads**
-```
-Icon `tylko_2d/kosmetyki/look_detail_beads.png`: cosmetic tile "Braid beads": a blocky Roblox-style head bust with thin hair braids at the temple with colourful wooden beads. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Circlet**
-```
-Icon `tylko_2d/kosmetyki/look_detail_circlet.png`: cosmetic tile "Circlet": a blocky Roblox-style head bust with a slim silver circlet with a small blue gem on the brow. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Earrings**
-```
-Icon `tylko_2d/kosmetyki/look_detail_earrings.png`: cosmetic tile "Earrings": a blocky Roblox-style head bust with small gold hoop earrings on both sides of the head. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Eyepatch**
-```
-Icon `tylko_2d/kosmetyki/look_detail_eyepatch.png`: cosmetic tile "Eyepatch": a blocky Roblox-style head bust with a black leather eyepatch over one eye with a thin strap. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Feather**
-```
-Icon `tylko_2d/kosmetyki/look_detail_feather.png`: cosmetic tile "Feather": a blocky Roblox-style head bust with a long hawk feather tucked behind one ear. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Monocle**
-```
-Icon `tylko_2d/kosmetyki/look_detail_monocle.png`: cosmetic tile "Monocle": a blocky Roblox-style head bust with a round gold monocle on a thin chain over one eye. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Chin stripes**
-```
-Icon `tylko_2d/kosmetyki/look_paint_chin.png`: cosmetic tile "Chin stripes": a blocky Roblox-style head bust with three blue-grey painted stripes running down the chin. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Half face**
-```
-Icon `tylko_2d/kosmetyki/look_paint_half.png`: cosmetic tile "Half face": a blocky Roblox-style head bust with one half of the face painted dark charcoal grey, sharp edge down the middle. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Brow rune**
-```
-Icon `tylko_2d/kosmetyki/look_paint_rune.png`: cosmetic tile "Brow rune": a blocky Roblox-style head bust with a single glowing teal rune painted on the forehead. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Tribal pattern**
-```
-Icon `tylko_2d/kosmetyki/look_paint_tribal.png`: cosmetic tile "Tribal pattern": a blocky Roblox-style head bust with white swirling tribal lines painted across cheeks and brow. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Dusk skin**
-```
-Icon `tylko_2d/kosmetyki/look_skin_dusk.png`: cosmetic tile "Dusk skin": a blocky Roblox-style head bust with the whole bust in a dusky violet-grey skin tone with a faint evening glow. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Frost skin**
-```
-Icon `tylko_2d/kosmetyki/look_skin_frost.png`: cosmetic tile "Frost skin": a blocky Roblox-style head bust with the whole bust in a pale icy blue skin tone with faint frost sparkles. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-
-**Nagroda ze sklepu areny (1)**
-
-- **Rząd Gladiatora (wygląd wierzchowca)**
-```
-Icon `tylko_2d/kosmetyki/mountskin_gladiator.png`: cosmetic tile "Gladiator's Barding" mount look: a horse head in three-quarter view wearing a dark leather chamfron with bronze-gold studs and a chest plate (peytral), a dark red cloth trim. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-
-### A6. Emotki (19, nowe)
-
-Folder `tylko_2d/kosmetyki/`. Styl jak istniejące ikony emotek (Machanie, Ukłon): ta sama postać, poszukiwacz przygód
-w ciemnej skórzanej zbroi z kapturem i peleryną, cała sylwetka, ciemne tło. Każda ikona pokazuje jeden wyraźny gest.
-
-**Start:**
-```
-We are painting emote icons for a fantasy MMO on Roblox. Style: semi-realistic hand-painted, the same character in every icon: a young adventurer with short brown hair in dark brown leather armour with a dark grey hooded half-cape, belts and tall boots. Full body, centred, one clear pose readable at 48 px, full square tile 1024x1024, plain very dark background, soft rim light. No text, no frame. Never blood, wounds, gore or red splashes that could read as blood. I will send one pose per message; answer each with one image.
-```
-
-- **Emotka: Tak**
-```
-Icon `tylko_2d/kosmetyki/emote_nod.png`: emote "Tak": the adventurer nodding yes, head tilted forward mid-nod, a calm friendly smile. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Nie**
-```
-Icon `tylko_2d/kosmetyki/emote_headshake.png`: emote "Nie": the adventurer shaking the head no, head turned to one side, one hand raised palm out. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Śmiech**
-```
-Icon `tylko_2d/kosmetyki/emote_laugh.png`: emote "Śmiech": the adventurer laughing heartily, head thrown back, one hand on the belly. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Brawo**
-```
-Icon `tylko_2d/kosmetyki/emote_clap.png`: emote "Brawo": the adventurer clapping hands in front of the chest, cheerful face. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Nie wiem**
-```
-Icon `tylko_2d/kosmetyki/emote_shrug.png`: emote "Nie wiem": the adventurer shrugging, both shoulders up, palms turned up at the sides. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Chodź tu**
-```
-Icon `tylko_2d/kosmetyki/emote_beckon.png`: emote "Chodź tu": the adventurer beckoning the viewer closer with one curled finger, the other hand on the hip. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Załamka**
-```
-Icon `tylko_2d/kosmetyki/emote_facepalm.png`: emote "Załamka": the adventurer facepalm, one hand covering the face, head bowed, shoulders slumped. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Przeciąganie**
-```
-Icon `tylko_2d/kosmetyki/emote_stretch.png`: emote "Przeciąganie": the adventurer stretching both arms high above the head, fingers laced, leaning back slightly. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Wypatrywanie**
-```
-Icon `tylko_2d/kosmetyki/emote_lookout.png`: emote "Wypatrywanie": the adventurer shading the eyes with one hand and looking into the distance, one foot forward. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Siła**
-```
-Icon `tylko_2d/kosmetyki/emote_flex.png`: emote "Siła": the adventurer flexing both arms like a strongman, proud grin. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Smutek**
-```
-Icon `tylko_2d/kosmetyki/emote_sad.png`: emote "Smutek": the adventurer sad, head hanging, arms limp, a single small tear on the cheek. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Serce**
-```
-Icon `tylko_2d/kosmetyki/emote_heart.png`: emote "Serce": the adventurer making a heart shape with both hands in front of the chest, a small glowing pink heart above the hands. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Radość**
-```
-Icon `tylko_2d/kosmetyki/emote_joy.png`: emote "Radość": the adventurer jumping for joy with both arms raised, golden confetti in the air. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Drzemka**
-```
-Icon `tylko_2d/kosmetyki/emote_nap.png`: emote "Drzemka": the adventurer sitting on the ground asleep, leaning back on a backpack, a few small white Z letters drifting up. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Medytacja**
-```
-Icon `tylko_2d/kosmetyki/emote_meditate.png`: emote "Medytacja": the adventurer sitting cross-legged in meditation, eyes closed, hands on the knees, a soft pale blue glow around. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Hopsa**
-```
-Icon `tylko_2d/kosmetyki/emote_jig.png`: emote "Hopsa": the adventurer doing a lively folk jig, one knee raised high, arms swinging, small golden music notes. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Taniec**
-```
-Icon `tylko_2d/kosmetyki/emote_dance.png`: emote "Taniec": the adventurer dancing with arms out and hips turned, one heel up, pink sparkles. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Taniec II**
-```
-Icon `tylko_2d/kosmetyki/emote_dance2.png`: emote "Taniec II": the adventurer a disco dance pose, one arm pointing up diagonally, the other on the hip, light blue sparkles. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Emotka: Taniec III**
-```
-Icon `tylko_2d/kosmetyki/emote_dance3.png`: emote "Taniec III": the adventurer a playful step dance, arms bent at the elbows, one foot crossed behind, small green music notes. Full body, plain very dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-
-### A7. Przedmioty (8)
-
-Ikony przedmiotów: jedna rzecz, przezroczyste tło. Dziś te przedmioty pokazują ogólną ikonę rudy, pióra albo zwoju.
-
-**Start:**
-```
-We are painting item icons for a fantasy MMO on Roblox. Style: hand-painted game item icon, one object in slight three-quarter view, rich colours, strong silhouette readable at 48 px. PNG 1024x1024 with a transparent background. No text, no frame. Never blood, wounds, gore or red splashes that could read as blood. I will send one icon per message; answer each with one image.
-```
-
-- **Scroll of Transformation**
-```
-Icon `tylko_2d/zwoje/transmute_scroll.png`: item "Scroll of Transformation": a rolled parchment scroll with a violet wax seal, faint glowing runes swirling around it in a circle. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Stone of Effect Transmutation**
-```
-Icon `tylko_2d/zwoje/effect_stone.png`: item "Stone of Effect Transmutation": a smooth round grey-blue river stone carved with a glowing teal rune, small sparks of light orbiting it. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Serce Starodrzewu (nowe)**
-```
-Icon `tylko_2d/materialy/rare_heartwood.png`: item "Serce Starodrzewu": a gnarled heart-shaped chunk of ancient golden-brown wood with glowing green veins and a few fresh leaves sprouting from it. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Odłamek Księżyca (nowe)**
-```
-Icon `tylko_2d/materialy/rare_moonshard.png`: item "Odłamek Księżyca": a crescent-shaped shard of pale silver-blue crystal glowing with soft moonlight, tiny stars inside. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Żarzące Serce (nowe)**
-```
-Icon `tylko_2d/materialy/rare_emberheart.png`: item "Żarzące Serce": a rounded lump of black volcanic stone cracked open, glowing orange-gold molten light inside, small embers rising. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Rdzeń Mrozu (nowe)**
-```
-Icon `tylko_2d/materialy/rare_frostcore.png`: item "Rdzeń Mrozu": a faceted ice-blue crystal core floating in a ring of frost, a cold white light at its centre. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Gwiezdny Metal (nowe)**
-```
-Icon `tylko_2d/materialy/rare_starmetal.png`: item "Gwiezdny Metal": a small ingot of dark midnight-blue metal speckled with glittering silver stars, a faint violet shimmer along its edges. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Pióro Harpii (nowe)**
-```
-Icon `tylko_2d/materialy/harpy_plume.png`: item "Pióro Harpii": a long elegant feather of slate grey and bronze with a glossy teal sheen at the tip, a few small wind swirls around it. Transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
+### A7. Przedmioty — ZROBIONE 2026-12-12 (atlas `items_19`)
 
 ---
 
