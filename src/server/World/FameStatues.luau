@@ -263,7 +263,9 @@ end
 -- in its own thread: the figure yields while Roblox builds the body.
 function FameStatues.place(plaque: BasePart, hall: string, i: number)
 	task.spawn(function()
-		local ok, err = pcall(build, plaque, hall, i)
+		local ok, err = pcall(function()
+			build(plaque, hall, i)
+		end)
 		if not ok then
 			log:warn("statue %s %d failed: %s", hall, i, tostring(err))
 		end
