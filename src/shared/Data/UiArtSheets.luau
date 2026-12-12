@@ -52,7 +52,7 @@ local SHEETS: { [string]: string } = {
 	["ui_skills_01.png"] = "rbxassetid://92037923766416",
 	["ui_skills_02.png"] = "rbxassetid://94809828590778",
 	["ui_skills_03.png"] = "rbxassetid://112194165460068",
-	["ui_status_01.png"] = "rbxassetid://121662497137627",
+	["ui_status_01.png"] = "",
 }
 
 return table.freeze(SHEETS)

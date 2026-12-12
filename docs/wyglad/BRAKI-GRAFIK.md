@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o któ
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 1 obrazek AI (efekt Krwawienie, A2) + 11 modeli Tripo.** Reszta ikon zrobiona 12.12.
+**Dla Ciebie: tylko 11 modeli Tripo (sekcja B).** Wszystkie ikony AI zrobione 12.12.
 **W trakcie: nic** (sekcja C: ikony strojów zrobione i wgrane 12.12).
 
 Co się zmieniło od części 5 (2026-12-09):
@@ -28,22 +28,10 @@ Zasady:
 
 ---
 
-## A. Ikony AI (ChatGPT) — 1 do zrobienia
+## A. Ikony AI — wszystkie zrobione
 ### A1. Umiejętności — ZROBIONE 2026-12-12 (atlas `ui_skills_03`, wgrany)
 
-### A2. Efekt (1)
-
-Folder `tylko_2d/efekty/`. Wklej najpierw Start, potem prompt. Efekt „Krwawienie” narysuj **bez krwi**: jako rozdarcie i pazury.
-
-**Start:**
-```
-We are painting status effect icons for a fantasy MMO on Roblox. Style: hand-painted, rich colours, World of Warcraft-like icon. Full square tile 1024x1024, dark background, one clear central symbol readable at 48 px, strong rim light. No text, no frame, no border. Never blood, wounds, gore, severed parts, raw meat or red splashes that could read as blood. Answer with one image.
-```
-
-- **Krwawienie (efekt)**
-```
-Icon `tylko_2d/efekty/effect_bleed.png`: "Bleeding" status effect, shown without any liquid: three deep glowing orange-white claw slashes torn across a dark leather patch, frayed cloth edges, small sparks. Dominant colour: dark leather and hot orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
+### A2. Efekt Krwawienie — ZROBIONE 2026-12-12 (atlas `ui_status_01`)
 
 ### A3. Tytuły znawcy regionu — ZROBIONE 2026-12-12 (atlas `ui_emblems_01`)
 

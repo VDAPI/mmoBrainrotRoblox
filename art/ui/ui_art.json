@@ -18,6 +18,12 @@
    "i": 34,
    "src": "tylko_2d/efekty/effect_attackSlow.png"
   },
+  "efekty/effect_bleed": {
+   "atlas": "status",
+   "h": "3146e89f8d2b",
+   "i": 53,
+   "src": "tylko_2d/efekty/effect_bleed.png"
+  },
   "efekty/effect_burn": {
    "atlas": "status",
    "h": "93dbfb4f8feb",
@@ -3653,7 +3659,7 @@
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "1c173c1d3b63",
-  "ui_status_01.png": "38a0f2bc3efb"
+  "ui_status_01.png": "7b087eb2c4a6"
  },
  "singles": {
   "bossowie/boss_azgor": {

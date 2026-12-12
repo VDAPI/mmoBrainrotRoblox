@@ -12,6 +12,7 @@ local ICONS: { [string]: Cell } = {
 	["efekty/effect_arcaneCharge"] = { atlas = "status", s = 1, x = 128, y = 512, h = "6a47c3e87a24" },
 	["efekty/effect_armorBreak"] = { atlas = "status", s = 1, x = 0, y = 0, h = "654ffa85b955" },
 	["efekty/effect_attackSlow"] = { atlas = "status", s = 1, x = 256, y = 512, h = "57e0c0aa654c" },
+	["efekty/effect_bleed"] = { atlas = "status", s = 1, x = 640, y = 768, h = "3146e89f8d2b" },
 	["efekty/effect_burn"] = { atlas = "status", s = 1, x = 256, y = 0, h = "93dbfb4f8feb" },
 	["efekty/effect_camouflage"] = { atlas = "status", s = 1, x = 384, y = 0, h = "1c59f2609b1b" },
 	["efekty/effect_carnage"] = { atlas = "status", s = 1, x = 384, y = 512, h = "3af1e71a29b2" },
@@ -674,7 +675,7 @@ local SHEET_HASH: { [string]: string } = {
 	["ui_skills_01.png"] = "093ffdd90d5b",
 	["ui_skills_02.png"] = "52edeb2adf93",
 	["ui_skills_03.png"] = "1c173c1d3b63",
-	["ui_status_01.png"] = "38a0f2bc3efb",
+	["ui_status_01.png"] = "7b087eb2c4a6",
 }
 
 return table.freeze({
