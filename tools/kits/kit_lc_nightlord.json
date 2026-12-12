@@ -1,0 +1,182 @@
+{
+ "fold_lc_nightlord-lnightlord_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "fold_lc_nightlord-lnightlord_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.4465,
+   0.7458
+  ],
+  "role": "cloth2"
+ },
+ "fold_lc_nightlord-lnightlord_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.6465,
+   0.8299
+  ],
+  "role": "cloth2"
+ },
+ "fold_lc_nightlord-lnightlord_capelining_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_nightlord-lnightlord_capelining_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.4465,
+   0.7458
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_nightlord-lnightlord_capelining_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.6465,
+   0.8299
+  ],
+  "role": "cloth3"
+ },
+ "lnightlord_brooch": {
+  "attach": "UpperTorso",
+  "role": "gem"
+ },
+ "lnightlord_collar": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "lnightlord_collar_trim": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lnightlord_epauletteL": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "lnightlord_epauletteR": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lr_nightlord_boots_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "darkleather"
+ },
+ "lr_nightlord_boots_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_nightlord_boots_RightFoot": {
+  "attach": "RightFoot",
+  "role": "darkleather"
+ },
+ "lr_nightlord_boots_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_nightlord_coat_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_nightlord_coat_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_nightlord_gold_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "gold"
+ },
+ "lr_nightlord_gold_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_nightlord_gold_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "gold"
+ },
+ "lr_nightlord_gold_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_nightlord_trim_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trim_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth3"
+ },
+ "lr_nightlord_trousers_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_nightlord_trousers_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_nightlord_trousers_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_nightlord_trousers_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_nightlord_trousers_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ }
+}

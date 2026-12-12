@@ -1,0 +1,26 @@
+{
+ "look": "winter",
+ "kit": "kit_lc_winter",
+ "layers": [
+  {
+   "asset": "lc_winter_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_winter_robe",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_winter_trim",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_winter_fur",
+   "role": "ermine"
+  },
+  {
+   "asset": "lc_winter_gold",
+   "role": "gold"
+  }
+ ]
+}

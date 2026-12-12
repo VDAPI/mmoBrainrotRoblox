@@ -1,0 +1,22 @@
+{
+ "look": "monk",
+ "kit": "kit_lc_monk",
+ "layers": [
+  {
+   "asset": "lc_monk_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_monk_robe",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_monk_trim",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_monk_belt",
+   "role": "leather"
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "lmonk_hood": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lmonk_hood_rim": {
+  "attach": "UpperTorso",
+  "role": "lining"
+ },
+ "lmonk_rope0": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "lmonk_rope1": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "lr_monk_belt_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "lr_monk_belt_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "leather"
+ },
+ "lr_monk_hose_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "lining"
+ },
+ "lr_monk_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_monk_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_monk_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_monk_hose_RightFoot": {
+  "attach": "RightFoot",
+  "role": "lining"
+ },
+ "lr_monk_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_monk_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_monk_robe_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_monk_robe_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_monk_trim_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth"
+ },
+ "lr_monk_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth"
+ },
+ "lr_monk_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "lr_monk_trim_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth"
+ },
+ "lr_monk_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth"
+ },
+ "lr_monk_trim_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth"
+ },
+ "lr_monk_trim_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ }
+}

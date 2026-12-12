@@ -1,0 +1,30 @@
+{
+ "look": "tailcoat",
+ "kit": "kit_lc_tailcoat",
+ "layers": [
+  {
+   "asset": "lc_tailcoat_shirt",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_tailcoat_trousers",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_tailcoat_vest",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_tailcoat_coat",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_tailcoat_boots",
+   "role": "darkleather"
+  },
+  {
+   "asset": "lc_tailcoat_gold",
+   "role": "gold"
+  }
+ ]
+}

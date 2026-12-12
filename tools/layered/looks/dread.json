@@ -1,0 +1,30 @@
+{
+ "look": "dread",
+ "kit": "kit_lc_dread",
+ "layers": [
+  {
+   "asset": "lc_dread_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_dread_under",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_dread_plate",
+   "role": "metal"
+  },
+  {
+   "asset": "lc_dread_limbs",
+   "role": "metal"
+  },
+  {
+   "asset": "lc_dread_trim",
+   "role": "gold"
+  },
+  {
+   "asset": "lc_dread_straps",
+   "role": "darkleather"
+  }
+ ]
+}

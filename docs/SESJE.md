@@ -16757,3 +16757,22 @@ Zgłoszenia właściciela z gry na żywo.
   otwarcie `UI/Motion`), `Logic/WorldLayout.emoteWheel` (`page`, `emoteSpot`), `SkillController` (klawisze przy otwartym kole),
   `EmoteController` (unoszące się znaki). Testy: `emotesmooth.spec` (nowy), cosmetics2, emoteclip, paywall, worldlayout.
 - Brak w sklepie ikon PNG nowych emotek (`UiArt` kosmetyki/emote_*): sklep pokazuje znak emotki.
+## 2026-12-12 Stroje z arkusza wzorów (odzież warstwowa, garderoba)
+- `tools/layered/wardrobe.py` (nowy): 12 modeli (`LOOKS`) z pomocnikami: profile z fałdami (`Prof`), rękawy bufiaste
+  (`Sleeve2`), płyty (`lame_band`, `Dome`/`pauldron`, `gorget`, `tasset`, `knee_cop`), hełm z rogami i kolcami, futrzany
+  kołnierz, kapelusz, kapelusz słomkowy, kołnierze stojące, epolety, kaptur opuszczony i założony, peleryna śledząca obrys
+  warstw (`Outline`, postrzępiony dół `tatter`, podszewka `lining_role`), tabardy z zagięciami, poły, buty, karwasze.
+- `tools/layered/rigid.py` (nowy): części sztywne w ramie zestawu (`Frames`: żywe ciało → `ClassKits.REST`), cięcie warstw
+  po kościach (`split_layer`), eksport GLB z markerami, `tools/kits/<kit>.json`, `tools/layered/sway/` → generowane
+  `Data/LayeredKitSway.luau`, `tools/layered/looks/` → generowane `Data/LayeredOutfits.luau`.
+- `tools/layered/lclib.py`: tagi punktów (`legL/legR/footL/footR/handL/handR`, wagi nogi i stopy), ściany płaskie,
+  `folded`, `extend`; `build.py --outfits <model|all> [--kit-only]`.
+- Gra: `Data/LayeredLooks` łączy wygenerowane wyglądy, `Data/ClassKits.SWAY` łączy kołysanie (`withLayered`), role
+  `ermine`/`erminedark` (kolor `fur` stroju), `ClassLooks.Colors.fur`; `Data/Cosmetics` `sheetOutfit` + 40 strojów,
+  teksty pl/en `cosmetic.outfit_lc_*`, `Data/ClassKitPieces` (`gen_kits.py`). Testy: `clothsway` (kołysany element może
+  istnieć tylko jako segmenty), `classkit` (zestawy `kit_lc_*` mogą zakrywać włosy); `balance_reasons` (dwa nowe moduły
+  danych to wygląd). Dane wiki odświeżone.
+- Poprawki ruchu po przeglądzie podglądów chodu: wagi spódnic (`TRUNK_WEIGHTS`, `trunk_weights(band=)`), nogawki i buty
+  poza skórą po wewnętrznej stronie (`INNER_REACH` w `leg_keys`/`foot`), podszewka szerokich rękawów (`deep_lining`) i pół
+  władcy nocy (lamówka dołu otwarta na rozcięciu), nogawice `hose` pod 9 strojami (szaty, suknia, cień, zbroje).
+- Do importu: 12 GLB `kit_lc_*` i 58 FBX `lc_*` w `do_wgrania\stroje_warstwowe\2026-12-12` (`INSTRUKCJA.txt`).

@@ -1,0 +1,26 @@
+{
+ "ltailcoat_tailL": {
+  "amp": 0.8,
+  "folds": [
+   -1.046
+  ],
+  "hinge": [
+   -0.3,
+   -0.297,
+   0.708
+  ],
+  "side": "back"
+ },
+ "ltailcoat_tailR": {
+  "amp": 0.8,
+  "folds": [
+   -1.046
+  ],
+  "hinge": [
+   0.3,
+   -0.297,
+   0.708
+  ],
+  "side": "back"
+ }
+}

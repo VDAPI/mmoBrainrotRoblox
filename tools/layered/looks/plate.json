@@ -1,0 +1,30 @@
+{
+ "look": "plate",
+ "kit": "kit_lc_plate",
+ "layers": [
+  {
+   "asset": "lc_plate_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_plate_under",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_plate_plate",
+   "role": "metal"
+  },
+  {
+   "asset": "lc_plate_limbs",
+   "role": "metal"
+  },
+  {
+   "asset": "lc_plate_trim",
+   "role": "gold"
+  },
+  {
+   "asset": "lc_plate_belt",
+   "role": "leather"
+  }
+ ]
+}

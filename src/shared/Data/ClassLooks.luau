@@ -29,7 +29,16 @@ export type Garment = {
 -- property. Layered "Shirt" / "Pants" are 3D items, not the classic Shirt / Pants of an outfit (`shirt`, `pants`).
 export type CatalogType = { layered: boolean, order: number?, field: string? }
 -- gilt (2026-12-11): the kit's gilded pieces (Data/ClassKits role "gold"); nil = the common gold
-export type Colors = { main: string, second: string, trim: string?, leather: string?, metal: string?, gilt: string? }
+-- fur (2026-12-12): the light fur of the layered outfits (Data/ClassKits roles "ermine"); nil = white
+export type Colors = {
+	main: string,
+	second: string,
+	trim: string?,
+	leather: string?,
+	metal: string?,
+	gilt: string?,
+	fur: string?,
+}
 export type OutfitSpec = {
 	colors: Colors,
 	body: { [string]: string }?, -- R15 part name -> colour role ("main", "second", "trim", "leather", "metal", "skin"); default BODY_ROLES

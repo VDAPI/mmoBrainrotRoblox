@@ -1,0 +1,26 @@
+{
+ "look": "wanderer",
+ "kit": "kit_lc_wanderer",
+ "layers": [
+  {
+   "asset": "lc_wanderer_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_wanderer_robe",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_wanderer_trim",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_wanderer_sash",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_wanderer_sandals",
+   "role": "darkleather"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "look": "shade",
+ "kit": "kit_lc_shade",
+ "layers": [
+  {
+   "asset": "lc_shade_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_shade_coat",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_shade_wraps",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_shade_straps",
+   "role": "darkleather"
+  },
+  {
+   "asset": "lc_shade_metal",
+   "role": "metal"
+  }
+ ]
+}

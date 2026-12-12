@@ -1,0 +1,26 @@
+{
+ "look": "ranger",
+ "kit": "kit_lc_ranger",
+ "layers": [
+  {
+   "asset": "lc_ranger_trousers",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_ranger_tunic",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_ranger_leather",
+   "role": "leather"
+  },
+  {
+   "asset": "lc_ranger_belt",
+   "role": "darkleather"
+  },
+  {
+   "asset": "lc_ranger_metal",
+   "role": "metal"
+  }
+ ]
+}

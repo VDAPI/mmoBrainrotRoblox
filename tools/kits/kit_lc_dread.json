@@ -1,0 +1,218 @@
+{
+ "fold_lc_dread-ldread_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_dread-ldread_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.4465,
+   0.7793
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_dread-ldread_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.5965,
+   0.8426
+  ],
+  "role": "cloth3"
+ },
+ "ldread_emblem": {
+  "attach": "UpperTorso",
+  "role": "gem"
+ },
+ "ldread_emblem_rim": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "ldread_furcollar": {
+  "attach": "UpperTorso",
+  "role": "ermine"
+ },
+ "ldread_furcollar_under": {
+  "attach": "UpperTorso",
+  "role": "erminedark"
+ },
+ "ldread_helm": {
+  "attach": "Head",
+  "role": "metal"
+ },
+ "ldread_helm_crown": {
+  "attach": "Head",
+  "role": "metal"
+ },
+ "ldread_helm_horns": {
+  "attach": "Head",
+  "role": "gold"
+ },
+ "ldread_helm_trim": {
+  "attach": "Head",
+  "role": "gold"
+ },
+ "ldread_helm_visor": {
+  "attach": "Head",
+  "role": "dark"
+ },
+ "ldread_pauldronL": {
+  "attach": "LeftUpperArm",
+  "role": "metal"
+ },
+ "ldread_pauldronL_trim": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "ldread_pauldronR": {
+  "attach": "RightUpperArm",
+  "role": "metal"
+ },
+ "ldread_pauldronR_trim": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lr_dread_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_dread_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_dread_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_dread_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_dread_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_dread_limbs_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "metal"
+ },
+ "lr_dread_limbs_LeftHand": {
+  "attach": "LeftHand",
+  "role": "metal"
+ },
+ "lr_dread_limbs_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "metal"
+ },
+ "lr_dread_limbs_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "metal"
+ },
+ "lr_dread_limbs_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "metal"
+ },
+ "lr_dread_limbs_RightFoot": {
+  "attach": "RightFoot",
+  "role": "metal"
+ },
+ "lr_dread_limbs_RightHand": {
+  "attach": "RightHand",
+  "role": "metal"
+ },
+ "lr_dread_limbs_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "metal"
+ },
+ "lr_dread_limbs_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "metal"
+ },
+ "lr_dread_limbs_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "metal"
+ },
+ "lr_dread_plate_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "metal"
+ },
+ "lr_dread_plate_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "metal"
+ },
+ "lr_dread_straps_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "darkleather"
+ },
+ "lr_dread_trim_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "gold"
+ },
+ "lr_dread_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "gold"
+ },
+ "lr_dread_trim_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "lr_dread_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_dread_trim_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "gold"
+ },
+ "lr_dread_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "gold"
+ },
+ "lr_dread_trim_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lr_dread_trim_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_dread_under_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_dread_under_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_dread_under_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_dread_under_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_dread_under_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_dread_under_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_dread_under_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_dread_under_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_dread_under_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_dread_under_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ }
+}

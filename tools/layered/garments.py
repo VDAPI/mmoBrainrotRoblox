@@ -109,11 +109,9 @@ def closed_strip(shape, rings, region):
     shape.loft(rings, region)
     for ring_, up in ((rings[0], False), (rings[-1], True)):
         base = len(shape.co)
-        shape.co.extend(ring_)
-        shape.region.extend([region] * 4)
+        shape._pts(list(ring_), region)
         f = (base, base + 1, base + 2, base + 3) if up else (base + 3, base + 2, base + 1, base)
-        shape.faces.append(f)
-        shape.fuv.append(((0.99, 0.99), (0.995, 0.99), (0.995, 0.995), (0.99, 0.995)))
+        shape._face(f, ((0.99, 0.99), (0.995, 0.99), (0.995, 0.995), (0.99, 0.995)))
 
 
 def front_strip(shape, robe, x0, x1, zs, grow, region="trunk", depth=0.02):

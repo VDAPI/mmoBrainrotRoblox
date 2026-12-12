@@ -1,0 +1,22 @@
+{
+ "lwanderer_sashend0": {
+  "amp": 0.7,
+  "folds": [],
+  "hinge": [
+   -0.08,
+   -0.347,
+   0.689
+  ],
+  "side": "back"
+ },
+ "lwanderer_sashend1": {
+  "amp": 0.7,
+  "folds": [],
+  "hinge": [
+   0.08,
+   -0.347,
+   0.689
+  ],
+  "side": "back"
+ }
+}

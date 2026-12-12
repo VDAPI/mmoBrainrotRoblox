@@ -308,6 +308,28 @@ def rrect(cx, cy, z, hx, hy, r, nf=8, ns=4, nc=3):
     return [Vector((cx + x, cy + y, z)) for x, y in pts]
 
 
+def folded(ring, amp, count, phase=0.0, keep_front=0.0):
+    """A ring with soft folds: each point pushed out from the ring's centre by amp * sin(count * angle + phase)
+    (angle round the centre). `keep_front`: across the front (|x| < keep_front, y < centre) the folds fade out, a
+    flat panel for a placket or an apron."""
+    if amp <= 0:
+        return ring
+    n = len(ring)
+    c = sum(ring, Vector()) / n
+    out = []
+    for p in ring:
+        d = Vector((p.x - c.x, p.y - c.y, 0.0))
+        if d.length < 1e-6:
+            out.append(p.copy())
+            continue
+        ang = math.atan2(d.y, d.x)
+        k = amp * math.sin(count * ang + phase)
+        if keep_front > 0 and p.y < c.y:
+            k *= smoothstep(keep_front * 0.6, keep_front, abs(p.x - c.x))
+        out.append(p + d.normalized() * k)
+    return out
+
+
 class Shape:
     """A garment layer's mesh being built: points, quads/triangles with their UVs, and the body region of every
     point (the weights and the cage fitting go by it)."""
@@ -317,7 +339,25 @@ class Shape:
         self.faces = []
         self.fuv = []
         self.region = []
+        self.tags = []  # per point: None (the region's weights) or a weight rule (TAG_WEIGHTS)
+        self.flat = []  # per face: True = flat shaded (a plate's edge, a stud)
         self.tiles = 0
+        self.tag = None  # the tag of the points added now (set by the recipes: `with_tag`)
+
+    def with_tag(self, tag):
+        """Points added from now on take the weight rule `tag` (None: their region's)."""
+        self.tag = tag
+        return self
+
+    def _pts(self, pts, region):
+        self.co.extend(pts)
+        self.region.extend([region] * len(pts))
+        self.tags.extend([self.tag] * len(pts))
+
+    def _face(self, f, uv, flat=False):
+        self.faces.append(f)
+        self.fuv.append(uv)
+        self.flat.append(flat)
 
     def tile(self):
         """The next UV tile of the atlas (a 4 x 4 grid): each loft gets its own."""
@@ -325,14 +365,14 @@ class Shape:
         self.tiles += 1
         return ((i % 4) / 4.0, (i // 4) / 4.0, 0.25)
 
-    def loft(self, rings, region, cap=False):
-        """Quads between consecutive closed rings (same point counts); `cap` closes the last ring with a fan."""
+    def loft(self, rings, region, cap=False, flat=False, closed=True):
+        """Quads between consecutive rings (same point counts); `cap` closes the last ring with a fan, `closed`
+        False leaves the rings open (a panel: no quad from the last point back to the first)."""
         n = len(rings[0])
         base = []
         for ring in rings:
             base.append(len(self.co))
-            self.co.extend(ring)
-            self.region.extend([region] * n)
+            self._pts(list(ring), region)
         # v: distance along the profile, u: around the ring
         dist = [0.0]
         for j in range(1, len(rings)):
@@ -346,40 +386,55 @@ class Shape:
             return (u0 + pad + (s - 2 * pad) * (i / n), v0 + pad + (s - 2 * pad) * (dist[j] / total))
 
         for j in range(len(rings) - 1):
-            for i in range(n):
+            for i in range(n if closed else n - 1):
                 a, b = base[j] + i, base[j] + (i + 1) % n
                 c, d = base[j + 1] + (i + 1) % n, base[j + 1] + i
-                self.faces.append((a, b, c, d))
-                self.fuv.append((uv(i, j), uv(i + 1, j), uv(i + 1, j + 1), uv(i, j + 1)))
+                self._face((a, b, c, d), (uv(i, j), uv(i + 1, j), uv(i + 1, j + 1), uv(i, j + 1)), flat)
         if cap:
             last = rings[-1]
             centre = sum(last, Vector()) / n
             ci = len(self.co)
-            self.co.append(centre)
-            self.region.append(region)
+            self._pts([centre], region)
             j = len(rings) - 1
             for i in range(n):
                 a, b = base[j] + i, base[j] + (i + 1) % n
-                self.faces.append((a, b, ci))
-                self.fuv.append((uv(i, j), uv(i + 1, j), (u0 + s / 2, v0 + s - pad)))
+                self._face((a, b, ci), (uv(i, j), uv(i + 1, j), (u0 + s / 2, v0 + s - pad)), flat)
 
     def box(self, centre, size, region, ax=None):
         """A small closed box (a stud, a rune plate), axes ax = (right, up, out) unit vectors."""
         rx, uy, oz = ax or (Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0)))
         hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
         idx = len(self.co)
+        pts = []
         for sz in (-1, 1):
             for sy in (-1, 1):
                 for sx in (-1, 1):
-                    self.co.append(centre + rx * (sx * hx) + uy * (sy * hy) + oz * (sz * hz))
-                    self.region.append(region)
+                    pts.append(centre + rx * (sx * hx) + uy * (sy * hy) + oz * (sz * hz))
+        self._pts(pts, region)
         quads = ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5))
         u0, v0, s = self.tile() if self.tiles < 16 else (0.75, 0.75, 0.25)
         for q in quads:
             # outward winding for a right-handed (right, up, out) frame
             f = tuple(idx + k for k in q)
-            self.faces.append(f)
-            self.fuv.append(((u0, v0), (u0 + s * 0.1, v0), (u0 + s * 0.1, v0 + s * 0.1), (u0, v0 + s * 0.1)))
+            self._face(f, ((u0, v0), (u0 + s * 0.1, v0), (u0 + s * 0.1, v0 + s * 0.1), (u0, v0 + s * 0.1)), True)
+
+    def mesh(self, verts, faces, region, flat=False):
+        """Any closed mesh (points, faces of indices into them), outward winding."""
+        idx = len(self.co)
+        self._pts([Vector(v) for v in verts], region)
+        u0, v0, s = self.tile() if self.tiles < 16 else (0.75, 0.75, 0.25)
+        for f in faces:
+            uvs = tuple((u0 + s * 0.1 * (k % 2), v0 + s * 0.1 * (k // 2 % 2)) for k in range(len(f)))
+            self._face(tuple(idx + k for k in f), uvs, flat)
+
+    def extend(self, other):
+        """Adds another shape's points and faces."""
+        base = len(self.co)
+        self.co.extend(other.co)
+        self.region.extend(other.region)
+        self.tags.extend(other.tags)
+        for f, uv, fl in zip(other.faces, other.fuv, other.flat):
+            self._face(tuple(base + i for i in f), uv, fl)
 
     def to_object(self, name):
         me = bpy.data.meshes.new(name)
@@ -391,10 +446,11 @@ class Shape:
             for li, uvv in zip(poly.loop_indices, fu):
                 uvl.data[li].uv = uvv
             k += 1
-        for p in me.polygons:
-            p.use_smooth = True
+        for p, fl in zip(me.polygons, self.flat):
+            p.use_smooth = not fl
         ob = link(bpy.data.objects.new(name, me))
         ob["regions"] = "".join({"trunk": "t", "armL": "l", "armR": "r", "head": "h"}[r] for r in self.region)
+        ob["tags"] = "|".join(t or "" for t in self.tags)
         return ob
 
 
@@ -403,14 +459,22 @@ def regions_of(ob):
     return [back[c] for c in ob["regions"]]
 
 
+def tags_of(ob):
+    raw = ob.get("tags")
+    if not raw:
+        return [None] * len(ob.data.vertices)
+    return [t or None for t in raw.split("|")]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # skin weights
 
 
-def trunk_weights(p, hips=(-0.75, -0.08)):
+def trunk_weights(p, hips=(-0.75, -0.08), band=0.3):
     """Torso and skirt: UpperTorso over the chest, LowerTorso round the hips, both legs below (left/right by x, the
     lower leg below the knee), like Roblox's own skirt example. `hips`: the heights where the legs give way to the
-    LowerTorso (a short coat over rigid trousers follows the legs sooner, so they do not pass through it)."""
+    LowerTorso (a short coat over rigid trousers follows the legs sooner, so they do not pass through it); `band`: the
+    half width round the middle where a skirt is shared by both legs (narrower: the legs pass through less of it)."""
     z, x = p.z, p.x
     w = {}
     up = smoothstep(0.3, 0.62, z)
@@ -421,7 +485,7 @@ def trunk_weights(p, hips=(-0.75, -0.08)):
         w["LowerTorso"] = hips
     legs = 1 - up - hips
     if legs > 1e-4:
-        left = smoothstep(-0.3, 0.3, x)
+        left = smoothstep(-band, band, x)
         lower = smoothstep(-0.5, -1.05, z)
         for side, k in (("Left", left), ("Right", 1 - left)):
             if k > 0:
@@ -447,10 +511,48 @@ def arm_weights(p, side, hand=1.0):
     return w
 
 
-def weights_of(p, region, opts=None):
+def leg_weights(p, side, hips=(-0.12, 0.2)):
+    """A trouser leg, a boot's shaft, a greave: one leg only (never shared with the other across the crotch), the
+    lower leg below the knee, the LowerTorso at its top."""
+    z = p.z
+    w = {}
+    up = smoothstep(hips[0], hips[1], z)
+    if up > 0:
+        w["LowerTorso"] = up
+    legs = 1 - up
+    lower = smoothstep(-0.5, -1.05, z)
+    if legs > 1e-4:
+        w[side + "UpperLeg"] = legs * (1 - lower)
+        w[side + "LowerLeg"] = legs * lower
+    return w
+
+
+def foot_weights(p, side):
+    """A boot's foot or a sabaton: the foot, blended into the lower leg over the ankle."""
+    k = smoothstep(-1.66, -1.76, p.z)
+    return {side + "Foot": k, side + "LowerLeg": 1 - k}
+
+
+# Weight rules a recipe gives some points instead of their region's (Shape.with_tag).
+TAG_WEIGHTS = {
+    "legL": lambda p, o: leg_weights(p, "Left", o.get("leg_hips", (-0.12, 0.2))),
+    "legR": lambda p, o: leg_weights(p, "Right", o.get("leg_hips", (-0.12, 0.2))),
+    "footL": lambda p, o: foot_weights(p, "Left"),
+    "footR": lambda p, o: foot_weights(p, "Right"),
+    "handL": lambda p, o: arm_weights(p, "armL", 1.0),
+    "handR": lambda p, o: arm_weights(p, "armR", 1.0),
+    "UpperTorso": lambda p, o: {"UpperTorso": 1.0},
+    "LowerTorso": lambda p, o: {"LowerTorso": 1.0},
+    "Head": lambda p, o: {"Head": 1.0},
+}
+
+
+def weights_of(p, region, opts=None, tag=None):
     opts = opts or {}
+    if tag:
+        return TAG_WEIGHTS[tag](p, opts)
     if region == "trunk":
-        return trunk_weights(p, opts.get("hips", (-0.75, -0.08)))
+        return trunk_weights(p, opts.get("hips", (-0.75, -0.08)), opts.get("band", 0.3))
     if region in ("armL", "armR"):
         return arm_weights(p, region, opts.get("hand", 1.0))
     return {"Head": 1.0}
@@ -458,11 +560,12 @@ def weights_of(p, region, opts=None):
 
 def skin(ob, arm, opts=None):
     """Vertex groups (at most 4 bones a vertex, normalised) and an Armature modifier. `opts`: {"hips": (z0, z1),
-    "hand": share} (trunk_weights, arm_weights)."""
+    "band": half width, "hand": share} (trunk_weights, arm_weights)."""
     regions = regions_of(ob)
+    tags = tags_of(ob)
     groups = {}
-    for v, region in zip(ob.data.vertices, regions):
-        w = weights_of(v.co, region, opts)
+    for v, region, tag in zip(ob.data.vertices, regions, tags):
+        w = weights_of(v.co, region, opts, tag)
         top = sorted(((k, x) for k, x in w.items() if x > 1e-3), key=lambda kv: -kv[1])[:4]
         tot = sum(x for _, x in top) or 1.0
         for k, x in top:

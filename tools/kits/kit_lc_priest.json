@@ -1,0 +1,210 @@
+{
+ "fold_lc_priest-lpriest_tabardb_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_priest-lpriest_tabardb_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   0.7753
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_priest-lpriest_tabardbedge_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_lc_priest-lpriest_tabardbedge_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   0.7753
+  ],
+  "role": "gold"
+ },
+ "fold_lc_priest-lpriest_tabardbhem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   0.7753
+  ],
+  "role": "gold"
+ },
+ "fold_lc_priest-lpriest_tabardf_0": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_priest-lpriest_tabardf_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   -0.7758
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_priest-lpriest_tabardfedge_0": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "fold_lc_priest-lpriest_tabardfedge_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   -0.7758
+  ],
+  "role": "gold"
+ },
+ "fold_lc_priest-lpriest_tabardfhem_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.2963,
+   -0.7758
+  ],
+  "role": "gold"
+ },
+ "lpriest_chest": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "lpriest_gorget": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lpriest_gorget_trim": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "lpriest_shoulderL": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "lpriest_shoulderL_trim": {
+  "attach": "LeftUpperArm",
+  "role": "cloth"
+ },
+ "lpriest_shoulderR": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lpriest_shoulderR_trim": {
+  "attach": "RightUpperArm",
+  "role": "cloth"
+ },
+ "lpriest_sun": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_priest_gold_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "gold"
+ },
+ "lr_priest_gold_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "gold"
+ },
+ "lr_priest_gold_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_priest_gold_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "gold"
+ },
+ "lr_priest_gold_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "gold"
+ },
+ "lr_priest_hose_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "lining"
+ },
+ "lr_priest_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_priest_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_priest_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_priest_hose_RightFoot": {
+  "attach": "RightFoot",
+  "role": "lining"
+ },
+ "lr_priest_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_priest_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_priest_robe_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_priest_robe_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_priest_trim_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth"
+ },
+ "lr_priest_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth"
+ },
+ "lr_priest_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "lr_priest_trim_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth"
+ },
+ "lr_priest_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth"
+ },
+ "lr_priest_trim_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ }
+}

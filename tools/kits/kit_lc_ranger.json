@@ -1,0 +1,146 @@
+{
+ "fold_lc_ranger-lranger_cloak_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_ranger-lranger_cloak_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.1465,
+   0.7336
+  ],
+  "role": "cloth3"
+ },
+ "lr_ranger_belt_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "darkleather"
+ },
+ "lr_ranger_belt_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "darkleather"
+ },
+ "lr_ranger_belt_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "darkleather"
+ },
+ "lr_ranger_belt_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "darkleather"
+ },
+ "lr_ranger_belt_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "darkleather"
+ },
+ "lr_ranger_belt_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "darkleather"
+ },
+ "lr_ranger_leather_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "leather"
+ },
+ "lr_ranger_leather_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "leather"
+ },
+ "lr_ranger_leather_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "leather"
+ },
+ "lr_ranger_leather_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "leather"
+ },
+ "lr_ranger_leather_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "lr_ranger_leather_RightFoot": {
+  "attach": "RightFoot",
+  "role": "leather"
+ },
+ "lr_ranger_leather_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "leather"
+ },
+ "lr_ranger_leather_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "leather"
+ },
+ "lr_ranger_leather_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "leather"
+ },
+ "lr_ranger_leather_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "leather"
+ },
+ "lr_ranger_metal_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "metal"
+ },
+ "lr_ranger_metal_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "metal"
+ },
+ "lr_ranger_trousers_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth3"
+ },
+ "lr_ranger_trousers_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth3"
+ },
+ "lr_ranger_trousers_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "lr_ranger_trousers_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth3"
+ },
+ "lr_ranger_trousers_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth3"
+ },
+ "lr_ranger_tunic_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_ranger_tunic_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lranger_hood": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "lranger_hood_rim": {
+  "attach": "UpperTorso",
+  "role": "lining"
+ }
+}

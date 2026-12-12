@@ -1,0 +1,22 @@
+{
+ "look": "rose",
+ "kit": "kit_lc_rose",
+ "layers": [
+  {
+   "asset": "lc_rose_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_rose_gown",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_rose_trim",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_rose_gold",
+   "role": "gold"
+  }
+ ]
+}

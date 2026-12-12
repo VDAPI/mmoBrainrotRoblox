@@ -1,0 +1,26 @@
+{
+ "look": "wizard",
+ "kit": "kit_lc_wizard",
+ "layers": [
+  {
+   "asset": "lc_wizard_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_wizard_robe",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_wizard_trim",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_wizard_gold",
+   "role": "gold"
+  },
+  {
+   "asset": "lc_wizard_belt",
+   "role": "leather"
+  }
+ ]
+}

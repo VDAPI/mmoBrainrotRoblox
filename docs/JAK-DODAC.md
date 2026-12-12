@@ -571,6 +571,16 @@
   (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są,
   nigdy w podglądzie) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
+- **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
+  zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od
+  spodu, `o.rigid = lambda objs: ...` dokłada części sztywne `o.piece(nazwa, kształt, rola, część R15)` i panele
+  kołysane `o.panel(...)` / `cape(...)` / `tabard(...)` z zagięciami), wpis w `LOOKS`. Budowa: `python -I
+  tools/layered/build.py --templates <szablony> --out <katalog> --outfits <model>` (FBX warstw, GLB zestawu, JSON-y,
+  generuje `Data/LayeredKitSway` i `Data/LayeredOutfits`), potem `python3 tools/kits/gen_kits.py`, stylua. Strój w
+  `Data/Cosmetics` przez `sheetOutfit(id, kit, cena, ikona, kolory, body, zapasowe garments)` i nazwa
+  `cosmetic.<id>` (pl, en); ten sam model w innych kolorach = kolejny wpis. Głowa w zestawie (hełm, kaptur) chowa włosy.
+  Długa spódnica lub szata: najpierw `hose(o)` (nogawice), rozcięcie lub otwór w warstwie: podszewka od środka i pasy
+  lamówek cięte tym samym `cut`; po budowie obejrzyj wiersz chodu w `<model>.png` (prześwity, gołe nogi, druty lamówek).
 - **Pet ze szkieletem (Blender)** (2026-12-11): specyfikacja `tools/pets/spec_<id>.py` (kształty SDF, kości, malowanie;
   czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
   Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,

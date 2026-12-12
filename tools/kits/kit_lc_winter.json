@@ -1,0 +1,154 @@
+{
+ "lr_winter_fur_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "ermine"
+ },
+ "lr_winter_fur_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "ermine"
+ },
+ "lr_winter_fur_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "ermine"
+ },
+ "lr_winter_fur_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "ermine"
+ },
+ "lr_winter_gold_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "gold"
+ },
+ "lr_winter_gold_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "gold"
+ },
+ "lr_winter_gold_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_winter_gold_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "gold"
+ },
+ "lr_winter_gold_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "gold"
+ },
+ "lr_winter_gold_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_winter_hose_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "lining"
+ },
+ "lr_winter_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_winter_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_winter_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_winter_hose_RightFoot": {
+  "attach": "RightFoot",
+  "role": "lining"
+ },
+ "lr_winter_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_winter_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_winter_robe_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_winter_robe_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_winter_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth"
+ },
+ "lr_winter_trim_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth"
+ },
+ "lr_winter_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "lr_winter_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth"
+ },
+ "lr_winter_trim_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth"
+ },
+ "lr_winter_trim_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "lwinter_clasp": {
+  "attach": "UpperTorso",
+  "role": "gem"
+ },
+ "lwinter_furcollar": {
+  "attach": "UpperTorso",
+  "role": "ermine"
+ },
+ "lwinter_furcollar_under": {
+  "attach": "UpperTorso",
+  "role": "erminedark"
+ },
+ "lwinter_stole": {
+  "attach": "UpperTorso",
+  "role": "ermine"
+ },
+ "lwinter_stole_spots": {
+  "attach": "UpperTorso",
+  "role": "dark"
+ }
+}

@@ -33,7 +33,7 @@ def sway_table(path=None):
     named = {}
     for m in re.finditer(r"local (\w+) = " + CALL, src):
         named[m.group(1)] = _entry(m, 2)
-    body = src[src.index("ClassKits.SWAY = table.freeze({"):]
+    body = src[src.index("ClassKits.SWAY = withLayered({"):]
     body = body[: body.index("} :: { [string]: Sway })")]
     out = {}
     for line in body.splitlines():

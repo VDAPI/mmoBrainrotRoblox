@@ -1,0 +1,130 @@
+{
+ "fold_lc_tailcoat-ltailcoat_tailL_0": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "fold_lc_tailcoat-ltailcoat_tailL_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.0463,
+   0.6274
+  ],
+  "role": "cloth2"
+ },
+ "fold_lc_tailcoat-ltailcoat_tailR_0": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "fold_lc_tailcoat-ltailcoat_tailR_1": {
+  "attach": "LowerTorso",
+  "fold": [
+   -1.0463,
+   0.6274
+  ],
+  "role": "cloth2"
+ },
+ "lr_tailcoat_boots_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "darkleather"
+ },
+ "lr_tailcoat_boots_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_tailcoat_boots_RightFoot": {
+  "attach": "RightFoot",
+  "role": "darkleather"
+ },
+ "lr_tailcoat_boots_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_tailcoat_coat_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_coat_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_coat_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_coat_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_coat_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_coat_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_tailcoat_gold_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_tailcoat_gold_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_tailcoat_shirt_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth"
+ },
+ "lr_tailcoat_shirt_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth"
+ },
+ "lr_tailcoat_shirt_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth"
+ },
+ "lr_tailcoat_shirt_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth"
+ },
+ "lr_tailcoat_shirt_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth"
+ },
+ "lr_tailcoat_shirt_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ },
+ "lr_tailcoat_trousers_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_tailcoat_trousers_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_tailcoat_trousers_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_tailcoat_trousers_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_tailcoat_trousers_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_tailcoat_vest_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "lr_tailcoat_vest_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "ltailcoat_cravat": {
+  "attach": "UpperTorso",
+  "role": "cloth"
+ }
+}

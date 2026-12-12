@@ -88,15 +88,22 @@ describe("class kits", function()
 
 	it("a kit with a piece on the head covers the hair: the NPC hats and hoods, no class kit", function()
 		local npc = 0
+		local headed = 0
 		for kit in ClassKitPieces do
 			if string.sub(kit, 1, 4) == "npc_" then
 				npc += 1
 				expect({ kit, ClassKit.coversHair(kit) }).toEqual({ kit, true })
+			elseif string.sub(kit, 1, 7) == "kit_lc_" then
+				-- owner 2026-12-12: the pattern sheet's outfits may wear a helm, a hat or a hood up (tools/layered)
+				if ClassKit.coversHair(kit) then
+					headed += 1
+				end
 			elseif string.sub(kit, 1, 4) == "kit_" then
 				expect({ kit, ClassKit.coversHair(kit) }).toEqual({ kit, false })
 			end
 		end
 		expect(npc >= 8).toBe(true)
+		expect(headed >= 1).toBe(true)
 		expect(ClassKit.coversHair(nil)).toBe(false)
 		expect(ClassKit.coversHair("kit_none")).toBe(false)
 	end)

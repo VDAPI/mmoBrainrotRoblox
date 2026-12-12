@@ -1,0 +1,254 @@
+{
+ "fold_lc_plate-lplate_cape_0": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "fold_lc_plate-lplate_cape_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   -0.4465,
+   0.7745
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_plate-lplate_cape_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.5965,
+   0.8363
+  ],
+  "role": "cloth3"
+ },
+ "fold_lc_plate-lplate_capehem_2": {
+  "attach": "UpperTorso",
+  "fold": [
+   -1.5965,
+   0.8363
+  ],
+  "role": "gold"
+ },
+ "lplate_gorget": {
+  "attach": "UpperTorso",
+  "role": "metal"
+ },
+ "lplate_gorget_trim": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lplate_pauldronL": {
+  "attach": "LeftUpperArm",
+  "role": "metal"
+ },
+ "lplate_pauldronL_trim": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "lplate_pauldronR": {
+  "attach": "RightUpperArm",
+  "role": "metal"
+ },
+ "lplate_pauldronR_trim": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lplate_poleynL": {
+  "attach": "LeftLowerLeg",
+  "role": "metal"
+ },
+ "lplate_poleynL_trim": {
+  "attach": "LeftLowerLeg",
+  "role": "gold"
+ },
+ "lplate_poleynR": {
+  "attach": "RightLowerLeg",
+  "role": "metal"
+ },
+ "lplate_poleynR_trim": {
+  "attach": "RightLowerLeg",
+  "role": "gold"
+ },
+ "lplate_tassetL": {
+  "attach": "LeftUpperLeg",
+  "role": "metal"
+ },
+ "lplate_tassetL_trim": {
+  "attach": "LeftUpperLeg",
+  "role": "gold"
+ },
+ "lplate_tassetR": {
+  "attach": "RightUpperLeg",
+  "role": "metal"
+ },
+ "lplate_tassetR_trim": {
+  "attach": "RightUpperLeg",
+  "role": "gold"
+ },
+ "lr_plate_belt_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "leather"
+ },
+ "lr_plate_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_plate_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_plate_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_plate_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_plate_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_plate_limbs_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "metal"
+ },
+ "lr_plate_limbs_LeftHand": {
+  "attach": "LeftHand",
+  "role": "metal"
+ },
+ "lr_plate_limbs_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "metal"
+ },
+ "lr_plate_limbs_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "metal"
+ },
+ "lr_plate_limbs_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "metal"
+ },
+ "lr_plate_limbs_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightFoot": {
+  "attach": "RightFoot",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightHand": {
+  "attach": "RightHand",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "metal"
+ },
+ "lr_plate_limbs_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "metal"
+ },
+ "lr_plate_plate_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "metal"
+ },
+ "lr_plate_plate_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "metal"
+ },
+ "lr_plate_plate_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "metal"
+ },
+ "lr_plate_plate_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "metal"
+ },
+ "lr_plate_trim_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "gold"
+ },
+ "lr_plate_trim_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "gold"
+ },
+ "lr_plate_trim_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "gold"
+ },
+ "lr_plate_trim_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "gold"
+ },
+ "lr_plate_trim_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "gold"
+ },
+ "lr_plate_trim_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "gold"
+ },
+ "lr_plate_trim_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "gold"
+ },
+ "lr_plate_trim_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "gold"
+ },
+ "lr_plate_trim_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "gold"
+ },
+ "lr_plate_trim_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "gold"
+ },
+ "lr_plate_under_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_plate_under_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_plate_under_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_plate_under_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_plate_under_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_plate_under_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_plate_under_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_plate_under_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_plate_under_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_plate_under_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ }
+}

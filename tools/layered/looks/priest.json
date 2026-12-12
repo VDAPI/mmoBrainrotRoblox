@@ -1,0 +1,22 @@
+{
+ "look": "priest",
+ "kit": "kit_lc_priest",
+ "layers": [
+  {
+   "asset": "lc_priest_hose",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_priest_robe",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_priest_trim",
+   "role": "cloth"
+  },
+  {
+   "asset": "lc_priest_gold",
+   "role": "gold"
+  }
+ ]
+}

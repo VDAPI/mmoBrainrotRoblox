@@ -1,0 +1,74 @@
+{
+ "lpriest_tabardb": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   0.673
+  ],
+  "side": "back"
+ },
+ "lpriest_tabardbedge": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   0.673
+  ],
+  "side": "back"
+ },
+ "lpriest_tabardbhem": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   0.673
+  ],
+  "side": "back"
+ },
+ "lpriest_tabardf": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   -0.673
+  ],
+  "side": "front"
+ },
+ "lpriest_tabardfedge": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   -0.673
+  ],
+  "side": "front"
+ },
+ "lpriest_tabardfhem": {
+  "amp": 0.8,
+  "folds": [
+   -1.296
+  ],
+  "hinge": [
+   0.0,
+   -0.367,
+   -0.673
+  ],
+  "side": "front"
+ }
+}

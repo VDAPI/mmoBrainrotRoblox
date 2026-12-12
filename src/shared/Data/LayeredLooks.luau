@@ -22,6 +22,8 @@ export type Item = {
 	replaces: { string }, -- patterns of the kit pieces it covers
 }
 
+local LayeredOutfits = require("./LayeredOutfits")
+
 local LayeredLooks = {}
 
 LayeredLooks.FOLDER = "Layered"
@@ -31,7 +33,7 @@ LayeredLooks.ENABLED = true
 -- WrapLayer.Order of a look's first layer (the face's brows and lashes are 1 and 2, Util/AvatarBuild).
 LayeredLooks.ORDER = 5
 
-LayeredLooks.ITEMS = table.freeze({
+local ITEMS: { [string]: Item } = {
 	mage_robe = {
 		layers = {
 			{ asset = "lc_mage_robe", role = "cloth2" },
@@ -95,14 +97,26 @@ LayeredLooks.ITEMS = table.freeze({
 			"^h_stitch$",
 		},
 	},
-} :: { [string]: Item })
+}
 
 -- The layered looks each base kit wears (variants and NPC kits keep their rigid cloth; the warrior's cape stays a
 -- swinging kit piece).
-LayeredLooks.BY_KIT = table.freeze({
+local BY_KIT: { [string]: { string } } = {
 	kit_mage = { "mage_robe" },
 	kit_cleric = { "cleric_robe" },
 	kit_hunter = { "hunter_coat" },
-} :: { [string]: { string } })
+}
+
+-- owner 2026-12-12: the outfits of the pattern sheet (generated, Data/LayeredOutfits): a kit each (its capes, hoods,
+-- helmets and the layers cut into rigid pieces for the wardrobe's preview) wearing its layered look
+for id, item in LayeredOutfits.items do
+	ITEMS[id] = { layers = item.layers, replaces = item.replaces }
+end
+for kit, ids in LayeredOutfits.byKit do
+	BY_KIT[kit] = ids
+end
+
+LayeredLooks.ITEMS = table.freeze(ITEMS)
+LayeredLooks.BY_KIT = table.freeze(BY_KIT)
 
 return table.freeze(LayeredLooks)

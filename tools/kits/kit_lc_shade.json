@@ -1,0 +1,130 @@
+{
+ "fold_lc_shade-lshade_mantle_0": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "fold_lc_shade-lshade_mantle_1": {
+  "attach": "UpperTorso",
+  "fold": [
+   0.1535,
+   0.6998
+  ],
+  "role": "cloth2"
+ },
+ "lr_shade_coat_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_LeftUpperArm": {
+  "attach": "LeftUpperArm",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_RightUpperArm": {
+  "attach": "RightUpperArm",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "cloth2"
+ },
+ "lr_shade_coat_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
+ },
+ "lr_shade_hose_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "lining"
+ },
+ "lr_shade_hose_LeftUpperLeg": {
+  "attach": "LeftUpperLeg",
+  "role": "lining"
+ },
+ "lr_shade_hose_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "lining"
+ },
+ "lr_shade_hose_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "lining"
+ },
+ "lr_shade_hose_RightUpperLeg": {
+  "attach": "RightUpperLeg",
+  "role": "lining"
+ },
+ "lr_shade_metal_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "metal"
+ },
+ "lr_shade_metal_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "metal"
+ },
+ "lr_shade_straps_LeftFoot": {
+  "attach": "LeftFoot",
+  "role": "darkleather"
+ },
+ "lr_shade_straps_LeftLowerLeg": {
+  "attach": "LeftLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_shade_straps_RightFoot": {
+  "attach": "RightFoot",
+  "role": "darkleather"
+ },
+ "lr_shade_straps_RightLowerLeg": {
+  "attach": "RightLowerLeg",
+  "role": "darkleather"
+ },
+ "lr_shade_straps_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "darkleather"
+ },
+ "lr_shade_wraps_LeftLowerArm": {
+  "attach": "LeftLowerArm",
+  "role": "cloth3"
+ },
+ "lr_shade_wraps_LowerTorso": {
+  "attach": "LowerTorso",
+  "role": "cloth3"
+ },
+ "lr_shade_wraps_RightLowerArm": {
+  "attach": "RightLowerArm",
+  "role": "cloth3"
+ },
+ "lr_shade_wraps_UpperTorso": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
+ },
+ "lshade_hood": {
+  "attach": "Head",
+  "role": "cloth2"
+ },
+ "lshade_hood_mask": {
+  "attach": "Head",
+  "role": "cloth3"
+ },
+ "lshade_hood_rim": {
+  "attach": "Head",
+  "role": "lining"
+ }
+}

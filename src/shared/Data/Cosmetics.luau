@@ -1223,6 +1223,423 @@ classOutfit("outfit_mage_autumn", "Mage", 1000, "☘", {
 	wear("sash", "trim"),
 })
 
+-- Owner 2026-12-12 (the outfit pattern sheet: "zrób je porządnie ... na każdą profesję ze wzorca do kupna w garderobie"):
+-- own designs in the sheet's styles, every class may wear each (class nil), themed so every class has its own choice
+-- (plate for the Warrior, robes for the Mage and the Cleric, leathers and hoods for the Hunter, gowns and a tailcoat
+-- for anyone). Each model is a kit (tools/layered/wardrobe.py: its rigid pieces, the layers cut into preview pieces)
+-- wearing a Roblox layered look (Data/LayeredOutfits); several outfits share a model in their own colours. `garments`:
+-- the procedural fallback until the kit is in the place.
+local function sheetOutfit(
+	id: string,
+	kit: string,
+	price: number,
+	icon: string,
+	colors: ClassLooks.Colors,
+	body: { [string]: string }?,
+	garments: { Garment }
+)
+	add(id, "outfit", price, icon, colors.main, {
+		color2 = colors.second,
+		weekly = true,
+		outfit = {
+			colors = colors,
+			body = body,
+			garments = garments,
+			shirt = 0,
+			pants = 0,
+			kit = kit,
+		} :: ClassLooks.OutfitSpec,
+	})
+end
+
+local PLATE_GEAR = {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("belt", "leather"),
+	wear("cape", "second"),
+}
+local DREAD_GEAR = {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("horns", "metal"),
+	wear("fur_collar", "leather"),
+	wear("cape", "second"),
+}
+local WINTER_GEAR =
+	{ wear("robe_skirt", "main"), wear("fur_collar", "trim"), wear("stole", "trim"), wear("sash", "trim") }
+local WIZARD_GEAR = { wear("robe_skirt", "main"), wear("high_collar", "second"), wear("sash", "second") }
+local PRIEST_GEAR =
+	{ wear("robe_skirt", "main"), wear("tabard", "second"), wear("shoulder_mantle", "second"), wear("belt", "trim") }
+local MONK_GEAR = { wear("robe_skirt", "main"), wear("hood", "second"), wear("sash", "leather") }
+local RANGER_GEAR = {
+	wear("leather_vest", "leather"),
+	wear("bracers", "leather"),
+	wear("boots", "leather"),
+	wear("belt", "leather"),
+	wear("hood", "second"),
+	wear("cape", "second"),
+}
+local SHADE_GEAR = {
+	wear("robe_skirt", "main"),
+	wear("hood", "main"),
+	wear("mask", "second"),
+	wear("sash", "second"),
+	wear("bracers", "second"),
+}
+local TAILCOAT_GEAR = { wear("belt", "leather"), wear("boots", "leather"), wear("amulet", "trim") }
+local GOWN_GEAR = { wear("robe_skirt", "main"), wear("cape", "second"), wear("sash", "trim"), wear("amulet", "trim") }
+local NIGHTLORD_GEAR = {
+	wear("high_collar", "second"),
+	wear("cape", "main"),
+	wear("sash", "second"),
+	wear("boots", "leather"),
+	wear("amulet", "trim"),
+}
+local WANDERER_GEAR = { wear("robe_skirt", "main"), wear("sash", "second") }
+
+-- plate (kit_lc_plate)
+sheetOutfit("outfit_lc_plate_azure", "kit_lc_plate", 1200, "🛡", {
+	main = "#3E6FB8",
+	second = "#22345E",
+	trim = "#D8E2EE",
+	leather = "#4A3322",
+	metal = "#B9C2CC",
+	gilt = "#D4AF5A",
+}, nil, PLATE_GEAR)
+sheetOutfit("outfit_lc_plate_silver", "kit_lc_plate", 1200, "🛡", {
+	main = "#E4E2DA",
+	second = "#F2F0EA",
+	trim = "#C8D4E0",
+	leather = "#5A4632",
+	metal = "#D2D8DE",
+	gilt = "#E6E9EE",
+}, nil, PLATE_GEAR)
+sheetOutfit("outfit_lc_plate_crimson", "kit_lc_plate", 1300, "🛡", {
+	main = "#8E1E26",
+	second = "#6A141A",
+	trim = "#E0C88A",
+	leather = "#3A2418",
+	metal = "#A9B0B8",
+	gilt = "#C9A04A",
+}, nil, PLATE_GEAR)
+sheetOutfit("outfit_lc_plate_gold", "kit_lc_plate", 1500, "🛡", {
+	main = "#C2541E",
+	second = "#7A1E12",
+	trim = "#F2D27A",
+	leather = "#4A2A16",
+	metal = "#D9B45A",
+	gilt = "#F4E2A0",
+}, nil, PLATE_GEAR)
+
+sheetOutfit("outfit_lc_plate_emerald", "kit_lc_plate", 1300, "🛡", {
+	main = "#2E6A3A",
+	second = "#1E3A22",
+	trim = "#D8E8C8",
+	leather = "#4A3420",
+	metal = "#A8B4AA",
+	gilt = "#D4AF5A",
+}, nil, PLATE_GEAR)
+
+-- dread plate (kit_lc_dread: closed horned helm, spiked pauldrons, fur collar, ragged cape)
+sheetOutfit("outfit_lc_dread_black", "kit_lc_dread", 1400, "⚔", {
+	main = "#26262C",
+	second = "#3A1014",
+	trim = "#C0283A",
+	leather = "#2E221A",
+	metal = "#3A3C44",
+	gilt = "#9A9EA8",
+	fur = "#4A4440",
+}, ROBE_BODY, DREAD_GEAR)
+sheetOutfit("outfit_lc_dread_warlord", "kit_lc_dread", 1300, "⚔", {
+	main = "#3A2E22",
+	second = "#4A2A1A",
+	trim = "#E07A2A",
+	leather = "#3A2A1C",
+	metal = "#5A4632",
+	gilt = "#B08A4A",
+	fur = "#6E5A44",
+}, ROBE_BODY, DREAD_GEAR)
+sheetOutfit("outfit_lc_dread_frost", "kit_lc_dread", 1500, "❄", {
+	main = "#2A3E5A",
+	second = "#DDE6EE",
+	trim = "#7FC8FF",
+	leather = "#3A4A5A",
+	metal = "#9DB4C8",
+	gilt = "#E8F2FA",
+	fur = "#F2F4F6",
+}, ROBE_BODY, DREAD_GEAR)
+
+-- winter robe (kit_lc_winter: ermine in the outfit's fur colour)
+sheetOutfit("outfit_lc_winter_ice", "kit_lc_winter", 1100, "❄", {
+	main = "#5F97CE",
+	second = "#2E5A8A",
+	trim = "#DCEAF6",
+	leather = "#4A5A6A",
+	metal = "#4A4C52",
+	gilt = "#C9D6E3",
+	fur = "#F4F4F2",
+}, ROBE_BODY, WINTER_GEAR)
+sheetOutfit("outfit_lc_winter_royal", "kit_lc_winter", 1400, "👑", {
+	main = "#5A2A7A",
+	second = "#3A1A50",
+	trim = "#E8D8F0",
+	leather = "#3A2A30",
+	metal = "#3A3036",
+	gilt = "#D4AF5A",
+	fur = "#F2EEE6",
+}, ROBE_BODY, WINTER_GEAR)
+sheetOutfit("outfit_lc_winter_snow", "kit_lc_winter", 1200, "❄", {
+	main = "#EEF2F6",
+	second = "#9FC3E6",
+	trim = "#BFD9EE",
+	leather = "#6A7A8A",
+	metal = "#40444C",
+	gilt = "#9FC3E6",
+	fur = "#FFFFFF",
+}, ROBE_BODY, WINTER_GEAR)
+
+-- wizard's robe (kit_lc_wizard: a tall pointed hat, a fan collar)
+sheetOutfit("outfit_lc_wizard_crimson", "kit_lc_wizard", 1100, "★", {
+	main = "#8E1E2A",
+	second = "#2A3F8E",
+	trim = "#FFE38A",
+	leather = "#3A2418",
+	metal = "#8A6A3A",
+	gilt = "#D9B252",
+}, ROBE_BODY, WIZARD_GEAR)
+sheetOutfit("outfit_lc_wizard_witch", "kit_lc_wizard", 1200, "★", {
+	main = "#1E1A24",
+	second = "#5A2A7A",
+	trim = "#F08AC8",
+	leather = "#2A1E24",
+	metal = "#6A5A7A",
+	gilt = "#B8A0D8",
+}, ROBE_BODY, WIZARD_GEAR)
+sheetOutfit("outfit_lc_wizard_star", "kit_lc_wizard", 1300, "★", {
+	main = "#1E2A5A",
+	second = "#E8D9A0",
+	trim = "#FFF1A8",
+	leather = "#2A2030",
+	metal = "#8A8AA0",
+	gilt = "#E2C25A",
+}, ROBE_BODY, WIZARD_GEAR)
+
+-- priest's robe (kit_lc_priest: tabards from the belt, a chest plate with a sun, shoulder plates, a round collar)
+sheetOutfit("outfit_lc_priest_gold", "kit_lc_priest", 1200, "☀", {
+	main = "#EDEAE2",
+	second = "#C9A44A",
+	trim = "#D9C9A0",
+	leather = "#7A5A3A",
+	metal = "#B8A27A",
+	gilt = "#D6B25A",
+}, ROBE_BODY, PRIEST_GEAR)
+sheetOutfit("outfit_lc_priest_azure", "kit_lc_priest", 1200, "☀", {
+	main = "#EEF0F2",
+	second = "#3E6FB8",
+	trim = "#C8D8EA",
+	leather = "#5A4632",
+	metal = "#B4BCC6",
+	gilt = "#E0E4EA",
+}, ROBE_BODY, PRIEST_GEAR)
+sheetOutfit("outfit_lc_priest_dusk", "kit_lc_priest", 1300, "☀", {
+	main = "#2A2430",
+	second = "#6A2A5A",
+	trim = "#B89AC8",
+	leather = "#2A1E24",
+	metal = "#7A6A8A",
+	gilt = "#C9A04A",
+}, ROBE_BODY, PRIEST_GEAR)
+
+-- monk's robe (kit_lc_monk: a hood lying down, the rope's ends)
+sheetOutfit("outfit_lc_monk_gold", "kit_lc_monk", 900, "◉", {
+	main = "#C8962E",
+	second = "#6A4A28",
+	trim = "#E8C878",
+	leather = "#5A3A20",
+	metal = "#8A6A3A",
+}, ROBE_BODY, MONK_GEAR)
+sheetOutfit("outfit_lc_monk_ash", "kit_lc_monk", 900, "◉", {
+	main = "#6A6A70",
+	second = "#3A3A40",
+	trim = "#B8B4AC",
+	leather = "#2E2A26",
+	metal = "#5A5A60",
+}, ROBE_BODY, MONK_GEAR)
+sheetOutfit("outfit_lc_monk_forest", "kit_lc_monk", 1000, "☘", {
+	main = "#4A5A34",
+	second = "#3A2E1E",
+	trim = "#B8A878",
+	leather = "#4A3420",
+	metal = "#6A5A3A",
+}, ROBE_BODY, MONK_GEAR)
+
+-- ranger's leathers (kit_lc_ranger: a short cloak, its hood down)
+sheetOutfit("outfit_lc_ranger_green", "kit_lc_ranger", 1000, "↗", {
+	main = "#4E7A3A",
+	second = "#3A4E2A",
+	trim = "#C8B48A",
+	leather = "#7A5434",
+	metal = "#A8A090",
+}, nil, RANGER_GEAR)
+sheetOutfit("outfit_lc_ranger_autumn", "kit_lc_ranger", 1000, "↗", {
+	main = "#9A4A22",
+	second = "#4A3420",
+	trim = "#E0B070",
+	leather = "#6A4428",
+	metal = "#A08A6A",
+}, nil, RANGER_GEAR)
+sheetOutfit("outfit_lc_ranger_snow", "kit_lc_ranger", 1100, "❄", {
+	main = "#DDE3E8",
+	second = "#8A9AAA",
+	trim = "#F2F4F6",
+	leather = "#9A8A7A",
+	metal = "#C8D0D8",
+}, nil, RANGER_GEAR)
+
+-- shadow's coat (kit_lc_shade: a deep hood up with a mask, a ragged shoulder cape)
+sheetOutfit("outfit_lc_shade_night", "kit_lc_shade", 1200, "🌙", {
+	main = "#22222A",
+	second = "#4A3A5A",
+	trim = "#8A7AA0",
+	leather = "#3A2C20",
+	metal = "#8A8A94",
+}, ROBE_BODY, SHADE_GEAR)
+sheetOutfit("outfit_lc_shade_ash", "kit_lc_shade", 1100, "🌙", {
+	main = "#4A4A50",
+	second = "#2A2A2E",
+	trim = "#9A9AA0",
+	leather = "#2A2420",
+	metal = "#6A6A70",
+}, ROBE_BODY, SHADE_GEAR)
+sheetOutfit("outfit_lc_shade_crimson", "kit_lc_shade", 1300, "🌙", {
+	main = "#1C1A1E",
+	second = "#7A1420",
+	trim = "#C02A3A",
+	leather = "#2A1A18",
+	metal = "#9A8A8A",
+}, ROBE_BODY, SHADE_GEAR)
+
+sheetOutfit("outfit_lc_shade_forest", "kit_lc_shade", 1200, "☘", {
+	main = "#24361E",
+	second = "#3E5A2A",
+	trim = "#8AA86A",
+	leather = "#3A2C1C",
+	metal = "#7A7A6A",
+}, ROBE_BODY, SHADE_GEAR)
+
+-- tailcoat (kit_lc_tailcoat: tails swinging behind, a cravat)
+sheetOutfit("outfit_lc_tailcoat_noir", "kit_lc_tailcoat", 1000, "❖", {
+	main = "#1E1E24",
+	second = "#7A1E2A",
+	trim = "#EEEAE2",
+	leather = "#3A2A20",
+	metal = "#8A8A94",
+	gilt = "#D4B25A",
+}, nil, TAILCOAT_GEAR)
+sheetOutfit("outfit_lc_tailcoat_count", "kit_lc_tailcoat", 1200, "❖", {
+	main = "#5A1420",
+	second = "#1E1A1E",
+	trim = "#EEEAE2",
+	leather = "#2A1A14",
+	metal = "#8A7A7A",
+	gilt = "#D4B25A",
+}, nil, TAILCOAT_GEAR)
+sheetOutfit("outfit_lc_tailcoat_royal", "kit_lc_tailcoat", 1100, "❖", {
+	main = "#23408A",
+	second = "#EEEAE2",
+	trim = "#F4F2EC",
+	leather = "#2A2018",
+	metal = "#9AA0B0",
+	gilt = "#E2C25A",
+}, nil, TAILCOAT_GEAR)
+
+-- night lord's frock coat (kit_lc_nightlord: a high flared collar, fringed epaulettes, a lined cape)
+sheetOutfit("outfit_lc_nightlord_black", "kit_lc_nightlord", 1400, "🌙", {
+	main = "#1C1A20",
+	second = "#8A1424",
+	trim = "#E0384A",
+	leather = "#2A1E18",
+	metal = "#8A8A94",
+	gilt = "#D4B25A",
+}, ROBE_BODY, NIGHTLORD_GEAR)
+sheetOutfit("outfit_lc_nightlord_ash", "kit_lc_nightlord", 1300, "🌙", {
+	main = "#3A3A42",
+	second = "#1E1E24",
+	trim = "#9AC8FF",
+	leather = "#24201C",
+	metal = "#9A9AA4",
+	gilt = "#C8CCD4",
+}, ROBE_BODY, NIGHTLORD_GEAR)
+sheetOutfit("outfit_lc_nightlord_violet", "kit_lc_nightlord", 1500, "👑", {
+	main = "#3A1A4A",
+	second = "#D4B25A",
+	trim = "#C88AFF",
+	leather = "#2A1A20",
+	metal = "#8A7A9A",
+	gilt = "#E2C25A",
+}, ROBE_BODY, NIGHTLORD_GEAR)
+
+-- wanderer's robe (kit_lc_wanderer: a wide straw hat, the sash's bow)
+sheetOutfit("outfit_lc_wanderer_rust", "kit_lc_wanderer", 1000, "☀", {
+	main = "#A8482A",
+	second = "#1E1C20",
+	trim = "#E8DCC0",
+	leather = "#C8A060",
+	metal = "#8A7A6A",
+}, ROBE_BODY, WANDERER_GEAR)
+sheetOutfit("outfit_lc_wanderer_indigo", "kit_lc_wanderer", 1100, "☀", {
+	main = "#2A3A6A",
+	second = "#9A1E24",
+	trim = "#EEEAE2",
+	leather = "#D2B070",
+	metal = "#8A8A94",
+}, ROBE_BODY, WANDERER_GEAR)
+sheetOutfit("outfit_lc_wanderer_moss", "kit_lc_wanderer", 1000, "☘", {
+	main = "#5A6A3A",
+	second = "#4A3020",
+	trim = "#D8CCA8",
+	leather = "#BC9A5A",
+	metal = "#7A7A6A",
+}, ROBE_BODY, WANDERER_GEAR)
+
+-- gown (kit_lc_rose: puffed sleeves, a cape with a gilt hem)
+sheetOutfit("outfit_lc_rose_pink", "kit_lc_rose", 1100, "✽", {
+	main = "#D97A9A",
+	second = "#7A3E8E",
+	trim = "#F3DCE0",
+	leather = "#5A3A40",
+	metal = "#B8A0A8",
+	gilt = "#D6AE52",
+}, ROBE_BODY, GOWN_GEAR)
+sheetOutfit("outfit_lc_rose_emerald", "kit_lc_rose", 1200, "✽", {
+	main = "#2E7A4A",
+	second = "#1E4A30",
+	trim = "#F0E8D0",
+	leather = "#3A2E22",
+	metal = "#A8B0A0",
+	gilt = "#D4AF5A",
+}, ROBE_BODY, GOWN_GEAR)
+sheetOutfit("outfit_lc_rose_frost", "kit_lc_rose", 1200, "❄", {
+	main = "#A8D0EE",
+	second = "#EEF4FA",
+	trim = "#FFFFFF",
+	leather = "#5A6A7A",
+	metal = "#C8D4E0",
+	gilt = "#C9D6E3",
+}, ROBE_BODY, GOWN_GEAR)
+sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 1300, "★", {
+	main = "#1E2A5A",
+	second = "#3A2A6A",
+	trim = "#E8D9A0",
+	leather = "#2A2030",
+	metal = "#8A8AA0",
+	gilt = "#E2C25A",
+}, ROBE_BODY, GOWN_GEAR)
+
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.
 -- Off the wiki until the merchant's article.

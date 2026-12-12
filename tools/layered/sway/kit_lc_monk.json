@@ -1,0 +1,22 @@
+{
+ "lmonk_rope0": {
+  "amp": 0.6,
+  "folds": [],
+  "hinge": [
+   -0.28,
+   -0.426,
+   -0.688
+  ],
+  "side": "front"
+ },
+ "lmonk_rope1": {
+  "amp": 0.6,
+  "folds": [],
+  "hinge": [
+   -0.4,
+   -0.426,
+   -0.688
+  ],
+  "side": "front"
+ }
+}

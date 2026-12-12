@@ -251,13 +251,19 @@ describe("ClothSway", function()
 
 	it("every swinging piece is a kit piece with a known side", function()
 		for name, sway in ClassKits.SWAY do
+			-- 2026-12-12: a layered outfit's cape lives only as its fold segments (Data/LayeredKitSway)
 			local found = false
 			for _, pieces in ClassKitPieces do
 				if pieces[name] then
 					found = true
 				end
+				for piece in pieces do
+					if ClassKit.foldOf(piece) == name then
+						found = true
+					end
+				end
 			end
-			expect(found).toBe(true)
+			expect(`{name} {found}`).toBe(`{name} true`)
 			expect(sway.side == "back" or sway.side == "front").toBe(true)
 			expect(#sway.hinge).toBe(3)
 			-- folds go down from the hinge

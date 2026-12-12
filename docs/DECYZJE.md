@@ -6719,3 +6719,16 @@
 - 2026-12-12: koło emotek 10 na stronę, gdy mieści się na okręgu (`WorldLayout.EMOTE.page`, inaczej 8); klawisze 1–9/0
   wybierają (atrybut gracza `EmoteWheelOpen` wstrzymuje wtedy pasek umiejętności), kółko myszy zmienia stronę; nazwa tylko
   w środkowym kółku. `fx` emotki: znak unoszący się nad głową (EmoteController, do 90 studów od kamery).
+- 2026-12-12 (właściciel, arkusz wzorów strojów: „zrób je porządnie i mają być na każdą profesję ze wzorca do kupna w
+  garderobie”): 12 własnych modeli w stylu arkusza (nie kopie grafik): zbroja płytowa, mroczna zbroja, szata zimowa,
+  czarodziej, kapłan, mnich, tropiciel, cień, frak, władca nocy, wędrowiec, suknia. Stroje bez klasy (każda postać może
+  kupić każdy), ale każda klasa ma swój wybór w temacie; 40 strojów = modele w 3–5 kolorach, 900–1500 odłamków, oferta
+  tygodnia.
+- Co odstaje od ciała (peleryny, poły fraka, tabardy, kaptury, hełm, kapelusz, naramienniki, nabiodrki, nakolanniki) jest
+  sztywną częścią zestawu `kit_lc_<model>` (kołysze się, gnie w zagięciach); przy ciele odzież warstwowa z klatkami.
+  Warstwy pocięte po kościach (`lr_*`) to podgląd garderoby i zapas, zanim właściciel zaimportuje FBX.
+- Zestawy `kit_lc_*` mogą zakrywać włosy (hełm mrocznej zbroi, kapelusz czarodzieja, kaptur cienia); klasowe nadal nie.
+- Ruch strojów warstwowych (podgląd chodu): spódnice i poły idą za udami od bioder (`TRUNK_WEIGHTS` hips -0.42..0.04,
+  pas wspólny obu nóg ±0.16), nogawki i buty sięgają za środek o połowę grubości (`INNER_REACH`, nie leżą na skórze), szerokie
+  rękawy i rozcięte poły mają podszewkę (ściany są jednostronne), pod długimi szatami, suknią i zbrojami są ciemne nogawice
+  (`hose`, pierwsza warstwa, rola `lining`): w kroku przez środek spódnicy widać materiał, nie gołą nogę.

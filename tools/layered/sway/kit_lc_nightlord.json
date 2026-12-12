@@ -1,0 +1,28 @@
+{
+ "lnightlord_cape": {
+  "amp": 1.0,
+  "folds": [
+   -0.447,
+   -1.647
+  ],
+  "hinge": [
+   0.0,
+   1.273,
+   0.68
+  ],
+  "side": "back"
+ },
+ "lnightlord_capelining": {
+  "amp": 1.0,
+  "folds": [
+   -0.447,
+   -1.647
+  ],
+  "hinge": [
+   0.0,
+   1.273,
+   0.68
+  ],
+  "side": "back"
+ }
+}

@@ -90,12 +90,76 @@ def build(body, look, out, render=True, kits=None, parts=None, poses=("rest", "w
     print(f"{look}: {time.time() - t0:.1f} s")
 
 
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+KITS_JSON = os.path.join(ROOT, "tools", "kits")
+SWAY_DIR = os.path.join(ROOT, "tools", "layered", "sway")
+SWAY_LUA = os.path.join(DATA, "LayeredKitSway.luau")
+LOOKS_DIR = os.path.join(ROOT, "tools", "layered", "looks")
+LOOKS_LUA = os.path.join(DATA, "LayeredOutfits.luau")
+
+
+def build_outfit(body, model, out, render=True, poses=("rest", "walk", "reach"), res=(300, 440), kit_only=False):
+    """An outfit of tools/layered/wardrobe.py: its layers (FBX), its kit (GLB: the rigid pieces and the layers cut
+    into preview pieces; tools/kits/<kit>.json; tools/layered/sway/<kit>.json) and previews."""
+    import rigid as R
+    import wardrobe as W
+
+    t0 = time.time()
+    o = W.LOOKS[model]()
+    folder = os.path.join(out, model)
+    os.makedirs(folder, exist_ok=True)
+    inner = [v.co.copy() for v in body.cage.data.vertices]
+    made, manifest = [], []
+    for order, lay in enumerate(o.layers):
+        ob = lay["shape"].to_object(lay["name"])
+        L.skin(ob, body.arm, lay.get("weights"))
+        tris = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+        if tris > 4000:
+            raise SystemExit(f"{lay['name']}: {tris} triangles; Roblox takes at most 4000 for layered clothing")
+        if not kit_only:
+            outer, _ = L.fit_outer(body, inner, [ob], skirt=lay.get("skirt"), midplane=True)
+            bad, worst = L.check_inside(body, outer, [ob])
+            path = L.export_fbx(body, ob, inner, outer, os.path.join(folder, lay["name"] + ".fbx"), kind=lay["kind"])
+            print(f"{lay['name']}: {tris} tris, {bad} points outside the cage (worst {worst:.3f}) -> {path}")
+            inner = outer
+        manifest.append({"name": lay["name"], "role": lay["role"], "kind": lay["kind"], "order": order, "tris": tris})
+        made.append((ob, lay))
+    o.rigid([ob for ob, _ in made])
+    split = []
+    for ob, lay in made:
+        split += R.split_layer(ob, lay["role"], "lr_" + lay["name"][3:])
+    path, count, tris = R.export_kit(body, o.kit, split + o.pieces, folder, KITS_JSON, SWAY_DIR, o.sways)
+    print(f"{o.kit}: {count} pieces, {tris} tris -> {path}")
+    R.write_sway_module(SWAY_DIR, SWAY_LUA)
+    os.makedirs(LOOKS_DIR, exist_ok=True)
+    with open(os.path.join(LOOKS_DIR, f"{model}.json"), "w") as f:
+        json.dump({"look": model, "kit": o.kit,
+                   "layers": [{"asset": lay["name"], "role": lay["role"]} for _ob, lay in made]}, f, indent=1)
+    R.write_looks_module(LOOKS_DIR, LOOKS_LUA)
+    with open(os.path.join(folder, "manifest.json"), "w") as f:
+        json.dump({"look": model, "kit": o.kit, "layers": manifest,
+                   "pieces": [p.name for p in o.pieces]}, f, indent=1)
+    if render:
+        objs = [(ob, o.colours.get(lay["role"], ("#808080", "Fabric"))[0],
+                 o.colours.get(lay["role"], ("#808080", "Fabric"))[1]) for ob, lay in made]
+        rig = R.preview_objects(body, o.pieces)
+        objs += [(ob, o.colours.get(p.role, ("#808080", "Fabric"))[0], o.colours.get(p.role, ("#808080", "Fabric"))[1])
+                 for ob, p in rig]
+        L.render_preview(body, os.path.join(folder, model + ".png"), objs, poses=poses, res=res)
+        L.remove([ob for ob, _ in rig])
+    for ob, _ in made:
+        L.remove([ob])
+    print(f"{model}: {time.time() - t0:.1f} s")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--looks", default=",".join(G.LOOKS))
+    ap.add_argument("--outfits", default=None, help="tools/layered/wardrobe.py outfits (all: every one)")
+    ap.add_argument("--kit-only", action="store_true", help="outfits: the kit and previews, no layer FBX")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--kits", default=None)
     ap.add_argument("--parts", default=None)
@@ -107,6 +171,16 @@ def main():
     if args.kits and parts is None:
         guess = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "art", "kits", "kit_parts.glb")
         parts = guess if os.path.exists(guess) else None
+    if args.outfits:
+        import wardrobe as W
+
+        names = list(W.LOOKS) if args.outfits == "all" else args.outfits.split(",")
+        for model in names:
+            L.clear()
+            body = L.load_body(args.templates)
+            build_outfit(body, model, args.out, render=not args.no_render, poses=tuple(args.poses.split(",")),
+                         res=res, kit_only=args.kit_only)
+        return
     for look in args.looks.split(","):
         L.clear()
         body = L.load_body(args.templates)

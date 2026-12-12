@@ -1,0 +1,26 @@
+{
+ "look": "nightlord",
+ "kit": "kit_lc_nightlord",
+ "layers": [
+  {
+   "asset": "lc_nightlord_trousers",
+   "role": "lining"
+  },
+  {
+   "asset": "lc_nightlord_coat",
+   "role": "cloth2"
+  },
+  {
+   "asset": "lc_nightlord_trim",
+   "role": "cloth3"
+  },
+  {
+   "asset": "lc_nightlord_boots",
+   "role": "darkleather"
+  },
+  {
+   "asset": "lc_nightlord_gold",
+   "role": "gold"
+  }
+ ]
+}
