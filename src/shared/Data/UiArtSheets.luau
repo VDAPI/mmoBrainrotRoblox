@@ -49,7 +49,7 @@ local SHEETS: { [string]: string } = {
 	["ui_shop_03.png"] = "rbxassetid://79909714937606",
 	["ui_skills_01.png"] = "rbxassetid://92037923766416",
 	["ui_skills_02.png"] = "rbxassetid://94809828590778",
-	["ui_skills_03.png"] = "rbxassetid://89036518213451",
+	["ui_skills_03.png"] = "",
 	["ui_status_01.png"] = "rbxassetid://121662497137627",
 }
 

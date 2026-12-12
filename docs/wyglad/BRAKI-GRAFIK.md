@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o któ
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 74 obrazki AI (ChatGPT) + 11 modeli Tripo.**
+**Dla Ciebie: 58 obrazków AI (ChatGPT) + 11 modeli Tripo** (A1 zrobione 12.12).
 **W trakcie (robię ja w innych wątkach, nic nie rób): 58 ikon** (sekcja C).
 
 Co się zmieniło od części 5 (2026-12-09):
@@ -22,87 +22,17 @@ Zasady:
   `tools/icons/content_block.json`). Każdy prompt to powtarza. Czerwień tylko jako ogień, żar, metal albo tkanina.
 - Zapisuj dokładnie pod ścieżką z promptu, w folderze `D:\Users\vdapi\Downloads\Graphics\` (np.
   `Graphics\tylko_2d\umiejetnosci\warrior\skill_spoilsOfWar.png`). PNG 1024×1024.
-- Osobna rozmowa w ChatGPT na każdą sekcję A1–A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
+- Osobna rozmowa w ChatGPT na każdą sekcję A2–A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
 - Gdy skończysz, napisz „grafiki gotowe”. Ja składam atlasy (`tools/icons/import_ui.py`, `import_graphics.py`) i kładę
   gotowe pliki do wgrania w `D:\Users\vdapi\Downloads\do_wgrania\`, Ty wgrywasz wszystko naraz.
 
 ---
 
-## A. Ikony AI (ChatGPT) — 74
-### A1. Umiejętności (16 pasywek z C5–C8)
+## A. Ikony AI (ChatGPT) — 58 do zrobienia
+### A1. Umiejętności — ZROBIONE 2026-12-12
 
-Folder `tylko_2d/umiejetnosci/<klasa>/`. Kolory klas: Wojownik stal i żar, Mag fiolet arkanów, Kapłan święte złoto,
-Łowca leśna zieleń.
-
-**Start (wklej raz):**
-```
-We are painting skill icons for a fantasy MMO on Roblox. Style: hand-painted, rich colours, World of Warcraft-like skill icon. Full square tile 1024x1024, dark background, one clear central symbol readable at 48 px, strong rim light. No text, no frame, no border. Never blood, wounds, gore, severed parts, raw meat or red splashes that could read as blood; red only as fire, embers, crimson metal or cloth. I will send one icon per message; answer each with one image.
-```
-
-- **Wojownik: Łupy Wojenne**
-```
-Icon `tylko_2d/umiejetnosci/warrior/skill_spoilsOfWar.png`: "Spoils of War" (passive, more gold from monsters) - a battered round shield lying face up, heaped with gold coins and a small jewelled goblet, a sword stuck upright behind it. Dominant colour: steel and warm gold. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Wojownik: Kondycja**
-```
-Icon `tylko_2d/umiejetnosci/warrior/skill_warriorStamina.png`: "Stamina" (passive, more energy) - a clenched armoured gauntlet wrapped in a bright orange glowing aura, a strong steady heartbeat line of light around the wrist. Dominant colour: steel and ember orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Wojownik: Zahartowanie**
-```
-Icon `tylko_2d/umiejetnosci/warrior/skill_battleHardened.png`: "Battle-Hardened" (passive, faster recovery out of combat) - a dented steel helmet resting on a log by a small campfire, soft green-gold motes of healing rising from the embers. Dominant colour: steel and ember orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Wojownik: Mistrz Oręża**
-```
-Icon `tylko_2d/umiejetnosci/warrior/skill_weaponMastery.png`: "Weapon Mastery" (passive, physical attack) - a sword, an axe and a mace crossed in a fan behind a small steel buckler, their edges gleaming with a white-hot glint. Dominant colour: steel and ember orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Mag: Mistrzostwo Arkanów**
-```
-Icon `tylko_2d/umiejetnosci/mage/skill_arcaneMastery.png`: "Arcane Mastery" (passive, magic attack) - an open floating spellbook with three violet runes spiralling up out of its pages into a bright arcane star. Dominant colour: arcane violet. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Mag: Głęboka Studnia**
-```
-Icon `tylko_2d/umiejetnosci/mage/skill_deepWell.png`: "Deep Well" (passive, more mana) - a round stone well seen from above, its water glowing deep blue-violet, sparkling mana motes rising out of it. Dominant colour: deep blue and arcane violet. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Mag: Spokój Umysłu**
-```
-Icon `tylko_2d/umiejetnosci/mage/skill_calmMind.png`: "Calm Mind" (passive, faster recovery out of combat) - a meditating robed silhouette seen from the front, eyes closed, a slow ring of soft violet light and floating pebbles around it. Dominant colour: arcane violet and soft teal. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Mag: Wiedza o Miksturach**
-```
-Icon `tylko_2d/umiejetnosci/mage/skill_potionLore.png`: "Potion Lore" (passive, cheaper potions) - three round glass potion flasks (blue, violet, green) on an open recipe book, a small silver coin beside them. Dominant colour: arcane violet. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Kapłan: Błogosławione Dłonie**
-```
-Icon `tylko_2d/umiejetnosci/cleric/skill_blessedHands.png`: "Blessed Hands" (passive, stronger healing) - two open hands raised palms up, each palm glowing with a soft golden-green light, a thin halo between them. Dominant colour: holy gold. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Kapłan: Wewnętrzne Światło**
-```
-Icon `tylko_2d/umiejetnosci/cleric/skill_innerLight.png`: "Inner Light" (passive, more mana) - a robed silhouette with a bright golden star shining from the centre of the chest, rays spreading through the robe. Dominant colour: holy gold and white. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Kapłan: Dar Pielgrzyma**
-```
-Icon `tylko_2d/umiejetnosci/cleric/skill_pilgrimsGift.png`: "Pilgrim's Gift" (passive, cheaper potions) - a pilgrim's walking staff with a small cloth bundle tied to it, two glowing golden potion vials hanging from the cord. Dominant colour: holy gold and warm brown. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Kapłan: Pogoda Ducha**
-```
-Icon `tylko_2d/umiejetnosci/cleric/skill_serenity.png`: "Serenity" (passive, faster recovery out of combat) - a white dove with spread wings over a calm lake at dawn, golden light reflected on still water. Dominant colour: holy gold and pale blue. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Łowca: Zabójczy Cel**
-```
-Icon `tylko_2d/umiejetnosci/hunter/skill_deadlyAim.png`: "Deadly Aim" (passive, critical damage) - an arrow flying straight into the exact centre of a target painted on a wooden shield, a bright white star flash at the point of impact. Dominant colour: forest green and bright gold. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Łowca: Opatrunek Polowy**
-```
-Icon `tylko_2d/umiejetnosci/hunter/skill_fieldDressing.png`: "Field Dressing" (passive, faster recovery out of combat) - a rolled clean white linen bandage tied with twine on a bed of green healing leaves, a small herb pouch beside it. Dominant colour: forest green and white. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Łowca: Skórowanie**
-```
-Icon `tylko_2d/umiejetnosci/hunter/skill_skinning.png`: "Skinning" (passive, more gold from monsters) - a neatly folded bundle of clean brown furs tied with leather straps, a sheathed hunting knife on top and a few gold coins beside it. Dominant colour: forest green and warm brown. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Łowca: Wytrwałość Tropiciela**
-```
-Icon `tylko_2d/umiejetnosci/hunter/skill_trackerStamina.png`: "Tracker's Stamina" (passive, more energy) - a leather boot mid-stride on a forest trail, a trail of glowing green-gold footprints stretching behind it into the distance. Dominant colour: forest green. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
+16 pasywek C5–C8 jest w atlasie `art/ui/ui_skills_03.png` (pliki w `Graphics\tylko_2d\umiejetnosci\`). Został tylko
+upload atlasu: `do_wgrania\umiejetnosci_A1\ui_skills_03.png`, potem id do `Data/UiArtSheets`.
 
 ### A2. Efekt (1)
 

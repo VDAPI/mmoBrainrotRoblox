@@ -2028,6 +2028,12 @@
    "i": 57,
    "src": "tylko_2d/umiejetnosci/mage/skill_arcaneDischarge.png"
   },
+  "umiejetnosci/skill_arcaneMastery": {
+   "atlas": "skills",
+   "h": "9deee87c0805",
+   "i": 135,
+   "src": "tylko_2d/umiejetnosci/mage/skill_arcaneMastery.png"
+  },
   "umiejetnosci/skill_arcaneMind": {
    "atlas": "skills",
    "h": "bac5c2e4aaf9",
@@ -2064,11 +2070,23 @@
    "i": 5,
    "src": "tylko_2d/umiejetnosci/warrior/skill_battleCry.png"
   },
+  "umiejetnosci/skill_battleHardened": {
+   "atlas": "skills",
+   "h": "52aa79bc26f8",
+   "i": 136,
+   "src": "tylko_2d/umiejetnosci/warrior/skill_battleHardened.png"
+  },
   "umiejetnosci/skill_bladeWhirl": {
    "atlas": "skills",
    "h": "36439335a88a",
    "i": 77,
    "src": "tylko_2d/umiejetnosci/warrior/skill_bladeWhirl.png"
+  },
+  "umiejetnosci/skill_blessedHands": {
+   "atlas": "skills",
+   "h": "a67e8217f666",
+   "i": 137,
+   "src": "tylko_2d/umiejetnosci/cleric/skill_blessedHands.png"
   },
   "umiejetnosci/skill_blindingLight": {
    "atlas": "skills",
@@ -2105,6 +2123,12 @@
    "h": "862db52c6a15",
    "i": 81,
    "src": "tylko_2d/umiejetnosci/warrior/skill_brutalStrike.png"
+  },
+  "umiejetnosci/skill_calmMind": {
+   "atlas": "skills",
+   "h": "28ed5f41ddab",
+   "i": 138,
+   "src": "tylko_2d/umiejetnosci/mage/skill_calmMind.png"
   },
   "umiejetnosci/skill_camouflage": {
    "atlas": "skills",
@@ -2172,6 +2196,12 @@
    "i": 86,
    "src": "tylko_2d/umiejetnosci/warrior/skill_crushingBlow.png"
   },
+  "umiejetnosci/skill_deadlyAim": {
+   "atlas": "skills",
+   "h": "82abec951238",
+   "i": 139,
+   "src": "tylko_2d/umiejetnosci/hunter/skill_deadlyAim.png"
+  },
   "umiejetnosci/skill_deadlyBolt": {
    "atlas": "skills",
    "h": "5e99715030d5",
@@ -2183,6 +2213,12 @@
    "h": "13d0ed394a0e",
    "i": 88,
    "src": "tylko_2d/umiejetnosci/mage/skill_deepFreeze.png"
+  },
+  "umiejetnosci/skill_deepWell": {
+   "atlas": "skills",
+   "h": "671e6ce5873f",
+   "i": 140,
+   "src": "tylko_2d/umiejetnosci/mage/skill_deepWell.png"
   },
   "umiejetnosci/skill_devotion": {
    "atlas": "skills",
@@ -2267,6 +2303,12 @@
    "h": "ece8b19b1193",
    "i": 65,
    "src": "tylko_2d/umiejetnosci/hunter/skill_falcon.png"
+  },
+  "umiejetnosci/skill_fieldDressing": {
+   "atlas": "skills",
+   "h": "7282840c5384",
+   "i": 141,
+   "src": "tylko_2d/umiejetnosci/hunter/skill_fieldDressing.png"
   },
   "umiejetnosci/skill_fireball": {
    "atlas": "skills",
@@ -2436,6 +2478,12 @@
    "i": 103,
    "src": "tylko_2d/umiejetnosci/mage/skill_immolate.png"
   },
+  "umiejetnosci/skill_innerLight": {
+   "atlas": "skills",
+   "h": "16ffce2567f8",
+   "i": 142,
+   "src": "tylko_2d/umiejetnosci/cleric/skill_innerLight.png"
+  },
   "umiejetnosci/skill_intercept": {
    "atlas": "skills",
    "h": "218ac28b181d",
@@ -2532,11 +2580,23 @@
    "i": 41,
    "src": "tylko_2d/umiejetnosci/hunter/skill_piercingArrow.png"
   },
+  "umiejetnosci/skill_pilgrimsGift": {
+   "atlas": "skills",
+   "h": "acc8763d0015",
+   "i": 143,
+   "src": "tylko_2d/umiejetnosci/cleric/skill_pilgrimsGift.png"
+  },
   "umiejetnosci/skill_pinningShot": {
    "atlas": "skills",
    "h": "92cd8e3554e8",
    "i": 113,
    "src": "tylko_2d/umiejetnosci/hunter/skill_pinningShot.png"
+  },
+  "umiejetnosci/skill_potionLore": {
+   "atlas": "skills",
+   "h": "4435299cb104",
+   "i": 144,
+   "src": "tylko_2d/umiejetnosci/mage/skill_potionLore.png"
   },
   "umiejetnosci/skill_prayer": {
    "atlas": "skills",
@@ -2616,6 +2676,12 @@
    "i": 70,
    "src": "tylko_2d/umiejetnosci/cleric/skill_sanctuary.png"
   },
+  "umiejetnosci/skill_serenity": {
+   "atlas": "skills",
+   "h": "952359e42207",
+   "i": 145,
+   "src": "tylko_2d/umiejetnosci/cleric/skill_serenity.png"
+  },
   "umiejetnosci/skill_shatter": {
    "atlas": "skills",
    "h": "70632c757373",
@@ -2646,11 +2712,23 @@
    "i": 71,
    "src": "tylko_2d/umiejetnosci/warrior/skill_shieldWall.png"
   },
+  "umiejetnosci/skill_skinning": {
+   "atlas": "skills",
+   "h": "548abf3fd48e",
+   "i": 146,
+   "src": "tylko_2d/umiejetnosci/hunter/skill_skinning.png"
+  },
   "umiejetnosci/skill_snarefield": {
    "atlas": "skills",
    "h": "bbb65ed13126",
    "i": 72,
    "src": "tylko_2d/umiejetnosci/hunter/skill_snarefield.png"
+  },
+  "umiejetnosci/skill_spoilsOfWar": {
+   "atlas": "skills",
+   "h": "8e4c2a0fc37b",
+   "i": 147,
+   "src": "tylko_2d/umiejetnosci/warrior/skill_spoilsOfWar.png"
   },
   "umiejetnosci/skill_staticShock": {
    "atlas": "skills",
@@ -2712,6 +2790,12 @@
    "i": 128,
    "src": "tylko_2d/umiejetnosci/hunter/skill_toxicTips.png"
   },
+  "umiejetnosci/skill_trackerStamina": {
+   "atlas": "skills",
+   "h": "ca2c9dceba10",
+   "i": 148,
+   "src": "tylko_2d/umiejetnosci/hunter/skill_trackerStamina.png"
+  },
   "umiejetnosci/skill_unstoppable": {
    "atlas": "skills",
    "h": "6cdbe708cac8",
@@ -2753,6 +2837,18 @@
    "h": "c053b6ebf13e",
    "i": 131,
    "src": "tylko_2d/umiejetnosci/warrior/skill_warStomp.png"
+  },
+  "umiejetnosci/skill_warriorStamina": {
+   "atlas": "skills",
+   "h": "fc1b19959ee6",
+   "i": 149,
+   "src": "tylko_2d/umiejetnosci/warrior/skill_warriorStamina.png"
+  },
+  "umiejetnosci/skill_weaponMastery": {
+   "atlas": "skills",
+   "h": "c61be8ced1f3",
+   "i": 150,
+   "src": "tylko_2d/umiejetnosci/warrior/skill_weaponMastery.png"
   },
   "umiejetnosci/skill_wheelOfFortune": {
    "atlas": "skills",
@@ -2924,7 +3020,7 @@
   "ui_shop_03.png": "87220e46429f",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
-  "ui_skills_03.png": "1175ab4cd715",
+  "ui_skills_03.png": "1c173c1d3b63",
   "ui_status_01.png": "38a0f2bc3efb"
  },
  "singles": {
