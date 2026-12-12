@@ -2,7 +2,7 @@
 -- The marble statues on the Hall of Fame plinths (owner 2026-12-12, Logic/FameStatue): a figure of the game's own
 -- characters on each plinth, built like a dressed NPC (Services/NpcService: the class body and outfit from
 -- Util/AvatarBuild), with the class weapon and an off-hand (Util/WeaponBuild), posed, scaled and turned to stone:
--- marble skin, a slightly darker marble for the garments and hair, gilt for metal and the weapons. No textures, decals,
+-- marble skin, a slightly darker marble for the garments and hair, a warmer one for armour, gilt for gems and weapons. No textures, decals,
 -- clothing, lights, effects or swaying cloth. The root is anchored and the rest hangs on rigid Motor6Ds, nothing
 -- collides (the plinth does) and nothing is a Humanoid any more (no NPC, target or click-to-move ever takes it).
 
@@ -28,12 +28,17 @@ local FameStatues = {}
 
 local MARBLE = Color3.fromHex("#EEEAE0")
 local MARBLE_SHADE = Color3.fromHex("#D8D1C2")
+local MARBLE_ARMOUR = Color3.fromHex("#CDC4B2")
 local GILT = Color3.fromHex("#D4AE52")
-local METALS: { [Enum.Material]: boolean } = {
+-- Studio check 2026-12-12: the warrior's plate is ~80 metal pieces, gilt it read as a golden knight; armour stays stone
+-- (a third, warmer marble) and only the gems, the glow pieces and the weapons are gilt
+local ARMOUR: { [Enum.Material]: boolean } = {
 	[Enum.Material.Metal] = true,
 	[Enum.Material.DiamondPlate] = true,
 	[Enum.Material.CorrodedMetal] = true,
 	[Enum.Material.Foil] = true,
+}
+local GEMS: { [Enum.Material]: boolean } = {
 	[Enum.Material.Neon] = true,
 	[Enum.Material.Glass] = true,
 	[Enum.Material.ForceField] = true,
@@ -103,13 +108,13 @@ local function figure(class: string): Model?
 	return npc
 end
 
--- Everything turned to stone: the body marble, garments / hair / gear a shade darker, metal and the weapons gilt.
+-- Everything turned to stone: the body marble, garments / hair a shade darker, armour warmer, gems and weapons gilt.
 local function petrify(model: Model)
 	local weapon = model:FindFirstChild(WEAPON)
 	local offhand = model:FindFirstChild(OFFHAND)
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") then
-			local metal = METALS[item.Material]
+			local metal = GEMS[item.Material]
 				or (weapon ~= nil and item:IsDescendantOf(weapon))
 				or (offhand ~= nil and item:IsDescendantOf(offhand))
 				or item == weapon
@@ -118,8 +123,11 @@ local function petrify(model: Model)
 				item.Material = Enum.Material.Metal
 				item.Color = GILT
 			else
+				item.Color = if BODY[item.Name] and item.Parent == model
+					then MARBLE
+					elseif ARMOUR[item.Material] then MARBLE_ARMOUR
+					else MARBLE_SHADE
 				item.Material = Enum.Material.Marble
-				item.Color = if BODY[item.Name] and item.Parent == model then MARBLE else MARBLE_SHADE
 			end
 			item.Transparency = if item.Name == "HumanoidRootPart" then 1 else item.Transparency
 			item.Reflectance = 0
