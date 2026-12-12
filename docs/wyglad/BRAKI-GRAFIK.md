@@ -8,7 +8,7 @@ modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
 **Dla Ciebie: 47 obrazków AI (ChatGPT) + 11 modeli Tripo** (A1, A3, A4 i barwniki zrobione 12.12).
-**W trakcie (robię ja w innych wątkach, nic nie rób): 58 ikon** (sekcja C).
+**W trakcie: nic** (sekcja C: ikony strojów zrobione i wgrane 12.12).
 
 Co się zmieniło od części 5 (2026-12-09):
 - Zrobione i usunięte z listy: 8 ikon unikatów Hrimvalda, fryzury `look_hair_mane` i `look_hair_warrior`.
@@ -306,14 +306,11 @@ Opcjonalnie (dziś to przebarwione modele, działają): własny `snowLeopard` (r
 
 ---
 
-## C. W trakcie (robię ja, nic nie rób) — 58
+## C. W trakcie — nic
 
-- **56 ikon strojów** (`tylko_2d/kosmetyki/outfit_*`): 16 strojów klas (`outfit_warrior_*`, `outfit_mage_*`,
-  `outfit_cleric_*`, `outfit_hunter_*`) i 40 strojów z arkusza (`outfit_lc_*`). Renderuję je w Blenderze z prawdziwych
-  modeli strojów, więc ikona będzie wyglądać jak strój w grze.
-- **2 wyglądy broni z areny**: `weapon_gladiator`, `weapon_arenastar`. Razem z przeróbką ikon aur, smug i efektów broni.
-
-Gdy te wątki skończą, ikony trafią do atlasów same.
+Zrobione 2026-12-12: 56 ikon strojów (16 klas, 40 z arkusza; render modeli gry w Blenderze) i nowa ikona Shadow
+w atlasie `ui_shop_04`, 23 starsze ikony strojów bez ciemnego tła w `ui_shop_02`; wyglądy broni z areny
+(`weapon_gladiator`, `weapon_arenastar`) w `ui_shop_03`. Oba arkusze strojów wgrane 12.12 15:27, id w `Data/UiArtSheets`.
 
 ## D. Blender i Studio
 

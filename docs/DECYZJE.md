@@ -6742,3 +6742,10 @@
 - Peleryny strojów warstwowych (`wardrobe.cape`): miękkie fałdy (4, do 0.11 przy dole, od łopatek), dół podniesiony
   po bokach, arkusz 0.024, część na barkach to osobna sztywna część `<nazwa>top` (panel kołysze się od zawiasu na
   plecach). Naramienniki płytowej ok. 25% mniejsze, mrocznej ok. 15% (kolce krótsze).
+- 2026-12-12 (właściciel: stroje bez grafik w garderobie wyglądają na niedokończone): ikona stroju na zestawie to render
+  jego modelu z gry (`tools/icons/outfit_icons.py`, części jak `kitview.kit_on_body`, ciemny manekin, przezroczyste tło)
+  z ciepłą poświatą, cieniem i konturem (`outfit_icon_frame.py`), żeby postać czytała się na tincie karty.
+- Malowane ikony strojów na ciemnym tle (ciemny kafelek w ciemnej karcie = puste pole) mają wycięte tło (rembg) i tę samą
+  ramkę; komórki zostają, oryginały w `Graphics\_oryginaly\2026-12-12_stroje`.
+- Nowe komórki strojów idą do nowego arkusza `ui_shop_04` (od komórki 192): arkusze 01 i 03 inny wątek wgrał tego
+  samego dnia. Zmieniony `ui_shop_02` zostawia stare id do uploadu (stare obrazki w tych samych komórkach, nie znaczki).

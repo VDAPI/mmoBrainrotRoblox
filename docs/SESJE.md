@@ -16798,3 +16798,22 @@ Zgłoszenia właściciela z gry na żywo.
   0.63 x 0.72, dwie krótsze lamy) i mrocznej mniejsze. Przebudowane `--kit-only`: plate, dread, nightlord, rose, ranger,
   shade (`tools/kits/kit_lc_*.json`, `Data/ClassKitPieces`, `face` w `Data/LayeredKitSway` z nowej geometrii).
 - Do importu: 6 GLB w `do_wgrania\stroje_warstwowe\2026-12-12_peleryny` (+ `sort_imports.luau`, `INSTRUKCJA.txt`).
+
+## 2026-12-12 Ikony strojów (render modeli w Blenderze)
+- Właściciel: stroje bez grafik. 56 strojów na zestawach nie miało obrazka (16 klas, 40 z arkusza), a malowane ikony
+  AI na ciemnym tle w ciemnej karcie wyglądały jak puste pola (Herald, Wayfarer, Frostwarden, stroje klas, Shadow).
+- `tools/icons/outfit_icons_data.luau` (Lune: stroje z `kit`, kolory ról, role części, materiały) →
+  `tools/icons/outfit_icons.py` (bpy 5.3: `kitview.kit_on_body` na BlockyCharacter, materiały ról, 5 świateł, kamera
+  orto ¾, 420×640, przezroczyste tło; domyślnie stroje bez obrazka, `--ids`, `--all`) →
+  `tools/icons/outfit_icon_frame.py` (512², poświata, cień, kontur) → `Graphics\tylko_2d\kosmetyki` →
+  `import_ui.py --only kosmetyki`. Opis w `tools/icons/README.md` → „Ikony strojów”.
+- 24 starsze ikony strojów wycięte z ciemnego tła (rembg `isnet-general-use`) i oprawione tą samą ramką.
+- Atlas: 56 nowych + Shadow w `art/ui/ui_shop_04.png` (komórki 192–248), 23 zmienione w `ui_shop_02.png` (te same
+  komórki); `Data/UiArt`, `Data/UiArtSheets`. Testy `uiart`, `artassets`, `maprelief` (`import_ui.py` pisze w
+  `Data/UiArt` nowe kadry 4 przebudowanych regionów z SVG wiki, a `MAP_FRAMES` mają zostać stare).
+  `docs/wyglad/BRAKI-GRAFIK.md` sekcja C pusta.
+- Paczka `do_wgrania\ikony_strojow_2026-12-12` wgrana przez właściciela 15:27: `ui_shop_02` 125520997241932,
+  `ui_shop_04` 130440963762888 (próbki pikseli przez `EditableImage` zgodne z plikami), id w `Data/UiArtSheets`.
+- Peleryny: 6 GLB z `2026-12-12_peleryny` zaimportowane i przeniesione do `Assets.ClassLooks` przez MCP (stare
+  w `ServerStorage._StareImporty.peleryny_stare_2026-12-12`; pierwszy import to był stary folder `2026-12-12_brakujace`,
+  44 duplikaty odłożone do `_StareImporty.duplikaty_2026-12-12`). Miejsce czeka na Ctrl+S właściciela.

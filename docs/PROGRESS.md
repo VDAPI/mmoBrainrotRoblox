@@ -100,8 +100,9 @@
   `Assets.ClassLooks` i 60 warstw w `Assets.Layered` zaimportowane i rozłożone (komplet sprawdzony przez MCP: 15/15
   wyglądów, klatki warstw w łańcuchu). Nieobejrzane w Studio Play: kołysanie peleryn, pół fraka i tabardów, hełm
   i kaptur na głowie, naramienniki przy ruchach rąk, kolory wariantów. 2026-12-12 peleryny (właściciel: „tektura na
-  plecach”): poprawka w kodzie działa ze starymi zestawami; nowe GLB 6 zestawów z peleryną (fałdy, góra osobno, mniejsze
-  naramienniki płytowej i mrocznej) czekają na import właściciela (`do_wgrania\stroje_warstwowe\2026-12-12_peleryny`).
+  plecach”): poprawka w kodzie (`ClassKits.Sway.face`, `ClothSway.hang`) i nowe GLB 6 zestawów z peleryną (fałdy, góra
+  osobno, mniejsze naramienniki płytowej i mrocznej) zaimportowane i przeniesione do `Assets.ClassLooks` przez MCP
+  (stare w `ServerStorage._StareImporty`); miejsce czeka na Ctrl+S właściciela.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`

@@ -583,6 +583,8 @@
   lamówek cięte tym samym `cut`; po budowie obejrzyj wiersz chodu w `<model>.png` (prześwity, gołe nogi, druty lamówek).
   Panel, którego góra leży na barkach (peleryna): build zapisuje w `tools/layered/sway/<kit>.json` `face` (twarz pod
   zawiasem), bez tego gra odpycha go od pleców (2026-12-12).
+  Ikona w garderobie: render modelu `tools/icons/outfit_icons.py`, ramka `outfit_icon_frame.py` do
+  `Graphics\tylko_2d\kosmetyki`, potem `import_ui.py --only kosmetyki` (`tools/icons/README.md` → „Ikony strojów”).
 - **Pet ze szkieletem (Blender)** (2026-12-11): specyfikacja `tools/pets/spec_<id>.py` (kształty SDF, kości, malowanie;
   czworonóg dziedziczy `quad.py`), budowa `cd /tmp && python <repo>/tools/pets/build.py <id...>` (bpy 5.3.1 jako moduł,
   Python 3.13; wyjście `/tmp/pets_out/build`: `pet_<id>.glb`, tekstury, `pet_<id>.json`, podgląd). GLB do `art/pets/`,

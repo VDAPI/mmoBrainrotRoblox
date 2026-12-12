@@ -107,10 +107,35 @@ py -3 tools/icons/import_ui.py --report | --check-ids | --selftest
   `BRAKI-GRAFIK*.md`, których jeszcze nie ma), podgląd `build/ui/import_preview.png`, lista `build/ui/do_wgrania.txt`.
 - Kadr map malowanych: `viewBox` z `wiki/public/img/maps/<mapId>.svg` (najpierw `lune run tools/wikimap.luau`, gdy mapy
   się zmieniły); poprawka w `tools/icons/map_frames_override.json`.
+- Uwaga (2026-12-12): `MAP_FRAMES` w `Data/UiArt` dla `meadows`, `duskwood`, `ashen`, `frostpeak` zostają stare
+  (kadr starych malowanych map, które gra odrzuca: `maprelief.spec`), a import pisze nowe z SVG. Po imporcie przywróć
+  te 4 wiersze z `git show HEAD:src/shared/Data/UiArt.luau`.
 - `--check-ids` (nic nie pisze): wiersz na plik, `""` albo `rbxassetid://<cyfry>`, pliki istnieją; „Wgrane: n/m”.
 - `--selftest`: sztuczny folder w `build/ui/selftest` (mapowanie, odrzucenia, sylwetka, rogi kafelka, mapa niekwadratowa,
   stałe komórki, determinizm, id).
 - Wgranie: `docs/ANIMACJE.md` §10.
+
+## Ikony strojów z modeli gry (2026-12-12)
+
+Strój na zestawie (`Data/Cosmetics`: `kit` + kolory) bez obrazka dostaje render swojego modelu: części zestawu jak w grze
+(`tools/layered/kitview.kit_on_body`) na ciemnym manekinie BlockyCharacter, ¾ z przodu, przezroczyste tło. Wymaga bpy
+5.3 (Python 3.13, jak `tools/layered`), szablonów Roblox (nie w repo) i GLB zestawów (`rc/stroje-zrodla` `art/kits_src`,
+`kit_lc_*.glb` i `kit_parts.glb`).
+
+```
+lune run tools/icons/outfit_icons_data.luau build/outfit_icons/outfits.json
+python -I tools/icons/outfit_icons.py --templates <szablony> --kits <GLB> --data build/outfit_icons/outfits.json --out build/outfit_icons/render [--ids a,b | --all]
+python3 tools/icons/outfit_icon_frame.py <Graphics>/tylko_2d/kosmetyki build/outfit_icons/render/*.png
+py -3 tools/icons/import_ui.py --only kosmetyki
+```
+
+- `outfit_icons_data.luau`: stroje z `kit`, kolory ról (`ClassKit.colors`), rola każdej części, materiały ról, czy jest
+  już obrazek. `outfit_icons.py`: domyślnie tylko stroje bez obrazka, Cycles na CPU (~10–25 s na ikonę, 4 procesy
+  równolegle działają). `outfit_icon_frame.py`: 512², ciepła poświata za postacią, cień pod stopami, ciemny kontur
+  (postać czyta się na tincie karty garderoby, `Theme.tint(def.color)`), 4 prawie przezroczyste kropki w rogach trzymają
+  kwadrat przy przycinaniu `fit_icon`.
+- Stare malowane ikony na ciemnym tle: tło wycięte (rembg `isnet-general-use`), potem ta sama ramka; oryginały
+  w `Graphics\_oryginaly\<data>_stroje`.
 
 ## Lista blokad treści (IMPORT-GRAFIK 2026-10-14)
 
