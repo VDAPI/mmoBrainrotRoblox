@@ -97,7 +97,7 @@ local function layer(t: { [string]: any }): Layer
 end
 
 local function style(t: { [string]: any }): Style
-	local layers = {}
+	local layers = {} :: { any }
 	for _, l in t.layers do
 		table.insert(layers, layer(l))
 	end
@@ -148,7 +148,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.75, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.4, range = 10, color = 1 },
 	}),
 	-- ice shards hovering round the body, a frosty ring on the ground and a cold mist at the ankles
@@ -194,7 +194,7 @@ local STYLES: { [string]: Style } = {
 				rise = 0.2,
 				color = 3,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.2, range = 9, color = 1 },
 	}),
 	-- dark smoke rising round the body, a slow violet swirl and violet sparks
@@ -239,7 +239,7 @@ local STYLES: { [string]: Style } = {
 				rise = 1.5,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 0.8, range = 8, color = 1 },
 	}),
 	-- flames licking up from the ground and embers flying high
@@ -285,7 +285,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.6, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 2, range = 10, color = 1 },
 	}),
 	-- warm fireflies wandering round the character, a soft glow of a hearth on the ground
@@ -327,7 +327,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.7, 1 },
 				color = 2,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.6, range = 12, color = 1 },
 	}),
 	-- rose petals drifting down round the character with a few green leaves, a rose ring on the ground
@@ -375,7 +375,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.4, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1, range = 9, color = 1 },
 	}),
 	-- a turning sunburst behind the back, stars rising, a ring of light on the ground
@@ -418,7 +418,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.2, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.6, range = 10, color = 1 },
 	}),
 	-- a sand storm: a dusty whirl on the ground, sand blowing round the legs, glints of gold
@@ -465,7 +465,7 @@ local STYLES: { [string]: Style } = {
 				rise = 2,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 0.9, range = 8, color = 1 },
 	}),
 	-- a crown of laurel leaves over the head with golden sparks, leaves falling
@@ -511,7 +511,7 @@ local STYLES: { [string]: Style } = {
 				light = 0.1,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1, range = 9, color = 2 },
 	}),
 	-- a pillar of light: white streaks shooting up from the ground, a crown of stars, a glow round the body
@@ -565,7 +565,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.7, 1 },
 				color = 2,
 			},
-		},
+		} :: { any },
 		light = { brightness = 2.2, range = 12, color = 2 },
 	}),
 	-- spirits of the ancestors: pale teal wisps and feathers drifting round the body
@@ -611,7 +611,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.4, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.1, range = 9, color = 1 },
 	}),
 	-- snow falling round the character from over the head, a ring of ice standing round the feet
@@ -658,7 +658,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.5, 1 },
 				color = 2,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.2, range = 9, color = 2 },
 	}),
 
@@ -688,7 +688,7 @@ local STYLES: { [string]: Style } = {
 				size = { 0.5, 0 },
 				color = 1,
 			},
-		},
+		} :: { any },
 	}),
 	-- a violet mist left in the steps, spreading and fading, a soft glow on the ground
 	trail_mist = style({
@@ -719,7 +719,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.3, 1 },
 				color = 2,
 			},
-		},
+		} :: { any },
 	}),
 	-- snowflakes thrown up by the steps, twirling down
 	trail_vip_snowfall = style({
@@ -747,7 +747,7 @@ local STYLES: { [string]: Style } = {
 				size = { 0.35, 0 },
 				color = 1,
 			},
-		},
+		} :: { any },
 	}),
 	-- green leaves and little white flowers springing from the steps
 	trail_vip_thaw = style({
@@ -794,7 +794,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.5, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 	}),
 	-- ice crystals sprayed from the steps, snow powder and frosty rings on the ground
 	trail_s1_snowdrift = style({
@@ -837,7 +837,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.3, 1 },
 				color = 2,
 			},
-		},
+		} :: { any },
 	}),
 
 	-- Weapon effects (the weapon itself glows) ----------------------------------------------------------------
@@ -870,7 +870,7 @@ local STYLES: { [string]: Style } = {
 				rise = 3,
 				color = 2,
 			},
-		},
+		} :: { any },
 		light = { brightness = 2, range = 9, color = 1 },
 	}),
 	-- a blade of clear ice: glassy blue, cold mist sinking from it, glints
@@ -898,7 +898,7 @@ local STYLES: { [string]: Style } = {
 				size = { 0.4, 0 },
 				color = 2,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.2, range = 7, color = 1 },
 	}),
 	-- a holy blade: white-gold light breathing slowly, a turning sunburst, motes of light
@@ -927,7 +927,7 @@ local STYLES: { [string]: Style } = {
 				rise = 0.8,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 2.4, range = 10, color = 1 },
 	}),
 	-- starlight: a moving night-sky shimmer over the blade and twinkling stars
@@ -953,7 +953,7 @@ local STYLES: { [string]: Style } = {
 				alpha = { 0.5, 1 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.4, range = 8, color = 1 },
 	}),
 	-- red-hot bronze beating like a heart, sparks grinding off and falling
@@ -983,7 +983,7 @@ local STYLES: { [string]: Style } = {
 				light = 0,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.6, range = 8, color = 1 },
 	}),
 	-- a star blade: its glow shifting between gold and sky blue, stars popping round it
@@ -1008,7 +1008,7 @@ local STYLES: { [string]: Style } = {
 				size = { 0.35, 0 },
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1.8, range = 9, color = 1 },
 	}),
 	-- rime: a frosted white blade, snow falling from it, cold smoke
@@ -1040,7 +1040,7 @@ local STYLES: { [string]: Style } = {
 				rise = -0.6,
 				color = 1,
 			},
-		},
+		} :: { any },
 		light = { brightness = 1, range = 7, color = 2 },
 	}),
 }

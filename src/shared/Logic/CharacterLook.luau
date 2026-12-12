@@ -823,7 +823,8 @@ local function mixHex(a: string, b: string, t: number): string
 	local function channel(hex: string, i: number): number
 		return tonumber(string.sub(hex, i, i + 1), 16) or 128
 	end
-	local ha, hb = string.gsub(a, "#", ""), string.gsub(b, "#", "")
+	local ha: string = (string.gsub(a, "#", ""))
+	local hb: string = (string.gsub(b, "#", ""))
 	local out = "#"
 	for i = 1, 5, 2 do
 		local v = channel(ha, i) + (channel(hb, i) - channel(ha, i)) * t

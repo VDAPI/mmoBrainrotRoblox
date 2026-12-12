@@ -1201,7 +1201,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		ZIndex = 5,
 		[Children] = {
 			-- owner 2026-12-12: every mount to try a mount skin on (‹ name ›), the active one first
-			(function(): Frame
+			(function(): any
 				local function current(): string
 					return Fusion.peek(shownMount) or Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
 				end
@@ -1215,7 +1215,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					end
 					shownMount:set(list[(index - 1 + by) % #list + 1].id)
 				end
-				local function arrow(name: string, glyph: string, x: number, by: number): TextButton
+				local function arrow(name: string, glyph: string, x: number, by: number): any
 					return scope:New("TextButton")({
 						Name = name,
 						AnchorPoint = Vector2.new(x, 0),
@@ -1232,7 +1232,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 							step(by)
 						end,
 						[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
-					}) :: TextButton
+					}) :: any
 				end
 				return scope:New("Frame")({
 					Name = "MountPick",
@@ -1270,7 +1270,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 							[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
 						}),
 					},
-				}) :: Frame
+				}) :: any
 			end)(),
 			-- owner 2026-12-12: what the preview wears on the outfit and dye tabs (outfit + dye), ✕ back to the worn ones,
 			-- (i) what a dye is
