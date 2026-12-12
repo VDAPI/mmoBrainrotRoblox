@@ -364,10 +364,6 @@ local Config = {
 		},
 		maxSeconds = 14 * 24 * 3600,
 	},
-	-- ... and takes one level down for goldPerLevel x level gold (at least goldMin), not below minLevel, once per
-	-- cooldown seconds, only with no equipped item above the new level. Owner 2026-12-11 ("too cheap"): 250 -> 1200
-	-- (~4-6 h of farming).
-	LevelDown = { goldPerLevel = 1200, goldMin = 12000, minLevel = 10, cooldown = 20 * 3600 },
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item

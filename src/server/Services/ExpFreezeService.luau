@@ -1,10 +1,9 @@
 --!strict
--- Owner 2026-12-10: the Monk of Oblivion's EXP freeze and level down (Data/Npcs services "expfreeze" / "leveldown",
--- rules Logic/ExpFreeze). Owner 2026-12-11: BuyExpFreeze(npcId, option id) pays the option's gold and moves
+-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze (Data/Npcs service "expfreeze", rules Logic/ExpFreeze; the level
+-- down was removed by the owner 2026-12-12). Owner 2026-12-11: BuyExpFreeze(npcId, option id) pays the option's gold and moves
 -- character.expFrozenUntil (Util/Clock seconds) on by its time; UnfreezeExp(npcId) ends the freeze early for free; while
--- frozen LevelService.GiveExp gives nothing. LevelDown(npcId): one level down through LevelService.SetLevel (points, paths and
--- skill ranks fit the lower level) for gold, once per cooldown. Both next to the monk, out of combat, in one block
--- without yields (a double click cannot pay twice).
+-- frozen LevelService.GiveExp gives nothing. Next to the monk, out of
+-- combat, in one block without yields (a double click cannot pay twice).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,7 +12,6 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local ExpFreeze = require(Shared.Logic.ExpFreeze)
-local ItemRoll = require(Shared.Logic.ItemRoll)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
@@ -23,14 +21,12 @@ local log = Log.new("ExpFreezeService")
 
 local ExpFreezeService = {
 	Name = "ExpFreezeService",
-	Deps = { "PlayerStateService", "NpcService", "ResourceService", "LevelService", "ArenaService" },
+	Deps = { "PlayerStateService", "NpcService", "ResourceService" },
 }
 
 local PlayerStateService: any
 local NpcService: any
 local ResourceService: any
-local LevelService: any
-local ArenaService: any
 
 -- The common checks of both services: (character, nil) or (nil, error key).
 local function atMonk(player: Player, npcId: string, service: string): (Types.CharacterData?, string?)
@@ -98,48 +94,15 @@ local function unfreezeExp(player: Player, npcId: string): (boolean, string?)
 	return true, nil
 end
 
-local function gearLevel(char: Types.CharacterData): number
-	local top = 1
-	for _, item in char.equipment do
-		top = math.max(top, ItemRoll.requiredLevel(item))
-	end
-	return top
-end
-
-local function levelDown(player: Player, npcId: string): (boolean, string?)
-	local char, err = atMonk(player, npcId, "leveldown")
-	if not char then
-		return false, err
-	end
-	if ArenaService.InQueue(player) or ArenaService.InMatch(player) then
-		return false, "leveldown.error.arena"
-	end
-	local now = os.time()
-	local ok, why, price = ExpFreeze.checkLevelDown(char.level, char.gold, char.levelDownAt, now, gearLevel(char))
-	if not ok then
-		return false, why
-	end
-	local from = char.level
-	pay(player, price, "leveldown")
-	PlayerStateService.Set(player, { "character", "levelDownAt" }, now)
-	LevelService.SetLevel(player, from - 1)
-	Net.Fire(player, "Toast", "leveldown.done", { level = from - 1 }, "success")
-	log:info("%s went down from level %d for %d gold", player.Name, from, price)
-	return true, nil
-end
-
 function ExpFreezeService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	NpcService = registry.Get("NpcService")
 	ResourceService = registry.Get("ResourceService")
-	LevelService = registry.Get("LevelService")
-	ArenaService = registry.Get("ArenaService")
 end
 
 function ExpFreezeService.Start()
 	Net.Handle("BuyExpFreeze", buyExpFreeze)
 	Net.Handle("UnfreezeExp", unfreezeExp)
-	Net.Handle("LevelDown", levelDown)
 end
 
 return ExpFreezeService

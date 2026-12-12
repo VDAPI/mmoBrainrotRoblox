@@ -88,7 +88,6 @@ local SERVICE_ICONS: { [string]: string } = {
 	portalshop = "◈", -- S160k: the Portal Master's teleport stones
 	expreset = "⌛", -- owner 2026-12-08: the Monk of Oblivion
 	expfreeze = "⌛", -- owner 2026-12-10: the Monk of Oblivion
-	leveldown = "⌛", -- owner 2026-12-10: the Monk of Oblivion
 }
 
 -- The item a shop entry sells (S31: the same instance as the shop window and the price).

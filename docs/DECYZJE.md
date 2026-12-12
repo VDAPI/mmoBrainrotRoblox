@@ -6705,3 +6705,6 @@
   z zakładanym okapem 0,3, a dachy wystają dużo dalej, więc rdzeń wychodził przez fasady. Teraz rdzeń to ułamek pudełka
   modelu (połowa szerokości, 0,6 głębokości, wysokość pięter z zapasem pod dach), zawsze wewnątrz ścian; bez osobnego
   skrzydła drzwi (mogło stać przed ścianą). Przez drzwi i okna widać ciemne deski w środku.
+## 2026-12-12 Mnich Zapomnienia bez cofania poziomu (właściciel)
+- Usługa „Cofnij poziom” usunięta (usługa NPC, remote `LevelDown`, `Config.LevelDown`, teksty); zostają zamrożenie EXP
+  na czas i cofnięcie EXP. Pole `character.levelDownAt` zostaje w starych zapisach, nieużywane.

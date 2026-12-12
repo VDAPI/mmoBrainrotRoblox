@@ -63,7 +63,6 @@ local SERVICE_CATEGORY: { [string]: string } = {
 	look = "shop",
 	expreset = "shop", -- owner 2026-12-08: the Monk of Oblivion (a paid service)
 	expfreeze = "shop", -- owner 2026-12-10: the Monk of Oblivion
-	leveldown = "shop", -- owner 2026-12-10: the Monk of Oblivion
 	blacksmith = "smith",
 	deposit = "bank",
 	mail = "bank",

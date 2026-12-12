@@ -30,7 +30,6 @@ export type Service =
 	| "portalshop" -- S160k: the Portal Master's teleport stones for Dragon Shards (Data/PortalShop)
 	| "expreset" -- owner 2026-12-08: the Monk of Oblivion, the current level's EXP back to 0 for gold (Logic/ExpReset)
 	| "expfreeze" -- owner 2026-12-10: the Monk of Oblivion, no EXP gained until unfrozen (Logic/ExpFreeze)
-	| "leveldown" -- owner 2026-12-10: the Monk of Oblivion, one level down for gold (Logic/ExpFreeze)
 
 export type NpcDef = {
 	id: string,
@@ -318,7 +317,7 @@ townsfolk(
 	"oblivion_monk",
 	{ body = "#3B3650", accent = "#B9A9E3" },
 	"⌛",
-	{ services = { "talk", "expfreeze", "expreset", "leveldown" } }
+	{ services = { "talk", "expfreeze", "expreset" } } -- owner 2026-12-12: no level down any more
 )
 
 -- S102: an NPC of a region map standing on a prepared spot of Areas.byMap[map].npcSpots (S27 on the Meadows, S103-S108

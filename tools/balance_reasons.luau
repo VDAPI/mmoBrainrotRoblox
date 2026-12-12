@@ -159,7 +159,6 @@ return {
 		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
-		"LevelDown", -- owner 2026-12-10: the Monk of Oblivion's level down (a gold sink outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",

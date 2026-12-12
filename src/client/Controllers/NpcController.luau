@@ -22,7 +22,6 @@ local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local ExpReset = require(ReplicatedStorage.Shared.Logic.ExpReset)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local HuntShopWindow = require(script.Parent.Parent.UI.Screens.HuntShopWindow)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local PortalShopWindow = require(script.Parent.Parent.UI.Screens.PortalShopWindow)
@@ -228,48 +227,6 @@ local function expFreeze(npcId: string, optionId: string)
 	})
 end
 
--- Owner 2026-12-10: the Monk of Oblivion's level down: one confirmation with both levels and the price; the cooldown and
--- the equipped items too high for the new level are named before the window opens.
-local function levelDown(npcId: string)
-	local level = State.Get({ "character", "level" }) or 1
-	local gold = State.Get({ "character", "gold" }) or 0
-	local last = State.Get({ "character", "levelDownAt" })
-	local gear = 1
-	for _, item in State.Get({ "character", "equipment" }) or {} do
-		gear = math.max(gear, ItemRoll.requiredLevel(item))
-	end
-	local now = workspace:GetServerTimeNow()
-	local ok, err, price = ExpFreeze.checkLevelDown(level, gold, last, now, gear)
-	if not ok and err ~= "shop.error.gold" then
-		local text = if err == "leveldown.error.cooldownNow"
-			then Text.now("leveldown.error.cooldown", { time = Format.timeLong(ExpFreeze.cooldownLeft(last, now)) })
-			elseif err == "leveldown.error.gearNow" then Text.now("leveldown.error.gear", { level = level })
-			else Text.now(err or "error.internal")
-		Sounds.play("error")
-		Toast.push(text, "warning")
-		return
-	end
-	WindowManager.ShowModal({
-		Title = Text.now("leveldown.title"),
-		Message = Text.now("leveldown.message", { from = level, to = level - 1, gold = Format.number(price) }),
-		Details = Text.now("leveldown.message.info", {
-			min = Config.LevelDown.minLevel,
-			hours = math.floor(Config.LevelDown.cooldown / 3600),
-		}),
-		ConfirmText = Text.now("leveldown.confirm"),
-		CancelText = Text.now("common.cancel"),
-		Variant = "danger",
-		OnConfirm = function(): (boolean, string?)
-			local done, failure = Net.Invoke("LevelDown", npcId)
-			if done then
-				Sounds.play("coin")
-				return true, nil
-			end
-			return false, Text.now(failure or "error.internal")
-		end,
-	})
-end
-
 -- S95: leads to the vendor of the player's class (the dealer's "Where can I buy gear?", the shop's "Guide me").
 function NpcController.GuideToNpc(npcId: string)
 	local def = Npcs.get(npcId)
@@ -336,10 +293,6 @@ function NpcController.OpenService(service: string)
 	elseif string.sub(service, 1, 10) == "expfreeze:" then
 		WindowManager.Close("npc")
 		expFreeze(npcId, string.sub(service, 11))
-		return
-	elseif service == "leveldown" then
-		WindowManager.Close("npc")
-		levelDown(npcId)
 		return
 	elseif service == "arenashop" or service == "arena" then
 		-- S128: the arena window at the Arena Master (the shop's buttons work), "arenashop" on the shop tab; it closes

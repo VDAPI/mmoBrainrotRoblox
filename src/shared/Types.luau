@@ -259,7 +259,7 @@ export type CharacterData = {
 	-- the last level down there (its cooldown; nil = never)
 	expFrozen: boolean?, -- the old switch (2026-12-10): true = frozen until unfrozen at the monk
 	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
-	levelDownAt: number?,
+	levelDownAt: number?, -- unused since owner 2026-12-12 removed the level down (kept for old saves)
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)
 	-- S125: EXP gained in the UTC week `week` (Logic/Time.weekNumber) from Data/Leaderboards.WEEK_SOURCES; `b` = bracket

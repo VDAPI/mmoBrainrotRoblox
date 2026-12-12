@@ -41,24 +41,9 @@ describe("ExpFreeze", function()
 		expect((ExpFreeze.leftText(3 * 86400))).toBe("expfreeze.left.days")
 	end)
 
-	it("level down: floor, cooldown, gear and gold", function()
-		local rules = Config.LevelDown
-		local price = ExpFreeze.levelDownCost(40)
-		local now = 1_000_000
-		expect((ExpFreeze.checkLevelDown(40, price, nil, now, 39))).toBe(true)
-		expect(select(2, ExpFreeze.checkLevelDown(rules.minLevel, 10 ^ 9, nil, now, 1))).toBe("leveldown.error.min")
-		expect((ExpFreeze.checkLevelDown(rules.minLevel + 1, 10 ^ 9, nil, now, 1))).toBe(true)
-		expect(select(2, ExpFreeze.checkLevelDown(40, price, now - 60, now, 1))).toBe("leveldown.error.cooldownNow")
-		expect((ExpFreeze.checkLevelDown(40, price, now - rules.cooldown, now, 1))).toBe(true)
-		expect(select(2, ExpFreeze.checkLevelDown(40, price, nil, now, 40))).toBe("leveldown.error.gearNow")
-		expect(select(2, ExpFreeze.checkLevelDown(40, price - 1, nil, now, 1))).toBe("shop.error.gold")
-		expect(ExpFreeze.cooldownLeft(now - 60, now)).toBe(rules.cooldown - 60)
-		expect(ExpFreeze.cooldownLeft(nil, now)).toBe(0)
-	end)
-
 	it("lives at the monk", function()
 		local monk = Npcs.get("oblivion_monk")
 		expect(monk and table.find(monk.services, "expfreeze") ~= nil).toBe(true)
-		expect(monk and table.find(monk.services, "leveldown") ~= nil).toBe(true)
+		expect(monk and table.find(monk.services, "leveldown") == nil).toBe(true) -- owner 2026-12-12: removed
 	end)
 end)

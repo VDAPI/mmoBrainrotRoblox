@@ -16732,3 +16732,7 @@ Zgłoszenia właściciela z gry na żywo.
   `Admin/Monsters` tak samo. Model: `Balance` (pasma S32/G7/G8, raporty S134c/S134e/S146/S149, GLOBAL_REPORT_ONLY
   „2026-12-11”), `SkillModel.pvpTickRatio` (ten sam pancerz w obu przebiegach), `BalanceTables.ALLOWED_1_20_DIFFS`
   (`quest_budget allowed`), balance.spec S134b czyta dozwolone wartości. Tempo i czasy bossów bez zmian (boss_solo_diag).
+
+## 2026-12-12 Usunięte cofanie poziomu u mnicha
+- `ExpFreezeService` bez `LevelDown`, `Logic/ExpFreeze` bez `levelDownCost` / `cooldownLeft` / `checkLevelDown`,
+  `NpcController`, `Data/Npcs`, `WorldMap/Cards`, `MapMarkers`, `Net/Definitions`, teksty pl/en, test, dane wiki.
