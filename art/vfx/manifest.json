@@ -364,6 +364,61 @@
       "frames": 4,
       "hash": "3fda314b992b3a24",
       "custom": false
+    },
+    {
+      "key": "snowflake",
+      "file": "snowflake.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "85ab216a8f7899f6",
+      "custom": false
+    },
+    {
+      "key": "petal",
+      "file": "petal.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "8e261992113b2f61",
+      "custom": false
+    },
+    {
+      "key": "leafOne",
+      "file": "leaf_one.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "597195366d6c52a9",
+      "custom": false
+    },
+    {
+      "key": "flame",
+      "file": "flame.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "49a4ed45c8fd9c06",
+      "custom": false
+    },
+    {
+      "key": "laurel",
+      "file": "laurel.png",
+      "w": 256,
+      "h": 256,
+      "kind": "particle",
+      "grid": null,
+      "frames": null,
+      "hash": "9bb429b5f7fd4139",
+      "custom": false
     }
   ]
 }

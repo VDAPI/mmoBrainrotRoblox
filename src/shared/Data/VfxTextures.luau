@@ -312,6 +312,21 @@ local list: { [string]: Texture } = {
 		mode = "random",
 		emission = 0,
 	}),
+	-- 2026-12-12 (owner: every cosmetic effect distinctive, Data/CosmeticStyles): single images; until uploaded the
+	-- nearest uploaded texture stands in
+	snowflake = t({
+		id = "",
+		file = "snowflake.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 1,
+		stand = "star",
+	}),
+	petal = t({ id = "", file = "petal.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
+	leafOne = t({ id = "", file = "leaf_one.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
+	flame = t({ id = "", file = "flame.png", w = 256, h = 256, kind = "particle", emission = 1, stand = "glow" }),
+	laurel = t({ id = "", file = "laurel.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
@@ -349,6 +364,11 @@ local ORDER = {
 	"rays",
 	"swirl",
 	"leaf",
+	"snowflake",
+	"petal",
+	"leafOne",
+	"flame",
+	"laurel",
 }
 
 -- Rune circle of a class (Classes ids), magicCircle for anything else.

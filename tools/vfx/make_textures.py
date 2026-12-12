@@ -956,6 +956,106 @@ def draw_leaf(key, w, h):
     return grid(frames, 2, fs)
 
 
+# 2026-12-12 (owner: every aura, trail and weapon effect distinctive): single images for the cosmetic effects (Data/
+# CosmeticStyles). The wardrobe's preview draws particles as still decals, so a flipbook cannot stand in there.
+def draw_snowflake(key, w, h):
+    """A six-armed snowflake with two pairs of side branches on every arm."""
+    _ = rng_for(key)
+
+    def body(draw, img, k):
+        u = w * k
+        c = u / 2
+        lw = 0.045 * u
+        for i in range(6):
+            a = i / 6 * TAU
+            polyline(draw, place([(0, 0), (0, -0.42)], c, c, a, u), lw)
+            for at, arm in ((-0.2, 0.13), (-0.31, 0.09)):
+                for side in (-1, 1):
+                    polyline(draw, place([(0, at), (side * arm * 0.8, at - arm)], c, c, a, u), lw * 0.8)
+        circle(draw, c, c, 0.07 * u, fill=255)
+
+    return supersample(body, w, h)
+
+
+def draw_petal(key, w, h):
+    """One rose petal: round at the top narrowing to a point, a faint crease down the middle."""
+    _ = rng_for(key)
+
+    def body(draw, img, k):
+        u = w * k
+        draw.ellipse((0.2 * u, 0.1 * u, 0.8 * u, 0.62 * u), fill=235)
+        draw.polygon([(0.23 * u, 0.48 * u), (0.77 * u, 0.48 * u), (0.5 * u, 0.92 * u)], fill=235)
+        draw.line([(0.5 * u, 0.3 * u), (0.5 * u, 0.8 * u)], fill=190, width=max(1, int(0.015 * u)))
+
+    return blur(supersample(body, w, h), 1)
+
+
+def draw_leaf_one(key, w, h):
+    """One pointed leaf with a midrib (a single image of the leaf flipbook)."""
+    _ = rng_for(key)
+
+    def body(draw, img, k):
+        unit = w * k
+        left, right = [], []
+        for j in range(25):
+            t = j / 24
+            y = 0.08 + 0.84 * t
+            x = 0.5 + 0.05 * math.sin(math.pi * t)
+            half = 0.2 * math.sin(math.pi * t) ** 0.8
+            left.append(((x - half) * unit, y * unit))
+            right.append(((x + half) * unit, y * unit))
+        draw.polygon(left + list(reversed(right)), fill=215)
+        rib = [((0.5 + 0.05 * math.sin(math.pi * j / 24)) * unit, (0.08 + 0.84 * j / 24) * unit) for j in range(25)]
+        draw.line(rib, fill=255, width=max(1, int(0.022 * unit)))
+        for j in range(3, 21, 4):
+            t = j / 24
+            x0, y0 = rib[j]
+            half = 0.16 * math.sin(math.pi * t) ** 0.8 * unit
+            for side in (-1, 1):
+                draw.line([(x0, y0), (x0 + side * half, y0 - 0.06 * unit)], fill=255, width=max(1, int(0.01 * unit)))
+
+    return supersample(body, w, h)
+
+
+def draw_flame(key, w, h):
+    """One flame tongue pointing up with a bright core (a still of the fire flipbook)."""
+    rng = rng_for(key)
+    n = noise_sampler(value_noise(rng, w, h, 4, 2), w, h)
+
+    def fn(x, y):
+        u, v = x / w - 0.5, y / h
+        t = (v - 0.06) / 0.86
+        if t <= 0 or t >= 1:
+            return 0.0
+        half = 0.3 * (t ** 0.75 if t < 0.74 else math.sqrt(max(0.0, 1 - ((t - 0.74) / 0.26) ** 2)) * 0.8 ** 0.75)
+        sway = 0.06 * (1 - t) * math.sin(t * 7)
+        d = abs(u - sway) / max(0.001, half)
+        f = 1 - d - (n(x, y) - 0.5) * 0.5 * (1 - 0.5 * t)
+        return max(smoothstep(0.35, 0.5, f), 0.55 * smoothstep(0.0, 0.1, f))
+
+    return blur(field(w, h, fn), 2)
+
+
+def draw_laurel(key, w, h):
+    """A laurel sprig: a gently bent stem with pairs of narrow leaves and one at the tip."""
+    _ = rng_for(key)
+
+    def body(draw, img, k):
+        u = w * k
+        stem = [((0.5 + 0.1 * math.sin(math.pi * t)) * u, (0.88 - 0.68 * t) * u) for t in [j / 20 for j in range(21)]]
+        draw.line(stem, fill=255, width=max(1, int(0.025 * u)))
+        leaf = [(math.sin(t / 10 * math.pi) * 0.22, -t / 10) for t in range(11)]
+        leaf += [(-x, y) for x, y in reversed(leaf)]
+        for j in (4, 8, 12, 16):
+            x0, y0 = stem[j]
+            for side in (-1, 1):
+                draw.polygon(place(leaf, x0, y0, side * 0.85, 0.19 * u), fill=230)
+        x0, y0 = stem[-1]
+        draw.polygon(place(leaf, x0, y0 + 0.02 * u, 0.15, 0.15 * u), fill=230)
+
+    return supersample(body, w, h)
+
+
 TEXTURES = [
     ("glow", "glow.png", 256, 256, "particle", None, None, False, draw_glow),
     ("spark", "spark.png", 128, 128, "particle", None, None, False, draw_spark),
@@ -991,6 +1091,12 @@ TEXTURES = [
     ("rays", "rays.png", 512, 512, "particle", None, None, False, draw_rays),
     ("swirl", "swirl.png", 512, 512, "beam", None, None, False, draw_swirl),
     ("leaf", "leaf.png", 1024, 1024, "particle", "2x2", 4, False, draw_leaf),
+    # 2026-12-12 cosmetic effects
+    ("snowflake", "snowflake.png", 256, 256, "particle", None, None, False, draw_snowflake),
+    ("petal", "petal.png", 256, 256, "particle", None, None, False, draw_petal),
+    ("leafOne", "leaf_one.png", 256, 256, "particle", None, None, False, draw_leaf_one),
+    ("flame", "flame.png", 256, 256, "particle", None, None, False, draw_flame),
+    ("laurel", "laurel.png", 256, 256, "particle", None, None, False, draw_laurel),
 ]
 
 

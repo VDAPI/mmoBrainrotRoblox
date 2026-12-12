@@ -171,17 +171,17 @@ add("outfit_ember", "outfit", 600, "♨", "#7A2A12", { weekly = true, color2 = "
 add("outfit_druid", "outfit", 350, "☘", "#5E7A3A", { weekly = true, color2 = "#A88A5A", parts = { "horns", "hood" } })
 add("outfit_saint", "outfit", 900, "☆", "#F4EFE0", { weekly = true, color2 = "#FFD86A", parts = { "halo", "cape" } })
 -- Auras
-add("aura_gold", "aura", 500, "✽", "#FFD86A", { weekly = true })
-add("aura_frost", "aura", 500, "❄", "#9ED8FF", { weekly = true })
-add("aura_shadow", "aura", 650, "🌙", "#7A3AB0", { weekly = true })
-add("aura_ember", "aura", 650, "♨", "#FF6A2A", { weekly = true })
+add("aura_gold", "aura", 500, "✽", "#FFD86A", { color2 = "#FFF6D0", weekly = true })
+add("aura_frost", "aura", 500, "❄", "#6FD6FF", { color2 = "#FFFFFF", weekly = true })
+add("aura_shadow", "aura", 650, "🌙", "#7A3AB0", { color2 = "#1E1430", weekly = true })
+add("aura_ember", "aura", 650, "♨", "#FF6A2A", { color2 = "#FFC35C", weekly = true })
 -- Trails
 add("trail_spark", "trail", 250, "≈", "#FFE08A", { weekly = true, color2 = "#FF9F1C" })
-add("trail_mist", "trail", 250, "≈", "#BFD8FF", { weekly = true, color2 = "#4A8FE7" })
+add("trail_mist", "trail", 250, "≈", "#B8B0FF", { weekly = true, color2 = "#5A4FCF" })
 -- Weapon effects
-add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { weekly = true })
-add("weapon_frost", "weapon", 400, "❄", "#8FD8FF", { weekly = true })
-add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { weekly = true })
+add("weapon_flame", "weapon", 400, "♨", "#FF7A2A", { color2 = "#FFC35C", weekly = true })
+add("weapon_frost", "weapon", 400, "❄", "#5FD0FF", { color2 = "#FFFFFF", weekly = true })
+add("weapon_holy", "weapon", 500, "☆", "#FFF2B0", { color2 = "#FFFFFF", weekly = true })
 -- Pets
 add("pet_fox", "pet", 600, "🦊", "#D9752E", {
 	weekly = true,
@@ -339,8 +339,8 @@ add("mountskin_lantern", "mountskin", 0, "🏮", "#8A8884", {
 -- S121: VIP cosmetics of the month (DESIGN-17 §2): given for good to an account with VIP in that UTC month.
 add("aura_vip_hearth", "aura", 0, "✽", "#FFB04A", { color2 = "#FFE3A0", obtain = { vipMonth = "202611" } })
 add("trail_vip_snowfall", "trail", 0, "❄", "#EAF6FF", { color2 = "#9ED8FF", obtain = { vipMonth = "202612" } })
-add("weapon_vip_starlight", "weapon", 0, "☆", "#CFE3FF", { obtain = { vipMonth = "202701" } })
-add("aura_vip_bloodrose", "aura", 0, "🌿", "#B3263A", { obtain = { vipMonth = "202702" } })
+add("weapon_vip_starlight", "weapon", 0, "☆", "#7C8CFF", { color2 = "#E8ECFF", obtain = { vipMonth = "202701" } })
+add("aura_vip_bloodrose", "aura", 0, "🌿", "#F06C9B", { color2 = "#7CC46A", obtain = { vipMonth = "202702" } })
 add("trail_vip_thaw", "trail", 0, "≈", "#8FD18B", { color2 = "#E8F6E0", obtain = { vipMonth = "202703" } })
 add("outfit_vip_herald", "outfit", 0, "👑", "#1F2E5A", {
 	color2 = "#E8C25A",
@@ -459,7 +459,7 @@ add("pet_hound", "pet", 0, "🐕", "#8A7A6A", {
 		colors = { base = "#8A7A6A", accent = "#E8E0CC", detail = "#3A2E24" },
 	},
 })
-add("aura_valor", "aura", 0, "★", "#E8C25A", { obtain = { pack = "starter_hero" } })
+add("aura_valor", "aura", 0, "★", "#5BA8FF", { color2 = "#FFFFFF", obtain = { pack = "starter_hero" } })
 
 -- S128 (DESIGN-17 §6): the arena cosmetics, never sold for shards (price 0, obtain.arena): bought with Arena Tokens at
 -- the Arena Master (Data/Arena.SHOP) or given as a season reward (Data/Arena.SEASON_REWARDS). On the wiki with the
@@ -475,8 +475,8 @@ add("aura_gladiator", "aura", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain 
 -- 2026-12-09 (owner: the arena shop needs things worth the tokens): the exclusive looks of the arena, only for Arena
 -- Tokens (Data/Arena.SHOP group "look"): two weapon effects (a gradient from color to color2, sparks and a glow,
 -- Util/CosmeticLook.applyWeapon) and a gladiator's barding for every mount
-add("weapon_gladiator", "weapon", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
-add("weapon_arenastar", "weapon", 0, "★", "#FFE08A", { color2 = "#FF9F1C", obtain = { arena = "shop" } })
+add("weapon_gladiator", "weapon", 0, "⚔", "#E0A040", { color2 = "#FFE6A0", obtain = { arena = "shop" } })
+add("weapon_arenastar", "weapon", 0, "★", "#FFD23A", { color2 = "#6AF0FF", obtain = { arena = "shop" } })
 add("mountskin_gladiator", "mountskin", 0, "⚔", "#5A3E24", {
 	color2 = "#D9A441",
 	obtain = { arena = "shop" },
@@ -491,7 +491,7 @@ add("frame_arena_season", "frame", 0, "☘", "#C9D1D9", {
 	obtain = { arena = "season" },
 	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "☘", glow = true },
 })
-add("aura_arena_season", "aura", 0, "☘", "#E8C25A", { color2 = "#FFF0B0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "☘", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
 
 -- S129 (DESIGN-17 §7): the frame of the top 10 of a Blood Moon region, never sold (obtain.event); on the wiki with the
 -- Blood Moon article (S131).
@@ -504,7 +504,7 @@ add("frame_bloodmoon", "frame", 0, "🌙", "#8E1A22", {
 -- S130 (DESIGN-17 §8): the Champion's Tournament rewards, never sold (obtain.event = "tourney"): the champion's aura
 -- (a bright golden crown of light, CosmeticLook.applyAura from the colours) and the finalist's frame (dark silver with
 -- crossed swords). On the wiki with the tournament article (S131).
-add("aura_champion", "aura", 0, "👑", "#F2C14E", { color2 = "#FFFFFF", obtain = { event = "tourney" } })
+add("aura_champion", "aura", 0, "👑", "#FFF4D6", { color2 = "#F2C14E", obtain = { event = "tourney" } })
 add("frame_tourney", "frame", 0, "⚔", "#6E7480", {
 	color2 = "#C9CED6",
 	obtain = { event = "tourney" },
@@ -536,8 +536,8 @@ add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 	wiki = false,
 	levelup = { style = "rings", color = "#8FD18B", color2 = "#E8D8A0" },
 })
-add("aura_ancestorfrost", "aura", 0, "❄", "#BFE8FF", {
-	color2 = "#5A8FC9",
+add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
+	color2 = "#2F6F86",
 	obtain = { achievement = "worldBoss3" },
 	wiki = false,
 })
@@ -591,8 +591,8 @@ add("dye_s1_midnight", "dye", 0, "◐", "#1A2440", {
 	wiki = false,
 	dye = { main = "#1A2440", second = "#B8C4D4" },
 })
-add("trail_s1_snowdrift", "trail", 0, "≈", "#EAF4FF", {
-	color2 = "#8FB8E0",
+add("trail_s1_snowdrift", "trail", 0, "≈", "#A8E6FF", {
+	color2 = "#3F7FC0",
 	obtain = { season = "s1" },
 	wiki = false,
 })
@@ -607,7 +607,7 @@ add("outfit_s1_frostwarden", "outfit", 0, "❄", "#1E2A4A", {
 	obtain = { season = "s1" },
 	wiki = false,
 })
-add("weapon_s1_rime", "weapon", 0, "❄", "#BFE3FF", { color2 = "#EAF6FF", obtain = { season = "s1" }, wiki = false })
+add("weapon_s1_rime", "weapon", 0, "❄", "#DDF2FF", { color2 = "#9ED8FF", obtain = { season = "s1" }, wiki = false })
 add("mountskin_s1_frost", "mountskin", 0, "❄", "#D8E0E8", {
 	color2 = "#1E2A4A",
 	obtain = { season = "s1" },

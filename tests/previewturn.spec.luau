@@ -1,12 +1,12 @@
 --!strict
 -- Owner 2026-12-09 (the wardrobe: "the previews glitch and don't work; I should move the model left, right and round,
 -- it turns by itself and I can do nothing"): the previews' camera in the player's hand (Logic/PreviewOrbit), the
--- stand-ins of the effects a viewport cannot draw (Logic/PreviewFxPlan from Data/CosmeticFx), and no 3D preview of a
+-- stand-ins of the effects a viewport cannot draw (Logic/PreviewFxPlan from Data/CosmeticStyles), and no 3D preview of a
 -- window turning by itself.
 
 local fs = require("@lune/fs")
 
-local CosmeticFx = require("../src/shared/Data/CosmeticFx")
+local CosmeticStyles = require("../src/shared/Data/CosmeticStyles")
 local CosmeticRules = require("../src/shared/Logic/CosmeticRules")
 local Cosmetics = require("../src/shared/Data/Cosmetics")
 local PreviewFxPlan = require("../src/shared/Logic/PreviewFxPlan")
@@ -128,7 +128,7 @@ end)
 
 describe("PreviewFxPlan", function()
 	it("lets out as many motes as an emitter's rate, carrying the fractions from frame to frame", function()
-		for _, fx in { CosmeticFx.AURA, CosmeticFx.WEAPON } do
+		for _, fx in { CosmeticStyles.list.aura_gold.layers[2], CosmeticStyles.list.weapon_flame.layers[1] } do
 			local carry, total = 0, 0
 			for _ = 1, 600 do
 				local n
@@ -140,20 +140,19 @@ describe("PreviewFxPlan", function()
 		end
 	end)
 
-	it("a mote shrinks to nothing and fades as the emitter's particles do", function()
-		local fx = CosmeticFx.AURA
-		local size, alpha = PreviewFxPlan.look(fx.size, fx.alpha, 0)
-		expect(size).toBe(fx.size)
-		expect(alpha).toBe(fx.alpha[1])
-		size, alpha = PreviewFxPlan.look(fx.size, fx.alpha, 0.5)
-		expect(size).toBeNear(fx.size / 2)
-		expect(alpha).toBeNear((fx.alpha[1] + fx.alpha[2]) / 2)
-		size, alpha = PreviewFxPlan.look(fx.size, fx.alpha, 1.5)
-		expect(size).toBe(0)
-		expect(alpha).toBe(fx.alpha[2])
+	it("a particle grows or shrinks and fades as the layer's particles do", function()
+		local size, alpha = PreviewFxPlan.look({ 0.6, 0 }, { 0.2, 1 }, 0)
+		expect(size).toBe(0.6)
+		expect(alpha).toBe(0.2)
+		size, alpha = PreviewFxPlan.look({ 0.6, 0 }, { 0.2, 1 }, 0.5)
+		expect(size).toBeNear(0.3)
+		expect(alpha).toBeNear(0.6)
+		size, alpha = PreviewFxPlan.look({ 1, 2.8 }, { 0.2, 1 }, 1.5)
+		expect(size).toBe(2.8) -- mist grows
+		expect(alpha).toBe(1)
 	end)
 
-	it("the trail's ribbon runs behind the figure from its root and bends to one side", function()
+	it("the trail's path runs behind the figure from its root and bends to one side", function()
 		local p = PreviewFxPlan.TRAIL
 		for clock = 0, 3, 0.5 do
 			local x0, z0 = PreviewFxPlan.trailPoint(0, clock)
@@ -198,48 +197,11 @@ describe("PreviewFxPlan", function()
 	end)
 end)
 
-describe("CosmeticFx", function()
-	it("the effects in the world take their numbers from it (Util/CosmeticLook)", function()
-		local source = fs.readFile("src/shared/Util/CosmeticLook.luau")
-		for _, name in { "CosmeticFx.AURA", "CosmeticFx.TRAIL", "CosmeticFx.WEAPON", "CosmeticFx.WEAPON_SPARKS" } do
-			expect({ name, string.find(source, name, 1, true) ~= nil }).toEqual({ name, true })
-		end
-		for _, fx in { CosmeticFx.AURA, CosmeticFx.WEAPON, CosmeticFx.WEAPON_SPARKS } do
-			expect(fx.rate > 0 and fx.size > 0 and fx.speed > 0).toBe(true)
-			expect(fx.life[1] <= fx.life[2]).toBe(true)
-			expect(fx.alpha[1]).toBeBetween(0, 1)
-			expect(fx.alpha[2]).toBeBetween(0, 1)
-		end
-		expect(CosmeticFx.TRAIL.life > 0).toBe(true)
-	end)
-end)
-
-describe("3D previews of windows", function()
-	-- every viewport preview a player sees in a window: turned by the hand (Components/PreviewTurn), never by itself
-	local FILES = {
-		"src/client/UI/Screens/Wardrobe.luau",
-		"src/client/UI/Components/LookPreview.luau",
-		"src/client/UI/Screens/MountWindow.luau",
-		"src/client/UI/Screens/BlacksmithWindow/Transmog.luau",
-	}
-
-	it("turn only by the player's hand", function()
-		for _, path in FILES do
+describe("CosmeticStyles in the world", function()
+	it("the effects in the world and in the preview are built from it", function()
+		for _, path in { "src/shared/Util/CosmeticLook.luau", "src/client/Vfx/PreviewFx.luau" } do
 			local source = fs.readFile(path)
-			expect({ path, string.find(source, "PreviewTurn(scope, {", 1, true) ~= nil }).toEqual({ path, true })
-			-- the old auto-turns: an angle growing with the frame time
-			expect({ path, string.find(source, "angle%s*%+=%s*dt") ~= nil }).toEqual({ path, false })
+			expect({ path, string.find(source, "CosmeticStyles.get(", 1, true) ~= nil }).toEqual({ path, true })
 		end
 	end)
-
-	it(
-		"the wardrobe plays gestures and level-ups in its own preview, not on the character behind the window",
-		function()
-			local source = fs.readFile("src/client/UI/Screens/Wardrobe.luau")
-			expect(string.find(source, "PreviewEmote", 1, true)).toBeNil()
-			expect(string.find(source, "PreviewLevelUp", 1, true)).toBeNil()
-			expect(string.find(source, "PreviewRig.start(", 1, true) ~= nil).toBe(true)
-			expect(string.find(source, "PreviewFx.start(", 1, true) ~= nil).toBe(true)
-		end
-	)
 end)

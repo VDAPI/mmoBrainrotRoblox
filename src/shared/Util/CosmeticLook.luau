@@ -9,14 +9,16 @@
 local Anatomy = require("../Logic/Anatomy")
 local AvatarBuild = require("./AvatarBuild")
 local CharacterLook = require("../Logic/CharacterLook")
-local CosmeticFx = require("../Data/CosmeticFx")
 local CosmeticRules = require("../Logic/CosmeticRules")
+local CosmeticStyles = require("../Data/CosmeticStyles")
 local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
 local VfxTextures = require("../Data/VfxTextures")
+
+local CollectionService = game:GetService("CollectionService")
 
 local CosmeticLook = {}
 
@@ -180,10 +182,13 @@ function CosmeticLook.applyDye(model: Model, dyeId: string?, outfitId: string?)
 	end
 end
 
--- 2026-12-09: the life, fade and glow of every effect emitter come from Data/CosmeticFx (the wardrobe's preview draws
--- its stand-ins from the same numbers)
+-- The lure cape's smoke (the cosmetic effects have their own layers, Data/CosmeticStyles).
+local LURE_FX = { light = 1, life = { 1, 1.6 }, alpha = { 0, 1 } }
+-- The weapon's swing trail (seconds a point lasts, transparency at the blade and at the end).
+local SWING = table.freeze({ life = 0.22, alpha = table.freeze({ 0.3, 1 }) })
+
 local function emitter(color: Color3, rate: number, size: number, speed: number): ParticleEmitter
-	local fx = CosmeticFx.AURA
+	local fx = LURE_FX
 	local e = Instance.new("ParticleEmitter")
 	e.Color = ColorSequence.new(color)
 	e.LightEmission = fx.light
@@ -248,131 +253,332 @@ function CosmeticLook.applyLure(model: Model, on: boolean)
 	end
 end
 
--- An effect emitter from its CosmeticFx numbers (its texture when uploaded, else the plain default particle).
-local function fxEmitter(fx: CosmeticFx.Emitter, color: Color3, texture: string?): ParticleEmitter
-	local e = emitter(color, fx.rate, fx.size, fx.speed)
-	e.LightEmission = fx.light
-	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
-	e.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, fx.alpha[1]),
-		NumberSequenceKeypoint.new(1, fx.alpha[2]),
-	})
-	e.Acceleration = Vector3.new(0, fx.rise, 0)
-	local key = texture or fx.texture
-	local image = key and VfxTextures.idOf(key)
-	if image then
-		e.Texture = image
+-- Effects (aura, trail, weapon effect) ------------------------------------------------------------------------------
+-- Owner 2026-12-12 ("some are the same, every one must be distinctive"; trails "like a bar behind us, only while
+-- running"; weapon effects "the weapon itself must glow a lot"): every effect is built from its own layers in
+-- Data/CosmeticStyles. A layer is a ParticleEmitter on an invisible massless host part welded to the root (or on the
+-- root, or on the held weapon); a trail's hosts carry the RUN_TAG (Controllers/CosmeticFxController lets them emit
+-- only while the character runs); a weapon effect also lays a glowing copy over every part of the weapon
+-- (CosmeticLook.glowWeapon), living by its pulse (GLOW_TAG, CosmeticLook.pulseGlow).
+
+CosmeticLook.RUN_TAG = "VaelthornRunFx"
+CosmeticLook.GLOW_TAG = "VaelthornGlow"
+
+local GRIDS = {
+	["2x2"] = Enum.ParticleFlipbookLayout.Grid2x2,
+	["4x4"] = Enum.ParticleFlipbookLayout.Grid4x4,
+	["8x8"] = Enum.ParticleFlipbookLayout.Grid8x8,
+}
+local MODES = {
+	loop = Enum.ParticleFlipbookMode.Loop,
+	oneShot = Enum.ParticleFlipbookMode.OneShot,
+	pingPong = Enum.ParticleFlipbookMode.PingPong,
+	random = Enum.ParticleFlipbookMode.Random,
+}
+local DIRECTIONS = {
+	up = Enum.NormalId.Top,
+	down = Enum.NormalId.Bottom,
+	back = Enum.NormalId.Back,
+}
+
+-- The texture `key` on an emitter (its uploaded stand-in while it has no id), with its flipbook.
+local function setTexture(e: ParticleEmitter, key: string)
+	local entry = VfxTextures.get(key)
+	if entry and entry.id == "" and entry.stand then
+		entry = VfxTextures.get(entry.stand)
 	end
+	if not entry or entry.id == "" then
+		return
+	end
+	e.Texture = entry.id
+	local grid = entry.grid
+	if grid and GRIDS[grid] then
+		e.FlipbookLayout = GRIDS[grid]
+		e.FlipbookMode = MODES[entry.mode or "loop"] or Enum.ParticleFlipbookMode.Loop
+		e.FlipbookFramerate = NumberRange.new(18, 24)
+	end
+end
+
+local function colorOf(which: number, c1: Color3, c2: Color3): ColorSequence
+	if which == 1 then
+		return ColorSequence.new(c1)
+	elseif which == 2 then
+		return ColorSequence.new(c2)
+	end
+	return ColorSequence.new(c1, c2)
+end
+
+-- A layer's emitter (not parented).
+local function layerEmitter(l: CosmeticStyles.Layer, c1: Color3, c2: Color3, name: string): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name = name
+	e.Color = colorOf(l.color, c1, c2)
+	e.LightEmission = l.light
+	e.LightInfluence = 1 - l.light
+	e.Rate = l.rate
+	e.Lifetime = NumberRange.new(l.life[1], l.life[2])
+	e.Speed = NumberRange.new(l.speed * 0.5, l.speed)
+	e.SpreadAngle = Vector2.new(l.spread, l.spread)
+	e.EmissionDirection = DIRECTIONS[l.dir] or Enum.NormalId.Top
+	e.Size = NumberSequence.new(l.size[1], l.size[2])
+	if l.flat then
+		e.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.15, l.alpha[1]),
+			NumberSequenceKeypoint.new(1, l.alpha[2]),
+		})
+	else
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, math.min(1, l.alpha[1] + 0.4)),
+			NumberSequenceKeypoint.new(0.12, l.alpha[1]),
+			NumberSequenceKeypoint.new(1, l.alpha[2]),
+		})
+	end
+	e.Acceleration = Vector3.new(0, l.rise, 0)
+	e.Drag = l.drag or 0
+	e.LockedToPart = l.locked == true
+	e.Rotation = NumberRange.new(0, 360)
+	if l.spin then
+		e.RotSpeed = NumberRange.new(-l.spin, l.spin)
+	end
+	if l.squash then
+		e.Squash = NumberSequence.new(l.squash)
+	end
+	setTexture(e, l.texture)
+	e:SetAttribute("VaelthornBaseRate", l.rate)
 	return e
 end
 
--- 2026-12-11 (owner: the aura could not be seen): the motes rise on a shell round the body (an invisible massless
--- box welded to the root, the emitter on its cylinder's surface) and a soft glow of the colour fills the root.
+-- An invisible massless part welded to `root` at `offset`, `size` big.
+local function host(root: BasePart, name: string, size: Vector3, offset: CFrame): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Transparency = 1
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.CastShadow = false
+	weld(part, root, offset)
+	part.Parent = root.Parent
+	return part
+end
+
+-- Where a layer is born (Data/CosmeticStyles `at`): its host part, made for it on `root` (or the weapon), with the
+-- emitter's shape set.
+local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: BasePart, name: string): BasePart
+	local S = CosmeticStyles
+	local at = l.at
+	if at == "core" then
+		return root
+	elseif at == "shell" then
+		local ring = l.ring or 1.6
+		local span = l.span or { -2.8, 2.2 }
+		local part = host(
+			root,
+			name,
+			Vector3.new(ring * 2, span[2] - span[1], ring * 2),
+			CFrame.new(0, (span[1] + span[2]) / 2, 0)
+		)
+		e.Shape = Enum.ParticleEmitterShape.Cylinder
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+		return part
+	elseif at == "back" then
+		return host(root, name, Vector3.new(0.2, 0.2, 0.2), CFrame.new(S.BACK[1], S.BACK[2], S.BACK[3]))
+	elseif at == "above" then
+		local ring = l.ring or 1.6
+		return host(root, name, Vector3.new(ring * 2, 0.4, ring * 2), CFrame.new(0, S.ABOVE, 0))
+	elseif at == "heels" then
+		return host(root, name, Vector3.new(1.2, 0.2, 0.8), CFrame.new(0, S.FEET + 0.2, 0.3))
+	end
+	-- head / feet: on (or inside) a circle, or at one point without a ring
+	local y = if at == "head" then S.HEAD else S.FEET
+	local ring = l.ring
+	if not ring then
+		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0))
+	end
+	local part = host(root, name, Vector3.new(ring * 2, 0.1, ring * 2), CFrame.new(0, y, 0))
+	e.Shape = Enum.ParticleEmitterShape.Disc
+	e.ShapeStyle = if l.edge then Enum.ParticleEmitterShapeStyle.Surface else Enum.ParticleEmitterShapeStyle.Volume
+	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	return part
+end
+
+local function colorsOf(def: any): (Color3, Color3)
+	local c1 = Color3.fromHex(def.color)
+	return c1, Color3.fromHex(def.color2 or def.color)
+end
+
+local function addLight(
+	parent: Instance,
+	style: CosmeticStyles.Style,
+	c1: Color3,
+	c2: Color3,
+	name: string
+): PointLight?
+	local spec = style.light
+	if not spec then
+		return nil
+	end
+	local light = Instance.new("PointLight")
+	light.Name = name
+	light.Color = if spec.color == 2 then c2 else c1
+	light.Brightness = spec.brightness
+	light.Range = spec.range
+	light.Shadows = false
+	light.Parent = parent
+	return light
+end
+
+-- The layers of a style on a character (aura and trail: on its root).
+local function buildLayers(model: Model, def: any, kind: string, name: string): ()
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return
+	end
+	local style = CosmeticStyles.get(def.id, kind)
+	if not style then
+		return
+	end
+	local c1, c2 = colorsOf(def)
+	for _, l in style.layers do
+		local e = layerEmitter(l, c1, c2, name)
+		local part = placeLayer(e, l, root, name)
+		if style.run then
+			-- 2026-12-12: a trail shows only while running (Controllers/CosmeticFxController switches it on)
+			e.Enabled = false
+			if part ~= root then
+				CollectionService:AddTag(part, CosmeticLook.RUN_TAG)
+			end
+		end
+		e.Parent = part
+	end
+	addLight(root, style, c1, c2, name)
+end
+
 function CosmeticLook.applyAura(model: Model, id: string?)
 	clear(model, AURA)
 	local def = id and Cosmetics.get(id)
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if not def or def.kind ~= "aura" or not root or not root:IsA("BasePart") then
+	if not def or def.kind ~= "aura" then
 		return
 	end
-	local color = Color3.fromHex(def.color)
-	local fx = CosmeticFx.AURA
-	local ring = fx.ring or 1.6
-	local span = fx.span or { -3, 2.4 }
-	local shell = Instance.new("Part")
-	shell.Name = AURA
-	-- the emitter's cylinder stands along the part's Y
-	shell.Size = Vector3.new(ring * 2, span[2] - span[1], ring * 2)
-	shell.Transparency = 1
-	shell.CanCollide = false
-	shell.CanQuery = false
-	shell.CanTouch = false
-	shell.Massless = true
-	shell.CastShadow = false
-	weld(shell, root, CFrame.new(0, (span[1] + span[2]) / 2, 0))
-	local e = fxEmitter(fx, color, CosmeticFx.auraTexture(def.id))
-	if def.color2 then
-		e.Color = ColorSequence.new(color, Color3.fromHex(def.color2))
-	end
-	e.Name = AURA
-	e.Shape = Enum.ParticleEmitterShape.Cylinder
-	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
-	e.Parent = shell
-	shell.Parent = model
-	local glow = fxEmitter(CosmeticFx.AURA_GLOW, color)
-	glow.Name = AURA
-	glow.Parent = root
-	-- 2026-12-12: rings of light going out over the ground from the feet, and the ground lit in the aura's colour
-	local rings = CosmeticFx.AURA_RING
-	local feet = Instance.new("Attachment")
-	feet.Name = AURA
-	feet.Position = Vector3.new(0, -rings.lift, 0)
-	feet.Parent = root
-	local ring = Instance.new("ParticleEmitter")
-	ring.Name = AURA
-	ring.Color = ColorSequence.new(color, Color3.fromHex(def.color2 or def.color))
-	ring.LightEmission = rings.light
-	ring.Rate = rings.rate
-	ring.Lifetime = NumberRange.new(rings.life)
-	ring.Speed = NumberRange.new(0.01)
-	ring.EmissionDirection = Enum.NormalId.Top
-	ring.SpreadAngle = Vector2.zero
-	ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-	ring.Size = NumberSequence.new(rings.from, rings.to)
-	ring.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.15, rings.alpha[1]),
-		NumberSequenceKeypoint.new(1, rings.alpha[2]),
-	})
-	ring.LockedToPart = true
-	local ringImage = VfxTextures.idOf(rings.texture)
-	if ringImage then
-		ring.Texture = ringImage
-	end
-	ring:SetAttribute("VaelthornBaseRate", rings.rate)
-	ring.Parent = feet
-	local light = Instance.new("PointLight")
-	light.Name = AURA
-	light.Color = color
-	light.Brightness = CosmeticFx.AURA_LIGHT.brightness
-	light.Range = CosmeticFx.AURA_LIGHT.range
-	light.Shadows = false
-	light.Parent = root
+	buildLayers(model, def, "aura", AURA)
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)
 	clear(model, TRAIL)
 	local def = id and Cosmetics.get(id)
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if not def or def.kind ~= "trail" or not root then
+	if not def or def.kind ~= "trail" then
 		return
 	end
-	local fx = CosmeticFx.TRAIL
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, fx.height, 0)
-	a0.Parent = root
-	a0.Name = TRAIL
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -fx.height, 0)
-	a1.Parent = root
-	a1.Name = TRAIL
-	local trail = Instance.new("Trail")
-	trail.Name = TRAIL
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Lifetime = fx.life
-	trail.LightEmission = fx.light
-	trail.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
-	trail.Transparency = NumberSequence.new(fx.alpha[1], fx.alpha[2])
-	trail.MinLength = 0.05
-	trail.Brightness = fx.brightness or 1
-	trail.Parent = root
-	-- 2026-12-12: sparkles left behind at the feet as the character walks
-	local sparks = fxEmitter(CosmeticFx.TRAIL_SPARKS, Color3.fromHex(def.color))
-	sparks.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
-	sparks.Name = TRAIL
-	sparks.Parent = a1
+	buildLayers(model, def, "trail", TRAIL)
+end
+
+-- The parts of a held weapon (its main part and the pieces under it), never the effect's own.
+local function weaponParts(weapon: BasePart): { BasePart }
+	local out = { weapon }
+	for _, item in weapon:GetDescendants() do
+		if item:IsA("BasePart") and item.Name ~= WEAPON_FX then
+			table.insert(out, item)
+		end
+	end
+	return out
+end
+
+-- 2026-12-12 (owner: "the weapon itself must glow a lot"): a copy of every part of `weapon` in the effect's glow
+-- (Data/CosmeticStyles Glow: material, colour, transparency, a little bigger), welded over it. The copies are named
+-- like the effect and parented to their part; with a pulse they carry GLOW_TAG and the attributes pulseGlow reads.
+-- Returns {copy, its part} pairs (the wardrobe's preview places them itself: a viewport solves no welds).
+function CosmeticLook.glowWeapon(weapon: BasePart, def: any): { { BasePart } }
+	local out = {}
+	local style = CosmeticStyles.get(def.id, "weapon")
+	local glow = style and style.glow
+	if not glow then
+		return out
+	end
+	local c1, c2 = colorsOf(def)
+	local color = if glow.color == 2 then c2 else c1
+	local material = (Enum.Material :: any)[glow.material] or Enum.Material.Neon
+	for _, source in weaponParts(weapon) do
+		if source.Transparency >= 1 then
+			continue
+		end
+		local copy = source:Clone()
+		for _, child in copy:GetChildren() do
+			if not child:IsA("SpecialMesh") then
+				child:Destroy()
+			end
+		end
+		copy.Name = WEAPON_FX
+		copy.Anchored = false
+		copy.CanCollide = false
+		copy.CanQuery = false
+		copy.CanTouch = false
+		copy.Massless = true
+		copy.CastShadow = false
+		copy.Material = material
+		copy.Color = color
+		copy.Transparency = glow.alpha
+		if copy:IsA("MeshPart") then
+			copy.TextureID = ""
+		end
+		local mesh = copy:FindFirstChildOfClass("SpecialMesh")
+		if mesh then
+			mesh.TextureId = ""
+			mesh.Scale *= glow.grow
+		else
+			copy.Size = source.Size * glow.grow
+		end
+		copy.CFrame = source.CFrame
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = source
+		w.Part1 = copy
+		w.Parent = copy
+		if glow.pulse ~= "steady" then
+			copy:SetAttribute("GlowPulse", glow.pulse)
+			copy:SetAttribute("GlowAlpha", glow.alpha)
+			copy:SetAttribute("GlowDim", glow.dim)
+			copy:SetAttribute("GlowColor", c1)
+			copy:SetAttribute("GlowColor2", c2)
+			CollectionService:AddTag(copy, CosmeticLook.GLOW_TAG)
+		end
+		copy.Parent = source
+		table.insert(out, { copy, source })
+	end
+	return out
+end
+
+-- A glowing copy (or the weapon's light) at `t` seconds of its pulse (Data/CosmeticStyles.pulse).
+function CosmeticLook.pulseGlow(item: Instance, t: number)
+	local kind = item:GetAttribute("GlowPulse")
+	if type(kind) ~= "string" then
+		return
+	end
+	local f, mix = CosmeticStyles.pulse(kind, t)
+	local c1 = item:GetAttribute("GlowColor")
+	local c2 = item:GetAttribute("GlowColor2")
+	local shifted = if typeof(c1) == "Color3" and typeof(c2) == "Color3" and mix > 0 then c1:Lerp(c2, mix) else nil
+	if item:IsA("BasePart") then
+		local alpha = item:GetAttribute("GlowAlpha")
+		local dim = item:GetAttribute("GlowDim")
+		if type(alpha) == "number" and type(dim) == "number" then
+			item.Transparency = dim + (alpha - dim) * f
+		end
+		if shifted then
+			item.Color = shifted
+		end
+	elseif item:IsA("PointLight") then
+		local base = item:GetAttribute("GlowBright")
+		if type(base) == "number" then
+			item.Brightness = base * (0.4 + 0.6 * f)
+		end
+		if shifted then
+			item.Color = shifted
+		end
+	end
 end
 
 function CosmeticLook.applyWeapon(model: Model, id: string?)
@@ -382,19 +588,25 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	if not def or def.kind ~= "weapon" or not weapon or not weapon:IsA("BasePart") then
 		return
 	end
-	local fx = CosmeticFx.WEAPON
-	local main = Color3.fromHex(def.color)
-	local e = fxEmitter(fx, main)
-	e.Name = WEAPON_FX
-	e.Parent = weapon
-	-- 2026-12-11: every weapon effect glows with its main colour (it was only the two-colour ones)
-	local light = Instance.new("PointLight")
-	light.Name = WEAPON_FX
-	light.Color = main
-	light.Brightness = CosmeticFx.WEAPON_LIGHT.brightness
-	light.Range = CosmeticFx.WEAPON_LIGHT.range
-	light.Shadows = false
-	light.Parent = weapon
+	local style = CosmeticStyles.get(def.id, "weapon")
+	if not style then
+		return
+	end
+	local c1, c2 = colorsOf(def)
+	CosmeticLook.glowWeapon(weapon, def)
+	for _, l in style.layers do
+		local e = layerEmitter(l, c1, c2, WEAPON_FX)
+		e.Parent = weapon
+	end
+	local light = addLight(weapon, style, c1, c2, WEAPON_FX)
+	local glow = style.glow
+	if light and glow and glow.pulse ~= "steady" then
+		light:SetAttribute("GlowPulse", glow.pulse)
+		light:SetAttribute("GlowBright", light.Brightness)
+		light:SetAttribute("GlowColor", c1)
+		light:SetAttribute("GlowColor2", c2)
+		CollectionService:AddTag(light, CosmeticLook.GLOW_TAG)
+	end
 	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours
 	local size = weapon.Size
 	local axis = if size.Y >= size.X and size.Y >= size.Z
@@ -411,26 +623,16 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 		base.Name = WEAPON_FX
 		base.Position = axis * (-length * 0.1)
 		base.Parent = weapon
-		local swing = CosmeticFx.WEAPON_TRAIL
 		local trail = Instance.new("Trail")
 		trail.Name = WEAPON_FX
 		trail.Attachment0 = tip
 		trail.Attachment1 = base
-		trail.Lifetime = swing.life
-		trail.LightEmission = swing.light
-		trail.Color = ColorSequence.new(main, Color3.fromHex(def.color2 or def.color))
-		trail.Transparency = NumberSequence.new(swing.alpha[1], swing.alpha[2])
+		trail.Lifetime = SWING.life
+		trail.LightEmission = 1
+		trail.Color = ColorSequence.new(c1, c2)
+		trail.Transparency = NumberSequence.new(SWING.alpha[1], SWING.alpha[2])
 		trail.MinLength = 0.1
 		trail.Parent = weapon
-	end
-	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it and adds
-	-- sparks of it
-	if def.color2 then
-		local second = Color3.fromHex(def.color2)
-		e.Color = ColorSequence.new(main, second)
-		local sparks = fxEmitter(CosmeticFx.WEAPON_SPARKS, second)
-		sparks.Name = WEAPON_FX
-		sparks.Parent = weapon
 	end
 end
 

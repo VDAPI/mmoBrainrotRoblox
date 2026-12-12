@@ -1,13 +1,13 @@
 --!strict
 -- The plan of the wardrobe's effect stand-ins (Vfx/PreviewFx, owner 2026-12-09: "the previews don't work": a
--- ViewportFrame draws no particles, trails or beams). Pure: how many motes an emitter of Data/CosmeticFx lets out in a
--- frame, how a mote shrinks and fades over its life, the path of the trail's ribbon behind the figure, and which
--- pieces a level-up style plays (as Controllers/EffectsController.levelUpFx does in the world).
+-- ViewportFrame draws no particles, trails or beams). Pure: how many particles a layer of Data/CosmeticStyles lets out
+-- in a frame, how a particle grows or shrinks and fades over its life, the path behind the figure along which a trail's
+-- particles are born, and which pieces a level-up style plays (as Controllers/EffectsController.levelUpFx does in the world).
 
 local PreviewFxPlan = {}
 
--- The trail's ribbon: as long as a trail behind a walking character (life x walk speed, shortened for the small
--- window), bent as if the figure had just walked a bend, in SEGMENTS straight pieces that ripple slowly.
+-- The trail's path: as long as a trail behind a running character (shortened for the small window), bent as if the
+-- figure had just run a bend, rippling slowly (SEGMENTS: the steps the tests walk along it).
 PreviewFxPlan.TRAIL = table.freeze({
 	start = 0.45, -- studs behind the root where the ribbon starts
 	length = 4.6,
@@ -29,14 +29,14 @@ function PreviewFxPlan.count(carry: number, rate: number, dt: number): (number, 
 	return n, total - n
 end
 
--- A mote's size and transparency at `t` (0 = born, 1 = gone): it shrinks to nothing and fades from alpha[1] to
--- alpha[2].
-function PreviewFxPlan.look(size: number, alpha: { number }, t: number): (number, number)
+-- A particle's size and transparency at `t` (0 = born, 1 = gone): from size[1] to size[2] (2026-12-12: some grow,
+-- like mist and smoke) and from alpha[1] to alpha[2].
+function PreviewFxPlan.look(size: { number }, alpha: { number }, t: number): (number, number)
 	local u = math.clamp(t, 0, 1)
-	return size * (1 - u), alpha[1] + (alpha[2] - alpha[1]) * u
+	return size[1] + (size[2] - size[1]) * u, alpha[1] + (alpha[2] - alpha[1]) * u
 end
 
--- The ribbon's point at `u` (0 = at the root, 1 = its end) at `clock` seconds, in the root's frame (x right, z back):
+-- The path's point at `u` (0 = at the root, 1 = its end) at `clock` seconds, in the root's frame (x right, z back):
 -- behind the figure, bending to one side and rippling.
 function PreviewFxPlan.trailPoint(u: number, clock: number): (number, number)
 	local p = PreviewFxPlan.TRAIL

@@ -1,13 +1,17 @@
 --!strict
 -- The wardrobe's preview of the effect cosmetics (owner 2026-12-09: "previews of various things glitch and don't
--- work"): a ViewportFrame draws no particles, trails or beams, so the aura, the trail and the weapon effect that
+-- work"): a ViewportFrame draws no particles, trails, beams or lights, so the aura, the trail and the weapon effect that
 -- Util/CosmeticLook puts on a character in the world, and a level-up effect, are drawn here with what a viewport does
--- draw, from the same numbers (Data/CosmeticFx, Logic/PreviewFxPlan):
---   * a mote: a small square turned to the camera every frame with a glow decal on it (the figure hides the ones behind
---     it), born at the emitter's rate in its part's volume (the root for the aura, the weapon's main part), moving,
---     rising, shrinking and fading as the emitter's particles do;
---   * the trail: a ribbon of thin glowing parts behind the figure, as if it had just walked a bend, from the trail's
---     colour to its second one, fading towards its end;
+-- draw, from the same layers (Data/CosmeticStyles, 2026-12-12: every effect its own look):
+--   * a particle: a small square turned to the camera every frame with its texture as a decal (the figure hides the
+--     ones behind it), born where the layer's particles are (round the body, over the head, at the feet, in the
+--     weapon), moving, rising, turning, growing or shrinking and fading as they do; a flipbook texture (fire, smoke,
+--     leaves) shows a single image of it (CosmeticStyles.STILL);
+--   * a flat layer: a decal lying on the ground, growing and fading (rings, glows over the ground);
+--   * the trail: the figure stands still, so its particles are born along a path behind it as if it had just run
+--     there, the older the farther back;
+--   * the weapon's glow: the same glowing copies of the weapon's parts as in the world (CosmeticLook.glowWeapon),
+--     placed on their parts every frame (a viewport solves no welds) and pulsing as in the world;
 --   * a level-up: its burst (PreviewFxPlan.burst: the flash, the stars, ring waves, the column of light, the rune
 --     circle, embers, ice shards) again every few seconds while it is tried on.
 -- Everything lives in a folder of the viewport and stops with the handle (a rebuild of the figure, the window closing).
@@ -15,8 +19,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local CosmeticFx = require(ReplicatedStorage.Shared.Data.CosmeticFx)
+local CosmeticLook = require(ReplicatedStorage.Shared.Util.CosmeticLook)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
+local CosmeticStyles = require(ReplicatedStorage.Shared.Data.CosmeticStyles)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local PreviewFxPlan = require(ReplicatedStorage.Shared.Logic.PreviewFxPlan)
 local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
@@ -36,8 +41,11 @@ type Mote = {
 	accel: Vector3,
 	born: number,
 	life: number,
-	size: number,
+	size: { number }, -- at birth and at the end
 	alpha: { number },
+	roll: number, -- radians, turned in the camera's plane
+	turn: number, -- radians per second
+	drag: number,
 	tint: Color3, -- its colour at birth
 	fade: Color3?, -- its colour at the end (an emitter with a second colour), nil: it keeps the first
 }
@@ -66,11 +74,9 @@ type Column = {
 }
 
 type Source = {
-	fx: CosmeticFx.Emitter,
-	color: Color3,
-	color2: Color3?, -- the colour its motes fade into
-	key: string,
-	part: () -> BasePart?,
+	layer: CosmeticStyles.Layer,
+	c1: Color3,
+	c2: Color3,
 	carry: number,
 }
 
@@ -78,6 +84,20 @@ local WHITE = Color3.new(1, 1, 1)
 local MAX_MOTES = 220 -- motes alive at once in the preview
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
+local DIRS = { up = Vector3.yAxis, down = -Vector3.yAxis }
+
+-- The image a decal shows for a texture key: its single image when it is a flipbook (CosmeticStyles.STILL), the
+-- uploaded stand-in while it has no id, a soft glow for a flipbook that has no single image.
+local function imageOf(key: string): string?
+	local entry = VfxTextures.get(CosmeticStyles.STILL[key] or key)
+	if entry and entry.id == "" and entry.stand then
+		entry = VfxTextures.get(entry.stand)
+	end
+	if not entry or entry.id == "" or entry.grid then
+		return VfxTextures.idOf("glow")
+	end
+	return entry.id
+end
 
 local rng = Random.new()
 
@@ -120,8 +140,8 @@ function PreviewFx.start(
 	local discs: { Disc } = {}
 	local columns: { Column } = {}
 	local sources: { Source } = {}
-	local ribbon: { BasePart } = {}
-	local ribbonHeight = CosmeticFx.TRAIL.height * 2
+	local trails: { Source } = {}
+	local glows: { { BasePart } } = {}
 	local clock = 0
 	local stopped = false
 
@@ -129,8 +149,12 @@ function PreviewFx.start(
 		local root = model:FindFirstChild("HumanoidRootPart")
 		return if root and root:IsA("BasePart") then root else nil
 	end
+	local function weaponPart(): BasePart?
+		local weapon = model:FindFirstChild("VaelthornWeapon", true)
+		return if weapon and weapon:IsA("BasePart") then weapon else nil
+	end
 
-	-- a mote of the texture `key` (a plain glowing ball without it), from the spare ones of that key when it can,
+	-- a particle of the texture `key` (a plain glowing ball without it), from the spare ones of that key when it can,
 	-- `color` at birth (fading into `color2`)
 	local function mote(key: string, color: Color3, light: number, color2: Color3?): Mote?
 		if #motes >= MAX_MOTES then
@@ -141,7 +165,7 @@ function PreviewFx.start(
 		if not m then
 			local part = bare()
 			part.Size = Vector3.new(0.2, 0.2, THIN)
-			local image = VfxTextures.idOf(key) or VfxTextures.idOf("glow")
+			local image = imageOf(key)
 			local decal: Decal? = nil
 			if image then
 				part.Transparency = 1
@@ -164,8 +188,11 @@ function PreviewFx.start(
 				accel = Vector3.zero,
 				born = 0,
 				life = 1,
-				size = 0.3,
+				size = { 0.3, 0 },
 				alpha = { 0, 1 },
+				roll = 0,
+				turn = 0,
+				drag = 0,
 				tint = WHITE,
 				fade = nil,
 			}
@@ -209,109 +236,23 @@ function PreviewFx.start(
 		vel: Vector3,
 		accel: Vector3,
 		life: number,
-		size: number,
+		size: number | { number },
 		alpha: { number },
-		color2: Color3?
-	)
+		color2: Color3?,
+		turn: number?,
+		drag: number?
+	): Mote?
 		local m = mote(key, color, light, color2)
 		if not m then
-			return
+			return nil
 		end
 		keyOf[m] = key
-		m.pos, m.vel, m.accel, m.life, m.size, m.alpha = at, vel, accel, math.max(0.05, life), size, alpha
-	end
-
-	-- an emitter's particle: in its part's volume, any direction, the emitter's speed, life, size and fade
-	local function spawn(source: Source)
-		local part = source.part()
-		if not part then
-			return
-		end
-		local fx = source.fx
-		local at: Vector3
-		local ring, span = fx.ring, fx.span
-		if ring and span then
-			-- 2026-12-11: on the shell round the body (as the world's cylinder emitter), not inside the root
-			local a = rng:NextNumber(0, math.pi * 2)
-			local r = ring * rng:NextNumber(0.85, 1.1)
-			at = part.CFrame:PointToWorldSpace(
-				Vector3.new(math.cos(a) * r, rng:NextNumber(span[1], span[2]), math.sin(a) * r)
-			)
-		else
-			local half = part.Size / 2
-			at = part.CFrame:PointToWorldSpace(
-				Vector3.new(
-					rng:NextNumber(-half.X, half.X),
-					rng:NextNumber(-half.Y, half.Y),
-					rng:NextNumber(-half.Z, half.Z)
-				)
-			)
-		end
-		local vel = within(Vector3.yAxis, math.pi) * rng:NextNumber(fx.speed * 0.5, fx.speed)
-		local life = rng:NextNumber(fx.life[1], fx.life[2])
-		local rise = Vector3.new(0, fx.rise, 0)
-		emit(source.key, source.color, fx.light, at, vel, rise, life, fx.size, fx.alpha, source.color2)
-	end
-
-	-- the aura on the root, the weapon effect on the held weapon's main part (with a second colour its motes fade
-	-- into it and sparks of it fly out, as Util/CosmeticLook.applyWeapon)
-	local function addSource(kind: string, fx: CosmeticFx.Emitter, part: () -> BasePart?)
-		local id = equipped[kind]
-		local def = if type(id) == "string" then Cosmetics.get(id) else nil
-		if not def or def.kind ~= kind then
-			return
-		end
-		local main = Color3.fromHex(def.color)
-		local second = if def.color2 then Color3.fromHex(def.color2) else nil
-		local key = if fx == CosmeticFx.AURA then CosmeticFx.auraTexture(def.id) else fx.texture or "star"
-		table.insert(sources, { fx = fx, color = main, color2 = second, key = key, part = part, carry = 0 })
-		if second and kind == "weapon" then
-			local sparks = CosmeticFx.WEAPON_SPARKS
-			local sparkKey = sparks.texture or "glow"
-			table.insert(sources, { fx = sparks, color = second, color2 = nil, key = sparkKey, part = part, carry = 0 })
-		end
-	end
-	addSource("aura", CosmeticFx.AURA, rootPart)
-	addSource("aura", CosmeticFx.AURA_GLOW, rootPart)
-	addSource("weapon", CosmeticFx.WEAPON, function(): BasePart?
-		local weapon = model:FindFirstChild("VaelthornWeapon", true)
-		return if weapon and weapon:IsA("BasePart") then weapon else nil
-	end)
-
-	-- 2026-12-12: the aura's rings over the ground (as the world's flat "ring" particles) and its colour
-	local auraId = equipped.aura
-	local auraDef = if type(auraId) == "string" then Cosmetics.get(auraId) else nil
-	local ringColor = if auraDef and auraDef.kind == "aura" then Color3.fromHex(auraDef.color) else nil
-	local ringColor2 = if auraDef
-			and auraDef.kind == "aura"
-			and auraDef.color2
-		then Color3.fromHex(auraDef.color2)
-		else ringColor
-	local nextRing = 0
-	local ringCount = 0
-	local trailSparkCarry = 0
-	local trailColors: { Color3 }? = nil
-
-	-- the trail's ribbon
-	local trailId = equipped.trail
-	local trailDef = if type(trailId) == "string" then Cosmetics.get(trailId) else nil
-	if trailDef and trailDef.kind == "trail" then
-		local first = Color3.fromHex(trailDef.color)
-		local second = Color3.fromHex(trailDef.color2 or trailDef.color)
-		trailColors = { first, second }
-		local alpha = CosmeticFx.TRAIL.alpha
-		local n = PreviewFxPlan.TRAIL.segments
-		for i = 1, n do
-			local u = (i - 0.5) / n
-			local piece = bare()
-			piece.Name = "TrailRibbon"
-			piece.Material = Enum.Material.Neon
-			piece.Color = first:Lerp(second, u)
-			piece.Transparency = alpha[1] + (alpha[2] - alpha[1]) * u
-			piece.Size = Vector3.new(THIN, ribbonHeight, 0.4)
-			piece.Parent = folder
-			table.insert(ribbon, piece)
-		end
+		m.pos, m.vel, m.accel, m.life, m.alpha = at, vel, accel, math.max(0.05, life), alpha
+		m.size = if type(size) == "number" then { size, 0 } else size
+		m.roll = rng:NextNumber(0, math.pi * 2)
+		m.turn = math.rad(turn or 0) * (if rng:NextNumber() < 0.5 then -1 else 1) * rng:NextNumber(0.3, 1)
+		m.drag = drag or 0
+		return m
 	end
 
 	-- the level-up's burst ----------------------------------------------------------------------------------
@@ -329,7 +270,7 @@ function PreviewFx.start(
 		alpha: number,
 		spin: number
 	)
-		local image = VfxTextures.idOf(key)
+		local image = imageOf(key)
 		if not image then
 			return
 		end
@@ -462,6 +403,133 @@ function PreviewFx.start(
 		end
 	end
 
+	-- the effect layers (Data/CosmeticStyles) ---------------------------------------------------------------
+	local function colorsOf(def: any): (Color3, Color3)
+		local c1 = Color3.fromHex(def.color)
+		return c1, Color3.fromHex(def.color2 or def.color)
+	end
+	for _, kind in { "aura", "trail", "weapon" } do
+		local id = equipped[kind]
+		local def = if type(id) == "string" then Cosmetics.get(id) else nil
+		local style = if def and def.kind == kind then CosmeticStyles.get(def.id, kind) else nil
+		if def and style then
+			local c1, c2 = colorsOf(def)
+			for _, l in style.layers do
+				table.insert(if style.run then trails else sources, { layer = l, c1 = c1, c2 = c2, carry = 0 })
+			end
+			local weapon = weaponPart()
+			if kind == "weapon" and weapon then
+				glows = CosmeticLook.glowWeapon(weapon, def)
+			end
+		end
+	end
+
+	-- a direction of a layer's particle: round its `dir` within its spread (any direction for "any")
+	local function direction(l: CosmeticStyles.Layer, root: BasePart): Vector3
+		if l.dir == "any" or l.spread >= 180 then
+			return within(Vector3.yAxis, math.pi)
+		end
+		local axis = DIRS[l.dir] or (if l.dir == "back" then -root.CFrame.LookVector else Vector3.yAxis)
+		return within(axis, math.rad(l.spread))
+	end
+
+	-- one particle of a layer: where it is born (CosmeticStyles `at`) and how it moves; `at` overrides the place (the
+	-- trail's path), `age` makes it born that many seconds ago
+	local function spawn(source: Source, root: BasePart, place: Vector3?, age: number?)
+		local l = source.layer
+		local S = CosmeticStyles
+		local cf = root.CFrame
+		local at: Vector3
+		local vel: Vector3
+		local speed = rng:NextNumber(l.speed * 0.5, l.speed)
+		if place then
+			at, vel = place, direction(l, root) * speed
+		elseif l.at == "shell" then
+			local ring, span = l.ring or 1.6, l.span or { -2.8, 2.2 }
+			local a = rng:NextNumber(0, math.pi * 2)
+			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			at = cf:PointToWorldSpace(
+				out * ring * rng:NextNumber(0.92, 1.05) + Vector3.new(0, rng:NextNumber(span[1], span[2]), 0)
+			)
+			vel = cf:VectorToWorldSpace(out) * speed
+		elseif l.at == "back" then
+			at = cf:PointToWorldSpace(Vector3.new(S.BACK[1], S.BACK[2], S.BACK[3]))
+			vel = direction(l, root) * speed
+		elseif l.at == "above" then
+			local r = l.ring or 1.6
+			at = cf:PointToWorldSpace(Vector3.new(rng:NextNumber(-r, r), S.ABOVE, rng:NextNumber(-r, r)))
+			vel = direction(l, root) * speed
+		elseif l.at == "head" or l.at == "feet" then
+			local y = if l.at == "head" then S.HEAD else S.FEET
+			local r = l.ring or 0
+			local a = rng:NextNumber(0, math.pi * 2)
+			local d = if l.edge then r else r * math.sqrt(rng:NextNumber())
+			at = cf:PointToWorldSpace(Vector3.new(math.cos(a) * d, y, math.sin(a) * d))
+			vel = if r > 0 then Vector3.yAxis * speed else direction(l, root) * speed
+		elseif l.at == "blade" then
+			local weapon = weaponPart()
+			if not weapon then
+				return
+			end
+			local half = weapon.Size / 2
+			at = weapon.CFrame:PointToWorldSpace(
+				Vector3.new(
+					rng:NextNumber(-half.X, half.X),
+					rng:NextNumber(-half.Y, half.Y),
+					rng:NextNumber(-half.Z, half.Z)
+				)
+			)
+			vel = direction(l, root) * speed
+		else -- core
+			local half = root.Size / 2
+			at = cf:PointToWorldSpace(
+				Vector3.new(
+					rng:NextNumber(-half.X, half.X),
+					rng:NextNumber(-half.Y, half.Y),
+					rng:NextNumber(-half.Z, half.Z)
+				)
+			)
+			vel = direction(l, root) * speed
+		end
+		local life = rng:NextNumber(l.life[1], l.life[2])
+		local c1 = if l.color == 2 then source.c2 else source.c1
+		if l.flat then
+			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
+			at = Vector3.new(at.X, cf.Position.Y + S.FEET + 0.03 + rng:NextNumber(0, 0.03), at.Z)
+			disc(
+				at,
+				CosmeticStyles.STILL[l.texture] or l.texture,
+				c1,
+				l.size[1] / 2,
+				l.size[2] / 2,
+				life,
+				l.alpha[1],
+				math.rad(l.spin or 0)
+			)
+			return
+		end
+		local accel = Vector3.new(0, l.rise, 0)
+		local m = emit(
+			l.texture,
+			c1,
+			l.light,
+			at,
+			vel,
+			accel,
+			life,
+			l.size,
+			l.alpha,
+			if l.color == 3 then source.c2 else nil,
+			l.spin,
+			l.drag
+		)
+		if m and age and age > 0 then
+			m.born = clock - math.min(age, m.life * 0.9)
+			m.vel += accel * age
+			m.pos += m.vel * age * 0.5
+		end
+	end
+
 	-- every frame -----------------------------------------------------------------------------------------
 	local connection = RunService.RenderStepped:Connect(function(dt: number)
 		if stopped or not folder.Parent or not model.Parent then
@@ -470,46 +538,33 @@ function PreviewFx.start(
 		clock += dt
 		local camera = viewport.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else Vector3.new(0, 1.5, -11)
-		for _, source in sources do
-			local n, carry = PreviewFxPlan.count(source.carry, source.fx.rate, dt)
-			source.carry = carry
-			for _ = 1, n do
-				spawn(source)
+		local root = rootPart()
+		if root then
+			for _, source in sources do
+				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
+				source.carry = carry
+				for _ = 1, n do
+					spawn(source, root)
+				end
+			end
+			-- the trail: the figure stands, so its particles come along a path behind it as if it had just run there
+			for _, source in trails do
+				local n, carry = PreviewFxPlan.count(source.carry, source.layer.rate, dt)
+				source.carry = carry
+				for _ = 1, n do
+					local u = rng:NextNumber(0, 1)
+					local x, z = PreviewFxPlan.trailPoint(u, clock)
+					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
+					spawn(source, root, place, u * source.layer.life[2] * 0.8)
+				end
 			end
 		end
-		local base = rootPart()
-		if ringColor and base and clock >= nextRing then
-			local rings = CosmeticFx.AURA_RING
-			nextRing = clock + 1 / rings.rate
-			ringCount += 1
-			local tint = if ringCount % 2 == 0 then ringColor2 or ringColor else ringColor
-			local at = base.Position - Vector3.new(0, rings.lift, 0)
-			disc(at, rings.texture, tint, rings.from / 2, rings.to / 2, rings.life, rings.alpha[1], 0)
-		end
-		local colors = trailColors
-		if colors and base and #ribbon > 0 then
-			-- sparkles along the trail's ribbon, as those the world's trail leaves at the feet
-			local fx = CosmeticFx.TRAIL_SPARKS
-			local n, carry = PreviewFxPlan.count(trailSparkCarry, fx.rate, dt)
-			trailSparkCarry = carry
-			for _ = 1, n do
-				local u = rng:NextNumber(0, 1)
-				local piece = ribbon[math.clamp(math.floor(u * #ribbon) + 1, 1, #ribbon)]
-				local at = piece.Position + Vector3.new(0, rng:NextNumber(-ribbonHeight / 2, 0), 0)
-				local vel = within(Vector3.yAxis, math.pi) * fx.speed
-				local life = rng:NextNumber(fx.life[1], fx.life[2])
-				local color = colors[1]:Lerp(colors[2], u)
-				emit(
-					fx.texture or "spark",
-					color,
-					fx.light,
-					at,
-					vel,
-					Vector3.new(0, fx.rise, 0),
-					life,
-					fx.size,
-					fx.alpha
-				)
+		-- the weapon's glow on its parts (a viewport solves no welds), pulsing as in the world
+		for _, pair in glows do
+			local copy, source = pair[1], pair[2]
+			if copy.Parent then
+				copy.CFrame = source.CFrame
+				CosmeticLook.pulseGlow(copy, clock)
 			end
 		end
 		if look and clock >= nextBurst then
@@ -525,11 +580,15 @@ function PreviewFx.start(
 				release(m, keyOf[m] or "star")
 			else
 				m.vel += m.accel * dt
+				if m.drag > 0 then
+					m.vel *= math.max(0, 1 - m.drag * dt)
+				end
 				m.pos += m.vel * dt
+				m.roll += m.turn * dt
 				local size, alpha = PreviewFxPlan.look(m.size, m.alpha, t)
-				local s = math.max(0.01, size)
-				m.part.Size = Vector3.new(s, s, THIN)
-				m.part.CFrame = CFrame.lookAt(m.pos, eye)
+				local sz = math.max(0.01, size)
+				m.part.Size = Vector3.new(sz, sz, THIN)
+				m.part.CFrame = CFrame.lookAt(m.pos, eye) * CFrame.Angles(0, 0, m.roll)
 				local fade = m.fade
 				local decal = m.decal
 				if decal then
@@ -556,8 +615,9 @@ function PreviewFx.start(
 				local diameter = math.max(0.2, 2 * (d.from + (d.to - d.from) * grow))
 				d.part.Size = Vector3.new(diameter, THIN, diameter)
 				d.part.CFrame = CFrame.new(d.at) * CFrame.Angles(0, d.spin * (clock - d.born), 0)
+				local fadeIn = if t < 0.15 then 1 - t / 0.15 else 0
 				local fade = if t > 0.6 then (t - 0.6) / 0.4 else 0
-				d.decal.Transparency = d.alpha + (1 - d.alpha) * fade
+				d.decal.Transparency = d.alpha + (1 - d.alpha) * math.max(fade, fadeIn)
 			end
 		end
 		for i = #columns, 1, -1 do
@@ -574,23 +634,6 @@ function PreviewFx.start(
 				c.part.Transparency = c.alpha + (1 - c.alpha) * eased
 			end
 		end
-		local root = rootPart()
-		if root and #ribbon > 0 then
-			local n = #ribbon
-			local previous: Vector3? = nil
-			for i = 0, n do
-				local x, z = PreviewFxPlan.trailPoint(i / n, clock)
-				local point = root.CFrame:PointToWorldSpace(Vector3.new(x, 0, z))
-				local a = previous
-				if a and i > 0 then
-					local piece = ribbon[i]
-					local length = (point - a).Magnitude
-					piece.Size = Vector3.new(THIN, ribbonHeight, length + 0.04)
-					piece.CFrame = CFrame.lookAt((a + point) / 2, point)
-				end
-				previous = point
-			end
-		end
 	end)
 
 	return {
@@ -600,6 +643,9 @@ function PreviewFx.start(
 			end
 			stopped = true
 			connection:Disconnect()
+			for _, pair in glows do
+				pair[1]:Destroy()
+			end
 			folder:Destroy()
 		end,
 		replay = function()

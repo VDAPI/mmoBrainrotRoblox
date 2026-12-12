@@ -813,6 +813,25 @@ local function colorOf(colors: ClassLooks.Colors, role: string, skin: string?, h
 	return if role == "main" then colors.main else colors.second
 end
 
+-- How far a dye pulls the outfit's own metal and trim colours towards its colours (owner 2026-12-12: every outfit
+-- shows its dye, armour too).
+CharacterLook.DYE_METAL = 0.45
+CharacterLook.DYE_TRIM = 0.7
+
+-- `a` moved `t` of the way towards `b` (hex colours).
+local function mixHex(a: string, b: string, t: number): string
+	local function channel(hex: string, i: number): number
+		return tonumber(string.sub(hex, i, i + 1), 16) or 128
+	end
+	local ha, hb = string.gsub(a, "#", ""), string.gsub(b, "#", "")
+	local out = "#"
+	for i = 1, 5, 2 do
+		local v = channel(ha, i) + (channel(hb, i) - channel(ha, i)) * t
+		out ..= string.format("%02X", math.clamp(math.floor(v + 0.5), 0, 255))
+	end
+	return out
+end
+
 -- What a character looks like (the only source of the outfit's colours: the dye is already in it). The input is
 -- never changed. Owner 2026-12-11 ("own Roblox avatar or the game's outfit, picked with a switch"): avatar mode wears
 -- nothing of the game's look, no outfit, kit, garment, body colour or shoes (a dev trial and the lure cape still go
@@ -876,6 +895,14 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		if main then
 			colors.main = main
 			colors.second = second or colors.second
+			-- owner 2026-12-12 ("can every outfit be dyed?"): armour kits wear little cloth, so a dye also tints the
+			-- outfit's own metal and trim (enamelled plates, dyed trims); every outfit then shows its dye
+			if colors.metal then
+				colors.metal = mixHex(colors.metal, main, CharacterLook.DYE_METAL)
+			end
+			if colors.trim then
+				colors.trim = mixHex(colors.trim, second or main, CharacterLook.DYE_TRIM)
+			end
 		end
 	end
 

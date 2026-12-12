@@ -1,0 +1,1095 @@
+--!strict
+-- Owner 2026-12-12 ("some are the same, every one must be distinctive and different"; trails "look like some bar
+-- behind us, only while running and something prettier"; weapon effects "not like an aura on the weapon, the weapon
+-- itself must glow a lot, variety!"): every aura, trail and weapon effect has its own look here, built from layers of
+-- particles. The same numbers drive the effect on a character in the world (Util/CosmeticLook: ParticleEmitters on
+-- invisible host parts welded to the root, or on the held weapon) and its stand-in in the wardrobe's preview
+-- (Vfx/PreviewFx: a ViewportFrame draws no particles), so the two never drift apart. Pure data, no Roblox API.
+--
+-- A layer is born `at`:
+--   shell  on a cylinder `ring` studs round the root's axis, between span[1] and span[2] studs above the root's centre
+--   core   in the root's volume
+--   back   a point behind the back (a sunburst seen behind the figure)
+--   head   on a circle of `ring` studs over the head (a halo, a crown)
+--   feet   on the ground: on a circle of `ring` studs (`edge`) or inside it, or at the soles' middle without a ring
+--   above  in a flat box `ring` studs wide over the head (snow and petals falling)
+--   heels  at the soles, left behind (trails: only while running)
+--   blade  in the held weapon's volume
+-- `flat` lays it on the ground (a ring, a glow spreading over it); `locked` makes it move with the character; `spin`
+-- turns it (degrees per second, either way); `squash` stretches it along its motion (negative: longer).
+-- Colour: 1 = the cosmetic's colour, 2 = its second one, 3 = from the first to the second over its life.
+
+local CosmeticStyles = {}
+
+export type Layer = {
+	at: string,
+	texture: string, -- Data/VfxTextures key
+	rate: number, -- per second
+	life: { number }, -- seconds, the shortest and the longest
+	speed: number, -- studs per second at most (at least half of it)
+	dir: string, -- "up" | "down" | "back" | "out" | "any"
+	spread: number, -- degrees round `dir`
+	size: { number }, -- studs at birth and at the end
+	alpha: { number }, -- transparency at birth and at the end
+	light: number, -- LightEmission (0 = lit by the scene: smoke, dust, leaves)
+	rise: number, -- studs per second squared upwards (negative: falls)
+	color: number, -- 1, 2 or 3 (see above)
+	ring: number?,
+	span: { number }?,
+	edge: boolean?,
+	flat: boolean?,
+	locked: boolean?,
+	spin: number?,
+	squash: number?,
+	drag: number?,
+}
+
+-- The held weapon's own glow (weapon effects): a copy of every part of the weapon, `grow` times bigger, of `material`
+-- in the effect's colour, `alpha` transparent at its brightest; `pulse` how it lives (CosmeticStyles.pulse).
+export type Glow = {
+	material: string, -- Enum.Material name: Neon (glowing), ForceField (a moving shimmer), Glass, Ice
+	alpha: number,
+	dim: number, -- transparency at its dimmest
+	grow: number,
+	pulse: string, -- "steady" | "breathe" | "flicker" | "beat" | "shift"
+	color: number, -- 1 or 2
+}
+
+export type Style = {
+	layers: { Layer },
+	light: { brightness: number, range: number, color: number }?,
+	glow: Glow?,
+	run: boolean?, -- only while the character runs (trails)
+}
+
+-- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
+CosmeticStyles.FEET = -2.85
+CosmeticStyles.HEAD = 2.9
+CosmeticStyles.ABOVE = 4.6
+CosmeticStyles.BACK = table.freeze({ 0, 1.3, 0.9 }) -- x, y, z in the root's frame (z: behind)
+-- A trail shows while the root moves faster than this (studs per second, flat): walking and running, not idling.
+CosmeticStyles.RUN_SPEED = 3
+
+local function layer(t: { [string]: any }): Layer
+	local out = {
+		at = t.at or "core",
+		texture = t.texture or "glow",
+		rate = t.rate or 10,
+		life = table.freeze(t.life or { 1, 1.5 }),
+		speed = t.speed or 0.4,
+		dir = t.dir or "any",
+		spread = t.spread or 180,
+		size = table.freeze(t.size or { 0.5, 0 }),
+		alpha = table.freeze(t.alpha or { 0, 1 }),
+		light = t.light or 1,
+		rise = t.rise or 0,
+		color = t.color or 3,
+		ring = t.ring,
+		span = if t.span then table.freeze(t.span) else nil,
+		edge = t.edge,
+		flat = t.flat,
+		locked = t.locked,
+		spin = t.spin,
+		squash = t.squash,
+		drag = t.drag,
+	}
+	return table.freeze(out) :: Layer
+end
+
+local function style(t: { [string]: any }): Style
+	local layers = {}
+	for _, l in t.layers do
+		table.insert(layers, layer(l))
+	end
+	return table.freeze({
+		layers = table.freeze(layers),
+		light = if t.light then table.freeze(t.light) else nil,
+		glow = if t.glow then table.freeze(t.glow) else nil,
+		run = t.run,
+	}) :: Style
+end
+
+local STYLES: { [string]: Style } = {
+	-- Auras -----------------------------------------------------------------------------------------------------
+	-- golden glitter drifting round the body under a halo of stars
+	aura_gold = style({
+		layers = {
+			{
+				at = "head",
+				ring = 0.9,
+				edge = true,
+				texture = "star",
+				rate = 16,
+				life = { 0.6, 1 },
+				speed = 0.1,
+				size = { 0.38, 0 },
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.5,
+				span = { -2.8, 2.2 },
+				texture = "spark",
+				rate = 20,
+				life = { 1.2, 1.8 },
+				speed = 0.2,
+				size = { 0.32, 0 },
+				rise = 0.5,
+				color = 3,
+			},
+			{
+				at = "core",
+				texture = "glow",
+				rate = 3,
+				life = { 1.2, 1.6 },
+				speed = 0.1,
+				size = { 3, 3.6 },
+				alpha = { 0.75, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1.4, range = 10, color = 1 },
+	}),
+	-- ice shards hovering round the body, a frosty ring on the ground and a cold mist at the ankles
+	aura_frost = style({
+		layers = {
+			{
+				at = "shell",
+				ring = 1.9,
+				span = { -1.6, 1.4 },
+				texture = "iceShard",
+				rate = 12,
+				life = { 1.6, 2.2 },
+				speed = 0.08,
+				size = { 0.6, 0.25 },
+				rise = -0.25,
+				spin = 50,
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "dustRing",
+				rate = 0.8,
+				life = { 2.2, 2.2 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 2, 6.5 },
+				alpha = { 0.3, 1 },
+				color = 2,
+			},
+			{
+				at = "feet",
+				ring = 1.2,
+				texture = "dust",
+				rate = 6,
+				life = { 1.6, 2.2 },
+				speed = 0.2,
+				size = { 1.2, 2.4 },
+				alpha = { 0.6, 1 },
+				light = 0.4,
+				rise = 0.2,
+				color = 3,
+			},
+		},
+		light = { brightness = 1.2, range = 9, color = 1 },
+	}),
+	-- dark smoke rising round the body, a slow violet swirl and violet sparks
+	aura_shadow = style({
+		layers = {
+			{
+				at = "shell",
+				ring = 1.2,
+				span = { -2.8, 1 },
+				texture = "dust",
+				rate = 16,
+				life = { 1.4, 2.2 },
+				speed = 0.2,
+				size = { 1.4, 2.6 },
+				alpha = { 0.35, 1 },
+				light = 0,
+				rise = 0.9,
+				color = 2,
+			},
+			{
+				at = "core",
+				texture = "swirl",
+				rate = 2.5,
+				life = { 1.6, 2.2 },
+				speed = 0.05,
+				size = { 3, 4.5 },
+				alpha = { 0.55, 1 },
+				light = 0.6,
+				spin = 90,
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.4,
+				span = { -2.6, 1.6 },
+				texture = "spark",
+				rate = 8,
+				life = { 0.8, 1.2 },
+				speed = 0.3,
+				size = { 0.3, 0 },
+				rise = 1.5,
+				color = 1,
+			},
+		},
+		light = { brightness = 0.8, range = 8, color = 1 },
+	}),
+	-- flames licking up from the ground and embers flying high
+	aura_ember = style({
+		layers = {
+			{
+				at = "feet",
+				ring = 1,
+				texture = "fire",
+				rate = 14,
+				life = { 0.6, 0.9 },
+				speed = 0.6,
+				dir = "up",
+				spread = 15,
+				size = { 1.6, 0.6 },
+				alpha = { 0.1, 1 },
+				rise = 2,
+				color = 3,
+			},
+			{
+				at = "feet",
+				ring = 1.3,
+				texture = "spark",
+				rate = 18,
+				life = { 1.2, 2 },
+				speed = 2.5,
+				dir = "up",
+				spread = 25,
+				size = { 0.25, 0 },
+				rise = 1.5,
+				color = 2,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "glow",
+				rate = 1.5,
+				life = { 1.2, 1.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 4, 5 },
+				alpha = { 0.6, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 2, range = 10, color = 1 },
+	}),
+	-- warm fireflies wandering round the character, a soft glow of a hearth on the ground
+	aura_vip_hearth = style({
+		layers = {
+			{
+				at = "shell",
+				ring = 2.2,
+				span = { -2.6, 2.6 },
+				texture = "glow",
+				rate = 9,
+				life = { 2.2, 3.2 },
+				speed = 0.7,
+				size = { 0.5, 0.35 },
+				drag = 1,
+				rise = 0.05,
+				color = 3,
+			},
+			{
+				at = "core",
+				texture = "glow",
+				rate = 4,
+				life = { 1.2, 1.6 },
+				speed = 0.1,
+				size = { 4, 4.5 },
+				alpha = { 0.8, 1 },
+				color = 1,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "glow",
+				rate = 1,
+				life = { 2.5, 2.5 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 5, 6 },
+				alpha = { 0.7, 1 },
+				color = 2,
+			},
+		},
+		light = { brightness = 1.6, range = 12, color = 1 },
+	}),
+	-- rose petals drifting down round the character with a few green leaves, a rose ring on the ground
+	aura_vip_bloodrose = style({
+		layers = {
+			{
+				at = "above",
+				ring = 1.8,
+				texture = "petal",
+				rate = 10,
+				life = { 2.4, 3.2 },
+				speed = 0.4,
+				dir = "down",
+				spread = 30,
+				size = { 0.45, 0.45 },
+				rise = -0.6,
+				spin = 120,
+				light = 0.2,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.6,
+				span = { -1, 2 },
+				texture = "leafOne",
+				rate = 3,
+				life = { 2, 2.6 },
+				speed = 0.2,
+				size = { 0.4, 0.4 },
+				rise = -0.4,
+				spin = 90,
+				light = 0.1,
+				color = 2,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "ring",
+				rate = 0.7,
+				life = { 2, 2 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 1.5, 4.5 },
+				alpha = { 0.4, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1, range = 9, color = 1 },
+	}),
+	-- a turning sunburst behind the back, stars rising, a ring of light on the ground
+	aura_valor = style({
+		layers = {
+			{
+				at = "back",
+				texture = "rays",
+				rate = 1.2,
+				life = { 2.2, 2.6 },
+				speed = 0.01,
+				size = { 5, 6.5 },
+				alpha = { 0.55, 1 },
+				spin = 25,
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.5,
+				span = { -2.6, 2 },
+				texture = "star",
+				rate = 10,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.5, 0 },
+				rise = 1.2,
+				color = 2,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "ring",
+				rate = 1,
+				life = { 1.6, 1.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 2, 6 },
+				alpha = { 0.2, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1.6, range = 10, color = 1 },
+	}),
+	-- a sand storm: a dusty whirl on the ground, sand blowing round the legs, glints of gold
+	aura_gladiator = style({
+		layers = {
+			{
+				at = "feet",
+				flat = true,
+				texture = "dustRing",
+				rate = 1.6,
+				life = { 1.6, 2 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 2.5, 7 },
+				alpha = { 0.35, 1 },
+				light = 0,
+				spin = 40,
+				color = 2,
+			},
+			{
+				at = "shell",
+				ring = 1.7,
+				span = { -2.8, -0.5 },
+				texture = "dust",
+				rate = 14,
+				life = { 1, 1.6 },
+				speed = 0.5,
+				size = { 0.8, 1.6 },
+				alpha = { 0.4, 1 },
+				light = 0,
+				rise = 0.6,
+				color = 1,
+			},
+			{
+				at = "shell",
+				ring = 1.6,
+				span = { -2.6, 1.5 },
+				texture = "spark",
+				rate = 8,
+				life = { 0.6, 1 },
+				speed = 0.3,
+				size = { 0.25, 0 },
+				rise = 2,
+				color = 1,
+			},
+		},
+		light = { brightness = 0.9, range = 8, color = 1 },
+	}),
+	-- a crown of laurel leaves over the head with golden sparks, leaves falling
+	aura_arena_season = style({
+		layers = {
+			{
+				at = "head",
+				ring = 0.95,
+				edge = true,
+				texture = "laurel",
+				rate = 8,
+				life = { 1.4, 1.8 },
+				speed = 0.05,
+				size = { 0.55, 0.45 },
+				light = 0.4,
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "head",
+				ring = 0.95,
+				edge = true,
+				texture = "star",
+				rate = 5,
+				life = { 0.6, 0.9 },
+				speed = 0.1,
+				size = { 0.3, 0 },
+				locked = true,
+				color = 2,
+			},
+			{
+				at = "above",
+				ring = 1.5,
+				texture = "leafOne",
+				rate = 3,
+				life = { 2.4, 3 },
+				speed = 0.3,
+				dir = "down",
+				spread = 30,
+				size = { 0.4, 0.4 },
+				rise = -0.5,
+				spin = 100,
+				light = 0.1,
+				color = 1,
+			},
+		},
+		light = { brightness = 1, range = 9, color = 2 },
+	}),
+	-- a pillar of light: white streaks shooting up from the ground, a crown of stars, a glow round the body
+	aura_champion = style({
+		layers = {
+			{
+				at = "feet",
+				ring = 1.3,
+				texture = "spark",
+				rate = 22,
+				life = { 0.8, 1.2 },
+				speed = 5,
+				dir = "up",
+				spread = 3,
+				size = { 1.2, 0.4 },
+				rise = 2,
+				color = 2,
+			},
+			{
+				at = "head",
+				ring = 0.8,
+				edge = true,
+				texture = "star",
+				rate = 14,
+				life = { 0.6, 1 },
+				speed = 0.1,
+				size = { 0.5, 0 },
+				locked = true,
+				color = 1,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "glow",
+				rate = 1,
+				life = { 1.6, 1.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 4, 5 },
+				alpha = { 0.4, 1 },
+				color = 1,
+			},
+			{
+				at = "core",
+				texture = "glow",
+				rate = 3,
+				life = { 1.2, 1.6 },
+				speed = 0.1,
+				size = { 4, 5 },
+				alpha = { 0.7, 1 },
+				color = 2,
+			},
+		},
+		light = { brightness = 2.2, range = 12, color = 2 },
+	}),
+	-- spirits of the ancestors: pale teal wisps and feathers drifting round the body
+	aura_ancestorfrost = style({
+		layers = {
+			{
+				at = "shell",
+				ring = 1.3,
+				span = { -2.8, 1.6 },
+				texture = "dust",
+				rate = 10,
+				life = { 2, 3 },
+				speed = 0.2,
+				size = { 1, 2.2 },
+				alpha = { 0.5, 1 },
+				light = 0.7,
+				rise = 0.7,
+				color = 3,
+			},
+			{
+				at = "shell",
+				ring = 1.8,
+				span = { -1.5, 2.2 },
+				texture = "feather",
+				rate = 4,
+				life = { 2.4, 3 },
+				speed = 0.2,
+				size = { 0.6, 0.5 },
+				rise = -0.2,
+				spin = 40,
+				color = 1,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "ring",
+				rate = 0.6,
+				life = { 2.6, 2.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 3, 5 },
+				alpha = { 0.4, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1.1, range = 9, color = 1 },
+	}),
+	-- snow falling round the character from over the head, a ring of ice standing round the feet
+	aura_s1_winterheart = style({
+		layers = {
+			{
+				at = "above",
+				ring = 2,
+				texture = "snowflake",
+				rate = 18,
+				life = { 2, 2.6 },
+				speed = 0.4,
+				dir = "down",
+				spread = 20,
+				size = { 0.38, 0.3 },
+				rise = -0.8,
+				spin = 60,
+				color = 1,
+			},
+			{
+				at = "feet",
+				ring = 1.6,
+				edge = true,
+				texture = "iceShard",
+				rate = 10,
+				life = { 1.2, 1.6 },
+				speed = 0.3,
+				dir = "up",
+				spread = 5,
+				size = { 0.5, 0.3 },
+				locked = true,
+				color = 2,
+			},
+			{
+				at = "feet",
+				flat = true,
+				texture = "glow",
+				rate = 0.8,
+				life = { 2, 2 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 3.5, 4.5 },
+				alpha = { 0.5, 1 },
+				color = 2,
+			},
+		},
+		light = { brightness = 1.2, range = 9, color = 2 },
+	}),
+
+	-- Trails (only while running) ---------------------------------------------------------------------------------
+	-- sparks spraying from the steps and falling back, a few twinkles
+	trail_spark = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "spark",
+				rate = 40,
+				life = { 0.5, 0.9 },
+				speed = 5,
+				dir = "up",
+				spread = 50,
+				size = { 0.35, 0 },
+				rise = -14,
+				color = 3,
+			},
+			{
+				at = "heels",
+				texture = "star",
+				rate = 8,
+				life = { 0.4, 0.7 },
+				speed = 1,
+				size = { 0.5, 0 },
+				color = 1,
+			},
+		},
+	}),
+	-- a violet mist left in the steps, spreading and fading, a soft glow on the ground
+	trail_mist = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "dust",
+				rate = 16,
+				life = { 1.6, 2.4 },
+				speed = 0.3,
+				size = { 1, 2.8 },
+				alpha = { 0.45, 1 },
+				light = 0.5,
+				rise = 0.2,
+				color = 3,
+			},
+			{
+				at = "heels",
+				flat = true,
+				texture = "glow",
+				rate = 4,
+				life = { 1.6, 1.6 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 1.4, 1.1 },
+				alpha = { 0.3, 1 },
+				color = 2,
+			},
+		},
+	}),
+	-- snowflakes thrown up by the steps, twirling down
+	trail_vip_snowfall = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "snowflake",
+				rate = 22,
+				life = { 1.6, 2.4 },
+				speed = 1.6,
+				dir = "up",
+				spread = 60,
+				size = { 0.4, 0.25 },
+				rise = -0.9,
+				spin = 90,
+				color = 3,
+			},
+			{
+				at = "heels",
+				texture = "star",
+				rate = 6,
+				life = { 0.5, 0.8 },
+				speed = 0.6,
+				size = { 0.35, 0 },
+				color = 1,
+			},
+		},
+	}),
+	-- green leaves and little white flowers springing from the steps
+	trail_vip_thaw = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "leafOne",
+				rate = 10,
+				life = { 1.6, 2.2 },
+				speed = 1.2,
+				dir = "up",
+				spread = 50,
+				size = { 0.45, 0.35 },
+				rise = -1.5,
+				spin = 140,
+				light = 0.1,
+				color = 1,
+			},
+			{
+				at = "heels",
+				texture = "petal",
+				rate = 6,
+				life = { 1.4, 2 },
+				speed = 1,
+				dir = "up",
+				spread = 50,
+				size = { 0.3, 0.25 },
+				rise = -1.2,
+				spin = 120,
+				light = 0.3,
+				color = 2,
+			},
+			{
+				at = "heels",
+				flat = true,
+				texture = "glow",
+				rate = 3,
+				life = { 1.2, 1.2 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 1.2, 1 },
+				alpha = { 0.5, 1 },
+				color = 1,
+			},
+		},
+	}),
+	-- ice crystals sprayed from the steps, snow powder and frosty rings on the ground
+	trail_s1_snowdrift = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "iceShard",
+				rate = 14,
+				life = { 0.6, 1 },
+				speed = 3,
+				dir = "up",
+				spread = 40,
+				size = { 0.4, 0.2 },
+				rise = -10,
+				spin = 200,
+				color = 1,
+			},
+			{
+				at = "heels",
+				texture = "dust",
+				rate = 10,
+				life = { 0.8, 1.2 },
+				speed = 0.6,
+				size = { 0.6, 1.6 },
+				alpha = { 0.4, 1 },
+				light = 0.3,
+				color = 1,
+			},
+			{
+				at = "heels",
+				flat = true,
+				texture = "dustRing",
+				rate = 2,
+				life = { 0.9, 0.9 },
+				speed = 0.01,
+				dir = "up",
+				spread = 0,
+				size = { 0.8, 2.4 },
+				alpha = { 0.3, 1 },
+				color = 2,
+			},
+		},
+	}),
+
+	-- Weapon effects (the weapon itself glows) ----------------------------------------------------------------
+	-- a blade on fire: flickering orange glow, flames licking up, embers
+	weapon_flame = style({
+		glow = { material = "Neon", alpha = 0.25, dim = 0.55, grow = 1.06, pulse = "flicker", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "fire",
+				rate = 22,
+				life = { 0.35, 0.6 },
+				speed = 1,
+				dir = "up",
+				spread = 20,
+				size = { 0.7, 0.2 },
+				alpha = { 0.1, 1 },
+				rise = 3,
+				color = 3,
+			},
+			{
+				at = "blade",
+				texture = "spark",
+				rate = 10,
+				life = { 0.6, 1 },
+				speed = 1.5,
+				dir = "up",
+				spread = 40,
+				size = { 0.2, 0 },
+				rise = 3,
+				color = 2,
+			},
+		},
+		light = { brightness = 2, range = 9, color = 1 },
+	}),
+	-- a blade of clear ice: glassy blue, cold mist sinking from it, glints
+	weapon_frost = style({
+		glow = { material = "Glass", alpha = 0.3, dim = 0.3, grow = 1.08, pulse = "steady", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 8,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.4, 1 },
+				alpha = { 0.5, 1 },
+				light = 0.4,
+				rise = -1,
+				color = 1,
+			},
+			{
+				at = "blade",
+				texture = "star",
+				rate = 6,
+				life = { 0.4, 0.6 },
+				speed = 0.05,
+				size = { 0.4, 0 },
+				color = 2,
+			},
+		},
+		light = { brightness = 1.2, range = 7, color = 1 },
+	}),
+	-- a holy blade: white-gold light breathing slowly, a turning sunburst, motes of light
+	weapon_holy = style({
+		glow = { material = "Neon", alpha = 0.12, dim = 0.45, grow = 1.05, pulse = "breathe", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "rays",
+				rate = 1.5,
+				life = { 1.4, 1.4 },
+				speed = 0.01,
+				size = { 2.4, 3 },
+				alpha = { 0.6, 1 },
+				spin = 30,
+				locked = true,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 6,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.5, 0 },
+				rise = 0.8,
+				color = 1,
+			},
+		},
+		light = { brightness = 2.4, range = 10, color = 1 },
+	}),
+	-- starlight: a moving night-sky shimmer over the blade and twinkling stars
+	weapon_vip_starlight = style({
+		glow = { material = "ForceField", alpha = 0, dim = 0, grow = 1.07, pulse = "steady", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "star",
+				rate = 12,
+				life = { 0.5, 0.9 },
+				speed = 0.2,
+				size = { 0.4, 0 },
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "glow",
+				rate = 4,
+				life = { 0.8, 1.2 },
+				speed = 0.1,
+				size = { 0.9, 0.4 },
+				alpha = { 0.5, 1 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1.4, range = 8, color = 1 },
+	}),
+	-- red-hot bronze beating like a heart, sparks grinding off and falling
+	weapon_gladiator = style({
+		glow = { material = "Neon", alpha = 0.3, dim = 0.65, grow = 1.05, pulse = "beat", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "spark",
+				rate = 14,
+				life = { 0.4, 0.7 },
+				speed = 2.5,
+				dir = "down",
+				spread = 60,
+				size = { 0.3, 0 },
+				rise = -12,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 3,
+				life = { 0.8, 1 },
+				speed = 0.3,
+				size = { 0.5, 1.2 },
+				alpha = { 0.6, 1 },
+				light = 0,
+				color = 1,
+			},
+		},
+		light = { brightness = 1.6, range = 8, color = 1 },
+	}),
+	-- a star blade: its glow shifting between gold and sky blue, stars popping round it
+	weapon_arenastar = style({
+		glow = { material = "Neon", alpha = 0.3, dim = 0.45, grow = 1.06, pulse = "shift", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "hitStar",
+				rate = 4,
+				life = { 0.35, 0.5 },
+				speed = 0.05,
+				size = { 0.2, 1.4 },
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "star",
+				rate = 8,
+				life = { 0.5, 0.8 },
+				speed = 0.4,
+				size = { 0.35, 0 },
+				color = 1,
+			},
+		},
+		light = { brightness = 1.8, range = 9, color = 1 },
+	}),
+	-- rime: a frosted white blade, snow falling from it, cold smoke
+	weapon_s1_rime = style({
+		glow = { material = "Ice", alpha = 0.2, dim = 0.2, grow = 1.1, pulse = "steady", color = 1 },
+		layers = {
+			{
+				at = "blade",
+				texture = "snowflake",
+				rate = 10,
+				life = { 1, 1.4 },
+				speed = 0.3,
+				dir = "down",
+				spread = 40,
+				size = { 0.3, 0.25 },
+				rise = -1,
+				spin = 60,
+				color = 2,
+			},
+			{
+				at = "blade",
+				texture = "dust",
+				rate = 6,
+				life = { 1, 1.4 },
+				speed = 0.2,
+				size = { 0.4, 1.2 },
+				alpha = { 0.6, 1 },
+				light = 0.3,
+				rise = -0.6,
+				color = 1,
+			},
+		},
+		light = { brightness = 1, range = 7, color = 2 },
+	}),
+}
+
+-- The fallback of a kind (a cosmetic added later without its own style): the first of that kind's list.
+local FALLBACK = { aura = "aura_gold", trail = "trail_spark", weapon = "weapon_flame" }
+
+-- The style of a cosmetic `id` of `kind` ("aura" | "trail" | "weapon").
+function CosmeticStyles.get(id: string, kind: string): Style?
+	local own = STYLES[id]
+	if own then
+		return own
+	end
+	local fallback = FALLBACK[kind]
+	return if fallback then STYLES[fallback] else nil
+end
+
+function CosmeticStyles.has(id: string): boolean
+	return STYLES[id] ~= nil
+end
+
+CosmeticStyles.list = table.freeze(STYLES)
+
+-- A flipbook texture shows its whole sheet on a still image (the wardrobe's decals): this single image stands in.
+CosmeticStyles.STILL = table.freeze({
+	fire = "flame",
+	smoke = "dust",
+	leaf = "leafOne",
+	debris = "dust",
+} :: { [string]: string })
+
+-- How a weapon's glow lives at `t` seconds: its brightness share (0 = dimmest, 1 = brightest) and, for "shift", how far
+-- its colour has gone from the first colour towards the second (0..1; 0 for the others).
+function CosmeticStyles.pulse(kind: string, t: number): (number, number)
+	if kind == "breathe" then
+		return 0.5 + 0.5 * math.sin(t * 1.8), 0
+	elseif kind == "flicker" then
+		local n = (math.sin(t * 13.1) + math.sin(t * 7.3 + 1.1) + math.sin(t * 23.7 + 2.3)) / 3
+		return math.clamp(0.65 + 0.35 * n, 0, 1), 0
+	elseif kind == "beat" then
+		-- two quick pumps a second, like a heart
+		local p = (t % 1.1) / 1.1
+		local first = math.max(0, 1 - math.abs(p - 0.08) / 0.08)
+		local second = math.max(0, 1 - math.abs(p - 0.3) / 0.1) * 0.7
+		return math.max(first, second), 0
+	elseif kind == "shift" then
+		return 1, 0.5 + 0.5 * math.sin(t * 2.2)
+	end
+	return 1, 0
+end
+
+return CosmeticStyles

@@ -63,6 +63,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local HuntShop = require(ReplicatedStorage.Shared.Data.HuntShop)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
+local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
@@ -339,6 +340,13 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 	end
 	local group = scope:Value(groupOf(Fusion.peek(kind)))
 	local mountState = State.Value({ "character", "mounts" })
+	-- owner 2026-12-12 ("every possible mount to preview here"): the mount the skin is shown on (nil: the active one),
+	-- picked with ‹ › over the preview
+	local shownMount = scope:Value(nil :: string?)
+	-- owner 2026-12-12 ("I can't test an outfit + a dye, so unintuitive"): the outfit and the dye tried last stay on the
+	-- preview together while the other tab is browsed (any outfit with any dye, before buying); ✕ takes them off
+	local keptOutfit = scope:Value(nil :: string?)
+	local keptDye = scope:Value(nil :: string?)
 	local tried = scope:Value(if startTry then startTry.id else nil :: string?) -- previewed (not yet equipped) cosmetic
 	local account = State.Value({ "account" })
 	local shards = State.Value({ "account", "dragonShards" })
@@ -452,7 +460,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		if Fusion.peek(kind) == "mountskin" or (triedDef and triedDef.kind == "mountskin") then
 			orbit = MOUNT_ORBIT
 			shownOn(true)
-			local mountId = Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
+			local mountId = Fusion.peek(shownMount) or Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
 			local skinId = if triedDef and triedDef.kind == "mountskin"
 				then triedDef.id
 				elseif type(acc) == "table" then acc.cosmetics.equipped.mountskin
@@ -481,6 +489,22 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			outfitId = nil
 		end
 		local otherClass: string? = nil
+		-- the outfit and the dye kept from the outfit and dye tabs (owner 2026-12-12)
+		local shownKindNow = Fusion.peek(kind)
+		local together = shownKindNow == "outfit"
+			or shownKindNow == "dye"
+			or (def ~= nil and (def.kind == "outfit" or def.kind == "dye"))
+		local keptOutfitDef = if together then Cosmetics.get(Fusion.peek(keptOutfit) or "") else nil
+		local keptDyeId = if together then Fusion.peek(keptDye) else nil
+		if keptOutfitDef and keptOutfitDef.kind == "outfit" and not (def and def.kind == "outfit") then
+			outfitId = keptOutfitDef.id
+			if keptOutfitDef.class ~= nil and keptOutfitDef.class ~= mine then
+				otherClass = keptOutfitDef.class
+			end
+		end
+		if keptDyeId and not (def and def.kind == "dye") then
+			look.dye = keptDyeId
+		end
 		if def then
 			if def.kind == "pet" then
 				petId = def.id
@@ -497,7 +521,8 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			local shown = filterClass(Fusion.peek(filter))
 			if shown and shown ~= mine then
 				otherClass = shown
-				if not (def and def.kind == "outfit" and def.class == shown) then
+				local keptHere = keptOutfitDef ~= nil and keptOutfitDef.class == shown and outfitId == keptOutfitDef.id
+				if not (def and def.kind == "outfit" and def.class == shown) and not keptHere then
 					outfitId = nil -- the shown class's default outfit
 				end
 			end
@@ -584,12 +609,28 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		end
 	end
 	rebuild()
-	scope:Observer(tried):onChange(rebuild)
+	scope:Observer(tried):onChange(function()
+		local id = Fusion.peek(tried)
+		local def = id and Cosmetics.get(id)
+		if def and def.kind == "outfit" then
+			keptOutfit:set(def.id)
+		elseif def and def.kind == "dye" then
+			keptDye:set(def.id)
+		end
+		rebuild()
+	end)
+	scope:Observer(keptOutfit):onChange(rebuild)
+	scope:Observer(keptDye):onChange(rebuild)
 	scope:Observer(account):onChange(rebuild)
 	scope:Observer(kind):onChange(rebuild)
 	scope:Observer(filter):onChange(rebuild) -- S132
 	scope:Observer(charLook):onChange(rebuild)
 	scope:Observer(mountState):onChange(function()
+		if Fusion.peek(kind) == "mountskin" and Fusion.peek(shownMount) == nil then
+			rebuild()
+		end
+	end)
+	scope:Observer(shownMount):onChange(function()
 		if Fusion.peek(kind) == "mountskin" then
 			rebuild()
 		end
@@ -1159,6 +1200,146 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		BackgroundTransparency = 1,
 		ZIndex = 5,
 		[Children] = {
+			-- owner 2026-12-12: every mount to try a mount skin on (‹ name ›), the active one first
+			(function(): Frame
+				local function current(): string
+					return Fusion.peek(shownMount) or Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
+				end
+				local function step(by: number)
+					local list = MountData.list
+					local index = 1
+					for i, m in list do
+						if m.id == current() then
+							index = i
+						end
+					end
+					shownMount:set(list[(index - 1 + by) % #list + 1].id)
+				end
+				local function arrow(name: string, glyph: string, x: number, by: number): TextButton
+					return scope:New("TextButton")({
+						Name = name,
+						AnchorPoint = Vector2.new(x, 0),
+						Position = UDim2.fromScale(x, 0),
+						Size = UDim2.fromOffset(30, 30),
+						BackgroundColor3 = Theme.Paper.Raised,
+						BackgroundTransparency = 0.2,
+						Text = glyph,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Text,
+						AutoButtonColor = true,
+						[OnEvent("Activated")] = function()
+							step(by)
+						end,
+						[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+					}) :: TextButton
+				end
+				return scope:New("Frame")({
+					Name = "MountPick",
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.new(0.5, 0, 0, 10),
+					Size = UDim2.new(1, -60, 0, 30),
+					BackgroundTransparency = 1,
+					ZIndex = 6,
+					Visible = scope:Computed(function(use): boolean
+						local id = use(tried)
+						local def = id and Cosmetics.get(id)
+						return use(kind) == "mountskin" or (def ~= nil and def.kind == "mountskin")
+					end),
+					[Children] = {
+						arrow("Prev", "‹", 0, -1),
+						arrow("Next", "›", 1, 1),
+						scope:New("TextLabel")({
+							Name = "MountName",
+							AnchorPoint = Vector2.new(0.5, 0),
+							Position = UDim2.fromScale(0.5, 0),
+							Size = UDim2.new(1, -72, 1, 0),
+							BackgroundColor3 = Theme.Paper.Raised,
+							BackgroundTransparency = 0.35,
+							Text = scope:Computed(function(use): string
+								use(shownMount)
+								use(mountState)
+								local m = MountData.get(current())
+								return if m then Text.get(use, m.nameKey) else ""
+							end),
+							TextTruncate = Enum.TextTruncate.None,
+							TextScaled = false,
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.Text,
+							[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) },
+						}),
+					},
+				}) :: Frame
+			end)(),
+			-- owner 2026-12-12: what the preview wears on the outfit and dye tabs (outfit + dye), ✕ back to the worn ones,
+			-- (i) what a dye is
+			scope:New("Frame")({
+				Name = "TryOn",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 10),
+				Size = UDim2.new(1, -20, 0, 28),
+				BackgroundColor3 = Theme.Paper.Raised,
+				BackgroundTransparency = 0.3,
+				ZIndex = 6,
+				Visible = scope:Computed(function(use): boolean
+					local k = use(kind)
+					return k == "outfit" or k == "dye"
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("TextLabel")({
+						Name = "Combo",
+						Position = UDim2.fromOffset(8, 0),
+						Size = UDim2.new(1, -66, 1, 0),
+						BackgroundTransparency = 1,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						Text = scope:Computed(function(use): string
+							local acc = use(account)
+							local outfit = Cosmetics.get(use(keptOutfit) or "")
+							local dye = Cosmetics.get(use(keptDye) or "")
+							local wornDye = if type(acc) == "table"
+								then Cosmetics.get(acc.cosmetics.equipped.dye or "")
+								else nil
+							local outfitName = if outfit
+								then Text.get(use, outfit.nameKey)
+								else Text.get(use, "wardrobe.try.worn")
+							local d = dye or wornDye
+							local dyeName = if d then Text.get(use, d.nameKey) else Text.get(use, "wardrobe.try.noDye")
+							return `{outfitName} + {dyeName}`
+						end),
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Text,
+					}),
+					InfoTip.new(scope, {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -34, 0.5, 0),
+						Title = Text.T(scope, "wardrobe.try.title"),
+						Text = Text.T(scope, "wardrobe.try.info"),
+					}),
+					scope:New("TextButton")({
+						Name = "Reset",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -4, 0.5, 0),
+						Size = UDim2.fromOffset(24, 24),
+						BackgroundTransparency = 1,
+						Text = "×",
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.Text,
+						Visible = scope:Computed(function(use): boolean
+							return use(keptOutfit) ~= nil or use(keptDye) ~= nil
+						end),
+						[OnEvent("Activated")] = function()
+							keptOutfit:set(nil)
+							keptDye:set(nil)
+							tried:set(nil)
+						end,
+					}),
+				},
+			}),
 			-- the portrait frame
 			PortraitFrame(scope, {
 				Name = "FramePreview",
