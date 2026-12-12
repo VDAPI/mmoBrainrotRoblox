@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Build = require(script.Parent.Parent.Build)
+local FameStatues = require(script.Parent.Parent.FameStatues)
 local Prefabs = require(script.Parent.Parent.Prefabs)
 local TownTerrainWriter = require(script.Parent.Parent.TownTerrainWriter)
 
@@ -65,6 +66,7 @@ local function fameHall(result: BlueprintBuild.Result, boardTag: string, plinthT
 		plaque.Name = `{name}Plinth_{i}`
 		plaque:SetAttribute("Plinth", i)
 		CollectionService:AddTag(plaque, name .. "Plinth")
+		FameStatues.place(plaque, name, i) -- owner 2026-12-12: the marble figure on the plinth
 	end
 end
 

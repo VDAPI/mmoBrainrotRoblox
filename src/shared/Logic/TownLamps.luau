@@ -25,8 +25,6 @@ TownLamps.COVER = 18 -- no point of a street centre line farther than this from 
 TownLamps.MIN_GAP = 10 -- between two lamps
 TownLamps.STEP = 2 -- sampling step of the street centre lines
 
-local PILLORY = { 72, -42 } -- TownGen/Props.PILLORY (not required here: Props pulls the whole generator)
-
 -- Sample points of every street centre line (x, z), STEP studs apart, ends included.
 function TownLamps.samples(city: any): { Vec2 }
 	local out: { Vec2 } = {}
@@ -105,7 +103,6 @@ local function makeChecker(city: any)
 	end
 	table.insert(points, { city.fountain[1], city.fountain[2], 13 })
 	table.insert(points, { city.spawn.x, city.spawn.z, 6 })
-	table.insert(points, { PILLORY[1], PILLORY[2], 5 })
 	for _, lot in city.lots do
 		local dx, dz = TownGeom.door(lot.x, lot.z, lot.d, lot.rot)
 		table.insert(points, { dx, dz, 4.5 })

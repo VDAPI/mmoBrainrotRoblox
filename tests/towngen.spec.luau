@@ -4,7 +4,6 @@
 
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
-local TownGeom = require("../src/shared/Logic/TownGeom")
 local TownGen = require("../src/shared/Logic/TownGen")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
@@ -171,27 +170,6 @@ T.describe("Town generator", function()
 		-- local y = 0 is the floor (at.y), on the plateau's ground
 		T.expect(topY >= 25).toBe(true)
 		T.expect(hasDoor(lodge.bp) and hasDoor(tower.bp)).toBe(true)
-	end)
-
-	T.it("keeps the pillory on the market square, clear of buildings", function()
-		local P = TownGen.Props.PILLORY
-		local rynek
-		for _, q in city.squares do
-			if q.id == "rynek" then
-				rynek = q
-			end
-		end
-		T.expect(rynek ~= nil).toBe(true)
-		T.expect(TownGeom.inPoly((rynek :: any).poly, P.x, P.z)).toBe(true)
-		for _, lot in city.lots do
-			T.expect(TownGeom.edgeDist(TownGeom.rect(lot.x, lot.z, lot.w, lot.d, lot.rot), P.x, P.z) > 8).toBe(true)
-		end
-		for _, sp in city.specials do
-			local poly = TownGeom.rect(sp.x, sp.z, sp.w, sp.d, sp.rot)
-			T.expect(TownGeom.inPoly(poly, P.x, P.z)).toBe(false)
-			T.expect(TownGeom.edgeDist(poly, P.x, P.z) > 8).toBe(true)
-		end
-		T.expect(math.sqrt((P.x - city.fountain[1]) ^ 2 + (P.z - city.fountain[2]) ^ 2) > 20).toBe(true)
 	end)
 
 	T.it("reports a reach for every build", function()

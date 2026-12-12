@@ -2,7 +2,6 @@
 -- Starting city plan (S21): the generated data in Data/Town must stay buildable and walkable. Mirrors
 -- docs/miasto/tools/validate.py.
 
-local Props = require("../src/shared/Logic/TownGen/Props")
 local Spring = require("../src/shared/Logic/TownGen/Spring")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
@@ -458,7 +457,6 @@ T.describe("Town plan", function()
 				end
 			end
 			far(`{what} by the maypole`, x, z, Spring.MAYPOLE.x, Spring.MAYPOLE.z, 8)
-			far(`{what} by the pillory`, x, z, Props.PILLORY.x, Props.PILLORY.z, 6)
 			far(`{what} by the fountain`, x, z, city.fountain[1], city.fountain[2], 10)
 		end
 		-- the board does not narrow a street

@@ -6708,3 +6708,7 @@
 ## 2026-12-12 Mnich Zapomnienia bez cofania poziomu (właściciel)
 - Usługa „Cofnij poziom” usunięta (usługa NPC, remote `LevelDown`, `Config.LevelDown`, teksty); zostają zamrożenie EXP
   na czas i cofnięcie EXP. Pole `character.levelDownAt` zostaje w starych zapisach, nieużywane.
+- 2026-12-12 (właściciel: „te 4 statuetki poprawiłbym i nie wiem co to zielone jest”): posągi na plintach wszystkich
+  Sal Sław to teraz postacie gry (ciało i strój klasy z `AvatarBuild`, broń i druga ręka z `WeaponBuild`, chwyty
+  `WeaponLooks.REST_POSES`) zamienione w marmur ze złoceniami, skala 1,35 (`Logic/FameStatue`, `World/FameStatues`).
+  Pręgierz z brązowym katem stał na środku przed Salą Sław przy ratuszu i zasłaniał tablicę: usunięty z rynku.

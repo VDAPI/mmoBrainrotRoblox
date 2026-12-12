@@ -16736,3 +16736,7 @@ Zgłoszenia właściciela z gry na żywo.
 ## 2026-12-12 Usunięte cofanie poziomu u mnicha
 - `ExpFreezeService` bez `LevelDown`, `Logic/ExpFreeze` bez `levelDownCost` / `cooldownLeft` / `checkLevelDown`,
   `NpcController`, `Data/Npcs`, `WorldMap/Cards`, `MapMarkers`, `Net/Definitions`, teksty pl/en, test, dane wiki.
+## 2026-12-12 Marmurowe posągi Sal Sław, bez pręgierza
+- `Logic/FameStatue` (który posąg na plincie, poza), `World/FameStatues` (figura jak NPC, broń, poza na Motor6D,
+  marmur/złoto, bez Humanoida), `World/Layouts/city.fameHall` stawia je; `TownGen/Props` bez `heroStatue` i pręgierza,
+  `Data/Kit` bez `prop:pillory`, `TownLamps` bez miejsca pręgierza; testy `town.spec`, `towngen.spec`.
