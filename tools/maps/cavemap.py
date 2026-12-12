@@ -1,7 +1,7 @@
-"""Top-down preview and vertical sections of a cave on the engine (S48) from tools/cavedump.luau.
+"""Top-down preview and vertical sections of a cave on the engine (S48) from tools/maps/cavedump.luau.
 
-    lune run tools/cavedump.luau meadows_cave c.json 4
-    python tools/cavemap.py c.json out.png [--overlay] [--scale 2] [--section x1 z1 x2 z2]
+    lune run tools/maps/cavedump.luau meadows_cave c.json 4
+    python tools/maps/cavemap.py c.json out.png [--overlay] [--scale 2] [--section x1 z1 x2 z2]
 
 Floor shaded by height (rock black, water blue, lava orange, sky holes pale), with --overlay rooms and their cores, spawners
 with radii, ore nodes, portals, dressing footprints, life points and lights. --section draws the floor, ceiling and

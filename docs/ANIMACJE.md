@@ -51,7 +51,7 @@ Chwile, w których AnimLab zatrzymuje ruch i sesja robi zrzuty. Liczone tylko z 
 `strikeNow` (zwykły atak potwora: obrażenia przychodzą razem ze zdarzeniem) przesuwa wszystko o `−(w − 0,03)`
 (jak `AnimationController.MonsterAttack`, `Gait.STRIKE_NOW_LEAD`) i daje `hit = 0`, `strikePeak = 0,03`.
 
-Przykłady (`lune run tools/motionkeys.luau attack`):
+Przykłady (`lune run tools/diag/motionkeys.luau attack`):
 
 | Broń | start | peak | hit / release | follow | end |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@ Przykłady (`lune run tools/motionkeys.luau attack`):
 Różnica `strikePeak − hit` to 0,14 s przy telegrafie (bossowie, Elity II) i 0,2 s przy zwykłym ataku, wobec tolerancji
 ±0,03 s (§5 pkt 2). Poprawia S117.
 
-Narzędzie: `lune run tools/motionkeys.luau [attack|skill|boss|ability|all] [id]` drukuje tabelę Markdown (tryb `all`:
+Narzędzie: `lune run tools/diag/motionkeys.luau [attack|skill|boss|ability|all] [id]` drukuje tabelę Markdown (tryb `all`:
 wszystkie bronie, aktywne umiejętności, ataki bossów i zdolności Elity II).
 
 ## 4. AnimLab
@@ -252,7 +252,7 @@ liczy serię sam z kolejnych zdarzeń ataku (to tylko wygląd), każdy cios traf
 | `staff` | pchnięcie głowicą | uniesienie i przechylenie na cel | — |
 | `bow`, `crossbow` | strzał | — | — |
 
-Podgląd bez Studio: `lune run tools/posedump.luau out.json attack:<ruch>[:<krok>]` (albo `attack:all`) +
+Podgląd bez Studio: `lune run tools/diag/posedump.luau out.json attack:<ruch>[:<krok>]` (albo `attack:all`) +
 `python docs/miasto/tools/render3d.py out.json out.png`: manekin w klatkach kontrolnych kroku z kijem broni (czerwony
 czubek) i słupkiem celu 4 st. przed sobą.
 

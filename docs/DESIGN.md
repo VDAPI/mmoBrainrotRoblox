@@ -1102,7 +1102,7 @@ nazw obcych) i tabelą własnej drużyny.
   impulsem, bez obrony (twarda ściana ok. 9,3 min). **Stanie w miejscu**: kto stoi 5 s w promieniu 5 st., dostaje krąg
   7 st. pod stopy (1,3 s na zejście, ok. 45% HP Maga). Model (Wojownik Furii z umiejętnościami, poziom bossa − 1):
   solo 10–17 min (przegrywa ze ścianą), 2 graczy 3,6–6,7 min, 3 graczy 1,9–3,5 min; solo +5 poziomów ok. 9 min na
-  granicy ściany. Raport: `lune run tools/boss_solo_diag.luau`.
+  granicy ściany. Raport: `lune run tools/diag/boss_solo_diag.luau`.
 - **Bossowie 2.0** (S134, `Logic/BossMechanics`): ataki zwykłe zabierają najwyżej połowę HP Maga z ekwipunkiem na
   poziomie bossa; **wielkie ciosy do unikania** (`avoid`, zapowiedź ≥ 1,8 s, grubszy brzeg telegrafu) zabierają 60–90%
   HP Maga i co najwyżej 70% HP Wojownika; trzy **mechaniki drużyny**: **wspólny cios** (złoty krąg „Razem”: obrażenia

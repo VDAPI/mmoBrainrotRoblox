@@ -1,6 +1,6 @@
 # Spalone Pustkowia (`ashen`, 45–70) z jaskiniami i Paleniskiem Azgora
 
-> Plan W11 (`docs/sessions/W11.md`) dla sesji W17–W18 (region) i W23 (Opuszczona Kopalnia, Leże Wywerny, Kuźnia Głębin,
+> Plan W11 (`docs/archiwum/sesje-w/W11.md`) dla sesji W17–W18 (region) i W23 (Opuszczona Kopalnia, Leże Wywerny, Kuźnia Głębin,
 > Palenisko Azgora). Bez kodu: opisuje, co generator ma postawić. Źródła: `Data/Areas/ashen` (obszary, `sites`,
 > `npcSpots`, `questAnchors`, `lairs`, drogi), `Data/Terrain/ashen` (teren, lawa, szczeliny, mesy, turnie, odrodzenia),
 > `Logic/AshenGen/*`, `Data/CaveShapes` (S50), `Data/Areas/Caves`, `tests/fixtures/caveRooms.luau` (pokoje i spawnery
@@ -184,7 +184,7 @@ Ujęcia przerywników zostają tam, gdzie są (`Data/Cutscenes`: Brama z Żeber,
 **Ryzyka:**
 - `tests/ashen.spec`: przesunięcie krawędzi Szlaku przenosi tylko jego 4 grupy; sprawdzić, że nic nie wchodzi w koła
   unikania (`robbedWagons`, `stoneCaravan`, `kingsAvenue`, `basiliskDen`, odrodzenie 470, −212) i że test grup obszaru
-  przechodzi; fixture terenu nieruszony (bez `tools/fixture_ashen.luau`).
+  przechodzi; fixture terenu nieruszony (bez `tools/maps/fixture_ashen.luau`).
 - Kotwice questów (`questAnchors`, 34 sztuki) i miejsca NPC (`npcSpots`, 8) stoją w kołach unikania; nowe rekwizyty
   ≥ 8 st. od każdej kotwicy i ≥ 3 st. od części stałych (reguła S107).
 - Eskorty: Brokk (`deadOasis`) idzie punktami (−520, 0) → (−526, 200) → (−520, 380) → (−548, 480) → (−500, 560) →

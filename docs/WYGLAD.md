@@ -1,6 +1,6 @@
 # Vaelthorn: wzorzec wyglądu i plan fazy wyglądu (W01–W25)
 
-> Jedno źródło prawdy dla tego, jak gra ma **wyglądać**. Każda sesja, która zmienia światło, efekty, animacje, postacie, mapy, jaskinie, potwory albo interfejs, czyta ten plik na starcie i celuje w niego. Ustalone z właścicielem (ProjektG) 2026-10-16/17 w wywiadzie. Research technologii: `docs/wyglad/research.md` (stan Roblox, październik 2026).
+> Jedno źródło prawdy dla tego, jak gra ma **wyglądać**. Każda sesja, która zmienia światło, efekty, animacje, postacie, mapy, jaskinie, potwory albo interfejs, czyta ten plik na starcie i celuje w niego. Ustalone z właścicielem (ProjektG) 2026-10-16/17 w wywiadzie. Research technologii: `docs/archiwum/wyglad/research.md` (stan Roblox, październik 2026).
 
 ## 0. Skąd ten plik
 
@@ -98,7 +98,7 @@ Właściciel akceptuje plan mapy, zanim sesja ją przebuduje.
 
 ## 5. Technologia (stan Roblox, październik 2026)
 
-Szczegóły, koszty na telefonie i źródła: `docs/wyglad/research.md`. W skrócie:
+Szczegóły, koszty na telefonie i źródła: `docs/archiwum/wyglad/research.md`. W skrócie:
 
 - **Światło:** `Lighting.Technology = Future`, `LightingStyle` (Soft dla malowanego wyglądu), `Atmosphere` + `Clouds` + malowane `Sky` per mapa, `ColorCorrection` per mapa, bloom delikatny; głębia ostrości tylko na PC.
 - **Materiały:** `MaterialVariant` z malowanymi teksturami dla terenu i części; `SurfaceAppearance` z maską emisji dla magicznej broni i run (świeci bez `Neon`, tanio). Nowy system terenu (64 materiały) jest w Early Access: **nie planujemy na nim**, dopóki nie wejdzie do opublikowanych gier.
@@ -164,14 +164,11 @@ Kolejność: najpierw fundament i jeden widoczny pilot (szybka ocena właścicie
 | W28 | Interfejs: szlif po S135–S136 (HUD, animacje okien, ikony, liczby obrażeń) | zrzuty |
 | W29 | Przegląd telefonu i trybu niskiego na całym świecie, poprawki wydajności | liczby |
 
-### Jak to idzie (od 2026-10-17)
+### Jak to szło (historia)
 
-- Faza wyglądu idzie **równolegle do mechaniki** na gałęzi **`wyglad`** (decyzja właściciela 2026-10-17). Kolejka mechaniki dalej robi `main` według `docs/sessions/DALEJ.md`. Runner fazy wyglądu: `docs/sessions/DALEJ-WYGLAD.md`.
-- Każda sesja W najpierw scala świeży `main` do `wyglad`, a po ocenie „Wxx: OK” zmiany trafiają na `main` przez PR.
-- **Kolejność na gałęzi** (nie numeracja): W01, W02, W11, W08, W09, W10, W12–W27, potem **W03–W07 dopiero po S148 na `main`** (nowe umiejętności muszą być gotowe, żeby nie robić efektów dwa razy), na końcu W28, W29.
-- Sesje W robi teraz wątek „Wzorzec wyglądu gry” w chmurze, bez Studio: kod według planu, ocena z danych, a właściciel ogląda efekt w Studio na gałęzi `wyglad` i daje ocenę.
-- Pliki sesji `docs/sessions/Wxx.md` powstają po kolei, żeby każda kolejna uwzględniała oceny poprzednich.
+- Od 2026-10-20 wszystko idzie prosto na `main` (bez gałęzi `wyglad`, bez kolejki). Dawne pliki sesji `W08`–`W11` i
+  runner `DALEJ-WYGLAD.md` są w `docs/archiwum/sesje-w/`; co zrobiła każda sesja: `docs/wyglad/SESJE-W.md`.
 
 ### Co się stało z S134l i S142b
 
-S134l (wygląd walki i Mag) i S142b (Mag 2.0 na pokaz) **wyszły z kolejki mechaniki** i weszły do W01 (światło), W03 (pilot) i W04 (cały Mag). Ich pliki zostają w `docs/sessions/` jako materiał źródłowy dla tych sesji. S135 i S136 („Pergamin i żelazo”) zostają w kolejce mechaniki, bo S137 i dalsze na nich stoją, a właściciel zatwierdził ten kierunek.
+S134l (wygląd walki i Mag) i S142b (Mag 2.0 na pokaz) **wyszły z kolejki mechaniki** i weszły do W01 (światło), W03 (pilot) i W04 (cały Mag). Ich pliki są w `docs/archiwum/sesje/`. S135 i S136 („Pergamin i żelazo”) zostają w kolejce mechaniki, bo S137 i dalsze na nich stoją, a właściciel zatwierdził ten kierunek.

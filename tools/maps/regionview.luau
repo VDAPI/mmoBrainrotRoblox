@@ -1,6 +1,6 @@
 --!strict
--- 3D preview export of a shaped map (S45, generalised from the S26 meadowsview) for tools/regionview.py:
---   lune run tools/regionview.luau <map> out.json x1 z1 x2 z2 [shell]
+-- 3D preview export of a shaped map (S45, generalised from the S26 meadowsview) for tools/maps/regionview.py:
+--   lune run tools/maps/regionview.luau <map> out.json x1 z1 x2 z2 [shell]
 -- World-space pieces of every Build of the map's generator (Logic/WorldGen) inside the box (all levels of detail, or
 -- only "shell") and the terrain heights, materials and water every 2 studs. Maps: meadows and every Data/Terrain/<map>.
 
@@ -8,9 +8,9 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
-local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
-local WorldGen = require("../src/shared/Logic/WorldGen")
+local MeadowsTerrain = require("../../src/shared/Logic/MeadowsTerrain")
+local RegionTerrain = require("../../src/shared/Logic/RegionTerrain")
+local WorldGen = require("../../src/shared/Logic/WorldGen")
 
 local args = process.args
 local mapId = args[1] or "duskwood"

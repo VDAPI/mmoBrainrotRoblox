@@ -358,8 +358,8 @@ type CharacterData = {
   raycastów). Kotwice questów: części z tagiem `QuestAnchor` (atrybuty `AnchorId`, `MapId`). Klient:
   `DecorController` (motyw z `decor` obszaru), `MeadowsLifeController` (pogoda wokół gracza, zwierzęta, ptaki),
   `AmbienceController` + `Data/Ambience` (nastrój obszaru: modulacja światła w `WorldController.SetModulation`, pętle
-  dźwięków przez `VaelthornAmbientGroup`). Podglądy bez Studio: `tools/regiondump.luau meadows` + `regionmap.py`,
-  `tools/regionview.luau meadows` + `regionview.py` (S45 zastąpiły narzędzia S26).
+  dźwięków przez `VaelthornAmbientGroup`). Podglądy bez Studio: `tools/maps/regiondump.luau meadows` + `regionmap.py`,
+  `tools/maps/regionview.luau meadows` + `regionview.py` (S45 zastąpiły narzędzia S26).
 - Silnik krain (S45, pierwsza: Mroczny Bór; S46/S47 dokładają dane i własne generatory):
   - kształt terenu krainy w `Data/Terrain/<map>` (typy `Data/Terrain/Types`: strefy, wzgórza, grzbiety ze skarpą,
     płaskowyże z urwiskiem na wierzchołek, wąwozy, niecki, mokradła z wyspami, spłaszczenia, rampy, motywy, reguły
@@ -384,8 +384,8 @@ type CharacterData = {
     `WorldLifeController` (rejestr rodzajów życia z `life()`: kruki, nietoperze, ogniki, mgła, ćmy, świetliki,
     zarodniki, liście; Łąki zostają na `MeadowsLifeController`), `TownFxController` (atrybut `FxColor` płomieni,
     świec i latarni, `bubbles`), `WorldController` (`MapDef.dayClock`: wieczny zmierzch, `DayCycle.duskClock`);
-  - podglądy bez Studio: `tools/regiondump.luau` + `regionmap.py` (mapa z góry), `tools/regionview.luau` +
-    `regionview.py` (3D, `--dusk`), fixture `tools/fixture_duskwood.luau` → `tests/fixtures/duskwoodHeights.luau`.
+  - podglądy bez Studio: `tools/maps/regiondump.luau` + `regionmap.py` (mapa z góry), `tools/maps/regionview.luau` +
+    `regionview.py` (3D, `--dusk`), fixture `tools/maps/fixture_duskwood.luau` → `tests/fixtures/duskwoodHeights.luau`.
 - Kształty pustyni (S46, Spalone Pustkowia; wszystkie opcjonalne, mapy bez nich liczą się jak przedtem):
   - `Data/Terrain/Types`: `dunes` (pole wydm: wiatr, długość fali, wysokość, zawietrzna, doliny, kręty grzbiet,
     materiał), `mesas` (płaski szczyt, prawie pionowe ściany, postrzępiony obrys, piarg; elipsa albo wielokąt),
@@ -405,7 +405,7 @@ type CharacterData = {
     `RegionLightController` (jedyny właściciel `Enabled` świateł z tagiem `lava`: włączone N najbliższych kamery,
     `Config.RegionLights`), `WorldLifeController` (popiół, żar, drżące powietrze, para, dym i słupy dymu widoczne z
     daleka, bąble lawy, sępy siedzące i krążące, trąby piaskowe, `/worldfx`), `DecorController` (9 motywów Pustkowi,
-    nic na lawie), `RegionLayout` (`ctx.wet` obejmuje lawę); fixture `tools/fixture_ashen.luau` →
+    nic na lawie), `RegionLayout` (`ctx.wet` obejmuje lawę); fixture `tools/maps/fixture_ashen.luau` →
     `tests/fixtures/ashenHeights.luau`.
 - Kształty gór (S47, Lodowe Szczyty; wszystkie opcjonalne, mapy bez nich liczą się jak przedtem):
   - `Data/Terrain/Types`: `lifts` (podniesienia terenu pod graniami: prostokąt / wielokąt, `blend`, `y`, `ragged`,
@@ -473,8 +473,8 @@ type CharacterData = {
     (tylko ubiór), `T.lavaDistance`, kute tunele `carved` i `wiggle` tunelu, `edgeFloors` (podłoga tunelu między ścianami
     sal); kute sale to plany S49 (`octagon`, `rect`); wygląd lawy `CaveDress/Kit.lavaGlow` (tagi `lava`, `lavaCrust`,
     `lavafall`, `vent`, `ember`, światła `lava`); motywy `Mine`, `Lair`, `Forge`, `Furnace`;
-  - narzędzia: `tools/cavedump.luau` + `cavemap.py` (mapa z góry, `--section`), fixture `tools/fixture_caves.luau`,
-    `tools/fixture_caveshapes.luau`; admin `/tpcave`, `/caveinfo`, `/cavestats`, `/lights`, `/ambience <jaskinia>:<sala>`,
+  - narzędzia: `tools/maps/cavedump.luau` + `cavemap.py` (mapa z góry, `--section`), fixture `tools/maps/fixture_caves.luau`,
+    `tools/maps/fixture_caveshapes.luau`; admin `/tpcave`, `/caveinfo`, `/cavestats`, `/lights`, `/ambience <jaskinia>:<sala>`,
     `/terrainrebuild <jaskinia>`.
 
 ### Tryby serwera i arena globalna (S127)

@@ -1,11 +1,11 @@
 --!strict
 -- Audit of the first hour (2026-12-10): every point a Meadows quest of levels 1-20 sends the player to (escort
 -- waypoints and goal, reach x/z, dialogue hints, Mira's spot) lies on the land (MeadowsTerrain.rim) and every escort leg
--- stays on it. Prints the problems; exit code 1 when there are any. `lune run tools/audit_first_hour.luau`
+-- stays on it. Prints the problems; exit code 1 when there are any. `lune run tools/diag/audit_first_hour.luau`
 local process = require("@lune/process")
-local Areas = require("../src/shared/Data/Areas")
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
-local Quests = require("../src/shared/Data/Quests")
+local Areas = require("../../src/shared/Data/Areas")
+local MeadowsTerrain = require("../../src/shared/Logic/MeadowsTerrain")
+local Quests = require("../../src/shared/Data/Quests")
 
 local rim = MeadowsTerrain.rim
 local problems = 0

@@ -28,7 +28,7 @@ postaci R15.
 
 ## 2. Puste miejsca
 
-Tabelę drukuje `lune run tools/classlooks_slots.luau` (zawsze zgodna z danymi; po uzupełnieniu id uruchom go
+Tabelę drukuje `lune run tools/diag/classlooks_slots.luau` (zawsze zgodna z danymi; po uzupełnieniu id uruchom go
 ponownie i podmień tabelę). Kolumna „Pole” mówi, gdzie wpisać liczbę: element listy `garments` (pole `catalog`) albo
 `shirt` / `pants` stroju. „Typ” podpowiada typy akcesoriów, które pasują do miejsca elementu na ciele (`type`
 przedmiotu bierze się jednak z katalogu, §3). Element zakryty przez wypełniony przedmiot (`hides`) nie jest pustym
@@ -283,7 +283,7 @@ Przedmioty z katalogu na żywej postaci, bez zmiany kodu (`Logic/TryLook`, `Cosm
   się nie zapisuje.
 - Przedmiot, którego Roblox nie założy (nie istnieje, inny typ), psuje cały opis: w konsoli serwera ostrzeżenie
   `ApplyDescription for … failed`, postać zostaje w poprzednim wyglądzie.
-- Dobrany zestaw wpisz w dane (id, `type`, `order`, `hides`, `also`), potem `lune run tools/classlooks_slots.luau`.
+- Dobrany zestaw wpisz w dane (id, `type`, `order`, `hides`, `also`), potem `lune run tools/diag/classlooks_slots.luau`.
 
 ## 4. Darmowy przedmiot z katalogu
 

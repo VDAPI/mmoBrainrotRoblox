@@ -10,7 +10,7 @@
   `Logic/MeadowsTerrain`), drogi, woda, `sites`, `npcSpots`, `questAnchors` w `Data/Areas/meadows`; budowla to builder w
   `Logic/MeadowsGen/<moduł>` (`Kit.build`, LOD `shell`/`detail`/`fine`, kształt do mapy przez `Kit.rect`); nastrój i
   dźwięki obszaru w `Data/Ambience`. Po zmianie dróg/wody/terenu: `python tools/arrivals_apply.py`. Podgląd bez Studio:
-  `lune run tools/regionview.luau meadows out.json x1 z1 x2 z2` + `python tools/regionview.py out.json out.png --eye … --look …`.
+  `lune run tools/maps/regionview.luau meadows out.json x1 z1 x2 z2` + `python tools/maps/regionview.py out.json out.png --eye … --look …`.
 
 - **Teren / budowla / nastrój krainy** (S45, wspólny silnik; pierwsza: Mroczny Bór): kształt w `Data/Terrain/<mapa>`
   (typy `Data/Terrain/Types`, rejestr `Data/Terrain/init`; czysta funkcja `Logic/RegionTerrain.get(mapa)`), drogi,
@@ -19,19 +19,19 @@
   + cienki `World/Layouts/<mapa>`; budowa w tle: `buildLate = true` w `Data/Maps`; życie: punkty `life()` + rodzaj w
   `WorldLifeController`; nastrój w `Data/Ambience`; kolor płomieni: `fxColor` w opcjach części (atrybut `FxColor`).
   Po zmianie dróg/wody/terenu: `python tools/arrivals_apply.py`. Podgląd bez Studio:
-  `lune run tools/regiondump.luau <mapa> out.json 8 builds` + `python tools/regionmap.py out.json out.png --overlay`,
-  `lune run tools/regionview.luau <mapa> out.json x1 z1 x2 z2` + `python tools/regionview.py out.json out.png --eye … --look … --dusk`.
-  Zmiana kształtu Boru = świadomie `lune run tools/fixture_duskwood.luau` (fixture w `tests/regionterrain.spec`).
+  `lune run tools/maps/regiondump.luau <mapa> out.json 8 builds` + `python tools/maps/regionmap.py out.json out.png --overlay`,
+  `lune run tools/maps/regionview.luau <mapa> out.json x1 z1 x2 z2` + `python tools/maps/regionview.py out.json out.png --eye … --look … --dusk`.
+  Zmiana kształtu Boru = świadomie `lune run tools/maps/fixture_duskwood.luau` (fixture w `tests/regionterrain.spec`).
   S46 (Spalone Pustkowia): kształty `dunes`, `mesas`, `spires`, `lava` (`rivers`/`pools`/`falls`), `cracks`, `drylakes`,
   `strata` w `Data/Terrain/<mapa>` (opis pól w `Data/Terrain/Types`); lawa to teren `CrackedLava` + świecenie klienta
   (tagi `lava`, `lavaCrust`, `lavafall`, `ember`, `vent`, `forge`, `glow`; światła z tagiem `lava` włącza
   `RegionLightController`); nic nie stoi bliżej niż 12 st. od lawy (`walkable`). Zmiana kształtu Pustkowi = świadomie
-  `lune run tools/fixture_ashen.luau` (fixture w `tests/ashen.spec`). Admin: `/terraininfo`, `/worldfx`.
+  `lune run tools/maps/fixture_ashen.luau` (fixture w `tests/ashen.spec`). Admin: `/terraininfo`, `/worldfx`.
   S47 (Lodowe Szczyty): `lifts` (podniesienia pod graniami; stopnie, płaskowyże bez kasowania grani), granie z `jag`,
   `cols` (siodła dla dróg), `noGroups`, `peaks` (róg), `winds` (wiatr: śnieżyca, wywiane grzbiety), `frozenLakes`
   (przeręble = koła `lakes` na lodzie; `depth` ≥ 7 dla wody pod lodem), `Stream.frozen`, `glaciers`, `crevasses`; opis
   pól w `Data/Terrain/Types`. Pogoda (śnieg, zorza): `FrostWeatherController` na każdej mapie z `winds`. Podgląd 3D bez
-  generatora: `tools/regionview.luau` działa też na samym terenie.
+  generatora: `tools/maps/regionview.luau` działa też na samym terenie.
 
 - **Jaskinia na silniku jaskiń** (S48): wpis w `Data/CaveShapes` (motyw, materiały, role sal ze słownika `ROLES`,
   `decor`, cechy: `pool`, `stream`, `waterfall`, `skyhole`, `terrace`, `pit`, `pillar`, `stalagmites`, `stalactites`,
@@ -43,8 +43,8 @@
   bossów i komnat `tunnels`/`extraRooms`/`arena`) + moduł ubioru `Logic/CaveDress/<Motyw>` w `THEMES`
   + nastroje sal `Data/Ambience.rooms` + `maxParts` i preset światła w `Data/Maps`; layout buduje się sam
   (`World/CaveLayout`). Spawnery: tylko `y` z podłogi (fixture `tests/fixtures/caveRooms`), rdzeń sali `0,65 r + 8` suchy
-  i płaski. Po zmianie kształtu świadomie `lune run tools/fixture_caveshapes.luau` (nowe mapy dopisane, stare bez zmian).
-  Podgląd: `lune run tools/cavedump.luau <mapa> out.json 4` + `python tools/cavemap.py out.json out.png --overlay
+  i płaski. Po zmianie kształtu świadomie `lune run tools/maps/fixture_caveshapes.luau` (nowe mapy dopisane, stare bez zmian).
+  Podgląd: `lune run tools/maps/cavedump.luau <mapa> out.json 4` + `python tools/maps/cavemap.py out.json out.png --overlay
   [--section x1 z1 x2 z2]`. Komnata bossa: kontrakt aren w `docs/ARCHITECTURE.md` §8. Admin: `/tpcave`, `/caveinfo`,
   `/cavestats`, `/lights`.
   S134h: pole `scale` wpisu (domyślnie 1; 12 jaskiń 1,35) rozciąga cały plan (sale, korytarze, cechy z promieniami i
@@ -100,7 +100,7 @@
 - Rodzaje życia (`WorldLifeController`: emitery w `EMITTERS` + zwierzęta): `perch`, `batRoost`, `bats`, `wisp`,
   `mist`, `moths`, `fireflies`, `spores`. Atrybut koloru płomieni / poświaty: `FxColor` (Color3) z pola części
   `fxColor` (Blueprint). Nowy tag efektu: `bubbles`.
-- Fixture `tests/fixtures/duskwoodHeights.luau` (`tools/fixture_duskwood.luau`): S46/S47 rozszerzają `RegionTerrain`,
+- Fixture `tests/fixtures/duskwoodHeights.luau` (`tools/maps/fixture_duskwood.luau`): S46/S47 rozszerzają `RegionTerrain`,
   a te punkty muszą zostać bez zmian.
 
 ## S46: Nazwy dla S47 / S50 (faktyczne pola)

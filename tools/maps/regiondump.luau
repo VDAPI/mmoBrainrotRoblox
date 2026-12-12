@@ -1,6 +1,6 @@
 --!strict
--- Dumps a shaped map's terrain for tools/regionmap.py, a top-down preview without Studio (S45, generalised from the
--- S26 meadowsdump): lune run tools/regiondump.luau <map> out.json [step] [builds]
+-- Dumps a shaped map's terrain for tools/maps/regionmap.py, a top-down preview without Studio (S45, generalised from the
+-- S26 meadowsdump): lune run tools/maps/regiondump.luau <map> out.json [step] [builds]
 -- Grid of heights, materials and water every `step` studs (default 8) plus roads, streams, lakes, sites, areas,
 -- monster groups, crossings, NPC spots, quest anchors and nodes; with "builds" also the generated buildings and
 -- trees (Logic/WorldGen). Maps: meadows (Logic/MeadowsTerrain) and every Data/Terrain/<map> (Logic/RegionTerrain).
@@ -9,11 +9,11 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local Areas = require("../src/shared/Data/Areas")
-local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
-local Maps = require("../src/shared/Data/Maps")
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
-local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
+local Areas = require("../../src/shared/Data/Areas")
+local AreaSpawns = require("../../src/shared/Logic/AreaSpawns")
+local Maps = require("../../src/shared/Data/Maps")
+local MeadowsTerrain = require("../../src/shared/Logic/MeadowsTerrain")
+local RegionTerrain = require("../../src/shared/Logic/RegionTerrain")
 
 local args = process.args
 local mapId = args[1] or "duskwood"
@@ -80,7 +80,7 @@ local trees = {}
 local nodes = {}
 local life = {}
 if withBuilds then
-	local WorldGen = require("../src/shared/Logic/WorldGen")
+	local WorldGen = require("../../src/shared/Logic/WorldGen")
 	local gen = assert(WorldGen.get(mapId), `no generator for {mapId}`)
 	for _, b in gen.all() do
 		local shell, detail, fine = 0, 0, 0

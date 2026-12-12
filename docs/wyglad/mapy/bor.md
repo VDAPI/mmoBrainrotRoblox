@@ -186,7 +186,7 @@ Ryzyka:
   dolne 45 st. modelu muszą zostać w tym samym miejscu, inaczej odłamek lodu wisi w powietrzu. Efekt `heartglow`
   dalej rysowany w tej samej ramce.
 - **Testy:** `tests/duskwood.spec` (budżet części, miejsca NPC na gruncie), `tests/regionterrain.spec` z
-  `tests/fixtures/duskwoodHeights.luau`: teren się nie zmienia, więc `tools/fixture_duskwood.luau` nie jest
+  `tests/fixtures/duskwoodHeights.luau`: teren się nie zmienia, więc `tools/maps/fixture_duskwood.luau` nie jest
   uruchamiany. Klin widoku zmienia tylko flora, nie `AreaSpawns`.
 - **Streaming:** Pradrzewo jako `Persistent` kosztuje pamięć na każdym kliencie; mierzyć na `low` (W29).
 - **Wiedźmie Moczary przy trakcie:** grupy 36–44 stoją ok. 27 st. od traktu (np. 70, 25), którym idzie gracz 24+.
@@ -273,7 +273,7 @@ Czaszki, kości: generator. Nic do kupienia. Limit `maxParts` 700.
 ### B9. Zmiany układu i ryzyka
 
 Brak zmian układu (plan z `CaveGen` seed 2101 zostaje). Ryzyko: `CaveDress/Den` zmienia rekwizyty tylko w obrębie
-„dressing footprints” (rdzenie sal 0,65 r + 8 wolne), żeby nie ruszyć grup i rud (`tools/cavemap.py --overlay`).
+„dressing footprints” (rdzenie sal 0,65 r + 8 wolne), żeby nie ruszyć grup i rud (`tools/maps/cavemap.py --overlay`).
 
 ### B10. Kryteria odbioru (W22)
 

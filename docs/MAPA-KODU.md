@@ -1,0 +1,90 @@
+# Mapa kodu (gdzie co leży)
+
+Krótki przewodnik dla następnych sesji (porządki 2026-12-12). Zasady pracy: `CLAUDE.md`; przepisy „jak dodać X”:
+`docs/JAK-DODAC.md` (grep po haśle). Ten plik mówi tylko, **gdzie szukać**. Nazwa systemu = nazwa pliku, więc zwykle
+wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`, `UI/Screens`, `Data`, `Logic`.
+
+## Gra (`src/`, Rojo `default.project.json`)
+
+| Folder | W grze | Co tam jest |
+|---|---|---|
+| `src/shared/Config.luau`, `Types.luau` | ReplicatedStorage.Shared | stałe gry i typy wspólne |
+| `src/shared/Data/` (~260) | | **tabele**: przedmioty, potwory, mapy, questy, umiejętności, teksty, wygląd. Liczby balansu tylko tu i w `Config` |
+| `src/shared/Logic/` (~410) | | **czyste funkcje** (działają w Lune, bez API Roblox): wzory walki, generatory map, UI-modele, krzywe |
+| `src/shared/Util/` | | budowanie modeli z danych (`AvatarBuild`, `WeaponBuild`, `LookBuild`, `KitAssets`), `Locale`, `Loader` |
+| `src/shared/Net/` | | `Definitions.luau` (każdy remote: typy, rate) + `init.luau` (`Net.On/Handle/Send/Invoke`, RequestGuard) |
+| `src/server/Services/` (~85) | ServerScriptService.Server | **1 plik = 1 serwis** (`XService`), loader znajduje sam |
+| `src/server/<Obszar>/` | | pomocnicze moduły dużych serwisów: `Arena`, `Tourney`, `Guild`, `Market`, `Leaderboard`, `BloodMoon`, `Social`, `Friends`, `Skills`, `Entities`, `Admin` |
+| `src/server/World/` | | budowa świata: `WorldBuilder`, `TerrainWriter`/`CaveTerrainWriter`/`TownTerrainWriter`, `Prefabs`, `Layouts/` (areny, lochy) |
+| `src/client/Controllers/` (~85) | StarterPlayerScripts.Client | **1 plik = 1 kontroler** (`XController`), np. walka/efekty, kamera, NPC, mapa |
+| `src/client/UI/` | | `Theme`, `State` (stan gracza jako Fusion Value), `Text`, `Scale`, `Notify` (jedyne drzwi komunikatów), `NetCall` (wołanie serwera + toast błędu) i drobne stany HUD |
+| `src/client/UI/Components/` | | wspólne klocki okien: `Button`, `Toast`, `InfoTip`, `Details`, `VendorShop`, `FoldRow`, `LookPreview`… |
+| `src/client/UI/Screens/` | | okna i HUD (`Hud/`, `WorldMap/`, `BlacksmithWindow/`, `SkillsWindow/`, `PremiumShop/`…) |
+| `src/client/Vfx/` | | efekty: `Library` (klocki), `Sg*` (podpisy umiejętności klas), `Lm*`/`WkFx` (starsze klocki, dalej używane przez aury statusów), `GroundTelegraph`, `HazardFx` |
+| `src/client/Anim/` | | rigi i klipy kości: gracz (`BipedRig`), potwory (`QuadRig`, `FlyerRig`, `RigidRig`), NPC, pety, podglądy |
+
+### Gdzie szukać systemu (serwer → klient → dane)
+- **Walka, obrażenia, efekty statusów**: `CombatService`, `ResourceService`, `StatusEffectService`, `StatService` →
+  `CombatFxController`, `TargetController` → `Data/Combat`, `Logic/Burn`, `Logic/Chill`, `Logic/BasicBlow`.
+- **Umiejętności**: `SkillService` + `src/server/Skills/` → `SkillController`, `UI/Screens/SkillsWindow/` →
+  `Data/Skills/`, `Data/SkillPools/`, `Data/SkillMotions`, `Data/SkillVfx`, `Vfx/Sg*`.
+- **Potwory, bossowie, spawny**: `MonsterService`, `DungeonService`, `WorldBossService`, `HazardService` →
+  `MonsterViewController`, `MobVizController` → `Data/Monsters`, `Data/Bosses`, `Data/Spawns/`, `Data/MonsterAssets`.
+- **Przedmioty, plecak, kowal**: `InventoryService`, `EquipmentService`, `BlacksmithService`, `LootService` →
+  `ItemController`, `UI/Screens/BackpackPanel`, `BlacksmithWindow/` → `Data/Items/`, `Data/ItemTraits`, `Logic/ItemBest`.
+- **Questy, zlecenia, dzienne**: `QuestService`, `SideQuestService`, `ContractService` → `QuestController`,
+  `QuestJournal`, `QuestDialog` → `Data/Quests/`, `Data/QuestBudget` (+ `tools/quest_budget.luau`).
+- **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
+- **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
+  `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.
+- **Wygląd postaci, garderoba**: `CosmeticService`, `CharacterService` → `UI/Screens/Wardrobe`, `LookWindow` →
+  `Data/ClassLooks`, `Data/LayeredOutfits`, `Data/Cosmetics`, `Data/CosmeticStyles`, `Util/AvatarBuild`.
+- **Sklep Robux, VIP, przepustka**: `MonetizationService`, `PremiumShopService`, `VipService`, `SeasonService` →
+  `PremiumController`, `UI/Screens/PremiumShop/` → `Data/Products` (id produktów: `docs/SKLEP-ID.md`).
+- **Społeczne**: `PartyService`, `GuildService`, `TradeService`, `MailService`, `AuctionService`, `FriendService`.
+- **Arena, PvP, rankingi**: `ArenaService` + `src/server/Arena/`, `TourneyService`, `PvpService`, `LeaderboardService`.
+- **Grafiki i dźwięki (id Roblox)**: `Data/UiArt`, `Data/UiArtSheets`, `Data/ItemIconSheets`, `Data/AudioIds`, `Data/VfxTextures`.
+- **Teksty dla gracza**: `Data/Localization/pl.luau` i `en.luau` (zawsze oba).
+
+## Testy (`tests/`)
+- `lune run tests/run.luau` (~10,8 tys. testów); `*.spec.luau` + `Test.luau`. Modele balansu: `tests/Balance.luau`,
+  `tests/SkillModel.luau`; skaner tekstów: `tests/TextScan.luau`; dane porównawcze: `tests/fixtures/`.
+- Całość: `bash scripts/check.sh` (StyLua, Selene, luau-lsp, Lune, wiki keys).
+
+## Narzędzia (`tools/`)
+- **W użyciu przez CI / testy**: `balance_report.luau`, `balance_reasons.luau`, `quest_budget.luau` + `QuestBudgetGen`,
+  `wiki_keys_diff.luau`, `wikidump.luau` + `WikiData/`, `WikiMaps/`, `WikiLooks.luau`, `lookdump.luau`,
+  `rankings_fetch.luau` + `Rankings/`, `PerfCells.luau` + `perf_report.luau`, `fontcmap.luau`, `town_lamps.luau`,
+  `arrivals.luau`, `contracts_gen.luau`, `shop_report.luau`.
+- **Grafika i modele** (Python/Blender, na PC właściciela; biblioteka grafik `D:\Dev\Graphics`, zmienna
+  `VAELTHORN_GRAPHICS`): `icons/` (atlasy, `braki.luau` = brakujące grafiki), `layered/` (stroje warstwowe),
+  `kits/` (części strojów), `faces/`, `pets/`, `monsters/`, `weapons/`, `kit/` (domy, rekwizyty), `loot/`, `sky/`,
+  `paint/`, `vfx/`, `anim/` (klipy), `studio/` (skrypty do wklejenia w Studio), `audio/` (wgrywanie dźwięków), `wiki-renders/`.
+- **`maps/`**: podglądy map i jaskiń bez Studio (`regiondump`/`regionmap.py`, `regionview`, `cavedump`/`cavemap.py`)
+  i generatory danych testów (`fixture_*.luau` → `tests/fixtures/`).
+- **`diag/`**: jednorazowe diagnozy i zrzuty (`points_diag`, `boss_solo_diag`, `audit_first_hour`, `motionkeys`,
+  `posedump`, `dump` (miasto), `classlooks_slots`). Uruchamiane ręcznie, nic od nich nie zależy.
+
+## Grafiki i modele w repo
+- `art/`: źródła tego, co jest wgrane do Roblox (atlasy `ui/`, ikony `icons/`, `face/`, `kits/`, `pets/`, `loot/`,
+  `vfx/`, `paint/`). Duże surowe modele (`*.glb` w `assets/`) nie idą do gita.
+- Nigdy do repo: klipy Mixamo i szablony Roblox (licencja), obrazki z krwią (`tools/icons/content_block.json`).
+
+## Dokumentacja (`docs/`)
+- Na start: `PROGRESS.md` (stan), potem grep w `DECYZJE.md` / `SESJE.md` (duże, nie czytać w całości).
+- Kontrakty: `DESIGN.md` (+ `DESIGN-15..18`), `ARCHITECTURE.md`, `ROZWOJ.md` (klasy), `STATY.md` (przedmioty), `SILNIKI.md` (generatory map).
+- Wygląd: `WYGLAD.md`, `WYGLAD-KLAS.md`, `UI-ZASADY.md`, `ANIMACJE.md`, `ANIM-WZORCE.md`, `ASSETS.md`, `GRAFIKA.md`,
+  `wyglad/` (dziennik W, plany map, `BRAKI-GRAFIK.md` = jedyna lista brakujących grafik), `miasto/` (plan i narzędzia miasta).
+- Generowane: `BALANS.md` (`tools/balance_report.luau`), `PRZEDMIOTY.md` (wiki dump), `SKLEP-ID.md` (`tools/shop_report.luau`).
+- Procedury do wklejenia: `sessions/` (`FIX.md`, `IMPORT-GRAFIK.md`, `IMPORT-MODELI.md`).
+- `archiwum/`: wszystko, co już nie steruje pracą (stare prompty, listy testów po nocach, audyty); tylko grep.
+- Kandydaci do uproszczeń: `UPROSZCZENIA.md`.
+
+## Wiki (`wiki/`, Astro)
+- Dane z gry: `npm run data` (= `tools/wikidump.luau`) → `wiki/src/data/*.json`; strony `wiki/src/pages`, treści
+  `wiki/src/content`. Wszystko o wiki: `docs/WIKI.md`. Wdrożenie: GitHub Actions przy pushu na `main`.
+
+## Poza repo
+- Miejsce Roblox (`.rbxl`) na PC właściciela: modele w `ServerStorage.Assets` / `Workspace`, Rojo serwuje kod
+  (VDaPi PC: `D:\Dev\mmoBrainrotRoblox`, port 34872, autopull co minutę).
+- Folder projektu (`/mnt/project-files/`): paczki do wgrania, plany, notatki z nocy.

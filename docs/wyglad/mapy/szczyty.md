@@ -1,6 +1,6 @@
 # Lodowe Szczyty (`frostpeak`), jaskinie i Leże Vaelgratha: plan wyglądu (W11)
 
-> Część planu map z W11 (`docs/sessions/W11.md`). Region 70–100, trzy jaskinie (Lodowa Grota `frostpeak_grotto`, Zamarznięta Twierdza `frostpeak_hold`, Serce Lodowca `frostpeak_cave`) i komnata bossa Leże Vaelgratha (`dungeon_frostpeak`). Wykonuje to sesja mapy Szczytów z kolejności W12–W24 (`docs/wyglad/MAPY.md`). Ten plik **nie zmienia mechaniki**: obszary, poziomy, potwory, Elity, Elity II, portale, NPC i questy zostają. Zmiany układu są tylko w tabelach „Zmiany układu”.
+> Część planu map z W11 (`docs/archiwum/sesje-w/W11.md`). Region 70–100, trzy jaskinie (Lodowa Grota `frostpeak_grotto`, Zamarznięta Twierdza `frostpeak_hold`, Serce Lodowca `frostpeak_cave`) i komnata bossa Leże Vaelgratha (`dungeon_frostpeak`). Wykonuje to sesja mapy Szczytów z kolejności W12–W24 (`docs/wyglad/MAPY.md`). Ten plik **nie zmienia mechaniki**: obszary, poziomy, potwory, Elity, Elity II, portale, NPC i questy zostają. Zmiany układu są tylko w tabelach „Zmiany układu”.
 
 **Układ współrzędnych.** Studs względem środka mapy: `x` na wschód, `z` na południe (północ = −z, jak `rot` w `Data/Areas/frostpeak`: 0 = przód na północ, 90 = na zachód). Region 1600 × 1600. Jaskinie na silniku jaskiń mają `scale = 1,35` (`Data/CaveShapes`, `Logic/CavePlan`): dane trzymają **jednostki planu**, a w grze stoi plan × 1,35. W tym pliku podaję **studs w grze** i w nawiasie jednostki planu tam, gdzie sesja będzie je wpisywać do danych. Wysokości (`y`) z `Data/Terrain/frostpeak`.
 
@@ -143,7 +143,7 @@ Budżet mapy: `maxParts` 2600 (`tests/frostpeak.spec`); nowe punkty orientacyjne
 Jaskinie i Leże: bez zmian układu.
 
 **Ryzyka.**
-- Drogi w `Data/Areas/frostpeak.roads` mogą przesunąć losowane grupy i węzły (drzewa, zbieractwo) w pobliżu. Przed i po: `tools/regiondump.luau` + `tools/regionmap.py` i porównanie pozycji grup; jeśli grupa w obszarze `g` lub `h` się ruszy, ścieżkę Z1 rysować jako rekwizyt (pas śniegu udeptanego) bez wpisu w `roads`.
+- Drogi w `Data/Areas/frostpeak.roads` mogą przesunąć losowane grupy i węzły (drzewa, zbieractwo) w pobliżu. Przed i po: `tools/maps/regiondump.luau` + `tools/maps/regionmap.py` i porównanie pozycji grup; jeśli grupa w obszarze `g` lub `h` się ruszy, ścieżkę Z1 rysować jako rekwizyt (pas śniegu udeptanego) bez wpisu w `roads`.
 - Z1 mija Zasypany Obóz (546, 50, r 22) o ~76 studów i kotwice `fp_watch_shield_1` (569, 538): bez kolizji, ale sprawdzić.
 - Pozycje z questów i scen, których nie wolno ruszać: obóz traperów (−548, −168, r 24), Wyłom Olbrzymów przy bramie Twierdzy (298, −690; eskorta Halvara), półka lampartów (−582, −286), łódź (192, 550), donżon (628, 570), Schody (560, 0), szkielet wyrma (532, −528), Krąg (628, −574); ujęcia scen `ch4_title` (−600, −14), `ilvarStairs` (610, −96), `eveOfBattle` (560, 0). Nowe modele (kolosy, wieże) nie mogą zasłonić tych kamer.
 - Sylwetka tła nie może mieć kolizji ani `CanQuery` (mapa świata, celowanie), a w trybie niskim zostaje (1 część).

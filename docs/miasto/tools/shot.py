@@ -15,7 +15,7 @@ ex = lot["x"] + fx * dist + rx * dist * side
 ez = lot["z"] + fz * dist + rz * dist * side
 pad = max(lot["w"], lot["d"]) / 2 + 3
 tmp = os.path.join(HERE, "p_shot.json")
-subprocess.run(["lune", "run", "tools/dump.luau", tmp, str(lot["x"] - pad), str(lot["z"] - pad),
+subprocess.run(["lune", "run", "tools/diag/dump.luau", tmp, str(lot["x"] - pad), str(lot["z"] - pad),
                 str(lot["x"] + pad), str(lot["z"] + pad)], cwd=ROOT, check=True)
 subprocess.run(["python3", os.path.join(HERE, "render3d.py"), tmp, out, "--eye", str(ex), str(y + 9), str(ez), "--look",
                 str(lot["x"]), str(y + 10), str(lot["z"]), "--fov", "55", "--size", "800x700", "--terrain",

@@ -1,5 +1,5 @@
 --!strict
--- Dumps a cave on the engine for tools/cavemap.py (S48): lune run tools/cavedump.luau <mapId> out.json [step]
+-- Dumps a cave on the engine for tools/maps/cavemap.py (S48): lune run tools/maps/cavedump.luau <mapId> out.json [step]
 -- Grid of floor, ceiling, liquid, room and floor material every `step` studs (default 4) plus the rooms (centre,
 -- radius, core, role), tunnels, spawners (Logic/AreaSpawns.cave), ore nodes, portals, the dressing's builds (centre,
 -- reach, tag), life points and lights (Logic/WorldGen).
@@ -8,11 +8,11 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
-local Areas = require("../src/shared/Data/Areas")
-local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
-local Portals = require("../src/shared/Data/Portals")
-local WorldGen = require("../src/shared/Logic/WorldGen")
+local AreaSpawns = require("../../src/shared/Logic/AreaSpawns")
+local Areas = require("../../src/shared/Data/Areas")
+local CaveTerrain = require("../../src/shared/Logic/CaveTerrain")
+local Portals = require("../../src/shared/Data/Portals")
+local WorldGen = require("../../src/shared/Logic/WorldGen")
 
 local args = process.args
 local mapId = args[1] or "meadows_cave"

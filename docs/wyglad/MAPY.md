@@ -1,6 +1,6 @@
 # Vaelthorn: plan wszystkich map (W11)
 
-> Plan wyglądu i układu każdego miejsca w grze, zanim sesje W12–W24 cokolwiek przebudują (`docs/WYGLAD.md` §4.1). Szczegóły są w plikach regionów; ten plik zbiera zasady wspólne, świat jako całość, kolejność przebudowy i pytania do właściciela. Bez zmian mechaniki: obszary, poziomy, potwory, Elity, bossowie, portale, NPC i questy zostają (zasady w `docs/sessions/W11.md`).
+> Plan wyglądu i układu każdego miejsca w grze, zanim sesje W12–W24 cokolwiek przebudują (`docs/WYGLAD.md` §4.1). Szczegóły są w plikach regionów; ten plik zbiera zasady wspólne, świat jako całość, kolejność przebudowy i pytania do właściciela. Bez zmian mechaniki: obszary, poziomy, potwory, Elity, bossowie, portale, NPC i questy zostają (zasady w `docs/archiwum/sesje-w/W11.md`).
 
 ## 1. Spis
 
@@ -56,7 +56,7 @@ Razem: 22 miejsca, 13 zmian układu, wszystkie na mapach otwartych; **jaskinie i
 | W20 | Szczyty: detale, zamieć, sekrety |
 | W21–W24 | Jaskinie i komnaty po regionach: tylko wygląd (rekwizyty, światło §4.3, motywy z planów), bez ruszania sal i spawnerów; w W24 także Arena (kamieniołom, dźwig) |
 
-Każda sesja mapy przed i po robi zrzut mapy (`tools/regiondump.luau` / `tools/cavedump.luau`) i porównuje liczbę grup potworów, pozycje questów i portali; różnica poza tabelą „Zmiany układu” to błąd.
+Każda sesja mapy przed i po robi zrzut mapy (`tools/maps/regiondump.luau` / `tools/maps/cavedump.luau`) i porównuje liczbę grup potworów, pozycje questów i portali; różnica poza tabelą „Zmiany układu” to błąd.
 
 ## 4. Pytania do właściciela
 

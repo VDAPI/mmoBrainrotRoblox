@@ -3,7 +3,7 @@
 > Część planu map W11 (`docs/wyglad/MAPY.md`). Plan dla sesji W13–W14 (region) i W21 (trzy jaskinie i Komnata
 > Grimroka). Bez kodu: opisuje, co generatory mają postawić. Źródła liczb: `Data/Areas/meadows`, `Data/Terrain/meadows`,
 > `Data/Areas/Caves`, `Data/CaveShapes`, `Data/Maps`, `Data/MapLooks`, `Data/Kit`, `Logic/MeadowsGen/*`,
-> `Logic/CaveDress/{Moss,Smugglers,Warren,GoblinThrone}` oraz zrzuty `tools/regiondump.luau` i `tools/cavedump.luau`
+> `Logic/CaveDress/{Moss,Smugglers,Warren,GoblinThrone}` oraz zrzuty `tools/maps/regiondump.luau` i `tools/maps/cavedump.luau`
 > (stan gałęzi `wyglad`, 2026-10-17). Współrzędne w studach względem środka mapy; **północ = −z** (góra szkiców),
 > wschód = +x. Jaskinie podane **tak, jak są narysowane** (po skali 1,35 z S134h, `CavePlan.plan`).
 
@@ -177,7 +177,7 @@ KP Krucze Pole 8–12, KT Kupiecki Trakt 9–14, SW Stare Wyrobisko 11–15, GO 
 
 **Ryzyka:** (1) `AreaSpawns.region` losuje grupy z odrzucaniem (droga ±14 studów, nachylenie), więc Z1 przelosuje
 część grup Wilczych Wzgórz (np. (−304, −81) leży 18 studów od nowej ścieżki), a Z2 może przesunąć grupy Kruczego Pola:
-liczba grup (58) i obszary bez zmian, ale po zmianie trzeba porównać `tools/regiondump.luau` przed i po i sprawdzić
+liczba grup (58) i obszary bez zmian, ale po zmianie trzeba porównać `tools/maps/regiondump.luau` przed i po i sprawdzić
 punkty `arrive`. (2) Nowa ścieżka przecina strumień tylko przy istniejących przeprawach (most (−250, 46), bród
 (5, −428)); `tests/meadowsterrain.spec` pilnuje przepraw. (3) Questy z pozycjami bez zmian: `reach(meadows, −150, −380,
 25)` (strażnica), kotwice S27, `Talk.hint` Kopca (420, −719) i Oczka (−630, 430), przerywniki `portal_gate`
@@ -186,7 +186,7 @@ i `warCouncil`. (4) Nic nie rusza portali, wylotów jaskiń, kryjówek kłusowni
 ### 1.10 Kryteria odbioru (W13–W14)
 
 1. Zrzut 1.6.1 z bramy: na jednym kadrze krąg na grzbiecie i dym oraz dach młyna nad siodłem (przy `high` i `low`).
-2. Zrzut z góry (`tools/regionmap.py` + Studio) zgadza się ze szkicem 1.3: nowa ścieżka, mosty, bród; grup 58.
+2. Zrzut z góry (`tools/maps/regionmap.py` + Studio) zgadza się ze szkicem 1.3: nowa ścieżka, mosty, bród; grup 58.
 3. Każdy z 9 obszarów ma na zrzucie z wysokości gracza co najmniej 3 rekwizyty z tabeli 1.4.
 4. Horyzont z bramy, siodła i portalu Boru bez gołego szarego pasa (góry, sylwetka miasta, ściana Boru).
 5. Serwer ≤ 2800 części (`/meadowsstats`), klatka na `low` nie gorsza niż w tabeli W02 (+10%).

@@ -1,8 +1,8 @@
 --!strict
 -- Skill animation preview without Studio (S28): an R15 dummy posed by Logic/SkillPose with the same joint transforms as
 -- AnimationController, dumped as world-space pieces for docs/miasto/tools/render3d.py.
---   lune run tools/posedump.luau out.json <skillId|class:Warrior> [frames]
---   lune run tools/posedump.luau out.json attack:<motion>[:<step>] | attack:all   (S113: basic attacks)
+--   lune run tools/diag/posedump.luau out.json <skillId|class:Warrior> [frames]
+--   lune run tools/diag/posedump.luau out.json attack:<motion>[:<step>] | attack:all   (S113: basic attacks)
 -- Every skill is two rows (along X: the frames over the motion's length; the front row faces -Z towards a camera in
 -- front, the row behind shows the same frames from the right side); skills go back along +Z (16 studs each). R15 sizes and rig attachments are the default avatar's (read from Studio).
 -- S113 attacks: the frames are the control keys of a combo step (start, peak, hit / release, strikePeak, follow, end;
@@ -14,11 +14,11 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 
-local AttackMotions = require("../src/shared/Data/AttackMotions")
-local AttackPose = require("../src/shared/Logic/AttackPose")
-local SkillData = require("../src/shared/Data/Skills")
-local SkillMotions = require("../src/shared/Data/SkillMotions")
-local SkillPose = require("../src/shared/Logic/SkillPose")
+local AttackMotions = require("../../src/shared/Data/AttackMotions")
+local AttackPose = require("../../src/shared/Logic/AttackPose")
+local SkillData = require("../../src/shared/Data/Skills")
+local SkillMotions = require("../../src/shared/Data/SkillMotions")
+local SkillPose = require("../../src/shared/Logic/SkillPose")
 
 local CFrame = roblox.CFrame
 local Vector3 = roblox.Vector3

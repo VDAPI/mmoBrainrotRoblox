@@ -1,5 +1,5 @@
 --!strict
--- Points diag (2026-12-07, owner: "too many skill points, too few passives"): `lune run tools/points_diag.luau`.
+-- Points diag (2026-12-07, owner: "too many skill points, too few passives"): `lune run tools/diag/points_diag.luau`.
 -- For every class and weapon pool at levels 10..100 prints the skill points owned (Logic/SkillPoints.pointsAt) against
 -- the ranks a player may buy at that level (sum of SkillPoints.cap over the pool's base members, then with the path
 -- skills of every direction, actives and passives apart), and the talent points (Logic/Paths.pointsAt) against the
@@ -7,11 +7,11 @@
 -- "fill" = points / available: the share of what is open that a player can fill (target 0.55-0.65 at 100, < 1
 -- everywhere).
 
-local Paths = require("../src/shared/Logic/Paths")
-local PathsData = require("../src/shared/Data/Paths")
-local SkillData = require("../src/shared/Data/Skills")
-local SkillPoints = require("../src/shared/Logic/SkillPoints")
-local SkillPools = require("../src/shared/Logic/SkillPools")
+local Paths = require("../../src/shared/Logic/Paths")
+local PathsData = require("../../src/shared/Data/Paths")
+local SkillData = require("../../src/shared/Data/Skills")
+local SkillPoints = require("../../src/shared/Logic/SkillPoints")
+local SkillPools = require("../../src/shared/Logic/SkillPools")
 
 local CLASSES = { "Warrior", "Hunter", "Mage", "Cleric" }
 local LEVELS = { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 }

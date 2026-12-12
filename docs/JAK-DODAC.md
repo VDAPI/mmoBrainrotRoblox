@@ -90,7 +90,7 @@
   portalach i jaskiniach, profil podnóża/klifu/szczytów) → `Logic/MapRim`; funkcja wysokości dodaje `rim.lift`, materiał
   ma gałąź `info.rim > 2`, generatory sadzą tylko gdy `rim.inside`, warstwa mapy stawia `Build.rimWalls(rim.walls())`,
   zapis terenu z `topOf` (`blockTop`). `Maps.size` = 2 × `HALF`; `spawnFrame` w `Data/Areas` trzyma stare grupy potworów.
-  Podgląd: `lune run tools/regiondump.luau <mapa> m.json 8 builds` + `python tools/regionmap.py m.json m.png --overlay`.
+  Podgląd: `lune run tools/maps/regiondump.luau <mapa> m.json 8 builds` + `python tools/maps/regionmap.py m.json m.png --overlay`.
   Regiony (Mroczny Bór, Popieliska, Mroźne Szczyty): to samo przez `Logic/RegionTerrain` (`rim` w kształcie, wzrost w
   `raw`, więc płaskie miejsca poziomują też kanion), `portals` w kształcie (czyta `Data/Portals`), `rimTrees` (drzewa na
   zboczach), reguły materiału `minRim`/`maxRim`, `moods` (wyższy/niższy brzeg w kółku), `peaks.terrace` (tarasy mes),
@@ -102,7 +102,7 @@
   `questAnchors` w `Data/Areas/<mapa>` + efekt w `QuestAnchorController`. Reguły w `Logic/SideQuests`, testy w
   `tests/sidequests.spec`. Admin: `/side`, `/anchor`, `/npc`.
 - **Umiejętność: animacja / efekt / przełom** (S28): animacja w `Data/SkillMotions` (klucze póz, `hit`, `lock`;
-  podgląd bez Studio: `lune run tools/posedump.luau out.json <skillId>` + `render3d.py`), wygląd w `Data/SkillVfx`
+  podgląd bez Studio: `lune run tools/diag/posedump.luau out.json <skillId>` + `render3d.py`), wygląd w `Data/SkillVfx`
   (składniki z `client/Vfx/Library`), przełomy `breakpoints = Build.bp2({ a = {...}, b = {...}? }, { a = {...}, b = {...}? })`
   w `Data/Skills/<Klasa>` ze słownika w `Data/Skills/Types` + teksty `skill.<id>.bp5/.bp10` (A) i `.bp5b/.bp10b` (B);
   serwer, opis i wiki biorą umiejętność z `Skills.effective(skill, rank, choices, mods)` (ROZWOJ 2.7), gracz przez
@@ -113,7 +113,7 @@
   `smokePuff`, `magicCircle`, `ringWave`, pola `SkillVfx` `decal` / `circle` / `sparks` (`docs/ANIMACJE.md` §8).
   Prawdziwy klip (S113): `SkillMotions.<id>.clip` / `AttackMotions.motions.<ruch>.clips` / `clipsByWeapon` (`{ id, hit =
   "Hit", hitTime? }`, znacznik `Hit`, prędkość z `Logic/ClipFit`, zapas: poza z kodu; `docs/ANIMACJE.md` §6); czas
-  trafienia ataku tylko z `AttackMotions.SERVER_HIT`, pozy ataku podgląda `lune run tools/posedump.luau out.json attack:all`.
+  trafienia ataku tylko z `AttackMotions.SERVER_HIT`, pozy ataku podgląda `lune run tools/diag/posedump.luau out.json attack:all`.
   Strzały Łowcy (S115): funkcja kluczy na `ShotRig` (`BOW`, `CROSSBOW`, wariant `crossbowOf`), puszczenie w `release`;
   pola `SkillVfx` `launch` / `strike` / `toss` / `rim`, składniki `snare` / `stormCloud`, dźwięki faz `skill.<id>.trigger` /
   `.wave` (`docs/ANIMACJE.md` §12).

@@ -179,7 +179,7 @@ Kolejka `DALEJ.md`: S110…S119 po S109. S118 zastępuje część „ikony z PNG
 - MCP: `AnimLabCall` (lokalny `BindableFunction` w `LocalPlayer`, linia → JSON) i `/animlab` (kategoria `combat`,
   `studioOnly`); składnia i dokładność zamrożenia w `docs/ANIMACJE.md` §4. Nowe podkomendy S111–S117 dopisują w
   `Logic/AnimLab.parse` (akcja + klucz `animlab.error.*`) i w `run` `AnimLabController`.
-- Klatki kontrolne: `MotionKeys.attack/skill/monster/boss/ability/clip/still/at`; `lune run tools/motionkeys.luau`.
+- Klatki kontrolne: `MotionKeys.attack/skill/monster/boss/ability/clip/still/at`; `lune run tools/diag/motionkeys.luau`.
 - Zegar efektów: `Clock.now/after/tween/track/dt/freeze/resume` (`client/Vfx/Clock`). Każde nowe opóźnienie, tween,
   emiter i smuga efektu przez `Clock`; liczby obrażeń zostają na czasie rzeczywistym.
 - Ruch: `AnimationController.LabHold(model, t?)` / `LabClear(model)` (tylko modele `VaelthornPreview`),

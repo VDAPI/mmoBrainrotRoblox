@@ -1,16 +1,16 @@
 --!strict
 -- Control frames of motions (S110, Logic/MotionKeys, docs/ANIMACJE.md §3) as a Markdown table:
---   lune run tools/motionkeys.luau [attack|skill|boss|ability|all] [id]
+--   lune run tools/diag/motionkeys.luau [attack|skill|boss|ability|all] [id]
 -- attack <weapon type>, skill <skill id>, boss <boss id> (every attack), ability <id>; without an id every one of the
 -- kind; `all` (the default) prints every weapon type, every active skill, every boss attack and every Elite II ability.
 
 local process = require("@lune/process")
 
-local AttackMotions = require("../src/shared/Data/AttackMotions")
-local Bosses = require("../src/shared/Data/Bosses")
-local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
-local MotionKeys = require("../src/shared/Logic/MotionKeys")
-local Skills = require("../src/shared/Data/Skills")
+local AttackMotions = require("../../src/shared/Data/AttackMotions")
+local Bosses = require("../../src/shared/Data/Bosses")
+local MonsterAbilities = require("../../src/shared/Data/MonsterAbilities")
+local MotionKeys = require("../../src/shared/Logic/MotionKeys")
+local Skills = require("../../src/shared/Data/Skills")
 
 local kind = process.args[1] or "all"
 local only = process.args[2]
@@ -110,7 +110,7 @@ elseif kind == "all" then
 	abilities()
 	row("monster (atk)", "zwykły atak potwora", MotionKeys.monster(nil, true))
 else
-	print("usage: lune run tools/motionkeys.luau [attack|skill|boss|ability|all] [id]")
+	print("usage: lune run tools/diag/motionkeys.luau [attack|skill|boss|ability|all] [id]")
 	process.exit(1)
 end
 

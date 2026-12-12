@@ -17,7 +17,7 @@ Ten dokument opisuje nowe miasto startowe: układ, teren, budynki, generator cz�
 | Części z Blueprintów: `BlueprintBuild.build(build, origin, lods, parent, pacer?)` | `src/shared/Util/BlueprintBuild.luau` |
 | Szkic miasta na minimapę i mapę: `TownSketch.shapes()` | `src/shared/Logic/TownSketch.luau` |
 | Testy | `tests/town.spec.luau` (plan, chodzenie BFS), `tests/townterrain.spec.luau` (zgodność terenu z Pythonem, materiały, woksele), `tests/towngen.spec.luau` (budżety, determinizm, haki animacji), `tests/townsketch.spec.luau` (szkic) |
-| Zrzut części do JSON (podgląd) | `lune run tools/dump.luau out.json x1 z1 x2 z2 [houses,walls,...]` |
+| Zrzut części do JSON (podgląd) | `lune run tools/diag/dump.luau out.json x1 z1 x2 z2 [houses,walls,...]` |
 | Narzędzia planu w Pythonie i podglądy | `docs/miasto/tools/` (zob. §13) |
 
 Wszystkie moduły TownGen są **deterministyczne i czyste**: ten sam plan i ta sama funkcja wysokości dają te same części na serwerze i na każdym kliencie. Dzięki temu klient buduje detale sam, bez przesyłania ich przez sieć.
@@ -213,7 +213,7 @@ Wszystkie polecenia uruchamiaj w `docs/miasto/tools` (Python 3 z `shapely numpy 
 1. Edytuj `plan.py` (układ, teren, ulice, budowle, NPC) albo `extras.py` (ogrody, latarnie, pola, okolica).
 2. `python3 validate.py` sprawdza nachodzenie działek, dojścia do drzwi, rampy i chodzenie (BFS).
 3. `python3 export.py` zapisuje `src/shared/Data/Town/city.luau` i `tests/fixtures/cityHeights.luau` w repozytorium (bez argumentów). Potem w katalogu repozytorium: `stylua src tests` i `lune run tests/run.luau`.
-4. Podgląd: `python3 render.py plan.png` (plan z góry); 3D: w katalogu repozytorium `lune run tools/dump.luau out.json x1 z1 x2 z2`, potem `python3 docs/miasto/tools/render3d.py out.json out.png --eye x y z --look x y z --terrain x1 z1 x2 z2`. Gotowe kadry budynków: `python3 shot.py <id działki lub budowli> out.png` (wymaga `lune` w PATH).
+4. Podgląd: `python3 render.py plan.png` (plan z góry); 3D: w katalogu repozytorium `lune run tools/diag/dump.luau out.json x1 z1 x2 z2`, potem `python3 docs/miasto/tools/render3d.py out.json out.png --eye x y z --look x y z --terrain x1 z1 x2 z2`. Gotowe kadry budynków: `python3 shot.py <id działki lub budowli> out.png` (wymaga `lune` w PATH).
 
 **Późne budowle i NPC (S95).** `generate_lots` zużywa liczby losowe na każdy kandydujący slot, a `SPECIALS` i `NPCS`
 blokują sloty, więc nowa budowla dopisana do `SPECIALS` przesunęłaby id, położenie i ziarna prawie wszystkich działek.
@@ -244,4 +244,4 @@ Podglądy robi prosty renderer w Pythonie (bez tekstur i cieni), więc w grze ws
 ## 13. Narzędzia (`docs/miasto/tools`)
 
 Wymagają `python3 -m pip install shapely numpy pillow` (na Windows `py -3 -m pip install --user shapely numpy pillow`;
-od S95 `export.py` zapisuje UTF-8 także na Windows). `plan.py` (układ, teren, działki, mury oporowe), `extras.py` (ogrody, latarnie, pola, okolica), `validate.py`, `free.py` (wolne miejsca), `export.py` (zapis `city.luau`), `render.py` (plan PNG), `render3d.py` (podgląd 3D z JSON z `tools/dump.luau`), `shot.py`, `spshots.py`, `sub.py` (wycinanie części).
+od S95 `export.py` zapisuje UTF-8 także na Windows). `plan.py` (układ, teren, działki, mury oporowe), `extras.py` (ogrody, latarnie, pola, okolica), `validate.py`, `free.py` (wolne miejsca), `export.py` (zapis `city.luau`), `render.py` (plan PNG), `render3d.py` (podgląd 3D z JSON z `tools/diag/dump.luau`), `shot.py`, `spshots.py`, `sub.py` (wycinanie części).

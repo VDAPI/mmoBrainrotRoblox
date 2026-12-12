@@ -1,13 +1,13 @@
 --!strict
 -- Dumps world-space pieces of the city generator to JSON for the Python preview renderer.
--- lune run tools/dump.luau <out.json> <x1> <z1> <x2> <z2> [what=houses,walls,retaining,ramps,bridges,lamps,...]
+-- lune run tools/diag/dump.luau <out.json> <x1> <z1> <x2> <z2> [what=houses,walls,retaining,ramps,bridges,lamps,...]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local Town = require("../src/shared/Data/Town")
-local TownTerrain = require("../src/shared/Logic/TownTerrain")
-local TownGen = require("../src/shared/Logic/TownGen")
+local Town = require("../../src/shared/Data/Town")
+local TownTerrain = require("../../src/shared/Logic/TownTerrain")
+local TownGen = require("../../src/shared/Logic/TownGen")
 
 local args = process.args
 local out = args[1] or "pieces.json"

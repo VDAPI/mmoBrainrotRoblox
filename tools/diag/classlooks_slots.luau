@@ -1,5 +1,5 @@
 --!strict
--- S132 (DESIGN-17 §9a): `lune run tools/classlooks_slots.luau` prints the Markdown table of every empty catalog slot of
+-- S132 (DESIGN-17 §9a): `lune run tools/diag/classlooks_slots.luau` prints the Markdown table of every empty catalog slot of
 -- the class looks (catalog / shirt / pants = 0): the default outfits of Data/ClassLooks, the class outfits of
 -- Data/Cosmetics, the faces and the hairstyles. docs/WYGLAD-KLAS.md pastes its output, so the owner's list always
 -- matches the data. Prints the number of empty slots last.
@@ -7,11 +7,11 @@
 -- `type` to write with the id), a garment a filled item covers (`hides`) is no empty slot, and a second table lists the
 -- filled items (id, type, layer order, what they cover).
 
-local CharacterLook = require("../src/shared/Logic/CharacterLook")
-local ClassLooks = require("../src/shared/Data/ClassLooks")
-local Classes = require("../src/shared/Data/Classes")
-local Cosmetics = require("../src/shared/Data/Cosmetics")
-local pl = require("../src/shared/Data/Localization/pl")
+local CharacterLook = require("../../src/shared/Logic/CharacterLook")
+local ClassLooks = require("../../src/shared/Data/ClassLooks")
+local Classes = require("../../src/shared/Data/Classes")
+local Cosmetics = require("../../src/shared/Data/Cosmetics")
+local pl = require("../../src/shared/Data/Localization/pl")
 
 -- Accessory types (Data/ClassLooks.CATALOG_TYPES) that fit each body slot of Logic/CharacterLook.SLOTS.
 local SLOT_TYPES: { [string]: string } = {

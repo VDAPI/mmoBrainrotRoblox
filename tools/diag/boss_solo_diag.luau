@@ -1,8 +1,8 @@
 --!strict
 -- Boss difficulty report (2026-12-09, owner: "bosses must be hard solo"): fight length for 1-5 players, solo at the
--- boss level and a few levels above, the biggest hits. Run: lune run tools/boss_solo_diag.luau
-local B = require("../tests/Balance")
-local Bosses = require("../src/shared/Data/Bosses")
+-- boss level and a few levels above, the biggest hits. Run: lune run tools/diag/boss_solo_diag.luau
+local B = require("../../tests/Balance")
+local Bosses = require("../../src/shared/Data/Bosses")
 
 for _, bossId in { "grimrok", "morvane", "azgor", "vaelgrath" } do
 	local def = Bosses.byId[bossId] :: any
@@ -32,7 +32,7 @@ for _, bossId in { "grimrok", "morvane", "azgor", "vaelgrath" } do
 end
 
 -- parties with skills (the S91 no-support builds) at the boss level - 1
-local BossScaling = require("../src/shared/Logic/BossScaling")
+local BossScaling = require("../../src/shared/Logic/BossScaling")
 for _, bossId in { "grimrok", "morvane", "azgor", "vaelgrath" } do
 	local def = Bosses.byId[bossId] :: any
 	local line = `{bossId} with skills L{def.level - 1} (fury wall {BossScaling.furyWall(def)} s):`
