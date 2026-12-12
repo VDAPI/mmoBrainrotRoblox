@@ -97,7 +97,7 @@
   żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
   nad szatą. Podglądy w oknach pokazują sztywny zestaw.
 - **Stroje z arkusza (2026-12-12):** 40 strojów w garderobie (12 modeli `kit_lc_*`, każda klasa) czekają na import 12 GLB
-  i 58 FBX z `do_wgrania\stroje_warstwowe\2026-12-12` (`sort_imports.luau`); bez modeli w miejscu grają zapasowe
+  i 60 FBX z `do_wgrania\stroje_warstwowe\2026-12-12` (`sort_imports.luau`); bez modeli w miejscu grają zapasowe
   stroje proceduralne. Nieobejrzane w Studio: kołysanie peleryn, pół fraka i tabardów, hełm i kaptur na głowie,
   naramienniki przy ruchach rąk, kolory wariantów.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play

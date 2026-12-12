@@ -16775,4 +16775,4 @@ Zgłoszenia właściciela z gry na żywo.
 - Poprawki ruchu po przeglądzie podglądów chodu: wagi spódnic (`TRUNK_WEIGHTS`, `trunk_weights(band=)`), nogawki i buty
   poza skórą po wewnętrznej stronie (`INNER_REACH` w `leg_keys`/`foot`), podszewka szerokich rękawów (`deep_lining`) i pół
   władcy nocy (lamówka dołu otwarta na rozcięciu), nogawice `hose` pod 9 strojami (szaty, suknia, cień, zbroje).
-- Do importu: 12 GLB `kit_lc_*` i 58 FBX `lc_*` w `do_wgrania\stroje_warstwowe\2026-12-12` (`INSTRUKCJA.txt`).
+- Do importu: 12 GLB `kit_lc_*` i 60 FBX `lc_*` w `do_wgrania\stroje_warstwowe\2026-12-12` (`INSTRUKCJA.txt`).
