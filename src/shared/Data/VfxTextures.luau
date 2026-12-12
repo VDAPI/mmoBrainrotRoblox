@@ -312,10 +312,10 @@ local list: { [string]: Texture } = {
 		mode = "random",
 		emission = 0,
 	}),
-	-- 2026-12-12 (owner: every cosmetic effect distinctive, Data/CosmeticStyles): single images; until uploaded the
-	-- nearest uploaded texture stands in
+	-- 2026-12-12 (owner: every cosmetic effect distinctive, Data/CosmeticStyles): single images, uploaded by the owner
+	-- 2026-12-12 15:12
 	snowflake = t({
-		id = "",
+		id = "rbxassetid://95299668923867",
 		file = "snowflake.png",
 		w = 256,
 		h = 256,
@@ -323,10 +323,42 @@ local list: { [string]: Texture } = {
 		emission = 1,
 		stand = "star",
 	}),
-	petal = t({ id = "", file = "petal.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
-	leafOne = t({ id = "", file = "leaf_one.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
-	flame = t({ id = "", file = "flame.png", w = 256, h = 256, kind = "particle", emission = 1, stand = "glow" }),
-	laurel = t({ id = "", file = "laurel.png", w = 256, h = 256, kind = "particle", emission = 0, stand = "leaf" }),
+	petal = t({
+		id = "rbxassetid://137942979932704",
+		file = "petal.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "leaf",
+	}),
+	leafOne = t({
+		id = "rbxassetid://126794756242595",
+		file = "leaf_one.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "leaf",
+	}),
+	flame = t({
+		id = "rbxassetid://117556947385890",
+		file = "flame.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 1,
+		stand = "glow",
+	}),
+	laurel = t({
+		id = "rbxassetid://125045884758304",
+		file = "laurel.png",
+		w = 256,
+		h = 256,
+		kind = "particle",
+		emission = 0,
+		stand = "leaf",
+	}),
 }
 
 -- Keys in the generator's order (tests compare them with the manifest).
