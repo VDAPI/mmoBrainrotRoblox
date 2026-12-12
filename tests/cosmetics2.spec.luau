@@ -16,14 +16,14 @@ local Titles = require("../src/shared/Logic/Titles")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
 
-local NEW_KINDS = { "dye", "frame", "chatframe", "title", "emote", "levelup" }
+-- owner 2026-12-12: chat frames removed (no "chatframe" kind in the lists any more)
+local NEW_KINDS = { "dye", "frame", "title", "emote", "levelup" }
 -- The field each new kind carries; no other kind may have it.
 local FIELD_OF: { [string]: string } =
-	{ dye = "dye", frame = "frame", chatframe = "chat", title = "title", emote = "emote", levelup = "levelup" }
+	{ dye = "dye", frame = "frame", title = "title", emote = "emote", levelup = "levelup" }
 -- KATALOG.md price ranges of what is sold (no obtain, not free).
 local RANGES: { [string]: { number } } = {
 	frame = { 100, 300 },
-	chatframe = { 100, 250 },
 	title = { 100, 250 },
 	emote = { 50, 150 },
 	levelup = { 250, 600 },
@@ -297,11 +297,7 @@ T.describe("Cosmetics 2: dye and level-up (S123)", function()
 		T.expect(hex(default.color) and hex(default.color2)).toBe(true)
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("levelup_frost")).style).toBe("frost")
 		T.expect(CosmeticRules.levelUpStyle(Cosmetics.get("frame_royal")).style).toBe("pillar")
-		T.expect(CosmeticRules.chatDecor(Cosmetics.get("chatframe_royal"))).toEqual({
-			left = "‹",
-			right = "›",
-			color = "#E8C25A",
-		})
+		T.expect(CosmeticRules.chatDecor(Cosmetics.get("chatframe_royal"))).toBeNil() -- removed 2026-12-12
 		T.expect(CosmeticRules.bubble(Cosmetics.get("frame_royal"))).toBeNil()
 		T.expect(CosmeticRules.frameOf("frame_runic") ~= nil).toBe(true)
 		T.expect(CosmeticRules.frameOf("dye_gold")).toBeNil()

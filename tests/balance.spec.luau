@@ -3113,7 +3113,7 @@ T.describe("S128 arena tokens", function()
 	T.it("prices the shop in days of 3 matches a day", function()
 		local week = 7
 		T.expect(days.aura_gladiator >= 3 * week and days.aura_gladiator <= 6 * week).toBe(true)
-		for _, key in { "frame_gladiator", "chatframe_gladiator", "title_ironwill", "title_sandveteran" } do
+		for _, key in { "frame_gladiator", "title_ironwill", "title_sandveteran" } do
 			T.expect({ key, days[key] >= 5 and days[key] <= 15 }).toEqual({ key, true })
 		end
 		for _, row in t.shop do

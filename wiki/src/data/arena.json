@@ -37,7 +37,6 @@
     {"cosmetic":"mountskin_gladiator","group":"look","id":"mountskin_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Barding","pl":"Rząd Gladiatora"},"tokens":2000},
     {"cosmetic":"weapon_arenastar","group":"look","id":"weapon_arenastar","kind":"cosmetic","name":{"en":"Arena Star","pl":"Gwiazda Areny"},"tokens":2400},
     {"cosmetic":"frame_gladiator","group":"cosmetic","id":"frame_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Frame","pl":"Ramka Gladiatora"},"tokens":250},
-    {"cosmetic":"chatframe_gladiator","group":"cosmetic","id":"chatframe_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Chat Frame","pl":"Ramka czatu Gladiatora"},"tokens":250},
     {"cosmetic":"title_ironwill","group":"cosmetic","id":"title_ironwill","kind":"cosmetic","name":{"en":"Title: Iron Will","pl":"Tytuł: Żelazna Wola"},"tokens":400},
     {"cosmetic":"title_sandveteran","group":"cosmetic","id":"title_sandveteran","kind":"cosmetic","name":{"en":"Title: Veteran of the Ristalle","pl":"Tytuł: Weteran Ristalle"},"tokens":600},
     {"cosmetic":"aura_gladiator","group":"cosmetic","id":"aura_gladiator","kind":"cosmetic","name":{"en":"Gladiator's Aura","pl":"Aura Gladiatora"},"tokens":1200},

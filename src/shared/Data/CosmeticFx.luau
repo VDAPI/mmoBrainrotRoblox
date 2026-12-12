@@ -26,6 +26,7 @@ export type Trail = {
 	life: number, -- seconds a point of the ribbon lasts
 	alpha: { number }, -- transparency at the root and at the end
 	light: number,
+	brightness: number?, -- Trail.Brightness (2026-12-12)
 }
 
 -- every emitter: born in its part's volume, the same life and fade
@@ -62,6 +63,35 @@ CosmeticFx.AURA_GLOW = table.freeze({
 	texture = "glow",
 }) :: Emitter
 
+-- Owner 2026-12-12 ("auras, trails and weapon effects still need sorting out"): an aura also sends glowing rings out
+-- over the ground from the feet (flat particles of the "ring" texture growing from `from` to `to` studs) and lights the
+-- ground round the character in its colour; the motes take the aura's own texture (CosmeticFx.auraTexture).
+CosmeticFx.AURA_RING = table.freeze({
+	rate = 1.4,
+	life = 1.5,
+	from = 2.5,
+	to = 7,
+	alpha = table.freeze({ 0.15, 1 }),
+	light = 1,
+	texture = "ring",
+	lift = 2.85, -- studs under the root's centre (just over the soles)
+})
+CosmeticFx.AURA_LIGHT = table.freeze({ brightness = 1.6, range = 11 })
+
+-- The motes' texture of an aura by its theme (its id): embers, ice shards, a shadow swirl, else stars (single images
+-- only: a viewport decal cannot play a flipbook).
+function CosmeticFx.auraTexture(id: string): string
+	local lower = string.lower(id)
+	if string.find(lower, "ember") or string.find(lower, "bloodrose") or string.find(lower, "hearth") then
+		return "spark"
+	elseif string.find(lower, "frost") or string.find(lower, "winter") or string.find(lower, "rime") then
+		return "iceShard"
+	elseif string.find(lower, "shadow") then
+		return "swirl"
+	end
+	return "star"
+end
+
 -- The weapon effect: slow motes round the held weapon's main part.
 CosmeticFx.WEAPON = table.freeze({
 	rate = 30,
@@ -90,12 +120,28 @@ CosmeticFx.WEAPON_SPARKS = table.freeze({
 	texture = "spark",
 }) :: Emitter
 
--- The trail: a band from the trail's colour to its second one, as tall as the root.
-CosmeticFx.TRAIL = table.freeze({
-	height = 1.5,
-	life = 0.75,
+-- The weapon's swing trail: a short ribbon along the blade in the effect's colours (world only: it shows in swings).
+CosmeticFx.WEAPON_TRAIL = table.freeze({ life = 0.22, alpha = table.freeze({ 0.3, 1 }), light = 1 })
+
+-- The trail's sparkles: left behind at the feet as the character walks (in the trail's colours, staying where born).
+CosmeticFx.TRAIL_SPARKS = table.freeze({
+	rate = 22,
+	life = table.freeze({ 0.7, 1.2 }),
+	speed = 0.3,
+	size = 0.5,
 	alpha = table.freeze({ 0, 1 }),
 	light = 1,
+	rise = 0.8,
+	texture = "spark",
+}) :: Emitter
+
+-- The trail: a band from the trail's colour to its second one, as tall as the root.
+CosmeticFx.TRAIL = table.freeze({
+	height = 1.6,
+	life = 0.9,
+	alpha = table.freeze({ 0, 1 }),
+	light = 1,
+	brightness = 2.5,
 }) :: Trail
 
 return CosmeticFx

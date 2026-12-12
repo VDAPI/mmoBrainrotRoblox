@@ -114,7 +114,7 @@ T.describe("Achievements data (S151)", function()
 					end
 				end
 			end
-			T.expect(n).toBe(5)
+			T.expect(n).toBe(3) -- 2026-12-12: the two chat frame rewards are gone (chat frames removed)
 			-- and the other way round: an obtain.achievement names the achievement that gives it
 			for _, cosmetic in Cosmetics.list do
 				local achId = cosmetic.obtain and cosmetic.obtain.achievement

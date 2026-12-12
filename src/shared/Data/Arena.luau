@@ -201,7 +201,6 @@ for _, entry: any in
 		{ id = "mountskin_gladiator", price = 2000, group = "look" },
 		{ id = "weapon_arenastar", price = 2400, group = "look" },
 		{ id = "frame_gladiator", price = 250, group = "cosmetic" },
-		{ id = "chatframe_gladiator", price = 250, group = "cosmetic" },
 		{ id = "title_ironwill", price = 400, group = "cosmetic" },
 		{ id = "title_sandveteran", price = 600, group = "cosmetic" },
 		{ id = "aura_gladiator", price = 1200, group = "cosmetic" },

@@ -7,10 +7,15 @@
 -- font glyphs (some never drew): a dark outer edge, the band with a metal sheen (stroke -> stroke2 -> stroke), a bright
 -- inner rim, and set on the band four studs (a plain frame) or four cut gems plus a bigger crest gem on top (a frame
 -- with an ornament); the glow is a soft ring.
+-- Owner 2026-12-12 ("still tragic"): the painted frame of the shop (UiArt kosmetyki/<id>, the same picture as the
+-- wardrobe card) is drawn round the tile once loaded, FRAME_ART times the tile's side, the tile and its emblem inside
+-- its opening; the metalwork above stays only as the stand-in until the picture loads.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
 local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Theme = require(script.Parent.Parent.Theme)
 
@@ -43,8 +48,20 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 	local frame = scope:Computed(function(use)
 		return CosmeticRules.frameOf(use(props.FrameId))
 	end)
+	local artKey = scope:Computed(function(use): string?
+		local id = use(props.FrameId)
+		return if use(frame) and type(id) == "string" then UiArt.cosmetic(id) else nil
+	end)
+	local painted = ArtIcon.Shown(scope, artKey)
+	-- the drawn frame (stand-in) only while there is no picture
+	local drawn = scope:Computed(function(use)
+		return if use(painted) then nil else use(frame)
+	end)
 	local function thickness(use: Fusion.Use): number
 		local f = use(frame)
+		if use(painted) then
+			return 0
+		end
 		if not f then
 			return CosmeticRules.FRAME_PLAIN
 		end
@@ -95,7 +112,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 			BackgroundColor3 = Theme.Plain,
 			ZIndex = 4,
 			Visible = scope:Computed(function(use): boolean
-				local f = use(frame)
+				local f = use(drawn)
 				if not f then
 					return false
 				end
@@ -191,7 +208,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				ZIndex = 0,
 				Visible = scope:Computed(function(use): boolean
-					return use(frame) ~= nil
+					return use(drawn) ~= nil
 				end),
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -205,7 +222,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				ZIndex = 2,
 				Visible = scope:Computed(function(use): boolean
-					return use(frame) ~= nil
+					return use(drawn) ~= nil
 				end),
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -229,7 +246,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				ZIndex = 0,
 				Visible = scope:Computed(function(use): boolean
-					local f = use(frame)
+					local f = use(drawn)
 					return f ~= nil and f.glow == true
 				end),
 				[Children] = {
@@ -247,6 +264,16 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 				},
 			}),
 			settings :: any,
+			-- the painted frame round the tile (under the emblem)
+			ArtIcon.Image(scope, {
+				Name = "FrameArt",
+				Key = artKey,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(CosmeticRules.FRAME_ART, CosmeticRules.FRAME_ART),
+				ZIndex = 0,
+				Visible = painted,
+			}),
 			props.Content,
 		} :: any,
 	})

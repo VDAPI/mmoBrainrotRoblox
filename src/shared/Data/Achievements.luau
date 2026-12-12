@@ -162,7 +162,7 @@ ach("bossKills3", "bosses", "bossKills", 500, 50, { after = "bossKills2", reward
 ach("worldBoss1", "bosses", "worldBoss", 1, 25, { reward = { title = "ach_ancestorbane" } })
 ach("worldBoss2", "bosses", "worldBoss", 10, 25, { after = "worldBoss1", reward = { shards = 25 } })
 ach("worldBoss3", "bosses", "worldBoss", 50, 50, { after = "worldBoss2", reward = { cosmetic = "aura_ancestorfrost" } })
-ach("fullParty1", "bosses", "fullParty", 10, 25, { reward = { cosmetic = "chatframe_five" } })
+ach("fullParty1", "bosses", "fullParty", 10, 25, { reward = { shards = 15 } })
 
 -- Exploration ----------------------------------------------------------------------------------------------------------
 ach("maps1", "explore", "maps", 0, 10, { all = "regions" })
@@ -202,7 +202,7 @@ ach("friends1", "social", "friends", 1, 5)
 ach("friends2", "social", "friends", 10, 10, { after = "friends1" })
 ach("guild1", "social", "guild", 1, 10)
 ach("trade1", "social", "trades", 10, 10)
-ach("trade2", "social", "trades", 100, 25, { after = "trade1", reward = { cosmetic = "chatframe_merchant" } })
+ach("trade2", "social", "trades", 100, 25, { after = "trade1" })
 ach("mail1", "social", "mailSent", 10, 10)
 
 -- Journey (levels, the story, side quests, contracts) -----------------------------------------------------------------

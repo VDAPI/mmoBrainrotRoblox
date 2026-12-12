@@ -228,7 +228,7 @@ T.describe("Premium data", function()
 		T.expect(counts.outfit >= 28 and counts.aura >= 4 and counts.weapon >= 3 and counts.pet >= 6).toBe(true)
 		T.expect((counts.mountskin or 0) >= 8).toBe(true) -- S97
 		-- S123 (DESIGN-17 §4)
-		T.expect((counts.frame or 0) >= 5 and (counts.chatframe or 0) >= 4 and (counts.title or 0) >= 5).toBe(true)
+		T.expect((counts.frame or 0) >= 5 and (counts.chatframe or 0) == 0 and (counts.title or 0) >= 5).toBe(true)
 		T.expect((counts.emote or 0) >= 8 and (counts.levelup or 0) >= 4 and (counts.dye or 0) >= 6).toBe(true)
 	end)
 
@@ -471,7 +471,7 @@ end)
 
 T.describe("S128 arena cosmetics", function()
 	T.it("adds no cosmetic kind and sells no arena cosmetic for shards", function()
-		T.expect(#Cosmetics.kinds).toBe(13) -- owner 2026-12-07: "look"
+		T.expect(#Cosmetics.kinds).toBe(12) -- owner 2026-12-07: "look"; 2026-12-12: chat frames removed
 		T.expect({ Premium.canBuyCosmetic("aura_gladiator", {}, 99999) }).toEqual({ false, "premium.error.notForSale" })
 		for _, def in Cosmetics.list do
 			if def.obtain and def.obtain.arena then

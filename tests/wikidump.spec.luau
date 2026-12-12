@@ -1504,7 +1504,7 @@ T.describe("Wiki export: mounts (S97)", function()
 		for _, k in d.cosmetics.kinds do
 			kinds[k.id] = true
 		end
-		for _, kind in { "dye", "frame", "chatframe", "title", "emote", "levelup" } do
+		for _, kind in { "dye", "frame", "title", "emote", "levelup" } do
 			T.expect({ kind, kinds[kind] }).toEqual({ kind, true })
 		end
 		local ids: { [string]: boolean } = {}

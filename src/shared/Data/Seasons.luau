@@ -57,7 +57,6 @@ do
 	local premiumLooks: { [number]: string } = {
 		[1] = "frame_s1_hoarfrost",
 		[5] = "emote_s1_brushfrost",
-		[8] = "chatframe_s1_rime",
 		[11] = "dye_s1_midnight",
 		[14] = "trail_s1_snowdrift",
 		[17] = "title_s1_frostwarden",
@@ -83,6 +82,9 @@ do
 		local look = premiumLooks[tier]
 		if look then
 			S1_PREMIUM[tier] = cosmetic(look)
+		elseif tier == 8 then
+			-- owner 2026-12-12: the chat frame of tier 8 is gone (chat frames removed); the next fillers keep their order
+			S1_PREMIUM[tier] = item("stone_return", 5)
 		else
 			filler += 1
 			S1_PREMIUM[tier] = if filler % 2 == 1 then item("stone_return", 5) else lure(3600)

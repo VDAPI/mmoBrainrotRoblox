@@ -14,7 +14,7 @@
 -- ownership through Logic/CosmeticRules (free emotes say "Free"), starter pack cosmetics say "In a pack: …" without a
 -- button, the offer of the week marks its rows (the discounted one with the old price struck through; prices from
 -- Logic/WeeklyOffer.priceOf, sent with the purchase). Per kind: a dye on the worn outfit in the preview (a line
--- without an outfit), the portrait frame tile, a chat line and bubble, the title over the character; titles are worn
+-- without an outfit), the portrait frame tile, the title over the character (chat frames removed 2026-12-12); titles are worn
 -- with SetTitle ("Take off" hides the title); emotes and level-up effects preview in the window (2026-12-09, below).
 -- S132 (DESIGN-17 §9a): outfits replace the class look. The outfit list has a class filter ("My class", the four
 -- classes, "Shared"; "My class" = the active class's outfits and the shared ones) and the class's default outfit on
@@ -1210,59 +1210,6 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				TextStrokeTransparency = 0.4,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Large,
-			}),
-			-- the chat line and the speech bubble
-			scope:New("Frame")({
-				Name = "ChatPreview",
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -10),
-				Size = UDim2.new(1, -20, 0, 92),
-				BackgroundColor3 = Theme.Paper.Surface,
-				BackgroundTransparency = 0.25,
-				Visible = scope:Computed(function(use): boolean
-					return use(kind) == "chatframe"
-				end),
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					scope:New("TextLabel")({
-						Position = UDim2.fromOffset(8, 4),
-						Size = UDim2.new(1, -16, 0, 26),
-						BackgroundTransparency = 1,
-						RichText = true,
-						Text = scope:Computed(function(use): string
-							local decor = CosmeticRules.chatDecor(shownOf(use, "chatframe"))
-							local name = use(charName) or ""
-							local sample = Text.get(use, "wardrobe.chat.sample")
-							if not decor then
-								return `<b>{name}:</b> {sample}`
-							end
-							local c = string.sub(Theme.readableHex(decor.color, "paper"), 2)
-							return `<font color="#{c}">{decor.left}</font><b>{name}</b><font color="#{c}">{decor.right}</font><b>:</b> {sample}`
-						end),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextTruncate = Enum.TextTruncate.AtEnd,
-					}),
-					scope:New("TextLabel")({
-						Position = UDim2.fromOffset(8, 36),
-						Size = UDim2.new(1, -16, 0, 48),
-						BackgroundColor3 = scope:Computed(function(use): Color3
-							local bubble = CosmeticRules.bubble(shownOf(use, "chatframe"))
-							return if bubble then Theme.tint(bubble.bg) else Theme.Neutral.BubbleBg
-						end),
-						Text = Text.T(scope, "wardrobe.chat.sample"),
-						TextWrapped = true,
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = scope:Computed(function(use): Color3
-							local bubble = CosmeticRules.bubble(shownOf(use, "chatframe"))
-							return if bubble then Theme.tint(bubble.text) else Theme.Neutral.BubbleText
-						end),
-						[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Large }) },
-					}),
-				},
 			}),
 			-- S132: "Change appearance" (the look window) and the mode line over the preview of the look group
 			Button(scope, {

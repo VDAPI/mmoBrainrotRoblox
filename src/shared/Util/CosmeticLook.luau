@@ -249,7 +249,7 @@ function CosmeticLook.applyLure(model: Model, on: boolean)
 end
 
 -- An effect emitter from its CosmeticFx numbers (its texture when uploaded, else the plain default particle).
-local function fxEmitter(fx: CosmeticFx.Emitter, color: Color3): ParticleEmitter
+local function fxEmitter(fx: CosmeticFx.Emitter, color: Color3, texture: string?): ParticleEmitter
 	local e = emitter(color, fx.rate, fx.size, fx.speed)
 	e.LightEmission = fx.light
 	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
@@ -258,7 +258,8 @@ local function fxEmitter(fx: CosmeticFx.Emitter, color: Color3): ParticleEmitter
 		NumberSequenceKeypoint.new(1, fx.alpha[2]),
 	})
 	e.Acceleration = Vector3.new(0, fx.rise, 0)
-	local image = fx.texture and VfxTextures.idOf(fx.texture)
+	local key = texture or fx.texture
+	local image = key and VfxTextures.idOf(key)
 	if image then
 		e.Texture = image
 	end
@@ -289,7 +290,10 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 	shell.Massless = true
 	shell.CastShadow = false
 	weld(shell, root, CFrame.new(0, (span[1] + span[2]) / 2, 0))
-	local e = fxEmitter(fx, color)
+	local e = fxEmitter(fx, color, CosmeticFx.auraTexture(def.id))
+	if def.color2 then
+		e.Color = ColorSequence.new(color, Color3.fromHex(def.color2))
+	end
 	e.Name = AURA
 	e.Shape = Enum.ParticleEmitterShape.Cylinder
 	e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
@@ -299,6 +303,42 @@ function CosmeticLook.applyAura(model: Model, id: string?)
 	local glow = fxEmitter(CosmeticFx.AURA_GLOW, color)
 	glow.Name = AURA
 	glow.Parent = root
+	-- 2026-12-12: rings of light going out over the ground from the feet, and the ground lit in the aura's colour
+	local rings = CosmeticFx.AURA_RING
+	local feet = Instance.new("Attachment")
+	feet.Name = AURA
+	feet.Position = Vector3.new(0, -rings.lift, 0)
+	feet.Parent = root
+	local ring = Instance.new("ParticleEmitter")
+	ring.Name = AURA
+	ring.Color = ColorSequence.new(color, Color3.fromHex(def.color2 or def.color))
+	ring.LightEmission = rings.light
+	ring.Rate = rings.rate
+	ring.Lifetime = NumberRange.new(rings.life)
+	ring.Speed = NumberRange.new(0.01)
+	ring.EmissionDirection = Enum.NormalId.Top
+	ring.SpreadAngle = Vector2.zero
+	ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	ring.Size = NumberSequence.new(rings.from, rings.to)
+	ring.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, rings.alpha[1]),
+		NumberSequenceKeypoint.new(1, rings.alpha[2]),
+	})
+	ring.LockedToPart = true
+	local ringImage = VfxTextures.idOf(rings.texture)
+	if ringImage then
+		ring.Texture = ringImage
+	end
+	ring:SetAttribute("VaelthornBaseRate", rings.rate)
+	ring.Parent = feet
+	local light = Instance.new("PointLight")
+	light.Name = AURA
+	light.Color = color
+	light.Brightness = CosmeticFx.AURA_LIGHT.brightness
+	light.Range = CosmeticFx.AURA_LIGHT.range
+	light.Shadows = false
+	light.Parent = root
 end
 
 function CosmeticLook.applyTrail(model: Model, id: string?)
@@ -326,7 +366,13 @@ function CosmeticLook.applyTrail(model: Model, id: string?)
 	trail.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
 	trail.Transparency = NumberSequence.new(fx.alpha[1], fx.alpha[2])
 	trail.MinLength = 0.05
+	trail.Brightness = fx.brightness or 1
 	trail.Parent = root
+	-- 2026-12-12: sparkles left behind at the feet as the character walks
+	local sparks = fxEmitter(CosmeticFx.TRAIL_SPARKS, Color3.fromHex(def.color))
+	sparks.Color = ColorSequence.new(Color3.fromHex(def.color), Color3.fromHex(def.color2 or def.color))
+	sparks.Name = TRAIL
+	sparks.Parent = a1
 end
 
 function CosmeticLook.applyWeapon(model: Model, id: string?)
@@ -349,6 +395,34 @@ function CosmeticLook.applyWeapon(model: Model, id: string?)
 	light.Range = CosmeticFx.WEAPON_LIGHT.range
 	light.Shadows = false
 	light.Parent = weapon
+	-- 2026-12-12: a swing trail along the blade (its longest side), in the effect's colours
+	local size = weapon.Size
+	local axis = if size.Y >= size.X and size.Y >= size.Z
+		then Vector3.yAxis
+		elseif size.X >= size.Z then Vector3.xAxis
+		else Vector3.zAxis
+	local length = math.max(size.X, size.Y, size.Z)
+	if length >= 1.2 then
+		local tip = Instance.new("Attachment")
+		tip.Name = WEAPON_FX
+		tip.Position = axis * (length * 0.45)
+		tip.Parent = weapon
+		local base = Instance.new("Attachment")
+		base.Name = WEAPON_FX
+		base.Position = axis * (-length * 0.1)
+		base.Parent = weapon
+		local swing = CosmeticFx.WEAPON_TRAIL
+		local trail = Instance.new("Trail")
+		trail.Name = WEAPON_FX
+		trail.Attachment0 = tip
+		trail.Attachment1 = base
+		trail.Lifetime = swing.life
+		trail.LightEmission = swing.light
+		trail.Color = ColorSequence.new(main, Color3.fromHex(def.color2 or def.color))
+		trail.Transparency = NumberSequence.new(swing.alpha[1], swing.alpha[2])
+		trail.MinLength = 0.1
+		trail.Parent = weapon
+	end
 	-- 2026-12-09: a second colour (the arena looks, the VIP and season weapons) fades the particles into it and adds
 	-- sparks of it
 	if def.color2 then

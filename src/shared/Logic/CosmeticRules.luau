@@ -20,7 +20,6 @@ CosmeticRules.SLOT_KINDS = table.freeze({
 	"mountskin",
 	"dye",
 	"frame",
-	"chatframe",
 	"levelup",
 })
 
@@ -162,11 +161,14 @@ end
 CosmeticRules.FRAME_BASE = 84
 CosmeticRules.FRAME_GLOW = 2.4
 CosmeticRules.FRAME_PLAIN = 3
+-- Owner 2026-12-12 ("the frames are still tragic"): a frame with its picture (the shop's painted frame, UiArt
+-- kosmetyki/<id>) is drawn round the tile, its side FRAME_ART times the tile's (the painted opening is ~72 % of it).
+CosmeticRules.FRAME_ART = 1.4
 
 -- How far a `size` px portrait tile's ring (and glow) reaches outside the tile with the thickest frame: the room a
 -- clipping parent keeps around the tile (owner 2026-12-09: the backpack header cut the ring).
 function CosmeticRules.frameReach(size: number): number
-	local reach = CosmeticRules.FRAME_PLAIN
+	local reach = math.max(CosmeticRules.FRAME_PLAIN, size * (CosmeticRules.FRAME_ART - 1) / 2 + 1)
 	for _, def in Cosmetics.list do
 		local f = if def.kind == "frame" then def.frame else nil
 		if f then

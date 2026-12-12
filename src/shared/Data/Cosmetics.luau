@@ -12,7 +12,7 @@
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
---   chatframe: brackets and colour around the name in chat and the speech bubble style; one slot
+--   chatframe: (removed 2026-12-12 by the owner: none left; the kind stays so old saves still read)
 --   title    : a bought title; the title itself lives in Data/Titles with req { kind = "cosmetic", id }
 --   emote    : a gesture played from the emote wheel or "/e <alias>"; every owned emote is available, no slot
 --   levelup  : the effect shown to everyone when the character levels up; one slot
@@ -377,26 +377,6 @@ add("frame_royal", "frame", 300, "👑", "#E8C25A", {
 	frame = { stroke = "#E8C25A", stroke2 = "#6B1F2A", thickness = 5, ornament = "👑", glow = true },
 })
 -- Chat frames
-add("chatframe_parchment", "chatframe", 100, "«", "#E8DCC0", {
-	weekly = true,
-	color2 = "#3A2A1A",
-	chat = { left = "«", right = "»", color = "#B08A5A", bubble = "#E8DCC0", bubbleText = "#3A2A1A" },
-})
-add("chatframe_ember", "chatframe", 150, "‹", "#2A140C", {
-	weekly = true,
-	color2 = "#FFB070",
-	chat = { left = "‹", right = "›", color = "#FF8A3A", bubble = "#2A140C", bubbleText = "#FFB070" },
-})
-add("chatframe_frost", "chatframe", 150, "❄", "#13263A", {
-	weekly = true,
-	color2 = "#CFEAFF",
-	chat = { left = "❄", right = "❄", color = "#8FD0FF", bubble = "#13263A", bubbleText = "#CFEAFF" },
-})
-add("chatframe_royal", "chatframe", 250, "‹", "#2A1430", {
-	weekly = true,
-	color2 = "#F4D98A",
-	chat = { left = "‹", right = "›", color = "#E8C25A", bubble = "#2A1430", bubbleText = "#F4D98A" },
-})
 -- Bought titles (Data/Titles req { kind = "cosmetic", id })
 add("title_pilgrim", "title", 100, "✏", "#CDBB94", { weekly = true, title = "pilgrim" })
 add("title_lorekeeper", "title", 150, "✏", "#9FC3E8", { weekly = true, title = "lorekeeper" })
@@ -468,11 +448,6 @@ add("frame_gladiator", "frame", 0, "⚔", "#8A5A2A", {
 	obtain = { arena = "shop" },
 	frame = { stroke = "#8A5A2A", stroke2 = "#D9B26A", thickness = 4, ornament = "⚔" },
 })
-add("chatframe_gladiator", "chatframe", 0, "⚔", "#3A2A18", {
-	color2 = "#E8D2A0",
-	obtain = { arena = "shop" },
-	chat = { left = "[", right = "]", color = "#B07A3A", bubble = "#3A2A18", bubbleText = "#E8D2A0" },
-})
 add("title_ironwill", "title", 0, "✏", "#B8B2A6", { obtain = { arena = "shop" }, title = "ironwill" })
 add("title_sandveteran", "title", 0, "✏", "#D9B26A", { obtain = { arena = "shop" }, title = "sandveteran" })
 add("aura_gladiator", "aura", 0, "⚔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
@@ -534,18 +509,6 @@ add("frame_elitehunter", "frame", 0, "✽", "#5A3A2A", {
 	wiki = false,
 	frame = { stroke = "#5A3A2A", stroke2 = "#D9A441", thickness = 4, ornament = "✽", glow = true },
 })
-add("chatframe_five", "chatframe", 0, "⁘", "#1E2A3A", {
-	color2 = "#C9D8E8",
-	obtain = { achievement = "fullParty1" },
-	wiki = false,
-	chat = { left = "⁘", right = "⁘", color = "#8FB8E0", bubble = "#1E2A3A", bubbleText = "#C9D8E8" },
-})
-add("chatframe_merchant", "chatframe", 0, "⚖", "#2E2414", {
-	color2 = "#E8D2A0",
-	obtain = { achievement = "trade2" },
-	wiki = false,
-	chat = { left = "{", right = "}", color = "#D9B26A", bubble = "#2E2414", bubbleText = "#E8D2A0" },
-})
 add("levelup_gatherer", "levelup", 0, "☘", "#8FD18B", {
 	color2 = "#E8D8A0",
 	obtain = { achievement = "gather3" },
@@ -600,12 +563,6 @@ add("emote_s1_brushfrost", "emote", 0, "❄", "#C9D8E8", {
 	obtain = { season = "s1" },
 	wiki = false,
 	emote = "brushfrost",
-})
-add("chatframe_s1_rime", "chatframe", 0, "❄", "#14223A", {
-	color2 = "#D8E8F8",
-	obtain = { season = "s1" },
-	wiki = false,
-	chat = { left = "❄", right = "❄", color = "#A8C8E8", bubble = "#14223A", bubbleText = "#D8E8F8" },
 })
 add("dye_s1_midnight", "dye", 0, "◐", "#1A2440", {
 	color2 = "#B8C4D4",
@@ -1309,7 +1266,6 @@ local KINDS: { Kind } = {
 	"mountskin",
 	"dye",
 	"frame",
-	"chatframe",
 	"title",
 	"emote",
 	"levelup",
@@ -1321,7 +1277,7 @@ export type Group = { id: string, kinds: { Kind } }
 local GROUPS: { Group } = {
 	{ id = "look", kinds = { "outfit", "dye", "aura", "trail", "weapon", "look" } },
 	{ id = "companions", kinds = { "pet", "mountskin" } },
-	{ id = "marks", kinds = { "title", "frame", "chatframe" } },
+	{ id = "marks", kinds = { "title", "frame" } },
 	{ id = "gestures", kinds = { "emote", "levelup" } },
 }
 

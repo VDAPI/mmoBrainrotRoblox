@@ -75,7 +75,7 @@ type Source = {
 }
 
 local WHITE = Color3.new(1, 1, 1)
-local MAX_MOTES = 120 -- motes alive at once in the preview
+local MAX_MOTES = 220 -- motes alive at once in the preview
 local THIN = 0.05 -- studs: the depth of a mote's square, a ribbon piece's width
 local FEET = 3 -- studs from the root's centre down to the soles
 
@@ -262,10 +262,10 @@ function PreviewFx.start(
 			return
 		end
 		local main = Color3.fromHex(def.color)
-		local second = if kind == "weapon" and def.color2 then Color3.fromHex(def.color2) else nil
-		local key = fx.texture or "star"
+		local second = if def.color2 then Color3.fromHex(def.color2) else nil
+		local key = if fx == CosmeticFx.AURA then CosmeticFx.auraTexture(def.id) else fx.texture or "star"
 		table.insert(sources, { fx = fx, color = main, color2 = second, key = key, part = part, carry = 0 })
-		if second then
+		if second and kind == "weapon" then
 			local sparks = CosmeticFx.WEAPON_SPARKS
 			local sparkKey = sparks.texture or "glow"
 			table.insert(sources, { fx = sparks, color = second, color2 = nil, key = sparkKey, part = part, carry = 0 })
@@ -278,12 +278,27 @@ function PreviewFx.start(
 		return if weapon and weapon:IsA("BasePart") then weapon else nil
 	end)
 
+	-- 2026-12-12: the aura's rings over the ground (as the world's flat "ring" particles) and its colour
+	local auraId = equipped.aura
+	local auraDef = if type(auraId) == "string" then Cosmetics.get(auraId) else nil
+	local ringColor = if auraDef and auraDef.kind == "aura" then Color3.fromHex(auraDef.color) else nil
+	local ringColor2 = if auraDef
+			and auraDef.kind == "aura"
+			and auraDef.color2
+		then Color3.fromHex(auraDef.color2)
+		else ringColor
+	local nextRing = 0
+	local ringCount = 0
+	local trailSparkCarry = 0
+	local trailColors: { Color3 }? = nil
+
 	-- the trail's ribbon
 	local trailId = equipped.trail
 	local trailDef = if type(trailId) == "string" then Cosmetics.get(trailId) else nil
 	if trailDef and trailDef.kind == "trail" then
 		local first = Color3.fromHex(trailDef.color)
 		local second = Color3.fromHex(trailDef.color2 or trailDef.color)
+		trailColors = { first, second }
 		local alpha = CosmeticFx.TRAIL.alpha
 		local n = PreviewFxPlan.TRAIL.segments
 		for i = 1, n do
@@ -460,6 +475,41 @@ function PreviewFx.start(
 			source.carry = carry
 			for _ = 1, n do
 				spawn(source)
+			end
+		end
+		local base = rootPart()
+		if ringColor and base and clock >= nextRing then
+			local rings = CosmeticFx.AURA_RING
+			nextRing = clock + 1 / rings.rate
+			ringCount += 1
+			local tint = if ringCount % 2 == 0 then ringColor2 or ringColor else ringColor
+			local at = base.Position - Vector3.new(0, rings.lift, 0)
+			disc(at, rings.texture, tint, rings.from / 2, rings.to / 2, rings.life, rings.alpha[1], 0)
+		end
+		local colors = trailColors
+		if colors and base and #ribbon > 0 then
+			-- sparkles along the trail's ribbon, as those the world's trail leaves at the feet
+			local fx = CosmeticFx.TRAIL_SPARKS
+			local n, carry = PreviewFxPlan.count(trailSparkCarry, fx.rate, dt)
+			trailSparkCarry = carry
+			for _ = 1, n do
+				local u = rng:NextNumber(0, 1)
+				local piece = ribbon[math.clamp(math.floor(u * #ribbon) + 1, 1, #ribbon)]
+				local at = piece.Position + Vector3.new(0, rng:NextNumber(-ribbonHeight / 2, 0), 0)
+				local vel = within(Vector3.yAxis, math.pi) * fx.speed
+				local life = rng:NextNumber(fx.life[1], fx.life[2])
+				local color = colors[1]:Lerp(colors[2], u)
+				emit(
+					fx.texture or "spark",
+					color,
+					fx.light,
+					at,
+					vel,
+					Vector3.new(0, fx.rise, 0),
+					life,
+					fx.size,
+					fx.alpha
+				)
 			end
 		end
 		if look and clock >= nextBurst then

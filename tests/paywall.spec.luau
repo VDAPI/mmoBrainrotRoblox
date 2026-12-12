@@ -1194,7 +1194,7 @@ T.describe("S128 arena tokens, shop and season rewards", function()
 				})
 			end
 		end
-		T.expect(n).toBe(10) -- 2026-12-09: + two weapon looks and a mount look
+		T.expect(n).toBe(9) -- 2026-12-09: + two weapon looks and a mount look; 2026-12-12: no chat frame
 	end)
 
 	T.it("the arena shop sells only the allowed kinds, nothing with power", function()
