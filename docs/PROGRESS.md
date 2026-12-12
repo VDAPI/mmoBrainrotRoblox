@@ -92,14 +92,14 @@
 - **Pety ze szkieletem (2026-12-11):** 8 GLB zaimportowane wieczorem i przeniesione do `Assets.Pets` przez MCP (stare
   sztywne w `ServerStorage._StareImporty.pety_sztywne`); miejsce czeka na Ctrl+S właściciela. Nieobejrzane w Studio
   Play: wielkość w grze, ruch kości (siad, lot, skoki), garderoba (model w pozie spoczynkowej), światło ognika.
-- **Stroje warstwowe (2026-12-11):** 10 FBX `lc_*` w `do_wgrania\stroje_warstwowe` czekają na import (Import 3D, potem
-  `sort_imports.luau`); do tego czasu mag, kapłan i łowca noszą sztywne szaty. Nieobejrzane w Studio: klatki ciała na
+- **Stroje warstwowe (2026-12-11):** 10 warstw `lc_*` w `Assets.Layered` (zaimportowane, rozłożone 2026-12-12; miejsce
+  czeka na Ctrl+S właściciela): mag, kapłan i łowca noszą szaty warstwowe. Nieobejrzane w Studio Play: klatki ciała na
   żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
   nad szatą. Podglądy w oknach pokazują sztywny zestaw.
-- **Stroje z arkusza (2026-12-12):** 40 strojów w garderobie (12 modeli `kit_lc_*`, każda klasa) czekają na import 12 GLB
-  i 60 FBX z `do_wgrania\stroje_warstwowe\2026-12-12` (`sort_imports.luau`); bez modeli w miejscu grają zapasowe
-  stroje proceduralne. Nieobejrzane w Studio: kołysanie peleryn, pół fraka i tabardów, hełm i kaptur na głowie,
-  naramienniki przy ruchach rąk, kolory wariantów.
+- **Stroje z arkusza (2026-12-12):** 40 strojów w garderobie (12 modeli `kit_lc_*`, każda klasa); 12 zestawów w
+  `Assets.ClassLooks` i 60 warstw w `Assets.Layered` zaimportowane i rozłożone (komplet sprawdzony przez MCP: 15/15
+  wyglądów, klatki warstw w łańcuchu). Nieobejrzane w Studio Play: kołysanie peleryn, pół fraka i tabardów, hełm
+  i kaptur na głowie, naramienniki przy ruchach rąk, kolory wariantów.
 - **Aury efektów i żywy ruch (2026-12-07):** `StatusAuraController` i warstwa `CharacterLife` nieobejrzane w Play
   (kierunek przechyłu w zakręcie, postawy broni, wielkość aur na dużych potworach).
 - **Stroje klas z Blendera (2026-12-07):** kod gotowy (`kit` w `ClassLooks`), modele `kit_warrior|mage|cleric|hunter`
