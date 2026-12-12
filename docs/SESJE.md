@@ -16740,3 +16740,11 @@ Zgłoszenia właściciela z gry na żywo.
 - `Logic/FameStatue` (który posąg na plincie, poza), `World/FameStatues` (figura jak NPC, broń, poza na Motor6D,
   marmur/złoto, bez Humanoida), `World/Layouts/city.fameHall` stawia je; `TownGen/Props` bez `heroStatue` i pręgierza,
   `Data/Kit` bez `prop:pillory`, `TownLamps` bez miejsca pręgierza; testy `town.spec`, `towngen.spec`.
+## 2026-12-12 Porządki w kodzie po ostatnich zmianach
+- CI: `ArenaService` (typ listy drużyny 3v3), `MonsterService.liveWeightsOf` (pamięć `false`), strony wiki
+  `first-steps` / `pierwsze-kroki` / `blessings` / `blogoslawienstwa` bez `potion_energy` (jeden klawisz mikstury klasy).
+- Martwy kod: `UI/Screens/ComingSoon` (+ `window.soon`, wpis `UiWindows`, `TextScan`), `Sounds.setVolume` / `playId`,
+  `QuestText.contractAreaLine` (+ 3 require), `BloodMoonView.menuVisible`, `BipedPose.addInto`, `CaveTunnel.ofCave`,
+  `HudZones.effectsShown`. `Data/Kit.doorLeaf.core` → `Kit.houseCore`. Cztery zasłonięte zmienne przemianowane.
+- Wyszukiwanie: funkcja `function M.f(` bez innego wystąpienia nazwy w `src/`, `tests/`, `tools/`; moduł bez `require`.
+  Lista celowo zostawionych i kandydatów: `docs/UPROSZCZENIA.md` → „Przegląd 2026-12-12”. Zachowanie gry bez zmian.

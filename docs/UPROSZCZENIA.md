@@ -31,3 +31,20 @@
    S01–S94 do `docs/archiwum/` i zmienić oba narzędzia, żeby czytały oba pliki.
 7. **Kopie planu poza repo.** Folder projektu `plan/` ma stare kopie dokumentów (DESIGN, ROZWOJ, sesje, paczki zip).
    Źródło prawdy to repo; folder `plan/` traktować jako archiwum.
+
+## Przegląd 2026-12-12 (porządki po zmianach 12-07…12-12)
+Zrobione: błędy typów CI (`ArenaService` lista drużyny, `MonsterService` pamięć wag), wiki bez klawisza
+`potion_energy`, usunięty ekran `ComingSoon` i 7 funkcji bez wywołań, `Data/Kit.doorLeaf` → `houseCore`.
+Celowo zostawione (zmiana zachowania albo cudzy obszar):
+- `character.expFrozen` (stary przełącznik 12-10): zostaje dla starych zapisów; usunąć przy pierwszej migracji kont.
+- Sztywne pety z 12-07 (kawałki z `-pivot`, `PetModels.MOTION`) i wygenerowany wygląd (`Logic/Anatomy`): ścieżka
+  zapasowa, gdy w `Assets.Pets` nie ma modelu ze szkieletem; usunąć po zapisaniu miejsca z 8 nowymi petami.
+- Kawałki VFX `wk` / `lm` (`Vfx/WkFx`, `Vfx/Lm*`): dalej czytane przez aury statusów i `Sg*` (typy, pula), więc nie są
+  martwe w całości; sprzątać po przeglądzie podpisów umiejętności (PROGRESS).
+- Kopie mostów i terenu Łąk (`MeadowsGen/Water`, `MeadowsTerrain`) obok `WorldGen/Structures`, `RegionTerrain`: celowe
+  (Łąki trzymają identyczne Buildy), opis w nagłówku `WorldGen/Structures`.
+Kandydaci na później:
+- ~51 plików powtarza `Net.Invoke` + dźwięk błędu + `Toast` (`local function invoke`); jeden helper w `client/UI`
+  zamiast kopii (dotyka wielu okien, robić, gdy nikt inny ich nie zmienia).
+- ~70 funkcji w `src/` wołanych tylko z testów (sposób wyszukania: SESJE 2026-12-12); część to celowe punkty testów.
+- 17 ostrzeżeń `LocalShadow` z luau-lsp (stare generatory, `AnimationController`, `CombatFxController`): kosmetyka.
