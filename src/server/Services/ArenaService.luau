@@ -705,7 +705,7 @@ local function applyFor(
 	local oppKeys, oppRatings = {}, {}
 	local oppName, oppClass = "", ""
 	-- 2026-12-11: a team side (3v3) shares one change from its mean rating and mean played matches
-	local ownList = spec.sides[side] or {}
+	local ownList: { ArenaRules.Entrant } = spec.sides[side] or {}
 	local teamRating: number?, teamPlayed: number? = nil, nil
 	if #ownList > 1 then
 		local ratings, playedSum = {}, 0

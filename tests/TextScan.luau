@@ -421,7 +421,6 @@ TextScan.OWNERS = table.freeze({
 			"LootLog",
 			"LoginReward",
 			"WhatsNew",
-			"ComingSoon",
 			"GameMenu",
 			"PartyWindow",
 			"PartyFinder",

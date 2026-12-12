@@ -711,10 +711,11 @@ local function liveWeightsOf(mapId: string, areaId: string, kinds: { string }): 
 	local cached = liveWeightsCache[key]
 	if cached == nil then
 		local shares = AreaSpawns.kindShares(Spawns.byMap[mapId] or {}, areaId)
-		cached = AreaSpawns.liveWeights(kinds, shares) or false
-		liveWeightsCache[key] = cached
+		local weights = AreaSpawns.liveWeights(kinds, shares)
+		liveWeightsCache[key] = weights or false
+		return weights
 	end
-	return if cached then cached else nil
+	return if cached then cached :: { [string]: number } else nil
 end
 
 local function spawnGroup(spawner: SpawnerRuntime, announce: boolean)

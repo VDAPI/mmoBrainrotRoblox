@@ -63,7 +63,6 @@ return {
 	["hud.menu.menu"] = "Menu (Esc)",
 
 	-- Windows
-	["window.soon"] = "Coming soon",
 	["window.menu.title"] = "Menu",
 	["window.inventory.title"] = "Backpack",
 	["window.skills.title"] = "Skills",

@@ -88,7 +88,6 @@ UiWindows.SCREENS = table.freeze({
 	["UI/Screens/BossReward.luau"] = "paper",
 	["UI/Screens/LegendReveal.luau"] = "paper",
 	["UI/Screens/ArenaOffer.luau"] = "paper",
-	["UI/Screens/ComingSoon.luau"] = "paper",
 	["UI/Screens/ReadyCheck.luau"] = "paper",
 	["UI/Screens/PlayerMenu.luau"] = "paper",
 } :: { [string]: SurfaceName })
