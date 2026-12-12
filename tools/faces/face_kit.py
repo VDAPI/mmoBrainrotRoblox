@@ -255,14 +255,14 @@ def braid(top, bottom, width, n_cross=7, strand=0.032, bend=0.05, n=44, ring=7):
     return out
 
 
-def ring_band(center, radius, half_h, thick, axis_tilt=0.0, n=64, ring=8, shape=4.0, z_of=None):
+def ring_band(center, radius, half_h, thick, axis_tilt=0.0, n=64, ring=8, shape=4.0, z_of=None, z_xy=None):
     """A band round the head: a horizontal ring of `radius` at height center (or z_of(x) per point)."""
     pts = []
     ups = []
     for k in range(n + 1):
         a = 2 * math.pi * k / n
         x, y = radius * math.sin(a), radius * math.cos(a)
-        z = z_of(x) if z_of else center
+        z = z_xy(x, y) if z_xy else z_of(x) if z_of else center
         pts.append((x, y, z))
         ups.append((math.sin(a), math.cos(a), 0.0))
     m = loft_up(pts, half_h, thick, ups, ring=ring, shape=shape)
@@ -520,55 +520,94 @@ def build_beards():
 
 
 def build_details():
-    # headband: a cloth band round the forehead, knotted at the back with two tails
-    band = ring_band(0.2, R + 0.012, 0.05, 0.02, n=72, shape=5.0)
-    knot = merge(blob((0.0, -0.635, 0.2), (0.05, 0.035, 0.045)), blob((-0.045, -0.625, 0.19), (0.035, 0.03, 0.035)),
-                 blob((0.045, -0.625, 0.19), (0.035, 0.03, 0.035)))
+    # Owner 2026-12-12 ("the details look weak"): every detail made bolder and richer, to read at the game's
+    # camera distance: thicker bands, metal fittings, bigger stones.
+
+    # headband: a broad cloth band round the forehead with a gold plaque and studs in front, knotted at the back
+    # with two long tails
+    band = ring_band(0.2, R + 0.016, 0.075, 0.03, n=96, shape=5.0)
+    knot = merge(blob((0.0, -0.645, 0.2), (0.075, 0.05, 0.065)), blob((-0.07, -0.632, 0.19), (0.05, 0.042, 0.05)),
+                 blob((0.07, -0.632, 0.19), (0.05, 0.042, 0.05)))
     tails = Mesh()
     for side in (-1, 1):
-        path = bezier((side * 0.03, -0.64, 0.18), (side * 0.06, -0.69, 0.08), (side * 0.09, -0.7, -0.05),
-                      (side * 0.12, -0.69, -0.16), 14)
-        tails.extend(loft(path, lambda t: 0.035 * lerp(1, 0.75, t), 0.008, ring=8, up=(0, -1, 0), shape=4.0))
+        path = bezier((side * 0.04, -0.65, 0.17), (side * 0.09, -0.72, 0.04), (side * 0.13, -0.73, -0.12),
+                      (side * 0.17, -0.7, -0.3), 18)
+        tails.extend(loft(path, lambda t: 0.055 * lerp(1, 0.7, t), 0.01, ring=8, up=(0, -1, 0), shape=4.0))
     put("detail_headband-band", band, "cloth")
     put("detail_headband-knot", merge(knot, tails), "cloth")
+    studs = Mesh()
+    # the plaque: a lozenge of gold over the brow, set with a stud
+    pc, pn = surface(0.0, hg.s_of_z(0.2), 0.048)
+    plaque = Mesh()
+    ids = []
+    for i in range(4):
+        ang = math.pi / 2 * i
+        ids.append(plaque.add((pc[0] + 0.07 * math.cos(ang), pc[1] - 0.012, pc[2] + 0.065 * math.sin(ang))))
+    for i in range(4):
+        ang = math.pi / 2 * i
+        ids.append(plaque.add((pc[0] + 0.055 * math.cos(ang), pc[1] + 0.016, pc[2] + 0.05 * math.sin(ang))))
+    for i in range(4):
+        i2 = (i + 1) % 4
+        plaque.face(ids[i], ids[i2], ids[4 + i2], ids[4 + i])
+    plaque.face(ids[7], ids[6], ids[5], ids[4])
+    plaque.face(ids[0], ids[1], ids[2], ids[3])
+    studs.extend(plaque)
+    studs.extend(blob((pc[0], pc[1] + 0.024, pc[2]), (0.022, 0.016, 0.022)))
+    for k in (-3, -2, -1, 1, 2, 3):
+        th = k * 0.32
+        sp, _ = surface(th, hg.s_of_z(0.2), 0.05)
+        studs.extend(blob(sp, (0.02, 0.02, 0.02), ring=10, rows=6))
+    put("detail_headband-studs", studs, "gold", "", False)
 
-    # circlet: a thin gold ring over the brow with a set gem and two small scrolls
-    ring = ring_band(0.255, R + 0.006, 0.016, 0.012, n=72, shape=2.6)
-    mount = torus((0.0, R + 0.022, 0.275), (0, 1, 0), 0.04, 0.009, n=20)
+    # circlet: a broad gold ring over the brow rising to a point in front, a big set stone with its bezel, two
+    # small stones at the temples and scrolls between
+    ring = ring_band(0.255, R + 0.012, 0.036, 0.024, n=96, shape=2.6,
+                     z_xy=lambda x, y: 0.255 + (0.07 * max(0.0, 1 - abs(x) / 0.2) ** 1.6 if y > 0 else 0.0))
+    mount = torus((0.0, R + 0.03, 0.31), (0, 1, 0), 0.06, 0.013, n=24)
     scrolls = Mesh()
     for side in (-1, 1):
         pts = []
-        for i in range(12):
-            t = i / 11
-            x = side * (0.04 + 0.12 * t)
-            th = math.asin(x / R)
-            p, _ = surface(th, hg.s_of_z(0.27 + 0.035 * math.sin(math.pi * t) - 0.02 * t), 0.014)
+        for i in range(14):
+            t = i / 13
+            x = side * (0.07 + 0.2 * t)
+            th = math.asin(min(0.99, x / R))
+            p, _ = surface(th, hg.s_of_z(0.275 + 0.05 * math.sin(math.pi * t) - 0.02 * t), 0.02)
             pts.append(p)
-        scrolls.extend(loft(pts, lambda t: 0.012 * lerp(1, 0.4, t), 0.009, ring=8, up=(0, 1, 0)))
-        scrolls.extend(blob((side * 0.17, 0.553, 0.25), (0.016, 0.012, 0.016)))
+        scrolls.extend(loft(pts, lambda t: 0.018 * lerp(1, 0.45, t), 0.012, ring=8, up=(0, 1, 0)))
+        sp, sn = surface(math.asin(side * 0.42 / R), hg.s_of_z(0.255), 0.022)
+        scrolls.extend(torus(sp, sn, 0.034, 0.01, n=20))
     put("detail_circlet-ring", merge(ring, mount, scrolls), "gold")
-    gem = Mesh()
-    # a cut stone: eight-sided, pointed below
-    c = (0.0, R + 0.03, 0.275)
-    top_ids = []
-    for i in range(8):
-        a = 2 * math.pi * i / 8
-        top_ids.append(gem.add((c[0] + 0.03 * math.cos(a), c[1] + 0.012, c[2] + 0.034 * math.sin(a))))
-    front = gem.add((c[0], c[1] + 0.028, c[2]))
-    back = gem.add((c[0], c[1] - 0.01, c[2]))
-    for i in range(8):
-        i2 = (i + 1) % 8
-        gem.face(top_ids[i2], top_ids[i], front)
-        gem.face(top_ids[i], top_ids[i2], back)
-    put("detail_circlet-gem", gem, "gem", "", False)
 
-    # earrings: a stud, a ring and a drop on each side
-    metal = Mesh()
+    def cut_stone(c, rx, rz, depth, n=8):
+        gem = Mesh()
+        top_ids = []
+        for i in range(n):
+            ang = 2 * math.pi * i / n
+            top_ids.append(gem.add((c[0] + rx * math.cos(ang), c[1] + depth * 0.4, c[2] + rz * math.sin(ang))))
+        front = gem.add((c[0], c[1] + depth, c[2]))
+        back = gem.add((c[0], c[1] - depth * 0.3, c[2]))
+        for i in range(n):
+            i2 = (i + 1) % n
+            gem.face(top_ids[i2], top_ids[i], front)
+            gem.face(top_ids[i], top_ids[i2], back)
+        return gem
+
+    stones = cut_stone((0.0, R + 0.03, 0.31), 0.05, 0.06, 0.04)
     for side in (-1, 1):
-        metal.extend(blob((side * 0.6, 0.0, -0.02), (0.022, 0.022, 0.022)))
-        metal.extend(torus((side * 0.614, 0.0, -0.08), (1, 0, 0), 0.052, 0.01, n=28))
-        metal.extend(blob((side * 0.614, 0.0, -0.142), (0.017, 0.017, 0.024)))
+        sp, sn = surface(math.asin(side * 0.42 / R), hg.s_of_z(0.255), 0.03)
+        stones.extend(cut_stone((sp[0], sp[1], sp[2]), 0.026, 0.026, 0.02, n=6))
+    put("detail_circlet-gem", stones, "gem", "", False)
+
+    # earrings: a stud, a broad hoop and a dangling stone in a cup on each side
+    metal = Mesh()
+    gems = Mesh()
+    for side in (-1, 1):
+        metal.extend(blob((side * 0.6, 0.0, -0.02), (0.03, 0.03, 0.03)))
+        metal.extend(torus((side * 0.626, 0.0, -0.11), (1, 0, 0), 0.09, 0.019, n=32))
+        metal.extend(torus((side * 0.626, 0.0, -0.215), (1, 0, 0), 0.022, 0.009, n=16))
+        gems.extend(blob((side * 0.626, 0.0, -0.265), (0.032, 0.032, 0.048), ring=8, rows=6))
     put("detail_earrings-gold", metal, "gold")
+    put("detail_earrings-gem", gems, "gem", "", False)
 
     # eyepatch over the right eye (the viewer's left), its strap round the head
     ex = EYE_X
@@ -576,37 +615,53 @@ def build_details():
 
     def patch_t(th, s):
         _, z, _, _ = hg.profile(s)
-        u = (th - eth) * R / 0.115
-        v = (z - (EYE_Z + 0.005)) / 0.095
+        u = (th - eth) * R / 0.14
+        v = (z - (EYE_Z + 0.005)) / 0.115
         r = u * u + v * v
         if r > 1:
             return None
-        return 0.012 + 0.012 * (1 - r) + 0.006 * smooth((r - 0.75) / 0.25)
+        return 0.016 + 0.016 * (1 - r) + 0.008 * smooth((r - 0.75) / 0.25)
 
-    s0, s1 = hg.s_of_z(EYE_Z + 0.12), hg.s_of_z(EYE_Z - 0.12)
-    ep = patch(eth - 0.25, eth + 0.25, s0, s1, 40, 24, lambda a, s: max(0.0, patch_t(a, s) or 0.0), lift=0.004,
+    s0, s1 = hg.s_of_z(EYE_Z + 0.14), hg.s_of_z(EYE_Z - 0.14)
+    ep = patch(eth - 0.3, eth + 0.3, s0, s1, 40, 24, lambda a, s: max(0.0, patch_t(a, s) or 0.0), lift=0.004,
                interval=lambda a: hg.column_span(a, s0, s1, lambda a2, s2: patch_t(a2, s2) is not None))
     put("detail_eyepatch-patch", ep, "leather", "eyes")
     k_tilt = -0.28
     z_at = EYE_Z + 0.05 - k_tilt * ex
-    strap_ring = ring_band(0.0, R + 0.008, 0.014, 0.008, n=96, shape=3.0, z_of=lambda x: z_at + k_tilt * x)
+    strap_ring = ring_band(0.0, R + 0.01, 0.024, 0.012, n=96, shape=3.0, z_of=lambda x: z_at + k_tilt * x)
     put("detail_eyepatch-strap", strap_ring, "leather", "eyes")
+    # metal studs round the patch's edge
+    rivets = Mesh()
+    for i in range(8):
+        ang = 2 * math.pi * i / 8 + 0.2
+        th = eth + math.cos(ang) * 0.118 / R
+        z = EYE_Z + 0.005 + math.sin(ang) * 0.098
+        rp, _ = surface(th, hg.s_of_z(z), 0.03)
+        rivets.extend(blob(rp, (0.014, 0.014, 0.014), ring=8, rows=5))
+    put("detail_eyepatch-studs", rivets, "silver", "eyes", False)
 
     # feather: tucked over the right ear, sweeping up and back
     base = (0.6, -0.12, 0.2)
     path = bezier(base, (0.67, -0.2, 0.44), (0.7, -0.36, 0.7), (0.68, -0.56, 0.84), 22)
-    quill = loft(path, lambda t: 0.008 * lerp(1, 0.4, t), 0.008, ring=8, up=(1, 0, 0))
+    quill = loft(path, lambda t: 0.011 * lerp(1, 0.4, t), 0.011, ring=8, up=(1, 0, 0))
     vane_path = path[3:]
 
     def vane_w(t):
-        return 0.085 * math.sin(math.pi * min(1.0, t * 1.12)) ** 0.7 * (1 - 0.12 * (t > 0.5))
+        return 0.12 * math.sin(math.pi * min(1.0, t * 1.12)) ** 0.7 * (1 - 0.12 * (t > 0.5))
 
     vane = loft(vane_path, vane_w, 0.006, ring=12, up=(1, 0, 0), lobes=9, lobe_depth=0.12)
     tip_path = vane_path[int(len(vane_path) * 0.68):]
-    tip = loft(tip_path, lambda t: 0.072 * (1 - t) ** 0.8 + 0.004, 0.0075, ring=12, up=(1, 0, 0), lobes=7,
+    tip = loft(tip_path, lambda t: 0.1 * (1 - t) ** 0.8 + 0.004, 0.009, ring=12, up=(1, 0, 0), lobes=7,
                lobe_depth=0.15)
-    put("detail_feather-quill", merge(quill, vane), "quill")
+    # a second, shorter feather beside it, and a gold clasp holding both
+    path2 = bezier((0.6, -0.1, 0.2), (0.68, -0.12, 0.4), (0.74, -0.2, 0.56), (0.76, -0.33, 0.66), 18)
+    quill2 = loft(path2, lambda t: 0.009 * lerp(1, 0.4, t), 0.009, ring=8, up=(1, 0, 0))
+    vane2 = loft(path2[3:], lambda t: 0.085 * math.sin(math.pi * min(1.0, t * 1.1)) ** 0.7, 0.006, ring=12,
+                 up=(1, 0, 0), lobes=7, lobe_depth=0.12)
+    put("detail_feather-quill", merge(quill, vane, quill2, vane2), "quill")
     put("detail_feather-tip", tip, "tip")
+    clasp = merge(torus((0.605, -0.11, 0.22), (0, 0, 1), 0.04, 0.016, n=20), blob((0.64, -0.11, 0.2), (0.022, 0.022, 0.03)))
+    put("detail_feather-clasp", clasp, "gold")
 
     # beads: a thin braid in front of each ear with two beads
     strands, gold, silver = Mesh(), Mesh(), Mesh()
@@ -614,9 +669,10 @@ def build_details():
         x = side * 0.585
         top = (x, 0.12, 0.08)
         bottom = (x * 1.02, 0.16, -0.36)
-        strands.extend(braid(top, bottom, 0.035, n_cross=6, strand=0.013, bend=0.02, n=40, ring=6))
-        gold.extend(torus((x * 1.01, 0.137, -0.1), (0, 0, 1), 0.024, 0.012, n=16))
-        silver.extend(torus((x * 1.015, 0.15, -0.24), (0, 0, 1), 0.022, 0.011, n=16))
+        strands.extend(braid(top, bottom, 0.05, n_cross=6, strand=0.019, bend=0.02, n=40, ring=6))
+        gold.extend(torus((x * 1.01, 0.137, -0.04), (0, 0, 1), 0.036, 0.018, n=18))
+        silver.extend(torus((x * 1.015, 0.148, -0.17), (0, 0, 1), 0.034, 0.017, n=18))
+        gold.extend(torus((x * 1.02, 0.158, -0.3), (0, 0, 1), 0.036, 0.018, n=18))
         strands.extend(lock((x * 1.02, 0.16, -0.34), (x * 1.03, 0.165, -0.44), 0.02, 0.018, bend=(0, 0.005),
                             lobes=5, tip=0.6, ring=10))
     put("detail_beads-strands", strands, "hair")
@@ -627,7 +683,7 @@ def build_details():
     mx = -EYE_X
     mth = math.asin(mx / R)
     mc, mn = surface(mth, hg.s_of_z(EYE_Z), 0.022)
-    rim = torus(mc, mn, 0.085, 0.011, n=32)
+    rim = torus(mc, mn, 0.095, 0.017, n=36)
     lens_m = Mesh()
     # a thin disc in the rim
     u = hg._norm(hg._cross(mn, (0, 0, 1)))
@@ -635,7 +691,7 @@ def build_details():
     ids = []
     for i in range(24):
         a = 2 * math.pi * i / 24
-        ids.append(lens_m.add(tuple(mc[j] + (u[j] * math.cos(a) + v[j] * math.sin(a)) * 0.08 for j in range(3))))
+        ids.append(lens_m.add(tuple(mc[j] + (u[j] * math.cos(a) + v[j] * math.sin(a)) * 0.09 for j in range(3))))
     cf = lens_m.add(tuple(mc[j] + mn[j] * 0.004 for j in range(3)))
     cb = lens_m.add(tuple(mc[j] - mn[j] * 0.004 for j in range(3)))
     for i in range(24):
@@ -647,7 +703,7 @@ def build_details():
     sp, _ = surface(math.asin(-0.5 / R), hg.s_of_z(-0.32), 0.012)
     ep2, _ = surface(-math.pi / 2 - 0.1, hg.s_of_z(-0.05), 0.012)
     chain_path = bezier(start, (start[0] - 0.05, start[1] + 0.03, start[2] - 0.2), sp, ep2, 30)
-    chain = loft(chain_path, lambda t: 0.0065 * (1 + 0.45 * abs(math.sin(t * 46 * math.pi))), 0.0065, ring=8,
+    chain = loft(chain_path, lambda t: 0.009 * (1 + 0.45 * abs(math.sin(t * 46 * math.pi))), 0.009, ring=8,
                  up=(0, 1, 0))
     put("detail_monocle-rim", merge(rim, chain), "gold", "eyes")
     put("detail_monocle-lens", lens_m, "lens", "eyes", False)

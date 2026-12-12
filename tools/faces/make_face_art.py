@@ -186,10 +186,10 @@ def paint_freckles():
     d = ImageDraw.Draw(a)
     for side in (-1, 1):
         cx = side * (fk.EYE_X + 0.03)
-        for _ in range(26):
+        for _ in range(40):
             x = cx + rng.uniform(-0.1, 0.1)
             z = fk.EYE_Z - 0.12 + rng.uniform(-0.04, 0.045)
-            r = FACE.r(rng.uniform(0.007, 0.012))
+            r = FACE.r(rng.uniform(0.009, 0.016))
             px, py = FACE.px(x, z)
             d.ellipse((px - r, py - r, px + r, py + r), fill=rng.randint(150, 225))
     for _ in range(10):  # over the bridge of the nose
@@ -201,121 +201,144 @@ def paint_freckles():
     FACE.save("paint_freckles", a, 1.4)
 
 
+# Owner 2026-12-12 ("the paint looks weak"): every paint redrawn bold, so it reads at the game's camera distance:
+# brush strokes two to three times as wide, tapered with a loaded start and a dry tail, more of the face covered.
+
+
+def taper(n, w0, w1, belly=0.0):
+    """Half widths along a stroke: from w0 to w1, swelling by `belly` in the middle."""
+    return [lerp_(w0, w1, k / (n - 1)) + belly * math.sin(math.pi * k / (n - 1)) for k in range(n)]
+
+
+def lerp_(a, b, t):
+    return a + (b - a) * t
+
+
 def paint_stripes():
+    """War stripes: three bold claw strokes across each cheek, sweeping down towards the jaw."""
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
     for side in (-1, 1):
-        for i, z in enumerate((fk.EYE_Z - 0.095, fk.EYE_Z - 0.15)):
-            inner = side * 0.09
-            outer = side * (0.43 - i * 0.03)
-            pts = curve(lambda t, inner=inner, outer=outer, z=z: (inner + (outer - inner) * t, z + 0.012 * t), 10)
-            widths = [0.016 - 0.01 * t / 9 for t in range(10)]
-            stroke(d, FACE, pts, widths, fill=240)
+        for i in range(3):
+            z = fk.EYE_Z - 0.085 - i * 0.058
+            inner = side * (0.13 + 0.025 * i)
+            outer = side * (0.48 - i * 0.025)
+            pts = curve(lambda t, inner=inner, outer=outer, z=z: (inner + (outer - inner) * t, z - 0.04 * t * t), 16)
+            stroke(d, FACE, pts, taper(16, 0.03, 0.008, 0.006), fill=245)
     rng = random.Random(3)
-    FACE.save("paint_stripes", brushy(a, rng), 1.2)
+    FACE.save("paint_stripes", brushy(a, rng, 0.25), 1.2)
 
 
 def paint_rune():
-    """A made-up rune on the forehead (no real symbol): a lozenge on a stave with two low ticks."""
+    """A bold made-up rune on the forehead (no real symbol): a lozenge on a stave, two hooked arms and three dots
+    under it on the bridge of the nose."""
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
-    cx, cz = 0.0, 0.36
-    w = 0.012
-    lozenge = [(cx, cz + 0.055), (cx + 0.04, cz), (cx, cz - 0.055), (cx - 0.04, cz), (cx, cz + 0.055)]
-    stroke(d, FACE, lozenge, [w] * len(lozenge), fill=240)
-    stroke(d, FACE, [(cx, cz + 0.09), (cx, cz - 0.09)], [w, w], fill=240)
+    cx, cz = 0.0, 0.33
+    w = 0.022
+    lozenge = [(cx, cz + 0.09), (cx + 0.065, cz), (cx, cz - 0.09), (cx - 0.065, cz), (cx, cz + 0.09)]
+    stroke(d, FACE, lozenge, [w] * len(lozenge), fill=245)
+    stroke(d, FACE, [(cx, cz + 0.16), (cx, cz - 0.15)], [w * 1.1, w * 0.7], fill=245)
     for side in (-1, 1):
-        stroke(d, FACE, [(cx + side * 0.065, cz - 0.03), (cx + side * 0.03, cz - 0.065)], [w * 0.9, w * 0.8],
-               fill=225)
+        arm = curve(lambda t, side=side: (cx + side * (0.08 + 0.09 * t), cz + 0.02 - 0.07 * t + 0.05 * t * t), 10)
+        stroke(d, FACE, arm, taper(10, w, w * 0.5), fill=235)
+    for k in range(3):
+        px, py = FACE.px(cx, cz - 0.2 - k * 0.045)
+        r = FACE.r(0.017 - k * 0.003)
+        d.ellipse((px - r, py - r, px + r, py + r), fill=240)
     FACE.save("paint_rune", a, 1.0)
 
 
 def paint_tribal():
-    """One side: a line from the brow past the eye down the cheek with three ticks; three short lines on the chin."""
+    """One side: a bold arc framing the eye from the brow round its outer side, running out into a hook on the cheek,
+    with three ticks under it and three bars on the chin."""
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
-    x0 = -(fk.EYE_X + 0.075)  # the viewer's right side
-    path = [(x0 + 0.01, fk.EYE_Z + 0.12), (x0 - 0.005, fk.EYE_Z + 0.04), (x0 + 0.004, fk.EYE_Z - 0.04),
-            (x0 - 0.01, fk.EYE_Z - 0.12), (x0 - 0.05, fk.EYE_Z - 0.19)]
+    ex, ez = -fk.EYE_X, fk.EYE_Z  # the viewer's right eye; its outer side is towards -x
     pts = []
-    for i in range(len(path) - 1):
-        (ax, az), (bx, bz) = path[i], path[i + 1]
-        for k in range(6):
-            t = k / 6
-            pts.append((ax + (bx - ax) * t, az + (bz - az) * t))
-    pts.append(path[-1])
-    widths = [0.014 - 0.006 * i / (len(pts) - 1) for i in range(len(pts))]
-    stroke(d, FACE, pts, widths, fill=235)
-    for i, z in enumerate((fk.EYE_Z - 0.05, fk.EYE_Z - 0.09, fk.EYE_Z - 0.13)):
-        xs = x0 - 0.006 * i
-        stroke(d, FACE, [(xs - 0.01, z), (xs - 0.075, z + 0.02)], [0.011, 0.006], fill=220)
-    for dx in (-0.045, 0, 0.045):
-        stroke(d, FACE, [(dx, fk.MOUTH_Z - 0.1), (dx, fk.MOUTH_Z - 0.16)], [0.011, 0.009], fill=225)
-    FACE.save("paint_tribal", a, 1.2)
+    for k in range(30):
+        t = k / 29
+        ang = math.radians(75 + 175 * t)
+        pts.append((ex + math.cos(ang) * 0.14, ez + 0.01 + math.sin(ang) * 0.13))
+    hook = curve(lambda t: (pts[-1][0] + 0.07 * t, pts[-1][1] - 0.1 * t + 0.06 * t * t), 10)
+    pts = pts + hook[1:]
+    stroke(d, FACE, pts, taper(len(pts), 0.014, 0.03, 0.006), fill=240)
+    for i in range(3):
+        z = ez - 0.08 - 0.055 * i
+        x = ex - 0.17
+        stroke(d, FACE, [(x, z), (x - 0.09, z - 0.015)], [0.02, 0.008], fill=230)
+    for dx in (-0.06, 0, 0.06):
+        stroke(d, FACE, [(dx, fk.MOUTH_Z - 0.1), (dx, fk.MOUTH_Z - 0.22)], [0.022, 0.014], fill=235)
+    FACE.save("paint_tribal", brushy(a, random.Random(4), 0.2), 1.2)
 
 
 def paint_ash():
-    """A soft smudge of ash across the eyes, uneven at the edges."""
+    """Ash: broad dark smudges under the eyes like a fighter's eye black, out to the temples."""
     rng = random.Random(5)
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
-    for i in range(70):
-        x = -0.36 + i / 69 * 0.72
-        z = fk.EYE_Z + rng.uniform(-0.012, 0.012)
-        hh = FACE.r(rng.uniform(0.04, 0.055))
-        px, py = FACE.px(x, z)
-        rw = FACE.r(0.03)
-        d.ellipse((px - rw, py - hh, px + rw, py + hh), fill=rng.randint(165, 210))
-    FACE.save("paint_ash", a, 14)
+    for side in (-1, 1):
+        for i in range(40):
+            t = i / 39
+            x = side * (fk.EYE_X - 0.1 + 0.27 * t)
+            z = fk.EYE_Z - 0.085 - 0.02 * math.sin(math.pi * t) + rng.uniform(-0.01, 0.01)
+            hh = FACE.r(0.035 + 0.02 * math.sin(math.pi * t))
+            px, py = FACE.px(x, z)
+            rw = FACE.r(0.03)
+            d.ellipse((px - rw, py - hh, px + rw, py + hh), fill=rng.randint(200, 240))
+    FACE.save("paint_ash", brushy(a, rng, 0.3, 5), 5)
 
 
 def paint_band():
-    """A band of paint straight across the eyes, its edges brushed."""
+    """A broad mask of paint across the eyes, sweeping up into points at the temples, its edges brushed."""
     rng = random.Random(8)
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
-    top, bottom = fk.EYE_Z + 0.085, fk.EYE_Z - 0.075
-    steps = 90
-    for i in range(steps):
-        x = -FACE.x1 + 0.01 + (2 * FACE.x1 - 0.02) * i / (steps - 1)
-        t = top + rng.uniform(-0.008, 0.006)
-        b = bottom + rng.uniform(-0.006, 0.008)
-        x0, y0 = FACE.px(x + 0.008, t)
-        x1, y1 = FACE.px(x - 0.008, b)
-        d.rectangle((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)), fill=238)
-    FACE.save("paint_band", brushy(a, rng, 0.22), 1.6)
+    poly = []
+    n = 60
+    for i in range(n + 1):
+        x = -FACE.x1 + 0.01 + (2 * FACE.x1 - 0.02) * i / n
+        edge = abs(x) / FACE.x1
+        top = fk.EYE_Z + 0.09 + 0.08 * edge ** 3 + rng.uniform(-0.006, 0.006)
+        poly.append(FACE.px(x, top))
+    for i in range(n, -1, -1):
+        x = -FACE.x1 + 0.01 + (2 * FACE.x1 - 0.02) * i / n
+        edge = abs(x) / FACE.x1
+        bottom = fk.EYE_Z - 0.09 + 0.05 * edge ** 2 - 0.025 * math.cos(math.pi * x / 0.5) ** 8 + rng.uniform(-0.006,
+                                                                                                         0.006)
+        poly.append(FACE.px(x, bottom))
+    d.polygon(poly, fill=240)
+    FACE.save("paint_band", brushy(a, rng, 0.2), 1.6)
 
 
 def paint_cheeks():
-    """Two short slanted strokes on each cheek."""
+    """Two bold slanted strokes on each cheek, loaded at the start, dry at the end."""
     rng = random.Random(13)
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
     for side in (-1, 1):
-        for z in (fk.EYE_Z - 0.115, fk.EYE_Z - 0.175):
-            inner = side * (fk.EYE_X - 0.06)
-            outer = side * (fk.EYE_X + 0.13)
-            pts = curve(lambda t, inner=inner, outer=outer, z=z: (inner + (outer - inner) * t, z - 0.015 * t), 10)
-            widths = [0.006 + 0.012 * math.sin(math.pi * (0.15 + 0.7 * k / 9)) for k in range(10)]
-            stroke(d, FACE, pts, widths, fill=240)
-    FACE.save("paint_cheeks", brushy(a, rng), 1.2)
+        for z in (fk.EYE_Z - 0.1, fk.EYE_Z - 0.165):
+            inner = side * (fk.EYE_X - 0.03)
+            outer = side * (fk.EYE_X + 0.2)
+            pts = curve(lambda t, inner=inner, outer=outer, z=z: (inner + (outer - inner) * t, z - 0.03 * t), 14)
+            stroke(d, FACE, pts, taper(14, 0.026, 0.01, 0.006), fill=245)
+    FACE.save("paint_cheeks", brushy(a, rng, 0.25), 1.2)
 
 
 def paint_chin():
-    """Three stripes down the chin from under the mouth."""
+    """Three bold stripes down the chin from under the lower lip, the middle one longest."""
     rng = random.Random(17)
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
-    for dx in (-0.12, 0.0, 0.12):
-        top = fk.MOUTH_Z - 0.075
-        pts = curve(lambda t, dx=dx, top=top: (dx * (1 + 0.15 * t), top - 0.27 * t), 12)
-        widths = [0.022 - 0.008 * k / 11 for k in range(12)]
-        stroke(d, FACE, pts, widths, fill=238)
-    FACE.save("paint_chin", brushy(a, rng), 1.2)
+    for dx, length in ((-0.1, 0.24), (0.0, 0.3), (0.1, 0.24)):
+        top = fk.MOUTH_Z - 0.06
+        pts = curve(lambda t, dx=dx, top=top, length=length: (dx * (1 + 0.2 * t), top - length * t), 14)
+        stroke(d, FACE, pts, taper(14, 0.034, 0.014), fill=245)
+    FACE.save("paint_chin", brushy(a, rng, 0.25), 1.2)
 
 
 def paint_half():
-    """One half of the face (the viewer's right), the edge down the middle brushed."""
+    """One half of the face (the viewer's right), the edge down the middle brushed, the eye ringed clear."""
     rng = random.Random(21)
     a = FACE.canvas()
     d = ImageDraw.Draw(a)
@@ -323,9 +346,9 @@ def paint_half():
     n = 60
     for i in range(n + 1):
         z = FACE.z1 - 0.02 - (FACE.z1 - FACE.z0 - 0.04) * i / n
-        pts.append(FACE.px(0.004 + rng.uniform(-0.01, 0.01), z))
+        pts.append(FACE.px(0.004 + 0.012 * math.sin(i * 0.9) + rng.uniform(-0.008, 0.008), z))
     poly = pts + [FACE.px(FACE.x0 + 0.01, FACE.z0 + 0.02), FACE.px(FACE.x0 + 0.01, FACE.z1 - 0.02)]
-    d.polygon(poly, fill=230)
+    d.polygon(poly, fill=240)
     FACE.save("paint_half", brushy(a, rng, 0.15), 2.0)
 
 

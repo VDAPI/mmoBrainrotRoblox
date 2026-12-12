@@ -239,6 +239,11 @@
   "group": "detail_circlet",
   "role": "gold"
  },
+ "detail_earrings-gem": {
+  "anchor": "",
+  "group": "detail_earrings",
+  "role": "gem"
+ },
  "detail_earrings-gold": {
   "anchor": "",
   "group": "detail_earrings",
@@ -253,6 +258,16 @@
   "anchor": "eyes",
   "group": "detail_eyepatch",
   "role": "leather"
+ },
+ "detail_eyepatch-studs": {
+  "anchor": "eyes",
+  "group": "detail_eyepatch",
+  "role": "silver"
+ },
+ "detail_feather-clasp": {
+  "anchor": "",
+  "group": "detail_feather",
+  "role": "gold"
  },
  "detail_feather-quill": {
   "anchor": "",
@@ -273,6 +288,11 @@
   "anchor": "",
   "group": "detail_headband",
   "role": "cloth"
+ },
+ "detail_headband-studs": {
+  "anchor": "",
+  "group": "detail_headband",
+  "role": "gold"
  },
  "detail_monocle-lens": {
   "anchor": "eyes",
