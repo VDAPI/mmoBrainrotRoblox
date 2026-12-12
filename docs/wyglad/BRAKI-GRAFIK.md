@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o któ
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 58 obrazków AI (ChatGPT) + 11 modeli Tripo** (A1 zrobione 12.12).
+**Dla Ciebie: 47 obrazków AI (ChatGPT) + 11 modeli Tripo** (A1, A3, A4 i barwniki zrobione 12.12).
 **W trakcie (robię ja w innych wątkach, nic nie rób): 58 ikon** (sekcja C).
 
 Co się zmieniło od części 5 (2026-12-09):
@@ -22,13 +22,13 @@ Zasady:
   `tools/icons/content_block.json`). Każdy prompt to powtarza. Czerwień tylko jako ogień, żar, metal albo tkanina.
 - Zapisuj dokładnie pod ścieżką z promptu, w folderze `D:\Users\vdapi\Downloads\Graphics\` (np.
   `Graphics\tylko_2d\umiejetnosci\warrior\skill_spoilsOfWar.png`). PNG 1024×1024.
-- Osobna rozmowa w ChatGPT na każdą sekcję A2–A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
+- Osobna rozmowa w ChatGPT na każdą sekcję A2, A5, A6, A7; pierwsza wiadomość to jej **Start**, potem po jednym prompcie.
 - Gdy skończysz, napisz „grafiki gotowe”. Ja składam atlasy (`tools/icons/import_ui.py`, `import_graphics.py`) i kładę
   gotowe pliki do wgrania w `D:\Users\vdapi\Downloads\do_wgrania\`, Ty wgrywasz wszystko naraz.
 
 ---
 
-## A. Ikony AI (ChatGPT) — 58 do zrobienia
+## A. Ikony AI (ChatGPT) — 47 do zrobienia
 ### A1. Umiejętności — ZROBIONE 2026-12-12
 
 16 pasywek C5–C8 jest w atlasie `art/ui/ui_skills_03.png` (pliki w `Graphics\tylko_2d\umiejetnosci\`). Został tylko
@@ -43,55 +43,11 @@ Ta sama rozmowa co A1 (ten sam Start). Efekt „Krwawienie” narysuj **bez krwi
 Icon `tylko_2d/efekty/effect_bleed.png`: "Bleeding" status effect, shown without any liquid: three deep glowing orange-white claw slashes torn across a dark leather patch, frayed cloth edges, small sparks. Dominant colour: dark leather and hot orange. Full square painted tile, dark background, no text, no frame. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
 ```
 
-### A3. Tytuły znawcy regionu (4)
+### A3. Tytuły znawcy regionu — ZROBIONE 2026-12-12 (atlas `ui_emblems_01`)
 
-Folder `tylko_2d/tytuly/`. Okrągły medalion na przezroczystym tle.
+### A4. Usługi NPC na mapie — ZROBIONE 2026-12-12 (atlas `ui_map_01`)
 
-**Start:**
-```
-We are painting title emblems for a fantasy MMO on Roblox. Style: hand-painted round heraldic medallion, metal rim, rich colours, readable at 40 px. PNG 1024x1024 with a transparent background around the medallion. No text, no letters. Never blood, wounds, gore or red splashes that could read as blood. I will send one emblem per message; answer each with one image.
-```
-
-- **Znawca Łąk**
-```
-Emblem `tylko_2d/tytuly/title_ach_lore_meadows.png`: round medallion for the title "Znawca Łąk" (bestiary and lore of the region): an open leather-bound book with pressed wildflowers and a wheat ear between its pages, rolling green meadow behind. Colour: meadow green and bronze. Round medallion, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Znawca Boru**
-```
-Emblem `tylko_2d/tytuly/title_ach_lore_duskwood.png`: round medallion for the title "Znawca Boru" (bestiary and lore of the region): an open old book with dark pine needles and a crescent moon reflected on its pages, misty dark forest behind. Colour: deep green and silver. Round medallion, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Znawca Pustkowi**
-```
-Emblem `tylko_2d/tytuly/title_ach_lore_ashen.png`: round medallion for the title "Znawca Pustkowi" (bestiary and lore of the region): an open scorched book with glowing ember runes on its pages, a cracked desert with a distant volcano behind. Colour: ash grey and ember orange. Round medallion, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Znawca Szczytów**
-```
-Emblem `tylko_2d/tytuly/title_ach_lore_frostpeak.png`: round medallion for the title "Znawca Szczytów" (bestiary and lore of the region): an open book with a frosted cover and a six-pointed snowflake glowing above it, snowy mountain peaks behind. Colour: ice blue and silver. Round medallion, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-
-### A4. Usługi NPC na mapie (3)
-
-Folder `tylko_2d/mapa/`. Biała płaska sylwetka na przezroczystym tle (gra sama ją koloruje).
-
-**Start:**
-```
-We are drawing map symbols for a fantasy MMO on Roblox. Style: a simple flat pure-white silhouette, bold shapes, readable at 20 px, like a game map icon. PNG 1024x1024 with a transparent background. No text, no outline in another colour, no shading. I will send one symbol per message; answer each with one image.
-```
-
-- **Cofnij postęp**
-```
-Icon `tylko_2d/mapa/service_expreset.png`: map symbol for "Reset progress": an hourglass with a circular arrow turning around it anticlockwise. Pure white silhouette, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Kamienie teleportu**
-```
-Icon `tylko_2d/mapa/service_portalshop.png`: map symbol for "Teleport stones": a small standing rune stone with a glowing round portal ring above it. Pure white silhouette, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Zamrożenie EXP (nowe)**
-```
-Icon `tylko_2d/mapa/service_expfreeze.png`: map symbol for "Freeze experience": an hourglass encased in a block of ice with a small snowflake above it. Pure white silhouette, transparent background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-
-### A5. Kosmetyki (23)
+### A5. Kosmetyki (19 do zrobienia)
 
 Folder `tylko_2d/kosmetyki/`. Kwadratowy malowany kafelek, rzecz w środku, ciemne tło (jak istniejące kosmetyki).
 Postać w grze jest **klockowa (Roblox R15)**, więc zarost, ozdoby i malunki pokazujemy na klockowym popiersiu.
@@ -101,24 +57,7 @@ Postać w grze jest **klockowa (Roblox R15)**, więc zarost, ozdoby i malunki po
 We are painting cosmetic shop tiles for a fantasy MMO on Roblox. Style: hand-painted, rich colours, the item or look shown clearly in the middle, full square tile 1024x1024, dark background, soft rim light. Hair, beards, face details and face paint are shown on a simple blocky Roblox-style head bust (square head, plain neutral face) seen in three-quarter view. Outfits are shown on a blocky Roblox-style figure standing in three-quarter view, no face details. No text, no frame. Never blood, wounds, gore or red splashes that could read as blood. I will send one tile per message; answer each with one image.
 ```
 
-**Barwniki z karawany (4)**
-
-- **Barwnik: Caravan Saffron**
-```
-Icon `tylko_2d/kosmetyki/dye_caravan_saffron.png`: cosmetic tile "Dye: Caravan Saffron": a round corked glass bottle of saffron yellow #D8A43A dye on a folded strip of cloth dyed the same colour, a small merchant caravan tassel tied to the neck. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Barwnik: Caravan Plum**
-```
-Icon `tylko_2d/kosmetyki/dye_caravan_plum.png`: cosmetic tile "Dye: Caravan Plum": a round corked glass bottle of deep plum #7A3E5A dye on a folded strip of cloth dyed the same colour, a small merchant caravan tassel tied to the neck. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Barwnik: Caravan Teal**
-```
-Icon `tylko_2d/kosmetyki/dye_caravan_teal.png`: cosmetic tile "Dye: Caravan Teal": a round corked glass bottle of sea teal #2E6B6B dye on a folded strip of cloth dyed the same colour, a small merchant caravan tassel tied to the neck. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
-- **Barwnik: Caravan Rust**
-```
-Icon `tylko_2d/kosmetyki/dye_caravan_rust.png`: cosmetic tile "Dye: Caravan Rust": a round corked glass bottle of rust orange-brown #9A4A2A dye on a folded strip of cloth dyed the same colour, a small merchant caravan tassel tied to the neck. Full square tile, dark background, no text. No blood, no wounds, no gore, no severed parts, no raw meat, no red splashes that could read as blood.
-```
+**Barwniki z karawany — ZROBIONE 2026-12-12 (atlas `ui_shop_03`)**
 
 **Zarost, ozdoby, malunki, skóra (18)**
 

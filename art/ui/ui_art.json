@@ -654,6 +654,30 @@
    "i": 54,
    "src": "tylko_2d/kosmetyki/dye_azure.png"
   },
+  "kosmetyki/dye_caravan_plum": {
+   "atlas": "shop",
+   "h": "5c68f4945e8f",
+   "i": 151,
+   "src": "tylko_2d/kosmetyki/dye_caravan_plum.png"
+  },
+  "kosmetyki/dye_caravan_rust": {
+   "atlas": "shop",
+   "h": "73592ee23aed",
+   "i": 152,
+   "src": "tylko_2d/kosmetyki/dye_caravan_rust.png"
+  },
+  "kosmetyki/dye_caravan_saffron": {
+   "atlas": "shop",
+   "h": "176cc665813f",
+   "i": 153,
+   "src": "tylko_2d/kosmetyki/dye_caravan_saffron.png"
+  },
+  "kosmetyki/dye_caravan_teal": {
+   "atlas": "shop",
+   "h": "cc322b3b9d60",
+   "i": 154,
+   "src": "tylko_2d/kosmetyki/dye_caravan_teal.png"
+  },
   "kosmetyki/dye_crimson": {
    "atlas": "shop",
    "h": "573cca312990",
@@ -1506,6 +1530,18 @@
    "i": 26,
    "src": "tylko_2d/mapa/service_deposit.png"
   },
+  "mapa/service_expfreeze": {
+   "atlas": "map",
+   "h": "6d0390c1f9c8",
+   "i": 41,
+   "src": "tylko_2d/mapa/service_expfreeze.png"
+  },
+  "mapa/service_expreset": {
+   "atlas": "map",
+   "h": "024bf011b06a",
+   "i": 42,
+   "src": "tylko_2d/mapa/service_expreset.png"
+  },
   "mapa/service_guild": {
    "atlas": "map",
    "h": "e34437a83c0c",
@@ -1541,6 +1577,12 @@
    "h": "2046c573b54c",
    "i": 39,
    "src": "tylko_2d/mapa/service_mounts.png"
+  },
+  "mapa/service_portalshop": {
+   "atlas": "map",
+   "h": "bf47ca306f36",
+   "i": 43,
+   "src": "tylko_2d/mapa/service_portalshop.png"
   },
   "mapa/service_quests": {
    "atlas": "map",
@@ -1739,6 +1781,30 @@
    "h": "7d3eb895d75b",
    "i": 32,
    "src": "tylko_2d/tytuly/title_ach_lairtracker.png"
+  },
+  "tytuly/title_ach_lore_ashen": {
+   "atlas": "emblems",
+   "h": "9af2db8020e7",
+   "i": 58,
+   "src": "tylko_2d/tytuly/title_ach_lore_ashen.png"
+  },
+  "tytuly/title_ach_lore_duskwood": {
+   "atlas": "emblems",
+   "h": "2f3f271e8148",
+   "i": 59,
+   "src": "tylko_2d/tytuly/title_ach_lore_duskwood.png"
+  },
+  "tytuly/title_ach_lore_frostpeak": {
+   "atlas": "emblems",
+   "h": "8722f857d257",
+   "i": 60,
+   "src": "tylko_2d/tytuly/title_ach_lore_frostpeak.png"
+  },
+  "tytuly/title_ach_lore_meadows": {
+   "atlas": "emblems",
+   "h": "1ca1390497fd",
+   "i": 61,
+   "src": "tylko_2d/tytuly/title_ach_lore_meadows.png"
   },
   "tytuly/title_adventurer": {
    "atlas": "emblems",
@@ -3012,12 +3078,12 @@
   }
  },
  "sheets": {
-  "ui_emblems_01.png": "104bb1fdf8c0",
+  "ui_emblems_01.png": "76275a2f51de",
   "ui_hud_01.png": "300bf67383f4",
-  "ui_map_01.png": "74288aa9337d",
+  "ui_map_01.png": "9d32f0d60761",
   "ui_shop_01.png": "29a59affc4d9",
   "ui_shop_02.png": "cd122920a779",
-  "ui_shop_03.png": "87220e46429f",
+  "ui_shop_03.png": "72fb3aafbcf6",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "1c173c1d3b63",
