@@ -11,8 +11,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
-local AreaProfileText = require(script.Parent.AreaProfileText)
-local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Companion = require(ReplicatedStorage.Shared.Logic.Companion)
@@ -20,7 +18,6 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
-local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
@@ -495,24 +492,6 @@ function QuestText.contractTitle(
 		monster = QuestText.contractMonster(lookup, contract),
 		area = if area then lookup(area.nameKey) else "?",
 	})
-end
-
--- S99: the hunting ground of a contract as rich text: its name and levels in the colour of the level band for the
--- character, then the S33 profile tag in its colour.
-function QuestText.contractAreaLine(use: any, contract: Quests.ContractQuest, level: number, surface: string?): string
-	local area = Areas.areaById(contract.area)
-	if not area then
-		return ""
-	end
-	local color = Theme.readableHex(LevelBand.COLORS[AreaAdvice.bandOf(area, level)], surface)
-	local name = `{Text.get(use, area.nameKey)} ({area.lv[1]}–{area.lv[2]})`
-	local line = `<font color="{color}">{name}</font>`
-	local profile = AreaProfiles.ofArea(area.id)
-	if profile then
-		local hex = Theme.hex(AreaProfileText.color(profile, surface))
-		line ..= `  <font color="{hex}">{AreaProfileText.tag(use, profile)}</font>`
-	end
-	return line
 end
 
 -- S99: the scout of a contract's region (the other place to take and hand it in).

@@ -943,13 +943,6 @@ function BipedPose.lerp(a: Controls, b: Controls, k: number): Controls
 	return out
 end
 
--- `into` += `b` * k (in place).
-function BipedPose.addInto(into: Controls, b: Controls, k: number)
-	for key, v in b do
-		into[key] = (into[key] or 0) + v * k
-	end
-end
-
 -- The upper body's controls (pelvis turn, spine, head, clavicles, arms): what an action takes over while the legs walk.
 local UPPER: { [string]: boolean } = {}
 for _, key in BipedPose.CONTROLS do

@@ -42,11 +42,6 @@ local BloodMoonView = {
 	end),
 }
 
--- The HUD menu entry: from 10 min before the start until the results are no longer published.
-function BloodMoonView.menuVisible(use: Fusion.Use): boolean
-	return use(BloodMoonView.Phase) ~= nil
-end
-
 task.spawn(function()
 	while true do
 		task.wait(TICK)

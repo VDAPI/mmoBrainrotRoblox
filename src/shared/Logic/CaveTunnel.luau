@@ -181,11 +181,6 @@ function CaveTunnel.get(id: string): Tunnel?
 	return BY_ID[id]
 end
 
--- The tunnel behind the mouth of `cave` on `map`.
-function CaveTunnel.ofCave(map: string, cave: string): Tunnel?
-	return BY_ID[`{map}_{cave}`]
-end
-
 -- Every tunnel of a map, by id.
 function CaveTunnel.onMap(map: string): { Tunnel }
 	return BY_MAP[map] or {}

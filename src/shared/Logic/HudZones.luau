@@ -221,12 +221,6 @@ function HudZones.device(touch: boolean, h: number): Device
 	return if touch then "tablet" else "pc"
 end
 
--- Own effect icons shown in the row and the number behind its '+N' chip.
-function HudZones.effectsShown(count: number): (number, number)
-	local shown = math.min(math.max(0, count), HudZones.EFFECTS_CAP)
-	return shown, math.max(0, count) - shown
-end
-
 local function others(state: State): number
 	return math.clamp(state.party or 0, 0, HudZones.PARTY_MAX)
 end

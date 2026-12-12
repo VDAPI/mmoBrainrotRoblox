@@ -74,11 +74,6 @@ function Sounds.key(key: string, volumeMul: number?): boolean
 	return play ~= nil and play(key, volumeMul)
 end
 
--- Kept for compatibility (S14); the group volume (settings.volume) does the scaling since S111.
-function Sounds.setVolume(volume: number)
-	master = math.clamp(volume, 0, 1)
-end
-
 -- Plays a sound at a custom pitch (upgrade tension, combos). Uses a fresh Sound so overlapping plays work.
 function Sounds.playPitched(name: string, speed: number)
 	local def = DEFS[name]
@@ -96,28 +91,6 @@ function Sounds.playPitched(name: string, speed: number)
 		sound:Destroy()
 	end)
 	task.delay(5, function()
-		if sound.Parent then
-			sound:Destroy()
-		end
-	end)
-end
-
--- S28: a sound by asset id, 2D. Empty ids do nothing. S111: unused by the game (skills play Data/Sfx keys through
--- SfxController); kept for compatibility.
-function Sounds.playId(id: string, volume: number?)
-	if id == "" or muted() then
-		return
-	end
-	local sound = Instance.new("Sound")
-	sound.SoundId = id
-	sound.Volume = (volume or 0.6) * master
-	sound.SoundGroup = group
-	sound.Parent = SoundService
-	sound:Play()
-	sound.Ended:Once(function()
-		sound:Destroy()
-	end)
-	task.delay(8, function()
 		if sound.Parent then
 			sound:Destroy()
 		end
