@@ -762,7 +762,8 @@ return table.freeze({
 	kit_lc_dread = table.freeze({
 		["fold_lc_dread-ldread_cape_0"] = { attach = "UpperTorso", role = "cloth3" },
 		["fold_lc_dread-ldread_cape_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.4465, 0.7793 } },
-		["fold_lc_dread-ldread_cape_2"] = { attach = "UpperTorso", role = "cloth3", fold = { -1.5965, 0.8426 } },
+		["fold_lc_dread-ldread_cape_2"] = { attach = "UpperTorso", role = "cloth3", fold = { -1.5965, 0.8311 } },
+		ldread_capetop = { attach = "UpperTorso", role = "cloth3" },
 		ldread_emblem = { attach = "UpperTorso", role = "gem" },
 		ldread_emblem_rim = { attach = "UpperTorso", role = "gold" },
 		ldread_furcollar = { attach = "UpperTorso", role = "ermine" },
@@ -848,7 +849,7 @@ return table.freeze({
 	kit_lc_nightlord = table.freeze({
 		["fold_lc_nightlord-lnightlord_cape_0"] = { attach = "UpperTorso", role = "cloth2" },
 		["fold_lc_nightlord-lnightlord_cape_1"] = { attach = "UpperTorso", role = "cloth2", fold = { -0.4465, 0.7458 } },
-		["fold_lc_nightlord-lnightlord_cape_2"] = { attach = "UpperTorso", role = "cloth2", fold = { -1.6465, 0.8299 } },
+		["fold_lc_nightlord-lnightlord_cape_2"] = { attach = "UpperTorso", role = "cloth2", fold = { -1.6465, 0.8215 } },
 		["fold_lc_nightlord-lnightlord_capelining_0"] = { attach = "UpperTorso", role = "cloth3" },
 		["fold_lc_nightlord-lnightlord_capelining_1"] = {
 			attach = "UpperTorso",
@@ -858,9 +859,10 @@ return table.freeze({
 		["fold_lc_nightlord-lnightlord_capelining_2"] = {
 			attach = "UpperTorso",
 			role = "cloth3",
-			fold = { -1.6465, 0.8299 },
+			fold = { -1.6465, 0.8215 },
 		},
 		lnightlord_brooch = { attach = "UpperTorso", role = "gem" },
+		lnightlord_capetop = { attach = "UpperTorso", role = "cloth2" },
 		lnightlord_collar = { attach = "UpperTorso", role = "cloth3" },
 		lnightlord_collar_trim = { attach = "UpperTorso", role = "gold" },
 		lnightlord_epauletteL = { attach = "LeftUpperArm", role = "gold" },
@@ -898,9 +900,10 @@ return table.freeze({
 	} :: { [string]: Piece }),
 	kit_lc_plate = table.freeze({
 		["fold_lc_plate-lplate_cape_0"] = { attach = "UpperTorso", role = "cloth3" },
-		["fold_lc_plate-lplate_cape_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.4465, 0.7745 } },
+		["fold_lc_plate-lplate_cape_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.4465, 0.7653 } },
 		["fold_lc_plate-lplate_cape_2"] = { attach = "UpperTorso", role = "cloth3", fold = { -1.5965, 0.8363 } },
 		["fold_lc_plate-lplate_capehem_2"] = { attach = "UpperTorso", role = "gold", fold = { -1.5965, 0.8363 } },
+		lplate_capetop = { attach = "UpperTorso", role = "cloth3" },
 		lplate_gorget = { attach = "UpperTorso", role = "metal" },
 		lplate_gorget_trim = { attach = "UpperTorso", role = "gold" },
 		lplate_pauldronL = { attach = "LeftUpperArm", role = "metal" },
@@ -1008,7 +1011,7 @@ return table.freeze({
 	} :: { [string]: Piece }),
 	kit_lc_ranger = table.freeze({
 		["fold_lc_ranger-lranger_cloak_0"] = { attach = "UpperTorso", role = "cloth3" },
-		["fold_lc_ranger-lranger_cloak_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.1465, 0.7336 } },
+		["fold_lc_ranger-lranger_cloak_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.1465, 0.7348 } },
 		lr_ranger_belt_LeftLowerArm = { attach = "LeftLowerArm", role = "darkleather" },
 		lr_ranger_belt_LeftUpperLeg = { attach = "LeftUpperLeg", role = "darkleather" },
 		lr_ranger_belt_LowerTorso = { attach = "LowerTorso", role = "darkleather" },
@@ -1040,14 +1043,15 @@ return table.freeze({
 		lr_ranger_tunic_RightUpperArm = { attach = "RightUpperArm", role = "cloth2" },
 		lr_ranger_tunic_RightUpperLeg = { attach = "RightUpperLeg", role = "cloth2" },
 		lr_ranger_tunic_UpperTorso = { attach = "UpperTorso", role = "cloth2" },
+		lranger_cloaktop = { attach = "UpperTorso", role = "cloth3" },
 		lranger_hood = { attach = "UpperTorso", role = "cloth3" },
 		lranger_hood_rim = { attach = "UpperTorso", role = "lining" },
 	} :: { [string]: Piece }),
 	kit_lc_rose = table.freeze({
 		["fold_lc_rose-lrose_cape_0"] = { attach = "UpperTorso", role = "cloth3" },
 		["fold_lc_rose-lrose_cape_1"] = { attach = "UpperTorso", role = "cloth3", fold = { -0.4465, 0.6978 } },
-		["fold_lc_rose-lrose_cape_2"] = { attach = "UpperTorso", role = "cloth3", fold = { -1.6465, 0.889 } },
-		["fold_lc_rose-lrose_capehem_2"] = { attach = "UpperTorso", role = "gold", fold = { -1.6465, 0.889 } },
+		["fold_lc_rose-lrose_cape_2"] = { attach = "UpperTorso", role = "cloth3", fold = { -1.6465, 0.89 } },
+		["fold_lc_rose-lrose_capehem_2"] = { attach = "UpperTorso", role = "gold", fold = { -1.6465, 0.89 } },
 		lr_rose_gold_LeftLowerArm = { attach = "LeftLowerArm", role = "gold" },
 		lr_rose_gold_LeftLowerLeg = { attach = "LeftLowerLeg", role = "gold" },
 		lr_rose_gold_LowerTorso = { attach = "LowerTorso", role = "gold" },
@@ -1081,6 +1085,7 @@ return table.freeze({
 		lr_rose_trim_UpperTorso = { attach = "UpperTorso", role = "cloth" },
 		lrose_brooch = { attach = "UpperTorso", role = "gem" },
 		lrose_capecollar = { attach = "UpperTorso", role = "gold" },
+		lrose_capetop = { attach = "UpperTorso", role = "cloth3" },
 	} :: { [string]: Piece }),
 	kit_lc_shade = table.freeze({
 		["fold_lc_shade-lshade_mantle_0"] = { attach = "UpperTorso", role = "cloth2" },
@@ -1114,6 +1119,7 @@ return table.freeze({
 		lshade_hood = { attach = "Head", role = "cloth2" },
 		lshade_hood_mask = { attach = "Head", role = "cloth3" },
 		lshade_hood_rim = { attach = "Head", role = "lining" },
+		lshade_mantletop = { attach = "UpperTorso", role = "cloth2" },
 	} :: { [string]: Piece }),
 	kit_lc_tailcoat = table.freeze({
 		["fold_lc_tailcoat-ltailcoat_tailL_0"] = { attach = "LowerTorso", role = "cloth2" },

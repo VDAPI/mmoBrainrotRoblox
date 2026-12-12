@@ -6739,3 +6739,6 @@
   pogrubia nogi pod peleryną. Atrybuty `ClothReachTop/Bottom` to Vector3 (w poprzek, przód, tył).
 - Panele kołysane wiszą pionowo, gdy część, na której wiszą, się pochyla (`ClothSway.hang`, `Config.Cloth.gravity` = 1,
   najwyżej `maxSwing`); kolizje z nogami bez zmian.
+- Peleryny strojów warstwowych (`wardrobe.cape`): miękkie fałdy (4, do 0.11 przy dole, od łopatek), dół podniesiony
+  po bokach, arkusz 0.024, część na barkach to osobna sztywna część `<nazwa>top` (panel kołysze się od zawiasu na
+  plecach). Naramienniki płytowej ok. 25% mniejsze, mrocznej ok. 15% (kolce krótsze).

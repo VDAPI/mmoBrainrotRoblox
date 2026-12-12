@@ -15,7 +15,7 @@
   "attach": "UpperTorso",
   "fold": [
    -1.6465,
-   0.8299
+   0.8215
   ],
   "role": "cloth2"
  },
@@ -35,13 +35,17 @@
   "attach": "UpperTorso",
   "fold": [
    -1.6465,
-   0.8299
+   0.8215
   ],
   "role": "cloth3"
  },
  "lnightlord_brooch": {
   "attach": "UpperTorso",
   "role": "gem"
+ },
+ "lnightlord_capetop": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
  },
  "lnightlord_collar": {
   "attach": "UpperTorso",

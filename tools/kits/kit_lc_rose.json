@@ -15,7 +15,7 @@
   "attach": "UpperTorso",
   "fold": [
    -1.6465,
-   0.889
+   0.89
   ],
   "role": "cloth3"
  },
@@ -23,7 +23,7 @@
   "attach": "UpperTorso",
   "fold": [
    -1.6465,
-   0.889
+   0.89
   ],
   "role": "gold"
  },
@@ -158,5 +158,9 @@
  "lrose_capecollar": {
   "attach": "UpperTorso",
   "role": "gold"
+ },
+ "lrose_capetop": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
  }
 }

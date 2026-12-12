@@ -126,5 +126,9 @@
  "lshade_hood_rim": {
   "attach": "Head",
   "role": "lining"
+ },
+ "lshade_mantletop": {
+  "attach": "UpperTorso",
+  "role": "cloth2"
  }
 }

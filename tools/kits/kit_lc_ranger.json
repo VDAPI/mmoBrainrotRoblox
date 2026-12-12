@@ -7,7 +7,7 @@
   "attach": "UpperTorso",
   "fold": [
    -0.1465,
-   0.7336
+   0.7348
   ],
   "role": "cloth3"
  },
@@ -134,6 +134,10 @@
  "lr_ranger_tunic_UpperTorso": {
   "attach": "UpperTorso",
   "role": "cloth2"
+ },
+ "lranger_cloaktop": {
+  "attach": "UpperTorso",
+  "role": "cloth3"
  },
  "lranger_hood": {
   "attach": "UpperTorso",

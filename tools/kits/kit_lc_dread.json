@@ -15,8 +15,12 @@
   "attach": "UpperTorso",
   "fold": [
    -1.5965,
-   0.8426
+   0.8311
   ],
+  "role": "cloth3"
+ },
+ "ldread_capetop": {
+  "attach": "UpperTorso",
   "role": "cloth3"
  },
  "ldread_emblem": {

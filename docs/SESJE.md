@@ -16793,3 +16793,8 @@ Zgłoszenia właściciela z gry na żywo.
   `ClothController.swing` (pion przy pochyleniu tułowia), `Config.Cloth.gravity`.
 - Symulacja spoczynku na ciele REST (wszystkie zestawy): peleryny `kit_lc_*` 0° (było -43°), stare zestawy bez zmian.
 - Testy: `clothsway` (tasset z przodu, `hang`, `face` peleryn), `classkit` (`back`).
+- Nowe peleryny w `tools/layered/wardrobe.py` `cape()`: fałdy (`pleats`, `pleat`, `pleat_top`), dół łukiem
+  (`hem_curve`), 41 kolumn, arkusz 0.024, góra na barkach jako `<nazwa>top` (sztywna); naramienniki płytowej (`Dome`
+  0.63 x 0.72, dwie krótsze lamy) i mrocznej mniejsze. Przebudowane `--kit-only`: plate, dread, nightlord, rose, ranger,
+  shade (`tools/kits/kit_lc_*.json`, `Data/ClassKitPieces`, `face` w `Data/LayeredKitSway` z nowej geometrii).
+- Do importu: 6 GLB w `do_wgrania\stroje_warstwowe\2026-12-12_peleryny` (+ `sort_imports.luau`, `INSTRUKCJA.txt`).

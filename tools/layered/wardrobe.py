@@ -440,19 +440,36 @@ class Outline:
 TATTERS = (0.0, 0.55, 0.15, 1.0, 0.3, 0.8, 0.05, 0.65, 0.2, 0.95, 0.4, 0.7, 0.1, 0.85, 0.25, 0.6, 0.0)
 
 
-def cape(out, base, role, objs, folds=(0.3, -0.9), hem=-1.72, half_top=0.92, half_hem=1.3, gap=0.07, n_u=15,
-         thick=0.035, hem_role=None, hem_band=0.14, top=2.07, collar_role=None, amp=1.0, wrap=0.22, tatter=0.0,
-         lining_role=None):
+def cape(out, base, role, objs, folds=(0.3, -0.9), hem=-1.72, half_top=0.92, half_hem=1.3, gap=0.07, n_u=41,
+         thick=0.024, hem_role=None, hem_band=0.14, top=2.07, collar_role=None, amp=1.0, wrap=0.22, tatter=0.0,
+         lining_role=None, pleats=4, pleat=0.11, pleat_top=1.8, hem_curve=0.06):
     """A cape from the shoulders (lying on their top) down the back, just outside the garments under it (every column
     follows their outline, never tucking in going down), cut at `folds` into segments that swing
-    (Data/LayeredKitSway). `hem_role`: a band along its hem; `collar_role`: a rolled collar along its top."""
+    (Data/LayeredKitSway). `hem_role`: a band along its hem; `collar_role`: a rolled collar along its top.
+    2026-12-12 (owner: the cape "like cardboard on my back"): the cloth falls in `pleats` soft folds standing out up to
+    `pleat` at the hem (from `pleat_top` down, never into the garments under it), the hem rises `hem_curve` to the
+    sides, the sheet is thinner, and the part over the shoulders is a rigid piece of its own (`<base>top`): the panel
+    swings from its hinge at the back of the shoulders only."""
     outline = Outline(objs)
     us = [-1 + 2 * i / (n_u - 1) for i in range(n_u)]
     zs = sorted({1.9, 1.6, 1.25, 0.9, 0.6, 0.3, 0.0, -0.3, -0.6, -0.9, -1.2, -1.45, hem, *folds}, reverse=True)
+    # no row between the hem's raised sides and the hem
+    zs = [z for z in zs if z == hem or z in folds or z >= hem + hem_curve + 0.06]
     zs = [z for z in zs if z >= hem]
 
     def half(z):
         return lerp(half_top + 0.05, half_hem, L.smoothstep(1.9, hem, z))
+
+    def hem_z(i, u):
+        # the hem rises to the sides; `tatter`: a ragged hem, every stretch cut its own length
+        rag = tatter * TATTERS[min(len(TATTERS) - 1, int(round((u + 1) / 2 * (len(TATTERS) - 1))))]
+        return hem + hem_curve * u * u - rag
+
+    def pleat_at(i, u, z):
+        # soft folds: 0 at the edges and between the folds, out to `pleat` (a little uneven) in their middles
+        wave = 0.5 - 0.5 * math.cos(math.pi * pleats * (u + 1))
+        uneven = 1.0 + 0.22 * math.sin(2.3 * int((u + 1) * pleats / 2) + 0.7)
+        return pleat * L.smoothstep(pleat_top, hem, z) * wave * uneven
 
     # the depth of every column: the garments' back under it and a gap, never less than the row above (the cape
     # hangs), the edges a little forward round the sides where there is room
@@ -471,20 +488,20 @@ def cape(out, base, role, objs, folds=(0.3, -0.9), hem=-1.72, half_top=0.92, hal
         # smooth across
         sm = [row[0]] + [(row[i - 1] + 2 * row[i] + row[i + 1]) / 4 for i in range(1, n_u - 1)] + [row[-1]]
         row = [max(a, b - 0.005) for a, b in zip(sm, row)]
-        depth[z] = row
         above = row
+        depth[z] = [d + pleat_at(i, u, z) for i, (d, u) in enumerate(zip(row, us))]
     top_back = max(max(depth[zs[0]]), 0.56)
 
     def row_at(z):
-        # `tatter`: a ragged hem, every column cut its own length
-        return [V((u * half(z), depth[z][i], z - (tatter * TATTERS[i % len(TATTERS)] if z == hem else 0.0)))
-                for i, u in enumerate(us)]
+        return [V((u * half(z), depth[z][i], hem_z(i, u) if z == hem else z)) for i, u in enumerate(us)]
 
     rows_top = [[V((u * half_top, 0.08, top)) for u in us], [V((u * (half_top + 0.02), 0.34, top - 0.005)) for u in us],
                 [V((u * (half_top + 0.04), top_back, top - 0.07)) for u in us]]
     hinge = V((0, top_back, top - 0.04))
     sw = out.sway(base, hinge, "back", amp, folds)
-    seg_rows = [list(rows_top)]
+    # the part over the shoulders stays on them; the panel hangs from its last row (just under the hinge)
+    out.piece(base + "top", solid(grid(rows_top), thick), role, "UpperTorso")
+    seg_rows = [[rows_top[-1]]]
     for z in zs:
         r = row_at(z)
         seg_rows[-1].append(r)
@@ -506,11 +523,12 @@ def cape(out, base, role, objs, folds=(0.3, -0.9), hem=-1.72, half_top=0.92, hal
         band_rows = []
         for z in (hem + hem_band, hem + hem_band * 0.5, hem):
             zz = min(zs, key=lambda q: abs(q - z))
-            band_rows.append([V((u * half(z) * 1.006, depth[zz][i] + 0.016, z)) for i, u in enumerate(us)])
+            band_rows.append([V((u * half(z) * 1.006, depth[zz][i] + 0.016, z + hem_z(i, u) - hem))
+                              for i, u in enumerate(us)])
         hem_sw = out.sway(base + "hem", hinge, "back", amp, folds)
         segs = [(None, None)] * (len(seg_rows) - 1)
         last_fold = None if len(seg_rows) == 1 else V((0, depth[folds[-1]][n_u // 2], folds[-1]))
-        segs.append((solid(grid(band_rows), thick + 0.02), last_fold))
+        segs.append((solid(grid(band_rows), thick + 0.016), last_fold))
         out.panel(base + "hem", segs, hem_role, hem_sw)
     if collar_role:
         ring = [V((u * (half_top + 0.03), 0.2, top + 0.04)) for u in us]
@@ -946,7 +964,9 @@ def armour_plate():
 
 def plate_rigid(o, objs, under):
     for side in (1, -1):
-        pauldron(o, side)
+        # 2026-12-12 (owner: "the pauldrons are huge"): a smaller dome and two shorter lames
+        dome = Dome(side, cz=1.84, a=0.63, b=0.72, c=0.28)
+        pauldron(o, side, dome=dome, lames=((0.04, -0.2, 0.96, 1.03), (-0.16, -0.36, 0.99, 1.06)), cols=32)
         tasset(o, side, under.front)
         knee_cop(o, side)
     gorget(o)
@@ -1134,10 +1154,11 @@ def armour_dread():
 
 def dread_rigid(o, objs, cuir):
     for side in (1, -1):
-        dome = Dome(side, cz=1.88, a=0.8, b=0.88, c=0.38)
-        pauldron(o, side, dome=dome, lames=((0.05, -0.27, 0.955, 1.05), (-0.22, -0.5, 0.995, 1.1),
-                                            (-0.44, -0.66, 1.04, 1.14)),
-                 spikes=((-40, 0.55, 0.3, 0.075), (0, 0.62, 0.4, 0.09), (40, 0.55, 0.3, 0.075)))
+        # 2026-12-12: a size smaller (the plate's pauldrons were "huge"), the spikes a little shorter
+        dome = Dome(side, cz=1.86, a=0.7, b=0.78, c=0.33)
+        pauldron(o, side, dome=dome, lames=((0.04, -0.22, 0.96, 1.04), (-0.18, -0.4, 0.995, 1.08),
+                                            (-0.36, -0.54, 1.03, 1.11)),
+                 spikes=((-40, 0.55, 0.25, 0.065), (0, 0.62, 0.33, 0.08), (40, 0.55, 0.25, 0.065)))
     helm(o)
     fur_collar(o)
     o.piece("emblem", disc(V((0, cuir.front(1.32) - 0.03, 1.32)), V((0, -1, 0)), 0.15, 0.06), "gem", "UpperTorso")
