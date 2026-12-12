@@ -59,7 +59,7 @@
   przedmiotów questowych; `import_graphics.py` sprawdza nazwy z `tools/icons/ids.luau`, wgranie atlasów przez MCP
   `upload_image`, id w `ItemIconSheets.luau`, `import_png.py --check-ids`). Przed wgraniem każdy obrazek oglądany; krew,
   rany i podobne na liście blokad `tools/icons/content_block.json` (oba importery i `npm run art` je pomijają).
-- **Grafika interfejsu** (S119): plik według `BRAKI-GRAFIK.md` → `docs/sessions/IMPORT-GRAFIK.md`
+- **Grafika interfejsu** (S119): plik według `docs/wyglad/BRAKI-GRAFIK.md` (jedna aktualna lista, `lune run tools/icons/braki.luau`) → `docs/sessions/IMPORT-GRAFIK.md`
   (`tools/icons/import_ui.py`, id w `Data/UiArtSheets.luau`); nowe miejsce w UI: `ArtIcon` (pole `Glyph` = dawny znak,
   test `uiart.spec`) albo `UiArtState.decorate` z kluczem z `Logic/UiArt`.
 - **Wybór ataku bossa** (S87): `Logic/BossSchedule` (gra i model); stałe bossów poza `Data/Bosses` w `Data/BossTuning`,
