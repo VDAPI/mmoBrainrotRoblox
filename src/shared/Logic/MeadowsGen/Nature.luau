@@ -801,9 +801,9 @@ function Nature.forest(): ({ Kit.Build }, { TreeInfo })
 		end
 	end
 	-- 2026-12-08: the tiles past the old square, their own draws
-	local tiles = math.ceil(MeadowsTerrain.HALF / TILE)
-	for tx = -tiles, tiles - 1 do
-		for tz = -tiles, tiles - 1 do
+	local outerTiles = math.ceil(MeadowsTerrain.HALF / TILE)
+	for tx = -outerTiles, outerTiles - 1 do
+		for tz = -outerTiles, outerTiles - 1 do
 			if tx < -7 or tx > 6 or tz < -7 or tz > 6 then
 				undergrowthTile(outer, tx, tz)
 			end

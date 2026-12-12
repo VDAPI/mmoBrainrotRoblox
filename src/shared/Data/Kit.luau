@@ -99,9 +99,7 @@ end
 -- stays inside the walls whatever the roof's reach, and its height is the storeys' share of the box with a steep
 -- roof guessed (`roof` x the plan's width), times `height`, so it never meets the sloped roof. No door leaf (it could
 -- stand in front of the wall): the doorway and the windows look onto the core's dark planks half a metre inside.
-Kit.doorLeaf = {
-	core = { width = 0.5, depth = 0.6, roof = 0.6, height = 0.85, color = "#24180F", material = "WoodPlanks" },
-}
+Kit.houseCore = { width = 0.5, depth = 0.6, roof = 0.6, height = 0.85, color = "#24180F", material = "WoodPlanks" }
 
 -- 2026-10-31: the stone block under a house model without a plinth part on a slope (Util/KitAssets)
 Kit.skirt = { color = "#8A8378", material = "Cobblestone" }

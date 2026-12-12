@@ -153,16 +153,16 @@ function SkillPose.sample(motion: Motion, t: number, options: Options?): (Pose, 
 	else
 		local u = ease("inOut", (time - last.t) / motion.recover)
 		for _, joint in joints do
-			local from = value(last.pose, joint)
+			local start = value(last.pose, joint)
 			if joint == "root" then
 				-- A spin or a flip ends where it started: come back the short way (720° -> 0° is no turn at all).
-				from = table.clone(from)
+				start = table.clone(start)
 				for i = 1, 3 do
-					local a = from[i] or 0
-					from[i] = a - 360 * math.floor(a / 360 + 0.5)
+					local a = start[i] or 0
+					start[i] = a - 360 * math.floor(a / 360 + 0.5)
 				end
 			end
-			out[joint] = mix(from, zero(joint), u, size(joint))
+			out[joint] = mix(start, zero(joint), u, size(joint))
 		end
 		weight = 1 - u
 	end

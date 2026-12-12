@@ -88,13 +88,13 @@ function NpcQuests.rows(quests: any, level: number, npcId: string): { Row }
 			table.insert(rows, r)
 		end
 	end
-	local ready, running = {}, {}
+	local readyContracts, running = {}, {}
 	for _, taken in Contracts.activeList(state) do
 		if Contracts.isGiver(npcId, taken.contract) then
-			table.insert(if Contracts.isTakenComplete(taken) then ready else running, taken.contract)
+			table.insert(if Contracts.isTakenComplete(taken) then readyContracts else running, taken.contract)
 		end
 	end
-	contractRow("turnIn", ready)
+	contractRow("turnIn", readyContracts)
 	contractRow("offer", Contracts.acceptable(state, level, npcId))
 	contractRow("active", running)
 	table.sort(rows, function(a, b)

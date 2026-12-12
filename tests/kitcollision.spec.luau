@@ -103,7 +103,7 @@ describe("House doors", function()
 			end
 		end
 		-- the core is a fraction of the model's box (inside the walls whatever the roof's overhang), under the roof
-		local core = Kit.doorLeaf.core
+		local core = Kit.houseCore
 		expect(core.width <= 0.55 and core.depth <= 0.65 and core.height < 1).toBe(true)
 		local src = fs.readFile("src/shared/Util/KitAssets.luau")
 		expect(string.find(src, "KitAssets.closeHouse(model, plan)", 1, true) ~= nil).toBe(true)

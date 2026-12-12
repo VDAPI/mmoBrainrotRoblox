@@ -354,7 +354,7 @@ end
 -- 2026-12-11 (owner: "NADAL są drzwi pootwierane w budynkach i widać pustkę w środku"): closes a whole house's model
 -- (a fresh clone of its template: pivot at the bottom centre, front to -Z, not scaled yet) with a dark plank core
 -- inside, so the doorway and every window look onto planks, never onto the void; with collision it also keeps
--- players out of the empty house. 2026-12-12: sized only as fractions of the model's own box (Data/Kit.doorLeaf), so
+-- players out of the empty house. 2026-12-12: sized only as fractions of the model's own box (Data/Kit.houseCore), so
 -- it never pokes out through a wall or the roof, whatever size the FBX importer gave the template.
 function KitAssets.closeHouse(model: Model, plan: { w: number, d: number, floors: number, door: number })
 	local box, size = model:GetBoundingBox()
@@ -362,7 +362,7 @@ function KitAssets.closeHouse(model: Model, plan: { w: number, d: number, floors
 	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 or plan.w <= 0 then
 		return
 	end
-	local core = Kit.doorLeaf.core
+	local core = Kit.houseCore
 	local storeys = math.max(1, plan.floors) * 3
 	local share = storeys / (storeys + core.roof * plan.w)
 	local centre = pivot:PointToObjectSpace(box.Position)

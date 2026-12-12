@@ -182,13 +182,13 @@ end
 -- Exits of the boss chambers (S09, World/Layouts/DungeonArena): back in front of the dungeon gate.
 for _, map in Maps.byId do
 	if map.biome == "dungeon" then
-		local region = string.match(map.id, "^dungeon_(.+)$") or ""
-		local cave = Maps.get(`{region}_cave`)
+		local regionId = string.match(map.id, "^dungeon_(.+)$") or ""
+		local cave = Maps.get(`{regionId}_cave`)
 		local entrance = cave and cave.dungeonEntrance
 		add({
 			id = `{map.id}_exit`,
 			map = map.id,
-			target = `{region}_cave`,
+			target = `{regionId}_cave`,
 			kind = "exit",
 			x = 0,
 			z = 78,
