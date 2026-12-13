@@ -22,11 +22,11 @@ S.file(
 		available = "bool", -- false = the exporter's placeholder (the page says "ranking in game")
 		updatedAt = "int", -- unix seconds of the fetch, 0 in the placeholder
 		boards = arr(rec("RankingBoard", {
-			id = "string", -- level, level_<class>, exp_week_<bracket>, guild, hof_<class>
+			id = "string", -- level, level_<class>, exp_week, guild, hof_<class>
 			kind = "string", -- level | week | guild | hof (how the page shows `value`)
 			name = "name",
 			["class?"] = "string",
-			["bracket?"] = "string", -- "1–19"
+			["bracket?"] = "string", -- unused since 2026-12-13 (the weekly brackets are gone)
 			["week?"] = "int",
 			rows = arr(rec("RankingRow", {
 				rank = "int",
@@ -35,7 +35,7 @@ S.file(
 				["level?"] = "int",
 				["guild?"] = "string", -- tag
 				["members?"] = "int",
-				value = "int", -- level / weekly EXP / guild score (decoded) / the day a Hall of Fame entry was made
+				value = "int", -- level / weekly levels gained x 10000 (Data/Leaderboards.WEEK_SCALE) / guild score (decoded) / the day a Hall of Fame entry was made
 			})),
 		})),
 	})
@@ -50,7 +50,6 @@ export type WikiBoard = {
 	instance: string, -- Data/Leaderboards instance id (the store name without the prefix)
 	limit: number,
 	class: string?,
-	bracket: number?,
 	week: number?,
 }
 
@@ -73,17 +72,15 @@ function Rankings.boards(week: number): { WikiBoard }
 	end
 	local weekDef = Leaderboards.get("exp_week")
 	if weekDef then
-		for bracket in Leaderboards.WEEK_BRACKETS do
-			add({
-				id = `exp_week_{bracket}`,
-				kind = "week",
-				def = weekDef,
-				instance = Leaderboard.weekMapName(week, bracket),
-				limit = Rankings.LIMITS.week,
-				bracket = bracket,
-				week = week,
-			})
-		end
+		-- owner 2026-12-13: one weekly board of levels gained (no brackets)
+		add({
+			id = "exp_week",
+			kind = "week",
+			def = weekDef,
+			instance = Leaderboard.weekMapName(week),
+			limit = Rankings.LIMITS.week,
+			week = week,
+		})
 	end
 	local guild = Leaderboards.get("guild")
 	if guild then
@@ -106,7 +103,6 @@ function Rankings.header(board: WikiBoard): { [string]: any }
 		kind = board.kind,
 		name = Names.of(board.def.nameKey),
 		class = board.class,
-		bracket = if board.bracket then Leaderboard.bracketLabel(board.bracket) else nil,
 		week = board.week,
 		rows = {},
 	}

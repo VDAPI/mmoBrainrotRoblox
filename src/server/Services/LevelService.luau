@@ -32,8 +32,9 @@ local LevelService = {
 	-- (player, newLevel, levelsGained)
 	LeveledUp = Signal.new(),
 	LevelChanged = Signal.new(), -- (player, newLevel, oldLevel) S56: every level change, also SetLevel down
-	-- (player, gained, source) S125: every GiveExp after the EXP bonus, also at the top level (the weekly ranking counts
-	-- EXP gained, not EXP kept; LeaderboardService filters the sources by Data/Leaderboards.WEEK_SOURCES)
+	-- (player, gained, source, levels) S125: every GiveExp after the EXP bonus, also at the top level; `levels` = what the
+	-- EXP is worth in levels where it was earned (Exp.levelsWorth; the weekly ranking, owner 2026-12-13). LeaderboardService
+	-- filters the sources by Data/Leaderboards.WEEK_SOURCES)
 	ExpGained = Signal.new(),
 }
 
@@ -106,13 +107,15 @@ function LevelService.GiveExp(player: Player, amount: number, source: string?): 
 	local bonus = StatService.GetValue(player, "expBonus")
 	local gained = math.floor(amount * (1 + bonus / 100))
 	local from = character.level
+	-- owner 2026-12-13: the weekly ranking counts the levels this EXP is worth on the level it was earned at
+	local worth = Exp.levelsWorth(from, character.exp, gained, Config.MaxLevel)
 	local level, exp, levels = Exp.applyExp(from, character.exp, gained, Config.MaxLevel)
 	PlayerStateService.Set(player, { "character", "exp" }, exp)
 	if levels > 0 then
 		onLevelsGained(player, character, from, level)
 	end
 	if gained > 0 then
-		LevelService.ExpGained:Fire(player, gained, source)
+		LevelService.ExpGained:Fire(player, gained, source, worth)
 	end
 	return levels
 end

@@ -73,6 +73,33 @@ function Exp.applyExp(level: number, exp: number, gained: number, maxLevel: numb
 	return newLevel, newExp, newLevel - level
 end
 
+-- Owner 2026-12-13 (the weekly ranking): the levels `gained` EXP is worth from (level, exp) - every part of it divided
+-- by expToNext of the level it falls on, summed as a fraction (3.42). At and past maxLevel the levels go on with the
+-- last real step (expToNext(maxLevel - 1)), so a level 100 character still scores like one on 99.
+function Exp.levelsWorth(level: number, exp: number, gained: number, maxLevel: number): number
+	local g = tonumber(gained) or 0
+	if g ~= g or g <= 0 or g == math.huge then
+		return 0
+	end
+	local l = math.max(1, math.floor(tonumber(level) or 1))
+	local have = math.max(0, tonumber(exp) or 0)
+	local left = g
+	local out = 0
+	while left > 0 do
+		local need = math.max(1, Exp.expToNext(math.min(l, maxLevel - 1)))
+		local room = if l >= maxLevel then math.huge else math.max(0, need - have)
+		if left < room then
+			out += left / need
+			break
+		end
+		out += room / need
+		left -= room
+		have = 0
+		l += 1
+	end
+	return out
+end
+
 -- Stat points granted when going from `fromLevel` to `toLevel` (skill ranks come from the level, S56).
 function Exp.pointsForLevels(fromLevel: number, toLevel: number): number
 	return math.max(0, toLevel - fromLevel) * Progression.statPointsPerLevel

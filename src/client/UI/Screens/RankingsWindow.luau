@@ -5,8 +5,8 @@
 -- the board changes and every Config.Leaderboard.clientPoll s while the window is open; no "refresh" button (it would
 -- change nothing). "This server only" when the shared stores are unavailable (DESIGN-17 §0.8). Tabs and boards of later
 -- sessions (S125+) show up from the data alone.
--- S125: the "This week" tab (a bracket switch instead of the class filter, the countdown to the new week, the rewards,
--- the own EXP and the winners of the week before) and the "Guilds" tab (tag and name, members, the sum of levels, the
+-- S125: the "This week" tab (owner 2026-12-13: one ranking of levels gained, no bracket switch; the countdown to the
+-- new week, the rewards, the own score and the winners of the week before) and the "Guilds" tab (tag and name, members, the sum of levels, the
 -- own guild). Narrow state branches only (expWeek, level), never the whole character.
 -- S126: the "Arena" tab (filter "arenaBracket": the arena brackets of Data/Arena, this season's board of each; the
 -- rating and the level in the columns; the own rank and rating; the end of the season in the footer).
@@ -77,16 +77,10 @@ local function tabById(id: string): Leaderboards.TabDef?
 	return nil
 end
 
--- Filter values of a tab: "all" when it has a board without a class, then the classes with a board; S125 the bracket
--- indexes of the weekly board ("1".."4").
+-- Filter values of a tab: "all" when it has a board without a class, then the classes with a board (the weekly board
+-- has none since 2026-12-13: one ranking for every level).
 local function filterValues(tab: Leaderboards.TabDef): { string }
 	local out = {}
-	if tab.filter == "bracket" then
-		for i in Leaderboards.WEEK_BRACKETS do
-			table.insert(out, tostring(i))
-		end
-		return out
-	end
 	if tab.filter == "arenaBracket" then
 		-- S126: the arena bracket ids ("20_39" ...)
 		for _, b in Arena.BRACKETS do
@@ -109,8 +103,8 @@ local function filterValues(tab: Leaderboards.TabDef): { string }
 end
 
 local function boardOf(tab: Leaderboards.TabDef, filter: string, now: number): string?
-	if tab.filter == "bracket" or tab.filter == "arenaBracket" then
-		-- S125: this week's board of the bracket (the server clock with the /time offset, like the server)
+	if tab.filter == "arenaBracket" then
+		-- S126: this season's board of the arena bracket (the server clock with the /time offset, like the server)
 		return Leaderboard.boardFor(tab, filter, now)
 	end
 	local id = Leaderboard.boardFor(tab, if filter == ALL then nil else filter)
@@ -119,8 +113,9 @@ local function boardOf(tab: Leaderboards.TabDef, filter: string, now: number): s
 	end
 	local def = Leaderboards.get(id)
 	if def and def.parts then
-		-- S125+: boards with parts (week, season) are read for the current period
-		return Leaderboard.instanceId(def, Leaderboard.partsAt(def, Workspace:GetServerTimeNow()))
+		-- S125+: boards with parts (week, season) are read for the current period (the server clock with the /time
+		-- offset, like the server's Leaderboard.readable)
+		return Leaderboard.instanceId(def, Leaderboard.partsAt(def, now))
 	end
 	return id
 end
@@ -224,8 +219,8 @@ local function headerCells(use: Use, format: string, touch: boolean): { Cell }
 			{ text = Text.get(use, "leaderboard.col.members"), width = if touch then 90 else 120, color = muted },
 			{ text = Text.get(use, "leaderboard.col.score"), width = if touch then 80 else 120, color = muted },
 		}
-	elseif format == "int" or format == "rating" or format == "time" then
-		-- S125: place, name, (class, guild on PC), level, EXP; S126: the arena rating in the last column; S156 time
+	elseif format == "int" or format == "rating" or format == "time" or format == "levels" then
+		-- S125: place, name, (class, guild on PC), level, levels gained; S126: the arena rating in the last column; S156 time
 		local cells: { Cell } = {
 			{ text = Text.get(use, "leaderboard.col.rank"), width = if touch then 44 else 56, color = muted },
 			{ text = Text.get(use, "leaderboard.col.name"), color = muted },
@@ -244,6 +239,7 @@ local function headerCells(use: Use, format: string, touch: boolean): { Cell }
 				if format == "rating"
 					then "leaderboard.col.rating"
 					elseif format == "time" then "leaderboard.col.time"
+					elseif format == "levels" then "leaderboard.col.levels"
 					else "leaderboard.col.exp"
 			),
 			width = if touch then 100 else 130,
@@ -279,6 +275,11 @@ local function playtime(use: Use, minutes: number): string
 	return Text.get(use, "leaderboard.time.hm", { h = Format.number(m // 60), m = string.format("%02d", m % 60) })
 end
 
+-- Owner 2026-12-13: a weekly score as levels gained, "3,42" in Polish (format.decimal).
+local function levelsText(use: Use, score: number): string
+	return Leaderboard.formatLevels(score, Text.get(use, "format.decimal"))
+end
+
 local function rowCells(use: Use, row: Leaderboard.Row, format: string, touch: boolean): { Cell }
 	local top = row.r <= 3
 	local medal = medalColor(row.r)
@@ -295,8 +296,8 @@ local function rowCells(use: Use, row: Leaderboard.Row, format: string, touch: b
 			{ text = if row.m then Format.number(row.m) else "", width = if touch then 90 else 120 },
 			{ text = Format.number(row.s), width = if touch then 80 else 120, bold = top },
 		}
-	elseif format == "int" or format == "rating" or format == "time" then
-		-- S125: weekly EXP; S126: the arena rating; S156: minutes in the world
+	elseif format == "int" or format == "rating" or format == "time" or format == "levels" then
+		-- S125: weekly levels gained; S126: the arena rating; S156: minutes in the world
 		if touch and row.g then
 			nameText ..= ` <font size="{Theme.TextSize.Small}" color="{Theme.hex(Theme.Paper.TextMuted)}">[{escape(
 				row.g
@@ -315,7 +316,10 @@ local function rowCells(use: Use, row: Leaderboard.Row, format: string, touch: b
 			)
 		end
 		table.insert(cells, { text = if row.l then tostring(row.l) else "", width = if touch then 56 else 80 })
-		local score = if format == "time" then playtime(use, row.s) else Format.number(row.s)
+		local score = if format == "time"
+			then playtime(use, row.s)
+			elseif format == "levels" then levelsText(use, row.s)
+			else Format.number(row.s)
 		table.insert(cells, { text = score, width = if touch then 100 else 130, bold = top })
 		return cells
 	end
@@ -353,6 +357,8 @@ local function scoreText(use: Use, row: Leaderboard.Row, format: string): string
 		return Text.get(use, "leaderboard.podium.rating", { rating = Format.number(row.s) })
 	elseif format == "int" then
 		return Text.get(use, "leaderboard.podium.exp", { exp = Format.number(row.s) })
+	elseif format == "levels" then
+		return Text.get(use, "leaderboard.podium.levels", { levels = levelsText(use, row.s) })
 	end
 	return Format.number(row.s)
 end
@@ -482,12 +488,10 @@ local function freeCells(use: Use, rank: number, touch: boolean): { Cell }
 	}
 end
 
--- The label of a filter value. Owner 2026-11-10 (tabs at most 12 characters): a level bracket is its bare range,
--- "40–59"; S126: an arena bracket its levels.
+-- The label of a filter value. Owner 2026-11-10 (tabs at most 12 characters): S126 an arena bracket is its bare
+-- range, "40–59".
 local function filterLabel(use: Use, tab: Leaderboards.TabDef, value: string): string
-	if tab.filter == "bracket" then
-		return Leaderboard.bracketLabel(tonumber(value) or 1)
-	elseif tab.filter == "arenaBracket" then
+	if tab.filter == "arenaBracket" then
 		local b = Arena.bracket(value)
 		return if b then `{b.min}–{b.max}` else "?"
 	elseif value == ALL then
@@ -541,22 +545,12 @@ local function meText(use: Use, snap: Leaderboard.Snapshot): string
 			then Text.get(use, "leaderboard.time.you", { rank = me.r, time = time })
 			else Text.get(use, "leaderboard.time.outside", { time = time })
 	end
-	if snap.format == "int" then
-		-- S125: the week's EXP, and the own bracket when another one is shown
-		local exp = Format.number(me.s or 0)
-		local text = if me.r
-			then Text.get(use, "leaderboard.week.you", { rank = me.r, exp = exp })
-			else Text.get(use, "leaderboard.week.outside", { exp = exp })
-		local _, parts = Leaderboard.resolve(snap.id)
-		local shown = tonumber(parts and parts[2])
-		if me.b and shown and me.b ~= shown then
-			text ..= "  ·  " .. Text.get(
-				use,
-				"leaderboard.week.otherBracket",
-				{ bracket = Leaderboard.bracketLabel(me.b) }
-			)
-		end
-		return text
+	if snap.format == "levels" then
+		-- S125, owner 2026-12-13: the week's levels gained (one ranking, no brackets)
+		local levels = levelsText(use, me.s or 0)
+		return if me.r
+			then Text.get(use, "leaderboard.week.you", { rank = me.r, levels = levels })
+			else Text.get(use, "leaderboard.week.outside", { levels = levels })
 	end
 	if me.below then
 		return Text.get(use, "leaderboard.meBelow", { level = me.below })
@@ -593,11 +587,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			return
 		end
 		local values = filterValues(tab)
-		if tab.filter == "bracket" then
-			-- S125: the bracket of the active character
-			local level = peek(myLevel)
-			filter:set(tostring(Leaderboard.bracketOf(if type(level) == "number" then level else 1)))
-		elseif tab.filter == "arenaBracket" then
+		if tab.filter == "arenaBracket" then
 			-- S126: the arena bracket of the active character (the lowest one below the arena level)
 			local level = peek(myLevel)
 			filter:set(ArenaRules.bracketOf(if type(level) == "number" then level else 1) or values[1])
@@ -845,7 +835,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		local l = use(layout)
 		local rowHeight = l.list.row
 		if l.rewards > 0 then
-			-- S125: what the top three of each bracket get (numbers from Data/Leaderboards). Review 2026-11-10: one line
+			-- S125: what the top three get (numbers from Data/Leaderboards). Review 2026-11-10: one line
 			-- of WorldLayout's height, on PC and a tablet only; a phone keeps its rows (the title's (i) has the rewards).
 			local rewards = Leaderboards.WEEK_REWARDS
 			table.insert(
@@ -920,7 +910,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 		end
 		local last = snap.last
 		if last and #last.rows > 0 then
-			-- S125: the winners of the week before in this bracket
+			-- S125: the winners of the week before
 			local base = #snap.rows + 10
 			table.insert(
 				items,
@@ -935,7 +925,7 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			for i, row in last.rows do
 				table.insert(
 					items,
-					line(s, rowCells(use, row, "int", isTouch), rowHeight, base + i, Theme.Paper.Raised)
+					line(s, rowCells(use, row, "levels", isTouch), rowHeight, base + i, Theme.Paper.Raised)
 				)
 			end
 		end

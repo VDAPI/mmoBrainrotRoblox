@@ -4591,11 +4591,25 @@ return {
 				session = "S125",
 				why = "weekly ranking (DESIGN-17 §5): brackets 1-19 / 20-44 / 45-69 / 70-100 follow the region bands, so new characters compete with their peers",
 			},
+			{
+				session = "2026-12-13",
+				why = "owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances",
+			},
+		},
+		["Leaderboards:WEEK_SCALE"] = {
+			{
+				session = "2026-12-13",
+				why = "new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown)",
+			},
 		},
 		["Leaderboards:WEEK_REWARDS*"] = {
 			{
 				session = "S125",
 				why = "top 3 weekly rewards 100/50/25 Dragon Shards = cosmetic currency, about one premium skin per month for a weekly winner, no stats (DESIGN-17 §0.2); the timed title lasts 7 days from the next Monday",
+			},
+			{
+				session = "2026-12-13",
+				why = "owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700)",
 			},
 		},
 		-- S126 (DESIGN-17 §6): the ranked arena

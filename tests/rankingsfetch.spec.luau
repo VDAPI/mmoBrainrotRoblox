@@ -27,7 +27,7 @@ local function responses(): Build.Responses
 		boards = {
 			level = { entries = OpenCloud.orderedEntries(Answers.ordered.level) },
 			guild = { entries = OpenCloud.orderedEntries(Answers.ordered.guild) },
-			exp_week_3 = { items = OpenCloud.sortedItems(Answers.sorted3) },
+			exp_week = { items = OpenCloud.sortedItems(Answers.sorted3) },
 			hof_mage = { list = Answers.hofMage.value.entries },
 		},
 		meta = meta,
@@ -59,7 +59,7 @@ local function mockDeps(): (OpenCloud.Deps & { now: () -> number }, { calls: num
 					body = { orderedDataStoreEntries = {} }
 				end
 			elseif string.find(url, "sorted-maps", 1, true) then
-				body = if string.find(url, `exp_week_{WEEK}_3`, 1, true)
+				body = if string.find(url, `exp_week_{WEEK}`, 1, true)
 					then Answers.sorted3
 					else { memoryStoreSortedMapItems = {} }
 			elseif string.find(url, "Vaelthorn_LBMeta_v1", 1, true) then
@@ -104,9 +104,9 @@ T.describe("Rankings fetch (S125)", function()
 		T.expect(level.rows[2]).toEqual({ rank = 2, name = "Borin", class = "Warrior", level = 63, value = 63 })
 		local guild = board(file, "guild")
 		T.expect(guild.rows[1]).toEqual({ rank = 1, name = "Order", guild = "ORD", members = 12, value = 300 })
-		local week = board(file, "exp_week_3")
+		local week = board(file, "exp_week")
 		T.expect(week.week).toBe(WEEK)
-		T.expect(week.bracket).toBe("45–69")
+		T.expect(week.bracket).toBeNil()
 		T.expect(#week.rows).toBe(2)
 		T.expect({ week.rows[1].name, week.rows[1].value, week.rows[1].rank }).toEqual({ "Cyra", 7000, 1 })
 		T.expect({ week.rows[2].name, week.rows[2].value, week.rows[2].rank }).toEqual({ "Borin", 5400, 2 })

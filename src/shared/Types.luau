@@ -100,7 +100,8 @@ export type BuildSet = {
 export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
-export type ExpWeek = { week: number, exp: number, b: number }
+-- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
+export type ExpWeek = { week: number, exp: number, b: number, lv: number? }
 
 -- S155: the hands-on tutorial (Logic/Tutorial): the current step (1-based), finished, skipped, the level reward taken,
 -- and the later steps already done (counted when their turn comes).

@@ -6761,3 +6761,8 @@
   z zapisanym zestawem go zakłada, „Zapisz obecny” na całą szerokość. Jedyny „Załóż” to ten wybranej karty.
 - 11 strojów sprzed S132 (8 w sprzedaży: ranger, paladin, shadow, royal, frost, ember, druid, saint; oraz VIP herald,
   wayfarer, s1 frostwarden) nosi modele z arkusza w własnych kolorach (`Cosmetics.restyle`); id, ceny i ikony bez zmian.
+- 2026-12-13 (właściciel): tygodniowy ranking bez przedziałów poziomów (postać przeskakiwała przedział w jeden dzień).
+  Jeden ranking „zdobyte poziomy”: każda porcja EXP / `Exp.expToNext` poziomu, na którym ją zdobyto (`Exp.levelsWorth`),
+  suma ułamkowa (3,42), na 100 dalej krok 99. Mapa `exp_week_<tydzień>`, wynik × `WEEK_SCALE` 10000. Nagrody top 3:
+  300/200/100 Smoczej Waluty (było 4 × 100/50/25). Stan tygodnia sprzed zmiany (sam EXP) przeliczany przy wejściu:
+  EXP / expToNext obecnego poziomu, wpis na nową mapę.
