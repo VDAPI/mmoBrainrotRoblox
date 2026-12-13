@@ -530,11 +530,11 @@ T.describe("Class looks: creation and migration 9 (S132)", function()
 		local broken = account("broken")
 		broken.outfits = { { equipped = { outfit = "outfit_ranger" } } }
 		AccountSchema.migrate(broken)
-		T.expect(broken.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {} })
+		T.expect(broken.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
 		T.expect(broken.outfits).toEqual({ { equipped = { outfit = "outfit_ranger" } } })
 		local noEquipped = account({ owned = {} })
 		AccountSchema.migrate(noEquipped)
-		T.expect(noEquipped.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {} })
+		T.expect(noEquipped.cosmetics).toEqual({ owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} })
 	end)
 end)
 

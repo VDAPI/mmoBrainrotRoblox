@@ -232,7 +232,11 @@ function MountService.Ride(player: Player, force: boolean?): (boolean, string?)
 	-- R6 measures HipHeight from the bottom of the legs (2 studs below the root's bottom).
 	local legs = if humanoid.RigType == Enum.HumanoidRigType.R6 then 2 else 0
 	local account: Types.AccountData? = DataService.GetData(player)
-	local skin = if account then account.cosmetics.equipped.mountskin else nil
+	-- owner 2026-12-13: the look worn on this mount (account.cosmetics.mountSkins), only when owned and made for it
+	local worn = if account and type(account.cosmetics.mountSkins) == "table"
+		then account.cosmetics.mountSkins[id]
+		else nil
+	local skin = if account and Mounts.skinFits(worn, id, account.cosmetics.owned) then worn else nil
 	local mount, seat = MountLook.build(id, root.Size.Y / 2 + legs, { skin = skin })
 	if not mount or not seat then
 		return false, "mount.error.none"

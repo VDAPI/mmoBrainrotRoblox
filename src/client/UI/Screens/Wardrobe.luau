@@ -364,12 +364,23 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		local c = Fusion.peek(classId)
 		return if type(c) == "string" then c else nil
 	end
-	local function equippedOf(acc: any, k: string): string?
+	-- owner 2026-12-13: the mount whose looks the mount tab shows (picked with ‹ ›, else the active one, else the horse)
+	local function mountShown(use: any?): string
+		local picked = if use then use(shownMount) else Fusion.peek(shownMount)
+		local state = if use then use(mountState) else Fusion.peek(mountState)
+		return picked or Mounts.activeOf(state) or "mount_horse"
+	end
+	local function equippedOf(acc: any, k: string, use: any?): string?
 		if type(acc) ~= "table" then
 			return nil
 		end
 		if k == "outfit" then
 			return CharacterLook.outfitOf(acc, myClass()) -- S132: the outfit of the active class
+		end
+		if k == "mountskin" then
+			-- owner 2026-12-13: one look per mount
+			local worn = acc.cosmetics.mountSkins
+			return if type(worn) == "table" then worn[mountShown(use)] else nil
 		end
 		return if k == "pet" then acc.pets.equipped else acc.cosmetics.equipped[k]
 	end
@@ -460,11 +471,10 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		if Fusion.peek(kind) == "mountskin" or (triedDef and triedDef.kind == "mountskin") then
 			orbit = MOUNT_ORBIT
 			shownOn(true)
-			local mountId = Fusion.peek(shownMount) or Mounts.activeOf(Fusion.peek(mountState)) or "mount_horse"
-			local skinId = if triedDef and triedDef.kind == "mountskin"
-				then triedDef.id
-				elseif type(acc) == "table" then acc.cosmetics.equipped.mountskin
-				else nil
+			-- owner 2026-12-13: a tried look shows on the mount it fits, otherwise the shown mount wears its own look
+			local tryingSkin = triedDef ~= nil and triedDef.kind == "mountskin"
+			local mountId = if tryingSkin and triedDef and triedDef.mount then triedDef.mount else mountShown()
+			local skinId = if tryingSkin and triedDef then triedDef.id else equippedOf(acc, "mountskin")
 			local mount = MountLook.preview(mountId, skinId)
 			if mount then
 				mount:PivotTo(mount:GetPivot() * CFrame.new(0, -3, 0))
@@ -633,6 +643,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		end
 	end)
 	scope:Observer(shownMount):onChange(function()
+		-- owner 2026-12-13: a look tried on another mount comes off when the shown mount changes
+		local triedDef = Cosmetics.get(Fusion.peek(tried) or "")
+		if triedDef and triedDef.kind == "mountskin" and triedDef.mount ~= Fusion.peek(shownMount) then
+			tried:set(nil)
+		end
 		if Fusion.peek(kind) == "mountskin" then
 			rebuild()
 		end
@@ -696,8 +711,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		local k = use(kind)
 		local now = use(WeeklyClock.WeekStart)
 		local offer = WeeklyOffer.at(now)
-		local equipped = if k == "title" then nil else equippedOf(acc, k)
+		local equipped = if k == "title" then nil else equippedOf(acc, k, use)
 		local wornTitle = use(titleState)
+		local shownMountId = if k == "mountskin" then mountShown(use) else nil
 		local balance = use(shards) or 0
 		use(Text.Lang)
 		-- S132: the class filter of the outfits and the class's default outfit first
@@ -746,6 +762,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 		for _, def in Cosmetics.list do
 			if def.kind ~= k then
 				continue
+			end
+			if k == "mountskin" and def.mount ~= shownMountId then
+				continue -- owner 2026-12-13: only the looks of the shown mount
 			end
 			if k == "outfit" then
 				if f == "mine" and def.class ~= nil and def.class ~= mine then
@@ -814,7 +833,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 						if k == "title" then
 							invoke("SetTitle", nil) -- hides the title (Titles.NONE)
 						else
-							invoke("CosmeticEquip", def.kind, nil)
+							invoke("CosmeticEquip", def.kind, nil, def.mount)
 						end
 					end,
 				})
@@ -1161,7 +1180,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			end
 			return nil
 		end
-		local id = equippedOf(acc, k)
+		local id = equippedOf(acc, k, use)
 		return if type(id) == "string" then Cosmetics.get(id) else nil
 	end
 	-- owner 2026-12-11: one side of the game outfit / Roblox avatar switch (lit while it is the worn one)

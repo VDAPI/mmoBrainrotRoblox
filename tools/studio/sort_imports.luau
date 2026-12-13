@@ -8,6 +8,8 @@
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
+--   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
+--                     tools/mountgear; named after its mesh `gear_mountskin_<look>`, Util/MountGear fits it)
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -32,6 +34,7 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },
+	{ prefix = "gear_", folder = "MountGear" },
 }
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
@@ -100,6 +103,10 @@ local function fileName(item: Instance): string?
 				-- a layer of a layered look: its mesh with the WrapLayer the importer made from its cages
 				local mesh = string.gsub(string.gsub(base, "%.%d+$", ""), "_Node$", "")
 				if layered(mesh) and d:FindFirstChildWhichIsA("WrapLayer") then
+					return mesh
+				end
+				-- a mount look's gear (tools/mountgear): one skinned mesh named after the file
+				if string.match(mesh, "^gear_mountskin_[%w_]+$") then
 					return mesh
 				end
 				table.insert(meshes, d)

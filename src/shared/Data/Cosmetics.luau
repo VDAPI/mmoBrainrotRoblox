@@ -8,7 +8,8 @@
 --   trail   : a trail behind the character while moving
 --   weapon  : particles on the weapon in hand
 --   pet     : a small creature that follows its owner
---   mountskin: the look of every owned mount (account-wide, one slot; S97, DESIGN-15 §2)
+--   mountskin: the look of ONE mount (`mount`, Data/Mounts id): its gear model (Assets.MountGear, `gear`) is skinned to
+--              that mount's bones; account-wide, one slot per mount (account.cosmetics.mountSkins; owner 2026-12-13)
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
@@ -49,8 +50,14 @@ export type Kind =
 
 -- S97: a mount skin over the mount's look (Logic/Mounts.lookWith): colour roles (base, accent, detail, eye, cloth,
 -- trim) and material roles (base, accent, detail) win over the mount's, parts are added, glow replaces its glow.
+-- owner 2026-12-13: `fx` = particles / lights on bones of the gear (Util/MountGear), `tint` = false keeps the coat of a
+-- real model untouched (the gear does the talking).
+export type MountFx =
+	{ bone: string, kind: "embers" | "sparkle" | "frost" | "wisp" | "petals" | "light", color: string }
 export type Skin = {
 	colors: { [string]: string }?,
+	fx: { MountFx }?,
+	tint: boolean?,
 	materials: { [string]: string }?,
 	parts: { string }?,
 	glow: string?,
@@ -105,6 +112,10 @@ export type Def = {
 	look: any?,
 	flies: boolean?,
 	skin: Skin?, -- S97: mountskin
+	-- owner 2026-12-13: mountskin only. `mount` = the Data/Mounts id the look fits (only that mount wears it), `gear` =
+	-- the model in ReplicatedStorage.Assets.MountGear (default "gear_" .. id; art/mounts/gear, tools/mountgear)
+	mount: string?,
+	gear: string?,
 	obtain: Obtain?, -- S97: a boss drop (Data/Mounts.BOSS_DROPS) or a quest reward (Reward.cosmetic), not for sale
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
 	-- S123 (DESIGN-17 §4): one field per new kind
@@ -1798,6 +1809,95 @@ for _, field in ClassLooks.FIELDS do
 	end
 end
 
+-- owner 2026-12-13 ("skins only change the colour, only the horse has any"): every mount has its own looks, each a
+-- skinned gear model from Blender (armour, caparisons, banners, ornaments; tools/mountgear, Assets.MountGear) worn by
+-- that mount only. The older skins keep their ids (owned stays owned) and get the mount they now fit.
+local MOUNT_OF: { [string]: string } = {
+	mountskin_herald = "mount_horse",
+	mountskin_dragonslayer = "mount_horse",
+	mountskin_meadow = "mount_horse",
+	mountskin_gladiator = "mount_horse",
+	mountskin_raven = "mount_horse",
+	mountskin_dapple = "mount_horse",
+	mountskin_cinder = "mount_azgor",
+	mountskin_shade = "mount_morvane",
+	mountskin_spring = "mount_morvane",
+	mountskin_lantern = "mount_morvane",
+	mountskin_s1_frost = "mount_vaelgrath",
+	mountskin_ivory = "mount_royal",
+}
+local function mountSkin(
+	id: string,
+	mount: string,
+	price: number,
+	icon: string,
+	color: string,
+	color2: string,
+	fx: { any }?
+)
+	add(id, "mountskin", price, icon, color, {
+		weekly = true,
+		color2 = color2,
+		mount = mount,
+		skin = { tint = false, fx = fx },
+	})
+end
+-- Azgor (lion)
+mountSkin("mountskin_lion_sun", "mount_azgor", 900, "☀", "#F3EEDF", "#D4AF37", {
+	{ bone = "tripo::Head_2", kind = "light", color = "#FFD86A" },
+})
+mountSkin("mountskin_lion_war", "mount_azgor", 700, "⚔", "#8E1B1B", "#B9BEC6")
+mountSkin("mountskin_lion_desert", "mount_azgor", 500, "◈", "#C8553D", "#F2C14E")
+-- Grimrok (warg)
+mountSkin("mountskin_warg_bone", "mount_grimrok", 700, "☠", "#E8DCC0", "#4A3628")
+mountSkin("mountskin_warg_raider", "mount_grimrok", 600, "⚔", "#7A1414", "#151515")
+mountSkin("mountskin_warg_frost", "mount_grimrok", 800, "❄", "#DCEBF5", "#6FA8DC", {
+	{ bone = "tripo::Spine_1", kind = "frost", color = "#BFEFFF" },
+})
+mountSkin("mountskin_warg_shadow", "mount_grimrok", 900, "🌙", "#231833", "#8A5CF6", {
+	{ bone = "tripo::Spine_1", kind = "wisp", color = "#B48CFF" },
+})
+-- Morvane (reindeer)
+mountSkin("mountskin_stag_moon", "mount_morvane", 800, "🌙", "#2A2F5A", "#C9D3F2", {
+	{ bone = "tripo::Head_1", kind = "sparkle", color = "#DDE6FF" },
+})
+-- Vaelgrath (drake)
+mountSkin("mountskin_drake_rider", "mount_vaelgrath", 700, "🐉", "#8C1C1C", "#D4AF37")
+mountSkin("mountskin_drake_obsidian", "mount_vaelgrath", 1000, "◆", "#141418", "#D4AF37")
+mountSkin("mountskin_drake_storm", "mount_vaelgrath", 900, "⚡", "#203A5A", "#7FE8FF", {
+	{ bone = "tripo::Spine_2", kind = "sparkle", color = "#7FE8FF" },
+	{ bone = "tripo::Head_2", kind = "light", color = "#6FE0FF" },
+})
+-- Royal griffin
+mountSkin("mountskin_griffin_sky", "mount_royal", 800, "☁", "#2E6DB4", "#E8EEF5")
+mountSkin("mountskin_griffin_gold", "mount_royal", 1100, "👑", "#9E1B1B", "#D4AF37")
+mountSkin("mountskin_griffin_wild", "mount_royal", 600, "✽", "#B08A5A", "#C8553D")
+
+-- effects of the older skins, now on their gear
+local OLD_FX: { [string]: { any } } = {
+	mountskin_cinder = {
+		{ bone = "tripo::Spine_0", kind = "embers", color = "#FF7A2A" },
+		{ bone = "tripo::Head_2", kind = "light", color = "#FF7A2A" },
+	},
+	mountskin_shade = {
+		{ bone = "tripo::Head_1", kind = "wisp", color = "#5CFF9D" },
+		{ bone = "tripo::Spine_3", kind = "wisp", color = "#5CFF9D" },
+	},
+	mountskin_spring = { { bone = "tripo::Head_1", kind = "petals", color = "#F49AC2" } },
+	mountskin_lantern = { { bone = "tripo::Head_1", kind = "light", color = "#FFC24A" } },
+	mountskin_s1_frost = { { bone = "tripo::Spine_2", kind = "frost", color = "#BFEFFF" } },
+}
+for _, def in LIST do
+	local mount = MOUNT_OF[def.id]
+	if mount then
+		def.mount = mount
+		local fx = OLD_FX[def.id]
+		if fx and def.skin then
+			def.skin.fx = fx
+		end
+	end
+end
+
 local byId: { [string]: Def } = {}
 for _, def in LIST do
 	byId[def.id] = def
@@ -1841,5 +1941,19 @@ return table.freeze({
 	PET_SCALE = 0.42, -- pet looks are built at this scale (S24)
 	get = function(id: string): Def?
 		return byId[id]
+	end,
+	-- owner 2026-12-13: the looks that fit mount `mountId`, in list order
+	mountSkins = function(mountId: string): { Def }
+		local out: { Def } = {}
+		for _, def in LIST do
+			if def.kind == "mountskin" and def.mount == mountId then
+				table.insert(out, def)
+			end
+		end
+		return out
+	end,
+	-- the gear model of a mount look (Assets.MountGear)
+	gearOf = function(def: Def): string
+		return def.gear or `gear_{def.id}`
 	end,
 })

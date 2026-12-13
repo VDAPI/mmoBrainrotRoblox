@@ -7,6 +7,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local MountGear = require(ReplicatedStorage.Shared.Util.MountGear)
 local QuadMotion = require(ReplicatedStorage.Shared.Logic.QuadMotion)
 local QuadPose = require(ReplicatedStorage.Shared.Logic.QuadPose)
 local QuadRigs = require(ReplicatedStorage.Shared.Data.QuadRigs)
@@ -25,6 +26,7 @@ export type Rig = {
 	muzzleBone: Bone?,
 	muzzleAt: Vector3?, -- the shots' point in the bone's own frame
 	maxTurn: number?, -- the map's `maxTurn` (QuadRig.apply)
+	mirrors: { { gear: Bone, body: Bone } }, -- owner 2026-12-13: gear bones copy the body bone of their name
 	applied: number?,
 }
 
@@ -46,10 +48,23 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 	if not root then
 		return nil
 	end
+	-- owner 2026-12-13: the bones of a mount look's gear (Util/MountGear) are left out and follow their body bone
 	local byName: { [string]: Bone } = {}
+	local gearBones: { Bone } = {}
 	for _, item in look:GetDescendants() do
-		if item:IsA("Bone") and not byName[item.Name] then
-			byName[item.Name] = item
+		if item:IsA("Bone") then
+			if MountGear.isGear(item, look) then
+				table.insert(gearBones, item)
+			elseif not byName[item.Name] then
+				byName[item.Name] = item
+			end
+		end
+	end
+	local mirrors: { { gear: Bone, body: Bone } } = {}
+	for _, bone in gearBones do
+		local body = byName[bone.Name]
+		if body then
+			table.insert(mirrors, { gear = bone, body = body })
 		end
 	end
 	local map = QuadRigs.find(model, function(name: string): boolean
@@ -81,8 +96,16 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 	if not motion then
 		return nil
 	end
-	local rig: Rig =
-		{ kind = "quad", skel = skel, motion = motion, bones = byName, mod = QuadMotion, root = root, look = look }
+	local rig: Rig = {
+		kind = "quad",
+		skel = skel,
+		motion = motion,
+		bones = byName,
+		mod = QuadMotion,
+		root = root,
+		look = look,
+		mirrors = mirrors,
+	}
 	rig.maxTurn = map.maxTurn
 	-- the mouth: the point is kept without the monster's root too (AnimLab's look, Vfx/MotionFx's breath read it)
 	local spec = map.muzzle
@@ -149,6 +172,9 @@ function QuadRig.apply(rig: Rig, posed: QuadPose.Posed)
 			bone.Transform = cf
 		end
 	end
+	for _, pair in rig.mirrors do
+		pair.gear.Transform = pair.body.Transform
+	end
 	local muzzle, bone, at = rig.muzzle, rig.muzzleBone, rig.muzzleAt
 	if muzzle and bone and at and muzzle.Parent then
 		muzzle.WorldPosition = bone.TransformedWorldCFrame:PointToWorldSpace(at)
@@ -158,6 +184,9 @@ end
 function QuadRig.clear(rig: Rig)
 	for _, bone in rig.bones do
 		bone.Transform = CFrame.identity
+	end
+	for _, pair in rig.mirrors do
+		pair.gear.Transform = CFrame.identity
 	end
 end
 

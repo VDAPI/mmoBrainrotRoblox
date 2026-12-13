@@ -777,4 +777,50 @@ describe("S97 quest skins", function()
 	end)
 end)
 
+-- owner 2026-12-13: every mount has its own looks (gear models), worn one per mount
+describe("Mounts: looks per mount", function()
+	it("every look names a real mount and every mount has at least four", function()
+		for _, def in Cosmetics.list do
+			if def.kind == "mountskin" then
+				expect({ def.id, def.mount ~= nil and MountData.get(def.mount :: string) ~= nil }).toEqual({
+					def.id,
+					true,
+				})
+			end
+		end
+		for _, m in MountData.list do
+			expect({ m.id, #Cosmetics.mountSkins(m.id) >= 4 }).toEqual({ m.id, true })
+		end
+		expect(Cosmetics.gearOf(assert(Cosmetics.get("mountskin_herald")))).toBe("gear_mountskin_herald")
+	end)
+
+	it("skinFits: only an owned look made for that mount", function()
+		local owned = { mountskin_cinder = true }
+		expect(Mounts.skinFits("mountskin_cinder", "mount_azgor", owned)).toBe(true)
+		expect(Mounts.skinFits("mountskin_cinder", "mount_horse", owned)).toBe(false)
+		expect(Mounts.skinFits("mountskin_lion_sun", "mount_azgor", owned)).toBe(false)
+		expect(Mounts.skinFits(nil, "mount_azgor", owned)).toBe(false)
+		expect(Mounts.skinFits("outfit_ranger", "mount_azgor", { outfit_ranger = true })).toBe(false)
+	end)
+
+	it("the old account-wide slot moves to its mount on load", function()
+		local data: any = AccountSchema.accountTemplate()
+		data.cosmetics.equipped.mountskin = "mountskin_shade"
+		AccountSchema.migrate(data)
+		expect(data.cosmetics.mountSkins.mount_morvane).toBe("mountskin_shade")
+		expect(data.cosmetics.equipped.mountskin).toBeNil()
+		local gone: any = AccountSchema.accountTemplate()
+		gone.cosmetics.equipped.mountskin = "mountskin_gone"
+		AccountSchema.migrate(gone)
+		expect(gone.cosmetics.equipped.mountskin).toBeNil()
+		expect(next(gone.cosmetics.mountSkins)).toBeNil()
+	end)
+
+	it("new looks have no coat tint, old ones keep theirs", function()
+		local coat = "#8A5A3A"
+		expect(Mounts.coatTint(coat, Cosmetics.get("mountskin_lion_war"))).toBe(nil)
+		expect(Mounts.coatTint(coat, Cosmetics.get("mountskin_raven")) ~= nil).toBe(true)
+	end)
+end)
+
 return nil

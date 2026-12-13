@@ -111,6 +111,8 @@ local COSMETIC_FIELDS = {
 	look = true,
 	flies = true,
 	skin = true,
+	mount = true, -- owner 2026-12-13: the mount a look fits (a look, no stat)
+	gear = true, -- its gear model (Assets.MountGear)
 	obtain = true,
 	wiki = true,
 	-- S123

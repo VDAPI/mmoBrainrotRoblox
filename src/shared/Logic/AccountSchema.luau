@@ -39,7 +39,8 @@ function AccountSchema.accountTemplate(): AccountData
 		dragonShards = 0,
 		deposit = { size = 60, items = {} },
 		-- S132: classOutfits = the worn outfit per class (migration 9 moved equipped.outfit here)
-		cosmetics = { owned = {}, equipped = {}, classOutfits = {} },
+		-- owner 2026-12-13: mountSkins = the worn look per mount (mount id -> mountskin id; moved from equipped.mountskin on load)
+		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} },
 		pets = { owned = {}, equipped = nil },
 		settings = {
 			lang = "",
@@ -470,7 +471,7 @@ MIGRATIONS[9] = function(data, _newId)
 	local cosmetics = data.cosmetics
 	if type(cosmetics) ~= "table" then
 		-- a broken value: reconcile keeps anything that is not nil, so the template goes in here
-		data.cosmetics = { owned = {}, equipped = {}, classOutfits = {} }
+		data.cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} }
 		return
 	end
 	if type(cosmetics.classOutfits) ~= "table" then
@@ -663,6 +664,29 @@ MIGRATIONS[14] = function(data, _newId)
 	end
 end
 
+-- Owner 2026-12-13: a mount look fits one mount (Data/Cosmetics `mount`), so the one account-wide slot became one per
+-- mount: a known skin in cosmetics.equipped.mountskin goes to cosmetics.mountSkins[its mount] (unless that mount already
+-- wears one), then the old slot is cleared (an unknown id is dropped). Runs on every load after reconcile (idempotent,
+-- no schema step).
+local function mountSkinsPerMount(data: any)
+	local cosmetics = data.cosmetics
+	if type(cosmetics) ~= "table" or type(cosmetics.equipped) ~= "table" then
+		return
+	end
+	if type(cosmetics.mountSkins) ~= "table" then
+		cosmetics.mountSkins = {}
+	end
+	local id = cosmetics.equipped.mountskin
+	if id == nil then
+		return
+	end
+	local def = if type(id) == "string" then Cosmetics.get(id) else nil
+	if def and def.kind == "mountskin" and def.mount and cosmetics.mountSkins[def.mount] == nil then
+		cosmetics.mountSkins[def.mount] = def.id
+	end
+	cosmetics.equipped.mountskin = nil
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -683,6 +707,7 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	data.schema = AccountSchema.CURRENT
 
 	TableUtil.reconcile(data, AccountSchema.accountTemplate())
+	mountSkinsPerMount(data)
 	local template = AccountSchema.characterTemplate()
 	for _, character in data.characters do
 		if type(character) == "table" then

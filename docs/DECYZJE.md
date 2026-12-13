@@ -6778,3 +6778,15 @@
 - Karta z imieniem bossa przy bramie: raz na sesję na bramę (28 studów), bez kamery i bez blokady ruchu.
 - Wejście do komnaty: pełny przelot kamery tylko za pierwszym razem na sesję dla danego bossa (dowolny klawisz
   pomija); później tylko paski, przywołanie i tytuł, żeby farmienie bossa nie nudziło.
+
+## 2026-12-13: wyglądy wierzchowców (wątek „Zrób porządne wyglądy wierzchowców”)
+- Właściciel: wyglądy konia nie działały, część była taka sama, wybór tylko dla konia, a skiny mają mieć zbroje,
+  chorągwie, nie sam kolor. Każdy wierzchowiec ma własne wyglądy (`Cosmetics.mount`), wybrany wygląd jest per
+  wierzchowiec (`cosmetics.mountSkins {mountId: skinId}`); stary slot `equipped.mountskin` przechodzi przy wczytaniu na
+  wierzchowca tego wyglądu (bez podbicia schematu, CURRENT 14).
+- 26 wyglądów: koń 6 (dotychczasowe), lew 4, warg 4, renifer 4, smok 4, gryf 4; 14 nowych w tygodniowej puli
+  (500–1100 odłamków). Każdy to model z Blendera (`art/mounts/gear`), a nie przemalowanie: nowe wyglądy nie tintują
+  sierści (`skin.tint = false`), stare zostawiają swój kolor.
+- Zestaw jest skinned mesh z kopią szkieletu wierzchowca (kości o tych samych nazwach), bo MeshPart ze skórą słucha
+  tylko własnych kości; `QuadRig` kopiuje na nie Transform kości ciała.
+- Zestaw zdjęty z wierzchowca nie wpływa na strój: przebranie postaci (`wearOutfit`) nie zmienia już wyglądu wierzchowca.

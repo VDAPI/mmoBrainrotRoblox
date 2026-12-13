@@ -599,3 +599,13 @@
   `petrigs.spec`). Import: Studio Import 3D, potem `tools/studio/sort_imports.luau` (`Assets.Pets.<model>`). Obrazek
   na wiki: `python tools/pets/wiki_render.py wiki/public/img/mobs art/pets/pet_<id>.glb` i wpis `{ "fixed": true }`
   w `tools/wiki-renders/overrides.json` (wtedy `npm run renders` go nie nadpisuje), potem `npm run renders` (manifest).
+
+## Wygląd wierzchowca (2026-12-13)
+1. `Data/Cosmetics`: wpis `mountSkin("<id>", "mount_<wierzchowiec>", cena, ikona, fx)` (albo stary wygląd w
+   `MOUNT_OF`); nazwa w `Localization` pl/en (`cosmetic.mountskin_<id>`), ikona komórką `mountskin_<id>` w `Data/UiArt`.
+2. Zestaw w Blenderze: skrypt w `tools/mountgear/kits_<zwierzę>.py` (części z `parts.py`, materiały `mats.py`,
+   punkty ciała `lms.py`), budowa `tools/mountgear/build_all.sh` → `art/mounts/gear/gear_mountskin_<id>.glb`
+   (≤ 18.5k trójkątów, atlas 1024) + podgląd i ikona.
+3. Właściciel: Import 3D (Rig Type Custom) → `tools/studio/sort_imports.luau` → `Assets.MountGear` → Ctrl+S.
+   Gra (`Util/MountGear`) skaluje i ustawia zestaw po kościach, `Anim/QuadRig` kopiuje ruch kości ciała na kości zestawu.
+4. Wygląd jest per wierzchowiec: `account.cosmetics.mountSkins[mountId]`; garderoba pokazuje wygląd na jego zwierzęciu.

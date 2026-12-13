@@ -16869,3 +16869,13 @@ Zgłoszenia właściciela z gry na żywo.
   pojawieniu się bossa (fala, skały, wybuch motywu, błysk, ryk, wstrząs) i duży tytuł.
 - Teksty `bossGate.*`, `bossIntro.skip` (pl/en). Test `tests/bossgates.spec.luau`.
 - Bez przeglądu w Studio (właściciel sprawdza sam).
+### Wyglądy wierzchowców 2026-12-13 (wątek „Zrób porządne wyglądy wierzchowców”)
+- 26 zestawów w Blenderze (bpy 5.3.1 w chmurze, `tools/mountgear`): czapraki, kropierze, zbroje płytowe, chorągwie,
+  proporce, siodła, pióropusze, kolce, girlandy, dzwonki, latarnie, juki. Pliki `art/mounts/gear/*.glb` (11–18k
+  trójkątów, atlas 1024), ikony w `ui_shop_02` / `ui_shop_05` (id do wgrania, `Data/UiArtSheets` = "").
+- Kod: `Util/MountGear` (dopasowanie po kościach, spawanie, efekty fx: światło / cząstki na kościach),
+  `Util/MountLook` zakłada zestaw, `Anim/QuadRig` lustro kości, `Logic/Mounts.skinFits`, `CosmeticService.equip`
+  z argumentem wierzchowca, `MountService.Ride` czyta `mountSkins`, garderoba filtruje wyglądy do pokazanego
+  wierzchowca (strzałki ‹ ›), okno wierzchowców pokazuje wygląd każdego.
+- Testy: `tests/mounts.spec` (wyglądy per wierzchowiec), `weeklyoffer` 350 tygodni (pula 154).
+- Nie sprawdzone w Studio: zestawy czekają na import właściciela (`do_wgrania\wierzchowce_wyglady`).

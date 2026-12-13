@@ -537,7 +537,12 @@ export type AccountData = {
 	deposit: { size: number, items: { [string]: ItemInstance } },
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
-	cosmetics: { owned: { [string]: boolean }, equipped: { [string]: string }, classOutfits: { [string]: string } },
+	cosmetics: {
+		owned: { [string]: boolean },
+		equipped: { [string]: string },
+		classOutfits: { [string]: string },
+		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
+	},
 	pets: { owned: { [string]: boolean }, equipped: string? },
 	settings: Settings,
 	purchases: { [string]: number },
