@@ -885,7 +885,9 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 			)
 			return items
 		end
-		if format ~= "date" and #snap.rows > 0 then
+		-- Owner 2026-12-13: with the podium open, the table starts at 4th place (no repeat of 1-3).
+		local hasPodium = format ~= "date" and #snap.rows > 0
+		if hasPodium then
 			table.insert(
 				items,
 				Section.new(s, {
@@ -896,7 +898,12 @@ local function RankingsWindow(scope: Scope, _props: {}?): Window.Parts
 				})
 			)
 		end
+		-- A folded podium (phone default) hides the cards, so then the table keeps 1-3.
+		local skipTop = hasPodium and use(Section.Open("rankPodium"))
 		for i, row in snap.rows do
+			if skipTop and i <= #PODIUM then
+				continue
+			end
 			local background = if row.mine then Theme.Paper.Hover elseif i % 2 == 0 then Theme.Paper.Raised else nil
 			table.insert(items, line(s, rowCells(use, row, format, isTouch), rowHeight, i, background))
 		end
