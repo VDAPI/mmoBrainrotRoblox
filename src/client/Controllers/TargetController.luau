@@ -37,6 +37,7 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -623,23 +624,121 @@ local function click(screenPosition: Vector2, touch: boolean?)
 	end
 end
 
--- True when a visible window or button is under the screen point (GetMouseLocation coordinates).
+-- Owner 2026-12-13 ("jak klikam zakladki chatu to postac mi chodzi"): a click on ANY interface never reaches the
+-- world (no walk, no attack, no target cleared). Checked on every click, whether or not Roblox marked it processed:
+--   * Roblox's own chat (TextChatService window, channel tabs, input bar) lives in CoreGui, which
+--     GetGuiObjectsAtPosition does not see, so its rectangles come from the chat configurations (both inset spaces
+--     tried, plus a margin), as does the top bar and the open Roblox menu;
+--   * in PlayerGui every shown object counts that draws something there (a background, an image, a text) or takes
+--     input (a button, a text box, a scroll list, an Active frame), unless it covers most of the screen (full-screen
+--     HUD layers and fades);
+--   * an object counts only when its ScreenGui is enabled and every ancestor is visible.
+local CHAT_MARGIN = 6
+local FULLSCREEN = 0.8 -- an object wider AND taller than this share of the screen is a layer, not a window
+
+local function inRect(point: Vector2, position: Vector2, size: Vector2, margin: number): boolean
+	return point.X >= position.X - margin
+		and point.Y >= position.Y - margin
+		and point.X <= position.X + size.X + margin
+		and point.Y <= position.Y + size.Y + margin
+end
+
+-- True when the point (GetMouseLocation coordinates) is over Roblox's chat, its top bar or its menu.
+local function overCoreGui(screenPosition: Vector2): boolean
+	if GuiService.MenuIsOpen then
+		return true
+	end
+	local inset = GuiService:GetGuiInset()
+	if inset.Y > 0 and screenPosition.Y < inset.Y then
+		return true
+	end
+	local configs = {
+		TextChatService:FindFirstChildOfClass("ChatWindowConfiguration"),
+		TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration"),
+		TextChatService:FindFirstChildOfClass("ChannelTabsConfiguration"),
+	}
+	for _, config in configs do
+		-- each in its own pcall: an engine without AbsolutePosition on one of them must not skip the others
+		local ok, hit = pcall(function(): boolean
+			local c = config :: any
+			if not c or c.Enabled == false then
+				return false
+			end
+			local position = c.AbsolutePosition :: Vector2
+			local size = c.AbsoluteSize :: Vector2
+			if size.X <= 0 or size.Y <= 0 then
+				return false
+			end
+			return inRect(screenPosition, position, size, CHAT_MARGIN)
+				or inRect(screenPosition - inset, position, size, CHAT_MARGIN)
+		end)
+		if ok and hit then
+			return true
+		end
+	end
+	return false
+end
+
+-- Shown on screen: visible itself, every GuiObject ancestor visible, inside an enabled LayerCollector.
+local function shown(object: GuiObject): boolean
+	local node: Instance? = object
+	while node do
+		if node:IsA("GuiObject") then
+			if not node.Visible then
+				return false
+			end
+		elseif node:IsA("LayerCollector") then
+			return node.Enabled
+		end
+		node = node.Parent
+	end
+	return false
+end
+
+-- Draws something or takes input at its place.
+local function solid(object: GuiObject): boolean
+	if object:IsA("GuiButton") or object:IsA("TextBox") or object:IsA("ScrollingFrame") then
+		return true
+	end
+	if object.Active then
+		return true
+	end
+	if object.BackgroundTransparency < 0.95 then
+		return true
+	end
+	if object:IsA("ViewportFrame") or object:IsA("VideoFrame") then
+		return true
+	end
+	if object:IsA("ImageLabel") and object.Image ~= "" and object.ImageTransparency < 0.95 then
+		return true
+	end
+	if object:IsA("TextLabel") and object.Text ~= "" and object.TextTransparency < 0.95 then
+		return true
+	end
+	return false
+end
+
+-- True when any interface is under the screen point (GetMouseLocation coordinates).
 local function overInterface(screenPosition: Vector2): boolean
+	if overCoreGui(screenPosition) then
+		return true
+	end
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	if not playerGui then
 		return false
 	end
+	local camera = Workspace.CurrentCamera
+	local screen = if camera then camera.ViewportSize else Vector2.new(1280, 720)
 	local point = screenPosition - GuiService:GetGuiInset()
 	for _, object in playerGui:GetGuiObjectsAtPosition(point.X, point.Y) do
-		if not object.Visible then
+		if not shown(object) or not solid(object) then
 			continue
 		end
-		if object:IsA("GuiButton") or object:IsA("TextBox") or object:IsA("ScrollingFrame") then
-			return true
+		local size = object.AbsoluteSize
+		if size.X >= screen.X * FULLSCREEN and size.Y >= screen.Y * FULLSCREEN and not object:IsA("GuiButton") then
+			continue -- a full-screen HUD layer
 		end
-		if object.Active and object.BackgroundTransparency < 0.95 then
-			return true
-		end
+		return true
 	end
 	return false
 end
@@ -977,10 +1076,10 @@ end
 function TargetController.Start()
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			-- `processed` is also set by full-screen HUD layers; only a real window or button under the
-			-- cursor blocks the attack.
+			-- `processed` is also set by full-screen HUD layers, so it is not the test: any window, button,
+			-- label or Roblox chat under the cursor blocks the click (overInterface), processed or not.
 			local mouse = UserInputService:GetMouseLocation()
-			if processed and overInterface(mouse) then
+			if overInterface(mouse) then
 				return
 			end
 			holding = true
