@@ -73,8 +73,23 @@ function Text.T(scope: Fusion.Scope<any>, key: Fusion.UsedAs<string>, args: Args
 end
 
 -- Lookup inside a Computed: subscribes to the language through `use` without creating new state objects.
+-- Owner 2026-12-13 ("+table: 0xbec7…% szansy na kryt."): an argument may be a state object (a Computed, as in
+-- Text.T); it is read through `use` here too, so a tooltip never prints a table's address.
 function Text.get(use: Fusion.Use, key: string, args: { [string]: any }?): string
-	return Locale.T(key, args, use(Text.Lang))
+	local resolved = args
+	if args then
+		for _, value in args do
+			if type(value) == "table" then
+				local out = {}
+				for name, v in args do
+					out[name] = use(v :: any)
+				end
+				resolved = out
+				break
+			end
+		end
+	end
+	return Locale.T(key, resolved, use(Text.Lang))
 end
 
 -- Non-reactive lookup in the current UI language (for one-off strings like system messages).
