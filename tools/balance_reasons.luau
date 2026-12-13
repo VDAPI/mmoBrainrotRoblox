@@ -177,6 +177,7 @@ return {
 		["Data/Skills/Build"] = "sklejka",
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
+		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
 		["Data/Town/*"] = "wygląd",
 		["Data/CaveShapes"] = "wygląd",
 		["Data/CaveMouth"] = "wygląd", -- studio review 2026-10-21: the rock slabs of a cave mouth on a region map

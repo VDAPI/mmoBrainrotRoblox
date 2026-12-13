@@ -6766,3 +6766,15 @@
   suma ułamkowa (3,42), na 100 dalej krok 99. Mapa `exp_week_<tydzień>`, wynik × `WEEK_SCALE` 10000. Nagrody top 3:
   300/200/100 Smoczej Waluty (było 4 × 100/50/25). Stan tygodnia sprzed zmiany (sam EXP) przeliczany przy wejściu:
   EXP / expToNext obecnego poziomu, wpis na nową mapę.
+
+### Wejścia do bossów 2026-12-13 (właściciel: „bardziej wow, dopierdol i się postaraj”)
+- Każda brama komnaty bossa ma motyw swojego bossa (`Data/BossGates`): Grimrok obóz wojenny goblinów (pomarańczowy
+  ogień, zielona barwa wojenna), Morvane krypta (fiolet i widmowy turkus), Azgor obsydian i lawa, Vaelgrath smocza
+  paszcza z lodu. Wymiary drzwi, rogów, nadproża i progu bez zmian (testy portali); dochodzi grzebień nad nadprożem
+  i dwa obeliski z ogniem. Żadnego ciemnoczerwonego światła (zasada krwi), test to pilnuje.
+- „Groza” (`Logic/GateDread`): od 70 studów do drzwi rośnie wszystko (krąg run na ziemi, runy na rogach, światła,
+  rdzeń portalu, cząsteczki wciągane w drzwi, dźwięki, bicie serca przy samych drzwiach). Boss ryczy zza drzwi co
+  16–32 s, gdy gracz jest bliżej niż 55.
+- Karta z imieniem bossa przy bramie: raz na sesję na bramę (28 studów), bez kamery i bez blokady ruchu.
+- Wejście do komnaty: pełny przelot kamery tylko za pierwszym razem na sesję dla danego bossa (dowolny klawisz
+  pomija); później tylko paski, przywołanie i tytuł, żeby farmienie bossa nie nudziło.

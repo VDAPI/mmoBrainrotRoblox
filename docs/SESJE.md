@@ -16851,3 +16851,20 @@ Zgłoszenia właściciela z gry na żywo.
   zwycięzców z `b`), `Data/Leaderboards` (`WEEK_SCALE`, format `levels`, nagrody 300/200/100), `LeaderboardService`
   (jedna mapa, przeliczenie starego stanu przy wejściu), `RankingsWindow`, teksty, wiki (`WikiData/Rankings`,
   `RankingsView`), testy.
+
+### Efektowne wejścia do bossów 2026-12-13 (wątek „Zrób efektowne wejścia do bossów”)
+- `Data/BossGates` (motywy 4 bram: kamień, wykończenie, metal, kolory portalu, runy, światło, ogień, cząsteczki,
+  pętle dźwięku z `Data/Ambience`, liczby grozy, ryku, karty i przelotu kamery), `Logic/GateDread` (krzywa grozy,
+  puls, następny ryk, ujęcie kamery, plan sceny, podział nazwy bossa).
+- `World/Prefabs.dungeonGate`: kolory i materiały z motywu, `gateObelisk` (cokół, trzon, misa z „GateFire”, runy;
+  totem z rogami i chorągwią, sterczyny, kolce, lodowe odłamki) i `gateCrest` (kły, palisada, tarcza z pazurem;
+  ostrołuk, rozeta z pięcioma płatkami, sterczyny, świece; korona obsydianowych kolców z lawą, szew i krople lawy,
+  koryto lawy; czaszka smoka, oczy, rogi, kły z lodu, kryształy). Atrybuty `GateTheme`, `GateBoss`.
+- `Controllers/BossGateController`: ogień w misach, cząsteczki motywu, krąg run na ziemi (SurfaceGui, dwie warstwy
+  w przeciwne strony), światło na drzwiach i snop na ziemię, pętle dźwięku, buczenie grozy, bicie serca, ryk zza
+  drzwi, karta bossa (`Vfx/Cinematic`: paski, tytuł z poświatą i liniami), fala i błysk.
+- `Controllers/BossIntroController` + zdarzenie `BossIntro` (`DungeonService.start`): krąg przywołania, pierścień,
+  zbierające się iskry, słup światła, narastające drżenie; przelot kamery (dzierżawa „bossIntro”), wybuch przy
+  pojawieniu się bossa (fala, skały, wybuch motywu, błysk, ryk, wstrząs) i duży tytuł.
+- Teksty `bossGate.*`, `bossIntro.skip` (pl/en). Test `tests/bossgates.spec.luau`.
+- Bez przeglądu w Studio (właściciel sprawdza sam).

@@ -209,6 +209,9 @@ local Definitions: { [string]: Definition } = {
 	DungeonInfo = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (region) -> info
 	EnterDungeon = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (region)
 	BossAnnounce = { kind = "event", dir = "s2c" }, -- (key, args) big centred message (boss fights, duels)
+	-- 2026-12-13: the boss's arrival scene in its chamber (region, arena centre: Vector3, spawnAt: server time the boss
+	-- rises); Controllers/BossIntroController
+	BossIntro = { kind = "event", dir = "s2c" },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
 	-- S134f: after a boss / Elite II / Invasion fight, the party's table (FightLogService) { kind, key, nameKey,

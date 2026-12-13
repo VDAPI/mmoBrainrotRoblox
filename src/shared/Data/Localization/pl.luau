@@ -11806,4 +11806,11 @@ return {
 	["guild.sys.feast"] = "{name} wyprawia {feast} na {hours} h!",
 	["guild.log.feast"] = "{name} wyprawia {feast} (◉ {amount}).",
 	["guild.error.feastRunning"] = "Ta uczta już trwa.",
+	-- 2026-12-13: the boss gates and the boss's arrival (Data/BossGates, BossGateController, BossIntroController)
+	["bossGate.level"] = "Poziom {level}",
+	["bossGate.grimrok.tag"] = "Bębny wojenne już grają.",
+	["bossGate.morvane.tag"] = "Umarli strzegą jej snu.",
+	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
+	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
+	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
 }

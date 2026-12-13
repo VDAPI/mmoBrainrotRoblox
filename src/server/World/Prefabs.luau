@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 
 local Areas = require(game:GetService("ReplicatedStorage").Shared.Data.Areas)
+local BossGates = require(game:GetService("ReplicatedStorage").Shared.Data.BossGates)
 local ArchFit = require(game:GetService("ReplicatedStorage").Shared.Logic.ArchFit)
 local BlueprintBuild = require(game:GetService("ReplicatedStorage").Shared.Util.BlueprintBuild)
 local CaveMouth = require(game:GetService("ReplicatedStorage").Shared.Data.CaveMouth)
@@ -1328,8 +1329,13 @@ end
 -- that breathes (client "glow", Controllers/TownFxController) with iron bands, a seam and a ring of glowing runes.
 -- The door stays the "E" prompt's part (PrimaryPart, DungeonController / DungeonService.gatePosition). W31 (Studio:
 -- the horns black on black in the dark caves, the sill half buried in the Moss Cave's floor): ember rims and runes on
--- the horns with a dim light each, the door on a sill just over the voxel floor (Data/Portals.GATE.sill, .rim,
+-- the horns with a dim light each, the door on a sill just over the voxel floor (Data/Portals.GATE.rim, .sill,
 -- .gateBase).
+-- Owner 2026-12-13 ("bardziej wow, dopierdol"): every gate in its boss's theme (Data/BossGates): the stone, the portal's
+-- colours, the runes, a crest over the lintel (a goblin war camp's tusks, stakes and shield; a crypt's pointed arch
+-- and rose window; an obsidian crown of spikes with lava; a frost dragon's brow, horns and fangs) and two obelisks
+-- with braziers beside it. Fires, lights, particles, the floor's rune circle, the sounds and the dread are the
+-- client's (Controllers/BossGateController); attributes GateTheme / GateBoss, attachments "GateFire" in the bowls.
 local GATE_STONE = "#2A2428"
 local GATE_RUNE = "#FFB27A"
 
@@ -1340,11 +1346,592 @@ local function seatedBase(ctx: Context, x: number, z: number, rot: number?): CFr
 	return CFrame.new(Build.at(ctx, x, y, z)) * CFrame.Angles(0, math.rad(rot or 0), 0)
 end
 
+type GateLook = { color: string, material: string }
+
+local function material(name: string): Enum.Material
+	local ok, value = pcall(function()
+		return (Enum.Material :: any)[name]
+	end)
+	return if ok and value then value else Enum.Material.Slate
+end
+
+-- A decoration piece of a boss gate in the gate's frame `base` (x across, y up, z: negative towards the player).
+local function gatePiece(
+	ctx: Context,
+	model: Model,
+	name: string,
+	size: Vector3,
+	cf: CFrame,
+	look: GateLook,
+	extra: { [string]: any }?
+): Part
+	local props: { [string]: any } = {
+		Name = name,
+		Size = size,
+		CFrame = cf,
+		Color = hex(look.color),
+		Material = material(look.material),
+		CanCollide = false,
+	}
+	if extra then
+		for k, v in extra do
+			props[k] = v
+		end
+	end
+	return part(ctx, model, props)
+end
+
+-- A glowing piece (runes, lava, eyes, flames).
+local function gateGlow(
+	ctx: Context,
+	model: Model,
+	name: string,
+	size: Vector3,
+	cf: CFrame,
+	color: string,
+	t: number?
+): Part
+	return gatePiece(ctx, model, name, size, cf, { color = color, material = "Neon" }, {
+		Transparency = t or 0,
+		CastShadow = false,
+	})
+end
+
+-- A segment from `a` to `b` (gate frame) of thickness `w` (x) and `d` (y), its length along z; `diamond` turns it 45
+-- degrees round its own length (a sharp edge to the front).
+local function segment(a: Vector3, b: Vector3, diamond: boolean?): (CFrame, number)
+	local length = (b - a).Magnitude
+	local mid = (a + b) / 2
+	local up = if math.abs((b - a).Unit.Y) > 0.98 then Vector3.zAxis else Vector3.yAxis
+	local cf = CFrame.lookAt(mid, b, up)
+	if diamond then
+		cf *= CFrame.Angles(0, 0, math.rad(45))
+	end
+	return cf, length
+end
+
+-- A curved horn / tusk: `bends` (degrees from straight up, positive = away from the centre on side `side`) with
+-- `lengths`, thickness from `thick[1]` to `thick[2]`, `back` studs towards z per segment.
+local function hornChain(
+	ctx: Context,
+	model: Model,
+	base: CFrame,
+	name: string,
+	from: Vector3,
+	side: number,
+	bends: { number },
+	lengths: { number },
+	thick: { number },
+	back: number,
+	look: GateLook
+)
+	local p = from
+	local n = #bends
+	for k = 1, n do
+		local th = math.rad(bends[k])
+		local q = p + Vector3.new(side * math.sin(th) * lengths[k], math.cos(th) * lengths[k], back)
+		local cf, length = segment(p, q, true)
+		local t = thick[1] + (thick[2] - thick[1]) * ((k - 1) / math.max(1, n - 1))
+		gatePiece(ctx, model, name, Vector3.new(t, t, length + t * 0.6), base * cf, look)
+		p = q
+	end
+end
+
+-- An obelisk with a brazier beside the gate (side -1 / 1): plinth, shaft, cap and bowl with a "GateFire" attachment.
+local function gateObelisk(ctx: Context, model: Model, base: CFrame, floor: number, side: number, gate: any)
+	local O = BossGates.GATE.obelisk
+	local x, z = side * O.x, O.z
+	local stone, trim, metal = gate.stone, gate.trim, gate.metal
+	gatePiece(
+		ctx,
+		model,
+		"ObeliskPlinth",
+		Vector3.new(O.base, 3.4, O.base),
+		base * CFrame.new(x, floor - 0.6, z),
+		stone,
+		{ CanCollide = true }
+	)
+	local shaftLook = if gate.theme == "frost" or gate.theme == "warcamp" then trim else stone
+	local shaft = gatePiece(
+		ctx,
+		model,
+		"ObeliskShaft",
+		Vector3.new(O.w, O.h, O.w),
+		base * CFrame.new(x, floor + 1.1 + O.h / 2, z) * CFrame.Angles(0, math.rad(45), 0),
+		shaftLook,
+		{ CanCollide = true }
+	)
+	if gate.theme == "frost" then
+		shaft.Transparency = 0.15
+	end
+	local top = floor + 1.1 + O.h
+	gatePiece(
+		ctx,
+		model,
+		"ObeliskCap",
+		Vector3.new(O.base - 0.4, 0.6, O.base - 0.4),
+		base * CFrame.new(x, top + 0.3, z),
+		stone
+	)
+	local bowl = gatePiece(
+		ctx,
+		model,
+		"ObeliskBowl",
+		Vector3.new(0.9, O.bowl, O.bowl),
+		base * CFrame.new(x, top + 1.05, z) * CFrame.Angles(0, 0, math.rad(90)),
+		metal
+	)
+	bowl.Shape = Enum.PartType.Cylinder
+	-- the embers in the bowl (the fire itself is the client's)
+	local coals = gateGlow(
+		ctx,
+		model,
+		"ObeliskCoals",
+		Vector3.new(0.2, O.bowl - 0.5, O.bowl - 0.5),
+		bowl.CFrame * CFrame.new(0.4, 0, 0),
+		gate.fire,
+		0.1
+	)
+	coals.Shape = Enum.PartType.Cylinder
+	local fire = Instance.new("Attachment")
+	fire.Name = "GateFire"
+	fire.CFrame = bowl.CFrame:ToObjectSpace(base * CFrame.new(x, top + 1.8, z))
+	fire.Parent = bowl
+	-- a glowing stripe of the theme's runes up the shaft's front
+	local front = z - O.w * 0.71 - 0.04
+	gateGlow(
+		ctx,
+		model,
+		"ObeliskRune",
+		Vector3.new(0.22, O.h * 0.6, 0.08),
+		base * CFrame.new(x, floor + 1.1 + O.h * 0.55, front),
+		gate.rune,
+		0.2
+	)
+	if gate.theme == "warcamp" then
+		-- bone horns on the totem's cap, a tattered war banner with the green claw
+		for _, s in { -1, 1 } do
+			hornChain(
+				ctx,
+				model,
+				base,
+				"TotemHorn",
+				Vector3.new(x + s * 0.9, top + 0.4, z),
+				s,
+				{ 55, 25, -5 },
+				{ 1.4, 1.2, 1 },
+				{ 0.55, 0.25 },
+				0,
+				{ color = "#E6DCC2", material = "Marble" }
+			)
+		end
+		local cloth = { color = "#6E4A1E", material = "Fabric" }
+		local by = floor + 1.1 + O.h * 0.58
+		gatePiece(ctx, model, "WarBanner", Vector3.new(1.7, 4.2, 0.1), base * CFrame.new(x, by, front - 0.12), cloth)
+		for _, s in { -1, 1 } do
+			gatePiece(
+				ctx,
+				model,
+				"WarBannerTail",
+				Vector3.new(0.85, 1.1, 0.1),
+				base * CFrame.new(x + s * 0.42, by - 2.6, front - 0.12) * CFrame.Angles(0, 0, math.rad(s * 18)),
+				cloth
+			)
+		end
+		for k = -1, 1 do
+			gateGlow(
+				ctx,
+				model,
+				"WarBannerClaw",
+				Vector3.new(0.18, 2.4, 0.04),
+				base * CFrame.new(x + k * 0.42, by + 0.2, front - 0.2) * CFrame.Angles(0, 0, math.rad(-18)),
+				gate.rune,
+				0.1
+			)
+		end
+	elseif gate.theme == "crypt" then
+		-- four small pinnacles round the bowl
+		for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			gatePiece(
+				ctx,
+				model,
+				"ObeliskPinnacle",
+				Vector3.new(0.4, 1.6, 0.4),
+				base * CFrame.new(x + c[1] * 1.05, top + 1.1, z + c[2] * 1.05) * CFrame.Angles(0, math.rad(45), 0),
+				trim
+			)
+		end
+	elseif gate.theme == "inferno" then
+		-- obsidian spikes out of the cap's corners
+		for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+			local a = Vector3.new(x + c[1] * 1, top + 0.6, z + c[2] * 1)
+			local cf, length = segment(a, a + Vector3.new(c[1] * 0.9, 2.2, c[2] * 0.9), true)
+			gatePiece(ctx, model, "ObeliskSpike", Vector3.new(0.45, 0.45, length), base * cf, trim)
+		end
+	elseif gate.theme == "frost" then
+		-- ice shards round the plinth
+		for k = 0, 4 do
+			local a = k * 72 + 20
+			local r = 1.9
+			local foot = Vector3.new(x + math.cos(math.rad(a)) * r, floor + 0.2, z + math.sin(math.rad(a)) * r)
+			local cf, length = segment(
+				foot,
+				foot + Vector3.new(math.cos(math.rad(a)) * 0.8, 2.2 + (k % 2) * 1.1, math.sin(math.rad(a)) * 0.8),
+				true
+			)
+			gatePiece(
+				ctx,
+				model,
+				"ObeliskShard",
+				Vector3.new(0.6, 0.6, length),
+				base * cf,
+				trim,
+				{ Transparency = 0.12 }
+			)
+		end
+	end
+end
+
+-- The crest over the lintel (the boss's theme). `top` = the lintel's top (gate frame y), `floor` = the floor's y.
+local function gateCrest(ctx: Context, model: Model, base: CFrame, gate: any, top: number, floor: number)
+	local G = Portals.GATE
+	local L = G.lintel
+	local stone, trim, metal = gate.stone, gate.trim, gate.metal
+	local outer = G.hornX + G.horn / 2
+	if gate.theme == "warcamp" then
+		-- a palisade of sharpened stakes behind, two great bone tusks, the war shield with the green claw, iron spikes
+		for k = -3, 3 do
+			local h = 5 + (3 - math.abs(k)) * 0.9 + (k % 2) * 0.5
+			local x = k * 2.1
+			gatePiece(ctx, model, "Stake", Vector3.new(1.1, h, 1.1), base * CFrame.new(x, top + h / 2 - 0.4, 1.0), trim)
+			gatePiece(
+				ctx,
+				model,
+				"StakeTip",
+				Vector3.new(0.78, 0.78, 1.1),
+				base * CFrame.new(x, top + h - 0.4, 1.0) * CFrame.Angles(0, 0, math.rad(45)),
+				trim
+			)
+		end
+		local bone = { color = "#E6DCC2", material = "Marble" }
+		for _, s in { -1, 1 } do
+			hornChain(
+				ctx,
+				model,
+				base,
+				"Tusk",
+				Vector3.new(s * G.hornX, top - 0.2, -0.3),
+				s,
+				{ 20, -8, -38, -68 },
+				{ 3, 2.8, 2.6, 2.2 },
+				{ 1.3, 0.45 },
+				-0.15,
+				bone
+			)
+			-- iron spikes out of the horns' outer sides
+			for k = 0, 2 do
+				gatePiece(
+					ctx,
+					model,
+					"HornSpike",
+					Vector3.new(2.4, 0.38, 0.38),
+					base
+						* CFrame.new(s * (outer + 0.9), floor + 4.5 + k * 4.2, -0.4)
+						* CFrame.Angles(0, 0, math.rad(s * 22)),
+					metal
+				)
+			end
+		end
+		local sy = top + 4.4
+		local shield = gatePiece(
+			ctx,
+			model,
+			"WarShield",
+			Vector3.new(0.5, 6.2, 6.2),
+			base * CFrame.new(0, sy, -0.4) * CFrame.Angles(0, math.rad(90), 0),
+			trim
+		)
+		shield.Shape = Enum.PartType.Cylinder
+		local rim = gatePiece(
+			ctx,
+			model,
+			"WarShieldRim",
+			Vector3.new(0.4, 6.9, 6.9),
+			base * CFrame.new(0, sy, -0.1) * CFrame.Angles(0, math.rad(90), 0),
+			metal
+		)
+		rim.Shape = Enum.PartType.Cylinder
+		local boss =
+			gatePiece(ctx, model, "WarShieldBoss", Vector3.new(1.3, 1.3, 1.3), base * CFrame.new(0, sy, -0.75), metal)
+		boss.Shape = Enum.PartType.Ball
+		for k = -1, 1 do
+			gateGlow(
+				ctx,
+				model,
+				"WarClaw",
+				Vector3.new(0.34, 4.2 - math.abs(k) * 0.6, 0.06),
+				base * CFrame.new(k * 1.35, sy + 0.1, -0.7) * CFrame.Angles(0, 0, math.rad(-20)),
+				gate.rune,
+				0.05
+			)
+		end
+	elseif gate.theme == "crypt" then
+		-- a pointed arch over the lintel (behind the row of skulls), its dark tympanum, a rose window of five petals,
+		-- pinnacles on the horns, candles on the sill's corners
+		local apex = top + 10.5
+		local half = 5.6
+		local dark = { color = "#16131C", material = "Slate" }
+		for _, s in { -1, 1 } do
+			local a, b = Vector3.new(s * half, top - 0.2, 0.9), Vector3.new(0, apex, 0.9)
+			local cf, length = segment(a, b)
+			gatePiece(ctx, model, "CryptArch", Vector3.new(1.4, 1.6, length + 1.2), base * cf, trim)
+			local w = wedge(ctx, model, {
+				Name = "CryptTympanum",
+				Size = Vector3.new(0.4, apex - top, half),
+				CFrame = base
+					* CFrame.new(s * half / 2, top + (apex - top) / 2, 1.5)
+					* CFrame.Angles(0, math.rad(-s * 90), 0),
+				Color = hex(dark.color),
+				Material = material(dark.material),
+				CanCollide = false,
+			})
+			w.CastShadow = false
+			-- the pinnacle on the horn: three shrinking diamonds and a spirit flame
+			for k = 0, 2 do
+				local size = 1.6 - k * 0.45
+				gatePiece(
+					ctx,
+					model,
+					"CryptPinnacle",
+					Vector3.new(size, 1.9, size),
+					base * CFrame.new(s * G.hornX, G.height + 0.95 + k * 1.9, 0) * CFrame.Angles(0, math.rad(45), 0),
+					trim
+				)
+			end
+			local orb = gateGlow(
+				ctx,
+				model,
+				"CryptSpirit",
+				Vector3.new(0.7, 0.7, 0.7),
+				base * CFrame.new(s * G.hornX, G.height + 6.3, 0),
+				gate.rune,
+				0.1
+			)
+			orb.Shape = Enum.PartType.Ball
+			-- candles on the sill's front corner
+			for k = 0, 2 do
+				local h = 0.8 + ((k * 7) % 3) * 0.3
+				local cx = s * (G.sill.w / 2 - 0.5 - k * 0.45)
+				local cz = G.sill.z - G.sill.d / 2 + 0.45 + (k % 2) * 0.3
+				local sillTop = G.sill.y + G.sill.h / 2
+				local candle = gatePiece(
+					ctx,
+					model,
+					"Candle",
+					Vector3.new(h, 0.32, 0.32),
+					base * CFrame.new(cx, sillTop + h / 2, cz) * CFrame.Angles(0, 0, math.rad(90)),
+					{ color = "#E8E0CC", material = "SmoothPlastic" }
+				)
+				candle.Shape = Enum.PartType.Cylinder
+				local flame = gateGlow(
+					ctx,
+					model,
+					"CandleFlame",
+					Vector3.new(0.18, 0.34, 0.18),
+					base * CFrame.new(cx, sillTop + h + 0.2, cz),
+					"#FFC46E",
+					0.05
+				)
+				flame.Shape = Enum.PartType.Ball
+			end
+		end
+		local wy = top + 3.9
+		local rim = gatePiece(
+			ctx,
+			model,
+			"RoseRim",
+			Vector3.new(0.5, 4.4, 4.4),
+			base * CFrame.new(0, wy, 0.35) * CFrame.Angles(0, math.rad(90), 0),
+			metal
+		)
+		rim.Shape = Enum.PartType.Cylinder
+		local glass = gateGlow(
+			ctx,
+			model,
+			"RoseGlass",
+			Vector3.new(0.12, 3.7, 3.7),
+			base * CFrame.new(0, wy, 0.05) * CFrame.Angles(0, math.rad(90), 0),
+			gate.core.color,
+			0.15
+		)
+		glass.Shape = Enum.PartType.Cylinder
+		for k = 0, 4 do
+			local a = math.rad(90 + k * 72)
+			gatePiece(
+				ctx,
+				model,
+				"RoseSpoke",
+				Vector3.new(0.3, 1.8, 0.3),
+				base
+					* CFrame.new(math.cos(a) * 0.9, wy + math.sin(a) * 0.9, -0.05)
+					* CFrame.Angles(0, 0, a - math.pi / 2),
+				trim
+			)
+		end
+		local eye =
+			gatePiece(ctx, model, "RoseHeart", Vector3.new(0.8, 0.8, 0.8), base * CFrame.new(0, wy, -0.1), metal)
+		eye.Shape = Enum.PartType.Ball
+	elseif gate.theme == "inferno" then
+		-- a crown of obsidian spikes with lava cores, a molten seam and drips under the lintel, cracks of lava down the
+		-- horns' sides and a lava trough before the sill
+		local origin = Vector3.new(0, top - 1, 0)
+		for k = -4, 4 do
+			local th = math.rad(k * 17)
+			local length = 7.2 - math.abs(k) * 0.55 + (if k % 2 == 0 then 1.4 else 0)
+			local dir = Vector3.new(math.sin(th), math.cos(th), 0)
+			local a = origin + dir * 1.2
+			local b = a + dir * length
+			local cf, len = segment(a, b, true)
+			gatePiece(ctx, model, "CrownSpike", Vector3.new(1.05, 1.05, len), base * cf, trim)
+			local tipCf, tipLen = segment(b - dir * 0.3, b + dir * 1.6, true)
+			gatePiece(ctx, model, "CrownTip", Vector3.new(0.55, 0.55, tipLen), base * tipCf, trim)
+			local coreCf, coreLen =
+				segment(a + dir * 0.6 + Vector3.new(0, 0, -0.62), b - dir * 0.8 + Vector3.new(0, 0, -0.62))
+			gateGlow(ctx, model, "CrownLava", Vector3.new(0.16, 0.06, coreLen), base * coreCf, "#FF8A1A", 0.05)
+		end
+		gateGlow(
+			ctx,
+			model,
+			"LavaSeam",
+			Vector3.new(L.w - 1.2, 0.2, 0.1),
+			base * CFrame.new(0, L.y - L.h / 2 + 0.1, -L.d / 2 - 0.06),
+			"#FF7A1A",
+			0
+		)
+		for k = -2, 2 do
+			local h = 0.7 + ((k + 2) % 2) * 0.5
+			gateGlow(
+				ctx,
+				model,
+				"LavaDrip",
+				Vector3.new(0.3, h, 0.3),
+				base * CFrame.new(k * 1.8, L.y - L.h / 2 - h / 2, -L.d / 2 + 0.25 - 0.32),
+				"#FFA040",
+				0.05
+			)
+		end
+		for _, s in { -1, 1 } do
+			for k = 0, 3 do
+				gateGlow(
+					ctx,
+					model,
+					"LavaCrack",
+					Vector3.new(0.08, 3.4, 0.22),
+					base
+						* CFrame.new(s * (outer + 0.04), floor + 2.6 + k * 3.2, -0.6 + (k % 2) * 1.0)
+						* CFrame.Angles(math.rad((k % 2 * 2 - 1) * 24), 0, 0),
+					"#FF7A1A",
+					0.05
+				)
+			end
+		end
+		local sillFront = G.sill.z - G.sill.d / 2
+		local tz = sillFront - 0.7
+		gateGlow(
+			ctx,
+			model,
+			"LavaTrough",
+			Vector3.new(9, 0.12, 1),
+			base * CFrame.new(0, floor + 0.08, tz),
+			"#FF6A10",
+			0
+		)
+		for _, dz in { -0.62, 0.62 } do
+			gatePiece(
+				ctx,
+				model,
+				"TroughRim",
+				Vector3.new(9.8, 0.35, 0.25),
+				base * CFrame.new(0, floor + 0.12, tz + dz),
+				stone
+			)
+		end
+	elseif gate.theme == "frost" then
+		-- the frost dragon's brow over the lintel: the skull, the angry ridges, the glowing eyes, the great horns
+		-- sweeping back, a row of ice fangs hanging over the door and ice crystals at the horns' feet
+		local bone = { color = "#DCE6EE", material = "Marble" }
+		gatePiece(ctx, model, "DragonSkull", Vector3.new(9.4, 3, 3.6), base * CFrame.new(0, top + 1.5, 0.4), stone)
+		local brow = wedge(ctx, model, {
+			Name = "DragonBrow",
+			Size = Vector3.new(6.4, 1.8, 3.2),
+			CFrame = base * CFrame.new(0, top + 3.9, 0.6),
+			Color = hex(stone.color),
+			Material = material(stone.material),
+			CanCollide = false,
+		})
+		brow.CastShadow = false
+		for _, s in { -1, 1 } do
+			gatePiece(
+				ctx,
+				model,
+				"DragonRidge",
+				Vector3.new(3.8, 0.9, 1.3),
+				base * CFrame.new(s * 2.4, top + 2.7, -1.25) * CFrame.Angles(0, 0, math.rad(-s * 14)),
+				stone
+			)
+			gateGlow(
+				ctx,
+				model,
+				"DragonEye",
+				Vector3.new(1.1, 0.42, 0.12),
+				base * CFrame.new(s * 2.3, top + 1.85, -1.85) * CFrame.Angles(0, 0, math.rad(-s * 12)),
+				gate.rune,
+				0
+			)
+			hornChain(
+				ctx,
+				model,
+				base,
+				"DragonHorn",
+				Vector3.new(s * 4.2, top + 2.6, 0.6),
+				s,
+				{ 30, 52, 74, 96, 116 },
+				{ 3.2, 3, 2.7, 2.3, 1.9 },
+				{ 1.5, 0.45 },
+				0.45,
+				bone
+			)
+			-- ice crystals at the horn's foot
+			for k = 0, 4 do
+				local a = math.rad(k * 61 + 15)
+				local foot = Vector3.new(s * (outer + 0.9 + math.cos(a) * 0.6), floor - 0.2, -0.6 + math.sin(a) * 0.9)
+				local tip = foot + Vector3.new(s * (0.6 + (k % 2) * 0.5), 2.6 + ((k * 5) % 3) * 1.1, math.sin(a) * 0.4)
+				local cf, length = segment(foot, tip, true)
+				local w = 0.9 + (k % 3) * 0.3
+				gatePiece(ctx, model, "IceCrystal", Vector3.new(w, w, length), base * cf, trim, { Transparency = 0.12 })
+			end
+		end
+		-- the fangs: the canines at the ends are the longest
+		for k = -3, 3 do
+			local length = if math.abs(k) == 3 then 3 else 1.4 + (k % 2) * 0.5
+			local x = k * 1.38
+			local a = Vector3.new(x, L.y - L.h / 2 + 0.1, -L.d / 2 - 0.45)
+			local cf, len = segment(a, a - Vector3.new(0, length, 0), true)
+			gatePiece(ctx, model, "IceFang", Vector3.new(0.6, 0.6, len), base * cf, trim, { Transparency = 0.08 })
+		end
+	end
+end
+
 function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number, rot: number?): Model
 	local base = seatedBase(ctx, x, z, rot)
 	local model = newModel(ctx, `Dungeon_{region}`, ctx.folder)
 	local G = Portals.GATE
 	local door = G.door
+	-- 2026-12-13: the boss's theme (Data/BossGates); an unknown region keeps the old basalt and crimson
+	local gate = BossGates.get(region)
+	local stoneColor = if gate then gate.stone.color else GATE_STONE
+	local stoneMaterial = if gate then material(gate.stone.material) else Enum.Material.Basalt
+	local runeColor = if gate then gate.rune else GATE_RUNE
 	-- the horns from three studs under the ground to just over the lintel, their caps sloping up towards the door, the
 	-- gate `height` tall in all (the frames of the boss caves hang their teeth and skulls over it)
 	local top = G.lintel.y + G.lintel.h / 2
@@ -1353,8 +1940,8 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			Name = "Horn",
 			Size = Vector3.new(G.horn, top + 3, G.horn),
 			CFrame = base * CFrame.new(side * Portals.GATE.hornX, (top - 3) / 2, 0),
-			Color = hex(GATE_STONE),
-			Material = Enum.Material.Basalt,
+			Color = hex(stoneColor),
+			Material = stoneMaterial,
 			CanQuery = true,
 		})
 		wedge(ctx, model, {
@@ -1363,8 +1950,8 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			CFrame = base
 				* CFrame.new(side * G.hornX, (top + G.height) / 2, 0)
 				* CFrame.Angles(0, math.rad(-side * 90), 0),
-			Color = hex(GATE_STONE),
-			Material = Enum.Material.Basalt,
+			Color = hex(stoneColor),
+			Material = stoneMaterial,
 			CanCollide = false,
 		})
 		-- the ember rim down the horn's outer front edge and three runes up its face, a dim light from the rim
@@ -1374,12 +1961,12 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 			Name = "HornRim",
 			Size = Vector3.new(rim.w, top - 0.6, rim.d),
 			CFrame = base * CFrame.new(side * (G.hornX + G.horn / 2 - rim.w / 2), top / 2 + 0.2, front),
-			Color = hex(GATE_RUNE),
+			Color = hex(runeColor),
 			Material = Enum.Material.Neon,
 			Transparency = rim.t,
 			CanCollide = false,
 		})
-		light(glow, GATE_RUNE, rim.light, rim.brightness)
+		light(glow, runeColor, rim.light, rim.brightness)
 		for k = 0, 2 do
 			part(ctx, model, {
 				Name = "HornRune",
@@ -1387,7 +1974,7 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 				CFrame = base
 					* CFrame.new(side * G.hornX, 4 + k * 4, front)
 					* CFrame.Angles(0, 0, math.rad((k % 2 * 2 - 1) * 18)),
-				Color = hex(GATE_RUNE),
+				Color = hex(runeColor),
 				Material = Enum.Material.Neon,
 				Transparency = rim.t,
 				CanCollide = false,
@@ -1399,27 +1986,28 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 		Name = "Lintel",
 		Size = Vector3.new(L.w, L.h, L.d),
 		CFrame = base * CFrame.new(0, L.y, 0),
-		Color = hex(GATE_STONE),
-		Material = Enum.Material.Basalt,
+		Color = hex(stoneColor),
+		Material = stoneMaterial,
 	})
 	part(ctx, model, {
 		Name = "Threshold",
 		Size = Vector3.new(Portals.GATE.sill.w, G.sill.h, G.sill.d),
 		CFrame = base * CFrame.new(0, G.sill.y, G.sill.z),
-		Color = hex(GATE_STONE),
-		Material = Enum.Material.Basalt,
+		Color = hex(stoneColor),
+		Material = stoneMaterial,
 	})
+	local doorColor = if gate then gate.core.color else "#B8322A"
 	local slab = part(ctx, model, {
 		Name = "Door",
 		Size = Vector3.new(Portals.GATE.door.w, door.h, door.d),
 		CFrame = base * CFrame.new(0, door.y, 0),
-		Color = hex("#B8322A"),
+		Color = hex(doorColor),
 		Material = Enum.Material.Neon,
 		Transparency = 0.1,
 		CanCollide = true,
 	})
 	slab.CanQuery = true
-	light(slab, "#D64A3E", 26, 1.6)
+	light(slab, if gate then gate.light else "#D64A3E", 26, 1.6)
 	-- the door breathes on the client (W31)
 	slab:SetAttribute("Fx", "glow")
 	CollectionService:AddTag(slab, "TownFx")
@@ -1434,7 +2022,21 @@ function Prefabs.dungeonGate(ctx: Context, region: string, x: number, z: number,
 		Material = Enum.Material.Basalt,
 		CanCollide = false,
 	})
-	portalLook(ctx, model, slab, Portals.LOOK.gate)
+	portalLook(ctx, model, slab, if gate then BossGates.palette(region) else Portals.LOOK.gate)
+	if gate then
+		local sparkles = slab:FindFirstChild("Sparkles", true)
+		if sparkles and sparkles:IsA("ParticleEmitter") then
+			sparkles.Color = ColorSequence.new(hex(gate.sparkle))
+		end
+		-- the floor in the gate's frame: the sill's top less its rise over the voxel floor
+		local floor = G.sill.y + G.sill.h / 2 - G.rise
+		for _, side in { -1, 1 } do
+			gateObelisk(ctx, model, base, floor, side, gate)
+		end
+		gateCrest(ctx, model, base, gate, top, floor)
+		model:SetAttribute("GateTheme", gate.theme)
+		model:SetAttribute("GateBoss", gate.boss)
+	end
 	model.PrimaryPart = slab
 	model:SetAttribute("DungeonRegion", region)
 	CollectionService:AddTag(model, "DungeonEntrance")

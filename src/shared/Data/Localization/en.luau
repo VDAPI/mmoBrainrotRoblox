@@ -11808,4 +11808,11 @@ return {
 	["guild.sys.feast"] = "{name} holds the {feast} for {hours} h!",
 	["guild.log.feast"] = "{name} holds the {feast} (◉ {amount}).",
 	["guild.error.feastRunning"] = "This feast is already running.",
+	-- 2026-12-13: the boss gates and the boss's arrival (Data/BossGates, BossGateController, BossIntroController)
+	["bossGate.level"] = "Level {level}",
+	["bossGate.grimrok.tag"] = "The war drums are already beating.",
+	["bossGate.morvane.tag"] = "The dead guard her sleep.",
+	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
+	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
+	["bossIntro.skip"] = "Click or press any key to skip",
 }
