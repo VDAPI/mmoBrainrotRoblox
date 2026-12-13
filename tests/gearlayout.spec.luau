@@ -1034,13 +1034,12 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				local rows = math.floor((case.area.h - top + GearLayout.GAP) / (GearLayout.ROW_TALL + GearLayout.GAP))
 				T.expect({ case.name, rows >= (if phone then 2 else 4) }).toEqual({ case.name, true })
 			end
-			-- the labels of the saved looks' buttons fit their half of the column (Small, the button's padding)
+			-- the label of the saved looks' one button fits the column (Small, the button's padding); owner 2026-12-13:
+			-- no Wear button beside it (a click on a saved look's tile puts it on)
 			for _, lang in { "pl", "en" } do
-				for _, key in { "wardrobe.outfit.wear", "wardrobe.outfit.save" } do
-					local half = W.preview / 2 - 4
-					T.expect({ case.name, lang, key, TextCaps.width(Locale.T(key, nil, lang), 17) + 28 <= half })
-						.toEqual({ case.name, lang, key, true })
-				end
+				local key = "wardrobe.outfit.save"
+				T.expect({ case.name, lang, key, TextCaps.width(Locale.T(key, nil, lang), 17) + 28 <= W.preview })
+					.toEqual({ case.name, lang, key, true })
 			end
 		end
 		-- the window reads it, and the hint's text is behind the (i) when its line has no room

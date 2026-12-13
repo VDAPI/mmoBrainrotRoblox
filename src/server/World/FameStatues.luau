@@ -104,7 +104,8 @@ local function figure(class: string): Model?
 		end
 	end
 	AvatarBuild.solveJoints(npc)
-	AvatarBuild.applyProcedural(npc, spec)
+	-- owner 2026-12-13: stone keeps no layered clothing (it stood off the chest, unfitted): the rigid stand-ins
+	AvatarBuild.applyProcedural(npc, spec, nil, true)
 	return npc
 end
 

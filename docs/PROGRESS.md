@@ -95,7 +95,8 @@
 - **Stroje warstwowe (2026-12-11):** 10 warstw `lc_*` w `Assets.Layered` (zaimportowane, rozłożone 2026-12-12; miejsce
   czeka na Ctrl+S właściciela): mag, kapłan i łowca noszą szaty warstwowe. Nieobejrzane w Studio Play: klatki ciała na
   żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
-  nad szatą. Podglądy w oknach pokazują sztywny zestaw.
+  nad szatą. Podglądy w oknach i posągi pokazują sztywny zestaw. 2026-12-13: warstwy i kopie `lr_*` dwustronne
+  (`DoubleSided`, ustawione przez MCP; miejsce czeka na Ctrl+S właściciela).
 - **Stroje z arkusza (2026-12-12):** 40 strojów w garderobie (12 modeli `kit_lc_*`, każda klasa); 12 zestawów w
   `Assets.ClassLooks` i 60 warstw w `Assets.Layered` zaimportowane i rozłożone (komplet sprawdzony przez MCP: 15/15
   wyglądów, klatki warstw w łańcuchu). Nieobejrzane w Studio Play: kołysanie peleryn, pół fraka i tabardów, hełm

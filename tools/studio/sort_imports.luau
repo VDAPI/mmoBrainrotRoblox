@@ -239,6 +239,12 @@ for _, item in workspace:GetChildren() do
 			table.insert(left, `{item.Name} ({name}: no WrapLayer, import it as layered clothing)`)
 			continue
 		end
+		-- owner 2026-12-13 ("see-through outfits"): a layer's faces are one-sided, so the inside of a wide sleeve or a
+		-- skirt showed the sky; both sides drawn (only Studio may set DoubleSided, a game script may not)
+		local handle = accessory:FindFirstChild("Handle")
+		if handle and handle:IsA("MeshPart") then
+			handle.DoubleSided = true
+		end
 		place(dest, accessory, name)
 		if item ~= accessory then
 			item:Destroy()
@@ -273,6 +279,12 @@ for _, item in workspace:GetChildren() do
 			local model = Instance.new("Model")
 			item.Parent = model
 			item = model
+		end
+		-- a kit's rigid copies of its layers (`lr_*`, the window previews) are one-sided too (see the layers above)
+		for _, d in item:GetDescendants() do
+			if d:IsA("MeshPart") and string.sub(d.Name, 1, 3) == "lr_" then
+				d.DoubleSided = true
+			end
 		end
 		if KIT_ALPHA[name] then
 			for _, d in item:GetDescendants() do

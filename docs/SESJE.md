@@ -16830,3 +16830,17 @@ Zgłoszenia właściciela z gry na żywo.
 - Nowe: `docs/MAPA-KODU.md` (gdzie co leży), `docs/STUDIO-PORZADKI.md` (śmieci w miejscu Studio, lista dla właściciela).
 - Uwaga: `tools/maps/fixture_ashen.luau` daje dziś inne wysokości niż `tests/fixtures/ashenHeights.luau` (Pustkowia
   zmieniły kształt 12-08); fixture zostawiony bez zmian.
+
+### Przezroczyste stroje, posągi, garderoba 2026-12-13 (wątek „Dopasuj stroje do awatarów Roblox”)
+- Przezroczystość: domyślna szata kapłana (12-11) prześwitywała pod rąbkiem i w rękawie (jednostronne ściany).
+  Przez MCP `DoubleSided = true` na 75 uchwytach `Assets.Layered` i 363 częściach `lr_*` w `Assets.ClassLooks`
+  (próba w Edit: ta sama szata na figurze R15 z `WrapTarget` dopasowuje się, z `DoubleSided` widać wnętrze rękawa);
+  `tools/studio/sort_imports.luau` ustawia to przy każdym imporcie. Miejsce czeka na Ctrl+S właściciela.
+- Posągi i podgląd garderoby: `AvatarBuild.applyProcedural(..., rigid)`; `World/FameStatues` i klon postaci w
+  `Screens/Wardrobe` (ścieżka „ten sam strój, który nosisz”, też psuła podgląd przy szybkim przeklikiwaniu).
+- Garderoba: usunięty „Załóż” zestawu (`wardrobe.outfit.wear` → `wardrobe.outfit.clickToWear` w podpowiedzi kafelka),
+  klik w zapisany zestaw go zakłada; `tests/gearlayout.spec` sprawdza tylko „Zapisz obecny” na całą szerokość.
+- `Data/Cosmetics`: `restyle` daje 11 starym strojom (`parts` + kolory ciała) model z arkusza i własne kolory
+  (ranger → `kit_lc_ranger`, paladin i s1 frostwarden → `kit_lc_plate`, shadow → `kit_lc_shade`, royal →
+  `kit_lc_nightlord`, frost → `kit_lc_winter`, ember → `kit_lc_dread`, druid → `kit_lc_monk`, saint → `kit_lc_rose`,
+  VIP herald → `kit_lc_priest`, wayfarer → `kit_lc_wanderer`). Ikony zostały stare (malowane motywy).

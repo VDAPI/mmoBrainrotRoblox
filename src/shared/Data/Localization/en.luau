@@ -8406,7 +8406,7 @@ return {
 	["backpack.overflow"] = "Overflow: take items out before adding new ones.",
 	["backpacks.withPockets"] = "({n} with Merchant's Pockets)",
 	["wardrobe.outfits"] = "Looks",
-	["wardrobe.outfit.wear"] = "Wear",
+	["wardrobe.outfit.clickToWear"] = "Click to wear",
 	["wardrobe.outfit.save"] = "Save current",
 	["wardrobe.outfit.overwrite"] = "Overwrite look {n}?",
 	["wardrobe.outfit.saved"] = "Look {n} saved.",

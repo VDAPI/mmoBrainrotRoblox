@@ -6749,3 +6749,15 @@
   ramkę; komórki zostają, oryginały w `Graphics\_oryginaly\2026-12-12_stroje`.
 - Nowe komórki strojów idą do nowego arkusza `ui_shop_04` (od komórki 192): arkusze 01 i 03 inny wątek wgrał tego
   samego dnia. Zmieniony `ui_shop_02` zostawia stare id do uploadu (stare obrazki w tych samych komórkach, nie znaczki).
+
+## 2026-12-13: przezroczyste stroje, posągi, garderoba (wątek „Dopasuj stroje do awatarów Roblox”)
+- Warstwy strojów (`Assets.Layered`, 75) i ich sztywne kopie `lr_*` w zestawach (363) mają `DoubleSided = true`
+  (ustawione w miejscu przez MCP, `tools/studio/sort_imports.luau` robi to przy imporcie): wnętrze szerokiego rękawa
+  i spódnicy prześwitywało, bo ściany są jednostronne. Sprawdzone w Studio na dopasowanej szacie kapłana.
+- Podgląd w oknie (klon postaci w garderobie) i posągi Sali Sław rysują sztywne zastępstwa warstw
+  (`AvatarBuild.applyProcedural(model, spec, preview, rigid)`): ViewportFrame i posąg bez Humanoida nie dopasowują
+  odzieży warstwowej, surowe warstwy stały obok ciała w pozie spoczynkowej („inny strój na klatce”).
+- Zestawy w garderobie: bez przycisku „Załóż” pod kafelkami (właściciel: dwa „Załóż”, ten nie działał); klik w kafelek
+  z zapisanym zestawem go zakłada, „Zapisz obecny” na całą szerokość. Jedyny „Załóż” to ten wybranej karty.
+- 11 strojów sprzed S132 (8 w sprzedaży: ranger, paladin, shadow, royal, frost, ember, druid, saint; oraz VIP herald,
+  wayfarer, s1 frostwarden) nosi modele z arkusza w własnych kolorach (`Cosmetics.restyle`); id, ceny i ikony bez zmian.

@@ -8404,7 +8404,7 @@ return {
 	["backpack.overflow"] = "Nadmiar: wyjmij przedmiot, zanim dołożysz nowe.",
 	["backpacks.withPockets"] = "({n} z Kieszeniami Kupca)",
 	["wardrobe.outfits"] = "Zestawy",
-	["wardrobe.outfit.wear"] = "Załóż",
+	["wardrobe.outfit.clickToWear"] = "Kliknij, aby założyć",
 	["wardrobe.outfit.save"] = "Zapisz obecny",
 	["wardrobe.outfit.overwrite"] = "Nadpisać zestaw {n}?",
 	["wardrobe.outfit.saved"] = "Zapisano zestaw {n}.",

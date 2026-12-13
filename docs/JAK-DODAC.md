@@ -568,8 +568,11 @@
   zostają, robiono pod obrys starej sztywnej szaty, więc nowa go trzyma (`kitview.kit_on_body(..., covered=True)` daje
   stary obrys), punkty poza klatką zewnętrzną (wypisuje build) tylko w zakryciach (wnętrze rękawa przy tułowiu).
   Import: Studio Import 3D wszystkich `lc_*.fbx`, potem `tools/studio/sort_imports.luau` w Command Bar
-  (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są,
-  nigdy w podglądzie) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
+  (`Assets.Layered.<nazwa>`: Accessory, Handle z WrapLayer; 2026-12-13: ustawia `Handle.DoubleSided` i to samo na
+  kopiach `lr_*` w zestawie, bo ściany warstw są jednostronne i wnętrze rękawa / spódnicy prześwitywało; skrypt gry
+  tej właściwości nie zapisze). W grze `Logic/LayeredLook.worn` (wszystkie warstwy są, nigdy w podglądzie ani na
+  figurze `rigid` z `AvatarBuild.applyProcedural`: ViewportFrame i posąg bez Humanoida nie dopasowują warstw, surowe
+  stały obok ciała) i `AvatarBuild.placeLayered` (`WrapLayer.Order` = `LayeredLooks.ORDER` + k, `AutoSkin`
   wyłączony: własne wagi). Test `layeredlook.spec`.
 - **Strój z garderoby jako odzież warstwowa + zestaw** (2026-12-12): model w `tools/layered/wardrobe.py` (funkcja
   zwracająca `Outfit(model, "kit_lc_<model>", kolory podglądu)`: `o.layer(sufiks, rola, kształt, skirt=, weights=)` od

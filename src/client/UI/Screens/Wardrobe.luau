@@ -581,7 +581,9 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					model = figure
 					AvatarBuild.applyProcedural(figure, spec, true)
 				else
-					AvatarBuild.applyProcedural(clone, spec, not same)
+					-- owner 2026-12-13: a viewport fits no layered clothing (its raw layers stood off the body): the
+					-- layered looks' rigid stand-ins, as on the mannequin
+					AvatarBuild.applyProcedural(clone, spec, not same, true)
 				end
 			end
 		end
@@ -960,6 +962,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 					return
 				end
 				selectedOutfit:set(i)
+				-- owner 2026-12-13: a saved look goes on with the click on its tile (the Wear button under the tiles is
+				-- gone); an empty tile is only picked for "Save current"
+				if outfitAt(Fusion.peek(outfits), i) ~= nil then
+					invoke("OutfitWear", i)
+				end
 			end,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -1004,13 +1011,14 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				if outfit == nil then
 					return Text.get(use, "wardrobe.outfit.empty")
 				end
-				-- S132: the class the look was saved on
+				-- S132: the class the look was saved on; owner 2026-12-13: a click puts it on
+				local wearHint = Text.get(use, "wardrobe.outfit.clickToWear")
 				local class = if type(outfit.class) == "string" then Classes.get(outfit.class) else nil
 				if class then
 					local saved = Text.get(use, "wardrobe.set.class", { class = Text.get(use, class.nameKey) })
-					return `{outfitNames(use, outfit)} · {saved}`
+					return `{outfitNames(use, outfit)} · {saved} · {wearHint}`
 				end
-				return outfitNames(use, outfit)
+				return `{outfitNames(use, outfit)} · {wearHint}`
 			end)
 		)
 		table.insert(tiles, tile)
@@ -1059,24 +1067,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				BackgroundTransparency = 1,
 				[Children] = tiles :: any,
 			}),
+			-- owner 2026-12-13 ("two Wear buttons, the one under the looks does nothing"): no Wear button here any
+			-- more, a click on a saved look's tile puts it on (above); the one Wear is the picked card's
 			Button(scope, {
 				Position = UDim2.fromOffset(0, 22 + OUTFIT_TILE + 6),
-				Size = UDim2.new(0.5, -4, 0, 44),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, "wardrobe.outfit.wear"),
-				Disabled = scope:Computed(function(use): boolean
-					local i = use(selectedOutfit)
-					return outfitAt(use(outfits), i) == nil or i > use(slots)
-				end),
-				OnClick = function()
-					invoke("OutfitWear", Fusion.peek(selectedOutfit))
-				end,
-			}),
-			Button(scope, {
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, 22 + OUTFIT_TILE + 6),
-				Size = UDim2.new(0.5, -4, 0, 44),
+				Size = UDim2.new(1, 0, 0, 44),
 				Variant = "primary",
 				TextSize = Theme.TextSize.Small,
 				Text = Text.T(scope, "wardrobe.outfit.save"),

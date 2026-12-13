@@ -1640,6 +1640,114 @@ sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 1300, "★", {
 	gilt = "#E2C25A",
 }, ROBE_BODY, GOWN_GEAR)
 
+-- Owner 2026-12-13 ("the first 5 outfits for sale under Shared are broken: nothing on them, only colours"): the outfits
+-- from before S132 (body colours and a part or two drawn from blocks) wear a sheet model each, in colours of their own
+-- that no sheet outfit on the same model has. Their ids, prices and icons stay.
+local function restyle(
+	id: string,
+	kit: string,
+	colors: ClassLooks.Colors,
+	body: { [string]: string }?,
+	garments: { Garment }
+)
+	for _, def in LIST do
+		if def.id == id and def.kind == "outfit" then
+			def.color = colors.main
+			def.color2 = colors.second
+			def.parts = nil
+			def.outfit = { colors = colors, body = body, garments = garments, shirt = 0, pants = 0, kit = kit }
+			return
+		end
+	end
+	error(`Cosmetics.restyle: no outfit {id}`)
+end
+restyle("outfit_ranger", "kit_lc_ranger", {
+	main = "#3E5B33",
+	second = "#6B4E2E",
+	trim = "#D8C8A0",
+	leather = "#4A3424",
+	metal = "#7A7468",
+}, nil, RANGER_GEAR)
+restyle("outfit_paladin", "kit_lc_plate", {
+	main = "#D8D2C0",
+	second = "#C9A45C",
+	trim = "#F2E6C0",
+	leather = "#6A4A2A",
+	metal = "#CFC8B6",
+	gilt = "#E2B85A",
+}, nil, PLATE_GEAR)
+restyle("outfit_shadow", "kit_lc_shade", {
+	main = "#2A1A3A",
+	second = "#5A2A7A",
+	trim = "#C890FF",
+	leather = "#1E1622",
+	metal = "#8A7A9A",
+}, ROBE_BODY, SHADE_GEAR)
+restyle("outfit_royal", "kit_lc_nightlord", {
+	main = "#6B1F2A",
+	second = "#E8C25A",
+	trim = "#F4E2A0",
+	leather = "#2A1A14",
+	metal = "#B8A27A",
+	gilt = "#E8C25A",
+}, ROBE_BODY, NIGHTLORD_GEAR)
+restyle("outfit_frost", "kit_lc_winter", {
+	main = "#BFE3F2",
+	second = "#4A8FE7",
+	trim = "#EAF6FF",
+	leather = "#5A6A7A",
+	metal = "#8AA8C8",
+	gilt = "#DDEEFF",
+	fur = "#FFFFFF",
+}, ROBE_BODY, WINTER_GEAR)
+restyle("outfit_ember", "kit_lc_dread", {
+	main = "#7A2A12",
+	second = "#FF8A2A",
+	trim = "#FFC24A",
+	leather = "#3A1E12",
+	metal = "#4A3A34",
+	gilt = "#E0A040",
+	fur = "#3A2A22",
+}, ROBE_BODY, DREAD_GEAR)
+restyle("outfit_druid", "kit_lc_monk", {
+	main = "#5E7A3A",
+	second = "#A88A5A",
+	trim = "#E0D0A0",
+	leather = "#6A4A2A",
+	metal = "#7A6A4A",
+}, ROBE_BODY, MONK_GEAR)
+restyle("outfit_saint", "kit_lc_rose", {
+	main = "#F4EFE0",
+	second = "#FFD86A",
+	trim = "#FFF8E0",
+	leather = "#8A6A3A",
+	metal = "#D8C8A0",
+	gilt = "#F2C84A",
+}, ROBE_BODY, GOWN_GEAR)
+restyle("outfit_vip_herald", "kit_lc_priest", {
+	main = "#1F2E5A",
+	second = "#E8C25A",
+	trim = "#C8D4F0",
+	leather = "#3A2A1E",
+	metal = "#B8A27A",
+	gilt = "#E8C25A",
+}, ROBE_BODY, PRIEST_GEAR)
+restyle("outfit_wayfarer", "kit_lc_wanderer", {
+	main = "#4A3E2E",
+	second = "#7A2E22",
+	trim = "#D8C8A8",
+	leather = "#A8865A",
+	metal = "#6A5A4A",
+}, ROBE_BODY, WANDERER_GEAR)
+restyle("outfit_s1_frostwarden", "kit_lc_plate", {
+	main = "#1E2A4A",
+	second = "#C9D8E8",
+	trim = "#9ED8FF",
+	leather = "#2A3442",
+	metal = "#9DB4C8",
+	gilt = "#DDEEFF",
+}, nil, PLATE_GEAR)
+
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.
 -- Off the wiki until the merchant's article.
