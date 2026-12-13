@@ -16844,6 +16844,7 @@ Zgłoszenia właściciela z gry na żywo.
   (ranger → `kit_lc_ranger`, paladin i s1 frostwarden → `kit_lc_plate`, shadow → `kit_lc_shade`, royal →
   `kit_lc_nightlord`, frost → `kit_lc_winter`, ember → `kit_lc_dread`, druid → `kit_lc_monk`, saint → `kit_lc_rose`,
   VIP herald → `kit_lc_priest`, wayfarer → `kit_lc_wanderer`). Ikony zostały stare (malowane motywy).
+
 ### Ranking tygodnia: jeden, zdobyte poziomy (2026-12-13, wątek „Popraw listę pod podium w rankingach”)
 - Okno Rankingi: przy rozwiniętym podium tabela zaczyna się od 4. miejsca.
 - Ranking tygodnia bez przedziałów: `Exp.levelsWorth`, `LevelService.ExpGained` (4. argument: poziomy),
