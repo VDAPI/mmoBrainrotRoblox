@@ -1,14 +1,15 @@
-# Brakujące grafiki (jedna lista, stan 2026-12-13)
+# Brakujące grafiki (jedna lista, stan 2026-12-14)
 
 Jedyna aktualna lista. Starsze (BRAKI-GRAFIK-3, -4, -5) są w `docs/archiwum/`.
 
-Sprawdzone w kodzie na `main` (4881bd4b) skryptem w Lune: każdy obrazek, o który gra może poprosić
+Sprawdzone w kodzie na `main` (039b6713, 2026-12-14: 0 brakujących obrazków, 0 przedmiotów bez ikony) skryptem w Lune: każdy obrazek, o który gra może poprosić
 (`Logic/UiArtKeys` → `UiArt.cell`/`UiArt.single`), każdy przedmiot (`ItemIcons.candidates` → `ItemIconAtlas.PNG`),
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
 **Dla Ciebie: 29 nowych symbolicznych ikon emotek w Gemini (A6) + 11 modeli Tripo (sekcja B).**
-**W trakcie: nic** (sekcja C: ikony strojów zrobione i wgrane 12.12).
+**W trakcie: nic** (sekcja C). Wszystkie atlasy wgrane; id `ui_shop_02`, `ui_shop_05`, `ui_status_01` (wgrane 14.12) wpisuje wątek testów w Studio.
+Nowe ikony emotek z A6 składa i podpina wątek emotek.
 
 Co się zmieniło od części 5 (2026-12-09):
 - Zrobione i usunięte z listy: 8 ikon unikatów Hrimvalda, fryzury `look_hair_mane` i `look_hair_warrior`.
