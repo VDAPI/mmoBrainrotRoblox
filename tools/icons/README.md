@@ -145,3 +145,15 @@ i `import_ui.py` pomijają je (sekcja „Zablokowane” w raporcie) i usuwają i
 `npm run art` pomija je na wiki. Poprawiony plik (inne bajty) wraca z ostrzeżeniem: obejrzeć przed wgraniem. Przed
 każdym wgraniem obejrzyj atlas lub obraz, który wysyłasz; zły obrazek dopisz do listy (sha256 z
 `content_block.file_hash`).
+
+## Ikony emotek (2026-12-14)
+
+Symboliczne ikony 29 emotek rysuje `emote_icons.py` (SVG → PNG przez `cairosvg`, `pip install cairosvg`), bez AI:
+jeden duży symbol, gruby ciemny kontur, płaski kolor z jednym cieniem, własny kolor każdej emotki, ciemny kafelek.
+
+```
+python tools/icons/emote_icons.py <folder> [--svg] [--only emote_wave,emote_nod]
+```
+
+Pliki `emote_<id>.png` do `Graphics\tylko_2d\kosmetyki\`, potem `import_ui.py --only kosmetyki` (nieprzezroczysty
+PNG = kafelek; komórki zostają na swoich miejscach w atlasie `shop`).

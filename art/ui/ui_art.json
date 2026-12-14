@@ -728,175 +728,175 @@
   },
   "kosmetyki/emote_beckon": {
    "atlas": "shop",
-   "h": "9d88a6451562",
+   "h": "6a513a797598",
    "i": 249,
    "src": "tylko_2d/kosmetyki/emote_beckon.png"
   },
   "kosmetyki/emote_bow": {
    "atlas": "shop",
-   "h": "b8009aa12a34",
+   "h": "4689a4b6f09a",
    "i": 62,
    "src": "tylko_2d/kosmetyki/emote_bow.png"
   },
   "kosmetyki/emote_cheer": {
    "atlas": "shop",
-   "h": "d1231c5c8cae",
+   "h": "4013008711f7",
    "i": 63,
    "src": "tylko_2d/kosmetyki/emote_cheer.png"
   },
   "kosmetyki/emote_clap": {
    "atlas": "shop",
-   "h": "fa6a23080e55",
+   "h": "5f76068ee71a",
    "i": 250,
    "src": "tylko_2d/kosmetyki/emote_clap.png"
   },
   "kosmetyki/emote_dance": {
    "atlas": "shop",
-   "h": "8f493bfb5e68",
+   "h": "0bc9d85bc6a4",
    "i": 251,
    "src": "tylko_2d/kosmetyki/emote_dance.png"
   },
   "kosmetyki/emote_dance2": {
    "atlas": "shop",
-   "h": "f2b1edc8e8d8",
+   "h": "ef5efde05a43",
    "i": 252,
    "src": "tylko_2d/kosmetyki/emote_dance2.png"
   },
   "kosmetyki/emote_dance3": {
    "atlas": "shop",
-   "h": "79c798d7cddd",
+   "h": "594dce4d389a",
    "i": 253,
    "src": "tylko_2d/kosmetyki/emote_dance3.png"
   },
   "kosmetyki/emote_facepalm": {
    "atlas": "shop",
-   "h": "d293e6c9167d",
+   "h": "3f878cd56fa0",
    "i": 254,
    "src": "tylko_2d/kosmetyki/emote_facepalm.png"
   },
   "kosmetyki/emote_flex": {
    "atlas": "shop",
-   "h": "4fd88f708739",
+   "h": "d7d0ecbc2cd0",
    "i": 255,
    "src": "tylko_2d/kosmetyki/emote_flex.png"
   },
   "kosmetyki/emote_headshake": {
    "atlas": "shop",
-   "h": "b9cf183bd07e",
+   "h": "bf07a19b3b8c",
    "i": 256,
    "src": "tylko_2d/kosmetyki/emote_headshake.png"
   },
   "kosmetyki/emote_heart": {
    "atlas": "shop",
-   "h": "39a8cbb7ebee",
+   "h": "fda9d3630611",
    "i": 257,
    "src": "tylko_2d/kosmetyki/emote_heart.png"
   },
   "kosmetyki/emote_jig": {
    "atlas": "shop",
-   "h": "3057e75d73f6",
+   "h": "e7170060ccf7",
    "i": 258,
    "src": "tylko_2d/kosmetyki/emote_jig.png"
   },
   "kosmetyki/emote_joy": {
    "atlas": "shop",
-   "h": "2e1ca1d11435",
+   "h": "885af34a0d2f",
    "i": 259,
    "src": "tylko_2d/kosmetyki/emote_joy.png"
   },
   "kosmetyki/emote_kneel": {
    "atlas": "shop",
-   "h": "170d7cff19bf",
+   "h": "d4d19bff58f0",
    "i": 64,
    "src": "tylko_2d/kosmetyki/emote_kneel.png"
   },
   "kosmetyki/emote_laugh": {
    "atlas": "shop",
-   "h": "8dc1a127ca86",
+   "h": "2a5be7ddbdd0",
    "i": 260,
    "src": "tylko_2d/kosmetyki/emote_laugh.png"
   },
   "kosmetyki/emote_lookout": {
    "atlas": "shop",
-   "h": "b9cdedd75721",
+   "h": "9b75764ca1ba",
    "i": 261,
    "src": "tylko_2d/kosmetyki/emote_lookout.png"
   },
   "kosmetyki/emote_meditate": {
    "atlas": "shop",
-   "h": "963ce5a47518",
+   "h": "431e8c6503d8",
    "i": 262,
    "src": "tylko_2d/kosmetyki/emote_meditate.png"
   },
   "kosmetyki/emote_nap": {
    "atlas": "shop",
-   "h": "5e9e60917d1d",
+   "h": "ff41042535f1",
    "i": 263,
    "src": "tylko_2d/kosmetyki/emote_nap.png"
   },
   "kosmetyki/emote_nod": {
    "atlas": "shop",
-   "h": "13f45451cfc2",
+   "h": "f8f3bc376102",
    "i": 264,
    "src": "tylko_2d/kosmetyki/emote_nod.png"
   },
   "kosmetyki/emote_point": {
    "atlas": "shop",
-   "h": "6790d420acc6",
+   "h": "59c13d8cce5c",
    "i": 65,
    "src": "tylko_2d/kosmetyki/emote_point.png"
   },
   "kosmetyki/emote_ponder": {
    "atlas": "shop",
-   "h": "bd714a3e9398",
+   "h": "7e588a3086f1",
    "i": 66,
    "src": "tylko_2d/kosmetyki/emote_ponder.png"
   },
   "kosmetyki/emote_s1_breath": {
    "atlas": "shop",
-   "h": "157469137119",
+   "h": "214d00f67364",
    "i": 67,
    "src": "tylko_2d/kosmetyki/emote_s1_breath.png"
   },
   "kosmetyki/emote_s1_brushfrost": {
    "atlas": "shop",
-   "h": "25548b29f829",
+   "h": "e9c615ccf3b9",
    "i": 68,
    "src": "tylko_2d/kosmetyki/emote_s1_brushfrost.png"
   },
   "kosmetyki/emote_sad": {
    "atlas": "shop",
-   "h": "e7cca0224215",
+   "h": "adb4072ee045",
    "i": 265,
    "src": "tylko_2d/kosmetyki/emote_sad.png"
   },
   "kosmetyki/emote_salute": {
    "atlas": "shop",
-   "h": "65c80624e9a6",
+   "h": "14d4476a293c",
    "i": 69,
    "src": "tylko_2d/kosmetyki/emote_salute.png"
   },
   "kosmetyki/emote_shrug": {
    "atlas": "shop",
-   "h": "3acaed78b3c7",
+   "h": "b13a10fa73ea",
    "i": 266,
    "src": "tylko_2d/kosmetyki/emote_shrug.png"
   },
   "kosmetyki/emote_sit": {
    "atlas": "shop",
-   "h": "3c17ca8223c1",
+   "h": "210b33923613",
    "i": 70,
    "src": "tylko_2d/kosmetyki/emote_sit.png"
   },
   "kosmetyki/emote_stretch": {
    "atlas": "shop",
-   "h": "82fc755da37b",
+   "h": "54f3aa8f35f1",
    "i": 267,
    "src": "tylko_2d/kosmetyki/emote_stretch.png"
   },
   "kosmetyki/emote_wave": {
    "atlas": "shop",
-   "h": "51a2c19d273e",
+   "h": "0b721f0e733b",
    "i": 71,
    "src": "tylko_2d/kosmetyki/emote_wave.png"
   },
@@ -3735,11 +3735,11 @@
   "ui_emblems_01.png": "76275a2f51de",
   "ui_hud_01.png": "300bf67383f4",
   "ui_map_01.png": "9d32f0d60761",
-  "ui_shop_01.png": "29a59affc4d9",
-  "ui_shop_02.png": "04a30f758dec",
+  "ui_shop_01.png": "2d39e68429d1",
+  "ui_shop_02.png": "02cc3ffd1b49",
   "ui_shop_03.png": "72fb3aafbcf6",
-  "ui_shop_04.png": "797f2374062a",
-  "ui_shop_05.png": "95afa7c1ec38",
+  "ui_shop_04.png": "2016d070a36d",
+  "ui_shop_05.png": "6d50ab447c92",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "1c173c1d3b63",
