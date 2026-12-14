@@ -90,7 +90,7 @@ commands.adminlog = function(player, args)
 			user = entry.user,
 			command = entry.command,
 			args = entry.args,
-			ok = if entry.ok then "✔" else "✖",
+			ok = if entry.ok then "✓" else "×",
 		})
 	end
 end

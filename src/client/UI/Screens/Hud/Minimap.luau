@@ -77,6 +77,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SIZE = 220
+local NAME_MIN = 11 -- the smallest text of the area's name under the minimap
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
 local MONSTER_RANGE = 140
 local MONSTER_DOTS = 60
@@ -937,10 +938,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 				PaddingTop = UDim.new(0, 6),
 				PaddingBottom = UDim.new(0, 6),
 			}),
-			-- a long area name shrinks a little before it is cut
+			-- a long area name shrinks before it is cut (Studio test 2026-12-14: at Caption "Nawiedzone Ruiny · 24–31"
+			-- lost its levels)
 			scope:New("UITextSizeConstraint")({
 				MaxTextSize = Theme.TextSize.Body,
-				MinTextSize = Theme.TextSize.Caption,
+				MinTextSize = NAME_MIN,
 			}),
 		},
 	}) :: TextLabel

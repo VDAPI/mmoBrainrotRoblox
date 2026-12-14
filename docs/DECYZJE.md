@@ -6790,3 +6790,9 @@
 - Zestaw jest skinned mesh z kopią szkieletu wierzchowca (kości o tych samych nazwach), bo MeshPart ze skórą słucha
   tylko własnych kości; `QuadRig` kopiuje na nie Transform kości ciała.
 - Zestaw zdjęty z wierzchowca nie wpływa na strój: przebranie postaci (`wearOutfit`) nie zmienia już wyglądu wierzchowca.
+
+### Test w Studio 2026-12-14
+- Znak ukończenia to „✓”, nie „✔”: Roblox rysuje „✔”, „✖” i „🐾” jako ciemne emoji, niewidoczne na ciemnym tle.
+- Na starcie rundy areny klient zamyka okna i ustawia kamerę na przeciwnika; Krwawy Księżyc barwi też chmury.
+- Cel dalej niż 250 studów albo martwy przepada, a auto-atak gaśnie, gdy cel przestaje być wrogi.
+- `SpawnPoint` to niewidoczny znacznik (był żółtym kwadratem neonu pod graczem po każdym przybyciu).

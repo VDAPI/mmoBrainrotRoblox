@@ -25,6 +25,8 @@ export type Sky = {
 	brightness: number, -- multiplier
 	saturation: number, -- added
 	haze: number, -- added to the atmosphere haze
+	clouds: string, -- colour the clouds go to (they cover most of the sky)
+	cloudsMix: number,
 	fade: number, -- seconds of the transition
 }
 
@@ -106,6 +108,8 @@ return table.freeze({
 			brightness = 0.75,
 			saturation = -0.1,
 			haze = 1.2,
+			clouds = "#9A1E20",
+			cloudsMix = 0.85,
 			fade = 3,
 		} :: Sky),
 	}),

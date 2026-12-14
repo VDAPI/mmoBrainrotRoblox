@@ -1,6 +1,6 @@
 --!strict
 -- Objective rows of a quest (S29, DESIGN §20): one list for the tracker, the journal, the NPC dialog and the world
--- map cards. Every objective stays in the list; finished ones are marked done (the UI draws them green with a "✔")
+-- map cards. Every objective stays in the list; finished ones are marked done (the UI draws them green with a "✓")
 -- and, once all are done, the list carries the turn-in NPC ("Return to: <NPC>"). Pure functions (Lune tests).
 -- `seen` remembers which rows were already done, so a row pulses once in the moment it is finished.
 
@@ -34,7 +34,7 @@ export type Seen = { [string]: { [number]: boolean } }
 
 export type Label = (objective: Objective, have: number) -> string
 
-QuestRows.DONE_MARK = "✔"
+QuestRows.DONE_MARK = "✓"
 QuestRows.OPEN_MARK = "•"
 
 -- Rows of a quest's objectives with their progress. `label` names an objective (the client passes the localized
@@ -71,7 +71,7 @@ function QuestRows.build(objectives: { Objective }, progress: { number }?, turnI
 	}
 end
 
--- The row's line with its mark: "✔ Defeat: Grey Wolf 8/8" / "• Defeat: Grey Wolf 3/8".
+-- The row's line with its mark: "✓ Defeat: Grey Wolf 8/8" / "• Defeat: Grey Wolf 3/8".
 function QuestRows.line(row: Row): string
 	return `{if row.done then QuestRows.DONE_MARK else QuestRows.OPEN_MARK} {row.text}`
 end

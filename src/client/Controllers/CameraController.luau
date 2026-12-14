@@ -288,6 +288,15 @@ function CameraController.Release(owner: string)
 	settle(wasHolder)
 end
 
+-- Studio test 2026-12-14: the next teleport (a round of an arena match) ends with the camera behind the character, as a
+-- new character's does: the server turns the fighter to the opponent, the camera kept looking where it did.
+function CameraController.FaceAfterTeleport()
+	resetArmed = true
+	resetFrames = 0
+	armedAt = os.clock()
+	resetUntil = armedAt + RESET_WAIT
+end
+
 -- The owner of the camera now (nil: the player's camera).
 function CameraController.Holder(): string?
 	return CameraLease.holder(lease)

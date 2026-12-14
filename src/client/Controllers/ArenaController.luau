@@ -34,7 +34,7 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local ArenaController = {
 	Name = "ArenaController",
-	Deps = { "WindowManager", "UIController", "SfxController" },
+	Deps = { "WindowManager", "UIController", "SfxController", "CameraController" },
 }
 
 local STATUS_EVERY = 10
@@ -42,6 +42,7 @@ local TOURNEY_EVERY = 30 -- s between two TourneyInfo calls while the tab is ope
 
 local scope = Fusion.scoped(Fusion)
 local WindowManager: any
+local CameraController: any
 local UIController: any
 local SfxController: any
 
@@ -263,6 +264,7 @@ end
 
 function ArenaController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
+	CameraController = registry.Get("CameraController")
 	UIController = registry.Get("UIController")
 	SfxController = registry.Get("SfxController")
 	WindowManager.Register({
@@ -334,6 +336,7 @@ function ArenaController.Start()
 	end)
 	-- a new match offer rings (the quest jingle: a short, clear call)
 	local lastOffer: string? = nil
+	local lastRound: string? = nil
 	scope:Observer(live):onChange(function()
 		local value = Fusion.peek(live)
 		local offer = if type(value) == "table" then value.offer else nil
@@ -342,6 +345,15 @@ function ArenaController.Start()
 			SfxController.Ui("ui.quest")
 		end
 		lastOffer = id
+		-- Studio test 2026-12-14: a round we fight in begins: the windows (often this one, where the queue was joined)
+		-- no longer cover the sand, and the camera turns to the opponent
+		local match = if type(value) == "table" then value.match else nil
+		local round = if type(match) == "table" and match.side ~= 0 then `{match.id}:{match.round}` else nil
+		if round and round ~= lastRound and match.phase == "countdown" then
+			WindowManager.CloseAll()
+			CameraController.FaceAfterTeleport()
+		end
+		lastRound = round
 	end)
 end
 

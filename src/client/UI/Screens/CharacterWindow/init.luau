@@ -136,7 +136,7 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 					return Text.get(use, "charSelect.classLevel", { class = className, level = use(level) or 1 })
 				end),
 				FontFace = Theme.Fonts.Body,
-				TextSize = if touch then Theme.TextSize.Small else Theme.TextSize.Body,
+				TextSize = Theme.TextSize.Small, -- at Body "Wojownik · Poziom 60" lost its level
 				TextColor3 = Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,

@@ -224,6 +224,17 @@ local function applyTerrainColors(mapId: string)
 	end
 end
 
+local eventTint: EventTint? = nil
+local eventTarget = 0
+local eventMix = 0
+
+-- The clouds' colour of a map, reddened by the Blood Moon (Studio test 2026-12-14: grey clouds hid the red sky).
+local function cloudColor(color: string): Color3
+	local base = Color3.fromHex(color)
+	local e = eventTint
+	return if e and eventMix > 0 then base:Lerp(e.clouds, e.cloudsMix * eventMix) else base
+end
+
 -- W01: bloom, sun rays, far blur and clouds of a map at the current graphics level, tweened over `seconds`.
 local function applyPost(map: Maps.MapDef, seconds: number, clock: number?)
 	local look = MapLooks.of(map.id)
@@ -253,7 +264,7 @@ local function applyPost(map: Maps.MapDef, seconds: number, clock: number?)
 		end
 		local c = clouds :: Clouds
 		c.Enabled = true
-		TweenService:Create(c, info, { Cover = want.cover, Density = want.density, Color = Color3.fromHex(want.color) })
+		TweenService:Create(c, info, { Cover = want.cover, Density = want.density, Color = cloudColor(want.color) })
 			:Play()
 	elseif clouds then
 		clouds.Enabled = false
@@ -298,11 +309,10 @@ export type EventTint = {
 	brightness: number, -- multiplier
 	saturation: number, -- added
 	haze: number, -- added
+	clouds: Color3,
+	cloudsMix: number,
 	fade: number, -- seconds
 }
-local eventTint: EventTint? = nil
-local eventTarget = 0
-local eventMix = 0
 
 function WorldController.SetEventTint(tint: EventTint?)
 	if tint then
@@ -989,6 +999,7 @@ function WorldController.Start()
 	-- changes.
 	local accumulator = 0
 	local sinceMod = 0
+	local cloudsDirty = false
 	RunService.Heartbeat:Connect(function(dt: number)
 		accumulator += dt
 		sinceMod += dt
@@ -999,6 +1010,7 @@ function WorldController.Start()
 				then math.min(eventTarget, eventMix + dt / fade)
 				else math.max(eventTarget, eventMix - dt / fade)
 			modulationDirty = true
+			cloudsDirty = true
 		end
 		local cycle = accumulator >= 1
 		local mood = modulationDirty and sinceMod >= 0.1
@@ -1024,6 +1036,14 @@ function WorldController.Start()
 		if cycle and map.dayNight then
 			-- the painted night sky swaps in by the hour (no-op while the key stays)
 			applySky(MapLooks.of(map.id), lightingProps.ClockTime)
+		end
+		if cloudsDirty then
+			cloudsDirty = false
+			local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
+			local look = MapLooks.of(map.id).clouds
+			if clouds and look then
+				clouds.Color = cloudColor(look.color)
+			end
 		end
 		for key, value in lightingProps do
 			(Lighting :: any)[key] = value

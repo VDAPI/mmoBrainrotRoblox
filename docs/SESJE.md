@@ -16879,3 +16879,12 @@ Zgłoszenia właściciela z gry na żywo.
   wierzchowca (strzałki ‹ ›), okno wierzchowców pokazuje wygląd każdego.
 - Testy: `tests/mounts.spec` (wyglądy per wierzchowiec), `weeklyoffer` 350 tygodni (pula 154).
 - Nie sprawdzone w Studio: zestawy czekają na import właściciela (`do_wgrania\wierzchowce_wyglady`).
+
+### Test gry w Studio 2026-12-14 (2 klientów, pamięć zamiast DataStore)
+- Sprawdzone: start, kreator, HUD, 35 okien, arena 1 na 1 (kolejka, rating, żetony), Krwawy Księżyc od startu do nagród,
+  walka, wierzchowce, boss świata, 4 bossy lochów, krainy i dwie jaskinie. Konsola bez błędów gry.
+- Poprawki: `TargetController` (Tab, gracze, martwy i daleki cel), `ArenaController` + `CameraController.FaceAfterTeleport`,
+  `BloodMoonController` / `WorldController` (chmury), `Scale.CoverSize` (przyciemnienia na cały ekran), `CharacterSelect`,
+  `Minimap`, `Wardrobe`, `CharacterWindow`, `World/Build` (SpawnPoint), znak „✓”, nazwy przedmiotów w powiadomieniach
+  (`TutorialService`, `QuestService`, `SeasonService`), `Leaderboard.parseKey` (ujemne id graczy testowych).
+- Nie sprawdzone: turniej i 3 na 3 (za mało RAM na 4–6 klientów), wydarzenia świata (blokuje je okno bossa świata).

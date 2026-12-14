@@ -734,7 +734,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			table.insert(list, {
 				Key = CLASS_DEFAULT,
 				Group = "owned",
-				Name = if isOn then `✔ {name}` else name,
+				Name = if isOn then `✓ {name}` else name,
 				Icon = swatch(
 					if classLook then classLook.outfit.colors.main else UiPalette.neutral.swatch,
 					if class then class.icon else "",
@@ -742,7 +742,7 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				),
 				Tip = name,
 				Caption = name,
-				Badge = if isOn then "✔" else nil,
+				Badge = if isOn then "✓" else nil,
 				Dim = not isMine,
 				Note = note,
 				Actions = if isOn
@@ -881,13 +881,13 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			table.insert(list, {
 				Key = def.id,
 				Group = group,
-				Name = if isOn then `✔ {name}` else name,
+				Name = if isOn then `✓ {name}` else name,
 				Price = if isOwned or earned then nil else { currency = "dragon", amount = price },
 				Icon = swatch(def.color, def.icon, UiArt.cosmetic(def.id)),
 				Tip = name,
 				TipDetails = if bonus ~= "" then bonus else nil,
 				Caption = if isOwned or earned then name else nil,
-				Badge = if isOn then "✔" elseif price < def.price and not isOwned then "%" else nil,
+				Badge = if isOn then "✓" elseif price < def.price and not isOwned then "%" else nil,
 				Dim = earned or (otherClass and isOwned),
 				Note = table.concat(notes, " · "),
 				Actions = actions,
@@ -1408,7 +1408,11 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 			-- S132: "Change appearance" (the look window) and the mode line over the preview of the look group
 			Button(scope, {
 				Name = "ChangeLook",
-				Position = UDim2.fromOffset(10, 10),
+				-- under the try-on line of the outfit and dye tabs (Studio test 2026-12-14: the line covered it)
+				Position = scope:Computed(function(use): UDim2
+					local k = use(kind)
+					return UDim2.fromOffset(10, if k == "outfit" or k == "dye" then 44 else 10)
+				end),
 				Size = UDim2.fromOffset(190, 44),
 				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,

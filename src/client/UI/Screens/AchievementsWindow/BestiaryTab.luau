@@ -51,7 +51,7 @@ local TOP = 44
 
 -- The sign of a family on a known monster's tile.
 local FAMILY_GLYPH: { [string]: string } = {
-	animal = "🐾",
+	animal = "🐺",
 	humanoid = "⚔",
 	undead = "☠",
 	beast = "🐺",

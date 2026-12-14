@@ -400,7 +400,7 @@ local function accept(player: Player, npcId: string): (boolean, string?)
 	local start: { { id: string, n: number } } = quest.start or {}
 	for _, item in start do
 		InventoryService.GiveNew(player, item.id, item.n)
-		Net.Fire(player, "Toast", "quest.say.gift", { item = `@item.{item.id}.name`, n = item.n }, "success")
+		Net.Fire(player, "Toast", "quest.say.gift", { item = `#item:{item.id}:0`, n = item.n }, "success")
 	end
 	queueScenes(player, quest.id, "accept")
 	catchUp(player)
@@ -492,7 +492,7 @@ local function say(player: Player, questId: string, choiceId: string): (boolean,
 			return false, "inventory.full"
 		end
 		InventoryService.GiveNew(player, effect.id, effect.n)
-		Net.Fire(player, "Toast", "quest.say.gift", { item = `@item.{effect.id}.name`, n = effect.n }, "success")
+		Net.Fire(player, "Toast", "quest.say.gift", { item = `#item:{effect.id}:0`, n = effect.n }, "success")
 	end
 	PlayerStateService.Set(player, { "character", "quests", "said", questId }, choiceId)
 	return true, nil

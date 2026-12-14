@@ -195,7 +195,7 @@ commands.side = function(player, args)
 				local list: { Quests.SideQuest } = Quests.Side.byArc[arc] or {}
 				for _, quest in list do
 					local state = if SideQuests.isDone(char.quests, quest.id)
-						then "✔"
+						then "✓"
 						elseif SideQuests.isActive(char.quests, quest.id) then "…"
 						elseif SideQuests.canAccept(char.quests, char.level, quest) then "!"
 						else "·"
@@ -276,7 +276,7 @@ commands.scene = function(player, args)
 				local value = scenes[scene.id]
 				reply(player, "admin.scene.line", {
 					id = scene.id,
-					state = if value == true then "✔" elseif value == false then "…" else "·",
+					state = if value == true then "✓" elseif value == false then "…" else "·",
 				})
 			end
 		elseif action == "reset" and QuestService.ResetScenes(player) then

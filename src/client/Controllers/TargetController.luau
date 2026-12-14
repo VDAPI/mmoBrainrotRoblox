@@ -73,6 +73,8 @@ TargetController.Hover = scope:Value(nil :: Model?)
 
 local PICK_RADIUS = 70 -- pixels around the cursor that still count as clicking an enemy
 local TAB_RANGE = 60
+local FRIEND_PENALTY = 1000 -- Tab: a player we cannot fight comes after every enemy in range
+local TARGET_LOST = 250 -- studs: a target this far is dropped, as the server does (a teleport, another map)
 local RETARGET_RANGE = 35 -- studs: auto target only picks monsters this close
 local RETALIATE_RANGE = RETARGET_RANGE -- S134d: fight back only monsters this close
 local HOLD_PICK_RANGE = 30 -- studs from the character for "hold LMB" picks
@@ -135,7 +137,13 @@ local function entityModel(instance: Instance?): Model?
 end
 
 local function isAlive(model: Model): boolean
-	return model.Parent ~= nil and model:GetAttribute("Dead") ~= true
+	if model.Parent == nil or model:GetAttribute("Dead") == true then
+		return false
+	end
+	-- Studio test 2026-12-14: only monsters carry `Dead`; a defeated player stayed the target and the killer ran after
+	-- them, after a teleport even across maps
+	local humanoid = if Players:GetPlayerFromCharacter(model) then model:FindFirstChildOfClass("Humanoid") else nil
+	return humanoid == nil or humanoid.Health > 0
 end
 
 local function isMonster(model: Model): boolean
@@ -404,7 +412,7 @@ local function candidates(includePlayers: boolean): { Model }
 	if includePlayers then
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
-			if other ~= player and character and character:GetAttribute("EntityId") then
+			if other ~= player and character and character:GetAttribute("EntityId") and isAlive(character) then
 				table.insert(list, character)
 			end
 		end
@@ -444,6 +452,9 @@ function TargetController.FindNearest(range: number, includePlayers: boolean, in
 				local facing = camera.CFrame.LookVector:Dot(offset.Unit)
 				if not inFront or facing > 0.2 then
 					local score = distance * (2 - facing)
+					if not isMonster(model) and not isHostile(model) then
+						score += FRIEND_PENALTY -- enemies first, also in a 3v3 with the team in front
+					end
 					if score < bestScore then
 						best = model
 						bestScore = score
@@ -888,10 +899,19 @@ local function approachStep()
 		retarget()
 		return
 	end
+	local root = myRoot()
+	if root and (target:GetPivot().Position - root.Position).Magnitude > TARGET_LOST then
+		TargetController.Clear()
+		return
+	end
+	-- a duel or a match ended, or a safe zone: the attack must not go on by itself once PvP is on again
+	if attacking and not serverDriven and not isHostile(target) then
+		TargetController.Stop()
+		return
+	end
 	if not approaching then
 		return
 	end
-	local root = myRoot()
 	local humanoid = myHumanoid()
 	if not root or not humanoid or humanoid.Health <= 0 then
 		return
@@ -1094,7 +1114,13 @@ function TargetController.Start()
 			end
 			return
 		end
-		if processed or input.UserInputType ~= Enum.UserInputType.Keyboard then
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return
+		end
+		-- Studio test 2026-12-14: Roblox's player list folds on Tab and marks every Tab as processed, so the key never
+		-- reached the targeting; Tab counts unless the player is typing.
+		local tab = input.KeyCode == Enum.KeyCode.Tab and UserInputService:GetFocusedTextBox() == nil
+		if processed and not tab then
 			return
 		end
 		if Keybinds.is(input.KeyCode, "target_next") then

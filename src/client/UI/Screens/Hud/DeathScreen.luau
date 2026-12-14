@@ -389,16 +389,26 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	return scope:New("Frame")({
 		Name = "DeathScreen",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Shade,
-		BackgroundTransparency = 0.45,
+		BackgroundTransparency = 1,
 		Visible = scope:Computed(function(use): boolean
 			return use(death) ~= nil
 		end),
 		ZIndex = 50,
 		[Children] = {
-			scope:New("UIGradient")({
-				Color = ColorSequence.new(Theme.Announce.DeathGlow, Theme.Shade),
-				Rotation = 90,
+			scope:New("Frame")({
+				Name = "Shade",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = Scale.CoverSize,
+				BackgroundColor3 = Theme.Shade,
+				BackgroundTransparency = 0.45,
+				BorderSizePixel = 0,
+				[Children] = {
+					scope:New("UIGradient")({
+						Color = ColorSequence.new(Theme.Announce.DeathGlow, Theme.Shade),
+						Rotation = 90,
+					}),
+				},
 			}),
 			content,
 		},

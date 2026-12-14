@@ -34,6 +34,8 @@ local function tint(): any
 		brightness = SKY.brightness,
 		saturation = SKY.saturation,
 		haze = SKY.haze,
+		clouds = Color3.fromHex(SKY.clouds),
+		cloudsMix = SKY.cloudsMix,
 		fade = SKY.fade,
 	}
 end

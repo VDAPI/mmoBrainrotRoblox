@@ -381,7 +381,7 @@ function Leaderboard.parseKey(key: string): (number?, string?)
 	if type(key) ~= "string" then
 		return nil, nil
 	end
-	local user, slot = string.match(key, "^(%d+)_(%w+)$")
+	local user, slot = string.match(key, "^(%-?%d+)_(%w+)$") -- negative: the test players of a Studio server
 	if not user then
 		return nil, nil
 	end

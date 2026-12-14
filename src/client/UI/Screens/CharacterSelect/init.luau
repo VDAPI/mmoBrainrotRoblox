@@ -224,6 +224,19 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				}),
 			}),
 
+			-- Studio test 2026-12-14: the layer starts under Roblox's top bar, so without this strip the world shows
+			-- unveiled above the screen; the same darkness as the top of the veil (0.25 under the gradient's 0.1)
+			scope:New("Frame")({
+				Name = "TopVeil",
+				AnchorPoint = Vector2.new(0, 1),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 0, 0, use(Scale.TopBar) / use(Scale.Value))
+				end),
+				BackgroundColor3 = Theme.Iron.Sunken,
+				BackgroundTransparency = 0.325,
+				BorderSizePixel = 0,
+			}),
+
 			-- Header
 			scope:New("TextLabel")({
 				Name = "Title",

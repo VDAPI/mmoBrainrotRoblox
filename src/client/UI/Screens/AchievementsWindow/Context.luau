@@ -37,7 +37,7 @@ local Context = {}
 -- The tabs' glyphs (Logic/StatsBook.TABS).
 Context.TAB_GLYPH = table.freeze({
 	combat = "⚔",
-	bestiary = "🐾",
+	bestiary = "🐺",
 	explore = "◎",
 	craft = "⚒",
 	social = "☺",

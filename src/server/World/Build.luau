@@ -342,9 +342,8 @@ function Build.spawnPoint(ctx: Context, x: number, z: number, lookX: number?, lo
 	p.CanQuery = false
 	p.Size = Vector3.new(6, 0.2, 6)
 	p.CFrame = CFrame.lookAt(position + Vector3.new(0, 0.15, 0), look)
-	p.Color = Color3.fromHex("#C9A45C")
-	p.Material = Enum.Material.Neon
-	p.Transparency = 0.6
+	-- only a marker for the code (Studio test 2026-12-14: the neon plate was a yellow square under every arrival)
+	p.Transparency = 1
 	p:SetAttribute("MapId", ctx.map.id)
 	CollectionService:AddTag(p, "SpawnPoint")
 	p.Parent = ctx.folder

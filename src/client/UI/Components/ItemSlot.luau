@@ -283,7 +283,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 						Position = UDim2.new(1, -2, 0, 0),
 						Size = UDim2.fromOffset(20, 20),
 						BackgroundTransparency = 1,
-						Text = "✔",
+						Text = "✓",
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Brass.Bright,

@@ -295,7 +295,7 @@ function TutorialService.TryGifts(player: Player): boolean
 					player,
 					"Toast",
 					"tutorial.gift",
-					{ level = line.level, n = line.n, item = `@item.{line.id}.name` },
+					{ level = line.level, n = line.n, item = `#item:{line.id}:0` },
 					"success"
 				)
 			end
