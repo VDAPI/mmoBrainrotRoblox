@@ -7,7 +7,7 @@ Sprawdzone w kodzie na `main` (039b6713, 2026-12-14: 0 brakujących obrazków, 0
 modele broni unikatowych (`WeaponLooks.assets`) i potworów (`Data/MonsterAssets`, wszystkie 50 mają model).
 Reszta już jest: mapy, bossowie, portrety, lochy, HUD, niebo, efekty, dźwięki, aury, smugi, ramki.
 
-**Dla Ciebie: 29 nowych symbolicznych ikon emotek w Gemini (A6) + 11 modeli Tripo (sekcja B).**
+**Dla Ciebie: tylko 11 modeli Tripo (sekcja B).** 29 symbolicznych ikon emotek (A6) robi Claude (owner 14.12).
 **W trakcie: nic** (sekcja C). Wszystkie atlasy wgrane; id `ui_shop_02`, `ui_shop_05`, `ui_status_01` (wgrane 14.12) wpisuje wątek testów w Studio.
 Nowe ikony emotek z A6 składa i podpina wątek emotek.
 
@@ -40,7 +40,7 @@ Zasady:
 
 ### A5. Kosmetyki — ZROBIONE 2026-12-12 (zarost, ozdoby, malunki, skóra, rząd gladiatora; atlasy `ui_shop_04/05`)
 
-### A6. Emotki — NOWE symboliczne ikony (29), do zrobienia w Gemini
+### A6. Emotki — NOWE symboliczne ikony (29), w trakcie: robi je Claude (wątek emotek), nie Ty
 
 Stare ikony (cała postać w pozie) są nieczytelne z daleka. Nowe: **jeden duży symbol**, gruby ciemny kontur, płaskie
 kolory, prawie zero detali, czytelne w 48 px. Każda emotka ma własny kolor, żeby różniły się już samą barwą.
