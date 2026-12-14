@@ -16890,3 +16890,8 @@ Zgłoszenia właściciela z gry na żywo.
 - Nie sprawdzone: turniej i 3 na 3 (za mało RAM na 4–6 klientów), wydarzenia świata (blokuje je okno bossa świata).
 - Po decyzji właściciela: blokada ruchu w odliczaniu areny (`StatService`, `Arena/Match`, `SkillService`) i pełne nazwy
   bossów na karcie po walce (`UI/Notify`, `DungeonController`, `FightCard`).
+- `ui_status_01` wgrany przez właściciela: 120339597298804 (nazwa sprawdzona przez GetProductInfo). Wgrane wtedy
+  `ui_shop_02` i `ui_shop_05` są sprzed ikon emotek; aktualne id czterech atlasów wpisał wątek emotek.
+- `Data/UiArt.MAP_FRAMES`: cztery krainy wróciły do ramki 1600 (ponowny import ikon nadał starym obrazom map nowy rozmiar
+  i okno mapy znów pokazałoby stare kwadraty). Ramki starych obrazów trzyma teraz
+  `tools/icons/map_frames_override.json`.
