@@ -6796,3 +6796,5 @@
 - Na starcie rundy areny klient zamyka okna i ustawia kamerę na przeciwnika; Krwawy Księżyc barwi też chmury.
 - Cel dalej niż 250 studów albo martwy przepada, a auto-atak gaśnie, gdy cel przestaje być wrogi.
 - `SpawnPoint` to niewidoczny znacznik (był żółtym kwadratem neonu pod graczem po każdym przybyciu).
+- Właściciel: w odliczaniu rundy areny nikt nie chodzi (`StatService.SetHeld`: prędkość 0, bez skoków umiejętnościami);
+  tytuł karty po walce zawija się do drugiej linii, a na telefonie pokazuje bossa bez przydomka.

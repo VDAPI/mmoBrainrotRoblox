@@ -330,6 +330,7 @@ function DungeonController.ShowReward(reward: BossReward.Reward)
 	rewardCard = Notify.card({
 		class = "bossReward",
 		title = title,
+		short = string.match(title, "^[^,]+"), -- a phone's line: the boss without its epithet
 		line = line,
 		accent = accent,
 		seconds = REWARD_SECONDS,

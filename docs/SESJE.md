@@ -16888,3 +16888,5 @@ Zgłoszenia właściciela z gry na żywo.
   `Minimap`, `Wardrobe`, `CharacterWindow`, `World/Build` (SpawnPoint), znak „✓”, nazwy przedmiotów w powiadomieniach
   (`TutorialService`, `QuestService`, `SeasonService`), `Leaderboard.parseKey` (ujemne id graczy testowych).
 - Nie sprawdzone: turniej i 3 na 3 (za mało RAM na 4–6 klientów), wydarzenia świata (blokuje je okno bossa świata).
+- Po decyzji właściciela: blokada ruchu w odliczaniu areny (`StatService`, `Arena/Match`, `SkillService`) i pełne nazwy
+  bossów na karcie po walce (`UI/Notify`, `DungeonController`, `FightCard`).

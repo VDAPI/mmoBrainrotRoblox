@@ -5,7 +5,8 @@
 -- spec.sides`), never "a" and "b": S128 3v3 is a new Data/Arena mode with three fighters a side.
 --   1. before the first round: the way back of every fighter, blessings suspended, the match potions;
 --   2. a round: revive and restore, effects cleared (the respawn shield too), cooldowns reset, a teleport to the
---      fighter's spot, "Round n of m", the countdown, then the fight until the round time;
+--      fighter's spot, "Round n of m", the countdown (nobody can walk: StatService.SetHeld),
+--      then the fight until the round time;
 --   3. every WATCH s: a fighter who stepped off the sand loses the round ("left"), a knockout (`lethal`) downs a
 --      fighter (1v1: the round ends), the end of time compares %HP (Logic/ArenaRules.roundOutcome); a real death (a
 --      reset, the void) downs the fighter too and DeathService.Recall brings it back on its spot at once;
@@ -178,6 +179,13 @@ function Match.new(
 		end
 	end
 
+	-- Owner 2026-12-14: nobody walks before "Fight": the fighters stand on their spots through the countdown.
+	local function hold(on: boolean)
+		for _, f in fighters do
+			deps.Stat.SetHeld(f.player, on and not f.gone and f.player.Parent ~= nil)
+		end
+	end
+
 	local function announce(key: string, args: { [string]: any }?)
 		for _, f in fighters do
 			if online(f) then
@@ -324,6 +332,7 @@ function Match.new(
 			return
 		end
 		finishing = true
+		hold(false)
 		result.forfeits = table.clone(forfeits)
 		self.result = result
 		self.phase = "done"
@@ -403,6 +412,7 @@ function Match.new(
 		self.phase = "countdown" :: Phase
 		self.endsAt = nil
 		prepareRound()
+		hold(true)
 		publish()
 		teleportAll(n)
 		if not pause(SETTLE) then
@@ -419,6 +429,7 @@ function Match.new(
 			end
 		end
 		self.phase = "fight" :: Phase
+		hold(false)
 		local fightStart = os.clock()
 		local lastTeamPublish = fightStart
 		self.endsAt = serverNow() + mode.roundTime
@@ -625,6 +636,7 @@ function Match.new(
 		end
 		f.gone = true
 		forfeits[f.key] = true
+		deps.Stat.SetHeld(player, false)
 		deps.Blessing.SetSuspended(player, false)
 		checkForfeit()
 	end
