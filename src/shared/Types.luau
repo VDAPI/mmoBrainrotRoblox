@@ -653,6 +653,7 @@ export type SlotSummary = {
 	class: ClassId,
 	level: number,
 	map: string,
+	look: any?, -- start-R02 kreator (P8): the character's look (Data/ClassLooks.Look) for the slot card's figure
 }
 
 export type SessionPhase = "loading" | "select" | "playing"

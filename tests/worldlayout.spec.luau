@@ -568,19 +568,27 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-11: the creator's name field and "Utwórz" waited at the end of one long list (4-5 swipes down on a
-	-- phone, 300 px under the fold on PC). They stand in a footer pinned at the body's bottom, on the screen under the
-	-- top bar, with the classes and the look scrolling over it in at least 150 px; the row's labels, the field's name
-	-- and the longest status (an error with its real limits) fit their widths.
+	-- Review 2026-11-11: the creator's name field and "Utwórz" waited at the end of one long list. start-R02 kreator
+	-- (audit P1/P3): the creator is one screen with nothing of the page scrolling: the classes, the scene (with its
+	-- strip on PC) and the look panel side by side (phone: the scene on the left, the icons and the panel on the
+	-- right), the footer row under them; every part on the screen under the top bar, none over another, and the row's
+	-- labels, the field's name and the longest status (an error with its real limits) fit their widths.
 	T.it(
-		"character creator: the name field, 'Wróć' and 'Utwórz' pinned on the screen, the classes scroll over them",
+		"character creator: one screen, the scene, the classes, the look panel and the footer row side by side",
 		function()
 			T.expect(constant("src/client/UI/Theme.luau", "ButtonHeight = (%d+)")).toBe(WorldLayout.CREATOR.row)
 			T.expect(constant("src/client/UI/Theme.luau", "InputHeight = (%d+)")).toBe(WorldLayout.CREATOR.row)
 			T.expect(constant("src/client/UI/Theme.luau", "MinTouch = (%d+)")).toBe(WorldLayout.CREATOR.rowPhone)
 			local creator = fs.readFile("src/client/UI/Screens/CharacterSelect/Creator.luau")
-			local needles =
-				{ "creator.scroll", "creator.footer", "creator.rowTop", "(c.input, c.row)", "(c.back, c.row)" }
+			local needles = {
+				"creatorLayout).footer",
+				"creatorLayout).rowTop",
+				"creatorLayout).preview",
+				"creatorLayout).panel",
+				"(c.input, c.row)",
+				"(c.dice, c.row)",
+				"(c.back, c.row)",
+			}
 			table.insert(needles, "(c.submit, c.row)")
 			for _, needle in needles do
 				T.expect(`{needle} {string.find(creator, needle, 1, true) ~= nil}`).toBe(`{needle} true`)
@@ -599,21 +607,44 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			for _, screen in screens() do
 				local c = WorldLayout.characterSelect({ w = screen.w, h = screen.h }, screen.compact, screen.bar)
 				local k = c.creator
-				local left = (screen.w - k.width) / 2
-				local footer =
-					{ left = left, top = c.body.bottom - k.footer, right = left + k.width, bottom = c.body.bottom }
+				local frame = { left = k.left, top = k.top, right = k.left + k.width, bottom = k.top + k.height }
 				local area = { left = 0, top = screen.bar, right = screen.w, bottom = screen.h }
-				if not inside(footer, area) or footer.top < c.body.top then
-					table.insert(problems, `{screen.name}: the creator's footer off the screen`)
+				if not inside(frame, area) then
+					table.insert(problems, `{screen.name}: the creator off the screen`)
 				end
-				if k.scroll < 150 or math.abs(k.scroll + k.footer - (c.body.bottom - c.body.top)) > 1e-6 then
-					table.insert(problems, `{screen.name}: the classes scroll in {k.scroll} px`)
+				local own = { left = 0, top = 0, right = k.width, bottom = k.height }
+				local scene = {
+					left = k.preview.left,
+					top = k.preview.top,
+					right = k.preview.right,
+					bottom = k.preview.bottom + (if k.info > 0 then k.gap + k.info else 0),
+				}
+				local parts = { classes = k.classes, scene = scene, panel = k.panel, footer = k.footer }
+				for partName, rect in parts do
+					if not inside(rect, own) then
+						table.insert(problems, `{screen.name}: the creator's {partName} out of its frame`)
+					end
+					for otherName, other in parts do
+						if partName < otherName and overlaps(rect, other) then
+							table.insert(problems, `{screen.name}: {partName} over {otherName}`)
+						end
+					end
 				end
-				if k.rowTop < k.statusTop + k.status or k.rowTop + k.row > k.footer then
+				local previewW = k.preview.right - k.preview.left
+				if previewW < (if k.phone then 150 else 300) then
+					table.insert(problems, `{screen.name}: the scene only {previewW} px wide`)
+				end
+				if k.panel.bottom - k.panel.top < 120 then
+					table.insert(problems, `{screen.name}: the look panel only {k.panel.bottom - k.panel.top} px high`)
+				end
+				local footerH = k.footer.bottom - k.footer.top
+				local footerW = k.footer.right - k.footer.left
+				if k.rowTop < k.statusTop + k.status or k.rowTop + k.row > footerH then
 					table.insert(problems, `{screen.name}: the status line and the row overlap or leave the footer`)
 				end
-				if k.input + k.back + k.submit + 2 * k.gap > k.width + 1e-6 then
-					table.insert(problems, `{screen.name}: the row is wider than {k.width}`)
+				local buttons = (if k.back > 0 then 3 else 2) * k.gap
+				if k.input + k.dice + k.back + k.submit + buttons > footerW + 1e-6 then
+					table.insert(problems, `{screen.name}: the row is wider than {footerW}`)
 				end
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 					-- the name typed in full and the placeholder fit the field (Large, its padding 14 each side)
@@ -624,9 +655,11 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 							table.insert(problems, `{screen.name} {lang}: "{text}" wider than the {k.input}-px field`)
 						end
 					end
-					for _, pair in
-						{ { t["charSelect.create.back"], k.back }, { t["charSelect.create.submit"], k.submit } }
-					do
+					local labelled = { { t["charSelect.create.submit"], k.submit } }
+					if k.back > 0 then
+						table.insert(labelled, { t["charSelect.create.back"], k.back })
+					end
+					for _, pair in labelled do
 						if TextCaps.width(pair[1], WorldLayout.BODY) + 28 > pair[2] then
 							table.insert(problems, `{screen.name} {lang}: "{pair[1]}" wider than its {pair[2]} button`)
 						end
@@ -645,10 +678,10 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 						end
 					end
 					local name = TextCaps.width(t["charSelect.create.name"], WorldLayout.SMALL)
-					if name + 16 + longest > k.width then
+					if name + 16 + longest > footerW then
 						table.insert(
 							problems,
-							`{screen.name} {lang}: the status line {name + 16 + longest} > {k.width}`
+							`{screen.name} {lang}: the status line {name + 16 + longest} > {footerW}`
 						)
 					end
 				end

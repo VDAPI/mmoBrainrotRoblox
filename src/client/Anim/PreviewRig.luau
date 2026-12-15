@@ -38,6 +38,8 @@ type Link = {
 export type Rig = {
 	-- a gesture played again and again (nil stops it); `fromStart` plays the same one again from its beginning
 	play: (emoteId: string?, fromStart: boolean?) -> (),
+	-- start-R02 kreator: a motion (Data/SkillMotions format) played once from its start, then the rest pose again
+	playOnce: (motion: SkillPose.Motion) -> (),
 	stop: () -> (),
 }
 
@@ -191,6 +193,7 @@ function PreviewRig.start(model: Model): Rig?
 	local clock = 0
 	local gripShare = 1
 	local emote: Emotes.Emote? = nil
+	local once: SkillPose.Motion? = nil -- start-R02 kreator: a motion played a single time
 	local started = 0
 
 	local function apply(base: Pose, over: Pose?, weight: number)
@@ -220,7 +223,18 @@ function PreviewRig.start(model: Model): Rig?
 		local over: Pose? = nil
 		local weight = 0
 		local playing = emote
-		if playing then
+		local single = once
+		if single then
+			local t = clock - started
+			if t <= SkillPose.duration(single, nil) then
+				local p, w, done = SkillPose.sample(single, t, nil)
+				if not done then
+					over, weight = p :: any, w
+				end
+			else
+				once = nil
+			end
+		elseif playing then
 			local motion = playing.motion
 			local loopUntil = if motion.loop then LOOP_FOR else nil
 			local duration = SkillPose.duration(motion, loopUntil)
@@ -255,8 +269,13 @@ function PreviewRig.start(model: Model): Rig?
 			local found = if emoteId then Emotes.get(emoteId) else nil
 			if found ~= emote or fromStart then
 				emote = found
+				once = nil
 				started = clock
 			end
+		end,
+		playOnce = function(motion: SkillPose.Motion)
+			once = motion
+			started = clock
 		end,
 		stop = function()
 			connection:Disconnect()
