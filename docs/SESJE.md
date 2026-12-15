@@ -17126,3 +17126,13 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Sklep: `Logic/Premium` (`tagOf`, `blockedText`), `PremiumShop/Cards` (`buttonNote`, `stackOnTouch`), `Items`, `Passes`,
   `Cosmetics`; teksty PL/EN, wiki (`vip.benefit.auction`, dane).
 - Selene nie uruchomione (brak dostępu do Roblox API dump przez proxy); reszta `check` przeszła.
+## AUD-aukcja (2026-12-15)
+- Audyt `zespol/audyt/R01/aukcje` P1, P2, P3, P4, P5 (z kupnem części stosu), P7. Bez P6 i P8.
+- Serwer: `AuctionService` (mapy per przedział poziomu, `capped`, filtr `slot`, kupno części, samonaprawa nieaktualnych
+  wpisów po nieudanym zakupie, `migrateLegacy`, `priceInfo` z najtańszą ofertą i średnią per rzadkość, toast i poczta
+  częściowej sprzedaży), `Logic/Auction` (`shardOf`, `shardsFor`, `unitPrice`, `canBuyPart`, `partPrice`, `buyPart`,
+  `historyKey`, `priceWarning`), nowy `Logic/AuctionRow` (główna wartość, porównanie, dopasowanie), `Data/Market`
+  (`banded`, `partBuy`, `levelBand`, `forMeLevels`, `priceWarn*`), `Net/Definitions` (`AuctionBuy`, `AuctionPrice`).
+- UI: `AuctionWindow/Browse` (pasek chipów, panel filtrów, wiersz z wartością i porównaniem, cena za szt., okno ilości),
+  `Sell` (najtaniej/średnio, „Wstaw”, „−1%”, ostrzeżenie, potwierdzenie), `GearLayout.auctionBrowse`. Teksty PL/EN.
+- Testy: `market.spec` (przedziały, sort za sztukę, część stosu, ostrzeżenia, główna wartość), `gearlayout.spec`.

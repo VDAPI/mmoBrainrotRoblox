@@ -571,8 +571,9 @@
   pewny drop z bossa, migracja starych poziomów ze zwrotem; nieuruchomione w Studio (animacja nóg przy ×2,75 = 44 st./s,
   `RIDER.stride` i `QuadStyles` sprawdzane dotąd do ~42 st./s).
 - **Gildie / aukcja / poczta**: brak zaproszeń do gildii między serwerami i siedziby gildii (S159g: pytanie do
-  właściciela w `docs/SESJE.md`); aukcja bez podpowiedzi ceny, poczta bez
-  pobrania.
+  właściciela w `docs/SESJE.md`); poczta bez pobrania. Aukcja v2 (2026-12-15): bez P6 (skrzynka „Moje oferty” z
+  historią), P8 (teksty czasu i odmiany) i zleceń kupna; stare wpisy indeksu broni/zbroi/biżuterii przenosi
+  `AuctionService.migrateLegacy` przy starcie serwera (do usunięcia po tygodniu od wdrożenia).
 - **Przedmioty (S62–S68)**: krwawienie, trucizna i podpalenie z danych umiejętności przy odświeżeniu kasują resztę
   (`accumulate` ma od S79 tylko podpalenie z żywiołu broni).
 - **Model balansu (S84)**: brak kolumny „z hakami linii” w G7 (`eliteDamage`, `bossDamage`, `lastStand`, `thorns`).

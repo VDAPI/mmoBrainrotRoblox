@@ -1,5 +1,7 @@
 --!strict
 local Auction = require("../src/shared/Logic/Auction")
+local AuctionRow = require("../src/shared/Logic/AuctionRow")
+local Config = require("../src/shared/Config")
 local ItemName = require("../src/shared/Logic/ItemName")
 local Items = require("../src/shared/Data/Items")
 local Mail = require("../src/shared/Logic/Mail")
@@ -77,7 +79,7 @@ T.describe("Auction rules", function()
 		end
 		T.expect(Auction.categoryOf(Items.get("sword1h_1") :: any)).toBe("weapon")
 		T.expect(Auction.categoryOf(Items.get("potion_hp_1") :: any)).toBe("consumable")
-		T.expect(Auction.categoryOf(Items.get("ore_copper") :: any)).toBe("material")
+		T.expect(Auction.categoryOf(Items.get("essence_dust") :: any)).toBe("material")
 	end)
 
 	T.it("index keys sort by price", function()
@@ -138,6 +140,126 @@ T.describe("Auction rules", function()
 	end)
 end)
 
+T.describe("Auction v2 (2026-12-15)", function()
+	T.it("P2: equipment is indexed per level band, a level filter reads only its bands", function()
+		local band = Market.Auction.levelBand
+		T.expect(Auction.bandOf(1)).toBe(1)
+		T.expect(Auction.bandOf(band)).toBe(1)
+		T.expect(Auction.bandOf(band + 1)).toBe(2)
+		T.expect(Auction.bandOf(0)).toBe(1)
+		T.expect(Auction.bandOf(100000)).toBe(Auction.bandOf(Config.MaxLevel))
+		T.expect(Auction.shardOf("weapon", 34)).toBe(`weapon_{Auction.bandOf(34)}`)
+		T.expect(Auction.shardOf("material", 34)).toBe("material")
+		T.expect(Auction.shardsFor("material", 1, 50)).toEqual({ "material" })
+		T.expect(Auction.shardsFor("armor", 25, 31)).toEqual({ "armor_3", "armor_4" })
+		T.expect(#Auction.allShards("weapon")).toBe(math.ceil(Config.MaxLevel / band))
+		T.expect(#Auction.shardsFor("weapon", 40, 30)).toBe(0)
+		-- every banded category is equipment, every listing's shard is among the category's shards
+		for _, category in Market.categories do
+			if category.banded then
+				T.expect(category.slots ~= nil).toBe(true)
+			end
+			for _, level in { 1, 9, 10, 11, 55, Config.MaxLevel } do
+				T.expect(table.find(Auction.allShards(category.id), Auction.shardOf(category.id, level)) ~= nil)
+					.toBe(true)
+			end
+		end
+	end)
+
+	T.it("P5: results sort by the price of one piece", function()
+		local function s(id: string, p: number, n: number): any
+			return { id = id, p = p, n = n }
+		end
+		local list = { s("a", 20, 1), s("b", 500, 50), s("c", 100, 20), s("d", 20, 2) }
+		Auction.sort(list, false)
+		-- c 5 a piece; b and d 10 a piece (the cheaper whole first); a 20
+		T.expect({ list[1].id, list[2].id, list[3].id, list[4].id }).toEqual({ "c", "d", "b", "a" })
+		Auction.sort(list, true)
+		T.expect({ list[1].id, list[4].id }).toEqual({ "a", "c" })
+	end)
+
+	T.it("P5: part of a stack of materials, the rest stays listed", function()
+		local l = listing()
+		l.category = "material"
+		l.item = item("essence_dust", 50)
+		l.price = 505
+		T.expect(Auction.canBuyPart("material", 50, 505)).toBe(true)
+		T.expect(Auction.canBuyPart("weapon", 50, 505)).toBe(false)
+		T.expect(Auction.canBuyPart("material", 50, 49)).toBe(false) -- under 1 gold a piece
+		T.expect(Auction.canBuyPart("material", 1, 49)).toBe(false)
+		T.expect(Auction.partPrice(505, 50, 10)).toBe(101) -- 101.0
+		T.expect(Auction.partPrice(505, 50, 1)).toBe(11) -- 10.1 up
+		local ok, err, cost = Auction.buyPart(l, 2, 10, 1)
+		T.expect({ ok, err, cost }).toEqual({ true, nil, 101 })
+		T.expect({ l.price, l.item.n, l.status }).toEqual({ 404, 40, "active" })
+		-- the whole rest is not a part, nor 0, nor the seller's own
+		T.expect((Auction.buyPart(l, 2, 40, 1))).toBe(false)
+		T.expect((Auction.buyPart(l, 2, 0, 1))).toBe(false)
+		T.expect(select(2, Auction.buyPart(l, 1, 5, 1))).toBe("auction.error.own")
+		T.expect(select(2, Auction.buyPart(l, 2, 5, 1000))).toBe("auction.error.expired")
+		-- every part keeps at least 1 gold for the rest
+		for n = 2, 30 do
+			for price = n, n * 4 do
+				for qty = 1, n - 1 do
+					T.expect(price - Auction.partPrice(price, n, qty) >= 1).toBe(true)
+				end
+			end
+		end
+	end)
+
+	T.it("P3: history per item and rarity, price warnings", function()
+		T.expect(Auction.historyKey("sword1h_1", 4)).toBe("sword1h_1:4")
+		local low, high = Market.Auction.priceWarnLowPct, Market.Auction.priceWarnHighPct
+		T.expect(Auction.priceWarning(100, 1, nil)).toBe(nil)
+		T.expect(Auction.priceWarning(100, 1, 100)).toBe(nil)
+		T.expect(Auction.priceWarning(low - 1, 1, 100)).toBe("low")
+		T.expect(Auction.priceWarning(low, 1, 100)).toBe(nil)
+		T.expect(Auction.priceWarning(high + 1, 1, 100)).toBe("high")
+		-- a stack compares its price per piece
+		T.expect(Auction.priceWarning(1000, 10, 100)).toBe(nil)
+		T.expect(Auction.priceWarning(100, 10, 100)).toBe("low")
+	end)
+
+	T.it("P1: the main value, its change against the worn item and the fit", function()
+		local sword = item("sword1h_1")
+		local main = AuctionRow.mainValue(sword)
+		T.expect(main ~= nil and main.kind == "dmg" and main.value > 0).toBe(true)
+		local better = table.clone(sword)
+		better.up = 5
+		better.uid = "u2"
+		local mainBetter = AuctionRow.mainValue(better) :: AuctionRow.Main
+		T.expect(mainBetter.value > (main :: AuctionRow.Main).value).toBe(true)
+		local def = Items.get("sword1h_1") :: any
+		local classId = if def.classes then def.classes[1] else "warrior"
+		local context = { classId = classId }
+		T.expect(AuctionRow.change(better, { weapon = sword }, context :: any))
+			.toBe(mainBetter.value - (main :: AuctionRow.Main).value)
+		T.expect(AuctionRow.change(better, {}, context :: any)).toBe(nil)
+		T.expect(AuctionRow.mainValue(item("essence_dust", 5))).toBe(nil)
+		T.expect(AuctionRow.fits("", 10, "mage", 10)).toBe(true)
+		T.expect(AuctionRow.fits("warrior,paladin", 10, "mage", 50)).toBe(false)
+		T.expect(AuctionRow.fits("warrior,paladin", 10, "paladin", 50)).toBe(true)
+		T.expect(AuctionRow.fits(nil, 11, "mage", 10)).toBe(false)
+	end)
+
+	T.it("new texts exist in both languages", function()
+		for _, key in
+			{
+				"auction.page.more",
+				"auction.forMe",
+				"auction.buy.part",
+				"auction.soldPartToast",
+				"mail.subject.soldPart",
+				"auction.sell.lowest",
+				"auction.sell.confirm",
+				"auction.sell.confirm.warnTitle",
+			}
+		do
+			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+		end
+	end)
+end)
+
 T.describe("Mail rules", function()
 	local function parcel(id: string, charId: string?, expiresAt: number?): Mail.Parcel
 		return {
@@ -190,7 +312,7 @@ T.describe("Mail rules", function()
 		local box = Mail.newBox()
 		local big = parcel("big", nil)
 		for i = 1, Market.Mail.maxItemsPerParcel + 1 do
-			table.insert(big.items, item("ore_copper", i))
+			table.insert(big.items, item("essence_dust", i))
 		end
 		T.expect({ Mail.add(box, big, 0) }).toEqual({ false, "mail.error.tooManyItems" })
 	end)

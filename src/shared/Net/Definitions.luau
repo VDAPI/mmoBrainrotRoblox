@@ -471,10 +471,12 @@ local Definitions: { [string]: Definition } = {
 	AuctionSearch = { kind = "function", dir = "c2s", rate = 2, args = { "table", "integer", "boolean" } }, -- (filter, page, descending)
 	AuctionDetails = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (listing id) -> full item
 	AuctionList = { kind = "function", dir = "c2s", rate = 1, args = { "integer", "integer", "integer" } }, -- (inv index, price, hours)
-	AuctionBuy = { kind = "function", dir = "c2s", rate = 1, args = { "string", "integer" } }, -- (listing id, expected price)
+	-- (listing id, expected price, pieces?, stack size?): Auction v2 (P5) buys part of a stack when pieces < stack size
+	AuctionBuy = { kind = "function", dir = "c2s", rate = 1, args = { "string", "integer", "integer?", "integer?" } },
 	AuctionCancel = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	AuctionMine = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
-	AuctionPrice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (item id) -> average unit price?
+	-- (item id, rarity?) -> { average?, lowest? } unit prices (Auction v2, P3: per rarity, the cheapest offer now)
+	AuctionPrice = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer?" } },
 
 	-- Monetisation, premium shop, cosmetics (S14)
 	BuyProduct = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (product key) prompt or simulated grant

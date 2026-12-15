@@ -9482,6 +9482,30 @@ return {
 				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
 			},
 		},
+		["Market:Auction.levelBand"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P2: equipment indexed per 10 levels so the scan limit no longer hides offers",
+			},
+		},
+		["Market:Auction.forMeLevels"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P1: 'Dla mnie' shows items from 9 levels under the character up to its level",
+			},
+		},
+		["Market:Auction.priceWarnLowPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns under 40% of the average unit price (typo guard)",
+			},
+		},
+		["Market:Auction.priceWarnHighPct"] = {
+			{
+				session = "2026-12-15",
+				why = "AUD-aukcja P3/P7: listing warns over 300% of the average unit price",
+			},
+		},
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
