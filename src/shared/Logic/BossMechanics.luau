@@ -17,7 +17,7 @@ local BossMechanics = {}
 
 export type SplitRule = { inside: number, empty: number }
 export type MarkSpec = { seconds: number, self: number, count: number? }
-export type ChannelSpec = { seconds: number, breakPct: number, stagger: number }
+export type ChannelSpec = { seconds: number, breakPct: number, stagger: number, finale: any? } -- lochy-R01: finale (Data/Bosses)
 export type Mechanic = "split" | "mark" | "channel"
 
 -- The fields of a Data/Bosses attack this module reads.

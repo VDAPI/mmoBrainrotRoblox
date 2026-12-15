@@ -417,6 +417,9 @@ local OWN: { [string]: Own } = {
 	falcon = { hint = "falcon screech bird call", roll = 110, ids = { WHISTLE_LOW }, pitch = { 1, 1.08 } },
 	huntersMark = { hint = "short hunter whistle", roll = 90, ids = { WHISTLE_LOW }, pitch = { 1.13, 1.15 } },
 	drive = { hint = "hunting horn and arrows whistle", roll = 120, ids = { WHOOSH_01, SWOOSH }, pitch = HEAVY },
+	-- Hunter A (seeds of P0): the direction skills
+	huntersSnare = { hint = "thrown snare rope snaps tight", roll = 80, ids = { SWITCH }, pitch = { 0.95, 1.02 } },
+	falconDive = { hint = "falcon dive screech wing rush", roll = 100, ids = { WHISTLE_LOW }, pitch = { 1.08, 1.14 } },
 	-- S144 (DESIGN-18 §6.3): the Hunter pools' new skills; W30: ids from the S111 list at their own pitch (the owner may
 	-- swap them, docs/ASSETS.md)
 	heavyBolt = { hint = "heavy crossbow thunk bolt release", roll = 90, ids = { SNAP }, pitch = { 0.85, 0.87 } },
@@ -672,6 +675,27 @@ for _, boss in Bosses.all do -- S149: the world boss too
 	defs[`boss.{boss.id}.death`] = d(hints.death, 0.8, 200, { pitch = BOSS_PITCH })
 	defs[`boss.{boss.id}.phase`] = d(hints.phase, 0.8, 200, { pitch = BOSS_PITCH })
 end
+-- Audit lochy 2026-12-15 (Azgor P5): the boss's meteor and fireballs sound lower and heavier than the Mage's spells of
+-- the same name, so the ear tells the boss's blow from an ally's (Data/BossMotions patterns az_meteor, az_fireballs).
+local BOSS_TAKES: { { string } } = {
+	{ "boss.azgor.meteor", "skill.meteor", "skill.meteor.cast" },
+	{ "boss.azgor.fireballs", "skill.pyroblast", "skill.fireball.cast" },
+}
+for _, take in BOSS_TAKES do
+	for i = 2, 3 do
+		local base = defs[take[i]]
+		if base then
+			local copy = table.clone(base)
+			copy.ids = table.clone(base.ids)
+			copy.pitch = { 0.7, 0.78 }
+			defs[if i == 2 then take[1] else `{take[1]}.cast`] = copy
+		end
+	end
+end
+-- lochy-R01 (Grimrok P4): his own war cry (the leap, the splitter's windup) and the bombs' burst; the shared boss roar /
+-- attack until the owner's uploads (UPLOADS below)
+defs["boss.grimrok.cry"] = d("goblin war cry short shout", 0.8, 200, { cooldown = 1, pitch = BOSS_PITCH })
+defs["boss.grimrok.bomb"] = d("small bomb fuse hiss and pop", 0.7, 160, { pitch = BOSS_PITCH })
 
 -- Owner 2026-12-08: the weapon groups' keys (WEAPON_GROUP). Ids only from the owner's uploads (WEAPON_UPLOADS);
 -- a key without one stays silent and the motion's key plays instead.
@@ -794,13 +818,61 @@ for _, family in Families.ids do
 		UPLOADS[`mob.{family}.{slot}`] = { `vs_mob_{family}_{slot}_1` }
 	end
 end
-for _, boss in Bosses.all do -- one set for every boss until a boss has its own
-	UPLOADS[`boss.{boss.id}.roar`] = series("vs_boss_roar", 2)
-	UPLOADS[`boss.{boss.id}.attack`] = { "vs_boss_attack_1" }
-	UPLOADS[`boss.{boss.id}.death`] = { "vs_boss_death_1" }
-	UPLOADS[`boss.{boss.id}.phase`] = { "vs_boss_phase_1" }
+-- Audit lochy 2026-12-15: a boss's own sounds (docs/DZWIEKI.md "Do wgrania"); a slot whose own file has no id yet plays
+-- the shared set (Sfx.UPLOAD_FALLBACK).
+Sfx.BOSS_OWN = table.freeze({
+	azgor = table.freeze({
+		roar = { "vs_boss_azgor_roar_1" },
+		attack = { "vs_boss_azgor_attack_1" },
+		death = { "vs_boss_azgor_death_1" },
+		phase = { "vs_boss_azgor_phase_1" },
+	}),
+	vaelgrath = table.freeze({
+		roar = { "vs_boss_vaelgrath_roar_1" },
+		attack = { "vs_boss_vaelgrath_breath_1" },
+		death = { "vs_boss_vaelgrath_fall_1" },
+		phase = { "vs_boss_vaelgrath_phase_1" },
+	}),
+	-- lochy-R01 (Grimrok P4, Morvane P6)
+	grimrok = table.freeze({
+		roar = series("vs_boss_grimrok_roar", 2),
+		attack = { "vs_boss_grimrok_attack_1" },
+		death = { "vs_boss_grimrok_death_1" },
+		phase = { "vs_boss_grimrok_phase_1" },
+	}),
+	morvane = table.freeze({
+		roar = series("vs_boss_morvane_roar", 2),
+		attack = { "vs_boss_morvane_attack_1" },
+		death = { "vs_boss_morvane_death_1" },
+		phase = { "vs_boss_morvane_phase_1" },
+	}),
+} :: { [string]: { [string]: { string } } })
+local FALLBACK: { [string]: { string } } = {}
+for _, boss in Bosses.all do -- one shared set for every boss without its own
+	local shared: { [string]: { string } } = {
+		roar = series("vs_boss_roar", 2),
+		attack = { "vs_boss_attack_1" },
+		death = { "vs_boss_death_1" },
+		phase = { "vs_boss_phase_1" },
+	}
+	local own = Sfx.BOSS_OWN[boss.id]
+	for slot, names in shared do
+		local key = `boss.{boss.id}.{slot}`
+		if own and own[slot] then
+			UPLOADS[key] = own[slot]
+			FALLBACK[key] = names
+		else
+			UPLOADS[key] = names
+		end
+	end
 end
+-- lochy-R01 (Grimrok P4): his war cry and bombs, the shared roar / attack until uploaded
+UPLOADS["boss.grimrok.cry"] = series("vs_boss_grimrok_cry", 2)
+FALLBACK["boss.grimrok.cry"] = series("vs_boss_roar", 2)
+UPLOADS["boss.grimrok.bomb"] = series("vs_boss_grimrok_bomb", 2)
+FALLBACK["boss.grimrok.bomb"] = { "vs_boss_attack_1" }
 Sfx.UPLOADS = UPLOADS
+Sfx.UPLOAD_FALLBACK = FALLBACK
 
 -- The ids of `names` that are in `ids` (Data/AudioIds), in order.
 function Sfx.uploadedIds(names: { string }, ids: { [string]: string }): { string }
@@ -820,6 +892,9 @@ function Sfx.applyUploads(table_: { [string]: Def }, ids: { [string]: string })
 	for key, names in UPLOADS do
 		local def = table_[key]
 		local found = Sfx.uploadedIds(names, ids)
+		if #found == 0 and FALLBACK[key] then
+			found = Sfx.uploadedIds(FALLBACK[key], ids) -- audit lochy 2026-12-15: a boss's own file not uploaded yet
+		end
 		if def and #found > 0 then
 			def.ids = found
 			if not def.ui then

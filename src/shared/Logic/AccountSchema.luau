@@ -234,6 +234,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		pvp = { kills = 0, deaths = 0, duelsWon = 0, duelsLost = 0 },
 		-- S126: the ranked arena (Data/Arena.ELO.start); no migration, reconcile adds it to older characters
 		arena = ArenaRules.emptyState(),
+		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
+		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
 		buyback = {}, -- shop audit 2026-12-15 (Logic/ShopSell; reconcile, no migration)
 		bought = {},

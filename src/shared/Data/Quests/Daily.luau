@@ -41,6 +41,7 @@ end
 local templates: { Types.DailyTemplate } = {
 	{
 		id = "hunt",
+		tier = 2,
 		minLevel = 1,
 		slot = "combat",
 		weight = 2,
@@ -52,6 +53,7 @@ local templates: { Types.DailyTemplate } = {
 		-- owner 2026-10-23: kill N of one monster kind on a hunting ground of the level (Logic/Prey); the kills of the
 		-- whole area (22 + L / 5, a bit under the open hunt) scaled by the kind's share, at least 8
 		id = "prey",
+		tier = 2,
 		minLevel = 1,
 		slot = "combat",
 		weight = 2,
@@ -61,6 +63,7 @@ local templates: { Types.DailyTemplate } = {
 	},
 	{
 		id = "elites",
+		tier = 3,
 		minLevel = 14,
 		slot = "combat",
 		objective = function(level)
@@ -84,6 +87,7 @@ local templates: { Types.DailyTemplate } = {
 	{
 		-- a won dungeon run (DungeonService fires "boss"), Config.Boss.dailyRuns applies
 		id = "boss",
+		tier = 3,
 		minLevel = 18,
 		slot = "combat",
 		objective = function(_level)
@@ -91,8 +95,12 @@ local templates: { Types.DailyTemplate } = {
 		end,
 	},
 	{
-		-- S159: one world event (WorldEventService fires "event" for every rewarded participant)
+		-- S159: one world event (WorldEventService fires "event" for every rewarded participant). Owner 2026-12-15
+		-- (audit R01 powtarzalne): nothing on the daily list may make the player wait for the world, so it is never
+		-- drawn any more (kept for today's saves and the texts)
 		id = "event",
+		hidden = true,
+		tier = 2,
 		minLevel = 5,
 		slot = "combat",
 		weight = 0.75,
@@ -102,6 +110,7 @@ local templates: { Types.DailyTemplate } = {
 	},
 	{
 		id = "herbs",
+		tier = 1,
 		minLevel = 1,
 		slot = "gather",
 		objective = function(_level)
@@ -110,6 +119,7 @@ local templates: { Types.DailyTemplate } = {
 	},
 	{
 		id = "ore",
+		tier = 1,
 		minLevel = 1,
 		slot = "gather",
 		objective = function(_level)
@@ -118,6 +128,7 @@ local templates: { Types.DailyTemplate } = {
 	},
 	{
 		id = "fish",
+		tier = 1,
 		minLevel = 1,
 		slot = "gather",
 		objective = function(_level)
@@ -126,6 +137,7 @@ local templates: { Types.DailyTemplate } = {
 	},
 	{
 		id = "upgrade",
+		tier = 1,
 		minLevel = 5,
 		slot = "craft",
 		objective = function(_level)
@@ -135,6 +147,7 @@ local templates: { Types.DailyTemplate } = {
 	{
 		-- S159: items taken apart at the blacksmith (the backpack's junk)
 		id = "dismantle",
+		tier = 1,
 		minLevel = 5,
 		slot = "craft",
 		objective = function(_level)
@@ -144,6 +157,7 @@ local templates: { Types.DailyTemplate } = {
 	{
 		-- S159: side quests, hunting contracts or story quests handed in
 		id = "handin",
+		tier = 2,
 		minLevel = 3,
 		slot = "social",
 		objective = function(_level)
@@ -153,6 +167,7 @@ local templates: { Types.DailyTemplate } = {
 	{
 		-- duels and arena matches (PvP: only in the free slots, half the weight)
 		id = "duels",
+		tier = 2,
 		minLevel = 10,
 		slot = "social",
 		pvp = true,
@@ -170,15 +185,28 @@ end
 
 local LINES = { "warrior", "hunter", "sage", "guardian", "fortune" }
 
--- S159: one contract's share of the level's EXP requirement (was 0.15 for 3 a day, S11) and its gold.
-local TASK_EXP = 0.09
+-- Owner 2026-12-15 (audit R01 powtarzalne, SPOJNE §2): a contract pays by its difficulty `tier` (1-3, ●○○ to ●●●;
+-- default 2): TIER_EXP of the level's requirement (was a flat 0.09, S159) and TIER_MARKS Hunter's Marks (the
+-- Huntmaster's shop lives past the 99th hunting contract); gold and essence stay flat.
+local TIER_EXP = table.freeze({ 0.04, 0.06, 0.08 })
+local TIER_MARKS = table.freeze({ 1, 1, 2 })
+local DEFAULT_TIER = 2
 
--- Reward of one contract for a character level.
-local function reward(level: number): Types.Reward
+-- The difficulty tier of a template id (DEFAULT_TIER for an unknown or untiered one).
+local function tierOf(templateId: string?): number
+	local template = if templateId then byId[templateId] else nil
+	local tier = if template then template.tier else nil
+	return math.clamp(tier or DEFAULT_TIER, 1, #TIER_EXP)
+end
+
+-- Reward of one contract for a character level and template (nil: the average tier).
+local function reward(level: number, templateId: string?): Types.Reward
+	local tier = tierOf(templateId)
 	return {
-		exp = math.floor(Exp.expToNext(level) * TASK_EXP),
+		exp = math.floor(Exp.expToNext(level) * TIER_EXP[tier]),
 		gold = 40 + level * 20,
 		items = { { id = "essence_dust", n = 2 } },
+		marks = TIER_MARKS[tier],
 	}
 end
 
@@ -191,6 +219,7 @@ local BONUS = table.freeze({
 	shards = 2,
 	streakShards = 1,
 	streakShardsFrom = 5,
+	marks = 3, -- owner 2026-12-15: Hunter's Marks of the chest (audit R01 powtarzalne)
 })
 local STREAK_CAP = 7
 
@@ -202,12 +231,14 @@ local function bonus(level: number, streak: number): Types.Reward
 		gold = 0,
 		items = { { id = `blessing_{LINES[(level % #LINES) + 1]}_{blessing}`, n = 2 } },
 		shards = BONUS.shards + (if days >= BONUS.streakShardsFrom then BONUS.streakShards else 0),
+		marks = BONUS.marks,
 	}
 end
 
 local PER_DAY = 4
 
--- S159: EXP of a full day (every contract and the bonus at `streak`) for the extras model.
+-- S159: EXP of a full day (every contract and the bonus at `streak`) for the extras model; owner 2026-12-15: the
+-- contracts at the average tier.
 local function dayExp(level: number, streak: number): number
 	return PER_DAY * reward(level).exp + bonus(level, streak).exp
 end
@@ -219,6 +250,9 @@ return table.freeze({
 		return byId[id]
 	end,
 	reward = reward,
+	tierOf = tierOf,
+	TIER_EXP = TIER_EXP,
+	TIER_MARKS = TIER_MARKS,
 	bonus = bonus,
 	dayExp = dayExp,
 	region = region,
@@ -230,6 +264,9 @@ return table.freeze({
 	caveFor = caveFor,
 	REROLLS = 1, -- free rerolls of one open contract per character and day
 	STREAK_CAP = STREAK_CAP,
+	-- owner 2026-12-15 (one series for the account, Logic/DayStreak): the days of the series that give a cosmetic reward
+	-- (Data/Achievements streak7..streak60, counter dayStreak); the board shows them under the chest
+	STREAK_MILESTONES = table.freeze({ 7, 14, 30, 60 }),
 	BONUS = BONUS,
 	SHARD_MIN_LEVEL = 10, -- the set bonus pays shards only from this character level (throwaway characters)
 })

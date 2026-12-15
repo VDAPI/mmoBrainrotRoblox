@@ -61,7 +61,9 @@ describe("Sfx data (S111)", function()
 			end
 			expect({ key, d.volume > 0 and d.volume <= 1 }).toEqual({ key, true })
 			expect({ key, #d.pitch }).toEqual({ key, 2 })
-			expect({ key, d.pitch[1] >= 0.85 and d.pitch[1] <= d.pitch[2] and d.pitch[2] <= 1.15 }).toEqual({
+			-- audit lochy 2026-12-15: a boss's own lower take of a spell may go down to 0.65 (boss.azgor.meteor)
+			local low = if string.sub(key, 1, 5) == "boss." then 0.65 else 0.85
+			expect({ key, d.pitch[1] >= low and d.pitch[1] <= d.pitch[2] and d.pitch[2] <= 1.15 }).toEqual({
 				key,
 				true,
 			})

@@ -13,8 +13,9 @@ local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
 
--- S128: "token" = Arena Tokens (no atlas picture yet: the glyph); S134k: "huntmarks" = Hunter's Marks (the same)
-export type Currency = "gold" | "exp" | "dragon" | "token" | "huntmarks"
+-- S128: "token" = Arena Tokens (no atlas picture yet: the glyph); S134k: "huntmarks" = Hunter's Marks (the same);
+-- Hunter A: "trophy" = Trophies (Data/HunterRules.Trophies; the same)
+export type Currency = "gold" | "exp" | "dragon" | "token" | "huntmarks" | "trophy"
 
 export type Props = {
 	Currency: Currency,
@@ -34,6 +35,7 @@ local GLYPHS: { [string]: string } = {
 	dragon = "◆",
 	token = "⚔",
 	huntmarks = "↗",
+	trophy = "🏆",
 }
 
 local MAX_LAYERS = 3

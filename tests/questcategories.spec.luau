@@ -183,14 +183,14 @@ describe("Weeks (S98)", function()
 	end)
 
 	-- re-pinned 2026-10-23: the prey hunt joined the combat group (Logic/Prey); 2026-12-15 (audit "Jaskinie" P6): the
-	-- cave contract's own slot after combat and gather
+	-- cave contract's own slot after combat and gather; 2026-12-15 (Q-powtarzalne): the world event left the daily draw
 	it("dailyFor keeps its lists (pinned in S159: groups and weights)", function()
 		local list = QuestLogic.dailyFor(8919, "char31", 20003, 8)
 		local ids = {}
 		for _, entry in list do
 			table.insert(ids, entry.template)
 		end
-		expect(ids).toEqual({ "event", "ore", "cave", "dismantle" })
+		expect(ids).toEqual({ "prey", "fish", "cave", "dismantle" })
 	end)
 
 	it("puts one cave contract a day on the board from the first cave's level (audit Jaskinie P6)", function()

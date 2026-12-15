@@ -18,6 +18,8 @@ local QuestDialog = require(script.Parent.Parent.UI.Screens.QuestDialog)
 local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
+local QuestFocus = require(ReplicatedStorage.Shared.Logic.QuestFocus)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
 local NpcPresence = require(script.Parent.Parent.UI.NpcPresence)
@@ -84,10 +86,60 @@ function QuestController.OpenContracts()
 	WindowManager.Open("quests")
 end
 
--- S27: track one quest (nil = the story) and show its arrow.
+-- Q-fundament: the led quest sent to the server and not answered yet (the saved one is older meanwhile).
+local pendingLead: string? = nil
+local LEAD_ECHO_WAIT = 3 -- seconds a sent led quest waits for its saved state before the save wins again
+
+-- Q-fundament: the saved led quest becomes the client's focus (on joining, and when the server changes it); the same
+-- key is left alone, so a local Track is not undone by its own echo, nor by a save that predates it.
+local function syncLead()
+	local lead = QuestFocus.lead(Fusion.peek(QuestTrack.Saved), State.Get({ "character", "quests" }))
+	if pendingLead ~= nil then
+		if lead ~= pendingLead then
+			return
+		end
+		pendingLead = nil
+	end
+	if QuestFocus.fromLegacy(Fusion.peek(QuestTrack.Focus)) ~= lead then
+		QuestTrack.Focus:set(QuestFocus.toLegacy(lead))
+	end
+end
+
+-- S27: track one quest (nil = the story) and show its arrow. Q-fundament (SPOJNE §4): this is "Prowadź", the one
+-- led quest; it applies at once and is kept in character.quests.focus.lead (QuestLead), so it survives a rejoin.
 function QuestController.Track(focus: QuestTrack.Focus)
 	QuestTrack.Focus:set(focus)
 	QuestTrack.Tracked:set(true)
+	local key = QuestFocus.fromLegacy(focus)
+	if QuestFocus.lead(Fusion.peek(QuestTrack.Saved), State.Get({ "character", "quests" })) ~= key then
+		pendingLead = key
+		task.spawn(function()
+			local ok = Net.Invoke("QuestLead", key)
+			if ok then
+				task.wait(LEAD_ECHO_WAIT) -- the saved state normally arrives meanwhile (syncLead clears the wait)
+			end
+			if pendingLead == key then
+				pendingLead = nil
+				syncLead()
+			end
+		end)
+	end
+end
+
+-- Q-fundament (SPOJNE §4): "Śledź": follow (on) or stop following (off) a quest in the tracker, beside the story (at
+-- most Config.Quest.followMax others; a refusal shows its toast). `focus` as in Track (nil = the story, always
+-- followed). Returns whether the server accepted.
+function QuestController.Follow(focus: QuestTrack.Focus, on: boolean): boolean
+	return NetCall.invoke("QuestFollow", QuestFocus.fromLegacy(focus), on)
+end
+
+-- Whether a quest is followed in the tracker (the story and the led quest always are).
+function QuestController.IsFollowed(focus: QuestTrack.Focus): boolean
+	return QuestFocus.isFollowed(
+		Fusion.peek(QuestTrack.Saved),
+		State.Get({ "character", "quests" }),
+		QuestFocus.fromLegacy(focus)
+	)
 end
 
 local function refreshMarkers()
@@ -96,8 +148,9 @@ local function refreshMarkers()
 	if not folder then
 		return
 	end
-	local quests = State.Get({ "character", "quests" })
-	local level = State.Get({ "character", "level" }) or 1
+	-- Q-fundament: the marks of every NPC once per refresh, with the character's class (a "talk to your class's
+	-- vendor" step marks that vendor here as on the maps; QuestText.marker per NPC left the class out)
+	local marks = Fusion.peek(NpcMarkState.Marks)
 	for _, model in folder:GetChildren() do
 		local npcId = model:GetAttribute("NpcId")
 		local plate = model:FindFirstChild("VaelthornPlate")
@@ -119,7 +172,7 @@ local function refreshMarkers()
 				label = created
 			end
 			assert(label, "marker")
-			local marker = QuestText.marker(npcId, quests, level)
+			local marker = marks[npcId]
 			-- S98: one style for the plates, the world map and the minimap (UI/NpcMarkState)
 			local style = NpcMarkState.style(marker :: any)
 			label.Visible = style ~= nil
@@ -304,6 +357,11 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				-- owner 2026-12-15: "Show on map" of the board's route
+				OpenMap = function(focus)
+					NavTarget.MapFocus:set(focus)
+					WindowManager.Open("map")
+				end,
 			})
 		end,
 	})
@@ -401,6 +459,8 @@ function QuestController.Start()
 		refreshTarget()
 	end)
 	scope:Observer(QuestTrack.Focus):onChange(refreshTarget)
+	scope:Observer(QuestTrack.Saved):onChange(syncLead)
+	syncLead()
 	-- S99: a done hunting contract points at its scout on the scout's map, else at the board
 	scope:Observer(State.Value({ "character", "location", "map" })):onChange(refreshTarget)
 	-- S101b: the companion's phase and figure move an escort target

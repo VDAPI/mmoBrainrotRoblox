@@ -102,6 +102,10 @@ end
 
 local LINES = { "warrior", "hunter", "sage", "guardian", "fortune" }
 
+-- Owner 2026-12-15 (audit R01 powtarzalne): a few Hunter's Marks per weekly contract and for the set's chest, so the
+-- Huntmaster's shop lives past the 99th hunting contract (small: the contracts stay the main source).
+local MARKS = table.freeze({ card = 2, bonus = 5 })
+
 -- Reward of one weekly contract for a character level: a quarter of the level's EXP (S159, was 0.30), the old daily
 -- gold x2, a blessing (rotating line like Daily.bonus) and essences.
 local function reward(level: number): Types.Reward
@@ -120,6 +124,7 @@ local function reward(level: number): Types.Reward
 		exp = math.floor(Exp.expToNext(level) * 0.25),
 		gold = 2 * (50 + level * 30),
 		items = items,
+		marks = MARKS.card,
 	}
 end
 
@@ -133,6 +138,7 @@ local function bonus(level: number): Types.Reward
 		gold = 0, -- the extras' gold stays within T-EC3 (tests/Balance FULL_INCOME.extras)
 		items = items,
 		shards = BONUS.shards,
+		marks = MARKS.bonus,
 	}
 end
 
@@ -167,5 +173,6 @@ return table.freeze({
 	bossContract = bossContract,
 	bonus = bonus,
 	BONUS = BONUS,
+	MARKS = MARKS,
 	PER_WEEK = 3,
 })

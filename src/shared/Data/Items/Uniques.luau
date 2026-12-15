@@ -153,6 +153,12 @@ unique("unique_morvane_bow", "bow", "morvane", 45, "↗", {
 	{ stat = "poisonChance", v = 5 },
 	-- S144: Hunter's Mark (common) instead of Venom Arrow, now the Crossbow's skill (DESIGN-18 §0.9)
 }, { "huntersMark_spread", "volley_followup" })
+-- lochy-R01 (Morvane P8): the Warrior's piece of the queen's set, the plate of her tomb's wardens
+unique("unique_morvane_warden", "armor_heavy", "morvane", 45, "🥋", {
+	{ stat = "vit", v = 14 },
+	{ stat = "hpPct", v = 5 },
+	{ stat = "res_undead", v = 10 },
+}, { Warrior = { "taunt_muster", "shieldWall_rally" }, Cleric = { "shieldOfFaith_steadfast", "sanctuary_haven" } })
 -- Azgor, Lord of Flames (70)
 unique(
 	"unique_azgor_heart",
@@ -201,6 +207,12 @@ unique("unique_vaelgrath_eye", "orb", "vaelgrath", 100, "◉", {
 	{ stat = "int", v = 29 },
 	{ stat = "magicPierce", v = 10 },
 }, { "iceShard_shatter", "frostNova_maelstrom" })
+-- audit lochy 2026-12-15 (P7): the Hunter's own Vaelgrath item (a one-handed weapon's numbers like the eye's)
+unique("unique_vaelgrath_bow", "bow", "vaelgrath", 100, "↗", {
+	{ stat = "physAtk", v = 8 },
+	{ stat = "dex", v = 29 },
+	{ stat = "critDmg", v = 18 },
+}, { "arrowRain_second", "doubleShot_instinct" })
 -- S149c: Hrimvald, the Frost Forefather (the world boss, 100): two per class, frost and old stone
 local HRIMVALD: Opts = { mul = HRIMVALD_MUL }
 unique("unique_hrimvald_axe", "axe2h", "hrimvald", 100, "⚒", {

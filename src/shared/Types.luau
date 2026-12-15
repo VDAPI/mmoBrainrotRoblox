@@ -277,6 +277,9 @@ export type CharacterData = {
 		},
 		-- S101b: dialogue answers, kept for good (Logic/Dialogue, recall): quest id -> answer id
 		said: { [string]: string },
+		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
+		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
+		focus: { lead: string?, follow: { string }? }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
@@ -329,6 +332,10 @@ export type CharacterData = {
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
+	-- Hunter A (Data/HunterRules.Trophies, Logic/Trophies): bound Trophies of the character, `week` = the
+	-- Logic/Time.weekNumber of `weekGot` (trophies got that week, at most weeklyCap); every class has it (Party Spoils
+	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
+	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
 	-- shop audit 2026-12-15: the buyback list (newest first, Data/Shops.BUYBACK_SIZE) and recent purchases that can be
 	-- returned (Logic/ShopSell); reconcile adds both to old characters
@@ -345,6 +352,9 @@ export type CharacterData = {
 	lootLog: { LootLogEntry }?,
 	e2timers: { Elite2Timer }?,
 }
+
+-- Hunter A: Trophies (Data/HunterRules.Trophies)
+export type HuntState = { trophies: number, week: number, weekGot: number }
 
 -- S126 (DESIGN-17 §6): the ranked arena of a character. `history` and `last` go beyond the contract (DECYZJE S126).
 export type ArenaHistoryEntry = {
@@ -731,6 +741,9 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- Q-typy-zadan: living targets of the "kill N in an area" objectives of the areas the player stands in, by
+	-- Logic/QuestSpawns.liveKey (QuestSpawnService; the tracker's "· in the area N")
+	questLive: { [string]: number }?,
 	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
 	-- wanted / remembered players on our map
 	pvpDeath: PvpDeathCard?,

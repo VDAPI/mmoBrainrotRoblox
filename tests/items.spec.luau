@@ -155,7 +155,7 @@ T.describe("ItemRoll", function()
 				end
 			end
 		end
-		T.expect(named).toBe(20) -- S149c: + 8 of the world boss
+		T.expect(named).toBe(22) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
 		T.expect(B.NAMED_LINE_MAX).toBe(2.5)
 	end)
 

@@ -6935,3 +6935,60 @@
   5+ → ×2,8; Grimrok ×0,49 tego dla 2+ (`partyHp`). Model z umiejętnościami: 3 graczy 4,0 (Grimrok) / 4,3–4,7 min,
   2 graczy 6,0–7,5 min, solo bez zmian (za ścianą furii). Przerwanie zaklęcia liczy się od HP sprzed zmiany (`channel`).
 - Fixture 1–20: różnice sekcji Grimroka w `ALLOWED_1_20_DIFFS` (2026-12-15).
+- Q-fundament (2026-12-15, SPOJNE §3–§7): jedna paleta questów `UiPalette.mark.story/side/repeat/ready/primary` (+
+  `markInk`); złoto mapy (`map.catQuest`, było #F5C542) i strzałki GuidePointer (było #F5C842) = `mark.story`. Globalny
+  zielony przycisk `primary` (właściciel 2026-12-09) zostaje; bursztyn `mark.primary` tylko w oknach questów.
+- Q-fundament: „Prowadź” = jeden quest (`character.quests.focus.lead`, remote `QuestLead`), „Śledź” = fabuła + do
+  `Config.Quest.followMax` 3 (telefon `followPhone` 1, `focus.follow`, remote `QuestFollow`); logika w
+  `Logic/QuestFocus`, nil = stary domyślny stan (bez migracji). `QuestTrack.Focus` zostaje jako prowadzony quest.
+- Q-fundament: zdanie celu `quest.<id>.goal` (≤60 zn., test `questterms.spec`), linia „Teraz” z `Logic/QuestGoal` /
+  `QuestText.goalLine`; bez `.goal` linia = bieżący krok. Słownik questów w UI-ZASADY §3 (Odliczanie, Kronika, Ogłoszenia).
+### Q-typy-zadan: typy zadań i potwory questów (2026-12-15, audyt `questy/R01/zabij.md`)
+- Potwory questów regułą, nie ręcznie: `Data/QuestSpawnRules` + `Logic/QuestSpawns`. Poziom = quest +1..+3 (elita
+  +2..+3), nigdy niżej. Cel „zabij N w strefie”: gracz w strefie → ≥ ceil(1,5 × min(N zostało, 8)) żywych celów
+  z poziomem ≥ questu (min 3, +3 za każdego innego gracza, max 18), dosypywane co 3 s przy graczach (`QuestSpawnService`).
+- Zabójstwo liczy się do questów każdemu z ≥ 10% obrażeń w promieniu 80 (i jego drużynie), nie tylko liderowi
+  (`CombatService.ResolveQuestCredit`, `KillInfo.questCredit`); EXP i łup bez zmian.
+- Nowe typy celów (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`) to wspólne spotkania (`QuestEncounterService`),
+  postęp zdarzeniem `encounter`; obrona: porażka = postęp 0, bez innej kary. Demo: `iceWatch` (obrona), `side_fp_stampede`
+  (przywódca stada). Zasadzki i eskorty w osobnym etapie.
+### Q-powtarzalne: ogłoszenia, seria, tablica (właściciel 2026-12-15, audyt R01 powtarzalne)
+- Ogłoszenie dnia płaci wg trudności `Daily.tier` 1–3: 4/6/8% EXP poziomu (było płasko 9%) i 1/1/2 Znaki Łowcy; skrzynia
+  kompletu dnia +3 ↗, ogłoszenie tygodnia +2, skrzynia tygodnia +5 (`Weekly.MARKS`). Tydzień kompletów = 0,86 tempa sprzed S159.
+- Nic na liście dnia nie czeka na świat: szablon `event` ukryty (`hidden`), zostaje w tygodniowych.
+- Jedna seria konta (`Logic/DayStreak`): przerwa ponad ochronę zostawia połowę (`count // 2 + 1`), 1 dzień ochrony na
+  tydzień; skrzynia dnia płaci tę serię (`Dailies.series`, stara seria kompletów przejęta raz przez `DayStreak.adopt`).
+  Progi 7/14/30/60 (`Daily.STREAK_MILESTONES`) = osiągnięcia `streak7..60` (tytuł, ramka, efekt awansu, tytuł; licznik `dayStreak`).
+- Tablica to rodzaj NPC: `Npcs.noticeBoard` + `Npcs.boards`; każda tablica przyjmuje i oddaje ogłoszenia i zlecenia
+  łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
+- „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
+- Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+
+### Łowca A P0: szkielet i punkty zaczepienia (2026-12-15)
+- Zasady Łowcy A w `Data/HunterRules/*` (Focus, Momentum, Snare, Falcon, Trophies; liczby z lowca/A/PROJEKT §1–3, §6);
+  każda działa tylko przy hooku > 0. Umiejętności kierunku `huntersSnare` (Traper, rząd 16) i `falconDive` (Sokolnik, 10)
+  to umiejętności ścieżki bez puli i bez węzła (nic ich nie otwiera do P6a), na końcu listy (bez zmiany `order`).
+- Teksty nowego drzewka w osobnej przestrzeni `tree.hunter.dir|branch|node.*` (stare `path.*` zostają do P6a);
+  kierunki `marksman`/`trapper`/`scout`, podgałęzie `kingslayer`/`bountyHunter`, `snarer`/`poisoner`, `guide`/`skirmisher`.
+- `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
+  zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).
+
+### Grimrok i Morvane po audycie lochów (lochy-R01, właściciel 2026-12-15: „zgadzam się na wszystko”)
+
+- Grimrok to szkoła bossów (`Bosses.school`, `farFrom`): faza 1 tylko Zamach i Skok, faza 2 dochodzą Rozłupanie Ziemi,
+  bomby i topory za uciekającym, faza 3 Głaz Wodza i Wir ostrzy. Przy pierwszym użyciu każdego zagrożenia gracz, który
+  jeszcze nie pokonał bossa (zestaw osiągnięć konta `bosses`), widzi krótką wskazówkę pod paskiem bossa (`BossHint`).
+- Tarcza Grimroka: 4 gobliny solo, 8 od dwóch (`Summon.byParty`; 6 dla pary skracało walkę poniżej celu 6–8 min z
+  `Bosses.FEW`); różnice 1–20 w `ALLOWED_1_20_DIFFS`.
+- Morvane: Pole klątwy to pułapka do omijania (cios 11,5 → 6, zamach 1,8 s, 8 s przeklętej ziemi po 0,8 na sekundę,
+  `Attack.linger`). Atak podstawowy bez zmian: trzyma go wiersz tanka S32 (≤ 3,5 HP/min, 3,38), więc T-SK6 Morvane
+  (ok. 7,3) zostaje tylko w raporcie, dla właściciela.
+- Requiem przerwane w fazie 3: Morvane chwieje się 6 s i dostaje +25 % obrażeń (`ChannelSpec.finale`, `Monster.takenMul`);
+  gracz z questem `morvane` ma przycisk „Wypowiedz imię [E]” (`BossSpeakName`), tekst fabuły idzie pod pasek, nie
+  zastępuje komunikatu walki.
+- Faza 2 Morvane: dwóch Strażników Krypty (Szkielet Strażnik w wariancie Elity, własna nazwa) przy dwóch sarkofagach,
+  z łańcuchem; w fazie 3 bez fali.
+- Nazwy: wierzchowiec Morvane to „Upiorny Rumak” (model jest koniem), Grimroka zostaje „Bojowy Warg” (model warga);
+  loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
+  (Wojownik, Kapłan).
+- Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.

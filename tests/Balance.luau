@@ -451,12 +451,14 @@ Balance.NAMED_TARGETS = {
 	unique_morvane_shroud = { "Mage" },
 	unique_morvane_scepter = { "Cleric" },
 	unique_morvane_bow = { "Hunter" },
+	unique_morvane_warden = { "Warrior", "Cleric" }, -- lochy-R01
 	unique_azgor_heart = { "Warrior", "Hunter", "Mage", "Cleric" },
 	unique_azgor_staff = { "Mage" },
 	unique_azgor_helm = { "Warrior", "Cleric" },
 	unique_vaelgrath_fang = { "Warrior" },
 	unique_vaelgrath_scale = { "Warrior", "Cleric" },
 	unique_vaelgrath_eye = { "Mage" },
+	unique_vaelgrath_bow = { "Hunter" }, -- audit lochy 2026-12-15
 } :: { [string]: { string } }
 
 -- S88 targets of the defence, the class checks, PvP and luck (STATY 5, 7, 8, 14; ROZWOJ 1 pt 31, 6.1, 6.3).
@@ -2635,10 +2637,10 @@ export type BossFight = {
 -- S92: the helpers of a boss summon as the server spawns them: Boss.spawnSummons -> DungeonService spawnMonster ->
 -- MonsterService.SpawnAt(id, "normal", level, at, nil) has no GroupSize attribute, so Monster.new gives them
 -- groupDamageMul(nil) = 1 (no S32 group damage reduction, unlike FightSim.group of `count` members).
-function Balance.summonHelpers(helperDef: any, level: number, count: number): { any }
+function Balance.summonHelpers(helperDef: any, level: number, count: number, variant: any?): { any }
 	local members = {}
 	for _ = 1, count do
-		table.insert(members, FightSim.group(helperDef, level, 1)[1])
+		table.insert(members, FightSim.group(helperDef, level, 1, variant)[1]) -- lochy-R01: Summon.variant
 	end
 	return members
 end
@@ -2736,12 +2738,12 @@ function Balance.bossFight(bossId: string, team: { Player }, opts: BossOpts?): B
 		local shieldSeconds = 0
 		for _, summon in def.summons do
 			if summon.phase == phase and summon.shield then
-				local count = summon.count -- S134: no helpers per player
+				local count = BossScaling.summonCount(summon, n) -- S134: fixed; lochy-R01: Summon.byParty
 				local waves = 1 + (if summon.every then math.floor(fighting / summon.every) else 0)
 				local helperDef = Monsters.get(summon.monster) :: any
 				-- S92: still with the S32 group reduction (the server has none, Balance.summonHelpers): without it the
 				-- frozen 1-20 fixture moves (Grimrok bez wsparcia +18 %); DECYZJE S92, for S93 / the owner
-				local members = FightSim.group(helperDef, summon.level, count)
+				local members = FightSim.group(helperDef, summon.level, count, summon.variant)
 				local lost, attacks = 0, 0
 				for k, member in members do
 					local teamDps = 0
@@ -5219,9 +5221,9 @@ function Balance.shieldWaves(bossId: string, team: { Player }, opts: BossOpts?):
 	local out: { WaveLoss } = {}
 	for _, summon in def.summons do
 		if summon.shield then
-			local count = summon.count -- S134: no helpers per player
+			local count = BossScaling.summonCount(summon, n) -- S134: fixed; lochy-R01: Summon.byParty
 			local helperDef = Monsters.get(summon.monster) :: any
-			local members = Balance.summonHelpers(helperDef, summon.level, count)
+			local members = Balance.summonHelpers(helperDef, summon.level, count, summon.variant)
 			local lost: { number } = table.create(n, 0)
 			local seconds = 0
 			for k, member in members do
@@ -5586,8 +5588,10 @@ Balance.S92_REPORT = {} :: { [string]: string }
 -- S134: T-SK6 Morvane poza zasięgiem: the big blows to dodge and the mechanics no longer hit the tank and take the
 -- boss's time; the curse field on the tank is held by Morvane bez wsparcia (biggest hit <= 1.0: 11.5 -> 12.3 gives
 -- 1.00) and the basic attack by the S32 tank row (<= 3.5 HP / min, 3.38), so the Healer's heal stays ~3.5 x the need
+-- lochy-R01 (Morvane P1): the curse field is a trap to dodge (about half the blow, 8 s of cursed ground), so the tank
+-- takes only the basic attack, held by the S32 tank row (<= 3.5 HP / min, 3.38): the Healer's heal is ~7.3 x the need
 Balance.S92_REPORT["R.duskwood.morvane.tsk6"] =
-	"poza zasięgiem dźwigni S134: ok. 3,5 > 2,7 (wielkie ciosy do unikania nie trafiają tanka; Pole Klątwy trzyma noSupport.hit ≤ 1,0, atak podstawowy wiersz tanka S32 ≤ 3,5); dla właściciela"
+	"poza zasięgiem dźwigni (lochy-R01): ok. 7,3 > 2,7 (Pole Klątwy to pułapka do omijania, tank dostaje tylko atak podstawowy, który trzyma wiersz tanka S32 ≤ 3,5); dla właściciela"
 do
 	local R = Balance.S92_REPORT
 	-- S92: Elita / Elita II ścieżek wsparcia i tanka poza zasięgiem dźwigni S92: każda ścieżka wygrywa Elitę II solo

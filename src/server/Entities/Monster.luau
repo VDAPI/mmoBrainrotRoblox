@@ -119,6 +119,8 @@ export type Monster = typeof(setmetatable(
 		threat: { [Player]: number },
 		damageBy: { [Player]: number },
 		invulnerable: boolean,
+		-- audit lochy 2026-12-15: the hits of players are multiplied by this (nil = 1; a boss script sets it)
+		damageTakenMul: number?,
 		nextAttack: number,
 		nextAbility: number,
 		nextWander: number,

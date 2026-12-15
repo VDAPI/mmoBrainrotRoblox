@@ -126,7 +126,7 @@ local PATTERNS: { [string]: Pattern } = {
 		color = "#E8862A",
 		hits = 2,
 		hitGap = 0.4,
-		impactSound = "skill.combustion", -- S159a: the bombs burst audibly (boss.grimrok.attack has no sound yet)
+		impactSound = "boss.grimrok.bomb", -- lochy-R01: his own bombs (was the Mage's combustion)
 		emitters = { { kind = "lob", aim = "target", count = 2, every = 0.25, radius = 5, scatter = 7, delay = 1.4 } },
 	}),
 
