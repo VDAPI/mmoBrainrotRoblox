@@ -42,14 +42,32 @@ export type Member = {
 	lastSeen: number?,
 	-- S159g: what the member took from the bank today (UTC day `d`): gold and items, for the daily limits
 	day: { d: number, gold: number, items: number }?,
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec P5): os.time when the member got the current rank (join or promotion);
+	-- Logic/GuildBank keeps the bank closed for taking during Rules.bankGraceHours after it (nil = long ago)
+	rankAt: number?,
 }
 
 export type Settings = { guildPvpProtection: boolean }
 
 -- S159g: one line of the guild log (newest last). k = kind ("deposit" | "withdraw" | "put" | "take" | "upgrade" |
 -- "goal" | "level" | "join" | "leave" | "kick" | "rank"), n = member name, a = amount / level, i = item id, r = rarity,
--- x = extra text (skill / goal id / rank).
-export type LogEntry = { t: number, k: string, n: string?, a: number?, i: string?, r: number?, x: string? }
+-- x = extra text (skill / goal id / rank). 2026-12-15 (audyt-spolecznosc, skarbiec): w = a warning line (drawn red: a
+-- withdrawal of more than Rules.bigWithdrawShare of the treasury), "patrons" = the week's patrons (n = their names).
+export type LogEntry = {
+	t: number,
+	k: string,
+	n: string?,
+	a: number?,
+	i: string?,
+	r: number?,
+	x: string?,
+	w: boolean?,
+}
+
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P3/P4): what one member moved through the bank in a week: gold in (`gi`) and
+-- out (`go`), items put (`pn`, their merchant value `pv`) and taken (`tn`, `tv`).
+export type BankRow = { gi: number?, go: number?, pn: number?, pv: number?, tn: number?, tv: number? }
+export type BankWeek = { w: number, by: { [string]: BankRow } }
 
 -- S159g: rights and daily limits of one rank below the leader (overrides of Data/GuildProgress.RANK_DEFAULTS).
 export type RankRules = { perms: { [string]: boolean }?, gold: number?, items: number? }
@@ -80,6 +98,12 @@ export type GuildData = {
 	week: Week?,
 	rally: { from: number, to: number }?, -- weeks with the bonus of all weekly goals done
 	feasts: { [string]: number }?, -- 2026-12-10: feast id -> end (os.time) of the running feast
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec): the bank's own ledger (P3, newest last, Rules.ledgerMax), this week's
+	-- bank moves per member (P3/P4), the patrons of the last finished week (P4) and what the treasury saves for (P2)
+	ledger: { LogEntry }?,
+	bankWeek: BankWeek?,
+	patrons: { w: number, keys: { string }, names: { string } }?,
+	bankGoal: { k: string, id: string }?,
 }
 
 local Rules = GuildSkills.Rules
@@ -246,6 +270,17 @@ function Guild.addLog(guild: GuildData, entry: LogEntry)
 	table.insert(log, entry)
 	while #log > GuildProgressData.Rules.logMax do
 		table.remove(log, 1)
+	end
+end
+
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P3): appends a line to the bank ledger (oldest dropped past
+-- Data/GuildProgress.Rules.ledgerMax). Gold and item moves go only here; spending (upgrades, feasts) goes to both.
+function Guild.addLedger(guild: GuildData, entry: LogEntry)
+	local ledger = guild.ledger or {}
+	guild.ledger = ledger
+	table.insert(ledger, entry)
+	while #ledger > GuildProgressData.Rules.ledgerMax do
+		table.remove(ledger, 1)
 	end
 end
 
@@ -448,6 +483,7 @@ function Guild.join(guild: GuildData?, member: Member, now: number): (boolean, s
 	entry.rank = "member"
 	entry.joinedAt = now
 	entry.contributed = 0
+	entry.rankAt = now
 	g.members[key] = entry
 	Guild.addLog(g, { t = now, k = "join", n = entry.name })
 	bump(g)
@@ -521,6 +557,7 @@ function Guild.setRank(guild: GuildData?, actorKey: string, targetKey: string, r
 		return false, "guild.error.sameRank"
 	end
 	target.rank = rank :: Rank
+	target.rankAt = os.time()
 	Guild.addLog(g, { t = os.time(), k = "rank", n = target.name, x = rank })
 	bump(g)
 	return true, nil
@@ -624,7 +661,7 @@ function Guild.deposit(guild: GuildData?, key: string, amount: number): (boolean
 	end
 	g.treasury += amount
 	member.contributed = (member.contributed or 0) + amount
-	Guild.addLog(g, { t = os.time(), k = "deposit", n = member.name, a = amount })
+	Guild.addLedger(g, { t = os.time(), k = "deposit", n = member.name, a = amount })
 	bump(g)
 	return true, nil
 end
@@ -656,6 +693,7 @@ function Guild.upgrade(guild: GuildData?, actorKey: string, skillId: string): (b
 	g.skills[skillId] = level + 1
 	local actor = g.members[actorKey]
 	Guild.addLog(g, { t = os.time(), k = "upgrade", n = actor and actor.name, a = level + 1, x = skillId })
+	Guild.addLedger(g, { t = os.time(), k = "spend", n = actor and actor.name, a = cost, x = skillId })
 	bump(g)
 	return true, nil
 end
@@ -695,6 +733,7 @@ function Guild.feast(guild: GuildData?, actorKey: string, id: string, now: numbe
 	g.feasts = feasts
 	local actor = g.members[actorKey]
 	Guild.addLog(g, { t = now, k = "feast", n = actor and actor.name, a = cost, x = id })
+	Guild.addLedger(g, { t = now, k = "spend", n = actor and actor.name, a = cost, x = id })
 	bump(g)
 	return true, nil
 end
