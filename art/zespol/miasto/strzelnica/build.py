@@ -1,4 +1,4 @@
-"""miasto.strzelnica v2: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
+"""miasto.strzelnica v3: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
 
 Style C "Chlodny zmierzch" (docs/wyglad/STYL.md). An ancient tree stands on a raised stone terrace (retaining wall
 of fitted blocks, stairs down to the range) and grows into a broken piece of the city wall; its roots pour over the
@@ -7,19 +7,23 @@ wood (matte brass beak, small green eyes) juts out in front of the crown towards
 feather wings spread almost flat. Broken, layered leaf masses in cold dark greens with hanging moss and lianas;
 hunters' hut on the deck, rope bridge to a watchtower; at the foot of the terrace a vendor counter, straw targets,
 bow rack, a few hay bales, an antler gate as the entrance; warm lanterns (#FFB35C).
+v3: falcon head 1.5x, pushed out in front of a crown trimmed by ~30%; the plaza is split into two tiers (the archery
+range 3 studs below the vendor plaza, block retaining wall and steps between them); the plot is a real slope (model
+terrain from about -5 in the south-west to +13 behind the terrace); no ivy decals; corner turret with merlons on the
+old wall, rock piles hide the root "posts" at the wall feet.
 
 Units: 1 Blender unit = 1 stud, Z up, entrance towards -Y, plaza about 70 x 60 centred on the origin (plaza z = 0,
 terrace top z = ZT). Every exported mesh holds one material and is named strzelnica_<zone>_<mat>__<RobloxMaterial>.
 GLB is exported Y up (glTF): Blender (x, y, z) -> glTF/Roblox (x, z, -y), so Blender -Y is Roblox +Z.
 
-    python3 build.py                 build + export v02.glb + print triangle counts
-    python3 build.py --shot 1|2|3    build + render v02_<n>.png (Cycles CPU)
+    python3 build.py                 build + export v03.glb + print triangle counts
+    python3 build.py --shot 1|2|3    build + render v03_<n>.png (Cycles CPU)
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix, Euler, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v02'
+VER = 'v03'
 argv = sys.argv[1:]
 SHOT = int(argv[argv.index('--shot') + 1]) if '--shot' in argv else 0
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 32
@@ -369,10 +373,104 @@ SW = 5.0          # its width
 N_TS = 14         # steps
 RUN = 0.8
 
+# ---------------------------------------------------------------------------------------------------- terrain (slope)
+# Flat platforms (x0, x1, y0, y1, level); the ground between and around them is a real slope that falls to the
+# south-west and climbs behind the terrace (the terrace is cut into the hillside).
+ZL = -3.0          # lower tier: the archery range, 3 studs below the vendor plaza
+XW = -11.5         # retaining wall between the vendor plaza (x > XW) and the range (x < XW)
+LSY0, LSY1 = -21.0, -17.0   # steps from the plaza down to the range (y span), at the wall
+PLAT = [(XW, 42.0, -30.0, EY, 0.0),            # vendor plaza with the gate
+        (-40.0, XW, -24.0, EY, ZL),            # range, south part (shooting line, bow rack)
+        (-40.0, TX0, EY, 19.0, ZL),            # range, north part (targets, backstop, watchtower)
+        (TX0, TX1, EY, TY1, ZT - 0.5)]         # under the terrace prism (hidden)
+TEXT = (-50.0, 54.0, -44.0, 40.0)              # model terrain extent
+
+
+def rect_d(x, y, r):
+    dx = max(r[0] - x, 0.0, x - r[1])
+    dy = max(r[2] - y, 0.0, y - r[3])
+    return math.hypot(dx, dy)
+
+
+def trend(x, y):
+    """Regional slope away from the platforms: rises to the north, falls to the south and west."""
+    t = 0.0
+    if y > 22:
+        t += min(9.0, 0.42 * (y - 22))
+    if y < -30:
+        t -= min(6.0, 0.2 * (-30 - y))
+    if x < -40:
+        t -= min(5.0, 0.22 * (-40 - x))
+    if x > 40:
+        t += min(3.0, 0.12 * (x - 40))
+    return t + 2.2 * noise.noise(Vector((x * 0.045, y * 0.045, 0.7)))
+
+
+def H(x, y):
+    """Ground height of the plot (and of the render-only land around it)."""
+    for r in PLAT:
+        if r[0] <= x <= r[1] and r[2] <= y <= r[3]:
+            return r[4]
+    ws, hs, dmin = 0.0, 0.0, 1e9
+    for r in PLAT[:3] + [(TX0, TX1, EY, TY1, ZT)]:
+        d = rect_d(x, y, r)
+        dmin = min(dmin, d)
+        w = 1.0 / (d * d + 0.3) ** 1.5
+        ws += w
+        hs += w * r[4]
+    s = min(1.0, dmin / 14.0)
+    s = s * s * (3 - 2 * s)
+    return hs / ws + trend(x, y) * s
+
+
+def on_platform(x, y):
+    return any(r[0] <= x <= r[1] and r[2] <= y <= r[3] for r in PLAT)
+
+
+use('ground')
+breaks_x = [XW, -40.0, TX0, TX1, 42.0]
+breaks_y = [-30.0, -24.0, EY, 19.0, TY1]
+
+
+def grid_lines(a0, a1, step, breaks):
+    v = [a0 + step * i for i in range(int((a1 - a0) / step) + 1)]
+    for b in breaks:
+        v += [b - 0.05, b + 0.05]
+    v = sorted(v)
+    out = [v[0]]
+    for q in v[1:]:
+        if q - out[-1] > 0.04:
+            out.append(q)
+    return out
+
+
+gx = grid_lines(TEXT[0], TEXT[1], 5.2, breaks_x)
+gy = grid_lines(TEXT[2], TEXT[3], 5.25, breaks_y)
+gbm = CUR[0].bm
+GV = [[gbm.verts.new((x, y, H(x, y) - 0.02)) for x in gx] for y in gy]
+gfaces = []
+for j in range(len(gy) - 1):
+    for i in range(len(gx) - 1):
+        f = gbm.faces.new((GV[j][i], GV[j][i + 1], GV[j + 1][i + 1], GV[j + 1][i]))
+        c = f.calc_center_median()
+        f.normal_update()
+        if on_platform(c.x, c.y):
+            f.material_index = MI['earth']
+        elif f.normal.z < 0.45:
+            f.material_index = MI['rock_dark']
+        elif f.normal.z < 0.8:
+            f.material_index = MI['rock']
+        else:
+            f.material_index = MI['grass']
+        gfaces.append(f)
+# merge the flat platform quads into n-gons (far fewer triangles); slopes stay as quads
+bmesh.ops.dissolve_limit(gbm, angle_limit=math.radians(0.5), use_dissolve_boundaries=False,
+                         verts=list(gbm.verts), edges=list(gbm.edges), delimit={'MATERIAL'})
+
 use('base')
-# body of the terrace: dark mortar core, earth top
+# body of the terrace: dark mortar core, earth top (reaches down to the range level on the left)
 outline = [(TX0, EY), (TX1, EY), (TX1 + 1.5, 10.0), (TX1 + 0.5, TY1), (TX0 - 1.0, TY1), (TX0 - 2.5, 12.0)]
-prism(outline, -0.6, ZT, 'mortar', top_mat='earth')
+prism(outline, ZL - 0.6, ZT, 'mortar', top_mat='earth')
 # grass patches on the top
 for k in range(7):
     cx, cy = R.uniform(TX0 + 3, TX1 - 3), R.uniform(EY + 3, TY1 - 2)
@@ -408,8 +506,9 @@ def block_course(x0, x1, y_face, z0, z1, rot_z=0.0, cx=0.0, cy=0.0, skip=None):
             x += w
 
 
-# front face (gap for the stair)
-block_course(TX0, TX1, EY, 0.0, ZT, skip=lambda xm: abs(xm - SXC) < SW / 2 + 0.4)
+# front face (gap for the stair); over the range it starts 3 studs lower
+block_course(XW, TX1, EY, 0.0, ZT, skip=lambda xm: abs(xm - SXC) < SW / 2 + 0.4)
+block_course(TX0, XW, EY, ZL, ZT)
 # coping stones along the top edge
 x = TX0
 while x < TX1:
@@ -421,6 +520,8 @@ while x < TX1:
 for (cx, cy, cz, sx, sy, sz) in ((TX0 - 1.6, 4.5, 2.6, 3.4, 3.0, 3.4), (TX0 - 2.4, 10.5, 3.4, 3.0, 4.2, 4.0),
                                  (TX0 - 1.8, 17.5, 3.0, 3.2, 4.0, 3.8), (TX0 - 0.6, 23.5, 2.6, 3.0, 3.0, 3.2),
                                  (TX1 + 1.4, 4.0, 2.4, 2.8, 2.6, 3.0), (TX1 + 1.8, 14.0, 3.2, 2.8, 4.5, 3.8)):
+    if cx < 0:  # the left flank stands on the range, 3 studs lower: taller rocks
+        cz, sz = cz + ZL * 0.55, sz * 1.35
     blob((cx, cy, cz), (sx, sy, sz), 1, R.choice(('rock', 'rock_dark')), amp=0.3, freq=0.9, smooth=False,
          seed=cx + cy)
 # boulders at the foot of the retaining wall
@@ -428,7 +529,34 @@ for k in range(5):
     bx = R.uniform(TX0 + 2, TX1 - 2)
     if abs(bx - SXC) < 5 or 14 < bx < 30:
         continue
-    blob((bx, EY - 1.4, 0.4), (R.uniform(0.9, 1.5), 0.9, 0.8), 1, 'rock_dark', amp=0.25, smooth=False, seed=bx)
+    blob((bx, EY - 1.4, 0.4 if bx > XW else ZL + 0.4), (R.uniform(0.9, 1.5), 0.9, 0.8), 1, 'rock_dark', amp=0.25,
+         smooth=False, seed=bx)
+
+# retaining wall between the vendor plaza and the range (faces -X), with coping and a gap for the steps
+box((XW + 0.15, (-24.0 + EY) / 2, (ZL - 0.08) / 2), (0.5, EY + 24.0, -ZL - 0.08), 'mortar')
+block_course(-EY, 24.0, XW, ZL, 0.0, rot_z=-90,
+             skip=lambda xm: -LSY1 - 0.4 < xm < -LSY0 + 0.4)
+y = -24.0
+while y < EY - 0.5:
+    w = min(R.uniform(2.6, 3.6), EY - y)
+    if not (LSY0 - 0.6 < y + w / 2 < LSY1 + 0.6):
+        slab((XW - 0.1, y + w / 2, 0.22), (1.4, w - 0.12, 0.44), R.choice(('stone_light', 'stone')), omit='-z')
+    y += w
+# wall end: a corner pier of big blocks and tumbled rocks where the wall dies into the slope
+box((XW - 0.3, -24.6, ZL / 2 + 0.25), (1.8, 1.8, -ZL + 0.9), 'stone_dark', rot=(0, 0, 4))
+for k, (dx, dy, s_) in enumerate(((-1.6, -26.0, 1.5), (0.8, -26.6, 1.3), (-2.8, -24.2, 1.1))):
+    blob((XW + dx, dy, ZL + 0.5 + k * 0.4), (s_ * 1.2, s_, s_ * 0.9), 1, 'rock_dark' if k % 2 else 'rock', amp=0.3,
+         smooth=False, seed=40 + k)
+# steps down to the range: solid stone blocks with low cheek walls
+NLS = 5
+for i in range(NLS):
+    top = ZL * i / NLS  # 0, -0.6, ... -2.4: the first block is a landing flush with the plaza
+    x = XW - 0.9 * (i + 0.5)
+    slab((x, (LSY0 + LSY1) / 2, (top + ZL) / 2), (0.92, LSY1 - LSY0, top - ZL + 0.01), 'stone_light' if i % 2 else 'stone',
+         omit='-z')
+for yy in (LSY0 - 0.45, LSY1 + 0.45):
+    poly = [(XW + 0.2, ZL), (XW + 0.2, 0.6), (XW - 0.6, 0.6), (XW - 0.9 * NLS - 0.4, ZL + 0.7), (XW - 0.9 * NLS - 0.4, ZL)]
+    prism([(x, z) for x, z in poly], -0.45, 0.45, 'stone_dark', M((0, yy, 0), (90, 0, 0)))
 
 # stair from the plaza up to the terrace, with stone cheek walls
 for i in range(N_TS):
@@ -500,8 +628,8 @@ for side in (-1, 1):
 
 # branches carrying the crown (none in front of the falcon)
 FRONT = math.radians(-140)   # falcon looks south-west: between the antler gate (-Y) and the market (west)
-branches = [(-55, 46.5, 14, 6), (10, 45.5, 14, 5), (65, 47.0, 13, 7), (125, 46.0, 13, 5), (180, 47.5, 14, 6),
-            (-165, 49.0, 11, 5)]
+# v3: the crown is trimmed by ~30% (shorter branches, smaller masses, nothing over the falcon) so the head reads
+branches = [(-45, 46.5, 11, 6), (10, 45.5, 11, 5), (65, 47.0, 10.5, 7), (125, 46.0, 10.5, 5), (172, 48.0, 9, 6)]
 CANOPY = []
 FORKS = []
 for ang, z0, ln, gain in branches:
@@ -529,14 +657,20 @@ use('leaves')
 LR = random.Random(77)
 cols = ['leaf_a', 'leaf_b', 'leaf_c']
 top = trunk_axis(TREE_TOP)
-clumps = [(top + Vector((0, 0, 1.5)), 11.5, 6.5)]
-clumps += [(p + Vector((0, 0, 1.2)), 8.6 + J(0.8), 5.0) for p in CANOPY]
-clumps += [(p + Vector((0, 0, 0.6)), 6.2, 3.8) for p in FORKS]
+
+
+def off_front(q, lim):
+    return abs((math.atan2(q.y - TY, q.x - TX) - FRONT + math.pi) % (2 * math.pi) - math.pi) > math.radians(lim)
+
+
+clumps = [(top + Vector((0, 0, 1.5)), 9.5, 6.0)]
+clumps += [(p + Vector((0, 0, 1.2)), 7.2 + J(0.6), 4.6) for p in CANOPY]
+clumps += [(p + Vector((0, 0, 0.6)), 5.2, 3.4) for i, p in enumerate(FORKS) if i % 2 == 0 and off_front(p, 60)]
 for i in range(len(CANOPY)):  # fill the gaps between neighbouring branch tips (not over the falcon)
     q = (CANOPY[i] + CANOPY[(i + 1) % len(CANOPY)]) / 2
     q = trunk_axis(q.z) + (q - trunk_axis(q.z)) * 0.75
-    if abs((math.atan2(q.y - TY, q.x - TX) - FRONT + math.pi) % (2 * math.pi) - math.pi) > math.radians(35):
-        clumps.append((q + Vector((0, 0, 3.0)), 7.0, 4.0))
+    if off_front(q, 70) and i % 2 == 0:
+        clumps.append((q + Vector((0, 0, 3.0)), 6.0, 3.6))
 MOSS_PTS = []
 for i, (c, rad, h) in enumerate(clumps):
     c = Vector(c)
@@ -573,19 +707,6 @@ use('wall')
 WY = 15.5  # wall centre line, 4 thick, 12.5 high, crenellated
 
 
-def ivy(x, z, w, h, seed):
-    """Ivy patch on the wall front: two overlapping irregular leaf plates + a hanging vine."""
-    rng = random.Random(seed)
-    for k, mat in enumerate(('leaf_c', 'leaf_a')):
-        n = 7
-        cx, cz = x + rng.uniform(-w * 0.2, w * 0.2), z + rng.uniform(-h * 0.2, h * 0.2)
-        poly = [(cx + math.cos(2 * math.pi * q / n) * w * 0.5 * rng.uniform(0.6, 1.1),
-                 cz + math.sin(2 * math.pi * q / n) * h * 0.5 * rng.uniform(0.6, 1.1)) for q in range(n)]
-        prism(poly, 0, 0.18, mat, M((0, WY - 2.42 - 0.12 * k, 0), (90, 0, 0)))
-    tube([(x, WY - 2.7, z), (x + rng.uniform(-0.6, 0.6), WY - 2.75, z - h * 0.8), (x + rng.uniform(-1, 1), WY - 2.7, z - h * 1.6)],
-         0.1, 3, 'leaf_b', caps=False, smooth=False)
-
-
 def wall_seg(x0, x1, h):
     box(((x0 + x1) / 2, WY, h / 2), (x1 - x0, 4.0, h), 'mortar')
     box(((x0 + x1) / 2, WY - 0.3, 0.7), (x1 - x0 + 0.4, 4.9, 1.4), 'stone_dark')       # plinth
@@ -599,11 +720,41 @@ def wall_seg(x0, x1, h):
     box(((x0 + x1) / 2, WY - 2.25, h - 0.25), (x1 - x0, 0.5, 0.5), 'stone_light')       # cornice
 
 
-wall_seg(-12.0, 4.5, 12.5)
-wall_seg(13.0, 35.0, 12.5)
-for (x, z, w, hh) in ((-9.5, 10.0, 3.5, 3.0), (-4.0, 6.5, 2.8, 3.6), (1.5, 11.0, 3.0, 2.4), (17.0, 9.5, 4.0, 3.2),
-                      (24.5, 11.0, 3.0, 2.6), (31.0, 7.0, 3.6, 3.0), (20.5, 4.0, 2.4, 2.4)):
-    ivy(x, z, w, hh, int(x * 10 + z))
+# v3: the top edge steps (broken low left, high right) and ends in a corner turret; no ivy decals
+wall_seg(-12.0, -4.0, 10.5)
+wall_seg(-4.0, 4.5, 12.5)
+wall_seg(13.0, 24.0, 12.5)
+wall_seg(24.0, 32.0, 14.5)
+# corner turret with corbels and merlons: courses of 8-sided stone rings in three shades
+TU = Vector((33.8, WY - 0.4, 0))
+TUR, TUH = 4.2, 19.0
+NC = 7
+for k in range(NC):
+    z0 = 0.0 + TUH * k / NC
+    r = TUR * (1.06 - 0.06 * k / NC)
+    cyl((TU.x, TU.y, z0), r, r * 0.995, TUH / NC - 0.12, 8, R.choices(('stone', 'stone_dark', 'stone_light'), (5, 4, 2))[0],
+        rot=(0, 0, 22.5 + (11.25 if k % 2 else 0)), caps=False)
+    cyl((TU.x, TU.y, z0 + TUH / NC - 0.12), r - 0.12, r - 0.12, 0.12, 8, 'mortar', rot=(0, 0, 22.5), caps=False)
+box((TU.x, TU.y, 0.7), (TUR * 2 + 0.8, TUR * 2 + 0.8, 1.4), 'stone_dark', rot=(0, 0, 8))   # plinth
+cyl((TU.x, TU.y, TUH - 0.1), TUR - 0.1, TUR + 0.9, 1.2, 8, 'stone_light', rot=(0, 0, 22.5), caps=False)  # corbel
+cyl((TU.x, TU.y, TUH + 1.1), TUR + 0.9, TUR + 0.9, 0.5, 8, moss_up('stone', 0.6), rot=(0, 0, 22.5))      # walk
+for k in range(8):                                                                    # merlons
+    a = math.radians(22.5 + 45 * k)
+    box((TU.x + math.cos(a) * (TUR + 0.45), TU.y + math.sin(a) * (TUR + 0.45), TUH + 1.6 + 1.1),
+        (1.0, 2.3, 2.2 + (0.4 if k % 3 == 0 else 0.0)), moss_up('stone_dark' if k % 2 else 'stone', 0.6),
+        rot=(0, 0, math.degrees(a)))
+for k in (2, 5):                                                                      # arrow slits
+    a = math.radians(-90 + (k - 3.5) * 22)
+    box((TU.x + math.cos(a) * (TUR - 0.05), TU.y + math.sin(a) * (TUR - 0.05), 6.0 + k * 1.6), (0.5, 0.5, 2.2), 'iron',
+        rot=(0, 0, math.degrees(a)))
+cyl((TU.x, TU.y, TUH + 1.6), 0.12, 0.12, 6.5, 4, 'wood_dark')                         # pennant
+prism([(0, 0), (3.4, -0.7), (0, -1.4)], -0.05, 0.05, 'cloth', M((TU.x, TU.y, TUH + 8.0), (90, 0, -40)))
+# rock piles at the feet of the roots that pour down the wall (no bare "posts")
+for side in (-1, 1):
+    for j in range(2):
+        wx = TX + side * (6.5 + 3.0 * j)
+        blob((wx + side * 3.9, 12.3, 1.1), (2.3, 1.7, 2.3), 1, 'rock' if j else 'rock_dark', amp=0.3, freq=0.9,
+             smooth=False, seed=wx)
 # broken left end: tumbled stepped blocks
 for i, (x, z, s) in enumerate(((-13.4, 1.2, 2.6), (-13.1, 3.6, 2.3), (-12.8, 5.7, 1.9), (-12.6, 7.4, 1.5),
                                  (-15.0, 0.6, 1.5))):
@@ -708,13 +859,20 @@ for s in range(NS):  # railing (the falcon and its wings take the front)
 # ---------------------------------------------------------------------------------------------------- falcon head
 
 use('falcon')
-FS = 2.1                      # carving scale: the skull is about 10 studs across
+FS = 3.15                     # carving scale (v3: 1.5x v2): the skull is about 15 studs across
+WK = 0.62                     # wing feathers shortened so the span stays about as in v2
 fa = math.degrees(FRONT) + 90  # local -Y -> world FRONT
 FDIR = Vector((math.cos(FRONT), math.sin(FRONT), 0))
-FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 0.6) + Vector((0, 0, PZ - 1.0))
+FSIDE = Vector((-FDIR.y, FDIR.x, 0))
+FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 3.2) + Vector((0, 0, PZ - 2.5))  # out past the deck rim, under the crown
 FM = M(FB, (0, 0, fa), (FS, FS, FS))
-# carved support: a thick post from the trunk under the deck up to the neck
-beam(trunk_axis(PZ - 9) + FDIR * (trunk_r(PZ - 9) - 0.6), FB + Vector((0, 0, 0.6)), 1.4, 1.4, 'carved_dark')
+# carved supports: a thick post from the trunk under the deck up to the neck, two side struts and a cantilever pair
+beam(trunk_axis(PZ - 9) + FDIR * (trunk_r(PZ - 9) - 0.6), FB + Vector((0, 0, 0.6)), 2.0, 2.0, 'carved_dark')
+for sx in (-1, 1):
+    beam(trunk_axis(PZ - 13) + (FDIR + FSIDE * sx * 0.6).normalized() * (trunk_r(PZ - 13) - 0.6),
+         FB + FSIDE * sx * 3.0 + Vector((0, 0, 0.3)), 1.3, 1.3, 'carved_dark')
+    beam(Vector((PC.x, PC.y, PZ - 0.6)) + FDIR * (PR - 5.0) + FSIDE * sx * 2.6,
+         FB + FDIR * 2.5 + FSIDE * sx * 2.6 + Vector((0, 0, 0.4)), 1.0, 1.2, 'wood_dark')
 
 
 def falcon_parts():
@@ -749,7 +907,7 @@ def falcon_parts():
         for k in range(8):
             e = math.radians(3 + k * 4.2)
             b = math.radians(4 + k * 5.5)
-            ln = 7.6 - k * 0.42
+            ln = (7.6 - k * 0.42) * WK
             d = Vector((sx * math.cos(e) * math.cos(b), math.sin(b) * math.cos(e), math.sin(e)))
             root = Vector((sx * 2.0, 0.7 + k * 0.1, 3.5 + k * 0.1))
             Mx = basis_M(root, d, (0, -1, 0.2))
@@ -854,19 +1012,22 @@ for ang, spread in ((-100, -1.0), (-80, 0.6), (-60, -1.0)):
            Vector((lip.x + d.x * 3.4 + spread * 1.6, EY - 5.6, -0.2))]
     rr = [2.0, 1.55, 1.15, 0.95, 0.85, 0.75, 0.65, 0.45, 0.2]
     tube(pts, rr, 6, moss_up('bark_dark', 0.65), bump=0.12)
+    # a rock pile where the root comes down the retaining wall: the root reads as gripping stone, not as a post
+    blob((pts[6].x + d.x * 0.4, EY - 1.9, 1.3), (2.2, 1.7, 2.1), 1, 'rock_dark' if ang == -80 else 'rock', amp=0.3,
+         freq=0.9, smooth=False, seed=ang)
 
 # ---------------------------------------------------------------------------------------------------- rope bridge + watchtower (plaza)
 
 use('tower')
-WT = Vector((-23.0, 10.0, 0))
-WZ = 30.0
+WT = Vector((-27.0, 13.0, 0))   # on the range tier: built from z = 0 and moved down by ZL afterwards
+WZ = 30.0 - ZL
 leg = 3.4
 TOPH = WZ + 4.6
 for sx in (-1, 1):
     for sy in (-1, 1):
         tube([WT + Vector((sx * leg * 1.3, sy * leg * 1.3, -0.5)), WT + Vector((sx * leg * 0.82, sy * leg * 0.82, TOPH))],
              [0.6, 0.45], 6, 'wood_dark', smooth=False)
-for z0, z1 in ((2.0, 11.0), (12.0, 21.0), (22.0, 29.5)):
+for z0, z1 in ((2.0, 12.0), (13.0, 23.0), (24.0, 32.5)):
     for sx, sy, ax in ((0, -1, 'x'), (0, 1, 'x'), (-1, 0, 'y'), (1, 0, 'y')):
         def lp(z, s):
             k = leg * (1.3 - 0.48 * (z / TOPH))
@@ -898,9 +1059,12 @@ for k in range(20):
     yy = (ly0 - 0.6) + ((WT.y - 3.9) - (ly0 - 0.6)) * t
     box((lx0, yy, WZ * t), (1.8, 0.18, 0.18), 'wood_light')
 
+bmesh.ops.translate(grp('tower').bm, vec=(0, 0, ZL), verts=list(grp('tower').bm.verts))
+TOPH += ZL
+
 use('bridge')
 A = Vector((PC.x + (PR - 0.3) * math.cos(BRIDGE_A), PC.y + (PR - 0.3) * math.sin(BRIDGE_A), PZ + ZT + 0.35))
-B = Vector((WT.x + 3.8, WT.y, WZ + 0.3))
+B = Vector((WT.x + 3.8, WT.y, WZ + ZL + 0.3))
 NP = 18
 dvec = (B - A)
 side = Vector((-dvec.y, dvec.x, 0)).normalized()
@@ -952,10 +1116,10 @@ def arrow(tip, direction, ln=2.8, fletch='cream'):
 # backstop: a short double row of bales against the rocky flank of the terrace
 for row in range(2):
     for k in range(4 - row):
-        x = -33.0 + k * 3.25 + (1.6 if row else 0) + J(0.2)
+        x = -36.0 + k * 3.25 + (1.6 if row else 0) + J(0.2)
         hay_bale((x, 6.0 + J(0.2), 0.7 + row * 1.45), J(5))
 
-TARGETS = [-30.5, -24.5, -18.8]
+TARGETS = [-34.0, -28.8, -23.6]
 for i, x in enumerate(TARGETS):
     c = Vector((x, 3.2, 3.6))
     Tm = M(c, (90 + 10, 0, J(6)))
@@ -975,13 +1139,13 @@ for i, x in enumerate(TARGETS):
             off = Vector((R.uniform(-0.3, 0.3), 0, R.uniform(-0.3, 0.3)))
         arrow(c + off + front * 0.3, -front + Vector((J(0.15), 0, J(0.1))), fletch='cloth' if (i + j) % 2 else 'cream')
 for k in range(3):
-    arrow(Vector((R.uniform(-33, -24), 5.0, R.uniform(0.6, 2.6))), (J(0.2), 1, J(0.1)))
+    arrow(Vector((R.uniform(-36, -26), 5.0, R.uniform(0.6, 2.6))), (J(0.2), 1, J(0.1)))
 for k in range(2):
     arrow(Vector((R.uniform(-30, -16), R.uniform(-4, 1), 0.0)), (J(0.4), 0.6, -1))
 
 SL = -14.0  # shooting line: log on stumps, a quiver barrel
-tube([(-33, SL, 1.2), (-22, SL + 0.3, 1.25), (-12, SL, 1.2)], 0.45, 6, 'wood', smooth=False)
-for x in (-32, -22, -13):
+tube([(-35, SL, 1.2), (-24, SL + 0.3, 1.25), (-13.2, SL, 1.2)], 0.45, 6, 'wood', smooth=False)
+for x in (-34, -24, -14):
     cyl((x, SL, 0), 0.8, 0.7, 1.0, 7, moss_up('wood_dark', 0.5, 'wood_light'))
 for x in (-27.5,):
     cyl((x, SL - 1.8, 0), 0.75, 0.85, 1.6, 8, 'wood_dark')
@@ -1003,6 +1167,9 @@ for k in range(4):
     bp = [BR + Vector((x, -0.6 - 0.55 * math.sin(j / 6 * math.pi) - 0.08, 0.6 + j / 6 * 3.1)) for j in range(7)]
     tube(bp, [0.09, 0.12, 0.15, 0.17, 0.15, 0.12, 0.09], 4, 'wood_light' if k % 2 else 'wood')
     beam(bp[0] + Vector((0, 0.04, 0)), bp[-1] + Vector((0, 0.04, 0)), 0.03, 0.03, 'cream')
+
+# the whole range stands on the lower tier
+bmesh.ops.translate(grp('range').bm, vec=(0, 0, ZL), verts=list(grp('range').bm.verts))
 
 # ---------------------------------------------------------------------------------------------------- vendor counter (plaza, at the foot of the terrace)
 
@@ -1079,12 +1246,12 @@ box((GZ.x, GZ.y, 8.0), (4.4, 0.3, 1.3), 'wood_light')
 bp = [Vector((GZ.x - 1.5 + 3.0 * j / 6, GZ.y - 0.2, 8.0 + 0.45 * math.sin(j / 6 * math.pi) - 0.2)) for j in range(7)]
 tube(bp, 0.07, 4, 'brass')
 beam((GZ.x - 1.7, GZ.y - 0.2, 7.9), (GZ.x + 1.7, GZ.y - 0.2, 7.9), 0.08, 0.08, 'brass')
-for x0, y0, x1, y1 in ((-36, -24, -36, 4), (39, -24, 39, -1)):  # low log fences on the plaza sides
-    p0, p1 = Vector((x0, y0, 0)), Vector((x1, y1, 0))
+for x0, y0, x1, y1, z0 in ((-38.5, -22, -38.5, 17, ZL), (39, -24, 39, -1, 0.0)):  # low log fences on the tier edges
+    p0, p1 = Vector((x0, y0, z0)), Vector((x1, y1, z0))
     n = max(2, int((p1 - p0).length / 4.5))
     posts = [p0 + (p1 - p0) * (k / n) for k in range(n + 1)]
     for p in posts:
-        cyl((p.x + J(0.2), p.y + J(0.2), -0.3), 0.32, 0.26, 3.6 + J(0.3), 5, 'wood_dark', rot=(J(3), J(3), 0))
+        cyl((p.x + J(0.2), p.y + J(0.2), p.z - 0.3), 0.32, 0.26, 3.6 + J(0.3), 5, 'wood_dark', rot=(J(3), J(3), 0))
     for zz in (1.4, 2.8):
         tube([p + Vector((0, 0, zz + J(0.1))) for p in (posts[0], posts[len(posts) // 2], posts[-1])], 0.17, 4, 'wood')
 
@@ -1119,7 +1286,7 @@ for sx in (-1, 1):                                                 # gate
     lantern((GZ.x + sx * 4.6, GZ.y - 0.3, 10.8), hang=1.2)
 lantern((VC.x - 4.8, VC.y - 2.7, 6.0), hang=0.6)                   # counter
 lantern_post(SXC - SW / 2 - 2.2, EY - N_TS * RUN - 0.5)            # foot of the terrace stair
-lantern_post(-21.0, -16.5)                                         # shooting line
+lantern_post(-21.0, -16.5, z0=ZL)                                  # shooting line
 lifted(True)
 lantern((STAIR_LANTERN[0].x, STAIR_LANTERN[0].y, STAIR_LANTERN[1]), hang=0.2)   # spiral stair
 for s in (5, 12):                                                  # under the deck rim
@@ -1128,13 +1295,13 @@ for s in (5, 12):                                                  # under the d
 lantern(CANOPY[1] + Vector((0, 0, -1.5)), hang=2.4)                # in the crown
 lifted(False)
 lantern((VC.x + 4.8, VC.y - 2.7, 6.0), hang=0.6)
-lantern((WT.x + 3.0, WT.y - 3.0, TOPH - 0.2), hang=0.8)            # watchtower
+lantern((WT.x + 3.0, WT.y - 3.0, TOPH - 0.2), hang=0.8)            # watchtower (TOPH already moved down)
 lantern(plank_pts[NP // 2] + side * 1.55 + Vector((0, 0, 2.9)), hang=0.4)  # bridge
 
 # ---------------------------------------------------------------------------------------------------- objects
 
 ZONES = {'tree': 'drzewo', 'leaves': 'drzewo', 'stair': 'drzewo', 'deck': 'drzewo', 'falcon': 'sokol',
-         'hut': 'drzewo', 'bridge': 'drzewo', 'base': 'taras', 'wall': 'taras', 'tower': 'plac', 'range': 'plac',
+         'hut': 'drzewo', 'bridge': 'drzewo', 'base': 'taras', 'ground': 'teren', 'wall': 'taras', 'tower': 'plac', 'range': 'plac',
          'vendor': 'plac', 'gate': 'plac', 'lanterns': 'plac'}
 
 
@@ -1225,12 +1392,12 @@ except Exception:
 sc.cycles.max_bounces = 4
 sc.render.resolution_x, sc.render.resolution_y = 1280, 800
 sc.render.resolution_percentage = 100
-sc.view_settings.view_transform = 'AgX' if SHOT != 3 else 'Standard'
+sc.view_settings.view_transform = 'Standard'  # AgX washes the Neon out to white
 try:
-    sc.view_settings.look = 'AgX - Base Contrast' if SHOT != 3 else 'None'
+    sc.view_settings.look = 'None'
 except Exception:
     pass
-sc.view_settings.exposure = 0.6 if SHOT != 3 else 0.0
+sc.view_settings.exposure = 0.35 if SHOT != 3 else 0.0
 sc.render.filepath = OUT or os.path.join(HERE, '%s_%d.png' % (VER, SHOT))
 
 world = bpy.data.worlds.new('w')
@@ -1241,6 +1408,7 @@ except Exception:
     pass
 nt = world.node_tree
 bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
+CAM1 = (-44.0, -40.0)          # shot 1: on the slope below the range's south-west corner
 SUN_ELEV, SUN_AZ = 7.0, 200.0  # low weak evening sun from the south-west (front-left)
 
 
@@ -1261,6 +1429,9 @@ if SHOT == 3:
     p.inputs['Roughness'].default_value = 1.0
     p.inputs['Specular IOR Level'].default_value = 0.0
     bpy.context.view_layer.material_override = black
+    for o in OBJS:  # the silhouette is the landmark itself: the plot terrain would swallow it in one black hill
+        if '_teren_' in o.name:
+            o.hide_render = True
     sc.cycles.samples = 8
 else:
     # navy gradient sky: #1A2236 overhead -> #3A4A6A at the horizon, a faint warm band where the sun sets
@@ -1296,31 +1467,65 @@ else:
     fo.rotation_euler = (math.radians(25), math.radians(-20), 0)
     sc.collection.objects.link(fo)
 
-    # render-only ground: rolling grass around a packed-earth plaza and a cobbled path to the gate
+    # render-only land around the model terrain: the same height function, then hills further out
+    def H_far(x, y):
+        h = H(x, y)
+        r = max(0.0, max(TEXT[0] - x, x - TEXT[1], TEXT[2] - y, y - TEXT[3]))
+        return h + min(1.0, r / 40.0) * (9.0 * noise.noise(Vector((x * 0.011, y * 0.011, 3.1))) + 0.04 * r)
+
     gm = bpy.data.meshes.new('ground')
     bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=60, y_segments=60, size=420)
+    bmesh.ops.create_grid(bm, x_segments=90, y_segments=90, size=420)
     for v in bm.verts:
-        r = math.hypot(v.co.x - 2, (v.co.y - 4) * 1.15)
-        k = max(0.0, min(1.0, (r - 48) / 60))
-        v.co.z = -0.05 + k * (6.0 * noise.noise(v.co * 0.012) + 5.0 + 0.03 * max(0, r - 120))
+        v.co.z = H_far(v.co.x, v.co.y) - 0.25
+    inner = [f for f in bm.faces if all(TEXT[0] + 1 < v.co.x < TEXT[1] - 1 and TEXT[2] + 1 < v.co.y < TEXT[3] - 1
+                                         for v in f.verts)]
+    bmesh.ops.delete(bm, geom=inner, context='FACES')
     bm.to_mesh(gm)
     go = bpy.data.objects.new('ground', gm)
     sc.collection.objects.link(go)
     gm.materials.append(flat_mat('grass_r', '#557A45'))
-    dm = bpy.data.meshes.new('plaza')
+    # a trodden path from the gate down the slope to the south
+    dm = bpy.data.meshes.new('path')
     bm = bmesh.new()
-    vs = [bm.verts.new((38 * math.cos(2 * math.pi * k / 40) * (1 + 0.04 * math.sin(k * 1.7)),
-                        31 * math.sin(2 * math.pi * k / 40) * (1 + 0.04 * math.cos(k * 2.3)) - 2, 0.03)) for k in range(40)]
-    bm.faces.new(vs)
-    path = [bm.verts.new(c) for c in ((-4.5, -30, 0.04), (4.5, -30, 0.04), (5.5, -95, 0.04), (-5.5, -95, 0.04))]
-    bm.faces.new(path)
+    rows = []
+    for k in range(16):
+        y = -30.0 - k * 5.0
+        x = 1.5 * math.sin(k * 0.5)
+        rows.append([bm.verts.new((x + sx * (4.5 + 0.08 * k), y, H_far(x + sx * 4.5, y) + 0.08)) for sx in (-1, 1)])
+    for k in range(15):
+        bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]))
     bm.to_mesh(dm)
-    do = bpy.data.objects.new('plaza', dm)
+    do = bpy.data.objects.new('path', dm)
     sc.collection.objects.link(do)
     dm.materials.append(flat_mat('earth_r', '#5F5242'))
-    dm.materials.append(flat_mat('cobble_r', '#7E7B76'))
-    dm.polygons[1].material_index = 1
+    # tall grass: tufts of thin blades on the slopes (render only)
+    tm = bpy.data.meshes.new('tufts')
+    bm = bmesh.new()
+    TR = random.Random(11)
+    n_t = 0
+    while n_t < 1400:
+        x, y = TR.uniform(-110, 115), TR.uniform(-110, 110)
+        if on_platform(x, y) or (-18.5 < x < 39.5 and 1 < y < 27) or (abs(x) < 7 and y < -29):
+            continue
+        if math.hypot(x, y) > 120 or math.hypot(x - CAM1[0], y - CAM1[1]) < 14:
+            continue
+        z = H_far(x, y) - 0.1
+        n_t += 1
+        for b in range(6):
+            a = TR.uniform(0, 2 * math.pi)
+            hgt = TR.uniform(1.3, 2.8)
+            lean = Vector((math.cos(a), math.sin(a), 0)) * TR.uniform(0.3, 0.9)
+            base = Vector((x + math.cos(a) * 0.35, y + math.sin(a) * 0.35, z))
+            side = Vector((-math.sin(a), math.cos(a), 0)) * 0.16
+            f = bm.faces.new((bm.verts.new(base - side), bm.verts.new(base + side),
+                              bm.verts.new(base + lean + Vector((0, 0, hgt)))))
+            f.material_index = b % 2
+    bm.to_mesh(tm)
+    to = bpy.data.objects.new('tufts', tm)
+    sc.collection.objects.link(to)
+    tm.materials.append(flat_mat('tuft_a', '#557A45'))
+    tm.materials.append(flat_mat('tuft_b', '#6B8A4E'))
 
     # distant snowy peaks (aerial perspective baked into a bluish rock colour) and a few pines
     pk = flat_mat('peak', '#3E4862')
@@ -1357,9 +1562,7 @@ else:
         a = PR_.uniform(math.radians(20), math.radians(170))
         dist = PR_.uniform(62, 120)
         x, y = 2 + math.cos(a) * dist, 4 + math.sin(a) * dist
-        r = math.hypot(x - 2, (y - 4) * 1.15)
-        kk = max(0.0, min(1.0, (r - 48) / 60))
-        gz = -0.05 + kk * (6.0 * noise.noise(Vector((x, y, 0)) * 0.012) + 5.0 + 0.03 * max(0, r - 120))
+        gz = H_far(x, y) - 0.3
         h = PR_.uniform(16, 28)
         for tier in range(3):
             me = bpy.data.meshes.new('pine')
@@ -1395,7 +1598,7 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 cam_d.clip_end = 3000
 if SHOT == 1:     # 3/4 from the player's eye height, on the plaza
-    cam.location = (-30.0, -58.0, 5.5)
+    cam.location = (CAM1[0], CAM1[1], H(*CAM1) + 5.5)
     target = Vector((2.0, 4.0, 26.0))
     cam_d.lens = 19
 elif SHOT == 2:   # game camera, ~35 degrees down, further away
