@@ -6017,6 +6017,12 @@ return {
 			{ session = "S140", why = "new: Ember Shield burns one attacker at most once per 1 s" },
 		},
 		["Skills/init:PHOENIX*"] = { { session = "S140", why = "new: Phoenix Heart's fire blast reaches 8 studs" } },
+		["Skills/init:MARK*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan M: new Slayer mark (8 s; Last Mark blast 6 studs, Torch 10 studs, Execution jump 12 studs)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

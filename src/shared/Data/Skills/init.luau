@@ -85,6 +85,12 @@ return table.freeze({
 	EMBER = table.freeze({ gap = 1 }),
 	-- S140: Phoenix Heart's fire blast reaches this far (its rest, invulnerability and blast are the passive's values).
 	PHOENIX = table.freeze({ radius = 8 }),
+	-- Cleric A (Slayer, pakiet M, Logic/Mark): the Slayer's mark. A skill hit with the `mark` hook (vulnerability %, only
+	-- for its owner) on an enemy without a mark marks it for `duration` s (one mark per enemy, effect skillId `key`).
+	-- The bearer's death pays the owner (markMana, lastMark, markTorch hooks); lastMark's blast reaches `blastRadius`,
+	-- markTorch heals party members within `torchRadius`; Execution (markExecute) moves the mark on death to the nearest
+	-- unmarked enemy within `jumpRadius` studs.
+	MARK = table.freeze({ key = "slayerMark", duration = 8, blastRadius = 6, torchRadius = 10, jumpRadius = 12 }),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks
