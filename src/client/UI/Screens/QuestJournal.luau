@@ -79,12 +79,12 @@ local MORE_WIDTH = 44
 -- a phone's icon tab: the glyph over its count
 local TAB_GLYPH: { [string]: string } = {
 	now = "◉",
-	main = "✦",
+	main = "📖",
 	side = "❖",
-	notices = "☰",
+	notices = "📋",
 	contract = "⚔",
 	boss = "☠",
-	chronicle = "✎",
+	chronicle = "📜",
 }
 
 -- A small button's height: a whole touch target on touch, ButtonHeightSmall on PC (review 2026-11-11).
