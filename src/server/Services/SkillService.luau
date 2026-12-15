@@ -58,6 +58,7 @@ local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
 local Falcon = require(Shared.Logic.Falcon)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterMarksman = require(Shared.Logic.HunterMarksman)
 local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
@@ -917,6 +918,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill = table.clone(skill)
 			skill.radius = grown
 		end
+	end
+	-- Hunter A P6b (King's Arrow, Logic/HunterMarksman.aimTime): the S3 of either pool aims shorter
+	if (skill.castTime or 0) > 0 and skill.role == "S3" and CombatService.Hook(player, "marksKingsArrow") > 0 then
+		skill = table.clone(skill)
+		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
 	end
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character

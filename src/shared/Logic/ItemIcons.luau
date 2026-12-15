@@ -109,7 +109,7 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 	elseif def.category == "consumable" then
 		if string.sub(kind, 1, 7) == "potion_" then
 			return `pot/{math.clamp(def.tier or 1, 1, 5)}`, true
-		elseif kind == "elixir" then
+		elseif kind == "elixir" or kind == "oil" or kind == "strange" then -- ALCH-1 oils, ALCH-2 Strange Potions: wears the elixir's flask in its colour
 			return "pot/elixir", true
 		elseif kind == "pet_treat" then
 			return TREAT_ICONS[def.id], false

@@ -87,6 +87,7 @@ local Definitions: { [string]: Definition } = {
 	SetMounted = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true }, -- S96: (true = mount, false = dismount) -> (ok, errKey?)
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
+	MountFeed = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) oats for gold, 2026-12-15
 	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
 	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },
@@ -189,8 +190,19 @@ local Definitions: { [string]: Definition } = {
 	},
 
 	-- Alchemy, blessings, gathering, fishing, stones (S07)
-	StartRecipe = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" }, repeatable = true }, -- (npcId, recipeId)
+	-- (npcId, recipeId, size?) ALCH-1: size = 1 | 3 | 5 (Data/Recipes.ORDER_SIZES), the recipe's own alchemist only
+	StartRecipe = {
+		kind = "function",
+		dir = "c2s",
+		rate = 3,
+		args = { "string", "string", "integer?" },
+		repeatable = true,
+	},
 	CollectAlchemy = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (npcId) -> collected count
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (ExperimentService). BrewExperiment({ itemId x2-3 }) and
+	-- BrewKnown(recipeId) -> (ok, err, { id?, found, first, seconds }); the result shows after Experiments.BREW_SECONDS
+	BrewExperiment = { kind = "function", dir = "c2s", rate = 1, args = { "table" } },
+	BrewKnown = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
 	UseBlessing = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (inv index), replaces active
 	StartGather = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (node uid) -> (ok, err, seconds)
 	CancelGather = { kind = "event", dir = "c2s", rate = 4, args = {} },

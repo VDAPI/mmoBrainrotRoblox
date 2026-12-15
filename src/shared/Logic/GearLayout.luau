@@ -26,6 +26,7 @@
 --   GearLayout.smithCraft(area)           the blacksmith's crafting list under its slot tabs (compact rows when low)
 --   GearLayout.auctionSell(area) / GearLayout.auctionBrowse(area)  ("Wystaw", "Szukaj" and the pager in the footer)
 --   GearLayout.alchemy(area)              the recipes and the brewing queue ("Odbierz wszystko" in the footer)
+--   GearLayout.alchemyRow(width) / GearLayout.alchemyBless(area)  ALCH-1: a recipe row's parts, Ysolde's blessings
 --   GearLayout.look(area)                 the appearance window: preview and picker side by side
 --   GearLayout.wardrobe(area, touch, compact)  the wardrobe: preview, saved looks, hint; tabs, balance and list
 --   GearLayout.vendorBar(width, buttons, amount)  the bar of every NPC item shop (Components/VendorShop): name, amount,
@@ -383,21 +384,85 @@ end
 -- and every ingredients line in two lines: PC and the 932-px phone), so every name reads apart there ("Eliksir
 -- Odporności na Truciznę" and "... na Błyskawice" need 224 px of text); the narrower phones keep `queue` and leave
 -- the recipes their width, and there the blessings still read apart ("Błogosławieństwo W…", "Błogosławieństwo S…").
-export type Alchemy = { recipes: Rect, title: Rect, queue: Rect, collect: Rect, rows: number }
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the footer also holds the order size (x1 / x3 / x5, `sizes`, from its
+-- left end) and "Tylko gotowe" (`filter`, beside them; hidden at Ysolde, whose blessings are one recipe at a time),
+-- both left of "Odbierz wszystko".
+export type Alchemy = {
+	recipes: Rect,
+	title: Rect,
+	queue: Rect,
+	collect: Rect,
+	rows: number,
+	sizes: Rect,
+	filter: Rect,
+}
 
-GearLayout.ALCHEMY = table.freeze({ queue = 270, wide = 300, recipes = 570, gutter = 16, title = 36, gap = 6 })
+GearLayout.ALCHEMY = table.freeze({
+	queue = 270,
+	wide = 300,
+	recipes = 570,
+	gutter = 16,
+	title = 36,
+	gap = 6,
+	-- ALCH-1: a recipe row (audit P8: the ingredients as chips with their icon, like the forge's GearLayout.CRAFT): the
+	-- item, then the name and the time on its first line and the chips on the second; the gold over "Zleć" on the right
+	row = 78,
+	icon = 56,
+	order = 112, -- "Zleć" and the gold over it, `edge` in from the row's right end
+	orderButton = 44, -- "Zleć": a touch target on every screen
+	edge = 8,
+	inset = 10, -- the list's right padding, clear of its scroll bar
+	time = 92, -- the brewing time at the end of the name's line (Small: "⌛ 6:00:00")
+	chipIcon = 22,
+	chipGap = 8,
+	-- ALCH-1 (audit P1): Ysolde's blessings: the five lines' tiles, the tier pills (I..V), the effect line and the row
+	tile = 56,
+	pill = 36,
+	effect = 28,
+	-- the footer's order size pills and the "Tylko gotowe" switch
+	sizePill = 52,
+	filter = 170,
+})
 
 function GearLayout.alchemy(area: Size): Alchemy
 	local A = GearLayout.ALCHEMY
 	local x = area.w - (if area.w - A.wide - A.gutter >= A.recipes then A.wide else A.queue)
 	local queue = rect(x, A.title + 4, area.w, area.h)
+	local sizes = 3 * A.sizePill + 2 * GearLayout.GAP
 	return {
 		recipes = rect(0, 0, x - A.gutter, area.h),
 		title = rect(x, 0, area.w, A.title),
 		queue = queue,
 		collect = rect(x, 0, area.w, GearLayout.BUTTON),
 		rows = math.max(0, math.floor((queue.bottom - queue.top + A.gap) / (GearLayout.ROW_TALL + A.gap))),
+		sizes = rect(0, 0, sizes, GearLayout.BUTTON),
+		filter = rect(sizes + 2 * GearLayout.GAP, 0, sizes + 2 * GearLayout.GAP + A.filter, GearLayout.BUTTON),
 	}
+end
+
+-- ALCH-1: a recipe row `width` wide (the list's width less its `inset`): where the name and the chips start (`x`), the
+-- chips' room (`chips`) and the name's (`name`, the time after it on the same line).
+export type AlchemyRow = { x: number, chips: number, name: number }
+
+function GearLayout.alchemyRow(width: number): AlchemyRow
+	local A = GearLayout.ALCHEMY
+	local x = (A.row - A.icon) / 2 + A.icon + 10
+	local chips = width - x - (A.order + 2 * A.edge)
+	return { x = x, chips = chips, name = chips - A.time }
+end
+
+-- ALCH-1 (audit P1): Ysolde's view in the recipes' rect `area` (its own coordinates): the lines' tiles, the tier pills,
+-- the effect line with its (i) and the chosen blessing's row, one under the other.
+export type AlchemyBless = { tiles: Rect, pills: Rect, effect: Rect, row: Rect }
+
+function GearLayout.alchemyBless(area: Size): AlchemyBless
+	local A = GearLayout.ALCHEMY
+	local gap = GearLayout.GAP
+	local tiles = rect(0, 0, area.w, A.tile)
+	local pills = rect(0, tiles.bottom + gap, area.w, tiles.bottom + gap + A.pill)
+	local effect = rect(0, pills.bottom + gap, area.w, pills.bottom + gap + A.effect)
+	local row = rect(0, effect.bottom + gap, area.w, effect.bottom + gap + A.row)
+	return { tiles = tiles, pills = pills, effect = effect, row = row }
 end
 
 -- The appearance window: the preview (its 330 x 420 shape, smaller when the area is) next to the 440-wide picker; one

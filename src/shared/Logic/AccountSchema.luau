@@ -12,7 +12,9 @@ local Config = require("../Config")
 local ContractRules = require("./Contracts")
 local Contracts = require("../Data/Quests/Contracts")
 local Exp = require("./Exp")
+local Experiment = require("./Experiment")
 local ItemEffects = require("./ItemEffects")
+local MountRules = require("./Mounts")
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
 local SkillPoints = require("./SkillPoints")
@@ -199,6 +201,9 @@ function AccountSchema.characterTemplate(): CharacterData
 		bossRuns = {},
 		bossPity = {},
 		alchemy = {},
+		-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment); reconcile adds it to older
+		-- characters and every load cleans it (Experiment.sanitize), no schema step
+		cauldron = { found = {}, fx = {}, since = 0, brews = 0 },
 		quests = {
 			main = nil,
 			mainDone = 0,
@@ -258,7 +263,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		visitedMaps = { [Config.StartingMap] = true },
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
-		mounts = { owned = {}, active = nil, riding = false },
+		-- owner 2026-12-15: v = the tier levels (an older save without it is moved once, Logic/Mounts.migrateState)
+		mounts = { owned = {}, active = nil, riding = false, v = MountRules.VERSION },
 		-- S151: character achievement counters, sets and done achievements (Logic/Achievements); no migration (reconcile)
 		-- S151b: `track` = the achievements followed in the HUD tracker (reconcile adds it)
 		-- S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary; reconcile adds them)
@@ -767,6 +773,8 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local template = AccountSchema.characterTemplate()
 	for _, character in data.characters do
 		if type(character) == "table" then
+			-- owner 2026-12-15: mount levels 1..10 -> the tiers' 1..5 once (before reconcile adds `v`; no schema step)
+			MountRules.migrateState(character.mounts)
 			TableUtil.reconcile(character, template)
 			-- S102: every load recounts the story from mainLast / the active quest, so inserted story quests need no
 			-- migration (Logic/StoryProgress)
@@ -778,6 +786,8 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
 			renameStones(character)
+			-- alchemia: kociol (2026-12-15): unknown recipes and broken numbers out of the cauldron state (idempotent)
+			character.cauldron = Experiment.sanitize(character.cauldron)
 		end
 	end
 	if type(data.deposit) == "table" then

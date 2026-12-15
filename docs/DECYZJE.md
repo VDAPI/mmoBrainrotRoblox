@@ -7087,6 +7087,44 @@
 - Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
   `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.
 
+### Alchemia: trzej alchemicy, ALCH-1 (właściciel 2026-12-15, wariant B, pakiet 1)
+- Trzech alchemików z usługą `alchemy`, receptura ma `npc` z grupy (`Data/Recipes.NPC_GROUPS`): Ysolde `blessing`,
+  Fabian Destylator (`alchemist_distiller`) `potion`/`elixir`/`oil`, Orvel (`alchemist_transmuter`)
+  `travel`/`material`/`exchange`. Jedno okno `alchemy`, zakładki z NPC otwarcia; serwer zleca tylko u właściciela
+  receptury (`alchemy.error.otherNpc`), kolejka jedna (3 / VIP 4), odbiór u każdego.
+- Zlecenie ×1/×3/×5 (`Recipes.ORDER_SIZES`, `orderSize`): jedno miejsce, koszt, czas i wynik ×n, zamówienie trzyma `n`
+  (nil = 1, bez migracji). Wieczne kamienie zawsze ×1 (`single`).
+- Błog. V od 85 (Szronolist ×7, `rare_frostcore`, `legend_core`, 15 000 zł, 30 min). Zioła stopni wg poziomu: II też
+  Wiązówka (Psianka rośnie od 20), III Księżycowy Płatek, IV Ognik; mędrzec I–II ucho goblina zamiast Płatka; Zwój
+  Ochrony z Psianką. Części linii III/IV już były z krainy stopnia (zostają).
+- Napary Destylatora (`herbal_<zasób>_<3..5>`): poziom i cena sprzedaży jak zwykła mikstura, +15 % przywracania, partia
+  20 za cenę Mireli ×20 + 6 ziół, 10 min, wiązane (siła w walce). Pasek mikstur i Auto-Mikstura biorą je jak zwykłe.
+- Oleje na broń (`Blessings.OILS`, `oil_<rodzina>`, `OilService`): slot `character.oil` obok błogosławieństwa, 30 min
+  czasu rzeczywistego, +6 % przez hak `vs_<rodzina>` (sumuje się z liniami przedmiotów i bestiariuszem), jeden naraz
+  (nowy zastępuje), wiązane, bez sprzedaży; ikona w rzędzie efektów HUD (`Hud/BlessingIcon`).
+- Wymiana Orvela: 3 rzadkie materiały wyższej krainy za 1 niższej (6 receptur), nigdy na `rare_frostcore`,
+  `rare_starmetal`, `legend_core`. Części Legendarne (po kilka na krainę) bez wymiany: za dużo wierszy.
+- Okno: Ysolde = 5 kafli linii, pigułki I–V, efekt skrótem (pełne liczby pod (i)) i jeden wiersz; Fabian i Orvel =
+  zakładki + lista. Składniki jako żetony (ikona + ile/potrzeba, licznik do „potrzeba”). Stopka: ×1/×3/×5, „Tylko gotowe”
+  (nie u Ysolde), „Odbierz wszystko”. Zakładki Orvela: Kamienie · Inne (Zwój Ochrony, przemiany) · Wymiana.
+- Sesje rund zespołu („ALCH-1”) są w `tests/Balance.sessionNumber` po sesjach datowanych.
+
+### Kocioł Eksperymentów, ALCH-2 (2026-12-15, wariant B alchemii)
+- 30 receptur w `Data/Experiments` (zbiory 2–3 różnych składników: zioła, części, ryby, rudy, esencje; kolejność bez
+  znaczenia). Warka kosztuje składniki i 20 × poziom złota; serwer rozstrzyga od razu, odsłona po 8 s (bulgotanie i dym
+  w kolorze mieszanki widzą wszyscy). Kilku graczy może warzyć jednocześnie.
+- Pudło = Mętny Wywar od razu jako opary wokół postaci przez 2 min (efekt, nie przedmiot: nie zaśmieca plecaka).
+- Zapis `character.cauldron` (odkrycia z dniem UTC, efekty, dzień pierwszej warki, liczba warek): szablon +
+  `Experiment.sanitize` w `AccountSchema.migrate`, bez podbijania wersji schematu (równolegle Pakiet 1).
+- Księga: każda strona ma pierwszą podpowiedź; od pierwszej warki co dzień UTC jedna kolejna strona (od najniższego
+  poziomu) pokazuje drugą. Pierwsze odkrycie receptury na serwerze ogłaszane.
+- Tytuły i aura „Opary Kotła” przez osiągnięcia (licznik `discoveries`, tryb set): 5 / 15 / 30 odkryć.
+- Mikstury pożyteczne (Zbieracza, Wędkarza, Lekka Stopa, Tropiciela) wiązane i niesprzedawalne; wyglądowe handlowalne.
+  Rozmiar postaci rysuje tylko klient (`ScaleTo`), hitbox serwera bez zmian; wyłączony w PvP, arenie, pojedynku,
+  turnieju i na wierzchowcu. Lekka Stopa tylko poza walką i nie na wierzchowcu.
+- Kocioł stoi tymczasowo w mieście na (-200, 32) (`Experiments.CAULDRON`); Part/Model `AlchemyCauldron` w Workspace ma
+  pierwszeństwo przed prefabem. `Data/Experiments` i `Data/Items/Strange` w NOT_BALANCE („odkrycia”).
+
 ## 2026-12-15 pvp_balans: wolniejsza walka gracz na gracza (audyt pvp_strefy P5, właściciel zaakceptował)
 - Cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika;
   `Combat.pvp.levelMulFrom/To` × `pvpModifier` 0,6, `Damage.pvpModifier`). Część jednego ciosu ponad 5 % maks. HP celu
@@ -7148,3 +7186,63 @@
   2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
+
+
+### Łowca A P6b: Snajper (2026-12-15)
+- Węzły Snajpera to przełączniki z prefiksem `marks*` (HunterRules.HOOKS, P6b; `weakSpot` S77 i `executioner` Wojownika
+  są zajęte): marksWeakSpot, marksPatience, marksExecutioner, marksKingsArrow, marksDeadlyArrow, marksFinisher,
+  marksSplitArmor, marksCountdown, marksVerdict, marksUnmoved, marksSharedTarget, marksLoneWolf, marksOneShot. Wartość
+  węzła > 0 = włączony; liczby w `Data/HunterRules/Marksman` (bez variants). P6a: stary węzeł `weakSpot` (S77) wypada
+  razem ze starym drzewkiem, inaczej Słaby Punkt liczyłby się dwa razy.
+- S1/S2/S3 = role puli (`SkillDef.role`), więc łuk i kusza działają tak samo. Odliczanie: krytyki innych umiejętności (nie
+  S3, nie ataki podstawowe), jeden na rzut (0,4 s), reset S3 max raz/12 s, wyłączone przy ★. Śmiertelny Grot nie mnoży
+  się z własnym dobiciem Strzału w Serce (<20%: tylko ×2 skilla). Grot Króla: −0,5 s celowania (min. 0,3 s) i 20%
+  łamania pancerza na 6 s; Rozłupany Pancerz 10% na 10 s (enemyArmor, cała drużyna). Samotny Wilk: 15 m = 50 studów.
+  Cierpliwość trzyma Znak Łowcy na wybranym celu do jego śmierci. Niewzruszony: pełne Skupienie = brak odrzutu
+  (`Push.RegisterSteady`), przyciąganie działa.
+## 2026-12-15 PROMO-AKTORZY: `/film actors` (aktorzy sterowani przez serwer do scen drużynowych)
+- Właściciel nagrywa sam w Roblox Player, więc sceny drużyny (4 graczy na bossie, 4 klasy w rzędzie) grają aktorzy:
+  figury jak postać gracza (ciało i strój klasy z `AvatarBuild`, broń klasy z `WeaponBuild` w kolorze mitycznym ze
+  światłem i efektem broni, tabliczka z imieniem i „Lv 100”), bez danych, zapisu i encji; znikają na `stop`, `/film stop`
+  i przy wyjściu prowadzącego. Liczby i stroje w `FilmShots.actors` / `ACTOR_*`, pozycje w `Logic/FilmActors`.
+- Umiejętności aktora nie idą przez `SkillService` (cała ścieżka rzutu stoi na danych gracza): serwer wysyła
+  `AdminClient "film" { actorCast }`, klienci grają `VfxController.Preview` (ten sam ruch i te same efekty co okno
+  umiejętności i AnimLab), a obrażenia to prawdziwy cios prowadzącego × `ACTOR_DAMAGE` przez `CombatService.DealDamage`
+  (liczby, aggro i łup prowadzącego). Leczenie kapłana tylko wizualne (prowadzący ma /god).
+- **2026-12-15 wierzchowce: tiery i Kondycja (pety R02 LICZBY §4, wariant „spokojniej”):** każdy wierzchowiec ma tier
+  (`Data/Mounts.tier`) i 5 poziomów: tier t od ×(2,0 + 0,15·(t−1)) do startu następnego tieru (koń 2,0→2,15, warg i gryf
+  2,15→2,3, jeleń 2,3→2,45, lew 2,45→2,6, Szronoróg 2,6→2,75; `Config.Mount.tierStep`). Ruch ze sprzętu w siodle ×0,5
+  (max +15%). Wsiadanie 1,0 s od poz. 3. Gryf premium = tier 2, tiery 3–5 tylko z bossów.
+- Poziom = Kondycja (300/400/500/600; jazda 1 pkt na 100 st., do 300 dziennie; owies +50, 2× dziennie, 15 zł × poz.
+  postaci) + podkucie u stajennego (`UPGRADE[tier]`, ceny z LICZBY). **Bez Złotego jabłka i bez przedmiotu owsa:**
+  „Nakarm” w oknie kupuje i daje owies jednym kliknięciem (mniej kodu, brak nowego łupu); karmienie daje więc 100/dzień,
+  pełny wierzchowiec ok. 4,5 dnia przy pełnej jeździe. Tier 5, krok 2: 20 łusek zamiast 20 futer yeti + 15 łusek (żaden
+  potwór 90+ nie daje futra, `balance.spec`).
+- Wierzchowiec z bossa pewny najpóźniej przy zabiciu `ceil(2 / szansa)` (100/134/167/200), licznik
+  `character.mounts.pity[boss]` (zabicia bez wierzchowca; skiny dalej zwykły rzut).
+- Migracja bez nowego numeru schematu (żeby nie zderzyć się z równoległymi zmianami): `Logic/Mounts.migrateState` przy
+  każdym wczytaniu przed reconcile, raz (`mounts.v = 2`): poziom `ceil(stary/2)`, Kondycja 0, zwrot = stare podkucia
+  (`LEGACY_UPGRADE` od dawnego poziomu startowego) − nowe osiągnięte poziomy, osobno złoto i każda część, nie mniej niż 0.
+  Zwrot czeka w `mounts.refund` i `MountService` wypłaca go przy wejściu postaci do świata (złoto od razu, części ile
+  zmieści plecak, reszta przy następnym wejściu): prościej niż wizyta u stajennego i bez przedmiotów w migracji.
+
+- 2026-12-15 audyt wierzchowce P5 (przekazane przez koordynatora, rekomendacja audytu): atak podstawowy z siodła zsiada jak umiejętność (CombatService.tryBasicAttack, gdy cel w zasięgu). Zmienia DESIGN-15 §2 „Walka”. Trafienie od gracza nadal nie zrzuca. P1 (nowy wierzchowiec słabszy od konia) rozwiązują tiery: najsłabszy na max = następny na starcie; P3 (licznik pecha) = pewny drop po ceil(2/szansa) zabiciach.
+
+### Łowca A P6c: Truciciel / Traper, jad (2026-12-15)
+- Liczby w `Data/HunterRules/Trapper`, logika `Logic/HunterVenom` (spec `huntervenom`), zdarzenia
+  `Services/HunterVenomService`; każdy hook to „włączone > 0”, wartość węzła nie jest liczbą efektu. A1/A2/S3 = `role`
+  umiejętności obu pul (arrowRain/volley, piercingArrow/venomSnare; heartseeker/deadlyBolt).
+- Jadowe Groty (`venomTips`): główne trafienie A1/A2 daje stos trucizny grotów (12% ataku/stos, łuk 1, kusza 2, ten sam
+  wpis co Zatrute Groty); twoje sidła (P3: HunterSnares.onSpring) dają stosy złapanym bez odstępu 1 s.
+- Zjadliwy Jad (`poisonCap`) 5 → 8; Zaraza/Epidemia (`contagion`/`epidemic`) dokładają 1/3 cele do starego rozsiewu
+  po śmierci; Leśny Lek (`forestCure`) 3% max HP raz na zabójstwo; Paraliż (`paralysis`) od 5 stosów twoich trucizn
+  spowolnienie 30% na 2 s; Żrący Jad (`corrosive`) `armorBreak` 15% (enemyArmor) na czas trucizny.
+- Łowisko (`huntingGround`): wyzwolone sidło zostawia krąg na 4 s (Trująca Chmura też jest kręgiem), w nim −30% ruchu;
+  Oszczędność (`thrift`): 5 energii za złapanego, max 3; Toksykolog (`toxicologist`): −15% od zatrutego (IncomingModifier).
+- Wybuch Jadu (`venomBurst`): główne trafienie S3 zdejmuje wszystkie twoje trucizny z celu, +12%/stos (max 8 stosów).
+  Trująca Chmura (`toxicCloud`): 1. trafienie rzutu A1/A2 zostawia chmurę 5 m na 4 s, stos co 1 s.
+- Jad Bazyliszka (`basilisk`): na bossie/Elicie II do 60 m twoje trucizny nie wygasają (co 1 s +1 s). Żniwiarz (`reaper`):
+  tik trucizny pod 25% HP potworu drugi raz (własna liczba). ★ Plaga (`plague`): co 2 s każdy nosiciel grotów przekazuje
+  2 stosy najbliższemu niezatrutemu potworowi w 8 m (max 10 nosicieli); wada: bezpośrednie trafienia −35%.
+- Kolory VFX: zieleń jadu (#7ACB3A, jaśniejsza mgła, mech kręgu), bez czerwieni. Dopiski poza pakietem: Context (1 wiersz
+  groty), Movement.fire (zdarzenie sideł), HunterSnares.onSpring, CombatFxController („venom”, „venomJump”).

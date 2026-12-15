@@ -59,6 +59,7 @@ local Burn = require(Shared.Logic.Burn)
 local Chill = require(Shared.Logic.Chill)
 local Chain = require(Shared.Logic.Chain)
 local Crossbow = require(Shared.Logic.Crossbow)
+local HunterVenom = require(Shared.Logic.HunterVenom)
 local Combat = require(Shared.Data.Combat)
 local Damage = require(Shared.Logic.Damage)
 local DeadEye = require(Shared.Logic.DeadEye)
@@ -1055,9 +1056,12 @@ function Context.new(
 			end
 			-- S144 (Logic/Crossbow): Toxic Tips on the main hits of the Crossbow's skills (not splashes, pierces or zone ticks);
 			-- a trap's hit with Master Trapper (the Trapper's keystone) without the gap
+			-- Hunter A P6c (Logic/HunterVenom): Venom Tips on the main hits of A1 and A2 of both weapons (a crossbow 2)
 			local tip, gapless = Crossbow.tipFor(skill.pool, skill.type, hook("toxicTips"), hook("masterTrapper"))
+			local venom, venomStacks = HunterVenom.tip(skill.role, skill.pool, hook("venomTips"))
+			tip = math.max(tip, venom)
 			if tip > 0 and main and result and not result.dodged and result.amount > 0 then
-				services.Combat.ToxicTip(player, entity, tip, ctx.attack(), gapless)
+				services.Combat.ToxicTip(player, entity, tip, ctx.attack(), gapless, math.max(1, venomStacks))
 			end
 			-- S142 Conductor (Logic/Shock): a single-target lightning spell's main hit jumps once (a secondary hit)
 			local conduct = hook("conduct")

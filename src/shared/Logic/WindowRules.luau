@@ -62,6 +62,7 @@ WindowRules.NPC = table.freeze({
 	mounts = true, -- the stablemaster (J opens it anywhere, same frame)
 	arena = true, -- the Arena Master (U opens it anywhere, same frame)
 	look = true, -- the barber (the wardrobe opens it anywhere, same frame)
+	cauldron = true, -- alchemia: kociol (2026-12-15): the Cauldron of Experiments and its Book of Alchemy
 }) :: { [string]: boolean }
 
 -- Services WITHOUT the companion backpack: the vault window has its own backpack grid next to the vault.
