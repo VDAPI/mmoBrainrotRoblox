@@ -73,6 +73,8 @@ export type Ability = {
 	firstAfter: { number }?,
 	gapRamp: GapRamp?,
 	dash: DashSpec?, -- S162m (see the header)
+	-- walka-ai P3 (2026-12-15): the light version of a normal monster or an Elite (Logic/MonsterMind.light)
+	light: boolean?,
 }
 
 local ABILITIES: { [string]: Ability } = {

@@ -66,6 +66,7 @@ local Hazards = require(Shared.Logic.Hazards)
 local MonsterAbilities = require(Shared.Data.MonsterAbilities)
 local MonsterRelease = require(Shared.Data.MonsterRelease)
 local MonsterCast = require(Shared.Logic.MonsterCast)
+local MonsterMind = require(Shared.Logic.MonsterMind)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local QuestBudget = require(Shared.Logic.QuestBudget)
 local Net = require(Shared.Net)
@@ -231,6 +232,8 @@ local fxQueue: { { position: Vector3, event: FxEvent, radius: number? } } = {}
 
 -- S61: telegraphed areas until they resolve (see telegraph).
 -- S134f: `aimed` = living players inside the area when it was announced (the fight meter's dodges).
+local monsterStatus: (monster: any, ability: MonsterAbilities.Ability, player: Player) -> ()
+
 export type RedZone = {
 	monster: any,
 	ability: MonsterAbilities.Ability,
@@ -2170,6 +2173,7 @@ export type TelegraphOpts = {
 	castWindup: number?,
 	lethal: boolean?,
 	warn: Player?,
+	interruptible: boolean?, -- walka-telegrafy P2: a stun breaks it (the clients' lightning sign, field `ip`)
 }
 
 local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: TelegraphOpts?)
@@ -2212,6 +2216,8 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 		f = if followEntity then followEntity.id else nil, -- S134: the marked player's entity (the circle follows it)
 		cw = if opts then opts.castWindup else nil, -- S134: the boss's gesture when it differs from `t`
 		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (Config.Telegraph.lethalColor)
+		ip = if opts and opts.interruptible then true else nil, -- walka-telegrafy P2: a stun breaks it
+		lt = if ability.light then true else nil, -- walka-ai P3: a normal monster's light ability (no banner)
 	})
 	if not moving then
 		vigilance(monster, ability)
@@ -2239,6 +2245,35 @@ export type ResolveOpts = {
 	-- owner 2026-12-09 (boss fury, Data/Bosses.FURY): each target loses this share of its max HP (no defence, no dodge)
 	maxHpPct: number?,
 }
+
+-- walka-statusy P5 (2026-12-15, owner): an Elite's or an Elite II's ability leaves its element's status on a player it
+-- hit (Logic/MonsterMind.status, Data/Temperaments.STATUS: poison, burn, slow; never a stun). Not on a dead player.
+monsterStatus = function(monster: any, ability: MonsterAbilities.Ability, player: Player)
+	local def = monster.def
+	local status = MonsterMind.status(monster.variant, ability.element, if def then def.element else nil)
+	if not status or not playerAlive(player) or monster.isBoss then
+		return
+	end
+	local entity = EntityService.GetPlayerEntity(player)
+	if not entity then
+		return
+	end
+	local attack = if monster.stats then monster.stats.attack else 0
+	if status.kind == "slow" then
+		StatusEffectService.Apply(entity, "slow", {
+			duration = status.seconds,
+			value = status.slow or 0,
+			skillId = "monster_" .. ability.id,
+		})
+	else
+		StatusEffectService.Apply(entity, status.kind, {
+			duration = status.seconds,
+			tickAmount = math.max(1, math.floor(attack * (status.tickShare or 0))),
+			skillId = "monster_" .. ability.id,
+			element = if status.kind == "burn" then "fire" else "poison",
+		})
+	end
+end
 
 local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
@@ -2329,6 +2364,7 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 			ability.delivery,
 			BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
 		)
+		monsterStatus(monster, ability, player)
 	end
 	for i, zone in redZones do
 		if zone.monster == monster and zone.ability == ability and zone.area == area then
@@ -2660,6 +2696,30 @@ function CombatService.Init(registry)
 			local source = if player then EntityService.GetPlayerEntity(player) else nil
 			queueFx(monster:Position(), { k = "dmg", e = entity.id, s = source and source.id, a = 0, ev = true })
 		end,
+		-- walka-ai P5 (2026-12-15): "!" over a monster that noticed a player by sight (seen near it, Combat.fxRadius)
+		alerted = function(monster: any, _player: Player)
+			local entity = monster.entity
+			if entity then
+				queueFx(monster:Position(), { k = "alert", e = entity.id })
+			end
+		end,
+		-- walka-telegrafy P1: a stun broke the cast: the red zone goes (nothing lands) and the clients shatter the circle,
+		-- show "Interrupted!" over the monster and stagger it ("teleCancel" with `ip`)
+		interrupted = function(monster: any, ability: MonsterAbilities.Ability, area: CFrame?)
+			for i = #redZones, 1, -1 do
+				local zone = redZones[i]
+				if zone.monster == monster and zone.ability == ability then
+					table.remove(redZones, i)
+				end
+			end
+			queueFx(if area then area.Position else monster:Position(), {
+				k = "teleCancel",
+				e = if monster.entity then monster.entity.id else nil,
+				a = ability.id,
+				ip = true,
+				cf = area,
+			})
+		end,
 		-- S72 Menace (ROZWOJ 10.3): the threat hook raises the threat of every damage of the player (not the credit).
 		threatMultiplier = function(_monster: any, player: Player): number
 			-- a DoT tick can outlive its source (logout, character switch): no hook reads then
@@ -2674,6 +2734,17 @@ end
 
 function CombatService.Start()
 	Net.On("SetTarget", onSetTarget)
+
+	-- walka-telegrafy P3 (2026-12-15, owner): a player who stood in a red circle (or a boss pattern's aim) when it was
+	-- announced and is not hit when it lands escaped it: "You slipped out!" and a whoosh, at once, to that player only
+	-- (another word than "Dodge", the dodge stat)
+	CombatService.TelegraphResolved:Connect(function(_caster: any, _id: string, aimed: { Player }, hit: { Player })
+		for _, player in aimed do
+			if player.Parent ~= nil and playerAlive(player) and not table.find(hit, player) then
+				Net.Fire(player, "CombatFx", { { k = "slip" } })
+			end
+		end
+	end)
 
 	-- Bleed / poison / burn ticks show as small numbers in their element's colour, heal-over-time ticks as
 	-- green "+N" (S29). `amount` is what the tick really did (after shields; healed HP).
