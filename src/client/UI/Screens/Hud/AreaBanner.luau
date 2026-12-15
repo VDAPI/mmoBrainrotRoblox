@@ -15,12 +15,15 @@ local Notify = require(script.Parent.Parent.Parent.Notify)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local HOLD_SECONDS = 3
+local ROOM_SECONDS = 2 -- audit 2026-12-15: a cave room's name, short
+local ROOM_W = 320
 local SIZE = Vector2.new(520, 44) -- on PC; a phone: the M zone's width, 40 high
 
 -- The banner's look: one line in the level difference colour.
@@ -81,6 +84,30 @@ local function AreaBanner(scope: Scope): Instance
 				return if phone then 40 else SIZE.Y
 			end,
 			build = look(line, color),
+		})
+	end)
+	-- Audit "Jaskinie" P1 (2026-12-15): entering a cave room, its name for ROOM_SECONDS (★★ in an Elite II's room),
+	-- in the cave's colour
+	scope:Observer(AreaState.RoomBanner):onChange(function()
+		local banner = Fusion.peek(AreaState.RoomBanner)
+		if not banner then
+			return
+		end
+		local name = Text.now(banner.room.nameKey)
+		local line = if banner.room.elite2 then `★★ {name}` else name
+		if handle then
+			handle.close()
+		end
+		handle = Notify.push({
+			class = "banner",
+			tone = "area",
+			text = line,
+			seconds = ROOM_SECONDS,
+			w = ROOM_W,
+			height = function(phone: boolean): number
+				return if phone then 36 else 40
+			end,
+			build = look(line, Theme.readable(UiPalette.map.catRoom, "iron")),
 		})
 	end)
 	return scope:New("Folder")({ Name = "AreaBanner" })

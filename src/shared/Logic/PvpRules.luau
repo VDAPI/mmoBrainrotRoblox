@@ -2,14 +2,15 @@
 -- Who may attack whom (DESIGN §3.3). Pure; the zone is the one the TARGET stands in.
 --   green  : never
 --   yellow : only when both players have PvP enabled
---   red    : always (the toggle is ignored)
+--   red    : always (the toggle is ignored), but never across RED_LEVEL_GAP+ levels (audit 2026-12-15)
 -- Party members are always protected; guild members unless the guild disabled the protection.
 -- Review 2026-11-10: `hostile` is the same rule from what the client sees (TargetController.IsEnemy), so a tapped skill
 -- never takes a party or guild member for an enemy.
 
 export type Zone = "green" | "yellow" | "red"
 
-export type Combatant = { pvpEnabled: boolean }
+-- `level`: the character's level (nil: not known, no level gap check)
+export type Combatant = { pvpEnabled: boolean, level: number? }
 
 export type Context = {
 	zone: Zone,
@@ -23,6 +24,18 @@ export type Context = {
 
 local PvpRules = {}
 
+-- Audit "Jaskinie" P3 (owner 2026-12-15, changes the S17 decision "caves are always red" in part): in a red zone no
+-- player fights one this many levels or more apart (the idea of the Elites' level lock). Both ways: the much weaker
+-- one cannot start a fight the stronger one could not answer. Fights of near levels stay.
+PvpRules.RED_LEVEL_GAP = 15
+
+-- Whether the level gap keeps two players apart (both levels known, GAP+ levels between them).
+function PvpRules.levelGap(attacker: Combatant, target: Combatant): boolean
+	return attacker.level ~= nil
+		and target.level ~= nil
+		and math.abs(attacker.level - target.level) >= PvpRules.RED_LEVEL_GAP
+end
+
 -- Returns (allowed, reasonKey?). Reason keys are localization keys "pvp.deny.<reason>".
 function PvpRules.canAttack(attacker: Combatant, target: Combatant, context: Context): (boolean, string?)
 	if context.sameParty then
@@ -35,6 +48,9 @@ function PvpRules.canAttack(attacker: Combatant, target: Combatant, context: Con
 		return false, "pvp.deny.safeZone"
 	end
 	if context.zone == "red" then
+		if PvpRules.levelGap(attacker, target) then
+			return false, "pvp.deny.levelGap"
+		end
 		return true, nil
 	end
 	if not attacker.pvpEnabled then
@@ -61,6 +77,8 @@ export type Seen = {
 	duel: string?, -- their DuelId attribute
 	mySide: number?, -- our side in an arena match we fight in (nil: none)
 	side: number?, -- their side in that match (nil or 0: not a fighter of it)
+	level: number?, -- their Level attribute (audit 2026-12-15: the red zone's level gap; nil: no check)
+	myLevel: number?, -- our own level
 }
 
 -- Whether we may attack the player we see, as PvpService.CanAttack decides it: its fight rules first, as far as the
@@ -78,7 +96,8 @@ function PvpRules.hostile(seen: Seen): boolean
 	end
 	local zone: Zone = if seen.zone == "yellow" then "yellow" elseif seen.zone == "red" then "red" else "green"
 	local myZone: Zone? = if seen.myZone == "green" then "green" else nil
-	local allowed = PvpRules.canAttack({ pvpEnabled = seen.myPvp }, { pvpEnabled = seen.pvpEnabled }, {
+	local me: Combatant = { pvpEnabled = seen.myPvp, level = seen.myLevel }
+	local allowed = PvpRules.canAttack(me, { pvpEnabled = seen.pvpEnabled, level = seen.level }, {
 		zone = zone,
 		sameParty = seen.sameParty == true,
 		sameGuild = seen.sameGuild == true,

@@ -6848,3 +6848,20 @@
   opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
 - Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
   Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.
+
+### Jaskinie — audyt „Lochy i bossy” R01 (właściciel 2026-12-15, wszystkie rekomendacje)
+- **P1** Sale jaskiń mają nazwy (`Logic/CaveRooms`, klucze `caveroom.<jaskinia>.<rola>`, wspólne `caveroom.entrance` /
+  `.antechamber`): na mapie M nazwa pod każdą salą (zawsze), ★★ na stałej sali każdej z dwóch Elit II (z danych, nigdy czy
+  żyje; filtr „Sale jaskini”), na minimapie ★★ i nazwy przy najbliższym zbliżeniu, podpis pod minimapą = sala, w której
+  stoisz, a wejście do sali pokazuje jej nazwę na 2 s. Karta jaskini: zamiast „Komnat: n” sala przy każdej Elicie II.
+  Elita II bandytów: „Ruben Szrama” / „Ruben the Scar” (bez „krwawych” nazw).
+- **P2** Ostrzeżenie o czerwonej strefie przy portalu tylko przed pierwszą wizytą postaci na mapie (`character.visitedMaps`);
+  ekran wczytywania dalej mówi „Strefa PvP” na czerwono.
+- **P3** (zmienia decyzję S17 „jaskinie zawsze czerwone”, w części) W czerwonej strefie nikt nie walczy z graczem, od którego
+  dzieli go 15+ poziomów (`PvpRules.RED_LEVEL_GAP`, w obie strony, żeby słabszy nie zaczepiał bezkarnie).
+- **P4** Lina w najgłębszej sali (sala Elity II A) zabiera do punktu odrodzenia przy wejściu (w jedną stronę, nie w walce
+  z graczem; `UseCaveShortcut`). Generator dokłada jeden korytarz zamykający pętlę (`CaveGen.closeLoop`, bez losowania,
+  sale i reszta korytarzy bez zmian); jaskinie z bossem mają ręczne tunele i zostały bez zmian.
+- **P5** Gęstość zwykłych potworów 0,38–0,42 na 1000 st² sal walki w każdej jaskini (`extraGroups` w `Data/Areas/Caves`).
+- **P6** Codziennie jedno „Zlecenie jaskini” na tablicy od 7. poziomu (własny slot `cave`): 3 Elity albo (1/3) 1 Elita II
+  jaskini poziomu postaci. Trofeum jaskini (P6, druga część), P7–P9 jeszcze nie.

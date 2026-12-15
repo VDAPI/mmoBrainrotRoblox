@@ -69,6 +69,12 @@ function QuestText.objective(use: any, objective: Objective, have: number, turnI
 				else "?"
 			return Text.get(use, "quest.obj.kill", { monster = Text.get(use, key), count = count }) .. where
 		end
+		-- audit "Jaskinie" P6: the daily cave contract ("Defeat elites: Smugglers' Hideout 1/3")
+		local cave = if objective.area then Areas.caves.get(objective.area) else nil
+		if cave and (objective.variant == "elite" or objective.variant == "elite2") then
+			local key = if objective.variant == "elite2" then "quest.obj.killElite2Cave" else "quest.obj.killEliteCave"
+			return Text.get(use, key, { cave = Text.get(use, cave.nameKey), count = count })
+		end
 		-- S99: only an area (the hunting contracts): "Defeat monsters: <area> 3/30", no "in <area>" suffix
 		if area and not objective.region and not objective.variant then
 			return Text.get(use, "quest.obj.killArea", { area = Text.get(use, area.nameKey), count = count })

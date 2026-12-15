@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local AreaSpawns = require(ReplicatedStorage.Shared.Logic.AreaSpawns)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
@@ -338,10 +339,21 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 		table.insert(elites, kindRow(ctx, kind, cave.levels, "elite", from))
 	end
 	local elite2: { DetailCard.Row } = {}
-	-- S134h: two Elite IIs, each with its own loot
-	for _, kind in cave.elite2 do
+	-- S134h: two Elite IIs, each with its own loot; audit 2026-12-15 (P1): and its fixed room (★★, never whether it
+	-- lives): A (the first kind) in the deepest room, B in the room farthest from it (Logic/AreaSpawns.elite2Rooms).
+	local roomOf: { string } = {}
+	local a, b = AreaSpawns.elite2Rooms(cave)
+	for _, room in CaveRooms.list(cave) do
+		if room.x == a.x and room.z == a.z then
+			roomOf[1] = T(room.nameKey)
+		elseif b and room.x == b.x and room.z == b.z then
+			roomOf[2] = T(room.nameKey)
+		end
+	end
+	for i, kind in cave.elite2 do
 		local row = kindRow(ctx, kind, cave.levels, "elite2", from)
-		row.sub = elite2Loot(kind)
+		local loot = elite2Loot(kind)
+		row.sub = if roomOf[i] and loot then T("worldmap.elite2Room", { room = roomOf[i], loot = loot }) else loot
 		table.insert(elite2, row)
 	end
 	local info: { DetailCard.Line } = {}
@@ -357,10 +369,6 @@ function CreatureCards.cave(ctx: Context, caveId: string): Spec?
 			table.insert(info, { text = `⏱ {state}`, color = Theme.readable(UiPalette.map.elite2, "paper") })
 		end
 	end
-	table.insert(
-		info,
-		{ text = T("worldmap.rooms", { n = #AreaSpawns.caveRooms(cave) }), color = Theme.Paper.TextMuted }
-	)
 	local entrance = Areas.entranceOf(caveId)
 	local sections: { Section } = {
 		{ title = T("worldmap.card.monsters"), rows = normal },

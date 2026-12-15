@@ -36,6 +36,7 @@ local AreaProfileText = require(script.Parent.Parent.Parent.AreaProfileText)
 local AreaState = require(script.Parent.Parent.Parent.AreaState)
 local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
+local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -117,6 +118,7 @@ local PRIORITY: { [string]: number } = {
 	worldboss = 35,
 	dungeon = 30,
 	lair = 30,
+	room = 28, -- audit 2026-12-15: an Elite II's fixed room in a cave (★★)
 	npc = 20,
 	node = 10,
 }
@@ -475,6 +477,24 @@ local function Minimap(scope: Scope, props: Props): Instance
 				priority = PRIORITY.lair,
 			})
 		end
+		-- audit "Jaskinie" P1 (2026-12-15): in a cave the ★★ of the Elite IIs' fixed rooms (from the data, never whether
+		-- they live) and, at the closest zoom, the rooms' names where they cover no symbol
+		local cave = Areas.caves.get(id)
+		local roomLabels: { CaveRooms.Room } = {}
+		for _, room in (if cave and not hide.room then CaveRooms.list(cave) else {}) :: { CaveRooms.Room } do
+			if room.elite2 then
+				add({
+					key = `room:{room.index}`,
+					category = "room",
+					glyph = "★★",
+					p = MapSketch.toPixel(sketch, s, room.x, room.z),
+					priority = PRIORITY.room,
+				})
+			end
+			if closest then
+				table.insert(roomLabels, room)
+			end
+		end
 		for _, npc in Npcs.list do
 			-- S104: NPCs the character does not see yet are left out
 			if npc.map == id and not npc.decoration and not NpcMarkState.isHidden(npc.id) then
@@ -545,6 +565,23 @@ local function Minimap(scope: Scope, props: Props): Instance
 		for _, group in layout.clusters do
 			symbol(candidates[group.members[1]], Vector2.new(group.x, group.y))
 			table.insert(obstacles, { x = group.x, y = group.y })
+		end
+		for _, room in roomLabels do
+			local text = Text.now(room.nameKey)
+			local w = MapMarkers.textWidth(text, Theme.TextSize.Small) + 4
+			local c = MapSketch.toPixel(sketch, s, room.x, room.z)
+			local half = room.r * s * 0.7
+			local rect = { x0 = c.X - half, y0 = c.Y - half, x1 = c.X + half, y1 = c.Y + half }
+			local spot, cx, cy = MapMarkers.placeLabel(rect, w, Theme.TextSize.Small, 1, obstacles, SYMBOL)
+			if spot and cx and cy then
+				local name = glyph(canvas, text, MAP.label, Vector2.new(cx, cy), 14, 2)
+				name.TextScaled = false
+				name.TextSize = Theme.TextSize.Small
+				name.Size = UDim2.fromOffset(w, Theme.TextSize.Small + 2)
+				name.TextColor3 = Theme.tint(MAP.catRoom)
+				name.TextStrokeTransparency = 0.1
+				table.insert(obstacles, { x = cx, y = cy })
+			end
 		end
 		-- level ranges (closest zoom) only where they cover no symbol
 		for _, entry in levelLabels do
@@ -939,6 +976,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 				return AreaProfileText.escape(area)
 					.. AreaProfileText.iconRich((use(AreaState.Current) :: any).profile, " ", "iron")
 			end
+			-- audit 2026-12-15: in a cave the room the player stands in (★★ an Elite II's room), else the cave
+			local room = use(AreaState.CaveRoom)
+			if room then
+				local name = Text.get(use, room.nameKey)
+				return AreaProfileText.escape(if room.elite2 then `★★ {name}` else name)
+			end
 			return AreaProfileText.escape(use(mapName))
 		end),
 		TextScaled = true,
@@ -976,7 +1019,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 		scope,
 		caption,
 		scope:Computed(function(use): string
-			local area = use(areaName)
+			local room = use(AreaState.CaveRoom)
+			local area = use(areaName) or (if room then Text.get(use, room.nameKey) else nil)
 			local map = use(mapName)
 			return if area and map ~= "" then `{map} · {area}` else area or map
 		end)

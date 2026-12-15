@@ -205,9 +205,12 @@ function PvpService.CanAttack(attacker: Player, target: Player): (boolean, strin
 			return false, verdict -- S149: a rule's own deny key (the world boss's PvP-free circle)
 		end
 	end
+	-- audit 2026-12-15 (P3 Jaskinie): the levels for the red zone's level gap
+	local attackerChar = PlayerStateService.GetCharacter(attacker)
+	local targetChar = PlayerStateService.GetCharacter(target)
 	return PvpRules.canAttack(
-		{ pvpEnabled = PvpService.IsEnabled(attacker) },
-		{ pvpEnabled = PvpService.IsEnabled(target) },
+		{ pvpEnabled = PvpService.IsEnabled(attacker), level = if attackerChar then attackerChar.level else nil },
+		{ pvpEnabled = PvpService.IsEnabled(target), level = if targetChar then targetChar.level else nil },
 		{
 			zone = ZoneService.GetPvpZone(target),
 			attackerZone = ZoneService.GetPvpZone(attacker), -- audit 2026-12-11: no shots out of a green zone
