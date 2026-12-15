@@ -315,11 +315,14 @@
   listy) + `tutorial.<id>.pc/.touch` (PL, EN); numer kroku lejka tylko z `Tutorial.FUNNEL`.
 - **Boss świata** (S149): wpis w `Data/Bosses` z `world = true` + `Data/WorldBoss` (terminy, miejsce, udział, nagroda);
   serwis `WorldBossService`, udział przez `Logic/Contribution`.
-- **Osiągnięcie** (S151): wpis w `Data/Achievements` (licznik z `COUNTERS`, `goal`, nagroda) + `ach.<id>.name/.desc` (PL,
-  EN); nowe źródło postępu = rodzaj zdarzenia `QuestEvents` + mapowanie w `Logic/Achievements.COUNTER_EVENTS`; odłamki w
-  budżecie `Config.Achievements.shardBudget` (test). Okno, tracker i profil (S151b) tylko z `Logic/AchievementView`
-  (seria zwinięta do bieżącego stopnia, sekretne „???”), śledzenie przez `Achievements.canTrack` / `setTracked`
-  (`character.ach.track`, remote `AchievementTrack`).
+- **Osiągnięcie / czyn Kroniki** (S151, powroty-kronika 2026-12-15): `deed(id, kategoria, ranga, licznik, cel, { … })` w
+  `Data/Achievements` (ranga = Chwała z `RANKS`; licznik z `COUNTERS`, konto sumuje wszystkie postacie; `key` / `all` dla
+  zbiorów; `after` = poprzedni stopień serii) + nagroda: tytuł (blok „Kronika Czynów” na końcu `Data/Titles`, `req
+  { kind = "achievement", id }`, `rarity`) albo istniejący kosmetyk; nigdy Smocze Odłamki ani moc. Teksty `ach.<id>.name/
+  .desc` ({goal}, {n} = próg wyczynu z `Achievements.featArg`). Nowy wyczyn walki = klucz w `Logic/Achievements.featsOf`
+  (dane z `FightStats.deedView`, progi w `Data/Achievements.FEATS`) i czyn z `counter = "feats"`, `key`; sekret = `secret
+  = true`. Nowe źródło postępu = rodzaj `QuestEvents` + `COUNTER_EVENTS`. Nagroda za Chwałę = wiersz `GLORY` (co
+  `GLORY_STEP`). Hak dla innych systemów: `AchievementService.DeedEarned`. Widok tylko z `Logic/AchievementView`.
 - **Cel tygodnia gildii / źródło EXP gildii** (S159g): cel = wpis w `Data/GuildProgress.GOALS` (grupa z `GROUPS`,
   `counts` z aktywności, `perMember` / `min` / `step`) + `guild.goal.<id>.name/.desc` (PL, EN); nowe źródło = punkty w
   `POINTS` + mapowanie zdarzenia w `Logic/GuildProgress.activity` + `guild.source.<id>`; test `tests/guildprogress.spec`.
@@ -327,7 +330,7 @@
 - **Wpis bestiariusza** (S151c): nowy rodzaj w `Data/Monsters` albo boss w `Data/Bosses` sam staje się wpisem
   (`Data/Bestiary`, kraina z `region`); łupy z jego tabeli (`LootTables`). Stopnie, punkty i limit premii rodziny tylko
   w `Data/Bestiary`; widok tylko z `Logic/Bestiary` (`view`, `rows`, `regions`). Nowa kraina = wpis w `REGIONS` +
-  osiągnięcie `bestiary_<kraina>` z tytułem.
+  czyn `bestiary_<kraina>` z tytułem (`Data/Achievements`).
 - **Funkcja między serwerami** (S124–S130): moduł serwera z `pcall`, ponowieniami (`Market/Retry`), atrapą w pamięci
   (`Logic/MemoryFake`, `Leaderboard/Stores`) i stanem „tylko ten serwer” w oknie; limity w `Config`; serwery `arena` /
   `tournament` przez `Arena/ServerMode` (strażnik `ServerMode.isWorld()`); ogłoszenie na wszystkie serwery przez

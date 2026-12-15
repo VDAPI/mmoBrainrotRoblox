@@ -11003,6 +11003,7 @@ return {
 	["ach.details.rank"] = "Ranga: {rank} · {glory} Chwały",
 	["ach.details.series"] = "Seria: {steps}",
 	["ach.tracker"] = "Kronika",
+	["ach.back"] = "Wstecz",
 	["ach.kills_1.name"] = "Pierwsza Krew",
 	["ach.kills_1.desc"] = "Pokonaj pierwszego potwora.",
 	["ach.kills_1k.name"] = "Łowca Bestii",

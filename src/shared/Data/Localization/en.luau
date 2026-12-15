@@ -11005,6 +11005,7 @@ return {
 	["ach.details.rank"] = "Rank: {rank} · {glory} Glory",
 	["ach.details.series"] = "Series: {steps}",
 	["ach.tracker"] = "Chronicle",
+	["ach.back"] = "Back",
 	["ach.kills_1.name"] = "First Blood",
 	["ach.kills_1.desc"] = "Defeat your first monster.",
 	["ach.kills_1k.name"] = "Beast Hunter",
