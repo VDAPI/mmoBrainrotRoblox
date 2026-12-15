@@ -12,6 +12,8 @@
 -- S145 (Rebuke, Logic/Faith.interrupts): event "interrupt" = an enemy player's skill broke the channel; it ends every
 -- kind (an aim gives nothing back). Bosses do not channel here: their channel mechanic breaks only by damage
 -- (Logic/BossMechanics.channelBroken).
+-- Cleric A (package G1, Steady Hand, hook uninterruptible): Channel.resists keeps a channel, aim or beam through damage
+-- and an enemy's interrupt; moving, a stun and the rest still end it as before.
 
 local Config = require("../Config")
 
@@ -91,6 +93,12 @@ function Channel.firstStop(kind: string, events: { string }, def: Def?): (Event?
 		end
 	end
 	return nil, false
+end
+
+-- Cleric A (G1, Steady Hand): does the uninterruptible hook keep this channel going through `event`? Only damage and an
+-- enemy's interrupt (Rebuke); SkillService asks before Channel.stops.
+function Channel.resists(event: Event, uninterruptible: number): boolean
+	return uninterruptible > 0 and (event == "damage" or event == "interrupt")
 end
 
 -- Did moving `distance` studs from the start end this channel? (Config.Skills.channelMoveLimit)

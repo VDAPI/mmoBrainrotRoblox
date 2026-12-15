@@ -27,6 +27,7 @@ local Crafting = require(ReplicatedStorage.Shared.Data.Crafting)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
+local Ingredients = require(ReplicatedStorage.Shared.Logic.Ingredients)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -173,7 +174,10 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 				local missing = poor
 				local inv = use(inventory)
 				for i, material in recipe.materials do
-					local have = count(inv, material.id)
+					-- owner 2026-12-15: pearls (fishing finds) count toward jewellery parts (Logic/Ingredients)
+					local have = Ingredients.have(material, function(id: string): number
+						return count(inv, id)
+					end)
 					if have < material.n then
 						missing = true
 					end

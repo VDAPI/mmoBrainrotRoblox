@@ -78,6 +78,9 @@ local SPOTS = {
 	{ spot = "duskwood", level = 25 },
 	{ spot = "ashen", level = 50 },
 	{ spot = "frostpeak", level = 75 },
+	-- owner 2026-12-15: Wybrzeże Mgieł (placed by the coast's generator in stage S2 of the open-world plan)
+	{ spot = "coast_bay", level = 10 },
+	{ spot = "coast_deep", level = 15 },
 }
 for _, spot in SPOTS do
 	add({

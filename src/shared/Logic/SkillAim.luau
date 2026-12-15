@@ -19,7 +19,19 @@ local SkillAim = {}
 -- "feet"     at the caster's feet (a banner without a target, a healing field without an ally)
 -- "front"    in front of the character (nobody to aim at)
 -- "none"     the skill aims nowhere (a buff, a circle around you, a trap at your feet); a skill on an enemy: nobody
-export type Source = "manual" | "target" | "nearest" | "nearby" | "ally" | "escape" | "feet" | "front" | "none"
+-- "cluster"  Hunter A (SkillDef.autoAim "cluster", Hunter's Snare): under the nearest group of enemies by itself
+--            (Logic/HunterSnare.clusterPoint), before the target: one tap on a phone lays it where it catches most
+export type Source =
+	"manual"
+	| "target"
+	| "nearest"
+	| "nearby"
+	| "ally"
+	| "escape"
+	| "feet"
+	| "front"
+	| "none"
+	| "cluster"
 
 -- What a key press does at once on PC: "cast" now, "cursor" now at the cursor, "wait" for the release (a tap aims
 -- by itself, a hold past Config.Skills.holdToAim shows the preview at the cursor and casts there).
@@ -32,6 +44,8 @@ export type Input = {
 	target: boolean, -- a living enemy is selected
 	nearest: boolean, -- no enemy selected, but one stands within SkillAim.reach
 	ally: boolean?, -- a living model that is not an enemy is selected (an allied player)
+	autoAim: string?, -- SkillDef.autoAim (Hunter A: "cluster")
+	group: boolean?, -- "cluster": Logic/HunterSnare.clusterPoint found enemies to aim at
 }
 
 -- A direction or an offset on the ground (studs).
@@ -113,6 +127,9 @@ function SkillAim.source(input: Input): Source
 	end
 	if kind == "blink" then
 		return "escape" -- never into the target
+	end
+	if input.autoAim == "cluster" and input.group then
+		return "cluster" -- Hunter A: Hunter's Snare picks its own point (a hand-picked one still wins)
 	end
 	if kind == "healZone" then
 		return if input.ally then "ally" else "feet"

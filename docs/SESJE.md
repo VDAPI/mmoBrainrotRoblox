@@ -17001,6 +17001,26 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Testy: `dayroute.spec` (nowy), `daystreak`, `dailies`, `questcategories`, `achievements`, `titles`, `worldlayout`.
 - Brak: tablice w posterunkach (czekają na posterunki i model tablicy), znaczniki NPC tylko na tablicy miejskiej
   (`NpcMarks.BOARD`), „Prey najpierw z terenu zlecenia” i przywódca stada co 10. zlecenie (inny wątek), słownik w UI-ZASADY §3.
+
+## 2026-12-15 Łowca A P0: szkielet i wpisy do integracji
+- Nowe: `Data/HunterRules/{init,Focus,Momentum,Snare,Falcon,Trophies}`, `Hud/HunterMeter` (zamontowany nad linią
+  rzucania, nic nie rysuje bez stosów focus/momentum).
+- `Skills/Types` (EffectKind focus, momentum, trophySeal; SkillDef autoAim, needsFalcon; `Build` je przenosi),
+  `Skills/Hunter` (zalążki huntersSnare, falconDive) + `SkillVfx`, `SkillMotions`, `Sfx`, `fixtures/skill_timing`,
+  `SkillModel.R4_UTILITY`; `Types` + `AccountSchema` (`character.hunt`, przez reconcile), `EffectIcons`,
+  `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
+  `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
+  komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
+- Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
+- Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
+  6 znalezisk), `Items/Consumables` (4 wędki), `Recipes` (zamienniki, przemiany żaru i mrozu), `Crafting` (perły),
+  `GatherNodes`, `Npcs`/`NpcLooks`/`NpcStyles`/`Areas/meadows` (Mistrz Wędkarski), `UiWindows`, `ItemIcons` (aliasy).
+- Logika: `Logic/Angler` (statystyki wędki, rzut, koszty, kupno), `Logic/Ingredients` (zamienniki w przepisach).
+- Serwer: `FishingService` (wędki, rzut z `Angler.roll`, miejsce w plecaku przed rzutem), `ShoalService`, `AnglerService`
+  (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
+- Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
+- Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
 ## Q-dialogi (2026-12-15)
 - Audyt R01 `docs/zespol/questy/R01/dialogi.md`, makieta `img/dialogi.png`.
 - Okno: `Screens/NpcDialog` od nowa (popiersie 200×240 w ramce z bursztynową poświatą, imię i rola, „Inne sprawy” i usługi

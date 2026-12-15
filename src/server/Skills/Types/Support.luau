@@ -21,16 +21,29 @@
 -- S145 (Guiding Light, Logic/Faith.ward): every heal of healOne (Heal, Miracle, Purify, Circle of Light, their second
 -- and chain targets) leaves a ward of the guidingLight hook % of the HP it restored (one entry per bearer, skillId
 -- FAITH.wardKey, refreshed; not through ctx.shield: the restored HP already carries the heal bonuses).
+-- Cleric A, Bastion (package E, Logic/Bastion, Data/Skills.BASTION): a shield cast also shields bp.extraTargets more
+-- allies without a shield at full strength (Twin Shield); with bp.shieldPass the unspent rest of an expiring shield
+-- moves once to the most wounded ally without a shield near its bearer (Passing Shield); the fortressShield hook makes
+-- the shields of BASTION.shields last BASTION.fortressFuse s (Living Fortress; its overheal: Skills/Context.healFrom).
+-- Cleric A, Spring (package F, Logic/Spring, Data/Skills.SPRING): Heal with bp.renewRefresh restarts the healer's Renew
+-- on its target and copies it to the nearest wounded ally (Stream); Renew with bp.dormantHot waits on a full-HP ally
+-- for the first blow (Dormant Renew), with bp.renewHop hops at its end to a new wounded ally (Eternal Spring).
+-- Cleric A G1 (Clean Touch): the breakpoint field cleanse may be a number, the most harmful effects it takes (cleanse).
+-- Kaplan A I2 (Lucky Heal): a Heal with bp.healDie rolls a die; a hit gives the healed ally one face of Roll of the
+-- Dice for half its time (Skills/Context.healDie, Logic/PartyLuck).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bastion = require(ReplicatedStorage.Shared.Logic.Bastion)
 local Companion = require(script.Parent.Parent.Companion)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
+local HealerTrunk = require(ReplicatedStorage.Shared.Logic.HealerTrunk)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Traits = require(ReplicatedStorage.Shared.Logic.Traits)
 
 local NO_EFFECTS: { SkillData.SkillEffect } = {}
@@ -41,6 +54,15 @@ type Handler = (ctx: Ctx) -> (boolean, string?)
 local Support: { [string]: Handler } = {}
 
 local RANGE_TOLERANCE = 6
+
+-- The breakpoint's cleanse on `entity`: true = every harmful effect, n = at most n (Cleric A G1, Clean Touch;
+-- Logic/HealerTrunk.cleanseLimit). Purify's own cleanse is always whole (healOne).
+local function cleanse(ctx: Ctx, entity: any)
+	local on, limit = HealerTrunk.cleanseLimit(ctx.bp.cleanse)
+	if on then
+		ctx.services.StatusEffect.Cleanse(entity, limit)
+	end
+end
 
 -- The ally to help: the selected player when allied and within the skill's range, otherwise the caster.
 local function allyTarget(ctx: Ctx): (Player, any)
@@ -184,8 +206,10 @@ end
 
 -- Heals one target; with the breakpoint the overflow becomes an absorb shield.
 local function healOne(ctx: Ctx, player: Player, entity: any, amount: number)
-	if ctx.skill.id == "purify" or ctx.bp.cleanse then
+	if ctx.skill.id == "purify" then
 		ctx.services.StatusEffect.Cleanse(entity)
+	else
+		cleanse(ctx, entity)
 	end
 	local healed, attempted = ctx.heal(player, amount)
 	-- S145 Guiding Light: a ward of the restored HP (Logic/Faith.ward, capped by the bearer's max HP)
@@ -225,6 +249,64 @@ local function second(ctx: Ctx, first: Player): (Player?, any)
 	return other, ctx.services.Entity.GetPlayerEntity(other)
 end
 
+-- Cleric A, Spring (package F): living allies within `radius` of `center` other than `except`, with their HP share,
+-- distance and whether they carry the caster's heal over time `hotId` (Logic/Spring.Candidate).
+local function springCandidates(
+	ctx: Ctx,
+	center: Vector3,
+	radius: number,
+	except: Player?,
+	hotId: string,
+	visited: { [Player]: boolean }?
+): ({ Player }, { any }, { Spring.Candidate })
+	local players: { Player }, entities: { any }, list: { Spring.Candidate } = {}, {}, {}
+	for _, ally in ctx.alliesInCircle(center, radius) do
+		local entity = if ally ~= except then ctx.services.Entity.GetPlayerEntity(ally) else nil
+		local at = entity and ctx.services.Entity.Position(entity)
+		if entity and at then
+			local maxHp = ctx.services.Stat.GetValue(ally, "maxHp")
+			table.insert(players, ally)
+			table.insert(entities, entity)
+			table.insert(list, {
+				fraction = if maxHp > 0 then ctx.services.Resource.Get(ally) / maxHp else 1,
+				distance = (at - center).Magnitude,
+				renewed = ctx.services.StatusEffect.FromSkill(entity, "hot", ctx.player, hotId) ~= nil,
+				visited = if visited then visited[ally] == true else nil,
+			})
+		end
+	end
+	return players, entities, list
+end
+
+-- Cleric A, Stream (bp.renewRefresh): the healer's running heal over time of SPRING.hots on the healed ally starts
+-- over (the same tick, its last full duration, its hop chain) and a copy goes to the nearest wounded ally without one
+-- within SPRING.copyRadius of it.
+local function renewRefresh(ctx: Ctx, player: Player, entity: any)
+	local StatusEffect = ctx.services.StatusEffect
+	for hotId in SkillData.SPRING.hots do
+		local renew = StatusEffect.FromSkill(entity, "hot", ctx.player, hotId)
+		local at = ctx.services.Entity.Position(entity)
+		if renew and renew.tickAmount and renew.duration and at then
+			local function again(target: any)
+				StatusEffect.Apply(target, "hot", {
+					duration = renew.duration,
+					source = ctx.player,
+					tickAmount = renew.tickAmount,
+					skillId = hotId,
+					onEnd = renew.onEnd,
+				})
+			end
+			again(entity)
+			local _, entities, list = springCandidates(ctx, at, SkillData.SPRING.copyRadius, player, hotId)
+			local index = Spring.copyTarget(list)
+			if index then
+				ctx.fx({ t = entities[index].id, n = 2 })
+				again(entities[index])
+			end
+		end
+	end
+end
+
 -- S69 (Heal 10B): the heal jumps to more wounded allies in range, each once per cast.
 local function chainHeal(ctx: Ctx, chain: { jumps: number, pct: number }, healed: { [Player]: boolean })
 	local range = (ctx.skill :: any).range or 30
@@ -250,6 +332,13 @@ Support.heal = function(ctx)
 	local player, entity = allyTarget(ctx)
 	ctx.fx({ t = entity.id })
 	healOne(ctx, player, entity, ctx.healAmount(player, "heal"))
+	if ctx.bp.renewRefresh then
+		renewRefresh(ctx, player, entity) -- Cleric A, Stream
+	end
+	-- Kaplan A I2 (Lucky Heal): the die of the Heal may give the healed ally a face (first target only)
+	if ctx.bp.healDie then
+		Context.healDie(ctx, player)
+	end
 	local healed: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
@@ -275,15 +364,52 @@ Support.heal = function(ctx)
 	return true, nil
 end
 
-local function hotOn(ctx: Ctx, entity: any, total: number, duration: number)
-	if ctx.bp.cleanse then
-		ctx.services.StatusEffect.Cleanse(entity)
+-- Eternal Spring (bp.renewHop): one cast's hops (Logic/Spring.hopsLeft) and the allies it already reached.
+type HopChain = { hops: number, visited: { [Player]: boolean } }
+
+local hotOn: (ctx: Ctx, player: Player, entity: any, total: number, duration: number, chain: HopChain?) -> ()
+
+-- Eternal Spring: when this Renew ends (never on a refresh, cleanse or the bearer's death) it hops to the most
+-- wounded new ally below SPRING.hopBelow % within SPRING.hopRadius of its bearer, with that ally's own heal of the
+-- skill and the full duration.
+local function hopOnEnd(ctx: Ctx, duration: number, chain: HopChain): (bearer: any, initial: number, rest: number) -> ()
+	return function(bearer: any, _initial: number, _rest: number)
+		local at = ctx.services.Entity.Position(bearer)
+		if ctx.player.Parent == nil or not at or not Spring.hopsLeft(chain.hops) then
+			return
+		end
+		local players, entities, list =
+			springCandidates(ctx, at, SkillData.SPRING.hopRadius, bearer.player, ctx.skill.id, chain.visited)
+		local index = Spring.hopTarget(list)
+		if not index then
+			return
+		end
+		local ally, entity = players[index], entities[index]
+		chain.hops += 1
+		local mul = Context.healFactor(ctx.player, ally, false)
+		if mul > 0 then
+			ctx.fx({ t = entity.id, d = duration, n = 2 })
+			hotOn(ctx, ally, entity, ctx.healAmount(ally, "heal") * mul, duration, chain)
+		end
 	end
+end
+
+-- S71 (Cleric A F): Dormant Renew (bp.dormantHot) waits on a full-HP ally; Eternal Spring (bp.renewHop) hops at the end.
+hotOn = function(ctx: Ctx, player: Player, entity: any, total: number, duration: number, chain: HopChain?)
+	if ctx.bp.cleanse then
+		cleanse(ctx, entity)
+	end
+	if chain then
+		chain.visited[player] = true
+	end
+	local maxHp = ctx.services.Stat.GetValue(player, "maxHp")
 	ctx.services.StatusEffect.Apply(entity, "hot", {
 		duration = duration,
 		source = ctx.player,
 		tickAmount = total / Traits.ticks(duration), -- every tick lands (Logic/Traits.ticks)
 		skillId = ctx.skill.id,
+		dormant = Spring.dormantWait(ctx.services.Resource.Get(player), maxHp, ctx.bp.dormantHot),
+		onEnd = if chain then hopOnEnd(ctx, duration, chain) else nil,
 	})
 end
 
@@ -291,14 +417,18 @@ Support.hot = function(ctx)
 	local player, entity = allyTarget(ctx)
 	local duration = ctx.scaled(ctx.skill.duration)
 	ctx.fx({ t = entity.id, d = duration })
+	local chain: HopChain? = if ctx.bp.renewHop then { hops = 0, visited = {} } else nil
 	-- the sum at the cast: heal bonuses, healPower and one crit roll per target (S71)
 	local mul = Context.healFactor(ctx.player, player, false)
-	hotOn(ctx, entity, ctx.healAmount(player, "heal") * mul, duration)
+	if mul > 0 then -- Kapłan A (Z): 0 = noSelfHeal on the bearer
+		hotOn(ctx, player, entity, ctx.healAmount(player, "heal") * mul, duration, chain)
+	end
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
 		ctx.fx({ t = otherEntity.id, d = duration, n = 2 })
 		local otherMul = Context.healFactor(ctx.player, other, false)
-		hotOn(ctx, otherEntity, ctx.healAmount(other, "heal") * otherMul * (ctx.bp.secondTarget or 0) / 100, duration)
+		local total = ctx.healAmount(other, "heal") * otherMul * (ctx.bp.secondTarget or 0) / 100
+		hotOn(ctx, other, otherEntity, total, duration, chain)
 	end
 	return true, nil
 end
@@ -306,13 +436,13 @@ end
 -- S71 Shattering Shield (shieldBurst): when the shield breaks or expires, allies within the radius of the bearer (the
 -- bearer too) heal values.shieldBurst % of its starting value through the caster's heal. StatusEffectService calls
 -- it once per shield, never on a refresh, cleanse, clear or the bearer's death; the caster must still be in game.
-local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number) -> ())?
+local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number, rest: number) -> ())?
 	local burst = ctx.bp.shieldBurst
 	if not burst then
 		return nil
 	end
 	local share = ctx.value("shieldBurst")
-	return function(bearer: any, initial: number)
+	return function(bearer: any, initial: number, _rest: number)
 		if ctx.player.Parent == nil or share <= 0 or initial <= 0 then
 			return
 		end
@@ -327,13 +457,79 @@ local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number) -> ())?
 	end
 end
 
+-- Bastion: living allies within `radius` of `center` (never `except`) with their HP share and whether they carry any
+-- shield (Logic/Bastion.Candidate).
+local function shieldCandidates(
+	ctx: Ctx,
+	center: Vector3,
+	radius: number,
+	except: { [Player]: boolean }
+): ({ Player }, { any }, { Bastion.Candidate })
+	local players: { Player }, entities: { any }, list: { Bastion.Candidate } = {}, {}, {}
+	for _, ally in ctx.alliesInCircle(center, radius) do
+		local entity = if except[ally] then nil else ctx.services.Entity.GetPlayerEntity(ally)
+		if entity then
+			local maxHp = ctx.services.Stat.GetValue(ally, "maxHp")
+			table.insert(players, ally)
+			table.insert(entities, entity)
+			table.insert(list, {
+				fraction = if maxHp > 0 then ctx.services.Resource.Get(ally) / maxHp else 1,
+				shielded = ctx.services.StatusEffect.Has(entity, "shield"),
+			})
+		end
+	end
+	return players, entities, list
+end
+
+-- The end callback of one shield: Shattering Shield, then (bp.shieldPass, not on a passed shield) Passing Shield: the
+-- unspent rest of an expiring shield goes as it is (it already carries the heal bonuses) to the most wounded ally
+-- without a shield within BASTION.passRadius of the bearer, for the cast's duration; once per cast.
+local function shieldEnd(
+	ctx: Ctx,
+	duration: number,
+	passed: boolean
+): ((bearer: any, initial: number, rest: number) -> ())?
+	local burst = burstOnEnd(ctx)
+	if not ctx.bp.shieldPass or passed then
+		return burst
+	end
+	return function(bearer: any, initial: number, rest: number)
+		if burst then
+			burst(bearer, initial, rest)
+		end
+		local amount = Bastion.passRest(rest, passed)
+		local at = ctx.services.Entity.Position(bearer)
+		if amount <= 0 or ctx.player.Parent == nil or not at then
+			return
+		end
+		local except: { [Player]: boolean } = {}
+		if bearer.player then
+			except[bearer.player] = true
+		end
+		local _, entities, list = shieldCandidates(ctx, at, SkillData.BASTION.passRadius, except)
+		local index = Bastion.passTarget(list)
+		local entity = if index then entities[index] else nil
+		if not entity then
+			return
+		end
+		ctx.fx({ t = entity.id, d = duration, n = 2 })
+		ctx.services.StatusEffect.Apply(entity, "shield", {
+			duration = duration,
+			value = amount,
+			source = ctx.player,
+			skillId = ctx.skill.id,
+			onEnd = shieldEnd(ctx, duration, true),
+		})
+	end
+end
+
 -- One shield; Shield of Faith 5B cleanses first (S69). S71: x Context.healFactor (healPower, crit), S73: through
 -- ctx.shield.
 local function shieldOn(ctx: Ctx, entity: any, value: number, duration: number)
 	if ctx.bp.cleanse then
-		ctx.services.StatusEffect.Cleanse(entity)
+		cleanse(ctx, entity)
 	end
-	ctx.shield(entity, value, duration, { onEnd = burstOnEnd(ctx) })
+	ctx.shield(entity, value, duration, { onEnd = shieldEnd(ctx, duration, false) })
 end
 
 Support.shield = function(ctx)
@@ -344,14 +540,27 @@ Support.shield = function(ctx)
 	else
 		player, entity = allyTarget(ctx)
 	end
-	local duration = ctx.scaled(ctx.skill.duration)
+	-- Bastion (Living Fortress): the fuse instead of the skill's duration
+	local duration = Bastion.shieldDuration(ctx.skill.id, ctx.scaled(ctx.skill.duration), ctx.hook("fortressShield"))
 	ctx.fx({ t = entity.id, d = duration })
 	shieldOn(ctx, entity, ctx.healAmount(player, "shield"), duration)
+	local shielded: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
+		shielded[other] = true
 		ctx.fx({ t = otherEntity.id, d = duration, n = 2 })
 		local value = ctx.healAmount(other, "shield") * (ctx.bp.secondTarget or 0) / 100
 		shieldOn(ctx, otherEntity, value, duration)
+	end
+	-- Bastion (Twin Shield): more allies without a shield, the most wounded first, at full strength
+	local extra = ctx.bp.extraTargets
+	if extra and extra > 0 and ctx.skill.target ~= "self" then
+		local range = (ctx.skill :: any).range or 30
+		local players, entities, list = shieldCandidates(ctx, ctx.root.Position, range + RANGE_TOLERANCE, shielded)
+		for k, index in Bastion.extraTargets(list, extra) do
+			ctx.fx({ t = entities[index].id, d = duration, n = k + 2 })
+			shieldOn(ctx, entities[index], ctx.healAmount(players[index], "shield"), duration)
+		end
 	end
 	-- S140: the caster's own effects of a shield skill (Ember Shield's emberShield)
 	ctx.applyEffects(ctx.caster, "self")
@@ -418,7 +627,7 @@ Support.groupBuff = function(ctx)
 		if entity then
 			-- S69 (Divine Intervention 5B): cleanse before the effects land
 			if ctx.bp.cleanse then
-				ctx.services.StatusEffect.Cleanse(entity)
+				cleanse(ctx, entity)
 			end
 			ctx.applyEffects(entity, "allies")
 			for _, effect in ctx.skill.allyEffects or NO_EFFECTS do
@@ -446,15 +655,17 @@ end
 -- heal of this skill (ctx.healZone, share 100) and get the allyEffects (Sanctuary 10B: damage reduction,
 -- refreshed each tick). Cleanse (5B) once, when the field is placed.
 Support.healZone = function(ctx)
-	local center = ctx.ground(ctx.point or ctx.root.Position)
+	-- Kapłan A (pakiet C, Wandering Spring): a followZone field stands at the caster and goes with them (ctx.healZone)
+	local follow = ctx.bp.followZone == true
+	local center = ctx.ground(if follow then ctx.root.Position else ctx.point or ctx.root.Position)
 	local radius = ctx.skill.radius or 10
 	local duration = ctx.scaled(ctx.skill.duration)
-	ctx.fx({ p = center, r = radius, d = duration })
+	ctx.fx({ p = center, r = radius, d = if follow then 1 else duration })
 	if ctx.bp.cleanse then
 		for _, ally in ctx.alliesInCircle(center, radius) do
 			local entity = ctx.services.Entity.GetPlayerEntity(ally)
 			if entity then
-				ctx.services.StatusEffect.Cleanse(entity)
+				cleanse(ctx, entity)
 			end
 		end
 	end
@@ -515,7 +726,7 @@ Support.shout = function(ctx)
 		end
 		local isCaster = ally == ctx.player
 		if ctx.bp.cleanse then
-			ctx.services.StatusEffect.Cleanse(entity)
+			cleanse(ctx, entity)
 		end
 		for _, effect in effects do
 			-- intercepting oneself means nothing (S61's filter skips it too) and the icon would mislead

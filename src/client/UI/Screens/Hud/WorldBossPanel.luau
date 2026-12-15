@@ -32,7 +32,9 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local ChannelBar = require(script.Parent.Parent.Parent.Components.ChannelBar)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Device = require(script.Parent.Parent.Parent.Device)
+local FinderNav = require(script.Parent.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local PartyFinder = require(ReplicatedStorage.Shared.Logic.PartyFinder)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -142,6 +144,10 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 		return use(full) and (p == "active" or p == "slain")
 	end)
 	-- the line on other maps is one header line: its click opens the map at the barrow (the guide is on its card)
+	local party = State.Value({ "party" })
+	local findShown = scope:Computed(function(use): boolean
+		return type(use(party)) ~= "table" and PartyFinder.worldBossTarget(use(branch)) ~= nil
+	end)
 	local guideShown = scope:Computed(function(use): boolean
 		local m = use(mode)
 		if m == "line" then
@@ -346,9 +352,9 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 	local stroke = Theme.tint(UiPalette.map.worldBoss)
 	-- audit R01 P2: orange / yellow / green text on iron (the plate's boss orange, the zone texts)
 	local CROWD: { [string]: Color3 } = {
-		low = Color3.fromHex(UiPalette.plate.boss),
-		near = Color3.fromHex(UiPalette.zoneText.yellow),
-		ok = Color3.fromHex(UiPalette.zoneText.green),
+		low = Theme.tint(UiPalette.plate.boss),
+		near = Theme.tint(UiPalette.zoneText.yellow),
+		ok = Theme.tint(UiPalette.zoneText.green),
 	}
 	local crowdText = scope:Computed(function(use): string
 		return Text.get(use, "hud.worldboss.crowd", { n = use(crowdN), need = WorldBoss.Data.players[1] })
@@ -515,18 +521,45 @@ local function WorldBossPanel(scope: Scope, props: Props): Instance
 				end),
 				OnClick = joinFight,
 			}),
-			Button(scope, {
-				Surface = "iron",
-				Name = "Guide",
+			-- audit 2026-12-15 (party finder P1): without a party, "Find a party" shares the Guide row
+			scope:New("Frame")({
+				Name = "Actions",
 				LayoutOrder = 9,
-				Text = Text.T(scope, "hud.event.guide"),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
+				BackgroundTransparency = 1,
 				Visible = guideShown,
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, use(button))
 				end),
-				OnClick = guideToBarrow,
+				[Children] = {
+					Button(scope, {
+						Surface = "iron",
+						Name = "Guide",
+						Text = Text.T(scope, "hud.event.guide"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Size = scope:Computed(function(use): UDim2
+							return if use(findShown) then UDim2.new(0.5, -3, 1, 0) else UDim2.fromScale(1, 1)
+						end),
+						OnClick = guideToBarrow,
+					}),
+					Button(scope, {
+						Surface = "iron",
+						Name = "FindParty",
+						Text = Text.T(scope, "finder.lookFor"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.new(0.5, -3, 1, 0),
+						Visible = findShown,
+						OnClick = function()
+							local t = PartyFinder.worldBossTarget(Fusion.peek(branch))
+							if t then
+								FinderNav.open("worldboss", t.id)
+							end
+						end,
+					}),
+				},
 			}),
 		},
 	})

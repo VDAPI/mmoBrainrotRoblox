@@ -1777,6 +1777,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	oblivion_monk = { role = "priest", pace = false },
 	farmer_bartosz = { role = "laborer" },
 	fisher_wit = { role = "fisher" },
+	angler_master = { role = "fisher" }, -- owner 2026-12-15
 	woodcutter_gerwazy = { role = "laborer" },
 	merchant_lucjan = {
 		role = "merchant",

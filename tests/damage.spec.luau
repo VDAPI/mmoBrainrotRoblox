@@ -251,10 +251,10 @@ T.describe("Damage", function()
 		T.expect(r.element).toBe("fire")
 	end)
 
-	T.it("PvP modifier is 0.6", function()
+	T.it("PvP modifier is 0.6 x the level multiplier (2026-12-15 pvp_balans)", function()
 		local a = Damage.computeDamage(attacker(), defender(), PHYS, Rng.new(10))
 		local b = Damage.computeDamage(attacker(), defender(), { kind = "phys", pvp = true }, Rng.new(10))
-		T.expect(b.amount).toBeNear(a.amount * 0.6, 1)
+		T.expect(b.amount).toBeNear(a.amount * 0.6 * Damage.pvpLevelMul(10), 1)
 	end)
 
 	T.it("lifesteal is a share of the final damage, capped at 15%", function()
@@ -292,7 +292,7 @@ T.describe("Damage", function()
 			T.expect(pve.amount / raw > 0.9 and pve.amount / raw < 1.1).toBe(true)
 			local pvp =
 				Damage.computeDamage(a, d, { kind = "phys", canDodge = false, canCrit = false, pvp = true }, Rng.new(3))
-			local rawPvp = 500 * (1 - Damage.reduction(600 * Combat.pvp.armor, 50)) * Combat.pvpModifier
+			local rawPvp = 500 * (1 - Damage.reduction(600 * Combat.pvp.armor, 50)) * Damage.pvpModifier(50)
 			T.expect(pvp.amount / rawPvp > 0.9 and pvp.amount / rawPvp < 1.1).toBe(true)
 		end
 	)
@@ -519,7 +519,7 @@ T.describe("MonsterStats", function()
 		for _ = 1, 50 do
 			local r = Damage.computeDamage(attacker({ lifesteal = 10 }), defender(), { kind = "phys", pvp = true }, rng)
 			T.expect(r.lifesteal).toBe(math.floor(math.floor(r.amount * 10 / 100) * Combat.pvp.lifesteal))
-			T.expect(math.abs(r.amount - (r.dotBase :: number) * Combat.pvpModifier) <= 1).toBe(true)
+			T.expect(math.abs(r.amount - (r.dotBase :: number) * Damage.pvpModifier(10)) <= 1).toBe(true)
 		end
 		for _ = 1, 300 do
 			local r = Damage.computeDamage(attacker(), defender({ dodge = 30 }), PHYS, rng)

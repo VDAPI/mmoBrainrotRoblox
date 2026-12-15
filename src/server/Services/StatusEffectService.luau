@@ -20,6 +20,11 @@
 -- S71: ApplyOptions.onEnd runs once when the effect expires or a shield breaks (tickEntity), with the bearer and the
 -- starting value; never on a refresh, Remove, Cleanse, Clear or the bearer's death (Shattering Shield). The function
 -- lives only in this server table (the client sees the "Effects" text).
+-- Cleric A, Bastion (package E, Logic/Bastion): onEnd also gets the unspent rest (a shield's value at its end, 0 when it
+-- broke; Passing Shield); a shield of Data/Skills.BASTION.shields that took a blow lethal without it fires ShieldSaved
+-- once per application (Warden); GrowShield adds Living Fortress's overheal to the healer's running shield.
+-- Cleric A, Spring (package F, Logic/Spring): an effect keeps its last duration (Stream's refresh and copy); a heal over
+-- time applied with `dormant` waits that long before its first tick (Dormant Renew) unless a blow wakes it sooner.
 -- S72: Fury of the Berserker (Logic/Fury) is a per-player stack count kept beside the effect list (it has no end time),
 -- published as the model attributes "Fury" / "FuryMax" and feeding the stat source "fury"; combat hooks come through
 -- SetHookReader (CombatService). The "carnage" effect (own) freezes Fury's decay and raises its gain. The intercept
@@ -40,9 +45,14 @@ local Combat = require(Shared.Data.Combat)
 local Config = require(Shared.Config)
 local Damage = require(Shared.Logic.Damage)
 local EffectStack = require(Shared.Logic.EffectStack)
+local PartyLuck = require(Shared.Logic.PartyLuck)
 local Fury = require(Shared.Logic.Fury)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
+local Bastion = require(Shared.Logic.Bastion)
+local SkillData = require(Shared.Data.Skills)
+local Spring = require(Shared.Logic.Spring)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
 
@@ -64,6 +74,12 @@ local StatusEffectService = {
 	Intercepted = Signal.new(),
 	-- S70: (player, caster: Player?) after Guardian Angel left the player at 1 HP.
 	AngelSaved = Signal.new(),
+	-- Cleric A, Bastion: (player, caster: Player?) after a shield of BASTION.shields took a blow that would have killed
+	-- the player without it (once per application).
+	ShieldSaved = Signal.new(),
+	-- Kapłan A (pakiet C, Logic/Hammer): (entity, source: Player, duration: number) after a player's stun landed that is
+	-- not itself a spread copy (CombatService spreads it with the stunSpread hook)
+	Stunned = Signal.new(),
 }
 
 export type Effect = {
@@ -85,11 +101,22 @@ export type Effect = {
 	healCut: number?, -- S63: % less healing and shields on this player (Rending Gash, PvP)
 	element: string?, -- S70: element of the tick numbers (nil = by kind, DamageText.dotElement)
 	initial: number?, -- S71: value at the last (re)application (unit), passed to onEnd
-	onEnd: ((entity: any, initial: number) -> ())?, -- S71: once at expiry / break (see the header)
+	-- S71: once at expiry / break (see the header); `rest` = the value left (a shield's unspent absorb, 0 when broken)
+	onEnd: ((entity: any, initial: number, rest: number) -> ())?,
+	saved: boolean?, -- Bastion: this application already fired ShieldSaved
 	-- S76 (ROZWOJ 11.4): a poison's breakpoint spread (Contagion count) and a vulnerability's jump (studs), carried to
 	-- the copies CombatService makes when the bearer dies
 	spread: number?,
 	jump: number?,
+	-- Cleric A (pakiet M): a vulnerability that counts only for its source's hits (the Slayer's mark, Logic/Mark)
+	ownOnly: boolean?,
+	-- Cleric A (pakiet F, Logic/Spring): the duration of the last (re)application (Stream refreshes and copies a Renew
+	-- with it) and a dormant heal over time's start (Dormant Renew: no tick before it; the bearer's first blow wakes it)
+	duration: number?,
+	wakeAt: number?,
+	-- Kaplan A I2 (Long Streak): seconds Extend added with a cap since the application at `extendedFor` (appliedAt)
+	extended: number?,
+	extendedFor: number?,
 }
 
 local EntityService: any
@@ -241,13 +268,18 @@ export type ApplyOptions = {
 	notBoss: boolean?, -- S63: bosses and Elite II ignore it; SkillEffect.notBoss (S70) maps here
 	accumulate: boolean?, -- S65: a refresh adds the unpaid rest of the running DoT (EffectStack.accumulate)
 	element: string?, -- S70: element of the tick numbers (a holy skill's burn shows in light)
-	-- S71: called once when this application expires or (a shield) breaks: (bearer entity, starting value). A refresh
-	-- replaces it without a call.
-	onEnd: ((entity: any, initial: number) -> ())?,
+	-- S71: called once when this application expires or (a shield) breaks: (bearer entity, starting value, value left:
+	-- a shield's unspent rest, 0 when it broke). A refresh replaces it without a call.
+	onEnd: ((entity: any, initial: number, rest: number) -> ())?,
 	-- S76: starting stacks of a moved poison (the larger of these and the running ones, the later end; EffectStack)
 	stacks: number?,
 	spread: number?, -- S76: kept on the effect (Effect.spread)
 	jump: number?, -- S76: kept on the effect (Effect.jump)
+	ownOnly: boolean?, -- Cleric A (pakiet M): kept on the effect (Effect.ownOnly)
+	-- Cleric A (pakiet F, Dormant Renew): a heal over time waits this many seconds (no tick, its end later by as much)
+	-- unless a blow on the bearer wakes it sooner (Effect.wakeAt)
+	dormant: number?,
+	spreadCopy: boolean?, -- Kapłan A (pakiet C): a stun spread by stunSpread (never spreads again, no Stunned)
 	keepLonger: boolean?, -- a refresh never ends the running effect sooner (EffectStack.restack; Frostbite)
 	-- S140 (Logic/Burn): accumulate pays the whole unpaid rest (no maxStacks x total cap): the player's one burn counts
 	-- its stacks (maxStacks) but keeps every hit's damage
@@ -259,7 +291,7 @@ local function fireEnd(entity: any, effect: Effect)
 	local onEnd = effect.onEnd
 	effect.onEnd = nil
 	if onEnd then
-		task.spawn(onEnd, entity, effect.initial or 0)
+		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value))
 	end
 end
 
@@ -381,6 +413,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	e.onEnd = options.onEnd
 	e.initial = unit
+	e.saved = nil
 	-- S65: the running schedule before restack, for accumulate.
 	local schedule: EffectStack.Running? = if running
 			and e.tickAmount
@@ -435,6 +468,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	e.element = options.element
 	e.spread = options.spread
 	e.jump = options.jump
+	e.ownOnly = options.ownOnly
 	if kind == "statBuff" then
 		-- Same key: the stats merge (Battle Cry's attack + its breakpoint's armor), the later end wins.
 		local timed: EffectStack.Timed? = if running
@@ -448,10 +482,23 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	e.pct = options.pct
 	e.appliedAt = t
+	-- Cleric A (F): the full duration kept for a refresh / copy; Dormant Renew shifts the first tick and the end
+	e.duration = duration
+	e.wakeAt = nil
+	local dormant = options.dormant
+	if dormant and dormant > 0 and e.tickAmount and e.nextTick then
+		e.wakeAt = t + dormant
+		e.nextTick = (e.nextTick :: number) + dormant
+		e.expiresAt += dormant
+	end
 	if structural then
 		changed(entity, kind)
 	else
 		pending[entity.id] = true
+	end
+	local source = options.source
+	if kind == "stun" and source and not options.spreadCopy then
+		StatusEffectService.Stunned:Fire(entity, source, options.duration)
 	end
 	return true
 end
@@ -476,7 +523,15 @@ end
 
 -- S73 extendOnKill: every running effect on `entity` that `source` applied with `skillId` lasts `seconds` longer.
 -- Stats do not change, so only the icons are refreshed (pending, like a plain refresh). True when one was extended.
-function StatusEffectService.Extend(entity: any, source: Player, skillId: string, seconds: number): boolean
+-- Kaplan A I2 (Long Streak): with `cap` each application gains at most `cap` s in total (Logic/PartyLuck.extendBy;
+-- a reapplication starts from nothing).
+function StatusEffectService.Extend(
+	entity: any,
+	source: Player,
+	skillId: string,
+	seconds: number,
+	cap: number?
+): boolean
 	local list = entity and effects[entity.id]
 	if not list or seconds <= 0 then
 		return false
@@ -486,8 +541,19 @@ function StatusEffectService.Extend(entity: any, source: Player, skillId: string
 	local extended = false
 	for _, effect in list do
 		if effect.sourceKey == sourceKey and effect.skillId == skillId and effect.expiresAt > t then
-			effect.expiresAt += seconds
-			extended = true
+			local add = seconds
+			if cap then
+				if effect.extendedFor ~= effect.appliedAt then
+					effect.extended = 0
+					effect.extendedFor = effect.appliedAt
+				end
+				add = PartyLuck.extendBy(effect.extended or 0, { seconds = seconds, max = cap })
+				effect.extended = (effect.extended or 0) + add
+			end
+			if add > 0 then
+				effect.expiresAt += add
+				extended = true
+			end
 		end
 	end
 	if extended then
@@ -514,6 +580,56 @@ function StatusEffectService.Has(entity: any, kind: string): boolean
 	return #active(entity, kind) > 0
 end
 
+-- Cleric A, Living Fortress (Logic/Bastion.fortressGrow): adds up to `amount` to the running shield of BASTION.shields
+-- that `source` put on `entity`, never above `capPct` % of the bearer's max HP. Returns the amount added.
+function StatusEffectService.GrowShield(entity: any, source: Player, amount: number, capPct: number): number
+	if not entity or entity.kind ~= "player" or not entity.player then
+		return 0
+	end
+	local maxHp = StatService.GetValue(entity.player, "maxHp")
+	for _, effect in active(entity, "shield") do
+		local skillId = effect.skillId
+		if effect.source == source and skillId ~= nil and SkillData.BASTION.shields[skillId] then
+			local added = Bastion.fortressGrow(effect.value, amount, maxHp, capPct)
+			if added > 0 then
+				effect.value += added
+				changed(entity, "shield")
+			end
+			return added
+		end
+	end
+	return 0
+end
+
+-- Cleric A (pakiet F): the active effect of `kind` that `player` applied with `skillId` (Stream finds the Renew).
+function StatusEffectService.FromSkill(entity: any, kind: string, player: Player, skillId: string): Effect?
+	for _, effect in active(entity, kind) do
+		if effect.source == player and effect.skillId == skillId then
+			return effect
+		end
+	end
+	return nil
+end
+
+-- Cleric A (pakiet F, Dormant Renew): a blow on the bearer wakes its dormant heals over time (Logic/Spring.wake).
+local function wakeDormant(entity: any)
+	local t = now()
+	local woke = false
+	for _, effect in active(entity, "hot") do
+		local wakeAt = effect.wakeAt
+		if wakeAt and effect.nextTick then
+			if wakeAt > t then
+				effect.nextTick, effect.expiresAt = Spring.wake(wakeAt, effect.nextTick :: number, effect.expiresAt, t)
+				woke = true
+			end
+			effect.wakeAt = nil
+		end
+	end
+	if woke then
+		changed(entity, "hot")
+	end
+end
+
 -- S77: the active effect of `kind` on `entity` that `player` applied (the longest one when there are several).
 function StatusEffectService.FromSource(entity: any, kind: string, player: Player): Effect?
 	local best: Effect? = nil
@@ -528,6 +644,21 @@ end
 -- S76 (Toxicologist, poisonedGuard): an active effect of `kind` on `entity` that `player` applied.
 function StatusEffectService.HasFrom(entity: any, kind: string, player: Player): boolean
 	return StatusEffectService.FromSource(entity, kind, player) ~= nil
+end
+
+-- Kaplan A I2 (Shared Chance): `entity` has a running effect of any kind that `player` applied with `skillId`.
+function StatusEffectService.HasSkillFrom(entity: any, player: Player, skillId: string): boolean
+	local list = entity and effects[entity.id]
+	if not list then
+		return false
+	end
+	local t = now()
+	for _, effect in list do
+		if effect.source == player and effect.skillId == skillId and effect.expiresAt > t then
+			return true
+		end
+	end
+	return false
 end
 
 -- S76: copies of the active effects of `entity` (read before it is unregistered: poison spread, mark jump).
@@ -555,6 +686,24 @@ function StatusEffectService.Max(entity: any, kind: string): number
 		best = math.max(best, effect.value)
 	end
 	return best
+end
+
+-- Cleric A (pakiet M): the strongest vulnerability on `entity` for hits of `player`: an ownOnly one (the Slayer's
+-- mark) counts only for its source.
+function StatusEffectService.VulnerabilityFor(entity: any, player: Player): number
+	local best = 0
+	for _, effect in active(entity, "vulnerability") do
+		if not effect.ownOnly or effect.source == player then
+			best = math.max(best, effect.value)
+		end
+	end
+	return best
+end
+
+-- Cleric A (pakiet M): the running entries of `kind` themselves (not copies): Logic/Mark reads them and CombatService
+-- arms a mark's jump on its entry.
+function StatusEffectService.Active(entity: any, kind: string): { Effect }
+	return active(entity, kind)
 end
 
 -- S80 (ROZWOJ 12.5): stacks, end and the value of one stack of the running entry of `kind` with the most stacks
@@ -762,15 +911,28 @@ function StatusEffectService.Taunter(entity: any): Player?
 end
 
 -- Removes every harmful effect (Purify).
-function StatusEffectService.Cleanse(entity: any)
+-- Removes the harmful effects of `entity`; Cleric A G1 (Clean Touch, bp.cleanse = n): `limit` takes at most that many,
+-- the ones with the most time left (Logic/HealerTrunk.cleansePick). Nothing removed = nothing published.
+function StatusEffectService.Cleanse(entity: any, limit: number?)
 	local list = entity and effects[entity.id]
 	if not list then
 		return
 	end
-	for i = #list, 1, -1 do
-		if DEBUFFS[list[i].kind] then
-			table.remove(list, i)
-		end
+	local t = now()
+	local entries: { HealerTrunk.Entry } = {}
+	for _, effect in list do
+		table.insert(entries, {
+			harmful = DEBUFFS[effect.kind] == true and (limit == nil or effect.expiresAt > t),
+			expiresAt = effect.expiresAt,
+			appliedAt = effect.appliedAt,
+		})
+	end
+	local picked = HealerTrunk.cleansePick(entries, limit)
+	if #picked == 0 and limit ~= nil then
+		return
+	end
+	for _, i in picked do
+		table.remove(list, i)
 	end
 	changed(entity, "cleanse")
 end
@@ -1025,6 +1187,9 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 	if StatusEffectService.Has(entity, "invuln") or StatusEffectService.Has(entity, "respawnShield") then
 		return 0
 	end
+	if amount > 0 then
+		wakeDormant(entity) -- Cleric A (F): Dormant Renew starts at the first blow
+	end
 	local entries: { EffectStack.Entry } = {}
 	for _, effect in active(entity, "damageReduction") do
 		table.insert(entries, { category = effect.category, value = effect.value, at = effect.appliedAt })
@@ -1041,6 +1206,8 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 		amount *= 1 - reduction / 100
 	end
 	-- Absorb shields soak damage first.
+	local unshielded = amount
+	local saver: Effect? = nil -- Bastion (Warden): the first shield of BASTION.shields that took part of this blow
 	for _, shield in active(entity, "shield") do
 		if amount <= 0 then
 			break
@@ -1050,10 +1217,18 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 		amount -= absorbed
 		if absorbed > 0 then
 			ResourceService.ShieldAbsorbed(player, absorbed, shield.source)
+			local skillId = shield.skillId
+			if saver == nil and skillId ~= nil and SkillData.BASTION.shields[skillId] then
+				saver = shield
+			end
 		end
 		if shield.value <= 0 then
 			shield.expiresAt = 0
 		end
+	end
+	if saver and not saver.saved and Bastion.lethalSaved(ResourceService.Get(player), unshielded, amount) then
+		saver.saved = true
+		StatusEffectService.ShieldSaved:Fire(player, saver.source)
 	end
 	-- Mana shield: part of the damage drains mana instead. S79 Composure (manaShieldCost, plus = more mana per point
 	-- absorbed): Logic/Skills.manaShieldSplit; with the hook 0 both numbers are min(mana, amount x share / 100).

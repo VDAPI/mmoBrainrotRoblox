@@ -18,6 +18,9 @@ export type MonsterLuck = {
 }
 export type BossLuck = { legendaryMul: number, upgrade: number, extra: number, from: string? } -- chances 0..1
 export type Options = { pvp: boolean? }
+-- Kapłan A (package K): luck for a while (the Gold Rush Fever of a coin): `field` gets `value` until `endsAt` (the
+-- caller's clock). Added to the raw totals before the caps, so it never lifts a field over its cap.
+export type Timed = { field: string, value: number, endsAt: number }
 
 local Luck = {}
 
@@ -85,6 +88,25 @@ function Luck.boss(members: { Member }, options: Options?): BossLuck
 		extra = extra / 100,
 		from = fromLeg or fromUp or fromExtra,
 	}
+end
+
+-- Raw totals plus the timed luck still running at `now`: per field the strongest running entry counts (two Fevers do
+-- not add up). A new table; `totals` stays as it was. Unknown fields and expired entries are left out.
+function Luck.withTimed(totals: Totals, timed: { Timed }?, now: number): Totals
+	local out: Totals = table.clone(totals)
+	if not timed then
+		return out
+	end
+	local best: { [string]: number } = {}
+	for _, entry in timed do
+		if entry.endsAt > now and entry.value > 0 and LuckData.fields[entry.field] then
+			best[entry.field] = math.max(best[entry.field] or 0, entry.value)
+		end
+	end
+	for field, value in best do
+		out[field] = (out[field] or 0) + value
+	end
+	return out
 end
 
 function Luck.isNeutral(luck: BossLuck?): boolean

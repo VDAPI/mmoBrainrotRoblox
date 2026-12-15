@@ -8,10 +8,10 @@
 -- S121: saved looks (Garderoba+, DESIGN-17 §2): account.outfits is an array 1..n without holes; OutfitSave stores the
 -- current look, OutfitWear puts on what the account still owns (Logic/Premium.outfitLooks). Products.OUTFITS_FREE
 -- looks without the pass, OUTFITS_PLUS with it; looks above the limit stay saved but cannot be worn.
--- S123 (DESIGN-17 §4): dye, frame, chatframe and levelup slots in account.cosmetics.equipped like the outfit; the
--- dye recolours the worn outfit. The frame, chat frame and level-up effect are mirrored as player attributes
--- CosmeticFrame, CosmeticChatFrame, CosmeticLevelUp (on the Player, so they outlive respawns and exist before the first
--- model) for the HUD portrait, chat lines and bubbles and the level-up effect of every client. Emotes and titles have
+-- S123 (DESIGN-17 §4): dye, frame and levelup slots in account.cosmetics.equipped like the outfit; the
+-- dye recolours the worn outfit. The frame and level-up effect are mirrored as player attributes
+-- CosmeticFrame, CosmeticLevelUp (on the Player, so they outlive respawns and exist before the first
+-- model) for the HUD portrait and the level-up effect of every client (chat frames removed 2026-12-12/15). Emotes and titles have
 -- no slot (EmoteService, SetTitle). A bought title owned or taken refreshes the shown title (TitleService, taken lazily:
 -- it is never needed during Init).
 -- S132 (DESIGN-17 §9a): class looks. The character spawns from a HumanoidDescription this service gives
@@ -100,7 +100,6 @@ end
 -- S123: equipped slots mirrored as player attributes (nil = none).
 local ATTRIBUTES: { [string]: string } = {
 	frame = "CosmeticFrame",
-	chatframe = "CosmeticChatFrame",
 	levelup = "CosmeticLevelUp",
 }
 
@@ -393,7 +392,7 @@ local function equip(player: Player, kind: string, id: string?, mount: string?):
 		return false, "error.wrongPhase"
 	end
 	local owned = if kind == "pet" then data.pets.owned else data.cosmetics.owned
-	-- S123: emotes and titles have no slot (canEquip refuses them); dye, frame, chatframe, levelup are slots.
+	-- S123: emotes and titles have no slot (canEquip refuses them); dye, frame, levelup are slots.
 	-- S132: an outfit is worn by the active character's class (account.cosmetics.classOutfits[class]; nil = the class
 	-- look)
 	local char = PlayerStateService.GetCharacter(player)

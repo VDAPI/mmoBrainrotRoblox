@@ -512,6 +512,25 @@ function TargetController.NearestEnemy(range: number): (Model?, number)
 	return best, bestRadius
 end
 
+-- Hunter A (Logic/HunterSnare.clusterPoint): the ground offsets from our root of every living enemy (a monster within
+-- the level cap, a player we may attack) within `range` studs, for a skill that aims at a group by itself.
+function TargetController.EnemyOffsets(range: number): { { x: number, z: number } }
+	local root = myRoot()
+	local out: { { x: number, z: number } } = {}
+	if not root then
+		return out
+	end
+	for _, model in candidates(true) do
+		if isAlive(model) and isHostile(model) and not overCap(model) then
+			local offset = flatOffset(root.Position, model:GetPivot().Position)
+			if offset.Magnitude <= range then
+				table.insert(out, { x = offset.X, z = offset.Z })
+			end
+		end
+	end
+	return out
+end
+
 -- Nearest monster that is currently fighting us (AggroUserId), for auto target after a kill.
 local function nearestAttacker(range: number): Model?
 	local root = myRoot()
