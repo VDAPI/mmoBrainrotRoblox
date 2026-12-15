@@ -1,0 +1,25 @@
+{
+ "id": "lowienie-R01",
+ "tytul": "Łowienie: wędki, port i po co się łowi (warianty)",
+ "obszar": "lowienie",
+ "data": "2026-12-15",
+ "opis": "Prosta wędka w mieście, 4 lepsze w Porcie Mgieł z ulepszaniem +0…+5 (wspólne dla wszystkich wariantów). Do wyboru: po co się łowi. Polecam B + zlecenia i Atlas z C. Liczby w PROJEKT.md.",
+ "karty": [
+  {"id": "lowienie.podstawa", "dzial": "Gameplay", "tytul": "Wędki i Mistrz Wędkarski w porcie", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "5 wędek (miasto: Prosta; port: Dębowa 10, Morska 20, Mistrzowska 45, Lewiatana 75), tylko statystyki łowienia. Ulepszanie u Mistrza Wędkarskiego +0…+5 bez porażek, za złoto i ryby. Dzisiejsze ryby i skrzynie zostają.",
+   "gdzie": "Jeszcze nie w grze: budka przy molo w Porcie Mgieł (zarezerwowana w planie świata).",
+   "obrazy": ["/mnt/project-files/zespol/lowienie/R01/podstawa.png"]},
+  {"id": "lowienie.wariant_A", "dzial": "Gameplay", "tytul": "A: Przynęty", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Przynęta przed rzutem decyduje, co bierze: magnes łowi rudę (max 20/dzień), świecący wabik perły, atrament i odłamki rzadkich materiałów. Najwięcej kontroli, ale nowe okienko.",
+   "gdzie": "Jeszcze nie w grze: wybór przynęty przy wędce.",
+   "obrazy": ["/mnt/project-files/zespol/lowienie/R01/wariant_A.png"]},
+  {"id": "lowienie.wariant_B", "dzial": "Gameplay", "tytul": "B: Żywe łowiska (polecany)", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Każda woda daje swoje znalezisko do konkretnej rzeczy w grze (perły dla jubilera, odłamki żaru i mrozu do kucia Legendarnego, atrament do Zwoju Ochrony). Ławice: wydarzenie na mapie, 2× znaleziska, ryby legendarne.",
+   "gdzie": "Jeszcze nie w grze: łowiska w każdej krainie + znacznik ławicy na mapie.",
+   "obrazy": ["/mnt/project-files/zespol/lowienie/R01/wariant_B.png"]},
+  {"id": "lowienie.wariant_C", "dzial": "Gameplay", "tytul": "C: Port i zlecenia", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Ryby niosą wartość przez port: 3 zlecenia dziennie, skup za Muszle (nowa waluta), sklep portowy, ranking największej ryby i Atlas Ryb. Najwięcej celu na co dzień, ale nowa waluta.",
+   "gdzie": "Jeszcze nie w grze: tablica zleceń i sklep w Porcie Mgieł.",
+   "obrazy": ["/mnt/project-files/zespol/lowienie/R01/wariant_C.png"]}
+ ]
+}
