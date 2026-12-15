@@ -77,17 +77,38 @@ local ROW_GAP = 6
 local RIVET = 4
 
 -- HUD R02 (audit P2): each kind's strip / medallion colour and its value's colour (existing roles only) and the
--- medallion's picture in the hudicons sheet (drawn in code below until it is there).
+-- medallion's picture in the hudicons sheet (drawn in code below until it is there). Read when drawn (`kindLook`), so
+-- the module loads without Theme's roles (tests/panelheader.spec).
 export type KindLook = { strip: Color3, value: Color3, icon: string }
-PanelHeader.KINDS = table.freeze({
-	boss = { strip = Theme.Resource.Hp, value = Theme.Iron.Danger, icon = "md_boss" },
-	event = { strip = Theme.Accent.Base, value = Theme.Iron.Warning, icon = "md_event" },
-	moon = { strip = Theme.Glyph.Blood, value = Theme.Iron.Danger, icon = "md_moon" },
-	tourney = { strip = Theme.Resource.Mana, value = Theme.Iron.Link, icon = "md_tourney" },
-	arena = { strip = Theme.Medal.Bronze, value = Theme.Medal.Bronze, icon = "md_arena" },
-	timers = { strip = Theme.Medal.Silver, value = Theme.Iron.Text, icon = "md_timers" },
-	quests = { strip = Theme.Brass.Bright, value = Theme.Brass.Bright, icon = "md_quests" },
-} :: { [string]: KindLook })
+PanelHeader.KINDS = table.freeze({ "boss", "event", "moon", "tourney", "arena", "timers", "quests" })
+local looks: { [string]: KindLook } = {}
+function PanelHeader.kindLook(kind: Kind?): KindLook?
+	if not kind or not table.find(PanelHeader.KINDS, kind) then
+		return nil
+	end
+	local cached = looks[kind]
+	if cached then
+		return cached
+	end
+	local made: KindLook
+	if kind == "boss" then
+		made = { strip = Theme.Resource.Hp, value = Theme.Iron.Danger, icon = "md_boss" }
+	elseif kind == "event" then
+		made = { strip = Theme.Accent.Base, value = Theme.Iron.Warning, icon = "md_event" }
+	elseif kind == "moon" then
+		made = { strip = Theme.Glyph.Blood, value = Theme.Iron.Danger, icon = "md_moon" }
+	elseif kind == "tourney" then
+		made = { strip = Theme.Resource.Mana, value = Theme.Iron.Link, icon = "md_tourney" }
+	elseif kind == "arena" then
+		made = { strip = Theme.Medal.Bronze, value = Theme.Medal.Bronze, icon = "md_arena" }
+	elseif kind == "timers" then
+		made = { strip = Theme.Medal.Silver, value = Theme.Iron.Text, icon = "md_timers" }
+	else
+		made = { strip = Theme.Brass.Bright, value = Theme.Brass.Bright, icon = "md_quests" }
+	end
+	looks[kind] = made
+	return made
+end
 
 -- HUD R02: the kind of each element of the column (Logic/HudStack.ORDER ids; Hud/StackChip's medallions).
 PanelHeader.KIND_OF = table.freeze({
@@ -141,9 +162,7 @@ function PanelHeader.captionHeight(touch: boolean): number
 	return if touch then Theme.Size.MinTouch else PanelHeader.CAPTION_PC
 end
 
-local function look(kind: Kind?): KindLook?
-	return if kind then PanelHeader.KINDS[kind] else nil
-end
+local look = PanelHeader.kindLook
 
 -- ------------------------------------------------------------------------------------------------ the medallion
 
@@ -245,7 +264,7 @@ end
 -- HUD R02 (audit P2): the kind's medallion, `size` virtual pixels: the picture "hudicons/md_<kind>" once uploaded,
 -- else an iron ring round a disc of the kind's colour with its sign drawn in code. `props` go onto its frame.
 function PanelHeader.medallion(scope: Scope, kind: Kind, size: UsedAs<number>, props: { [string]: any }?): Instance
-	local kindLook = look(kind) or PanelHeader.KINDS.quests
+	local kindLook = look(kind) or look("quests") :: KindLook
 	local key = UiArt.hudIcon(kindLook.icon)
 	local picture = ArtIcon.Shown(scope, key)
 	local drawn = scope:Computed(function(use): boolean
