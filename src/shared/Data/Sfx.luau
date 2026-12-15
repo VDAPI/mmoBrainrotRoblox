@@ -242,12 +242,12 @@ local defs: { [string]: Def } = {
 	),
 	["ui.achievement"] = d("achievement unlocked bright chime short", 0.6, 0, { ui = true, pitch = FLAT }),
 	-- walka-F (audyt walka-smierc P2): the low bell as the world greys at death (Hud/DeathScreen); the checked tonal
-	-- stinger played slow and low until the owner picks a real bell (docs/ASSETS.md)
+	-- stinger played low until the owner picks a real bell (docs/ASSETS.md)
 	["ui.death"] = d(
 		"low funeral bell toll single",
 		0.6,
 		0,
-		{ ui = true, pitch = { 0.5, 0.5 }, ids = { "rbxassetid://15675043410" } }
+		{ ui = true, pitch = { 0.85, 0.85 }, ids = { "rbxassetid://15675043410" } }
 	),
 }
 

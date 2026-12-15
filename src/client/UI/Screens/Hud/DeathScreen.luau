@@ -313,7 +313,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			table.insert(
 				rows,
 				escape(Text.get(use, "death.lastHits.row", {
-					s = string.format("%.1f", hit.s or 0),
+					s = (string.gsub(string.format("%.1f", hit.s or 0), "%.", Text.get(use, "format.decimal"))),
 					who = who,
 					amount = Format.number(hit.a or 0),
 				}))
@@ -325,7 +325,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local card = scope:New("Frame")({
 		Name = "Recap",
 		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 60),
+		Size = UDim2.new(1, 0, 0, 58),
 		BackgroundColor3 = Theme.Iron.Raised,
 		BackgroundTransparency = 0.15,
 		Visible = hasCard,
@@ -416,16 +416,27 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({ Color = Theme.Iron.Success, Transparency = 0.3, Thickness = 1 }),
 			label(scope, {
-				Name = "Text",
-				Position = UDim2.fromOffset(Theme.Padding.Small, 0),
-				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 104), 1, 0),
+				Name = "Name",
+				Position = UDim2.fromOffset(Theme.Padding.Small, 2),
+				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 104), 0, 20),
+				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
-				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				Text = scope:Computed(function(use): string
 					local d = use(death)
-					return Text.get(use, "death.cleric", { name = if d and d.cleric then d.cleric else "" })
+					return if d and type(d.cleric) == "string" then d.cleric else ""
 				end),
+			}),
+			label(scope, {
+				Name = "Text",
+				Position = UDim2.fromOffset(Theme.Padding.Small, 21),
+				Size = UDim2.new(1, -(Theme.Padding.Small * 2 + 104), 0, 18),
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Text = Text.T(scope, "death.cleric"),
 			}),
 			Button(scope, {
 				Surface = "iron",
@@ -483,10 +494,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			label(scope, {
 				Name = "Title",
 				LayoutOrder = 0,
-				Size = UDim2.new(1, 0, 0, 52),
+				Size = UDim2.new(1, 0, 0, 62),
 				Text = Text.T(scope, "death.title"),
 				FontFace = Theme.Fonts.Display,
-				TextSize = 48,
+				TextSize = Theme.TextSize.Hero,
 				TextColor3 = Theme.Iron.Danger,
 				TextStrokeTransparency = 0.4,
 			}),
@@ -526,7 +537,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Surface = "iron", -- S135: on a dark HUD / overlay surface
 				Name = "RespawnCity",
 				LayoutOrder = 6,
-				Size = UDim2.new(1, 0, 0, 48),
+				Size = UDim2.new(1, 0, 0, 46),
 				Variant = variantOf("city"),
 				Disabled = busy,
 				Text = scope:Computed(function(use): string
@@ -540,7 +551,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Surface = "iron", -- S135: on a dark HUD / overlay surface
 				Name = "RespawnHere",
 				LayoutOrder = 7,
-				Size = UDim2.new(1, 0, 0, 48),
+				Size = UDim2.new(1, 0, 0, 46),
 				Variant = variantOf("here"),
 				Disabled = scope:Computed(function(use): boolean
 					local owned = use(gold)
