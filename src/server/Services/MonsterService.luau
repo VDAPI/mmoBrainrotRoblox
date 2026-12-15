@@ -38,6 +38,7 @@ local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Spawns = require(Shared.Data.Spawns)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Types = require(Shared.Types)
 
 local log = Log.new("MonsterService")
@@ -243,7 +244,8 @@ local context: Monster.Context = {
 		then
 			return false
 		end
-		return ZoneService.GetPvpZone(player) ~= "green"
+		-- start-R02: a raid goblin goes for its owner in the city too (server/TutorialRaid)
+		return ZoneService.GetPvpZone(player) ~= "green" or TutorialRaid.owns(player, _monster)
 	end,
 	isDisabled = function(monster): boolean
 		return monster.entity ~= nil and StatusEffectService.IsDisabled(monster.entity)

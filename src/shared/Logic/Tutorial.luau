@@ -1,10 +1,13 @@
 --!strict
 -- The hands-on tutorial of a new character (S155, docs/DESIGN.md §20 "Samouczek"; pure). Six action steps in a fixed
--- order, each finished by doing it, never by a "Next" button: move, talk to the captain and take the first quest, open
--- the backpack, drink a potion, attack a monster, use a skill. A closing "done" hint follows. It runs alongside the
--- story quests (Data/Quests/Main, unchanged) and can be skipped at any time.
---   server steps  the server sees them (quest, potion, attack, skill): TutorialService.Event
---   client steps  only the client sees them (move, backpack): the TutorialEvent remote, whitelisted by clientAllowed
+-- order, each finished by doing it, never by a "Next" button. start-R02 (audit "pierwsza godzina" P1-P3, owner
+-- 2026-12-15: the fight first, the loot and the gear inside the tutorial): move and turn the camera, take the captain's
+-- quest (the goblin raid on the market, Logic/TutorialRaid), attack a goblin, use a skill, pick up the first valuable
+-- drop, equip it. A closing card with a fanfare and the next goal follows. The potion is no step any more: its hint
+-- (Tutorial.POTION) shows the moment HP falls under Data/Tutorial.POTION_HP, until the first drink (state.potion).
+-- It runs alongside the story quests (Data/Quests/Main) and can be skipped at any time.
+--   server steps  the server sees them (quest, attack, skill, loot, equip): TutorialService.Event
+--   client steps  only the client sees them (move): the TutorialEvent remote, whitelisted by clientAllowed
 -- An event of a later step counts ahead (state.pending), so nobody repeats what they already did; an event of an
 -- earlier step is ignored. The save is character.tutorial (State); characters made before S155 have done = true and
 -- reward = true (AccountSchema), CharacterFactory starts new ones at step 1.
@@ -16,6 +19,8 @@ local Elements = require("../Data/Elements")
 local ItemRoll = require("./ItemRoll")
 local Items = require("../Data/Items")
 local Keybinds = require("./Keybinds")
+local Maps = require("../Data/Maps")
+local Npcs = require("../Data/Npcs")
 local Quests = require("../Data/Quests")
 local Rng = require("./Rng")
 local TutorialData = require("../Data/Tutorial")
@@ -26,15 +31,12 @@ local Tutorial = {}
 export type Kind = "server" | "client"
 -- `keys`: placeholder in the PC text -> Data/Keybinds action (the player's own key goes in, Tutorial.keyArgs).
 -- `anchor`: the HUD element the hint points at (UI/HudAnchors); nil = no element (the hint stands in its default place).
--- `travel`: the step waits for a hunting ground; away from one the hint says "follow the golden arrow" (`.travel`
--- text; the arrow is the world guide, Tutorial.guide).
 export type Step = {
 	id: string,
 	kind: Kind,
 	textKey: string,
 	anchor: string?,
 	keys: { [string]: string },
-	travel: boolean?,
 }
 export type State = {
 	step: number,
@@ -46,32 +48,39 @@ export type State = {
 	-- owner 2026-12-10: the highest level whose gift (Data/Tutorial.GIFTS) is settled; nil = a save from before the
 	-- gifts (the server sets it to the character's level, no back pay)
 	gifts: number?,
+	-- start-R02: the character drank a potion once (the potion hint is over); nil = not yet
+	potion: boolean?,
 }
 export type FunnelKind = "tutorial" | "quest" | "level"
 export type FunnelEntry = { kind: FunnelKind, key: string }
 
-local function step(id: string, kind: Kind, anchor: string?, keys: { [string]: string }?, travel: boolean?): Step
+local function step(id: string, kind: Kind, anchor: string?, keys: { [string]: string }?): Step
 	return table.freeze({
 		id = id,
 		kind = kind,
 		textKey = `tutorial.{id}`,
 		anchor = anchor,
 		keys = table.freeze(keys or {}),
-		travel = travel,
 	})
 end
 
--- Fixed order. The last entry, `done`, is never an event: the server finishes the tutorial after `skill` and the client
--- shows the closing hint for Data/Tutorial.DONE_SECONDS.
+-- Fixed order. The last entry, `done`, is never an event: the server finishes the tutorial after `equip` and the client
+-- shows the closing card for Data/Tutorial.DONE_SECONDS. start-R02: "loot" = the first valuable drop reached the
+-- backpack (LootService.FirstPicked; its bag is the world guide's target), "equip" = a weapon put on after it
+-- (EquipmentService.Changed); "move" also wants the camera turned (Data/Tutorial.LOOK_DEGREES).
 Tutorial.STEPS = table.freeze({
 	step("move", "client", "joystick"),
 	step("quest", "server", "questTracker", { interact = "interact" }),
-	step("backpack", "client", "backpackButton", { key = "win_inventory" }),
-	step("potion", "server", "potionBar", { key = "potion_hp" }),
-	step("attack", "server", "attackButton", { target = "target_next" }, true),
+	step("attack", "server", "attackButton", { target = "target_next" }),
 	step("skill", "server", "skillBar", { key = "skill_1" }),
+	step("loot", "server", nil, { interact = "interact" }),
+	step("equip", "server", "backpackButton", { key = "win_inventory" }),
 	step("done", "server", nil),
 } :: { Step })
+
+-- start-R02 (P2): the potion hint, outside the order: it stands over the current step while the character's HP is
+-- under Data/Tutorial.POTION_HP and it never drank (Tutorial.potionHint); a drink ends it for good (Tutorial.drank).
+Tutorial.POTION = step("potion", "server", "potionBar", { key = "potion_hp" })
 
 -- Owner 2026-11-10 (UI plan package A: the tutorial's pointers must survive the HUD's rework): the element each anchor
 -- points at, by its Name in Screens/Hud, on PC and on a touch screen (nil: no element on that device), and `drawer`:
@@ -93,6 +102,10 @@ local indexOf: { [string]: number } = {}
 for i, s in Tutorial.STEPS do
 	indexOf[s.id] = i
 end
+-- start-R02: the step the HUD's "backpack" stage begins at (Logic/HudReveal reads indexOf.backpack): the fight, which
+-- needs the skills window and fills the backpack. An alias only: it is no step, so no event and no pending entry.
+local STEP_INDEX = table.clone(indexOf)
+indexOf.backpack = indexOf.attack
 Tutorial.indexOf = table.freeze(indexOf)
 
 -- The funnel key of the reward level ("level5").
@@ -125,6 +138,15 @@ function Tutorial.funnelStep(kind: FunnelKind, key: string): number?
 	return nil
 end
 
+-- The step of an id: an action step, "done" or the potion hint (nil for anything else).
+function Tutorial.stepOf(id: string): Step?
+	local index = STEP_INDEX[id]
+	if index then
+		return Tutorial.STEPS[index]
+	end
+	return if id == Tutorial.POTION.id then Tutorial.POTION else nil
+end
+
 -- A new character's state (CharacterFactory).
 function Tutorial.newState(): State
 	return { step = 1, done = false, skipped = false, reward = false, drop = false, gifts = 1 }
@@ -145,11 +167,12 @@ function Tutorial.sanitize(raw: any): State
 		reward = raw.reward ~= false,
 		drop = if raw.drop == nil then raw.reward ~= false else raw.drop == true,
 		gifts = if type(raw.gifts) == "number" then math.max(0, math.floor(raw.gifts)) else nil,
+		potion = if raw.potion == true then true else nil,
 	}
 	if type(raw.pending) == "table" then
 		local pending: { [string]: boolean } = {}
 		for id, value in raw.pending do
-			local i = if type(id) == "string" then indexOf[id] else nil
+			local i = if type(id) == "string" then STEP_INDEX[id] else nil
 			if value == true and i and i <= Tutorial.ACTIONS then
 				pending[id] = true
 			end
@@ -169,6 +192,7 @@ local function copy(state: State): State
 		reward = state.reward,
 		drop = state.drop,
 		gifts = state.gifts,
+		potion = state.potion,
 	}
 	if state.pending then
 		out.pending = table.clone(state.pending)
@@ -196,7 +220,7 @@ end
 -- waits in `pending`, an earlier step, an unknown name and anything after the end change nothing. Returns the new state
 -- and whether the event counted.
 function Tutorial.advance(state: State, event: string): (State, boolean)
-	local index = indexOf[event]
+	local index = STEP_INDEX[event]
 	if state.done or not index or index > Tutorial.ACTIONS or index < state.step then
 		return state, false
 	end
@@ -239,24 +263,46 @@ function Tutorial.skip(state: State): State
 	return out
 end
 
+-- start-R02 (P2): whether the potion hint shows now: HP at `hpShare` of the maximum (0..1) is under
+-- Data/Tutorial.POTION_HP, the character never drank and the tutorial was not skipped (it may be finished: the first
+-- wound often comes on the Meadows).
+function Tutorial.potionHint(state: State, hpShare: number): boolean
+	return not state.skipped and state.potion ~= true and hpShare > 0 and hpShare < TutorialData.POTION_HP
+end
+
+-- The state after the first drink (the potion hint is over); the same table when it already was.
+function Tutorial.drank(state: State): State
+	if state.potion then
+		return state
+	end
+	local out = copy(state)
+	out.potion = true
+	return out
+end
+
 -- Whether the client may report `event` (only the steps the server cannot see).
 function Tutorial.clientAllowed(event: string): boolean
-	local index = indexOf[event]
+	local index = STEP_INDEX[event]
 	return index ~= nil and Tutorial.STEPS[index].kind == "client"
 end
 
--- The text key of a step: `.touch` on a touch screen, `.pc` otherwise; `.travel` while a travel step waits for a hunting
--- ground (`away`). UI plan package A: on a phone in landscape (`phone`, UI/PhoneLayout.Compact) `.phone` when that key
+-- start-R02 (P4, "the text says where the arrow really leads"): the text of a step whose golden arrow points somewhere
+-- other than the step's own target (the attack step with no monster near: the story quest's target) names that place:
+-- "Follow the golden arrow: {target}" (Tutorial.FOLLOW, `follow`; the target from Tutorial.followName).
+Tutorial.FOLLOW = "tutorial.follow"
+
+-- The text key of a step: `.touch` on a touch screen, `.pc` otherwise; Tutorial.FOLLOW while the arrow leads elsewhere
+-- (`follow`). UI plan package A: on a phone in landscape (`phone`, UI/PhoneLayout.Compact) `.phone` when that key
 -- exists (`has`), since the phone's HUD differs from a tablet's (the backpack sits in the drawer behind "Menu").
 function Tutorial.text(
 	s: Step,
 	touch: boolean,
-	away: boolean?,
+	follow: boolean?,
 	phone: boolean?,
 	has: ((key: string) -> boolean)?
 ): string
-	if away and s.travel then
-		return `{s.textKey}.travel`
+	if follow then
+		return Tutorial.FOLLOW
 	end
 	if touch and phone and has and has(`{s.textKey}.phone`) then
 		return `{s.textKey}.phone`
@@ -264,10 +310,10 @@ function Tutorial.text(
 	return `{s.textKey}.{if touch then "touch" else "pc"}`
 end
 
--- The anchor of a step now: none while a travel step waits for a hunting ground (W28: the hint stands in its default
--- place and the golden guide arrow, UI/GuidePointer, leads the way; it used to point at the tracker's tiny arrow).
-function Tutorial.anchorOf(s: Step, away: boolean?): string?
-	if away and s.travel then
+-- The anchor of a step now: none while its arrow leads elsewhere (`follow`: the tile stands in its default place and
+-- the golden guide arrow, UI/GuidePointer, leads the way).
+function Tutorial.anchorOf(s: Step, follow: boolean?): string?
+	if follow then
 		return nil
 	end
 	return s.anchor
@@ -276,25 +322,46 @@ end
 -- W28: what the world guide (golden arrow, ground chevrons, marker over the target, screen-edge arrow:
 -- Controllers/GuidePointerController) points at during a step. "npc": that NPC (Data/Npcs id); "quest": the tracked
 -- quest's target (QuestTrack.Target, through the portals of the route); "monster": the player's target or the nearest
--- living monster (the quest's target when none is near). Steps done in the HUD (move, backpack, potion, skill, done)
--- have no world target.
-export type Guide = { kind: "npc" | "quest" | "monster", id: string? }
+-- living monster (the quest's target when none is near: the text follows, Tutorial.FOLLOW); "bag" (start-R02): the bag
+-- of the first valuable drop (none while it is not on the ground). Steps done in the HUD (move, skill, equip, the
+-- potion hint, done) have no world target.
+export type Guide = { kind: "npc" | "quest" | "monster" | "bag", id: string? }
 
 -- The NPC who gives the first story quest (the "quest" step).
 Tutorial.CAPTAIN = "captain"
 
--- The guide of step `s` (nil = none). `away`: a travel step waiting for a hunting ground (the starting map);
--- `mainTaken`: a story quest is taken (the captain's step then follows the quest instead).
-function Tutorial.guide(s: Step?, away: boolean?, mainTaken: boolean?): Guide?
+-- The guide of step `s` (nil = none). `mainTaken`: a story quest is taken (the captain's step then follows the quest).
+function Tutorial.guide(s: Step?, mainTaken: boolean?): Guide?
 	if not s then
 		return nil
 	end
 	if s.id == "quest" then
 		return if mainTaken then { kind = "quest" } else { kind = "npc", id = Tutorial.CAPTAIN }
 	elseif s.id == "attack" then
-		return if away then { kind = "quest" } else { kind = "monster" }
+		return { kind = "monster" }
+	elseif s.id == "loot" then
+		return { kind = "bag" }
 	end
 	return nil
+end
+
+-- start-R02 (P4): the locale key that names where the golden arrow leads for a target of the quest tracker (an NPC by
+-- its name, a hinted place, else the map), nil when it names nothing.
+function Tutorial.followName(target: { map: string?, npc: string?, place: string? }?): string?
+	if not target then
+		return nil
+	end
+	if target.npc then
+		local npc = Npcs.get(target.npc)
+		if npc then
+			return npc.nameKey
+		end
+	end
+	if target.place then
+		return target.place
+	end
+	local map = if target.map then Maps.get(target.map) else nil
+	return if map then map.nameKey else nil
 end
 
 -- The key labels of a step's PC text from the player's bindings (account.settings.keys).

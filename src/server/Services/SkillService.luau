@@ -61,6 +61,7 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -835,7 +836,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		point = v
 	end
 	local offensive = Skills.offensive(skill) -- S74
-	if offensive and ZoneService.GetPvpZone(player) == "green" then
+	-- start-R02: the goblin raid of a new character's first minutes is fought in the city (server/TutorialRaid)
+	if offensive and ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.active(player) then
 		return false, "cast.error.safeZone"
 	end
 	if skill.target == "enemy" then

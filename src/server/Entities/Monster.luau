@@ -1518,8 +1518,9 @@ local function stepChase(self: Monster, now: number)
 		return
 	end
 
-	-- Do not follow players into safe zones.
-	if self.ctx.isSafePosition(targetPosition) then
+	-- Do not follow players into safe zones (start-R02: a raid goblin of a new character's first minutes fights in the
+	-- city, server/TutorialRaid; it only ever targets its owner).
+	if self.ctx.isSafePosition(targetPosition) and self.model:GetAttribute("RaidOwner") == nil then
 		self.threat[target] = nil
 		return
 	end
