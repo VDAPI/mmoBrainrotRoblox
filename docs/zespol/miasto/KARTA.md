@@ -1,6 +1,6 @@
 # Obszar: Miasto Vaelthorn (`miasto`)
 
-Wątek (Producent): „Zbuduj miasto z miejscami klas” · start 2026-12-15 · stan: R01 (koncepcja brył, przed przewodnikiem stylu)
+Wątek (Producent): „Zbuduj miasto z miejscami klas” · start 2026-12-15 · stan: R01 na stronie odbioru (styl C z docs/wyglad/STYL.md)
 
 ## Cel
 Gracz chodzi po mieście i co kilka kroków mówi „wow”: każda klasa ma swoje charakterystyczne miejsce widoczne z daleka
@@ -62,10 +62,20 @@ Gracz chodzi po mieście i co kilka kroków mówi „wow”: każda klasa ma swo
 ## Rzeczy
 | Id | Rola (agent) | Pliki (tylko te rusza) | Wersja | Ostatnia ocena | Stan |
 |---|---|---|---|---|---|
-| `miasto.iglica-maga` | modelarz-blender | `art/zespol/miasto/iglica-maga/` | v1 | – | w pracy |
-| `miasto.strzelnica` | modelarz-blender | `art/zespol/miasto/strzelnica/` | v1 | – | w pracy |
-| `miasto.koszary` | modelarz-blender | `art/zespol/miasto/koszary/` | v1 | – | w pracy |
-| `miasto.sanktuarium` | modelarz-blender | `art/zespol/miasto/sanktuarium/` | v1 | – | w pracy |
-| `miasto.wielka-kuznia` | modelarz-blender | `art/zespol/miasto/wielka-kuznia/` | v1 | – | w pracy |
-| `miasto.uklad` | teren-kompozytor | `src/shared/Data/Town/city.luau`, `docs/miasto/tools/` | – | – | po przewodniku stylu |
-| `miasto.npc-kuznia` | programista | (po wątku od podziału kowala) | – | – | czeka |
+| `miasto.iglica-maga` | modelarz-blender | `art/zespol/miasto/iglica-maga/` | v2 | krytyk 4.0 | na stronie R01 |
+| `miasto.strzelnica` | modelarz-blender | `art/zespol/miasto/strzelnica/` | v2→v3 | krytyk 3.6 | popraw |
+| `miasto.koszary` | modelarz-blender | `art/zespol/miasto/koszary/` | v2→v3 | krytyk 3.8 | popraw |
+| `miasto.sanktuarium` | modelarz-blender | `art/zespol/miasto/sanktuarium/` | v2 | krytyk 4.0 | na stronie R01 |
+| `miasto.wielka-kuznia` | modelarz-blender | `art/zespol/miasto/wielka-kuznia/` | v2→v3 | krytyk 2.8 (budżet) | popraw; wnętrze, w górze |
+| `miasto.latarnia` | modelarz-blender | `art/zespol/miasto/latarnia/` | v1 | krytyk 4.8 | na stronie R01 |
+| `miasto.sosny` | modelarz-blender | `art/zespol/miasto/sosny/` | v1 | – | w pracy |
+| `miasto.mur-brama` | modelarz-blender | `art/zespol/miasto/mur-brama/` | v1 | – | w pracy |
+| `miasto.karczma` | modelarz-blender | `art/zespol/miasto/karczma/` | v1 | – | w pracy (z wnętrzem) |
+| `miasto.dom-alchemikow` | modelarz-blender | `art/zespol/miasto/dom-alchemikow/` | – | – | czeka na wariant A/B/C (wątek alchemików), działka „apteka” (-200, 6) |
+| `miasto.uklad` | teren-kompozytor | `src/shared/Data/Town/city.luau`, `docs/miasto/tools/` | – | – | teren z wysokościami, tarasy, tunel; po S1 świata |
+| `miasto.npc-kuznia` | programista | `src/shared/Data/Town/city.luau` (npcs) | – | – | 4 NPC w kuźni (blacksmith, weaponsmith, armorer, jeweler; main 41814b8) |
+
+## Wnętrza (właściciel 12:36: „opcja wejścia do niektórych budynków… karczma… kuźnia, do której się da wejść”)
+- Wchodzi się pieszo, bez ekranu ładowania (wnętrze jest częścią modelu, drzwi otwarte): Wielka Kuźnia (w górze),
+  Karczma, Dom Alchemików. Kamera w środku: przybliżona, okluzja dachu (dach/strop chowa się, gdy gracz jest w środku).
+- Pozostałe domy: zamknięte drzwi z liściem (Kit.doorLeaf), bez wnętrz.
