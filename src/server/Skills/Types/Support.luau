@@ -649,10 +649,12 @@ end
 -- heal of this skill (ctx.healZone, share 100) and get the allyEffects (Sanctuary 10B: damage reduction,
 -- refreshed each tick). Cleanse (5B) once, when the field is placed.
 Support.healZone = function(ctx)
-	local center = ctx.ground(ctx.point or ctx.root.Position)
+	-- Kapłan A (pakiet C, Wandering Spring): a followZone field stands at the caster and goes with them (ctx.healZone)
+	local follow = ctx.bp.followZone == true
+	local center = ctx.ground(if follow then ctx.root.Position else ctx.point or ctx.root.Position)
 	local radius = ctx.skill.radius or 10
 	local duration = ctx.scaled(ctx.skill.duration)
-	ctx.fx({ p = center, r = radius, d = duration })
+	ctx.fx({ p = center, r = radius, d = if follow then 1 else duration })
 	if ctx.bp.cleanse then
 		for _, ally in ctx.alliesInCircle(center, radius) do
 			local entity = ctx.services.Entity.GetPlayerEntity(ally)

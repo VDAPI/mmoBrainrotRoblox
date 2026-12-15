@@ -45,6 +45,9 @@
 -- player it hits (services.Interrupt, Logic/Channel "interrupt"; never a monster or a boss).
 -- Cleric A (package G1, Logic/HealerTrunk.relief): Soothing Hand (hook reliefHeal) in healFrom: a heal that restores HP
 -- to a target below HEALER.reliefBelow % gives it a damage reduction of the hook % for HEALER.reliefDuration s.
+-- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on adds an Embers stack (emberStacks
+-- hook) and counts for Forge of Wrath (cdrEveryN hook, services.ReduceCooldowns); a followZone cast's healing field and
+-- lingering zones stand at the caster at every tick.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -64,6 +67,7 @@ local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local Hammer = require(Shared.Logic.Hammer)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
 local Rng = require(Shared.Logic.Rng)
@@ -91,6 +95,8 @@ export type Services = {
 	Fx: (player: Player, data: { [string]: any }) -> (),
 	PassiveHook: (player: Player, id: string) -> number,
 	ReduceCooldown: (player: Player, skillId: string, seconds: number) -> (), -- S76: critCdr
+	-- Kapłan A (pakiet C, Forge of Wrath): shortens every running cooldown of `player` by `seconds`
+	ReduceCooldowns: (player: Player, seconds: number) -> (),
 	WeaponElement: (player: Player) -> string?,
 	WeaponSpeed: (player: Player) -> number?, -- base speed of the equipped weapon (S54)
 	Toast: (player: Player, key: string, args: { [string]: any }?, kind: string?) -> (), -- S70
@@ -129,6 +135,8 @@ export type Ctx = {
 	chargesSpent: number?,
 	-- S80: the CostMods this cast paid with (Arcane Torrent drains with the same)
 	costMods: Skills.CostMods?,
+	-- Kapłan A (pakiet C, Logic/Hammer): this cast spent the caster's full Embers (it adds no stack itself)
+	embersSpent: boolean?,
 	services: Services,
 	value: (field: string) -> number,
 	resolve: (ref: SkillData.ValueRef?) -> number, -- S73: Logic/Skills.resolve at this rank
@@ -200,6 +208,9 @@ local ADAPTIVE_SPEC: Traits.ElementSpec = {
 -- S71 (ROZWOJ 9.5, Holy Wrath): skills whose direct hits heal through Divine Wrath at holyHealAll % strength.
 local HOLY_HEAL_SKILLS: { [string]: boolean } =
 	{ radiance = true, judgement = true, brandOfLight = true, hammerOfHeaven = true }
+
+-- Kapłan A (pakiet C): seconds one picture of a zone that follows the caster lasts (a new one comes every second)
+local FOLLOW_FX = 1.15
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -415,6 +426,10 @@ function Context.new(
 	local tag = Skills.tag(skill)
 	local struck: { [any]: boolean } = {}
 	local struckCount = 0
+	-- Kapłan A (pakiet C, Logic/Hammer): enemies of this cast counted for Embers and Forge of Wrath, the Forge's cuts
+	local hammerSeen: { [any]: boolean } = {}
+	local hammerCount = 0
+	local forgeUsed = 0
 
 	local function value(field: string): number
 		return Skills.valueAt(skill, field, rank)
@@ -585,6 +600,16 @@ function Context.new(
 	-- A weapon element's zone (zone.element) takes the weapon's element (burn / frost / spark), x Elements.power
 	-- (elementRider: Elemental Might and Elements in the Veins), slows longer on ice and never applies the weapon
 	-- element again (noAdaptive).
+	-- Kapłan A (pakiet C, followZone): where a zone of this cast stands at a tick: at the caster with followZone (its
+	-- picture is sent again at every tick, FOLLOW_FX s), else where it was placed.
+	local follow = behaviour.followZone == true
+	local function zoneAt(center: Vector3): Vector3
+		if follow and root.Parent ~= nil then
+			return root.Position
+		end
+		return center
+	end
+
 	local function startZone(center: Vector3, zone: Skills.Zone)
 		local radius = zone.radius
 		local pulse = zone.pct
@@ -596,9 +621,22 @@ function Context.new(
 			kind = Skills.zoneKind(el)
 			power = Elements.power(services, player)
 			pulse *= power
-			ctx.fx({ v = "lingering", p = center, r = radius, d = zone.duration, k = kind, el = el })
+			ctx.fx({
+				v = "lingering",
+				p = center,
+				r = radius,
+				d = if follow then FOLLOW_FX else zone.duration,
+				k = kind,
+				el = el,
+			})
 		else
-			ctx.fx({ v = "lingering", p = center, r = radius, d = zone.duration, k = kind })
+			ctx.fx({
+				v = "lingering",
+				p = center,
+				r = radius,
+				d = if follow then FOLLOW_FX else zone.duration,
+				k = kind,
+			})
 			-- S76 (ROZWOJ 11.4, 11.7): a poison field is the Hunter's poison (dotPower + poisonDamage)
 			if kind == "poison" then
 				pulse *= 1 + services.Combat.DotBonus(player, "poison") / 100
@@ -607,7 +645,11 @@ function Context.new(
 		local frost = zone.element == true and el == "ice"
 		for second = 1, math.floor(zone.duration) do
 			task.delay(second, function()
-				for _, entity in ctx.enemiesInCircle(center, radius) do
+				local at = zoneAt(center)
+				if follow and second < math.floor(zone.duration) then
+					ctx.fx({ v = "lingering", p = at, r = radius, d = FOLLOW_FX, k = kind, el = el })
+				end
+				for _, entity in ctx.enemiesInCircle(at, radius) do
 					-- S76: lingering marks a pulse (no areaSkillDamage; S79: no spell bonuses, no resonance)
 					ctx.damage(entity, pulse, {
 						plain = true,
@@ -925,6 +967,32 @@ function Context.new(
 				struck[entity] = true
 				struckCount += 1
 				services.ReduceCooldown(player, skill.id, cdr.sec)
+			end
+			-- Kapłan A (pakiet C, Logic/Hammer): every enemy an area skill's main hit lands on (once per cast) adds an
+			-- Embers stack (not the cast that spent them) and counts for Forge of Wrath (every N-th: all cooldowns shorter)
+			if
+				result
+				and not result.dodged
+				and not (opts.plain or opts.secondary or opts.lingering)
+				and Traits.isAreaSkill(skill.type)
+				and not hammerSeen[entity]
+			then
+				hammerSeen[entity] = true
+				hammerCount += 1
+				local maxEmbers = hook(Hammer.HOOKS.embers)
+				if Hammer.emberGains(maxEmbers, true, true, false, ctx.embersSpent == true) then
+					services.StatusEffect.Apply(caster, "embers", {
+						duration = SkillData.HAMMER.emberDuration,
+						source = player,
+						skillId = Hammer.EMBER_KEY,
+						maxStacks = math.floor(maxEmbers),
+					})
+				end
+				local cut = Hammer.forgeCut(hook(Hammer.HOOKS.cdrEveryN), hammerCount, forgeUsed)
+				if cut > 0 then
+					forgeUsed += 1
+					services.ReduceCooldowns(player, cut)
+				end
 			end
 			-- Weapon element of adaptive skills (DESIGN §14.4, S65 Skills/Elements). S63: the hit before the PvP
 			-- multiplier (Result.dotBase); StatusEffectService.Apply adds x0.6 once on players. S79: a burn adds the
@@ -1311,7 +1379,8 @@ function Context.new(
 		-- Cleric A (F, Logic/Spring): Twin Springs keeps at most behaviour.zoneLimit fields of the skill (the oldest end),
 		-- zoneCap heals only the most wounded (lifted by uncappedZone, field or hook), Dew returns mana per tick.
 		healZone = function(center, radius, duration, share, onTick)
-			ctx.fx({ v = "lingering", p = center, r = radius, d = duration, k = "heal" })
+			-- Kapłan A (pakiet C): a followZone field goes with the caster (its picture lasts FOLLOW_FX s, sent every tick)
+			ctx.fx({ v = "lingering", p = center, r = radius, d = if follow then FOLLOW_FX else duration, k = "heal" })
 			local ticks = math.floor(duration)
 			local field = SpringRoad.zoneStart(player, skill.id, behaviour.zoneLimit)
 			local cap = Spring.zoneCap(skill.zoneCap, behaviour, hook("uncappedZone"))
@@ -1327,7 +1396,11 @@ function Context.new(
 					if player.Parent == nil or evicted then
 						return
 					end
-					local allies = ctx.alliesInCircle(center, radius)
+					local at = zoneAt(center)
+					if follow and second < ticks then
+						ctx.fx({ v = "lingering", p = at, r = radius, d = FOLLOW_FX, k = "heal" })
+					end
+					local allies = ctx.alliesInCircle(at, radius)
 					if cap ~= nil and #allies > cap then
 						local fractions: { number } = {}
 						for i, ally in allies do

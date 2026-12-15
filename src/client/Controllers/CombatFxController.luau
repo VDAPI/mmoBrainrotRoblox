@@ -2102,6 +2102,7 @@ end
 
 -- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
 local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
+local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
 
 local function modelCentre(model: Model): Vector3?
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -2121,6 +2122,9 @@ local function traitFx(event: { [string]: any })
 		Library.lightning(a, b, ELEMENT_COLORS.lightning, 0.3, simple)
 	elseif event.v == "runThrough" then
 		Library.lineBeam(a, b, RUN_THROUGH_COLOR, simple)
+	elseif event.v == "stunSpread" then
+		-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
+		Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
 	end
 end
 

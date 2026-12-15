@@ -96,6 +96,22 @@ return table.freeze({
 	-- markTorch heals party members within `torchRadius`; Execution (markExecute) moves the mark on death to the nearest
 	-- unmarked enemy within `jumpRadius` studs.
 	MARK = table.freeze({ key = "slayerMark", duration = 8, blastRadius = 6, torchRadius = 10, jumpRadius = 12 }),
+	-- Cleric A (Slayer, Hammer road, pakiet C, Logic/Hammer). stunSpread hook (% of the duration): a player's stun on an
+	-- enemy also stuns the other enemies within `spreadRadius` (never bosses, the copies never spread again; effect
+	-- skillId `spreadKey`). emberStacks hook (the most stacks): every enemy an area skill of the player hits (once per
+	-- cast) adds a stack of Embers (own effect skillId `emberKey`, `emberDuration` s); at the most stacks the cast of
+	-- `emberSkill` spends them: no cost and its radius x `emberRadiusMul`. cdrEveryN hook (N): every N-th enemy an area
+	-- skill hits in one cast takes `cdrSec` s off every running cooldown, at most `cdrMax` times per cast.
+	HAMMER = table.freeze({
+		spreadRadius = 6,
+		spreadKey = "stunSpread",
+		emberKey = "slayerEmbers",
+		emberDuration = 10,
+		emberSkill = "holyNova",
+		emberRadiusMul = 2,
+		cdrSec = 0.5,
+		cdrMax = 3,
+	}),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks

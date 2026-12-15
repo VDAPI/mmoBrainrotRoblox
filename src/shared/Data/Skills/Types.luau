@@ -95,6 +95,8 @@ export type EffectKind =
 	| "momentum"
 	-- Hunter A: Trophy Seal, a spent Trophy: value = % damage (HunterRules.Trophies.seal*)
 	| "trophySeal"
+	-- Kapłan A (pakiet C, Logic/Hammer): own; the Slayer's Embers, stacks up to the emberStacks hook (Data/Skills.HAMMER)
+	| "embers"
 
 export type SkillEffect = {
 	kind: EffectKind,
@@ -288,6 +290,11 @@ export type Breakpoint = {
 	zoneLimit: number?,
 	zoneCap: number?,
 	uncappedZone: boolean?,
+	-- Kapłan A (pakiet C, Logic/Hammer): the cast first pulls the enemies within its radius + pullReach studs
+	-- (Logic/Skills.pullRadius; circleSelf hits after Push.DURATION); followZone = the cast's healing field and lingering
+	-- zones move with the caster (Skills/Context.healZone, lingering)
+	pullReach: number?,
+	followZone: boolean?,
 	effect: SkillEffect?,
 	selfEffect: SkillEffect?,
 	allyEffect: SkillEffect?,

@@ -29,6 +29,8 @@
 --
 -- Cleric A (pakiet M, Logic/Mark): the Slayer's mark. A skill hit marks an unmarked enemy (markAfter), the owner's hits
 -- refresh and arm it (markBefore), the death of a marked monster pays the owner and moves an armed mark (markDeath).
+-- Kapłan A (pakiet C, Logic/Hammer): Wave (stunSpread hook) spreads a player's stun to the enemies around the stunned
+-- one (StatusEffectService.Stunned -> spreadStun).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -65,6 +67,7 @@ local ItemTraits = require(Shared.Data.ItemTraits)
 local Items = require(Shared.Data.Items)
 local LevelLock = require(Shared.Logic.LevelLock)
 local Mark = require(Shared.Logic.Mark)
+local Hammer = require(Shared.Logic.Hammer)
 local Log = require(Shared.Util.Log)
 local HazardPatterns = require(Shared.Data.HazardPatterns)
 local Hazards = require(Shared.Logic.Hazards)
@@ -843,6 +846,52 @@ local function markDeath(owner: Player, dead: any, position: Vector3, effect: an
 		local target = if id then EntityService.Get(id) else nil
 		if target then
 			StatusEffectService.Apply(target, "vulnerability", markOptions(owner, effect.value, left, nil))
+		end
+	end
+end
+
+-- Kapłan A (pakiet C, Logic/Hammer) ------------------------------------------------------------------------------
+
+-- Wave (stunSpread hook = % of the time): a stun of `source` on `entity` stuns the other enemies of `source` within
+-- HAMMER.spreadRadius for that share of `duration`; never bosses or Elite II, the copies never spread again.
+local function spreadStun(entity: any, source: Player, duration: number)
+	local pct = hook(source, Hammer.HOOKS.stunSpread)
+	local seconds = Hammer.spreadDuration(duration, pct)
+	local at = EntityService.Position(entity)
+	if seconds <= 0 or not at or source.Parent == nil then
+		return
+	end
+	local reach = SkillData.HAMMER.spreadRadius + 4
+	local byId: { [any]: any } = {}
+	local list: { Hammer.Candidate } = {}
+	local function consider(other: any)
+		local p = EntityService.Position(other)
+		if p and other ~= entity then
+			byId[other.id] = other
+			table.insert(list, { id = other.id, x = p.X, z = p.Z, bossLike = StatusEffectService.IsBossLike(other) })
+		end
+	end
+	for _, other in EntityService.QueryMonsters(at, reach) do
+		if other.monster and other.monster:IsAlive() and not other.monster:LockedFor(source) then
+			consider(other)
+		end
+	end
+	for _, other in EntityService.QueryPlayers(at, reach) do
+		local p = other.player
+		if p and p ~= source and playerAlive(p) and PvpService.CanAttack(source, p) then
+			consider(other)
+		end
+	end
+	for _, id in Hammer.spreadTargets(entity.id, at.X, at.Z, list) do
+		local applied = StatusEffectService.Apply(byId[id], "stun", {
+			duration = seconds,
+			source = source,
+			skillId = Hammer.SPREAD_KEY,
+			notBoss = true,
+			spreadCopy = true,
+		})
+		if applied then
+			queueFx(at, { k = "trait", v = "stunSpread", s = entity.id, t = id })
 		end
 	end
 end
@@ -2980,6 +3029,8 @@ end
 
 function CombatService.Start()
 	Net.On("SetTarget", onSetTarget)
+	-- Kapłan A (pakiet C): Wave spreads a player's stun (stunSpread hook)
+	StatusEffectService.Stunned:Connect(spreadStun)
 
 	-- Bleed / poison / burn ticks show as small numbers in their element's colour, heal-over-time ticks as
 	-- green "+N" (S29). `amount` is what the tick really did (after shields; healed HP).

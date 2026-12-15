@@ -62,6 +62,8 @@ for _, key in
 		"zoneLimit",
 		"zoneCap",
 		"uncappedZone",
+		"pullReach", -- Kapłan A (C)
+		"followZone",
 		"effect",
 		"selfEffect",
 		"allyEffect",

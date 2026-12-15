@@ -906,14 +906,20 @@ local BEHAVIOUR_ARGS = { "poisonStacks", "critCdr", "poisonSpread", "markJump", 
 
 -- S76 (ROZWOJ 16.5): pull radius of a skill after Skills.effective: the breakpoint's `pull` overrides the skill's; a
 -- number is the radius, true the skill's radius; 0 = no pull. Skills/Context.pull and descriptions read it.
+-- Kapłan A (pakiet C, Pull): the breakpoint's `pullReach` pulls from the skill's radius + pullReach (the larger wins).
 function Skills.pullRadius(def: SkillDef, behaviour: Behaviour?): number
 	local spec: any = if behaviour and behaviour.pull ~= nil then behaviour.pull else def.pull
+	local radius = 0
 	if spec == true then
-		return def.radius or 0
+		radius = def.radius or 0
 	elseif type(spec) == "number" then
-		return spec
+		radius = spec
 	end
-	return 0
+	local reach = if behaviour then behaviour.pullReach else nil
+	if reach and reach > 0 then
+		radius = math.max(radius, (def.radius or 0) + reach)
+	end
+	return radius
 end
 
 -- Options of a description: `level` = character level (default: the level the rank unlocks at, as on the wiki);
