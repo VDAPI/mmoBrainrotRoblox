@@ -46,6 +46,7 @@ background:#5a4330;color:#f0dfc2;cursor:pointer}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .meta{font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:600}
+.sek{margin:6px 0 2px;font-size:14px}.sek summary{cursor:pointer;color:var(--ink);font-weight:600}.sek ul{margin:4px 0 6px 18px;padding:0}.sek li{margin:2px 0}
 .rate{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .rh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .rh button{background:none;border:0;color:var(--gold);font:700 14px "Source Sans 3",sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -141,6 +142,7 @@ function card(r, c, i) {
   ${imgs.length ? `<div class="img"><img src="${esc(imgs[0])}" alt="${esc(c.tytul)}" loading="lazy"></div>` : ''}
   ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, j) => `<button aria-pressed="${j === 0}" data-src="${esc(s)}" aria-label="Obraz ${j + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : ''}
   <p>${esc(c.opis || '')}</p>
+  ${(c.sekcje || []).map(s => `<details class="sek"><summary>${esc(s.tytul || '')}</summary><ul>${(s.punkty || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
   ${c.zmiana ? `<p class="meta"><b>Zmiana:</b> ${esc(c.zmiana)}</p>` : ''}
   ${c.gdzie ? `<p class="meta"><b>Gdzie w grze:</b> ${esc(c.gdzie)}</p>` : ''}
   <div class="rate${has ? '' : ' unset'}">
