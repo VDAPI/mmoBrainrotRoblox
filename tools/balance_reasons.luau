@@ -3450,11 +3450,19 @@ return {
 				session = "2026-12-10",
 				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
 			},
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
 		},
 		["Recipes:dungeons*"] = {
 			{
 				session = "2026-12-10",
 				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
+			},
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count; the dungeon recipe table is gone",
 			},
 		},
 		["Skills/Mage:[meteorStorm].breakpoints[10].a.add.radius"] = {
@@ -5685,6 +5693,10 @@ return {
 		},
 		["Items/Consumables:[stone_map_perm]*"] = {
 			{ session = "S160k", why = "new item: the everlasting Map Stone (as stone_return_perm)" },
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): the Everlasting Map Stone becomes the Everlasting Stone of Travel (also every old everlasting dungeon stone, set to its dungeon); its own sign",
+			},
 		},
 		["Items/Consumables:[stone_dungeon_perm]*"] = {
 			{ session = "S160k", why = "new item: the everlasting Dungeon Stone (as stone_return_perm)" },
@@ -7855,6 +7867,12 @@ return {
 				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
 			},
 		},
+		["WanderingMerchant:consumables[stone_dungeon]*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): the wandering merchant's Dungeon Stone offer is gone with the dungeon stones; 3 Stones of Travel stay",
+			},
+		},
 		["Quests/Main:byId.gearUp.reward.items[backpack_30].n"] = {
 			{
 				session = "S161",
@@ -9061,6 +9079,118 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+		["Items/Consumables:[stone_dungeon*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_azgor.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_grimrok.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_morvane.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Boss:byId.boss_vaelgrath.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[30][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[50][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[70][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:RULES.milestones[90][*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_30.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_50.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_70.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Contracts:byId.contract_90.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.azgor.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.dragonTemple.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.grimrok.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Quests/Main:byId.morvane.reward.items[*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
+			},
+		},
+		["Recipes:byId.stone_map_perm*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): one recipe for the Everlasting Stone of Travel, brewed as the cheapest old one it replaces (the Meadows dungeon stone: 100k gold, copper, shards, heartwood, 4 h, from level 10), so the gold way never costs more",
+			},
+		},
+		["Recipes:byId.stone_dungeon*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
 			},
 		},
 	} :: { [string]: { Reason } },

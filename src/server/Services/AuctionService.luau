@@ -29,6 +29,7 @@ local Market = require(Shared.Data.Market)
 local Net = require(Shared.Net)
 local Notify = require(script.Parent.Parent.Market.Notify)
 local Rarities = require(Shared.Data.Rarities)
+local StoneRenames = require(Shared.Logic.StoneRenames)
 local Types = require(Shared.Types)
 
 -- S30: full listings stored before the new rarity ladder get their item upgraded when read (idempotent). S134g: a
@@ -36,6 +37,7 @@ local Types = require(Shared.Types)
 -- seeded by the uid; no class known here: the item's own classes).
 local function upgraded(listing: any): any
 	if type(listing) == "table" and type(listing.item) == "table" then
+		StoneRenames.apply(listing.item) -- owner 2026-12-15: old dungeon stones (Logic/StoneRenames)
 		local def = Items.get(listing.item.id)
 		Rarities.upgradeItem(listing.item, def)
 		ItemEffects.migrateItem(listing.item, def, nil)

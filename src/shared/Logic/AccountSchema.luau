@@ -21,6 +21,7 @@ local Skills = require("./Skills")
 local Time = require("./Time")
 local Types = require("../Types")
 local StarterGear = require("./StarterGear")
+local StoneRenames = require("./StoneRenames")
 local StoryProgress = require("./StoryProgress")
 local TableUtil = require("../Util/TableUtil")
 
@@ -690,6 +691,35 @@ local function mountSkinsPerMount(data: any)
 	cosmetics.equipped.mountskin = nil
 end
 
+-- Owner 2026-12-15 (audit R01 teleporty P2): the old dungeon stones of a character become the Stone of Travel and its
+-- everlasting copy (Logic/StoneRenames, idempotent, no schema step). A single stone that led to one boss dungeon counts
+-- its cave as visited, so the Stone of Travel still goes there (an everlasting one keeps the place itself).
+local function renameStones(character: any)
+	local lists = { character.inventory }
+	local quests = character.quests
+	if type(quests) == "table" and type(quests.side) == "table" and type(quests.side.active) == "table" then
+		for _, entry in quests.side.active do
+			if type(entry) == "table" then
+				table.insert(lists, entry.choice)
+			end
+		end
+	end
+	for _, list in lists do
+		if type(list) ~= "table" then
+			continue
+		end
+		for _, item in list do
+			local cave = StoneRenames.caveOf(item)
+			if StoneRenames.apply(item) and cave and item.id == "stone_map" then
+				if type(character.visitedMaps) ~= "table" then
+					character.visitedMaps = {}
+				end
+				character.visitedMaps[cave] = true
+			end
+		end
+	end
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -724,10 +754,12 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			local classId = if type(character.class) == "string" then character.class else nil
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
+			renameStones(character)
 		end
 	end
 	if type(data.deposit) == "table" then
 		legendItems(data.deposit.items, nil)
+		StoneRenames.applyAll(data.deposit.items)
 	end
 	return applied
 end

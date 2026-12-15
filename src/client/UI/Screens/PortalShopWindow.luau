@@ -6,8 +6,9 @@
 -- the amount picked by the player), and for good for shards (asks first). No free copy for another character: an
 -- everlasting stone moves to another character through the deposit.
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): drawn by Components/VendorShop
--- like every NPC that sells items: travel stones, dungeon stones and the everlasting stones in their own groups; a
--- card's bar takes the amount (− n + Max); shards are spent only after a question with the total.
+-- like every NPC that sells items: the stones and the everlasting stones in their own groups; a card's bar takes the
+-- amount (− n + Max); shards are spent only after a question with the total. Owner 2026-12-15 (audit R01 teleporty P2):
+-- two stones (Return, Travel) and their everlasting copies, 4 cards in 2 groups (a boss dungeon is a Travel place).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,13 +36,8 @@ export type Props = {
 	ShowModal: (spec: Modal.Spec) -> (),
 }
 
--- The shelf's groups in their order: stones that take the player somewhere, stones to a dungeon's door, the
--- everlasting copies of both.
-local GROUPS = { "travel", "dungeon", "perm" }
-
-local function groupOf(entry: Data.Entry): string
-	return if string.sub(entry.itemId, 1, 13) == "stone_dungeon" then "dungeon" else "travel"
-end
+-- The shelf's groups in their order: the stones by the piece, their everlasting copies.
+local GROUPS = { "travel", "perm" }
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -153,7 +149,7 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 			local afford = math.max(math.floor(purse.gold / entry.gold), math.floor(purse.dragonShards / entry.piece))
 			table.insert(out, {
 				Key = entry.itemId,
-				Group = groupOf(entry),
+				Group = "travel",
 				Name = name,
 				Price = { currency = "gold", amount = entry.gold },
 				Icon = stoneIcon(entry.itemId),
