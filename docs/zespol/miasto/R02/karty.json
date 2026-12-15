@@ -1,0 +1,124 @@
+{
+ "id": "miasto-R02",
+ "tytul": "Miasto R02: plac szkoleniowy, karczma, alchemicy, kuźnia z lawą, mury, sosny",
+ "obszar": "miasto",
+ "data": "2026-12-15",
+ "opis": "Poprawki po Twojej akceptacji R01 i nowe miejsca: plac szkoleniowy Wojownika, tor łowiecki, karczma i Dom Alchemików z wnętrzem, nowe mury i sosny. Każda rzecz przeszła wewnętrznego krytyka (średnia ≥ 4). Jeszcze nie w grze.",
+ "karty": [
+  {
+   "id": "miasto.wielka-kuznia",
+   "tytul": "Kuźnia pod Górą",
+   "wersja": "v4",
+   "etap": "Model",
+   "opis": "Ciemna bazaltowa góra z poszarpanym szczytem; po zboczu od kominów spływają trzy szczeliny lawy, portal świeci od środka na pomarańczowo, nad wejściem attyka z runami i godło (młoty nad kowadłem). W środku rzeka lawy, kadź, lawospad i 4 stanowiska rzemieślników.",
+   "zmiana": "Po Twojej akceptacji R01: lawa widać już z zewnątrz, góra ciemna zamiast piaskowej, zamiast czarnej skrzyni attyka z runami, wnętrze chłodniejsze, żeby lawa była najjaśniejsza.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/wielka-kuznia/v04_2.png",
+    "/mnt/project-files/zespol/miasto/R03/wielka-kuznia/v04_1.png",
+    "/mnt/project-files/zespol/miasto/R03/wielka-kuznia/v04_4.png",
+    "/mnt/project-files/zespol/miasto/R03/wielka-kuznia/v04_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.koszary",
+   "tytul": "Dziedziniec Żelaznej Przysięgi + Plac Próby",
+   "wersja": "v4",
+   "etap": "Model",
+   "opis": "Koszary Wojownika na dwóch tarasach z klęczącym żelaznym rycerzem. Za nimi nowy plac szkoleniowy: obrotowy manekin z tarczą, słomiane manekiny, pale, tor przeszkód z równoważnią, tarcze do rzutów, wieża instruktora z bębnem i rogiem, maszty z chorągwiami.",
+   "zmiana": "Twoja prośba: plac szkoleniowy za dziedzińcem. Wchodzi się sklepioną bramą przez tylne skrzydło.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R02/koszary/v04_1.png",
+    "/mnt/project-files/zespol/miasto/R02/koszary/v04_2.png",
+    "/mnt/project-files/zespol/miasto/R02/koszary/v04_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.strzelnica",
+   "tytul": "Gniazdo Sokolników + Tor Łowiecki",
+   "wersja": "v4",
+   "etap": "Model",
+   "opis": "Stare drzewo z rzeźbioną głową sokoła, wieża kratowa i kładka linowa. Nowy Tor Łowiecki: deskowe sylwetki dzika, jelenia i wilka na zboczu i tarcza na wahadle.",
+   "zmiana": "Głowa sokoła z jaśniejszego drewna, wysunięta przed liście, oczy ciepłe zamiast zielonych; plac nie jest już płaskim pokładem (murek, skarpa, schody); dodany tor łowiecki jako plac szkoleniowy Łowcy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/strzelnica/v04_1.png",
+    "/mnt/project-files/zespol/miasto/R03/strzelnica/v04_2.png",
+    "/mnt/project-files/zespol/miasto/R03/strzelnica/v04_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.karczma",
+   "tytul": "Karczma pod Kamiennym Smokiem",
+   "wersja": "v2",
+   "etap": "Model",
+   "opis": "Duża karczma z muru pruskiego na zboczu, do której wchodzisz pieszo. W sali kominek, lada z beczkami, długie stoły, kandelabry, scena barda i antresola. Gdy jesteś w środku, dach i piętro się chowają (ujęcie 4). Karczmarz Wacław stoi za szynkwasem.",
+   "zmiana": "Nowa rzecz (Twoja prośba o budynki z wnętrzem). Po krytyku: poprawiony dach, większy szyld z latarnią, żar w kominku pomarańczowy.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/karczma/v02_1.png",
+    "/mnt/project-files/zespol/miasto/R03/karczma/v02_2.png",
+    "/mnt/project-files/zespol/miasto/R03/karczma/v02_3.png",
+    "/mnt/project-files/zespol/miasto/R03/karczma/v02_4.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.dom-alchemikow",
+   "tytul": "Dom Alchemików: Pracownia Odkryć",
+   "wersja": "v3",
+   "etap": "Model",
+   "opis": "Wariant B: dom z krzywą wieżyczką-oranżerią i kolorowymi szkiełkami. W środku Kocioł Eksperymentów, a wokół stanowiska Ysolde (błogosławieństwa), Fabiana (mikstury) i Orvela (wieczne kamienie). Z komina pójdzie kolorowy dym (w grze).",
+   "zmiana": "Nowa rzecz. Po dwóch rundach krytyka: kamienna posadzka zamiast szachownicy, ciepłe okna dominują, mury z drobniejszych ciosów.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R03/dom-alchemikow/v03_1.png",
+    "/mnt/project-files/zespol/miasto/R03/dom-alchemikow/v03_3.png",
+    "/mnt/project-files/zespol/miasto/R03/dom-alchemikow/v03_4.png",
+    "/mnt/project-files/zespol/miasto/R03/dom-alchemikow/v03_2.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.sosny",
+   "tytul": "Ciemne spiczaste świerki",
+   "wersja": "v1",
+   "etap": "Model",
+   "opis": "Pięć drzew do lasów wokół miasta: wysoki smukły, szeroki stary, młody, martwa sosna i kępa trzech drzew. 31–35 studów wysokości, ostre czubki, przygaszona ciemna zieleń.",
+   "zmiana": "Twoja uwaga: wyższe, bardziej spiczaste, ciemniejsze, nie bajkowe (jak u Rybsona).",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R01/sosny/v01_2.png",
+    "/mnt/project-files/zespol/miasto/R01/sosny/v01_1.png",
+    "/mnt/project-files/zespol/miasto/R01/sosny/v01_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  },
+  {
+   "id": "miasto.mur-brama",
+   "tytul": "Mury miasta z barbakanem",
+   "wersja": "v1",
+   "etap": "Model",
+   "opis": "Mury z klocków: odcinek z gankiem, odcinek schodkowy na zbocze, okrągła baszta z hurdycją, wieża z wieżyczkami i brama-barbakan z kratą, galerią straży, sztandarami, latarniami i koszami ognia.",
+   "zmiana": "Twoja uwaga: stary mur był płaski i bez wow. Teraz mur wspina się po zboczach, a brama to prawdziwy barbakan.",
+   "obrazy": [
+    "/mnt/project-files/zespol/miasto/R01/mur-brama/v01_1.png",
+    "/mnt/project-files/zespol/miasto/R01/mur-brama/v01_2.png",
+    "/mnt/project-files/zespol/miasto/R01/mur-brama/v01_3.png"
+   ],
+   "dzial": "Miasto",
+   "autor": "Modelarz Blender",
+   "gdzie": "Jeszcze nie w grze: oceniasz wygląd przed wstawieniem do miasta."
+  }
+ ]
+}
