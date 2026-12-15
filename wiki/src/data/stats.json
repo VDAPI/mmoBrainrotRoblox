@@ -1,5 +1,5 @@
 {
-  "formula": {"armorPerStr":0.5,"armorPerVit":1,"atkSpeedPerDex":0.002,"critBase":5,"critDmgBase":150,"critPerDex":0.05,"dodgePerDex":0.03,"energyBase":100,"energyPerLevel":1,"energyRegenBase":4,"energyRegenCombatMul":0.6,"hpBase":80,"hpPerLevel":20,"hpPerVit":12,"hpRegenCombatPct":0.1,"hpRegenPct":0.5,"magPerInt":0.025,"manaBase":40,"manaPerInt":8,"manaPerLevel":6,"manaRegenPct":0.5,"mresPerInt":0.5,"mresPerVit":0.5,"physPerStat":0.02,"unarmed":{"dmg":4,"mdmg":3,"ranged":false,"speed":1},"walkSpeed":16},
+  "formula": {"armorPerStr":0.5,"armorPerVit":1,"atkSpeedPerDex":0.002,"critBase":5,"critDmgBase":150,"critPerDex":0.05,"dodgePerDex":0.03,"energyBase":100,"energyPerLevel":1,"energyRegenBase":4,"energyRegenCombatMul":0.6,"hpBase":80,"hpPerLevel":20,"hpPerVit":12,"hpRegenCombatPct":0.1,"hpRegenPct":3,"magPerInt":0.025,"manaBase":40,"manaPerInt":8,"manaPerLevel":6,"manaRegenPct":0.5,"manaRestPct":3,"mresPerInt":0.5,"mresPerVit":0.5,"physPerStat":0.02,"regenRamp":3,"unarmed":{"dmg":4,"mdmg":3,"ranged":false,"speed":1},"walkSpeed":16},
   "groups": [
     {"id":"offense","name":{"en":"Offense","pl":"Ofensywa"}},
     {"id":"defense","name":{"en":"Defense","pl":"Defensywa"}},

@@ -3503,7 +3503,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.5830357281,
+		after = 0.5538839417,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
@@ -3518,7 +3518,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.8641912843,
+		after = 0.8209817201,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
@@ -3533,7 +3533,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 1.054166954,
+		after = 1.001458607,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
@@ -3548,7 +3548,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
 		before = 0.04994701876,
-		after = 0.1136668813,
+		after = 0.1079835372,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
@@ -3563,7 +3563,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.1529856745,
+		after = 0.1453363908,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
@@ -3573,7 +3573,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.3187461239,
+		after = 0.3028088177,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
@@ -7248,12 +7248,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|najlepsze/h"] = {
 		before = 4.481715069,
-		after = 4.755900858,
+		after = 4.518105815,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|przedmioty/h"] = {
 		before = 14.93905023,
-		after = 15.85300286,
+		after = 15.06035272,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|s / zabicie"] = {
@@ -7263,7 +7263,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · brak|złoto/h (z dropem)"] = {
 		before = 4028.124494,
-		after = 5069.883567,
+		after = 4986.042941,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|EXP/h"] = {
@@ -7278,12 +7278,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|najlepsze/h"] = {
 		before = 3.057189606,
-		after = 3.491614133,
+		after = 3.317033426,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|przedmioty/h"] = {
 		before = 10.19063202,
-		after = 11.63871378,
+		after = 11.05677809,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|s / zabicie"] = {
@@ -7293,7 +7293,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 3262.061273,
-		after = 4315.962169,
+		after = 4254.409348,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|EXP/h"] = {
@@ -7308,12 +7308,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|najlepsze/h"] = {
 		before = 3.585372055,
-		after = 3.804720686,
+		after = 3.614484652,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|przedmioty/h"] = {
 		before = 11.95124018,
-		after = 12.68240229,
+		after = 12.04828217,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|s / zabicie"] = {
@@ -7323,7 +7323,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 6409.745962,
-		after = 8658.826234,
+		after = 8591.753733,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|EXP/h"] = {
@@ -7338,12 +7338,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|najlepsze/h"] = {
 		before = 9.085082893,
-		after = 9.648671906,
+		after = 9.166238311,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|przedmioty/h"] = {
 		before = 19.68434627,
-		after = 20.9054558,
+		after = 19.86018301,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|s / zabicie"] = {
@@ -7353,7 +7353,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|12 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 3821.598553,
-		after = 5402.042301,
+		after = 5272.980278,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|EXP/h"] = {
@@ -7368,12 +7368,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|najlepsze/h"] = {
 		before = 4.269286409,
-		after = 4.698432642,
+		after = 4.46351101,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|przedmioty/h"] = {
 		before = 14.2309547,
-		after = 15.66144214,
+		after = 14.87837003,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|s / zabicie"] = {
@@ -7383,7 +7383,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · brak|złoto/h (z dropem)"] = {
 		before = 5077.507407,
-		after = 6483.484786,
+		after = 6370.473662,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|EXP/h"] = {
@@ -7398,12 +7398,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|najlepsze/h"] = {
 		before = 2.911317282,
-		after = 3.44745814,
+		after = 3.275085233,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|przedmioty/h"] = {
 		before = 9.704390941,
-		after = 11.49152713,
+		after = 10.91695078,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|s / zabicie"] = {
@@ -7413,7 +7413,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 4058.612904,
-		after = 5450.095973,
+		after = 5367.174466,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|EXP/h"] = {
@@ -7428,12 +7428,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|najlepsze/h"] = {
 		before = 3.415429128,
-		after = 3.758746113,
+		after = 3.570808808,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|przedmioty/h"] = {
 		before = 11.38476376,
-		after = 12.52915371,
+		after = 11.90269603,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|s / zabicie"] = {
@@ -7443,7 +7443,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 8128.017576,
-		after = 11040.87502,
+		after = 10950.46612,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|EXP/h"] = {
@@ -7458,12 +7458,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|najlepsze/h"] = {
 		before = 8.650488617,
-		after = 9.52496463,
+		after = 9.048716398,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|przedmioty/h"] = {
 		before = 18.74272534,
-		after = 20.63742336,
+		after = 19.6055522,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|s / zabicie"] = {
@@ -7473,7 +7473,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|16 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 4779.806037,
-		after = 6935.974833,
+		after = 6762.172243,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|EXP/h"] = {
@@ -7488,12 +7488,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|najlepsze/h"] = {
 		before = 4.126454857,
-		after = 4.590158144,
+		after = 4.360650237,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|przedmioty/h"] = {
 		before = 13.75484952,
-		after = 15.30052715,
+		after = 14.53550079,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|s / zabicie"] = {
@@ -7503,7 +7503,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · brak|złoto/h (z dropem)"] = {
 		before = 5518.676986,
-		after = 7419.095311,
+		after = 7286.630247,
 		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|EXP/h"] = {
@@ -7518,12 +7518,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|najlepsze/h"] = {
 		before = 2.8108462,
-		after = 3.356103439,
+		after = 3.188298267,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|przedmioty/h"] = {
 		before = 9.369487334,
-		after = 11.18701146,
+		after = 10.62766089,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|s / zabicie"] = {
@@ -7533,7 +7533,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 4379.212792,
-		after = 6224.433427,
+		after = 6127.581326,
 		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|EXP/h"] = {
@@ -7548,12 +7548,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|najlepsze/h"] = {
 		before = 3.301163885,
-		after = 3.672126515,
+		after = 3.48852019,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|przedmioty/h"] = {
 		before = 11.00387962,
-		after = 12.24042172,
+		after = 11.62840063,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|s / zabicie"] = {
@@ -7563,7 +7563,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 8775.486078,
-		after = 12491.71669,
+		after = 12385.74464,
 		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|EXP/h"] = {
@@ -7578,12 +7578,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|najlepsze/h"] = {
 		before = 8.37093019,
-		after = 9.311334804,
+		after = 8.845768064,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|przedmioty/h"] = {
 		before = 18.13701541,
-		after = 20.17455874,
+		after = 19.16583081,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|s / zabicie"] = {
@@ -7593,7 +7593,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|19 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 5229.499701,
-		after = 8008.791542,
+		after = 7804.929603,
 		why = "owner 2026-12-11: Legendary / Mythic chest armour is crafted only; Loot.keepDroppable gives an Elite II's Legendary another slot (dearer weapons), so the drop sells for ~2 % more at 19; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|EXP/h"] = {
@@ -7608,12 +7608,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|najlepsze/h"] = {
 		before = 4.081851232,
-		after = 4.482355428,
+		after = 4.258237656,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|przedmioty/h"] = {
 		before = 13.60617077,
-		after = 14.94118476,
+		after = 14.19412552,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|s / zabicie"] = {
@@ -7623,7 +7623,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · brak|złoto/h (z dropem)"] = {
 		before = 1297.790641,
-		after = 1719.290175,
+		after = 1697.749967,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|EXP/h"] = {
@@ -7638,12 +7638,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|najlepsze/h"] = {
 		before = 2.787470973,
-		after = 3.27540919,
+		after = 3.11163873,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|przedmioty/h"] = {
 		before = 9.29156991,
-		after = 10.91803063,
+		after = 10.3721291,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|s / zabicie"] = {
@@ -7653,7 +7653,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 1089.016143,
-		after = 1507.162135,
+		after = 1491.421974,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|EXP/h"] = {
@@ -7668,12 +7668,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|najlepsze/h"] = {
 		before = 3.265480986,
-		after = 3.585884342,
+		after = 3.406590125,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|przedmioty/h"] = {
 		before = 10.88493662,
-		after = 11.95294781,
+		after = 11.35530042,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|s / zabicie"] = {
@@ -7683,7 +7683,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 2085.184264,
-		after = 3051.172784,
+		after = 3033.940617,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|EXP/h"] = {
@@ -7698,12 +7698,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|najlepsze/h"] = {
 		before = 8.293004865,
-		after = 9.133530521,
+		after = 8.676853995,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|przedmioty/h"] = {
 		before = 17.96817721,
-		after = 19.78931613,
+		after = 18.79985032,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|s / zabicie"] = {
@@ -7713,7 +7713,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|4 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 1229.45312,
-		after = 1770.159103,
+		after = 1736.850072,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|EXP/h"] = {
@@ -7728,12 +7728,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|najlepsze/h"] = {
 		before = 4.225327613,
-		after = 4.518543833,
+		after = 4.292616642,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|przedmioty/h"] = {
 		before = 14.08442538,
-		after = 15.06181278,
+		after = 14.30872214,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|s / zabicie"] = {
@@ -7743,7 +7743,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · brak|złoto/h (z dropem)"] = {
 		before = 2619.57738,
-		after = 3198.275156,
+		after = 3147.53309,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|EXP/h"] = {
@@ -7758,12 +7758,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|najlepsze/h"] = {
 		before = 2.881494345,
-		after = 3.313092777,
+		after = 3.147438138,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|przedmioty/h"] = {
 		before = 9.604981151,
-		after = 11.04364259,
+		after = 10.49146046,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|s / zabicie"] = {
@@ -7773,7 +7773,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⚡ szybki exp|złoto/h (z dropem)"] = {
 		before = 2139.059525,
-		after = 2744.114606,
+		after = 2706.90944,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|EXP/h"] = {
@@ -7788,12 +7788,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|najlepsze/h"] = {
 		before = 3.380262091,
-		after = 3.614835067,
+		after = 3.434093313,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|przedmioty/h"] = {
 		before = 11.2675403,
-		after = 12.04945022,
+		after = 11.44697771,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|s / zabicie"] = {
@@ -7803,7 +7803,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ⛁ więcej złota|złoto/h (z dropem)"] = {
 		before = 4192.758047,
-		after = 5473.040465,
+		after = 5432.446813,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|EXP/h"] = {
@@ -7818,12 +7818,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|najlepsze/h"] = {
 		before = 8.573846555,
-		after = 9.183037917,
+		after = 8.723886022,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|przedmioty/h"] = {
 		before = 18.57666753,
-		after = 19.89658215,
+		after = 18.90175305,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|s / zabicie"] = {
@@ -7833,7 +7833,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Expowiska z profilem: godzina expienia (Wojownik, S33)|8 · ✦ lepszy drop|złoto/h (z dropem)"] = {
 		before = 2477.113257,
-		after = 3401.191738,
+		after = 3322.972362,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Gracz z węzłami rzędów 1–3 (S91)|Cleric 10 fortune.plunder|1 na 1 HP"] = {
@@ -12978,7 +12978,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 82.56756972,
-		after = 379.2375177,
+		after = 226.7956982,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|11|mikstury"] = {
@@ -12993,7 +12993,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
 		before = 94.70936832,
-		after = 427.7087442,
+		after = 263.0321341,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|12|mikstury"] = {
@@ -13008,7 +13008,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
 		before = 117.5924621,
-		after = 508.8097658,
+		after = 320.7389414,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|13|mikstury"] = {
@@ -13023,7 +13023,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 120.7155324,
-		after = 484.642764,
+		after = 347.1457615,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|14|mikstury"] = {
@@ -13038,7 +13038,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
 		before = 143.2060133,
-		after = 606.4228898,
+		after = 398.7004458,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
@@ -13053,7 +13053,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 157.9288793,
-		after = 661.6447587,
+		after = 442.9352591,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
@@ -13068,7 +13068,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 167.4624501,
-		after = 702.1195539,
+		after = 477.6664581,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
@@ -13083,7 +13083,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 201.3197188,
-		after = 852.6452152,
+		after = 570.2430887,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|18|mikstury"] = {
@@ -13098,7 +13098,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
 		before = 212.3952404,
-		after = 874.9266805,
+		after = 612.3309408,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|19|mikstury"] = {
@@ -13113,7 +13113,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
 		before = 229.261811,
-		after = 938.5348511,
+		after = 664.995533,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|1|z zabić"] = {
@@ -13123,7 +13123,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 3.776130176,
-		after = 29.24026662,
+		after = 11.48852098,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|2|mikstury"] = {
@@ -13138,7 +13138,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 5.576021134,
-		after = 41.79315307,
+		after = 18.0191115,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|3|mikstury"] = {
@@ -13153,7 +13153,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
 		before = 8.957714907,
-		after = 65.1491315,
+		after = 30.19840422,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|4|mikstury"] = {
@@ -13168,7 +13168,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
 		before = 17.60349483,
-		after = 87.25376538,
+		after = 45.15424551,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
@@ -13183,7 +13183,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 26.39774728,
-		after = 129.8651628,
+		after = 68.30414266,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|6|mikstury"] = {
@@ -13198,7 +13198,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
 		before = 33.88955272,
-		after = 162.0622772,
+		after = 90.69382219,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
@@ -13213,7 +13213,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 46.45088325,
-		after = 215.839028,
+		after = 123.5907355,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
@@ -13228,7 +13228,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 55.6861365,
-		after = 252.2697148,
+		after = 150.7319778,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|9|mikstury"] = {
@@ -13243,7 +13243,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
 		before = 78.98005002,
-		after = 351.4131684,
+		after = 217.5248567,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
@@ -13258,7 +13258,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 1804.476776,
-		after = 7771.578409,
+		after = 5080.290078,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 } :: { [string]: AllowedDiff }

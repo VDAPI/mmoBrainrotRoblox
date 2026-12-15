@@ -16909,3 +16909,13 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+
+## 2026-12-15 walka-E: zasoby i tempo
+- Liczby: `Data/Stats` (odpoczynek), `Data/Items/Consumables` (% puli), `Config` (PotionCooldown 6, Lure.maxPulled 6,
+  AutoPotion.dungeonMaxPct/dungeonDelay), `Data/LevelCurves` (expToNext ×4,9, bez potionCooldown), `Data/Combat`
+  (normal hpMul 0,7, elitePairMul, levelGap*, złoto zwykłych ×0,3, normalMaterialMul), `Data/Rarities`, `WorldEvents`,
+  `WorldBoss`, `QuestBudget` (przeliczony), `Quests/*`; wpisy w `tools/balance_reasons.luau`, model `tests/Balance*`.
+- Kod: `ResourceService` (odpoczynek z narastaniem), `PotionService`, `AutoPotionService` + `Logic/AutoPotion` (loch),
+  `Logic/Potions`, `Logic/MonsterStats` (para Elit), `Logic/Loot`, `Logic/Damage` (pancerz w %, `DerivedList`).
+- UI: `Hud/PotionBar` (Z życie, X zasób klasy, błysk, „A”, licznik żółty <10, pulsujący Z), `Hud/DrinkPop`, `Hud/RestMark`
+  (⚔/☾), `Hud/LowHpVignette` (`SpawnProtected`, `LowHpPain`), `UI/PotionFeedback`, `Sfx ui.potion`.

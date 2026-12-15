@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych e2a8aea8 (`wiki/src/data/meta.json`).
+> Odcisk danych a572d40e (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -61,9 +61,9 @@ Legendarny losuje 1 efekt z puli legendarnej swojej klasy, Mityczny 1 legendarny
 | Źródło | Szansa | Liczba | Sufit | Udział rzadkości |
 |---|---|---|---|---|
 | bossowie (wspólny łup) | 100% | 1 | Mityczny | Heroiczny 65%, Unikatowy 35% |
-| Elity | 75% | 1 | Heroiczny | Zwykły 45%, Heroiczny 6%, Unikatowy 49% |
+| Elity | 75% | 1 | Heroiczny | Zwykły 45%, Heroiczny 2%, Unikatowy 53% |
 | Elity II | 100% | 1–2 | Legendarny | Heroiczny 13,3%, Legendarny 1,7%, Unikatowy 85% |
-| zwykłe potwory | 20% | 1 | Unikatowy | Zwykły 70%, Unikatowy 30% |
+| zwykłe potwory | 5,7% | 1 | Unikatowy | Zwykły 70%, Unikatowy 30% |
 
 Legendarne i Mityczne przedmioty dają też osobiste rzuty bossów (S30), a nazwane Mityki tylko bossowie.
 
@@ -1281,19 +1281,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 300 | 25 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Energii | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Energii | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Energii | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Energii | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Energii | Mikstura | 70 | — | 1800 | 450 |
 | Eliksir Pełni | Mikstura | 1 | Gęsty, złoty napój z królewskich pracowni alchemików. Jeden łyk przywraca pełnię sił. | — | 1 |
 | Mała Mikstura Życia | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Życia | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Życia | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Życia | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Życia | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Życia | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Życia | Mikstura | 70 | — | 1800 | 450 |
 | Mała Mikstura Many | Mikstura | 1 | — | 10 | 2 |
-| Średnia Mikstura Many | Mikstura | 1 | — | 60 | 15 |
-| Duża Mikstura Many | Mikstura | 1 | — | 250 | 62 |
+| Średnia Mikstura Many | Mikstura | 10 | — | 60 | 15 |
+| Duża Mikstura Many | Mikstura | 25 | — | 250 | 62 |
 | Wielka Mikstura Many | Mikstura | 45 | — | 700 | 175 |
 | Potężna Mikstura Many | Mikstura | 70 | — | 1800 | 450 |
 | Kamień Przemiany Bonusu | Zwój | 1 | Kowal bierze jeden przy każdej przemianie premii, razem ze złotem i esencją. Związany z kontem. | — | 1 |

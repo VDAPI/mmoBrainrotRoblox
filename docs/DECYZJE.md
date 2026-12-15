@@ -6816,3 +6816,14 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+### walka-E: zasoby i tempo (właściciel 2026-12-15, audyty walka-zasoby, walka-tempo, SPOJNE 9/12/13/15/16)
+- walka-E: odpoczynek życie i mana 3 %/s po 5 s bez walki (narastanie 3 s, `Data/Stats.hpRegenPct/manaRestPct/regenRamp`);
+  mikstury leczą % puli (30/40/50/55/60 %, od 1/10/25/45/70), jeden odstęp 6 s na każdym poziomie (zmienia odp. 28 / S54).
+- walka-E: `expToNext` ×4,9 na każdym poziomie: 1→100 z miksturami Wojownik ~73 h, Łowca ~62, Mag ~60 (Kapłan ~96),
+  samym odpoczynkiem ~110–130 h. Zwykłe potwory życie ×0,7 (pada w 4–6 s), za to złoto/przedmioty/materiały ×0,3
+  (godzina łowiska daje tyle co przed); Heroiczny z Elity 6 → 2. Elity solo bez zmian, para Elit ×0,6 życia i obrażeń.
+- walka-E: przewaga poziomu od 3 poziomów (+6 %, kryt +3 % za poziom), Przynęta max 6, Samoczynne Mikstury w lochu:
+  opóźnienie 0,5 s, próg HP najwyżej 60 %. Winieta <25 % jedyną warstwą „ból” (atrybut klienta `LowHpPain`), ukryta przy
+  atrybucie gracza `SpawnProtected` (ustawia pas F). Pominięte: +20 % obrażeń Kapłana (balans klasy), ostrzeżenie
+  Przynęty i tabela czasów w oknie Elit (GUST „Funkcje”).
