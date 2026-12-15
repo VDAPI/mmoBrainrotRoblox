@@ -49,7 +49,7 @@ local WINDOWS: { [string]: Size } = {
 	alchemy = WindowFrame.NPC,
 	look = WindowFrame.NPC,
 	backpacks = WindowFrame.NPC,
-	trade = { w = 640, h = 520 },
+	trade = { w = 640, h = 660 }, -- audit handel 2026-12-15 (SocialController)
 	wardrobe = { w = 980, h = 640 },
 	shop = WindowFrame.NPC,
 }
@@ -245,19 +245,21 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			for _, needle in
 				{
 					"Thickness = STROKE,",
-					'Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true)',
-					"UDim2.fromOffset(STROKE + width + 24, STROKE)",
-					"Size = UDim2.fromOffset(2 * width + 24 + 2 * STROKE, COLUMN + 2 * STROKE)",
-					"Position = UDim2.fromOffset(0, COLUMN + 2 * STROKE)",
-					"local width = 4 * (SLOT + 6) + 16",
+					'Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now)',
+					"UDim2.fromOffset(STROKE + WIDTH + 24, STROKE)",
+					"Size = UDim2.fromOffset(2 * WIDTH + 24 + 2 * STROKE, COLUMN + 2 * STROKE)",
+					-- audit handel P1 (2026-12-15): a one-line summary (30 px) between the sides and the warning
+					'Name = "Summary"',
+					"Size = UDim2.new(1, -2 * STROKE, 0, 30),",
+					"local WIDTH = 4 * (SLOT + 6) + 16",
 				}
 			do
 				T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
 			end
 			T.expect(stroke >= 3).toBe(true)
-			-- the sides and the warning (one 26-px line of Small 17) fit the PC body
+			-- the sides, the summary line and the warning (one 26-px line of Small 17) fit the PC body
 			local pc = GearLayout.area({ w = 1920, h = 1080 }, WINDOWS.trade, false, nil, nil, true)
-			T.expect(column + 2 * stroke + 26 <= pc.h).toBe(true)
+			T.expect(column + 2 * stroke + 30 + 26 <= pc.h).toBe(true)
 			T.expect(2 * (4 * (slot + 6) + 16) + 24 + 2 * stroke <= pc.w).toBe(true)
 			-- on a phone the body above the footer is lower than one side, so the sides scroll (and never reach the footer)
 			local device = PhoneHud.DEVICES[1]

@@ -83,6 +83,7 @@ local Luck = require(Shared.Logic.Luck)
 local PartyBonus = require(Shared.Logic.PartyBonus)
 local PartyLoot = require(Shared.Logic.PartyLoot)
 local Paths = require(Shared.Data.Paths)
+local Progression = require(Shared.Data.Progression)
 local Push = require(script.Parent.Parent.Skills.Push)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -146,6 +147,8 @@ export type KillInfo = {
 	luck: Luck.MonsterLuck?, -- S60: luck of the credited group (nil for bosses)
 	finisher: Player?, -- S72: the player who dealt the killing blow (Monster.killedBy); credit is unchanged
 	lair: string?, -- S151: the Elite II hideout of the monster's spawner (MonsterService.LairOf; achievements)
+	-- audyt-spolecznosc 2026-12-15: party members killed in the fight (ResolveKillCredit); quest credit only
+	fallen: { Player }?,
 	-- Q-typy-zadan: who the kill counts for in quests (CombatService.ResolveQuestCredit: the reward credit + everyone with
 	-- QuestSpawnRules.credit.share of the damage and their party, within range); only QuestService reads it
 	questCredit: { Player }?,
@@ -1076,21 +1079,53 @@ end
 -- Players who get EXP/gold/loot for a monster (DESIGN §15.1, §17): the top damage dealer, or their party
 -- members within PARTY_RANGE of the monster (alive). The top damage dealer comes first. S134b: their EXP and gold
 -- form a pool growing with the active, not carried members (Logic/PartyLoot, `poolMembers`).
-local PARTY_RANGE = 80
+local PARTY_RANGE = Progression.partyRange
 
-function CombatService.ResolveKillCredit(monster: any): { Player }
+-- audyt-spolecznosc 2026-12-15 (owner): when a player died (os.clock) and where, and when they last healed or shielded
+-- someone else; a member killed in the fight keeps the EXP share and the quest credit of the kill (fallenOf).
+local diedAt: { [Player]: { at: number, position: Vector3? } } = {}
+local supportedAt: { [Player]: number } = {}
+
+-- The second list (audyt-spolecznosc 2026-12-15): party members of the top damage dealer who are still dead, died at
+-- most Progression.partyFallenSeconds ago within PARTY_RANGE of the monster and hit it or healed / shielded an ally in
+-- that window before dying. They get the EXP share and the quest credit, never gold or loot (owner's answer).
+function CombatService.ResolveKillCredit(monster: any): ({ Player }, { Player })
 	local top = monster:TopDamager()
 	if not top then
-		return {}
+		return {}, {}
 	end
 	local credit = { top }
-	for _, member in PartyService.MembersInRange(top, monster:Position(), PARTY_RANGE) do
+	local position = monster:Position()
+	for _, member in PartyService.MembersInRange(top, position, PARTY_RANGE) do
 		-- S157: a member over the monster's level cap gets no share (no EXP, gold, loot or quest credit)
 		if member ~= top and not monster:LockedFor(member) then
 			table.insert(credit, member)
 		end
 	end
-	return credit
+	local fallen: { Player } = {}
+	local now = os.clock()
+	local window = Progression.partyFallenSeconds
+	for _, member in PartyService.Members(top) do
+		local death = diedAt[member]
+		if
+			member ~= top
+			and death
+			and now - death.at <= window
+			and ResourceService.IsDead(member)
+			and death.position ~= nil
+			and position ~= nil
+			and (death.position - position).Magnitude <= PARTY_RANGE
+			and not monster:LockedFor(member)
+		then
+			local hit = (monster.damageBy[member] or 0) > 0
+			local support = supportedAt[member]
+			local helped = support ~= nil and support >= death.at - window
+			if hit or helped then
+				table.insert(fallen, member)
+			end
+		end
+	end
+	return credit, fallen
 end
 
 -- Q-typy-zadan (zabij.md: helping instead of stealing kills): the players a kill counts for in quests: the reward
@@ -1127,7 +1162,7 @@ end
 -- S134b: the credited players for the party pool (Logic/PartyLoot): level and whether they fought. Active = in
 -- combat (ResourceService.MarkCombat: hits, casts incl. heals and shields, being hit) or damage on this monster; the
 -- top damage dealer always counts.
-local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member }
+local function poolMembers(credit: { Player }, monster: any, fallen: { Player }?): { PartyLoot.Member }
 	local members: { PartyLoot.Member } = {}
 	for i, player in credit do
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
@@ -1136,6 +1171,11 @@ local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member
 			active = i == 1 or ResourceService.InCombat(player) or (monster.damageBy[player] or 0) > 0,
 		})
 	end
+	-- audyt-spolecznosc 2026-12-15: members killed in the fight fought, so they grow the EXP pool (after the living)
+	for _, player in (fallen or {}) :: { Player } do
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		table.insert(members, { level = if character then character.level else 0, active = true })
+	end
 	return members
 end
 
@@ -1143,7 +1183,15 @@ end
 -- with the kind reward, the area profile's EXP multiplier (S33) and the class variety bonus (S60), before the
 -- level difference), `goldShare` = their gold (already with the area's gold multiplier and the pool);
 -- `luckGold` = Fortune's gold % (S60), added to the player's own goldBonus.
-local function reward(player: Player, monster: any, baseExp: number, goldShare: number, luckGold: number)
+-- `expOnly` (audyt-spolecznosc 2026-12-15): a member killed in the fight, EXP without gold or the kill heal.
+local function reward(
+	player: Player,
+	monster: any,
+	baseExp: number,
+	goldShare: number,
+	luckGold: number,
+	expOnly: boolean?
+)
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
 		return
@@ -1156,7 +1204,7 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 	exp = math.floor(exp * QuestBudget.monsterExpMul(character.level) + 0.5)
 	local goldBonus = StatService.GetValue(player, "goldBonus")
 	local goldMul = MonsterStats.goldLevelMultiplier(character.level, level)
-	local gold = math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
+	local gold = if expOnly then 0 else math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
 	local expBonus = StatService.GetValue(player, "expBonus")
 	-- S134d: a player in Auto Hunt gets x Progression.autoGrindExpPct / GoldPct after the pool, the level difference
 	-- and the quest budget, with the EXP source "autoGrind" (never in the weekly ranking). Per player: a party member
@@ -1167,10 +1215,12 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 		exp, gold, source = AutoGrind.reward(exp, gold)
 	end
 	LevelService.GiveExp(player, exp, source)
-	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
-		return current + gold
-	end)
-	Analytics.gold(player, gold, balance, source)
+	if gold > 0 then
+		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
+			return current + gold
+		end)
+		Analytics.gold(player, gold, balance, source)
+	end
 	-- killHeal: lines, legends and Reaping (S64, the axe's trait); monsters only, so never in PvP. S88: capped by
 	-- Traits.killHeal (the lifesteal cap).
 	local killHeal = Traits.killHeal(hook(player, "killHeal"))
@@ -1204,7 +1254,7 @@ local function onMonsterDied(monster: any)
 			table.remove(redZones, i)
 		end
 	end
-	local credit = CombatService.ResolveKillCredit(monster)
+	local credit, fallen = CombatService.ResolveKillCredit(monster)
 	local areaId = monster.model:GetAttribute("AreaId") :: string?
 	local luck: Luck.MonsterLuck? = nil
 	-- S149: the world boss's helpers (noReward) give neither EXP nor gold
@@ -1241,16 +1291,21 @@ local function onMonsterDied(monster: any)
 		-- S32: tougher kinds pay more EXP and gold (MonsterStats.kindReward). S134b: one pool per kill, the shares by
 		-- Logic/PartyLoot (solo unchanged).
 		local level = monster.stats.level
-		local pool = poolMembers(credit, monster)
+		local pool = poolMembers(credit, monster, fallen)
+		local livingPool = table.move(pool, 1, #credit, 1, {})
 		-- S134d: an Invasion zone monster pays x its expMul
 		local expTotal = Exp.monsterExp(level, monster.variant)
 			* MonsterStats.kindReward(monster.def)
 			* (mods.expMul * varietyMul)
 			* (monster.expMul or 1)
 		local expShares = PartyLoot.expShares(expTotal, pool, level)
-		local shares = PartyLoot.goldShares(total, pool, level, rng)
+		-- audyt-spolecznosc 2026-12-15: gold among the living only; the fallen get their EXP share (after the living)
+		local shares = PartyLoot.goldShares(total, livingPool, level, rng)
 		for i, player in credit do
 			reward(player, monster, expShares[i], shares[i], groupLuck.gold)
+		end
+		for j, player in fallen do
+			reward(player, monster, expShares[#credit + j], 0, 0, true)
 		end
 	end
 	local position = monster:Position()
@@ -1269,6 +1324,7 @@ local function onMonsterDied(monster: any)
 		luck = luck,
 		finisher = monster.killedBy,
 		lair = MonsterService.LairOf(monster),
+		fallen = if #fallen > 0 then fallen else nil,
 		questCredit = CombatService.ResolveQuestCredit(monster, credit),
 	}
 	CombatService.MonsterKilled:Fire(info, credit, credit[1])
@@ -3126,6 +3182,19 @@ function CombatService.Start()
 		adminHooks[player] = nil
 		retaliateLast[player] = nil -- S140 / S141
 		shotPierce[player] = nil -- Hunter A (P0)
+		diedAt[player] = nil
+		supportedAt[player] = nil
+	end)
+	-- audyt-spolecznosc 2026-12-15: the death time and place, and heals / shields on others (ResolveKillCredit)
+	ResourceService.Died:Connect(function(player: Player)
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		diedAt[player] = { at = os.clock(), position = if root then root.Position else nil }
+	end)
+	ResourceService.Healed:Connect(function(target: Player, _amount: number, source: Player?)
+		if source and source ~= target then
+			supportedAt[source] = os.clock()
+		end
 	end)
 
 	local sealPolled = 0

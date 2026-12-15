@@ -24,6 +24,7 @@ local Products = require(Shared.Data.Products)
 
 local AreaProfiles = require(Shared.Data.AreaProfiles)
 local Binding = require(Shared.Logic.Binding)
+local ChatLoot = require(Shared.Logic.ChatLoot)
 local Config = require(Shared.Config)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
@@ -476,8 +477,60 @@ function LootService.Pickup(
 	return true, nil
 end
 
--- Splits `items` between party members (DESIGN §17) and drops one bag per member. Equipment is announced
--- in the party chat.
+-- Audit czat R01 P2 (owner 2026-12-15): party loot in the chat. Equipment of Unique or better gets its own line in its
+-- rarity colour ("#item:<id>:<up>:<rarity>", UI/ItemText); lesser equipment of a member is counted and told once per
+-- Config.Chat.lootSummarySeconds ("Ala: minor loot ×3"). Only members with settings.chatLoot on get the lines.
+local lootBatches: { [any]: ChatLoot.Batch } = {}
+
+local function memberName(player: Player): string
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	return if character then character.name else player.DisplayName
+end
+
+local function tellParty(party: any, key: string, args: { [string]: any })
+	for _, member in party.members do
+		if PlayerStateService.Get(member, { "account", "settings", "chatLoot" }) ~= false then
+			Net.Fire(member, "SystemMessage", key, args)
+		end
+	end
+end
+
+local function partyLootLine(owner: Player, item: ItemInstance)
+	local party = PartyService.Get(owner)
+	if not party then
+		return
+	end
+	if ChatLoot.ownLine(item.rarity, Config.Chat.lootLineFrom) then
+		tellParty(party, "party.lootItem", {
+			name = memberName(owner),
+			item = `#item:{item.id}:{item.up}:{item.rarity}`,
+		})
+		return
+	end
+	local batch = lootBatches[party]
+	if not batch then
+		batch = ChatLoot.newBatch()
+		lootBatches[party] = batch
+	end
+	if ChatLoot.add(batch, tostring(owner.UserId)) then
+		task.delay(Config.Chat.lootSummarySeconds, function()
+			local pending = lootBatches[party]
+			lootBatches[party] = nil
+			if not pending then
+				return
+			end
+			for _, entry in ChatLoot.flush(pending) do
+				local member = Players:GetPlayerByUserId(tonumber(entry.member) or 0)
+				if member and PartyService.Get(member) == party then
+					tellParty(party, "party.lootMinor", { name = memberName(member), n = entry.count })
+				end
+			end
+		end)
+	end
+end
+
+-- Splits `items` between party members (DESIGN §17) and drops one bag per member. Equipment is told
+-- in the chat (partyLootLine).
 function LootService.DistributeToParty(members: { Player }, position: Vector3, items: { ItemInstance }, source: string?)
 	if #members == 0 or #items == 0 then
 		return
@@ -509,13 +562,8 @@ function LootService.DistributeToParty(members: { Player }, position: Vector3, i
 			table.insert(list, item)
 			perMember[owner] = list
 			local def = Items.get(item.id)
-			local party = PartyService.Get(owner)
-			if party and def and def.category == "equipment" then
-				local character: Types.CharacterData? = PlayerStateService.GetCharacter(owner)
-				PartyService.Notify(party, "party.lootItem", {
-					name = if character then character.name else owner.DisplayName,
-					item = `#item:{item.id}:{item.up}`,
-				})
+			if def and def.category == "equipment" then
+				partyLootLine(owner, item)
 			end
 		end
 	end

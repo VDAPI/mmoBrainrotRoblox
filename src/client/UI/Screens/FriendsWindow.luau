@@ -17,6 +17,14 @@
 -- beside the tabs and only the two switches under them, so at least three friends show.
 -- UI package C (same owner note): the tab strip and the phone's online count are Theme.Size.TabHeight (44) high, as
 -- Components/Tabs draws the tabs (their frame was 40); a row stays 56 (WorldLayout.friends says why).
+-- 2026-12-15 (audyt-spolecznosc):
+--   * P2: under the tabs "Add by character name" (any server or offline) and Add at every Roblox friend; requests that
+--     waited (runtime branch `friendRequests`) stand on top of the list with Accept / Decline;
+--   * P3: a friend on this server has "Go to" (the guide to them) in place of the greyed Join;
+--   * P6: a row says where with a coloured dot and the map; why Join is greyed sits in a tooltip on the button; an
+--     offline friend shows the level and when last seen; the "..." sheet has the profile (this server);
+--   * P7: a third tab "Recent": players met in a party, a trade or a duel (account.social.recent) with Add and "...";
+--   * P8: Invisible and who may join sit behind ⚙ (the add row turns into the two switches).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,6 +45,7 @@ local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
+local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
 local Children = Fusion.Children
@@ -51,6 +60,10 @@ export type Actions = {
 	Remove: (userId: number, name: string) -> (),
 	Ignore: (userId: number, name: string) -> (),
 	AddFriend: (userId: number) -> (),
+	AddFriendName: (name: string) -> (),
+	RequestRespond: (userId: number, accept: boolean) -> (),
+	Go: (userId: number, name: string, map: string, x: number?, z: number?) -> (),
+	Profile: (userId: number) -> (),
 	Unignore: (userId: number, name: string) -> (),
 	IgnoreName: (name: string) -> (),
 	Sheet: (title: string, entries: { Social.MenuEntry }, run: (id: string) -> ()) -> (),
@@ -90,33 +103,38 @@ local function classIcon(class: any): string
 	return if def then `<font color="{Theme.readableHex(def.color)}">{def.icon}</font> ` else ""
 end
 
--- "class · level · status · Server TAG" of a row of the `friends` branch.
-local function describe(use: Fusion.Use, row: any, fallbackClass: string?): string
+-- P6: "● status · Server TAG" of a row of the `friends` branch (the dot in the status colour); an offline friend
+-- "● Lvl 37 · 2 days ago" from the own entry (FriendService and SocialService write lvl / seen).
+local function describe(use: Fusion.Use, row: any, entry: any, now: number): string
 	local status: Presence.Status = (
 		if type(row) == "table" and type(row.s) == "string" then row.s else "unknown"
 	) :: any
+	local color = STATUS_COLOR[status] or Theme.Paper.TextMuted
 	local parts = {}
-	local class = className(use, if type(row) == "table" and row.cls then row.cls else fallbackClass)
-	if class ~= "" then
-		table.insert(parts, class)
+	if status == "offline" and type(entry) == "table" and type(entry.seen) == "number" then
+		local key, args = Social.agoLabel(now, entry.seen)
+		local ago = Text.get(use, key, args)
+		if type(entry.lvl) == "number" then
+			table.insert(parts, Text.get(use, "friends.offline.seen", { lvl = entry.lvl, ago = ago }))
+		else
+			table.insert(parts, ago)
+		end
+	else
+		local key, args = Presence.label(status, nil)
+		if type(row) == "table" then
+			local map = Maps.get(if type(row.map) == "string" then row.map else "")
+			args.map = if map then Text.get(use, map.nameKey) else "?"
+			args.lvl = if type(row.lvl) == "number" then row.lvl else "?"
+		end
+		table.insert(parts, Text.get(use, key, args))
 	end
-	if status == "here" and type(row.lvl) == "number" then
-		table.insert(parts, Text.get(use, "hud.level", { level = row.lvl }))
-	end
-	local key, args = Presence.label(status, nil)
-	if type(row) == "table" then
-		local map = Maps.get(if type(row.map) == "string" then row.map else "")
-		args.map = if map then Text.get(use, map.nameKey) else "?"
-		args.lvl = if type(row.lvl) == "number" then row.lvl else "?"
-	end
-	table.insert(parts, Text.get(use, key, args))
 	if type(row) == "table" and type(row.tag) == "string" and status ~= "here" then
 		table.insert(parts, Text.get(use, "friends.server", { tag = row.tag }))
 	end
 	if type(row) == "table" and row.r then
 		table.insert(parts, Text.get(use, "friends.refreshing"))
 	end
-	return table.concat(parts, " · ")
+	return `<font color="#{color:ToHex()}">●</font> {escape(table.concat(parts, " · "))}`
 end
 
 -- `own` = the viewer's settings (appearOffline, friendJoin): an invitation from another server needs them.
@@ -135,8 +153,10 @@ local function viewOf(row: any, payload: any, friend: boolean, own: { hidden: bo
 	}
 end
 
+local SHORT = { [MORE] = true, ["✓"] = true, ["×"] = true, ["⚙"] = true }
+
 local function buttonWidth(label: string, primary: boolean?): number
-	return if primary then 128 elseif label == MORE then 52 else 112
+	return if primary then 128 elseif SHORT[label] then 52 else 112
 end
 
 local function rowButton(s: Scope, order: number, label: string, enabled: boolean, onClick: () -> (), primary: boolean?)
@@ -241,6 +261,8 @@ end
 local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 	local tab = scope:Value("friends")
 	local ignoreName = scope:Value("")
+	local addName = scope:Value("")
+	local settingsOpen = scope:Value(false)
 	local social = State.Value({ "account", "social" })
 	local branch = State.Value({ "friends" })
 	local party = State.Value({ "party" })
@@ -277,21 +299,44 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		return inMine, string.sub(key, 1, bar - 1) ~= tostring(me)
 	end
 
-	local function runEntry(id: string, userId: number, name: string, here: boolean)
+	local function runEntry(id: string, userId: number, name: string, here: boolean, row: any)
 		if id == "join" then
 			A.Join(userId)
+		elseif id == "go" then
+			if type(row) == "table" and type(row.map) == "string" then
+				A.Go(userId, name, row.map, row.x, row.z)
+			end
 		elseif id == "party" then
 			A.Party(userId, name, here)
 		elseif id == "whisper" then
 			A.Whisper(userId, name)
 		elseif id == "mail" then
 			A.Mail(name)
+		elseif id == "profile" then
+			A.Profile(userId)
 		elseif id == "remove" then
 			A.Remove(userId, name)
 		elseif id == "ignore" then
 			A.Ignore(userId, name)
+		elseif id == "add" then
+			A.AddFriend(userId)
 		end
 	end
+
+	local function sectionTitle(s: Scope, order: number, text: string): Instance
+		return s:New("TextLabel")({
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 40),
+			BackgroundTransparency = 1,
+			Text = text,
+			FontFace = Theme.Fonts.Display,
+			TextSize = Theme.TextSize.Large,
+			TextColor3 = Theme.Paper.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+	end
+
+	local requestsBranch = State.Value({ "friendRequests" })
 
 	local friendRows = scope:Computed(function(use, s: Scope): { Instance }
 		local data = use(social)
@@ -304,6 +349,50 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			hidden = use(appearOffline) == true,
 			pj = if use(friendJoin) == "none" then "none" else "friends",
 		}
+		local now = os.time()
+		local out = {}
+		-- P2: requests that waited for this player (newest first)
+		local waiting = use(requestsBranch)
+		if type(waiting) == "table" and #waiting > 0 then
+			table.insert(out, sectionTitle(s, #out + 1, Text.get(use, "friends.requests.title", { n = #waiting })))
+			for _, r in waiting do
+				if type(r) ~= "table" or type(r.id) ~= "number" or type(r.name) ~= "string" then
+					continue
+				end
+				local userId: number = r.id
+				local key, args = Social.agoLabel(now, if type(r.at) == "number" then r.at else now)
+				local accept, decline =
+					Text.get(use, "friends.request.accept"), Text.get(use, "friends.request.decline")
+				local labels: { { text: string, primary: boolean? } } =
+					{ { text = accept, primary = true }, { text = "×" } }
+				table.insert(
+					out,
+					row(s, #out + 1, {
+						textLine(
+							s,
+							1,
+							`{classIcon(r.class)}<b>{escape(r.name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
+								Text.get(use, key, args)
+							)}</font>`,
+							Theme.Paper.Text,
+							nil,
+							true
+						),
+					}, {
+						rowButton(s, 1, accept, true, function()
+							A.RequestRespond(userId, true)
+						end, true),
+						(function(): Instance
+							local button = rowButton(s, 2, "×", true, function()
+								A.RequestRespond(userId, false)
+							end)
+							Tooltip.attach(s, button :: GuiObject, decline)
+							return button
+						end)(),
+					}, height, buttonsWidth(labels))
+				)
+			end
+		end
 		local list = {}
 		if type(data) == "table" and type(data.friends) == "table" then
 			for key, friend in data.friends do
@@ -323,9 +412,10 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			end
 			return string.lower(a.friend.name) < string.lower(b.friend.name)
 		end)
-		local now = os.time()
-		local out = {}
-		for i, e in list do
+		if #out > 0 and #list > 0 then
+			table.insert(out, sectionTitle(s, #out + 1, Text.get(use, "social.tab.friends")))
+		end
+		for _, e in list do
 			local userId = tonumber(e.key) :: number
 			local name: string = e.friend.name
 			local view = viewOf(e.row, payload, true, own)
@@ -337,45 +427,43 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				inMyParty = inMine,
 				notPartyLeader = notLeader,
 			})
-			local color = STATUS_COLOR[view.status] or Theme.Paper.TextMuted
 			local lines = {
 				textLine(
 					s,
 					1,
-					`{classIcon(if e.row and e.row.cls then e.row.cls else e.friend.class)}<b>{escape(name)}</b>   <font color="#{color:ToHex()}">{escape(
-						describe(use, e.row, e.friend.class)
-					)}</font>`,
+					`{classIcon(if e.row and e.row.cls then e.row.cls else e.friend.class)}<b>{escape(name)}</b>   {describe(
+						use,
+						e.row,
+						e.friend,
+						now
+					)}`,
 					Theme.Paper.Text,
 					nil,
 					true
 				),
 			}
-			local join = entries.primary[1]
-			if not join.enabled and join.reasonKey and Presence.online(view.status) then
-				table.insert(
-					lines,
-					textLine(s, 2, Text.get(use, join.reasonKey), Theme.Paper.TextMuted, Theme.TextSize.Small)
-				)
-			end
 			local buttons = {}
 			local labels: { { text: string, primary: boolean? } } = {}
 			local sheet: { Social.MenuEntry } = {}
 			for order, entry in entries.primary do
-				-- touch: Join in the row; PC: Join and Whisper; the rest in the "⋯" sheet
-				if entry.id ~= "join" and (touch or entry.id ~= "whisper") then
+				-- touch: Join / Go to in the row; PC: also Whisper; the rest in the "⋯" sheet
+				local main = entry.id == "join" or entry.id == "go"
+				if not main and (touch or entry.id ~= "whisper") then
 					if entry.enabled then
 						table.insert(sheet, entry)
 					end
 					continue
 				end
 				local label = Text.get(use, entry.labelKey)
-				table.insert(labels, { text = label, primary = entry.id == "join" })
-				table.insert(
-					buttons,
-					rowButton(s, order, label, entry.enabled, function()
-						runEntry(entry.id, userId, name, here)
-					end, entry.id == "join")
-				)
+				table.insert(labels, { text = label, primary = main :: boolean? })
+				local button = rowButton(s, order, label, entry.enabled, function()
+					runEntry(entry.id, userId, name, here, e.row)
+				end, main)
+				-- P6: why it is greyed, in a tooltip (not a line under the name)
+				if not entry.enabled and entry.reasonKey then
+					Tooltip.attach(s, button :: GuiObject, Text.get(use, entry.reasonKey))
+				end
+				table.insert(buttons, button)
 			end
 			for _, entry in entries.more do
 				table.insert(sheet, entry)
@@ -385,14 +473,14 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				buttons,
 				rowButton(s, 20, MORE, true, function()
 					A.Sheet(name, sheet, function(id: string)
-						runEntry(id, userId, name, here)
+						runEntry(id, userId, name, here, e.row)
 					end)
 				end)
 			)
-			table.insert(out, row(s, i, lines, buttons, height, buttonsWidth(labels)))
+			table.insert(out, row(s, #out + 1, lines, buttons, height, buttonsWidth(labels)))
 		end
-		if #out == 0 then
-			table.insert(out, emptyLine(s, 1, Text.get(use, "social.friends.empty")))
+		if #list == 0 then
+			table.insert(out, emptyLine(s, #out + 1, Text.get(use, "social.friends.empty")))
 		end
 		-- Roblox friends who play Vaelthorn (not on the list, not ignored)
 		local roblox = if type(payload) == "table" and type(payload.roblox) == "table" then payload.roblox else {}
@@ -409,61 +497,107 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			end
 			return string.lower(a.row.name) < string.lower(b.row.name)
 		end)
-		local base = #out
-		table.insert(
-			out,
-			s:New("TextLabel")({
-				LayoutOrder = base + 1,
-				Size = UDim2.new(1, 0, 0, 40),
-				BackgroundTransparency = 1,
-				Text = Text.get(use, "friends.roblox.title"),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = Theme.Paper.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			})
-		)
-		for i, e in extra do
+		table.insert(out, sectionTitle(s, #out + 1, Text.get(use, "friends.roblox.title")))
+		for _, e in extra do
 			local userId = tonumber(e.key) :: number
 			local view = viewOf(e.row, payload, true, own)
-			local here = view.status == "here"
 			local ok, reason = FriendJoin.canJoin(view, now)
-			local color = STATUS_COLOR[view.status] or Theme.Paper.TextMuted
 			local lines = {
 				textLine(
 					s,
 					1,
-					`{classIcon(e.row.cls)}<b>{escape(e.row.name)}</b>   <font color="#{color:ToHex()}">{escape(
-						describe(use, e.row, nil)
-					)}</font>`,
+					`{classIcon(e.row.cls)}<b>{escape(e.row.name)}</b>   {describe(use, e.row, nil, now)}`,
 					Theme.Paper.Text,
 					nil,
 					true
 				),
 			}
-			if not ok and reason then
-				table.insert(lines, textLine(s, 2, Text.get(use, reason), Theme.Paper.TextMuted, Theme.TextSize.Small))
-			elseif not here then
-				table.insert(
-					lines,
-					textLine(s, 2, Text.get(use, "friends.reason.addHere"), Theme.Paper.TextMuted, Theme.TextSize.Small)
-				)
-			end
+			-- P2: Add works on any server (a request waits in their record)
 			local joinLabel, addLabel = Text.get(use, "friends.join"), Text.get(use, "friends.roblox.add")
+			local join = rowButton(s, 1, joinLabel, ok, function()
+				A.Join(userId)
+			end, true)
+			if not ok and reason then
+				Tooltip.attach(s, join :: GuiObject, Text.get(use, reason))
+			end
 			table.insert(
 				out,
-				row(s, base + 1 + i, lines, {
-					rowButton(s, 1, joinLabel, ok, function()
-						A.Join(userId)
-					end, true),
-					rowButton(s, 2, addLabel, here, function()
+				row(s, #out + 1, lines, {
+					join,
+					rowButton(s, 2, addLabel, true, function()
 						A.AddFriend(userId)
 					end),
 				}, height, buttonsWidth({ { text = joinLabel, primary = true }, { text = addLabel } }))
 			)
 		end
 		if #extra == 0 then
-			table.insert(out, emptyLine(s, base + 2, Text.get(use, "friends.roblox.empty")))
+			table.insert(out, emptyLine(s, #out + 1, Text.get(use, "friends.roblox.empty")))
+		end
+		return out
+	end)
+
+	-- P7: players met lately (newest first): Add (not a friend yet) and "⋯" (Write a letter, Ignore).
+	local recentRows = scope:Computed(function(use, s: Scope): { Instance }
+		local data = use(social)
+		local height = use(layout).row
+		local now = os.time()
+		local out = {}
+		local list = if type(data) == "table" and type(data.recent) == "table" then data.recent else {}
+		for _, r in list do
+			if type(r) ~= "table" or type(r.id) ~= "number" or type(r.name) ~= "string" then
+				continue
+			end
+			local userId: number = r.id
+			local name: string = r.name
+			local key = Social.key(userId)
+			if type(data.ignored) == "table" and data.ignored[key] then
+				continue
+			end
+			local friend = type(data.friends) == "table" and data.friends[key] ~= nil
+			local agoKey, agoArgs = Social.agoLabel(now, if type(r.at) == "number" then r.at else now)
+			local why = Text.get(use, `social.recent.why.{r.why}`)
+			local buttons = {}
+			local labels: { { text: string, primary: boolean? } } = {}
+			if not friend then
+				local add = Text.get(use, "friends.add")
+				table.insert(labels, { text = add, primary = true })
+				table.insert(
+					buttons,
+					rowButton(s, 1, add, true, function()
+						A.AddFriend(userId)
+					end, true)
+				)
+			end
+			table.insert(labels, { text = MORE })
+			table.insert(
+				buttons,
+				rowButton(s, 2, MORE, true, function()
+					A.Sheet(name, {
+						{ id = "mail", labelKey = "social.menu.mail", enabled = true },
+						{ id = "ignore", labelKey = "social.menu.ignore", enabled = true },
+					}, function(id: string)
+						runEntry(id, userId, name, false, nil)
+					end)
+				end)
+			)
+			table.insert(
+				out,
+				row(s, #out + 1, {
+					textLine(
+						s,
+						1,
+						`{classIcon(r.class)}<b>{escape(name)}</b>   <font color="#{Theme.Paper.TextMuted:ToHex()}">{escape(
+							`{why} · {Text.get(use, agoKey, agoArgs)}`
+						)}</font>`,
+						Theme.Paper.Text,
+						nil,
+						true
+					),
+				}, buttons, height, buttonsWidth(labels))
+			)
+		end
+		if #out == 0 then
+			table.insert(out, emptyLine(s, 1, Text.get(use, "social.recent.empty")))
 		end
 		return out
 	end)
@@ -536,7 +670,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 	local phone = scope:Computed(function(use): boolean
 		return use(layout).status == 0
 	end)
-	local PHONE_TABS = 320
+	local PHONE_TABS = 420 -- 2026-12-15: three tabs (P7)
 	local header = scope:New("Frame")({
 		Name = "FriendsHeader",
 		Position = scope:Computed(function(use): UDim2
@@ -563,12 +697,49 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				TextColor3 = Theme.Paper.TextMuted,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
+			-- P2 / P8: "Add by character name" and ⚙; ⚙ turns the row into the two switches
 			scope:New("Frame")({
+				Name = "AddRow",
 				Position = scope:Computed(function(use): UDim2
 					return UDim2.fromOffset(0, use(layout).status)
 				end),
-				Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+				Size = UDim2.new(1, -(52 + 8), 0, Theme.Size.MinTouch),
 				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return not use(settingsOpen)
+				end),
+				[Children] = {
+					TextInput(scope, {
+						Text = addName,
+						Placeholder = Text.T(scope, "friends.add.byName"),
+						MaxLength = Config.CharacterName.MaxLength,
+						Size = UDim2.new(1, -(112 + 8), 0, Theme.Size.MinTouch),
+					}),
+					Button(scope, {
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.fromOffset(112, Theme.Size.MinTouch),
+						TextSize = Theme.TextSize.Small,
+						Variant = "primary",
+						Text = Text.T(scope, "friends.add"),
+						Disabled = scope:Computed(function(use): boolean
+							return use(addName) == ""
+						end),
+						OnClick = function()
+							A.AddFriendName(Fusion.peek(addName))
+							addName:set("")
+						end,
+					}),
+				},
+			}),
+			scope:New("Frame")({
+				Name = "Switches",
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(0, use(layout).status)
+				end),
+				Size = UDim2.new(1, -(52 + 8), 0, Theme.Size.MinTouch),
+				BackgroundTransparency = 1,
+				Visible = settingsOpen,
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
@@ -611,6 +782,26 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 					}),
 				},
 			}),
+			(function(): Instance
+				local gear = Button(scope, {
+					Name = "Settings",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = scope:Computed(function(use): UDim2
+						return UDim2.new(1, 0, 0, use(layout).status)
+					end),
+					Size = UDim2.fromOffset(52, Theme.Size.MinTouch),
+					TextSize = Theme.TextSize.Body,
+					Variant = scope:Computed(function(use): any
+						return if use(settingsOpen) then "primary" else "secondary"
+					end),
+					Text = "⚙",
+					OnClick = function()
+						settingsOpen:set(not Fusion.peek(settingsOpen))
+					end,
+				})
+				Tooltip.attach(scope, gear :: GuiObject, Text.T(scope, "friends.settings"))
+				return gear
+			end)(),
 		},
 	})
 
@@ -627,6 +818,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				Selected = tab,
 				Tabs = {
 					{ id = "friends", label = Text.T(scope, "social.tab.friends") },
+					{ id = "recent", label = Text.T(scope, "social.tab.recent") },
 					{ id = "ignored", label = Text.T(scope, "social.tab.ignored") },
 				},
 			}),
@@ -675,11 +867,16 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		scope:New("ScrollingFrame")({
 			Position = scope:Computed(function(use): UDim2
 				local l = use(layout)
-				return UDim2.fromOffset(0, if use(tab) == "friends" then l.list.top else l.tabs + 44)
+				local t = use(tab)
+				return UDim2.fromOffset(
+					0,
+					if t == "friends" then l.list.top elseif t == "recent" then l.tabs + 4 else l.tabs + 44
+				)
 			end),
 			Size = scope:Computed(function(use): UDim2
 				local l = use(layout)
-				local top = if use(tab) == "friends" then l.list.top else l.tabs + 44
+				local t = use(tab)
+				local top = if t == "friends" then l.list.top elseif t == "recent" then l.tabs + 4 else l.tabs + 44
 				local bottom = if use(tab) == "ignored" then 60 else 0
 				return UDim2.new(1, 0, 1, -(top + bottom))
 			end),
@@ -701,7 +898,11 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
 				scope:Computed(function(use): any
-					return if use(tab) == "friends" then use(friendRows) else use(ignoredRows)
+					local t = use(tab)
+					return if t == "friends"
+						then use(friendRows)
+						elseif t == "recent" then use(recentRows)
+						else use(ignoredRows)
 				end) :: any,
 			},
 		}),

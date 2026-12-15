@@ -279,7 +279,8 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 		return (Tourney.phaseAt(use(now)))
 	end)
 	local signOpen = scope:Computed(function(use): boolean
-		return Tourney.signable(use(phaseNow))
+		local phase: any = use(phaseNow)
+		return Tourney.signable(phase :: Tourney.Phase)
 	end)
 	-- "I'm here": signed, not confirmed yet, the confirmation runs
 	local canHere = scope:Computed(function(use): boolean

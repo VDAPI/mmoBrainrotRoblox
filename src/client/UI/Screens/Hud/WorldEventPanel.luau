@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Device = require(script.Parent.Parent.Parent.Device)
+local FinderNav = require(script.Parent.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -118,6 +119,11 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		end
 		return h
 	end
+	local party = State.Value({ "party" })
+	local findShown = scope:Computed(function(use): boolean
+		local e = use(current)
+		return type(e) == "table" and e.kind == "invasion" and type(use(party)) ~= "table"
+	end)
 	local height = scope:Computed(function(use): number
 		return heightOf(use, use(folded))
 	end)
@@ -312,24 +318,51 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 				Theme.Fonts.Body,
 				activeOpen
 			),
-			Button(scope, {
-				Surface = "iron", -- S135: on a dark HUD / overlay surface
-				Name = "Guide",
+			-- audit 2026-12-15 (party finder P1): during an Invasion, without a party, "Find a party" shares the row
+			scope:New("Frame")({
+				Name = "Actions",
 				LayoutOrder = 6,
 				Visible = unfolded,
-				Text = Text.T(scope, "hud.event.guide"),
-				Variant = "secondary",
-				TextSize = Theme.TextSize.Small,
+				BackgroundTransparency = 1,
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.new(1, 0, 0, if use(touch) then BUTTON_TOUCH else BUTTON_PC)
 				end),
-				OnClick = function()
-					local e = Fusion.peek(current)
-					local def = Fusion.peek(kindDef)
-					if e and def then
-						props.Guide({ map = e.map, x = e.x, z = e.z, labelKey = def.nameKey })
-					end
-				end,
+				[Children] = {
+					Button(scope, {
+						Surface = "iron", -- S135: on a dark HUD / overlay surface
+						Name = "Guide",
+						Text = Text.T(scope, "hud.event.guide"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Size = scope:Computed(function(use): UDim2
+							return if use(findShown) then UDim2.new(0.5, -3, 1, 0) else UDim2.fromScale(1, 1)
+						end),
+						OnClick = function()
+							local e = Fusion.peek(current)
+							local def = Fusion.peek(kindDef)
+							if e and def then
+								props.Guide({ map = e.map, x = e.x, z = e.z, labelKey = def.nameKey })
+							end
+						end,
+					}),
+					Button(scope, {
+						Surface = "iron",
+						Name = "FindParty",
+						Text = Text.T(scope, "finder.lookFor"),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.new(0.5, -3, 1, 0),
+						Visible = findShown,
+						OnClick = function()
+							local e = Fusion.peek(current)
+							if e and type(e.id) == "string" then
+								FinderNav.open("invasion", e.id)
+							end
+						end,
+					}),
+				},
 			}),
 		},
 	})

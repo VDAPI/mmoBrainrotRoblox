@@ -49,7 +49,7 @@ function DuelSpot.placeReason(place: Place): string?
 			return "duel.error.green"
 		end
 	end
-	for _, name in place.zoneNames or {} do
+	for _, name in (place.zoneNames or {}) :: { string } do
 		if name == "zone.arena" then
 			return "duel.error.green"
 		end
@@ -74,7 +74,7 @@ end
 -- Why the ring cannot stand here (a Locale key), nil when it can: no ring touches a running duel's ring, nor a
 -- blocked circle (the world boss's circle and vestibule; they are no-PvP places).
 function DuelSpot.ringReason(c: Circle, rings: { Circle }, blocked: { Circle }?): string?
-	for _, other in blocked or {} do
+	for _, other in (blocked or {}) :: { Circle } do
 		if flat(c.x, c.z, other.x, other.z) < c.r + other.r then
 			return "duel.error.boss"
 		end

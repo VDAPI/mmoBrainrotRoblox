@@ -9,6 +9,9 @@
 -- closure from the skill handler; a zone ends at endsAt, when its owner dies or leaves, or when the owner plants a new
 -- one with the same key. Zones need no combat and are not auras (no group rule): two banners give two entries and
 -- Logic/EffectStack keeps the strongest per category.
+-- audyt-spolecznosc 2026-12-15 (P6): every character also owns its class aura (Data/Paths.CLASS_AURAS, nodeId
+-- "classAura_<class>"), a circle that never covers its owner. When it starts reaching someone, the owner's feet show a
+-- ring in the class colour (CombatFx "aura"); the receivers' party frames show the buff icon.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +29,7 @@ local Types = require(Shared.Types)
 local log = Log.new("PartyAura")
 
 local AURA = PathData.AURA
+local CLASS_AURAS = PathData.CLASS_AURAS
 
 local PartyAuraService = {
 	Name = "PartyAuraService",
@@ -73,13 +77,34 @@ local function flat(position: Vector3): Paths.Flat
 	return { x = position.X, z = position.Z }
 end
 
+-- P6: the class aura of a character as a resolved aura (nil for a class without one).
+local function classAura(class: string): Paths.Aura?
+	local def = CLASS_AURAS[class]
+	if not def then
+		return nil
+	end
+	return {
+		nodeId = `classAura_{class}`,
+		category = def.category,
+		stats = table.clone(def.stats),
+		shape = "circle",
+		radius = def.radius,
+		othersOnly = true,
+	}
+end
+
 local function aurasOf(player: Player): { Paths.Aura }
 	local cached = nodeAuras[player]
 	if cached == nil then
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 		if character then
-			cached = Paths.auras(character, EquipmentService.WeaponTypes(player))
-			nodeAuras[player] = cached
+			local list = Paths.auras(character, EquipmentService.WeaponTypes(player))
+			local own = classAura(character.class)
+			if own then
+				table.insert(list, own)
+			end
+			cached = list
+			nodeAuras[player] = list
 		else
 			-- Loading or on character select: nothing to cache yet (the next character must read its own nodes).
 			cached = {}
@@ -180,6 +205,8 @@ local function apply(receiver: Member, grant: Grant)
 end
 
 local warned: { [string]: boolean } = {}
+-- P6: owners whose class aura reached someone in the last pass (the ring shows when it starts again)
+local classOn: { [Player]: boolean } = {}
 
 -- One pass over one group (a party or a lone player).
 local function passGroup(players: { Player })
@@ -239,7 +266,7 @@ local function passGroup(players: { Player })
 					continue
 				end
 				if receiver.player == owner.player then
-					if aura.shape == "behind" then
+					if aura.shape == "behind" or aura.othersOnly then
 						continue
 					end
 				elseif not Paths.inAura(aura, ownerMember.at, receiver.at, threat, monsters) then
@@ -262,6 +289,7 @@ local function passGroup(players: { Player })
 			end
 		end
 	end
+	local reaching: { [Player]: boolean } = {}
 	for _, member in members do
 		local grants = best[member.player]
 		local given: { [string]: Player } = {}
@@ -269,9 +297,34 @@ local function passGroup(players: { Player })
 			for nodeId, grant in grants do
 				apply(member, grant)
 				given[nodeId] = grant.owner
+				if grant.aura.othersOnly then
+					reaching[grant.owner] = true
+				end
 			end
 		end
 		lastOwner[member.player] = given
+	end
+	-- P6: the ring under an owner whose class aura starts reaching an ally
+	for _, owner in owners do
+		local player = owner.player
+		local on = reaching[player] == true
+		if on and not classOn[player] then
+			local member = byPlayer[player]
+			local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+			local def = character and CLASS_AURAS[character.class]
+			if member and def and character then
+				local position = EntityService.Position(member.entity)
+				CombatService.QueueFx(
+					position,
+					{ k = "aura", e = member.entity.id, r = def.radius, c = character.class }
+				)
+			end
+		end
+		if on then
+			classOn[player] = true
+		else
+			classOn[player] = nil
+		end
 	end
 end
 
@@ -395,6 +448,7 @@ function PartyAuraService.Start()
 		nodeAuras[player] = nil
 		extras[player] = nil
 		lastOwner[player] = nil
+		classOn[player] = nil
 		PartyAuraService.RemoveZonesOf(player)
 	end
 	CharacterService.CharacterLeaving:Connect(leave)

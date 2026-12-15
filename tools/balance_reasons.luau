@@ -99,7 +99,7 @@ return {
 		{ path = "Data/Paths/Mage" },
 		{ path = "Data/Paths/Warrior" },
 		-- list / byId / byClass are the records of the class files (dumped there)
-		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass" } },
+		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass", "trees" } },
 		{ path = "Data/Progression" },
 		-- S98: the quest EXP budget and the new quest lists (boss, weekly, the S99 contracts)
 		{ path = "Data/QuestBudget" },
@@ -183,6 +183,7 @@ return {
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name
+		["Data/Paths/Tree"] = "generator", -- drzewka 2.0: expands a class TreeDef (no numbers)
 		["Data/Areas/init"] = "sklejka",
 		["Data/Quests/init"] = "sklejka",
 		["Data/Quests/Talk"] = "sklejka", -- S101b: typed constructors of the dialogue fields
@@ -276,6 +277,7 @@ return {
 		["Data/BodyGroups"] = "reguły", -- owner 2026-11-10: which bodies collide (players, monsters, their blockers)
 		["Data/Portals"] = "świat",
 		["Data/Npcs"] = "świat",
+		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
@@ -9243,6 +9245,12 @@ return {
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
 			},
 		},
+		["Market:Mail.warnDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
+			},
+		},
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
@@ -9310,10 +9318,64 @@ return {
 				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
 			},
 		},
+		["GuildProgress:Rules.ledgerMax"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the bank ledger keeps 250 lines (only bank moves)",
+			},
+		},
+		["GuildProgress:Rules.bankGraceHours"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a rank given less than 48 h ago takes nothing out of the bank",
+			},
+		},
+		["GuildProgress:Rules.bigWithdrawShare"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a withdrawal over 10% of the treasury is a red line in the guild log",
+			},
+		},
+		["GuildProgress:Rules.stackUnit"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a vault stack counts one item of the daily limit per 25 pieces",
+			},
+		},
+		["GuildProgress:Rules.patronCount"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the 3 biggest givers of a week are its patrons (cosmetic title, no guild EXP)",
+			},
+		},
+		["GuildProgress:Rules.patronDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the patron title lasts 7 days",
+			},
+		},
 		["GuildProgress:FEAST_BONUS_MIN*"] = {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
+			},
+		},
+		["Progression:partyFallenSeconds"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a member killed in the fight (hit or healed, died within 15 s, in range) keeps the EXP share and quest credit",
+			},
+		},
+		["Paths/init:CLASS_AURAS*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: one small party aura per class for the other members (Warrior +3% HP, Cleric 3% less damage, Mage +3% attack, Hunter +2 crit), radius 30",
+			},
+		},
+		["Progression:partyRange"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the party kill range (80, unchanged) moved from CombatService into data for the party frames and window",
 			},
 		},
 		["LootTables:bosses.grimrok.legendaryPerEmpty"] = {
@@ -9543,6 +9605,10 @@ return {
 			},
 		},
 		["Recipes:byId.stone_map_perm*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 22:40: the Everlasting Stone of Travel is a prestige item, recipe gold 100k -> 200k (owner's compromise 150-200k); the Meadows dungeon trip at 800 gold confirmed",
+			},
 			{
 				session = "2026-12-15",
 				why = "audit R01 teleporty P2 (owner 2026-12-15): one recipe for the Everlasting Stone of Travel, brewed as the cheapest old one it replaces (the Meadows dungeon stone: 100k gold, copper, shards, heartwood, 4 h, from level 10), so the gold way never costs more",

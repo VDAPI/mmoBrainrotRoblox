@@ -6839,7 +6839,7 @@
   temu samemu śladowi (`NavController.Suggest`). `MapRoute.route(from, to)` = punkt pod drogi otwartego świata (S2).
 - Kamienie: 14 → 4 (Powrotu, Podróży i wieczne), loch = miejsce Kamienia Podróży; stare zamieniane 1:1
   (Logic/StoneRenames). Odpoczynek przedmiotu z `cd` widoczny na polu (UI/RestClock). Do decyzji właściciela: podróż
-  pod loch Łąk 500 → 800 zł, przepis wiecznego kamienia 500 tys. → 100 tys. zł.
+  pod loch Łąk 500 → 800 zł (właściciel: OK), przepis wiecznego Kamienia Podróży 500 tys. → 200 tys. zł (właściciel 22:40: produkt prestiżowy, kompromis zamiast 100 tys.).
 ### Lochy: powroty, wyjście, uczciwy zegar, kolejka (audyt lochy-R01, właściciel 2026-12-15)
 - Śmierć w trwającej walce z bossem: zamiast „U wejścia do lochu” przycisk „Do walki (n)”: wstajesz przy wejściu na
   arenę z 50% HP. Drużyna ma `Config.Boss.returns` = 3 powroty na wejście; wybicie wszystkich dalej kończy próbę.
@@ -6862,6 +6862,87 @@
   opcja `autoGrindElite` (domyślnie wyłączona) każe walczyć do końca. Elita II i boss jak dotąd (`bossNear`).
 - Pominięte (lean): ruch Elity II zależny od rodziny (P3 druga część: przyzwanie, teleport to nowe mechaniki), portret
   Elity II z modelu na karcie mapy (P8: grafika; dziś glif ★★ i podgląd 3D), linijka klimatu na banerze Elity II.
+## Audyt czatu R01 (2026-12-15, właściciel: „akceptuję wszystko”)
+- Komendy czatu /o /h /p /g /r /ign (`Logic/ChatCommand`, tworzone na kliencie w `ChatController`): z tekstem wysyłają
+  na kanał i ustawiają go, same przełączają. Łupy grupy w czacie tylko od Unikatu w górę, w kolorze rzadkości; resztę
+  jedna linia na członka co 10 s (`Logic/ChatLoot`, `Config.Chat`); ustawienie `chatLoot` wyłącza je u gracza.
+- Pokaż na czacie: Shift+klik albo menu przedmiotu; serwer (`ChatService`, `ChatShowItem`) sprawdza uid w plecaku lub
+  na postaci i kanał, w którym gracz jest, i rozsyła kopię przedmiotu (linia bez tekstu gracza, z id przedmiotu).
+  Linii czatu nie da się kliknąć, więc 🔍 obok okna czatu otwiera 5 ostatnio pokazanych z pełnym dymkiem.
+- Czat w żelazie HUD (okno, pole, zakładki, dymki), dymki domyślnie włączone z wyłącznikiem `chatBubbles`, większy
+  tekst `chatBig`; na telefonie czat na środku lewej krawędzi (55% wysokości) zamiast na portrecie. Ramki czatu
+  usunięte z kodu (stary zapis `equipped.chatframe` nie jest czytany: `SLOT_KINDS` go odrzuca).
+## Audyt społeczności 2026-12-15: handel (właściciel: „akceptuję wszystko”)
+- Handel od 5. poziomu obu stron (`Config.Trade.minLevel`, jak poczta), bez podatku; ustawienie „Handel od: wszystkich /
+  znajomych i gildii / nikogo” (`settings.tradeFrom`, ta sama reguła co szepty), 60 s po odmowie bez ponownego zaproszenia.
+- Akceptacje kasują się tylko przy zmianie oferty (przedmioty, ilości, złoto; związany / z kłódką schodzi ze stołu) albo gdy
+  wymiana przestaje się mieścić; łup obok nie rusza. Każda strona pamięta ofertę partnera z ostatniego „Akceptuj”: nowe
+  „NOWE”, zdjęte jako cień, złoto miga, po zmianie odliczanie 5 s (`Config.Trade.changedDelay`). Stos idzie częściowo.
+- Wymiana zapisuje wpis ze wspólnym id i uid w obu postaciach (`character.trades`, 20 ostatnich, „Historia” w oknie) i w
+  DataStore `Vaelthorn_TradeLog_v1` dla obsługi. Liczby w tekstach błędów z Config (zwrot `(ok, key, args)`, `NetCall.invoke` wypełnia).
+## 2026-12-15 audyt-spolecznosc: poczta
+- Przesyłka z zawartością nigdy nie znika: list gracza po terminie wraca do nadawcy (przy wejściu odbiorcy,
+  `MailService.bounceExpired`), nagroda gry/aukcji czeka bez terminu; wygasa tylko pusta. Czerwony termin i dymek przy
+  wejściu na `Market.Mail.warnDays` (2) dni przed. „Odbierz nagrody” nie rusza listów od graczy.
+- Skrzynki pocztowe to dane (`Data/Mailboxes`): przy lądowaniu każdego portalu i bramy oraz obok NPC osad, model
+  `Market/MailboxModel`; odbiór i wysyłka rzeczy przy dowolnej skrzynce lub Aukcjonerze, „Prowadź ›” do najbliższej.
+- Okno: zakładki Nagrody · Aukcja · Listy, pole `read` (MailRead, zapis paczką co 3 s), koperta liczy tylko nowe
+  (bez liczby, gdy jest coś do odebrania). Spam: limit 20 listów na konto, opłata max(10, poziom) + 10/przedmiot,
+  do obcych (nie znajomy, nie gildia) od 10. poz., „Zgłoś” (log serwera + ignoruj). „Za pobraniem” pominięte.
+## 2026-12-15: audyt społeczności, znajomi i menu gracza (właściciel: „akceptuję wszystko”)
+- **Zmiana S133:** znajomego dodaje się po imieniu postaci i z innego serwera. Zaproszenie do gracza spoza serwera
+  czeka w jego rekordzie `Social_<userId>` (`req`, 7 dni, maks. 20) i pokazuje się w oknie Znajomi (gałąź
+  `friendRequests`); przyjęcie zapisuje drugą stronę wprost albo przez `add` w jej rekordzie (Notify / następne wejście).
+- Menu gracza w 3 strefach (`Social.menuLayout`): 4 ikony (Szepnij, Grupa, Handel, Profil), „Więcej” (zwijane), na dole
+  po kresce Ignoruj i Zgłoś na czerwono. Ignorowany: jeden pasek „Przestań” zamiast powodu pod każdą pozycją.
+  „Zgłoś” to krótka karta z drogą do zgłoszenia w Roblox + „Ignoruj teraz” (API nadal brak).
+- Po odmowie zaproszenia do znajomych 2 min przerwy dla tej osoby (`no` w rekordzie), maks. 5 zaproszeń na 10 min.
+  Zakładka „Ostatnio” (20 graczy z grupy, handlu, pojedynku: `account.social.recent`); Niewidoczny i „Dołączają” tylko
+  pod ⚙ w oknie Znajomi (w ustawieniach link).
+## 2026-12-15 audyt-spolecznosc: skarbiec gildii
+- Wpłaty do kasy nie dają EXP gildii (złoto można kupić = pay2win). Nagroda wpłacających to tylko ozdoba: 3 mecenasów
+  tygodnia (złoto + wartość sklepowa odłożonych przedmiotów minus zabranych) dostaje pocztą tytuł czasowy `guild_patron`
+  na 7 dni (`once` na gildię, tydzień i członka) i wpis w kronice; podium na żywo w zakładce Skarbiec.
+- Ruchy złota i schowka idą do osobnej księgi skarbca (`guild.ledger`, 250 wpisów, pobierana na żądanie `GuildLedger`),
+  nie do kroniki; kronika dostaje wydatki (ulepszenia, uczty) i na czerwono wypłaty ponad 10% kasy.
+- Karencja 48 h po dołączeniu / zmianie rangi na wypłatę złota i branie przedmiotów (nie przywódca); limitu dla
+  przywódcy nie ma (zbędna opcja, GUST). Stos w schowku liczy się do dziennego limitu jako 1 przedmiot na 25 sztuk.
+- Nazwy: zakładka „Skarbiec”, złoto „Kasa gildii”, siatka „Schowek gildii”. Cel kasy wybiera ranga z prawem ulepszeń
+  (`GuildSetBankGoal`), bez wyboru: najtańszy dostępny poziom umiejętności.
+- 2026-12-15 audyt-spolecznosc (członkowie gildii): tablica gildii z MemoryStore SortedMap (`Guild/Board`, wpis żyje
+  3 dni bez odświeżenia); tryby rekrutacji `open` (dołącza od razu) / `ask` (prośba, oficer z prawem `invite` odpowiada
+  także offline) / `closed` (poza tablicą); prośby w rekordzie gildii (20, 7 dni), postać trzyma ≤3 (`character.guildAsks`),
+  przyjęcie offline rozlicza się przy wejściu. Liczby w `Config.GuildRecruit`.
+- Zaproszenie po imieniu działa między serwerami (NameService.Lookup + temat `Config.GuildRecruit.topic`); zaproszenia
+  zostają 15 min na ekranie bez gildii. Przywództwo przejmuje po 30 dniach nieobecności najwyższa ranga aktywna w tym
+  czasie, potem najdłuższy staż (`Guild.claimCandidate`); przekazanie, przejęcie i zmiana wiadomości dnia idą do kroniki.
+- Herb: zostają gotowe godła (bez własnych obrazków); wybór już przy zakładaniu, godło w nazwie zakładki czatu. Rysowane
+  tarcze (P7) czekają na grafika. „Dołącz” na serwer członka nie powstał: wymaga drogi FriendJoin (tylko znajomi).
+## Audyt R01: okno gildii (2026-12-15, właściciel: „akceptuję wszystko”)
+- Przegląd gildii to „tablica dnia”: herb, „[TAG] Nazwa” z (i) (przywódca, data „21.10.2026”), „💬 Czat gildii” (ustawia
+  kanał gildii jako cel czatu; podpowiedź z Ustawień znika), poziom i „n/limit członków · ● x online”, potem trzy kafle:
+  cele tygodnia z „Odbierz ◆” (pierwszy cel do odebrania; bez nagrody „Cele ▶”), twój wkład (EXP G tygodnia, dziś/limit),
+  „Działa teraz” (plakietki: umiejętności zielone, uczty z czasem i Zryw złote; pełne linie GuildText pod (i)). Skarbiec ◉
+  tylko w zakładce Skarbiec. Węższa niż 620 strona stawia kafle jeden pod drugim.
+- Znaczek „!” tylko dla ◆ czekającego na odbiór (`Logic/GuildProgress.goalStatus` / `claimable`, `MenuAttention.guild`):
+  na zakładce Cele i na kafelku / przycisku gildii w pasku HUD. `Components/Tabs` dostał `icon` i `badge`; zakładki gildii:
+  🏰 Przegląd, ★ Cele, 👥 Członkowie, ◉ Skarbiec, ⚡ Umiejętności, ⚙ (same koło).
+- Skrót EXP gildii to „EXP G” (en „GEXP”), bez ❖; teksty skarbca bez „przeciągaj”; bez `TextScaled` w herbie i pickerach
+  Sztandaru.
+- 2026-12-15 audyt-spolecznosc (drużyna): członek zabity w walce (bił potwora albo leczył/osłaniał sojusznika, zginął ≤ `Progression.partyFallenSeconds` 15 s przed zabiciem, w `partyRange` 80) dostaje udział EXP i postęp questa, bez złota i łupu (`ResolveKillCredit` zwraca drugą listę `fallen`, `KillInfo.fallen`). Rozłączenie trzyma miejsce `Config.PartyReconnectSeconds` 180 s (`party.away`), lider wraca na swoje, jeśli nikt nie oddał lidera ręcznie; powrót do listy postaci = zwykłe wyjście.
+- 2026-12-15 audyt-spolecznosc (drużyna): po jednej aurze drużynowej na klasę bez węzła (`Data/Paths.CLASS_AURAS`, krąg 30 st., tylko na innych, w walce): Wojownik +3% HP, Kleryk 3% mniej obrażeń, Mag +3% ataku, Łowca +2 pkt kryt.; solo bez zmian. Pierścień w kolorze klasy, gdy aura zaczyna działać (CombatFx `aura`).
+- 2026-12-15 audyt-spolecznosc (drużyna): telefon pokazuje 4 kafelki 2×2 (`PhoneHud.PARTY_TILE` 44), bez „+N”; ramki PC: status (nie żyje / daleko / rozłączony), szara krawędź poza zasięgiem leczenia (`Skills.heal.range`), ikony efektów. Okno: status przy członku, „Pula teraz … X z Y obok” (`Logic/PartyView`), „→ Idź” = tylko prowadzenie drogą (NavController follow), „Gracze obok” z „+”, potwierdzenie „Wyrzuć” / „Oddaj lidera”.
+## 2026-12-15: wyszukiwarka grup (audyt społeczności, właściciel: „akceptuję wszystko”)
+- Tablica „Grupy” jest wspólna dla wszystkich serwerów świata (`Finder/Global`: sorted map MemoryStore, wpis na lidera,
+  TTL 120 s, odczyt co 15 s); najpierw ogłoszenia z tego serwera. „Dołącz ›” na cudzym serwerze sprawdza tu, co się da,
+  i przenosi (`Arena/Transfer.toServer`, TeleportData `via = "finder"`); na serwerze lidera przyjęcie przechodzi te same
+  testy co zwykłe „Dołącz” (w tym ignorowanie lidera i członków). Studio, arena i serwer prywatny: tylko ten serwer.
+- „Dołącz” bez zgody lidera zostaje domyślne; lider może włączyć „Akceptuję ręcznie” (prośba ✓/× przez 30 s) i
+  „Odnawiaj sam” (ogłoszenie odnawia się, dopóki grupa nie jest pełna). Nowy członek: monit z klasą i poziomem, × wyrzuca.
+- Pasujące ogłoszenie (poziom, klasa, bez grupy) daje jedną linię w czacie systemowym i „!” na przycisku Grupa, najwyżej
+  raz na 120 s; wyłącznik `settings.finderChat` w Ustawieniach → Społeczność.
+- W tekstach zostaje „grupa” (test textcaps), więc zakładka to „Grupy”, a przyciski wejścia „Szukaj grupy”; „Łowisko”
+  na tablicy to „Expowisko”; cel Elity II nosi nazwę kryjówki; boss świata jest rodzajem w czasie wydarzenia.
 
 ### Jaskinie — audyt „Lochy i bossy” R01 (właściciel 2026-12-15, wszystkie rekomendacje)
 - **P1** Sale jaskiń mają nazwy (`Logic/CaveRooms`, klucze `caveroom.<jaskinia>.<rola>`, wspólne `caveroom.entrance` /
@@ -6992,3 +7073,5 @@
   loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
   (Wojownik, Kapłan).
 - Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.
+- Drzewka 2.0: silnik wspólny (`Data/Paths/Tree`, `Logic/Paths` §3, `PathView.tree`, `ChooseBranch`, migracja
+  `treeVersion`) wg `docs/zespol/drzewka/KONTRAKT.md` (doprecyzowania §5a); klasa przechodzi, gdy jej plik zwraca `TreeDef`.

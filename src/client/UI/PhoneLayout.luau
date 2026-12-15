@@ -38,6 +38,10 @@ PhoneLayout.Others = scope:Computed(function(use): number
 			end
 		end
 	end
+	-- audyt-spolecznosc 2026-12-15 (druzyna P5): the kept places of dropped members have frames too
+	if type(party) == "table" and type(party.away) == "table" then
+		others += #party.away
+	end
 	return others
 end)
 

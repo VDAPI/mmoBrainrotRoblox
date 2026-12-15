@@ -44,6 +44,7 @@ local BasicBlow = require(ReplicatedStorage.Shared.Logic.BasicBlow)
 local AttackPose = require(ReplicatedStorage.Shared.Logic.AttackPose)
 local BossMotions = require(ReplicatedStorage.Shared.Data.BossMotions)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local ClipFit = require(ReplicatedStorage.Shared.Logic.ClipFit)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
@@ -556,6 +557,29 @@ end
 
 local function lowQuality(): boolean
 	return State.Get({ "account", "settings", "quality" }) == "low"
+end
+
+-- audyt-spolecznosc 2026-12-15 (P6, PartyAuraService): a class aura starts reaching an ally: a flat ring of the
+-- aura's radius in the class colour grows out from the owner's feet and fades (one second).
+local function auraRing(event: { [string]: any })
+	local model = findModel(event.e)
+	local root = model and model:FindFirstChild("HumanoidRootPart")
+	local radius = tonumber(event.r)
+	if not root or not root:IsA("BasePart") or not radius then
+		return
+	end
+	local class = Classes.get(if type(event.c) == "string" then event.c else "")
+	local color = if class then Color3.fromHex(class.color) else Color3.fromRGB(240, 220, 150)
+	local feet = root.Position - Vector3.new(0, root.Size.Y / 2 + 2.6, 0)
+	local ring = effectPart("AuraRing", Vector3.new(0.2, 2, 2), color, Enum.PartType.Cylinder)
+	ring.CFrame = CFrame.new(feet) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Transparency = 0.35
+	local seconds = if lowQuality() then 0.5 else 1
+	TweenService:Create(ring, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.2, radius * 2, radius * 2),
+		Transparency = 1,
+	}):Play()
+	destroyLater(ring, seconds + 0.1)
 end
 
 -- Small burst at the point of impact.
@@ -2271,6 +2295,8 @@ local function handle(event: { [string]: any })
 			draw.shot = if type(event.st) == "string" then event.st else nil -- template animation: a biped's thrown blow
 			AnimationController.MonsterAttack(attacker, w, false, nil, nil, draw)
 		end
+	elseif kind == "aura" then
+		auraRing(event) -- audyt-spolecznosc 2026-12-15 (P6)
 	elseif kind == "teleCancel" then
 		cancelMark(event) -- S134
 	elseif kind == "blow" then
