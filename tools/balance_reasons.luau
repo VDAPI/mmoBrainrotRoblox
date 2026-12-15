@@ -6211,6 +6211,12 @@ return {
 				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
 			},
 		},
+		["Skills/init:SUN*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan B: Slayer Sun road (pierce line 3 studs wide; Scorch resets after 8 s; Zenith beam 0.5 s ticks for 6 s at 25 % of the ray, 0.6 % max mana a tick, jumps 50 %)",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

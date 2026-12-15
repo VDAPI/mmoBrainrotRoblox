@@ -64,6 +64,11 @@ for _, key in
 		"uncappedZone",
 		"pullReach", -- Kapłan A (C)
 		"followZone",
+		"pierceMarked", -- Kapłan A (B)
+		"centerOnTarget",
+		"selfRing",
+		"rampSameTarget",
+		"beam",
 		"effect",
 		"selfEffect",
 		"allyEffect",

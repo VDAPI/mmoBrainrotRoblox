@@ -71,6 +71,7 @@ local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local Spring = require(Shared.Logic.Spring)
+local Sun = require(Shared.Logic.Sun)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
@@ -156,6 +157,7 @@ type ChannelState = {
 	onCancel: (() -> ())?, -- S80 review: an aim cut short without a refund (frees the cast's empowered use)
 	target: any?,
 	beam: Beam?,
+	opened: number, -- Kapłan A (pakiet B): os.clock() at the start (a held beam lasts at least one tick)
 }
 
 type Runtime = {
@@ -598,11 +600,19 @@ end
 -- channelEnd).
 -- `completed`: the channel ran its full time (aiming shoots, Evocation / Prayer restore); `refund` gives an aim's cost
 -- and cooldown back (S76).
-local function closeChannel(player: Player, completed: boolean, reason: string?, refund: boolean?)
+local function closeChannel(player: Player, completed: boolean, reason: string?, refund: boolean?, event: string?)
 	local rt = runtimes[player]
 	local channel = rt and rt.channel
 	if not rt or not channel then
 		return
+	end
+	-- Kapłan A (pakiet B, Zenith's drawback, Logic/Sun.breakSilences): a held beam broken by a stun, a push or an
+	-- interrupt silences the caster: no skill for `silence` s (the global cooldown held; SkillService has no silence
+	-- effect of its own yet)
+	local zenith = channel.kind == "beam" and channel.ctx.bp.beam or nil
+	if zenith and not completed and Sun.breakSilences(event) and not rt.noCooldowns then
+		rt.gcd = math.max(rt.gcd, now() + zenith.silence)
+		publishCooldowns(player)
 	end
 	rt.channel = nil
 	rt.channelToken += 1
@@ -706,6 +716,7 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 		onDone = onDone,
 		target = if beam then beam.target else nil,
 		beam = beam,
+		opened = os.clock(),
 	}
 	rt.channel = channel
 	StatService.SetSprint(player, false) -- channelling stops the sprint (S18)
@@ -773,7 +784,7 @@ local function startChannel(ctx: Context.Ctx, onDone: (() -> ())?, onRefund: (()
 			end
 			local event, refund = Channel.firstStop(kind, events, channel.def)
 			if event then
-				closeChannel(player, false, stopReason(event :: any, refund), refund)
+				closeChannel(player, false, stopReason(event :: any, refund), refund, event)
 				return
 			end
 			if beam then
@@ -1298,6 +1309,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		-- S80: a beam walks at channelMove % (5B) and loops its motion for the whole beam
 		mv = if isBeam then skill.channelMove else behaviour.castMove,
 		d = if isBeam then Skills.beamTicks(skill) * (skill.interval or 0.5) else nil,
+		-- Kapłan A (pakiet B): a skill held as a beam (Zenith; its data type is not "beam"), so the clients loop it
+		bm = if isBeam and skill.hold then true else nil,
 		-- S114 (DESIGN-16 §0.2.3): the waves after breakpoints and nodes, looks only (the motion's variant)
 		w = skill.hits,
 	})
@@ -1456,7 +1469,7 @@ function SkillService.Init(registry)
 			then
 				return false
 			end
-			closeChannel(target, false, "cast.interrupted", false)
+			closeChannel(target, false, "cast.interrupted", false, "interrupt")
 			return true
 		end,
 		Toast = function(p: Player, key: string, args: { [string]: any }?, kind: string?)
@@ -1499,7 +1512,7 @@ function SkillService.Start()
 		if moved and channel then
 			local stop, refund = Channel.stops(channel.kind, "knockback", channel.def)
 			if stop then
-				closeChannel(moved, false, "cast.interrupted", refund)
+				closeChannel(moved, false, "cast.interrupted", refund, "knockback")
 			end
 		end
 	end)
@@ -1622,6 +1635,27 @@ function SkillService.Start()
 		end
 	end)
 	-- S56: the one-time "character progression has changed" notice was seen.
+	-- Kapłan A (pakiet B, Zenith): the key of a held beam was let go; it ends cleanly after at least its first tick
+	Net.On("EndBeam", function(player: Player)
+		local rt = runtimes[player]
+		local channel = rt and rt.channel
+		if not rt or not channel or channel.kind ~= "beam" or not channel.def.hold then
+			return
+		end
+		local token = channel.token
+		local wait = Sun.releaseDelay(os.clock() - channel.opened, channel.def.interval or 0.5)
+		local function finish()
+			local live = rt.channel
+			if live and live.token == token then
+				closeChannel(player, false)
+			end
+		end
+		if wait > 0 then
+			task.delay(wait + 0.15, finish) -- the channel loop looks every 0.1 s
+		else
+			finish()
+		end
+	end)
 	Net.On("AckRework", function(player: Player)
 		if character(player) then
 			PlayerStateService.Set(player, { "character", "reworkNotice" }, false)

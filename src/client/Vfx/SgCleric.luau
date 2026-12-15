@@ -1902,8 +1902,13 @@ pieces.sgcBlindingLight = function(ctx: Ctx)
 	local half = math.rad((tonumber(ctx.data.a) or ctx.skill.angle or 90) / 2)
 	local white = ctx.color:Lerp(WHITE, 0.6)
 	local rays = if ctx.simple then 3 else 5
+	-- Kapłan A (pakiet B, Blinding Ring, `a` = 360): a full ring of rays, evenly round the caster
+	local ring = half >= math.pi - 1e-3
+	if ring then
+		rays = if ctx.simple then 6 else 10
+	end
 	for i = 0, rays - 1 do
-		local yaw = -half + 2 * half * (i / (rays - 1))
+		local yaw = if ring then 2 * math.pi * i / rays else -half + 2 * half * (i / (rays - 1))
 		local d = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(dir)
 		local a = origin + d * 1.2
 		SgKit.beam(a, origin + d * r + UP * rng:NextNumber(-0.5, 1), "beamHoly", white, {
@@ -2308,6 +2313,119 @@ pieces.sgcAngelSave = function(ctx: Ctx)
 	if not s then
 		SgKit.flash(at, color, 16, 3, 0.3)
 	end
+end
+
+-- Kapłan A (pakiet B) Zenith: the Light Ray held as a beam. One tick of a warm sun ray from the weapon's tip to the
+-- target, swelling every tick (`wave`): a deep gold glow body (a body of colour, little added light, so the bloom does not
+-- wash it to cream), the scrolling holy streaks in gold, a crisp white-gold core (beamHoly under its THIN width is a
+-- core anyway) and a burst of white sparks and a small sun on the target; every piece lives one tick and follows both
+-- ends. No pink: gold, pale gold and white only.
+pieces.sgcZenithBeam = function(ctx: Ctx)
+	local target = ctx.target
+	local launch = ctx.launch
+	if not target or not launch then
+		return
+	end
+	local s = ctx.simple
+	local n = math.max(1, ctx.wave)
+	local interval = tonumber(ctx.skill.interval) or 0.5
+	local seconds = interval + 0.08
+	local function ends(): (Vector3?, Vector3?)
+		if not target.Parent then
+			return nil, nil
+		end
+		return launch(), SgKit.centre(target)
+	end
+	local a, b = ends()
+	if not a or not b then
+		return
+	end
+	local width = math.min(3.4, 1.6 + 0.2 * (n - 1))
+	SgKit.beam(a, b, "glow", DEEP_GOLD, {
+		width = width * 1.9,
+		seconds = seconds,
+		hold = 0.8,
+		alpha = 0.5,
+		emission = 0.5,
+		follow = ends,
+	})
+	SgKit.beam(a, b, "beamHoly", GOLD, {
+		width = width,
+		seconds = seconds,
+		hold = 0.8,
+		alpha = 0.15,
+		speed = 7,
+		follow = ends,
+	})
+	SgKit.beam(a, b, "beamHoly", PALE, {
+		width = width * 0.4,
+		seconds = seconds,
+		hold = 0.8,
+		brightness = 2,
+		core = true,
+		follow = ends,
+	})
+	local toward = if (b - a).Magnitude > 0.5 then (b - a).Unit else UP
+	SgKit.spray(b, "spark", PALE:Lerp(WHITE, 0.5), 8 + n, {
+		dir = -toward,
+		spread = 50,
+		speed = { 8, 16 },
+		drag = 4,
+		life = { 0.2, 0.35 },
+		size = { 0.35, 0 },
+		simple = s,
+	})
+	SgKit.spray(b, "glow", GOLD:Lerp(WHITE, 0.35), 1, {
+		exact = true,
+		speed = { 0, 0 },
+		life = { seconds, seconds },
+		sizeSeq = ns(0, 1.2 + 0.15 * n, 1, 2 + 0.2 * n),
+		alphaSeq = ns(0, 0.25, 1, 1),
+	})
+	-- the weapon's tip burns where the ray leaves it
+	SgKit.spray(a, "glow", PALE, 1, {
+		exact = true,
+		speed = { 0, 0 },
+		life = { seconds, seconds },
+		sizeSeq = ns(0, math.min(2.4, 1 + 0.15 * n), 1, 0.6),
+		alphaSeq = ns(0, 0.2, 1, 1),
+	})
+end
+
+-- Kapłan A (pakiet B) Zenith: the ray leaping on from the target (`from`) to an enemy near it, thinner, gold and white.
+pieces.sgcZenithJump = function(ctx: Ctx)
+	local from, target = ctx.from, ctx.target
+	if gone(from) or gone(target) then
+		return
+	end
+	local interval = tonumber(ctx.skill.interval) or 0.5
+	local seconds = interval + 0.08
+	local function ends(): (Vector3?, Vector3?)
+		if gone(from) or gone(target) then
+			return nil, nil
+		end
+		return SgKit.centre(from :: Model), SgKit.centre(target :: Model)
+	end
+	local a, b = ends()
+	if not a or not b then
+		return
+	end
+	SgKit.beam(a, b, "glow", DEEP_GOLD, { width = 1.6, seconds = seconds, hold = 0.7, alpha = 0.55, follow = ends })
+	SgKit.beam(a, b, "beamHoly", PALE, {
+		width = 0.45,
+		seconds = seconds,
+		hold = 0.7,
+		brightness = 1.6,
+		core = true,
+		follow = ends,
+	})
+	SgKit.spray(b, "spark", PALE:Lerp(WHITE, 0.5), 5, {
+		speed = { 5, 10 },
+		drag = 4,
+		life = { 0.15, 0.3 },
+		size = { 0.3, 0 },
+		simple = ctx.simple,
+	})
 end
 
 return {
