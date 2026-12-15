@@ -12076,7 +12076,7 @@ Balance.S134c = {
 }
 
 -- S134c: rows of targetsS134c out of reach of the S134c levers (printed with the reason; docs/DECYZJE.md S134c).
--- 2026-12-15: the "missAll.mage" rows of 2026-12-11 are gone (the golden circle rule: the empty circle kills).
+-- 2026-12-15: the "missAll.mage" rows of 2026-12-11 hold again (the golden circle rule: the empty circle kills).
 Balance.S134C_REPORT = {} :: { [string]: string }
 
 -- A party of the classes at `level` (convention gear, or `gear`).
