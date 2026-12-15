@@ -1,6 +1,6 @@
 --!strict
--- Ground menu of the world map (S25): opened by a double click / long press on the map. "Walk here" (only on
--- the player's map), "Guide here" and "Place a mark ▶" with the six marks of Data/MapMarks. It lives in the
+-- Ground menu of the world map (S25): opened by a double click / long press on the map. "Idź do" (audit R01 P2: one
+-- button, any map; it was "Walk here" and "Guide here") and "Place a mark ▶" with the six icons of Data/MapMarks. It lives in the
 -- canvas at the clicked point and is counter-scaled, so it keeps its size at every zoom.
 -- Audit R01 P8 (owner 2026-12-15): the picker lists each mark as its icon and short name ("Cel", "Elita"…), and the
 -- window's "Mark" button opens the menu with the picker alone (`open(..., true)`).
@@ -24,9 +24,9 @@ export type Point = { map: string, x: number, z: number }
 export type Props = {
 	Touch: Fusion.UsedAs<boolean>,
 	Scale: Fusion.UsedAs<number>, -- 1 / zoom
-	OnHere: Fusion.UsedAs<boolean>, -- the shown map is the player's map
+	OnHere: Fusion.UsedAs<boolean>, -- the shown map is the player's map (unused since "Idź do" goes anywhere)
 	OnWalk: (point: Point) -> (),
-	OnGuide: (point: Point) -> (),
+	OnGuide: (point: Point) -> (), -- unused since 2026-12-15 (one "Idź do")
 	OnMark: (point: Point, icon: string) -> (),
 	Consume: () -> (), -- tells the window a button took this press
 }
@@ -102,19 +102,11 @@ function GroundMenu.new(scope: Scope, props: Props): Api
 		})
 	end
 
+	-- audit R01 P2 (2026-12-15): one "Idź do" on every map (the walk goes through the portals on the way)
 	local notOnly = scope:Computed(function(use): boolean
 		return not use(marksOnly)
 	end)
-	button(
-		1,
-		"worldmap.menu.walk",
-		take(props.OnWalk),
-		scope:Computed(function(use): boolean
-			return use(props.OnHere) == true and not use(marksOnly)
-		end)
-	).Parent =
-		frame
-	button(2, "worldmap.menu.guide", take(props.OnGuide), notOnly).Parent = frame
+	button(1, "nav.goTo", take(props.OnWalk), notOnly).Parent = frame
 	button(3, "worldmap.menu.mark", function()
 		props.Consume()
 		icons:set(not Fusion.peek(icons))

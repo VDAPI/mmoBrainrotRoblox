@@ -89,25 +89,17 @@ local function whereLine(ctx: Context, mapId: string, x: number, z: number): Det
 	return { text = T("worldmap.card.route", { route = table.concat(names, " → ") }), color = Theme.Paper.TextMuted }
 end
 
--- Guide (always), Walk (only on the player's map) and optional extras.
+-- Audit R01 P2 (2026-12-15): one "Idź do" (the walk along the whole route, also to another map) and optional extras.
 local function moveActions(ctx: Context, target: Target, extra: { Action }?): { Action }
 	local actions: { Action } = {
 		{
-			text = T("worldmap.action.guide"),
+			text = T("nav.goTo"),
 			primary = true,
-			onClick = function()
-				ctx.guide(target)
-			end,
-		},
-	}
-	if target.map == ctx.here then
-		table.insert(actions, {
-			text = T("worldmap.action.walk"),
 			onClick = function()
 				ctx.walk(target)
 			end,
-		})
-	end
+		},
+	}
 	for _, action in (extra or {}) :: { Action } do
 		table.insert(actions, action)
 	end
