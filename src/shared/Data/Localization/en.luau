@@ -12734,6 +12734,7 @@ return {
 	["effect.focus"] = "Focus",
 	["effect.momentum"] = "Momentum",
 	["effect.trophySeal"] = "Trophy Seal",
+	["effect.torment"] = "Torment",
 	["effect.focus.desc"] = "Your next shot hits harder and pierces.",
 	["effect.momentum.desc"] = "Full Momentum: your next shot hits harder and slows.",
 	["currency.trophy"] = "Trophies",

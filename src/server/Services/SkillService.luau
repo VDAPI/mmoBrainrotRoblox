@@ -56,6 +56,7 @@ local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
+local Falcon = require(Shared.Logic.Falcon)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
@@ -976,10 +977,18 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		local isEnemy = (target.kind == "monster" and target.monster and target.monster:IsAlive())
 			or (target.kind == "player" and target.player and (PvpService.CanAttack(player, target.player)))
-		if not isEnemy then
+		-- Hunter A P4 (Falcon Shield, HunterRules.Falcon): Dive on an ally of the help group shields them
+		local allyDive = not isEnemy
+			and skill.needsFalcon == true
+			and target.kind == "player"
+			and target.player ~= nil
+			and not ResourceService.IsDead(target.player)
+			and PartyService.AreAllies(player, target.player)
+			and CombatService.Hook(player, "diveShield") > 0
+		if not isEnemy and not allyDive then
 			return false, "cast.error.invalidTarget"
 		end
-		if CombatService.OverCap(player, target) then
+		if isEnemy and CombatService.OverCap(player, target) then
 			return false, "cast.error.overLevel" -- S157 (Logic/LevelLock)
 		end
 		-- 2026-12-11: measured to the target's body, not its centre (a huge boss's centre is ~25 studs up)
@@ -1002,6 +1011,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		if offset.Magnitude > range then
 			point = root.Position + offset.Unit * range
 		end
+	end
+
+	-- Hunter A P4 (Dive): the caster's falcon; with the permanent falcon's node a Dive out of combat releases it now
+	if skill.needsFalcon and not Companion.ready(player, true) then
+		return false, "cast.error.noFalcon"
 	end
 
 	-- S80 (ROZWOJ 12.5): Arcane Charges now; a weapon change (or the end of combat) takes them off
@@ -1227,7 +1241,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		finished()
 		return true, nil
 	end
-	local handler = HANDLERS[skill.type]
+	-- Hunter A P4: a falcon skill (Dive) is the falcon's own handler, whatever its target type
+	local handler = if skill.needsFalcon then Support.falconDive else HANDLERS[skill.type]
 	if not handler then
 		refund()
 		return false, "error.internal"
@@ -1346,6 +1361,27 @@ end
 -- Cleric A G1 (Steady Hand): the uninterruptible hook keeps `player`'s channel through `event` (Logic/Channel.resists).
 local function steady(player: Player, event: Channel.Event): boolean
 	return Channel.resists(event, SkillService.PassiveHook(player, HealerTrunk.HOOKS.uninterruptible))
+end
+
+-- Hunter A P4 (the Falconer's permanent falcon, Services/HunterFalconService): a Context of `skillId` as the player
+-- would cast it now, also without knowing it (the Crossbow, the Bow's Falcon not bought): the bought rank, else the
+-- rank the character's level allows, at least 1 (Logic/Falcon.rank), with their breakpoint choices and nodes. Nil
+-- without a character of the skill's class, a body or an entity.
+function SkillService.ContextFor(player: Player, skillId: string): Context.Ctx?
+	local char = character(player)
+	local def = SkillData.get(skillId)
+	if not char or not def or def.class ~= char.class then
+		return nil
+	end
+	local caster = EntityService.GetPlayerEntity(player)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not caster or not root then
+		return nil
+	end
+	local rank = Falcon.rank(Paths.skillRank(char, skillId), Skills.rankAt(def, char.level))
+	local skill, behaviour = Paths.effectiveFor(char, skillId, Paths.weaponTypesOf(char.equipment), rank)
+	return Context.new(player, skill, rank, char, caster, root, services, behaviour)
 end
 
 -- S140 Phoenix Heart ---------------------------------------------------------------------------------------------

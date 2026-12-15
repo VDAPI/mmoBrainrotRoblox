@@ -39,6 +39,7 @@ local Companion = require(script.Parent.Parent.Companion)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
 local HealerTrunk = require(ReplicatedStorage.Shared.Logic.HealerTrunk)
+local HunterRules = require(ReplicatedStorage.Shared.Data.HunterRules)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
@@ -201,6 +202,44 @@ end
 -- and a bird drawn by the clients. It cannot be hit, has no HP and draws no attention by itself.
 Support.companion = function(ctx)
 	Companion.start(ctx)
+	return true, nil
+end
+
+-- Hunter A P4 (lowca/A/PROJEKT §3, Data/HunterRules.Falcon): Dive, the Falconer's direction skill (both weapons). The
+-- caster's falcon (the permanent one, the Bow's Falcon or the second bird; SkillService checks needsFalcon) dives at
+-- the target: the skill's dmg % (x Talons), its breakpoint effects and the falcon's touch (Marked Prey, Blinding,
+-- Torment, Whistle). Falcon Shield (diveShield): Dive on an ally (SkillService lets it through) shields them for
+-- diveShieldPct % of their max HP instead.
+Support.falconDive = function(ctx)
+	local target = ctx.target
+	if not target then
+		return false, "cast.error.noTarget"
+	end
+	local rules = HunterRules.Falcon
+	local enemy = ctx.isEnemy(target)
+	local ally = if not enemy and target.kind == "player" then target.player else nil
+	if not enemy and (not ally or ctx.hook("diveShield") <= 0) then
+		return false, "cast.error.invalidTarget"
+	end
+	-- the bird's dive (its event carries the strike's pieces: SkillVfx falconDive extras)
+	if not Companion.flyDive(ctx, target) then
+		return false, "cast.error.noFalcon"
+	end
+	if ally then
+		local amount = ctx.services.Stat.GetValue(ally, "maxHp") * rules.diveShieldPct / 100
+		ctx.shield(target, amount, rules.diveShieldDuration)
+		return true, nil
+	end
+	local pct = ctx.value("dmg") * (if ctx.hook("falconTalons") > 0 then rules.talonsMul else 1)
+	-- not the hunter's shot (Camouflage's crit and the next shot stay); noProc: not a weapon
+	local result = ctx.damage(target, pct, { consumeShot = false, primary = true, noProc = true })
+	if result and not result.dodged then
+		ctx.applyEffects(target, "enemy") -- 10B: the slow
+		Companion.touch(ctx, target, true, true)
+	end
+	if target.kind == "monster" and target.monster then
+		target.monster:AddThreat(ctx.player, 1)
+	end
 	return true, nil
 end
 

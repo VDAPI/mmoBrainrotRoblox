@@ -7095,3 +7095,11 @@
 - Ławice (`ShoalService`, gałąź runtime `shoal`): co 40–60 min jedno łowisko na 8 min, x2 znaleziska, szybsze branie.
 - Mistrz Wędkarski stoi tymczasowo na Łąkach przy Wicie; łowiska `fishing_coast_bay/deep` czekają na Wybrzeże Mgieł
   (wątek świata przenosi mistrza do Portu Mgieł). Rzut przy pełnym plecaku jest blokowany (audyt P5: ryba nie ginie).
+
+
+### Łowca A P4: Sokół Towarzysz i Nurkuj (2026-12-15)
+- Łowca A P4 (Sokolnik): stały sokół (hook `falconCompanion`) wylatuje tylko w walce (skan co 1 s), odlatuje 5 s po
+  walce; bije co 2 s za 25% broni rosnące jak Sokół od rangi 1 (ranga kupiona, inaczej z poziomu, min. 1; łuk i kusza).
+  Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
+- Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
+  10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.

@@ -12732,6 +12732,7 @@ return {
 	["effect.focus"] = "Skupienie",
 	["effect.momentum"] = "Pęd",
 	["effect.trophySeal"] = "Pieczęć Trofeum",
+	["effect.torment"] = "Utrapienie",
 	["effect.focus.desc"] = "Następny strzał silniejszy i przebija.",
 	["effect.momentum.desc"] = "Pełny Pęd: następny strzał silniejszy i spowalnia.",
 	["currency.trophy"] = "Trofea",
