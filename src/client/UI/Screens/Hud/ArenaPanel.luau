@@ -275,7 +275,7 @@ local function ArenaPanel(scope: Scope, props: Props): Instance
 	local flag = scope:New("TextButton")({
 		Name = "Surrender",
 		AnchorPoint = Vector2.new(0, 0),
-		Position = UDim2.new(1, 0, 0, 0),
+		Position = UDim2.fromScale(1, 0),
 		Size = UDim2.fromOffset(FLAG, SCORE + 2 + ROUND),
 		BackgroundTransparency = 1,
 		Visible = canFlag,

@@ -1,6 +1,7 @@
 --!strict
 -- Guide bar under the minimap (S25, DESIGN §23): "→ Blacksmith Dorgan · 84 m ×" while a guide target is set
--- (UI/NavTarget, NavController keeps the distance), "via: <map>" when the target is on another map, a walking
+-- (UI/NavTarget, NavController keeps the distance: since 2026-12-15 to the target itself, also through the portals
+-- on the way, not to the next portal), "via: <map>" when the target is on another map, a walking
 -- arrow while the character walks there by itself. A click on the bar opens the world map on the target and
 -- its card; × ends the guide. Under it the /navdebug line for admins.
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): on a phone the bar left the minimap's column (it

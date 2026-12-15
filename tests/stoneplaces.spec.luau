@@ -141,20 +141,39 @@ T.describe("Map Stone places (owner 2026-12-09)", function()
 		end
 	end)
 
-	T.it("a cave or a crypt has its entrance only", function()
+	-- owner 2026-12-15 (audit R01 teleporty P2): a boss cave also has the place in front of its dungeon (the old
+	-- dungeon stones' landing)
+	T.it("a cave or a crypt has its entrance; a boss cave also its dungeon's", function()
+		local dungeons = 0
 		for _, id in stoneMaps() do
 			if id ~= "city" and not Areas.byMap[id] then
 				local places = StonePlaces.list(id)
 				local map = Maps.get(id) :: Maps.MapDef
+				local door = map.dungeonEntrance
 				T.expect({ id, #places, places[1].id, places[1].x, places[1].z }).toEqual({
 					id,
-					1,
+					if door then 2 else 1,
 					"entry",
 					map.spawn.x,
 					map.spawn.z,
 				})
+				if door then
+					dungeons += 1
+					local place = places[2]
+					T.expect({ id, place.id, place.kind, place.ref, place.x, place.y, place.z }).toEqual({
+						id,
+						StonePlaces.DUNGEON,
+						"dungeon",
+						map.dungeonRegion,
+						door.x,
+						door.y,
+						door.z,
+					})
+					T.expect(StonePlaces.refusal(id, StonePlaces.DUNGEON, 1)).toBeNil()
+				end
 			end
 		end
+		T.expect(dungeons).toBe(4)
 	end)
 
 	T.it("every place of every map has one id and a clean name in pl and en", function()
@@ -164,7 +183,9 @@ T.describe("Map Stone places (owner 2026-12-09)", function()
 				T.expect({ mapId, place.id, seen[place.id] }).toEqual({ mapId, place.id, nil })
 				seen[place.id] = true
 				T.expect(StonePlaces.get(mapId, place.id)).toBe(place)
-				local prefix = if place.kind == "entry" then "entry" else `{place.kind}:{place.ref}`
+				local prefix = if place.kind == "entry" or place.kind == "dungeon"
+					then place.kind
+					else `{place.kind}:{place.ref}`
 				T.expect(place.id).toBe(prefix)
 				for _, lang in { "pl", "en" } do
 					T.expect({ lang, place.nameKey, Locale.has(place.nameKey, lang) })
@@ -268,11 +289,10 @@ T.describe("The Everlasting Map Stone keeps its place (owner 2026-12-09)", funct
 		local gone = stone("stone_map_perm")
 		gone.at, gone.pl = "meadows", "npc:nobody"
 		T.expect({ TeleportStone.isSet(gone, def), TeleportStone.needsPlace(gone, def) }).toEqual({ false, true })
-		-- the Dungeon Stone is whole with its dungeon; a single-use stone never keeps a place
-		local dungeon = stone("stone_dungeon_perm")
-		dungeon.at = "ashen"
-		T.expect(TeleportStone.isSet(dungeon, Items.get("stone_dungeon_perm"))).toBe(true)
-		T.expect(TeleportStone.needsPlace(dungeon, Items.get("stone_dungeon_perm"))).toBe(false)
+		-- set before a boss dungeon (an old everlasting dungeon stone): whole; a single-use stone never keeps a place
+		local dungeon = stone("stone_map_perm")
+		dungeon.at, dungeon.pl = "ashen_cave", StonePlaces.DUNGEON
+		T.expect({ TeleportStone.isSet(dungeon, def), TeleportStone.needsPlace(dungeon, def) }).toEqual({ true, false })
 		local single = stone("stone_map")
 		single.at, single.pl = "meadows", "area:meadows_wolfhills"
 		T.expect(TeleportStone.isSet(single, Items.get("stone_map"))).toBe(false)
@@ -346,5 +366,83 @@ T.describe("The Everlasting Map Stone keeps its place (owner 2026-12-09)", funct
 				T.expect({ lang, key, Locale.has(key, lang) }).toEqual({ lang, key, true })
 			end
 		end
+	end)
+end)
+
+-- Owner 2026-12-15 (audit R01 teleporty P2): every old dungeon stone becomes the new stone 1:1 (Logic/StoneRenames).
+T.describe("Old dungeon stones turn into the Stone of Travel (owner 2026-12-15)", function()
+	local StoneRenames = require("../src/shared/Logic/StoneRenames")
+	local AccountSchema = require("../src/shared/Logic/AccountSchema")
+	local Inventory = require("../src/shared/Logic/Inventory")
+	local Mail = require("../src/shared/Logic/Mail")
+
+	local function old(id: string, extra: { [string]: any }?): any
+		local item: any = { id = id, uid = `u-{id}`, n = 3, rarity = 1, up = 0, bound = true, locked = true }
+		for k, v in extra or {} do
+			item[k] = v
+		end
+		return item
+	end
+
+	T.it("single stones become Stones of Travel, keeping count, uid, binding and lock", function()
+		for _, id in { "stone_dungeon", "stone_dungeon_meadows", "stone_dungeon_frostpeak" } do
+			local item = old(id)
+			T.expect(StoneRenames.apply(item)).toBe(true)
+			T.expect({ id, item.id, item.n, item.uid, item.bound, item.locked, item.at })
+				.toEqual({ id, "stone_map", 3, `u-{id}`, true, true, nil })
+		end
+	end)
+
+	T.it("everlasting ones keep their dungeon as a set place and their rest", function()
+		local fixed = old("stone_dungeon_duskwood_perm", { n = 1, cd = 123 })
+		StoneRenames.apply(fixed)
+		T.expect({ fixed.id, fixed.at, fixed.pl, fixed.cd }).toEqual({
+			"stone_map_perm",
+			"duskwood_cave",
+			StonePlaces.DUNGEON,
+			123,
+		})
+		T.expect(TeleportStone.isSet(fixed, Items.get("stone_map_perm"))).toBe(true)
+		local set = old("stone_dungeon_perm", { n = 1, at = "ashen" })
+		StoneRenames.apply(set)
+		T.expect({ set.id, set.at, set.pl }).toEqual({ "stone_map_perm", "ashen_cave", StonePlaces.DUNGEON })
+		local unset = old("stone_dungeon_perm", { n = 1 })
+		StoneRenames.apply(unset)
+		T.expect({ unset.id, unset.at, unset.pl }).toEqual({ "stone_map_perm", nil, nil })
+		-- idempotent, other items untouched
+		T.expect(StoneRenames.apply(set)).toBe(false)
+		T.expect(StoneRenames.apply(old("stone_map"))).toBe(false)
+		T.expect(StoneRenames.apply(old("stone_return_perm"))).toBe(false)
+	end)
+
+	T.it(
+		"every load renames the backpack, the deposit and quest choices; a single stone's cave counts as visited",
+		function()
+			local data: any = AccountSchema.accountTemplate()
+			local char: any = AccountSchema.characterTemplate()
+			char.inventory =
+				{ ["1"] = old("stone_dungeon_ashen"), ["2"] = old("stone_dungeon_meadows_perm", { n = 1 }) }
+			char.visitedMaps = { city = true }
+			data.characters = { c1 = char }
+			data.deposit.items = { ["1"] = old("stone_dungeon_perm", { n = 1, at = "frostpeak" }) }
+			AccountSchema.migrate(data)
+			T.expect({ char.inventory["1"].id, char.inventory["2"].id, char.inventory["2"].at })
+				.toEqual({ "stone_map", "stone_map_perm", "meadows_cave" })
+			T.expect({ char.visitedMaps.ashen_cave, char.visitedMaps.meadows_cave }).toEqual({ true, nil })
+			T.expect({ data.deposit.items["1"].id, data.deposit.items["1"].at })
+				.toEqual({ "stone_map_perm", "frostpeak_cave" })
+		end
+	)
+
+	T.it("anything coming into a backpack or read from the mail comes renamed", function()
+		local inv: Inventory.Inventory = {}
+		local incoming = old("stone_dungeon_ashen", { locked = nil })
+		Inventory.add(inv, 10, incoming, function(): string
+			return "x"
+		end)
+		T.expect(inv["1"].id).toBe("stone_map")
+		T.expect(incoming.id).toBe("stone_dungeon_ashen") -- the caller's table is untouched
+		local box = Mail.box({ parcels = { p = { items = { old("stone_dungeon_meadows") } } } })
+		T.expect(box.parcels.p.items[1].id).toBe("stone_map")
 	end)
 end)

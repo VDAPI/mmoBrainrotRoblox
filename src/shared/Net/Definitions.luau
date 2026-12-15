@@ -215,6 +215,14 @@ local Definitions: { [string]: Definition } = {
 	-- 2026-12-13: the boss's arrival scene in its chamber (region, arena centre: Vector3, spawnAt: server time the boss
 	-- rises, first: boolean = the character's first fight with this boss, lochy R01); Controllers/BossIntroController
 	BossIntro = { kind = "event", dir = "s2c" },
+	-- audit lochy 2026-12-15: a fighter drives the Thorn of Vael into the fallen Vaelgrath (the prompt on the boss while
+	-- its model attribute FinisherUntil is ahead; Controllers/BossArenaController)
+	BossFinisher = { kind = "event", dir = "c2s", rate = 2, args = {} },
+	-- lochy-R01: the note line under the boss bar (key, args?): a threat's hint (Data/Bosses.school) for a fighter who
+	-- never beat the boss, or a story line (the queen's name)
+	BossHint = { kind = "event", dir = "s2c" },
+	-- lochy-R01 (Morvane "the queen's name"): speak the name while the boss falters -> ok
+	BossSpeakName = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
 	-- audit lochy-R01 P5: "Notify me" at a taken gate (region, true = join the queue, false = leave it) -> (ok, errKey?)
@@ -250,6 +258,10 @@ local Definitions: { [string]: Definition } = {
 	-- (npcId, questId) the right answer of a quest talk step (Logic/QuestTalk) counts its talk / deliver objective
 	QuestTalk = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
 	QuestAccept = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
+	-- Q-fundament (Logic/QuestFocus, character.quests.focus): lead the world guide to one quest (key, "main" = the
+	-- story) / follow (true) or stop following (false) a quest in the tracker: (key) / (key, on) -> (ok, errKey?)
+	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	QuestFollow = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (npcId)
 	DailyClaim = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (contract index)
 	-- S159: one free reroll of an open daily contract a day (contract index)

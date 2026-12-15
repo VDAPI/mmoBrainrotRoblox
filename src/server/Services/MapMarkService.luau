@@ -1,7 +1,7 @@
 --!strict
 -- Own map marks (S25, DESIGN §23): up to Config.Nav.maxMarks per character in `character.mapMarks`
--- ({ map, x, z, icon }, map-relative studs). No text of their own: an icon from Data/MapMarks, the client names
--- the mark after the nearest NPC or monster area. Remotes MapMarkAdd(map, x, z, icon) and MapMarkRemove(index)
+-- ({ map, x, z, icon }, map-relative studs). No text typed by the player: the icon id is also the mark's short name
+-- from the fixed list of Data/MapMarks (audit R01 P8), so the server accepts only ids from that list. Remotes MapMarkAdd(map, x, z, icon) and MapMarkRemove(index)
 -- check the map, the bounds of the map, the icon and the limit (types and rate in Net/Definitions).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

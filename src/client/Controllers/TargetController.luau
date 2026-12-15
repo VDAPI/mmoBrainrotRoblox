@@ -206,10 +206,6 @@ end
 -- the server: the attributes the server puts on every character (PvpZone, PvpEnabled, GuildTag: guild tags are unique;
 -- DuelId on both duelists while a duel runs) and our own state (party roster, guild tag and its protection setting,
 -- arena match).
-local function numberAttribute(model: Model?, name: string): number?
-	local value = if model then model:GetAttribute(name) else nil
-	return if type(value) == "number" then value else nil
-end
 
 -- 2026-12-15 pvp_ochrona (P1): whether `other` hit us recently enough to answer whatever the level gap (PvpService
 -- publishes `pvp.provokers`: UserId -> server time the provocation ends).

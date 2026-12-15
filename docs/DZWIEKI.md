@@ -171,8 +171,49 @@ Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesu
 | vs_music_cutscene_epic | cutscenki podniosłe (rozdziały) | [A Legend Will Rise (Orchestral) · CodeManu](https://opengameart.org/content/a-legend-will-rise-orchestral) |
 | vs_music_menu | wybór postaci | [Medieval: Exploration · RandomMind](https://opengameart.org/content/medieval-exploration) |
 
+## Do wgrania: Azgor i Vaelgrath (audyt lochy 2026-12-15)
+
+Gra ma już miejsca na te pliki (`Sfx.BOSS_OWN`, `Music.BY_BOSS`). Dopóki plik nie ma ID w `Data/AudioIds`, gra
+wspólny zestaw bossów i wspólną muzykę walki, więc można wgrywać po jednym. Szukać CC0 (opengameart.org, freesound.org
+z filtrem CC0), OGG, głośność jak reszta paczki (-16 LUFS muzyka). Najpierw ryk i muzyka.
+
+| Plik | Klucz w grze | Czego szukać |
+|---|---|---|
+| vs_boss_azgor_roar_1 | boss.azgor.roar | niski ryk demona ognia z trzaskiem płomieni, ok. 1,5 s |
+| vs_boss_azgor_phase_1 | boss.azgor.phase | uderzenie młota o kowadło + buchnięcie pieca (miech) |
+| vs_boss_azgor_death_1 | boss.azgor.death | gasnący żar: syk lawy stygnącej w wodzie, długi wydech, ok. 3 s |
+| vs_boss_azgor_attack_1 | boss.azgor.attack | ciężkie uderzenie miecza w kamień z wybuchem ognia |
+| vs_boss_vaelgrath_roar_1 | boss.vaelgrath.roar | ryk dużego smoka (nie ten sam co ryk gracza), echo w jaskini |
+| vs_boss_vaelgrath_phase_1 | boss.vaelgrath.phase | łopot wielkich skrzydeł + wycie wiatru (start lotu, burza) |
+| vs_boss_vaelgrath_breath_1 | boss.vaelgrath.attack | mroźny oddech: syk pary i trzask zamarzającego lodu |
+| vs_boss_vaelgrath_fall_1 | boss.vaelgrath.death | upadek ciężkiego cielska na lód, pękający lód, ok. 3 s |
+| vs_music_boss_azgor | muzyka walki z Azgorem | epicka pętla z kuźnią: bębny, młoty, niskie dęte (CC0) |
+| vs_music_boss_vaelgrath | muzyka walki z Vaelgrathem (finał gry) | orkiestra z chórem, zimowa, kulminacyjna pętla (CC0) |
+
+Meteor i kule ognia Azgora już teraz grają niżej niż czary Maga (`boss.azgor.meteor`, `boss.azgor.fireballs`, bez
+nowych plików).
+
+## Do wgrania: własne dźwięki Grimroka i Morvane (lochy-R01, 2026-12-15)
+
+Sloty są w kodzie. Dopóki pliku nie ma w `Data/AudioIds`, gra wspólny zestaw bossów (ryk, atak, śmierć, faza) albo
+wspólna muzyka `vs_music_boss`. Wystarczy wgrać plik o tej nazwie i dopisać jego id do `Data/AudioIds`.
+
+| plik | co | czego szukać (CC0) |
+|---|---|---|
+| vs_boss_grimrok_roar_1, vs_boss_grimrok_roar_2 | Grimrok: ryk (wejście, fazy) | goblin warchief roar |
+| vs_boss_grimrok_cry_1, vs_boss_grimrok_cry_2 | Grimrok: okrzyk przy Skoku i Rozłupaniu | goblin war cry, short shout |
+| vs_boss_grimrok_bomb_1, vs_boss_grimrok_bomb_2 | Grimrok: syk i wybuch bomby | fuse hiss, small bomb pop |
+| vs_boss_grimrok_attack_1 | Grimrok: cios | heavy cleaver chop |
+| vs_boss_grimrok_phase_1 | Grimrok: zmiana fazy | war drum boom |
+| vs_boss_grimrok_death_1 | Grimrok: śmierć | goblin death scream |
+| vs_boss_morvane_roar_1, vs_boss_morvane_roar_2 | Morvane: zawodzenie (wejście, fazy) | banshee wail |
+| vs_boss_morvane_phase_1 | Morvane: dzwon na zmianę fazy | deep bell toll |
+| vs_boss_morvane_attack_1 | Morvane: czar | dark spell cast |
+| vs_boss_morvane_death_1 | Morvane: śmierć | ghost wail fading |
+| vs_music_boss_grimrok | muzyka walki z Grimrokiem | bębny wojenne (tribal war drums loop) |
+| vs_music_boss_morvane | muzyka walki z Morvane | chór lub organy (dark choir / organ loop) |
+
 ## Dalej (opcjonalnie)
 
-- Bossowie mają na razie jeden wspólny zestaw (ryk, atak, śmierć, faza); własny zestaw bossa = nowe nazwy w
-  `Sfx.UPLOADS` dla `boss.<id>.*`.
+- Własny zestaw innego bossa = nazwy w `Sfx.BOSS_OWN` (plik bez ID gra wspólny).
 - Umiejętności nadal grają dźwięki Creator Store z S111–S145 (osobny etap, gdy właściciel zechce).

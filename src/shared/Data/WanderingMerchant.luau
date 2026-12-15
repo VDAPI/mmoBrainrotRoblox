@@ -218,17 +218,6 @@ local CONSUMABLES: { PoolEntry } = {
 		weight = 2,
 	},
 	{
-		key = "con_stone_dungeon",
-		kind = "item",
-		id = "stone_dungeon",
-		n = 1,
-		currency = "gold",
-		price = 2100, -- owner 2026-12-11: stones dearer (Portal Master 2400)
-		minLevel = 10,
-		limit = 2,
-		weight = 2,
-	},
-	{
 		key = "con_protection",
 		kind = "item",
 		id = "scroll_protection",

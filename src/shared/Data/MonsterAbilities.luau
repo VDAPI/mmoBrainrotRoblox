@@ -8,8 +8,8 @@
 -- windup: seconds the red telegraph fills before the hit lands
 -- damage: multiplier of the monster's attack; element optional
 -- S134c (world event commander, Data/WorldEvents.kinds.invasion.commanderAbilities): the bosses 2.0 fields of
--- Data/Bosses read by Logic/BossMechanics: `avoid` (a big blow to dodge, windup >= 1.8 s), `mechanic = "split"` with
--- `split.missAll` (stand together in the golden circle, windup >= 3 s), plus `fromHp` (used only at or below this
+-- Data/Bosses read by Logic/BossMechanics: `avoid` (a big blow to dodge, windup >= 1.8 s), `mechanic = "split"` (stand
+-- together in the golden circle, windup >= 3 s; 2026-12-15 the rule of every boss, Data/Bosses.SPLIT), plus `fromHp` (used only at or below this
 -- share of the max HP) and `leap` (the monster lands in the area). Ordinary Elite II abilities have none of them.
 -- S134e (KITS): every Elite II of a spawner (and of the last Invasion wave) also has the kit `elite2` (Crushing Blow,
 -- Pounce, the throw at a fleeing target), every Elite the kit `elite` (Heavy Blow). The kit's fields, read by
@@ -30,7 +30,6 @@
 -- the jump's height per stud of travel, held within `arcMin`..`arcMax` studs x the monster's look scale (0 = a run on
 -- the ground). The clients read the flight from the model's Dash* attributes (docs/ANIM-WZORCE "Server data").
 
-export type SplitSpec = { missAll: number }
 export type GapRamp = { from: number, perLevel: number, maxSteps: number }
 -- S134e: the regular ranged attack of a kit at a fleeing target (x the monster's attack, every interval x intervalMul;
 -- gapRamp as a lethal blow's: the farther below the monster the fleeing player is, the harder it hits)
@@ -62,7 +61,6 @@ export type Ability = {
 	-- S134c: the bosses 2.0 fields (Logic/BossMechanics; only the split mechanic for monsters)
 	avoid: boolean?,
 	mechanic: ("split" | "mark" | "channel")?,
-	split: SplitSpec?,
 	fromHp: number?,
 	leap: boolean?,
 	-- S134e: the kit fields (see the header)
@@ -231,7 +229,6 @@ local ABILITIES: { [string]: Ability } = {
 		damage = 17.5,
 		cooldown = 24,
 		mechanic = "split",
-		split = { missAll = 0.33 },
 		fromHp = 0.6,
 	},
 	-- S134e: the Elite II kit (owner 2026-10-15: a blow that nearly one-shots at the monster's level advantage, and no

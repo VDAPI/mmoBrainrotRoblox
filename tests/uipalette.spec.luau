@@ -152,6 +152,35 @@ describe("S136 pairs: HUD tiles, plates, medals, chat", function()
 		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.iron.raised) >= UiPalette.MIN_TEXT).toBe(true)
 		expect(Contrast.contrast(UiPalette.medal.gold, UiPalette.paper.raised) >= UiPalette.MIN_TEXT).toBe(true)
 	end)
+
+	it("keeps gold for quests on the map (owner 2026-12-15, minimap audit P3)", function()
+		-- hue (degrees) and saturation of a hex colour
+		local function hueSat(hex: string): (number, number)
+			local r, g, b = Contrast.rgb(hex)
+			local hi, lo = math.max(r, g, b), math.min(r, g, b)
+			if hi == lo then
+				return 0, 0
+			end
+			local d = hi - lo
+			local h = if hi == r then ((g - b) / d) % 6 elseif hi == g then (b - r) / d + 2 else (r - g) / d + 4
+			return h * 60, d / hi
+		end
+		local questHue = hueSat(UiPalette.map.quest)
+		local map = UiPalette.map :: any
+		for _, key in { "vein", "node", "flag", "guide", "famAnimal" } do
+			local hue, sat = hueSat(map[key])
+			local apart = math.abs(hue - questHue)
+			apart = math.min(apart, 360 - apart)
+			expect(map[key] ~= map.quest).toBe(true)
+			expect(apart >= 15 or sat < 0.3).toBe(true)
+		end
+		-- the four threat colours of the dots differ from each other
+		local seen: { [string]: boolean } = {}
+		for _, key in { "threatEasy", "threatEven", "threatHard", "threatDeadly" } do
+			expect(seen[map[key]]).toBe(nil)
+			seen[map[key]] = true
+		end
+	end)
 end)
 
 describe("Rarity colours on parchment and iron (S135)", function()

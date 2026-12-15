@@ -394,6 +394,25 @@ function ContractService.AddMarks(player: Player, amount: number): number?
 	return marks
 end
 
+-- Owner 2026-12-15 (audit R01 powtarzalne): Hunter's Marks from another source (the daily / weekly notices and their
+-- chests, QuestService.give); positive amounts only. The whole branch is written when the save has none yet.
+function ContractService.GrantMarks(player: Player, amount: number): number?
+	local char = character(player)
+	local n = math.floor(amount)
+	if not char or n <= 0 then
+		return nil
+	end
+	local state = stateOf(char)
+	if type((char.quests :: any).contract) ~= "table" then
+		state.marks += n
+		write(player, state)
+		return state.marks
+	end
+	local marks = state.marks + n
+	PlayerStateService.Set(player, { "character", "quests", "contract", "marks" }, marks)
+	return marks
+end
+
 export type Info = { done: number, extra: number, active: number, ready: number, eligible: number, marks: number }
 
 -- /contract info

@@ -1182,7 +1182,7 @@ local OLD_III_DATA: { [string]: any } = {
 		turnIn = "captain",
 		objectives = { { type = "boss", n = 1, boss = "azgor" } },
 		gold = (60 + 45 * 70) * 3,
-		items = { { id = "stone_dungeon_ashen", n = 1 } },
+		items = { { id = "stone_map", n = 1 } }, -- owner 2026-12-15: was the Ashen dungeon stone (Logic/StoneRenames)
 	},
 }
 

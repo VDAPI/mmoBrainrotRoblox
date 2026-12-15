@@ -89,6 +89,12 @@ export type EffectKind =
 	-- S142 (Storm Armor, Logic/Shock): own; while it lasts a monster's melee blow on the bearer is struck back for
 	-- value % of the bearer's magic attack in lightning (at most once per Data/Skills.SHOCK.armorGap s per attacker)
 	| "stormArmor"
+	-- Hunter A (Data/HunterRules): own counters with stacks, drawn by Hud/HunterMeter. Focus: charges of the Marksman's
+	-- standing shot (HunterRules.Focus); Momentum: stacks of the Skirmisher's moving shot (HunterRules.Momentum)
+	| "focus"
+	| "momentum"
+	-- Hunter A: Trophy Seal, a spent Trophy: value = % damage (HunterRules.Trophies.seal*)
+	| "trophySeal"
 
 export type SkillEffect = {
 	kind: EffectKind,
@@ -371,6 +377,12 @@ export type SkillDef = {
 	-- S145 (Logic/Faith, Rebuke): a hit of the skill breaks an enemy player's channel, aim or beam (Logic/Channel event
 	-- "interrupt"); monsters' casts and a boss's channel (BossMechanics: only damage breaks it) never
 	interrupt: boolean?,
+	-- Hunter A (HunterRules.Snare): "cluster" = the skill picks its own point under the nearest group of enemies
+	-- (Logic/HunterSnare.clusterPoint, Logic/SkillAim auto mode); nil = aimed as its target mode says
+	autoAim: "cluster"?,
+	-- Hunter A (HunterRules.Falcon): the cast needs the caster's falcon (the permanent one or the Bow's Falcon); without
+	-- one "cast.error.noFalcon"
+	needsFalcon: boolean?,
 	-- filled only by Logic/Skills.effective from breakpoints and node mods (ROZWOJ 2.7)
 	selfEffects: { SkillEffect }?,
 	allyEffects: { SkillEffect }?,

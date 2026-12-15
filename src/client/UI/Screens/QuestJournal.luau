@@ -91,6 +91,8 @@ export type Props = {
 	OpenShop: (() -> ())?,
 	-- owner 2026-12-07: a card's "◎ Map" (the world map centred on the quest's target)
 	ShowOnMap: ((target: QuestText.Target) -> ())?,
+	-- audit R01 P2 (2026-12-15): a card's "Idź do" (the walk to the quest's target), beside every "◎ Map"
+	GoTo: ((target: QuestText.Target) -> ())?,
 }
 
 -- S102: whether a page key has text in both languages (page variants of `recall`).
@@ -249,20 +251,36 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		end)
 	)
 
-	-- "◎ Map": the target is found on the click (the live state), nil without a map to show
+	-- "◎ Map": the target is found on the click (the live state), nil without a map to show. Audit R01 P2: every card
+	-- with "◎ Map" gets "Idź do" to the same target too (`card` adds it from `goTos`).
+	local goTos: { [() -> ()]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
 	local function onMap(find: () -> QuestText.Target?): (() -> ())?
 		local show = props.ShowOnMap
 		if not show then
 			return nil
 		end
-		return function()
-			local target = find()
-			if target then
-				show(target)
-			else
-				Toast.push(Text.now("quest.card.noMap"), "info")
+		local function live(action: (target: QuestText.Target) -> ()): () -> ()
+			return function()
+				local target = find()
+				if target then
+					action(target)
+				else
+					Toast.push(Text.now("quest.card.noMap"), "info")
+				end
 			end
 		end
+		local map = live(show)
+		local goTo = props.GoTo
+		if goTo then
+			goTos[map] = live(goTo)
+		end
+		return map
+	end
+	local function card(s: Scope, use: Fusion.Use, spec: QuestCard.Spec): Instance
+		if spec.OnMap and not spec.OnGoTo then
+			spec.OnGoTo = goTos[spec.OnMap]
+		end
+		return QuestCard.new(s, use, spec)
 	end
 
 	-- "Track" / "Untrack" of a card (`focus` nil = the story quest)
@@ -321,7 +339,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 	-- An active side or boss quest's card.
 	local function activeSideCard(s: Scope, use: Fusion.Use, q: any, quest: Quests.SideQuest, entry: any): Instance
 		local rows = QuestText.rows(use, quest.objectives, entry.progress, quest.turnIn)
-		return QuestCard.new(s, use, {
+		return card(s, use, {
 			Id = quest.id,
 			Category = Quests.categoryOf(quest.id),
 			Title = Text.get(use, `quest.{quest.id}.title`),
@@ -351,7 +369,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		giver: string?,
 		status: string?
 	): Instance
-		return QuestCard.new(s, use, {
+		return card(s, use, {
 			Id = `offer:{id}`,
 			Category = category,
 			Title = Text.get(use, `quest.{id}.title`),
@@ -395,7 +413,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			end
 			table.insert(
 				into,
-				QuestCard.new(s, use, {
+				card(s, use, {
 					Id = `{prefix}{i}`,
 					LayoutOrder = i,
 					Category = prefix,
@@ -476,7 +494,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				-- S29: every objective stays (finished ones green), then "Return to: <NPC>" (Logic/QuestRows)
 				local rows = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
 				local mainQuest = quest
-				add(QuestCard.new(s, use, {
+				add(card(s, use, {
 					Id = quest.id,
 					Category = "main",
 					Title = Text.get(use, `quest.{quest.id}.title`),
@@ -737,7 +755,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				local have = math.min(contract.progress, n)
 				local finished = contract.progress >= n
 				-- owner 2026-10-21: one short line, the captaincy's words behind the "i"
-				add(QuestCard.new(s, use, {
+				add(card(s, use, {
 					Id = "bossContract",
 					Category = "weekly",
 					Title = Text.get(use, "quest.bossContract.title"),
@@ -984,7 +1002,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							})
 						)
 					end
-					add(QuestCard.new(s, use, {
+					add(card(s, use, {
 						Id = contract.id,
 						Category = "contract",
 						Title = `{contract.level}. {QuestText.contractMonster(lookup, contract)}`,
