@@ -115,7 +115,8 @@ end
 local function drawContext(char: Types.CharacterData): QuestLogic.DrawContext
 	local quests: any = char.quests
 	local state = Contracts.stateOf(quests)
-	local side = if type(quests.side) == "table" then next(quests.side) ~= nil else false
+	local active = if type(quests.side) == "table" then quests.side.active else nil
+	local side = type(active) == "table" and next(active) ~= nil
 	local handin = #state.active > 0 or #Contracts.eligible(state, char.level) > 0 or quests.main ~= nil or side
 	return { handin = handin }
 end
