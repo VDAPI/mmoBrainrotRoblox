@@ -161,7 +161,7 @@ Wątek „Upiększ wjazd do miasta i Łąki” trzyma się środka miasta, a wja
 3. Wóz z posterunku do odwiedzonych posterunków za drobne złoto? *Domyślnie: tak.*
 4. Wielkość v2 (teren ok. 4,5× dziś, z wybrzeżem ok. 5×): zostaje, a przycinamy dopiero, jeśli S1 pokaże problem z telefonem/startem? *Domyślnie: tak.*
 
-5. Wybrzeże Mgieł: co sprzedają kupcy w porcie? Właściciel: lepsze wędki + ich ulepszanie, unikalne towary (§12). *Rybak = Mistrz Wędkarski z wątku łowienia (§12). Domyślnie reszta:, kupiec zamorski
+5. Wybrzeże Mgieł: co sprzedają kupcy w porcie? Właściciel: lepsze wędki + ich ulepszanie, unikalne towary (§12). *Rybak = Mistrz Wędkarski z wątku łowienia (§12). Domyślnie reszta: kupiec zamorski
    (rzadkie materiały i barwniki za złoto, asortyment zmienia się co tydzień), szkutnik z kosmetykami „morskimi”
    (wygląd wierzchowca/stroju, bez statystyk).* Wybrzeże bez limitu poziomu, expowiska 10–20? *Domyślnie: tak.*
 
