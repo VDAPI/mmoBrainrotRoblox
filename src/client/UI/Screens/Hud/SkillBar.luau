@@ -329,16 +329,18 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 					TextColor3 = Theme.Iron.TextMuted,
 					Visible = empty,
 				}),
-				-- the one veil of a state channel: grey for the wrong weapon (S18), dim for no mana / energy
+				-- the one veil of a state channel: grey for the wrong weapon (S18), lighter grey out of range (S28), dim
+				-- for no mana / energy
 				scope:New("Frame")({
 					Name = "StateTint",
 					Size = UDim2.fromScale(1, 1),
 					BackgroundColor3 = Theme.Shade,
 					BackgroundTransparency = scope:Computed(function(use): number
-						return if use(wrongWeapon) then 0.35 else 0.5
+						local c = use(channel)
+						return if c == "weapon" then 0.35 elseif c == "range" then 0.55 else 0.5
 					end),
 					Visible = scope:Computed(function(use): boolean
-						return use(wrongWeapon) or use(short)
+						return use(channel) ~= nil
 					end),
 					ZIndex = 2,
 					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
