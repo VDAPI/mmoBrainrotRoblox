@@ -1,23 +1,26 @@
 --!strict
--- Achievements (S151, docs/DESIGN.md §20b): counts game events into the account and character counters
--- (Logic/Achievements), marks achievements done and gives their rewards (a title, a cosmetic, Dragon Shards once per
--- account, a little gold), then tells the client (AchievementDone; AchievementController shows the toast).
--- Sources: QuestEvents (every service fires there; nothing calls this service) plus the two signals QuestService also
--- listens to, CombatService.MonsterKilled ("kill", with the hideout) and LevelService.LevelChanged ("level").
--- Entering the world applies Achievements.backfill (old progress the save proves; idempotent) with one summary toast
--- and at most Config.Achievements.backfillToastMax single ones.
+-- Kronika Czynów (powroty/kronika 2026-12-15, replaces the S151 achievements): counts game events into the counters
+-- (Logic/Achievements: a character's own statistics plus the account totals), marks deeds done on the account and gives
+-- their reward (a title or an existing cosmetic; never Dragon Shards), then the Glory milestones (every
+-- Data/Achievements.GLORY_STEP). The client hears AchievementDone (AchievementController: one toast); a gold or
+-- legendary deed earned in play is one line in every chat of the server (SystemMessage "ach.announce").
+-- Sources: QuestEvents (every service fires there; nothing calls this service) plus CombatService.MonsterKilled ("kill",
+-- with the hideout) and LevelService.LevelChanged ("level"). Feats come from FightLogService.End ("fight": the
+-- server's own meter of a finished fight), secrets from deaths and fish.
+-- Entering the world applies Achievements.backfill (what the save proves and the account totals over every character;
+-- idempotent): everything met meanwhile is granted QUIETLY (no toast, no announcement, no season points) and one
+-- summary notice follows ({ backfill = n, glory = g }), never a flood.
+-- Hook for the season pass and others: AchievementService.DeedEarned (player, id, rank, glory, quiet) after each deed
+-- (`quiet` = the catch-up on entering). SeasonService.Deed(player, 1) listens to it for the deeds earned in play (the
+-- one connection in Start; the season source "deed", Data/Seasons.DEED_ACTIVE).
 -- Hot path: a kill arrives for every credited player. One pass of Logic per event without a yield, the branch tables
--- cached per character, achievements looked up by counter (Data/Achievements.byCounter), and only the changed leaves
--- written ({ "character", "ach", "c", "kills" } …), so the state diff of a kill stays a few numbers.
--- S151b: AchievementTrack follows / stops following an achievement in the HUD tracker (Logic/Achievements.canTrack,
--- character.ach.track); a done achievement leaves the tracker in grant.
+-- cached per character, deeds looked up by counter (Data/Achievements.byCounter), and only the changed leaves written
+-- ({ "character", "ach", "c", "kills" }, { "account", "ach", "c", "kills" }), so the state diff of a kill stays a few
+-- numbers.
 -- S151c: the bestiary (Logic/Bestiary, character.ach.b / bd): kills of monsters (MonsterKilled, no boss helpers) and
 -- bosses (the rewarded wins of QuestEvents "boss" / "worldboss"), drops seen (QuestEvents "drop"); a crossed tier sends
--- AchievementDone { bestiary, tier, points }, a complete region grants bestiary_<region> (counter bestiaryRegions), and
+-- AchievementDone { bestiary, tier, points }, a complete region counts in bestiaryRegions (deed bestiary_<region>), and
 -- the mastered entries give the hook vs_<family> through CombatService.RegisterHookProvider (cached per character).
--- Owner 2026-12-09: while Config.Achievements.paused the counters and the bestiary keep counting (the statistics book)
--- but nothing is granted (grantAll gives nothing, so no reward, toast or season points) and AchievementTrack only stops
--- following.
 -- powroty/bestiariusz 2026-12-15 (owner accepted the audit): the bestiary is knowledge, not an achievement reward, so it
 -- works while the achievements are paused: every crossed tier sends its notice (tier 1 = "new entry"), the mastered
 -- entries give the family hook, a mastered region refreshes the titles (Data/Titles req "bestiary"). The named
@@ -32,17 +35,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local AchData = require(Shared.Data.Achievements)
+local Achievements = require(Shared.Logic.Achievements)
 local BestiaryData = require(Shared.Data.Bestiary)
 local Bestiary = require(Shared.Logic.Bestiary)
 local Bonuses = require(Shared.Data.Bonuses)
 local Bosses = require(Shared.Data.Bosses)
-local Achievements = require(Shared.Logic.Achievements)
-local Analytics = require(script.Parent.Parent.Analytics)
-local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Records = require(Shared.Logic.Records)
+local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
 
 local log = Log.new("AchievementService")
@@ -62,6 +64,8 @@ local AchievementService = {
 		"CombatService",
 		"ResourceService",
 	},
+	-- (player, deedId, rank, glory, quiet): a deed was earned (quiet = the catch-up on entering the world)
+	DeedEarned = Signal.new(),
 }
 
 local PlayerStateService: any
@@ -73,15 +77,14 @@ local CombatService: any
 local ResourceService: any
 local SeasonService: any -- S152: season pass points (registry.Get only, no Deps)
 
--- Seconds after entering the world before the catch-up toasts (the HUD is up by then).
-local BACKFILL_TOAST_DELAY = 4
+-- Seconds after entering the world before the catch-up notice (the HUD is up by then).
+local BACKFILL_DELAY = 4
+
+-- The ranks announced to the whole server when earned in play.
+local ANNOUNCED: { [string]: boolean } = { gold = true, legendary = true }
 
 -- The live branches of the player's account and character (the save's own tables), rebuilt when the character changes.
 local cache: { [Player]: { character: any, st: State } } = {}
-
-local function rootOf(counter: string): string
-	return if Achievements.scopeOf(counter) == "account" then "account" else "character"
-end
 
 local function stateOf(player: Player): State?
 	if not PlayerStateService.HasState(player) then
@@ -100,75 +103,65 @@ local function stateOf(player: Player): State?
 	return st
 end
 
-export type Payload = { id: string, reward: { title: string?, cosmetic: string?, shards: number?, gold: number? } }
+export type Payload = { id: string?, milestone: number?, rank: string?, glory: number?, reward: AchData.Reward }
 
--- Marks `def` done and gives its reward. Done (and the shards' paid flag) are written before anything that could
--- yield, so the same achievement never pays twice. Nil when it was done already.
-local function grant(player: Player, st: State, def: AchDef): Payload?
-	local root = rootOf(def.counter)
-	local branch = if root == "account" then st.acc else st.chr
-	if branch.done[def.id] ~= nil then
+-- Gives a reward (a title refreshes the shown titles; a cosmetic is granted quietly: the toast names it).
+local function giveReward(player: Player, reward: AchData.Reward)
+	if reward.title then
+		TitleService.Refresh(player)
+	end
+	if reward.cosmetic then
+		CosmeticService.Grant(player, reward.cosmetic, nil, true)
+	end
+end
+
+-- Marks `def` done on the account and gives its reward. Done is written before anything that could yield, so the same
+-- deed never pays twice. Nil when it was done already.
+local function grant(player: Player, st: State, def: AchDef, quiet: boolean): Payload?
+	if st.acc.done[def.id] ~= nil then
 		return nil
 	end
 	local now = os.time()
-	branch.done[def.id] = now
-	PlayerStateService.Set(player, { root, "ach", "done", def.id }, now)
-	local paid = st.acc.paid or {}
-	local r = Achievements.reward(def, paid)
-	if r.shards > 0 then
-		paid[def.id] = true
-		st.acc.paid = paid
-		PlayerStateService.Set(player, { "account", "ach", "paid", def.id }, true)
-		if root == "character" then
-			-- S151b: the window shows the amount only on the character that received it
-			local here = st.chr.paidHere or {}
-			here[def.id] = true
-			st.chr.paidHere = here
-			PlayerStateService.Set(player, { "character", "ach", "paidHere", def.id }, true)
-		end
-		local total = PlayerStateService.Update(player, { "account", "dragonShards" }, function(value: number?)
-			return (value or 0) + r.shards
-		end)
-		Analytics.shards(player, r.shards, total, "achievement")
+	st.acc.done[def.id] = now
+	PlayerStateService.Set(player, { "account", "ach", "done", def.id }, now)
+	giveReward(player, def.reward)
+	log:info("%s: deed %s (%s)", player.Name, def.id, def.rank)
+	AchievementService.DeedEarned:Fire(player, def.id, def.rank, def.points, quiet)
+	if not quiet and ANNOUNCED[def.rank] then
+		local character = PlayerStateService.GetCharacter(player)
+		Net.FireAll("SystemMessage", "ach.announce", {
+			name = if character then character.name else player.DisplayName,
+			deed = `@ach.{def.id}.name`,
+			rank = `@ach.rank.{def.rank}`,
+		})
 	end
-	if r.gold > 0 then
-		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(value: number?)
-			return (value or 0) + r.gold
-		end)
-		Analytics.gold(player, r.gold, balance, "achievement")
-	end
-	-- S151b: a done achievement is not followed any more
-	local _, _, untracked = Achievements.setTracked(st, def.id, false)
-	if untracked then
-		PlayerStateService.Set(player, { "character", "ach", "track" }, table.clone(Achievements.tracked(st)))
-	end
-	if r.title then
-		TitleService.Refresh(player)
-	end
-	if r.cosmetic then
-		-- quiet: the achievement's toast names it; an owned one (bought or earned before) is simply kept
-		CosmeticService.Grant(player, r.cosmetic, nil, true)
-	end
-	log:info("%s: achievement %s (%d shards)", player.Name, def.id, r.shards)
-	return {
-		id = def.id,
-		reward = {
-			title = r.title,
-			cosmetic = r.cosmetic,
-			shards = if r.shards > 0 then r.shards else nil,
-			gold = if r.gold > 0 then r.gold else nil,
-		},
-	}
+	return { id = def.id, rank = def.rank, glory = def.points, reward = def.reward }
 end
 
--- Applies counter changes and writes the changed leaves; returns the achievements met and not done, in order.
+-- The Glory milestones reached and not given yet: marked and rewarded.
+local function grantMilestones(player: Player, st: State): { Payload }
+	local out: { Payload } = {}
+	for _, m in Achievements.milestonesDue(st) do
+		local now = os.time()
+		st.acc.done[m.id] = now
+		PlayerStateService.Set(player, { "account", "ach", "done", m.id }, now)
+		giveReward(player, m.reward)
+		log:info("%s: glory milestone %d", player.Name, m.glory)
+		table.insert(out, { milestone = m.glory, reward = m.reward })
+	end
+	return out
+end
+
+-- Applies counter changes and writes the changed leaves; returns the deeds met and not done, in order.
 local function applyEntries(player: Player, st: State, entries: { Entry }): { string }
 	local newly: { string } = {}
 	local seen: { [string]: boolean } = {}
 	for _, e in entries do
-		local result = Achievements.apply(st, e.counter, e.mode, e.value, e.key)
-		if result.changed then
-			local root = rootOf(e.counter)
+		local result = Achievements.apply(st, e.counter, e.mode, e.value, e.key, e.only)
+		for root, changed in { character = result.chr, account = result.acc } do
+			if not changed then
+				continue
+			end
 			local branch = if root == "account" then st.acc else st.chr
 			PlayerStateService.Set(player, { root, "ach", "c", e.counter }, branch.c[e.counter])
 			if e.mode == "set" and e.key then
@@ -185,18 +178,24 @@ local function applyEntries(player: Player, st: State, entries: { Entry }): { st
 	return newly
 end
 
-local function grantAll(player: Player, st: State, ids: { string }): { Payload }
+-- Grants `ids` (and the milestones they reach); in play each is told to the client.
+local function grantAll(player: Player, st: State, ids: { string }, quiet: boolean): { Payload }
 	local out: { Payload } = {}
-	if Config.Achievements.paused then
-		return out
-	end
 	for _, id in ids do
 		local def = AchData.get(id)
-		if def then
-			local payload = grant(player, st, def)
-			if payload then
-				table.insert(out, payload)
-			end
+		local payload = if def then grant(player, st, def, quiet) else nil
+		if payload then
+			table.insert(out, payload)
+		end
+	end
+	if #out > 0 then
+		for _, payload in grantMilestones(player, st) do
+			table.insert(out, payload)
+		end
+	end
+	if not quiet then
+		for _, payload in out do
+			Net.Fire(player, "AchievementDone", payload)
 		end
 	end
 	return out
@@ -224,16 +223,8 @@ local function familyHooks(player: Player): { [string]: number }
 	return hooks
 end
 
-local function grantAndTell(player: Player, st: State, ids: { string }): number
-	local granted = grantAll(player, st, ids)
-	for _, payload in granted do
-		Net.Fire(player, "AchievementDone", payload)
-	end
-	return #granted
-end
-
 -- Counts `n` kills of bestiary entry `id` (a monster kind or a boss); a crossed tier tells the client, a mastered
--- entry refreshes the family hooks, a region that became complete grants its achievement.
+-- entry refreshes the family hooks, a region that became complete counts towards its deed.
 local function bestiaryKill(player: Player, id: string, n: number?)
 	local st = stateOf(player)
 	if not st or BestiaryData.get(id) == nil then
@@ -256,9 +247,7 @@ local function bestiaryKill(player: Player, id: string, n: number?)
 		if Bestiary.regionComplete(st.chr, entry.region) then
 			TitleService.Refresh(player)
 			local newly = applyEntries(player, st, Achievements.entriesFor("bestiary", { region = entry.region }))
-			if grantAndTell(player, st, newly) > 0 then
-				SeasonService.Deed(player, 1) -- powroty 2026-12-15: the Chronicle's hook (Data/Seasons.DEED_ACTIVE)
-			end
+			grantAll(player, st, newly, false)
 		end
 	end
 end
@@ -394,22 +383,13 @@ local function handle(player: Player, kind: string, data: { [string]: any }?)
 		return
 	end
 	local newly = applyEntries(player, st, entries)
-	if #newly == 0 then
-		return
-	end
-	local granted = grantAll(player, st, newly)
-	for _, payload in granted do
-		Net.Fire(player, "AchievementDone", payload)
-	end
-	if #granted > 0 then
-		-- S152: an achievement earned in play (never the catch-up of old progress on entering); powroty 2026-12-15: a
-		-- deed of the Chronicle, season points only while Data/Seasons.DEED_ACTIVE
-		SeasonService.Deed(player, #granted)
+	if #newly > 0 then
+		grantAll(player, st, newly, false)
 	end
 end
 
--- The catch-up of old progress on entering the world (and /ach backfill): the whole branches are written once, every
--- achievement met and not done is granted; one summary toast, then the best few single ones.
+-- The catch-up on entering the world (and /ach backfill): the whole branches are written once, every deed met and
+-- not done is granted quietly, then one summary notice (how many deeds, how much Glory).
 local function catchUp(player: Player, delay: number?): number
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
@@ -424,40 +404,40 @@ local function catchUp(player: Player, delay: number?): number
 	local ids = Achievements.applyAll(st, Achievements.backfill(account, character))
 	PlayerStateService.Set(player, { "account", "ach" }, st.acc)
 	PlayerStateService.Set(player, { "character", "ach" }, st.chr)
-	local granted = grantAll(player, st, ids)
+	local granted = grantAll(player, st, ids, true)
+	-- a milestone of a new step over Glory earned before it existed
+	for _, payload in grantMilestones(player, st) do
+		table.insert(granted, payload)
+	end
+	local deeds, glory = 0, 0
+	for _, payload in granted do
+		if payload.id then
+			deeds += 1
+			glory += payload.glory or 0
+		end
+	end
 	if #granted == 0 then
 		return 0
 	end
-	table.sort(granted, function(a: Payload, b: Payload): boolean
-		local da, db = AchData.get(a.id), AchData.get(b.id)
-		local pa, pb = if da then da.points else 0, if db then db.points else 0
-		if pa ~= pb then
-			return pa > pb
-		end
-		return a.id < b.id
-	end)
 	local mine = character
-	task.delay(delay or BACKFILL_TOAST_DELAY, function()
+	task.delay(delay or BACKFILL_DELAY, function()
 		if player.Parent == nil or PlayerStateService.GetCharacter(player) ~= mine then
 			return
 		end
-		Net.Fire(player, "AchievementDone", { backfill = #granted })
-		for i = 1, math.min(#granted, Config.Achievements.backfillToastMax) do
-			Net.Fire(player, "AchievementDone", granted[i])
-		end
+		Net.Fire(player, "AchievementDone", { backfill = deeds, glory = glory, rewards = #granted })
 	end)
-	return #granted
+	return deeds
 end
 
 -- Admin (S23, /ach) -----------------------------------------------------------------------------------------------------
 
--- Lines "id: value / goal [done]" of every achievement of the player's account and character (nil without one).
+-- Lines "id: value / goal [done]" of every deed of the account (nil without a character).
 function AchievementService.List(player: Player): { string }?
 	local st = stateOf(player)
 	if not st then
 		return nil
 	end
-	local lines: { string } = {}
+	local lines: { string } = { `glory: {Achievements.glory(st)}` }
 	for _, def in AchData.list do
 		local value, goal = Achievements.progress(st, def)
 		local mark = if Achievements.isDone(st, def) then " ✓" else ""
@@ -466,22 +446,18 @@ function AchievementService.List(player: Player): { string }?
 	return lines
 end
 
--- Grants `id` with its reward (shards only when not paid before). False for an unknown or done one.
+-- Grants `id` with its reward (and the milestones it reaches). False for an unknown or done one.
 function AchievementService.Give(player: Player, id: string): boolean
 	local def = AchData.get(id)
 	local st = stateOf(player)
 	if not def or not st then
 		return false
 	end
-	local payload = grant(player, st, def)
-	if payload then
-		Net.Fire(player, "AchievementDone", payload)
-	end
-	return payload ~= nil
+	return #grantAll(player, st, { id }, false) > 0
 end
 
--- Forgets `id` (or "all": every done achievement and every counter of the account and the character). The paid
--- shards stay paid. Returns how many achievements were forgotten (nil without a character or for an unknown id).
+-- Forgets `id` (or "all": every deed, milestone and counter of the account and the character's counters). Rewards
+-- already given stay. Returns how many were forgotten (nil without a character or for an unknown id).
 function AchievementService.Reset(player: Player, id: string): number?
 	local st = stateOf(player)
 	if not st then
@@ -489,10 +465,10 @@ function AchievementService.Reset(player: Player, id: string): number?
 	end
 	if id == "all" then
 		local n = 0
+		for _ in st.acc.done do
+			n += 1
+		end
 		for _, branch in { st.acc, st.chr } do
-			for _ in branch.done do
-				n += 1
-			end
 			table.clear(branch.done)
 			table.clear(branch.c)
 			table.clear(branch.s)
@@ -507,43 +483,41 @@ function AchievementService.Reset(player: Player, id: string): number?
 		PlayerStateService.Set(player, { "character", "ach" }, st.chr)
 		return n
 	end
-	local def = AchData.get(id)
-	if not def then
+	if not AchData.get(id) and not AchData.milestone(id) then
 		return nil
 	end
-	local root = rootOf(def.counter)
-	local branch = if root == "account" then st.acc else st.chr
-	if branch.done[id] == nil then
+	if st.acc.done[id] == nil then
 		return 0
 	end
-	branch.done[id] = nil
-	PlayerStateService.Set(player, { root, "ach", "done", id }, nil)
+	st.acc.done[id] = nil
+	PlayerStateService.Set(player, { "account", "ach", "done", id }, nil)
 	return 1
 end
 
--- Sets a counter (a set counter: 0 empties it) and grants what it reaches. False for an unknown counter.
+-- Sets a counter on the character and the account total (a set counter: 0 empties it) and grants what it reaches.
+-- False for an unknown counter.
 function AchievementService.SetCounter(player: Player, counter: string, value: number): boolean
 	local def = AchData.COUNTERS[counter]
 	local st = stateOf(player)
 	if not def or not st then
 		return false
 	end
-	local root = rootOf(counter)
-	local branch = if root == "account" then st.acc else st.chr
-	if def.mode == "set" then
-		if value > 0 then
-			return false
+	local roots: { string } = if def.scope == "account" then { "account" } else { "character", "account" }
+	for _, root in roots do
+		local branch = if root == "account" then st.acc else st.chr
+		if def.mode == "set" then
+			if value > 0 then
+				return false
+			end
+			branch.s[counter] = {}
+			branch.c[counter] = 0
+			PlayerStateService.Set(player, { root, "ach", "s", counter }, {})
+		else
+			branch.c[counter] = math.max(0, math.floor(value))
 		end
-		branch.s[counter] = {}
-		branch.c[counter] = 0
-		PlayerStateService.Set(player, { root, "ach", "s", counter }, {})
-	else
-		branch.c[counter] = math.max(0, math.floor(value))
+		PlayerStateService.Set(player, { root, "ach", "c", counter }, branch.c[counter])
 	end
-	PlayerStateService.Set(player, { root, "ach", "c", counter }, branch.c[counter])
-	for _, payload in grantAll(player, st, Achievements.pending(st, counter)) do
-		Net.Fire(player, "AchievementDone", payload)
-	end
+	grantAll(player, st, Achievements.pending(st, counter), false)
 	return true
 end
 
@@ -558,28 +532,9 @@ function AchievementService.AddBestiaryKills(player: Player, id: string, n: numb
 	return Bestiary.kills(st.chr, id)
 end
 
--- Runs the catch-up of old progress now (toasts at once). Returns how many achievements it granted.
+-- Runs the catch-up now (its notice at once). Returns how many deeds it granted.
 function AchievementService.Backfill(player: Player): number
 	return catchUp(player, 0)
-end
-
--- S151b: (achId, on) -> (ok, errKey?): the tracker list of the character (character.ach.track).
-local function track(player: Player, id: string, on: boolean): (boolean, string?)
-	if on and Config.Achievements.paused then
-		return false, "ach.error.paused"
-	end
-	local st = stateOf(player)
-	if not st then
-		return false, "error.internal"
-	end
-	local ok, err, changed = Achievements.setTracked(st, id, on)
-	if not ok then
-		return false, err
-	end
-	if changed then
-		PlayerStateService.Set(player, { "character", "ach", "track" }, table.clone(Achievements.tracked(st)))
-	end
-	return true, nil
 end
 
 function AchievementService.Init(registry)
@@ -594,7 +549,13 @@ function AchievementService.Init(registry)
 end
 
 function AchievementService.Start()
-	Net.Handle("AchievementTrack", track)
+	-- S152 / powroty 2026-12-15: the season pass counts each deed earned in play (never the quiet catch-up) through its
+	-- one hook SeasonService.Deed (source "deed", Data/Seasons.DEED_ACTIVE); nothing else here adds season points
+	AchievementService.DeedEarned:Connect(function(player: Player, _id: string, _rank: string, _glory: number, quiet)
+		if not quiet then
+			SeasonService.Deed(player, 1)
+		end
+	end)
 	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
 		handle(player, kind, data)
 	end)
