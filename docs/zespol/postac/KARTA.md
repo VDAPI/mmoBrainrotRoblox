@@ -1,0 +1,48 @@
+# Obszar: garderoba i stroje postaci (`postac`)
+
+Wątek (Producent): „Przebuduj garderobę i stroje postaci” · start 2026-12-15 · stan: runda R01
+Plan dla właściciela: https://claude.ai/artifact/CyqNLuEkjyBv9atAgJ9338
+
+## Cel
+Gracz chce się przebierać: każdy strój jest rozpoznawalny z kamery (ok. 30–40 studów) po jednym „podpisie”, a z bliska
+w garderobie pokazuje bogactwo drobiazgów. Sylwetka smuklejsza niż klocek, ale nie realistyczny człowiek.
+
+## Uwagi właściciela (2026-12-15)
+- Obecne stroje „za bardzo kwadratowe, boxy”. Ciało nie ludzkie (na Robloxie wygląda źle), ale chudsze.
+- Czarodziej z rundy 0 (ocena ~30): „proste kreski, jednokolorowy, mało oryginalności” = wzór, czego NIE robić.
+- „Im więcej szczegółów garderoby, tym lepiej”: bransolety, wisiory, pasy, każdy strój czymś się wyróżnia.
+- Ozdoby głowy: ostatnie wersje lepsze, dodawać kolejne.
+- Każdy element garderoby osobno na stronie odbioru; zrobić dobrze za pierwszym razem.
+
+## Odniesienia (słownie)
+- Stylizowane postaci gier fantasy z ręcznie malowaną teksturą (szwy, hafty, przetarcia malowane w kolorze, cień w
+  zagłębieniach), proporcje lekko powiększonej głowy, smukłe ręce i nogi, bez mięśni i palców.
+- Ubiór warstwowy z XIV–XV w.: przeszywanica, kaftan, płaszcz, kaptur, pasy z sakwami, zapinki, karwasze.
+- Kierunek C wzorca stylu (`docs/zespol/styl/WZORZEC.md`): chłodny zmierzch, ciepłe akcenty metalu i światła.
+
+## Biblia stylu stroju
+- Paleta stroju: 3 kolory + akcent metalu (mosiądz #B08A4A / stal #8C9298 / srebro #C9CED6). Kolory przygaszone,
+  chłodne tło (#2F4652, #1E2A44, #3B2A1F, #5F5242, #CFC7B6), jeden ciepły akcent (#A2442F, #FFB35C).
+- Tekstura malowana 1024 px na strój (atlas): kolor bazowy + ciemniejsze zagłębienia (bake AO), jaśniejsze krawędzie,
+  szwy, hafty, przetarcia. Zero gołego jednolitego koloru na dużej powierzchni.
+- Standard detalu (krytyk odrzuca bez tego): sylwetka wychodzi poza obrys ciała 1+ elementem; min. 3 warstwy;
+  3–5 materiałów; min. 5 akcesoriów; nic nie przebija w chodzie.
+
+## Ciało (karta `postac.cialo`)
+- Wariant A: klocek R15 z suwakami smukłości na stałe. B (polecany): własne R15 „stylizowane smukłe”: barki ok. 1,65
+  (klocek 2,0), talia węższa, kończyny zaokrąglone i lekko zwężone, dłonie mniejsze, nogi +8%. C: heroiczne (trójkąt).
+- Głowa zostaje (zestaw twarzy i fryzur), hitboxy R15 zostają. W grze: podmiana części `Humanoid:ReplaceBodyPartR15`.
+
+## Budżety (dyrektor-tech)
+| Rzecz / typ | Trójkąty | Tekstury | Uwagi |
+|---|---|---|---|
+| Ciało (15 części) | ≤ 3000 | brak (kolor skóry) | klatki R15 do strojów warstwowych |
+| Strój (wszystkie warstwy + sztywne) | ≤ 12000 | 1 atlas 1024 (+ normal opcjonalnie) | warstwa ≤ 4000 (limit Roblox) |
+| Ozdoba głowy | ≤ 1500 | wspólny atlas | |
+
+## Rzeczy
+| Id | Rola | Pliki (tylko te rusza) | Wersja | Ocena | Stan |
+|---|---|---|---|---|---|
+| `postac.cialo` | modelarz-postaci | `tools/postac/cialo.py`, `art/zespol/postac/cialo/` | v1 | – | w pracy |
+| `postac.straznik_bramy` | modelarz-postaci | `tools/postac/stroje/straznik_bramy.py`, `art/zespol/postac/straznik_bramy/` | v1 | – | czeka na ciało |
+| `postac.astrolog` | modelarz-postaci | `tools/postac/stroje/astrolog.py`, `art/zespol/postac/astrolog/` | v1 | – | czeka na ciało |

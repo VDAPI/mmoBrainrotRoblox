@@ -5,8 +5,8 @@
 > 12:13 wybrał na karcie: **jeden ciągły świat z przełęczami** (krainy stykają się, przejście pieszo bez wczytywania;
 > jaskinie, bossy i arena zostają osobno, kamienie teleportu zostają).
 >
-> Ten plik to plan, nie kod. Szkic: `img/szkic-swiata-v1.png`, przykład drogi: `img/przyklad-drogi.png`
-> (rysowane przez `tools/swiat/*.py`). Każdy etap niżej to osobny wątek-Producent wg `docs/ZESPOL.md`.
+> Ten plik to plan, nie kod. Szkic v1: `img/szkic-swiata-v1.png`; v2: `img/v2/` (mapa świata + 4 krainy, `tools/swiat/mapa_v2.py`) i droga w 3D
+> `img/v2/droga-3d/` (Blender, `tools/swiat/droga_3d.py` + `podpisy.py`). Każdy etap niżej to osobny wątek-Producent wg `docs/ZESPOL.md`.
 
 ## 1. Dlaczego to nie jest dużo droższe w utrzymaniu
 
@@ -20,34 +20,54 @@
 - Prawdziwy koszt to **jednorazowa przebudowa** rzeczy, które zakładają „jesteś na mapie X” (§5) i większy teren do
   zbudowania przy starcie serwera (§4).
 
-## 2. Układ świata (szkic v1, do oceny)
+## 2. Układ świata (v2, do oceny)
 
-Północ u góry. Wymiary przybliżone, w studach (1000 studów ≈ 1 min pieszo przy ~16 st/s, koń 2,0–2,6× szybciej).
+> v1 (12:13) miał jedną drogę między krainami. Właściciel 12:39: „mapa wydaje się mega mała, pojedyncze ścieżki;
+> struktura ścieżek bardziej rozbudowana, mapa większa i ładniejsza, chcę widzieć mniejsze ścieżki”. v2: rysuje
+> `tools/swiat/mapa_v2.py` (cały świat + zbliżenia 4 krain z expowiskami, jaskiniami, posterunkami).
 
-| Kraina | Poziomy | Gdzie | Rozmiar (dziś → plan) | Charakter granic |
+Kolejność krain bez zmian (właściciel: „to jest ok, nasz początkowy świat V1”): Łąki z miastem na południu →
+Mroczny Bór (NW) → Spalone Pustkowia (NE) → Lodowe Szczyty (cała północ). Wymiary w studach, 1000 ≈ 1 min pieszo.
+
+| Kraina | Poziomy | Rozmiar v2 | Pole wobec dziś | Wnętrze |
 |---|---|---|---|---|
-| Miasto | – | środek doliny Łąk | 800 → 800 (bez zmian w środku) | mury z 4 bramami, z każdej wychodzi prawdziwa droga |
-| Szepczące Łąki | 1–20 | dolina wokół miasta, południe | 2016² → ok. 5000 × 3000 (ok. 3× pola) | od północy grzbiet gór i klify z lawą (widać dym wulkanu) |
-| Mroczny Bór | 20–45 | północny zachód | 1952² → ok. 3000 × 2500 (ok. 1,6×) | od północy wysokie szczyty (widać śnieg końcówki gry) |
-| Spalone Pustkowia | 45–70 | północny wschód | 1952² → ok. 3000 × 2500 (ok. 1,6×) | od Łąk klify i lawa, od Boru rzeka w kanionie |
-| Lodowe Szczyty | 70–100 | cała północ, „tylna ściana świata” | 1984² → ok. 7000 × 2000 (ok. 3×) | brzeg świata: lodowiec i szczyty |
+| Szepczące Łąki | 1–20 | ok. 5800 × 3600 | ok. 4× | miasto w środku, rzeka, 3 lasy, jezioro, 3 klify; 4 bramy miasta = 4 drogi |
+| Mroczny Bór | 20–45 | ok. 4500 × 3500 | ok. 3× | 5 gęstych lasów, jezioro, bagno, urwiska; trakt przez Serce Puszczy |
+| Spalone Pustkowia | 45–70 | ok. 4500 × 3500 | ok. 3× | wulkan w środku, rzeki lawy dzielą krainę, trakt okrąża wulkan |
+| Lodowe Szczyty | 70–100 | ok. 10600 × 3500 | ok. 7× (do przycięcia po S1) | lodowiec, jezioro, 3 klify; pętla przez tundrę i świątynię do Iglicy |
 
-**Przełęcze (jedyne przejścia między krainami, każda to scena „wow”):**
-1. **Wilczy Wąwóz** (Łąki → Bór, lvl 20): leśny wąwóz ze starą strażnicą na przełęczy.
-2. **Spalony Bród** (Bór → Pustkowia, lvl 45): rzeka w kanionie, las przechodzi w spalone kikuty, kamienny bród.
-3. **Popielne Schody** (Pustkowia → Szczyty, lvl 70): wspinaczka po zboczu wulkanu, popiół przechodzi w śnieg.
+Terenu razem ok. 4,5× tyle co dziś; S1 mierzy, ile telefon i start serwera uniosą, i wtedy przycinamy (najpierw
+Szczyty).
 
-Kolejność krain zostaje taka jak dziś (`docs/SWIAT.md` §1), więc expowiska, potwory, jaskinie i bossy nie zmieniają
-poziomów. Granice Łąki–Pustkowia i Bór–Szczyty są zamknięte, ale **widoczne** (wulkan i ośnieżone szczyty widać z
-miasta): gracz od pierwszej minuty widzi, dokąd kiedyś dojdzie.
+**Trzy rodzaje dróg:** główny trakt (prowadzi przez wszystkie krainy, szeroki, latarnie), boczne drogi (pętle,
+wioski, jaskinie; każda kraina ma co najmniej 2 pętle, żeby nie wracać tą samą drogą), ścieżki (wąskie, skróty,
+sekrety, tunele, zejścia do jaskiń).
+
+**Siedem przejść między krainami** (3 główne trakty + 4 boczne):
+
+| # | Przejście | Skąd → dokąd | Rodzaj | Od poziomu |
+|---|---|---|---|---|
+| 1 | Wilczy Wąwóz | Łąki → Bór | główny trakt, posterunek | 20 |
+| 2 | Ścieżka Przemytników | Łąki → Bór | ścieżka przez Kryjówkę Przemytników (tunel) | 20 |
+| 3 | Stara Sztolnia | Łąki → Pustkowia | tunel ze Starego Wyrobiska do Opuszczonej Kopalni | 45 |
+| 4 | Spalony Bród | Bór → Pustkowia | główny trakt przez kanion z rzeką | 45 |
+| 5 | Wiszący Most | Bór → Pustkowia | boczna droga, most nad kanionem obok Grobowca Morvane | 45 |
+| 6 | Popielne Schody | Pustkowia → Szczyty | główny trakt po zboczu wulkanu | 70 |
+| 7 | Szlak Olbrzymów | Bór → Szczyty | wysoka ścieżka od Wiedźmich Moczarów do Schroniska | 75 |
+
+**Posterunki i wioski** (wóz, odrodzenie, NPC): Łąki: Posterunek Wąwozu, Wieś Młyńska, Przystań Rybaka; Bór:
+Osada Leśna; Pustkowia: Oaza Karawan; Szczyty: Obóz Traperów, Schronisko.
+
+**Miejsce na rozwój:** brzegi świata zostawiają 3 miejsca na przyszłe krainy (Wybrzeże Mgieł na południe od Łąk,
+Zachodnie Bagniska za Borem, Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej
+granicy gór, bez przebudowy reszty.
 
 **Co zostaje osobno (portal / tunel):** 12 jaskiń (wejście pieszo tunelem, portal w hali jak dziś,
 `Data/CaveTunnels`), 4 komnaty bossów, arena, Plac Czempionów zostaje w mieście. Kamienie teleportu i Kamień Mapy
 działają dalej (lista krain i miejsc, `Logic/StonePlaces`).
 
-**Szybka podróż w zamian za portale z bram miasta:** na każdej przełęczy i w 1–2 osadach na krainę jest
-**posterunek** (NPC, punkt odrodzenia, wóz/stajnia). Wóz wozi tylko do posterunków, które już odwiedziłeś (za drobne
-złoto), więc pierwszy raz zawsze idziesz pieszo, a potem nie tracisz czasu.
+**Szybka podróż w zamian za portale z bram miasta:** wóz z posterunku wozi tylko do posterunków, które już
+odwiedziłeś (za drobne złoto), więc pierwszy raz zawsze idziesz pieszo.
 
 ## 3. Jak wygląda droga w krainie (zasady dla `dyrektor-swiat` i `teren-kompozytor`)
 
@@ -127,11 +147,11 @@ Wątek „Upiększ wjazd do miasta i Łąki” trzyma się środka miasta, a wja
 
 ## 8. Pytania do właściciela (z domyślnymi odpowiedziami)
 
-1. Układ jak na szkicu (Łąki na południu wokół miasta, Bór NW, Pustkowia NE, Szczyty na północy)? *Domyślnie: tak.*
+1. ~~Układ krain~~: właściciel 12:39 „jest okej” (kolejność krain jak w v1), ale więcej dróg → v2.
 2. Wejście na wyższą krainę: tylko ostrzeżenie i mocne potwory, czy zamknięta brama do danego poziomu?
    *Domyślnie: ostrzeżenie.*
 3. Wóz z posterunku do odwiedzonych posterunków za drobne złoto? *Domyślnie: tak.*
-4. Wielkość: Łąki i Szczyty ok. 3× większe niż dziś, Bór i Pustkowia ok. 1,6×? *Domyślnie: tak, korekta po S6.*
+4. Wielkość v2 (teren ok. 4,5× dziś): zostaje, a przycinamy dopiero, jeśli S1 pokaże problem z telefonem/startem? *Domyślnie: tak.*
 
 ## 9. Charakterystyczne elementy krain (jeden model = jeden subagent)
 
@@ -156,3 +176,50 @@ i przełęcze zawsze robimy od zera, bo to one mają być niepowtarzalne. Paczka
 Kolejność: elementy danej krainy robimy w S4 tej krainy (po szarym terenie, żeby znać miejsce i skalę), przełęcze i
 punkty orientacyjne w S5. Wyjątek: punkty orientacyjne widoczne z miasta (wulkan, szczyty, Iglica w sylwetce) mogą
 iść wcześniej, równolegle z budową miasta.
+
+## 10. Klimat expowisk: miejsce mówi, kto tu mieszka
+
+Właściciel 2026-12-15 12:33: każde expowisko ma wyglądać i działać jak dom swoich potworów, nie jak polana z
+losowymi stworami. Potwory z Tripo na Łąkach zostają (na razie). Każde expowisko dostaje w S4 swojej krainy
+**scenę** (kilka modeli z §9, każdy osobny subagent) i, gdzie pasuje, **zachowanie grupy** (`programista` +
+`balansista`). Ocena: karta z ujęciem z drogi + krótki film z potworami w ruchu.
+
+**Szepczące Łąki (pełna lista):**
+
+| Expowisko | Scena (modele) | Zachowanie potworów |
+|---|---|---|
+| Kupiecki Trakt / Obóz Bandytów | trakt z przewróconym, obrabowanym wozem kupca, rozsypane skrzynie i beczki, zasieki z kłód na drodze, obóz w lesie z namiotami i stosem łupów, klatka z jeńcem (kupiec, do uwolnienia w zadaniu), czatownia na drzewie | bandyci czatują przy wozie i wybiegają z zasadzki z obu stron drogi; herszt siedzi w obozie przy łupach |
+| Wilcze Wzgórza | legowisko w skałach, ogryzione kości zwierzyny, wydeptane ścieżki w trawie, samotne drzewo do wycia | wilki chodzą **watahą** (przewodnik + 3–5), krążą po stałej trasie po wzgórzach; zaatakujesz jednego, rusza cała wataha; wieczorem wycie |
+| Gobliński Obóz / Gobliński Kopiec | styl **chciwych złodziei złota**: krzywe szałasy z łat i desek, palisada z pali, sterty kradzionych błyskotek (kielichy, świeczniki, korony z blachy), worki i rozsypane monety, skrzynie z wyłamanymi zamkami, wóz z kradzionym towarem, kocioł nad ogniem, pułapki | gobliny kręcą się przy łupach i ogniskach, zwiadowca na palisadzie podnosi alarm; goblin z workiem złota ucieka, gdy oberwie |
+| Polana Królików | nory w pagórkach, koniczyna, płotek pola marchewek | króliki uciekają, wyskakują z nor |
+| Żabie Oczko | staw z sitowiem, kładka, liście grzybieni | ropuchy siedzą na liściach i wskakują do wody |
+| Dębowy Las | stare dęby, dziki ryj w ziemi, żołędzie, powalony pień | dziki ryją i szarżują, gdy podejdziesz za blisko |
+| Krucze Pole | zaniedbane pole, strach na wróble, padlina zwierząt bez krwi, stary płot | kruki siedzą na płocie i strachu, zrywają się stadem |
+| Stare Wyrobisko | rusztowania, wózki na szynach, rozbite skrzynie z rudą, zawalony szyb | potwory wychodzą z szybu i zza wózków |
+| Niedźwiedzi Jar | wodospad, legowisko w jaskini pod skałą, rozbity ul z miodem | niedźwiedź pilnuje legowiska, młode trzymają się blisko |
+
+**Pozostałe krainy (ta sama zasada; pełne listy w S4 danej krainy):** Osada Kultystów = ołtarz, świece, sztandary,
+kultyści w kręgu przy rytuale; Trolle Bagno = chaty na palach, kości ryb, trolle śpią i budzą się na hałas;
+Nawiedzone Ruiny = mgła i widma krążące po ruinach; Obóz Popielnych Orków = kuźnia, palisada, bębny, patrole;
+Turnie Wywern = gniazda na szczytach skał, wywerny krążą i nurkują; Pola Golemów = rozbite golemy, które wstają;
+Zbocza Yeti = jaskinie śnieżne, yeti rzuca śnieżkami/głazami; Skały Harpii = gniazda, harpie nurkują stadem.
+
+Zasada stała: każda frakcja ma własny, od razu rozpoznawalny styl (bandyci = zasadzka na trakcie i łupy z wozów,
+gobliny = chciwi złodzieje złota i błyskotek, kultyści = rytuał, orkowie = wojenny obóz). Nic z krwią ani ranami (padlina = kości i pióra), sceny ze zrabowanymi towarami opowiadają historię
+bez słów i mogą prowadzić do zadań (jeniec bandytów, zaginiony kupiec).
+
+**Później (nie teraz):** potwory na nowo w Blenderze, jeden subagent na potwora, każdy z kompletem animacji (chód,
+atak, cios, śmierć) i do sprawdzenia przez właściciela w Blenderze przed przyjęciem. Osobny etap po S4, kraina po
+krainie; Łąki zostają z modelami z Tripo.
+
+## 11. Więcej potworów na expowiskach
+
+Właściciel 12:39: na expowiskach ma być więcej potworów niż dziś, dynamicznie. Zasady (liczby ustala `balansista`
+w S4/S6, wydajność sprawdza `dyrektor-tech`):
+- Expowisko = 2–4 grupy po 4–8 potworów zamiast pojedynczych sztuk; razem ok. 1,5–2× potworów niż dziś.
+- Grupy się ruszają: watahy i patrole chodzą po swoich trasach, część potworów krąży po drodze między
+  expowiskami (zaczepka po drodze), reszta pilnuje swojego miejsca (obóz, legowisko).
+- Szybsze odradzanie przy wielu graczach; dziś działa już losowe miejsce i rozmiar grupy przy odrodzeniu
+  (`Data/Spawns`, notatka spawny 12-09).
+- Budżet: potwory poza ok. 160 studami od gracza są tylko sylwetką (`MonsterViewController`), więc więcej potworów
+  kosztuje głównie serwer; S1 mierzy to razem z terenem.
