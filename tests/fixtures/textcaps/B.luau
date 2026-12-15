@@ -24,5 +24,15 @@ return {
 		{ pattern = "^contract%.ready%.info$", surface = "infoTip" },
 		{ pattern = "^items%.toast%.legendRework%.info$", surface = "infoTip" },
 	},
-	known = {},
+	-- 2026-12-15 lochy-R01 lup P6: a boss drop names the boss (and the cleric's Fortune); to shorten in the UI pass
+	known = {
+		["loot.announceBoss"] = { chars = 66 },
+		["loot.announceBossGlobal"] = { chars = 66 },
+		["loot.announceLuck"] = { chars = 78 },
+		["loot.announceLuckBoss"] = { chars = 104 },
+		["loot.announceLuckBossGlobal"] = { chars = 106 },
+		["loot.announceLuckGlobal"] = { chars = 80 },
+		["loot.announceMythicBoss"] = { chars = 73 },
+		["loot.announceMythicBossGlobal"] = { chars = 75 },
+	},
 }

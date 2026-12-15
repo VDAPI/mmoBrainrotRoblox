@@ -9777,5 +9777,35 @@ return {
 				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
 			},
 		},
+		["Bosses:byId.vaelgrath.attacks[wingBuffet].windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): 1.2 -> 1.4 s so a phone player has time to leave the cone",
+			},
+		},
+		["Combat:areaGrace"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P3 (owner 2026-12-15): a player leaving an area within 0.12 s of the hit is spared (ping compensation; never the gold together circle)",
+			},
+		},
+		["MonsterAbilities:byId.charge.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite charge 1 -> 1.3 s, reaction time on a phone",
+			},
+		},
+		["MonsterAbilities:byId.cleave.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite cleave 1 -> 1.3 s, reaction time on a phone",
+			},
+		},
+		["MonsterAbilities:byId.leap.windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 telegrafy P4 (owner 2026-12-15): Elite leap 1.2 -> 1.4 s, reaction time on a phone",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
