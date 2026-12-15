@@ -1019,6 +1019,21 @@ local Config = {
 		maxWant = 4,
 		maxMembers = 5,
 		publishEvery = 1,
+		-- audit 2026-12-15: the board across servers (Finder/Global: a MemoryStore sorted map; reads every globalEvery s,
+		-- at most globalCount entries; an own entry lives globalTtl s and is written again every globalWriteEvery s or at
+		-- a change), at most maxShown listings to a client; the chat line of a matching listing at most once per
+		-- notifyEvery s; "players near your level" = within nearBand levels; a join request waits requestSeconds s;
+		-- an auto-renewed listing is renewed renewBefore s before it ends.
+		globalMap = "finder1",
+		globalEvery = 15,
+		globalCount = 60,
+		globalTtl = 120,
+		globalWriteEvery = 45,
+		maxShown = 40,
+		notifyEvery = 120,
+		nearBand = 5,
+		requestSeconds = 30,
+		renewBefore = 30,
 	},
 	-- S134f: after-fight meter (Logic/FightStats, FightLogService, FightLogController): shortest fight with a
 	-- summary (s), summaries kept on the client, seconds the small card stays. Not balance.

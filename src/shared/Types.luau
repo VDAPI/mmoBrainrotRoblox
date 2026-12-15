@@ -502,6 +502,7 @@ export type Settings = {
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
+	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)

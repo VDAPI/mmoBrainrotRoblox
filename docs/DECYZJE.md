@@ -6918,3 +6918,14 @@
 - 2026-12-15 audyt-spolecznosc (drużyna): członek zabity w walce (bił potwora albo leczył/osłaniał sojusznika, zginął ≤ `Progression.partyFallenSeconds` 15 s przed zabiciem, w `partyRange` 80) dostaje udział EXP i postęp questa, bez złota i łupu (`ResolveKillCredit` zwraca drugą listę `fallen`, `KillInfo.fallen`). Rozłączenie trzyma miejsce `Config.PartyReconnectSeconds` 180 s (`party.away`), lider wraca na swoje, jeśli nikt nie oddał lidera ręcznie; powrót do listy postaci = zwykłe wyjście.
 - 2026-12-15 audyt-spolecznosc (drużyna): po jednej aurze drużynowej na klasę bez węzła (`Data/Paths.CLASS_AURAS`, krąg 30 st., tylko na innych, w walce): Wojownik +3% HP, Kleryk 3% mniej obrażeń, Mag +3% ataku, Łowca +2 pkt kryt.; solo bez zmian. Pierścień w kolorze klasy, gdy aura zaczyna działać (CombatFx `aura`).
 - 2026-12-15 audyt-spolecznosc (drużyna): telefon pokazuje 4 kafelki 2×2 (`PhoneHud.PARTY_TILE` 44), bez „+N”; ramki PC: status (nie żyje / daleko / rozłączony), szara krawędź poza zasięgiem leczenia (`Skills.heal.range`), ikony efektów. Okno: status przy członku, „Pula teraz … X z Y obok” (`Logic/PartyView`), „→ Idź” = tylko prowadzenie drogą (NavController follow), „Gracze obok” z „+”, potwierdzenie „Wyrzuć” / „Oddaj lidera”.
+## 2026-12-15: wyszukiwarka grup (audyt społeczności, właściciel: „akceptuję wszystko”)
+- Tablica „Grupy” jest wspólna dla wszystkich serwerów świata (`Finder/Global`: sorted map MemoryStore, wpis na lidera,
+  TTL 120 s, odczyt co 15 s); najpierw ogłoszenia z tego serwera. „Dołącz ›” na cudzym serwerze sprawdza tu, co się da,
+  i przenosi (`Arena/Transfer.toServer`, TeleportData `via = "finder"`); na serwerze lidera przyjęcie przechodzi te same
+  testy co zwykłe „Dołącz” (w tym ignorowanie lidera i członków). Studio, arena i serwer prywatny: tylko ten serwer.
+- „Dołącz” bez zgody lidera zostaje domyślne; lider może włączyć „Akceptuję ręcznie” (prośba ✓/× przez 30 s) i
+  „Odnawiaj sam” (ogłoszenie odnawia się, dopóki grupa nie jest pełna). Nowy członek: monit z klasą i poziomem, × wyrzuca.
+- Pasujące ogłoszenie (poziom, klasa, bez grupy) daje jedną linię w czacie systemowym i „!” na przycisku Grupa, najwyżej
+  raz na 120 s; wyłącznik `settings.finderChat` w Ustawieniach → Społeczność.
+- W tekstach zostaje „grupa” (test textcaps), więc zakładka to „Grupy”, a przyciski wejścia „Szukaj grupy”; „Łowisko”
+  na tablicy to „Expowisko”; cel Elity II nosi nazwę kryjówki; boss świata jest rodzajem w czasie wydarzenia.

@@ -173,6 +173,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	friendJoin = function(value)
 		return value == "friends" or value == "none"
 	end,
+	-- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
+	finderChat = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S134f: the low health warning and the after-fight card.
 	lowHpWarn = function(value)
 		return type(value) == "boolean"

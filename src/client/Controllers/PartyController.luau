@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -249,12 +250,11 @@ function PartyController.OpenProfile(userId: number)
 end
 
 -- Audit lochy-R01 P3 ("Find a party" at a boss gate): the party window on its finder tab with this target picked.
-local finderPreset: { kind: string, id: string }? = nil
+local finderPreset: { kind: string, id: string }? = nil -- kept nil: FinderNav carries the target now
 
 function PartyController.OpenFinder(kind: string, id: string)
-	finderPreset = { kind = kind, id = id }
-	WindowManager.Close("party")
-	WindowManager.Open("party")
+	-- 2026-12-15: one way into the board (UI/FinderNav, party finder audit P1)
+	FinderNav.open(kind, id)
 end
 
 function PartyController.OpenMenu(target: Player, at: Vector2)

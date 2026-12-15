@@ -21,6 +21,8 @@ local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Config = require(ReplicatedStorage.Shared.Config)
 local DetailCard = require(script.Parent.DetailCard)
+local FinderNav = require(script.Parent.Parent.Parent.FinderNav)
+local PartyFinder = require(ReplicatedStorage.Shared.Logic.PartyFinder)
 local Elements = require(ReplicatedStorage.Shared.Data.Elements)
 local Families = require(ReplicatedStorage.Shared.Data.Families)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -132,6 +134,16 @@ local function bossArt(bossId: string): string
 		return key
 	end
 	return UiArt.mapIcon("boss")
+end
+
+-- Audit 2026-12-15 (party finder P1): "Find a party" opens the board with this target.
+local function finderAction(kind: string, id: string): Action
+	return {
+		text = T("finder.lookFor"),
+		onClick = function()
+			FinderNav.open(kind, id)
+		end,
+	}
 end
 
 function CreatureCards.monster(ctx: Context, kind: string, extra: any?): Spec?
@@ -467,6 +479,7 @@ function CreatureCards.lair(ctx: Context, lairId: string): Spec?
 			end,
 		})
 	end
+	table.insert(actions, finderAction("elite2", `{mapId}:{lair.id}_elite2`))
 	local color = bandColor(lair.lv, ctx.level)
 	return {
 		icon = "☠",
@@ -578,6 +591,10 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 			end,
 		})
 	end
+	local wbTarget = PartyFinder.worldBossTarget(State.Get({ "worldBoss" }))
+	if wbTarget then
+		table.insert(actions, finderAction("worldboss", wbTarget.id))
+	end
 	return {
 		icon = "👑",
 		iconColor = WORLD_BOSS_COLOR,
@@ -688,6 +705,7 @@ function CreatureCards.dungeon(ctx: Context, region: string): Spec?
 			end,
 		})
 	end
+	table.insert(actions, finderAction("boss", region))
 	return {
 		icon = "☠",
 		iconColor = Theme.Paper.Danger,

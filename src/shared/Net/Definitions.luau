@@ -234,11 +234,18 @@ local Definitions: { [string]: Definition } = {
 		kind = "function",
 		dir = "c2s",
 		rate = 1,
-		args = { "string", "string", "integer", "integer", "table" },
+		args = { "string", "string", "integer", "integer", "table", "boolean", "boolean" }, -- + manual, auto (2026-12-15)
 	},
 	FinderCancel = { kind = "function", dir = "c2s", rate = 2, args = {}, toggle = true },
 	FinderJoin = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (listing id) -> (ok, errKey?)
 	FinderWatch = { kind = "event", dir = "c2s", rate = 2, args = { "boolean" } }, -- the board is open (state `finder`)
+	-- audit 2026-12-15 (party finder): the leader's answer to a join request (requestId, accept) -> (ok, errKey?); the
+	-- request (requestId, name, classId, level, seconds); a new member from the board (userId, name, classId, level);
+	-- a new listing matching the player ({ id, name, nameKey, kind, min, max, far }: the chat line and the "!")
+	FinderAnswer = { kind = "function", dir = "c2s", rate = 2, args = { "integer", "boolean" } },
+	FinderRequest = { kind = "event", dir = "s2c" },
+	FinderJoined = { kind = "event", dir = "s2c" },
+	FinderNotice = { kind = "event", dir = "s2c" },
 
 	-- Quests (S11)
 	-- (npcId, questId) the right answer of a quest talk step (Logic/QuestTalk) counts its talk / deliver objective

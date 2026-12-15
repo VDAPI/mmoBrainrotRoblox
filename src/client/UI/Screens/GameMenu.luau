@@ -818,6 +818,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 								return Text.get(use, `menu.tradeFrom.{value}`)
 							end, { "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" })
 						),
+						-- 2026-12-15: the chat line of a party finder listing for my level
+						row(scope, 10, "menu.finderChat", toggle(scope, "finderChat", true)),
 					},
 				}),
 				Section.new(scope, {
