@@ -5,6 +5,7 @@
 -- `seen` remembers which rows were already done, so a row pulses once in the moment it is finished.
 
 local Quests = require("../Data/Quests")
+local Time = require("./Time")
 
 local QuestRows = {}
 
@@ -260,6 +261,38 @@ end
 local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
 function QuestRows.roman(n: number): string
 	return ROMAN[n] or tostring(n)
+end
+
+-- The journal's columns (PC and tablet): the stone tabs, the list and the details panel; a window too narrow for all
+-- three (and a phone) shows the tabs as icons on top and the list and the details as two screens.
+QuestRows.LAYOUT = table.freeze({
+	side = 176, -- the tab column (the label and its count badge on one line)
+	gap = 10,
+	listMin = 300, -- the list's narrowest (a row's title, its line and the count / place column)
+	panelMin = 360, -- the details panel's narrowest ("◎ Prowadź", "★ Śledź" and "⋯" on one line)
+	panelShare = 0.5, -- the details panel's part of what the tab column leaves
+})
+
+export type Layout = { columns: boolean, side: number, list: number, panel: number }
+
+-- The columns of a journal `width` wide (`compact`: a phone, always the two screens).
+function QuestRows.layout(width: number, compact: boolean?): Layout
+	local L = QuestRows.LAYOUT
+	local rest = width - L.side - 2 * L.gap
+	if compact then
+		return { columns = false, side = 0, list = math.max(0, width), panel = math.max(0, width) }
+	end
+	local panel = math.floor(rest * L.panelShare)
+	if rest - panel < L.listMin or panel < L.panelMin then
+		return { columns = false, side = 0, list = math.max(0, width), panel = math.max(0, width) }
+	end
+	return { columns = true, side = L.side, list = rest - panel, panel = panel }
+end
+
+-- A finish time (unix seconds, UTC) as "15.12.2026" for the chronicle.
+function QuestRows.dateText(t: number): string
+	local y, m, d = Time.civil(t)
+	return string.format("%02d.%02d.%d", d, m, y)
 end
 
 return QuestRows

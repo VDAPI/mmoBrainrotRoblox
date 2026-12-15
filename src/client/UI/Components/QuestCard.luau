@@ -317,7 +317,10 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 		AutoButtonColor = false,
 		Text = "",
 		BackgroundColor3 = s:Computed(function(use): Color3
-			return if use(selected) then Theme.Paper.Selected elseif use(hovered) then Theme.Paper.Hover else Theme.Paper.Sunken
+			return if use(selected)
+				then Theme.Paper.Selected
+				elseif use(hovered) then Theme.Paper.Hover
+				else Theme.Paper.Sunken
 		end),
 		BackgroundTransparency = if spec.Muted then 0.35 else 0,
 		[OnEvent("MouseEnter")] = function()
@@ -365,7 +368,12 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 					Name = "Line",
 					AnchorPoint = Vector2.new(0, 1),
 					Position = UDim2.new(0, QuestCard.PAD + 2, 1, -5),
-					Size = UDim2.new(1, -(QuestCard.PAD + 8 + (if hasRight then right else 0)), 0, Theme.TextSize.Small + 2),
+					Size = UDim2.new(
+						1,
+						-(QuestCard.PAD + 8 + (if hasRight then right else 0)),
+						0,
+						Theme.TextSize.Small + 2
+					),
 					BackgroundTransparency = 1,
 					Text = spec.Line,
 					TextTruncate = Enum.TextTruncate.AtEnd,
