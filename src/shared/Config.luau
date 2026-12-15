@@ -93,10 +93,12 @@ local Config = {
 		subjectMax = 40, -- characters
 		bodyMax = 300, -- characters
 		maxItems = 3, -- backpack items per letter (whole stacks, unbound, not locked)
-		feeBase = 10, -- gold per letter
+		feeBase = 10, -- gold per letter, at least (audyt-spolecznosc 2026-12-15: Logic/Mail.postage)
+		feePerLevel = 1, -- gold per sender's level, when more than feeBase (audyt-spolecznosc 2026-12-15)
 		feePerItem = 10, -- gold per attached item
-		perDay = 20, -- letters per character and UTC day
+		perDay = 20, -- letters per account and UTC day (audyt-spolecznosc 2026-12-15: was per character)
 		minLevel = 5, -- sender's level (spam accounts)
+		strangerLevel = 10, -- sender's level for a letter to a stranger: not a friend, not a guild mate (2026-12-15)
 	},
 	-- S133: friends, ignored players, presence across servers and whispers (Logic/Social, SocialService).
 	Social = {

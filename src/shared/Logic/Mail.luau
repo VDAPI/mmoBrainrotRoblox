@@ -44,6 +44,8 @@ export type Parcel = {
 	-- owner 2026-10-31: the binding version (Data/Binding.VERSION) the parcel was sent under; without it the stacks go
 	-- through Logic/Binding.migrateItem when claimed (sent before the binding rules)
 	bv: number?,
+	-- audyt-spolecznosc 2026-12-15: opened in the mail window (MailRead); the envelope of the HUD counts the unread
+	read: boolean?,
 }
 export type WorldBossPart = { occ: string, exp: number, named: boolean, applied: boolean? }
 
@@ -96,11 +98,24 @@ function Mail.count(box: Box): number
 	return n
 end
 
--- Removes expired parcels. Returns their ids.
+-- audyt-spolecznosc 2026-12-15 (owner: "nothing is lost while away"): a parcel with something in it never just
+-- vanishes at the end of its term. A letter from a player goes back to its sender (MailService.bounceExpired, the
+-- ids of Mail.expiredLetters); a parcel from the game, the auction or an admin waits for good. Only a parcel with
+-- nothing to take (a text-only letter, a notice) expires.
+function Mail.expires(parcel: Parcel): boolean
+	return Mail.isEmpty(parcel)
+end
+
+-- Whether the parcel is past its term and gone (hidden, pruned).
+function Mail.expired(parcel: Parcel, now: number): boolean
+	return parcel.expiresAt <= now and Mail.expires(parcel)
+end
+
+-- Removes expired parcels (only those with nothing in them). Returns their ids.
 function Mail.prune(box: Box, now: number): { string }
 	local removed = {}
 	for id, parcel in box.parcels do
-		if parcel.expiresAt <= now then
+		if Mail.expired(parcel, now) then
 			box.parcels[id] = nil
 			table.insert(removed, id)
 		end
@@ -113,6 +128,29 @@ function Mail.prune(box: Box, now: number): { string }
 		end
 	end
 	return removed
+end
+
+-- audyt-spolecznosc 2026-12-15: letters from players with gold or items past their term, to go back to the sender.
+function Mail.expiredLetters(box: Box, now: number): { string }
+	local ids = {}
+	for id, parcel in box.parcels do
+		if parcel.expiresAt <= now and Mail.returnable(parcel) then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+
+-- What the term of a parcel means for the player: "keeps" (waits for good), "expires" (vanishes, nothing in it) or
+-- "returns" (a letter with contents goes back to its sender), with the whole days left rounded up (1 on the last
+-- day, 0 once past) and whether it is soon (Rules.warnDays: the red line and the notice at login).
+function Mail.term(parcel: Parcel, now: number): (string, number, boolean)
+	if not Mail.expires(parcel) and not Mail.returnable(parcel) then
+		return "keeps", 0, false
+	end
+	local days = math.max(0, math.ceil((parcel.expiresAt - now) / 86400))
+	return if Mail.expires(parcel) then "expires" else "returns", days, days <= Rules.warnDays
 end
 
 -- S128: a parcel with a `once` key already sent returns (true, nil) and adds nothing (the sender may retry safely).
@@ -229,7 +267,7 @@ end
 -- them (deleted with mail waiting, or paid later for its auction listing) belongs to the whole account, so nothing
 -- sent to a deleted character is lost or blocks the mailbox until it expires.
 local function visibleTo(parcel: Parcel, charId: string?, now: number, live: { [string]: boolean }?): boolean
-	if parcel.expiresAt <= now then
+	if Mail.expired(parcel, now) then
 		return false
 	end
 	local to = parcel.charId
@@ -253,16 +291,159 @@ function Mail.visible(box: Box, charId: string?, now: number, live: { [string]: 
 	return list
 end
 
--- Owner 2026-10-21: the mail icon of the HUD (Hud/MailButton). The state branch `mail` ({ list, count }, MailService
--- publish) gives the number of parcels waiting and the badge text ("9+" above 9); nil text: no icon.
+-- Owner 2026-10-21: the mail icon of the HUD (Hud/MailButton). audyt-spolecznosc 2026-12-15: the state branch
+-- `mail` ({ list, count, unread, claimable }, MailService publish) gives the number of NEW parcels (not opened yet)
+-- and the badge text ("9+" above 9); nil text: no number. An old state without `unread` counts `count`.
 function Mail.badge(state: any): (number, string?)
-	local n = if type(state) == "table" and type(state.count) == "number"
-		then math.max(0, math.floor(state.count))
-		else 0
+	local raw = if type(state) == "table" then (if state.unread ~= nil then state.unread else state.count) else nil
+	local n = if type(raw) == "number" then math.max(0, math.floor(raw)) else 0
 	if n <= 0 then
 		return 0, nil
 	end
 	return n, if n > 9 then "9+" else tostring(n)
+end
+
+-- audyt-spolecznosc 2026-12-15: whether the envelope shows at all: something new, or something still to collect.
+function Mail.waiting(state: any): boolean
+	if (Mail.badge(state)) > 0 then
+		return true
+	end
+	return type(state) == "table" and type(state.claimable) == "number" and state.claimable > 0
+end
+
+-- The numbers of the state branch for a visible list: new (unread) and with something to collect.
+function Mail.counts(list: { Parcel }): (number, number)
+	local unread, claimable = 0, 0
+	for _, parcel in list do
+		if parcel.read ~= true then
+			unread += 1
+		end
+		if not Mail.isEmpty(parcel) then
+			claimable += 1
+		end
+	end
+	return unread, claimable
+end
+
+-- Marks a visible parcel read. Returns whether anything changed (false: gone, not visible or already read).
+function Mail.markRead(box: Box, id: string, charId: string?, now: number, live: { [string]: boolean }?): boolean
+	local parcel = box.parcels[id]
+	if not parcel or parcel.read == true or not visibleTo(parcel, charId, now, live) then
+		return false
+	end
+	parcel.read = true
+	return true
+end
+
+-- audyt-spolecznosc 2026-12-15 (P5): the tab of the mail window: "letters" (from players), "auction" (the auction
+-- house) or "rewards" (the game and admins: rankings, events, refunds, returned items).
+export type Tab = "rewards" | "auction" | "letters"
+Mail.TABS = table.freeze({ "rewards", "auction", "letters" } :: { Tab })
+
+function Mail.tab(parcel: Parcel): Tab
+	if parcel.from == "player" then
+		return "letters"
+	elseif parcel.from == "auction" then
+		return "auction"
+	end
+	return "rewards"
+end
+
+-- P5: a short subject for the list and the preview's title; the full one (prices, fees, shares) goes under
+-- "More". Subjects without an entry are short already.
+local SHORT: { [string]: string } = {
+	["mail.subject.sold"] = "mail.short.sold",
+	["mail.subject.worldBossShare"] = "mail.short.worldBoss",
+	["mail.subject.worldBossAbsent"] = "mail.short.worldBoss",
+	["mail.subject.season"] = "mail.short.season",
+}
+
+function Mail.shortKey(subjectKey: string): (string, boolean)
+	local short = SHORT[subjectKey]
+	return short or subjectKey, short ~= nil
+end
+
+-- P8: the notice when a parcel arrives says what came. A player's letter names its sender elsewhere.
+local NOTICE: { [string]: string } = {
+	["mail.subject.worldBoss"] = "mail.notice.worldBoss",
+	["mail.subject.worldBossShare"] = "mail.notice.worldBoss",
+	["mail.subject.worldBossAbsent"] = "mail.notice.worldBoss",
+	["mail.subject.sold"] = "mail.notice.sold",
+	["mail.subject.bought"] = "mail.notice.bought",
+	["mail.subject.expired"] = "mail.notice.unsold",
+	["mail.subject.cancelled"] = "mail.notice.unsold",
+	["mail.subject.returned"] = "mail.notice.returned",
+	["mail.subject.bounced"] = "mail.notice.returned",
+	["mail.subject.expiredBack"] = "mail.notice.returned",
+	-- rewards that go to the mail only when the backpack is full
+	["mail.subject.login"] = "mail.notice.overflow",
+	["mail.subject.levelGift"] = "mail.notice.overflow",
+	["mail.subject.tutorial"] = "mail.notice.overflow",
+	["mail.subject.contract"] = "mail.notice.overflow",
+	["mail.subject.worldEvent"] = "mail.notice.overflow",
+}
+
+function Mail.notice(subjectKey: string): string
+	return NOTICE[subjectKey] or "mail.arrived"
+end
+
+-- P7: a letter from a player whose text looks like the game or a Game Master talking ("admin", "reward", "code"):
+-- the window warns that it is only a player. Lower-case ASCII stems, matched anywhere in the subject and the body.
+local OFFICIAL_WORDS = {
+	"admin",
+	"moderat",
+	"mistrz gry",
+	"game master",
+	"nagrod",
+	"reward",
+	"kod",
+	"code",
+	"robux",
+	"darmow",
+	"free",
+	"haslo",
+	"hasło",
+	"password",
+	"support",
+	"vaelthorn team",
+}
+
+function Mail.looksOfficial(subject: string?, body: string?): boolean
+	local text = string.lower(`{subject or ""} {body or ""}`)
+	for _, word in OFFICIAL_WORDS do
+		if string.find(text, word, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+-- P7 (audyt-spolecznosc 2026-12-15): postage grows with the sender's level (Config.PlayerMail.feePerLevel gold a
+-- level, never under feeBase) plus feePerItem for each attached item.
+function Mail.postage(level: number, itemCount: number): number
+	local r = Config.PlayerMail
+	return math.max(r.feeBase, math.floor(math.max(0, level) * r.feePerLevel)) + r.feePerItem * math.max(0, itemCount)
+end
+
+-- P7: a letter to a stranger (neither a friend nor a guild mate) needs Config.PlayerMail.strangerLevel.
+function Mail.mayWrite(level: number, known: boolean): (boolean, string?)
+	if not known and level < Config.PlayerMail.strangerLevel then
+		return false, "mail.error.stranger"
+	end
+	return true, nil
+end
+
+-- P7: the letters the account sent today: the counters of all its characters (Logic/Social.sentToday each), so the
+-- daily limit is one for the account, not one per character.
+function Mail.sentToday(counters: { any }, now: number): number
+	local day = math.floor(now / 86400)
+	local n = 0
+	for _, counter in counters do
+		if type(counter) == "table" and counter.day == day and type(counter.n) == "number" then
+			n += counter.n
+		end
+	end
+	return n
 end
 
 -- Removes and returns the parcel if the character may take it.

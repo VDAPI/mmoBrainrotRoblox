@@ -263,6 +263,7 @@ return {
 		["Data/BodyGroups"] = "reguły", -- owner 2026-11-10: which bodies collide (players, monsters, their blockers)
 		["Data/Portals"] = "świat",
 		["Data/Npcs"] = "świat",
+		["Data/Mailboxes"] = "świat", -- audyt-spolecznosc 2026-12-15: the mailboxes (service points of the mail)
 		["Data/Keybinds"] = "świat",
 		["Data/Fish"] = "zbieractwo",
 		["Data/GatherNodes"] = "zbieractwo",
@@ -8995,6 +8996,12 @@ return {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
+			},
+		},
+		["Market:Mail.warnDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: a parcel 2 days from going back to its sender turns red, with a notice at login",
 			},
 		},
 		["Market:Mail.maxParcelsGame"] = {

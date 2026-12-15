@@ -19,6 +19,7 @@ local Device = require(script.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local Mail = require(ReplicatedStorage.Shared.Logic.Mail)
 local MailDraft = require(script.Parent.Parent.MailDraft)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NumberInput = require(script.Parent.Parent.Components.NumberInput)
@@ -131,8 +132,10 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 		end
 		return n
 	end)
+	-- audyt-spolecznosc 2026-12-15 (P7): the postage grows with the level (Logic/Mail.postage, as the server)
 	local fee = scope:Computed(function(use): number
-		return Social.letterFee(use(pickedCount))
+		local level = use(State.Value({ "character", "level" }))
+		return Mail.postage(if type(level) == "number" then level else 1, use(pickedCount))
 	end)
 
 	-- Friends whose name starts with what was typed (up to six), as quick picks.
@@ -254,7 +257,8 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 				props.Close()
 			else
 				Sounds.play("error")
-				Toast.push(Text.now(err or "error.internal", { level = RULES.minLevel }), "error")
+				local level = if err == "mail.error.stranger" then RULES.strangerLevel else RULES.minLevel
+				Toast.push(Text.now(err or "error.internal", { level = level }), "error")
 			end
 		end)
 	end
@@ -407,11 +411,16 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 			BackgroundTransparency = 1,
 			TextWrapped = true,
 			Text = scope:Computed(function(use): string
+				-- P7: the whole account's letters today (MailService publish `sent`), else this character's
+				local mail = use(State.Value({ "mail" }))
 				local character = use(State.Value({ "character" }))
 				local counter = if type(character) == "table" then character.mailSent else nil
+				local sent = if type(mail) == "table" and type(mail.sent) == "number"
+					then mail.sent
+					else Social.sentToday(counter, Workspace:GetServerTimeNow())
 				local line = Text.get(use, "mail.compose.fee", {
 					fee = Format.number(use(fee)),
-					sent = Social.sentToday(counter, Workspace:GetServerTimeNow()),
+					sent = sent,
 					max = RULES.perDay,
 				})
 				if use(needsMailbox) and not use(props.AtMailbox) then
