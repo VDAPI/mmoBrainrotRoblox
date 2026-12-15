@@ -1,37 +1,46 @@
-"""Outfit "Strażnik Bramy" (postac.straznik_bramy v2): the Vaelthorn gate guard, Warrior starter/mid outfit, on body
+"""Outfit "Strażnik Bramy" (postac.straznik_bramy v3): the Vaelthorn gate guard, Warrior starter/mid outfit, on body
 B v2 (cialo_b: chest 1.60, shoulders 1.67, longer legs and forearms, soles at -2.123).
 
-Signature (reads from the player camera): a quilted gambeson in diamonds, ONE big steel pauldron on the left shoulder
-with the city's arms (a brass lantern on the city's red), a red wool scarf round the neck.
+Signature (reads from the player camera, which looks from behind): a dark red half-cape on the left shoulder with a
+brass zigzag binding and a wolf-fur collar, ONE dark steel pauldron with the city's arms (a brass lantern on red),
+a quilted gambeson in diamonds, a red wool scarf round the neck.
 
-v2 (critic R01 on v1): the pauldron's crown 15 % lower with a raised crest through the middle, three lames, painted
-steel #8C9298 with #C9CED6 edges and crest, scratches, rivet shadows, the arms plate twice the area (~40 % of the
-dome's face) in red and brass; the gambeson's waist at the belt 12 % under the chest, the skirt 15 % wider at the hem
-with two front flaps 0.2 longer; sleeves quilted in the body's diamonds (1.3x finer); brown trousers; the skirt's
-lowest 0.3 studs a fifth darker, mud on the boots; the atlas packed with MaxRects (~90 % used) and denser where the
-camera looks (gambeson front, pauldron, arms plate); the belt's studs painted (Pas ~1700 triangles).
-
-Variants: v2a = scarf; v2b = v2a + a short half-cape in the city's red on the LEFT shoulder (under / behind the
-pauldron) with a brass-thread binding, a light fur roll, four folds and a slanted hem (the back 0.4 longer).
+v3 (critic R01 on v2b, director: v2b is the base):
+- fur: 40 % thicker roll, a ragged edge of 10 hanging tufts, dark roots (#3E3126) and painted strands that fall;
+- cape: folds 0.16 deep (v2 0.085), the hem 0.7 longer at the back than by the arm, its own bone "Cape" (a hinge
+  across the back at the shoulder blades) that swings the lower part back (walk 10 deg, run 16 deg); its top comes
+  forward over the shoulder under the pauldron (the dome is lifted in one smooth lobe over the cloth, the cloth under
+  it moves with the dome's weights), a front corner (flap with the brass binding) comes out from under the fur on the
+  chest and reads from the front; a step darker red #8A3A28;
+- steel: pauldron and lames #6E747B, a 1 px bright edge, crest twice as high, the dome 25 % darker towards its rim,
+  a brass rolled rim (a warm glint against the grey cobbles); bracers #8C9298 a step dimmer, linen cuffs half as long
+  in #B8AE98;
+- gambeson: sleeves 10 % slimmer and channel-quilted (vertical tubes, not the body's diamonds), shoulders narrower
+  where body B leaves room, a 0.15 dark brown band (#3B2A1F) with a red piping on the skirt's hem; trousers #5F5242;
+- the AO of the separate layers (belt and baldric, scarf, cape, pauldron, bracers) is not baked into the base
+  layers' islands (a layer taken off leaves no shadow);
+- at the back: a canteen in a leather cover and a gate horn on the baldric at the right hip, clear of the cape.
 
 Layers (each its own object, skinned to body B's armature, so they can be cut into Roblox layers later):
-  Koszula      linen shirt: collar ring and frilled cuffs
-  Spodnie      brown wool trousers (seat + legs, a darned knee patch painted)
+  Koszula      linen shirt: collar ring and short frilled cuffs
+  Spodnie      warm brown wool trousers (seat + legs, a darned knee patch painted)
   Przeszywanica gambeson: body (front panel its own denser island), split skirt with front flaps (left/right halves
-               follow their leg), quilted sleeves with a set-in crown, leather elbow patches, brass buttons
+               follow their leg), channel-quilted sleeves with a set-in crown, leather elbow patches, brass buttons
   Buty         tall riding boots (cut lower behind the knee) with a turned-down cuff, sole and heel, ankle straps
   Pas          wide belt with brass buckle and tail, painted studs, baldric (left shoulder -> right hip), medallion,
-               pouches, a ring with two gate keys, dagger in a sheath
+               a pouch, a ring with two gate keys, dagger in a sheath, canteen, gate horn
   Naramiennik  pauldron: crested dome, three lames, rolled rims, rivets, the arms plate
   Karwasze     steel bracers with rolled rims, rivets, two leather straps with buckles each
   Szal         scarf roll, knot, two tails with stripes and fringe
-  Peleryna     (v2b) half-cape on the left shoulder and the fur roll
+  Peleryna     half-cape on the left shoulder (bone "Cape" for its lower part) and the fur collar with tufts
 
-Texture: one 1024 atlas painted from each island's stud coordinates (straznik_bramy_kit), AO baked in Cycles, a
-normal map from the same height functions. `--only check` prints the poke-through test (walk and a running stride).
+Texture: one 1024 atlas painted from each island's stud coordinates (straznik_bramy_kit), AO baked in Cycles (base
+layers without the outer layers as occluders), a normal map from the same height functions. `--only check` prints
+the poke-through test (walk and a running stride) and writes it to --report (JSON).
 
-CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/straznik_bramy.py --templates DIR --out DIR [--variant v2a,v2b]
-     [--only check,glb,sheet,close,player]
+CLI: /tmp/bpyenv/bin/python -I tools/postac/stroje/straznik_bramy.py --templates DIR --out DIR [--variant v3]
+     [--only check,glb,sheet,close,player] [--report FILE]   (the atlas PNGs are written by every baked run)
+v1 / v2 (v2a scarf, v2b half-cape) are in the git history of this file.
 """
 
 import math
@@ -62,6 +71,10 @@ NAVY, STEELBLUE, LINEN = "#1E2A44", "#2F4652", "#CFC7B6"
 LEATHER_L, LEATHER_D, RED = "#5F5242", "#3B2A1F", "#A2442F"
 STEEL, BRASS, SILVER = "#8C9298", "#B08A4A", "#C9CED6"
 BOOT, BOOT2 = "#2C2018", "#3A2A1E"  # boots a step darker than the trousers' brown
+STEEL_D = "#6E747B"  # v3: the pauldron and its lames (darker than the bracers: reads against the grey cobbles)
+TROUSER = "#5F5242"  # v3: warm brown wool, apart from the near-black boots and the dark belt
+CAPE_RED = "#8A3A28"  # v3: the cape a step darker than the scarf's #A2442F
+CUFF = "#B8AE98"  # v3: the shirt's cuffs, dimmed linen
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -134,11 +147,11 @@ def islands(variant):
     I["torso_f"] = island("torso_f", "gambeson", 1.45)
     I["torso_f"].params = I["torso"].params
     I["skirt"] = island("skirt", "gambeson", 1.1, base=STEELBLUE, edges="blr", hem=True)
-    I["sleeve"] = island("sleeve", "gambeson", 1.0, base=STEELBLUE, edges="b", sleeve=True, sp=0.25 / 1.3)
+    I["sleeve"] = island("sleeve", "gambeson", 1.0, base=STEELBLUE, edges="b", sleeve=True, channels=0.105)
     I["lining"] = island("lining", "lining", 0.3, shared=True)
     I["elbow"] = island("elbow", "leather", 1.5, base=LEATHER_L, base2="#4E4234", edges="lrbt", stitch="lrbt")
     I["collar"] = island("collar", "linen", 1.1, edges="t", stitch="t")
-    I["cuff"] = island("cuff", "linen", 1.1, edges="b", stitch="b", frill=True)
+    I["cuff"] = island("cuff", "linen", 1.1, edges="b", stitch="b", frill=True, base=CUFF)
     I["linen_in"] = island("linen_in", "linen", 0.3, shared=True, dark=True)
     I["seat"] = island("seat", "wool", 0.4)
     I["leg"] = island("leg", "wool", 0.8, knee=True)
@@ -158,22 +171,25 @@ def islands(variant):
                        shared=True, tool=True)
     I["sheath"] = island("sheath", "leather", 1.4, base="#2E2119", base2="#3E2D20", edges="", tool=True)
     I["grip"] = island("grip", "grip", 1.0, shared=True)
-    I["paul"] = island("paul", "steel", 1.7, up=1, hammer=True, radial=0.7)
-    I["lame"] = island("lame", "steel", 1.4, edges="tb", up=1, scratches=True)
+    I["paul"] = island("paul", "steel", 1.7, up=1, hammer=True, radial=0.7, base=STEEL_D)
+    I["lame"] = island("lame", "steel", 1.4, edges="tb", up=1, scratches=True, base=STEEL_D)
     I["steel_in"] = island("steel_in", "steel", 0.25, shared=True, dark=True)
-    I["bracer"] = island("bracer", "steel", 1.3, edges="lrtb", up=1, scratches=True)
+    I["bracer"] = island("bracer", "steel", 1.3, edges="lrtb", up=1, scratches=True, dim=0.86)
     I["herb"] = island("herb", "herb", 3.4, norot=True)
     I["medal"] = island("medal", "medal", 2.6, norot=True)
     I["brass"] = island("brass", "brass", 1.2, shared=True)
-    I["steel_s"] = island("steel_s", "steel", 1.0, shared=True, bright=True)
+    I["steel_s"] = island("steel_s", "steel", 1.0, shared=True, base="#767C83")
     I["iron"] = island("iron", "iron", 1.0, shared=True)
     I["scarf"] = island("scarf", "scarf", 1.2)
     I["tail"] = island("tail", "scarf", 1.5, stripes=True, edges="lr")
     I["scarf_s"] = island("scarf_s", "scarf", 0.8, shared=True)
-    if variant == "v2b":
-        I["fur"] = island("fur", "fur", 1.0)
-        I["cape"] = island("cape", "cape", 1.0, edges="blr")
-        I["cape_in"] = island("cape_in", "cape_in", 0.4)
+    I["fur"] = island("fur", "fur", 1.0)
+    I["tuft"] = island("tuft", "tuft", 1.3)
+    I["cape"] = island("cape", "cape", 1.0, edges="blr")
+    I["cape_in"] = island("cape_in", "cape_in", 0.4)
+    I["cape_f"] = island("cape_f", "cape", 1.3, edges="blr")
+    I["canteen"] = island("canteen", "leather", 1.2, base="#4A3A2B", base2="#5C4A37", edges="", seam_back=True)
+    I["horn"] = island("horn", "horn", 1.4)
     return I
 
 
@@ -181,11 +197,12 @@ def islands(variant):
 # geometry
 
 
-TORSO = [  # (z, half width, half depth, centre y): body B v2 inside; chest 1.70, waist at the belt 1.50 (-12 %)
+TORSO = [  # (z, half width, half depth, centre y): body B v2 inside; chest 1.70, waist at the belt 1.50 (-12 %);
+    # v3: the shoulder line 3-7 % narrower (body B's shoulders, 1.67, leave no more room)
     (0.20, 0.728, 0.452, 0.00), (0.40, 0.716, 0.445, 0.00), (0.58, 0.712, 0.442, -0.01),
-    (0.82, 0.758, 0.476, -0.02), (1.06, 0.818, 0.515, -0.03), (1.28, 0.850, 0.525, -0.03),
-    (1.46, 0.880, 0.498, -0.02), (1.58, 0.850, 0.455, -0.01), (1.69, 0.765, 0.405, 0.00),
-    (1.77, 0.625, 0.352, 0.01), (1.835, 0.475, 0.305, 0.01), (1.885, 0.340, 0.276, 0.01),
+    (0.82, 0.758, 0.476, -0.02), (1.06, 0.818, 0.515, -0.03), (1.28, 0.846, 0.522, -0.03),
+    (1.46, 0.858, 0.492, -0.02), (1.58, 0.808, 0.450, -0.01), (1.69, 0.712, 0.398, 0.00),
+    (1.77, 0.600, 0.350, 0.01), (1.835, 0.475, 0.305, 0.01), (1.885, 0.340, 0.276, 0.01),
     (1.925, 0.302, 0.255, 0.01), (1.91, 0.265, 0.228, 0.01),
 ]
 # the skirt flares 15 % wider at the hem than v1 (A-line); each half's front is a flap 0.2 longer than the sides
@@ -258,21 +275,24 @@ EL = Vector(cialo_b.JOINTS["LeftElbow"])
 WR = Vector(cialo_b.JOINTS["LeftWrist"])
 AX = 0.985  # the arm's axis (x) in the rest pose
 SLEEVE_SHEAR = 0.70  # the sleeve's crown leans in towards the neck like body B's (a set-in sleeve, no ball)
+SLV = 0.90  # v3: the sleeve's radii against v2's
 
 
 def build_sleeve_left(I):
     s = Sub()
-    prof = [(0.20, 0.200, 0.206), (0.36, 0.216, 0.222), (0.56, 0.234, 0.240), (0.78, 0.252, 0.258),
-            (0.98, 0.272, 0.280), (1.18, 0.290, 0.298), (SH.z, 0.302, 0.310)]
+    # v3: 10 % slimmer than v2 (the gambeson was one block of blue on ~60 % of the figure)
+    prof = [(z, a * SLV, b * SLV) for z, a, b in (
+        (0.20, 0.200, 0.206), (0.36, 0.216, 0.222), (0.56, 0.234, 0.240), (0.78, 0.252, 0.258),
+        (0.98, 0.272, 0.280), (1.18, 0.290, 0.298), (SH.z, 0.302, 0.310))]
     rings = [K.ring(Vector((AX, 0, z)), X, Y, a, b, 2.2, 14) for z, a, b in prof]
     # the crown over the shoulder pivot, sheared in
     for k in range(1, 4):
         th = PI / 2 * k / 4
-        rings.append(K.ring(Vector((AX, 0, SH.z + 0.31 * math.sin(th))), X, Y, 0.302 * math.cos(th),
-                            0.310 * math.cos(th), 2.2, 14))
-    inner = [K.ring(Vector((AX, 0, 0.25)), X, Y, 0.185, 0.19, 2.2, 14)]
+        rings.append(K.ring(Vector((AX, 0, SH.z + 0.29 * math.sin(th))), X, Y, 0.302 * SLV * math.cos(th),
+                            0.310 * SLV * math.cos(th), 2.2, 14))
+    inner = [K.ring(Vector((AX, 0, 0.25)), X, Y, 0.185 * SLV, 0.19 * SLV, 2.2, 14)]
     idx, us, vs = s.grid(inner + rings, I["sleeve"])
-    s.cap(idx[-1], us, vs[-1], Vector((AX, 0, SH.z + 0.31)), I["sleeve"])
+    s.cap(idx[-1], us, vs[-1], Vector((AX, 0, SH.z + 0.29)), I["sleeve"])
     for i, p in enumerate(s.co):
         if p.z > SH.z:
             s.co[i] = Vector((p.x - SLEEVE_SHEAR * (p.z - SH.z), p.y, p.z))
@@ -292,7 +312,7 @@ def build_elbow_left(I):
     rows = []
     for k in range(5):
         z = 0.68 + 0.24 * k / 4
-        a = 0.247 + (0.268 - 0.247) * k / 4
+        a = (0.247 + (0.268 - 0.247) * k / 4) * SLV
         rows.append([on_tube(Vector((AX + 0.004, 0, 0)), a, a + 0.006,
                              PI / 2 + (j / 4 - 0.5) * 1.15 * (1 - 0.25 * abs(k - 2) / 2), z, 0.014) for j in range(5)])
     K.shell(s, rows, 0.012, I["elbow"], I["leather_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized())
@@ -301,10 +321,11 @@ def build_elbow_left(I):
 
 def build_cuff_left(I):
     s = Sub()
-    prof = [(0.25, 0.190), (0.16, 0.200), (0.08, 0.218), (0.00, 0.240)]
+    # v3: half as long as v2 (0.25 -> 0.125 below the sleeve's turn): no white bands at the wrists
+    prof = [(0.25, 0.176), (0.205, 0.184), (0.165, 0.196), (0.125, 0.212)]
     rows = []
     for k, (z, r) in enumerate(prof):
-        amp = 0.075 * (k / 3) ** 1.5
+        amp = 0.06 * (k / 3) ** 1.5
         rows.append(K.ring(Vector((AX, -0.005, z)), X, Y, r, r + 0.012, 2.0, 12,
                            mod=lambda t, amp=amp: 1 + amp * math.sin(7 * t)))
     rows.reverse()
@@ -403,7 +424,7 @@ def build_boot_left(I):
         x, y = K.se(t, 0.300, 0.312, 2.1)
         path.append(Vector((c.x + x, c.y + y, -1.46 + dz)))
         nrm.append(Vector((x, y, 0)).normalized())
-    K.ribbon(strap, path, nrm, 0.07, 0.016, I["strap"], I["leather_in"], closed_path=True)
+    K.ribbon(strap, path, nrm, 0.07, 0.016, I["strap"], I["leather_in"], closed_path=True, inner=False)
     bc = Vector((c.x + 0.318, c.y - 0.02, -1.46 + dz))
     buckle(strap, bc, X, Z, 0.085, 0.09, I)
     return shaft, cuff, foot, sole, strap
@@ -451,7 +472,7 @@ def build_belt(I, variant, torso_bvh):
         p, n = belt_point(t)
         path.append(p)
         nrm.append(n)
-    K.ribbon(s, path, nrm, 0.17, 0.035, I["belt"], I["leather_in"], closed_path=True)
+    K.ribbon(s, path, nrm, 0.17, 0.035, I["belt"], I["leather_in"], closed_path=True, inner=False)
     # buckle front centre, the tail through it hanging down on the right
     tf = 1.5 * PI
     fp, fn = belt_point(tf)
@@ -464,13 +485,62 @@ def build_belt(I, variant, torso_bvh):
     K.ribbon(s, tail, [Vector((0, -1, 0))] * len(tail), 0.13, 0.02, I["belt"], I["leather_in"], rims=True)
     K.blob(s, tail[-1] + Vector((0, -0.012, -0.03)), (0.07, 0.022, 0.045), I["brass"], nu=8, nv=4, metal=True)
     # the studs round the belt are painted (st_leather "studs"): 240 triangles saved
-    # pouches
-    if variant != "v2b":  # v2b: the half-cape hangs over the left back, the big pouch would push through it
-        pouch(s, t_of_dir(0.55, 0.83), 0.28, 0.13, 0.27, I)
+    # a pouch front right, the keys front left, the dagger on the right side; v3 at the back right (clear of the cape
+    # on the left back): a canteen in a leather cover and a gate horn
     pouch(s, t_of_dir(-0.52, -0.85), 0.20, 0.10, 0.20, I)
     keys(s, t_of_dir(0.47, -0.88), I)
-    dagger(s, t_of_dir(-0.55, 0.84) if variant != "v2b" else t_of_dir(-0.94, 0.34), I)
+    dagger(s, t_of_dir(-0.99, 0.12), I)
+    canteen(s, t_of_dir(-0.83, 0.56), I)
+    horn(s, t_of_dir(-0.97, -0.26), I)
     return s
+
+
+def canteen(s, t, I):
+    """A flat round canteen in a stitched leather cover, a brass neck and stopper, hanging from a strap."""
+    p, n = belt_point(t)
+    F = Vector((n.x, n.y, 0)).normalized()
+    R = Z.cross(F).normalized()
+    c = p + F * 0.10 - Z * 0.24
+    K.blob(s, c, (0.135, 0.065, 0.155), I["canteen"], axes=(R, F, Z), nu=10, nv=5,
+           bump=lambda th, ph: 1 + 0.05 * math.cos(ph) ** 8)
+    neck = c + Z * 0.15
+    K.tube(s, [neck - Z * 0.02, neck + Z * 0.05], 0.028, I["brass"], count=6, metal=True)
+    K.blob(s, neck + Z * 0.075, (0.034, 0.034, 0.028), I["brass"], nu=6, nv=3, metal=True)
+    # the carrying strap: from the belt down round both sides of the cover to two brass loops
+    for e in (-1, 1):
+        a = c + R * (0.13 * e) + Z * 0.04
+        K.ribbon(s, [p + F * 0.045 + R * (0.06 * e) + Z * 0.05, p + F * 0.07 + R * (0.11 * e) - Z * 0.08, a],
+                 [F, F, (F + R * e).normalized()], 0.04, 0.01, I["strap"], I["leather_in"])
+        K.blob(s, a + R * (0.012 * e), (0.022, 0.022, 0.03), I["brass"], axes=(F, R, Z), nu=5, nv=2, metal=True)
+
+
+def horn(s, t, I):
+    """A gate horn (signal horn) on a thong from the belt: mouthpiece forward, a curve, the bell back."""
+    p, n = belt_point(t)
+    F = Vector((n.x, n.y, 0)).normalized()
+    R = F.cross(Z).normalized()  # along the belt, towards the back on the right side
+    top = p + F * 0.07 - Z * 0.10
+    path, rad = [], []
+    for k in range(7):
+        f = k / 6
+        a = -0.9 + 2.0 * f  # an arc, hanging belly down
+        q = top - R * 0.20 + R * (0.42 * f) - Z * (0.12 * math.cos(a * 0.9) - 0.02) + F * (0.03 * f)
+        path.append(q)
+        rad.append(0.020 + 0.055 * f ** 1.8)
+    K.tube(s, path, rad, I["horn"], count=6, up=F)
+    bell = path[-1]
+    tb = (path[-1] - path[-2]).normalized()
+    side = tb.cross(F).normalized()
+    ring_pts = [bell + F * (0.078 * math.cos(2 * PI * i / 9)) + side * (0.078 * math.sin(2 * PI * i / 9))
+                for i in range(9)]
+    K.tube(s, ring_pts, 0.013, I["brass"], count=3, closed_path=True, up=tb, metal=True)
+    K.blob(s, path[0] - (path[1] - path[0]).normalized() * 0.02, (0.028, 0.028, 0.03), I["brass"], nu=6, nv=3,
+           metal=True)
+    for k in (1, 4):  # two brass bands with the thong
+        K.tube(s, [path[k] + F * (rad[k] + 0.006) * math.cos(2 * PI * i / 7) + Z * (rad[k] + 0.006) * math.sin(
+            2 * PI * i / 7) for i in range(7)], 0.009, I["brass"], count=3, closed_path=True, up=R, metal=True)
+    K.ribbon(s, [p + F * 0.045 + Z * 0.05, path[1] + Z * (rad[1] + 0.01), path[4] + Z * (rad[4] + 0.01)],
+             [F, F, F], 0.03, 0.008, I["strap"], I["leather_in"])
 
 
 def axes_n(n):
@@ -553,7 +623,7 @@ def dagger(s, t, I, mirror=False):
     g0 = top - D * 0.03
     K.tube(s, [g0 - Wd * 0.095, g0 + Wd * 0.095], 0.018, I["steel_s"], count=5, metal=True)
     for e in (-1, 1):
-        K.blob(s, g0 + Wd * (0.105 * e), (0.026, 0.026, 0.026), I["brass"], nu=5, nv=3, metal=True)
+        K.blob(s, g0 + Wd * (0.105 * e), (0.026, 0.026, 0.026), I["brass"], nu=5, nv=2, metal=True)
     K.tube(s, [g0 - D * 0.01, g0 - D * 0.16], 0.029, I["grip"], count=6)
     K.blob(s, g0 - D * 0.19, (0.042, 0.042, 0.038), I["brass"], axes=(Wd, F, D), nu=7, nv=4, metal=True)
     # frog strap to the belt
@@ -585,7 +655,7 @@ def build_baldric(I, bvh):
         off = 0.03 if loc.z > 0.5 else 0.012
         path.append(loc + n * off)
         nrm.append(n)
-    K.ribbon(s, path, nrm, 0.13, 0.025, I["baldric"], I["leather_in"], closed_path=True)
+    K.ribbon(s, path, nrm, 0.13, 0.025, I["baldric"], I["leather_in"], closed_path=True, inner=False)
     # medallion on the chest
     best = min((i for i in range(len(path)) if path[i].y < 0), key=lambda i: abs(path[i].z - 1.30))
     mc = path[best] + nrm[best] * 0.03
@@ -606,7 +676,7 @@ def build_buttons(I, bvh, baldric_path):
         loc, n = ray_surface(bvh, Vector((0, 0, z)), -Y)
         if loc is None:
             continue
-        K.blob(s, loc + n * 0.012, (0.034, 0.034, 0.022), I["brass"], axes=axes_n(n), nu=6, nv=3, metal=True)
+        K.blob(s, loc + n * 0.012, (0.034, 0.034, 0.022), I["brass"], axes=axes_n(n), nu=6, nv=2, metal=True)
     return s
 
 
@@ -616,7 +686,7 @@ TILT = math.radians(30)
 PA = Vector((math.sin(TILT), 0, math.cos(TILT)))
 PE1 = Vector((math.cos(TILT), 0, -math.sin(TILT)))
 R1, R2, PH = 0.60, 0.58, 0.374  # v2: 15 % lower crown (v1 0.44)
-CREST = 0.075  # the raised ridge over the crown, from the neck side to the outer rim (th = 0 and pi)
+CREST = 0.15  # v3: twice v2's; the raised ridge over the crown, from the neck side to the outer rim (th = 0 and pi)
 PHMAX = math.radians(100)
 
 
@@ -625,13 +695,39 @@ def crest(th):
     return CREST * max(0.0, 1 - d / 0.30) ** 1.6  # a sharp crest with straight flanks
 
 
+CAPE_UNDER = None  # BVH of the cape (outer side) once it is built: the dome rides over it
+DOME_LIFT = None  # (phi, th) -> studs: the dome lifted over the cape, a smooth flare (fitted in build_pauldron)
+
+
 def dome_pt(phi, th, grow=0.0, ridge=True):
     flare = 0.05 * smooth(math.radians(68), math.radians(100), phi)
     p = (CP + PA * ((PH + grow) * math.cos(phi)) + PE1 * ((R1 + grow + flare) * math.sin(phi) * math.cos(th))
          + Y * ((R2 + grow + flare) * math.sin(phi) * math.sin(th)))
     if ridge:
         p = p + dome_normal(p) * (crest(th) * smooth(0.0, 0.35, phi) * (1 - 0.6 * smooth(1.35, 1.75, phi)))
+    if DOME_LIFT is not None:
+        p = CP + (p - CP).normalized() * ((p - CP).length + DOME_LIFT(phi, th))
     return p
+
+
+def rim_pt(th):
+    """The rolled rim's centre line, on the dome's (lifted) edge."""
+    return dome_pt(PHMAX, th, 0.01)
+
+
+def cape_need(p, margin):
+    """How far a dome point must move out (along the ray from the dome's centre) to clear the cloth under it by
+    `margin`: the cloth's outermost point in a narrow cone round the ray (the faces between samples stay clear)."""
+    d = (p - CP).normalized()
+    e1 = d.orthogonal().normalized()
+    e2 = d.cross(e1)
+    far, t = 1.3, None
+    for a1, a2 in ((0, 0), (0.07, 0), (-0.07, 0), (0, 0.07), (0, -0.07)):
+        dd = (d + e1 * a1 + e2 * a2).normalized()
+        hit = CAPE_UNDER.ray_cast(CP + dd * far, -dd, far)
+        if hit[0] is not None:
+            t = max(t or 0.0, far - hit[3])
+    return 0.0 if t is None else max(0.0, t + margin - (p - CP).length)
 
 
 def dome_normal(p):
@@ -663,10 +759,52 @@ def dome_ths():
 def build_pauldron(I):
     dome = Sub()
     ths = dome_ths()
-    rows = []
-    for j in range(1, 8):
-        phi = PHMAX * j / 7
-        rows.append([dome_pt(phi, th) for th in ths])
+    global DOME_LIFT
+    DOME_LIFT = None
+    if CAPE_UNDER is not None:
+        # v3: the half-cape comes out from under the pauldron, so the steel sits on the cloth: the dome is lifted in
+        # two broad smooth lobes (over the cape at the back, over its flap at the front), sized to clear the cloth
+        # (the dome keeps its clean shape, the rim flares a little over the cloth)
+        need = {}
+        for j in range(3, 9):
+            phi = min(PHMAX * j / 7, PHMAX + math.radians(6))
+            for k in range(72):
+                th = 2 * PI * k / 72
+                need[(phi, th)] = cape_need(dome_pt(phi, th), 0.065)
+        lobes = []
+        for lo, hi in ((math.radians(20), math.radians(180)), (math.radians(180), math.radians(300))):
+            cand = [(phi, th, v) for (phi, th), v in need.items() if lo <= th < hi and v > 0]
+            if not cand:
+                continue
+            # the lobe spans the needing directions (plus a soft shoulder) and is tall enough for each of them
+            t0, t1 = min(c[1] for c in cand), max(c[1] for c in cand)
+            th0, w = (t0 + t1) / 2, (t1 - t0) / 2 + math.radians(40)
+            a = 0.0
+            for phi, th, v in cand:
+                g = math.cos(PI / 2 * abs(th - th0) / w) ** 2 * smooth(math.radians(25), math.radians(92), phi)
+                a = max(a, v / max(g, 0.2))
+            lobes.append((min(a, 0.45), th0, w))
+
+        def lift(phi, th, lobes=lobes):
+            s_ = smooth(math.radians(25), math.radians(92), phi)
+            out = 0.0
+            for a, th0, w in lobes:
+                d = abs(math.atan2(math.sin(th - th0), math.cos(th - th0)))
+                if d < w:
+                    out = max(out, a * math.cos(PI / 2 * d / w) ** 2)
+            return out * s_
+
+        DOME_LIFT = lift
+        if os.environ.get("SB_DEBUG"):
+            for k in range(0, 72, 2):
+                th = 2 * PI * k / 72
+                print("need %3d" % round(math.degrees(th)), " ".join("%.2f" % need[(min(PHMAX * j / 7, PHMAX + math.radians(6)), th)] for j in range(3, 9)))
+            print("lobes", [(round(a, 3), round(math.degrees(t)), round(math.degrees(w))) for a, t, w in lobes])
+    lift_fn, DOME_LIFT = DOME_LIFT, None
+    raw = [[dome_pt(PHMAX * j / 7, th) for th in ths] for j in range(1, 8)]  # (the painted layout's positions)
+    DOME_LIFT = lift_fn
+    rows = [[dome_pt(PHMAX * j / 7, th) for th in ths] for j in range(1, 8)]
+    raw.reverse()
     rows.reverse()
     io, us, vs, ii = K.shell(dome, rows, 0.03, I["paul"], I["steel_in"], lambda p: (p - CP), closed=True, metal=True)
     dome.cap(io[-1], us, vs[-1], dome_pt(0, 0) + PA * 0.012, I["paul"], metal=True)
@@ -674,23 +812,27 @@ def build_pauldron(I):
     dome.cap(ii[-1], us, vs[-1], inner_top, I["steel_in"], flip=True, metal=True)
     # planar UVs seen along the dome's axis: no pinch at the crown
     paul = I["paul"]
+    # (from the unlifted positions: the lifted lobes keep the painted layout and nothing overlaps)
+    at = {io[j][i]: raw[j][i] for j in range(len(raw)) for i in range(len(ths))}
     for fi, (f, isl) in enumerate(zip(dome.faces, dome.isl)):
         if isl is paul:
-            dome.uvs[fi] = [dome_uv(dome.co[q]) for q in f]
+            dome.uvs[fi] = [dome_uv(at.get(q, dome.co[q])) for q in f]
     paul.lo, paul.hi = [0.04, 0.04], [1.40, 1.40]
     paul.gb = [0.04, 1.40, 0.04, 1.40]
     paul.params["ridge_v"] = 0.72
-    # rolled rim along the lower edge
-    rim = [dome_pt(PHMAX, th, 0.01) for th in ths]
-    K.tube(dome, rim, 0.026, I["steel_s"], count=5, closed_path=True, metal=True)
+    # rolled rim along the lower edge, in brass (v3: a warm glint that keeps the dark steel off the grey cobbles)
+    rim = [rim_pt(th) for th in ths]
+    K.tube(dome, rim, 0.026, I["brass"], count=4, closed_path=True, metal=True)
     # rivets along the edge (their shadow is painted on the dome)
     riv = []
     for k in range(-3, 4):
         th = k * 0.62
         p = dome_pt(math.radians(88), th)
         n = dome_normal(p)
-        K.blob(dome, p + n * 0.006, (0.026, 0.026, 0.017), I["brass"], axes=axes_n(n), nu=5, nv=3, metal=True)
-        riv.append(dome_uv(p))
+        K.blob(dome, p + n * 0.006, (0.026, 0.026, 0.017), I["brass"], axes=axes_n(n), nu=5, nv=2, metal=True)
+        DOME_LIFT = None
+        riv.append(dome_uv(dome_pt(math.radians(88), th)))  # (the painted layout: unlifted)
+        DOME_LIFT = lift_fn
     paul.params["rivets"] = riv
     # the arms plate: ~40 % of the dome's front face
     herb = Sub()
@@ -709,13 +851,14 @@ def build_pauldron(I):
         grid.append([(fw * (2 * c / (Cn - 1) - 1), yy) for c in range(Cn)])
     rows3 = [[to_dome(hp + ux * xx + upd * yy, 0.026) for xx, yy in row] for row in grid]
     sub = Sub()
-    io, us, vs, ii = K.shell(sub, rows3, 0.02, I["herb"], I["steel_in"], lambda p: dome_normal(p), metal=True)
+    io, us, vs, ii = K.shell(sub, rows3, 0.02, I["herb"], I["steel_in"], lambda p: dome_normal(p), metal=True,
+                             inner=False)
     nouter = (R - 1) * (Cn - 1)
     for fi in range(nouter):
         r, c = divmod(fi, Cn - 1)
         quad = [(r, c), (r, c + 1), (r + 1, c + 1), (r + 1, c)]
         sub.uvs[fi] = [(grid[a][b][0] + w, grid[a][b][1] + h) for a, b in quad]
-    for fi in range(2 * nouter, len(sub.faces)):  # rims: the brass border colour
+    for fi in range(nouter, len(sub.faces)):  # rims (no inner grid: the plate lies on the dome): the brass border colour
         sub.uvs[fi] = [(0.0, 0.0)] * len(sub.faces[fi])
     I["herb"].lo, I["herb"].hi = [-0.02, -0.02], [2 * w + 0.02, 2 * h + 0.02]
     I["herb"].gb = [0, 2 * w, 0, 2 * h]
@@ -725,10 +868,10 @@ def build_pauldron(I):
               [rows3[r][Cn - 1] for r in range(R - 2, -1, -1)] + [rows3[0][c] for c in range(Cn - 2, 0, -1)]
     K.tube(herb, outline, 0.016, I["brass"], count=3, closed_path=True, up=hn, metal=True)
     for q in (rows3[0][0], rows3[0][Cn - 1], rows3[R - 1][Cn // 2]):
-        K.blob(herb, q + hn * 0.008, (0.022, 0.022, 0.015), I["brass"], axes=axes_n(hn), nu=5, nv=3, metal=True)
+        K.blob(herb, q + hn * 0.008, (0.022, 0.022, 0.015), I["brass"], axes=axes_n(hn), nu=5, nv=2, metal=True)
     # three lames round the arm, each tucked under the one above
     lames = Sub()
-    for (z0, r0, z1, r1) in ((1.13, 0.415, 0.99, 0.405), (1.03, 0.400, 0.89, 0.392), (0.93, 0.388, 0.80, 0.380)):
+    for (z0, r0, z1, r1) in ((1.13, 0.398, 0.99, 0.388), (1.03, 0.383, 0.89, 0.375), (0.93, 0.371, 0.80, 0.363)):
         rr = []
         for k in range(3):
             f = k / 2
@@ -736,7 +879,8 @@ def build_pauldron(I):
             r = r0 + (r1 - r0) * f + 0.012 * math.sin(PI * f)
             rr.append(K.ring(Vector((AX, 0, z)), X, Y, r, r * 0.98, 2.2, 13, t0=-1.95, t1=1.95))
         rr.reverse()
-        K.shell(lames, rr, 0.022, I["lame"], I["steel_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized(), metal=True)
+        K.shell(lames, rr, 0.022, I["lame"], I["steel_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized(), metal=True,
+                inner=False)
         edge = K.ring(Vector((AX, 0, z1 - 0.005)), X, Y, r1 + 0.008, (r1 + 0.008) * 0.98, 2.2, 13, t0=-1.95, t1=1.95)
         K.tube(lames, edge, 0.016, I["steel_s"], count=3, up=Z, metal=True)
         for t in (-1.6, 0.0, 1.6):
@@ -750,29 +894,29 @@ def build_pauldron(I):
 def build_bracer_left(I):
     s = Sub()
     c = Vector((AX, 0.0, 0))
-    prof = [(0.24, 0.250), (0.29, 0.244), (0.44, 0.250), (0.58, 0.266), (0.67, 0.290)]
+    prof = [(0.24, 0.228), (0.29, 0.222), (0.44, 0.228), (0.58, 0.244), (0.67, 0.268)]  # v3: on the slimmer sleeve
     rows = [K.ring(Vector((c.x, 0, z)), X, Y, r, r + 0.01, 2.3, 11, t0=-2.1, t1=2.1) for z, r in prof]
     K.shell(s, rows, 0.024, I["bracer"], I["steel_in"], lambda p: Vector((p.x - AX, p.y, 0)).normalized(), metal=True)
-    edge = K.ring(Vector((c.x, 0, 0.67)), X, Y, 0.294, 0.304, 2.3, 11, t0=-2.1, t1=2.1)
+    edge = K.ring(Vector((c.x, 0, 0.67)), X, Y, 0.272, 0.282, 2.3, 11, t0=-2.1, t1=2.1)
     K.tube(s, edge, 0.015, I["steel_s"], count=4, up=Z, metal=True)
-    for z, r in ((0.265, 0.248), (0.635, 0.282)):
+    for z, r in ((0.265, 0.226), (0.635, 0.260)):
         for t in (-0.9, 0.9):
             x, y = K.se(t, r + 0.004, r + 0.014, 2.3)
             nn = Vector((x, y, 0)).normalized()
-            K.blob(s, Vector((c.x + x, y, z)), (0.017, 0.017, 0.012), I["brass"], axes=axes_n(nn), nu=5, nv=3, metal=True)
+            K.blob(s, Vector((c.x + x, y, z)), (0.017, 0.017, 0.012), I["brass"], axes=axes_n(nn), nu=5, nv=2, metal=True)
     # two straps right round (over the plate outside, on the sleeve inside) with a buckle in front-inside
     for z in (0.37, 0.52):
         path, nrm = [], []
         for i in range(12):
             t = 2 * PI * i / 12 + 0.26
             inside = abs(math.atan2(math.sin(t), math.cos(t))) > 2.15
-            r = (0.226 if z < 0.45 else 0.240) if inside else (0.268 if z < 0.45 else 0.280)
+            r = (0.204 if z < 0.45 else 0.218) if inside else (0.246 if z < 0.45 else 0.258)
             x, y = K.se(t, r, r + 0.008, 2.2)
             path.append(Vector((c.x + x, y, z)))
             nrm.append(Vector((x, y, 0)).normalized())
-        K.ribbon(s, path, nrm, 0.055, 0.011, I["strap"], I["leather_in"], closed_path=True)
+        K.ribbon(s, path, nrm, 0.055, 0.011, I["strap"], I["leather_in"], closed_path=True, inner=False)
         t = -2.45
-        x, y = K.se(t, 0.244 if z < 0.45 else 0.258, 0.254 if z < 0.45 else 0.268, 2.2)
+        x, y = K.se(t, 0.222 if z < 0.45 else 0.236, 0.232 if z < 0.45 else 0.246, 2.2)
         nn = Vector((x, y, 0)).normalized()
         buckle(s, Vector((c.x + x, y, z)), nn, Z, 0.064, 0.07, I, r=0.0085)
     return s
@@ -826,9 +970,14 @@ def build_scarf(I, bvh):
     return s
 
 
-# -- half-cape on the left shoulder, fur collar (v2b) -------------------------------------------------------------
-CAPE_PH0, CAPE_PH1 = math.radians(24), math.radians(136)  # from behind the left arm round to past the back's middle
-CAPE_FOLDS, CAPE_FOLD = 4, 0.085  # folds across the cape, their depth at the hem
+# -- half-cape on the left shoulder, fur collar ------------------------------------------------------------------
+# v3: the top corner comes forward over the shoulder (v2 started at 24 deg, behind it): out from under the pauldron
+# and ~0.2 in sight from the front; below the pauldron it sweeps back behind the arm
+CAPE_PH0, CAPE_PH1 = math.radians(-22), math.radians(122)
+CAPE_FOLDS, CAPE_FOLD = 4, 0.16  # folds across the cape, their depth at the hem (v2 0.085)
+CAPE_SLANT = 0.70  # the back hangs this much lower than the side by the arm (v2 0.40)
+CAPE_HINGE = Vector((0.30, 0.50, 1.30))  # bone "Cape": the lower part swings back about x through this point
+CAPE_SWING = {"walk": 10.0, "run": 16.0}  # degrees back in the poses (in game: Logic/ClothSway's pitch)
 
 
 def torso_r(phi, z):
@@ -840,35 +989,68 @@ def torso_r(phi, z):
     return 1.0 / ((c / a) ** EXP + (sn / b) ** EXP) ** (1.0 / EXP)
 
 
+def hull_r1(bvh, phi, z):
+    d = Vector((math.cos(phi), math.sin(phi), 0))
+    hit = bvh.ray_cast(Vector((0, 0, z)) + d * 3.0, -d, 3.0)
+    if hit[0] is None:
+        return torso_r(phi, max(z, 0.58))
+    return Vector((hit[0].x, hit[0].y, 0)).length
+
+
+def hull_r(bvh, phi, z):
+    """The outermost surface of the layers under the cape (torso, left sleeve and lames, belt, skirt) round
+    direction phi at height z and a little below it (cloth drapes down over a bump: the face down to the next row
+    must clear the bump's top too): rays from outside in."""
+    return max(hull_r1(bvh, phi + dp, z - dz) for dp in (-0.05, 0.0, 0.05) for dz in (0.0, 0.07, 0.14))
+
+
 def fur_line(phi):
     """The fur collar's centre line round the back of the neck and the left shoulder blade."""
     z = 1.74 - 0.05 * smooth(math.radians(40), math.radians(10), phi)
-    return torso_r(phi, z) + 0.07, z
+    return torso_r(phi, z) + 0.08, z
 
 
-def build_cape(I):
+def build_cape(I, hull):
     s = Sub()
-    ncol, nrow = 19, 8
+    ncol, nrow = 19, 9
     rows = []
+    prev = None  # the previous row's base radius and height per column (no flare, no folds)
     for j in range(nrow):
         f = j / (nrow - 1)  # 0 at the top (under the fur), 1 at the hem
-        row = []
-        ph0 = CAPE_PH0 + math.radians(12) * f  # the lower part of the front edge sweeps back behind the arm's lames
+        # the front edge: over the shoulder at the top (under the pauldron), then back behind the arm's swing
+        ph0 = CAPE_PH0 + math.radians(50) * smooth(0.10, 0.36, f) + math.radians(14) * smooth(0.36, 1.0, f)
+        phs, zs, rs = [], [], []
         for i in range(ncol):
             u = i / (ncol - 1)
             ph = ph0 + (CAPE_PH1 - ph0) * u
             rt, zt = fur_line(ph)
-            # the hem is cut on a slant: the back hangs 0.4 lower than the side by the arm
-            zb = 0.46 - 0.40 * smooth(0.0, 0.80, u)
+            zb = 0.55 - CAPE_SLANT * smooth(0.0, 0.85, u)
             z = zt - 0.03 + (zb - (zt - 0.03)) * f
-            # below the waist it keeps the waist's radius plus its flare: clear of the belt and the skirt's top
-            r = torso_r(ph, max(z, 0.58)) + 0.03 + 0.22 * f ** 1.3 + 0.12 * smooth(0.62, 0.15, z)
-            # four folds: deeper towards the hem, the outer edge by the arm swings out a little more
+            phs.append(ph)
+            zs.append(z)
+            r = hull_r(hull, ph, z) + 0.045
+            # under the pauldron a little more room over the sleeve's crown (the dome rides over the cloth anyway)
+            e, phi = dome_param(Vector((math.cos(ph) * r, math.sin(ph) * r, z)))
+            rs.append(r + 0.022 * smooth(1.25, 1.0, e) * smooth(PHMAX + math.radians(15), PHMAX, phi))
+        # an envelope: the cloth bridges from a bump (the sleeve's crown) down to the back in a slope, not a step
+        rs = [max(rs[k] - 0.55 * abs(phs[i] - phs[k]) for k in range(ncol)) for i in range(ncol)]
+        row, base = [], []
+        for i in range(ncol):
+            u = i / (ncol - 1)
+            ph, z, r = phs[i], zs[i], rs[i]
+            if prev is not None:
+                # cloth hangs: below a bump it comes back in only slowly; read per column, so the cloth that crossed
+                # the sleeve's crown near the front edge stays out behind the arm as the edge sweeps back (room for
+                # the arm's swing)
+                r = max(r, prev[i][0] - 0.25 * (prev[i][1] - z))
+            base.append((r, z))
+            # a gentle flare, four folds deeper towards the hem, the outer edge by the arm swinging out a little
             fold = math.cos(2 * PI * CAPE_FOLDS * (u - 0.06))
-            r += (CAPE_FOLD * fold * f ** 1.1) + 0.10 * smooth(0.35, 0.0, u) * f
+            ro = r + 0.10 * f ** 1.2 + CAPE_FOLD * (0.5 + 0.5 * fold) * f ** 1.1 + 0.05 * smooth(0.30, 0.0, u) * f
             if j == 0:
-                r -= 0.035
-            row.append(Vector((math.cos(ph) * r, math.sin(ph) * r, z)))
+                ro = max(fur_line(ph)[0] - 0.04, rs[i])
+            row.append(Vector((math.cos(ph) * ro, math.sin(ph) * ro, z)))
+        prev = base
         rows.append(row)
     rows.reverse()  # the hem first: v grows upwards, the hem is the island's bottom edge
     K.shell(s, rows, 0.02, I["cape"], I["cape_in"], lambda p: Vector((p.x, p.y, 0.2)).normalized())
@@ -876,30 +1058,137 @@ def build_cape(I):
     return s, rows
 
 
+def build_cape_flap(I, hull):
+    """The cape's front corner: out from under the fur collar beside the neck, down on to the chest inside the
+    pauldron's inner rim, ending in a point with the brass binding (the red reads from the front too)."""
+    s = Sub()
+    ncol, nrow = 7, 5
+    phs = [math.radians(-76) + (math.radians(-44) - math.radians(-76)) * i / (ncol - 1) for i in range(ncol)]
+    rows = []
+    for j in range(nrow):
+        f = j / (nrow - 1)
+        zs, rs = [], []
+        for i, ph in enumerate(phs):
+            u = i / (ncol - 1)
+            zt = fur_line(ph)[1] - 0.03
+            zb = 1.36 - 0.10 * (1 - abs(u - 0.45) / 0.55)  # a point, a little off centre
+            z = zt + (zb - zt) * f
+            zs.append(z)
+            rs.append(hull_r(hull, ph, z) + 0.028)
+        rs = [max(rs[k] - 0.55 * abs(phs[i] - phs[k]) for k in range(ncol)) for i in range(ncol)]
+        row = []
+        for i, ph in enumerate(phs):
+            r = rs[i] + 0.012 * f
+            if j == 0:
+                r = max(fur_line(ph)[0] - 0.04, rs[i])
+            row.append(Vector((math.cos(ph) * r, math.sin(ph) * r, zs[i])))
+        rows.append(row)
+    rows.reverse()
+    K.shell(s, rows, 0.016, I["cape_f"], I["cape_in"], lambda p: Vector((p.x, p.y, 0.3)).normalized(), inner=False)
+    return s
+
+
+def flap_w(p):
+    w = {"UpperTorso": 1.0}
+    e, phi = dome_param(p)
+    t = smooth(1.30, 1.05, e) * smooth(PHMAX + math.radians(18), PHMAX + math.radians(4), phi)
+    pw = pauldron_w(p)
+    return {b: (1 - t) * w.get(b, 0.0) + t * pw.get(b, 0.0) for b in set(w) | set(pw)}
+
+
+FUR_PH0, FUR_PH1 = math.radians(-50), math.radians(164)
+
+
+def fur_point(ph):
+    r, z = fur_line(ph)
+    return Vector((math.cos(ph) * r, math.sin(ph) * r, z))
+
+
+def fur_k(ph):
+    """The roll's thickness along it: full over the left shoulder blade, thinner under the pauldron and to the right."""
+    return (1 - 0.50 * smooth(math.radians(85), math.radians(164), ph)) * (0.72 + 0.28 * smooth(0.0, 0.5, ph)) \
+        * (0.55 + 0.45 * smooth(math.radians(-50), math.radians(-12), ph))  # tapering out on the chest
+
+
 def build_fur(I):
+    """v3: the roll 40 % thicker (0.175 x 0.21), lumpy round and along, and ten tufts hanging from its lower edge on
+    to the cape (a ragged edge instead of a rope)."""
     s = Sub()
     path, rad = [], []
     n = 16
     for i in range(n):
-        ph = math.radians(20) + (math.radians(162) - math.radians(20)) * i / (n - 1)
-        r, z = fur_line(ph)
-        path.append(Vector((math.cos(ph) * r, math.sin(ph) * r, z)))
-        k = 1 - 0.55 * smooth(math.radians(80), math.radians(162), ph)  # full on the left, thinning to the right
-        tuft = 1 + 0.12 * math.sin(5.3 * i) + 0.07 * math.sin(11.7 * i + 1)
-        rad.append((0.125 * k * tuft, 0.15 * k * tuft))
+        ph = FUR_PH0 + (FUR_PH1 - FUR_PH0) * i / (n - 1)
+        path.append(fur_point(ph))
+        k = fur_k(ph)
+        tuft = 1 + 0.14 * math.sin(5.3 * i) + 0.08 * math.sin(11.7 * i + 1)
+        rad.append((0.175 * k * tuft, 0.21 * k * tuft))
     start = len(s.co)
-    K.tube(s, path, rad, I["fur"], count=7, up=Z, mod=lambda t: 1 + 0.12 * abs(math.sin(2.5 * t)))
+    K.tube(s, path, rad, I["fur"], count=8, up=Z,
+           mod=lambda t: 1 + 0.16 * abs(math.sin(2.5 * t)) + 0.06 * math.sin(7 * t + 1))
     rng = np.random.default_rng(5)
     for i in range(start, len(s.co)):
-        s.co[i] = s.co[i] + Vector((float(rng.uniform(-0.012, 0.012)), float(rng.uniform(-0.012, 0.012)),
-                                    float(rng.uniform(-0.01, 0.02))))
+        s.co[i] = s.co[i] + Vector((float(rng.uniform(-0.018, 0.018)), float(rng.uniform(-0.018, 0.018)),
+                                    float(rng.uniform(-0.012, 0.025))))
+    # tufts: flat tongues of fur from inside the roll's lower side, lying down over the cape, uneven in width,
+    # length and lean, overlapping (a ragged edge, not a row of spikes)
+    TUFTS = ((0.02, 0.15, 1.0, -0.6), (0.10, 0.11, 0.8, 0.5), (0.19, 0.17, 1.2, -0.2), (0.27, 0.12, 0.9, 0.8),
+             (0.36, 0.16, 1.1, -0.7), (0.45, 0.13, 1.0, 0.3), (0.54, 0.18, 1.25, -0.4), (0.63, 0.11, 0.85, 0.6),
+             (0.72, 0.15, 1.05, -0.3), (0.81, 0.12, 0.9, 0.7), (0.90, 0.14, 1.0, -0.5))
+    for uf, ln0, wk, lean in TUFTS:
+        ph = math.radians(2) + (math.radians(150) - math.radians(2)) * uf
+        c = fur_point(ph)
+        fk = fur_k(ph)
+        out = Vector((math.cos(ph), math.sin(ph), 0))
+        side = Z.cross(out)
+        ln = ln0 * (0.55 + 0.20 * fk)
+        p0 = c + out * (0.10 * fk) - Z * (0.10 * fk)
+        d = (-Z * 0.80 + out * 0.55 + side * (0.22 * lean)).normalized()
+        p1 = p0 + d * (ln * 0.55) + out * 0.02
+        p2 = p0 + d * ln + out * 0.03
+        r0 = 0.12 * fk * wk
+        # (a along `out`: thin, b along the roll: wide)
+        K.tube(s, [p0, p1, p2], [(r0 * 0.34, r0), (r0 * 0.26, r0 * 0.78), (0.02, r0 * 0.5)], I["tuft"], count=4,
+               up=out)
     return s
 
 
+def dome_param(p):
+    """(e, phi) of a point against the pauldron's dome: e < 1 inside the ellipsoid, phi from its axis."""
+    d = p - CP
+    a, b, c = d.dot(PA) / PH, d.dot(PE1) / R1, d.dot(Y) / R2
+    e = math.sqrt(a * a + b * b + c * c)
+    return e, math.acos(max(-1.0, min(1.0, a / max(e, 1e-6))))
+
+
 def cape_w(p):
+    """The top moves exactly as the pauldron over it (the same weights, so steel and cloth never slide through each
+    other); the lower part hangs from the bone "Cape"; the strip by the arm below the pauldron goes with the arm
+    (the arm and its lames swinging back carry the cloth instead of cutting it)."""
     ph = math.atan2(p.y, p.x)
-    k = 0.7 * smooth(math.radians(58), math.radians(24), ph) * smooth(1.72, 1.25, p.z)
-    return {"UpperTorso": 1 - k, "LeftUpperArm": k}
+    k = 0.85 * smooth(math.radians(62), math.radians(22), ph) * smooth(1.15, 0.95, p.z) \
+        * (0.6 + 0.4 * smooth(0.5, 1.1, p.z))
+    c = smooth(1.40, 0.80, p.z)
+    pw = pauldron_w(p)
+    w = {"Cape": c * (1 - k)}
+    for b, v in pw.items():
+        w[b] = w.get(b, 0.0) + (1 - c) * (1 - k) * v
+    w["LeftUpperArm"] = w.get("LeftUpperArm", 0.0) + k
+    return w
+
+
+def add_cape_bone(body):
+    """Bone "Cape" (child of UpperTorso) at the cape's hinge across the back: the lower part swings back on it."""
+    arm = body.arm
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.data.edit_bones.new("Cape")
+    eb.head = CAPE_HINGE
+    eb.tail = CAPE_HINGE + Vector((0, 0, 0.3))
+    eb.align_roll(Vector((0, -1, 0)))
+    eb.parent = arm.data.edit_bones["UpperTorso"]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    arm.select_set(False)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -924,7 +1213,8 @@ def build_outfit(variant):
 
     p = P["Przeszywanica"] = Piece("Przeszywanica")
     p.add(torso, torso_w)
-    both(p, build_skirt_left(I), skirt_w("Left"))
+    skirt = build_skirt_left(I)
+    both(p, skirt, skirt_w("Left"))
     sl, _ = build_sleeve_left(I)
     both(p, sl, sleeve_w("Left"))
     both(p, build_elbow_left(I), sleeve_w("Left"))
@@ -937,27 +1227,44 @@ def build_outfit(variant):
         both(p, sub, rigid("LeftFoot"))
 
     p = P["Pas"] = Piece("Pas")
-    p.add(build_belt(I, variant, bvh), rigid("LowerTorso"))
+    belt = build_belt(I, variant, bvh)
+    p.add(belt, rigid("LowerTorso"))
     bald, bpath = build_baldric(I, bvh)
     p.add(bald, torso_w)
     p.add(build_buttons(I, bvh, bpath), torso_w)
 
-    p = P["Naramiennik"] = Piece("Naramiennik")
-    dome, herb, lames = build_pauldron(I)
-    p.add(dome, pauldron_w)
-    p.add(herb, pauldron_w)
-    p.add(lames, rigid("LeftUpperArm"))
+    P["Naramiennik"] = Piece("Naramiennik")  # filled after the cape (the dome rides over it)
+    global CAPE_UNDER
+    CAPE_UNDER = None
+    _, _, lames = build_pauldron(I)
 
     p = P["Karwasze"] = Piece("Karwasze")
     both(p, build_bracer_left(I), rigid("LeftLowerArm"))
 
     p = P["Szal"] = Piece("Szal")
     p.add(build_scarf(I, bvh), rigid("UpperTorso"))
-    if variant == "v2b":
-        p = P["Peleryna"] = Piece("Peleryna")
-        cape, rows = build_cape(I)
-        p.add(cape, cape_w)
-        p.add(build_fur(I), rigid("UpperTorso"))
+
+    # the cape drapes over what lies under it (rest pose): torso, left sleeve and lames, belt with its baldric, skirt
+    hull = Sub()
+    for sub in (torso, sl, lames, belt, bald, skirt, skirt.mirrored(own=False)):
+        hull.extend(sub)
+    hbvh = BVHTree.FromPolygons([tuple(q) for q in hull.co], hull.faces)
+    p = P["Peleryna"] = Piece("Peleryna")
+    cape, rows = build_cape(I, hbvh)
+    p.add(cape, cape_w)
+    flap = build_cape_flap(I, hbvh)
+    p.add(flap, flap_w)
+    K.ISL["cape"].params["nfaces"] = len(cape.faces) + len(flap.faces)  # the poke-through test: cape and flap
+    p.add(build_fur(I), rigid("UpperTorso"))
+    # the dome rides over the hanging cape (the flap on the chest comes out from under the fur, inside the dome's
+    # inner rim)
+    CAPE_UNDER = BVHTree.FromPolygons([tuple(q) for q in cape.co], cape.faces)
+    p = P["Naramiennik"]
+    dome, herb, lames = build_pauldron(I)
+    CAPE_UNDER = None
+    p.add(dome, pauldron_w)
+    p.add(herb, pauldron_w)
+    p.add(lames, rigid("LeftUpperArm"))
     return P, I
 
 
@@ -1014,13 +1321,27 @@ def quilt(U, V, sp):
     return np.sin(q * PI / 2) ** 0.7, da, db
 
 
+def channels(U, V, sp):
+    """Channel quilting: tubes along v (down the arm), `sp` apart; the same (height, da, db) as quilt()."""
+    a = U / sp
+    da = np.abs(a - np.round(a)) * sp
+    q = np.clip(da / (sp / 2), 0, 1)
+    return np.sin(q * PI / 2) ** 0.7, da, np.full(U.shape, 9.0)
+
+
 def st_gambeson(U, V, isl):
-    """Quilted diamonds (torso, skirt and, at a 1.3x finer pitch, the sleeves: one material, one pattern)."""
+    """Quilted diamonds on the torso and skirt; v3: the sleeves channel-quilted (tubes down the arm), a step darker."""
     p = isl.params
     base = C(p.get("base", STEELBLUE))
     sp = p.get("sp", 0.25)
-    h, da, db = quilt(U, V, sp)
-    hl, _, _ = quilt(U, V - 0.02, sp)
+    if "channels" in p:
+        sp = p["channels"]
+        h, da, db = channels(U, V, sp)
+        hl, _, _ = channels(U - 0.012, V, sp)
+        base = base * 0.88
+    else:
+        h, da, db = quilt(U, V, sp)
+        hl, _, _ = quilt(U, V - 0.02, sp)
     tone = 0.66 + 0.40 * h + 0.22 * (h - hl)
     n = K.fbm(U, V, 5, 4, 1)
     fine = K.vnoise(U, V, 140, 2)
@@ -1032,8 +1353,12 @@ def st_gambeson(U, V, isl):
     groove = np.minimum(da, db) < gw
     col = np.where(groove[..., None], col * 0.55, col)
     th = C("#BDB49C")
-    s1 = (da < 0.0045) & K.dash((U - V) / math.sqrt(2), 0.034)
-    s2 = (db < 0.0045) & K.dash((U + V) / math.sqrt(2), 0.034)
+    if "channels" in p:
+        s1 = (da < 0.0045) & K.dash(V, 0.034)
+        s2 = np.zeros(U.shape, bool)
+    else:
+        s1 = (da < 0.0045) & K.dash((U - V) / math.sqrt(2), 0.034)
+        s2 = (db < 0.0045) & K.dash((U + V) / math.sqrt(2), 0.034)
     col = np.where((s1 | s2)[..., None], th * (0.75 + 0.2 * n[..., None]), col)
     hgt = 0.022 * h * (sp / 0.25) ** 0.5
     L = p.get("L", isl.gb[1] - isl.gb[0])
@@ -1072,19 +1397,31 @@ def st_gambeson(U, V, isl):
         st = (np.abs(V - (ve + 0.028)) < 0.005) & K.dash(U, 0.03)
         col = np.where(st[..., None], C("#C9B68E"), col)
     if p.get("hem"):
-        # leather binding on the hem and the slits; the lowest 0.3 studs a fifth darker (dust, mud splashes)
+        # leather binding on the slits; v3: a 0.15 wide dark brown hem band (#3B2A1F) with a red piping above it;
+        # the lowest 0.3 studs a fifth darker (dust, mud splashes)
         d = edist(U, V, isl, "blr")
         vb = V - isl.gb[2]
         col = col * (1 - 0.20 * K.sstep(0.32, 0.22, vb))[..., None]
         mud = K.sstep(0.55, 0.75, K.fbm(U, V, 9, 4, 17) + 0.35 * K.sstep(0.3, 0.0, vb)) * K.sstep(0.3, 0.05, vb)
         col = K.lerp(col, C("#3A2E24") * (0.8 + 0.3 * n[..., None]), mud * 0.55)
         col = wear(col, U, V, isl, "blr", 0.12, "#7E9198", 0.5)
-        band = d < 0.045
+        HB = 0.15
+        hem_d = np.minimum(vb, 9.0)
+        band = (d < 0.045) | (hem_d < HB)
         lc = C(LEATHER_D) * (0.85 + 0.35 * K.fbm(U, V, 30, 3, 7)[..., None])
         lc = K.lerp(lc, C("#7A6650"), K.sstep(0.012, 0.0, d) * 0.7)
+        # the hem band's own pattern: a running zigzag stitch in faded thread
+        zig = 0.075 + 0.03 * (4 * np.abs(np.mod(U / 0.11, 1) - 0.5) - 1)
+        zs = (hem_d < HB) & (np.abs(hem_d - zig) < 0.006) & (d > 0.045)
+        lc = np.where(zs[..., None], C("#9C8A6A") * (0.85 + 0.2 * n[..., None]), lc)
         col = np.where(band[..., None], lc, col)
         hgt = np.where(band, 0.024 + 0.006 * K.sstep(0.045, 0.02, d), hgt)
+        # red piping along the band's top edge
+        pip = (np.abs(hem_d - HB - 0.008) < 0.009) & (d > 0.04)
+        col = np.where(pip[..., None], C(RED) * (0.8 + 0.3 * n[..., None]), col)
+        hgt = np.where(pip, 0.03, hgt)
         st = (np.abs(d - 0.028) < 0.005) & K.dash(np.where(np.abs(V - isl.gb[2]) < 0.06, U, V), 0.032)
+        st = st | ((np.abs(hem_d - (HB - 0.02)) < 0.0045) & K.dash(U, 0.032) & (d > 0.045))
         col = np.where(st[..., None], C("#C9B68E"), col)
     return col, hgt
 
@@ -1098,7 +1435,7 @@ def st_lining(U, V, isl):
 
 def st_linen(U, V, isl):
     p = isl.params
-    base = C("#A9A293") if p.get("dark") else C(LINEN)
+    base = C("#A9A293") if p.get("dark") else C(p.get("base", LINEN))
     n = K.fbm(U, V, 7, 4, 11)
     weave = 0.5 + 0.25 * (np.sin(2 * PI * U / 0.014) + np.sin(2 * PI * V / 0.014))
     col = base[None, None, :] * (0.86 + 0.14 * n + 0.05 * weave)[..., None]
@@ -1110,17 +1447,17 @@ def st_linen(U, V, isl):
         hgt = hgt + 0.01 * fold
     if p.get("stitch"):
         col, hgt = stitches(col, hgt, U, V, isl, p["stitch"], 0.02, "#7C6E5C", 0.03)
-    col = wear(col, U, V, isl, p.get("edges", ""), 0.05, "#E4DFD2", 0.4)
+    col = wear(col, U, V, isl, p.get("edges", ""), 0.05, "#CFC6B2" if p.get("base") else "#E4DFD2", 0.4)
     return col, hgt
 
 
 def st_wool(U, V, isl):
     p = isl.params
-    base = C(LEATHER_D)  # #3B2A1F: brown wool, apart from the blue gambeson
+    base = C(TROUSER)  # v3: #5F5242 warm brown wool, apart from the near-black boots and the dark belt
     n = K.fbm(U, V, 5, 4, 13)
     tw = np.sin(2 * PI * (U + V) / 0.028)
-    col = base[None, None, :] * (0.86 + 0.3 * n + 0.06 * tw)[..., None]
-    col = K.lerp(col, C("#5A4634"), K.sstep(0.5, 0.75, K.fbm(U, V, 3, 3, 14)) * 0.4)
+    col = base[None, None, :] * (0.84 + 0.3 * n + 0.07 * tw)[..., None]
+    col = K.lerp(col, C("#4A3F33"), K.sstep(0.5, 0.75, K.fbm(U, V, 3, 3, 14)) * 0.4)
     hgt = 0.002 * tw
     L = isl.gb[1] - isl.gb[0]
     for su in (0.0, L * 0.5):
@@ -1132,11 +1469,11 @@ def st_wool(U, V, isl):
         kv, fu = p["knee_v"], p["front_u"]
         du = wrapd(U, fu, L)
         g = np.exp(-((V - kv) / 0.16) ** 2 - (du / 0.22) ** 2)
-        col = K.lerp(col, C("#6A5642"), g * 0.45 * (0.6 + 0.6 * n))
+        col = K.lerp(col, C("#7A6A55"), g * 0.40 * (0.6 + 0.6 * n))
         # a darned patch just above the knee, off centre
         pu, pv = fu + 0.10, kv + 0.17
         inside = (np.abs(U - pu) < 0.085) & (np.abs(V - pv) < 0.075)
-        pc = C("#5F5242") * (0.85 + 0.3 * K.fbm(U, V, 20, 3, 15)[..., None])
+        pc = C("#3E3427") * (0.85 + 0.3 * K.fbm(U, V, 20, 3, 15)[..., None])
         col = np.where(inside[..., None], pc, col)
         dd = np.minimum(0.085 - np.abs(U - pu), 0.075 - np.abs(V - pv))
         st = inside & (np.abs(dd - 0.012) < 0.0045) & K.dash(U + V, 0.028)
@@ -1267,8 +1604,10 @@ def st_metal(U, V, isl, base, hi, lo, dark=False):
         streak = K.fbm(U * 1.0, V * 0.06, 30, 3, 51)
     n = K.fbm(U, V, 6, 4, 52)
     col = base[None, None, :] * (0.80 + 0.26 * streak + 0.12 * n)[..., None]
-    # painted reflection band and a lighter top
-    col = col * (0.84 + 0.22 * vn + 0.20 * np.exp(-((vn - 0.66) / 0.09) ** 2))[..., None]
+    px = 1.0 / (isl.scale or 100.0)  # one atlas pixel in studs (v3: bright edges are one pixel wide)
+    if not p.get("radial"):
+        # painted reflection band and a lighter top (the dome gets its own radial shading below)
+        col = col * (0.84 + 0.22 * vn + 0.16 * np.exp(-((vn - 0.66) / 0.09) ** 2))[..., None]
     grime = K.sstep(0.55, 0.8, K.fbm(U, V, 4, 3, 53))
     col = K.lerp(col, lo, grime * 0.22)
     sc = np.abs(K.fbm(U, V, 12, 2, 54) - 0.5) < 0.0022
@@ -1282,17 +1621,18 @@ def st_metal(U, V, isl, base, hi, lo, dark=False):
     if p.get("radial"):
         c0 = p["radial"]
         r = np.sqrt((U - c0) ** 2 + (V - c0) ** 2)
-        col = col * (0.90 - 0.24 * K.sstep(0.10, 0.60, r))[..., None]
-        # bright rolled edge, the dark step before it
-        col = K.lerp(col, hi, K.sstep(0.60, 0.63, r) * K.sstep(0.70, 0.66, r) * 0.85)
-        col = K.lerp(col, lo, np.exp(-((r - 0.58) / 0.014) ** 2) * 0.6)
-        col = K.lerp(col, hi, np.exp(-((r - 0.40) / 0.03) ** 2) * 0.18)
+        # v3: a soft sheen on the crown, 25 % darker towards the rim
+        col = col * (1.06 - 0.31 * K.sstep(0.06, 0.62, r))[..., None]
+        # the dark step before the rim and a one-pixel bright edge
+        col = K.lerp(col, lo, np.exp(-((r - 0.585) / 0.016) ** 2) * 0.65)
+        col = K.lerp(col, hi, (np.abs(r - 0.612) < px * 0.6) * 0.8)
         if "ridge_v" in p:
-            # the crest: a bright line with a shadowed flank either side (a bevel)
+            # the crest: a one-pixel bright line on its top, shadowed flanks either side (a bevel)
             dv = V - p["ridge_v"]
-            col = K.lerp(col, lo, (np.exp(-((dv - 0.05) / 0.022) ** 2) + np.exp(-((dv + 0.05) / 0.022) ** 2)) * 0.45)
-            col = K.lerp(col, hi, np.exp(-(dv / 0.022) ** 2) * 0.95)
-            hgt = hgt + 0.012 * np.exp(-(dv / 0.035) ** 2)
+            col = K.lerp(col, lo, (np.exp(-((dv - 0.07) / 0.03) ** 2) + np.exp(-((dv + 0.07) / 0.03) ** 2)) * 0.5)
+            col = K.lerp(col, col * 1.25, np.exp(-(dv / 0.03) ** 2) * 0.6)
+            col = K.lerp(col, hi, (np.abs(dv) < px * 0.6) * 0.85)
+            hgt = hgt + 0.016 * np.exp(-(dv / 0.04) ** 2)
         for ru, rv in p.get("rivets", []):
             rr = np.sqrt((U - ru) ** 2 + (V - rv) ** 2)
             col = col * (1 - 0.30 * K.sstep(0.055, 0.02, rr))[..., None]  # AO round the rivet
@@ -1306,19 +1646,23 @@ def st_metal(U, V, isl, base, hi, lo, dark=False):
     flags = p.get("edges", "")
     if flags:
         d = edist(U, V, isl, flags)
-        col = K.lerp(col, hi, K.sstep(0.022, 0.004, d) * 0.85)
+        col = K.lerp(col, hi, K.sstep(1.6 * px, 0.6 * px, d) * 0.8)  # v3: a one-pixel bright edge
+        col = K.lerp(col, lo, K.sstep(0.022, 0.006, d) * K.sstep(0.0, 1.6 * px, d) * 0.25)
         groove = (d > 0.03) & (d < 0.04)
         col = np.where(groove[..., None], col * 0.65, col)
         hgt = hgt + 0.006 * K.sstep(0.035, 0.022, d) - 0.003 * groove
     if p.get("bright"):
         col = K.lerp(col, hi, 0.3)
+    if p.get("dim"):
+        col = col * p["dim"]
     if dark:
         col = col * 0.45
     return np.clip(col, 0, 1), hgt
 
 
 def st_steel(U, V, isl):
-    return st_metal(U, V, isl, C(STEEL), C(SILVER), C("#3E4247"), isl.params.get("dark", False))
+    return st_metal(U, V, isl, C(isl.params.get("base", STEEL)), C(SILVER), C("#33373B"),
+                    isl.params.get("dark", False))
 
 
 def st_brass(U, V, isl):
@@ -1394,14 +1738,45 @@ def st_scarf(U, V, isl):
 
 
 def st_fur(U, V, isl):
-    # strands run across the roll (along u), clumps along it
-    s1 = K.vnoise(U * 0.10, V * 1.0, 95, 91)
-    s2 = K.vnoise(U * 0.10, V * 1.0, 40, 92)
-    cl = K.fbm(U, V, 6, 3, 93)
-    t = np.clip(0.55 * s1 + 0.45 * s2 + 0.3 * (cl - 0.5), 0, 1)
-    col = K.lerp(C("#3E3126"), C("#D9CDB4"), t ** 1.1)  # a light wolf fur: reads against the red and the blue
-    col = K.lerp(col, C("#8A7A63"), K.sstep(0.5, 0.8, cl) * 0.35)
-    return col, 0.02 * t
+    """v3: a grizzled wolf-fur roll: dark roots (#3E3126) underneath and towards the neck, grey-buff tips on the top
+    and outside, uneven clumps along the roll, fine strands painted round it (on its outer face they fall down)."""
+    g = isl.gb
+    L = g[1] - g[0]
+    t = 2 * PI * (U - g[0]) / max(1e-3, L)  # 0 top, pi/2 outside, pi under, 3pi/2 towards the neck
+    lit = 0.5 + 0.5 * np.cos(t - PI / 4)
+    clump = K.fbm(U * 0.5, V, 7, 3, 94)  # irregular clumps along the roll
+    wob = 0.06 * np.sin(2 * PI * V / 0.13 + 6 * clump)  # strands bend with the clump
+    strand = K.vnoise(U * 0.07 + wob, V, 150, 91)
+    strand2 = K.vnoise(U * 0.07 + wob, V, 60, 92)
+    tone = np.clip(0.05 + 0.62 * lit ** 1.3 + 0.45 * (clump - 0.5) + 0.40 * (strand - 0.5) + 0.22 * (strand2 - 0.5),
+                   0, 1)
+    col = K.lerp(C("#3E3126"), C("#7A6B58"), np.clip(tone * 1.6, 0, 1))
+    col = K.lerp(col, C("#BFB197"), np.clip(tone * 1.6 - 0.75, 0, 1))  # only the outermost tips pale
+    col = K.lerp(col, C("#5C5148"), K.sstep(0.62, 0.85, K.fbm(U, V, 4, 3, 93)) * 0.35)  # grey patches
+    return col, 0.025 * tone
+
+
+def st_tuft(U, V, isl):
+    """A tuft: the root (v = 0) dark, strands along it to grey-buff tips."""
+    g = isl.gb
+    vn = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+    strand = K.vnoise(U, V * 0.08, 140, 95)
+    tone = np.clip(0.30 + 0.55 * vn ** 0.9 + 0.40 * (strand - 0.5), 0, 1)
+    col = K.lerp(C("#3E3126"), C("#A89A80"), tone)
+    return col, 0.015 * strand
+
+
+def st_horn(U, V, isl):
+    """Ox horn: dark, translucent-looking near the mouthpiece, pale cream towards the bell, growth rings."""
+    g = isl.gb
+    vn = np.clip((V - g[2]) / max(1e-3, g[3] - g[2]), 0, 1)
+    n = K.fbm(U, V, 9, 4, 121)
+    col = K.lerp(C("#3A2B20"), C("#D8C8A2"), np.clip(vn ** 0.8 + 0.25 * (n - 0.5), 0, 1))
+    rings = np.sin(2 * PI * V / 0.035 + 3 * n)
+    col = col * (0.92 + 0.08 * rings)[..., None]
+    streak = K.vnoise(U * 2.0, V * 0.1, 40, 122)
+    col = col * (0.9 + 0.15 * streak)[..., None]
+    return np.clip(col, 0, 1), 0.003 * rings
 
 
 def st_cape(U, V, isl):
@@ -1409,8 +1784,8 @@ def st_cape(U, V, isl):
     with a brass running pattern, dust towards the hem."""
     n = K.fbm(U, V, 5, 4, 101)
     tw = np.sin(2 * PI * (U - V) / 0.028)
-    col = C(RED)[None, None, :] * (0.80 + 0.28 * n + 0.05 * tw)[..., None]
-    col = K.lerp(col, C("#C0654B"), K.sstep(0.62, 0.85, K.fbm(U, V, 7, 3, 102)) * 0.22)
+    col = C(CAPE_RED)[None, None, :] * (0.80 + 0.28 * n + 0.05 * tw)[..., None]
+    col = K.lerp(col, C("#A8553F"), K.sstep(0.62, 0.85, K.fbm(U, V, 7, 3, 102)) * 0.22)
     hgt = 0.002 * tw
     g = isl.gb
     un = (U - g[0]) / max(1e-3, g[1] - g[0])
@@ -1422,7 +1797,7 @@ def st_cape(U, V, isl):
     vb = V - isl.gb[2]
     col = col * (1 - 0.18 * K.sstep(0.30, 0.0, vb))[..., None]
     band = (d > 0.032) & (d < 0.10)
-    col = np.where(band[..., None], C("#7A2E22") * (0.85 + 0.3 * n[..., None]), col)
+    col = np.where(band[..., None], C("#62261B") * (0.85 + 0.3 * n[..., None]), col)
     along = np.where(db <= d + 1e-6, U, V)
     zig = 0.066 + 0.022 * (4 * np.abs(np.mod(along / 0.09, 1) - 0.5) - 1)
     zm = band & (np.abs(d - zig) < 0.0065)
@@ -1432,7 +1807,7 @@ def st_cape(U, V, isl):
     bc = K.lerp(bc, C("#EBCB86"), K.sstep(0.018, 0.008, np.abs(d - 0.016)) * 0.5)
     col = np.where(trim[..., None], bc, col)
     hgt = np.where(trim, hgt + 0.008, np.where(zm, hgt + 0.003, hgt))
-    col = wear(col, U, V, isl, "b", 0.05, "#B0705A", 0.35)
+    col = wear(col, U, V, isl, "b", 0.05, "#9A5E4A", 0.35)
     return np.clip(col, 0, 1), hgt
 
 
@@ -1446,7 +1821,7 @@ STYLES = {
     "gambeson": st_gambeson, "lining": st_lining, "linen": st_linen, "wool": st_wool,
     "leather": st_leather, "suede": st_suede, "sole": st_sole, "steel": st_steel, "brass": st_brass,
     "iron": st_iron, "grip": st_grip, "herb": st_herb, "medal": st_medal, "scarf": st_scarf, "fur": st_fur,
-    "cape": st_cape, "cape_in": st_cape_in,
+    "cape": st_cape, "cape_in": st_cape_in, "tuft": st_tuft, "horn": st_horn,
 }
 
 
@@ -1543,9 +1918,32 @@ def skin_body(body):
         ob.data.materials.append(skin)
 
 
+BASE_LAYERS = ("Koszula", "Spodnie", "Przeszywanica", "Buty")
+
+
+def bake_split_ao(objs, P):
+    """v3: the base layers' AO is baked with the outer layers (belt and baldric, pauldron, bracers, scarf, cape) out of
+    the render, so a layer taken off leaves no shadow on the gambeson; the outer layers' AO sees everything."""
+    outer = [ob for k, ob in objs.items() if k not in BASE_LAYERS]
+    base = [ob for k, ob in objs.items() if k in BASE_LAYERS]
+    for ob in outer:
+        ob.hide_render = True
+    ao_base = K.bake_ao(base, samples=24, distance=0.32)
+    for ob in outer:
+        ob.hide_render = False
+    ao = K.bake_ao(outer, samples=24, distance=0.32)
+    for k in BASE_LAYERS:
+        for isl in set(P[k].sub.isl):
+            if isl.rect and not isl.shared:
+                x0, y0, w, h = isl.rect
+                ao[y0:y0 + h, x0:x0 + w] = ao_base[y0:y0 + h, x0:x0 + w]
+    return ao
+
+
 def make(variant, templates, out, bake=True):
     lclib.clear()
     body = cialo_b.build(templates)
+    add_cape_bone(body)
     skin_body(body)
     P, I = build_outfit(variant)
     dens = K.pack(list(K.ISL.values()))
@@ -1559,7 +1957,7 @@ def make(variant, templates, out, bake=True):
     if not bake:
         return body, objs, tris, P
     col, nrm = paint(K.ISL.values())
-    ao = K.bake_ao(list(objs.values()), samples=24, distance=0.32)
+    ao = bake_split_ao(objs, P)
     for isl in K.ISL.values():
         if isl.shared and isl.rect:
             x0, y0, w, h = isl.rect
@@ -1596,7 +1994,7 @@ def sheet_render(body, out, variant, samples=24):
     centre = Vector((0, 0, 0.55))
     rows = []
     for pose in ("rest", "walk"):
-        body.pose(pose)
+        set_pose(body, pose)
         row = []
         for view in ("front", "three", "side", "back"):
             yaw = math.radians(lclib.VIEWS[view][0])
@@ -1605,7 +2003,7 @@ def sheet_render(body, out, variant, samples=24):
             K.place_lights(key, warm, d, centre)
             row.append(K.shoot(os.path.join(out, "_t.png")))
         rows.append(row)
-    body.pose("rest")
+    set_pose(body, "rest")
     w, h = rows[0][0].size
     im = Image.new("RGB", (w * 4, h * 2))
     for j, row in enumerate(rows):
@@ -1638,10 +2036,12 @@ def close_render(body, out, variant, samples=32):
     return p
 
 
-def player_render(body, out, variant, samples=24):
+def player_render(body, out, variant, samples=24, views=(("kamera_gracza", 172.0), ("kamera_przod", 12.0))):
+    """The game's camera: 35 studs off, 35 deg from above, 70 deg vertical field of view, over grey cobbles; one
+    file per view (behind the back = the usual player view, and from the front), the full frame and a 3x crop."""
     from PIL import Image
 
-    cam, key, warm = K.look_scene((800, 500), samples)
+    cam, key, warm = K.look_scene((960, 600), samples)
     cam.data.type = "PERSP"
     cam.data.sensor_fit = "VERTICAL"
     cam.data.angle = math.radians(70)
@@ -1666,10 +2066,10 @@ def player_render(body, out, variant, samples=24):
     nt.links.new(ramp.outputs["Color"], bs.inputs["Base Color"])
     bs.inputs["Roughness"].default_value = 0.9
     gr.data.materials.append(m)
-    body.pose("walk")
-    tiles = []
+    set_pose(body, "walk")
     centre = Vector((0, 0, 0.3))
-    for yaw in (180.0 - 25.0, 30.0):
+    paths = []
+    for name, yaw in views:
         y = math.radians(yaw)
         el = math.radians(35)
         d = Vector((math.sin(y) * math.cos(el), -math.cos(y) * math.cos(el), math.sin(el)))
@@ -1680,32 +2080,38 @@ def player_render(body, out, variant, samples=24):
         K.aim(warm, centre, centre - side * 5 + Vector((0, 0, 6)))
         warm.data.energy = 1400
         warm.data.size = 4.0
-        tiles.append(K.shoot(os.path.join(out, "_t.png")))
-    body.pose("rest")
-    W, H = tiles[0].size
-    im = Image.new("RGB", (W * 2, H + 260), (30, 32, 36))
-    for i, t in enumerate(tiles):
-        im.paste(t, (i * W, 0))
-        crop = t.crop((W // 2 - 65, H // 2 - 65, W // 2 + 65, H // 2 + 65)).resize((260, 260), Image.NEAREST)
-        im.paste(crop, (i * W + W // 2 - 130, H))
-    p = os.path.join(out, "%s_kamera_gracza.png" % variant)
-    im.save(p)
+        t = K.shoot(os.path.join(out, "_t.png"))
+        W, H = t.size
+        im = Image.new("RGB", (W + H, H), (30, 32, 36))
+        im.paste(t, (0, 0))
+        c = H // 6
+        crop = t.crop((W // 2 - c, H // 2 - c - 6, W // 2 + c, H // 2 + c - 6)).resize((H, H), Image.NEAREST)
+        im.paste(crop, (W, 0))
+        pth = os.path.join(out, "%s_%s.png" % (variant, name))
+        im.save(pth)
+        paths.append(pth)
+    set_pose(body, "rest")
     bpy.data.objects.remove(gr, do_unlink=True)
-    return p
+    return paths
 
 
 def set_pose(body, name):
-    """lclib's rest / walk, plus "run": a long running stride (legs +-48, the back knee 75, arms +-45, elbows 70)."""
-    if name != "run":
-        body.pose(name)
-        return
-    body.pose("rest")
+    """lclib's rest / walk, plus "run": a long running stride (legs +-48, the back knee 75, arms +-45, elbows 70);
+    the bone "Cape" swings the cape's lower part back by CAPE_SWING (the game drives it from Logic/ClothSway)."""
     arm = body.arm
 
     def rot(bone, deg):
         b = arm.data.bones[bone]
         ax = (b.matrix_local.to_3x3().inverted() @ X).normalized()
         arm.pose.bones[bone].matrix_basis = Matrix.Rotation(math.radians(deg), 4, ax)
+
+    if name != "run":
+        body.pose(name)
+        if name in CAPE_SWING and "Cape" in arm.pose.bones:
+            rot("Cape", CAPE_SWING[name])
+            bpy.context.view_layer.update()
+        return
+    body.pose("rest")
 
     rot("LeftUpperLeg", -48)
     rot("LeftLowerLeg", 25)
@@ -1715,6 +2121,8 @@ def set_pose(body, name):
     rot("LeftLowerArm", -40)
     rot("RightUpperArm", -45)
     rot("RightLowerArm", -70)
+    if "Cape" in arm.pose.bones:
+        rot("Cape", CAPE_SWING["run"])
     bpy.context.view_layer.update()
 
 
@@ -1813,6 +2221,38 @@ def clip_check(body, objs, P, poses=("walk", "run"), reach=0.30):
     return report
 
 
+def write_report(path, variant, tris, rep):
+    import json
+
+    out = {
+        "rzecz": "postac.straznik_bramy", "wersja": variant,
+        "trojkaty": {"warstwy": tris, "razem": sum(tris.values()), "limit_razem": 12000, "limit_warstwa": 4000,
+                     "max_warstwa": max(tris.values())},
+        "atlas": {"rozmiar": K.ATLAS, "normal": True,
+                  "wypelnienie_proc": round(100.0 * sum(i.rect[2] * i.rect[3] for i in K.ISL.values() if i.rect)
+                                            / K.ATLAS ** 2, 1)},
+        "przebicia": {
+            "metoda": "clip_check: wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, "
+                      "Przeszywanica, Buty) zakryte w spoczynku i odsloniete w pozie; Peleryna (czesc wiszaca) "
+                      "przeciecia trojkatow z kazda warstwa",
+            "pozy": {"walk": "lclib walk + Cape 10 st.", "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 16 st."},
+            "razem": sum(r[0] for r in rep.values()),
+            "uwagi": [
+                "warstwy wewnetrzne: liczba wierzcholkow odslonietych w pozie, glebokosc w studach",
+                "Peleryna: liczba par przecinajacych sie trojkatow (glebokosc niemierzona, 0.0)",
+                "wpisy Peleryna/Przeszywanica w rest i walk lezą pod czasza naramiennika (niewidoczne z zewnatrz)",
+            ],
+            "lista": [{"poza": k[0], "co": k[1], "przez": k[2], "wierzcholki": r[0], "glebokosc": round(r[1], 3),
+                       "gdzie": [[round(c, 2) for c in q] for q in r[2][:3]]} for k, r in sorted(rep.items())],
+        },
+    }
+    for pose in ("walk", "run"):
+        out["przebicia"][pose] = sum(r[0] for k, r in rep.items() if k[0] == pose)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print("report", path)
+
+
 def export_glb(body, objs, path):
     bpy.ops.object.select_all(action="DESELECT")
     for ob in list(objs.values()) + [body.arm]:
@@ -1828,7 +2268,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--variant", default="v2a,v2b")
+    ap.add_argument("--variant", default="v3")
+    ap.add_argument("--report", default="")
     ap.add_argument("--only", default="sheet,close,player,glb")
     ap.add_argument("--samples", type=int, default=24)
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
@@ -1838,7 +2279,9 @@ def main():
     for v in args.variant.split(","):
         body, objs, tris, P = make(v, templates, args.out, bake="check" not in only or len(only) > 1)
         if "check" in only:
-            clip_check(body, objs, P)
+            rep = clip_check(body, objs, P)
+            if args.report:
+                write_report(args.report, v, tris, rep)
         if "glb" in only:
             size = export_glb(body, objs, os.path.join(args.out, "%s_straznik_bramy.glb" % v))
             print("%s: GLB %.0f KB" % (v, size / 1024))

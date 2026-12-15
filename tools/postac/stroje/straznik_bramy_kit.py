@@ -225,18 +225,22 @@ def grid_normals(rings, closed, closed_v=False):
     return out
 
 
-def shell(sub, rings, thick, isl, isl_in, out, closed=False, closed_v=False, metal=False, rims=True):
+def shell(sub, rings, thick, isl, isl_in, out, closed=False, closed_v=False, metal=False, rims=True, inner=True):
     """A sheet with a thickness: outer grid (island isl), inner grid offset by `thick` against `out(p)` (the
-    outward direction hint), rims on the open edges (UVs just outside the outer island's edges)."""
+    outward direction hint), rims on the open edges (UVs just outside the outer island's edges). inner=False: the
+    inner grid's points are made (the rims need them) but not its faces (a strap lying on a surface)."""
     nr = grid_normals(rings, closed, closed_v)
     s = 0.0
     for j in range(0, len(rings), max(1, len(rings) // 4)):
         for i in range(0, len(rings[0]), max(1, len(rings[0]) // 4)):
             s += nr[j][i].dot(out(rings[j][i]))
     sg = 1.0 if s >= 0 else -1.0
-    inner = [[p - nr[j][i] * (sg * thick) for i, p in enumerate(r)] for j, r in enumerate(rings)]
+    inner_pts = [[p - nr[j][i] * (sg * thick) for i, p in enumerate(r)] for j, r in enumerate(rings)]
     io, us, vs = sub.grid(rings, isl, closed=closed, closed_v=closed_v, metal=metal)
-    ii, _, _ = sub.grid(inner, isl_in, closed=closed, closed_v=closed_v, metal=metal, gb=False)
+    if inner:
+        ii, _, _ = sub.grid(inner_pts, isl_in, closed=closed, closed_v=closed_v, metal=metal, gb=False)
+    else:
+        ii = [sub.verts(r) for r in inner_pts]
     if not rims:
         return io, us, vs, ii
     n, m = len(rings[0]), len(rings)
@@ -310,7 +314,7 @@ def tube(sub, path, rad, isl, count=6, closed_path=False, up=None, n_exp=2.0, ca
     return rings
 
 
-def ribbon(sub, path, normals, width, thick, isl, isl_in, closed_path=False, K=2, metal=False, rims=True):
+def ribbon(sub, path, normals, width, thick, isl, isl_in, closed_path=False, K=2, metal=False, rims=True, inner=True):
     """A flat strap lying on a surface: rows across `width` (scalar or per point) at each path point, the thin side
     along `normals`, then a shell of `thick` towards -normal."""
     T, N, B = frames(path, normals, closed_path)
@@ -326,7 +330,8 @@ def ribbon(sub, path, normals, width, thick, isl, isl_in, closed_path=False, K=2
     def out(q):
         return nmap.get(tuple(round(c, 6) for c in q), N[0])
 
-    return shell(sub, rows, thick, isl, isl_in, out, closed=False, closed_v=closed_path, metal=metal, rims=rims)
+    return shell(sub, rows, thick, isl, isl_in, out, closed=False, closed_v=closed_path, metal=metal, rims=rims,
+                 inner=inner)
 
 
 def blob(sub, c, r, isl, axes=(X, Y, Z), nu=8, nv=5, metal=False, bump=None):

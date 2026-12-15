@@ -1,0 +1,174 @@
+{
+ "rzecz": "postac.straznik_bramy",
+ "wersja": "v3",
+ "trojkaty": {
+  "warstwy": {
+   "Koszula": 576,
+   "Spodnie": 476,
+   "Przeszywanica": 2236,
+   "Buty": 1448,
+   "Pas": 1822,
+   "Naramiennik": 2060,
+   "Karwasze": 1216,
+   "Szal": 820,
+   "Peleryna": 1288
+  },
+  "razem": 11942,
+  "limit_razem": 12000,
+  "limit_warstwa": 4000,
+  "max_warstwa": 2236
+ },
+ "atlas": {
+  "rozmiar": 1024,
+  "normal": true,
+  "wypelnienie_proc": 91.7
+ },
+ "przebicia": {
+  "metoda": "clip_check: wierzcholki warstw wewnetrznych (cialo bez glowy i dloni, Koszula, Spodnie, Przeszywanica, Buty) zakryte w spoczynku i odsloniete w pozie; Peleryna (czesc wiszaca) przeciecia trojkatow z kazda warstwa",
+  "pozy": {
+   "walk": "lclib walk + Cape 10 st.",
+   "run": "krok biegu: nogi +-48, kolano 75, rece +-45, Cape 16 st."
+  },
+  "razem": 27,
+  "uwagi": [
+   "warstwy wewnetrzne: liczba wierzcholkow odslonietych w pozie, glebokosc w studach",
+   "Peleryna: liczba par przecinajacych sie trojkatow (glebokosc niemierzona, 0.0)",
+   "wpisy Peleryna/Przeszywanica w rest i walk lezą pod czasza naramiennika (niewidoczne z zewnatrz)"
+  ],
+  "lista": [
+   {
+    "poza": "rest",
+    "co": "Peleryna",
+    "przez": "Przeszywanica",
+    "wierzcholki": 3,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.23,
+      -0.04,
+      1.45
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "Peleryna",
+    "przez": "Naramiennik",
+    "wierzcholki": 15,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.14,
+      0.55,
+      1.4
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:LeftUpperLeg",
+    "przez": "Przeszywanica",
+    "wierzcholki": 2,
+    "glebokosc": 0.129,
+    "gdzie": [
+     [
+      0.45,
+      0.27,
+      0.06
+     ],
+     [
+      0.38,
+      0.29,
+      0.03
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:LeftUpperLeg",
+    "przez": "Spodnie",
+    "wierzcholki": 1,
+    "glebokosc": 0.05,
+    "gdzie": [
+     [
+      0.64,
+      -0.06,
+      0.04
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightUpperLeg",
+    "przez": "Przeszywanica",
+    "wierzcholki": 1,
+    "glebokosc": 0.144,
+    "gdzie": [
+     [
+      -0.38,
+      -0.28,
+      0.07
+     ]
+    ]
+   },
+   {
+    "poza": "run",
+    "co": "body:RightUpperLeg",
+    "przez": "Spodnie",
+    "wierzcholki": 1,
+    "glebokosc": 0.037,
+    "gdzie": [
+     [
+      -0.64,
+      0.07,
+      0.03
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "Peleryna",
+    "przez": "Przeszywanica",
+    "wierzcholki": 2,
+    "glebokosc": 0.0,
+    "gdzie": [
+     [
+      1.23,
+      -0.05,
+      1.45
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "body:LeftUpperLeg",
+    "przez": "Spodnie",
+    "wierzcholki": 1,
+    "glebokosc": 0.025,
+    "gdzie": [
+     [
+      0.64,
+      -0.07,
+      0.02
+     ]
+    ]
+   },
+   {
+    "poza": "walk",
+    "co": "body:RightUpperLeg",
+    "przez": "Spodnie",
+    "wierzcholki": 1,
+    "glebokosc": 0.01,
+    "gdzie": [
+     [
+      -0.64,
+      0.08,
+      0.01
+     ]
+    ]
+   }
+  ],
+  "walk": 4,
+  "run": 20
+ }
+}
