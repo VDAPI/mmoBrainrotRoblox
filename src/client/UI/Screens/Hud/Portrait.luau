@@ -165,7 +165,18 @@ local function Portrait(scope: Scope, _props: {}?): Instance
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
 		[Children] = {
-			PhoneLayout.UIScale(scope, "portrait"),
+			-- a phone's scale (Logic/PhoneHud); HUD R02: on PC the console's portrait place is smaller than the frame's
+			-- drawing (HudZones.CONSOLE.portrait, ~85% of it), so it fits that place until package postac redraws it
+			scope:New("UIScale")({
+				Scale = scope:Computed(function(use): number
+					if use(PhoneLayout.Compact) then
+						local place = use(PhoneLayout.Places).portrait
+						return if place and place.scale then place.scale else 1
+					end
+					local rect = use(HudSlots.Zones).portrait
+					return math.min(1, (rect.right - rect.left) / PORTRAIT.w, (rect.bottom - rect.top) / PORTRAIT.h)
+				end),
+			}),
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,

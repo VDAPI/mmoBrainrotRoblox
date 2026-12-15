@@ -192,7 +192,7 @@ describe("HudBar: the bar never meets the target band", function()
 				end
 				expect(zones.menuBar.right).toBe(w - HudStack.MARGIN)
 				-- every view pinned: each row takes at most its room, the rest goes behind the ⋯
-				local space, space2 = HudZones.menuSpace(w), HudZones.menuSpace2(w)
+				local space, space2 = HudZones.menuSpace(w, s[3]), HudZones.menuSpace2(w, s[3])
 				local row1, row2, _, more = HudBar.rows(HudBar.VIEWS :: { string }, space, space2, ICON, GAP, 0)
 				local width = HudBar.width(#row1 + (if more then 1 else 0), ICON, GAP)
 				expect({ label, width <= math.max(space, ICON) }).toEqual({ label, true })

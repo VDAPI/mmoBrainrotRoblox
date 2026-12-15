@@ -171,6 +171,10 @@ local function mayMeet(a: Named, b: Named): boolean
 	if string.sub(a.name, 1, 7) == "corner." and string.sub(b.name, 1, 7) == "corner." then
 		return true
 	end
+	-- HUD R02: a place that stands inside another by design (the Auto button in the portrait's medallion)
+	if HudZones.INSIDE[a.name] == b.name or HudZones.INSIDE[b.name] == a.name then
+		return true
+	end
 	local function chatFree(c: Named, o: Named): boolean
 		return c.zone == "chat" and o.zone ~= "Z1" and o.zone ~= "Z2" and o.zone ~= "Z7"
 	end
@@ -206,7 +210,6 @@ local KNOWN: { [string]: boolean } = {
 	["tablet party2/targetBand"] = true,
 	["tablet auto/bossBar"] = true,
 	["tablet bossBar/portrait"] = true,
-	["tablet bossBar/minimap"] = true,
 	["tablet auto/target"] = true,
 	["tablet auto/targetEffects"] = true,
 	["tablet effects/targetEffects"] = true,
@@ -420,37 +423,44 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 			return { left = left, top = top, right = right, bottom = bottom }
 		end
 		local busy = HudZones.pc(w, h, { target = "player", party = 4, guide = true, waiting = 4, autoPopover = true })
-		T.expect(busy.portrait).toEqual(rect(22, 22, 362, 132))
-		T.expect(busy.auto).toEqual(rect(370, 88, 414, 132))
-		T.expect(busy.autoPopover).toEqual(rect(422, 88, 592, 160))
-		T.expect(busy.effects).toEqual(rect(22, 140, 414, 184))
-		T.expect(busy.party[4]).toEqual(rect(22, 394, 282, 452))
-		T.expect(busy.bark).toEqual(rect(22, 460, 402, 536))
-		T.expect(busy.target).toEqual(rect(750, 22, 1170, 114))
-		T.expect((assert(busy.targetEffects, "target effects")).bottom).toBe(164)
-		-- owner 2026-12-07: the default bar of Logic/HudBar (eight views and the "⋯"), clear of the target band (to 1320)
+		-- HUD R02 (P2): the console over the action bar (501..1419): the portrait at its left end with the Auto button
+		-- in the medallion and the effects row over it, the cast line in the middle, the target frame at its right end
+		-- with its effects and 'Actions' over it; the top left corner is empty
+		T.expect(busy.console).toBe(true)
+		T.expect(busy.portrait).toEqual(rect(501, 836, 801, 930))
+		T.expect(busy.auto).toEqual(rect(567, 890, 603, 926))
+		T.expect(inside(busy.auto, busy.portrait)).toBe(true)
+		T.expect(busy.autoPopover).toEqual(rect(501, 714, 671, 786))
+		T.expect(busy.effects).toEqual(rect(501, 794, 801, 828))
+		T.expect(busy.castLine).toEqual(rect(810, 908, 1110, 930))
+		T.expect(busy.target).toEqual(rect(1119, 864, 1419, 930))
+		T.expect(busy.targetEffects).toEqual(rect(1119, 822, 1315, 856))
+		T.expect(busy.targetActions).toEqual(rect(1323, 822, 1419, 856))
+		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
+		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))
+		T.expect(busy.bark).toEqual(rect(22, 516, 402, 592))
+		-- owner 2026-12-07: the default bar of Logic/HudBar (eight views and the "⋯"), clear of the target band
 		T.expect(busy.menuBar).toEqual(rect(1366, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
 		T.expect(busy.column).toEqual(rect(1598, 356 + 52 + 52, 1898, 830))
 		-- final UI review 2026-11-10: 12 px narrower than the plan's 1568, beside the centred backpack window
 		T.expect(busy.card).toEqual(rect(1580, 838, 1898, 990))
-		T.expect(busy.castLine).toEqual(rect(780, 896, 1140, 922))
-		T.expect(busy.actionBar.top).toBe(h - 84)
-		T.expect(busy.actionBar.bottom).toBe(h - 28)
-		T.expect(busy.expBar.top).toBe(h - 12)
-		T.expect(busy.expBar.bottom).toBe(h - 2)
+		T.expect(busy.actionBar).toEqual(rect(501, h - 84, 1419, h - 28))
+		-- audit uklad problem 7: the EXP bar as wide as the action bar, no longer edge to edge
+		T.expect(busy.expBar).toEqual(rect(501, h - 12, 1419, h - 2))
+		-- the band: the boss bar (hud.cel at 85%) and the add's low frame under it, or the arena panel at the top
 		local arena = HudZones.pc(w, h, { target = "monster", arena = "match" })
-		T.expect(arena.arenaPanel).toEqual(rect(750, 172, 1170, 240))
-		local boss = HudZones.pc(w, h, { bossBar = true, add = true })
-		T.expect(boss.bossBar).toEqual(rect(600, 22, 1320, 134))
-		T.expect(boss.addFrame).toEqual(rect(750, 142, 1170, 234))
-		T.expect((assert(boss.targetEffects, "add effects")).bottom).toBe(284)
+		T.expect(arena.arenaPanel).toEqual(rect(750, 22, 1170, 90))
+		local boss = HudZones.pc(w, h, { bossBar = true, add = true, target = "monster" })
+		T.expect(boss.bossBar).toEqual(rect(654, 22, 1266, 122))
+		T.expect(boss.addFrame).toEqual(rect(820, 130, 1100, 170))
 		T.expect(boss.target).toBeNil()
-		-- the message zone: 172 / 248 / 292 down to 0.40 h (409 / 399 / 397 at 1080p / 1366 / 1280)
-		T.expect(HudZones.messageZone(w, h, {})).toEqual(rect(470, 172, 1450, h * 0.4))
-		T.expect(HudZones.messageZone(w, h, { arena = "return" }).top).toBe(248)
-		T.expect(HudZones.messageZone(w, h, { bossBar = true }).top).toBe(292)
+		T.expect(boss.targetEffects).toBeNil()
+		-- the message zone: 178 down to 0.40 h in every state (the band keeps the add frame's room)
+		T.expect(HudZones.messageZone(w, h, {})).toEqual(rect(470, 178, 1450, h * 0.4))
+		T.expect(HudZones.messageZone(w, h, { arena = "return" }).top).toBe(178)
+		T.expect(HudZones.messageZone(w, h, { bossBar = true }).top).toBe(178)
 		for _, case in { { 1366, 768, 399.4 }, { 1280, 720, 397.2 } } do
 			local lw, lh = HudZones.layer(case[1], case[2], false, 58)
 			T.expect(HudZones.messageZone(lw, lh, {}).bottom).toBeNear(case[3], 0.05)
@@ -797,6 +807,85 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 			end
 		end
 	)
+
+	T.it("HUD R02: the card slot never meets the corner buttons a PC draws", function()
+		-- audit uklad problem 2: the card slot lay over the PvP toggle's and the mail's corner spots. A PC draws neither
+		-- there (the PvP switch is the portrait's dot, the mail stands in the row under the minimap), so
+		-- HudZones.CORNER_PC lists none; a corner button a PC starts to draw must join it, and the card must clear it
+		local toggle = fs.readFile("src/client/UI/Screens/Hud/PvpToggle.luau")
+		T.expect(string.find(toggle, "return use(Device.Touch) == true", 1, true) ~= nil).toBe(true)
+		local mail = fs.readFile("src/client/UI/Screens/Hud/MailButton.luau")
+		T.expect(string.find(mail, "use(PhoneLayout.Compact) ~= inRow", 1, true) ~= nil).toBe(true)
+		for _, screen in screens() do
+			if screen.touch then
+				continue
+			end
+			local spots = HudStack.fixed(false, screen.w, screen.h)
+			for _, kind in { "betterItem", "fight", "bossReward", "legend" } do
+				local card = HudZones.cardSlot(screen.w, screen.h, kind :: any)
+				for _, name in HudZones.CORNER_PC do
+					local spot = assert(spots[name], name)
+					if HudStack.overlaps(card, spot) then
+						error(`{screen.name}: the {kind} card {show(card)} meets the corner's {name} {show(spot)}`)
+					end
+				end
+				-- nor the console, the action bar or the column above it
+				local zones = HudZones.pc(screen.w, screen.h, { target = "player", column = { 200, 420 } })
+				for _, p in HudZones.list(zones) do
+					if p.name ~= "card" and p.zone ~= "chat" and HudStack.overlaps(card, p.rect) then
+						error(`{screen.name}: the {kind} card {show(card)} meets {p.name} {show(p.rect)}`)
+					end
+				end
+			end
+		end
+	end)
+
+	T.it("HUD R02: in a fight the PC HUD takes at most 30% of the screen and leaves the centre free", function()
+		-- owner 2026-12-15 (R02-PLAN §5): smaller than the mock-ups, the centre empty. The persistent places of a fight
+		-- (four party rows, the console, the action and EXP bars, the menu, minimap and a tracker; the band with the boss
+		-- bar and an add) never meet, so their areas add up; Roblox's chat window and the overlays are not counted
+		local fights: { State } = {
+			{ target = "monster", party = 4, column = { 200 } },
+			{ bossBar = true, add = true, target = "monster", party = 4, column = { 200 } },
+			{ target = "player", arena = "match", party = 2, column = { 140, 200 } },
+		}
+		for _, screen in screens() do
+			if screen.touch then
+				continue
+			end
+			local centre = {
+				left = screen.w * 0.3,
+				top = screen.h * 0.2,
+				right = screen.w * 0.7,
+				bottom = screen.h * 0.7,
+			}
+			for i, fight in fights do
+				local zones = HudZones.pc(screen.w, screen.h, fight)
+				local area = 0
+				for _, p in HudZones.list(zones) do
+					local skip = p.overlay
+						or p.name == "chatEstimate"
+						or p.name == "column"
+						or p.name == "card"
+						or p.name == "bark"
+					if not skip then
+						area += (p.rect.right - p.rect.left) * (p.rect.bottom - p.rect.top)
+						if HudStack.overlaps(p.rect, centre) then
+							error(`{screen.name}, fight {i}: {p.name} {show(p.rect)} stands in the centre`)
+						end
+					end
+				end
+				-- the 30% holds on the plan's PC screens; the 0.6 floor's short layers (1024 x 600, 1280 x 600) get up to 31%
+				local small = string.find(screen.name, "x600", 1, true) ~= nil
+				local share = area / (screen.w * screen.h)
+				if share > (if small then 0.31 else 0.3) then
+					error(
+						string.format("%s, fight %d: the HUD takes %.1f%% of the screen", screen.name, i, share * 100)
+					)
+				end
+			end
+		end
+	end)
 
 	T.it("tells PC, tablet and phone HUDs apart", function()
 		for _, screen in screens() do

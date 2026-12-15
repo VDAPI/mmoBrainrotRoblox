@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Device = require(script.Parent.Parent.Parent.Device)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudBar = require(ReplicatedStorage.Shared.Logic.HudBar)
@@ -120,11 +121,13 @@ local function barModel(scope: Scope, props: Props): BarModel
 		end
 		local size: Vector2 = use(Scale.HudSize)
 		local phone = use(PhoneLayout.Compact)
+		-- HUD R02: a tablet keeps its wider target band
+		local touch = use(Device.Touch) == true
 		local width = if phone
 			then HudBar.width(HudBar.PHONE_SLOTS, Theme.Size.IconButton, Theme.Padding.Small)
-			else HudZones.menuSpace(size.X)
+			else HudZones.menuSpace(size.X, touch)
 		-- a phone's drawer has one grid (no second row)
-		local width2 = if phone then 0 else HudZones.menuSpace2(size.X)
+		local width2 = if phone then 0 else HudZones.menuSpace2(size.X, touch)
 		local visible, second, overflow, more =
 			HudBar.rows(shownPins, width, width2, Theme.Size.IconButton, Theme.Padding.Small, others)
 		local onBar: { [string]: number } = {}
