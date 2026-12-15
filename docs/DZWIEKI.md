@@ -148,6 +148,16 @@ więc gra działa bez nich. Pliki: `Downloads\do_wgrania`, potem skrypt jak wyż
 | vs_boss_signal_mark_1 | piętno na graczu: odejdź od grupy | aggro nieumarłego, niżej |
 | vs_boss_signal_channel_1 | zaklęcie do przerwania | dźwięk rzucania czaru, niżej |
 
+## Arena (do wgrania, audyt arena_wyglad P5, 2026-12-15)
+
+Dwa dźwięki meczu areny (Ristalle i serwer areny, `Logic/ArenaSound`). Tłum z bębnami to pętla z `Data/Ambience`
+(`ARENA_CROWD`), głośniejsza w czasie meczu. Do czasu wgrania grają zastępstwa.
+
+| Plik | Do czego | Teraz gra (zastępstwo) |
+|---|---|---|
+| vs_ui_arena_horn_1 | róg na start walki w rundzie (1–2 s) | róg bossa świata (vs_ui_worldboss_spawn_1) |
+| vs_ui_arena_cheer_1 | wiwat tłumu po rozstrzygniętym meczu (2–3 s) | fanfara bossa świata (vs_ui_worldboss_victory_1) |
+
 ## Muzyka (14)
 
 Wszystkie CC0 (opengameart.org; pliki z repozytoriów `feuvan/abyssfire`, `Kaesual/grudgelands`,

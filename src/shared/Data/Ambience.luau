@@ -124,6 +124,8 @@ local IDS = {
 	WOOD_CRACK = "rbxassetid://9120822603",
 }
 
+local Town = require("./Town")
+
 local function s(hint: string, volume: number?, id: string?): Sound
 	return { id = id or "", volume = volume or 0.5, hint = hint }
 end
@@ -600,6 +602,9 @@ local MINECART = s("mine cart rolling on rails loop (rumble, squeak)", 0.3, IDS.
 local WINCH_CREAK = s("wooden winch and chain creaking loop (mine shaft)", 0.3, IDS.TIMBERS)
 local ARENA_DRUMS = s("war drums and roaring crowd loop (goblin arena)", 0.4, IDS.KODO)
 local FIRE_CRACKLE = s("fire crackling loop (torches and braziers)", 0.3, IDS.FIRE)
+-- 2026-12-15 arena_bryla (audit arena_wyglad P5): the Ristalle's crowd and drums, quiet from the street (the same
+-- loop; ArenaSoundController raises its own copy while a match is on, Logic/ArenaSound)
+local ARENA_CROWD = s("crowd murmur and slow war drums loop (arena stands, waiting)", 0.2, IDS.KODO)
 local BOAR_GRUNTS = s("boars grunting in a pen loop (snorts, shuffling)", 0.3, IDS.PIGS)
 
 -- S49 Duskwood's caves
@@ -1022,10 +1027,18 @@ local maps: { [string]: Mood } = {
 	duskwood_barrow = { tint = "#E0D0FF", tintMix = 0.2, sounds = { day = { TOMB_DRONE }, night = {} } },
 	duskwood_cave = { tint = "#D0F0E8", tintMix = 0.2, sounds = { day = { CRYPT_DRONE }, night = {} } },
 	dungeon_duskwood = { tint = "#DCD0FF", tintMix = 0.3, sounds = { day = { ROYAL_DRONE }, night = {} } },
+	-- 2026-12-15 arena_bryla (audit arena_wyglad P5): the arena server: the crowd and the fire baskets all the time
+	arena_pit = { sounds = { day = { ARENA_CROWD, FIRE_CRACKLE }, night = { ARENA_CROWD, FIRE_CRACKLE } } },
 }
 
 -- Positional loops (map-relative).
 local points: { [string]: { Point } } = {
+	-- 2026-12-15 arena_bryla (audit arena_wyglad P5): the Ristalle (Data/Town city.arena) heard from the streets round
+	-- it, its fire baskets close by
+	city = {
+		{ x = Town.city.arena.x, z = Town.city.arena.z, radius = 130, sound = ARENA_CROWD },
+		{ x = Town.city.arena.x, z = Town.city.arena.z, radius = 60, sound = FIRE_CRACKLE },
+	},
 	meadows = {
 		{ x = 742, z = 268, radius = 160, sound = s("waterfall loop (medium, steady roar)", 0.7, IDS.WATERFALL_MED) },
 		{ x = 600, z = 266, radius = 70, sound = STREAM },
@@ -1284,6 +1297,7 @@ local Ambience = {
 	rooms = rooms,
 	points = points,
 	seasons = seasons, -- S105
+	ARENA_CROWD = ARENA_CROWD, -- 2026-12-15 arena_bryla: Controllers/ArenaSoundController's own copy during a match
 	MAX_LOOPS = 3,
 	BLEND = 2.5, -- seconds to blend from one mood to the next
 }

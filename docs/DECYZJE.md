@@ -7085,3 +7085,17 @@
   na 100. `balance.spec` F.ttk: każda para 5–18 s na 20/45/70/100. Pancerz PvP ×1, leczenie i tarcze ×0,7, kontrola
   ×0,5 bez zmian; arena, turniej i pojedynki mają te same reguły (jedna gałąź PvP w CombatService).
 - Skutek: cechy i linie ofensywne dają w PvP mniej niż dotąd (duże ciosy tną się na progu; F.half 0,1–0,5).
+
+### Nowa Ristalle (audyt arena_wyglad P1–P6, P9; właściciel 2026-12-15: „akceptuję wszystkie zmiany”)
+- Arena to ośmiobok (`TownGen/Specials` `ARENA`): 5 rzędów ław, dwa piętra arkad i attyka do 34 st., górne arkady
+  świecą nocą; 4 wieże bram ok. 46 st., na północnej Latarnia Areny z ogniem na 68 st. Piasek 80, starty ±25, wyjście
+  i miejsca widzów bez zmian. Ok. 725 części na arenę (budżet 1400, `tests/arenabuild.spec`).
+- Piasek: 2 całe kolumny (> 6 st.) i 2 złamane (do wskoczenia), środkowy podest 1,2 st., 2 murki 1,6 st. przed bramami;
+  zawsze symetrycznie względem środka, starty wolne. Kolumny nie zasłaniają zaklęć (bez linii wzroku), tylko blokują ruch.
+- Światło: 8 koszy ognia na murku co 45° i obręcz ognia nad podestem; paleta C (chłodny kamień `Palette.coolStone`,
+  granatowe płótna, złoto tylko na herbach), kolory stron tylko na proporcach przy startach.
+- Dźwięk: pętla tłumu przy Ristalle w mieście i na serwerze areny (`Ambience` `ARENA_CROWD`), głośniejsza w czasie meczu;
+  róg na start walki w rundzie i wiwat po rozstrzygnięciu (`Logic/ArenaSound`, `ui.arena.horn/cheer`, zastępstwa do
+  czasu wgrania, docs/DZWIEKI.md).
+- Serwer areny: zmierzch stylu C o 18:00 (`MapLooks.arena_pit`, lampy stale świecą `lampsLit`), pierścień ośnieżonych
+  szczytów i pogórza (`Logic/ArenaPeaks`), lobby turnieju jako dziedziniec z ogniem (`Specials.arenaLobby`).

@@ -35,6 +35,11 @@ local BUDGET: { [string]: { number } } = {
 	cemetery = { 40, 200, 160 },
 	fame = { 60, 300, 140 }, -- S124: the Hall of Fame board and four plinths with statues (S156: marble heroes)
 }
+-- 2026-12-15 arena_bryla (audit arena_wyglad): the Ristalle is the octagon colosseum with the Arena Lantern, one
+-- generator for the city and the arena servers (~1400 pieces an arena at most, tests/arenabuild.spec)
+local BUDGET_BY_NAME: { [string]: { number } } = {
+	arena = { 170, 560, 80 },
+}
 
 T.describe("Town generator", function()
 	local all = everything()
@@ -77,7 +82,7 @@ T.describe("Town generator", function()
 			total.shell += bp.shell
 			total.detail += bp.detail
 			total.fine += bp.fine
-			local limit = BUDGET[b.tag]
+			local limit = BUDGET_BY_NAME[b.name] or BUDGET[b.tag]
 			if limit then
 				if bp.shell > limit[1] or bp.detail > limit[2] or bp.fine > limit[3] then
 					error(

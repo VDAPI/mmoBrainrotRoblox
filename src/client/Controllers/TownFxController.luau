@@ -606,6 +606,12 @@ local function underground(): boolean
 	return map ~= nil and UNDERGROUND[map.biome] == true
 end
 
+-- 2026-12-15 arena_bryla: the current map's lamps and lit windows glow all the time (MapLooks lampsLit).
+local function lampsLit(): boolean
+	local mapId = State.Get({ "character", "location", "map" })
+	return type(mapId) == "string" and MapLooks.of(mapId).lampsLit == true
+end
+
 -- Windows keep their own look by day and ~60% of them glow at night. Lamp glass is Neon in the plan: by day it
 -- is dimmed to plain glass, at night it gets its own colour back.
 local function setNightLook(part: BasePart, kind: string, night: boolean)
@@ -826,8 +832,9 @@ end
 -- Day/night switch: queue every window and lamp, then apply a few per frame.
 local function updateNight()
 	local night = false
-	if underground() then
-		-- S48: underground the lamps always glow (their lights belong to RegionLightController's LOD there)
+	-- S48: underground the lamps always glow (their lights belong to RegionLightController's LOD there);
+	-- 2026-12-15 arena_bryla: so do they on a dusk map without the cycle (MapLooks lampsLit: the arena server)
+	if underground() or lampsLit() then
 		night = true
 	elseif WorldController.HasDayNight() then
 		local clock = WorldController.TimeOfDay()

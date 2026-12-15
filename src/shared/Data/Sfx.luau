@@ -251,6 +251,21 @@ local defs: { [string]: Def } = {
 	-- owner picks ids (docs/ASSETS.md)
 	["ui.worldboss.spawn"] = d("deep war horn blast distant giant awakening", 0.7, 0, { ui = true, pitch = FLAT }),
 	["ui.worldboss.victory"] = d("epic victory fanfare choir short", 0.7, 0, { ui = true, pitch = FLAT }),
+	-- 2026-12-15 arena_bryla (audit arena_wyglad P5): an arena round's fight begins / the match is decided
+	-- (Logic/ArenaSound); the world boss's horn and fanfare stand in until the owner uploads the arena's own
+	-- (UPLOADS, docs/DZWIEKI.md)
+	["ui.arena.horn"] = d(
+		"war horn blast arena round start",
+		0.6,
+		0,
+		{ ui = true, pitch = FLAT, ids = { AudioIds.vs_ui_worldboss_spawn_1 or "rbxassetid://12221944" } }
+	),
+	["ui.arena.cheer"] = d(
+		"crowd cheering roar arena victory",
+		0.6,
+		0,
+		{ ui = true, pitch = FLAT, ids = { AudioIds.vs_ui_worldboss_victory_1 } }
+	),
 	-- S151: an achievement done (Hud/AchievementToast); silent until the owner picks an id (docs/ASSETS.md)
 	-- S160: the warning banner of a boss's big attack; audit lochy R01 (P7): no longer the very sound of the plain
 	-- warning: its stand-in plays lower until the owner's "get out" signal is uploaded (UPLOADS)
@@ -780,6 +795,9 @@ local UPLOADS: { [string]: { string } } = {
 	["ui.worldboss.spawn"] = { "vs_ui_worldboss_spawn_1" },
 	["ui.worldboss.victory"] = { "vs_ui_worldboss_victory_1" },
 	["ui.achievement"] = { "vs_ui_achievement_1" },
+	-- 2026-12-15 arena_bryla: the arena's horn and crowd cheer (to upload: docs/DZWIEKI.md)
+	["ui.arena.horn"] = { "vs_ui_arena_horn_1" },
+	["ui.arena.cheer"] = { "vs_ui_arena_cheer_1" },
 	-- audit lochy R01 (P7): the boss signals (to upload: docs/DZWIEKI.md "Sygnały bossów")
 	["ui.boss.danger"] = { "vs_boss_signal_run_1" },
 	["boss.mechanic.split"] = { "vs_boss_signal_together_1" },

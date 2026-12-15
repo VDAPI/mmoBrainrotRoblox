@@ -44,6 +44,9 @@ export type Look = {
 	materials: { [string]: string }?,
 	-- Terrain colours of this map over TERRAIN_COLORS (material name -> hex), set by the client on entering the map.
 	terrainColors: { [string]: string }?,
+	-- 2026-12-15 arena_bryla: a dusk map without the day cycle whose lamps and lit windows glow all the time
+	-- (Controllers/TownFxController; the arena server).
+	lampsLit: boolean?,
 }
 
 -- Terrain material colours of every map (Terrain:SetMaterialColor; the server sets them, maps override some through
@@ -176,6 +179,18 @@ local BY_MAP: { [string]: Look } = {
 	ashen_lair = with(UNDER, { brightness = 0.08, contrast = 0.12 }),
 	dungeon_duskwood = with(UNDER, { brightness = 0.07 }),
 	dungeon_ashen = with(UNDER, { brightness = 0.06 }),
+	-- 2026-12-15 arena_bryla (audit arena_wyglad P9): the arena server in the style C dusk (docs/wyglad/STYL.md: 18:00,
+	-- the sun's colour 255,170,120, bloom 1 (the cap) / 30 / 0.95 so the arcades and fires glow, clouds 0.6 / 0.7)
+	arena_pit = with(OUTDOOR, {
+		clock = 18,
+		sunColor = "#FFAA78",
+		bloom = { intensity = 1, size = 30, threshold = 0.95 },
+		sunRays = 0.08,
+		contrast = 0.16,
+		clouds = { cover = 0.6, density = 0.7, color = "#AAB4CD" },
+		terrainColors = { Rock = "#5C6168", Slate = "#4E545B", Snow = "#DCE5F0", Grass = "#557A45", Ground = "#5F5242" },
+		lampsLit = true,
+	}),
 }
 
 local MapLooks = {}

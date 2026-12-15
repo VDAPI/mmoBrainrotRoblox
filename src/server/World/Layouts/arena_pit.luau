@@ -6,6 +6,9 @@
 -- mounts there, S96), the rest green; a spawn point stands at each way out (DeathService). No portals, NPCs or nodes.
 -- S130: the tournament layout's lobby: a low stone platform between the four fields with stone benches, where the
 -- players appear and wait (green: no PvP), and the number of each field on a board over its way out ("1".."4").
+-- 2026-12-15 arena_bryla (audit arena_wyglad P9): style C dusk (Data/Maps, MapLooks), a ring of snowy peaks and
+-- rolling foothills round the map instead of twelve equal mounds (Logic/ArenaPeaks), the lobby as a small courtyard
+-- with a fire (TownGen.Specials.arenaLobby), the stands the new octagon of the city's Ristalle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -14,13 +17,13 @@ local Build = require(script.Parent.Parent.Build)
 local Prefabs = require(script.Parent.Parent.Prefabs)
 
 local Shared = ReplicatedStorage.Shared
+local ArenaPeaks = require(Shared.Logic.ArenaPeaks)
 local ArenaPit = require(Shared.Data.ArenaPit)
 local BlueprintBuild = require(Shared.Util.BlueprintBuild)
 local TownGen = require(Shared.Logic.TownGen)
 
 local RIM = 70 -- ground past the map edge, under the hills around it
-local STONE = Color3.fromHex("#8A857C")
-local DARK = Color3.fromHex("#5E5A54")
+local DARK = Color3.fromHex("#5E5C59") -- style C dark stone (docs/wyglad/STYL.md)
 
 local function block(
 	ctx: Build.Context,
@@ -42,25 +45,6 @@ local function block(
 	p.Parent = folder
 	ctx.parts += 1
 	return p
-end
-
--- S130: the lobby platform with four benches facing the fields.
-local function lobby(ctx: Build.Context, folder: Instance, l: ArenaPit.Lobby)
-	local side = l.half * 2
-	block(ctx, folder, "Lobby", Vector3.new(side, l.height, side), Vector3.new(l.x, l.height / 2, l.z), STONE)
-	-- a step all around (the platform is low enough to walk up; the step makes it read as a stage)
-	block(
-		ctx,
-		folder,
-		"LobbyStep",
-		Vector3.new(side + 4, l.height / 2, side + 4),
-		Vector3.new(l.x, l.height / 4, l.z),
-		DARK
-	)
-	for _, d in { { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } } do
-		local bx, bz = l.x + d[1] * (l.half - 3), l.z + d[2] * (l.half - 3)
-		block(ctx, folder, "LobbyBench", Vector3.new(6, 1, 2), Vector3.new(bx, l.height + 0.5, bz), DARK)
-	end
 end
 
 -- S130: the field number on a board over the way out (a SurfaceGui with a digit, the same in every language).
@@ -94,12 +78,18 @@ return function(ctx: Build.Context)
 		return 0
 	end
 
-	-- Terrain: one flat plate, sand under every field, low hills past the edge so the horizon is not empty.
+	-- Terrain: one flat plate, sand under every field; foothills past the edge and a ring of snowy peaks closing the
+	-- horizon (Logic/ArenaPeaks: off the layout, the same on every server)
 	Build.paint(ctx, 0, 0, layout.size + RIM * 2, layout.size + RIM * 2, 0, Enum.Material.Ground)
-	for i = 0, 11 do
-		local angle = i * math.pi / 6
-		local r = half + 45
-		Build.hill(ctx, math.cos(angle) * r, math.sin(angle) * r, 48, 18 + (i % 3) * 6, Enum.Material.Rock)
+	for _, hill in ArenaPeaks.hills(layout.size) do
+		Build.hill(ctx, hill.x, hill.z, hill.radius, hill.height, (Enum.Material :: any)[hill.material])
+	end
+	local terrain = Workspace.Terrain
+	for _, peak in ArenaPeaks.peaks(layout.size) do
+		for _, ball in ArenaPeaks.balls(peak) do
+			terrain:FillBall(Build.at(ctx, ball.x, ball.y, ball.z), ball.r, (Enum.Material :: any)[ball.material])
+		end
+		table.insert(ctx.sketch.shapes, { t = "circle", x = peak.x, z = peak.z, r = peak.foot * 0.8, c = "hill" })
 	end
 
 	local folder = Instance.new("Folder")
@@ -143,7 +133,13 @@ return function(ctx: Build.Context)
 	-- S130: a tournament server: the lobby and the field numbers (players appear in the lobby: TourneyService)
 	local l = layout.lobby
 	if l then
-		lobby(ctx, folder, l)
+		local court = BlueprintBuild.build(
+			TownGen.Specials.arenaLobby(l) :: any,
+			ctx.origin,
+			{ shell = true, detail = true, fine = true },
+			folder
+		)
+		ctx.parts += court.parts
 		Build.spawnPoint(ctx, l.x, l.z + l.half - 4, l.x, l.z)
 		for i, f in layout.fields do
 			local ex, ez = f.x + f.exit[1], f.z + f.exit[2]

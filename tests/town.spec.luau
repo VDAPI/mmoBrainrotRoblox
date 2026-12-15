@@ -6,6 +6,7 @@ local Spring = require("../src/shared/Logic/TownGen/Spring")
 local T = require("./Test")
 local Town = require("../src/shared/Data/Town")
 local TownGeom = require("../src/shared/Logic/TownGeom")
+local TownGen = require("../src/shared/Logic/TownGen")
 local TownSigns = require("../src/shared/Logic/TownSigns")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 
@@ -20,6 +21,37 @@ local FAME_PLINTH = 4.4
 
 -- Footprints of everything solid on the ground: houses, special buildings (the arena only by its stands, which
 -- leave 12-stud entrances in the middle of the north and south sides), stalls, the fountain and wells.
+-- 2026-12-15 arena_bryla: the Ristalle is an octagon (Logic/TownGen/Specials ARENA): its stands are eight trapezoids
+-- between the apothems half and half + stands, the north and south ones cut by the gate passage.
+local function arenaStands(): { { Vec2 } }
+	local a = city.arena
+	local h, R = a.half, a.half + a.stands
+	local gap = TownGen.Specials.ARENA.GATE
+	local t = math.tan(math.rad(22.5))
+	local out = {}
+	for i = 0, 7 do
+		local f = math.rad(i * 45)
+		local c, s = math.cos(f), math.sin(f)
+		local function world(x: number, z: number): Vec2
+			-- CFrame.Angles(0, f, 0): x' = c x + s z, z' = -s x + c z
+			return { a.x + c * x + s * z, a.z - s * x + c * z }
+		end
+		local halves: { { number } } = if i == 0 or i == 4 then { { -1, gap }, { 1, gap } } else { { 0, 0 } }
+		for _, side in halves do
+			if side[1] == 0 then
+				table.insert(out, { world(-h * t, -h), world(h * t, -h), world(R * t, -R), world(-R * t, -R) })
+			else
+				local k = side[1]
+				table.insert(
+					out,
+					{ world(k * side[2], -h), world(k * h * t, -h), world(k * R * t, -R), world(k * side[2], -R) }
+				)
+			end
+		end
+	end
+	return out
+end
+
 local function footprints(): { Box }
 	local out: { Box } = {}
 	for _, lot in city.lots do
@@ -27,23 +59,8 @@ local function footprints(): { Box }
 	end
 	for _, s in city.specials do
 		if s.kind == "arena" then
-			local a = city.arena
-			local h, o = a.half, a.half + a.stands
-			local x, z = a.x, a.z
-			for _, r in
-				{
-					{ x - o, z - o, x - h, z + o },
-					{ x + h, z - o, x + o, z + o },
-					{ x - h, z - o, x - 6, z - h },
-					{ x + 6, z - o, x + h, z - h },
-					{ x - h, z + h, x - 6, z + o },
-					{ x + 6, z + h, x + h, z + o },
-				}
-			do
-				table.insert(out, {
-					id = "arenaStand",
-					poly = { { r[1], r[2] }, { r[3], r[2] }, { r[3], r[4] }, { r[1], r[4] } },
-				})
+			for _, poly in arenaStands() do
+				table.insert(out, { id = "arenaStand", poly = poly })
 			end
 		else
 			table.insert(out, { id = s.id, poly = TownGeom.rect(s.x, s.z, s.w, s.d, s.rot) })

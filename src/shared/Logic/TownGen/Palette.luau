@@ -63,6 +63,8 @@ Palette.metal = list("CorrodedMetal", { "#3A3836", "#45403A" })
 Palette.glass = { c = "#262A2E", m = "Glass" }
 Palette.glassNight = { c = "#FFC46E", m = "Neon" }
 Palette.soot = { c = "#2A2622", m = "Slate" }
+-- 2026-12-15 arena_bryla: the cool stone of style C (docs/wyglad/STYL.md: walls / dark / light), the Ristalle first.
+Palette.coolStone = list("Slate", { "#8E8C88", "#5E5C59", "#A7A49D" })
 
 function Palette.pick(rng: any, swatches: { Swatch }): Swatch
 	return swatches[rng:int(1, #swatches)]

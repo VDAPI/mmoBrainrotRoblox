@@ -622,14 +622,57 @@ local function forge(sp: any, ground: Ground): Build
 end
 
 -- Tournament ground (Ristalle). W28 (owner: "the arena looks like scattered sand with grass through the floor"):
--- a stone colosseum on its own foundation. The floor sits over the highest ground of the footprint (no terrain or
--- grass pokes through), the packed sand of the fight is the yellow zone (city.arena half) with a stone border, a
--- centre ring and the two start marks; a low inner wall with a trim cap; stone stands with four rows of seats on the
--- x-axis sides and on both halves of the z-axis sides; gates in the middle of the z-axis sides (12 studs, as before)
--- under an arch with the "Arena" sign (tag arenaSign: World/Layouts writes it like a signpost), class-coloured
--- banners, torches and weapon racks in the passage; square corner towers with braziers; the judges' box on the west
--- stand. Everything stays inside the square of half + stands (tests/town.spec footprints, Data/Arena seats).
-local ARENA_CLOTH = { "#9A3A2C", "#3E7A45", "#35609E", "#B8963E" } -- class colours (Data/Classes) as cloth
+-- a stone colosseum on its own foundation; the floor sits over the highest ground of the footprint (no terrain or
+-- grass pokes through) and the packed sand of the fight is the yellow zone (city.arena half).
+-- 2026-12-15 arena_bryla (audit arena_wyglad P1-P6, makieta_1): a landmark seen over the roofs. An octagon instead of
+-- the square: a low inner wall round the sand, five rows of stone seats, an outer face of two arcade floors (the upper
+-- arches glow amber at night: "lamp" pieces) under an attic (top ~34) with velarium masts, and navy canvas awnings
+-- over the upper rows. The gates in the middle of the z-axis sides keep their 12-stud passage between two gate towers
+-- (~46, a fire basket on each) under a gate block with the "Arena" sign (tag arenaSign, World/Layouts writes it); over
+-- the north gate the Lantern of the Arena rises with a great fire at ~68, seen from the town gates (shell, so the
+-- server and the far silhouette have it). The sand: two whole and two broken columns (point-symmetric, so both
+-- sides get the same cover; they stop dashes and knockbacks, Skills/Push and Movement, no line of sight), a 1.2-stud
+-- dais in the middle, two knee-high walls before the gates; the start spots stay free. Light: a fire basket on the
+-- inner wall every 45 degrees and a ring of fire on chains from the gate towers over the dais. Colours of style C
+-- (docs/wyglad/STYL.md): cool stone, navy cloth, gold only in the crests; the two sides' colours only on the pennants
+-- of the inner wall behind the start spots. The judges' box on the west stand, navy with gold. Everything stays
+-- inside the square of half + stands (tests/town.spec footprints, tests/arenabuild.spec, Data/Arena seats); one
+-- generator for the city and the arena servers (Layouts/arena_pit), ~1400 pieces at most (four fields a server).
+local OCT = math.tan(math.rad(22.5))
+local ARENA_STONE = Palette.coolStone[1]
+local ARENA_DARK = Palette.coolStone[2]
+local ARENA_LIGHT = Palette.coolStone[3]
+local ARENA_NAVY = { "#1E2A44", "#27334F" } -- banners, awnings, the judges' box (STYL.md: sztandar)
+local ARENA_GOLD = "#C9A050" -- only the crests and the judges' trim
+local ARENA_SIDES = { "#2F4652", "#6B3A2E" } -- side 1 (west start), side 2 (east start): muted pennants only
+local ARENA_GLOW = "#FFB35C" -- STYL.md windows and lamps
+local ARENA_SAND = { c = "#BCA987", m = "Sand" }
+
+-- Geometry of the colosseum (apothems from the centre, heights over the floor); exported for the tests.
+local ARENA = {
+	WALL = 2.6, -- inner wall (the cap adds 0.4)
+	ROWS = 5,
+	ROW_DEPTH = 2.2,
+	ROW0 = 3.2, -- top of the first row
+	RISE = 2.4, -- per row
+	FACE = 2, -- thickness of the outer face (apothems R - FACE .. R)
+	FLOOR = 13, -- the outer face: lower arcade 0..13, upper arcade 13..25, attic 25..32.6, cornice to 34
+	ARCADE = 25,
+	TOP = 34,
+	BAY = 14.9, -- arcade bay width
+	GATE = 6, -- half width of the gate passage
+	TOWER = { x0 = 6, x1 = 14, a0 = 45.6, a1 = 53.6, h = 45 }, -- gate towers (face frame: |x| and apothem)
+	LANTERN = { base = 30, gallery = 56, fire = 68.6 },
+	COLUMNS = { whole = { { -15, -15 }, { 15, 15 } }, broken = { { 15, -15 }, { -15, 15 } } },
+	DAIS = { r = 6, step = 7.5, h = 1.2 },
+	LOW_WALLS = { z = 27, half = 5, h = 1.6 },
+	RING = { y = 21, r = 6.5 },
+}
+Specials.ARENA = ARENA
+
+local function octSide(a: number): number
+	return 2 * a * OCT
+end
 
 local function brazier(bp: BP, x: number, y: number, z: number, range: number)
 	bp:beginProp("prop:brazierBowl", x, y, z, 1, "detail") -- 2026-12-08: Blender fire bowl (Data/Kit)
@@ -638,6 +681,37 @@ local function brazier(bp: BP, x: number, y: number, z: number, range: number)
 	bp:box(1.2, 0.8, 1.2, x, y + 2.1, z, { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
 	bp:endKit()
 	bp:light(x, y + 3, z, "#FF9A50", range, 1.4, "fire")
+end
+
+-- A crest: a navy lozenge with a gold one inside, on a face looking to -Z at z.
+local function crest(bp: BP, x: number, y: number, z: number, size: number)
+	bp:rbox(size, size, 0.2, x, y, z, 0, 0, 45, { c = ARENA_NAVY[1], m = "Fabric", lod = "detail", jitter = 0 })
+	bp:rbox(
+		size * 0.55,
+		size * 0.55,
+		0.24,
+		x,
+		y,
+		z - 0.04,
+		0,
+		0,
+		45,
+		{ c = ARENA_GOLD, m = "SmoothPlastic", lod = "detail" }
+	)
+end
+
+-- An arch of light (or of shadow) on a face looking to -Z at z: a rectangle with a round top.
+local function arch(bp: BP, x: number, y0: number, h: number, w: number, z: number, opts: Blueprint.Options)
+	bp:box(w, h, 0.1, x, y0 + h / 2, z, opts)
+	bp:add("cyl", 0.1, w, w, x, y0 + h, z, 0, 90, 0, opts)
+end
+
+-- The two halves of a span cut by a centred gap (a gate), or the whole span.
+local function spans(len: number, gap: number?): { { number } }
+	if gap then
+		return { { -len / 2, -gap }, { gap, len / 2 } }
+	end
+	return { { -len / 2, len / 2 } }
 end
 
 local function arena(sp: any, city: any, ground: Ground): Build
@@ -654,185 +728,446 @@ local function arena(sp: any, city: any, ground: Ground): Build
 	end
 	local y0 = hi + 0.3
 	local base = y0 - lo + 1.5
-	local stone = Palette.ashlar[2]
-	local trim = Palette.ashlar[3]
-	local dark = Palette.slate[1]
 	local flat = { jitter = 0 }
 	local SAND = 0.3 -- top of the sand over the stone floor
-	local WALL = 2.6 -- inner wall (the cap adds 0.4)
-	local d = (st - 1) / 4 -- depth of a row of seats
-	local TOP = 3.2 + 3 * 1.7 -- top of the last row
-	-- foundation (the stone floor of the passages) and the packed sand of the fight
+	local WALL = ARENA.WALL
+	local RD = ARENA.ROW_DEPTH
+	local FA = R - ARENA.FACE -- inner side of the outer face
+	local TOP = ARENA.TOP
+	local T = ARENA.TOWER
+	local tx = (T.x0 + T.x1) / 2
+	local tz = (T.a0 + T.a1) / 2
+	local tw, td = T.x1 - T.x0, T.a1 - T.a0
+	local glow: Blueprint.Options =
+		{ c = ARENA_GLOW, m = "Neon", lod = "detail", tag = "lamp", fxColor = ARENA_GLOW, jitter = 0 }
+	local shadow: Blueprint.Options = o(Palette.soot, nil, flat)
+	local fire: Blueprint.Options = { c = "#FF8A2A", m = "Neon", lod = "shell", col = false, tag = "fire", jitter = 0 }
+
+	-- foundation (the stone floor of the passages and of the corner terraces) and the packed sand of the fight
 	bp:box(2 * R, base, 2 * R, 0, -base / 2, 0, o(Palette.rubble[1], "shell", { q = true }))
-	bp:box(2 * h, SAND, 2 * h, 0, SAND / 2, 0, o({ c = "#C9B184", m = "Sand" }, "shell", { q = true, jitter = 0 }))
-	-- stone border along the wall, the centre ring and the two start marks
-	for _, f in { 0, 90, 180, 270 } do
-		bp:push(0, 0, 0, 0, f, 0)
-		local len = if f % 180 == 0 then 2 * h else 2 * h - 2.8
-		bp:box(len, 0.08, 1.4, 0, SAND + 0.04, -h + 0.7, o(dark, nil, flat))
-		bp:pop()
-	end
-	bp:add("cyl", 0.08, 18, 18, 0, SAND + 0.04, 0, 0, 0, 90, o(dark, nil, flat))
-	bp:add("cyl", 0.1, 16, 16, 0, SAND + 0.05, 0, 0, 0, 90, o({ c = "#C9B184", m = "Sand" }, nil, flat))
-	bp:add("cyl", 0.12, 4, 4, 0, SAND + 0.06, 0, 0, 0, 90, o({ c = "#B8963E", m = "Slate" }, nil, flat))
+	bp:box(2 * h, SAND, 2 * h, 0, SAND / 2, 0, o(ARENA_SAND, "shell", { q = true, jitter = 0 }))
+	-- the centre: a dark ring round the dais, the dais with its step and a gold disc, the two start marks
+	bp:add("cyl", 0.08, 18, 18, 0, SAND + 0.04, 0, 0, 0, 90, o(ARENA_DARK, nil, flat))
+	bp:add(
+		"cyl",
+		0.6,
+		2 * ARENA.DAIS.step,
+		2 * ARENA.DAIS.step,
+		0,
+		SAND + 0.3,
+		0,
+		0,
+		0,
+		90,
+		o(ARENA_DARK, "shell", flat)
+	)
+	local daisH = ARENA.DAIS.h
+	bp:add(
+		"cyl",
+		daisH,
+		2 * ARENA.DAIS.r,
+		2 * ARENA.DAIS.r,
+		0,
+		SAND + daisH / 2,
+		0,
+		0,
+		0,
+		90,
+		o(ARENA_STONE, "shell", flat)
+	)
+	bp:add("cyl", 0.06, 4, 4, 0, SAND + daisH + 0.03, 0, 0, 0, 90, o({ c = ARENA_GOLD, m = "Slate" }, nil, flat))
 	for _, p in a.duel do
-		bp:add("cyl", 0.1, 3.4, 3.4, p[1] - a.x, SAND + 0.05, p[2] - a.z, 0, 0, 90, o(dark, nil, flat))
+		bp:add("cyl", 0.1, 3.4, 3.4, p[1] - a.x, SAND + 0.05, p[2] - a.z, 0, 0, 90, o(ARENA_DARK, nil, flat))
 	end
-	for _, f in { 0, 90, 180, 270 } do
-		bp:push(0, 0, 0, 0, f, 0)
+	-- cover on the sand: two whole columns and two broken ones with a fallen drum, point-symmetric round the centre
+	for _, c in ARENA.COLUMNS.whole do
+		local x, z = c[1], c[2]
+		bp:box(3.8, 0.8, 3.8, x, SAND + 0.4, z, o(ARENA_STONE, "shell", flat))
+		bp:add("cyl", 6, 2.8, 2.8, x, SAND + 3.8, z, 0, 0, 90, o(ARENA_LIGHT, "shell", flat))
+		bp:box(3.6, 0.9, 3.6, x, SAND + 7.25, z, o(ARENA_STONE, "shell", flat))
+		bp:add("cyl", 0.4, 3.2, 3.2, x, SAND + 1, z, 0, 0, 90, o(ARENA_STONE))
+		bp:add("cyl", 0.4, 3.1, 3.1, x, SAND + 6.6, z, 0, 0, 90, o(ARENA_STONE))
+	end
+	for _, c in ARENA.COLUMNS.broken do
+		local x, z = c[1], c[2]
+		local s = if x > 0 then 1 else -1
+		bp:box(3.8, 0.8, 3.8, x, SAND + 0.4, z, o(ARENA_STONE, "shell", flat))
+		bp:add("cyl", 1.1, 2.8, 2.8, x, SAND + 1.35, z, 0, 0, 90, o(ARENA_LIGHT, "shell", flat))
+		bp:add("cyl", 0.6, 2.7, 2.7, x + s * 0.15, SAND + 2.1, z, 12, 0, 90, o(ARENA_LIGHT, "shell", flat))
+		bp:add("cyl", 2.4, 2.6, 2.6, x + s * 3.6, SAND + 1.3, z + s * 3.2, 0, 35, 0, o(ARENA_LIGHT, "shell", flat))
+	end
+	-- knee-high walls before the gates
+	local lw = ARENA.LOW_WALLS
+	for _, s in { -1, 1 } do
+		bp:box(2 * lw.half, lw.h - 0.3, 1.2, 0, SAND + (lw.h - 0.3) / 2, s * lw.z, o(ARENA_STONE, "shell", flat))
+		bp:box(2 * lw.half + 0.4, 0.3, 1.5, 0, SAND + lw.h - 0.15, s * lw.z, o(ARENA_LIGHT, "shell", flat))
+	end
+
+	for i = 0, 7 do
+		local f = i * 45
+		local diag = i % 2 == 1
 		local gate = f == 0 or f == 180
-		-- low inner wall with its cap and pennants on the sand side
-		local walls: { { number } } = if gate then { { -h, -6 }, { 6, h } } else { { -h - 1, h + 1 } }
-		for _, s in walls do
+		bp:push(0, 0, 0, 0, f, 0)
+		-- a hair of height on the diagonal faces: their rows overlap the next face's at the inner corners
+		local lift = if diag then 0.04 else 0
+		local gap = if gate then ARENA.GATE else nil
+		-- the stone border of the sand along the wall
+		bp:box(octSide(h) - 1.2, 0.08, 1.4, 0, SAND + 0.04, -h + 0.7, o(ARENA_DARK, nil, flat))
+		-- the inner wall with its cap
+		for _, s in spans(octSide(h + 1), gap) do
 			local cx, len = (s[1] + s[2]) / 2, s[2] - s[1]
-			bp:box(len, WALL, 1, cx, WALL / 2, -h - 0.5, o(stone, "shell", { q = true }))
-			bp:box(len + 0.2, 0.4, 1.5, cx, WALL + 0.2, -h - 0.5, o(trim))
+			bp:box(
+				len,
+				WALL + lift,
+				1,
+				cx,
+				(WALL + lift) / 2,
+				-h - 0.5,
+				o(ARENA_STONE, "shell", { q = true, jitter = 0 })
+			)
+			bp:box(len + 0.2, 0.4, 1.5, cx, WALL + 0.2 + lift, -h - 0.5, o(ARENA_LIGHT, nil, flat))
 		end
-		for k, x in (if gate then { -34, -22, 22, 34 } else { -30, -18, 18, 30 }) :: { number } do
-			local cloth = ARENA_CLOTH[(k + f // 90) % #ARENA_CLOTH + 1]
-			bp:box(1.8, 1.9, 0.12, x, WALL - 0.9, -h + 0.07, { c = cloth, m = "Fabric", lod = "detail" })
+		-- cloth on the wall: the sides' pennants behind the start spots (west and east), navy elsewhere
+		if f == 90 or f == 270 then
+			local colour = ARENA_SIDES[if f == 90 then 1 else 2]
+			for _, x in { -9, 9 } do
+				bp:box(2.2, 2, 0.12, x, WALL - 0.9, -h + 0.07, { c = colour, m = "Fabric", lod = "detail" })
+				bp:add(
+					"wedge",
+					0.12,
+					0.9,
+					1.1,
+					x - 0.55,
+					WALL - 2.35,
+					-h + 0.07,
+					0,
+					90,
+					180,
+					{ c = colour, m = "Fabric", lod = "fine" }
+				)
+				bp:add(
+					"wedge",
+					0.12,
+					0.9,
+					1.1,
+					x + 0.55,
+					WALL - 2.35,
+					-h + 0.07,
+					0,
+					-90,
+					180,
+					{ c = colour, m = "Fabric", lod = "fine" }
+				)
+			end
+		elseif diag then
+			bp:box(5, 1.9, 0.12, 0, WALL - 0.9, -h + 0.07, { c = ARENA_NAVY[1], m = "Fabric", lod = "detail" })
 		end
-		-- the stands: four rows of stone seats, a parapet at the back, a blind arcade on the outer face
-		local spans: { { number } } = if gate then { { -h - 1, -6 }, { 6, h + 1 } } else { { -h - 1, h + 1 } }
-		for _, s in spans do
+		-- a fire basket on the wall every 45 degrees (on the gates: on the inner arch over the passage)
+		if not gate then
+			brazier(bp, 0, WALL + 0.4, -h - 0.5, 26)
+		end
+		-- the stands: five rows of stone seats with a light front edge
+		for k = 0, ARENA.ROWS - 1 do
+			local a0 = h + 1 + k * RD
+			local a1 = a0 + RD
+			local top = ARENA.ROW0 + k * ARENA.RISE + lift
+			for _, s in spans(octSide(a1), gap) do
+				local cx, len = (s[1] + s[2]) / 2, s[2] - s[1]
+				bp:box(len, top, RD, cx, top / 2, -(a0 + a1) / 2, o(ARENA_STONE, "shell", { q = true, jitter = 0 }))
+				bp:box(len, 0.25, 0.8, cx, top + 0.12, -(a0 + 0.4), o(ARENA_LIGHT, nil, flat))
+			end
+		end
+		-- the outer face: two arcade floors and the attic (on the gates only beside the towers)
+		local L = octSide(R)
+		for _, s in spans(L, if gate then T.x1 else nil) do
 			local x0, x1 = s[1], s[2]
 			local cx, len = (x0 + x1) / 2, x1 - x0
-			for k = 0, 3 do
-				local zf = -(h + 1 + k * d)
-				local y = 3.2 + k * 1.7
-				bp:box(len, y, d, cx, y / 2, zf - d / 2, o(stone, "shell", { q = true }))
-				bp:box(len, 0.3, 1.1, cx, y + 0.15, zf - 0.55, o(trim))
-			end
-			bp:box(len, 1.4, 0.8, cx, TOP + 0.7, -R + 0.4, o(stone, "shell"))
-			bp:box(len, 0.5, 1, cx, TOP - 0.2, -R - 0.2, o(trim))
-			bp:box(len, 0.8, 0.8, cx, 0.4, -R - 0.2, o(dark))
-			local bays = math.max(1, math.floor(len / 11))
-			local bay = len / bays
-			for i = 0, bays do
-				bp:box(1.4, TOP - 0.5, 0.6, x0 + i * bay, (TOP - 0.5) / 2, -R - 0.3, o(trim))
-			end
-			for i = 1, bays do
-				local x = x0 + (i - 0.5) * bay
-				bp:box(4, 3.6, 0.1, x, 2.6, -R - 0.05, o(Palette.soot, nil, flat))
-				bp:add("cyl", 0.1, 4, 4, x, 4.4, -R - 0.05, 0, 90, 0, o(Palette.soot, nil, flat))
+			bp:box(
+				len,
+				ARENA.ARCADE,
+				ARENA.FACE,
+				cx,
+				ARENA.ARCADE / 2,
+				-(FA + R) / 2,
+				o(ARENA_STONE, "shell", { q = true })
+			)
+			bp:box(
+				len,
+				TOP - 1.4 - ARENA.ARCADE,
+				1.6,
+				cx,
+				(TOP - 1.4 + ARENA.ARCADE) / 2,
+				-(FA + 0.8),
+				o(ARENA_STONE, "shell")
+			)
+			bp:box(len, 1.4, ARENA.FACE, cx, TOP - 0.7, -(FA + R) / 2, o(ARENA_LIGHT, "shell"))
+			-- plinth, the string course between the floors and the cornice under the attic
+			bp:box(len, 1.2, 0.5, cx, 0.6, -R - 0.2, o(ARENA_DARK))
+			bp:box(len, 0.7, 0.6, cx, ARENA.FLOOR, -R - 0.25, o(ARENA_LIGHT))
+			bp:box(len, 0.8, 0.8, cx, ARENA.ARCADE + 0.4, -R - 0.3, o(ARENA_LIGHT))
+			-- the bays: dark arches below, amber arches above (outside and on the inner side over the top row)
+			local n = math.max(1, math.floor(len / ARENA.BAY + 0.5))
+			local bay = len / n
+			local w = math.min(bay * 0.55, 7)
+			for j = 1, n do
+				local x = x0 + (j - 0.5) * bay
+				arch(bp, x, 1.2, 7, w, -R - 0.05, shadow)
+				arch(bp, x, ARENA.FLOOR + 1, 6.5, w * 0.8, -R - 0.05, glow)
+				arch(bp, x, ARENA.FLOOR + 1, 6.5, w * 0.8, -FA + 0.05, glow)
+				if j < n then
+					bp:box(
+						1.2,
+						ARENA.ARCADE - 1.2,
+						0.5,
+						x0 + j * bay,
+						(ARENA.ARCADE + 1.2) / 2,
+						-R - 0.25,
+						o(ARENA_LIGHT)
+					)
+				end
 			end
 		end
+		-- a corner pier on the vertex at this face's +x end (each vertex once), turned to the bisector
+		bp:push(L / 2 - 1.1 * math.sin(math.rad(22.5)), 0, -R + 1.1 * math.cos(math.rad(22.5)), 0, -22.5, 0)
+		bp:box(2.6, TOP + 0.6, 2.6, 0, (TOP + 0.6) / 2, 0, o(ARENA_LIGHT, nil, flat))
+		bp:pop()
+		if not gate then
+			-- the crest on the attic, velarium masts and two navy awnings over the upper rows
+			crest(bp, 0, (TOP + ARENA.ARCADE) / 2 - 0.6, -R - 0.05, 3.4)
+			for _, x in { -L / 3, 0, L / 3 } do
+				bp:add("cyl", 6, 0.35, 0.35, x, TOP + 3, -R + 1, 0, 0, 90, o(Palette.timber[1]))
+			end
+			bp:box(
+				0.12,
+				1.6,
+				2.6,
+				0,
+				TOP + 5,
+				-R + 1 + 1.3,
+				{ c = ARENA_NAVY[1], m = "Fabric", lod = "detail", tag = "flag" }
+			)
+			local aw = octSide(48.5) / 2
+			for j, x in { -aw / 2, aw / 2 } do
+				bp:rbox(
+					aw - 0.4,
+					0.15,
+					8.6,
+					x,
+					29.1,
+					-48.5,
+					35.5,
+					0,
+					0,
+					{ c = ARENA_NAVY[(i + j) % 2 + 1], m = "Fabric", lod = "detail" }
+				)
+			end
+			-- the awnings' lower edge on a rope
+			bp:box(octSide(45) - 1, 0.15, 0.15, 0, 26.6, -45, o(Palette.timber[1], "fine"))
+		end
 		if gate then
-			-- the gate arch over the passage, the "Arena" sign on its attic, banners, torches and weapon racks
-			local zo = -R + 1
+			-- the gate towers with fire baskets, banners and torches; weapon racks in the passage
 			for _, s in { -1, 1 } do
-				bp:box(2, 12, 2, s * 7, 6, zo, o(stone, "shell", { q = true }))
-				bp:box(2, 7, 1.6, s * 7, 3.5, -h - 1.8, o(stone, "shell", { q = true }))
-				bp:add("wedge", 2, 2.4, 2.6, s * 4.7, 9.8, zo, 0, s * 90, 180, o(stone))
-				banner(bp, s * 11, 6.5, -R - 0.75, 2.6, 5, ARENA_CLOTH[if f == 0 then (s + 3) / 2 else (s + 7) / 2])
-				-- torch on the outer face of the post
-				bp:box(0.3, 0.3, 1.2, s * 7, 7.5, -R - 0.6, o(Palette.metal[1]))
-				bp:add("cyl", 1.4, 0.4, 0.4, s * 7, 8.2, -R - 1.1, 0, 0, 90, o(Palette.timber[1]))
-				bp:box(0.6, 0.7, 0.6, s * 7, 9.2, -R - 1.1, { c = "#FF9A3A", m = "Neon", lod = "detail", tag = "fire" })
-				bp:light(s * 7, 9.8, -R - 1.4, "#FF9A50", 18, 1.2, "fire")
+				local x = s * tx
+				bp:box(tw, T.h, td, x, T.h / 2, -tz, o(ARENA_STONE, "shell", { q = true }))
+				bp:box(tw + 0.8, 2.6, td + 0.8, x, T.h - 1.3, -tz, o(ARENA_LIGHT, "shell"))
+				bp:box(tw + 0.6, 1.6, td + 0.6, x, 0.8, -tz, o(ARENA_DARK))
+				for _, y in { ARENA.FLOOR, ARENA.ARCADE + 0.4 } do
+					bp:box(tw + 0.4, 0.7, td + 0.4, x, y, -tz, o(ARENA_LIGHT))
+				end
+				for _, m in { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } } do
+					bp:box(
+						1.6,
+						1.6,
+						1.6,
+						x + m[1] * (tw / 2 - 0.4),
+						T.h + 0.8,
+						-tz + m[2] * (td / 2 - 0.4),
+						o(ARENA_LIGHT)
+					)
+				end
+				brazier(bp, x, T.h, -tz, 34)
+				bp:box(0.6, 2.4, 0.1, x, 18, -T.a1 - 0.05, shadow)
+				bp:box(0.8, 3, 0.1, x, 30, -T.a1 - 0.05, glow)
+				bp:box(0.6, 2.4, 0.1, x, 38, -T.a1 - 0.05, shadow)
+				banner(bp, x, 21, -T.a1 - 0.6, 3.2, 8, ARENA_NAVY[1])
+				crest(bp, x, 22, -T.a1 - 0.8, 1.4)
+				-- torch at the passage mouth
+				local ex = s * (T.x0 + 0.9)
+				bp:box(0.3, 0.3, 1.2, ex, 8, -T.a1 - 0.6, o(Palette.metal[1]))
+				bp:add("cyl", 1.4, 0.4, 0.4, ex, 8.7, -T.a1 - 1.1, 0, 0, 90, o(Palette.timber[1]))
+				bp:box(0.6, 0.7, 0.6, ex, 9.7, -T.a1 - 1.1, { c = "#FF9A3A", m = "Neon", lod = "detail", tag = "fire" })
+				bp:light(ex, 10.3, -T.a1 - 1.4, "#FF9A50", 18, 1.2, "fire")
 				-- weapon racks against the passage walls (not colliding: the passage stays 12 studs wide)
-				for _, zc in { -h - 5, -h - 9.5 } do
-					local x = s * 5.5
+				for r, zc in { -h - 6.5, -h - 10.5 } do
+					local rx = s * (ARENA.GATE - 0.5)
 					for _, dz in { -1.4, 1.4 } do
-						bp:box(0.3, 3, 0.3, x, 1.5, zc + dz, o(Palette.timber[1]))
+						bp:box(0.3, 3, 0.3, rx, 1.5, zc + dz, o(Palette.timber[1]))
 					end
-					bp:box(0.3, 0.3, 3.2, x, 2.7, zc, o(Palette.timber[1]))
-					for i = -1, 1 do
+					bp:box(0.3, 0.3, 3.2, rx, 2.7, zc, o(Palette.timber[1]))
+					for k = -1, 1 do
 						bp:rbox(
 							0.15,
 							2.6,
 							0.4,
-							x - s * 0.25,
+							rx - s * 0.25,
 							1.45,
-							zc + i * 0.8,
+							zc + k * 0.8,
 							0,
 							0,
 							-s * 6,
 							o(Palette.metal[2], "fine")
 						)
 					end
+					local shield = if r == 1 then ARENA_NAVY[1] else ARENA_SIDES[if s < 0 then 1 else 2]
 					bp:add(
 						"cyl",
 						0.2,
 						1.8,
 						1.8,
-						x - s * 0.2,
+						rx - s * 0.2,
 						1.2,
 						zc + 2.4,
 						0,
 						0,
 						0,
-						o(
-							{ c = ARENA_CLOTH[(f // 90 + (if zc < -h - 6 then 1 else 0)) % 4 + 1], m = "WoodPlanks" },
-							"fine"
-						)
+						o({ c = shield, m = "WoodPlanks" }, "fine")
 					)
 				end
+				-- the inner arch's posts
+				bp:box(2, 7.8, 1.6, s * 7, 3.9, -h - 1.8, o(ARENA_STONE, "shell", { q = true }))
+				-- the gate arch's haunches under the gate block
+				bp:add("wedge", td, 2.5, 3, s * (ARENA.GATE - 1.5), 10.75, -tz, 0, s * 90, 180, o(ARENA_STONE, "shell"))
 			end
-			bp:box(16, 2, 2, 0, 12, zo, o(stone, "shell", { q = true }))
-			bp:box(18, 3.4, 2, 0, 14.7, zo, o(trim))
-			for _, x in { -8, 0, 8 } do
-				bp:box(1.8, 1.4, 2, x, 17.1, zo, o(trim))
-			end
-			bp:box(1.4, 1.8, 0.4, 0, 11.6, -R - 0.15, { c = "#C8A040", m = "Slate", lod = "detail" })
+			-- the gate block over the passage with the "Arena" sign and the crest
+			bp:box(2 * ARENA.GATE, 18, td, 0, 21, -tz, o(ARENA_STONE, "shell", { q = true }))
+			bp:box(2 * ARENA.GATE + 0.6, 1, td + 0.6, 0, 30.3, -tz, o(ARENA_LIGHT))
+			bp:box(1.4, 1.8, 0.3, 0, 11.4, -T.a1 - 0.1, { c = ARENA_GOLD, m = "Slate", lod = "detail", jitter = 0 })
 			bp:box(
-				12,
+				10,
 				2.6,
 				0.3,
 				0,
-				14.7,
-				-R - 0.25,
-				{ c = "#3A2C22", m = "WoodPlanks", lod = "shell", tag = "arenaSign" }
+				16,
+				-T.a1 - 0.3,
+				{ c = "#2E2017", m = "WoodPlanks", lod = "shell", tag = "arenaSign" }
 			)
-			bp:box(12.6, 3.2, 0.1, 0, 14.7, -R - 0.05, o(Palette.metal[1]))
-			-- the inner arch over the passage
-			bp:box(16, 1.6, 1.6, 0, 7.8, -h - 1.8, o(stone, "shell", { q = true }))
+			bp:box(10.6, 3.2, 0.1, 0, 16, -T.a1 - 0.1, o(Palette.metal[1]))
+			crest(bp, 0, 23, -T.a1 - 0.05, 3.4)
+			-- the inner arch over the passage with the gate's fire basket
+			bp:box(16, 1.6, 1.6, 0, 8.6, -h - 1.8, o(ARENA_STONE, "shell", { q = true }))
+			brazier(bp, 0, 9.4, -h - 1.8, 26)
+			if f == 0 then
+				-- the Lantern of the Arena over the north gate: a shaft, a gallery and an open iron basket with a great
+				-- fire, all shell (the far silhouette and the server see it); the fire does not collide
+				local lt = ARENA.LANTERN
+				local sh = lt.gallery - lt.base
+				bp:box(10, sh, 7, 0, lt.base + sh / 2, -tz, o(ARENA_STONE, "shell", { q = true }))
+				bp:box(10.6, 0.7, 7.6, 0, 43, -tz, o(ARENA_LIGHT))
+				for _, y in { 38, 49 } do
+					bp:box(0.9, 3.4, 0.1, 0, y, -tz - 3.55, glow)
+					bp:box(0.9, 3.4, 0.1, 0, y, -tz + 3.55, glow)
+				end
+				bp:box(13, 1.2, td, 0, lt.gallery + 0.6, -tz, o(ARENA_LIGHT, "shell"))
+				local gy = lt.gallery + 1.2
+				for _, p in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+					bp:box(
+						0.7,
+						7.5,
+						0.7,
+						p[1] * 5.6,
+						gy + 3.75,
+						-tz + p[2] * 3.4,
+						o(Palette.metal[1], "shell", { col = false })
+					)
+				end
+				for _, dz in { -3.4, 3.4 } do
+					bp:box(11.9, 0.5, 0.5, 0, gy + 7.5, -tz + dz, o(Palette.metal[1], "shell", { col = false }))
+				end
+				for _, dx in { -5.6, 5.6 } do
+					bp:box(0.5, 0.5, 7.3, dx, gy + 7.5, -tz, o(Palette.metal[1], "shell", { col = false }))
+				end
+				bp:add("cyl", 1.8, 7, 7, 0, gy + 0.9, -tz, 0, 0, 90, o(Palette.metal[2], "shell", { col = false }))
+				bp:box(5, 3.4, 5, 0, gy + 3.2, -tz, fire)
+				bp:add(
+					"ball",
+					5.6,
+					5.6,
+					5.6,
+					0,
+					lt.fire - 4.6,
+					-tz,
+					0,
+					0,
+					0,
+					{ c = "#FF9A3A", m = "Neon", lod = "shell", col = false, tag = "fire", jitter = 0 }
+				)
+				bp:add(
+					"ball",
+					3.2,
+					3.2,
+					3.2,
+					0,
+					lt.fire - 1.6,
+					-tz,
+					0,
+					0,
+					0,
+					{ c = ARENA_GLOW, m = "Neon", lod = "shell", col = false, jitter = 0 }
+				)
+				bp:light(0, lt.fire - 4, -tz, "#FF9A50", 60, 2.5, "fire")
+			else
+				for _, x in { -4, 0, 4 } do
+					bp:box(1.6, 1.4, 1.6, x, 31.5, -T.a1 + 0.8, o(ARENA_LIGHT))
+				end
+			end
+		end
+		if f == 90 then
+			-- the judges' box on the west stand: a podium over the first two rows, columns, a navy canopy, two chairs
+			local jf = -(h + 1)
+			local pd = 2 * RD
+			bp:box(14, 7, pd, 0, 3.5, jf - pd / 2, o(ARENA_STONE, "shell", { q = true }))
+			bp:box(14.4, 0.6, 0.6, 0, 7.3, jf - 0.3, o(ARENA_LIGHT))
+			bp:box(12, 2.4, 0.12, 0, 5.2, jf + 0.06, { c = ARENA_NAVY[1], m = "Fabric", lod = "detail" })
+			bp:box(12, 0.35, 0.14, 0, 4.1, jf + 0.07, { c = ARENA_GOLD, m = "Fabric", lod = "detail" })
+			bp:rbox(1.4, 1.4, 0.1, 0, 5.4, jf + 0.1, 0, 0, 45, { c = ARENA_GOLD, m = "SmoothPlastic", lod = "detail" })
+			for _, x in { -6.5, 6.5 } do
+				for _, z in { jf - 0.5, jf - 6 } do
+					bp:add("cyl", 7, 0.8, 0.8, x, 10.5, z, 0, 0, 90, o(ARENA_LIGHT))
+				end
+			end
+			bp:rbox(15, 0.3, 7.6, 0, 14.3, jf - 3.25, -6, 0, 0, { c = ARENA_NAVY[1], m = "Fabric", lod = "detail" })
+			bp:box(15, 0.7, 0.15, 0, 13.9, jf + 0.7, { c = ARENA_GOLD, m = "Fabric", lod = "detail" })
+			for _, x in { -2, 2 } do
+				bp:box(2, 1.2, 1.8, x, 7.6, jf - 2.6, { c = "#4A2F22", m = "WoodPlanks", lod = "detail" })
+				bp:box(2, 2.6, 0.3, x, 9.2, jf - 3.4, { c = ARENA_NAVY[2], m = "Fabric", lod = "detail" })
+			end
+			bp:light(0, 12.2, jf - 2.5, "#FFC88A", 18, 1, "lamp")
+		end
+		if diag then
+			-- the sand's corner outside the octagon under a stone slab (the terrace at the foot of the outer face)
+			bp:box(6, SAND + 0.02, 3, 0, (SAND + 0.02) / 2, -R - 1.5, o(Palette.rubble[1], "shell", flat))
 		end
 		bp:pop()
 	end
-	-- square corner towers with a round turret, a brazier and a pennant
-	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
-		local tx, tz = c[1] * (R - (st - 1) / 2), c[2] * (R - (st - 1) / 2)
-		local side = st - 1
-		bp:box(side, TOP + 3, side, tx, (TOP + 3) / 2, tz, o(stone, "shell", { q = true }))
-		bp:box(side + 0.6, 0.6, side + 0.6, tx, TOP + 3.1, tz, o(trim))
-		bp:add("cyl", 3, 8, 8, tx, TOP + 4.6, tz, 0, 0, 90, o(stone))
-		bp:add("cyl", 0.5, 8.8, 8.8, tx, TOP + 6.3, tz, 0, 0, 90, o(trim))
-		brazier(bp, tx, TOP + 6.5, tz, 30)
-		local px, pz = tx + c[1] * 3.2, tz + c[2] * 3.2
-		bp:add("cyl", 11, 0.35, 0.35, px, TOP + 9.1, pz, 0, 0, 90, o(Palette.timber[1]))
-		bp:box(
-			0.15,
-			2,
-			3.4,
-			px,
-			TOP + 12.9,
-			pz - c[2] * 1.8,
-			{ c = ARENA_CLOTH[(c[1] + 1) + (c[2] + 1) // 2 + 1], m = "Fabric", lod = "detail", tag = "flag" }
-		)
-		-- a brazier on the inner wall's corner
-		brazier(bp, c[1] * (h + 0.5), WALL + 0.4, c[2] * (h + 0.5), 22)
+	-- the ring of fire over the dais on four chains from the gate towers
+	local ring = ARENA.RING
+	local pts: { { number } } = {}
+	for k = 0, 7 do
+		local ang = math.rad(k * 45 + 22.5)
+		table.insert(pts, { ring.r * math.cos(ang), ring.y, ring.r * math.sin(ang) })
 	end
-	-- the judges' box on the west stand (the seats of the spectators are 12+ studs off the centre line)
-	bp:push(0, 0, 0, 0, 90, 0)
-	local jf = -(h + 1)
-	bp:box(14, 6.4, 2 * d, 0, 3.2, jf - d, o(stone, "shell", { q = true }))
-	bp:box(14.4, 1, 0.5, 0, 6.9, jf - 0.25, o(trim))
-	bp:box(12, 2.2, 0.12, 0, 5, jf + 0.06, { c = "#6B2A24", m = "Fabric", lod = "detail" })
-	bp:box(12, 0.4, 0.14, 0, 4, jf + 0.07, { c = "#C8A040", m = "Fabric", lod = "detail" })
-	for _, x in { -6.5, 6.5 } do
-		for _, z in { jf - 0.5, jf - 2 * d + 0.5 } do
-			bp:add("cyl", 6, 0.8, 0.8, x, 9.4, z, 0, 0, 90, o(trim))
-		end
+	for k = 1, 8 do
+		local p, q = pts[k], pts[k % 8 + 1]
+		bp:beam(p[1], p[2], p[3], q[1], q[2], q[3], 0.4, o(Palette.metal[1]))
+		bp:add("cyl", 0.5, 1.4, 1.4, p[1], p[2] + 0.2, p[3], 0, 0, 90, o(Palette.metal[2]))
+		bp:box(0.9, 0.9, 0.9, p[1], p[2] + 0.9, p[3], { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
 	end
-	bp:rbox(15, 0.3, 2 * d + 1.4, 0, 12.6, jf - d, -6, 0, 0, { c = "#6B2A24", m = "Fabric", lod = "detail" })
-	bp:box(15, 0.8, 0.15, 0, 12.4, jf + 0.6, { c = "#C8A040", m = "Fabric", lod = "detail" })
-	for _, x in { -2, 2 } do
-		bp:box(2, 1.2, 1.8, x, 7, jf - 3.5, { c = "#4A2F22", m = "WoodPlanks", lod = "detail" })
-		bp:box(2, 2.6, 0.3, x, 8.6, jf - 4.3, { c = "#C8A040", m = "Fabric", lod = "detail" })
+	for _, k in { 1, 4, 5, 8 } do
+		local p = pts[k]
+		local sx, sz = if p[1] > 0 then 1 else -1, if p[3] > 0 then 1 else -1
+		bp:beam(p[1], p[2], p[3], sx * tx, T.h - 2, sz * tz, 0.25, o(Palette.metal[1]))
 	end
-	bp:light(0, 10.5, jf - 2, "#FFC88A", 16, 0.8, "lamp")
-	bp:pop()
+	bp:light(0, ring.y - 1.5, 0, "#FF9A50", 46, 2, "fire")
 	return { name = sp.id, bp = bp, at = { x = a.x, y = y0, z = a.z, rot = 0 }, tag = "special" }
 end
 
@@ -1208,5 +1543,56 @@ end
 -- S127: the Ristalle stands for the arena server map (World/Layouts/arena_pit): `plan.arena` has the shape of
 -- Data/Town city.arena ({ x, z, half, stands, exit, duel }); unchanged from the city build.
 Specials.arena = arena
+
+-- 2026-12-15 arena_bryla (audit arena_wyglad P9): the lobby of a tournament server (Data/ArenaPit layout.lobby) as a
+-- small courtyard: the stone platform (`half`, `height`: where TourneyService puts the players), a low wall round it with
+-- an opening in the middle of every side, a fire in a stone bowl in the middle, four benches, a navy banner
+-- on each corner and four lamp posts. Built by Layouts/arena_pit like the fields; the platform and the walls collide.
+function Specials.arenaLobby(l: { x: number, z: number, half: number, height: number }): Build
+	local bp = Blueprint.new(seedOf("arenaLobby"))
+	local flat = { jitter = 0 }
+	local H, S = l.height, l.half * 2
+	bp:box(S + 4, H / 2, S + 4, 0, H / 4, 0, o(ARENA_DARK, "shell", flat))
+	bp:box(S, H, S, 0, H / 2, 0, o(ARENA_STONE, "shell", { q = true, jitter = 0 }))
+	for i = 0, 3 do
+		bp:push(0, H, 0, 0, i * 90, 0)
+		-- the wall along this side, open in the middle (4 studs each side of the centre line)
+		for _, s in { -1, 1 } do
+			local x0, x1 = s * 4, s * (l.half - 0.5)
+			local cx, len = (x0 + x1) / 2, math.abs(x1 - x0)
+			bp:box(len, 1.6, 1, cx, 0.8, -l.half + 0.5, o(ARENA_STONE, "shell", flat))
+			bp:box(len + 0.3, 0.3, 1.3, cx, 1.75, -l.half + 0.5, o(ARENA_LIGHT, nil, flat))
+		end
+		-- a corner post with a navy banner and a lamp
+		local cx, cz = l.half - 0.5, -l.half + 0.5
+		bp:box(1.4, 6, 1.4, cx, 3, cz, o(ARENA_STONE, "shell", flat))
+		bp:box(1.8, 0.5, 1.8, cx, 6.25, cz, o(ARENA_LIGHT, nil, flat))
+		bp:box(
+			0.9,
+			1,
+			0.9,
+			cx,
+			7,
+			cz,
+			{ c = ARENA_GLOW, m = "Neon", lod = "detail", tag = "lamp", fxColor = ARENA_GLOW }
+		)
+		bp:light(cx, 7.5, cz, "#FFC88A", 20, 1.2, "lamp")
+		bp:box(0.12, 3.6, 1.6, cx - 0.76, 3.6, cz + 0.2, { c = ARENA_NAVY[1], m = "Fabric", lod = "detail" })
+		crest(bp, cx - 0.84, 3.9, cz + 0.2, 0.8)
+		-- a bench
+		-- (off the side's centre line: the players appear on it, Layouts/arena_pit spawn point)
+		bp:box(5, 0.5, 1.6, -5.5, 1, -l.half + 3.5, o(ARENA_LIGHT, "shell", flat))
+		for _, x in { -7.5, -3.5 } do
+			bp:box(0.8, 0.8, 1.2, x, 0.4, -l.half + 3.5, o(ARENA_DARK, nil, flat))
+		end
+		bp:pop()
+	end
+	-- the fire in the middle
+	bp:add("cyl", 1, 5, 5, 0, H + 0.5, 0, 0, 0, 90, o(ARENA_DARK, "shell", flat))
+	bp:add("cyl", 0.8, 3.6, 3.6, 0, H + 1.4, 0, 0, 0, 90, o(Palette.metal[2]))
+	bp:box(2.2, 1.6, 2.2, 0, H + 2.4, 0, { c = "#FF8A2A", m = "Neon", lod = "detail", tag = "fire" })
+	bp:light(0, H + 4, 0, "#FF9A50", 30, 1.6, "fire")
+	return { name = "arenaLobby", bp = bp, at = { x = l.x, y = 0, z = l.z, rot = 0 }, tag = "special" }
+end
 
 return Specials

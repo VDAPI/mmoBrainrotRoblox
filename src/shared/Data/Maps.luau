@@ -875,12 +875,14 @@ map({
 	size = { x = ArenaPit.maxSize(), z = ArenaPit.maxSize() },
 	spawn = { x = 0, y = 4, z = 60 }, -- on the stand by the way out
 	biome = "grass",
-	lighting = LIGHT.city,
+	-- 2026-12-15 arena_bryla (audit arena_wyglad P9): the style C dusk instead of the city's afternoon (MapLooks
+	-- arena_pit: a fixed 18:00, the arena's lamps and arcades lit)
+	lighting = LIGHT.stylC,
 	music = "",
 	buildMode = "generated",
 	worldMap = { x = 0, y = 0 },
 	links = {},
-	maxParts = 6000, -- S130: four Ristalle stands on a tournament server
+	maxParts = 6000, -- S130: four Ristalle stands on a tournament server (tests/arenabuild.spec keeps them under it)
 	serverModes = { "arena", "tournament" },
 	hidden = true,
 })
