@@ -1744,7 +1744,7 @@ local function stepChase(self: Monster, now: number)
 		local rooted = self.ctx.isRooted(self)
 		local closing = if place
 			then distanceFlat(position, place) > 2.5 and not rooted
-			else distance > stopAt and not rooted
+			else distance > stopAt and not rooted and (melee or backReady) -- a ranged one holds after a back step
 		local backing = not melee and tooClose and not self.isBoss and stepBack(self, targetPosition, now)
 		if not closing and not backing then
 			stop(self)
