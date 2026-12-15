@@ -1,14 +1,17 @@
-"""Body variant B "stylised slim" (postac.cialo_b): an own R15 body for the game's outfits.
+"""Body variant B "stylised slim" (postac.cialo_b, v2): an own R15 body for the game's outfits.
 
 Owner 2026-12-15: the block body is "za bardzo kwadratowa, boxy"; not a realistic human (looks bad on Roblox), just
-slimmer. This is a figure like the ones of good stylised fantasy games: no muscles, no fingers (a mitten hand with a
-thumb lump), no anatomy. The head is the template block head unchanged (the game's faces and hair are made for it),
-on a short round neck; the total height matches BlockyCharacter (+0.2 %).
+slimmer. A figure like the ones of good stylised fantasy games: no muscles, no fingers (a mitten hand with a thumb
+lump), no anatomy. The head is the template block head unchanged (the game's faces and hair are made for it), on a
+round neck that goes 0.16 up into it.
 
-Proportions (studs): shoulders 1.64 wide (block 2.0), waist 1.25, chest depth 0.8, rounded limbs tapering down
-(upper arm 0.55 -> forearm 0.48, thigh 0.62 -> calf 0.5), mitten hands, shoes with a toe, legs 8 % longer against the
-torso than the block's. Every joint end (shoulder, elbow, wrist, hip, knee, ankle) is a dome centred on the joint's
-pivot and the child's dome nests inside the parent's, so a bent joint turns a ball inside a ball: no gap in the walk.
+Proportions (studs): chest 1.60, shoulders 1.67 that slope down into the arm, waist 1.27, chest depth 0.8; legs 0.12
+longer than v1 (hip at the block's height, soles at GROUND -2.123: height 5.26 = block +2.3 %, ~4.4 heads); hands
+end a third down the thigh (forearm 0.72). The base clothes are own shells, not colour bands: a T-shirt (the torso's
+surface, a hem lip over the trousers, short sleeves with a hem that turns in), knee-length trousers (hem just under
+the knee, so the knee turns inside it) and v1's shoes. Joint ends are domes centred on the pivot (a bent joint turns
+a ball inside a ball); at the elbow both parts run straight 0.05 past the pivot before the dome, so the joint ring has
+flat normals on both sides and shows no seam.
 
 API (outfit modellers import it as the base body):
 
@@ -24,8 +27,8 @@ API (outfit modellers import it as the base body):
 its armature and parts (set_pose, render_preview) work with it. It has no layered-clothing cage yet (`.cage` None).
 
 CLI: /tmp/bpyenv/bin/python -I tools/postac/cialo_b.py --templates DIR --out DIR
-     writes cialo_b.glb, v1_widoki.png (rest + walk rows), v1_porownanie.png (block vs B, front and side) and prints
-     the measurements.
+     [--version v2] writes cialo_b_v2.glb (body + armature, skinned), v2_widoki.png (rest + walk rows),
+     v2_chod_zblizenie.png, v2_porownanie.png (block vs B) and prints the measurements.
 
 Blender axes like lclib: +Z up, the figure faces -Y, its left is +X; 1 unit = 1 stud.
 """
@@ -42,20 +45,24 @@ from mathutils import Vector  # noqa: E402
 
 import lclib  # noqa: E402
 
-GROUND = -2.003  # the block body's soles (kept: same hip height)
-SKIN, SHIRT, SHORTS, SHOE = "#D9B596", "#2F4652", "#CFC7B6", "#4A3426"
+GROUND = -2.123  # soles: the hip stays where the block's is, the legs are 0.12 longer (block soles -2.003)
+SKIN, SHIRT, TROUSERS, SHOE = "#D9B596", "#35505E", "#5E5848", "#3E2A1E"
+SLEEVE_HEM = 1.06  # the short sleeve's hem (z)
+ELBOW_R = 0.178  # the elbow ring (upper arm side; the forearm's is 0.003 wider)
+SHOULDER_SHEAR = 0.85  # the sleeve's dome leans in by this much per unit of height above the shoulder pivot
+JOINT_EXT = 0.05  # straight piece past a joint ring before the dome (flat normals at the joint)
 
 # Motor6D pivots (studs). Left side; the right side mirrors x.
 JOINTS = {
     "Root": (0.0, 0.0, 0.0),
     "Waist": (0.0, 0.0, 0.46),
     "Neck": (0.0, 0.0, 1.86),
-    "LeftShoulder": (0.99, 0.0, 1.45),
-    "LeftElbow": (1.0, 0.0, 0.83),
-    "LeftWrist": (1.0, 0.0, 0.22),
+    "LeftShoulder": (0.98, 0.0, 1.37),
+    "LeftElbow": (0.99, 0.0, 0.80),
+    "LeftWrist": (0.99, 0.0, 0.08),
     "LeftHip": (0.34, 0.0, -0.03),
-    "LeftKnee": (0.34, 0.0, -0.96),
-    "LeftAnkle": (0.34, 0.0, -1.73),
+    "LeftKnee": (0.34, 0.0, -1.02),
+    "LeftAnkle": (0.34, 0.0, -1.85),
 }
 for _k in list(JOINTS):
     if _k.startswith("Left"):
@@ -90,13 +97,14 @@ def ring(c, u, v, a, b, n, count):
 
 
 class Mesh:
-    """Points and faces of one part, with a material slot per face (0 skin, 1 shirt, 2 shorts, 3 shoe)."""
+    """Points and faces of one part, with a material slot per face (0 skin, 1 shirt, 2 trousers, 3 shoe)."""
 
     def __init__(self):
         self.co, self.faces, self.mat = [], [], []
 
     def loft(self, rings, mat, cap0=None, cap1=None):
-        """Quads between the rings; cap0/cap1 = (pole point, slot) close the first/last ring with a fan."""
+        """Quads between the rings; cap0/cap1 = (pole point, slot) close the first/last ring with a fan.
+        Returns the index of the first ring's first point (ring j starts at base + j * len(ring))."""
         n = len(rings[0])
         base = []
         for r in rings:
@@ -118,40 +126,67 @@ class Mesh:
                 a, b = base[j] + i, base[j] + (i + 1) % n
                 self.faces.append((b, a, pi) if flip else (a, b, pi))
                 self.mat.append(slot)
+        return base[0]
+
+    def add(self, other):
+        base = len(self.co)
+        self.co.extend(other.co)
+        self.faces.extend(tuple(base + i for i in f) for f in other.faces)
+        self.mat.extend(other.mat)
 
     def tris(self):
         return sum(len(f) - 2 for f in self.faces)
 
 
-def limb(m, axis_pts, prof, u, v, count, dome0, dome1, mats, nd=3):
-    """A limb along the polyline of centres `axis_pts` (one per profile entry); prof = [(a, b, n)].
+def limb(m, axis_pts, prof, u, v, count, dome0, dome1, mats, nd=2, nd1=None, open1=False, ext0=0.0, ext1=0.0):
+    """A tube along the polyline of centres `axis_pts` (one per profile entry); prof = [(a, b, n)].
     dome0/dome1 = (centre, radius) or None: a dome of nd rings closing the first/last ring towards a pole at
-    centre +- axis * radius (centred on the joint pivot: a ball end). `mats` = slot per segment (len(prof)-1)."""
-    rings = []
+    centre +- axis * radius (centred on the joint pivot: a ball end). `mats` = slot per profile segment
+    (len(prof)-1). open1: the last ring stays open (a sleeve or trouser hem that turns in).
+    ext0/ext1: the tube goes on straight this far past the first/last ring before its dome starts (the dome keeps
+    its pole). A joint ring with a straight piece on both sides has normals square to the axis, and the joint's other
+    part has the same ring, so the two parts shade as one surface: no ring at the elbow or the knee."""
+    nd1 = nd if nd1 is None else nd1
     axis0 = (axis_pts[1] - axis_pts[0]).normalized()
     axis1 = (axis_pts[-1] - axis_pts[-2]).normalized()
-    pre, post = [], []
+    pts, prof = list(axis_pts), list(prof)
+    if ext0:
+        pts.insert(0, pts[0] - axis0 * ext0)
+        prof.insert(0, prof[0])
+        mats = [mats[0]] + list(mats)
+    if ext1:
+        pts.append(pts[-1] + axis1 * ext1)
+        prof.append(prof[-1])
+        mats = list(mats) + [mats[-1]]
+    pre, post, rings = [], [], []
     if dome0:
         c, r = dome0
+        c, r = c - axis0 * ext0, r - ext0
         a, b, n = prof[0]
         for k in range(nd, 0, -1):
             th = math.pi / 2 * k / (nd + 1)
             s = math.cos(th)
             pre.append(ring(c - axis0 * (r * math.sin(th)), u, v, a * s, b * s, max(2.0, n - 0.3 * k), count))
-    for p, (a, b, n) in zip(axis_pts, prof):
+        dome0 = (c, r)
+    for p, (a, b, n) in zip(pts, prof):
         rings.append(ring(p, u, v, a, b, n, count))
     if dome1:
         c, r = dome1
+        c, r = c + axis1 * ext1, r - ext1
         a, b, n = prof[-1]
-        for k in range(1, nd + 1):
-            th = math.pi / 2 * k / (nd + 1)
+        for k in range(1, nd1 + 1):
+            th = math.pi / 2 * k / (nd1 + 1)
             s = math.cos(th)
             post.append(ring(c + axis1 * (r * math.sin(th)), u, v, a * s, b * s, max(2.0, n - 0.3 * k), count))
+        dome1 = (c, r)
     allr = pre + rings + post
     m_pre = [mats[0]] * len(pre)
     m_post = [mats[-1]] * len(post)
     cap0 = (dome0[0] - axis0 * dome0[1], mats[0]) if dome0 else (sum(rings[0], Vector()) / count, mats[0])
-    cap1 = (dome1[0] + axis1 * dome1[1], mats[-1]) if dome1 else (sum(rings[-1], Vector()) / count, mats[-1])
+    if open1:
+        cap1 = None
+    else:
+        cap1 = (dome1[0] + axis1 * dome1[1], mats[-1]) if dome1 else (sum(rings[-1], Vector()) / count, mats[-1])
     m.loft(allr, m_pre + list(mats) + m_post, cap0=cap0, cap1=cap1)
 
 
@@ -162,68 +197,90 @@ def J(name):
     return Vector(JOINTS[name])
 
 
+def down(c, zs, dx=None, dy=None):
+    """Centres straight down from joint c at the heights zs (optional small x / y offsets per entry)."""
+    dx = dx or [0.0] * len(zs)
+    dy = dy or [0.0] * len(zs)
+    return [Vector((c.x + ox, c.y + oy, z)) for z, ox, oy in zip(zs, dx, dy)]
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # the parts (left side built, right side mirrored)
 
 
 def upper_torso():
+    """The shirt is the torso's surface: a hem lip at the waist that turns in over the trousers, the chest 1.6 wide,
+    shoulders 1.69 that slope down into the arm (the arm's top sits under this slope), a collar flare, and the neck
+    as one surface up into the head."""
     m = Mesh()
-    # (z, half width, half depth, centre y, exponent): waist 1.25, chest 1.5 x 0.8, shoulders 1.64
+    # (z, half width, half depth, centre y, exponent)
     prof = [
-        (0.40, 0.640, 0.370, 0.00, 2.4),
-        (0.56, 0.625, 0.360, 0.00, 2.4),
-        (1.10, 0.740, 0.400, -0.02, 2.5),
-        (1.36, 0.795, 0.400, -0.02, 2.6),
-        (1.56, 0.832, 0.375, -0.01, 2.6),
-        (1.70, 0.790, 0.340, 0.00, 2.5),
-        (1.79, 0.640, 0.290, 0.01, 2.3),
-        (1.85, 0.380, 0.235, 0.01, 2.1),
-        # the neck: short and round, up into the head (its bottom is at 1.936)
-        (1.88, 0.215, 0.200, 0.01, 2.0),
-        (2.06, 0.200, 0.190, 0.01, 2.0),
+        (0.37, 0.615, 0.345, 0.00, 2.3),  # hem turned in (over the trousers, hidden)
+        (0.41, 0.668, 0.388, 0.00, 2.4),  # shirt hem: a lip over the trousers
+        (0.62, 0.635, 0.375, 0.00, 2.3),  # waist 1.27
+        (1.26, 0.800, 0.410, -0.02, 2.35),  # chest 1.60
+        (1.47, 0.835, 0.392, -0.01, 2.35),  # shoulders 1.67
+        (1.625, 0.760, 0.350, 0.00, 2.3),  # the shoulder slope, on into the sleeve's top
+        (1.745, 0.590, 0.292, 0.01, 2.2),
+        (1.84, 0.420, 0.250, 0.01, 2.1),  # collar
+        (1.90, 0.262, 0.222, 0.01, 2.0),  # neck: no dent under the head
+        (2.10, 0.245, 0.215, 0.01, 2.0),  # neck top, 0.16 into the head (its bottom is at 1.936)
     ]
-    count = 20
+    count = 16
     rings = [ring(Vector((0, cy, z)), X, Y, a, b, n, count) for z, a, b, cy, n in prof]
     mats = [1] * 7 + [0] * 2
-    # bottom: turns in under the waist (inside the lower torso)
-    bottom = ring(Vector((0, 0, 0.34)), X, Y, 0.5, 0.29, 2.2, count)
-    m.loft([bottom] + rings, [1] + mats, cap0=(Vector((0, 0, 0.30)), 1), cap1=(Vector((0, 0.01, 2.08)), 0))
+    m.loft(rings, mats, cap0=(Vector((0, 0, 0.36)), 1), cap1=(Vector((0, 0.01, 2.12)), 0))
     return m
 
 
 def lower_torso():
+    """Trousers: the hips and seat, the top hidden under the shirt."""
     m = Mesh()
     prof = [
-        (0.62, 0.560, 0.320, 2.2),
-        (0.48, 0.625, 0.355, 2.4),
-        (0.27, 0.665, 0.385, 2.5),
-        (0.08, 0.660, 0.380, 2.5),
-        (-0.09, 0.560, 0.340, 2.3),
+        (0.60, 0.585, 0.330, 2.2),
+        (0.42, 0.635, 0.365, 2.4),
+        (0.22, 0.660, 0.385, 2.5),
+        (0.04, 0.655, 0.382, 2.5),
+        (-0.11, 0.565, 0.345, 2.3),
     ]
-    count = 20
+    count = 16
     rings = [ring(Vector((0, 0, z)), X, Y, a, b, n, count) for z, a, b, n in prof]
-    m.loft(rings, 2, cap0=(Vector((0, 0, 0.64)), 2), cap1=(Vector((0, 0, -0.21)), 2))
+    m.loft(rings, 2, cap0=(Vector((0, 0, 0.62)), 2), cap1=(Vector((0, 0, -0.22)), 2))
     return m
 
 
+ARM_N, LEG_N = 12, 12
+
+
 def upper_arm():
+    """A short sleeve (an own shell with a hem that turns in) over a slim skin arm; the sleeve's top is a low dome on
+    the shoulder pivot that stays under the torso's shoulder slope."""
     m = Mesh()
     s, e = J("LeftShoulder"), J("LeftElbow")
-    zs = [s.z, 1.32, 1.15, 1.00, e.z]
-    pts = [Vector((s.x, 0, z)) for z in zs]
-    prof = [(0.272, 0.268, 2.2), (0.270, 0.264, 2.2), (0.262, 0.256, 2.2), (0.250, 0.246, 2.2), (0.240, 0.238, 2.1)]
-    # sleeve to the ring at 1.17: shirt above, skin below
-    limb(m, pts, prof, X, Y, 12, (s, 0.265), (e, 0.239), [1, 1, 0, 0], nd=2)
+    # the sleeve: a low dome (0.20 high, v1 0.265) 0.224 wide (v1 0.272), sheared in towards the neck so its top
+    # runs on from the torso's shoulder slope (a deltoid line, not a ball beside the torso)
+    zs = [s.z, s.z - 0.20, SLEEVE_HEM, SLEEVE_HEM + 0.035]
+    prof = [(0.224, 0.220, 2.2), (0.222, 0.218, 2.2), (0.226, 0.222, 2.2), (0.188, 0.184, 2.1)]
+    limb(m, down(s, zs), prof, X, Y, ARM_N, (s, 0.20), None, [1, 1, 1], open1=True)
+    for i, p in enumerate(m.co):
+        if p.z > s.z:
+            m.co[i] = Vector((p.x - SHOULDER_SHEAR * (p.z - s.z), p.y, p.z))
+    # the skin arm from inside the sleeve to the elbow; its elbow ring = the forearm's elbow ring
+    zs = [SLEEVE_HEM + 0.08, (SLEEVE_HEM + e.z) / 2, e.z]
+    prof = [(0.185, 0.180, 2.1), (0.182, 0.178, 2.1), (ELBOW_R, ELBOW_R - 0.004, 2.1)]
+    limb(m, down(e, zs), prof, X, Y, ARM_N, None, (e, ELBOW_R), [0, 0], nd1=2, ext1=JOINT_EXT)
     return m
 
 
 def lower_arm():
     m = Mesh()
     e, w = J("LeftElbow"), J("LeftWrist")
-    zs = [e.z, 0.68, 0.46, w.z]
-    pts = [Vector((e.x, 0, z)) for z in zs]
-    prof = [(0.235, 0.234, 2.1), (0.240, 0.232, 2.1), (0.215, 0.205, 2.1), (0.182, 0.172, 2.1)]
-    limb(m, pts, prof, X, Y, 10, (e, 0.234), (w, 0.17), [0, 0, 0], nd=2)
+    zs = [e.z, e.z - 0.18, (e.z + w.z) / 2 - 0.05, w.z]
+    # the elbow ring a hair wider than the upper arm's: the forearm's short straight piece past the pivot lies over
+    # the upper arm's, so the visible join is one smooth ring step of 0.003
+    r = ELBOW_R + 0.003
+    prof = [(r, r - 0.004, 2.1), (0.181, 0.175, 2.1), (0.160, 0.150, 2.1), (0.138, 0.128, 2.1)]
+    limb(m, down(e, zs), prof, X, Y, ARM_N, (e, ELBOW_R), (w, 0.13), [0, 0, 0], nd=2, nd1=1, ext0=JOINT_EXT)
     return m
 
 
@@ -231,49 +288,48 @@ def hand():
     """A mitten: flat (thin across x, wide along y), palm towards the body, a thumb lump in front."""
     m = Mesh()
     w = J("LeftWrist")
-    zs = [w.z + 0.02, 0.10, -0.04, -0.17]
-    pts = [Vector((w.x + dx, dy, z)) for z, dx, dy in zip(zs, (0, 0.005, 0.01, 0.0), (0, -0.01, -0.015, -0.015))]
-    prof = [(0.150, 0.175, 2.2), (0.140, 0.225, 2.6), (0.135, 0.230, 2.6), (0.125, 0.205, 2.4)]
-    limb(m, pts, prof, X, Y, 10, (w, 0.15), (pts[-1], 0.11), [0, 0, 0], nd=2)
+    zs = [w.z + 0.02, w.z - 0.10, w.z - 0.22, w.z - 0.33]
+    pts = down(w, zs, (0, 0.005, 0.01, 0.0), (0, -0.01, -0.015, -0.015))
+    prof = [(0.130, 0.150, 2.2), (0.122, 0.198, 2.6), (0.118, 0.204, 2.6), (0.108, 0.180, 2.4)]
+    limb(m, pts, prof, X, Y, 10, (w, 0.13), (pts[-1], 0.10), [0, 0, 0], nd=2)
     # thumb: from the palm side, angled down and forward
-    t0 = Vector((w.x - 0.06, -0.15, 0.12))
-    t1 = Vector((w.x - 0.10, -0.24, -0.02))
+    t0 = Vector((w.x - 0.05, -0.13, w.z - 0.08))
+    t1 = Vector((w.x - 0.09, -0.21, w.z - 0.20))
     d = (t1 - t0).normalized()
     u = X.cross(d).normalized()
     v = d.cross(u).normalized()
     m2 = Mesh()
-    rings = [ring(t0, u, v, 0.068, 0.076, 2.0, 6), ring(t1, u, v, 0.064, 0.068, 2.0, 6)]
-    m2.loft(rings, 0, cap0=(t0 - d * 0.05, 0), cap1=(t1 + d * 0.07, 0))
-    base = len(m.co)
-    m.co.extend(m2.co)
-    m.faces.extend(tuple(base + i for i in f) for f in m2.faces)
-    m.mat.extend(m2.mat)
+    rings = [ring(t0, u, v, 0.060, 0.066, 2.0, 6), ring(t1, u, v, 0.056, 0.060, 2.0, 6)]
+    m2.loft(rings, 0, cap0=(t0 - d * 0.04, 0), cap1=(t1 + d * 0.06, 0))
+    m.add(m2)
     return m
 
 
 def upper_leg():
+    """Knee-length trousers: an own shell from the hip ball to a hem just under the knee that turns in round the
+    shin, so the knee joint sits inside the hem."""
     m = Mesh()
     h, k = J("LeftHip"), J("LeftKnee")
-    zs = [h.z, -0.24, -0.50, -0.74, k.z]
-    pts = [Vector((h.x + dx, 0, z)) for z, dx in zip(zs, (0, 0.005, 0.005, 0.0, 0.0))]
-    prof = [(0.310, 0.310, 2.2), (0.305, 0.305, 2.2), (0.290, 0.290, 2.2), (0.272, 0.272, 2.2), (0.255, 0.255, 2.1)]
-    # shorts to the ring at -0.50
-    limb(m, pts, prof, X, Y, 12, (h, 0.31), (k, 0.255), [2, 2, 0, 0], nd=2)
+    zs = [h.z, h.z - 0.40, k.z + 0.22, k.z - 0.07, k.z - 0.035]
+    prof = [(0.305, 0.305, 2.2), (0.296, 0.296, 2.2), (0.276, 0.276, 2.2), (0.272, 0.272, 2.2),
+            (0.232, 0.232, 2.1)]
+    limb(m, down(h, zs, (0, 0.004, 0.0, 0.0, 0.0)), prof, X, Y, LEG_N, (h, 0.30), None, [2, 2, 2, 2], open1=True)
     return m
 
 
 def lower_leg():
     m = Mesh()
     k, a = J("LeftKnee"), J("LeftAnkle")
-    zs = [k.z, -1.17, -1.42, a.z]
-    pts = [Vector((k.x, cy, z)) for z, cy in zip(zs, (0.0, 0.02, 0.012, 0.0))]
-    prof = [(0.250, 0.250, 2.1), (0.250, 0.262, 2.1), (0.205, 0.210, 2.1), (0.180, 0.180, 2.0)]
-    limb(m, pts, prof, X, Y, 12, (k, 0.250), (a, 0.18), [0, 0, 0], nd=2)
+    zs = [k.z, k.z - 0.24, k.z - 0.52, a.z]
+    prof = [(0.228, 0.228, 2.1), (0.238, 0.248, 2.1), (0.200, 0.205, 2.1), (0.178, 0.178, 2.0)]
+    limb(m, down(k, zs, None, (0.0, 0.02, 0.012, 0.0)), prof, X, Y, LEG_N, (k, 0.228), (a, 0.18), [0, 0, 0],
+         nd=1, nd1=2)
     return m
 
 
 def foot():
-    """A light shoe: lofted from the heel (+y) to a rounded toe (-y), sole on the ground, a cuff round the ankle."""
+    """A light shoe (as v1): lofted from the heel (+y) to a rounded toe (-y), sole on the ground, a cuff round the
+    ankle."""
     m = Mesh()
     a = J("LeftAnkle")
     g = GROUND
@@ -293,13 +349,11 @@ def foot():
         rings.append(ring(c, X, Z, hw, (top - bot) / 2, n, count))
     m.loft(rings, 3, cap0=(Vector((a.x, 0.34, g + 0.21)), 3), cap1=(Vector((a.x, -0.62, g + 0.12)), 3))
     # the cuff round the ankle: a short tube the shin's dome sits in
-    cuff = [ring(Vector((a.x, 0.03, z)), X, Y, r, r, 2.0, 10) for z, r in ((g + 0.30, 0.240), (g + 0.50, 0.248), (g + 0.58, 0.240))]
+    cuff = [ring(Vector((a.x, 0.03, z)), X, Y, r, r, 2.0, 10) for z, r in ((g + 0.30, 0.240), (g + 0.50, 0.248),
+                                                                            (g + 0.58, 0.240))]
     m2 = Mesh()
     m2.loft(cuff, 3, cap0=(Vector((a.x, 0.03, g + 0.26)), 3), cap1=(Vector((a.x, 0.03, g + 0.40)), 3))
-    base = len(m.co)
-    m.co.extend(m2.co)
-    m.faces.extend(tuple(base + i for i in f) for f in m2.faces)
-    m.mat.extend(m2.mat)
+    m.add(m2)
     return m
 
 
@@ -336,7 +390,7 @@ def material(name, hexc, rough=0.8):
 
 
 def base_materials():
-    return [material("B_Skin", SKIN, 0.6), material("B_Shirt", SHIRT, 0.9), material("B_Shorts", SHORTS, 0.9),
+    return [material("B_Skin", SKIN, 0.6), material("B_Shirt", SHIRT, 0.9), material("B_Trousers", TROUSERS, 0.9),
             material("B_Shoe", SHOE, 0.55)]
 
 
@@ -349,13 +403,8 @@ def to_object(name, m, mats):
     for poly, slot in zip(me.polygons, m.mat):
         poly.material_index = slot
         poly.use_smooth = True
-    ob = lclib.link(bpy.data.objects.new(name, me))
-    # weighted normals, baked into the mesh before the armature goes on
-    wn = ob.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
-    wn.keep_sharp = True
-    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
-        bpy.ops.object.modifier_apply(modifier=wn.name)
-    return ob
+    # plain smooth normals: the joint rings are flat by construction (limb's ext0/ext1), no custom normals
+    return lclib.link(bpy.data.objects.new(name, me))
 
 
 def head_from_template(templates):
@@ -372,11 +421,11 @@ ATT = {
     "Root_Att": Vector((0, 0, 0)),
     "WaistCenter_Att": Vector((0, 0, 0.30)), "WaistFront_Att": Vector((0, -0.39, 0.30)),
     "WaistBack_Att": Vector((0, 0.39, 0.30)),
-    "BodyFront_Att": Vector((0, -0.42, 1.30)), "BodyBack_Att": Vector((0, 0.40, 1.30)),
+    "BodyFront_Att": Vector((0, -0.44, 1.28)), "BodyBack_Att": Vector((0, 0.40, 1.28)),
     "Neck_Att": Vector((0, 0, 1.86)),
     "LeftCollar_Att": Vector((0.55, 0, 1.78)), "RightCollar_Att": Vector((-0.55, 0, 1.78)),
-    "LeftShoulder_Att": Vector((1.0, 0, 1.80)), "RightShoulder_Att": Vector((-1.0, 0, 1.80)),
-    "LeftGrip_Att": Vector((1.0, -0.01, -0.06)), "RightGrip_Att": Vector((-1.0, -0.01, -0.06)),
+    "LeftShoulder_Att": Vector((0.92, 0, 1.58)), "RightShoulder_Att": Vector((-0.92, 0, 1.58)),
+    "LeftGrip_Att": Vector((0.99, -0.01, -0.16)), "RightGrip_Att": Vector((-0.99, -0.01, -0.16)),
     "LeftFoot_Att": Vector((0.34, -0.12, GROUND)), "RightFoot_Att": Vector((-0.34, -0.12, GROUND)),
 }
 
@@ -508,7 +557,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--templates", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--version", default="v1")
+    ap.add_argument("--version", default="v2")
     ap.add_argument("--no-render", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
     os.makedirs(args.out, exist_ok=True)
@@ -523,7 +572,7 @@ def main():
         mb["height"], mb["shoulders"], mb["width"], mb["depth"]))
     print("B: triangles %d (head %d, 14 new parts %d)" % (total, body.tris["Head"], total - body.tris["Head"]))
     print("B: per part", {k: v for k, v in body.tris.items()})
-    glb = os.path.join(args.out, "cialo_b.glb")
+    glb = os.path.join(args.out, "cialo_b_%s.glb" % V)
     bpy.ops.object.select_all(action="DESELECT")
     for ob in list(body.geo.values()) + [body.arm]:
         ob.select_set(True)
