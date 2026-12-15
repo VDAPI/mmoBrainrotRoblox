@@ -654,6 +654,11 @@ function CharacterService.Start()
 			for _, player in Players:GetPlayers() do
 				if PlayerStateService.GetPhase(player) == "playing" then
 					saveRuntime(player)
+					-- powroty/bestiariusz: the statistics book's "Time played" (the client adds the seconds since)
+					local character = PlayerStateService.GetCharacter(player)
+					if character then
+						PlayerStateService.Set(player, { "character", "playtime" }, character.playtime)
+					end
 				end
 			end
 		end

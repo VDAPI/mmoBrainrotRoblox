@@ -405,6 +405,18 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 					end
 				end
 			end
+			-- powroty/bestiariusz: the band's labels in one line in its column (4, or 2 x 2 when narrow)
+			local heroWidth = (book.pageMiddle - B.scroll) / book.heroColumns
+			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
+				for _, tab in StatsBook.TABS do
+					for _, card in StatsBook.page(tab, st, nil).hero do
+						local w = TextCaps.width(t[card.key], size) + 2 * B.cardPad
+						if w > heroWidth then
+							table.insert(problems, `{screen.name} {lang}: "{t[card.key]}" {w} > band {heroWidth}`)
+						end
+					end
+				end
+			end
 			-- the grid's cells fill the row and never pass it
 			local columns, width = WorldLayout.gridCells(book.middle, book.tile.w)
 			if columns * width + (columns - 1) * B.tileGap > book.middle - B.scroll + 1e-6 then

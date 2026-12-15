@@ -16,6 +16,9 @@
 -- Owner 2026-12-09: the window is a book of statistics (AchievementsWindow, Logic/StatsBook) and the achievements are
 -- paused (Config.Achievements.paused: the server sends no notice, nothing is tracked, no hint about the star); Open(id)
 -- still opens the bestiary on "best:<id>".
+-- powroty/bestiariusz 2026-12-15: the bestiary's tiers send their notice while the achievements are paused: the first
+-- kill "New entry: Grey Wolf", then "Grey Wolf: Weaknesses learned" (what the tier showed and the next goal under it),
+-- the master tier names the family bonus. The bestiary's "Show on map" opens the world map on the creature's home.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -29,6 +32,7 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local MenuAttention = require(script.Parent.Parent.UI.MenuAttention)
+local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local State = require(script.Parent.Parent.UI.State)
@@ -81,23 +85,30 @@ local function rewardText(reward: any): string
 	return table.concat(parts, " · ")
 end
 
-local ROMAN = { "I", "II", "III", "IV", "V" }
-
--- S151c: a bestiary tier: the entry, the tier, its points and what it revealed.
+-- S151c: a bestiary tier: the entry, the tier and what it revealed (powroty/bestiariusz: tier 1 is a new entry; the
+-- next goal under it).
 local function bestiaryView(payload: any): AchievementToast.View?
 	local entry = if type(payload.bestiary) == "string" then BestiaryData.get(payload.bestiary) else nil
 	local tier = num(payload.tier)
 	if not entry or not tier or tier > #entry.tiers then
 		return nil
 	end
-	local reveal = `best.toast.reveal{tier}`
 	local family = Families.get(entry.family)
+	local name = Text.now(entry.nameKey)
+	local nextGoal = entry.tiers[tier + 1]
 	return {
 		id = `best:{entry.id}`,
 		header = Text.now("best.toast.header"),
-		name = Text.now("best.toast.name", { name = Text.now(entry.nameKey), tier = ROMAN[tier] or tostring(tier) }),
-		meta = Text.now("best.toast.meta", { points = num(payload.points) or entry.points[tier] }),
-		reward = Text.now(reveal, { family = if family then Text.now(family.nameKey) else "" }),
+		name = if tier == 1
+			then Text.now("best.toast.new", { name = name })
+			else Text.now("best.toast.tier", { name = name, tier = Text.now(`best.tier.{tier}`) }),
+		meta = if nextGoal
+			then Text.now("best.toast.next", { tier = Text.now(`best.tier.{tier + 1}`), n = nextGoal })
+			else "",
+		reward = Text.now(`best.toast.reveal{tier}`, {
+			family = if family then Text.now(family.nameKey) else "",
+			pct = BestiaryData.FAMILY_PCT,
+		}),
 	}
 end
 
@@ -215,6 +226,17 @@ function AchievementController.Init(registry)
 				Focus = focus,
 				-- S151c: the bestiary's model preview (from the registry: no Deps cycle)
 				BuildLook = registry.Get("MonsterViewController").BuildPreview,
+				-- powroty/bestiariusz: the world map on the creature's home (its card)
+				ShowOnMap = function(where: any)
+					NavTarget.MapFocus:set({
+						map = where.map,
+						x = where.x,
+						z = where.z,
+						zoom = 3,
+						card = where.card,
+					})
+					WindowManager.Open("map")
+				end,
 			})
 		end,
 	})

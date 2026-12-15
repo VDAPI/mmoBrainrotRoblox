@@ -243,7 +243,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		-- S151: character achievement counters, sets and done achievements (Logic/Achievements); no migration (reconcile)
 		-- S151b: `track` = the achievements followed in the HUD tracker (reconcile adds it)
 		-- S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary; reconcile adds them)
-		ach = { c = {}, s = {}, done = {}, track = {}, b = {}, bd = {} },
+		-- powroty/bestiariusz: `bv` = the named variants slain (Logic/Bestiary), `rec` = the records (Logic/Records)
+		ach = { c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} },
 		createdAt = 0,
 		playtime = 0,
 	}

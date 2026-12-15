@@ -2,7 +2,7 @@
 -- Fold defaults of the world and social windows (Data/Folds, Logic/SectionFold): section id -> open by default,
 -- true / false or { pc = ..., phone = ... }. Owner 2026-11-10 ("bardzo dużo napisów, niektóre rzeczy zasłaniają inne,
 -- nic się nie zwija"), UI plan package E: what a phone needs room for folds there, what is history folds everywhere.
-return table.freeze({
+local folds: { [string]: boolean | { pc: boolean, phone: boolean } } = {
 	-- the rankings' podium of the first three (RankingsWindow): a phone keeps its rows
 	rankPodium = { pc = true, phone = false },
 	-- the hunting contracts' block over the board's tabs (QuestBoard)
@@ -29,4 +29,16 @@ return table.freeze({
 	-- audit R01 P3 (2026-12-15): the guild road under the guild skills and feasts (GuildWindow/Road), folded on a phone
 	guildRoad = { pc = true, phone = false },
 	bloodMoonRules = false,
-} :: { [string]: boolean | { pc: boolean, phone: boolean } })
+	-- powroty/bestiariusz 2026-12-15: the statistics book's duels and players by class (a summary in the heading)
+	statsPvp = false,
+	statsClasses = false,
+}
+
+-- powroty/bestiariusz: the bestiary's maps (best_<region>_<open | cave | dungeon>, Logic/Bestiary.places), open
+for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
+	for _, place in { "open", "cave", "dungeon" } do
+		folds[`best_{region}_{place}`] = true
+	end
+end
+
+return table.freeze(folds)

@@ -317,8 +317,7 @@ describe("textcaps T2: universal rules", function()
 			["paths.role.tank"] = true,
 			["skills.role.O"] = true,
 			["best.defence"] = true,
-			["best.reveal2"] = true,
-			["best.toast.reveal2"] = true,
+			["best.toast.reveal3"] = true, -- powroty/bestiariusz: the weaknesses tier shows the defence trait
 			["quest.wyrmSpire.p1b"] = true,
 			["statGroup.defense"] = true,
 		}

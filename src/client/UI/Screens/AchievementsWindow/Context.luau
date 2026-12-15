@@ -21,6 +21,8 @@ export type Props = {
 	-- "best:<entry id>" opens the bestiary on that entry (AchievementController.Open); anything else the default tab
 	Focus: Fusion.Value<string?>,
 	BuildLook: any?, -- MonsterViewController.BuildPreview (WorldMap/Preview.BuildLook): the bestiary's model preview
+	-- powroty/bestiariusz: "Show on the map" (the world map on the creature's home, Logic/Bestiary.where)
+	ShowOnMap: ((where: any) -> ())?,
 }
 
 export type Ctx = {
@@ -37,7 +39,7 @@ local Context = {}
 -- The tabs' glyphs (Logic/StatsBook.TABS).
 Context.TAB_GLYPH = table.freeze({
 	combat = "⚔",
-	bestiary = "🐺",
+	bestiary = "◆", -- powroty/bestiariusz: 🐺 is the beasts' sign on the tiles
 	explore = "◎",
 	craft = "⚒",
 	social = "☺",

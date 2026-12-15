@@ -37,6 +37,8 @@ export type Requirement =
 	-- S151: the achievement `id` is done (Data/Achievements; a character achievement in character.ach.done, an account one
 	-- in the context's `ach`, so every character of the account shows an account achievement's title)
 	| { kind: "achievement", id: string }
+	-- powroty/bestiariusz: every entry of the bestiary region mastered (nil region: every region; Logic/Titles)
+	| { kind: "bestiary", region: string? }
 
 -- powroty/tytuly 2026-12-15: the four title rarities, lowest first (RARITIES)
 export type Rarity = "common" | "rare" | "epic" | "legendary"
@@ -57,6 +59,7 @@ export type TitleSpec = {
 	-- S128: the name key has a {season} placeholder filled from character.arena.titles[tier] (Titles.argsOf); the
 	-- key "<nameKey>.plain" is the name without it
 	seasonArg: boolean?,
+	rarity: ("common" | "rare" | "epic" | "legendary")?, -- powroty 2026-12-15: how rare the title is (the title list)
 }
 
 export type TitleDef = {
@@ -441,6 +444,43 @@ local specs: { TitleSpec } = {
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		rarity = "common",
 		source = { key = "title.src.tutorial" },
+	},
+	-- Bestiariusz (powroty/bestiariusz 2026-12-15): a region's bestiary mastered (every monster and boss of it at the
+	-- master tier, Data/Bestiary), and the whole book; earned by play only, never bought
+	{
+		id = "best_meadows",
+		nameKey = "title.best_meadows",
+		req = { kind = "bestiary", region = "meadows" },
+		color = "#B8D98A",
+		rarity = "rare",
+	},
+	{
+		id = "best_duskwood",
+		nameKey = "title.best_duskwood",
+		req = { kind = "bestiary", region = "duskwood" },
+		color = "#9F95D6",
+		rarity = "rare",
+	},
+	{
+		id = "best_ashen",
+		nameKey = "title.best_ashen",
+		req = { kind = "bestiary", region = "ashen" },
+		color = "#F0925A",
+		rarity = "epic",
+	},
+	{
+		id = "best_frostpeak",
+		nameKey = "title.best_frostpeak",
+		req = { kind = "bestiary", region = "frostpeak" },
+		color = "#A8E2F7",
+		rarity = "epic",
+	},
+	{
+		id = "best_all",
+		nameKey = "title.best_all",
+		req = { kind = "bestiary" },
+		color = "#F2C75C",
+		rarity = "legendary",
 	},
 }
 
