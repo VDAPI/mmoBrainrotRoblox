@@ -1,4 +1,4 @@
-"""Tavern "Pod Kamiennym Smokiem" (miasto.karczma) for the city of Vaelthorn, version 1. One model, walk-in interior.
+"""Tavern "Pod Kamiennym Smokiem" (miasto.karczma) for the city of Vaelthorn, version 2. One model, walk-in interior.
 
 Two-storey timber-framed house (dark beams #3B2A1F on plaster #CFC7B6) on a stone plinth, jettied upper floor, steep
 slate roof with a deep overhang and two dormers, a big stone chimney on the east gable. Over the open double door a
@@ -17,14 +17,20 @@ Every output mesh is named `<name>__<RobloxMaterial>`. Roof, gables, dormers and
 (GLB exported Y up). Origin: centre of the hall floor line (x = 0, y = 0 is 3 studs in front of the hall centre),
 floor z = 0, terrace z = -0.2, street z ~ -7.
 
-python3 art/zespol/miasto/karczma/build.py            -> v01.glb + triangle count
-python3 art/zespol/miasto/karczma/build.py render N   -> also renders shot N (1..4) to v01_N.png
+python3 art/zespol/miasto/karczma/build.py            -> v02.glb + triangle count
+python3 art/zespol/miasto/karczma/build.py render N   -> also renders shot N (1..4) to v02_N.png
+
+v2 (critic notes on v1): the two roof slopes were tilted the wrong way (a butterfly roof whose front slab stuck out
+past the gable); now a proper gable roof with shingle courses every ~1 stud and an eave band two tones darker.
+Narrower quoins (0.6) and a slimmer chimney stack standing clear above the ridge. A 3 x 2 sign on a long arm over
+the front stairs with a lantern, barrels and mugs at the door. Fireplace: ember #FF7A30 in a dark brick surround.
+Hall plaster in two tones with a grime band ~1 stud over the floor. Upper-floor walls also use the dach_ prefix.
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = 'v01'
+VERSION = 'v02'
 rnd = random.Random(11)
 
 
@@ -69,9 +75,11 @@ mat('StoneD', '#5E5C59', 'kamien_ciemny__Slate', 0.95)
 mat('Mortar', '#4A4845', 'fugi__Slate', 0.97)
 mat('Plaster', '#CFC7B6', 'tynk__Plaster', 0.95)
 mat('Grime', '#A69E8C', 'tynk_brudny__Plaster', 0.97)
-mat('Soot', '#3A3634', 'sadza__Slate', 1.0)
+mat('Soot', '#2A2624', 'sadza__Slate', 1.0)
 mat('Roof', '#343B47', 'dach__Slate', 0.9)
+mat('RoofB', '#2D333D', 'dach_gont__Slate', 0.92)
 mat('RoofStrip', '#252A33', 'dach_listwy__Slate', 0.92)
+mat('RoofEdge', '#1A1E25', 'dach_okap__Slate', 0.95)
 mat('Wood', '#3B2A1F', 'belki__Wood', 0.85)
 mat('WoodD', '#2A1E16', 'belki_ciemne__Wood', 0.9)
 mat('Furn', '#4E3828', 'meble__Wood', 0.8)
@@ -96,9 +104,15 @@ mat('Earth', '#5F5242', 'ziemia__Ground', 1.0)
 mat('Rock', '#5C6168', 'skala__Rock', 0.95)
 mat('Moss', '#3F6136', 'mech__Grass', 1.0)
 mat('Cobble', '#7E7B76', 'bruk__Cobblestone', 0.95)
-mat('Glow', '#FFB35C', 'okna__Neon', 0.5, 0.0, '#FFB35C', 9.0)
-mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 7.0)
-mat('Core', '#FFE2A8', 'ogien__Neon', 0.3, 0.0, '#FFD08A', 12.0)
+mat('Glow', '#FFB35C', 'okna__Neon', 0.5, 0.0, '#FFB35C', 2.6)
+mat('Flame', '#FFB35C', 'swiatlo__Neon', 0.5, 0.0, '#FFB35C', 2.6)
+mat('Ember', '#FF7A30', 'zar__Neon', 0.5, 0.0, '#FF7A30', 1.6)
+mat('Core', '#FFD08A', 'ogien__Neon', 0.3, 0.0, '#FFD08A', 1.3)
+mat('Brick', '#4E3229', 'cegla__Brick', 0.95)
+mat('BrickD', '#3E2A24', 'cegla_ciemna__Brick', 0.97)
+mat('HallP', '#CDBFA3', 'tynk_sala__Plaster', 0.95)
+mat('HallP2', '#9E8A6C', 'tynk_sala_dol__Plaster', 0.96)
+mat('HallGrime', '#5C4F40', 'tynk_sala_brud__Plaster', 0.98)
 mat('Night', '#2B3A5E', 'szyby_noc__SmoothPlastic', 0.3, 0.0, '#2B3A5E', 0.5)
 mat('DarkGlass', '#1E2433', 'szyby_ciemne__SmoothPlastic', 0.25)
 # roof group (hidden in game while the player is inside)
@@ -117,6 +131,10 @@ for k, mesh in (('Roof', 'dach__Slate'), ('RoofStrip', 'dach_listwy__Slate'), ('
 
 
 def link(bm, m, name='p'):
+    if ROOF[0] and m not in ROOFMAP and not m.startswith('R_') and not MESH[m].startswith('dach'):
+        nk = 'R_' + m      # any other material used in the hidden group gets its own dach_ mesh
+        MATS[nk], MESH[nk], parts[nk] = MATS[m], 'dach_' + MESH[m], []
+        ROOFMAP[m] = nk
     if ROOF[0] and m in ROOFMAP:
         m = ROOFMAP[m]
     me = bpy.data.meshes.new(name)
@@ -302,18 +320,33 @@ def free_spans(u0, u1, holes, za, zb):
     return out
 
 
-def wall(rot, d, u0, u1, z0, z1, holes, m='Plaster'):
+HALL_BANDS = ((-1.0, 1.1, 'HallGrime'), (1.1, 4.0, 'HallP2'), (4.0, 99.0, 'HallP'))
+
+
+def wall(rot, d, u0, u1, z0, z1, holes, m='Plaster', bands=HALL_BANDS, skin=None):
+    """Wall body in outer plaster; the inner face is a thin skin of hall plaster in horizontal bands."""
     cuts = sorted(set([u0, u1] + [x for a, b, _, _ in holes for x in (a, b) if u0 < x < u1]))
+
+    def piece(ua, ub, za, zb):
+        wbox(rot, ua, ub, -d, -d + T, za, zb, m, drop=('+y',))
+        sa, sb = (max(ua, skin[0]), min(ub, skin[1])) if skin else (ua, ub)
+        if sb - sa < 0.05:
+            return
+        for b0, b1, bm_ in bands:
+            lo, hi = max(za, b0, 0.0), min(zb, b1)
+            if hi > lo + 0.01:
+                wbox(rot, sa, sb, -d + T - 0.01, -d + T + 0.04, lo, hi, bm_, drop=('-y',))
+
     for ua, ub in zip(cuts, cuts[1:]):
         mid = (ua + ub) / 2
         gaps = sorted((hz0, hz1) for a, b, hz0, hz1 in holes if a < mid < b)
         z = z0
         for g0, g1 in gaps:
             if g0 > z + 0.01:
-                wbox(rot, ua, ub, -d, -d + T, z, g0, m)
+                piece(ua, ub, z, g0)
             z = max(z, g1)
         if z1 > z + 0.01:
-            wbox(rot, ua, ub, -d, -d + T, z, z1, m)
+            piece(ua, ub, z, z1)
 
 
 def framing(rot, d, u0, u1, z0, z1, holes, rails, step=3.4, bw=0.5, proud=0.22, braces=True, xunder=False,
@@ -443,6 +476,8 @@ def holes_for(k, spec, floor):
         out.append((u - W['w'] / 2, u + W['w'] / 2, W['zb'], W['zb'] + W['h']))
     if floor == 0 and k == 'front':
         out.append((-DOOR_W / 2, DOOR_W / 2, -0.6, DOOR_H))
+    if floor == 0 and k == 'right':   # fireplace opening (the firebox sits in the wall thickness)
+        out.append((FIRE_Y0 - CY, FIRE_Y1 - CY, -0.6, FIRE_H))
     return out
 
 
@@ -631,17 +666,26 @@ _sec('walls, timber frame, windows')
 # ---------------------------------------------------------------- walls, timber frame, windows
 lantern_spots = []
 for floor, walls in ((0, walls_lower), (1, walls_upper)):
+    # v2: everything above the ground-floor ceiling (upper walls, their frame and windows) is in the hidden group,
+    # so the game camera at ~35 deg sees the whole hall once the player walks in
+    ROOF[0] = floor == 1
     for k, s in walls.items():
         holes = holes_for(k, s, floor)
         b0, b1 = body_range(k, s, floor)
         z0, z1 = (Z3 - 0.6, Z1) if floor == 0 else (Z1, Z2)
-        wall(s['rot'], s['d'], b0, b1, z0, z1, holes)
+        sk = (b0 + T, b1 - T) if k in ('front', 'back') else None
+        wall(s['rot'], s['d'], b0, b1, z0, z1, holes, bands=HALL_BANDS if floor == 0 else ((-1.0, 99.0, 'HallP'),),
+             skin=sk)
+        if floor == 0:   # chair rail on the band edge
+            ra, rb = sk if sk else (b0, b1)
+            for a, b in free_spans(ra, rb, holes, 3.9, 4.2):
+                wbox(s['rot'], a, b, -s['d'] + T, -s['d'] + T + 0.16, 3.9, 4.15, 'WoodD', drop=('-y',))
         fz0 = PLINTH + 0.45 if floor == 0 else Z1 - 0.2
         W = LOWER if floor == 0 else UPPER
         rails = [W['zb'] - 0.42, W['zb'] + W['h']]
         # the back (uphill yard) side is seen least: wider post spacing
         framing(s['rot'], s['d'], s['u'][0], s['u'][1], fz0, z1, holes, rails, step=5.4 if k == 'back' else 3.9,
-                xunder=(k == 'front'), seed=hash(k) % 97 + floor)
+                xunder=(k == 'front'), seed=sum(map(ord, k)) % 97 + floor)
         # inside: posts and a wall plate (not on the gable sides of the upper floor behind the gallery)
         ib0, ib1 = b0 + (T if k in ('front', 'back') else 0), b1 - (T if k in ('front', 'back') else 0)
         framing(s['rot'], s['d'], ib0, ib1, z0 + 0.6, z1, holes, [], step=7.0, bw=0.55, proud=0.25,
@@ -649,6 +693,7 @@ for floor, walls in ((0, walls_lower), (1, walls_upper)):
         for u, lit in s['win']:
             window(s['rot'], s['d'], u, W['zb'], W['w'], W['h'], lit,
                    shutters=(k != 'back'), flowers=(floor == 1 and k == 'front' and lit), inner_sill=(floor == 0))
+ROOF[0] = False
 
 # fireplace opening (east wall, interior side) is cut from the right wall below
 # jetty: projecting joist ends under the upper floor (front and sides), plus a bressummer
@@ -669,7 +714,9 @@ bb(JX - 0.6, JX + 0.3, CY - JF, CY + HY, Z1 - 0.3, Z1 + 0.35, 'Wood')
 for (rot, d, u0, u1) in ((0.0, HY, -13.0, -8.0), (0.0, HY, 8.2, 12.5), (math.pi / 2, HX, 6.5, 9.5),
                          (-math.pi / 2, HX, 2.0, 5.5), (math.pi, HY, 3.0, 8.0), (math.pi / 2, JX, -10.5, -7.0)):
     z0 = PLINTH + 0.45 if d != JX else Z1 + 0.2
+    ROOF[0] = d == JX
     wbox(rot, u0, u1, -d - 0.04, -d + 0.1, z0, z0 + rnd.uniform(1.0, 1.8), 'Grime')
+    ROOF[0] = False
 
 _sec('front door: frame, open leaves, porch roof')
 # ---------------------------------------------------------------- front door: frame, open leaves, porch roof
@@ -742,20 +789,51 @@ def dragon(x, y, z, s, yaw, m='StoneM', m2='StoneD', eyes=True):
         cyl(0.14 * s, 0.35 * s, W((0.6 - i * 0.55) * s, 0, (1.3 - abs(i - 1) * 0.08) * s), m2, segs=3, r2=0.0)
 
 
-SX = 4.2   # sign bracket x
-beam3((SX, DY + 0.2, 9.4), (SX, DY - 3.6, 9.4), 0.2, 0.2, 'Metal')
-beam3((SX, DY + 0.2, 7.6), (SX, DY - 2.6, 9.35), 0.12, 0.12, 'Metal')
-torus(0.45, 0.06, (SX, DY - 1.6, 8.75), 'Metal', seg=8, ring=3, rot=(0, math.pi / 2, math.pi / 2))
-bb(SX - 0.15, SX + 0.15, DY - 0.05, DY + 0.1, 7.3, 9.7, 'Metal')
-for yy in (DY - 1.0, DY - 3.0):
-    seg_between((SX, yy, 9.35), (SX, yy, 8.65), 0.04, 'Metal', segs=3, caps=False)
-bb(SX - 0.12, SX + 0.12, DY - 3.35, DY - 0.65, 6.0, 8.65, 'Wood', bevel=0.04)
-bb(SX - 0.16, SX + 0.16, DY - 3.45, DY - 0.55, 8.5, 8.7, 'Gold')
-bb(SX - 0.16, SX + 0.16, DY - 3.45, DY - 0.55, 5.9, 6.05, 'Gold')
-for sx in (-1, 1):  # dragon silhouette relief on both faces
+# v2: the tavern sign is ~3x bigger (3 x 2 studs) and hangs from a long forged arm over the front stairs, so the
+# street reads "tavern" from 30-40 studs; a warm lantern hangs at the arm tip, the stone dragon crouches on the post
+SPX, SPY = -STAIR_X - 1.9, STAIR_Y0 + 0.35          # post on the terrace parapet, west of the stairs
+SAZ = 10.2                                          # arm height
+SGX = -0.2                                          # sign centre x (over the stairs)
+bb(SPX - 0.75, SPX + 0.75, SPY - 0.75, SPY + 0.75, PAR + 0.3, PAR + 1.3, 'StoneD', bevel=0.08)
+bb(SPX - 0.32, SPX + 0.32, SPY - 0.32, SPY + 0.32, PAR + 1.3, SAZ + 0.9, 'Wood', bevel=0.06)
+bb(SPX - 0.45, SPX + 0.45, SPY - 0.45, SPY + 0.45, SAZ + 0.9, SAZ + 1.2, 'WoodD')
+beam3((SPX + 0.3, SPY, SAZ), (SGX + 2.6, SPY, SAZ), 0.24, 0.3, 'Metal')                  # arm
+beam3((SPX + 0.3, SPY, SAZ - 2.6), (SPX + 3.4, SPY, SAZ - 0.1), 0.16, 0.16, 'Metal')     # strut
+for i in range(3):   # scroll ring and curls under the arm
+    torus(0.5 - i * 0.12, 0.05, (SPX + 1.6 + i * 0.9, SPY, SAZ - 0.65 + i * 0.12), 'Metal', seg=8, ring=3,
+          rot=(math.pi / 2, 0, 0))
+cyl(0.16, 0.35, (SGX + 2.6, SPY, SAZ - 0.17), 'Metal', segs=6)
+SW, SH = 3.2, 2.1
+SZ1 = SAZ - 0.75                    # top of the board
+for sx in (-1, 1):
+    seg_between((SGX + sx * (SW / 2 - 0.3), SPY, SAZ - 0.1), (SGX + sx * (SW / 2 - 0.3), SPY, SZ1 + 0.05), 0.05,
+                'Metal', segs=3, caps=False)
+bb(SGX - SW / 2, SGX + SW / 2, SPY - 0.12, SPY + 0.12, SZ1 - SH, SZ1, 'Paper')                   # painted board
+for (x0, x1, z0, z1) in ((-SW / 2 - 0.12, SW / 2 + 0.12, -0.14, 0.0), (-SW / 2 - 0.12, SW / 2 + 0.12, -SH, -SH + 0.14),
+                         (-SW / 2 - 0.12, -SW / 2 + 0.02, -SH, 0.0), (SW / 2 - 0.02, SW / 2 + 0.12, -SH, 0.0)):
+    bb(SGX + x0, SGX + x1, SPY - 0.18, SPY + 0.18, SZ1 + z0, SZ1 + z1 + (0.12 if z0 > -0.2 else 0), 'Wood')
+for fy in (-1, 1):   # gold dragon and tankard on both faces
+    yy = SPY + fy * 0.15
     prism([(-1.1, 0.0), (-0.4, 0.5), (0.4, 0.45), (0.9, 1.1), (1.15, 0.9), (0.8, 0.2), (0.2, -0.2), (-0.7, -0.25)],
-          0.06, (SX + sx * 0.14, DY - 2.0, 7.15), 'Gold', rot=(0, 0, math.pi / 2))
-dragon(SX, DY - 1.9, 9.5, 0.62, -math.pi / 2)
+          0.06, (SGX - 0.6, yy, SZ1 - 1.35), 'Cloth', rot=(0, 0, 0))
+    bb(SGX + 0.65, SGX + 1.2, yy - 0.03, yy + 0.03, SZ1 - 1.75, SZ1 - 0.75, 'Gold')                 # tankard body
+    bb(SGX + 0.58, SGX + 1.27, yy - 0.035, yy + 0.035, SZ1 - 0.8, SZ1 - 0.55, 'Wax')                # foam
+    torus(0.22, 0.05, (SGX + 1.35, yy, SZ1 - 1.25), 'Gold', seg=6, ring=3, rot=(math.pi / 2, 0, 0))
+    bb(SGX - SW / 2 + 0.3, SGX + SW / 2 - 0.3, yy - 0.03, yy + 0.03, SZ1 - SH + 0.28, SZ1 - SH + 0.36, 'Cloth')
+# lantern at the arm tip (game light 7)
+SLX = SGX + 2.45
+seg_between((SLX, SPY, SAZ - 0.1), (SLX, SPY, SAZ - 0.7), 0.05, 'Metal', segs=3, caps=False)
+cyl(0.5, 0.4, (SLX, SPY, SAZ - 1.1), 'Metal', segs=4, r2=0.05, rot=(0, 0, math.pi / 4))
+cbox((0.62, 0.62, 0.1), (SLX, SPY, SAZ - 1.15), 'Metal')
+cbox((0.48, 0.48, 0.85), (SLX, SPY, SAZ - 1.62), 'Flame')
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        bb(SLX + sx * 0.27 - 0.04, SLX + sx * 0.27 + 0.04, SPY + sy * 0.27 - 0.04, SPY + sy * 0.27 + 0.04,
+           SAZ - 2.1, SAZ - 1.15, 'Metal')
+cbox((0.62, 0.62, 0.1), (SLX, SPY, SAZ - 2.1), 'Metal')
+SIGN_LIGHT = (SLX, SPY - 0.8, SAZ - 1.7)
+lantern_spots.append(SIGN_LIGHT)
+dragon(SPX, SPY - 0.1, SAZ + 1.2, 0.62, -math.pi / 2)
 
 _sec('chimney (east gable) with the fireplace inside')
 # ---------------------------------------------------------------- chimney (east gable) with the fireplace inside
@@ -773,10 +851,11 @@ def chimney_courses(x0, x1, y0, y1, z0, z1, seed, row=1.3):
         if ri % 2 == 1:
             # quoins on the outer corners, long/short alternate
             continue
-        ql = 1.3 if (ri // 2) % 2 == 0 else 0.8
+        # v2: narrow quoins (~0.6), long/short alternate, barely proud, so the stack reads as a chimney, not a tower
+        ql, qw = (0.6, 0.45) if (ri // 2) % 2 == 0 else (0.45, 0.6)
         for yy, sgn in ((y0, -1), (y1, 1)):
-            bb(x1 - ql, x1 + 0.12, yy - (0.12 if sgn < 0 else 0) + (0 if sgn < 0 else -0.6),
-               yy + (0.6 if sgn < 0 else 0.12), z + 0.06, z + rh - 0.06, 'StoneL')
+            bb(x1 - ql, x1 + 0.06, yy - (0.06 if sgn < 0 else 0) + (0 if sgn < 0 else -qw),
+               yy + (qw if sgn < 0 else 0.06), z + 0.06, z + rh - 0.06, 'StoneL')
         # a few proud blocks on the east face
         y = y0 + 0.7 + r.uniform(0, 0.8)
         while y < y1 - 1.3:
@@ -792,33 +871,58 @@ chimney_courses(CH_X0, CH_X1, CH_Y0, CH_Y1, g(CH_X1, (CH_Y0 + CH_Y1) / 2) - 0.5,
 # shoulders (weathering slopes) and the stack
 cbox((CH_X1 - CH_X0, CH_Y1 - CH_Y0, 1.0), ((CH_X0 + CH_X1) / 2 + 0.3, (CH_Y0 + CH_Y1) / 2, Z1 + 0.3), 'StoneL',
      rot=(0, 0.3, 0))
-chimney_courses(JX, JX + 3.0, -1.2, 4.2, Z1 + 0.4, 33.5, 22, row=1.7)
-bb(JX - 0.25, JX + 3.25, -1.45, 4.45, 33.5, 34.2, 'StoneL', bevel=0.08)
-bb(JX - 0.05, JX + 3.05, -1.25, 4.25, 31.0, 33.5, 'Soot', drop=('-z',))
-for yy in (0.4, 2.6):
-    cyl(0.55, 1.4, (JX + 1.5, yy, 34.2), 'StoneD', segs=6, caps=False)
-# interior fireplace: hearth, jambs, mantel, breast up to the tie beams
+# v2: the breast steps in twice; the top stack is slimmer and stands ~5 studs clear above the ridge
+RIDGE_Z = Z2 + (JF + HY) / 2 * math.tan(math.radians(50))
+RYC_ = CY + (HY - JF) / 2
+chimney_courses(JX, JX + 2.4, RYC_ - 1.6, RYC_ + 1.6, Z1 + 0.4, RIDGE_Z + 5.0, 23, row=1.5)
+bb(JX, JX + 2.6, RYC_ - 1.8, RYC_ + 1.8, Z2 - 0.3, Z2 + 0.2, 'StoneD')          # string course at the eaves
+bb(JX - 0.25, JX + 2.65, RYC_ - 1.85, RYC_ + 1.85, RIDGE_Z + 5.0, RIDGE_Z + 5.6, 'StoneL', bevel=0.08)
+bb(JX - 0.04, JX + 2.44, RYC_ - 1.64, RYC_ + 1.64, RIDGE_Z + 3.2, RIDGE_Z + 5.0, 'Soot', drop=('-z',))
+for yy in (RYC_ - 0.75, RYC_ + 0.75):
+    cyl(0.42, 1.2, (JX + 1.2, yy, RIDGE_Z + 5.6), 'StoneD', segs=6, caps=False)
+# interior fireplace (v2): dark brick surround with proud brick courses, sooty firebox, ember bed #FF7A30
 FX = HX - T       # inner face of the east wall
-bb(FX - 2.2, FX + 0.4, FIRE_Y0 - 2.0, FIRE_Y1 + 2.0, 0.0, 0.3, 'StoneL', bevel=0.06)
+
+
+def brick_face(x, y0, y1, z0, z1, seed, rowh=0.42, blen=0.95):
+    """Proud brick courses on a face looking -x (at x), running bond, two brick tones."""
+    r = random.Random(seed)
+    rows = max(1, round((z1 - z0) / rowh))
+    rh = (z1 - z0) / rows
+    for ri in range(rows):
+        z = z0 + ri * rh
+        y = y0 - (blen / 2 if ri % 2 else 0.0)
+        while y < y1 - 0.05:
+            a, b = max(y, y0), min(y + blen, y1)
+            if b - a > 0.2:
+                bb(x - 0.07, x, a + 0.04, b - 0.04, z + 0.04, z + rh - 0.04,
+                   ('Brick', 'Brick', 'BrickD')[r.randrange(3)], drop=('+x',))
+            y += blen
+
+
+bb(FX - 2.4, FX + 0.4, FIRE_Y0 - 2.0, FIRE_Y1 + 2.0, 0.0, 0.3, 'StoneD', bevel=0.06)
 for yy in (FIRE_Y0 - 1.3, FIRE_Y1 + 0.2):
-    bb(FX - 1.3, FX, yy, yy + 1.1, 0.3, 5.0, 'StoneL', bevel=0.08)
-    bb(FX - 1.45, FX, yy - 0.1, yy + 1.2, 0.3, 0.9, 'StoneM', bevel=0.06)
+    bb(FX - 1.3, FX, yy, yy + 1.1, 0.3, 4.4, 'BrickD')
+    brick_face(FX - 1.3, yy, yy + 1.1, 0.3, 4.4, int(yy * 10) + 90)
+    bb(FX - 1.45, FX, yy - 0.1, yy + 1.2, 0.3, 0.7, 'StoneD', bevel=0.06)
+bb(FX - 1.3, FX, FIRE_Y0 - 1.3, FIRE_Y1 + 1.3, 4.4, 5.0, 'BrickD')          # lintel
+brick_face(FX - 1.3, FIRE_Y0 - 1.3, FIRE_Y1 + 1.3, 4.4, 5.0, 93, rowh=0.6, blen=0.7)
 bb(FX - 1.7, FX, FIRE_Y0 - 1.7, FIRE_Y1 + 1.7, 5.0, 5.7, 'Wood', bevel=0.1)
-bb(FX - 1.0, FX, FIRE_Y0 - 1.0, FIRE_Y1 + 1.0, 5.7, Z1 - 0.6, 'StoneM', bevel=0.08)
-for zz in (6.6, 8.0):  # courses on the breast
-    bb(FX - 1.06, FX, FIRE_Y0 - 1.05, FIRE_Y1 + 1.05, zz, zz + 0.12, 'Mortar')
-bb(FX - 0.9, FX + 0.05, FIRE_Y0, FIRE_Y1, 4.4, 5.0, 'StoneD')
+bb(FX - 1.0, FX, FIRE_Y0 - 1.0, FIRE_Y1 + 1.0, 5.7, Z1 - 0.6, 'BrickD')
+brick_face(FX - 1.0, FIRE_Y0 - 1.0, FIRE_Y1 + 1.0, 5.7, Z1 - 0.6, 94)
 bb(FX + 0.95, FX + 1.1, FIRE_Y0, FIRE_Y1, 0.3, 4.4, 'Soot')         # back of the firebox
 bb(FX + 0.0, FX + 1.0, FIRE_Y0 - 0.02, FIRE_Y0 + 0.08, 0.3, 4.4, 'Soot')
 bb(FX + 0.0, FX + 1.0, FIRE_Y1 - 0.08, FIRE_Y1 + 0.02, 0.3, 4.4, 'Soot')
-# fire: logs, embers, flames
-FC = (FX + 0.25, (FIRE_Y0 + FIRE_Y1) / 2)
+bb(FX + 0.0, FX + 1.0, FIRE_Y0, FIRE_Y1, 4.3, 4.4, 'Soot')
+bb(FX - 1.32, FX - 1.28, FIRE_Y0 - 1.3, FIRE_Y1 + 1.3, 3.4, 4.4, 'Soot')   # soot stain over the opening
+# fire: logs on an ember bed, orange flames, a small pale-gold core (never white)
+FC = (FX + 0.35, (FIRE_Y0 + FIRE_Y1) / 2)
 for i, (dy, a) in enumerate(((-0.9, 0.25), (0.9, -0.2), (0.0, 0.05))):
     cyl(0.28, 3.2, (FC[0] + 0.1, FC[1] - 1.6 + dy * 0.1, 0.55 + i * 0.25), 'WoodD', segs=6, rot=(-math.pi / 2, 0, a))
-bb(FC[0] - 0.7, FC[0] + 0.6, FC[1] - 1.6, FC[1] + 1.6, 0.3, 0.45, 'Core')
-for i, (dy, h, r_) in enumerate(((-1.0, 1.6, 0.45), (-0.3, 2.4, 0.55), (0.45, 2.0, 0.5), (1.1, 1.3, 0.4),
-                                 (0.1, 1.2, 0.7))):
-    cyl(r_, h, (FC[0] - 0.05, FC[1] + dy, 0.6), 'Flame' if i != 4 else 'Core', segs=5, r2=0.0)
+bb(FC[0] - 0.7, FC[0] + 0.6, FC[1] - 1.8, FC[1] + 1.8, 0.3, 0.48, 'Ember')
+for i, (dy, h, r_) in enumerate(((-1.0, 1.5, 0.42), (-0.3, 2.2, 0.5), (0.45, 1.9, 0.46), (1.1, 1.2, 0.38))):
+    cyl(r_, h, (FC[0] - 0.05, FC[1] + dy, 0.6), 'Ember' if i % 2 == 0 else 'Flame', segs=5, r2=0.0)
+cyl(0.32, 0.9, (FC[0] - 0.05, FC[1] + 0.1, 0.6), 'Core', segs=5, r2=0.0)
 for k in range(5):   # firewood pile next to the hearth
     cyl(0.26, 1.8, (FX - 0.6 - (k % 3) * 0.55, FIRE_Y1 + 2.2, 0.3 + (k // 3) * 0.48 + 0.26), 'Furn', segs=6,
         rot=(0, math.pi / 2, math.pi / 2 * 0 + 1.57))
@@ -1034,16 +1138,16 @@ _sec('hearth corner: armchairs, rug, side table')
 # ---------------------------------------------------------------- hearth corner: armchairs, rug, side table
 bb(5.5, 11.2, -1.8, 4.8, 0.0, 0.05, 'Cloth')
 bb(5.3, 11.4, -2.0, 5.0, 0.0, 0.04, 'Gold')
-for yy in (-0.2, 3.2):
+for yy in (-2.7, 4.7):    # v2: chairs spread apart so the fire shows between them from the door
     x = 7.6
     bb(x - 1.1, x + 1.1, yy - 1.1, yy + 1.1, 0.0, 1.9, 'Leather', bevel=0.12)
     cbox((0.7, 2.2, 3.0), (x - 1.15, yy, 2.6), 'Leather', rot=(0, -0.18, 0), bevel=0.12)
     for sy in (-1, 1):
         bb(x - 1.0, x + 1.0, yy + sy * 1.1 - 0.3, yy + sy * 1.1 + 0.3, 1.9, 2.6, 'Furn', bevel=0.05)
     bb(x - 0.9, x + 0.9, yy - 0.85, yy + 0.85, 1.9, 2.2, 'Cloth')
-bb(7.0, 8.2, 1.0, 2.0, 0.0, 2.3, 'Furn', drop=('-z',))
-mug(7.4, 1.5, 2.3)
-candle(7.9, 1.4, 2.3, hh=0.4)
+bb(7.0, 8.2, 2.4, 3.4, 0.0, 2.3, 'Furn', drop=('-z',))
+mug(7.4, 2.9, 2.3)
+candle(7.9, 2.8, 2.3, hh=0.4)
 
 _sec('tables')
 # ---------------------------------------------------------------- tables
@@ -1127,9 +1231,11 @@ light_spots[-1] = (light_spots[-1][0], light_spots[-1][1], GAL_Z + 4.2, 40)
 barrel(-6.5, 11.4, GAL_Z, r=0.8, h=2.1)
 bb(-10.0, -8.0, IY1 - 1.6, IY1, GAL_Z, GAL_Z + 1.3, 'Furn', drop=('-z',))    # chest
 bb(-10.05, -7.95, IY1 - 1.65, IY1 + 0.05, GAL_Z + 0.9, GAL_Z + 1.05, 'Metal')
-wall_lantern(-0.0, IY1, GAL_Z + 4.5, out=(0, -1), s=0.8)
 wall_lantern(IX1, 1.5 - 7.0, 5.5, out=(-1, 0), s=0.8)
+ROOF[0] = True    # these two hang on the upper-floor walls, which the game hides with the roof
+wall_lantern(-0.0, IY1, GAL_Z + 4.5, out=(0, -1), s=0.8)
 wall_lantern(IX0, 1.0, 13.0, out=(1, 0), s=0.8)
+ROOF[0] = False
 
 _sec('roof, gables, dormers, ceiling (prefix dach_)')
 # ---------------------------------------------------------------- roof, gables, dormers, ceiling (prefix dach_)
@@ -1153,19 +1259,36 @@ for sgn in (-1, 1):
     ze = Z2 - OVH * math.tan(PITCH)
     yr, zr = RYC, RIDGE
     Ln = math.hypot(ye - yr, ze - zr)
-    ang = sgn * PITCH
+    # v2 fix: v1 tilted both slabs the wrong way (a butterfly roof); local +y now runs from the eave up to the ridge
+    # on the front slope (sgn -1) and from the ridge down to the eave on the back slope (sgn +1)
+    ang = -sgn * PITCH
     cy_, cz_ = (ye + yr) / 2, (ze + zr) / 2
     cbox((RXW, Ln, 0.5), (0, cy_, cz_ + 0.15), 'Roof', rot=(ang, 0, 0))
     M = Matrix.Translation((0, cy_, cz_ + 0.15)) @ Matrix.Rotation(ang, 4, 'X')
-    t = -Ln / 2 + 0.5
-    k = 0
-    while t < Ln / 2 - 0.3:
-        p = M @ Vector((0, -t * sgn * -1, 0.3))
-        cbox((RXW + 0.06, 0.2, 0.14), tuple(p), 'RoofStrip', rot=(ang, 0, 0))
-        t += 1.25
+    # shingle courses ~1 stud apart: stepped boards (lower edge proud), two tones, every 3rd course split in two
+    # so the slope never reads as one smooth plate
+    eave_t = sgn * Ln / 2          # local y of the eave
+    up = -sgn                      # local y direction from the eave to the ridge
+    t, k = 1.0, 0
+    rr_ = random.Random(31 + sgn)
+    while t < Ln - 0.6:
+        yl = eave_t + up * (t + 0.5)
+        mm = ('Roof', 'RoofB')[k % 2]
+        splits = [0.0, 1.0] if k % 3 else [0.0, rr_.uniform(0.3, 0.7), 1.0]
+        for a, b in zip(splits, splits[1:]):
+            x0, x1 = -RXW / 2 + a * RXW, -RXW / 2 + b * RXW
+            p = M @ Vector(((x0 + x1) / 2, yl, 0.33))
+            cbox((x1 - x0 - (0.08 if len(splits) > 2 else 0.0), 1.05, 0.16), tuple(p), mm, rot=(ang - up * 0.06, 0, 0),
+                 drop=('-z',))
+        p = M @ Vector((0, yl - up * 0.5, 0.36))
+        cbox((RXW + 0.04, 0.12, 0.12), tuple(p), 'RoofStrip', rot=(ang, 0, 0), drop=('-z',))
+        t += 1.0
         k += 1
+    # eave band: the first metre of the slope two tones darker, then the fascia board
+    p = M @ Vector((0, eave_t + up * 0.5, 0.33))
+    cbox((RXW + 0.1, 1.0, 0.2), tuple(p), 'RoofEdge', rot=(ang, 0, 0))
     pf = M @ Vector((0, sgn * (Ln / 2 + 0.05), -0.1))
-    cbox((RXW + 0.3, 0.35, 0.6), tuple(pf), 'Wood', rot=(ang, 0, 0))
+    cbox((RXW + 0.3, 0.35, 0.6), tuple(pf), 'WoodD', rot=(ang, 0, 0))
     for sx in (-1, 1):  # barge boards along the gable edges
         pb = M @ Vector((sx * (RXW / 2 + 0.1), 0, -0.05))
         cbox((0.35, Ln + 0.4, 0.7), tuple(pb), 'Wood', rot=(ang, 0, 0))
@@ -1243,6 +1366,19 @@ for (x, y, lying) in ((-15.8, -12.4, False), (-16.6, -10.4, True), (10.8, -12.0,
         barrel(x, y, PLAT + 0.9, r=0.85, h=2.2, lying=True, yaw=0.3)
     else:
         barrel(x, y, PLAT, r=0.8, h=2.0)
+# v2: barrels and mugs right at the door (reads "tavern" from the street): a standing pair with a tray of mugs
+# west of the door, an upturned barrel as a standing table with mugs and a jug east of it, a cask on a cradle
+for (x, y, r_, h_) in ((-3.7, DY - 1.2, 0.85, 2.3), (-5.0, DY - 2.6, 0.75, 2.0), (3.9, DY - 1.3, 0.9, 3.0)):
+    barrel(x, y, PLAT, r=r_, h=h_)
+cyl(0.95, 0.12, (-3.7, DY - 1.2, PLAT + 2.3), 'Wood', segs=8)
+for i, (dx, dy) in enumerate(((-0.35, -0.3), (0.35, -0.2), (0.0, 0.35))):
+    mug(-3.7 + dx, DY - 1.2 + dy, PLAT + 2.42, foam=i != 1)
+cyl(1.05, 0.14, (3.9, DY - 1.3, PLAT + 3.0), 'Wood', segs=8)
+for i, (dx, dy) in enumerate(((-0.45, -0.35), (0.4, -0.3))):
+    mug(3.9 + dx, DY - 1.3 + dy, PLAT + 3.14)
+cyl(0.3, 0.7, (4.0, DY - 0.9, PLAT + 3.14), 'Leather', segs=7, r2=0.2, bottom=False)
+bb(4.2, 6.6, DY - 3.6, DY - 2.4, PLAT, PLAT + 0.55, 'WoodD')
+barrel(5.4, DY - 3.0, PLAT + 1.25, r=0.8, h=2.2, lying=True, yaw=0.0, tap=True)
 # cask on a trestle as a garden counter, crate with flowers
 bb(5.5, 8.3, -12.9, -11.6, PLAT, PLAT + 2.9, 'Furn', drop=('-z',))
 bb(5.3, 8.5, -13.0, -11.5, PLAT + 2.9, PLAT + 3.15, 'Wood')
@@ -1327,7 +1463,7 @@ for o in bpy.data.objects:
     o.select_set(o in finals)
 bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, VERSION + '.glb'), export_format='GLB', use_selection=True,
                           export_yup=True, export_apply=True)
-print('GAME LIGHTS', 6, '(render point lights: GAME_LIGHTS)')
+print('GAME LIGHTS', 7, '(render point lights: GAME_LIGHTS)')
 
 
 
@@ -1482,12 +1618,13 @@ def add_light(loc, e, color=(1.0, 186 / 255, 110 / 255), size=0.6):
 WARM = (1.0, 186 / 255, 110 / 255)
 # the 6 PointLights the game places (same list as WPISY.md): (position, render watts, colour)
 GAME_LIGHTS = [
-    ((FC[0] - 1.6, FC[1], 1.8), 2600.0, (1.0, 150 / 255, 80 / 255)),   # 1 fireplace
+    ((FX - 3.0, FC[1], 2.6), 800.0, (1.0, 150 / 255, 80 / 255)),     # 1 fireplace (out of the firebox)
     ((-3.5, -1.6, 7.5), 900.0, WARM),                                  # 2 chandelier west
     ((3.5, 1.4, 7.5), 900.0, WARM),                                    # 3 chandelier east
     ((-6.4, 4.1, 5.0), 300.0, WARM),                                   # 4 bar
     ((0.0, DY - 1.2, 5.4), 450.0, WARM),                               # 5 door lanterns (one light)
     ((0.0, -22.5, -0.9), 400.0, WARM),                                 # 6 lanterns at the foot of the stairs
+    (SIGN_LIGHT, 380.0, WARM),                                         # 7 sign lantern (v2)
 ]
 
 
@@ -1511,7 +1648,7 @@ def render(shot):
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam_d.clip_end = 3000
-    exterior = shot in (1, 2, 4)
+    exterior = shot in (1, 2, 4, 5)
     warm = (1.0, 186 / 255, 110 / 255)
     if exterior:
         world_gradient(world, '#1A2236', '#3A4A6A', 1.0)
@@ -1545,7 +1682,7 @@ def render(shot):
         link(bm, 'mist')
     else:
         world_gradient(world, '#1A2236', '#3A4A6A', 0.15)
-    # exactly the 6 in-game PointLights (WPISY.md, LightBudget); candles, windows and lanterns glow only as Neon
+    # exactly the 7 in-game PointLights (WPISY.md, LightBudget); candles, windows and lanterns glow only as Neon
     for (loc, w, col) in GAME_LIGHTS:
         add_light(loc, w * float(os.environ.get('IN', '1.0')), color=col, size=0.8)
     if shot in (3, 4):
@@ -1569,11 +1706,19 @@ def render(shot):
         cam.location = (0.3, DY + T + 2.1, 5.3)
         target = Vector((2.6, 9.0, 4.4))
         cam_d.lens = 15
+    elif shot == 5:
+        # check shot (not delivered): the entrance, sign and stairs from the street
+        cam.location = (7.0, -34.0, -2.0)
+        target = Vector((0.0, -11.0, 5.0))
+        cam_d.lens = 24
     else:
         # game camera ~35 deg above, closer, roof hidden: the whole hall from above
         cam.location = (-7.0, -21.0, 44.0)
         target = Vector((0.0, 2.5, 0.0))
         cam_d.lens = 24
+    if os.environ.get('CAM'):   # check views: CAM="x,y,z,tx,ty,tz,lens"
+        v = [float(t) for t in os.environ['CAM'].split(',')]
+        cam.location, target, cam_d.lens = tuple(v[:3]), Vector(v[3:6]), v[6]
     d = target - Vector(cam.location)
     cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = os.path.join(HERE, os.environ.get('OUT', '%s_%d.png' % (VERSION, shot)))
