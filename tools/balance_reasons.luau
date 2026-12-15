@@ -6189,6 +6189,12 @@ return {
 			{ session = "S140", why = "new: Ember Shield burns one attacker at most once per 1 s" },
 		},
 		["Skills/init:PHOENIX*"] = { { session = "S140", why = "new: Phoenix Heart's fire blast reaches 8 studs" } },
+		["Skills/init:HEALER*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan G1: new Healer trunk rules (Soothing Hand below 35 % for 3 s, Calm Breath after 3 s without a cast)",
+			},
+		},
 		["Skills/init:MARK*"] = {
 			{
 				session = "2026-12-15",

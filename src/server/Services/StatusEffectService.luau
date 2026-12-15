@@ -46,6 +46,7 @@ local Config = require(Shared.Config)
 local Damage = require(Shared.Logic.Damage)
 local EffectStack = require(Shared.Logic.EffectStack)
 local Fury = require(Shared.Logic.Fury)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
 local Bastion = require(Shared.Logic.Bastion)
@@ -864,15 +865,28 @@ function StatusEffectService.Taunter(entity: any): Player?
 end
 
 -- Removes every harmful effect (Purify).
-function StatusEffectService.Cleanse(entity: any)
+-- Removes the harmful effects of `entity`; Cleric A G1 (Clean Touch, bp.cleanse = n): `limit` takes at most that many,
+-- the ones with the most time left (Logic/HealerTrunk.cleansePick). Nothing removed = nothing published.
+function StatusEffectService.Cleanse(entity: any, limit: number?)
 	local list = entity and effects[entity.id]
 	if not list then
 		return
 	end
-	for i = #list, 1, -1 do
-		if DEBUFFS[list[i].kind] then
-			table.remove(list, i)
-		end
+	local t = now()
+	local entries: { HealerTrunk.Entry } = {}
+	for _, effect in list do
+		table.insert(entries, {
+			harmful = DEBUFFS[effect.kind] == true and (limit == nil or effect.expiresAt > t),
+			expiresAt = effect.expiresAt,
+			appliedAt = effect.appliedAt,
+		})
+	end
+	local picked = HealerTrunk.cleansePick(entries, limit)
+	if #picked == 0 and limit ~= nil then
+		return
+	end
+	for _, i in picked do
+		table.remove(list, i)
 	end
 	changed(entity, "cleanse")
 end

@@ -144,6 +144,8 @@ export type SkillEffect = {
 --   secondTarget = pct       heal / shield / heal-over-time also on the second most wounded ally
 --   overhealShield = true    healing above full HP becomes an absorb shield (heal; S134g: groupHeal too)
 --   cleanse = true           also removes harmful effects (heal, hot, groupHeal, shield, groupBuff (S69))
+--   cleanse = n              Cleric A G1 (Clean Touch): at most n of them, the most time left first; sources add up
+--                            and true wins (Logic/HealerTrunk)
 --   lifesteal = pct          the caster heals for pct of the damage dealt
 --   selfHeal = pct           the caster heals pct of max HP on cast
 --   healWounded = pct        S69: the most wounded ally within SkillData.WOUNDED_RADIUS heals pct of the main hit
@@ -226,7 +228,7 @@ export type Breakpoint = {
 	splash: { radius: number, pct: number }?,
 	secondTarget: number?,
 	overhealShield: boolean?,
-	cleanse: boolean?,
+	cleanse: (boolean | number)?,
 	lifesteal: number?,
 	selfHeal: number?,
 	healWounded: number?,

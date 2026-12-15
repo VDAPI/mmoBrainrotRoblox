@@ -28,6 +28,7 @@
 -- Cleric A, Spring (package F, Logic/Spring, Data/Skills.SPRING): Heal with bp.renewRefresh restarts the healer's Renew
 -- on its target and copies it to the nearest wounded ally (Stream); Renew with bp.dormantHot waits on a full-HP ally
 -- for the first blow (Dormant Renew), with bp.renewHop hops at its end to a new wounded ally (Eternal Spring).
+-- Cleric A G1 (Clean Touch): the breakpoint field cleanse may be a number, the most harmful effects it takes (cleanse).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,6 +36,7 @@ local Bastion = require(ReplicatedStorage.Shared.Logic.Bastion)
 local Companion = require(script.Parent.Parent.Companion)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
+local HealerTrunk = require(ReplicatedStorage.Shared.Logic.HealerTrunk)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
@@ -50,6 +52,15 @@ type Handler = (ctx: Ctx) -> (boolean, string?)
 local Support: { [string]: Handler } = {}
 
 local RANGE_TOLERANCE = 6
+
+-- The breakpoint's cleanse on `entity`: true = every harmful effect, n = at most n (Cleric A G1, Clean Touch;
+-- Logic/HealerTrunk.cleanseLimit). Purify's own cleanse is always whole (healOne).
+local function cleanse(ctx: Ctx, entity: any)
+	local on, limit = HealerTrunk.cleanseLimit(ctx.bp.cleanse)
+	if on then
+		ctx.services.StatusEffect.Cleanse(entity, limit)
+	end
+end
 
 -- The ally to help: the selected player when allied and within the skill's range, otherwise the caster.
 local function allyTarget(ctx: Ctx): (Player, any)
@@ -193,8 +204,10 @@ end
 
 -- Heals one target; with the breakpoint the overflow becomes an absorb shield.
 local function healOne(ctx: Ctx, player: Player, entity: any, amount: number)
-	if ctx.skill.id == "purify" or ctx.bp.cleanse then
+	if ctx.skill.id == "purify" then
 		ctx.services.StatusEffect.Cleanse(entity)
+	else
+		cleanse(ctx, entity)
 	end
 	local healed, attempted = ctx.heal(player, amount)
 	-- S145 Guiding Light: a ward of the restored HP (Logic/Faith.ward, capped by the bearer's max HP)
@@ -378,7 +391,7 @@ end
 -- S71 (Cleric A F): Dormant Renew (bp.dormantHot) waits on a full-HP ally; Eternal Spring (bp.renewHop) hops at the end.
 hotOn = function(ctx: Ctx, player: Player, entity: any, total: number, duration: number, chain: HopChain?)
 	if ctx.bp.cleanse then
-		ctx.services.StatusEffect.Cleanse(entity)
+		cleanse(ctx, entity)
 	end
 	if chain then
 		chain.visited[player] = true
@@ -508,7 +521,7 @@ end
 -- ctx.shield.
 local function shieldOn(ctx: Ctx, entity: any, value: number, duration: number)
 	if ctx.bp.cleanse then
-		ctx.services.StatusEffect.Cleanse(entity)
+		cleanse(ctx, entity)
 	end
 	ctx.shield(entity, value, duration, { onEnd = shieldEnd(ctx, duration, false) })
 end
@@ -608,7 +621,7 @@ Support.groupBuff = function(ctx)
 		if entity then
 			-- S69 (Divine Intervention 5B): cleanse before the effects land
 			if ctx.bp.cleanse then
-				ctx.services.StatusEffect.Cleanse(entity)
+				cleanse(ctx, entity)
 			end
 			ctx.applyEffects(entity, "allies")
 			for _, effect in ctx.skill.allyEffects or NO_EFFECTS do
@@ -644,7 +657,7 @@ Support.healZone = function(ctx)
 		for _, ally in ctx.alliesInCircle(center, radius) do
 			local entity = ctx.services.Entity.GetPlayerEntity(ally)
 			if entity then
-				ctx.services.StatusEffect.Cleanse(entity)
+				cleanse(ctx, entity)
 			end
 		end
 	end
@@ -705,7 +718,7 @@ Support.shout = function(ctx)
 		end
 		local isCaster = ally == ctx.player
 		if ctx.bp.cleanse then
-			ctx.services.StatusEffect.Cleanse(entity)
+			cleanse(ctx, entity)
 		end
 		for _, effect in effects do
 			-- intercepting oneself means nothing (S61's filter skips it too) and the icon would mislead
