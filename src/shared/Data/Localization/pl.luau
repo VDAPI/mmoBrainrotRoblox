@@ -11965,4 +11965,9 @@ return {
 	["ui.number.max"] = "Max",
 	["menu.hudLayout.open"] = "Ustaw",
 	["menu.hudLayout.editInfo"] = "Przesuń, ukryj albo powiększ elementy HUD. Reset przywraca ich miejsca.",
+	-- HUD R02 dymki
+	["tooltip.verdict.better"] = "▲ Lepszy", -- the item tooltip's plaque: equipping it is an upgrade (ItemScore)
+	["tooltip.verdict.worse"] = "▼ Gorszy", -- the item tooltip's plaque: the worn item scores clearly more
+	["tooltip.worn.show"] = "Pokaż założone", -- touch: turn the item tooltip to the worn item
+	["tooltip.worn.back"] = "Pokaż nowy", -- touch: turn it back to the item
 }

@@ -2,7 +2,8 @@
 -- Skill tooltip text (S28, DESIGN §14): name and rank, the area's shape with its size, cost / cooldown / range at the
 -- current rank, the description, the next rank's numbers with the level it comes at, the breakpoints of ranks 5 and
 -- 10 (reached ones marked, each with its character level; the option that works). Plain text for
--- Components/Tooltip; the skill window draws the same pieces itself.
+-- Components/Tooltip (HUD R02 dymki: the bar tooltip's name and cost lines as rich text, SkillInfo.tooltip); the skill
+-- window draws the same pieces itself.
 -- S57: `rank` comes from Logic/Paths.skillRank (0 = not available yet); numbers and descriptions through
 -- Paths.effectiveFor / Paths.skillMods with the chosen breakpoints (path.bp) and the modify nodes.
 -- S54: cost and descriptions at the character level (Skills.cost, heal curve); damage skills show the weapon speed
@@ -39,6 +40,7 @@ local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local State = require(script.Parent.State)
 local Text = require(script.Parent.Text)
 local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
+local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local SkillInfo = {}
 
@@ -435,8 +437,30 @@ end
 -- The skill bar tooltip: the short text and the details (Components/Tooltip `details`).
 export type TooltipText = { short: string, details: string }
 
+-- HUD R02 dymki (R01 audit P4: one family of popovers): the skill bar tooltip reads like the item tooltip on the
+-- same navy panel: the name bold in the caption colour with the rank muted after it, the numbers of cost · cooldown ·
+-- range yellow (UiPalette.itemTip.value), the one sentence plain. Rich text (Components/Tooltip draws it as rich text
+-- whenever details come with it, which the skill bar always passes).
+local function decorate(use: any, skill: SkillData.SkillDef, rank: number, part: TipText.Part): TipText.Part
+	local tip = UiPalette.itemTip
+	if part.kind == "name" then
+		local rankText = Text.get(use, "skills.rank", { rank = rank, max = skill.maxLevel })
+		return {
+			kind = part.kind,
+			text = `<b><font color="{tip.caption}">{Text.get(use, skill.nameKey)}</font></b>  <font color="{tip.muted}">{rankText}</font>`,
+		}
+	elseif part.kind == "cost" and part.text ~= "" then
+		return { kind = part.kind, text = TipText.colorValues(part.text, tip.value) }
+	end
+	return part
+end
+
 function SkillInfo.tooltip(use: any, skill: SkillData.SkillDef, rank: number, choices: Skills.Choices?): TooltipText
-	local short, details = TipText.split(SkillInfo.tooltipParts(use, skill, rank, choices), TipText.SKILL_COMPACT)
+	local parts = SkillInfo.tooltipParts(use, skill, rank, choices)
+	for index, part in parts do
+		parts[index] = decorate(use, skill, rank, part)
+	end
+	local short, details = TipText.split(parts, TipText.SKILL_COMPACT)
 	return { short = short, details = details }
 end
 

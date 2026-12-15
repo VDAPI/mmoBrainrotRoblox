@@ -11967,4 +11967,9 @@ return {
 	["ui.number.max"] = "Max",
 	["menu.hudLayout.open"] = "Edit",
 	["menu.hudLayout.editInfo"] = "Move, hide or resize the HUD's elements. Reset puts them back.",
+	-- HUD R02 dymki
+	["tooltip.verdict.better"] = "▲ Better", -- the item tooltip's plaque: equipping it is an upgrade (ItemScore)
+	["tooltip.verdict.worse"] = "▼ Worse", -- the item tooltip's plaque: the worn item scores clearly more
+	["tooltip.worn.show"] = "Show equipped", -- touch: turn the item tooltip to the worn item
+	["tooltip.worn.back"] = "Show new", -- touch: turn it back to the item
 }
