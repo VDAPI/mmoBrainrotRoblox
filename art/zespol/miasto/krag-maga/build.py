@@ -1,12 +1,14 @@
-"""Krąg Ćwiczebny Iglicy v1 (miasto.krag-maga): the mage's training ground next to Iglica Maga, style C "Chłodny zmierzch".
+"""Krąg Ćwiczebny Iglicy v2 (miasto.krag-maga): the mage's training ground next to Iglica Maga, style C "Chłodny zmierzch".
 
 A round stone terrace cut into the slope by the west wall: masonry retaining wall in front with stairs down to the
 street, a low parapet (murek) around the platform, the hill rising behind it with boulders. In the paving: a dimmed
-violet rune circle (two neon rings, twelve runes, a hexagram) inside a brass band. On the back arc three stone
-golem-dummies with a rune on the chest and a crystal instead of a head (sooty; one half frozen in ice, one missing a
+violet rune circle (two rune rings, six target marks: three wedges, three small circles; no symbols) inside a brass
+band. On the back arc three golem-dummies of chamfered stone blocks in 2-3 tones with a cracked rune plate on the chest
+and a crystal head (scorched #2A2A2E, loose stones at their feet; one with frost over its left half, one missing a
 forearm), three short stone pillars with floating target orbs, two orbs floating free in brass rings, scorch marks on
-the paving, a lectern with an open spellbook and a candle, six rune stones on the parapet, two lamp posts at the top
-of the stairs (warm #FFB35C stays the brightest).
+the paving, a lectern with an open spellbook and a candle, four rune stones and two fire baskets on the parapet, two
+small lanterns at the foot of the stairs (warm fire and lanterns stay the brightest).
+v2: hexagram and the three lamp posts removed, golems rebuilt, frost shell instead of the ice bush, dusk sky in all shots.
 
 Roblox: every exported mesh is named `<group>_<material>__<RobloxMaterial>` and carries one material. Static groups:
 `teren` (slope, boulders), `krag` (platform, circle, props), `golem_1..3`; animated: `anim_orb_1..5` (bob/spin).
@@ -30,7 +32,7 @@ OUT = arg('--out', HERE)
 SHOTS = [s for s in arg('--render', '').split(',') if s]
 SAMPLES = int(arg('--samples', '32'))
 RES = int(arg('--res', '100'))
-VERSION = arg('--version', 'v01')
+VERSION = arg('--version', 'v02')
 R = random.Random(17)
 
 # ------------------------------------------------------------------------------------------------ scene, materials (shared with iglica-maga)
@@ -320,14 +322,6 @@ def lamp_head(o, p, small=False):
     o.cyl(Matrix.Translation(p + Vector((0, 0, 1.68 * s))), 0.14 * s, 0.14 * s, 0.25 * s, 5, 'metal')
 
 
-def lamp_post(o, x, y, z):
-    o.box((x, y, z + 0.3), (0.9, 0.9, 0.6), 'stone_dark')
-    o.cyl(Matrix.Translation((x, y, z + 3.2)), 0.16, 0.12, 5.2, 6, 'metal')
-    o.cyl(Matrix.Translation((x, y, z + 0.85)), 0.3, 0.3, 0.5, 6, 'metal')
-    o.box((x, y, z + 5.75), (0.18, 0.18, 0.2), 'metal')
-    lamp_head(o, Vector((x, y, z + 5.8)))
-
-
 # ------------------------------------------------------------------------------------------------ plaza, pond
 
 
@@ -395,12 +389,19 @@ def world_dusk():
     nt.links.new(ramp.outputs['Color'], mix.inputs['A'])
     mix.inputs['B'].default_value = (*lin('#9A7468'), 1)
     bg = nt.nodes.new('ShaderNodeBackground')
-    bg.inputs['Strength'].default_value = 6.5
+    lp = nt.nodes.new('ShaderNodeLightPath')
+    st = nt.nodes.new('ShaderNodeMath')
+    st.operation = 'MULTIPLY_ADD'          # strength = cam * (cam_strength - 6.5) + 6.5
+    nt.links.new(lp.outputs['Is Camera Ray'], st.inputs[0])
+    st.inputs[1].default_value = SKY_CAM - 6.5
+    st.inputs[2].default_value = 6.5
+    nt.links.new(st.outputs[0], bg.inputs['Strength'])
     out = nt.nodes.new('ShaderNodeOutputWorld')
     nt.links.new(mix.outputs['Result'], bg.inputs[0])
     nt.links.new(bg.outputs[0], out.inputs[0])
 
 
+SKY_CAM = 0.62          # sky seen by the camera: ~#1A2236 -> #3A4A6A after the 0.7 exposure
 SUN_AZ, SUN_EL = math.radians(-50), math.radians(7)
 SUN_DIR = (math.cos(SUN_EL) * math.cos(SUN_AZ), math.cos(SUN_EL) * math.sin(SUN_AZ), math.sin(SUN_EL))
 
@@ -454,7 +455,12 @@ def materials():
     mat('grass', '#557A45', 'Grass', 0.95)
     mat('grass_b', '#3F6136', 'Grass', 0.95)
     mat('earth', '#5F5242', 'Ground', 0.95)
-    mat('soot', '#2A2827', 'Slate', 0.98)
+    mat('soot', '#2A2A2E', 'Slate', 0.98)
+    mat('fire_out', '#FF7A30', 'Neon', 0.5, emit='#FF7A30', estr=2.2)
+    mat('fire_mid', WARM, 'Neon', 0.5, emit=WARM, estr=2.6)
+    mat('fire_core', '#FFD08A', 'Neon', 0.5, emit='#FFD08A', estr=2.4)
+    mat('iron', '#2B2B30', 'Metal', 0.6, 0.7)
+    mat('ice_shell', '#BCDAEA', 'Ice', 0.12, emit='#7FA8C8', estr=0.15, alpha=0.68)
     mat('rune', VIOLET_DIM, 'Neon', 0.3, emit=VIOLET_DIM, estr=0.7)
     mat('rune_glyph', '#6F62E0', 'Neon', 0.3, emit='#6F62E0', estr=1.2)
     mat('crystal', '#6A78C8', 'Glass', 0.15, emit='#6A78C8', estr=0.5)
@@ -464,7 +470,7 @@ def materials():
     mat('orb_core', '#7A6CFF', 'Neon', 0.3, emit='#7A6CFF', estr=1.8)
     mat('orb_glass', '#9A90E8', 'Glass', 0.05, alpha=0.3)
     mat('lantern', WARM, 'Neon', 0.5, emit=WARM, estr=9.0)
-    mat('flame', '#FFD08A', 'Neon', 0.5, emit='#FFA040', estr=9.0)
+    mat('flame', '#FFB35C', 'Neon', 0.5, emit='#FFB35C', estr=9.0)
     mat('candle', '#D8CBB0', 'SmoothPlastic', 0.8)
     mat('parchment', '#D8CBB0', 'SmoothPlastic', 0.9)
     mat('ink', '#3A3150', 'SmoothPlastic', 0.9)
@@ -475,8 +481,9 @@ def materials():
 # ------------------------------------------------------------------------------------------------ helpers
 
 
-def cbox(o, M, size, m, bev=0.14, taper=1.0):
-    """Chamfered box (44 tris) with its centre at matrix M; taper scales the top face in x/y."""
+def cbox(o, M, size, m, bev=0.14, taper=1.0, jit=0.0, seed=0):
+    """Chamfered box (44 tris) with its centre at matrix M; taper scales the top face in x/y; jit (0..0.2) pushes
+    the vertices about by that fraction of the size so the block reads as hewn stone."""
     t = bmesh.new()
     g = bmesh.ops.create_cube(t, size=1.0)
     for v in t.verts:
@@ -487,6 +494,11 @@ def cbox(o, M, size, m, bev=0.14, taper=1.0):
     i = o.mi(m)
     for f in t.faces:
         f.material_index = i
+    if jit:
+        rj = random.Random(seed)
+        for v in t.verts:
+            v.co += Vector((rj.uniform(-jit, jit) * size[0], rj.uniform(-jit, jit) * size[1],
+                            rj.uniform(-jit, jit) * size[2] * 0.6))
     for v in t.verts:
         v.co = M @ v.co
     me = bpy.data.meshes.new('_tmp')
@@ -517,12 +529,19 @@ GLYPHS = [
 ]
 
 
-def glyph(o, M, idx, scale, m, w=0.14, depth=0.07):
-    """Rune made of bars in the local x/z plane of M, standing out along local -Y."""
+def glyph(o, M, idx, scale, m, w=0.14, depth=0.07, flat=False):
+    """Rune made of bars in the local x/z plane of M, standing out along local -Y. flat=True (runes inlaid in the
+    floor, seen from above): only the top face of each bar, 2 tris instead of 12."""
     for (ax, az), (bx, bz) in GLYPHS[idx % len(GLYPHS)]:
         ax, az, bx, bz = ax * scale, az * scale, bx * scale, bz * scale
         L = math.hypot(bx - ax, bz - az)
         th = math.atan2(bz - az, bx - ax)
+        if flat:
+            d = Vector(((bx - ax) / L, 0, (bz - az) / L)) * (L + w) / 2
+            nrm = Vector((-d.z, 0, d.x)).normalized() * w / 2
+            c = Vector(((ax + bx) / 2, -depth, (az + bz) / 2))
+            o.face([M @ (c - d - nrm), M @ (c + d - nrm), M @ (c + d + nrm), M @ (c - d + nrm)], m)
+            continue
         c = M @ Vector(((ax + bx) / 2, -depth / 2, (az + bz) / 2))
         rot = M.to_3x3() @ Matrix.Rotation(-th, 3, 'Y')
         o.box(c, (L + w, depth, w), m, rot)
@@ -557,8 +576,8 @@ GOLEMS = [(52, 8.2, 1), (90, 8.6, 2), (128, 8.2, 3)]       # azimuth deg, radius
 PILLARS = [(-58, 8.7), (-12, 8.9), (-168, 8.9)]
 AIR_ORBS = [(22, 9.0, 7.2), (158, 9.0, 7.8)]
 LECTERN = (-128, 8.4)
-RUNESTONES = [-146, -34, 8, 172, 71, 109]
-LAMPS = [(-3.5, -9.9), (3.5, -9.9)]
+RUNESTONES = [8, 172, 71, 109]
+BASKETS = [-38, -142]      # fire baskets on the parapet (PointLights 1, 2)
 
 
 def stairs_gap(a):
@@ -646,7 +665,7 @@ def retaining_wall(o):
 def paving(o):
     rr = random.Random(9)
     # mortar bed under the outer slabs
-    o.loft([(RP + 0.25, PT), (7.3, PT)], 48, 'mortar')
+    o.loft([(RP + 0.25, PT), (7.3, PT)], 40, 'mortar')
     # outer slab bands (raised, chamfered), a few scorched
     bands = [(7.3, 9.0), (9.0, RP + 0.2)]
     for b, (r0, r1) in enumerate(bands):
@@ -666,12 +685,12 @@ def paving(o):
     # inner polished circle (smooth, special), flush with the slab tops
     z = PT + SLAB
     rings = [(7.3, 'brass'), (7.05, 'polished'), (6.85, 'rune'), (6.6, 'polished_b'), (4.65, 'rune'),
-             (4.45, 'polished'), (1.25, 'polished_b'), (0.0, None)]
-    o.loft([(7.35, PT), (7.35, z)], 48, 'stone_dark')
+             (4.45, 'polished'), (3.3, 'rune'), (3.1, 'polished_b'), (0.9, 'polished'), (0.0, None)]
+    o.loft([(7.35, PT), (7.35, z)], 40, 'stone_dark')
     for k in range(len(rings) - 1):
         r0, m = rings[k]
         r1 = rings[k + 1][0]
-        sides = 48 if r0 > 6 else (40 if r0 > 4 else 24)
+        sides = 40 if r0 > 4 else 24
         if m in ('polished', 'polished_b') and r0 - r1 > 1:
             o.loft([(r0, z), (r1, z)], sides, lambda kk, j, m=m: m if j % 2 else ('polished_b' if m == 'polished'
                                                                               else 'polished'))
@@ -681,23 +700,28 @@ def paving(o):
     for i in range(12):
         a = 2 * math.pi * (i + 0.5) / 12 - math.pi / 2
         x, y = 5.62 * math.cos(a), 5.62 * math.sin(a)
-        glyph(o, floor_frame(x, y, z, a - math.pi / 2), i, 1.2, 'rune_glyph', w=0.15, depth=0.05)
-    # hexagram of thin neon bars + small centre disc
-    for t in range(2):
-        pts = [(3.75 * math.cos(math.pi / 2 + t * math.pi + 2 * math.pi * k / 3),
-                3.75 * math.sin(math.pi / 2 + t * math.pi + 2 * math.pi * k / 3)) for k in range(3)]
-        for k in range(3):
-            (ax, ay), (bx, by) = pts[k], pts[(k + 1) % 3]
-            L = math.hypot(bx - ax, by - ay)
-            o.box(((ax + bx) / 2, (ay + by) / 2, z + 0.025), (L + 0.14, 0.14, 0.05), 'rune',
-                  Matrix.Rotation(math.atan2(by - ay, bx - ax), 3, 'Z'))
-    o.cyl(Matrix.Translation((0, 0, z + 0.05)), 0.55, 0.45, 0.1, 8, 'rune_glyph')
+        glyph(o, floor_frame(x, y, z, a - math.pi / 2), i, 1.2, 'rune_glyph', w=0.15, depth=0.03, flat=True)
+    # second rune ring: eight smaller runes between the inner neon rings
+    for i in range(8):
+        a = 2 * math.pi * (i + 0.25) / 8 - math.pi / 2
+        x, y = 3.88 * math.cos(a), 3.88 * math.sin(a)
+        glyph(o, floor_frame(x, y, z, a - math.pi / 2), i + 4, 0.72, 'rune_glyph', w=0.12, depth=0.03, flat=True)
+    # six target marks round the centre where students aim: wedges pointing in, alternating with small circles
+    for i in range(6):
+        a = 2 * math.pi * i / 6 + math.pi / 6
+        x, y = 2.05 * math.cos(a), 2.05 * math.sin(a)
+        if i % 2 == 0:
+            o.prism([(0.0, 0.75), (-0.42, -0.45), (0.42, -0.45)], 0.05, floor_frame(x, y, z + 0.025, a + math.pi / 2),
+                    'rune')
+        else:
+            o.loft([(0.5, z), (0.5, z + 0.05), (0.31, z + 0.05)], 12, 'rune', center=(x, y))
+    o.cyl(Matrix.Translation((0, 0, z + 0.04)), 0.42, 0.36, 0.08, 8, 'rune_glyph')
     # scorch marks: around the golems, the pillars and on the circle where spells land
     for deg, r, s in [(52, 6.9, 1.7), (90, 7.2, 1.9), (128, 6.8, 1.5), (-58, 7.6, 1.3), (-12, 7.7, 1.4),
                       (-168, 7.7, 1.2), (70, 9.6, 1.0), (110, 10.0, 1.1), (35, 4.0, 1.0), (150, 2.6, 0.9),
                       (-30, 10.0, 0.8)]:
         a = math.radians(deg)
-        splat(o, r * math.cos(a), r * math.sin(a), PT + SLAB + 0.035, s, 'soot', rr, n=8)
+        splat(o, r * math.cos(a), r * math.sin(a), PT + SLAB + 0.035, s, 'soot', rr, n=6)
     # loose cracked slabs knocked out of the paving by a spell
     for deg, r in ((100, 10.3), (-20, 9.4)):
         a = math.radians(deg)
@@ -775,78 +799,105 @@ def runestones(o):
 
 
 def golem(o, deg, r, variant):
+    """Training golem of hewn stone: every block is a chamfered, slightly irregular stone in one of 2-3 tones of the
+    same rock, scorched #2A2A2E where spells hit, the chest rune plate cracked round the rune, loose stones at the
+    feet. Variant 2 has frost over its left half, variant 3 lost its left forearm (it lies by the plinth)."""
     rr = random.Random(100 + variant)
     a = math.radians(deg)
     M0 = frame((r * math.cos(a), r * math.sin(a), PT + SLAB), face_center(a) + rr.uniform(-0.15, 0.15))
 
-    def L(x, y, z, yaw=0.0, roll=0.0):
-        return M0 @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(roll, 4, 'Y')
+    def L(x, y, z, yaw=0.0, roll=0.0, pitch=0.0):
+        return (M0 @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(roll, 4, 'Y')
+                @ Matrix.Rotation(pitch, 4, 'X'))
 
-    soot = 'stone_soot'
-    st = ['stone_a', 'stone_c', 'stone_b']
-    body = st[variant - 1]
-    o.cyl(L(0, 0, 0.3), 1.75, 1.6, 0.6, 8, 'stone_dark')
-    o.cyl(L(0, 0, 0.62), 1.62, 1.62, 0.06, 8, 'brass_dark')
+    main, light, dark = [('stone_c', 'stone_a', 'stone_dark'), ('stone_a', 'stone_b', 'stone_c'),
+                         ('stone_dark', 'stone_c', 'stone_a')][variant - 1]
+    sd = variant * 50
+
+    def rock(M, size, m, bev=0.16, taper=1.0, jit=0.07):
+        nonlocal sd
+        sd += 1
+        cbox(o, M, size, m, bev=bev, taper=taper, jit=jit, seed=sd)
+
+    # plinth: octagonal step of dark stone
+    o.cyl(L(0, 0, 0.3), 1.8, 1.62, 0.6, 8, 'stone_dark')
+    # feet and legs (slightly apart, knees bent a touch)
     for sx in (-1, 1):
-        o.box(L(sx * 0.68, -0.12, 0.98).to_translation(), (0.95, 1.25, 0.7), soot, L(0, 0, 0).to_3x3())
-        cbox(o, L(sx * 0.66, 0, 1.95, roll=sx * 0.05), (0.82, 0.82, 1.35), soot if variant != 2 else body, taper=1.12)
-    cbox(o, L(0, 0, 2.9), (2.0, 1.15, 0.72), body, bev=0.16)
-    cbox(o, L(0, 0.05, 4.32), (2.7, 1.55, 2.25), body, bev=0.22, taper=1.18)
-    o.box(L(0, -0.86, 4.4).to_translation(), (1.35, 0.24, 1.35), 'stone_b' if body != 'stone_b' else 'stone_c',
-          L(0, 0, 0).to_3x3())
-    glyph(o, L(0, -0.98, 4.4), [3, 7, 0][variant - 1], 0.95, 'rune_glyph', w=0.15, depth=0.07)
-    # soot on the chest: dark splashes beside the rune (they took the hits)
-    for k in range(2):
-        sx = -1 if k == 0 else 1
-        Mf = L(sx * 0.95, -0.92, 3.8 + 0.7 * k) @ Matrix.Rotation(math.pi / 2, 4, 'X')
+        rock(L(sx * 0.7, -0.15, 0.95, yaw=sx * 0.12), (1.0, 1.35, 0.7), dark, jit=0.06)
+        rock(L(sx * 0.66, 0.0, 1.95, roll=sx * 0.06), (0.86, 0.86, 1.4), main if variant != 3 else light, taper=1.15)
+    # pelvis block and the big torso stone, rune plate in a lighter tone set into the chest
+    rock(L(0, 0.02, 2.95), (2.0, 1.15, 0.75), dark, jit=0.05)
+    rock(L(0, 0.05, 4.35), (2.75, 1.6, 2.25), main, bev=0.24, taper=1.16, jit=0.06)
+    rock(L(0, -0.82, 4.4), (1.55, 0.36, 1.45), light, bev=0.1, jit=0.04)
+    g = [3, 7, 0][variant - 1]
+    glyph(o, L(0, -1.01, 4.4), g, 0.85, 'rune_glyph', w=0.14, depth=0.06)
+    # cracks running out from the rune to the plate's edges and on into the torso (thin dark slivers)
+    Mf = L(0, -1.02, 4.4) @ Matrix.Rotation(math.pi / 2, 4, 'X')        # local x/y = plate face, z = out
+    for t0, ln in ((0.6, 0.62), (2.3, 0.7), (3.9, 0.55), (5.3, 0.66)):
+        t0 += rr.uniform(-0.25, 0.25)
+        p0 = Vector((0.36 * math.cos(t0), 0.36 * math.sin(t0)))
+        k1 = t0 + rr.uniform(-0.45, 0.45)
+        p1 = p0 + Vector((ln * 0.55 * math.cos(k1), ln * 0.55 * math.sin(k1)))
+        k2 = k1 + rr.uniform(-0.6, 0.6)
+        p2 = p1 + Vector((ln * 0.5 * math.cos(k2), ln * 0.5 * math.sin(k2)))
+        for (pa, pb, wa, wb) in ((p0, p1, 0.07, 0.045), (p1, p2, 0.045, 0.0)):
+            d = (pb - pa).normalized()
+            nrm = Vector((-d.y, d.x))
+            pts = [pa - nrm * wa, pb - nrm * wb, pb + nrm * max(wb, 0.012), pa + nrm * wa]
+            o.face([Mf @ Vector((q.x, q.y, 0.0)) for q in pts], 'soot')
+    # scorch on the torso and the hit side (splashes on the front face)
+    for (sx, z, rad) in ((-1.0, 3.75, 0.48), (1.05, 5.0, 0.42), (-0.9, 5.15, 0.32)):
+        Ms = L(sx, -0.86 - 0.08 * (z - 3.4), z) @ Matrix.Rotation(math.pi / 2, 4, 'X')
         pts = []
-        for i in range(12):
-            t = 2 * math.pi * i / 12
-            rad = (0.5 if i % 2 == 0 else 0.4) * rr.uniform(0.85, 1.15)
-            pts.append(Mf @ Vector((rad * math.cos(t), rad * math.sin(t), 0.0)))
+        for i in range(10):
+            t = 2 * math.pi * i / 10
+            rad_ = rad * (1.0 if i % 2 == 0 else 0.72) * rr.uniform(0.85, 1.15)
+            pts.append(Ms @ Vector((rad_ * math.cos(t), rad_ * math.sin(t), 0.0)))
         o.face(pts, 'soot')
-    # shoulders, arms, fists (variant 3 lost its left forearm: it lies on the plinth)
+    # shoulders, upper arms, fists (fists scorched)
     for sx in (-1, 1):
-        o.ico(L(sx * 1.72, 0.05, 5.15) @ Matrix.Diagonal((0.85, 0.8, 0.7, 1)), body, sub=1, jit=0.12,
-              seed=200 + variant * 3 + sx)
-        cbox(o, L(sx * 1.9, 0.0, 4.15, roll=sx * 0.08), (0.78, 0.78, 1.35), body, taper=0.9)
-        if variant == 3 and sx == 1:
-            cbox(o, L(1.15, -1.05, 1.0, yaw=0.5, roll=1.35), (0.98, 0.98, 1.25), soot, bev=0.15)
-            o.box(L(1.95, 0.0, 3.45).to_translation(), (0.6, 0.6, 0.12), 'soot')
+        rock(L(sx * 1.78, 0.05, 5.1, roll=sx * 0.25), (1.2, 1.15, 0.9), light, bev=0.2, taper=0.8)
+        rock(L(sx * 1.95, 0.0, 4.05, roll=sx * 0.08), (0.82, 0.82, 1.4), main, taper=0.9)
+        if variant == 3 and sx == 1:      # forearm knocked off: it lies on the floor beside the plinth
+            rock(L(1.6, -1.55, 0.95, yaw=0.5, roll=1.4), (1.0, 1.0, 1.25), 'stone_soot', jit=0.08)
+            o.box(L(1.95, 0.0, 3.35).to_translation(), (0.6, 0.6, 0.1), 'soot', L(0, 0, 0).to_3x3())
             continue
-        cbox(o, L(sx * 2.02, -0.18, 2.95, roll=sx * 0.12), (1.0, 1.0, 1.3), soot, bev=0.16, taper=1.1)
+        rock(L(sx * 2.05, -0.2, 2.85, roll=sx * 0.12, pitch=0.15), (1.05, 1.05, 1.3), 'stone_soot', taper=1.12)
     # brass collar and the crystal head
-    o.cyl(L(0, 0.05, 5.6), 0.72, 0.6, 0.3, 8, 'brass')
+    o.cyl(L(0, 0.05, 5.62), 0.72, 0.6, 0.3, 6, 'brass')
     hm = 'crystal' if variant != 3 else 'crystal_dark'
-    o.crystal(L(0, 0.05, 5.6).to_translation(), (0, 0, 1), 2.1, 0.55, hm, twist=rr.random())
+    o.crystal(L(0, 0.05, 5.62).to_translation(), (0, 0, 1), 2.0, 0.55, hm, twist=rr.random())
     for sx in (-1, 1):
-        o.crystal(L(sx * 0.35, 0.1, 5.65).to_translation(), (sx * 0.55, 0.1, 1), 1.0, 0.3, 'crystal_dark',
+        o.crystal(L(sx * 0.35, 0.1, 5.67).to_translation(), (sx * 0.55, 0.1, 1), 0.95, 0.28, 'crystal_dark',
                   twist=rr.random())
+    # loose stones chipped off, lying round the feet on the plinth and the paving
+    for k, (x, y, z, s) in enumerate(((-1.3, -1.25, 0.66, 0.32), (-2.0, -1.0, -0.0, 0.38), (2.1, -0.6, 0.0, 0.3))):
+        o.ico(L(x, y, z + s * 0.45) @ Matrix.Diagonal((s * 1.3, s, s * 0.75, 1)), [dark, light, main, dark][k],
+              sub=0, jit=0.2, seed=sd + 10 * k)
     if variant == 2:
         frozen(o, L, rr)
 
 
 def frozen(o, L, rr):
-    """Left half (local +x) locked in ice: shards growing up the side, blobs over the arm and shoulder, frost on
-    the floor."""
-    for k, (x, y, h, tx, ty) in enumerate([(1.3, -0.6, 3.4, 0.3, -0.3), (2.1, 0.2, 4.6, 0.25, 0.1),
-                                            (1.6, 0.9, 3.0, 0.2, 0.5), (0.7, -1.0, 2.4, 0.05, -0.5),
-                                            (2.6, -0.5, 2.6, 0.6, -0.2), (1.0, 0.4, 5.4, 0.1, 0.05),
-                                            (2.3, 1.0, 2.0, 0.6, 0.6)]):
-        base = L(x, y, 0.4).to_translation()
-        d = (L(tx, ty, 1.0).to_3x3() @ Vector((tx, ty, 1.0)))
-        o.crystal(base, d, h, 0.32 + h * 0.06, 'ice', twist=rr.random())
-    for x, y, z, h, tx, ty in ((1.8, -0.1, 5.3, 1.6, 0.5, -0.2), (1.3, 0.2, 5.5, 1.3, 0.15, 0.3),
-                               (2.2, -0.4, 4.4, 1.2, 0.9, -0.3)):     # shards breaking out of the shoulder
-        o.crystal(L(x, y, z).to_translation(), L(0, 0, 0).to_3x3() @ Vector((tx, ty, 1.0)), h, 0.28, 'ice',
-                  twist=rr.random())
-    for (x, y, z, sx_, sy_, sz_) in [(1.85, -0.05, 4.2, 0.95, 0.9, 1.3), (1.75, 0.05, 5.2, 0.9, 0.85, 0.7),
-                                     (0.7, -0.1, 1.6, 0.75, 0.8, 1.2), (2.0, -0.2, 2.9, 0.85, 0.85, 0.9),
-                                     (1.1, -0.55, 4.0, 0.55, 0.4, 0.9), (0.75, -0.75, 4.7, 0.6, 0.35, 0.8),
-                                     (0.45, 0.0, 6.0, 0.5, 0.5, 0.9)]:
-        o.ico(L(x, y, z) @ Matrix.Diagonal((sx_, sy_, sz_, 1)), 'ice', sub=1, jit=0.25, seed=int(z * 100))
-    c = L(1.2, -0.4, 0).to_translation()
-    splat(o, c.x, c.y, PT + SLAB + 0.045, 2.6, 'frost', rr, n=9, inner=0.6)
+    """Frost over the left half (local +x): a translucent ice shell over the left leg, arm, shoulder and half of the
+    torso, short icicles hanging from the arm, a few low shards at the foot and a frost patch on the plinth. Nothing
+    rises above the shoulder or reaches towards the neighbouring golems."""
+    for M, size, taper in ((L(0.68, 0.0, 1.95, roll=0.06), (1.0, 1.0, 1.5), 1.12),
+                           (L(0.72, 0.05, 4.1), (1.55, 1.82, 2.45), 1.12),
+                           (L(1.8, 0.05, 5.12, roll=0.25), (1.36, 1.3, 1.04), 0.82),
+                           (L(1.96, 0.0, 4.05, roll=0.08), (0.98, 0.98, 1.55), 0.9),
+                           (L(2.06, -0.2, 2.85, roll=0.12, pitch=0.15), (1.2, 1.2, 1.45), 1.1)):
+        cbox(o, M, size, 'ice_shell', bev=0.2, taper=taper, jit=0.05, seed=int(size[2] * 100))
+    for x, y, z, h in ((1.75, -0.35, 2.2, 0.8), (2.3, 0.2, 2.25, 0.6), (2.25, -0.55, 3.35, 0.55)):                    # icicles hanging from fist and arm
+        o.crystal(L(x, y, z).to_translation(), L(0, 0, 0).to_3x3() @ Vector((0, 0, -1)), h, 0.11, 'ice', sides=5)
+    for x, y, h, tx in ((2.2, -0.4, 1.1, 0.5), (1.4, -1.3, 0.8, 0.3), (2.0, 0.7, 0.9, 0.6)):   # low shards
+        o.crystal(L(x, y, 0.55).to_translation(), L(0, 0, 0).to_3x3() @ Vector((tx, -0.2, 1.0)), h, 0.2, 'ice',
+                  sides=5, twist=rr.random())
+    for x, y, z, tx in ((2.1, 0.0, 5.45, 0.6), (1.5, -0.3, 5.55, 0.25)):       # two short shards on the shoulder
+        o.crystal(L(x, y, z).to_translation(), L(0, 0, 0).to_3x3() @ Vector((tx, 0.0, 1.0)), 0.8, 0.17, 'ice',
+                  sides=5, twist=rr.random())
+    c = L(1.1, -0.3, 0).to_translation()
+    splat(o, c.x, c.y, PT + SLAB + 0.045, 2.3, 'frost', rr, n=8, inner=0.65)
 
 
 def pillar(o, deg, r, idx):
@@ -870,7 +921,7 @@ def orb(o, c, ring=False, seed=0):
     if ring:
         rot = Matrix.Rotation(0.5, 4, 'X') @ Matrix.Rotation(0.3, 4, 'Y')
         g = []
-        n = 14
+        n = 10
         for i in range(n):
             t = 2 * math.pi * i / n
             ring_pts = []
@@ -914,18 +965,37 @@ def lectern(o):
     o.cyl(Matrix.Translation(C + Vector((0, 0, 0.05))), 0.16, 0.18, 0.08, 6, 'brass')
     o.cyl(Matrix.Translation(C + Vector((0, 0, 0.3))), 0.08, 0.08, 0.45, 6, 'candle')
     o.cyl(Matrix.Translation(C + Vector((0, 0, 0.63))), 0.06, 0.0, 0.22, 5, 'flame')
-    # lantern post beside the lectern (PointLight 3)
-    p = M @ Vector((-1.5, 0.4, 0))
-    lamp_post(o, p.x, p.y, PT + SLAB)
     # a stack of books and a small chest at its foot
     for k in range(3):
         o.box(M @ Vector((1.1, 0.3, 0.12 + 0.2 * k)), (0.7 - 0.06 * k, 0.5, 0.18),
               ['leather', 'cloth', 'leather'][k], Matrix.Rotation(0.3 * k, 3, 'Z') @ M.to_3x3())
 
 
+def fire_basket(o, deg):
+    """Iron fire basket on a stone block sitting on the parapet coping: tripod, open bowl with a rim, embers and
+    three tongues of flame (orange outside, warm amber inside, pale-gold core; never white)."""
+    a = math.radians(deg)
+    x, y, z = 11.4 * math.cos(a), 11.4 * math.sin(a), PT + 1.12
+    cbox(o, frame((x, y, z + 0.3), a), (1.25, 1.25, 0.6), 'stone_dark', bev=0.1, jit=0.04, seed=deg)
+    z += 0.6
+    for k in range(3):
+        t = a + 2 * math.pi * k / 3
+        o.box((x + 0.32 * math.cos(t), y + 0.32 * math.sin(t), z + 0.45), (0.1, 0.1, 0.95), 'iron',
+              Matrix.Rotation(t, 3, 'Z') @ Matrix.Rotation(-0.25, 3, 'Y'))
+    o.cyl(Matrix.Translation((x, y, z + 1.15)), 0.42, 0.78, 0.6, 8, 'iron')
+    o.cyl(Matrix.Translation((x, y, z + 1.47)), 0.84, 0.84, 0.08, 8, 'brass_dark', cap=False)
+    o.ico(Matrix.Translation((x, y, z + 1.42)) @ Matrix.Diagonal((0.68, 0.68, 0.16, 1)), 'fire_out', sub=0, jit=0.1,
+          seed=deg + 1)
+    for k, (dx, dy, h, r, m) in enumerate(((0.0, 0.0, 1.5, 0.44, 'fire_out'), (0.3, 0.15, 1.0, 0.3, 'fire_out'),
+                                          (-0.25, 0.2, 1.1, 0.3, 'fire_out'), (0.02, -0.05, 1.15, 0.3, 'fire_mid'),
+                                          (0.0, 0.0, 0.6, 0.18, 'fire_core'))):
+        o.cyl(Matrix.Translation((x + dx, y + dy, z + 1.45 + h / 2)) @ Matrix.Rotation(0.4 * k, 4, 'Z'), r, 0.0, h,
+              5, m)
+
+
 def platform_props(o):
-    for x, y in LAMPS:
-        lamp_post(o, x, y, PT + SLAB)
+    for deg in BASKETS:
+        fire_basket(o, deg)
     for i, (deg, r) in enumerate(PILLARS):
         pillar(o, deg, r, i)
     lectern(o)
@@ -982,9 +1052,9 @@ def env():
     mat('r_pine2', '#203C2A', 'SmoothPlastic', 0.9)
     mat('r_pine3', '#2B4C35', 'SmoothPlastic', 0.9)
     mat('r_trunk', '#3B2A1F', 'Wood', 0.9)
-    mat('r_peak', '#56637F', 'Rock', 0.95)
-    mat('r_peak2', '#617090', 'Rock', 0.95)
-    mat('r_snow', '#C2CCDE', 'Snow', 0.8)
+    mat('r_peak', '#3E4862', 'Rock', 0.95)
+    mat('r_peak2', '#45506C', 'Rock', 0.95)
+    mat('r_snow', '#7E8AA6', 'Snow', 0.8)
     mat('r_wall', '#7B7975', 'Slate', 0.9)
     mat('r_wall_dark', '#5E5C59', 'Slate', 0.9)
     rr = random.Random(5)
@@ -1078,14 +1148,16 @@ def env():
 
 
 def light_points():
-    """The four PointLights of the place (same positions as in WPISY.md)."""
+    """The four PointLights of the place (same positions as in WPISY.md): two fire baskets, the stair-foot lanterns,
+    the violet glow of the circle."""
+    fire = (1.0, 160 / 255, 90 / 255)
     warm = (1.0, 186 / 255, 110 / 255)
-    pts = [((x, y, PT + SLAB + 6.2), warm, 700, 0.4) for x, y in LAMPS]
-    deg, r = LECTERN
-    a = math.radians(deg)
-    M = frame((r * math.cos(a), r * math.sin(a), PT + SLAB), face_center(a) + math.pi + 0.35)
-    p = M @ Vector((-1.5, 0.4, 6.2))
-    pts.append(((p.x, p.y, p.z), warm, 600, 0.4))
+    pts = []
+    for deg in BASKETS:
+        a = math.radians(deg)
+        pts.append(((11.4 * math.cos(a), 11.4 * math.sin(a), PT + 1.12 + 0.6 + 2.4), fire, 900, 0.5))
+    yb = -math.sqrt(WALL_R ** 2 - STAIR_W ** 2) + 0.35 - STAIR_N * STAIR_RUN
+    pts.append(((0, yb - 0.4, 2.6), warm, 350, 0.4))
     pts.append(((0, 0, PT + 1.6), (0.48, 0.42, 1.0), 60, 1.5))
     return pts
 
