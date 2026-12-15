@@ -139,8 +139,9 @@ local Definitions: { [string]: Definition } = {
 	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze
 	UnfreezeExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-11: (npcId) end the freeze early (free)
 	BuyBackpack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (npcId, itemId)
-	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (inv index, vault index?)
-	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?" } }, -- (vault index, inv index?)
+	-- audyt-plecak2: the third argument moves only part of a stack (nil = all of it)
+	DepositItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?", "integer?" } }, -- (inv index, vault index?, amount?)
+	WithdrawItem = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer?", "integer?" } }, -- (vault index, inv index?, amount?)
 	MoveDeposit = { kind = "function", dir = "c2s", rate = 10, args = { "integer", "integer" } },
 	SortDeposit = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	Craft = { kind = "function", dir = "c2s", rate = 4, args = { "string" }, repeatable = true }, -- (recipeId)
@@ -458,6 +459,12 @@ local Definitions: { [string]: Definition } = {
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- przedmioty/depozyt (audyt-plecak2, DepositService, Logic/Deposit; all at the banker)
+	DepositStackAll = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- "Add to stacks" -> (ok, err, units moved)
+	DepositUpgrade = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- +Config.Deposit.upgradeSlots for gold
+	DepositGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the character's gold)
+	WithdrawGold = { kind = "function", dir = "c2s", rate = 2, args = { "integer?" } }, -- (amount? nil = all the vault's gold)
 }
 
 return table.freeze(Definitions)

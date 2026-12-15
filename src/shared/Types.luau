@@ -534,7 +534,7 @@ export type AccountData = {
 	characters: { [string]: CharacterData }, -- "1".."5" -> character (S121: slots 4-5 need passes to create)
 	lastCharacter: number?,
 	dragonShards: number,
-	deposit: { size: number, items: { [string]: ItemInstance } },
+	deposit: { size: number, items: { [string]: ItemInstance }, gold: number }, -- audyt-plecak2: gold (reconcile)
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
 	cosmetics: {

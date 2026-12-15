@@ -1,6 +1,7 @@
 --!strict
 -- Account vault (DESIGN §5.7): 60 slots shared by all characters of the account (+60 with the "Vault"
--- gamepass). Bound items are allowed. Uses the banker NPC; contents replicate under account.deposit.items.
+-- gamepass; audyt-plecak2: +4 x 10 for gold, the account's gold with no fee, "Add to stacks", part of a stack; the
+-- rules in Logic/Deposit). Bound items are allowed. Uses the banker NPC; contents replicate under account.deposit.items.
 -- Owner 2026-12-08 (POPRAWKI1 #6): teleport stones, the everlasting ones too, go through the deposit to another
 -- character of the account (an everlasting stone keeps its place and its rest, Logic/TeleportStone); the Portal Master
 -- binds them on pickup, so they never trade. (2026-11-01 to 12-08 an everlasting stone could not go in.)
@@ -9,9 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 
+local Analytics = require(script.Parent.Parent.Analytics)
+local Config = require(Shared.Config)
+local Deposit = require(Shared.Logic.Deposit)
 local Inventory = require(Shared.Logic.Inventory)
 local Net = require(Shared.Net)
-local Products = require(Shared.Data.Products)
 local Types = require(Shared.Types)
 
 local DepositService = {
@@ -31,8 +34,7 @@ end
 
 function DepositService.Size(player: Player): number
 	local data = account(player)
-	local base = if data then data.deposit.size else 60
-	return base + (if MonetizationService.HasPass(player, "vault") then Products.VAULT_PASS_SLOTS else 0)
+	return Deposit.size(if data then data.deposit.size else nil, MonetizationService.HasPass(player, "vault"))
 end
 
 local function syncSlots(player: Player, indices: { number })
@@ -50,74 +52,139 @@ local function nearBanker(player: Player): boolean
 	return NpcService.NearService(player, "deposit") ~= nil
 end
 
-local function deposit(player: Player, invIndex: number, depIndex: number?): (boolean, string?)
-	if InventoryService.IsTradeLocked(player) then
-		return false, "trade.error.locked"
+-- The banker's checks shared by every call: no trade open (gold and items are offered there), an account and a
+-- character, standing at the banker.
+local function ready(player: Player, tradeCheck: boolean): (Types.AccountData?, Types.CharacterData?, string?)
+	if tradeCheck and InventoryService.IsTradeLocked(player) then
+		return nil, nil, "trade.error.locked"
 	end
-	local data = account(player)
-	if not data or not PlayerStateService.GetCharacter(player) then
-		return false, "error.wrongPhase"
-	end
-	if not nearBanker(player) then
-		return false, "npc.error.tooFar"
-	end
-	local item = InventoryService.Get(player, invIndex)
-	if not item then
-		return false, "error.stale" -- W28: the click before already took it (silent on the client)
-	end
-	local size = DepositService.Size(player)
-	local items = data.deposit.items
-	if depIndex and depIndex >= 1 and depIndex <= size and items[tostring(depIndex)] == nil then
-		items[tostring(depIndex)] = item
-		InventoryService.SetSlot(player, invIndex, nil)
-		syncSlots(player, { depIndex })
-		return true, nil
-	end
-	local changed, leftover = Inventory.add(items, size, item, InventoryService.NewUid)
-	if leftover >= item.n then
-		return false, "deposit.full"
-	end
-	if leftover > 0 then
-		item.n = leftover
-		InventoryService.SetSlot(player, invIndex, item)
-	else
-		InventoryService.SetSlot(player, invIndex, nil)
-	end
-	syncSlots(player, changed)
-	return true, nil
-end
-
-local function withdraw(player: Player, depIndex: number, invIndex: number?): (boolean, string?)
 	local data = account(player)
 	local char = PlayerStateService.GetCharacter(player)
 	if not data or not char then
-		return false, "error.wrongPhase"
+		return nil, nil, "error.wrongPhase"
 	end
 	if not nearBanker(player) then
-		return false, "npc.error.tooFar"
+		return nil, nil, "npc.error.tooFar"
 	end
-	local key = tostring(depIndex)
-	local item = data.deposit.items[key]
-	if not item then
-		return false, "error.stale" -- W28: the click before already took it (silent on the client)
+	return data, char, nil
+end
+
+-- Mirrors backpack slots changed in place by Logic/Deposit (one sync, one InventoryService.Changed).
+local function syncInventory(player: Player, char: Types.CharacterData, indices: { number })
+	local slots: { [number]: Types.ItemInstance | false } = {}
+	for _, index in indices do
+		slots[index] = char.inventory[tostring(index)] or false
 	end
-	local capacity = InventoryService.CapacityOf(char, player)
-	if invIndex and invIndex >= 1 and invIndex <= capacity and InventoryService.Get(player, invIndex) == nil then
-		(data.deposit.items :: any)[key] = nil
-		InventoryService.SetSlot(player, invIndex, item)
-		syncSlots(player, { depIndex })
-		return true, nil
+	InventoryService.SetSlots(player, slots)
+end
+
+-- audyt-plecak2: `amount` moves part of a stack (the plecak lane's "Do depozytu" menu and Shift+click use nil).
+local function deposit(player: Player, invIndex: number, depIndex: number?, amount: number?): (boolean, string?)
+	local data, char, err = ready(player, true)
+	if not data or not char then
+		return false, err
 	end
-	local leftover = InventoryService.AddItem(player, item)
-	if leftover >= item.n then
-		return false, "inventory.full"
+	if not InventoryService.ValidTakeIndex(player, invIndex) then
+		return false, "error.stale"
 	end
-	if leftover > 0 then
-		item.n = leftover
-	else
-		(data.deposit.items :: any)[key] = nil
+	local fail, invChanged, depChanged = Deposit.transfer(
+		char.inventory,
+		invIndex,
+		data.deposit.items,
+		DepositService.Size(player),
+		depIndex,
+		amount,
+		"deposit.full",
+		InventoryService.NewUid
+	)
+	if fail then
+		return false, fail
 	end
-	syncSlots(player, { depIndex })
+	syncInventory(player, char, invChanged)
+	syncSlots(player, depChanged)
+	return true, nil
+end
+
+-- Items above the size (the pass lost) can still be taken out: the vault index is not checked against the size.
+local function withdraw(player: Player, depIndex: number, invIndex: number?, amount: number?): (boolean, string?)
+	local data, char, err = ready(player, false)
+	if not data or not char then
+		return false, err
+	end
+	local fail, depChanged, invChanged = Deposit.transfer(
+		data.deposit.items,
+		depIndex,
+		char.inventory,
+		InventoryService.CapacityOf(char, player),
+		invIndex,
+		amount,
+		"inventory.full",
+		InventoryService.NewUid
+	)
+	if fail then
+		return false, fail
+	end
+	syncSlots(player, depChanged)
+	syncInventory(player, char, invChanged)
+	return true, nil
+end
+
+-- "Add to stacks": everything in the backpack whose item already lies in the vault goes on top of it.
+local function stackAll(player: Player): (boolean, string?, number?)
+	local data, char, err = ready(player, true)
+	if not data or not char then
+		return false, err, nil
+	end
+	local invChanged, depChanged, units =
+		Deposit.stackAll(char.inventory, data.deposit.items, DepositService.Size(player), InventoryService.NewUid)
+	if units <= 0 then
+		return false,
+			if #Deposit.stackTargets(char.inventory, data.deposit.items, DepositService.Size(player)) > 0
+				then "deposit.full"
+				else "deposit.error.noStacks",
+			nil
+	end
+	syncInventory(player, char, invChanged)
+	syncSlots(player, depChanged)
+	return true, nil, units
+end
+
+-- +Config.Deposit.upgradeSlots for the character's gold (the account keeps it for every character).
+local function upgrade(player: Player): (boolean, string?)
+	local data, char, err = ready(player, true)
+	if not data or not char then
+		return false, err
+	end
+	local price = Deposit.nextPrice(data.deposit.size)
+	if not price then
+		return false, "deposit.error.maxSize"
+	end
+	if char.gold < price then
+		return false, "shop.error.gold"
+	end
+	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
+		return gold - price
+	end)
+	-- the next step from the bought count, so an odd saved size never sells more than #upgradePrices steps
+	local size = Config.Deposit.baseSize + (Deposit.upgrades(data.deposit.size) + 1) * Config.Deposit.upgradeSlots
+	PlayerStateService.Set(player, { "account", "deposit", "size" }, math.max(size, data.deposit.size))
+	Analytics.gold(player, -price, balance, "depositUpgrade")
+	return true, nil
+end
+
+-- Gold between the character and the account's vault, no fee. One synchronous step (no yield between the check and
+-- both writes), and the account and its characters are one profile saved together, so gold is never doubled or lost.
+local function moveGold(player: Player, amount: number?, toBank: boolean): (boolean, string?)
+	local data, char, err = ready(player, toBank)
+	if not data or not char then
+		return false, err
+	end
+	local fail, charGold, bankGold = Deposit.moveGold(char.gold, data.deposit.gold or 0, amount, toBank)
+	if fail then
+		return false, fail
+	end
+	PlayerStateService.Set(player, { "character", "gold" }, charGold)
+	PlayerStateService.Set(player, { "account", "deposit", "gold" }, bankGold)
 	return true, nil
 end
 
@@ -163,6 +230,14 @@ function DepositService.Start()
 	Net.Handle("WithdrawItem", withdraw)
 	Net.Handle("MoveDeposit", move)
 	Net.Handle("SortDeposit", sort)
+	Net.Handle("DepositStackAll", stackAll)
+	Net.Handle("DepositUpgrade", upgrade)
+	Net.Handle("DepositGold", function(player: Player, amount: number?)
+		return moveGold(player, amount, true)
+	end)
+	Net.Handle("WithdrawGold", function(player: Player, amount: number?)
+		return moveGold(player, amount, false)
+	end)
 end
 
 return DepositService

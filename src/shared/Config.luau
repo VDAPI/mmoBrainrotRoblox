@@ -364,6 +364,16 @@ local Config = {
 		},
 		maxSeconds = 14 * 24 * 3600,
 	},
+	-- przedmioty/depozyt (audyt-plecak2, owner 2026-12-15): the account vault (Logic/Deposit, DepositService). Starts at
+	-- baseSize; the banker sells upgradeSlots more per step for character gold (a gold sink outside the pace model; ~2
+	-- levels of income at 20, ~4-5 at 45-70, like the backpacks), the "Skarbiec" pass adds Products.VAULT_PASS_SLOTS on
+	-- top. The account's gold in the vault (shared by the characters, no fee) is capped at maxGold.
+	Deposit = {
+		baseSize = 60,
+		upgradeSlots = 10,
+		upgradePrices = { 5000, 20000, 60000, 150000 },
+		maxGold = 1000000000,
+	},
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
 	DefaultCapacity = 20, -- inventory slots without a backpack item
