@@ -924,8 +924,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				end
 			end
 		end
-		-- quality, decor, camera, whispers, who may join
-		T.expect(lists).toBe(5)
+		-- quality, decor, camera, whispers, who may join, who may challenge to a duel (2026-12-15)
+		T.expect(lists).toBe(6)
 		T.expect(string.find(src, "Size = UDim2.fromOffset(cycleWidth(keys), 44),", 1, true) ~= nil).toBe(true)
 		-- the loot filters (no keys: CYCLE_MIN wide): "Wył.", "Wszystko" and the rarity names
 		local loot = { "menu.off", "menu.all" }
