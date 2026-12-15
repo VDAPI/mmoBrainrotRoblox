@@ -91,9 +91,14 @@ local function card(e: Unlocks.Entry)
 		title = `{e.icon}  {Text.now(if e.warn then "unlock.warnTitle" else "unlock.title", { name = name })}`,
 		line = Text.now(if useTouch then touchKey else e.textKey, args),
 		accent = if e.warn then Theme.Iron.Warning else Theme.Brass.Bright,
-		action = if e.show then { text = Text.now("unlock.show"), run = function()
-			show(e)
-		end } else nil,
+		action = if e.show
+			then {
+				text = Text.now("unlock.show"),
+				run = function()
+					show(e)
+				end,
+			}
+			else nil,
 	})
 end
 

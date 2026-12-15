@@ -62,10 +62,7 @@ function HudReveal.button(id: string, stage: Stage): boolean
 end
 
 -- The level each view waits for once the tutorial is over (nil: none).
-local LEVEL: { [string]: number } = {}
-for id, level in Config.Onboarding.hud :: { [string]: number } do
-	LEVEL[id] = level
-end
+local LEVEL: { [string]: number } = table.clone(Config.Onboarding.hud :: { [string]: number })
 LEVEL.mail = Config.PlayerMail.minLevel
 LEVEL.arena = Arena.MIN_LEVEL
 LEVEL.mounts = Config.Mount.minLevel

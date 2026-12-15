@@ -6,7 +6,7 @@
 --   account.settings.seen: the one-sentence hint of a window's first opening (`win.<id>`, WINDOWS, the achHint
 --     pattern of S151b), the fishing card (`unlock.fishing`) and the login reward window that opens by itself once,
 --     on the first day after the tutorial (`loginAuto`).
--- Pure (Lune): tests/firsttime.spec.
+-- Pure (Lune): tests/unlocks.spec.
 
 local Unlocks = require("./Unlocks")
 
@@ -83,7 +83,11 @@ function FirstTime.with(map: any, key: string, on: boolean): { [string]: boolean
 			end
 		end
 	end
-	out[key] = if on then true else nil
+	if on then
+		out[key] = true
+	else
+		out[key] = nil
+	end
 	return out
 end
 

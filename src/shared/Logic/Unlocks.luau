@@ -111,13 +111,13 @@ local function sorted(list: { Entry }): { Entry }
 end
 
 Unlocks.LIST = table.freeze(sorted({
-	entry("paths", Progression.pathPointsEvery, { icon = "✦", window = "skills" }),
-	entry("blessing", firstBlessing(), { icon = "✧", window = "inventory" }),
+	entry("paths", Progression.pathPointsEvery, { icon = "★", window = "skills" }),
+	entry("blessing", firstBlessing(), { icon = "☆", window = "inventory" }),
 	entry("mail", Config.PlayerMail.minLevel, { icon = "✉", window = "mail", mark = "mail" }),
 	entry("dungeon", dungeonLevel, { icon = "☠", show = "dungeon" }),
 	entry("guild", Config.Onboarding.hud.guild, { icon = "🚩", window = "guild", mark = "guild" }),
 	entry("refund", Progression.freeRespecLevel - 1, { icon = "⚠", window = "skills", warn = true }),
-	entry("guildFound", GuildSkills.createLevel, { icon = "🏰", window = "guild", mark = "guild" }),
+	entry("guildFound", GuildSkills.Rules.createLevel, { icon = "🏰", window = "guild", mark = "guild" }),
 	entry("mounts", Config.Mount.minLevel, { icon = "🐎", window = "mounts", mark = "mounts" }),
 	entry("arena", Arena.MIN_LEVEL, { icon = "⚔", window = "arena", mark = "arena" }),
 	entry("worldboss", WorldBoss.minLevel(), { icon = "👑", show = "worldboss" }),

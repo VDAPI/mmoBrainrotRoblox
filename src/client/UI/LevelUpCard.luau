@@ -86,7 +86,7 @@ local function chipsOf(info: Info): ({ Chip }, { string })
 	if info.path > 0 then
 		local class = State.Get({ "character", "class" })
 		local soon = type(class) == "string" and not Paths.classHasPaths(class)
-		table.insert(chips, { big = `✦{info.path}`, caption = Text.now("levelup.path"), accent = false })
+		table.insert(chips, { big = `★{info.path}`, caption = Text.now("levelup.path"), accent = false })
 		table.insert(details, Text.now(if soon then "levelup.d.pathSoon" else "levelup.d.path", { n = info.path }))
 	end
 	if info.skill > 0 then
@@ -398,11 +398,9 @@ local function build(live: Live, info: Info, line: string?)
 		-- the moment: the card springs open, and folds to its title before it goes
 		task.defer(function()
 			if scale.Parent then
-				TweenService:Create(
-					scale,
-					TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-					{ Scale = 1 }
-				):Play()
+				TweenService
+					:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+					:Play()
 			end
 		end)
 		task.delay(math.max(0, NoticeQueue.SECONDS.levelUp - FOLD), function()

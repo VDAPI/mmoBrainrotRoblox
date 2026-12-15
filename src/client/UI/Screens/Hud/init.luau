@@ -82,6 +82,7 @@ local Text = require(script.Parent.Parent.Text)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local WeeklyClock = require(script.Parent.Parent.WeeklyClock)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
+local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local TargetFrame = require(script.TargetFrame)
@@ -530,11 +531,7 @@ local function barModel(scope: Scope, props: Props): BarModel
 		local need = if locked then locked(Fusion.peek :: any) else nil
 		if need then
 			-- start-R02: a locked view only says when it opens
-			Toast.push(
-				Text.now("hud.locked.toast", { name = Text.now(entry.tooltipKey), level = need }),
-				"info",
-				4
-			)
+			Toast.push(Text.now("hud.locked.toast", { name = Text.now(entry.tooltipKey), level = need }), "info", 4)
 			return
 		end
 		local custom = entry.open
@@ -587,51 +584,51 @@ local function menuButtons(
 		local action = HudMenu.KEYS[entry.id]
 		local need = lockedLevel(scope, entry)
 		local button = IconButton(scope, {
-				Name = entry.id,
-				LayoutOrder = scope:Computed(function(use): number
-					return placeOf(use(model.layout))[entry.id] or 0
-				end),
-				Icon = if need
-					then scope:Computed(function(use): string
-						return if use(need) then LOCK_GLYPH else entry.icon
-					end)
-					else entry.icon,
-				ArtKey = if need
-					then scope:Computed(function(use): string?
-						return if use(need) then nil else entry.art or UiArt.menu(entry.id)
-					end)
-					else entry.art or UiArt.menu(entry.id), -- S119
-				Hotkey = if action then Keybinds.Label(scope, action) else nil,
-				Tooltip = if need
-					then scope:Computed(function(use): string
-						local name = Text.get(use, entry.tooltipKey)
-						local level = use(need)
-						return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
-					end)
-					else Text.T(scope, entry.tooltipKey),
-				-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
-				Active = if entry.id == "inventory"
-					then scope:Computed(function(use): boolean
-						return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
-					end) -- owner 2026-12-09: the gear ("menu") opens the settings window
+			Name = entry.id,
+			LayoutOrder = scope:Computed(function(use): number
+				return placeOf(use(model.layout))[entry.id] or 0
+			end),
+			Icon = if need
+				then scope:Computed(function(use): string
+					return if use(need) then LOCK_GLYPH else entry.icon
+				end)
+				else entry.icon,
+			ArtKey = if need
+				then scope:Computed(function(use): string?
+					return if use(need) then nil else entry.art or UiArt.menu(entry.id)
+				end)
+				else entry.art or UiArt.menu(entry.id), -- S119
+			Hotkey = if action then Keybinds.Label(scope, action) else nil,
+			Tooltip = if need
+				then scope:Computed(function(use): string
+					local name = Text.get(use, entry.tooltipKey)
+					local level = use(need)
+					return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
+				end)
+				else Text.T(scope, entry.tooltipKey),
+			-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
+			Active = if entry.id == "inventory"
+				then scope:Computed(function(use): boolean
+					return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
+				end) -- owner 2026-12-09: the gear ("menu") opens the settings window
 
-					elseif entry.id == "menu" then props.IsOpen("settings")
-					else props.IsOpen(entry.id),
-				Badge = model.badges[entry.id],
-				Visible = scope:Computed(function(use): boolean
-					return placeOf(use(model.layout))[entry.id] ~= nil
-				end),
-				OnSecondary = function()
-					model.toggle(entry.id)
-				end,
-				SecondaryHold = HudBar.HOLD,
-				OnClick = function()
-					model.activate(entry)
-					if after then
-						after()
-					end
-				end,
-			})
+				elseif entry.id == "menu" then props.IsOpen("settings")
+				else props.IsOpen(entry.id),
+			Badge = model.badges[entry.id],
+			Visible = scope:Computed(function(use): boolean
+				return placeOf(use(model.layout))[entry.id] ~= nil
+			end),
+			OnSecondary = function()
+				model.toggle(entry.id)
+			end,
+			SecondaryHold = HudBar.HOLD,
+			OnClick = function()
+				model.activate(entry)
+				if after then
+					after()
+				end
+			end,
+		})
 		HudIntro.attach(scope, button, entry.id) -- start-R02: a button that just appeared pulses with one sentence
 		table.insert(buttons, button)
 	end
@@ -1054,7 +1051,7 @@ local function actionBar(scope: Scope, props: Props): Instance
 	return bar
 end
 
-local function expBar(scope: Scope): Instance
+local function expBar(scope: Scope): { Instance }
 	local level = number(scope, { "character", "level" })
 	local exp = number(scope, { "character", "exp" })
 	local need = scope:Computed(function(use): number
@@ -1064,12 +1061,14 @@ local function expBar(scope: Scope): Instance
 	-- UI plan phase 2 (Studio audit 2026-10-31, too many numbers at rest): the percentage only while the pointer is over
 	-- the bar (the tooltip adds the points); a touch screen shows it in the tooltip of a long press
 	local hovered = scope:Value(false)
+	local barAt = HudSlots.at(scope, "expBar")
+	local barSize = HudSlots.sizeOf(scope, "expBar")
 	local bar = Bar(scope, {
 		Name = "Exp",
 		-- UI plan phase 2: thinner and 2 lower (was 16 tall, 4 up): the chat in the lower left corner ends a few pixels
 		-- above it (Studio 2026-10-31: they touched); package A: the zone map's EXP line (Logic/HudZones.EXP_BAR)
 		Position = HudSlots.at(scope, "expBar"),
-		Size = HudSlots.sizeOf(scope, "expBar"),
+		Size = barSize,
 		Value = exp,
 		Max = need,
 		Color = Theme.Resource.Exp,
@@ -1109,6 +1108,66 @@ local function expBar(scope: Scope): Instance
 			})
 		end)
 	)
+	-- start-R02 (audit "start_wow" P5): a thin line over the bar's right end names the nearest level that brings
+	-- something ("Poz. 5: Poczta"), the full list of that level under its tooltip; not on a touch screen (no room)
+	local nextUp = scope:Computed(function(use): Unlocks.Next?
+		return Unlocks.nextReward(use(level))
+	end)
+	local function nextNames(use: Fusion.Use, n: Unlocks.Next): { string }
+		local names: { string } = {}
+		for _, id in n.ids do
+			local e = Unlocks.get(id)
+			if e then
+				table.insert(names, `{e.icon} {Text.get(use, e.nameKey)}`)
+			end
+		end
+		if n.gift then
+			table.insert(names, `🎁 {Text.get(use, "hud.next.gift")}`)
+		end
+		return names
+	end
+	local nextLine = scope:New("TextLabel")({
+		Name = "NextReward",
+		AnchorPoint = Vector2.new(1, 1),
+		-- over the bar's right end (the bar clips its children, so the line is its sibling)
+		Position = scope:Computed(function(use): UDim2
+			local at: UDim2 = use(barAt)
+			local size: UDim2 = use(barSize)
+			return at + UDim2.new(size.X.Scale, size.X.Offset - 4, 0, -2)
+		end),
+		Size = UDim2.fromOffset(0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Active = true,
+		Text = scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			local names = nextNames(use, n)
+			return Text.get(use, "hud.next", { level = n.level, what = names[1] or "" })
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return use(nextUp) ~= nil and use(Device.Touch) ~= true
+		end),
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Brass.Bright,
+		TextStrokeColor3 = Theme.Shade,
+		TextStrokeTransparency = 0.5,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	Tooltip.attach(
+		scope,
+		nextLine :: GuiObject,
+		scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			return `{Text.get(use, "hud.next.info", { level = n.level })}\n{table.concat(nextNames(use, n), "\n")}`
+		end)
+	)
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze shows as an ice cube over the bar's left end, its tooltip says
 	-- where to unfreeze (Logic/ExpFreeze)
 	-- (owner 2026-12-11: until character.expFrozenUntil, the tooltip shows the time left; WeeklyClock ticks every 20 s)
@@ -1143,7 +1202,7 @@ local function expBar(scope: Scope): Instance
 			)}`
 		end)
 	)
-	return bar
+	return { bar, nextLine }
 end
 
 -- W29: the menu on a phone in landscape: a button left of the minimap opens the menu's buttons (and the login reward
@@ -1367,7 +1426,7 @@ local function Hud(scope: Scope, props: Props): Instance
 					end
 				end
 			),
-			expBar(scope),
+			expBar(scope) :: any,
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),

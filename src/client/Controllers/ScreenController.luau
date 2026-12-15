@@ -186,10 +186,15 @@ end
 local tutorialState = State.Value({ "character", "tutorial" })
 local levelState = State.Value({ "character", "level" })
 local guildState = State.Value({ "character", "guildId" })
+local mailState = State.Value({ "mail" })
 
 local function viewOf(use: Fusion.Use, id: string): HudReveal.View
 	local level = use(levelState)
-	local owns = if id == "mounts" then use(MountController.Access) == true else false
+	-- a mount bought early shows the stable; parcels waiting (a level gift mailed) show the mail before its level
+	local owns = if id == "mounts"
+		then use(MountController.Access) == true
+		elseif id == "mail" then Mail.badge(use(mailState)) > 0
+		else false
 	return HudReveal.view(id, HudReveal.stage(use(tutorialState)), {
 		level = if type(level) == "number" then level else 1,
 		guild = use(guildState) ~= nil,
@@ -396,6 +401,8 @@ end
 
 -- start-R02: the views usable now (shown, not locked) of the pinned bar; one that joins them later in this HUD pulses
 -- with its sentence (UI/HudIntro). What shows when the HUD is built is the baseline (no pulse on entering).
+local REVEAL_SETTLE = 4
+
 local function watchReveal(scope: Scope)
 	HudIntro.reset()
 	local saved = State.Value({ "account", "settings", "hudBar" })
@@ -415,8 +422,14 @@ local function watchReveal(scope: Scope)
 		return out
 	end)
 	local before = Fusion.peek(usable)
+	-- the character's state may still be arriving: what changes in the first seconds is the baseline too
+	local settled = os.clock() + REVEAL_SETTLE
 	scope:Observer(usable):onChange(function()
 		local now = Fusion.peek(usable)
+		if os.clock() < settled then
+			before = now
+			return
+		end
 		local fresh: { string } = {}
 		for _, id in HudBar.pinned(Fusion.peek(saved)) do
 			if now[id] and not before[id] then
