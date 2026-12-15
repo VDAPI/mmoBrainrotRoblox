@@ -11932,7 +11932,7 @@ return {
 	["hud.layout.el.tourney"] = "Turniej",
 	["hud.layout.el.elite"] = "Elity II",
 	["hud.layout.el.timers"] = "Minutniki",
-	["hud.layout.el.questTracker"] = "Zadania",
+	["hud.layout.el.questTracker"] = "Questy",
 	["hud.layout.el.chip"] = "Ukryte panele (+N)",
 	["hud.layout.el.card"] = "Karta łupu",
 	["hud.layout.el.chat"] = "Czat",
