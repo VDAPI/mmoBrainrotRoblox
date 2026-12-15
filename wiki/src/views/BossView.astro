@@ -55,7 +55,7 @@ const rarityOrder = (key: string) => rarities().findIndex((r) => r.key === key);
 const dungeon = boss ? getMap(boss.dungeon) : undefined;
 const cave = boss?.gateCave ? caveOf(boss.gateCave) : undefined;
 const gate = boss ? load("portals").portals.find((p) => p.kind === "dungeon" && p.target === boss.dungeon) : undefined;
-const stone = boss ? getItem(`stone_dungeon_${boss.region}`) : undefined;
+const stone = boss ? getItem("stone_map") : undefined; // 2026-12-15: the dungeon stones became the Stone of Travel's place "before the dungeon"
 const bind = t(lang, "tooltip.bind");
 const pity = boss
   ? (["legendary", "mythic"] as const).map((k) => ({ key: k, line: boss.personal[k], rarity: k === "legendary" ? "legendary" : "mythic" }))

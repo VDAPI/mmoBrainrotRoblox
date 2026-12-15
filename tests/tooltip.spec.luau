@@ -446,7 +446,7 @@ T.describe("TooltipModel.details (S68)", function()
 		end
 		local none = Locale.T("tooltip.detail.pvp.none", nil, "pl")
 		T.expect((rowOf(details("vs_undead"), "pvp") :: any).text).toBe(none)
-		local only = Locale.T("tooltip.detail.pvp.only", { pvp = "0,6" }, "pl")
+		local only = Locale.T("tooltip.detail.pvp.only", { pvp = "0,75–0,35" }, "pl")
 		T.expect(Combat.pvpModifier).toBe(0.6)
 		T.expect((rowOf(details("vs_mage"), "pvp") :: any).text).toBe(only)
 		local cap = rowOf(details("res_undead"), "cap") :: any
@@ -483,7 +483,7 @@ T.describe("TooltipModel.details (S68)", function()
 					local pvpKey = `trait.{traitId}.pvp`
 					if Locale.has(pvpKey, lang) then
 						local args: any = TooltipModel.traitArgs(traitId, (ItemRoll.trait(item) :: any).power, lang)
-						args.dot = if lang == "pl" then "0,6" else "0.6"
+						args.dot = if lang == "pl" then "0,75–0,35" else "0.75–0.35" -- 2026-12-15 pvp_balans: by level
 						args.frost = if lang == "pl" then "0,5" else "0.5"
 						T.expect((rowOf(details, "pvp") :: any).text).toBe(Locale.T(pvpKey, args, lang))
 					end
@@ -906,38 +906,34 @@ T.describe("TooltipModel compact caps (owner 2026-11-10)", function()
 		end
 	)
 
-	T.it(
-		"the everlasting dungeon stones and the Scroll of Protection: a short line here, the whole text in full",
-		function()
-			for _, id in { "stone_dungeon_ashen_perm", "stone_dungeon_duskwood_perm", "scroll_protection" } do
-				for _, lang in { "pl", "en" } do
-					local item: any = ItemRoll.makeStack(id, 1, "short")
-					local short =
-						TooltipModel.build(item, nil, { lang = lang, view = "compact", input = "touch" }).lines
-					local full = TooltipModel.build(item, nil, { lang = lang }).lines
-					local compactEffect, fullEffect
-					for _, line in short do
-						if line.role == "effect" then
-							compactEffect = line.text
-						end
+	T.it("the Scroll of Protection: a short line here, the whole text in full", function()
+		for _, id in { "scroll_protection" } do
+			for _, lang in { "pl", "en" } do
+				local item: any = ItemRoll.makeStack(id, 1, "short")
+				local short = TooltipModel.build(item, nil, { lang = lang, view = "compact", input = "touch" }).lines
+				local full = TooltipModel.build(item, nil, { lang = lang }).lines
+				local compactEffect, fullEffect
+				for _, line in short do
+					if line.role == "effect" then
+						compactEffect = line.text
 					end
-					for _, line in full do
-						if line.role == "effect" then
-							fullEffect = line.text
-						end
-					end
-					T.expect(compactEffect ~= nil and fullEffect ~= nil).toBe(true)
-					T.expect({ id, lang, TooltipModel.visible(fullEffect) > TooltipModel.COMPACT_LINE })
-						.toEqual({ id, lang, true })
-					T.expect({ id, lang, TooltipModel.visible(compactEffect) <= TooltipModel.COMPACT_LINE })
-						.toEqual({ id, lang, true })
-					-- the details are a tap away: "More ▸" ends the short view on touch
-					T.expect(short[#short].role).toBe("moreHint")
-					T.expect(short[#short].text).toBe(Locale.T("ui.details.more", nil, lang))
 				end
+				for _, line in full do
+					if line.role == "effect" then
+						fullEffect = line.text
+					end
+				end
+				T.expect(compactEffect ~= nil and fullEffect ~= nil).toBe(true)
+				T.expect({ id, lang, TooltipModel.visible(fullEffect) > TooltipModel.COMPACT_LINE })
+					.toEqual({ id, lang, true })
+				T.expect({ id, lang, TooltipModel.visible(compactEffect) <= TooltipModel.COMPACT_LINE })
+					.toEqual({ id, lang, true })
+				-- the details are a tap away: "More ▸" ends the short view on touch
+				T.expect(short[#short].role).toBe("moreHint")
+				T.expect(short[#short].text).toBe(Locale.T("ui.details.more", nil, lang))
 			end
 		end
-	)
+	end)
 
 	T.it('the more view: under the details key on PC (Left Alt by default), under "More ▸" on touch', function()
 		local KeybindData = require("../src/shared/Data/Keybinds")

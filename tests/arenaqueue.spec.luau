@@ -785,7 +785,10 @@ T.describe("ArenaQueue H7: wiring of the server modules", function()
 		-- owner 2026-11-01: the map stone's places are one rule (Logic/TeleportStone.isMapPlace) for the server's trip,
 		-- the binding of the everlasting stone and the picker
 		has("src/shared/Logic/TeleportStone.luau", 'map.biome == "dungeon" or map.serverModes ~= nil then')
-		has("src/server/Services/TravelService.luau", "TeleportStone.isMapPlace(mapId, char.visitedMaps)")
+		has(
+			"src/server/Services/TravelService.luau",
+			"TeleportStone.isMapPlace(mapId, if kept then { [mapId] = true } else char.visitedMaps)"
+		)
 		has("src/client/UI/Screens/StonePicker.luau", "TeleportStone.mapPlaces(use(visited))")
 	end)
 

@@ -2704,6 +2704,10 @@ motions.drive = {
 	variants = { crossbowOf(driveKeys) },
 }
 
+-- Hunter A (seeds of P0; P3 and P4 own these): Hunter's Snare throws like Venom Snare, Dive is the Falcon's call.
+motions.huntersSnare = motions.venomSnare
+motions.falconDive = motions.falcon
+
 -- S144 (DESIGN-18 §6.3): the Hunter pools' new skills from the shooting rigs (S115: one function per shot, the crossbow
 -- variant through crossbowOf; the Crossbow's skills always play it, the Bow's with a crossbow only in AnimLab).
 -- Heavy Bolt (the Crossbow's S1): the weapon brought up from the hip (0.12), braced with the left foot forward and the

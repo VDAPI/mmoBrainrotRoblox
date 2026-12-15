@@ -15,16 +15,27 @@ function BossScaling.hpMultiplier(): number
 end
 
 -- Owner 2026-12-09 (Data/Bosses.FEW): HP and damage multipliers of a dungeon boss against a party of `party` players
--- (HP: the party at the start of the fight; damage: the members on the arena map now). The world boss and 3+ players: 1.
+-- (HP: the party at the start of the fight; damage: the members on the arena map now). 2026-12-15: every party size
+-- has its row (5+ = the last), 2+ players also x the boss's `partyHp`. The world boss: 1.
 function BossScaling.fewMul(def: Bosses.BossDef, party: number): (number, number)
 	if def.world then
 		return 1, 1
 	end
-	local few = Bosses.FEW[math.max(1, math.floor(party))]
-	if not few then
-		return 1, 1
+	local n = math.clamp(math.floor(party), 1, #Bosses.FEW)
+	local few = Bosses.FEW[n]
+	local hp = few.hp * (if n >= 2 then def.partyHp or 1 else 1)
+	return hp, few.damage
+end
+
+-- 2026-12-15 (Data/Bosses.FEW `channel`): the share of the boss's max HP a channel's breakPct counts from (a party of
+-- `party` at the start of the fight): the break needs as much damage as before the party HP rows. The world boss: 1.
+function BossScaling.channelShare(def: Bosses.BossDef, party: number): number
+	if def.world then
+		return 1
 	end
-	return few.hp, few.damage
+	local hp = BossScaling.fewMul(def, party)
+	local few = Bosses.FEW[math.clamp(math.floor(party), 1, #Bosses.FEW)]
+	return few.channel / hp
 end
 
 -- Owner 2026-12-09 (Data/Bosses.FURY): the share of max HP the fury pulse number `pulse` (1-based) takes off.
@@ -65,6 +76,14 @@ function BossScaling.phaseFor(hpFraction: number, thresholds: { number }): numbe
 		end
 	end
 	return phase
+end
+
+-- lochy-R01 (Grimrok P6): the helpers of a summon for a party of `party` (Data/Bosses Summon.byParty: [1] solo, [2] a
+-- pair; a bigger party and a summon without it: `count`).
+function BossScaling.summonCount(summon: Bosses.Summon, party: number): number
+	local byParty = summon.byParty
+	local n = math.max(1, math.floor(party))
+	return if byParty and byParty[n] then byParty[n] else summon.count
 end
 
 -- Attempts at this boss today (S30: runs store { day = UTC day number, n = attempts that day }). Since 2026-10-10 a

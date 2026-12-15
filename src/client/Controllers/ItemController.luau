@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local ActionMenu = require(script.Parent.Parent.UI.Components.ActionMenu)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
+local ChatLink = require(script.Parent.Parent.UI.ChatLink)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
@@ -70,6 +71,8 @@ function ItemController.ItemAt(slotId: string): ItemInstance?
 		return State.Get({ "account", "deposit", "items", rest })
 	elseif kind == "gv" then
 		return State.Get({ "guild", "vault", rest }) -- S159g: the guild vault
+	elseif kind == "trade" then
+		return State.Get({ "trade", "mine", "items", tonumber(rest) or 0 }) -- my side of the trade table (an array)
 	elseif kind == "pot" then
 		local id = State.Get({ "character", "potionBar", rest })
 		if not id then
@@ -198,7 +201,7 @@ function ItemController.Use(index: number)
 	local def = item and Items.get(item.id)
 	local use = def and def.use
 	-- Owner 2026-11-01 (Logic/TeleportStone): a resting everlasting stone says how long it still rests; an Everlasting
-	-- Map or Dungeon Stone already set goes straight to its place, through UseItem; an unset one asks in the picker.
+	-- Stone of Travel already set goes straight to its place, through UseItem; an unset one asks in the picker.
 	-- Owner 2026-12-09: a Map Stone set to a map before the places came asks for its place on that map (only).
 	local keep = use ~= nil and use.keep == true
 	if item and keep and use and use.kind == "teleport" then
@@ -213,11 +216,11 @@ function ItemController.Use(index: number)
 		item
 		and use
 		and use.kind == "teleport"
-		and (use.target == "map" or use.target == "dungeon")
+		and use.target == "map"
 		and not (keep and TeleportStone.isSet(item, def))
 	then
 		local fixed = if keep and TeleportStone.needsPlace(item, def) then item.at else nil
-		GatherController.OpenStonePicker(index, use.target, keep, fixed)
+		GatherController.OpenStonePicker(index, keep, fixed)
 		return
 	end
 	local blessing = State.Get({ "character", "blessing" })
@@ -306,6 +309,34 @@ function ItemController.Split(index: number)
 	})
 end
 
+-- Audit 2026-12-15 (handel P3): puts backpack `index` on the trade table; a stack asks how many (empty: all of it).
+function ItemController.TradeAdd(index: number)
+	local item = State.Get({ "character", "inventory", tostring(index) })
+	if not item then
+		return
+	end
+	if item.n < 2 then
+		invoke("TradeAddItem", index)
+		return
+	end
+	WindowManager.ShowModal({
+		Title = Text.now("trade.amount.title"),
+		Message = Text.now("trade.amount.message", { name = ItemText.name(item.id), max = item.n }),
+		ConfirmText = Text.now("trade.amount.confirm"),
+		CancelText = Text.now("common.cancel"),
+		Input = { Placeholder = tostring(item.n), MaxLength = 5 },
+		OnConfirm = function(text: string): (boolean, string?)
+			local amount = tonumber(text)
+			local count = if amount then math.clamp(math.floor(amount), 1, item.n) else nil
+			local ok, err, args = Net.Invoke("TradeAddItem", index, count)
+			if ok then
+				return true, nil
+			end
+			return false, Text.now(err or "error.internal", if type(args) == "table" then args else nil)
+		end,
+	})
+end
+
 function ItemController.SetPotion(kind: string, itemId: string?)
 	invoke("SetPotionSlot", kind, itemId)
 end
@@ -327,8 +358,20 @@ function ItemController.UsePotion(kind: string)
 end
 
 -- Primary action of a slot (double click / tap again).
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P8): the action menu (defined below) for a second tap on touch.
+local openMenu: (slotId: string) -> ()
+
+local function touching(): boolean
+	return UserInputService:GetLastInputType() == Enum.UserInputType.Touch
+end
+
 function ItemController.Activate(slotId: string)
 	local kind, rest = parse(slotId)
+	if (kind == "gv" or (kind == "inv" and DragDrop.VaultHandler ~= nil)) and touching() then
+		-- touch with the guild stash open: a second tap asks (Take / Put in) instead of acting at once
+		openMenu(slotId)
+		return
+	end
 	if kind == "inv" then
 		local index = tonumber(rest) :: number
 		local item = ItemController.ItemAt(slotId)
@@ -338,13 +381,19 @@ function ItemController.Activate(slotId: string)
 		end
 		if State.Get({ "trade" }) ~= nil then
 			-- While trading, double-click puts the item on the table.
-			invoke("TradeAddItem", index)
+			ItemController.TradeAdd(index)
 			return
 		end
 		if def.slot then
 			ItemController.Equip(index, nil)
 		else
 			ItemController.Use(index)
+		end
+	elseif kind == "trade" then
+		-- audit 2026-12-15 (handel P7): a tap only selects (the description); a second tap / double-click takes it off
+		local item = ItemController.ItemAt(slotId)
+		if item then
+			invoke("TradeRemoveItem", item.uid)
 		end
 	elseif kind == "eq" then
 		ItemController.Unequip(rest, nil)
@@ -397,6 +446,14 @@ local function onDrop(from: string, to: string)
 	if intoOverflow(toKind, toRest) then
 		return
 	end
+	if fromKind == "trade" then
+		-- audit 2026-12-15 (handel P7): dragged off my side of the trade table
+		local item = ItemController.ItemAt(from)
+		if item and to ~= from then
+			invoke("TradeRemoveItem", item.uid)
+		end
+		return
+	end
 	if fromKind == "inv" and toKind == "inv" then
 		invoke("MoveItem", tonumber(fromRest), tonumber(toRest))
 	elseif fromKind == "inv" and toKind == "eq" then
@@ -430,7 +487,7 @@ local function onDrop(from: string, to: string)
 			sell(tonumber(fromRest) :: number)
 		end
 	elseif fromKind == "inv" and toKind == "trade" then
-		invoke("TradeAddItem", tonumber(fromRest))
+		ItemController.TradeAdd(tonumber(fromRest) :: number)
 	elseif (fromKind == "inv" or fromKind == "eq") and toKind == "smith" then
 		-- S134j: the Transmute tab's anvil ("smith:reroll") sets its own target
 		if toRest == "reroll" then
@@ -463,20 +520,48 @@ function ItemController.CloseMenu()
 end
 
 -- Action menu of a held slot (touch, S29): what a tap-tap or drag could do, as buttons.
-local function openMenu(slotId: string)
+openMenu = function(slotId: string)
 	local kind, rest = parse(slotId)
 	local item = ItemController.ItemAt(slotId)
 	local def = item and Items.get(item.id)
-	if not item or not def or (kind ~= "inv" and kind ~= "eq") then
+	if not item or not def or (kind ~= "inv" and kind ~= "eq" and kind ~= "trade" and kind ~= "gv") then
 		return
 	end
 	local options: { ActionMenu.Option } = {}
-	if kind == "inv" then
+	if kind == "trade" then
+		-- audit 2026-12-15 (handel P7): held / right-clicked on my side of the table
+		table.insert(options, {
+			label = Text.now("trade.take"),
+			variant = "primary",
+			run = function()
+				invoke("TradeRemoveItem", item.uid)
+			end,
+		})
+	elseif kind == "gv" then
+		-- 2026-12-15 (skarbiec P8): a guild stash item
+		table.insert(options, {
+			label = Text.now("inventory.action.vaultTake"),
+			variant = "primary",
+			run = function()
+				invoke("GuildTakeItem", tonumber(rest), nil)
+			end,
+		})
+	elseif kind == "inv" then
 		local index = tonumber(rest) :: number
+		local vault = DragDrop.VaultHandler
+		if vault then
+			table.insert(options, {
+				label = Text.now("inventory.action.vaultPut"),
+				variant = "primary",
+				run = function()
+					vault(index)
+				end,
+			})
+		end
 		if def.slot then
 			table.insert(options, {
 				label = Text.now("inventory.action.equip"),
-				variant = "primary",
+				variant = if vault then "secondary" else "primary",
 				run = function()
 					ItemController.Equip(index, nil)
 				end,
@@ -491,7 +576,7 @@ local function openMenu(slotId: string)
 			end
 			table.insert(options, {
 				label = Text.now(label),
-				variant = "primary",
+				variant = if vault then "secondary" else "primary",
 				run = function()
 					ItemController.Use(index)
 				end,
@@ -521,7 +606,7 @@ local function openMenu(slotId: string)
 				ItemController.Destroy(index)
 			end,
 		})
-	elseif rest ~= "backpack" then
+	elseif kind == "eq" and rest ~= "backpack" then
 		table.insert(options, {
 			label = Text.now("inventory.action.unequip"),
 			variant = "primary",
@@ -530,6 +615,13 @@ local function openMenu(slotId: string)
 			end,
 		})
 	end
+	-- audit czat 2026-12-15: "Show in chat" (on PC also Shift+click, DragDrop.LinkHandler)
+	table.insert(options, {
+		label = Text.now("inventory.action.showChat"),
+		run = function()
+			ChatLink.show(item.uid)
+		end,
+	})
 	if #options == 0 then
 		return
 	end
@@ -554,6 +646,16 @@ function ItemController.Init(registry)
 	UIController.AddDragVisual(function(slotId: string): any
 		return ItemController.DragVisual(slotId)
 	end)
+	-- audit czat 2026-12-15: Shift+click on an own item (backpack or worn) shows it in the chat
+	DragDrop.LinkHandler = function(slotId: string): boolean
+		local kind = parse(slotId)
+		local item = if kind == "inv" or kind == "eq" then ItemController.ItemAt(slotId) else nil
+		if not item then
+			return false
+		end
+		ChatLink.show(item.uid)
+		return true
+	end
 	DragDrop.AddHandlers({
 		owns = function(slotId: string): boolean
 			local kind = parse(slotId)
@@ -569,7 +671,7 @@ function ItemController.Init(registry)
 		activate = ItemController.Activate,
 		hasItem = function(slotId: string): boolean
 			local kind = parse(slotId)
-			return kind ~= "pot" and kind ~= "smith" and kind ~= "trade" and ItemController.ItemAt(slotId) ~= nil
+			return kind ~= "pot" and kind ~= "smith" and ItemController.ItemAt(slotId) ~= nil
 		end,
 		menu = openMenu,
 	})

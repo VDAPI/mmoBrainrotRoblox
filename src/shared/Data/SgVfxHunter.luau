@@ -78,6 +78,9 @@ local list: { [string]: Spec } = {
 	sghFieldArm = spec("trail", "impact", c(3, 0, 0, 0)), -- a snare glinting twice as it lands
 	sghFieldSnap = spec("body", "impact", c(2, 2, 0, 0)), -- trigger: steel jaws snapping, sparks
 	sghFieldDust = spec("trail", "impact", c(3, 0, 0, 0)), -- trigger: dust, leaves and chips kicked up
+	-- Hunter's Snare (Hunter A, the Trapper): green and amber, never the Frost Trap's ice
+	sghHuntArm = spec("trail", "impact", c(2, 0, 0, 1)), -- an amber ring of the catch, leaves curling in, amber glints
+	sghHuntSnap = spec("body", "impact", c(3, 0, 0, 1)), -- trigger: green vines whipping in, amber sparks, a closing swirl
 	-- Camouflage
 	sghCamoGather = spec("body", "cast", c(1, 0, 0, 0)), -- leaves drawn to the crouching hunter
 	sghCamoSwirl = spec("body", "impact", c(3, 0, 0, 0)), -- leaves swirling up round the body

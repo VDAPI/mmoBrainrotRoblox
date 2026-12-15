@@ -368,20 +368,75 @@ describe("Boss data", function()
 		end
 	end)
 
+	-- lochy-R01: the school's hints and the finale exist in both languages; the finale's numbers
+	it("the school of bosses has its hints and Morvane's finale its texts", function()
+		local pl = require("../src/shared/Data/Localization/pl") :: any
+		local en = require("../src/shared/Data/Localization/en") :: any
+		local grimrok = Bosses.get("grimrok") :: any
+		expect(grimrok.farFrom).toBe(2)
+		for _, key in grimrok.school do
+			local id = `boss.grimrok.hint.{key}`
+			expect({ id, pl[id] ~= nil, en[id] ~= nil }).toEqual({ id, true, true })
+		end
+		for _, attack in grimrok.attacks do
+			if attack.id == "sweep" or attack.id == "leap" then
+				expect(table.find(attack.phases, 1) ~= nil).toBe(true)
+			else
+				expect({ attack.id, table.find(attack.phases, 1) }).toEqual({ attack.id, nil })
+			end
+		end
+		local morvane = Bosses.get("morvane") :: any
+		local finale = nil
+		for _, attack in morvane.attacks do
+			finale = finale or (attack.channel and attack.channel.finale)
+			if attack.id == "curseField" then
+				expect(attack.avoid).toBe(true)
+				expect(attack.linger).toBe(8)
+				expect(attack.damage <= 11.5 * 0.55).toBe(true)
+			end
+		end
+		expect(finale and finale.phase).toBe(3)
+		expect(finale and finale.stagger).toBe(6)
+		expect(finale and finale.taken).toBe(1.25)
+		for _, id in { "boss.morvane.falter", "boss.speakName", "story.morvane.spoken", "monster.cryptWarden" } do
+			expect({ id, pl[id] ~= nil, en[id] ~= nil }).toEqual({ id, true, true })
+		end
+	end)
+
 	it("Grimrok and Morvane follow their scripts", function()
 		local grimrok = Bosses.get("grimrok")
 		local morvane = Bosses.get("morvane")
 		assert(grimrok and morvane, "bosses")
 		expect((grimrok.haste or {})[3]).toBe(1.25)
-		-- 2026-10-10: every boss calls two shield waves (phases 2 and 3); S134: 8 helpers for every party.
+		-- 2026-10-10: every boss calls two waves (phases 2 and 3); S134: 8 helpers for every party; audit lochy
+		-- 2026-12-15: Azgor 4 at his level, Vaelgrath's phase 2 spawn fight beside the flying dragon (no shield)
+		-- lochy-R01: Grimrok's waves are 4 solo, 8 from two (Summon.byParty), Morvane has one wave of two Crypt
+		-- Wardens (bigger, named, at two sarcophagi) and none in phase 3.
 		for _, def in Bosses.list do
+			if def.id == "morvane" then
+				continue
+			end
 			expect(#def.summons).toBe(2)
 			for _, summon in def.summons do
-				expect(summon.count).toBe(8)
-				expect(summon.shield).toBe(true)
+				expect(summon.count).toBe(if def.id == "azgor" then 4 else 8)
+				expect(summon.shield).toBe(if def.id == "vaelgrath" and summon.phase == 2 then nil else true)
 				expect(summon.every).toBe(nil)
 			end
 		end
+		for _, summon in grimrok.summons do
+			expect(BossScaling.summonCount(summon, 1)).toBe(4)
+			expect(BossScaling.summonCount(summon, 2)).toBe(8)
+			expect(BossScaling.summonCount(summon, 3)).toBe(8)
+			expect(BossScaling.summonCount(summon, 5)).toBe(8)
+		end
+		expect(#morvane.summons).toBe(1)
+		local wardens = morvane.summons[1]
+		expect(wardens.phase).toBe(2)
+		expect(wardens.count).toBe(2)
+		expect(wardens.shield).toBe(true)
+		expect(wardens.variant).toBe("elite")
+		expect(wardens.nameKey).toBe("monster.cryptWarden")
+		expect(#(wardens.anchors or {})).toBe(2)
 		local ring = nil
 		for _, attack in morvane.attacks do
 			if attack.shape == "ring" then

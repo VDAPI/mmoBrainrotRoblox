@@ -5,7 +5,8 @@
 local Blessings = require("./Blessings")
 local Bosses = require("./Bosses")
 
-export type Ingredient = { id: string, n: number }
+-- Owner 2026-12-15 (fishing finds, Logic/Ingredients): `alt` may stand in for up to `altMax` of `n` (taken first)
+export type Ingredient = { id: string, n: number, alt: string?, altMax: number? }
 
 export type Group = "blessing" | "travel" | "material" | "elixir"
 
@@ -69,7 +70,13 @@ local LINE_INGREDIENT_EPIC: { [string]: string } = {
 for _, line in Blessings.lines do
 	for rarity = 1, 4 do
 		local ingredients: { Ingredient } = {
-			{ id = BLESSING_HERB[rarity], n = 2 + rarity },
+			{
+				id = BLESSING_HERB[rarity],
+				n = 2 + rarity,
+				-- owner 2026-12-15: the Meadows' reed root (fishing find) stands in for the Meadowsweet
+				alt = if rarity == 1 then "find_reedroot" else nil,
+				altMax = if rarity == 1 then 2 + rarity else nil,
+			},
 			{
 				id = if rarity == 1
 					then LINE_INGREDIENT_COMMON[line] or LINE_INGREDIENT[line]
@@ -99,7 +106,11 @@ add({
 	id = "scroll_protection",
 	group = "travel",
 	result = { id = "scroll_protection", n = 1 },
-	ingredients = { { id = "essence_shard", n = 2 }, { id = "herb_moonpetal", n = 2 } },
+	-- owner 2026-12-15: cuttlefish ink (deep-water find) stands in for one Moonpetal
+	ingredients = {
+		{ id = "essence_shard", n = 2 },
+		{ id = "herb_moonpetal", n = 2, alt = "find_ink", altMax = 1 },
+	},
 	gold = 2000,
 	time = 20 * 60,
 	level = 20,
@@ -122,93 +133,23 @@ add({
 	time = 3 * 3600,
 	level = 25,
 })
+-- Owner 2026-12-15 (audit R01 teleporty P2): the Everlasting Stone of Travel replaces the Everlasting Map Stone and the
+-- five everlasting dungeon stones (a dungeon's entrance is one of its places), brewed as the cheapest of them was (the
+-- Meadows dungeon's: from the level that dungeon opens). Owner 2026-12-15 evening: a prestige item, 200k gold (not 100k).
 add({
 	id = "stone_map_perm",
 	group = "travel",
 	result = { id = "stone_map_perm", n = 1 },
 	ingredients = {
-		{ id = "ore_silver", n = 90 },
-		{ id = "essence_crystal", n = 10 },
-		{ id = "rare_emberheart", n = 3 },
+		{ id = "ore_copper", n = 60 },
+		{ id = "essence_shard", n = 16 },
+		{ id = "rare_heartwood", n = 3 },
 	},
-	gold = 500000,
-	time = 5 * 3600,
-	level = 45,
+	gold = 200000,
+	time = 4 * 3600,
+	level = 20 - Bosses.ENTRY_GAP,
+	short = true, -- "Everlasting Stone of Travel" and "... of Return" read alike in a narrow queue
 })
-add({
-	id = "stone_dungeon_perm",
-	group = "travel",
-	result = { id = "stone_dungeon_perm", n = 1 },
-	ingredients = {
-		{ id = "ore_mithril", n = 90 },
-		{ id = "legend_core", n = 2 },
-		{ id = "rare_starmetal", n = 1 },
-	},
-	gold = 1200000,
-	time = 6 * 3600,
-	level = 70,
-})
-
--- One everlasting stone per boss dungeon (DESIGN §3.2): the region's ore, herb and essence, from the level the
--- dungeon opens (S134c). Owner 2026-12-11 (a premium item): gold 5,000 x the dungeon's level, the region's rare
--- material in place of the herb (`herb` kept for reference).
-type DungeonStone =
-	{ region: string, level: number, ore: string, herb: string, essence: string, n: number, rare: string }
-local DUNGEONS: { DungeonStone } = {
-	{
-		region = "meadows",
-		level = 20,
-		ore = "ore_copper",
-		herb = "herb_meadowsweet",
-		essence = "essence_shard",
-		n = 16,
-		rare = "rare_heartwood",
-	},
-	{
-		region = "duskwood",
-		level = 45,
-		ore = "ore_iron",
-		herb = "herb_nightshade",
-		essence = "essence_shard",
-		n = 30,
-		rare = "rare_moonshard",
-	},
-	{
-		region = "ashen",
-		level = 70,
-		ore = "ore_silver",
-		herb = "herb_firebloom",
-		essence = "essence_crystal",
-		n = 6,
-		rare = "rare_emberheart",
-	},
-	{
-		region = "frostpeak",
-		level = 100,
-		ore = "ore_mithril",
-		herb = "herb_frostleaf",
-		essence = "essence_crystal",
-		n = 12,
-		rare = "rare_frostcore",
-	},
-}
-for _, dungeon in DUNGEONS do
-	local id = `stone_dungeon_{dungeon.region}_perm`
-	add({
-		id = id,
-		group = "travel",
-		result = { id = id, n = 1 },
-		ingredients = {
-			{ id = dungeon.ore, n = 60 },
-			{ id = dungeon.essence, n = dungeon.n },
-			{ id = dungeon.rare, n = 3 },
-		},
-		gold = dungeon.level * 5000,
-		time = 4 * 3600,
-		level = dungeon.level - Bosses.ENTRY_GAP, -- S134c: from the level the dungeon opens
-		short = true, -- the four full names read "Wieczny Kamień Lochu: …" in the queue
-	})
-end
 
 -- Transmutation (DESIGN §10): 10 Dust -> 1 Shard, 8 Shards -> 1 Crystal, 5 min.
 add({
@@ -228,6 +169,26 @@ add({
 	gold = 300,
 	time = 5 * 60,
 	level = 45,
+})
+
+-- Owner 2026-12-15 (round lowienie-R01): 5 shards fished from lava / an ice hole make the region's rare material
+add({
+	id = "transmute_emberheart",
+	group = "material",
+	result = { id = "rare_emberheart", n = 1 },
+	ingredients = { { id = "find_ember_shard", n = 5 } },
+	gold = 2000,
+	time = 15 * 60,
+	level = 45,
+})
+add({
+	id = "transmute_frostcore",
+	group = "material",
+	result = { id = "rare_frostcore", n = 1 },
+	ingredients = { { id = "find_frost_shard", n = 5 } },
+	gold = 4000,
+	time = 15 * 60,
+	level = 70,
 })
 
 -- Resistance elixirs (1 h, +15 %).
@@ -260,7 +221,6 @@ return table.freeze({
 		return byId[id]
 	end,
 	groups = { "blessing", "travel", "material", "elixir" } :: { Group },
-	dungeons = DUNGEONS,
 	-- Parallel orders (DESIGN §10); VIP adds one.
 	QUEUE_SLOTS = 3,
 	QUEUE_SLOTS_VIP = 4,

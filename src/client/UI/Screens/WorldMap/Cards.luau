@@ -595,10 +595,10 @@ function Cards.party(ctx: Context, userId: number): Spec?
 			local actions: { Action } = {}
 			if map then
 				table.insert(actions, {
-					text = T("worldmap.action.guide"),
+					text = T("nav.goTo"),
 					primary = true,
 					onClick = function()
-						ctx.guide({
+						ctx.walk({
 							map = map.id,
 							x = member.x - map.offset.x,
 							z = member.z - map.offset.z,

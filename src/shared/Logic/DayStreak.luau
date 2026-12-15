@@ -1,8 +1,10 @@
 --!strict
 -- One account-wide streak of days in Vaelthorn (owner 2026-12-15, audit "powroty": one series instead of the login
 -- streak and the full-dailies streak). A day counts when the account enters the world on that UTC day
--- (LoginRewardService calls `touch` on CharacterEntered). One missed day per ISO week is forgiven by a shield;
--- a longer break resets the count to 1 but never takes away calendar progress (Logic/LoginReward owns that).
+-- (LoginRewardService calls `touch` on CharacterEntered; the daily set's chest touches too, QuestService). One missed
+-- day per ISO week is forgiven by a shield; owner 2026-12-15 (audit R01 powtarzalne): a longer break keeps HALF of the
+-- series (rounded down) and today counts on top, so a 30-day series becomes 16, never 0; it never takes away calendar
+-- progress (Logic/LoginReward owns that).
 -- Readers: the login calendar flame, the daily chest tier (Logic/Dailies), the HUD line "Tomorrow: day N".
 -- Pure: no Roblox API; state lives in account.dayStreak (AccountSchema; sanitize every read).
 
@@ -79,20 +81,53 @@ function DayStreak.touch(raw: State, today: number): (State, boolean)
 		nextState.count = state.count + 1
 		nextState.shieldWeek = weekOf(today)
 	else
-		nextState.count = 1
+		-- owner 2026-12-15: a break halves the series instead of zeroing it
+		nextState.count = (if state.last ~= 0 then state.count // 2 else 0) + 1
 	end
 	nextState.last = today
 	nextState.best = math.max(state.best, nextState.count)
 	return nextState, true
 end
 
--- The count shown on `today` (today counted or not yet): the running count if alive, else 0.
+-- The count shown on `today` (today counted or not yet): the running count if alive, else the half a break keeps
+-- (owner 2026-12-15).
 function DayStreak.current(raw: State, today: number): number
 	local state = DayStreak.sanitize(raw)
 	if state.last == today then
 		return state.count
 	end
-	return if DayStreak.alive(state, today) then state.count else 0
+	return if DayStreak.alive(state, today) then state.count else state.count // 2
+end
+
+-- The count `touch` would give on `today` (what the daily chest pays if today's set is finished now).
+function DayStreak.next(raw: State, today: number): number
+	local touched = DayStreak.touch(raw, today)
+	return touched.count
+end
+
+-- Owner 2026-12-15: whether a missed day this week would still be forgiven (the board's "Protection: 1").
+function DayStreak.shields(raw: State, today: number): number
+	return if DayStreak.shieldReady(DayStreak.sanitize(raw), today) then 1 else 0
+end
+
+-- Owner 2026-12-15: the shared series takes over the old streak of full daily sets (account.dailies, S159) once: a save
+-- that never counted a day here starts from that streak while it is still alive (last full day today or yesterday).
+function DayStreak.adopt(raw: State, legacyCount: number, legacyLast: number, today: number): State
+	local state = DayStreak.sanitize(raw)
+	if state.last ~= 0 or legacyCount <= 0 or legacyLast <= 0 or legacyLast > today or today - legacyLast > 1 then
+		return state
+	end
+	return { count = legacyCount, last = legacyLast, best = math.max(state.best, legacyCount), shieldWeek = 0 }
+end
+
+-- The first milestone of `milestones` (ascending day counts) above `count`; nil past the last.
+function DayStreak.nextMilestone(count: number, milestones: { number }): number?
+	for _, days in milestones do
+		if days > count then
+			return days
+		end
+	end
+	return nil
 end
 
 -- Position in a 7-day cycle (1..7) of a series count (count 0 or 1 -> 1, 7 -> 7, 8 -> 1).

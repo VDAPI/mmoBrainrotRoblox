@@ -1,0 +1,21 @@
+{
+ "id": "discord-R01",
+ "tytul": "Discord gry: jaka struktura serwera (3 warianty)",
+ "obszar": "discord",
+ "data": "2026-12-15",
+ "opis": "Trzy układy serwera Discord. Polecam B. Po ocenie dostaniesz jeden plik z klikaniem krok po kroku (promo/DISCORD.md, już gotowy dla B).",
+ "karty": [
+  {"id": "discord.A", "dzial": "Promocja", "tytul": "A. Kompakt na start", "autor": "Szef promocji", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "14 kanałów, bez botów, 30–40 min klikania. Wygląda żywo przy małej liczbie osób, łatwo rozbudować później do B. Brak ról klas i klimatu gry.",
+   "gdzie": "Jeszcze nie istnieje: zakładasz serwer sam według pliku promo/DISCORD.md.",
+   "obrazy": ["/mnt/project-files/zespol/discord/R01/struktura_A.png"]},
+  {"id": "discord.B", "dzial": "Promocja", "tytul": "B. Twierdza Vaelthorn (polecam)", "autor": "Szef promocji", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Kategorie w klimacie gry (The Gate, Herald's Board, The Tavern, Class Halls, Forge of Ideas, Polska Karczma). Wybór klasy przy wejściu otwiera halę klasy. Darmowy RoVer łączy konto Roblox (rola Verified, handel tylko po weryfikacji). Wydarzenia Discorda na każdy Boss Świata.",
+   "gdzie": "Jeszcze nie istnieje: instrukcja klik po kliku w promo/DISCORD.md.",
+   "obrazy": ["/mnt/project-files/zespol/discord/R01/struktura_B.png"]},
+  {"id": "discord.C", "dzial": "Promocja", "tytul": "C. Pełne MMO (na duży serwer)", "autor": "Szef promocji", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Jak u dużych gier: kilka języków, giełda i LFG jako fora, bot zgłoszeń, konkursy, auto-pokoje głosowe, scena na Q&A. Ok. 45 kanałów i 4 boty. Na start za pusty; to cel po premierze, od ok. 1000 osób.",
+   "gdzie": "Jeszcze nie istnieje.",
+   "obrazy": ["/mnt/project-files/zespol/discord/R01/struktura_C.png"]}
+ ]
+}

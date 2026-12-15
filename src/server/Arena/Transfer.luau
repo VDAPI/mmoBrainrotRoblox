@@ -202,8 +202,9 @@ end
 
 -- Back to the world from an arena server. `joinData` = Player:GetJoinData() of the arrival (TeleportData.returnJob,
 -- arenaMatch, slot); `reasonKey` is shown first; `finished` = the match has a result (TeleportData.arenaDone: the
--- world server shows it, a cancelled match only says "back").
-function Transfer.home(player: Player, joinData: any?, reasonKey: string, finished: boolean?)
+-- world server shows it, a cancelled match only says "back"). Audit 2026-12-15: `extra.arenaAgain` = the mode whose
+-- queue the world server joins on arrival ("Again").
+function Transfer.home(player: Player, joinData: any?, reasonKey: string, finished: boolean?, extra: { [string]: any }?)
 	local d = need()
 	if pending[player] or player.Parent ~= Players then
 		return
@@ -218,6 +219,7 @@ function Transfer.home(player: Player, joinData: any?, reasonKey: string, finish
 		slot = if type(data.slot) == "number" then data.slot else nil,
 		arenaDone = if finished then true else nil,
 		team = if data.team == true then true else nil, -- S128: the world server tells a party member it is gone
+		arenaAgain = if extra and type(extra.arenaAgain) == "string" then extra.arenaAgain else nil,
 	}
 	d.toast(player, reasonKey, nil, "info")
 	d.setLive(player, "transfer", "home")

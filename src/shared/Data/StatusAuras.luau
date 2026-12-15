@@ -444,7 +444,60 @@ StatusAuras.styles = table.freeze({
 			},
 		},
 	},
+	-- Elites audit 2026-12-15 (P1, Controllers/EliteMarkController): the lasting mark of an Elite under its feet on any
+	-- model (generated or a real one), next to the gold / purple ring: gold sparks rising; an Elite II a slow purple
+	-- rune and soft motes. Cool colours, never red.
+	eliteMark = {
+		color = "#FFC94D",
+		motes = {
+			{
+				key = "spark",
+				rate = 7,
+				motion = "rise",
+				where = "feet",
+				size = 0.22,
+				life = { 0.7, 1.2 },
+				speed = { 1.5, 3 },
+				white = 0.35,
+			},
+		},
+		light = { range = 7, beat = "breath", brightness = 0.7 },
+	},
+	elite2Mark = {
+		color = "#C77BFF",
+		ground = { mesh = true, rune = "magicCircle", radius = 2.6, spin = 0.25, pulse = 0.3 },
+		motes = {
+			{
+				key = "glow",
+				rate = 8,
+				motion = "rise",
+				where = "feet",
+				size = 0.35,
+				life = { 1, 1.6 },
+				speed = { 1, 2.2 },
+				white = 0.3,
+			},
+			{
+				key = "spark",
+				rate = 4,
+				motion = "rise",
+				where = "feet",
+				size = 0.2,
+				life = { 0.7, 1.1 },
+				speed = { 1.5, 3 },
+				white = 0.45,
+			},
+		},
+		light = { range = 10, beat = "breath", brightness = 1 },
+	},
 } :: any) :: { [string]: Style }
+
+-- Elites audit 2026-12-15: the elite marks (EliteMarkController) are shown this far from the camera (an Elite reads
+-- from ~40 m), on at most this many models (the nearest; low quality: a third, the simple look).
+StatusAuras.eliteRadius = 160
+StatusAuras.eliteMax = 8
+-- the crisp ring on the ground round an Elite (studs past its body's half-width, thickness, pulse in Hz)
+StatusAuras.eliteRing = table.freeze({ gap = 2, width = 0.55, pulse = 0.5 })
 
 -- Kinds that show an aura. Priorities: the protecting buffs over the empowering ones, the hard controls over marks.
 StatusAuras.kinds = table.freeze({
@@ -466,6 +519,8 @@ StatusAuras.kinds = table.freeze({
 	guaranteedCrit = { style = "focus", priority = 24, color = "#FFE27A" },
 	nextShot = { style = "focus", priority = 22, color = "#FFE27A" },
 	nextBasic = { style = "focus", priority = 22, color = "#FFE27A" },
+	-- Hunter A P1: charged Focus, sparks and a flicker at the hands (the bow / crossbow) while a charge waits
+	focus = { style = "focus", priority = 23, color = "#FFE27A" },
 	-- bad
 	stun = { style = "stunned", priority = 95, color = "#FFE27A" },
 	freeze = { style = "frozen", priority = 92, color = "#A8E2FF" },

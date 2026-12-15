@@ -552,7 +552,10 @@ local function onPortal(portalId: string, targetId: string)
 		return
 	end
 	local warnings = {}
-	local red = target.zone == "red"
+	-- audit "Jaskinie" P2 (owner 2026-12-15): the red zone's warning only before the character's first visit of the map
+	-- (character.visitedMaps, saved by TravelService); later the loading screen says "PvP zone" in its red line
+	local visited = State.Get({ "character", "visitedMaps", targetId }) == true
+	local red = target.zone == "red" and not visited
 	if red then
 		table.insert(warnings, Text.now("portal.warnRed"))
 	end

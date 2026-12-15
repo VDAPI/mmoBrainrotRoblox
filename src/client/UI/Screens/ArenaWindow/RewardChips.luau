@@ -23,7 +23,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 type Use = Fusion.Use
 
 -- What a reward gives (the fields of Data/Arena SeasonReward and TourneyReward the chips show).
-export type Reward = { title: string?, titleDays: number?, cosmetics: { string }?, shards: number?, upTo: boolean? }
+-- 2026-12-15 arena_ranking_wdr: `tokens` = Arena Tokens (the Bronze season reward).
+export type Reward = {
+	title: string?,
+	titleDays: number?,
+	cosmetics: { string }?,
+	shards: number?,
+	upTo: boolean?,
+	tokens: number?,
+}
 
 export type Chip = {
 	kind: "dragon" | "token" | "title" | "cosmetic" | "text",
@@ -189,6 +197,9 @@ function RewardChips.of(use: Use, reward: Reward, titleName: string?): { Chip }
 			chips,
 			{ kind = "dragon", text = if reward.upTo then Text.get(use, "tourney.rewards.upTo", { n = n }) else n }
 		)
+	end
+	if (reward.tokens or 0) > 0 then
+		table.insert(chips, { kind = "token", text = Format.number(reward.tokens or 0) })
 	end
 	return chips
 end

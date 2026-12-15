@@ -91,31 +91,17 @@ local function other(
 	})
 end
 
--- Teleport stones (S07). Owner 2026-12-11: buy prices x4 (Data/PortalShop gold)
-other("stone_return", "stone", "stone", "◈", "#4A8FE7", 5, 100, { kind = "teleport", target = "city" })
-other("stone_map", "stone", "stone", "◈", "#B455FF", 50, 800, { kind = "teleport", target = "map" })
-other("stone_dungeon", "stone", "stone", "◈", "#D64A3E", 150, 2400, { kind = "teleport", target = "dungeon" })
--- One stone per boss dungeon (alchemist, S07): teleports in front of that dungeon's entrance.
-for _, region in { "meadows", "duskwood", "ashen", "frostpeak" } do
-	other(`stone_dungeon_{region}`, "stone", "stone", "◈", "#D64A3E", 150, nil, {
-		kind = "teleport",
-		target = `dungeon:{region}`,
-	})
-end
+-- Teleport stones (S07). Owner 2026-12-11: buy prices x4 (Data/PortalShop gold).
+-- Owner 2026-12-15 (audit R01 teleporty P2, "from 14 stones to 4"): the Stone of Return, the Stone of Travel (the old Map
+-- Stone, id kept: a boss dungeon's entrance is one of its places, Logic/StonePlaces "dungeon") and their everlasting
+-- copies. The dungeon stones are gone; old copies turn into these on load (Logic/StoneRenames). Each kind its own sign:
+-- the Return a house, the Travel a compass, the everlasting ones on a gold tile.
+other("stone_return", "stone", "stone", "🏠", "#4A8FE7", 5, 100, { kind = "teleport", target = "city" })
+other("stone_map", "stone", "stone", "🧭", "#B455FF", 50, 800, { kind = "teleport", target = "map" })
 -- S160k (owner 2026-10-21): the Portal Master's everlasting stones (Data/PortalShop): one per teleport stone above,
--- the same target, never used up (`use.keep`, TravelService). Bought once per account for Dragon Shards; every
--- character of the account takes its copy from him for free. Bound from creation (a bound stack), never sold.
-for _, base in
-	{
-		"stone_return",
-		"stone_map",
-		"stone_dungeon",
-		"stone_dungeon_meadows",
-		"stone_dungeon_duskwood",
-		"stone_dungeon_ashen",
-		"stone_dungeon_frostpeak",
-	}
-do
+-- the same target, never used up (`use.keep`, TravelService), each its own 30-min rest (owner 2026-11-01). Bound from
+-- creation (a bound stack), never sold.
+for _, base in { "stone_return", "stone_map" } do
 	local source: any = nil
 	for _, def in LIST do
 		if def.id == base then
@@ -123,7 +109,7 @@ do
 		end
 	end
 	assert(source and source.use, `Consumables: no teleport stone {base}`)
-	other(`{base}_perm`, "stone", "stone", "◈", "#E8C25A", 1, nil, {
+	other(`{base}_perm`, "stone", "stone", source.icon.glyph, "#E8C25A", 1, nil, {
 		kind = "teleport",
 		target = source.use.target,
 		keep = true,
@@ -179,6 +165,12 @@ end
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
 other("fishing_rod", "tool", "tool", "🎣", "#8A6B4A", 25, 300, { kind = "rod" }, false)
+-- Owner 2026-12-15 (round lowienie-R01, Data/Rods): the Master Angler's rods (buy price = Data/Rods price, sold back
+-- for a tenth)
+other("rod_oak", "tool", "tool", "🎣", "#A8864A", 300, 3000, { kind = "rod" }, false)
+other("rod_sea", "tool", "tool", "🎣", "#3FA8B8", 1500, 15000, { kind = "rod" }, false)
+other("rod_master", "tool", "tool", "🎣", "#E88A3A", 12000, 120000, { kind = "rod" }, false)
+other("rod_leviathan", "tool", "tool", "🎣", "#A87AE0", 50000, 500000, { kind = "rod" }, false)
 
 -- Blessings (DESIGN §11): one item per line and rarity; using it starts the 1 h blessing.
 local BLESSING_COLORS: { [string]: string } = {

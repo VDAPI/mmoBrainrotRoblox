@@ -3,7 +3,8 @@
 -- bars that slide in from the top and the bottom, and the boss's title card (its name big in the display font between
 -- two lines of light that grow from the centre, a soft glow of the boss's colour behind it, the epithet and a short
 -- line under it), in its own ScreenGui over the HUD and under the loading screen. Plain instances and tweens; nothing
--- here takes input (Active false), so the player keeps walking and clicking through it.
+-- here takes input (Active false), so the player keeps walking and clicking through it, except the "Skip" button of a
+-- phone (lochy R01, skipButton).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +23,7 @@ local top: Frame? = nil
 local bottom: Frame? = nil
 local card: Frame? = nil
 local hintLabel: TextLabel? = nil
+local skip: TextButton? = nil
 
 local function screen(): ScreenGui
 	if gui and gui.Parent then
@@ -99,6 +101,7 @@ export type TitleOpts = {
 	seconds: number,
 	y: number?, -- the card's centre (share of the screen's height, default 0.5)
 	big: boolean?, -- the arrival's size (default: the gate's reveal, smaller)
+	small: boolean?, -- lochy R01: the arrival's small card at the top, under the boss's bar (no flight)
 }
 
 local function label(parent: Instance, text: string, y: number, height: number, font: Font, color: Color3): TextLabel
@@ -127,17 +130,21 @@ function Cinematic.title(opts: TitleOpts)
 		card = nil
 	end
 	local big = opts.big == true
+	local small = not big and opts.small == true
 	local frame = Instance.new("Frame")
 	frame.Name = "TitleCard"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, opts.y or 0.5)
-	frame.Size = if big then UDim2.fromScale(0.8, 0.3) else UDim2.fromScale(0.62, 0.22)
+	frame.Size = if big
+		then UDim2.fromScale(0.8, 0.3)
+		elseif small then UDim2.fromScale(0.42, 0.12)
+		else UDim2.fromScale(0.62, 0.22)
 	frame.BackgroundTransparency = 1
 	frame.Active = false
 	frame.Parent = screen()
 	card = frame
 	local scale = Instance.new("UIScale")
-	scale.Scale = 1.18
+	scale.Scale = if small then 1.06 else 1.18
 	scale.Parent = frame
 	-- the glow behind the name
 	local glowId = VfxTextures.idOf("glow")
@@ -159,7 +166,7 @@ function Cinematic.title(opts: TitleOpts)
 	local name = label(frame, opts.name, 0.36, 0.5, Theme.Fonts.Display, opts.text or Theme.Brass.Bright)
 	name.ZIndex = 2
 	local nameLimit = Instance.new("UITextSizeConstraint")
-	nameLimit.MaxTextSize = if big then 96 else 64
+	nameLimit.MaxTextSize = if big then 96 elseif small then 40 else 64
 	nameLimit.Parent = name
 	-- the lines of light from the centre, over and under the name
 	local lines: { Frame } = {}
@@ -187,14 +194,14 @@ function Cinematic.title(opts: TitleOpts)
 		local e =
 			label(frame, opts.epithet, 0.78, 0.17, Theme.Fonts.Display, opts.color:Lerp(Color3.new(1, 1, 1), 0.55))
 		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = if big then 34 else 26
+		limit.MaxTextSize = if big then 34 elseif small then 20 else 26
 		limit.Parent = e
 		table.insert(subs, e)
 	end
 	if opts.line then
 		local l = label(frame, opts.line, 0.95, 0.12, Theme.Fonts.BodyBold, Theme.Iron.Text)
 		local limit = Instance.new("UITextSizeConstraint")
-		limit.MaxTextSize = if big then 22 else 18
+		limit.MaxTextSize = if big then 22 elseif small then 16 else 18
 		limit.Parent = l
 		table.insert(subs, l)
 	end
@@ -266,6 +273,50 @@ function Cinematic.hint(text: string?)
 	local h = hintLabel :: TextLabel
 	h.Text = text
 	tween(h, 0.4, { TextTransparency = 0.2 })
+end
+
+-- Lochy R01 (audit "bramy" P9): a "Skip ▸" button at the bottom right for a phone (moving the joystick no longer
+-- skips the scene); `onSkip` runs once on a tap. nil removes it.
+function Cinematic.skipButton(text: string?, onSkip: (() -> ())?)
+	if skip then
+		skip:Destroy()
+		skip = nil
+	end
+	if not text then
+		return
+	end
+	local b = Instance.new("TextButton")
+	b.Name = "Skip"
+	b.AnchorPoint = Vector2.new(1, 1)
+	b.Position = UDim2.new(1, -24, 1, -24)
+	b.Size = UDim2.fromOffset(132, 48)
+	b.BackgroundColor3 = Theme.Iron.Surface
+	b.BackgroundTransparency = 0.25
+	b.AutoButtonColor = true
+	b.Text = text
+	b.TextSize = 22
+	b.FontFace = Theme.Fonts.BodyBold
+	b.TextColor3 = Theme.Iron.Text
+	b.ZIndex = 6
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = b
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.Brass.Frame
+	stroke.Thickness = 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = b
+	b.Parent = screen()
+	skip = b
+	b.Activated:Once(function()
+		if skip == b then
+			skip = nil
+		end
+		b:Destroy()
+		if onSkip then
+			onSkip()
+		end
+	end)
 end
 
 return Cinematic

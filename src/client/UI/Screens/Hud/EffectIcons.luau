@@ -84,9 +84,16 @@ local GLYPHS: { [string]: Glyph } = {
 	silence = { glyph = "🔇", good = false }, -- drzewka 2.0 Mag (Runist): no skills
 	anchor = { glyph = "⚓", good = false }, -- drzewka 2.0 Mag (Runist): no dash or blink
 	cell = { glyph = "▣", good = false }, -- drzewka 2.0 Mag (Runist's Cell): weaker healing
+	-- Hunter A (Data/HunterRules): Focus charges and Momentum stacks (counts in the corner; Hud/HunterMeter too), the
+	-- Trophy Seal's bonus
+	focus = { glyph = "◎", good = true },
+	momentum = { glyph = "»", good = true },
+	trophySeal = { glyph = "🏆", good = true },
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
-local ALWAYS_COUNT: { [string]: boolean } = { arcaneCharge = true, empowered = true, chill = true } -- S141: chill
+-- S141: chill; Hunter A: focus, momentum
+local ALWAYS_COUNT: { [string]: boolean } =
+	{ arcaneCharge = true, empowered = true, chill = true, focus = true, momentum = true }
 
 -- S72: count / max / full only for the Fury counter.
 type Entry = {

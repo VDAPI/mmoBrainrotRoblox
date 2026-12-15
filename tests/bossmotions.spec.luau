@@ -73,11 +73,8 @@ T.describe("Boss big blows and mechanics (S134)", function()
 					T.expect({ tag, attack.windup >= 1.8, attack.mechanic }).toEqual({ tag, true, nil })
 				end
 				if attack.mechanic == "split" then
-					local split = attack.split
-					T.expect({ tag, attack.windup >= 3, split ~= nil }).toEqual({ tag, true, true })
-					if split then
-						T.expect({ tag, split.missAll > 0 and split.missAll < 1 }).toEqual({ tag, true })
-					end
+					-- 2026-12-15: no numbers of its own (one golden circle rule, Data/Bosses.SPLIT)
+					T.expect({ tag, attack.windup >= 3, (attack :: any).split }).toEqual({ tag, true, nil })
 				elseif attack.mechanic == "mark" then
 					local mark = attack.mark
 					T.expect({ tag, mark ~= nil }).toEqual({ tag, true })
@@ -94,7 +91,7 @@ T.describe("Boss big blows and mechanics (S134)", function()
 						T.expect({ tag, channel.breakPct > 0, channel.stagger > 0 }).toEqual({ tag, true, true })
 					end
 				else
-					T.expect({ tag, attack.split == nil and attack.mark == nil and attack.channel == nil })
+					T.expect({ tag, (attack :: any).split == nil and attack.mark == nil and attack.channel == nil })
 						.toEqual({ tag, true })
 				end
 			end
@@ -105,26 +102,25 @@ end)
 -- S134c: the same reaction times for the monster abilities with the bosses 2.0 fields (the Invasion commander's blows);
 -- a monster has only the split mechanic.
 T.describe("Monster big blows and mechanics (S134c)", function()
-	T.it("an avoid blow winds up >= 1.8 s, a split >= 3 s with a complete missAll, no mark or channel", function()
-		local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
-		for id, ability in MonsterAbilities.byId do
-			if ability.avoid then
-				T.expect({ id, ability.windup >= 1.8, ability.mechanic }).toEqual({ id, true, nil })
-			end
-			if ability.mechanic == "split" then
-				local split = ability.split
-				T.expect({ id, ability.windup >= 3, split ~= nil }).toEqual({ id, true, true })
-				if split then
-					T.expect({ id, split.missAll > 0 and split.missAll < 1 }).toEqual({ id, true })
+	T.it(
+		"an avoid blow winds up >= 1.8 s, a split >= 3 s (the bosses' golden circle rule), no mark or channel",
+		function()
+			local MonsterAbilities = require("../src/shared/Data/MonsterAbilities")
+			for id, ability in MonsterAbilities.byId do
+				if ability.avoid then
+					T.expect({ id, ability.windup >= 1.8, ability.mechanic }).toEqual({ id, true, nil })
 				end
-			else
-				T.expect({ id, ability.mechanic, ability.split }).toEqual({ id, nil, nil })
-			end
-			if ability.fromHp then
-				T.expect({ id, ability.fromHp > 0 and ability.fromHp < 1 }).toEqual({ id, true })
+				if ability.mechanic == "split" then
+					T.expect({ id, ability.windup >= 3, (ability :: any).split }).toEqual({ id, true, nil })
+				else
+					T.expect({ id, ability.mechanic }).toEqual({ id, nil })
+				end
+				if ability.fromHp then
+					T.expect({ id, ability.fromHp > 0 and ability.fromHp < 1 }).toEqual({ id, true })
+				end
 			end
 		end
-	end)
+	)
 end)
 
 -- S134e: the kits of Elites / Elites II have a motion on every plan (KIT_STYLES or special.default), every KIT_STYLES

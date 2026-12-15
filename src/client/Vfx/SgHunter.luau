@@ -1572,6 +1572,72 @@ pieces.sghFieldDust = function(ctx: Ctx)
 	})
 end
 
+-- Hunter's Snare (Hunter A, the Trapper) ---------------------------------------------------------------------------
+-- The hunter's own snare, both weapons: an amber ring on the ground shows where it catches while green leaves curl in
+-- and amber glints blink on the jaws; springing, green vines whip in round the prey and close in a swirl with amber
+-- sparks. Green and amber, never the Frost Trap's ice crystals and blue mist.
+
+local SNARE_AMBER = Color3.fromHex("#E0A232")
+local SNARE_GREEN = Color3.fromHex("#7DB83E")
+
+pieces.sghHuntArm = function(ctx: Ctx)
+	local at = trapAt(ctx)
+	if not at then
+		return
+	end
+	local r = math.max(2, ctx.radius)
+	SgKit.disc(at, "ring", r, SNARE_AMBER, { seconds = 2.4, from = 1.25, grow = 0.3, alpha = 0.35, spin = 0.4 })
+	-- leaves curling in from the ring to the jaws
+	SgKit.spray(at + Vector3.new(0, 0.6, 0), "leaf", SNARE_GREEN, 10, {
+		area = Vector3.new(r * 2, 0.5, r * 2),
+		shape = "cylinder",
+		surface = true,
+		inward = true,
+		speed = { r * 0.9, r * 1.3 },
+		life = { 0.7, 0.9 },
+		size = { 0.45, 0.25 },
+		rot = { 0, 360 },
+		rotSpeed = { -260, 260 },
+		emission = 0,
+		simple = ctx.simple,
+	})
+	blinks(at + Vector3.new(0, 0.35, 0), "star", SNARE_AMBER:Lerp(WHITE, 0.35), 1.4, ctx.simple)
+end
+
+pieces.sghHuntSnap = function(ctx: Ctx)
+	local at = trapAt(ctx)
+	if not at then
+		return
+	end
+	local r = math.max(2, ctx.radius)
+	-- vines: green streaks thrown up and in from the rim, falling on the prey
+	SgKit.spray(at + Vector3.new(0, 0.3, 0), "spark", SNARE_GREEN, 16, {
+		area = Vector3.new(r * 1.6, 0.3, r * 1.6),
+		shape = "cylinder",
+		surface = true,
+		inward = true,
+		speed = { 8, 13 },
+		life = { 0.3, 0.45 },
+		size = { 0.4, 0.15 },
+		squash = -1.5,
+		parallel = true,
+		accel = Vector3.new(0, 18, 0),
+		emission = 0,
+		simple = ctx.simple,
+	})
+	SgKit.disc(at, "swirl", r * 0.9, SNARE_GREEN:Lerp(LEAF_DARK, 0.3), {
+		seconds = 1.2,
+		from = 1.4,
+		grow = 0.5,
+		alpha = 0.3,
+		spin = -3,
+	})
+	SgKit.after(0.08, function()
+		SgKit.sparks(at + UP * 1, SNARE_AMBER, 14, 12, { dir = UP, spread = 80, simple = ctx.simple })
+		leaves(at + UP * 0.6, 8, 8, ctx.simple, { spread = 60 })
+	end)
+end
+
 -- Camouflage ----------------------------------------------------------------------------------------------------------
 -- Leaves are drawn to the crouching hunter, then swirl up round the body in two green spirals while a puff of
 -- forest smoke hides it.

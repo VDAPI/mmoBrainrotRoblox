@@ -11,11 +11,13 @@
 --   stats    {}                                          (StatService allocation)
 --   learn    { skillId }                                 (SkillService: SetHotbar, PutOnBar, auto-put on unlock)
 --   potion   {}                                          (PotionService)
---   duel     { won }                                     (DuelService, both fighters)
+--   duel     { won, with }                               (DuelService, both fighters; with = the opponent's userId)
 --   event    { eventId, kind, success, map }    (WorldEventService, every rewarded participant; S98 template
 --            "event" counts on the kind alone, S101)
 --   escort   { npc, quest }                               (S101b CompanionService: the leading companion arrived
 --            with the player)
+--   encounter { quest, index, step, anchor? }             (Q-typy-zadan QuestEncounterService: "leader" / "boss" /
+--            "quarry" / "guardian" / "wave" / "fail" of a packLeader / miniboss / track / mechanic / defend objective)
 -- S151 (achievements, Logic/Achievements.COUNTER_EVENTS; QuestService ignores these kinds: no objective type matches):
 --   boss     + party (the winners present)                (DungeonService)
 --   duel     + arena = true                               (ArenaService: a ranked match)

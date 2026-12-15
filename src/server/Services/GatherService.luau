@@ -51,6 +51,9 @@ export type Node = {
 	model: Model,
 	available: boolean,
 	busyBy: Player?,
+	map: string?, -- owner 2026-12-15: the map it stands on (ShoalService)
+	x: number?, -- map-relative spot
+	z: number?,
 }
 
 local PlayerStateService: any
@@ -374,9 +377,21 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	model:SetAttribute("Available", true)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
-	local node: Node = { uid = uid, kind = kind, position = at, model = model, available = true }
+	local node: Node =
+		{ uid = uid, kind = kind, position = at, model = model, available = true, map = mapId, x = x, z = z }
 	nodes[uid] = node
 	return node
+end
+
+-- Owner 2026-12-15: the fishing spots standing on this server (ShoalService picks among them).
+function GatherService.FishingNodes(): { Node }
+	local out = {}
+	for _, node in nodes do
+		if node.kind.category == "fishing" and node.kind.spot then
+			table.insert(out, node)
+		end
+	end
+	return out
 end
 
 function GatherService.Get(uid: string): Node?

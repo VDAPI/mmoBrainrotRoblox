@@ -73,6 +73,7 @@ export type Me = {
 	left: number?,
 	s: number?,
 	none: boolean?,
+	need: number?, -- 2026-12-15 arena_ranking_wdr: arena rated matches of the mode still missing to be on its board
 }
 export type Snapshot = {
 	id: string,
@@ -311,10 +312,13 @@ function Leaderboard.resolve(instanceId: string, list: { BoardDef }?): (BoardDef
 end
 
 -- The board of a tab for a filter value: filter "class" -> the board of that class (nil = the board without a class).
-function Leaderboard.boardFor(tab: TabDef, filterValue: string?, now: number?): string?
+-- 2026-12-15 arena_ranking_wdr (audit P3): `board` = one of the tab's boards (the arena tab's mode switch: "arena" or
+-- "arena3"); any other value (or nil) is the tab's first board.
+function Leaderboard.boardFor(tab: TabDef, filterValue: string?, now: number?, board: string?): string?
 	if tab.filter == "arenaBracket" then
 		-- S126: this season's board of an arena bracket id (nil without `now`; an unknown id -> the lowest bracket)
-		local def = Leaderboards.get(tab.boards[1])
+		local base = if board and table.find(tab.boards, board) then board else tab.boards[1]
+		local def = Leaderboards.get(base)
 		if not def or now == nil then
 			return nil
 		end
@@ -759,7 +763,17 @@ function Leaderboard.arenaMe(character: any, rows: { Row }, excluded: boolean, f
 	local state = if type(character) == "table" then character.arena else nil
 	local value = if type(state) == "table" then state[field or "rating"] else nil
 	local rating = if type(value) == "number" then value else Arena.ELO.start
-	return { r = Leaderboard.rankOf(rows), s = rating }
+	-- 2026-12-15 arena_ranking_wdr (audit P4): a character goes on the board from its seasonMinPlayed-th rated match
+	-- of the mode (ArenaRules.onBoard); until then the line says how many are missing
+	local playedField = "played"
+	for _, mode in Arena.MODES do
+		if mode.ratingField == (field or "rating") then
+			playedField = mode.playedField
+		end
+	end
+	local played = if type(state) == "table" then tonumber(state[playedField]) or 0 else 0
+	local need = if played < Arena.seasonMinPlayed then Arena.seasonMinPlayed - played else nil
+	return { r = Leaderboard.rankOf(rows), s = rating, need = need }
 end
 
 -- The player's line under a list board: the place, or the places left.

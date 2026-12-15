@@ -69,12 +69,14 @@ local MonsterRelease = require(Shared.Data.MonsterRelease)
 local MonsterCast = require(Shared.Logic.MonsterCast)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local QuestBudget = require(Shared.Logic.QuestBudget)
+local QuestSpawns = require(Shared.Logic.QuestSpawns)
 local Net = require(Shared.Net)
 local Loot = require(Shared.Logic.Loot)
 local Luck = require(Shared.Logic.Luck)
 local PartyBonus = require(Shared.Logic.PartyBonus)
 local PartyLoot = require(Shared.Logic.PartyLoot)
 local Paths = require(Shared.Data.Paths)
+local Progression = require(Shared.Data.Progression)
 local Push = require(script.Parent.Parent.Skills.Push)
 local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -116,6 +118,10 @@ local CombatService = {
 	TelegraphResolved = Signal.new(),
 	-- S155: (player, monster entity) after a player's basic attack hit a monster (not dodged); TutorialService
 	BasicHit = Signal.new(),
+	-- Hunter A (P0; Momentum's Light Foot, Elusive): (player, attacker) after the player dodged a regular blow (the dodge
+	-- stat, not a miss of the attacker and not a block); attacker = the monster object (monster blows) or the attacking
+	-- Player (PvP). Red zones and hazards are dodged by moving (TelegraphResolved), never here.
+	Dodged = Signal.new(),
 }
 
 export type KillInfo = {
@@ -132,6 +138,11 @@ export type KillInfo = {
 	luck: Luck.MonsterLuck?, -- S60: luck of the credited group (nil for bosses)
 	finisher: Player?, -- S72: the player who dealt the killing blow (Monster.killedBy); credit is unchanged
 	lair: string?, -- S151: the Elite II hideout of the monster's spawner (MonsterService.LairOf; achievements)
+	-- audyt-spolecznosc 2026-12-15: party members killed in the fight (ResolveKillCredit); quest credit only
+	fallen: { Player }?,
+	-- Q-typy-zadan: who the kill counts for in quests (CombatService.ResolveQuestCredit: the reward credit + everyone with
+	-- QuestSpawnRules.credit.share of the damage and their party, within range); only QuestService reads it
+	questCredit: { Player }?,
 }
 
 type FxEvent = { [string]: any }
@@ -243,7 +254,8 @@ local redZones: { RedZone } = {}
 
 -- S64: the facts of the hit a player is taking, set only around ResourceService.Damage ("monster" / "pvp") so the
 -- protection provider (Init) knows the kind of blow.
-local incoming: { [Player]: { delivery: string?, monster: any? } } = {}
+-- Audit pvp_strefy P7 (2026-12-15): + the skill of a PvP blow (IncomingSkill, the "Defeated by a player" card).
+local incoming: { [Player]: { delivery: string?, monster: any?, skill: string? } } = {}
 
 local function attackerState(player: Player): Attacker
 	local state = attackers[player]
@@ -423,6 +435,40 @@ local function hook(player: Player, id: string): number
 end
 
 CombatService.Hook = hook
+
+-- Hunter A (P0): shot and incoming modifiers. Nobody registered = nothing changes.
+-- A shot modifier runs once per DealDamage of the player (monsters and players), right after "nextShot":
+-- fn(player, targetEntity, params (this hit's copy, Damage.Params), options (DealOptions?)) -> (mul, forceCrit?, pierce?)
+-- mul multiplies the hit (1 = none), forceCrit makes it crit, pierce = % of the hit a pierce of the caller passes on to
+-- the next enemy behind (the largest of the hit; read with CombatService.ShotPierce right after DealDamage). The
+-- modifier spends its own resource (Focus, Momentum) itself; options.noProc / basic / skill / delivery tell the hit.
+export type ShotModifier = (
+	player: Player,
+	target: any,
+	params: Damage.Params,
+	options: any?
+) -> (number, boolean?, number?)
+-- An incoming modifier: fn(player, source ("monster" | "pvp" | "intercept" | ...), attacker (monster object or Player)?)
+-- -> % less damage taken: one own entry of the damage reduction (multiplicative with the other own entries, under the
+-- BuffCategories damageReduction cap), like StatusEffectService.RegisterReductionProvider. 0 = nothing.
+export type IncomingModifier = (player: Player, source: string, attacker: any?) -> number
+
+local shotModifiers: { ShotModifier } = {}
+local incomingModifiers: { IncomingModifier } = {}
+local shotPierce: { [Player]: number? } = {}
+
+function CombatService.RegisterShotModifier(fn: ShotModifier)
+	table.insert(shotModifiers, fn)
+end
+
+function CombatService.RegisterIncomingModifier(fn: IncomingModifier)
+	table.insert(incomingModifiers, fn)
+end
+
+-- The pierce % the shot modifiers gave the player's last DealDamage (0 = none); Offense reads it after its main hit.
+function CombatService.ShotPierce(player: Player): number
+	return shotPierce[player] or 0
+end
 
 -- S143 (Logic/Block): the player's blocks of the last Data/Skills.BLOCK.window seconds, at most BLOCK.max (Vindicate).
 function CombatService.RecentBlocks(player: Player): number
@@ -846,27 +892,90 @@ end
 -- Players who get EXP/gold/loot for a monster (DESIGN §15.1, §17): the top damage dealer, or their party
 -- members within PARTY_RANGE of the monster (alive). The top damage dealer comes first. S134b: their EXP and gold
 -- form a pool growing with the active, not carried members (Logic/PartyLoot, `poolMembers`).
-local PARTY_RANGE = 80
+local PARTY_RANGE = Progression.partyRange
 
-function CombatService.ResolveKillCredit(monster: any): { Player }
+-- audyt-spolecznosc 2026-12-15 (owner): when a player died (os.clock) and where, and when they last healed or shielded
+-- someone else; a member killed in the fight keeps the EXP share and the quest credit of the kill (fallenOf).
+local diedAt: { [Player]: { at: number, position: Vector3? } } = {}
+local supportedAt: { [Player]: number } = {}
+
+-- The second list (audyt-spolecznosc 2026-12-15): party members of the top damage dealer who are still dead, died at
+-- most Progression.partyFallenSeconds ago within PARTY_RANGE of the monster and hit it or healed / shielded an ally in
+-- that window before dying. They get the EXP share and the quest credit, never gold or loot (owner's answer).
+function CombatService.ResolveKillCredit(monster: any): ({ Player }, { Player })
 	local top = monster:TopDamager()
 	if not top then
-		return {}
+		return {}, {}
 	end
 	local credit = { top }
-	for _, member in PartyService.MembersInRange(top, monster:Position(), PARTY_RANGE) do
+	local position = monster:Position()
+	for _, member in PartyService.MembersInRange(top, position, PARTY_RANGE) do
 		-- S157: a member over the monster's level cap gets no share (no EXP, gold, loot or quest credit)
 		if member ~= top and not monster:LockedFor(member) then
 			table.insert(credit, member)
 		end
 	end
-	return credit
+	local fallen: { Player } = {}
+	local now = os.clock()
+	local window = Progression.partyFallenSeconds
+	for _, member in PartyService.Members(top) do
+		local death = diedAt[member]
+		if
+			member ~= top
+			and death
+			and now - death.at <= window
+			and ResourceService.IsDead(member)
+			and death.position ~= nil
+			and position ~= nil
+			and (death.position - position).Magnitude <= PARTY_RANGE
+			and not monster:LockedFor(member)
+		then
+			local hit = (monster.damageBy[member] or 0) > 0
+			local support = supportedAt[member]
+			local helped = support ~= nil and support >= death.at - window
+			if hit or helped then
+				table.insert(fallen, member)
+			end
+		end
+	end
+	return credit, fallen
+end
+
+-- Q-typy-zadan (zabij.md: helping instead of stealing kills): the players a kill counts for in quests: the reward
+-- credit (the top damage dealer and their party), then everyone who dealt at least QuestSpawnRules.credit.share of the
+-- damage and is within credit.range, with their party members within range (alive). The level cap (S157) still applies.
+function CombatService.ResolveQuestCredit(monster: any, credit: { Player }): { Player }
+	local out: { Player } = table.clone(credit)
+	local seen: { [Player]: boolean } = {}
+	for _, player in out do
+		seen[player] = true
+	end
+	local position = monster:Position()
+	local range = QuestSpawns.Rules.credit.range
+	local function add(player: Player)
+		if seen[player] or player.Parent == nil or monster:LockedFor(player) then
+			return
+		end
+		seen[player] = true
+		table.insert(out, player)
+	end
+	for _, player in QuestSpawns.questCredit(monster.damageBy :: { [Player]: number }) do
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - position).Magnitude <= range then
+			add(player)
+			for _, member in PartyService.MembersInRange(player, position, range) do
+				add(member)
+			end
+		end
+	end
+	return out
 end
 
 -- S134b: the credited players for the party pool (Logic/PartyLoot): level and whether they fought. Active = in
 -- combat (ResourceService.MarkCombat: hits, casts incl. heals and shields, being hit) or damage on this monster; the
 -- top damage dealer always counts.
-local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member }
+local function poolMembers(credit: { Player }, monster: any, fallen: { Player }?): { PartyLoot.Member }
 	local members: { PartyLoot.Member } = {}
 	for i, player in credit do
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
@@ -875,6 +984,11 @@ local function poolMembers(credit: { Player }, monster: any): { PartyLoot.Member
 			active = i == 1 or ResourceService.InCombat(player) or (monster.damageBy[player] or 0) > 0,
 		})
 	end
+	-- audyt-spolecznosc 2026-12-15: members killed in the fight fought, so they grow the EXP pool (after the living)
+	for _, player in (fallen or {}) :: { Player } do
+		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+		table.insert(members, { level = if character then character.level else 0, active = true })
+	end
 	return members
 end
 
@@ -882,7 +996,15 @@ end
 -- with the kind reward, the area profile's EXP multiplier (S33) and the class variety bonus (S60), before the
 -- level difference), `goldShare` = their gold (already with the area's gold multiplier and the pool);
 -- `luckGold` = Fortune's gold % (S60), added to the player's own goldBonus.
-local function reward(player: Player, monster: any, baseExp: number, goldShare: number, luckGold: number)
+-- `expOnly` (audyt-spolecznosc 2026-12-15): a member killed in the fight, EXP without gold or the kill heal.
+local function reward(
+	player: Player,
+	monster: any,
+	baseExp: number,
+	goldShare: number,
+	luckGold: number,
+	expOnly: boolean?
+)
 	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
 	if not character then
 		return
@@ -895,7 +1017,7 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 	exp = math.floor(exp * QuestBudget.monsterExpMul(character.level) + 0.5)
 	local goldBonus = StatService.GetValue(player, "goldBonus")
 	local goldMul = MonsterStats.goldLevelMultiplier(character.level, level)
-	local gold = math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
+	local gold = if expOnly then 0 else math.floor(goldShare * goldMul * (1 + (goldBonus + luckGold) / 100) + 0.5)
 	local expBonus = StatService.GetValue(player, "expBonus")
 	-- S134d: a player in Auto Hunt gets x Progression.autoGrindExpPct / GoldPct after the pool, the level difference
 	-- and the quest budget, with the EXP source "autoGrind" (never in the weekly ranking). Per player: a party member
@@ -906,10 +1028,12 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 		exp, gold, source = AutoGrind.reward(exp, gold)
 	end
 	LevelService.GiveExp(player, exp, source)
-	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
-		return current + gold
-	end)
-	Analytics.gold(player, gold, balance, source)
+	if gold > 0 then
+		local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
+			return current + gold
+		end)
+		Analytics.gold(player, gold, balance, source)
+	end
 	-- killHeal: lines, legends and Reaping (S64, the axe's trait); monsters only, so never in PvP. S88: capped by
 	-- Traits.killHeal (the lifesteal cap).
 	local killHeal = Traits.killHeal(hook(player, "killHeal"))
@@ -943,7 +1067,7 @@ local function onMonsterDied(monster: any)
 			table.remove(redZones, i)
 		end
 	end
-	local credit = CombatService.ResolveKillCredit(monster)
+	local credit, fallen = CombatService.ResolveKillCredit(monster)
 	local areaId = monster.model:GetAttribute("AreaId") :: string?
 	local luck: Luck.MonsterLuck? = nil
 	-- S149: the world boss's helpers (noReward) give neither EXP nor gold
@@ -980,16 +1104,21 @@ local function onMonsterDied(monster: any)
 		-- S32: tougher kinds pay more EXP and gold (MonsterStats.kindReward). S134b: one pool per kill, the shares by
 		-- Logic/PartyLoot (solo unchanged).
 		local level = monster.stats.level
-		local pool = poolMembers(credit, monster)
+		local pool = poolMembers(credit, monster, fallen)
+		local livingPool = table.move(pool, 1, #credit, 1, {})
 		-- S134d: an Invasion zone monster pays x its expMul
 		local expTotal = Exp.monsterExp(level, monster.variant)
 			* MonsterStats.kindReward(monster.def)
 			* (mods.expMul * varietyMul)
 			* (monster.expMul or 1)
 		local expShares = PartyLoot.expShares(expTotal, pool, level)
-		local shares = PartyLoot.goldShares(total, pool, level, rng)
+		-- audyt-spolecznosc 2026-12-15: gold among the living only; the fallen get their EXP share (after the living)
+		local shares = PartyLoot.goldShares(total, livingPool, level, rng)
 		for i, player in credit do
 			reward(player, monster, expShares[i], shares[i], groupLuck.gold)
+		end
+		for j, player in fallen do
+			reward(player, monster, expShares[#credit + j], 0, 0, true)
 		end
 	end
 	local position = monster:Position()
@@ -1009,6 +1138,8 @@ local function onMonsterDied(monster: any)
 		luck = luck,
 		finisher = monster.killedBy,
 		lair = MonsterService.LairOf(monster),
+		fallen = if #fallen > 0 then fallen else nil,
+		questCredit = CombatService.ResolveQuestCredit(monster, credit),
 	}
 	CombatService.MonsterKilled:Fire(info, credit, credit[1])
 	-- Clear player targets pointing at the corpse.
@@ -1023,6 +1154,13 @@ end
 
 -- S77 (ROZWOJ 11.5): Spotting. Basic attacks, Aimed Shot and the Royal Falcon's strikes leave a short vulnerability
 -- (enemyWeak: the strongest counts, so it fills the gaps between Hunter's Marks). Nothing without the node.
+-- Audit pvp_strefy P7 (2026-12-15): the skill id of the PvP blow `target` is taking right now (nil: a basic attack or
+-- no blow); read inside ResourceService.Damaged (BountyService: the last blow on the death card).
+function CombatService.IncomingSkill(target: Player): string?
+	local hit = incoming[target]
+	return if hit then hit.skill else nil
+end
+
 function CombatService.Spot(player: Player, entity: any)
 	local value = hook(player, "spotOnHit")
 	if value <= 0 then
@@ -1319,6 +1457,21 @@ function CombatService.DealDamage(
 			extra *= 1 + bonus / 100
 		end
 	end
+	-- Hunter A (P0): shot modifiers (Focus, Momentum, Trophy rules); none registered = no change
+	if #shotModifiers > 0 then
+		local pierce = 0
+		for _, modifier in shotModifiers do
+			local mul, crit, extraPierce = modifier(player, targetEntity, params, options)
+			extra *= mul
+			if crit then
+				params.forceCrit = true
+			end
+			if extraPierce and extraPierce > pierce then
+				pierce = extraPierce
+			end
+		end
+		shotPierce[player] = if pierce > 0 then pierce else nil
+	end
 	-- S77: Draw a Bead, only the caster's hits (ROZWOJ 11.3).
 	local sight = StatusEffectService.FromSource(targetEntity, "sighted", player)
 	if sight and sight.stats then
@@ -1367,6 +1520,10 @@ function CombatService.DealDamage(
 		local override = attackerState(player).damageOverride
 		if override and not result.dodged then
 			result.amount = override
+		end
+		-- audit lochy 2026-12-15: a boss bound by its script takes more (Azgor in the Chains: monster.damageTakenMul)
+		if monster.damageTakenMul and not result.dodged then
+			result.amount = math.floor(result.amount * monster.damageTakenMul)
 		end
 		if monster.invulnerable then
 			result.amount = 0
@@ -1430,6 +1587,8 @@ function CombatService.DealDamage(
 		result = Damage.computeDamage(attacker, defender, pvpParams, rng)
 		if result.blocked then
 			onBlock(target, targetEntity, true)
+		elseif result.dodged and pvpRegular and not result.missed then
+			CombatService.Dodged:Fire(target, player) -- Hunter A (P0)
 		end
 		if not result.dodged then
 			-- S63: Bonebreaker on the attacker (from players only) counts in PvP alone; monsters take full hits.
@@ -1438,15 +1597,22 @@ function CombatService.DealDamage(
 			local mul = offensiveMultiplier(player, targetEntity) * extra * weakenMul
 			-- S67 (STATY 8): class lines only here, after CanAttack (on top of the 0.6 of computeDamage). Ticks
 			-- take dotBase from before the class lines (S63 keeps them on the bare hit).
-			local dotBase = math.max(1, math.floor((result.dotBase or result.amount) * mul))
-			result.amount = math.max(1, math.floor(result.amount * mul * classLineMul(player, target)))
+			-- 2026-12-15 pvp_balans (audit P5): the hit after every multiplier goes through Damage.pvpKnee (big hits
+			-- on players count less); its ticks take the attacker's PvP level multiplier and the same share
+			local full = result.amount * mul * classLineMul(player, target)
+			local kneed = Damage.pvpKnee(full, defender.maxHp)
+			local share = if full > 0 then kneed / full else 1
+			local level = attacker.level
+			local dotBase =
+				math.max(1, math.floor((result.dotBase or result.amount) * mul * Damage.pvpLevelMul(level) * share))
+			result.amount = math.max(1, math.floor(kneed))
 			result.dotBase = dotBase
 		else
 			result.dotBase = 0
 		end
 		local override = attackerState(player).damageOverride
 		if override and not result.dodged then
-			result.amount = math.floor(override * Combat.pvpModifier)
+			result.amount = math.floor(override * Damage.pvpModifier(attacker.level))
 			result.dotBase = override
 		end
 		if style and selfEntity then
@@ -1461,7 +1627,7 @@ function CombatService.DealDamage(
 		PvpService.RecordHit(player, target)
 		local taken = 0
 		if result.amount > 0 then
-			incoming[target] = { delivery = options and options.delivery }
+			incoming[target] = { delivery = options and options.delivery, skill = options and options.skill }
 			local _, filtered = ResourceService.Damage(target, result.amount, "pvp", player)
 			incoming[target] = nil
 			taken = filtered
@@ -1889,6 +2055,9 @@ local function monsterHitsPlayer(
 		params.block = Traits.blockChance(hook(player, "block"), false)
 	end
 	local result = Damage.computeDamage(MonsterStats.asAttacker(monster.stats), defender, params, rng)
+	if result.dodged and regular and not result.missed and not result.blocked then
+		CombatService.Dodged:Fire(player, monster) -- Hunter A (P0)
+	end
 	if not result.dodged and monster.entity then
 		-- S63 (STATY 6): Bonebreaker on the monster; red zones and bosses come this way too.
 		local weaken = StatusEffectService.CategoryValue(monster.entity, "enemyDamageDown")
@@ -2213,7 +2382,8 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 		m = mechanic, -- S134: the boss mechanic (TelegraphOpts)
 		f = if followEntity then followEntity.id else nil, -- S134: the marked player's entity (the circle follows it)
 		cw = if opts then opts.castWindup else nil, -- S134: the boss's gesture when it differs from `t`
-		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (Config.Telegraph.lethalColor)
+		x = if opts and opts.lethal then true else nil, -- S134e: a lethal blow (striped rim, Config.Telegraph.cue)
+		t0 = Workspace:GetServerTimeNow(), -- audit lochy R01 (P3): the client fills the area by the server's clock
 	})
 	if not moving then
 		vigilance(monster, ability)
@@ -2227,13 +2397,14 @@ local function telegraph(monster: any, ability: MonsterAbilities.Ability, area: 
 	end
 end
 
--- S134 (bosses 2.0, Logic/BossMechanics): how a boss blow lands. `split`: everyone inside shares the damage, nobody
--- inside = `missAll` of it on every one of `fighters`; `marked` (a mark's blast): that player takes damage x
+-- S134 (bosses 2.0, Logic/BossMechanics): how a boss blow lands. `split` (2026-12-15, the golden circle rule
+-- `splitRule` = Data/Bosses.SPLIT): everyone inside takes `inside` of its own max HP, nobody inside = `empty` of its own
+-- max HP on every one of `fighters`; `marked` (a mark's blast): that player takes damage x
 -- `markSelf` (also outside the area), the others inside the full damage; `all` (an unbroken channel): every one of
 -- `fighters`, no area. Every hit goes through monsterHitsPlayer with its own multiplier.
 export type ResolveOpts = {
 	split: boolean?,
-	missAll: number?,
+	splitRule: BossMechanics.SplitRule?,
 	fighters: { Player }?,
 	marked: Player?,
 	markSelf: number?,
@@ -2241,6 +2412,19 @@ export type ResolveOpts = {
 	-- owner 2026-12-09 (boss fury, Data/Bosses.FURY): each target loses this share of its max HP (no defence, no dodge)
 	maxHpPct: number?,
 }
+
+-- Audit lochy R01 (P3, ping): a fighter on its way out whose position Combat.areaGrace s ahead at its current pace lies
+-- outside the area (the step out the server has not seen yet) is spared.
+local function stepsOut(player: Player, ability: MonsterAbilities.Ability, area: CFrame, position: Vector3): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return false
+	end
+	local v = root.AssemblyLinearVelocity
+	local ahead = position + Vector3.new(v.X, 0, v.Z) * Combat.areaGrace
+	return not insideArea(ability, area, ahead)
+end
 
 local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, area: CFrame, opts: ResolveOpts?)
 	local params: Damage.Params = {
@@ -2262,9 +2446,14 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 		for _, entity in EntityService.QueryPlayers(area.Position, reach) do
 			local player = entity.player :: Player
 			local position = EntityService.Position(entity)
-			-- a split counts only the living (a body left in the circle neither takes a share nor cancels `missAll`)
+			-- a split counts only the living (a body left in the circle neither takes a blow nor stops the `empty` one)
 			local counts = not o.split or playerAlive(player)
-			if counts and position and insideArea(ability, area, position) then
+			if
+				counts
+				and position
+				and insideArea(ability, area, position)
+				and (o.split or not stepsOut(player, ability, area, position))
+			then
 				table.insert(inside, player)
 			end
 		end
@@ -2273,11 +2462,12 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 		end
 	end
 	local targets: { Player } = inside
-	if o.maxHpPct then
+	-- each target loses `pct` of its own max HP (no defence, no dodge): the fury, the golden circle
+	local function hitMaxHp(pct: number)
 		for _, player in targets do
 			if playerAlive(player) then
 				local hp = ResourceService.Get(player)
-				local amount = math.floor((hp + ResourceService.Missing(player, "hp")) * o.maxHpPct)
+				local amount = math.floor((hp + ResourceService.Missing(player, "hp")) * pct)
 				local _, taken = ResourceService.Damage(player, amount, "monster", monster)
 				local playerEntity = EntityService.GetPlayerEntity(player)
 				if playerEntity then
@@ -2292,45 +2482,47 @@ local function resolveAbility(monster: any, ability: MonsterAbilities.Ability, a
 				end
 			end
 		end
+	end
+	if o.maxHpPct then
+		hitMaxHp(o.maxHpPct)
 		return
 	end
-	local multiplier = ability.damage
-	if o.split then
-		multiplier = BossMechanics.splitShare(ability.damage, #inside, o.missAll or 0)
+	if o.split and o.splitRule then
 		if #inside == 0 then
 			targets = fighters
 		end
-	end
-	for _, player in targets do
-		local hit = params
-		if o.marked or multiplier ~= ability.damage then
-			hit = table.clone(params)
-			hit.multiplier = if o.marked
-				then BossMechanics.markDamage(
+		hitMaxHp(BossMechanics.splitPct(#inside, o.splitRule))
+	else
+		for _, player in targets do
+			local hit = params
+			if o.marked then
+				hit = table.clone(params)
+				hit.multiplier = BossMechanics.markDamage(
 					player == o.marked,
 					ability.damage,
 					{ seconds = 0, self = o.markSelf or 1 }
 				)
-				else multiplier
-		end
-		if ability.lethal then
-			-- S134e: the lethal blow's ramp of the monster's level advantage (Logic/MonsterCast.lethalMul; from 6 levels
-			-- Damage.levelGap in computeDamage adds its own)
-			local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-			local mul = MonsterCast.lethalMul(ability, monster.stats.level, if character then character.level else 1)
-			if mul ~= 1 then
-				hit = table.clone(hit)
-				hit.multiplier = (hit.multiplier or 1) * mul
 			end
+			if ability.lethal then
+				-- S134e: the lethal blow's ramp of the monster's level advantage (Logic/MonsterCast.lethalMul; from 6
+				-- levels Damage.levelGap in computeDamage adds its own)
+				local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+				local mul =
+					MonsterCast.lethalMul(ability, monster.stats.level, if character then character.level else 1)
+				if mul ~= 1 then
+					hit = table.clone(hit)
+					hit.multiplier = (hit.multiplier or 1) * mul
+				end
+			end
+			monsterHitsPlayer(
+				monster,
+				player,
+				hit,
+				nil,
+				ability.delivery,
+				BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
+			)
 		end
-		monsterHitsPlayer(
-			monster,
-			player,
-			hit,
-			nil,
-			ability.delivery,
-			BossMechanics.isAvoidable(ability :: any) or ability.lethal == true or monster.isBoss == true
-		)
 	end
 	for i, zone in redZones do
 		if zone.monster == monster and zone.ability == ability and zone.area == area then
@@ -2602,6 +2794,21 @@ function CombatService.Init(registry)
 		return if guard > 0 and max > 0 and StatusEffectService.FuryStacks(player) >= max then guard else 0
 	end)
 
+	-- Hunter A (P0): the incoming modifiers as one own entry, combined like separate entries (1 - product of 1 - r)
+	StatusEffectService.RegisterReductionProvider(function(player: Player, source: string, attacker: any?): number
+		if #incomingModifiers == 0 then
+			return 0
+		end
+		local kept = 1
+		for _, modifier in incomingModifiers do
+			local r = modifier(player, source, attacker)
+			if r > 0 then
+				kept *= 1 - math.min(r, 100) / 100
+			end
+		end
+		return (1 - kept) * 100
+	end)
+
 	-- S64 (STATY 6): melee / ranged protection is one more own entry of this hit. The hit's facts live in
 	-- `incoming` only during ResourceService.Damage; S67 joins family resistance here the same way.
 	StatusEffectService.RegisterReductionProvider(function(player: Player, source: string): number
@@ -2765,6 +2972,20 @@ function CombatService.Start()
 		incoming[player] = nil
 		adminHooks[player] = nil
 		retaliateLast[player] = nil -- S140 / S141
+		shotPierce[player] = nil -- Hunter A (P0)
+		diedAt[player] = nil
+		supportedAt[player] = nil
+	end)
+	-- audyt-spolecznosc 2026-12-15: the death time and place, and heals / shields on others (ResolveKillCredit)
+	ResourceService.Died:Connect(function(player: Player)
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		diedAt[player] = { at = os.clock(), position = if root then root.Position else nil }
+	end)
+	ResourceService.Healed:Connect(function(target: Player, _amount: number, source: Player?)
+		if source and source ~= target then
+			supportedAt[source] = os.clock()
+		end
 	end)
 
 	local sealPolled = 0

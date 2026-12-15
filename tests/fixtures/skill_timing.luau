@@ -368,6 +368,16 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = true,
 	},
+	-- Hunter A (P0 seeds): Hunter's Snare on Venom Snare's motion, Dive on the Falcon's
+	huntersSnare = {
+		hitDelay = 0.34,
+		hit = 0.34,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = true,
+	},
 	weaveRune = {
 		hitDelay = 0.34,
 		hit = 0.34,
@@ -376,6 +386,15 @@ local skills: { [string]: Timing } = {
 		loopFrom = false,
 		loopTo = false,
 		lock = true,
+	},
+	falconDive = {
+		hitDelay = 0.35,
+		hit = 0.35,
+		release = false,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
 	},
 	frostTrap = {
 		hitDelay = 0.35,

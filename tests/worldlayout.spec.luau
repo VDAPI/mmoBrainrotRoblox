@@ -232,7 +232,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			for _, filter in { false, true } do
 				for _, info in { false, true } do
 					for _, week in { false, true } do
-						local r = WorldLayout.rankings(content, screen.device, filter, info, week)
+						-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch (a filter board, no weekly line)
+						local modes = filter and not week
+						local r = WorldLayout.rankings(content, screen.device, filter, info, week, modes)
 						negatives(`{screen.name} rankings`, r, problems)
 						local open = SectionFold.default("rankPodium", screen.compact)
 						local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
@@ -289,11 +291,13 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			if screen.device == "phone" then
 				local width = contentOf("rankings", screen).w - 30
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-					for _, board in { "exp_week", "arena", "arena3" } do
+					for _, board in { "exp_week", "arena" } do
 						local time = string.gsub(string.gsub(t["arena.time.dh"], "{d}", "88"), "{h}", "88")
 						local left = string.gsub(t["leaderboard.endsIn"], "{time}", time)
 						local title = `{t["leaderboard.board." .. board]} · {left}`
-						if TextCaps.width(title, 24) > width then
+						-- 2026-12-15 arena_ranking_wdr: the arena's title row also holds its mode switch
+						local room = if board == "arena" then width - WorldLayout.MODE_SWITCH.width else width
+						if TextCaps.width(title, 24) > room then
 							table.insert(problems, `{screen.name} {lang}: "{title}" wider than the board`)
 						end
 					end
@@ -413,45 +417,25 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect({ one, narrow }).toEqual({ 1, 60 - B.scroll })
 	end)
 
-	T.it("quest board: 2 cards under the hunting block (folded on a phone); the tabs and the set's line fit", function()
-		-- Review 2026-11-10: folded, the block's title says what waits (the counts in the header row, not a summary
-		-- line that would cost a phone its second card)
+	T.it("quest board: tabs, the status panel, at least one row of cards and the side column fit", function()
+		-- owner 2026-12-15 (audit R01 powtarzalne): the board reads its layout from WorldLayout.questBoard
 		local src = fs.readFile("src/client/UI/Screens/QuestBoard.luau")
-		T.expect(string.find(src, "return if use2(open) then header else folded", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(src, "WorldLayout.questBoard(", 1, true) ~= nil).toBe(true)
 		local problems: { string } = {}
+		local B = WorldLayout.BOARD
 		for _, screen in screens() do
 			local content = contentOf("questboard", screen)
-			-- the folded title in its header row (Components/Section: the padding 4 each side, the arrow 18, two gaps
-			-- 6, the (i) 44 on touch and 28 on PC)
-			local room = content.w - 8 - 18 - 12 - (if screen.touch then 44 else 28)
-			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				local ready = string.gsub(t["contract.board.ready"], "{n}", "99")
-				local take = string.gsub(t["contract.board.take"], "{n}", "99")
-				local folded = `{t["contract.board.title"]} · {ready} · {take}`
-				if TextCaps.width(folded, WorldLayout.BODY) > room then
-					table.insert(problems, `{screen.name} {lang}: "{folded}" wider than its header`)
-				end
+			local b = WorldLayout.questBoard(content, screen.device)
+			negatives(`{screen.name} questboard`, b, problems)
+			local rows = WorldLayout.rows(b.list)
+			if rows < 1 then
+				table.insert(problems, `{screen.name}: {rows} rows of cards < 1`)
 			end
-			for _, hunt in { false, true } do
-				local b = WorldLayout.questBoard(content, screen.device, hunt, screen.device ~= "phone")
-				negatives(`{screen.name} questboard`, b, problems)
-				local rows = WorldLayout.rows(b.list)
-				if rows < 2 then
-					table.insert(problems, `{screen.name} hunt {hunt}: {rows} cards < 2`)
-				end
-				if b.tabsWidth > 0 then
-					for lang, texts in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-						local need = TextCaps.width(texts["quest.board.daily"], 17)
-							+ TextCaps.width(texts["quest.board.weekly"], 17)
-							+ 48
-						if need > b.tabsWidth then
-							table.insert(problems, `{screen.name} {lang}: tabs {need} > {b.tabsWidth}`)
-						end
-					end
-					if content.w - b.tabsWidth - 8 < 300 then
-						table.insert(problems, `{screen.name}: the set's line {content.w - b.tabsWidth - 8} < 300`)
-					end
-				end
+			-- a card is at least 240 wide (title, bar, reward line and the 120 button)
+			local cardW = (content.w - b.side - (if b.side > 0 then B.gap else 0) - 14 - (b.columns - 1) * B.gap)
+				/ b.columns
+			if cardW < 240 then
+				table.insert(problems, `{screen.name}: cards {math.floor(cardW)} wide < 240`)
 			end
 		end
 		T.expect(problems).toEqual({})
@@ -920,8 +904,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				end
 			end
 		end
-		-- quality, decor, camera, whispers, who may join
-		T.expect(lists).toBe(5)
+		-- quality, decor, camera, whispers, who may challenge to a duel, who may trade (2026-12-15; who may join moved
+		-- to the friends window's ⚙)
+		T.expect(lists).toBe(6)
 		T.expect(string.find(src, "Size = UDim2.fromOffset(cycleWidth(keys), 44),", 1, true) ~= nil).toBe(true)
 		-- the loot filters (no keys: CYCLE_MIN wide): "Wył.", "Wszystko" and the rarity names
 		local loot = { "menu.off", "menu.all" }

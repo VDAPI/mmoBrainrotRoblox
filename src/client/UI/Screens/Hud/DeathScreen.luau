@@ -15,6 +15,10 @@
 -- Final UI review 2026-11-10: the content's size is Logic/HudZones.DEATH, and while the player is dead it is handed to
 -- UI/HudCover (SetDeath): the message band keeps its alert line, toasts and a phone's M line off it, and what waits
 -- comes after the screen closes (the killer's toast of a PvP death among them).
+-- Audit lochy-R01 P1 (owner 2026-12-15): in a running boss fight with comebacks left the dungeon choice reads "Back to
+-- the fight (2)" (the comebacks left, the live count of the boss branch); without any, the entrance as before.
+-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P7): after a PvP death the "Defeated by a player" card (Hud/KillerCard,
+-- state `pvpDeath`) stands under the note; the content is HudZones.DEATH.card taller while it shows ("Ignore" hides it).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -29,6 +33,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
+local KillerCard = require(script.Parent.KillerCard)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -84,8 +89,21 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local death = State.Value({ "death" })
 	local shards = State.Value({ "account", "dragonShards" })
 	local gold = State.Value({ "character", "gold" })
+	local boss = State.Value({ "boss" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local busy = scope:Value(false)
+	-- P7: the killer's card, until "Ignore" (a new PvP death shows it again)
+	local pvpDeath = State.Value({ "pvpDeath" })
+	local ignored = scope:Value(false)
+	scope:Observer(pvpDeath):onChange(function()
+		local card = Fusion.peek(pvpDeath)
+		if card == nil or card.remembered ~= true then
+			ignored:set(false)
+		end
+	end)
+	local hasCard = scope:Computed(function(use): boolean
+		return use(death) ~= nil and use(pvpDeath) ~= nil and not use(ignored)
+	end)
 
 	table.insert(
 		scope,
@@ -173,7 +191,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local topUpButton = Button(scope, {
 		Surface = "iron", -- S135: on a dark HUD / overlay surface
 		Name = "RespawnTopUp",
-		LayoutOrder = 5,
+		LayoutOrder = 6,
 		Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeightSmall),
 		Visible = scope:Computed(function(use): boolean
 			return use(canSkip) and use(short) and openShop ~= nil
@@ -192,7 +210,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local vipButton = Button(scope, {
 		Surface = "iron", -- S135: on a dark HUD / overlay surface
 		Name = "VipRespawn",
-		LayoutOrder = 3,
+		LayoutOrder = 4,
 		Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 		Variant = "primary",
 		Text = Text.T(scope, "death.vipRespawn"),
@@ -212,7 +230,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Name = "Content",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(DEATH.share, 0, 0, DEATH.h), -- phones: 92% of the width, at most DEATH.w
+		-- phones: 92% of the width, at most DEATH.w; P7: taller by the killer's card
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))
+		end),
 		BackgroundTransparency = 1,
 		ZIndex = 51,
 		[Children] = {
@@ -221,7 +242,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			scope:New("UIScale")({
 				Scale = scope:Computed(function(use): number
 					local size: Vector2 = use(Scale.HudSize)
-					return HudZones.deathScale(size.Y)
+					return HudZones.deathScale(size.Y, use(hasCard))
 				end),
 			}),
 			scope:New("UIListLayout")({
@@ -265,10 +286,18 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Iron.TextMuted,
 			}),
+			KillerCard(scope, {
+				LayoutOrder = 3,
+				Card = pvpDeath,
+				Shown = hasCard,
+				OnIgnore = function()
+					ignored:set(true)
+				end,
+			}),
 			vipButton,
 			label(scope, {
 				Name = "BloodMoonHint",
-				LayoutOrder = 3,
+				LayoutOrder = 4,
 				Size = UDim2.new(1, 0, 0, 24),
 				Visible = scope:Computed(function(use): boolean
 					return use(counting) and use(moonBlocked)
@@ -284,7 +313,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Button(scope, {
 					Surface = "iron", -- S135: on a dark HUD / overlay surface
 					Name = "RespawnNow",
-					LayoutOrder = 4,
+					LayoutOrder = 5,
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 					Variant = "primary",
 					Visible = canSkip,
@@ -308,7 +337,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			Button(scope, {
 				Surface = "iron", -- S135: on a dark HUD / overlay surface
 				Name = "RespawnCity",
-				LayoutOrder = 6,
+				LayoutOrder = 7,
 				Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 				Variant = "primary",
 				Visible = choosing,
@@ -323,7 +352,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			Button(scope, {
 				Surface = "iron", -- S135: on a dark HUD / overlay surface
 				Name = "RespawnHere",
-				LayoutOrder = 7,
+				LayoutOrder = 8,
 				Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 				Visible = choosing,
 				Disabled = scope:Computed(function(use): boolean
@@ -333,6 +362,12 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Text = scope:Computed(function(use): string
 					local d = use(death)
 					if d and d.dungeon then
+						-- P1: the party's comebacks left (live while the fight runs)
+						local b = use(boss)
+						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
+						if left and left > 0 then
+							return `{keyHint(2)}{Text.get(use, "death.backToFight", { n = left })}`
+						end
 						return `{keyHint(2)}{Text.get(use, "death.respawnEntrance")}`
 					end
 					local price = use(hereCost)
@@ -348,7 +383,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			}),
 			label(scope, {
 				Name = "Shards",
-				LayoutOrder = 8,
+				LayoutOrder = 9,
 				Size = UDim2.new(1, 0, 0, 22),
 				Text = scope:Computed(function(use): string
 					if use(choosing) then
@@ -361,7 +396,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			}),
 			InfoLine.new(scope, {
 				Name = "Protection",
-				LayoutOrder = 9,
+				LayoutOrder = 10,
 				Size = UDim2.new(1, 0, 0, 24),
 				Center = true,
 				Visible = choosing,

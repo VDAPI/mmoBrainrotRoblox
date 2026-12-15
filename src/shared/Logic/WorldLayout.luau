@@ -39,6 +39,7 @@ WorldLayout.ROW = 48
 WorldLayout.ROW_TALL = 64
 -- A scrolling tab strip (Components/Tabs `Scroll`, the bar's room under the row) and a plain one.
 local STRIP = WindowFrame.tabStrip(true).height
+local TOUCH_ROW = 44 -- Theme.Size.MinTouch: a row holding touch buttons (the arena's mode switch on a phone)
 local TABS = WindowFrame.tabStrip(false).height
 
 -- The device of a screen: a touch screen is a phone while compact (UI/PhoneLayout.Compact).
@@ -78,6 +79,7 @@ end
 -- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
 -- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
 -- only my place, the countdown goes into the title row, the update time behind the title's (i)).
+-- 2026-12-15 arena_ranking_wdr: `modes` = the board has a mode switch (the arena tab).
 -- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
 -- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
 export type Rankings = {
@@ -95,19 +97,25 @@ export type Rankings = {
 }
 
 WorldLayout.REWARDS_LINE = 23
+-- 2026-12-15 arena_ranking_wdr: the arena tab's mode switch: two buttons ("1 na 1", "3 na 3") and the gap between.
+WorldLayout.MODE_SWITCH = table.freeze({ button = 72, gap = 4, width = 148 })
 
 function WorldLayout.rankings(
 	content: Size,
 	device: Device,
 	filter: boolean,
 	info: boolean,
-	rewards: boolean?
+	rewards: boolean?,
+	modes: boolean?
 ): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
 	local strip = if touch then STRIP else 0
 	local board = content.h - (if touch then strip + 8 else 0)
-	local title = if phone then 30 else 34
+	-- 2026-12-15 arena_ranking_wdr (audit P3): a board with modes (the arena: "1 na 1 | 3 na 3") has its mode switch
+	-- in the filter row on PC and a tablet (left of the brackets); a phone has no filter row (its bracket is the title
+	-- bar's button), so the switch stands at the right of its title row, which grows to a touch button's height
+	local title = if phone then (if modes then TOUCH_ROW else 30) else 34
 	local filterH = if filter and not phone then STRIP else 0
 	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
 	local head = if phone then 26 else 30
@@ -249,37 +257,45 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 end
 
 -- Quest board -------------------------------------------------------------------------------------------------------
--- The hunting contracts' block as a Section (boardHunt, folded on a phone; its rule and the "next contract from level
--- N" line behind the (i)), the daily / weekly tabs with the set's line (beside the tabs on a phone), the cards (a
--- phone's card 92: the title, the objective and smaller reward slots).
--- The tabs are a plain WindowFrame.tabStrip (2 px under it: the selected tab's frame).
+-- Owner 2026-12-15 (audit R01 powtarzalne, UI/Screens/QuestBoard): the tabs (Today / Week / Hunts), one status panel
+-- (the set, the series, the time; two rows on a phone), then one scrolling body: the cards' grid (2 columns on PC and
+-- a tablet, 1 on a phone) with the side column (the chest, today's route) beside it, or under the cards on a phone, and
+-- the footer line (PC and tablet; a phone shows the marks on the Hunts tab only).
 export type QuestBoard = {
-	hunt: number,
-	card: number,
-	tabsWidth: number,
-	setTop: number,
-	setLine: number,
-	list: List,
+	status: number, -- the status panel's height (under the tabs, 4 px gap)
+	top: number, -- where the body starts
+	footer: number, -- the footer's height (0 = none)
+	columns: number,
+	card: number, -- a card's height
+	side: number, -- the side column's width beside the cards (0 = under them)
+	list: List, -- the body (rows of cards)
 }
 
-WorldLayout.HUNT_CARD = 94 -- the block's card: the counts and the two buttons
-WorldLayout.BOARD_CARD = table.freeze({ height = 110, compact = 92, slot = 38, compactSlot = 32 })
+WorldLayout.BOARD = table.freeze({
+	status = 64,
+	statusPhone = 84,
+	footer = 30,
+	side = 300,
+	card = 156,
+	cardPhone = 128,
+	gap = 12,
+})
 
-function WorldLayout.questBoard(content: Size, device: Device, hunt: boolean, huntOpen: boolean): QuestBoard
+function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
+	local B = WorldLayout.BOARD
 	local phone = device == "phone"
-	local block = if hunt then WorldLayout.section(device, huntOpen, WorldLayout.HUNT_CARD) + 8 else 0
-	local strip = TABS + 2
-	local setTop = if phone then 0 else strip
-	local tabsRow = if phone then strip else strip + 44 + 4
-	local top = block + tabsRow
-	local card = if phone then WorldLayout.BOARD_CARD.compact else WorldLayout.BOARD_CARD.height
+	local status = if phone then B.statusPhone else B.status
+	local top = TABS + 4 + status + B.gap
+	local footer = if phone then 0 else B.footer
+	local card = if phone then B.cardPhone else B.card
 	return {
-		hunt = block,
+		status = status,
+		top = top,
+		footer = footer,
+		columns = if phone then 1 else 2,
 		card = card,
-		tabsWidth = if phone then 240 else 0,
-		setTop = setTop,
-		setLine = 44,
-		list = { top = top, height = content.h - top, row = card, gap = 8 },
+		side = if phone then 0 else B.side,
+		list = { top = top, height = content.h - top - (if footer > 0 then footer + 6 else 0), row = card, gap = B.gap },
 	}
 end
 

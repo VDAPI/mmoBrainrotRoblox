@@ -80,6 +80,11 @@ export type SideEntry = {
 export type PathState = {
 	nodes: { [string]: number }, -- nodeId -> rank
 	bp: { [string]: "a" | "b" }, -- "<skillId>:<5|10>" -> option; same shape as Logic/Skills.Choices
+	-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4; only classes whose Data/Paths file is a TreeDef): the direction
+	-- (Logic/Paths.mainOf), its main branch (short id, Logic/Paths.branchOf) and the touched direction
+	dir: string?,
+	branch: string?,
+	touch: string?,
 }
 -- S137 (DESIGN-18 §9): bought skill ranks per weapon pool (a missing entry = 0).
 export type PoolRanks = { [string]: { [string]: number } }
@@ -132,8 +137,9 @@ export type BloodMoonState = {
 
 -- S130: the character's Champion's Tournament (Logic/Tourney): the current signup (also in MemoryStore; cleared once
 -- that tournament is over), tournaments played (seeded and showed up), titles won and the best place (0 = none yet).
+-- 2026-12-15 turniej_wdr: `here` = "I'm here" confirmed on Saturday (only the confirmed are invited).
 export type TourneyState = {
-	signed: { id: string, bracket: string }?,
+	signed: { id: string, bracket: string, here: boolean? }?,
 	played: number,
 	won: number,
 	best: number,
@@ -149,8 +155,25 @@ export type TourneyClient = {
 	id: string,
 	server: string, -- Arena/ServerMode of this server ("world" | "arena" | "tournament")
 	test: boolean?, -- an admin test tournament (/tourney open) runs here
-	signed: { bracket: string }?,
-	invite: { expiresAt: number, range: string }?,
+	signed: { bracket: string, here: boolean? }?,
+	invite: { expiresAt: number, range: string }?, -- range: the group's (a merged one: "20–59")
+	-- 2026-12-15 turniej_wdr: the signups of the player's bracket (when read), the live semifinals and finals of every
+	-- bracket while the tournament runs (b = lead bracket, m = match, r = "semi" | "final", a / z = the names,
+	-- w = the winner, sc = "2:1", g = the range, watch = a seat can be had on its tournament server)
+	count: number?,
+	watch: {
+		{
+			b: string,
+			m: number,
+			r: string,
+			a: string,
+			z: string,
+			w: string?,
+			sc: string?,
+			g: string,
+			watch: boolean,
+		}
+	}?,
 	live: {
 		bracket: string,
 		range: string,
@@ -184,6 +207,8 @@ export type CharacterData = {
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
 	buildOther: BuildSet?,
+	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
+	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
@@ -197,8 +222,14 @@ export type CharacterData = {
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
 	bossRuns: { [string]: BossRun },
 	bossPity: { [string]: BossPity },
+	-- Lochy R01 (audit "bramy" P3): bosses this character has fought at least once (boss id -> true; nil = none, no
+	-- migration): the arrival's camera flight and the gate's big card only before the first fight
+	bossSeen: { [string]: boolean }?,
 	-- S149c: rewarded world boss fights since the last named item of the world boss (nil = 0, Logic/WorldBoss.rollNamed)
 	worldBossPity: number?,
+	-- audit lochy R01: the world boss's named items this character got (no duplicate while the class's other one is
+	-- missing, Logic/WorldBoss.namedLeft; nil = none)
+	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
 	alchemy: { { recipeId: string, readyAt: number } },
@@ -248,11 +279,18 @@ export type CharacterData = {
 		},
 		-- S101b: dialogue answers, kept for good (Logic/Dialogue, recall): quest id -> answer id
 		said: { [string]: string },
+		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
+		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
+		focus: { lead: string?, follow: { string }? }?,
 	},
 	guildId: string?,
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
 	-- goal rewards taken in week `week` (goal id -> true). Logic/GuildProgress; no migration, reconcile
 	guildWork: { day: number, today: number, week: number, claimed: { [string]: boolean } },
+	-- 2026-12-15 (audyt-spolecznosc guild members P1): requests to join waiting in guilds (guild id -> os.time asked;
+	-- at most Config.GuildRecruit.askMax) and the one-time "join a guild" hint (true = shown)
+	guildAsks: { [string]: number }?,
+	guildHint: boolean?,
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
 	look: { face: string, skin: string, hair: string },
 	lookFree: boolean,
@@ -260,6 +298,9 @@ export type CharacterData = {
 	-- the last level down there (its cooldown; nil = never)
 	expFrozen: boolean?, -- the old switch (2026-12-10): true = frozen until unfrozen at the monk
 	expFrozenUntil: number?, -- owner 2026-12-11: Util/Clock seconds the bought freeze ends at
+	-- owner 2026-12-15 (fishing, Logic/Angler.State; nil = nothing yet, no migration): rod id -> upgrade level, the UTC
+	-- day of `shards` and the rare-material shards fished that day
+	angler: { plus: { [string]: number }?, day: number?, shards: number? }?,
 	levelDownAt: number?, -- unused since owner 2026-12-12 removed the level down (kept for old saves)
 	reached100At: number?, -- S124: os.time() when the character reached Config.MaxLevel (leaderboard tie-break, Hall of Fame)
 	lbHidden: boolean?, -- S124: test / staff character left out of every leaderboard (/lb hide)
@@ -294,9 +335,16 @@ export type CharacterData = {
 		duelsLost: number,
 		killsBy: { [string]: number }?,
 		deathsBy: { [string]: number }?,
+		noviceOff: boolean?, -- 2026-12-15 pvp_ochrona (P2): the novice shield taken off for good (PvpService)
+		-- 2026-12-15 pvp_list_gonczy: the killer's brand and the wanted poster (Logic/Bounty.Outlaw, BountyService)
+		outlaw: { [string]: any }?,
 	},
 	-- S126: the ranked arena (Logic/ArenaRules; no migration, reconcile)
 	arena: ArenaState,
+	-- Hunter A (Data/HunterRules.Trophies, Logic/Trophies): bound Trophies of the character, `week` = the
+	-- Logic/Time.weekNumber of `weekGot` (trophies got that week, at most weeklyCap); every class has it (Party Spoils
+	-- gives other classes Trophies too). No migration: reconcile adds it to older characters.
+	hunt: HuntState,
 	visitedMaps: { [string]: boolean },
 	mapMarks: { MapMark }, -- S25: own map marks (Data/MapMarks icons, max Config.Nav.maxMarks)
 	-- S96: owned mounts (lvl 1..Config.Mount.maxLevel), the chosen one and whether riding now (never survives a
@@ -307,8 +355,12 @@ export type CharacterData = {
 	playtime: number,
 	-- S20: last items picked up (newest first, max 50) and Elite II respawn timers.
 	lootLog: { LootLogEntry }?,
+	trades: { TradeRecord }?, -- audit 2026-12-15 (handel P5): the last finished trades (Logic/Trade.record)
 	e2timers: { Elite2Timer }?,
 }
+
+-- Hunter A: Trophies (Data/HunterRules.Trophies)
+export type HuntState = { trophies: number, week: number, weekGot: number }
 
 -- S126 (DESIGN-17 §6): the ranked arena of a character. `history` and `last` go beyond the contract (DECYZJE S126).
 export type ArenaHistoryEntry = {
@@ -363,6 +415,9 @@ export type ArenaState = {
 	shopWeek: ArenaShopWeek?,
 	titles: { [string]: string }, -- [tier] = season id of the latest finished season at this tier (Data/Titles)
 	pendingReward: { season: string, tier: string, shards: number }?, -- the season mail still to send
+	-- 2026-12-15 arena_ranking_wdr (audit P6): the season whose "End of season" card the player has not closed yet
+	-- (set with the reward, cleared by ArenaSeasonCardSeen)
+	card: string?,
 }
 -- S126: the runtime arena branch `arenaLive` (ArenaService; never saved): the queue, the offer, the match.
 export type ArenaLive = {
@@ -376,6 +431,9 @@ export type ArenaLive = {
 		window: number?,
 		waitingLocal: boolean?,
 		members: { { name: string, class: string, level: number } }?, -- S128: a party team in the 3v3 queue
+		-- 2026-12-15 arena_mecz_wdr (P5): the usual wait of the mode (s, Logic/ArenaWait), past wideAfter in the global queue
+		typical: number?,
+		wide: boolean?,
 	}?,
 	penaltyUntil: number?,
 	-- S127: scope = where the match is played ("global": an arena server, "local": this server); fallback = a local
@@ -413,6 +471,14 @@ export type ArenaLive = {
 		tokens: number?, -- S128: the Arena Tokens this match gave (the result screen)
 		tokensReason: string?,
 		winner: number?, -- S128: the winning side once the match is decided (0 = none)
+		-- 2026-12-15 arena_mecz_wdr: the round's fight start (the surrender flag), the winner of each round (0 = draw),
+		-- the way back's time, "Again" offered, surrendered, the rating of the result (the "Match over" card)
+		fightAt: number?,
+		roundWins: { number }?,
+		backAt: number?,
+		again: boolean?,
+		quit: boolean?,
+		rating: { before: number, after: number, delta: number, rated: boolean }?,
 	}?,
 	transfer: ("toArena" | "home")?, -- S127: a teleport between servers is on its way (the client's overlay)
 	returnAt: number?, -- S127: on the arena server, the server time the way back starts
@@ -420,6 +486,21 @@ export type ArenaLive = {
 
 export type BossRun = { day: number, n: number, k: number? } -- n = attempts, k = kills
 export type BossPity = { leg: number, myth: number }
+
+-- Audit 2026-12-15 (handel P5, P8): a finished trade in the character's history (newest first, Config.Trade.historyMax):
+-- the trade id (the same in both profiles), os.time, the partner's character name and user id, what went each way
+-- (TradeLine: item id, count, upgrade, rarity and the uid in the giver's backpack) and the gold given / received.
+export type TradeLine = { id: string, n: number, up: number, r: number, uid: string }
+export type TradeRecord = {
+	id: string,
+	at: number,
+	with: string,
+	wid: number,
+	gave: { TradeLine },
+	got: { TradeLine },
+	gg: number,
+	gr: number,
+}
 
 export type LootLogEntry = {
 	id: string,
@@ -450,11 +531,15 @@ export type Settings = {
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
+	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)
 	cameraSens: number, -- mouse/touch camera sensitivity multiplier
 	sellConfirm: boolean, -- ask before selling valuable items
 	-- S16: after a kill, target the next monster fighting us; S134d: standing without a target, fight back the
 	-- nearest attacker in place (no chasing)
 	autoTarget: boolean,
+	-- elites audit 2026-12-15 (P6): Auto Hunt fights an Elite that attacks the hunter to the end (false: it stops with
+	-- "An Elite attacks you")
+	autoGrindElite: boolean?,
 	-- S20: loot comfort and world detail
 	betterItem: boolean, -- "Better item!" card
 	lootHideBelow: number, -- hide equipment bags below this rarity (0 = off)
@@ -468,24 +553,38 @@ export type Settings = {
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
+	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
 	friendAlerts: boolean, -- S133: the "<name> is in the game" toast
+	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
+	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
+	-- audit czat 2026-12-15: speech bubbles over heads, party loot lines in the chat, larger chat text
+	chatBubbles: boolean,
+	chatLoot: boolean,
+	chatBig: boolean,
 }
 
 -- S133: a friend or an ignored player (account.social, key tostring(userId)): the character name at the time, the class
 -- and when the entry was made (os.time).
-export type SocialEntry = { name: string, class: string?, since: number }
-export type SocialData = { friends: { [string]: SocialEntry }, ignored: { [string]: SocialEntry } }
+-- 2026-12-15 (audyt-spolecznosc P6): a friend's level and the last time this account saw them in the game (seconds)
+export type SocialEntry = { name: string, class: string?, since: number, lvl: number?, seen: number? }
+-- 2026-12-15 (P7): a player met lately (party, trade, duel), newest first
+export type RecentEntry = { id: number, name: string, class: string?, at: number, why: string }
+export type SocialData = {
+	friends: { [string]: SocialEntry },
+	ignored: { [string]: SocialEntry },
+	recent: { RecentEntry }?,
+}
 
 -- S121 (DESIGN-17 §2): UTC day of the last daily shards, free respawns used on respawnDay, the last free recall
 -- (Clock seconds) and the months whose VIP cosmetic was given ("YYYYMM" -> true).
@@ -625,7 +724,14 @@ export type DeathState = {
 	bloodMoon: boolean?, -- S129: died on a Blood Moon map during the event: no paid / VIP skip, no pass shortcut
 }
 
-export type PvpState = { pendingTarget: boolean?, switchAt: number?, lockedUntil: number? }
+-- 2026-12-15 pvp_ochrona (P1): `provokers` = UserId (string) -> server time until which that player's hit lets us
+-- answer them whatever the level gap (PvpService)
+export type PvpState = {
+	pendingTarget: boolean?,
+	switchAt: number?,
+	lockedUntil: number?,
+	provokers: { [string]: number }?,
+}
 
 -- S122: the Cloak of Luring at runtime (LureService; only while it has time and is on): the Locale key of the block
 -- that pauses it (Logic/UseBlocks.key) and how many monsters the last pulse drew.
@@ -659,6 +765,9 @@ export type ClientState = {
 	worldEvent: { [string]: any }?,
 	-- S149: the world boss (Logic/WorldBoss.Public + `mine`, or `{ next }` outside an occurrence), WorldBossService
 	worldBoss: { [string]: any }?,
+	-- owner 2026-12-15: the shoal on this server (ShoalService; never saved): spot, map, x, z (map-relative), endsAt
+	-- (server time)
+	shoal: { spot: string, map: string, x: number, z: number, endsAt: number }?,
 	-- S101b: the quest companion (CompanionService; never saved): whose figure, for which quest, the phase of
 	-- Logic/Companion ("join" | "follow" | "lead" | "wait" | "arrived" | "back")
 	companion: CompanionState?,
@@ -669,6 +778,37 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- Q-typy-zadan: living targets of the "kill N in an area" objectives of the areas the player stands in, by
+	-- Logic/QuestSpawns.liveKey (QuestSpawnService; the tracker's "· in the area N")
+	questLive: { [string]: number }?,
+	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
+	-- wanted / remembered players on our map
+	pvpDeath: PvpDeathCard?,
+	pvpMarks: { PvpMark }?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: the "Defeated by a player" card (the last blow when it was a direct hit)
+export type PvpDeathCard = {
+	id: number,
+	name: string,
+	level: number,
+	class: string,
+	skill: string?,
+	amount: number?,
+	remembered: boolean?,
+}
+
+-- 2026-12-15 pvp_list_gonczy: a player on our map worth a marker: "wanted" (the poster, with its reward) or "foe"
+-- (remembered from the death card); world x / z
+export type PvpMark = {
+	id: number,
+	name: string,
+	level: number,
+	kind: string,
+	reward: number?,
+	map: string,
+	x: number,
+	z: number,
 }
 
 export type CompanionState = { npc: string, quest: string, mode: "follow" | "lead", phase: string }

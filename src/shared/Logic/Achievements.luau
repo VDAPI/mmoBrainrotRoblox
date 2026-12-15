@@ -17,6 +17,7 @@
 local AchData = require("../Data/Achievements")
 local Areas = require("../Data/Areas")
 local Bestiary = require("./Bestiary")
+local BossFeats = require("./BossFeats")
 local Bosses = require("../Data/Bosses")
 local Config = require("../Config")
 local Cosmetics = require("../Data/Cosmetics")
@@ -25,6 +26,14 @@ local Quests = require("../Data/Quests")
 local Seasons = require("../Data/Seasons")
 
 type AchDef = AchData.AchDef
+
+-- lochy-R01: "<boss>_<feat>" for a boss with that feat in Data/Bosses.feats
+local function isBossFeat(feat: string): boolean
+	local id, name = string.match(feat, "^(%w+)_(%w+)$")
+	local def = if id then Bosses.byId[id] else nil
+	local feats = if def then (def :: any).feats else nil
+	return feats ~= nil and name ~= nil and feats[name] ~= nil
+end
 
 export type Branch = {
 	c: { [string]: number },
@@ -490,6 +499,15 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 		if type(data.party) == "number" and data.party >= AchData.FULL_PARTY then
 			table.insert(out, add("fullParty"))
 		end
+		-- audit lochy 2026-12-15: the mastery feats of the fight (Logic/BossFeats); lochy-R01: + "<boss>_<feat>" of
+		-- Data/Bosses.feats (DungeonService)
+		if type(data.feats) == "table" then
+			for _, feat in data.feats do
+				if type(feat) == "string" and (table.find(BossFeats.ids, feat) or isBossFeat(feat)) then
+					table.insert(out, member("bossFeats", feat))
+				end
+			end
+		end
 		return out
 	end,
 	worldboss = function(data)
@@ -584,6 +602,11 @@ local COUNTER_EVENTS: { [string]: (data: { [string]: any }) -> { Entry } } = {
 	dodge = function(data)
 		return amount("dodged", data.n)
 	end,
+	-- owner 2026-12-15: the account's series of days counted (Logic/DayStreak; `best` = its longest series)
+	streak = function(data)
+		local best = count(data.best, 0)
+		return if best > 0 then { max("dayStreak", best) } else {}
+	end,
 	social = function(data)
 		local out: { Entry } = {}
 		if type(data.friends) == "number" then
@@ -671,6 +694,12 @@ function Achievements.backfill(account: any, character: any): { Entry }
 	local out: { Entry } = {}
 	local acc = tableOf(account)
 	local chr = tableOf(character)
+	-- owner 2026-12-15: the account's longest series of days (Logic/DayStreak, whoever counted the day)
+	local series = tableOf(acc.dayStreak)
+	local best = math.floor(math.max(number(series.best), number(series.count)))
+	if best > 0 then
+		table.insert(out, max("dayStreak", best))
+	end
 	-- character
 	local level = math.floor(number(chr.level))
 	if level > 0 then

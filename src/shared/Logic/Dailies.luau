@@ -4,6 +4,7 @@
 -- (account.dailies) and whether the Dragon Shards of a bonus are still due on this account today / this week.
 -- Numbers: Data/Quests/Daily (BONUS, STREAK_CAP, SHARD_MIN_LEVEL) and Data/Quests/Weekly (BONUS).
 
+local DayStreak = require("./DayStreak")
 local Quests = require("../Data/Quests")
 
 local Dailies = {}
@@ -59,6 +60,15 @@ end
 function Dailies.nextStreak(state: State, today: number): number
 	local _, streak = Dailies.fullDay(state, today)
 	return streak
+end
+
+-- Owner 2026-12-15 (one series for the account, Logic/DayStreak): the series the daily chest reads, from an account
+-- table (account.dayStreak; a save that never counted a day there takes over the old streak of account.dailies).
+-- The chest pays `DayStreak.next` of it, the board shows `DayStreak.current`.
+function Dailies.series(account: any, today: number): DayStreak.State
+	local acc = if type(account) == "table" then account else {}
+	local legacy = Dailies.sanitize(acc.dailies)
+	return DayStreak.adopt(DayStreak.sanitize(acc.dayStreak), legacy.streak, legacy.last, today)
 end
 
 -- Whether the daily bonus's shards are due for a character of `level` (once per account and UTC day).

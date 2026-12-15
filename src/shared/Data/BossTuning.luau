@@ -10,8 +10,15 @@ return table.freeze({
 	hazards = table.freeze({
 		-- S93: 0.7 -> 2.2 (one tick ~20 % of a level 70 Mage's HP after atkMul 0.36)
 		azgor = table.freeze({ lava = 2.2 }),
-		vaelgrath = table.freeze({ freezingStorm = 3.9 }),
+		-- audit lochy 2026-12-15: the flight's breath runs (a line to step out of) and its landing (BossScripts/vaelgrath)
+		vaelgrath = table.freeze({ freezingStorm = 3.9, flightBreath = 6, landing = 5 }),
+		-- lochy-R01 (Morvane P1): the cursed ground the curse field leaves (Attack.linger), per second in it
+		morvane = table.freeze({ curseField = 0.8 }),
 	}),
+	-- audit lochy 2026-12-15 (Azgor's Chains, BossScripts/azgor, Logic/AzgorFight): three golden runes light up every
+	-- `every` s in phases 2-3 (not behind the shield) for `life` s; all three stood on within `window` s bind Azgor for
+	-- `seconds` s (stunned, his next inferno ring skipped) and the fighters' hits deal `damageTaken` x.
+	chains = table.freeze({ every = 30, life = 15, window = 6, seconds = 8, damageTaken = 1.25 }),
 	-- FIX 2026-10-15 (owner): bosses outside the S87 schedule (the balance model counts only Data/Bosses.attacks).
 	-- `shield`: while the summoned helpers shield it, the boss stays at the centre but keeps casting this at a random
 	-- fighter every `every` seconds. `far`: no fighter within farRange for farAfter seconds (kiting) = this ranged
@@ -156,21 +163,15 @@ return table.freeze({
 		vaelgrath = table.freeze({
 			replace = table.freeze({ blizzard = "vg_iceComets", avalanche = "vg_avalanche" }),
 			ambient = table.freeze({
+				-- audit lochy 2026-12-15 (P4): the hail belongs to the sky (phase 2); no frost orbs in the background of
+				-- phase 3 (the storm, the ring and Absolute Zero are enough)
 				table.freeze({
 					pattern = "vg_skyShards",
-					phases = { 2, 3 },
+					phases = { 2 },
 					every = 8,
 					count = 2,
 					centre = false,
 					damage = 2.6,
-				}),
-				table.freeze({
-					pattern = "vg_frostOrbs",
-					phases = { 3 },
-					every = 16,
-					count = 1,
-					centre = false,
-					damage = 3,
 				}),
 			}),
 		}),

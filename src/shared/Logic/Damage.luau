@@ -42,6 +42,8 @@ export type Defender = {
 	-- owner 2026-12-11: physical hits from monsters on a player x this (Combat.monsterAtkArmourComp, set by
 	-- Damage.fromStats), the counterweight of Combat.playerArmorMul; not in PvP, not on magic hits
 	physTaken: number?,
+	-- 2026-12-15 pvp_balans: the player's max HP (Damage.fromStats), for Damage.pvpKnee in the PvP branch
+	maxHp: number?,
 }
 
 export type Params = {
@@ -204,6 +206,33 @@ function Damage.classLineMul(vs: number, res: number): number
 	return (1 + math.clamp(vs, 0, cap) / 100) * (1 - math.clamp(res, 0, cap) / 100)
 end
 
+-- 2026-12-15 pvp_balans (audit pvp_strefy P5): multiplier of a player's hits and ticks on a player on top of
+-- Combat.pvpModifier, by the attacker's level (Combat.pvp.levelFrom..levelTo, 1 -> levelMulTo).
+function Damage.pvpLevelMul(level: number): number
+	local P = Combat.pvp
+	local t = math.clamp((level - P.levelFrom) / (P.levelTo - P.levelFrom), 0, 1)
+	return P.levelMulFrom + (P.levelMulTo - P.levelMulFrom) * t
+end
+
+-- The whole PvP multiplier of a hit at the attacker's `level` (Combat.pvpModifier x Damage.pvpLevelMul).
+function Damage.pvpModifier(level: number): number
+	return Combat.pvpModifier * Damage.pvpLevelMul(level)
+end
+
+-- 2026-12-15 pvp_balans: one player hit of `amount` on a player of `maxHp`: the part above Combat.pvp.hitKnee x maxHp
+-- counts x Combat.pvp.hitOver (no max HP: unchanged). Piecewise linear, so a model of average hits stays exact while
+-- every hit lies on one side of the knee.
+function Damage.pvpKnee(amount: number, maxHp: number?): number
+	if not maxHp or maxHp <= 0 then
+		return amount
+	end
+	local knee = Combat.pvp.hitKnee * maxHp
+	if amount <= knee then
+		return amount
+	end
+	return knee + (amount - knee) * Combat.pvp.hitOver
+end
+
 -- Fraction of damage removed by `defense` against an attacker of `attackerLevel`.
 function Damage.reduction(defense: number, attackerLevel: number): number
 	local def = math.max(0, defense)
@@ -256,7 +285,11 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 		-- (a player defender from Damage.fromStats carries physTaken and the playerArmorMul armour)
 		defense *= Combat.pvp.armor / Combat.playerArmorMul
 	end
-	local gapMul, gapCrit = Damage.levelGap(attacker.level, defender.level)
+	-- 2026-12-15 pvp_ochrona (audit pvp_strefy P1): no level advantage player on player, either way
+	local gapMul, gapCrit = 1, 0
+	if not params.pvp then
+		gapMul, gapCrit = Damage.levelGap(attacker.level, defender.level)
+	end
 	local amount = raw * (1 - Damage.reduction(defense, attacker.level)) * gapMul
 	amount *= rng:float(Combat.randomMin, Combat.randomMax)
 
@@ -276,7 +309,7 @@ function Damage.computeDamage(attacker: Attacker, defender: Defender, params: Pa
 	end
 	local dotBase = math.max(Combat.minDamage, math.floor(amount + 0.5))
 	if params.pvp then
-		amount *= Combat.pvpModifier
+		amount *= Damage.pvpModifier(attacker.level)
 	end
 
 	local final = math.max(Combat.minDamage, math.floor(amount + 0.5))
@@ -324,6 +357,7 @@ function Damage.fromStats(level: number, values: { [string]: number }): (Attacke
 		},
 		critResist = values.critResist or 0,
 		physTaken = Combat.monsterAtkArmourComp,
+		maxHp = values.maxHp,
 	}
 end
 

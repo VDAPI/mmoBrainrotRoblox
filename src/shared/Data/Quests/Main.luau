@@ -373,7 +373,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "grimrok" } },
-	reward = { exp = exp(20, 0.8), gold = gold(20) * 3, items = { { id = "stone_dungeon_meadows", n = 1 } } },
+	reward = { exp = exp(20, 0.8), gold = gold(20) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S102 chapter I end: the war council in Vaelthorn (the smith and the alchemist read Grimrok's axe and the charm)
@@ -688,7 +688,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "morvane" } },
-	reward = { exp = exp(45, 1.2), gold = gold(45) * 3, items = { { id = "stone_dungeon_duskwood", n = 1 } } },
+	reward = { exp = exp(45, 1.2), gold = gold(45) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S103 chapter II end: the queen's ring and the branch of the Elder Tree before Brother Anzelm, then Ysolde (the branch
@@ -967,7 +967,7 @@ q({
 	turnIn = "captain",
 	pages = 3,
 	objectives = { { type = "boss", n = 1, boss = "azgor" } },
-	reward = { exp = exp(70, 1.2), gold = gold(70) * 3, items = { { id = "stone_dungeon_ashen", n = 1 } } },
+	reward = { exp = exp(70, 1.2), gold = gold(70) * 3, items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, done = 1 },
 })
 -- S104 chapter III end: the Thorn's spearhead to Dorgan (the shaft from the Elder Tree waits in his forge), then Anzelm
@@ -1172,7 +1172,20 @@ q({
 	pages = 3,
 	objectives = {
 		reach("frostpeak", 628, 570, 30, "place.keep"), -- Areas/frostpeak npcSpots.halgrim (before the keep)
-		kill(12, "frozenKnight", "frostpeak_icewatch"),
+		-- Q-typy-zadan (zabij.md: "iceWatch -> the defence of the Watch with its Commander"): 3 waves of frozen knights
+		-- at the keep's gate, the Frost Commander in the last one (was kill 12 frozenKnight in frostpeak_icewatch)
+		{
+			type = "defend",
+			n = 3,
+			monster = "frozenKnight",
+			map = "frostpeak",
+			x = 628,
+			z = 570,
+			radius = 30,
+			place = "place.keep",
+			name = "quest.foe.frostCommander",
+			area = "frostpeak_icewatch",
+		},
 		deliver("orderSeal", nil, "quest.iceWatch.halgrim"),
 	},
 	weight = 1.44,
@@ -1226,7 +1239,7 @@ q({
 		use("temple_colossus", "quest.use.snuff", 3, "snuff"),
 	},
 	weight = 1,
-	reward = { gold = gold(94), items = { { id = "stone_dungeon_frostpeak", n = 1 } } },
+	reward = { gold = gold(94), items = { { id = "stone_map", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },
 	choices = Talk.onPage(3, { Talk.answer("song"), Talk.answer("cult"), Talk.answer("fires", Talk.focus(2)) }),
 })

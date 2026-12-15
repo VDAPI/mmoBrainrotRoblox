@@ -439,9 +439,27 @@ function BestiaryTab.lines(s: Scope, use: Fusion.Use, ctx: Context.Ctx): { Insta
 		locked(BestiaryData.REVEAL.portrait)
 	end
 
+	-- audit lochy-R01 (P4): a dungeon boss's named items, a tick at the ones seen (the drops list below leaves them out)
+	local listed: { [string]: boolean } = {}
+	if view.loot then
+		section("best.section.bossLoot")
+		for _, drop in view.loot do
+			listed[drop.id] = true
+			text(
+				`{if drop.seen then "✓" else "○"} {ItemName.get(use(Text.Lang), drop.id)}`,
+				Theme.Fonts.Body,
+				Theme.TextSize.Small,
+				if drop.seen then Theme.Paper.Success else Theme.Paper.Text
+			)
+		end
+	end
+
 	section("best.section.drops")
 	if view.drops then
 		for _, drop in view.drops do
+			if listed[drop.id] then
+				continue
+			end
 			text(
 				if drop.seen
 					then `• {ItemName.get(use(Text.Lang), drop.id)}`

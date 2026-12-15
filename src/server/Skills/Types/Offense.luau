@@ -221,12 +221,15 @@ local function finale(ctx: Ctx, list: { any }, from: Vector3)
 	ctx.fx({ v = "finale", p = from, r = ctx.skill.radius or 4 })
 end
 
--- Breakpoint: a projectile goes on to the next enemy behind the target.
-local function pierce(ctx: Ctx, target: any, percent: number)
-	local share = ctx.bp.pierce
+-- Breakpoint: a projectile goes on to the next enemy behind the target. Hunter A P1: a charged shot (Focus,
+-- HunterFocusService) pierces too: `shotPierce` = CombatService.ShotPierce read right after the main hit; the larger
+-- share wins.
+local function pierce(ctx: Ctx, target: any, percent: number, shotPierce: number?)
+	local own = ctx.bp.pierce or 0
+	local share = math.max(own, shotPierce or 0)
 	local Entity = ctx.services.Entity
 	local at = Entity.Position(target)
-	if not share or not at then
+	if share <= 0 or not at then
 		return
 	end
 	local from = ctx.root.Position
@@ -276,11 +279,13 @@ Offense.projectile = function(ctx)
 				-- Only the first arrow consumes "next shot" buffs.
 				local percent = ctx.value("dmg")
 				local result = ctx.damage(target, percent, { consumeShot = shot == 1, primary = shot == 1 })
+				-- Hunter A P1: the Focus pierce of this hit (0 without a charged shot or a missed hit)
+				local shotPierce = if result and shot == 1 then ctx.services.Combat.ShotPierce(ctx.player) else 0
 				if result and not result.dodged then
 					ctx.applyEffects(target, "enemy")
 				end
 				if shot == 1 then
-					pierce(ctx, target, percent)
+					pierce(ctx, target, percent, shotPierce)
 				end
 				-- Storm Arrow: lightning splash around the target.
 				local splash = ctx.skill.values.splash

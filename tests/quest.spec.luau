@@ -40,6 +40,12 @@ local KNOWN_TYPES = {
 	escort = true, -- S101b: walk with the leading companion (CompanionService)
 	use = true, -- S102: quest anchors in the story too (Logic/SideQuests)
 	deliver = true, -- S102: deliveries in the story too
+	-- Q-typy-zadan: the encounter types (QuestEncounterService, Logic/QuestSpawns); iceWatch defends the keep
+	defend = true,
+	packLeader = true,
+	track = true,
+	mechanic = true,
+	miniboss = true,
 }
 
 describe("Main quests data", function()

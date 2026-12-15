@@ -96,6 +96,7 @@ export type MonsterInput = {
 
 export type MonsterView = {
 	nameRole: MonsterRole,
+	badge: string?, -- ★ / ★★ / 👑 before the name (Nameplate.badge)
 	returning: boolean,
 	groupSize: number?, -- nil: no badge
 	showHpNumbers: boolean,
@@ -105,10 +106,19 @@ export type MonsterView = {
 local MONSTER_ROLES: { [string]: MonsterRole } =
 	{ normal = "normal", elite = "elite", elite2 = "elite2", boss = "boss" }
 
+-- Elites audit 2026-12-15 (one mark everywhere): ★ Elite, ★★ Elite II, 👑 only a boss. The plate, the target frame,
+-- the minimap, the world map card and the Elite II banner all read this.
+Nameplate.BADGES = table.freeze({ elite = "★", elite2 = "★★", boss = "👑" } :: { [string]: string })
+
+function Nameplate.badge(variant: string?): string?
+	return Nameplate.BADGES[variant or "normal"]
+end
+
 function Nameplate.monster(input: MonsterInput): MonsterView
 	local n = if type(input.groupSize) == "number" then math.floor(input.groupSize) else 1
 	return {
 		nameRole = MONSTER_ROLES[input.variant or "normal"] or "normal",
+		badge = Nameplate.badge(input.variant),
 		returning = input.returning,
 		groupSize = if n > 1 then n else nil,
 		showHpNumbers = input.targeted,

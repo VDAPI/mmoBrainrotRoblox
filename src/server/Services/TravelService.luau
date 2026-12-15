@@ -1,8 +1,7 @@
 --!strict
 -- Teleport stones (DESIGN §13). Stone of Return: 5 s channel, interrupted by damage or moving, then a
--- teleport to the capital (the stone is consumed only on success). Map Stone: any visited map (picker on
--- the client, remote UseMapStone). Dungeon Stones: in front of a boss dungeon entrance (once S08/S09 define
--- them). The channel replicates as state branch `travel` = { endsAt, duration, label }.
+-- teleport to the capital (the stone is consumed only on success). Stone of Travel (the old Map Stone): any visited
+-- map (picker on the client, remote UseMapStone). The channel replicates as state branch `travel` = { endsAt, duration, label }.
 -- S22: portals and the Map Stone to a region map take an optional monster area: the player arrives at the
 -- area's `arrive` point (Data/Areas); without one, at the lowest area. An area opens at its minimum level.
 -- Cave exits keep their own arrival in front of the cave mouth; portals to the city keep the city gate.
@@ -16,6 +15,8 @@
 -- the map (UseMapStone's third argument, a place id): a monster area, a cave mouth, a person, a building of the
 -- capital, a cave's entrance. The Everlasting one keeps the place with the map (`pl`), or the very spot its owner stands
 -- on when setting it ("here": measured here, kept in `sp`, never sent by the client).
+-- Owner 2026-12-15 (audit R01 teleporty P2): four stones (Return, Travel and their everlasting copies); a boss dungeon's
+-- entrance is the place StonePlaces.DUNGEON of its cave, landing where the dungeon stones landed.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +26,7 @@ local Shared = ReplicatedStorage.Shared
 
 local AreaAdvice = require(Shared.Logic.AreaAdvice)
 local Areas = require(Shared.Data.Areas)
+local CaveRooms = require(Shared.Logic.CaveRooms)
 local Config = require(Shared.Config)
 local Items = require(Shared.Data.Items)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
@@ -48,6 +50,7 @@ local TravelService = {
 		"DeathService",
 		"WorldService",
 		"MountService", -- S96: a teleport to a cave or a dungeon dismounts
+		"PvpService", -- audit 2026-12-15: no rope back out of a PvP fight
 	},
 }
 
@@ -61,6 +64,7 @@ local CharacterService: any
 local DeathService: any
 local WorldService: any
 local MountService: any
+local PvpService: any
 
 -- S126: a guard returns an error key to refuse a player's own travel.
 export type Guard = (player: Player) -> string?
@@ -211,6 +215,46 @@ local function usePortal(player: Player, portalId: string, areaId: string?): (bo
 	return true, nil
 end
 
+-- Audit "Jaskinie" P4 (owner 2026-12-15): the rope in the deepest room of a cave (Logic/CaveRooms.shortcut) takes
+-- the player back to the cave's respawn point by the entrance (one way), not in the middle of a PvP fight.
+local function useCaveShortcut(player: Player): (boolean, string?)
+	local char = PlayerStateService.GetCharacter(player)
+	local mapId = if char then char.location.map else nil
+	local cave = if mapId then Areas.caves.get(mapId) else nil
+	local spot = if cave then CaveRooms.shortcut(cave) else nil
+	local map = if mapId then Maps.get(mapId) else nil
+	if not cave or not spot or not map then
+		return false, "error.badRequest"
+	end
+	if ResourceService.IsDead(player) or portalBusy[player] then
+		return false, "error.wrongPhase"
+	end
+	local refused = guarded(player)
+	if refused then
+		return false, refused
+	end
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "error.wrongPhase"
+	end
+	local dx = root.Position.X - map.offset.x - spot.x
+	local dz = root.Position.Z - map.offset.z - spot.z
+	if math.sqrt(dx * dx + dz * dz) > CaveRooms.SHORTCUT_RANGE + 2 then
+		return false, "npc.error.tooFar"
+	end
+	if PvpService.InPvpCombat(player) then
+		return false, "caveshortcut.combat"
+	end
+	interrupt(player, false)
+	portalBusy[player] = true
+	task.spawn(function()
+		TravelService.TeleportToMap(player, cave.id)
+		portalBusy[player] = nil
+	end)
+	return true, nil
+end
+
 -- S126: adds a travel guard (the first refusal wins).
 function TravelService.AddGuard(guard: Guard)
 	table.insert(guards, guard)
@@ -323,6 +367,10 @@ local function placeLanding(mapId: string, place: StonePlaces.Place): CFrame?
 		return nil
 	end
 	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+	if place.kind == "dungeon" then
+		-- in front of the entrance, as the dungeon stones put players (the cave's own floor, no ground search)
+		return CFrame.new(origin + Vector3.new(place.x, (place.y or 0) + 4, place.z))
+	end
 	if place.kind == "area" or place.kind == "cave" then
 		local at = WorldService.GroundCFrame(mapId, place.x, place.z)
 		local lookX, lookZ = place.lookX, place.lookZ
@@ -389,19 +437,22 @@ local function spotHere(player: Player, mapId: string, level: number): (StonePla
 end
 
 -- The checks of a Map Stone trip to `placeId` on `mapId` (HERE: the own `spot`) and where it lands, or an error key.
--- No place (nil): the map's own arrival, as before the places (the lowest area, or the map's spawn).
+-- No place (nil): the map's own arrival, as before the places (the lowest area, or the map's spawn). `kept`: an
+-- everlasting stone set for good, which goes to its place without the visit (it was checked when it was set; owner
+-- 2026-12-15: the old dungeon stones, now set to a dungeon's entrance, never asked for one; a stone from the deposit).
 local function mapTrip(
 	player: Player,
 	mapId: string,
 	placeId: string?,
-	spot: StonePlaces.Spot?
+	spot: StonePlaces.Spot?,
+	kept: boolean?
 ): ((() -> CFrame?)?, string?)
 	local map = Maps.get(mapId)
 	local char = PlayerStateService.GetCharacter(player)
 	if not map or not char then
 		return nil, "error.badRequest"
 	end
-	if not TeleportStone.isMapPlace(mapId, char.visitedMaps) then
+	if not TeleportStone.isMapPlace(mapId, if kept then { [mapId] = true } else char.visitedMaps) then
 		return nil, "teleport.notVisited"
 	end
 	if not WorldService.IsBuilt(mapId) then
@@ -465,7 +516,7 @@ local function toMap(
 	keptUid: string?,
 	spot: StonePlaces.Spot?
 ): (boolean, string?)
-	local landing, err = mapTrip(player, mapId, placeId, spot)
+	local landing, err = mapTrip(player, mapId, placeId, spot, keptUid ~= nil)
 	local map = Maps.get(mapId)
 	if err or not landing or not map then
 		return false, err or "error.badRequest"
@@ -476,21 +527,6 @@ local function toMap(
 		startRest(player, keptUid)
 		TravelService.TeleportToMap(player, mapId, land())
 		Net.Fire(player, "Toast", "teleport.arrived", { map = where }, "success")
-	end)
-end
-
-local function toDungeon(player: Player, itemId: string?, region: string, keptUid: string?): (boolean, string?)
-	local map = TeleportStone.dungeonMap(region)
-	local entrance = map and map.dungeonEntrance
-	if not map or not entrance then
-		return false, "teleport.soon"
-	end
-	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
-	local at = CFrame.new(origin + Vector3.new(entrance.x, entrance.y + 4, entrance.z))
-	return channel(player, itemId, "teleport.channelDungeon", function()
-		startRest(player, keptUid)
-		TravelService.TeleportToMap(player, map.id, at)
-		Net.Fire(player, "Toast", "teleport.arrived", { map = `@{map.nameKey}` }, "success")
 	end)
 end
 
@@ -518,21 +554,16 @@ local function useStone(player: Player, _index: number, item: Types.ItemInstance
 		end)
 	elseif target == "map" and keptUid and item.at and TeleportStone.isSet(item, def) then
 		return toMap(player, nil, item.at, item.pl, keptUid, item.sp)
-	elseif target == "dungeon" and keptUid and item.at then
-		return toDungeon(player, nil, item.at, keptUid)
-	elseif target == "map" or target == "dungeon" then
-		-- Needs a destination (an unset stone, a Map Stone still without its place): the client opens the picker and
+	elseif target == "map" then
+		-- Needs a destination (an unset stone, a stone still without its place): the client opens the picker and
 		-- calls UseMapStone.
 		return false, "teleport.pick"
-	elseif target and string.sub(target, 1, 8) == "dungeon:" then
-		return toDungeon(player, itemId, string.sub(target, 9), keptUid)
 	end
 	return false, "teleport.soon"
 end
 
--- (inventory index, map id or dungeon region, place id?) for the Map Stone and the generic Dungeon Stone. The place
--- (Logic/StonePlaces) is the Map Stone's: an id of a place on that map, or "here" (the Everlasting one only: the spot the
--- player stands on).
+-- (inventory index, map id, place id?) for the Stone of Travel. The place (Logic/StonePlaces) is an id of a place on
+-- that map (a boss dungeon's entrance too), or "here" (the Everlasting one only: the spot the player stands on).
 local function useMapStone(player: Player, index: number, target: string, placeId: string?): (boolean, string?)
 	local item = InventoryService.Get(player, index)
 	local def = item and Items.get(item.id)
@@ -548,11 +579,12 @@ local function useMapStone(player: Player, index: number, target: string, placeI
 			return false, refused
 		end
 	end
+	if kind ~= "map" then
+		return false, "error.badRequest"
+	end
 	if keptUid and item.at and TeleportStone.isSet(item, def) then
 		-- set for good: always its own place, whatever a stale picker sent
-		return if kind == "dungeon"
-			then toDungeon(player, nil, item.at, keptUid)
-			else toMap(player, nil, item.at, item.pl, keptUid, item.sp)
+		return toMap(player, nil, item.at, item.pl, keptUid, item.sp)
 	elseif keptUid then
 		-- Owner 2026-11-01: the first choice sets the Everlasting Map or Dungeon Stone for good, on this character's
 		-- copy (the picker asked first). Owner 2026-12-09: the Map Stone with its place on the map (a stone set to a map
@@ -565,12 +597,6 @@ local function useMapStone(player: Player, index: number, target: string, placeI
 			return false, refused
 		end
 		local copy = table.clone(item)
-		if kind == "dungeon" then
-			copy.at = target
-			InventoryService.SetSlot(player, index, copy)
-			Net.Fire(player, "Toast", "teleport.attuned", { map = `@{TeleportStone.placeKey(def, target)}` }, "success")
-			return toDungeon(player, nil, target, keptUid)
-		end
 		if type(placeId) ~= "string" then
 			return false, "teleport.pick"
 		end
@@ -609,12 +635,8 @@ local function useMapStone(player: Player, index: number, target: string, placeI
 			return true, nil
 		end
 		return toMap(player, nil, target, placeId, keptUid, spot)
-	elseif kind == "map" then
-		return toMap(player, itemId, target, placeId)
-	elseif kind == "dungeon" then
-		return toDungeon(player, itemId, target)
 	end
-	return false, "error.badRequest"
+	return toMap(player, itemId, target, placeId)
 end
 
 function TravelService.Init(registry)
@@ -625,12 +647,14 @@ function TravelService.Init(registry)
 	DeathService = registry.Get("DeathService")
 	WorldService = registry.Get("WorldService")
 	MountService = registry.Get("MountService")
+	PvpService = registry.Get("PvpService")
 	InventoryService.UseHandlers.teleport = useStone
 end
 
 function TravelService.Start()
 	Net.Handle("UseMapStone", useMapStone)
 	Net.Handle("UsePortal", usePortal)
+	Net.Handle("UseCaveShortcut", useCaveShortcut) -- audit 2026-12-15
 	CharacterService.CharacterEntered:Connect(function(player: Player, char: Types.CharacterData)
 		TravelService.MarkVisited(player, char.location.map)
 	end)

@@ -20,6 +20,7 @@ local Binding = require(Shared.Logic.Binding)
 local Crafting = require(Shared.Data.Crafting)
 local Dismantle = require(Shared.Logic.Dismantle)
 local EffectReroll = require(Shared.Logic.EffectReroll)
+local Ingredients = require(Shared.Logic.Ingredients)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
 local Log = require(Shared.Util.Log)
@@ -87,17 +88,18 @@ local function nearForge(player: Player): boolean
 	return false
 end
 
-local function hasMaterials(player: Player, materials: { { id: string, n: number } }): boolean
-	for _, material in materials do
-		if InventoryService.Count(player, material.id) < material.n then
-			return false
-		end
-	end
-	return true
+-- owner 2026-12-15: an entry may have a stand-in (Logic/Ingredients: pearls for jewellery parts)
+local function hasMaterials(player: Player, materials: { any }): boolean
+	return Ingredients.enough(materials, function(id: string): number
+		return InventoryService.Count(player, id)
+	end)
 end
 
-local function takeMaterials(player: Player, materials: { { id: string, n: number } })
-	for _, material in materials do
+local function takeMaterials(player: Player, materials: { any })
+	local plan = Ingredients.plan(materials, function(id: string): number
+		return InventoryService.Count(player, id)
+	end)
+	for _, material in plan or {} :: { { id: string, n: number } } do
 		InventoryService.Remove(player, material.id, material.n)
 	end
 end

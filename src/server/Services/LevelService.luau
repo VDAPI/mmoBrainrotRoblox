@@ -78,7 +78,7 @@ local function onLevelsGained(player: Player, character: Types.CharacterData, fr
 	setLevelAttribute(player, to)
 	StatService.Recompute(player)
 	ResourceService.Restore(player)
-	local pathPts = Paths.pointsAt(to) - Paths.pointsAt(from)
+	local pathPts = Paths.pointsFor(character.class, to) - Paths.pointsFor(character.class, from) -- drzewka 2.0: layout
 	-- S137 (DESIGN-18 §11): the skill points of every pool (the same number per pool), last so older listeners keep working
 	local skillPts = SkillPoints.pointsAt(to) - SkillPoints.pointsAt(from)
 	Net.FireList(nearbyPlayers(player), "LevelUp", player, to, statPts, pathPts, from, skillPts)

@@ -18,7 +18,7 @@ type SideQuest = Types.SideQuest
 local REGIONS = { "meadows", "duskwood", "ashen", "frostpeak" }
 -- Gold: the base main-quest gold of the level (Main.luau: 60 + 45 x level) x GOLD_MUL.
 local GOLD_MUL = 1.5
--- Dungeon stones of the boss's region on hand-in.
+-- Stones of Travel on hand-in (owner 2026-12-15: before, dungeon stones of the boss's region; its entrance is a place of the stone).
 local STONES = 2
 
 local function bossCave(region: string): string
@@ -62,7 +62,7 @@ for _, region in REGIONS do
 		reward = {
 			exp = QuestBudget.bossQuestExp(level, perBand[(QuestBudget.bandOf(level))] or 1),
 			gold = math.floor((60 + 45 * level) * GOLD_MUL),
-			items = { { id = "stone_dungeon_" .. region, n = STONES } },
+			items = { { id = "stone_map", n = STONES } },
 		},
 	}
 	assert(not byId[quest.id], `Quests/Boss: duplicate id {quest.id}`)

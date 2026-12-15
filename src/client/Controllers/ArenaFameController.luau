@@ -16,6 +16,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
+local TierCrest = require(script.Parent.Parent.UI.Components.TierCrest)
 
 local Children = Fusion.Children
 
@@ -102,11 +103,22 @@ local function face(scope: Scope, record: Fusion.Value<any>, mode: Fusion.Value<
 			local rows = r.boards[ArenaRules.boardId(m, r.season, b.id)] or {}
 			for n = 1, math.max(1, math.min(#rows, ROWS)) do
 				local row = rows[n]
+				-- 2026-12-15 arena_ranking_wdr (audit P2): the crest of the tier of the final rating before the name
+				if row then
+					table.insert(
+						out,
+						TierCrest(s, {
+							Tier = ArenaRules.tierOf(tonumber(row.rating) or 0),
+							Height = 17,
+							Position = UDim2.new(x, 0, 0, 68 + (n - 1) * 19),
+						})
+					)
+				end
 				table.insert(
 					out,
 					label(s, {
-						Position = UDim2.new(x, 0, 0, 68 + (n - 1) * 19),
-						Size = UDim2.new(width - 0.02, 0, 0, 18),
+						Position = UDim2.new(x, if row then 18 else 0, 0, 68 + (n - 1) * 19),
+						Size = UDim2.new(width - 0.02, if row then -18 else 0, 0, 18),
 						Text = if row then `{n}. {row.name}  ·  {row.rating}` else Text.get(use, "arena.hof.free"),
 						TextColor3 = if row then INK else Theme.Paper.TextMuted,
 						TextSize = 13,

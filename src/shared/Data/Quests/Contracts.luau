@@ -44,15 +44,15 @@ local RULES = table.freeze({
 	milestones = {
 		[10] = items({ { id = "blessing_fortune_2", n = 1 }, { id = "stone_return", n = 3 } }),
 		[20] = items({ { id = "blessing_fortune_2", n = 1 }, { id = "stone_map", n = 2 } }),
-		[30] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 1 } }),
+		[30] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 1 } }),
 		[40] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 3 } }),
-		[50] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 2 } }),
+		[50] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 2 } }),
 		[60] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 4 } }),
-		[70] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 2 } }),
+		[70] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 2 } }),
 		[80] = items({ { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 5 } }),
 		[90] = items({
 			{ id = "blessing_fortune_3", n = 1 },
-			{ id = "stone_dungeon", n = 3 },
+			{ id = "stone_map", n = 3 },
 			{ id = "essence_dust", n = 10 },
 		}),
 	} :: { [number]: { Item } },
@@ -341,7 +341,7 @@ local LIST: { Types.ContractQuest } = {
 		reward = {
 			exp = 3081,
 			gold = 140,
-			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 1 } },
+			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 1 } },
 			marks = 15,
 		},
 	},
@@ -531,7 +531,7 @@ local LIST: { Types.ContractQuest } = {
 		reward = {
 			exp = 8122,
 			gold = 220,
-			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 2 } },
+			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 2 } },
 			marks = 17,
 		},
 	},
@@ -721,7 +721,7 @@ local LIST: { Types.ContractQuest } = {
 		reward = {
 			exp = 15386,
 			gold = 300,
-			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_dungeon", n = 2 } },
+			items = { { id = "blessing_fortune_3", n = 1 }, { id = "stone_map", n = 2 } },
 			marks = 19,
 		},
 	},
@@ -913,7 +913,7 @@ local LIST: { Types.ContractQuest } = {
 			gold = 380,
 			items = {
 				{ id = "blessing_fortune_3", n = 1 },
-				{ id = "stone_dungeon", n = 3 },
+				{ id = "stone_map", n = 3 },
 				{ id = "essence_dust", n = 10 },
 			},
 			marks = 21,

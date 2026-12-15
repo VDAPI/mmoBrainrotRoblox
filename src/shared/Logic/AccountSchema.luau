@@ -21,6 +21,7 @@ local Skills = require("./Skills")
 local Time = require("./Time")
 local Types = require("../Types")
 local StarterGear = require("./StarterGear")
+local StoneRenames = require("./StoneRenames")
 local StoryProgress = require("./StoryProgress")
 local TableUtil = require("../Util/TableUtil")
 
@@ -54,10 +55,12 @@ function AccountSchema.accountTemplate(): AccountData
 			qualityPicked = false, -- W29: the player chose the level in the menu (before 2026-12-09 also the device pick)
 			qualityByDevice = false, -- 2026-12-09: the level came from the device pick (Logic/AutoQuality; reconcile)
 			minimapRotate = false,
+			minimapZoom = 2, -- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (reconcile)
 			cameraSens = 1,
 			shake = 1,
 			sellConfirm = true,
 			autoTarget = true,
+			autoGrindElite = false, -- elites audit 2026-12-15: Auto Hunt stops when an Elite attacks (reconcile)
 			groupRings = true,
 			betterItem = true,
 			lootHideBelow = 0,
@@ -70,19 +73,25 @@ function AccountSchema.accountTemplate(): AccountData
 			barks = true, -- S101b: NPC comments during quests (reconcile adds it to old accounts)
 			robloxAvatar = false, -- S132: "Show my Roblox avatar" (reconcile adds it to old accounts)
 			whispers = "all", -- S133: whispers from everyone or only friends and guild mates (reconcile)
+			tradeFrom = "all", -- audit 2026-12-15 (handel P6): trade invitations from all / friends and guild / none
 			friendAlerts = true, -- S133: "<name> is in the game" toast (reconcile)
+			duels = "all", -- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (reconcile)
 			lowHpWarn = true, -- S134f: red vignette and heartbeat below 25 % HP (reconcile)
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)
 			clickMove = true, -- owner 2026-12-09: left click on the ground walks there (reconcile)
 			cameraMode = "free", -- W01: free camera or from above (reconcile)
 			appearOffline = false, -- S150: "Appear offline" (reconcile)
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
+			finderChat = true, -- 2026-12-15: the chat line of a matching party finder listing (reconcile)
 			achToasts = true, -- S151: achievement toasts (false = one line in the system chat; reconcile)
 			achHint = false, -- S151b: the one-time "star an achievement" hint of the achievements window was shown
 			hud = {}, -- S156: the player's HUD layout (Logic/HudLayout; reconcile)
 			hudBar = {}, -- owner 2026-12-07: the HUD bar's pinned views ({} = Logic/HudBar.DEFAULT; reconcile)
 			trackerFold = {}, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold; reconcile)
 			sections = {}, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold; reconcile)
+			chatBubbles = true, -- audit czat 2026-12-15: speech bubbles over heads (ChatController; reconcile)
+			chatLoot = true, -- audit czat 2026-12-15: party loot lines in the chat (LootService; reconcile)
+			chatBig = false, -- audit czat 2026-12-15: larger chat text (ChatController; reconcile)
 		},
 		purchases = {},
 		dailyLimits = { day = 0, protectScrolls = 0 },
@@ -163,6 +172,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		barPool = "",
 		respecFree = false,
 		poolsVersion = 0,
+		-- drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version of the nodes (PathService migrates on a new version)
+		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
 		potionBar = {},
@@ -207,6 +218,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		lookFree = true,
 		expFrozen = nil, -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (no migration)
 		expFrozenUntil = nil, -- owner 2026-12-11: the end of the bought EXP freeze (no migration)
+		angler = nil, -- owner 2026-12-15: fishing rods' upgrades and the day's shards (Logic/Angler, no migration)
 		levelDownAt = nil, -- owner 2026-12-10: the last level down at the monk (no migration)
 		reached100At = nil, -- S124: set by LevelService at Config.MaxLevel (no migration)
 		lbHidden = nil, -- S124: /lb hide (no migration)
@@ -230,6 +242,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		pvp = { kills = 0, deaths = 0, duelsWon = 0, duelsLost = 0 },
 		-- S126: the ranked arena (Data/Arena.ELO.start); no migration, reconcile adds it to older characters
 		arena = ArenaRules.emptyState(),
+		-- Hunter A (Data/HunterRules.Trophies): bound Trophies; no migration, reconcile adds it to older characters
+		hunt = { trophies = 0, week = 0, weekGot = 0 },
 		visitedMaps = { [Config.StartingMap] = true },
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
@@ -689,6 +703,35 @@ local function mountSkinsPerMount(data: any)
 	cosmetics.equipped.mountskin = nil
 end
 
+-- Owner 2026-12-15 (audit R01 teleporty P2): the old dungeon stones of a character become the Stone of Travel and its
+-- everlasting copy (Logic/StoneRenames, idempotent, no schema step). A single stone that led to one boss dungeon counts
+-- its cave as visited, so the Stone of Travel still goes there (an everlasting one keeps the place itself).
+local function renameStones(character: any)
+	local lists = { character.inventory }
+	local quests = character.quests
+	if type(quests) == "table" and type(quests.side) == "table" and type(quests.side.active) == "table" then
+		for _, entry in quests.side.active do
+			if type(entry) == "table" then
+				table.insert(lists, entry.choice)
+			end
+		end
+	end
+	for _, list in lists do
+		if type(list) ~= "table" then
+			continue
+		end
+		for _, item in list do
+			local cave = StoneRenames.caveOf(item)
+			if StoneRenames.apply(item) and cave and item.id == "stone_map" then
+				if type(character.visitedMaps) ~= "table" then
+					character.visitedMaps = {}
+				end
+				character.visitedMaps[cave] = true
+			end
+		end
+	end
+end
+
 -- Upgrades and reconciles account data in place. Returns the list of applied migration numbers.
 function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 	local counter = 0
@@ -723,10 +766,12 @@ function AccountSchema.migrate(data: any, newId: (() -> string)?): { number }
 			local classId = if type(character.class) == "string" then character.class else nil
 			legendItems(character.equipment, classId)
 			legendItems(character.inventory, classId)
+			renameStones(character)
 		end
 	end
 	if type(data.deposit) == "table" then
 		legendItems(data.deposit.items, nil)
+		StoneRenames.applyAll(data.deposit.items)
 	end
 	return applied
 end

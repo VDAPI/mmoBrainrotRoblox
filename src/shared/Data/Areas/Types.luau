@@ -117,6 +117,7 @@ export type Cave = {
 	elites: { string }, -- exactly 2 elite kinds (3–5 groups of 1–2)
 	elite2: { string }, -- S134h: exactly 2 different kinds, each on its own spawner (A: {id}_elite2, B: {id}_elite2b)
 	eliteGroups: number,
+	extraGroups: number?, -- audit "Jaskinie" P5: more normal groups in the thinnest caves (Logic/AreaSpawns.cave)
 	ores: { string }, -- gathering node kinds
 	oreCount: number,
 	-- Generated caves (CaveTemplate): seed, terrain material and decoration theme; the boss caves keep

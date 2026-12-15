@@ -2,11 +2,13 @@
 -- The boss's arrival in its chamber (owner 2026-12-13, "bardziej wow"; Data/BossGates.INTRO). DungeonService sends
 -- BossIntro(region, centre, spawnAt) once the party is teleported in. Through the countdown the summoning grows at the
 -- arena's centre (a rune circle widening, a ring turning the other way, motes gathering, a pillar of light, a rumble
--- that swells) under the letterbox bars; the first time in a session for each boss the camera flies from the player
--- over the arena to the centre (CameraController lease "bossIntro", movement locked, HUD hidden, any key or click
--- skips it). When the boss rises (its phase 1 message, BossAnnounce "boss.<id>.phase1"; a fallback a moment after
--- spawnAt) it bursts out: shockwave, rock and theme burst, flash, roar, a big shake and its title card (Vfx/Cinematic
--- through BossGateController.Title); the camera holds on it, then glides back to the player and lets go.
+-- that swells). Lochy R01 (audit "bramy" P2/P3/P9): only at the character's first fight with the boss (the server's
+-- `first`, character.bossSeen) the camera flies from the player over the arena to the centre under the letterbox bars
+-- (CameraController lease "bossIntro", movement locked, HUD hidden; Space, Esc, a gamepad's B or the "Skip" button on
+-- a phone skip it, walking does not). When the boss rises (its phase 1 message, BossAnnounce "boss.<id>.phase1"; a
+-- fallback a moment after spawnAt) it bursts out: shockwave, rock and theme burst, flash, roar, a big shake and its
+-- title card (Vfx/Cinematic through BossGateController.Title): big with the flight, else a small card at the top under
+-- the boss's bar for 2.5 s, nothing over the fight. The camera holds on the boss, then glides back and lets go.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,7 +45,6 @@ local LEASE = "bossIntro"
 local I = BossGates.INTRO
 local WAIT_ARRIVAL = 6 -- seconds to wait for the character on the chamber's map
 
-local flown: { [string]: boolean } = {} -- bosses whose full flight played this session
 local token = 0
 
 type Run = {
@@ -51,6 +52,7 @@ type Run = {
 	boss: Bosses.BossDef,
 	gate: BossGates.Gate,
 	centre: Vector3,
+	first: boolean, -- the character's first fight with this boss (the flight, the bars, the big card)
 	burst: boolean,
 	camera: boolean,
 	stopCamera: (() -> ())?,
@@ -169,7 +171,14 @@ local function fly(run: Run, left: number)
 			c:Disconnect()
 		end
 		Cinematic.hint(nil)
+		Cinematic.skipButton(nil)
 		UIController.SetHudHidden(false)
+		-- the bars go with the camera (the fight starts with the HUD clear)
+		local release = run.releaseBars
+		run.releaseBars = nil
+		if release then
+			release()
+		end
 		CameraController.Release(LEASE)
 	end
 	run.stopCamera = done
@@ -181,7 +190,12 @@ local function fly(run: Run, left: number)
 		onLost = done,
 	})
 	UIController.SetHudHidden(true)
-	Cinematic.hint(Text.now("bossIntro.skip"))
+	run.releaseBars = Cinematic.bars(I.bars)
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		Cinematic.skipButton(Text.now("bossIntro.skipButton"), done)
+	else
+		Cinematic.hint(Text.now("bossIntro.skip"))
+	end
 	local back: { from: CFrame, at: number }? = nil
 	table.insert(
 		connections,
@@ -232,13 +246,9 @@ local function fly(run: Run, left: number)
 	table.insert(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject)
-			local t = input.UserInputType
-			if
-				t == Enum.UserInputType.Keyboard
-				or t == Enum.UserInputType.MouseButton1
-				or t == Enum.UserInputType.Touch
-				or t == Enum.UserInputType.Gamepad1
-			then
+			-- lochy R01 (P9): only Space, Esc or a gamepad's B skip (moving the character out of habit does not)
+			local k = input.KeyCode
+			if k == Enum.KeyCode.Space or k == Enum.KeyCode.Escape or k == Enum.KeyCode.ButtonB then
 				done()
 			end
 		end)
@@ -286,18 +296,22 @@ local function burst(run: Run)
 		SfxController.Play(`boss.{run.boss.id}.roar`, c, nil, "bossIntroRise", 1)
 	end
 	if BossGateController then
-		BossGateController.Title(run.boss.id, true, I.title)
+		-- lochy R01 (P2): the big card in the middle only with the flight; else a small one at the top, 2.5 s
+		if run.camera then
+			BossGateController.Title(run.boss.id, "big", I.title)
+		else
+			BossGateController.Title(run.boss.id, "small", I.small.seconds)
+		end
 	end
+	-- the bars (only with the flight) go the moment the boss rises (P2)
 	local release = run.releaseBars
 	run.releaseBars = nil
-	task.delay(if run.camera then I.camera.hold + I.camera.back else I.title - 0.6, function()
-		if release then
-			release()
-		end
-	end)
+	if release then
+		release()
+	end
 end
 
-local function play(region: string, centre: Vector3, spawnAt: number)
+local function play(region: string, centre: Vector3, spawnAt: number, first: boolean)
 	local gate = BossGates.get(region)
 	local boss = Bosses.forRegion(region)
 	if not gate or not boss then
@@ -317,6 +331,7 @@ local function play(region: string, centre: Vector3, spawnAt: number)
 		boss = boss,
 		gate = gate,
 		centre = centre,
+		first = first,
 		burst = false,
 		camera = false,
 		stopCamera = nil,
@@ -340,16 +355,13 @@ local function play(region: string, centre: Vector3, spawnAt: number)
 		return
 	end
 	local left = spawnAt - Workspace:GetServerTimeNow()
-	local first = not (I.fullOncePerSession and flown[boss.id])
-	local mode = GateDread.plan(left, I.minFlight, first)
-	run.releaseBars = Cinematic.bars(I.bars)
+	local mode = GateDread.plan(left, I.minFlight, GateDread.arrival(first).flight)
 	if mode == "late" then
 		burst(run)
 		return
 	end
 	summon(run, left)
 	if mode == "full" then
-		flown[boss.id] = true
 		fly(run, left)
 	end
 	-- a fallback when the rise's message never comes (lost, or the run ended)
@@ -374,11 +386,11 @@ function BossIntroController.Init(registry)
 end
 
 function BossIntroController.Start()
-	Net.On("BossIntro", function(region: any, centre: any, spawnAt: any)
+	Net.On("BossIntro", function(region: any, centre: any, spawnAt: any, first: any)
 		if type(region) ~= "string" or typeof(centre) ~= "Vector3" or type(spawnAt) ~= "number" then
 			return
 		end
-		task.spawn(play, region, centre, spawnAt)
+		task.spawn(play, region, centre, spawnAt, first == true)
 	end)
 	Net.On("BossAnnounce", function(key: any)
 		local run = current

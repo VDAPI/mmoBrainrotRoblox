@@ -90,7 +90,6 @@ local ALLOWED_COSMETIC_KINDS: { [string]: string } = {
 	-- S123: looks only, DESIGN-17 §4
 	dye = "looks only, DESIGN-17 §4: the worn outfit's colours",
 	frame = "looks only, DESIGN-17 §4: a frame around the portrait",
-	chatframe = "looks only, DESIGN-17 §4: the name's frame in chat and the bubble",
 	title = "looks only, DESIGN-17 §4: a name over the head, nothing else",
 	emote = "looks only, DESIGN-17 §4: a gesture, never in combat",
 	levelup = "looks only, DESIGN-17 §4: the level-up picture",
@@ -1196,7 +1195,9 @@ T.describe("S128 arena tokens, shop and season rewards", function()
 				})
 			end
 		end
-		T.expect(n).toBe(9) -- 2026-12-09: + two weapon looks and a mount look; 2026-12-12: no chat frame
+		-- 2026-12-09: + two weapon looks and a mount look; 2026-12-12: no chat frame; 2026-12-15 arena_ranking_wdr (owner
+		-- accepted audit P5): + five season sets (frame and aura), the Diamond aura and the Grandmaster weapon
+		T.expect(n).toBe(21)
 	end)
 
 	T.it("the arena shop sells only the allowed kinds, nothing with power", function()
@@ -1384,8 +1385,7 @@ T.describe("S130 tourney", function()
 		titleDays = "how long the title shows",
 		cosmetics = "looks never sold (obtain), no stats",
 	}
-	local LOOK_KINDS: { [string]: boolean } =
-		{ aura = true, frame = true, title = true, chatframe = true, trail = true }
+	local LOOK_KINDS: { [string]: boolean } = { aura = true, frame = true, title = true, trail = true }
 
 	-- every string value under a product: never a tournament reward
 	local function noReward(value: any, ids: { [string]: boolean }, where: string, seen: { [any]: boolean }?)
@@ -1519,7 +1519,10 @@ local MOON_REWARD_FIELDS: { [string]: string } = {
 	shards = "Dragon Shards as a game reward",
 }
 -- Arena season reward fields (Data/Arena.SEASON_REWARDS): new field: owner's decision
-local SEASON_REWARD_FIELDS: { [string]: boolean } = { title = true, cosmetics = true, shards = true }
+-- 2026-12-15 arena_ranking_wdr (owner accepted audit arena_ranking P5): `looks` (the month's set of looks: a frame and
+-- an aura, Data/Arena.SEASON_LOOKS) and `tokens` (Arena Tokens for Bronze, which has no title any more)
+local SEASON_REWARD_FIELDS: { [string]: boolean } =
+	{ title = true, cosmetics = true, shards = true, looks = true, tokens = true }
 -- The ranking, arena and event code that must never ask about purchases (C7); a missing file is skipped.
 local FAIR_FILES = {
 	"src/shared/Logic/Leaderboard.luau",
@@ -2202,6 +2205,49 @@ T.describe("Paywall S155: the tutorial reward", function()
 			end
 		end
 	end)
+end)
+
+-- Hunter A (P0, lowca/A/PROJEKT §6): Trophies are bound, earned only from Elites (40 a week) and never sold: no
+-- product, pass, subscription, starter pack, mount, shard pack or shop of gold gives or prices them, and the rules
+-- keep them bound with the weekly cap. P5 (Trophies, the Huntmaster's cosmetics) extends this block.
+T.describe("Paywall: Hunter A Trophies are never bought", function()
+	local HunterRules = require("../src/shared/Data/HunterRules")
+
+	local function noTrophy(value: any, where: string, seen: { [any]: boolean }?)
+		if type(value) ~= "table" then
+			if type(value) == "string" and string.find(string.lower(value), "troph", 1, true) then
+				error(`{where}: names Trophies ({value})`, 0)
+			end
+			return
+		end
+		local visited = seen or {}
+		if visited[value] then
+			return
+		end
+		visited[value] = true
+		for k, v in value do
+			if type(k) == "string" and string.find(string.lower(k), "troph", 1, true) then
+				error(`{where}.{k}: Trophies are never sold`, 0)
+			end
+			noTrophy(v, `{where}.{tostring(k)}`, visited)
+		end
+	end
+
+	T.it("the rules keep Trophies bound with a weekly cap of 40", function()
+		T.expect(HunterRules.Trophies.bound).toBe(true)
+		T.expect(HunterRules.Trophies.weeklyCap).toBe(40)
+	end)
+
+	T.it(
+		"no product, pass, subscription, starter pack, mount, shard pack or gold shop gives or prices Trophies",
+		function()
+			local raw: any = Products
+			for _, field in { "shop", "passes", "subscriptions", "starterPacks", "mounts", "shardPacks" } do
+				noTrophy(raw[field] or {}, `Products.{field}`)
+			end
+			noTrophy(Shops, "Shops")
+		end
+	)
 end)
 
 return nil

@@ -38,6 +38,7 @@ local Workspace = game:GetService("Workspace")
 local AreaProfiles = require(Shared.Data.AreaProfiles)
 local BasicBlow = require(Shared.Logic.BasicBlow)
 local BossMechanics = require(Shared.Logic.BossMechanics)
+local Bosses = require(Shared.Data.Bosses)
 local ChaseTest = require(Shared.Logic.ChaseTest)
 local Combat = require(Shared.Data.Combat)
 local Leash = require(Shared.Logic.Leash)
@@ -119,6 +120,8 @@ export type Monster = typeof(setmetatable(
 		threat: { [Player]: number },
 		damageBy: { [Player]: number },
 		invulnerable: boolean,
+		-- audit lochy 2026-12-15: the hits of players are multiplied by this (nil = 1; a boss script sets it)
+		damageTakenMul: number?,
 		nextAttack: number,
 		nextAbility: number,
 		nextWander: number,
@@ -272,7 +275,8 @@ function Monster.new(
 	model.Parent = parent
 	root:SetNetworkOwner(nil)
 
-	local ability = if variant == "elite2" and def.ability then MonsterAbilities.get(def.ability) else nil
+	-- elites audit 2026-12-15 (P3): an Elite fights as its kind too (its ability, weaker than its Elite II's)
+	local ability = MonsterAbilities.own(def.ability, variant)
 
 	local self = setmetatable({
 		def = def,
@@ -1601,12 +1605,11 @@ local function stepCast(self: Monster, now: number)
 		end
 		self.lastCast = now -- S134e: the kit's globalGap counts from here
 		self.nextAttack = now + attackInterval(self) * 0.5
-		-- S134c: a shared blow is split by everyone inside; nobody inside = missAll on every fighter (CombatService)
-		local split = if ability.mechanic == "split" then ability.split else nil
-		local opts = if split
+		-- S134c: a shared blow; 2026-12-15 the golden circle rule of every boss (Data/Bosses.SPLIT, CombatService)
+		local opts = if ability.mechanic == "split"
 			then {
 				split = true,
-				missAll = split.missAll,
+				splitRule = Bosses.SPLIT,
 				fighters = if self.fighters then self.fighters() else {},
 			}
 			else nil

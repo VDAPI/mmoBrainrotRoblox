@@ -12,6 +12,10 @@
 -- "i"; the date and the countdown as 📅 / ⏳ lines; the rewards as a medal and chips per place (ArenaWindow/RewardChips:
 -- title and days, cosmetic swatch, Dragon Currency, the tokens of every fighter), how they arrive behind the "i" of
 -- "Rewards"; the character's tournaments only once there are some; one line when nobody holds the title yet.
+-- 2026-12-15 turniej_wdr (owner: the audit's P3/P4/P6 accepted): "📅 Saturday 20:00" and "⏳ Start in 2 d 4 h"; the
+-- week's signups and the "I'm here" times in one line; the bracket's signups as "23/32" with a bar (the confirmed in
+-- the confirmation); "I'm here" next to "Withdraw" while the confirmation runs; the champions with their title count
+-- ("3×") and the whole history (finalist, final's score, players) under "More ▸" (TourneyHall, read on opening).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,11 +23,14 @@ local RunService = game:GetService("RunService")
 
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local Details = require(script.Parent.Parent.Parent.Components.Details)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
+local Net = require(ReplicatedStorage.Shared.Net)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local RewardChips = require(script.Parent.RewardChips)
 local Schedule = require(ReplicatedStorage.Shared.Logic.Schedule)
 local State = require(script.Parent.Parent.Parent.State)
@@ -119,6 +126,17 @@ local function placeText(use: Use, place: number): string
 	return Text.get(use, key, args)
 end
 
+-- "2 d 4 h" / "3 h 12 min" / "12:40": the time to the start.
+local function untilText(use: Use, seconds: number): string
+	local left = math.max(0, math.floor(seconds))
+	if left >= 86400 then
+		return Text.get(use, "tourney.in.days", { d = left // 86400, h = (left % 86400) // 3600 })
+	elseif left >= 3600 then
+		return Text.get(use, "tourney.in.hours", { h = left // 3600, m = (left % 3600) // 60 })
+	end
+	return Time.format(left)
+end
+
 -- "DD.MM.YYYY" of a tournament id ("YYYYMMDD", a forced one "YYYYMMDDfHHMM"); the id itself when it is not a date.
 local function dateOf(use: Use, id: string): string
 	local y, m, d = string.match(id, "^(%d%d%d%d)(%d%d)(%d%d)")
@@ -193,24 +211,26 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			Theme.Paper.Heading,
 			Theme.Fonts.BodyBold
 		))
-		local at = if phase == "idle"
-			then times.open
-			elseif phase == "signup" then times.close
-			elseif phase == "closed" then times.organize
-			else nil
-		add(label(s, 0, Text.get(use, `tourney.phase.{phase}`, { time = if at then both(at) else "" })))
-		if type(t) ~= "table" or not t.test then
+		add(label(
+			s,
+			0,
+			Text.get(use, `tourney.phase.{phase}`, {
+				time = if phase == "idle" then both(times.open) else ClockText.hhmm(times.organize),
+				from = ClockText.hhmm(times.close),
+				to = ClockText.hhmm(times.organize),
+			}),
+			nil,
+			Theme.Paper.TextMuted
+		))
+		if (type(t) ~= "table" or not t.test) and phase ~= "running" then
 			add(
 				label(
 					s,
 					0,
-					`⏳ {Text.get(
-						use,
-						"tourney.nextIn",
-						{ time = Time.format(Tourney.phaseEnds(phase, startAt) - clock) }
-					)}`,
+					`⏳ {Text.get(use, "tourney.startIn", { time = untilText(use, startAt - clock) })}`,
 					nil,
-					Theme.Paper.TextMuted
+					Theme.Paper.Text,
+					Theme.Fonts.BodyMedium
 				)
 			)
 		end
@@ -251,16 +271,34 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 		local t = use(tourney)
 		return if type(t) == "table" and type(t.signed) == "table" then t.signed else nil
 	end)
-	local signOpen = scope:Computed(function(use): boolean
+	local phaseNow = scope:Computed(function(use): Tourney.Phase
 		local t = use(tourney)
 		if type(t) == "table" and type(t.phase) == "string" and tonumber(t.startAt) then
-			return t.phase == "signup"
+			return t.phase :: Tourney.Phase
 		end
-		local phase = Tourney.phaseAt(use(now))
-		return phase == "signup"
+		return (Tourney.phaseAt(use(now)))
 	end)
-	local signButton = Button(scope, {
+	local signOpen = scope:Computed(function(use): boolean
+		local phase: any = use(phaseNow)
+		return Tourney.signable(phase :: Tourney.Phase)
+	end)
+	-- "I'm here": signed, not confirmed yet, the confirmation runs
+	local canHere = scope:Computed(function(use): boolean
+		local signed = use(signedNow)
+		return use(signable) and signed ~= nil and not signed.here and use(phaseNow) == "confirm"
+	end)
+	local hereButton = Button(scope, {
 		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+		Visible = canHere,
+		Variant = "primary",
+		Text = Text.T(scope, "tourney.here"),
+		OnClick = function()
+			task.spawn(NetCall.invoke, "TourneyHere")
+		end,
+	})
+	local signButton = Button(scope, {
+		LayoutOrder = 3,
 		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 		Visible = signable,
 		Variant = scope:Computed(function(use): any
@@ -297,7 +335,7 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 				label(
 					s,
 					0,
-					Text.get(use, "tourney.signed", { range = range }),
+					Text.get(use, if signed.here then "tourney.signedHere" else "tourney.signed", { range = range }),
 					nil,
 					Theme.Paper.Success,
 					Theme.Fonts.BodyBold
@@ -307,6 +345,22 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 		if type(info) == "table" then
 			if type(info.count) == "number" then
 				add(label(s, 0, Text.get(use, "tourney.count", { range = range, n = info.count, cap = RULES.cap })))
+				-- the list's fill as a bar
+				add(s:New("Frame")({
+					Size = UDim2.new(1, 0, 0, 8),
+					BackgroundColor3 = Theme.Paper.Rule,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+						s:New("Frame")({
+							Size = UDim2.fromScale(math.clamp(info.count / RULES.cap, 0, 1), 1),
+							BackgroundColor3 = Theme.Paper.Success,
+							[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+						}),
+					},
+				}))
+				if use(phaseNow) == "confirm" and type(info.confirmed) == "number" then
+					add(label(s, 0, Text.get(use, "tourney.confirmed", { n = info.confirmed, all = info.count })))
+				end
 				if info.count > RULES.cap and type(info.overflowRating) == "number" then
 					add(
 						label(
@@ -337,8 +391,9 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 	local signupBody: { any } = {
 		scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 		part(1, headBody :: any),
+		hereButton,
 		signButton,
-		part(3, tailBody :: any),
+		part(4, tailBody :: any),
 	}
 
 	-- Rewards and the character's tournaments ---------------------------------------------------------------------------
@@ -411,12 +466,14 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			else
 				for n, row in list do
 					local className = Text.get(use, `class.{row.class}.name`)
+					local wins = tonumber(row.wins) or 1
+					local times = if wins > 1 then ` · {Text.get(use, "tourney.hall.times", { n = wins })}` else ""
 					table.insert(
 						rows,
 						label(
 							s,
 							n,
-							`{dateOf(use, row.id)} · {row.name} ({className})`,
+							`{dateOf(use, row.id)} · {row.name} ({className}){times}`,
 							14,
 							if n == 1 then Theme.Paper.Heading else Theme.Paper.Text,
 							if n == 1 then Theme.Fonts.BodyBold else Theme.Fonts.Body
@@ -437,6 +494,86 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 		end
 		return items
 	end)
+
+	-- The whole Hall of Fame (TourneyHall): newest first, one entry per tournament and group; the finalist, the final's
+	-- score and the players under the champion when known (older entries have only the champion).
+	local function historyBody(s: Scope): any
+		local data = s:Value(nil :: any)
+		task.spawn(function()
+			local ok, champions = Net.Invoke("TourneyHall")
+			if ok and type(champions) == "table" then
+				data:set(champions)
+			else
+				data:set({})
+			end
+		end)
+		return s:Computed(function(use, s2: Scope): any
+			local hall = use(data)
+			local items: { any } = {
+				s2:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+			}
+			if hall == nil then
+				table.insert(items, label(s2, 1, "…", Theme.TextSize.Small, Theme.Paper.TextMuted))
+				return items
+			end
+			local rows: { any } = {}
+			local seen: { [string]: boolean } = {}
+			for _, b in Arena.BRACKETS do
+				for _, row in (if type(hall[b.id]) == "table" then hall[b.id] else {}) :: { any } do
+					local range = if type(row.range) == "string" then row.range else `{b.min}–{b.max}`
+					local id = `{row.id}|{range}`
+					if not seen[id] then
+						seen[id] = true
+						table.insert(rows, { row = row, range = range, order = b.min })
+					end
+				end
+			end
+			if #rows == 0 then
+				table.insert(items, label(s2, 1, Text.get(use, "tourney.hall.none"), nil, Theme.Paper.TextMuted))
+				return items
+			end
+			table.sort(rows, function(x: any, y: any): boolean
+				if x.row.id ~= y.row.id then
+					return x.row.id > y.row.id
+				end
+				return x.order < y.order
+			end)
+			for i, r in rows do
+				local row = r.row
+				local wins = tonumber(row.wins) or 1
+				local head = Text.get(use, "tourney.hall.row", {
+					date = dateOf(use, row.id),
+					range = r.range,
+					name = row.name,
+					class = Text.get(use, `class.{row.class}.name`),
+				})
+				if wins > 1 then
+					head ..= ` · {Text.get(use, "tourney.hall.times", { n = wins })}`
+				end
+				table.insert(
+					items,
+					label(s2, i * 2 - 1, head, Theme.TextSize.Small, Theme.Paper.Heading, Theme.Fonts.BodyBold)
+				)
+				if type(row.fin) == "string" then
+					table.insert(
+						items,
+						label(
+							s2,
+							i * 2,
+							Text.get(use, "tourney.hall.final", {
+								name = row.fin,
+								score = if type(row.score) == "string" then row.score else "",
+								n = tonumber(row.n) or 0,
+							}),
+							Theme.TextSize.Small,
+							Theme.Paper.TextMuted
+						)
+					)
+				end
+			end
+			return items
+		end)
+	end
 
 	-- A bracket on this server ------------------------------------------------------------------------------------------
 	local liveBody = scope:Computed(function(use, s: Scope): any
@@ -567,7 +704,26 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 						AutomaticSize = Enum.AutomaticSize.Y,
 						BackgroundTransparency = 1,
 						LayoutOrder = 1,
-						[Children] = hallBody :: any,
+						[Children] = {
+							scope:New("UIListLayout")({
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 6),
+							}),
+							scope:New("Frame")({
+								LayoutOrder = 1,
+								Size = UDim2.fromScale(1, 0),
+								AutomaticSize = Enum.AutomaticSize.Y,
+								BackgroundTransparency = 1,
+								[Children] = hallBody :: any,
+							}),
+							-- 2026-12-15 turniej_wdr (audit P6): the whole history, read when opened
+							Details.new(scope, {
+								LayoutOrder = 2,
+								Build = function(s: Scope): any
+									return historyBody(s)
+								end,
+							}),
+						},
 					})
 				),
 			}),

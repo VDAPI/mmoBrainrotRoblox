@@ -747,7 +747,7 @@ T.describe("Paths: weapons", function()
 		T.expect(P.weaponOk(tome, { main = "staff" })).toBe(false) -- a two-hander not listed in main
 		T.expect(P.weaponOk(tome, { main = "wand", offhand = "tome" })).toBe(true)
 		T.expect(P.weaponOk(nil, {})).toBe(true)
-		T.expect(P.weaponTypesOf({ weapon = { id = "wand_1" } } :: any)).toEqual({ main = "wand" })
+		T.expect(P.weaponTypesOf({ weapon = { id = "wand_1" } } :: any)).toEqual({ main = "wand", element = "fire" }) -- drzewka 2.0: the element
 		T.expect(P.weaponTypesOf(nil)).toEqual({})
 	end)
 

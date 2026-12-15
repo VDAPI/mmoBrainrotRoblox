@@ -33,6 +33,8 @@ export type Props = {
 	Select: (entry: Selection) -> (),
 	Ground: () -> (), -- a plain tap on empty ground
 	Menu: (pixel: Vector2) -> (), -- double tap / long press at a canvas pixel
+	-- Audit R01 P8: while the window waits for a mark's spot, a tap on the ground (or an area) goes here; true = taken
+	Place: ((pixel: Vector2) -> boolean)?,
 }
 
 export type Api = {
@@ -111,6 +113,13 @@ function Gestures.new(scope: Scope, props: Props): Api
 	-- A tap on a map object or on the ground. Two quick taps at one spot open the ground menu (also over an
 	-- area: areas cover most of a region map).
 	local function tap(position: Vector2, entry: Selection?)
+		if props.Place and (entry == nil or entry.kind == "area") then
+			local pixel = canvasPoint(position)
+			if pixel and props.Place(pixel) then
+				lastTap = { at = -math.huge, position = position }
+				return
+			end
+		end
 		local now = os.clock()
 		local double = now - lastTap.at < DOUBLE_TAP and (position - lastTap.position).Magnitude < DOUBLE_DISTANCE
 		lastTap = { at = now, position = position }
