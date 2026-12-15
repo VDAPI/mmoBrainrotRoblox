@@ -122,9 +122,10 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S133: friends and ignored players (Logic/Social), keys tostring(userId); reconcile adds it, no migration
 		social = { friends = {}, ignored = {} },
 		legendRework = false, -- S134g: migration 10 converted a Legendary / Mythic (one toast, EquipmentService clears it)
-		-- S151: account achievement counters, sets, done achievements and paid shards (Logic/Achievements); no migration
-		-- (reconcile), old progress is counted by Achievements.backfill on every entry
-		ach = { c = {}, s = {}, done = {}, paid = {} },
+		-- S151 / powroty-kronika: the account's counters, the account totals of the character counters and the deeds and
+		-- Glory milestones done (Logic/Achievements); no migration (reconcile), old progress is counted by
+		-- Achievements.backfill on every entry (S151's `paid` stays in old saves, unread)
+		ach = { c = {}, s = {}, done = {} },
 		-- S152: the season pass (Logic/Season; read through Season.sanitize); no migration (reconcile). seasonPrev (the
 		-- previous season during its grace days) is optional and has no default.
 		season = {
@@ -259,11 +260,11 @@ function AccountSchema.characterTemplate(): CharacterData
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
 		mounts = { owned = {}, active = nil, riding = false },
-		-- S151: character achievement counters, sets and done achievements (Logic/Achievements); no migration (reconcile)
-		-- S151b: `track` = the achievements followed in the HUD tracker (reconcile adds it)
+		-- S151: character counters (the statistics book; Logic/Achievements); no migration (reconcile). powroty-kronika:
+		-- deeds are done on the account; S151's `done` / `track` / `paidHere` stay in old saves (old character titles)
 		-- S151c: `b` / `bd` = the bestiary's kills and drops seen (Logic/Bestiary; reconcile adds them)
 		-- powroty/bestiariusz: `bv` = the named variants slain (Logic/Bestiary), `rec` = the records (Logic/Records)
-		ach = { c = {}, s = {}, done = {}, track = {}, b = {}, bd = {}, bv = {}, rec = {} },
+		ach = { c = {}, s = {}, done = {}, b = {}, bd = {}, bv = {}, rec = {} },
 		createdAt = 0,
 		playtime = 0,
 	}

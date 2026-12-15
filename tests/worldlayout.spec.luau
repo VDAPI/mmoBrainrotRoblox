@@ -372,8 +372,9 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			end
 			-- the tab labels (the glyph, two spaces, the name) in one line beside SideTabs' padding
 			for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-				for _, id in { "combat", "bestiary", "explore", "craft", "social" } do
-					local label = `⚔  {t[`stats.tab.{id}`]}`
+				for _, id in { "combat", "bestiary", "explore", "craft", "social", "kronika" } do
+					-- powroty/kronika: the Kronika's tab (AchievementsWindow/Chronicle) stands first
+					local label = if id == "kronika" then `◆  {t["ach.tab"]}` else `⚔  {t[`stats.tab.{id}`]}`
 					if TextCaps.width(label, WorldLayout.SMALL) + B.tabPad > book.side then
 						table.insert(problems, `{screen.name} {lang}: "{label}" wider than the {book.side} column`)
 					end

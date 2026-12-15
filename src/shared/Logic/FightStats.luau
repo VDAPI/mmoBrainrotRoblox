@@ -237,6 +237,54 @@ function FightStats.summary(fight: Fight, partyIds: { number }, now: number?, st
 	}
 end
 
+-- powroty/kronika: what one participant's finished fight proves for the feats of the Kronika (Logic/Achievements.
+-- featsOf, QuestEvents "fight"): his party's size and deaths, his own numbers, his share of the party's damage and,
+-- with a standing, his place in the world boss contribution. `at` = os.time of the end.
+function FightStats.deedView(fight: Fight, partyIds: { number }, userId: number, at: number, standing: Standing?): any
+	local own = fight.stats[userId] or emptyStat()
+	local partyDmg = 0
+	for _, id in partyIds do
+		local stat = fight.stats[id]
+		if stat then
+			partyDmg += stat.dmg
+		end
+	end
+	local partyDeaths = 0
+	local dead: { [number]: boolean } = {}
+	for _, death in fight.deaths do
+		if inParty(partyIds, death.id) then
+			partyDeaths += 1
+			if death.id ~= userId then
+				dead[death.id] = true
+			end
+		end
+	end
+	local deadOthers = 0
+	for _ in dead do
+		deadOthers += 1
+	end
+	local place = if fight.kind == "worldboss" and standing then FightStats.place(standing.points, userId) else nil
+	return {
+		kind = fight.kind,
+		key = fight.key,
+		outcome = fight.outcome,
+		time = math.max(0, math.floor((fight.endedAt or fight.startedAt) - fight.startedAt + 0.5)),
+		party = #partyIds,
+		everyone = #FightStats.participants(fight),
+		partyDeaths = partyDeaths,
+		deadOthers = deadOthers,
+		deaths = own.deaths,
+		taken = own.taken,
+		dmg = own.dmg,
+		dodged = own.dodged,
+		aimed = own.aimed,
+		share = if partyDmg > 0 then own.dmg / partyDmg else 0,
+		place = if place then place.n else nil,
+		of = if place then place.of else nil,
+		at = at,
+	}
+end
+
 -- One dropped item on a summary (short keys): item id, rarity, upgrade, stack size.
 export type DropItem = { id: string, r: number, up: number?, n: number? }
 export type DropView = {

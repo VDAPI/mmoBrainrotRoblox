@@ -1201,25 +1201,16 @@ local Config = {
 			mythic = { id = "essence_dust", n = 6 },
 		},
 	},
-	-- S151 (docs/DESIGN.md §20b): achievements (Data/Achievements, Logic/Achievements). The sum of every Dragon Shard
-	-- reward stays within shardBudget (tests/achievements.spec), a toast stays toastSeconds, after the catch-up of old
-	-- progress at most backfillToastMax single toasts (the most points) follow the summary one. Not balance.
-	-- S151b: at most trackMax achievements in the HUD tracker (trackPhone shown on a phone before it is expanded), the
-	-- open window refreshes its list at most every listRefresh seconds, a profile shows profileRecent latest ones.
+	-- Kronika Czynów (powroty/kronika 2026-12-15; Data/Achievements, Logic/Achievements): a deed's toast stays
+	-- toastSeconds, the open book refreshes its lists at most every listRefresh seconds, the Kronika tab shows `nearest`
+	-- deeds closest to done, the HUD tracker offers one deed by itself from hudPct of its goal, a profile shows
+	-- profileShow proudest deeds. Not balance.
 	Achievements = {
-		-- Owner 2026-12-09: the achievements mechanism is to be rebuilt; until then nothing is received and the window is
-		-- a book of statistics (Logic/StatsBook). Paused: the counters and the bestiary keep counting, but no achievement
-		-- is marked done or rewarded (no title, cosmetic, shards, gold, toast or season points), the bestiary gives no
-		-- family bonus and the HUD tracks no achievement. false = S151 as before (entering the world then grants every
-		-- achievement met meanwhile).
-		paused = true,
-		shardBudget = 500,
 		toastSeconds = 5,
-		backfillToastMax = 3,
-		trackMax = 3,
-		trackPhone = 1,
 		listRefresh = 0.5,
-		profileRecent = 3,
+		nearest = 3,
+		hudPct = 0.9,
+		profileShow = 3,
 	},
 	-- S153 (docs/DESIGN.md §11, Logic/Returning): the returning player's bonus. After at least awayDays without playing
 	-- (account.stats.lastSeen) an account whose highest character has minLevel gets `seconds` of play in the world

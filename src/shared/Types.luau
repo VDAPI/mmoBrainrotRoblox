@@ -595,15 +595,13 @@ export type SeasonState = {
 -- saved on (the class outfit is in equipped.outfit; Logic/Premium.applySet).
 export type Outfit = { equipped: { [string]: string }, pet: string?, class: string? }
 
--- S151: achievements of the account or of a character (Logic/Achievements): counters, sets of distinct ids, done
--- achievements (id -> os.time) and, on the account, the achievements whose Dragon Shards were paid.
+-- S151 / powroty-kronika: the counters of the account or of a character (Logic/Achievements), sets of distinct ids and,
+-- on the account, the deeds and Glory milestones done (id -> os.time). Old S151 fields (`paid`, `track`, `paidHere`)
+-- stay in old saves, unread.
 export type AchBranch = {
 	c: { [string]: number },
 	s: { [string]: { [string]: boolean } },
 	done: { [string]: number },
-	paid: { [string]: boolean }?,
-	track: { string }?, -- S151b: the character's achievements followed in the HUD tracker
-	paidHere: { [string]: boolean }?, -- S151b: the character achievements whose Dragon Shards this character received
 }
 
 export type AccountData = {

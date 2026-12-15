@@ -245,10 +245,12 @@ function FightLogService.End(id: number, outcome: FightStats.Outcome, extras: Ex
 			QuestEvents.fire(player, "dodge", { n = own.dodged })
 		end
 		local ids = partyIdsOf(entry, player)
+		-- powroty/kronika: what the fight proves for the feats of the Kronika (AchievementService)
+		local standing = if points then { points = points, userId = player.UserId } else nil
+		QuestEvents.fire(player, "fight", FightStats.deedView(fight, ids, player.UserId, os.time(), standing))
 		if not FightStats.worthSending(fight, ids, CFG.minSeconds) then
 			continue
 		end
-		local standing = if points then { points = points, userId = player.UserId } else nil
 		local summary = FightStats.summary(fight, ids, nil, standing)
 		Net.Fire(player, "FightSummary", {
 			kind = fight.kind,

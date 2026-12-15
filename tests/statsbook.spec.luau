@@ -11,7 +11,6 @@ local Bestiary = require("../src/shared/Logic/Bestiary")
 local BestiaryData = require("../src/shared/Data/Bestiary")
 local Bosses = require("../src/shared/Data/Bosses")
 local Classes = require("../src/shared/Data/Classes")
-local Config = require("../src/shared/Config")
 local Records = require("../src/shared/Logic/Records")
 local SectionFold = require("../src/shared/Logic/SectionFold")
 local StatsBook = require("../src/shared/Logic/StatsBook")
@@ -108,7 +107,7 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		for _, key in { "stats.account", "stats.class", "stats.classKills", "stats.classDeaths" } do
 			text(key, "label", problems)
 		end
-		for _, key in { "best.killed", "best.lockedLeft", "stats.empty", "ach.error.paused" } do
+		for _, key in { "best.killed", "best.lockedLeft", "stats.empty" } do
 			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 		end
 		T.expect(problems).toEqual({})
@@ -263,10 +262,6 @@ T.describe("Statistics book (owner 2026-12-09)", function()
 		end
 		-- "a group" (UI-ZASADY §3), not "a full party"
 		T.expect(string.find(pl["stats.fullParty"], "grupą", 1, true) ~= nil).toBe(true)
-	end)
-
-	T.it("the achievements are paused while the mechanism is rebuilt", function()
-		T.expect(Config.Achievements.paused).toBe(true)
 	end)
 end)
 

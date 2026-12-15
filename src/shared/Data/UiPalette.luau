@@ -203,6 +203,15 @@ UiPalette.medal = {
 	bronze = "#D69A66", -- the S124 bronze #C48A58 was 4.47:1 on iron.raised
 }
 
+-- powroty/kronika 2026-12-15: the ranks of the Kronika's deeds (the ◆ of a row, the toast's edge, the profile): the
+-- medal colours and an amber legendary, bright on the dark board and on iron.
+UiPalette.deedRank = {
+	bronze = "#D69A66",
+	silver = "#C9CED6",
+	gold = "#E8C25A",
+	legendary = "#FF9F1C",
+}
+
 -- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): the item tooltip is a dark navy panel with a blue frame,
 -- the header box a shade lighter; a statistic's name white, its number yellow; the requirements and the value under a
 -- thin rule; "Equipped" over the worn item's panel beside it. Rarity names keep Rarities.nightHex (>= 4.5:1 on iron,
