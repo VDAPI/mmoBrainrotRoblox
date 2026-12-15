@@ -352,8 +352,8 @@ local function execute(session: Session): (boolean, string?)
 	task.spawn(DataService.Save, b)
 	-- S151: a finished trade that moved something counts for both sides (achievements)
 	if #result.movedA + #result.movedB > 0 or offerA.gold + offerB.gold > 0 then
-		QuestEvents.fire(a, "trade", nil)
-		QuestEvents.fire(b, "trade", nil)
+		QuestEvents.fire(a, "trade", { with = b.UserId }) -- 2026-12-15: `with` for the recently met (SocialService)
+		QuestEvents.fire(b, "trade", { with = a.UserId })
 	end
 	return true, nil
 end

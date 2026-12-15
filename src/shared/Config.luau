@@ -108,6 +108,15 @@ local Config = {
 		holdSeconds = 0.5, -- touch: holding a player this long opens the player menu
 		holdMove = 14, -- px: a finger moving further cancels the hold (camera drag)
 		followRefresh = 0.5, -- s: "Follow player" re-reads the target position
+		-- 2026-12-15 (audyt-spolecznosc P2, P4, P6, P7): requests by name and across servers wait in the target's record
+		requestDays = 7, -- days a request waits for the target to log in
+		requestMax = 20, -- requests one record keeps (the oldest goes)
+		declineWait = 120, -- s: after a refusal the same player cannot ask again
+		invitesMax = 5, -- friend requests one player sends ...
+		invitesWindow = 600, -- s: ... in this many seconds
+		recentMax = 20, -- players met lately (party, trade, duel)
+		recentGap = 300, -- s: the same pair is written again only after this
+		seenStep = 600, -- s: a friend's "last seen" is rewritten at most this often
 	},
 	-- S150: friends 2.0 (Logic/Presence, Logic/FriendJoin, FriendService, Friends/Presence). Not balance (outside
 	-- CONFIG_KEYS). Platform limits (create.roblox.com, 2026-10): MemoryStore 1000 + 120 x CCU request units per minute

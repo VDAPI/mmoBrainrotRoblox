@@ -484,8 +484,15 @@ export type Settings = {
 
 -- S133: a friend or an ignored player (account.social, key tostring(userId)): the character name at the time, the class
 -- and when the entry was made (os.time).
-export type SocialEntry = { name: string, class: string?, since: number }
-export type SocialData = { friends: { [string]: SocialEntry }, ignored: { [string]: SocialEntry } }
+-- 2026-12-15 (audyt-spolecznosc P6): a friend's level and the last time this account saw them in the game (seconds)
+export type SocialEntry = { name: string, class: string?, since: number, lvl: number?, seen: number? }
+-- 2026-12-15 (P7): a player met lately (party, trade, duel), newest first
+export type RecentEntry = { id: number, name: string, class: string?, at: number, why: string }
+export type SocialData = {
+	friends: { [string]: SocialEntry },
+	ignored: { [string]: SocialEntry },
+	recent: { RecentEntry }?,
+}
 
 -- S121 (DESIGN-17 §2): UTC day of the last daily shards, free respawns used on respawnDay, the last free recall
 -- (Clock seconds) and the months whose VIP cosmetic was given ("YYYYMM" -> true).
