@@ -11857,4 +11857,13 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- start-R02 przewodnik
+	["quest.tracker.storyWaitMissing"] = "{pct}% to go",
+	["quest.tracker.storyWaitLead"] = "→ {quest}",
+	["tutorial.giftLook"] = "Level {level} gift: {name}",
+	["tutorial.giftLoan"] = "Level {level} gift: a borrowed horse for {min} min",
+	["tutorial.giftMoment.skills"] = "Level {level} gift: your first skill!",
+	["mount.loan.ended"] = "The horse is back in the stable. Your own in {n} levels!",
+	["mount.loan.endedNow"] = "The horse is back in the stable. Your own waits at the stable!",
+	["cosmetic.trail_scout"] = "Scout's Trail",
 }

@@ -447,6 +447,21 @@ function CosmeticService.Grant(player: Player, id: string, toastKey: string?, qu
 	return true
 end
 
+-- start-R02 (the level 7 gift, TutorialService): wears an owned aura / trail / weapon effect when its slot is empty, so a
+-- gift shows on the character at once (a slot the player filled stays as it is). True when it was put on.
+function CosmeticService.WearIfFree(player: Player, id: string): boolean
+	local def = Cosmetics.get(id)
+	local data = account(player)
+	if not def or not data or (def.kind ~= "aura" and def.kind ~= "trail" and def.kind ~= "weapon") then
+		return false
+	end
+	if data.cosmetics.equipped[def.kind] ~= nil or not data.cosmetics.owned[id] then
+		return false
+	end
+	local ok = equip(player, def.kind, id)
+	return ok
+end
+
 -- S123: after a cosmetic was given or taken (purchase, Grant, admin): a bought title chosen on the character shows
 -- or hides at once.
 function CosmeticService.OwnedChanged(player: Player, id: string)

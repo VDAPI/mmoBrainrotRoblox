@@ -749,6 +749,38 @@ local STYLES: { [string]: Style } = {
 			},
 		} :: { any },
 	}),
+	-- start-R02 (the level 7 gift, Data/Tutorial.GIFTS): Mira's scouts, a few dry leaves kicked up and a low road dust,
+	-- quiet next to the bought trails
+	trail_scout = style({
+		run = true,
+		layers = {
+			{
+				at = "heels",
+				texture = "leafOne",
+				rate = 5,
+				life = { 1.2, 1.8 },
+				speed = 1,
+				dir = "back",
+				spread = 40,
+				size = { 0.35, 0.25 },
+				rise = -1.8,
+				spin = 160,
+				light = 0.05,
+				color = 1,
+			},
+			{
+				at = "heels",
+				texture = "dust",
+				rate = 10,
+				life = { 0.8, 1.3 },
+				speed = 0.4,
+				size = { 0.6, 1.6 },
+				alpha = { 0.6, 1 },
+				rise = 0.1,
+				color = 2,
+			},
+		} :: { any },
+	}),
 	-- green leaves and little white flowers springing from the steps
 	trail_vip_thaw = style({
 		run = true,

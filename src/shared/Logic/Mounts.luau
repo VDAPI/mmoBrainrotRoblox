@@ -15,7 +15,9 @@ local Stats = require("../Data/Stats")
 local Mounts = {}
 
 export type Owned = { [string]: { lvl: number } }
-export type MountState = { owned: Owned, active: string?, riding: boolean }
+-- start-R02: `loan` = a mount lent by the level 10 gift (Mounts.loanView), `left` seconds of play
+export type Loan = { id: string, left: number }
+export type MountState = { owned: Owned, active: string?, riding: boolean, loan: Loan? }
 export type Reason = "dead" | "level" | "none" | "riding" | "combat" | "place" | "busy"
 export type CheckInput = {
 	level: number, -- character level
@@ -129,6 +131,31 @@ function Mounts.activeOf(state: MountState?): (string?, number)
 	end
 	local entry = state.owned[id]
 	return id, clampLevel(if entry then entry.lvl else 1)
+end
+
+-- start-R02 (audit "pierwsza godzina" P5): the borrowed horse of the level 10 gift. Below Config.Mount.minLevel a
+-- character with a loan left rides the lent mount (at its first level) as if it owned only that one and were old
+-- enough; from the mount level on, or with no loan, the state and level stay as they are. Returns the state and the
+-- level the checks (canMount, activeOf) should see.
+function Mounts.loanView(state: MountState?, level: number): (MountState?, number)
+	local loan = if state then state.loan else nil
+	if
+		not state
+		or level >= M.minLevel
+		or type(loan) ~= "table"
+		or type(loan.id) ~= "string"
+		or not MountData.get(loan.id)
+		or (tonumber(loan.left) or 0) <= 0
+	then
+		return state, level
+	end
+	return { owned = { [loan.id] = { lvl = 1 } }, active = loan.id, riding = state.riding == true }, M.minLevel
+end
+
+-- Whether `state` holds a loan that is still running (seconds left).
+function Mounts.hasLoan(state: MountState?): boolean
+	local loan = if state then state.loan else nil
+	return type(loan) == "table" and type(loan.id) == "string" and (tonumber(loan.left) or 0) > 0
 end
 
 -- Why the character cannot start mounting now (nil = it can). Message: mount.error.<reason> (not for "riding").

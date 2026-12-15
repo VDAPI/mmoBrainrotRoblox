@@ -97,7 +97,10 @@ export type BuildSet = {
 	poolsVersion: number,
 }
 -- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
+-- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
+-- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
+export type MountLoan = { id: string, left: number }
+export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean, loan: MountLoan? }
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used

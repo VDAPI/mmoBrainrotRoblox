@@ -258,8 +258,14 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 		-- S159w: the wandering merchant's caravan dyes (gold, one a visit)
 		return Text.get(use, "wardrobe.obtain.merchant", { price = WanderingMerchantData.dyePrice })
 	elseif obtain and obtain.tutorial then
-		-- S155: the tutorial reward of a new character at level 5
-		return Text.get(use, "wardrobe.obtain.tutorial", { level = TutorialData.REWARD_LEVEL })
+		-- S155: the tutorial reward of a new character at level 5; start-R02: or a level gift's look (GIFTS cosmetic)
+		local level = TutorialData.REWARD_LEVEL
+		for _, gift in TutorialData.GIFTS do
+			if gift.cosmetic == def.id then
+				level = gift.level
+			end
+		end
+		return Text.get(use, "wardrobe.obtain.tutorial", { level = level })
 	elseif obtain and obtain.season then
 		-- S152: a reward of a season pass (kept for good)
 		local season = Seasons.get(obtain.season)

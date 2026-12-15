@@ -23,22 +23,37 @@ Tutorial.REWARD = table.freeze({
 	}),
 } :: Reward)
 
--- Owner 2026-12-10 (the first hour, "Dopracuj pierwszą godzinę gry"): a small gift on every level 2-10 but the reward
--- level (5, REWARD above), so each level of the first hour brings something into the hands. Comfort only, like REWARD:
--- potions, teleport stones and 30-minute blessings of the class's own line (`blessing` = its rarity; Logic/Tutorial
--- .blessingLine), never EXP, gold, Fortune or essence, so the pace and the economy of 1-20 stay as they are. Characters
--- made before it start counting from the level they had (Logic/Tutorial.gifts nil -> the level, no back pay).
-export type Gift = { level: number, items: { RewardItem }, blessing: number? }
+-- Owner 2026-12-10 (the first hour, "Dopracuj pierwszą godzinę gry"): gifts for levels of the first hour. start-R02
+-- (owner 2026-12-15, audit "pierwsza godzina" P5, "mniej prezentów, ale widocznych"): instead of eight packs of
+-- potions and stones, three milestones the player sees: level 3 the first skill with a moment (the skills button
+-- lights up, `moment`, and a few potions the first fights really use), level 7 a look worn on the character
+-- (`cosmetic`, a Data/Cosmetics id with obtain.tutorial, worn at once when its slot is free), level 10 a borrowed horse
+-- (`loan`: a Data/Mounts id ridden before Config.Mount.minLevel for `minutes` of play, then given back with "your own
+-- in N levels"; MountService.Lend). Comfort only, like REWARD: never EXP, gold, Fortune or power, so the pace and the
+-- economy of 1-20 stay as they are (the horse is for travel only: no mount fights). Characters made before the gifts
+-- start counting from the level they had (Logic/Tutorial.gifts nil -> the level, no back pay); a save that had the old
+-- gifts keeps its number and gets only the milestones above it.
+export type Gift = {
+	level: number,
+	items: { RewardItem },
+	blessing: number?,
+	moment: "skills"?, -- start-R02: the client marks the skills button (Controllers/LevelGiftController)
+	cosmetic: string?, -- start-R02: Data/Cosmetics id given to the account and worn when its slot is free
+	loan: { mount: string, minutes: number }?, -- start-R02: a borrowed mount (MountService.Lend)
+}
 
 Tutorial.GIFTS = table.freeze({
-	table.freeze({ level = 2, items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }) }),
-	table.freeze({ level = 3, items = table.freeze({ table.freeze({ id = "blessing_guardian_1", n = 1 }) }) }),
-	table.freeze({ level = 4, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }) }),
-	table.freeze({ level = 6, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
-	table.freeze({ level = 7, items = table.freeze({}), blessing = 1 }),
-	table.freeze({ level = 8, items = table.freeze({ table.freeze({ id = "stone_map", n = 1 }) }) }),
-	table.freeze({ level = 9, items = table.freeze({ table.freeze({ id = "potion_hp_2", n = 5 }) }) }),
-	table.freeze({ level = 10, items = table.freeze({ table.freeze({ id = "stone_return", n = 2 }) }), blessing = 2 }),
+	table.freeze({
+		level = 3,
+		items = table.freeze({ table.freeze({ id = "potion_hp_1", n = 5 }) }),
+		moment = "skills",
+	}),
+	table.freeze({ level = 7, items = table.freeze({}), cosmetic = "trail_scout" }),
+	table.freeze({
+		level = 10,
+		items = table.freeze({}),
+		loan = table.freeze({ mount = "mount_horse", minutes = 30 }),
+	}),
 } :: { Gift })
 
 -- S155b: the first valuable drop of a new character: the first monster it kills drops, next to the usual loot, a

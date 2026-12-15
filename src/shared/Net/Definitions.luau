@@ -430,6 +430,8 @@ local Definitions: { [string]: Definition } = {
 	-- sees the rest itself) and skipping the rest (the S14 GuideDone is gone)
 	TutorialEvent = { kind = "event", dir = "c2s", rate = 2, args = { "string" } }, -- client steps only (Tutorial.clientAllowed)
 	TutorialSkip = { kind = "event", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02: a level gift's moment (Data/Tutorial.GIFTS `moment`, "skills": LevelGiftController lights the skills button)
+	LevelGift = { kind = "event", dir = "s2c" }, -- (moment)
 	BuySubscription = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (subscription key) prompt or simulated, S121
 	VipRecall = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true }, -- free return to the city (VIP), S121
 	PremiumFunnel = { kind = "event", dir = "c2s", rate = 2, args = { "string", "string" } }, -- (funnel, step) S131: shop/VIP window funnel steps from the client

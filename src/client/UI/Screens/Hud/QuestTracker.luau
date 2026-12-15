@@ -64,6 +64,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PanelHeader = require(script.Parent.PanelHeader)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local StoryGuide = require(ReplicatedStorage.Shared.Logic.StoryGuide)
+local StoryGuideState = require(script.Parent.Parent.Parent.StoryGuideState)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local QuestText = require(script.Parent.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.Parent.QuestTrack)
@@ -867,17 +868,64 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				})
 			elseif nextQuest then
 				-- owner 2026-12-10 (the first hour): the story waits for a level; the tracker said nothing, now it says
-				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide)
-				local waitText = Text.get(use, "quest.tracker.storyWait", { level = StoryGuide.waitLevel(q, level) })
+				-- from which level and sends the player to the side quests (the golden guide leads, Logic/StoryGuide).
+				-- start-R02 (audit P8): how much EXP is still missing (a thin bar) and what the arrow leads to now
+				local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
+				local exp = tonumber(use(State.Value({ "character", "exp" }))) or 0
+				local missing = StoryGuide.waitMissing(level, exp, waitLevel)
+				local pct = math.clamp(math.ceil(missing * 100), 1, 100)
+				local waitText = Text.get(use, "quest.tracker.storyWait", { level = waitLevel })
+				local missText = Text.get(use, "quest.tracker.storyWaitMissing", { pct = pct })
+				local lead = use(StoryGuideState.Lead)
+				local leadText: string? = nil
+				if lead and lead.quest then
+					leadText = Text.get(
+						use,
+						"quest.tracker.storyWaitLead",
+						{ quest = Text.get(use, `quest.{lead.quest}.title`) }
+					)
+				elseif lead and lead.npc then
+					leadText = Text.get(use, "quest.tracker.storyWaitLead", { quest = npcName(lead.npc) })
+				end
 				local tipText = Text.get(use, "quest.tracker.storyWaitTip")
 				table.insert(questEntries, {
 					key = `wait:{nextQuest.id}`,
-					text = waitText,
+					text = `{waitText} · {missText}`,
 					color = Theme.Iron.TextMuted,
-					tip = `{waitText}\n{tipText}`,
+					tip = `{waitText} · {missText}\n{leadText or tipText}`,
 					openFirst = true,
 					body = function()
-						line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						order += 1
+						table.insert(
+							list,
+							s:New("Frame")({
+								Name = "StoryWaitBar",
+								LayoutOrder = order,
+								Size = UDim2.new(1, 0, 0, 8),
+								BackgroundTransparency = 1,
+								[Children] = {
+									s:New("UIPadding")({
+										PaddingLeft = UDim.new(0, INDENT),
+										PaddingRight = UDim.new(0, INDENT),
+										PaddingTop = UDim.new(0, 2),
+										PaddingBottom = UDim.new(0, 2),
+									}),
+									Bar(s, {
+										Name = "Progress",
+										Size = UDim2.fromScale(1, 1),
+										Value = 1 - missing,
+										Max = 1,
+										Color = Theme.Brass.Bright,
+										Surface = "iron",
+									}),
+								},
+							})
+						)
+						if leadText then
+							line(leadText, Theme.Brass.Bright, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						else
+							line(tipText, Theme.Iron.TextMuted, Theme.TextSize.Small, Theme.Fonts.Body, INDENT)
+						end
 					end,
 				})
 			end
