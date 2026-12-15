@@ -73,7 +73,7 @@ export type Props = {
 
 -- HUD R02 (P1, ~85% of the mock-up): the belt's icons (the touch size), their gap, the plate's padding round them and
 -- the separator before the ☰; the belt is HudStack.ICON (52) tall like the zone that holds it.
-local BELT = table.freeze({ icon = Theme.Size.MinTouch, gap = 4, pad = 4, sep = 5 })
+local BELT = table.freeze({ icon = Theme.Size.MinTouch, gap = 4, pad = 8, sep = 5 })
 local FIXED_CELLS = 2 -- the ☰ and the gear
 local ORDER_SEP, ORDER_LIST, ORDER_GEAR = 900, 901, 902
 local RIVET = 4
@@ -774,6 +774,11 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, BELT.gap),
 			}),
+			-- the rivets sit in the padding's corners
+			scope:New("UIPadding")({
+				PaddingLeft = UDim.new(0, BELT.pad),
+				PaddingRight = UDim.new(0, BELT.pad),
+			}),
 			buttons :: any,
 		},
 	})
@@ -796,10 +801,6 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 			scope:New("UIGradient")({
 				Rotation = 90,
 				Transparency = NumberSequence.new(0, 0.15),
-			}),
-			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, BELT.pad + 2),
-				PaddingRight = UDim.new(0, BELT.pad + 2),
 			}),
 			row,
 			rivet(scope, 0, 0),
