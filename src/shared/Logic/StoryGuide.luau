@@ -9,6 +9,8 @@
 --      with a quest to hand in, else with a gold "!" (Logic/NpcMarks; none here: the town's), so the time between
 --      story quests goes to the side quests instead of standing in the square.
 -- Nothing above the level cap, nothing while the tutorial drives the guide (the controller's priority).
+-- R01 znaczniki (owner 2026-12-15): above the cap only with the setting "full guidance" (`full`, account setting
+-- `questGuideFull`); by default the led quest keeps only its diamond (GuidePointerController) after the cap.
 
 local Config = require("../Config")
 local NpcMarks = require("./NpcMarks")
@@ -77,9 +79,10 @@ function StoryGuide.pick(
 	level: number,
 	class: string?,
 	tracked: Target?,
-	here: { map: string, x: number, z: number }?
+	here: { map: string, x: number, z: number }?,
+	full: boolean?
 ): Pick?
-	if not StoryGuide.active(level) or type(quests) ~= "table" then
+	if not (full == true or StoryGuide.active(level)) or type(quests) ~= "table" then
 		return nil
 	end
 	if tracked then

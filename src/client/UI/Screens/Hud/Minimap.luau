@@ -598,6 +598,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		end
 		-- Fixed symbols: one candidate per thing, decluttered like the world map (Logic/MapMarkers.layout).
 		local marks = Fusion.peek(NpcMarkState.Marks)
+		local kinds = Fusion.peek(NpcMarkState.Kinds) -- R01 znaczniki: the badge by kind and state
 		local candidates: { [string]: Candidate } = {}
 		local points: { MapMarkers.Point } = {}
 		local function add(c: Candidate)
@@ -742,7 +743,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				c.art,
 				{ tint = color, size = math.floor((if small then NODE_ART else SYMBOL_ART) * artGrow + 0.5) }
 			)
-			local style = NpcMarkState.style(c.mark)
+			local style = NpcMarkState.styleOf(if c.mark then kinds[string.sub(c.key, 5)] else nil)
 			if style then
 				-- the quest mark as a badge on the plate's upper right (S25)
 				local badge = glyph(
@@ -807,7 +808,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 	redrawNow = function()
 		redraw(true)
 	end
-	scope:Observer(NpcMarkState.Marks):onChange(redrawNow) -- quest marks change categories and priorities
+	scope:Observer(NpcMarkState.Kinds):onChange(redrawNow) -- quest marks change categories, priorities and badges
 	scope:Observer(NpcMarkState.Hidden):onChange(redrawNow)
 	scope:Observer(hidden):onChange(redrawNow)
 

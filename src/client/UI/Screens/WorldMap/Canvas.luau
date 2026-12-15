@@ -601,10 +601,12 @@ end
 
 -- Quest marks on the NPC symbols: the badge, the importance and the category (a marked NPC is a "quest" one).
 function Canvas.applyMarks(cached: Cached, marks: { [string]: NpcMarks.Mark })
+	local kinds = Fusion.peek(NpcMarkState.Kinds)
 	for npcId, entry in cached.npcIcons do
 		entry.hidden = NpcMarkState.isHidden(npcId) -- S104 (applyLayout hides the symbol)
 		local mark: any = marks[npcId]
-		local style = NpcMarkState.style(mark)
+		-- R01 znaczniki: the badge in the state's colour by the quest's kind (green to hand in, UI/NpcMarkState)
+		local style = NpcMarkState.styleOf(kinds[npcId])
 		if entry.mark then
 			entry.mark.Visible = style ~= nil
 			if style then

@@ -477,6 +477,8 @@ local function decorate(model: Model)
 	gui.LightInfluence = 0
 	gui.Parent = model
 	local icon = Instance.new("TextLabel")
+	icon.Name = "ServiceIcon" -- R01 znaczniki: hidden while a quest mark shows (UI/QuestMarkIcon)
+	icon:SetAttribute("Shown", view.showIcon)
 	icon.BackgroundTransparency = 1
 	icon.Size = UDim2.new(1, 0, 0, 28)
 	icon.Text = def.icon

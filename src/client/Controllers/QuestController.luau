@@ -1,7 +1,8 @@
 --!strict
 -- Quests on the client (DESIGN §20): the journal (L), the quest conversation with NPCs (story and, S27, side
 -- quests), the contract board, markers above NPCs (gold "!" quest available, S98: grey "!" an offer far below the
--- level, gold "?" ready to hand in, grey "?" in progress; Logic/NpcMarks, style in UI/NpcMarkState), the HUD tracker with the direction arrow and the target on the minimap for the one
+-- level, gold "?" ready to hand in, grey "?" in progress; Logic/NpcMarks, style in UI/NpcMarkState; R01 znaczniki: one
+-- symbol per NPC, shape by kind, UI/QuestMarkIcon), the HUD tracker with the direction arrow and the target on the minimap for the one
 -- tracked quest (the story or a side quest, QuestTrack.Focus), and the completion message. S101b: the saved answers
 -- lead the target (QuestText `quests` argument) and a quest companion moves it (refreshed every second meanwhile).
 
@@ -26,6 +27,7 @@ local NpcPresence = require(script.Parent.Parent.UI.NpcPresence)
 local NpcQuests = require(script.Parent.Parent.UI.NpcQuests)
 local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local NpcMarkState = require(script.Parent.Parent.UI.NpcMarkState)
+local QuestMarkIcon = require(script.Parent.Parent.UI.QuestMarkIcon)
 local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPanel)
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
@@ -37,7 +39,6 @@ local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
-local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
 
@@ -150,36 +151,13 @@ local function refreshMarkers()
 	end
 	-- Q-fundament: the marks of every NPC once per refresh, with the character's class (a "talk to your class's
 	-- vendor" step marks that vendor here as on the maps; QuestText.marker per NPC left the class out)
-	local marks = Fusion.peek(NpcMarkState.Marks)
+	-- R01 znaczniki: one symbol per NPC in its own billboard, shape by kind (UI/QuestMarkIcon, UI/NpcMarkState.look)
+	local kinds = Fusion.peek(NpcMarkState.Kinds)
 	for _, model in folder:GetChildren() do
 		local npcId = model:GetAttribute("NpcId")
-		local plate = model:FindFirstChild("VaelthornPlate")
-		if type(npcId) == "string" and plate then
-			local label = plate:FindFirstChild("QuestMarker") :: TextLabel?
-			if not label then
-				local created = Instance.new("TextLabel")
-				created.Name = "QuestMarker"
-				created.AnchorPoint = Vector2.new(0.5, 1)
-				created.Position = UDim2.fromScale(0.5, 0)
-				created.Size = UDim2.fromOffset(40, 40)
-				created.BackgroundTransparency = 1
-				created.FontFace = Theme.Fonts.Display
-				created.TextSize = Theme.TextSize.Title + 10
-				created.TextStrokeColor3 = Theme.Shade
-				created.TextStrokeTransparency = 0.2
-				created.Parent = plate;
-				(plate :: BillboardGui).ClipsDescendants = false
-				label = created
-			end
-			assert(label, "marker")
-			local marker = marks[npcId]
-			-- S98: one style for the plates, the world map and the minimap (UI/NpcMarkState)
-			local style = NpcMarkState.style(marker :: any)
-			label.Visible = style ~= nil
-			if style then
-				label.Text = style.text
-				label.TextColor3 = style.color
-			end
+		local head = model:FindFirstChild("Head")
+		if type(npcId) == "string" and model:IsA("Model") and head and head:IsA("BasePart") then
+			QuestMarkIcon.apply(model, head, model:FindFirstChild("VaelthornPlate"), kinds[npcId])
 		end
 	end
 end

@@ -855,7 +855,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	scope:Observer(IconState.Mode):onChange(refreshView)
 	scope:Observer(showProfiles):onChange(refreshView)
 	scope:Observer(highlight):onChange(refreshView)
-	scope:Observer(NpcMarkState.Marks):onChange(function()
+	scope:Observer(NpcMarkState.Kinds):onChange(function() -- R01 znaczniki: kinds change with the marks (and alone)
 		if current then
 			Canvas.applyMarks(current, Fusion.peek(NpcMarkState.Marks))
 			staticCounts:set(Canvas.counts(current))
