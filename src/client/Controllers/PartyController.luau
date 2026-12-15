@@ -277,6 +277,23 @@ function PartyController.Init(registry)
 					local nav = Registry.Get("NavController")
 					nav.Guide({ map = place.map, x = place.x, z = place.z, labelKey = labelKey })
 				end,
+				-- audyt-spolecznosc 2026-12-15 (druzyna P7; owner: guiding only, the stones stay the teleport): the road
+				-- to a member on any map; NavController follows the member's place from the `party` branch
+				GoTo = function(member: any)
+					local map = Maps.get(if type(member.map) == "string" then member.map else "")
+					if not map then
+						return
+					end
+					Registry.Get("NavController").Guide({
+						map = map.id,
+						x = member.x - map.offset.x,
+						z = member.z - map.offset.z,
+						follow = member.id,
+						label = member.name,
+					})
+					WindowManager.Close("party")
+				end,
+				ShowModal = WindowManager.ShowModal, -- P8: "Kick" and "Hand over the lead" ask first
 			})
 		end,
 	})

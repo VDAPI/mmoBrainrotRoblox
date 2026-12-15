@@ -1841,7 +1841,7 @@ return {
 	["party.kicked"] = "Zostałeś usunięty z grupy.",
 	["party.lootItem"] = "{name} otrzymał {item}",
 	["party.kick"] = "Wyrzuć",
-	["party.promote"] = "Lider",
+	["party.promote"] = "Oddaj lidera",
 	["party.leave"] = "Opuść grupę",
 	["party.far"] = "daleko",
 	["party.chatGeneral"] = "Czat: Ogólny",
@@ -1866,6 +1866,14 @@ return {
 	["party.rejoined"] = "{name} wrócił do grupy.",
 	["party.status.dead"] = "nie żyje",
 	["party.status.away"] = "rozłączony {time}",
+	["party.none.touch"] = "Nie jesteś w grupie. Zaproś kogoś po nazwie, z listy graczy obok albo przytrzymaj palec na graczu.",
+	["party.kickAsk"] = "Wyrzucić {name}?",
+	["party.promoteAsk"] = "Oddać lidera: {name}?",
+	["party.goTo"] = "→ Idź",
+	["party.status.near"] = "obok",
+	["party.nearby"] = "Gracze obok",
+	["party.poolNow"] = "Pula teraz: {pool}% · {near} z {total} obok",
+	["party.auras"] = "Aury klas (dla innych w {radius} st., w walce): Wojownik +{hp}% HP, Kleryk {guard}% mniej obrażeń, Mag +{atk}% ataku, Łowca +{crit} pkt kryt.",
 	-- /druzyna
 
 	-- Dungeons and bosses (S09)

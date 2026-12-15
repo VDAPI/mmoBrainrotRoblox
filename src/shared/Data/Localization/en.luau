@@ -1841,7 +1841,7 @@ return {
 	["party.kicked"] = "You were removed from the party.",
 	["party.lootItem"] = "{name} received {item}",
 	["party.kick"] = "Remove",
-	["party.promote"] = "Leader",
+	["party.promote"] = "Hand over lead",
 	["party.leave"] = "Leave party",
 	["party.far"] = "far",
 	["party.chatGeneral"] = "Chat: General",
@@ -1866,6 +1866,14 @@ return {
 	["party.rejoined"] = "{name} is back in the party.",
 	["party.status.dead"] = "dead",
 	["party.status.away"] = "offline {time}",
+	["party.none.touch"] = "You are not in a party. Invite someone by name, from the players nearby or hold a finger on a player.",
+	["party.kickAsk"] = "Kick {name}?",
+	["party.promoteAsk"] = "Hand the lead to {name}?",
+	["party.goTo"] = "→ Go",
+	["party.status.near"] = "nearby",
+	["party.nearby"] = "Players nearby",
+	["party.poolNow"] = "Pool now: {pool}% · {near} of {total} nearby",
+	["party.auras"] = "Class auras (for the others within {radius} studs, in combat): Warrior +{hp}% HP, Cleric {guard}% less damage, Mage +{atk}% attack, Hunter +{crit} crit points.",
 	-- /druzyna
 
 	-- Dungeons and bosses (S09)
