@@ -7103,3 +7103,20 @@
   Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
 - Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
   10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.
+
+## audyt-plecak2 (2026-12-15): przedmioty, 6 z 7 części na main
+- Dymek: wiersze w stałych kolumnach (nazwa, liczba do prawej, delta osobno), jeden wiersz na stat (płaskie + %),
+  strata = przekreślona nazwa i „—”, „Porównanie z: …” zawsze, broń 2H porównuje z bronią i tarczą, pod Alt „Po
+  założeniu” (sumy przed → po), u kupca jedna cena. Martwy panel szczegółów usunięty.
+- Rzadkość ma drugi sygnał: romby = poziom (1–4), Legendarny złote kątowniki, Mityczny podwójna ramka (Data/Rarities.frame);
+  nightHex to jedyny kolor nazwy i ramki (odcienie: Unikatowy #F7E36A, Heroiczny #4C95FF, Legendarny #FF7F1F).
+- Slot: plakietka progu (cyfra / I–V / ∞, Logic/ItemBadge), ▲ lepsze niż założone i kropka „nowy” tylko po stronie klienta.
+- Plecak: strony po 42 (7×6), lewa kolumna 400 px na PC; prawy klik = to samo menu co przytrzymanie; plecakarz sprzedaje
+  tylko większy plecak, zakup nie tasuje; plecaki premium sprzedawalne za 1 złoto; 4 zakładki (Mikstury = tylko mikstury)
+  + jeden Sortuj (nie w handlu), bez wyszukiwarki (GUST „Funkcje”); hurtowe akcje „Porządki ▾” z liczbą, sumą,
+  potwierdzeniem, jedną regułą ochrony (Logic/Tidy.protected) i odkupem całej paczki; kłódka na każdy przedmiot.
+- Ekwipunek: postać 3D (obraca gracz), pasek mocy z Logic/GearPower (wspólny z EquipmentService), zestaw buildu
+  pamięta broń i drugą rękę, Unequip odmawia przy blokadzie wymiany.
+- Depozyt: złoto konta (account.deposit.gold, wpłata/wypłata bez opłaty przy Depozytariuszu), rozbudowa za złoto
+  4 × +10 (60→100) za 5k/20k/60k/150k obok Skarbca (+60), „Dołóż do stosów”, nadmiar widoczny i tylko do wyjęcia.
+- Ikony: ikona zastępcza to w braki.luau brak; podbite atlasy idą najpierw do wgrania, do repo dopiero z nowymi id.

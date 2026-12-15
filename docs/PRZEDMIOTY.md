@@ -1,16 +1,16 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych b90bedfe (`wiki/src/data/meta.json`).
+> Odcisk danych 83ffb48f (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
 | Rzadkość | Kolor | Bonusy | Efekty legendarne | Efekty mityczne | Mnożnik statystyk | Mnożnik zakresu linii | Mnożnik wartości |
 |---|---|---|---|---|---|---|---|
 | Zwykły | `#9DA3AB` | 0 | 0 | 0 | ×1 | ×1 | ×1 |
-| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
-| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
-| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
+| Unikatowy | `#F7E36A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
+| Heroiczny | `#4C95FF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
+| Legendarny | `#FF7F1F` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
 | Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×40 |
 
 ## Efekty przedmiotów Legendarnych i Mitycznych
@@ -1280,9 +1280,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Plecak Wędrowca | Plecak | 8 | 45 miejsc | — | 375 |
 | Plecak Łowcy | Plecak | 15 | 60 miejsc | — | 1250 |
 | Wzmocniony Plecak | Plecak | 25 | 80 miejsc | — | 7500 |
-| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1000 |
-| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1500 |
-| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 2000 |
+| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1 |
+| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1 |
+| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 1 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 20 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 80 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 180 |

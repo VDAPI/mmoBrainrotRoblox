@@ -17033,3 +17033,11 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
   (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
   własne ciosy −30%). Wszystko martwe przy hooku 0.
+
+## audyt-plecak2 wdrożenie (2026-12-15)
+- Wątek „Ulepsz plecak i opisy przedmiotów”: 7 gałęzi zespol/przedmioty/* (opisy, slot, plecak, ekwipunek, depozyt,
+  ikony; łup osobno po połączeniu ze skrzynią bossa z lochy-R01). Audyty: /mnt/project-files/zespol/audyt/R01/przedmioty-*/.
+- Nowe: Logic/ItemBadge, NewItems, BackpackPages, Tidy, GearPower, GearSlots, Deposit; UI/SlotMarks,
+  CharacterWindow/GearPreview; tools/icons/enhance.py; testy itembadge, newitems, backpackpages, gearpower, deposit.
+- Dla właściciela: nowe atlasy ikon /mnt/project-files/przedmioty-2026-12-15/do_wgrania/ (+ INSTRUKCJA.txt), prompty
+  na 24 brakujące ikony PROMPTY-IKONY.md.
