@@ -56,7 +56,7 @@ describe("HUD bar and game menu tiles (UI plan phase 1)", function()
 		expect(#HudMenu.TILES).toBe(15)
 		-- the drawer builds the same buttons as the bar (Hud/init menuButtons from the one MENU list), plus the login
 		-- reward and the season pass while a reward waits
-		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
+		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
 		expect(string.find(hud, "local buttons = menuButtons(scope, props, model)", 1, true) ~= nil).toBe(true)
 		local start = assert(string.find(hud, "local function drawer(", 1, true))
 		local stop = assert(string.find(hud, "\nend\n", start, true))
@@ -184,7 +184,7 @@ describe("HUD bar and game menu tiles (UI plan phase 1)", function()
 		expect(string.find(manager, "FocusHint", 1, true)).toBeNil()
 		local window = fs.readFile("src/client/UI/Components/Window.luau")
 		expect(string.find(window, "Tab", 1, true)).toBeNil()
-		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
+		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
 		expect(string.find(hud, "props.OpenWindow(entry.id)", 1, true) ~= nil).toBe(true)
 		for _, id in { "inventory", "skills", "map", "quests", "shop", "menu" } do
 			expect(type((pl :: any)[`hud.menu.{id}`])).toBe("string")

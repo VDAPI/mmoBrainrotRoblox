@@ -249,6 +249,10 @@ TextScan.OWNERS = table.freeze({
 		expandOwners("src/client/UI/Components/", { "PortraitFrame", "PvpDot", "ChannelBar" }),
 		expandOwners(HUD, {
 			"init",
+			"Portrait",
+			"ExpBar",
+			"EffectsRow",
+			"MenuBelt",
 			"TargetFrame",
 			"CastBar",
 			"PoolLabel",

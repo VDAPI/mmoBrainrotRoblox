@@ -238,7 +238,7 @@ describe("HudBar: the bar never meets the target band", function()
 	end)
 
 	it("the HUD wires the fit, the setting and the server's validator", function()
-		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
+		local hud = fs.readFile("src/client/UI/Screens/Hud/MenuBelt.luau")
 		expect(string.find(hud, "HudBar.rows(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, "HudZones.menuSpace(", 1, true) ~= nil).toBe(true)
 		expect(string.find(hud, "HudZones.menuSpace2(", 1, true) ~= nil).toBe(true)
