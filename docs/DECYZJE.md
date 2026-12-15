@@ -6825,3 +6825,12 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## Audyt społeczności 2026-12-15: handel (właściciel: „akceptuję wszystko”)
+- Handel od 5. poziomu obu stron (`Config.Trade.minLevel`, jak poczta), bez podatku; ustawienie „Handel od: wszystkich /
+  znajomych i gildii / nikogo” (`settings.tradeFrom`, ta sama reguła co szepty), 60 s po odmowie bez ponownego zaproszenia.
+- Akceptacje kasują się tylko przy zmianie oferty (przedmioty, ilości, złoto; związany / z kłódką schodzi ze stołu) albo gdy
+  wymiana przestaje się mieścić; łup obok nie rusza. Każda strona pamięta ofertę partnera z ostatniego „Akceptuj”: nowe
+  „NOWE”, zdjęte jako cień, złoto miga, po zmianie odliczanie 5 s (`Config.Trade.changedDelay`). Stos idzie częściowo.
+- Wymiana zapisuje wpis ze wspólnym id i uid w obu postaciach (`character.trades`, 20 ostatnich, „Historia” w oknie) i w
+  DataStore `Vaelthorn_TradeLog_v1` dla obsługi. Liczby w tekstach błędów z Config (zwrot `(ok, key, args)`, `NetCall.invoke` wypełnia).
