@@ -128,6 +128,8 @@ local CombatService = {
 	-- stat, not a miss of the attacker and not a block); attacker = the monster object (monster blows) or the attacking
 	-- Player (PvP). Red zones and hazards are dodged by moving (TelegraphResolved), never here.
 	Dodged = Signal.new(),
+	-- Kaplan A I2 (Shared Chance): (player, target entity) after a player's hit landed as a crit (damage > 0)
+	Crit = Signal.new(),
 }
 
 export type KillInfo = {
@@ -1816,6 +1818,9 @@ function CombatService.DealDamage(
 				markAfter(player, targetEntity)
 			end
 		end
+	end
+	if result.crit and not result.dodged and result.amount > 0 then
+		CombatService.Crit:Fire(player, targetEntity)
 	end
 	local manaOnHit = hook(player, "manaOnHit")
 	if manaOnHit > 0 and result.amount > 0 then

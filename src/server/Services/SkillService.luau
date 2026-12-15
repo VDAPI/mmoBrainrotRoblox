@@ -68,6 +68,7 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
@@ -188,6 +189,9 @@ local chargeHolders: { [Player]: boolean } = {}
 local function now(): number
 	return Workspace:GetServerTimeNow()
 end
+
+-- Kaplan A I2 (Eternal Wheel): how often the automatic rolls are checked (the hook autoRoll sets their interval)
+local AUTO_ROLL_POLL = 0.5
 
 -- Kaplan A I1: every die face name of the roll skills (SetDiceFace accepts these)
 local DICE_FACES: { [string]: boolean } = {}
@@ -523,16 +527,10 @@ end
 -- S70 (Prayer 5B, ROZWOJ 9.4): Roll of the Dice as the player would cast it (rank from the level, at least 1, their
 -- breakpoint choices and nodes), one face for half its duration; works without knowing the skill.
 local function prayerDice(ctx: Context.Ctx)
-	local dice = SkillData.get("fortuneDice")
-	if not dice then
-		return
+	local diceCtx = Context.diceFor(ctx.player, ctx.character, ctx.caster, ctx.root)
+	if diceCtx then
+		diceCtx.rollDice({ half = true })
 	end
-	local player = ctx.player
-	local char = ctx.character
-	local rank = math.max(1, Skills.rankAt(dice, char.level))
-	local def, behaviour = Paths.effectiveFor(char, dice.id, Paths.weaponTypesOf(char.equipment), rank)
-	local diceCtx = Context.new(player, def, rank, char, ctx.caster, ctx.root, services, behaviour)
-	diceCtx.rollDice({ half = true })
 end
 
 -- Cleric A, Last Ward (Skills/Bastion.autoShield): the Cleric's Shield of Faith (BASTION.autoSkill) as it would cast
@@ -1518,6 +1516,49 @@ function SkillService.Start()
 				end
 			end
 		end
+	end)
+	-- Kaplan A I2 (Eternal Wheel, hook autoRoll = seconds): while the Cleric fights, the party within the dice's
+	-- radius gets a face every that many seconds (Roll of the Dice as they would cast it); the Cleric gets none
+	task.spawn(function()
+		while true do
+			task.wait(AUTO_ROLL_POLL)
+			for _, player in Players:GetPlayers() do
+				local interval = SkillService.PassiveHook(player, "autoRoll")
+				local char = if interval > 0 then character(player) else nil
+				local entity = if char then EntityService.GetPlayerEntity(player) else nil
+				local model = player.Character
+				local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if
+					char
+					and entity
+					and root
+					and not ResourceService.IsDead(player)
+					and ResourceService.InCombat(player)
+					and Dice.autoDue(player, interval)
+				then
+					local diceCtx = Context.diceFor(player, char, entity, root)
+					if diceCtx then
+						diceCtx.rollDice({ exclude = player })
+					end
+				end
+			end
+		end
+	end)
+	-- Kaplan A I2 (Shared Chance, dice bp.rollSharedCrit): an ally's crit gives mana to the Cleric whose face they hold
+	CombatService.Crit:Connect(function(player: Player)
+		Dice.onCrit(player, function(ally: Player, caster: Player, skillId: string): boolean
+			local entity = EntityService.GetPlayerEntity(ally)
+			return entity ~= nil and StatusEffectService.HasSkillFrom(entity, caster, skillId)
+		end, function(caster: Player, spec: PartyLuck.SharedCrit, lastAt: number?, t: number): number
+			if ResourceService.IsDead(caster) then
+				return 0
+			end
+			local mana = PartyLuck.sharedMana(StatService.GetValue(caster, "maxMana"), spec, lastAt, t)
+			if mana > 0 then
+				ResourceService.Add(caster, "mana", mana)
+			end
+			return mana
+		end)
 	end)
 	-- S72 Carnage (ROZWOJ 10.4): the killing blow of a player under Carnage ends the cooldowns of its reset skills.
 	-- One boss has no kills, so there only the Fury bonus works; boss helpers are ordinary kills.

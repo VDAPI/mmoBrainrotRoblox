@@ -5,11 +5,16 @@
 --   next     Coin (rollPreroll): the caster's own next face, drawn ahead (a face name)
 --   pending  Die in Hand (rollReroll): an ally's one reroll of the face they got, until the face ends (`reroll` =
 --            its end in server time); RerollDice (SkillService) spends it
+-- Kaplan A (pakiet I2, Logic/PartyLuck):
+--   shared   Shared Chance (rollSharedCrit): per ally the casters whose face they got with the node; a crit of the ally
+--            while the face runs (StatusEffectService.HasSkillFrom) gives that caster mana (Dice.onCrit)
+--   autoAt   Eternal Wheel (hook autoRoll): the time of the caster's last automatic roll (Dice.autoDue)
 -- SkillService sets the publisher (PlayerStateService) and forgets a player who leaves.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local PartyLuck = require(ReplicatedStorage.Shared.Logic.PartyLuck)
 local Roll = require(ReplicatedStorage.Shared.Logic.Roll)
 
 local Dice = {}
@@ -20,6 +25,10 @@ local memories: { [Player]: { [number]: Roll.Memory } } = {}
 local nextFace: { [Player]: string } = {}
 local pending: { [Player]: Pending } = {}
 local publisher: ((player: Player, value: { [string]: any }) -> ())? = nil
+-- I2: ally -> caster -> { spec, skillId } (Shared Chance); caster -> last mana time; caster -> last automatic roll
+local shared: { [Player]: { [Player]: { spec: PartyLuck.SharedCrit, skillId: string } } } = {}
+local sharedAt: { [Player]: number } = {}
+local autoAt: { [Player]: number } = {}
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
@@ -99,12 +108,63 @@ function Dice.reroll(ally: Player): (boolean, string?)
 	return true, nil
 end
 
+-- Shared Chance: `ally` holds a face `caster` gave with the node (the newest spec counts).
+function Dice.share(ally: Player, caster: Player, spec: PartyLuck.SharedCrit, skillId: string)
+	local list = shared[ally]
+	if not list then
+		list = {}
+		shared[ally] = list
+	end
+	list[caster] = { spec = spec, skillId = skillId }
+end
+
+-- Shared Chance: `ally` landed a crit. Every caster whose face the ally still holds gets mana (`grant(caster, spec,
+-- lastAt)` returns the mana given, 0 = none; it reads max mana and adds it). `holds(ally, caster, skillId)` checks the
+-- running face.
+function Dice.onCrit(
+	ally: Player,
+	holds: (ally: Player, caster: Player, skillId: string) -> boolean,
+	grant: (caster: Player, spec: PartyLuck.SharedCrit, lastAt: number?, t: number) -> number
+)
+	local list = shared[ally]
+	if not list then
+		return
+	end
+	local t = now()
+	for caster, entry in list do
+		if caster.Parent == nil or not holds(ally, caster, entry.skillId) then
+			list[caster] = nil
+		elseif grant(caster, entry.spec, sharedAt[caster], t) > 0 then
+			sharedAt[caster] = t
+		end
+	end
+	if next(list) == nil then
+		shared[ally] = nil
+	end
+end
+
+-- Eternal Wheel: true (and the time kept) when the caster's automatic roll is due every `interval` s.
+function Dice.autoDue(caster: Player, interval: number): boolean
+	local t = now()
+	if not PartyLuck.autoDue(autoAt[caster], t, interval) then
+		return false
+	end
+	autoAt[caster] = t
+	return true
+end
+
 function Dice.forget(player: Player)
 	memories[player] = nil
 	nextFace[player] = nil
 	pending[player] = nil
+	shared[player] = nil
+	sharedAt[player] = nil
+	autoAt[player] = nil
 	for _, list in memories do
 		list[player.UserId] = nil
+	end
+	for _, list in shared do
+		list[player] = nil
 	end
 end
 

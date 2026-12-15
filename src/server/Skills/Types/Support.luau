@@ -29,6 +29,8 @@
 -- on its target and copies it to the nearest wounded ally (Stream); Renew with bp.dormantHot waits on a full-HP ally
 -- for the first blow (Dormant Renew), with bp.renewHop hops at its end to a new wounded ally (Eternal Spring).
 -- Cleric A G1 (Clean Touch): the breakpoint field cleanse may be a number, the most harmful effects it takes (cleanse).
+-- Kaplan A I2 (Lucky Heal): a Heal with bp.healDie rolls a die; a hit gives the healed ally one face of Roll of the
+-- Dice for half its time (Skills/Context.healDie, Logic/PartyLuck).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -332,6 +334,10 @@ Support.heal = function(ctx)
 	healOne(ctx, player, entity, ctx.healAmount(player, "heal"))
 	if ctx.bp.renewRefresh then
 		renewRefresh(ctx, player, entity) -- Cleric A, Stream
+	end
+	-- Kaplan A I2 (Lucky Heal): the die of the Heal may give the healed ally a face (first target only)
+	if ctx.bp.healDie then
+		Context.healDie(ctx, player)
 	end
 	local healed: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)

@@ -167,6 +167,14 @@ export type SkillEffect = {
 --                                 RerollDice) into a different face for the time left
 --   cdCharges = n                 I1 (Roll after Roll): the skill has n charges, each back after its cooldown
 --                                 (Logic/Roll charges; SkillService; state skills.charges[skillId] = { n, max, at })
+--   healDie = { sides, on }       Kaplan A I2 (Lucky Heal, Heal): a die of `sides` faces at each Heal; `on` or more gives
+--                                 the healed ally one face of Roll of the Dice for half its time (Logic/PartyLuck)
+--   rollExtend = { seconds, max } I2 (Long Streak): each roll while the caster fights lengthens the faces an ally
+--                                 already has by `seconds`, at most `max` s per face (StatusEffectService.Extend cap)
+--   rollSharedCrit = { pct, every }  I2 (Shared Chance): a crit of an ally (not the caster) holding the caster's face
+--                                 gives the caster `pct` % of max mana, at most once per `every` s (Skills/Dice)
+--   rollBold = { hp, mul }        I2 (Fortune Favours the Bold): below `hp` % of the caster's max HP the roll's faces
+--                                 are `mul` times as strong
 --   burst = { radius, pct }       S70: enemies within radius of the healed target take pct % magic attack as light
 --   stunSplash = { radius }       S71: a hit on a stunned target (also by the same cast) bursts: enemies within radius
 --                                take values.stunSplash % of the skill's damage (Final Verdict)
@@ -245,6 +253,10 @@ export type Breakpoint = {
 	rollSureFate: boolean?,
 	rollReroll: boolean?,
 	cdCharges: number?,
+	healDie: { sides: number, on: number }?, -- Kaplan A I2 (Lucky Heal)
+	rollExtend: { seconds: number, max: number }?, -- I2 (Long Streak)
+	rollSharedCrit: { pct: number, every: number }?, -- I2 (Shared Chance)
+	rollBold: { hp: number, mul: number }?, -- I2 (Fortune Favours the Bold)
 	burst: { radius: number, pct: number }?,
 	stunSplash: { radius: number }?,
 	shieldBurst: { radius: number }?,
