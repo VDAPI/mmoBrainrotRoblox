@@ -1932,16 +1932,27 @@ end
 -- S159: a short red flash over the screen when a heavy blow hits us (edge bands, no image; low quality: one frame).
 local hurtGui: ScreenGui? = nil
 local hurtFrame: Frame? = nil
+-- the one ScreenGui of the pain layer (the heavy blow's flash and walka-B's warm edges)
+local function hurtGuiOf(): ScreenGui
+	if hurtGui then
+		return hurtGui
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Vaelthorn_HurtFlash"
+	gui.IgnoreGuiInset = true
+	-- owner 2026-11-10 ("things covering each other"; UI plan package A): over the HUD (UIController's Screens
+	-- layer, 1) and under the windows (its Windows layer, 5) and the tutorial's guide pointer (4). It stood at 5,
+	-- the Windows layer's own order, so an open window could be tinted red by a blow.
+	gui.DisplayOrder = 3
+	gui.ResetOnSpawn = false
+	gui.Parent = guiFolder
+	hurtGui = gui
+	return gui
+end
+
 local function hurtFlash()
 	if not hurtFrame then
-		local gui = Instance.new("ScreenGui")
-		gui.Name = "Vaelthorn_HurtFlash"
-		gui.IgnoreGuiInset = true
-		-- owner 2026-11-10 ("things covering each other"; UI plan package A): over the HUD (UIController's Screens
-		-- layer, 1) and under the windows (its Windows layer, 5) and the tutorial's guide pointer (4). It stood at 5,
-		-- the Windows layer's own order, so an open window could be tinted red by a blow.
-		gui.DisplayOrder = 3
-		gui.ResetOnSpawn = false
+		local gui = hurtGuiOf()
 		local frame = Instance.new("Frame")
 		frame.Size = UDim2.fromScale(1, 1)
 		frame.BackgroundColor3 = Color3.fromHex("#C8281E")
@@ -1958,13 +1969,9 @@ local function hurtFlash()
 		})
 		gradient.Parent = frame
 		frame.Parent = gui
-		gui.Parent = guiFolder
-		hurtGui = gui
 		hurtFrame = frame
 	end
 	local frame = hurtFrame :: Frame
-	local gui = hurtGui :: ScreenGui
-	gui.Enabled = true
 	frame.BackgroundTransparency = 0.45
 	TweenService:Create(
 		frame,
@@ -1976,7 +1983,6 @@ end
 -- walka-B (audit walka-trafienia P4, SPOJNE 9): a blow on us of at least HitFx.hurt.minPct of max HP glows the screen's
 -- edges warm orange, strongest on the side the blow came from (no red, no drops; Logic/HitFeel.hurtEdge). Four edge
 -- bands made once and reused; under the low-HP vignette's line only a short capped flash.
-local edgeGui: ScreenGui? = nil
 local edgeBands: { [string]: Frame } = {}
 type EdgeSide = { name: string, anchor: Vector2, position: UDim2, size: UDim2, rotation: number }
 -- each band is transparent towards the middle of the screen
@@ -2012,16 +2018,11 @@ local EDGE_SIDES: { EdgeSide } = {
 }
 local EDGE_BASE = 0.3 -- every side glows at least this share of the blow's edge
 
-local function edgeGuiOf(): ScreenGui
-	if edgeGui then
-		return edgeGui
+local function edgeBandsReady()
+	if next(edgeBands) then
+		return
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "Vaelthorn_HurtEdge"
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 3 -- with the heavy blow's flash: over the HUD, under the windows
-	gui.ResetOnSpawn = false
-	gui.Enabled = false
+	local gui = hurtGuiOf()
 	local color = Color3.fromHex(HitFx.hurt.color)
 	for _, side in EDGE_SIDES do
 		local frame = Instance.new("Frame")
@@ -2043,14 +2044,10 @@ local function edgeGuiOf(): ScreenGui
 		frame.Parent = gui
 		edgeBands[side.name] = frame
 	end
-	gui.Parent = guiFolder
-	edgeGui = gui
-	return gui
 end
 
-local edgeToken = 0
 local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
-	local gui = edgeGuiOf()
+	edgeBandsReady()
 	-- the blow's side on the screen: the attacker in the camera's frame (right / left, in front = top, behind = bottom)
 	local weights = { left = 0, right = 0, top = 0, bottom = 0 }
 	local camera = Workspace.CurrentCamera
@@ -2064,9 +2061,6 @@ local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
 			weights.top, weights.bottom = math.max(0, flat.Y), math.max(0, -flat.Y)
 		end
 	end
-	edgeToken += 1
-	local token = edgeToken
-	gui.Enabled = true
 	local info = TweenInfo.new(edge.seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	for name, frame in edgeBands do
 		local alpha = edge.alpha * (EDGE_BASE + (1 - EDGE_BASE) * (weights[name] or 0))
@@ -2074,11 +2068,6 @@ local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
 		frame.BackgroundTransparency = math.min(frame.BackgroundTransparency, 1 - alpha)
 		TweenService:Create(frame, info, { BackgroundTransparency = 1 }):Play()
 	end
-	task.delay(edge.seconds + 0.05, function()
-		if edgeToken == token then
-			gui.Enabled = false
-		end
-	end)
 end
 
 -- S159a: the draw before a regular ranged blow ("aw" `st` "arrow" / "bolt" / "throw"): the plan's own style
