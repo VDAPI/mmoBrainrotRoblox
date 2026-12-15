@@ -6963,3 +6963,9 @@
   łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
 - „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
 - Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+- Q-dialogi (2026-12-15, audyt questy/R01 dialogi.md): jedno okno „Rozmowa” (`NpcDialog` + panel `QuestDialog`), okno
+  „questnpc” usunięte. E otwiera najważniejszą sprawę (`Dialogue.firstMatter`: oddaj > krok rozmowy > fabuła > poboczne).
+- Oferta na jednym ekranie: `quest.<id>.hook` (albo pierwsza część) w dymku, reszta stron pod „Opowieść ›” (max 3
+  akapity, `Dialogue.offerParts`); odpowiedzi to „Zapytaj (nie musisz)”, każda raz, zapis kolejnych pod
+  `said["<quest>/<odp>"]` (pierwsza zostaje w `said[quest]`, bez migracji); prezent nadal jeden na quest (validate).
+- Krok „porozmawiaj”: bez zgadywanki, jedna kwestia albo wybór tonu (`wrong<i>`), każda zalicza; `quest.talk.off*` usunięte.

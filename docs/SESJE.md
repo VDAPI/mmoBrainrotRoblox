@@ -17001,3 +17001,22 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Testy: `dayroute.spec` (nowy), `daystreak`, `dailies`, `questcategories`, `achievements`, `titles`, `worldlayout`.
 - Brak: tablice w posterunkach (czekają na posterunki i model tablicy), znaczniki NPC tylko na tablicy miejskiej
   (`NpcMarks.BOARD`), „Prey najpierw z terenu zlecenia” i przywódca stada co 10. zlecenie (inny wątek), słownik w UI-ZASADY §3.
+## Q-dialogi (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/dialogi.md`, makieta `img/dialogi.png`.
+- Okno: `Screens/NpcDialog` od nowa (popiersie 200×240 w ramce z bursztynową poświatą, imię i rola, „Inne sprawy” i usługi
+  pod portretem; telefon: niski wiersz głowy 56 px i jedna kolumna), `Screens/QuestDialog` jako panel sprawy (nagłówek
+  z kategorią w kolorze i „Lv N”, dymek z haczykiem, „Opowieść ›”, karty CEL (`QuestText.goalLine`) i NAGRODA, pytania
+  ze znaczkiem efektu ◎ / ▶ / +, bursztynowy przycisk `QuestDialog.amber`), krok rozmowy (kwestia albo ton, potem „Dalej”).
+- Łańcuch: po oddaniu nagroda błyska w oknie i od razu następna sprawa; po przyjęciu bez dalszych spraw okno się zamyka;
+  `NpcQuests.Request` / `Hooks` (śledzenie nowego pobocznego, powrót po przerywniku w `QuestController`); bez toastu
+  „Quest ukończony” przy otwartej rozmowie.
+- Logika: `Dialogue` (`saidSlot`, `hasSaid`, `saidAll`, `badgeOf`, `offerParts`, `hookKey`, `firstMatter`), `QuestTalk`
+  (`sayOf`, `options` 1–2, `replyOf`, `hasTone`), `WorldLayout.conversation`; serwer `QuestService.say` (każda odpowiedź raz).
+- `Components/QuestRewards`: EXP także jako „+X% poziomu” (`Level`), wybór 1 z 3 z ikonami slotów (broń, zbroja).
+- Teksty: `quest.dialog.*`, `quest.reward.*` (nowe), własne kwestie 18 kroków „przekaż”, `.hook` fabuły 1–10;
+  usunięte `quest.talk.off*`, `window.questnpc.title`. `WindowRules.NPC` / `UiWindows` bez „questnpc”.
+- Testy: `dialogue.spec` (wiele odpowiedzi, `offerParts`, `firstMatter`, limity `.hook`), `questtalk.spec` (ton / jedna
+  kwestia), `worldlayout.spec` (układ rozmowy, stopka okna „npc”).
+- Brak: telefon jako niski pas na dole ekranu (potrzebuje miejsca okna w `WindowManager`/`WindowFrame`; dziś okno
+  rozmowy na telefonie zajmuje ekran, w środku ma niski wiersz głowy), klawisze 1–3 / Spacja, `.hook` dla questów
+  poza fabułą 1–10 (pisarz, po planie świata).
