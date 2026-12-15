@@ -29,6 +29,11 @@ export type Props = {
 	Black: Fusion.UsedAs<number>, -- 0 = clear .. 1 = black (fades)
 	OnSkip: () -> (),
 	OnNext: () -> (),
+	-- start-R02 (IntroController): the "Next ›" hint (default shown), a frost-white veil for the cuts and the gust
+	-- (0 clear .. 1 white) and a dark band sweeping across (the dragon's shadow: its centre in screen widths, nil = none)
+	NextVisible: Fusion.UsedAs<boolean>?,
+	Frost: Fusion.UsedAs<number>?,
+	Shadow: Fusion.UsedAs<number?>?,
 }
 
 local function escape(text: string): string
@@ -157,6 +162,7 @@ local function Cutscene(scope: Scope, props: Props): Instance
 						Size = UDim2.fromOffset(110, 30),
 						BackgroundTransparency = 1,
 						Text = Text.T(scope, "cutscene.next"),
+						Visible = props.NextVisible or true,
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = sized(Theme.TextSize.Body, Theme.TextSize.Small),
 						TextColor3 = Theme.Iron.TextMuted,
@@ -217,6 +223,46 @@ local function Cutscene(scope: Scope, props: Props): Instance
 						ZIndex = 52,
 					}),
 				},
+			}),
+			-- start-R02: the dragon's shadow passing over (a soft dark band moving across, under the bars)
+			scope:New("Frame")({
+				Name = "Shadow",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = scope:Computed(function(use): UDim2
+					local centre = if props.Shadow then use(props.Shadow) else nil
+					return UDim2.fromScale(centre or -2, 0.5)
+				end),
+				Size = UDim2.fromScale(1.1, 1.4),
+				Rotation = -12,
+				BackgroundColor3 = Color3.fromRGB(6, 9, 16),
+				BackgroundTransparency = 0.35,
+				BorderSizePixel = 0,
+				Visible = scope:Computed(function(use): boolean
+					return props.Shadow ~= nil and use(props.Shadow) ~= nil
+				end),
+				ZIndex = 50,
+				[Children] = {
+					scope:New("UIGradient")({
+						Transparency = NumberSequence.new({
+							NumberSequenceKeypoint.new(0, 1),
+							NumberSequenceKeypoint.new(0.35, 0.25),
+							NumberSequenceKeypoint.new(0.5, 0),
+							NumberSequenceKeypoint.new(0.65, 0.25),
+							NumberSequenceKeypoint.new(1, 1),
+						}),
+					}),
+				},
+			}),
+			-- start-R02: the frost-white veil of the cuts between the flight's legs and of the gust
+			scope:New("Frame")({
+				Name = "Frost",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.fromRGB(226, 238, 250),
+				BackgroundTransparency = scope:Computed(function(use): number
+					return 1 - (if props.Frost then use(props.Frost) else 0)
+				end),
+				BorderSizePixel = 0,
+				ZIndex = 59,
 			}),
 			-- fades between cuts
 			scope:New("Frame")({
