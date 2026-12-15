@@ -57,8 +57,8 @@ local function sessionLine(use: Fusion.Use): string?
 	for rarity = Rarities.MAX, Rarities.UNIQUE, -1 do
 		local n = equipment[rarity]
 		if n and n > 0 then
-			local key = string.gsub(Rarities.get(rarity).nameKey, "^rarity%.", "rarity.short.")
-			table.insert(parts, Text.get(use, "lootlog.count", { name = Text.get(use, key), n = n }))
+			local name = Text.get(use, Rarities.get(rarity).shortKey)
+			table.insert(parts, Text.get(use, "lootlog.count", { name = name, n = n }))
 		end
 	end
 	if #parts == 0 then
