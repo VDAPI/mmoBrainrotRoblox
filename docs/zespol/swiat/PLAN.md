@@ -43,7 +43,7 @@ Szczyty).
 wioski, jaskinie; każda kraina ma co najmniej 2 pętle, żeby nie wracać tą samą drogą), ścieżki (wąskie, skróty,
 sekrety, tunele, zejścia do jaskiń).
 
-**Siedem przejść między krainami** (3 główne trakty + 4 boczne):
+**Osiem przejść między krainami** (4 główne trakty + 4 boczne):
 
 | # | Przejście | Skąd → dokąd | Rodzaj | Od poziomu |
 |---|---|---|---|---|
@@ -54,13 +54,21 @@ sekrety, tunele, zejścia do jaskiń).
 | 5 | Wiszący Most | Bór → Pustkowia | boczna droga, most nad kanionem obok Grobowca Morvane | 45 |
 | 6 | Popielne Schody | Pustkowia → Szczyty | główny trakt po zboczu wulkanu | 70 |
 | 7 | Szlak Olbrzymów | Bór → Szczyty | wysoka ścieżka od Wiedźmich Moczarów do Schroniska | 75 |
+| 8 | Nadmorski Trakt | Łąki → Wybrzeże Mgieł | główny trakt do portu | – |
 
 **Posterunki i wioski** (wóz, odrodzenie, NPC): Łąki: Posterunek Wąwozu, Wieś Młyńska, Przystań Rybaka; Bór:
 Osada Leśna; Pustkowia: Oaza Karawan; Szczyty: Obóz Traperów, Schronisko.
 
-**Miejsce na rozwój:** brzegi świata zostawiają 3 miejsca na przyszłe krainy (Wybrzeże Mgieł na południe od Łąk,
-Zachodnie Bagniska za Borem, Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej
-granicy gór, bez przebudowy reszty.
+**Wybrzeże Mgieł (v3, właściciel 12:53):** kraina nad morzem na południe od Łąk, przejście 8 „Nadmorski Trakt”
+(główny trakt od Kruczego Pola, bez limitu poziomu). Z brzegu widać otwarte morze. **Port Mgieł**: molo, 3–4 statki
+na redzie, kupcy (co sprzedają: pytanie 5). **Kapitan** przy molo: rejsy na nowe wyspy/expowiska pokazane jako
+„Wkrótce” (przycisk nieaktywny); to miejsce na przyszłe krainy za morzem. Obok 2 małe expowiska nadmorskie
+(Zatoka Krabów 10–16, Wrak Przemytników 14–20), latarnia jako punkt orientacyjny, ujście rzeki z Łąk. Rysunek:
+`img/v3/swiat_v3.png`, `img/v3/wybrzeze.png`.
+
+**Miejsce na rozwój:** morze (rejsy z Portu Mgieł) i 2 miejsca na brzegach (Zachodnie Bagniska za Borem,
+Wschodnie Stepy za Pustkowiami). Nowa kraina = nowe przejście w istniejącej granicy gór albo nowy rejs, bez
+przebudowy reszty.
 
 **Co zostaje osobno (portal / tunel):** 12 jaskiń (wejście pieszo tunelem, portal w hali jak dziś,
 `Data/CaveTunnels`), 4 komnaty bossów, arena, Plac Czempionów zostaje w mieście. Kamienie teleportu i Kamień Mapy
@@ -151,7 +159,11 @@ Wątek „Upiększ wjazd do miasta i Łąki” trzyma się środka miasta, a wja
 2. Wejście na wyższą krainę: tylko ostrzeżenie i mocne potwory, czy zamknięta brama do danego poziomu?
    *Domyślnie: ostrzeżenie.*
 3. Wóz z posterunku do odwiedzonych posterunków za drobne złoto? *Domyślnie: tak.*
-4. Wielkość v2 (teren ok. 4,5× dziś): zostaje, a przycinamy dopiero, jeśli S1 pokaże problem z telefonem/startem? *Domyślnie: tak.*
+4. Wielkość v2 (teren ok. 4,5× dziś, z wybrzeżem ok. 5×): zostaje, a przycinamy dopiero, jeśli S1 pokaże problem z telefonem/startem? *Domyślnie: tak.*
+
+5. Wybrzeże Mgieł: co sprzedają kupcy w porcie? *Domyślnie: rybak (wędki, przynęty, skup ryb), kupiec zamorski
+   (rzadkie materiały i barwniki za złoto, asortyment zmienia się co tydzień), szkutnik z kosmetykami „morskimi”
+   (wygląd wierzchowca/stroju, bez statystyk).* Wybrzeże bez limitu poziomu, expowiska 10–20? *Domyślnie: tak.*
 
 ## 9. Charakterystyczne elementy krain (jeden model = jeden subagent)
 
@@ -166,6 +178,7 @@ przewodnika (`docs/zespol/styl/`). Lista startowa; `dyrektor-swiat` dopisuje prz
 | Szepczące Łąki | wiatrak na wzgórzu, krąg kamieni | farma, chata rybaka i pomost, kapliczka, ruiny, obóz bandytów, obóz goblinów, stare wyrobisko z rusztowaniem, wóz kupiecki | dąb, brzoza, płot, kamienny mostek, snopy, skały łąkowe |
 | Mroczny Bór | Serce Puszczy (olbrzymie stare drzewo) | nawiedzone ruiny, osada kultystów z ołtarzem, chaty na palach (Trolle Bagno), chata wiedźmy, drogowskaz Mglistego Rozstaju, urwiska z jaskinią | ciemna sosna, martwe drzewo, wielkie grzyby, korzenie, kładka na bagnie |
 | Spalone Pustkowia | wulkan z dymem | obóz Popielnych Orków, martwa oaza, spalone ruiny, posągi i szczątki golemów, turnie wywern z gniazdami, grobowce pustyni, kuźnia przy lawie | spalone drzewo, skała wulkaniczna, kryształy popiołu, most nad lawą, wydma |
+| Wybrzeże Mgieł | latarnia na cyplu, statki na redzie | Port Mgieł z molo i magazynami, chata kapitana z tablicą rejsów „Wkrótce”, zatoka krabów, wrak przemytników | molo, łódka, sieci, beczki, skały przybrzeżne, sosny nadmorskie |
 | Lodowe Szczyty | Iglica Wyrmów | ruiny Smoczej Świątyni, Lodowa Strażnica, posągi olbrzymów na przełęczy, chata nad zamarzniętym jeziorem, gniazda harpii, kości mamuta (bez krwi) | ośnieżona sosna, bryła lodu, lodowy kryształ, zaspa, lodowa skała |
 
 **Gotowe paczki:** tylko darmowe CC0 (np. Quaternius, Kenney), tylko jako baza do przeróbki w Blenderze i tylko gdy

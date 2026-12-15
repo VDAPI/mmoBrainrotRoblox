@@ -1,0 +1,16 @@
+{
+ "id": "swiat-R02",
+ "tytul": "Otwarty świat v3: Wybrzeże Mgieł",
+ "obszar": "swiat",
+ "data": "2026-12-15",
+ "opis": "Dodane po Twojej prośbie: kraina nad morzem na południe od Łąk, z portem, statkami i kupcami. Rejsy dalej są oznaczone jako „Wkrótce”.",
+ "karty": [
+  {"id": "swiat.szkic", "dzial": "Świat", "tytul": "Mapa świata v3", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v3",
+   "opis": "To samo co v2 plus Wybrzeże Mgieł: z Łąk na południe prowadzi Nadmorski Trakt (8. przejście, główny trakt) do Portu Mgieł. Za portem jest otwarte morze ze statkami. Po bokach świata zostały 2 miejsca na przyszłe krainy, a morze to trzecie (przez rejsy).",
+   "zmiana": "Wybrzeże zamiast pustego miejsca na przyszłą krainę na południu.",
+   "gdzie": "Cały świat.", "obrazy": ["../img/v3/swiat_v3.png"]},
+  {"id": "swiat.wybrzeze", "dzial": "Świat", "tytul": "Wybrzeże Mgieł i port", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Port Mgieł z 3 molo i statkami na redzie, kupcy, kapitan z rejsami „Wkrótce”, latarnia na cyplu, ujście rzeki z Łąk. Obok 2 małe expowiska: Zatoka Krabów (10–16) i Wrak Przemytników (14–20). Bez limitu poziomu, więc port jest dostępny od początku.",
+   "gdzie": "Na południe od Łąk.", "obrazy": ["../img/v3/wybrzeze.png"]}
+ ]
+}
