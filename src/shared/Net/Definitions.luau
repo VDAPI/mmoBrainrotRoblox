@@ -87,6 +87,7 @@ local Definitions: { [string]: Definition } = {
 	SetMounted = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true }, -- S96: (true = mount, false = dismount) -> (ok, errKey?)
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
+	MountFeed = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) oats for gold, 2026-12-15
 	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
 	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },

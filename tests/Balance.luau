@@ -9907,6 +9907,7 @@ end
 
 export type MountMaterial = { id: string, n: number, kills: number, kind: string? }
 export type MountUpgrade = {
+	tier: number, -- 2026-12-15: the mount tier (Data/Mounts.UPGRADE[tier])
 	to: number, -- mount level after the step
 	level: number, -- character level needed
 	gold: number,
@@ -9914,6 +9915,7 @@ export type MountUpgrade = {
 	share: number, -- gold / income
 	speedMul: number,
 	mountTime: number,
+	cond: number, -- Condition the step needs
 	mats: { MountMaterial },
 }
 
@@ -9932,42 +9934,59 @@ local function bestPartKind(id: string, level: number): (string?, number)
 	return bestKind, best
 end
 
--- Every step of Data/Mounts.UPGRADE against the gold of the level it needs (the same income as G9 of S84) and the kills
--- its parts take from the best kind of that band.
+-- Every step of Data/Mounts.UPGRADE (every tier, 2026-12-15) against the gold of the level it needs (the same income as
+-- G9 of S84) and the kills its parts take from the best kind of that band.
 function Balance.mountUpgrades(): { MountUpgrade }
 	local out: { MountUpgrade } = {}
-	for to = 2, Config.Mount.maxLevel do
-		local step = MountData.UPGRADE[to]
-		local income = 0
-		for _, c in Balance.CLASSES do
-			income += Balance.levelIncome(c, step.level)
-		end
-		income = math.max(1e-9, income / #Balance.CLASSES)
-		local mats: { MountMaterial } = {}
-		for _, m in step.materials do
-			local kind, per = bestPartKind(m.id, step.level)
-			table.insert(mats, {
-				id = m.id,
-				n = m.n,
-				kind = kind,
-				kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+	for tier, steps in MountData.UPGRADE do
+		for to = 2, Config.Mount.maxLevel do
+			local step = steps[to]
+			local income = 0
+			for _, c in Balance.CLASSES do
+				income += Balance.levelIncome(c, step.level)
+			end
+			income = math.max(1e-9, income / #Balance.CLASSES)
+			local mats: { MountMaterial } = {}
+			for _, m in step.materials do
+				local kind, per = bestPartKind(m.id, step.level)
+				table.insert(mats, {
+					id = m.id,
+					n = m.n,
+					kind = kind,
+					kills = if per > 0 then math.ceil(m.n / per) else math.huge,
+				})
+			end
+			table.insert(out, {
+				tier = tier,
+				to = to,
+				level = step.level,
+				gold = step.gold,
+				income = income,
+				share = step.gold / income,
+				speedMul = MountLogic.tierMul(tier, to),
+				mountTime = MountLogic.mountTime(to),
+				cond = MountData.CONDITION.toLevel[to] or 0,
+				mats = mats,
 			})
 		end
-		table.insert(out, {
-			to = to,
-			level = step.level,
-			gold = step.gold,
-			income = income,
-			share = step.gold / income,
-			speedMul = MountLogic.speedMul(to),
-			mountTime = MountLogic.mountTime(to),
-			mats = mats,
-		})
 	end
+	table.sort(out, function(a, b)
+		if a.tier ~= b.tier then
+			return a.tier < b.tier
+		end
+		return a.to < b.to
+	end)
 	return out
 end
 
-export type MountDrop = { boss: string, mount: string?, mountChance: number, kills: number, days: number }
+export type MountDrop = {
+	boss: string,
+	mount: string?,
+	mountChance: number,
+	kills: number,
+	days: number,
+	pity: number, -- 2026-12-15: the kill that gives it for sure (Logic/Mounts.pityKills)
+}
 
 -- The boss mounts (Data/Mounts.BOSS_DROPS): expected kills and days at the daily limit of kills.
 function Balance.mountDrops(): { MountDrop }
@@ -9982,6 +10001,7 @@ function Balance.mountDrops(): { MountDrop }
 				mountChance = drop.mountChance,
 				kills = kills,
 				days = kills / Config.Boss.dailyRuns,
+				pity = MountLogic.pityKills(drop.mountChance),
 			})
 		end
 	end

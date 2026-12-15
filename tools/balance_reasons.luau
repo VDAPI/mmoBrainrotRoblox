@@ -3768,11 +3768,19 @@ return {
 				session = "S156",
 				why = "owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10",
 			},
+			{
+				session = "2026-12-15",
+				why = "owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%)",
+			},
 		},
 		["Mounts:*"] = {
 			{
 				session = "S96",
 				why = "new module: the stablemaster's bay horse starts at mount level 1 (x1.6 walk speed, DESIGN-15 §2)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels)",
 			},
 		},
 		["Quests/Side:byArc.stable*"] = {
@@ -3973,11 +3981,19 @@ return {
 				session = "S97",
 				why = "new table: mount level 2 from character level 20 (= Config.Mount.minLevel), gold 1500 = 0.48 of the level-20 income (0.4 rounded up to 500), 15 goblin ears + 10 thick hides (late Meadows / bears, ~34 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40",
+			},
 		},
 		["Mounts:UPGRADE[3]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 3 from 25, gold 2000 = 0.45 of the level-25 income, 12 werewolf claws (~27 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60",
 			},
 		},
 		["Mounts:UPGRADE[4]*"] = {
@@ -3985,11 +4001,19 @@ return {
 				session = "S97",
 				why = "new table: level 4 from 30, gold 2500 = 0.46 of the level-30 income, 20 werewolf claws + 10 ectoplasm (~45 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85",
+			},
 		},
 		["Mounts:UPGRADE[5]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 5 (mounting 1.0 s) from 40, gold 6000 = 0.59 of the level-40 income (0.55 rounded up), 20 ectoplasm (~45 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur)",
 			},
 		},
 		["Mounts:UPGRADE[6]*"] = {
@@ -3997,11 +4021,19 @@ return {
 				session = "S97",
 				why = "new table: level 6 from 50, gold 8500 = 0.56 of the level-50 income, 15 salamander scales (~34 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:UPGRADE[7]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 7 from 60, gold 12500 = 0.57 of the level-60 income, 15 salamander scales + 15 magma shards (~34 kills each)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
 			},
 		},
 		["Mounts:UPGRADE[8]*"] = {
@@ -4009,11 +4041,19 @@ return {
 				session = "S97",
 				why = "new table: level 8 from 70, gold 22000 = 0.71 of the level-70 income (0.7 rounded up), 20 magma shards + 10 yeti fur (~45 / 23 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:UPGRADE[9]*"] = {
 			{
 				session = "S97",
 				why = "new table: level 9 from 80, gold 25500 = 0.71 of the level-80 income, 25 yeti fur (~56 kills)",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
 			},
 		},
 		["Mounts:UPGRADE[10]*"] = {
@@ -4021,29 +4061,88 @@ return {
 				session = "S97",
 				why = "new table: level 10 (x2.0, the cap of every mount) from 90, gold 32000 = 0.70 of the level-90 income, 20 yeti fur + 15 frost scales (~45 / 34 kills); 1 -> 10 = 112 500 gold, about 5.2 levels of income over levels 20-90",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund)",
+			},
 		},
 		["Mounts:BOSS_DROPS*"] = {
 			{
 				session = "S97",
 				why = "new table: flat personal rolls of every winner, no kills-today ladder or luck: mounts 2 / 1.5 / 1.2 / 1% (50 / 67 / 83 / 100 kills, 17-33 days at 3 kills a day), Morvane's and Azgor's skins 3% (33 kills)",
 			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: chances unchanged, the mount is sure on kill ceil(BOSS_PITY / chance) (100 / 134 / 167 / 200)",
+			},
 		},
 		["Mounts:byId.mount_grimrok*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 3 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 2 (x2.15 -> x2.30), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_morvane*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 4 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 3 (x2.30 -> x2.45), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_azgor*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 5 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 4 (x2.45 -> x2.60), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_vaelgrath*"] = {
 			{ session = "S97", why = "new boss mount: starts at mount level 6 (DESIGN-15 §2)" },
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 5 (x2.60 -> x2.75), starts at level 1 (startLevel removed)",
+			},
 		},
 		["Mounts:byId.mount_royal*"] = {
 			{
 				session = "S97",
 				why = "new premium mount (Data/Products.mounts, disabled): starts at mount level 4 like Morvane's, below the best boss mount (6), the same speed cap",
+			},
+			{
+				session = "2026-12-15",
+				why = "mount tiers: premium = tier 2 like the first boss's warg (never faster), starts at level 1",
+			},
+		},
+		-- 2026-12-15 (owner, docs/zespol/pety/R02/LICZBY.md §4): mount tiers, Condition and the save migration
+		["Mounts:UPGRADE[1]*"] = {
+			{
+				session = "2026-12-15",
+				why = "mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps)",
+			},
+		},
+		["Mounts:LEGACY_*"] = {
+			{
+				session = "2026-12-15",
+				why = "the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached)",
+			},
+		},
+		["Mounts:CONDITION*"] = {
+			{
+				session = "2026-12-15",
+				why = "new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding",
+			},
+		},
+		["Mounts:OATS*"] = {
+			{
+				session = "2026-12-15",
+				why = "new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item)",
+			},
+		},
+		["Mounts:BOSS_PITY"] = {
+			{
+				session = "2026-12-15",
+				why = "new: a boss mount is sure on the kill 2 x its average (personal counter per boss)",
 			},
 		},
 		-- S98 (docs/DESIGN-15.md §3.1-§3.2): quest categories, boss and weekly quests, the quest EXP budget

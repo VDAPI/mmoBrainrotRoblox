@@ -567,6 +567,9 @@
   Podgląd emotki i efektu awansu tylko na własnej postaci w świecie (nie w okienku garderoby).
 - **Wierzchowce (S97)**: wierzchowiec premium `mount_royal` wyłączony (`Data/Products.mounts`, `enabled = false`) do
   decyzji właściciela (cena w Robux, id produktu z Creator Hub).
+- **Wierzchowce: tiery i Kondycja (2026-12-15):** szybkości ×2,0–2,75 (5 tierów × 5 poziomów), Kondycja z jazdy i owsa,
+  pewny drop z bossa, migracja starych poziomów ze zwrotem; nieuruchomione w Studio (animacja nóg przy ×2,75 = 44 st./s,
+  `RIDER.stride` i `QuadStyles` sprawdzane dotąd do ~42 st./s).
 - **Gildie / aukcja / poczta**: brak zaproszeń do gildii między serwerami i siedziby gildii (S159g: pytanie do
   właściciela w `docs/SESJE.md`); aukcja bez podpowiedzi ceny, poczta bez
   pobrania.

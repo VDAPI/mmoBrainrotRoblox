@@ -519,23 +519,26 @@ T.describe("Paywall (S120, DESIGN-17 §0.2)", function()
 		end
 	end)
 
-	T.it("7. premium mounts start no higher than the boss mounts (S97, mounts.spec)", function()
-		local bossTop = 0
-		for _, def in Mounts.list do
-			if def.source == "boss" then
-				bossTop = math.max(bossTop, def.startLevel)
+	T.it(
+		"7. premium mounts are never faster than the first boss's mount (S97, 2026-12-15 tiers, mounts.spec)",
+		function()
+			local bossLow = math.huge
+			for _, def in Mounts.list do
+				if def.source == "boss" then
+					bossLow = math.min(bossLow, def.tier)
+				end
+			end
+			T.expect(bossLow < math.huge).toBe(true)
+			for _, entry in Products.mounts do
+				local def = Mounts.get(entry.mount)
+				if not def then
+					error(`mounts.{entry.key}: unknown mount {entry.mount}`)
+				end
+				T.expect({ entry.key, def.source }).toEqual({ entry.key, "premium" })
+				T.expect({ entry.key, def.tier <= bossLow }).toEqual({ entry.key, true })
 			end
 		end
-		T.expect(bossTop > 0).toBe(true)
-		for _, entry in Products.mounts do
-			local def = Mounts.get(entry.mount)
-			if not def then
-				error(`mounts.{entry.key}: unknown mount {entry.mount}`)
-			end
-			T.expect({ entry.key, def.source }).toEqual({ entry.key, "premium" })
-			T.expect({ entry.key, def.startLevel <= bossTop }).toEqual({ entry.key, true })
-		end
-	end)
+	)
 
 	T.it("8. no forbidden key anywhere in what is sold", function()
 		scan(Products.shop, "shop")

@@ -17092,3 +17092,16 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   `VfxController.Preview` (4. argument `ally`: leczenie / buff ląduje na sojuszniku), `NameplateController` (tabliczka
   dla modelu z tagiem aktora, bez gracza), `AnimationController` (warstwa życia także dla aktorów).
 - Brak: nieuruchomione w grze (ruch po terenie, chwyt broni na figurze, emotki w rzędzie, liczby obrażeń).
+## Wierzchowce: tiery i Kondycja 2026-12-15
+- Dane: `Config.Mount` (`tierStep`, `maxLevel` 5, `fastFromLevel` 3, `gearOnMount`), `Data/Mounts` (`tier`, `UPGRADE[tier]`,
+  `CONDITION`, `OATS`, `BOSS_PITY`, `LEGACY_*` do migracji), powody w `tools/balance_reasons.luau`.
+- Logika: `Logic/Mounts` (`speedMul(id, lvl)`, `tierMul`, `maxMulOf`, sprzęt ×0,5, `condNeed/condOf`, `ride`, `canFeed/feed`,
+  `canUpgrade` z Kondycją, `pityKills` + `rollBossDrop(..., kills)`, `migrateLevel/refundOf/migrateState`),
+  `AccountSchema` (migracja przed reconcile), `Types.MountState`.
+- Serwer: `MountService` (Kondycja z jazdy co 1 s, skoki szybsze niż WalkSpeed się nie liczą; `MountFeed`; licznik
+  pewnego dropu; wypłata zwrotu przy wejściu), `StatService` (dostawca: poziom i id wierzchowca), remote `MountFeed`.
+- UI: `MountWindow` (jedna linia: poziom · ×mnożnik · Kondycja, szczegóły pod (i), „Nakarm”, Kondycja w panelu
+  podkucia), `PremiumShop/Mounts` (zakres szybkości). Teksty PL/EN.
+- Testy: `mounts.spec` (tiery, najsłabszy max = drugi start, Kondycja, owies, pewny drop, migracja, sprzęt ½),
+  `balance.spec` „S97 mounts” per tier, `paywall.spec` 7, `wikidump.spec`. Wiki: `mounts.json` (tier, zakres, pewne
+  zabicie, poziomy każdego tieru), `MountTable`, strony mechaniki PL/EN; `docs/BALANS.md` sekcja wierzchowców.

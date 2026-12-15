@@ -1485,9 +1485,11 @@ T.describe("Wiki export: mounts (S97)", function()
 			T.expect(ids[id]).toBe(true)
 		end
 		T.expect(ids.mount_royal).toBe(nil)
-		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel)
+		-- 2026-12-15: every tier's levels
+		T.expect(#d.mounts.levels).toBe(MountConfig.maxLevel * 5)
 		T.expect(d.mounts.levels[1].gold).toBe(nil)
 		T.expect(d.mounts.levels[2].gold ~= nil).toBe(true)
+		T.expect(d.mounts.levels[#d.mounts.levels].speedMul).toBe(2.75)
 		local text = result.files["wiki/src/data/mounts.json"]
 		for _, key in { '"productId"', '"robux"', '"enabled"', '"price"', '"product"', "mount_royal" } do
 			T.expect(string.find(text, key, 1, true)).toBe(nil)

@@ -7192,3 +7192,19 @@
   `AdminClient "film" { actorCast }`, klienci grają `VfxController.Preview` (ten sam ruch i te same efekty co okno
   umiejętności i AnimLab), a obrażenia to prawdziwy cios prowadzącego × `ACTOR_DAMAGE` przez `CombatService.DealDamage`
   (liczby, aggro i łup prowadzącego). Leczenie kapłana tylko wizualne (prowadzący ma /god).
+- **2026-12-15 wierzchowce: tiery i Kondycja (pety R02 LICZBY §4, wariant „spokojniej”):** każdy wierzchowiec ma tier
+  (`Data/Mounts.tier`) i 5 poziomów: tier t od ×(2,0 + 0,15·(t−1)) do startu następnego tieru (koń 2,0→2,15, warg i gryf
+  2,15→2,3, jeleń 2,3→2,45, lew 2,45→2,6, Szronoróg 2,6→2,75; `Config.Mount.tierStep`). Ruch ze sprzętu w siodle ×0,5
+  (max +15%). Wsiadanie 1,0 s od poz. 3. Gryf premium = tier 2, tiery 3–5 tylko z bossów.
+- Poziom = Kondycja (300/400/500/600; jazda 1 pkt na 100 st., do 300 dziennie; owies +50, 2× dziennie, 15 zł × poz.
+  postaci) + podkucie u stajennego (`UPGRADE[tier]`, ceny z LICZBY). **Bez Złotego jabłka i bez przedmiotu owsa:**
+  „Nakarm” w oknie kupuje i daje owies jednym kliknięciem (mniej kodu, brak nowego łupu); karmienie daje więc 100/dzień,
+  pełny wierzchowiec ok. 4,5 dnia przy pełnej jeździe. Tier 5, krok 2: 20 łusek zamiast 20 futer yeti + 15 łusek (żaden
+  potwór 90+ nie daje futra, `balance.spec`).
+- Wierzchowiec z bossa pewny najpóźniej przy zabiciu `ceil(2 / szansa)` (100/134/167/200), licznik
+  `character.mounts.pity[boss]` (zabicia bez wierzchowca; skiny dalej zwykły rzut).
+- Migracja bez nowego numeru schematu (żeby nie zderzyć się z równoległymi zmianami): `Logic/Mounts.migrateState` przy
+  każdym wczytaniu przed reconcile, raz (`mounts.v = 2`): poziom `ceil(stary/2)`, Kondycja 0, zwrot = stare podkucia
+  (`LEGACY_UPGRADE` od dawnego poziomu startowego) − nowe osiągnięte poziomy, osobno złoto i każda część, nie mniej niż 0.
+  Zwrot czeka w `mounts.refund` i `MountService` wypłaca go przy wejściu postaci do świata (złoto od razu, części ile
+  zmieści plecak, reszta przy następnym wejściu): prościej niż wizyta u stajennego i bez przedmiotów w migracji.

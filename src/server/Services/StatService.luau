@@ -82,8 +82,8 @@ local held: { [Player]: boolean? } = {}
 local speedFactor: ((player: Player) -> number)? = nil
 -- alchemia: kociol (2026-12-15): a walk multiplier on foot (Lightfoot Tonic, ExperimentService), 1 = none
 local walkBonus: ((player: Player) -> number)? = nil
--- S96: level of the mount ridden now (MountService), nil on foot.
-local mountProvider: ((player: Player) -> number?)? = nil
+-- S96: level of the mount ridden now (MountService), nil on foot; 2026-12-15: and its id (the tier).
+local mountProvider: ((player: Player) -> (number?, string?))? = nil
 
 local function applyWalkSpeed(player: Player)
 	local result = results[player]
@@ -97,9 +97,13 @@ local function applyWalkSpeed(player: Player)
 		speed = override
 	elseif result and humanoid then
 		-- S96: one rule on foot and riding (riding: no buffs, passives or sprint; slows still count)
-		local lvl = if mountProvider then mountProvider(player) else nil
+		local lvl, mountId = nil, nil
+		if mountProvider then
+			lvl, mountId = mountProvider(player)
+		end
 		speed = Mounts.walkSpeed({
 			riding = lvl ~= nil,
+			mount = mountId,
 			lvl = lvl,
 			walk = result.walkSpeed,
 			gearMove = Mounts.gearMove(result.breakdown.moveSpeed),
@@ -128,8 +132,8 @@ function StatService.SetWalkBonus(fn: (player: Player) -> number)
 	walkBonus = fn
 end
 
--- S96: level of the mount the player rides (nil on foot), registered by MountService.
-function StatService.SetMountProvider(fn: (player: Player) -> number?)
+-- S96: level and id of the mount the player rides (nil on foot), registered by MountService.
+function StatService.SetMountProvider(fn: (player: Player) -> (number?, string?))
 	mountProvider = fn
 end
 

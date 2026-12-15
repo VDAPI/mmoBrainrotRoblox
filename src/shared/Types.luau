@@ -101,11 +101,26 @@ export type BuildSet = {
 	respecFree: boolean,
 	poolsVersion: number,
 }
--- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
 -- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
 -- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
 export type MountLoan = { id: string, left: number }
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean, loan: MountLoan? }
+-- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel). Owner 2026-12-15 (tiers): `cond` =
+-- Condition toward the next level; `daily` = today's (UTC day) Condition from riding and oats fed; `pity` = boss kills
+-- without that boss's mount; `refund` = what the tier migration still owes (MountService pays it on entering);
+-- `v` = 2 once the levels follow the tiers (Logic/Mounts.migrateState).
+export type MountEntry = { lvl: number, cond: number? }
+export type MountDaily = { day: number, ride: number, oats: number }
+export type MountRefund = { gold: number, materials: { [string]: number } }
+export type MountState = {
+	owned: { [string]: MountEntry },
+	active: string?,
+	riding: boolean,
+	v: number?,
+	daily: MountDaily?,
+	pity: { [string]: number }?,
+	refund: MountRefund?,
+	loan: MountLoan?,
+}
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
