@@ -516,9 +516,11 @@ def make_object(name, pieces, size, slot_names, materials, arm):
     """One mesh object from pieces (a garment layer): UVs, material slots, skin weights, armature."""
     slot_index = {s: k for k, s in enumerate(slot_names)}
     allv, allf, alluv, alls, wts = [], [], [], [], []
+    ranges = []
     for p in pieces:
         v, f, uv, sl = build_piece(p, size, slot_index)
         base = len(allv)
+        ranges.append((p.name, base, base + len(v)))
         allv.extend(v)
         allf.extend(tuple(base + k for k in face) for face in f)
         alluv.extend(uv)
@@ -530,14 +532,19 @@ def make_object(name, pieces, size, slot_names, materials, arm):
     me.from_pydata([tuple(q) for q in allv], [], allf)
     me.update()
     uvl = me.uv_layers.new(name="UVMap")
+    one = len(materials) == 1
     for poly, fuv, sl in zip(me.polygons, alluv, alls):
-        poly.material_index = sl
+        poly.material_index = 0 if one else sl
         poly.use_smooth = True
         for li, uv in zip(poly.loop_indices, fuv):
             uvl.data[li].uv = uv
     for m in materials:
         me.materials.append(m)
+    # the slot of every face (one material per layer: the slots live on in the property maps, see astrolog.py)
+    at = me.attributes.new("slot", "INT", "FACE")
+    at.data.foreach_set("value", alls)
     ob = bpy.data.objects.new(name, me)
+    ob["piece_ranges"] = ";".join("%s,%d,%d" % r for r in ranges)
     bpy.context.scene.collection.objects.link(ob)
     groups = {}
     for k, w in enumerate(wts):

@@ -395,3 +395,113 @@ def paint_piece(cv, st, fold=None, row_v=None):
         layer(cv)
     if kind == "cloth":
         edge_light(cv, st.get("edge_light", 0.14), 0.03)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# v2: stars in zones (hem, open edges, top) instead of an even scatter, and big gold-thread constellations
+
+# 5-7 star figures (x right, y up, about -1..1); the first star is the brightest
+CONSTELLATIONS = {
+    "wielki_woz": [(-1.0, 0.05), (-0.62, 0.18), (-0.25, 0.12), (0.08, -0.02), (0.22, -0.42), (0.78, -0.5),
+                   (0.9, -0.08)],
+    "kasjopeja": [(-1.0, 0.3), (-0.55, -0.25), (-0.05, 0.12), (0.45, -0.35), (0.95, 0.25)],
+    "orion": [(-0.45, 0.95), (0.5, 0.85), (-0.12, 0.05), (0.02, 0.0), (0.16, -0.05), (-0.5, -0.9), (0.55, -0.85)],
+    "labedz": [(0.0, 1.0), (0.0, 0.35), (0.0, -0.3), (0.0, -0.95), (-0.75, 0.3), (0.75, 0.42)],
+    "lira": [(0.0, 0.95), (-0.18, 0.35), (0.25, 0.3), (-0.05, -0.55), (0.42, -0.6)],
+}
+CONST_EDGES = {
+    "wielki_woz": [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)],
+    "kasjopeja": [(0, 1), (1, 2), (2, 3), (3, 4)],
+    "orion": [(0, 2), (1, 4), (2, 3), (3, 4), (2, 5), (4, 6)],
+    "labedz": [(0, 1), (1, 2), (2, 3), (4, 1), (1, 5)],
+    "lira": [(0, 1), (0, 2), (1, 2), (1, 3), (2, 4), (3, 4)],
+}
+
+
+def big_constellation(cv, name, su, sv, size, col="#D9B45E", rot=0.0, star_col="#F2DDA0"):
+    """A large embroidered constellation: a solid couched gold thread joining 5-7 eight-point stars."""
+    pts0 = CONSTELLATIONS[name]
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    pts = [(su + size * (x * ca - y * sa), sv + size * (x * sa + y * ca)) for x, y in pts0]
+
+    def draw(d):
+        pp = [cv.px(a, b) for a, b in pts]
+        lw = max(2, int(0.013 * cv.ppu))
+        shade = rgb8(hexf(col) * 0.55)
+        for i, j in CONST_EDGES[name]:
+            (x0, y0), (x1, y1) = pp[i], pp[j]
+            d.line((x0 + 1, y0 + 1, x1 + 1, y1 + 1), fill=shade, width=lw)
+            d.line((x0, y0, x1, y1), fill=rgb8(hexf(col)), width=lw)
+        for m, (x, y) in enumerate(pp):
+            r = (0.05 if m == 0 else 0.032) * cv.ppu * max(0.6, size / 0.35)
+            d.polygon(star_pts(x + 1, y + 1, r, 8, 0.36, 0), fill=shade)
+            d.polygon(star_pts(x, y, r, 8, 0.36, 0), fill=rgb8(hexf(col)))
+            d.polygon(star_pts(x, y, r * 0.55, 4, 0.3, -45), fill=rgb8(hexf(star_col)))
+            d.ellipse((x - r * 0.16, y - r * 0.16, x + r * 0.16, y + r * 0.16), fill=rgb8(hexf("#FFF1CF")))
+    cv.overlay(draw)
+
+
+def stars_zones(cv, density, cols, size=(0.02, 0.045), bottom=0.0, top=0.0, edges=0.0, sparse=0.0, seed_avoid=()):
+    """Stars only in zones: a band of height `bottom` above the hem (densest at the hem), `top` under the top edge,
+    `edges` along the open edges; `sparse` = density of a light scatter over the rest (the plain field)."""
+    rnd = cv.rand
+    pts = []
+
+    def ok(su, sv, r):
+        if any((su - a) ** 2 + (sv - b) ** 2 < (r + c + 0.025) ** 2 for a, b, c in pts):
+            return False
+        return not any((su - a) ** 2 + (sv - b) ** 2 < rr ** 2 for a, b, rr in seed_avoid)
+
+    def scatter(n, pick):
+        tries = 0
+        while n > 0 and tries < 4000:
+            tries += 1
+            q = pick()
+            if q is None:
+                continue
+            su, sv = q
+            r = rnd.uniform(*size)
+            if ok(su, sv, r):
+                pts.append((su, sv, r))
+                n -= 1
+
+    if bottom > 0:
+        def pb():
+            sv = bottom * (rnd.random() ** 1.6)
+            h = cv.half_at(sv)
+            return (rnd.uniform(-h + 0.03, h - 0.03), sv)
+        scatter(int(density * cv.W * bottom), pb)
+    if top > 0:
+        def pt():
+            sv = cv.H - top * (rnd.random() ** 1.4)
+            h = cv.half_at(sv)
+            return (rnd.uniform(-h + 0.03, h - 0.03), sv)
+        scatter(int(density * cv.W * top), pt)
+    if edges > 0 and not cv.closed:
+        def pe():
+            sv = rnd.uniform(0.0, cv.H)
+            h = cv.half_at(sv)
+            e = edges * (rnd.random() ** 1.5)
+            return (rnd.choice((-1, 1)) * (h - e), sv)
+        scatter(int(density * cv.H * edges * 2), pe)
+    if sparse > 0:
+        def ps():
+            sv = rnd.uniform(0, cv.H)
+            h = cv.half_at(sv)
+            return (rnd.uniform(-h, h), sv)
+        scatter(int(sparse * cv.W * cv.H), ps)
+
+    def draw(d):
+        for su, sv, r in pts:
+            x, y = cv.px(su, sv)
+            rp = r * cv.ppu
+            col = rgb8(hexf(rnd.choice(cols)))
+            kind = rnd.random()
+            if kind < 0.3:
+                d.polygon(star_pts(x, y, rp, 8, 0.38, rnd.uniform(0, 45)), fill=col)
+            elif kind < 0.7:
+                d.polygon(star_pts(x, y, rp, 4, 0.3, -90 + rnd.uniform(-10, 10)), fill=col)
+            else:
+                d.ellipse((x - rp * 0.3, y - rp * 0.3, x + rp * 0.3, y + rp * 0.3), fill=col)
+            d.ellipse((x - rp * 0.16, y - rp * 0.16, x + rp * 0.16, y + rp * 0.16), fill=rgb8(hexf("#FFF1CF")))
+    cv.overlay(draw)
