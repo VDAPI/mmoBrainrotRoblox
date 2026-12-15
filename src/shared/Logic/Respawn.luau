@@ -61,4 +61,35 @@ function Respawn.searchOffsets(radius: number): { { number } }
 	return out
 end
 
+-- HUD R02 (hud.smierc P1, owner 2026-12-15): the place can be picked while the countdown runs; when it ends the
+-- character rises at the pick (default the city), unless a cleric of the group can resurrect it and the player has
+-- not picked yet: then the choice stays open (Config.DeathChoiceTimeout, the city after it) while the cleric can help.
+export type CountdownEnd = "rise" | "wait"
+
+function Respawn.atCountdownEnd(picked: boolean, reviverNear: boolean): CountdownEnd
+	if picked or not reviverNear then
+		return "rise"
+	end
+	return "wait"
+end
+
+-- HUD R02 (hud.smierc P2): the Locale key of a death with no attacker to name (damage over time, a fall into the
+-- void, an admin kill): "death.cause.<cause>"; any other source reads "unknown".
+local CAUSES: { [string]: string } = {
+	world = "fall",
+	poison = "poison",
+	burn = "burn",
+	admin = "admin",
+}
+
+function Respawn.causeKey(source: string?): string
+	return `death.cause.{CAUSES[source or ""] or "unknown"}`
+end
+
+-- HUD R02: whether `source` names a death that never has an attacker (a fall into the void, an admin kill), so the
+-- last monster or player who hit the character is not shown as its killer.
+function Respawn.causeOnly(source: string?): boolean
+	return source == "world" or source == "admin"
+end
+
 return Respawn
