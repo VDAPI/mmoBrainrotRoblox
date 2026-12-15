@@ -2857,7 +2857,6 @@ return {
 	["title.pick.wear"] = "Wear title",
 	["title.pick.takeOff"] = "Remove title",
 	["title.pick.notYet"] = "Not earned yet",
-	["title.pick.worn"] = "You wear this title",
 	["title.pick.secret"] = "???",
 	["title.pick.secretSrc"] = "A secret title. Find it by playing.",
 	["title.pick.bought"] = "bought",

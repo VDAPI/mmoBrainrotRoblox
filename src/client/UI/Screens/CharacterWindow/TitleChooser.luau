@@ -50,10 +50,17 @@ local PREVIEW_WIDTH = 290 -- PC: the preview column
 local STRIP_HEIGHT = 128 -- touch: the preview strip above the list
 local GROUP_HEIGHT = 30 -- a rarity group's header
 local INFO = 20 -- the (i) of a row
+-- the preview's one button by what it does
+local ACTION_KEYS: { [string]: string } = {
+	wear = "title.pick.wear",
+	takeOff = "title.pick.takeOff",
+	notYet = "title.pick.notYet",
+}
+local STATE_WIDTH = 110 -- "Worn" / "locked" on a row's name line
 local DIM = 0.45
 local NONE = Titles.NONE -- the "no title" row's selection
 -- a legendary title's outline, as on the nameplate (NameplateController)
-local LEGENDARY_GLOW = Color3.fromHex(UiPalette.announce.legendaryGlow)
+local LEGENDARY_GLOW = Theme.Announce.LegendaryGlow
 
 export type ChooserState = {
 	character: any, -- Fusion state of { "character" }
@@ -374,7 +381,7 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(1, 0, 0, buttonHeight),
 		Text = scope:Computed(function(use): string
-			return Text.get(use, `title.pick.{use(action)}`)
+			return Text.get(use, ACTION_KEYS[use(action)] or "title.pick.wear")
 		end),
 		Variant = scope:Computed(function(use): Button.Variant
 			return if use(action) == "wear" then "primary" else "secondary"
@@ -528,8 +535,18 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 	end
 
 	-- the list: "no title" first, then the rarity groups
+	-- what the rows show (ids, unlocked, worn, secret): the catalog is a new table on every clock tick, the rows are
+	-- rebuilt only when this text changes (the time left of a timed title updates inside its row)
+	local catalogKey = scope:Computed(function(use): string
+		local parts: { string } = {}
+		for _, e in use(st.catalog) do
+			table.insert(parts, `{e.id}:{e.unlocked}:{e.current}:{e.secret}`)
+		end
+		return table.concat(parts, ",")
+	end)
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
 		local out: { Instance } = {}
+		use(catalogKey)
 		local mine = use(st.filter) == "mine"
 		local order = 0
 		local function nextOrder(): number
@@ -559,7 +576,7 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 		local group: string? = nil
 		local index = 1
 		local shown = 0
-		for _, entry in use(st.catalog) do
+		for _, entry in Fusion.peek(st.catalog) do
 			local def = TitleData.get(entry.id)
 			if def and (entry.unlocked or not mine) then
 				shown += 1
@@ -626,10 +643,6 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 						Text = main,
 						Sub = sub,
 						Muted = not entry.unlocked,
-						Value = if entry.current
-							then Text.T(s, "title.pick.current")
-							elseif not entry.unlocked then Text.T(s, "title.pick.locked")
-							else nil,
 						Selected = s:Computed(function(use2): boolean
 							return use2(st.selected) == id
 						end),
@@ -637,20 +650,39 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 						OnClick = function()
 							st.selected:set(id)
 						end,
-						[Children] = InfoTip.new(s, {
-							Name = "Info",
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -Theme.Padding.Small, 0.5, 0),
-							Size = INFO,
-							Title = main,
-							Text = s:Computed(function(use2): string
-								local lines = { rarityLine(use2, def), use2(sub) }
-								if def.bought then
-									table.insert(lines, Text.get(use2, "title.pick.boughtNote"))
-								end
-								return table.concat(lines, "\n")
-							end),
-						}),
+						[Children] = {
+							-- "Worn" / "locked" on the name's line (not ListRow's Value: that one spans the row
+							-- and would cover the long "where from" line under it)
+							s:New("TextLabel")({
+								Name = "State",
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.new(1, -(INFO + 2 * Theme.Padding.Small), 0, 0),
+								Size = UDim2.new(0, STATE_WIDTH, 0.55, 0),
+								BackgroundTransparency = 1,
+								Visible = entry.current or not entry.unlocked,
+								Text = Text.T(s, if entry.current then "title.pick.current" else "title.pick.locked"),
+								FontFace = if entry.current then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = if entry.current then Theme.Paper.Heading else Theme.Paper.TextMuted,
+								TextXAlignment = Enum.TextXAlignment.Right,
+								TextYAlignment = Enum.TextYAlignment.Bottom,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+							}),
+							InfoTip.new(s, {
+								Name = "Info",
+								AnchorPoint = Vector2.new(1, 0.5),
+								Position = UDim2.new(1, -Theme.Padding.Small, 0.5, 0),
+								Size = INFO,
+								Title = main,
+								Text = s:Computed(function(use2): string
+									local lines = { rarityLine(use2, def), use2(sub) }
+									if def.bought then
+										table.insert(lines, Text.get(use2, "title.pick.boughtNote"))
+									end
+									return table.concat(lines, "\n")
+								end),
+							}),
+						} :: any,
 					})
 				)
 			end
