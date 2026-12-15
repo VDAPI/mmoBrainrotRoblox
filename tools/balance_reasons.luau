@@ -8018,6 +8018,10 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11: teleport stones dearer: 3 Map Stones 480 -> 2100, a Dungeon Stone 450 -> 2100 (Portal Master 800 / 2400)",
 			},
+			{
+				session = "2026-12-15",
+				why = "SKLEPY-2026-12-15, shops audit P2-P4 (owner accepted): no Unique gear (Heroic 97 / Legendary 3), Heroic 1080 -> 260 x level (about 3x the smith's ~86 x L instead of 12x), item level = the buyer's level (not the map's); a rarity a stop (gear 6: Heroic 85 / Legendary 15, legend core 150 marks 1, Scroll of Protection 400 x level 2, caravan dye 12000 2), the core and the scroll left the pools, the dye is only a rarity; one local material a region visit (the region's rare material 1 for ~8x value, a Legendary recipe part 5 for ~4x value)",
+			},
 		},
 		["WanderingMerchant:consumables[stone_dungeon]*"] = {
 			{

@@ -337,10 +337,13 @@ function QuestController.Init(registry)
 	}).Parent =
 		hud
 	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
-	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab
+	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab; shops audit P1: the caravan's line guides there
 	TimerPanel(scope, {
 		OpenTourney = function()
 			registry.Get("ArenaController").OpenTourney()
+		end,
+		Guide = function(target)
+			Nav.Walk(target)
 		end,
 	}).Parent =
 		hud
