@@ -161,7 +161,8 @@ local function finish(duel: Duel, winner: Player?, reason: string)
 	local loser = if winner == duel.a then duel.b elseif winner == duel.b then duel.a else nil
 	for _, fighter in { duel.a, duel.b } do
 		if fighter.Parent then
-			QuestEvents.fire(fighter, "duel", { won = fighter == winner })
+			local opponent = if fighter == duel.a then duel.b else duel.a
+			QuestEvents.fire(fighter, "duel", { won = fighter == winner, with = opponent.UserId }) -- 2026-12-15: recently met
 		end
 	end
 	if winner and loser then

@@ -6875,3 +6875,13 @@
 - Okno: zakładki Nagrody · Aukcja · Listy, pole `read` (MailRead, zapis paczką co 3 s), koperta liczy tylko nowe
   (bez liczby, gdy jest coś do odebrania). Spam: limit 20 listów na konto, opłata max(10, poziom) + 10/przedmiot,
   do obcych (nie znajomy, nie gildia) od 10. poz., „Zgłoś” (log serwera + ignoruj). „Za pobraniem” pominięte.
+## 2026-12-15: audyt społeczności, znajomi i menu gracza (właściciel: „akceptuję wszystko”)
+- **Zmiana S133:** znajomego dodaje się po imieniu postaci i z innego serwera. Zaproszenie do gracza spoza serwera
+  czeka w jego rekordzie `Social_<userId>` (`req`, 7 dni, maks. 20) i pokazuje się w oknie Znajomi (gałąź
+  `friendRequests`); przyjęcie zapisuje drugą stronę wprost albo przez `add` w jej rekordzie (Notify / następne wejście).
+- Menu gracza w 3 strefach (`Social.menuLayout`): 4 ikony (Szepnij, Grupa, Handel, Profil), „Więcej” (zwijane), na dole
+  po kresce Ignoruj i Zgłoś na czerwono. Ignorowany: jeden pasek „Przestań” zamiast powodu pod każdą pozycją.
+  „Zgłoś” to krótka karta z drogą do zgłoszenia w Roblox + „Ignoruj teraz” (API nadal brak).
+- Po odmowie zaproszenia do znajomych 2 min przerwy dla tej osoby (`no` w rekordzie), maks. 5 zaproszeń na 10 min.
+  Zakładka „Ostatnio” (20 graczy z grupy, handlu, pojedynku: `account.social.recent`); Niewidoczny i „Dołączają” tylko
+  pod ⚙ w oknie Znajomi (w ustawieniach link).

@@ -369,12 +369,17 @@ local Definitions: { [string]: Definition } = {
 	MailReport = { kind = "function", dir = "c2s", rate = 0.2, args = { "string" } }, -- (parcel id)
 
 	-- Friends, ignored players and whispers (S133, SocialService)
-	FriendInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId) same server
+	-- (userId) 2026-12-15 (P2): any server or offline; a player elsewhere gets a request in their record
+	FriendInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } },
 	FriendInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	FriendRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
 	FriendRemove = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	IgnoreAdd = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	IgnoreName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character name)
+	-- 2026-12-15 (audyt-spolecznosc P2): a friend request by character name; the answer to a request that waited in
+	-- the record (userId, accept); the waiting ones are the runtime branch `friendRequests`
+	FriendInviteName = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } },
+	FriendRequestRespond = { kind = "function", dir = "c2s", rate = 2, args = { "integer", "boolean" } },
 	IgnoreRemove = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (userId)
 	WhisperOpen = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId) -> (ok, err, channel, name)
 	WhisperReady = { kind = "event", dir = "s2c" }, -- (channel name, character name, text to send) after "/w"
