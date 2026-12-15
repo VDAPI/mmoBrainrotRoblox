@@ -724,6 +724,9 @@ export type ClientState = {
 	-- S129: the Blood Moon results of the occurrence (BloodMoonService): { id, phase, global, updatedAt, regions }
 	bloodMoonBoard: { [string]: any }?,
 	tourney: TourneyClient?, -- S130: TourneyService
+	-- Q-typy-zadan: living targets of the "kill N in an area" objectives of the areas the player stands in, by
+	-- Logic/QuestSpawns.liveKey (QuestSpawnService; the tracker's "· in the area N")
+	questLive: { [string]: number }?,
 	-- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7, BountyService): who beat us (until the respawn) and the
 	-- wanted / remembered players on our map
 	pvpDeath: PvpDeathCard?,

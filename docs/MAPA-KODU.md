@@ -38,6 +38,9 @@ wystarczy `ls src/server/Services | grep -i <system>` i to samo w `Controllers`,
   `QuestJournal`, `QuestDialog` → `Data/Quests/`, `Data/QuestBudget` (+ `tools/quest_budget.luau`).
   Śledzenie (Prowadź / Śledź): `Logic/QuestFocus` → `UI/QuestTrack`; linia „Teraz”: `Logic/QuestGoal` →
   `UI/QuestText.goalLine`; kolory questów: `Data/UiPalette.mark`.
+  Potwory questów i
+  spotkania (Q-typy-zadan): `QuestSpawnService`, `QuestEncounterService` → `Logic/QuestSpawns`, `Data/QuestSpawnRules`
+  (+ `tools/audit_quest_kills.luau`).
 - **NPC i sklepy**: `NpcService`, `ShopService` → `NpcController`, `UI/NpcWindow`, `Components/VendorShop` → `Data/Npcs`, `Data/Shops`.
 - **Mapy, podróż, portale**: `WorldService`, `TravelService`, `ZoneService` → `WorldController`, `AreaController`,
   `UI/Screens/WorldMap/` → `Data/Maps`, `Data/Areas/`, `Data/Portals`, generatory `Logic/*Gen/`, `Logic/WorldGen/`.

@@ -344,6 +344,7 @@ T.describe("Events -> counters (S151)", function()
 			escort = true,
 			use = true,
 			reach = true,
+			encounter = true, -- Q-typy-zadan: quest encounter steps (QuestEncounterService), quests only
 		}
 		local function walk(dir: string, out: { string })
 			for _, name in fs.readDir(dir) do

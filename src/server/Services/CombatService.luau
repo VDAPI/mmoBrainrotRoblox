@@ -68,6 +68,7 @@ local MonsterRelease = require(Shared.Data.MonsterRelease)
 local MonsterCast = require(Shared.Logic.MonsterCast)
 local MonsterStats = require(Shared.Logic.MonsterStats)
 local QuestBudget = require(Shared.Logic.QuestBudget)
+local QuestSpawns = require(Shared.Logic.QuestSpawns)
 local Net = require(Shared.Net)
 local Loot = require(Shared.Logic.Loot)
 local Luck = require(Shared.Logic.Luck)
@@ -131,6 +132,9 @@ export type KillInfo = {
 	luck: Luck.MonsterLuck?, -- S60: luck of the credited group (nil for bosses)
 	finisher: Player?, -- S72: the player who dealt the killing blow (Monster.killedBy); credit is unchanged
 	lair: string?, -- S151: the Elite II hideout of the monster's spawner (MonsterService.LairOf; achievements)
+	-- Q-typy-zadan: who the kill counts for in quests (CombatService.ResolveQuestCredit: the reward credit + everyone with
+	-- QuestSpawnRules.credit.share of the damage and their party, within range); only QuestService reads it
+	questCredit: { Player }?,
 }
 
 type FxEvent = { [string]: any }
@@ -863,6 +867,37 @@ function CombatService.ResolveKillCredit(monster: any): { Player }
 	return credit
 end
 
+-- Q-typy-zadan (zabij.md: helping instead of stealing kills): the players a kill counts for in quests: the reward
+-- credit (the top damage dealer and their party), then everyone who dealt at least QuestSpawnRules.credit.share of the
+-- damage and is within credit.range, with their party members within range (alive). The level cap (S157) still applies.
+function CombatService.ResolveQuestCredit(monster: any, credit: { Player }): { Player }
+	local out: { Player } = table.clone(credit)
+	local seen: { [Player]: boolean } = {}
+	for _, player in out do
+		seen[player] = true
+	end
+	local position = monster:Position()
+	local range = QuestSpawns.Rules.credit.range
+	local function add(player: Player)
+		if seen[player] or player.Parent == nil or monster:LockedFor(player) then
+			return
+		end
+		seen[player] = true
+		table.insert(out, player)
+	end
+	for _, player in QuestSpawns.questCredit(monster.damageBy :: { [Player]: number }) do
+		local model = player.Character
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - position).Magnitude <= range then
+			add(player)
+			for _, member in PartyService.MembersInRange(player, position, range) do
+				add(member)
+			end
+		end
+	end
+	return out
+end
+
 -- S134b: the credited players for the party pool (Logic/PartyLoot): level and whether they fought. Active = in
 -- combat (ResourceService.MarkCombat: hits, casts incl. heals and shields, being hit) or damage on this monster; the
 -- top damage dealer always counts.
@@ -1008,6 +1043,7 @@ local function onMonsterDied(monster: any)
 		luck = luck,
 		finisher = monster.killedBy,
 		lair = MonsterService.LairOf(monster),
+		questCredit = CombatService.ResolveQuestCredit(monster, credit),
 	}
 	CombatService.MonsterKilled:Fire(info, credit, credit[1])
 	-- Clear player targets pointing at the corpse.

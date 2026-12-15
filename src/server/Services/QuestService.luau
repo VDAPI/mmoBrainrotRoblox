@@ -950,7 +950,9 @@ function QuestService.Start()
 		handle(player, kind, data)
 	end)
 	CombatService.MonsterKilled:Connect(function(info: any, credit: { Player })
-		for _, player in credit do
+		-- Q-typy-zadan: everyone who helped (info.questCredit), not only the top damage dealer's party
+		local quest: { Player } = info.questCredit or credit
+		for _, player in quest do
 			handle(player, "kill", {
 				monsterId = info.monsterId,
 				variant = info.variant,

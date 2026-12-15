@@ -1172,7 +1172,20 @@ q({
 	pages = 3,
 	objectives = {
 		reach("frostpeak", 628, 570, 30, "place.keep"), -- Areas/frostpeak npcSpots.halgrim (before the keep)
-		kill(12, "frozenKnight", "frostpeak_icewatch"),
+		-- Q-typy-zadan (zabij.md: "iceWatch -> the defence of the Watch with its Commander"): 3 waves of frozen knights
+		-- at the keep's gate, the Frost Commander in the last one (was kill 12 frozenKnight in frostpeak_icewatch)
+		{
+			type = "defend",
+			n = 3,
+			monster = "frozenKnight",
+			map = "frostpeak",
+			x = 628,
+			z = 570,
+			radius = 30,
+			place = "place.keep",
+			name = "quest.foe.frostCommander",
+			area = "frostpeak_icewatch",
+		},
 		deliver("orderSeal", nil, "quest.iceWatch.halgrim"),
 	},
 	weight = 1.44,
