@@ -43,6 +43,8 @@
 -- S145 (Logic/Faith, DESIGN-18 §6.4): Light Ray's main hit heals the most wounded ally (values.rayHeal % of the hit,
 -- Context.mostWounded through Faith.mostWounded); a skill with `interrupt` (Rebuke) breaks the channel of an enemy
 -- player it hits (services.Interrupt, Logic/Channel "interrupt"; never a monster or a boss).
+-- Cleric A (package G1, Logic/HealerTrunk.relief): Soothing Hand (hook reliefHeal) in healFrom: a heal that restores HP
+-- to a target below HEALER.reliefBelow % gives it a damage reduction of the hook % for HEALER.reliefDuration s.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -61,6 +63,7 @@ local Drawbacks = require(Shared.Logic.Drawbacks)
 local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Push)
 local Rng = require(Shared.Logic.Rng)
@@ -307,7 +310,22 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 	local factor, crit = Context.healFactor(healer, target, false)
 	-- S61: heals on a player in PvP combat are weaker (Combat.pvp.heal).
 	local attempted = amount * factor * services.Pvp.HealScale(target)
+	local hpBefore = services.Resource.Get(target)
 	local healed = services.Resource.Heal(target, attempted, healer)
+	-- Cleric A G1, Soothing Hand: Relief on a target healed below HEALER.reliefBelow % (Logic/HealerTrunk.relief)
+	local relief = HealerTrunk.relief(
+		services.PassiveHook(healer, HealerTrunk.HOOKS.relief),
+		hpBefore,
+		services.Stat.GetValue(target, "maxHp")
+	)
+	if relief > 0 and healed > 0 then
+		services.StatusEffect.Apply(Entity.GetPlayerEntity(target), "damageReduction", {
+			duration = SkillData.HEALER.reliefDuration,
+			value = relief,
+			source = healer,
+			skillId = SkillData.HEALER.reliefKey,
+		})
+	end
 	-- Cleric A, Living Fortress (hook fortressShield = cap %): the overheal of a target at full HP grows the healer's
 	-- running Bastion shield on it (StatusEffectService.GrowShield, Logic/Bastion.fortressGrow)
 	local fortress = services.PassiveHook(healer, "fortressShield")

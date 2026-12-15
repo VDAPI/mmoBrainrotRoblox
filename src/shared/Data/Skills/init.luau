@@ -63,6 +63,11 @@ return table.freeze({
 	-- (healCrit) is x HEAL_CRIT_MUL.
 	LOW_HP_HEAL = 35,
 	HEAL_CRIT_MUL = 1.5,
+	-- Cleric A, the Healer's trunk (package G1, Logic/HealerTrunk; the hooks come from the nodes): Soothing Hand
+	-- (reliefHeal = reduction %) gives a target healed below reliefBelow % of max HP a damage reduction for
+	-- reliefDuration s (skillId reliefKey; the party frames of its bearer pulse below reliefBelow %); Calm Breath
+	-- (idleRegen = extra mana regeneration %) works after idleSeconds s without a cast or a channel.
+	HEALER = table.freeze({ reliefBelow = 35, reliefDuration = 3, reliefKey = "healerRelief", idleSeconds = 3 }),
 	-- S65 (DESIGN §14.4): weapon-element effect of adaptive skills (server/Skills/Elements): fire burns burnPct % of
 	-- the hit over burnDuration s, ice slows slowPct % for slowDuration s, lightning arcs within arcRadius for arcPct %.
 	ADAPTIVE = table.freeze({

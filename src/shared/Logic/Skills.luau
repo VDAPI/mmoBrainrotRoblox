@@ -15,6 +15,7 @@ local Chill = require("./Chill")
 local Combat = require("../Data/Combat")
 local Config = require("../Config")
 local Crossbow = require("./Crossbow")
+local HealerTrunk = require("./HealerTrunk")
 local LevelCurves = require("./LevelCurves")
 local Locale = require("../Util/Locale")
 local PathsData = require("../Data/Paths")
@@ -272,6 +273,9 @@ function Skills.effective(
 					merged[field] = x
 				end
 				def.finisher = merged
+			elseif key == "cleanse" then
+				-- Cleric A G1 (Clean Touch): counts add up, a full cleanse (true) wins
+				behaviour.cleanse = HealerTrunk.mergeCleanse(behaviour.cleanse, v)
 			elseif key ~= "add" and key ~= "mul" and key ~= "values" and key ~= "scale" then
 				behaviour[key] = v -- later wins: breakpoint 5, breakpoint 10, nodes by row
 			end

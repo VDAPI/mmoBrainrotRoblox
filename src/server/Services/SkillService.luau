@@ -35,6 +35,9 @@
 -- seconds off the running cooldowns of the pool's other skills; services.Interrupt (Rebuke) ends a player's channel with
 -- Logic/Channel event "interrupt". Prayer's 5B dice need no Roll of the Dice node (prayerDice reads the skill's rank limit
 -- at the level, the Healer has Prayer since S145).
+-- Cleric A (package G1, Logic/HealerTrunk): Steady Hand (hook uninterruptible, Logic/Channel.resists) keeps a channel
+-- through damage and Rebuke; Calm Breath (hook idleRegen) multiplies the mana regeneration while no channel runs and
+-- the last cast is HEALER.idleSeconds old (ResourceService.SetManaRegenFactor; rt.lastCast, server time).
 -- Cooldowns replicate as state branch `skills` = { cd = { [skillId] = readyAt }, gcd = readyAt, channel? }
 -- (server time), so the client draws the cooldown sweep.
 
@@ -53,6 +56,7 @@ local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
 local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
@@ -167,6 +171,8 @@ type Runtime = {
 	-- Kaplan A I1 (Roll after Roll, behaviour cdCharges): charges per skillId (Logic/Roll), published as
 	-- { "skills", "charges", skillId } = { n, max, at, cd }; `cooldowns` keeps the time the next one is castable
 	charges: { [string]: { state: Roll.Charges, max: number, cd: number } },
+	-- Cleric A G1 (Calm Breath): server time of the last cast or channel end (nil = none yet)
+	lastCast: number?,
 }
 
 local runtimes: { [Player]: Runtime } = {}
@@ -581,6 +587,7 @@ local function closeChannel(player: Player, completed: boolean, reason: string?,
 	end
 	rt.channel = nil
 	rt.channelToken += 1
+	rt.lastCast = now() -- G1 Calm Breath: the idle time starts when the channel ends
 	PlayerStateService.Set(player, { "skills", "channel" }, nil)
 	-- S79 Master Mind: only this channel's guard entry (StatusEffectService.Remove by skillId)
 	local guard = channel.guard
@@ -1280,7 +1287,27 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 end
 
 function SkillService.Cast(player: Player, skillId: string, targetId: string?, aim: Vector3?): (boolean, string?)
-	return cast(player, skillId, targetId, aim)
+	local ok, err = cast(player, skillId, targetId, aim)
+	if ok then
+		runtime(player).lastCast = now() -- G1 Calm Breath
+	end
+	return ok, err
+end
+
+-- Cleric A G1 (Calm Breath): ResourceService's mana regeneration factor of `player`.
+local function manaRegenFactor(player: Player): number
+	local hook = SkillService.PassiveHook(player, HealerTrunk.HOOKS.idleRegen)
+	if hook <= 0 then
+		return 1
+	end
+	local rt = runtimes[player]
+	local last = rt and rt.lastCast
+	return HealerTrunk.manaRegenMul(hook, if last then now() - last else nil, rt ~= nil and rt.channel ~= nil)
+end
+
+-- Cleric A G1 (Steady Hand): the uninterruptible hook keeps `player`'s channel through `event` (Logic/Channel.resists).
+local function steady(player: Player, event: Channel.Event): boolean
+	return Channel.resists(event, SkillService.PassiveHook(player, HealerTrunk.HOOKS.uninterruptible))
 end
 
 -- S140 Phoenix Heart ---------------------------------------------------------------------------------------------
@@ -1384,7 +1411,11 @@ function SkillService.Init(registry)
 		Interrupt = function(target: Player): boolean
 			local rt = runtimes[target]
 			local channel = rt and rt.channel
-			if not channel or not (Channel.stops(channel.kind, "interrupt", channel.def)) then
+			if
+				not channel
+				or steady(target, "interrupt")
+				or not (Channel.stops(channel.kind, "interrupt", channel.def))
+			then
 				return false
 			end
 			closeChannel(target, false, "cast.interrupted", false)
@@ -1407,6 +1438,7 @@ function SkillService.Init(registry)
 	CombatService.RegisterHookProvider(SkillService.PassiveHook)
 	-- S140: Phoenix Heart before Guardian Angel (an angel then stays for the next lethal blow)
 	ResourceService.SetDamageFilter(phoenixFilter, ResourceService.FilterPriority.phoenixHeart)
+	ResourceService.SetManaRegenFactor(manaRegenFactor) -- Cleric A G1 (Calm Breath)
 end
 
 function SkillService.Start()
@@ -1525,7 +1557,7 @@ function SkillService.Start()
 			-- S70: Logic/Channel decides (Prayer 10B steadfast keeps praying)
 			-- S76: never an aim (Channel.stops "castTime")
 			local channel = runtime(player).channel
-			if channel and (Channel.stops(channel.kind, "damage", channel.def)) then
+			if channel and not steady(player, "damage") and (Channel.stops(channel.kind, "damage", channel.def)) then
 				interruptChannel(player, "cast.interrupted")
 			end
 			-- Cleric A, Last Ward: an allied Cleric's free Shield of Faith below the hook % of max HP
