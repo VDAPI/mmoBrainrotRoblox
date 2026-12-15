@@ -9,7 +9,6 @@ local ItemName = require(ReplicatedStorage.Shared.Logic.ItemName)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
-local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 
 local ItemText = {}
 
@@ -27,24 +26,40 @@ function ItemText.get(use: Fusion.Use, itemId: string, up: number?, element: str
 	return ItemText.nameIn(use(Text.Lang), itemId, up, element)
 end
 
--- Frame colour of a rarity (grey, yellow, blue, orange, red; S30).
+-- Identity colour of a rarity (grey, yellow, blue, orange, red; S30): 3D light, ground glow, swatches. Never text:
+-- names use ItemText.rarityName (audyt-plecak2 P4).
 function ItemText.rarityColor(rarity: number?): Color3
 	return Rarities.get(rarity or Rarities.COMMON).color
 end
 
--- S135: the rarity frame on a surface: the identity colour on iron. Owner 2026-12-09: the window board is dark brown
--- now, so a frame there is the night colour made readable on it (>= 3:1 on every board background); the parchment
--- variant (Rarities.paperHex) stays for the wiki's light pages.
-function ItemText.rarityFrame(rarity: number?, surface: string?): Color3
-	local r = Rarities.get(rarity or Rarities.COMMON)
-	return if surface == "iron" then r.color else Theme.readable(r.nightHex, "paper", UiPalette.MIN_EDGE)
+-- S135: the rarity frame on a surface. audyt-plecak2 (P3/P4): one colour per rarity on the dark board and on iron
+-- alike, Rarities.nightHex (>= 3:1 on every background role, the selected row too; tests/uipalette.spec): Mythic's frame
+-- is the same red as its name. `surface` stays for the callers (the parchment variants, Rarities.paperHex / textHex,
+-- are the wiki's light pages).
+function ItemText.rarityFrame(rarity: number?, _surface: string?): Color3
+	return Rarities.get(rarity or Rarities.COMMON).nightColor
 end
 
--- S135: the rarity's name colour on a surface: nightHex on iron (>= 4.5:1). Owner 2026-12-09: on the dark board the
--- night colour made readable there (>= 4.5:1 on every board background; Rarities.textHex is the wiki's parchment one).
-function ItemText.rarityName(rarity: number?, surface: string?): Color3
-	local r = Rarities.get(rarity or Rarities.COMMON)
-	return if surface == "iron" then r.nightColor else Theme.readable(r.nightHex, "paper")
+-- S135: the rarity's name colour. audyt-plecak2 (P3): Rarities.nightHex on the board and on iron (>= 4.5:1 on
+-- surface / raised / sunken, >= 3:1 on hover / selected rows), no longer lightened per surface: one red for Mythic.
+function ItemText.rarityName(rarity: number?, _surface: string?): Color3
+	return Rarities.get(rarity or Rarities.COMMON).nightColor
+end
+
+-- audyt-plecak2 (P1): the rarity's diamonds (Unique ◆ ... Mythic ◆◆◆◆, Common ""), the same count as on the slot.
+function ItemText.rarityMark(rarity: number?): string
+	return string.rep("◆", Rarities.get(rarity or Rarities.COMMON).frame.pips)
+end
+
+-- audyt-plecak2 (P1): a name with its rarity's diamonds before it ("◆◆ Name"), as plain text.
+function ItemText.marked(name: string, rarity: number?): string
+	local mark = ItemText.rarityMark(rarity)
+	return if mark == "" then name else `{mark} {name}`
+end
+
+-- audyt-plecak2 (P1): the same as RichText in the rarity's colour (escape `name` first when it can hold "<" or "&").
+function ItemText.markedRich(name: string, rarity: number?): string
+	return `<font color="{Theme.hex(ItemText.rarityName(rarity))}">{ItemText.marked(name, rarity)}</font>`
 end
 
 -- Resolves "#item:<id>:<up>" message arguments (announcements) into a localized item name.

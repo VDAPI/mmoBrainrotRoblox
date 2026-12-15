@@ -37,7 +37,7 @@ describe("Rarities S30", function()
 			4,
 			5,
 		})
-		local hex = { "#9DA3AB", "#F2D33A", "#3D8BFF", "#FF9F1C", "#E5302A" }
+		local hex = { "#9DA3AB", "#F7E36A", "#4C95FF", "#FF7F1F", "#E5302A" } -- audyt-plecak2 (P2)
 		local keys = { "common", "unique", "heroic", "legendary", "mythic" }
 		for i, rarity in Rarities.list do
 			expect(rarity.id).toBe(i)
@@ -483,7 +483,7 @@ describe("Rarity colour variants (S135)", function()
 			end
 		end
 		expect(Rarities.get(5).nightHex).toBe("#FF6A5E")
-		expect(Rarities.get(3).nightHex).toBe(Rarities.get(3).hex)
+		expect(Rarities.get(4).nightHex).toBe(Rarities.get(4).hex)
 	end)
 end)
 

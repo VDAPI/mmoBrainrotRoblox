@@ -89,6 +89,26 @@ function LootLook.best(items: { ItemInstance }): ItemInstance?
 	return best
 end
 
+export type Colors = {
+	glow: string, -- the rarity's identity colour: halo, ring, sparks, the model's accent pieces (3D light)
+	pillar: { string }, -- Legendary / Mythic pillar gradient (c1, c2)
+	flash: string, -- the screen flash of a Legendary / Mythic drop
+	name: string, -- the name plate over the drop: >= 4.5:1 on iron (Rarities.nightHex)
+}
+
+-- audyt-plecak2 (rzadkość P4): every colour a drop shows, from the rarity's data only (no hex in the controllers):
+-- the Legendary flash is its orange (was Unique's cream), Mythic's flash and name its one red.
+function LootLook.colors(rarity: number): Colors
+	local r = Rarities.get(rarity)
+	local gradient = r.frame.gradientHex
+	return {
+		glow = r.hex,
+		pillar = if gradient then { r.hex, gradient[2] } else { r.hex, r.hex },
+		flash = r.nightHex,
+		name = r.nightHex,
+	}
+end
+
 function LootLook.of(items: { ItemInstance }): Look
 	local best = LootLook.best(items)
 	local rarity = if best then math.clamp(best.rarity, Rarities.COMMON, Rarities.MYTHIC) else Rarities.COMMON
