@@ -63,8 +63,8 @@ local P = table.freeze({
 })
 
 -- the wedge on low health (an image multiply on the atlas piece) and the red of its edge and of the life's glow
-local WARN_TINT = Color3.fromRGB(255, 128, 116)
-local WARN_EDGE = Color3.fromRGB(232, 72, 58)
+local WARN_TINT = Theme.mix(Theme.Plain, Theme.Zone.Red, 0.45)
+local WARN_EDGE = Theme.Zone.Red
 local GLOW_PEAK = 0.35 -- the red glow round the life bar at the top of a breath
 local GLOW_BREATH = TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 
@@ -189,8 +189,8 @@ local function wedge(scope: Scope, warn: Fusion.Computed<boolean>): Instance
 			Rotation = rotation,
 			Color = scope:Computed(function(use): ColorSequence
 				local hot = use(warn)
-				local top = if hot then Color3.fromRGB(122, 40, 32) else Theme.Iron.Selected
-				local bottom = if hot then Color3.fromRGB(30, 10, 10) else Theme.Iron.Sunken
+				local top = if hot then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.45) else Theme.Iron.Selected
+				local bottom = if hot then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.88) else Theme.Iron.Sunken
 				return ColorSequence.new({
 					ColorSequenceKeypoint.new(0, top:Lerp(Theme.Plain, 0.4)),
 					ColorSequenceKeypoint.new(0.06, top),

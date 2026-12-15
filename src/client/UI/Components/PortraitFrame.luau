@@ -49,7 +49,7 @@ local CREST = 90 -- the crest gem on top
 -- HUD R02: the medallion ring's side over its opening (the atlas piece is 128 px with a 70-px opening)
 local RING = 128 / 70
 local RING_RIVETS = { 32, 128, 150, 212, 326 } -- degrees, clockwise from the right (as the mock-up's rivets)
-local WARN_TINT = Color3.fromRGB(255, 150, 138) -- the ring's tint on low health (an image multiply)
+local WARN_TINT = Theme.mix(Theme.Plain, Theme.Zone.Red, 0.32) -- the ring's tint on low health (an image multiply)
 
 type FrameDef = { stroke: string, stroke2: string?, thickness: number, ornament: string?, glow: boolean? }
 
@@ -233,8 +233,12 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 							Rotation = 50,
 							Color = scope:Computed(function(use): ColorSequence
 								local hot = use(warn)
-								local light = if hot then Color3.fromRGB(196, 92, 80) else Theme.Iron.Hover
-								local dark = if hot then Color3.fromRGB(58, 18, 16) else Theme.Iron.Sunken
+								local light = if hot
+									then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.15)
+									else Theme.Iron.Hover
+								local dark = if hot
+									then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.75)
+									else Theme.Iron.Sunken
 								return ColorSequence.new({
 									ColorSequenceKeypoint.new(0, light:Lerp(Theme.Plain, 0.35)),
 									ColorSequenceKeypoint.new(0.35, light),
