@@ -466,7 +466,7 @@ function Match.new(
 				end
 			end
 			moveSpectators()
-			if team and os.clock() - lastTeamPublish >= TEAM_PUBLISH then
+			if os.clock() - lastTeamPublish >= TEAM_PUBLISH then
 				lastTeamPublish = os.clock()
 				publish()
 			end
@@ -709,8 +709,9 @@ function Match.new(
 	function self.snapshot(_self: Match, player: Player): { [string]: any }
 		local f = byPlayer[player]
 		return {
-			teams = if team then teamsView() else nil,
-			myTeam = if team and f then f.side else nil,
+			-- audit 2026-12-15: 1 vs 1 too (a round past its time is decided by % HP, the rival's bar must show)
+			teams = teamsView(),
+			myTeam = if f then f.side else nil,
 			id = spec.id,
 			mode = spec.mode,
 			phase = self.phase,

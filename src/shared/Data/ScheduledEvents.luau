@@ -5,11 +5,14 @@
 -- Balance ledger: tools/balance_reasons.luau (BALANCE_MODULES, session S129); `sky` is the look of the event.
 
 export type Slot = { weekday: number, hour: number, minute: number } -- ISO weekday: 1 = Monday ... 7 = Sunday, UTC
+-- hours ahead of UTC in winter and in summer (EU rule, Logic/Schedule.utcOffset): the slots are local wall-clock times
+export type Zone = { std: number, dst: number }
 export type EventDef = {
 	key: string, -- "bloodmoon"; also the prefix of ids and Locale keys
 	nameKey: string, -- "bloodmoon.name"
 	descKey: string,
 	slots: { Slot }, -- at most one slot per UTC day (the occurrence id is the date, Logic/Schedule.idOf)
+	tz: Zone?, -- nil = the slots are UTC; set = local time of that zone (summer time moves the UTC start)
 	duration: number, -- seconds
 	warn: { number }, -- announcements, seconds before the start (descending)
 	blocksWorldEvents: boolean, -- S101 world events must not overlap it (Logic/Schedule.blocking)
@@ -58,8 +61,11 @@ local TOURNEY: EventDef = table.freeze({
 	nameKey = "tourney.title",
 	descKey = "tourney.desc",
 	slots = table.freeze({
-		slot(6, 19, 0), -- Saturday 19:00 UTC (DESIGN-17 §8)
+		-- Saturday 20:00 Polish time all year (owner 2026-10-13 "sob 20:00 PL"; audit 2026-12-15: it was 19:00 UTC,
+		-- i.e. 21:00 PL in summer): 19:00 UTC in winter, 18:00 UTC in summer
+		slot(6, 20, 0),
 	}),
+	tz = table.freeze({ std = 1, dst = 2 }),
 	duration = 3 * 3600,
 	warn = table.freeze({}),
 	blocksWorldEvents = false,

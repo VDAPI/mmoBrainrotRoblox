@@ -31,9 +31,38 @@ function Schedule.dateKey(t: number): string
 	return string.format("%04d%02d%02d", year, month, day)
 end
 
--- The start of `slot` in UTC week `week` (Logic/Time.weekNumber).
-function Schedule.startOf(slot: Slot, week: number): number
-	return Time.weekStart(week) + (slot.weekday - 1) * DAY + slot.hour * 3600 + slot.minute * 60
+-- The last Sunday of `month` of `year` as a UTC day number (Logic/Time.fromCivil; ISO weekday 7 = Sunday).
+local function lastSunday(year: number, month: number): number
+	local day = Time.fromCivil(year, month, 31)
+	while Schedule.weekday(day * DAY) ~= 7 do
+		day -= 1
+	end
+	return day
+end
+
+-- The hours zone `tz` is ahead of UTC at `t` (EU rule: summer time from the last Sunday of March 01:00 UTC to the
+-- last Sunday of October 01:00 UTC).
+function Schedule.utcOffset(t: number, tz: ScheduledEvents.Zone): number
+	local year = Time.civil(t)
+	local from = lastSunday(year, 3) * DAY + 3600
+	local to = lastSunday(year, 10) * DAY + 3600
+	return if t >= from and t < to then tz.dst else tz.std
+end
+
+-- The start of `slot` in UTC week `week` (Logic/Time.weekNumber). With `tz` the slot is that zone's local time (the
+-- week and weekday stay the UTC ones; no slot falls near the 01:00 UTC switch).
+function Schedule.startOf(slot: Slot, week: number, tz: ScheduledEvents.Zone?): number
+	local naive = Time.weekStart(week) + (slot.weekday - 1) * DAY + slot.hour * 3600 + slot.minute * 60
+	if tz == nil then
+		return naive
+	end
+	return naive - Schedule.utcOffset(naive - tz.std * 3600, tz) * 3600
+end
+
+-- "HH:MM" of `t` in zone `tz` (announcements).
+function Schedule.clockIn(t: number, tz: ScheduledEvents.Zone): string
+	local s = math.floor(t + Schedule.utcOffset(t, tz) * 3600) % DAY
+	return string.format("%02d:%02d", s // 3600, (s % 3600) // 60)
 end
 
 -- The id of the occurrence of `def` starting at `startsAt`: its UTC date.
@@ -50,7 +79,7 @@ local function starts(def: EventDef, fromWeek: number, toWeek: number): { number
 	local out: { number } = {}
 	for week = fromWeek, toWeek do
 		for _, slot in def.slots do
-			table.insert(out, Schedule.startOf(slot, week))
+			table.insert(out, Schedule.startOf(slot, week, def.tz))
 		end
 	end
 	return out
