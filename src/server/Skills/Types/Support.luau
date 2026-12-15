@@ -25,6 +25,9 @@
 -- allies without a shield at full strength (Twin Shield); with bp.shieldPass the unspent rest of an expiring shield
 -- moves once to the most wounded ally without a shield near its bearer (Passing Shield); the fortressShield hook makes
 -- the shields of BASTION.shields last BASTION.fortressFuse s (Living Fortress; its overheal: Skills/Context.healFrom).
+-- Cleric A, Spring (package F, Logic/Spring, Data/Skills.SPRING): Heal with bp.renewRefresh restarts the healer's Renew
+-- on its target and copies it to the nearest wounded ally (Stream); Renew with bp.dormantHot waits on a full-HP ally
+-- for the first blow (Dormant Renew), with bp.renewHop hops at its end to a new wounded ally (Eternal Spring).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -36,6 +39,7 @@ local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local Spring = require(ReplicatedStorage.Shared.Logic.Spring)
 local Traits = require(ReplicatedStorage.Shared.Logic.Traits)
 
 local NO_EFFECTS: { SkillData.SkillEffect } = {}
@@ -230,6 +234,64 @@ local function second(ctx: Ctx, first: Player): (Player?, any)
 	return other, ctx.services.Entity.GetPlayerEntity(other)
 end
 
+-- Cleric A, Spring (package F): living allies within `radius` of `center` other than `except`, with their HP share,
+-- distance and whether they carry the caster's heal over time `hotId` (Logic/Spring.Candidate).
+local function springCandidates(
+	ctx: Ctx,
+	center: Vector3,
+	radius: number,
+	except: Player?,
+	hotId: string,
+	visited: { [Player]: boolean }?
+): ({ Player }, { any }, { Spring.Candidate })
+	local players: { Player }, entities: { any }, list: { Spring.Candidate } = {}, {}, {}
+	for _, ally in ctx.alliesInCircle(center, radius) do
+		local entity = if ally ~= except then ctx.services.Entity.GetPlayerEntity(ally) else nil
+		local at = entity and ctx.services.Entity.Position(entity)
+		if entity and at then
+			local maxHp = ctx.services.Stat.GetValue(ally, "maxHp")
+			table.insert(players, ally)
+			table.insert(entities, entity)
+			table.insert(list, {
+				fraction = if maxHp > 0 then ctx.services.Resource.Get(ally) / maxHp else 1,
+				distance = (at - center).Magnitude,
+				renewed = ctx.services.StatusEffect.FromSkill(entity, "hot", ctx.player, hotId) ~= nil,
+				visited = if visited then visited[ally] == true else nil,
+			})
+		end
+	end
+	return players, entities, list
+end
+
+-- Cleric A, Stream (bp.renewRefresh): the healer's running heal over time of SPRING.hots on the healed ally starts
+-- over (the same tick, its last full duration, its hop chain) and a copy goes to the nearest wounded ally without one
+-- within SPRING.copyRadius of it.
+local function renewRefresh(ctx: Ctx, player: Player, entity: any)
+	local StatusEffect = ctx.services.StatusEffect
+	for hotId in SkillData.SPRING.hots do
+		local renew = StatusEffect.FromSkill(entity, "hot", ctx.player, hotId)
+		local at = ctx.services.Entity.Position(entity)
+		if renew and renew.tickAmount and renew.duration and at then
+			local function again(target: any)
+				StatusEffect.Apply(target, "hot", {
+					duration = renew.duration,
+					source = ctx.player,
+					tickAmount = renew.tickAmount,
+					skillId = hotId,
+					onEnd = renew.onEnd,
+				})
+			end
+			again(entity)
+			local _, entities, list = springCandidates(ctx, at, SkillData.SPRING.copyRadius, player, hotId)
+			local index = Spring.copyTarget(list)
+			if index then
+				ctx.fx({ t = entities[index].id, n = 2 })
+				again(entities[index])
+			end
+		end
+	end
+end
+
 -- S69 (Heal 10B): the heal jumps to more wounded allies in range, each once per cast.
 local function chainHeal(ctx: Ctx, chain: { jumps: number, pct: number }, healed: { [Player]: boolean })
 	local range = (ctx.skill :: any).range or 30
@@ -255,6 +317,9 @@ Support.heal = function(ctx)
 	local player, entity = allyTarget(ctx)
 	ctx.fx({ t = entity.id })
 	healOne(ctx, player, entity, ctx.healAmount(player, "heal"))
+	if ctx.bp.renewRefresh then
+		renewRefresh(ctx, player, entity) -- Cleric A, Stream
+	end
 	local healed: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
@@ -280,15 +345,52 @@ Support.heal = function(ctx)
 	return true, nil
 end
 
-local function hotOn(ctx: Ctx, entity: any, total: number, duration: number)
+-- Eternal Spring (bp.renewHop): one cast's hops (Logic/Spring.hopsLeft) and the allies it already reached.
+type HopChain = { hops: number, visited: { [Player]: boolean } }
+
+local hotOn: (ctx: Ctx, player: Player, entity: any, total: number, duration: number, chain: HopChain?) -> ()
+
+-- Eternal Spring: when this Renew ends (never on a refresh, cleanse or the bearer's death) it hops to the most
+-- wounded new ally below SPRING.hopBelow % within SPRING.hopRadius of its bearer, with that ally's own heal of the
+-- skill and the full duration.
+local function hopOnEnd(ctx: Ctx, duration: number, chain: HopChain): (bearer: any, initial: number, rest: number) -> ()
+	return function(bearer: any, _initial: number, _rest: number)
+		local at = ctx.services.Entity.Position(bearer)
+		if ctx.player.Parent == nil or not at or not Spring.hopsLeft(chain.hops) then
+			return
+		end
+		local players, entities, list =
+			springCandidates(ctx, at, SkillData.SPRING.hopRadius, bearer.player, ctx.skill.id, chain.visited)
+		local index = Spring.hopTarget(list)
+		if not index then
+			return
+		end
+		local ally, entity = players[index], entities[index]
+		chain.hops += 1
+		local mul = Context.healFactor(ctx.player, ally, false)
+		if mul > 0 then
+			ctx.fx({ t = entity.id, d = duration, n = 2 })
+			hotOn(ctx, ally, entity, ctx.healAmount(ally, "heal") * mul, duration, chain)
+		end
+	end
+end
+
+-- S71 (Cleric A F): Dormant Renew (bp.dormantHot) waits on a full-HP ally; Eternal Spring (bp.renewHop) hops at the end.
+hotOn = function(ctx: Ctx, player: Player, entity: any, total: number, duration: number, chain: HopChain?)
 	if ctx.bp.cleanse then
 		ctx.services.StatusEffect.Cleanse(entity)
 	end
+	if chain then
+		chain.visited[player] = true
+	end
+	local maxHp = ctx.services.Stat.GetValue(player, "maxHp")
 	ctx.services.StatusEffect.Apply(entity, "hot", {
 		duration = duration,
 		source = ctx.player,
 		tickAmount = total / Traits.ticks(duration), -- every tick lands (Logic/Traits.ticks)
 		skillId = ctx.skill.id,
+		dormant = Spring.dormantWait(ctx.services.Resource.Get(player), maxHp, ctx.bp.dormantHot),
+		onEnd = if chain then hopOnEnd(ctx, duration, chain) else nil,
 	})
 end
 
@@ -296,16 +398,18 @@ Support.hot = function(ctx)
 	local player, entity = allyTarget(ctx)
 	local duration = ctx.scaled(ctx.skill.duration)
 	ctx.fx({ t = entity.id, d = duration })
+	local chain: HopChain? = if ctx.bp.renewHop then { hops = 0, visited = {} } else nil
 	-- the sum at the cast: heal bonuses, healPower and one crit roll per target (S71)
 	local mul = Context.healFactor(ctx.player, player, false)
 	if mul > 0 then -- Kapłan A (Z): 0 = noSelfHeal on the bearer
-		hotOn(ctx, entity, ctx.healAmount(player, "heal") * mul, duration)
+		hotOn(ctx, player, entity, ctx.healAmount(player, "heal") * mul, duration, chain)
 	end
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
 		ctx.fx({ t = otherEntity.id, d = duration, n = 2 })
 		local otherMul = Context.healFactor(ctx.player, other, false)
-		hotOn(ctx, otherEntity, ctx.healAmount(other, "heal") * otherMul * (ctx.bp.secondTarget or 0) / 100, duration)
+		local total = ctx.healAmount(other, "heal") * otherMul * (ctx.bp.secondTarget or 0) / 100
+		hotOn(ctx, other, otherEntity, total, duration, chain)
 	end
 	return true, nil
 end

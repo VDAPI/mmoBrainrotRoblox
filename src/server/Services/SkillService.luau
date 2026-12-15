@@ -64,6 +64,8 @@ local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Roll = require(Shared.Logic.Roll)
+local Spring = require(Shared.Logic.Spring)
+local SpringRoad = require(script.Parent.Parent.Skills.Spring)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -1077,7 +1079,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
-		castCharges(rt, skillId, t, cooldown, behaviour.cdCharges) -- Kaplan A I1: Roll after Roll
+		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges)
+		castCharges(rt, skillId, t, cooldown, Spring.charges(behaviour))
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
 	end
@@ -1536,6 +1539,12 @@ function SkillService.Start()
 	StatusEffectService.ShieldSaved:Connect(function(player: Player, caster: Player?)
 		Bastion.warden(services, player, caster)
 	end)
+	-- Cleric A, Dew: a heal over time's tick returns mana to its healer (Skills/Spring.manaTick)
+	StatusEffectService.Ticked:Connect(function(_entity: any, effect: any, amount: number?)
+		if effect.kind == "hot" and amount then
+			SpringRoad.manaTick(services, effect.source, effect.skillId, amount)
+		end
+	end)
 	-- S70: Guardian Angel left the player at 1 HP
 	StatusEffectService.AngelSaved:Connect(function(player: Player, caster: Player?)
 		Bastion.warden(services, player, caster) -- Cleric A, Warden
@@ -1585,6 +1594,7 @@ function SkillService.Start()
 		phoenixReady[player] = nil -- S140
 		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
 		Dice.forget(player) -- Kaplan A I1
+		SpringRoad.forget(player) -- Cleric A F: Dew's window, Twin Springs' fields
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

@@ -23,6 +23,8 @@
 -- Cleric A, Bastion (package E, Logic/Bastion): onEnd also gets the unspent rest (a shield's value at its end, 0 when it
 -- broke; Passing Shield); a shield of Data/Skills.BASTION.shields that took a blow lethal without it fires ShieldSaved
 -- once per application (Warden); GrowShield adds Living Fortress's overheal to the healer's running shield.
+-- Cleric A, Spring (package F, Logic/Spring): an effect keeps its last duration (Stream's refresh and copy); a heal over
+-- time applied with `dormant` waits that long before its first tick (Dormant Renew) unless a blow wakes it sooner.
 -- S72: Fury of the Berserker (Logic/Fury) is a per-player stack count kept beside the effect list (it has no end time),
 -- published as the model attributes "Fury" / "FuryMax" and feeding the stat source "fury"; combat hooks come through
 -- SetHookReader (CombatService). The "carnage" effect (own) freezes Fury's decay and raises its gain. The intercept
@@ -48,6 +50,7 @@ local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
 local Bastion = require(Shared.Logic.Bastion)
 local SkillData = require(Shared.Data.Skills)
+local Spring = require(Shared.Logic.Spring)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
 
@@ -102,6 +105,10 @@ export type Effect = {
 	jump: number?,
 	-- Cleric A (pakiet M): a vulnerability that counts only for its source's hits (the Slayer's mark, Logic/Mark)
 	ownOnly: boolean?,
+	-- Cleric A (pakiet F, Logic/Spring): the duration of the last (re)application (Stream refreshes and copies a Renew
+	-- with it) and a dormant heal over time's start (Dormant Renew: no tick before it; the bearer's first blow wakes it)
+	duration: number?,
+	wakeAt: number?,
 }
 
 local EntityService: any
@@ -261,6 +268,9 @@ export type ApplyOptions = {
 	spread: number?, -- S76: kept on the effect (Effect.spread)
 	jump: number?, -- S76: kept on the effect (Effect.jump)
 	ownOnly: boolean?, -- Cleric A (pakiet M): kept on the effect (Effect.ownOnly)
+	-- Cleric A (pakiet F, Dormant Renew): a heal over time waits this many seconds (no tick, its end later by as much)
+	-- unless a blow on the bearer wakes it sooner (Effect.wakeAt)
+	dormant: number?,
 	keepLonger: boolean?, -- a refresh never ends the running effect sooner (EffectStack.restack; Frostbite)
 	-- S140 (Logic/Burn): accumulate pays the whole unpaid rest (no maxStacks x total cap): the player's one burn counts
 	-- its stacks (maxStacks) but keeps every hit's damage
@@ -463,6 +473,15 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	e.pct = options.pct
 	e.appliedAt = t
+	-- Cleric A (F): the full duration kept for a refresh / copy; Dormant Renew shifts the first tick and the end
+	e.duration = duration
+	e.wakeAt = nil
+	local dormant = options.dormant
+	if dormant and dormant > 0 and e.tickAmount and e.nextTick then
+		e.wakeAt = t + dormant
+		e.nextTick = (e.nextTick :: number) + dormant
+		e.expiresAt += dormant
+	end
 	if structural then
 		changed(entity, kind)
 	else
@@ -548,6 +567,35 @@ function StatusEffectService.GrowShield(entity: any, source: Player, amount: num
 		end
 	end
 	return 0
+end
+
+-- Cleric A (pakiet F): the active effect of `kind` that `player` applied with `skillId` (Stream finds the Renew).
+function StatusEffectService.FromSkill(entity: any, kind: string, player: Player, skillId: string): Effect?
+	for _, effect in active(entity, kind) do
+		if effect.source == player and effect.skillId == skillId then
+			return effect
+		end
+	end
+	return nil
+end
+
+-- Cleric A (pakiet F, Dormant Renew): a blow on the bearer wakes its dormant heals over time (Logic/Spring.wake).
+local function wakeDormant(entity: any)
+	local t = now()
+	local woke = false
+	for _, effect in active(entity, "hot") do
+		local wakeAt = effect.wakeAt
+		if wakeAt and effect.nextTick then
+			if wakeAt > t then
+				effect.nextTick, effect.expiresAt = Spring.wake(wakeAt, effect.nextTick :: number, effect.expiresAt, t)
+				woke = true
+			end
+			effect.wakeAt = nil
+		end
+	end
+	if woke then
+		changed(entity, "hot")
+	end
 end
 
 -- S77: the active effect of `kind` on `entity` that `player` applied (the longest one when there are several).
@@ -1078,6 +1126,9 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 	end
 	if StatusEffectService.Has(entity, "invuln") or StatusEffectService.Has(entity, "respawnShield") then
 		return 0
+	end
+	if amount > 0 then
+		wakeDormant(entity) -- Cleric A (F): Dormant Renew starts at the first blow
 	end
 	local entries: { EffectStack.Entry } = {}
 	for _, effect in active(entity, "damageReduction") do

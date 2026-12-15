@@ -67,6 +67,8 @@ local Rng = require(Shared.Logic.Rng)
 local Roll = require(Shared.Logic.Roll)
 local Shock = require(Shared.Logic.Shock)
 local Snare = require(Shared.Logic.Snare)
+local Spring = require(Shared.Logic.Spring)
+local SpringRoad = require(script.Parent.Spring)
 local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
@@ -1288,15 +1290,41 @@ function Context.new(
 		end,
 		-- S69 (ROZWOJ 9.2, 14.1): every second for floor(duration) s each living ally inside gets share % of their
 		-- own heal of this skill, counted at the tick (their max HP, the caster's magic attack).
+		-- Cleric A (F, Logic/Spring): Twin Springs keeps at most behaviour.zoneLimit fields of the skill (the oldest end),
+		-- zoneCap heals only the most wounded (lifted by uncappedZone, field or hook), Dew returns mana per tick.
 		healZone = function(center, radius, duration, share, onTick)
 			ctx.fx({ v = "lingering", p = center, r = radius, d = duration, k = "heal" })
-			for second = 1, math.floor(duration) do
+			local ticks = math.floor(duration)
+			local field = SpringRoad.zoneStart(player, skill.id, behaviour.zoneLimit)
+			local cap = Spring.zoneCap(skill.zoneCap, behaviour, hook("uncappedZone"))
+			if ticks < 1 then
+				SpringRoad.zoneEnd(player, skill.id, field)
+			end
+			for second = 1, ticks do
 				task.delay(second, function()
-					if player.Parent == nil then
+					local evicted = field.ended -- a newer field over the zone limit ended this one
+					if second == ticks then
+						SpringRoad.zoneEnd(player, skill.id, field)
+					end
+					if player.Parent == nil or evicted then
 						return
 					end
-					for _, ally in ctx.alliesInCircle(center, radius) do
-						ctx.heal(ally, ctx.healAmount(ally, "heal") * share / 100)
+					local allies = ctx.alliesInCircle(center, radius)
+					if cap ~= nil and #allies > cap then
+						local fractions: { number } = {}
+						for i, ally in allies do
+							local maxHp = services.Stat.GetValue(ally, "maxHp")
+							fractions[i] = if maxHp > 0 then services.Resource.Get(ally) / maxHp else 1
+						end
+						local kept: { Player } = {}
+						for _, i in Spring.zoneTargets(fractions, cap) do
+							table.insert(kept, allies[i])
+						end
+						allies = kept
+					end
+					for _, ally in allies do
+						local healed = ctx.heal(ally, ctx.healAmount(ally, "heal") * share / 100)
+						SpringRoad.manaTick(services, player, skill.id, healed)
 						local entity = if onTick then Entity.GetPlayerEntity(ally) else nil
 						if onTick and entity then
 							onTick(ally, entity)

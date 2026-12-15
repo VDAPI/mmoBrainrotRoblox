@@ -148,6 +148,23 @@ return table.freeze({
 		autoCooldown = 60,
 		fortressFuse = 60,
 	}),
+	-- Cleric A, the Spring road (package F, Logic/Spring): the rules around the node fields (Heal's renewRefresh, Renew's
+	-- dormantHot and renewHop, a field skill's zoneLimit, zoneCap and uncappedZone, the hook hotManaBack % per tick).
+	-- `hots` are the heals over time the rules follow (Renew); Stream refreshes the healed ally's one and copies it to
+	-- the nearest wounded ally within copyRadius studs; Dormant Renew on a full-HP ally waits up to dormantMax s for the
+	-- first blow; Eternal Spring's Renew hops at its end to a new ally below hopBelow % HP within hopRadius studs, at
+	-- most hopMax times per cast; Dew gives the hook % of max mana per tick of a `manaSkills` heal, at most manaCap %
+	-- per second.
+	SPRING = table.freeze({
+		hots = table.freeze({ renew = true } :: { [string]: boolean }),
+		copyRadius = 20,
+		dormantMax = 20,
+		hopRadius = 30,
+		hopBelow = 90,
+		hopMax = 4,
+		manaSkills = table.freeze({ renew = true, sanctuary = true } :: { [string]: boolean }),
+		manaCap = 2,
+	}),
 	-- S65 (STATY 3): Frostbite, +% damage from you on targets your ice slowed or froze, with any ice weapon;
 	-- the fixed hook "frostbite" of a wand (6) or staff (10) replaces it when higher.
 	FROSTBITE = 6,

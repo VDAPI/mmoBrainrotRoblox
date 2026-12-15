@@ -56,6 +56,12 @@ for _, key in
 		"scale", -- Kapłan A (Z)
 		"maxTargets",
 		"uncappedArea",
+		"renewRefresh", -- Cleric A Spring (package F)
+		"dormantHot",
+		"renewHop",
+		"zoneLimit",
+		"zoneCap",
+		"uncappedZone",
 		"effect",
 		"selfEffect",
 		"allyEffect",
