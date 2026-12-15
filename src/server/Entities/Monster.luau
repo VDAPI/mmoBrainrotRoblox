@@ -1542,7 +1542,9 @@ local function meleePlace(
 		end
 	end
 	local position = self.root.Position
-	local own = self.bearing or math.atan2(position.Z - targetPosition.Z, position.X - targetPosition.X)
+	-- alone on the target it simply comes from where it stands (a kept place would walk it round a moving target)
+	local kept = if #others > 0 then self.bearing else nil
+	local own = kept or math.atan2(position.Z - targetPosition.Z, position.X - targetPosition.X)
 	local bearing = MonsterMind.slot(own, others, math.rad(Temperaments.RULES.slotStep))
 	self.bearing = bearing
 	taken[self] = bearing
