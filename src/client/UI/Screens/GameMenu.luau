@@ -795,6 +795,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							toggle(scope, "robloxAvatar", false),
 							"menu.robloxAvatar.hint"
 						),
+						-- 2026-12-15: the chat line of a party finder listing for my level
+						row(scope, 6, "menu.finderChat", toggle(scope, "finderChat", true)),
 					},
 				}),
 				Section.new(scope, {

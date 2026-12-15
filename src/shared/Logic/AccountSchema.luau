@@ -77,6 +77,7 @@ function AccountSchema.accountTemplate(): AccountData
 			cameraMode = "free", -- W01: free camera or from above (reconcile)
 			appearOffline = false, -- S150: "Appear offline" (reconcile)
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
+			finderChat = true, -- 2026-12-15: the chat line of a matching party finder listing (reconcile)
 			achToasts = true, -- S151: achievement toasts (false = one line in the system chat; reconcile)
 			achHint = false, -- S151b: the one-time "star an achievement" hint of the achievements window was shown
 			hud = {}, -- S156: the player's HUD layout (Logic/HudLayout; reconcile)
