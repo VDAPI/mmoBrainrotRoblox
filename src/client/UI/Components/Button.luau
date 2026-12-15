@@ -6,10 +6,19 @@
 -- Logic/TextCaps "button"; tests/uifit.spec checks the literal ones). A label that does not fit with the usual side
 -- padding takes the tiny one; '…' at its end is the last resort. The text size never shrinks (docs/UI-ZASADY.md §8:
 -- no scaled text; owner 2026-10-22: the heads of one row stood in three sizes).
+-- R02 F0b-2 (hud.kontrolki P4, family A): primary = amber face (lamp-hot top to deep amber) in a brass rim with dark
+-- text, secondary = cold stone in a dark brass rim, danger = deep red, ghost = link text with a thin brass line under
+-- it. Hover lights the rim amber; disabled is grey for every variant. `Reason` writes why it is disabled in one red
+-- line UNDER the button (outside its box: the caller leaves Theme.TextSize.Tiny + 6 px below it). `Price` makes the
+-- price variant: the action on the left, the price (currency icon + amount) in its own compartment on the right, red
+-- while `PriceShort`. Variant "price" is the primary look with a price.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.ArtIcon)
+local CurrencyIcon = require(script.Parent.CurrencyIcon)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Sounds = require(script.Parent.Parent.Sounds)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
@@ -18,7 +27,7 @@ local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 
 type UsedAs<T> = Fusion.UsedAs<T>
 
-export type Variant = "primary" | "secondary" | "danger" | "ghost"
+export type Variant = "primary" | "secondary" | "danger" | "ghost" | "price"
 
 export type Props = {
 	Text: UsedAs<string>,
@@ -33,6 +42,11 @@ export type Props = {
 	Visible: UsedAs<boolean>?,
 	Name: string?,
 	Surface: Theme.SurfaceName?, -- S135: the background it stands on (default "paper"; HUD and overlays "iron")
+	-- R02: why the button is disabled (shown under it while Disabled), the price variant
+	Reason: UsedAs<string?>?,
+	Price: UsedAs<string?>?, -- the amount, already formatted (Util/Format.number)
+	PriceCurrency: CurrencyIcon.Currency?, -- default "gold"
+	PriceShort: UsedAs<boolean>?, -- not enough of the currency: the price turns red
 }
 
 -- Owner 2026-10-22 (Studio: the quest journal's 36 px "▶" left 8 px for its glyph): a button narrower than NARROW
@@ -47,7 +61,54 @@ type Palette = {
 	stroke: Color3,
 	strokeT: number,
 	clear: boolean?, -- ghost: no background until hovered
+	face: ColorSequence?, -- R02: the face's light (multiplies the base; default a soft top light)
+	rim: ColorSequence?, -- R02: the rim's ramp (multiplies `stroke`)
+	price: Color3?, -- R02: the price when short of the currency
 }
+
+-- R02: a ramp of `colors` relative to `base` (a UIGradient multiplies the base colour): the face shows exactly these
+-- colours from top to bottom while its BackgroundColor3 is `base`.
+local function ramp(base: Color3, points: { { number | Color3 } }): ColorSequence
+	local keys = {}
+	for _, point in points do
+		local at, color = point[1] :: number, point[2] :: Color3
+		local function ch(a: number, b: number): number
+			return if b <= 0 then 1 else math.clamp(a / b, 0, 1)
+		end
+		table.insert(
+			keys,
+			ColorSequenceKeypoint.new(at, Color3.new(ch(color.R, base.R), ch(color.G, base.G), ch(color.B, base.B)))
+		)
+	end
+	return ColorSequence.new(keys)
+end
+
+local SOFT_LIGHT = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.18))
+local BRASS_RIM = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Theme.Accent.EdgeLight),
+	ColorSequenceKeypoint.new(0.4, Theme.Brass.Frame),
+	ColorSequenceKeypoint.new(1, Theme.Accent.EdgeDark),
+})
+local DARK_RIM = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Theme.Brass.Frame),
+	ColorSequenceKeypoint.new(0.55, Theme.Brass.Dark),
+	ColorSequenceKeypoint.new(1, Theme.Stone.Edge),
+})
+local HOT_RIM = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Theme.Accent.Hot),
+	ColorSequenceKeypoint.new(0.5, Theme.Accent.Top),
+	ColorSequenceKeypoint.new(1, Theme.Accent.Deep),
+})
+-- R02: the amber face: lamp-hot at the top, amber, deep amber at the bottom (kit .kb.p)
+local AMBER_FACE = ramp(Theme.Accent.Hot, {
+	{ 0, Theme.Accent.Hot },
+	{ 0.3, Theme.Accent.Top },
+	{ 0.75, Theme.Accent.Base },
+	{ 1, Theme.Accent.Deep },
+})
+-- R02: disabled, every variant: grey stone, muted text, a dim rim
+local DISABLED_BASE = Theme.mix(Theme.Stone.Face, Theme.Shade, 0.15)
+local DISABLED_TEXT = Theme.mix(Theme.Stone.TextMuted, Theme.Shade, 0.15)
 
 -- S135: palettes per surface from the roles (Data/UiPalette); hover / pressed are the base mixed towards black.
 local function palettes(r: Theme.Roles, stroke: Color3): { [string]: Palette }
@@ -113,10 +174,43 @@ local function board(): { [string]: Palette }
 	return set
 end
 
+-- R02 F0b-2 (family A): the amber primary in a brass rim, the stone plain button in a dark brass rim, the deep red
+-- danger, on both surfaces.
+local function familyA(set: { [string]: Palette }): { [string]: Palette }
+	set.primary = {
+		base = Theme.Accent.Hot,
+		hover = Theme.Accent.Hot,
+		pressed = Theme.mix(Theme.Accent.Hot, Theme.Shade, 0.14),
+		text = Theme.Accent.Text,
+		stroke = Theme.Plain,
+		strokeT = 0,
+		face = AMBER_FACE,
+		rim = BRASS_RIM,
+		price = Theme.Badge.Req,
+	}
+	set.price = set.primary
+	set.secondary = {
+		base = Theme.Stone.Top,
+		hover = Theme.Stone.Hover,
+		pressed = Theme.Stone.Face,
+		text = Theme.Stone.Text,
+		stroke = Theme.Plain,
+		strokeT = 0,
+		face = ramp(Theme.Stone.Top, { { 0, Theme.Stone.Top }, { 1, Theme.Stone.Face } }),
+		rim = DARK_RIM,
+	}
+	set.danger.rim = nil
+	set.danger.face = SOFT_LIGHT
+	set.ghost.text = Theme.Paper.Link
+	return set
+end
+
 local PALETTES: { [string]: { [string]: Palette } } = {
-	paper = board(),
-	iron = palettes(Theme.Iron, Theme.Iron.Border),
+	paper = familyA(board()),
+	iron = familyA(palettes(Theme.Iron, Theme.Iron.Border)),
 }
+PALETTES.iron.ghost.text = Theme.Iron.Link
+PALETTES.iron.danger = PALETTES.paper.danger
 
 local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local hovered = scope:Value(false)
@@ -136,7 +230,7 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 	local background = scope:Computed(function(use): Color3
 		local p = use(palette)
 		if use(disabled) then
-			return Theme.mix(p.base, roles.Surface, 0.6)
+			return if p.clear then roles.Surface else DISABLED_BASE
 		elseif use(pressed) then
 			return p.pressed
 		elseif use(hovered) then
@@ -175,6 +269,32 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 		return UDim.new(0, if narrow or short or use(tight) then Theme.Padding.Tiny else Theme.Padding.Medium)
 	end)
 
+	-- R02: the price compartment's width (icon + gap + measured amount + padding), 0 without a price
+	local priceText = scope:Computed(function(use): string
+		return if props.Price ~= nil then use(props.Price) or "" else ""
+	end)
+	local priceWidth = scope:Computed(function(use): number
+		local amount = use(priceText)
+		if amount == "" then
+			return 0
+		end
+		local textSize: number = use(props.TextSize) or Theme.TextSize.Body
+		local icon = textSize
+		return icon
+			+ Theme.Padding.Tiny
+			+ TextMeasure.width(use, amount, Theme.Fonts.BodyBold, textSize)
+			+ 2 * Theme.Padding.Small
+	end)
+	local short = scope:Computed(function(use): boolean
+		return props.PriceShort ~= nil and use(props.PriceShort) == true
+	end)
+	local reason = scope:Computed(function(use): string
+		if not use(disabled) or props.Reason == nil then
+			return ""
+		end
+		return use(props.Reason) or ""
+	end)
+
 	return scope:New("TextButton")({
 		Name = props.Name or "Button",
 		AutoButtonColor = false,
@@ -191,11 +311,17 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = props.TextSize or Theme.TextSize.Body,
 		TextColor3 = scope:Computed(function(use): Color3
-			local color = use(palette).text
-			return if use(disabled) then Theme.mix(color, roles.TextMuted, 0.6) else color
+			local p = use(palette)
+			if use(disabled) then
+				return if p.clear then Theme.mix(p.text, roles.TextMuted, 0.6) else DISABLED_TEXT
+			end
+			return p.text
 		end),
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
+			return if use(priceWidth) > 0 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+		end),
 		[Out("TextFits")] = fits,
 
 		[OnEvent("MouseEnter")] = function()
@@ -232,25 +358,174 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 					1
 				),
 			}),
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UICorner")({ CornerRadius = UDim.new(0, Theme.Padding.Tiny) }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
 				Color = scope:Computed(function(use): Color3
-					return use(palette).stroke
+					local p = use(palette)
+					if use(disabled) and not p.clear then
+						return Theme.Stone.Edge
+					end
+					if p.clear then
+						return p.stroke
+					end
+					-- a gradient (the rim, or the hot rim while hovered) carries the colour
+					return if use(hovered) or p.rim then Theme.Plain else p.stroke
 				end),
 				Transparency = scope:Computed(function(use): number
 					return if use(hovered) and not use(disabled) then 0 else use(palette).strokeT
 				end),
+				-- R02: the brass rim (amber while hovered)
+				[Children] = scope:Computed(function(use, s: Fusion.Scope<typeof(Fusion)>): Instance?
+					local p = use(palette)
+					if use(disabled) or p.clear then
+						return nil
+					end
+					if use(hovered) then
+						return s:New("UIGradient")({ Rotation = 90, Color = HOT_RIM })
+					end
+					return if p.rim then s:New("UIGradient")({ Rotation = 90, Color = p.rim }) else nil
+				end) :: any,
 			}),
-			-- the light from above (owner 2026-12-09: a little stronger, the buttons stand out of the board)
+			-- the light from above (owner 2026-12-09: a little stronger, the buttons stand out of the board); R02: the
+			-- amber / stone face ramps
 			scope:New("UIGradient")({
 				Rotation = 90,
-				Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.18)),
+				Color = scope:Computed(function(use): ColorSequence
+					local p = use(palette)
+					return if use(disabled) then SOFT_LIGHT else (p.face or SOFT_LIGHT)
+				end),
 			}),
 			scope:New("UIPadding")({
 				PaddingLeft = side,
-				PaddingRight = side,
+				PaddingRight = scope:Computed(function(use): UDim
+					local width = use(priceWidth)
+					local base = use(side)
+					return if width > 0 then UDim.new(0, base.Offset + width) else base
+				end),
+			}),
+			-- R02 ghost: a thin brass line under the text
+			scope:New("Frame")({
+				Name = "Underline",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -Theme.Padding.Small),
+				Size = UDim2.new(1, 0, 0, 1),
+				BackgroundColor3 = Theme.Brass.Frame,
+				BorderSizePixel = 0,
+				Visible = scope:Computed(function(use): boolean
+					return use(palette).clear == true and not use(disabled)
+				end),
+				[Children] = scope:New("UIGradient")({
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1),
+						NumberSequenceKeypoint.new(0.5, 0.3),
+						NumberSequenceKeypoint.new(1, 1),
+					}),
+				}),
+			}),
+			-- R02 price variant: the price compartment at the right edge (outside the padded label box)
+			scope:New("Frame")({
+				Name = "Price",
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(1, Theme.Padding.Tiny, 0.5, 0),
+				Size = scope:Computed(function(use): UDim2
+					-- from the label box's edge to 2 px before the button's right edge
+					return UDim2.new(0, use(priceWidth) - Theme.Padding.Tiny + use(side).Offset - 2, 1, -4)
+				end),
+				BackgroundColor3 = Theme.Shade,
+				BackgroundTransparency = 0.82,
+				Visible = scope:Computed(function(use): boolean
+					return use(priceWidth) > 0
+				end),
+				[Children] = {
+					scope:New("UIStroke")({ Color = Theme.Shade, Thickness = 1, Transparency = 0.6 }),
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, Theme.Padding.Tiny),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					}),
+					CurrencyIcon(scope, {
+						Currency = props.PriceCurrency or "gold",
+						LayoutOrder = 1,
+						Size = scope:Computed(function(use): UDim2
+							local textSize: number = use(props.TextSize) or Theme.TextSize.Body
+							return UDim2.fromOffset(textSize, textSize)
+						end),
+						Surface = surface,
+					}),
+					scope:New("TextLabel")({
+						Name = "Amount",
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+						Size = scope:Computed(function(use): UDim2
+							local textSize: number = use(props.TextSize) or Theme.TextSize.Body
+							return UDim2.new(
+								0,
+								TextMeasure.width(use, use(priceText), Theme.Fonts.BodyBold, textSize),
+								1,
+								0
+							)
+						end),
+						Text = priceText,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = props.TextSize or Theme.TextSize.Body,
+						TextColor3 = scope:Computed(function(use): Color3
+							local p = use(palette)
+							if use(short) then
+								return if use(disabled) then roles.Danger else (p.price or roles.Danger)
+							end
+							return if use(disabled) then DISABLED_TEXT else p.text
+						end),
+					}),
+				},
+			}),
+			-- R02: why it is disabled, one red line under the button
+			scope:New("Frame")({
+				Name = "Reason",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 1, Theme.Padding.Tiny),
+				Size = UDim2.new(1, 2 * Theme.Padding.Large, 0, Theme.TextSize.Tiny + 2),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(reason) ~= ""
+				end),
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, Theme.Padding.Tiny),
+						SortOrder = Enum.SortOrder.LayoutOrder,
+					}),
+					ArtIcon.Image(scope, {
+						Key = UiArt.hud("lock"),
+						Tint = roles.Danger,
+						Size = UDim2.fromOffset(Theme.TextSize.Tiny, Theme.TextSize.Tiny),
+						LayoutOrder = 1,
+					}),
+					scope:New("TextLabel")({
+						Name = "Text",
+						LayoutOrder = 2,
+						BackgroundTransparency = 1,
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(
+								0,
+								TextMeasure.width(use, use(reason), Theme.Fonts.BodyBold, Theme.TextSize.Tiny),
+								1,
+								0
+							)
+						end),
+						Text = reason,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Tiny,
+						TextColor3 = roles.Danger,
+						TextStrokeColor3 = Theme.Shade,
+						TextStrokeTransparency = 0.5,
+					}),
+				},
 			}),
 		},
 	})

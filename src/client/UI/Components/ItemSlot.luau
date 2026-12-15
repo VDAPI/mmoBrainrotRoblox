@@ -6,6 +6,11 @@
 -- S135: drawn for its `Surface` (default "paper"): raised slot with an iron-brown edge, count and "+N" on a small dark
 -- iron plaque. W28: the rarity frame (full-colour band inside the slot scaled to its size, dark keyline on parchment,
 -- tint, inner glow, corner studs, Legendary shimmer, Mythic pulse) is drawn by Components/RarityFrame.
+-- R02 F0b-2 (hud.sloty, family A): the rarity frame always stays; hover, selection and drop hints draw a ring OUTSIDE
+-- the slot (Theme.RarityFrame.Ring, Logic/RarityFrame.ring: grids keep >= 6 px between slots). Corner grammar:
+-- top-left "+N" (cream +1-3, gold +4-6, a burning plaque +7-9), top-right new ✽ or the padlock, bottom-left better ▲
+-- or bound ◎, bottom-right the count or the element gem. An item the character cannot use yet is dimmed with a red
+-- strip "Lv 42" at its bottom (the class mismatch: "×").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,15 +23,17 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local RarityFrame = require(script.Parent.RarityFrame)
+local RarityGeometry = require(ReplicatedStorage.Shared.Logic.RarityFrame)
 local SameRef = require(script.Parent.Parent.SameRef)
 local State = require(script.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Theme)
+local Text = require(script.Parent.Parent.Text)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type UsedAs<T> = Fusion.UsedAs<T>
 type ItemInstance = Types.ItemInstance
@@ -49,7 +56,25 @@ export type Props = {
 	-- function returning one when it is read (the tooltip opens).
 	TooltipCtx: (TooltipModel.Ctx | () -> TooltipModel.Ctx?)?,
 	Surface: Theme.SurfaceName?, -- S135 (default "paper"; HUD "iron")
+	-- R02 (hud.sloty P4): the caller's marks, top-right "new" ✽ (not seen yet) and bottom-left "better than worn" ▲
+	IsNew: UsedAs<boolean>?,
+	Better: UsedAs<boolean>?,
 }
+
+-- Why the character cannot use an item: "level" (too low), "class" (another class), nil (it can).
+local function blocker(item: ItemInstance, level: number?, classId: string?): string?
+	local def = Items.get(item.id)
+	if not def then
+		return nil
+	end
+	if level and ItemRoll.requiredLevel(item) > level then
+		return "level"
+	end
+	if def.classes and classId and not table.find(def.classes, classId) then
+		return "class"
+	end
+	return nil
+end
 
 local function canUse(item: ItemInstance, level: number?, classId: string?): boolean
 	local def = Items.get(item.id)
@@ -65,9 +90,25 @@ local function canUse(item: ItemInstance, level: number?, classId: string?): boo
 	return true
 end
 
--- Selected slot: an ink outline on parchment (iron: the parchment text colour) and the selected background (not gold:
--- it would read as a Unique frame).
-local SELECTED = { paper = Theme.Paper.Heading, iron = Theme.Iron.Text }
+-- R02: the ring outside the slot per state (hover, selected, drop ok / bad) and its transparency.
+local RING: { [string]: { color: Color3, transparency: number } } = {
+	hover = { color = Theme.Slot.Hover, transparency = 0.45 },
+	selected = { color = Theme.Slot.Selected, transparency = 0 },
+	ok = { color = Theme.Slot.Ok, transparency = 0 },
+	bad = { color = Theme.Slot.Bad, transparency = 0 },
+}
+
+-- R02 (hud.sloty P6): the "+N" plaque by level: text colour, plaque fill and its transparency.
+local function upgradeLook(up: number): (Color3, Color3, number)
+	if up >= 7 then
+		return Theme.Upgrade.FlameText, Theme.Upgrade.FlameDeep, 0
+	elseif up >= 4 then
+		return Theme.Upgrade.Mid, Theme.Iron.Sunken, 0.1
+	end
+	return Theme.Upgrade.Low, Theme.Iron.Sunken, 0.1
+end
+
+local PLAQUE = Theme.TextSize.Tiny + 3
 
 -- S135: a small dark plaque with a number (stack count, "+N"); hidden while empty.
 local function plaque(
@@ -76,24 +117,26 @@ local function plaque(
 		Name: string,
 		AnchorPoint: Vector2,
 		Position: Fusion.UsedAs<UDim2>,
-		Color: Color3,
+		Color: Fusion.UsedAs<Color3>,
 		Text: Fusion.UsedAs<string>,
+		Fill: Fusion.UsedAs<Color3>?,
+		FillTransparency: Fusion.UsedAs<number>?,
 	}
 ): Instance
 	return scope:New("TextLabel")({
 		Name = props.Name,
 		AnchorPoint = props.AnchorPoint,
 		Position = props.Position,
-		Size = UDim2.fromOffset(0, 17),
+		Size = UDim2.fromOffset(0, PLAQUE),
 		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = 0.15,
+		BackgroundColor3 = props.Fill or Theme.Iron.Surface,
+		BackgroundTransparency = props.FillTransparency or 0.15,
 		Visible = scope:Computed(function(use): boolean
 			return use(props.Text) ~= ""
 		end),
 		Text = props.Text,
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Caption,
+		TextSize = Theme.TextSize.Tiny,
 		TextColor3 = props.Color,
 		ZIndex = 3,
 		[Children] = {
@@ -160,6 +203,38 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		local i = use(item)
 		return i == nil or canUse(i, use(level), use(classId))
 	end)
+	-- R02: why it cannot be used, for the strip at the slot's bottom ("Lv 42" / "×")
+	local blocked = scope:Computed(function(use): string
+		local i = use(item)
+		local why = if i then blocker(i, use(level), use(classId)) else nil
+		if why == "level" and i then
+			return Text.get(use, "hud.level", { level = ItemRoll.requiredLevel(i) })
+		end
+		return if why == "class" then "×" else ""
+	end)
+	local hovered = scope:Value(false)
+	-- R02: the state of the ring outside the slot (drop hint > selection > hover)
+	local ring = scope:Computed(function(use): string?
+		local h = use(hint)
+		if h == "ok" or h == "bad" then
+			return h
+		elseif use(selected) then
+			return "selected"
+		end
+		return if use(hovered) and use(item) ~= nil then "hover" else nil
+	end)
+	local ringOut = RarityGeometry.ring(size)
+	local upgrade = scope:Computed(function(use): number
+		local i = use(item)
+		return if i then i.up else 0
+	end)
+	local isNew = scope:Computed(function(use): boolean
+		return props.IsNew ~= nil and use(props.IsNew) == true and use(item) ~= nil
+	end)
+	local better = scope:Computed(function(use): boolean
+		return props.Better ~= nil and use(props.Better) == true and use(item) ~= nil
+	end)
+	local mark = math.max(12, math.floor(size * 0.3))
 
 	local frame = scope:New("Frame")({
 		Name = props.Name or props.SlotId,
@@ -174,35 +249,61 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			return if use(usable) then roles.Raised else unusableBg
 		end),
 		Active = true,
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			-- Rarity frame (S30, W28: Components/RarityFrame). Drop hints (S29) and the selection replace it with a plain
-			-- green / red / ink outline so they never read as a rarity.
+			-- R02: hover / selection / drop hint as a ring OUTSIDE the slot; the rarity frame always stays
+			scope:New("Frame")({
+				Name = "StateRing",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, 2 * ringOut, 1, 2 * ringOut),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					local state = use(ring)
+					return if state == "bad" then Theme.Slot.Bad else Theme.Slot.Ok
+				end),
+				BackgroundTransparency = scope:Computed(function(use): number
+					local state = use(ring)
+					return if state == "ok" or state == "bad" then 0.9 else 1
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(ring) ~= nil
+				end),
+				ZIndex = 0,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, Theme.Corner.Small.Offset + ringOut) }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+						Thickness = Theme.RarityFrame.RingWidth,
+						Color = scope:Computed(function(use): Color3
+							local look = RING[use(ring) or "hover"]
+							return look.color
+						end),
+						Transparency = scope:Computed(function(use): number
+							local look = RING[use(ring) or "hover"]
+							return look.transparency
+						end),
+					}),
+				},
+			}),
+			-- Rarity frame (S30, W28: Components/RarityFrame)
 			RarityFrame.back(scope, { Rarity = rarity, Size = size, Surface = surface }),
 			RarityFrame.stroke(scope, {
 				Rarity = rarity,
 				Size = size,
 				EmptyColor = roles.Border,
 				EmptyTransparency = 0.2,
-				Override = scope:Computed(function(use): RarityFrame.Override?
-					local h = use(hint)
-					if h == "ok" then
-						return { color = roles.Success, thickness = 3 }
-					elseif h == "bad" then
-						return { color = roles.Danger, thickness = 3 }
-					elseif use(selected) then
-						return { color = SELECTED[surface] or SELECTED.paper, thickness = 3 }
-					end
-					return nil
-				end),
 			}),
 			RarityFrame.front(scope, {
 				Rarity = rarity,
 				Size = size,
 				Surface = surface,
-				Visible = scope:Computed(function(use): boolean
-					return use(hint) == nil and not use(selected)
-				end),
 			}),
 			-- Icon (S35): atlas layers while loaded, otherwise the glyph on its tile; mage weapons get their element.
 			ItemIcon(scope, {
@@ -244,11 +345,84 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Name = "Upgrade",
 				AnchorPoint = Vector2.zero,
 				Position = UDim2.fromOffset(2, 2),
-				Color = Theme.Brass.Bright,
-				Text = scope:Computed(function(use): string
-					local i = use(item)
-					return if i and i.up > 0 then `+{i.up}` else ""
+				Color = scope:Computed(function(use): Color3
+					local color = upgradeLook(use(upgrade))
+					return color
 				end),
+				Fill = scope:Computed(function(use): Color3
+					local _, fill = upgradeLook(use(upgrade))
+					return fill
+				end),
+				FillTransparency = scope:Computed(function(use): number
+					local _, _, t = upgradeLook(use(upgrade))
+					return t
+				end),
+				Text = scope:Computed(function(use): string
+					local up = use(upgrade)
+					return if up > 0 then `+{up}` else ""
+				end),
+			}),
+			-- R02: top-right "new" ✽ (over the padlock's corner: the padlock hides while it shows)
+			scope:New("TextLabel")({
+				Name = "New",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -1, 0, 0),
+				Size = UDim2.fromOffset(mark, mark),
+				BackgroundTransparency = 1,
+				Text = "✽",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Badge.New,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.2,
+				Visible = isNew,
+				ZIndex = 4,
+			}),
+			-- R02: bottom-left "better than worn" ▲ on a green plaque (over the bound mark's corner)
+			scope:New("TextLabel")({
+				Name = "Better",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 2, 1, -2),
+				Size = UDim2.fromOffset(mark, mark),
+				BackgroundColor3 = Theme.Badge.Better,
+				Text = "▲",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Badge.BetterText,
+				Visible = better,
+				ZIndex = 4,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					scope:New("UIStroke")({ Color = Theme.Shade, Thickness = 1 }),
+				},
+			}),
+			-- R02: cannot be used yet: a dark veil over the icon and a red strip "Lv 42" / "×" at the bottom
+			scope:New("Frame")({
+				Name = "Blocked",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Theme.Shade,
+				BackgroundTransparency = 0.55,
+				Visible = scope:Computed(function(use): boolean
+					return use(blocked) ~= ""
+				end),
+				ZIndex = 3,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("TextLabel")({
+						Name = "Req",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.fromScale(0, 1),
+						Size = UDim2.new(1, 0, 0, math.max(PLAQUE, math.floor(size * 0.24))),
+						BackgroundColor3 = Theme.Badge.Req,
+						BackgroundTransparency = 0.1,
+						Text = blocked,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Tiny,
+						TextColor3 = Theme.Badge.ReqText,
+						ZIndex = 3,
+						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					}),
+				},
 			}),
 			-- Padlock (S20): protected from selling, dismantling and trading
 			-- S119: both marks as silhouettes in the glyph colour once loaded.
@@ -262,7 +436,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Size = UDim2.fromOffset(14, 14),
 				Visible = scope:Computed(function(use): boolean
 					local i = use(item)
-					return i ~= nil and i.locked == true
+					return i ~= nil and i.locked == true and not use(isNew)
 				end),
 				ZIndex = 3,
 				Label = { TextScaled = true },
@@ -297,7 +471,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			ArtIcon(scope, {
 				Name = "Bound",
 				Key = UiArt.hud("bound"),
-				Glyph = "🔑",
+				Glyph = "◎", -- R02: a ring of chain, not a key (a key read as "open")
 				GlyphColor = roles.TextMuted,
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.new(0, 3, 1, -1),
@@ -305,7 +479,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Visible = scope:Computed(function(use): boolean
 					local i = use(item)
 					local d = use(def)
-					return i ~= nil and i.bound and d ~= nil and d.category == "equipment"
+					return i ~= nil and i.bound and d ~= nil and d.category == "equipment" and not use(better)
 				end),
 				ZIndex = 3, -- W28: above the rarity frame's corner stud
 				Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },

@@ -36,23 +36,72 @@ describe("UiPalette (S135)", function()
 		end
 	end)
 
-	it("keeps the owner's wooden board (2026-12-09), the mock-up's iron and the parchment for the wiki", function()
-		expect(UiPalette.paper.surface).toBe("#2E2219")
-		expect(UiPalette.paper.text).toBe("#F6F0E7")
-		expect(UiPalette.parchment.surface).toBe("#EFE3C6")
-		expect(UiPalette.iron.surface).toBe("#2A2016")
-		expect(UiPalette.iron.raised).toBe("#3B2E1C")
-		expect(UiPalette.iron.text).toBe("#F3E6C4")
-		expect(UiPalette.brass.line).toBe("#B89B5E")
-		-- the board is dark: white text on it and on the wood around it, the stone tabs, the plaque
-		expect(Contrast.contrast(UiPalette.paper.text, UiPalette.paper.surface) >= 7).toBe(true)
-		expect(Contrast.contrast(UiPalette.paper.text, UiPalette.wood.base) >= UiPalette.MIN_TEXT).toBe(true)
-		expect(Contrast.contrast(UiPalette.stone.text, UiPalette.stone.selected) >= UiPalette.MIN_TEXT).toBe(true)
-		for _, group in { UiPalette.wood, UiPalette.stone, UiPalette.parchment } do
-			for _, hex in group :: any do
-				expect(isHex(hex)).toBe(true)
+	it(
+		"keeps family A (R02 F0a): the navy board, the navy iron, the amber button and the parchment for the wiki",
+		function()
+			expect(UiPalette.paper.surface).toBe("#1E2230")
+			expect(UiPalette.paper.raised).toBe("#262B3C")
+			expect(UiPalette.paper.sunken).toBe("#151925")
+			expect(UiPalette.paper.accent).toBe(UiPalette.accent.base)
+			expect(UiPalette.iron.surface).toBe("#1B2230")
+			expect(UiPalette.iron.raised).toBe("#2A3344")
+			expect(UiPalette.iron.border).toBe(UiPalette.brass.frame)
+			expect(UiPalette.parchment.surface).toBe("#EFE3C6")
+			expect(UiPalette.wood.base).toBe("#3E2C1F")
+			expect(UiPalette.brass.light).toBe("#F3D9A0")
+			expect(UiPalette.brass.dark).toBe("#4E3416")
+			-- the board is dark: light text on it (AAA) and on the oak around it, the stone tabs, the plaque
+			expect(Contrast.contrast(UiPalette.paper.text, UiPalette.paper.surface) >= 7).toBe(true)
+			expect(Contrast.contrast(UiPalette.paper.text, UiPalette.paper.raised) >= 7).toBe(true)
+			expect(Contrast.contrast(UiPalette.paper.textMuted, UiPalette.paper.sunken) >= UiPalette.MIN_TEXT).toBe(
+				true
+			)
+			expect(Contrast.contrast(UiPalette.paper.text, UiPalette.wood.base) >= UiPalette.MIN_TEXT).toBe(true)
+			expect(Contrast.contrast(UiPalette.stone.text, UiPalette.stone.selected) >= UiPalette.MIN_TEXT).toBe(true)
+			-- amber: dark text on every tone of the primary button, the amber itself an edge on the board
+			for _, tone in { "base", "top", "hot" } do
+				local bg = (UiPalette.accent :: any)[tone]
+				expect(Contrast.contrast(UiPalette.accent.text, bg) >= UiPalette.MIN_TEXT).toBe(true)
+			end
+			expect(Contrast.contrast(UiPalette.accent.base, UiPalette.paper.surface) >= UiPalette.MIN_EDGE).toBe(true)
+			expect(Contrast.contrast(UiPalette.accent.base, UiPalette.paper.sunken) >= UiPalette.MIN_EDGE).toBe(true)
+			for _, group in
+				{
+					UiPalette.wood,
+					UiPalette.stone,
+					UiPalette.parchment,
+					UiPalette.accent,
+					UiPalette.upgrade,
+					UiPalette.badge,
+					UiPalette.glow,
+					UiPalette.slot,
+					UiPalette.itemTip.delta,
+				}
+			do
+				for _, hex in group :: any do
+					expect(isHex(hex)).toBe(true)
+				end
 			end
 		end
+	)
+
+	it("covers the R02 marks: +N plaques, ▲, badges, the slot ring and the comparison colours", function()
+		local seen: { [string]: boolean } = {}
+		for _, pair in UiPalette.PAIRS do
+			seen[pair.what] = true
+		end
+		for _, key in { "better", "worse", "same" } do
+			expect(seen[`itemTip.delta.{key} on itemTip.surface`]).toBe(true)
+		end
+		for _, key in { "hover", "selected", "ok", "bad" } do
+			expect(seen[`slot.{key} on paper.surface`]).toBe(true)
+		end
+		expect(seen["upgrade.flameText on upgrade.flameDeep"]).toBe(true)
+		expect(seen["badge.urgentText on badge.urgent"]).toBe(true)
+		expect(seen["accent.text on accent.base"]).toBe(true)
+		-- the "same" comparison colour is quieter than the text it stands next to
+		local tip = UiPalette.itemTip
+		expect(Contrast.contrast(tip.delta.same, tip.surface) < Contrast.contrast(tip.text, tip.surface)).toBe(true)
 	end)
 
 	it("every pair meets its minimum (text 4.5:1, edges 3:1)", function()

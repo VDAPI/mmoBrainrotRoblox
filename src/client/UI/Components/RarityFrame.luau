@@ -1,5 +1,8 @@
 --!strict
 -- W28: the one place that draws an item's rarity frame (owner: "ramki itemów uni itp. grubsze i bardziej widoczne").
+-- R02 F0b-2: every rarity also has its own shape (Logic/RarityFrame.shape: studs, Heroic's inner rim, Legendary /
+-- Mythic corner fittings, crest diamond / gem, outer light), readable in greyscale; slot states (hover, selection,
+-- drop hints) draw a ring outside the slot in ItemSlot and never replace the frame (`Override` stays for old callers).
 -- Used by ItemSlot (every item cell: backpack, equipment, deposit, shop, loot, trade, mail, smith...), the item
 -- tooltip border and the ground loot label. Geometry comes from Logic/RarityFrame (scaled to the slot size).
 --   RarityFrame.color(id)                      full-saturation identity colour (Data/Rarities `color`)
@@ -39,6 +42,7 @@ local SHIMMER_REACH = 0.75 -- gradient offset at which the light is out of the f
 local PULSE_PERIOD = 2.8 -- seconds of one Mythic glow breath
 local PULSE_LOW, PULSE_HIGH = 0.82, 0.3 -- glow transparency at rest / at its peak
 local STEP = 1 / 30
+local COMMON_LIFT = 0.15
 local VISIBILITY_EVERY = 0.4
 
 type Anim = { kind: "shimmer" | "pulse", target: Instance, shown: boolean }
@@ -189,25 +193,28 @@ end
 export type StrokeProps = {
 	Rarity: UsedAs<number?>, -- rarity id of the item, nil = empty slot
 	Size: number, -- slot side (px)
-	Override: UsedAs<Override?>, -- drop hint / selection outline (plain, no rarity look)
+	Override: UsedAs<Override?>?, -- a plain outline in place of the band (R02: ItemSlot no longer uses it)
 	EmptyColor: Color3,
 	EmptyTransparency: number,
 }
 
 -- The slot's frame band: an inner stroke (never wider than the slot, so grids with 4 px gaps stay clean).
 function RarityFrame.stroke(scope: Scope, props: StrokeProps): Instance
+	local function override(use: Fusion.Use): Override?
+		return if props.Override ~= nil then use(props.Override) else nil
+	end
 	return scope:New("UIStroke")({
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		BorderStrokePosition = Enum.BorderStrokePosition.Inner,
 		Thickness = scope:Computed(function(use): number
-			local o = use(props.Override)
+			local o = override(use)
 			if o then
 				return o.thickness
 			end
 			return Geometry.band(use(props.Rarity), props.Size)
 		end),
 		Color = scope:Computed(function(use): Color3
-			local o = use(props.Override)
+			local o = override(use)
 			if o then
 				return o.color
 			end
@@ -216,14 +223,18 @@ function RarityFrame.stroke(scope: Scope, props: StrokeProps): Instance
 				return props.EmptyColor
 			end
 			local r = Rarities.get(id)
-			return if r.frame.gradient then Theme.Plain else r.color -- the gradient carries the colour
+			if r.frame.gradient then
+				return Theme.Plain -- the gradient carries the colour
+			end
+			-- R02 (hud.sloty): Common ~15% lighter, so it does not sink into the navy board
+			return if id == Rarities.COMMON then Theme.mix(r.color, Theme.Plain, COMMON_LIFT) else r.color
 		end),
 		Transparency = scope:Computed(function(use): number
-			return if use(props.Rarity) ~= nil or use(props.Override) ~= nil then 0 else props.EmptyTransparency
+			return if use(props.Rarity) ~= nil or override(use) ~= nil then 0 else props.EmptyTransparency
 		end),
 		[Children] = scope:Computed(function(use, s: Scope): Instance?
 			local id = use(props.Rarity)
-			if not id or use(props.Override) ~= nil then
+			if not id or override(use) ~= nil then
 				return nil
 			end
 			local r = Rarities.get(id)
@@ -304,10 +315,49 @@ local function stud(s: Scope, at: Vector2, inset: number, side: number, color: C
 	})
 end
 
-local CORNERS = { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) }
+local CORNER_AT: { [string]: Vector2 } = {
+	tl = Vector2.new(0, 0),
+	tr = Vector2.new(1, 0),
+	bl = Vector2.new(0, 1),
+	br = Vector2.new(1, 1),
+}
 
--- Over the icon's margin (ZIndex 2, under the count / "+N" plaques at 3): keyline, inner glow, corner studs.
--- Built again only when the rarity changes, nothing at all for an empty slot.
+-- The brass ramp of a fitting, tinted by the rarity (light top-left, dark bottom-right).
+local fittingRamps: { [number]: ColorSequence } = {}
+local function fittingRamp(r: Rarities.RarityDef): ColorSequence
+	local cached = fittingRamps[r.id]
+	if cached then
+		return cached
+	end
+	local sequence = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Theme.mix(accent(r), Theme.Brass.Light, 0.5)),
+		ColorSequenceKeypoint.new(0.5, r.color),
+		ColorSequenceKeypoint.new(1, Theme.mix(r.color, Theme.Brass.Dark, 0.55)),
+	})
+	fittingRamps[r.id] = sequence
+	return sequence
+end
+
+-- One arm of an L-shaped corner fitting (R02 hud.sloty P2: Legendary and Mythic), lying over the band.
+local function arm(s: Scope, r: Rarities.RarityDef, at: Vector2, horizontal: boolean, long: number, thick: number)
+	return s:New("Frame")({
+		Name = "Fitting",
+		AnchorPoint = at,
+		Position = UDim2.fromScale(at.X, at.Y),
+		Size = if horizontal then UDim2.fromOffset(long, thick) else UDim2.fromOffset(thick, long),
+		BackgroundColor3 = Theme.Plain,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		[Children] = {
+			s:New("UIGradient")({ Color = fittingRamp(r), Rotation = 45 }),
+			s:New("UIStroke")({ Color = Theme.Shade, Thickness = 1, Transparency = 0.3 }),
+		},
+	})
+end
+
+-- Over the icon's margin (ZIndex 2, under the count / "+N" plaques at 3): keyline, inner glow, and the rarity's SHAPE
+-- (Logic/RarityFrame.shape): studs, Heroic's inner rim, the corner fittings, the crest diamond / gem, the outer light.
+-- Built again only when the rarity changes, nothing at all for an empty slot. Interaction states never hide it (R02).
 function RarityFrame.front(scope: Scope, props: LayerProps): Instance
 	local surface = props.Surface or "paper"
 	return scope:New("Frame")({
@@ -322,11 +372,12 @@ function RarityFrame.front(scope: Scope, props: LayerProps): Instance
 				return {}
 			end
 			local r = Rarities.get(id)
+			local shape = Geometry.shape(id)
 			local size = props.Size
 			local band = Geometry.band(id, size)
 			local out: { Instance } = {}
 			if surface ~= "iron" then
-				-- dark outer edge: light colours (Unique yellow, Common grey) stand out on parchment
+				-- dark outer edge: light colours (Unique yellow, Common grey) stand out on the board
 				table.insert(
 					out,
 					s:New("Frame")({
@@ -346,9 +397,32 @@ function RarityFrame.front(scope: Scope, props: LayerProps): Instance
 					})
 				)
 			end
+			if shape.innerRim then
+				-- Heroic: a light 1 px rim just inside the band (blue on the navy board stays apart from it)
+				table.insert(
+					out,
+					s:New("Frame")({
+						Name = "InnerRim",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.new(1, -2 * band, 1, -2 * band),
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							s:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+								Thickness = 1,
+								Color = Theme.Slot.HeroicRim,
+								Transparency = 0.2,
+							}),
+						},
+					})
+				)
+			end
 			if r.frame.glow then
 				-- soft inner glow just inside the band (Heroic+); Mythic breathes
-				local mythic = id >= Rarities.MYTHIC
+				local mythic = shape.motion == "breathe"
 				local glowStroke = s:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 					BorderStrokePosition = Enum.BorderStrokePosition.Inner,
@@ -369,12 +443,70 @@ function RarityFrame.front(scope: Scope, props: LayerProps): Instance
 					animate(s, "pulse", glowStroke)
 				end
 			end
+			local outer = Geometry.outer(id, size)
+			if outer > 0 then
+				-- the rarity light outside the slot (inside the interaction ring)
+				table.insert(
+					out,
+					s:New("Frame")({
+						Name = "OuterGlow",
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						ZIndex = 0,
+						[Children] = {
+							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							s:New("UIStroke")({
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+								Thickness = outer,
+								Color = r.color,
+								Transparency = 0.6,
+							}),
+						},
+					})
+				)
+			end
 			local side = Geometry.stud(id, size)
-			if side > 0 then
-				local inset = 1.5 + band * 0.5
-				for _, at in CORNERS do
-					table.insert(out, stud(s, at, inset, side, accent(r)))
+			local inset = 1.5 + band * 0.5
+			for _, corner in shape.studs do
+				table.insert(out, stud(s, CORNER_AT[corner], inset, side, accent(r)))
+			end
+			local long = Geometry.fitting(id, size)
+			if long > 0 then
+				local thick = math.max(2, band)
+				for _, at in CORNER_AT do
+					table.insert(out, arm(s, r, at, true, long, thick))
+					table.insert(out, arm(s, r, at, false, long, thick))
+					if shape.lace then
+						-- Mythic: a small stud where the two arms meet the slot's inner corner
+						local lace = math.max(4, math.floor(side * 0.7))
+						table.insert(out, stud(s, at, thick + lace * 0.5, lace, accent(r)))
+					end
 				end
+			end
+			local crest = Geometry.crest(id, size)
+			if crest > 0 then
+				local top = shape.crest == "diamond"
+				table.insert(
+					out,
+					s:New("Frame")({
+						Name = if top then "Crest" else "Gem",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.new(0.5, 0, if top then 0 else 1, if top then band * 0.5 else -band * 0.5),
+						Size = UDim2.fromOffset(crest, crest),
+						Rotation = 45,
+						BackgroundColor3 = if top then Theme.Brass.Light else accent(r),
+						ZIndex = 2,
+						[Children] = {
+							s:New("UIGradient")({
+								Color = if top
+									then ColorSequence.new(Theme.Plain, r.color)
+									else ColorSequence.new(Theme.Plain, Theme.mix(r.color, Theme.Shade, 0.4)),
+								Rotation = 45,
+							}),
+							s:New("UIStroke")({ Color = Theme.Shade, Thickness = 1, Transparency = 0.15 }),
+						},
+					})
+				)
 			end
 			return out
 		end) :: any,

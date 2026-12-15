@@ -69,6 +69,9 @@ Theme.Brass = table.freeze({
 	Frame = Color3.fromHex(UiPalette.brass.frame),
 	Line = Color3.fromHex(UiPalette.brass.line),
 	Bright = Color3.fromHex(UiPalette.brass.bright),
+	-- R02 F0a: the brass ramp of family A (rims, okucia, rivets)
+	Light = Color3.fromHex(UiPalette.brass.light),
+	Dark = Color3.fromHex(UiPalette.brass.dark),
 })
 Theme.Resource = table.freeze({
 	Hp = Color3.fromHex(UiPalette.resource.hp),
@@ -76,6 +79,8 @@ Theme.Resource = table.freeze({
 	Energy = Color3.fromHex(UiPalette.resource.energy),
 	Exp = Color3.fromHex(UiPalette.resource.exp),
 	Track = Color3.fromHex(UiPalette.resource.track),
+	Shield = Color3.fromHex(UiPalette.resource.shield),
+	Heal = Color3.fromHex(UiPalette.resource.heal),
 })
 Theme.Zone = table.freeze({
 	Green = Color3.fromHex(UiPalette.zone.green),
@@ -84,10 +89,13 @@ Theme.Zone = table.freeze({
 })
 -- S136: zone colours as text on iron, medals (rankings, arena, tournaments), monster plates, chat channels, and the
 -- background transparency of HUD tiles / plates and of their badges (Data/UiPalette, pairs tested on the brightest world).
-local function hexes(t: { [string]: string }): { [string]: Color3 }
+-- A nested table (itemTip.delta) is skipped: it gets its own role table.
+local function hexes(t: { [string]: any }): { [string]: Color3 }
 	local out = {}
 	for key, hex in t do
-		out[string.upper(string.sub(key, 1, 1)) .. string.sub(key, 2)] = Color3.fromHex(hex)
+		if type(hex) == "string" then
+			out[string.upper(string.sub(key, 1, 1)) .. string.sub(key, 2)] = Color3.fromHex(hex)
+		end
 	end
 	return table.freeze(out)
 end
@@ -105,6 +113,24 @@ Theme.ItemTip = hexes(UiPalette.itemTip :: any)
 -- tabs, section bars and plain buttons (Data/UiPalette wood / stone; UI/Wood draws them).
 Theme.Wood = hexes(UiPalette.wood :: any)
 Theme.Stone = hexes(UiPalette.stone :: any)
+-- R02 F0a (family A "Iron and amber"): the amber of the primary button and of every "on" state (Base, Top, Hot, Deep,
+-- Text, EdgeLight, EdgeDark, Glow), the item tooltip's comparison (Better, Worse, Same), the "+N" plaque (Low, Mid,
+-- Flame, FlameDeep, FlameText), slot and menu marks (Better, New, Waiting, Urgent, Req, Bound and their texts), the
+-- glow of readiness (Ready, Lamp, Hot) and the item slot's face and state ring (Data/UiPalette).
+Theme.Accent = hexes(UiPalette.accent :: any)
+Theme.ItemTipDelta = hexes(UiPalette.itemTip.delta :: any)
+Theme.Upgrade = hexes(UiPalette.upgrade :: any)
+Theme.Badge = hexes(UiPalette.badge :: any)
+Theme.Glow = hexes(UiPalette.glow :: any)
+Theme.Slot = hexes(UiPalette.slot :: any)
+-- R02 F0a (hud.sloty P1): the state ring of an item slot lies OUTSIDE it (Ring px out, RingWidth thick) so the rarity
+-- frame always stays; a hovered / selected slot rises by Lift px; grids keep at least Gap px between slots.
+Theme.RarityFrame = table.freeze({
+	Ring = 5,
+	RingWidth = 2,
+	Lift = 2,
+	Gap = 6,
+})
 Theme.HudAlpha = UiPalette.HUD_ALPHA
 Theme.BadgeAlpha = UiPalette.BADGE_ALPHA
 
@@ -194,7 +220,10 @@ Theme.Fonts = {
 
 -- Sizes are in pixels at the base resolution; UIScale adapts them to the screen.
 -- S135: Caption only for upper-case section labels; body text >= Small (17).
+-- R02 (owner 2026-12-15: smaller than the mock-ups, text >= 12 px at 1080p): Tiny for badges and plaques on slots
+-- and buttons (key hint, count, "+N", "Lv 42").
 Theme.TextSize = {
+	Tiny = 13,
 	Caption = 15,
 	Small = 17,
 	Body = 20,
@@ -229,6 +258,17 @@ Theme.Size = {
 	ModalWidth = 520,
 	-- UI plan, package C: a list row with a second line (Components/ListRow `Tall`)
 	RowHeightTall = 64,
+	-- R02 F0b-2 controls (hud.kontrolki, ~85% of the mock-up): the switch's groove, a select / segmented strip, the
+	-- slider's groove and knob, its value box, the key hint plaque of an icon button
+	ToggleWidth = 56,
+	ToggleHeight = 24,
+	ControlHeight = 36,
+	SegmentHeight = 30,
+	SliderTrack = 8,
+	SliderKnob = 20,
+	ValueWidth = 44,
+	ValueHeight = 24,
+	KeyHint = 16,
 }
 
 Theme.Corner = {
@@ -274,7 +314,8 @@ Theme.Anim = {
 	PressScaleIcon = 0.92,
 	PressSpeed = 40,
 	-- W28: the pale "ghost" of lost HP holds this long, then drains to the new value
-	BarGhostHold = 0.35,
+	-- R02 F0a: 0.6 s (W28 0.35), long enough to read the size of the hit
+	BarGhostHold = 0.6,
 	BarGhost = TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	-- W28: a low HP bar breathes (one way of the loop) and toasts fade out over this time
 	BarPulse = TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
