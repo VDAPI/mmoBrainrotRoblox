@@ -4816,6 +4816,10 @@ return {
 				session = "2026-12-09",
 				why = "owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats",
 			},
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): upgrades 25% cheaper (stone 30 x2, effect stone 45, dust 10, shards 40, crystal 60: at most 165 a week instead of 235) and Gladiator's Edge 1000 (was 1500): at 294 tokens a week (3 matches a day, 50% wins) the first look takes about 7 weeks instead of about 17 after the upgrades; the other looks stay the long goal",
+			},
 		},
 		["Arena:BLESSING_PRICE*"] = {
 			{
@@ -8817,6 +8821,12 @@ return {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes",
+			},
+		},
+		["LootTables:byId.ashOrc.variantMaterials.elite2[reroll_stone]*"] = {
+			{
+				session = "2026-12-15",
+				why = "shop audit (owner accepted): a small free PvE road to the Stone of Bonus Transmutation, 2% from every Elite II (respawn 5-8 min: about one stone per 3-5 hours of one Elite II); the arena (2 a week) stays the faster free road, the Dragon Shop (10 a day) the paid one",
 			},
 		},
 		["LootTables:byId.ashOrc.variantMaterials.elite2[rare_emberheart].chance nil 0*"] = {

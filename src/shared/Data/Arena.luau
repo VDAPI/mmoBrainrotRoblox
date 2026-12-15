@@ -222,7 +222,7 @@ end
 for _, entry: any in
 	{
 		-- 2026-12-09 (owner): exclusive looks, never sold anywhere else (Data/Cosmetics obtain.arena = "shop")
-		{ id = "weapon_gladiator", price = 1500, group = "look" },
+		{ id = "weapon_gladiator", price = 1000, group = "look" },
 		{ id = "mountskin_gladiator", price = 2000, group = "look" },
 		{ id = "weapon_arenastar", price = 2400, group = "look" },
 		{ id = "frame_gladiator", price = 250, group = "cosmetic" },
@@ -236,14 +236,15 @@ end
 -- 2026-12-09 (owner: "the arena shop feels useless"): the smith's stones and essence with small weekly limits, so the
 -- arena is a second road to upgrades next to the dungeons and the Dragon Shop, never the only one and never a farm
 -- (the 600-a-week cap buys all of it with room left for looks). Bound on pickup (Data/Binding "currency"); essence by
--- the level bands of the Huntmaster's (Data/HuntShop), one purchase a week each.
+-- the level bands of the Huntmaster's (Data/HuntShop), one purchase a week each. Shop audit 2026-12-15: the upgrades
+-- 25% cheaper and the first look 1000, so a player of 3 matches a day reaches a look in about 7 weeks, not 17.
 for _, entry: any in
 	{
-		{ key = "reroll_stone", id = "reroll_stone", n = 1, price = 40, weeklyLimit = 2 },
-		{ key = "effect_stone", id = "effect_stone", n = 1, price = 60, weeklyLimit = 1 },
-		{ key = "essence_dust", id = "essence_dust", n = 10, price = 15, weeklyLimit = 1 },
-		{ key = "essence_shard", id = "essence_shard", n = 5, price = 50, level = 45, maxLevel = 69, weeklyLimit = 1 },
-		{ key = "essence_crystal", id = "essence_crystal", n = 1, price = 80, level = 70, weeklyLimit = 1 },
+		{ key = "reroll_stone", id = "reroll_stone", n = 1, price = 30, weeklyLimit = 2 },
+		{ key = "effect_stone", id = "effect_stone", n = 1, price = 45, weeklyLimit = 1 },
+		{ key = "essence_dust", id = "essence_dust", n = 10, price = 10, weeklyLimit = 1 },
+		{ key = "essence_shard", id = "essence_shard", n = 5, price = 40, level = 45, maxLevel = 69, weeklyLimit = 1 },
+		{ key = "essence_crystal", id = "essence_crystal", n = 1, price = 60, level = 70, weeklyLimit = 1 },
 	}
 do
 	table.insert(SHOP, {
