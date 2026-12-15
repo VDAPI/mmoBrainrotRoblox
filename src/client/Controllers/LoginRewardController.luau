@@ -124,7 +124,7 @@ function LoginRewardController.Init(registry)
 	WindowManager.Register({
 		id = "login",
 		titleKey = "window.login.title",
-		size = WindowManager.Size("M"), -- HUD R02: was 860 x 520
+		size = WindowManager.Size("L"), -- HUD R02: was 860 x 520 (7 day cells need the width)
 		build = function(s, close)
 			shownKey = keyNow() -- any opening counts as shown today
 			return LoginRewardWindow(s, {

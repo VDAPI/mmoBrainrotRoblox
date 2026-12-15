@@ -610,28 +610,31 @@ T.describe("Window sizes (HUD R02)", function()
 		end
 	end)
 
-	T.it("on a 1280 x 720 PC: centred under the top bar, L under a third of the screen, the pair side by side", function()
-		local k = UiScale.factor(1280, 720, false)
-		local canvas = { w = 1280 / k, h = 720 / k }
-		local bar = UiScale.TOP_BAR / k
-		local layer = { left = 0, top = bar + WindowFrame.TOP_GAP, right = canvas.w, bottom = canvas.h }
-		for class, size in WindowFrame.SIZES do
-			local frame = WindowFrame.rect(canvas, size, nil, false, bar)
-			T.expect({ class, inside(frame.window, layer) }).toEqual({ class, true })
-			local share = (size.w * size.h) / (canvas.w * canvas.h)
-			T.expect({ class, share <= 0.32 }).toEqual({ class, true })
+	T.it(
+		"on a 1280 x 720 PC: centred under the top bar, L under a third of the screen, the pair side by side",
+		function()
+			local k = UiScale.factor(1280, 720, false)
+			local canvas = { w = 1280 / k, h = 720 / k }
+			local bar = UiScale.TOP_BAR / k
+			local layer = { left = 0, top = bar + WindowFrame.TOP_GAP, right = canvas.w, bottom = canvas.h }
+			for class, size in WindowFrame.SIZES do
+				local frame = WindowFrame.rect(canvas, size, nil, false, bar)
+				T.expect({ class, inside(frame.window, layer) }).toEqual({ class, true })
+				local share = (size.w * size.h) / (canvas.w * canvas.h)
+				T.expect({ class, share <= 0.32 }).toEqual({ class, true })
+			end
+			-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
+			local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
+			local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
+			local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
+			T.expect(bag.bottom).toBe(service.bottom)
+			T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
+			T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
+			-- the narrowest PC (1024 px: 1707 virtual) still takes the pair
+			local narrow = 1024 / UiScale.factor(1024, 600, false)
+			T.expect(WindowFrame.BACKPACK.w + WindowFrame.PAIR_GAP + WindowFrame.SIZES.L.w <= narrow).toBe(true)
 		end
-		-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
-		local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
-		local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
-		local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
-		T.expect(bag.bottom).toBe(service.bottom)
-		T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
-		T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
-		-- the narrowest PC (1024 px: 1707 virtual) still takes the pair
-		local narrow = 1024 / UiScale.factor(1024, 600, false)
-		T.expect(WindowFrame.BACKPACK.w + WindowFrame.PAIR_GAP + WindowFrame.SIZES.L.w <= narrow).toBe(true)
-	end)
+	)
 
 	T.it("on a 667 x 375 phone: every class covers the screen the same way and keeps 280 px of content", function()
 		local device = PhoneHud.DEVICES[2]

@@ -55,6 +55,21 @@ local function number(path: string, pattern: string): number
 	return tonumber(value) :: number
 end
 
+-- HUD R02: a registered window's width from `size = Vector2.new(w, ...)` or `size = WindowManager.Size("M")`
+-- (Logic/WindowFrame.SIZES); `prefix` narrows the search to one registration.
+local function windowWidth(path: string, prefix: string?): number
+	local source = read(path)
+	local start = if prefix then string.match(source, prefix .. "()") else 1
+	assert(start, `{path}: {prefix}`)
+	local rest = string.sub(source, start :: number)
+	local literal = string.find(rest, "size = Vector2%.new%(")
+	local class = string.find(rest, 'size = WindowManager%.Size%("%u"%)')
+	if class and (not literal or class < literal) then
+		return WindowFrame.size(assert(string.match(rest, 'size = WindowManager%.Size%("(%u)"%)'))).w
+	end
+	return assert(tonumber(string.match(rest, "size = Vector2%.new%((%d+),")), `{path}: no window size`)
+end
+
 local TEXT = tokens("Theme.TextSize")
 local PADDING = tokens("Theme.Padding")
 
@@ -184,7 +199,7 @@ describe("uifit", function()
 	it("F4 no word of the login chest line is wider than the PC card beside its 'i'", function()
 		-- the window's content (less its padding and the scroll bar) in seven cells less the grid gap, less the card's
 		-- padding, the row's gap and the "i"
-		local window = number("src/client/Controllers/LoginRewardController.luau", "size = Vector2%.new%((%d+),")
+		local window = windowWidth("src/client/Controllers/LoginRewardController.luau")
 		local view = read("src/client/UI/Screens/LoginReward.luau")
 		expect(string.find(view, "local CHEST_TEXT = Theme.TextSize.Caption", 1, true) ~= nil).toBe(true)
 		local room = (window - 2 * PADDING.Large - 4) / 7 - 8 - 2 * 6 - 4 - 20
@@ -222,10 +237,8 @@ describe("uifit", function()
 		end
 		-- the quest journal's six tabs: in its PC window (QuestController's size less the window's padding and the
 		-- strip's edges for the selected tab's frame) and in the narrowest phone's window
-		local window = number(
-			"src/client/Controllers/QuestController.luau",
-			'id = "quests",%s+titleKey = "[%w%.]+",%s+size = Vector2%.new%((%d+),'
-		)
+		local window =
+			windowWidth("src/client/Controllers/QuestController.luau", 'id = "quests",%s+titleKey = "[%w%.]+",')
 		local edge = tokens("Theme.Stroke").Normal
 		local pc = window - 2 * PADDING.Large - 2 * edge
 		local phone = math.huge

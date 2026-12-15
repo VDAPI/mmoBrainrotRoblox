@@ -582,7 +582,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
 			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() + c.strip })
-			T.expect({ case.name, c.rows >= (if case.touch then 2 else 5) }).toEqual({ case.name, true })
+			-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 4 rows on PC in the L window (was 5)
+			T.expect({ case.name, c.rows >= (if case.touch then 2 else 4) }).toEqual({ case.name, true })
 			local h = c.list.bottom - c.list.top
 			T.expect({ case.name, c.rows * c.row + (c.rows - 1) * C.gap <= h }).toEqual({ case.name, true })
 			-- the full rows wherever two of them fit
