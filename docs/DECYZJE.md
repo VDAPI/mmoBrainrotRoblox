@@ -7246,3 +7246,13 @@
   2 stosy najbliższemu niezatrutemu potworowi w 8 m (max 10 nosicieli); wada: bezpośrednie trafienia −35%.
 - Kolory VFX: zieleń jadu (#7ACB3A, jaśniejsza mgła, mech kręgu), bez czerwieni. Dopiski poza pakietem: Context (1 wiersz
   groty), Movement.fire (zdarzenie sideł), HunterSnares.onSpring, CombatFxController („venom”, „venomJump”).
+### Łowca A P6d: Przewodnik i Harcownik (2026-12-15)
+- Ładunki odnowienia już istniały (Kapłan A I1: `Logic/Roll`, `castCharges`); `Logic/SkillCharges` tylko dolicza
+  ładunki z hooka (`HunterRules.Scout.CHARGE_HOOKS`, dziś tylko `disengage`). `disengageCharges` = dodatkowe ładunki
+  (Odwrót 1, ★ Nieuchwytny 2, razem max 3), bo hooki węzłów się sumują.
+- Wabik działa tylko na potwory (gracza nie da się zmusić do celowania): potwory walczące z łowcą w 20 m przez 2 s idą
+  do miejsca rzutu O1 i nie biją; bossy nie dają się nabrać. Na razie bez modelu i VFX wabika.
+- Głęboki Znak „nie spada”: na potworze Znak trwa 600 s (nowy rzut odświeża), na graczu zostaje czas umiejętności.
+- Okrzyk Nagonki: krąg Nagonki zostaje 6 s jako strefa `PartyAuraService` (drużyna +15% szybkości ataku, allyHaste).
+  Pojedynek: cel to gracz i nikt inny żywy w 20 m od żadnego z was. Dowódca: +10 pkt kryt. (critAdd) dla właściciela
+  Znaku i jego sojuszników. Szybki Znak skraca odnowienie przy rzucie (okno umiejętności pokazuje bazowe).

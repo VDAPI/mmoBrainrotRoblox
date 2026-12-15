@@ -220,6 +220,9 @@ export type Monster = typeof(setmetatable(
 		dashSpeed: number,
 		dashUntil: number,
 		dashOn: boolean,
+		-- Hunter A P6d (Decoy): the point it goes for instead of its target and until when (os.clock); nil = none
+		decoyAt: Vector3?,
+		decoyUntil: number?,
 	},
 	Monster
 ))
@@ -568,6 +571,8 @@ local agents: { [string]: { [string]: any } } = {}
 local pathBucket = Pursuit.newBucket(Combat :: any, os.clock())
 local WATER_COST = 10
 local WAYPOINT_SPACING = 6
+-- Hunter A P6d (Decoy): studs from the decoy where a monster stops and waits
+local DECOY_REACH = 3
 
 local function agentOf(self: Monster): { [string]: any }
 	local size = self.root.Size
@@ -1665,6 +1670,22 @@ function Monster.Step(self: Monster, now: number)
 	end
 	local dt = math.min(now - self.lastStep, 1)
 	self.lastStep = now
+	-- Hunter A P6d (Decoy): a chasing monster walks to the decoy and waits there (no blows) until it runs out
+	local decoy = self.decoyAt
+	if decoy and state == "chase" then
+		if now < (self.decoyUntil or 0) then
+			if distanceFlat(self.root.Position, decoy) > DECOY_REACH then
+				steerTo(self, decoy)
+			else
+				stop(self)
+			end
+			resetProgress(self, now) -- walking to the decoy is no stalling
+			self.ctx.moved(self)
+			return
+		end
+		self.decoyAt = nil
+		self.decoyUntil = nil
+	end
 	if state == "idle" then
 		regenerate(self, now, dt)
 		stepIdle(self, now)
@@ -1676,6 +1697,17 @@ function Monster.Step(self: Monster, now: number)
 		stepReturn(self, now)
 	end
 	self.ctx.moved(self)
+end
+
+-- Hunter A P6d (Decoy, HunterRules.Scout): for `seconds` the monster, while it chases, goes for the ground point `at`
+-- instead of its target (no blows; casts already started finish). Bosses never take the bait. False when refused.
+function Monster.Decoy(self: Monster, at: Vector3, seconds: number): boolean
+	if self.isBoss or self.state == "dead" or seconds <= 0 then
+		return false
+	end
+	self.decoyAt = at
+	self.decoyUntil = os.clock() + seconds
+	return true
 end
 
 -- S162e: whether its blow or shot reaches a target whose root is at `targetPosition` now (the chase test's "caught").

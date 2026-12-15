@@ -59,6 +59,7 @@ return {
 		{ path = "Data/HunterRules/Focus" },
 		{ path = "Data/HunterRules/Marksman" },
 		{ path = "Data/HunterRules/Momentum" },
+		{ path = "Data/HunterRules/Scout" }, -- P6d: the Guide and the Skirmisher
 		{ path = "Data/HunterRules/Snare" },
 		{ path = "Data/HunterRules/Trapper" }, -- Hunter A P6c: the Trapper's venom
 		{ path = "Data/HunterRules/Trophies" },

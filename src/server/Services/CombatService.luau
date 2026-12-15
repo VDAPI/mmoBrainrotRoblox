@@ -2562,9 +2562,10 @@ end
 -- S77 (ROZWOJ 11.5, 7.3): Vigilance (vigilanceMove, allyMove) and Warning (vigilanceGuard, allyGuard). A red zone
 -- started by a monster within 30 studs of a Scout gives the Scout's party within 40 studs a short bonus for the
 -- windup + 0.5 s; each kind has its own trigger, at most once per 8 s per Scout. Monsters only (no PvP zones).
+-- Hunter A P6d (HunterRules.Scout): the new nodes' hooks (vigilance, warning) add to the old ones.
 local VIGILANCE = {
-	{ hook = "vigilanceMove", key = "move" },
-	{ hook = "vigilanceGuard", key = "guard" },
+	{ hook = "vigilanceMove", node = "vigilance", key = "move" },
+	{ hook = "vigilanceGuard", node = "warning", key = "guard" },
 }
 
 local function vigilance(monster: any, ability: MonsterAbilities.Ability)
@@ -2588,7 +2589,7 @@ local function vigilance(monster: any, ability: MonsterAbilities.Ability)
 		local state = attackerState(scout)
 		local now = os.clock()
 		for _, kind in VIGILANCE do
-			local value = hook(scout, kind.hook)
+			local value = hook(scout, kind.hook) + hook(scout, kind.node)
 			local times = state.vigilance or {}
 			if value <= 0 or not Vigilance.ready(times[kind.key], now, zone) then
 				continue
