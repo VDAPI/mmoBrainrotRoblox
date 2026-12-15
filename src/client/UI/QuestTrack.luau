@@ -29,9 +29,12 @@ export type Target = { map: string, x: number?, z: number?, npc: string?, place:
 -- S134k: { kind = "contract", id = "contract_<level>" } one of the active ones (no id: the first the tracker shows).
 export type Focus = { kind: "side" | "contract", id: string? }?
 
+-- the tracked quest (Focus below); a local Track shows at once, before the save comes back
+local focus = scope:Value(nil :: Focus)
+
 return {
 	Tracked = scope:Value(true),
-	Focus = scope:Value(nil :: Focus),
+	Focus = focus,
 	Target = scope:Value(nil :: Target?),
 	Saved = saved,
 	-- the followed quests besides the story that are still active (keys, QuestFocus)
@@ -41,5 +44,15 @@ return {
 	-- the quests the tracker shows, in order (the story, the led one, the followed ones; fewer on a phone)
 	Shown = scope:Computed(function(use): { string }
 		return QuestFocus.tracker(use(saved), use(quests), use(PhoneLayout.Compact))
+	end),
+	-- Q-cele: the key of the led quest as the client sees it now (the local pick first; a quest that ended leads back
+	-- to the story), for the tracker's "Now" line and its highlighted entry
+	Lead = scope:Computed(function(use): string
+		local q = use(quests)
+		local key = QuestFocus.fromLegacy(use(focus))
+		if key ~= QuestFocus.MAIN and not QuestFocus.isActive(key, q) then
+			return QuestFocus.MAIN
+		end
+		return key
 	end),
 }
