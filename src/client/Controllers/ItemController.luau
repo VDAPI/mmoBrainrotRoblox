@@ -327,8 +327,20 @@ function ItemController.UsePotion(kind: string)
 end
 
 -- Primary action of a slot (double click / tap again).
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P8): the action menu (defined below) for a second tap on touch.
+local openMenu: (slotId: string) -> ()
+
+local function touching(): boolean
+	return UserInputService:GetLastInputType() == Enum.UserInputType.Touch
+end
+
 function ItemController.Activate(slotId: string)
 	local kind, rest = parse(slotId)
+	if (kind == "gv" or (kind == "inv" and DragDrop.VaultHandler ~= nil)) and touching() then
+		-- touch with the guild stash open: a second tap asks (Take / Put in) instead of acting at once
+		openMenu(slotId)
+		return
+	end
 	if kind == "inv" then
 		local index = tonumber(rest) :: number
 		local item = ItemController.ItemAt(slotId)
@@ -463,20 +475,39 @@ function ItemController.CloseMenu()
 end
 
 -- Action menu of a held slot (touch, S29): what a tap-tap or drag could do, as buttons.
-local function openMenu(slotId: string)
+openMenu = function(slotId: string)
 	local kind, rest = parse(slotId)
 	local item = ItemController.ItemAt(slotId)
 	local def = item and Items.get(item.id)
-	if not item or not def or (kind ~= "inv" and kind ~= "eq") then
+	if not item or not def or (kind ~= "inv" and kind ~= "eq" and kind ~= "gv") then
 		return
 	end
 	local options: { ActionMenu.Option } = {}
-	if kind == "inv" then
+	if kind == "gv" then
+		-- 2026-12-15 (skarbiec P8): a guild stash item
+		table.insert(options, {
+			label = Text.now("inventory.action.vaultTake"),
+			variant = "primary",
+			run = function()
+				invoke("GuildTakeItem", tonumber(rest), nil)
+			end,
+		})
+	elseif kind == "inv" then
 		local index = tonumber(rest) :: number
+		local vault = DragDrop.VaultHandler
+		if vault then
+			table.insert(options, {
+				label = Text.now("inventory.action.vaultPut"),
+				variant = "primary",
+				run = function()
+					vault(index)
+				end,
+			})
+		end
 		if def.slot then
 			table.insert(options, {
 				label = Text.now("inventory.action.equip"),
-				variant = "primary",
+				variant = if vault then "secondary" else "primary",
 				run = function()
 					ItemController.Equip(index, nil)
 				end,
@@ -491,7 +522,7 @@ local function openMenu(slotId: string)
 			end
 			table.insert(options, {
 				label = Text.now(label),
-				variant = "primary",
+				variant = if vault then "secondary" else "primary",
 				run = function()
 					ItemController.Use(index)
 				end,

@@ -57,11 +57,11 @@ local function logLine(use: Fusion.Use, entry: any): string
 	elseif entry.k == "level" then
 		args.level = entry.a
 	end
-	return `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{Common.stamp(tonumber(entry.t) or 0)}</font>  {Text.get(
-		use,
-		`guild.log.{entry.k}`,
-		args
-	)}`
+	local text = Text.get(use, `guild.log.{entry.k}`, args)
+	if entry.w then
+		text = `<font color="{Theme.hex(Theme.Paper.Danger)}">{text}</font>` -- 2026-12-15 (skarbiec P5): a big withdrawal
+	end
+	return `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{Common.stamp(tonumber(entry.t) or 0)}</font>  {text}`
 end
 
 local function Overview(scope: Scope, showModal: (spec: any) -> ()): Instance

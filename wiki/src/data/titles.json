@@ -25,6 +25,7 @@
     {"color":"#A884FF","id":"path_arcanist","name":{"en":"Arcanist","pl":"Arkanista"},"req":{"kind":"mainPath","path":"arcanist"}},
     {"color":"#F2C94C","id":"vip","name":{"en":"VIP","pl":"VIP"},"req":{"kind":"vip"}},
     {"color":"#F0D27A","id":"weekly_diligent","name":{"en":"Most Diligent of the Week","pl":"Najpilniejszy Tygodnia"},"req":{"days":7,"kind":"timed"}},
+    {"color":"#E8C66A","id":"guild_patron","name":{"en":"Guild Patron","pl":"Mecenas Gildii"},"req":{"kind":"timed"}},
     {"color":"#C0262D","id":"bloodmoon","name":{"en":"Crimson","pl":"Krwawy"},"req":{"days":7,"kind":"timed"}},
     {"color":"#F2C14E","id":"tourney_champion","name":{"en":"Champion of Vaelthorn","pl":"Czempion Vaelthorn"},"req":{"days":7,"kind":"timed"}},
     {"color":"#B07A4A","id":"arena_bronze","name":{"en":"Bronze Gladiator","pl":"Gladiator Brązu"},"req":{"kind":"arenaSeason","tier":"bronze"}},

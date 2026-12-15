@@ -6825,3 +6825,14 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## 2026-12-15 audyt-spolecznosc: skarbiec gildii
+- Wpłaty do kasy nie dają EXP gildii (złoto można kupić = pay2win). Nagroda wpłacających to tylko ozdoba: 3 mecenasów
+  tygodnia (złoto + wartość sklepowa odłożonych przedmiotów minus zabranych) dostaje pocztą tytuł czasowy `guild_patron`
+  na 7 dni (`once` na gildię, tydzień i członka) i wpis w kronice; podium na żywo w zakładce Skarbiec.
+- Ruchy złota i schowka idą do osobnej księgi skarbca (`guild.ledger`, 250 wpisów, pobierana na żądanie `GuildLedger`),
+  nie do kroniki; kronika dostaje wydatki (ulepszenia, uczty) i na czerwono wypłaty ponad 10% kasy.
+- Karencja 48 h po dołączeniu / zmianie rangi na wypłatę złota i branie przedmiotów (nie przywódca); limitu dla
+  przywódcy nie ma (zbędna opcja, GUST). Stos w schowku liczy się do dziennego limitu jako 1 przedmiot na 25 sztuk.
+- Nazwy: zakładka „Skarbiec”, złoto „Kasa gildii”, siatka „Schowek gildii”. Cel kasy wybiera ranga z prawem ulepszeń
+  (`GuildSetBankGoal`), bez wyboru: najtańszy dostępny poziom umiejętności.

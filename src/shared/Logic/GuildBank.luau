@@ -252,7 +252,7 @@ function GuildBank.setGoal(guild: GuildData?, key: string, kind: string, id: str
 		if type(current) == "table" and current.k == kind and current.id == id then
 			return false, "guild.error.sameGoal"
 		end
-		guild.bankGoal = { k = kind, id = id }
+		guild.bankGoal = { k = kind :: string, id = id }
 	else
 		return false, "error.badRequest"
 	end
