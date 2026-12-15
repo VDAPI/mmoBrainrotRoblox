@@ -129,6 +129,8 @@ ach("elite3", "combat", "eliteKills", 2500, 25, { after = "elite2", reward = { c
 ach("elite2_1", "combat", "elite2Kills", 10, 10)
 ach("elite2_2", "combat", "elite2Kills", 100, 25, { after = "elite2_1" })
 ach("elite2_3", "combat", "elite2Kills", 500, 50, { after = "elite2_2", reward = { shards = 20 } })
+-- owner 2026-12-15 (pets variant A): "Treasurer", the free way to the fox (the treasure pet), as pet_duelist
+ach("pet_treasurer", "combat", "elite2Kills", 50, 10, { after = "elite2_1" })
 ach("dodge1", "combat", "dodged", 25, 5)
 ach("dodge2", "combat", "dodged", 250, 10, { after = "dodge1" })
 ach("dodge3", "combat", "dodged", 1000, 25, { after = "dodge2", reward = { title = "ach_elusive" } })
@@ -137,6 +139,9 @@ ach("pvp1", "combat", "pvpKills", 10, 10)
 ach("pvp2", "combat", "pvpKills", 100, 25, { after = "pvp1" })
 ach("duel1", "combat", "duelsWon", 10, 5)
 ach("duel2", "combat", "duelsWon", 50, 10, { after = "duel1" })
+-- owner 2026-12-15 (pets variant A, Data/PetLevels.FREE): the free way to the frog (the guard pet); the pet is not a
+-- reward.cosmetic (it stays for sale), AchievementService grants it
+ach("pet_duelist", "combat", "duelsWon", 20, 10, { after = "duel1" })
 ach("arena1", "combat", "arenaWins", 25, 10)
 ach("arena2", "combat", "arenaWins", 200, 25, { after = "arena1" })
 -- S151c: a complete region of the bestiary (every monster and boss of it at the last tier, Data/Bestiary)

@@ -724,6 +724,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						-- S151: achievement toasts
 						row(scope, 4, "menu.achToasts", toggle(scope, "achToasts", true), "menu.achToasts.info"),
 						row(scope, 5, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
+						-- owner 2026-12-15 ("let everyone shape the HUD"): the pet's ring by the portrait
+						row(scope, 6, "menu.petRing", toggle(scope, "petRing", true), "menu.petRing.info"),
 					},
 				}),
 				codeRow(scope),

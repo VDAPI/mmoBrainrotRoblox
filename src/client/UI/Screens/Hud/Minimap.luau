@@ -1223,6 +1223,34 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 				end
 			end
+			-- Hunter A P5 (Sighting, TrophyService): Elites, Elite II and bosses a hunter of the party spots, beyond what
+			-- the disc shows, as edge markers in their plate colour (bosses orange)
+			local spotted = State.Get({ "huntSpotted" })
+			if type(spotted) == "table" and spotted.map == currentMap and type(spotted.list) == "table" then
+				for _, spot in spotted.list do
+					if type(spot) ~= "table" or type(spot.x) ~= "number" or type(spot.z) ~= "number" then
+						continue
+					end
+					local dx, dz = spot.x - root.Position.X, spot.z - root.Position.Z
+					local distance = math.sqrt(dx * dx + dz * dz)
+					local spotBoss = spot.kind == "boss"
+					if distance <= range + (if spotBoss then 0 else eliteBonus) then
+						continue -- the monster's own mark (when it is streamed in)
+					end
+					local direction = at(spot.x - offset.X, spot.z - offset.Z) - pixel
+					if direction.Magnitude > 0 then
+						table.insert(pins, {
+							distance = distance,
+							unit = direction.Unit,
+							size = if spotBoss then 19 elseif spot.kind == "elite2" then 17 else 14,
+							color = if spotBoss
+								then Theme.Plate.Boss
+								elseif spot.kind == "elite2" then Theme.Plate.Elite2
+								else Theme.Plate.Elite,
+						})
+					end
+				end
+			end
 			-- more than the pool: Elites first, then the nearest
 			if #seen > MONSTER_DOTS then
 				table.sort(seen, function(a, b): boolean

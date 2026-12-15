@@ -681,9 +681,24 @@ local Config = {
 		useMoveLimit = 3,
 	},
 	-- Owner 2026-12-10 (the first hour): the golden world guide keeps leading a new character after the tutorial, up to
-	-- this level (Logic/StoryGuide); not a balance number.
+	-- this level (Logic/StoryGuide); not a balance number. start-R02 (owner 2026-12-15): 15 -> 20, the end of chapter I.
 	Onboarding = {
-		guideMaxLevel = 15,
+		guideMaxLevel = 20,
+		-- start-R02 (owner 2026-12-15, Logic/HudReveal): the HUD grows with the level after the tutorial; a view not
+		-- listed shows when the tutorial ends. `peek`: from this level the views of a later level (`locked`) stand
+		-- grey with a padlock and their level; the others stay hidden until their level.
+		hud = {
+			premium = 3,
+			party = 3,
+			friends = 3,
+			season = 5,
+			guild = 10, -- or once the character is in a guild
+			rankings = 10,
+			bloodmoon = 10,
+			whatsnew = 10,
+			vip = 20,
+		},
+		hudPeek = 18,
 	},
 	-- Quest marks (S98, DESIGN-15 §3.1): an offer more than `greyGap` levels under the character shows a grey "!"
 	-- instead of a gold one.

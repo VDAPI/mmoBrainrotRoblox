@@ -40,6 +40,16 @@ local ALLOWED: { [string]: { Allowed } } = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the mount preview" },
 	},
+	-- start-R02 kreator: the creator's class scene and the slot card's still figure are 3D views
+	["UI/Screens/CharacterSelect/ClassScene.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the creator's class scene" },
+		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the creator's class scene" },
+		{ pattern = "ColorSequenceKeypoint.new(", why = "the scene's light falloff over the class backdrop" },
+	},
+	["UI/Screens/CharacterSelect/SlotCard.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
+		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the slot card's hero figure" },
+	},
 	["UI/Screens/Wardrobe.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },

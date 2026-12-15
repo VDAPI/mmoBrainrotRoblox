@@ -10,11 +10,15 @@
 -- UI package C (owner 2026-11-10, "too much text, things covering each other, nothing folds"): the buttons are the
 -- card's footer, as a window's: a rule in the gap and one row of 52 ("Usuń" at its left, "Graj" in the rest), so the
 -- card keeps 48 px more for its emblem and texts than with the two buttons stacked (52 + 8 + 40).
+-- start-R02 kreator (audit P8): an occupied card shows the hero itself, standing still (no turning, no motion) in its
+-- look on the class's emblem ring, with the class emblem small at its corner; a locked slot's lock is smaller.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local AvatarBuild = require(ReplicatedStorage.Shared.Util.AvatarBuild)
+local CharacterLook = require(ReplicatedStorage.Shared.Logic.CharacterLook)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -151,12 +155,93 @@ local function emblem(scope: Scope, class: Classes.ClassDef?, layoutOrder: numbe
 	})
 end
 
+-- P8: the hero standing still in its look (the game's outfit), framed from the head to the knees; the class
+-- emblem small at the bottom right. Without a look (never on a saved character) the emblem alone.
+local FIGURE_ORBIT = 7.5
+local FIGURE_AIM = Vector3.new(0, 0.9, 0)
+
+local function figure(scope: Scope, class: Classes.ClassDef?, summary: Types.SlotSummary, size: number): Instance
+	if summary.look == nil or size <= 0 then
+		return emblem(scope, class, 1, size)
+	end
+	local color = if class then Theme.readable(class.color, "paper") else Theme.Paper.Label
+	local viewport = scope:New("ViewportFrame")({
+		Name = "Figure",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Theme.Paper.Sunken,
+		Ambient = Color3.fromRGB(140, 146, 160),
+		LightColor = Color3.fromRGB(255, 226, 190),
+		LightDirection = Vector3.new(-0.8, -0.6, -1),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+		},
+	}) :: ViewportFrame
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 40
+	camera.CFrame = CFrame.lookAt(FIGURE_AIM + Vector3.new(0, 0.4, -FIGURE_ORBIT), FIGURE_AIM)
+	camera.Parent = viewport
+	viewport.CurrentCamera = camera
+	local built, model = pcall(function(): Model
+		local m = AvatarBuild.previewFigure()
+		AvatarBuild.applyProcedural(
+			m,
+			CharacterLook.resolve({
+				classId = summary.class,
+				look = summary.look,
+				outfitId = nil,
+				dye = nil,
+				robloxAvatar = false,
+			}),
+			true,
+			true
+		)
+		return m -- at the origin, facing -Z: the camera stands in front of it (PreviewOrbit.FRONT)
+	end)
+	if not built or typeof(model) ~= "Instance" then
+		viewport:Destroy()
+		return emblem(scope, class, 1, size)
+	end
+	model.Parent = viewport
+	local badge = math.max(24, math.floor(size * 0.3))
+	return scope:New("Frame")({
+		Name = "Emblem",
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 1,
+		[Children] = {
+			viewport :: any,
+			scope:New("UIStroke")({ Thickness = Theme.Stroke.Thick, Color = color }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("Frame")({
+				Name = "Badge",
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.fromScale(1, 1),
+				Size = UDim2.fromOffset(badge, badge),
+				BackgroundColor3 = Theme.Paper.Surface,
+				ZIndex = 2,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = color }),
+					ArtIcon(scope, {
+						Key = if class then UiArt.classEmblem(class.id) else nil,
+						Glyph = if class then class.icon else "?",
+						GlyphColor = color,
+						ImageScale = 0.8,
+						Size = UDim2.fromScale(1, 1),
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+					}),
+				},
+			}),
+		},
+	})
+end
+
 local function occupied(scope: Scope, props: Props, summary: Types.SlotSummary, l: WorldLayout.CharacterSelect)
 	local class = Classes.get(summary.class)
 	local map = Maps.get(summary.map)
 	local small = l.emblem < 84
 	return pinned(scope, {
-		emblem(scope, class, 1, l.emblem),
+		figure(scope, class, summary, l.emblem),
 		label(scope, {
 			Name = "CharName",
 			LayoutOrder = 2,
@@ -241,20 +326,21 @@ local function locked(scope: Scope, props: Props, passKey: string, l: WorldLayou
 	local needs = Products.SLOT_PASSES[props.Slot] or {}
 	local needsEarlier = #needs > 1 and passKey ~= needs[#needs]
 	return pinned(scope, {
+		-- start-R02 kreator (P8): a smaller lock (half the emblem), so the card reads as a slot, not a warning
 		scope:New("Frame")({
 			Name = "Emblem",
 			LayoutOrder = 1,
-			Size = UDim2.fromOffset(l.emblem, l.emblem),
+			Size = UDim2.fromOffset(math.floor(l.emblem / 2), math.floor(l.emblem / 2)),
 			Visible = l.emblem > 0,
 			BackgroundColor3 = Theme.Paper.Sunken,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-				scope:New("UIStroke")({ Thickness = Theme.Stroke.Thick, Color = Theme.Paper.Rule }),
+				scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = Theme.Paper.Rule }),
 				scope:New("TextLabel")({
 					Size = UDim2.fromScale(1, 1),
 					BackgroundTransparency = 1,
 					Text = "🔒",
-					TextSize = Theme.TextSize.Title,
+					TextSize = Theme.TextSize.Body,
 					FontFace = Theme.Fonts.BodyBold,
 					TextColor3 = Theme.Paper.Label,
 				}),

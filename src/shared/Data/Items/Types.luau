@@ -30,6 +30,7 @@ export type UseEffect = {
 	-- S134d: "autoGrind" = Scroll of the Hunt, Config.AutoGrind.scrollSeconds into the Auto Hunt bank (AutoGrindService)
 	-- ALCH-1: "oil" = a weapon oil (Data/Blessings.OILS, OilService), target = the monster family
 	-- alchemia: kociol (2026-12-15): "strange" = a Strange Potion, target = Data/Experiments recipe id (ExperimentService)
+	-- owner 2026-12-15: "petTreat" = a pet treat, PD for the active pet (PetService, Data/PetTreats)
 	kind: "potion"
 		| "teleport"
 		| "scroll"
@@ -40,6 +41,7 @@ export type UseEffect = {
 		| "rod"
 		| "oil"
 		| "strange"
+		| "petTreat"
 		| "none",
 	resource: ("hp" | "mana" | "energy")?,
 	amount: number?,

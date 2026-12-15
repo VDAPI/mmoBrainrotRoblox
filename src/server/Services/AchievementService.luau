@@ -34,6 +34,7 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
+local PetLevels = require(Shared.Data.PetLevels)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Types = require(Shared.Types)
 
@@ -138,6 +139,13 @@ local function grant(player: Player, st: State, def: AchDef): Payload?
 	if r.cosmetic then
 		-- quiet: the achievement's toast names it; an owned one (bought or earned before) is simply kept
 		CosmeticService.Grant(player, r.cosmetic, nil, true)
+	end
+	-- owner 2026-12-15 (pets variant A): the free way to a pet that is also sold (Data/PetLevels.FREE); not a
+	-- reward.cosmetic, which is earned only
+	for petId, achId in PetLevels.FREE do
+		if achId == def.id then
+			CosmeticService.Grant(player, petId, nil, true)
+		end
 	end
 	log:info("%s: achievement %s (%d shards)", player.Name, def.id, r.shards)
 	return {

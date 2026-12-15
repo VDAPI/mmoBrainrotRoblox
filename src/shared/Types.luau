@@ -102,7 +102,10 @@ export type BuildSet = {
 	poolsVersion: number,
 }
 -- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }
+-- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
+-- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
+export type MountLoan = { id: string, left: number }
+export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean, loan: MountLoan? }
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
@@ -567,6 +570,7 @@ export type Settings = {
 	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
+	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
@@ -574,6 +578,8 @@ export type Settings = {
 	finderChat: boolean, -- 2026-12-15: the chat line of a matching party finder listing (PartyFinderService)
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
+	seen: { [string]: boolean }, -- start-R02: one-time hints and cards already shown (Logic/FirstTime)
+	unlockFresh: { [string]: boolean }, -- start-R02: unlocked HUD views not opened yet (Logic/FirstTime)
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)
@@ -651,7 +657,21 @@ export type AccountData = {
 		classOutfits: { [string]: string },
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
-	pets: { owned: { [string]: boolean }, equipped: string? },
+	-- owner 2026-12-15 (pets variant A): levels = pet id -> { lv, xp }, daily = today's PD counters (Logic/PetProgress)
+	pets: {
+		owned: { [string]: boolean },
+		equipped: string?,
+		levels: { [string]: { lv: number, xp: number } },
+		daily: {
+			day: number,
+			fight: number,
+			feed: number,
+			rusk: number,
+			bought: number,
+			task: number,
+			taskDone: boolean,
+		},
+	},
 	settings: Settings,
 	purchases: { [string]: number },
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)
@@ -700,6 +720,7 @@ export type SlotSummary = {
 	class: ClassId,
 	level: number,
 	map: string,
+	look: any?, -- start-R02 kreator (P8): the character's look (Data/ClassLooks.Look) for the slot card's figure
 }
 
 export type SessionPhase = "loading" | "select" | "playing"

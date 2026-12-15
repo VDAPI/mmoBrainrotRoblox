@@ -218,7 +218,7 @@ local function catch(player: Player, session: Session): (boolean, string?, any)
 	end
 	reelLook(player, session.at, rarity)
 	log:info("%s caught %s%s", player.Name, shownId, if chest then " + chest" else "")
-	QuestEvents.fire(player, "fish", { fishId = shownId })
+	QuestEvents.fire(player, "fish", { fishId = shownId, chest = chest }) -- chest: a pet treat (PetService)
 	if c.legendary then
 		Net.Fire(player, "Toast", "fish.legendary", { name = `@item.{shownId}.name` }, "success")
 	end

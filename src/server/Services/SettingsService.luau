@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
+local FirstTime = require(Shared.Logic.FirstTime)
 local Keybinds = require(Shared.Logic.Keybinds)
 local HudBar = require(Shared.Logic.HudBar)
 local HudLayout = require(Shared.Logic.HudLayout)
@@ -192,6 +193,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	fightCard = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-15: the pet's PD ring on the HUD portrait
+	petRing = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S151: achievement toasts (off: one line in the system chat)
 	achToasts = function(value)
 		return type(value) == "boolean"
@@ -199,6 +204,13 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	-- S151b: the one-time tracking hint of the achievements window was shown (only ever set to true)
 	achHint = function(value)
 		return value == true
+	end,
+	-- start-R02 (Logic/FirstTime): one-time hints and cards shown, and the unlocked HUD views not opened yet
+	seen = function(value)
+		return FirstTime.validSeen(value)
+	end,
+	unlockFresh = function(value)
+		return FirstTime.validFresh(value)
 	end,
 	-- S156: the HUD layout (moved and sized elements; {} = the built-in places)
 	hud = function(value)

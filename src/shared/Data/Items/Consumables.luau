@@ -203,6 +203,17 @@ other("rod_sea", "tool", "tool", "🎣", "#3FA8B8", 1500, 15000, { kind = "rod" 
 other("rod_master", "tool", "tool", "🎣", "#E88A3A", 12000, 120000, { kind = "rod" }, false)
 other("rod_leviathan", "tool", "tool", "🎣", "#A87AE0", 50000, 500000, { kind = "rod" }, false)
 
+-- Owner 2026-12-15 (pets variant A, Data/PetTreats): treats feed the active pet PD (use.kind "petTreat", PetService).
+-- Only the Tracker's Rusk trades and sells back; the Honey Heart and the Dragon Bone bind on pickup and never sell.
+other("pet_treat_rusk", "consumable", "pet_treat", "🍪", "#C9A26B", 5, nil, { kind = "petTreat" })
+other("pet_treat_honey", "consumable", "pet_treat", "♥", "#E8A23A", 1, nil, { kind = "petTreat" })
+other("pet_treat_bone", "consumable", "pet_treat", "🦴", "#EADDBE", 1, nil, { kind = "petTreat" })
+for index = #LIST - 1, #LIST do
+	local treat = LIST[index] :: any
+	treat.bind = "pickup"
+	treat.noSell = true
+end
+
 -- Blessings (DESIGN §11): one item per line and rarity; using it starts the 1 h blessing.
 local BLESSING_COLORS: { [string]: string } = {
 	warrior = "#C0503C",
