@@ -9515,6 +9515,10 @@ return {
 		["Recipes:byId.stone_map_perm*"] = {
 			{
 				session = "2026-12-15",
+				why = "owner 2026-12-15 22:40: the Everlasting Stone of Travel is a prestige item, recipe gold 100k -> 200k (owner's compromise 150-200k); the Meadows dungeon trip at 800 gold confirmed",
+			},
+			{
+				session = "2026-12-15",
 				why = "audit R01 teleporty P2 (owner 2026-12-15): one recipe for the Everlasting Stone of Travel, brewed as the cheapest old one it replaces (the Meadows dungeon stone: 100k gold, copper, shards, heartwood, 4 h, from level 10), so the gold way never costs more",
 			},
 		},

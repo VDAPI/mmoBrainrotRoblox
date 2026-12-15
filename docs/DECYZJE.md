@@ -6839,7 +6839,7 @@
   temu samemu śladowi (`NavController.Suggest`). `MapRoute.route(from, to)` = punkt pod drogi otwartego świata (S2).
 - Kamienie: 14 → 4 (Powrotu, Podróży i wieczne), loch = miejsce Kamienia Podróży; stare zamieniane 1:1
   (Logic/StoneRenames). Odpoczynek przedmiotu z `cd` widoczny na polu (UI/RestClock). Do decyzji właściciela: podróż
-  pod loch Łąk 500 → 800 zł, przepis wiecznego kamienia 500 tys. → 100 tys. zł.
+  pod loch Łąk 500 → 800 zł (właściciel: OK), przepis wiecznego Kamienia Podróży 500 tys. → 200 tys. zł (właściciel 22:40: produkt prestiżowy, kompromis zamiast 100 tys.).
 ### Lochy: powroty, wyjście, uczciwy zegar, kolejka (audyt lochy-R01, właściciel 2026-12-15)
 - Śmierć w trwającej walce z bossem: zamiast „U wejścia do lochu” przycisk „Do walki (n)”: wstajesz przy wejściu na
   arenę z 50% HP. Drużyna ma `Config.Boss.returns` = 3 powroty na wejście; wybicie wszystkich dalej kończy próbę.
