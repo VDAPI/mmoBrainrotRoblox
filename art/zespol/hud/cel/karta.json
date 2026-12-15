@@ -1,0 +1,17 @@
+{
+"id": "hud.cel",
+"dzial": "Interfejs: HUD",
+"tytul": "Ramka celu i boss",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Ramka celu z żelaznym medalionem (jak ramka postaci) i herbem potwora, ranga = kolor obręczy (zwykły, złota elita, gracz PvP), pasek czaru celu pod ramką oraz pasek bossa: romby progów faz, licznik pomocników z tarczą i zegar do szału/furii.",
+"zmiana": "Dziś gracz nie widzi, kiedy boss wpadnie w szał (8 min) ani progów faz, czar celu wisi tylko nad głową, elita różni się kolorem nazwy. Teraz: zegar szału i licznik furii, romby progów faz na pasku, licznik pomocników z tarczą, pasek czaru w HUD, złota obręcz elity, jednobarwne herby zamiast emoji, odległość tylko gdy za daleko.",
+"gdzie": "Góra ekranu, środek: cel i pasek bossa lochu (telefon: obok portretu)",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"makieta_tel.png",
+"wariant_b.png"
+]
+}

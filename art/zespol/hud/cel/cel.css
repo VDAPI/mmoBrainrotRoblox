@@ -1,0 +1,188 @@
+/* hud.cel: ramka celu, pasek bossa, pasek rzucania celu. Bazuje na ../_kit/kit.css (zmienne rodzin A/B/C). */
+:root { --elite:#E8B85A; --elite-hi:#FFE3A0; --elite2:#D9A0FF; --pvp:#E0574A; --cast:#5B9BF0; --cast-hot:#FFB35C; --brk:#A67CF0; --shield:#6FB4F0;
+  --n-normal:#F3E6C4; --n-elite:#FF9080; --n-elite2:#D9A0FF; --n-boss:#FF9F1C; }
+
+/* ===== RAMKA CELU ===== */
+.tf { position:relative; width:420px; height:78px; padding:8px 12px 0 74px; }
+.tf.hud { position:relative; }
+.tf .med { position:absolute; left:-10px; top:50%; transform:translateY(-50%); width:76px; height:76px; border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#55648C,#1A2140 72%); border:3px solid var(--hud-edge); z-index:3;
+  box-shadow:0 0 0 2px #000, inset 0 0 14px #000C, 0 4px 10px #000A; display:flex; align-items:center; justify-content:center; font-size:38px; }
+.tf .med .lvb { position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); min-width:30px; padding:1px 6px; border-radius:9px;
+  background:var(--hud-inner); border:1.5px solid var(--hud-edge); color:var(--heading); font-weight:800; font-size:12px; text-align:center; line-height:15px; }
+.tf .row1 { display:flex; align-items:baseline; gap:8px; height:24px; }
+.tf .nm { font-family:var(--title-font); font-weight:700; font-size:17px; color:var(--n-normal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+.tf .tag { flex:none; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; border-radius:3px; border:1px solid currentColor; }
+.tf .rt { margin-left:auto; flex:none; font-size:12px; font-weight:700; color:var(--hud-muted); }
+.tf .bar.hp { height:20px; margin-top:3px; }
+.tf .bar.hp > b { justify-content:space-between; padding:0 8px; font-size:12px; }
+.tf .bar.mana { height:6px; margin-top:2px; border-radius:2px; }
+.tf .acts { position:absolute; right:-1px; top:100%; margin-top:-1px; display:flex; }
+
+/* stany */
+.tf.elite { border:2px solid var(--elite) !important; box-shadow:0 0 0 1px #000, 0 0 16px #E8B85A55, inset 0 0 0 1px #00000080, var(--hud-glow); }
+.tf.elite .med { border-color:var(--elite); box-shadow:0 0 0 2px #000, 0 0 14px #E8B85A88, inset 0 0 14px #000C; }
+.tf.elite .med .lvb { border-color:var(--elite); }
+.tf.elite .nm { color:var(--n-elite); }
+.tf.elite2 .nm { color:var(--n-elite2); }
+.tf.elite2 .med::after { content:""; position:absolute; top:-6px; left:50%; width:12px; height:12px; transform:translateX(-50%) rotate(45deg); background:linear-gradient(135deg,#F1D2FF,#9A5AD8); border:1.5px solid #000; box-shadow:0 0 8px var(--elite2); }
+.tf.player .nm { color:#FFFFFF; }
+.tf.player .med { background:radial-gradient(circle at 50% 38%,#6A4A3A,#24161A 72%); }
+.tf.hostile { box-shadow:0 0 0 1px #000, inset 0 0 0 1px #E0574A66, var(--hud-glow); }
+.tf.hostile .med { border-color:var(--pvp); }
+.tf.locked { filter:saturate(.15) brightness(.85); }
+.tf .lock { position:absolute; right:-6px; top:-6px; width:20px; height:20px; border-radius:50%; background:#1A1F2C; border:1.5px solid var(--hud-muted); display:flex; align-items:center; justify-content:center; font-size:11px; z-index:4; }
+.far { color:#FF8A7E !important; }
+
+/* skrzydła/ornament elity (SVG wstawiany) */
+.wing { position:absolute; z-index:2; pointer-events:none; }
+.corner { position:absolute; width:18px; height:18px; z-index:4; pointer-events:none; }
+.corner.tl { left:-5px; top:-5px; } .corner.tr { right:-5px; top:-5px; transform:scaleX(-1); }
+.corner.bl { left:-5px; bottom:-5px; transform:scaleY(-1); } .corner.br { right:-5px; bottom:-5px; transform:scale(-1,-1); }
+
+/* efekty pod ramką */
+.tfx { display:flex; gap:5px; margin:8px 0 0 74px; }
+.tfx .fx { width:26px; height:26px; font-size:15px; }
+.tfx .fx.mine { box-shadow:0 0 0 2px var(--accent2); }
+.tfx .more { font-size:12px; align-self:center; color:var(--hud-muted); }
+
+/* ===== PASEK RZUCANIA CELU (pod ramką, ta sama szerokość ciała) ===== */
+.cb { position:relative; height:22px; border-radius:4px; background:var(--track); border:1px solid #000; overflow:hidden; box-shadow:inset 0 2px 4px #000C, 0 0 0 1px var(--hud-edge2); }
+.cb > i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,#2F6FD0,#5B9BF0); }
+.cb > i::after { content:""; position:absolute; right:0; top:0; bottom:0; width:6px; background:linear-gradient(90deg,#FFFFFF00,#FFFFFFDD); box-shadow:0 0 10px #fff; }
+.cb > b { position:absolute; inset:0; display:flex; align-items:center; gap:6px; padding:0 8px; font-size:12px; font-weight:700; color:#fff; text-shadow:0 1px 2px #000,0 0 3px #000; }
+.cb > b .s { margin-left:auto; color:#E8ECF6; }
+.cb.hot > i { background:linear-gradient(90deg,#C9682A,#FFB35C); }
+.cb.hot { box-shadow:inset 0 2px 4px #000C, 0 0 0 1px #FFB35C, 0 0 12px #FFB35C66; }
+.cb.solid > i { background:linear-gradient(90deg,#4A5168,#7A8299); }
+.cb.brk > i { background:linear-gradient(90deg,#6A3FB8,#A67CF0); }
+.cb .kick { display:inline-flex; align-items:center; justify-content:center; height:16px; padding:0 5px; border-radius:3px; background:var(--accent2); color:#1A1006; font-size:10.5px; font-weight:900; text-shadow:none; }
+
+/* ===== PASEK BOSSA ===== */
+.bb { position:relative; width:660px; height:80px; padding:10px 100px 0 100px; }
+.bb.hud { position:relative; }
+.bb .med { position:absolute; left:-14px; top:50%; transform:translateY(-50%); width:92px; height:92px; border-radius:50%; z-index:3;
+  background:radial-gradient(circle at 50% 38%,#6B4A2E,#24150C 72%); border:3px solid var(--n-boss);
+  box-shadow:0 0 0 2px #000, 0 0 18px #FF9F1C66, inset 0 0 16px #000C; display:flex; align-items:center; justify-content:center; font-size:46px; }
+.bb .med .pips { position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); display:flex; gap:4px; padding:2px 6px; border-radius:9px; background:var(--hud-inner); border:1.5px solid var(--n-boss); }
+.bb .med .pips i { width:9px; height:9px; transform:rotate(45deg); background:#2A2F3E; border:1px solid #000; }
+.bb .med .pips i.on { background:linear-gradient(135deg,#FFE0A0,#FF9F1C); box-shadow:0 0 6px #FF9F1C; }
+.bb .med .pips i.done { background:#7A5A2E; }
+.bb .row1 { display:flex; align-items:baseline; gap:8px; height:24px; }
+.bb .nm { font-family:var(--title-font); font-weight:900; font-size:18px; color:var(--n-boss); text-shadow:0 1px 2px #000,0 0 12px #000; white-space:nowrap; }
+.bb .ph { font-size:12px; font-weight:800; color:var(--label); letter-spacing:.06em; text-transform:uppercase; }
+.bb .chip { margin-left:auto; display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 7px; border-radius:10px; font-size:12px; font-weight:800; background:#0E1A2C; border:1px solid var(--shield); color:#CFE6FF; }
+.bb .bar.hp { height:24px; margin-top:4px; overflow:visible; }
+.bb .bar.hp > i { overflow:hidden; }
+.bb .bar.hp > b { font-size:13px; justify-content:space-between; padding:0 10px; }
+.bb .shieldfx { position:absolute; inset:0; border-radius:3px; background:repeating-linear-gradient(-45deg,#6FB4F044 0 6px,#6FB4F011 6px 12px); box-shadow:inset 0 0 0 1px #6FB4F0AA, inset 0 0 12px #6FB4F066; }
+.notch { position:absolute; top:-5px; bottom:-5px; width:2px; margin-left:-1px; background:linear-gradient(#FFE3A0,#B98A4A); box-shadow:0 0 0 1px #000; z-index:3; }
+.notch::before { content:attr(data-p); position:absolute; top:calc(100% + 1px); left:50%; transform:translateX(-50%); font-size:11px; font-weight:900; color:var(--elite-hi); text-shadow:0 1px 2px #000; font-family:var(--title-font); }
+.notch.past { background:#5E4A30; } .notch.past::before { color:#7D6B55; }
+/* zegar szału (prawy medalion) */
+.rage { position:absolute; right:-12px; top:50%; transform:translateY(-50%); width:84px; height:84px; border-radius:50%; z-index:3;
+  background:conic-gradient(#E0574A var(--p,30%),#2A2F3E 0); padding:5px; box-shadow:0 0 0 2px #000, 0 4px 10px #000A; }
+.rage > div { width:100%; height:100%; border-radius:50%; background:radial-gradient(circle at 50% 35%,#2B3352,#10152A 75%); border:1px solid #000;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
+.rage .ic { font-size:20px; }
+.rage .t { font-size:15px; font-weight:900; color:var(--hud-text); text-shadow:0 1px 2px #000; }
+.rage .l { font-size:9.5px; font-weight:800; color:var(--hud-muted); letter-spacing:.06em; text-transform:uppercase; }
+.rage.on { background:conic-gradient(#FF5A3C var(--p,60%),#5A1A14 0); box-shadow:0 0 0 2px #000, 0 0 22px #FF5A3C99; }
+.rage.on > div { background:radial-gradient(circle at 50% 35%,#5A1E18,#220A08 75%); }
+.rage.on .t { color:#FFD0B8; }
+.bb.enraged { box-shadow:0 0 0 1px #000, 0 0 22px #E0574A88, inset 0 0 18px #E0574A44 !important; border-color:#E0574A !important; }
+.bb .sub { position:absolute; left:120px; right:120px; top:calc(100% + 22px); }
+
+/* pomocnik pod paskiem (mała ramka) */
+.add { position:relative; width:330px; height:46px; padding:5px 10px 0 52px; }
+.add.hud { position:relative; }
+.add .med { position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:50px; height:50px; border-radius:50%; background:radial-gradient(circle at 50% 38%,#55648C,#1A2140 72%); border:2px solid var(--shield); box-shadow:0 0 0 2px #000; display:flex; align-items:center; justify-content:center; font-size:24px; z-index:3; }
+.add .row1 { display:flex; align-items:baseline; gap:6px; font-size:13px; font-weight:700; }
+.add .bar.hp { height:12px; margin-top:4px; }
+.add .bar.hp > b { font-size:10px; }
+
+/* przygaszona reszta HUD */
+.ghosthud { position:absolute; inset:0; opacity:.42; filter:saturate(.6); }
+.dimtag { position:absolute; font-size:11px; color:#FFF4D6AA; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
+/* ================= POPRAWKA po krytyku (R01, druga próba) ================= */
+/* herb: jednobarwna sylwetka (cel.js) */
+.hs { display:block; width:100%; height:100%; overflow:visible; }
+.hi { display:inline-block; width:1.15em; height:1.15em; vertical-align:-.2em; flex:none; }
+.hi .hs { filter:drop-shadow(0 1px 1px #000); }
+
+/* medalion = pierścień z hud.postac + łupkowa tarcza z bursztynowym konturem + kremowy herb */
+.tf .med, .bb .med, .add .med { background:none !important; border:none !important; box-shadow:none !important; font-size:0; }
+.med > .mring { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 3px 5px #000C); }
+.med > .por { position:absolute; inset:17.6%; border-radius:50%; overflow:hidden; color:#F1E7D2;
+  background:radial-gradient(circle at 50% 30%,#535C70,#262C38 60%,#11141B);
+  box-shadow:inset 0 0 0 2px #C9862F, inset 0 0 12px #000, inset 0 -6px 10px #0008; display:flex; align-items:center; justify-content:center; }
+.med > .por .hs { width:86%; height:86%; filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 3px #000A); }
+.bb .med > .por { color:#F6E6C2; } .bb .med > .por .hs { width:90%; height:90%; }
+.tf.elite .med .band { stroke:url(#cElite); } .tf.elite .med > .por { box-shadow:inset 0 0 0 2px #E8B85A, inset 0 0 12px #000; }
+.tf.elite .med .mring { filter:drop-shadow(0 0 8px #E8B85A99) drop-shadow(0 3px 5px #000C); }
+.tf.hostile .med .band { stroke:url(#cRed); }
+.bb .med .band { stroke:url(#cBoss); } .bb .med .mring { filter:drop-shadow(0 0 10px #FF9F1C88) drop-shadow(0 3px 5px #000C); }
+.bb.enraged .med .band { stroke:url(#cRed); }
+.add .med .band, .med.sh .band { stroke:url(#cShield); }
+.tf .med .lvb, .bb .med .pips { z-index:5; }
+.tf .med .lvb { bottom:-5px; }
+.bb .med { width:100px; height:100px; left:-20px; }
+.bb .med .pips { bottom:-7px; }
+
+/* płytki HUD = kute żelazo: profil 3 px, jaśniejsza górna krawędź, nity w rogach */
+.tf.hud, .bb.hud, .add.hud, .strip.hud {
+  --nit:radial-gradient(circle,#FFF0C8 0 1px,#B98A4A 1.8px,#3A2A12 3px,#0000 3.6px);
+  background:var(--nit) right 3px top 3px/8px 8px no-repeat, var(--nit) right 3px bottom 3px/8px 8px no-repeat,
+    linear-gradient(180deg,#FFFFFF12,#0000 30%), var(--hud-bg), #141A29;
+  border:3px solid var(--hud-edge2); border-top-color:var(--hud-edge); border-radius:4px;
+  box-shadow:0 0 0 1px #000, inset 0 1px 0 #FFFFFF2A, inset 0 -1px 0 #0009, 0 6px 18px #000A; }
+.tf.elite { border-color:#8A6420 !important; border-top-color:var(--elite) !important; }
+.tf.hostile { border-top-color:#E0574A !important; }
+.bb.enraged { border-color:#7A1E16 !important; border-top-color:#E0574A !important; }
+
+/* życie: gładki gradient, ciemniejszy dół 30% (bez skośnych pasów) */
+.tf .bar.hp > i:not(.ghost), .bb .bar.hp > i:not(.ghost), .add .bar.hp > i:not(.ghost), .strip .bar.hp > i:not(.ghost) {
+  background:linear-gradient(180deg,var(--hp2),var(--hp) 62%,#7A1C17 70%,#5A120F) !important; }
+.bb .shieldfx { background:linear-gradient(180deg,#BFE2FF38,#6FB4F01C 60%,#2A5A9A40); box-shadow:inset 0 0 0 1.5px #8FC8FFCC, inset 0 0 10px #6FB4F077, 0 0 8px #6FB4F055; }
+.shieldfx { background:linear-gradient(180deg,#BFE2FF38,#6FB4F01C 60%,#2A5A9A40) !important; box-shadow:inset 0 0 0 1.5px #8FC8FFCC, inset 0 0 10px #6FB4F077 !important; }
+
+/* progi faz = romby na pasku (jasny = następny próg, ciemny = minięty), bez podpisów */
+.notch { top:0; bottom:0; width:2px; margin-left:-1px; background:#000A; box-shadow:none; z-index:3; }
+.notch::before { content:""; position:absolute; left:50%; top:-7px; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(135deg,#FFF0C0,#E8B85A 55%,#8A6420); border:1.5px solid #000; box-shadow:0 0 8px #FFD08A; font-size:0; }
+.notch::after { content:""; position:absolute; left:50%; bottom:-7px; width:12px; height:12px; transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(135deg,#FFF0C0,#E8B85A 55%,#8A6420); border:1.5px solid #000; box-shadow:0 0 8px #FFD08A; }
+.notch.past::before, .notch.past::after { background:#4A3C2A; box-shadow:none; border-color:#000; }
+
+/* zegar szału: podpis 12 px */
+.rage .ic { width:20px; height:20px; color:#FF9A5C; display:block; }
+.rage.on .ic { color:#FFD0B8; }
+.rage .l { font-size:12px; letter-spacing:0; text-transform:none; }
+
+/* teksty min. 12 px, liczby na ciemnej plakietce */
+.tf .tag { font-size:12px; }
+.tfx { margin-top:8px; gap:7px; }
+.tfx .fx { width:30px; height:30px; }
+.tfx .fx .hs { width:22px; height:22px; filter:drop-shadow(0 1px 0 #000); }
+.tfx .fx .t { bottom:auto; top:calc(100% + 2px); font-size:12px; line-height:15px; padding:0 4px; border-radius:3px; background:#0B0F18E6; border:1px solid #000; }
+.fx.c-mroz { color:#A8DCFF; } .fx.c-ogien { color:#FFB35C; } .fx.c-jad { color:#9AD86A; }
+.cb > b .n { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cb > b .s { margin-left:0; flex:none; }
+.cb .kick { flex:none; height:18px; font-size:12px; padding:0 6px; }
+.add { height:52px; }
+.add .row1 { font-size:13px; }
+.add .row1 .mu { font-size:12px; }
+.add .bar.hp { height:17px; }
+.add .bar.hp > b { font-size:12px; }
+.tf .lock { width:24px; height:24px; color:var(--hud-muted); padding:4px; }
+.chip .hi, .sb .hi { width:14px; height:14px; color:#CFE6FF; }
+.ibtn img { width:30px; height:30px; display:block; }
+.slot .hs { width:62%; height:62%; color:#F1E7D2; filter:drop-shadow(0 1px 0 #000); }
+.callout .hi { width:15px; height:15px; color:#2A5A9A; }
+.callout .hi .hs { filter:none; }
+.hi .u { display:none; }
+.add.hud { padding-right:16px; }
+.tf.hud { padding-right:18px; }
+.tfx .fx { width:32px; height:32px; margin-right:12px; }
+.tfx .fx .t { top:auto; bottom:-5px; left:auto; right:-14px; transform:none; }

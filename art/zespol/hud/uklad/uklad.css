@@ -1,0 +1,36 @@
+/* hud.uklad: złożenie ekranu z prawdziwych elementów (każdy w swojej ramce, bez mieszania CSS) + drużyna i czat */
+.part{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;background:transparent;pointer-events:none}
+.ir{position:absolute;border-radius:5px;color:var(--hud-text);
+ background:linear-gradient(180deg,#FFFFFF0C,#0000 35%),linear-gradient(180deg,#1C2232F0,#10141FF2);
+ border:2px solid #3A3F52;border-top-color:#C29A5E;box-shadow:0 0 0 1px #000,inset 0 1px 0 #FFFFFF22,inset 0 -2px 0 #00000088,0 6px 16px #000B}
+[data-r="C"] .ir{border-color:#2C3A5C;border-top-color:#FFB35C99}
+.ir>.rv{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--rivet);box-shadow:0 1px 1px #000}
+.ir>.rv.tl{left:3px;top:3px}.ir>.rv.tr{right:3px;top:3px}.ir>.rv.bl{left:3px;bottom:3px}.ir>.rv.br{right:3px;bottom:3px}
+/* drużyna */
+.party{position:absolute;display:flex;flex-direction:column;gap:6px}
+.pm{position:relative;width:216px;height:48px;padding:5px 12px 0 56px;box-sizing:border-box}
+.pm .em{position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;
+ background:radial-gradient(circle at 50% 38%,#3A4460,#121726 72%);border:3px solid var(--hud-edge);
+ box-shadow:0 0 0 1px #000,inset 0 0 10px #000C,0 2px 6px #000A;display:flex;align-items:center;justify-content:center}
+.pm .em img{width:28px;height:28px;filter:drop-shadow(0 1px 1px #000)}
+.pm .em .lvb{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);min-width:24px;padding:0 5px;border-radius:8px;
+ background:#0B0F18E6;border:1px solid var(--hud-edge);font-size:12px;font-weight:800;line-height:15px;text-align:center;color:#FFF4D6}
+.pm .top{display:flex;align-items:center;justify-content:space-between;height:18px}
+.pm .nm{font-weight:700;font-size:14px;color:#FFF4D6;text-shadow:0 1px 2px #000}
+.pm .pc{font-size:12px;font-weight:800;padding:0 5px;border-radius:6px;background:#0B0F18E6;color:#FFF4D6}
+.pm .hp{position:relative;height:10px;margin-top:3px;border-radius:3px;background:#0B0F18;box-shadow:inset 0 1px 2px #000,0 0 0 1px #000}
+.pm .hp i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(180deg,#FF8A7A,#C8302A 60%,#8A1A16);box-shadow:inset 0 1px 0 #FFFFFF55}
+.pm .mp{position:relative;height:4px;margin-top:2px;border-radius:2px;background:#0B0F18}
+.pm .mp i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#3F7FE0,#7FB4FF)}
+.pm.low{box-shadow:0 0 0 1px #000,0 0 14px #E0584A88,0 6px 16px #000B}
+.pm.low .em{border-color:#E0584A}
+.pm .crown{position:absolute;left:12px;top:-12px;width:20px;height:14px}
+.pm.far{opacity:.62}
+/* czat zwinięty do 1 linii */
+.chat1{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 6px;box-sizing:border-box;font-size:13px;white-space:nowrap}
+.chat1 img{width:22px;height:22px}
+.chat1 .ch{color:#9BE7A0;font-weight:700}
+.chat1 .n{min-width:18px;height:18px;border-radius:9px;background:#C9A050;color:#0B0F18;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.chat1 .kt{font-size:12px;font-weight:700;padding:0 5px;border-radius:4px;border:1px solid #FFF4D655;color:#FFF4D6AA}
+/* postać i potwór w świecie (sylwetki SVG, nie emoji) */
+.fig{position:absolute;filter:drop-shadow(0 4px 6px #000)}

@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="pasek.css">
+<style>
+.sheet{height:780px;padding:22px 32px}
+.sheet h1{font-size:28px}.sheet h2{font-size:19px;margin:14px 0 6px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.g6 .cell,.g3 .cell{padding:0}
+.st{padding:18px 4px 10px}
+.g3{display:grid;grid-template-columns:1.05fr 1fr 1.25fr;gap:14px}
+.ln{display:flex;align-items:center;gap:12px;margin:10px 0}
+.ln .mut{font-size:12px;width:96px;flex:none}
+.tipx{width:300px;font-size:12px}
+</style></head><body>
+<div class="sheet">
+  <h1>Pasek akcji: stany slotu</h1>
+  <div class="sub" style="font-size:15px;margin-bottom:8px">Każdy stan ma inny kanał: tarcza (czas), obwód (globalne), koszt (zasób), klawisz (zasięg), znak (broń). Nic nie nakłada się na środek ikony poza sekundami.</div>
+  <div class="g6">
+    <div class="cell st"><span class="ps rdy" style="--s:72px"><span class="ico" data-i="fire"></span><span class="c">12</span><span class="k">1</span></span><div class="lab">Gotowe<small>bursztynowy rant</small></div></div>
+    <div class="cell st"><span class="ps flash" style="--s:72px"><span class="ico" data-i="snow"></span><span class="c">35</span><span class="k">7</span></span><div class="lab">Właśnie gotowe<small>błysk 0,3 s + dźwięk</small></div></div>
+    <div class="cell st"><span class="ps" style="--s:72px"><span class="ico" data-i="meteor"></span><span class="c">40</span><span class="k">2</span><span class="cd" style="--p:68%">6,2</span></span><div class="lab">Odnowienie<small>tarcza zegara, sekundy</small></div></div>
+    <div class="cell st"><span class="ps rdy" style="--s:72px"><span class="ico" data-i="blast"></span><span class="c">25</span><span class="k">3</span><span class="gcd" style="--g:55%"></span></span><div class="lab">Globalne 0,5 s<small>cienki obwód, bez cyfr</small></div></div>
+    <div class="cell st"><span class="ps nores" style="--s:72px"><span class="ico" data-i="volcano"></span><span class="c">120</span><span class="k">4</span></span><div class="lab">Brak many<small>koszt czerwony, ikona ciemna</small></div></div>
+    <div class="cell st"><span class="ps far" style="--s:72px"><span class="ico" data-i="bolt"></span><span class="c">30</span><span class="k">5</span></span><div class="lab">Poza zasięgiem<small>klawisz i kreska czerwone</small></div></div>
+    <div class="cell st"><span class="ps elem" style="--s:72px"><span class="ico" data-i="fire"></span><span class="c">12</span><span class="k">1</span><span class="mark" data-i="nope"></span></span><div class="lab">Zła broń<small>szare + znak w rogu</small></div></div>
+    <div class="cell st"><span class="ps act" style="--s:72px"><span class="ico" data-i="candle"></span><span class="k">9</span><span class="cnt">3</span></span><div class="lab">Aktywne / ładunki<small>zimny rant, licznik</small></div></div>
+    <div class="cell st"><span class="ps hov" style="--s:72px"><span class="ico" data-i="vortex"></span><span class="c en">20</span><span class="k">8</span></span><div class="lab">Najechany<small>dymek nad paskiem</small></div></div>
+    <div class="cell st"><span class="ps prs rdy" style="--s:72px"><span class="ico" data-i="blast"></span><span class="c">25</span><span class="k">3</span></span><div class="lab">Wciśnięty<small>wgniecenie 2 px</small></div></div>
+    <div class="cell st"><span class="ps empty" style="--s:72px"><span class="k" style="opacity:.6">0</span></span><div class="lab">Pusty<small>tylko numer klawisza</small></div></div>
+    <div class="cell st"><span class="ps empty drop" style="--s:72px"><span class="ico" data-i="shield" style="opacity:.5"></span><span class="k">6</span></span><div class="lab">Przeciąganie<small>miejsce do upuszczenia</small></div></div>
+  </div>
+
+  <div class="g3" style="margin-top:14px">
+    <div class="cell" style="padding:12px 14px">
+      <h3>Mikstury i płaszcz</h3>
+      <div style="display:flex;gap:12px;justify-content:space-between;align-items:flex-end;padding:10px 2px 4px">
+        <div style="text-align:center"><div class="fw"><div class="flask" style="--f:62px"><div class="lq hp" style="height:80%"></div><div class="n">24</div></div><span class="k">Z</span></div><div class="lab" style="font-size:12px">pełne</div></div>
+        <div style="text-align:center"><div class="fw"><div class="flask" style="--f:62px"><div class="lq mn" style="height:30%"></div><span class="cdr" style="--p:45%"></span><span class="t">4 s</span><div class="n">9</div></div><span class="k">X</span></div><div class="lab" style="font-size:12px">odnowienie</div></div>
+        <div style="text-align:center"><div class="fw"><div class="flask zero" style="--f:62px"><div class="lq en" style="height:0"></div><div class="n">0</div></div><span class="k">X</span></div><div class="lab" style="font-size:12px">brak</div></div>
+        <div style="text-align:center"><span class="ps lure" style="--s:52px"><span class="ico"><img src="../ikony/svg/A/lure.svg" alt=""></span><span class="k">V</span></span><div class="lab" style="font-size:12px">płaszcz</div></div>
+        <div style="text-align:center"><span class="ps lure paused" style="--s:52px"><span class="ico"><img src="../ikony/svg/A/lure.svg" alt=""></span><span class="k">V</span></span><div class="lab" style="font-size:12px">wstrzym.</div></div>
+      </div>
+      <div class="mut" style="font-size:12px;margin-top:6px">Drugi flakon bierze kolor zasobu klasy (mana albo energia). Czas płaszcza („2 h”) tylko w dymku.</div>
+    </div>
+    <div class="cell" style="padding:12px 14px">
+      <h3>Zestawy i dymek</h3>
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px">
+        <div style="text-align:center"><div class="hud" style="padding:6px"><div class="setsw"><b class="on">I</b><b>II</b></div></div><div class="lab" style="font-size:12px">I / II</div></div>
+        <div class="tip tipx" style="width:286px">
+          <div class="name">Kula Ognia <span class="lv" style="vertical-align:2px">R 7</span></div>
+          <div style="margin:4px 0">Ognista kula, 212 obrażeń i podpalenie na 4 s.</div>
+          <hr><div><span style="color:#A9CBFF">40 many</span> · 6,4 s · 30 m</div>
+          <div class="mut" style="margin-top:4px">Alt: więcej</div>
+        </div>
+      </div>
+      <div class="mut" style="font-size:12px;margin-top:8px">W walce zestaw szary z kłódką (serwer i tak odmawia).</div>
+    </div>
+    <div class="cell" style="padding:12px 14px">
+      <h3>Linia rzucania</h3>
+      <div class="ln"><span class="mut">kanał</span><div class="cast" style="width:300px"><span class="ci" data-i="halo"></span><i style="width:40%"></i><span class="nm">Modlitwa</span><span class="tm">1,8 s</span></div></div>
+      <div class="ln"><span class="mut">celowanie</span><div class="cast aim" style="width:300px"><span class="ci" data-i="bow"></span><i style="width:75%"></i><span class="nm">Celowanie: Strzał</span><span class="tm">0,4 s</span></div></div>
+      <div class="ln"><span class="mut">przerwane</span><div class="cast brk" style="width:300px"><span class="ci" data-i="meteor"></span><i style="width:58%"></i><span class="nm" style="color:#FF8A7E">Przerwano</span></div></div>
+    </div>
+  </div>
+
+  <h2>Pasek EXP i awans</h2>
+  <div class="cell" style="padding:10px 18px 12px">
+    <div class="ln"><span class="mut">spokój</span><div class="xp" style="flex:1"><i style="width:63.4%"></i><span class="gain" style="left:61.8%;width:1.6%"></span><span class="ticks"></span></div>
+      <span class="mut" style="width:auto">najechany:</span><span class="xp" style="background:none;border:0;box-shadow:none;height:auto;flex:none"><span class="rd" style="position:static;display:inline-block">Lv 37 · 63,4% · 12 340 / 19 460</span></span></div>
+    <div class="ln" style="margin-top:22px"><span class="mut">awans</span><div class="xp up" style="flex:1"><i style="width:100%"></i><span class="ticks"></span></div>
+      <span class="lvup" style="flex:none"><span class="crest">38</span><span><span class="t">Poziom 38</span><br><span class="s">+1 punkt umiejętności</span></span></span></div>
+  </div>
+</div>
+<script src="pasek.js"></script><script src="../_kit/kit.js"></script></body></html>

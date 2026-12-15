@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="postac.css">
+<style>
+.sheet{height:900px}
+.cols.c3{grid-template-columns:repeat(3,1fr);gap:16px}
+.cell{height:236px;position:relative;background:radial-gradient(ellipse at 40% 40%,#2A3A62AA,#0B1020CC);overflow:hidden}
+.cell h3{margin:0 0 2px}
+.cell p{margin:0;font-size:13px;color:var(--muted);line-height:1.3}
+.stage{position:absolute;left:14px;top:98px;width:374px;height:124px}
+.stage .pf{left:0;top:0;transform:scale(1.1);transform-origin:0 0}
+.hpnum{position:absolute;right:14px;top:14px;font-size:12px;color:var(--label);font-weight:700}
+.row2{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+.big{position:absolute;left:34px;top:54px;width:200px;height:180px}
+.big .pf{transform:scale(1.45);transform-origin:0 0;left:0;top:10px}
+.pf.solo .pf-plate,.pf.solo .pf-in,.pf.solo .pf-rv,.pf.solo .pf-tip{display:none}
+.leg{position:absolute;left:236px;right:14px;top:52px;display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--text)}
+.leg div{display:flex;align-items:center;gap:6px}
+.leg img{width:20px;height:20px}
+.leg .sh{width:12px;height:14px;clip-path:polygon(50% 0,100% 18%,100% 55%,50% 100%,0 55%,0 18%);margin-right:-2px}
+.leg .m{font-size:12px;color:var(--muted);line-height:1.35;font-weight:500;display:block;margin-top:2px}
+</style></head><body>
+<div class="sheet">
+<h1>Ramka postaci: stany</h1>
+<p class="sub">Kuty medalion + żelazny klin z paskami. Życie 24 px, każda liczba na ciemnej pigułce (min. 12 px). Ruch opisany słowami.</p>
+<div class="cols c3">
+ <div class="cell"><h3>1. Pełne życie</h3><p>Spokój: cienki połysk, bez ruchu. Liczba życia duża, maks. przygaszone.</p>
+  <div class="stage"><div class="pf" data-hp="100" data-hpt="2 560/2 560" data-mp="86" data-mpt="640/740" data-en="100" data-ent="100/100" data-auto="off" data-pvp="g"></div></div></div>
+ <div class="cell"><h3>2. Niskie życie (puls)</h3><p>Pod 25%: klin i obręcz czerwienieją, pasek oddycha co 0,7–1,4 s razem z winietą.</p>
+  <div class="stage"><div class="pf" data-low data-hp="16" data-hpt="410/2 560" data-mp="22" data-mpt="160/740" data-en="40" data-ent="40/100" data-auto="off" data-pvp="y"></div></div></div>
+ <div class="cell"><h3>3. Regeneracja / leczenie</h3><p>Jasny pas „leczenie w drodze” przed życiem i strzałki ››› płynące w prawo.</p>
+  <div class="stage"><div class="pf" data-hp="54" data-heal="70" data-chev data-hpt="1 380/2 560" data-mp="60" data-mpt="444/740" data-en="70" data-ent="70/100" data-auto="off" data-pvp="g"></div></div></div>
+ <div class="cell"><h3>4. Odebrany cios (duch)</h3><p>Biały „duch” po stracie trzyma się 0,6 s i spływa. Kilka ciosów sumuje się.</p>
+  <div class="stage"><div class="pf" data-hp="48" data-ghost="76" data-hpt="1 230/2 560" data-mp="60" data-mpt="444/740" data-en="55" data-ent="55/100" data-auto="off" data-pvp="r"></div></div></div>
+ <div class="cell"><h3>5. Tarcza / absorpcja</h3><p>Srebrne pasy za życiem = punkty tarczy. Gdy razem &gt; 100%, tarcza nachodzi od prawej z blaskiem.</p>
+  <div class="stage"><div class="pf" data-hp="62" data-shield="22" data-hpt="1 590/2 560" data-mp="70" data-mpt="518/740" data-en="80" data-ent="80/100" data-auto="off" data-pvp="g"></div></div></div>
+ <div class="cell"><h3>6. Auto włączone + VIP</h3><p>Bursztynowy przycisk z łukiem; 3 kropki: Przynęta, Łowy, Mikstury. VIP: plakietka i złoty herb.</p>
+  <div class="stage"><div class="pf" data-vip="1" data-hp="88" data-hpt="2 250/2 560" data-mp="72" data-mpt="533/740" data-en="64" data-ent="64/100" data-auto="on" data-pips="011" data-pvp="g"></div></div></div>
+</div>
+<div class="row2">
+ <div class="cell" style="height:250px"><h3>Najdłuższy nick (20 znaków) i tarcza ponad maks.</h3><p>Nick ucina się wielokropkiem; pełny w dymku. Tarcza „over” od prawej.</p>
+  <div class="stage" style="top:104px"><div class="pf" data-name="Wojmirosław Kruczyń" data-lv="120" data-hp="92" data-shield="18" data-hpt="23 550/25 600" data-mp="40" data-mpt="2 960/7 400" data-en="100" data-ent="100/100" data-auto="on" data-pips="100" data-pvp="y" data-vip="1"></div></div></div>
+ <div class="cell" style="height:250px"><h3>Medalion: wzór ramki postaci dla całej rodziny</h3>
+  <div class="big"><div class="pf solo" data-vip="1" data-hp="80" data-auto="on" data-pips="011" data-pvp="y" data-lv="37"></div></div>
+  <div class="leg">
+   <div><span class="sh" style="background:#3E9A4A"></span><img src="../ikony/svg/A/pvp.svg"> zielona: PvP wyłączone</div>
+   <div><span class="sh" style="background:#D9A232"></span><img src="../ikony/svg/A/pvp.svg"> żółta: strefa żółta, klik = przełącz</div>
+   <div><span class="sh" style="background:#C4473A"></span><img src="../ikony/svg/A/pvp.svg"> czerwona: PvP zawsze</div>
+   <div><img src="../ikony/svg/A/premium.svg"> VIP: plakietka przy nicku, złoty herb</div>
+   <div><img src="../ikony/svg/A/auto.svg"> Auto: szare = nic, bursztyn = działa</div>
+   <div class="m">Kute żelazo z fazą od lewej góry, brązowa obręcz, herb z cierniem, ciepłe światło latarni z prawej. Ramka ze sklepu wymienia tylko obręcz.</div>
+  </div></div>
+</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="postac.js"></script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="smierc.css">
+<style>
+.screen{background:#05080F}
+.title{position:absolute;left:0;right:0;top:150px;text-align:center;font-family:var(--title-font);font-weight:900;font-size:96px;letter-spacing:.14em;
+  background:linear-gradient(180deg,#FFFFFF,#DCE5F0 50%,#8F9BB5);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 3px #000) drop-shadow(0 0 30px #FFB35C55)}
+.halo{position:absolute;left:50%;top:200px;width:760px;height:240px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#FFB35C2A,transparent 65%)}
+.orn{position:absolute;left:50%;top:278px;transform:translateX(-50%);width:420px}
+.tag{position:absolute;left:0;right:0;top:302px;text-align:center;font-family:var(--title-font);font-style:italic;font-size:20px;color:#C9D3E6;text-shadow:0 2px 3px #000}
+.dock{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:800px;display:flex;align-items:center;gap:22px}
+.dock .lan{width:111px;height:165px;flex:none;filter:drop-shadow(0 0 22px #FFB35C88)}
+.prog{flex:1}
+.prog .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.prog .st{font-weight:700;font-size:17px;color:#F4EEE2}
+.prog .pc{font-family:var(--title-font);font-weight:900;font-size:20px;color:var(--lampHot)}
+.trk{position:relative;height:14px;border-radius:7px;background:#05080F;border:1px solid #2C3A5C;box-shadow:inset 0 2px 4px #000,0 0 0 1px #000}
+.trk i{position:absolute;left:1px;top:1px;bottom:1px;width:72%;border-radius:6px;background:linear-gradient(90deg,#6A4C32,#E0913A 60%,#FFD08A);box-shadow:0 0 14px #FFB35C88}
+.trk i::after{content:"";position:absolute;right:-6px;top:50%;width:16px;height:16px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#FFF6D8,#FFB35C 55%,transparent 72%)}
+.steps{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6F7C9C}
+.steps span.d{color:#C9D3E6}.steps span.on{color:var(--lampHot)}
+.tipp{margin-top:14px;display:flex;gap:10px;align-items:center;font-size:15px;color:#C9D3E6}
+.tipp b{font-family:var(--title-font);color:var(--label);font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid #FFB35C55;border-radius:4px}
+</style></head><body>
+<div class="screen">
+  <div class="load-bg"></div><div class="load-tint"></div>
+  <div class="snow" data-n="90" style="position:absolute;inset:0"></div>
+  <div class="halo"></div>
+  <div class="title">VAELTHORN</div>
+  <div class="orn d-orn">◆</div>
+  <div class="tag">Kraina czeka na twój powrót</div>
+
+  <div class="dock">
+    <div style="position:relative;flex:none"><div style="position:absolute;left:50%;top:55%;width:300px;height:300px;transform:translate(-50%,-50%);background:radial-gradient(circle,#FFB35C40,transparent 65%)"></div><div class="lan" data-f="0.8"></div></div>
+    <div class="prog">
+      <div class="top"><span class="st">Wczytywanie postaci…</span><span class="pc">72%</span></div>
+      <div class="trk"><i></i></div>
+      <div class="steps"><span class="d">✓ Połączenie</span><span class="d">✓ Świat</span><span class="on">◆ Postacie</span></div>
+      <div class="tipp"><b>Porada</b>Kamień Powrotu przenosi do stolicy po 5 s.</div>
+    </div>
+  </div>
+  <div class="label-chip" style="left:auto;right:10px;top:10px">Ekran wczytywania (ReplicatedFirst)</div>
+  <div class="callout" data-n="1" style="left:30px;top:420px;max-width:270px">Noc nad bramą zamiast złotego popołudnia; śnieg zamiast pomarańczowych iskier</div>
+  <div class="callout" data-n="2" style="right:30px;top:420px;max-width:270px">Latarnia rozpala się z postępem; 3 etapy nazwane pod paskiem</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="smierc.js"></script>
+</body></html>

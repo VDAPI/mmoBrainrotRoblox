@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="../okno/okno.css"><link rel="stylesheet" href="kontrolki.css">
+<style>
+.rbx{left:0;top:0;right:0;height:36px;display:flex;gap:8px;align-items:center;padding-left:10px;background:linear-gradient(#000C,#0008)}
+.rbx span{width:28px;height:28px;border-radius:8px;background:#FFFFFF22;border:1px solid #FFFFFF30}
+.wt{left:0;top:36px;width:844px;height:354px}
+.wt .ow-board{padding:4px 18px 0 10px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.srow{display:flex;align-items:center;gap:8px;height:44px;padding:0 4px 0 8px;font-size:15px;box-shadow:inset 0 -1px 0 #00000080, 0 1px 0 #FFFFFF08}
+.srow .lab{flex:1;white-space:nowrap}
+.srow .ico{width:18px;height:18px;color:var(--label)}
+.srows{margin:0 0 2px 10px}
+.ksl .kn{width:26px;height:26px}
+.kseg span{height:36px;font-size:14px}
+.ring.r{border-radius:8px}
+.callout{white-space:nowrap;max-width:none;font-size:11px;padding:3px 9px 3px 3px;top:5px !important}
+</style></head><body>
+<div class="screen phone dim">
+ <div class="rbx abs"><span></span><span></span></div>
+ <div class="label-chip" data-rodzina-label style="left:auto;right:6px;top:7px;font-size:11px;padding:3px 8px;z-index:20"></div>
+ <div class="ow tel abs wt">
+  <div class="ow-head">
+   <div class="plqw"><div class="plq"><span>Ustawienia</span></div></div>
+   <div class="ow-x">×</div>
+  </div>
+  <div class="ow-body"><div class="ow-board">
+   <div class="cols2">
+    <div>
+     <div class="ksec lg"><span class="ar"></span>Dźwięk<span class="rule"></span></div>
+     <div class="srows">
+      <div class="srow"><svg class="ico"><use href="#k-spk"/></svg><span class="lab">Efekty</span><span class="ksl" style="--v:80%;--w:140px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">80%</span></span></div>
+      <div class="srow"><svg class="ico"><use href="#k-note"/></svg><span class="lab">Muzyka</span><span class="ksl prs hov" style="--v:60%;--w:140px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">60%</span></span></div>
+      <div class="srow"><svg class="ico"><use href="#k-leaf"/></svg><span class="lab">Otoczenie</span><span class="ksl" style="--v:70%;--w:140px"><span class="tr"><span class="fi"></span><span class="kn"></span></span><span class="val">70%</span></span></div>
+     </div>
+     <div class="ksec lg"><span class="ar"></span>Grafika i kamera<span class="rule"></span></div>
+     <div class="srows"><div class="srow"><svg class="ico"><use href="#k-eye"/></svg><span class="lab">Jakość</span><span class="kseg"><span>Niska</span><span class="on">Średnia</span><span>Wysoka</span></span></div></div>
+    </div>
+    <div>
+     <div class="ksec lg"><span class="ar"></span>Walka<span class="rule"></span></div>
+     <div class="srows">
+      <div class="srow"><span class="lab">Automatyczny cel</span><span class="ki" style="width:22px;height:22px">i</span><span style="width:8px"></span><span class="ksw on"></span></div>
+      <div class="srow"><span class="lab">Liczby obrażeń</span><span class="ksel" style="--w:170px;height:40px"><span class="lb">Moje i otrzym.</span><span class="ch"><svg class="chev"><use href="#k-cv"/></svg></span></span></div>
+      <div class="srow"><span class="lab">Mało życia</span><span class="ksw"></span></div>
+     </div>
+     <div class="ksec lg fold"><span class="ar"></span>Interfejs<span class="rule"></span><span class="sum">HUD: własny</span></div>
+     <div class="ksec lg fold"><span class="ar"></span>Łup i handel<span class="rule"></span><span class="sum">Ukryj: Zwykłe</span></div>
+    </div>
+   </div>
+   <div class="ow-fade"></div>
+   <div class="ow-scroll"><i style="--t:3%;--h:62%"></i></div>
+  </div></div>
+ </div>
+ <div class="ring r" style="left:216px;top:166px;width:200px;height:42px"></div>
+ <div class="callout" data-n="1" style="left:80px">Kciuk ciągnie gałkę</div>
+ <div class="ring r" style="left:428px;top:80px;width:400px;height:48px"></div>
+ <div class="callout" data-n="2" style="left:236px">Nagłówek i wiersz 44 px</div>
+ <div class="callout" data-n="3" style="left:416px">Jedno przewijanie, bez stopki</div>
+</div>
+<script src="../okno/okno.js"></script><script src="ikony.js"></script><script src="../_kit/kit.js"></script></body></html>

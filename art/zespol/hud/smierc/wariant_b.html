@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="smierc.css">
+<style>
+.dead-world{filter:grayscale(.55) brightness(.72) blur(0)}
+.dead-tint{background:linear-gradient(180deg,#0A102066,#16203A22 45%,#05080FDD 78%,#05080FF5)}
+/* pas epitafium na dole */
+.band{position:absolute;left:0;right:0;bottom:0;height:200px;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding:0 0 26px}
+.epi{position:relative;width:360px;height:150px;padding:18px 22px 14px;text-align:center;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='150'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.09' numOctaves='4' seed='3'/><feColorMatrix values='0 0 0 0 0.85  0 0 0 0 0.9  0 0 0 0 1  0 0 0 0.7 -0.38'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0/360px 150px,
+    linear-gradient(180deg,#3A3F4C,#252933 55%,#16181F);
+  border:1px solid #000;border-radius:90px 90px 6px 6px / 46px 46px 6px 6px;
+  box-shadow:0 0 0 1px #05070C,0 12px 30px #000D,
+    inset 0 4px 0 #8C93A2,inset 4px 0 0 #6A7180,inset -4px 0 0 #1A1D24,inset 0 -4px 0 #101218,inset 0 0 0 5px #00000055}
+.epi::before{content:"";position:absolute;inset:10px;border:1px solid #00000080;box-shadow:0 1px 0 #FFFFFF1C;border-radius:80px 80px 3px 3px / 38px 38px 3px 3px}
+.epi .gr{display:block;width:22px;height:22px;margin:-6px auto 0;color:#B8BFCC}
+.epi .t{font-family:var(--title-font);font-weight:900;font-size:30px;color:#D9DEE8;text-shadow:0 -1px 0 #000,0 1px 0 #FFFFFF26}
+.epi .n{font-size:13px;color:#C3C9D6;margin-top:2px;letter-spacing:.08em;text-transform:uppercase}
+.epi .k{font-size:14px;color:#C3C9D6;margin-top:10px}.epi .k b{color:#F1DFC2}
+/* knot: licznik jako dopalająca się świeca */
+.wick{width:250px;height:150px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.wick .num{font-family:var(--title-font);font-weight:900;font-size:44px;color:var(--lampHot);text-shadow:0 0 18px #FFB35C,0 2px 2px #000;line-height:1}
+.wick .lbl{font-size:13px;color:var(--hud-muted)}
+.wick .track{position:relative;width:100%;height:12px;border-radius:6px;background:#05080F;border:1px solid #2C3A5C}
+.wick .track i{position:absolute;left:0;top:1px;bottom:1px;width:38%;border-radius:5px;background:linear-gradient(90deg,#6A4C32,#E0913A,#FFD08A)}
+.wick .track em{position:absolute;left:38%;top:50%;width:18px;height:26px;transform:translate(-50%,-70%);border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 65%,#FFF6D8,#FFB35C 45%,#E0761E00 72%);filter:drop-shadow(0 0 8px #FFB35C)}
+/* drogowskazy */
+.signs{display:flex;flex-direction:column;gap:8px;width:300px}
+.sign{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px 0 12px;color:var(--hud-text);font-weight:800;font-size:15px;
+  background:linear-gradient(180deg,#26304C,#151C30);border:1px solid #000;box-shadow:0 0 0 1px var(--hud-edge2);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%)}
+.sign .pr{margin-left:auto;margin-right:18px;font-size:13px;font-weight:600;color:var(--hud-muted)}
+.sign.sel{background:linear-gradient(180deg,#4A3A22,#2A2014);box-shadow:0 0 0 2px var(--lamp);color:var(--lampHot)}
+.sign .kk{min-width:20px;height:20px;border-radius:4px;background:#0009;border:1px solid #FFFFFF33;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#DCE5F0}
+.sign .ico{width:22px;height:22px;color:#E9DDC4}.sign.sel .ico{color:var(--lampHot)}
+/* znacznik w świecie: plakietka 14 px + słup do punktu */
+.plk{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px 0 9px;border-radius:4px;font-size:14px;font-weight:800;color:#F1E7D2;white-space:nowrap;
+  background:linear-gradient(180deg,#A9B2C6 0,#3A4258 2px,#1C2334 4px,#0E121C);box-shadow:0 0 0 1px #000,0 4px 10px #000C;text-shadow:0 1px 1px #000}
+.plk .ico{width:18px;height:18px;color:#DCE5F0}.plk.warm{color:#FFE7B8;box-shadow:0 0 0 1px #000,0 0 0 2px #FFB35C88,0 4px 10px #000C}.plk.warm .ico{color:#FFD27A}
+.plk small{font-size:13px;font-weight:700;color:#C9CFDD}
+.stem{width:2px;height:34px;background:linear-gradient(180deg,#DCE5F0,#DCE5F000);box-shadow:0 0 0 1px #0008}
+.dot{width:10px;height:10px;border-radius:50%;background:#DCE5F0;box-shadow:0 0 0 2px #000,0 0 10px #DCE5F0}
+.stem.warm{background:linear-gradient(180deg,#FFD27A,#FFD27A00)}
+
+.mark{position:absolute;display:flex;flex-direction:column;align-items:center;gap:0;transform:translateX(-50%)}
+.beam{width:46px;height:150px;background:linear-gradient(180deg,#FFE7A600,#FFE7A666 70%,#FFF4D0);filter:blur(5px);border-radius:20px}
+</style></head><body>
+<div class="screen">
+  <div class="dead-world"></div><div class="dead-tint"></div>
+  <div class="label-chip" data-rodzina-label style="left:auto;right:10px;top:10px"></div>
+
+  <!-- świat widoczny: miejsce śmierci i nadchodząca kapłanka -->
+  <div class="mark" style="left:600px;top:236px"><span class="plk"><i class="ico" data-i="grave"></i>Tu poległeś</span><div class="stem"></div><div class="lan" data-f="0.15" style="width:44px;height:64px;opacity:.9"></div></div>
+  <div class="mark" style="left:883px;top:120px"><span class="plk warm"><i class="ico" data-i="cross"></i>Mirela <small>· 14 m</small></span><div class="stem warm"></div><div class="beam"></div></div>
+
+  <div class="band">
+    <div class="epi"><i class="ico gr" data-i="grave"></i><div class="n">Tu spoczywa na chwilę</div><div class="t">Wojmir · Lv 37</div><div class="k">Pokonał go <b>Wilk Szronu</b> · Szronowa Przełęcz</div></div>
+    <div class="wick"><div class="num">0:08</div><div class="track"><i></i><em></em></div><div class="lbl">Wstajesz, gdy knot się dopali</div></div>
+    <div class="signs">
+      <div class="sign sel"><span class="kk">1</span><i class="ico" data-i="castle"></i>Miasto<span class="pr">za darmo</span></div>
+      <div class="sign"><span class="kk">2</span><i class="ico" data-i="lantern"></i>Tutaj<span class="pr"><span class="coin">◉</span> 120</span></div>
+      <div class="sign"><span class="kk">3</span><span style="width:22px;flex:none"></span>Wstań teraz<span class="pr"><span class="gem">◆</span> 5</span></div>
+    </div>
+  </div>
+
+  <div class="callout" data-n="1" style="left:40px;top:40px;max-width:330px">Świat zostaje widoczny: gracz widzi, co go zabiło i że kapłanka nadchodzi (słup światła)</div>
+  <div class="callout" data-n="2" style="left:40px;top:410px;max-width:260px">Łupkowa tablica (faza 4 px): imię, kto i gdzie; w świecie plakietki ze słupem do punktu</div>
+  <div class="callout" data-n="3" style="right:40px;top:410px;max-width:280px">Drogowskazy 1/2/3: wybór od razu, środek ekranu wolny</div>
+</div>
+<script src="../_kit/kit.js"></script><script src="smierc.js"></script>
+</body></html>

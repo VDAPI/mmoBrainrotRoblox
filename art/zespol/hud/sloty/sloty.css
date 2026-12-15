@@ -1,0 +1,101 @@
+/* hud.sloty v1 — slot przedmiotu i ramki rzadkości (wariant A „Oprawa”). Kolory rzadkości = Data/Rarities (hex / gradient).
+   Gramatyka narożników: lewy-górny = ulepszenie +N · prawy-górny = stan (nowy / kłódka) · lewy-dolny = porównanie ▲ / związany
+   · prawy-dolny = ilość / klejnot żywiołu. Rzadkość = kolor ramki + światło od dołu + KSZTAŁT narożników (czytelne bez koloru). */
+.is { --s:64px; --rc:#9DA3AB; --rc2:#D3D7DE; --rc3:#5E636B; --band:2px; --tint:0%; --glow:0%;
+  position:relative; display:inline-block; flex:none; width:var(--s); height:var(--s); border-radius:calc(var(--s)*.11);
+  background:
+    radial-gradient(110% 85% at 50% 118%, color-mix(in srgb,var(--rc) var(--tint),transparent) 0%, transparent 68%),
+    radial-gradient(80% 60% at 50% 30%, #FFFFFF0C, transparent 70%),
+    linear-gradient(165deg,#283048,#121726 80%);
+  box-shadow:0 0 0 1px #000, inset 0 0 calc(var(--s)*.22) color-mix(in srgb,var(--rc) var(--glow),transparent), inset 0 2px 8px #000B, 0 3px 6px #0008;
+  vertical-align:top; transition:none; }
+.is::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:var(--band); z-index:3; pointer-events:none;
+  background:linear-gradient(170deg,var(--rc2),var(--rc) 38%,var(--rc3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.is::after { content:""; position:absolute; inset:calc(var(--s)*-.055); z-index:4; pointer-events:none; background:none no-repeat center/100% 100%; }
+.is .ic { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:2; font-size:calc(var(--s)*.54); line-height:1;
+  filter:drop-shadow(0 2px 2px #000C); }
+.is .ic.sv svg { width:80%; height:80%; display:block; overflow:visible; }
+.hand { position:absolute; width:30px; height:30px; z-index:45; filter:drop-shadow(0 2px 2px #000C); }
+.hand svg { width:100%; height:100%; display:block; }
+
+/* --- pusty --- */
+.is.empty { --rc:#3A4258; --rc2:#4A5370; --rc3:#2A3044; --band:1.5px;
+  background:radial-gradient(70% 70% at 50% 40%,#1E2538,#0F1320); box-shadow:0 0 0 1px #000, inset 0 3px 10px #000E, 0 1px 0 #FFFFFF0E; }
+.is.empty .sil { position:absolute; inset:18%; z-index:2; color:#56607C; opacity:.85; }
+.is.empty .sil svg { width:100%; height:100%; display:block; }
+
+/* --- drabina rzadkości --- */
+.is.r1 { --rc:#B9BEC6; --rc2:#F2F4F7; --rc3:#7A8089; --band:2.5px; }
+/* heroiczny: jasny wewnętrzny rant 1 px i tło o ton jaśniejsze, żeby nie zlewał się z granatowym plecakiem */
+.is.r3 { background:radial-gradient(110% 85% at 50% 118%, color-mix(in srgb,var(--rc) var(--tint),transparent) 0%, transparent 68%), radial-gradient(80% 60% at 50% 30%, #FFFFFF12, transparent 70%), linear-gradient(165deg,#34405E,#1A2236 80%);
+  box-shadow:0 0 0 1px #000, inset 0 0 0 calc(var(--band) + 1px) #9CC4FF, inset 0 0 calc(var(--s)*.22) color-mix(in srgb,var(--rc) var(--glow),transparent), inset 0 2px 8px #000B, 0 3px 6px #0008; }
+.is.r2 { --rc:#F2D33A; --rc2:#FFF3A8; --rc3:#8F7410; --band:3px; --tint:30%; --glow:10%; }
+.is.r3 { --rc:#3D8BFF; --rc2:#B6D4FF; --rc3:#1A4AA0; --band:3px; --tint:38%; --glow:34%; }
+.is.r4 { --rc:#FF9F1C; --rc2:#FFE08A; --rc3:#9A4E00; --band:4px; --tint:48%; --glow:42%; }
+.is.r5 { --rc:#E5302A; --rc2:#FF8FB1; --rc3:#7A0E14; --band:4px; --tint:52%; --glow:46%; }
+.is.r4::before { background:conic-gradient(from 210deg,#FF9F1C,#FFE08A 12%,#FF9F1C 24%,#B85E00 40%,#FF9F1C 55%,#FFE7A0 66%,#FF9F1C 78%,#B85E00 90%,#FF9F1C); }
+.is.r5::before { background:conic-gradient(from 200deg,#E5302A,#FF8FB1 12%,#E5302A 25%,#7A0E14 42%,#E5302A 56%,#FFB2C8 67%,#E5302A 80%,#7A0E14 92%,#E5302A); }
+.is.r4 { box-shadow:0 0 0 1px #000, 0 0 calc(var(--s)*.16) #FF9F1C66, inset 0 0 calc(var(--s)*.24) color-mix(in srgb,var(--rc) var(--glow),transparent), inset 0 2px 8px #000B, 0 3px 6px #0008; }
+.is.r5 { box-shadow:0 0 0 1px #000, 0 0 calc(var(--s)*.2) #FF3B4A77, 0 0 calc(var(--s)*.05) #FF8FB155, inset 0 0 calc(var(--s)*.26) color-mix(in srgb,var(--rc) var(--glow),transparent), inset 0 2px 8px #000B, 0 3px 6px #0008; }
+/* kształt narożników: r2 dwa ćwieki, r3 cztery ćwieki, r4 złote okucia, r5 okucia z koroną i klejnotem */
+.is.r2::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cg fill='%23FFF0A0' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M8 3.5l4.5 4.5L8 12.5 3.5 8z'/%3E%3Cpath d='M64 59.5l4.5 4.5-4.5 4.5-4.5-4.5z'/%3E%3C/g%3E%3C/svg%3E"); }
+.is.r3::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cg fill='%23CFE3FF' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M8 3l5 5-5 5-5-5z'/%3E%3Cpath d='M64 3l5 5-5 5-5-5z'/%3E%3Cpath d='M8 59l5 5-5 5-5-5z'/%3E%3Cpath d='M64 59l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E"); }
+.is.r4::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF1B8'/%3E%3Cstop offset='.5' stop-color='%23FFB238'/%3E%3Cstop offset='1' stop-color='%23A65800'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' stroke='%23000' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M2 2h17l-3 4H6v10l-4 3z'/%3E%3Cpath d='M70 2H53l3 4h10v10l4 3z'/%3E%3Cpath d='M2 70h17l-3-4H6V56l-4-3z'/%3E%3Cpath d='M70 70H53l3-4h10V56l4-3z'/%3E%3Cpath d='M36 1l4 4-4 4-4-4z'/%3E%3C/g%3E%3C/svg%3E"); }
+.is.r5::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD6E0'/%3E%3Cstop offset='.45' stop-color='%23F0505A'/%3E%3Cstop offset='1' stop-color='%236A0A10'/%3E%3C/linearGradient%3E%3CradialGradient id='j' cx='.4' cy='.35'%3E%3Cstop offset='0' stop-color='%23FFFFFF'/%3E%3Cstop offset='.35' stop-color='%23FF7A8A'/%3E%3Cstop offset='1' stop-color='%239A0A18'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' stroke='%23000' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M2 2h19l-3 4H6v12l-4 3z'/%3E%3Cpath d='M70 2H51l3 4h12v12l4 3z'/%3E%3Cpath d='M2 70h19l-3-4H6V54l-4-3z'/%3E%3Cpath d='M70 70H51l3-4h12V54l4-3z'/%3E%3Cpath d='M27 6l3-5 3 3 3-4 3 4 3-3 3 5z'/%3E%3C/g%3E%3Cpath d='M36 64l4.5 4-4.5 4-4.5-4z' fill='url(%23j)' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); }
+/* mityczny „oddycha”, legendarny ma przebłysk (w grze: jeden zegar, stoi przy niskiej grafice) */
+.is.r5.live { animation:mpulse 2.8s ease-in-out infinite; }
+@keyframes mpulse { 50% { box-shadow:0 0 0 1px #000, 0 0 calc(var(--s)*.32) #FF3B4AAA, inset 0 0 calc(var(--s)*.3) #E5302A88, inset 0 2px 8px #000B; } }
+
+/* --- znaczniki (narożniki) --- */
+.is .mk { position:absolute; z-index:6; display:flex; align-items:center; justify-content:center; font-family:var(--body-font); font-weight:800; line-height:1; }
+.is .up { left:calc(var(--s)*.06); top:calc(var(--s)*.06); height:calc(var(--s)*.27); min-width:calc(var(--s)*.3); padding:0 calc(var(--s)*.05);
+  border-radius:calc(var(--s)*.06); background:linear-gradient(#1A1F2EEE,#0B0E17F2); box-shadow:0 0 0 1px #000, inset 0 1px 0 #FFFFFF1A;
+  font-size:calc(var(--s)*.2); color:#EDE3CC; letter-spacing:-.02em; }
+.is .up.u2 { color:#FFD36A; box-shadow:0 0 0 1px #000, inset 0 0 0 1px #FFD36A55; }
+.is .up.u3 { color:#FFF1C4; background:linear-gradient(#C9862F,#7A4A12); box-shadow:0 0 0 1px #000, 0 0 calc(var(--s)*.1) #FFB35C, inset 0 1px 0 #FFE6A880; text-shadow:0 1px 1px #000; }
+.is .cnt { right:calc(var(--s)*.06); bottom:calc(var(--s)*.05); font-size:calc(var(--s)*.22); color:#fff; text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000; }
+.is .lock, .is .bound, .is .new, .is .better, .is .gem, .is .chk { width:calc(var(--s)*.3); height:calc(var(--s)*.3); border-radius:50%; }
+.is .lock { right:calc(var(--s)*.05); top:calc(var(--s)*.05); background:radial-gradient(circle at 40% 35%,#3A4258,#141826); box-shadow:0 0 0 1px #000, inset 0 0 0 1px #8A93AE77; }
+.is .bound { left:calc(var(--s)*.05); bottom:calc(var(--s)*.05); background:radial-gradient(circle at 40% 35%,#4A3A5E,#1C1426); box-shadow:0 0 0 1px #000, inset 0 0 0 1px #B89CE077; }
+.is .lock svg, .is .bound svg { width:70%; height:70%; }
+.is .new { right:calc(var(--s)*.02); top:calc(var(--s)*.02); width:calc(var(--s)*.3); height:calc(var(--s)*.3); color:#FFF4D0; font-size:calc(var(--s)*.26);
+  text-shadow:0 0 3px #FFB35C,0 0 8px #FFB35C,0 0 1px #000; }
+.is .better { left:calc(var(--s)*.05); bottom:calc(var(--s)*.05); background:linear-gradient(#5FCF4A,#2C7A1E); box-shadow:0 0 0 1px #000, 0 0 6px #6FE05A88;
+  color:#fff; font-size:calc(var(--s)*.21); border-radius:calc(var(--s)*.06); text-shadow:0 1px 1px #000A; }
+.is .gem { right:calc(var(--s)*.06); bottom:calc(var(--s)*.06); width:calc(var(--s)*.22); height:calc(var(--s)*.22); transform:rotate(45deg); border-radius:2px;
+  box-shadow:0 0 0 1px #000, inset -2px -2px 3px #0006, inset 2px 2px 3px #FFFFFF88; }
+.is .chk { right:calc(var(--s)*.04); top:calc(var(--s)*.04); background:linear-gradient(#FFD36A,#B8862A); color:#2A1A04; font-size:calc(var(--s)*.2); box-shadow:0 0 0 1px #000; }
+/* za wysoki poziom / nie ta klasa: ikona szara, czerwona listwa z wymaganym poziomem */
+.is.high .ic, .is.cls .ic { filter:grayscale(1) brightness(.6) drop-shadow(0 2px 2px #000C); }
+.is.high .req, .is.cls .req { position:absolute; left:0; right:0; bottom:0; height:calc(var(--s)*.28); z-index:5; border-radius:0 0 calc(var(--s)*.1) calc(var(--s)*.1);
+  background:linear-gradient(#7A1E1800,#7A1E18E8 40%); display:flex; align-items:flex-end; justify-content:center; padding-bottom:calc(var(--s)*.035);
+  font-weight:800; font-size:calc(var(--s)*.2); color:#FFB4A8; text-shadow:0 1px 2px #000; }
+/* stany interakcji: NIE zastępują ramki rzadkości, dochodzą na zewnątrz */
+.is.hov { transform:translateY(-2px); filter:brightness(1.18); }
+.is .hr { position:absolute; inset:-5px; border-radius:calc(var(--s)*.16); z-index:1; pointer-events:none; }
+.is.hov .hr { box-shadow:0 0 0 1.5px #F4EEE299; }
+.is.sel .hr { box-shadow:0 0 0 2.5px #FFF2D2, 0 0 10px #FFF2D288; }
+.is.sel { transform:translateY(-2px); }
+.is.ok .hr { box-shadow:0 0 0 2.5px #7DE06A, 0 0 12px #7DE06A99; background:#7DE06A14; }
+.is.bad .hr { box-shadow:0 0 0 2.5px #FF6A5E, 0 0 12px #FF6A5E99; background:#FF6A5E14; }
+.is.src .ic { opacity:.22; filter:grayscale(.6); }
+.is.src::before { opacity:.35; } .is.src::after { opacity:.35; }
+.is.src .dash { position:absolute; inset:5px; border:2px dashed #F4EEE266; border-radius:calc(var(--s)*.08); z-index:5; }
+.is.ghostdrag { transform:rotate(-6deg) scale(1.1); box-shadow:0 0 0 1px #000, 0 14px 22px #000C, 0 0 calc(var(--s)*.16) color-mix(in srgb,var(--rc) 60%,transparent); z-index:40; }
+.is.mark .veil { position:absolute; inset:0; border-radius:inherit; background:#FFD36A2E; box-shadow:inset 0 0 0 2px #FFD36A; z-index:5; }
+
+/* --- slot ekwipunku na postaci (większy, kuty, z sylwetką) --- */
+.is.eq { --s:72px; border-radius:calc(var(--s)*.14); }
+.is.eq.empty { background:radial-gradient(70% 70% at 50% 45%,#232B40,#0E121D); box-shadow:0 0 0 1px #000, 0 0 0 3px #2B3246, 0 0 0 4px #000, inset 0 3px 12px #000E; }
+.is.eq.empty .sil { inset:16%; color:#6A7594; }
+
+/* --- kafelek sklepu --- */
+.tile { display:inline-flex; flex-direction:column; align-items:center; gap:0; width:76px; vertical-align:top; }
+.tile .price { margin-top:-6px; z-index:7; position:relative; display:flex; align-items:center; gap:3px; height:20px; padding:0 8px; border-radius:10px;
+  background:linear-gradient(#1A1F2E,#0B0E17); box-shadow:0 0 0 1px #000, inset 0 0 0 1px #B98A4A66; font-weight:800; font-size:12px; color:#F2C94C; white-space:nowrap; }
+.tile .price .c { width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#FFF1B0,#E0A82E 55%,#7A5212); box-shadow:0 0 0 1px #000; }
+.tile .price.poor { color:#FF8A7E; box-shadow:0 0 0 1px #000, inset 0 0 0 1px #FF6A5E66; }
+.tile .price s { color:#AFB6C8; font-weight:600; margin-right:2px; }
+.tile.off .is { filter:saturate(.35) brightness(.7); }
+.tile .tag { position:absolute; z-index:8; top:-6px; left:50%; transform:translateX(-50%); padding:1px 6px; border-radius:6px; font-size:12px; font-weight:800; background:#C4473A; color:#fff; box-shadow:0 0 0 1px #000; white-space:nowrap; }

@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_kit/kit.css"><link rel="stylesheet" href="rama.css"><link rel="stylesheet" href="postac.css"><link rel="stylesheet" href="modal.css">
+<style>
+.mm{right:10px;top:8px;width:96px;height:96px}
+.talk{left:12px;top:182px;width:820px;height:202px}
+.talk .ow{height:100%}
+.talk .medal{left:-6px;top:-54px;width:104px;height:104px;z-index:12}
+.talk .nameplate{position:absolute;left:104px;top:-20px;z-index:12;display:flex;align-items:center;gap:8px}
+.talk .nameplate .plq{font-size:17px;height:30px;padding:0 22px}
+.talk .role{font-size:12px;padding:3px 8px}
+.talk .ow-x{position:absolute;right:-6px;top:-20px;transform:none;width:44px;height:44px;z-index:12;font-size:22px}
+.talk .lft{flex:1;padding:12px 12px 10px 12px;display:flex;flex-direction:column}
+.talk .say{margin-left:86px;font-size:15px;line-height:1.4}
+.talk .say::first-letter{font-size:24px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.agrid .ans{height:44px;font-size:14px}
+.talk .rgt{width:186px;padding:10px 10px;display:flex;flex-direction:column}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{position:relative;height:56px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px var(--body-font);
+ background:linear-gradient(var(--stone2),var(--stone));border:1px solid #000;color:var(--stone-text);box-shadow:inset 0 1px 0 #FFFFFF22}
+.chip .ry{width:24px;height:24px}
+.chip .mk{position:absolute;right:-5px;top:-6px;width:20px;height:20px;font-size:13px}
+.chip.q{background:linear-gradient(#4A3A1E,#2E2412);border-color:#000;box-shadow:0 0 0 1px var(--accent),inset 0 1px 0 #FFFFFF22}
+</style></head><body>
+<div class="screen phone">
+  <div class="label-chip" data-rodzina-label style="top:auto;bottom:6px;left:auto;right:6px;font-size:11px;padding:2px 8px;display:none"></div>
+  <div class="sk">
+    <div class="pf" data-phone style="left:8px;top:8px" data-hp="100" data-hpt="2 610/2 610" data-mp="80" data-mpt="592/740" data-en="70" data-ent="70/100" data-lv="38" data-pvp="g"></div>
+    <div class="abs minimap mm"></div>
+  </div>
+  <div class="talk">
+    <div class="ow band tel">
+      <div class="ow-body"><div class="ow-board">
+        <div class="lft">
+          <div class="say">Stal z przełęczy pęka na mrozie. Przynieś rudę ze Szronowych Kopalń, a wykuję ci ostrze, które przetrwa zimę.</div>
+          <div class="agrid">
+            <div class="ans hot"><span class="chev">❯</span>Gdzie są Szronowe Kopalnie?</div>
+            <div class="ans"><span class="chev">❯</span>Ile zapłacisz za rudę?</div>
+            <div class="ans said"><span class="chev">❯</span>Kim jesteś?</div>
+            <div class="ans"><span class="chev">❯</span>Żegnaj.</div>
+          </div>
+        </div>
+        <div class="vsep"></div>
+        <div class="rgt">
+          <div class="colhead">Sprawy</div>
+          <div class="chips">
+            <span class="chip q"><span class="mk">!</span><i data-i="ore"></i>Ruda</span>
+            <span class="chip q"><span class="mk turn">?</span><i data-i="hammer"></i>Młot</span>
+            <span class="chip"><i data-i="flame" data-c="a"></i>Kuźnia</span>
+            <span class="chip"><i data-i="bag"></i>Handel</span>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="medal" style="--mc:#6C4A2E"><img src="bust.svg"></div>
+    <div class="nameplate"><div class="plqw"><div class="plq"><i class="gem"></i><span>Mistrz Borwin</span><i class="gem"></i></div></div><span class="role">Kowal</span></div>
+    <span class="ow-x">×</span>
+  </div>
+  <div class="callout" data-n="1" style="left:330px;top:60px;max-width:280px">Arkusz od dołu: gałka i łuk umiejętności chowają się na czas rozmowy, świat zostaje u góry</div>
+  <div class="callout" data-n="2" style="left:330px;top:122px;max-width:280px">Odpowiedzi 2×2 po 44 px, sprawy jako kafelki z ! i ?</div>
+</div>
+<script src="postac.js"></script><script src="rama.js"></script><script src="medal.js"></script><script src="ryciny.js"></script><script src="../_kit/kit.js"></script></body></html>

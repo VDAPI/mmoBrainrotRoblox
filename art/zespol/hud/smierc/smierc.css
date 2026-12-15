@@ -1,0 +1,106 @@
+/* hud.smierc: wspólny styl makiet śmierci i wczytywania (na zmiennych kit.css, działa w rodzinach A/B/C) */
+
+/* świat po śmierci: zgaszony, chłodny, granatowy (bez czerwieni) */
+.dead-world { position:absolute; inset:-8px; background:inherit; background-size:cover; background-position:center;
+  filter:grayscale(.75) brightness(.66) contrast(1.05) blur(1.5px); }
+.dead-tint { position:absolute; inset:0; background:
+  radial-gradient(ellipse 46% 52% at 50% 46%, #16203A33 0%, #0E1528B0 62%, #05080FF2 100%),
+  linear-gradient(180deg,#0A1020AA,#16203A44 40%,#05080FCC); }
+.frost { position:absolute; inset:0; pointer-events:none; background:
+  radial-gradient(circle at 0 0,#DCE5F022,transparent 22%), radial-gradient(circle at 100% 0,#DCE5F01C,transparent 20%),
+  radial-gradient(circle at 0 100%,#DCE5F018,transparent 22%), radial-gradient(circle at 100% 100%,#DCE5F01C,transparent 22%); }
+
+/* HUD przygaszony podczas śmierci */
+.ghost { opacity:.18; filter:grayscale(1); }
+
+/* środek: latarnia z pierścieniem odliczania */
+.lantern-ring { position:relative; width:184px; height:184px; margin:0 auto; }
+.lantern-ring svg.ring-svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.lantern-ring .lan { position:absolute; left:50%; top:50%; width:76px; height:112px; transform:translate(-50%,-56%); }
+.lantern-ring .glow { position:absolute; left:50%; top:46%; width:150px; height:150px; transform:translate(-50%,-50%);
+  border-radius:50%; background:radial-gradient(circle,#FFB35C55,#FFB35C14 45%,transparent 70%); }
+.lantern-ring .time { position:absolute; left:0; right:0; bottom:-34px; text-align:center; font-family:var(--title-font);
+  font-weight:900; font-size:26px; color:var(--lampHot); text-shadow:0 0 12px #FFB35C88,0 2px 3px #000; }
+
+.d-title { font-family:var(--title-font); font-weight:900; font-size:54px; letter-spacing:.04em; text-align:center;
+  background:linear-gradient(180deg,#F4F6FB,#C9D3E6 55%,#8F9BB5); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 18px #9FB4E066); line-height:1.05; }
+.d-orn { display:flex; align-items:center; gap:10px; justify-content:center; color:var(--lamp); font-size:12px; margin:6px auto 0; width:320px; }
+.d-orn::before, .d-orn::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--hud-edge),transparent); }
+.d-killer { text-align:center; font-size:16px; color:var(--hud-muted); margin-top:8px; }
+.d-killer b { color:#F1DFC2; font-weight:700; }
+.d-killer .lv { margin-left:4px; vertical-align:1px; }
+
+/* panel wyboru: żelazna płyta */
+.d-panel { position:relative; padding:14px 16px 12px; }
+.d-q { font-family:var(--title-font); font-weight:700; font-size:15px; color:var(--label); text-align:center; letter-spacing:.03em; margin-bottom:10px; }
+.d-choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:74px;
+  border-radius:8px; background:linear-gradient(180deg,#26304C,#151C30); border:1px solid #000; box-shadow:0 0 0 1px var(--hud-edge2), inset 0 1px 0 #FFFFFF18; color:var(--hud-text); }
+.choice .ic { width:26px; height:26px; color:#E9DDC4; filter:drop-shadow(0 1px 1px #000); }
+.choice.sel .ic { color:var(--lampHot); filter:drop-shadow(0 0 6px #FFB35C88) drop-shadow(0 1px 1px #000); }
+.choice .nm { font-weight:800; font-size:15px; }
+.choice .pr { font-size:12px; color:var(--hud-muted); font-weight:600; }
+.choice .k { position:absolute; left:6px; top:6px; min-width:20px; height:20px; border-radius:4px; background:#000000E6; border:1px solid #FFFFFF44; font-size:12px; font-weight:800; color:#DCE5F0; display:flex; align-items:center; justify-content:center; }
+.choice { border-radius:4px; background:linear-gradient(180deg,#8E97AE 0,#3C4459 2px,#262D40 4px,#151A27 100%); box-shadow:0 0 0 1px #000, inset 0 0 0 1px #0008, inset 0 3px 6px #FFFFFF08; }
+.choice.sel { background:linear-gradient(180deg,#F3D9A0 0,#8A5F24 2px,#4A3518 4px,#241A0E 100%); box-shadow:0 0 0 1px #000, 0 0 0 3px var(--lamp), 0 0 18px #FFB35C66, inset 0 1px 0 #FFFFFF22; }
+.choice.sel .nm { color:var(--lampHot); }
+.choice.sel::after { content:"✓ wybrane"; position:absolute; right:7px; top:6px; font-size:12px; font-weight:800; color:var(--lamp); letter-spacing:.04em; }
+.choice.off { opacity:.5; }
+.d-skip { display:flex; gap:8px; margin-top:10px; }
+.d-skip .btn { flex:1; height:40px; font-size:14px; }
+.d-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:13px; font-weight:600; color:#CDD3E1; }
+.d-foot .info-i { width:16px; height:16px; vertical-align:-3px; }
+.chip .ico { width:16px; height:16px; color:#DCE5F0; }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 8px; border-radius:12px; background:#000000E6; border:1px solid #FFFFFF2C; font-size:13px; font-weight:700; color:#DCE5F0; }
+.chip.warm { border-color:#FFB35C66; color:var(--lampHot); }
+
+/* pas wskrzeszenia (kapłan w grupie) */
+.revive { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; margin-bottom:10px;
+  background:linear-gradient(90deg,#FFE7A622,#FFE7A608); border:1px solid #FFE7A655; color:#FFF2CF; font-weight:700; font-size:14px; }
+.revive .halo { width:30px; height:30px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle,#FFF4D0,#FFD27A 45%,#C98A2E 80%); box-shadow:0 0 14px #FFD27A; color:#3A2608; }
+.revive small { display:block; font-weight:500; font-size:12px; color:#E9D9B5; }
+
+/* winieta niskiego życia: jedna owalna maska, zimny szron + czerwony puls tylko w rogach */
+.lowhp { position:absolute; inset:0; pointer-events:none; background:
+  radial-gradient(ellipse 72% 70% at 50% 50%, transparent 55%, #6E1A2066 80%, #3A0A12CC 100%); }
+.lowhp.frosted { background:
+  radial-gradient(ellipse 64% 62% at 50% 50%, transparent 40%, #5A142080 72%, #1E0610EE 100%),
+  radial-gradient(ellipse 72% 70% at 50% 50%, transparent 52%, #7A1E2655 78%, #2A0810D0 100%),
+  radial-gradient(ellipse 90% 90% at 50% 50%, transparent 70%, #DCE5F014 100%); }
+
+/* ekran wczytywania */
+.load-bg { position:absolute; inset:-10px; background:url("../_kit/tlo_brama.jpg") center/cover; filter:brightness(.62) saturate(.85); }
+.load-tint { position:absolute; inset:0; background:
+  radial-gradient(ellipse 60% 48% at 50% 40%, transparent 0%, #0E152866 60%, #05080FDD 100%),
+  linear-gradient(180deg,#05080FCC 0%,#0E152822 30%,#0E152833 58%,#05080FF2 100%); }
+.snow i { position:absolute; width:3px; height:3px; border-radius:50%; background:#DCE5F0; opacity:.55; box-shadow:0 0 4px #DCE5F0; }
+
+/* ===== poprawka po krytyku ===== */
+/* ikony rycinowe (SVG inline z smierc.js, kolor przez currentColor) */
+.ico { display:inline-block; flex:none; width:24px; height:24px; vertical-align:middle; }
+.ico svg { display:block; width:100%; height:100%; }
+.revive .halo .ico { width:20px; height:20px; color:#3A2608; }
+
+/* płyta z kutego żelaza (wzór hud.postac): profil 3 px, jaśniejsza górna krawędź, 4 nity, brązowa żyłka */
+.iron { position:relative; border:none !important; border-radius:4px;
+  background:linear-gradient(180deg,#A9B2C6 0,#5D6680 2px,#3A4258 4px,#252B3B 55%,#11151F 100%) !important;
+  box-shadow:0 0 0 1px #000, 0 14px 34px #000D, 0 4px 8px #000A !important; }
+.iron::before, .iron::after { content:none !important; }
+.iron > .plate { position:absolute; inset:3px; border-radius:2px; z-index:0; pointer-events:none;
+  background: linear-gradient(180deg,#FFFFFF10,#0000 18%), radial-gradient(120% 90% at 50% 0%,#FFB35C12,#0000 60%),
+    repeating-linear-gradient(115deg,#FFFFFF04 0 2px,#0000 2px 5px), linear-gradient(180deg,#1C2334,#0E121C); }
+.iron > .plate::after { content:""; position:absolute; inset:5px; border:1px solid color-mix(in srgb,var(--hud-edge) 45%,transparent); border-radius:2px; box-shadow:inset 0 1px 0 #FFFFFF10, 0 1px 0 #00000080; }
+.iron > .rv { position:absolute; width:9px; height:9px; border-radius:50%; z-index:3;
+  background:radial-gradient(circle at 35% 30%,#FFF3D2 0,#D7B06A 30%,#7A5A26 62%,#2A1C0A 90%); box-shadow:0 1px 1px #000, 0 0 0 1px #00000099; }
+.iron > .rv.tl { left:6px; top:6px; } .iron > .rv.tr { right:6px; top:6px; } .iron > .rv.bl { left:6px; bottom:6px; } .iron > .rv.br { right:6px; bottom:6px; }
+.iron > :not(.plate):not(.rv) { position:relative; z-index:1; }
+
+/* „Teraz za 5 ◆”: drugi stopień akcentu: ciemny bursztyn (główny = jasny bursztyn wybranego kafla) */
+.btn.amber2 { background:linear-gradient(180deg,#9A6428 0,#5E3A16 45%,#3A230C 100%); color:#FFE0B0; gap:10px; font-weight:800;
+  border:1px solid #000; box-shadow:0 0 0 1px #000, 0 0 0 2px #B98A4A88, inset 0 1px 0 #FFE2B066, 0 3px 6px #0009; text-shadow:0 1px 1px #000; }
+.btn.amber2 .gem { display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center; border-radius:4px; transform:rotate(45deg);
+  background:linear-gradient(135deg,#BFF0FF,#3FA6C8); box-shadow:0 0 0 1px #000, 0 0 8px #7FD8F0AA; }
+.btn.amber2 .gem i { transform:rotate(-45deg); font-style:normal; font-size:12px; color:#062430; font-weight:900; }
+.btn.primary.amber1 { background:linear-gradient(var(--lampHot),var(--accent2) 30%,var(--accent)); box-shadow:0 0 0 1px #000, 0 0 0 2px #B98A4A, 0 0 0 3px #000, inset 0 1px 0 #FFFFFF77, 0 4px 10px #000A, 0 0 14px #FFB35C33; }

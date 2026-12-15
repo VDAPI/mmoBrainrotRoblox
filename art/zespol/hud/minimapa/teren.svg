@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200">
+<!-- hud.minimapa R01 poprawka: wnętrze minimapy jako nocna mapa terenu (gracz w środku 100,100) -->
+<defs>
+  <radialGradient id="base" cx="50%" cy="48%" r="70%"><stop offset="0" stop-color="#2C3A46"/><stop offset=".6" stop-color="#202B38"/><stop offset="1" stop-color="#171F2B"/></radialGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .85  0 0 0 0 .9  0 0 0 0 1  0 0 0 -1.15 .62" />
+  </filter>
+  <filter id="mottle" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .66  0 0 0 0 .62  0 0 0 -2.2 1.25" />
+  </filter>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation=".6"/></filter>
+  <pattern id="field" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="3" height="3" fill="#2E3A34"/><rect width="3" height="1" fill="#3A4838"/></pattern>
+  <pattern id="field2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><rect width="3" height="3" fill="#33382E"/><rect width="3" height="1" fill="#454A38"/></pattern>
+  <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18344E"/><stop offset="1" stop-color="#10253A"/></linearGradient>
+  <radialGradient id="vig" cx="50%" cy="50%" r="50%"><stop offset=".74" stop-color="#05070C" stop-opacity="0"/><stop offset=".9" stop-color="#05070C" stop-opacity=".55"/><stop offset="1" stop-color="#05070C" stop-opacity=".92"/></radialGradient>
+  <radialGradient id="cone" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#CFE4FF" stop-opacity=".38"/><stop offset="1" stop-color="#CFE4FF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lampHalo"><stop offset="0" stop-color="#FFB35C" stop-opacity=".55"/><stop offset="1" stop-color="#FFB35C" stop-opacity="0"/></radialGradient>
+  <g id="tree"><circle r="4.2" fill="#121C1A"/><circle r="3.4" cx="-.5" cy="-.6" fill="#1B2A26"/><circle r="1.6" cx="-1.4" cy="-1.6" fill="#2A3E36"/></g>
+  <g id="bld"><rect x="-4" y="-3" width="8" height="6" rx=".6" fill="#2A1B10" stroke="#0A0604" stroke-width=".7"/><rect x="-3.2" y="-2.3" width="6.4" height="4.6" rx=".4" fill="#D9913F"/><path d="M-3.2 0 H3.2" stroke="#8A5220" stroke-width=".8"/><rect x="-2.6" y="-1.9" width="2.4" height="1.4" fill="#FFD38A" opacity=".8"/></g>
+</defs>
+
+<!-- podłoże -->
+<rect width="200" height="200" fill="url(#base)"/>
+<rect width="200" height="200" filter="url(#mottle)" opacity=".28"/>
+<!-- łąki i pola -->
+<path d="M0 120 C25 108 48 116 62 128 C70 150 56 176 30 190 L0 200Z" fill="#253430" opacity=".9"/>
+<path d="M118 140 C140 128 170 134 200 128 L200 200 L128 200 C122 180 112 158 118 140Z" fill="#232F2E" opacity=".9"/>
+<path d="M16 56 L40 50 L44 72 L20 78Z" fill="url(#field)" opacity=".8"/>
+<path d="M150 108 L178 98 L186 118 L158 126Z" fill="url(#field2)" opacity=".7"/>
+<path d="M20 86 L46 80 L50 100 L24 106Z" fill="url(#field2)" opacity=".7"/>
+<!-- poziomice wzgórza (lewy dół) -->
+<g fill="none" stroke="#9FB2C4" stroke-opacity=".2" stroke-width=".7" transform="translate(22 -2)">
+  <path d="M8 150 C20 138 42 140 46 154 C50 170 30 180 14 174 C4 170 2 158 8 150Z"/>
+  <path d="M16 152 C24 146 36 148 38 156 C40 166 28 170 20 166 C12 162 12 156 16 152Z"/>
+  <path d="M23 156 C27 153 31 154 32 158 C32 162 27 163 24 161Z"/>
+</g>
+
+<!-- rzeka i staw (prawa góra) -->
+<path d="M132 -6 C138 14 150 30 168 40 C184 49 192 64 206 72 L206 88 C186 80 176 66 162 58 C142 46 126 26 120 -6Z" fill="url(#water)"/>
+<path d="M132 -6 C138 14 150 30 168 40 C184 49 192 64 206 72" fill="none" stroke="#3E6E92" stroke-width=".9" opacity=".8"/>
+<path d="M120 -6 C126 26 142 46 162 58 C176 66 186 80 206 88" fill="none" stroke="#3E6E92" stroke-width=".9" opacity=".8"/>
+<g stroke="#7FB0D6" stroke-width=".6" stroke-linecap="round" opacity=".45"><path d="M131 12 l5 2"/><path d="M146 34 l6 3"/><path d="M172 54 l5 3"/><path d="M188 70 l4 2"/></g>
+
+<!-- las (lewa góra i prawy dół) -->
+<path d="M58 22 C62 10 84 8 104 10 C116 12 122 22 118 34 C116 44 106 50 92 50 C76 50 62 44 58 34Z" fill="#111A19"/>
+<g><use href="#tree" x="64" y="22"/><use href="#tree" x="73" y="18"/><use href="#tree" x="82" y="16"/><use href="#tree" x="91" y="18"/><use href="#tree" x="100" y="15"/><use href="#tree" x="109" y="19"/><use href="#tree" x="68" y="31"/><use href="#tree" x="77" y="28"/><use href="#tree" x="86" y="27"/><use href="#tree" x="95" y="26"/><use href="#tree" x="104" y="28"/><use href="#tree" x="113" y="27"/><use href="#tree" x="73" y="39"/><use href="#tree" x="82" y="37"/><use href="#tree" x="91" y="36"/><use href="#tree" x="100" y="37"/><use href="#tree" x="109" y="36"/><use href="#tree" x="88" y="45"/><use href="#tree" x="97" y="45"/></g>
+<path d="M130 156 C134 142 160 134 180 138 C192 142 190 162 182 172 C170 184 148 184 138 176 C130 170 128 162 130 156Z" fill="#111A19"/>
+<g><use href="#tree" x="140" y="150"/><use href="#tree" x="149" y="146"/><use href="#tree" x="158" y="143"/><use href="#tree" x="167" y="141"/><use href="#tree" x="176" y="144"/><use href="#tree" x="136" y="159"/><use href="#tree" x="145" y="156"/><use href="#tree" x="154" y="153"/><use href="#tree" x="163" y="151"/><use href="#tree" x="172" y="152"/><use href="#tree" x="181" y="152"/><use href="#tree" x="142" y="168"/><use href="#tree" x="151" y="165"/><use href="#tree" x="160" y="162"/><use href="#tree" x="169" y="161"/><use href="#tree" x="178" y="162"/><use href="#tree" x="150" y="175"/><use href="#tree" x="159" y="172"/><use href="#tree" x="168" y="171"/></g>
+<!-- pojedyncze drzewa -->
+<use href="#tree" x="70" y="160"/><use href="#tree" x="78" y="166"/><use href="#tree" x="146" y="88"/><use href="#tree" x="58" y="84"/>
+
+<!-- drogi: obrys, nawierzchnia, środek -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path id="r1" d="M-6 142 C24 132 46 122 66 116 C82 111 92 104 104 98 C124 88 150 80 176 70 C188 66 198 62 206 60"/>
+  <path id="r2" d="M104 98 C106 120 100 150 90 206"/>
+  <path id="r3" d="M66 116 C58 96 48 80 44 60 C42 50 46 40 52 30"/>
+  <use href="#r1" stroke="#0A0D14" stroke-width="9"/>
+  <use href="#r2" stroke="#0A0D14" stroke-width="6.5"/>
+  <use href="#r1" stroke="#8E7B57" stroke-width="6"/>
+  <use href="#r2" stroke="#7E6D4E" stroke-width="4"/>
+  <use href="#r1" stroke="#B9A276" stroke-width="1" stroke-dasharray="2 2.5" opacity=".6"/>
+  <use href="#r3" stroke="#0A0D14" stroke-width="3.6"/>
+  <use href="#r3" stroke="#6E6048" stroke-width="2" stroke-dasharray="3 1.6"/>
+</g>
+<!-- most -->
+<g transform="translate(176 69) rotate(-22)"><rect x="-6" y="-4.6" width="12" height="9.2" fill="#3A2A1A" stroke="#0A0604" stroke-width=".8"/><g stroke="#6A5032" stroke-width=".7"><path d="M-4 -4.6v9.2M-1.3 -4.6v9.2M1.3 -4.6v9.2M4 -4.6v9.2"/></g></g>
+
+<!-- osada: plac, mur, budynki w bursztynie -->
+<circle cx="118" cy="84" r="34" fill="url(#lampHalo)" opacity=".55"/>
+<path d="M92 72 C100 58 128 54 144 64 C152 72 150 98 138 108 C124 116 104 114 96 104" fill="none" stroke="#0A0D14" stroke-width="2.4" opacity=".8"/>
+<path d="M92 72 C100 58 128 54 144 64 C152 72 150 98 138 108 C124 116 104 114 96 104" fill="none" stroke="#5B6378" stroke-width="1.1" stroke-dasharray="4 1.2"/>
+<circle cx="120" cy="91" r="6" fill="#3B3426" stroke="#0A0D14" stroke-width=".8"/>
+<circle cx="120" cy="91" r="1.6" fill="#22364A" stroke="#8E7B57" stroke-width=".6"/>
+<g>
+  <use href="#bld" transform="translate(110 76) rotate(-20)"/>
+  <use href="#bld" transform="translate(122 72) rotate(-20) scale(.9)"/>
+  <use href="#bld" transform="translate(134 70) rotate(-24)"/>
+  <use href="#bld" transform="translate(138 82) rotate(70) scale(.85)"/>
+  <use href="#bld" transform="translate(132 101) rotate(-20) scale(1.1)"/>
+  <use href="#bld" transform="translate(116 106) rotate(-12) scale(.9)"/>
+  <use href="#bld" transform="translate(101 84) rotate(-20) scale(.8)"/>
+  <use href="#bld" transform="translate(145 92) rotate(-24) scale(.8)"/>
+</g>
+<!-- latarnie przy drodze -->
+<g fill="#FFC87A"><circle cx="84" cy="108" r=".9"/><circle cx="96" cy="102" r=".9"/><circle cx="152" cy="78" r=".9"/><circle cx="164" cy="74" r=".9"/></g>
+<g fill="url(#lampHalo)"><circle cx="84" cy="108" r="4"/><circle cx="96" cy="102" r="4"/><circle cx="152" cy="78" r="4"/><circle cx="164" cy="74" r="4"/></g>
+
+<!-- ziarno pergaminu na całości -->
+<rect width="200" height="200" filter="url(#grain)" opacity=".35"/>
+
+<!-- znaczniki -->
+<!-- potwory: wilki na wzgórzu, elita w złotym pierścieniu -->
+<g stroke="#120607" stroke-width=".8">
+  <circle cx="44" cy="146" r="2.8" fill="#D8574A"/><circle cx="56" cy="154" r="2.8" fill="#D8574A"/><circle cx="40" cy="160" r="2.8" fill="#D8574A"/>
+  <circle cx="52" cy="166" r="4" fill="#D8574A" stroke="#F2C04E" stroke-width="1.3"/>
+</g>
+<!-- członek drużyny -->
+<circle cx="86" cy="134" r="3" fill="#6FB8F2" stroke="#071220" stroke-width="1"/>
+<!-- cel prowadzenia: kowal (pierścień + kropka) -->
+<g transform="translate(134 70)"><circle r="7.4" fill="#0B0F18" fill-opacity=".85" stroke="#93C4F7" stroke-width="1.4"/><circle r="3.6" fill="none" stroke="#93C4F7" stroke-width="1"/><circle r="1.4" fill="#93C4F7"/></g>
+<!-- quest: tarczka z „!” -->
+<g transform="translate(32 92)"><path d="M0 -8 L7 -5 L7 2 C7 6 3.5 8.5 0 10 C-3.5 8.5 -7 6 -7 2 L-7 -5Z" fill="#141823" stroke="#F2BA52" stroke-width="1.4"/><path d="M0 -4.4 V2.4" stroke="#F2BA52" stroke-width="2.2" stroke-linecap="round"/><circle cy="5.6" r="1.2" fill="#F2BA52"/></g>
+<!-- gracz: stożek widzenia + strzałka -->
+<path d="M100 100 L80 64 A40 40 0 0 1 120 64Z" fill="url(#cone)"/>
+<g transform="translate(100 100)"><circle r="7" fill="#0B0F18" opacity=".45"/><path d="M0 -8 L6 6 L0 3 L-6 6Z" fill="#EAF4FF" stroke="#0B0F18" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 -8 L0 3 L-6 6Z" fill="#9CCBF7"/></g>
+
+<!-- winieta przy ramie -->
+<rect width="200" height="200" fill="url(#vig)"/>
+</svg>

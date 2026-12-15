@@ -1,0 +1,5 @@
+{"id":"hud.smierc","dzial":"Interfejs: HUD","tytul":"Śmierć i powrót","autor":"Projektant UI","etap":"Koncepcja","wersja":"v1",
+"opis":"Ekran śmierci w nastroju C: odbarwiony granatowy świat, gasnąca latarnia z pierścieniem odliczania, kto cię zabił, kapłan z grupy w pobliżu i wybór miejsca od razu. Do tego owalna winieta niskiego życia, chwila odrodzenia i nowy ekran wczytywania.",
+"zmiana":"Wybór miasto/tutaj od razu zamiast po odliczaniu (bez drugiego czekania). Nowa linia: kto zabił i gdzie. Pas wskrzeszenia przez kapłana. Zero czerwieni: srebrny tytuł, latarnia, szron. Płatne „Wstań teraz za 5 ◆” jako ciemny bursztyn (drugi stopień akcentu). Panel wyboru = żelazna płyta z nitami, ikony rycinowe zamiast emoji. Winieta z 1 owalu zamiast 4 pasów. Wczytywanie: nocna brama, śnieg, latarnia (1,5×) rośnie z postępem, nazwane etapy. Wariant B: łupkowa tablica z fazą 4 px, znaczniki w świecie na plakietkach ze słupem.",
+"gdzie":"Po śmierci (środek ekranu), niskie życie, wejście do gry (ReplicatedFirst)",
+"obrazy":["makieta_pc.png","makieta_tel.png","wariant_b.png","zblizenie.png","stany.png"]}

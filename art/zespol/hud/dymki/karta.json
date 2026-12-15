@@ -1,0 +1,17 @@
+{
+"id": "hud.dymki",
+"dzial": "Interfejs: HUD",
+"tytul": "Dymki przedmiotów i umiejętności",
+"autor": "Projektant UI",
+"etap": "Koncepcja",
+"wersja": "v1",
+"opis": "Wszystkie dymki w jednym stylu: granatowe wnętrze, rama, nagłówek i kute narożniki w kolorze rzadkości (legendarny z poświatą). Dymek wyrasta przy slocie plecaka z dziobkiem; przedmiot z dużym DPS, różnicami w kolumnie i werdyktem.",
+"zmiana": "Rama i nagłówek w kolorze rzadkości zamiast jednej niebieskiej (zmienia decyzję z 2026-12-08); dymek przy wskazanym slocie z dziobkiem, para Założone+nowy sklejona i równa u góry; różnica ▲/▼ w stałej kolumnie; ikony jak sloty zamiast emoji; telefon: ⇄ Założone, „Więcej ›” 44 px z cieniem przewijania.",
+"gdzie": "Najechanie na przedmiot w plecaku, umiejętność na pasku, przyciski HUD i (i)",
+"obrazy": [
+"makieta_pc.png",
+"zblizenie.png",
+"makieta_tel.png",
+"wariant_b.png"
+]
+}
