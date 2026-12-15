@@ -74,9 +74,28 @@ NpcController.RerollTarget = scope:Value(nil :: any)
 NpcController.TransmogTarget = scope:Value(nil :: any)
 -- S160k: target of the forge's Effect tab ("Change effect"), set by dropping an item on its anvil.
 NpcController.EffectTarget = scope:Value(nil :: any)
-NpcController.SmithTab = scope:Value("craft")
+NpcController.SmithTab = scope:Value("upgrade")
+-- Owner 2026-12-15: the Great Forge's crafters, one window each (BlacksmithWindow Mode = the crafter id) with its tab
+local CRAFTERS = { "weaponsmith", "armorer", "jeweler" }
+local crafterTabs: { [string]: any } = {}
+for _, id in CRAFTERS do
+	crafterTabs[id] = scope:Value("craft")
+end
 
 local WindowManager: any
+-- A crafter's forge window (BlacksmithWindow Mode = the crafter id).
+local function crafterWindow(s: any, crafter: string): any
+	return BlacksmithWindow(s, {
+		UpgradeTarget = NpcController.UpgradeTarget,
+		RerollTarget = NpcController.RerollTarget,
+		TransmogTarget = NpcController.TransmogTarget,
+		EffectTarget = NpcController.EffectTarget,
+		ShowModal = WindowManager.ShowModal,
+		Tab = crafterTabs[crafter],
+		Mode = crafter,
+	})
+end
+
 local CLOSE_DISTANCE = 20
 -- Windows of an NPC; closing them goes through WindowRules, so the companion backpack closes with the last.
 local SERVICE_WINDOWS = {
@@ -85,6 +104,9 @@ local SERVICE_WINDOWS = {
 	"shop",
 	"deposit",
 	"blacksmith",
+	"weaponsmith",
+	"armorer",
+	"jeweler",
 	"backpacks",
 	"alchemy",
 	"guildfound",
@@ -112,6 +134,9 @@ local SERVICE_TO_WINDOW: { [string]: string } = {
 	shop = "shop",
 	deposit = "deposit",
 	blacksmith = "blacksmith",
+	weaponsmith = "weaponsmith", -- owner 2026-12-15: the Great Forge's crafters
+	armorer = "armorer",
+	jeweler = "jeweler",
 	backpacks = "backpacks",
 	alchemy = "alchemy",
 	mounts = "mounts", -- S97: the stablemaster (MountController registers the window)
@@ -562,7 +587,32 @@ local function registerWindows()
 				EffectTarget = NpcController.EffectTarget,
 				ShowModal = WindowManager.ShowModal,
 				Tab = NpcController.SmithTab,
+				Mode = "smith",
 			})
+		end,
+	})
+	WindowManager.Register({
+		id = "weaponsmith",
+		titleKey = "window.weaponsmith.title",
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		build = function(s)
+			return crafterWindow(s, "weaponsmith")
+		end,
+	})
+	WindowManager.Register({
+		id = "armorer",
+		titleKey = "window.armorer.title",
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		build = function(s)
+			return crafterWindow(s, "armorer")
+		end,
+	})
+	WindowManager.Register({
+		id = "jeweler",
+		titleKey = "window.jeweler.title",
+		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		build = function(s)
+			return crafterWindow(s, "jeweler")
 		end,
 	})
 	WindowManager.Register({

@@ -16902,3 +16902,10 @@ Zgłoszenia właściciela z gry na żywo.
 - Poprawki: `Logic/Mail` + `Data/Market.Mail.maxParcelsGame`, `MailService.claimAll`, `GuildWindow/Bank` (bez Enter),
   `PartyFinderService.join` (ignorowanie), `Logic/Social.menuEntries` (`guildCanInvite`), `PartyWindow.setChat` +
   `PartyController` (kanał drużyny). Testy: `market.spec`, `social.spec`.
+### Kuźnia na czterech NPC (2026-12-15)
+- `Data/Crafting` (`CRAFTERS`, `CRAFTER_IDS`, `crafterFor`), `Data/Npcs` (weaponsmith, armorer, jeweler), `Town/city` +
+  `Town/Types` (`noSign`), `Logic/TownSigns`, `NpcLooks`, `NpcStyles`, `MapMarkers`, `WindowRules`, `UiWindows`.
+- `BlacksmithService`: `nearCrafter` (wykuwanie) i `nearForge` (rozbijanie u każdego z czterech); `NpcService` młot w
+  dłoni broni i zbroi.
+- UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
+  i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).

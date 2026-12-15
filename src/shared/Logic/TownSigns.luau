@@ -38,7 +38,7 @@ function TownSigns.list(): { Sign }
 	for _, id in ids do
 		local spot = Town.city.npcs[id]
 		local at = spot.at
-		if not at or seen[at] or not Town.special(at) then
+		if not at or spot.noSign or seen[at] or not Town.special(at) then
 			continue
 		end
 		local fx, fz = TownGeom.front(spot.facing)

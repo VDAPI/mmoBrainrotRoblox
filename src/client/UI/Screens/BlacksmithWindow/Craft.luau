@@ -15,6 +15,9 @@
 -- rarity (accent bar, tinted gradient, stroke from Legendary up, the name in the rarity's bright colour on the dark
 -- board); material chips size to their text (up to four on a row); an empty list says why (Legendary from level 10,
 -- Mythic only chest armour from level 20).
+-- Owner 2026-12-15: the forge's crafters each show only their slots (Data/Crafting.CRAFTERS: the weaponsmith weapons
+-- and off-hands, the armourer helmet / chest / gloves / boots, the jeweller necklace / ring / talisman) as the slot
+-- tabs, and only the rarity pills their slots have recipes of (the Mythic pill only at the armourer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -49,12 +52,39 @@ local AREA_PC = { w = 816, h = 448 }
 local STRIP = GearLayout.CRAFT.strip
 local PILL_W = 132
 
-local SLOT_GROUPS: { { id: string, slots: { [string]: boolean } } } = {
-	{ id = "weapon", slots = { weapon = true } },
-	{ id = "offhand", slots = { offhand = true } },
-	{ id = "armor", slots = { helmet = true, armor = true, gloves = true, boots = true } },
-	{ id = "jewelry", slots = { necklace = true, ring = true, talisman = true } },
-}
+type SlotGroup = { id: string, slots: { [string]: boolean } }
+
+-- the crafter's slot tabs as sets
+local function groupsOf(crafter: string): { SlotGroup }
+	local out: { SlotGroup } = {}
+	for _, group in Crafting.CRAFTERS[crafter] or Crafting.CRAFTERS.weaponsmith do
+		local set: { [string]: boolean } = {}
+		for _, slot in group.slots do
+			set[slot] = true
+		end
+		table.insert(out, { id = group.id, slots = set })
+	end
+	return out
+end
+
+-- the rarities the crafter has any recipe of, in Crafting.RARITIES order
+local function raritiesOf(groups: { SlotGroup }): { number }
+	local has: { [number]: boolean } = {}
+	for _, recipe in Crafting.list do
+		for _, group in groups do
+			if group.slots[recipe.slot] then
+				has[recipe.rarity] = true
+			end
+		end
+	end
+	local out = {}
+	for _, r in Crafting.RARITIES do
+		if has[r] then
+			table.insert(out, r)
+		end
+	end
+	return out
+end
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -66,13 +96,15 @@ local function count(inv: any, itemId: string): number
 	return n
 end
 
-local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
+local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: Fusion.Child }
+	local SLOT_GROUPS = groupsOf(crafter)
+	local RARITIES = raritiesOf(SLOT_GROUPS)
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
 	local inventory = State.Value({ "character", "inventory" })
 	local gold = State.Value({ "character", "gold" })
 	local mine = scope:Value(true)
-	local group = scope:Value("weapon")
+	local group = scope:Value(SLOT_GROUPS[1].id)
 	local tierIndex = scope:Value(1)
 	local rarity = scope:Value(Rarities.UNIQUE)
 
@@ -316,7 +348,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 
 	-- the rarity pills (owner 2026-12-11): each in its frame colour, the chosen one filled
 	local pills: { Instance } = {}
-	for i, r in Crafting.RARITIES do
+	for i, r in RARITIES do
 		local look = Rarities.get(r)
 		local chosen = scope:Computed(function(use): boolean
 			return use(rarity) == r
@@ -356,6 +388,10 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 		)
 	end
 
+	local tabs = {}
+	for _, g in SLOT_GROUPS do
+		table.insert(tabs, { id = g.id, label = Text.T(scope, `slot.{g.id}`) })
+	end
 	local root = scope:New("Frame")({
 		Name = "Craft",
 		Size = UDim2.fromScale(1, 1),
@@ -364,12 +400,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 			view.ruler,
 			Tabs(scope, {
 				Selected = group,
-				Tabs = {
-					{ id = "weapon", label = Text.T(scope, "slot.weapon") },
-					{ id = "offhand", label = Text.T(scope, "slot.offhand") },
-					{ id = "armor", label = Text.T(scope, "slot.armor") },
-					{ id = "jewelry", label = Text.T(scope, "slot.necklace") },
-				},
+				Tabs = tabs,
 			}),
 			scope:New("Frame")({
 				Name = "Rarities",
@@ -458,7 +489,7 @@ local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
 						return Text.get(use, Rarities.get(use(rarity)).nameKey)
 					end),
 					OnClick = function()
-						local list = Crafting.RARITIES
+						local list = RARITIES
 						local i = table.find(list, Fusion.peek(rarity)) or 1
 						rarity:set(list[i % #list + 1])
 					end,

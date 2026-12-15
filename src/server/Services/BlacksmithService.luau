@@ -7,6 +7,8 @@
 -- Transmutation together (Reroll.payment); "Change effect" (Logic/EffectReroll) replaces one skill effect of a
 -- Legendary / Mythic item for gold, essence and a Stone of Effect Transmutation. S154: item looks (Logic/Transmog,
 -- §6b): a look from the account's collection on a weapon or an off-hand for gold and essence.
+-- Owner 2026-12-15: the forge is four NPCs: Dorgan (service blacksmith) upgrades, transmutes, changes effects and looks;
+-- the weaponsmith, armorer and jeweler craft their slots (Data/Crafting.CRAFTERS); all four dismantle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -65,6 +67,26 @@ local function nearSmith(player: Player): boolean
 	return NpcService.NearService(player, "blacksmith") ~= nil
 end
 
+-- Owner 2026-12-15: a recipe is forged only near the crafter of its slot (Data/Crafting.CRAFTERS: weaponsmith, armorer,
+-- jeweler); Dorgan (blacksmith) no longer crafts.
+local function nearCrafter(player: Player, slot: string): boolean
+	local crafter = Crafting.crafterFor(slot)
+	return crafter ~= nil and NpcService.NearService(player, crafter) ~= nil
+end
+
+-- Dismantling works at Dorgan and at every crafter of the Great Forge.
+local function nearForge(player: Player): boolean
+	if nearSmith(player) then
+		return true
+	end
+	for _, crafter in Crafting.CRAFTER_IDS do
+		if NpcService.NearService(player, crafter) ~= nil then
+			return true
+		end
+	end
+	return false
+end
+
 local function hasMaterials(player: Player, materials: { { id: string, n: number } }): boolean
 	for _, material in materials do
 		if InventoryService.Count(player, material.id) < material.n then
@@ -95,7 +117,7 @@ local function craft(player: Player, recipeId: string): (boolean, string?)
 	if not char or not recipe then
 		return false, "error.badRequest"
 	end
-	if not nearSmith(player) then
+	if not nearCrafter(player, recipe.slot) then
 		return false, "npc.error.tooFar"
 	end
 	if char.gold < recipe.gold then
@@ -546,7 +568,7 @@ local function dismantle(player: Player, raw: { any }): (boolean, string?, any)
 	if not character(player) then
 		return false, "error.wrongPhase"
 	end
-	if not nearSmith(player) then
+	if not nearForge(player) then
 		return false, "npc.error.tooFar"
 	end
 	local indices = {}
@@ -572,7 +594,7 @@ local function dismantleAll(player: Player, maxRarity: number): (boolean, string
 	if not char then
 		return false, "error.wrongPhase"
 	end
-	if not nearSmith(player) then
+	if not nearForge(player) then
 		return false, "npc.error.tooFar"
 	end
 	-- "Dismantle all": Common, or Common and Unique (never valuable rarities).
