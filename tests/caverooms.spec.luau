@@ -127,7 +127,8 @@ describe("Red zone level gap (audit Jaskinie P3)", function()
 	it("the client's enemy test reads the same gap", function()
 		local seen = { zone = "red", pvpEnabled = false, myPvp = false, level = 10, myLevel = 60 }
 		expect(PvpRules.hostile(seen :: any)).toBe(false)
-		seen.level = 50
+		-- 2026-12-15 pvp_ochrona: 10+ levels below is out of reach anyway (Config.PvpProtection.gap) unless provoked
+		seen.level = 52
 		expect(PvpRules.hostile(seen :: any)).toBe(true)
 	end)
 end)
