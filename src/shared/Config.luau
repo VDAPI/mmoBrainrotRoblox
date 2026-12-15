@@ -955,6 +955,11 @@ local Config = {
 		minSeconds = 5,
 		keep = 5,
 		cardSeconds = 12,
+		-- walka-C: a fight with ordinary monsters ends this many seconds after the last blow; the client keeps this many
+		-- of them besides the `keep` big fights; blows on the player kept for "Last hits".
+		fieldIdle = 6,
+		keepField = 5,
+		lastHits = 8,
 	},
 	-- S134f: low health warning (Logic/LowHp, Hud/LowHpVignette): on below onPct, off above offPct (hysteresis),
 	-- full strength at fullPct; heartbeat interval from beatSlow to beatFast (s); vignette alpha cap. Not balance.

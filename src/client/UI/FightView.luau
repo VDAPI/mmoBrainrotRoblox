@@ -38,11 +38,16 @@ export type DropView = {
 -- S149b: a world boss fight's standing (Logic/FightStats.place): place n of `of`, share 0..1.
 export type Place = { n: number, of: number, pct: number }
 
+-- walka-C: one blow the player took (Logic/LastHits.View): who (a name key or a name; nil = damage over time), the
+-- kind of damage over time, health lost and left, seconds before the fight's end.
+export type Hit = { who: string?, dot: string?, amount: number, hp: number, ago: number }
+
 export type Summary = {
-	kind: string, -- "boss" | "elite2" | "invasion" | "worldboss"
+	kind: string, -- "boss" | "elite2" | "invasion" | "worldboss" | "field" (walka-C)
 	key: string,
 	nameKey: string,
-	outcome: string, -- "win" | "fail" | "wipe"
+	outcome: string, -- "win" | "fail" | "wipe" | "done" | "death" (walka-C)
+	hits: { Hit }, -- walka-C: the last blows taken in it, oldest first
 	header: Header,
 	rows: { Row },
 	drop: DropView?,
@@ -140,6 +145,30 @@ function FightView.placeLine(use: Fusion.Use, place: Place): string
 	return Text.get(use, "fight.place", { n = place.n, of = place.of, pct = text })
 end
 
+-- walka-C: the "hits" list of a summary; malformed entries are skipped, at most 20.
+function FightView.hits(raw: any): { Hit }
+	local out: { Hit } = {}
+	if type(raw) ~= "table" then
+		return out
+	end
+	for _, hit in raw do
+		if #out >= 20 then
+			break
+		end
+		local amount = if type(hit) == "table" then num(hit.a) else nil
+		if amount then
+			table.insert(out, {
+				who = if type(hit.w) == "string" then hit.w else nil,
+				dot = if type(hit.d) == "string" then hit.d else nil,
+				amount = amount,
+				hp = num(hit.h) or 0,
+				ago = num(hit.ago) or 0,
+			})
+		end
+	end
+	return out
+end
+
 function FightView.summary(raw: any): Summary?
 	if type(raw) ~= "table" or type(raw.kind) ~= "string" then
 		return nil
@@ -158,6 +187,7 @@ function FightView.summary(raw: any): Summary?
 		rows = rows,
 		drop = FightView.drop(raw.drop),
 		place = FightView.place(raw.place),
+		hits = FightView.hits(raw.hits),
 		at = os.time(),
 	}
 end
