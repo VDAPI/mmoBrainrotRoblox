@@ -1427,7 +1427,7 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "More", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "RMB / hold: pin", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "↻ {page}/2", -- walka-G
+	["hud.page"] = "⇄ {page}/2", -- walka-G
 	["menu.quickCast"] = "Cast at cursor",
 	["admin.usage.cd"] = "/cd off|on: disable / enable your skill cooldowns",
 	["admin.usage.res"] = "/res inf|off: infinite mana and energy",

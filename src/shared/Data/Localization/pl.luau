@@ -1427,7 +1427,7 @@ return {
 	["hud.menuDrawer"] = "Menu", -- W29: the menu drawer button on a phone in landscape
 	["hud.bar.more"] = "Więcej", -- owner 2026-12-07: the HUD bar's "⋯" (Logic/HudBar)
 	["hud.bar.hint"] = "PPM / przytrzymaj: przypnij", -- owner 2026-12-07: the "⋯" dropdown's hint
-	["hud.page"] = "↻ {page}/2", -- walka-G: round 52 button (the long label did not fit)
+	["hud.page"] = "⇄ {page}/2", -- walka-G: round 52 button (the long label did not fit)
 	["menu.quickCast"] = "Rzucanie na kursor",
 	["admin.usage.cd"] = "/cd off|on: wyłącz / włącz odnowienie umiejętności",
 	["admin.usage.res"] = "/res inf|off: nieskończona mana i energia",

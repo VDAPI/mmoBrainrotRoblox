@@ -8,7 +8,7 @@
 -- (Logic/SkillCostBadge.arcPlate: the page and target buttons stand outside the arc).
 -- walka-G (combat audit "phone"): the buttons show what the PC bar shows (UI/SkillSlotState: the cooldown sweep with
 -- seconds, red without mana / energy, grey for a wrong element or out of range, the ready flash); the arc's places come
--- from the layer (Logic/PhoneHud: radius 150, 140 on the shortest layer); the page button is round "↻ 1/2" with five
+-- from the layer (Logic/PhoneHud: radius 150, 140 on the shortest layer); the page button is round "⇄ 1/2" with five
 -- dots over it, lit for the skills of the other page that are ready; the target button round "Cel". Drag aiming: the
 -- full range at PhoneHud.AIM.full points, a ring of that reach round the button while aiming, a "×" on the button (back
 -- onto it cancels), one threshold for starting and for cancelling.
@@ -354,7 +354,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 				"Page",
 				"page",
 				UDim2.new(1, HudStack.PAGE.x, 1, HudStack.PAGE.y),
-				-- walka-G: "↻ 1/2" (the long "Skills 1/2" did not fit)
+				-- walka-G: "⇄ 1/2" (the long "Skills 1/2" did not fit)
 				scope:Computed(function(use): string
 					return Text.get(use, "hud.page", { page = use(page) + 1 })
 				end),

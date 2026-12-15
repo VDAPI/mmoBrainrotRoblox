@@ -16,7 +16,7 @@
 --   bottom  attack button in the corner, five skill buttons on an arc around it, page and target buttons, potions,
 --           sprint and mount, the mail icon over the target button (owner 2026-10-21), unchanged since W29.
 --           walka-G (combat audit "phone", owner 2026-12-15): a wider arc (radius 150, a step of 24 degrees: a
---           fingertip between two buttons instead of a hair), the page ("↻ 1/2" with the dots of page 2) and target
+--           fingertip between two buttons instead of a hair), the page ("⇄ 1/2" with the dots of page 2) and target
 --           buttons round 52 in one column left of it, two potions (life Z, the class's resource X), the mail at the
 --           end of the potions' row, and our own jump button in the arc's crook (Roblox's is hidden on a phone; ours
 --           shows out of combat only). Every touch target is at least MIN_POINTS on the screen (not virtual pixels).
@@ -206,7 +206,8 @@ local CLUSTER_TOP = 178
 
 -- The M zone of a w x h layer: left, top, right, bottom.
 function PhoneHud.mZone(w: number, h: number): (number, number, number, number)
-	local mw = PhoneHud.minimapSize(h)
+	-- walka-G: as wide as with the 0.5 minimap at most (under the 0.4 one the wide arc reaches up into that strip)
+	local mw = math.max(PhoneHud.minimapSize(h), math.round(PhoneHud.MINIMAP.w * PhoneHud.MINIMAP_SMALL))
 	local clusterTop = h - CLUSTER_TOP
 	return PhoneHud.M_LEFT, PhoneHud.M_TOP, w - (mw + PhoneHud.M_RIGHT), math.min(PhoneHud.M_BOTTOM, clusterTop - 8)
 end
