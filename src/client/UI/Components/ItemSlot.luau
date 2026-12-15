@@ -3,6 +3,8 @@
 -- `frame` data (S30: grey, yellow, blue with a glow, orange / red with a rotating gradient), stack count, "+N" upgrade, lock when bound, red tint when the
 -- character cannot use it. Interaction (select, drag & drop, double-click, tap) comes from UI/DragDrop;
 -- the rich tooltip from ItemTooltip.
+-- Audit 2026-12-15 (handel P3): a backpack slot while a trade is open dims what cannot go on the table (bound, padlocked;
+-- the key shows on any bound item then, the reason stays in the tooltip) and marks what lies on it (a green frame with ⚖).
 -- S135: drawn for its `Surface` (default "paper"): raised slot with an iron-brown edge, count and "+N" on a small dark
 -- iron plaque. W28: the rarity frame (full-colour band inside the slot scaled to its size, dark keyline on parchment,
 -- tint, inner glow, corner studs, Legendary shimmer, Mythic pulse) is drawn by Components/RarityFrame.
@@ -22,6 +24,7 @@ local SameRef = require(script.Parent.Parent.SameRef)
 local State = require(script.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Theme)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
+local Trade = require(ReplicatedStorage.Shared.Logic.Trade)
 local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -160,6 +163,24 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		local i = use(item)
 		return i == nil or canUse(i, use(level), use(classId))
 	end)
+	-- audit 2026-12-15 (handel P3): "" outside a trade, else "table" (on my side of it), "blocked" or "free"
+	local tradeMark: Fusion.UsedAs<string> = ""
+	if string.sub(props.SlotId, 1, 4) == "inv:" then
+		local trade = State.Value({ "trade" })
+		tradeMark = scope:Computed(function(use): string
+			local t = use(trade)
+			local i = use(item)
+			if type(t) ~= "table" or not i then
+				return ""
+			end
+			for _, offered in (t.mine and t.mine.items) or {} do
+				if offered.uid == i.uid then
+					return "table"
+				end
+			end
+			return if Trade.canOffer(i) then "free" else "blocked"
+		end)
+	end
 
 	local frame = scope:New("Frame")({
 		Name = props.Name or props.SlotId,
@@ -305,10 +326,51 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Visible = scope:Computed(function(use): boolean
 					local i = use(item)
 					local d = use(def)
-					return i ~= nil and i.bound and d ~= nil and d.category == "equipment"
+					return i ~= nil
+						and i.bound
+						and ((d ~= nil and d.category == "equipment") or use(tradeMark) == "blocked")
 				end),
 				ZIndex = 3, -- W28: above the rarity frame's corner stud
 				Label = { FontFace = Theme.Fonts.BodyBold, TextScaled = true },
+			}),
+			-- audit 2026-12-15 (handel P3): cannot go on the trade table (the key / padlock above stays readable)
+			scope:New("Frame")({
+				Name = "TradeBlocked",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Theme.Iron.Surface,
+				BackgroundTransparency = 0.45,
+				Visible = scope:Computed(function(use): boolean
+					return use(tradeMark) == "blocked"
+				end),
+				ZIndex = 2,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			}),
+			-- on my side of the trade table: a green frame and the ⚖ tag at the bottom
+			scope:New("Frame")({
+				Name = "OnTable",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(tradeMark) == "table"
+				end),
+				ZIndex = 4,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({ Color = roles.Success, Thickness = Theme.Stroke.Thick }),
+					-- the trade's own mark (as on its invitation), so no word has to fit a 60-px slot
+					scope:New("TextLabel")({
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.new(0.5, 0, 1, -1),
+						Size = UDim2.fromOffset(22, 17),
+						BackgroundColor3 = roles.Success,
+						Text = "⚖",
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Iron.Text,
+						ZIndex = 5,
+						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					}),
+				},
 			}),
 		},
 	})

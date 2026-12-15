@@ -795,6 +795,15 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							toggle(scope, "robloxAvatar", false),
 							"menu.robloxAvatar.hint"
 						),
+						-- audit 2026-12-15 (handel P6): who may invite me to trade (TradeService)
+						row(
+							scope,
+							6,
+							"menu.tradeFrom",
+							cycle(scope, "tradeFrom", "all", { "all", "friends", "none" }, function(use, value)
+								return Text.get(use, `menu.tradeFrom.{value}`)
+							end, { "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" })
+						),
 					},
 				}),
 				Section.new(scope, {
