@@ -52,6 +52,9 @@ return table.freeze({
 	-- S134b: a credited member more than this many levels below the monster is carried: does not grow the pool and
 	-- gets a share without the pool bonus (total / n).
 	partyCarryGap = 10,
+	-- audyt-spolecznosc 2026-12-15 (owner): a member who hit or healed and died at most this many seconds before the
+	-- kill, within the party range, still gets the EXP share and the quest credit (no gold, no loot).
+	partyFallenSeconds = 15,
 
 	-- S134d: % of a kill's EXP and gold a player gets while Auto Hunt walks for them (Logic/AutoGrind.reward; the EXP
 	-- goes with the source "autoGrind", outside the weekly EXP ranking). Item drops unchanged.
