@@ -11862,5 +11862,4 @@ return {
 	["combat.interrupt"] = "Interrupted!",
 	["cast.interruptedBar"] = "Interrupted",
 	["cast.interruptible"] = "⚡ {name}",
-	["cast.decimal"] = ".",
 }

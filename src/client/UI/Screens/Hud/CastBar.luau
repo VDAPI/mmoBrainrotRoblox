@@ -29,8 +29,8 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 type Channel = { label: string, endsAt: number, duration: number, aiming: boolean?, skill: string?, glyph: string? }
 
-local AIM_COLOR = Color3.fromHex("#E8A33A") -- amber: aiming
-local BROKEN_COLOR = Color3.fromHex("#C8402F")
+local AIM_COLOR = Theme.Brass.Bright -- amber: aiming
+local BROKEN_COLOR = Theme.Zone.Red
 local BROKEN_SECONDS = 0.4
 local EARLY = 0.15 -- seconds before its end a cast that stops counts as finished, not interrupted
 
@@ -183,7 +183,7 @@ local function CastBar(scope: Scope): Instance
 						return ""
 					end
 					local left = string.format("%.1f", math.max(0, c.endsAt - use(now)))
-					return (string.gsub(left, "%.", Text.get(use, "cast.decimal")))
+					return (string.gsub(left, "%.", Text.get(use, "format.decimal")))
 				end),
 				FontFace = Theme.Fonts.Numbers,
 				TextSize = Theme.TextSize.Small,

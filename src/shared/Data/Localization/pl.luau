@@ -11860,5 +11860,4 @@ return {
 	["combat.interrupt"] = "Przerwano!",
 	["cast.interruptedBar"] = "Przerwano",
 	["cast.interruptible"] = "⚡ {name}",
-	["cast.decimal"] = ",",
 }

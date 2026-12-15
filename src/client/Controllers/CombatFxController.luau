@@ -2255,7 +2255,7 @@ local function handle(event: { [string]: any })
 		MonsterCue.alert(findModel(if type(event.e) == "string" then event.e else nil)) -- walka-ai P5
 	elseif kind == "slip" then
 		MonsterCue.slip() -- walka-telegrafy P3
-		SfxController.Ui("combat.slip")
+		SfxController.Ui("ui.slip")
 	elseif kind == "blow" then
 		channelBlow(event) -- S134
 	elseif kind == "reward" then

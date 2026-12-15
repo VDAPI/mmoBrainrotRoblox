@@ -193,7 +193,7 @@ local defs: { [string]: Def } = {
 	["skill.default.call"] = d("hawk screech bird call", 0.6, 90, { ids = { "rbxassetid://15675062723" } }),
 	["telegraph.warn"] = d("warning alarm magic hum short", 0.55, 120, { ids = { "rbxassetid://12221990" } }),
 	-- walka-telegrafy (2026-12-15): leaving a red circle before the blow (to that player, 2D) and a cast broken by a stun
-	["combat.slip"] = d("whoosh dodge air fast", 0.6, 0, { ui = true, ids = { "rbxassetid://15675028888" } }),
+	["ui.slip"] = d("whoosh dodge air fast", 0.6, 0, { ui = true, ids = { "rbxassetid://15675028888" } }),
 	["combat.interrupt"] = d("glass shatter spell break", 0.65, 120, { ids = { "rbxassetid://12222140" } }),
 	-- S134: the party mechanics of bosses 2.0 (no ids yet: the owner picks them, docs/ASSETS.md)
 	["boss.mechanic.mark"] = d("dark curse brand ominous whisper", 0.7, 150),
