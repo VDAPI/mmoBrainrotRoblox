@@ -192,6 +192,15 @@ do
 	scroll.bind = "pickup"
 	scroll.noSell = true
 end
+-- Audit lochy R01 P5 (owner 2026-12-15): Pieczęć Hrimvalda, the world boss's named item for a character under the
+-- items' level (Data/WorldBoss.reward.named.seal): used from that level it turns into one of the class's Hrimvald items
+-- (the missing ones first; WorldBossService). Bound from creation, never sold. Mythic colours (gold and white, no red).
+other("hrimvald_seal", "scroll", "scroll", "❄", "#F2E6B8", 1, nil, { kind = "seal" })
+do
+	local seal = LIST[#LIST] :: any
+	seal.bind = "pickup"
+	seal.noSell = true
+end
 -- Gathering tools (S07)
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand

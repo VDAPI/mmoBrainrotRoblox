@@ -1033,7 +1033,7 @@ T.describe("Wiki export: items and monsters (S68)", function()
 				named += 1
 			end
 		end
-		T.expect(named).toBe(22) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
+		T.expect(named).toBe(24) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate; boss świata P5: + ring, amulet
 	end)
 
 	T.it("keeps weights, node hooks and cap references out and lists four markers", function()

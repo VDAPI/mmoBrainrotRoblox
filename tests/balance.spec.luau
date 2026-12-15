@@ -532,7 +532,7 @@ T.describe("Balance: world boss (S149)", function()
 			"S149.hrimvald.faster20",
 			"S149.hrimvald.faster15@nodes",
 			"S149.hrimvald.faster20@nodes",
-			"S149.hrimvald.five.loses",
+			"S149.hrimvald.five.wins",
 			"S149.hrimvald.split.empty",
 			"S149.hrimvald.loot.Warrior",
 			"S149.hrimvald.loot.Hunter",

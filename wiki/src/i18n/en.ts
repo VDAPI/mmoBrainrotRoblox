@@ -1328,7 +1328,7 @@ export const en: Record<Key, string> = {
   "worldboss.players": "Players",
   "worldboss.noScaling": "The boss has the same health however many fight it and has no level lock.",
   "worldboss.reward": "Reward",
-  "worldboss.rewardWho": "The reward goes to a character of level {level} or higher with at least {pct}% of all contribution or as much as the health of {n} normal monsters of the boss's level (the lower bar counts). Contribution is damage to the boss and its helpers, healing and shields cast on the fighters, and damage taken for an ally. One reward per account and occurrence.",
+  "worldboss.rewardWho": "The reward goes to a character of level {level} or higher with at least {pct}% of all contribution. Contribution is damage to the boss and its helpers, healing and shields cast on the fighters, damage taken for an ally and the boss's blows taken as his target. One reward per account and occurrence.",
   "worldboss.rewardWhat": "Experience is {exp} times and gold {gold} times the reward for a normal monster of your level. On top come materials and one item:",
   "worldboss.itemTitle": "The reward item",
   "worldboss.itemBound": "The item is bound to the character.",

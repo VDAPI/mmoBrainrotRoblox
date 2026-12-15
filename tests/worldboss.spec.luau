@@ -8,6 +8,10 @@
 -- Audit lochy R01: 18:00 and 22:00, 10:00 at the weekend, 90 min, warnings from 30 min (P7, P3); the crowd colours (P2);
 -- the gathering across servers (P1, Logic/WorldBossGather); the card's named items and luck (P4); no duplicate named
 -- item; the boss heals in an empty circle.
+-- Audit lochy R01 round 2: P3 the HP of the crowd and the consolation by phase, P4 EXP and gold by the factor and the 1 %
+-- threshold, P2 the own line (place, factor, the way to the threshold) and the tank's taken blows, P5 the seal and
+-- the second items of the Hunter and the Mage, P7 the card's threats, P8 no PvP in the linger after the kill, P1 the
+-- top bar's reach.
 
 local AreaSpawns = require("../src/shared/Logic/AreaSpawns")
 local Areas = require("../src/shared/Data/Areas")
@@ -249,8 +253,12 @@ T.describe("World boss: reward (S149)", function()
 	local need = Contribution.threshold(total, WorldBoss.hpEquivalent(), Data.share)
 
 	T.it("uses the shared contribution rule with the world boss's share", function()
-		T.expect(WorldBoss.hpEquivalent()).toBe(Data.share.hpEquivalent * MonsterStats.baseHp(WorldBoss.def().level))
-		T.expect(need).toBe(math.min(Data.share.min * total, WorldBoss.hpEquivalent()))
+		-- audit lochy R01 P4: 1 % of all points, no HP equivalent any more
+		T.expect((Data.share :: any).hpEquivalent).toBeNil()
+		T.expect(WorldBoss.hpEquivalent()).toBe(math.huge)
+		T.expect(Data.share.min).toBe(0.01)
+		T.expect(need).toBe(Data.share.min * total)
+		T.expect(MonsterStats.baseHp(100) > 0).toBe(true)
 		local c = { dmg = 1000, heal = 200, shield = 50, intercept = 10 }
 		T.expect(WorldBoss.points(c)).toBe(Contribution.points(c, Data.share))
 	end)
@@ -276,14 +284,24 @@ T.describe("World boss: reward (S149)", function()
 		T.expect({ WorldBoss.canReward(claimed, 90, need, total, forced) }).toEqual({ true })
 	end)
 
-	T.it("pays EXP and gold from the character's level; nothing when the boss left", function()
-		for _, level in { 80, 90, 99, 100 } do
-			local r = WorldBoss.reward(level, true)
-			T.expect(r.exp > 0 and r.gold > 0).toBe(true)
-			T.expect(WorldBoss.reward(level, false)).toEqual({ exp = 0, gold = 0 })
+	T.it(
+		"pays EXP and gold from the character's level; the boss left: by the phase reached (audit lochy R01 P3)",
+		function()
+			for _, level in { 80, 90, 99, 100 } do
+				local r = WorldBoss.reward(level, true)
+				T.expect(r.exp > 0 and r.gold > 0).toBe(true)
+				T.expect(WorldBoss.reward(level, false)).toEqual({ exp = 0, gold = 0 })
+				T.expect(WorldBoss.reward(level, false, 1)).toEqual({ exp = 0, gold = 0 })
+				local two, three = WorldBoss.reward(level, false, 2), WorldBoss.reward(level, false, 3)
+				T.expect(two.exp).toBeNear(r.exp * 0.25, 1)
+				T.expect(three.exp).toBeNear(r.exp * 0.5, 1)
+				T.expect(three.gold).toBeNear(r.gold * 0.5, 1)
+			end
+			T.expect({ WorldBoss.failMul(1), WorldBoss.failMul(2), WorldBoss.failMul(3), WorldBoss.failMul(9) })
+				.toEqual({ 0, 0.25, 0.5, 0.5 })
+			T.expect(WorldBoss.reward(99).gold > WorldBoss.reward(80).gold).toBe(true)
 		end
-		T.expect(WorldBoss.reward(99).gold > WorldBoss.reward(80).gold).toBe(true)
-	end)
+	)
 
 	T.it("rolls one Heroic+ item of the clamped level from the table, the same item for the same seed", function()
 		local Classes = require("../src/shared/Data/Classes")
@@ -335,6 +353,7 @@ T.describe("World boss: client state (S149)", function()
 			pct = 0.25,
 			ok = false,
 			reason = "share",
+			need = 1,
 		})
 		T.expect(WorldBoss.mineOf(0, 0, false, "level").pct).toBe(0)
 		T.expect(WorldBoss.mineOf(10, 100, true, nil).reason).toBeNil()
@@ -580,9 +599,11 @@ T.describe("World boss: the view (S149b)", function()
 		T.expect(WorldBoss.zoneNote(public("active"), Data.map, spot.x + edge, spot.z)).toBe("worldboss.safeZone")
 		T.expect(WorldBoss.zoneNote(public("active"), Data.map, spot.x + edge + 1, spot.z)).toBeNil()
 		T.expect(WorldBoss.zoneNote(public("active"), "meadows", spot.x, spot.z)).toBeNil()
-		for _, phase in { "warn", "slain", "left" } do
+		for _, phase in { "warn", "left" } do
 			T.expect(WorldBoss.zoneNote(public(phase), Data.map, spot.x, spot.z)).toBeNil()
 		end
+		-- audit lochy R01 P8: the linger after the kill stays safe
+		T.expect(WorldBoss.zoneNote(public("slain"), Data.map, spot.x, spot.z)).toBe("worldboss.safeZone")
 		T.expect(WorldBoss.zoneNote(WorldBoss.idleOf(0), Data.map, spot.x, spot.z)).toBeNil()
 		T.expect(pl["worldboss.safeZone"] ~= nil and en["worldboss.safeZone"] ~= nil).toBe(true)
 		T.expect(pl[spot.nameKey] ~= nil and en[spot.nameKey] ~= nil).toBe(true)
@@ -719,12 +740,15 @@ T.describe("World boss: contribution factor, named items and pity (S149c)", func
 		T.expect({ WorldBoss.rollNamed("Nobody", 1, 3, Rng.new(1)) }).toEqual({ nil, 3 })
 	end)
 
-	T.it("eight named items, two per class: Mythic, bound, the class wears them, localized", function()
+	T.it("ten named items, two to drop per class: Mythic, bound, the class wears them, localized", function()
 		local all: { [string]: boolean } = {}
 		for _, classId in { "Warrior", "Hunter", "Mage", "Cleric" } do
-			-- owner 2026-12-11: the two named chest armours (Hunter, Mage) are crafted, the drop list keeps the rest
+			-- owner 2026-12-11: the two named chest armours (Hunter, Mage) are crafted, the drop list keeps the rest;
+			-- audit lochy R01 P5: so those classes have a ring / an amulet as their second one to drop
 			local list = Data.reward.named.byClass[classId]
-			T.expect(#list).toBe(2)
+			local crafted = if classId == "Hunter" or classId == "Mage" then 1 else 0
+			T.expect(#list).toBe(2 + crafted)
+			T.expect(#WorldBoss.namedOf(classId)).toBe(2)
 			for _, id in list do
 				T.expect({ id, table.find(WorldBoss.namedOf(classId), id) ~= nil })
 					.toEqual({ id, (Items.get(id) :: any).slot ~= "armor" })
@@ -736,7 +760,7 @@ T.describe("World boss: contribution factor, named items and pity (S149c)", func
 				all[id] = true
 				T.expect({ id, def.rarity, def.bossId, def.bind, def.level })
 					.toEqual({ id, Rarities.MYTHIC, Data.boss, "pickup", 100 })
-				T.expect({ id, table.find(def.classes, classId) ~= nil }).toEqual({ id, true })
+				T.expect({ id, def.classes == nil or table.find(def.classes, classId) ~= nil }).toEqual({ id, true })
 				T.expect({
 					id,
 					pl[def.nameKey] ~= nil,
@@ -757,7 +781,7 @@ T.describe("World boss: contribution factor, named items and pity (S149c)", func
 				T.expect({ def.id, all[def.id] }).toEqual({ def.id, true })
 			end
 		end
-		T.expect(n).toBe(8)
+		T.expect(n).toBe(10)
 		-- the Mage staff is an ice weapon (its fixed effects are ice ones)
 		local staff = Items.get("unique_hrimvald_staff") :: any
 		T.expect({ staff.elemental, staff.element, Data.reward.named.element }).toEqual({ true, "ice", "ice" })
@@ -930,11 +954,12 @@ T.describe("World boss: audit lochy R01", function()
 		local card = WorldBoss.cardOf(p, { level = 90, now = occ.startsAt - 60, class = "Warrior", pity = 12 })
 		T.expect(card.named).toEqual({ "unique_hrimvald_axe", "unique_hrimvald_helm" })
 		T.expect({ card.luck, card.pityAt, card.gather }).toEqual({ 12, 30, 14 })
-		-- Hunter and Mage: the weapon alone (the mantle and the robe are the smith's)
+		-- Hunter and Mage: the weapon and (audit lochy R01 P5) the ring / the amulet (the mantle and the robe are the
+		-- smith's)
 		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, class = "Hunter" }).named)
-			.toEqual({ "unique_hrimvald_bow" })
+			.toEqual({ "unique_hrimvald_bow", "unique_hrimvald_ring" })
 		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, class = "Mage" }).named)
-			.toEqual({ "unique_hrimvald_staff" })
+			.toEqual({ "unique_hrimvald_staff", "unique_hrimvald_amulet" })
 		-- below the reward's level: no gathering; the luck is clamped
 		T.expect(WorldBoss.cardOf(p, { level = 60, now = 0 }).gather).toBeNil()
 		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, pity = 99 }).luck).toBe(30)
@@ -990,6 +1015,135 @@ T.describe("World boss: audit lochy R01", function()
 			for _, lang in { pl, en } do
 				T.expect({ key, string.find(lang[key], "{weekend}", 1, true) ~= nil }).toEqual({ key, true })
 			end
+		end
+	end)
+end)
+
+T.describe("World boss: audit lochy R01 round 2", function()
+	T.it("P3 the HP of the crowd: 5 = 45 %, 20 = 100 %, a line between, never under the floor", function()
+		local c = Data.crowdHp
+		T.expect(WorldBoss.hpScale(5)).toBeNear(0.45, 1e-9)
+		T.expect(WorldBoss.hpScale(20)).toBe(1)
+		T.expect(WorldBoss.hpScale(40)).toBe(1)
+		T.expect(WorldBoss.hpScale(10)).toBeNear(0.45 + 5 * 0.55 / 15, 1e-9)
+		T.expect(WorldBoss.hpScale(0)).toBe(c.floor)
+		T.expect(WorldBoss.hpScale(1) >= c.floor).toBe(true)
+		-- more fighters: never less HP each, never more per fighter (the fight gets shorter with more)
+		for n = 1, 25 do
+			T.expect(WorldBoss.hpScale(n + 1) >= WorldBoss.hpScale(n)).toBe(true)
+			T.expect(WorldBoss.hpScale(n + 1) / (n + 1) <= WorldBoss.hpScale(n) / n + 1e-12).toBe(true)
+		end
+	end)
+
+	T.it("P4 EXP and gold times the factor x0.5..x1; the chances keep it up to x2", function()
+		T.expect(WorldBoss.expMul(nil)).toBe(1)
+		T.expect(WorldBoss.expMul(0.5)).toBe(0.5)
+		T.expect(WorldBoss.expMul(0.2)).toBe(0.5)
+		T.expect(WorldBoss.expMul(1.7)).toBe(1)
+		local full = WorldBoss.reward(90, true)
+		local token = WorldBoss.reward(90, true, nil, WorldBoss.factor(0, 100, 10))
+		T.expect(token.exp).toBeNear(full.exp * 0.5, 1)
+		T.expect(WorldBoss.reward(90, true, nil, 2).exp).toBe(full.exp)
+		-- a consolation and a token share multiply
+		T.expect(WorldBoss.reward(90, false, 3, 0.5).exp).toBeNear(full.exp * 0.25, 1)
+		-- the threshold is 1 % of the points: one blow of a crowd's fight is not enough
+		local total = 1e6
+		T.expect({ WorldBoss.canReward(nil, 90, total * 0.0099, total, "wb1") }).toEqual({ false, "share" })
+		T.expect({ WorldBoss.canReward(nil, 90, total * 0.01, total, "wb1") }).toEqual({ true })
+	end)
+
+	T.it(
+		"P2 the own line: place of the participants, the factor, the way to the threshold; the tank's blows",
+		function()
+			local places, n = WorldBoss.places({ a = 50, b = 300, c = 0, d = 120 })
+			T.expect(n).toBe(3)
+			T.expect({ places.b, places.d, places.a, places.c }).toEqual({ 1, 2, 3, nil })
+			local m = WorldBoss.mineOf(32, 1000, false, "share", 7, 18)
+			T.expect({ m.place, m.of, m.need }).toEqual({ 7, 18, 1 })
+			T.expect(m.f).toBeNear(WorldBoss.factor(32, 1000, 18), 0.05)
+			T.expect(WorldBoss.mineOf(5, 1000, false, "share", 9, 18).need).toBe(0.5)
+			T.expect(WorldBoss.mineOf(0, 1000, false, "share", nil, 18).place).toBeNil()
+			T.expect(WorldBoss.thresholdProgress(0, 0)).toBe(0)
+			-- the boss's blows on his target count at takenMul (Logic/WorldBoss.points `taken`)
+			local c = Contribution.empty()
+			c.taken = 1000
+			T.expect(WorldBoss.points(c)).toBe(1000 * Data.share.takenMul)
+			T.expect(Data.share.takenMul > 0 and Data.share.takenMul < 1).toBe(true)
+			for _, key in { "hud.worldboss.mine", "hud.worldboss.threshold", "hud.worldboss.rewardOkF", "boss.crowd" } do
+				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+			end
+			for _, arg in { "{pct}", "{rank}", "{total}" } do
+				for _, lang in { pl, en } do
+					T.expect({ arg, string.find(lang["hud.worldboss.mine"], arg, 1, true) ~= nil })
+						.toEqual({ arg, true })
+				end
+			end
+		end
+	)
+
+	T.it("P5 the seal: under the items' level in the named item's place, used from it", function()
+		T.expect(WorldBoss.namedLevel()).toBe(100)
+		for _, list in Data.reward.named.byClass do
+			for _, id in list do
+				T.expect({ id, (Items.get(id) :: any).level }).toEqual({ id, WorldBoss.namedLevel() })
+			end
+		end
+		T.expect({ WorldBoss.namedDrop("unique_hrimvald_axe", 70) }).toEqual({ Data.reward.named.seal, true })
+		T.expect({ WorldBoss.namedDrop("unique_hrimvald_axe", 99) }).toEqual({ Data.reward.named.seal, true })
+		T.expect({ WorldBoss.namedDrop("unique_hrimvald_axe", 100) }).toEqual({ "unique_hrimvald_axe", false })
+		local seal = Items.get(Data.reward.named.seal) :: any
+		T.expect(seal ~= nil).toBe(true)
+		T.expect({ seal.use.kind, seal.bind, seal.noSell, seal.stackable }).toEqual({ "seal", "pickup", true, true })
+		for _, key in
+			{ seal.nameKey, seal.descKey, "worldboss.seal.level", "worldboss.seal.done", "worldboss.card.seal" }
+		do
+			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+		end
+		-- the "from level 100" text says the items' level
+		for _, lang in { pl, en } do
+			T.expect(string.find(lang["worldboss.seal.level"], tostring(WorldBoss.namedLevel()), 1, true) ~= nil)
+				.toBe(true)
+		end
+		-- the card tells a character under it
+		local card = WorldBoss.cardOf(WorldBoss.idleOf(0), { level = 80, now = 0, class = "Warrior" })
+		T.expect({ card.sealed, card.namedLevel }).toEqual({ true, 100 })
+		T.expect(WorldBoss.cardOf(WorldBoss.idleOf(0), { level = 100, now = 0, class = "Warrior" }).sealed).toBe(false)
+	end)
+
+	T.it("P7 the card lists the five threats besides the blows, each with an icon and texts", function()
+		local card = WorldBoss.cardOf(WorldBoss.idleOf(0), { level = 90, now = 0 })
+		T.expect(#card.threats).toBe(5)
+		local HazardPatterns = require("../src/shared/Data/HazardPatterns")
+		for _, t in Data.threats do
+			T.expect({ t.id, HazardPatterns.get(t.pattern) ~= nil }).toEqual({ t.id, true })
+		end
+		for _, threat in card.threats do
+			T.expect(threat.icon ~= "").toBe(true)
+			for _, key in { threat.nameKey, threat.shortKey, threat.infoKey } do
+				T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
+			end
+			-- three words or so on top (GUST: little text, the rest under the "i")
+			for _, lang in { pl, en } do
+				local words = 0
+				for _ in string.gmatch(lang[threat.shortKey], "%S+") do
+					words += 1
+				end
+				T.expect({ threat.shortKey, words <= 4 }).toEqual({ threat.shortKey, true })
+			end
+		end
+	end)
+
+	T.it("P8 no PvP in the circle for the linger after the kill; P1 the top bar's reach", function()
+		local spot = WorldBoss.spot()
+		-- WorldBossService passes true for the living boss and the linger after the kill
+		T.expect(WorldBoss.pvpSafe(spot, spot.x, spot.z, true)).toBe(true)
+		T.expect(WorldBoss.pvpSafe(spot, spot.x, spot.z, false)).toBe(false)
+		T.expect(Data.schedule.linger).toBe(60)
+		local reach = spot.r + Data.fighterReach + Data.barReach
+		T.expect(WorldBoss.barNear(spot, spot.x + reach, spot.z)).toBe(true)
+		T.expect(WorldBoss.barNear(spot, spot.x + reach + 1, spot.z)).toBe(false)
+		for _, key in { "worldboss.rewardCard.consolation", "worldboss.rewardCard.leftTitle" } do
+			T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 		end
 	end)
 end)

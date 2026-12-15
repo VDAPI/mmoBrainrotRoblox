@@ -14957,6 +14957,12 @@ Model `Balance.bossFight` z Hrimvaldem (`Data/Bosses`, `world = true`): HP i pom
 | 20 | L99 | 5,8 | 5,1 | 2,4 / 5,5 | 0,38 | wygrywa |
 
 
+**Audyt lochy R01 P3 (właściciel 2026-12-15): HP od liczby walczących** (`Data/WorldBoss.crowdHp`, `Logic/WorldBoss.hpScale`:
+5 = 45%, 20 = 100%, linia prosta, min. 30%; zaklęcie przerywa się od tego samego HP). Model po zmianie: 5 graczy L100
+10,3 min (9,1 z węzłami), przerwanie 4,3 s / 5,5, wygrywa przed szałem; 10 graczy L99 7,4 (6,5); 15 graczy 6,3 (5,6);
+20 graczy 5,8 (5,1). Cele: 5 graczy 8–13 min, 10 graczy 6–9 min, 20 graczy 5–7 min, więcej graczy zawsze krócej.
+Pocieszenie, gdy boss odchodzi: 25% / 50% EXP i złota za fazę 2 / 3; EXP i złoto × clamp(f, 0,5, 1); próg 1% punktów.
+
 | klasa | Leg. + Myt. z walki | na godzinę gry | Vaelgrath na godzinę walki | stosunek (cel ≤ 0,5) | dzień 2 h / Vaelgrath ×3 |
 | --- | --: | --: | --: | --: | --: |
 | Wojownik | 0,467 | 0,1557 | 0,5521 | 0,28 | 1,37 |

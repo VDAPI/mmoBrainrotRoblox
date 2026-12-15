@@ -8101,11 +8101,19 @@ return {
 				session = "S156",
 				why = "S149c (owner 2026-10-20): EXP and gold x2 (expKills 16 -> 32, goldKills 24 -> 48: one fight ~25 % of a level at 80-99, he comes twice a day); the item Heroic 60 / Legendary 34 / Mythic 6 (was 72 / 24 / 4), the Legendary and Mythic weights times the contribution factor f = clamp(0.5 + 0.5 x own points / (all points / fighters), 0.5, 2) (factor lo 0.5, slope 0.5, hi 2); his own named item on top: chance 4 % x f + 1 % per rewarded fight without one, certain after 30 (named chance 0.04, step 0.01, pityAt 30; one per ~13 fights of an even share). Legendaries + Mythics per hour of play with the named item stay under 0.5 x Vaelgrath's (Balance.targetsS149 loot.*)",
 			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 (owner 2026-12-15): P3 failMul 0 -> failByPhase { 0, 0.25, 0.5 }: a boss who left after the fighters broke phase 2 / 3 pays 25 % / 50 % of the EXP and gold (no item, no materials, the pity kept), so an empty morning server is no wasted hour; P4 expFactor lo 0.5 hi 1: EXP and gold times clamp(f, 0.5, 1) (x0.5 for 1 % of the points, x1 from an even share; the chances keep f up to x2); P5 the Hunter and the Mage roll a ring / an amulet as their second item (their chest armours are smith-only), a character under level 100 gets the seal in the item's place",
+			},
 		},
 		["Items/Uniques:[unique_hrimvald_*"] = {
 			{
 				session = "S156",
 				why = "S149c (owner 2026-10-20): eight named items of the world boss (two per class: the class weapon and an armour piece or shield), Mythic, bound, level 100, base stats x1.40 (1.15 x a rolled Mythic's 1.22; dungeon named 1.26), lines about 1.1 x Vaelgrath's within the S88 cap (2.5 x a rolled Mythic line); ItemScore >= 1.15 x the mean rolled Mythic of the base and above every dungeon named item of the slot (tests/worldboss.spec)",
+			},
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P5 (owner 2026-12-15): + the Hunter's ring (dex 26, crit 4 %, ice res 16) and the Mage's amulet (int 26, magic pierce 9, ice res 16), the second item those classes can drop (the mantle and the robe are smith-only); lines like the class weapon's minus its attack line, base x1.40 like the other eight",
 			},
 		},
 		["WorldBoss:antechamber*"] = {
@@ -8145,6 +8153,30 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt lochy R01 P1 (owner 2026-12-15): the gathering across world servers from 15 min before the start (before 900), a message every 20 s, forgotten after 60 s, at most 25 players of the reward's level per server (cap), 30 s between two joins of one player",
+			},
+		},
+		["Items/Consumables:[hrimvald_seal*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P5 (owner 2026-12-15): Hrimvald's Seal, the named item of a character under level 100 (used from 100 it turns into one of the class's Hrimvald items); bound, never sold (price 1 like the other bound scrolls), a stack of 999",
+			},
+		},
+		["WorldBoss:crowdHp*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P3 (owner 2026-12-15): the boss's HP follows the crowd, a line through 5 fighters = 45 % and 20 = 100 % (10 = 63 %, 15 = 82 %), never under 30 %, from the most fighters of the last 60 s at the spawn, while untouched and at every phase. Model (Balance.targetsS149): 5 players L100 ~9-10 min and win before the enrage, 10 L99 6.5-7.4 min (was 10-11.6 at full HP), 20 unchanged 5.1-5.8 min, more players always faster; the channel breaks from the same HP (5 players 4.3 s of 5.5)",
+			},
+		},
+		["WorldBoss:barReach"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P1: the top boss bar shows within the fighters' circle + 60 studs of the boss (r 70 + 30 + 60)",
+			},
+		},
+		["WorldBoss:share*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt lochy R01 P4 (owner 2026-12-15): the reward threshold is 1 % of all points (was 2 % or 3 normal monsters' HP of level 100, whichever was lower: ~0.5 % of his HP, one blow paid the full EXP); P2: the boss's blows on his target count at 0.5 (takenMul: the tank who takes the Forefather's Fist earns points, not only for blows intercepted for others)",
 			},
 		},
 		["WorldBoss:emptyHeal*"] = {

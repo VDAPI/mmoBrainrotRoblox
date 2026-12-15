@@ -49,7 +49,15 @@ export type Parcel = {
 	read: boolean?,
 }
 -- audit R01: `namedId` = the named item in the parcel (character.worldBossGot once applied)
-export type WorldBossPart = { occ: string, exp: number, named: boolean, namedId: string?, applied: boolean? }
+-- audit lochy R01 P3: `fail` = the consolation of a fight the boss left (EXP only: no pity, no quest event)
+export type WorldBossPart = {
+	occ: string,
+	exp: number,
+	named: boolean,
+	namedId: string?,
+	applied: boolean?,
+	fail: boolean?,
+}
 
 -- S128: `sent` = the once keys of parcels added (key -> os.time it is forgotten), kept after the parcel is claimed
 export type Box = { parcels: { [string]: Parcel }, sent: { [string]: number }? }

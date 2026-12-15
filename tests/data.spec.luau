@@ -407,33 +407,34 @@ T.describe("Data: Items", function()
 		-- audit lochy-R01 (P4): 16 named Legendary boss weapons (4 bosses x 4 classes); audit lochy 2026-12-15: + Vaelgrath's
 		-- bow; lochy-R01: + Morvane's plate (22 uniques); owner 2026-12-15: 4 rods, 11 fish, 6 fishing finds, 3 pet treats (Data/PetTreats)
 		-- ALCH-1: 9 herbal potions and 6 weapon oils; ALCH-2: 30 Strange Potions
-		T.expect(count)
-			.toBe(
-				39 * 21
-					+ 30
-					+ 23
-					+ 9
-					+ 22
-					+ 25
-					+ 4
-					+ 3
-					+ 3
-					+ 1
-					+ 1
-					+ 1
-					+ 1
-					+ 1
-					+ 1
-					+ 2
-					+ 14
-					+ 5
-					+ 16
-					+ 21
-					+ 3
-					+ 9
-					+ 6
-					+ 30
-			)
+		-- audit lochy R01 (boss świata P5): + Hrimvald's ring and amulet (24 uniques) and his seal
+		T.expect(count).toBe(
+			39 * 21
+				+ 30
+				+ 23
+				+ 9
+				+ 24
+				+ 25
+				+ 4
+				+ 3
+				+ 3
+				+ 1
+				+ 1
+				+ 1
+				+ 1
+				+ 1
+				+ 1
+				+ 2
+				+ 14
+				+ 5
+				+ 16
+				+ 21
+				+ 3
+				+ 9
+				+ 6
+				+ 30
+				+ 1
+		)
 	end)
 
 	T.it("class weapon types exist as item bases", function()
@@ -479,7 +480,8 @@ T.describe("Data: Items", function()
 
 	T.it("named boss items use known bonuses, are Mythic and belong to a boss table", function()
 		-- S149c: 12 of the dungeon bosses + 8 of the world boss (Data/WorldBoss.reward.named.byClass)
-		T.expect(#Items.uniques).toBe(22) -- audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate
+		-- audit lochy 2026-12-15: + Vaelgrath's bow; lochy-R01: + Morvane's plate; boss świata P5: + Hrimvald's ring, amulet
+		T.expect(#Items.uniques).toBe(24)
 		local worldNamed: { [string]: boolean } = {}
 		for _, list in WorldBossData.reward.named.byClass do
 			for _, id in list do
