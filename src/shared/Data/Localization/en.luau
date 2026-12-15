@@ -11865,4 +11865,13 @@ return {
 	["keys.target.party3"] = "Target: party 3",
 	["keys.target.party4"] = "Target: party 4",
 	["target.aggro.you"] = "You",
+	["autoGrind.summary.title"] = "Hunt finished",
+	["autoGrind.summary.line"] = "{time} · kills: {kills} · +{exp} exp · +{gold} gold",
+	["autoGrind.summary.left"] = "Left in the bank: {time}",
+	["autoGrind.summary.again"] = "Hunt on",
+	["autoGrind.summary.close"] = "Close",
+	["autoGrind.error.skillKind"] = "Auto Hunt does not cast this skill.",
+	["autoGrind.error.skillMax"] = "Auto Hunt casts at most 3 skills.",
+	["hud.autoGrind.skills"] = "Mark A: a skill for the hunt",
+	["autoGrind.summary.hint"] = "Shift + right click a skill on the bar marks it A: the hunt casts it (up to 3).",
 }

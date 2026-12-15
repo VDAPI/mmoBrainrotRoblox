@@ -2,13 +2,15 @@
 -- Skill bar (DESIGN §14.1): 10 slots on keys 1–0. Cooldown as a darkening sweep with seconds left (the
 -- global cooldown too), a flash when it is ready again (S28), red when mana/energy is short, grey with a red key when
 -- the target is out of range. The tooltip is UI/SkillInfo (shape, numbers, next level, breakpoints).
--- Drag skills from the skill window or between slots; right-click clears a slot; click casts.
+-- Drag skills from the skill window or between slots; right-click clears a slot; click casts. walka-A: Shift + right
+-- click marks the skill for Auto Hunt (an "A" on the slot, at most 3).
 -- S57: rank and numbers through Logic/Paths (skillRank, effectiveFor: chosen breakpoints, modify nodes).
 -- Owner 2026-10-21: the cost in the top-left corner (Components/CostBadge: blue mana, yellow energy), on a plate half
 -- over the slot's top edge (~17 real pixels on any screen; never over the picture's centre, the seconds or the key).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
@@ -17,6 +19,7 @@ local Crossbow = require(ReplicatedStorage.Shared.Logic.Crossbow)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
+local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
@@ -60,6 +63,8 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 		}
 	end
 	local cooldowns = State.Value({ "skills" })
+	-- walka-A (audit walka-autoatak P4): the skills Auto Hunt casts by itself ("A" on the slot; Shift + right click)
+	local autoSkills = State.Value({ "character", "autoSkills" })
 	local now = scope:Value(Workspace:GetServerTimeNow())
 	local tick = scope:Value(0) -- refreshes range / resource checks
 
@@ -164,6 +169,19 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 				props.Cast(index)
 			end,
 			[OnEvent("MouseButton2Click")] = function()
+				local id = Fusion.peek(skillId)
+				if
+					id
+					and (
+						UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+						or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+					)
+				then
+					local list = Fusion.peek(autoSkills)
+					local marked = type(list) == "table" and table.find(list, id) ~= nil
+					task.spawn(NetCall.invoke, "MarkAutoSkill", id, not marked)
+					return
+				end
 				props.Clear(index)
 			end,
 			[Children] = {
@@ -280,6 +298,29 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 				if props.Cost
 					then CostBadge.new(scope, { SkillId = skillId, Cost = props.Cost, Tick = tick })
 					else nil :: any,
+				-- walka-A: "A" = Auto Hunt casts this skill
+				scope:New("TextLabel")({
+					Name = "Auto",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -2, 0, 2),
+					Size = UDim2.fromOffset(16, 16),
+					BackgroundColor3 = Theme.Iron.Success,
+					BackgroundTransparency = Theme.BadgeAlpha,
+					Visible = scope:Computed(function(use): boolean
+						local id = use(skillId)
+						local list = use(autoSkills)
+						return id ~= nil and type(list) == "table" and table.find(list, id) ~= nil
+					end),
+					Text = "A",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Iron.Text,
+					TextStrokeTransparency = 0.3,
+					ZIndex = 5,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+					},
+				}),
 				scope:New("TextLabel")({
 					Name = "Key",
 					AnchorPoint = Vector2.new(1, 1),

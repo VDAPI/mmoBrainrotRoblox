@@ -55,6 +55,8 @@ return table.freeze({
 
 	-- S134d: % of a kill's EXP and gold a player gets while Auto Hunt walks for them (Logic/AutoGrind.reward; the EXP
 	-- goes with the source "autoGrind", outside the weekly EXP ranking). Item drops unchanged.
-	autoGrindExpPct = 70,
-	autoGrindGoldPct = 70,
+	-- walka-A (SPOJNE pkt 16): the hunt casts marked skills now; fights are 1.2x shorter (FightSim.SKILL_DPS), so the share
+	-- falls from 70 to 60 to keep EXP and gold per hour where they were (fight + rest + walk per kill, tests/Balance.pace)
+	autoGrindExpPct = 60,
+	autoGrindGoldPct = 60,
 })

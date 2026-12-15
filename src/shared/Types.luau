@@ -185,6 +185,7 @@ export type CharacterData = {
 	buildSlot: number, -- 1 | 2 (S58)
 	buildOther: BuildSet?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
+	autoSkills: { string }?, -- walka-A: skills Auto Hunt casts by itself (marked "A" on the bar, at most 3)
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item

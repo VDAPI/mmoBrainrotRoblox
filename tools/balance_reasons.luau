@@ -5352,17 +5352,32 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11 ('hits once and runs off'): the target is fought until it dies; only one whose HP has not gone down for 20 s (unreachable) is given up and left alone 30 s (technical, no pace number)",
 			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (audit walka-autoatak P4/P5, owner 2026-12-15): no kill for 60 s ends the hunt (180 s burned paid time), up to 3 marked skills cast by the hunt, a marked heal only under 60 % HP (no pace number: the reward share keeps EXP per hour)",
+			},
 		},
 		["Progression:autoGrindExpPct"] = {
 			{
 				session = "S134d",
 				why = "new: owner answer 4d, EXP of kills while Auto Hunt walks for the player x0.7 (source autoGrind, outside the weekly EXP ranking); pace solo 1-100 unchanged (hand play)",
 			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (SPOJNE pkt 16, decision S134d kept): the hunt casts 1-3 marked skills, fights are 1.2x shorter (FightSim.SKILL_DPS); per kill fight + rest + break + walk (tests/Balance.pace, 4 classes, levels 10-40) falls to 0.86, so x0.7 -> x0.6 keeps EXP and gold per hour of the hunt as before (the audit's 35-40 % read SKILL_DPS as x2.2)",
+			},
 		},
 		["Progression:autoGrindGoldPct"] = {
 			{
 				session = "S134d",
 				why = "new: gold of kills while hunting x0.7 like the EXP (AFK gold would flood the economy); item drops unchanged",
+			},
+			-- walka-A
+			{
+				session = "2026-12-15",
+				why = "walka-A (SPOJNE pkt 16, decision S134d kept): the hunt casts 1-3 marked skills, fights are 1.2x shorter (FightSim.SKILL_DPS); per kill fight + rest + break + walk (tests/Balance.pace, 4 classes, levels 10-40) falls to 0.86, so x0.7 -> x0.6 keeps EXP and gold per hour of the hunt as before (the audit's 35-40 % read SKILL_DPS as x2.2)",
 			},
 		},
 		["Items/Consumables:[scroll_hunt]*"] = {

@@ -314,7 +314,7 @@ local Config = {
 		scrollSeconds = 1800,
 		tick = 1,
 		saveEvery = 60,
-		stuckSeconds = 180,
+		stuckSeconds = 60, -- walka-A (audit walka-autoatak P5): 180 burned paid time for 3 minutes
 		leaveMargin = 40,
 		bossRadius = 90,
 		levelGap = 10,
@@ -326,6 +326,10 @@ local Config = {
 		-- seconds (unreachable) is given up, and left alone for skipSeconds
 		giveUpSeconds = 20,
 		skipSeconds = 30,
+		-- walka-A (audit walka-autoatak P4): skills the hunt casts by itself (marked "A" on the bar) and the HP below which
+		-- a marked heal is cast
+		autoSkills = 3,
+		healBelowPct = 60,
 	},
 	-- S132 (DESIGN-17 §9a): class looks; looks only, not balance (not in CONFIG_KEYS). maxPieces = procedural parts
 	-- one character may wear (outfit + hairstyle + the S122 lure cape, Logic/CharacterLook.resolve); avatarScale =

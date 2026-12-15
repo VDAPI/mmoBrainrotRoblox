@@ -224,7 +224,12 @@ local attackers: { [Player]: Attacker } = {}
 
 -- S134d: Auto Hunt (AutoGrindService registers it; CombatService never depends on it): who hunts now (rewards x0.7
 -- with the source "autoGrind") and what to do when the client picks a target itself while hunting (a manual stop).
-export type AutoGrindHooks = { active: (player: Player) -> boolean, manual: (player: Player) -> () }
+-- walka-A: `rewarded` sums the hunt's EXP and gold for its end-of-hunt card.
+export type AutoGrindHooks = {
+	active: (player: Player) -> boolean,
+	manual: (player: Player) -> (),
+	rewarded: ((player: Player, exp: number, gold: number) -> ())?,
+}
 local autoGrindHooks: AutoGrindHooks? = nil
 local rng = Rng.new()
 local fxQueue: { { position: Vector3, event: FxEvent, radius: number? } } = {}
@@ -903,6 +908,10 @@ local function reward(player: Player, monster: any, baseExp: number, goldShare: 
 	local hooks = autoGrindHooks
 	if hooks and hooks.active(player) then
 		exp, gold, source = AutoGrind.reward(exp, gold)
+		local rewarded = hooks.rewarded
+		if rewarded then
+			rewarded(player, exp, gold) -- walka-A
+		end
 	end
 	LevelService.GiveExp(player, exp, source)
 	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)

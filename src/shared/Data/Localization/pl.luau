@@ -11863,4 +11863,13 @@ return {
 	["keys.target.party3"] = "Cel: drużyna 3",
 	["keys.target.party4"] = "Cel: drużyna 4",
 	["target.aggro.you"] = "Ty",
+	["autoGrind.summary.title"] = "Łowy zakończone",
+	["autoGrind.summary.line"] = "{time} · zabici: {kills} · +{exp} dośw. · +{gold} złota",
+	["autoGrind.summary.left"] = "W banku zostało: {time}",
+	["autoGrind.summary.again"] = "Łów dalej",
+	["autoGrind.summary.close"] = "Zamknij",
+	["autoGrind.error.skillKind"] = "Tej umiejętności łowy nie używają same.",
+	["autoGrind.error.skillMax"] = "Łowy używają najwyżej 3 umiejętności.",
+	["hud.autoGrind.skills"] = "Znak A: umiejętność dla łowów",
+	["autoGrind.summary.hint"] = "Shift + prawy klik na umiejętności na pasku daje jej znak A: łowy jej używają (do 3).",
 }

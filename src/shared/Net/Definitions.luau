@@ -458,6 +458,10 @@ local Definitions: { [string]: Definition } = {
 	SetPvp = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" }, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- walka-A: Auto Hunt casts the skills marked "A" on the bar (skillId, on) -> (ok, errKey?); the end-of-hunt card
+	MarkAutoSkill = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" }, repeatable = true },
+	AutoGrindSummary = { kind = "event", dir = "s2c" }, -- (Logic/AutoGrind.summary table)
 }
 
 return table.freeze(Definitions)
