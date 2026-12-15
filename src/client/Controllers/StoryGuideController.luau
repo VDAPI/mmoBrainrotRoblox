@@ -2,14 +2,12 @@
 -- The story guide of the first hour (owner 2026-12-10; rules in Logic/StoryGuide). Once the hands-on tutorial is done
 -- or skipped, up to Config.Onboarding.guideMaxLevel, the golden world guide (GuidePointerController, source "story",
 -- below the tutorial's own) keeps leading: the tracked quest's target, the next story quest's giver, and while the story
--- waits for a level the nearest NPC with a quest to hand in or a gold "!". The player's "hide the arrow" of the tracker
--- (QuestTrack.Tracked false) turns it off too. Checked every TICK; off outside the world servers and while not playing.
--- 2026-12-15 (audit R01 nawigacja P1, owner: one trail): the guide only suggests this target to the one trail on the
--- ground (NavController.Suggest through GuidePointerController), and only while the player has no target of their own.
 -- waits for a level the nearest NPC with a quest to hand in, then the side arcs (a side quest in progress through
 -- QuestText.sideTarget, the next quest of a started arc, a new arc) and only then the contracts. The player's "hide the
 -- arrow" of the tracker (QuestTrack.Tracked false) turns it off too. Checked every TICK; off outside the world servers
 -- and while not playing. start-R02 (P8): what it leads to goes to UI/StoryGuideState for the tracker's waiting line.
+-- 2026-12-15 (audit R01 nawigacja P1, owner: one trail): the guide only suggests this target to the one trail on the
+-- ground (NavController.Suggest through GuidePointerController), and only while the player has no target of their own.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

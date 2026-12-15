@@ -76,7 +76,7 @@ describe("HudReveal: the bar's buttons and the tracker", function()
 
 	it("the HUD wires the reveal per button, the ☰ never waits", function()
 		local screen = fs.readFile("src/client/Controllers/ScreenController.luau")
-		expect(string.find(screen, "HudReveal.button(id, HudReveal.stage(", 1, true) ~= nil).toBe(true)
+		expect(string.find(screen, "HudReveal.view(id, HudReveal.stage(", 1, true) ~= nil).toBe(true)
 		local menuStart = assert(string.find(screen, "local MENU: { Hud.MenuEntry } = {", 1, true))
 		local menuEnd = assert(string.find(screen, "\n}", menuStart, true))
 		local menu = string.sub(screen, menuStart, menuEnd)
@@ -116,6 +116,53 @@ describe("HudReveal: the bar's buttons and the tracker", function()
 		for _, key in { "unlock.mounts", "unlock.arena" } do
 			expect(string.find(pl[key], "⋯", 1, true) ~= nil).toBe(true)
 			expect(string.find(en[key], "⋯", 1, true) ~= nil).toBe(true)
+		end
+	end)
+end)
+
+-- start-R02 (owner 2026-12-15, audit "start_systemy" P3/P6): after the tutorial the HUD grows with the level.
+describe("HudReveal: the HUD that grows with the level (start-R02)", function()
+	local Config = require("../src/shared/Config")
+	local full = HudReveal.stage(nil)
+	local peek = Config.Onboarding.hudPeek
+
+	it("the map and the quests come with the tutorial's end, the shop and the party at 3", function()
+		expect(HudReveal.view("map", full, { level = 1 })).toBe("shown")
+		expect(HudReveal.view("quests", full, { level = 1 })).toBe("shown")
+		expect(HudReveal.view("premium", full, { level = 2 })).toBe("hidden")
+		expect(HudReveal.view("party", full, { level = 2 })).toBe("hidden")
+		expect(HudReveal.view("premium", full, { level = 3 })).toBe("shown")
+		expect(HudReveal.view("party", full, { level = 3 })).toBe("shown")
+		-- the tutorial still hides what waits for its end, whatever the level
+		expect(HudReveal.view("map", HudReveal.stage(at("move")), { level = 30 })).toBe("hidden")
+	end)
+
+	it("the guild at 10 or once in a guild", function()
+		expect(HudReveal.view("guild", full, { level = 9 })).toBe("hidden")
+		expect(HudReveal.view("guild", full, { level = 9, guild = true })).toBe("shown")
+		expect(HudReveal.view("guild", full, { level = 10 })).toBe("shown")
+	end)
+
+	it("the arena, the mounts and VIP stay hidden, then grey with a padlock from the peek level", function()
+		for _, id in { "arena", "mounts", "vip" } do
+			local need = assert(HudReveal.levelOf(id))
+			expect(need > peek).toBe(true)
+			expect({ id, HudReveal.view(id, full, { level = peek - 1 }) }).toEqual({ id, "hidden" })
+			expect({ id, HudReveal.view(id, full, { level = peek }) }).toEqual({ id, "locked" })
+			expect({ id, HudReveal.view(id, full, { level = need }) }).toEqual({ id, "shown" })
+		end
+		-- a mount bought early shows the stable at once
+		expect(HudReveal.view("mounts", full, { level = 5, owns = true })).toBe("shown")
+	end)
+
+	it("the HUD wires the locked views and the pulse of a new button", function()
+		local screen = fs.readFile("src/client/Controllers/ScreenController.luau")
+		expect(string.find(screen, "locked = lockedAt(tile.id)", 1, true) ~= nil).toBe(true)
+		expect(string.find(screen, "HudIntro.queue(fresh)", 1, true) ~= nil).toBe(true)
+		local hud = fs.readFile("src/client/UI/Screens/Hud/init.luau")
+		expect(string.find(hud, "HudIntro.attach(scope, button, entry.id)", 1, true) ~= nil).toBe(true)
+		for _, id in { "map", "quests", "premium", "party", "guild" } do
+			expect({ id, pl[`hud.intro.{id}`] ~= nil, en[`hud.intro.{id}`] ~= nil }).toEqual({ id, true, true })
 		end
 	end)
 end)

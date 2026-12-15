@@ -536,6 +536,8 @@ export type Settings = {
 	friendJoin: string, -- S150: "friends" | "none": who may join this player's server and invite from another one
 	achToasts: boolean, -- S151: achievement toasts (false: one line in the system chat instead)
 	achHint: boolean, -- S151b: the one-time tracking hint of the achievements window was shown
+	seen: { [string]: boolean }, -- start-R02: one-time hints and cards already shown (Logic/FirstTime)
+	unlockFresh: { [string]: boolean }, -- start-R02: unlocked HUD views not opened yet (Logic/FirstTime)
 	hudBar: { string }, -- owner 2026-12-07: the HUD bar's pinned views in order ({} = Logic/HudBar.DEFAULT)
 	trackerFold: { [string]: boolean }, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold)
 	sections: { [string]: boolean }, -- owner 2026-11-10: open and folded window sections (Logic/SectionFold)

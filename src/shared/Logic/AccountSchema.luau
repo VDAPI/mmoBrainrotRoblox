@@ -83,6 +83,8 @@ function AccountSchema.accountTemplate(): AccountData
 			friendJoin = "friends", -- S150: who may join my server: friends or nobody (reconcile)
 			achToasts = true, -- S151: achievement toasts (false = one line in the system chat; reconcile)
 			achHint = false, -- S151b: the one-time "star an achievement" hint of the achievements window was shown
+			seen = {}, -- start-R02: one-time hints and cards already shown (Logic/FirstTime; reconcile)
+			unlockFresh = {}, -- start-R02: unlocked HUD views whose window was not opened yet (Logic/FirstTime)
 			hud = {}, -- S156: the player's HUD layout (Logic/HudLayout; reconcile)
 			hudBar = {}, -- owner 2026-12-07: the HUD bar's pinned views ({} = Logic/HudBar.DEFAULT; reconcile)
 			trackerFold = {}, -- owner 2026-10-21: folded quest tracker groups (Logic/TrackerFold; reconcile)

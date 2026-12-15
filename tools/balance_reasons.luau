@@ -3991,6 +3991,12 @@ return {
 				why = "new module: login reward 7-day streak (DESIGN-15 §5); week 0.27-0.47 h of income at 10-99 (0.33-0.39 h at 45, 0.27-0.30 h at 99), dearest day <= 0.11 h; Great potions from 70, shards instead of crystals (a crystal ~3 900 gold), chest Unique 85 / Heroic 15 (T-LR5 <= 5% of D5)",
 			},
 		},
+		["LoginReward:chest.*"] = {
+			{
+				session = "2026-12-15",
+				why = "start-R02 (owner, audit start_wow P6): the day 7 chest is always Heroic (was Unique 85 / Heroic 15), the goal a new player sees on day 1; 1 Heroic a week = 28.6% of the D5 floor over 7 h (T-LR5 cap 30%)",
+			},
+		},
 		-- S101 (docs/DESIGN-15.md §4): world events
 		["WorldEvents:*"] = {
 			{
