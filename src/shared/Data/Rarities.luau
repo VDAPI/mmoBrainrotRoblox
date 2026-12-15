@@ -249,7 +249,9 @@ local DROP_WEIGHTS: { [string]: { [number]: number } } = {
 	-- S32 (docs/BALANS.md): a Unique for the player's class about every 1-2 levels (was 15: one per ~3 levels), a
 	-- Heroic about every 1-2 h of cave Elites (was 15: ~2.5 per hour).
 	normal = { [COMMON] = 70, [UNIQUE] = 30 },
-	elite = { [COMMON] = 45, [UNIQUE] = 49, [HEROIC] = 6 },
+	-- walka-E (2026-12-15): Heroic 6 -> 2 (the short rest makes cave Elites fall ~3x more often per hour: a Heroic stays
+	-- about every 1-2 h of Elites); the freed share goes to Unique
+	elite = { [COMMON] = 45, [UNIQUE] = 53, [HEROIC] = 2 },
 	-- Owner 2026-12-09: per kill (1-2 items, 1.5 on average) a Heroic ~20 % and a Legendary ~2.5 % (was 75 % / 7.5 %:
 	-- weights 45 / 50 / 5); the freed share goes to Unique.
 	elite2 = { [UNIQUE] = 255, [HEROIC] = 40, [LEGENDARY] = 5 },

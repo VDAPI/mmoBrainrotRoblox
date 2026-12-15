@@ -9509,5 +9509,15 @@ return {
 		["Quests/Side:byArc.waymarks[side_cultCages].reward.exp"] = WALKA_E_EXP,
 		["Quests/Side:byArc.waymarks[side_falseMarks].reward.exp"] = WALKA_E_EXP,
 		["Quests/Side:byArc.waymarks[side_lostLetters].reward.exp"] = WALKA_E_EXP,
+		-- walka-E (2026-12-15): ordinary monster loot x0.3 and potion gifts one tier lower
+		["Combat:goldVariantMultiplier.normal"] = { { session = "2026-12-15", why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest instead of minutes), so each pays x0.3 gold, item chance and materials: gold, items and materials per hour of hunting stay where the owner set the prices" } },
+		["Combat:normalMaterialMul"] = { { session = "2026-12-15", why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest instead of minutes), so each pays x0.3 gold, item chance and materials: gold, items and materials per hour of hunting stay where the owner set the prices" } },
+		["Rarities:itemDrops.normal.chance"] = { { session = "2026-12-15", why = "walka-E: ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest instead of minutes), so each pays x0.3 gold, item chance and materials: gold, items and materials per hour of hunting stay where the owner set the prices" } },
+		["Quests/Main:byId.herbs.reward.items[potion_hp_1].n"] = { { session = "2026-12-15", why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level" } },
+		["Quests/Main:byId.herbs.reward.items[potion_hp_2].n"] = { { session = "2026-12-15", why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level" } },
+		["Quests/Main:byId.moonstone.reward.items[potion_hp_2].n"] = { { session = "2026-12-15", why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level" } },
+		["Quests/Main:byId.moonstone.reward.items[potion_hp_3].n"] = { { session = "2026-12-15", why = "walka-E: potions are now a share of the pool (Small 30 %, Medium 40 % from 10, Large 50 % from 25); a gift one tier lower so it is usable at the quest's level" } },
+		["Rarities:dropWeights.elite[2]"] = { { session = "2026-12-15", why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)" } },
+		["Rarities:dropWeights.elite[3]"] = { { session = "2026-12-15", why = "walka-E: the short rest makes cave Elites fall ~3x more often per hour; Heroic weight 6 -> 2 (freed share to Unique) keeps a Heroic about every 1-2 h of Elites (d5, S32 drops)" } },
 	} :: { [string]: { Reason } },
 }
