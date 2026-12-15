@@ -697,7 +697,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				10,
 				v.row.category,
 				Text.get(use, `quest.{id}.title`),
-				NpcQuests.minLevel(v.row),
+				v.row.level,
 				v.mode == "offer" and NpcMarks.isLow(v.row.level, charLevel)
 			)
 		)
