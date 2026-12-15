@@ -164,3 +164,17 @@ ryzyko · wielkość.
 | **Razem** | | **≈ 13–14 h pracy chmury** (≈ 2 noce) |
 
 Właściciel wgrywa paczkę po F0 (3 atlasy + tło); wszystko działa też bez niej (stary rysunek kodem).
+
+## 5. Decyzja właściciela 2026-12-15 15:00 PL (przyjęte, obowiązuje każdy pakiet)
+- „Zrób tak, jak proponujesz… jest mega spoko”: **wszystkie 14 rekomendacji z R01/PYTANIA przyjęte** (rodzina A).
+- **Mniejsze i czytelniejsze niż na makietach**: na makietach elementy są duże i zasłaniają dużo ekranu. Domyślny
+  rozmiar każdego elementu HUD ok. **80–85% makiety** (tekst nadal ≥ 12 px przy 1080p, liczby czytelne). Cel:
+  HUD w walce ≤ 30% ekranu PC (prostokąty), środek pusty. Przy wątpliwości: mniejsze.
+- **Własny układ HUD dla gracza** (nowy pakiet `dostosowanie`, fala 1): tryb „Układ HUD” (z ☰ i z Ustawień, na
+  telefonie też): każdy element HUD można **przesunąć**, **ukryć/pokazać** i **zmniejszyć/zwiększyć** (skala
+  70–130%, krok 5%), „Przywróć domyślne” dla elementu i całości; zapis na koncie (jak HudLayout dziś), przyciąganie
+  do krawędzi i innych elementów, elementy nie mogą wyjść poza ekran ani zakryć się nawzajem przy zapisie
+  (ostrzeżenie). Ukryć nie można: życie, pasek akcji, ☰ (żeby nie zgubić wejścia). Pliki: `sh/Logic/HudLayout.luau`
+  (model danych: pozycja, skala, widoczność na element; migracja starych zapisów), `UI/HudDrag.luau`, nowy
+  `UI/Screens/HudEditor.luau`, `UI/HudSlots.luau` (stosuje skalę/ukrycie) — pakiet `uklad` tych plików NIE rusza.
+- Właściciel przetestuje w grze i zgłosi poprawki.
