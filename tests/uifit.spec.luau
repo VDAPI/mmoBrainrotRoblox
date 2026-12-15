@@ -18,6 +18,8 @@
 --   HUD R02 kontrolki:
 --   F8 the settings' segmented and listed controls (Screens/GameMenu) fit CONTROL_MAX in both languages, with every
 --      option (en "Medium" too) whole in its segment, so a row keeps room for its label in a column of two
+--   F9 Details and FoldRow fold by Components/Chevron (no ▸, which Roblox does not draw), and the settings' sliders send
+--      SetSetting only when let go (DECYZJE W28: 2/s)
 
 local fs = require("@lune/fs")
 
@@ -376,5 +378,21 @@ describe("uifit", function()
 				expect(`{keys[1]}: {total} px`).toBe(`<= {CONTROL_MAX}`)
 			end
 		end
+	end)
+	it("F9 the fold arrows are one Chevron, and a settings slider sends only when let go", function()
+		for _, name in { "Details", "FoldRow" } do
+			local source = read(`src/client/UI/Components/{name}.luau`)
+			expect(string.find(source, "Chevron(scope, {", 1, true) ~= nil).toBe(true)
+			expect(string.find(source, 'Text = "▲"', 1, true)).toBe(nil)
+		end
+		local menu = read("src/client/UI/Screens/GameMenu.luau")
+		local first, last = string.find(menu, "return Slider%(scope, {")
+		assert(first and last, "GameMenu: the slider")
+		local block = string.sub(menu, last, (string.find(menu, "\n\t}%)", last)))
+		local change = string.match(block, "OnChange = function.-\n\t\tend,")
+		assert(change, "GameMenu: the slider's OnChange")
+		expect(string.find(change, "send(", 1, true)).toBe(nil)
+		expect(string.find(change, "SetSetting", 1, true)).toBe(nil)
+		expect(string.find(block, "OnRelease = function", 1, true) ~= nil).toBe(true)
 	end)
 end)
