@@ -9012,32 +9012,32 @@ return {
 		-- przedmioty/slot
 		["Rarities:get.f(1).frame.pips"] = {
 			{
-				session = "audyt-plecak2",
-				why = "rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 		["Rarities:get.f(20).frame.pips"] = {
 			{
-				session = "audyt-plecak2",
-				why = "rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 		["Rarities:list[2].frame.pips"] = {
 			{
-				session = "audyt-plecak2",
-				why = "rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 		["Rarities:list[3].frame.pips"] = {
 			{
-				session = "audyt-plecak2",
-				why = "rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 		["Rarities:list[4].frame.pips"] = {
 			{
-				session = "audyt-plecak2",
-				why = "rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 	} :: { [string]: { Reason } },
