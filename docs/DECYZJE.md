@@ -7298,3 +7298,19 @@
 - Mikstury: 2 sloty (życie Z + zasób klasy X). Slot = rodzaj: gdy podpięta jakość się skończy, pije najbliższą posiadaną
   (najpierw niższą, potem wyższą, w progu poziomu), slot od tej chwili na nią wskazuje, toast raz; tak samo
   Samoczynne Mikstury i Samodzielne Łowy. Brak mikstur: toast i droga do Lekarza (najwyżej raz na minutę).
+- **AUD-postac (2026-12-15, audyt R01 postac-okno P1–P5)** Okno postaci ma na górze kartę (zawsze widoczna): Moc postaci =
+  `FightSim.power` × 10 (obrażenia na sekundę × wytrzymałość wobec potwora swojego poziomu, haki legend z ekwipunku jak w
+  `/balance`), etykieta „Słaba / Przeciętna / Mocna / Bardzo mocna jak na N. poziom” względem normy poziomu
+  (`Data/PowerNorm`, generowane `tools/power_norm.luau` z gracza konwencji `tests/Balance`, progi 0,8 / 1,1 / 1,4 w
+  `Data/CharacterPower`), oraz kafelki Obrażenia, Pancerz „−21%” (redukcja od potwora swojego poziomu), Życie, Kryt.
+  Moc liczy tylko siłę w walce, więc nic za Robux jej nie podbija. Kafelek obrony nazywa się „Pancerz” (słownik textcaps:
+  pancerz nigdy „obrona”), nie „Obrona” jak na makiecie.
+- **AUD-postac** Każda statystyka pochodna ma zdanie skutku `stat.<id>.effect` (pancerz i odporność magiczna w % od potwora
+  swojego poziomu): na PC pierwsza linia dymka, a klik / stuknięcie rozwija skutek i źródła pod wierszem (telefon bez
+  przytrzymania). Wiersze równe 0 i zasoby innej klasy są schowane, „Pokaż wszystkie (n ukrytych)” je pokazuje; zwinięta
+  grupa pokazuje 2 liczby. Nazwy do lewej, liczby do prawej (uwaga właściciela) także w statystykach głównych.
+- **AUD-postac** Punkty: ★ przy statystykach planu kierunku, szara uwaga przy statystyce, z której broń nie korzysta (tylko
+  z wolnymi punktami), linia „Skutek: …” z Mocą nad „Zatwierdź”, „Rozdaj wg kierunku” (było „ścieżki”), reset (Zwój
+  Zapomnienia, cena na poziomie) pod (i) sekcji. Auto-rozdawanie wg planu kierunku przy awansie (`character.autoStats`,
+  `SetAutoStats`, `StatService.AutoAllocate`): pytanie 2 audytu wg rekomendacji, czyli włączone do 10. poziomu bez wyboru,
+  od 10. jedno pytanie „Rozdawać dalej samemu?”, przełącznik zawsze pod ręką, gdy jest włączone.

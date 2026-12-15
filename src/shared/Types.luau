@@ -227,6 +227,9 @@ export type CharacterData = {
 	respecFree: boolean,
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
+	-- audyt postac-okno P4 (2026-12-15): stat points go by the plan on level-up (nil: no choice yet,
+	-- Logic/CharacterPower.autoStats)
+	autoStats: boolean?,
 	buildOther: BuildSet?,
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,

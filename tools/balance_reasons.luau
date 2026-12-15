@@ -191,6 +191,8 @@ return {
 		["Data/Localization/*"] = "teksty",
 		["Data/Spawns/*"] = "generowane",
 		["Data/ItemIconAtlas"] = "generowane",
+		["Data/PowerNorm"] = "generowane", -- audyt postac-okno P5: tools/power_norm.luau from the balance model
+		["Data/CharacterPower"] = "wygląd", -- audyt postac-okno P5: the power's display scale and labels, no fight number
 		["Data/ItemIconSheets"] = "generowane",
 		["Data/Items/Generate"] = "generator",
 		["Data/Items/BossLegends"] = "generator", -- audit lochy-R01: generated weapons (Bases) with a boss name

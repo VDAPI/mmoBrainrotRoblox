@@ -134,7 +134,7 @@ T.describe("Backpack window sections", function()
 		T.expect(string.find(alloc, "if compact then Enum.HorizontalAlignment.Right else", 1, true) ~= nil).toBe(true)
 		-- on touch the buttons under the stats are touch targets (the window passes Touch)
 		T.expect(string.find(alloc, "if props.Touch then Theme.Size.MinTouch", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(read(WINDOW), "Touch = touch })", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(read(WINDOW), "Touch = touch }", 1, true) ~= nil).toBe(true)
 		-- the backpack's overflow line is Small 17, never scaled
 		local panel = read("src/client/UI/Screens/BackpackPanel.luau")
 		T.expect(string.find(panel, "TextScaled", 1, true)).toBeNil()
@@ -285,11 +285,11 @@ T.describe("Backpack window sections", function()
 			-- the list writes its rows, its green preview, its breakdown and its cap through them, with the mark it reads
 			local list = read("src/client/UI/Screens/CharacterWindow/DerivedList.luau")
 			local _, values = string.gsub(list, "CharacterSections%.statValue%(", "")
-			T.expect(values).toBe(3)
+			T.expect(values >= 3).toBe(true) -- audyt postac-okno P3: the folded group's numbers too
 			T.expect(string.find(list, "CharacterSections.statPart(part.value, part.pct, mark)", 1, true) ~= nil)
 				.toBe(true)
 			local _, marks = string.gsub(list, 'Text%.get%(use, "format%.decimal"%)', "")
-			T.expect(marks).toBe(2)
+			T.expect(marks >= 2).toBe(true) -- audyt postac-okno P2: the effect line and the folded group read it too
 			T.expect(string.find(list, "string.format(", 1, true)).toBeNil()
 			T.expect(string.find(list, "tostring(", 1, true)).toBeNil()
 		end

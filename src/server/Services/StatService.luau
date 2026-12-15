@@ -14,6 +14,9 @@
 -- foot); the walk speed rule for both is Logic/Mounts.walkSpeed (riding: mount multiplier x gear moveSpeed only).
 -- S72: InvalidateThrottled(player, interval) recomputes no sooner than `interval` s after the last recompute, for
 -- fast-changing sources (Fury, ROZWOJ 10.4).
+-- Audyt postac-okno (2026-12-15): `derived.power` is the character power (Logic/CharacterPower, P5) with the hooks of
+-- SetHooksProvider (EquipmentService: legendary effects, as /balance counts them); AutoAllocate spends the free stat
+-- points by the direction's plan on a level-up while the character's `autoStats` says so (P4, SetAutoStats).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,13 +24,16 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 
+local CharacterPower = require(Shared.Logic.CharacterPower)
 local Classes = require(Shared.Data.Classes)
 local Log = require(Shared.Util.Log)
 local Mounts = require(Shared.Logic.Mounts)
 local Net = require(Shared.Net)
+local Paths = require(Shared.Logic.Paths)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local StatCalc = require(Shared.Logic.StatCalc)
+local StatPlan = require(Shared.Logic.StatPlan)
 local Stats = require(Shared.Data.Stats)
 local Types = require(Shared.Types)
 
@@ -35,6 +41,7 @@ local log = Log.new("StatService")
 
 type Provider = (player: Player, character: Types.CharacterData) -> StatCalc.Source?
 type WeaponProvider = (player: Player, character: Types.CharacterData) -> StatCalc.Weapon?
+type HooksProvider = (player: Player) -> { [string]: number }
 
 local StatService = {
 	Name = "StatService",
@@ -48,6 +55,7 @@ local CharacterService: any
 
 local providers: { [string]: Provider } = {}
 local weaponProvider: WeaponProvider? = nil
+local hooksProvider: HooksProvider? = nil
 local results: { [Player]: StatCalc.Result } = {}
 local dirty: { [Player]: boolean } = {}
 -- S72: last recompute (os.clock) and the time a throttled invalidation waits for.
@@ -57,6 +65,11 @@ local deferred: { [Player]: number } = {}
 function StatService.RegisterModifierSource(name: string, provider: Provider)
 	assert(providers[name] == nil, `StatService: modifier source '{name}' registered twice`)
 	providers[name] = provider
+end
+
+-- The legendary effects of the gear (EquipmentService.GetHooks) for the character power.
+function StatService.SetHooksProvider(provider: HooksProvider)
+	hooksProvider = provider
 end
 
 function StatService.SetWeaponProvider(provider: WeaponProvider)
@@ -226,12 +239,20 @@ function StatService.Recompute(player: Player): StatCalc.Result?
 		weapon = weapon,
 	})
 	results[player] = result
+	local hooks: { [string]: number } = {}
+	if hooksProvider then
+		local ok, value = pcall(hooksProvider, player)
+		hooks = if ok and type(value) == "table" then value else {}
+	end
+	local class = Classes.get(character.class)
+	local magic = class ~= nil and class.basicAttack.kind == "magic"
 	PlayerStateService.Set(player, { "derived" }, {
 		primary = result.primary,
 		values = result.values,
 		breakdown = result.breakdown,
 		mods = StatCalc.merge(sources, "source.total"),
 		weapon = weapon,
+		power = CharacterPower.of(character.level, result.values, hooks, magic),
 	})
 	applyWalkSpeed(player)
 	StatService.Changed:Fire(player, result)
@@ -294,6 +315,36 @@ local function allocate(player: Player, request: { [any]: any }, slot: number?):
 	return true, nil
 end
 
+-- P4 (audyt postac-okno): after a level-up, the free points of the active set by the plan of the leading direction (or
+-- the class; Logic/Paths.statPlan, split by Logic/StatPlan.suggest like the window's "Rozdaj wg kierunku") while the
+-- character's choice (or, without one, its level) says so (Logic/CharacterPower.autoStats). True when it spent any.
+function StatService.AutoAllocate(player: Player): boolean
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	if not character or character.statPoints <= 0 then
+		return false
+	end
+	if not CharacterPower.autoStats(character.autoStats, character.level) then
+		return false
+	end
+	local class = Classes.get(character.class)
+	if not class then
+		return false
+	end
+	local plan = Paths.statPlan(character)
+	local adds = StatPlan.suggest(plan, class.startStats :: any, character.stats :: any, character.statPoints)
+	if next(adds) == nil then
+		return false
+	end
+	return (allocate(player, adds, nil))
+end
+
+local function setAutoStats(player: Player, on: boolean)
+	if type(on) ~= "boolean" or not PlayerStateService.GetCharacter(player) then
+		return
+	end
+	PlayerStateService.Set(player, { "character", "autoStats" }, on)
+end
+
 function StatService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	CharacterService = registry.Get("CharacterService")
@@ -301,6 +352,7 @@ end
 
 function StatService.Start()
 	Net.Handle("AllocateStats", allocate)
+	Net.On("SetAutoStats", setAutoStats)
 
 	CharacterService.CharacterEntered:Connect(function(player: Player)
 		StatService.Recompute(player)

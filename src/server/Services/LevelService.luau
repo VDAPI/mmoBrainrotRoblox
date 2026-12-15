@@ -76,7 +76,10 @@ local function onLevelsGained(player: Player, character: Types.CharacterData, fr
 		PlayerStateService.Set(player, { "character", "buildOther", "statPoints" }, other.statPoints + statPts)
 	end
 	setLevelAttribute(player, to)
-	StatService.Recompute(player)
+	-- audyt postac-okno P4: the new points by the direction's plan while the character wants it (recomputes when it does)
+	if not StatService.AutoAllocate(player) then
+		StatService.Recompute(player)
+	end
 	ResourceService.Restore(player)
 	local pathPts = Paths.pointsFor(character.class, to) - Paths.pointsFor(character.class, from) -- drzewka 2.0: layout
 	-- S137 (DESIGN-18 §11): the skill points of every pool (the same number per pool), last so older listeners keep working

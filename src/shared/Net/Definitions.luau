@@ -80,6 +80,8 @@ local Definitions: { [string]: Definition } = {
 
 	-- Stats and progression
 	AllocateStats = { kind = "function", dir = "c2s", rate = 2, args = { "table", "integer?" }, repeatable = true }, -- ({ str, dex, int, vit }, buildSlot?)
+	-- audyt postac-okno P4 (2026-12-15): stat points by the direction's plan on level-up (true / false: the choice)
+	SetAutoStats = { kind = "event", dir = "c2s", rate = 2, args = { "boolean" } },
 	LevelUp = { kind = "event", dir = "s2c" }, -- (player, newLevel, statPoints, pathPoints, fromLevel, skillPoints) to nearby players; S59 adds fromLevel, S137 skillPoints
 
 	-- Combat

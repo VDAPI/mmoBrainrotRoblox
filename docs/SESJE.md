@@ -17152,3 +17152,13 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   (droga do Lekarza), DESIGN §9.
 - Testy: `potionfallback.spec`, `settingstabs.spec`, `keybinds.spec` (F10, brak klawiszy w nawiasach), `hudzones.spec`.
 - Selene nie uruchomione (brak dostępu do API dump Robloxa z sandboxa); StyLua, luau-lsp, Lune, wiki keys przechodzą.
+## AUD-postac (2026-12-15)
+- Audyt R01 `postac-okno`, propozycje P1–P5 (karta postaci, skutek statystyk, tylko ważne wiersze, mądre punkty, Moc).
+- Logika: `Logic/CharacterPower` (Moc, norma, etykieta, redukcja %, `autoStats`), `Logic/StatInsight` (zdania skutku,
+  ukrywanie, podsumowania grup, ★ / uwaga, skutek rezerwacji, cena resetu, liczby z odstępem), `Data/CharacterPower`,
+  `Data/PowerNorm` + `tools/power_norm.luau` (`--check`). Test: `tests/statinsight.spec.luau`.
+- Serwer: `StatService` (`derived.power`, `SetHooksProvider`, `AutoAllocate`, `SetAutoStats`), `EquipmentService`
+  (haki do Mocy), `LevelService` (auto-rozdanie przy awansie), `Net/Definitions` (`SetAutoStats`), `Types` (`autoStats`).
+- UI: `CharacterWindow/PowerCard` (nowy), `StatPreview` (nowy, wspólny podgląd), `DerivedList`, `StatAllocator`, `init`;
+  toast awansu „Punkty rozdane wg kierunku” (`EffectsController`). Teksty PL/EN (`stat.*.effect`, `character.*`).
+- Nie zrobione: P6 (profil z „Porównaj ze mną”), P7 (tytuły do zdobycia), P8 (toast z „Rozdaj”).
