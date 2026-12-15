@@ -1898,6 +1898,10 @@ end
 local hurtGui: ScreenGui? = nil
 local hurtFrame: Frame? = nil
 local function hurtFlash()
+	-- walka-E (SPOJNE 9): under 25 % HP the low health vignette is the one pain layer (Hud/LowHpVignette)
+	if Players.LocalPlayer:GetAttribute("LowHpPain") == true then
+		return
+	end
 	if not hurtFrame then
 		local gui = Instance.new("ScreenGui")
 		gui.Name = "Vaelthorn_HurtFlash"

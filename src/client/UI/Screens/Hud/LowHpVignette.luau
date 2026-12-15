@@ -4,7 +4,12 @@
 -- and the `ui.lowHp` heartbeat (silent until the owner picks an id). Purely client side: reads `character.hp` and
 -- `derived.values.maxHp`, sends nothing. Off with the setting `lowHpWarn`, while dead (death screen), in the arena
 -- stands as a spectator and with the HUD (cutscenes hide the whole HUD root). Below windows and toasts (HUD ZIndex 1).
+-- walka-E (SPOJNE 9): the one "pain" layer under 25 % HP: while it shows, the local player's client-side attribute
+-- "LowHpPain" is true and the short warm edges of a blow (CombatFxController) stay off; it is hidden while the
+-- player's "SpawnProtected" attribute is set (the protection after a respawn, DeathService). The heartbeat stays
+-- silent until a heartbeat sound is uploaded (Data/Sfx "ui.lowHp").
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -91,8 +96,26 @@ local function LowHpVignette(scope: Scope): Instance
 		local me = type(t) == "table" and type(t.live) == "table" and t.live.me or nil
 		return type(me) == "table" and me.state == "spectator"
 	end)
+	-- walka-E: no warning while the respawn protection lasts (the attribute of DeathService)
+	local player = Players.LocalPlayer
+	local protected = scope:Value(player:GetAttribute("SpawnProtected") == true)
+	table.insert(
+		scope,
+		player:GetAttributeChangedSignal("SpawnProtected"):Connect(function()
+			protected:set(player:GetAttribute("SpawnProtected") == true)
+		end)
+	)
 	local shown = scope:Computed(function(use): boolean
-		return use(on) and use(enabled) ~= false and use(death) == nil and not use(spectator)
+		return use(on) and use(enabled) ~= false and use(death) == nil and not use(spectator) and not use(protected)
+	end)
+	-- walka-E: tell the hit effects that the vignette is the pain layer now (client side, not replicated)
+	local function markPain()
+		player:SetAttribute("LowHpPain", peek(shown) == true)
+	end
+	markPain()
+	scope:Observer(shown):onChange(markPain)
+	table.insert(scope, function()
+		player:SetAttribute("LowHpPain", nil)
 	end)
 
 	-- Every band shares one transparency driven by the heartbeat tween.

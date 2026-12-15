@@ -11857,4 +11857,9 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- walka-E: the combat / rest mark by the portrait (Hud/RestMark)
+	["hud.combat.fight"] = "In combat",
+	["hud.combat.fight.more"] = "Health comes back very slowly. Rest starts {seconds} s after the last blow.",
+	["hud.combat.rest"] = "Resting",
+	["hud.combat.rest.more"] = "Health and mana come back {pct}% a second.",
 }

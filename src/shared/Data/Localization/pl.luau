@@ -11855,4 +11855,9 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- walka-E: the combat / rest mark by the portrait (Hud/RestMark)
+	["hud.combat.fight"] = "W walce",
+	["hud.combat.fight.more"] = "Życie wraca bardzo powoli. Odpoczynek zacznie się {seconds} s po ostatnim ciosie.",
+	["hud.combat.rest"] = "Odpoczynek",
+	["hud.combat.rest.more"] = "Życie i mana wracają {pct}% na sekundę.",
 }
