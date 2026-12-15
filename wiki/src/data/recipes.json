@@ -29,7 +29,7 @@
     {"gold":5000,"group":"blessing","id":"blessing_fortune_4","ingredients":[{"id":"herb_frostleaf","n":6},{"id":"crow_feather","n":4},{"id":"essence_shard","n":2}],"level":60,"result":{"id":"blessing_fortune_4","n":1},"time":1800},
     {"gold":2000,"group":"travel","id":"scroll_protection","ingredients":[{"id":"essence_shard","n":2},{"alt":"find_ink","altMax":1,"id":"herb_moonpetal","n":2}],"level":20,"result":{"id":"scroll_protection","n":1},"time":1200},
     {"gold":150000,"group":"travel","id":"stone_return_perm","ingredients":[{"id":"ore_iron","n":60},{"id":"essence_shard","n":30},{"id":"rare_moonshard","n":2}],"level":25,"result":{"id":"stone_return_perm","n":1},"time":10800},
-    {"gold":100000,"group":"travel","id":"stone_map_perm","ingredients":[{"id":"ore_copper","n":60},{"id":"essence_shard","n":16},{"id":"rare_heartwood","n":3}],"level":10,"result":{"id":"stone_map_perm","n":1},"time":14400},
+    {"gold":200000,"group":"travel","id":"stone_map_perm","ingredients":[{"id":"ore_copper","n":60},{"id":"essence_shard","n":16},{"id":"rare_heartwood","n":3}],"level":10,"result":{"id":"stone_map_perm","n":1},"time":14400},
     {"gold":50,"group":"material","id":"transmute_shard","ingredients":[{"id":"essence_dust","n":10}],"level":20,"result":{"id":"essence_shard","n":1},"time":300},
     {"gold":300,"group":"material","id":"transmute_crystal","ingredients":[{"id":"essence_shard","n":8}],"level":45,"result":{"id":"essence_crystal","n":1},"time":300},
     {"gold":2000,"group":"material","id":"transmute_emberheart","ingredients":[{"id":"find_ember_shard","n":5}],"level":45,"result":{"id":"rare_emberheart","n":1},"time":900},
