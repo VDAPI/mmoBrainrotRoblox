@@ -2,7 +2,7 @@
 -- Item slot interaction shared by the backpack, equipment and potion bar (DESIGN §23):
 --   mouse : click selects, drag & drop moves, double-click activates (equip / use / unequip)
 --   touch : tap selects, tap another slot moves there, tap the selected slot again activates,
---           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...)
+--           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...); on PC a right-click does
 -- Slots register with an id ("inv:5", "eq:weapon", "pot:hp"); ItemController sets the drop/activate handlers.
 -- S31: "view:*" slots (shop rows, buyback, crafting, mail, auction, quest rewards ...) are owned here: no drag,
 -- drop or activation. On touch a tap selects the slot (ItemTooltip shows the selected slot's tooltip); a second
@@ -194,6 +194,21 @@ function DragDrop.register(ownerScope: Fusion.Scope<any>, object: GuiObject, slo
 				pressDropped[slotId] = nil -- a new press (PressDropped)
 				if not isView(slotId) then
 					pressed = { slotId = slotId, at = Vector2.new(input.Position.X, input.Position.Y) }
+				end
+			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+				-- PC (audit 2026-12-15): right-click opens the same action menu as a held slot on touch.
+				if
+					isView(slotId)
+					or not hasItem(slotId)
+					or blocked(Vector2.new(input.Position.X, input.Position.Y))
+				then
+					return
+				end
+				local owner = ownerOf(slotId)
+				if owner and owner.menu then
+					pressed = nil
+					Sounds.play("click")
+					owner.menu(slotId)
 				end
 			elseif input.UserInputType == Enum.UserInputType.Touch then
 				pressDropped[slotId] = nil -- a new press: only its own drop below marks the slot again

@@ -460,6 +460,10 @@ local function claimAll(player: Player): (boolean, string?, number?)
 	local claimed = 0
 	local lastErr: string? = nil
 	for _, parcel in Mail.visible(box, char.id, os.time(), liveIds(player)) do
+		-- 2026-12-15: "take all" takes only parcels with something in them; a text-only letter stays until it is read
+		if Mail.isEmpty(parcel) then
+			continue
+		end
 		local ok, err = claim(player, parcel.id)
 		if ok then
 			claimed += 1

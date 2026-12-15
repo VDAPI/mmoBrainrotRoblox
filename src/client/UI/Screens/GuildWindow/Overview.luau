@@ -1,6 +1,7 @@
 --!strict
 -- Guild window, "Overview" tab: the banner, name and tag, the guild level with its EXP bar (S159g), leader, members /
--- limit, treasury, founding date, active bonuses (skills and the weekly rally), the message of the day (editable with
+-- limit, treasury, founding date, active bonuses (skills, the weekly rally and, audit R01 P1, the running feasts with
+-- their time left), the message of the day (editable with
 -- the right) and the guild log (S159g: joins, ranks, bank, upgrades, goals, levels; newest first). Gold moved to the
 -- "Bank" tab in S159g.
 -- Owner 2026-11-10 (UI plan E): the guild log (every entry) is a Section folded by default (guildLog, saved on the
@@ -9,17 +10,21 @@
 -- message starts under it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Common = require(script.Parent.Common)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
+local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
 local GuildProgressData = require(ReplicatedStorage.Shared.Data.GuildProgress)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
+local GuildText = require(script.Parent.Parent.Parent.GuildText)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
@@ -90,17 +95,34 @@ local function Overview(scope: Scope, showModal: (spec: any) -> ()): Instance
 		return "?"
 	end)
 
+	-- audit R01 P1: the feasts' time left (minutes)
+	local now = scope:Value(Clock.now())
+	local accumulator = 0
+	table.insert(
+		scope,
+		RunService.Heartbeat:Connect(function(dt)
+			accumulator += dt
+			if accumulator >= 15 then
+				accumulator = 0
+				now:set(Clock.now())
+			end
+		end)
+	)
+
 	local bonusText = scope:Computed(function(use): string
 		local g = use(guild)
 		local parts = {}
 		if type(g) == "table" then
+			for _, feast in GuildBonus.feasts(g, use(now)) do
+				table.insert(parts, GuildText.feastLine(use, feast))
+			end
 			for _, def in GuildSkills.list do
 				local level = Guild.skillLevel(g.skills, def.id)
 				if level > 0 and def.stat ~= "members" then
 					table.insert(parts, Text.get(use, def.descKey, { value = Guild.skillEffect(def.id, level) }))
 				end
 			end
-			if g.rally then
+			if GuildBonus.rallyOn(g, use(now)) then
 				table.insert(
 					parts,
 					Text.get(use, "guild.rally.short", {

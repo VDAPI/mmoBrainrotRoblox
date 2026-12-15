@@ -1218,16 +1218,17 @@ nazw obcych) i tabelą własnej drużyny.
 - Rangi: Przywódca, Oficer, Członek (uprawnienia: zapraszanie, wyrzucanie, wydawanie skarbca, ulepszanie).
 - Skarbiec gildii (złoto z wpłat członków).
 - **Umiejętności gildii** (ulepszane ze skarbca, poziomy 1–10; 2026-12-10: było 1–5):
-  - Mądrość: +2% EXP / poziom (max +20%)
-  - Fortuna: +3% złota / poziom (max +30%)
-  - Łaska Uzdrowiciela: −4% ceny mikstur / poziom (limit statystyki 50%)
+  - Mądrość: +2% EXP / poziom 1–5, +3% / poziom 6–10 (max +25%)
+  - Fortuna: +3% złota / poziom 1–5, +4% / poziom 6–10 (max +35%)
+  - Łaska Uzdrowiciela: +2% odnowienia ze zwykłych mikstur / poziom (max +20%; 2026-12-15: było −4% ceny mikstur)
   - Rozbudowa: +5 miejsc w gildii / poziom (start 20, max 45, tylko poziomy 1–5)
-  - Szczęście: +1% szansy na drop / poziom (max +10%)
+  - Szczęście: +1% szansy na drop / poziom 1–5, +2% / poziom 6–10 (max +15%)
   - Koszt poziomów 6–10: 0,9 / 1,4 / 2 / 2,8 / 4 mln × mnożnik umiejętności (duży, długi zlew złota gildii).
 - **Uczty gildii** (2026-12-10, `Data/GuildSkills.feasts`): skarbiec płaci koszt + za członka, 2 h bonusu dla wszystkich
   członków na każdym serwerze; jedna uczta danego rodzaju naraz, uprawnienie „ulepszanie”. Uczta Kupców +15% złota
   (gildia 2, 25 000 + 2500/członka), Uczta Łowców +10% EXP (gildia 3, 30 000 + 3000), Uczta Szczęścia +5% dropu (gildia 5,
-  40 000 + 4000). Powtarzalny zlew złota.
+  40 000 + 4000). Powtarzalny zlew złota. 2026-12-15: płaci się tylko za członków aktywnych w ostatnich 7 dniach
+  (min. 3); poziomy gildii 11/13/17/19 wydłużają każdą ucztę o 15 min (do 3 h).
 - Czat gildii (między serwerami), lista członków z online/offline i serwerem, tag nad głową.
 - Dane gildii w osobnym DataStore (`UpdateAsync`), zmiany rozsyłane przez MessagingService.
 - **Rozwój gildii (S159g)**, liczby w `Data/GuildProgress`, reguły w `Logic/Guild`, `Logic/GuildBank`, `Logic/GuildProgress`:

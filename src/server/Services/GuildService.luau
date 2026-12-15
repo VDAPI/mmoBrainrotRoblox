@@ -5,7 +5,7 @@
 -- re-read the record. Servers cache only guilds with members online on them.
 --
 -- Members see the state branch `guild` (record + member list with online/server), get the skill bonuses
--- through the "guild" modifier source (EXP, gold, drop, potion discount), the guild tag above their head
+-- through the "guild" modifier source (EXP, gold, drop, potion healing), the guild tag above their head
 -- (model attribute GuildTag), a guild TextChannel whose lines are relayed to the other servers, and
 -- system lines (joined, promoted, upgraded) in it. Characters keep `guildId`; when entering the world the
 -- membership is checked against the record (kicked or disbanded while offline -> cleared).
@@ -926,11 +926,30 @@ local function onEntered(player: Player, char: Types.CharacterData)
 	end
 	attach(player, data)
 	local member = data.members[key]
+	-- 2026-12-15 (audyt-spolecznosc P5): lastSeen for the feast cost (Guild.activeCount) in the same write
 	if member.name ~= char.name or member.level ~= char.level or member.class ~= char.class then
 		mutate(guildId, function(guild)
-			return Guild.touchMember(guild, key, char.name, char.class, char.level)
+			local touched = Guild.touchMember(guild, key, char.name, char.class, char.level)
+			local seen = Guild.seen(guild, key, os.time())
+			return touched or seen, if touched or seen then nil else "unchanged"
 		end)
+	else
+		Runtime.mutate(guildId, function(guild)
+			return Guild.seen(guild, key, os.time())
+		end, true)
 	end
+end
+
+-- 2026-12-15 (audyt-spolecznosc P5): leaving the world (switch, leave) stores lastSeen; quiet like the guild EXP.
+local function onLeaving(player: Player, char: Types.CharacterData)
+	local guildId = char.guildId
+	if not guildId then
+		return
+	end
+	local key = Guild.memberKey(player.UserId, char.id)
+	Runtime.mutate(guildId, function(guild)
+		return Guild.seen(guild, key, os.time())
+	end, true)
 end
 
 local function onDeleted(player: Player, char: Types.CharacterData)
@@ -980,15 +999,20 @@ function GuildService.Init(registry)
 			return nil
 		end
 		local flat = Guild.bonuses(entry.data.skills)
-		-- S159g: the rally of a week with every goal done
-		for stat, value in GuildProgress.rallyBonus(entry.data, Time.weekNumber(os.time())) do
-			flat[stat] = (flat[stat] or 0) + value
-		end
-		-- 2026-12-10: the running feasts
-		for stat, value in Guild.feastBonuses(entry.data, os.time()) do
-			flat[stat] = (flat[stat] or 0) + value
-		end
-		return { key = "source.guild", flat = flat }
+		return if next(flat) then { key = "source.guild", flat = flat } else nil
+	end)
+	-- Audit R01 P1: the feasts and the rally are sources of their own, so the character window says where each
+	-- percent comes from (Logic/GuildBonus splits the HUD badge's tooltip the same way).
+	StatService.RegisterModifierSource("guildFeast", function(player: Player): any
+		local entry = guildOf[player] and cache[guildOf[player]]
+		local flat = if entry then Guild.feastBonuses(entry.data, os.time()) else nil
+		return if flat and next(flat) then { key = "source.guildFeast", flat = flat } else nil
+	end)
+	-- S159g: the rally of a week with every goal done
+	StatService.RegisterModifierSource("guildRally", function(player: Player): any
+		local entry = guildOf[player] and cache[guildOf[player]]
+		local flat = if entry then GuildProgress.rallyBonus(entry.data, Time.weekNumber(os.time())) else nil
+		return if flat and next(flat) then { key = "source.guildRally", flat = flat } else nil
 	end)
 end
 
@@ -1021,6 +1045,7 @@ function GuildService.Start()
 	-- 2026-12-10: a feast that ended drops from the members' stats (the modifier source reads the clock)
 	task.spawn(function()
 		local running: { [Player]: number } = {}
+		local feastsSeen: { [string]: { [string]: boolean } } = {}
 		while true do
 			task.wait(15)
 			local now = os.time()
@@ -1040,6 +1065,35 @@ function GuildService.Start()
 			for player in running do
 				if player.Parent == nil then
 					running[player] = nil
+				end
+			end
+			-- Audit R01 P1: a line in the guild chat when a feast ends, like the one when it starts. Every server tells
+			-- only its own members (no Bus message: each server sees the end on its own clock).
+			for guildId, entry in cache do
+				local seen = feastsSeen[guildId] or {}
+				feastsSeen[guildId] = seen
+				for _, def in GuildSkills.feasts do
+					if Guild.feastLeft(entry.data, def.id, now) > 0 then
+						seen[def.id] = true
+					elseif seen[def.id] then
+						seen[def.id] = nil
+						local players = {}
+						for player in entry.online do
+							table.insert(players, player)
+						end
+						Net.FireList(
+							players,
+							"GuildChatLine",
+							nil,
+							"guild.sys.feastEnd",
+							{ feast = "@" .. def.nameKey }
+						)
+					end
+				end
+			end
+			for guildId in feastsSeen do
+				if not cache[guildId] then
+					feastsSeen[guildId] = nil
 				end
 			end
 		end
@@ -1093,9 +1147,10 @@ function GuildService.Start()
 	CharacterService.CharacterEntered:Connect(function(player: Player, char: Types.CharacterData)
 		task.spawn(onEntered, player, char)
 	end)
-	CharacterService.CharacterLeaving:Connect(function(player: Player)
+	CharacterService.CharacterLeaving:Connect(function(player: Player, char: Types.CharacterData)
 		invites[player] = nil
 		detach(player)
+		task.spawn(onLeaving, player, char)
 	end)
 	CharacterService.CharacterDeleted:Connect(onDeleted)
 	CharacterService.ModelSpawned:Connect(Runtime.applyTag)

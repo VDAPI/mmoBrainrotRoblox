@@ -1,0 +1,181 @@
+{
+ "id": "audyt-lochy",
+ "tytul": "Audyt: lochy i bossy",
+ "obszar": "lochy",
+ "data": "2026-12-15",
+ "opis": "11 audytów: system lochów, każdy boss osobno (Grimrok, Morvane, Azgor, Vaelgrath, Hrimvald), czytelność ataków, łup, bramy, elity i jaskinie. To tylko diagnoza i propozycje, w grze nic się jeszcze nie zmieniło. Wspólne dla wszystkich kart: złoty krąg „razem” zawsze daje ok. 40% HP na osobę, pusty krąg zabija; „Dla 2–5 graczy, najlepiej 3”; walka 3 graczy ok. 4–5 min (dziś ok. 2 min); kolor obszaru mówi, co zrobić. Oceń suwakiem, czy kierunek Ci się podoba; po ocenach wdrażamy.",
+ "karty": [
+  {
+   "id": "lochy.lochy",
+   "dzial": "Lochy i bossy",
+   "tytul": "Lochy: wejście, śmierć, zegar i wyjście",
+   "autor": "Audytor: system lochów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Loch to jedna sala z bossem za bramą w jaskini. Wejście, gotowość i scena przybycia są dobre. Problemy: kto padnie, odradza się w jaskini i nie wraca do walki; po 60 s gra wyrzuca z lochu, a nieodebrany łup zostaje w sali; okno mówi „Grupa 1–5 osób” i zegar 15:00, choć solo przegrywa z furią po ok. 9 min, a drużyna 3 graczy kończy w 2–3,5 min.",
+   "zmiana": "Propozycje (S = mała zmiana, M = średnia, L = duża): P1 powrót do walki przy wejściu do sali, 3 powroty na wejście do lochu (S/M); P2 nieotwarta skrzynia bossa trafia pocztą, na pasku „Wyjście za 0:45 · Wyjdź teraz” (S); P3 brama pisze „Dla 2–5 graczy, najlepiej 3”, zasady pod (i), przycisk „Szukaj drużyny” (S); P4 zegar „Szał za…/Furia za…”, limit ok. 10 min (S); P5 kolejka przy zajętym lochu (M); P6 walka 3 graczy ok. 4–5 min (więcej HP od 3 graczy) (M); P7 „Próby dziś 1/3”, porażka też się liczy (S); P8 krótki przedsionek z potworami przed salą (M/L); P9 porządki w nazwach i limitach poziomu (S).",
+   "gdzie": "Brama lochu w głębi jaskini regionu, sala bossa, pasek bossa, ekran śmierci, karta bossa na mapie",
+   "obrazy": [
+    "lochy/arkusz.png",
+    "lochy/makieta_1.png",
+    "lochy/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.grimrok",
+   "dzial": "Lochy i bossy",
+   "tytul": "Grimrok: pierwszy boss jako szkoła bossów",
+   "autor": "Audytor: Boss Grimrok",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Grimrok ma charakter (tasak, topory, bomby, tarcza z goblinów), ale jako pierwszy boss gry daje 6 zagrożeń w 1. minucie. Głaz Wodza mówi „wszyscy do kręgu”, a dla 1–3 graczy lepiej uciec (solo w kręgu 177 % HP). Solo na lvl 19–23 przegrywa z furią i gra tego nie mówi; 3 graczy ok. 3,5 min (cel ok. 3–4 min). Ten sam ryk i muzyka co inni bossowie; pusta arena.",
+   "zmiana": "Propozycje: P1 Głaz liczony na osobę (każdy w kręgu ok. 40 % HP, pusty krąg ok. 120 % HP dla każdego), jedna zasada także solo; P2 szkoła bossów: faza 1 tylko Zamach i Skok, potem po 2 nowe ataki, przy pierwszym zabiciu krótka wskazówka pod paskiem bossa; P3 „Dla 2–5 graczy, najlepiej 3” na bramie i w queście; P4 własne ryki i bębny wojenne; P5 zeskok z tronu, gobliny z galerii, palisady jako osłona; P6 krótsza tarcza (4/6/8 goblinów albo chorąży); P7 porządek w tekstach (warg, „zwiadowcy”); P8 osiągnięcia mistrzowskie bez mocy.",
+   "gdzie": "Jaskinia Mchów (Szepczące Łąki) → brama obozu → Komnata Grimroka, quest „Grimrok” lvl 18",
+   "obrazy": [
+    "grimrok/arkusz.png",
+    "grimrok/makieta_1.png"
+   ]
+  },
+  {
+   "id": "lochy.morvane",
+   "dzial": "Lochy i bossy",
+   "tytul": "Morvane, Królowa Krypt: walka i charakter",
+   "autor": "Audytor: Boss Morvane",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Mocna królowa: unosi się, gonią cię dusze, arena-grób i scena z pierścieniem. Ale Pole klątwy co 6,5 s zabija tanka jednym ciosem (147% HP solo, 98% w trójce; Grimrok 43%), trójka kończy w 2 min, rytm (70/35%, 2 fale po 8 sług) to kopia Grimroka, a wskazówka fazy 3 znika po 3,5 s pod tekstem fabuły. Dźwięki wspólne dla 4 bossów, wszystko fioletowe.",
+   "zmiana": "Propozycje: P1 Pole klątwy jako pułapka terenu (cios prawie o połowę słabszy, do uniknięcia, potem 8 s trującej mgły); P2 „Imię królowej”: przerwane Requiem w fazie 3 = 6 s chwiania i +25% obrażeń, z questem przycisk „Wypowiedz imię”; P3 napisy fazy się nie zastępują; P4 własny rytm (2 Strażników przykutych do sarkofagów zamiast 8 sług); P5 kod kolorów (błękit = bezpieczne miejsce, pomarańczowy brzeg = uciekaj, zieleń klątwy i fiolet dusz tylko we wnętrzu); P6 własne dźwięki i muzyka; P7 walka w trójce 4–5 min; P8 porządek w nazwach i broni.",
+   "gdzie": "Mroczny Bór → Krypta Zapomnianych → Grobowiec Morvane (boss lvl 45, 3 próby dziennie, „Próby dziś 1/3”)",
+   "obrazy": [
+    "morvane/arkusz.png",
+    "morvane/makieta_1.png",
+    "morvane/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.azgor",
+   "dzial": "Lochy i bossy",
+   "tytul": "Boss Azgor: krąg, lawa i własna mechanika",
+   "autor": "Audytor: Boss Azgor",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Piękna arena, brama i ruch bossa. Problemy: złoty krąg Serca Wulkanu się nie opłaca (pusty krąg boli mniej niż wejście, solo w kręgu = śmierć); w 3 osoby walka trwa ok. 2 min, więc pole lawy prawie nie działa; mechaniki to ten sam zestaw co u innych bossów, wszystko pomarańczowe, wspólne dźwięki i muzyka.",
+   "zmiana": "Propozycje: P1 krąg zawsze się opłaca (w kręgu ok. 40% HP na osobę, pusty krąg 120%, jak u innych bossów); P2 lawa kurczy się wraz z HP Azgora, 3 s ostrzeżenia, pali tam, gdzie ją widać; P3 Kajdany: 3 złote runy, gracze stają na nich razem i skuwają Azgora na 8 s (+25% obrażeń); P4 teksty faz i questu mówią, co robić; P5 własne dźwięki i muzyka; P6 odlewy żaru zamiast golemów; P7 3 graczy ok. 4–5 min; P8 porządki w nagrodzie.",
+   "gdzie": "Spalone Pustkowia: Kuźnia Głębin, brama i Palenisko Azgora (loch bossa, lvl 70)",
+   "obrazy": [
+    "azgor/arkusz.png",
+    "azgor/makieta_1.png",
+    "azgor/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.vaelgrath",
+   "dzial": "Lochy i bossy",
+   "tytul": "Vaelgrath, Smok Mrozu: finał bez kulminacji",
+   "autor": "Audytor: Boss Vaelgrath",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Piękne leże z ogniskami i 9 ataków, w tym podział ciosu, oznaczenie i przerwanie czaru. Ale: 1) burza fazy 3 bije co 3 s (Mag −36% HP) bez ostrzeżenia i bez napisu; 2) 3 graczy kończy finał gry w ok. 1,9 min (fazy 30 s, 45 s z 10 s zawisu, 35 s), a cel to 4–5 min; 3) lot to 12 s zawisu w miejscu, ten sam ryk i muzyka co u każdego bossa, Łowca bez nazwanego łupu.",
+   "zmiana": "Propozycje: P1 czytelna burza (okrzyk „Stań przy ogniu”, pasek wychłodzenia 3 kratki, ogniska rozbłyskują, krąg przy ogniu z błękitnym brzegiem); P2 finał 4–5 min dla 3 graczy przez sceny o stałym czasie, solo i 2 graczy bez zmian; P3 prawdziwy lot z przelotami i oddechem; P4 jedna myśl na fazę i porządek w nazwach (zamieć i komety); P5 finisz „Wbij Cierń” przy 10%; P6 własny ryk i muzyka; P7 łup dla Łowcy i 3 wyzwania kosmetyczne.",
+   "gdzie": "Mroźne Szczyty, Serce Lodowca, potem Leże Vaelgratha (loch bossa, lvl 100)",
+   "obrazy": [
+    "vaelgrath/arkusz.png",
+    "vaelgrath/makieta_1.png",
+    "vaelgrath/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.hrimvald",
+   "dzial": "Lochy i bossy",
+   "tytul": "Boss świata Hrimvald: zbiórka zamiast pustego kurhanu",
+   "autor": "Audytor: Boss świata Hrimvald",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Hrimvald budzi się o 10:00 i 22:00 na każdym serwerze osobno; walka i nagrody są dobre (wkład, pewny przedmiot Hrimvalda po 30 walkach, paczka pocztą). Problemy: trzeba ~10 graczy 70+ na jednym serwerze naraz (zwykle ich nie ma), godziny mijają się z graczami, panel nie mówi, ilu was jest, przedmioty Hrimvalda i licznik szczęścia są niewidoczne.",
+   "zmiana": "Propozycje: P1 zbiórka między serwerami: przycisk „Dołącz do walki” 15 min przed, przenosi na serwer z największą liczbą chętnych; P2 licznik w panelu „W kręgu: 7 · potrzeba ~10”; P3 linia w Minutnikach „👑 Hrimvald 18:00” + ostrzeżenie 30 min przed; P4 karta pokazuje przedmioty Hrimvalda i „Szczęście 12/30”; P5 scena przebudzenia skutego lodem olbrzyma; P6 4 własne dźwięki Hrimvalda; P7 termin 18:00 i okno 90 min, 10:00 tylko w weekend (zmienia decyzję z 2026-10-20); P8 w fazie 3 najwyżej 2 wzory naraz, test z 20 graczami.",
+   "gdzie": "Lodowe Szczyty, Kurhan Praojca; panel HUD bossa, karta na mapie świata, karta nagrody",
+   "obrazy": [
+    "hrimvald/arkusz.png",
+    "hrimvald/makieta_1.png",
+    "hrimvald/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.telegrafy",
+   "dzial": "Lochy i bossy",
+   "tytul": "Czytelność ataków bossów: kolory, ostrzeżenia, pasek",
+   "autor": "Audytor: telegrafy",
+   "etap": "Koncepcja",
+   "wersja": "v2",
+   "opis": "Kręgi na ziemi są dopracowane (wypełniają się, widać je na śniegu i lawie), ale kolor mówi „jaki żywioł”, a nie „co zrobić”: złoty „razem” wygląda jak złota fala do ucieczki, fiolet piętna jak pociski Morvane, zielony bezpieczny środek jak trucizna. Śmiertelny cios Elity jest ciemnym karmazynem. Krąg kończy się później niż cios (brak poprawki na opóźnienie sieci).",
+   "zmiana": "Propozycje: P1 kolor brzegu mówi, co zrobić: złoto = stańcie razem, błękit = bezpieczne miejsce, pomarańcz = uciekaj, śmiertelny cios = biało-czarne paski; fiolet i inne żywioły tylko we wnętrzu, zero ciemnej czerwieni; P2 jedna ikona polecenia na kręgu i pasku rzucania (🏃 👥 ↗ ⤒ ◎ ⚔ 🛡); P3 krąg kończy się razem z ciosem (poprawka na opóźnienie sieci, jak w pociskach); P4 co najmniej 1,4 s ostrzeżenia na wszystko, czego trzeba uniknąć, ciosy na tanka z ikoną 🛡; P5 trafne hasła banera („Do środka!”, „Zejdź z linii!”, „Skacz!”, „Nie stój w miejscu!”); P6 pasek bossa z kreskami faz 70/35 % i licznikiem szału; P7 cztery osobne dźwięki (uciekaj, razem, piętno, zaklęcie); P8 ikony ataków bossa w oknie bramy, po jednym słowie.",
+   "gdzie": "Walka z bossami lochów, Hrimvaldem i Elitami: ziemia areny, pasek nad bossem, linia alarmu, pasek bossa",
+   "obrazy": [
+    "telegrafy/arkusz.png",
+    "telegrafy/makieta_1.png"
+   ]
+  },
+  {
+   "id": "lochy.lup",
+   "dzial": "Lochy i bossy",
+   "tytul": "Łup z bossów lochów: skrzynia, pech, nazwane przedmioty",
+   "autor": "Audytor: łup z bossów i elit",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Każdy zwycięzca rzuca osobno: legenda 6 %, mityk 1 % (+1 pkt za każde zabicie tego dnia; limit 3 próby dziennie na bossa). Średnio 11 zabić (~4 dni) do legendy, ~17 dni do mityka. Problemy: łup przepada po wyrzuceniu z lochu przy pełnym plecaku; licznik pecha zeruje się o północy (10 % graczy czeka 8+ dni); legenda to worek pod nogami bez sceny i bez imienia bossa; mityk błyska na czerwono.",
+   "zmiana": "Propozycje (S = mała zmiana, M = średnia): P1 skrzynia bossa na arenie: przytrzymaj E, szpara świeci kolorem rzadkości, legenda odsłania się sama na 3 s (M); P2 ochrona przed pechem: pewna legenda po 15 pustych zabiciach (mityk po 60), licznik bez zerowania, pasek „Pech 7/15” (S); P3 nieotwarta skrzynia bossa trafia pocztą, nic nie przepada (S); P4 nazwane legendy bossa dla każdej klasy i lista „Łup bossa” z ✓ (M); P5 osobny dźwięk mityka i słup złoty z białym i fioletem, bez czerwieni, błysk złoty (S); P6 baner „…z Grimroka!” z imieniem kapłana Fortuny (S); P7 DO DECYZJI, duża zmiana balansu: pierwsze zwycięstwo nad każdym bossem daje pewną legendarną broń klasy — czy chcesz? Rekomendacja: raczej nie teraz, najpierw P2; P8 osiągnięcia łupu („Pierwsza legenda”, „Mityk”, „Komplet Grimroka”) (S); P9 uporządkować dokumenty: limit 3 próby dziennie, liczby Elity II (S).",
+   "gdzie": "Arena bossa po zwycięstwie (skrzynia, słup światła), karta nagrody w rogu, baner serwera, karta lochu przy bramie, poczta",
+   "obrazy": [
+    "lup/arkusz.png",
+    "lup/makieta_1.png",
+    "lup/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.bramy",
+   "dzial": "Lochy i bossy",
+   "tytul": "Bramy bossów i scena wejścia",
+   "autor": "Audytor: Bramy bossów",
+   "etap": "Koncepcja",
+   "wersja": "v2",
+   "opis": "Cztery bramy z charakterem (obóz goblinów, krypta, obsydian, smocza paszcza), groza rośnie z bliskością, karta z imieniem i lot kamery. Problemy: w sali wielka karta (4,2 s) i pasy kinowe (3,6 s) zasłaniają pasek bossa i umiejętności; brama ryczy tak samo, ile prób by nie zostało; sale wielkie, płaskie, w brązowym świetle.",
+   "zmiana": "Propozycje: P1 brama pokazuje próby: tabliczka „Poz. 20 · próby 1/3”, a po wyczerpaniu śpi: „✓ Pokonany · próby dziś 3/3 · nowe jutro”; P2 pasy kinowe tylko w locie kamery, mała karta u góry 2,5 s, atak bossa po karcie; P3 duża karta i lot kamery tylko za pierwszym razem z bossem; P4 bez wstrząsów przy zbieraniu drużyny; P5 chłodne światło sal, ciepły tylko ogień; P6 arena z filarami i koksownikami, start bliżej bossa.",
+   "gdzie": "Przedsionki jaskiń bossów (Łąki, Bór, Pustkowia, Szczyty) i sale bossów po wejściu przez bramę",
+   "obrazy": [
+    "bramy/arkusz.png",
+    "bramy/makieta_1.png",
+    "bramy/makieta_2.png"
+   ]
+  },
+  {
+   "id": "lochy.elity",
+   "dzial": "Lochy i bossy",
+   "tytul": "Potwory Elite: elitę widać i czuć",
+   "autor": "Audytor: Potwory Elite",
+   "etap": "Koncepcja",
+   "wersja": "v2",
+   "opis": "Elity I (w jaskiniach) i Elity II (jaskinie i kryjówki) mają dobre liczby i łup. Problemy: na nowych modelach 3D elita wygląda jak zwykły potwór (tylko 1,25× większa); cztery różne znaki elity (czerwone imię, złota kropka, ★/★★, 👑 jak boss); wszystkie 49 Elit I ma ten sam jeden cios; Elity I tylko w czerwonej strefie PvP. Do sprawdzenia w Studio: prawdopodobnie (z kodu) autopolowanie nie reaguje na bijącą Elitę I.",
+   "zmiana": "Propozycje: P1 pierścień i iskry pod każdą elitą (złoty / fioletowy, bez czerwieni); P2 jeden znak wszędzie: ★ Elita (złota), ★★ Elita II, 👑 tylko boss (zmienia zapis projektu „elita czerwona”); P3 Elita I z umiejętnością swojego gatunku (słabszą), Elita II z ruchem rodziny; P4 jeden przywódca stada (Elita I) na zwykłe łowisko (zmienia założenie projektu „elity tylko w jaskiniach”); P5 „Więcej ▸” w ramce celu: ciosy, łup, ogłuszenia ×½, blokada (Elitę I bijesz do jej poziomu +9, Elitę II do +24); P6 autopolowanie zatrzymuje się przy bijącej Elicie I (jeśli Studio potwierdzi); P7 baner Elity II na 2 s; P8 obrazek Elity II na karcie mapy.",
+   "gdzie": "Jaskinie regionów, kryjówki Elit II na mapach, tabliczki, ramka celu, minimapa, mapa świata",
+   "obrazy": [
+    "elity/arkusz.png",
+    "elity/makieta_1.png"
+   ]
+  },
+  {
+   "id": "lochy.jaskinie",
+   "dzial": "Lochy i bossy",
+   "tytul": "Jaskinie: plan sal, uczciwe PvP, powód by wracać",
+   "autor": "Audytor: Jaskinie",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "12 jaskiń (7–100) ma różny wystrój i jedyne Elity w grze plus po 2 Elity II. Problemy: sale nie mają nazw, a mapa nie mówi, gdzie stoi Elita II („Komnat: 5”); czerwona strefa bez reguł: 100. poziom bije 8. poziom, nikt nic nie traci ani nie zyskuje; 8 z 12 jaskiń to ten sam łańcuch sal bez pętli, a zlecenia nigdy nie wysyłają do jaskiń.",
+   "zmiana": "Propozycje: P1 nazwy sal na mapie i minimapie, ★★ w stałym miejscu Elity II (korona tylko dla bossa), napis przy wejściu do sali, mały plan na karcie, „Krwawy Ruben” → „Ruben Szrama”; P2 ostrzeżenie PvP tylko przy pierwszym wejściu; P3 ochrona przed graczami 15+ poziomów wyżej (zmienia decyzję S17 „jaskinie zawsze czerwone”); P4 skrót powrotny z najgłębszej sali + jedna pętla; P5 wyrównać gęstość potworów (0,35–0,45 na 1000 st²); P6 dzienne zlecenie jaskini i trofeum bez statystyk; P7 jeden sekret w każdej jaskini; P8 4 utwory jaskiń, po jednym na krainę; P9 nowy wygląd w stylu „chłodnego zmierzchu”.",
+   "gdzie": "12 jaskiń: wejścia tunelem z map Łąk, Boru, Pustkowi i Szczytów; mapa M, karta jaskini",
+   "obrazy": [
+    "jaskinie/arkusz.png",
+    "jaskinie/makieta_1.png"
+   ]
+  }
+ ]
+}

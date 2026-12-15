@@ -285,6 +285,16 @@ NpcLooks.npcs = table.freeze({
 		"smith",
 		{ add = { g("gauntlets", "metal") }, look = { beard = "beard_full", hair = "hair_shaved" } }
 	),
+	-- owner 2026-12-15: the Great Forge's crafters
+	weaponsmith = npc("smith", {
+		add = { g("gauntlets", "metal") },
+		look = { beard = "beard_short", hair = "hair_shaved", build = "build_strong" },
+	}),
+	armorer = npc("knight", { female = true, add = { g("gauntlets", "metal") } }),
+	jeweler = npc(
+		"noble",
+		{ add = { g("spectacles", "metal"), g("amulet", "trim") }, look = { beard = "beard_moustache" } }
+	),
 	vendor_warrior = npc("knight", { look = { beard = "beard_short" } }),
 	vendor_cleric = npc("priest", { female = true, kit = "kit_cleric_templar" }),
 	vendor_hunter = npc("hunter", { add = { g("cape", "second") } }),

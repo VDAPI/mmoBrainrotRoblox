@@ -262,9 +262,15 @@ T.describe("Tourney T2: the rules", function()
 	local start = Tourney.startAt(THURSDAY)
 	local w = TOURNEY.window
 
-	T.it("the start is Saturday 19:00 UTC; phases on their exact seconds; the id is the date", function()
+	T.it("the start is Saturday 20:00 Polish time; phases on their exact seconds; the id is the date", function()
 		T.expect(Schedule.weekday(start)).toBe(6)
-		T.expect(start % DAY).toBe(19 * 3600)
+		-- 2025-10-11 is Polish summer time (UTC+2): 18:00 UTC; in winter (UTC+1) 19:00 UTC
+		T.expect(start % DAY).toBe(18 * 3600)
+		local winter = Tourney.startAt(1765800000) -- 2025-12-15, a Monday
+		T.expect(Schedule.weekday(winter)).toBe(6)
+		T.expect(winter % DAY).toBe(19 * 3600)
+		T.expect(Schedule.clockIn(start, DEF.tz :: any)).toBe("20:00")
+		T.expect(Schedule.clockIn(winter, DEF.tz :: any)).toBe("20:00")
 		T.expect(Schedule.weekday(THURSDAY)).toBe(4)
 		local function phase(t: number): string
 			local p = Tourney.phaseAt(t)
@@ -401,26 +407,27 @@ T.describe("Tourney T2: the rules", function()
 		T.expect(Tourney.placeArg(5)).toEqual({ key = "tourney.place.range", args = { from = 5, to = 8 } })
 		T.expect(Tourney.roundKey(5, 5)).toBe("tourney.round.final")
 		T.expect(Tourney.roundKey(1, 5)).toBe("tourney.round.r16")
-		T.expect(Tourney.clockUtc(start)).toBe("19:00")
+		T.expect(Tourney.clockUtc(start)).toBe("18:00")
 	end)
 end)
 
 T.describe("Tourney T3: data", function()
 	T.it("the Saturday slot, overlapping no other event", function()
-		T.expect(DEF.slots).toEqual({ { weekday = 6, hour = 19, minute = 0 } })
+		T.expect(DEF.slots).toEqual({ { weekday = 6, hour = 20, minute = 0 } })
+		T.expect(DEF.tz).toEqual({ std = 1, dst = 2 })
 		T.expect(DEF.enabled).toBe(true)
 		T.expect(DEF.blocksWorldEvents).toBe(false)
 		T.expect(#DEF.warn).toBe(0)
 		-- [start + open, start + duration) of the tournament against every other event's [start - quietBefore, end)
 		local week = 3000
 		for _, slot in DEF.slots do
-			local s = Schedule.startOf(slot, week)
+			local s = Schedule.startOf(slot, week, DEF.tz)
 			local from, to = s + TOURNEY.window.open, s + DEF.duration
 			for _, other in ScheduledEvents.list do
 				if other.key ~= DEF.key then
 					for _, os in other.slots do
 						for w = week - 1, week + 1 do
-							local o = Schedule.startOf(os, w)
+							local o = Schedule.startOf(os, w, other.tz)
 							local oFrom, oTo = o - other.quietBefore, o + other.duration
 							T.expect({ other.key, from < oTo and to > oFrom }).toEqual({ other.key, false })
 						end

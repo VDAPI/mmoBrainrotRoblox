@@ -4736,6 +4736,10 @@ return {
 				session = "S130",
 				why = "the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0)",
 			},
+			{
+				session = "2026-12-15",
+				why = "PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer",
+			},
 		},
 		-- S127 (DESIGN-17 §6): the arena server map; its level range is the arena's brackets (not a hunting ground)
 		["Maps:byId.arena_pit*"] = {
@@ -8993,10 +8997,70 @@ return {
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
 			},
 		},
+		["Market:Mail.maxParcelsGame"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
+			},
+		},
 		["Combat:pvp.armor"] = {
 			{
 				session = "2026-12-11",
 				why = "owner 2026-12-11: PvP keeps the old armour weight (x1) while monster hits use playerArmorMul",
+			},
+		},
+		["GuildSkills:HIGH_FROM"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.wisdom.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.fortune.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.luck.perLevelHigh"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged",
+			},
+		},
+		["GuildSkills:byId.healer.perLevel"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: Healer's Grace = +2% potion healing per level (stat potionHeal, max +20%) instead of -4% potion prices",
+			},
+		},
+		["Stats:byId.potionHeal.*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50",
+			},
+		},
+		["GuildProgress:Rules.feastActiveDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts only members seen in the last 7 days",
+			},
+		},
+		["GuildProgress:Rules.feastMinPaying"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
+			},
+		},
+		["GuildProgress:FEAST_BONUS_MIN*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
 	} :: { [string]: { Reason } },

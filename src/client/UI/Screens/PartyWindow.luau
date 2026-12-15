@@ -13,6 +13,7 @@
 -- RowHeightTall on PC.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
@@ -54,10 +55,17 @@ local function setChat(party: boolean): boolean
 		return false
 	end
 	if party then
+		-- 2026-12-15: only the party channel this player is in (every party has one; the first one found could be
+		-- another party's)
+		local me = Players.LocalPlayer.UserId
 		for _, channel in TextChatService:GetDescendants() do
 			if channel:IsA("TextChannel") and channel:GetAttribute("VaelthornChannel") == "party" then
-				config.TargetTextChannel = channel
-				return true
+				for _, source in channel:GetChildren() do
+					if source:IsA("TextSource") and source.UserId == me then
+						config.TargetTextChannel = channel
+						return true
+					end
+				end
 			end
 		end
 		return false

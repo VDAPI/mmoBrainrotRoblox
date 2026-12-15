@@ -22,6 +22,7 @@ local Net = require(Shared.Net)
 local PartyFinder = require(Shared.Logic.PartyFinder)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
+local Ignores = require(script.Parent.Parent.Social.Ignores)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local log = Log.new("PartyFinderService")
@@ -239,6 +240,15 @@ local function join(player: Player, id: number): (boolean, string?)
 	end
 	if UseGuards.first(leader, UseBlocks.LISTS.finder) then
 		return false, "finder.error.leaderBusy"
+	end
+	-- 2026-12-15: joining from the board skips the leader's consent, so an ignore between the joiner and anyone in the
+	-- party blocks it here (an invitation checks it in PartyService.invite)
+	local party = PartyService.Get(leader)
+	for _, member in (if party then party.members else { leader }) do
+		local ignored = Ignores.check(player, member)
+		if ignored then
+			return false, ignored
+		end
 	end
 	local added, why = PartyService.AddMember(leader, player)
 	if not added then

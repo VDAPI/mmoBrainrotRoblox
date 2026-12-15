@@ -100,6 +100,38 @@ local TOP_GOLD_MUL = 3
 local LEGENDARY_FROM = 10 -- the lowest tier with Legendary recipes
 local MYTHIC_FROM = 20 -- the lowest tier with Mythic (chest armour) recipes
 
+-- Owner 2026-12-15 ("one smith upgrades, a weaponsmith forges weapons, an armourer forges armour"; a jeweller for the
+-- jewellery, owner's pick): the three crafters of the Great Forge, each with the slot tabs of its window. The NPC's
+-- service id is the crafter id (Data/Npcs); the server lets a recipe be forged only near the crafter of its slot.
+export type CrafterGroup = { id: string, slots: { string } }
+local CRAFTERS: { [string]: { CrafterGroup } } = {
+	weaponsmith = {
+		{ id = "weapon", slots = { "weapon" } },
+		{ id = "offhand", slots = { "offhand" } },
+	},
+	armorer = {
+		{ id = "helmet", slots = { "helmet" } },
+		{ id = "armor", slots = { "armor" } },
+		{ id = "gloves", slots = { "gloves" } },
+		{ id = "boots", slots = { "boots" } },
+	},
+	jeweler = {
+		{ id = "necklace", slots = { "necklace" } },
+		{ id = "ring", slots = { "ring" } },
+		{ id = "talisman", slots = { "talisman" } },
+	},
+}
+local CRAFTER_OF: { [string]: string } = {}
+for crafter, groups in CRAFTERS do
+	for _, group in groups do
+		for _, slot in group.slots do
+			CRAFTER_OF[slot] = crafter
+		end
+	end
+end
+-- the crafters in the order the dialogue and the wiki list them
+local CRAFTER_IDS = { "weaponsmith", "armorer", "jeweler" }
+
 local HEROIC_PREFIX = "h:"
 local PREFIX: { [number]: string } = { [3] = "h:", [4] = "l:", [5] = "m:" }
 
@@ -224,6 +256,12 @@ return table.freeze({
 	end,
 	oreFor = oreFor,
 	bandFor = bandFor,
+	CRAFTERS = CRAFTERS,
+	CRAFTER_IDS = CRAFTER_IDS,
+	-- the crafter (NPC service id) that forges items of `slot`; nil for a slot nobody crafts
+	crafterFor = function(slot: string): string?
+		return CRAFTER_OF[slot]
+	end,
 	HEROIC_PREFIX = HEROIC_PREFIX,
 	-- the rarities crafting makes (owner 2026-12-10, Legendary / Mythic 2026-12-11)
 	RARITIES = { Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },

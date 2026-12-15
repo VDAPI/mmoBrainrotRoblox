@@ -6802,3 +6802,26 @@
 - **2026-12-15 styl-R01 (wzorzec stylu):** właściciel wybrał kierunek C „Chłodny zmierzch” jako styl całej gry. Biblia
   `docs/wyglad/STYL.md`, presety `Data/Maps` `LIGHT.stylC` / `stylCNight` (mapy przechodzą na nie przy przebudowie,
   najpierw miasto). Teren nigdy płaski: wyżyny, przełęcze, przejścia pod górą, gęste osady, mury za terenem.
+
+- **2026-12-15 audyt-spolecznosc (błędy):** limit 100 przesyłek (`Market.Mail.maxParcels`) dotyczy tylko listów od
+  graczy; przesyłki gry, aukcji i admina mieszczą się do `maxParcelsGame` 300 (złoto ze sprzedaży nie ginie). „Odbierz
+  wszystko” bierze tylko przesyłki z zawartością. Enter w polu skarbca gildii nic nie robi (było: zawsze wpłata).
+  Dołączenie z tablicy drużyn blokuje ignorowanie z kimkolwiek w drużynie. „Zaproś do gildii” w menu gracza wg prawa
+  rangi (`Guild.can`), nie tylko przywódca/oficer. Czat drużyny celuje we własny kanał i wraca na Ogólny po wyjściu.
+- **2026-12-15 audyt-spolecznosc (gildia, balans):** umiejętności gildii od poz. 6 mają wyższy krok (`perLevelHigh`,
+  koszty bez zmian): Mądrość 20→25% EXP, Fortuna 30→35% złota, Szczęście 10→15% dropu na poz. 10. Łaska Uzdrowiciela
+  = nowa statystyka `potionHeal` (+2%/poz., max +20%, zwykłe mikstury HP/many/energii; było −4% ceny mikstur, zniżka
+  zostaje tylko od petów i pasywek). Koszt uczty liczy członków z `lastSeen` w 7 dniach (min. 3; `lastSeen` przy
+  wejściu i wyjściu, brak = `joinedAt`); poziomy gildii 11/13/17/19 dają +15 min każdej uczty (`FEAST_BONUS_MIN`).
+- **2026-12-15 audyt R01 gildia P1 (bonus gildii w HUD):** herb gildii w rzędzie efektów pod portretem (`Hud/GuildBadge`,
+  zajmuje jedno miejsce ikon efektów); w czasie uczty złota ramka i odliczanie, dymek z rozpiską źródeł
+  (`Logic/GuildBonus`, `UI/GuildText`). Uczty w „Minutnikach” (grupa `feast`) i w Przeglądzie; linijka w czacie na koniec
+  uczty (każdy serwer swoim członkom). Statystyki: trzy źródła `source.guild` (umiejętności), `source.guildFeast`, `source.guildRally`.
+### Kuźnia na czterech NPC (właściciel 2026-12-15)
+- Kowal Dorgan (`blacksmith`) już nie wykuwa: ulepszanie, Przemiana, Efekt, Wygląd, Rozbijanie (i sprzedaż pyłu esencji).
+- Wykuwanie (Unikat..Mityczny) u trzech rzemieślników Wielkiej Kuźni, `Data/Crafting.CRAFTERS`: Mistrz Oręża Brannoc
+  (`weaponsmith`: broń, druga ręka), Zbrojmistrzyni Hedda (`armorer`: hełm, zbroja, rękawice, buty), Jubiler Orsino
+  (`jeweler`: naszyjnik, pierścień, talizman; osobny jubiler to wybór właściciela). Serwer wykuwa przepis tylko przy
+  rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
+- Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
+  Kuźni i rozstawienie robi wątek budowy miasta.

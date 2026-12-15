@@ -54,5 +54,5 @@
     {"id":"master","min":1700,"name":{"en":"Master","pl":"Mistrz"}}
   ],
   "tokens": {"firstDaily":3,"firstMul":2,"loss":4,"loss3":5,"weekCap":600,"win":10,"win3":12},
-  "tourney": {"cap":32,"fields":4,"hallWeeks":4,"inviteSec":120,"minPlayers":4,"rewards":[{"aura":{"en":"Champion's Aura","pl":"Aura Czempiona"},"currency":true,"place":"1","title":{"en":"Champion of Vaelthorn","pl":"Czempion Vaelthorn"},"titleDays":7},{"currency":true,"frame":{"en":"Finalist's Frame","pl":"Ramka Finalisty"},"place":"2"},{"currency":true,"place":"3"},{"currency":false,"place":"participant","tokens":30}],"signupFromMin":60,"signupToMin":10,"slot":{"hour":19,"minute":0,"weekday":6}}
+  "tourney": {"cap":32,"fields":4,"hallWeeks":4,"inviteSec":120,"minPlayers":4,"rewards":[{"aura":{"en":"Champion's Aura","pl":"Aura Czempiona"},"currency":true,"place":"1","title":{"en":"Champion of Vaelthorn","pl":"Czempion Vaelthorn"},"titleDays":7},{"currency":true,"frame":{"en":"Finalist's Frame","pl":"Ramka Finalisty"},"place":"2"},{"currency":true,"place":"3"},{"currency":false,"place":"participant","tokens":30}],"signupFromMin":60,"signupToMin":10,"slot":{"hour":20,"minute":0,"weekday":6}}
 }

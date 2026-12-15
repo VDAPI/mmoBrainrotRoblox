@@ -1,0 +1,16 @@
+{
+ "id": "lochy.vaelgrath",
+ "dzial": "Lochy i bossy",
+ "tytul": "Vaelgrath, Smok Mrozu: finał bez kulminacji",
+ "autor": "Audytor: Boss Vaelgrath",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Piękne leże z ogniskami i 9 ataków, w tym podział ciosu, oznaczenie i przerwanie czaru. Ale: 1) burza fazy 3 bije co 3 s (Mag −36% HP) bez ostrzeżenia i bez napisu; 2) 3 graczy kończy finał gry w ok. 1,9 min (fazy 30 s, 45 s z 10 s zawisu, 35 s), a cel to 4–5 min; 3) lot to 12 s zawisu w miejscu, ten sam ryk i muzyka co u każdego bossa, Łowca bez nazwanego łupu.",
+ "zmiana": "Propozycje: P1 czytelna burza (okrzyk „Stań przy ogniu”, pasek wychłodzenia 3 kratki, ogniska rozbłyskują, krąg przy ogniu z błękitnym brzegiem); P2 finał 4–5 min dla 3 graczy przez sceny o stałym czasie, solo i 2 graczy bez zmian; P3 prawdziwy lot z przelotami i oddechem; P4 jedna myśl na fazę i porządek w nazwach (zamieć i komety); P5 finisz „Wbij Cierń” przy 10%; P6 własny ryk i muzyka; P7 łup dla Łowcy i 3 wyzwania kosmetyczne.",
+ "gdzie": "Mroźne Szczyty, Serce Lodowca, potem Leże Vaelgratha (loch bossa, lvl 100)",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png",
+  "makieta_2.png"
+ ]
+}

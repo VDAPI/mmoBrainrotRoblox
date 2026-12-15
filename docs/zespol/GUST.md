@@ -24,6 +24,11 @@ Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa z
 - Podglądy 3D w oknach nie kręcą się same (2026-12-09).
 - Ikony emotek: jeden gruby symbol, mocny kontur, czytelne z daleka, nie cała postać (2026-12-13).
 
+## Funkcje
+- Mniej, prostszych funkcji. Każda dodatkowa opcja (filtry, sortowania, ustawienia, przełączniki) musi zasłużyć
+  na miejsce: realna potrzeba gracza, mało kodu, zero wpływu na płynność (lagi, pamięć). Wątpliwe → nie dodawaj albo
+  zapytaj (2026-12-15, właściciel o filtrach w plecaku).
+
 ## UI
 - Mało tekstu na wierzchu, szczegóły pod (i) / „Więcej ▸” / Alt (2026-10-21, docs/UI-ZASADY.md).
 - Okna drewniane, HUD żelazny (2026-12-09).

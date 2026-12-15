@@ -1,7 +1,7 @@
 {
   "cosmetics": [
     {"color":"#3E5B33","color2":"#6B4E2E","icon":"♣","id":"outfit_ranger","kind":"outfit","name":{"en":"Ranger's Garb","pl":"Strój Tropiciela"}},
-    {"color":"#D8D2C0","color2":"#C9A45C","icon":"✚","id":"outfit_paladin","kind":"outfit","name":{"en":"Paladin's Tabard","pl":"Tabard Paladyna"}},
+    {"color":"#D8D2C0","color2":"#C9A45C","icon":"🛡","id":"outfit_paladin","kind":"outfit","name":{"en":"Paladin's Tabard","pl":"Tabard Paladyna"}},
     {"color":"#2A1A3A","color2":"#5A2A7A","icon":"🌙","id":"outfit_shadow","kind":"outfit","name":{"en":"Shadow Cloak","pl":"Płaszcz Cienia"}},
     {"color":"#6B1F2A","color2":"#E8C25A","icon":"👑","id":"outfit_royal","kind":"outfit","name":{"en":"Royal Regalia","pl":"Królewskie Regalia"}},
     {"color":"#BFE3F2","color2":"#4A8FE7","icon":"❄","id":"outfit_frost","kind":"outfit","name":{"en":"Frostguard Plate","pl":"Zbroja Mroźnej Straży"}},

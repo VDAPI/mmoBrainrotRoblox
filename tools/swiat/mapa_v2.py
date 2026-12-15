@@ -25,9 +25,12 @@ REGIONS = {  # id: centre, radii, colour, seed, name, levels
     "bor": ((-2700, -3250), (2250, 1750), (50, 92, 60), 12, "Mroczny Bór", "lvl 20–45"),
     "pustkowia": ((2750, -3250), (2250, 1750), (152, 98, 62), 13, "Spalone Pustkowia", "lvl 45–70"),
     "szczyty": ((0, -6950), (5300, 1750), (214, 226, 236), 11, "Lodowe Szczyty", "lvl 70–100"),
+    "wybrzeze": ((0, 2950), (2700, 520), (204, 196, 140), 15, "Wybrzeże Mgieł", "port, bez limitu lvl"),
 }
+SEA_Z = 2450  # open sea south of the coast (visible from the port)
+SHIPS = [(-350, 3650, 0.0), (400, 3700, 0.3), (1100, 3900, -0.2), (-1400, 4100, 0.1)]
+PIERS = [[(-150, 3400), (-150, 3640)], [(150, 3420), (150, 3700)], [(450, 3420), (450, 3620)]]
 FUTURE = [  # dashed outlines: room for later regions
-    ((0, 3700), (3200, 900), "Wybrzeże Mgieł (przyszła kraina)"),
     ((-6400, -2400), (1100, 2600), "Zachodnie\nBagniska\n(przyszła\nkraina)"),
     ((6400, -2400), (1100, 2600), "Wschodnie\nStepy\n(przyszła\nkraina)"),
 ]
@@ -53,7 +56,7 @@ CLIFFS = [  # cliff lines inside regions (you cannot climb them)
 ]
 RIVERS = [
     [(-150, -5100), (-60, -4400), (40, -3700), (-40, -3000), (60, -2200), (-80, -1500)],  # canyon river
-    [(-80, -1500), (-700, -1100), (-1000, -500), (-600, 300), (-500, 900), (-900, 1500), (-700, 2400)],  # Meadows river
+    [(-80, -1500), (-700, -1100), (-1000, -500), (-600, 300), (-500, 900), (-900, 1500), (-700, 2400), (-850, 3000), (-800, 3400)],  # Meadows river to the sea
 ]
 LAVA = [[(2950, -3300), (3300, -2800), (3700, -2500)], [(2950, -3300), (2500, -2900), (2300, -2500)]]
 VOLCANO = (2950, -3350)
@@ -125,6 +128,11 @@ PLACES = [
     ("Leże Vaelgratha", "boss 100", -200, -8300, "boss"),
     ("Obóz Traperów", "", 1700, -6000, "town"),
     ("Schronisko", "", -2400, -5600, "post"),
+    # Coast
+    ("Kapitan: rejsy wkrótce", "", 650, 3420, "post"),
+    ("Latarnia", "", 2100, 3250, "mark"),
+    ("Zatoka Krabów", "10–16", -1700, 3050, "hunt"),
+    ("Wrak Przemytników", "14–20", 1500, 2850, "hunt"),
 ]
 
 # roads: (kind, points). main = trakt, side = boczna droga, trail = ścieżka
@@ -147,6 +155,12 @@ ROADS = [
     ("trail", [(-250, -950), (300, -1050), (600, -1000)]),
     ("trail", [(1950, -750), (1800, -1150), (1700, -1450)]),  # through the old mine (tunnel) to Ashen
     ("trail", [(-700, 2400), (300, 2400), (1900, 2050)]),
+    # Coast road (Meadows -> Wybrzeże Mgieł) and coast loop
+    ("main", [(250, 1600), (100, 2200), (-50, 2650), (150, 3150)]),
+    ("side", [(150, 3150), (-800, 3100), (-1700, 3050)]),
+    ("side", [(150, 3150), (900, 3000), (1500, 2850), (2100, 3250)]),
+    ("trail", [(1500, 2850), (1900, 2050)]),
+    ("trail", [(150, 3150), (650, 3420)]),
     # Wolf Gorge pass -> Duskwood
     ("main", [(-1250, -950), (-1500, -1450), (-1700, -2000), (-2450, -2450)]),
     # Smugglers' path (cave tunnel) -> Duskwood west
@@ -205,6 +219,7 @@ PASSES = [  # (x, z, number, name, sub, main?)
     (0, -4550, "5", "Wiszący Most", "Bór → Pustkowia, nad kanionem", False),
     (2600, -5150, "6", "Popielne Schody", "Pustkowia → Szczyty, lvl 70, główny trakt", True),
     (-2650, -5250, "7", "Szlak Olbrzymów", "Bór → Szczyty, wysoka ścieżka, lvl 75", False),
+    (-50, 2600, "8", "Nadmorski Trakt", "Łąki → Wybrzeże Mgieł, port, bez limitu", True),
 ]
 
 COL = {
@@ -242,6 +257,20 @@ def text(d, xy, t, f, fill="white", anchor="la", sw=3):
     d.text(xy, t, font=f, fill=fill, anchor=anchor, stroke_width=sw, stroke_fill=(18, 18, 22))
 
 
+def draw_town(d, v, r, ui, x, z, radius, name):
+    cx, cy = v.p(x, z)
+    rr = radius * v.s
+    d.ellipse([cx - rr - 5, cy - rr - 5, cx + rr + 5, cy + rr + 5], fill=(70, 62, 55))
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(178, 164, 142))
+    for _ in range(int((rr / (9 * ui)) ** 2 * 0.7)):
+        a = r.uniform(0, 6.28)
+        t = r.uniform(0, 0.8)
+        hx, hy = cx + math.cos(a) * rr * t, cy + math.sin(a) * rr * t
+        q = 5 * ui
+        d.rectangle([hx - q, hy - q * 0.8, hx + q, hy + q * 0.8], fill=(140, 70, 55))
+    text(d, (cx, cy + rr + 14 * ui), name, ImageFont.truetype(SERIF, int(24 * ui)), anchor="mt")
+
+
 def render(v, detail, title, sub, out):
     img = Image.new("RGB", (v.W, v.H), (44, 48, 56))
     d = ImageDraw.Draw(img, "RGBA")
@@ -256,12 +285,36 @@ def render(v, detail, title, sub, out):
                 d.line([a, b], fill=(170, 175, 185), width=max(2, int(3 * ui)))
         d.multiline_text(v.p(cx, cz), name, font=font(int(17 * ui), True), fill=(200, 205, 215), anchor="mm",
                          align="center", stroke_width=3, stroke_fill=(18, 18, 22))
+    # sea
+    if v.p(0, SEA_Z)[1] < v.H:
+        top = [v.p(x, SEA_Z + 120 * math.sin(x / 700) + 60 * math.sin(x / 230)) for x in range(-9000, 9001, 100)]
+        d.polygon([(0, v.H), *top, (v.W, v.H)], fill=(52, 104, 150))
+    for i in range(int(v.W / (40 * ui))):
+        x = i * 40 * ui + r.randint(-8, 8)
+        for k in range(6):
+            y = v.p(0, SEA_Z + 150 + k * 260)[1] + r.randint(-10, 10)
+            if y < v.H:
+                d.arc([x, y, x + 22 * ui, y + 10 * ui], 200, 340, fill=(120, 170, 210), width=max(1, int(2 * ui)))
     # mountain base + regions
-    for (cx, cz), (rx, rz), col, sd, *_ in REGIONS.values():
+    for key, ((cx, cz), (rx, rz), col, sd, *_) in REGIONS.items():
+        if key == "wybrzeze":
+            continue
         d.polygon(blob(v, cx, cz, rx * 1.1, rz * 1.13, sd + 50, j=0.08), fill=(94, 94, 100))
     d.polygon([v.p(-1000, -5300), v.p(1000, -5300), v.p(1000, -1100), v.p(-1000, -1100)], fill=(94, 94, 100))
     for (cx, cz), (rx, rz), col, sd, *_ in REGIONS.values():
         d.polygon(blob(v, cx, cz, rx, rz, sd), fill=col)
+    # coast: beach line, piers, ships
+    for pts in PIERS:
+        d.line([v.p(*q) for q in pts], fill=(110, 72, 40), width=max(3, int(26 * v.s)))
+    for x, z, rot in SHIPS:
+        L, Wd = 260, 70
+        c, s_ = math.cos(rot), math.sin(rot)
+        hull = [(-L / 2, -Wd / 2), (L / 2 - 40, -Wd / 2), (L / 2, 0), (L / 2 - 40, Wd / 2), (-L / 2, Wd / 2)]
+        d.polygon([v.p(x + a * c - b * s_, z + a * s_ + b * c) for a, b in hull], fill=(96, 60, 34), outline=(40, 24, 14))
+        for m in (-50, 40):
+            mx, my = v.p(x + m * c, z + m * s_)
+            q = 55 * v.s
+            d.polygon([(mx, my - q * 1.6), (mx + q * 0.9, my - q * 0.2), (mx, my)], fill=(236, 230, 210), outline=(90, 90, 90))
     # glacier, forests, lakes, rivers, lava, cliffs
     for x, z, rx, rz in GLACIER:
         d.polygon(blob(v, x, z, rx, rz, 5), fill=(180, 210, 235))
@@ -340,18 +393,40 @@ def render(v, detail, title, sub, out):
                         d.line([(a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0),
                                 (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)],
                                fill=fill, width=width)
-    # city
-    cx, cy = v.p(*CITY)
-    rr = 400 * v.s
-    d.ellipse([cx - rr - 5, cy - rr - 5, cx + rr + 5, cy + rr + 5], fill=(70, 62, 55))
-    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=(178, 164, 142))
-    for _ in range(int((rr / (9 * ui)) ** 2 * 0.7)):
-        a = r.uniform(0, 6.28)
-        t = r.uniform(0, 0.8)
-        x, y = cx + math.cos(a) * rr * t, cy + math.sin(a) * rr * t
-        q = 5 * ui
-        d.rectangle([x - q, y - q * 0.8, x + q, y + q * 0.8], fill=(140, 70, 55))
-    text(d, (cx, cy + rr + 14 * ui), "MIASTO", ImageFont.truetype(SERIF, int(24 * ui)), anchor="mt")
+    # bridges where a road crosses a river (owner: nice bridges over the Meadows river)
+    def cross(a, b, c, e):
+        den = (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0])
+        if abs(den) < 1e-9:
+            return None
+        t = ((c[0] - a[0]) * (e[1] - c[1]) - (c[1] - a[1]) * (e[0] - c[0])) / den
+        u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), math.atan2(b[1] - a[1], b[0] - a[0])) if 0 <= t <= 1 and 0 <= u <= 1 else None
+
+    for kind, pts in ROADS:
+        if kind == "trail":
+            continue
+        for a, b in zip(pts, pts[1:]):
+            for riv in RIVERS:
+                for c, e in zip(riv, riv[1:]):
+                    hit = cross(a, b, c, e)
+                    if not hit:
+                        continue
+                    x, z, ang = hit
+                    L, Wd = 140, 46 if kind == "main" else 34
+                    ca, sa = math.cos(ang), math.sin(ang)
+                    corners = [(-L / 2, -Wd / 2), (L / 2, -Wd / 2), (L / 2, Wd / 2), (-L / 2, Wd / 2)]
+                    poly = [v.p(x + p * ca - q * sa, z + p * sa + q * ca) for p, q in corners]
+                    d.polygon(poly, fill=(150, 150, 156), outline=(40, 40, 44), width=max(2, int(3 * ui)))
+    # port boardwalks over the water and harbour houses
+    for x0, z0, x1, z1 in [(-500, 3480, 700, 3480), (-500, 3480, -500, 3700), (700, 3480, 700, 3640)]:
+        d.line([v.p(x0, z0), v.p(x1, z1)], fill=(120, 80, 45), width=max(3, int(30 * v.s)))
+    for hx, hz in [(-420, 3560), (-260, 3540), (300, 3540), (620, 3560), (-500, 3640)]:
+        q = 32 * v.s
+        cx_, cy_ = v.p(hx, hz)
+        d.rectangle([cx_ - q, cy_ - q * 0.7, cx_ + q, cy_ + q * 0.7], fill=(150, 90, 60), outline=(50, 30, 20))
+    # city and port town
+    for (tx_, tz_), trad, tname in [(CITY, 400, "MIASTO"), ((150, 3200), 190, "PORT MGIEŁ")]:
+        draw_town(d, v, r, ui, tx_, tz_, trad, tname)
     # places
     if detail:
         for name, lv, x, z, kind in PLACES:
@@ -393,7 +468,7 @@ def render(v, detail, title, sub, out):
     # region names
     if not detail:
         for (cx, cz), _, _, _, name, lv in REGIONS.values():
-            px, py = v.p(cx, cz + (300 if name != "Lodowe Szczyty" else -200))
+            px, py = v.p(cx, cz + {"Lodowe Szczyty": -200, "Wybrzeże Mgieł": 1000}.get(name, 300))
             text(d, (px, py), name, ImageFont.truetype(SERIF, int(30 * ui)), anchor="mm", sw=4)
             text(d, (px, py + 30 * ui), lv, font(int(17 * ui), True), (255, 240, 200), "mm")
     # legend + title
@@ -436,9 +511,12 @@ def render(v, detail, title, sub, out):
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     out.mkdir(parents=True, exist_ok=True)
-    render(View(-7600, 7600, -9000, 4800, 0.165), False, "Vaelthorn: świat v2",
-           "7 przejść między krainami (3 główne trakty + 4 boczne), pętle w każdej krainie, miejsce na 3 przyszłe krainy.",
-           out / "swiat_v2.png")
+    render(View(-7600, 7600, -9000, 4700, 0.165), False, "Vaelthorn: świat v3",
+           "8 przejść (4 główne trakty + 4 boczne), pętle w każdej krainie, Wybrzeże Mgieł z portem, miejsce na 2 przyszłe krainy.",
+           out / "swiat_v3.png")
+    render(View(-3200, 3200, 1500, 4600, 0.40), True, "Wybrzeże Mgieł (port, bez limitu lvl)",
+           "Nadmorski Trakt z Łąk do Portu Mgieł. Molo, statki, kupcy. Kapitan: rejsy na nowe wyspy WKRÓTCE.",
+           out / "wybrzeze.png")
     render(View(-3300, 3300, -1900, 2700, 0.38), True, "Szepczące Łąki v2 (lvl 1–20)",
            "Miasto w środku. Trakt na zachód do Wilczego Wąwozu, na wschód Kupiecki Trakt. Skróty: przez jaskinię i starą sztolnię.",
            out / "laki.png")

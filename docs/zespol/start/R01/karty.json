@@ -1,0 +1,103 @@
+{
+ "id": "audyt-start",
+ "tytul": "Audyt: pierwsza godzina gracza",
+ "obszar": "audyt",
+ "data": "2026-12-15",
+ "opis": "Sześciu audytorów przeszło z kodu drogę nowego gracza: wczytywanie, kreator, samouczek, pierwsze 10 minut, droga do poz. 15 i odkrywanie systemów. Oceń propozycje suwakiem; po ocenach wdrażamy te z wynikiem 60+.",
+ "karty": [
+  {
+   "id": "audyt.start_wow",
+   "dzial": "Świat i questy",
+   "tytul": "Momenty „wow” w pierwszych 10 minutach",
+   "autor": "Audytor: pierwsze 10 minut (spektakl i nagrody)",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Spektakl jest (słup światła przy awansie i pierwszym łupie, dobre trafienia), ale: pierwsza walka dopiero ok. 5. minuty po 4 zleceniach w mieście; brak sceny otwarcia, gracz startuje przy fontannie; awans to mały napis, który w walce może przepaść; pierwszy cenny łup wygląda jak stara broń, a okno odkrycia nie otwiera się samo.",
+   "zmiana": "Propozycje: P1 scena przybycia 20 s przed sterowaniem (przelot od gór do rynku, tytuł, cień smoka i mroźny wiatr); P2 pierwsza walka do 2. minuty (napad goblinów przy bramie, miasto po polowaniu); P3 awans jako złoty pas u góry ekranu, który zbiera punkty, prezent i odblokowanie i nie przepada w walce; P4 pierwszy łup z lepszym modelem, „Załóż” od razu, +1 kowala przechodzi; P5 pasek „Następna nagroda”; P6 cel na jutro.",
+   "gdzie": "Pierwsze 10–15 min: rynek, zlecenia w mieście, Łąki (króliki), awanse 2–5, nagroda dnia",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_wow/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_wow/makieta_1.png",
+    "/mnt/project-files/zespol/audyt/R01/start_wow/makieta_2.png"
+   ]
+  },
+  {
+   "id": "audyt.start_wczytywanie",
+   "dzial": "Interfejs",
+   "tytul": "Ekrany wczytywania i przejścia",
+   "autor": "Audytor: ekrany wczytywania",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ekran wejścia nigdy nie wisi i wraca po „Graj”, ale tło to złote popołudnie łąk w brązie, nie „chłodny zmierzch”. Przy wejściu w świat pokazują się 2 różne ekrany po sobie. Ekran podróży jest goły (bez tła i paska). Nowy gracz czyta „czeka na Twój powrót”, porady są o późnej grze, a na telefonie tekst jest drobny.",
+   "zmiana": "Propozycje: P1 jeden wspólny ekran „Brama” dla wejścia, „Graj”, podróży i bossa; P2 tło z renderu stylu C (wieczór, okna, szczyty), granatowy cień i prawdziwe logo; P3 jedno przekazanie bez podwójnego ekranu, bezpiecznik ≥ 12 s; P4 teksty dla nowego gracza i porady na pierwszą godzinę, osobne na telefon; P5 stałe rozmiary tekstu na telefonie; P7 dźwięk od pierwszej sekundy.",
+   "gdzie": "Start gry (przed wyborem postaci), po „Graj”, każda podróż portalem/kamieniem, jaskinie, bossowie, śmierć",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_wczytywanie/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_wczytywanie/makieta_1.png",
+    "/mnt/project-files/zespol/audyt/R01/start_wczytywanie/makieta_2.png"
+   ]
+  },
+  {
+   "id": "audyt.start_kreator",
+   "dzial": "Postać i przedmioty",
+   "tytul": "Kreator postaci: klasa ma zachwycić",
+   "autor": "Audytor: wybór i tworzenie postaci",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Kreator ma bogaty wygląd (twarze, oczy, 16 fryzur, 7 suwaków), ale klasa się nie sprzedaje: portret zakryty w 85%, opis to statystyki, podgląd bez broni i ruchu. Na telefonie treść ok. 1500 px przewija się w okienku ok. 210 px. Po Utwórz trzeba wracać na listę i klikać Graj.",
+   "zmiana": "Propozycje: P1 scena klasy: duży podgląd z bronią i oddechem, 4 portrety, paski Obrażenia/Przetrwanie/Trudność, „▶ Pokaż atak” na kliknięcie; P2 0 postaci → od razu kreator, „Utwórz i graj”; P3 3 kolumny na PC, na telefonie podgląd przypięty z lewej; P4 losuj imię 🎲; P5 teksty klas po ludzku; P6 przełącznik awatara Roblox w kreatorze; P7 płatne opcje bez ślepego zaułka.",
+   "gdzie": "Ekran wyboru postaci po wejściu do gry → „Utwórz postać”",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_kreator/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_kreator/makieta_1.png",
+    "/mnt/project-files/zespol/audyt/R01/start_kreator/makieta_2.png"
+   ]
+  },
+  {
+   "id": "audyt.start_samouczek",
+   "dzial": "Świat i questy",
+   "tytul": "Samouczek „Pierwsze kroki”: najpierw walka, potem reszta",
+   "autor": "Audytor: samouczek",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "6 kroków robionych rękami (ruch, kapitan, plecak, mikstura, atak, umiejętność), krótkie teksty, wersja na telefon, pominięcie. Problemy: pierwsza walka dopiero po 5–10 min chodzenia po mieście; w mieście karta mówi „na Łąki”, a strzałka prowadzi do Lekarki; mikstura pita przy pełnym HP; łup i zakładanie broni poza samouczkiem.",
+   "zmiana": "Propozycje: P1 plac ćwiczeń przy kapitanie, czyli pierwsza walka w 2. minucie; P2 nowa kolejność: ruch i kamera → kapitan → atak → umiejętność → łup → załóż → mikstura, gdy HP spadnie; P3 pierwszy worek z Heroiczną bronią jako krok „Załóż”; P4 tekst mówi, dokąd naprawdę prowadzi strzałka; P5 przelot „Vaelthorn” nad miastem przy pierwszym wejściu; P6 jedna strzałka zamiast trzech.",
+   "gdzie": "Pierwsze minuty nowej postaci: miasto Vaelthorn → Łąki, karta „Pierwsze kroki” na HUD",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_samouczek/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_samouczek/makieta_1.png",
+    "/mnt/project-files/zespol/audyt/R01/start_samouczek/makieta_2.png"
+   ]
+  },
+  {
+   "id": "audyt.start_godzina",
+   "dzial": "Świat i questy",
+   "tytul": "Pierwsza godzina gracza (poz. 1–15)",
+   "autor": "Audytor: pierwsza godzina",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Treści dużo (16 questów fabuły, 24 poboczne, 15 kontraktów), poz. 15 po ok. 1,5 h walki. Problemy: złota strzałka w przerwach fabuły prowadzi do kontraktów (Mira, tablica) zamiast do wątków z historią; haczyk fabularny dopiero na poz. 7, imię złoczyńcy na 12; strzałka gaśnie na 15, choć rozdział trwa do 20; awans to 4–6 dymków naraz.",
+   "zmiana": "Propozycje: P1 strzałka wybiera wątek poboczny (w toku → nowy), kontrakt na końcu; P2 przewodnik do końca rozdziału I (poz. 20); P3 zwiastun mrozu w 10. minucie (szron na trakcie, postać w szarym płaszczu); P4 jedna karta awansu zamiast dymków; P5 zamiast paczek mikstur 3 widoczne nagrody (kosmetyk, przejażdżka koniem na poz. 10); P6 uczciwy dymek o lochu na poz. 10.",
+   "gdzie": "Łąki i miasto, poz. 1–15: złota strzałka, tracker questów, okna NPC, awans",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_godzina/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_godzina/makieta_1.png"
+   ]
+  },
+  {
+   "id": "audyt.start_systemy",
+   "dzial": "Interfejs",
+   "tytul": "Jak gra odsłania systemy nowemu graczowi",
+   "autor": "Audytor: odsłanianie systemów (pierwsza godzina)",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Samouczek odsłania HUD spokojnie, krok po kroku. Potem: 1) po samouczku naraz pojawia się około 5 przycisków i 12 kafelków bez słowa wyjaśnienia; 2) lista odblokowań ma tylko 3 pozycje (loch 10, wierzchowce 20, arena 20), a ich toast w walce znika po 10 s wśród 3–5 innych toastów awansu; 3) arena i gildia widać od 1. poziomu, nowe okna nie mają zdania wprowadzenia.",
+   "zmiana": "Propozycje: P1 karta „Nowe!” z przyciskiem „Pokaż” zamiast toastu, „!” zapisany na koncie; P2 jedna karta awansu zamiast 3–5 toastów; P3 odsłanianie rozłożone w czasie (Mapa i Questy po samouczku, Sklep i Grupa od 3, Gildia od 10), nowy przycisk pulsuje i ma dymek z 1 zdaniem; P4 pełna lista odblokowań (kierunki, poczta, gildia, ostrzeżenie o płatnym zwrocie na 19, boss 70); P5 jedno zdanie przy pierwszym otwarciu okna.",
+   "gdzie": "HUD: pasek nad minimapą, „⋯”, toasty awansu; samouczek i poziomy 1–20",
+   "obrazy": [
+    "/mnt/project-files/zespol/audyt/R01/start_systemy/arkusz.png",
+    "/mnt/project-files/zespol/audyt/R01/start_systemy/makieta_1.png"
+   ]
+  }
+ ]
+}

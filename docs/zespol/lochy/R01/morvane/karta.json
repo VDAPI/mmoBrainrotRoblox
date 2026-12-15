@@ -1,0 +1,16 @@
+{
+ "id": "lochy.morvane",
+ "dzial": "Lochy i bossy",
+ "tytul": "Morvane, Królowa Krypt: walka i charakter",
+ "autor": "Audytor: Boss Morvane",
+ "etap": "Koncepcja",
+ "wersja": "v1",
+ "opis": "Mocna królowa: unosi się, gonią cię dusze, arena-grób i scena z pierścieniem. Ale Pole klątwy co 6,5 s zabija tanka jednym ciosem (147% HP solo, 98% w trójce; Grimrok 43%), trójka kończy w 2 min, rytm (70/35%, 2 fale po 8 sług) to kopia Grimroka, a wskazówka fazy 3 znika po 3,5 s pod tekstem fabuły. Dźwięki wspólne dla 4 bossów, wszystko fioletowe.",
+ "zmiana": "Propozycje: P1 Pole klątwy jako pułapka terenu (cios prawie o połowę słabszy, do uniknięcia, potem 8 s trującej mgły); P2 „Imię królowej”: przerwane Requiem w fazie 3 = 6 s chwiania i +25% obrażeń, z questem przycisk „Wypowiedz imię”; P3 napisy fazy się nie zastępują; P4 własny rytm (2 Strażników przykutych do sarkofagów zamiast 8 sług); P5 kod kolorów (błękit = bezpieczne miejsce, pomarańczowy brzeg = uciekaj, zieleń klątwy i fiolet dusz tylko we wnętrzu); P6 własne dźwięki i muzyka; P7 walka w trójce 4–5 min; P8 porządek w nazwach i broni.",
+ "gdzie": "Mroczny Bór → Krypta Zapomnianych → Grobowiec Morvane (boss lvl 45, 3 próby dziennie, „Próby dziś 1/3”)",
+ "obrazy": [
+  "arkusz.png",
+  "makieta_1.png",
+  "makieta_2.png"
+ ]
+}

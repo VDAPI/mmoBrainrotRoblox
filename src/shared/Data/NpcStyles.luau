@@ -1741,6 +1741,9 @@ ROLES.bard = style("bard", {
 local NPCS: { [string]: { [string]: any } } = {
 	healer = { role = "priest" },
 	blacksmith = { role = "smith" },
+	weaponsmith = { role = "smith" }, -- owner 2026-12-15: the Great Forge
+	armorer = { role = "smith" },
+	jeweler = { role = "merchant" },
 	vendor_warrior = { role = "vendor", greet = { range = 9, me = "greetGuard", other = "greetGuard" } },
 	vendor_cleric = { role = "priest", work = false },
 	vendor_hunter = { role = "hunter", work = false },
@@ -1835,6 +1838,8 @@ function NpcStyles.of(npcId: string, services: { string }?, role: string?): Styl
 	if not roleId then
 		local list = services or {}
 		roleId = if table.find(list, "blacksmith")
+				or table.find(list, "weaponsmith")
+				or table.find(list, "armorer")
 			then "smith"
 			elseif table.find(list, "shop") then "vendor"
 			else "townsfolk"

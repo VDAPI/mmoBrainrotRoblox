@@ -16895,3 +16895,24 @@ Zgłoszenia właściciela z gry na żywo.
 - `Data/UiArt.MAP_FRAMES`: cztery krainy wróciły do ramki 1600 (ponowny import ikon nadał starym obrazom map nowy rozmiar
   i okno mapy znów pokazałoby stare kwadraty). Ramki starych obrazów trzyma teraz
   `tools/icons/map_frames_override.json`.
+
+## 2026-12-15 audyt-spolecznosc: poprawki błędów
+- Audyt 10 systemów (gildia: umiejętności, skarbiec, członkowie, okno; drużyna, szukanie drużyny, znajomi, handel, czat,
+  poczta): karty na stronie odbioru, pliki w `/mnt/project-files/zespol/audyt/R01/<id>/`.
+- Poprawki: `Logic/Mail` + `Data/Market.Mail.maxParcelsGame`, `MailService.claimAll`, `GuildWindow/Bank` (bez Enter),
+  `PartyFinderService.join` (ignorowanie), `Logic/Social.menuEntries` (`guildCanInvite`), `PartyWindow.setChat` +
+  `PartyController` (kanał drużyny). Testy: `market.spec`, `social.spec`.
+### Kuźnia na czterech NPC (2026-12-15)
+- `Data/Crafting` (`CRAFTERS`, `CRAFTER_IDS`, `crafterFor`), `Data/Npcs` (weaponsmith, armorer, jeweler), `Town/city` +
+  `Town/Types` (`noSign`), `Logic/TownSigns`, `NpcLooks`, `NpcStyles`, `MapMarkers`, `WindowRules`, `UiWindows`.
+- `BlacksmithService`: `nearCrafter` (wykuwanie) i `nearForge` (rozbijanie u każdego z czterech); `NpcService` młot w
+  dłoni broni i zbroi.
+- UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
+  i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+
+## 2026-12-15 audyt-spolecznosc: umiejętności i uczty gildii (karta zaakceptowana)
+- Balans (gałąź gildia-balans): poziomy 6–10 mocniejsze (`perLevelHigh`), Łaska Uzdrowiciela = `potionHeal` +2%/poz.,
+  koszt uczty od aktywnych w 7 dniach (`Guild.activeCount`, `lastSeen`, min. 3), dłuższe uczty na poz. gildii 11/13/17/19.
+- HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
+  Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
+- Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).

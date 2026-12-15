@@ -1,7 +1,8 @@
 --!strict
 -- Unit price of a shop entry (DESIGN §9, §18, §19). Shared by ShopService and the shop window so both
 -- show the same number: Logic/ItemValue.buyPrice (fixed / per-level / value x buyMul), minus the potion
--- discount (derived stat potionDiscount from the guild skill "Healer's Grace").
+-- discount (derived stat potionDiscount: pets and class passives; since 2026-12-15 the guild skill "Healer's Grace"
+-- raises potion healing instead).
 
 local ItemValue = require("./ItemValue")
 local Items = require("../Data/Items")

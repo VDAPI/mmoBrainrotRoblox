@@ -578,6 +578,8 @@ export type AccountData = {
 	transmog: { looks: { [string]: boolean }, scanned: boolean },
 	-- S159: the streak of full daily sets and the shards of the set bonuses (Logic/Dailies; read through sanitize)
 	dailies: { streak: number, last: number, shardDay: number, shardWeek: number },
+	-- 2026-12-15: one account-wide streak of days (Logic/DayStreak; read through DayStreak.sanitize)
+	dayStreak: { count: number, last: number, best: number, shieldWeek: number },
 	-- audit 2026-10-21: the guild goal groups whose Dragon Shards the account took in `week` (Logic/GuildProgress)
 	guildShards: { week: number, groups: { [string]: boolean } },
 	-- S160k: the Portal Master's everlasting stones bought by the account (Data/PortalShop item id -> true)

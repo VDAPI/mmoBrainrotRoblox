@@ -1,6 +1,7 @@
 --!strict
 local Guild = require("../src/shared/Logic/Guild")
 local GuildSkills = require("../src/shared/Data/GuildSkills")
+local Potions = require("../src/shared/Logic/Potions")
 local ShopPrice = require("../src/shared/Logic/ShopPrice")
 local en = require("../src/shared/Data/Localization/en")
 local pl = require("../src/shared/Data/Localization/pl")
@@ -93,9 +94,28 @@ T.describe("Guild skills", function()
 		T.expect(Guild.bonuses({ wisdom = 5, fortune = 2, healer = 1, luck = 3, expansion = 4 })).toEqual({
 			expBonus = 10,
 			goldBonus = 6,
-			potionDiscount = 4,
+			potionHeal = 2,
 			dropBonus = 3,
 		})
+	end)
+
+	T.it("levels 6-10 add the higher step (2026-12-15, audyt-spolecznosc P4)", function()
+		T.expect(Guild.skillEffect("wisdom", 5)).toBe(10)
+		T.expect(Guild.skillEffect("wisdom", 6)).toBe(13)
+		T.expect(Guild.skillEffect("wisdom", 10)).toBe(25)
+		T.expect(Guild.skillEffect("fortune", 10)).toBe(35)
+		T.expect(Guild.skillEffect("luck", 7)).toBe(9)
+		T.expect(Guild.skillEffect("luck", 10)).toBe(15)
+		T.expect(Guild.skillEffect("healer", 10)).toBe(20)
+		T.expect(Guild.skillEffect("expansion", 10)).toBe(25)
+		T.expect(Guild.skillEffect("wisdom", 99)).toBe(25)
+	end)
+
+	T.it("Healer's Grace raises potion healing (2026-12-15, audyt-spolecznosc P7)", function()
+		T.expect(Potions.restored(200, 0)).toBe(200)
+		T.expect(Potions.restored(200, Guild.skillEffect("healer", 10))).toBe(240)
+		T.expect(Potions.restored(75, 2)).toBe(77)
+		T.expect(Potions.restored(100, nil)).toBe(100)
 	end)
 
 	T.it("upgrade spends the treasury and needs permission", function()
@@ -137,10 +157,52 @@ T.describe("Guild skills", function()
 		T.expect(Guild.feastBonuses(g, 1001)).toEqual({ expBonus = def.value })
 		g.treasury = 1e9
 		T.expect({ Guild.feast(g, OFFICER, "hunters", 2000) }).toEqual({ false, "guild.error.feastRunning" })
-		local ends = 1000 + def.hours * 3600
+		local ends = 1000 + Guild.feastMinutes("hunters", Guild.level(g)) * 60
 		T.expect(Guild.feastLeft(g, "hunters", ends - 60)).toBe(60)
 		T.expect(Guild.feastBonuses(g, ends)).toEqual({})
 		T.expect((Guild.feast(g, OFFICER, "hunters", ends))).toBe(true)
+	end)
+end)
+
+T.describe("Guild feasts (2026-12-15, audyt-spolecznosc P3/P5)", function()
+	T.it("cost counts members seen in the last 7 days, at least 3", function()
+		local g = sample()
+		local day = 86400
+		for i = 4, 12 do
+			assert(Guild.join(g, member(i, `M{i}`), 0))
+		end
+		local now = 30 * day
+		T.expect(Guild.activeCount(g, now)).toBe(0) -- nobody seen since joining (joinedAt 0..300)
+		g.members[LEADER].lastSeen = now - 6 * day
+		g.members[OFFICER].lastSeen = now - 8 * day
+		g.members[Guild.memberKey(5, "c5")].lastSeen = now
+		T.expect(Guild.activeCount(g, now)).toBe(2)
+		local def = GuildSkills.feastById.merchants
+		T.expect(Guild.feastCost("merchants", 2)).toBe(def.cost + def.perMember * 3)
+		T.expect(Guild.feastCost("merchants", 10)).toBe(def.cost + def.perMember * 10)
+		g.exp = 1e9
+		g.treasury = 1e9
+		T.expect((Guild.feast(g, OFFICER, "merchants", now))).toBe(true)
+		T.expect(g.treasury).toBe(1e9 - (def.cost + def.perMember * 3))
+	end)
+
+	T.it("lastSeen falls back to joinedAt and is written at most every 10 min", function()
+		local g = sample()
+		T.expect(Guild.lastSeen(g.members[MEMBER])).toBe(300)
+		T.expect((Guild.seen(g, MEMBER, 1000))).toBe(true)
+		T.expect(Guild.lastSeen(g.members[MEMBER])).toBe(1000)
+		T.expect({ Guild.seen(g, MEMBER, 1300) }).toEqual({ false, "unchanged" })
+		T.expect((Guild.seen(g, MEMBER, 1600))).toBe(true)
+		T.expect({ Guild.seen(g, "9:c9", 2000) }).toEqual({ false, "guild.error.notMember" })
+	end)
+
+	T.it("guild levels 11/13/17/19 lengthen feasts by 15 min each", function()
+		local base = GuildSkills.feastById.hunters.hours * 60
+		T.expect(Guild.feastMinutes("hunters", 10)).toBe(base)
+		T.expect(Guild.feastMinutes("hunters", 11)).toBe(base + 15)
+		T.expect(Guild.feastMinutes("hunters", 18)).toBe(base + 45)
+		T.expect(Guild.feastMinutes("hunters", 20)).toBe(base + 60)
+		T.expect(Guild.feastMinutes("nope", 20)).toBe(0)
 	end)
 end)
 

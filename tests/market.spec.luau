@@ -154,11 +154,12 @@ T.describe("Mail rules", function()
 
 	T.it("adds, limits and prunes", function()
 		local box = Mail.newBox()
-		for i = 1, Market.Mail.maxParcels do
+		-- 2026-12-15: game parcels fit up to the hard cap (maxParcels stops only letters from players)
+		for i = 1, Market.Mail.maxParcelsGame do
 			assert(Mail.add(box, parcel(`p{i}`, nil), 0))
 		end
 		T.expect({ Mail.add(box, parcel("x", nil), 0) }).toEqual({ false, "mail.error.full" })
-		T.expect(#Mail.prune(box, 1000)).toBe(Market.Mail.maxParcels)
+		T.expect(#Mail.prune(box, 1000)).toBe(Market.Mail.maxParcelsGame)
 		T.expect(Mail.count(box)).toBe(0)
 	end)
 

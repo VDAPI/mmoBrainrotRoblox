@@ -1,0 +1,48 @@
+{
+ "id": "pety-R01",
+ "tytul": "Pety: levelowanie i kategorie (warianty)",
+ "obszar": "pety",
+ "data": "2026-12-15",
+ "opis": "Trzy pomysły na levelowanie petów i kategorie (EXP, złoto, questy, PvP), po poprawce: dzisiejsze bonusy zostają na poz. 1, złotem da się przyspieszyć max ok. 24 min gry dziennie. Wybierz kierunek; liczby w PROJEKT.md.",
+ "karty": [
+  {
+   "id": "pety.system_A",
+   "dzial": "Gameplay",
+   "tytul": "A: Towarzysz z walki",
+   "autor": "Dyrektor gameplayu",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Każdy gatunek ma stałą kategorię i rośnie do poz. 30 (ok. 23 h) od walki i przysmaków; dzisiejsze bonusy zostają, kategoria dokłada swój. W każdej kategorii jest darmowy pet z najlepszym bonusem.",
+   "gdzie": "Jeszcze nie w grze: okno petów + pasek peta przy portrecie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pety/R01/wariant_A.png"
+   ]
+  },
+  {
+   "id": "pety.system_B",
+   "dzial": "Gameplay",
+   "tytul": "B: Tresura",
+   "autor": "Dyrektor gameplayu",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Za każdy awans 1 punkt tresury (max 19) do drzewka z 4 gałęziami. Bonus gatunku i drzewka się nie sumują, więc darmowy Ogar farmi tak samo jak płatny Smok.",
+   "gdzie": "Jeszcze nie w grze: okno petów + pasek peta przy portrecie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pety/R01/wariant_B.png"
+   ]
+  },
+  {
+   "id": "pety.system_C",
+   "dzial": "Gameplay",
+   "tytul": "C: Więź i wyprawy",
+   "autor": "Dyrektor gameplayu",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Aktywny pet buduje Więź 1–10 (ok. 30 h), a pety w domu chodzą na wyprawy, max 2 dziennie, po przysmaki i materiały, bez złota. W każdej kategorii jest darmowy pet.",
+   "gdzie": "Jeszcze nie w grze: okno petów + pasek peta przy portrecie.",
+   "obrazy": [
+    "/mnt/project-files/zespol/pety/R01/wariant_C.png"
+   ]
+  }
+ ]
+}

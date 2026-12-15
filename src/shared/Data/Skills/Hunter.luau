@@ -600,7 +600,7 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { restRegen = { 5, 50 } },
 		passive = { pct = { hpRegen = "restRegen" } },
-		glyph = "✚",
+		glyph = "☘",
 	},
 	{
 		id = "skinning", -- 2026-12-07 (C6: gold from monsters)
@@ -634,6 +634,6 @@ return Build.class("Hunter", "energy", "phys", {
 		type = "passive",
 		values = { critDmg = { 2, 15 } },
 		passive = { flat = { critDmg = "critDmg" } },
-		glyph = "✚",
+		glyph = "◎",
 	},
 })

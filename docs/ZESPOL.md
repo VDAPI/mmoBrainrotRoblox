@@ -103,7 +103,9 @@ Krytyk ocenia każdą pozycję 1–5. Na stronę idzie wersja ze średnią ≥ 4
 2. **Styl**: zgodność z biblią obszaru i `GUST.md` (poważne fantasy, stare drewno, brud, ciepłe światło, bez kreskówki).
 3. **Wykonanie**: detal, proporcje, brak dziur, rozjechanych UV, płaskich kolorów tam, gdzie miała być faktura.
 4. **Budżet**: mieści się w limitach z `KARTA.md` (części, trójkąty, tekstury, koszt skryptu).
-5. **Miejsce i funkcja**: pasuje do miejsca na mapie, do drogi gracza i do swojej roli w grze.
+5. **Miejsce i funkcja**: pasuje do miejsca na mapie, do drogi gracza i do swojej roli w grze. Nowa funkcja albo
+   opcja (filtr, sortowanie, ustawienie) musi zasłużyć na miejsce: realna potrzeba, mało kodu, bez kosztu wydajności
+   (`GUST.md` → Funkcje); zbędna = ocena ≤ 2.
 
 Krytyk nie dostaje uzasadnień autora, tylko brief, rendery i pliki. Pisze 3 konkretne poprawki („dach o 20% wyżej,
 belki ciemniejsze o 2 tony”), nie ogólniki.

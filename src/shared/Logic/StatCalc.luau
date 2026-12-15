@@ -282,6 +282,7 @@ function StatCalc.compute(input: Input): Result
 	finish("dropBonus", 0, {})
 	finish("goldBonus", 0, {})
 	finish("potionDiscount", 0, {})
+	finish("potionHeal", 0, {})
 
 	return {
 		primary = primary,

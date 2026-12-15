@@ -1,5 +1,6 @@
 --!strict
 -- Runs every tests/*.spec.luau with Lune: `lune run tests/run.luau`. Exit code 1 on any failure.
+-- Optional filters: `lune run tests/run.luau boss loot` runs only specs whose file name contains one of the words.
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -9,7 +10,13 @@ local Test = require("./Test")
 local specs = {}
 for _, file in fs.readDir("tests") do
 	local name = string.match(file, "^(.+%.spec)%.luau$")
-	if name then
+	local wanted = #process.args == 0
+	for _, word in process.args do
+		if name and string.find(string.lower(name), string.lower(word), 1, true) then
+			wanted = true
+		end
+	end
+	if name and wanted then
 		table.insert(specs, name)
 	end
 end
