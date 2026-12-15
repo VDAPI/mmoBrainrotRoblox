@@ -1,14 +1,22 @@
 --!strict
 -- Billboard above every monster (DESIGN §15): name in the variant colour, level, and an HP bar that shows
 -- once the monster is hurt or selected. Built client-side from model attributes so names are localized.
+-- walka-A (audit walka-cel P1, P4, P5; owner 2026-12-15): lighter plates. They shrink with the camera distance like the
+-- players' (Logic/Nameplate.scale, one check of every plate each Config.Nameplate.checkEvery s, not every frame), show the
+-- HP bar only on a hurt or fighting monster or the target, beyond the detail distance only the name, the hunting ground
+-- icon only on the target, a small bright "▼" over the target's plate, and the "×N" badge in plain text (the coloured
+-- ground rings under groups are gone: the target ring of TargetRingController is the only mark on the ground).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local GroupColors = require(script.Parent.Parent.UI.GroupColors)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
@@ -49,6 +57,11 @@ local MonsterView: any
 local rootScope: Scope = Fusion.scoped(Fusion)
 local folder: Folder
 local playerLevel = State.Value({ "character", "level" })
+
+-- walka-A: what the distance check of a plate updates (the size factor, the camera distance rounded to the detail cut)
+type Live = { anchor: BasePart?, scale: Fusion.Value<number>, distance: Fusion.Value<number?> }
+local live: { [Model]: Live } = {}
+local CFG = Config.Nameplate
 
 local function attribute(scope: Scope, model: Model, name: string): Fusion.Value<any>
 	local value = scope:Value(model:GetAttribute(name))
@@ -92,14 +105,32 @@ local function build(model: Model)
 		return use(TargetController.Target) == model
 	end)
 	local groupSize = attribute(scope, model, "GroupSize")
-	-- S136: the rows of the plate (Logic/Nameplate.monster)
+	local aggro = attribute(scope, model, "AggroUserId")
+	local adornee = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+	local entry: Live = {
+		anchor = if adornee and adornee:IsA("BasePart") then adornee else nil,
+		scale = scope:Value(1),
+		distance = scope:Value(nil :: number?),
+	}
+	live[model] = entry
+	table.insert(scope, function()
+		if live[model] == entry then
+			live[model] = nil
+		end
+	end)
+	-- S136: the rows of the plate (Logic/Nameplate.monster); walka-A: hurt, fighting, distance
 	local view = scope:Computed(function(use): Nameplate.MonsterView
 		local n = use(groupSize)
+		local m = use(maxHp)
+		local h = use(hp)
 		return Nameplate.monster({
 			variant = use(variant),
 			returning = use(returning) == true,
 			targeted = use(targeted),
 			groupSize = if type(n) == "number" then n else nil,
+			hurt = type(m) == "number" and type(h) == "number" and h < m,
+			fighting = use(aggro) ~= nil,
+			distance = use(entry.distance),
 		})
 	end)
 	local nameText = scope:Computed(function(use): string
@@ -125,7 +156,6 @@ local function build(model: Model)
 	-- Plate height from the top of the look (S24: MonsterView.top, from the rig the look is built from; the box of the
 	-- body only until the view knows the model, never the blocker column: Util/MonsterBox, owner 2026-11-10), so big
 	-- monsters never cover their bar.
-	local adornee = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
 	local function plateOffset(): number
 		local box, size = MonsterBox.of(model)
 		local base = if adornee and adornee:IsA("BasePart") then adornee.Position.Y else box.Position.Y
@@ -170,6 +200,24 @@ local function build(model: Model)
 			return use(dead) ~= true
 		end),
 		[Children] = {
+			scope:New("UIScale")({ Scale = entry.scale }),
+			-- walka-A: the small bright arrow over the target (never red: red is a threat)
+			scope:New("TextLabel")({
+				Name = "Marker",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 0, -2),
+				Size = UDim2.fromOffset(28, 22),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(view).marker
+				end),
+				Text = "▼",
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Brass.Bright,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.3,
+			}),
 			-- S136: the name on an iron plate with a brass edge, as on the players' nameplates
 			scope:New("TextLabel")({
 				Name = "Name",
@@ -206,6 +254,9 @@ local function build(model: Model)
 			scope:New("Frame")({
 				Name = "Row",
 				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(view).showRow
+				end),
 				Position = UDim2.fromOffset(0, 32),
 				Size = UDim2.new(1, 0, 0, 22),
 				[Children] = {
@@ -247,6 +298,9 @@ local function build(model: Model)
 						then scope:New("TextLabel")({
 							Name = "Profile",
 							LayoutOrder = 2,
+							Visible = scope:Computed(function(use): boolean
+								return use(view).showProfile
+							end),
 							Size = UDim2.fromOffset(20, 20),
 							BackgroundColor3 = Theme.Iron.Sunken,
 							BackgroundTransparency = Theme.BadgeAlpha,
@@ -271,7 +325,7 @@ local function build(model: Model)
 							},
 						})
 						else nil :: any,
-					-- Group size badge (monster groups, S19): "xN" in the group colour.
+					-- Group size badge (monster groups, S19): "xN"; walka-A: plain text (red is kept for threats).
 					scope:New("TextLabel")({
 						Name = "Group",
 						LayoutOrder = 2,
@@ -286,9 +340,7 @@ local function build(model: Model)
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = scope:Computed(function(use): Color3
-							return MonsterPlateController.GroupColor(use(view).groupSize or 1)
-						end),
+						TextColor3 = Theme.Iron.Text,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 						},
@@ -296,6 +348,9 @@ local function build(model: Model)
 					scope:New("Frame")({
 						Name = "HpBar",
 						LayoutOrder = 3,
+						Visible = scope:Computed(function(use): boolean
+							return use(view).showBar
+						end),
 						Size = scope:Computed(function(use): UDim2
 							return if use(view).wideBar then UDim2.fromOffset(160, 18) else UDim2.fromOffset(140, 12)
 						end),
@@ -352,6 +407,30 @@ local function build(model: Model)
 	})
 end
 
+-- walka-A: the camera distance and size of every plate (as NameplateController.checkPlate): a value is set only when
+-- the size step or the side of the detail cut changes.
+local function checkPlates()
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	for _, entry in live do
+		local anchor = entry.anchor
+		local distance: number? = if anchor then (anchor.Position - eye).Magnitude else nil
+		local scale = Nameplate.scale(distance)
+		if scale ~= Fusion.peek(entry.scale) then
+			entry.scale:set(scale)
+		end
+		local old: number? = Fusion.peek(entry.distance)
+		local wasFar = old ~= nil and old > CFG.detailDistance
+		local isFar = distance ~= nil and distance > CFG.detailDistance
+		if (old == nil) ~= (distance == nil) or wasFar ~= isFar then
+			entry.distance:set(if distance then math.floor(distance) else nil)
+		end
+	end
+end
+
 function MonsterPlateController.Init(registry)
 	TargetController = registry.Get("TargetController")
 	MonsterView = registry.Get("MonsterViewController")
@@ -382,6 +461,17 @@ function MonsterPlateController.Start()
 	monsters.ChildAdded:Connect(function(child)
 		-- Attributes replicate with the instance; wait a frame for streaming to settle.
 		task.defer(safeBuild, child)
+	end)
+	-- walka-A: plate sizes, at most every Config.Nameplate.checkEvery s (a low graphics level: less often)
+	local checkTimer = 0
+	RunService.Heartbeat:Connect(function(dt)
+		checkTimer += dt
+		local every =
+			math.max(CFG.checkEvery, GraphicsLevel.get(State.Get({ "account", "settings", "quality" })).plateEvery)
+		if checkTimer >= every then
+			checkTimer = 0
+			checkPlates()
+		end
 	end)
 end
 

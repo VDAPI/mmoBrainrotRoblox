@@ -233,10 +233,10 @@ UiPalette.HUD_TILES = {
 }
 
 -- S136: monster name colours on the plate (DESIGN §15.1: elite red, Elite II purple, boss orange), lightened from the
--- S18 values to reach 4.5:1 on the HUD tile.
+-- S18 values to reach 4.5:1 on the HUD tile. walka-A (audit walka-cel P5): elite gold, red is kept for "it hits you".
 UiPalette.plate = {
 	normal = "#F3E6C4",
-	elite = "#FF9080",
+	elite = "#FFD166",
 	elite2 = "#D9A0FF",
 	boss = "#FF9F1C",
 	trail = "#F2E6C9", -- the HP bar's trail fill (a bar, not text)

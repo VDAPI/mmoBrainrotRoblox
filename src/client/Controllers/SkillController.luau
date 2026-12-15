@@ -211,8 +211,9 @@ local function autoAim(skill: SkillData.SkillDef): Vector3?
 	if (source == "target" or source == "ally") and model then
 		return model:GetPivot().Position
 	elseif (source == "nearest" or source == "nearby") and nearest then
-		if source == "nearest" then
-			TargetController.SetTarget(nearest) -- nothing living was selected: it becomes the target
+		-- nothing living was selected: it becomes the target (walka-A: not during Auto Hunt, whose server picks)
+		if source == "nearest" and not TargetController.IsServerDriven() then
+			TargetController.SetTarget(nearest)
 		end
 		return nearest:GetPivot().Position
 	elseif source == "escape" then
@@ -312,7 +313,9 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 			nearest = nearest ~= nil,
 			ally = ally,
 		})
-		if pick == "nearest" then
+		if pick == "nearest" and TargetController.IsServerDriven() then
+			model = nearest -- walka-A: a skill during Auto Hunt never takes the hunt's target choice over
+		elseif pick == "nearest" then
 			TargetController.SetTarget(nearest)
 			model = nearest
 		elseif pick == "nearby" then

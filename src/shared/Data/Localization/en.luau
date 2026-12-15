@@ -11857,4 +11857,12 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- walka-A
+	["keys.attackTarget"] = "Attack target",
+	["keys.target.self"] = "Target: me",
+	["keys.target.party1"] = "Target: party 1",
+	["keys.target.party2"] = "Target: party 2",
+	["keys.target.party3"] = "Target: party 3",
+	["keys.target.party4"] = "Target: party 4",
+	["target.aggro.you"] = "You",
 }

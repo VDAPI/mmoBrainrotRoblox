@@ -11855,4 +11855,12 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- walka-A
+	["keys.attackTarget"] = "Atakuj cel",
+	["keys.target.self"] = "Cel: ja",
+	["keys.target.party1"] = "Cel: drużyna 1",
+	["keys.target.party2"] = "Cel: drużyna 2",
+	["keys.target.party3"] = "Cel: drużyna 3",
+	["keys.target.party4"] = "Cel: drużyna 4",
+	["target.aggro.you"] = "Ty",
 }
