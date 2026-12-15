@@ -1,21 +1,22 @@
-"""One fair comparison sheet of the body silhouettes (postac.cialo plansza, v1): the block R15 body the game uses now,
-body B (tools/postac/cialo_b.py, "smukłe stylizowane") and body C (tools/postac/cialo_c.py, "heroiczne").
+"""One fair comparison sheet of the body silhouettes (postac.cialo plansza, v2): the block R15 body the game uses now
+against body B v3 (tools/postac/cialo_b.py, "smukłe stylizowane"); C left the card (its boots and light torso
+triangle went into B v3).
 
-Owner 2026-12-15: the block body is "za bardzo kwadratowa, boxy"; a bit slimmer, not a human. The earlier per-variant
-images used different cameras, outfits and lights, so they could not be compared. Here every body gets:
-- the same trial outfit: short shirt #35505E, knee trousers #5E5848, brown shoes (the block body: its parts coloured
-  like the template's shirt / trousers / shoes areas; B: its own shirt / trouser shells recoloured; C: its trial
-  shells and boots recoloured),
+Owner 2026-12-15: the block body is "za bardzo kwadratowa, boxy"; a bit slimmer, not a human. Every body gets:
+- the same colours: skin, the trial outfit (short shirt #35505E, knee trousers #5E5848, brown boots; the block body:
+  its parts coloured like the template's shirt / trousers / shoes areas; B: its own shirt / trouser shells),
 - its soles on the same ground (z 0): in the game the Humanoid's hip height puts the feet on the floor,
-- the same orthographic camera, scale and light for each row, and dashed height lines (the block's sole, shoulder
-  and head top) across the row.
+- the same camera, scale and light for each row, and dashed height lines (sole, the block's shoulder line and head
+  top) across the row.
 
-Rows: 1 rest, front 3/4; 2 rest, side; 3 "pod strojem": a knee cloak (navy #1E2A44, brass trim) and one steel
-pauldron on the left shoulder (one shape, scaled to each body's shoulder), 3/4 back-side; 4 walk, front 3/4.
+Rows: 1 no outfit (skin and boots), front 3/4; 2 no outfit, side; 3 trial outfit, front 3/4; 4 front 3/4 with a knee
+cloak (navy #1E2A44, brass trim), one steel pauldron on the left shoulder and a leather belt with a brass buckle (each
+fitted from outside to the body); 5 walk, front 3/4; 6 from the player's camera (perspective, ~35 studs away, ~35
+degrees from above, the figure ~100 px tall on grey cobbles, from behind 3/4 like the game's follow camera).
 Light: a cool key and a warm side light (direction C, docs/zespol/styl/WZORZEC.md), grey-blue background.
 
     /tmp/bpyenv/bin/python -I tools/postac/plansza_cialo.py --templates DIR --out art/zespol/postac/cialo
-        [--samples 28] [--copy DIR/]   -> OUT/v1_plansza.png, measurements on stdout
+        [--samples 28] [--copy DIR/]   -> OUT/v2_plansza.png, measurements on stdout
 
 Blender axes like lclib: +Z up, the figure faces -Y, its left is +X; 1 unit = 1 stud.
 """
@@ -37,23 +38,27 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import lclib as L  # noqa: E402
 import cialo_b  # noqa: E402
-import cialo_c  # noqa: E402
 
 SKIN, SHIRT, PANTS, SHOE, SOLE = "#D9B596", "#35505E", "#5E5848", "#3E2A1E", "#211A15"
-CLOAK, BRASS, STEEL = "#1E2A44", "#B08D57", "#9AA3AD"
+CLOAK, BRASS, STEEL, BELT = "#1E2A44", "#B08D57", "#9AA3AD", "#4A3020"
 
 RES = (600, 660)  # one tile
 SCALE = 6.2  # orthographic scale (vertical, studs) of every tile
 CENTRE_Z = 2.62  # the camera's centre height (soles at 0)
 
-# rows: (title, pose, yaw (lclib convention: 0 front, -90 the figure's right side, 180 back), camera tilt, dressed)
+# rows: (title, pose, yaw (lclib convention: 0 front, -90 the figure's right side, 180 back), camera tilt, look)
+# look: "naked" skin and boots, "trial" the trial outfit, "kit" trial + cloak, pauldron and belt, "game" the trial
+# outfit from the player's camera
 ROWS = [
-    ("Spoczynek, przód 3/4", "rest", -38.0, 0.0, False),
-    ("Spoczynek, bok", "rest", -90.0, 0.0, False),
-    ("Pod strojem: płaszcz do kolan i naramiennik, 3/4 tył-bok", "rest", 140.0, 0.16, True),
-    ("Chód, przód 3/4", "walk", -38.0, 0.0, False),
+    ("Bez stroju (skóra i buty), przód 3/4", "rest", -38.0, 0.0, "naked"),
+    ("Bez stroju, bok", "rest", -90.0, 0.0, "naked"),
+    ("Strój próbny (koszulka, spodnie, buty), przód 3/4", "rest", -38.0, 0.0, "trial"),
+    ("Płaszcz do kolan, naramiennik na lewym barku i pas, przód 3/4", "rest", -30.0, 0.0, "kit"),
+    ("Chód, przód 3/4", "walk", -38.0, 0.0, "trial"),
+    ("Z kamery gracza: 35 studów, z góry 35°, szary bruk", "rest", 150.0, 0.0, "game"),
 ]
-COLUMNS = [("klocek", "Teraz (klocek)"), ("B", "B: smukłe stylizowane (polecane)"), ("C", "C: heroiczne")]
+COLUMNS = [("klocek", "Teraz (klocek)"), ("B", "Nowe: smukłe stylizowane")]
+GAME_DIST, GAME_PITCH, GAME_FOV = 35.0, 35.0, 52.0  # the figure ~100 px tall in a 660 px tile
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -82,6 +87,7 @@ def materials():
         "cloak": material("cloak", CLOAK),
         "brass": material("brass", BRASS, 0.35, 0.85),
         "steel": material("steel", STEEL, 0.3, 0.85),
+        "belt": material("belt", BELT, 0.6),
     }
 
 
@@ -181,35 +187,51 @@ def ground(body):
 def block_body(templates, mats):
     body = L.load_body(templates)
     L.remove([body.cage])
-    paint = {"UpperTorso": "shirt", "LeftUpperArm": "shirt", "RightUpperArm": "shirt", "LowerTorso": "pants",
+    trial = {"UpperTorso": "shirt", "LeftUpperArm": "shirt", "RightUpperArm": "shirt", "LowerTorso": "pants",
              "LeftUpperLeg": "pants", "RightUpperLeg": "pants", "LeftFoot": "shoe", "RightFoot": "shoe"}
-    for part, ob in body.geo.items():
-        ob.data.materials.clear()
-        ob.data.materials.append(mats[paint.get(part, "skin")])
-    return body, []
+
+    def paint(look):
+        for part, ob in body.geo.items():
+            kind = trial.get(part, "skin")
+            if look == "naked" and kind != "shoe":
+                kind = "skin"
+            ob.data.materials.clear()
+            ob.data.materials.append(mats[kind])
+
+    return body, paint
 
 
 def b_body(templates, mats):
     body = cialo_b.build(templates)
-    swap = {"B_Skin": "skin", "B_Shirt": "shirt", "B_Trousers": "pants", "B_Shoe": "shoe"}
-    for ob in body.geo.values():
-        for i, m in enumerate(ob.data.materials):
-            ob.data.materials[i] = mats[swap.get(m.name, "skin")]
-    return body, []
+    trial = {"B_Skin": "skin", "B_Shirt": "shirt", "B_Trousers": "pants", "B_Shoe": "shoe", "B_Sole": "sole"}
+    slots = {ob: [m.name for m in ob.data.materials] for ob in body.geo.values()}
+
+    def paint(look):
+        for ob, names in slots.items():
+            for i, name in enumerate(names):
+                kind = trial.get(name, "skin")
+                if look == "naked" and kind in ("shirt", "pants"):
+                    kind = "skin"
+                ob.data.materials[i] = mats[kind]
+
+    return body, paint
 
 
-def c_body(templates, mats):
-    body = cialo_c.build(templates)
-    cialo_c.paint_body(body, (mats["skin"], mats["shoe"], mats["sole"]))
-    extra = []
-    for ob, kind in cialo_c.trial_outfit(body):
-        ob.data.materials.clear()
-        ob.data.materials.append(mats[kind])
-        extra.append(ob)
-    return body, extra
+BUILD = {"klocek": block_body, "B": b_body}
 
 
-BUILD = {"klocek": block_body, "B": b_body, "C": c_body}
+def triangles(body, with_head=True):
+    dg = bpy.context.evaluated_depsgraph_get()
+    n = 0
+    for k, ob in body.geo.items():
+        if k == "Head" and not with_head:
+            continue
+        e = ob.evaluated_get(dg)
+        me = e.to_mesh()
+        me.calc_loop_triangles()
+        n += len(me.loop_triangles)
+        e.to_mesh_clear()
+    return n
 
 
 def measure(body):
@@ -225,6 +247,8 @@ def measure(body):
         "shoulders": 2 * half,
         "width": max(p.x for p in pts) - min(p.x for p in pts),
         "depth": max(p.y for p in pts) - min(p.y for p in pts),
+        "tris": triangles(body),
+        "tris_body": triangles(body, with_head=False),
     }
 
 
@@ -418,6 +442,99 @@ def pauldron(body, extra, mats, over=()):
     return g.object("Pauldron", mats, 0.05, ["steel", "brass"])
 
 
+def belt(body, extra, mats):
+    """A leather belt round the waist (on the shirt's hem line), fitted from outside like the cloak: superellipse
+    rings as wide and deep as the body at that height, pushed off the body; a brass buckle plate in front."""
+    obs = [o for k, o in body.geo.items() if k != "Head"] + extra
+    pts = world_points(obs)
+    bvh = body_bvh(obs)
+    waist = body.arm.matrix_world @ body.arm.data.bones["UpperTorso"].head_local
+    zc = waist.z - 0.04
+    levels = [zc + 0.10, zc + 0.03, zc - 0.03, zc - 0.10]
+    n_exp, nseg = 3.0, 40
+    band = [p for p in pts if abs(p.z - zc) < 0.14 and abs(p.x) < 0.9]
+    yc = (max(p.y for p in band) + min(p.y for p in band)) / 2
+    W = max(abs(p.x) for p in band) + 0.03
+    D = max(abs(p.y - yc) for p in band) + 0.03
+    g = Grid()
+    for z in levels:
+        for j in range(nseg):
+            t = 2 * math.pi * j / nseg
+            c, si = math.cos(t), math.sin(t)
+            g.co.append(Vector((W * math.copysign(abs(c) ** (2 / n_exp), c),
+                                yc + D * math.copysign(abs(si) ** (2 / n_exp), si), z)))
+    push_out(g.co, bvh, 0.03)
+    for r in range(len(levels) - 1):
+        for j in range(nseg):
+            i0, i1 = r * nseg + j, r * nseg + (j + 1) % nseg
+            g.faces.append((i0, i0 + nseg, i1 + nseg, i1))
+            g.mat.append(0)
+    ob = g.object("Belt", mats, 0.04, ["belt"])
+    # the buckle: a brass frame plate on the front (the -y side), a little proud of the belt
+    front = min(p.y for p in g.co) - 0.045
+    bk = Grid()
+    hw, hh = 0.13, 0.12
+    for x, z in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
+        bk.co.append(Vector((x, front, zc + z)))
+    bk.faces.append((0, 1, 2, 3))
+    bk.mat.append(0)
+    buckle = bk.object("Buckle", mats, 0.035, ["brass"])
+    return [ob, buckle]
+
+
+def cobbles(mats):
+    """A grey cobbled square for the player's-camera row (brick texture in object space, ~1.2 x 0.7 stud stones)."""
+    mat = bpy.data.materials.new("cobbles")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.9
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.inputs["Color1"].default_value = (*L.hex_rgb("#7C7F84"), 1)
+    br.inputs["Color2"].default_value = (*L.hex_rgb("#5F6267"), 1)
+    br.inputs["Mortar"].default_value = (*L.hex_rgb("#3A3B3E"), 1)
+    br.inputs["Scale"].default_value = 0.42
+    br.inputs["Mortar Size"].default_value = 0.025
+    br.inputs["Bias"].default_value = 0.0
+    nt.links.new(tc.outputs["Object"], br.inputs["Vector"])
+    nt.links.new(br.outputs["Color"], bsdf.inputs["Base Color"])
+    me = bpy.data.meshes.new("Ground")
+    s = 400.0  # past the horizon of the 35-degree view
+    me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)])
+    me.materials.append(mat)
+    ob = L.link(bpy.data.objects.new("Ground", me))
+    ob.hide_render = True
+    return ob
+
+
+def shoot_game(cam, key, warm, path):
+    """The player's camera: perspective, GAME_DIST studs from the figure's chest, GAME_PITCH degrees from above,
+    from behind 3/4 (yaw of the row)."""
+    from PIL import Image
+
+    sc = bpy.context.scene
+    yaw = math.radians(ROWS[-1][2])
+    pitch = math.radians(GAME_PITCH)
+    target = Vector((0, 0, 2.6))
+    d = Vector((math.sin(yaw) * math.cos(pitch), -math.cos(yaw) * math.cos(pitch), math.sin(pitch)))
+    cam.data.type = "PERSP"
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.angle = math.radians(GAME_FOV)
+    cam.location = target + d * GAME_DIST
+    cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    ky = yaw + math.radians(-40)
+    aim(key, -Vector((math.sin(ky), -math.cos(ky), 1.1)))
+    wy = yaw + math.radians(115)
+    aim(warm, -Vector((math.sin(wy), -math.cos(wy), 0.35)))
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    cam.data.type = "ORTHO"
+    im = Image.open(path).convert("RGB")
+    os.remove(path)
+    return im
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # the sheet
 
@@ -437,24 +554,27 @@ def dashed(d, y, x0, x1, colour, dash=14, gap=9, width=2):
 
 
 def compose(tiles, lines, meas, path):
-    """tiles[row][col] images; lines[row] = [(y pixel, label)] or None; meas[col] = measurements."""
+    """tiles[row][col] images; lines[row][col] = [(y pixel, label)] or None; meas[col] = measurements."""
     from PIL import Image, ImageDraw
 
     w, h = RES
-    pad, head, band, foot = 14, 150, 44, 40
-    W = 3 * w + 4 * pad
+    ncol = len(COLUMNS)
+    pad, head, band, foot = 14, 186, 44, 70
+    W = ncol * w + (ncol + 1) * pad
     H = head + len(tiles) * (band + h) + foot
     out = Image.new("RGB", (W, H), (34, 38, 46))
     d = ImageDraw.Draw(out)
-    d.text((pad, 14), "Ciało gracza: porównanie sylwetek (ta sama kamera, skala, światło i strój próbny)",
-           font=font(30, True), fill=(236, 238, 242))
+    d.text((pad, 14), "Ciało gracza: teraz i nowe", font=font(32, True), fill=(236, 238, 242))
+    d.text((pad + 520, 24), "ta sama kamera, skala, światło i kolory", font=font(21), fill=(170, 178, 192))
     for c, (key, title) in enumerate(COLUMNS):
         x = pad + c * (w + pad)
         m = meas[key]
         colour = (250, 214, 140) if key == "B" else (236, 238, 242)
-        d.text((x + 6, 64), title, font=font(27, True), fill=colour)
-        d.text((x + 6, 104), "wzrost %.2f · barki %.2f · z rękami %.2f" % (m["height"], m["shoulders"], m["width"]),
+        d.text((x + 6, 64), title, font=font(28, True), fill=colour)
+        d.text((x + 6, 106), "wzrost %.2f · barki %.2f · z rękami %.2f" % (m["height"], m["shoulders"], m["width"]),
                font=font(21), fill=(190, 198, 212))
+        d.text((x + 6, 138), "trójkąty %d (bez głowy %d)" % (m["tris"], m["tris_body"]), font=font(21),
+               fill=(190, 198, 212))
     y = head
     for r, row in enumerate(tiles):
         d.text((pad, y + 9), "%d. %s" % (r + 1, ROWS[r][0]), font=font(23, True), fill=(214, 220, 232))
@@ -462,13 +582,15 @@ def compose(tiles, lines, meas, path):
         for c, im in enumerate(row):
             x = pad + c * (w + pad)
             out.paste(im, (x, y))
-            if lines[r]:
+            if lines[r][c]:
                 for ly, label in lines[r][c]:
                     dashed(d, y + ly, x, x + w, (255, 255, 255))
                     d.text((x + w - 8, y + ly - 5), label, font=font(17), fill=(250, 250, 250), anchor="rb")
         y += h
-    d.text((pad, H - foot + 8), "Linie przerywane: podeszwa, linia barków i czubek głowy klocka. Jednostka: stud. "
-           "Wszystkie trzy ciała stoją podeszwami na tej samej ziemi.", font=font(19), fill=(170, 178, 192))
+    d.text((pad, H - foot + 8), "Linie przerywane: podeszwa, linia barków i czubek głowy klocka. Jednostka: stud.",
+           font=font(19), fill=(170, 178, 192))
+    d.text((pad, H - foot + 36), "Oba ciała stoją podeszwami na tej samej ziemi; głowa-klocek ta sama.",
+           font=font(19), fill=(170, 178, 192))
     out.save(path)
     return path
 
@@ -482,43 +604,52 @@ def main():
     a = ap.parse_args()
     templates = a.templates.rstrip("/") + "/"
     os.makedirs(a.out, exist_ok=True)
-    tiles = [[None] * 3 for _ in ROWS]
-    lines = [[None] * 3 if not ROWS[r][4] else None for r in range(len(ROWS))]
+    ncol = len(COLUMNS)
+    tiles = [[None] * ncol for _ in ROWS]
+    lines = [[None] * ncol for _ in ROWS]
     meas = {}
     ref = None
     for c, (key, _title) in enumerate(COLUMNS):
         L.clear()
         mats = materials()
-        body, extra = BUILD[key](templates, mats)
+        body, paint = BUILD[key](templates, mats)
+        paint("trial")
         lift = ground(body)
         m = meas[key] = measure(body)
         if ref is None:
             ref = m
         print("%s: height %.3f, shoulders (torso) %.3f, width with arms %.3f, depth %.3f, shoulder line %.3f, "
-              "lifted %.3f" % (key, m["height"], m["shoulders"], m["width"], m["depth"], m["shoulder_z"], lift))
+              "lifted %.3f, triangles %d (without the head %d)" % (
+                  key, m["height"], m["shoulders"], m["width"], m["depth"], m["shoulder_z"], lift, m["tris"],
+                  m["tris_body"]))
+        L.set_pose(body, "rest")
+        bl = belt(body, [], mats)
+        cl = cloak(body, bl, mats, m)  # the cloak over the belt, the pauldron over the cloak
+        kit = bl + [cl, pauldron(body, bl, mats, over=[cl])]
+        for ob in kit:
+            ob.shadow_terminator_normal_offset = 0.1
+        gr = cobbles(mats)
         cam, kl, wl = setup_scene(a.samples)
         tmp = os.path.join(a.out, "_t.png")
-        for r, (_t, pose, yaw, tilt, dressed) in enumerate(ROWS):
-            if dressed:
-                continue
+        for r, (_t, pose, yaw, tilt, look) in enumerate(ROWS):
+            paint("naked" if look == "naked" else "trial")
+            for ob in kit:
+                ob.hide_render = look != "kit"
+            gr.hide_render = look != "game"
             L.set_pose(body, pose)
+            if look == "game":
+                tiles[r][c] = shoot_game(cam, kl, wl, tmp)
+                continue
             tiles[r][c] = shoot(cam, kl, wl, yaw, tilt, tmp)
             lines[r][c] = [(to_pixel(cam, (0, 0, z))[1], lab) for z, lab in (
                 (0.0, "podeszwa"), (ref["shoulder_z"], "bark klocka"), (ref["top"], "czubek klocka"))]
         L.set_pose(body, "rest")
-        cl = cloak(body, extra, mats, m)
-        kit = [cl, pauldron(body, extra, mats, over=[cl])]  # the pauldron over the cloak
-        for ob in kit:
-            ob.shadow_terminator_normal_offset = 0.1
-        for r, (_t, pose, yaw, tilt, dressed) in enumerate(ROWS):
-            if dressed:
-                tiles[r][c] = shoot(cam, kl, wl, yaw, tilt, tmp)
-    path = compose(tiles, lines, meas, os.path.join(a.out, "v1_plansza.png"))
+    path = compose(tiles, lines, meas, os.path.join(a.out, "v2_plansza.png"))
     print("SHEET", path)
     if a.copy:
         os.makedirs(a.copy, exist_ok=True)
-        shutil.copyfile(path, os.path.join(a.copy, "v1_plansza.png"))
-        print("COPY", os.path.join(a.copy, "v1_plansza.png"))
+        shutil.copyfile(path, os.path.join(a.copy, "v2_plansza.png"))
+        print("COPY", os.path.join(a.copy, "v2_plansza.png"))
 
 
 if __name__ == "__main__":
