@@ -29,10 +29,18 @@ end
 
 -- Owner 2026-12-09: the compact view's lines besides its statistic rows (those all show, never "+N more").
 local STAT_ROWS: { [string]: boolean } = { stat = true, bonus = true, lost = true }
+-- Owner 2026-12-15: the main rows (damage, magic damage, attacks per second, DPS; armour) stand in the statistics'
+-- columns, one block that counts as the one main line it was.
 local function others(lines: { any }): number
 	local n = 0
+	local main = false
 	for _, line in lines do
-		if not (STAT_ROWS[line.role] and not line.main) then
+		if line.main then
+			if not main then
+				n += 1
+			end
+			main = true
+		elseif not STAT_ROWS[line.role] then
 			n += 1
 		end
 	end
@@ -156,10 +164,11 @@ T.describe("TooltipModel order (S134g)", function()
 		T.expect(string.find(bow, Locale.T("itemCat.weaponRanged1h", nil, "pl"), 1, true) ~= nil).toBe(true)
 		local staff = TooltipModel.build(sample("staff_60", Rarities.COMMON), nil, { lang = "en" }).lines[2].text
 		T.expect(string.find(staff, Locale.T("itemCat.weaponRanged2h", nil, "en"), 1, true) ~= nil).toBe(true)
-		-- level 1 items leave the level out; the rarity line carries the upgrade
+		-- owner 2026-12-15: the upgrade "+N" stands in the name only, not again in the rarity line
 		local upgraded = sample("sword1h_60", Rarities.LEGENDARY, 3)
-		local rarity = TooltipModel.build(upgraded, nil, { lang = "pl" }).lines[3].text
-		T.expect(string.find(TooltipModel.plain(rarity), "+3", 1, true) ~= nil).toBe(true)
+		local upLines = TooltipModel.build(upgraded, nil, { lang = "pl" }).lines
+		T.expect(string.find(TooltipModel.plain(upLines[1].text), "+3", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(TooltipModel.plain(upLines[3].text), "+3", 1, true)).toBeNil()
 		local potion = TooltipModel.build(sample("potion_hp_2", Rarities.COMMON), nil, { lang = "pl" }).lines
 		T.expect(potion[3].text)
 			.toBe(TooltipModel.rarityLine(sample("potion_hp_2", Rarities.COMMON), Items.get("potion_hp_2") :: any, "pl"))
@@ -233,7 +242,7 @@ T.describe("TooltipModel reroll mark (S134j)", function()
 			end
 		end
 		T.expect(#marked).toBe(1)
-		T.expect(marked[1].text).toBe(TooltipModel.bonusText("pl", "critChance", 2))
+		T.expect({ marked[1].label, marked[1].value }).toEqual({ Locale.T("tipStat.critChance", nil, "pl"), "+2,0%" })
 		local roles: { string } = {}
 		for _, line in after do
 			if line.role ~= "rerollCount" then
@@ -540,12 +549,19 @@ T.describe("TooltipModel hint and comparison (S68)", function()
 		return n
 	end
 
-	T.it("the details hint needs an input", function()
+	-- owner 2026-12-15: the S68 details panel is gone from the tooltip (2026-12-09), so no line points at it
+	T.it("no details hint in any view", function()
 		local item = sample("sword1h_30", Rarities.HEROIC)
-		T.expect(count(TooltipModel.build(item, nil, { lang = "pl" }).lines, "detailsHint")).toBe(0)
-		T.expect(count(TooltipModel.build(item, nil, { lang = "pl", input = "touch" }).lines, "detailsHint")).toBe(1)
-		local mouse = TooltipModel.build(item, nil, { lang = "en", input = "mouse", detailsKey = "Alt" }).lines
-		T.expect(count(mouse, "detailsHint")).toBe(1)
+		for _, ctx: any in
+			{
+				{ lang = "pl" },
+				{ lang = "pl", input = "touch" },
+				{ lang = "en", input = "mouse", detailsKey = "Alt" },
+				{ lang = "en", input = "mouse", detailsKey = "Alt", view = "compact" },
+			}
+		do
+			T.expect(count(TooltipModel.build(item, nil, ctx).lines, "detailsHint")).toBe(0)
+		end
 	end)
 
 	-- S134g (F2, owner 2026-10-15): `equipped` alone gives "Zastąpi: <name>" without numbers and the two-hander note
@@ -723,15 +739,15 @@ T.describe("TooltipModel compact view (2026-10-21)", function()
 			local full = TooltipModel.build(sword, nil, { lang = "pl", class = "Warrior" }).lines
 			local short = TooltipModel.build(sword, nil, ctxFor("sword1h_60")).lines
 			local first = firstOf(short)
-			for _, role in { "speedDps", "element", "traitName", "trait", "fxTitle", "fx", "fxPool", "rarityBonus" } do
+			for _, role in { "speed", "element", "traitName", "trait", "fxTitle", "fx", "fxPool", "rarityBonus" } do
 				T.expect({ role, first[role] }).toEqual({ role, nil })
 			end
+			-- owner 2026-12-15: the damage and the DPS are rows in the statistics' columns
 			local stats = ItemRoll.itemStats(sword)
 			local weapon = stats.weapon :: any
-			local dps =
-				Locale.T("tooltip.compact.dps", { dps = TooltipModel.decimal(TooltipModel.dps(weapon), 1, "pl") }, "pl")
-			T.expect(short[first.mainShort].text)
-				.toBe(`{Locale.T("tooltip.damage", { dmg = weapon.dmg }, "pl")} · {dps}`)
+			T.expect({ short[first.stat].label, short[first.stat].value, short[first.stat].main })
+				.toEqual({ Locale.T("tipStat.damage", nil, "pl"), tostring(weapon.dmg), true })
+			T.expect(short[first.dps].value).toBe(TooltipModel.decimal(TooltipModel.dps(weapon), 1, "pl"))
 			-- the trait line of the full view is inside the short lines; 2026-10-31 (Studio check: a mythic tooltip ran past
 			-- 14 lines) the skill effects are one line of their names, what they do is in the full view
 			local shortText: { string } = {}
@@ -983,16 +999,18 @@ T.describe("TooltipModel joins a rolled line into its base stat", function()
 		local base = ItemRoll.itemStats(plain).base.armor
 		local item = made("armor_heavy_60", Rarities.HEROIC, { { stat = "armor", v = -10 }, { stat = "str", v = 3 } })
 		local lines = TooltipModel.build(item, nil, { lang = "pl" }).lines
-		for _, line in lines do
-			T.expect(line.text == TooltipModel.bonusText("pl", "armor", -10)).toBe(false)
-		end
 		local main
+		local armorRows = 0
 		for _, line in lines do
 			if line.main then
 				main = line
 			end
+			if line.label == Locale.T("tipStat.armor", nil, "pl") then
+				armorRows += 1
+			end
 		end
-		T.expect(string.find(main.text, `<b>{base - 10}</b>`, 1, true) ~= nil).toBe(true)
+		T.expect(armorRows).toBe(1)
+		T.expect(main.value).toBe(tostring(base - 10))
 		local more = TooltipModel.build(item, nil, { lang = "pl", view = "more" }).lines
 		local split = false
 		for _, line in more do
@@ -1003,8 +1021,121 @@ T.describe("TooltipModel joins a rolled line into its base stat", function()
 		local compared = TooltipModel.build(item, nil, { lang = "pl", compare = { plain } }).lines
 		for _, line in compared do
 			if line.main then
-				T.expect(string.find(line.text, "-10", 1, true) ~= nil).toBe(true)
+				T.expect(TooltipModel.plain(line.delta :: string)).toBe(`({TooltipModel.MINUS}10)`)
 			end
 		end
+	end)
+end)
+
+-- Owner 2026-12-15 (audit przedmioty-opisy P1-P6): one row per stat in fixed columns, "After equipping" in the more view.
+T.describe("TooltipModel rows in columns (owner 2026-12-15)", function()
+	local function rowsOf(lines: { TooltipModel.Line }, label: string): { TooltipModel.Line }
+		local out: { TooltipModel.Line } = {}
+		for _, line in lines do
+			if line.kind == "row" and line.label == label then
+				table.insert(out, line)
+			end
+		end
+		return out
+	end
+
+	T.it("flat life and % life are one row; a legendary line joins the regular line of its stat", function()
+		local item = made("ring_60", Rarities.LEGENDARY, {
+			{ stat = "hp", v = 100 },
+			{ stat = "hpPct", v = 1.4 },
+			{ stat = "dropBonus", v = 4 },
+			{ stat = "leg_dropBonus", v = 12 },
+		})
+		local lines = TooltipModel.build(item, nil, { lang = "pl" }).lines
+		local life = rowsOf(lines, Locale.T("tipStat.maxHp", nil, "pl"))
+		T.expect(#life).toBe(1)
+		T.expect(life[1].value).toBe("+100 +1,4%")
+		local loot = rowsOf(lines, Locale.T("tipStat.dropBonus", nil, "pl"))
+		T.expect(#loot).toBe(1)
+		T.expect({ loot[1].value, loot[1].tier }).toEqual({ "+16%", "legendary" })
+		-- the more view writes the range of each line under the joined row
+		local more = TooltipModel.build(item, nil, { lang = "pl", view = "more" }).lines
+		local ranges = 0
+		for n, line in more do
+			if line.kind == "row" and line.label == loot[1].label then
+				local k = n + 1
+				while more[k] and more[k].role == "range" do
+					ranges += 1
+					k += 1
+				end
+			end
+		end
+		T.expect(ranges).toBe(2)
+	end)
+
+	T.it("a row's change has both parts when both change, each in its colour", function()
+		local item = made("ring_60", Rarities.HEROIC, { { stat = "hp", v = 100 }, { stat = "hpPct", v = 1 } })
+		local worn = made("ring_60", Rarities.HEROIC, { { stat = "hp", v = 80 }, { stat = "hpPct", v = 2 } })
+		worn.uid = "worn"
+		local lines = TooltipModel.build(item, nil, { lang = "pl", compare = { worn } }).lines
+		local life = rowsOf(lines, Locale.T("tipStat.maxHp", nil, "pl"))[1]
+		T.expect(life.deltaTone).toBe("mixed")
+		T.expect(TooltipModel.plain(life.delta :: string)).toBe(`(+20 · {TooltipModel.MINUS}1,0%)`)
+	end)
+
+	T.it("every short row name fits its column (20 characters, pl and en)", function()
+		for _, lang in { "pl", "en" } do
+			local data: { [string]: string } = require(`../src/shared/Data/Localization/{lang}`) :: any
+			local n = 0
+			for key, text in data do
+				if string.sub(key, 1, 8) == "tipStat." then
+					n += 1
+					T.expect({ key, lang, TooltipModel.visible(text) <= 20 }).toEqual({ key, lang, true })
+				end
+			end
+			T.expect(n > 60).toBe(true)
+		end
+	end)
+
+	T.it("After equipping: only in the more view, 1-4 totals that change, computed like the server", function()
+		local worn = made("armor_heavy_60", Rarities.COMMON, {})
+		worn.uid = "worn"
+		local better = made("armor_heavy_60", Rarities.COMMON, { { stat = "hp", v = 150 } }, 5)
+		local wornStats = ItemRoll.itemStats(worn)
+		local derived: TooltipModel.Derived = {
+			level = 60,
+			stats = { str = 10, dex = 10, int = 10, vit = 10 } :: any,
+			mods = { flat = table.clone(wornStats.flat), pct = table.clone(wornStats.pct) },
+		}
+		local ctx: any = { lang = "pl", class = "Warrior", level = 60, compare = { worn }, derived = derived }
+		ctx.view = "compact"
+		local compact = TooltipModel.build(better, nil, ctx).lines
+		for _, line in compact do
+			T.expect(line.role == "after" or line.role == "afterTitle").toBe(false)
+		end
+		ctx.view = "more"
+		local more = TooltipModel.build(better, nil, ctx).lines
+		local after: { TooltipModel.Line } = {}
+		for _, line in more do
+			if line.role == "after" then
+				table.insert(after, line)
+			end
+		end
+		T.expect(#after >= 1 and #after <= TooltipModel.AFTER_MAX).toBe(true)
+		local life = rowsOf(after, Locale.T("tipStat.maxHp", nil, "pl"))[1]
+		T.expect(life ~= nil).toBe(true)
+		T.expect(string.find(life.value :: string, TooltipModel.ARROW, 1, true) ~= nil).toBe(true)
+		T.expect(life.deltaTone).toBe("good")
+		-- an identical copy changes nothing: no box
+		local copy = made("armor_heavy_60", Rarities.COMMON, {})
+		local same = TooltipModel.build(copy, nil, ctx).lines
+		for _, line in same do
+			T.expect(line.role == "after" or line.role == "afterTitle").toBe(false)
+		end
+	end)
+
+	T.it("one price: at a merchant the offer replaces the value", function()
+		local item = sample("sword1h_30", Rarities.HEROIC)
+		local lines = TooltipModel.build(item, nil, { lang = "pl", merchantOpen = true }).lines
+		local roles: { [string]: number } = {}
+		for _, line in lines do
+			roles[line.role] = (roles[line.role] or 0) + 1
+		end
+		T.expect({ roles.sellFor, roles.value }).toEqual({ 1, nil })
 	end)
 end)
