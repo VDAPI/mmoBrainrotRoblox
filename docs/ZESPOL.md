@@ -188,4 +188,9 @@ Najpierw wygląd: miasto, góry, domy, areny, mapy i całe UI. Potwory zostają 
   przechodzi na ten tryb.
 - **C. UI całe**: HUD, okna, ramki, ikony (jedna rodzina wyglądu z przewodnika).
 - **D. Areny i Plac Czempionów**, potem **E. mapy** (Łąki, Mroczny Las, Popielne, Mroźny Szczyt) i jaskinie.
+**Kierunek świata (właściciel 2026-12-15 12:11):** gra ma być bardziej otwarta. Mniej skakania portalami między
+małymi, kwadratowymi mapami; zamiast tego większe, połączone tereny ze ścieżkami, którymi się idzie, a zejście z
+nich blokują naturalnie góry, skały i las (i potwory). Każdy obszar `teren-kompozytor` + `dyrektor-swiat` projektują
+pod to: najpierw szkic połączeń i ścieżek, potem detal.
+
 Każdy obszar to osobny wątek-Producent; Studio i Blender na PC dzielą się blokadą (§7).
