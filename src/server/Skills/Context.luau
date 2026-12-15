@@ -1185,7 +1185,13 @@ function Context.new(
 			local function faceKey(index: number): string
 				return "@skills.face." .. names[index]
 			end
-			for _, ally in ctx.alliesInCircle(root.Position, skill.radius or 30) do
+			-- Kapłan A (K): Golden Touch's selfOnlyDice, the faces land on the caster only
+			local receivers = Drawbacks.diceAllies(
+				ctx.alliesInCircle(root.Position, skill.radius or 30),
+				player,
+				services.PassiveHook(player, Drawbacks.HOOKS.selfOnlyDice)
+			)
+			for _, ally in receivers do
 				local entity = Entity.GetPlayerEntity(ally)
 				if not entity then
 					continue

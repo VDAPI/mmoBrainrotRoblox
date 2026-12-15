@@ -1313,6 +1313,7 @@ return {
 	["skills.diceToastTwo"] = "Rzut Kośćmi: {a} i {b}",
 	["skills.dice.streakToast"] = "Passa! Rzut Kośćmi: {face} (×{mul})",
 	["skills.dice.noReroll"] = "Nie masz ściany do przerzucenia.",
+	["skills.coin.emptyPurse"] = "Sakwa jest pusta.",
 	["skills.wheelToast"] = "Koło Fortuny wskazuje: {face}",
 	["skills.angelSave"] = "Anioł Stróż ocalił cię od śmierci.",
 	-- Class paths (S57, ROZWOJ 2.2-2.10)
