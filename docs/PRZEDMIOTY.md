@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych c9dca703 (`wiki/src/data/meta.json`).
+> Odcisk danych a1402872 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1183,7 +1183,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Kieł Dzika | 7 | — | kowal (200 przepisów) |
 | Krucze Pióro | 7 | — | kowal (54 przepisów), alchemik (3 receptur) |
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
-| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
+| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (2 receptur) |
 | Kora Enta | 28 | — | kowal (60 przepisów) |
 | Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (3 receptur) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
@@ -1194,19 +1194,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Lodopłetwy | 110 | — | — |
 | Magmopłetwy | 55 | — | — |
 | Szczupak | 14 | — | — |
-| Mroźna Łuska | 120 | — | kowal (392 przepisów) |
+| Mroźna Łuska | 120 | — | kowal (392 przepisów), alchemik (1 receptur) |
 | Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
-| Ucho Goblina | 10 | — | kowal (6 przepisów) |
-| Rdzeń Golema | 70 | — | kowal (15 przepisów) |
+| Ucho Goblina | 10 | — | kowal (6 przepisów), alchemik (3 receptur) |
+| Rdzeń Golema | 70 | — | kowal (15 przepisów), alchemik (1 receptur) |
 | Proch z Kurhanu | 30 | — | kowal (25 przepisów) |
 | Pióro Harpii | 115 | — | kowal (21 przepisów) |
-| Ognik | 28 | zbieractwo | alchemik (6 receptur) |
-| Szronolist | 60 | zbieractwo | alchemik (6 receptur) |
-| Wiązówka | 5 | zbieractwo | alchemik (5 receptur) |
-| Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
-| Psianka | 12 | zbieractwo | alchemik (6 receptur) |
+| Ognik | 28 | zbieractwo | alchemik (10 receptur) |
+| Szronolist | 60 | zbieractwo | alchemik (10 receptur) |
+| Wiązówka | 5 | zbieractwo | alchemik (14 receptur) |
+| Księżycowy Płatek | 120 | zbieractwo | alchemik (7 receptur) |
+| Psianka | 12 | zbieractwo | alchemik (4 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (1 receptur) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (6 receptur) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
@@ -1214,19 +1214,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (3 receptur) |
 | Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów), alchemik (2 receptur) |
 | Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów), alchemik (2 receptur) |
-| Żarzące Serce | 200 | — | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (1 receptur) |
-| Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (2 receptur) |
+| Żarzące Serce | 200 | alchemik | kowal (240 przepisów), alchemik (4 receptur) |
+| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (9 receptur) |
+| Serce Starodrzewu | 40 | alchemik | kowal (90 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | alchemik | kowal (241 przepisów), alchemik (3 receptur) |
 | Gwiezdny Metal | 600 | — | kowal (54 przepisów), alchemik (1 receptur) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
 | Pajęczy Jedwab | 12 | — | kowal (40 przepisów), alchemik (2 receptur) |
-| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (2 receptur) |
+| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (3 receptur) |
 | Jad Ropuchy | 6 | — | kowal (50 przepisów), alchemik (3 receptur) |
 | Kieł Trolla | 28 | — | kowal (125 przepisów) |
-| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (1 receptur) |
+| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (2 receptur) |
 | Wiedźmi Talizman | 34 | — | kowal (15 przepisów) |
 | Wilcza Skóra | 4 | — | kowal (24 przepisów), alchemik (2 receptur) |
 | Skóra Wywerny | 65 | — | kowal (60 przepisów) |
@@ -1279,6 +1279,21 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Eliksir Odporności na Błyskawice | Mikstura | 1 | — | — | 60 |
 | Eliksir Odporności na Truciznę | Mikstura | 1 | — | — | 60 |
 | Wędka | Narzędzie | 1 | Użyj, by wziąć ją do ręki (broń się schowa). Potrzebna do łowienia. | 300 | 25 |
+| Duży Napar Energii | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Energii | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Energii | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Życia | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Życia | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Życia | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Duży Napar Many | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
+| Wielki Napar Many | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
+| Potężny Napar Many | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Olej Myśliwego | Mikstura | 15 | — | — | 1 |
+| Olej Łowcy Potworów | Mikstura | 25 | — | — | 1 |
+| Smocza Smoła | Mikstura | 70 | — | — | 1 |
+| Olej Kamieniołupa | Mikstura | 50 | — | — | 1 |
+| Olej Kata | Mikstura | 30 | — | — | 1 |
+| Srebrny Olej | Mikstura | 35 | — | — | 1 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 1 | — | 60 | 15 |

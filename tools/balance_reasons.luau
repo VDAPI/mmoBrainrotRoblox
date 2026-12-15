@@ -3005,20 +3005,46 @@ return {
 		["LootTables:byId.marshWitch.materials*"] = {
 			{ session = "S92", why = "new part cursed_bone (J1, SWIAT §2)" },
 		},
+		["Recipes:byId.stone_map_perm.gold"] = {
+			{
+				session = "ALCH-1",
+				why = "owner 2026-12-15: everlasting Map Stone 500k -> 200k, still a prestige item (150-200k)",
+			},
+		},
 		["Recipes:byId.blessing_warrior_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_hunter_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_sage_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_guardian_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		["Recipes:byId.blessing_fortune_3.ingredients*"] = {
 			{ session = "S92", why = "Rare blessing with a Dark Forest part (J2, LINE_INGREDIENT_RARE)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Moonpetal (30) instead of the Firebloom",
+			},
 		},
 		-- S93: the Scorched Wastes 45-70 and Azgor (docs/archiwum/sesje/S93.md, docs/SESJE.md S93; the R.ashen.* rows of
 		-- tests/Balance.luau targetsS93 and targetsRegion)
@@ -3182,18 +3208,38 @@ return {
 				session = "S93",
 				why = "Epic blessing with a Scorched Wastes part (J2, LINE_INGREDIENT_EPIC: magma_shard)",
 			},
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_hunter_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: toad_venom)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_sage_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: cursed_bone)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_guardian_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: thick_hide)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		["Recipes:byId.blessing_fortune_4.ingredients*"] = {
 			{ session = "S93", why = "Epic blessing with a region part (J2, LINE_INGREDIENT_EPIC: crow_feather)" },
+			{
+				session = "ALCH-1",
+				why = "audit P2: the herb of the tier's level, the Firebloom (45) instead of the Frostleaf",
+			},
 		},
 		-- S94: the Frost Peaks 70-100, Vaelgrath and the endgame (docs/archiwum/sesje/S94.md; docs/SESJE.md S94)
 		["Bosses:byId.vaelgrath.atkMul"] = {
@@ -3455,6 +3501,61 @@ return {
 			{
 				session = "2026-12-10",
 				why = "owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold",
+			},
+		},
+		-- ALCH-1 (alchemia wariant B, owner 2026-12-15): three alchemists (Ysolde, Fabian, Orvel), new recipes and items
+		["Blessings:OIL*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: weapon oils (Fabian), +6 % damage against one monster family for 30 min real time like a blessing, one per family from the family's level (animal 15, beast 25, humanoid 30, undead 35, elemental 50, dragon 70); about one vs_ affix line",
+			},
+		},
+		["Items/Consumables:[oil_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: the six weapon oils (Blessings.OILS), bound, never sold, level = the family's",
+			},
+		},
+		["Items/Consumables:[herbal_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: Fabian's herbal draughts, Large / Great / Mighty HP, mana and energy: the ordinary potion's level and sell price, +15 % restored, bound, not in any shop",
+			},
+		},
+		["Recipes:byId.herbal_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: herbal draughts in batches of 20 for the healer's price of 20 ordinary potions + 6 herbs of the potion's level, 10 min (the gain is for gathering, not a discount)",
+			},
+		},
+		["Recipes:byId.oil_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: weapon oils: 4 herbs of the family's region + 2-3 parts its monsters drop + 50 gold x level, 10 min",
+			},
+		},
+		["Recipes:byId.exchange_*"] = {
+			{
+				session = "ALCH-1",
+				why = "new: Orvel's rare material exchange, 3 of a higher region's rare for 1 of a lower one's (never up, never into the frost core, star metal or a Legend Core), 100 gold x the source's level, 10 min",
+			},
+		},
+		["Recipes:byId.blessing_*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P7: Blessing V from level 85 (7 Frostleaf, a frost core, a Legend Core, 15 000 gold, 30 min); audit P2: herbs of the tier's level (II Meadowsweet, III Moonpetal, IV Firebloom), sage's line part the goblin ear (13) instead of the Moonpetal (30)",
+			},
+		},
+		["Recipes:byId.scroll_protection*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P2/P6: the Scroll of Protection (level 20) takes the Nightshade (20) instead of the Moonpetal (30), moved to Orvel's 'Inne' tab",
+			},
+		},
+		["Recipes:ORDER_SIZES*"] = {
+			{
+				session = "ALCH-1",
+				why = "audit P3: an order of 1, 3 or 5 takes one queue place, its cost, time and result x n (not the everlasting stones)",
 			},
 		},
 		["Skills/Mage:[meteorStorm].breakpoints[10].a.add.radius"] = {

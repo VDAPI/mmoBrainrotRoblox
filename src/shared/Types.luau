@@ -194,6 +194,9 @@ export type CharacterData = {
 	mana: number,
 	energy: number,
 	blessing: { id: string, expiresAt: number }?,
+	-- ALCH-1: the weapon oil beside the blessing (Data/Blessings.OILS, OilService): family and Clock expiry; nil = none
+	-- (no migration)
+	oil: { family: string, expiresAt: number }?,
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
 	bossRuns: { [string]: BossRun },
 	bossPity: { [string]: BossPity },
@@ -201,7 +204,8 @@ export type CharacterData = {
 	worldBossPity: number?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
-	alchemy: { { recipeId: string, readyAt: number } },
+	-- ALCH-1: `n` = the order's size (Data/Recipes.ORDER_SIZES; nil = 1, older orders), cost, time and result x n
+	alchemy: { { recipeId: string, readyAt: number, n: number? } },
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)

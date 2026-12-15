@@ -6825,3 +6825,24 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+### Alchemia: trzej alchemicy, ALCH-1 (właściciel 2026-12-15, wariant B, pakiet 1)
+- Trzech alchemików z usługą `alchemy`, receptura ma `npc` z grupy (`Data/Recipes.NPC_GROUPS`): Ysolde `blessing`,
+  Fabian Destylator (`alchemist_distiller`) `potion`/`elixir`/`oil`, Orvel (`alchemist_transmuter`)
+  `travel`/`material`/`exchange`. Jedno okno `alchemy`, zakładki z NPC otwarcia; serwer zleca tylko u właściciela
+  receptury (`alchemy.error.otherNpc`), kolejka jedna (3 / VIP 4), odbiór u każdego.
+- Zlecenie ×1/×3/×5 (`Recipes.ORDER_SIZES`, `orderSize`): jedno miejsce, koszt, czas i wynik ×n, zamówienie trzyma `n`
+  (nil = 1, bez migracji). Wieczne kamienie zawsze ×1 (`single`).
+- Błog. V od 85 (Szronolist ×7, `rare_frostcore`, `legend_core`, 15 000 zł, 30 min). Zioła stopni wg poziomu: II też
+  Wiązówka (Psianka rośnie od 20), III Księżycowy Płatek, IV Ognik; mędrzec I–II ucho goblina zamiast Płatka; Zwój
+  Ochrony z Psianką. Części linii III/IV już były z krainy stopnia (zostają).
+- Napary Destylatora (`herbal_<zasób>_<3..5>`): poziom i cena sprzedaży jak zwykła mikstura, +15 % przywracania, partia
+  20 za cenę Mireli ×20 + 6 ziół, 10 min, wiązane (siła w walce). Pasek mikstur i Auto-Mikstura biorą je jak zwykłe.
+- Oleje na broń (`Blessings.OILS`, `oil_<rodzina>`, `OilService`): slot `character.oil` obok błogosławieństwa, 30 min
+  czasu rzeczywistego, +6 % przez hak `vs_<rodzina>` (sumuje się z liniami przedmiotów i bestiariuszem), jeden naraz
+  (nowy zastępuje), wiązane, bez sprzedaży; ikona w rzędzie efektów HUD (`Hud/BlessingIcon`).
+- Wymiana Orvela: 3 rzadkie materiały wyższej krainy za 1 niższej (6 receptur), nigdy na `rare_frostcore`,
+  `rare_starmetal`, `legend_core`. Części Legendarne (po kilka na krainę) bez wymiany: za dużo wierszy.
+- Okno: Ysolde = 5 kafli linii, pigułki I–V, efekt skrótem (pełne liczby pod (i)) i jeden wiersz; Fabian i Orvel =
+  zakładki + lista. Składniki jako żetony (ikona + ile/potrzeba, licznik do „potrzeba”). Stopka: ×1/×3/×5, „Tylko gotowe”
+  (nie u Ysolde), „Odbierz wszystko”. Zakładki Orvela: Kamienie · Inne (Zwój Ochrony, przemiany) · Wymiana.
+- Sesje rund zespołu („ALCH-1”) są w `tests/Balance.sessionNumber` po sesjach datowanych.

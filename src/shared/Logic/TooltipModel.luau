@@ -59,6 +59,7 @@ local Combat = require("../Data/Combat")
 local Config = require("../Config")
 local Crafting = require("../Data/Crafting")
 local Elements = require("../Data/Elements")
+local Families = require("../Data/Families")
 local Format = require("../Util/Format")
 local GatherNodes = require("../Data/GatherNodes")
 local ItemName = require("./ItemName")
@@ -445,7 +446,7 @@ function TooltipModel.categoryKey(def: ItemDef): string
 		return `itemCat.{def.slot or "equipment"}`
 	elseif def.category == "consumable" then
 		local kind = if def.use then def.use.kind else "potion"
-		if kind == "blessing" or kind == "elixir" or kind == "fullElixir" then -- S122: fullElixir
+		if kind == "blessing" or kind == "elixir" or kind == "fullElixir" or kind == "oil" then -- S122, ALCH-1
 			return `itemCat.{kind}`
 		end
 		return "itemCat.potion"
@@ -1087,6 +1088,22 @@ local function elixirLines(b: Builder, def: ItemDef, lang: string)
 	)
 end
 
+-- ALCH-1: a weapon oil (Data/Blessings.OILS): the bonus against its family and how long it lasts.
+local function oilEffect(lang: string, family: string): string
+	local def = Families.get(family)
+	local name = if def then Locale.T(def.nameKey, nil, lang) else family
+	return Locale.T("tooltip.oil", { pct = Blessings.OIL_VALUE, family = name }, lang)
+end
+
+local function oilLines(b: Builder, def: ItemDef, lang: string)
+	local family = def.use and def.use.target
+	if not family then
+		return
+	end
+	b.add("effect", oilEffect(lang, family), "dark", { font = "bold" })
+	b.add("rules", Locale.T("tooltip.oil.rules", { min = Blessings.OIL_DURATION // 60 }, lang), "muted")
+end
+
 -- Stones and scrolls: what they do (regional dungeon stones use their own description).
 local function useEffectLines(b: Builder, def: ItemDef, lang: string): boolean
 	local use = def.use
@@ -1299,6 +1316,8 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 		blessingLines(b, d, lang)
 	elseif use and use.kind == "elixir" then
 		elixirLines(b, d, lang)
+	elseif use and use.kind == "oil" then
+		oilLines(b, d, lang)
 	else
 		described = useEffectLines(b, d, lang)
 	end
@@ -2132,6 +2151,8 @@ function TooltipModel.statLine(item: ItemInstance, def: ItemDef?, lang: string?)
 				{ stat = statName(language, use.target), value = Blessings.ELIXIR_VALUE },
 				language
 			)
+		elseif use and use.kind == "oil" and use.target then
+			return oilEffect(language, use.target)
 		end
 		return nil
 	end

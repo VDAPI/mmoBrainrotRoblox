@@ -28,7 +28,17 @@ export type WeaponStats = {
 export type UseEffect = {
 	-- S122: "fullElixir" = Elixir of Wholeness, restores everything; PotionService, Logic/FullElixir
 	-- S134d: "autoGrind" = Scroll of the Hunt, Config.AutoGrind.scrollSeconds into the Auto Hunt bank (AutoGrindService)
-	kind: "potion" | "teleport" | "scroll" | "blessing" | "elixir" | "fullElixir" | "autoGrind" | "rod" | "none",
+	-- ALCH-1: "oil" = a weapon oil (Data/Blessings.OILS, OilService), target = the monster family
+	kind: "potion"
+		| "teleport"
+		| "scroll"
+		| "blessing"
+		| "elixir"
+		| "fullElixir"
+		| "autoGrind"
+		| "rod"
+		| "oil"
+		| "none",
 	resource: ("hp" | "mana" | "energy")?,
 	amount: number?,
 	target: string?, -- teleport / scroll specifics (S06–S07)

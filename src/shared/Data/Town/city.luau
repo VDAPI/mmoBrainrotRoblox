@@ -363,6 +363,9 @@ local city: Types.City = {
 		jeweler = { x = -166, z = 23, facing = 0, at = "kuznia", noSign = true },
 		fence = { x = -126, z = 33, facing = 0, at = "zbrojownia" },
 		alchemist = { x = -200, z = 22, facing = 180, at = "apteka" },
+		-- ALCH-1 (owner 2026-12-15): Ysolde's two fellow alchemists in front of the pharmacy, until the city build places them
+		alchemist_distiller = { x = -192, z = 26, facing = 180, at = "apteka", noSign = true },
+		alchemist_transmuter = { x = -208, z = 26, facing = 180, at = "apteka", noSign = true },
 		guard1 = { x = 270, z = -16, facing = 270 },
 		guard2 = { x = 270, z = 16, facing = 270 },
 		vendor_warrior = { x = -210, z = -205, facing = 135, at = "donzon" },

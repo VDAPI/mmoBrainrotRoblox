@@ -16916,3 +16916,17 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## ALCH-1: alchemia, pakiet 1 „trzej alchemicy” (2026-12-15, gałąź alch/mistrzowie)
+- Dane: `Data/Recipes` (`npc`, `NPC_GROUPS`, `groupsOf`, `ORDER_SIZES`, `orderSize`, `single`; Błog. V, napary, oleje,
+  wymiana, zioła wg poziomu), `Data/Blessings` (`OILS`, `OIL_VALUE`, `OIL_DURATION`), `Data/Items/Consumables`
+  (`herbal_*`, `oil_*`), `Items/Types` (`use.kind = "oil"`), `Data/Npcs` + `NpcLooks` + `NpcStyles` + `Town/city`
+  (Fabian, Orvel przed apteką, `noSign`), `Types` (`character.oil`, `alchemy[].n`), `Logic/Time.Order.n`.
+- Serwer: `AlchemyService` (receptura tylko u swojego NPC, rozmiar zlecenia, toasty per alchemik), nowy `OilService`
+  (użycie oleju, hak `vs_<rodzina>`, wygasanie). Remote `StartRecipe` (+`integer?`).
+- Klient: `AlchemyWindow` przepisane (kafle i pigułki Ysolde, żetony składników, stopka ×n / „Tylko gotowe”),
+  `GearLayout.ALCHEMY` + `alchemyRow` + `alchemyBless`, `Hud/BlessingIcon` (ikona oleju), `TooltipModel` (olej),
+  `ItemIcons` (olej = flakon eliksiru). Teksty pl/en w bloku „alchemia: mistrzowie (2026-12-15)” + poprawki P8.
+- Testy: `alchemy.spec` (Błog. V, zioła wg poziomu, NPC grup, ×n, napary, oleje, wymiana), `gearlayout.spec` (żetony,
+  stopka, kafle), `data.spec` (liczba itemów); `tools/balance_reasons` (ALCH-1), wiki przegenerowana.
+- Nie zrobione: wymiana części Legendarnych w obrębie krainy, ceny wiecznych kamieni (osobna decyzja), budynek apteki.
