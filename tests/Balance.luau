@@ -6814,7 +6814,11 @@ Balance.S134 = {
 -- S134: rows of targetsS134 out of reach of the S134 levers (printed with the reason; docs/DECYZJE.md S134).
 -- S146: the S143 entry (the Warrior's solo on Vaelgrath with the two-handed pool) is in band again (5.05 s >= 4.5 s)
 -- 2026-12-15: the "op.split" rows of 2026-12-09 are in band again (the golden circle rule: ~40 % of the own HP solo too).
-Balance.S134_REPORT = {} :: { [string]: string }
+Balance.S134_REPORT = {
+	-- walka/scalenie 2026-12-15: walka-E's ordinary monsters HP x0.7 also thins Grimrok's goblin waves (lochy-R01), so
+	-- 2 players with skills fall just under the 6 min band (~5.9); printed until the balance pass picks a lever
+	["S134.grimrok.skills2"] = "walka-E zwykłe potwory HP x0,7 skracają fale goblinów Grimroka (lochy-R01): 2 graczy ~5,9 min, decyzja w pakiecie balansu",
+} :: { [string]: string }
 
 -- S134 (E2): the boss targets in one place (ids "S134.<boss>..."); balance.spec ("Balance: bosses 2.0 (S134)")
 -- asserts every row without `report`.

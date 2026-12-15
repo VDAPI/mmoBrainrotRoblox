@@ -825,7 +825,7 @@ end
 local function markDeath(owner: Player, dead: any, position: Vector3, effect: any, left: number)
 	local hooks: { [string]: number } = {}
 	for _, id in Mark.HOOKS do
-		hooks[id] = hook(owner, id)
+		hooks[id :: string] = hook(owner, id :: string)
 	end
 	local pay = Mark.payout(hooks, StatService.GetValue(owner, "maxMana"))
 	local alive = not ResourceService.IsDead(owner)

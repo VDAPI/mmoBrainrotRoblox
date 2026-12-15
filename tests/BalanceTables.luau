@@ -2621,28 +2621,6 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
-	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
-		before = 9.524335693,
-		after = 9.772786176,
-		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
-		before = 9.497986837,
-		after = 9.745748466,
-		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
-	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
-	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
-		before = 129.9929034,
-		after = 64.99645171,
-		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
-	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
-	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
-		before = 129.9929034,
-		after = 64.99645171,
-		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
-	},
 	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
 		before = 0.1156774216,
 		after = 0.08379705761,
@@ -3518,56 +3496,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 100,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
-	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
-		before = 0.5047823277,
-		after = 0.5112072797,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
-		before = 9.897692701,
-		after = 10.02367215,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
-		before = 0.8899157903,
-		after = 0.9036608606,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
-		before = 17.44932922,
-		after = 17.7188404,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
-		before = 1.161937798,
-		after = 1.181323806,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
-		before = 22.78309408,
-		after = 23.16321188,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
-		before = 0.07201092668,
-		after = 0.07242575985,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
-		before = 1.411978955,
-		after = 1.420112938,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
-		before = 0.2231985964,
-		after = 0.2250067926,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
-		before = 4.376443066,
-		after = 4.411897895,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
 		after = 0.9123833148,
@@ -3575,12 +3503,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
 		before = 0.5047823277,
-		after = 0.4401371233,
+		after = 0.4419684047,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
 		before = 9.897692701,
-		after = 30.28119184,
+		after = 30.40718299,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
@@ -3590,13 +3518,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
 		before = 0.8899157903,
-		after = 0.6775135614,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.6814307927,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
 		before = 17.44932922,
-		after = 46.61256013,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 46.88206348,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.094544849,
@@ -3605,13 +3533,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
 		before = 1.161937798,
-		after = 0.824366081,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.8298909795,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
 		before = 22.78309408,
-		after = 56.71593265,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 57.09604262,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.047140357,
@@ -3620,12 +3548,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
 		before = 0.04994701876,
-		after = 0.06149116681,
+		after = 0.06154773416,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
 		before = 0.9793533091,
-		after = 4.230558432,
+		after = 4.234450234,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Heroiczne do klasy/h (Elity)"] = {
@@ -3635,22 +3563,22 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
 		before = 0.07201092668,
-		after = 0.08344719646,
+		after = 0.08356552612,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
 		before = 1.411978955,
-		after = 5.741121188,
+		after = 5.749262203,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
 		before = 0.2231985964,
-		after = 0.2370891097,
+		after = 0.2376046807,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
 		before = 4.376443066,
-		after = 16.31160025,
+		after = 16.34707125,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
 	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|2 graczy HP"] = {
@@ -9105,8 +9033,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|mikstury (najwięcej)"] = {
 		before = 7.078807274,
-		after = 22.22453309,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 25.36892034,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|3|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9115,13 +9043,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|3|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.0518564137,
-		after = 0.6630897974,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.6509129506,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|3|walka s"] = {
 		before = 209.0035485,
-		after = 202.6441856,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 235.742648,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
@@ -9130,8 +9058,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|mikstury (najwięcej)"] = {
 		before = 5.759342685,
-		after = 18.04502131,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 23.46565093,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|4|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9140,13 +9068,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|4|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04922122212,
-		after = 0.6283891852,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.6509917299,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|4|walka s"] = {
 		before = 179.3597051,
-		after = 173.8399426,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 218.0293694,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -9155,8 +9083,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|mikstury (najwięcej)"] = {
 		before = 4.401317629,
-		after = 13.77472385,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 19.88540115,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|5|największy cios / HP"] = {
 		before = 0.4469362115,
@@ -9165,18 +9093,18 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok bez wsparcia (S91)|5|przyjmowane / podtrzymanie (najgorszy)"] = {
 		before = 0.04764179566,
-		after = 0.607584531,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 0.6510586919,
+		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok bez wsparcia (S91)|5|walka s"] = {
 		before = 141.7199113,
-		after = 137.3584457,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 184.7442975,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
 		before = 129.9929034,
-		after = 90.96714053,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 45.48357027,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
@@ -9185,13 +9113,13 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|walka min"] = {
 		before = 22.12014929,
-		after = 29.45116027,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 28.69310076,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
 		before = 129.9929034,
-		after = 90.96714053,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 45.48357027,
+		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
 		before = 102.0629113,
@@ -9200,8 +9128,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|walka min"] = {
 		before = 22.12014929,
-		after = 29.45116027,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 28.69310076,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|cios do uniknięcia Mag"] = {
 		before = 0.7636364211,
@@ -9215,13 +9143,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 74.51535643,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
-		before = 9.497986837,
-		after = 10.49281964,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 58.21330872,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
 		before = 0.9778271246,
@@ -9240,13 +9163,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|tank obrażenia/s"] = {
 		before = 56.11480082,
-		after = 74.61212197,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
-		before = 9.524335693,
-		after = 10.521952,
-		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 58.16993604,
+		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3; walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
 		before = 1.007161938,
@@ -9270,8 +9188,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
 		before = 6.106334606,
-		after = 5.923759651,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6.891447919,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|wspólny cios Mag"] = {
 		before = 0.6518847497,
@@ -9295,8 +9213,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|walka min"] = {
 		before = 6.156153709,
-		after = 5.972079086,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6.9476564,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|wspólny cios Mag"] = {
 		before = 0.6714412922,
@@ -9320,8 +9238,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
 		before = 4.969330195,
-		after = 4.819944841,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6.045186475,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
 		before = 0.4889135623,
@@ -9345,8 +9263,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|walka min"] = {
 		before = 5.062194397,
-		after = 4.910048157,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 6.15821452,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|4|wspólny cios Mag"] = {
 		before = 0.5035809692,
@@ -9363,15 +9281,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 16.99038723,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|tank obrażenia/s"] = {
-		before = 45.74554212,
-		after = 43.22002622,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
 		before = 4.057716802,
-		after = 3.936232891,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 5.29516864,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|wspólny cios Mag"] = {
 		before = 0.3911308498,
@@ -9388,15 +9301,10 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 17.24486964,
 		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
 	},
-	["Grimrok w modelu S83 / S87 (S91)|5|tank obrażenia/s"] = {
-		before = 45.74554212,
-		after = 43.22002622,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
 		before = 4.11942388,
-		after = 3.99612038,
-		why = "walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
+		after = 5.375756446,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|wspólny cios Mag"] = {
 		before = 0.4028647753,
@@ -10485,8 +10393,8 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Kotwica L20 (S91)|T-SK6 Grimrok (Uzdrowiciel lochowy na Obrońcy)|R1"] = {
 		before = 1.789726389,
-		after = 1.938668077,
-		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+		after = 1.727863023,
+		why = "2026-12-11: DoT/HoT deliver every tick (owner), totals trimmed; 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); walka/scalenie 2026-12-15: the combat lanes (walka-E pace) merged on main's dungeon audit (lochy-R01 Grimrok)",
 	},
 	["Kotwica L20 (S91)|Warrior base.loadout|EHP"] = {
 		before = 45.87449591,
@@ -13142,51 +13050,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 1804.476776,
 		after = 3944.769577,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead; walka-E 2026-12-15 (owner): short rest 3 %/s, potions as a share of the pool every 6 s, ordinary monsters HP x0.7, level advantage from 3 levels, expToNext x4.9, ordinary loot x0.3",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
-		before = 4.0577168018,
-		after = 5.4166525502,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
-		before = 4.11942388,
-		after = 5.4990599455,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
-		before = 6.1063346055,
-		after = 7.0740228735,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4|walka min"] = {
-		before = 5.0621943974,
-		after = 6.3103607597,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|5|walka s"] = {
-		before = 141.7199113162,
-		after = 189.0244760107,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|3|walka s"] = {
-		before = 209.0035485012,
-		after = 242.0002613813,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3|walka min"] = {
-		before = 6.1561537087,
-		after = 7.1317310231,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|4|walka s"] = {
-		before = 179.3597050916,
-		after = 223.4189529872,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
-		before = 4.9693301954,
-		after = 6.1945718297,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 } :: { [string]: AllowedDiff }
 

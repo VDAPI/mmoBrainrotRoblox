@@ -7240,3 +7240,13 @@
   konta „auto” = z góry na dotyku, swobodna na PC; stare konta zostają przy „free”. Celowanie przeciąganiem: start i
   anulowanie 30 pkt, pełny zasięg 90 pkt (`PhoneHud.AIM`). Przesuwanie stron palcem po łuku i dymek z nazwą (P8) pominięte
   (reguła GUST „Funkcje”; kolizja z celowaniem).
+
+## 2026-12-15 walka/scalenie: siedem pasów walki na main
+- scalenie: Elita rzuca słabszą kopię zdolności rodzaju z audytu elit (`MonsterAbilities.own`, ELITE_OWN), zwykły potwór
+  lekką wersję walka-D (`MonsterMind.light`); efekty żywiołu od Elit (walka-D) zostają. Kolor Elity `#FFC94D` (audyt elit).
+- scalenie: ekran śmierci walka-F + z main karta „Pokonał cię gracz” (stoi w miejscu karty walka-F, gdy jest), „Wróć do
+  walki (n)” przy wejściu do lochu, znak rangi z `Nameplate.badge` (korona bossa); powrót w walce z bossem z
+  `Config.Boss.returnHp`, 1 HP tylko w płatnym miejscu śmierci.
+- scalenie: HP ×0,7 zwykłych potworów (walka-E) skraca fale goblinów Grimroka (lochy-R01): 2 graczy z umiejętnościami
+  ~5,9 min wobec pasma 6–8; wiersz `S134.grimrok.skills2` tylko w raporcie do decyzji pakietu balansu.
+- scalenie: Mistrz Wędkarz o 20° dalej przy chacie Wita (jego tabliczka stała za tabliczką Wita, `npcplates.spec`).

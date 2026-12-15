@@ -197,7 +197,7 @@ describe("Trade (audit 2026-12-15)", function()
 		for i = 1, 5 do
 			list = Trade.pushHistory(list, Trade.record(`t{i}`, i, "Kasia", 7, { sword(`g{i}`) }, {}, i, 0), 3)
 		end
-		assert(list)
+		assert(list, "the history list")
 		expect(#list).toBe(3)
 		expect(list[1].id).toBe("t5")
 		expect(list[3].id).toBe("t3")

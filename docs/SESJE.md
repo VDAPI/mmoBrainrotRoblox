@@ -17127,3 +17127,12 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   `SkillController` (`PhoneHud.AIM`); `CameraController`, `AccountSchema`, `GameMenu` (kamera „auto”);
   `ScreenController` (adapter „Cel”); `Logic/WorldLayout` (panel łowienia omija wyższy łuk). Testy: `phonehud.spec`,
   `skillcostbadge.spec`.
+
+### walka/scalenie (2026-12-15): pasy E, D, A, B, C, F, G na main
+- Gałąź `walka/scalenie` z main, siedem `merge --no-ff` w kolejności E, D, A, B, C, F, G; konflikty rozwiązane
+  semantycznie (opis w wiadomościach commitów), bloki wspólne (Localization, Definitions, balance_reasons, DECYZJE, SESJE)
+  z obu stron. Po scaleniu: `ALLOWED_1_20_DIFFS` na nowo (`quest_budget allowed`), `wikidump`, kontrakty i budżet questów
+  aktualne.
+- Poprawki bramki: typy luau-lsp (CoinService, CombatService, SkillService, Dice), selene (GuildService, trade.spec),
+  `LootController` (`bodyAt` walka-B obok `chest` skrzyni bossa), `DeathScreen` (`hasCard` = karta zabójcy), textcaps D
+  (`effect.fromSkill`), `Areas/meadows` (miejsce Mistrza Wędkarza), `Balance.S134_REPORT` (Grimrok 2 graczy).

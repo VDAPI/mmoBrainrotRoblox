@@ -557,7 +557,7 @@ local function spawnBag(data: { [string]: any })
 	local yaw = (seed % 3600) / 3600 * math.pi * 2
 	-- walka-B: the drop lands just past the dead body's edge towards us (fanned with drops of the same moment), and
 	-- flies there out of its chest
-	local spot, chest = landingSpot(position)
+	local spot, bodyAt = landingSpot(position)
 	local ground = CFrame.new(groundAt(spot)) * CFrame.Angles(0, yaw, 0)
 	local built = LootModel.build(look, ground, color, seed, low)
 	local model = built.model
@@ -693,8 +693,8 @@ local function spawnBag(data: { [string]: any })
 		holdAt = 0,
 	}
 	bags[data.id] = view
-	if view.entering and chest then
-		view.fly = built.rest:PointToObjectSpace(chest)
+	if view.entering and bodyAt then
+		view.fly = built.rest:PointToObjectSpace(bodyAt)
 	end
 	if view.entering then
 		-- the first frame already shows the look at its entry's start

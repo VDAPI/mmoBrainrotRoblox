@@ -19,5 +19,9 @@ return {
 		{ pattern = "^path%.[%w_]+%.[%w_]+%.desc$", surface = "details" },
 		{ pattern = "^path%.[%w_]+%.[%w_]+%.short$", surface = "skillShort" },
 	},
-	known = {},
+	known = {
+		-- walka-C (merge 2026-12-15): the effect tip's "who: skill" line under Hud's effect icons (UI/EffectTip), two
+		-- sample names; it wraps inside the tip
+		["effect.fromSkill"] = { chars = 34 },
+	},
 }

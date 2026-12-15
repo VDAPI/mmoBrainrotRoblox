@@ -198,7 +198,7 @@ local AUTO_ROLL_POLL = 0.5
 -- Kaplan A I1: every die face name of the roll skills (SetDiceFace accepts these)
 local DICE_FACES: { [string]: boolean } = {}
 for _, def in SkillData.byId do
-	for _, effect in def.effects or {} do
+	for _, effect in (def.effects or {}) :: { any } do
 		if effect.face then
 			DICE_FACES[effect.face] = true
 		end
@@ -409,7 +409,7 @@ local function syncCharges(rt: Runtime, skillId: string, t: number)
 	end
 	Roll.chargesNow(entry.state, t, entry.cd, entry.max)
 	local ready = Roll.nextReady(entry.state, t)
-	rt.cooldowns[skillId] = if ready > t then ready else nil
+	rt.cooldowns[skillId] = (if ready > t then ready else nil) :: any
 end
 
 -- Spends a charge of a cast (cooldown just computed). Without cdCharges (> 1) the skill's charges are dropped and the

@@ -151,7 +151,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			ignored:set(false)
 		end
 	end)
-	local hasKiller = scope:Computed(function(use): boolean
+	local hasCard = scope:Computed(function(use): boolean
 		return use(death) ~= nil and use(pvpDeath) ~= nil and not use(ignored)
 	end)
 
@@ -265,7 +265,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	end)
 
 	-- The card ----------------------------------------------------------------------------------------------
-	local hasCard = scope:Computed(function(use): boolean
+	local hasRecap = scope:Computed(function(use): boolean
 		local r = use(recap)
 		return r ~= nil and (r.kind == "fall" or r.nameKey ~= nil or r.name ~= nil or r.blowKey ~= nil)
 	end)
@@ -349,7 +349,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		BackgroundColor3 = Theme.Iron.Raised,
 		BackgroundTransparency = 0.15,
 		Visible = scope:Computed(function(use): boolean
-			return use(hasCard) and not use(hasKiller) -- the killer's card names a player killer itself
+			return use(hasRecap) and not use(hasCard) -- the killer's card names a player killer itself
 		end),
 		ZIndex = 51,
 		[Children] = {
@@ -498,7 +498,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Position = UDim2.fromScale(0.5, 0.5),
 		-- phones: 92% of the width, at most DEATH.w; P7: taller by the killer's card
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasKiller)))
+			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))
 		end),
 		BackgroundTransparency = 1,
 		ZIndex = 51,
@@ -508,7 +508,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			scope:New("UIScale")({
 				Scale = scope:Computed(function(use): number
 					local size: Vector2 = use(Scale.HudSize)
-					return HudZones.deathScale(size.Y, use(hasKiller))
+					return HudZones.deathScale(size.Y, use(hasCard))
 				end),
 			}),
 			scope:New("UIListLayout")({
@@ -530,7 +530,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			KillerCard(scope, {
 				LayoutOrder = 1,
 				Card = pvpDeath,
-				Shown = hasKiller,
+				Shown = hasCard,
 				OnIgnore = function()
 					ignored:set(true)
 				end,

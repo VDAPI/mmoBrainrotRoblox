@@ -63,7 +63,7 @@ local random = Random.new() -- looks only (where a coin lies, how it turns)
 local function rulesOf(player: Player): Coin.Rules?
 	local hooks: { [string]: number } = {}
 	for _, key in Coin.HOOKS do
-		hooks[key] = SkillService.PassiveHook(player, key)
+		hooks[key :: string] = SkillService.PassiveHook(player, key :: string)
 	end
 	return Coin.rules(hooks)
 end
