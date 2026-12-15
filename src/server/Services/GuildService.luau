@@ -773,7 +773,18 @@ local function onGlobal(message: Bus.Message)
 			keepUntil = 0,
 		})
 	elseif message.op == "accepted" then
-		task.spawn(adopt, target, guildId)
+		if char.guildId and char.guildId ~= guildId then
+			-- joined another guild meanwhile: the first one wins, the late membership goes away
+			local key = Guild.memberKey(target.UserId, char.id)
+			task.spawn(mutate, guildId, function(guild: GuildData?): (boolean, string?)
+				if guild and not guild.disbanded and guild.members[key] and guild.leaderCharId ~= key then
+					return Guild.leave(guild, key)
+				end
+				return false, "unchanged"
+			end)
+		else
+			task.spawn(adopt, target, guildId)
+		end
 	elseif message.op == "rejected" then
 		local asks = char.guildAsks
 		if asks and asks[guildId] then
