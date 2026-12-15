@@ -437,7 +437,9 @@ local function drawPreview(skill: SkillData.SkillDef, point: Vector3?)
 		def = table.clone(def)
 		def.radius = grown
 	end
-	local color = Color3.fromHex((Classes.get(skill.class) :: any).color)
+	-- walka-telegrafy P4 (2026-12-15): the aim preview is pale (red on the ground means an enemy's danger), tinted by the
+	-- class colour
+	local color = Color3.fromHex((Classes.get(skill.class) :: any).color):Lerp(Color3.new(1, 1, 1), 0.65)
 	local feet = root.Position - Vector3.new(0, 2.8, 0)
 	local target = point or (root.Position + root.CFrame.LookVector * 10)
 	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)

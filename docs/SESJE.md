@@ -17064,3 +17064,14 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   `Logic/Potions`, `Logic/MonsterStats` (para Elit), `Logic/Loot`, `Logic/Damage` (pancerz w %, `DerivedList`).
 - UI: `Hud/PotionBar` (Z życie, X zasób klasy, błysk, „A”, licznik żółty <10, pulsujący Z), `Hud/DrinkPop`, `Hud/RestMark`
   (⚔/☾), `Hud/LowHpVignette` (`SpawnProtected`, `LowHpPain`), `UI/PotionFeedback`, `Sfx ui.potion`.
+
+### walka-D: potwory, telegrafy, statusy od elit (2026-12-15)
+- Audyty walka-ai (P1–P7), walka-telegrafy (P1–P6), walka-statusy P5. Dane: `Data/Temperaments` (nowy),
+  `Data/MonsterAbilities` (`light`), `Data/Combat` (opis uniku), `Data/Sfx` (`ui.slip`, `combat.interrupt`). Logika:
+  `Logic/MonsterMind` + `tests/monstermind.spec`.
+- Serwer: `Entities/Monster` (temperament, „!” z linią wzroku, rozstawienie co 72°, krok w tył łucznika, zryw ×1,35,
+  ucieczka, próg zmiany celu 110/130%, lekka zdolność, przerwanie czaru), `MonsterService` (wołanie sąsiedniej grupy,
+  groźba z leczenia ½ za HP), `CombatService` (statusy żywiołu od Elit, `teleCancel` z `ip`, „slip”, `alert`).
+- Klient: `Vfx/MonsterCue` (nowy: „!”, „Przerwano!”, „Wymknąłeś się!” ze śladem), `CombatFxController` (rozdział zdarzeń,
+  pękający krąg, baner tylko dla zagrożonych), `Vfx/BossCastBar` (⚡ i mosiężna ramka, czerwony „Przerwano”),
+  `Vfx/Library.telegraph` i `SkillController` (blade obrysy), `Hud/CastBar` (ikona, sekundy, bursztyn, czerwony błysk).

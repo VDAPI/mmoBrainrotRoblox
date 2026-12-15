@@ -86,8 +86,10 @@ return table.freeze({
 	-- Who sees damage numbers / hit effects.
 	fxRadius = 80,
 	-- S159 (owner 2026-10-21, "a blow you can see coming"): a monster's regular blow winds up this long before it lands
-	-- (the clients pose the draw, "aw"); the interval between blows stays. A target that stepped farther than
-	-- reach x windReach + windSlack (flat studs) by then is missed. Ranged blows fly as projectiles after the draw.
+	-- (the clients pose the draw, "aw"); the interval between blows stays. A target farther than reach x windReach +
+	-- windSlack (flat studs) by then is missed: a lag and teleport guard, NOT a dodge rule. walka-ai P4 (2026-12-15, owner):
+	-- a regular blow is avoided by the dodge STAT (as in Margonem); moving avoids only red circles and projectiles.
+	-- Ranged blows fly as projectiles after the draw.
 	-- S159a: an Elite II's throw at a fleeing target is drawn back too (a throw / a spell the target can see coming).
 	-- Studio review 2026-10-21 (owner: monsters strike without a wind-up): 0.45 / 0.35 / 0.5 -> 0.55 / 0.5 / 0.6, so the
 	-- draw (windup - Logic/Gait.STRIKE_SECONDS) lasts 0.41 s of a melee blow, 0.36 s of a shot; an Elite, an Elite II

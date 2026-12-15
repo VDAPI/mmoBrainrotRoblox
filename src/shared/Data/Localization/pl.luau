@@ -13208,4 +13208,9 @@ return {
 	["hud.combat.rest"] = "Odpoczynek",
 	["hud.combat.rest.more"] = "Życie i mana wracają {pct}% na sekundę.",
 	["character.armorShare"] = "−{pct}% obrażeń od zwykłych ciosów potworów na Twoim poziomie", -- walka-E: the armour row's (i)
+	-- walka-D (2026-12-15): monster cues and telegraphs
+	["combat.slip"] = "Wymknąłeś się!",
+	["combat.interrupt"] = "Przerwano!",
+	["cast.interruptedBar"] = "Przerwano",
+	["cast.interruptible"] = "⚡ {name}",
 }

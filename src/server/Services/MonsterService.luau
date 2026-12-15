@@ -39,6 +39,7 @@ local Rng = require(Shared.Logic.Rng)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Spawns = require(Shared.Data.Spawns)
 local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
+local Temperaments = require(Shared.Data.Temperaments)
 local Types = require(Shared.Types)
 
 local log = Log.new("MonsterService")
@@ -66,6 +67,9 @@ export type Handlers = {
 	damaged: ((monster: Monster.Monster, player: Player, dealt: number) -> ())?,
 	-- S162e: the monster evades (Logic/Pursuit: it cannot reach `player`): the "Evade" text over it
 	evaded: ((monster: Monster.Monster, player: Player?) -> ())?,
+	-- walka-ai P5: "!" over a monster that noticed `player`; walka-telegrafy P1: a stun broke a cast
+	alerted: ((monster: Monster.Monster, player: Player) -> ())?,
+	interrupted: ((monster: Monster.Monster, ability: MonsterAbilities.Ability, area: CFrame?) -> ())?,
 }
 
 type SpawnerRuntime = {
@@ -94,6 +98,7 @@ type SpawnerRuntime = {
 	leader: boolean?,
 	leaderKind: string?,
 	leaderAt: number?,
+	helpAt: number?, -- walka-ai P1: os.clock of its last shout for help (or of being called), Temperaments.RULES.helpGap
 }
 
 local SLEEP_DESPAWN = 90
@@ -221,6 +226,30 @@ local function groundAt(position: Vector3): Vector3
 	return if hit then hit.Position else position
 end
 
+-- walka-ai P1: the nearest other group with a living member not fighting yet whose centre lies within `radius` studs of
+-- `position` and that has not shouted or been called within Temperaments.RULES.helpGap; nil = none.
+local function nearestGroup(own: SpawnerRuntime, position: Vector3, radius: number, now: number): SpawnerRuntime?
+	local best: SpawnerRuntime? = nil
+	local bestDistance = radius
+	for _, spawner in spawners do
+		if spawner == own or not spawner.awake or now - (spawner.helpAt or -math.huge) < Temperaments.RULES.helpGap then
+			continue
+		end
+		local d = (spawner.origin - position).Magnitude
+		if d > bestDistance then
+			continue
+		end
+		for _, member in spawner.alive do
+			if member:IsAlive() and member.state == "idle" then
+				best = spawner
+				bestDistance = d
+				break
+			end
+		end
+	end
+	return best
+end
+
 local context: Monster.Context = {
 	findPlayers = function(position: Vector3, radius: number): { Player }
 		return EntityService.PlayersNear(position, radius)
@@ -264,9 +293,28 @@ local context: Monster.Context = {
 		if not spawner then
 			return
 		end
+		-- walka-ai P1: a temperament that shouts (humanoids) calls the nearest other group once per helpGap; the called
+		-- group is marked first, so its own members' engage calls nobody further (no chains)
+		local now = os.clock()
+		local help = monster.temper.help
+		local called: SpawnerRuntime? = nil
+		if help and now - (spawner.helpAt or -math.huge) >= Temperaments.RULES.helpGap then
+			spawner.helpAt = now
+			called = nearestGroup(spawner, monster:Position(), help, now)
+			if called then
+				called.helpAt = now
+			end
+		end
 		for _, member in spawner.alive do
 			if member ~= monster and member:IsAlive() and member.threat[player] == nil then
 				member:AddThreat(player, 0)
+			end
+		end
+		if called then
+			for _, member in called.alive do
+				if member:IsAlive() and member.threat[player] == nil then
+					member:AddThreat(player, 0)
+				end
 			end
 		end
 	end,
@@ -343,6 +391,18 @@ local context: Monster.Context = {
 	groundAt = groundAt,
 	-- S162e: an evading monster sheds its debuffs (and takes no new ones, StatusEffectService.Apply); the clients show
 	-- "Evade" over it
+	alerted = function(monster, player)
+		local alerted = handlers and handlers.alerted
+		if alerted then
+			alerted(monster, player)
+		end
+	end,
+	interrupted = function(monster, ability, area)
+		local interrupted = handlers and handlers.interrupted
+		if interrupted then
+			interrupted(monster, ability, area)
+		end
+	end,
 	evaded = function(monster, player)
 		if monster.entity then
 			StatusEffectService.Cleanse(monster.entity)
@@ -1171,6 +1231,19 @@ function MonsterService.Start()
 		end
 	end)
 	RunService.Heartbeat:Connect(tick)
+	-- walka-ai P7: healing a player draws the attention of the monsters fighting that player (Temperaments.RULES
+	-- healThreat per HP healed; one pass over the living monsters per heal, no new loop per frame)
+	ResourceService.Healed:Connect(function(target: Player, amount: number, source: Player?, kind: string?)
+		if kind ~= "heal" or not source or source == target or amount <= 0 then
+			return
+		end
+		local threat = amount * Temperaments.RULES.healThreat
+		for _, monster in monsters do
+			if monster.threat[target] ~= nil and monster:IsAlive() and monster.state ~= "return" then
+				monster:AddThreat(source, threat)
+			end
+		end
+	end)
 	log:info("%d spawners loaded", #spawners)
 end
 

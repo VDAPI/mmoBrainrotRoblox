@@ -13210,4 +13210,9 @@ return {
 	["hud.combat.rest"] = "Resting",
 	["hud.combat.rest.more"] = "Health and mana come back {pct}% a second.",
 	["character.armorShare"] = "−{pct}% damage from ordinary monster blows at your level", -- walka-E: the armour row's (i)
+	-- walka-D (2026-12-15): monster cues and telegraphs
+	["combat.slip"] = "You slipped out!",
+	["combat.interrupt"] = "Interrupted!",
+	["cast.interruptedBar"] = "Interrupted",
+	["cast.interruptible"] = "⚡ {name}",
 }

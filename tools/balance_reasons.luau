@@ -54,6 +54,8 @@ local M = {
 		-- S94: the smith recipes (generated from Bases x tiers): only the materials (S94 K2 adds fur and scale)
 		{ path = "Data/Crafting", pick = { "materials" } },
 		{ path = "Data/Families", omit = LOOKS },
+		-- walka-D (2026-12-15): monster temperaments (aggro, help, flee, spread, catch-up run, light abilities, statuses)
+		{ path = "Data/Temperaments" },
 		-- 2026-12-10: feastById repeats `feasts`
 		{ path = "Data/GuildSkills", omit = { "feastById", table.unpack(LOOKS) } },
 		-- S159g: guild levels, guild EXP per activity, weekly goals and their rewards, vault and rank defaults; goalById
@@ -10662,6 +10664,13 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "walka-E: 1.4 -> 1.45, 3 players in an invasion still earn >= 1.0 x grinding with potions (4-6 s ordinary monsters, the short rest)",
+			},
+		},
+		-- walka-D
+		["Temperaments:*"] = {
+			{
+				session = "2026-12-15",
+				why = "walka-ai/telegrafy/statusy (owner accepted): family temperaments, light abilities of normal monsters and Elites, Elite statuses",
 			},
 		},
 	} :: { [string]: { Reason } },

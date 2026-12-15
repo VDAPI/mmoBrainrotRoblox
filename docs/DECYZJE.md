@@ -7145,3 +7145,14 @@
   najgorszy L19 Kapłan 2,97 %), szansa przedmiotu ze zwykłego 0,057 (L10 Unikat na poziom 0,44: cel S32 przy 10 obniżony
   do 0,4, bo wyższa szansa łamie limit 4 Unikatów/h na 20–100); firstHunt 0,6 → 0,65 i gearUp 0,4 → 0,35 (poziom 3 po
   pierwszym polowaniu, ta sama suma); test neutralności bazy questów: ±2 % poniżej 20 (zaokrąglenia ×4,9, baza zamrożona).
+
+## 2026-12-15 walka-D: potwory, telegrafy, statusy od elit
+- walka-D: temperamenty rodzin w jednej tabeli `Data/Temperaments` (aggro, wołanie, ucieczka, podejście); zwierzęta 12 kroków,
+  16 od poz. 10, do poz. 5 nie atakują pierwsze; humanoidy wołają grupę w 20 kroków i uciekają raz przy 25% HP na 3 s;
+  nieumarli i żywiołaki nigdy nie uciekają, żywiołaki rzucają się dopiero z 8 kroków.
+- walka-D: zwykłe potwory i Elity rzucają lekką wersję zdolności rodzaju (×0,7 rozmiaru, ×1,5 ataku, co 10–14 s,
+  zapowiedź ≥ 1 s); efekt żywiołu (trucizna, podpalenie, spowolnienie) nakładają tylko Elity i Elity II, nigdy ogłuszenie.
+- walka-D: zwykły cios omija się statystyką uniku; ruchem kręgi i pociski (opis S159 poprawiony). Ogłuszenie w czasie
+  czaru potwora (poza bossami) przerywa go naprawdę: krąg pęka, „Przerwano!”, pełne odnowienie od przerwania.
+- walka-D: alarm i baner śmiertelnego ciosu tylko dla gracza w obszarze (+4 kroki); obrysy i podgląd celowania gracza
+  blade z kreską koloru klasy.
