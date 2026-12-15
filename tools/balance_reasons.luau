@@ -9076,6 +9076,42 @@ return {
 				why = "audyt-spolecznosc: the feast cost counts at least 3 members",
 			},
 		},
+		["GuildProgress:Rules.ledgerMax"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the bank ledger keeps 250 lines (only bank moves)",
+			},
+		},
+		["GuildProgress:Rules.bankGraceHours"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a rank given less than 48 h ago takes nothing out of the bank",
+			},
+		},
+		["GuildProgress:Rules.bigWithdrawShare"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a withdrawal over 10% of the treasury is a red line in the guild log",
+			},
+		},
+		["GuildProgress:Rules.stackUnit"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, a vault stack counts one item of the daily limit per 25 pieces",
+			},
+		},
+		["GuildProgress:Rules.patronCount"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the 3 biggest givers of a week are its patrons (cosmetic title, no guild EXP)",
+			},
+		},
+		["GuildProgress:Rules.patronDays"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: skarbiec, the patron title lasts 7 days",
+			},
+		},
 		["GuildProgress:FEAST_BONUS_MIN*"] = {
 			{
 				session = "2026-12-15",

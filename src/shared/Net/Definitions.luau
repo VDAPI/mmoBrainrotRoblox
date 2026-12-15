@@ -354,6 +354,9 @@ local Definitions: { [string]: Definition } = {
 	GuildSetLimit = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string", "integer" } }, -- (rank, "gold"|"items", n)
 	GuildSetBanner = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- (emblem id, colour id)
 	GuildClaimGoal = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (goal index 1..3)
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec): the treasury goal ("skill" | "feast" | "", id) and the bank ledger
+	GuildSetBankGoal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } },
+	GuildLedger = { kind = "function", dir = "c2s", rate = 1, burst = 3, args = {} },
 
 	-- Mail and auction house (S13)
 	MailClaim = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (parcel id) at the mailbox

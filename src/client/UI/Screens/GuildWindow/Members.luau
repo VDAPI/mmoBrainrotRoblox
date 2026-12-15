@@ -211,11 +211,13 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 							Text = `<font color="#{RANK_COLORS[member.rank]:ToHex()}">{Text.get(
 								use,
 								`guild.rank.{member.rank}`
-							)}</font>  ·  {status}  ·  ◉ {Format.number(member.contributed)}  ·  {Text.get(
+							)}</font>{if member.patron
+								then `  ·  ★ {Text.get(use, "guild.members.patron")}`
+								else ""}  ·  {status}  ·  {Text.get(
 								use,
-								"guild.members.week",
-								{ n = Format.number(member.week or 0) }
-							)}`,
+								"guild.members.contributed",
+								{ gold = Format.number(member.contributed) }
+							)}  ·  {Text.get(use, "guild.members.week", { n = Format.number(member.week or 0) })}`,
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = Theme.Paper.TextMuted,

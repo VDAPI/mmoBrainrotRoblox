@@ -183,8 +183,10 @@ function GuildProgress.apply(guild: GuildData, batch: Batch, week: number, now: 
 		if not goal.done and goal.n >= goal.target and def then
 			goal.done = true
 			goal.n = goal.target
-			guild.treasury += GuildProgress.goalGold(Guild.level(guild))
+			local gold = GuildProgress.goalGold(Guild.level(guild))
+			guild.treasury += gold
 			Guild.addLog(guild, { t = now, k = "goal", x = goal.id })
+			Guild.addLedger(guild, { t = now, k = "goal", a = gold, x = goal.id }) -- 2026-12-15: the bank ledger (P3)
 			table.insert(notes.goals, goal.id)
 			addExp(guild, def.exp, notes, now)
 		end

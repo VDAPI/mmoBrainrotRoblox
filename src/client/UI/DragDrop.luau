@@ -35,6 +35,9 @@ DragDrop.Selected = scope:Value(nil :: string?)
 DragDrop.TAP_SLOP = LONG_PRESS_SLOP
 -- Set by an open shop window (S17): a backpack item dropped on "shopsell:*" is sold through it.
 DragDrop.SellHandler = nil :: ((index: number) -> ())?
+-- 2026-12-15 (audyt-spolecznosc, skarbiec P8): set by the guild window's Bank tab while it is open; a touch menu of a
+-- backpack item offers "Put in the stash" through it (ItemController).
+DragDrop.VaultHandler = nil :: ((index: number) -> ())?
 -- FIX 2026-10-15: backpack slots marked for selling ("inv:N" -> the item's uid, so a moved item drops its mark) and
 -- the open shop's toggle (returns true when it took the click).
 DragDrop.Marked = scope:Value({} :: { [string]: string })
