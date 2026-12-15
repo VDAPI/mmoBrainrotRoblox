@@ -652,14 +652,19 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		end
 
 		-- the board's notices of today and of the week
-		local function noticeItems(list: { any }, prefix: string, reward: Quests.Reward, canSwap: boolean): { Item }
+		local function noticeItems(
+			list: { any },
+			prefix: string,
+			rewardOf: (entry: any) -> Quests.Reward,
+			canSwap: ((index: number) -> boolean)?
+		): { Item }
 			local out: { Item } = {}
 			for i, entry in list do
 				local done = entry.progress >= entry.objective.n
 				local rows = oneRow(use, entry.objective, entry.progress)
 				local goal = QuestGoal.now(rows, nil, Text.get(use, "quest.tracker.collect"), nil)
 				local menu: { Action } = {}
-				if canSwap and not done and not entry.claimed then
+				if canSwap and not done and canSwap(i) then
 					table.insert(menu, {
 						text = `⇄ {Text.get(use, "quest.reroll")}`,
 						run = function()
@@ -689,7 +694,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						focus = nil,
 						leadable = false,
 						rows = rows,
-						reward = if entry.claimed then nil else reward,
+						reward = if entry.claimed then nil else rewardOf(entry),
 						menu = menu,
 					})
 				)
@@ -700,13 +705,15 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local dailyList: { any } = if type(daily) == "table" and type(daily.list) == "table" then daily.list else {}
 		local weekly = q.weekly
 		local weeklyList: { any } = if type(weekly) == "table" and type(weekly.list) == "table" then weekly.list else {}
-		local dailyItems = noticeItems(
-			dailyList,
-			"daily",
-			Quests.Daily.reward(lvl),
-			type(daily) == "table" and (daily.swaps or 0) < Quests.Daily.REROLLS
-		)
-		local weeklyItems = noticeItems(weeklyList, "weekly", Quests.Weekly.reward(lvl), false)
+		-- Q-powtarzalne: a daily notice's reward follows its template's tier; "Zamień" while Dailies.canReroll allows it
+		local dailyItems = noticeItems(dailyList, "daily", function(entry: any): Quests.Reward
+			return Quests.Daily.reward(lvl, entry.template)
+		end, function(index: number): boolean
+			return (Dailies.canReroll(daily, index))
+		end)
+		local weeklyItems = noticeItems(weeklyList, "weekly", function(): Quests.Reward
+			return Quests.Weekly.reward(lvl)
+		end, nil)
 
 		-- the hunting contracts
 		local state = Contracts.stateOf(q)

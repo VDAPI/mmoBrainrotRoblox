@@ -6963,3 +6963,10 @@
   łowieckie (`Contracts.giversOf`). Posterunek dostaje tablicę jedną linią (model tablicy robi wątek świata).
 - „Szlak dnia” (`Logic/DayRoute`): expowisko z największą liczbą otwartych celów walki (dzień, tydzień, aktywne zlecenia).
 - Co 10. zlecenie łowieckie jako przywódca stada: odłożone, czeka na nowy typ kroku (wątek typy-zadań).
+- Q-dziennik (2026-12-15): dziennik questów (L) w trzech kolumnach (zakładki z licznikami, wiersze, szczegóły), okno
+  1000×640; telefon: ikony zakładek, lista i szczegóły jako dwa ekrany. Zakładki `QuestRows.TABS`: Teraz (domyślna przy
+  każdym otwarciu, poza „Łowy” u zleceniodawcy), Fabuła, Poboczne, Ogłoszenia (Dziś/Tydzień), Łowy, Bossowie, Kronika.
+- Q-dziennik: jedna reguła sortowania `QuestRows.journalSort` (gotowe → prowadzony → śledzone → w toku → oferty; poziom
+  najbliższy graczowi, wyższe rosnąco na dole). „◎ Prowadź” bursztynowy, „★ Śledź” obok, „Idź do”/„Mapa”/„Zamień”/„Porzuć” pod „⋯”.
+- Q-dziennik: `character.quests.chronicle[questId] = unix` przy pierwszym oddaniu fabuły/pobocznego/bossa (bez migracji;
+  starsze ukończenia w Kronice bez daty). Kronika: rozdziały z „▶”, łuki poboczne (jeden wiersz na łuk), bossowie.
