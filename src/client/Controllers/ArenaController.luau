@@ -97,11 +97,12 @@ function ArenaController.Open()
 end
 
 -- S128: from the Arena Master's dialog ("arena": the arena tab, "arenashop": the shop tab).
--- S130: "main" opens the tournament tab while its signups are open (and the character may sign up).
+-- S130: "main" opens the tournament tab on Saturday's confirmation (2026-12-15 turniej_wdr: the signups run all
+-- week, so not then) when the character may sign up.
 function ArenaController.OpenAtMaster(tab: string)
 	local t = Fusion.peek(tourney)
 	local level = tonumber(State.Get({ "character", "level" })) or 0
-	if tab == "main" and type(t) == "table" and t.phase == "signup" and Tourney.bracketOf(level) ~= nil then
+	if tab == "main" and type(t) == "table" and t.phase == "confirm" and Tourney.bracketOf(level) ~= nil then
 		tab = "tourney"
 	end
 	ArenaController.Tab:set(tab)

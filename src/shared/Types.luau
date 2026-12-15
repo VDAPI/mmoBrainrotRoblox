@@ -132,8 +132,9 @@ export type BloodMoonState = {
 
 -- S130: the character's Champion's Tournament (Logic/Tourney): the current signup (also in MemoryStore; cleared once
 -- that tournament is over), tournaments played (seeded and showed up), titles won and the best place (0 = none yet).
+-- 2026-12-15 turniej_wdr: `here` = "I'm here" confirmed on Saturday (only the confirmed are invited).
 export type TourneyState = {
-	signed: { id: string, bracket: string }?,
+	signed: { id: string, bracket: string, here: boolean? }?,
 	played: number,
 	won: number,
 	best: number,
@@ -149,8 +150,25 @@ export type TourneyClient = {
 	id: string,
 	server: string, -- Arena/ServerMode of this server ("world" | "arena" | "tournament")
 	test: boolean?, -- an admin test tournament (/tourney open) runs here
-	signed: { bracket: string }?,
-	invite: { expiresAt: number, range: string }?,
+	signed: { bracket: string, here: boolean? }?,
+	invite: { expiresAt: number, range: string }?, -- range: the group's (a merged one: "20–59")
+	-- 2026-12-15 turniej_wdr: the signups of the player's bracket (when read), the live semifinals and finals of every
+	-- bracket while the tournament runs (b = lead bracket, m = match, r = "semi" | "final", a / z = the names,
+	-- w = the winner, sc = "2:1", g = the range, watch = a seat can be had on its tournament server)
+	count: number?,
+	watch: {
+		{
+			b: string,
+			m: number,
+			r: string,
+			a: string,
+			z: string,
+			w: string?,
+			sc: string?,
+			g: string,
+			watch: boolean,
+		}
+	}?,
 	live: {
 		bracket: string,
 		range: string,

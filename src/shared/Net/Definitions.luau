@@ -325,6 +325,10 @@ local Definitions: { [string]: Definition } = {
 	TourneyRespond = { kind = "function", dir = "c2s", rate = 1, args = { "boolean" } }, -- (accept the invitation)
 	TourneyLeave = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- back to the world from a tournament server
 	TourneyInfo = { kind = "function", dir = "c2s", rate = 0.5, args = {} }, -- signup count, mode, hall
+	-- 2026-12-15 turniej_wdr: "I'm here" (Saturday's confirmation), watch a live bracket (bracket id), the whole Hall
+	TourneyHere = { kind = "function", dir = "c2s", rate = 1, args = {} },
+	TourneyWatch = { kind = "function", dir = "c2s", rate = 0.5, args = { "string" } },
+	TourneyHall = { kind = "function", dir = "c2s", rate = 0.2, args = {} },
 	TradeRequest = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	TradeInvited = { kind = "event", dir = "s2c" }, -- (fromName, seconds)
 	TradeRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },

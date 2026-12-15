@@ -95,6 +95,12 @@ export type Tourney = {
 	-- owner 2026-12-11: place shards x clamp(players / fullAt, minShare, 1) (an empty bracket of friends pays less)
 	fullAt: number,
 	minShare: number,
+	-- 2026-12-15 turniej_wdr (audit P3/P4/P6/P7): a bracket group below `mergeBelow` confirmed players joins its
+	-- neighbour; announcements `remind` s before the start; the Hall keeps `hallKeep` champions a bracket
+	mergeBelow: number,
+	remind: { number },
+	confirmWarn: number,
+	hallKeep: number,
 	rewards: { TourneyReward },
 }
 
@@ -303,22 +309,29 @@ local SEASON_LOOKS: { SeasonLook } = {
 local seasonMinPlayed = 5 -- rated matches of one mode in the finished season for that mode's peak to count (2026-12-11)
 
 -- S130 (DESIGN-17 §8): the Champion's Tournament. Offsets in seconds relative to the bracket start (the "tourney" slot
--- of Data/ScheduledEvents, Saturday 19:00 UTC): signups 18:00-18:50, the organizer at 18:55, `invite` s to accept.
--- Brackets are the arena brackets (ArenaRules). Rewards are mailed (the S129 parcel); every seeded player who showed
--- up gets `participantTokens` on top of the place reward (outside the weekly token cap, like the S129 event tokens).
+-- of Data/ScheduledEvents, Saturday 20:00 Polish time). 2026-12-15 turniej_wdr (owner: the audit's P4, signups the
+-- whole week and "I'm here" on Saturday): signups from Sunday 00:00 (open, 6 d 20 h before; the week before has
+-- ended at 23:00), the "I'm here" confirmation 19:30-19:55 (close .. organize; a late signup then is confirmed at
+-- once), the organizer at 19:55, `invite` s to accept. Brackets are the arena brackets (ArenaRules). Rewards are
+-- mailed (the S129 parcel); every seeded player who showed up gets `participantTokens` on top of the place reward
+-- (outside the weekly token cap, like the S129 event tokens); a confirmed player of a cancelled bracket gets them too.
 local function reward(def: TourneyReward): TourneyReward
 	return def
 end
 local TOURNEY: Tourney = {
 	cap = 32, -- signups taken per bracket; above it the highest 1v1 ratings get in (ties: earlier signup)
-	minPlayers = 4, -- fewer signed (at the close) or present (at the start) cancels the bracket
-	window = { open = -3600, close = -600, organize = -300, invite = 120 },
+	minPlayers = 4, -- fewer confirmed (at 19:55, after merging) or present (at the start) cancels the bracket
+	window = { open = -(6 * 86400 + 20 * 3600), close = -1800, organize = -300, invite = 120 },
 	fields = 4, -- fighting fields on a tournament server (a local tournament has one: Ristalle)
 	restBetween = 30, -- seconds a player rests after a match before the next one is called
-	hallWeeks = 4, -- champions kept per bracket on the Hall of Fame board
+	hallWeeks = 4, -- champions per bracket on the Hall of Fame board and the window's short list
 	participantTokens = 30,
 	fullAt = 16, -- players present at the start for the full place shards
 	minShare = 0.25, -- the least share of the place shards (4 players)
+	mergeBelow = 8, -- owner 2026-12-15 (audit P7): fewer confirmed players than this merge with the neighbour bracket
+	remind = { 86400, 3600 }, -- announcements a day and an hour before the start (audit P3)
+	confirmWarn = 1200, -- "15 minutes left to confirm" (the organizer comes 300 s before the start)
+	hallKeep = 260, -- champions kept per bracket in the Hall (5 years of Saturdays; the store key stays small)
 	rewards = {
 		reward({ place = 1, shards = 200, title = "tourney_champion", titleDays = 7, cosmetics = { "aura_champion" } }),
 		reward({ place = 2, shards = 100, cosmetics = { "frame_tourney" } }),

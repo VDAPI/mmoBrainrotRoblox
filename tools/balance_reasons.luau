@@ -4733,6 +4733,11 @@ return {
 				session = "2026-12-11",
 				why = "owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week",
 			},
+			-- 2026-12-15 turniej_wdr
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (tournament audit P3/P4/P6/P7 accepted): signups all week (open -6 d 20 h = Sunday 00:00 PL), \"I'm here\" 19:30-19:55 PL (close -1800, organizer -300 unchanged); a group under mergeBelow 8 confirmed merges with the next bracket (within cap 32); announcements 24 h and 1 h before (remind), 15 min before the confirmation ends (confirmWarn 1200); the Hall keeps hallKeep 260 champions a bracket (the full history), the board still shows hallWeeks 4. No reward number changed; a confirmed player of a cancelled group gets the existing participantTokens",
+			},
 		},
 		["ScheduledEvents:list[2]*"] = {
 			{

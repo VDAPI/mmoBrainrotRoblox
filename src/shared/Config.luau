@@ -69,7 +69,7 @@ local Config = {
 		serverMap = "TourneyServers", -- MemoryStore HashMap: organizer lock and tournament server records
 		hallStore = "TourneyHall", -- DataStore (KeyStore) with the last champions per bracket
 		topic = "Tourney", -- MessagingService topic { op, id, b, s } (<= 1 KB, never player lists)
-		signupTtl = 6 * 3600,
+		signupTtl = 8 * 86400, -- 2026-12-15 turniej_wdr: signups stay the whole week (Data/Arena.TOURNEY.window.open)
 		recordTtl = 3 * 3600,
 		lockTtl = 3600,
 		infoCache = 30, -- seconds a server keeps the signup count of a bracket
@@ -82,7 +82,10 @@ local Config = {
 		callWait = 90, -- seconds a called fighter of a local tournament may stay busy (fight, dungeon) before a walkover
 		emptyClose = 300, -- seconds a tournament server without anyone in the bracket waits before sending all home
 		probeRetry = 5, -- seconds before the second store probe when a tournament's mode is decided
-		forceMinutes = 20, -- S131: default start of /tourney force (minutes from now; signups open at once)
+		forceMinutes = 40, -- S131: default start of /tourney force (minutes from now; signups open at once)
+		-- 2026-12-15 turniej_wdr (audit P3/P5)
+		hudCount = 300, -- seconds between two reads of the signup counts shown in the HUD (brackets of signed players here)
+		watchCap = 10, -- spectators from other servers on a tournament server ("Watch"; the 32 fighters come first)
 	},
 	-- Mail and auction house (S13).
 	MailStoreName = "Vaelthorn_Mail_v1",
