@@ -7,11 +7,14 @@
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "daily", "weekly", "e2", "feast").
 -- Audit R01 P1: the guild's running feasts are a group too ("feast", Logic/GuildBonus).
+-- Shops audit 2026-12-15 P1: the wandering merchant's caravan, one line (where he stands and how long, else when and
+-- where he stops next; Logic/WanderingMerchant from the clock); a click guides there (props.Guide, NavController).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
+local ClockText = require(script.Parent.Parent.Parent.ClockText)
 local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Elite2Timer = require(script.Parent.Elite2Timer)
@@ -20,7 +23,9 @@ local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -33,8 +38,9 @@ local Theme = require(script.Parent.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local TrackerFold = require(ReplicatedStorage.Shared.Logic.TrackerFold)
+local WanderingMerchant = require(ReplicatedStorage.Shared.Logic.WanderingMerchant)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -57,7 +63,12 @@ end
 -- A group of the panel: its id (TrackerFold), header, value and its lines (each a builder of one row).
 type Group = { id: string, title: string, value: string, rows: { (s: Scope, order: number, h: number) -> Instance } }
 
-local function TimerPanel(scope: Scope): Instance
+export type Props = {
+	-- shops audit P1: the caravan's line guides to it (QuestController: NavController.Guide)
+	Guide: ((target: { [string]: any }) -> ())?,
+}
+
+local function TimerPanel(scope: Scope, props: Props?): Instance
 	local quests = State.Value({ "character", "quests" })
 	local tutorial = State.Value({ "character", "tutorial" })
 	local guild = State.Value({ "guild" })
@@ -106,7 +117,7 @@ local function TimerPanel(scope: Scope): Instance
 	end
 
 	-- one line: the name (cut at the end) and the progress on the right; the whole text in its tooltip
-	local function textRow(text: string, progress: string, color: Color3, tip: string?)
+	local function textRow(text: string, progress: string, color: Color3, tip: string?, onClick: (() -> ())?)
 		return function(s: Scope, order: number, h: number): Instance
 			local row = s:New("Frame")({
 				Name = "Row",
@@ -155,6 +166,17 @@ local function TimerPanel(scope: Scope): Instance
 			})
 			if tip and tip ~= "" then
 				Tooltip.attach(s, row :: GuiObject, tip)
+			end
+			if onClick then
+				s:New("TextButton")({
+					Name = "Hit",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					Text = "",
+					ZIndex = 2,
+					Parent = row,
+					[OnEvent("Activated")] = onClick,
+				})
 			end
 			return row
 		end
@@ -232,6 +254,47 @@ local function TimerPanel(scope: Scope): Instance
 				title = Text.get(use, "tracker.group.feast"),
 				value = countdown(GuildBonus.soonest(use(guild), t)),
 				rows = rows,
+			})
+		end
+		-- shops audit P1: the caravan (always: standing now, else the next stop)
+		if HudReveal.trackerGroup("caravan", stage) then
+			local visit = WanderingMerchant.current(t)
+			local shownVisit = visit or WanderingMerchant.nextVisit(t)
+			local spot = shownVisit.spot
+			local map = Maps.get(spot.map)
+			local place = Text.get(use, "wanderer.place", {
+				place = Text.get(use, `wanderer.spot.{spot.id}`),
+				map = if map then Text.get(use, map.nameKey) else spot.map,
+			})
+			local line = if visit
+				then Text.get(use, "timers.caravan.here", { place = place })
+				else Text.get(
+					use,
+					"timers.caravan.next",
+					{ place = place, time = ClockText.hhmm(shownVisit.startsAt) }
+				)
+			local left = if visit then visit.endsAt - t else shownVisit.startsAt - t
+			local guide = props and props.Guide
+			local onClick = if guide
+				then function()
+					guide({
+						map = spot.map,
+						x = spot.x,
+						z = spot.z,
+						npc = if visit then Npcs.WANDERER.id else nil,
+						kind = if visit then "npc" else nil,
+						id = if visit then Npcs.WANDERER.id else nil,
+						labelKey = Npcs.WANDERER.nameKey,
+					})
+				end
+				else nil
+			table.insert(out, {
+				id = "caravan",
+				title = `⚖ {Text.get(use, "timers.caravan")}`,
+				value = countdown(left),
+				rows = {
+					textRow(line, "", if visit then Theme.Brass.Bright else Theme.Iron.Text, line, onClick),
+				},
 			})
 		end
 		local timers = use(e2.list)

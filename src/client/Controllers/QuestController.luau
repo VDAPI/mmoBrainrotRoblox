@@ -328,7 +328,8 @@ function QuestController.Init(registry)
 	}).Parent =
 		hud
 	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
-	TimerPanel(scope).Parent = hud
+	-- shops audit 2026-12-15 P1: the caravan's line guides to the wandering merchant
+	TimerPanel(scope, { Guide = Nav.Guide }).Parent = hud
 	WorldBossPanel(scope, {
 		Guide = function(target)
 			Nav.Guide({ map = target.map, x = target.x, z = target.z, labelKey = target.labelKey })
