@@ -5,7 +5,7 @@
 -- pulsing gold frame; the tooltip names the streak day. Opens the login window (LoginRewardController); the game
 -- menu's tile opens it at any time.
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): "Daily reward: day 3/7";
--- powroty 2026-12-15: the Wanderer's Calendar, "Kalendarz Wędrowca: dzień 9/28".
+-- powroty 2026-12-15: the Wanderer's Calendar, "Kalendarz Wędrowca 9/28".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -50,7 +50,7 @@ local function LoginButton(scope: Scope, props: Props): Instance
 		return Text.get(
 			use,
 			if status.claimedToday then "login.buttonDone" else "login.button",
-			{ n = status.day, total = LoginReward.FIELDS }
+			{ n = status.day, count = LoginReward.FIELDS }
 		)
 	end)
 	return scope:New("Frame")({
