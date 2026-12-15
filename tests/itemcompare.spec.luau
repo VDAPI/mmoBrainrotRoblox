@@ -46,9 +46,6 @@ end
 local function good(text: string): string
 	return ` <font color="{GOOD}">▲{text}</font>`
 end
-local function bad(text: string): string
-	return ` <font color="{BAD}">▼{text}</font>`
-end
 local SAME_TEXT = ` <font color="{SAME}">=</font>`
 local function up(text: string): TooltipModel.Delta
 	return { text = "▲" .. text, tone = "better" }

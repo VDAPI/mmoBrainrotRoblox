@@ -1209,7 +1209,11 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 				ZIndex = 201,
-				[Children] = { toggle :: any, swap },
+				-- a copy of the view switch: the built one belongs to the lines' scope (destroying this bar must not take it)
+				[Children] = {
+					if toggle then viewToggle(s, 1, (toggle :: TextButton).Text) :: any else nil,
+					swap,
+				},
 			})
 		end)
 		local contentSize = scope:Value(Vector2.zero)
