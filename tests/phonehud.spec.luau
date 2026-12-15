@@ -309,3 +309,117 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 		end
 	end)
 end)
+
+T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P3)", function()
+	-- the gap between two placed elements (circles for round buttons; 0 where they meet)
+	local function gap(a: PhoneHud.Rect, b: PhoneHud.Rect): number
+		local function circle(r: PhoneHud.Rect): (number, number, number)
+			return (r.left + r.right) / 2, (r.top + r.bottom) / 2, math.min(r.right - r.left, r.bottom - r.top) / 2
+		end
+		if a.round and b.round then
+			local ax, ay, ar = circle(a)
+			local bx, by, br = circle(b)
+			return math.max(0, math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) - ar - br)
+		end
+		if a.round or b.round then
+			local c, r = if a.round then a else b, if a.round then b else a
+			local cx, cy, radius = circle(c)
+			local nx, ny = math.clamp(cx, r.left, r.right), math.clamp(cy, r.top, r.bottom)
+			return math.max(0, math.sqrt((cx - nx) ^ 2 + (cy - ny) ^ 2) - radius)
+		end
+		local dx = math.max(0, a.left - b.right, b.left - a.right)
+		local dy = math.max(0, a.top - b.bottom, b.top - a.bottom)
+		return math.sqrt(dx * dx + dy * dy)
+	end
+	local CONTROLS = {
+		"attack",
+		"skill1",
+		"skill2",
+		"skill3",
+		"skill4",
+		"skill5",
+		"jump",
+		"page",
+		"targetButton",
+		"mail",
+		"potions",
+		"sprint",
+		"mount",
+		"lureUse",
+	}
+
+	T.it("44 pt is 52 virtual pixels; the thumb's buttons keep it and stand at least 8 apart", function()
+		T.expect(PhoneHud.points(PhoneHud.CONTROL)).toBeNear(PhoneHud.MIN_TOUCH_PT, 0.05)
+		for _, d in PhoneHud.DEVICES do
+			for _, bar in { 0, 36, 58 } do
+				local w, h = PhoneHud.area(d, bar)
+				local where = `{d.name} bar {bar}`
+				local places = PhoneHud.places(w, h)
+				local rects: { [string]: PhoneHud.Rect } = {}
+				for _, name in CONTROLS do
+					local place = places[name]
+					if place then
+						rects[name] = PhoneHud.rect(place, w, h)
+						if name ~= "mail" and name ~= "potions" then
+							local side = PhoneHud.points(math.min(place.w, place.h))
+							T.expect({ where, name, side >= PhoneHud.MIN_TOUCH_PT - 0.05 })
+								.toEqual({ where, name, true })
+						end
+					end
+				end
+				for i, a in CONTROLS do
+					for j = i + 1, #CONTROLS do
+						local b = CONTROLS[j]
+						if rects[a] and rects[b] then
+							local g = gap(rects[a], rects[b])
+							-- a short layer's arc keeps its skills 6.7 apart (no room under the minimap: uklad-2)
+							local short = h < (PhoneHud.ARCS.tall.from :: number)
+								and string.sub(a, 1, 5) == "skill"
+								and string.sub(b, 1, 5) == "skill"
+							if g < (if short then 6.5 else PhoneHud.GAP_TOUCH) - 1e-6 then
+								error(string.format("%s: %s / %s %.1f apart", where, a, b, g))
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	T.it(
+		"a tall layer: attack 84, skills 58 on the wider arc, the jump inside it, the potions right behind it",
+		function()
+			for _, d in PhoneHud.DEVICES do
+				for _, bar in { 0, 36, 58 } do
+					local w, h = PhoneHud.area(d, bar)
+					local where = `{d.name} bar {bar}`
+					local arc = PhoneHud.arc(h)
+					local places = PhoneHud.places(w, h)
+					T.expect({ where, places.attack.w }).toEqual({ where, arc.attack })
+					T.expect({ where, places.skill1.w }).toEqual({ where, arc.skill })
+					if h >= (PhoneHud.ARCS.tall.from :: number) then
+						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 84, 58 })
+						local attack = PhoneHud.rect(places.attack, w, h)
+						local ax, ay = (attack.left + attack.right) / 2, (attack.top + attack.bottom) / 2
+						-- the jump inside the arc: nearer the attack's centre than the skills' inner edge
+						local jump = PhoneHud.rect(assert(places.jump, where), w, h)
+						local jx, jy = (jump.left + jump.right) / 2, (jump.top + jump.bottom) / 2
+						local jumpOuter = math.sqrt((jx - ax) ^ 2 + (jy - ay) ^ 2) + PhoneHud.JUMP.size / 2
+						T.expect({ where, jumpOuter < arc.radius - arc.skill / 2 }).toEqual({ where, true })
+						-- the potion next to the arc ~190 pt from the attack's centre (the audit: it was ~290)
+						local potions = PhoneHud.rect(places.potions, w, h)
+						local px, py = potions.right - 28, (potions.top + potions.bottom) / 2
+						local far = PhoneHud.points(math.sqrt((px - ax) ^ 2 + (py - ay) ^ 2))
+						T.expect({ where, far <= 200 }).toEqual({ where, true })
+					else
+						T.expect({ where, places.jump }).toEqual({ where, nil })
+						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 80, 52 })
+					end
+				end
+			end
+			-- Hud/MobileSkills draws the short arc until package telefon reads PhoneHud.arc(h): it fits every layer
+			T.expect(PhoneHud.ANGLES).toEqual(PhoneHud.ARCS.short.angles)
+			T.expect(PhoneHud.SKILL).toBe(PhoneHud.ARCS.short.skill)
+		end
+	)
+end)

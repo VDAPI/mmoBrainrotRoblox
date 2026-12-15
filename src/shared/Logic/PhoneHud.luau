@@ -62,11 +62,49 @@ PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 
 -- The bottom-right arc (MobileSkills): attack button size, skill button size, arc radius, angles (degrees, 0 = right,
 -- 90 = up) and the distance of the attack button from the corner.
-PhoneHud.ATTACK = 80
-PhoneHud.SKILL = 52
-PhoneHud.RADIUS = 125
-PhoneHud.ANGLES = { 185, 160, 135, 110, 85 }
+-- HUD R02 (audit R01 telefon P2 + P3, accepted): the right thumb's zone. On a layer at least ARCS.tall.from high the
+-- attack button is 84 in the corner and five 58-px skills stand on a wider arc (radius 156 from its centre), every
+-- two buttons at least GAP_TOUCH apart, with room for the game's own jump button inside the arc (`jump`); the life
+-- and resource potions right behind the arc (the potion next to it ~190 pt from the attack's centre, was ~290), the
+-- page button "1/2" and the target button beside it, the further ring (sprint, mount, cloak) over the potions. A
+-- shorter layer (Roblox's top bar on an 844 x 390 or 667 x 375 phone) has no room for that arc under the minimap:
+-- its `short` arc keeps 80 / 52 on radius 128 (gaps 6.7, were 2) and no jump place (package uklad-2). The constants
+-- below are the short arc, which fits every layer: Hud/MobileSkills draws them until package telefon reads
+-- PhoneHud.arc(h) (the places of a layer, `places`, already do).
+export type Arc = { attack: number, skill: number, radius: number, angles: { number }, from: number? }
+PhoneHud.ARCS = table.freeze({
+	tall = table.freeze({
+		attack = 84,
+		skill = 58,
+		radius = 156,
+		angles = { 184, 159.25, 134.5, 109.75, 85 },
+		from = 400,
+	}),
+	short = table.freeze({ attack = 80, skill = 52, radius = 128, angles = { 188, 161.5, 135, 108.5, 82 } }),
+} :: { tall: Arc, short: Arc })
+PhoneHud.ATTACK = PhoneHud.ARCS.short.attack
+PhoneHud.SKILL = PhoneHud.ARCS.short.skill
+PhoneHud.RADIUS = PhoneHud.ARCS.short.radius
+PhoneHud.ANGLES = PhoneHud.ARCS.short.angles
 PhoneHud.CORNER = { x = 8, y = 24 } -- y clears the EXP bar
+-- HUD R02 (P3): one touch measure in points. 44 pt (Apple's least) is 52 virtual pixels at the phones' UI scale; the
+-- right thumb's controls keep it (CONTROL) and stand at least GAP_TOUCH apart (the arc's buttons were 2 apart).
+PhoneHud.MIN_TOUCH_PT = 44
+PhoneHud.GAP_TOUCH = 8
+-- The game's own jump button (package telefon, Roblox's is hidden): 52, inside the tall arc at `angle`, `radius` from
+-- the attack's centre.
+PhoneHud.JUMP = table.freeze({ size = 52, angle = 147, radius = 76 })
+
+-- The arc of a layer `h` high.
+function PhoneHud.arc(h: number): Arc
+	local tall = PhoneHud.ARCS.tall
+	return if h >= (tall.from or math.huge) then tall else PhoneHud.ARCS.short
+end
+
+-- Virtual pixels in screen points at the phones' UI scale.
+function PhoneHud.points(virtual: number): number
+	return virtual * PhoneHud.SCALE
+end
 
 -- The left column: the row under the portrait (Auto, then the buffs), the stack from STACK_TOP in LINE-px lines down
 -- to STACK_BOTTOM over the layer's bottom or 8 over the thumb zone's top (THUMB_TOP of the layer's height), whichever
@@ -81,8 +119,9 @@ PhoneHud.STACK_WIDTH = 260
 PhoneHud.THUMB_TOP = 0.58
 PhoneHud.CHIP = table.freeze({ w = 44, h = 52 })
 
--- The M zone (centre): from M_LEFT to the drawer button less M_RIGHT, from M_TOP down to M_BOTTOM or 8 over the mail
--- icon. Its parts top down: the target's effect icons, the cast line, the guide bar (only while M reaches M_BOTTOM).
+-- The M zone (centre): from M_LEFT to the drawer button less M_RIGHT, from M_TOP down to M_BOTTOM or 8 over the right
+-- thumb's cluster (HUD R02; it was the mail icon). Its parts top down: the target's effect icons, the cast line, the
+-- guide bar (only while M reaches M_BOTTOM).
 PhoneHud.M_LEFT = 296
 PhoneHud.M_TOP = 104
 PhoneHud.M_BOTTOM = 218
@@ -139,22 +178,35 @@ function PhoneHud.stackLines(h: number): number
 	return math.max(0, math.floor((room + PhoneHud.LINE_GAP) / (PhoneHud.LINE + PhoneHud.LINE_GAP)))
 end
 
--- The centre of skill button `i` (1..5) of the arc, as offsets from the bottom-right corner (negative = left / up).
-function PhoneHud.skillCenter(i: number): (number, number)
-	local cx = -(PhoneHud.CORNER.x + PhoneHud.ATTACK / 2)
-	local cy = -(PhoneHud.CORNER.y + PhoneHud.ATTACK / 2)
-	local a = math.rad(PhoneHud.ANGLES[i])
-	return cx + math.cos(a) * PhoneHud.RADIUS, cy - math.sin(a) * PhoneHud.RADIUS
+-- The centre of skill button `i` (1..5) of the arc of a layer `h` high (default: the short arc, PhoneHud.ANGLES), as
+-- offsets from the bottom-right corner (negative = left / up).
+function PhoneHud.skillCenter(i: number, h: number?): (number, number)
+	local arc = if h then PhoneHud.arc(h) else PhoneHud.ARCS.short
+	local cx = -(PhoneHud.CORNER.x + arc.attack / 2)
+	local cy = -(PhoneHud.CORNER.y + arc.attack / 2)
+	local a = math.rad(arc.angles[i])
+	return cx + math.cos(a) * arc.radius, cy - math.sin(a) * arc.radius
 end
 
--- The mail icon (owner 2026-10-21: only while parcels wait, over the target button, left of the arc).
-local MAIL = table.freeze({ x = 206, y = 130, w = 48, h = 48 })
+-- HUD R02: the right thumb's zone left of the arc (distances of a place's corner from the bottom-right corner): the
+-- potions GAP_TOUCH left of the arc's lowest skill (the one next to it ~190 pt from the attack's centre), the page
+-- and target buttons left of them on the bottom row, the further ring (sprint, mount, cloak) over the potions and the
+-- mail icon at its end (owner 2026-10-21: only while parcels wait). Everything stays right of the thumbstick's zone on
+-- the narrowest phone and under the M zone's cast line on the shortest layer.
+local THUMB_X = 244
+local POTIONS = table.freeze({ x = THUMB_X, y = 24, w = 180, h = 56 })
+local PAGE = table.freeze({ x = THUMB_X + 180 + 8, y = 24, w = 52, h = 52 })
+local TARGET_BUTTON = table.freeze({ x = PAGE.x + 52 + 8, y = 24, w = 52, h = 52 })
+local RING = table.freeze({ x = THUMB_X, y = 92, size = 64, step = 72 })
+local MAIL = table.freeze({ x = RING.x + 3 * RING.step, y = RING.y, w = 52, h = 52 })
+-- The top of the right thumb's cluster left of the arc, from the layer's bottom (the M zone ends 8 over it).
+local CLUSTER_TOP = math.max(RING.y + RING.size, MAIL.y + MAIL.h)
 
 -- The M zone of a w x h layer: left, top, right, bottom.
 function PhoneHud.mZone(w: number, h: number): (number, number, number, number)
 	local mw = PhoneHud.minimapSize(h)
-	local mailTop = h - MAIL.y - MAIL.h
-	return PhoneHud.M_LEFT, PhoneHud.M_TOP, w - (mw + PhoneHud.M_RIGHT), math.min(PhoneHud.M_BOTTOM, mailTop - 8)
+	local clusterTop = h - CLUSTER_TOP
+	return PhoneHud.M_LEFT, PhoneHud.M_TOP, w - (mw + PhoneHud.M_RIGHT), math.min(PhoneHud.M_BOTTOM, clusterTop - 8)
 end
 
 -- Whether the guide bar has its place in M (else it takes a line of the stack, Logic/HudStack "guide").
@@ -165,6 +217,7 @@ end
 
 -- Every place of a w x h layer by name.
 function PhoneHud.places(w: number, h: number): { [string]: Place }
+	local arc = PhoneHud.arc(h)
 	local mw, mh = PhoneHud.minimapSize(h)
 	local left, top, right = PhoneHud.mZone(w, h)
 	local mWidth = right - left
@@ -200,33 +253,84 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			edge = "br",
 			x = PhoneHud.CORNER.x,
 			y = PhoneHud.CORNER.y,
-			w = PhoneHud.ATTACK,
-			h = PhoneHud.ATTACK,
+			w = arc.attack,
+			h = arc.attack,
 			touch = true,
 			round = true,
 			control = true,
 		},
-		page = { edge = "br", x = 206, y = 30, w = 84, h = 44, touch = true },
-		targetButton = { edge = "br", x = 206, y = 80, w = 84, h = 44, touch = true },
+		page = { edge = "br", x = PAGE.x, y = PAGE.y, w = PAGE.w, h = PAGE.h, touch = true, control = true },
+		targetButton = {
+			edge = "br",
+			x = TARGET_BUTTON.x,
+			y = TARGET_BUTTON.y,
+			w = TARGET_BUTTON.w,
+			h = TARGET_BUTTON.h,
+			touch = true,
+			control = true,
+		},
 		mail = { edge = "br", x = MAIL.x, y = MAIL.y, w = MAIL.w, h = MAIL.h, touch = true },
-		potions = { edge = "br", x = 298, y = 28, w = 180, h = 56, touch = true },
-		sprint = { edge = "br", x = 298, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
-		mount = { edge = "br", x = 368, y = 92, w = 64, h = 64, touch = true, control = true },
+		potions = { edge = "br", x = POTIONS.x, y = POTIONS.y, w = POTIONS.w, h = POTIONS.h, touch = true },
+		sprint = {
+			edge = "br",
+			x = RING.x,
+			y = RING.y,
+			w = RING.size,
+			h = RING.size,
+			touch = true,
+			round = true,
+			control = true,
+		},
+		mount = {
+			edge = "br",
+			x = RING.x + RING.step,
+			y = RING.y,
+			w = RING.size,
+			h = RING.size,
+			touch = true,
+			control = true,
+		},
 		-- owner 2026-12-11: the Cloak of Luring (Hud/LureTouchButton, only while the account has cloak time)
-		lureUse = { edge = "br", x = 438, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
+		lureUse = {
+			edge = "br",
+			x = RING.x + 2 * RING.step,
+			y = RING.y,
+			w = RING.size,
+			h = RING.size,
+			touch = true,
+			round = true,
+			control = true,
+		},
 	}
+	-- HUD R02: the game's own jump button inside the tall arc (a short layer has no room for it: package uklad-2)
+	if arc == PhoneHud.ARCS.tall then
+		local j = PhoneHud.JUMP
+		local a = math.rad(j.angle)
+		local jx = PhoneHud.CORNER.x + arc.attack / 2 - math.cos(a) * j.radius
+		local jy = PhoneHud.CORNER.y + arc.attack / 2 + math.sin(a) * j.radius
+		out.jump = {
+			edge = "br",
+			x = jx - j.size / 2,
+			y = jy - j.size / 2,
+			w = j.size,
+			h = j.size,
+			touch = true,
+			round = true,
+			control = true,
+		}
+	end
 	if PhoneHud.guideInM(w, h) then
 		out.navBar =
 			{ edge = "tl", x = left, y = top + 70, w = math.min(PhoneHud.NAVBAR_WIDTH, mWidth), h = 44, touch = true }
 	end
-	for i = 1, #PhoneHud.ANGLES do
-		local dx, dy = PhoneHud.skillCenter(i)
+	for i = 1, #arc.angles do
+		local dx, dy = PhoneHud.skillCenter(i, h)
 		out[`skill{i}`] = {
 			edge = "br",
-			x = -dx - PhoneHud.SKILL / 2,
-			y = -dy - PhoneHud.SKILL / 2,
-			w = PhoneHud.SKILL,
-			h = PhoneHud.SKILL,
+			x = -dx - arc.skill / 2,
+			y = -dy - arc.skill / 2,
+			w = arc.skill,
+			h = arc.skill,
 			touch = true,
 			round = true,
 			control = true,
