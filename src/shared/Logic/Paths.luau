@@ -1374,6 +1374,16 @@ local function buildApi(source: Source)
 		return out
 	end
 
+	-- Audit przedmioty-ekwipunek P7: the remembered weapon and off-hand (item uids), nil when neither is a uid.
+	local function gearOf(value: any): { weapon: string?, offhand: string? }?
+		if type(value) ~= "table" then
+			return nil
+		end
+		local weapon = if type(value.weapon) == "string" then value.weapon else nil
+		local offhand = if type(value.offhand) == "string" then value.offhand else nil
+		return if weapon or offhand then { weapon = weapon, offhand = offhand } else nil
+	end
+
 	-- A deep copy; missing or broken fields are filled as in emptySet (a broken save never stops the server).
 	local function cloneSet(set: any, classId: string, level: number): BuildSet
 		local src: any = if type(set) == "table" then set else {}
@@ -1400,6 +1410,7 @@ local function buildApi(source: Source)
 			respecFree = src.respecFree == true,
 			-- a set without the field counts as current (migration 12 writes it on every saved set)
 			poolsVersion = if type(src.poolsVersion) == "number" then src.poolsVersion else SkillPools.version(classId),
+			gear = gearOf(src.gear),
 		}
 	end
 
@@ -1414,6 +1425,17 @@ local function buildApi(source: Source)
 			barPool = character.barPool,
 			respecFree = character.respecFree,
 			poolsVersion = character.poolsVersion,
+			-- P7: the active set's gear is what is worn now
+			gear = if type(character.equipment) == "table"
+				then {
+					weapon = if type(character.equipment.weapon) == "table"
+						then character.equipment.weapon.uid
+						else nil,
+					offhand = if type(character.equipment.offhand) == "table"
+						then character.equipment.offhand.uid
+						else nil,
+				}
+				else nil,
 		}, character.class, character.level)
 	end
 

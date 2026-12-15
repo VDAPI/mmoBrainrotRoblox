@@ -95,6 +95,9 @@ export type BuildSet = {
 	barPool: string?,
 	respecFree: boolean,
 	poolsVersion: number,
+	-- audit przedmioty-ekwipunek P7: the uids of the weapon and off-hand worn when the set was left (put on again by a
+	-- switch back, EquipmentService.EquipGear); nil = none remembered
+	gear: { weapon: string?, offhand: string? }?,
 }
 -- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
 export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean }

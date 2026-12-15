@@ -905,7 +905,7 @@ return {
 	["character.section.title"] = "Title",
 	["character.section.setsTitle"] = "Sets and title",
 	["character.section.noTitle"] = "No title",
-	["character.sets.hint"] = "Each set has its own stat points, skill ranks and bar.",
+	["character.sets.hint"] = "Each set has its own stat points, skill ranks and bar, and a switch puts on its own weapon and off-hand.",
 	["equip.hint.level"] = "Needs lvl {level} (you: {have})",
 	["tooltip.ilvl"] = "Item level: {ilvl}",
 	["tooltip.requiresLevel"] = "Requires level {level}",
@@ -11857,4 +11857,14 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- przedmioty/ekwipunek
+	["equip.from.weapon"] = "From: your class's vendor, monsters, bosses, forged by the Weaponmaster.",
+	["equip.from.armor"] = "From: your class's vendor, monsters, bosses, forged by the Armourer.",
+	["equip.from.jewel"] = "From: monsters, bosses, forged by the Jeweller.",
+	["equip.from.backpack"] = "From: Backpack Maker Hilda in the city.",
+	["equip.slotHint"] = "{slot} · {names}",
+	["equip.offhand.locked"] = "A two-handed weapon takes both hands.",
+	["power.attack"] = "Attack",
+	["power.armor"] = "Armour",
+	["power.hp"] = "Life",
 }

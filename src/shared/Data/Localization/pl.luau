@@ -905,7 +905,7 @@ return {
 	["character.section.title"] = "Tytuł",
 	["character.section.setsTitle"] = "Zestawy i tytuł",
 	["character.section.noTitle"] = "Bez tytułu",
-	["character.sets.hint"] = "Każdy zestaw ma własne punkty statystyk, rangi umiejętności i pasek.",
+	["character.sets.hint"] = "Każdy zestaw ma własne punkty statystyk, rangi umiejętności i pasek, a po zmianie zakłada swoją broń i drugą rękę.",
 	["equip.hint.level"] = "Wymaga poz. {level} (masz {have})",
 	["tooltip.ilvl"] = "Poziom przedmiotu: {ilvl}",
 	["tooltip.requiresLevel"] = "Wymagany poziom {level}",
@@ -11855,4 +11855,14 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- przedmioty/ekwipunek
+	["equip.from.weapon"] = "Skąd: handlarz Twojej klasy, potwory, bossowie, kucie u Mistrza Oręża.",
+	["equip.from.armor"] = "Skąd: handlarz Twojej klasy, potwory, bossowie, kucie u Zbrojmistrzyni.",
+	["equip.from.jewel"] = "Skąd: potwory, bossowie, kucie u Jubilera.",
+	["equip.from.backpack"] = "Skąd: Kaletniczka Hilda w mieście.",
+	["equip.slotHint"] = "{slot} · {names}",
+	["equip.offhand.locked"] = "Broń dwuręczna zajmuje obie ręce.",
+	["power.attack"] = "Atak",
+	["power.armor"] = "Pancerz",
+	["power.hp"] = "Życie",
 }

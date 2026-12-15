@@ -488,6 +488,8 @@ local function switchSet(player: Player, admin: boolean): (boolean, string?)
 	local swap = Paths.swapSets(char)
 	writeSwap(player, swap)
 	lastSwitch[player] = os.clock()
+	-- audit przedmioty-ekwipunek P7: the new set's weapon and off-hand go on again (the old set remembers what was worn)
+	EquipmentService.EquipGear(player, swap.active.gear)
 	syncPool(player, false) -- S137: the new set's bar of the equipped weapon's pool
 	afterChange(player) -- validHotbar of the new active set, RefreshPassives (hooks + StatService), Changed
 	-- Cooldowns stay; HP and resources are only clamped to the new maxima (ResourceService on StatService.Changed).
