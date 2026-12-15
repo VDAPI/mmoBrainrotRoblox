@@ -6802,3 +6802,9 @@
 - **2026-12-15 styl-R01 (wzorzec stylu):** właściciel wybrał kierunek C „Chłodny zmierzch” jako styl całej gry. Biblia
   `docs/wyglad/STYL.md`, presety `Data/Maps` `LIGHT.stylC` / `stylCNight` (mapy przechodzą na nie przy przebudowie,
   najpierw miasto). Teren nigdy płaski: wyżyny, przełęcze, przejścia pod górą, gęste osady, mury za terenem.
+
+- **2026-12-15 audyt-spolecznosc (błędy):** limit 100 przesyłek (`Market.Mail.maxParcels`) dotyczy tylko listów od
+  graczy; przesyłki gry, aukcji i admina mieszczą się do `maxParcelsGame` 300 (złoto ze sprzedaży nie ginie). „Odbierz
+  wszystko” bierze tylko przesyłki z zawartością. Enter w polu skarbca gildii nic nie robi (było: zawsze wpłata).
+  Dołączenie z tablicy drużyn blokuje ignorowanie z kimkolwiek w drużynie. „Zaproś do gildii” w menu gracza wg prawa
+  rangi (`Guild.can`), nie tylko przywódca/oficer. Czat drużyny celuje we własny kanał i wraca na Ogólny po wyjściu.

@@ -8993,6 +8993,12 @@ return {
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
 			},
 		},
+		["Market:Mail.maxParcelsGame"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
+			},
+		},
 		["Combat:pvp.armor"] = {
 			{
 				session = "2026-12-11",

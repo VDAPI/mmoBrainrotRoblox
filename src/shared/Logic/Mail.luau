@@ -195,7 +195,10 @@ function Mail.add(box: Box, parcel: Parcel, now: number): (boolean, string?)
 			return false, "error.badRequest"
 		end
 	end
-	if Mail.count(box) >= Rules.maxParcels then
+	-- 2026-12-15: the 100-parcel limit stops only letters from players; parcels from the game, the auction and an
+	-- admin always fit up to the hard cap, so a sale's gold or an unsold item is never lost to a full box
+	local cap = if parcel.from == "player" then Rules.maxParcels else Rules.maxParcelsGame
+	if Mail.count(box) >= cap then
 		return false, "mail.error.full"
 	end
 	box.parcels[parcel.id] = parcel

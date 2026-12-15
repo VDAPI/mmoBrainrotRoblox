@@ -16895,3 +16895,10 @@ Zgłoszenia właściciela z gry na żywo.
 - `Data/UiArt.MAP_FRAMES`: cztery krainy wróciły do ramki 1600 (ponowny import ikon nadał starym obrazom map nowy rozmiar
   i okno mapy znów pokazałoby stare kwadraty). Ramki starych obrazów trzyma teraz
   `tools/icons/map_frames_override.json`.
+
+## 2026-12-15 audyt-spolecznosc: poprawki błędów
+- Audyt 10 systemów (gildia: umiejętności, skarbiec, członkowie, okno; drużyna, szukanie drużyny, znajomi, handel, czat,
+  poczta): karty na stronie odbioru, pliki w `/mnt/project-files/zespol/audyt/R01/<id>/`.
+- Poprawki: `Logic/Mail` + `Data/Market.Mail.maxParcelsGame`, `MailService.claimAll`, `GuildWindow/Bank` (bez Enter),
+  `PartyFinderService.join` (ignorowanie), `Logic/Social.menuEntries` (`guildCanInvite`), `PartyWindow.setChat` +
+  `PartyController` (kanał drużyny). Testy: `market.spec`, `social.spec`.
