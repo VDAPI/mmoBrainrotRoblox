@@ -252,7 +252,7 @@ local function validateIntro(problems: { string })
 		if leg.toPlayer and i ~= #flight.legs then
 			bad(`leg {i}: only the last leg may end at the player`)
 		end
-		for _, event in leg.events or {} do
+		for _, event in (leg.events or {}) :: { Data.FlightEvent } do
 			if not Cutscenes.FLIGHT_EVENTS[event.kind] then
 				bad(`leg {i}: unknown event {tostring(event.kind)}`)
 			end

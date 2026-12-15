@@ -147,7 +147,7 @@ function IntroFx.dragon(folder: Instance, over: Vector3, across: Vector3, second
 		wing.Color = dark
 		wing.Material = Enum.Material.SmoothPlastic
 		wing.Parent = model
-		table.insert(wings, { p = wing, side = side })
+		table.insert(wings, { p = wing :: BasePart, side = side })
 	end
 	model.PrimaryPart = body
 	model.Parent = folder
@@ -197,13 +197,7 @@ end
 
 -- The omen's frosted tracks: prints every `step` studs from `from` to `to`, laid on the ground (`ground` gives the
 -- height) from the far end towards the near one over `seconds`.
-function IntroFx.frostTrail(
-	folder: Instance,
-	from: Vector3,
-	to: Vector3,
-	ground: (Vector3) -> number?,
-	seconds: number
-)
+function IntroFx.frostTrail(folder: Instance, from: Vector3, to: Vector3, ground: (Vector3) -> number?, seconds: number)
 	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
 	local length = flat.Magnitude
 	if length < 4 then
@@ -225,7 +219,10 @@ function IntroFx.frostTrail(
 				local print = part(
 					folder,
 					Vector3.new(0.9, 0.08, 1.5),
-					CFrame.lookAt(Vector3.new(along.X, y + 0.05, along.Z), Vector3.new(along.X, y + 0.05, along.Z) + dir),
+					CFrame.lookAt(
+						Vector3.new(along.X, y + 0.05, along.Z),
+						Vector3.new(along.X, y + 0.05, along.Z) + dir
+					),
 					FROST,
 					Enum.Material.Ice
 				)
@@ -241,7 +238,13 @@ function IntroFx.firstKill(folder: Instance, at: Vector3, gold: Color3, coinColo
 	Library.burst(at + Vector3.new(0, 2, 0), 5, gold, 0.5, false)
 	Library.ringWave(at, 7, gold)
 	SgKit.flash(at + Vector3.new(0, 3, 0), gold, 22, 3, 0.5)
-	local coin = part(folder, Vector3.new(0.25, 1.6, 1.6), CFrame.new(at + Vector3.new(0, 2, 0)), coinColor, Enum.Material.Metal)
+	local coin = part(
+		folder,
+		Vector3.new(0.25, 1.6, 1.6),
+		CFrame.new(at + Vector3.new(0, 2, 0)),
+		coinColor,
+		Enum.Material.Metal
+	) :: Part
 	coin.Shape = Enum.PartType.Cylinder
 	coin.Reflectance = 0.25
 	local light = Instance.new("PointLight")

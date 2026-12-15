@@ -63,6 +63,7 @@ local IntroController = {
 type Vec = Cutscenes.Vec
 type Flight = CutsceneData.Flight
 type FlightLeg = CutsceneData.FlightLeg
+type FlightEvent = CutsceneData.FlightEvent
 
 local INTRO = CutsceneData.INTRO
 local LEASE = "intro"
@@ -122,7 +123,8 @@ local terrainParams = RaycastParams.new()
 terrainParams.FilterType = Enum.RaycastFilterType.Include
 local function terrainY(point: Vector3): number?
 	terrainParams.FilterDescendantsInstances = { Workspace.Terrain }
-	local hit = Workspace:Raycast(Vector3.new(point.X, point.Y + 1500, point.Z), Vector3.new(0, -3000, 0), terrainParams)
+	local hit =
+		Workspace:Raycast(Vector3.new(point.X, point.Y + 1500, point.Z), Vector3.new(0, -3000, 0), terrainParams)
 	return if hit then hit.Position.Y else nil
 end
 
@@ -472,7 +474,6 @@ local function playArrival()
 				frame *= CFrame.new(math.noise(now * 9, 1) * a, math.noise(now * 9, 2) * a, 0)
 			end
 			lastLook = look
-			cam.CameraType = Enum.CameraType.Scriptable
 			cam.CFrame = frame
 		end)
 
@@ -514,7 +515,7 @@ local function playArrival()
 				current = { path = path, started = os.clock(), seconds = leg.seconds, toPlayer = toPlayer }
 				-- the events of the leg
 				local legStart = os.clock()
-				for _, event in leg.events or {} do
+				for _, event in (leg.events or {}) :: { FlightEvent } do
 					task.delay(event.at, function()
 						if moment.finished or os.clock() - legStart > leg.seconds + 0.5 then
 							return
@@ -626,7 +627,10 @@ local function omenSpot(folder: Instance): Vector3?
 				local top = Vector3.new(at.X, y + 4, at.Z)
 				local hit = Workspace:Raycast(eye, top - eye, params)
 				local visible = hit == nil or (hit.Position - top).Magnitude < 4
-				table.insert(spots, { height = y - r.Position.Y, distance = distance, angle = angle, visible = visible })
+				table.insert(
+					spots,
+					{ height = y - r.Position.Y, distance = distance, angle = angle, visible = visible }
+				)
 				table.insert(points, Vector3.new(at.X, y, at.Z))
 			end
 		end
@@ -663,12 +667,8 @@ local function playOmen(): boolean
 		-- the figure faces the player (the front of a yaw is (-sin, -cos))
 		local back = -ahead
 		local facing = math.deg(math.atan2(-back.X, -back.Z))
-		local figure = CutsceneFigure.build(
-			O.look,
-			CFrame.new(spot) * CFrame.Angles(0, math.rad(facing), 0),
-			false,
-			false
-		)
+		local figure =
+			CutsceneFigure.build(O.look, CFrame.new(spot) * CFrame.Angles(0, math.rad(facing), 0), false, false)
 		figure.Parent = moment.folder
 		table.insert(moment.cleanups, CutsceneFigure.fade(figure, "frost", O.seconds - 3.2, 2))
 		IntroFx.frostTrail(moment.folder, start + ahead * 5, spot, terrainY, 1.6)
@@ -693,7 +693,6 @@ local function playOmen(): boolean
 			local k = Cutscenes.ease(t / 2.4)
 			local push = Cutscenes.ease((t - 2.4) / (O.seconds - 2.4)) * 2
 			local eye = eye0:Lerp(eye1, k) + ahead * push
-			cam.CameraType = Enum.CameraType.Scriptable
 			cam.CFrame = CFrame.lookAt(eye, look0:Lerp(look1, k))
 		end)
 		table.insert(moment.cleanups, function()
@@ -836,7 +835,7 @@ function IntroController.Start()
 	task.spawn(function()
 		while true do
 			task.wait(POLL)
-			local ok, err = pcall(poll)
+			local ok: boolean, err: any = pcall(poll)
 			if not ok then
 				log:warn("poll failed: %s", tostring(err))
 			end

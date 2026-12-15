@@ -951,6 +951,10 @@ local function key(t: number, x: number, z: number, h: number, lx: number, lz: n
 	return { t = t, x = x, z = z, h = h, lx = lx, lz = lz, lh = lh }
 end
 
+local function event(at: number, kind: FlightEventKind): FlightEvent
+	return { at = at, kind = kind }
+end
+
 local EAST = cityGate("east") -- the gate the Meadows road leaves by (x, z, out = its outward direction)
 local HALL = citySpecial("hala") -- the market hall in the middle of the square
 local BELFRY = citySpecial("ratusz") -- the town hall and its bell tower
@@ -985,7 +989,7 @@ local INTRO = {
 					key(0.5, SUMMIT.x - 260, SUMMIT.z + 70, 66, SUMMIT.x + 10, SUMMIT.z - 10, 36),
 					key(1, SUMMIT.x - 200, SUMMIT.z - 20, 56, SUMMIT.x + 20, SUMMIT.z - 40, 30),
 				},
-				events = { { at = 0, kind = "snow" } },
+				events = { event(0, "snow") },
 			},
 			{
 				-- low over the Meadows along the road to the gate of the city
@@ -1019,10 +1023,10 @@ local INTRO = {
 				},
 				toPlayer = true,
 				events = {
-					{ at = 0.8, kind = "title" },
-					{ at = 3.8, kind = "gust" },
-					{ at = 4.0, kind = "dragon" },
-					{ at = 7.6, kind = "bell" },
+					event(0.8, "title"),
+					event(3.8, "gust"),
+					event(4.0, "dragon"),
+					event(7.6, "bell"),
 				},
 			},
 		},

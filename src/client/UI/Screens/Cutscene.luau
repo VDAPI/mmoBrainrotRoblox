@@ -162,7 +162,7 @@ local function Cutscene(scope: Scope, props: Props): Instance
 						Size = UDim2.fromOffset(110, 30),
 						BackgroundTransparency = 1,
 						Text = Text.T(scope, "cutscene.next"),
-						Visible = props.NextVisible or true,
+						Visible = if props.NextVisible == nil then true else props.NextVisible,
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = sized(Theme.TextSize.Body, Theme.TextSize.Small),
 						TextColor3 = Theme.Iron.TextMuted,
@@ -234,7 +234,7 @@ local function Cutscene(scope: Scope, props: Props): Instance
 				end),
 				Size = UDim2.fromScale(1.1, 1.4),
 				Rotation = -12,
-				BackgroundColor3 = Color3.fromRGB(6, 9, 16),
+				BackgroundColor3 = Theme.Shade,
 				BackgroundTransparency = 0.35,
 				BorderSizePixel = 0,
 				Visible = scope:Computed(function(use): boolean
@@ -257,7 +257,7 @@ local function Cutscene(scope: Scope, props: Props): Instance
 			scope:New("Frame")({
 				Name = "Frost",
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.fromRGB(226, 238, 250),
+				BackgroundColor3 = Theme.Plain,
 				BackgroundTransparency = scope:Computed(function(use): number
 					return 1 - (if props.Frost then use(props.Frost) else 0)
 				end),

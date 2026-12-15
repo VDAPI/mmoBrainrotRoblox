@@ -66,7 +66,7 @@ local function onEntered(player: Player, character: any)
 	end
 	if scenes[FLAGS.arrival] == nil then
 		local value = not Cutscenes.isFresh(character)
-		for _, flag in FLAGS do
+		for _, flag: string in FLAGS :: { [string]: string } do
 			if scenes[flag] == nil then
 				setFlag(player, flag, value)
 			end
