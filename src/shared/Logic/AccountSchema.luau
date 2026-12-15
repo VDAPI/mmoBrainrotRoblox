@@ -54,6 +54,7 @@ function AccountSchema.accountTemplate(): AccountData
 			qualityPicked = false, -- W29: the player chose the level in the menu (before 2026-12-09 also the device pick)
 			qualityByDevice = false, -- 2026-12-09: the level came from the device pick (Logic/AutoQuality; reconcile)
 			minimapRotate = false,
+			minimapZoom = 2, -- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (reconcile)
 			cameraSens = 1,
 			shake = 1,
 			sellConfirm = true,
