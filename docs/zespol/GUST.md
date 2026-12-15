@@ -27,3 +27,7 @@ Czyta każdy agent przed pracą (`docs/ZESPOL.md` §9). Nowsza reguła wygrywa z
 
 ## Filmy i promocja
 - Montaż spokojny, dłuższe najlepsze ujęcia, nie chaos (2026-12-11).
+
+## Priorytety (2026-12-15)
+- Najpierw wygląd całej gry (miasto, góry, domy, areny, UI); potwory zostają z Tripo, nie robimy nowych modeli potworów.
+- Cel: wygląd „wow” w stylu dobrych gier Roblox fantasy: mocne bryły, góry i widoki, bogate domy, czytelne kolory.

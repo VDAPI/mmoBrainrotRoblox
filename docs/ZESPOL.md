@@ -166,3 +166,26 @@ rundzie, a sprzeczne poprawiają (nowsza wygrywa). Każdy brief rzeczy zaczyna s
    `dyrektor-tech`, `dyrektor-gameplay` jako subagenci, każdy dopisuje swoją część).
 3. Rundy wg §4. Po każdej rundzie jedna wiadomość do właściciela: link do strony + 1 zdanie, co nowego.
 4. Na koniec obszaru: `KARTA.md` z listą zamrożonych rzeczy, wpis w `docs/SESJE.md`, reguły gustu w `GUST.md`.
+
+## 11. Pierwszy cel: przebudowa wyglądu całej gry (właściciel 2026-12-15)
+
+Najpierw wygląd: miasto, góry, domy, areny, mapy i całe UI. Potwory zostają z Tripo, nowych modeli potworów nie robimy.
+
+**Dlaczego dotąd wychodziło „średnio”** i co to zmienia:
+- Jeden wątek robił 8 modeli naraz i sam je oceniał → teraz 1 agent = 1 rzecz, ocenia krytyk, który jej nie robił.
+- Nie było jednego kierunku wizualnego, każda rzecz miała swój styl → najpierw przewodnik stylu (krok A), potem
+  wszystko porównujemy z nim.
+- Poprawki szły „na czuja” → każda wersja ma rendery z tych samych ujęć, rubrykę i notatkę właściciela przy karcie.
+- Brak progu „dość dobre” → na stronę idzie tylko wersja ≥ 4/5 u krytyka, a zostaje tylko to, co właściciel da ≥ 80.
+
+**Kolejność:**
+- **A. Przewodnik stylu** (`docs/zespol/styl/`): jedna scena próbna (fragment bramy miasta: chata, kamienica, drzewo,
+  skała, droga, latarnia, góry w tle) zrobiona w 3 kierunkach (A/B/C, każdy w stylu „roblox-fantasy”: proste, mocne
+  bryły, czytelne kolory, ciepłe światło, faktura tylko tam, gdzie widać). Właściciel ocenia na stronie, zwycięzca
+  (albo mieszanka z notatek) staje się biblią stylu dla wszystkich obszarów: paleta, materiały, proporcje, światło,
+  wzorcowe rendery. Do tego tło gór i nieba.
+- **B. Miasto**: bramy i mury, rynek, kamienice, świątynia, zamek, góry wokół. Wątek „Upiększ wjazd do miasta i Łąki”
+  przechodzi na ten tryb.
+- **C. UI całe**: HUD, okna, ramki, ikony (jedna rodzina wyglądu z przewodnika).
+- **D. Areny i Plac Czempionów**, potem **E. mapy** (Łąki, Mroczny Las, Popielne, Mroźny Szczyt) i jaskinie.
+Każdy obszar to osobny wątek-Producent; Studio i Blender na PC dzielą się blokadą (§7).
