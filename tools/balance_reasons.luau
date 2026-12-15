@@ -9066,5 +9066,20 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
+		["Skills/Mage:[weaveRune]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills/Mage:[wovenShields]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills/Mage:[sealCage]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills:RUNE*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["BuffCategories:*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
 	} :: { [string]: { Reason } },
 }

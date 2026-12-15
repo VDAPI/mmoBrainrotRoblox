@@ -954,4 +954,81 @@ return Build.class("Mage", "mana", "magic", {
 		passive = { pct = { magAtk = "magAtk" } },
 		glyph = "✽",
 	},
+	-- drzewka 2.0 Mag, Runist (zespol/drzewka/mag/WDROZENIE.md): the direction's three skills on the rune system
+	-- (RuneService, Logic/Runes, Data/Skills.RUNE). Weave Rune: a rune at the point for `duration` s (at most RUNE.max
+	-- of them); every pulse allies inside get allyEffects, enemies inside a dmg % tick of the weapon's element (its
+	-- status). Woven Shields: a shield on the caster and values.allies allies within `radius` (alone: x RUNE.aloneMul).
+	-- Seal Cage: a cage at the point for `duration` s: a dmg % blow, then enemies inside cannot leave it (bosses and Elite
+	-- II are only slowed RUNE.cageBossSlow %).
+	{
+		id = "weaveRune",
+		path = "runist",
+		unlock = 10,
+		maxLevel = 10,
+		type = "rune",
+		delivery = "ranged",
+		cost = 30,
+		cooldown = 6,
+		range = 30,
+		radius = 6,
+		duration = 20,
+		adaptive = true,
+		values = { dmg = { 6, 9 }, armor = { 8, 16 } },
+		allyEffects = {
+			{
+				kind = "statBuff",
+				duration = 1.5,
+				stats = { armor = "armor", mres = "armor" },
+				pct = true,
+				target = "allies",
+				category = "allyVigor",
+			},
+		},
+		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { armor = 4 } } }, {
+			a = { add = { duration = 10 } },
+			b = { mul = { cooldown = 0.75 } },
+		}),
+		glyph = "◈",
+	},
+	{
+		id = "wovenShields",
+		path = "runist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "shield",
+		target = "self",
+		delivery = "ranged",
+		cost = 60,
+		cooldown = 30,
+		radius = 20,
+		duration = 8,
+		adaptive = true,
+		values = { shieldHp = { 8, 12 }, shieldMag = { 10, 15 }, allies = 3 },
+		breakpoints = Build.bp2({ a = { add = { duration = 2 } }, b = { values = { shieldHp = 2 } } }, {
+			a = { values = { allies = 1 } },
+			b = { mul = { cooldown = 0.8 } },
+		}),
+		glyph = "🛡",
+	},
+	{
+		id = "sealCage",
+		path = "runist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "rune",
+		cage = true,
+		delivery = "ranged",
+		cost = 70,
+		cooldown = 24,
+		range = 30,
+		radius = 8,
+		duration = 4,
+		adaptive = true,
+		values = { dmg = { 40, 60 } },
+		breakpoints = Build.bp2({ a = { add = { radius = 2 } }, b = { values = { dmg = 10 } } }, {
+			a = { add = { duration = 1.5 } },
+			b = { mul = { cooldown = 0.8 } },
+		}),
+		glyph = "⛓",
+	},
 })

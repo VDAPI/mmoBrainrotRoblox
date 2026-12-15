@@ -1288,6 +1288,8 @@ SkillModel.R4_PATH_BUILDS = {
 	scout = "scout.partyHunter",
 	destroyer = "destroyer.destroyerExp",
 	arcanist = "arcanist.arcanistBoss",
+	-- drzewka 2.0 Mag: the Runist has no reference build yet (Data/Paths/MageTree), so the Mage's base build
+	runist = "arcanist.arcanistBoss",
 } :: { [string]: string }
 SkillModel.R4_CLASS_BUILDS = {
 	Warrior = "berserker.fury",

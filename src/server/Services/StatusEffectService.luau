@@ -86,7 +86,8 @@ export type Effect = {
 	healCut: number?, -- S63: % less healing and shields on this player (Rending Gash, PvP)
 	element: string?, -- S70: element of the tick numbers (nil = by kind, DamageText.dotElement)
 	initial: number?, -- S71: value at the last (re)application (unit), passed to onEnd
-	onEnd: ((entity: any, initial: number) -> ())?, -- S71: once at expiry / break (see the header)
+	-- S71: once at expiry / break (see the header); drzewka 2.0: the value left (a broken shield: 0)
+	onEnd: ((entity: any, initial: number, remaining: number?) -> ())?,
 	-- S76 (ROZWOJ 11.4): a poison's breakpoint spread (Contagion count) and a vulnerability's jump (studs), carried to
 	-- the copies CombatService makes when the bearer dies
 	spread: number?,
@@ -119,6 +120,10 @@ local DEBUFFS = {
 	sighted = true, -- S77: Draw a Bead, the source's crit on the bearer (FromSource); never the bearer's stats
 	chill = true, -- S141 (Logic/Chill): the source's chill counter (StacksFrom / TakeStacks)
 	deepChill = true, -- S141: the source's Deep Chill on a boss: +% damage from that player (SourceValue)
+	-- drzewka 2.0 Mag (Runist): fear = disabled like a stun, silence = no skills / abilities, anchor = no dash
+	fear = true,
+	silence = true,
+	anchor = true,
 }
 -- S65 kinds without a table entry: nextBasic (one-shot bonus of the next basic attack, Full Draw; only a basic attack
 -- consumes it, so it never collides with nextShot), runeSeal (marker of a glowing Runic Seal; CombatService puts it
@@ -203,7 +208,7 @@ end
 -- Kinds that change the player's stats (StatService modifier source) and walk speed.
 local STAT_KINDS: { [string]: boolean } = { statBuff = true, attackSlow = true, expired = true, cleanse = true }
 local MOVE_KINDS: { [string]: boolean } =
-	{ slow = true, root = true, stun = true, freeze = true, expired = true, cleanse = true }
+	{ slow = true, root = true, stun = true, freeze = true, fear = true, expired = true, cleanse = true }
 
 local function changed(entity: any, kind: string)
 	publish(entity)
@@ -244,7 +249,7 @@ export type ApplyOptions = {
 	element: string?, -- S70: element of the tick numbers (a holy skill's burn shows in light)
 	-- S71: called once when this application expires or (a shield) breaks: (bearer entity, starting value). A refresh
 	-- replaces it without a call.
-	onEnd: ((entity: any, initial: number) -> ())?,
+	onEnd: ((entity: any, initial: number, remaining: number?) -> ())?,
 	-- S76: starting stacks of a moved poison (the larger of these and the running ones, the later end; EffectStack)
 	stacks: number?,
 	spread: number?, -- S76: kept on the effect (Effect.spread)
@@ -260,7 +265,7 @@ local function fireEnd(entity: any, effect: Effect)
 	local onEnd = effect.onEnd
 	effect.onEnd = nil
 	if onEnd then
-		task.spawn(onEnd, entity, effect.initial or 0)
+		task.spawn(onEnd, entity, effect.initial or 0, effect.value) -- drzewka 2.0: remaining (Runist shields)
 	end
 end
 
@@ -280,8 +285,16 @@ end
 
 -- Effects shortened in PvP (S63: attack slow too, STATY 8).
 -- S65: frostbite lives as long as the ice slow that set it, so PvP halves it the same way.
-local CROWD_CONTROL: { [string]: boolean } =
-	{ stun = true, root = true, slow = true, freeze = true, attackSlow = true, frostbite = true }
+local CROWD_CONTROL: { [string]: boolean } = {
+	stun = true,
+	root = true,
+	slow = true,
+	freeze = true,
+	attackSlow = true,
+	frostbite = true,
+	fear = true,
+	silence = true,
+}
 
 -- S143: what Unstoppable (full Fury) keeps off a player; knockbacks are kept off in Skills/Context.
 local UNSTOPPABLE: { [string]: boolean } = { stun = true }
@@ -738,7 +751,9 @@ function StatusEffectService.Consume(entity: any, kind: string): number?
 end
 
 function StatusEffectService.IsDisabled(entity: any): boolean
-	return StatusEffectService.Has(entity, "stun") or StatusEffectService.Has(entity, "freeze")
+	return StatusEffectService.Has(entity, "stun")
+		or StatusEffectService.Has(entity, "freeze")
+		or StatusEffectService.Has(entity, "fear") -- drzewka 2.0 Mag (Runist's Rune Circle, fire)
 end
 
 function StatusEffectService.IsRooted(entity: any): boolean

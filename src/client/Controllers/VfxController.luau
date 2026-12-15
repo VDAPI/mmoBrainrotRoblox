@@ -2180,6 +2180,61 @@ local function watchBanner(model: Instance)
 	end)
 end
 
+-- drzewka 2.0 Mag (Runist, RuneService): every rune in Workspace.Vaelthorn_Runes until it leaves the folder: the
+-- textured circle (magicCircle) at its radius and the Mage's glyph (runeMage) turning the other way inside, in the
+-- colour of the rune's element (the cage and the small runes have no inner glyph).
+local function watchRune(model: Instance)
+	if not model:IsA("Model") then
+		return
+	end
+	task.spawn(function()
+		local anchor = model:WaitForChild("Anchor", 5)
+		if not anchor or not anchor:IsA("BasePart") or not model.Parent then
+			return
+		end
+		local skillId = model:GetAttribute("SkillId")
+		local skill = SkillData.get(if type(skillId) == "string" then skillId else "weaveRune")
+			or SkillData.get("weaveRune")
+		local radius = tonumber(model:GetAttribute("Radius")) or 6
+		local endsAt = tonumber(model:GetAttribute("EndsAt")) or 0
+		local seconds = math.max(0.5, endsAt - Workspace:GetServerTimeNow())
+		local element = model:GetAttribute("Element")
+		local color = if skill then colorOf(skill, SkillVfx[skill.id], element) else Color3.new(1, 1, 1)
+		local simple = simpleAt(anchor.Position, nil)
+		local stops = {
+			Library.magicCircle(
+				anchor.Position,
+				radius,
+				color,
+				seconds,
+				{ key = "magicCircle", spin = 0.4, simple = simple }
+			),
+		}
+		if model:GetAttribute("Kind") == "weave" and not simple then
+			table.insert(
+				stops,
+				Library.magicCircle(anchor.Position, radius * 0.45, color, seconds, { key = "runeMage", spin = -0.8 })
+			)
+		end
+		local function stop()
+			for _, fn in stops do
+				fn()
+			end
+		end
+		local connection: RBXScriptConnection
+		connection = model.AncestryChanged:Connect(function()
+			if not model:IsDescendantOf(Workspace) then
+				connection:Disconnect()
+				stop()
+			end
+		end)
+		if not model.Parent then
+			connection:Disconnect()
+			stop()
+		end
+	end)
+end
+
 -- S80 (ROZWOJ 12.5, 14.4): Arcane Charge orbs around every character with charges (the "Effects" attribute); none far
 -- away or on low graphics.
 local orbits: { [Model]: { count: number, stop: () -> () } } = {}
@@ -2279,6 +2334,18 @@ function VfxController.Start()
 		folder.ChildAdded:Connect(watchBanner)
 		for _, child in folder:GetChildren() do
 			watchBanner(child)
+		end
+	end)
+	task.spawn(function()
+		-- drzewka 2.0 Mag: the Runist's runes (RuneService creates the folder with the first rune)
+		local folder = Workspace:FindFirstChild("Vaelthorn_Runes")
+		while not folder do
+			Workspace.ChildAdded:Wait()
+			folder = Workspace:FindFirstChild("Vaelthorn_Runes")
+		end
+		folder.ChildAdded:Connect(watchRune)
+		for _, child in folder:GetChildren() do
+			watchRune(child)
 		end
 	end)
 	Net.On("SkillFx", function(data: any)

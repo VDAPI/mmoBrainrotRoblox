@@ -57,6 +57,7 @@ local Context = require(script.Parent.Parent.Skills.Context)
 local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local Log = require(Shared.Util.Log)
 local Movement = require(script.Parent.Parent.Skills.Types.Movement)
+local RuneTypes = require(script.Parent.Parent.Skills.Types.Rune) -- drzewka 2.0 Mag (Runist)
 local Net = require(Shared.Net)
 local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
@@ -120,7 +121,7 @@ local settling: { [Player]: number } = {}
 type Handler = (ctx: Context.Ctx) -> (boolean, string?)
 
 local HANDLERS: { [string]: Handler } = {}
-for _, group in { Offense, Movement, Support } do
+for _, group in { Offense, Movement, Support, RuneTypes } do
 	for kind, handler in group do
 		HANDLERS[kind] = handler
 	end
@@ -802,7 +803,7 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	if not caster or not root or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
 	end
-	if StatusEffectService.IsDisabled(caster) then
+	if StatusEffectService.IsDisabled(caster) or StatusEffectService.Has(caster, "silence") then -- drzewka 2.0: silence
 		return false, "cast.error.disabled"
 	end
 	-- S142 (DESIGN-18 §4.1): no element check of its own any more (S18's wrongElement error): the weapon's element
@@ -810,7 +811,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S74: a rooted guard cannot leap (like Charge); its self variant goes with it
 	if
 		(skill.type == "blink" or skill.type == "charge" or skill.type == "guard")
-		and (StatusEffectService.IsRooted(caster) or StatService.IsHeld(player))
+		and (
+			StatusEffectService.IsRooted(caster)
+			or StatService.IsHeld(player)
+			or StatusEffectService.Has(caster, "anchor") -- drzewka 2.0 Mag: Runist's Anchor
+		)
 	then
 		return false, "cast.error.disabled"
 	end

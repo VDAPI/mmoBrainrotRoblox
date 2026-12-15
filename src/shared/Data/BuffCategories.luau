@@ -45,6 +45,8 @@ local list: { Category } = {
 	category("allyMove", "ally", "statBuff", { "moveSpeed" }, "points"),
 	category("allyGuard", "ally", "damageReduction", nil, "value"),
 	category("allyVigor", "ally", "statBuff", { "maxHp", "armor", "mres" }, "pct"),
+	-- drzewka 2.0 Mag (Runist's Focus Aura): faster mana and energy regeneration
+	category("allyFocus", "ally", "statBuff", { "manaRegen", "energyRegen" }, "pct"),
 	category("enemyWeak", "enemy", "vulnerability", nil, "value"),
 	category("enemyArmor", "enemy", "armorBreak", nil, "value", true),
 	category("enemySlow", "enemy", "slow", nil, "value"),

@@ -37,6 +37,7 @@ local VALID_TYPES = {
 	banner = true,
 	companion = true, -- S77
 	beam = true, -- S80
+	rune = true, -- drzewka 2.0 Mag (Runist)
 	passive = true,
 }
 
@@ -80,6 +81,11 @@ T.describe("Data: Skills", function()
 				check((skill.range or 0) > 0, "guard needs range")
 			elseif skill.type == "shout" then
 				check((skill.radius or 0) > 0, "shout needs radius")
+			elseif skill.type == "rune" then
+				check(
+					(skill.radius or 0) > 0 and (skill.range or 0) > 0 and skill.duration ~= nil,
+					"rune needs radius, range and duration"
+				)
 			elseif skill.type == "banner" then
 				check(
 					(skill.radius or 0) > 0 and (skill.range or 0) > 0 and skill.duration ~= nil,
@@ -2441,8 +2447,12 @@ T.describe("S81 Mage base, B options and nodes", function()
 			cataclysm = "destroyer:60",
 			arcaneDischarge = "arcanist:26",
 			arcaneTorrent = "arcanist:60",
+			-- drzewka 2.0 Mag: the Runist's skills (Data/Paths/MageTree)
+			weaveRune = "runist:10",
+			wovenShields = "runist:40",
+			sealCage = "runist:40",
 		})
-		T.expect(actives).toBe(34)
+		T.expect(actives).toBe(37)
 		-- changed data (ROZWOJ 12.4, 12.5, 15.5.4)
 		local function v(id: string, field: string, rank: number): number
 			return Skills.valueAt(SkillData.get(id) :: any, field, rank)

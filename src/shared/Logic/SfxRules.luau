@@ -89,6 +89,7 @@ SfxRules.KIND_DEFAULT = table.freeze({
 	groupHeal = "skill.default.heal",
 	hot = "skill.default.heal",
 	healZone = "skill.default.heal",
+	rune = "skill.default.cast", -- drzewka 2.0 Mag (Runist)
 	resurrect = "skill.default.heal",
 	buff = "skill.default.buff",
 	shield = "skill.default.buff",
