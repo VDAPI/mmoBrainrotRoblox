@@ -15,6 +15,11 @@
 --           PvP toggle (its countdown inside) left of it;
 --   bottom  attack button in the corner, five skill buttons on an arc around it, page and target buttons, potions,
 --           sprint and mount, the mail icon over the target button (owner 2026-10-21), unchanged since W29.
+--           walka-G (combat audit "phone", owner 2026-12-15): a wider arc (radius 150, a step of 24 degrees: a
+--           fingertip between two buttons instead of a hair), the page ("↻ 1/2" with the dots of page 2) and target
+--           buttons round 52 in one column left of it, two potions (life Z, the class's resource X), the mail at the
+--           end of the potions' row, and our own jump button in the arc's crook (Roblox's is hidden on a phone; ours
+--           shows out of combat only). Every touch target is at least MIN_POINTS on the screen (not virtual pixels).
 -- The left thumb zone (Logic/HudZones.thumb, Roblox's dynamic thumbstick) holds nothing persistent: the stack ends
 -- 8 px above it. A place is a rectangle measured from one corner of the layer (`edge` "tl" / "tr" / "bl" / "br", `x`,
 -- `y` = the distance of the rectangle's corner on that side from the layer's corner); the stack runs down to
@@ -32,8 +37,17 @@ PhoneHud.DEVICES = {
 	{ name = "667x375", w = 667, h = 375, insets = { 0, 0, 0, 0 } },
 	{ name = "932x430", w = 932, h = 430, insets = { 59, 0, 59, 21 } },
 }
+-- walka-G: the bottom cluster (the arc, its buttons, the potions) is checked on one more, the shortest layer: an
+-- 812 x 375 phone (under the 58-px top bar its stack has no whole line yet, so the stack's specs keep DEVICES).
+PhoneHud.ARC_DEVICES = table.clone(PhoneHud.DEVICES)
+table.insert(PhoneHud.ARC_DEVICES, 1, { name = "812x375", w = 812, h = 375, insets = { 44, 0, 44, 21 } })
 PhoneHud.SCALE = 44 / 52
 PhoneHud.MIN_TOUCH = 44
+-- walka-G: a touch target's least size on the screen in points (the platforms' 44 pt); at the touch scale 44 / 52 that
+-- is 52 virtual pixels, so a "44" in the grid was 37 points under a thumb.
+PhoneHud.MIN_POINTS = 44
+-- walka-G: the least gap between two touch targets (virtual pixels; the old arc had 2)
+PhoneHud.TOUCH_GAP = 4
 -- The controls of the right thumb (attack, skills, the drawer button, sprint, mount) keep at least this.
 PhoneHud.CONTROL = 52
 
@@ -57,6 +71,10 @@ PhoneHud.MINIMAP_SCALE = 0.6
 PhoneHud.MINIMAP_SMALL = 0.5
 -- A layer at least this high takes the 0.6 minimap; a shorter one the 0.5 (the skill arc reaches up to it).
 PhoneHud.MINIMAP_TALL = 420
+-- walka-G: a layer under MINIMAP_SHORT (an 812 x 375 or 844 x 390 phone under the 58-px top bar) takes the 0.4 one, so
+-- the wider arc stays clear of it.
+PhoneHud.MINIMAP_TINY = 0.4
+PhoneHud.MINIMAP_SHORT = 380
 -- Hud/Minimap's frame at scale 1 (SIZE 220 + 44, SIZE + 46): 158 x 160 at 0.6, 132 x 133 at 0.5.
 PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 
@@ -64,8 +82,13 @@ PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 -- 90 = up) and the distance of the attack button from the corner.
 PhoneHud.ATTACK = 80
 PhoneHud.SKILL = 52
-PhoneHud.RADIUS = 125
-PhoneHud.ANGLES = { 185, 160, 135, 110, 85 }
+-- walka-G: radius 150 and a step of 24 degrees (the old 125 / 25 left 2 px between two buttons); a layer under
+-- RADIUS_SHORT_BELOW high (the 812 x 375 phone under the 58-px top bar) takes RADIUS_SHORT so the top button stays clear
+-- of the minimap. The first angle keeps the lowest button 6 px over the EXP bar.
+PhoneHud.RADIUS = 150
+PhoneHud.RADIUS_SHORT = 140
+PhoneHud.RADIUS_SHORT_BELOW = 360
+PhoneHud.ANGLES = { 183, 159, 135, 111, 87 }
 PhoneHud.CORNER = { x = 8, y = 24 } -- y clears the EXP bar
 
 -- The left column: the row under the portrait (Auto, then the buffs), the stack from STACK_TOP in LINE-px lines down
@@ -77,15 +100,15 @@ PhoneHud.LINE = 52
 PhoneHud.LINE_GAP = 8
 PhoneHud.STACK_TOP = 153
 PhoneHud.STACK_BOTTOM = 28
-PhoneHud.STACK_WIDTH = 260
+PhoneHud.STACK_WIDTH = 268 -- walka-G: +8 for the 52-wide chip (the panels keep 210)
 PhoneHud.THUMB_TOP = 0.58
-PhoneHud.CHIP = table.freeze({ w = 44, h = 52 })
+PhoneHud.CHIP = table.freeze({ w = 52, h = 52 }) -- walka-G: 44 pt on the screen
 
 -- The M zone (centre): from M_LEFT to the drawer button less M_RIGHT, from M_TOP down to M_BOTTOM or 8 over the mail
 -- icon. Its parts top down: the target's effect icons, the cast line, the guide bar (only while M reaches M_BOTTOM).
-PhoneHud.M_LEFT = 296
+PhoneHud.M_LEFT = 284 -- walka-G: 12 to the left (the stack ends at 276) for the 52-wide "⋯"
 PhoneHud.M_TOP = 104
-PhoneHud.M_BOTTOM = 218
+PhoneHud.M_BOTTOM = 222 -- walka-G: the guide bar 52 high (44 pt), right under the cast line
 PhoneHud.M_RIGHT = 74 -- past the minimap's width: the drawer button (52), its gap (14) and 8
 
 -- Widths of the elements that change on a phone.
@@ -119,7 +142,10 @@ PhoneHud.AUTO_POPOVER = table.freeze({ w = 3 * 52 + 4 * 8, h = 52 + 2 * 8 })
 
 -- The minimap's scale on a layer `h` high.
 function PhoneHud.minimapScale(h: number): number
-	return if h >= PhoneHud.MINIMAP_TALL then PhoneHud.MINIMAP_SCALE else PhoneHud.MINIMAP_SMALL
+	return if h >= PhoneHud.MINIMAP_TALL
+		then PhoneHud.MINIMAP_SCALE
+		elseif h >= PhoneHud.MINIMAP_SHORT then PhoneHud.MINIMAP_SMALL
+		else PhoneHud.MINIMAP_TINY
 end
 
 -- The minimap's size on a layer `h` high (rounded like the zone map: 158 x 160, 132 x 133).
@@ -139,22 +165,59 @@ function PhoneHud.stackLines(h: number): number
 	return math.max(0, math.floor((room + PhoneHud.LINE_GAP) / (PhoneHud.LINE + PhoneHud.LINE_GAP)))
 end
 
--- The centre of skill button `i` (1..5) of the arc, as offsets from the bottom-right corner (negative = left / up).
-function PhoneHud.skillCenter(i: number): (number, number)
+-- The arc's radius on a layer `h` high (default: a tall one).
+function PhoneHud.arcRadius(h: number?): number
+	return if h and h < PhoneHud.RADIUS_SHORT_BELOW then PhoneHud.RADIUS_SHORT else PhoneHud.RADIUS
+end
+
+-- The centre of skill button `i` (1..5) of the arc on a layer `h` high (default: a tall one), as offsets from the
+-- bottom-right corner (negative = left / up).
+function PhoneHud.skillCenter(i: number, h: number?): (number, number)
 	local cx = -(PhoneHud.CORNER.x + PhoneHud.ATTACK / 2)
 	local cy = -(PhoneHud.CORNER.y + PhoneHud.ATTACK / 2)
 	local a = math.rad(PhoneHud.ANGLES[i])
-	return cx + math.cos(a) * PhoneHud.RADIUS, cy - math.sin(a) * PhoneHud.RADIUS
+	local radius = PhoneHud.arcRadius(h)
+	return cx + math.cos(a) * radius, cy - math.sin(a) * radius
 end
 
--- The mail icon (owner 2026-10-21: only while parcels wait, over the target button, left of the arc).
-local MAIL = table.freeze({ x = 206, y = 130, w = 48, h = 48 })
+-- walka-G: the bottom cluster's buttons (offsets of their corners from the bottom-right corner). The page and target
+-- column stands left of the arc's lowest button, the page's dots over the page; the potions (two slots), then the mail
+-- in the bottom row; sprint, mount and the cloak over the potions; the jump (hidden in combat) in the bottom row right
+-- of the potions, the mail after it. The owner's pick "over sprint" does not fit: 216 over the bottom it meets the
+-- cast line on a layer under 390 high and the guide bar on most phones (docs/DECYZJE.md, walka-G).
+PhoneHud.COLUMN_X = 236
+PhoneHud.TARGET_Y = 30
+PhoneHud.PAGE_Y = 96
+PhoneHud.DOTS = table.freeze({ y = 152, h = 10, dot = 6, gap = 4 })
+PhoneHud.POTIONS_X = 298
+PhoneHud.POTION_SLOT = 56
+PhoneHud.POTION_GAP = 6
+PhoneHud.POTIONS = 2
+PhoneHud.POTIONS_W = PhoneHud.POTIONS * PhoneHud.POTION_SLOT + (PhoneHud.POTIONS - 1) * PhoneHud.POTION_GAP
+PhoneHud.JUMP = table.freeze({ x = PhoneHud.POTIONS_X + PhoneHud.POTIONS_W + 8, y = 28 })
+
+-- The top of the cluster under the M zone (sprint's row and the page's dots stay under it; the jump is checked on its
+-- own, guideInM): the M zone ends 8 over it.
+local CLUSTER_TOP = 178
 
 -- The M zone of a w x h layer: left, top, right, bottom.
 function PhoneHud.mZone(w: number, h: number): (number, number, number, number)
 	local mw = PhoneHud.minimapSize(h)
-	local mailTop = h - MAIL.y - MAIL.h
-	return PhoneHud.M_LEFT, PhoneHud.M_TOP, w - (mw + PhoneHud.M_RIGHT), math.min(PhoneHud.M_BOTTOM, mailTop - 8)
+	local clusterTop = h - CLUSTER_TOP
+	return PhoneHud.M_LEFT, PhoneHud.M_TOP, w - (mw + PhoneHud.M_RIGHT), math.min(PhoneHud.M_BOTTOM, clusterTop - 8)
+end
+
+-- The guide bar's place in the M zone of a w x h layer (walka-G: 52 high, 44 points, right under the cast line).
+local function navBarPlace(w: number, h: number): Place
+	local left, top, right = PhoneHud.mZone(w, h)
+	return {
+		edge = "tl",
+		x = left,
+		y = top + 66,
+		w = math.min(PhoneHud.NAVBAR_WIDTH, right - left),
+		h = 52,
+		touch = true,
+	}
 end
 
 -- Whether the guide bar has its place in M (else it takes a line of the stack, Logic/HudStack "guide").
@@ -174,7 +237,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		portrait = { edge = "tl", x = 8, y = 8, w = 238, h = 77, scale = PhoneHud.PORTRAIT_SCALE },
 		auto = { edge = "tl", x = 8, y = PhoneHud.ROW_TOP, w = 52, h = PhoneHud.ROW, touch = true },
 		-- the blessing, elixirs, return bonus and effect icons, then their '+N'
-		effects = { edge = "tl", x = 8 + 52 + 8, y = PhoneHud.ROW_TOP, w = 280 - 60, h = PhoneHud.ROW },
+		effects = { edge = "tl", x = 8 + 52 + 8, y = PhoneHud.ROW_TOP, w = PhoneHud.M_LEFT - 4 - 68, h = PhoneHud.ROW },
 		stack = {
 			edge = "tl",
 			x = 8,
@@ -186,7 +249,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		-- centre
 		target = { edge = "tl", x = left, y = 8, w = PhoneHud.TARGET_WIDTH, h = 92 },
 		-- the player menu's "⋯" right of the frame (4 px: the drawer button of the narrowest phone starts 48 px on)
-		targetActions = { edge = "tl", x = left + PhoneHud.TARGET_WIDTH + 4, y = 8, w = 44, h = 44, touch = true },
+		targetActions = { edge = "tl", x = left + PhoneHud.TARGET_WIDTH + 2, y = 8, w = 52, h = 52, touch = true },
 		targetEffects = { edge = "tl", x = left, y = top, w = math.min(236, mWidth), h = 36 },
 		-- the cast line: the cast bar, or the weapon pool's name while no cast runs (Hud/PoolLabel)
 		castBar = { edge = "tl", x = left, y = top + 40, w = math.min(PhoneHud.CASTBAR_WIDTH, mWidth), h = 26 },
@@ -206,21 +269,47 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			round = true,
 			control = true,
 		},
-		page = { edge = "br", x = 206, y = 30, w = 84, h = 44, touch = true },
-		targetButton = { edge = "br", x = 206, y = 80, w = 84, h = 44, touch = true },
-		mail = { edge = "br", x = MAIL.x, y = MAIL.y, w = MAIL.w, h = MAIL.h, touch = true },
-		potions = { edge = "br", x = 298, y = 28, w = 180, h = 56, touch = true },
+		page = { edge = "br", x = PhoneHud.COLUMN_X, y = PhoneHud.PAGE_Y, w = 52, h = 52, touch = true, round = true },
+		pageDots = { edge = "br", x = PhoneHud.COLUMN_X, y = PhoneHud.DOTS.y, w = 52, h = PhoneHud.DOTS.h },
+		targetButton = {
+			edge = "br",
+			x = PhoneHud.COLUMN_X,
+			y = PhoneHud.TARGET_Y,
+			w = 52,
+			h = 52,
+			touch = true,
+			round = true,
+		},
+		mail = { edge = "br", x = PhoneHud.JUMP.x + 52 + 8, y = 28, w = 52, h = 52, touch = true },
+		potions = {
+			edge = "br",
+			x = PhoneHud.POTIONS_X,
+			y = 28,
+			w = PhoneHud.POTIONS_W,
+			h = PhoneHud.POTION_SLOT,
+			touch = true,
+		},
+		-- out of combat only (Hud/JumpButton)
+		jump = {
+			edge = "br",
+			x = PhoneHud.JUMP.x,
+			y = PhoneHud.JUMP.y,
+			w = 52,
+			h = 52,
+			touch = true,
+			round = true,
+			control = true,
+		},
 		sprint = { edge = "br", x = 298, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
 		mount = { edge = "br", x = 368, y = 92, w = 64, h = 64, touch = true, control = true },
 		-- owner 2026-12-11: the Cloak of Luring (Hud/LureTouchButton, only while the account has cloak time)
 		lureUse = { edge = "br", x = 438, y = 92, w = 64, h = 64, touch = true, round = true, control = true },
 	}
 	if PhoneHud.guideInM(w, h) then
-		out.navBar =
-			{ edge = "tl", x = left, y = top + 70, w = math.min(PhoneHud.NAVBAR_WIDTH, mWidth), h = 44, touch = true }
+		out.navBar = navBarPlace(w, h)
 	end
 	for i = 1, #PhoneHud.ANGLES do
-		local dx, dy = PhoneHud.skillCenter(i)
+		local dx, dy = PhoneHud.skillCenter(i, h)
 		out[`skill{i}`] = {
 			edge = "br",
 			x = -dx - PhoneHud.SKILL / 2,
@@ -234,12 +323,6 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 	end
 	return out
 end
-
--- The places of the first phone of DEVICES without a top bar: the reference set for code and specs that need one
--- place by name (every place but the minimap, the M zone's and the stack's ends is the same on each phone).
-local REFERENCE_W = (844 - 47 - 47) / PhoneHud.SCALE
-local REFERENCE_H = (390 - 0 - 21) / PhoneHud.SCALE
-PhoneHud.PLACES = table.freeze(PhoneHud.places(REFERENCE_W, REFERENCE_H))
 
 -- The top of the stack: the party strip is one of its lines (UI plan package A), so `others` no longer moves it.
 PhoneHud.PARTY_ROW = 58 + 6
@@ -308,6 +391,30 @@ local function circle(r: Rect): (number, number, number)
 	return (r.left + r.right) / 2, (r.top + r.bottom) / 2, math.min(r.right - r.left, r.bottom - r.top) / 2
 end
 
+-- walka-G: a length in virtual pixels on the screen, in points (the phone's UI scale).
+function PhoneHud.points(virtual: number): number
+	return virtual * PhoneHud.SCALE
+end
+
+-- walka-G: the distance between two placed elements' edges (circles for round buttons), 0 when they overlap.
+function PhoneHud.gap(a: Rect, b: Rect): number
+	if a.round and b.round then
+		local ax, ay, ar = circle(a)
+		local bx, by, br = circle(b)
+		return math.max(0, math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2) - ar - br)
+	end
+	if a.round or b.round then
+		local c, r = if a.round then a else b, if a.round then b else a
+		local cx, cy, radius = circle(c)
+		local nx = math.clamp(cx, r.left, r.right)
+		local ny = math.clamp(cy, r.top, r.bottom)
+		return math.max(0, math.sqrt((cx - nx) ^ 2 + (cy - ny) ^ 2) - radius)
+	end
+	local dx = math.max(0, a.left - b.right, b.left - a.right)
+	local dy = math.max(0, a.top - b.bottom, b.top - a.bottom)
+	return math.sqrt(dx * dx + dy * dy)
+end
+
 -- Whether two placed elements overlap (circles for two round buttons, circle against rectangle for one).
 function PhoneHud.overlaps(a: Rect, b: Rect): boolean
 	if not overlapRects(a, b) then
@@ -369,9 +476,32 @@ function PhoneHud.problems(w: number, h: number): ({ string }, { string }, { str
 			if side < least then
 				table.insert(faults, `{name} {side} < {least}`)
 			end
+			-- walka-G: measured on the screen, in points
+			local points = PhoneHud.points(side)
+			if points < PhoneHud.MIN_POINTS - 1e-6 then
+				table.insert(faults, `{name} {math.round(points)} pt < {PhoneHud.MIN_POINTS} pt`)
+			end
+		end
+	end
+	-- walka-G: two touch targets closer than TOUCH_GAP (a thumb hits the neighbour)
+	for i, a in names do
+		for j = i + 1, #names do
+			local b = names[j]
+			if places[a].touch and places[b].touch then
+				local apart = PhoneHud.gap(rects[a], rects[b])
+				if apart < PhoneHud.TOUCH_GAP then
+					table.insert(faults, `{a} / {b} {math.round(apart * 10) / 10} apart`)
+				end
+			end
 		end
 	end
 	return clashes, outside, faults
 end
+
+-- The places of the 844 x 390 phone of DEVICES without a top bar: the reference set for code and specs that need one
+-- place by name (every place but the minimap, the M zone's and the stack's ends is the same on each phone).
+local REFERENCE_W = (844 - 47 - 47) / PhoneHud.SCALE
+local REFERENCE_H = (390 - 0 - 21) / PhoneHud.SCALE
+PhoneHud.PLACES = table.freeze(PhoneHud.places(REFERENCE_W, REFERENCE_H))
 
 return PhoneHud

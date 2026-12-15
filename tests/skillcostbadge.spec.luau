@@ -155,7 +155,7 @@ T.describe("Skill cost badge", function()
 			local w, h = PhoneHud.area(d)
 			local phone = {}
 			for i = 1, #PhoneHud.ANGLES do
-				local x, y = PhoneHud.skillCenter(i)
+				local x, y = PhoneHud.skillCenter(i, h)
 				phone[i] = { w + x, h + y }
 			end
 			local near = {}
