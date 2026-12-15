@@ -1,35 +1,39 @@
 --!strict
 -- UI plan phase 2 (owner 2026-10-31, "too much information and too many options on one screen"): the Cloak of Luring
--- (S122), Auto Hunt and Auto Potions (S134d) behind one "Auto" button right of the portrait (Logic/HudStack.EXTRAS)
--- instead of three buttons in a row. It shows while the account has any of them (each of the three still shows only
--- while it has time or is owned, never a dead button); a click opens the three under it as they were (state, time
--- left, tooltip, Auto Potions' own panel), a second click closes them. Its frame is gold while any of them runs.
--- Owner 2026-11-10 ("things covering each other"; UI plan package A): the three open right of the button, top-aligned
--- with it (the zone map's `autoPopover`, Logic/HudZones; under it they covered the effects row), and a phone has the
--- same one button at the start of the row under its portrait (Logic/PhoneHud `auto`) instead of three of its own; its
--- popover opens right of it over the effects row (an overlay the player opens).
--- Owner 2026-11-10 ("too much text"; UI plan package A): its tooltip names the three in short words; each of the three
--- keeps its own name in its own tooltip.
--- Package A review (owner 2026-11-10, "things covering each other"): the popover is as big as its place (PC: the zone
--- map's 170 x 72; a phone: PhoneHud.AUTO_POPOVER 188 x 68), a part narrower for each one the account lacks, with the
--- parts PART_GAP apart in its middle. Sized by its parts with 14-px paddings it drew 200 x 80: on PC over the left edge
--- of a dungeon's boss bar, on a phone with the times under the buttons below its background.
+-- (S122), Auto Hunt and Auto Potions (S134d) behind one "Auto" button instead of three buttons in a row. It shows while
+-- the account has any of them (each of the three still shows only while it has time or is owned, never a dead
+-- button); a click opens the three as they were (state, time left, tooltip, Auto Potions' own panel), a second click
+-- closes them.
+-- HUD R02 postac (audit hud.postac P4): the button is round and stands in the portrait medallion's lower right (the
+-- zone map's `auto`, HudZones.INSIDE.auto = "portrait"); three pips in it say which of Lure, Hunt and Potions runs (a
+-- lamp-amber pip each), the rim turns amber while any runs or the panel is open, and its tooltip names the running
+-- ones. When the player moved the portrait (Układ HUD) and not the button, the button follows the portrait.
+-- Owner 2026-11-10 ("things covering each other"; UI plan package A): the panel opens at the zone map's `autoPopover`
+-- (PC: over the effects row, never over them; a phone: right of its Auto button at the start of the row under its
+-- portrait, PhoneHud.AUTO_POPOVER). The panel hangs from the button, so it moves with it.
+-- Package A review (owner 2026-11-10, "things covering each other"): the panel is as big as its place, a part narrower
+-- for each one the account lacks, with the parts PART_GAP apart in its middle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AutoGrindButton = require(script.Parent.AutoGrindButton)
 local AutoPotionButton = require(script.Parent.AutoPotionButton)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudLayout = require(ReplicatedStorage.Shared.Logic.HudLayout)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
-local IconButton = require(script.Parent.Parent.Parent.Components.IconButton)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local LureButton = require(script.Parent.LureButton)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -37,9 +41,17 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 -- tall in all)
 local PART_W = 48
 local PART_GAP = 8
+local PIP = 5 -- the side of a pip (px)
+local PARTS = { "lure", "grind", "potion" } -- the pips' order, the panel's order too
+local PART_KEYS: { [string]: string } = {
+	lure = "hud.auto.part.lure",
+	grind = "hud.auto.part.grind",
+	potion = "hud.auto.part.potion",
+}
 
 local function AutoGroup(scope: Scope): { Instance }
 	local open = scope:Value(false)
+	local hovered = scope:Value(false)
 	local parts: { GuiObject } = {
 		LureButton(scope, UDim2.new()) :: GuiObject,
 		AutoGrindButton(scope, UDim2.new()) :: GuiObject,
@@ -65,23 +77,67 @@ local function AutoGroup(scope: Scope): { Instance }
 	end
 	task.defer(recount)
 
-	-- any of them runs: the cloak on, a hunt going or the potions on
+	-- which of them runs: the cloak on, a hunt going, the potions on
 	local lure = State.Value({ "account", "lure" })
 	local grind = State.Value({ "autoGrind" })
 	local potion = State.Value({ "account", "autoPotion" })
-	local running = scope:Computed(function(use): boolean
+	local runs = scope:Computed(function(use): { [string]: boolean }
 		local l, g, p = use(lure), use(grind), use(potion)
-		return (type(l) == "table" and l.on == true)
-			or (type(g) == "table" and g.active == true)
-			or (type(p) == "table" and p.on == true)
+		return {
+			lure = type(l) == "table" and l.on == true,
+			grind = type(g) == "table" and g.active == true,
+			potion = type(p) == "table" and p.on == true,
+		}
+	end)
+	local running = scope:Computed(function(use): boolean
+		local r = use(runs)
+		return r.lure or r.grind or r.potion
+	end)
+	local lit = scope:Computed(function(use): boolean
+		return use(open) or use(running)
 	end)
 	local shown = scope:Computed(function(use): boolean
 		return use(count) > 0
 	end)
-	-- a phone's popover: right of its Auto button, top-aligned with it
-	local phonePopover = scope:Computed(function(use): UDim2
-		local auto = use(PhoneLayout.Places).auto
-		return UDim2.fromOffset(auto.x + auto.w + Theme.Padding.Small, auto.y)
+
+	-- the button's place: the phone's row place, else the zone's (in the medallion); after the player moved the
+	-- portrait but not the button, the same spot of the moved portrait at its scale
+	local portraitEntry = HudSlots.entry(scope, "portrait")
+	local autoEntry = HudSlots.entry(scope, "auto")
+	local console = HudZones.CONSOLE
+	local follow = scope:Computed(function(use): { x: number, y: number, s: number }?
+		if use(PhoneLayout.Compact) then
+			return nil
+		end
+		local pe, ae = use(portraitEntry), use(autoEntry)
+		if not pe or pe.x == nil or pe.y == nil or (ae and ae.x ~= nil) then
+			return nil
+		end
+		local screen: Vector2 = use(Scale.HudSize)
+		local s = HudLayout.scaleOf(pe)
+		local px, py = HudLayout.inside(
+			(pe.x :: number) * screen.X,
+			(pe.y :: number) * screen.Y,
+			console.portrait.w * s,
+			console.portrait.h * s,
+			screen.X,
+			screen.Y
+		)
+		return { x = px + console.autoAt.x * s, y = py + console.autoAt.y * s, s = s }
+	end)
+	local builtIn = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto"))
+	local size = PhoneLayout.Size(scope, "auto", HudSlots.sizeOf(scope, "auto"))
+
+	-- the panel hangs from the button: PC at `autoPopover` (as an offset from `auto`), a phone right of the button
+	local popoverAt = HudSlots.at(scope, "autoPopover")
+	local autoAt = HudSlots.at(scope, "auto")
+	local panelOffset = scope:Computed(function(use): UDim2
+		if use(PhoneLayout.Compact) then
+			local auto = use(PhoneLayout.Places).auto
+			return UDim2.fromOffset(auto.w + Theme.Padding.Small, 0)
+		end
+		local a, b = use(popoverAt), use(autoAt)
+		return UDim2.fromOffset(a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset)
 	end)
 	local zoneSize = HudSlots.sizeOf(scope, "autoPopover")
 	local panelSize = scope:Computed(function(use): UDim2
@@ -92,45 +148,157 @@ local function AutoGroup(scope: Scope): { Instance }
 		return UDim2.fromOffset(full.X.Offset - missing * (PART_W + PART_GAP), full.Y.Offset)
 	end)
 
-	return {
-		IconButton(scope, {
-			Name = "AutoButton",
-			Icon = "⚙",
-			Position = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto")),
-			Size = PhoneLayout.Size(scope, "auto", HudSlots.sizeOf(scope, "auto")),
-			Tooltip = Text.T(scope, "hud.auto"),
-			Active = scope:Computed(function(use): boolean
-				return use(open) or use(running)
-			end),
-			Visible = shown,
-			OnClick = function()
-				open:set(not Fusion.peek(open))
-			end,
-		}),
-		scope:New("Frame")({
-			Name = "AutoPanel",
-			Position = PhoneLayout.Pick(scope, phonePopover, HudSlots.at(scope, "autoPopover")),
-			Size = panelSize,
-			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = Theme.HudAlpha,
-			ZIndex = 4,
-			Visible = scope:Computed(function(use): boolean
-				return use(shown) and use(open)
-			end),
-			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
-				scope:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					HorizontalAlignment = Enum.HorizontalAlignment.Center,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					Padding = UDim.new(0, PART_GAP),
-				}),
-				parts :: any,
-			},
-		}),
-	}
+	local pips: { Instance } = {}
+	for index, part in PARTS do
+		table.insert(
+			pips,
+			scope:New("Frame")({
+				Name = `Pip{index}`,
+				LayoutOrder = index,
+				Size = UDim2.fromOffset(PIP, PIP),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if use(runs)[part] then Theme.Glow.Lamp else Theme.Iron.Selected
+				end),
+				ZIndex = 7,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Thickness = 1, Color = Theme.Shade }),
+				},
+			})
+		)
+	end
+
+	local iconKey = UiArt.hudIcon("auto")
+	local button = scope:New("TextButton")({
+		Name = "AutoButton",
+		Position = scope:Computed(function(use): UDim2
+			local f = use(follow)
+			return if f then UDim2.fromOffset(f.x, f.y) else use(builtIn)
+		end),
+		Size = size,
+		BackgroundColor3 = Theme.Plain,
+		Text = "",
+		AutoButtonColor = false,
+		Visible = shown,
+		ZIndex = 5,
+		[OnEvent("Activated")] = function()
+			open:set(not Fusion.peek(open))
+		end,
+		[OnEvent("MouseEnter")] = function()
+			hovered:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			hovered:set(false)
+		end,
+		[Children] = {
+			-- the moved portrait's scale while the button follows it
+			scope:New("UIScale")({
+				Scale = scope:Computed(function(use): number
+					local f = use(follow)
+					return if f then f.s else 1
+				end),
+			}),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			-- forged iron, amber while lit (kit .pf-auto / .pf-auto.on)
+			scope:New("UIGradient")({
+				Rotation = 60,
+				Color = scope:Computed(function(use): ColorSequence
+					if use(lit) then
+						return ColorSequence.new(Theme.Accent.Deep, Theme.Accent.EdgeDark)
+					end
+					return ColorSequence.new(Theme.Iron.Selected, Theme.Iron.Sunken)
+				end),
+			}),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = scope:Computed(function(use): number
+					return if use(lit) then 3 else 2
+				end),
+				Color = scope:Computed(function(use): Color3
+					if use(lit) then
+						return Theme.Accent.Hot
+					end
+					return if use(hovered) then Theme.Brass.Bright else Theme.Brass.Line
+				end),
+			}),
+			ArtIcon(scope, {
+				Name = "Icon",
+				Key = iconKey,
+				Glyph = "A",
+				GlyphColor = Theme.Iron.Heading,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.42),
+				Size = UDim2.fromScale(0.56, 0.56),
+				Transparency = scope:Computed(function(use): number
+					return if use(lit) then 0 else 0.3
+				end),
+				ZIndex = 6,
+				Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Small },
+			}),
+			scope:New("Frame")({
+				Name = "Pips",
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -4),
+				Size = UDim2.fromOffset(3 * PIP + 2 * 2, PIP),
+				BackgroundTransparency = 1,
+				ZIndex = 7,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 2),
+					}),
+					pips :: any,
+				},
+			}),
+			scope:New("Frame")({
+				Name = "AutoPanel",
+				Position = panelOffset,
+				Size = panelSize,
+				BackgroundColor3 = Theme.Iron.Surface,
+				BackgroundTransparency = Theme.HudAlpha,
+				Active = true,
+				ZIndex = 8,
+				Visible = scope:Computed(function(use): boolean
+					return use(shown) and use(open)
+				end),
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+					scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, PART_GAP),
+					}),
+					parts :: any,
+				},
+			}),
+		} :: any,
+	}) :: GuiObject
+
+	Tooltip.attach(
+		scope,
+		button,
+		Text.T(scope, "hud.auto"),
+		scope:Computed(function(use): string?
+			local r = use(runs)
+			local names = {}
+			for _, part in PARTS do
+				if r[part] then
+					table.insert(names, Text.get(use, PART_KEYS[part]))
+				end
+			end
+			if #names == 0 then
+				return Text.get(use, "hud.auto.idle")
+			end
+			return Text.get(use, "hud.auto.running", { list = table.concat(names, ", ") })
+		end)
+	)
+	-- HUD R02 dostosowanie: the player may move, scale and hide it
+	HudSlots.bind(scope, "auto", button)
+	return { button }
 end
 
 return AutoGroup

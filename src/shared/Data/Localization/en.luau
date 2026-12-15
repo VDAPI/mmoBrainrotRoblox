@@ -11994,4 +11994,14 @@ return {
 	["death.riseNow"] = "Rise now",
 	["death.protectionShort"] = "1 HP · 10 s protection",
 	["death.owned"] = "You have ◆ {shards} · ◉ {gold}",
+	-- HUD R02 postac
+	["hud.vip"] = "VIP", -- the plaque after the name on the HUD portrait
+	["hud.portrait.hp"] = "Health",
+	["hud.portrait.shield"] = "Shield absorbs {value} more",
+	["hud.auto.part.lure"] = "Lure",
+	["hud.auto.part.grind"] = "Hunt",
+	["hud.auto.part.potion"] = "Potions",
+	["hud.auto.running"] = "Running: {list}",
+	["hud.auto.idle"] = "Nothing running",
+	["pvp.shield.toggle"] = "This shield turns PvP on and off.",
 }

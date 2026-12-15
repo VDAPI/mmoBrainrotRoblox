@@ -11992,4 +11992,14 @@ return {
 	["death.riseNow"] = "Wstań teraz",
 	["death.protectionShort"] = "1 HP · 10 s ochrony",
 	["death.owned"] = "Masz ◆ {shards} · ◉ {gold}",
+	-- HUD R02 postac
+	["hud.vip"] = "VIP", -- the plaque after the name on the HUD portrait
+	["hud.portrait.hp"] = "Życie",
+	["hud.portrait.shield"] = "Tarcza pochłonie jeszcze {value}",
+	["hud.auto.part.lure"] = "Przynęta",
+	["hud.auto.part.grind"] = "Łowy",
+	["hud.auto.part.potion"] = "Mikstury",
+	["hud.auto.running"] = "Działa: {list}",
+	["hud.auto.idle"] = "Nic nie działa",
+	["pvp.shield.toggle"] = "Ta tarczka włącza i wyłącza PvP.",
 }
