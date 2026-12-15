@@ -39,18 +39,21 @@ local GAP = 12
 local HINT_HEIGHT = 22
 
 -- slot id, placeholder glyph, column, row (3 x 4 grid; the middle column frames the silhouette)
+-- R02 (hud.sloty #6): the glyphs shown until the slot silhouettes (UiArt.slot) load are plain one-colour shapes, never
+-- emoji (a skate for the boots, a rescue helmet, a kimono), all drawn by a Roblox font (tests/glyphs) and none a cross
+-- (owner: no religious symbols; the sword is an upward arrow); "◎" now means "bound" on a slot, so the necklace drops it.
 local LAYOUT: { { id: string, glyph: string, col: number, row: number } } = {
-	{ id = "necklace", glyph = "◎", col = 1, row = 1 },
-	{ id = "helmet", glyph = "⛑", col = 2, row = 1 },
+	{ id = "necklace", glyph = "▽", col = 1, row = 1 },
+	{ id = "helmet", glyph = "∩", col = 2, row = 1 },
 	{ id = "talisman", glyph = "☆", col = 3, row = 1 },
-	{ id = "weapon", glyph = "⚔", col = 1, row = 2 },
-	{ id = "armor", glyph = "🥋", col = 2, row = 2 },
-	{ id = "offhand", glyph = "🛡", col = 3, row = 2 },
+	{ id = "weapon", glyph = "↑", col = 1, row = 2 },
+	{ id = "armor", glyph = "■", col = 2, row = 2 },
+	{ id = "offhand", glyph = "◊", col = 3, row = 2 },
 	{ id = "ring1", glyph = "○", col = 1, row = 3 },
-	{ id = "gloves", glyph = "✋", col = 2, row = 3 },
+	{ id = "gloves", glyph = "∏", col = 2, row = 3 },
 	{ id = "ring2", glyph = "○", col = 3, row = 3 },
 	{ id = "backpack", glyph = "▣", col = 1, row = 4 },
-	{ id = "boots", glyph = "⛸", col = 2, row = 4 },
+	{ id = "boots", glyph = "∟", col = 2, row = 4 },
 }
 
 -- Item behind a slot id ("inv:N" / "eq:<slot>"), for the drag highlight.
