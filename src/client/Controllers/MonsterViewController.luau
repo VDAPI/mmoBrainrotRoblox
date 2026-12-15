@@ -776,9 +776,13 @@ local function corpseCopy(view: View, since: number)
 			item.CFrame = source.CFrame
 			item.LocalTransparencyModifier = 0
 			table.insert(parts, item)
-		elseif item:IsA("JointInstance") or item:IsA("Constraint") or item:IsA("WeldConstraint") then
-			item:Destroy()
-		elseif item:IsA("ParticleEmitter") or item:IsA("Light") then
+		elseif
+			item:IsA("JointInstance")
+			or item:IsA("Constraint")
+			or item:IsA("WeldConstraint")
+			or item:IsA("ParticleEmitter")
+			or item:IsA("Light")
+		then
 			item:Destroy()
 		end
 	end

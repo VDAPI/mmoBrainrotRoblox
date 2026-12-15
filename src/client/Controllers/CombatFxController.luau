@@ -1906,6 +1906,9 @@ local function hitSounds(model: Model, event: { [string]: any }, result: DamageT
 		-- walka-B: the recipe's own sound (a critical's boom, the killing blow's finishing chop), attacks and skills alike
 		local tier = HitFeel.tierOf(event, result.amount, model == player.Character)
 		local extra = HitFeel.recipe(tier).sound
+		if not extra and event.c then
+			extra = "hit.crit" -- a critical on us keeps its boom
+		end
 		if extra then
 			SfxController.Play(extra, model, who)
 		end
