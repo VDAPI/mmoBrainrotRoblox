@@ -416,7 +416,7 @@ function SocialController.Init(registry)
 	WindowManager.Register({
 		id = "trade",
 		titleKey = "window.trade.title",
-		size = Vector2.new(640, 520),
+		size = Vector2.new(640, 660), -- audit 2026-12-15 (handel): gold buttons, the summary line, "Historia"
 		build = TradeWindow,
 	})
 	-- S133: friends and ignored players (key win_friends)

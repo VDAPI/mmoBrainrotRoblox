@@ -71,6 +71,7 @@ function AccountSchema.accountTemplate(): AccountData
 			barks = true, -- S101b: NPC comments during quests (reconcile adds it to old accounts)
 			robloxAvatar = false, -- S132: "Show my Roblox avatar" (reconcile adds it to old accounts)
 			whispers = "all", -- S133: whispers from everyone or only friends and guild mates (reconcile)
+			tradeFrom = "all", -- audit 2026-12-15 (handel P6): trade invitations from all / friends and guild / none
 			friendAlerts = true, -- S133: "<name> is in the game" toast (reconcile)
 			lowHpWarn = true, -- S134f: red vignette and heartbeat below 25 % HP (reconcile)
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)

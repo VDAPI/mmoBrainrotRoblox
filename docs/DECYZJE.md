@@ -6858,3 +6858,11 @@
 - Czat w żelazie HUD (okno, pole, zakładki, dymki), dymki domyślnie włączone z wyłącznikiem `chatBubbles`, większy
   tekst `chatBig`; na telefonie czat na środku lewej krawędzi (55% wysokości) zamiast na portrecie. Ramki czatu
   usunięte z kodu (stary zapis `equipped.chatframe` nie jest czytany: `SLOT_KINDS` go odrzuca).
+## Audyt społeczności 2026-12-15: handel (właściciel: „akceptuję wszystko”)
+- Handel od 5. poziomu obu stron (`Config.Trade.minLevel`, jak poczta), bez podatku; ustawienie „Handel od: wszystkich /
+  znajomych i gildii / nikogo” (`settings.tradeFrom`, ta sama reguła co szepty), 60 s po odmowie bez ponownego zaproszenia.
+- Akceptacje kasują się tylko przy zmianie oferty (przedmioty, ilości, złoto; związany / z kłódką schodzi ze stołu) albo gdy
+  wymiana przestaje się mieścić; łup obok nie rusza. Każda strona pamięta ofertę partnera z ostatniego „Akceptuj”: nowe
+  „NOWE”, zdjęte jako cień, złoto miga, po zmianie odliczanie 5 s (`Config.Trade.changedDelay`). Stos idzie częściowo.
+- Wymiana zapisuje wpis ze wspólnym id i uid w obu postaciach (`character.trades`, 20 ostatnich, „Historia” w oknie) i w
+  DataStore `Vaelthorn_TradeLog_v1` dla obsługi. Liczby w tekstach błędów z Config (zwrot `(ok, key, args)`, `NetCall.invoke` wypełnia).

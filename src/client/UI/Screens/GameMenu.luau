@@ -807,6 +807,15 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						row(scope, 6, "menu.chatBubbles", toggle(scope, "chatBubbles", true), "menu.chat.info"),
 						row(scope, 7, "menu.chatLoot", toggle(scope, "chatLoot", true), "menu.chatLoot.info"),
 						row(scope, 8, "menu.chatBig", toggle(scope, "chatBig", false)),
+						-- audit 2026-12-15 (handel P6): who may invite me to trade (TradeService)
+						row(
+							scope,
+							9,
+							"menu.tradeFrom",
+							cycle(scope, "tradeFrom", "all", { "all", "friends", "none" }, function(use, value)
+								return Text.get(use, `menu.tradeFrom.{value}`)
+							end, { "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" })
+						),
 					},
 				}),
 				Section.new(scope, {
