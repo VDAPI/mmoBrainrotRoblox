@@ -209,7 +209,6 @@ local CONSUMABLES: { PoolEntry } = {
 		limit = 2,
 		weight = 2,
 	},
-	{
 }
 
 -- Local materials (audit P3): one a visit at a region's spot (none in the city), whatever the buyer's level: the
