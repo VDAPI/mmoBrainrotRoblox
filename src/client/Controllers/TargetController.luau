@@ -112,7 +112,7 @@ local holding = false
 local resumeFor: Model? = nil -- walka-A: the target whose attack stopped because the player moved
 local cycleList: { Model } = {} -- walka-A: the Tab order (Logic/TargetCycle)
 local cycleAt = -math.huge
-local visibleSeen: { [Model]: { at: number, ok: boolean } } = {}
+local visibleSeen: { [Model]: { at: number, ok: boolean } } = setmetatable({}, { __mode = "k" }) :: any
 local controls: any = nil
 local retaliating = false -- S134d: fighting back in place (no approach), also for the next attacker
 local serverDriven = false -- S134d: Auto Hunt picks the targets on the server
@@ -1382,18 +1382,21 @@ function TargetController.Start()
 				stopForMovement() -- halts the run (TargetController.Halt)
 			end
 		elseif resumeFor and os.clock() - movedAt >= RESUME_DELAY then
-			-- walka-A: standing still again: the attack on the same living target in reach comes back by itself
+			-- walka-A: standing still again: the attack on the same living target comes back by itself once it is in
+			-- reach (it waits while the target is out of reach; a new target, its death or an attack forget it)
 			local model = resumeFor :: Model
-			resumeFor = nil
 			local root = myRoot()
 			if
-				model == Fusion.peek(TargetController.Target)
-				and not attacking
-				and not serverDriven
-				and isAlive(model)
-				and isHostile(model)
-				and not overCap(model)
-				and root
+				model ~= Fusion.peek(TargetController.Target)
+				or attacking
+				or serverDriven
+				or not isAlive(model)
+				or not isHostile(model)
+				or overCap(model)
+			then
+				resumeFor = nil
+			elseif
+				root
 				and flatOffset(root.Position, model:GetPivot().Position).Magnitude
 					<= attackRange() + radiusOf(model) + Combat.rangeTolerance
 			then
