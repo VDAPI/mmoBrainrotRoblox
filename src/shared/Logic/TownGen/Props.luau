@@ -513,73 +513,46 @@ type FameSpec = {
 	emblem: (i: number) -> string,
 	name: string,
 	tag: string,
-	-- 2026-12-10 (the Champions' Square): a stone dais under the board and the plinths, `dais` studs to each side of
-	-- the board's axis and `daisFront` studs in front of it, with two banner poles in the emblem colour behind the board
-	dais: number?,
-	daisFront: number?,
+	-- 2026-12-15 plac_czempionow (audit arena_wyglad P7): a hall of the Champions' Square: the board under a slate roof
+	-- in a bay of the exedra (Props.championsSquare) and tall plinths along the alley for the statues twice a player's
+	-- height (Logic/FameStatue.CHAMPION_*), each with a lantern on the alley's side
+	champion: boolean?,
 }
 
 -- Owner 2026-12-12 ("the 4 statues need fixing"): the plinths stay empty here; the server puts a marble figure of
 -- the game's characters on each (World/FameStatues, Logic/FameStatue).
 local GILT = { c = "#D4AE52", m = "Metal" }
 
-local function fameHall(ground: Ground, spec: FameSpec): Build
-	local fame = spec
-	local b = fame.board
-	local bp = Blueprint.new(1240)
-	local y0 = ground(b.x, b.z)
-	local timber = Palette.timber[2]
-	local wood = { c = "#3A2A1E", m = "SmoothPlastic" }
-	-- the board
-	bp:box(15, 0.5, 2.4, 0, 0.25, 0, o(STONE, "shell", { q = true }))
-	for _, x in { -6.8, 6.8 } do
-		bp:box(1.2, 8, 1.2, x, 4, 0, o(STONE, "shell", { q = true }))
-		bp:box(1.6, 0.5, 1.6, x, 8.25, 0, o(Palette.ashlar[3]))
-	end
-	bp:box(12, 6, 0.4, 0, 5, 0, o(wood, "shell", { tag = spec.boardTag, q = true, jitter = 0 }))
-	for _, y in { 1.85, 8.15 } do
-		bp:box(12.8, 0.35, 0.6, 0, y, 0, o(BRONZE))
-	end
-	for _, x in { -6.2, 6.2 } do
-		bp:box(0.35, 6.6, 0.6, x, 5, 0, o(BRONZE))
-	end
-	bp:box(15, 0.4, 0.8, 0, 8.7, 0, o(timber))
-	smallRoof(bp, 16, 1.6, 10.2, 30, Palette.shingles[2], "detail")
-	-- the city crest on the ridge
-	bp:box(1.4, 1.7, 0.3, 0, 11.2, 0, o(BRONZE))
-	bp:add("ball", 0.6, 0.6, 0.6, 0, 12.3, 0, 0, 0, 0, o(BRONZE, "fine"))
-	bp:box(0.9, 0.9, 0.08, 0, 11.2, -0.19, o(Palette.ashlar[3], "fine"))
-	-- two lanterns on iron arms, like the quest board
-	for _, x in { -6.8, 6.8 } do
-		bp:box(0.2, 0.2, 1.6, x, 7.4, -0.9, o(Palette.metal[1]))
-		bp:box(0.7, 0.9, 0.7, x, 6.6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
-		bp:light(x, 6.6, -1.6, "#FFB860", 14, 0.7, "lamp")
-	end
-	-- the dais and the banners (the Champions' Square): one stone floor for the whole hall, a gilt edge at the front
-	local dais = spec.dais
-	if dais then
-		local front = spec.daisFront or 13
-		local depth = front + 1.5
-		local zc = (1.5 - front) / 2
-		bp:box(2 * dais + 0.8, 0.18, depth + 0.8, 0, 0.09, zc, o(Palette.ashlar[3], "shell", { q = true, jitter = 0 }))
-		bp:box(2 * dais, 0.34, depth, 0, 0.17, zc, o(Palette.ashlar[2], "shell", { q = true, jitter = 0 }))
-		bp:box(2 * dais, 0.1, 0.3, 0, 0.36, -front + 0.15, o(GILT, "fine", { col = false, jitter = 0 }))
-		local banner = spec.emblem(1)
-		for _, x in { -9.6, 9.6 } do
-			bp:box(0.4, 11, 0.4, x, 5.5, 0.9, o(Palette.timber[1]))
-			bp:add("ball", 0.7, 0.7, 0.7, x, 11.2, 0.9, 0, 0, 0, o(GILT, "fine", { col = false }))
-			bp:box(2.8, 0.25, 0.25, x, 10.2, 0.6, o(Palette.timber[1], "detail", { col = false }))
-			bp:box(2.4, 5.2, 0.12, x, 7.4, 0.6, { c = banner, m = "Fabric", lod = "detail", col = false, tag = "flag" })
-			bp:box(2.4, 0.3, 0.14, x, 5.0, 0.6, o(GILT, "fine", { col = false, jitter = 0 }))
-		end
-	end
-	-- the plinths, placed in the board's frame
-	local a = math.rad(b.facing)
-	local cosA, sinA = math.cos(a), math.sin(a)
-	for i, spot in fame.plinths do
-		local dx, dz = spot.x - b.x, spot.z - b.z
-		local lx, lz = dx * cosA - dz * sinA, dx * sinA + dz * cosA
-		bp:push(lx, ground(spot.x, spot.z) - y0, lz, 0, spot.facing - b.facing, 0)
+-- 2026-12-15 plac_czempionow: the colours of style C "cool dusk" (docs/wyglad/STYL.md, Paleta) for the Champions'
+-- Square: cool stone in three shades, a slate roof, black iron, navy banners with the gold of the crest, amber lamps.
+local SC = {
+	stone = { c = "#8E8C88", m = "Slate" },
+	dark = { c = "#5E5C59", m = "Slate" },
+	light = { c = "#A7A49D", m = "Slate" },
+	roof = { c = "#343B47", m = "Slate" },
+	iron = { c = "#1E1E22", m = "SmoothPlastic" },
+	banner = { c = "#1E2A44", m = "Fabric" },
+	gold = { c = "#C9A050", m = "SmoothPlastic" },
+	wood = { c = "#3B2A1F", m = "Wood" },
+}
+local LAMP_GLOW = "#FFB35C"
+local LAMP_LIGHT = "#FFBA6E"
+
+-- A small iron lantern on a post (`h` tall) at (x, z) of the current frame, its light `range` studs.
+local function lanternPost(bp: BP, x: number, z: number, h: number, range: number)
+	bp:box(0.3, h, 0.3, x, h / 2, z, o(SC.iron, "detail", { col = false }))
+	bp:box(0.8, 0.12, 0.8, x, h + 0.06, z, o(SC.iron, "detail", { col = false }))
+	bp:box(0.55, 0.7, 0.55, x, h + 0.47, z, { c = LAMP_GLOW, m = "Neon", lod = "detail", col = false, tag = "lamp" })
+	bp:add("wedge", 0.8, 0.3, 0.4, x, h + 0.97, z - 0.2, 0, 180, 0, o(SC.iron, "fine", { col = false }))
+	bp:add("wedge", 0.8, 0.3, 0.4, x, h + 0.97, z + 0.2, 0, 0, 0, o(SC.iron, "fine", { col = false }))
+	bp:light(x, h + 0.5, z, LAMP_LIGHT, range, 1.1, "lamp")
+end
+
+-- The plinth of a statue in the frame of the plinth (front = -Z): the Hall of Fame by the town hall, or a champion's
+-- on the Champions' Square (FameStatue.CHAMPION_TOP over its base, the die FameStatue.CHAMPION_FACE * 2 deep). The
+-- plaque's centre is 1.8 over the base on the die's front face (World/FameStatues stands the figure by it).
+local function plinth(bp: BP, spec: FameSpec, i: number, side: number)
+	if not spec.champion then
 		bp:box(4.4, 0.5, 4.4, 0, 0.25, 0, o(STONE, "shell", { q = true }))
 		bp:box(3.6, 0.5, 3.6, 0, 0.75, 0, o(Palette.ashlar[2], "shell", { q = true }))
 		bp:box(2.8, 2.4, 2.8, 0, 2.2, 0, o(STONE, "shell", { q = true }))
@@ -599,9 +572,207 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 		bp:box(4.5, 0.12, 4.5, 0, 0.52, 0, o(GILT, "fine", { col = false }))
 		bp:box(2.9, 0.16, 2.9, 0, 3.32, 0, o(GILT, "fine", { col = false }))
 		bp:light(0, 1.2, -3.2, "#FFD7A0", 11, 0.8, "lamp")
+		return
+	end
+	-- two steps, the die, a moulded cornice (top 5.0): cool stone, a gilt fillet under the cornice
+	bp:box(5.6, 0.5, 5.6, 0, 0.25, 0, o(SC.dark, "shell", { q = true, jitter = 0.03 }))
+	bp:box(4.8, 0.5, 4.8, 0, 0.75, 0, o(SC.stone, "shell", { q = true, jitter = 0.03 }))
+	bp:box(3.8, 3.4, 3.8, 0, 2.7, 0, o(SC.light, "shell", { q = true, jitter = 0.03 }))
+	bp:box(4.4, 0.6, 4.4, 0, 4.7, 0, o(SC.stone, "shell", { q = true, jitter = 0.03 }))
+	bp:box(3.95, 0.14, 3.95, 0, 4.33, 0, o(SC.gold, "fine", { col = false, jitter = 0 }))
+	-- the bronze plaque (written by the client) and the hall's emblem above it
+	bp:box(
+		3.2,
+		1.4,
+		0.12,
+		0,
+		1.8,
+		-1.96,
+		o(BRONZE, "shell", { tag = spec.plinthTag, col = false, q = false, jitter = 0 })
+	)
+	bp:box(1.1, 1.1, 0.12, 0, 3.4, -1.96, { c = spec.emblem(i), m = "SmoothPlastic", lod = "detail", jitter = 0 })
+	-- a lantern on the alley's side, lighting the statue's face at night (on the north side of the plinth: `side`
+	-- mirrors it for a statue facing the other way)
+	lanternPost(bp, -2.2 * side, -3.6, 2.4, 13)
+end
+
+local function fameHall(ground: Ground, spec: FameSpec): Build
+	local fame = spec
+	local b = fame.board
+	local bp = Blueprint.new(1240)
+	local y0 = ground(b.x, b.z)
+	local timber = Palette.timber[2]
+	local wood = { c = "#3A2A1E", m = "SmoothPlastic" }
+	local pillar = if spec.champion then SC.stone else STONE
+	local cap = if spec.champion then SC.light else Palette.ashlar[3]
+	-- the board
+	bp:box(15, 0.5, 2.4, 0, 0.25, 0, o(pillar, "shell", { q = true }))
+	for _, x in { -6.8, 6.8 } do
+		bp:box(1.2, 8, 1.2, x, 4, 0, o(pillar, "shell", { q = true }))
+		bp:box(1.6, 0.5, 1.6, x, 8.25, 0, o(cap))
+	end
+	bp:box(12, 6, 0.4, 0, 5, 0, o(wood, "shell", { tag = spec.boardTag, q = true, jitter = 0 }))
+	for _, y in { 1.85, 8.15 } do
+		bp:box(12.8, 0.35, 0.6, 0, y, 0, o(BRONZE))
+	end
+	for _, x in { -6.2, 6.2 } do
+		bp:box(0.35, 6.6, 0.6, x, 5, 0, o(BRONZE))
+	end
+	bp:box(15, 0.4, 0.8, 0, 8.7, 0, o(if spec.champion then SC.wood else timber))
+	smallRoof(bp, 16, 1.6, 10.2, 30, if spec.champion then SC.roof else Palette.shingles[2], "detail")
+	-- the city crest on the ridge
+	bp:box(1.4, 1.7, 0.3, 0, 11.2, 0, o(BRONZE))
+	bp:add("ball", 0.6, 0.6, 0.6, 0, 12.3, 0, 0, 0, 0, o(BRONZE, "fine"))
+	bp:box(0.9, 0.9, 0.08, 0, 11.2, -0.19, o(Palette.ashlar[3], "fine"))
+	-- two lanterns on iron arms, like the quest board
+	for _, x in { -6.8, 6.8 } do
+		bp:box(0.2, 0.2, 1.6, x, 7.4, -0.9, o(Palette.metal[1]))
+		bp:box(0.7, 0.9, 0.7, x, 6.6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
+		bp:light(x, 6.6, -1.6, "#FFB860", 14, 0.7, "lamp")
+	end
+	-- the plinths, placed in the board's frame
+	local a = math.rad(b.facing)
+	local cosA, sinA = math.cos(a), math.sin(a)
+	for i, spot in fame.plinths do
+		local dx, dz = spot.x - b.x, spot.z - b.z
+		local lx, lz = dx * cosA - dz * sinA, dx * sinA + dz * cosA
+		bp:push(lx, ground(spot.x, spot.z) - y0, lz, 0, spot.facing - b.facing, 0)
+		plinth(bp, spec, i, if spot.facing < 180 then -1 else 1)
 		bp:pop()
 	end
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
+end
+
+-- 2026-12-15 plac_czempionow (audit arena_wyglad P7): the Champions' Square around its axis (Town.fame.square): the
+-- paved alley from the Ristalle's north gate between the statues (their plinths are the halls' own, fameHall), the
+-- Champions' Fire in a stone bowl on two round steps, and the half-round exedra behind it: four piers with lanterns
+-- (the outer two with navy banners toward the alley), the boards of both halls in the side bays (fameHall) and in the
+-- middle bay a wall under a slate roof with the city's crest and the square's name (tag "placSign", written like a
+-- signpost by World/Layouts/city). Built in the fire's frame (front = -Z = toward the gate, south).
+local function championsSquare(ground: Ground): Build
+	local sq = Town.fame.square
+	local f, ex, al = sq.fire, sq.exedra, sq.alley
+	local bp = Blueprint.new(1512)
+	local y0 = ground(f.x, f.z)
+	-- local frame: rot 180 turns local -Z to the south (the gate), local +X to the west
+	local function lz(z: number): number
+		return z - f.z -- world z -> local z (rot 180: local z = -(world dz))
+	end
+	-- the alley (world z1 at the gate .. z2 at the fire's steps), in local space: z from -(z1 - f.z) .. -(z2 - f.z)
+	local za, zb = -lz(al.z1), -lz(al.z2)
+	local len, zc = math.abs(za - zb), (za + zb) / 2
+	bp:box(al.half * 2, 0.24, len, 0, 0.12, zc, o(SC.stone, "shell", { q = true, jitter = 0.02 }))
+	for _, side in { -1, 1 } do
+		bp:box(0.6, 0.26, len, side * (al.half - 0.3), 0.13, zc, o(SC.dark, "detail", { col = false, jitter = 0.02 }))
+	end
+	-- light bands across the alley at the statues' pairs
+	for _, spot in Town.fame.arena.plinths do
+		bp:box(
+			al.half * 2 - 1.2,
+			0.26,
+			1.2,
+			0,
+			0.13,
+			-lz(spot.z),
+			o(SC.light, "detail", { col = false, jitter = 0.02 })
+		)
+	end
+	-- the Champions' Fire: two round steps, a pedestal, an iron bowl with a gilt rim and the flame
+	bp:add("cyl", 0.4, f.r * 2, f.r * 2, 0, 0.2, 0, 0, 0, 90, o(SC.dark, "shell", { q = true, jitter = 0.02 }))
+	bp:add("cyl", 0.4, f.r * 2 - 1.8, f.r * 2 - 1.8, 0, 0.6, 0, 0, 0, 90, o(SC.stone, "shell", { q = true }))
+	bp:add("cyl", 1.9, 2.4, 2.4, 0, 1.75, 0, 0, 0, 90, o(SC.light, "shell", { q = true }))
+	for k = 0, 3 do
+		bp:push(0, 0, 0, 0, 45 + k * 90, 0)
+		bp:add("wedge", 0.5, 1.6, 1.1, 0, 1.6, 1.4, 0, 180, 0, o(SC.stone, "detail", { col = false }))
+		bp:pop()
+	end
+	bp:add("cyl", 0.9, 4.6, 4.6, 0, 3.15, 0, 0, 0, 90, o(SC.iron, "shell", { q = true }))
+	bp:add("cyl", 0.2, 5.0, 5.0, 0, 3.6, 0, 0, 0, 90, o(SC.gold, "detail", { col = false, jitter = 0 }))
+	bp:add("cyl", 0.5, 3.8, 3.8, 0, 3.7, 0, 0, 0, 90, {
+		c = "#FF8A2A",
+		m = "Neon",
+		lod = "shell",
+		col = false,
+		q = false,
+		tag = "fire",
+		jitter = 0,
+	})
+	bp:light(0, 5.5, 0, "#FFA45A", 40, 2.2, "fire")
+	-- the exedra: piers at ±90 and ±30 degrees from north (local +Z), the middle bay walled
+	local function at(deg: number, r: number): (number, number)
+		local t = math.rad(deg)
+		-- world (x + r sin t, z - r cos t) in the local frame (rot 180: local x = -dx, local z = -dz)
+		return -(r * math.sin(t)), r * math.cos(t)
+	end
+	for _, deg in { -90, -30, 30, 90 } do
+		local px, pz = at(deg, ex.r)
+		bp:push(px, 0, pz, 0, -deg, 0)
+		bp:box(1.9, 0.6, 1.9, 0, 0.3, 0, o(SC.dark, "shell", { q = true, jitter = 0.02 }))
+		bp:box(1.5, 7.6, 1.5, 0, 4.4, 0, o(SC.stone, "shell", { q = true, jitter = 0.03 }))
+		bp:box(2.0, 0.5, 2.0, 0, 8.45, 0, o(SC.light, "detail", { jitter = 0.02 }))
+		lanternPost(bp, 0, 0, 8.7, 18)
+		if deg == -90 or deg == 90 then
+			-- a navy banner with the gold of the crest on the face toward the alley (the pier's -Z after the turn)
+			bp:push(0, 0, 0, 0, deg, 0)
+			bp:box(1.6, 0.18, 0.5, 0, 7.6, -0.95, o(SC.iron, "detail", { col = false }))
+			bp:box(1.5, 4.6, 0.1, 0, 5.2, -0.82, o(SC.banner, "detail", { col = false, tag = "flag", jitter = 0 }))
+			bp:rbox(0.8, 0.8, 0.06, 0, 5.6, -0.88, 0, 0, 45, o(SC.gold, "fine", { col = false, jitter = 0 }))
+			bp:box(1.5, 0.22, 0.12, 0, 2.95, -0.82, o(SC.gold, "fine", { col = false, jitter = 0 }))
+			bp:pop()
+		end
+		bp:pop()
+	end
+	-- the middle bay: a wall on a footing under a slate roof, the crest and the name toward the fire
+	local mr = ex.r * math.cos(math.rad(30))
+	bp:push(0, 0, mr, 0, 0, 0)
+	local wlen = 2 * ex.r * math.sin(math.rad(30)) - 1.5
+	bp:box(wlen, 0.6, 2.0, 0, 0.3, 0, o(SC.dark, "shell", { q = true, jitter = 0.02 }))
+	bp:box(wlen, 6.4, 1.2, 0, 3.8, 0, o(SC.stone, "shell", { q = true, jitter = 0.03 }))
+	bp:box(wlen + 0.4, 0.3, 1.5, 0, 7.15, 0, o(SC.light, "detail", { jitter = 0.02 }))
+	smallRoof(bp, wlen + 1.2, 1.1, 8.0, 34, SC.roof, "detail")
+	bp:rbox(2.6, 2.6, 0.2, 0, 4.6, -0.68, 0, 0, 45, o(SC.banner, "detail", { col = false, jitter = 0 }))
+	bp:rbox(1.6, 1.6, 0.1, 0, 4.6, -0.8, 0, 0, 45, o(SC.gold, "detail", { col = false, jitter = 0 }))
+	bp:box(
+		6.4,
+		1.2,
+		0.2,
+		0,
+		1.9,
+		-0.7,
+		{ c = "#2B2420", m = "WoodPlanks", lod = "shell", col = false, q = false, tag = "placSign" }
+	)
+	bp:box(6.8, 1.5, 0.12, 0, 1.9, -0.62, o(SC.gold, "detail", { col = false, jitter = 0 }))
+	for _, x in { -4.6, 4.6 } do
+		bp:box(1.5, 4.4, 0.1, x, 4.3, -0.66, o(SC.banner, "detail", { col = false, tag = "flag", jitter = 0 }))
+		bp:box(1.5, 0.22, 0.12, x, 2.15, -0.66, o(SC.gold, "fine", { col = false, jitter = 0 }))
+	end
+	bp:pop()
+	return { name = "ChampionsSquare", bp = bp, at = { x = f.x, y = y0, z = f.z, rot = 180 }, tag = "championsSquare" }
+end
+
+-- 2026-12-15 plac_czempionow (audit arena_wyglad P8): a fingerpost to the Champions' Square (Town.fame.square.signs):
+-- an iron-capped post and an arrow board pointing along local +X (tag "placSign": the name, World/Layouts/city).
+local function placSign(spot: { x: number, z: number, rot: number }, i: number, ground: Ground): Build
+	local bp = Blueprint.new(1700 + i)
+	local y0 = ground(spot.x, spot.z)
+	bp:box(0.5, 0.4, 0.5, 0, 0.2, 0, o(SC.dark, "shell", { q = true }))
+	bp:box(0.36, 7.4, 0.36, 0, 3.7, 0, o(SC.wood, "shell", { q = true }))
+	bp:box(0.6, 0.3, 0.6, 0, 7.5, 0, o(SC.iron, "detail"))
+	bp:box(
+		5.4,
+		1.1,
+		0.22,
+		2.9,
+		5.9,
+		0,
+		{ c = "#2B2420", m = "WoodPlanks", lod = "shell", col = false, q = false, tag = "placSign" }
+	)
+	-- the arrow's tip: two wedges, the halves of a triangle pointing along +X
+	bp:add("wedge", 0.22, 0.55, 0.7, 5.95, 6.175, 0, 0, -90, 0, o(SC.wood, "detail", { col = false }))
+	bp:add("wedge", 0.22, 0.55, 0.7, 5.95, 5.625, 0, 180, -90, 0, o(SC.wood, "detail", { col = false }))
+	bp:box(5.6, 0.1, 0.26, 2.9, 6.5, 0, o(SC.gold, "fine", { col = false, jitter = 0 }))
+	bp:box(5.6, 0.1, 0.26, 2.9, 5.3, 0, o(SC.gold, "fine", { col = false, jitter = 0 }))
+	return { name = `PlacSign_{i}`, bp = bp, at = { x = spot.x, y = y0, z = spot.z, rot = spot.rot }, tag = "placSign" }
 end
 
 -- S124: the class emblem of a Hall of Fame plinth (Data/Leaderboards.TOWN.plinths).
@@ -614,12 +785,12 @@ end
 
 -- S128: the arena plinths carry the bronze of the arena (one per bracket).
 local function arenaEmblem(_i: number): string
-	return "#B07A4A"
+	return "#9C7A52" -- 2026-12-15 plac_czempionow: a muted bronze (style C)
 end
 
 -- S130: the tournament plinths carry the champion's gold.
 local function tourneyEmblem(_i: number): string
-	return "#F2C14E"
+	return SC.gold.c -- 2026-12-15 plac_czempionow: the crest's gold (style C)
 end
 
 function Props.all(city: any, ground: Ground): { Build }
@@ -654,8 +825,7 @@ function Props.all(city: any, ground: Ground): { Build }
 			plinthTag = "arenaFamePlinth",
 			emblem = arenaEmblem,
 			name = "ArenaFameHall",
-			dais = 19,
-			daisFront = 13,
+			champion = true,
 			tag = "arenaFame",
 		})
 	)
@@ -669,11 +839,15 @@ function Props.all(city: any, ground: Ground): { Build }
 			plinthTag = "tourneyFamePlinth",
 			emblem = tourneyEmblem,
 			name = "TourneyFameHall",
-			dais = 19,
-			daisFront = 13,
+			champion = true,
 			tag = "tourneyFame",
 		})
 	)
+	-- 2026-12-15 plac_czempionow: the alley, the fire and the exedra; the fingerposts on the way
+	table.insert(out, championsSquare(ground))
+	for i, spot in Town.fame.square.signs do
+		table.insert(out, placSign(spot, i, ground))
+	end
 	table.insert(out, cemetery(city, ground))
 	return out
 end

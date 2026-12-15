@@ -78,6 +78,8 @@ local Config = {
 		hofCheck = 600, -- s between two checks whether the last season's record exists (with a random spread)
 		hofDelay = 900, -- s after the start of a season before the record is built (the last results arrive)
 		hofSize = 10, -- the top of each board kept (DESIGN-17 §6: top 10)
+		-- 2026-12-15 plac_czempionow: DataStore of the champions' looks for the statues (Arena/StatueLooks)
+		statueStore = "ChampionStatueLooks",
 		rewardRetry = 300, -- s between two attempts to mail a pending season reward
 	},
 	-- S130: Champion's Tournament plumbing (DESIGN-17 §0.4/§8). Store names, TTLs and polling; technical, not balance (not

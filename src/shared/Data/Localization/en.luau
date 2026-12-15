@@ -12923,4 +12923,6 @@ return {
 	["tree.hunter.node.scout_elusive.name"] = "Elusive",
 	["tree.hunter.node.scout_elusive.desc"] = "A dodge and Disengage give full Momentum; Disengage 3 charges.",
 	["tree.hunter.node.scout_elusive.drawback"] = "−25% health.",
+	-- 2026-12-15 plac_czempionow: the square's name on the exedra and the fingerposts to it
+	["town.sign.placCzempionow"] = "Champions' Square",
 }

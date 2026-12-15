@@ -66,6 +66,8 @@ local Rng = require(Shared.Logic.Rng)
 local Schedule = require(Shared.Logic.Schedule)
 local Runner = require(script.Parent.Parent.Tourney.Runner)
 local Sand = require(script.Parent.Parent.Arena.Sand)
+local StatueLook = require(Shared.Logic.StatueLook) -- 2026-12-15 plac_czempionow
+local StatueLooks = require(script.Parent.Parent.Arena.StatueLooks) -- 2026-12-15 plac_czempionow
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Store = require(script.Parent.Parent.Tourney.Store)
 local Tourney = require(Shared.Logic.Tourney)
@@ -504,6 +506,21 @@ local function refreshBoards(champions: Hall.Champions?)
 		plaque:SetAttribute("HeroName", if top then top.name else nil)
 		plaque:SetAttribute("ClassKey", if top then top.class else nil)
 		plaque:SetAttribute("TourneyId", if top then top.id else nil)
+		-- 2026-12-15 plac_czempionow (audit arena_wyglad P7): the champion's statue in their own look
+		-- (World/FameStatues); an older champion without a stored look stands as the class figure of `ClassKey`
+		local topId = if top then top.id else nil
+		local lookKey = if top and top.key then StatueLook.tourneyKey(top.id, top.key) else nil
+		if lookKey then
+			task.spawn(function()
+				local look = StatueLooks.get(lookKey)
+				local ok, json = pcall(HttpService.JSONEncode, HttpService, look)
+				if plaque:GetAttribute("TourneyId") == topId then
+					plaque:SetAttribute("Statue", if look and ok then json else nil)
+				end
+			end)
+		else
+			plaque:SetAttribute("Statue", nil)
+		end
 	end
 end
 
@@ -567,7 +584,10 @@ local function onBracketDone(
 			score = score,
 			n = #players,
 		}
+		-- 2026-12-15 plac_czempionow: the champion's look for the statue, stored before the Hall names them
+		local look = StatueLook.capture(char, PlayerStateService.Get(player, { "account" }))
 		task.spawn(function()
+			StatueLooks.remember(StatueLook.tourneyKey(id, championKey), look)
 			if Hall.add(members, entry) then
 				refreshBoards(Hall.peek())
 			end
@@ -2057,6 +2077,7 @@ function TourneyService.Init(registry)
 	WorldService = registry.Get("WorldService")
 	PvpService = registry.Get("PvpService")
 	Hall.init(DataService.HasDataStoreAccess)
+	StatueLooks.init(DataService.HasDataStoreAccess) -- 2026-12-15 plac_czempionow
 end
 
 function TourneyService.Start()

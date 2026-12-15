@@ -120,7 +120,10 @@ local BY_MAP: { [string]: Look } = {
 	city = with(OUTDOOR, {
 		sunColor = "#FFE6C4",
 		-- The city's lawns are LeafyGrass (no decoration grass, Logic/TownTerrain.LAWN), tinted like the old Grass.
-		terrainColors = { LeafyGrass = "#5C7A3A" },
+		-- 2026-12-15 plac_czempionow (audit arena_wyglad: the square's paving had no colour of its own): the flagstones
+		-- of the Champions' Square, the Ristalle's forecourt and the lanes (Pavement) in the cool cobble of style C
+		-- (docs/wyglad/STYL.md, "bruk")
+		terrainColors = { LeafyGrass = "#5C7A3A", Pavement = "#7E7B76" },
 		contrast = 0.14,
 		brightness = -0.03,
 		clouds = { cover = 0.4, density = 0.55, color = "#F6EFE6" },

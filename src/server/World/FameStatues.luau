@@ -7,6 +7,7 @@
 -- collides (the plinth does) and nothing is a Humanoid any more (no NPC, target or click-to-move ever takes it).
 
 local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,6 +21,7 @@ local Items = require(Shared.Data.Items)
 local LookBuild = require(Shared.Util.LookBuild)
 local Log = require(Shared.Util.Log)
 local RigJoints = require(Shared.Util.RigJoints)
+local StatueLook = require(Shared.Logic.StatueLook)
 local WeaponBuild = require(Shared.Util.WeaponBuild)
 
 local log = Log.new("FameStatues")
@@ -79,17 +81,31 @@ local JOINTS: { [string]: string } = {
 }
 
 -- The best real model of a weapon type (the nearest lower tier present), else its Part look (like AnimLab).
-local function weaponDef(weaponType: string): any
+-- 2026-12-15 plac_czempionow: a champion's own weapon (`id`, Logic/StatueLook) when its definition is known.
+local function weaponDef(weaponType: string, id: string?): any
+	local own = StatueLook.itemDef(id)
+	if own and own.type == weaponType then
+		return own
+	end
 	local ok, def = pcall(function()
 		return Items.get(`{weaponType}_{Items.generate.tierFor(Config.MaxLevel)}`)
 	end)
 	return if ok then def else nil
 end
 
--- The class body in its default outfit, dressed like an NPC; nil when Roblox could not build it. Yields.
-local function figure(class: string): Model?
-	local look = table.clone(ClassLooks.DEFAULT_LOOK) :: any
-	local spec = CharacterLook.resolve({ classId = class, look = look, robloxAvatar = false })
+-- The class body dressed like an NPC: the class's default outfit, or (2026-12-15 plac_czempionow, audit arena_wyglad
+-- P7) a champion's own look, outfit and dye; nil when Roblox could not build it. Yields.
+local function figure(statue: FameStatue.Statue): Model?
+	local class = statue.class
+	local own = statue.look
+	local look = if own then table.clone(own.l) :: any else table.clone(ClassLooks.DEFAULT_LOOK) :: any
+	local spec = CharacterLook.resolve({
+		classId = class,
+		look = look,
+		outfitId = if own then own.o else nil,
+		dye = if own then own.d else nil,
+		robloxAvatar = false,
+	})
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, nil), Enum.HumanoidRigType.R15)
 	end)
@@ -199,25 +215,25 @@ local function footDrop(model: Model, root: BasePart): number
 	return if low == math.huge then 3 else root.Position.Y - low
 end
 
-local function build(plaque: BasePart, hall: string, i: number)
-	local statue = FameStatue.of(hall, i)
-	local model = figure(statue.class)
+local function build(plaque: BasePart, hall: string, i: number, statue: FameStatue.Statue): Model?
+	local size = FameStatue.size(hall)
+	local model = figure(statue)
 	if not model then
-		return
+		return nil
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
 		model:Destroy()
-		return
+		return nil
 	end
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	end
-	WeaponBuild.attach(model, statue.weapon, GILT, WEAPON, weaponDef(statue.weapon))
+	WeaponBuild.attach(model, statue.weapon, GILT, WEAPON, weaponDef(statue.weapon, statue.weaponId))
 	if statue.offhand then
-		WeaponBuild.attach(model, statue.offhand, GILT, OFFHAND, weaponDef(statue.offhand))
+		WeaponBuild.attach(model, statue.offhand, GILT, OFFHAND, weaponDef(statue.offhand, statue.offhandId))
 	end
 	LookBuild.stripScripts(model)
 	RigJoints.motorize(model, Instance.new)
@@ -230,11 +246,13 @@ local function build(plaque: BasePart, hall: string, i: number)
 		humanoid:Destroy()
 	end
 	model.PrimaryPart = root
-	model:ScaleTo(FameStatue.SCALE)
+	model:ScaleTo(size.scale)
 	AvatarBuild.solveJoints(model)
-	-- the feet on the cornice, facing the plinth's front (the plaque's -Z), the plinth's centre under the root
+	-- the feet on the cornice, facing the plinth's front (the plaque's -Z), the plinth's centre under the root; the
+	-- plaque's centre is 1.8 over the plinth's base and `face` before the plinth's centre (Logic/TownGen/Props: fameHall
+	-- and championHall build their plaques so)
 	local drop = footDrop(model, root)
-	local top = plaque.CFrame * CFrame.new(0, FameStatue.TOP - 1.8, 1.46)
+	local top = plaque.CFrame * CFrame.new(0, size.top - 1.8, size.face)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = part == root
@@ -243,6 +261,7 @@ local function build(plaque: BasePart, hall: string, i: number)
 	model:PivotTo(top.Rotation + top.Position + Vector3.new(0, drop, 0))
 	model.Name = `FameStatue_{i}`
 	model:SetAttribute("FameStatue", statue.class)
+	model:SetAttribute("Champion", statue.look ~= nil)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model.Parent = plaque.Parent
 	-- posed in the Workspace: there the joints carry the welded garments and the weapons with the limbs (the legs and
@@ -258,19 +277,65 @@ local function build(plaque: BasePart, hall: string, i: number)
 			part.Anchored = true
 		end
 	end
+	return model
+end
+
+-- What a plinth shows: its champion's look or class (attributes `Statue` and `ClassKey`, set by ArenaService and
+-- TourneyService), or nothing (the hall's own figure). Equal texts = the same statue.
+local function wanted(plaque: BasePart): (any, any, string)
+	local json = plaque:GetAttribute("Statue")
+	local classKey = plaque:GetAttribute("ClassKey")
+	local look: any = nil
+	if type(json) == "string" and json ~= "" then
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, json)
+		look = if ok then decoded else nil
+	end
+	return look, classKey, `{if type(json) == "string" then json else ""}|{tostring(classKey)}`
 end
 
 -- Puts the statue of plinth `i` of the hall `hall` on the plinth whose plaque is `plaque` (World/Layouts/city). Runs
--- in its own thread: the figure yields while Roblox builds the body.
+-- in its own thread: the figure yields while Roblox builds the body. 2026-12-15 plac_czempionow (audit arena_wyglad
+-- P7): on the Champions' Square the statue is the real champion of its plinth, built again whenever the server names
+-- another one (the plaque's `Statue` / `ClassKey`); until the first season the hall's own figure stands there.
 function FameStatues.place(plaque: BasePart, hall: string, i: number)
-	task.spawn(function()
-		local ok, err = pcall(function()
-			build(plaque, hall, i)
-		end)
-		if not ok then
-			log:warn("statue %s %d failed: %s", hall, i, tostring(err))
+	local current: Model? = nil
+	local shown: string? = nil
+	local busy = false
+	local again = false
+	local function refresh()
+		if busy then
+			again = true
+			return
 		end
-	end)
+		busy = true
+		repeat
+			again = false
+			local look, classKey, key = wanted(plaque)
+			if key ~= shown then
+				local statue = FameStatue.forPlinth(hall, i, look, classKey)
+				local ok, result = pcall(build, plaque, hall, i, statue)
+				if not ok then
+					log:warn("statue %s %d failed: %s", hall, i, tostring(result))
+				elseif result then
+					if current then
+						current:Destroy()
+					end
+					current = result
+					shown = key
+				end
+			end
+		until not again or not plaque.Parent
+		busy = false
+	end
+	task.spawn(refresh)
+	if hall == "ArenaFame" or hall == "TourneyFame" then
+		plaque:GetAttributeChangedSignal("Statue"):Connect(function()
+			task.defer(refresh)
+		end)
+		plaque:GetAttributeChangedSignal("ClassKey"):Connect(function()
+			task.defer(refresh)
+		end)
+	end
 end
 
 return FameStatues

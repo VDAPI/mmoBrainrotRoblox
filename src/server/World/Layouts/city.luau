@@ -121,6 +121,9 @@ return function(ctx: Build.Context)
 			fameHall(result, "tourneyFameBoard", "tourneyFamePlinth", "TourneyFame")
 		elseif build.tag == "special" then
 			Prefabs.signBoards(result.tagged.arenaSign, "town.sign.arena") -- W28: the Ristalle's gate signs
+		elseif build.tag == "championsSquare" or build.tag == "placSign" then
+			-- 2026-12-15 plac_czempionow: the square's name on the exedra and on the fingerposts to it
+			Prefabs.signBoards(result.tagged.placSign, "town.sign.placCzempionow")
 		end
 		pace()
 	end

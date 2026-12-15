@@ -17,6 +17,24 @@ type Box = { id: string, poly: { Vec2 } }
 -- S124: footprint of the Hall of Fame board (its stone step) and of a plinth's lowest step
 local FAME_BOARD_W, FAME_BOARD_D = 15, 2.4
 local FAME_PLINTH = 4.4
+-- 2026-12-15 plac_czempionow: the champions' plinths (Props fameHall, `champion`), the exedra's piers and middle wall
+local CHAMPION_PLINTH = 5.6
+local PIER = 1.9
+
+-- The exedra of the Champions' Square (Town.fame.square): its four piers and the footing of its middle wall.
+local function exedraBoxes(): { Box }
+	local ex = Town.fame.square.exedra
+	local out: { Box } = {}
+	for _, deg in { -90, -30, 30, 90 } do
+		local t = math.rad(deg)
+		local x, z = ex.x + ex.r * math.sin(t), ex.z - ex.r * math.cos(t)
+		table.insert(out, { id = `exedraPier{deg}`, poly = TownGeom.rect(x, z, PIER, PIER, 0) })
+	end
+	local mr = ex.r * math.cos(math.rad(30))
+	local w = 2 * ex.r * math.sin(math.rad(30)) - 1.5
+	table.insert(out, { id = "exedraWall", poly = TownGeom.rect(ex.x, ex.z - mr, w, 2, 0) })
+	return out
+end
 
 -- Footprints of everything solid on the ground: houses, special buildings (the arena only by its stands, which
 -- leave 12-stud entrances in the middle of the north and south sides), stalls, the fountain and wells.
@@ -70,7 +88,7 @@ local function footprints(): { Box }
 	for i, p in arenaFame.plinths do
 		table.insert(
 			out,
-			{ id = `arenaFamePlinth{i}`, poly = TownGeom.rect(p.x, p.z, FAME_PLINTH, FAME_PLINTH, p.facing) }
+			{ id = `arenaFamePlinth{i}`, poly = TownGeom.rect(p.x, p.z, CHAMPION_PLINTH, CHAMPION_PLINTH, p.facing) }
 		)
 	end
 	-- S130: the Champions of Vaelthorn (the same build)
@@ -86,10 +104,20 @@ local function footprints(): { Box }
 		),
 	})
 	for i, p in tourneyFame.plinths do
-		table.insert(
-			out,
-			{ id = `tourneyFamePlinth{i}`, poly = TownGeom.rect(p.x, p.z, FAME_PLINTH, FAME_PLINTH, p.facing) }
-		)
+		table.insert(out, {
+			id = `tourneyFamePlinth{i}`,
+			poly = TownGeom.rect(p.x, p.z, CHAMPION_PLINTH, CHAMPION_PLINTH, p.facing),
+		})
+	end
+	-- 2026-12-15 plac_czempionow: the Champions' Fire (its lower step), the exedra and the fingerposts
+	local square = fame.square
+	local fd = square.fire.r * 2
+	table.insert(out, { id = "championsFire", poly = TownGeom.rect(square.fire.x, square.fire.z, fd, fd, 0) })
+	for _, b in exedraBoxes() do
+		table.insert(out, b)
+	end
+	for i, sign in square.signs do
+		table.insert(out, { id = `placSign{i}`, poly = TownGeom.rect(sign.x, sign.z, 0.5, 0.5, sign.rot) })
 	end
 	return out
 end
@@ -137,7 +165,9 @@ T.describe("Town plan", function()
 	T.it("keeps every footprint inside the walls and apart", function()
 		local boxes = footprints()
 		for _, b in boxes do
-			if b.id ~= "arenaStand" then
+			-- the exedra and the boards in its bays stand by the town wall on purpose (their own test, plac_czempionow)
+			local byWall = string.sub(b.id, 1, 6) == "exedra" or b.id == "arenaFameBoard" or b.id == "tourneyFameBoard"
+			if b.id ~= "arenaStand" and not byWall then
 				for _, v in b.poly do
 					if not inWallsBy(v[1], v[2], 8) then
 						error(`{b.id} sticks out of the walls`)
@@ -363,23 +393,36 @@ T.describe("Town plan", function()
 		local start = cellOf(city.spawn.x, city.spawn.z)
 		T.expect(walkable(start)).toBe(true)
 		local seen = { [start] = true }
-		local queue = { start }
-		local head = 1
-		while head <= #queue do
-			local c = queue[head]
-			head += 1
-			local i, j = c // n, c % n
-			for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
-				local ni, nj = i + d[1], j + d[2]
-				if ni >= 0 and nj >= 0 and ni < n and nj < n then
-					local nc = ni * n + nj
-					if not seen[nc] and walkable(nc) and math.abs(height[nc] - height[c]) <= 1.9 then
-						seen[nc] = true
-						table.insert(queue, nc)
+		-- 2026-12-15 plac_czempionow: `closed` = the Ristalle shut (a duel on its sand): the way round it
+		local a = city.arena
+		local function flood(closed: boolean): { [number]: boolean }
+			local reached = { [start] = true }
+			local queue = { start }
+			local head = 1
+			while head <= #queue do
+				local c = queue[head]
+				head += 1
+				local i, j = c // n, c % n
+				for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+					local ni, nj = i + d[1], j + d[2]
+					if ni >= 0 and nj >= 0 and ni < n and nj < n then
+						local nc = ni * n + nj
+						if not reached[nc] and walkable(nc) and math.abs(height[nc] - height[c]) <= 1.9 then
+							local cx, cz = centre(nc)
+							local shut = closed
+								and math.abs(cx - a.x) <= a.half + a.stands
+								and math.abs(cz - a.z) <= a.half + a.stands
+							if not shut then
+								reached[nc] = true
+								table.insert(queue, nc)
+							end
+						end
 					end
 				end
 			end
+			return reached
 		end
+		seen = flood(false)
 		local function reach(what: string, x: number, z: number)
 			if not seen[cellOf(x, z)] then
 				error(`{what} ({x}, {z}) cannot be reached from the spawn`)
@@ -410,6 +453,21 @@ T.describe("Town plan", function()
 		local board = Town.fame.board
 		local fx, fz = TownGeom.front(board.facing)
 		reach("the Hall of Fame board", board.x + fx * 4, board.z + fz * 4)
+		-- 2026-12-15 plac_czempionow: the Champions' Square by the path (not only through the arena's sand): its alley,
+		-- the fire and both boards, front and back (the arena board's back shows the 3 vs 3 boards)
+		local square = Town.fame.square
+		seen = flood(true)
+		reach("the Champions' alley", square.alley.x, square.alley.z1 - 3)
+		reach("the Champions' Fire", square.fire.x, square.fire.z + square.fire.r + 1.5)
+		for _, which in { "arena", "tourney" } do
+			local hall = (Town.fame :: any)[which]
+			local hx, hz = TownGeom.front(hall.board.facing)
+			reach(`the {which} board`, hall.board.x + hx * 4, hall.board.z + hz * 4)
+			reach(`the back of the {which} board`, hall.board.x - hx * 3, hall.board.z - hz * 3)
+		end
+		for i, sign in square.signs do
+			reach(`fingerpost {i}`, sign.x, sign.z)
+		end
 	end)
 
 	T.it("puts the Hall of Fame by the town hall on open market ground (S124)", function()
@@ -546,4 +604,88 @@ T.describe("S128 arena Hall of Fame", function()
 			end
 		)
 	end
+end)
+
+T.describe("2026-12-15 plac_czempionow: the Champions' Square (audit arena_wyglad P7, P8)", function()
+	local square = Town.fame.square
+	local a = city.arena
+
+	T.it("runs one axis from the Ristalle's north gate: alley, statues, fire, exedra", function()
+		local al = square.alley
+		T.expect(al.x).toBe(a.x)
+		T.expect(square.fire.x).toBe(a.x)
+		T.expect(square.exedra.x).toBe(square.fire.x)
+		T.expect(square.exedra.z).toBe(square.fire.z)
+		-- the alley starts at the stands and ends at the fire's steps
+		local north = a.z - a.half - a.stands
+		T.expect(al.z1 <= north - TownTerrain.ARENA_MARGIN and al.z1 >= north - TownTerrain.ARENA_MARGIN - 1).toBe(true)
+		T.expect(math.abs(al.z2 - (square.fire.z + square.fire.r)) <= 0.5).toBe(true)
+		-- the statues in mirrored pairs beside the alley, between the gate and the fire, facing the alley and the gate
+		local arena, tourney = Town.fame.arena.plinths, Town.fame.tourney.plinths
+		T.expect(#arena).toBe(#tourney)
+		for i, p in arena do
+			local q = tourney[i]
+			T.expect(p.z).toBe(q.z)
+			T.expect(math.abs((p.x + q.x) / 2 - al.x) < 0.01).toBe(true)
+			T.expect(p.x < al.x - al.half and q.x > al.x + al.half).toBe(true)
+			T.expect(p.z < al.z1 and p.z > square.fire.z).toBe(true)
+			for _, spot in { p, q } do
+				local fx, fz = TownGeom.front(spot.facing)
+				T.expect(fx * (al.x - spot.x) > 0).toBe(true)
+				T.expect(fz > 0).toBe(true)
+			end
+		end
+		-- both boards in the exedra's side bays, facing the fire
+		for _, hall in { Town.fame.arena, Town.fame.tourney } do
+			local b = hall.board
+			local fx, fz = TownGeom.front(b.facing)
+			local dx, dz = square.fire.x - b.x, square.fire.z - b.z
+			local d = math.sqrt(dx * dx + dz * dz)
+			T.expect((fx * dx + fz * dz) / d > 0.99).toBe(true)
+			T.expect(d < square.exedra.r).toBe(true)
+		end
+	end)
+
+	T.it("keeps the exedra inside the town wall with a walk behind it, on the square's paving", function()
+		local poly
+		for _, q in city.squares do
+			if q.id == "placCzempionow" then
+				poly = q.poly
+			end
+		end
+		T.expect(poly ~= nil).toBe(true)
+		local ex = square.exedra
+		for _, deg in { -90, -30, 30, 90 } do
+			local t = math.rad(deg)
+			local x, z = ex.x + ex.r * math.sin(t), ex.z - ex.r * math.cos(t)
+			-- the wall is 6 thick on its line: 3.5 studs free behind the pier
+			T.expect({ deg, inWallsBy(x, z, 6.5 + 1) }).toEqual({ deg, true })
+			T.expect({ deg, TownGeom.inPoly(poly, x, z) }).toEqual({ deg, true })
+		end
+		T.expect(TownGeom.inPoly(poly, square.fire.x, square.fire.z)).toBe(true)
+		-- the boards' corners too (their backs are read from behind the exedra)
+		for _, hall in { Town.fame.arena, Town.fame.tourney } do
+			local b = hall.board
+			for _, v in TownGeom.rect(b.x, b.z, FAME_BOARD_W, FAME_BOARD_D, b.facing) do
+				T.expect(inWallsBy(v[1], v[2], 7)).toBe(true)
+			end
+		end
+	end)
+
+	T.it("keeps the street lamps off the alley and the exedra, the fingerposts by the way", function()
+		local al = square.alley
+		for _, l in city.lamps do
+			local onAlley = math.abs(l.x - al.x) < al.half + 1 and l.z < al.z1 + 1 and l.z > al.z2 - 1
+			T.expect({ l.id, onAlley }).toEqual({ l.id, false })
+			local d = math.sqrt((l.x - square.exedra.x) ^ 2 + (l.z - square.exedra.z) ^ 2)
+			T.expect({ l.id, d > square.exedra.r + 1 }).toEqual({ l.id, true })
+		end
+		for i, sign in square.signs do
+			T.expect({ i, TownTerrain.isOpen(sign.x, sign.z, 1) }).toEqual({ i, true })
+			for _, street in city.streets do
+				local gap = TownGeom.lineDist(street.pts, sign.x, sign.z) - street.w / 2
+				T.expect({ i, street.id, gap >= 1 }).toEqual({ i, street.id, true })
+			end
+		end
+	end)
 end)

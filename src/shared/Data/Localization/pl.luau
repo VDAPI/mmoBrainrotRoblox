@@ -12921,4 +12921,6 @@ return {
 	["tree.hunter.node.scout_elusive.name"] = "Nieuchwytny",
 	["tree.hunter.node.scout_elusive.desc"] = "Unik i Odskok dają pełny Pęd; Odskok 3 ładunki.",
 	["tree.hunter.node.scout_elusive.drawback"] = "−25% życia.",
+	-- 2026-12-15 plac_czempionow: the square's name on the exedra and the fingerposts to it
+	["town.sign.placCzempionow"] = "Plac Czempionów",
 }

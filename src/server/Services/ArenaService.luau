@@ -65,6 +65,8 @@ local Rng = require(Shared.Logic.Rng)
 local Sand = require(script.Parent.Parent.Arena.Sand)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Signal = require(ReplicatedStorage.Packages.Signal)
+local StatueLook = require(Shared.Logic.StatueLook) -- 2026-12-15 plac_czempionow
+local StatueLooks = require(script.Parent.Parent.Arena.StatueLooks) -- 2026-12-15 plac_czempionow
 local Time = require(Shared.Logic.Time)
 local Transfer = require(script.Parent.Parent.Arena.Transfer)
 local Types = require(Shared.Types)
@@ -777,6 +779,13 @@ local function applyFor(
 	-- match of the mode, the rule of the season rewards
 	if info.rated and ArenaRules.onBoard(new, mode) then
 		submitBoard(player, char, key, mode, ArenaRules.ratingOf(new, mode))
+		-- 2026-12-15 plac_czempionow (audit arena_wyglad P7): the look of this season's 1 vs 1 boards; the winner's last
+		-- one becomes the statue on the Champions' Square when the season's record names them
+		if mode.teamSize == 1 then
+			local look = StatueLook.capture(char, PlayerStateService.Get(player, { "account" }))
+			local lookKey = StatueLook.arenaKey(ArenaRules.seasonOf(now), char.name)
+			task.spawn(StatueLooks.remember, lookKey, look)
+		end
 	end
 	-- audit 2026-12-15 (P1): the "Match over" card of this match shows the result, the rating and the tokens itself
 	local live = PlayerStateService.Get(player, { "arenaLive", "match" })
@@ -1922,6 +1931,21 @@ local function showHof()
 		local top = if rows then rows[1] else nil
 		plaque:SetAttribute("HeroName", if top then top.name else nil)
 		plaque:SetAttribute("ClassKey", if top then top.class else nil)
+		-- 2026-12-15 plac_czempionow (audit arena_wyglad P7): the winner's statue in their own look (World/FameStatues);
+		-- without a stored look the class figure of `ClassKey`
+		local season = hofSeason
+		local heroName = if top then top.name else nil
+		if heroName and season then
+			task.spawn(function()
+				local look = StatueLooks.get(StatueLook.arenaKey(season, heroName))
+				local ok, json = pcall(HttpService.JSONEncode, HttpService, look)
+				if plaque:GetAttribute("HeroName") == heroName then
+					plaque:SetAttribute("Statue", if look and ok then json else nil)
+				end
+			end)
+		else
+			plaque:SetAttribute("Statue", nil)
+		end
 	end
 end
 
@@ -2057,6 +2081,7 @@ function ArenaService.Init(registry)
 	NpcService = registry.Get("NpcService")
 	TitleService = registry.Get("TitleService")
 	HallOfFame.init(DataService.HasDataStoreAccess)
+	StatueLooks.init(DataService.HasDataStoreAccess) -- 2026-12-15 plac_czempionow
 
 	sources = { LocalQueue.new() }
 	hosts = { ["local"] = localHost() }

@@ -127,6 +127,22 @@ local function makeChecker(city: any)
 			end
 		end
 	end
+	-- 2026-12-15 plac_czempionow: the Champions' Square has its own lights (the fire, the exedra's piers, a lantern at
+	-- every statue): no street lamp on its alley, by the fire or inside the exedra; the fingerposts kept clear
+	local square = fame.square
+	if square then
+		local ex = square.exedra
+		table.insert(points, { ex.x, ex.z, ex.r + 3 })
+		local al = square.alley
+		local z = al.z1
+		while z > al.z2 do
+			table.insert(points, { al.x, z, al.half + 4 })
+			z -= 4
+		end
+		for _, sign in square.signs do
+			table.insert(points, { sign.x, sign.z, 4 })
+		end
+	end
 	-- the escort routes through the city (Dobiesław's frostSign walk): every waypoint stays free (tests/companion.spec)
 	for _, q in Quests.Main.byId :: any do
 		local c = q.companion
