@@ -181,7 +181,14 @@ local Definitions: { [string]: Definition } = {
 	},
 
 	-- Alchemy, blessings, gathering, fishing, stones (S07)
-	StartRecipe = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" }, repeatable = true }, -- (npcId, recipeId)
+	-- (npcId, recipeId, size?) ALCH-1: size = 1 | 3 | 5 (Data/Recipes.ORDER_SIZES), the recipe's own alchemist only
+	StartRecipe = {
+		kind = "function",
+		dir = "c2s",
+		rate = 3,
+		args = { "string", "string", "integer?" },
+		repeatable = true,
+	},
 	CollectAlchemy = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (npcId) -> collected count
 	UseBlessing = { kind = "function", dir = "c2s", rate = 2, args = { "integer" } }, -- (inv index), replaces active
 	StartGather = { kind = "function", dir = "c2s", rate = 3, args = { "string" } }, -- (node uid) -> (ok, err, seconds)

@@ -86,7 +86,7 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 	elseif def.category == "consumable" then
 		if string.sub(kind, 1, 7) == "potion_" then
 			return `pot/{math.clamp(def.tier or 1, 1, 5)}`, true
-		elseif kind == "elixir" then
+		elseif kind == "elixir" or kind == "oil" then -- ALCH-1: a weapon oil wears the elixir's flask in its colour
 			return "pot/elixir", true
 		elseif kind == "blessing" then
 			local line = string.match(def.id, "^blessing_(%a+)_")

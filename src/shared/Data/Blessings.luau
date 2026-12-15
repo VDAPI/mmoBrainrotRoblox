@@ -3,6 +3,8 @@
 -- 5 lines x 5 rarities. Each blessing is also a consumable item "blessing_<line>_<rarity>".
 -- Stats use StatCalc ids; legendary blessings add the special bonus (+10 % EXP and +10 % drop).
 
+export type OilDef = { family: string, level: number }
+
 export type BlessingDef = {
 	id: string, -- "warrior_3"
 	line: string,
@@ -100,4 +102,17 @@ return table.freeze({
 	ELIXIR_DURATION = 3600,
 	ELIXIR_VALUE = 15,
 	ELIXIRS = { "resFire", "resIce", "resLightning", "resPoison" },
+	-- ALCH-1 (alchemia wariant B, owner 2026-12-15): weapon oils, the distiller's (Data/Recipes group "oil"). A slot of
+	-- its own beside the blessing, real time like it (offline too): +OIL_VALUE % damage against one monster family
+	-- (adds to the vs_<family> lines, CombatService hook), one oil per family, from the family's level. Bound.
+	OIL_DURATION = 1800,
+	OIL_VALUE = 6,
+	OILS = table.freeze({
+		{ family = "animal", level = 15 },
+		{ family = "beast", level = 25 },
+		{ family = "humanoid", level = 30 },
+		{ family = "undead", level = 35 },
+		{ family = "elemental", level = 50 },
+		{ family = "dragon", level = 70 },
+	}),
 })

@@ -1,17 +1,41 @@
 --!strict
 -- Alchemist recipes (DESIGN §10): fixed results, real-time brewing, unlocked by character level.
--- Groups: blessings (5 lines x Common..Epic), scrolls and stones, material transmutation, resistance elixirs.
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): three alchemists, each brewing its own groups (NPC_GROUPS): Ysolde
+-- the blessings (5 lines x I..V), Fabian the Distiller herbal potions, resistance elixirs and weapon oils, Orvel the
+-- Master of Transmutation the everlasting stones, the Scroll of Protection, essence transmutations and the rare
+-- materials' exchange. One queue per character for all three (QUEUE_SLOTS), collected at any of them; an order may be
+-- of 1, 3 or 5 (ORDER_SIZES: one queue place, cost, time and result x n), but never of a `single` recipe.
 
 local Blessings = require("./Blessings")
 local Bosses = require("./Bosses")
+local Items = require("./Items")
 
 export type Ingredient = { id: string, n: number }
 
-export type Group = "blessing" | "travel" | "material" | "elixir"
+export type Group = "blessing" | "potion" | "elixir" | "oil" | "travel" | "material" | "exchange"
+
+-- ALCH-1: who brews each group (Data/Npcs ids, every one with the "alchemy" service)
+local GROUP_NPC: { [string]: string } = {
+	blessing = "alchemist",
+	potion = "alchemist_distiller",
+	elixir = "alchemist_distiller",
+	oil = "alchemist_distiller",
+	travel = "alchemist_transmuter",
+	material = "alchemist_transmuter",
+	exchange = "alchemist_transmuter",
+}
+-- the groups of each alchemist in their tab order
+local NPC_GROUPS: { [string]: { Group } } = {
+	alchemist = { "blessing" },
+	alchemist_distiller = { "potion", "elixir", "oil" },
+	alchemist_transmuter = { "travel", "material", "exchange" },
+}
 
 export type Recipe = {
 	id: string,
 	group: Group,
+	npc: string, -- ALCH-1: the alchemist who brews it (GROUP_NPC)
+	single: boolean?, -- ALCH-1: always one at a time (the everlasting stones: a second copy is worth nothing)
 	result: { id: string, n: number },
 	ingredients: { Ingredient },
 	gold: number,
@@ -24,22 +48,30 @@ export type Recipe = {
 local list: { Recipe } = {}
 local byId: { [string]: Recipe } = {}
 
-local function add(recipe: Recipe)
+-- `npc` comes from the group (GROUP_NPC)
+local function add(recipe: any)
 	assert(byId[recipe.id] == nil, `duplicate recipe {recipe.id}`)
+	recipe.npc = assert(GROUP_NPC[recipe.group], `recipe {recipe.id}: no alchemist brews {recipe.group}`)
 	byId[recipe.id] = recipe
 	table.insert(list, recipe)
 end
 
 -- Blessings: herb by rarity + one ingredient typical for the line (+ essence shards from Rare up).
-local BLESSING_LEVEL = { 1, 15, 35, 60 }
-local BLESSING_GOLD = { 100, 400, 1500, 5000 }
+-- ALCH-1 (audit P7): Legendary (V) from level 85 with the Frost Peaks' rare core and a Legend Core, 30 min.
+local BLESSING_LEVEL = { 1, 15, 35, 60, 85 }
+local BLESSING_GOLD = { 100, 400, 1500, 5000, 15000 }
 -- S29: halved with the blessing duration (30 min); brewing never takes longer than the blessing lasts.
-local BLESSING_MINUTES = { 3, 8, 15, 30 }
-local BLESSING_HERB = { "herb_meadowsweet", "herb_nightshade", "herb_firebloom", "herb_frostleaf" }
+local BLESSING_MINUTES = { 3, 8, 15, 30, 30 }
+-- ALCH-1 (audit P2): the herb of the tier's region and level: II the Meadowsweet (the Nightshade grows from 20),
+-- III the Moonpetal (30) instead of the Firebloom (45), IV the Firebloom (45) instead of the Frostleaf (70), V the
+-- Frostleaf.
+local BLESSING_HERB = { "herb_meadowsweet", "herb_meadowsweet", "herb_moonpetal", "herb_firebloom", "herb_frostleaf" }
+-- ALCH-1: Legendary takes no line part, the Frost Peaks' rare core and a Legend Core instead
+local BLESSING_LEGENDARY: { Ingredient } = { { id = "rare_frostcore", n = 1 }, { id = "legend_core", n = 1 } }
 local LINE_INGREDIENT: { [string]: string } = {
 	warrior = "wolf_pelt",
 	hunter = "spider_silk",
-	sage = "herb_moonpetal",
+	sage = "goblin_ear", -- ALCH-1 (audit P2): the goblin shaman's ear (13) instead of the Moonpetal (30) at level 15
 	guardian = "ore_iron",
 	fortune = "fish_goldfin",
 }
@@ -49,7 +81,8 @@ local LINE_INGREDIENT_COMMON: { [string]: string } = {
 	guardian = "thick_hide",
 	fortune = "crow_feather",
 }
--- S92: Rare blessings (level 35) use the parts of the Dark Forest.
+-- S92: Rare blessings (level 35) use the parts of the Dark Forest (its bog serpent drops the venom, its blood bat the
+-- feather).
 local LINE_INGREDIENT_RARE: { [string]: string } = {
 	warrior = "werewolf_claw",
 	hunter = "toad_venom",
@@ -57,7 +90,8 @@ local LINE_INGREDIENT_RARE: { [string]: string } = {
 	sage = "ectoplasm",
 	guardian = "cursed_bone",
 }
--- S93: Epic blessings (level 60) use the parts of the Scorched Wastes (the Magma Shard's first recipe).
+-- S93: Epic blessings (level 60) use the parts of the Scorched Wastes (the Magma Shard's first recipe; the basilisk
+-- drops the venom, the waste hyena the hide, the ash vulture the feather, the desert mummy the bone).
 local LINE_INGREDIENT_EPIC: { [string]: string } = {
 	warrior = "magma_shard",
 	hunter = "toad_venom",
@@ -67,19 +101,23 @@ local LINE_INGREDIENT_EPIC: { [string]: string } = {
 }
 
 for _, line in Blessings.lines do
-	for rarity = 1, 4 do
-		local ingredients: { Ingredient } = {
-			{ id = BLESSING_HERB[rarity], n = 2 + rarity },
-			{
+	for rarity = 1, 5 do
+		local ingredients: { Ingredient } = { { id = BLESSING_HERB[rarity], n = 2 + rarity } }
+		if rarity == 5 then
+			for _, ingredient in BLESSING_LEGENDARY do
+				table.insert(ingredients, ingredient)
+			end
+		else
+			table.insert(ingredients, {
 				id = if rarity == 1
 					then LINE_INGREDIENT_COMMON[line] or LINE_INGREDIENT[line]
 					elseif rarity == 3 then LINE_INGREDIENT_RARE[line] or LINE_INGREDIENT[line]
 					elseif rarity == 4 then LINE_INGREDIENT_EPIC[line] or LINE_INGREDIENT[line]
 					else LINE_INGREDIENT[line],
 				n = rarity,
-			},
-		}
-		if rarity >= 3 then
+			})
+		end
+		if rarity == 3 or rarity == 4 then
 			table.insert(ingredients, { id = "essence_shard", n = rarity - 2 })
 		end
 		add({
@@ -94,12 +132,62 @@ for _, line in Blessings.lines do
 	end
 end
 
+-- ALCH-1 (wariant A/B): the distiller's Herbal Potions (Data/Items/Consumables herbal_*): a batch of POTION_BATCH for
+-- the healer's price of as many ordinary potions plus the herbs of the potion's level; each restores more (the gain
+-- is for gathering, not a discount: the gold still leaves the game).
+local POTION_BATCH = 20
+local POTION_HERBS = 6
+local POTION_MINUTES = 10
+local POTION_HERB: { [number]: string } = { [3] = "herb_meadowsweet", [4] = "herb_firebloom", [5] = "herb_frostleaf" }
+for _, resource in { "hp", "mana", "energy" } do
+	for _, quality in { 3, 4, 5 } do
+		local id = `herbal_{resource}_{quality}`
+		local shop = assert(Items.get(`potion_{resource}_{quality}`), `Recipes: no potion {resource} {quality}`)
+		local def = assert(Items.get(id), `Recipes: no item {id}`)
+		add({
+			id = id,
+			group = "potion",
+			result = { id = id, n = POTION_BATCH },
+			ingredients = { { id = POTION_HERB[quality], n = POTION_HERBS } },
+			gold = (shop.buyPrice or 0) * POTION_BATCH,
+			time = POTION_MINUTES * 60,
+			level = def.level,
+		})
+	end
+end
+
+-- ALCH-1: weapon oils (Data/Blessings.OILS): the herb of the family's region, a part its monsters drop, gold.
+local OIL_GOLD_PER_LEVEL = 50
+local OIL_MINUTES = 10
+local OIL_INGREDIENTS: { [string]: { Ingredient } } = {
+	animal = { { id = "herb_meadowsweet", n = 4 }, { id = "thick_hide", n = 3 } }, -- lynx, bears, hyena, leopard
+	beast = { { id = "herb_nightshade", n = 4 }, { id = "werewolf_claw", n = 3 } }, -- werewolf, rot ent
+	humanoid = { { id = "herb_nightshade", n = 4 }, { id = "goblin_ear", n = 3 } }, -- bandits and goblins only
+	undead = { { id = "herb_moonpetal", n = 4 }, { id = "ectoplasm", n = 3 } }, -- wraith, skeleton, specter
+	elemental = { { id = "herb_firebloom", n = 4 }, { id = "golem_core", n = 2 } }, -- the golems only
+	dragon = { { id = "herb_frostleaf", n = 4 }, { id = "frost_scale", n = 3 } }, -- dragonspawn, young dragon, wyrm
+}
+for _, oil in Blessings.OILS do
+	local id = `oil_{oil.family}`
+	add({
+		id = id,
+		group = "oil",
+		result = { id = id, n = 1 },
+		ingredients = assert(OIL_INGREDIENTS[oil.family], `Recipes: no oil ingredients for {oil.family}`),
+		gold = OIL_GOLD_PER_LEVEL * oil.level,
+		time = OIL_MINUTES * 60,
+		level = oil.level,
+	})
+end
+
 -- Scrolls and teleport stones
+-- ALCH-1 (audit P6): the Scroll of Protection (for upgrading) stands with the transmutations ("Inne"), not with the
+-- stones; (audit P2) the Nightshade of its level 20 in place of the Moonpetal (30).
 add({
 	id = "scroll_protection",
-	group = "travel",
+	group = "material",
 	result = { id = "scroll_protection", n = 1 },
-	ingredients = { { id = "essence_shard", n = 2 }, { id = "herb_moonpetal", n = 2 } },
+	ingredients = { { id = "essence_shard", n = 2 }, { id = "herb_nightshade", n = 2 } },
 	gold = 2000,
 	time = 20 * 60,
 	level = 20,
@@ -183,14 +271,64 @@ for _, stat in Blessings.ELIXIRS do
 	})
 end
 
+-- ALCH-1 (wariant A): the transmuter's exchange of the regions' rare materials, EXCHANGE_IN of a higher region's for
+-- one of a lower region's (never up, never into the Frost Peaks' core, Star Metal or a Legend Core): a surplus of a
+-- later region's material pays for an earlier recipe.
+local EXCHANGE_IN = 3
+local EXCHANGE_GOLD_PER_LEVEL = 100
+local EXCHANGE_MINUTES = 10
+local RARE_CHAIN = { "rare_heartwood", "rare_moonshard", "rare_emberheart", "rare_frostcore" }
+local NEVER_EXCHANGED = { rare_frostcore = true, rare_starmetal = true, legend_core = true }
+for to = 1, #RARE_CHAIN - 1 do
+	local target = RARE_CHAIN[to]
+	assert(not NEVER_EXCHANGED[target], `Recipes: {target} is never an exchange's result`)
+	for from = to + 1, #RARE_CHAIN do
+		local source = RARE_CHAIN[from]
+		local def = assert(Items.get(source), `Recipes: no item {source}`)
+		local level = def.tier or 1 -- a material's tier is its level (Data/Items/Materials)
+		add({
+			id = `exchange_{source}_{target}`,
+			group = "exchange",
+			result = { id = target, n = 1 },
+			ingredients = { { id = source, n = EXCHANGE_IN } },
+			gold = EXCHANGE_GOLD_PER_LEVEL * level,
+			time = EXCHANGE_MINUTES * 60,
+			level = level,
+		})
+	end
+end
+
+-- ALCH-1 (audit P3): an order of 1, 3 or 5 takes one queue place; its cost, time and result are x n
+local ORDER_SIZES = table.freeze({ 1, 3, 5 })
+
+-- ALCH-1: the everlasting stones are one at a time (a second copy is worth nothing)
+for _, recipe in list do
+	if string.sub(recipe.result.id, -5) == "_perm" then
+		recipe.single = true
+	end
+end
+
 return table.freeze({
 	list = list,
 	byId = byId,
 	get = function(id: string): Recipe?
 		return byId[id]
 	end,
-	groups = { "blessing", "travel", "material", "elixir" } :: { Group },
-	-- Parallel orders (DESIGN §10); VIP adds one.
+	groups = { "blessing", "potion", "elixir", "oil", "travel", "material", "exchange" } :: { Group },
+	-- Parallel orders (DESIGN §10); VIP adds one. ALCH-1: one queue for the three alchemists.
 	QUEUE_SLOTS = 3,
 	QUEUE_SLOTS_VIP = 4,
+	ORDER_SIZES = ORDER_SIZES,
+	NPC_GROUPS = NPC_GROUPS,
+	-- ALCH-1: the groups an alchemist brews (empty for anyone else)
+	groupsOf = function(npcId: string?): { Group }
+		return if npcId then NPC_GROUPS[npcId] or {} else {}
+	end,
+	-- ALCH-1: an order's size: one of ORDER_SIZES (else 1), always 1 for a `single` recipe
+	orderSize = function(recipe: Recipe, n: number?): number
+		if recipe.single or n == nil or table.find(ORDER_SIZES, n) == nil then
+			return 1
+		end
+		return n
+	end,
 })

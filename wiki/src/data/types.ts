@@ -364,6 +364,7 @@ export interface BossAttack {
   inner?: number;
   leap?: boolean;
   length?: number;
+  linger?: number;
   mark?: BossMark;
   mechanic?: string;
   mechanicText?: Name;
@@ -379,6 +380,7 @@ export interface BossAttack {
 
 export interface BossChannel {
   breakPct: number;
+  finale?: BossFinale;
   seconds: number;
   stagger: number;
 }
@@ -392,6 +394,13 @@ export interface BossContractLevel {
   boss: string; // id in bosses.json
   level: number;
   reward: QuestReward;
+}
+
+export interface BossFinale {
+  phase: number;
+  quest?: string;
+  stagger: number;
+  taken: number;
 }
 
 export interface BossFury {
@@ -470,12 +479,16 @@ export interface BossStill {
 }
 
 export interface BossSummon {
+  anchors?: number[][];
+  byParty?: number[];
   count: number;
   every?: number;
   level: number;
   monster: string; // id in monsters.json
+  nameKey?: string;
   phase: number;
   shield?: boolean;
+  variant?: string;
 }
 
 export interface BossesFile {

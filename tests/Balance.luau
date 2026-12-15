@@ -8655,7 +8655,12 @@ function Balance.sessionNumber(session: string?): number?
 	end
 	-- 2026-12-07: a dated session ("2026-12-07", work after the numbered series) comes after every S<n>
 	local y, m, d = string.match(session or "", "^(%d%d%d%d)%-(%d%d)%-(%d%d)$")
-	return if y then 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number else nil
+	if y then
+		return 1e8 + tonumber(y) :: number * 1e4 + tonumber(m) :: number * 100 + tonumber(d) :: number
+	end
+	-- 2026-12-15: a team round's session ("ALCH-1", docs/ZESPOL.md) comes after every dated one
+	local round = string.match(session or "", "^%u+%-(%d+)$")
+	return if round then 2e8 + tonumber(round) :: number else nil
 end
 
 -- The reasons of `key`: its own entries and those of the longest matching prefix ending in "*" (a newer bulk shift

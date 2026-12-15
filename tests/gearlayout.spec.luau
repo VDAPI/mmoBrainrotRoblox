@@ -828,15 +828,17 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				end
 				return out .. "…"
 			end
-			-- a recipe row's line under its name: the ingredients (counts up to 99), the gold and the time
-			local function ingredients(lang: string, recipe: Recipes.Recipe): string
-				local parts: { string } = {}
-				for _, ingredient in recipe.ingredients do
-					table.insert(parts, `{ItemName.get(lang, ingredient.id)} 99/{ingredient.n}`)
+			-- ALCH-1 (audit P8): a recipe row's ingredient chips (the item's 22-px slot, 3 px, "have/need" with have at most
+			-- need, Small 17, chipGap apart) for the largest order the recipe takes
+			local function chipsWidth(recipe: Recipes.Recipe): number
+				local C = GearLayout.ALCHEMY
+				local n = Recipes.orderSize(recipe, Recipes.ORDER_SIZES[#Recipes.ORDER_SIZES])
+				local width = 0
+				for i, ingredient in recipe.ingredients do
+					local need = Format.number(ingredient.n * n)
+					width += C.chipIcon + 3 + TextCaps.width(`{need}/{need}`, 17) + (if i > 1 then C.chipGap else 0)
 				end
-				table.insert(parts, `◉ {Format.number(recipe.gold)}`)
-				table.insert(parts, "⌛ 59 min")
-				return table.concat(parts, "  ")
+				return width
 			end
 			for _, case in cases("alchemy", nil, true) do
 				local a = GearLayout.alchemy(case.area)
@@ -867,18 +869,21 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 						end
 					end
 				end
-				-- the recipes' line (Small 17, two lines in its 40-px label; 220 px of the row are the item and "Zamów", 10
-				-- the list's scroll bar) keeps its two lines beside a wide queue
-				if wide then
-					local recipes = a.recipes.right - a.recipes.left - 10 - 220
-					for _, lang in { "pl", "en" } do
-						for _, recipe in Recipes.list do
-							local line = ingredients(lang, recipe)
-							T.expect({ case.name, line, TextCaps.lines(line, 17, recipes) <= 2 })
-								.toEqual({ case.name, line, true })
-						end
-					end
+				-- ALCH-1: every recipe's chips keep one line in its row (the list's width less its scroll bar's padding and
+				-- the frame's room), at the largest order size, and the time beside the name stays whole
+				local row =
+					GearLayout.alchemyRow(a.recipes.right - a.recipes.left - A.inset - theme("Theme.Stroke").Room)
+				T.expect({ case.name, row.name > 0 }).toEqual({ case.name, true })
+				T.expect({ case.name, TextCaps.width("⌛ 6:00:00", 17) <= A.time }).toEqual({ case.name, true })
+				for _, recipe in Recipes.list do
+					T.expect({ case.name, recipe.id, chipsWidth(recipe) <= row.chips })
+						.toEqual({ case.name, recipe.id, true })
 				end
+				-- Ysolde's tiles, pills, effect and row fit the recipes' height
+				local bless = GearLayout.alchemyBless({ w = a.recipes.right - a.recipes.left, h = case.area.h })
+				T.expect({ case.name, bless.row.bottom <= case.area.h }).toEqual({ case.name, true })
+				-- the order sizes and "Tylko gotowe" stand left of "Odbierz wszystko" in the footer row
+				footerRow(case, { sizes = a.sizes, filter = a.filter, collect = a.collect }, { "sizes", "filter" })
 			end
 			local source = fs.readFile("src/client/UI/Screens/AlchemyWindow.luau")
 			local _, dense = string.gsub(source, "Tall = true,%s+Dense = true,", "")
@@ -910,9 +915,11 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				{
 					"local ICON = 44",
 					"Inset = ICON + 4,",
-					"Size = UDim2.new(1, -220, 0, 40),",
+					"local R = GearLayout.alchemyRow(ctx.width)",
+					"width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room,",
+					"Size = UDim2.fromOffset(R.chips, A.row - 36 - pad),",
 					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),',
-					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 10) }),',
+					"PaddingRight = UDim.new(0, GearLayout.ALCHEMY.inset),",
 				}
 			do
 				T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
@@ -944,11 +951,16 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				T.expect({ case.name, lang, fit.scroll }).toEqual({ case.name, lang, false })
 			end
 		end
-		local groups =
-			{ "alchemy.group.blessing", "alchemy.group.travel", "alchemy.group.material", "alchemy.group.elixir" }
-		for _, case in cases("alchemy", nil, true) do
-			local recipes = GearLayout.alchemy(case.area).recipes
-			fits(case, groups, recipes.right - recipes.left)
+		-- ALCH-1: every alchemist's own tabs (Data/Recipes.NPC_GROUPS)
+		for _, groupIds in Recipes.NPC_GROUPS do
+			local keys = {}
+			for _, id in groupIds do
+				table.insert(keys, `alchemy.group.{id}`)
+			end
+			for _, case in cases("alchemy", nil, true) do
+				local recipes = GearLayout.alchemy(case.area).recipes
+				fits(case, keys, recipes.right - recipes.left)
+			end
 		end
 		local filters = {
 			"inventory.filter.all",
@@ -966,9 +978,13 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		-- the alchemist's strip is Components/Tabs right above its list
 		local alchemy = fs.readFile("src/client/UI/Screens/AlchemyWindow.luau")
 		T.expect(
-			string.find(alchemy, '{ id = "blessing", label = Text.T(scope, "alchemy.group.blessing") }', 1, true) ~= nil
-		)
-			.toBe(true)
+			string.find(
+				alchemy,
+				"table.insert(tabs, { id = id :: string, label = Text.T(scope, `alchemy.group.{id}`) })",
+				1,
+				true
+			) ~= nil
+		).toBe(true)
 	end)
 
 	T.it("the appearance window: the preview next to the picker, inside the content (no 792 px in 776)", function()
