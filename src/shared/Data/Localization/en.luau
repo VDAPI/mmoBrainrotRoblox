@@ -11897,4 +11897,18 @@ return {
 	["bossGate.azgor.tag"] = "Beyond these doors the world burns.",
 	["bossGate.vaelgrath.tag"] = "An icy breath waits in the dark.",
 	["bossIntro.skip"] = "Click or press any key to skip",
+	-- HUD R02 okno: the (?) help of the main windows (WindowManager HELP, at most 240 characters)
+	["ui.help.character"] = "Drag an item from the backpack onto your character to equip it. Spend stat points in the Statistics section.",
+	["ui.help.inventory"] = "Click an item to pick an action at the bottom of the window, or drag it to the window beside it.",
+	["ui.help.skills"] = "Pick a skill to see what it does. Skill points raise ranks, and a reset gives them all back.",
+	["ui.help.quests"] = "Your quests, in tabs by kind. Tracked quests stay on the screen while you play.",
+	["ui.help.map"] = "The map shows the lands you know. Undiscovered areas stay hidden until you reach them.",
+	["ui.help.shop"] = "Buy: pick the goods and the amount. Sell: mark items in the backpack or drag them here. Buy back returns what you sold by mistake.",
+	["ui.help.forge"] = "Pick a tab at the top, then drag an item from the backpack or pick it from the list. The cost shows before you confirm.",
+	["ui.help.wardrobe"] = "Click an outfit to try it on: the preview is free. Looks don't change your stats (pets give 2 small bonuses).",
+	["ui.help.achievements"] = "You earn achievements by playing: progress counts by itself. Some give titles.",
+	["ui.help.auction"] = "Pick a category or type a name and press Search. Payments and returns arrive by mail.",
+	["ui.help.deposit"] = "Drag items between the backpack and the vault. Items in the vault take no room in the backpack.",
+	["ui.help.alchemy"] = "Order a brew from the recipe list. Collect finished orders in the Orders column.",
+	["ui.help.mail"] = "Letters and their attachments wait here to be collected. Auction payments arrive by mail too.",
 }

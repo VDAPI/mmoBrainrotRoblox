@@ -11895,4 +11895,18 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- HUD R02 okno: the (?) help of the main windows (WindowManager HELP, at most 240 characters)
+	["ui.help.character"] = "Przeciągnij przedmiot z plecaka na postać, aby go założyć. Punkty statystyk rozdajesz w sekcji Statystyki.",
+	["ui.help.inventory"] = "Kliknij przedmiot, aby wybrać akcję na dole okna, albo przeciągnij go do okna obok.",
+	["ui.help.skills"] = "Wybierz umiejętność, aby zobaczyć jej opis. Punkty umiejętności podnoszą rangi, a reset zwraca je wszystkie.",
+	["ui.help.quests"] = "Twoje questy w zakładkach według rodzaju. Śledzone questy widać na ekranie podczas gry.",
+	["ui.help.map"] = "Mapa pokazuje znane ci ziemie. Nieodkryte obszary zostają ukryte, dopóki do nich nie dotrzesz.",
+	["ui.help.shop"] = "Kup: wybierz towar i ilość. Sprzedaj: zaznacz przedmioty w plecaku albo przeciągnij je tutaj. Odkup oddaje rzeczy sprzedane przez pomyłkę.",
+	["ui.help.forge"] = "Wybierz zakładkę u góry, potem przeciągnij przedmiot z plecaka albo wybierz go z listy. Koszt widać przed potwierdzeniem.",
+	["ui.help.wardrobe"] = "Kliknij strój, aby go przymierzyć: podgląd nic nie kosztuje. Wygląd nie zmienia statystyk (zwierzaki dają 2 małe bonusy).",
+	["ui.help.achievements"] = "Osiągnięcia zdobywasz, grając: postęp liczy się sam. Niektóre dają tytuły.",
+	["ui.help.auction"] = "Wybierz kategorię albo wpisz nazwę i naciśnij Szukaj. Zapłaty i zwroty przychodzą pocztą.",
+	["ui.help.deposit"] = "Przeciągaj przedmioty między plecakiem a depozytem. Rzeczy w depozycie nie zajmują miejsca w plecaku.",
+	["ui.help.alchemy"] = "Zleć wywar z listy przepisów. Gotowe zamówienia odbierasz w kolumnie Zamówienia.",
+	["ui.help.mail"] = "Listy i ich załączniki czekają tu do odebrania. Zapłaty z aukcji też przychodzą pocztą.",
 }

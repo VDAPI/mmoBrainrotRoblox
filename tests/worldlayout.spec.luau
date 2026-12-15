@@ -121,6 +121,12 @@ local function windowSize(id: string): Size
 					if string.match(line, "^%s*size = NpcWindow%.SIZE,") then
 						w, h = tostring(WindowFrame.NPC.w), tostring(WindowFrame.NPC.h)
 					end
+					-- HUD R02: a size class (WindowManager.Size = Logic/WindowFrame.SIZES)
+					local class = string.match(line, '^%s*size = WindowManager%.Size%("(%u)"%),')
+					if class then
+						local size = WindowFrame.size(class)
+						w, h = tostring(size.w), tostring(size.h)
+					end
 					if w and h then
 						if current == id then
 							return { w = assert(tonumber(w)), h = assert(tonumber(h)) }
@@ -225,7 +231,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 
 	-- Review 2026-11-10: the rows counted under the podium as Data/Folds/World opens it on the device (open on PC and a
 	-- tablet, folded on a phone) and under the weekly board's rewards line (PC and a tablet; a phone leaves it out).
-	T.it("rankings: the rows show 2 on a phone, 5 on PC, under the podium as it opens by default", function()
+	T.it("rankings: the rows show 2 on a phone, 3 on PC, under the podium as it opens by default", function()
 		local problems: { string } = {}
 		for _, screen in screens() do
 			local content = contentOf("rankings", screen)
@@ -240,7 +246,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 							skip += r.rewards + r.list.gap
 						end
 						local rows = WorldLayout.rows(r.list, skip)
-						local want = wanted(screen.device, 2, 5)
+						-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 3 rows on PC under every block
+						local want = wanted(screen.device, 2, 3)
 						if rows < want then
 							table.insert(
 								problems,
@@ -788,7 +795,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				local picker = WorldLayout.areaPicker(body, screen.device, lines, open)
 				local folded = WorldLayout.rows(picker.list)
 				local withOpen = WorldLayout.rows(picker.list, picker.open)
-				if folded < wanted(screen.device, 3, 9) then
+				-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 8 names on PC (was 9)
+				if folded < wanted(screen.device, 3, 8) then
 					table.insert(problems, `{screen.name}: {folded} names under {lines} warning lines`)
 				end
 				if withOpen < wanted(screen.device, 1, 6) then

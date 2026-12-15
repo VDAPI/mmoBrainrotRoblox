@@ -70,7 +70,7 @@ function MarketController.Init(registry)
 	WindowManager.Register({
 		id = "mailCompose",
 		titleKey = "window.mailCompose.title",
-		size = Vector2.new(760, 680),
+		size = WindowManager.Size("M"), -- HUD R02: was 760 x 680
 		build = function(s, close)
 			return MailCompose(s, { AtMailbox = atMailbox, Close = close })
 		end,

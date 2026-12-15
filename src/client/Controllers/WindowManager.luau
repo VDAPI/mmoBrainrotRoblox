@@ -20,6 +20,9 @@
 -- S23: `overlay` windows (the dev panel) neither close other windows nor get closed by them; on desktop they
 -- open at the right edge. Esc closes the normal windows first and overlays last. Overlay hotkeys win over
 -- the other windows' keys; `enabled` hides a window's hotkey from players who may not use it.
+-- HUD R02 (okno): three window sizes (WindowManager.Size("S" | "M" | "L"), Logic/WindowFrame.SIZES; content scrolls
+-- inside them) and a (?) in the title bar's left corner for the main windows (HELP: ui.help.<window>, 1-2 sentences);
+-- a window's own Parts.Help wins over it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -143,6 +146,32 @@ local function bringToFront(id: string)
 	window.z:set(zCounter)
 	bump()
 end
+
+-- HUD R02: the size of a window class (Logic/WindowFrame.SIZES), for `size` in a Register call.
+function WindowManager.Size(class: WindowFrame.SizeClass): Vector2
+	local size = WindowFrame.size(class)
+	return Vector2.new(size.w, size.h)
+end
+
+-- HUD R02 (okno, audit P3): the (?) help of the main windows, by window id (InfoTip, at most 240 characters).
+local HELP: { [string]: string } = {
+	character = "ui.help.character",
+	inventory = "ui.help.inventory",
+	skills = "ui.help.skills",
+	quests = "ui.help.quests",
+	map = "ui.help.map",
+	shop = "ui.help.shop",
+	blacksmith = "ui.help.forge",
+	weaponsmith = "ui.help.forge",
+	armorer = "ui.help.forge",
+	jeweler = "ui.help.forge",
+	wardrobe = "ui.help.wardrobe",
+	achievements = "ui.help.achievements",
+	auction = "ui.help.auction",
+	deposit = "ui.help.deposit",
+	alchemy = "ui.help.alchemy",
+	mail = "ui.help.mail",
+}
 
 function WindowManager.Register(def: WindowDef)
 	assert(defs[def.id] == nil, `WindowManager: window '{def.id}' registered twice`)
@@ -448,6 +477,7 @@ openWindow = function(id: string, offset: Vector2?)
 		Footer = parts.Footer,
 		Scroll = parts.Scroll,
 		HeaderAction = headerAction(scope, id, parts.HeaderAction),
+		Help = parts.Help or (if HELP[id] then Text.T(scope, HELP[id]) else nil),
 		[Fusion.Children] = parts.Content,
 	}) :: GuiObject
 	entry.root = root

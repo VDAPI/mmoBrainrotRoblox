@@ -224,7 +224,7 @@ function QuestController.Init(registry)
 	WindowManager.Register({
 		id = "quests",
 		titleKey = "window.quests.title",
-		size = Vector2.new(680, 600), -- UI package C: the six tabs fit whole at 1280x720 (QuestJournal)
+		size = WindowManager.Size("M"), -- HUD R02: was 680 x 600
 		hotkey = Enum.KeyCode.L,
 		build = function(s)
 			return QuestJournal(s, {

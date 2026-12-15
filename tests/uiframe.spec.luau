@@ -107,6 +107,12 @@ local function windows(): { Window }
 					if string.match(line, "^%s*size = NpcWindow%.SIZE,") then
 						w, h = tostring(WindowFrame.NPC.w), tostring(WindowFrame.NPC.h)
 					end
+					-- HUD R02: a size class (WindowManager.Size = Logic/WindowFrame.SIZES)
+					local class = string.match(line, '^%s*size = WindowManager%.Size%("(%u)"%),')
+					if class then
+						local size = WindowFrame.size(class)
+						w, h = tostring(size.w), tostring(size.h)
+					end
 					if w and h then
 						table.insert(out, {
 							id = assert(id, `{path}: a window size without an id`),
@@ -558,6 +564,107 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		)
 		path = "src/client/UI/Components/InfoTip.luau"
 		lacks(path, calls(path, { "local MAX_LINES = 8\n", "Tooltip.SafeArea" }), { "local MARGIN = ", "local GAP = " })
+	end)
+end)
+
+-- HUD R02 (okno, audit P5; owner 2026-12-15: "smaller than the mock-ups, a free screen first"): three window sizes.
+T.describe("Window sizes (HUD R02)", function()
+	local MOCKUP = { S = { w = 520, h = 460 }, M = { w = 860, h = 640 }, L = { w = 1080, h = 700 } }
+
+	T.it("are about 90% of the mock-up's, S < M < L, and every NPC window is L", function()
+		for class, mock in MOCKUP do
+			local size = WindowFrame.size(class)
+			for _, axis in { "w", "h" } do
+				local ratio = (size :: any)[axis] / (mock :: any)[axis]
+				T.expect({ class, axis, ratio >= 0.85 and ratio <= 0.95 }).toEqual({ class, axis, true })
+			end
+		end
+		local S, M, L = WindowFrame.size("S"), WindowFrame.size("M"), WindowFrame.size("L")
+		T.expect(S.w < M.w and M.w < L.w and S.h < M.h and M.h < L.h).toBe(true)
+		T.expect(WindowFrame.NPC).toBe(WindowFrame.SIZES.L)
+		T.expect(pcall(WindowFrame.size, "XL")).toBe(false)
+	end)
+
+	T.it("holds every registered window to a class but the fixed ones", function()
+		local classes = 0
+		local seen: { [string]: boolean } = {}
+		for _, w in windows() do
+			local ok = WindowFrame.FIXED[w.id] == true
+			for class, size in WindowFrame.SIZES do
+				if size.w == w.w and size.h == w.h then
+					ok = true
+					if not seen[class] then
+						seen[class] = true
+						classes += 1
+					end
+				end
+			end
+			T.expect({ w.id, ok }).toEqual({ w.id, true })
+		end
+		T.expect(classes).toBe(3)
+		-- the companion backpack is WindowFrame.BACKPACK
+		for _, w in windows() do
+			if w.id == WindowRules.INVENTORY then
+				T.expect({ w = w.w, h = w.h }).toEqual({ w = WindowFrame.BACKPACK.w, h = WindowFrame.BACKPACK.h })
+			end
+		end
+	end)
+
+	T.it("on a 1280 x 720 PC: centred under the top bar, L under a third of the screen, the pair side by side", function()
+		local k = UiScale.factor(1280, 720, false)
+		local canvas = { w = 1280 / k, h = 720 / k }
+		local bar = UiScale.TOP_BAR / k
+		local layer = { left = 0, top = bar + WindowFrame.TOP_GAP, right = canvas.w, bottom = canvas.h }
+		for class, size in WindowFrame.SIZES do
+			local frame = WindowFrame.rect(canvas, size, nil, false, bar)
+			T.expect({ class, inside(frame.window, layer) }).toEqual({ class, true })
+			local share = (size.w * size.h) / (canvas.w * canvas.h)
+			T.expect({ class, share <= 0.32 }).toEqual({ class, true })
+		end
+		-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
+		local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
+		local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
+		local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
+		T.expect(bag.bottom).toBe(service.bottom)
+		T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
+		T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
+		-- the narrowest PC (1024 px: 1707 virtual) still takes the pair
+		local narrow = 1024 / UiScale.factor(1024, 600, false)
+		T.expect(WindowFrame.BACKPACK.w + WindowFrame.PAIR_GAP + WindowFrame.SIZES.L.w <= narrow).toBe(true)
+	end)
+
+	T.it("on a 667 x 375 phone: every class covers the screen the same way and keeps 280 px of content", function()
+		local device = PhoneHud.DEVICES[2]
+		T.expect(device.name).toBe("667x375")
+		local w, h = PhoneHud.area(device)
+		local first: WindowFrame.Frame? = nil
+		for _, bar in BARS do
+			for class, size in WindowFrame.SIZES do
+				local frame = WindowFrame.rect({ w = w, h = h }, size, nil, true, bar / PhoneHud.SCALE, true)
+				T.expect({ class, bar, frame.content.bottom - frame.content.top >= 280 }).toEqual({ class, bar, true })
+				T.expect({ class, frame.window.right - frame.window.left }).toEqual({ class, w })
+				if bar == 0 then
+					first = first or frame
+					T.expect(frame).toEqual(first)
+				end
+			end
+		end
+	end)
+
+	T.it("gives the main windows a (?) help from Localization, under 240 characters in both languages", function()
+		local manager = fs.readFile("src/client/Controllers/WindowManager.luau")
+		T.expect(string.find(manager, "Help = parts.Help or", 1, true) ~= nil).toBe(true)
+		local pl = require("../src/shared/Data/Localization/pl") :: { [string]: string }
+		local en = require("../src/shared/Data/Localization/en") :: { [string]: string }
+		local ids = 0
+		for id, key in string.gmatch(manager, '\n\t([%w_]+) = "(ui%.help%.[%w_]+)",') do
+			ids += 1
+			for _, lang in { pl, en } do
+				local text = lang[key]
+				T.expect({ id, key, text ~= nil and utf8.len(text) :: number <= 240 }).toEqual({ id, key, true })
+			end
+		end
+		T.expect(ids >= 8).toBe(true)
 	end)
 end)
 
