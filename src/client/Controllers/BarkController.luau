@@ -228,7 +228,7 @@ local function talkingTo(npcId: string): boolean
 	if Fusion.peek(NpcController.Current) ~= npcId then
 		return false
 	end
-	return Fusion.peek(WindowManager.IsOpen("npc")) or Fusion.peek(WindowManager.IsOpen("questnpc"))
+	return Fusion.peek(WindowManager.IsOpen("npc"))
 end
 
 -- The companion speaks for its own quest when its figure is near.

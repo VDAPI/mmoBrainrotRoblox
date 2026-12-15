@@ -1,19 +1,22 @@
 --!strict
 -- Quest talk steps (owner 2026-12-09: "powinienem klikać konkretne opcje dialogowe, żeby misje się robiły, a nie tylko
 -- kliknąć NPC i tyle"). A `talk` / `deliver` objective of an active story or side quest no longer counts when the
--- NPC's window opens: the NPC's window lists it as a row, the row opens a short exchange with 3 answers of the player,
--- and only the right one counts the step (remote QuestTalk(npcId, questId), the server asks `find` again). Pure (Lune
--- tests). Saved progress is unchanged: a step already counted stays counted.
+-- NPC's window opens: the conversation shows the step and the player says something (remote QuestTalk(npcId,
+-- questId), the server asks `find` again). Pure (Lune tests). Saved progress is unchanged: a step already counted
+-- stays counted.
+-- Q-dialogi (audit questy/R01 dialogi.md, SPOJNE §11): no guessing any more. A step is one line of the player
+-- ("» Say: <ask>"), one click; where the step has a line of its own in another tone (`wrong<i>`, the old wrong
+-- answer), the player picks the tone, and both count: only the NPC's reply differs. The fillers anyone could say
+-- (quest.talk.off1-6) are gone.
 --
 -- A step is offered only once every objective before it in the quest is done (the sergeant before the escort, the
 -- escort before Anzelm), the first open step of a quest at this NPC.
 --
 -- Texts (PL and EN, tests/questtalk.spec):
---   quest.<id>.ask<i>           the right answer for objective i (default: quest.talk.ask / quest.talk.askDeliver)
---   quest.<id>.wrong<i>         a wrong answer that belongs to the story (optional), its reply quest.<id>.wrong<i>.reply
---   quest.talk.off<n>           wrong answers anyone could give (fill up to 3 answers), replies quest.talk.offReply<n>
+--   quest.<id>.ask<i>           the player's line for objective i (default: quest.talk.ask / quest.talk.askDeliver)
+--   quest.<id>.wrong<i>         the same in another tone (optional), the NPC's reply to it quest.<id>.wrong<i>.reply
 --   quest.talk.open<n>          what the NPC says when the exchange starts
---   the objective's `line`      what the NPC says after the right answer (default quest.talk.ok / quest.talk.okDeliver)
+--   the objective's `line`      what the NPC says once the step counts (default quest.talk.ok / quest.talk.okDeliver)
 
 local Locale = require("../Util/Locale")
 local QuestLogic = require("./QuestLogic")
@@ -28,19 +31,16 @@ export type Step = {
 	objective: Quests.Objective,
 }
 export type Option = {
-	id: string, -- "right", "wrong" or "off<n>"
+	id: string, -- "say" (the plain line) or "tone" (the same in another tone)
 	key: string,
 	args: { [string]: any }?,
-	right: boolean,
-	reply: string?, -- the NPC's answer to a wrong option (locale key)
+	reply: string?, -- the NPC's first answer to this tone (locale key), before the objective's line
 }
 
 local QuestTalk = {}
 
-QuestTalk.OFF = 6 -- quest.talk.off1..6
-QuestTalk.OFF_REPLIES = 3 -- quest.talk.offReply1..3
 QuestTalk.OPENS = 3 -- quest.talk.open1..3
-QuestTalk.OPTIONS = 3
+QuestTalk.MAX_OPTIONS = 2 -- the plain line and, where the step has one, another tone
 
 local function has(key: string): boolean
 	return Locale.has(key, "pl")
@@ -151,8 +151,8 @@ local function hash(text: string): number
 	return h
 end
 
--- The right answer's key and arguments.
-function QuestTalk.rightOf(step: Step): (string, { [string]: any }?)
+-- The player's plain line: its key and arguments.
+function QuestTalk.sayOf(step: Step): (string, { [string]: any }?)
 	local own = `quest.{step.quest}.ask{step.index}`
 	if has(own) then
 		return own, nil
@@ -163,32 +163,26 @@ function QuestTalk.rightOf(step: Step): (string, { [string]: any }?)
 	return "quest.talk.ask", { quest = `@quest.{step.quest}.title` }
 end
 
--- The 3 answers of a step, in a fixed order for the step (the same on every visit, the right one not always first).
+-- What the player may say (1 or 2 lines, every one counts the step), in a fixed order for the step: the plain line,
+-- and the other tone where the step has one (first or second by the step, the same on every visit).
 function QuestTalk.options(step: Step): { Option }
-	local seed = hash(`{step.quest}:{step.index}`)
-	local rightKey, rightArgs = QuestTalk.rightOf(step)
-	local list: { Option } = { { id = "right", key = rightKey, args = rightArgs, right = true } }
-	local wrong = `quest.{step.quest}.wrong{step.index}`
-	if has(wrong) then
-		table.insert(list, { id = "wrong", key = wrong, right = false, reply = `{wrong}.reply` })
-	end
-	local n = 0
-	while #list < QuestTalk.OPTIONS do
-		local off = (seed + n * 2) % QuestTalk.OFF + 1
-		n += 1
-		table.insert(list, {
-			id = `off{off}`,
-			key = `quest.talk.off{off}`,
-			right = false,
-			reply = `quest.talk.offReply{(seed + off) % QuestTalk.OFF_REPLIES + 1}`,
-		})
-	end
-	-- the right answer goes to slot 1..3 by the seed
-	local slot = seed % QuestTalk.OPTIONS + 1
-	if slot ~= 1 then
-		list[1], list[slot] = list[slot], list[1]
+	local key, args = QuestTalk.sayOf(step)
+	local list: { Option } = { { id = "say", key = key, args = args } }
+	local tone = `quest.{step.quest}.wrong{step.index}`
+	if has(tone) then
+		local option: Option = { id = "tone", key = tone, reply = `{tone}.reply` }
+		if hash(`{step.quest}:{step.index}`) % 2 == 0 then
+			table.insert(list, option)
+		else
+			table.insert(list, 1, option)
+		end
 	end
 	return list
+end
+
+-- Whether the step lets the player pick a tone (2 lines) rather than say its one line.
+function QuestTalk.hasTone(step: Step): boolean
+	return #QuestTalk.options(step) > 1
 end
 
 -- What the NPC says when the exchange starts.
@@ -196,12 +190,24 @@ function QuestTalk.openOf(step: Step): string
 	return `quest.talk.open{hash(step.quest) % QuestTalk.OPENS + 1}`
 end
 
--- What the NPC says after the right answer: the objective's own line, else a short word.
+-- What the NPC says once the step counts: the objective's own line, else a short word.
 function QuestTalk.doneOf(step: Step): string
 	if step.objective.line then
 		return step.objective.line
 	end
 	return if step.objective.type == "deliver" then "quest.talk.okDeliver" else "quest.talk.ok"
+end
+
+-- What the NPC answers to option `optionId`, in order: the tone's own reply (if any), then the step's line.
+function QuestTalk.replyOf(step: Step, optionId: string?): { string }
+	local out: { string } = {}
+	for _, option in QuestTalk.options(step) do
+		if option.id == optionId and option.reply then
+			table.insert(out, option.reply)
+		end
+	end
+	table.insert(out, QuestTalk.doneOf(step))
+	return out
 end
 
 -- Every talk / deliver objective of the game as a step (tests and the wiki dump).
