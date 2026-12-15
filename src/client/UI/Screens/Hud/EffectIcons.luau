@@ -12,8 +12,9 @@
 -- Final UI review 2026-11-10: `Caption = false` drops the seconds under the icons (a phone's target frame while the
 -- dungeon's boss strip shows, Logic/PhoneHud.TARGET_ICONS); a hidden row (`Visible`) reads nothing.
 -- walka-C (owner 2026-12-15, audit walka-statusy P1-P4): Logic/EffectOrder orders the icons (control, protection,
--- damage over time, other bad, good, counters) and puts the bad ones (red frame, 2 px) in a row over the good ones
--- (`Caption = false`: one row); under `Max` the most important win the places and a control effect is never behind
+-- damage over time, other bad, good, counters) and keeps the bad ones (red frame, 2 px) apart from the good ones: two
+-- groups split by a line in the one row the HUD zones reserve; under `Max` the most important win the places and a
+-- control effect is never behind
 -- '+N'. Good kinds many skills give come one icon per skill (EffectStack.decodeSplit) with that skill's picture and
 -- "Wzmocnienie: Okrzyk bojowy"; a good effect blinks its frame in its last 3 s. The tooltip: name, one sentence of
 -- what it does (effect.<kind>.short); the details key (Alt / a long press) adds the strength, time, stacks, who put it
@@ -96,6 +97,7 @@ local GLYPHS: { [string]: Glyph } = {
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
 local ALWAYS_COUNT: { [string]: boolean } = { arcaneCharge = true, empowered = true, chill = true } -- S141: chill
+local DIVIDER = 2 -- walka-C: the line between the bad and the good group
 local BLINK = 3 -- a good effect's last seconds blink its frame
 local DIM = 0.45 -- others' effects on the target
 
@@ -150,7 +152,8 @@ end
 local function EffectIcons(scope: Scope, props: Props): Instance
 	local size = props.Size or 30
 	local caption = props.Caption ~= false
-	local rows = caption -- a captionless strip keeps one row
+	-- walka-C: bad and good effects stand as two groups in the one row (Logic/HudZones keeps one row of room), a
+	-- divider between them
 	local mineOnly = props.Mine == true
 	local below = if caption then 14 else 0 -- the seconds' line
 	local all = scope:Value({} :: { Entry })
@@ -161,14 +164,10 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		return EffectOrder.layout(use(all), cap)
 	end)
 	local badRow = scope:Computed(function(use): { Entry }
-		local l = use(layout)
-		if rows then
-			return l.bad
-		end
-		return table.move(l.good, 1, #l.good, #l.bad + 1, table.clone(l.bad))
+		return use(layout).bad
 	end)
 	local goodRow = scope:Computed(function(use): { Entry }
-		return if rows then use(layout).good else {}
+		return use(layout).good
 	end)
 	local rest = scope:Computed(function(use): { Entry }
 		return use(layout).rest
@@ -232,7 +231,7 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		local dim = if entry.mine then 0 else DIM
 		-- the last seconds of a good effect: the frame blinks with the 0.25 s refresh
 		local blink = good and entry.left > 0 and entry.left < BLINK and math.floor(entry.left * 4) % 2 == 0
-		local caption = if count then (if entry.max then `{count}/{entry.max}` else tostring(count)) else nil
+		local countText = if count then (if entry.max then `{count}/{entry.max}` else tostring(count)) else nil
 		-- S119: the effect's picture inside the good / bad frame once loaded (glyph otherwise); walka-C: a per-skill
 		-- icon shows the skill's picture
 		local artKey = if entry.skill then UiArt.skill(entry.skill) else UiArt.effect(entry.kind)
@@ -286,10 +285,10 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 					Position = UDim2.fromOffset(0, size),
 					Size = UDim2.fromOffset(size, below),
 					BackgroundTransparency = 1,
-					Visible = caption ~= nil or (not info.lasting and entry.left > 0),
+					Visible = caption and (countText ~= nil or (not info.lasting and entry.left > 0)),
 					Text = s:Computed(function(use): string
-						if caption then
-							return caption
+						if countText then
+							return countText
 						end
 						return if info.lasting then "" else EffectTip.seconds(use, entry.left)
 					end),
@@ -338,26 +337,42 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		})
 	end
 
-	-- the chip ends the good row (the only row of a captionless strip)
-	local children: { Instance } = if rows
-		then { row("Bad", 1, badRow, nil), row("Good", 2, goodRow, more) }
-		else { row("Bad", 1, badRow, more) }
+	-- the chip ends the good group
+	local divider = scope:New("Frame")({
+		Name = "Divider",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(DIVIDER, size),
+		BackgroundColor3 = Theme.Brass.Line,
+		BorderSizePixel = 0,
+		Visible = scope:Computed(function(use): boolean
+			local l = use(layout)
+			return #l.bad > 0 and (#l.good > 0 or #l.rest > 0)
+		end),
+	})
 
 	return scope:New("Frame")({
 		Name = "EffectIcons",
 		Position = props.Position,
 		AnchorPoint = props.AnchorPoint,
-		Size = UDim2.new(),
-		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = scope:Computed(function(use): UDim2
+			if maxProp then
+				-- the capped row: its icons, the chip and the divider, 4 apart
+				local cap: number = use(maxProp)
+				return UDim2.fromOffset((cap + 1) * (size + 4) + DIVIDER + 4, size + below)
+			end
+			return UDim2.fromOffset(size * 8 + 28, size + below)
+		end),
 		BackgroundTransparency = 1,
 		Visible = props.Visible,
 		[Children] = {
 			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Vertical,
+				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 2),
+				Padding = UDim.new(0, 4),
 			}),
-			children :: any,
+			row("Bad", 1, badRow, nil),
+			divider,
+			row("Good", 3, goodRow, more),
 		},
 	})
 end

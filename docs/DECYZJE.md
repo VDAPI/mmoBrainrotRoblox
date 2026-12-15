@@ -6831,7 +6831,8 @@
   (koniec 6 s po ostatnim ciosie albo przy śmierci, bez karty), zakładki „Tabela” / „Kto cię bił”; ostatnie ciosy w gracza
   daje `FightLogService.LastHits(player, n)` (karta śmierci pasa F), wąskie okno ma listę walk jako rozwijane pole.
 - walka-C: ikony efektów w kolejności kontrola → ochrona → obrażenia co sekundę → reszta złych → dobre → liczniki
-  (`Logic/EffectOrder`), złe i dobre w osobnych rzędach, telefon 4 ikony, kontrola nigdy za „+N”; dobre efekty
+  (`Logic/EffectOrder`), złe i dobre jako dwie grupy z kreską w jednym rzędzie (strefy HUD trzymają miejsce na jeden rząd;
+  dwa rzędy zepchnęłyby wiersze drużyny), telefon 4 ikony, kontrola nigdy za „+N”; dobre efekty
   `statBuff`/`damageReduction`/`hot`/`shield` po jednej ikonie na umiejętność („statBuff/battleCry:…”); na celu moje
   efekty pełne, cudze przygaszone (atrybut `EffectBy`); dymek: nazwa + jedno zdanie, pod Alt siła/czas/kumulacje/kto/
   kombinacja; liczniki „2/4” (Chłód) i złote „3/3” (Podpalenie, gdy kumulacji > 1).
