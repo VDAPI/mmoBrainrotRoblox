@@ -9392,7 +9392,7 @@ return {
 				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
-			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",
@@ -9714,6 +9714,28 @@ return {
 			{
 				session = "2026-12-15",
 				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
+			},
+		},
+		-- drzewka 2.0 (owner 2026-12-15): the Warrior tree, variant A (zespol/drzewka/wojownik/A/PROJEKT.md)
+		["Paths/Warrior:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior file is a TreeDef (Guardian / Berserker / Champion, trunk 5 rows + branches of 9, keystones with drawbacks); every node and reference build rewritten",
+			},
+		},
+		["Skills/Warrior:[lastBastion].unlock"] = {
+			{ session = "2026-12-15", why = "drzewka wojownik A: 60 -> 26, the Guardian trunk's skill row" },
+		},
+		["Skills/Warrior:[carnage].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 26, the Berserker trunk's skill row, any weapon",
+			},
+		},
+		["Skills/Warrior:[advanceOrder].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 52, the skill row of the Guardian's Banner branch",
 			},
 		},
 	} :: { [string]: { Reason } },

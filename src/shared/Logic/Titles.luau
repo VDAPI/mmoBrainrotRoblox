@@ -53,6 +53,31 @@ local function mainPathOf(character: any): string?
 	return Paths.mainOf(character)
 end
 
+-- Drzewka 2.0: the main branch of the leading direction (Logic/Paths.branchOf once the engine has it; nil before).
+local function mainBranchOf(character: any): string?
+	if type(character) ~= "table" or type(character.class) ~= "string" then
+		return nil
+	end
+	local branchOf = (Paths :: any).branchOf
+	if type(branchOf) ~= "function" then
+		return nil
+	end
+	local branch = branchOf(character)
+	return if type(branch) == "string" then branch else nil
+end
+
+-- Whether a mainPath requirement holds for this leading direction / main branch; the branch may come as its own id
+-- ("standard") or the full id ("guardian.standard").
+local function pathMatches(req: any, main: string?, branch: string?): boolean
+	if main == nil or req.path ~= main then
+		return false
+	end
+	if req.branch == nil then
+		return true
+	end
+	return branch == req.branch or branch == `{req.path}.{req.branch}`
+end
+
 local function nowOf(ctx: Context?): number
 	return if ctx ~= nil and type(ctx.now) == "number" then ctx.now else Clock.now()
 end
@@ -78,7 +103,7 @@ local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 		local untilTs = Titles.timedUntil(character, def.id)
 		return untilTs ~= nil and untilTs > nowOf(ctx)
 	elseif req.kind == "mainPath" then
-		return mainPathOf(character) == req.path
+		return pathMatches(req, mainPathOf(character), mainBranchOf(character))
 	elseif req.kind == "vip" then
 		return ctx ~= nil and ctx.vip == true
 	elseif req.kind == "cosmetic" then
@@ -178,13 +203,19 @@ function Titles.pathTitle(character: any, list: { TitleDef }?): string?
 	if main == nil then
 		return nil
 	end
+	-- drzewka 2.0: a title of the main branch wins over the direction's own
+	local branch = mainBranchOf(character)
+	local fallback: string? = nil
 	for _, def in list or TitleData.list do
-		local req = def.req
-		if req.kind == "mainPath" and req.path == main then
-			return def.id
+		local req: any = def.req
+		if req.kind == "mainPath" and pathMatches(req, main, branch) then
+			if req.branch ~= nil then
+				return def.id
+			end
+			fallback = fallback or def.id
 		end
 	end
-	return nil
+	return fallback
 end
 
 -- The title to show: none when hidden, the chosen one while it is still unlocked, otherwise the leading direction's

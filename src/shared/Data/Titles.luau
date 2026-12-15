@@ -13,7 +13,9 @@ export type Requirement =
 	| { kind: "pvpKills", value: number }
 	| { kind: "duelsWon", value: number }
 	| { kind: "mainDone", value: number }
-	| { kind: "mainPath", path: string } -- S59: unlocked while the active set's main path is this path id
+	-- S59: unlocked while the active set's main path is this path id; drzewka 2.0: `branch` = also the main branch of
+	-- that direction (Logic/Paths.branchOf, the branch id inside the direction)
+	| { kind: "mainPath", path: string, branch: string? }
 	-- S121: shown while the account has VIP (MonetizationService.HasVip); needs the context argument of Logic/Titles
 	| { kind: "vip" }
 	-- S123: owned cosmetic of kind title; the account owns it, every character may show it (needs the context argument
@@ -102,11 +104,18 @@ local list: { TitleDef } = {
 		req = { kind = "mainPath", path = "berserker" },
 		color = "#C8463A",
 	},
+	-- drzewka 2.0 (2026-12-15): the Standard-Bearer is the Guardian's Banner branch; the title follows it
 	{
 		id = "path_standard",
 		nameKey = "title.path_standard",
-		req = { kind = "mainPath", path = "standard" },
+		req = { kind = "mainPath", path = "guardian", branch = "standard" },
 		color = "#D9A441",
+	},
+	{
+		id = "path_champion",
+		nameKey = "title.path_champion",
+		req = { kind = "mainPath", path = "champion" },
+		color = "#E6C35C",
 	},
 	-- S78: Hunter paths
 	{

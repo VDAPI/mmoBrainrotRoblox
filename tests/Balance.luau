@@ -258,9 +258,8 @@ Balance.TRAIT_TARGETS = {
 	traitTarget("bonebreaker", "guardian.defender", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "inquisitor.solo", "mace1h", "shield", { "tank" }),
 	traitTarget("bonebreaker", "fortune.plunder", "mace1h", "relic", { "tank" }),
-	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }, {
-		nodesOff = { "berserker_executioner" },
-	}),
+	-- drzewka 2.0: Executioner is the Champion's (the Hurricane build has no node of it)
+	traitTarget("beheading", "berserker.fury", "sword2h", nil, { "single", "group" }),
 	traitTarget("rendingGash", "berserker.fury", "axe2h", nil, { "single", "elite" }, {
 		nodesOff = { "berserker_wounds", "berserker_openWounds" },
 		reportSession = "S89",

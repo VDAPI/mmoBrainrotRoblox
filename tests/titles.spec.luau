@@ -176,9 +176,16 @@ T.describe("Path titles (S59; S138: the leading direction)", function()
 			T.expect(def.id ~= Titles.NONE).toBe(true)
 			local req: any = def.req
 			if req.kind == "mainPath" then
-				local path = PathData.byId[req.path]
-				T.expect({ id = def.id, ok = path ~= nil and path.titleId == def.id })
-					.toEqual({ id = def.id, ok = true })
+				local path: any = PathData.byId[req.path]
+				local ok = path ~= nil and path.titleId == def.id
+				if req.branch ~= nil then
+					-- drzewka 2.0: a branch title (path_standard: the Guardian's Banner branch)
+					ok = false
+					for _, branch in (if path then path.branches else nil) or {} do
+						ok = ok or branch.id == req.branch
+					end
+				end
+				T.expect({ id = def.id, ok = ok }).toEqual({ id = def.id, ok = true })
 			end
 		end
 		for _, path in PathData.list do

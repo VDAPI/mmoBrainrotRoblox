@@ -229,7 +229,7 @@ return Build.class("Warrior", "energy", "phys", {
 	{
 		id = "lastBastion",
 		path = "guardian",
-		unlock = 60, -- capstone, row 8 (S143: was row 7)
+		unlock = 26, -- drzewka 2.0 (PROJEKT A §8.3): the Guardian trunk's skill row (was the capstone at 60)
 		maxLevel = 10,
 		type = "buff",
 		delivery = "melee",
@@ -338,7 +338,7 @@ return Build.class("Warrior", "energy", "phys", {
 	{
 		id = "carnage",
 		path = "berserker",
-		unlock = 60, -- capstone, row 8
+		unlock = 26, -- drzewka 2.0: the Berserker trunk's skill row, any weapon (was the two-handed capstone at 60)
 		maxLevel = 10,
 		type = "buff",
 		delivery = "melee",
@@ -346,7 +346,7 @@ return Build.class("Warrior", "energy", "phys", {
 		cooldown = 45,
 		duration = 8,
 		furyConsume = "perFury", -- consumes all Fury: +perFury % physical attack per stack (own)
-		-- Fury restored when Carnage ends: berserker_carnage2, S75
+		-- Fury restored when Carnage ends (0: drzewka 2.0 has no Bloody Carnage node; Endless Carnage extends it)
 		values = { perFury = { 0.6, 0.9 }, furyRestore = 0 },
 		-- S72: no Fury decay, +2 per hit, a kill resets Charge and Blade Whirl
 		effects = {
@@ -479,8 +479,8 @@ return Build.class("Warrior", "energy", "phys", {
 	},
 	{
 		id = "advanceOrder",
-		path = "standard",
-		unlock = 60, -- capstone, row 8
+		path = "guardian", -- drzewka 2.0: the Guardian's Banner branch (the Standard-Bearer direction is gone)
+		unlock = 52, -- the Banner branch's skill row (was the capstone at 60)
 		maxLevel = 10,
 		type = "shout",
 		delivery = "melee",
