@@ -6211,6 +6211,18 @@ return {
 				why = "drzewka/kaplan C: Slayer Hammer road (stun spread 6 studs; Embers 10 s, Holy Nova radius x2; Forge of Wrath -0.5 s, 3 per cast)",
 			},
 		},
+		["Skills/init:HEX*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: Fortune's Enemy's Misfortune road (stacks 6 s, max 3, x0.5 on bosses; Black Cat 8 studs; Ill Omen stun 0.5 s, 6 s per enemy; Cursed Chance 30 studs)",
+			},
+		},
+		["Combat:pvp.missCap"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka/kaplan J: SPEC risk 3, misfortune misses of a player on a player at most 25%",
+			},
+		},
 		["Combat:pvp.phoenix"] = {
 			{
 				session = "S140",

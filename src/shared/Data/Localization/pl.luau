@@ -1272,6 +1272,7 @@ return {
 	["effect.sighted"] = "Na muszce",
 	["effect.arcaneCharge"] = "Ładunki Arkanów",
 	["effect.embers"] = "Żar",
+	["effect.exposedCrit"] = "Fatum",
 	["effect.empowered"] = "Wzmocnienie",
 	["effect.damageReduction"] = "Redukcja obrażeń",
 	["effect.shield"] = "Tarcza",

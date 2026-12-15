@@ -86,6 +86,7 @@ local GLYPHS: { [string]: Glyph } = {
 	momentum = { glyph = "»", good = true },
 	trophySeal = { glyph = "🏆", good = true },
 	embers = { glyph = "🔥", good = true }, -- Kapłan A (pakiet C): the Slayer's Embers (count in the corner)
+	exposedCrit = { glyph = "▼", good = false }, -- Kapłan A (pakiet J): Doom, every hit on the bearer crits more
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
 -- S141: chill; Hunter A: focus, momentum; Kapłan A: embers

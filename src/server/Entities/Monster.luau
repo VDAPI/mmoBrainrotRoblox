@@ -1273,6 +1273,12 @@ end
 
 -- S63: after a Concussion stun the monster strikes at the earliest `share` of its interval later (like stepCast);
 -- a stun alone never moves nextAttack (Step returns early), so it would strike right after the stun.
+-- Kapłan A (pakiet J, Ill Omen on a boss or Elite II): breaks the regular blow being wound up; no stun, a cast or a
+-- boss mechanic goes on.
+function Monster.BreakBlow(self: Monster)
+	self.windToken += 1
+end
+
 function Monster.DelayAttack(self: Monster, stunSeconds: number, share: number)
 	self.nextAttack = math.max(self.nextAttack, os.clock() + stunSeconds + attackInterval(self) * share)
 end

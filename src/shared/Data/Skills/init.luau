@@ -112,6 +112,27 @@ return table.freeze({
 		cdrSec = 0.5,
 		cdrMax = 3,
 	}),
+	-- Cleric A (Fortune, Enemy's Misfortune road, pakiet J, Logic/Hex). misfortuneOnSkill hook (% per stack): the first
+	-- hit of each skill cast on an enemy adds a stack of Misfortune (misfortune, skillId `key`, `duration` s, at most
+	-- `maxStacks`; on bosses and Elite II x `bossMul` unless cursedChance). blackCat: an enemy with the player's stacks
+	-- misses -> one stack jumps to the nearest other enemy within `catRadius` studs. illOmen: a stack that fills the
+	-- stacks trips the enemy (stun `omenStun` s, a player's channel broken; bosses: their wound-up blow broken only)
+	-- and takes the player's stacks, at most once per `omenGap` s per enemy. exposedCrit hook (% crit): full stacks put
+	-- Doom (skillId `doomKey`, `duration` s) on the enemy: +% crit chance for every attacker. cursedChance: every
+	-- `cursedTick` s enemies in combat within `cursedRadius` studs hold full stacks for `cursedHold` s.
+	HEX = table.freeze({
+		key = "hexMisfortune",
+		doomKey = "hexDoom",
+		duration = 6,
+		maxStacks = 3,
+		bossMul = 0.5,
+		catRadius = 8,
+		omenStun = 0.5,
+		omenGap = 6,
+		cursedRadius = 30,
+		cursedTick = 1,
+		cursedHold = 2,
+	}),
 	-- S141 (DESIGN-18 §6.1): the ice school's chill (Logic/Chill). With Winter's Grip (hook chillFreeze = the freeze's
 	-- seconds) every main ice hit of the player on a slowed, not frozen enemy adds a stack to the player's chill counter
 	-- on it (one entry per target, StatusEffectService skillId `key`, refreshed for `counter` s); at `threshold` stacks
