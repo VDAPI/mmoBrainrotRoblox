@@ -7403,6 +7403,12 @@ return {
 				why = "new (Logic/Bastion, Cleric A Bastion road): Passing Shield 30 studs, Warden's shield 6 s, Last Ward 30 studs and 60 s cooldown, Living Fortress fuse 60 s",
 			},
 		},
+		["Luck:coin*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Coin, Cleric A Golden Loot road): a coin lies 20 s, is picked up from 3 studs, the Magnet pulls at 40 studs/s, Golden Fever lasts at most 60 s, at most 10 coins on the ground per player",
+			},
+		},
 		["Skills/init:SPRING*"] = {
 			{
 				session = "2026-12-15",
@@ -9483,7 +9489,7 @@ return {
 				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
-			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",
