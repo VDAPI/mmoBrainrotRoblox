@@ -80,6 +80,11 @@ export type SideEntry = {
 export type PathState = {
 	nodes: { [string]: number }, -- nodeId -> rank
 	bp: { [string]: "a" | "b" }, -- "<skillId>:<5|10>" -> option; same shape as Logic/Skills.Choices
+	-- Drzewka 2.0 (docs/zespol/drzewka/KONTRAKT.md §4; only classes whose Data/Paths file is a TreeDef): the direction
+	-- (Logic/Paths.mainOf), its main branch (short id, Logic/Paths.branchOf) and the touched direction
+	dir: string?,
+	branch: string?,
+	touch: string?,
 }
 -- S137 (DESIGN-18 §9): bought skill ranks per weapon pool (a missing entry = 0).
 export type PoolRanks = { [string]: { [string]: number } }
@@ -202,6 +207,8 @@ export type CharacterData = {
 	poolsVersion: number,
 	buildSlot: number, -- 1 | 2 (S58)
 	buildOther: BuildSet?,
+	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
+	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item

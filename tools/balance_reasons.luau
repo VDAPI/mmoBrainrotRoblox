@@ -99,7 +99,7 @@ return {
 		{ path = "Data/Paths/Mage" },
 		{ path = "Data/Paths/Warrior" },
 		-- list / byId / byClass are the records of the class files (dumped there)
-		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass" } },
+		{ path = "Data/Paths/init", omit = { "list", "byId", "byClass", "trees" } },
 		{ path = "Data/Progression" },
 		-- S98: the quest EXP budget and the new quest lists (boss, weekly, the S99 contracts)
 		{ path = "Data/QuestBudget" },
