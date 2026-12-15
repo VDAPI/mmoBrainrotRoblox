@@ -39,6 +39,8 @@ export type SkillType =
 	-- S80 (ROZWOJ 12.5, 14.4): a channelled ray on one enemy: damage ticks every `interval` for `duration`, each tick
 	-- growing by values.growth % and draining values.drain % of max mana (Logic/Channel kind "beam")
 	| "beam"
+	-- drzewka 2.0 Mag (Runist): a rune on the ground at a point (RuneService); `cage` = Seal Cage (enemies stay inside)
+	| "rune"
 	| "passive" -- permanent stat bonus / proc
 
 export type TargetMode = "enemy" | "ally" | "self" | "point" | "deadAlly" | "none"
@@ -326,6 +328,8 @@ export type SkillDef = {
 	freezeWave: number?,
 	-- S142 (Logic/Shock, Lightning Lance): the main hit always crits (forceCrit), without spending a guaranteedCrit
 	sureCrit: boolean?,
+	-- drzewka 2.0 Mag (Runist, RuneService): a rune skill that is the Seal Cage (enemies cannot leave its circle)
+	cage: boolean?,
 	-- S142 (Ball Lightning): the last wave of circleTarget knocks the enemies it hits back `knockback` studs (bosses
 	-- immune, players half) and stuns them for `stun` s (notBoss)
 	finale: { knockback: number, stun: number }?,

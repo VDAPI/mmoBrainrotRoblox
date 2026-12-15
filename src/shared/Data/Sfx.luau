@@ -424,6 +424,10 @@ local OWN: { [string]: Own } = {
 	},
 	cataclysm = { hint = "massive magic explosion rumble", roll = 120, ids = { BASS }, pitch = { 0.85, 0.87 } },
 	manaShield = { hint = "glass hum magic shield", roll = 80, ids = { SELECT_02 }, pitch = { 0.85, 0.9 } },
+	-- drzewka 2.0 Mag (Runist): ids from the S111 list at their own pitch
+	weaveRune = { hint = "rune circle etched glow hum", roll = 90, ids = { SELECT_01 }, pitch = { 1.1, 1.15 } },
+	wovenShields = { hint = "several magic shields forming", roll = 80, ids = { SELECT_02 }, pitch = { 0.95, 1 } },
+	sealCage = { hint = "magic cage slam chains", roll = 110, ids = { COLLIDE }, pitch = { 1.05, 1.1 } },
 	arcaneDischarge = { hint = "arcane discharge blast", roll = 110, ids = { BASS }, pitch = { 0.94, 1.02 } },
 	arcaneTorrent = { hint = "arcane beam start hum", roll = 100, ids = { SWEEP }, pitch = { 0.85, 0.87 } },
 	counterspell = { hint = "sharp magic snap dispel", roll = 90, ids = { SNAP }, pitch = { 1.08, 1.14 } }, -- drzewka 2.0

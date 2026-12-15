@@ -204,7 +204,8 @@ local destroyer = {
 			}),
 			bridge(D, "blastRunes", R, "☄", {
 				values = { blastRunes = 2 },
-				todo = "Rune Burst x blastRunes radius and it spreads the rune's status",
+				-- Rune Burst's circle x blastRunes; the burst carries the rune's status (RuneService.fade)
+				passive = { hooks = { blastRunes = "blastRunes" } },
 			}),
 		}),
 	},
@@ -654,9 +655,9 @@ local runist = {
 			-- ELEMENT: the O1 of each pool (Ember Shield / Ice Barrier / Storm Armor) shares itself
 			node(R, "sharedShield", "modify", "🛡", 2, {
 				variants = elements(R, "sharedShield", {
-					fire = { share = 50 },
-					ice = { share = 50 },
-					lightning = { share = 5 },
+					fire = { share = 50, sharedSolo = 50 },
+					ice = { share = 50, sharedSolo = 50 },
+					lightning = { share = 5, sharedSolo = 50 },
 				}, {
 					fire = { modify = { skill = "emberShield", bp = { secondTarget = ref("share") } } },
 					ice = { modify = { skill = "iceBarrier", bp = { secondTarget = ref("share") } } },
@@ -664,44 +665,50 @@ local runist = {
 						modify = { skill = "stormArmor", bp = { allyShield = { hpPct = ref("share"), duration = 8 } } },
 					},
 				}),
-				todo = "alone (no ally near): the shield is stronger on you instead",
+				-- alone (no ally within AURA.radius): +sharedSolo % of the shield on you (Skills/Tree/Runist.afterCast)
+				values = { share = 50, sharedSolo = 50 },
+				passive = { hooks = { sharedSolo = "sharedSolo" } },
 			}),
 		}),
 		row(16, 4, "choice", {
-			-- kind "aura" (with `aura`) once BuffCategories has a regeneration ally category
-			node(R, "focusAura", "passive", "◎", 2, {
+			node(R, "focusAura", "aura", "◎", 2, {
 				values = { focusAura = 20 },
-				todo = "a party aura (PartyAuraService, radius 30): +focusAura% mana and energy regeneration; needs "
-					.. "an ally category for regeneration (BuffCategories)",
+				aura = {
+					category = "allyFocus",
+					stats = { manaRegen = "focusAura", energyRegen = "focusAura" },
+					radius = 30,
+				},
 			}),
 			node(R, "loneWarden", "passive", "○", 2, {
 				values = { loneRunes = 40, loneSelf = 10, loneRadius = 30 },
-				todo = "no ally within loneRadius: runes +loneRunes%, you +loneSelf%",
+				passive = { hooks = { loneRunes = "loneRunes", loneSelf = "loneSelf", loneRadius = "loneRadius" } },
 			}),
 		}),
 		row(20, 6, "normal", {
 			node(R, "runeBurst", "passive", "✳", 3, {
 				values = { runeBurst = 30 },
-				todo = "a rune that fades explodes: its status and a runeBurst% slow around",
+				passive = { hooks = { runeBurst = "runeBurst" } },
 			}),
 		}),
 		row(24, 9, "choice", {
 			node(R, "cleanse", "passive", "☘", 3, {
 				values = { cleanse = 8 },
-				todo = "an ally stepping into a rune loses 1 harmful effect (once per cleanse s per ally)",
+				passive = { hooks = { cleanse = "cleanse" } },
 			}),
 			node(R, "anchor", "passive", "⛓", 3, {
 				values = { anchor = 30 },
-				todo = "enemies in a rune are slowed anchor% and cannot dash",
+				passive = { hooks = { anchor = "anchor" } },
 			}),
 		}),
 		row(30, 0, "normal", {
 			bridge(R, "spillRune", D, "≈", {
 				values = { spillRune = 3 },
-				todo = "a status that jumps by Spill leaves a small slowing rune under the enemy for spillRune s",
+				-- an enemy dying with your status (Spill's moment) leaves the slowing rune (Skills/Tree/Runist)
+				passive = { hooks = { spillRune = "spillRune" } },
 			}),
 			bridge(R, "focusRune", A, "∞", {
-				todo = "Evocation places a rune: allies in it regain mana",
+				values = { focusRune = 1 },
+				passive = { hooks = { focusRune = "focusRune" } },
 			}),
 		}),
 	},
@@ -713,15 +720,18 @@ local runist = {
 			glyph = "🛡",
 			rows = branchRows(
 				node(R, "transfer", "passive", "⇄", 2, {
-					todo = "Mana Shield can be cast on an ally: your mana absorbs its damage",
+					-- Mana Shield with an ally selected: RUNE.transferPct % of your mana becomes its shield
+					values = { transfer = 1 },
+					passive = { hooks = { transfer = "transfer" } },
 				}),
 				{
 					node(R, "retort", "passive", "✴", 2, {
-						todo = "a breaking shield of yours bursts its status into the attacker",
+						values = { retort = 1 },
+						passive = { hooks = { retort = "retort" } },
 					}),
 					node(R, "manaGift", "passive", "∞", 2, {
 						values = { manaGift = 5 },
-						todo = "a shield of yours that lasts to its end gives the ally manaGift% mana",
+						passive = { hooks = { manaGift = "manaGift" } },
 					}),
 				},
 				node(R, "battleBreath", "aura", "⚔", 2, {
@@ -740,31 +750,31 @@ local runist = {
 					}),
 					node(R, "wardField", "passive", "◯", 3, {
 						values = { wardField = 5 },
-						todo = "every wardField s your runes give a small shield to allies in them",
+						passive = { hooks = { wardField = "wardField" } },
 					}),
 				},
 				node(R, "lastBreath", "passive", "♥", 3, {
 					values = { lastBreathHp = 30, lastBreathCd = 40 },
-					todo = "an ally in the aura below lastBreathHp% gets a shield at once (once per lastBreathCd s)",
+					passive = { hooks = { lastBreathHp = "lastBreathHp", lastBreathCd = "lastBreathCd" } },
 				}),
 				node(R, "warden", "keystone", "🛡", 4, {
 					values = { warden = 2, wardenRadius = 30, wardenDmg = -35 },
 					drawbackKey = "path.runist.warden.drawback",
-					todo = "your shields x warden and on the whole party within wardenRadius; drawback: wardenDmg% "
-						.. "damage, your shields never cover you",
+					passive = { hooks = { warden = "warden", wardenRadius = "wardenRadius", wardenDmg = "wardenDmg" } },
 				}),
 				node(R, "unbrokenCircle", "passive", "❤", 6, {
 					values = { unbrokenCircle = 90 },
-					todo = "once per unbrokenCircle s an ally in the aura survives a lethal blow with 1 HP "
-						.. "(the guardianAngel effect from an aura)",
+					passive = { hooks = { unbrokenCircle = "unbrokenCircle" } },
 				}),
 				{
 					node(R, "counterShield", "passive", "◇", 8, {
-						todo = "your shield removes control effects when it lands",
+						values = { counterShield = 1 },
+						passive = { hooks = { counterShield = "counterShield" } },
 					}),
 					node(R, "greatShield", "passive", "👑", 8, {
 						values = { greatShield = 60 },
-						todo = "once per greatShield s Woven Shields absorb one whole boss blow",
+						-- a RUNE.greatPct % max HP shield more on every target (one boss blow)
+						passive = { hooks = { greatShield = "greatShield" } },
 					}),
 				}
 			),
@@ -783,53 +793,63 @@ local runist = {
 						ice = { runeCircle = 50, runeCircleWait = 3, runeCircleCc = 2 },
 						lightning = { runeCircle = 50, runeCircleWait = 3 },
 					}),
-					todo = "runes +runeCircle% larger; runeCircleWait s in a rune: fear / freeze / an interrupted "
-						.. "cast (not bosses)",
+					passive = {
+						hooks = {
+							runeCircle = "runeCircle",
+							runeCircleWait = "runeCircleWait",
+							runeCircleCc = "runeCircleCc",
+						},
+					},
 				}),
 				{
 					node(R, "repel", "modify", "»", 2, {
 						values = { repel = 8 },
-						todo = "Weave Rune knocks enemies back repel studs when placed (bp knockback, once the skill exists)",
+						modify = { skill = "weaveRune", bp = { knockback = ref("repel") } },
 					}),
 					node(R, "pull", "modify", "◉", 2, {
-						todo = "Weave Rune pulls enemies to its centre when placed (bp pull, once the skill exists)",
+						modify = { skill = "weaveRune", bp = { pull = true } },
 					}),
 				},
 				node(R, "bonds", "passive", "⛓", 2, {
 					values = { bonds = 15 },
-					todo = "an enemy under your control takes +bonds% damage from everyone",
+					passive = { hooks = { bonds = "bonds" } },
 				}),
 				skill(R, "sealCage", 2, "⛓"),
 				{
 					node(R, "bondChain", "passive", "↗", 3, {
-						todo = "your control effect, when it ends, jumps to an enemy next to it",
+						values = { bondChain = 1 },
+						passive = { hooks = { bondChain = "bondChain" } },
 					}),
 					node(R, "silence", "passive", "○", 3, {
 						values = { silence = 2 },
-						todo = "enemies locked in the Seal Cage cannot cast for silence s",
+						passive = { hooks = { silence = "silence" } },
 					}),
 				},
 				node(R, "runeWeb", "passive", "≡", 3, {
-					todo = "your runes link with lines: crossing one gives the status and a slow",
+					values = { runeWeb = 1 },
+					passive = { hooks = { runeWeb = "runeWeb" } },
 				}),
 				node(R, "fieldLord", "keystone", "⛓", 4, {
 					values = { fieldRunes = 6, fieldCc = 50, fieldDmg = -30 },
 					drawbackKey = "path.runist.fieldLord.drawback",
-					todo = "up to fieldRunes runes, your control lasts +fieldCc%; drawback: fieldDmg% to enemies not under "
-						.. "your control (bosses too)",
+					passive = { hooks = { fieldRunes = "fieldRunes", fieldCc = "fieldCc", fieldDmg = "fieldDmg" } },
 				}),
 				node(R, "stillness", "passive", "■", 6, {
 					values = { stillnessMin = 3, stillness = 2, stillnessCd = 30 },
-					todo = "a Seal Cage with stillnessMin+ enemies stops them for stillness s (once per stillnessCd s)",
+					passive = {
+						hooks = { stillnessMin = "stillnessMin", stillness = "stillness", stillnessCd = "stillnessCd" },
+					},
 				}),
 				{
 					node(R, "cell", "passive", "▣", 8, {
 						values = { cell = 30 },
-						todo = "enemies in the Seal Cage heal cell% less",
+						-- healCut on locked players (monsters do not heal in a fight)
+						passive = { hooks = { cell = "cell" } },
 					}),
 					node(R, "pen", "passive", "◯", 8, {
 						values = { pen = 2 },
-						todo = "the Seal Cage is pen x larger; on a boss it keeps its adds in",
+						-- a cage on a boss slows it and locks its adds in (RuneService.closeCage)
+						passive = { hooks = { pen = "pen" } },
 					}),
 				}
 			),

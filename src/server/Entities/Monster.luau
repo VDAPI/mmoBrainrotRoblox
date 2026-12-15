@@ -72,6 +72,7 @@ export type Context = {
 	-- a taunting player overrides the threat table.
 	isDisabled: (monster: any) -> boolean,
 	isRooted: (monster: any) -> boolean,
+	isSilenced: ((monster: any) -> boolean)?, -- drzewka 2.0 Mag: no ability casts (Runist's Silence)
 	taunter: (monster: any) -> Player?,
 	-- A player newly joined the monster's threat list (S19: the rest of the group joins the fight).
 	engaged: ((monster: any, player: Player) -> ())?,
@@ -1085,6 +1086,10 @@ local function pickAbility(
 	targetPosition: Vector3
 ): (MonsterAbilities.Ability?, CFrame?)
 	if self.extra and now < self.nextGlobal then
+		return nil, nil
+	end
+	local silenced = self.ctx.isSilenced -- drzewka 2.0 Mag: Runist's Silence keeps abilities back
+	if silenced and silenced(self) then
 		return nil, nil
 	end
 	local hpShare = self.hp / math.max(1, self.stats.maxHp)

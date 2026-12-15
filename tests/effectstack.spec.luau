@@ -289,8 +289,8 @@ T.describe("EffectStack: stacks and publication (S63)", function()
 end)
 
 T.describe("Data: BuffCategories", function()
-	T.it("declares the 13 categories with kinds, stats and caps", function()
-		T.expect(#BuffCategories.list).toBe(13)
+	T.it("declares the 14 categories with kinds, stats and caps", function()
+		T.expect(#BuffCategories.list).toBe(14) -- drzewka 2.0 Mag: allyFocus
 		local seen: { [string]: boolean } = {}
 		for _, category in BuffCategories.list do
 			T.expect(seen[category.id]).toBeNil()

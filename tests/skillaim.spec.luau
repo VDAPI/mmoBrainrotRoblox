@@ -157,8 +157,16 @@ T.describe("Skill aim: a tap aims at the enemy we fight", function()
 	end)
 	T.it("every skill that aims is known by its shape", function()
 		-- a new aiming kind needs a rule in SkillAim (and a preview in SkillController.drawPreview)
-		local known =
-			{ circleTarget = true, trap = true, cone = true, line = true, blink = true, healZone = true, banner = true }
+		local known = {
+			circleTarget = true,
+			trap = true,
+			cone = true,
+			line = true,
+			blink = true,
+			healZone = true,
+			banner = true,
+			rune = true, -- drzewka 2.0 Mag: a circle at the point like circleTarget
+		}
 		for id, def in SkillData.byId do
 			if SkillAim.aims(def.type, def.target) and not known[def.type] then
 				error(`{id}: {def.type} aims, but SkillAim has no rule for it`)

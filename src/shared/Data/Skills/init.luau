@@ -126,6 +126,40 @@ return table.freeze({
 		brandRadius = 8,
 		brandSkills = table.freeze({ brandOfLight = true } :: { [string]: boolean }),
 	}),
+	-- drzewka 2.0 Mag, Runist (Logic/Runes, RuneService): runes on the ground. `max` per Mage (Field Lord: its hook),
+	-- the service passes every `tick` s, a rune pulses every `pulse` s. Small runes (Spill Rune, Focus Rune) have
+	-- `smallRadius`; a Focus Rune gives `focusMana` % max mana a second, a Spill Rune slows `spillSlow` %. Rune Burst
+	-- (the fading rune) reaches its radius x the Wybuchowe Runy hook, slows `burstSlowFor` s. The lightning Rune
+	-- Circle stuns `circleStun` s; Ward Field shields `wardPct` % max HP for `wardFor` s; Last Breath `breathPct` % for
+	-- `breathFor` s; Unbroken Circle's angel lasts `angelFor` s (renewed) and heals `angelHeal` %. Rune Web lines are
+	-- `webWidth` studs wide and slow `webSlow` %. Bond Chain jumps within `chainRadius`; Woven Shields alone x `aloneMul`;
+	-- Great Shield = `greatPct` % max HP; Shield Retort hits `retortPct` % within `retortRadius`; the transferred Mana
+	-- Shield turns `transferPct` % of the Mage's mana into the ally's shield. Cage: bosses slowed `cageBossSlow` %.
+	RUNE = table.freeze({
+		max = 3,
+		tick = 0.25,
+		pulse = 1,
+		smallRadius = 4,
+		focusMana = 2,
+		spillSlow = 30,
+		burstSlowFor = 3,
+		circleStun = 1,
+		wardPct = 4,
+		wardFor = 4,
+		breathPct = 15,
+		breathFor = 5,
+		angelFor = 2,
+		angelHeal = 20,
+		webWidth = 1.5,
+		webSlow = 30,
+		chainRadius = 8,
+		aloneMul = 2,
+		greatPct = 100,
+		retortPct = 40,
+		retortRadius = 8,
+		transferPct = 30,
+		cageBossSlow = 50,
+	}),
 	-- S65 (STATY 3): Frostbite, +% damage from you on targets your ice slowed or froze, with any ice weapon;
 	-- the fixed hook "frostbite" of a wand (6) or staff (10) replaces it when higher.
 	FROSTBITE = 6,

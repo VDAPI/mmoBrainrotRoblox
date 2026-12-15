@@ -759,6 +759,34 @@ local SkillVfx: { [string]: Entry } = {
 		castFx = { "sgmHailCast" },
 		sg = true,
 	}),
+	-- drzewka 2.0 Mag (Runist): the runes themselves are server objects (RuneService, VfxController.watchRune); the cast
+	-- shows the flash and the ring of the placement
+	weaveRune = e({
+		color = "element",
+		sound = "",
+		impact = { "impactFlash", "ringWave", "sparkle" },
+		telegraph = "circle",
+		shake = 0.1,
+		castFx = { "sgmIceBarrierCast" },
+		sg = true,
+	}),
+	wovenShields = e({
+		color = "element",
+		sound = "",
+		impact = { "sgmArcaneCore", "sgmIceBarrier", "sgmRime" },
+		allies = { "shield" },
+		castFx = { "sgmIceBarrierCast" },
+		sg = true,
+	}),
+	sealCage = e({
+		color = "element",
+		sound = "",
+		impact = { "sgmArcaneCore", "sgmFrostNova", "ringWave", "sgmRime" },
+		telegraph = "circle",
+		shake = 0.3,
+		castFx = { "sgmFrostNovaCast" },
+		sg = true,
+	}),
 	iceBarrier = e({
 		color = "element",
 		sound = "",

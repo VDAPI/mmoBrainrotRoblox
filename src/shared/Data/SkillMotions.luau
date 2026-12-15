@@ -6986,6 +6986,11 @@ motions.rebuke = {
 	hit = 0.2,
 }
 
+-- drzewka 2.0 Mag (Runist): the rune skills borrow the Mage's motions (Frost Nova's slam, Ice Barrier's shield)
+motions.weaveRune = table.clone(motions.frostNova)
+motions.sealCage = table.clone(motions.frostNova)
+motions.wovenShields = table.clone(motions.iceBarrier)
+
 SkillMotions.motions = motions
 
 function SkillMotions.get(skillId: string): Motion?

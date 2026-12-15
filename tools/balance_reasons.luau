@@ -9079,5 +9079,20 @@ return {
 				why = "drzewka 2.0 Mag: new Destroyer skill Elemental Burst (Storm row 40, 3 charges), PROJEKT A v2",
 			},
 		},
+		["Skills/Mage:[weaveRune]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills/Mage:[wovenShields]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills/Mage:[sealCage]*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["Skills/init:RUNE*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
+		["BuffCategories:*"] = {
+			{ session = "2026-12-15", why = "drzewka 2.0 Mag: the Runist direction (rune system, its three skills, the allyFocus aura)" },
+		},
 	} :: { [string]: { Reason } },
 }

@@ -29,6 +29,7 @@ local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
 local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
+local RuneTypes = require(script.Parent.Rune) -- drzewka 2.0 Mag (Runist)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
 local Traits = require(ReplicatedStorage.Shared.Logic.Traits)
@@ -337,6 +338,9 @@ local function shieldOn(ctx: Ctx, entity: any, value: number, duration: number)
 end
 
 Support.shield = function(ctx)
+	if ctx.skill.values.allies ~= nil then -- drzewka 2.0 Mag: Woven Shields (Types/Rune)
+		return RuneTypes.wovenShields(ctx)
+	end
 	-- S140: a self shield (Ember Shield) never goes on the selected ally, whatever target id the client sent.
 	local player, entity
 	if ctx.skill.target == "self" then

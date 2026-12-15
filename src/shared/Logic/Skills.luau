@@ -1283,7 +1283,7 @@ function Skills.shape(skill: SkillDef): string
 		return "line"
 	elseif kind == "circleSelf" or kind == "groupHeal" or kind == "groupBuff" then
 		return "self"
-	elseif kind == "circleTarget" or kind == "trap" or kind == "healZone" or kind == "banner" then
+	elseif kind == "circleTarget" or kind == "trap" or kind == "healZone" or kind == "banner" or kind == "rune" then
 		return "circle"
 	elseif kind == "shout" or kind == "companion" then
 		return "self" -- S74; S77: the Falcon's fallback reach around the caster

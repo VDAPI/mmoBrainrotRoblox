@@ -58,6 +58,7 @@ local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
 local TreeArcanist = require(Shared.Logic.TreeArcanist) -- drzewka 2.0 (Overflow's charge cap)
 local Log = require(Shared.Util.Log)
 local Movement = require(script.Parent.Parent.Skills.Types.Movement)
+local RuneTypes = require(script.Parent.Parent.Skills.Types.Rune) -- drzewka 2.0 Mag (Runist)
 local Net = require(Shared.Net)
 local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
@@ -121,7 +122,7 @@ local settling: { [Player]: number } = {}
 type Handler = (ctx: Context.Ctx) -> (boolean, string?)
 
 local HANDLERS: { [string]: Handler } = {}
-for _, group in { Offense, Movement, Support } do
+for _, group in { Offense, Movement, Support, RuneTypes } do
 	for kind, handler in group do
 		HANDLERS[kind] = handler
 	end
