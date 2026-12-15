@@ -27,6 +27,24 @@ local Config = {
 	GuildPresenceRefresh = 45, -- how often a server refreshes its members' presence
 	GuildCacheRefresh = 90, -- safety re-read of cached guilds (MessagingService is best effort)
 	GuildChatMaxLength = 200,
+	-- 2026-12-15 (audyt-spolecznosc, guild members P1-P8): the guild board, requests, invitations between servers, the
+	-- absent leader, the one-time hint for players without a guild.
+	GuildRecruit = {
+		topic = "Vaelthorn_GuildInvite", -- MessagingService: invitations between servers and accepted requests
+		boardMap = "Vaelthorn_GuildBoard_v1", -- MemoryStore SortedMap: guildId -> board entry
+		boardTtl = 3 * 86400, -- s: a guild nobody plays drops off the board
+		boardEvery = 300, -- s: one server rewrites a guild's entry at most this often (besides every change it makes)
+		boardRead = 60, -- s: one read of the board serves this server's players this long
+		boardSize = 100, -- entries read
+		requestMax = 20, -- requests waiting in one guild
+		requestDays = 7, -- a request waits this long
+		askMax = 3, -- requests one character has waiting
+		adMax = 80, -- characters of the board line
+		inviteKeep = 900, -- s: an invitation stays on the no-guild screen this long (the popup: Rules.inviteSeconds)
+		invitesPerMinute = 6, -- per player: invitations by name to other servers
+		claimDays = 30, -- days of absence after which the leader can be replaced
+		hintLevel = 10, -- the one-time "Join a guild (G)" hint
+	},
 	-- S127: global arena queue and arena servers (DESIGN-17 §6). Technical timings and store names, not balance (not in
 	-- CONFIG_KEYS). The rating window, the brackets, the accept time and the decline penalty stay in Data/Arena.
 	ArenaNet = {
