@@ -192,5 +192,6 @@ Najpierw wygląd: miasto, góry, domy, areny, mapy i całe UI. Potwory zostają 
 małymi, kwadratowymi mapami; zamiast tego większe, połączone tereny ze ścieżkami, którymi się idzie, a zejście z
 nich blokują naturalnie góry, skały i las (i potwory). Każdy obszar `teren-kompozytor` + `dyrektor-swiat` projektują
 pod to: najpierw szkic połączeń i ścieżek, potem detal.
+12:13 właściciel wybrał jeden ciągły świat z przełęczami: plan i etapy S0–S6 w `docs/zespol/swiat/PLAN.md`.
 
 Każdy obszar to osobny wątek-Producent; Studio i Blender na PC dzielą się blokadą (§7).

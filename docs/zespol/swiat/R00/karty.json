@@ -1,0 +1,15 @@
+{
+ "id": "swiat-R00",
+ "tytul": "Otwarty świat: szkic (runda 0)",
+ "obszar": "swiat",
+ "data": "2026-12-15",
+ "opis": "Plan jednego ciągłego świata z przełęczami zamiast portali. Pełny plan: docs/zespol/swiat/PLAN.md. Oceń układ i zasady dróg, zanim ruszy budowa.",
+ "karty": [
+  {"id": "swiat.szkic", "dzial": "Świat", "tytul": "Układ świata v1", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Miasto w dolinie Łąk (1–20). Wilczy Wąwóz prowadzi do Mrocznego Boru (20–45), Spalony Bród do Pustkowi (45–70), Popielne Schody do Lodowych Szczytów (70–100). Reszta granic to góry i klify, ale wulkan i szczyty widać z miasta.",
+   "gdzie": "Cały świat. Jaskinie, bossy i arena zostają osobno.", "obrazy": ["../img/szkic-swiata-v1.png"]},
+  {"id": "swiat.droga", "dzial": "Świat", "tytul": "Jak prowadzi droga", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Idziesz krętą drogą, obok są ściany, które widać: klify, gęsty las, rzeka z mostem, głazy. Co 45–60 s marszu expowisko albo coś do zobaczenia, boczne ścieżki dają elitę i skrzynię, na posterunkach jest wóz do odwiedzonych miejsc.",
+   "gdzie": "Zasada dla każdej krainy.", "obrazy": ["../img/przyklad-drogi.png"]}
+ ]
+}
