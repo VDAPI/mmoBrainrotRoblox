@@ -181,13 +181,14 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 					T.expect({ d.name, name, inside }).toEqual({ d.name, name, true })
 				end
 			end
-			-- the PvP countdown inside its toggle; the party at most 3 tiles of a stack line, then '+N'
+			-- the PvP countdown inside its toggle; the party: the 4 others as 2 x 2 touch tiles (audyt-spolecznosc)
 			local pvp = fs.readFile("src/client/UI/Screens/Hud/PvpToggle.luau")
 			T.expect(string.find(pvp, 'Name = "Countdown"', 1, true) ~= nil).toBe(true)
 			local party = fs.readFile("src/client/UI/Screens/PartyFrames.luau")
 			T.expect(string.find(party, "local TILES = PhoneHud.PARTY_TILES", 1, true) ~= nil).toBe(true)
-			T.expect(PhoneHud.PARTY_TILES).toBe(3)
-			T.expect(string.find(party, "local TILE = PhoneHud.LINE", 1, true) ~= nil).toBe(true)
+			T.expect(PhoneHud.PARTY_TILES).toBe(4)
+			T.expect(PhoneHud.PARTY_TILE >= 44).toBe(true)
+			T.expect(string.find(party, "local TILE = PhoneHud.PARTY_TILE", 1, true) ~= nil).toBe(true)
 			-- the death screen centred in the HUD's layer
 			local death = fs.readFile("src/client/UI/Screens/Hud/DeathScreen.luau")
 			T.expect(string.find(death, "Position = UDim2.fromScale(0.5, 0.5)", 1, true) ~= nil).toBe(true)
@@ -274,7 +275,7 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 		end
 		-- every element of the stack at once: most of them wait behind the chip
 		local boxes: { [string]: HudStack.Box } = {
-			party = box(PhoneHud.PARTY_WIDTH, line),
+			party = box(PhoneHud.PARTY_WIDTH, PhoneHud.PARTY_HEIGHT),
 			arena = box(panel, line),
 			worldBoss = box(panel, 120),
 			worldEvent = box(panel, 120),

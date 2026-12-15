@@ -1864,6 +1864,8 @@ return {
 	-- audyt-spolecznosc 2026-12-15: party play (druzyna P1-P8)
 	["party.disconnected"] = "{name} stracił połączenie. Miejsce czeka {minutes} min.",
 	["party.rejoined"] = "{name} wrócił do grupy.",
+	["party.status.dead"] = "nie żyje",
+	["party.status.away"] = "rozłączony {time}",
 	-- /druzyna
 
 	-- Dungeons and bosses (S09)
