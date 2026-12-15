@@ -1,0 +1,21 @@
+{
+ "id": "alchemia-R01",
+ "tytul": "Alchemicy w mieście (warianty)",
+ "obszar": "alchemia",
+ "data": "2026-12-15",
+ "opis": "Trzy pomysły na kilku alchemików w mieście i co u nich craftujesz. We wszystkich: poprawki z audytu alchemiczki, Błogosławieństwo V od 85 poz., nic za Odłamki. Sam budynek robi wątek miasta. Liczby w PROJEKT.md.",
+ "karty": [
+  {"id": "alchemia.system_A", "dzial": "Gameplay", "tytul": "A: Dom Trzech Mistrzów", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Jeden dom, 3 alchemików ze stałymi recepturami: Ysolde (błogosławieństwa I–V), Fabian (mikstury z ziół partiami po 20 taniej niż u Mireli, eliksiry, nowe oleje na broń), Orvel (wieczne kamienie, przemiany). Prosto, ale mało „dziwnego”.",
+   "gdzie": "Jeszcze nie w grze: Apteka w dzielnicy rzemieślniczej obok Wielkiej Kuźni.",
+   "obrazy": ["/mnt/project-files/zespol/alchemia/R01/wariant_A.png"]},
+  {"id": "alchemia.system_B", "dzial": "Gameplay", "tytul": "B: Pracownia Odkryć (polecany)", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Wszystko z A + wielki Kocioł Eksperymentów: wrzucasz 2–3 składniki i odkrywasz 30 ukrytych Dziwnych Mikstur (Olbrzym, Duch, Tęcza, Ognisty Oddech, Tropiciel…). Księga Alchemii z podpowiedziami, tytuły, kolorowy dym z komina. Dziwne mikstury nie dają siły w walce, można nimi handlować.",
+   "gdzie": "Jeszcze nie w grze: Apteka z wejściem do środka i kotłem na środku.",
+   "obrazy": ["/mnt/project-files/zespol/alchemia/R01/wariant_B.png"]},
+  {"id": "alchemia.system_C", "dzial": "Gameplay", "tytul": "C: Uliczka Alchemików", "autor": "Dyrektor gameplayu", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "4 sklepiki obok siebie: Ysolde, Fabian, Orvel i Kuriozum Mirabeli (dziwne mikstury za złoto, rotacja dzienna) + Tablica Zamówień: 3 zamówienia dziennie na zioła i części za EXP, złoto i Żetony Alchemika.",
+   "gdzie": "Jeszcze nie w grze: uliczka od ulicy Popielnej obok Apteki.",
+   "obrazy": ["/mnt/project-files/zespol/alchemia/R01/wariant_C.png"]}
+ ]
+}
