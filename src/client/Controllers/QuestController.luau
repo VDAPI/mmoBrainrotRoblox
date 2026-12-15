@@ -30,6 +30,8 @@ local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPane
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
 local TimerPanel = require(script.Parent.Parent.UI.Screens.Hud.TimerPanel)
+local DailyPanel = require(script.Parent.Parent.UI.Screens.Hud.DailyPanel)
+local DailyWindow = require(script.Parent.Parent.UI.Screens.DailyWindow)
 local WorldBossPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldBossPanel)
 local WorldEventPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldEventPanel)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -76,6 +78,27 @@ end
 
 function QuestController.OpenBoard()
 	WindowManager.Open("questboard")
+end
+
+-- Powroty 2026-12-15: the "Zlecenia dnia" window (the HUD line, the journal and the board share its Dzień / Tydzień tab).
+local dailyTab = scope:Value("day")
+function QuestController.OpenDailies(tab: string?)
+	if tab then
+		dailyTab:set(tab)
+	end
+	WindowManager.Open("dailies")
+end
+
+-- "◎": the world map on a quest's or contract's target (an NPC's card when it is one)
+local function showOnMap(target: QuestText.Target)
+	NavTarget.MapFocus:set({
+		map = target.map,
+		x = target.x,
+		z = target.z,
+		zoom = 3,
+		card = if target.npc then { kind = "npc", id = target.npc } else nil,
+	})
+	WindowManager.Open("map")
 end
 
 -- S134k: the journal on the hunting contracts tab (the Huntmaster's and the scouts' contract rows).
@@ -297,16 +320,8 @@ function QuestController.Init(registry)
 					WindowManager.Close("quests")
 				end,
 				-- owner 2026-12-07: a quest card's "◎ Map" opens the world map on the quest's target (an NPC's card)
-				ShowOnMap = function(target: QuestText.Target)
-					NavTarget.MapFocus:set({
-						map = target.map,
-						x = target.x,
-						z = target.z,
-						zoom = 3,
-						card = if target.npc then { kind = "npc", id = target.npc } else nil,
-					})
-					WindowManager.Open("map")
-				end,
+				ShowOnMap = showOnMap,
+				DailyTab = dailyTab, -- powroty: the "Zlecenia dnia" tab
 				-- S102: watch a story cutscene again (CutsceneController from the registry: no Deps cycle)
 				Replay = function(sceneId: string)
 					local cutscenes = registry.Get("CutsceneController")
@@ -315,6 +330,15 @@ function QuestController.Init(registry)
 					end
 				end,
 			})
+		end,
+	})
+	-- powroty 2026-12-15: the "Zlecenia dnia" window (Hud/DailyPanel opens it anywhere)
+	WindowManager.Register({
+		id = "dailies",
+		titleKey = "window.dailies.title",
+		size = Vector2.new(960, 640),
+		build = function(s)
+			return DailyWindow(s, { Tab = dailyTab, ShowOnMap = showOnMap })
 		end,
 	})
 	WindowManager.Register({
@@ -394,7 +418,13 @@ function QuestController.Init(registry)
 		end,
 	}).Parent =
 		hud
-	-- owner 2026-12-10: the daily / weekly sets and the Elite II timers in a panel of their own, apart from the quests
+	-- powroty 2026-12-15: the daily contracts' line of its own (one click opens the window), apart from the timers
+	DailyPanel(scope, {
+		Open = function()
+			QuestController.OpenDailies()
+		end,
+	}).Parent = hud
+	-- owner 2026-12-10: the Elite II timers (and the feasts) in a panel of their own, apart from the quests
 	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab
 	TimerPanel(scope, {
 		OpenTourney = function()

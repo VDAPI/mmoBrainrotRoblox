@@ -3966,6 +3966,10 @@ return {
 				session = "2026-12-15",
 				why = "Q-powtarzalne (owner, SPOJNE §2): a daily notice pays by difficulty tier 0.04 / 0.06 / 0.08 of expToNext (was a flat 0.09) and 1 / 1 / 2 Hunter's Marks, the set chest 3 marks; the world event never drawn (hidden); series milestones 7/14/30/60 (cosmetic). A full week of sets 0.86 of the pre-S159 pace (was 1.04)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne (owner accepted the audit '3 z 5 + Skrzynia dnia'): 5 short contracts offered (hunt 12 + L/10, prey 6-12, elites 3, herbs 8, ore 6, fish 4), any 3 pay at once; a contract 0.10 of expToNext, gold 50 + 25 L, essence by band (dust x2 / shard / crystal from 70); the Daily Chest 0.12 + 0.02 x day of the 7-day streak cycle, 2 class-line blessings, shards 2/2/2/2/3/3/5 (27 a week with the weekly 8, was 29); at the level cap gold x3 + a crystal (chest + a Stone of Transmutation). A full day 0.42-0.56 of a level in ~20 min (was 0.41-0.47 in 60-90 min), a week of the cycle 4.95 levels (was 4.74)",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -3982,6 +3986,10 @@ return {
 			{
 				session = "2026-12-15",
 				why = "Q-powtarzalne: a weekly notice pays 2 Hunter's Marks, the set chest 5 (MARKS)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne: 5 offered, any 3 pay at once (rewards unchanged); hunt 60 + L/2 (was 120 + L), prey 45 + L/2 min 15 (was 90 + L min 30), elites 10 (was 20); duels PvP at half weight (at most one PvP card), hand-in only with something to hand in; blessings of the class line (the boss contract's too, never Fortune)",
 			},
 		},
 		-- S100 (docs/DESIGN-15.md §5): the login reward
