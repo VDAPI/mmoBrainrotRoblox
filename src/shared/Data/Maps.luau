@@ -434,6 +434,32 @@ local LIGHT = {
 		tint = "#D8D0FF",
 		saturation = -0.25,
 	}),
+	-- Style guide C "cool dusk" (owner 2026-12-15, docs/wyglad/STYL.md): the game-wide reference mood. Blue evening,
+	-- low warm sun colour, haze that keeps the snowy peaks readable, warm lamps and windows carry the scene. Maps move
+	-- to it as they are rebuilt (city first); MapLooks values for it are in STYL.md.
+	stylC = lighting({
+		clockTime = 18,
+		brightness = 1.8,
+		ambient = "#464E5F",
+		outdoorAmbient = "#5F6982",
+		fogColor = "#22283A",
+		fogEnd = 1400,
+		atmosphere = { density = 0.3, haze = 1.4, glare = 0.3, color = "#8294B9", decay = "#505A82" },
+		tint = "#E4EAFF",
+		saturation = -0.05,
+	}),
+	-- Night of style C: same blue family, darker; windows and lamps glow (bloom 1.1, threshold 0.95).
+	stylCNight = lighting({
+		clockTime = 0,
+		brightness = 1,
+		ambient = "#3C4560",
+		outdoorAmbient = "#56607E",
+		fogColor = "#1A2030",
+		fogEnd = 900,
+		atmosphere = { density = 0.3, haze = 1.2, glare = 0, color = "#2E3A58", decay = "#141A2C" },
+		tint = "#DCE4FF",
+		saturation = -0.08,
+	}),
 }
 
 local Maps: { [string]: MapDef } = {}
