@@ -42,6 +42,13 @@
 -- with `more`): the compact lines and, in place, only what they lack (ranges, the DPS's make-up, what the trait and the
 -- effects do, the full view's own lines). No details panels any more; no hint where the more view adds nothing.
 --
+-- HUD R02 dymki (owner 2026-12-15, R01/PYTANIA P5, P14): the change of a single number is no longer rich text after
+-- it but the line's `delta` ({ text = "▲12" | "▼6" | "=", tone = "better" | "worse" | "same" }), drawn by ItemTooltip
+-- in a fixed column at the right edge; a line with two numbers (speed · DPS, the compact "Damage · DPS") keeps them
+-- inline as "▲0,10" in the delta colours (UiPalette.itemTip.delta). `Model.verdict` ("better" / "worse" / "same") is
+-- the plaque on the tooltip's top edge: ItemScore.isUpgrade against the item of the slot, the same call as the
+-- "Better item" card (LootComfortController), so the two never disagree (TooltipModel.verdict).
+--
 -- Line fields: `text` (may hold rich text), `role` (what the line is, for tests and the admin dump), `tone`
 -- (colour role), `hex` (explicit colour, overrides tone), `size`, `font`; bonus rows have `kind = "bonus"`,
 -- `quality` 0..1, `tier` (Data/Bonuses) and `legendary` / `mythic` from it. S62: weapons and off-hands get a "Trait"
@@ -65,6 +72,7 @@ local ItemName = require("./ItemName")
 local BuffCategories = require("../Data/BuffCategories")
 local ItemRoll = require("./ItemRoll")
 local ItemCompare = require("./ItemCompare")
+local ItemScore = require("./ItemScore")
 local ItemEffects = require("./ItemEffects")
 local ItemTraits = require("../Data/ItemTraits")
 local ItemValue = require("./ItemValue")
@@ -103,6 +111,11 @@ export type DetailRef =
 	{ kind: "bonus", id: string, v: number, quality: number?, rerolled: boolean? }
 	| { kind: "trait", id: string }
 	| { kind: "effect", id: string }
+-- HUD R02 dymki: the change of a line's one number against the worn item ("▲12", "▼6", "=").
+export type DeltaTone = "better" | "worse" | "same"
+export type Delta = { text: string, tone: DeltaTone }
+-- HUD R02 dymki: the plaque on the tooltip's top edge (TooltipModel.verdict).
+export type Verdict = "better" | "worse" | "same"
 export type DetailRow = { role: string, text: string, tone: Tone? }
 export type Details = { title: string, tier: Tier | "trait", rows: { DetailRow } }
 export type TraitNode = { path: string, node: string, nodeId: string, owned: boolean }
@@ -124,6 +137,7 @@ export type Line = {
 	main: boolean?, -- 2026-10-21: the main value (damage, magic damage, armour), not a grouped statistic
 	short: string?, -- owner 2026-11-10: the compact view's text of a line over COMPACT_LINE (the full view keeps `text`)
 	split: string?, -- owner 2026-12-09: a base row joined with rolled lines: its split, shown by the "more" view
+	delta: Delta?, -- HUD R02 dymki: the change of the line's one number (ItemTooltip's right column)
 }
 
 export type Ctx = {
@@ -145,9 +159,10 @@ export type Ctx = {
 	detailsKey: string?,
 	view: ("compact" | "more" | "full")?,
 	now: number?, -- owner 2026-11-01: server time (os.time seconds) for the rest of an everlasting stone
+	score: ItemScore.Context?, -- HUD R02 dymki: the verdict's score context (ItemScore.contextFor; default: class, level, pathId)
 }
 
-export type Model = { lines: { Line } }
+export type Model = { lines: { Line }, verdict: Verdict? }
 
 local TooltipModel = {}
 
@@ -294,12 +309,21 @@ end
 
 -- Comparison (owner 2026-10-31) ------------------------------------------------------------------------------
 
--- Colours of the change next to a value: parchment roles, ItemTooltip draws each in the iron role of the same name.
+-- Colours of the change next to a value (HUD R02 dymki: the navy tooltip's comparison roles, UiPalette.itemTip.delta).
 TooltipModel.DELTA_HEX = table.freeze({
-	good = UiPalette.paper.success,
-	bad = UiPalette.paper.danger,
-	same = UiPalette.paper.textMuted,
+	good = UiPalette.itemTip.delta.better,
+	bad = UiPalette.itemTip.delta.worse,
+	same = UiPalette.itemTip.delta.same,
 })
+-- HUD R02 dymki: the marks of a change ("▲12" more, "▼6" less, "=" the same).
+TooltipModel.UP = "▲"
+TooltipModel.DOWN = "▼"
+TooltipModel.SAME = "="
+local TONE_HEX: { [DeltaTone]: string } = {
+	better = TooltipModel.DELTA_HEX.good,
+	worse = TooltipModel.DELTA_HEX.bad,
+	same = TooltipModel.DELTA_HEX.same,
+}
 
 -- 2026-10-31 (Studio check): an item of another class than the viewer's (ctx.class) is compared with nothing: no
 -- changes, no "Replaces", no two-hander note. A too high level is red in the head line and still compared.
@@ -322,16 +346,36 @@ local function wornOf(item: ItemInstance, d: ItemDef, c: Ctx): ItemCompare.Worn?
 	return ItemCompare.worn(list)
 end
 
--- " (+2)" green, " (-2)" red or " (=)" grey after a value: `value` against `worn`, both written with `places` decimals;
+-- The change of `value` against `worn`, both written with `places` decimals: "▲2" more, "▼2" less, "=" the same;
 -- `write` writes the size of the change the way the value is written (decimals, "%"). A change too small to show is "=".
-local function changeText(value: number, worn: number, places: number, write: (number) -> string): string
+local function changeOf(value: number, worn: number, places: number, write: (number) -> string): Delta
 	local change = ItemCompare.change(value, worn, places)
 	local size = write(math.abs(change))
 	if change == 0 or string.find(size, "[1-9]") == nil then
-		return ` <font color="{TooltipModel.DELTA_HEX.same}">(=)</font>`
+		return { text = TooltipModel.SAME, tone = "same" }
 	end
-	local hex = if change > 0 then TooltipModel.DELTA_HEX.good else TooltipModel.DELTA_HEX.bad
-	return ` <font color="{hex}">({if change > 0 then "+" else "-"}{size})</font>`
+	if change > 0 then
+		return { text = TooltipModel.UP .. size, tone = "better" }
+	end
+	return { text = TooltipModel.DOWN .. size, tone = "worse" }
+end
+
+-- A change written inline after a value (lines with two numbers): " ▲0,10" in its colour; "" without one.
+function TooltipModel.deltaRich(delta: Delta?): string
+	if not delta then
+		return ""
+	end
+	return ` <font color="{TONE_HEX[delta.tone]}">{delta.text}</font>`
+end
+
+-- A line's text with its change, plain (the admin dump, UiDev): "+5 Siły ▲2".
+function TooltipModel.lineText(line: Line): string
+	local text = TooltipModel.plain(line.text)
+	return if line.delta then `{text} {line.delta.text}` else text
+end
+
+local function changeText(value: number, worn: number, places: number, write: (number) -> string): string
+	return TooltipModel.deltaRich(changeOf(value, worn, places, write))
 end
 
 local function wholeNumber(value: number): string
@@ -346,16 +390,16 @@ local function lineNumber(id: string, value: number, lang: string): string
 	return if def and def.percent then text .. "%" else text
 end
 
-local function lineChange(id: string, value: number, worn: number, lang: string): string
+local function lineChange(id: string, value: number, worn: number, lang: string): Delta
 	local def = Bonuses.get(id)
-	return changeText(value, worn, if def then def.decimals else 0, function(n: number): string
+	return changeOf(value, worn, if def then def.decimals else 0, function(n: number): string
 		return lineNumber(id, n, lang)
 	end)
 end
 
 -- Base statistics are whole or have one decimal (ItemRoll.itemStats), written by formatStat.
-local function statChange(key: string, value: number, worn: number, lang: string): string
-	return changeText(value, worn, 1, function(n: number): string
+local function statChange(key: string, value: number, worn: number, lang: string): Delta
+	return changeOf(value, worn, 1, function(n: number): string
 		return formatStat(key, n, lang)
 	end)
 end
@@ -380,9 +424,9 @@ local function lostLineText(lang: string, id: string, value: number): string
 	return text
 end
 
--- The weapon's damage parts ("Damage 191 (+12)", "Magic damage 40 (=)"), each with its change; a kind of damage only
+-- The weapon's damage parts ("Damage 191" ▲12, "Magic damage 40" =), each with its change; a kind of damage only
 -- the worn weapon deals is a lost part ("Damage -30").
-type DamagePart = { text: string, lost: boolean }
+type DamagePart = { text: string, lost: boolean, delta: Delta? }
 local function damageParts(w: { dmg: number, mdmg: number }, worn: ItemCompare.Worn?, lang: string): { DamagePart }
 	local was = if worn then worn.weapon else nil
 	local parts: { DamagePart } = {}
@@ -391,10 +435,8 @@ local function damageParts(w: { dmg: number, mdmg: number }, worn: ItemCompare.W
 		local old: number = if was then (was :: any)[kind.key] else 0
 		if value > 0 then
 			local text = Locale.T(kind.text, { [kind.key] = value }, lang)
-			if was then
-				text ..= changeText(value, old, 0, wholeNumber)
-			end
-			table.insert(parts, { text = text, lost = false })
+			local delta = if was then changeOf(value, old, 0, wholeNumber) else nil
+			table.insert(parts, { text = text, lost = false, delta = delta })
 		elseif old > 0 then
 			table.insert(parts, { text = Locale.T(kind.text, { [kind.key] = -old }, lang), lost = true })
 		end
@@ -402,7 +444,7 @@ local function damageParts(w: { dmg: number, mdmg: number }, worn: ItemCompare.W
 	return parts
 end
 
--- " (+0,10)" after the attack speed and " (+12,5)" after the DPS, or "" without a worn weapon.
+-- " ▲0,10" after the attack speed and " ▲12,5" after the DPS, or "" without a worn weapon.
 local function speedChange(w: { speed: number }, worn: ItemCompare.Worn?, lang: string): string
 	local was = if worn then worn.weapon else nil
 	if not was then
@@ -802,7 +844,12 @@ local function mainValue(
 	local w = stats.weapon
 	if w then
 		for _, part in damageParts(w, worn, lang) do
-			b.add("stat", part.text, if part.lost then "bad" else "dark", { size = "body", font = "bold", main = true })
+			b.add(
+				"stat",
+				part.text,
+				if part.lost then "bad" else "dark",
+				{ size = "body", font = "bold", main = true, delta = part.delta }
+			)
 		end
 		local dpsValue = TooltipModel.dps(w)
 		local speed = Locale.T("tooltip.speed", { speed = decimal(w.speed, 2, lang) }, lang)
@@ -813,9 +860,7 @@ local function mainValue(
 	elseif stats.base[MAIN_BASE] then
 		local value = stats.base[MAIN_BASE]
 		local text = `{statName(lang, MAIN_BASE)}: <b>{formatStat(MAIN_BASE, value, lang)}</b>`
-		if worn then
-			text ..= statChange(MAIN_BASE, value, worn.base[MAIN_BASE] or 0, lang)
-		end
+		local delta = if worn then statChange(MAIN_BASE, value, worn.base[MAIN_BASE] or 0, lang) else nil
 		local part = merged[MAIN_BASE]
 		if part and part.rerolled then
 			text ..= ` {TooltipModel.REROLL_MARK}` -- the joined row holds the locked reroll line
@@ -824,6 +869,7 @@ local function mainValue(
 			size = "body",
 			main = true,
 			split = if part then splitText(MAIN_BASE, value, part, lang) else nil,
+			delta = delta,
 		})
 	end
 end
@@ -862,9 +908,7 @@ local function groupedStats(
 	for index, stat in keys do
 		local group, place = TooltipModel.groupOf(stat)
 		local text = `{statName(lang, stat)}: <b>{formatStat(stat, stats.base[stat], lang)}</b>`
-		if worn then
-			text ..= statChange(stat, stats.base[stat], worn.base[stat] or 0, lang)
-		end
+		local delta = if worn then statChange(stat, stats.base[stat], worn.base[stat] or 0, lang) else nil
 		local part = merged[stat]
 		if part and part.rerolled then
 			text ..= ` {TooltipModel.REROLL_MARK}`
@@ -881,6 +925,7 @@ local function groupedStats(
 				tone = "dark",
 				size = "small",
 				split = if part then splitText(stat, stats.base[stat], part, lang) else nil,
+				delta = delta,
 			},
 		})
 	end
@@ -890,11 +935,12 @@ local function groupedStats(
 		local tier: Tier = tierOf(bonus.id)
 		local rerolled = rerolledAt ~= nil and bonus.at == rerolledAt
 		local text = bonusText(lang, bonus.id, bonus.v)
+		local delta: Delta? = nil
 		if worn then
 			local n = (seen[bonus.id] or 0) + 1
 			seen[bonus.id] = n
 			local list = worn.lines[bonus.id]
-			text ..= lineChange(bonus.id, bonus.v, if list then list[n] or 0 else 0, lang)
+			delta = lineChange(bonus.id, bonus.v, if list then list[n] or 0 else 0, lang)
 		end
 		table.insert(rows, {
 			group = group or others,
@@ -919,6 +965,7 @@ local function groupedStats(
 					rerolled = if rerolled then true else nil,
 				} :: DetailRef,
 				rerolled = if rerolled then true else nil,
+				delta = delta,
 			},
 		})
 	end
@@ -1266,10 +1313,8 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	elseif d.category == "backpack" then
 		local capacity = d.capacity or 0
 		local text = Locale.T("tooltip.capacity", { capacity = capacity }, lang)
-		if worn and worn.capacity then
-			text ..= changeText(capacity, worn.capacity, 0, wholeNumber)
-		end
-		b.add("effect", text, "dark", { font = "bold" })
+		local delta = if worn and worn.capacity then changeOf(capacity, worn.capacity, 0, wholeNumber) else nil
+		b.add("effect", text, "dark", { font = "bold", delta = delta })
 	elseif d.category == "material" then
 		materialLines(b, d, lang)
 		described = true
@@ -1348,10 +1393,8 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	-- FIX 2026-10-15: the item level is a detail (the requirement above says what matters): footer, small.
 	if d.category == "equipment" then
 		local ilvl = Locale.T("tooltip.ilvl", { ilvl = item.ilvl }, lang)
-		if worn then
-			ilvl ..= changeText(item.ilvl, worn.ilvl, 0, wholeNumber)
-		end
-		b.add("ilvl", ilvl, "muted", { size = "small" })
+		local delta = if worn then changeOf(item.ilvl, worn.ilvl, 0, wholeNumber) else nil
+		b.add("ilvl", ilvl, "muted", { size = "small", delta = delta })
 		-- S134j: how many times the item was rerolled at the smith (the cost of the next one grows with it)
 		local rerolls = Reroll.state(item).n
 		if rerolls > 0 then
@@ -1607,7 +1650,9 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 				for _, part in damageParts(weapon, worn, lang) do
 					table.insert(
 						parts,
-						if part.lost then `<font color="{TooltipModel.DELTA_HEX.bad}">{part.text}</font>` else part.text
+						if part.lost
+							then `<font color="{TooltipModel.DELTA_HEX.bad}">{part.text}</font>`
+							else part.text .. TooltipModel.deltaRich(part.delta)
 					)
 				end
 				local dps = TooltipModel.dps(weapon)
@@ -1744,6 +1789,42 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 	return b.lines
 end
 
+-- HUD R02 dymki (R01 audit P2): the verdict on the tooltip's top edge, from the same call as the "Better item" card
+-- (LootComfortController: ItemScore.isUpgrade against ItemScore.replaced, i.e. the item of the slot; a two-hander
+-- against the weapon, not the off-hand it also takes off). "better" = that card would show it; "worse" = the worn item
+-- scores more than UPGRADE_MARGIN over it; "same" in between. nil: no comparison (ctx.compare empty, another class,
+-- not equipment, the item itself) or a level the character does not have yet (the card skips those too).
+function TooltipModel.verdict(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Verdict?
+	local c: Ctx = ctx or {}
+	local d = def or Items.get(item.id)
+	if not d or d.category ~= "equipment" or not d.slot or not c.class then
+		return nil
+	end
+	if not wornOf(item, d, c) then
+		return nil
+	end
+	local level = c.level or math.huge
+	if ItemRoll.requiredLevel(item) > level then
+		return nil
+	end
+	local equipped: ItemInstance? = nil
+	for _, other in c.compare or {} do
+		local otherDef = Items.get(other.id)
+		if otherDef and otherDef.slot == d.slot then
+			equipped = other
+			break
+		end
+	end
+	local score: ItemScore.Context = c.score or { classId = c.class :: string, level = c.level, pathId = c.pathId }
+	if ItemScore.isUpgrade(item, equipped, score, level) then
+		return "better"
+	end
+	if equipped and ItemScore.score(equipped, score) > ItemScore.score(item, score) * ItemWeights.UPGRADE_MARGIN then
+		return "worse"
+	end
+	return "same"
+end
+
 -- Builds the tooltip lines of `item` (def defaults to Items.get(item.id)): the full view, or with ctx.view "compact"
 -- the short one and with "more" the short one with what it lacks (TooltipModel.compactOf; the client's two views since
 -- 2026-12-09). ctx.view "full" on touch ends with "Less ▼" (role lessHint) too (tests, the admin dump).
@@ -1751,9 +1832,11 @@ function TooltipModel.build(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Model
 	local c: Ctx = ctx or {}
 	local lang = c.lang or Locale.getLanguage()
 	local model = buildFull(item, def, c, lang)
+	local verdict = TooltipModel.verdict(item, def, c)
 	if c.view == "compact" or c.view == "more" then
-		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more") }
+		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more"), verdict = verdict }
 	end
+	model.verdict = verdict
 	if c.view == "full" and c.input == "touch" and #model.lines > 3 then
 		table.insert(model.lines, {
 			kind = "text",

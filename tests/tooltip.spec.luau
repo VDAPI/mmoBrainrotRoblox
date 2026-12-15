@@ -1007,7 +1007,8 @@ T.describe("TooltipModel joins a rolled line into its base stat", function()
 		local compared = TooltipModel.build(item, nil, { lang = "pl", compare = { plain } }).lines
 		for _, line in compared do
 			if line.main then
-				T.expect(string.find(line.text, "-10", 1, true) ~= nil).toBe(true)
+				-- HUD R02 dymki: the change stands in the line's own column (`delta`)
+				T.expect(line.delta).toEqual({ text = "▼10", tone = "worse" })
 			end
 		end
 	end)

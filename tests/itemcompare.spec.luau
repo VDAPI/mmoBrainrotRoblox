@@ -4,6 +4,7 @@
 local ItemCompare = require("../src/shared/Logic/ItemCompare")
 local ItemName = require("../src/shared/Logic/ItemName")
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
+local ItemScore = require("../src/shared/Logic/ItemScore")
 local Items = require("../src/shared/Data/Items")
 local Locale = require("../src/shared/Util/Locale")
 local Rarities = require("../src/shared/Data/Rarities")
@@ -41,13 +42,21 @@ local function uids(list: { any }?): { string }?
 	return out
 end
 
+-- HUD R02 dymki: a change written inline (lines with two numbers) and a line's own change (`delta`, its column)
 local function good(text: string): string
-	return ` <font color="{GOOD}">({text})</font>`
+	return ` <font color="{GOOD}">▲{text}</font>`
 end
 local function bad(text: string): string
-	return ` <font color="{BAD}">({text})</font>`
+	return ` <font color="{BAD}">▼{text}</font>`
 end
-local SAME_TEXT = ` <font color="{SAME}">(=)</font>`
+local SAME_TEXT = ` <font color="{SAME}">=</font>`
+local function up(text: string): TooltipModel.Delta
+	return { text = "▲" .. text, tone = "better" }
+end
+local function down(text: string): TooltipModel.Delta
+	return { text = "▼" .. text, tone = "worse" }
+end
+local SAME_DELTA: TooltipModel.Delta = { text = "=", tone = "same" }
 
 local function withRole(lines: { TooltipModel.Line }, role: string): { TooltipModel.Line }
 	local out: { TooltipModel.Line } = {}
@@ -169,29 +178,30 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		local lines = TooltipModel.build(better, nil, ctx({ worn }, { equipped = worn })).lines
 		local main = withRole(lines, "stat")[1]
 		T.expect(main.main).toBe(true)
-		T.expect(main.text).toBe(Locale.T("tooltip.damage", { dmg = b.dmg }, "pl") .. good(`+{b.dmg - w.dmg}`))
+		T.expect(main.text).toBe(Locale.T("tooltip.damage", { dmg = b.dmg }, "pl"))
+		T.expect(main.delta).toEqual(up(`{b.dmg - w.dmg}`))
 		local dps = TooltipModel.dps(b)
 		local diff = math.floor(dps * 10 + 0.5) / 10 - math.floor(TooltipModel.dps(w) * 10 + 0.5) / 10
 		local speed = Locale.T("tooltip.speed", { speed = TooltipModel.decimal(b.speed, 2, "pl") }, "pl")
 		local dpsText = Locale.T("tooltip.dps", { dps = TooltipModel.decimal(dps, 1, "pl") }, "pl")
 		T.expect(withRole(lines, "speedDps")[1].text)
-			.toBe(`{speed}{SAME_TEXT} · {dpsText}{good("+" .. TooltipModel.decimal(diff, 1, "pl"))}`)
-		T.expect(withRole(lines, "ilvl")[1].text)
-			.toBe(Locale.T("tooltip.ilvl", { ilvl = better.ilvl }, "pl") .. SAME_TEXT)
+			.toBe(`{speed}{SAME_TEXT} · {dpsText}{good(TooltipModel.decimal(diff, 1, "pl"))}`)
+		T.expect(withRole(lines, "ilvl")[1].text).toBe(Locale.T("tooltip.ilvl", { ilvl = better.ilvl }, "pl"))
+		T.expect(withRole(lines, "ilvl")[1].delta).toEqual(SAME_DELTA)
 		-- what it is compared with is said once, below the numbers
 		T.expect(texts(withRole(lines, "replaces")))
 			.toEqual({ Locale.T("tooltip.replaces", { item = ItemName.get("pl", worn.id, worn.up) }, "pl") })
 		local short = TooltipModel.build(better, nil, ctx({ worn }, { view = "compact" })).lines
 		local compactDps = Locale.T("tooltip.compact.dps", { dps = TooltipModel.decimal(dps, 1, "pl") }, "pl")
 		T.expect(withRole(short, "mainShort")[1].text).toBe(
-			`{Locale.T("tooltip.damage", { dmg = b.dmg }, "pl")}{good(`+{b.dmg - w.dmg}`)} · {compactDps}{good(
-				"+" .. TooltipModel.decimal(diff, 1, "pl")
+			`{Locale.T("tooltip.damage", { dmg = b.dmg }, "pl")}{good(`{b.dmg - w.dmg}`)} · {compactDps}{good(
+				TooltipModel.decimal(diff, 1, "pl")
 			)}`
 		)
 		-- a worse one: red
 		local worse = TooltipModel.build(worn, nil, ctx({ better })).lines
-		T.expect(withRole(worse, "stat")[1].text)
-			.toBe(Locale.T("tooltip.damage", { dmg = w.dmg }, "pl") .. bad(`-{b.dmg - w.dmg}`))
+		T.expect(withRole(worse, "stat")[1].text).toBe(Locale.T("tooltip.damage", { dmg = w.dmg }, "pl"))
+		T.expect(withRole(worse, "stat")[1].delta).toEqual(down(`{b.dmg - w.dmg}`))
 	end)
 
 	T.it(
@@ -206,16 +216,18 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 				{ stat = "pierce", v = 3.5 },
 			})
 			local lines = TooltipModel.build(ring, nil, ctx({ worn })).lines
-			local bonus = texts(withRole(lines, "bonus"))
-			T.expect(bonus).toEqual({
-				TooltipModel.bonusText("pl", "str", 5) .. bad("-2"),
-				TooltipModel.bonusText("pl", "str", 2) .. good("+2"),
-				TooltipModel.bonusText("pl", "dex", 3) .. good("+3"),
+			local bonus = withRole(lines, "bonus")
+			T.expect(texts(bonus)).toEqual({
+				TooltipModel.bonusText("pl", "str", 5),
+				TooltipModel.bonusText("pl", "str", 2),
+				TooltipModel.bonusText("pl", "dex", 3),
 			})
+			T.expect({ bonus[1].delta, bonus[2].delta, bonus[3].delta }).toEqual({ down("2"), up("2"), up("3") })
+			T.expect(TooltipModel.lineText(bonus[3])).toBe(`{TooltipModel.bonusText("pl", "dex", 3)} ▲3`)
 			-- the same base stats of two rings of one level: grey
 			for _, line in withRole(lines, "stat") do
 				if not line.main then
-					T.expect({ line.text, string.sub(line.text, -#SAME_TEXT) }).toEqual({ line.text, SAME_TEXT })
+					T.expect({ line.text, line.delta }).toEqual({ line.text, SAME_DELTA })
 				end
 			end
 			local lost = withRole(lines, "lost")
@@ -259,8 +271,8 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		-- the damage against the sword's
 		local a = ItemRoll.itemStats(axe).weapon :: any
 		local s = ItemRoll.itemStats(sword).weapon :: any
-		T.expect(withRole(lines, "stat")[1].text)
-			.toBe(Locale.T("tooltip.damage", { dmg = a.dmg }, "pl") .. good(`+{a.dmg - s.dmg}`))
+		T.expect(withRole(lines, "stat")[1].text).toBe(Locale.T("tooltip.damage", { dmg = a.dmg }, "pl"))
+		T.expect(withRole(lines, "stat")[1].delta).toEqual(up(`{a.dmg - s.dmg}`))
 	end)
 
 	T.it("a kind of damage only the worn weapon deals is a red part (full and compact)", function()
@@ -285,8 +297,8 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		local capacity = (Items.get("backpack_45") :: Items.ItemDef).capacity :: number
 		local old = (Items.get("backpack_30") :: Items.ItemDef).capacity :: number
 		local effect = withRole(TooltipModel.build(bag, nil, ctx({ worn })).lines, "effect")[1]
-		T.expect(effect.text)
-			.toBe(Locale.T("tooltip.capacity", { capacity = capacity }, "pl") .. good(`+{capacity - old}`))
+		T.expect(effect.text).toBe(Locale.T("tooltip.capacity", { capacity = capacity }, "pl"))
+		T.expect(effect.delta).toEqual(up(`{capacity - old}`))
 	end)
 
 	T.it("nothing to compare: the lines are the same as without a comparison", function()
@@ -300,7 +312,9 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 			.toEqual(texts(TooltipModel.build(potion, nil, ctx(nil)).lines))
 		for _, line in TooltipModel.build(sword, nil, ctx(nil)).lines do
 			T.expect(string.find(line.text, GOOD, 1, true)).toBeNil()
+			T.expect(line.delta).toBeNil()
 		end
+		T.expect(TooltipModel.build(sword, nil, ctx({ sword })).verdict).toBeNil()
 	end)
 
 	-- 2026-10-31 (Studio check: a Warrior's sword shown to a Mage said "Zastąpi: <the Mage's staff>")
@@ -310,6 +324,9 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		local shield = made("shield_50", "shield")
 		local mage = TooltipModel.build(sword, nil, ctx({ staff }, { class = "Mage", equipped = staff })).lines
 		T.expect(texts(mage)).toEqual(texts(TooltipModel.build(sword, nil, ctx(nil, { class = "Mage" })).lines))
+		for _, line in mage do
+			T.expect(line.delta).toBeNil()
+		end
 		T.expect(#withRole(mage, "replaces")).toBe(0)
 		local offhand = TooltipModel.build(shield, nil, ctx(nil, { class = "Mage", mainHand = staff })).lines
 		T.expect(#withRole(offhand, "compareNote")).toBe(0)
@@ -317,12 +334,12 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		local worn = made("sword1h_30", "worn")
 		local low = TooltipModel.build(sword, nil, ctx({ worn }, { level = 20, equipped = worn })).lines
 		T.expect(#withRole(low, "replaces")).toBe(1)
-		T.expect(string.find(withRole(low, "stat")[1].text, GOOD, 1, true) ~= nil).toBe(true)
+		T.expect((withRole(low, "stat")[1].delta :: TooltipModel.Delta).tone).toBe("better")
 		-- owner 2026-12-08: the level requirement is its own line at the bottom
 		T.expect(string.find(withRole(low, "reqLevel")[1].text, TooltipModel.BAD_HEX, 1, true) ~= nil).toBe(true)
 	end)
 
-	T.it("an identical copy: every number grey '(=)', nothing green or red, no loss rows", function()
+	T.it("an identical copy: every number grey '=', nothing green or red, no loss rows", function()
 		for _, id in { "sword1h_30", "ring_60", "shield_50", "armor_heavy_60", "staff_30" } do
 			local bonuses = { { stat = "str", v = 4 }, { stat = "critChance", v = 1.5 } }
 			local item = made(id, "new", bonuses, 3, Rarities.HEROIC)
@@ -342,11 +359,17 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 						same += 1
 						at = string.find(line.text, SAME_TEXT, at + 1, true)
 					end
+					if line.delta then
+						T.expect({ id, view, line.role, line.delta }).toEqual({ id, view, line.role, SAME_DELTA })
+						same += 1
+					end
 					if line.role == "bonus" or (line.role == "stat" and not line.main) then
-						T.expect({ id, view, string.sub(line.text, -#SAME_TEXT) }).toEqual({ id, view, SAME_TEXT })
+						T.expect({ id, view, line.delta }).toEqual({ id, view, SAME_DELTA })
 					end
 				end
 				T.expect({ id, view, #withRole(lines, "lost") }).toEqual({ id, view, 0 })
+				T.expect({ id, view, TooltipModel.build(item, nil, ctx({ copy }, { class = class, view = view })).verdict })
+					.toEqual({ id, view, "same" })
 				T.expect({ id, view, same >= 2 }).toEqual({ id, view, true })
 			end
 		end
@@ -356,7 +379,7 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 		local better = made("sword1h_30", "new", {}, 5)
 		local worn = made("sword1h_30", "worn")
 		local line = withRole(TooltipModel.build(better, nil, ctx({ worn }, { lang = "en" })).lines, "speedDps")[1]
-		T.expect(string.find(TooltipModel.plain(line.text), "%(%+%d+%.%d%)$") ~= nil).toBe(true)
+		T.expect(string.find(TooltipModel.plain(line.text), "▲%d+%.%d$") ~= nil).toBe(true)
 	end)
 
 	T.it("the compact view keeps its line cap with a comparison against another rolled item of the type", function()
@@ -397,5 +420,63 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 				T.expect({ id, rarity, other <= cap }).toEqual({ id, rarity, true })
 			end
 		end
+	end)
+end)
+
+-- HUD R02 dymki (R01 audit P2): the verdict on the tooltip's top edge is the "Better item" card's call
+-- (LootComfortController: ItemScore.isUpgrade against ItemScore.replaced), so the two never disagree.
+T.describe("TooltipModel.verdict (HUD R02 dymki)", function()
+	local function ctx(compare: { any }?, extra: { [string]: any }?): TooltipModel.Ctx
+		local c: any = { lang = "pl", class = "Warrior", level = 60, compare = compare }
+		for k, v in extra or {} do
+			c[k] = v
+		end
+		return c
+	end
+
+	T.it("better / worse / same, and nothing without a comparison or the level", function()
+		local better = made("sword1h_30", "new", {}, 5)
+		local worn = made("sword1h_30", "worn")
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }))).toBe("better")
+		T.expect(TooltipModel.build(better, nil, ctx({ worn }, { view = "compact" })).verdict).toBe("better")
+		T.expect(TooltipModel.verdict(worn, nil, ctx({ better }))).toBe("worse")
+		T.expect(TooltipModel.verdict(better, nil, ctx({ made("sword1h_30", "copy", {}, 5) }))).toBe("same")
+		T.expect(TooltipModel.verdict(better, nil, ctx(nil))).toBeNil()
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }, { class = "Mage" }))).toBeNil()
+		T.expect(TooltipModel.verdict(better, nil, ctx({ worn }, { level = 20 }))).toBeNil()
+		local potion = ItemRoll.makeStack("potion_hp_2", 1, "p")
+		T.expect(TooltipModel.verdict(potion, nil, ctx({ worn }))).toBeNil()
+	end)
+
+	T.it("'better' exactly when the Better item card would show the item", function()
+		local ids = { "sword1h_30", "axe2h_50", "shield_50", "ring_30", "ring_60", "armor_heavy_60", "mace1h_30" }
+		local n = 0
+		for a, id in ids do
+			for b, wornId in ids do
+				local def = Items.get(id) :: Items.ItemDef
+				local wornDef = Items.get(wornId) :: Items.ItemDef
+				if def.classes and not table.find(def.classes, "Warrior") then
+					continue
+				end
+				for _, rarity in { Rarities.COMMON, Rarities.LEGENDARY } do
+					local item: any = ItemRoll.rollItem(id, 60, rarity, Rng.new(a * 31 + b), `{id}:{rarity}:new`)
+					local other: any = ItemRoll.rollItem(wornId, 60, Rarities.HEROIC, Rng.new(b), `{wornId}:worn`)
+					local gear: { [string]: any } = {}
+					local slot = if wornDef.slot == "ring" then "ring1" else wornDef.slot :: string
+					gear[slot] = other
+					if slot == "ring1" then
+						gear.ring2 = made("ring_30", "ring2")
+					end
+					local compare = ItemCompare.replaced(item, gear, WARRIOR)
+					if compare and #compare > 0 then
+						n += 1
+						local card = ItemScore.isUpgrade(item, ItemScore.replaced(def, gear, WARRIOR), WARRIOR, 60)
+						local verdict = TooltipModel.verdict(item, nil, ctx(compare, { score = WARRIOR }))
+						T.expect({ id, wornId, rarity, verdict == "better" }).toEqual({ id, wornId, rarity, card })
+					end
+				end
+			end
+		end
+		T.expect(n > 10).toBe(true)
 	end)
 end)
