@@ -1,6 +1,6 @@
 """miasto.stol-wojenny v1: "Stol Wojenny pod Grotem", Captain Aldric's place beside the spawn (main story).
 
-A stone dais three steps above the cobbles of the spawn square. On it: a heavy trestle table with the map of the
+A stone dais four steps above the cobbles of the spawn square. On it: a heavy trestle table with the map of the
 Meadows spread out (stone pawns, a dagger driven into the map, candles and a lantern), the captain standing behind
 it, and behind him a mast (17.5 studs above the dais) with the city banner: a gold spearhead (grot) on a muted red.
 A fire basket at the front-left corner, two spear racks, the commander's awning with supply crates at the back-right.
@@ -8,8 +8,8 @@ The square falls gently to the left: the left side of the dais is a retaining wa
 the right side is almost flush with the ground; behind the dais the ground rises into a grassy bank.
 
 1 stud = 1 Blender unit, Z up in Blender (the GLB is Y up: Blender -Y, the steps side, becomes glTF +Z).
-Origin: x = 0 on the steps' axis, z = 0 at cobbles level; dais front edge y = -4, foot of the steps y = -7.3,
-dais top z = 3. Captain's feet: (0, 3.6, 3), facing -y. PointLights (3): see LIGHTS (printed by the build).
+Origin: x = 0 on the steps' axis, z = 0 at cobbles level; dais front edge y = -4, foot of the steps y = -8.4,
+dais top z = 4. Captain's feet: (0, 3.6, 4), facing -y. PointLights (3): see LIGHTS (printed by the build).
 One mesh per Roblox material: every object is named `<part>__<RobloxMaterial>`.
 
 python3 art/zespol/miasto/stol-wojenny/build.py [--no-render] [--shots 1,2,3] [--samples 32] [--res 1280x720]
@@ -18,7 +18,7 @@ import bpy, bmesh, sys, os, math, random, time
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v01'
+VER = 'v02'
 argv = sys.argv[1:]
 RENDER = '--no-render' not in argv
 SHOTS = [1, 2, 3]
@@ -60,9 +60,10 @@ MATS = {
     'plotno': ('#6E6556', 0.97, 0.0, 0, 'Fabric'),
     'lina': ('#7A6E58', 0.97, 0.0, 0, 'Fabric'),
     'okna': ('#FFB35C', 0.6, 0.0, 3.0, 'Neon'),
-    'zar': ('#FF7A30', 0.9, 0.0, 1.6, 'Neon'),
+    'zar': ('#FF7A30', 0.9, 0.0, 1.3, 'Neon'),
+    'jezyk': ('#FF7A30', 0.9, 0.0, 1.5, 'Neon'),  # outer flame tongues
     'ogien': ('#FFB35C', 0.9, 0.0, 1.7, 'Neon'),
-    'jadro': ('#FFD08A', 0.9, 0.0, 1.8, 'Neon'),
+    'jadro': ('#FFD08A', 0.9, 0.0, 1.0, 'Neon'),  # flame core (never white)
     'mech': ('#3F5B33', 1.0, 0.0, 0, 'Grass'),
     'ziemia': ('#5F5242', 1.0, 0.0, 0, 'Ground'),
     'skala': ('#5C6168', 0.95, 0.0, 0, 'Rock'),
@@ -110,6 +111,23 @@ def box(c, s, mat, M=I4, rot=None):
     m = m @ S(*s)
     vs = bmesh.ops.create_cube(bm, size=1.0, matrix=m)['verts']
     return _paint(vs, mat)
+
+
+def cbox(c, s, mat, ch=0.1, M=I4, rot=0.0):
+    """Box with chamfered edges (a dressed ashlar stone)."""
+    m = M @ T(*c) @ R(rot, 'Z') @ S(*s)
+    g = bmesh.ops.create_cube(bm, size=1.0, matrix=m)
+    vs = g['verts']
+    es = list({e for v in vs for e in v.link_edges})
+    fs = list({f for v in vs for f in v.link_faces})
+    for f in fs:
+        f.material_index = MAT_IDX[mat]
+        f.smooth = False
+    res = bmesh.ops.bevel(bm, geom=vs + es, offset=ch, segments=1, affect='EDGES', profile=0.5)
+    for f in res['faces']:
+        f.material_index = MAT_IDX[mat]
+        f.smooth = False
+    return res['verts']
 
 
 def block(M, u0, u1, z0, z1, y0, y1, mat, back=False, bottom=True, sides=True, top=True):
@@ -325,11 +343,11 @@ def flame_drop(c, r, h, mat, M=I4, lean=(0.0, 0.0), u=7, v=5):
 
 # ------------------------------------------------------------------------------------------------------ layout
 
-ZP = 3.0  # dais top (three steps of 1 stud above the cobbles at the foot of the steps)
+ZP = 4.0  # dais top (four steps of 1 stud above the cobbles at the foot of the steps)
 X0, X1 = -10.0, 10.0  # dais sides
 Y0, Y1 = -4.0, 8.5  # dais front / back edge
 SW = 4.0  # half width of the steps
-NST, DEP = 3, 1.1
+NST, DEP = 4, 1.1
 CAPTAIN = (0.0, 3.6)
 TABLE = (0.0, 0.4)
 MAST = (0.0, 6.7)
@@ -380,7 +398,7 @@ def retain(o, t, n, L, ztop, seed, seg=5.0, size=(2.3, 1.15), quo=(True, True), 
         while u < L + 0.3 - 0.4:  # separate coping stones, slightly uneven, the outer edge darker with age
             e = min(L + 0.3, u + r.uniform(1.6, 2.6))
             block(M, u + 0.05, e - 0.05, ztop - 0.38 + r.uniform(-0.03, 0.03), ztop + r.uniform(-0.02, 0.04), -0.15,
-                  0.45, r.choice(('kamien_jasny', 'kamien_jasny', 'kamien')))
+                  0.45, r.choice(('kamien', 'kamien_ciemny', 'kamien')))
             u = e
 
 
@@ -411,7 +429,7 @@ def dais():
             block(M, u + 0.05, e - 0.05, ZP, ZP + 0.95 + r.uniform(-0.05, 0.05), -0.45, 0.45,
                   r.choice(('kamien', 'kamien', 'kamien_ciemny')), bottom=False)
             u = e
-        block(M, -0.1, L + 0.1, ZP + 0.95, ZP + 1.2, -0.55, 0.55, 'kamien_jasny', bottom=False)
+        block(M, -0.1, L + 0.1, ZP + 0.95, ZP + 1.2, -0.55, 0.55, 'kamien', bottom=False)
     # flagstones: irregular rows, a ring of darker edge stones, a soot stain under the fire basket
     r = random.Random(5)
     y = Y0 + 0.15
@@ -443,9 +461,9 @@ def dais():
 
 
 def steps():
-    """Three treads up to the dais (1, 2 above the cobbles, the dais at 3); the lowest tread sits a little above the
+    """Four treads up to the dais (1, 2, 3 above the cobbles, the dais at 4); the lowest tread sits a little above the
     gently tilted square. Worn, darker nosings."""
-    treads = [(Y0 - DEP, Y0, 2.0), (Y0 - 2 * DEP, Y0 - DEP, 1.0), (Y0 - 3 * DEP, Y0 - 2 * DEP, 0.25)]
+    treads = [(Y0 - (k + 1) * DEP, Y0 - k * DEP, z) for k, z in enumerate((3.0, 2.0, 1.0, 0.25))]
     for k, (ya, yb, zt) in enumerate(treads):
         box((0, (ya + yb) / 2, (zt - 2.0) / 2), (2 * SW, yb - ya, zt + 2.0), 'fuga')
         r = random.Random(40 + k)
@@ -455,7 +473,7 @@ def steps():
             if SW - e < 0.8:
                 e = SW
             block(I4, u + 0.05, e - 0.05, zt - 0.2, zt + 0.08, ya + 0.05, yb - 0.02,
-                  'kamien_jasny' if (k + int(u)) % 3 == 0 else 'kamien', bottom=False)
+                  'kamien' if (k + int(u)) % 3 == 0 else 'plyty', bottom=False)
             if r.random() < 0.55:
                 block(I4, u + 0.3, e - 0.3, zt + 0.08, zt + 0.13, ya + 0.05, ya + 0.35, 'kamien_ciemny', bottom=False)
             u = e
@@ -464,16 +482,19 @@ def steps():
         x = s * (SW + 0.8)
         pts = [(Y0 + 0.4, gfun(x, Y0) - 1.0), (Y0 + 0.4, ZP + 1.0), (Y0 - 0.6, ZP + 1.0), (yb + 1.2, 1.6),
                (yb, 1.6), (yb, gfun(x, yb) - 1.0)]
-        prism([(yy, zz) for yy, zz in pts], 1.6, 'kamien', T(x, 0, 0) @ R(90, 'Z'))
-        for c in range(3):  # stepped copings
-            ya0 = Y0 - 0.6 + (yb + 1.2 - Y0 + 0.6) * (c + 0.5) / 3
-            za = ZP + 1.0 + (1.6 - ZP - 1.0) * (c + 0.5) / 3
-            box((x, ya0, za + 0.1), (1.9, abs(yb + 1.2 - Y0 + 0.6) / 3 + 0.2, 0.3), 'kamien_jasny')
+        prism([(yy, zz) for yy, zz in pts], 1.6, 'kamien_ciemny', T(x, 0, 0) @ R(90, 'Z'))
+        for c in range(4):  # stepped copings
+            ya0 = Y0 - 0.6 + (yb + 1.2 - Y0 + 0.6) * (c + 0.5) / 4
+            za = ZP + 1.0 + (1.6 - ZP - 1.0) * (c + 0.5) / 4
+            box((x, ya0, za + 0.1), (1.9, abs(yb + 1.2 - Y0 + 0.6) / 4 + 0.1, 0.32), 'kamien_ciemny')
         g = gfun(x, yb + 0.9)
-        box((x, yb + 0.9, (g - 0.8 + 2.4) / 2), (2.2, 2.2, 2.4 - g + 0.8), 'kamien_ciemny')  # newel
-        box((x, yb + 0.9, 2.55), (2.6, 2.6, 0.3), 'kamien_jasny')
-    # left newel: a carved stone ball; right newel: the iron lantern post (third light)
-    ball((-(SW + 0.8), yb + 0.9, 3.2), 0.55, 'kamien_jasny', u=8, v=5)
+        box((x, yb + 0.9, (g - 0.8 + 0.2) / 2), (2.2, 2.2, 1.0 - g), 'kamien_sadza')  # footing in the ground
+        rr = random.Random(int(70 + s))
+        for k, (za, zb) in enumerate(((0.2, 1.05), (1.05, 1.85), (1.85, 2.4))):  # newel: three chamfered courses
+            cbox((x + rr.uniform(-0.04, 0.04), yb + 0.9, (za + zb) / 2), (2.2 - 0.06 * k, 2.2 - 0.06 * k, zb - za - 0.05),
+                 'kamien_ciemny' if k != 1 else 'kamien', ch=0.12, rot=rr.uniform(-3, 3))
+        cbox((x, yb + 0.9, 2.55), (2.5, 2.5, 0.3), 'kamien_ciemny', ch=0.1)  # flat cap with a chamfer
+    # right newel: the iron lantern post (third light); the left one just keeps its flat cap
     lantern_post(SW + 0.8, yb + 0.9, 2.7)
 
 
@@ -490,7 +511,7 @@ def lantern_post(x, y, z0):
         for dy in (-0.27, 0.27):
             box((lx + dx, y + dy, lz + 0.05), (0.07, 0.07, 0.7), 'metal')  # corner bars
     cyl((lx, y, lz + 0.38), 0.48, 0.06, 0.4, 'metal', seg=4, rot=(45, 'Z'))
-    LIGHTS.append((lx, y, lz, 600))
+    LIGHTS.append((lx, y, lz, 260))  # render energy; in game Brightness 1.2 / Range 14
 
 
 # ------------------------------------------------------------------------------------------------------ table, map
@@ -644,7 +665,7 @@ def mast():
     box((mx, my - 0.25, zt + 0.3), (6.4, 0.35, 0.35), 'drewno')
     for s in (-1, 1):
         limb((mx + s * 2.6, my - 0.25, zt + 0.3), (mx, my - 0.1, zt - 1.6), 0.08, 0.08, 'drewno', seg=4, smooth=False)
-        ball((mx + s * 3.3, my - 0.25, zt + 0.3), 0.22, 'zloto', u=6, v=4)
+        box((mx + s * 3.3, my - 0.25, zt + 0.3), (0.4, 0.45, 0.45), 'zloto')  # gilded end caps
     banner((mx, my - 0.65, zt), 5.6, 9.2)
     # gilded spearhead finial on top
     spearhead(T(mx, my, ZP + H + 1.15) @ S(1, 1, 1), 1.25, 'zloto', depth=0.22)
@@ -691,6 +712,34 @@ def banner(top, w, h):
 FIRES = []
 
 
+def flame_tongue(c, r, h, mat, M=I4, twist=1.5, lean=(0.0, 0.0), phase=0.0, n=7, seg=5):
+    """A flame tongue: flattened, twisted cross-section tapering to a curling tip."""
+    rings = []
+    for i in range(n):
+        t = i / n
+        rad = r * (0.75 + 1.1 * t) * (1 - t) ** 1.1
+        a0 = phase + twist * t * math.pi
+        cx = c[0] + lean[0] * t * t + 0.12 * r * math.sin(t * 5 + phase)
+        cy = c[1] + lean[1] * t * t + 0.12 * r * math.cos(t * 5 + phase)
+        ring = []
+        for j in range(seg):
+            b = 2 * math.pi * j / seg
+            lx, ly = math.cos(b) * rad, math.sin(b) * rad * 0.5
+            ring.append(bm.verts.new(M @ Vector((cx + lx * math.cos(a0) - ly * math.sin(a0),
+                                                 cy + lx * math.sin(a0) + ly * math.cos(a0), c[2] + t * h))))
+        rings.append(ring)
+    tip = bm.verts.new(M @ Vector((c[0] + lean[0] * 1.15, c[1] + lean[1] * 1.15, c[2] + h)))
+    vs = [v for rg in rings for v in rg] + [tip]
+    for i in range(n - 1):
+        for j in range(seg):
+            a, b = rings[i][j], rings[i][(j + 1) % seg]
+            bm.faces.new((a, b, rings[i + 1][(j + 1) % seg], rings[i + 1][j]))
+    for j in range(seg):
+        bm.faces.new((rings[-1][j], rings[-1][(j + 1) % seg], tip))
+    bm.faces.new(list(reversed(rings[0])))
+    return _paint(vs, mat, smooth=True)
+
+
 def fire_basket(x, y, z0, h=3.8):
     FIRES.append((x, y, z0 + h + 1.1))
     M = T(x, y, z0)
@@ -703,19 +752,20 @@ def fire_basket(x, y, z0, h=3.8):
              0.08, 'metal', seg=4, M=M, smooth=False)  # cage ribs
     cyl((0, 0, h - 1.3), 0.5, 1.4, 1.2, 'metal', seg=8, M=M)
     cyl((0, 0, h - 0.1), 1.45, 1.45, 0.16, 'metal', seg=8, M=M)
-    ball((0, 0, h - 0.15), 1.2, 'zar', M=M, sc=(1, 1, 0.3), u=8, v=3)
-    for k in range(5):  # logs crossing in the embers
-        a = k * 1.3
-        limb((math.cos(a) * 0.9, math.sin(a) * 0.9, h - 0.2), (-math.cos(a) * 0.5, -math.sin(a) * 0.5, h + 0.25),
-             0.13, 0.12, 'kamien_sadza', seg=4, M=M, smooth=False)
-    r = random.Random(int(x * 10 + y))
-    flame_drop((0, 0, h - 0.1), 0.6, 1.9, 'ogien', M, lean=(0.1, 0.12), u=6, v=4)
-    flame_drop((0, 0, h - 0.05), 0.3, 1.0, 'jadro', M, lean=(0.05, 0.05), u=5, v=3)
-    for k in range(3):
-        a = 2 * math.pi * k / 3 + r.uniform(-0.4, 0.4)
-        d = r.uniform(0.5, 0.75)
-        flame_drop((math.cos(a) * d, math.sin(a) * d, h - 0.15), 0.32, r.uniform(0.8, 1.2), 'ogien', M,
-                   lean=(math.cos(a) * 0.15, math.sin(a) * 0.15), u=5, v=3)
+    ball((0, 0, h - 0.2), 1.2, 'zar', M=M, sc=(1, 1, 0.22), u=8, v=3)  # glowing embers, low in the bowl
+    for k in range(6):  # split logs in a low cone, sticking out over the rim, charred ends
+        a = k * (2 * math.pi / 6) + 0.25
+        p0 = (math.cos(a) * 1.55, math.sin(a) * 1.55, h - 0.05)
+        p1 = (math.cos(a) * 0.15, math.sin(a) * 0.15, h + 0.75)
+        pm = tuple(p0[i] * 0.82 + p1[i] * 0.18 for i in range(3))
+        limb(p0, pm, 0.17, 0.165, 'kamien_sadza', seg=4, M=M, smooth=False)  # charred end over the rim
+        limb(pm, p1, 0.165, 0.12, 'drewno', seg=4, M=M, smooth=False)
+    # three twisted tongues of rising height (orange), a short yellow core between them; logs show underneath
+    for k, (hh, rr, ang) in enumerate(((1.4, 0.42, 0.3), (2.0, 0.48, 2.4), (2.8, 0.55, 4.4))):
+        d = 0.38
+        flame_tongue((math.cos(ang) * d, math.sin(ang) * d, h + 0.15), rr, hh, 'jezyk', M, twist=1.6 + 0.5 * k,
+                     lean=(-math.cos(ang) * 0.25, -math.sin(ang) * 0.25), phase=ang)
+    flame_tongue((0, 0, h + 0.2), 0.32, 1.25, 'jadro', M, twist=1.2, lean=(0.05, -0.05), phase=1.0)
 
 
 def round_shield(M, r=1.15):
@@ -726,7 +776,7 @@ def round_shield(M, r=1.15):
     spearhead(M @ T(0, -0.15, 0.05), r * 0.55, 'zloto', depth=0.04)
 
 
-def spear_rack(x, y, rot, L=4.6, n=4, z0=ZP):
+def spear_rack(x, y, rot, L=4.6, n=4, z0=ZP, shield=True):
     M = T(x, y, z0 + 0.1) @ R(rot, 'Z')
     for s in (-1, 1):
         u = s * L / 2
@@ -734,7 +784,7 @@ def spear_rack(x, y, rot, L=4.6, n=4, z0=ZP):
         box((u, 0, 0.12), (0.45, 1.6, 0.25), 'drewno', M)  # feet
         limb((u, -0.7, 0.2), (u, 0, 1.4), 0.08, 0.08, 'drewno', seg=4, M=M, smooth=False)
         limb((u, 0.7, 0.2), (u, 0, 1.4), 0.08, 0.08, 'drewno', seg=4, M=M, smooth=False)
-        ball((u, 0, 3.5), 0.2, 'metal', M=M, u=6, v=4)
+        box((u, 0, 3.47), (0.36, 0.36, 0.14), 'metal', M)  # iron post cap
     box((0, 0, 3.0), (L + 0.4, 0.32, 0.3), 'drewno', M)  # notched top bar
     box((0, 0, 0.55), (L + 0.2, 0.7, 0.18), 'deski', M)  # butt tray
     r = random.Random(int(x * 7 + y))
@@ -745,7 +795,8 @@ def spear_rack(x, y, rot, L=4.6, n=4, z0=ZP):
         limb(a, b, 0.07, 0.065, 'drewno', seg=4, M=M, smooth=False)
         spearhead(M @ T(b[0], b[1], b[2] + 0.75), 0.75, 'stal', depth=0.07)
         box((b[0], b[1], b[2] - 0.15), (0.16, 0.16, 0.5), 'metal', M)
-    round_shield(M @ T(L / 2 - 1.2, -0.95, 1.25) @ R(-14, 'X'))
+    if shield:
+        round_shield(M @ T(L / 2 - 1.2, -0.95, 1.25) @ R(-14, 'X'))
 
 
 def crate(x, y, z, sx, sy, sz, rot=0.0, seed=0):
@@ -828,7 +879,7 @@ def awning():
 def foot_details():
     """Rocks, earth and moss at the foot of the tall left wall; a few clumps of tall grass beside the dais."""
     r = random.Random(17)
-    for (x, y, k) in ((-12.0, -3.0, 3), (-12.5, 2.0, 2), (-11.8, 7.5, 3), (11.0, 8.6, 2), (-7.0, 9.8, 2)):
+    for (x, y, k) in ((-12.0, -3.0, 2), (-12.5, 2.0, 2), (-11.8, 7.5, 2), (11.0, 8.6, 1), (-7.0, 9.8, 1)):
         z = gfun(x, y)
         for _ in range(k):
             rock((x + r.uniform(-1.2, 1.2), y + r.uniform(-1.0, 1.0), z + r.uniform(-0.2, 0.3)), r.uniform(0.6, 1.3),
@@ -850,7 +901,7 @@ def build():
     table()
     mast()
     spear_rack(-7.9, 3.0, 90)
-    spear_rack(7.2, -1.9, 0, L=4.0, n=3)
+    spear_rack(-6.7, 7.4, 0, L=3.6, n=3, shield=False)
     awning()
     foot_details()
 
