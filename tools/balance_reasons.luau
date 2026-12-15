@@ -170,6 +170,7 @@ return {
 		"Transmog", -- S154: item looks at the smith (gold and essence; outside the pace model)
 		"ExpReset", -- owner 2026-12-08: the Monk of Oblivion's EXP reset (a gold sink outside the pace model)
 		"ExpFreeze", -- owner 2026-12-10: the Monk of Oblivion's EXP freeze (a gold sink outside the pace model)
+		"Deposit", -- przedmioty/depozyt 2026-12-15: vault upgrades for gold (a gold sink outside the pace model)
 	},
 	NOT_BALANCE = {
 		["Data/AdminCommands"] = "sekret",
@@ -9761,6 +9762,13 @@ return {
 			{
 				session = "2026-12-15",
 				why = "audyt-plecak2: owner 2026-12-15 (audit przedmioty-plecak q2): a Dragon Shop backpack sells to a merchant for 1 gold once replaced (was noSell)",
+			},
+		},
+		-- przedmioty/depozyt (audyt-plecak2)
+		["Config:Deposit*"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: new vault upgrades 60 -> 100 in 4 steps of +10 for 5k / 20k / 60k / 150k gold (~2 levels of income at 20, ~1.3-4 at 45, ~1.8-4.5 at 70; backpacks 60 / 100 / 160 cost 5k / 50k / 205k), Skarbiec pass keeps +60; account gold in the vault capped at 1e9",
 			},
 		},
 	} :: { [string]: { Reason } },

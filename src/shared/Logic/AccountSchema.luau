@@ -38,7 +38,8 @@ function AccountSchema.accountTemplate(): AccountData
 		characters = {},
 		lastCharacter = nil,
 		dragonShards = 0,
-		deposit = { size = 60, items = {} },
+		-- audyt-plecak2: gold = the account's gold in the vault (Logic/Deposit); no migration (reconcile)
+		deposit = { size = Config.Deposit.baseSize, items = {}, gold = 0 },
 		-- S132: classOutfits = the worn outfit per class (migration 9 moved equipped.outfit here)
 		-- owner 2026-12-13: mountSkins = the worn look per mount (mount id -> mountskin id; moved from equipped.mountskin on load)
 		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} },
