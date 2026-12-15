@@ -59,6 +59,51 @@ local function toast(q: Queue, now: number, text: string, tone: string?): Entry?
 	return NoticeQueue.push(q, now, { class = "toast", text = text, tone = tone })
 end
 
+T.describe("NoticeQueue: HUD R02 komunikaty (the level-up fanfare, the entry banner)", function()
+	T.it("a level-up takes the banner's place at once, in combat too, and the zone banner comes back after it", function()
+		local q = NoticeQueue.new("pc")
+		local zone = NoticeQueue.push(q, 0, { class = "banner", tone = "entry", text = "zone" }) :: Entry
+		NoticeQueue.update(q, 0, { combat = true })
+		T.expect(zone.shown).toBe(true)
+		local up = NoticeQueue.push(q, 1, { class = "levelUp", text = "up" }) :: Entry
+		T.expect(up.kind).toBe("banner")
+		T.expect(up.urgent).toBe(true)
+		T.expect(up.hold).toBe(nil)
+		NoticeQueue.update(q, 1, { combat = true })
+		T.expect({ up.shown, zone.shown }).toEqual({ true, false })
+		-- the fanfare is short (its 2.5 s and the fade), then the zone banner shows the time it had left
+		T.expect(up.seconds).toBe(NoticeQueue.SECONDS.levelUp)
+		T.expect(NoticeQueue.SECONDS.levelUp <= 4).toBe(true)
+		run(q, 1.1, 1 + NoticeQueue.SECONDS.levelUp + 0.1, 0.1, { combat = true })
+		T.expect(NoticeQueue.find(q, up.id)).toBe(nil)
+		T.expect(zone.shown).toBe(true)
+		T.expect(math.abs((zone.left :: number) - (NoticeQueue.SECONDS.entry - 1)) < 0.15).toBe(true)
+	end)
+
+	T.it("on a phone the fanfare takes the one line before a toast, after an alert", function()
+		local q = NoticeQueue.new("phone")
+		toast(q, 0, "toast")
+		local up = NoticeQueue.push(q, 0, { class = "levelUp", text = "up" }) :: Entry
+		local shown = NoticeQueue.update(q, 0)
+		T.expect(ids(shown)).toEqual({ up.id })
+		local alert = NoticeQueue.push(q, 0.5, { class = "alert", text = "dodge", seconds = 1 }) :: Entry
+		shown = NoticeQueue.update(q, 0.5)
+		T.expect(ids(shown)).toEqual({ alert.id })
+		T.expect(up.shown).toBe(false)
+	end)
+
+	T.it("the entry banner is urgent among the banners: an achievement shown first gives way and comes back", function()
+		local q = NoticeQueue.new("pc")
+		local ach = NoticeQueue.push(q, 0, { class = "banner", tone = "achievement", text = "ach" }) :: Entry
+		NoticeQueue.update(q, 0)
+		local entry = NoticeQueue.push(q, 1, { class = "banner", tone = "entry", text = "Szronowa" }) :: Entry
+		NoticeQueue.update(q, 1)
+		T.expect({ entry.shown, ach.shown }).toEqual({ true, false })
+		run(q, 1.1, 1 + NoticeQueue.SECONDS.entry + 0.1, 0.1)
+		T.expect(ach.shown).toBe(true)
+	end)
+end)
+
 T.describe("NoticeQueue: the policy (fake clock)", function()
 	T.it("keeps the plan's priority order", function()
 		T.expect(NoticeQueue.ORDER).toEqual({
@@ -71,6 +116,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"legendary",
 			"fightResult",
 			"betterItem",
+			"levelUp",
 			"banner",
 			"toast",
 			"bark",
