@@ -6816,3 +6816,22 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+
+## walka-B (2026-12-15): trafienia i reakcje
+- walka-B: jeden „przepis trafienia” w `Data/HitFx.tiers` (zwykłe / mocne = kryt / zabójstwo / cios w gracza) dla
+  ataku i umiejętności; kolumny: zatrzymanie (min. 2 klatki urządzenia, `Logic/HitFeel`), błysk, wstrząs, dźwięk,
+  odchylenie ciała (×1 / ×1,5 / ×1,6). Serwer dokłada `kb = true` do „dmg” ciosu kończącego (`CombatService`).
+- walka-B: zabójstwo przy Samodzielnych Łowach i cudze = połowa (`HitFx.quietKill`); dźwięk finiszu = istniejący
+  `skill.execute`. Cios w gracza od 8% maks. HP: ciepłe pomarańczowe brzegi ekranu od strony potwora, poniżej linii
+  winiety (`Config.LowHp.onPct`) tylko krótki, przycięty błysk; postać gracza błyska ciepło, nie biało.
+- walka-B: wstrząs kamery = jedno szarpnięcie z kierunkiem i sprężysty powrót 9 Hz (`Config.Vfx.shake.hz`) zamiast
+  drgań 13–29 Hz. Suwak „Odczucie trafień” przeniesiony do Menu → Walka, 0–150% co 25% (`HitFx.feelMax/feelStep`,
+  `SettingsService` przyjmuje do 1,5); bez osobnego przełącznika błysków (GUST „Funkcje”).
+- walka-B: ciało zwykłego potwora leży 1,6 s i znika do 2,6 s jako lokalna kopia (jak u bossów; serwer bez zmian,
+  `Config.MonsterLook.corpse`, max 4 kopie naraz, do 90 studów); dym śmierci po 0,55 s nisko przy stopach; elita:
+  złoty pierścień, Elita II także rozbłysk i drgnięcie kamery. Tabliczka HP dogasa 0,35 s.
+- walka-B: łup wylatuje łukiem 0,45 s z piersi potwora na miejsce za krawędzią ciała w stronę gracza, kilka worków
+  wachlarzem (`Config.Loot`); miejsce podnoszenia na serwerze bez zmian; E zbiera do 6 worków w zasięgu.
+- walka-B: humanoidy (BipedMotion) ogłuszone: głowa w dół, kołysanie 0,8 Hz, gardę opuszczają; zamrożone: poza stoi.
+  Pominięte: P8 (sprzątanie SkillJuice, wg pasa), P9 (nowe dźwięki broni: wybór i wgranie CC0 przez właściciela),
+  wspólna tabliczka „3 łupy” (reakcje P7, druga część).

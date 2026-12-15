@@ -16909,3 +16909,14 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+
+## walka-B (2026-12-15): trafienia i reakcje
+- Przepis trafienia: `Data/HitFx` (tiers, hurt, feel, telefon), `Logic/HitFeel` + `tests/hitfeel.spec`;
+  `CombatFxController.onDamage` (błysk wg stopnia, gwiazda krytu też dla umiejętności, zatrzymanie, brzegi ekranu
+  `hurtEdge`, pula kul `impact`, cudze iskry do 40 studów i połowa, max 2 warstwy dźwięku cudzych trafień).
+- `CombatService`: flaga `kb` w „dmg”. `Logic/CameraShake` + `Vfx/CameraShake`: szarpnięcie kierunkowe.
+- `AnimationController`: `Hitstop` z podłogą klatek, `MonsterHit(model, from, power)`; `Logic/BipedMotion`: `hitPower`,
+  ogłuszenie i zamrożenie humanoidów.
+- `MonsterViewController` (kopia ciała, kurz, elity), `MonsterPlateController` (dogasanie), `LootController` (wylot
+  łupu, E zbiera wszystko), `GameMenu` (suwak w Walce), `SettingsService`, `Config` (Vfx.shake.hz, MonsterLook.corpse,
+  deathPuff, Loot), Localization `menu.shake.info`.
