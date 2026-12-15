@@ -74,8 +74,12 @@ przebudowy reszty.
 `Data/CaveTunnels`), 4 komnaty bossów, arena, Plac Czempionów zostaje w mieście. Kamienie teleportu i Kamień Mapy
 działają dalej (lista krain i miejsc, `Logic/StonePlaces`).
 
-**Szybka podróż w zamian za portale z bram miasta:** wóz z posterunku wozi tylko do posterunków, które już
-odwiedziłeś (za drobne złoto), więc pierwszy raz zawsze idziesz pieszo.
+**Szybka podróż w zamian za portale z bram miasta:** w każdym posterunku i wiosce stoi wóz (stajnia). Wóz do danego
+miejsca **odblokowuje się prostym zadaniem na miejscu** (właściciel 13:34): woźnica prosi „oczyść szlak wozu”, czyli
+zabij N potworów na odcinku drogi od poprzedniego posterunku (zwykle 8–15 sztuk z expowisk przy tym trakcie,
+licznik w trackerze, nagroda: odblokowany wóz + trochę EXP i złota). Potem wóz wozi między wszystkimi odblokowanymi
+posterunkami za drobne złoto. Pierwszy raz zawsze idziesz pieszo. Okno wozu i jego ikony na mapie robi wątek
+„Ulepsz mapę świata i minimapę”; ten plan daje listę posterunków i zadań.
 
 ## 3. Jak wygląda droga w krainie (zasady dla `dyrektor-swiat` i `teren-kompozytor`)
 
