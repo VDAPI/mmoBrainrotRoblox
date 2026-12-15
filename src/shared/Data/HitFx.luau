@@ -16,6 +16,23 @@ export type Spark = {
 
 export type Mark = { radius: number, arc: number, tilt: number }
 
+-- walka-B: one row of the hit recipe (Logic/HitFeel): the freeze of the bodies (s; `heavy` for heavy weapons and the
+-- weight of skills, never under HitFx.minFrames frames), the body flash (`flash` opacity 0..1 of the fill, `flashSeconds`
+-- its fade, `flashColor` "#RRGGBB"), our camera's jolt towards the blow (`shake` strength, Vfx/CameraShake; 0 = none),
+-- the sound on top of the material and the weapon (`sound`, a Data/Sfx key; nil = none) and the body's lean away from
+-- the blow (`lean` x the plan's flinch).
+export type Tier = {
+	hitstop: number,
+	heavy: number?,
+	flash: number,
+	flashSeconds: number,
+	flashColor: string,
+	shake: number,
+	sound: string?,
+	lean: number,
+	star: boolean?, -- the gold star of a critical (Vfx/WkFx.crit), attacks and skills alike
+}
+
 local byMaterial: { [string]: Spark } = {
 	armor = {
 		key = "spark",
@@ -76,13 +93,97 @@ local byMaterial: { [string]: Spark } = {
 	},
 }
 
+-- walka-B (audits walka-trafienia P1-P4 and walka-reakcje P4, SPOJNE 4, 5, 9): the hit recipe in four rows, one look
+-- for an attack and a skill alike: an ordinary hit, a strong one (a critical), the killing blow and a blow on a player
+-- (warm, never white like a monster; the screen's warm edges only on our own: `hurt` below).
+local tiers: { [string]: Tier } = {
+	normal = {
+		hitstop = 0.04,
+		heavy = 0.06,
+		flash = 0.6,
+		flashSeconds = 0.15,
+		flashColor = "#FFFFFF",
+		shake = 0,
+		lean = 1,
+	},
+	strong = {
+		hitstop = 0.09,
+		flash = 0.7,
+		flashSeconds = 0.18,
+		flashColor = "#FFE7A6",
+		shake = 0.18,
+		sound = "hit.crit",
+		lean = 1.5,
+		star = true,
+	},
+	kill = {
+		hitstop = 0.09,
+		flash = 1,
+		flashSeconds = 0.22,
+		flashColor = "#FFFFFF",
+		shake = 0.28,
+		sound = "skill.execute", -- the Warrior's finishing chop (an existing key: no new upload)
+		lean = 1.6,
+	},
+	hurt = {
+		hitstop = 0,
+		flash = 0.4,
+		flashSeconds = 0.15,
+		flashColor = "#FFB27A",
+		shake = 0.3,
+		lean = 1,
+	},
+}
+
 return table.freeze({
+	tiers = table.freeze(tiers),
+	-- a freeze lasts at least this many frames of the device (2 at 30 fps = 0.067 s), at most maxHitstop s
+	minFrames = 2,
+	maxHitstop = 0.16,
+	-- the option "Hit feel" (settings.shake): 0..feelMax, default 1; scales the flash, the sparks, the freeze, the jolt and
+	-- the screen's edges
+	feelMax = 1.5,
+	feelStep = 0.25,
+	-- a killing blow while Auto Hunt runs, or another player's, feels this much of it (the freeze, the flash, the jolt)
+	quietKill = 0.5,
+	-- Elite II killed by us: a small camera nudge (strength) on top of the killing blow's
+	elite2Shake = 0.35,
+	-- weapons whose ordinary hit freezes for `heavy` (the weapon's WeaponType)
+	heavyWeapons = table.freeze({
+		sword2h = true,
+		axe2h = true,
+		hammer2h = true,
+		spear2h = true,
+		mace1h = true,
+		flail1h = true,
+		heavycrossbow = true,
+	}) :: { [string]: boolean },
+	-- a blow on us of at least minPct of our max HP glows the screen's edge on the monster's side, warm orange (no red, no
+	-- drops): from alpha `low` at minPct up to `high` at fullPct; `seconds` its fade; under the low-HP vignette's line
+	-- (Config.LowHp.onPct) only a short flash (`lowSeconds`, at most `lowAlpha`) that never adds up over the vignette;
+	-- the jolt of such a blow grows from the hurt row's shake to `shakeFull`
+	hurt = table.freeze({
+		color = "#FF8A3D",
+		minPct = 8,
+		fullPct = 30,
+		low = 0.3,
+		high = 0.6,
+		seconds = 0.4,
+		lowSeconds = 0.14,
+		lowAlpha = 0.3,
+		shakeFull = 0.5,
+	}),
+	-- walka-B (P7, a phone): others' hits spark only this close (studs) and with this share of the sparks; a phone keeps
+	-- at most phoneFlashes body flashes (Highlights) at once
+	otherSparkRadius = 40,
+	otherSparkShare = 0.5,
+	phoneFlashes = 8,
 	byMaterial = table.freeze(byMaterial),
 	default = "flesh",
 	player = "armor",
 	-- A critical hit: a gold impactFlash this much bigger than a material's flash, and more sparks.
-	-- walka-wk: and both bodies freeze `hitstop` seconds (scaled by the "Hit feel" option)
-	crit = table.freeze({ flashScale = 1.6, countMul = 1.5, hitstop = 0.05 }),
+	-- (walka-B: the freeze is the recipe's `strong` row)
+	crit = table.freeze({ flashScale = 1.6, countMul = 1.5 }),
 	flashSize = 2.4, -- studs of the material's white impactFlash
 	-- Owner 2026-12-07 ("dynamiczne"): a blade's basic hit cuts a quick crescent across the target, along the blow
 	-- (Vfx/Library.slash: the Blender fx_slash mesh, else the painted arc) in the weapon's rarity colour whitened by

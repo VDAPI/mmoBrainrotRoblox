@@ -846,6 +846,8 @@ local Config = {
 			maxStrength = 1.5,
 			maxStuds = 1.2,
 			level = { low = 0.6, medium = 0.85, high = 1 } :: { [string]: number },
+			-- walka-B: the springy return of a jolt (Hz): slow enough for 30 frames a second
+			hz = 9,
 		},
 	},
 	-- Sound effects (S111, DESIGN-16 §3, Data/Sfx, SfxController): positional voices at once (a phone is touch without a

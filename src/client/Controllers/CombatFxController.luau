@@ -37,6 +37,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local AttackMotions = require(ReplicatedStorage.Shared.Data.AttackMotions)
@@ -52,6 +53,7 @@ local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
+local HitFeel = require(ReplicatedStorage.Shared.Logic.HitFeel)
 local MonsterAbilities = require(ReplicatedStorage.Shared.Data.MonsterAbilities)
 local MonsterLooks = require(ReplicatedStorage.Shared.Data.MonsterLooks)
 local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
@@ -149,8 +151,10 @@ local guiFolder: Folder
 -- S29: the billboards live in their own ScreenGui with ResetOnSpawn = false (they survive our respawn).
 local numbersGui: ScreenGui? = nil
 local pool: { BillboardGui } = {}
--- Hit flashes: at most MAX_FLASHES Highlights (Roblox draws 31 at once); the least recently used is reused.
-local MAX_FLASHES = 20
+-- Hit flashes: at most MAX_FLASHES Highlights (Roblox draws 31 at once); the least recently used is reused. walka-B
+-- (P7): a phone keeps HitFx.phoneFlashes.
+local PHONE = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local MAX_FLASHES = if PHONE then HitFx.phoneFlashes else 20
 local flashes: { [Model]: any } = {}
 local flashCount = 0
 
@@ -515,13 +519,18 @@ local function flashEntry(model: Model): Flash
 	return e
 end
 
-local function flash(model: Model, color: Color3?)
+-- walka-B: `alpha` the fill's strength (0..1; nil = 0.65), `seconds` its fade (nil = 0.15): the hit recipe's row.
+local function flash(model: Model, color: Color3?, alpha: number?, seconds: number?)
+	local strength = math.clamp(alpha or 0.65, 0, 1)
+	if strength <= 0.01 then
+		return
+	end
 	local e = flashEntry(model)
 	e.used = os.clock()
 	local h = e.highlight
 	h.FillColor = color or Color3.new(1, 1, 1)
-	h.FillTransparency = 0.35
-	Clock.tween(h, TweenInfo.new(0.15), { FillTransparency = 1 })
+	h.FillTransparency = 1 - strength
+	Clock.tween(h, TweenInfo.new(seconds or 0.15), { FillTransparency = 1 })
 end
 
 -- Attack visuals ----------------------------------------------------------------------------------------
@@ -555,33 +564,43 @@ local function lowQuality(): boolean
 	return State.Get({ "account", "settings", "quality" }) == "low"
 end
 
--- Small burst at the point of impact.
+-- Small burst at the point of impact. walka-B (P7): the balls come from a small pool (no new part per hit).
+local IMPACT_POOL = 6
+local impactFree: { Part } = {}
 local function impact(model: Model, crit: boolean)
 	if lowQuality() then
 		return
 	end
 	local at = centre(model)
 	local size = if crit then 3.2 else 2
-	local ball = effectPart(
-		"Impact",
-		Vector3.one * 0.4,
-		if crit then WORLD_GOLD_BRIGHT else Color3.new(1, 1, 1),
-		Enum.PartType.Ball
-	)
-	ball.Transparency = 0.2
-	ball.CFrame = CFrame.new(at + Vector3.new((math.random() - 0.5) * 0.8, 0.5, (math.random() - 0.5) * 0.8))
-	Clock.tween(ball, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	local ball = table.remove(impactFree)
+	if not ball then
+		ball = effectPart("Impact", Vector3.one * 0.4, Color3.new(1, 1, 1), Enum.PartType.Ball)
+	end
+	local part = ball :: Part
+	part.Color = if crit then WORLD_GOLD_BRIGHT else Color3.new(1, 1, 1)
+	part.Size = Vector3.one * 0.4
+	part.Transparency = 0.2
+	part.CFrame = CFrame.new(at + Vector3.new((math.random() - 0.5) * 0.8, 0.5, (math.random() - 0.5) * 0.8))
+	Clock.tween(part, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = Vector3.one * size,
 		Transparency = 1,
 	})
-	destroyLater(ball, 0.2)
+	Clock.after(0.2, function()
+		if #impactFree < IMPACT_POOL and part.Parent then
+			part.Transparency = 1
+			table.insert(impactFree, part)
+		else
+			part:Destroy()
+		end
+	end)
 end
 
 -- Short camera kick when we take a heavy (critical) hit or a big skill lands nearby (S28). Owner 2026-11-10: one
 -- smooth kick for every shake of the game (Vfx/CameraShake, Logic/CameraShake), scaled by the setting "Hit feel"
 -- (settings.shake 0..1, default 1, 0 = none) and the graphics level (low shakes least).
-local function shake(strength: number)
-	CameraShake.Kick(strength)
+local function shake(strength: number, toward: Vector3?)
+	CameraShake.Kick(strength, toward)
 end
 
 local function swing(attacker: Model, target: Model)
@@ -1148,7 +1167,15 @@ end
 -- Sparks of a basic hit by the target's material, sprayed back towards the attacker and up from the target's surface
 -- on the attacker's side; a gold flash on a critical. Returns false when the texture is missing (the caller keeps
 -- the old impact burst).
-local function hitSparks(model: Model, from: Vector3?, material: string, crit: boolean, attacker: Model?): boolean
+-- walka-B: `share` scales the sparks (the "Hit feel" option, others' hits on a phone; nil = 1).
+local function hitSparks(
+	model: Model,
+	from: Vector3?,
+	material: string,
+	crit: boolean,
+	attacker: Model?,
+	share: number?
+): boolean
 	local spark = HitFx.byMaterial[material] or HitFx.byMaterial[HitFx.default]
 	if not Textures.id(spark.key) then
 		return false
@@ -1161,7 +1188,7 @@ local function hitSparks(model: Model, from: Vector3?, material: string, crit: b
 	local at = middle - d * HitFx.surface * radius + Vector3.new(0, 0.4, 0)
 	local dir = (-d + Vector3.new(0, 0.6, 0)).Unit
 	local simple = lowQuality()
-	local count = spark.count * (if crit then HitFx.crit.countMul else 1)
+	local count = spark.count * (if crit then HitFx.crit.countMul else 1) * (share or 1)
 	Library.sparks(at, Color3.fromHex(spark.color), {
 		key = spark.key,
 		dir = dir,
@@ -1873,16 +1900,21 @@ local function hitSounds(model: Model, event: { [string]: any }, result: DamageT
 	local who = SfxController.Higher(SfxController.WhoOf(model), SfxController.WhoOf(attacker))
 	if result.amount > 0 and not event.dot then
 		local info = SfxController.Mob(model)
+		-- walka-B (P7): others' hits play at most two layers (the material and the weapon or the recipe's sound)
+		local other = who == "other"
 		SfxController.Play(SfxRules.hitKey(materialOf(model), Sfx.playable), model, who)
+		-- walka-B: the recipe's own sound (a critical's boom, the killing blow's finishing chop), attacks and skills alike
+		local tier = HitFeel.tierOf(event, result.amount, model == player.Character)
+		local extra = HitFeel.recipe(tier).sound
+		if extra then
+			SfxController.Play(extra, model, who)
+		end
 		-- owner 2026-12-08: a basic hit also sounds like its weapon (a blade's cut, a mace's thud, an arrow's thunk)
 		local weaponHit = SfxRules.weaponKey(hitWeapon(attacker, event), "hit", Sfx.playable)
-		if weaponHit then
+		if weaponHit and not (other and extra) then
 			SfxController.Play(weaponHit, model, who)
 		end
-		if event.c then
-			SfxController.Play("hit.crit", model, who)
-		end
-		if info and not info.boss and model:GetAttribute("Dead") ~= true then
+		if info and not info.boss and not other and event.kb ~= true and model:GetAttribute("Dead") ~= true then
 			SfxController.Play(`mob.{info.family}.hurt`, model, who, sourceOf(model))
 		end
 	elseif result.style == "blocked" then
@@ -1938,6 +1970,114 @@ local function hurtFlash()
 	):Play()
 end
 
+-- walka-B (audit walka-trafienia P4, SPOJNE 9): a blow on us of at least HitFx.hurt.minPct of max HP glows the screen's
+-- edges warm orange, strongest on the side the blow came from (no red, no drops; Logic/HitFeel.hurtEdge). Four edge
+-- bands made once and reused; under the low-HP vignette's line only a short capped flash.
+local edgeGui: ScreenGui? = nil
+local edgeBands: { [string]: Frame } = {}
+type EdgeSide = { name: string, anchor: Vector2, position: UDim2, size: UDim2, rotation: number }
+-- each band is transparent towards the middle of the screen
+local EDGE_SIDES: { EdgeSide } = {
+	{
+		name = "left",
+		anchor = Vector2.zero,
+		position = UDim2.fromScale(0, 0),
+		size = UDim2.fromScale(0.22, 1),
+		rotation = 0,
+	},
+	{
+		name = "right",
+		anchor = Vector2.new(1, 0),
+		position = UDim2.fromScale(1, 0),
+		size = UDim2.fromScale(0.22, 1),
+		rotation = 180,
+	},
+	{
+		name = "top",
+		anchor = Vector2.zero,
+		position = UDim2.fromScale(0, 0),
+		size = UDim2.fromScale(1, 0.22),
+		rotation = 90,
+	},
+	{
+		name = "bottom",
+		anchor = Vector2.new(0, 1),
+		position = UDim2.fromScale(0, 1),
+		size = UDim2.fromScale(1, 0.22),
+		rotation = 270,
+	},
+}
+local EDGE_BASE = 0.3 -- every side glows at least this share of the blow's edge
+
+local function edgeGuiOf(): ScreenGui
+	if edgeGui then
+		return edgeGui
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Vaelthorn_HurtEdge"
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 3 -- with the heavy blow's flash: over the HUD, under the windows
+	gui.ResetOnSpawn = false
+	gui.Enabled = false
+	local color = Color3.fromHex(HitFx.hurt.color)
+	for _, side in EDGE_SIDES do
+		local frame = Instance.new("Frame")
+		frame.Name = side.name
+		frame.AnchorPoint = side.anchor
+		frame.Position = side.position
+		frame.Size = side.size
+		frame.BackgroundColor3 = color
+		frame.BackgroundTransparency = 1
+		frame.BorderSizePixel = 0
+		frame.Active = false
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = side.rotation
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		gradient.Parent = frame
+		frame.Parent = gui
+		edgeBands[side.name] = frame
+	end
+	gui.Parent = guiFolder
+	edgeGui = gui
+	return gui
+end
+
+local edgeToken = 0
+local function hurtEdge(edge: HitFeel.Edge, from: Vector3?)
+	local gui = edgeGuiOf()
+	-- the blow's side on the screen: the attacker in the camera's frame (right / left, in front = top, behind = bottom)
+	local weights = { left = 0, right = 0, top = 0, bottom = 0 }
+	local camera = Workspace.CurrentCamera
+	local character = player.Character
+	if from and camera and character then
+		local into = camera.CFrame:VectorToObjectSpace(from - centre(character))
+		local flat = Vector2.new(into.X, -into.Z)
+		if flat.Magnitude > 0.05 then
+			flat = flat.Unit
+			weights.right, weights.left = math.max(0, flat.X), math.max(0, -flat.X)
+			weights.top, weights.bottom = math.max(0, flat.Y), math.max(0, -flat.Y)
+		end
+	end
+	edgeToken += 1
+	local token = edgeToken
+	gui.Enabled = true
+	local info = TweenInfo.new(edge.seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	for name, frame in edgeBands do
+		local alpha = edge.alpha * (EDGE_BASE + (1 - EDGE_BASE) * (weights[name] or 0))
+		-- a new blow never adds up over a running glow: the stronger of the two
+		frame.BackgroundTransparency = math.min(frame.BackgroundTransparency, 1 - alpha)
+		TweenService:Create(frame, info, { BackgroundTransparency = 1 }):Play()
+	end
+	task.delay(edge.seconds + 0.05, function()
+		if edgeToken == token then
+			gui.Enabled = false
+		end
+	end)
+end
+
 -- S159a: the draw before a regular ranged blow ("aw" `st` "arrow" / "bolt" / "throw"): the plan's own style
 -- (MonsterMotions.rangedFor), a spell plays the "cast" clip of a real model and gathers like a telegraphed attack;
 -- nil for a melee blow (the basic style as before).
@@ -1973,35 +2113,85 @@ local function onDamage(event: { [string]: any })
 	hitSounds(model, event, result)
 	-- DoT ticks get no flash or hit reaction, just the small number.
 	if amount > 0 and not event.dot then
-		-- A critical skill hit flashes gold (S28).
-		flash(model, if skill and event.c then WORLD_GOLD_BRIGHT else nil)
-		-- S113: the attacker's position turns the reaction away from the blow and aims the sparks of a basic hit
+		-- walka-B (audits walka-trafienia P1-P4, P7, walka-reakcje P1, P4, P5): one hit recipe (Data/HitFx.tiers,
+		-- Logic/HitFeel) for attacks and skills alike: an ordinary hit, a strong one (a critical), the killing blow, a
+		-- blow on us; the "Hit feel" option scales the flash, the sparks, the freeze and the jolt.
+		local feel = HitFeel.feel(State.Get({ "account", "settings", "shake" }))
+		local tier = HitFeel.tierOf(event, amount, isMe)
+		local row = HitFeel.recipe(tier)
 		local attacker = findModel(if type(event.s) == "string" then event.s else nil)
 		local from = if attacker then centre(attacker) else nil
+		local mine = attacker ~= nil and attacker == player.Character
 		local camera = Workspace.CurrentCamera
-		local near = not camera or (centre(model) - camera.CFrame.Position).Magnitude <= Config.EffectRadius
+		local distance = if camera then (centre(model) - camera.CFrame.Position).Magnitude else 0
+		local near = distance <= Config.EffectRadius
+		-- a killing blow while Auto Hunt runs, or another player's, feels half
+		local grind = State.Get({ "autoGrind" })
+		local quiet = tier == "kill" and (not mine or (type(grind) == "table" and grind.active == true))
+		local share = if quiet then HitFx.quietKill else 1
+		-- players never flash white like a monster: the warm row of a blow on a player
+		local isPlayer = model:GetAttribute("MonsterId") == nil
+		local flashRow = if isPlayer then HitFx.tiers.hurt else row
+		flash(model, Color3.fromHex(flashRow.flashColor), flashRow.flash * feel * share, flashRow.flashSeconds)
+		-- S113: the attacker's position turns the reaction away from the blow and aims the sparks of a basic hit;
+		-- P7: others' hits spark only close by and with half the sparks
+		local others = not mine and not isMe
+		local sparkNear = near and (not others or distance <= HitFx.otherSparkRadius)
+		local strong = tier == "strong" or tier == "kill"
 		local sparked = false
-		if event.sk == nil and near then
-			sparked = hitSparks(model, from, materialOf(model), event.c == true, attacker)
+		if event.sk == nil and sparkNear and feel > 0 then
+			local sparkShare = feel * (if others then HitFx.otherSparkShare else 1)
+			sparked = hitSparks(model, from, materialOf(model), strong, attacker, sparkShare)
+		elseif event.sk ~= nil and row.star and sparkNear and from and not lowQuality() then
+			-- a skill's critical shows the same gold star as an attack's (P1: one look)
+			WkFx.crit(centre(model), from, WORLD_GOLD_BRIGHT, false)
+			sparked = true
 		end
-		if not sparked then
-			impact(model, event.c == true)
+		if not sparked and sparkNear then
+			impact(model, strong)
 		end
-		-- walka-wk: a critical basic blow freezes both bodies a moment (the "Hit feel" option scales it)
-		if event.sk == nil and event.c == true and attacker and near then
-			AnimationController.Hitstop(attacker, HitFx.crit.hitstop)
-			AnimationController.Hitstop(model, HitFx.crit.hitstop)
+		-- the freeze of both bodies (at least two frames; a heavy weapon's ordinary hit longer)
+		if attacker and near and tier ~= "hurt" then
+			local weapon = weaponOf(attacker)
+			local kind = if event.sk == nil and weapon then weapon:GetAttribute("WeaponType") else nil
+			local seconds = HitFeel.hitstop(tier, if type(kind) == "string" then kind else nil, 1, share)
+			if seconds > 0 and (event.sk == nil or strong) then
+				AnimationController.Hitstop(attacker, seconds)
+				AnimationController.Hitstop(model, seconds)
+			end
 		end
-		AnimationController.MonsterHit(model, from)
-		if model:GetAttribute("MonsterId") == nil then
+		AnimationController.MonsterHit(model, from, row.lean)
+		if isPlayer then
 			AnimationController.CharacterHit(model, from, event.c == true)
 		end
-		if isMe and event.bg then
-			-- S159: a heavy blow (a boss pattern, a lethal or avoidable attack) on us
-			hurtFlash()
-			shake(0.55)
-		elseif isMe and event.c then
-			shake(0.35)
+		-- our camera: a jolt the way the blow travels
+		if mine and strong and row.shake > 0 then
+			local toward = if from then centre(model) - from else nil
+			shake(row.shake * share, toward)
+			-- walka-reakcje P5: an Elite II killed by us nudges the camera a little more
+			if tier == "kill" and model:GetAttribute("Variant") == "elite2" then
+				shake(HitFx.elite2Shake * share, toward)
+			end
+		end
+		if isMe then
+			local toward = if from then centre(model) - from else nil
+			if event.bg then
+				-- S159: a heavy blow (a boss pattern, a lethal or avoidable attack) on us
+				hurtFlash()
+				shake(0.55, toward)
+			else
+				local hp = State.Get({ "character", "hp" })
+				local maxHp = State.Get({ "derived", "values", "maxHp" })
+				local edge = if type(hp) == "number" and type(maxHp) == "number"
+					then HitFeel.hurtEdge(amount, maxHp, hp, feel, Config.LowHp.onPct)
+					else nil
+				if edge then
+					hurtEdge(edge, from)
+					shake(edge.shake, toward)
+				elseif event.c then
+					shake(row.shake, toward)
+				end
+			end
 		end
 	elseif event.ab or event.im or event.ev then
 		flash(model, SHIELD_FLASH)

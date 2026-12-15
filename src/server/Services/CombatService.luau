@@ -1382,7 +1382,7 @@ function CombatService.DealDamage(
 		-- S29: every resolved hit shows a number; an untouchable boss shows "Immune". S162e: an evading monster
 		-- (Logic/Pursuit) shows "Evade" instead.
 		local untouched = monster.invulnerable and not result.dodged
-		queueFx(targetPosition, {
+		local event: FxEvent = {
 			k = "dmg",
 			e = targetEntity.id,
 			s = if selfEntity then selfEntity.id else nil,
@@ -1392,9 +1392,15 @@ function CombatService.DealDamage(
 			im = if untouched and not monster.evading then true else nil,
 			ev = if untouched and monster.evading then true else nil,
 			sk = options and options.skill,
-		})
+		}
+		queueFx(targetPosition, event)
 		if result.amount > 0 then
 			monster:TakeDamage(result.amount, player)
+			-- walka-B: the killing blow says so (the client's hit recipe: its freeze, flash, sound and the fall); the
+			-- batch goes out after this, so the queued event still takes the flag
+			if not monster:IsAlive() then
+				event.kb = true
+			end
 		end
 		if result.dodged and not monster.invulnerable then
 			monster:AddThreat(player, 0) -- S66: a dodged hit still starts the fight and pulls the group

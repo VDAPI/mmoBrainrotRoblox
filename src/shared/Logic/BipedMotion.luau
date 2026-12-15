@@ -172,6 +172,7 @@ export type Input = {
 	action: ActionRun?,
 	hitAt: number?,
 	hitSide: string?, -- "front" | "back" | "left" | "right"
+	hitPower: number?, -- walka-B: the reaction's strength (the hit recipe's lean: a critical 1.5, the kill 1.6; nil = 1)
 	look: Vec?, -- root-space direction to the target (nil = none)
 	snap: boolean?, -- AnimLab: weights jump to their targets
 	flying: boolean?, -- a winged biped in the air (the attribute Flying): wingbeats, the legs tucked
@@ -1938,7 +1939,7 @@ function BipedMotion.step(inst: Instance, input: Input): BipedPose.Posed
 		local t = now - hitAt
 		if t >= 0 and t < HIT_HOLD + HIT_FADE then
 			local e = if t < HIT_HOLD then 1 else 1 - ease("inout", (t - HIT_HOLD) / HIT_FADE)
-			e *= (style.hitScale or 1) * (1 - (if boss then boss.castDamp else 0.5) * actionW)
+			e *= (style.hitScale or 1) * (input.hitPower or 1) * (1 - (if boss then boss.castDamp else 0.5) * actionW)
 			local name = hitList[1 + math.floor(hash01(math.floor(hitAt * 7), inst.seed) * #hitList) % #hitList]
 			local pushed = hitClip(inst, world, shift, name, t, e)
 			if pushed then
@@ -1954,7 +1955,7 @@ function BipedMotion.step(inst: Instance, input: Input): BipedPose.Posed
 				then ease("out", t / FLINCH_RISE)
 				else (1 - ease("inout", (t - FLINCH_RISE) / FLINCH_FALL)) * (1 + 0.15 * math.sin(t * 25))
 			-- an action keeps going: the flinch is lighter on a body that swings (a boss's big cast barely stirs)
-			e *= 1 - (if boss then boss.castDamp else 0.5) * actionW
+			e *= (1 - (if boss then boss.castDamp else 0.5) * actionW) * (input.hitPower or 1)
 			local f = style.flinch[hitSide]
 			if f then
 				BipedPose.turnSubtree(
