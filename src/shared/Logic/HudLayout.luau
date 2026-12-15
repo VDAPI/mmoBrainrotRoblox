@@ -12,6 +12,18 @@
 -- zone, Logic/HudZones). A saved position whose rectangle meets one falls back to the built-in place (`usable`, read
 -- by UI/HudDrag where it places a moved element and where a drag ends); `valid` does not change, so old saves load.
 
+-- HUD R02 (owner 2026-12-15: "elementy przesuwne, da się różne rzeczy usuwać, zmniejszać, zwiększać, żeby każdy
+-- dostosował GUI pod siebie"; docs/zespol/hud/R02-PLAN.md §5, package `dostosowanie`): EVERY HUD element is in
+-- ELEMENTS (its default zone, whether it may hide, its scale range) and an entry may also carry `s` (a scale in
+-- SCALE_MIN..SCALE_MAX, step SCALE_STEP) and `hidden` (only where `hide`), with or without a place (`x`, `y`). The
+-- life bar (portrait), the action bar, the menu with ☰ and the phone's attack button never hide. The layout is kept
+-- per device ("pc": PC and tablet, "phone": Logic/PhoneHud): `{ pc = { [id] = Entry }, phone = { ... } }`; an old
+-- save (one flat `{ [id] = Entry }`) reads as both (`forDevice`, `normalize`) and is written back in the new form.
+-- The layout editor (UI/Screens/HudEditor) keeps elements on the screen (`inside`), snaps them to the screen's edges
+-- and to each other (`snap`, SNAP virtual pixels) and warns (never blocks) about elements over each other
+-- (`overlaps`).
+
+local HudStack = require("./HudStack")
 local HudZones = require("./HudZones")
 local PhoneHud = require("./PhoneHud")
 
@@ -19,30 +31,97 @@ local HudLayout = {}
 
 export type Rect = { left: number, top: number, right: number, bottom: number }
 
-export type Entry = { x: number, y: number, w: number?, h: number?, s: number? }
+export type Entry = { x: number?, y: number?, w: number?, h: number?, s: number?, hidden: boolean? }
+export type Device = "pc" | "phone"
+export type Layout = { pc: { [string]: Entry }, phone: { [string]: Entry } }
 export type ElementDef = {
-	resize: boolean,
+	resize: boolean, -- sized by `w` and `h` (the quest tracker)
 	minW: number,
 	maxW: number,
 	minH: number,
 	maxH: number,
-	minS: number?, -- a scaled element (`s` instead of `w` and `h`)
+	minS: number?, -- the scale range (`s`)
 	maxS: number?,
+	zone: string, -- the built-in place on PC (a Logic/HudZones place or a Logic/HudStack.ORDER id of the column)
+	phone: string?, -- the built-in place on a phone (a Logic/PhoneHud place; nil: as `zone`)
+	hide: boolean, -- the player may hide it
+	only: Device?, -- shown on that device only
+	order: number, -- the editor's lists (top down, left to right)
 }
 
--- An event panel: moved by its grip, scaled by its corner grip (no `w` / `h`).
-local PANEL: ElementDef =
-	table.freeze({ resize = false, minW = 0, maxW = 0, minH = 0, maxH = 0, minS = 0.7, maxS = 1.5 })
+-- The scale a player gives an element (owner: 70–130%, step 5%).
+HudLayout.SCALE_MIN = 0.7
+HudLayout.SCALE_MAX = 1.3
+HudLayout.SCALE_STEP = 0.05
+-- Virtual pixels within which a dragged element snaps to an edge of the screen or of another element.
+HudLayout.SNAP = 8
+HudLayout.DEVICES = table.freeze({ "pc", "phone" } :: { Device })
 
--- The movable elements (the Hud module reads its entry by this id).
-HudLayout.ELEMENTS = table.freeze({
-	questTracker = table.freeze({ resize = true, minW = 240, maxW = 560, minH = 120, maxH = 1000 }),
-	worldEvent = PANEL, -- Hud/WorldEventPanel (the Invasion and the other world events)
-	worldBoss = PANEL, -- Hud/WorldBossPanel
-	bloodMoon = PANEL, -- Hud/BloodMoonPanel
-	tourney = PANEL, -- Hud/TourneyPanel
-	timers = PANEL, -- Hud/TimerPanel (owner 2026-12-10: the timers apart from the quest tracker)
-}) :: { [string]: ElementDef }
+type Spec = { zone: string, phone: string?, hide: boolean?, only: Device?, resize: boolean? }
+-- id -> spec, in the editor's order. `hide = false`: never hidden (life, actions, the way into the menu).
+local SPECS: { { id: string, spec: Spec } } = {
+	{ id = "portrait", spec = { zone = "portrait", hide = false } },
+	{ id = "auto", spec = { zone = "auto" } },
+	{ id = "effects", spec = { zone = "effects" } },
+	{ id = "party", spec = { zone = "party", phone = "stack" } },
+	{ id = "bark", spec = { zone = "bark" } },
+	{ id = "target", spec = { zone = "target" } },
+	{ id = "castBar", spec = { zone = "castLine", phone = "castBar" } },
+	{ id = "arena", spec = { zone = "arena", phone = "stack" } },
+	{ id = "minimap", spec = { zone = "minimap" } },
+	{ id = "menuBar", spec = { zone = "menuBar", phone = "menuToggle", hide = false } },
+	{ id = "guide", spec = { zone = "guide", phone = "navBar" } },
+	{ id = "waiting", spec = { zone = "waiting", only = "pc" } },
+	{ id = "worldBoss", spec = { zone = "worldBoss", phone = "stack" } },
+	{ id = "worldEvent", spec = { zone = "worldEvent", phone = "stack" } },
+	{ id = "bloodMoon", spec = { zone = "bloodMoon", phone = "stack" } },
+	{ id = "tourney", spec = { zone = "tourney", phone = "stack" } },
+	{ id = "elite", spec = { zone = "elite", phone = "stack" } },
+	{ id = "timers", spec = { zone = "timers", phone = "stack" } },
+	{ id = "questTracker", spec = { zone = "questTracker", phone = "stack", resize = true } },
+	{ id = "chip", spec = { zone = "chip", phone = "stack" } },
+	{ id = "card", spec = { zone = "card", only = "pc" } },
+	{ id = "chat", spec = { zone = "chatEstimate" } },
+	{ id = "actionBar", spec = { zone = "actionBar", phone = "skill1", hide = false } },
+	{ id = "potions", spec = { zone = "actionBar", phone = "potions" } },
+	{ id = "expBar", spec = { zone = "expBar" } },
+	{ id = "mail", spec = { zone = "corner", phone = "mail" } },
+	{ id = "pvp", spec = { zone = "corner", phone = "pvp" } },
+	{ id = "attack", spec = { zone = "attack", phone = "attack", hide = false, only = "phone" } },
+	{ id = "page", spec = { zone = "page", phone = "page", only = "phone" } },
+	{ id = "targetButton", spec = { zone = "targetButton", phone = "targetButton", only = "phone" } },
+	{ id = "sprint", spec = { zone = "sprint", phone = "sprint", only = "phone" } },
+	{ id = "mount", spec = { zone = "mount", phone = "mount", only = "phone" } },
+	{ id = "lureUse", spec = { zone = "lureUse", phone = "lureUse", only = "phone" } },
+}
+
+local elements: { [string]: ElementDef } = {}
+local ids: { string } = {}
+for i, item in SPECS do
+	local spec = item.spec
+	local resize = spec.resize == true
+	elements[item.id] = table.freeze({
+		resize = resize,
+		-- S156: the quest tracker's size range (virtual pixels)
+		minW = if resize then 240 else 0,
+		maxW = if resize then 560 else 0,
+		minH = if resize then 120 else 0,
+		maxH = if resize then 1000 else 0,
+		minS = HudLayout.SCALE_MIN,
+		maxS = HudLayout.SCALE_MAX,
+		zone = spec.zone,
+		phone = spec.phone,
+		hide = spec.hide ~= false,
+		only = spec.only,
+		order = i,
+	} :: ElementDef)
+	table.insert(ids, item.id)
+end
+
+-- Every HUD element by id (UI/HudSlots.bind, UI/HudDrag read their entries by it).
+HudLayout.ELEMENTS = table.freeze(elements) :: { [string]: ElementDef }
+-- The ids in the editor's order.
+HudLayout.IDS = table.freeze(ids)
 
 -- Part of an element (virtual pixels) that must stay on the screen when it is dragged off an edge.
 HudLayout.KEEP = 60
@@ -51,37 +130,80 @@ local function finite(value: any): boolean
 	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
 end
 
--- Whether `value` is a layout a client may save: known elements only, fractions in 0..1, sizes in the element's range.
+local ENTRY_KEYS = table.freeze({ x = true, y = true, w = true, h = true, s = true, hidden = true })
+
+-- Whether `entry` is a valid entry of element `id`: a place as fractions in 0..1 (both or neither), a scale in the
+-- element's range, a size only for a sized element (both, in range), `hidden` only `true` and only where it may hide.
+function HudLayout.validEntry(id: any, entry: any): boolean
+	local def = if type(id) == "string" then HudLayout.ELEMENTS[id] else nil
+	if not def or type(entry) ~= "table" then
+		return false
+	end
+	for key in entry do
+		if not ENTRY_KEYS[key] then
+			return false
+		end
+	end
+	if (entry.x == nil) ~= (entry.y == nil) then
+		return false
+	end
+	if entry.x ~= nil then
+		if not finite(entry.x) or not finite(entry.y) or entry.x < 0 or entry.x > 1 or entry.y < 0 or entry.y > 1 then
+			return false
+		end
+	end
+	if entry.s ~= nil then
+		local minS, maxS = def.minS, def.maxS
+		if not minS or not maxS or not finite(entry.s) or entry.s < minS or entry.s > maxS then
+			return false
+		end
+	end
+	if entry.w ~= nil or entry.h ~= nil then
+		if not def.resize or not finite(entry.w) or not finite(entry.h) then
+			return false
+		end
+		if entry.w < def.minW or entry.w > def.maxW or entry.h < def.minH or entry.h > def.maxH then
+			return false
+		end
+	end
+	if entry.hidden ~= nil and (entry.hidden ~= true or not def.hide) then
+		return false
+	end
+	return true
+end
+
+-- Whether `map` is a valid `{ [id] = Entry }` (known elements only, at most one entry each).
+local function validMap(map: any): boolean
+	if type(map) ~= "table" then
+		return false
+	end
+	local count = 0
+	for id, entry in map do
+		count += 1
+		if count > #HudLayout.IDS or not HudLayout.validEntry(id, entry) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Whether a table is the per-device form (`pc` / `phone` keys) rather than an old flat save.
+local function perDevice(value: { [any]: any }): boolean
+	return value.pc ~= nil or value.phone ~= nil
+end
+
+-- Whether `value` is a layout a client may save (SettingsService "hud"): the per-device form `{ pc?, phone? }` with
+-- valid entries, or an old flat `{ [id] = Entry }` (S156; still read and accepted).
 function HudLayout.valid(value: any): boolean
 	if type(value) ~= "table" then
 		return false
 	end
-	for id, entry in value do
-		local def = if type(id) == "string" then HudLayout.ELEMENTS[id] else nil
-		if not def or type(entry) ~= "table" then
+	if not perDevice(value) then
+		return validMap(value)
+	end
+	for key, map in value do
+		if (key ~= "pc" and key ~= "phone") or not validMap(map) then
 			return false
-		end
-		if not finite(entry.x) or not finite(entry.y) or entry.x < 0 or entry.x > 1 or entry.y < 0 or entry.y > 1 then
-			return false
-		end
-		for key in entry do
-			if key ~= "x" and key ~= "y" and key ~= "w" and key ~= "h" and key ~= "s" then
-				return false
-			end
-		end
-		if entry.s ~= nil then
-			local minS, maxS = def.minS, def.maxS
-			if not minS or not maxS or not finite(entry.s) or entry.s < minS or entry.s > maxS then
-				return false
-			end
-		end
-		if entry.w ~= nil or entry.h ~= nil then
-			if not def.resize or not finite(entry.w) or not finite(entry.h) then
-				return false
-			end
-			if entry.w < def.minW or entry.w > def.maxW or entry.h < def.minH or entry.h > def.maxH then
-				return false
-			end
 		end
 	end
 	return true
@@ -93,25 +215,47 @@ function HudLayout.clampSize(id: string, w: number, h: number): (number, number)
 	return math.clamp(w, def.minW, def.maxW), math.clamp(h, def.minH, def.maxH)
 end
 
--- The scale of an element clamped to its range (1 for an element without one).
+-- The scale of an element clamped to its range (1 for an unknown element or a scale that is no number).
 function HudLayout.clampScale(id: string, s: number): number
 	local def = HudLayout.ELEMENTS[id]
-	if not def or not def.minS or not def.maxS then
+	if not def or not def.minS or not def.maxS or not finite(s) then
 		return 1
 	end
 	return math.clamp(s, def.minS, def.maxS)
 end
 
--- The scale an entry gives its element (1 without one).
+-- The scale an entry gives its element (1 without one; an old save's scale past SCALE_MIN..SCALE_MAX is clamped).
 function HudLayout.scaleOf(entry: Entry?): number
-	return if entry and type(entry.s) == "number" then entry.s else 1
+	if entry and finite(entry.s) then
+		return math.clamp(entry.s :: number, HudLayout.SCALE_MIN, HudLayout.SCALE_MAX)
+	end
+	return 1
+end
+
+-- The next scale one step up (`dir` 1) or down (-1) from `s`, on the SCALE_STEP grid, within the element's range.
+function HudLayout.stepScale(id: string, s: number, dir: number): number
+	local steps = math.floor((if finite(s) then s else 1) / HudLayout.SCALE_STEP + 0.5)
+	local target = (steps + (if dir > 0 then 1 elseif dir < 0 then -1 else 0)) * HudLayout.SCALE_STEP
+	return math.floor(HudLayout.clampScale(id, target) * 100 + 0.5) / 100
+end
+
+-- Whether the player may hide element `id`.
+function HudLayout.canHide(id: string): boolean
+	local def = HudLayout.ELEMENTS[id]
+	return def ~= nil and def.hide
+end
+
+-- Whether element `id` shows on `device` at all (the phone's own buttons are not on a PC).
+function HudLayout.onDevice(id: string, device: Device): boolean
+	local def = HudLayout.ELEMENTS[id]
+	return def ~= nil and (def.only == nil or def.only == device)
 end
 
 -- The top-left corner (virtual pixels) of an element of width `w` on a screen of `screenW` x `screenH`, kept so that
 -- at least HudLayout.KEEP pixels (and the header) stay on the screen.
 function HudLayout.place(entry: Entry, w: number, screenW: number, screenH: number): (number, number)
-	local x = entry.x * screenW
-	local y = entry.y * screenH
+	local x = (entry.x or 0) * screenW
+	local y = (entry.y or 0) * screenH
 	x = math.clamp(x, HudLayout.KEEP - w, math.max(0, screenW - HudLayout.KEEP))
 	y = math.clamp(y, 0, math.max(0, screenH - HudLayout.KEEP))
 	return x, y
@@ -246,7 +390,183 @@ function HudLayout.nearestUsable(rect: Rect, w: number, h: number, touch: boolea
 	return nil, nil
 end
 
--- A copy of `layout` with element `id` set to `entry` (nil = back to the built-in place).
+-- One entry made valid for element `id` (nil when nothing is left of it or the element is unknown): unknown keys
+-- dropped, the place clamped to 0..1 (half a place dropped), the scale clamped and rounded to hundredths (1 dropped),
+-- a size clamped (only for a sized element, both or neither), `hidden` kept only where the element may hide.
+function HudLayout.cleanEntry(id: string, entry: any): Entry?
+	local def = HudLayout.ELEMENTS[id]
+	if not def or type(entry) ~= "table" then
+		return nil
+	end
+	local out: Entry = {}
+	if finite(entry.x) and finite(entry.y) then
+		out.x = math.clamp(entry.x, 0, 1)
+		out.y = math.clamp(entry.y, 0, 1)
+	end
+	if finite(entry.s) then
+		local s = math.floor(HudLayout.clampScale(id, entry.s) * 100 + 0.5) / 100
+		if s ~= 1 then
+			out.s = s
+		end
+	end
+	if def.resize and finite(entry.w) and finite(entry.h) then
+		local w, h = HudLayout.clampSize(id, entry.w, entry.h)
+		out.w, out.h = math.floor(w + 0.5), math.floor(h + 0.5)
+	end
+	if entry.hidden == true and def.hide then
+		out.hidden = true
+	end
+	return if next(out) then out else nil
+end
+
+local function cleanMap(map: any): { [string]: Entry }
+	local out: { [string]: Entry } = {}
+	if type(map) == "table" then
+		for id, entry in map do
+			if type(id) == "string" then
+				out[id] = HudLayout.cleanEntry(id, entry)
+			end
+		end
+	end
+	return out
+end
+
+-- Any saved value as the per-device form, every entry clean (HudLayout.valid of the result is always true). An old
+-- flat save (S156: one layout for every device) becomes the layout of both devices.
+function HudLayout.normalize(value: any): Layout
+	if type(value) ~= "table" then
+		return { pc = {}, phone = {} }
+	end
+	if not perDevice(value) then
+		return { pc = cleanMap(value), phone = cleanMap(value) }
+	end
+	return { pc = cleanMap(value.pc), phone = cleanMap(value.phone) }
+end
+
+-- The device a HUD is laid out for: a phone (Logic/PhoneHud.compact) or anything else (PC, tablet).
+function HudLayout.deviceOf(compact: boolean): Device
+	return if compact then "phone" else "pc"
+end
+
+-- The clean `{ [id] = Entry }` of `device` in a saved value.
+function HudLayout.forDevice(value: any, device: Device): { [string]: Entry }
+	return (HudLayout.normalize(value) :: any)[device]
+end
+
+-- The clean entry of element `id` on `device` (nil: its built-in place, size and scale, shown).
+function HudLayout.entryOf(value: any, device: Device, id: string): Entry?
+	return HudLayout.forDevice(value, device)[id]
+end
+
+-- A copy of a saved value (per-device form) with element `id` on `device` set to `entry` (nil, or an entry with
+-- nothing left: back to its built-in place).
+function HudLayout.setEntry(value: any, device: Device, id: string, entry: Entry?): Layout
+	local out = HudLayout.normalize(value)
+	local map = (out :: any)[device] :: { [string]: Entry }
+	map[id] = if entry then HudLayout.cleanEntry(id, entry) else nil
+	return out
+end
+
+-- A copy of a saved value with every element of `device` back to its built-in place (the other device kept).
+function HudLayout.resetDevice(value: any, device: Device): Layout
+	local out = HudLayout.normalize(value)
+	;(out :: any)[device] = {}
+	return out
+end
+
+-- The ids hidden on `device`, in the editor's order.
+function HudLayout.hiddenIds(value: any, device: Device): { string }
+	local map = HudLayout.forDevice(value, device)
+	local out: { string } = {}
+	for _, id in HudLayout.IDS do
+		local entry = map[id]
+		if entry and entry.hidden then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- The top-left corner of a w x h element moved to (x, y), kept whole on a screenW x screenH layer (pinned to the
+-- top-left edge when it is larger than the layer).
+function HudLayout.inside(x: number, y: number, w: number, h: number, screenW: number, screenH: number): (number, number)
+	return math.clamp(x, 0, math.max(0, screenW - w)), math.clamp(y, 0, math.max(0, screenH - h))
+end
+
+-- Whether two rectangles overlap (touching edges do not).
+function HudLayout.meets(a: Rect, b: Rect): boolean
+	return a.left < b.right and b.left < a.right and a.top < b.bottom and b.top < a.bottom
+end
+
+-- The pairs of elements over each other, as { id, id } sorted (the editor's warning; it never blocks a save). With
+-- `only`, just the pairs that hold one of those ids (the elements the player changed: the built-in HUD may stack a
+-- frame in another's box).
+function HudLayout.overlaps(rects: { [string]: Rect }, only: { [string]: boolean }?): { { string } }
+	local list: { string } = {}
+	for id in rects do
+		table.insert(list, id)
+	end
+	table.sort(list)
+	local out: { { string } } = {}
+	for i = 1, #list do
+		for j = i + 1, #list do
+			local a, b = list[i], list[j]
+			if (not only or only[a] or only[b]) and HudLayout.meets(rects[a], rects[b]) then
+				table.insert(out, { a, b })
+			end
+		end
+	end
+	return out
+end
+
+-- One axis of `snap`: the shift (nearest within `threshold`) that puts the element's low edge, centre or high edge on
+-- one of `lines`, and the line it lands on.
+local function snapAxis(low: number, size: number, lines: { number }, threshold: number): (number, number?)
+	local best, bestLine = 0, nil :: number?
+	local bestDistance = threshold + 1e-6
+	for _, line in lines do
+		for _, edge in { low, low + size / 2, low + size } do
+			local d = line - edge
+			if math.abs(d) < bestDistance then
+				best, bestLine, bestDistance = d, line, math.abs(d)
+			end
+		end
+	end
+	return best, bestLine
+end
+
+-- Where a dragged element whose rectangle is `rect` snaps on a screenW x screenH layer: its edges or centre within
+-- `threshold` (HudLayout.SNAP) virtual pixels of the screen's edges, the HUD's margin (HudStack.MARGIN), the screen's
+-- centre or the edges of `others` (touching, or HudStack.GAP apart) move onto them. Returns the new top-left corner
+-- (kept whole on the screen) and the lines it snapped to (nil on an axis that did not snap), for the editor's guides.
+function HudLayout.snap(
+	rect: Rect,
+	others: { Rect },
+	screenW: number,
+	screenH: number,
+	threshold: number?
+): (number, number, number?, number?)
+	local limit = threshold or HudLayout.SNAP
+	local margin, gap = HudStack.MARGIN, HudStack.GAP
+	local xs = { 0, margin, screenW / 2, screenW - margin, screenW }
+	local ys = { 0, margin, screenH / 2, screenH - margin, screenH }
+	for _, o in others do
+		for _, v in { o.left, o.right, o.left - gap, o.right + gap, (o.left + o.right) / 2 } do
+			table.insert(xs, v)
+		end
+		for _, v in { o.top, o.bottom, o.top - gap, o.bottom + gap, (o.top + o.bottom) / 2 } do
+			table.insert(ys, v)
+		end
+	end
+	local w, h = rect.right - rect.left, rect.bottom - rect.top
+	local dx, lineX = snapAxis(rect.left, w, xs, limit)
+	local dy, lineY = snapAxis(rect.top, h, ys, limit)
+	local x, y = HudLayout.inside(rect.left + dx, rect.top + dy, w, h, screenW, screenH)
+	return x, y, lineX, lineY
+end
+
+-- A copy of a flat `{ [id] = Entry }` (one device's) with element `id` set to `entry` (nil = back to the built-in
+-- place); unknown ids are dropped.
 function HudLayout.with(layout: any, id: string, entry: Entry?): { [string]: Entry }
 	local out: { [string]: Entry } = {}
 	if type(layout) == "table" then

@@ -14,6 +14,7 @@ local HudLayout = require("../src/shared/Logic/HudLayout")
 local HudStack = require("../src/shared/Logic/HudStack")
 local Locale = require("../src/shared/Util/Locale")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
+local Rng = require("../src/shared/Logic/Rng")
 local T = require("./Test")
 local UiScale = require("../src/shared/Logic/UiScale")
 
@@ -24,7 +25,7 @@ T.describe("HUD layout (S156)", function()
 		T.expect(HudLayout.valid({ questTracker = { x = 0.5, y = 0.2, w = 300, h = 400 } })).toBe(true)
 	end)
 	T.it("refuses unknown elements, fields and values out of range", function()
-		T.expect(HudLayout.valid({ minimap = { x = 0, y = 0 } })).toBe(false)
+		T.expect(HudLayout.valid({ junk = { x = 0, y = 0 } })).toBe(false)
 		T.expect(HudLayout.valid({ questTracker = { x = 1.5, y = 0 } })).toBe(false)
 		T.expect(HudLayout.valid({ questTracker = { x = 0 / 0, y = 0 } })).toBe(false)
 		T.expect(HudLayout.valid({ questTracker = { x = 0, y = 0, w = 10, h = 400 } })).toBe(false)
@@ -87,10 +88,12 @@ T.describe("HUD layout (S156)", function()
 			T.expect(HudLayout.valid({ [id] = { x = 0.1, y = 0.6, s = 3 } })).toBe(false)
 			T.expect(HudLayout.valid({ [id] = { x = 0.1, y = 0.6, s = 0 / 0 } })).toBe(false)
 		end
-		T.expect(HudLayout.valid({ questTracker = { x = 0, y = 0, s = 1 } })).toBe(false)
-		T.expect(HudLayout.clampScale("worldEvent", 9)).toBe(1.5)
+		-- HUD R02 (dostosowanie): every element scales 0.70–1.30, the tracker too
+		T.expect(HudLayout.valid({ questTracker = { x = 0, y = 0, s = 1 } })).toBe(true)
+		T.expect(HudLayout.clampScale("worldEvent", 9)).toBe(1.3)
 		T.expect(HudLayout.clampScale("worldEvent", 0.1)).toBe(0.7)
-		T.expect(HudLayout.clampScale("questTracker", 2)).toBe(1)
+		T.expect(HudLayout.clampScale("questTracker", 2)).toBe(1.3)
+		T.expect(HudLayout.clampScale("junk", 2)).toBe(1)
 		T.expect(HudLayout.scaleOf(nil)).toBe(1)
 		local e = HudLayout.entryAt(100, 400, 1000, 800, nil, nil, 1.234)
 		T.expect(e).toEqual({ x = 0.1, y = 0.5, s = 1.23 })
@@ -265,6 +268,195 @@ local function clashes(all: { [string]: Rect }): { string }
 	end
 	return out
 end
+
+T.describe("HUD layout: every element, per device (HUD R02 dostosowanie, owner 2026-12-15)", function()
+	T.it("lists every HUD element with a zone, and the ones that never hide", function()
+		T.expect(#HudLayout.IDS).toBe(33)
+		local seen: { [string]: boolean } = {}
+		for _, id in HudLayout.IDS do
+			T.expect(seen[id]).toBeNil()
+			seen[id] = true
+			local def = HudLayout.ELEMENTS[id]
+			T.expect(type(def.zone)).toBe("string")
+			T.expect(def.minS).toBe(HudLayout.SCALE_MIN)
+			T.expect(def.maxS).toBe(HudLayout.SCALE_MAX)
+			-- every element has a name in the editor in both languages
+			T.expect(Locale.has(`hud.layout.el.{id}`, "pl")).toBe(true)
+			T.expect(Locale.has(`hud.layout.el.{id}`, "en")).toBe(true)
+		end
+		for id in HudLayout.ELEMENTS do
+			T.expect(seen[id]).toBe(true)
+		end
+		-- the column's ids and the old movable elements are all here
+		for _, id in HudStack.ORDER do
+			T.expect(HudLayout.ELEMENTS[id] ~= nil).toBe(true)
+		end
+		-- life, actions and the way into the menu never hide
+		for _, id in { "portrait", "actionBar", "menuBar", "attack" } do
+			T.expect(HudLayout.canHide(id)).toBe(false)
+			T.expect(HudLayout.valid({ [id] = { hidden = true } })).toBe(false)
+		end
+		for _, id in { "minimap", "questTracker", "auto", "chat", "expBar", "potions" } do
+			T.expect(HudLayout.canHide(id)).toBe(true)
+			T.expect(HudLayout.valid({ [id] = { hidden = true } })).toBe(true)
+		end
+		T.expect(HudLayout.canHide("junk")).toBe(false)
+		T.expect(HudLayout.onDevice("attack", "pc")).toBe(false)
+		T.expect(HudLayout.onDevice("attack", "phone")).toBe(true)
+		T.expect(HudLayout.onDevice("card", "phone")).toBe(false)
+		T.expect(HudLayout.onDevice("minimap", "phone")).toBe(true)
+	end)
+
+	T.it("accepts a scale, a hidden flag and the per-device form; refuses the rest", function()
+		T.expect(HudLayout.valid({ minimap = { s = 0.85 } })).toBe(true)
+		T.expect(HudLayout.valid({ minimap = { x = 0.5, y = 0.1, s = 1.3, hidden = true } })).toBe(true)
+		T.expect(HudLayout.valid({ minimap = { s = 1.35 } })).toBe(false)
+		T.expect(HudLayout.valid({ minimap = { s = 0.65 } })).toBe(false)
+		T.expect(HudLayout.valid({ minimap = { hidden = false } })).toBe(false)
+		T.expect(HudLayout.valid({ minimap = { hidden = 1 } })).toBe(false)
+		T.expect(HudLayout.valid({ minimap = { x = 0.5 } })).toBe(false) -- half a place
+		T.expect(HudLayout.valid({ minimap = { w = 300, h = 300 } })).toBe(false) -- not a sized element
+		T.expect(HudLayout.valid({ pc = {}, phone = {} })).toBe(true)
+		T.expect(HudLayout.valid({ pc = { minimap = { s = 0.8 } } })).toBe(true)
+		T.expect(HudLayout.valid({ phone = { attack = { x = 0.8, y = 0.7, s = 1.1 } } })).toBe(true)
+		T.expect(HudLayout.valid({ pc = {}, tablet = {} })).toBe(false)
+		T.expect(HudLayout.valid({ pc = { minimap = { s = 0.8 } }, minimap = { s = 0.8 } })).toBe(false)
+		T.expect(HudLayout.valid({ pc = "x" })).toBe(false)
+		T.expect(HudLayout.valid({ pc = { [1] = { s = 1 } } })).toBe(false)
+		T.expect(HudLayout.valid({ pc = { junk = {} } })).toBe(false)
+	end)
+
+	T.it("reads an old flat save as both devices and writes the per-device form", function()
+		local old = { questTracker = { x = 0.7, y = 0.3, w = 300, h = 400 }, worldEvent = { x = 0.1, y = 0.5, s = 1.5 } }
+		T.expect(HudLayout.valid(old)).toBe(false) -- 1.5 is past the new range: never sent again as it is
+		local now = HudLayout.normalize(old)
+		T.expect(HudLayout.valid(now)).toBe(true)
+		T.expect(now.pc.questTracker).toEqual({ x = 0.7, y = 0.3, w = 300, h = 400 })
+		T.expect(now.phone.questTracker).toEqual({ x = 0.7, y = 0.3, w = 300, h = 400 })
+		T.expect(now.pc.worldEvent).toEqual({ x = 0.1, y = 0.5, s = 1.3 })
+		-- the old scale still reads, clamped
+		T.expect(HudLayout.scaleOf(old.worldEvent)).toBe(1.3)
+		T.expect(HudLayout.entryOf(old, "phone", "worldEvent")).toEqual({ x = 0.1, y = 0.5, s = 1.3 })
+		-- junk is dropped, half places and scales of 1 vanish, an entry with nothing left is gone
+		local messy = { minimap = { x = 0.2, s = 1, hidden = false, z = 3 }, junk = { x = 0, y = 0 }, portrait = { hidden = true } }
+		T.expect(HudLayout.normalize(messy)).toEqual({ pc = {}, phone = {} })
+		T.expect(HudLayout.normalize(nil)).toEqual({ pc = {}, phone = {} })
+		T.expect(HudLayout.normalize({ pc = { minimap = { x = 2, y = -1, s = 0.849 } } }).pc.minimap).toEqual({
+			x = 1,
+			y = 0,
+			s = 0.85,
+		})
+	end)
+
+	T.it("keeps the phone's layout apart from the PC's", function()
+		local value = HudLayout.setEntry({}, "phone", "minimap", { x = 0.6, y = 0.05, s = 0.8 })
+		T.expect(value.phone.minimap).toEqual({ x = 0.6, y = 0.05, s = 0.8 })
+		T.expect(value.pc.minimap).toBeNil()
+		value = HudLayout.setEntry(value, "pc", "chat", { hidden = true })
+		T.expect(HudLayout.hiddenIds(value, "pc")).toEqual({ "chat" })
+		T.expect(HudLayout.hiddenIds(value, "phone")).toEqual({})
+		T.expect(HudLayout.valid(value)).toBe(true)
+		-- a hidden flag where it may not hide is dropped, not saved
+		value = HudLayout.setEntry(value, "pc", "portrait", { hidden = true })
+		T.expect(value.pc.portrait).toBeNil()
+		value = HudLayout.setEntry(value, "phone", "minimap", nil)
+		T.expect(value.phone.minimap).toBeNil()
+		T.expect(value.pc.chat).toEqual({ hidden = true })
+		local reset = HudLayout.resetDevice(value, "pc")
+		T.expect(reset.pc).toEqual({})
+		T.expect(HudLayout.deviceOf(true)).toBe("phone")
+		T.expect(HudLayout.deviceOf(false)).toBe("pc")
+	end)
+
+	T.it("steps the scale by 5% within 70–130%", function()
+		T.expect(HudLayout.stepScale("minimap", 1, 1)).toBe(1.05)
+		T.expect(HudLayout.stepScale("minimap", 1, -1)).toBe(0.95)
+		T.expect(HudLayout.stepScale("minimap", 1.3, 1)).toBe(1.3)
+		T.expect(HudLayout.stepScale("minimap", 0.7, -1)).toBe(0.7)
+		T.expect(HudLayout.stepScale("minimap", 1.234, 1)).toBe(1.3) -- onto the grid first (1.25), then a step
+		local s = 1
+		for _ = 1, 20 do
+			s = HudLayout.stepScale("minimap", s, -1)
+		end
+		T.expect(s).toBe(0.7)
+		for _ = 1, 20 do
+			s = HudLayout.stepScale("minimap", s, 1)
+			T.expect(HudLayout.valid({ minimap = { s = s } })).toBe(true)
+		end
+		T.expect(s).toBe(1.3)
+	end)
+
+	T.it("keeps an element whole on the screen", function()
+		T.expect({ HudLayout.inside(-50, -10, 200, 100, 1000, 800) }).toEqual({ 0, 0 })
+		T.expect({ HudLayout.inside(950, 790, 200, 100, 1000, 800) }).toEqual({ 800, 700 })
+		T.expect({ HudLayout.inside(300, 200, 2000, 100, 1000, 800) }).toEqual({ 0, 200 })
+	end)
+
+	T.it("snaps to the screen's edges and to other elements within 8 px", function()
+		local W, H = 1920, 1022
+		-- 5 px from the left edge: onto it
+		local x, y, lx, ly = HudLayout.snap({ left = 5, top = 300, right = 205, bottom = 400 }, {}, W, H)
+		T.expect(x).toBe(0)
+		T.expect(lx).toBe(0)
+		T.expect(y).toBe(300)
+		T.expect(ly).toBeNil()
+		-- 4 px from the margin line: onto the margin
+		x = HudLayout.snap({ left = 26, top = 300, right = 226, bottom = 400 }, {}, W, H)
+		T.expect(x).toBe(HudStack.MARGIN)
+		-- the right edge 6 px from the screen's right edge
+		x = HudLayout.snap({ left = 1714, top = 300, right = 1914, bottom = 400 }, {}, W, H)
+		T.expect(x).toBe(1720)
+		-- under a neighbour: GAP below its bottom, its left edge lined up
+		local other = { left = 500, top = 100, right = 800, bottom = 200 }
+		x, y = HudLayout.snap({ left = 503, top = 211, right = 703, bottom = 311 }, { other }, W, H)
+		T.expect(x).toBe(500)
+		T.expect(y).toBe(200 + HudStack.GAP)
+		-- 20 px away: no snap
+		x, y, lx, ly = HudLayout.snap({ left = 900, top = 500, right = 1000, bottom = 560 }, { other }, W, H)
+		T.expect(x).toBe(900)
+		T.expect(y).toBe(500)
+		T.expect(lx).toBeNil()
+		T.expect(ly).toBeNil()
+		-- a snap never puts the element off the screen
+		x, y = HudLayout.snap({ left = -40, top = -30, right = 160, bottom = 70 }, {}, W, H)
+		T.expect(x).toBe(0)
+		T.expect(y).toBe(0)
+	end)
+
+	T.it("warns about elements over each other, only the changed ones when asked", function()
+		local rects = {
+			minimap = { left = 0, top = 0, right = 100, bottom = 100 },
+			chat = { left = 50, top = 50, right = 150, bottom = 150 },
+			portrait = { left = 100, top = 0, right = 200, bottom = 50 }, -- touches the minimap only
+			auto = { left = 120, top = 20, right = 160, bottom = 60 }, -- in the portrait and the chat
+		}
+		T.expect(HudLayout.overlaps(rects)).toEqual({ { "auto", "chat" }, { "auto", "portrait" }, { "chat", "minimap" } })
+		T.expect(HudLayout.overlaps(rects, { minimap = true })).toEqual({ { "chat", "minimap" } })
+		T.expect(HudLayout.overlaps(rects, {})).toEqual({})
+		T.expect(HudLayout.meets(rects.minimap, rects.portrait)).toBe(false)
+	end)
+
+	T.it("normalize always gives a valid layout (L4: 300 random saves)", function()
+		local rng = Rng.new(1215)
+		local keys = { "x", "y", "w", "h", "s", "hidden", "z" }
+		for _ = 1, 300 do
+			local value: { [string]: any } = {}
+			for _ = 1, rng:int(0, 6) do
+				local id = if rng:next() < 0.9 then HudLayout.IDS[rng:int(1, #HudLayout.IDS)] else "junk"
+				local entry: { [string]: any } = {}
+				for _, key in keys do
+					if rng:next() < 0.5 then
+						entry[key] = if key == "hidden" then rng:next() < 0.7 else rng:next() * 3 - 0.5
+					end
+				end
+				value[id] = entry
+			end
+			local out = HudLayout.normalize(if rng:next() < 0.5 then value else { pc = value })
+			T.expect(HudLayout.valid(out)).toBe(true)
+			T.expect(HudLayout.normalize(out)).toEqual(out)
+		end
+	end)
+end)
 
 T.describe("HUD column and corner (owner 2026-10-21)", function()
 	T.it("the corner's buttons stand apart: the mail in its own slot under the PvP toggle", function()
