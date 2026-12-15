@@ -1,28 +1,32 @@
-"""miasto.strzelnica v1: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
+"""miasto.strzelnica v2: "Gniazdo Sokolnikow" (Falconers' Nest), the Hunter class landmark at the Meadows gate.
 
-An ancient tree grown into a broken piece of the city wall; a spiral stair around the trunk climbs to a lookout deck
-with a huge carved falcon head (gilded beak over the edge, green glowing eyes) and fanned carved wings; a hunters' hut
-on the deck, a rope bridge to a wooden watchtower above the archery range; at the trunk a vendor counter under a hide
-awning, straw targets with arrows, bow rack, hay bales, an antler gate as the entrance; green lanterns (#5FAF4A).
+Style C "Chlodny zmierzch" (docs/wyglad/STYL.md). An ancient tree stands on a raised stone terrace (retaining wall
+of fitted blocks, stairs down to the range) and grows into a broken piece of the city wall; its roots pour over the
+terrace edge down to the plaza. A spiral stair climbs the trunk to a lookout deck; a big carved falcon head of dark
+wood (matte brass beak, small green eyes) juts out in front of the crown towards the gate and the market, its long
+feather wings spread almost flat. Broken, layered leaf masses in cold dark greens with hanging moss and lianas;
+hunters' hut on the deck, rope bridge to a watchtower; at the foot of the terrace a vendor counter, straw targets,
+bow rack, a few hay bales, an antler gate as the entrance; warm lanterns (#FFB35C).
 
-Units: 1 Blender unit = 1 stud, Z up, entrance towards -Y, plaza about 70 x 60 centred on the origin.
-GLB is exported Y up (glTF), so Blender -Y is Roblox +Z... the exporter maps Blender (x, y, z) to glTF (x, z, -y).
+Units: 1 Blender unit = 1 stud, Z up, entrance towards -Y, plaza about 70 x 60 centred on the origin (plaza z = 0,
+terrace top z = ZT). Every exported mesh holds one material and is named strzelnica_<zone>_<mat>__<RobloxMaterial>.
+GLB is exported Y up (glTF): Blender (x, y, z) -> glTF/Roblox (x, z, -y), so Blender -Y is Roblox +Z.
 
-    python3 build.py                 build + export v01.glb + print triangle counts
-    python3 build.py --shot 1|2|3    build + render v01_<n>.png (Cycles CPU)
+    python3 build.py                 build + export v02.glb + print triangle counts
+    python3 build.py --shot 1|2|3    build + render v02_<n>.png (Cycles CPU)
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Matrix, Euler, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = 'v01'
+VER = 'v02'
 argv = sys.argv[1:]
 SHOT = int(argv[argv.index('--shot') + 1]) if '--shot' in argv else 0
 SAMPLES = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 32
+OUT = argv[argv.index('--out') + 1] if '--out' in argv else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 R = random.Random(1307)
-noise.seed_set(11) if hasattr(noise, 'seed_set') else None
 
 # ---------------------------------------------------------------------------------------------------- materials
 
@@ -34,38 +38,44 @@ def hexc(h):
 
 
 MATDEFS = {
-    # name: (hex, roughness, metallic, emission strength)
-    'bark': ('#4A3426', 0.92, 0, 0),
-    'bark_dark': ('#36261C', 0.95, 0, 0),
-    'moss': ('#4E6B2A', 0.95, 0, 0),
-    'moss_light': ('#62813A', 0.95, 0, 0),
-    'stone': ('#8A8070', 0.9, 0, 0),
-    'stone_dark': ('#6B6356', 0.92, 0, 0),
-    'wood': ('#5A3F2C', 0.85, 0, 0),
-    'wood_dark': ('#3F2C20', 0.88, 0, 0),
-    'wood_light': ('#7A5A3E', 0.8, 0, 0),
-    'carved': ('#9A7A55', 0.7, 0, 0),
-    'carved_dark': ('#5E4530', 0.75, 0, 0),
-    'gold': ('#C9A24A', 0.35, 0.7, 0),
-    'leaf': ('#3D5E2A', 0.85, 0, 0),
-    'leaf_light': ('#557A33', 0.85, 0, 0),
-    'leaf_dark': ('#2C4520', 0.9, 0, 0),
-    'rope': ('#8C7650', 0.9, 0, 0),
-    'hay': ('#C9A55A', 0.95, 0, 0),
-    'hay_dark': ('#9A7B3E', 0.95, 0, 0),
-    'tgt_cream': ('#DDD1AE', 0.85, 0, 0),
-    'tgt_black': ('#2E2622', 0.85, 0, 0),
-    'tgt_red': ('#8E2F24', 0.8, 0, 0),
-    'hide': ('#8A6844', 0.9, 0, 0),
-    'hide_dark': ('#6A4E33', 0.9, 0, 0),
-    'hide_pale': ('#B39A74', 0.9, 0, 0),
-    'bone': ('#C9B994', 0.6, 0, 0),
-    'iron': ('#2F2F34', 0.55, 0.6, 0),
-    'cloth': ('#3E6E34', 0.85, 0, 0),
-    'feather': ('#E6DFCF', 0.8, 0, 0),
-    'roof': ('#4B3A2E', 0.9, 0, 0),
-    'glow': ('#5FAF4A', 0.5, 0, 9.0),
-    'eye': ('#7FDA5E', 0.3, 0, 14.0),
+    # name: (hex, roughness, metallic, emission strength, Roblox material); colours from docs/wyglad/STYL.md
+    'bark': ('#4A3A2E', 0.92, 0, 0, 'Wood'),
+    'bark_dark': ('#2E2219', 0.95, 0, 0, 'Wood'),
+    'moss': ('#3F6136', 0.95, 0, 0, 'Grass'),
+    'moss_hang': ('#55624A', 0.95, 0, 0, 'Fabric'),
+    'stone': ('#8E8C88', 0.9, 0, 0, 'Slate'),
+    'stone_dark': ('#5E5C59', 0.92, 0, 0, 'Slate'),
+    'stone_light': ('#A7A49D', 0.88, 0, 0, 'Slate'),
+    'mortar': ('#3E3C39', 0.95, 0, 0, 'Concrete'),
+    'rock': ('#5C6168', 0.9, 0, 0, 'Rock'),
+    'rock_dark': ('#4E545B', 0.92, 0, 0, 'Rock'),
+    'earth': ('#5F5242', 0.95, 0, 0, 'Ground'),
+    'grass': ('#557A45', 0.95, 0, 0, 'Grass'),
+    'wood': ('#5A4433', 0.85, 0, 0, 'WoodPlanks'),
+    'wood_dark': ('#3B2A1F', 0.88, 0, 0, 'Wood'),
+    'wood_light': ('#6E5640', 0.8, 0, 0, 'WoodPlanks'),
+    'carved': ('#3B2A1F', 0.75, 0, 0, 'Wood'),
+    'carved_dark': ('#2A1E16', 0.8, 0, 0, 'Wood'),
+    'carved_mid': ('#4E3A2B', 0.75, 0, 0, 'Wood'),
+    'brass': ('#9A7A48', 0.6, 0.5, 0, 'SmoothPlastic'),
+    'leaf_a': ('#24442F', 0.85, 0, 0, 'SmoothPlastic'),
+    'leaf_b': ('#203C2A', 0.88, 0, 0, 'SmoothPlastic'),
+    'leaf_c': ('#2B4C35', 0.85, 0, 0, 'SmoothPlastic'),
+    'rope': ('#7D6E55', 0.9, 0, 0, 'Fabric'),
+    'hay': ('#A8915E', 0.95, 0, 0, 'Fabric'),
+    'hay_dark': ('#7F6C45', 0.95, 0, 0, 'Fabric'),
+    'cream': ('#CFC7B6', 0.85, 0, 0, 'Fabric'),
+    'tgt_black': ('#2A2724', 0.85, 0, 0, 'Fabric'),
+    'tgt_red': ('#8E3A2A', 0.85, 0, 0, 'Fabric'),
+    'hide': ('#7A5E45', 0.9, 0, 0, 'Fabric'),
+    'hide_dark': ('#5C4634', 0.9, 0, 0, 'Fabric'),
+    'hide_pale': ('#A08C70', 0.9, 0, 0, 'Fabric'),
+    'bone': ('#C9B89A', 0.6, 0, 0, 'SmoothPlastic'),
+    'iron': ('#1E1E22', 0.55, 0.5, 0, 'SmoothPlastic'),
+    'cloth': ('#1E2A44', 0.85, 0, 0, 'Fabric'),
+    'roof': ('#343B47', 0.9, 0, 0, 'Slate'),
+    'glow': ('#FFB35C', 0.5, 0, 4.5, 'Neon'),
+    'eye': ('#7FDA5E', 0.3, 0, 3.0, 'Neon'),
 }
 MATS = {}
 MAT_ORDER = list(MATDEFS)
@@ -89,7 +99,7 @@ def make_mat(name, hx, rough, metal, emit):
     return m
 
 
-for k, (hx, ro, me, em) in MATDEFS.items():
+for k, (hx, ro, me, em, _rb) in MATDEFS.items():
     MATS[k] = make_mat(k, hx, ro, me, em)
 MI = {k: i for i, k in enumerate(MAT_ORDER)}
 
@@ -293,10 +303,150 @@ def moss_up(base, thr=0.55, alt='moss'):
 def J(a):
     return R.uniform(-a, a)
 
-# ---------------------------------------------------------------------------------------------------- tree
+LIFT = [Matrix()]  # base transform for the parts standing on the terrace
 
+
+def lifted(on):
+    LIFT[0] = Matrix.Translation((0, 0, ZT)) if on else Matrix()
+    XF[0] = LIFT[0]
+
+
+def local(fn, Mx):
+    XF[0] = LIFT[0] @ Mx
+    fn()
+    XF[0] = LIFT[0]
+
+
+def slab(loc, size, mat, rot_z=0.0, omit='+y'):
+    """Box without one hidden face (omit: '+y', '-y', '-z' or None) -> 10 triangles instead of 12."""
+    sx, sy, sz = size[0] / 2, size[1] / 2, size[2] / 2
+    v = [(-sx, -sy, -sz), (sx, -sy, -sz), (sx, sy, -sz), (-sx, sy, -sz),
+         (-sx, -sy, sz), (sx, -sy, sz), (sx, sy, sz), (-sx, sy, sz)]
+    f = {'-z': (3, 2, 1, 0), '+z': (4, 5, 6, 7), '-y': (0, 1, 5, 4), '+y': (2, 3, 7, 6),
+         '-x': (3, 0, 4, 7), '+x': (1, 2, 6, 5)}
+    faces = [fc for k, fc in f.items() if k != omit]
+    return add_mesh(v, faces, mat, M(loc, (0, 0, rot_z)))
+
+
+def leaf_mass(c, r, h, mat, rng, rot=None):
+    """Broken, faceted leaf mass: 3 jittered octagon rings (narrow bottom, wide middle, narrow top), 44 triangles."""
+    n = 8
+    rot = rng.uniform(0, 6.28) if rot is None else rot
+    verts = []
+    for rr, zz in ((0.55, -0.5), (1.0, 0.0), (0.42, 0.5)):
+        for k in range(n):
+            a = rot + 2 * math.pi * k / n + rng.uniform(-0.18, 0.18)
+            j = rng.uniform(0.75, 1.2)
+            verts.append((c[0] + math.cos(a) * r * rr * j, c[1] + math.sin(a) * r * rr * j,
+                          c[2] + h * zz + rng.uniform(-0.18, 0.18) * h))
+    faces = [tuple(reversed(range(n))), tuple(range(2 * n, 3 * n))]
+    for ring in range(2):
+        for k in range(n):
+            o = ring * n
+            faces.append((o + k, o + (k + 1) % n, o + n + (k + 1) % n, o + n + k))
+    return add_mesh(verts, faces, mat)
+
+
+def basis_M(loc, y_dir, z_hint):
+    """Matrix whose local +Y points along y_dir and local +Z as close as possible to z_hint."""
+    Y = Vector(y_dir).normalized()
+    Z = Vector(z_hint)
+    Z = (Z - Y * Z.dot(Y)).normalized()
+    X = Y.cross(Z)
+    Mx = Matrix((X, Y, Z)).transposed().to_4x4()
+    Mx.translation = Vector(loc)
+    return Mx
+
+
+# ---------------------------------------------------------------------------------------------------- terrace (plaza z = 0)
+
+ZT = 7.0          # terrace top above the plaza
+EY = 2.0          # terrace front edge (retaining wall face), y
+TX0, TX1 = -16.0, 37.0
+TY1 = 26.0
+SXC = -5.5        # centre of the stair from the plaza up to the terrace
+SW = 5.0          # its width
+N_TS = 14         # steps
+RUN = 0.8
+
+use('base')
+# body of the terrace: dark mortar core, earth top
+outline = [(TX0, EY), (TX1, EY), (TX1 + 1.5, 10.0), (TX1 + 0.5, TY1), (TX0 - 1.0, TY1), (TX0 - 2.5, 12.0)]
+prism(outline, -0.6, ZT, 'mortar', top_mat='earth')
+# grass patches on the top
+for k in range(7):
+    cx, cy = R.uniform(TX0 + 3, TX1 - 3), R.uniform(EY + 3, TY1 - 2)
+    if abs(cx - 9) < 7 and abs(cy - 13) < 7:
+        continue
+    poly = [(cx + math.cos(2 * math.pi * q / 7) * R.uniform(2.0, 4.0), cy + math.sin(2 * math.pi * q / 7) * R.uniform(1.5, 3.0))
+            for q in range(7)]
+    add_mesh([(x, y, ZT + 0.04) for x, y in poly], [tuple(range(7))], 'grass')
+
+# retaining wall: fitted blocks in 3 stone shades over the dark mortar (the gaps read as joints)
+ROW_H = 1.8
+
+
+def block_course(x0, x1, y_face, z0, z1, rot_z=0.0, cx=0.0, cy=0.0, skip=None):
+    """Rows of blocks on a face along +X (local), protruding towards -Y; optional rotation about (cx, cy)."""
+    nrow = max(1, round((z1 - z0) / ROW_H))
+    rh = (z1 - z0) / nrow
+    Rz = Matrix.Rotation(math.radians(rot_z), 4, 'Z')
+    for row in range(nrow):
+        x = x0 + (R.uniform(0.3, 1.4) if row % 2 else 0.0)
+        while x < x1 - 0.4:
+            w = min(R.uniform(2.6, 4.2), x1 - x)
+            if w < 0.8:
+                break
+            xm = x + w / 2
+            if skip and skip(xm):
+                x += w
+                continue
+            zc = z0 + rh * (row + 0.5)
+            p = Rz @ Vector((xm, y_face - 0.2 + R.uniform(-0.05, 0.08), zc))
+            mat = R.choices(('stone', 'stone_dark', 'stone_light'), (5, 4, 1))[0]
+            slab((p.x + cx, p.y + cy, p.z), (w - 0.2, 0.55, rh - 0.18), mat, rot_z=rot_z + R.uniform(-1, 1))
+            x += w
+
+
+# front face (gap for the stair)
+block_course(TX0, TX1, EY, 0.0, ZT, skip=lambda xm: abs(xm - SXC) < SW / 2 + 0.4)
+# coping stones along the top edge
+x = TX0
+while x < TX1:
+    w = R.uniform(2.6, 3.6)
+    if abs(x + w / 2 - SXC) > SW / 2 + 0.8:
+        slab((x + w / 2, EY - 0.05, ZT + 0.28), (w - 0.12, 1.5, 0.56), R.choice(('stone_light', 'stone')), omit='-z')
+    x += w
+# rocky left flank and corners (faceted rock instead of blocks)
+for (cx, cy, cz, sx, sy, sz) in ((TX0 - 1.6, 4.5, 2.6, 3.4, 3.0, 3.4), (TX0 - 2.4, 10.5, 3.4, 3.0, 4.2, 4.0),
+                                 (TX0 - 1.8, 17.5, 3.0, 3.2, 4.0, 3.8), (TX0 - 0.6, 23.5, 2.6, 3.0, 3.0, 3.2),
+                                 (TX1 + 1.4, 4.0, 2.4, 2.8, 2.6, 3.0), (TX1 + 1.8, 14.0, 3.2, 2.8, 4.5, 3.8)):
+    blob((cx, cy, cz), (sx, sy, sz), 1, R.choice(('rock', 'rock_dark')), amp=0.3, freq=0.9, smooth=False,
+         seed=cx + cy)
+# boulders at the foot of the retaining wall
+for k in range(5):
+    bx = R.uniform(TX0 + 2, TX1 - 2)
+    if abs(bx - SXC) < 5 or 14 < bx < 30:
+        continue
+    blob((bx, EY - 1.4, 0.4), (R.uniform(0.9, 1.5), 0.9, 0.8), 1, 'rock_dark', amp=0.25, smooth=False, seed=bx)
+
+# stair from the plaza up to the terrace, with stone cheek walls
+for i in range(N_TS):
+    zt = (i + 1) * ZT / N_TS
+    y = EY - (N_TS - i) * RUN + RUN / 2
+    slab((SXC, y + 0.1, zt - 0.3), (SW, RUN + 0.2, 0.6), 'stone_light' if i % 3 else 'stone', omit='+y')
+    slab((SXC, y + 0.1, (zt - 0.6) / 2), (SW - 0.4, RUN + 0.2, max(0.1, zt - 0.6)), 'mortar', omit='+y')
+for sx in (-1, 1):
+    x = SXC + sx * (SW / 2 + 0.45)
+    poly = [(EY - N_TS * RUN - 0.4, 0.0), (EY + 0.3, 0.0), (EY + 0.3, ZT + 0.9), (EY - 0.8, ZT + 0.9),
+            (EY - N_TS * RUN - 0.4, 1.2)]
+    prism([(y, z) for y, z in poly], -0.45, 0.45, 'stone_dark', M((x, 0, 0), (90, 0, 90)))
+    slab((x, EY - N_TS * RUN * 0.5 - 0.2, 0), (1.0, 1.0, 1.0), 'stone', omit=None)
+
+# ---------------------------------------------------------------------------------------------------- tree (on the terrace)
 
 TX, TY = 9.0, 13.0
+TREE_TOP = 52.0
 
 
 def trunk_axis(z):
@@ -308,33 +458,31 @@ def trunk_r(z):
     if z < 30:
         r = 4.1 - 1.0 * (z / 30)
     else:
-        r = 3.1 - 0.12 * (z - 30)
+        r = 3.1 - 0.095 * (z - 30)
     return r + flare
 
 
 use('tree')
-# trunk
-zs = [-1.0, 0.0, 0.8, 1.8, 3.0, 4.5, 6.5, 9, 12, 15, 18, 21, 24, 27, 30, 32.5, 35, 37.5, 40]
-tube([trunk_axis(z) for z in zs], [trunk_r(z) for z in zs], 16, moss_up('bark', 0.5), caps=True, bump=0.22,
+lifted(True)
+zs = [-1.0, 0.0, 0.8, 1.8, 3.0, 4.5, 6.5, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42.5, 46, 49, TREE_TOP]
+tube([trunk_axis(z) for z in zs], [trunk_r(z) for z in zs], 14, moss_up('bark', 0.5), caps=True, bump=0.22,
      bump_f=0.45)
 
-# big roots: ground roots spreading to the front and sides
-ground_roots = [(-150, 13), (-110, 11), (-75, 14), (-35, 10), (200, 9), (165, 12), (120, 8)]
-for ang, ln in ground_roots:
+# roots on the terrace (back and sides)
+for ang, ln in ((200, 9), (165, 12), (120, 8), (-160, 9), (60, 7)):
     a = math.radians(ang + J(8))
     d = Vector((math.cos(a), math.sin(a), 0))
     base = trunk_axis(2.5)
     pts, rr = [], []
-    for i in range(9):
-        t = i / 8
-        r0 = trunk_r(2.5) * 0.7
-        p = base + d * (r0 * 0.6 + t * ln) + Vector((0, 0, 3.2 * (1 - t) ** 1.6 - 0.6 + 0.9 * math.sin(t * 6.0) * (1 - t)))
+    for i in range(7):
+        t = i / 6
+        p = base + d * (trunk_r(2.5) * 0.42 + t * ln) + Vector((0, 0, 3.2 * (1 - t) ** 1.6 - 0.6 + 0.9 * math.sin(t * 6.0) * (1 - t)))
         p += d.cross(Vector((0, 0, 1))) * math.sin(t * 4 + ang) * 1.2
         pts.append(p)
         rr.append(1.9 * (1 - t) ** 1.2 + 0.18)
-    tube(pts, rr, 7, moss_up('bark', 0.72), bump=0.15)
+    tube(pts, rr, 6, moss_up('bark', 0.72), bump=0.15)
 
-# roots that climb over the wall top and pour down its front face
+# roots that climb over the old wall top and pour down its front face
 for side in (-1, 1):
     for j, (dz, off) in enumerate(((10.0, 0.0), (8.0, -1.6))):
         base = trunk_axis(dz) + Vector((side * trunk_r(dz) * 0.6, 1.0 + off * 0.3, 0))
@@ -348,104 +496,123 @@ for side in (-1, 1):
                Vector((wx + side * 3.3, 12.75, 6.0)),
                Vector((wx + side * 3.8, 12.5, 2.0)),
                Vector((wx + side * 4.4, 11.6, -0.4))]
-        tube(pts, [1.5, 1.4, 1.2, 1.05, 0.9, 0.75, 0.6, 0.45, 0.25], 7, moss_up('bark_dark', 0.6), bump=0.12)
+        tube(pts, [1.5, 1.4, 1.2, 1.05, 0.9, 0.75, 0.6, 0.45, 0.25], 6, moss_up('bark_dark', 0.6), bump=0.12)
 
-# branches carrying the crown
-branches = [  # (angle deg, start z, length, end height gain)
-    (-45, 35.5, 13, 6), (15, 34.5, 13, 5), (70, 35.0, 12, 7), (130, 36.0, 12, 5), (195, 35.0, 13, 6),
-    (-150, 37.0, 10, 5),
-]
+# branches carrying the crown (none in front of the falcon)
+FRONT = math.radians(-140)   # falcon looks south-west: between the antler gate (-Y) and the market (west)
+branches = [(-55, 46.5, 14, 6), (10, 45.5, 14, 5), (65, 47.0, 13, 7), (125, 46.0, 13, 5), (180, 47.5, 14, 6),
+            (-165, 49.0, 11, 5)]
 CANOPY = []
+FORKS = []
 for ang, z0, ln, gain in branches:
     a = math.radians(ang)
     d = Vector((math.cos(a), math.sin(a), 0))
     base = trunk_axis(z0)
     pts, rr = [], []
-    for i in range(7):
-        t = i / 6
+    for i in range(6):
+        t = i / 5
         pts.append(base + d * (t * ln) + Vector((0, 0, gain * math.sin(t * math.pi * 0.6) + J(0.3))))
-        rr.append(1.7 * (1 - t) + 0.35)
-    tube(pts, rr, 7, moss_up('bark', 0.55))
+        rr.append(1.6 * (1 - t) + 0.35)
+    tube(pts, rr, 6, moss_up('bark', 0.55))
     CANOPY.append(pts[-1])
-    # one twig fork
+    # one fork, turned away from the falcon's front
     mid = pts[3]
-    a2 = a + math.radians(R.choice((-45, 45)))
+    sgn = 1 if ((a + math.radians(45) - FRONT + math.pi) % (2 * math.pi) - math.pi) ** 2 > \
+        ((a - math.radians(45) - FRONT + math.pi) % (2 * math.pi) - math.pi) ** 2 else -1
+    a2 = a + sgn * math.radians(45)
     d2 = Vector((math.cos(a2), math.sin(a2), 0.5)).normalized()
-    tube([mid, mid + d2 * 3, mid + d2 * 6], [0.7, 0.45, 0.2], 5, 'bark')
-    CANOPY.append(mid + d2 * 6)
+    tube([mid, mid + d2 * 3, mid + d2 * 6], [0.7, 0.45, 0.2], 4, 'bark')
+    FORKS.append(mid + d2 * 6)
 
-# foliage: a few big lumpy clumps (each 2 overlapping blobs)
+# crown: broken, layered leaf masses in three cold greens (no round balls)
 use('leaves')
-leaf_cols = ['leaf', 'leaf_light', 'leaf_dark']
-top = trunk_axis(40)
-clumps = [(top + Vector((0, 0, 0.5)), 9.5, 5.6)]
-for i, p in enumerate(CANOPY):
-    if i % 2 == 0:
-        clumps.append((p + Vector((0, 0, 1.5)), 7.0 + J(1.0), 4.4))
-    else:
-        clumps.append((p + Vector((0, 0, 1.0)), 5.0, 3.4))
-for i, (c, rad, rz) in enumerate(clumps):
-    col = leaf_cols[i % 3]
-    blob(c, (rad, rad * 0.95, rz), 3 if rad > 6 else 2, col, amp=0.3, freq=0.5, seed=i)
-    if rad > 6:
-        blob(c + Vector((J(3), J(3), rz * 0.45)), (rad * 0.65, rad * 0.6, rz * 0.7), 2,
-             leaf_cols[(i + 1) % 3], amp=0.3, freq=0.7, seed=i + 20)
+LR = random.Random(77)
+cols = ['leaf_a', 'leaf_b', 'leaf_c']
+top = trunk_axis(TREE_TOP)
+clumps = [(top + Vector((0, 0, 1.5)), 11.5, 6.5)]
+clumps += [(p + Vector((0, 0, 1.2)), 8.6 + J(0.8), 5.0) for p in CANOPY]
+clumps += [(p + Vector((0, 0, 0.6)), 6.2, 3.8) for p in FORKS]
+for i in range(len(CANOPY)):  # fill the gaps between neighbouring branch tips (not over the falcon)
+    q = (CANOPY[i] + CANOPY[(i + 1) % len(CANOPY)]) / 2
+    q = trunk_axis(q.z) + (q - trunk_axis(q.z)) * 0.75
+    if abs((math.atan2(q.y - TY, q.x - TX) - FRONT + math.pi) % (2 * math.pi) - math.pi) > math.radians(35):
+        clumps.append((q + Vector((0, 0, 3.0)), 7.0, 4.0))
+MOSS_PTS = []
+for i, (c, rad, h) in enumerate(clumps):
+    c = Vector(c)
+    # lower broad drooping tier, middle tier, small top tier, each a darker/lighter green
+    tiers = [(c + Vector((J(0.8), J(0.8), -h * 0.32)), rad * 1.05, h * 0.5),
+             (c + Vector((J(1.5), J(1.5), h * 0.12)), rad * 0.82, h * 0.55),
+             (c + Vector((J(1.2), J(1.2), h * 0.55)), rad * 0.5, h * 0.45)]
+    for k, (tc_, tr, th) in enumerate(tiers):
+        leaf_mass(tc_, tr, th, cols[(i + k) % 3], LR)
+    for q in range(2 if rad > 6.5 else 1):
+        a = LR.uniform(0, 2 * math.pi)
+        MOSS_PTS.append(tiers[0][0] + Vector((math.cos(a) * rad * 0.7, math.sin(a) * rad * 0.7, -h * 0.22)))
 
-# hanging vines / moss strands under the crown
+# hanging moss strands under the leaf masses and lianas sagging between branches
 use('tree')
-for i in range(10):
-    a = R.uniform(0, 2 * math.pi)
-    rr = R.uniform(5, 12)
-    p = trunk_axis(35) + Vector((math.cos(a) * rr, math.sin(a) * rr, R.uniform(-0.5, 1.5)))
-    if math.sin(a) < -0.5 and rr < 10:  # keep the falcon front clear
+for p in MOSS_PTS:
+    ln = LR.uniform(4.0, 9.0)
+    tube([p, p + Vector((J(0.4), J(0.4), -ln * 0.5)), p + Vector((J(0.7), J(0.7), -ln))], [0.32, 0.22, 0.06], 3,
+         'moss_hang', caps=False, smooth=False)
+for i in range(len(CANOPY)):
+    p0, p1 = CANOPY[i], CANOPY[(i + 1) % len(CANOPY)]
+    if i % 2:
         continue
-    ln = R.uniform(3, 7)
-    tube([p, p + Vector((J(0.4), J(0.4), -ln * 0.5)), p + Vector((J(0.6), J(0.6), -ln))], [0.28, 0.18, 0.05], 4,
-         'moss_light', caps=False)
+    pts = []
+    for k in range(7):
+        t = k / 6
+        q = p0.lerp(p1, t) + Vector((0, 0, -6.0 * 4 * t * (1 - t) - 1.0))
+        pts.append(q)
+    tube(pts, 0.16, 3, 'moss', caps=False, smooth=False)
 
-# ---------------------------------------------------------------------------------------------------- wall
-
+# ---------------------------------------------------------------------------------------------------- old wall (on the terrace)
 
 use('wall')
 WY = 15.5  # wall centre line, 4 thick, 12.5 high, crenellated
 
 
-def wall_seg(x0, x1, h, broken_left=False, broken_right=False):
-    box(((x0 + x1) / 2, WY, h / 2), (x1 - x0, 4.0, h), moss_up('stone', 0.6))
-    # plinth
-    box(((x0 + x1) / 2, WY - 0.3, 0.6), (x1 - x0 + 0.2, 4.8, 1.6), 'stone_dark')
-    # merlons
+def ivy(x, z, w, h, seed):
+    """Ivy patch on the wall front: two overlapping irregular leaf plates + a hanging vine."""
+    rng = random.Random(seed)
+    for k, mat in enumerate(('leaf_c', 'leaf_a')):
+        n = 7
+        cx, cz = x + rng.uniform(-w * 0.2, w * 0.2), z + rng.uniform(-h * 0.2, h * 0.2)
+        poly = [(cx + math.cos(2 * math.pi * q / n) * w * 0.5 * rng.uniform(0.6, 1.1),
+                 cz + math.sin(2 * math.pi * q / n) * h * 0.5 * rng.uniform(0.6, 1.1)) for q in range(n)]
+        prism(poly, 0, 0.18, mat, M((0, WY - 2.42 - 0.12 * k, 0), (90, 0, 0)))
+    tube([(x, WY - 2.7, z), (x + rng.uniform(-0.6, 0.6), WY - 2.75, z - h * 0.8), (x + rng.uniform(-1, 1), WY - 2.7, z - h * 1.6)],
+         0.1, 3, 'leaf_b', caps=False, smooth=False)
+
+
+def wall_seg(x0, x1, h):
+    box(((x0 + x1) / 2, WY, h / 2), (x1 - x0, 4.0, h), 'mortar')
+    box(((x0 + x1) / 2, WY - 0.3, 0.7), (x1 - x0 + 0.4, 4.9, 1.4), 'stone_dark')       # plinth
+    block_course(x0, x1, WY - 2.0, 1.4, h)                                             # front blocks
     x = x0 + 0.8
-    while x + 1.8 < x1:
+    while x + 1.8 < x1:                                                                 # merlons
         hh = 2.0 + J(0.2)
-        box((x + 0.9, WY - 1.3, h + hh / 2), (1.8, 1.4, hh), moss_up('stone', 0.6))
+        box((x + 0.9, WY - 1.3, h + hh / 2), (1.8, 1.4, hh), moss_up(R.choice(('stone', 'stone_dark')), 0.6))
         x += 3.2
-    # walkway parapet back lip
-    box(((x0 + x1) / 2, WY + 1.6, h + 0.4), (x1 - x0, 0.8, 0.8), moss_up('stone', 0.6))
-    # string courses (darker stone bands) on the front face
-    for zc in (4.2, 8.6):
-        box(((x0 + x1) / 2, WY - 2.08, zc + J(0.1)), (x1 - x0, 0.35, 0.55), 'stone_dark')
-    # stones jutting from the face (block rows)
-    for k in range(int((x1 - x0) / 2.2)):
-        bx = x0 + 1.2 + k * 2.2 + J(0.6)
-        bz = R.uniform(1.8, h - 1.5)
-        box((bx, WY - 2.05, bz), (R.uniform(1.6, 2.6), 0.3, R.uniform(0.9, 1.3)),
-            R.choice(('stone_dark', 'stone', 'moss')))
+    box(((x0 + x1) / 2, WY + 1.6, h + 0.4), (x1 - x0, 0.8, 0.8), moss_up('stone', 0.6))  # back lip
+    box(((x0 + x1) / 2, WY - 2.25, h - 0.25), (x1 - x0, 0.5, 0.5), 'stone_light')       # cornice
 
 
 wall_seg(-12.0, 4.5, 12.5)
 wall_seg(13.0, 35.0, 12.5)
+for (x, z, w, hh) in ((-9.5, 10.0, 3.5, 3.0), (-4.0, 6.5, 2.8, 3.6), (1.5, 11.0, 3.0, 2.4), (17.0, 9.5, 4.0, 3.2),
+                      (24.5, 11.0, 3.0, 2.6), (31.0, 7.0, 3.6, 3.0), (20.5, 4.0, 2.4, 2.4)):
+    ivy(x, z, w, hh, int(x * 10 + z))
 # broken left end: tumbled stepped blocks
 for i, (x, z, s) in enumerate(((-13.4, 1.2, 2.6), (-13.1, 3.6, 2.3), (-12.8, 5.7, 1.9), (-12.6, 7.4, 1.5),
-                                 (-15.6, 0.6, 1.5), (-16.8, 0.4, 1.1))):
+                                 (-15.0, 0.6, 1.5))):
     box((x, WY + J(0.5), z), (s, s * 1.4, s * 0.95), moss_up('stone_dark', 0.6), rot=(J(4), J(4), J(12)))
-# fallen stones by the roots
-for i in range(5):
+for i in range(3):
     box((R.uniform(-10, 30), WY - R.uniform(3, 6), 0.4), (R.uniform(0.8, 1.6),) * 2 + (0.8,), 'stone_dark',
         rot=(J(10), J(10), R.uniform(0, 90)))
 
-# ---------------------------------------------------------------------------------------------------- spiral stair
-
+# ---------------------------------------------------------------------------------------------------- spiral stair (terrace)
 
 use('stair')
 A0 = math.radians(-150)
@@ -453,6 +620,7 @@ N_STEPS = 46
 Z_TOP = 28.4
 DA = math.radians(14.2)
 rail_pts = []
+STAIR_LANTERN = None
 for i in range(N_STEPS):
     z = 0.5 + i * (Z_TOP - 0.5) / (N_STEPS - 1)
     a = A0 + i * DA
@@ -465,20 +633,17 @@ for i in range(N_STEPS):
     p = c + d * rm
     box((p.x, p.y, z), (ro - ri, w, 0.35), 'wood' if i % 3 else 'wood_light', rot=(J(1.5), J(1.5), math.degrees(a)))
     if i % 3 == 0:
-        # strut from the step's outer edge into the trunk below
         po = c + d * (ro - 0.3)
         pin = trunk_axis(z - 2.8) + d * (trunk_r(z - 2.8) - 0.5)
         beam(po + Vector((0, 0, -0.2)), pin, 0.35, 0.35, 'wood_dark')
-        # rail post
         pp = c + d * (ro - 0.25)
         box((pp.x, pp.y, z + 1.6), (0.3, 0.3, 3.0), 'wood_dark', rot=(0, 0, math.degrees(a)))
         rail_pts.append(Vector((pp.x, pp.y, z + 3.0)))
-    if i == 20 or i == 38:
+    if i == 33:
         STAIR_LANTERN = (c + d * (ro - 0.25), z + 3.1)
-tube(rail_pts, 0.13, 5, 'rope', caps=True, smooth=True)
+tube(rail_pts, 0.13, 4, 'rope', caps=True, smooth=True)
 
 # ---------------------------------------------------------------------------------------------------- deck
-
 
 use('deck')
 PC = Vector((TX - 0.6, TY - 2.6, 0))
@@ -494,42 +659,46 @@ for s in range(NS):  # inner sectors cut out where the stair arrives
         if dd < math.pi / NS + 0.08:
             HOLE.add(s)
 tc = trunk_axis(PZ)
+
+
+def P2(c, r, a):
+    return (c.x + r * math.cos(a), c.y + r * math.sin(a))
+
+
 for s in range(NS):
     a0, a1 = 2 * math.pi * s / NS, 2 * math.pi * (s + 1) / NS
     ri = trunk_r(PZ) - 0.3
     rmid = ri + 3.8
     zt = PZ + 0.35 + J(0.05)
-    def P(c, r, a):
-        return (c.x + r * math.cos(a), c.y + r * math.sin(a))
-    outer = [P(tc, rmid, a0), P(PC, PR, a0), P(PC, PR, a1), P(tc, rmid, a1)]
+    outer = [P2(tc, rmid, a0), P2(PC, PR, a0), P2(PC, PR, a1), P2(tc, rmid, a1)]
     prism(outer, zt - 0.7, zt, 'wood_light' if s % 2 else 'wood')
     if s not in HOLE:
-        inner = [P(tc, ri, a0), P(tc, rmid, a0), P(tc, rmid, a1), P(tc, ri, a1)]
+        inner = [P2(tc, ri, a0), P2(tc, rmid, a0), P2(tc, rmid, a1), P2(tc, ri, a1)]
         prism(inner, zt - 0.7, zt, 'wood' if s % 2 else 'wood_light')
-    # radial joist under the deck + strut to the trunk
     a = a0
-    po = Vector((*P(PC, PR - 0.4, a), PZ - 0.7))
-    pi_ = Vector((*P(tc, ri + 0.3, a), PZ - 0.7))
+    po = Vector((*P2(PC, PR - 0.4, a), PZ - 0.7))
+    pi_ = Vector((*P2(tc, ri + 0.3, a), PZ - 0.7))
     beam(pi_, po, 0.5, 0.6, 'wood_dark')
     if s % 2 == 0:
         ptr = trunk_axis(PZ - 7) + Vector((math.cos(a), math.sin(a), 0)) * (trunk_r(PZ - 7) - 0.4)
         beam(ptr, po + (pi_ - po) * 0.25, 0.55, 0.55, 'wood_dark')
-# rim beam
-for s in range(NS):
+for s in range(NS):  # rim beam
     a0, a1 = 2 * math.pi * s / NS, 2 * math.pi * (s + 1) / NS
     p0 = Vector((PC.x + PR * math.cos(a0), PC.y + PR * math.sin(a0), PZ - 0.45))
     p1 = Vector((PC.x + PR * math.cos(a1), PC.y + PR * math.sin(a1), PZ - 0.45))
     beam(p0, p1, 0.6, 0.9, 'wood_dark')
 
-# railing (front three sectors are the carved wings)
-FRONT = math.radians(-90 - 18)  # falcon looks to -Y, turned a bit to the west (market)
-for s in range(NS):
+
+def ang_d(a, b):
+    return abs((a - b + math.pi) % (2 * math.pi) - math.pi)
+
+
+BRIDGE_A = math.radians(172)
+for s in range(NS):  # railing (the falcon and its wings take the front)
     a0, a1 = 2 * math.pi * s / NS, 2 * math.pi * (s + 1) / NS
     mid = (a0 + a1) / 2
-    if abs((mid - FRONT + math.pi) % (2 * math.pi) - math.pi) < math.radians(40):
+    if ang_d(mid, FRONT) < math.radians(34) or ang_d(mid, BRIDGE_A) < math.radians(12):
         continue
-    if abs((mid - math.radians(180) + math.pi) % (2 * math.pi) - math.pi) < math.radians(12):
-        continue  # bridge exit to the west
     p0 = Vector((PC.x + (PR - 0.4) * math.cos(a0), PC.y + (PR - 0.4) * math.sin(a0), PZ + 0.35))
     p1 = Vector((PC.x + (PR - 0.4) * math.cos(a1), PC.y + (PR - 0.4) * math.sin(a1), PZ + 0.35))
     box((p0.x, p0.y, p0.z + 1.7), (0.45, 0.45, 3.4), 'wood_dark', rot=(0, 0, math.degrees(a0)))
@@ -538,214 +707,221 @@ for s in range(NS):
 
 # ---------------------------------------------------------------------------------------------------- falcon head
 
-
 use('falcon')
+FS = 2.1                      # carving scale: the skull is about 10 studs across
 fa = math.degrees(FRONT) + 90  # local -Y -> world FRONT
-FB = Vector((PC.x + (PR - 1.6) * math.cos(FRONT), PC.y + (PR - 1.6) * math.sin(FRONT), PZ + 0.3))
-FM = M(FB, (0, 0, fa), (1.55, 1.55, 1.55))
-
-def local(fn, Mx):
-    XF[0] = Mx
-    fn()
-    XF[0] = Matrix()
+FDIR = Vector((math.cos(FRONT), math.sin(FRONT), 0))
+FB = Vector((PC.x, PC.y, 0)) + FDIR * (PR + 0.6) + Vector((0, 0, PZ - 1.0))
+FM = M(FB, (0, 0, fa), (FS, FS, FS))
+# carved support: a thick post from the trunk under the deck up to the neck
+beam(trunk_axis(PZ - 9) + FDIR * (trunk_r(PZ - 9) - 0.6), FB + Vector((0, 0, 0.6)), 1.4, 1.4, 'carved_dark')
 
 
 def falcon_parts():
-    cyl((0, 0, 0), 2.0, 1.6, 3.6, 10, 'carved_dark', smooth=True)
-    # skull
-    blobM(M((0, 0, 5.4), (8, 0, 0), (2.5, 3.1, 2.5)), 2, 'carved', amp=0.06)
+    cyl((0, 0, 0), 2.0, 1.7, 3.4, 10, 'carved_dark')
+    blobM(M((0, 0, 5.4), (8, 0, 0), (2.4, 3.0, 2.45)), 2, 'carved', amp=0.06, smooth=False)       # skull
+    # carved feather layers on the cheeks and nape (lighter wood, give the shape a readable relief)
+    for sx in (-1, 1):
+        for k in range(4):
+            prism([(-0.55, 0), (0.55, 0), (0.0, 2.0)], -0.14, 0.14, 'carved_mid' if k % 2 else 'carved_dark',
+                  M((sx * (2.1 - k * 0.12), 0.3 + k * 0.75, 6.6 - k * 0.55), (100, sx * 12, sx * (70 + k * 6))))
     # crown feathers sweeping back
-    for i, (x, z, ln) in enumerate(((0, 7.2, 4.0), (-1.0, 6.8, 3.4), (1.0, 6.8, 3.4))):
-        prism([(-0.5, 0), (0.5, 0), (0.15, ln), (-0.15, ln)], -0.2, 0.2, 'carved_dark',
-              M((x, 1.2, z), (90 + 25, 0, x * 8), (1, 1, 1)))
-    # brow ridges (fierce look)
+    for i, (x, z, ln) in enumerate(((0, 7.4, 4.4), (-1.0, 7.0, 3.8), (1.0, 7.0, 3.8), (-1.9, 6.4, 3.0),
+                                    (1.9, 6.4, 3.0))):
+        prism([(-0.5, 0), (0.5, 0), (0.15, ln), (-0.15, ln)], -0.2, 0.2, 'carved_mid' if i else 'carved_dark',
+              M((x, 1.2, z), (90 + 25, 0, x * 8)))
     for sx in (-1, 1):
-        blobM(M((sx * 1.35, -1.9, 6.35), (0, sx * 18, sx * -12), (1.25, 1.3, 0.45)), 1, 'carved_dark')
-        # eye
-        blobM(M((sx * 1.65, -1.75, 5.7), (0, 0, 0), (0.55, 0.55, 0.55)), 2, 'eye')
-        # dark "moustache" stripe of a falcon
-        blobM(M((sx * 1.9, -1.2, 4.3), (12, sx * 10, 0), (0.6, 0.9, 1.5)), 1, 'carved_dark')
-    # upper beak: hooked, gilded
+        blobM(M((sx * 1.35, -1.95, 6.35), (0, sx * 18, sx * -12), (1.3, 1.35, 0.5)), 1, 'carved_dark', smooth=False)
+        blobM(M((sx * 1.6, -1.8, 5.7), (0, 0, 0), (0.42, 0.42, 0.42)), 1, 'eye', smooth=False)
+        blobM(M((sx * 1.95, -1.2, 4.3), (12, sx * 10, 0), (0.6, 0.9, 1.5)), 1, 'carved_dark', smooth=False)
+    # hooked beak in matte brass
     tube([(0, -2.2, 5.6), (0, -3.6, 5.6), (0, -4.9, 5.15), (0, -5.7, 4.3), (0, -5.8, 3.4), (0, -5.4, 2.9)],
-         [1.35, 1.15, 0.9, 0.6, 0.32, 0.06], 8, 'gold')
-    # lower beak
-    tube([(0, -2.1, 4.4), (0, -3.6, 4.2), (0, -4.6, 4.0)], [0.95, 0.6, 0.1], 7, 'gold')
-    # cere (base of the beak)
-    blobM(M((0, -2.4, 5.5), (0, 0, 0), (1.45, 0.6, 1.0)), 1, 'carved_dark')
-    # neck ruff feathers
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        rot_z = math.degrees(a) + 90
-        prism([(-0.65, 0), (0.65, 0), (0.0, 2.6)], -0.15, 0.15, 'carved' if k % 2 else 'carved_dark',
-              M((math.cos(a) * 1.9, math.sin(a) * 1.9, 4.0), (-120, 0, rot_z), (1, 1, 1)))
-    # wings: fanned carved feather planks along the front rail
+         [1.35, 1.15, 0.9, 0.6, 0.32, 0.06], 7, 'brass', smooth=False)
+    tube([(0, -2.1, 4.4), (0, -3.6, 4.2), (0, -4.6, 4.0)], [0.95, 0.6, 0.1], 6, 'brass', smooth=False)
+    blobM(M((0, -2.4, 5.5), (0, 0, 0), (1.45, 0.6, 1.0)), 1, 'carved_dark', smooth=False)           # cere
+    for k in range(9):                                                                               # neck ruff
+        a = 2 * math.pi * k / 9
+        prism([(-0.7, 0), (0.7, 0), (0.0, 2.8)], -0.15, 0.15, 'carved_mid' if k % 2 else 'carved_dark',
+              M((math.cos(a) * 1.9, math.sin(a) * 1.9, 3.9), (-120, 0, math.degrees(a) + 90)))
+    # wings: long feather planks spread almost flat to the sides, swept a little back
     for sx in (-1, 1):
-        for k in range(7):
-            ln = 4.6 + k * 0.6
-            ang = 60 + k * 8.5
-            prism([(-0.55, 0), (0.55, 0), (0.45, ln * 0.85), (0.0, ln), (-0.45, ln * 0.85)], -0.18, 0.18,
-                  'carved' if k % 2 == 0 else 'wood_light',
-                  M((sx * 1.6, 0.9 + k * 0.12, 2.6), (90 - 8, 0, 0), (1, 1, 1)) @ M(rot=(0, sx * ang, 0)))
-            if k % 2 == 0:  # gilded tips
-                prism([(-0.3, 0), (0.3, 0), (0.0, 0.9)], -0.2, 0.2, 'gold',
-                      M((sx * 1.6, 0.9 + k * 0.12, 2.6), (90 - 8, 0, 0), (1, 1, 1))
-                      @ M(rot=(0, sx * ang, 0)) @ M((0, ln * 0.82, 0)))
+        blobM(M((sx * 2.1, 0.6, 3.7), (0, 0, 0), (1.3, 1.0, 0.9)), 1, 'carved_dark', smooth=False)   # shoulder
+        for k in range(8):
+            e = math.radians(3 + k * 4.2)
+            b = math.radians(4 + k * 5.5)
+            ln = 7.6 - k * 0.42
+            d = Vector((sx * math.cos(e) * math.cos(b), math.sin(b) * math.cos(e), math.sin(e)))
+            root = Vector((sx * 2.0, 0.7 + k * 0.1, 3.5 + k * 0.1))
+            Mx = basis_M(root, d, (0, -1, 0.2))
+            prism([(-0.62, 0), (0.62, 0), (0.55, ln * 0.82), (0.0, ln), (-0.55, ln * 0.82)], -0.16, 0.16,
+                  'carved' if k % 2 == 0 else 'carved_mid', Mx)
+        for k in range(4):  # short coverts over the roots
+            e = math.radians(6 + k * 7)
+            d = Vector((sx * math.cos(e), 0.15, math.sin(e)))
+            Mx = basis_M(Vector((sx * 2.0, 0.45, 3.7 + k * 0.15)), d, (0, -1, 0.2))
+            prism([(-0.55, 0), (0.55, 0), (0.45, 2.6), (0.0, 3.2), (-0.45, 2.6)], -0.12, 0.12, 'carved_dark',
+                  Mx @ M((0, 0, -0.25)))
 
 
 local(falcon_parts, FM)
 
-# green banners hanging under the wings
+# navy banners with a brass feather under the wings
 use('deck')
-for sx in (-1, 1):
-    a = FRONT + sx * math.radians(52)
-    p = Vector((PC.x + (PR + 0.1) * math.cos(a), PC.y + (PR + 0.1) * math.sin(a), PZ))
+for off in (60, 98):
+    a = FRONT + math.radians(off)
+    p = Vector((PC.x + (PR + 0.1) * math.cos(a), PC.y + (PR + 0.1) * math.sin(a), PZ - 0.2))
     rz = math.degrees(a) + 90
-    prism([(-1.4, 0), (1.4, 0), (1.4, -6.5), (0, -5.2), (-1.4, -6.5)], -0.06, 0.06, 'cloth',
-          M(p, (90, 0, rz)) @ M((0, 0, 0)))
+    prism([(-1.4, 0), (1.4, 0), (1.4, -6.5), (0, -5.2), (-1.4, -6.5)], -0.06, 0.06, 'cloth', M(p, (90, 0, rz)))
     box((p.x, p.y, p.z + 0.1), (3.2, 0.25, 0.25), 'wood_dark', rot=(0, 0, rz))
-    # gold falcon-feather sigil on the banner
-    prism([(-0.4, 0), (0.4, 0), (0.0, 2.2)], -0.1, 0.1, 'gold', M(p, (90, 0, rz)) @ M((0, -4.3, -0.03), (0, 0, 0)))
+    prism([(-0.4, 0), (0.4, 0), (0.0, 2.2)], -0.1, 0.1, 'brass', M(p, (90, 0, rz)) @ M((0, -4.3, -0.03)))
 
 # ---------------------------------------------------------------------------------------------------- hunters' hut on the deck
 
-
 use('hut')
 HC = Vector((PC.x + 6.0, PC.y + 6.2, PZ + 0.35))
-HR = 30  # rotation
-HM = M(HC, (0, 0, HR))
+HM = M(HC, (0, 0, 30))
 hw, hd, hh = 6.5, 7.0, 4.8
-XF[0] = HM
-# log walls: stacked horizontal logs
+XF[0] = LIFT[0] @ HM
 for row in range(5):
     z = 0.5 + row * 0.95
     for (a, b) in (((-hw / 2, -hd / 2), (hw / 2, -hd / 2)), ((hw / 2, -hd / 2), (hw / 2, hd / 2)),
                    ((hw / 2, hd / 2), (-hw / 2, hd / 2)), ((-hw / 2, hd / 2), (-hw / 2, -hd / 2))):
-        if row < 3 and a[1] == -hd / 2 and b[1] == -hd / 2:  # door gap in the front wall
+        if row < 3 and a[1] == -hd / 2 and b[1] == -hd / 2:  # door gap
             tube([(a[0] - 0.4, a[1], z), (-0.9, a[1], z)], 0.5, 6, 'wood' if row % 2 else 'wood_dark', smooth=False)
             tube([(0.9, a[1], z), (b[0] + 0.4, b[1], z)], 0.5, 6, 'wood' if row % 2 else 'wood_dark', smooth=False)
             continue
         ax = Vector((*a, z)); bx = Vector((*b, z))
         dd = (bx - ax).normalized()
         tube([ax - dd * 0.45, bx + dd * 0.45], 0.5, 6, 'wood' if (row + (a[0] > 0)) % 2 else 'wood_dark', smooth=False)
-# filler box inside the logs (no gaps visible)
 box((0, 0, hh / 2), (hw - 0.6, hd - 0.6, hh), 'wood_dark')
-# door frame + door
-box((0, -hd / 2 - 0.1, 1.6), (1.8, 0.3, 3.2), 'wood_light')
+box((0, -hd / 2 - 0.1, 1.6), (1.8, 0.3, 3.2), 'glow')                 # open door, warm light inside
 box((0, -hd / 2 - 0.25, 3.35), (2.6, 0.4, 0.4), 'wood_dark')
-# gables (triangles) front/back
 rh = 4.3
 for y in (-hd / 2 + 0.1, hd / 2 - 0.1):
     prism([(-hw / 2, 0), (hw / 2, 0), (0, rh)], -0.25, 0.25, 'wood_dark', M((0, y, hh), (90, 0, 0)))
-# round glowing window in the front gable + antlers on the apex
-cyl((0, -hd / 2 - 0.15, hh + 1.5), 0.85, 0.85, 0.3, 10, 'glow', rot=(90, 0, 0))
-cyl((0, -hd / 2 - 0.05, hh + 1.5), 1.1, 1.1, 0.2, 10, 'wood_light', rot=(90, 0, 0))
-# roof: two steep slabs with overhang, moss on top
+cyl((0, -hd / 2 - 0.15, hh + 1.5), 0.85, 0.85, 0.3, 8, 'glow', rot=(90, 0, 0))
+cyl((0, -hd / 2 - 0.05, hh + 1.5), 1.1, 1.1, 0.2, 8, 'wood_light', rot=(90, 0, 0))
 L = math.hypot(hw / 2, rh) + 1.0
 ang = math.degrees(math.atan2(rh, hw / 2))
 for sx in (-1, 1):
     cx = sx * (hw / 4 + 0.15)
     box((cx, 0, hh + rh / 2 + 0.35), (L, hd + 2.0, 0.45), moss_up('roof', 0.85, 'moss'), rot=(0, -sx * ang, 0))
-    # shingle step rows for texture
     for k in range(3):
         t = 0.2 + k * 0.28
         px = sx * (hw / 2 + 0.6) * (1 - t)
         pz = hh + rh * t + 0.62
         box((px, 0, pz), (0.5, hd + 2.1, 0.22), 'wood_dark', rot=(0, -sx * ang, 0))
 box((0, 0, hh + rh + 0.55), (0.6, hd + 2.3, 0.6), 'wood_dark')
-XF[0] = Matrix()
+XF[0] = LIFT[0]
 
 
 def antler(base, side, s, Mx=None, mat='bone'):
-    """A stag antler: main beam sweeping out/back/up with 4 tines. side = +-1 (x direction)."""
+    """A stag antler: main beam sweeping out/back/up with 2 tines. side = +-1 (x direction)."""
     b = Vector(base)
     beam_pts = [b]
-    for i in range(1, 6):
-        t = i / 5
+    for i in range(1, 5):
+        t = i / 4
         beam_pts.append(b + Vector((side * s * (0.9 * t + 0.25 * math.sin(t * 3)), s * 0.25 * math.sin(t * 2.5),
                                     s * (1.5 * t - 0.25 * t * t))))
-    tube(beam_pts, [s * 0.11 * (1 - 0.6 * i / 5) for i in range(6)], 5, mat, Mx=Mx)
-    for i, (k, ln, out) in enumerate(((1, 0.55, -0.1), (2, 0.6, 0.15), (4, 0.5, 0.25), (5, 0.45, -0.2))):
+    tube(beam_pts, [s * 0.11 * (1 - 0.6 * i / 4) for i in range(5)], 5, mat, Mx=Mx, smooth=False)
+    for k, ln, out in ((1, 0.6, -0.05), (3, 0.5, 0.2)):
         p = beam_pts[k]
         tip = p + Vector((side * s * out, -s * 0.45 * ln, s * ln))
         midp = (p + tip) / 2 + Vector((0, -s * 0.05, s * 0.05))
-        tube([p, midp, tip], [s * 0.07, s * 0.05, s * 0.01], 3, mat, Mx=Mx)
+        tube([p, midp, tip], [s * 0.07, s * 0.05, s * 0.01], 3, mat, Mx=Mx, smooth=False)
 
 
 for sx in (-1, 1):
     antler((sx * 0.3, -hd / 2 - 0.3, hh + rh + 0.3), sx, 1.6, Mx=HM)
 
-# ---------------------------------------------------------------------------------------------------- rope bridge + watchtower
+lifted(False)
 
+# front roots: run over the terrace, spill over the retaining wall and spread on the plaza (the tree "stands on its
+# roots" above the range); built in plaza coordinates
+use('tree')
+for ang, spread in ((-100, -1.0), (-80, 0.6), (-60, -1.0)):
+    a = math.radians(ang)
+    d = Vector((math.cos(a), math.sin(a), 0))
+    base = trunk_axis(2.5) + Vector((0, 0, ZT)) + d * trunk_r(2.5) * 0.42
+    t_edge = (EY + 0.6 - base.y) / d.y               # distance to just behind the coping
+    lip = base + d * t_edge
+    pts = [base, base + d * t_edge * 0.35 + Vector((0, 0, 0.6)), base + d * t_edge * 0.7 + Vector((0, 0, -1.0)),
+           Vector((lip.x, lip.y, ZT + 0.75)),
+           Vector((lip.x + d.x * 1.4, EY - 0.9, ZT + 0.35)),
+           Vector((lip.x + d.x * 1.8 + spread * 0.3, EY - 1.15, ZT * 0.55)),
+           Vector((lip.x + d.x * 2.0 + spread * 0.6, EY - 1.5, 1.4)),
+           Vector((lip.x + d.x * 2.6 + spread, EY - 3.2, 0.15)),
+           Vector((lip.x + d.x * 3.4 + spread * 1.6, EY - 5.6, -0.2))]
+    rr = [2.0, 1.55, 1.15, 0.95, 0.85, 0.75, 0.65, 0.45, 0.2]
+    tube(pts, rr, 6, moss_up('bark_dark', 0.65), bump=0.12)
+
+# ---------------------------------------------------------------------------------------------------- rope bridge + watchtower (plaza)
 
 use('tower')
-WT = Vector((-22.0, 9.5, 0))
-WZ = 22.0
+WT = Vector((-23.0, 10.0, 0))
+WZ = 30.0
 leg = 3.4
+TOPH = WZ + 4.6
 for sx in (-1, 1):
     for sy in (-1, 1):
-        tube([WT + Vector((sx * leg * 1.25, sy * leg * 1.25, -0.5)), WT + Vector((sx * leg * 0.82, sy * leg * 0.82, WZ + 4.6))],
-             [0.6, 0.45], 7, 'wood_dark', smooth=False)
-# cross braces on two faces each level
-for z0, z1 in ((2.0, 9.5), (10.5, 18.0)):
+        tube([WT + Vector((sx * leg * 1.3, sy * leg * 1.3, -0.5)), WT + Vector((sx * leg * 0.82, sy * leg * 0.82, TOPH))],
+             [0.6, 0.45], 6, 'wood_dark', smooth=False)
+for z0, z1 in ((2.0, 11.0), (12.0, 21.0), (22.0, 29.5)):
     for sx, sy, ax in ((0, -1, 'x'), (0, 1, 'x'), (-1, 0, 'y'), (1, 0, 'y')):
         def lp(z, s):
-            k = leg * (1.25 - 0.43 * (z / (WZ + 4.6)))
+            k = leg * (1.3 - 0.48 * (z / TOPH))
             if ax == 'x':
                 return WT + Vector((s * k, sy * k, z))
             return WT + Vector((sx * k, s * k, z))
         beam(lp(z0, -1), lp(z1, 1), 0.3, 0.3, 'wood')
         beam(lp(z0, 1), lp(z1, -1), 0.3, 0.3, 'wood')
-# deck
 box((WT.x, WT.y, WZ), (7.6, 7.6, 0.6), moss_up('wood', 0.8, 'wood_light'))
 for k in range(4):
     a = math.radians(45 + 90 * k)
     box((WT.x + math.cos(a) * 3.0, WT.y + math.sin(a) * 3.0, WZ + 1.6), (0.35, 0.35, 2.6), 'wood_dark')
 for sx, sy, w, d in ((0, -1, 7.4, 0.3), (0, 1, 7.4, 0.3), (-1, 0, 0.3, 7.4), (1, 0, 0.3, 7.4)):
     if sx == 1:
-        for zz in (WZ + 1.6, WZ + 2.9):  # opening towards the bridge (east side): split rail
+        for zz in (WZ + 1.6, WZ + 2.9):
             box((WT.x + 3.6, WT.y - 2.6, zz), (0.3, 2.2, 0.3), 'wood')
             box((WT.x + 3.6, WT.y + 2.6, zz), (0.3, 2.2, 0.3), 'wood')
         continue
     for zz in (WZ + 1.6, WZ + 2.9):
         box((WT.x + sx * 3.6, WT.y + sy * 3.6, zz), (w, d, 0.3), 'wood')
-# pointed roof on the legs
-cyl((WT.x, WT.y, WZ + 4.6), 5.6, 0.0, 4.6, 4, moss_up('roof', 0.9), rot=(0, 0, 45))
-cyl((WT.x, WT.y, WZ + 9.0), 0.12, 0.12, 2.6, 5, 'wood_dark')
-prism([(0, 0), (3.0, -0.6), (0, -1.2)], -0.05, 0.05, 'cloth', M((WT.x, WT.y, WZ + 11.5), (90, 0, 0)))
-# ladder on the south face
-lx0, ly0 = WT.x, WT.y - leg * 1.15
+cyl((WT.x, WT.y, TOPH), 5.8, 0.0, 5.2, 4, moss_up('roof', 0.9), rot=(0, 0, 45))
+cyl((WT.x, WT.y, TOPH + 4.6), 0.12, 0.12, 2.6, 4, 'wood_dark')
+prism([(0, 0), (3.0, -0.6), (0, -1.2)], -0.05, 0.05, 'cloth', M((WT.x, WT.y, TOPH + 7.1), (90, 0, 0)))
+lx0, ly0 = WT.x, WT.y - leg * 1.2
 for sx in (-0.8, 0.8):
     beam((lx0 + sx, ly0 - 0.6, 0), (lx0 + sx, WT.y - 3.9, WZ), 0.22, 0.22, 'wood')
-for k in range(15):
-    t = (k + 0.5) / 15
+for k in range(20):
+    t = (k + 0.5) / 20
     yy = (ly0 - 0.6) + ((WT.y - 3.9) - (ly0 - 0.6)) * t
     box((lx0, yy, WZ * t), (1.8, 0.18, 0.18), 'wood_light')
 
 use('bridge')
-A = Vector((PC.x - PR + 0.3, PC.y + 0.0, PZ + 0.35))
+A = Vector((PC.x + (PR - 0.3) * math.cos(BRIDGE_A), PC.y + (PR - 0.3) * math.sin(BRIDGE_A), PZ + ZT + 0.35))
 B = Vector((WT.x + 3.8, WT.y, WZ + 0.3))
-NP = 22
+NP = 18
 dvec = (B - A)
 side = Vector((-dvec.y, dvec.x, 0)).normalized()
 plank_pts = []
 for k in range(NP + 1):
     t = k / NP
-    p = A + dvec * t + Vector((0, 0, -2.4 * 4 * t * (1 - t)))
-    plank_pts.append(p)
+    plank_pts.append(A + dvec * t + Vector((0, 0, -2.0 * 4 * t * (1 - t))))
 for k in range(NP):
     p = (plank_pts[k] + plank_pts[k + 1]) / 2
     a = math.degrees(math.atan2(dvec.y, dvec.x))
-    box((p.x, p.y, p.z), (0.75, 3.0 + J(0.2), 0.18), 'wood_light' if k % 3 else 'wood', rot=(J(3), J(2), a + J(4)))
+    pitch = -math.degrees(math.atan2(plank_pts[k + 1].z - plank_pts[k].z, (plank_pts[k + 1] - plank_pts[k]).xy.length))
+    box((p.x, p.y, p.z), (0.75, 3.0 + J(0.2), 0.18), 'wood_light' if k % 3 else 'wood', rot=(J(3), pitch + J(2), a + J(4)))
 for sgn in (-1, 1):
     hand = [plank_pts[k] + side * 1.55 * sgn + Vector((0, 0, 2.8 + 1.1 * 4 * (k / NP) * (1 - k / NP))) for k in range(NP + 1)]
     low = [plank_pts[k] + side * 1.45 * sgn + Vector((0, 0, -0.1)) for k in range(NP + 1)]
-    tube(hand[::2], 0.12, 5, 'rope')
+    tube(hand[::2], 0.12, 4, 'rope')
     tube(low[::2], 0.1, 4, 'rope')
-    for k in range(0, NP + 1, 4):
+    for k in range(0, NP + 1, 3):
         beam(low[k], hand[k], 0.08, 0.08, 'rope')
 
-# ---------------------------------------------------------------------------------------------------- archery range
-
+# ---------------------------------------------------------------------------------------------------- archery range (plaza)
 
 use('range')
 
@@ -758,11 +934,10 @@ def hay_bale(loc, rot_z=0.0, s=1.0):
     bmesh.ops.bevel(bm, geom=vs + edges, offset=0.22 * s, segments=1, affect='EDGES')
     fs = faces_of([v for v in bm.verts if (v.co - Vector(loc)).length < 2.2 * s])
     assign([f for f in fs if f.material_index == 0], lambda f: 'hay' if f.normal.z > -0.3 else 'hay_dark')
-    for dx in (0.0,):
-        boxM(M(loc, (0, 0, rot_z)) @ M((dx * s, 0, 0), (0, 0, 0), (0.12, 1.65 * s, 1.45 * s)), 'rope')
+    boxM(M(loc, (0, 0, rot_z)) @ M((0, 0, 0), (0, 0, 0), (0.12, 1.65 * s, 1.45 * s)), 'rope')
 
 
-def arrow(tip, direction, ln=2.8, fletch='feather'):
+def arrow(tip, direction, ln=2.8, fletch='cream'):
     d = Vector(direction).normalized()
     tip = Vector(tip)
     tail = tip - d * ln
@@ -774,65 +949,50 @@ def arrow(tip, direction, ln=2.8, fletch='feather'):
               Mx @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
 
 
-# backstop: two rows of hay bales
+# backstop: a short double row of bales against the rocky flank of the terrace
 for row in range(2):
-    for k in range(8):
-        x = -33.5 + k * 3.25 + (1.6 if row else 0) + J(0.2)
-        if row == 1 and k == 7:
-            continue
-        hay_bale((x, 6.2 + J(0.2), 0.7 + row * 1.45), J(5))
-for k in range(3):
-    hay_bale((-31.0 + k * 6.8, 6.6, 3.6), J(8), 0.95)
+    for k in range(4 - row):
+        x = -33.0 + k * 3.25 + (1.6 if row else 0) + J(0.2)
+        hay_bale((x, 6.0 + J(0.2), 0.7 + row * 1.45), J(5))
 
-TARGETS = [(-31.0, 0.0), (-24.5, 0.0), (-18.0, 0.0), (-11.5, 0.0)]
-for i, (x, tilt) in enumerate(TARGETS):
-    c = Vector((x, 3.5, 3.6))
-    rot = (90 + 10, 0, J(6))
-    Tm = M(c, rot)
-    # straw boss
+TARGETS = [-30.5, -24.5, -18.8]
+for i, x in enumerate(TARGETS):
+    c = Vector((x, 3.2, 3.6))
+    Tm = M(c, (90 + 10, 0, J(6)))
     XF[0] = Tm
-    tube([(0, 0, -0.5), (0, 0, 0.45)], [2.5, 2.5], 16, 'hay', caps=True, smooth=False)
-    for k, (rr, mat) in enumerate(((2.25, 'tgt_cream'), (1.7, 'tgt_black'), (1.15, 'tgt_red'), (0.55, 'gold'))):
-        add_mesh([(rr * math.cos(2 * math.pi * q / 16), rr * math.sin(2 * math.pi * q / 16), 0.47 + k * 0.03)
-                  for q in range(16)], [tuple(range(16))], mat)
+    tube([(0, 0, -0.5), (0, 0, 0.45)], [2.5, 2.5], 14, 'hay', caps=True, smooth=False)
+    for k, (rr, mat) in enumerate(((2.25, 'cream'), (1.7, 'tgt_black'), (1.15, 'tgt_red'), (0.5, 'brass'))):
+        add_mesh([(rr * math.cos(2 * math.pi * q / 14), rr * math.sin(2 * math.pi * q / 14), 0.47 + k * 0.03)
+                  for q in range(14)], [tuple(range(14))], mat)
     XF[0] = Matrix()
-    # easel legs
     for lx, ly in ((-1.8, 0.4), (1.8, 0.4), (0.0, -2.2)):
-        tube([c + Vector((lx * 0.4, 0.6, 1.2)), c + Vector((lx, 1.0 + (2.0 if ly < 0 else 0), -3.7))], [0.18, 0.2], 5,
+        tube([c + Vector((lx * 0.4, 0.6, 1.2)), c + Vector((lx, 1.0 + (2.0 if ly < 0 else 0), -3.7))], [0.18, 0.2], 4,
              'wood_dark', smooth=False)
-    # arrows stuck in it
     front = (Tm.to_3x3() @ Vector((0, 0, 1))).normalized()
-    for j in range(3 if i != 2 else 4):
+    for j in range(3 if i == 1 else 2):
         off = Vector((R.uniform(-1.3, 1.3), 0, R.uniform(-1.2, 1.2)))
         if j == 0:
             off = Vector((R.uniform(-0.3, 0.3), 0, R.uniform(-0.3, 0.3)))
-        tip = c + off + front * 0.3
-        dirv = -front + Vector((J(0.15), 0, J(0.1)))
-        arrow(tip, dirv, fletch='cloth' if (i + j) % 2 else 'feather')
-# stray arrows in the bales and the ground
-for k in range(6):
-    tip = Vector((R.uniform(-33, -9), 5.2, R.uniform(0.6, 2.6)))
-    arrow(tip, (J(0.2), 1, J(0.1)))
+        arrow(c + off + front * 0.3, -front + Vector((J(0.15), 0, J(0.1))), fletch='cloth' if (i + j) % 2 else 'cream')
 for k in range(3):
-    tip = Vector((R.uniform(-30, -12), R.uniform(-4, 1), 0.0))
-    arrow(tip, (J(0.4), 0.6, -1))
+    arrow(Vector((R.uniform(-33, -24), 5.0, R.uniform(0.6, 2.6))), (J(0.2), 1, J(0.1)))
+for k in range(2):
+    arrow(Vector((R.uniform(-30, -16), R.uniform(-4, 1), 0.0)), (J(0.4), 0.6, -1))
 
-# shooting line: log on stumps, quiver barrels
-SL = -14.0
-tube([(-33, SL, 1.2), (-21, SL + 0.3, 1.25), (-9, SL, 1.2)], 0.45, 7, 'wood', smooth=False)
-for x in (-32, -21, -10):
-    cyl((x, SL, 0), 0.8, 0.7, 1.0, 8, moss_up('wood_dark', 0.5, 'wood_light'))
-for x in (-28.5, -15.5):
-    cyl((x, SL - 1.8, 0), 0.75, 0.85, 1.6, 10, 'wood_dark')
-    for k in range(7):
-        a = k * 0.9
+SL = -14.0  # shooting line: log on stumps, a quiver barrel
+tube([(-33, SL, 1.2), (-22, SL + 0.3, 1.25), (-12, SL, 1.2)], 0.45, 6, 'wood', smooth=False)
+for x in (-32, -22, -13):
+    cyl((x, SL, 0), 0.8, 0.7, 1.0, 7, moss_up('wood_dark', 0.5, 'wood_light'))
+for x in (-27.5,):
+    cyl((x, SL - 1.8, 0), 0.75, 0.85, 1.6, 8, 'wood_dark')
+    for k in range(5):
+        a = k * 1.25
         tip = Vector((x + math.cos(a) * 0.4, SL - 1.8 + math.sin(a) * 0.4, 0.4))
         cyl_between(tip, tip + Vector((J(0.25), J(0.25), 2.7)), 0.06, 0.06, 3, 'wood_light')
-        prism([(-0.15, 0), (0.15, 0), (0.15, 0.6), (-0.15, 0.6)], -0.02, 0.02, 'feather' if k % 2 else 'cloth',
+        prism([(-0.15, 0), (0.15, 0), (0.15, 0.6), (-0.15, 0.6)], -0.02, 0.02, 'cream' if k % 2 else 'cloth',
               M(tip + Vector((0, 0, 2.2)), (90, 0, k * 40)))
 
-# bow rack (A-frame) near the shooting line
-BR = Vector((-6.5, -11.0, 0))
+BR = Vector((-14.0, -8.5, 0))  # bow rack (A-frame)
 for sx in (-2.2, 2.2):
     beam(BR + Vector((sx, -0.9, 0)), BR + Vector((sx, 0, 3.4)), 0.3, 0.3, 'wood_dark')
     beam(BR + Vector((sx, 0.9, 0)), BR + Vector((sx, 0, 3.4)), 0.3, 0.3, 'wood_dark')
@@ -840,27 +1000,21 @@ beam(BR + Vector((-2.6, 0, 3.3)), BR + Vector((2.6, 0, 3.3)), 0.32, 0.32, 'wood'
 beam(BR + Vector((-2.4, -0.6, 0.6)), BR + Vector((2.4, -0.6, 0.6)), 0.22, 0.22, 'wood')
 for k in range(4):
     x = -1.6 + k * 1.05
-    bp = []
-    for j in range(9):
-        t = j / 8
-        bp.append(BR + Vector((x, -0.6 - 0.55 * math.sin(t * math.pi) - 0.08, 0.6 + t * 3.1)))
-    tube(bp, [0.09, 0.12, 0.14, 0.15, 0.17, 0.15, 0.14, 0.12, 0.09], 5, 'wood_light' if k % 2 else 'wood')
-    beam(bp[0] + Vector((0, 0.04, 0)), bp[-1] + Vector((0, 0.04, 0)), 0.03, 0.03, 'feather')
+    bp = [BR + Vector((x, -0.6 - 0.55 * math.sin(j / 6 * math.pi) - 0.08, 0.6 + j / 6 * 3.1)) for j in range(7)]
+    tube(bp, [0.09, 0.12, 0.15, 0.17, 0.15, 0.12, 0.09], 4, 'wood_light' if k % 2 else 'wood')
+    beam(bp[0] + Vector((0, 0.04, 0)), bp[-1] + Vector((0, 0.04, 0)), 0.03, 0.03, 'cream')
 
-# ---------------------------------------------------------------------------------------------------- vendor counter
-
+# ---------------------------------------------------------------------------------------------------- vendor counter (plaza, at the foot of the terrace)
 
 use('vendor')
-VC = Vector((19.5, 2.5, 0))
+VC = Vector((25.0, -5.0, 0))
 box((VC.x, VC.y, 1.6), (9.0, 2.4, 3.2), 'wood_dark')
 box((VC.x, VC.y - 0.15, 3.35), (9.6, 2.9, 0.3), 'wood_light')
 for k in range(5):
     box((VC.x - 3.6 + k * 1.8, VC.y - 1.25, 1.55), (1.6, 0.18, 2.9 + J(0.15)), 'wood' if k % 2 else 'wood_dark',
         rot=(0, J(1.5), 0))
-# hide panel nailed on the front
 prism([(-1.4, -1.0), (-0.9, -1.3), (0.9, -1.2), (1.5, -0.8), (1.2, 0.9), (0.4, 1.2), (-0.8, 1.1), (-1.5, 0.6)],
       -0.04, 0.04, 'hide_pale', M((VC.x, VC.y - 1.4, 1.8), (90, 0, 0)))
-# awning poles and hide roof sloping to the front
 for sx in (-4.8, 4.8):
     beam((VC.x + sx, VC.y - 2.6, 0), (VC.x + sx, VC.y - 2.6, 6.2), 0.35, 0.35, 'wood_dark')
     beam((VC.x + sx, VC.y + 2.4, 0), (VC.x + sx, VC.y + 2.4, 7.6), 0.35, 0.35, 'wood_dark')
@@ -871,137 +1025,149 @@ for k, (x, w, mat) in enumerate(((-3.3, 4.2, 'hide'), (0.2, 4.0, 'hide_dark'), (
     poly = [(-w / 2, -3.2), (-w / 2 + 0.6, -3.6), (0.0, -3.1), (w / 2 - 0.5, -3.7), (w / 2, -3.0),
             (w / 2 + 0.2, 2.9), (-w / 2 - 0.1, 3.0)]
     prism(poly, -0.06, 0.06, mat, M((VC.x + x, VC.y - 0.1, 6.85 + 0.04 * k), (slope + J(2), J(3), J(3))))
-# goods: quivers with arrows, rolled pelts, feather bundle, bow on display
 for k, x in enumerate((-3.2, -2.2)):
-    cyl((VC.x + x, VC.y, 3.5), 0.38, 0.45, 1.8, 8, 'hide_dark', rot=(J(8), J(8), 0))
-    for j in range(4):
+    cyl((VC.x + x, VC.y, 3.5), 0.38, 0.45, 1.8, 7, 'hide_dark', rot=(J(8), J(8), 0))
+    for j in range(3):
         tip = Vector((VC.x + x + J(0.15), VC.y + J(0.15), 4.2))
         cyl_between(tip, tip + Vector((J(0.2), J(0.2), 1.4)), 0.05, 0.05, 3, 'wood_light')
-        prism([(-0.12, 0), (0.12, 0), (0.12, 0.45), (-0.12, 0.45)], -0.02, 0.02, 'cloth' if j % 2 else 'feather',
+        prism([(-0.12, 0), (0.12, 0), (0.12, 0.45), (-0.12, 0.45)], -0.02, 0.02, 'cloth' if j % 2 else 'cream',
               M(tip + Vector((0, 0, 1.1)), (90, 0, j * 45)))
 for k, x in enumerate((0.0, 1.3)):
-    cyl((VC.x + x - 0.6, VC.y + 0.3, 4.0), 0.5, 0.5, 1.2, 8, 'hide' if k else 'hide_pale', rot=(0, 90, J(10)))
-blobM(M((VC.x + 3.3, VC.y + 0.2, 3.9), (0, 0, 30), (0.9, 0.35, 0.35)), 1, 'feather')
-bp = [Vector((VC.x - 4.2 + 8.4 * j / 8, VC.y + 2.3, 5.0 + 0.9 * math.sin(j / 8 * math.pi))) for j in range(9)]
-tube(bp, [0.1, 0.13, 0.15, 0.17, 0.18, 0.17, 0.15, 0.13, 0.1], 5, 'wood_light')
-beam(bp[0], bp[-1], 0.03, 0.03, 'feather')
-# drying frame with a stretched hide beside the counter
-DF = Vector((VC.x + 7.0, VC.y + 1.0, 0))
+    cyl((VC.x + x - 0.6, VC.y + 0.3, 4.0), 0.5, 0.5, 1.2, 7, 'hide' if k else 'hide_pale', rot=(0, 90, J(10)))
+blobM(M((VC.x + 3.3, VC.y + 0.2, 3.9), (0, 0, 30), (0.9, 0.35, 0.35)), 1, 'cream')
+bp = [Vector((VC.x - 4.2 + 8.4 * j / 6, VC.y + 2.3, 5.0 + 0.9 * math.sin(j / 6 * math.pi))) for j in range(7)]
+tube(bp, [0.1, 0.13, 0.16, 0.18, 0.16, 0.13, 0.1], 4, 'wood_light')
+beam(bp[0], bp[-1], 0.03, 0.03, 'cream')
+DF = Vector((VC.x + 7.0, VC.y + 0.5, 0))  # drying frame with a stretched hide
 for sx in (-1.6, 1.6):
     beam(DF + Vector((sx, 0, 0)), DF + Vector((sx * 0.9, 0, 5.4)), 0.25, 0.25, 'wood_dark')
 beam(DF + Vector((-1.8, 0, 5.0)), DF + Vector((1.8, 0, 5.0)), 0.22, 0.22, 'wood_dark')
 beam(DF + Vector((-1.9, 0, 1.2)), DF + Vector((1.9, 0, 1.2)), 0.22, 0.22, 'wood_dark')
 prism([(-1.1, 1.4), (-0.6, 1.1), (0.6, 1.1), (1.1, 1.4), (1.0, 3.6), (0.4, 3.9), (-0.4, 3.9), (-1.0, 3.6)],
       -0.04, 0.04, 'hide', M(DF + Vector((0, -0.05, 0)), (90, 0, 0)))
-# barrels and crates
 for (x, y, s) in ((VC.x - 6.2, VC.y + 0.5, 1.0), (VC.x - 6.9, VC.y + 2.3, 0.9)):
-    cyl((x, y, 0), 0.85 * s, 0.85 * s, 2.0 * s, 10, moss_up('wood', 0.6, 'wood_dark'))
+    cyl((x, y, 0), 0.85 * s, 0.85 * s, 2.0 * s, 9, moss_up('wood', 0.6, 'wood_dark'))
     for zz in (0.3, 1.6):
-        cyl((x, y, zz * s), 0.9 * s, 0.9 * s, 0.15, 10, 'iron')
+        cyl((x, y, zz * s), 0.9 * s, 0.9 * s, 0.15, 9, 'iron')
 box((VC.x + 5.6, VC.y - 2.2, 0.7), (1.6, 1.4, 1.4), 'wood_light', rot=(0, 0, 12))
 box((VC.x + 5.8, VC.y - 2.2, 1.8), (1.2, 1.1, 0.8), 'wood', rot=(0, 0, -8))
 
 # ---------------------------------------------------------------------------------------------------- antler gate (entrance)
 
-
 use('gate')
 GZ = Vector((0.0, -27.0, 0))
 for sx in (-1, 1):
     px = GZ.x + sx * 6.0
-    tube([(px, GZ.y, -0.5), (px + sx * 0.1, GZ.y, 6), (px, GZ.y, 11.0)], [1.0, 0.85, 0.75], 9,
+    tube([(px, GZ.y, -0.5), (px + sx * 0.1, GZ.y, 6), (px, GZ.y, 11.0)], [1.0, 0.85, 0.75], 8,
          moss_up('wood_dark', 0.6), smooth=True, bump=0.08)
-    cyl((px, GZ.y, 11.0), 0.95, 0.4, 1.2, 9, 'wood_dark', smooth=True)
-    for k, z in enumerate((3.5, 6.0, 8.5)):  # antlers climbing the posts, pointing outwards
-        antler((px + sx * 0.7, GZ.y - 0.2, z), sx, 1.9 - k * 0.2)
-    # stone foot
+    cyl((px, GZ.y, 11.0), 0.95, 0.4, 1.2, 8, 'wood_dark', smooth=True)
+    for k, z in enumerate((4.5, 8.0)):  # antlers on the posts, pointing outwards
+        antler((px + sx * 0.7, GZ.y - 0.2, z), sx, 1.8 - k * 0.2)
     cyl((px, GZ.y, 0), 1.6, 1.3, 1.1, 8, 'stone_dark')
-# lintel: two crossed curved logs
-for dz in (0.0, 0.9):
+for dz in (0.0, 0.9):  # lintel: two curved logs
     pts = [Vector((GZ.x + 6.6 * (2 * t - 1), GZ.y + J(0.05), 10.2 + dz + 1.6 * math.sin(t * math.pi))) for t in
            [i / 6 for i in range(7)]]
-    tube(pts, 0.55 - dz * 0.15, 8, 'wood' if dz else 'wood_dark')
-# crown of great antlers on top (the "antler gate")
-for sx in (-1, 1):
+    tube(pts, 0.55 - dz * 0.15, 7, 'wood' if dz else 'wood_dark')
+for sx in (-1, 1):  # crown of great antlers
     antler((GZ.x + sx * 0.8, GZ.y, 12.4), sx, 3.7)
     antler((GZ.x + sx * 3.8, GZ.y + 0.1, 11.8), sx, 2.6)
-# skull plate -> carved wooden falcon shield in the centre instead
-cyl((GZ.x, GZ.y - 0.6, 12.0), 1.5, 1.5, 0.5, 10, 'carved', rot=(90, 0, 0), smooth=False)
-blobM(M((GZ.x, GZ.y - 0.95, 12.1), (0, 0, 0), (0.6, 0.4, 0.8)), 1, 'gold')
-# hanging sign: bow and arrow
-for sx in (-1.6, 1.6):
+cyl((GZ.x, GZ.y - 0.6, 12.0), 1.5, 1.5, 0.5, 10, 'wood_light', rot=(90, 0, 0), smooth=False)
+blobM(M((GZ.x, GZ.y - 0.95, 12.1), (0, 0, 0), (0.6, 0.4, 0.8)), 1, 'brass', smooth=False)
+for sx in (-1.6, 1.6):  # hanging sign: bow and arrow
     beam((GZ.x + sx, GZ.y, 10.0), (GZ.x + sx, GZ.y, 8.6), 0.06, 0.06, 'rope')
 box((GZ.x, GZ.y, 8.0), (4.4, 0.3, 1.3), 'wood_light')
 bp = [Vector((GZ.x - 1.5 + 3.0 * j / 6, GZ.y - 0.2, 8.0 + 0.45 * math.sin(j / 6 * math.pi) - 0.2)) for j in range(7)]
-tube(bp, 0.07, 4, 'gold')
-beam((GZ.x - 1.7, GZ.y - 0.2, 7.9), (GZ.x + 1.7, GZ.y - 0.2, 7.9), 0.08, 0.08, 'gold')
-
-# low log fences along the plaza sides
-for x0, y0, x1, y1 in ((-35, -24, -35, 4), (35, -24, 35, 6)):
+tube(bp, 0.07, 4, 'brass')
+beam((GZ.x - 1.7, GZ.y - 0.2, 7.9), (GZ.x + 1.7, GZ.y - 0.2, 7.9), 0.08, 0.08, 'brass')
+for x0, y0, x1, y1 in ((-36, -24, -36, 4), (39, -24, 39, -1)):  # low log fences on the plaza sides
     p0, p1 = Vector((x0, y0, 0)), Vector((x1, y1, 0))
     n = max(2, int((p1 - p0).length / 4.5))
     posts = [p0 + (p1 - p0) * (k / n) for k in range(n + 1)]
     for p in posts:
         cyl((p.x + J(0.2), p.y + J(0.2), -0.3), 0.32, 0.26, 3.6 + J(0.3), 5, 'wood_dark', rot=(J(3), J(3), 0))
     for zz in (1.4, 2.8):
-        tube([p + Vector((0, 0, zz + J(0.1))) for p in (posts[0], posts[len(posts) // 2], posts[-1])], 0.17, 5, 'wood')
+        tube([p + Vector((0, 0, zz + J(0.1))) for p in (posts[0], posts[len(posts) // 2], posts[-1])], 0.17, 4, 'wood')
 
-# ---------------------------------------------------------------------------------------------------- green lanterns
-
+# ---------------------------------------------------------------------------------------------------- warm lanterns
 
 use('lanterns')
 LANTERNS = []
 
 
-def lantern(top, hang=0.0, post=None):
-    """Iron cage with a green glowing core; top = hook point."""
+def lantern(top, hang=0.0):
+    """Iron cage with a warm glowing core (#FFB35C); top = hook point."""
     t = Vector(top)
     if hang:
         beam(t, t - Vector((0, 0, hang)), 0.05, 0.05, 'iron')
         t = t - Vector((0, 0, hang))
-    cyl(t - Vector((0, 0, 0.55)), 0.65, 0.12, 0.55, 4, 'iron', rot=(0, 0, 45))
+    cyl(t - Vector((0, 0, 0.55)), 0.65, 0.12, 0.55, 4, 'iron', rot=(0, 0, 45), caps=False)
     box(t - Vector((0, 0, 1.2)), (0.62, 0.62, 1.0), 'glow')
     for sx in (-1, 1):
         box(t + Vector((sx * 0.34, sx * 0.34, -1.2)), (0.1, 0.1, 1.15), 'iron')
     box(t - Vector((0, 0, 1.78)), (0.82, 0.82, 0.16), 'iron')
-    LANTERNS.append(t - Vector((0, 0, 1.2)))
+    LANTERNS.append(XF[0] @ (t - Vector((0, 0, 1.2))))
 
 
-def lantern_post(x, y, h=5.0):
-    beam((x, y, 0), (x, y, h), 0.32, 0.32, 'wood_dark')
-    beam((x, y, h - 0.3), (x + 1.2, y, h - 0.3), 0.22, 0.22, 'wood_dark')
-    lantern((x + 1.1, y, h - 0.4), hang=0.3)
+def lantern_post(x, y, h=5.0, z0=0.0):
+    beam((x, y, z0), (x, y, z0 + h), 0.32, 0.32, 'wood_dark')
+    beam((x, y, z0 + h - 0.3), (x + 1.2, y, z0 + h - 0.3), 0.22, 0.22, 'wood_dark')
+    lantern((x + 1.1, y, z0 + h - 0.4), hang=0.3)
 
 
-for sx in (-1, 1):  # gate
+# order = priority for the <= 6 in-game PointLights
+for sx in (-1, 1):                                                 # gate
     lantern((GZ.x + sx * 4.6, GZ.y - 0.3, 10.8), hang=1.2)
-lantern((VC.x - 4.8, VC.y - 2.7, 6.0), hang=0.6)        # counter
-lantern((VC.x + 4.8, VC.y - 2.7, 6.0), hang=0.6)
-lantern_post(-20.0, -16.5)                               # shooting line
-lantern((STAIR_LANTERN[0].x, STAIR_LANTERN[0].y, STAIR_LANTERN[1]), hang=0.2)
-for s in (3, 7, 11):                                     # under the deck rim
+lantern((VC.x - 4.8, VC.y - 2.7, 6.0), hang=0.6)                   # counter
+lantern_post(SXC - SW / 2 - 2.2, EY - N_TS * RUN - 0.5)            # foot of the terrace stair
+lantern_post(-21.0, -16.5)                                         # shooting line
+lifted(True)
+lantern((STAIR_LANTERN[0].x, STAIR_LANTERN[0].y, STAIR_LANTERN[1]), hang=0.2)   # spiral stair
+for s in (5, 12):                                                  # under the deck rim
     a = 2 * math.pi * s / NS
     lantern((PC.x + PR * math.cos(a), PC.y + PR * math.sin(a), PZ - 0.9), hang=1.0)
-for p in CANOPY[0:6:2]:                                  # hanging in the crown
-    lantern(p + Vector((0, 0, -1.0)), hang=2.4)
-lantern((WT.x + 3.0, WT.y - 3.0, WZ + 4.4), hang=0.8)    # watchtower
-for k in (7, 15):                                        # bridge
-    p = plank_pts[k] + side * 1.55 + Vector((0, 0, 2.9))
-    lantern(p, hang=0.4)
+lantern(CANOPY[1] + Vector((0, 0, -1.5)), hang=2.4)                # in the crown
+lifted(False)
+lantern((VC.x + 4.8, VC.y - 2.7, 6.0), hang=0.6)
+lantern((WT.x + 3.0, WT.y - 3.0, TOPH - 0.2), hang=0.8)            # watchtower
+lantern(plank_pts[NP // 2] + side * 1.55 + Vector((0, 0, 2.9)), hang=0.4)  # bridge
 
 # ---------------------------------------------------------------------------------------------------- objects
 
+ZONES = {'tree': 'drzewo', 'leaves': 'drzewo', 'stair': 'drzewo', 'deck': 'drzewo', 'falcon': 'sokol',
+         'hut': 'drzewo', 'bridge': 'drzewo', 'base': 'taras', 'wall': 'taras', 'tower': 'plac', 'range': 'plac',
+         'vendor': 'plac', 'gate': 'plac', 'lanterns': 'plac'}
+
 
 def build_objects():
-    objs = []
+    """One mesh per (zone, material): every MeshPart in Roblox carries exactly one material and colour."""
+    merged = {}
     for name, g in GROUPS.items():
-        me = bpy.data.meshes.new(name)
-        g.bm.normal_update()
+        z = ZONES[name]
+        if z not in merged:
+            merged[z] = bmesh.new()
+        me = bpy.data.meshes.new('tmp')
         g.bm.to_mesh(me)
-        for k in MAT_ORDER:
-            me.materials.append(MATS[k])
-        ob = bpy.data.objects.new('strzelnica_' + name, me)
-        bpy.context.scene.collection.objects.link(ob)
-        objs.append(ob)
+        merged[z].from_mesh(me)
+        bpy.data.meshes.remove(me)
+    objs = []
+    for z, bm in merged.items():
+        used = sorted({f.material_index for f in bm.faces})
+        for mi in used:
+            b2 = bm.copy()
+            bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.material_index != mi], context='FACES')
+            bmesh.ops.delete(b2, geom=[v for v in b2.verts if not v.link_faces], context='VERTS')
+            for f in b2.faces:
+                f.material_index = 0
+            key = MAT_ORDER[mi]
+            nm = 'strzelnica_%s_%s__%s' % (z, key, MATDEFS[key][4])
+            me = bpy.data.meshes.new(nm)
+            b2.normal_update()
+            b2.to_mesh(me)
+            b2.free()
+            me.materials.append(MATS[key])
+            ob = bpy.data.objects.new(nm, me)
+            bpy.context.scene.collection.objects.link(ob)
+            objs.append(ob)
     return objs
 
 
@@ -1019,7 +1185,15 @@ def tri_count(objs):
 
 
 total, per = tri_count(OBJS)
-print('TRIANGLES', total, per)
+grp_tris = {}
+for name, g in GROUPS.items():
+    me = bpy.data.meshes.new('cnt')
+    g.bm.to_mesh(me)
+    me.calc_loop_triangles()
+    grp_tris[name] = len(me.loop_triangles)
+    bpy.data.meshes.remove(me)
+print('TRIANGLES', total, 'meshes', len(OBJS))
+print('GROUPS', grp_tris)
 mins = Vector((1e9,) * 3)
 maxs = Vector((-1e9,) * 3)
 for o in OBJS:
@@ -1027,15 +1201,9 @@ for o in OBJS:
         mins = Vector(map(min, mins, v.co))
         maxs = Vector(map(max, maxs, v.co))
 print('BOUNDS', tuple(round(c, 1) for c in mins), tuple(round(c, 1) for c in maxs))
+print('LANTERNS', [tuple(round(c, 1) for c in p) for p in LANTERNS[:6]])
 
 if not SHOT:
-    # drop unused material slots so the GLB only carries used materials
-    for o in OBJS:
-        used = {p.material_index for p in o.data.polygons}
-        bpy.context.view_layer.objects.active = o
-        for o2 in OBJS:
-            o2.select_set(o2 == o)
-        bpy.ops.object.material_slot_remove_unused()
     for o in OBJS:
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, VER + '.glb'), export_format='GLB', use_selection=True,
@@ -1043,8 +1211,7 @@ if not SHOT:
     print('EXPORTED', os.path.join(HERE, VER + '.glb'))
     sys.exit(0)
 
-# ---------------------------------------------------------------------------------------------------- render
-
+# ---------------------------------------------------------------------------------------------------- render (style C dusk)
 
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
@@ -1060,10 +1227,11 @@ sc.render.resolution_x, sc.render.resolution_y = 1280, 800
 sc.render.resolution_percentage = 100
 sc.view_settings.view_transform = 'AgX' if SHOT != 3 else 'Standard'
 try:
-    sc.view_settings.look = 'AgX - Punchy' if SHOT != 3 else 'None'
+    sc.view_settings.look = 'AgX - Base Contrast' if SHOT != 3 else 'None'
 except Exception:
     pass
-sc.render.filepath = os.path.join(HERE, '%s_%d.png' % (VER, SHOT))
+sc.view_settings.exposure = 0.6 if SHOT != 3 else 0.0
+sc.render.filepath = OUT or os.path.join(HERE, '%s_%d.png' % (VER, SHOT))
 
 world = bpy.data.worlds.new('w')
 sc.world = world
@@ -1073,7 +1241,13 @@ except Exception:
     pass
 nt = world.node_tree
 bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
-SUN_ELEV, SUN_AZ = 34.0, 215.0  # afternoon, sun from the south-west (front-left)
+SUN_ELEV, SUN_AZ = 7.0, 200.0  # low weak evening sun from the south-west (front-left)
+
+
+def flat_mat(name, hx, rough=0.95, emit=0.0):
+    return make_mat(name, hx, rough, 0, emit)
+
+
 if SHOT == 3:
     bg.inputs[0].default_value = (0.92, 0.92, 0.9, 1)
     bg.inputs[1].default_value = 1.0
@@ -1089,57 +1263,127 @@ if SHOT == 3:
     bpy.context.view_layer.material_override = black
     sc.cycles.samples = 8
 else:
-    sky = nt.nodes.new('ShaderNodeTexSky')
-    for t in ('MULTIPLE_SCATTERING', 'SINGLE_SCATTERING', 'HOSEK_WILKIE'):
-        try:
-            sky.sky_type = t
-            break
-        except Exception:
-            pass
-    try:
-        sky.sun_elevation = math.radians(SUN_ELEV)
-        sky.sun_rotation = math.radians(SUN_AZ)
-        sky.sun_disc = False
-    except Exception:
-        pass
-    nt.links.new(sky.outputs[0], bg.inputs[0])
-    bg.inputs[1].default_value = 0.22
+    # navy gradient sky: #1A2236 overhead -> #3A4A6A at the horizon, a faint warm band where the sun sets
+    tco = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    nt.links.new(tco.outputs['Generated'], sep.inputs[0])
+    nt.links.new(sep.outputs['Z'], ramp.inputs['Fac'])
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = (*hexc('#3A4A6A'), 1)
+    cr.elements[1].position = 0.45
+    cr.elements[1].color = (*hexc('#1A2236'), 1)
+    e = cr.elements.new(0.05)
+    e.color = (*hexc('#3A4A6A'), 1)
+    nt.links.new(ramp.outputs[0], bg.inputs[0])
+    bg.inputs[1].default_value = 1.0
 
     sun = bpy.data.lights.new('sun', 'SUN')
-    sun.energy = 4.2
-    sun.color = (1.0, 0.88, 0.72)
-    sun.angle = math.radians(2.0)
+    sun.energy = 1.6
+    sun.color = (1.0, 170 / 255, 120 / 255)
+    sun.angle = math.radians(3.0)
     so = bpy.data.objects.new('sun', sun)
     sc.collection.objects.link(so)
-    # the sun shines from azimuth SUN_AZ (measured from +X towards +Y), elevation SUN_ELEV
     d = Vector((math.cos(math.radians(SUN_AZ)) * math.cos(math.radians(SUN_ELEV)),
                 math.sin(math.radians(SUN_AZ)) * math.cos(math.radians(SUN_ELEV)), math.sin(math.radians(SUN_ELEV))))
     so.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    # cool sky fill from above (the dusk ambient 95,105,130)
+    fill = bpy.data.lights.new('fill', 'SUN')
+    fill.energy = 0.35
+    fill.color = (95 / 255 * 1.9, 105 / 255 * 1.9, 130 / 255 * 1.9)
+    fo = bpy.data.objects.new('fill', fill)
+    fo.rotation_euler = (math.radians(25), math.radians(-20), 0)
+    sc.collection.objects.link(fo)
 
-    # render-only ground: grass + packed-earth plaza + path to the gate
+    # render-only ground: rolling grass around a packed-earth plaza and a cobbled path to the gate
     gm = bpy.data.meshes.new('ground')
     bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=400)
+    bmesh.ops.create_grid(bm, x_segments=60, y_segments=60, size=420)
+    for v in bm.verts:
+        r = math.hypot(v.co.x - 2, (v.co.y - 4) * 1.15)
+        k = max(0.0, min(1.0, (r - 48) / 60))
+        v.co.z = -0.05 + k * (6.0 * noise.noise(v.co * 0.012) + 5.0 + 0.03 * max(0, r - 120))
     bm.to_mesh(gm)
     go = bpy.data.objects.new('ground', gm)
     sc.collection.objects.link(go)
-    gm.materials.append(make_mat('grass', '#55703A', 0.95, 0, 0))
+    gm.materials.append(flat_mat('grass_r', '#557A45'))
     dm = bpy.data.meshes.new('plaza')
     bm = bmesh.new()
-    vs = [bm.verts.new((37 * math.cos(2 * math.pi * k / 40) * (1 + 0.04 * math.sin(k * 1.7)),
-                        31 * math.sin(2 * math.pi * k / 40) * (1 + 0.04 * math.cos(k * 2.3)), 0.03)) for k in range(40)]
+    vs = [bm.verts.new((38 * math.cos(2 * math.pi * k / 40) * (1 + 0.04 * math.sin(k * 1.7)),
+                        31 * math.sin(2 * math.pi * k / 40) * (1 + 0.04 * math.cos(k * 2.3)) - 2, 0.03)) for k in range(40)]
     bm.faces.new(vs)
-    path = [bm.verts.new(c) for c in ((-4.5, -24, 0.04), (4.5, -24, 0.04), (5.5, -80, 0.04), (-5.5, -80, 0.04))]
+    path = [bm.verts.new(c) for c in ((-4.5, -30, 0.04), (4.5, -30, 0.04), (5.5, -95, 0.04), (-5.5, -95, 0.04))]
     bm.faces.new(path)
     bm.to_mesh(dm)
     do = bpy.data.objects.new('plaza', dm)
     sc.collection.objects.link(do)
-    dm.materials.append(make_mat('earth', '#8A6E4E', 0.95, 0, 0))
-    # a few green point lights at the lanterns (as in game: <= 6)
+    dm.materials.append(flat_mat('earth_r', '#5F5242'))
+    dm.materials.append(flat_mat('cobble_r', '#7E7B76'))
+    dm.polygons[1].material_index = 1
+
+    # distant snowy peaks (aerial perspective baked into a bluish rock colour) and a few pines
+    pk = flat_mat('peak', '#3E4862')
+    snow = flat_mat('snow', '#9FAECB')
+    pine = flat_mat('pine', '#203C2A')
+    for i, (ang, dist, hgt, rad) in enumerate(((60, 520, 330, 210), (88, 600, 420, 250), (115, 480, 300, 190),
+                                               (140, 560, 380, 230), (35, 620, 360, 240), (165, 520, 260, 200),
+                                               (10, 560, 280, 200))):
+        a = math.radians(ang)
+        c = Vector((math.cos(a) * dist * 1.7, math.sin(a) * dist * 1.7, -10))
+        hgt, rad = hgt * 1.25, rad * 1.5
+        for part, (z0, r0, z1, r1, mat) in enumerate(((0, rad, hgt * 0.62, rad * 0.38, pk),
+                                                      (hgt * 0.62, rad * 0.38, hgt, 0.0, snow))):
+            me = bpy.data.meshes.new('peak')
+            b = bmesh.new()
+            n = 9
+            ring0 = [b.verts.new(c + Vector((math.cos(2 * math.pi * k / n + i) * r0 * (0.8 + 0.4 * ((k * 7 + i) % 5) / 4),
+                                             math.sin(2 * math.pi * k / n + i) * r0, z0))) for k in range(n)]
+            if r1 > 0:
+                ring1 = [b.verts.new(c + Vector((math.cos(2 * math.pi * k / n + i) * r1 * (0.8 + 0.4 * ((k * 7 + i) % 5) / 4),
+                                                 math.sin(2 * math.pi * k / n + i) * r1, z1))) for k in range(n)]
+                for k in range(n):
+                    b.faces.new((ring0[k], ring0[(k + 1) % n], ring1[(k + 1) % n], ring1[k]))
+            else:
+                apex = b.verts.new(c + Vector((r0 * 0.1, 0, z1)))
+                for k in range(n):
+                    b.faces.new((ring0[k], ring0[(k + 1) % n], apex))
+            b.to_mesh(me)
+            me.materials.append(mat)
+            ob = bpy.data.objects.new('peak', me)
+            sc.collection.objects.link(ob)
+    PR_ = random.Random(5)
+    for k in range(26):
+        a = PR_.uniform(math.radians(20), math.radians(170))
+        dist = PR_.uniform(62, 120)
+        x, y = 2 + math.cos(a) * dist, 4 + math.sin(a) * dist
+        r = math.hypot(x - 2, (y - 4) * 1.15)
+        kk = max(0.0, min(1.0, (r - 48) / 60))
+        gz = -0.05 + kk * (6.0 * noise.noise(Vector((x, y, 0)) * 0.012) + 5.0 + 0.03 * max(0, r - 120))
+        h = PR_.uniform(16, 28)
+        for tier in range(3):
+            me = bpy.data.meshes.new('pine')
+            b = bmesh.new()
+            bmesh.ops.create_cone(b, cap_ends=True, segments=7, radius1=h * (0.3 - tier * 0.06), radius2=0.0,
+                                  depth=h * 0.5, matrix=M((x, y, gz + h * (0.3 + tier * 0.22))))
+            b.to_mesh(me)
+            me.materials.append(pine)
+            ob = bpy.data.objects.new('pine', me)
+            sc.collection.objects.link(ob)
+
+    # warm point lights at the first six lanterns (as in game: <= 6, 255,186,110)
     for p in LANTERNS[:6]:
         l = bpy.data.lights.new('lamp', 'POINT')
-        l.energy = 150
-        l.color = hexc('#5FAF4A')
+        l.energy = 600
+        l.color = (1.0, 186 / 255, 110 / 255)
+        l.shadow_soft_size = 0.4
+        lo = bpy.data.objects.new('lamp', l)
+        lo.location = p
+        sc.collection.objects.link(lo)
+    for p in LANTERNS[6:]:
+        l = bpy.data.lights.new('lamp', 'POINT')
+        l.energy = 250
+        l.color = (1.0, 186 / 255, 110 / 255)
         l.shadow_soft_size = 0.4
         lo = bpy.data.objects.new('lamp', l)
         lo.location = p
@@ -1149,18 +1393,18 @@ cam_d = bpy.data.cameras.new('cam')
 cam = bpy.data.objects.new('cam', cam_d)
 sc.collection.objects.link(cam)
 sc.camera = cam
-cam_d.clip_end = 2000
-if SHOT == 1:     # 3/4 from the player's eye height
-    cam.location = (-20.0, -44.0, 5.5)
-    target = Vector((4.0, 4.0, 20.0))
-    cam_d.lens = 22
+cam_d.clip_end = 3000
+if SHOT == 1:     # 3/4 from the player's eye height, on the plaza
+    cam.location = (-30.0, -58.0, 5.5)
+    target = Vector((2.0, 4.0, 26.0))
+    cam_d.lens = 19
 elif SHOT == 2:   # game camera, ~35 degrees down, further away
-    cam.location = (-58.0, -92.0, 80.0)
-    target = Vector((0.0, 2.0, 12.0))
-    cam_d.lens = 30
+    cam.location = (-74.0, -112.0, 96.0)
+    target = Vector((2.0, 4.0, 26.0))
+    cam_d.lens = 28
 else:             # silhouette, front
-    cam.location = (8.0, -105.0, 22.0)
-    target = Vector((2.0, 4.0, 20.0))
+    cam.location = (8.0, -125.0, 26.0)
+    target = Vector((2.0, 4.0, 26.0))
     cam_d.lens = 30
 cam.rotation_euler = (target - Vector(cam.location)).to_track_quat('-Z', 'Y').to_euler()
 bpy.ops.render.render(write_still=True)
