@@ -548,6 +548,8 @@ local OFFERS: { [string]: boolean } = {
 	oblivion_monk = true,
 	fisher_wit = true,
 	miner_dobromir = true,
+	trainer = true,
+	angler_master = true,
 }
 for id in OFFERS do
 	local def = byId[id]
