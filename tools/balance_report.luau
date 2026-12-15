@@ -2703,7 +2703,7 @@ do
 	add("## Nagroda za logowanie (S100)")
 	add()
 	add(
-		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,12 h, dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
+		"Tydzień nagród (`Data/LoginReward`, `Logic/LoginReward.week`) wobec dochodu godziny bicia (`Balance.economyAt`): mikstury i kamienie po cenie kupna, esencja po cenach materiałów S84 (`Balance.materialPrices`), błogosławieństwo po cenie przedmiotu; przedmiot skrzyni poza wartością (drop, wiersz pod tabelą). Esencja tygodnia wobec esencji tego rodzaju na całe pasmo ulepszeń broni klasy z ilvl L − 2 (bez ochrony). Asercje w `balance.spec` („Login reward (S100)”): tydzień 0,15–0,6 h, dzień 1–6 ≤ 0,17 h (z płomieniem +20% złota, powroty 2026-12-15), dzień 7 bez skrzyni ≤ 0,2 h, esencja ≤ 50%, zero EXP, Heroiki skrzyni ≤ 5% D5."
 	)
 	add()
 	local rows: { { string } } = {}

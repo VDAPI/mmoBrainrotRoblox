@@ -618,10 +618,12 @@ cmd(
 )
 cmd("economy", "autopotion", { enum("action", { "grant", "perm", "clear", "status" }), int("days", 1, 365, true, "1") })
 cmd("economy", "bless", { ref("id", "blessing", true) })
--- S100: the login reward streak of the caller's account (state, set, simulate days passing)
+-- S100 / powroty 2026-12-15: the Wanderer's Calendar of the caller's account (state, set, simulate days passing) and
+-- the account's day streak (the flame)
 cmd("economy", "login", {})
-cmd("economy", "loginset", { int("day", 0, 7), int("gap", 0, 30, true, "0") })
+cmd("economy", "loginset", { int("day", 0, 28), int("gap", 0, 30, true, "0") })
 cmd("economy", "loginnext", { int("days", 1, 30, true, "1") })
+cmd("economy", "streakset", { int("days", 0, 365) })
 -- S29: a blessing by line and tier, optionally with only `seconds` left (to see the last minute).
 cmd(
 	"economy",

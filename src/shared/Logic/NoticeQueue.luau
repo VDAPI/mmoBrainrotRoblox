@@ -5,7 +5,7 @@
 --   kinds: alert (a boss's blow, until the cast ends), prompt (an invitation, the ready check), card (a summary in the
 --   corner), banner (an announcement, the achievement, the zone and area banners), toast, bark (an NPC's comment);
 --   priority (the plan's yield ladder): alert > ready check > party invite > arena offer > other invites > boss
---   reward > legendary > fight result > better item > banner > toast > bark;
+--   reward > legendary > fight result > better item > welcome (the entry cards) > banner > toast > bark;
 --   places: on PC (and a tablet) 1 alert, 1 banner, 2 toasts, 1 card, 1 prompt and the bark's own slot; on a phone one
 --   line (alert, banner, toast or bark) plus one card or prompt. A higher entry takes a full place from a lower one,
 --   which waits and later shows for the time it still had (a world boss's 15 s are 15 s on the screen in total);
@@ -33,6 +33,7 @@ export type Class =
 	| "legendary"
 	| "fightResult"
 	| "betterItem"
+	| "welcome" -- powroty 2026-12-15: the entry cards (the day's reward, the returning welcome), the lowest card
 	| "banner"
 	| "toast"
 	| "bark"
@@ -110,6 +111,7 @@ NoticeQueue.ORDER = table.freeze({
 	"legendary",
 	"fightResult",
 	"betterItem",
+	"welcome",
 	"banner",
 	"toast",
 	"bark",
@@ -130,6 +132,7 @@ local KIND: { [string]: Kind } = {
 	legendary = "card" :: Kind,
 	fightResult = "card" :: Kind,
 	betterItem = "card" :: Kind,
+	welcome = "card" :: Kind,
 	banner = "banner" :: Kind,
 	toast = "toast" :: Kind,
 	bark = "bark" :: Kind,

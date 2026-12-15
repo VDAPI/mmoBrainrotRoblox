@@ -11482,7 +11482,8 @@ local function loginItemValue(id: string, n: number): (string, number)
 end
 
 -- One week of login rewards of `classId` at `level` (LoginReward.week) in gold; the chest item stays outside (a drop,
--- compared with D5 in loginChest).
+-- compared with D5 in loginChest). powroty 2026-12-15: with the flame's highest gold bonus (LoginReward.flameMax, the
+-- worst case of the Wanderer's Calendar; its cosmetics are looks, outside the value).
 function Balance.loginWeek(classId: string, level: number): LoginWeek
 	local out: LoginWeek = {
 		gold = 0,
@@ -11494,7 +11495,7 @@ function Balance.loginWeek(classId: string, level: number): LoginWeek
 		perDay = {},
 		essence = { id = LoginReward.essenceAt(level).item, n = 0 },
 	}
-	for _, day in LoginReward.week(level, classId) do
+	for _, day in LoginReward.week(level, classId, LoginReward.flameMax()) do
 		local value = 0
 		for _, entry in day.items do
 			local kind, v = loginItemValue(entry.id, entry.n)

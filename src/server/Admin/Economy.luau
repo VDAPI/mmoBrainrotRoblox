@@ -13,6 +13,7 @@ local Cosmetics = require(Shared.Data.Cosmetics)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local Items = require(Shared.Data.Items)
 local LoginReward = require(Shared.Logic.LoginReward)
+local DayStreak = require(Shared.Logic.DayStreak)
 local Lure = require(Shared.Logic.Lure)
 local Premium = require(Shared.Logic.Premium)
 local Products = require(Shared.Data.Products)
@@ -633,7 +634,7 @@ commands.setshards = function(player, args)
 	reply(player, "admin.setshards.ok", { name = target.Name, total = amount })
 end
 
--- S100: the login reward streak of the caller's account -------------------------------------------------------------
+-- S100 / powroty 2026-12-15: the Wanderer's Calendar and the day streak of the caller's account ----------------------
 
 -- "today" / "yesterday" / "n days ago" / "never" for the last claim (a { key, args } argument, localized by the
 -- client).
@@ -651,8 +652,6 @@ end
 local function statusText(status: LoginReward.Status): any
 	if status.claimedToday then
 		return { key = "admin.login.status.claimed" }
-	elseif status.resets then
-		return { key = "admin.login.status.reset" }
 	end
 	return { key = "admin.login.status.claimable", args = { day = status.day } }
 end
@@ -666,11 +665,20 @@ commands.login = function(player, _args)
 		local today = LoginRewardService.Today()
 		reply(player, "admin.login.state", {
 			day = state.day,
+			cycle = state.cycle,
 			last = state.last,
 			ago = agoText(state.last, today),
 			today = today,
 			status = statusText(LoginReward.status(state, today)),
 		})
+		local streak = LoginRewardService.Streak(player)
+		if streak then
+			reply(player, "admin.login.streak", {
+				count = DayStreak.current(streak, today),
+				best = streak.best,
+				flame = LoginRewardService.FlamePct(player),
+			})
+		end
 		local char = PlayerStateService.GetCharacter(player)
 		local gold, items = 0, 0
 		for _, day in LoginReward.week(char.level, char.class) do
@@ -684,13 +692,24 @@ end
 commands.loginset = function(player, args)
 	local day = tonumber(args[1])
 	local gap = tonumber(args[2] or "0")
-	if day == nil or gap == nil or day ~= math.floor(day) or day < 0 or day > 7 or gap < 0 or gap > 30 then
+	if
+		day == nil
+		or gap == nil
+		or day ~= math.floor(day)
+		or day < 0
+		or day > LoginReward.FIELDS
+		or gap < 0
+		or gap > 30
+	then
 		reply(player, "admin.usage.loginset")
 		return
 	end
 	withCharacter(player, function()
 		local today = LoginRewardService.Today()
-		local state = if day == 0 then { day = 0, last = 0 } else { day = day, last = today - 1 - math.floor(gap) }
+		local cycle = (LoginRewardService.State(player) or LoginReward.sanitize(nil)).cycle
+		local state = if day == 0
+			then { day = 0, last = 0, cycle = cycle }
+			else { day = day, last = today - 1 - math.floor(gap), cycle = cycle }
 		LoginRewardService.SetState(player, state)
 		local saved = LoginRewardService.State(player) :: LoginReward.State
 		reply(player, "admin.login.set", {
@@ -716,12 +735,37 @@ commands.loginnext = function(player, args)
 			reply(player, "admin.login.never")
 			return
 		end
-		LoginRewardService.SetState(player, { day = state.day, last = math.max(0, state.last - days) })
+		LoginRewardService.SetState(
+			player,
+			{ day = state.day, last = math.max(0, state.last - days), cycle = state.cycle }
+		)
 		local saved = LoginRewardService.State(player) :: LoginReward.State
 		reply(player, "admin.login.set", {
 			day = saved.day,
 			last = saved.last,
 			status = statusText(LoginReward.status(saved, LoginRewardService.Today())),
+		})
+	end)
+end
+
+-- powroty 2026-12-15: the account's day streak set to `days` days counted up to today (0 = never; the flame follows).
+commands.streakset = function(player, args)
+	local days = tonumber(args[1])
+	if days == nil or days ~= math.floor(days) or days < 0 or days > 365 then
+		reply(player, "admin.usage.streakset")
+		return
+	end
+	withCharacter(player, function()
+		local today = LoginRewardService.Today()
+		local before = LoginRewardService.Streak(player) or DayStreak.default()
+		local state = if days == 0
+			then DayStreak.default()
+			else { count = days, last = today, best = math.max(before.best, days), shieldWeek = before.shieldWeek }
+		LoginRewardService.SetStreak(player, state)
+		reply(player, "admin.login.streak", {
+			count = days,
+			best = state.best,
+			flame = LoginRewardService.FlamePct(player),
 		})
 	end)
 end

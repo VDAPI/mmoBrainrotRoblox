@@ -50,6 +50,7 @@ local ScreenController = {
 		"VfxController",
 		"MountController",
 		"LoginRewardController", -- S100: the HUD button's status and badge, the tile's "!"
+		"ReturningController", -- powroty 2026-12-15: the "What has changed" tile's "!" (an unread entry)
 		"EmoteController", -- S123: the emote wheel (UI plan phase 1: a tile of the game menu)
 		"CameraController", -- Studio review 2026-10-31: the select shot is a camera claim ("select")
 	},
@@ -67,6 +68,7 @@ local NavController: any
 local VfxController: any
 local MountController: any
 local LoginRewardController: any
+local ReturningController: any
 local EmoteController: any
 
 -- S127: menu entries that need the world (an arena server has none of it).
@@ -148,7 +150,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			end)
 		end,
 	},
-	-- S100: "!" while today's reward waits (the ☆ by the portrait shows then too)
+	-- S100: "!" while today's reward waits (the ☆ by the portrait shows then too); the Wanderer's Calendar
 	login = {
 		id = "login",
 		icon = "☆",
@@ -158,7 +160,15 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 		end,
 	},
 	vip = { id = "vip", icon = "★", art = UiArt.hud("vip"), labelKey = "menu.tile.vip" },
-	whatsnew = { id = "whatsnew", icon = "✽", labelKey = "menu.tile.whatsnew" },
+	-- powroty 2026-12-15: "!" while an entry is unread (the letter opens on its own only after a long break)
+	whatsnew = {
+		id = "whatsnew",
+		icon = "✽",
+		labelKey = "menu.tile.whatsnew",
+		badge = function(_s: Scope): Fusion.UsedAs<boolean>
+			return ReturningController.Badge
+		end,
+	},
 }
 
 local TILES: { GameMenu.Tile } = {}
@@ -442,6 +452,7 @@ function ScreenController.Init(registry)
 	VfxController = registry.Get("VfxController")
 	MountController = registry.Get("MountController")
 	LoginRewardController = registry.Get("LoginRewardController")
+	ReturningController = registry.Get("ReturningController")
 	EmoteController = registry.Get("EmoteController")
 	blur = Instance.new("BlurEffect")
 	blur.Name = "Vaelthorn_SelectBlur"

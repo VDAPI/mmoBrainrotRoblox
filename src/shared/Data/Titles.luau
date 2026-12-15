@@ -73,6 +73,8 @@ export type TitleDef = {
 	secret: boolean?,
 	wiki: boolean?,
 	seasonArg: boolean?,
+	-- powroty 2026-12-15: how rare the title is (every title gets one)
+	rarity: ("common" | "rare" | "epic" | "legendary")?,
 }
 
 local RARITIES: { Rarity } = { "common", "rare", "epic", "legendary" }
@@ -451,36 +453,38 @@ local specs: { TitleSpec } = {
 		id = "best_meadows",
 		nameKey = "title.best_meadows",
 		req = { kind = "bestiary", region = "meadows" },
-		color = "#B8D98A",
 		rarity = "rare",
 	},
 	{
 		id = "best_duskwood",
 		nameKey = "title.best_duskwood",
 		req = { kind = "bestiary", region = "duskwood" },
-		color = "#9F95D6",
 		rarity = "rare",
 	},
 	{
 		id = "best_ashen",
 		nameKey = "title.best_ashen",
 		req = { kind = "bestiary", region = "ashen" },
-		color = "#F0925A",
 		rarity = "epic",
 	},
 	{
 		id = "best_frostpeak",
 		nameKey = "title.best_frostpeak",
 		req = { kind = "bestiary", region = "frostpeak" },
-		color = "#A8E2F7",
 		rarity = "epic",
 	},
 	{
 		id = "best_all",
 		nameKey = "title.best_all",
 		req = { kind = "bestiary" },
-		color = "#F2C75C",
 		rarity = "legendary",
+	},
+	-- powroty/logowanie 2026-12-15: field 14 of the Wanderer's Calendar (Data/LoginReward.milestones)
+	{
+		id = "faithful",
+		nameKey = "title.faithful",
+		req = { kind = "cosmetic", id = "title_faithful" },
+		rarity = "rare",
 	},
 }
 

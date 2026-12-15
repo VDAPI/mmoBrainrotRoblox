@@ -3990,6 +3990,10 @@ return {
 				session = "S100",
 				why = "new module: login reward 7-day streak (DESIGN-15 §5); week 0.27-0.47 h of income at 10-99 (0.33-0.39 h at 45, 0.27-0.30 h at 99), dearest day <= 0.11 h; Great potions from 70, shards instead of crystals (a crystal ~3 900 gold), chest Unique 85 / Heroic 15 (T-LR5 <= 5% of D5)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-logowanie, audit powroty (owner 2026-12-15): the Wanderer's Calendar, 28 fields repeating the 7-day rhythm (a break takes nothing away), cosmetics on 14 / 21 / 28 (looks only), the flame of the day streak +10% gold from 3 days, +20% from 7; 2 + 2 Great potions from 70 (one was not felt at 80). Model with the flame: week 0.22-0.51 h, dearest day 0.16 h (Mage 80, day 5; T-LR2 cap 0.17)",
+			},
 		},
 		-- S101 (docs/DESIGN-15.md §4): world events
 		["WorldEvents:*"] = {
@@ -7886,6 +7890,10 @@ return {
 			{
 				session = "S153",
 				why = "new: the returning bonus outside the pace model (like the login reward S100): after 7 days away, once per 14 days, an account with a character of level 10+ gets 3600 s of play in the world with +100 expBonus points (added to Fortune), the letter shows at most 6 changelog entries. Model (Balance.targetsS153): the bonus = 1 h of grinding EXP, the mean of the classes 0.5-0.8 of a level at 45 / 70 / 99 (asserted <= 0.8), about 2 levels at 10 / 20 (a level takes under an hour there; report)",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-logowanie, audit powroty (owner 2026-12-15): a welcome card after 3+ days away with 3 + 3 potions of the level's quality (HP and class resource) and 1 Return Stone, once per break (outside the pace model, like the login reward); the letter opens on its own only after 7+ days",
 			},
 		},
 		["Bosses:byId.hrimvald.minLevel"] = {
