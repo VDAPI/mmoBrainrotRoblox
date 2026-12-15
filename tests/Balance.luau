@@ -3396,7 +3396,8 @@ end
 Balance.S91 = {
 	-- tempo (B2, plan D4): m(L) / m(L - 1) <= step for L = from..20, >= mono for L = from..19, h(20) / h(19) <= raw,
 	-- sum h(1..19) within hours (definition S91; 05b859d about 2.3 h)
-	pace = { from = 8, step = 1.30, mono = 0.97, raw = 1.30, hours = { 1.8, 2.8 } },
+	-- walka-E: hours 1.8-2.8 -> 3.1-4.3 (expToNext x4.9; owner 2026-12-15, 60-80 h 1 -> 100 with potions)
+	pace = { from = 8, step = 1.30, mono = 0.97, raw = 1.30, hours = { 3.1, 4.3 } },
 	r1Low = 1.6, -- ROZWOJ 0
 	r1Factor = 1.15, -- R1 <= 1.15 x D1 of the class (definition S91)
 	tsk2Factor = 1.25, -- T-SK2 <= 1.25 x D1 (plan D1)
@@ -5188,7 +5189,8 @@ Balance.S92 = {
 	tsk6 = { 1.0, 2.7 },
 	mythicRolls = 500,
 	-- pace (B1, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 11.9, 16.1 }, h44 = { 0.72, 0.98 }, step = 1.30 },
+	-- walka-E: was hours 11.9-16.1, h44 0.72-0.98 (expToNext x4.9 against the 4-6 s fights and the 30 s rest)
+	pace = { hours = { 17.0, 23.0 }, h44 = { 1.0, 1.4 }, step = 1.30 },
 	guardLevels = { 25, 30, 35, 40, 44 },
 	-- the region's hunting grounds: at least this many outdoor areas hold every level 21-45 (ashen at 45)
 	areas = 2,
@@ -5670,7 +5672,8 @@ Balance.S93 = {
 	tsk6 = { 1.0, 2.5 },
 	mythicRolls = 500,
 	-- pace (F, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 21.25, 28.75 }, h69 = { 0.98, 1.32 }, step = 1.30 },
+	-- walka-E: was hours 21.25-28.75, h69 0.98-1.32
+	pace = { hours = { 30.6, 41.6 }, h69 = { 1.45, 1.97 }, step = 1.30 },
 	guardLevels = { 50, 55, 60, 65, 69, 70 },
 	areas = 2, -- every level 46-70 in at least two outdoor areas (frostpeak_valley counts at 70)
 	-- gold (plan F)
@@ -6213,7 +6216,8 @@ Balance.S94 = {
 	mythicRolls = 500,
 	mythicLadder = { 1.4, 1.6 }, -- expected kills to a Mythic: Vaelgrath / Grimrok (D2)
 	-- pace (G, plan D4): the window model of S91, Warrior, GENERIC, rest, no boss quests
-	pace = { hours = { 34.9, 47.2 }, h99 = { 1.36, 1.84 }, step = 1.30, total = { 69.7, 94.3 } },
+	-- walka-E: was hours 34.9-47.2, h99 1.36-1.84, total 69.7-94.3 (the resting player; with potions ~73 h)
+	pace = { hours = { 48.6, 65.8 }, h99 = { 1.75, 2.37 }, step = 1.30, total = { 100, 135 } },
 	guardLevels = { 75, 80, 85, 90, 95, 99, 100 },
 	areas = 2, -- every level 71-100 in at least two outdoor areas
 	-- gold (plan F)
@@ -7239,7 +7243,9 @@ end
 
 Balance.GLOBAL_LEVELS = { 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100 }
 -- D4 (preliminary, the owner's decision is open): hours of the bands 20-45 / 45-70 / 70-100, tolerance +-25 %.
-Balance.BAND_HOURS = { { 20, 45, 14 }, { 45, 70, 25 }, { 70, 100, 41 } }
+-- walka-E (owner 2026-12-15: 1 -> 100 in 60-80 h for a player drinking potions = the chain pace, ~73 h Warrior):
+-- the resting player (this window model) is the slower one, ~117 h; bands = the walka-E values +-15 %
+Balance.BAND_HOURS = { { 20, 45, 20 }, { 45, 70, 36 }, { 70, 100, 57 } } -- was 14 / 25 / 41
 Balance.BAND_HOURS_TOLERANCE = 0.25
 
 local function shopPlayer(classId: string, level: number): Player
