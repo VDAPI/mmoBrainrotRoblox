@@ -34,7 +34,8 @@ return {
 		{ path = "Data/Bounty" },
 		{ path = "Data/BossTuning" },
 		-- S149: `all` and `world` repeat the records of `byId` (the world boss is dumped there too)
-		{ path = "Data/Bosses", omit = { "all", "world", table.unpack(LOOKS) } },
+		-- lochy-R01: `anchors` are arena geometry (where helpers rise), `school` the hint keys
+		{ path = "Data/Bosses", omit = { "all", "world", "anchors", "school", table.unpack(LOOKS) } },
 		{ path = "Data/BuffCategories" },
 		{ path = "Data/Classes", omit = LOOKS },
 		{ path = "Data/Combat" },
@@ -2975,6 +2976,10 @@ return {
 				session = "S92",
 				why = "2.4 -> 11.5 (C4): the nearest member's attack carries the tank damage (T-SK6 2.70 -> 2.68); without support the biggest hit is 93 % of the Berserker",
 			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
 		},
 		["Bosses:byId.morvane.attacks[curseField].cooldown"] = {
 			{ session = "S92", why = "11 -> 6.5 (C4, C7): tank damage; G11 phase 3 0.62 (>= 0.5)" },
@@ -2993,6 +2998,10 @@ return {
 		},
 		["Bosses:byId.morvane.summons[2].level"] = {
 			{ session = "S92", why = "45 -> 37 (C6): 106 % per member for a party of 3 (239 % at 45, limit 110 %)" },
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
 		},
 		["Areas/Caves:byId.duskwood_den.levels[1]"] = {
 			{ session = "S92", why = "24 -> 21 (D1): Elites on every level 21-45 (spawner levels 18/25 -> 25/25)" },
@@ -4929,11 +4938,19 @@ return {
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
 			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
 		},
 		["Bosses:byId.morvane.summons[2].count"] = {
 			{
 				session = "S134",
 				why = "10 -> 8 for every party (was 10 + 2 per extra player): a party of 3 loses <= 0.91 HP per member per wave (<= 1.10), a lone player does not survive a wave on equal gear (S134 A2)",
+			},
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
 			},
 		},
 		["Bosses:byId.azgor.summons[1].count"] = {
@@ -9584,6 +9601,114 @@ return {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P0: seed of the Falconer's direction skill Dive (no node opens it yet; P4 sets the numbers)",
+			},
+		},
+		["BossTuning:hazards.morvane.curseField"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].phases[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].phases[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[2]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[groundSplitter].phases[3]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.farFrom"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok as the school of bosses): phase 1 only the sweep and the leap, the splitter and the bombs from phase 2, the boulder and the whirlwind in phase 3, the kiting axes from phase 2",
+			},
+		},
+		["Bosses:byId.grimrok.summons[1].byParty[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+		},
+		["Bosses:byId.grimrok.summons[2].byParty[1]"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo, 4 goblins (8 from two: the pair keeps the 6-8 min goal)",
+			},
+		},
+		["Bosses:byId.morvane.attacks[curseField].linger"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.morvane.attacks[curseField].windup"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P1): the curse field is a ground trap to dodge, about half the blow, windup 1.8 s, 8 s of cursed ground",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.phase"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.stagger"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.morvane.attacks[requiem].channel.finale.taken"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P2): a requiem broken in phase 3 makes her falter 6 s and take +25 % damage",
+			},
+		},
+		["Bosses:byId.grimrok.feats.fast"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P8): mastery achievements without power, Grimrok in 4 min and no death in a party of 3+",
+			},
+		},
+		["Bosses:byId.grimrok.feats.flawless"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Grimrok P8): mastery achievements without power, Grimrok in 4 min and no death in a party of 3+",
+			},
+		},
+		["Bosses:byId.morvane.summons[2].phase"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P4): phase 2 = two Crypt Wardens (Elite skeleton guards) at two sarcophagi, no wave in phase 3",
+			},
+		},
+		["Items/Uniques:[unique_morvane_warden].*"] = {
+			{
+				session = "2026-12-15",
+				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
 			},
 		},
 	} :: { [string]: { Reason } },
