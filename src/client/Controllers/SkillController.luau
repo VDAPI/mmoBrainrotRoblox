@@ -313,10 +313,11 @@ function SkillController.Cast(skillId: string, aimOverride: Vector3?)
 			nearest = nearest ~= nil,
 			ally = ally,
 		})
-		if pick == "nearest" and TargetController.IsServerDriven() then
-			model = nearest -- walka-A: a skill during Auto Hunt never takes the hunt's target choice over
-		elseif pick == "nearest" then
-			TargetController.SetTarget(nearest)
+		if pick == "nearest" then
+			-- walka-A: a skill during Auto Hunt never takes the hunt's target choice over (this cast only)
+			if not TargetController.IsServerDriven() then
+				TargetController.SetTarget(nearest)
+			end
 			model = nearest
 		elseif pick == "nearby" then
 			-- review 2026-11-10: this cast only (SkillService.resolveTarget takes any entity id and checks it is an
