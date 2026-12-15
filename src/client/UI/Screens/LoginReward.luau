@@ -247,7 +247,7 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("success")
 			if type(got) == "table" then
 				result:set(got :: Result)
 			end

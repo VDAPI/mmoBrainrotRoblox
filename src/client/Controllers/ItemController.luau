@@ -259,7 +259,7 @@ function ItemController.Use(index: number)
 			local ok, err, errArgs = Net.Invoke("UseItem", index)
 			report(ok, err, errArgs)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("potion")
 			end
 		end)
 		return
@@ -506,7 +506,7 @@ function ItemController.UsePotion(kind: string)
 			local id = if type(bar) == "table" then bar[kind] else nil
 			local def = if type(id) == "string" then Items.get(id) else nil
 			if def and def.use and def.use.kind == "fullElixir" then
-				Sounds.play("levelUp")
+				Sounds.play("potion")
 			end
 		end
 	end)

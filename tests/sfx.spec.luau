@@ -484,3 +484,131 @@ describe("AnimLab sfx (S111)", function()
 		end
 	end)
 end)
+
+-- Audit R01 (2026-12-15): one sound per kind of done action (P1), the gaps (P2), rewards apart from skills (P4), the
+-- music's dip (P7).
+local function luauFiles(dir: string, out: { string })
+	for _, name in fs.readDir(dir) do
+		local path = `{dir}/{name}`
+		if fs.isDir(path) then
+			luauFiles(path, out)
+		elseif string.sub(name, -5) == ".luau" then
+			table.insert(out, path)
+		end
+	end
+end
+
+describe("Sfx events and fallbacks (audit R01)", function()
+	it("no interface key shares a file with a skill (rewards and alarms are not heard in combat)", function()
+		local skillIds: { [string]: string } = {}
+		for _, key in Sfx.keys("skill.") do
+			for _, id in Sfx.defs[key].ids do
+				skillIds[id] = key
+			end
+		end
+		for _, key in Sfx.keys("ui.") do
+			for _, id in Sfx.defs[key].ids do
+				expect({ key, id, skillIds[id] }).toEqual({ key, id, nil })
+			end
+		end
+	end)
+
+	it("every event name plays a key that can play, and the code names only events", function()
+		for name, key in Sfx.EVENTS do
+			expect({ name, key, Sfx.playable(key) }).toEqual({ name, key, true })
+		end
+		for toast, name in Sfx.TOAST_EVENTS do
+			expect({ toast, name, Sfx.EVENTS[name] ~= nil, en[toast] ~= nil }).toEqual({ toast, name, true, true })
+		end
+		local files = {}
+		luauFiles("src/client", files)
+		local used = 0
+		for _, path in files do
+			local text = fs.readFile(path)
+			for call, args in string.gmatch(text, "Sounds%.(play%a*)(%b())") do
+				if call == "play" or call == "playPitched" then
+					for name in string.gmatch(args, '"(%w+)"') do
+						used += 1
+						expect({ path, name, Sfx.EVENTS[name] ~= nil }).toEqual({ path, name, true })
+					end
+				end
+			end
+		end
+		expect(used > 100).toBe(true)
+	end)
+
+	it("the new keys borrow a file until their own, and play now", function()
+		for key, fallback in Sfx.FALLBACK do
+			expect({ key, Sfx.has(key), Sfx.playable(key) }).toEqual({ key, true, true })
+			local from = fallback.from
+			expect({ key, from, string.sub(from, 1, 3) == "vs_" or Sfx.has(from) }).toEqual({ key, from, true })
+			local pitch = fallback.pitch
+			if pitch then
+				expect({ key, #pitch == 2 and pitch[1] >= 0.85 and pitch[1] <= pitch[2] and pitch[2] <= 1.15 }).toEqual({
+					key,
+					true,
+				})
+			end
+		end
+		local table_: { [string]: Sfx.Def } = {
+			["a"] = def({ ids = {} }),
+			["b"] = def({ ids = {} }),
+			["c"] = def({ ids = { "rbxassetid://7" } }),
+			["own"] = def({ ids = { "rbxassetid://9" } }),
+			["none"] = def({ ids = {} }),
+		}
+		Sfx.applyFallbacks(table_, { vs_x_1 = "rbxassetid://5" }, {
+			a = { from = "b", pitch = { 1.1, 1.1 } },
+			b = { from = "c" },
+			own = { from = "c" },
+			none = { from = "vs_missing_1" },
+		})
+		expect(table_.a.ids).toEqual({ "rbxassetid://7" }) -- through b's own fallback
+		expect(table_.a.pitch).toEqual({ 1.1, 1.1 })
+		expect(table_.b.ids).toEqual({ "rbxassetid://7" })
+		expect(table_.b.pitch).toEqual({ 0.9, 1.1 })
+		expect(table_.own.ids).toEqual({ "rbxassetid://9" }) -- a key with a file keeps it
+		expect(#table_.none.ids).toBe(0)
+		local t2: { [string]: Sfx.Def } = { k = def({ ids = {} }) }
+		Sfx.applyFallbacks(t2, { vs_x_1 = "rbxassetid://5" }, { k = { from = "vs_x_1" } })
+		expect(t2.k.ids).toEqual({ "rbxassetid://5" })
+		-- own uploads win over the fallback (applyUploads runs first)
+		local t3: { [string]: Sfx.Def } = { ["ui.craft"] = def({ ids = {}, ui = true, pitch = { 1, 1 } }) }
+		local ids = { vs_ui_craft_1 = "rbxassetid://31", vs_hit_armor_1 = "rbxassetid://32" }
+		Sfx.applyUploads(t3, ids)
+		Sfx.applyFallbacks(t3, ids, Sfx.FALLBACK)
+		expect(t3["ui.craft"].ids).toEqual({ "rbxassetid://31" })
+		expect(t3["ui.craft"].pitch).toEqual({ 1, 1 })
+	end)
+
+	it("the music dips under a level, a legend and a boss's warning, then comes back", function()
+		for _, key in { "ui.levelup", "ui.loot.legendary", "ui.boss.danger" } do
+			expect({ key, Sfx.defs[key].duck }).toEqual({ key, true })
+		end
+		expect(Sfx.defs["ui.click"].duck).toBe(nil)
+		local cfg = { amount = 0.4, hold = 2, fadeIn = 0.2, fadeOut = 1 }
+		expect(SfxRules.duckFactor(9, 10, 12, cfg)).toBe(1)
+		expect(math.abs(SfxRules.duckFactor(10.1, 10, 12, cfg) - 0.8) < 1e-9).toBe(true)
+		expect(math.abs(SfxRules.duckFactor(11, 10, 12, cfg) - 0.6) < 1e-9).toBe(true)
+		expect(math.abs(SfxRules.duckFactor(12.5, 10, 12, cfg) - 0.8) < 1e-9).toBe(true)
+		expect(SfxRules.duckFactor(14, 10, 12, cfg)).toBe(1)
+		expect(Config.Sfx.duck.amount).toBe(0.4)
+	end)
+
+	it("hoofbeats: hard ground clops, soft steps, silent in water and air; faster riding, closer steps", function()
+		expect(SfxRules.hoofKey("Cobblestone")).toBe("mount.hoof.stone")
+		expect(SfxRules.hoofKey("WoodPlanks")).toBe("mount.hoof.stone")
+		expect(SfxRules.hoofKey("Grass")).toBe("mount.hoof.grass")
+		expect(SfxRules.hoofKey("Snow")).toBe("mount.hoof.grass")
+		expect(SfxRules.hoofKey("Water")).toBe(nil)
+		expect(SfxRules.hoofKey(nil)).toBe(nil)
+		local cfg = { stride = 7, minSpeed = 6, minStep = 0.18 }
+		expect(SfxRules.hoofInterval(3, cfg)).toBe(nil)
+		expect(SfxRules.hoofInterval(14, cfg)).toBe(0.5)
+		expect(SfxRules.hoofInterval(100, cfg)).toBe(0.18)
+		expect(SfxRules.hoofInterval(0 / 0, cfg)).toBe(nil)
+		for _, key in { "mount.hoof.grass", "mount.hoof.stone", "mount.summon" } do
+			expect({ key, Sfx.playable(key), Sfx.defs[key].ui }).toEqual({ key, true, nil })
+		end
+	end)
+end)

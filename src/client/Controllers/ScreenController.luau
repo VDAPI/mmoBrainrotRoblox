@@ -204,7 +204,7 @@ local TILE_DEFS: { [string]: GameMenu.Tile } = {
 			task.spawn(function()
 				local ok, err, args = Net.Invoke("VipRecall")
 				if ok then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 				else
 					Sounds.play("error")
 					Toast.push(Text.now(err or "error.internal", if type(args) == "table" then args else nil), "error")

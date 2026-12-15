@@ -521,7 +521,7 @@ function Cards.invoke(name: string, ...: any)
 				-- the native prompt is open (premium.prompted): no sound until something is granted
 				Toast.push(Text.now(err), "info")
 			else
-				Sounds.play("levelUp") -- Studio: simulated and granted at once
+				Sounds.play("buy") -- Studio: simulated and granted at once
 			end
 		else
 			Sounds.play("error")

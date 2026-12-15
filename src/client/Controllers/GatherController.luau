@@ -581,7 +581,7 @@ local function onFinish(hits: number)
 	task.spawn(function()
 		local ok, err, result = Net.Invoke("FishingResult", sessionId, hits)
 		if ok and result then
-			Sounds.play("levelUp")
+			Sounds.play("fishCatch")
 			-- owner 2026-12-15: a find (Data/Fish finds) says so; a chest find has no item of its own
 			if result.fish then
 				local n = tonumber(result.n) or 1
@@ -696,7 +696,7 @@ function GatherController.Start()
 		if sessionId ~= currentSession then
 			return
 		end
-		Sounds.play("levelUp")
+		Sounds.play("fishBite")
 		fishingParams:set(params)
 		fishingPhase:set("bite")
 		fishingRound:set(Fusion.peek(fishingRound) + 1)

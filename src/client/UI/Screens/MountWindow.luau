@@ -57,7 +57,7 @@ local function invoke(name: string, arg: string)
 	task.spawn(function()
 		local ok, err = Net.Invoke(name, arg)
 		if ok then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		else
 			Sounds.play("error")
 			Toast.push(Text.now(err or "error.internal", { level = Config.Mount.minLevel }), "error")

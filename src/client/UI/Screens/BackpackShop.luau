@@ -54,7 +54,7 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 		task.spawn(function()
 			local ok, err = Net.Invoke("BuyBackpack", at, id)
 			if ok then
-				Sounds.play("levelUp")
+				Sounds.play("buy")
 				Toast.push(Text.now("backpacks.bought"), "success")
 			else
 				Sounds.play("error")

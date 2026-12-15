@@ -317,7 +317,7 @@ function Cards.skill(scope: Scope, def: GuildSkills.SkillDef, order: number, gui
 			function()
 				task.spawn(function()
 					if Common.invoke("GuildUpgrade", def.id) then
-						Sounds.play("levelUp")
+						Sounds.play("success")
 					end
 				end)
 			end
@@ -431,7 +431,7 @@ function Cards.feast(
 			function()
 				task.spawn(function()
 					if Common.invoke("GuildFeast", def.id) then
-						Sounds.play("levelUp")
+						Sounds.play("success")
 					end
 				end)
 			end

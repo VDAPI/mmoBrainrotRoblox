@@ -40,6 +40,9 @@
 - Wygląd: interfejs „Pergamin i żelazo” (S135–S136), od 2026-12-09 okna jak drewniana tablica (`UI/Wood`), animacje, klipy, VFX i dźwięki (S110–S119, W-sesje), kreator
   wyglądu postaci (S132), modele broni i ikony z PNG (S52, S118). Dźwięki broni, questów i muzyka z paczki CC0
   właściciela (2026-12-08, `docs/DZWIEKI.md`): działają po wgraniu paczki (`tools/audio/wgraj_dzwieki.py`).
+  Audyt R01 (2026-12-15): osobne dźwięki zdarzeń (zakup, kowal, mikstura, zaproszenie, łowienie, zbieranie,
+  wierzchowiec, śmierć) na pożyczonych plikach do czasu „Fali 1” (22 pliki, `docs/DZWIEKI.md`); suwaki Główna i
+  Interfejs, muzyka cichnie pod fanfarę, legendę i alarm bossa. Kopyta tylko własnego wierzchowca.
 - Wiki: Astro w `wiki/`, dane z `tools/wikidump.luau`, wdrożenie Actions → https://vaelthorn-wiki.pages.dev.
 
 **Decyzje właściciela (otwarte, z rekomendacją):**

@@ -545,7 +545,7 @@ function DungeonController.ShowReward(reward: BossReward.Reward)
 		rewardCard = nil
 	end
 	if reward.gotMyth or reward.gotLeg or reward.mount ~= nil or reward.mountSkin ~= nil then
-		Sounds.play("levelUp")
+		Sounds.play("legendary")
 	end
 	-- S134f: "Details" of the full card opens the fight log (its summary arrives right after the card)
 	local function openLog()
@@ -648,7 +648,7 @@ function DungeonController.Start()
 		})
 	end)
 	Net.On("BossAnnounce", function(key: string, args: { [string]: any }?)
-		Sounds.play("levelUp")
+		Sounds.play("bossAnnounce")
 		showAnnouncement(Text.now(key, args))
 		local tip = PHASE_TIP[key]
 		if tip then

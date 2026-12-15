@@ -833,7 +833,11 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 									if not done then
 										return
 									end
-									Sounds.play(if result == "joined" then "levelUp" else "click")
+									if result == "joined" then
+										Sounds.play("invite")
+									else
+										Sounds.play("click")
+									end
 									if result == "asked" then
 										Toast.push(Text.now("finder.asked"), "info")
 									elseif result == "moving" then

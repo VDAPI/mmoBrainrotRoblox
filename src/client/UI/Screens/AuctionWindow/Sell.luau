@@ -203,7 +203,7 @@ local function Sell(scope: Scope, showModal: (spec: any) -> ()): { View: Instanc
 		if not ok then
 			return false, Text.now(err or "error.internal")
 		end
-		Sounds.play("levelUp")
+		Sounds.play("buy")
 		Toast.push(Text.now("auction.listed"), "success")
 		selected:set(nil)
 		priceText:set("")

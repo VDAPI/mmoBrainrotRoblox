@@ -20,6 +20,9 @@
 -- boss.mechanic.<mark|split|channel> (S134),
 -- ui.<loot|loot.rare|loot.legendary|levelup|quest|coin|click|error|lowHp>, S149b ui.worldboss.<spawn|victory>,
 -- S151 ui.achievement.
+-- Audit R01 (2026-12-15): ui.<buy|craft|craft.tick|potion|invite|boss.announce|fish.bite|fish.catch|gathered|open|
+-- close|death> (one sound per kind of done action, EVENTS), fish.<cast|splash|reel>, gather.<mine|herb>,
+-- mount.<summon|hoof.grass|hoof.stone>; a new key borrows an existing file (FALLBACK) until its own upload.
 -- Owner 2026-12-08 ("jeden dźwięk na wszystko"): weapon.<group>.<start|swing|release|hit> per weapon type
 -- (WEAPON_GROUP, Logic/SfxRules.attackKeys / weaponHitKey), swing.unarmed (fists), ui.quest.accept (taking a quest),
 -- ui.success (every other "done" click: a purchase, a craft, a mount; the level-up fanfare only for a level). The
@@ -41,10 +44,11 @@ export type Def = {
 	cooldown: number?, -- seconds before the same key may play again from the same source (hurt, aggro, roar)
 	hint: string, -- what to look for in the Creator Store (search words), kept after the ids are filled
 	ui: boolean?, -- 2D (no position): interface sounds
+	duck: boolean?, -- audit R01 P7: the music dips under it for a moment (Config.Sfx.duck, SettingsController.Duck)
 }
 
 -- ids: the variants found and checked in S111 (docs/ASSETS.md); pitch / cooldown / ui as in Def.
-type Extra = { ids: { string }?, pitch: { number }?, cooldown: number?, ui: boolean? }
+type Extra = { ids: { string }?, pitch: { number }?, cooldown: number?, ui: boolean?, duck: boolean? }
 
 local Sfx = {}
 
@@ -58,6 +62,7 @@ local function d(hint: string, volume: number, roll: number, extra: Extra?): Def
 		cooldown = e.cooldown,
 		hint = hint,
 		ui = e.ui,
+		duck = e.duck,
 	}
 end
 
@@ -216,23 +221,21 @@ local defs: { [string]: Def } = {
 		{ pitch = { 0.86, 0.9 }, ids = { "rbxassetid://15675012262" } }
 	),
 	-- Interface (2D).
-	["ui.loot"] = d(
-		"item pickup bag rustle",
-		0.5,
-		0,
-		{ ui = true, ids = { "rbxassetid://15675037413", "rbxassetid://10128766965" } }
-	),
-	["ui.loot.rare"] = d("rare item reward chime", 0.6, 0, { ui = true, ids = { "rbxassetid://10066968815" } }),
-	["ui.loot.legendary"] = d(
-		"legendary item reveal fanfare",
-		0.7,
-		0,
-		{ ui = true, ids = { "rbxassetid://15675043410" } }
-	),
+	-- Audit R01 P4: without the paper swipe (Camouflage and the Hunter's voices play it)
+	["ui.loot"] = d("item pickup bag rustle", 0.5, 0, { ui = true, ids = { "rbxassetid://10128766965" } }),
+	-- Audit R01 P4: rewards never share a file with a skill (the Creator Store ids they had were Holy Strike's and
+	-- Radiance's); until the owner's own files (UPLOADS) they borrow another reward's (FALLBACK)
+	["ui.loot.rare"] = d("rare item reward chime sparkle", 0.6, 0, { ui = true }),
+	["ui.loot.legendary"] = d("legendary item reveal fanfare shimmer", 0.7, 0, { ui = true, duck = true }),
 	-- audit lochy-R01 (P5): a Mythic's own reveal (no ids yet: the owner picks one; LootController falls back to
 	-- ui.loot.legendary meanwhile)
-	["ui.loot.mythic"] = d("deep bell toll with choir swell epic reveal", 0.8, 0, { ui = true, pitch = FLAT }),
-	["ui.levelup"] = d("level up fanfare short", 0.7, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
+	["ui.loot.mythic"] = d(
+		"deep bell toll with choir swell epic reveal",
+		0.8,
+		0,
+		{ ui = true, pitch = FLAT, duck = true }
+	),
+	["ui.levelup"] = d("level up fanfare short", 0.7, 0, { ui = true, duck = true, ids = { "rbxassetid://12222253" } }),
 	["ui.quest"] = d("quest complete success jingle", 0.65, 0, { ui = true, ids = { "rbxassetid://10128760939" } }),
 	-- Owner 2026-12-08: taking a quest (an open book and a short string flourish; the fanfare played here before)
 	["ui.quest.accept"] = d(
@@ -241,29 +244,59 @@ local defs: { [string]: Def } = {
 		0,
 		{ ui = true, ids = { "rbxassetid://10066968815" } }
 	),
-	-- Owner 2026-12-08: a done action that is not a level (UI/Sounds "levelUp": a purchase, a craft, a mount, an
-	-- accepted contract); the old level-up id until the owner's upload
+	-- Owner 2026-12-08: a done action that is not a level (UI/Sounds "success": a look, a guild, a letter, a claim);
+	-- audit R01: purchases, crafts, potions, invites... have their own keys (EVENTS)
 	["ui.success"] = d("success short pleasant chime", 0.55, 0, { ui = true, ids = { "rbxassetid://12222253" } }),
 	["ui.coin"] = d("coins pickup jingle", 0.45, 0, { ui = true, ids = { "rbxassetid://10066947742" } }),
 	["ui.click"] = d("ui button click soft", 0.4, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675032796" } }),
 	["ui.error"] = d("ui error buzz short", 0.5, 0, { ui = true, pitch = FLAT, ids = { "rbxassetid://15675075163" } }),
-	-- S134f: the low health heartbeat (Hud/LowHpVignette); no checked Roblox heartbeat yet, silent until the owner
-	-- picks one (docs/ASSETS.md). Cooldown shorter than Config.LowHp.beatFast.
-	["ui.lowHp"] = d("heartbeat low health thump", 0.6, 0, { ui = true, pitch = FLAT, cooldown = 0.5 }),
+	-- S134f: the low health heartbeat (Hud/LowHpVignette). Audit R01 P2: the heartbeat the boss doors already play
+	-- (Data/BossGates.HEARTBEAT). Cooldown shorter than Config.LowHp.beatFast.
+	["ui.lowHp"] = d(
+		"heartbeat low health thump",
+		0.6,
+		0,
+		{ ui = true, pitch = FLAT, cooldown = 0.5, ids = { "rbxassetid://9043365842" } }
+	),
 	-- S149b: the world boss wakes / falls (Hud/WorldBossPanel, 2D for everyone who sees the panel); silent until the
 	-- owner picks ids (docs/ASSETS.md)
 	["ui.worldboss.spawn"] = d("deep war horn blast distant giant awakening", 0.7, 0, { ui = true, pitch = FLAT }),
 	["ui.worldboss.victory"] = d("epic victory fanfare choir short", 0.7, 0, { ui = true, pitch = FLAT }),
 	-- S151: an achievement done (Hud/AchievementToast); silent until the owner picks an id (docs/ASSETS.md)
-	-- S160: the warning banner of a boss's big attack; audit lochy R01 (P7): no longer the very sound of the plain
-	-- warning: its stand-in plays lower until the owner's "get out" signal is uploaded (UPLOADS)
+	-- S160: the warning banner of a boss's big attack; audit lochy R01 (P7): not the sound of the plain warning, its
+	-- own "get out" signal once uploaded (UPLOADS). Audit R01 P4: not the telegraph's id either (it is Lightning Bolt's
+	-- too): until the upload it borrows a boss file (FALLBACK)
 	["ui.boss.danger"] = d(
 		"boss big attack warning alarm deep",
 		0.8,
 		0,
-		{ ui = true, pitch = { 0.86, 0.86 }, cooldown = 1, ids = { "rbxassetid://12221990" } }
+		{ ui = true, pitch = FLAT, cooldown = 1, duck = true }
 	),
 	["ui.achievement"] = d("achievement unlocked bright chime short", 0.6, 0, { ui = true, pitch = FLAT }),
+	-- Audit R01 P1 (2026-12-15): one family of sounds per kind of done action instead of one ui.success for all
+	-- (UI/Sounds names, EVENTS); each borrows an existing file (FALLBACK) until the owner uploads its own (UPLOADS).
+	["ui.buy"] = d("coins purchase shop jingle", 0.5, 0, { ui = true }),
+	["ui.craft"] = d("anvil hammer strike metal ring", 0.55, 0, { ui = true }),
+	["ui.craft.tick"] = d("small metal tick anvil tap", 0.35, 0, { ui = true }),
+	["ui.potion"] = d("potion drink gulp bubble", 0.5, 0, { ui = true }),
+	["ui.invite"] = d("short horn call invite", 0.45, 0, { ui = true, cooldown = 1 }),
+	["ui.boss.announce"] = d("distant war horn long", 0.55, 0, { ui = true, cooldown = 2 }),
+	["ui.fish.bite"] = d("water splash with small bell ding", 0.7, 0, { ui = true }),
+	["ui.fish.catch"] = d("fish out of water splash flop", 0.6, 0, { ui = true }),
+	["ui.gathered"] = d("item gathered pickup pouch short", 0.45, 0, { ui = true }),
+	-- Audit R01 P2: the gaps (window open and close, the player's death)
+	["ui.open"] = d("wooden panel open soft", 0.24, 0, { ui = true, pitch = FLAT }),
+	["ui.close"] = d("wooden panel close soft", 0.2, 0, { ui = true, pitch = FLAT }),
+	["ui.death"] = d("muffled low bell toll death", 0.6, 0, { ui = true, pitch = FLAT, cooldown = 2 }),
+	-- Audit R01 P2: positional sounds of fishing, gathering and the mount (own character, SfxController / UI/Sounds)
+	["fish.cast"] = d("fishing line cast whoosh", 0.45, 50),
+	["fish.splash"] = d("small bobber splash water plop", 0.45, 60),
+	["fish.reel"] = d("fishing reel click wind", 0.45, 50, { cooldown = 0.25 }),
+	["gather.mine"] = d("pickaxe hit rock stone", 0.4, 50),
+	["gather.herb"] = d("pluck herb leaves rustle", 0.35, 40),
+	["mount.summon"] = d("whistle horse snort", 0.55, 70, { cooldown = 1 }),
+	["mount.hoof.grass"] = d("horse hoof step soft grass", 0.22, 50),
+	["mount.hoof.stone"] = d("horse hoof step stone clop", 0.22, 50),
 }
 
 -- Own skill keys of the sample (hints by what the skill does).
@@ -789,6 +822,28 @@ local UPLOADS: { [string]: { string } } = {
 	["boss.mechanic.split"] = { "vs_boss_signal_together_1" },
 	["boss.mechanic.mark"] = { "vs_boss_signal_mark_1" },
 	["boss.mechanic.channel"] = { "vs_boss_signal_channel_1" },
+	-- Audit R01 (2026-12-15), wave 1: files the owner uploads next (docs/DZWIEKI.md "Fala 1"); until then FALLBACK
+	["ui.loot.rare"] = { "vs_ui_loot_rare_1" },
+	["ui.loot.legendary"] = { "vs_ui_loot_legendary_1" },
+	["ui.craft"] = { "vs_ui_craft_1" },
+	["ui.craft.tick"] = { "vs_ui_craft_tick_1" },
+	["ui.potion"] = { "vs_ui_potion_1" },
+	["ui.invite"] = { "vs_ui_invite_1" },
+	["ui.boss.announce"] = { "vs_ui_boss_announce_1" },
+	["ui.fish.bite"] = { "vs_ui_fish_bite_1" },
+	["ui.fish.catch"] = { "vs_ui_fish_catch_1" },
+	["ui.gathered"] = { "vs_ui_gathered_1" },
+	["ui.open"] = { "vs_ui_open_1" },
+	["ui.close"] = { "vs_ui_close_1" },
+	["ui.death"] = { "vs_ui_death_1" },
+	["fish.cast"] = { "vs_fish_cast_1" },
+	["fish.splash"] = { "vs_fish_splash_1" },
+	["fish.reel"] = { "vs_fish_reel_1" },
+	["gather.mine"] = series("vs_gather_mine", 2),
+	["gather.herb"] = { "vs_gather_herb_1" },
+	["mount.summon"] = { "vs_mount_summon_1" },
+	["mount.hoof.grass"] = { "vs_mount_hoof_grass_1" },
+	["mount.hoof.stone"] = { "vs_mount_hoof_stone_1" },
 }
 Sfx.WEAPON_UPLOADS = table.freeze({
 	["weapon.blade.swing"] = series("vs_w_blade_swing", 3),
@@ -909,6 +964,100 @@ function Sfx.applyUploads(table_: { [string]: Def }, ids: { [string]: string })
 	end
 end
 Sfx.applyUploads(defs, AudioIds)
+
+-- Audit R01 (2026-12-15): what a new key plays while it has no file of its own, so nothing goes quiet: `from` is
+-- another key (its ids after the uploads) or an upload name ("vs_..."), `pitch` replaces the key's pitch while it
+-- borrows (a borrowed file sounds a little different from its owner's). Never a skill's file for an interface key
+-- (tests/sfx.spec: rewards and alarms are not heard in combat).
+export type Fallback = { from: string, pitch: { number }? }
+Sfx.FALLBACK = table.freeze({
+	["ui.loot.rare"] = { from = "vs_ui_achievement_1", pitch = { 1.08, 1.08 } },
+	["ui.loot.legendary"] = { from = "vs_ui_worldboss_victory_1" },
+	["ui.boss.danger"] = { from = "vs_boss_phase_1", pitch = { 0.86, 0.86 } },
+	["ui.buy"] = { from = "ui.coin" },
+	["ui.craft"] = { from = "vs_hit_armor_1", pitch = { 1.1, 1.14 } },
+	["ui.craft.tick"] = { from = "vs_hit_armor_2", pitch = { 1.15, 1.15 } },
+	["ui.potion"] = { from = "vs_hit_slime_1", pitch = { 1.1, 1.15 } },
+	["ui.invite"] = { from = "vs_ui_worldboss_spawn_1", pitch = { 1.15, 1.15 } },
+	["ui.boss.announce"] = { from = "vs_ui_worldboss_spawn_1", pitch = { 0.92, 0.92 } },
+	["ui.fish.bite"] = { from = "vs_w_holy_cast_1", pitch = { 1.1, 1.1 } },
+	["ui.fish.catch"] = { from = "vs_hit_slime_1", pitch = { 0.9, 0.95 } },
+	["ui.gathered"] = { from = "ui.loot" },
+	["ui.open"] = { from = "ui.click" },
+	["ui.close"] = { from = "ui.click", pitch = { 0.88, 0.88 } },
+	["ui.death"] = { from = "vs_w_holy_cast_1", pitch = { 0.85, 0.85 } },
+	["fish.cast"] = { from = "swing.light", pitch = { 1.05, 1.12 } },
+	["fish.splash"] = { from = "vs_hit_slime_1", pitch = { 1.1, 1.15 } },
+	["fish.reel"] = { from = "vs_w_crossbow_reload_1", pitch = { 1.05, 1.12 } },
+	["gather.mine"] = { from = "hit.stone", pitch = { 1, 1.1 } },
+	["gather.herb"] = { from = "ui.loot", pitch = { 1.05, 1.15 } },
+	["mount.summon"] = { from = "skill.default.dash", pitch = { 0.9, 0.95 } },
+	["mount.hoof.grass"] = { from = "hit.flesh", pitch = { 1.1, 1.15 } },
+	["mount.hoof.stone"] = { from = "hit.wood", pitch = { 1.1, 1.15 } },
+} :: { [string]: Fallback })
+
+-- Fills every key of `fallbacks` that has no ids in `table_` from its `from` (a key, followed up to 4 steps, or an
+-- upload name in `ids`). Keys that have ids (their own upload or a Creator Store id) are left alone.
+function Sfx.applyFallbacks(table_: { [string]: Def }, ids: { [string]: string }, fallbacks: { [string]: Fallback })
+	local function source(from: string, depth: number): { string }
+		if string.sub(from, 1, 3) == "vs_" then
+			local id = ids[from]
+			return if id then { id } else {}
+		end
+		local def = table_[from]
+		if not def then
+			return {}
+		end
+		if #def.ids > 0 or depth >= 4 then
+			return def.ids
+		end
+		local next = fallbacks[from]
+		return if next then source(next.from, depth + 1) else {}
+	end
+	for key, fallback in fallbacks do
+		local def = table_[key]
+		if def and #def.ids == 0 then
+			local found = source(fallback.from, 0)
+			if #found > 0 then
+				def.ids = table.clone(found)
+				if fallback.pitch then
+					def.pitch = fallback.pitch
+				end
+			end
+		end
+	end
+end
+Sfx.applyFallbacks(defs, AudioIds, Sfx.FALLBACK)
+
+-- Audit R01 P1: the UI/Sounds names (Sounds.play) and the key each plays (SfxController routes them; a name without
+-- a sound plays UI/Sounds' placeholder). One name per kind of done action, so the ear tells what happened.
+Sfx.EVENTS = table.freeze({
+	click = "ui.click",
+	error = "ui.error",
+	open = "ui.open",
+	close = "ui.close",
+	success = "ui.success", -- any other done action (a look, a guild, a letter, a sign-up)
+	coin = "ui.coin", -- S120: a purchase for Dragon Currency
+	buy = "ui.buy", -- a purchase or a sale for gold or tokens (shops, the auction house, passes)
+	craft = "ui.craft", -- the smith: crafting, upgrading, rerolling, dismantling, transmog, unbinding
+	craftTick = "ui.craft.tick", -- the smith's tension ticks (UI/Sounds.playPitched)
+	potion = "ui.potion", -- an elixir, the alchemist's potions
+	invite = "ui.invite", -- an invitation (party, duel, trade, guild, friends), joining a party
+	bossAnnounce = "ui.boss.announce", -- a dungeon boss defeated / awakened across the server (BossAnnounce)
+	fishBite = "ui.fish.bite",
+	fishCatch = "ui.fish.catch",
+	gathered = "ui.gathered",
+	mine = "gather.mine",
+	herb = "gather.herb",
+	legendary = "ui.loot.legendary", -- a mythic reveal
+	fanfare = "ui.levelup", -- previewing the level-up effect (wardrobe)
+	death = "ui.death",
+} :: { [string]: string })
+
+-- Audit R01 P2: server toasts (Net "Toast" key) that also play a UI/Sounds name (NotificationController).
+Sfx.TOAST_EVENTS = table.freeze({
+	["gather.got"] = "gathered",
+} :: { [string]: string })
 
 Sfx.defs = defs
 

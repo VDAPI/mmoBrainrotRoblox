@@ -293,7 +293,7 @@ function EffectsController.Start()
 			if player == Players.LocalPlayer then
 				-- S111: ui.levelup, the old placeholder while it has no sound
 				if not SfxController.Ui("ui.levelup") then
-					Sounds.play("levelUp")
+					Sounds.play("success")
 				end
 				-- audyt postac-okno P4: the server spent the points by the direction's plan (StatService.AutoAllocate);
 				-- the card then shows no stat chip and one short toast says where they went

@@ -37,7 +37,7 @@ local TABS: { Tab } = {
 	{
 		id = "sound",
 		labelKey = "menu.tab.sound",
-		settings = { "mute", "masterVolume", "volume", "musicVolume", "ambientVolume" },
+		settings = { "mute", "masterVolume", "volume", "uiVolume", "musicVolume", "ambientVolume" },
 	},
 	{
 		id = "camera",

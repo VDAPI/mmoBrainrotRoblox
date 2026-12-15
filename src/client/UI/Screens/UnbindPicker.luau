@@ -40,7 +40,7 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Fusion.Child
 						task.spawn(function()
 							local ok, err = Net.Invoke("UnbindItem", location, key)
 							if ok then
-								Sounds.play("levelUp")
+								Sounds.play("craft")
 								Toast.push(
 									Text.now("scroll.unbind.done", { name = ItemText.name(item.id, item.up, item.el) }),
 									"success"

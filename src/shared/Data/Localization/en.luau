@@ -3996,6 +3996,8 @@ return {
 	["gather.category.fishing"] = "Fishing spot (rod)",
 	-- S26: Whispering Meadows rebuilt
 	["menu.ambientVolume"] = "Ambience volume",
+	["menu.masterVolume"] = "Main volume",
+	["menu.uiVolume"] = "Interface volume",
 	["admin.usage.tparea"] = "/tparea <target>: teleport to an area's middle, an NPC place (npc:farmer), a quest anchor or a building",
 	["admin.usage.ambience"] = "/ambience <area|cave:room|off|auto>: force an area's mood (light and sounds) for yourself",
 	["admin.usage.terrainrebuild"] = "/terrainrebuild <map>: rewrite the terrain of a map with a height function (city, meadows, regions like duskwood) without a restart; parts stay",

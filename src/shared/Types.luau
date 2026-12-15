@@ -565,6 +565,8 @@ export type Settings = {
 	-- S14 options window
 	musicVolume: number,
 	ambientVolume: number, -- S26: area ambience loops (birds, wind, frogs, the waterfall)
+	masterVolume: number, -- audit R01 P7: main volume, scales every sound group
+	uiVolume: number, -- audit R01 P7: interface sounds (clicks, rewards, alarms), apart from combat's volume
 	quality: string, -- "high" | "medium" | "low" (W01: graphics level, Config.Graphics)
 	minimapRotate: boolean,
 	minimapZoom: number, -- owner 2026-12-15: the minimap's zoom step (1 = farthest; Hud/Minimap ZOOMS)

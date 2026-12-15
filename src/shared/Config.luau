@@ -986,6 +986,12 @@ local Config = {
 		lowQualityOther = 0.5,
 		previewWait = 3, -- seconds AnimLab `sfx` / `sfx try` waits for a sound to load before it answers
 		allEvery = 1.5, -- seconds between two keys of AnimLab `sfx all`
+		-- Audit R01 P7: the music dips by `amount` under a key with `duck` (level-up fanfare, legendary loot, a boss's
+		-- big attack): down in `fadeIn` s, held `hold` s after the last such sound, back up in `fadeOut` s
+		duck = { amount = 0.4, hold = 2, fadeIn = 0.15, fadeOut = 0.8 },
+		-- Audit R01 P2: the own mount's hoofbeats: one step every `stride` studs travelled (horizontal), only faster
+		-- than `minSpeed` studs/s and never closer than `minStep` s; the ground is looked for `probe` studs down
+		hoof = { stride = 7, minSpeed = 6, minStep = 0.18, probe = 14 },
 	},
 	-- S110 AnimLab (docs/ANIMACJE.md, Studio + admin only): the stage floats `layout.height` studs above the admin;
 	-- offsets in studs from its centre C (the actor stands in C facing -Z). Limits of the /animlab arguments.

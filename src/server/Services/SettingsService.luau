@@ -92,12 +92,15 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	ambientVolume = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
-	-- audit R01 (ustawienia P2): the main volume (times each group's) and "Mute all"
+	-- audit R01 (ustawienia P2, dzwieki P7): the main volume (times each group's), "Mute all" and the interface's own
 	masterVolume = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
 	mute = function(value)
 		return type(value) == "boolean"
+	end,
+	uiVolume = function(value)
+		return type(value) == "number" and value == value and value >= 0 and value <= 1
 	end,
 	quality = function(value)
 		return value == "high" or value == "medium" or value == "low" -- W01: medium

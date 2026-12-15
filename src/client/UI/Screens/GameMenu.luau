@@ -742,8 +742,10 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 			row(scope, 1, "menu.mute", toggle(scope, "mute", false)),
 			row(scope, 2, "menu.masterVolume", volumeSlider(scope, "masterVolume", 1)),
 			row(scope, 3, "menu.volume", volumeSlider(scope, "volume", 0.8)),
-			row(scope, 4, "menu.musicVolume", volumeSlider(scope, "musicVolume", 0.6)),
-			row(scope, 5, "menu.ambientVolume", volumeSlider(scope, "ambientVolume", 0.7)),
+			-- audit R01 dzwieki P7: the interface apart from the effects
+			row(scope, 4, "menu.uiVolume", volumeSlider(scope, "uiVolume", 0.8)),
+			row(scope, 5, "menu.musicVolume", volumeSlider(scope, "musicVolume", 0.6)),
+			row(scope, 6, "menu.ambientVolume", volumeSlider(scope, "ambientVolume", 0.7)),
 		}
 	elseif id == "camera" then
 		local mode = cycle(scope, "cameraMode", "free", { "free", "top" }, function(use, value)

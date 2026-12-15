@@ -163,7 +163,7 @@ local function revealSound(mythic: boolean)
 		return
 	end
 	if not SfxController.Ui("ui.loot.legendary") then
-		Sounds.play("levelUp")
+		Sounds.play("success")
 	end
 end
 

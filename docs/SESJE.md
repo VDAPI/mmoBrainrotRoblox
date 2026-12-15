@@ -17187,3 +17187,15 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Krwawy Księżyc P2: `BloodMoon.consumableBlocked(active, mapId)`, rejestracja w `BloodMoonService` z mapą gracza; P4:
   `ScheduledEvents.bloodMoon.points` 3 / 10. Teksty blokad i zasad PL/EN, wiki (strona wydarzeń świata, dane).
 - Testy: `eventcalendar.spec` (nowy), `worldevents`, `wanderingmerchant`, `paywall`, `bloodmoon`, `noticequeue`.
+## AUD-dzwieki (2026-12-15)
+- Audyt R01 Dźwięki, propozycje P1, P2, P4, P7 (`/mnt/project-files/zespol/audyt/R01/dzwieki/`).
+- Dane: `Data/Sfx` (nowe klucze `ui.buy|craft|craft.tick|potion|invite|boss.announce|fish.bite|fish.catch|gathered|open|
+  close|death`, `fish.*`, `gather.*`, `mount.*`; `EVENTS`, `TOAST_EVENTS`, `FALLBACK` + `applyFallbacks`, pole `duck`,
+  nowe `UPLOADS`), `Config.Sfx.duck` / `hoof`, `Logic/SfxRules` (`duckFactor`, `hoofKey`, `hoofInterval`).
+- Klient: `UI/Sounds` (nazwy z `EVENTS`, `playPitched` przez klucz), `SfxController` (router z `EVENTS`, wysokość w `Ui`,
+  grupa Interfejs, duck), `SettingsController` (`UiGroup`, Główna, `Duck`), nowy `PlayerSfxController` (śmierć,
+  wierzchowiec), `WindowManager` (zamknięcie), `NotificationController` (toast → dźwięk), `FishingLookController`,
+  `GatherController`, 55 wywołań „sukcesu” w oknach i kontrolerach przepiętych na właściwe nazwy.
+- Ustawienia: `masterVolume`, `uiVolume` (`AccountSchema`, `Types`, `SettingsService`, `GameMenu`, PL/EN).
+- Docs: `docs/DZWIEKI.md` („Fala 1”: lista do wgrania), `tools/audio/wgraj_dzwieki.py` (kolejność nowych prefiksów).
+  Testy: `sfx.spec` (P4, nazwy w kodzie, fallbacki, duck, kopyta).

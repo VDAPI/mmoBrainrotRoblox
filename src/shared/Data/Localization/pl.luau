@@ -3994,6 +3994,8 @@ return {
 	["gather.category.fishing"] = "Łowisko (wędka)",
 	-- S26: Whispering Meadows rebuilt
 	["menu.ambientVolume"] = "Głośność otoczenia",
+	["menu.masterVolume"] = "Głośność główna",
+	["menu.uiVolume"] = "Głośność interfejsu",
 	["admin.usage.tparea"] = "/tparea <cel>: teleport do środka obszaru, miejsca NPC (npc:farmer), kotwicy questu albo budowli",
 	["admin.usage.ambience"] = "/ambience <obszar|jaskinia:sala|off|auto>: wymuś nastrój obszaru albo sali jaskini (światło i dźwięki) u siebie",
 	["admin.usage.terrainrebuild"] = "/terrainrebuild <mapa>: przepisz teren mapy z funkcją wysokości (city, meadows, krainy jak duskwood) bez restartu; części zostają",

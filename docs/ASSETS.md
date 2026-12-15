@@ -116,8 +116,8 @@ Puste klucze: `/animlab sfx list`.
 | `skill.default.call` | `rbxassetid://15675062723` | Roblox_UI_Whistle_Low | Roblox | 0,33 | Creator Store, twórca Roblox | 2026-10-14 | gwizd na sokoła |
 | `ui.loot` (1) | `rbxassetid://15675037413` | Roblox_UI_Paper_Swipe | Roblox | 0,62 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie |
 | `ui.loot` (2) | `rbxassetid://10128766965` | RBLX UI Swipe (SFX) | Roblox | 0,62 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie |
-| `ui.loot.rare` | `rbxassetid://10066968815` | RBLX UI Select 02 (SFX) | Roblox | 0,49 | Creator Store, twórca Roblox | 2026-10-14 | Roblox_UI_Cute_Pop odrzucony (2,70 s) |
-| `ui.loot.legendary` | `rbxassetid://15675043410` | Roblox_UI_Tonal_Stinger | Roblox | 1,47 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie |
+| `ui.loot.rare` | `rbxassetid://10066968815` | RBLX UI Select 02 (SFX) | Roblox | 0,49 | Creator Store, twórca Roblox | 2026-10-14 | Roblox_UI_Cute_Pop odrzucony (2,70 s); od audytu R01 nieużywane (to plik `skill.holyStrike`), `Sfx.FALLBACK` / „Fala 1” |
+| `ui.loot.legendary` | `rbxassetid://15675043410` | Roblox_UI_Tonal_Stinger | Roblox | 1,47 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie; od audytu R01 nieużywane (to plik `skill.radiance`) |
 | `ui.levelup` | `rbxassetid://12222253` | victory.wav | Roblox | 1,21 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie |
 | `ui.quest` | `rbxassetid://10128760939` | RBLX UI Select 01 (SFX) | Roblox | 0,58 | Creator Store, twórca Roblox | 2026-10-14 | Roblox_UI_Piano_Hello odrzucony (4,04 s) |
 | `ui.coin` | `rbxassetid://10066947742` | RBLX UI Purchase (SFX) | Roblox | 0,87 | Creator Store, twórca Roblox | 2026-10-14 | nieodsłuchane, wybór po nazwie |

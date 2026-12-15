@@ -306,7 +306,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			local after = Fusion.peek(item) or current
 			result:set({
 				old = { stat = data.old.stat, v = data.old.v },
@@ -374,7 +374,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				NetCall.fail(err)
 				return
 			end
-			Sounds.play("levelUp")
+			Sounds.play("craft")
 			-- the line belongs to the item: another one picked meanwhile keeps its tab clean
 			if Fusion.peek(props.Target) == target then
 				allResult:set(Text.now("smith.reroll.all.result", { n = #(data.changes or {}) }))

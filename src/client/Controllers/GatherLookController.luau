@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local GatherPose = require(ReplicatedStorage.Shared.Logic.GatherPose)
 local PickBuild = require(ReplicatedStorage.Shared.Util.PickBuild)
+local Sounds = require(script.Parent.Parent.UI.Sounds)
 local Textures = require(script.Parent.Parent.Vfx.Textures)
 
 local GatherLookController = {
@@ -258,6 +259,9 @@ local function onAct(model: Model)
 			task.delay(t, function()
 				if still() then
 					blow(model, kind, point)
+					if model == Players.LocalPlayer.Character then
+						Sounds.play("mine") -- audit R01 dzwieki P2: the pickaxe on rock (gather.mine)
+					end
 				end
 			end)
 		end
@@ -265,6 +269,9 @@ local function onAct(model: Model)
 		task.delay(GatherPose.pull(duration), function()
 			if still() then
 				pull(model, kind, point)
+				if model == Players.LocalPlayer.Character then
+					Sounds.play("herb") -- audit R01 dzwieki P2: plucking (gather.herb)
+				end
 			end
 		end)
 	end

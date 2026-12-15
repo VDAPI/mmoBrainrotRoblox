@@ -496,7 +496,7 @@ function QuestController.Start()
 	Net.On("QuestCompleted", function(titleKey: string, args: any)
 		-- S111: ui.quest, the old placeholder while it has no sound
 		if not SfxController.Ui("ui.quest") then
-			Sounds.play("levelUp")
+			Sounds.play("success")
 		end
 		local title = Text.now(titleKey, NotificationController.ResolveArgs(args))
 		Toast.push(Text.now("quest.completed", { title = title }), "success", 5)

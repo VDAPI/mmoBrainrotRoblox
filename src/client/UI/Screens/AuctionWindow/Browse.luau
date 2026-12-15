@@ -178,7 +178,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		if not ok then
 			return false, Text.now(err or "error.internal")
 		end
-		Sounds.play("levelUp")
+		Sounds.play("buy")
 		Toast.push(Text.now(err or "auction.bought", { item = name }), "success")
 		return true, nil
 	end

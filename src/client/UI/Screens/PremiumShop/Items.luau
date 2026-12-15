@@ -326,7 +326,7 @@ local function lureCard(scope: Scope, order: number, lure: Fusion.Value<any>, no
 				task.spawn(function()
 					local ok, err = Net.Invoke("LureToggle", wanted)
 					if ok then
-						Sounds.play("levelUp")
+						Sounds.play("success")
 					else
 						NetCall.fail(err)
 					end
