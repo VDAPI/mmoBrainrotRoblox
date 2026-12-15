@@ -114,7 +114,7 @@ local Definitions: { [string]: Definition } = {
 	SetPotionSlot = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string?" } }, -- (hp|mana|energy, itemId?)
 	UsePotion = { kind = "function", dir = "c2s", rate = 6, args = { "string" }, repeatable = true },
 	PickupLoot = { kind = "function", dir = "c2s", rate = 10, args = { "string" } },
-	LootSpawn = { kind = "event", dir = "s2c" }, -- (bag) only to the owner
+	LootSpawn = { kind = "event", dir = "s2c" }, -- (bag) to the owner; after the reservation to players near it
 	LootUpdate = { kind = "event", dir = "s2c" }, -- (bagId, items)
 	LootRemove = { kind = "event", dir = "s2c" }, -- (bagId)
 	LootPicked = { kind = "event", dir = "s2c" }, -- (items) what went into the backpack (legendary reveal)
@@ -557,6 +557,11 @@ local Definitions: { [string]: Definition } = {
 	DropNoviceShield = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnNow = { kind = "function", dir = "c2s", rate = 1, args = {}, toggle = true },
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
+
+	-- przedmioty/lup (audit 2026-12-15): "gather all" takes every bag the player may take in range (one loot line);
+	-- the gold of items the loot filter hid (session summary of the loot log)
+	PickupLootNear = { kind = "function", dir = "c2s", rate = 4, args = {} },
+	LootGold = { kind = "event", dir = "s2c" }, -- (gold)
 	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
 	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
 

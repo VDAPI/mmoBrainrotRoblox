@@ -1073,15 +1073,25 @@ i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), pr
 nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
 na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
-przerwania (zasady §16); boss nie zależy od liczby graczy (więcej graczy = krócej, pięciu nie wygrywa), nie ma tarczy,
+przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,
+liczone przy pojawieniu, póki nietknięty, i przy każdej fazie z największej liczby z ostatniej minuty; więcej graczy
+wciąż = krócej, pięciu wygrywa w ok. 10 min), nie ma tarczy,
 pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
-walki wpada w szał, po 90 minutach bez zabicia odchodzi. Przedmiot Hrimvalda nie powtarza się, póki postaci brakuje
-drugiego z jej klasy (Łowca i Mag losują tylko broń: płaszcz i szata są u kowala). Nagroda (EXP, złoto, materiały i jeden
+walki wpada w szał, po 90 minutach bez zabicia odchodzi; gdy odchodzi po zbitym progu fazy, walczący dostają
+pocieszenie: 25% (faza 2) albo 50% (faza 3) EXP i złota, bez przedmiotu (P3). Przedmiot Hrimvalda nie powtarza się, póki
+postaci brakuje drugiego z jej klasy (Łowca i Mag zamiast płaszcza i szaty, które są u kowala, losują pierścień albo
+amulet, P5); postać poniżej 100. poziomu dostaje zamiast niego **Pieczęć Hrimvalda**, którą od 100. poziomu zamienia
+(„Użyj”) na przedmiot swojej klasy. EXP i złoto rosną z wkładem (×0,5 przy samym progu, ×1 od równego udziału), próg
+to 1% wszystkich punktów, a tank dostaje punkty za ciosy bossa przyjęte jako jego cel (P4, P2). Nagroda (EXP, złoto, materiały i jeden
 przedmiot Heroiczny, Legendarny albo Mityczny; Heroiczny i Legendarny wiążą się po założeniu, Mityczny po podniesieniu,
 §5.6) dla każdego z poziomem od progu i udziałem jak w
 wydarzeniach świata (obrażenia, leczenie, tarcze, przejęte ciosy), **raz na konto na termin**: przejście na inny
 serwer w trakcie nie daje drugiej nagrody. W oknie bossa nie startuje Inwazja ani Czempion, w kole walki nie ma PvP,
-póki boss żyje; Fortuna nie działa na jego łup. Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
+póki boss żyje, i jeszcze minutę po zabiciu (P8); Fortuna nie działa na jego łup. **Pasek u góry (P1):** blisko bossa
+stoi ten sam pasek co w lochach (nazwa, HP z kreskami faz 70%/35%, licznik do szału, potem do odejścia, pasek zaklęcia,
+„👥 8” walczących); boczny panel pokazuje wtedy tylko „Mój wkład”: „Wkład 3,2% · 7/18” (miejsce) i pasek drogi do
+progu nagrody, a po progu „✓ Nagroda · szanse ×1,1” (szczęście przedmiotu Hrimvalda pod „i”). Karta na mapie wymienia też pięć zagrożeń poza ciosami
+(ikona i trzy słowa, szczegóły pod „i”, P7). Liczby: `Data/WorldBoss`, `Data/Bosses` (`hrimvald`), `docs/BALANS.md`
 → „Boss świata (S149)”.
 
 **Widok (S149b).** Boss staje w Kurhanie Praojca: krąg kamieni runicznych ze sztandarami klanu olbrzymów, zamarznięte

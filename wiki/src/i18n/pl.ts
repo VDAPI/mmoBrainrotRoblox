@@ -1326,7 +1326,7 @@ export const pl = {
   "worldboss.players": "Graczy",
   "worldboss.noScaling": "Boss ma to samo zdrowie bez względu na liczbę walczących i nie podlega blokadzie poziomu.",
   "worldboss.reward": "Nagroda",
-  "worldboss.rewardWho": "Nagrodę dostaje postać od {level}. poziomu, która zebrała co najmniej {pct}% całego wkładu albo tyle, ile zdrowia ma {n} zwykłych potworów poziomu bossa (liczy się mniejszy próg). Wkład to obrażenia zadane bossowi i jego pomocnikom, leczenie i tarcze rzucone na walczących oraz obrażenia przejęte za sojusznika. Jedna nagroda na konto i termin.",
+  "worldboss.rewardWho": "Nagrodę dostaje postać od {level}. poziomu, która zebrała co najmniej {pct}% całego wkładu. Wkład to obrażenia zadane bossowi i jego pomocnikom, leczenie i tarcze rzucone na walczących, obrażenia przejęte za sojusznika i ciosy bossa przyjęte jako jego cel. Jedna nagroda na konto i termin.",
   "worldboss.rewardWhat": "Doświadczenie to {exp}-krotność, a złoto {gold}-krotność nagrody za zwykłego potwora twojego poziomu. Do tego materiały i jeden przedmiot:",
   "worldboss.itemTitle": "Przedmiot z nagrody",
   "worldboss.itemBound": "Przedmiot jest związany z postacią.",

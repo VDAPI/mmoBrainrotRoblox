@@ -681,20 +681,27 @@ local function tabRows(scope: Scope, id: string, extra: Extra?): { any }
 					rarityLabel
 				)
 			),
-			row(
-				scope,
-				7,
-				"menu.lootAutoFrom",
-				cycle(
+			-- audit przedmioty-lup 2026-12-15: only with the Auto-loot pass (without it the setting did nothing)
+			scope:Hydrate(
+				row(
 					scope,
-					"lootAutoFrom",
-					0,
-					{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
-					function(use, value)
-						return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
-					end
+					7,
+					"menu.lootAutoFrom",
+					cycle(
+						scope,
+						"lootAutoFrom",
+						0,
+						{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
+						function(use, value)
+							return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
+						end
+					)
 				)
-			),
+			)({
+				Visible = scope:Computed(function(use): boolean
+					return use(State.Value({ "passes", "autoLoot" })) == true
+				end),
+			}),
 			row(scope, 8, "menu.bindConfirm", toggle(scope, "bindConfirm", true)),
 			row(scope, 9, "menu.sellConfirm", toggle(scope, "sellConfirm", true)),
 			-- audit R01 (ustawienia P5): the reward code at the bottom of "General", no longer between the sections

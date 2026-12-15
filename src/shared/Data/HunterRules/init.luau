@@ -10,6 +10,7 @@ local Falcon = require("@self/Falcon")
 local Focus = require("@self/Focus")
 local Marksman = require("@self/Marksman")
 local Momentum = require("@self/Momentum")
+local Scout = require("@self/Scout")
 local Snare = require("@self/Snare")
 local Trapper = require("@self/Trapper")
 local Trophies = require("@self/Trophies")
@@ -22,6 +23,7 @@ return table.freeze({
 	Falcon = Falcon,
 	Trophies = Trophies,
 	Marksman = Marksman,
+	Scout = Scout,
 	-- The direction skills of Hunter A (Data/Skills/Hunter, path skills without a pool; a node of kind "skill" opens
 	-- them, P6a): skill id -> direction id
 	DIRECTION_SKILLS = table.freeze({ huntersSnare = "trapper", falconDive = "scout" }),
@@ -94,5 +96,28 @@ return table.freeze({
 		marksSharedTarget = "P6b", -- Shared Target: an S3 crit gives the party +10 crit for 5 s
 		marksLoneWolf = "P6b", -- Lone Wolf: nobody of the party within 15 m: +15 %
 		marksOneShot = "P6b", -- keystone One Shot: S3 x2.5, a sure crit; drawback: other hits -25 %, Countdown off
+		-- P6d (HunterRules.Scout, Logic/HunterScout, Services/HunterScoutService): the Guide and the Skirmisher
+		vigilance = "P6d", -- Vigilance: % party move speed in a red zone (Scout.vigilanceMove)
+		warning = "P6d", -- Warning: % less party damage there (Scout.warningGuard)
+		woundedTrail = "P6d", -- Wounded Trail: studs the Hunter's Mark jumps when its bearer dies (Scout.trailRadius)
+		nagCry = "P6d", -- Rallying Cry: % party attack speed in the Drive's circle (Scout.cryAttackSpeed)
+		markFast = "P6d", -- Quick Mark: % shorter Hunter's Mark cooldown (Scout.quickMarkCdr)
+		markDeep = "P6d", -- Deep Mark: + % of the Mark, which does not fall on monsters (Scout.deepMark)
+		commander = "P6d", -- Commander: party crit points on a target with your Mark (Scout.commanderCrit)
+		shadowStep = "P6d", -- Shadow Step: O1 removes your root (a switch)
+		decoy = "P6d", -- Decoy: seconds monsters fighting you go for the decoy O1 leaves (Scout.decoySeconds)
+		duel = "P6d", -- Duel: % more damage on a player with nobody else near (Scout.duelBonus)
+		harass = "P6d", -- Harass: % stronger slows of yours (Scout.harassSlow)
+		frailty = "P6d", -- the keystone Elusive's drawback: % less max HP (Scout.elusiveFrailty)
+		disengageCharges = "P6d", -- Retreat / Elusive: extra Disengage charges (Scout.retreatCharges, elusiveCharges)
+		-- P6a (Data/Paths/Hunter): node hooks no package reads yet, owner "P6a" until one does (the node does nothing
+		-- until then; the value = its number; tests/huntertree.spec lets only these go without a receiver)
+		hunterEye = "P6a", -- the Hunter's Eye (Bounty Hunter 68): the strongest enemy nearby gets the Mark by itself (1)
+		thornRain = "P6a", -- Thorn Rain (Snarer 52): A1 leaves thorns, % slow for Snare.thornDuration s (30)
+		snareExposed = "P6a", -- Exposed (Snarer 60): % more damage from the party on the caught (15)
+		falconGuard = "P6a", -- Guardian Falcon (Guide 46): % less damage for the weakest ally (15)
+		huntersSnareCharges = "P6a", -- Snare Master (Snarer 68): extra Hunter's Snare charges (1; Logic/SkillCharges, as
+		-- Scout.CHARGE_HOOKS disengageCharges). Old hooks the tree reuses as they are: deadEye (Dead Eye, 100 = a target
+		-- at full health, Logic/DeadEye), trapRootDuration (Entrapment, +1 s, Skills/Types/Movement.trap).
 	}),
 })

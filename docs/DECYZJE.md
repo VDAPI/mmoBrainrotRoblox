@@ -7332,3 +7332,35 @@
 - **AUD-dzwieki (P2)** Bicie serca przy niskim HP gra plik serca z drzwi bossów; śmierć gracza (dzwon), zamknięcie okna, przywołanie i kopyta własnego wierzchowca (twarde podłoże = stuk, reszta miękko, w wodzie cisza; `PlayerSfxController`), łowienie (zarzut, plusk, branie, kołowrotek, wyłowienie), zbieranie (kilof, zioło, „zebrano” z toastu `gather.got`) grają (mechaniki bossów: wątek lochów). Kopyta cudzych wierzchowców: cisza.
 - **AUD-dzwieki (P4)** Żaden klucz `ui.*` nie dzieli pliku z kluczem `skill.*` (test `sfx.spec`): rzadki i legendarny łup oraz alarm bossa straciły id Świętego Uderzenia, Promienności i Błyskawicy, `ui.loot` szelest papieru (Kamuflaż).
 - **AUD-dzwieki (P7)** Suwaki Główna (`masterVolume`, mnoży wszystkie grupy) i Interfejs (`uiVolume`, grupa 2D: kliki, nagrody, alarmy); Efekty to walka i świat. Muzyka cichnie o 40% (0,15 s w dół, 2 s, 0,8 s w górę; `Config.Sfx.duck`) pod fanfarę poziomu, legendarny łup i alarm bossa (`duck` w `Data/Sfx`).
+### Łowca A P6d: Przewodnik i Harcownik (2026-12-15)
+- Ładunki odnowienia już istniały (Kapłan A I1: `Logic/Roll`, `castCharges`); `Logic/SkillCharges` tylko dolicza
+  ładunki z hooka (`HunterRules.Scout.CHARGE_HOOKS`, dziś tylko `disengage`). `disengageCharges` = dodatkowe ładunki
+  (Odwrót 1, ★ Nieuchwytny 2, razem max 3), bo hooki węzłów się sumują.
+- Wabik działa tylko na potwory (gracza nie da się zmusić do celowania): potwory walczące z łowcą w 20 m przez 2 s idą
+  do miejsca rzutu O1 i nie biją; bossy nie dają się nabrać. Na razie bez modelu i VFX wabika.
+- Głęboki Znak „nie spada”: na potworze Znak trwa 600 s (nowy rzut odświeża), na graczu zostaje czas umiejętności.
+- Okrzyk Nagonki: krąg Nagonki zostaje 6 s jako strefa `PartyAuraService` (drużyna +15% szybkości ataku, allyHaste).
+  Pojedynek: cel to gracz i nikt inny żywy w 20 m od żadnego z was. Dowódca: +10 pkt kryt. (critAdd) dla właściciela
+  Znaku i jego sojuszników. Szybki Znak skraca odnowienie przy rzucie (okno umiejętności pokazuje bazowe).
+- Łup (audyt-plecak2): worek jest gracza przez Config.Loot.reserved = 60 s, potem wolny dla każdego w pobliżu do
+  LootLifetime; worki personal/first i skrzynia bossa tylko dla właściciela. Zmiana S134d: „Zbierz wszystko” (12 m) i
+  zbieranie przez Łowy są darmowe, przepustka Auto-łup = zbieranie bez naciskania. Filtr „ukryj” zamienia przedmiot w
+  złoto po cenie u kupca. Łup grupy od Heroika: kolejka w obrębie klasy (Logic/PartyLoot.Queue). Jedna linia łupu.
+- Drzewka 2.0 (prośby klas, KONTRAKT §5a2): romb `choice` w każdym rzędzie (polish z ≥ 2 węzłami sam), `layout.bridgeMax`
+  (domyślnie 1, właściciel nie kupuje mostu), węzeł brakującej umiejętności = nieaktywny `paths.error.skillSoon`, kolor
+  kierunku `"#RRGGBB"`, klucze tekstów węzłów mogą się powtarzać.
+
+### Łowca A P6a: drzewko Łowcy w modelu 2.0 (2026-12-15)
+- `Data/Paths/Hunter` zwraca `TreeDef` (wersja 1: stare węzły wracają z darmowym resetem): Snajper / Traper / Sokolnik
+  (id `marksman`/`trapper`/`scout`), pień 10/16/22/28/34, podgałęzie 40–76 i ★ 82; węzeł i romb 3 pkt, ★ 8 (wymaga 6 węzłów
+  swojej podgałęzi), bez rang; rzędy podgałęzi otwiera poziom i cały pień (boczna w dowolnych rzędach); `side.max` 1,
+  bez dotyku. Każdy węzeł = hook (`HunterRules.HOOKS`, liczba w wartości); łuk/kusza przez `variants` (Skupienie 30/50,
+  Zatrute Ostrza 1/2); ★ Jeden Strzał wyłącza Odliczanie. Martwe Oko = stary hook `deadEye` 100, Uwięzienie =
+  `trapRootDuration` 1 (działają od razu); hooki Snajpera `marks*` (P6b) to przełączniki 1; Odwrót / Nieuchwytny =
+  `disengageCharges` 1 / 2 (P6d); Mistrz Sideł `huntersSnareCharges` 1, Oko Łowcy, Kolczasty Deszcz, Podatność i Sokół
+  Strażnik czekają na odbiorcę (właściciel `P6a` w `HOOKS`; `huntertree.spec` sprawdza resztę).
+- Sidło Łowcy (pień Trapera 16), Nurkuj z Sokołem Towarzyszem (pień Sokolnika 10), Nagonka (pień Sokolnika 28, było 60).
+- Buildy wzorcowe po 2 na kierunek (id ze starego drzewka; `trapper.poisoner` = „Plaga z łuku”, `scout.tracker` =
+  „Cień Areny” z kuszą); różnice 1–20 w `ALLOWED_1_20_DIFFS`. Model balansu nie zna jeszcze nowych zasad (P8).
+- Nazwy kolidujące z cechami przedmiotów: Nękanie → Szarpanie, Żniwiarz → Dobijający Jad, Jadowe Groty → Zatrute Ostrza
+  (en Paralysis → Numbing Venom, Reaper → Finishing Venom); P7 może je dopracować.

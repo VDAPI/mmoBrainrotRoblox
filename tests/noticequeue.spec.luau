@@ -473,13 +473,13 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 
 	T.it("seams 2026-11-11: a legendary pickup names its item once, on the card", function()
 		-- the pickup toasted '+1 Ostrze Pustki' in the same second as the card 'Legendarny przedmiot! / Ostrze Pustki'
-		-- (one home, UI-ZASADY §1); the bag's other items keep their toasts, up to 4
+		-- (one home, UI-ZASADY §1); the bag's other items go into one loot line (audit przedmioty-lup P2)
 		local loot = fs.readFile("src/client/Controllers/LootController.luau")
 		local picked = string.find(loot, "local function onPicked(", 1, true) :: number
 		local carded = string.find(loot, "local carded: ItemInstance? = reveal or firstPick", picked, true)
-		local toast = string.find(loot, "Toast.push(", picked, true)
+		local toast = string.find(loot, "LootLine.push(rest)", picked, true)
 		T.expect(carded ~= nil and toast ~= nil and (carded :: number) < (toast :: number)).toBe(true)
-		T.expect(string.find(loot, "if shown < 4 and item ~= carded then", picked, true) ~= nil).toBe(true)
+		T.expect(string.find(loot, "if item ~= carded then", picked, true) ~= nil).toBe(true)
 		-- the card goes to the same item: the best legendary or mythic piece, else the first valuable drop
 		T.expect(
 			string.find(

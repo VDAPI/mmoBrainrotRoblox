@@ -2305,7 +2305,7 @@ export interface WorldBoss {
   reward: WorldBossReward;
   schedule: WorldBossSchedule;
   scriptConsts: Record<string, number>;
-  shareMonsters: number;
+  shareMonsters?: number;
   sharePct: number;
   size: number;
   stats: WorldBossStats;

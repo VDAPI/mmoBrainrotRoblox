@@ -8,7 +8,12 @@
 -- x cost 3). At 100 (50 points): trunk + main branch = 35 fits; with a side branch (2 rows, 8) and a touch (2 rows, 8)
 -- the legal maximum is 51, so not everything.
 -- Special nodes: tGuard_wall1 has weapon variants (shield: more block, two-handed sword: parry); the tGuard_wallKs
--- keystone switches off tGuard_t1b and the base skill "charge"; tFury_bridge is a bridge open to tGuard.
+-- keystone switches off tGuard_t1b and the base skill "charge"; tFury_bridge and tDuel_bridge are bridges open to tGuard
+-- (layout.bridgeMax default 1: one of them).
+-- tDuel (the shape extras): a second skill node tDuel_txSoon whose skill does not exist (inactive, paths.error.skillSoon;
+-- its trunk is 10 points), the slayer branch's first row holds one node of each effect (hooks, modify, aura, luck), the
+-- arena branch's first row is a romb by `choice = true`, and both polish rows have a second node (a romb, 2+ nodes) that
+-- shares its name and description keys with the other ("the crown": keys may repeat, ids never).
 
 local Build = require("../../src/shared/Data/Skills/Build")
 local Paths = require("../../src/shared/Logic/Paths")
@@ -123,7 +128,18 @@ local function branch(dirId: string, id: string, first: { any }?, keystone: { [s
 	}
 end
 
-local function direction(id: string, order: number, role: string, skillId: string, branches: { any }): any
+local function direction(
+	id: string,
+	order: number,
+	role: string,
+	skillId: string,
+	branches: { any },
+	fields: { [string]: any }?
+): any
+	local skillRow = { skillNode(id, skillId) }
+	for _, extra in (fields and fields.skillRow or {}) :: { any } do
+		table.insert(skillRow, extra)
+	end
 	return {
 		id = id,
 		class = "Warrior",
@@ -147,9 +163,10 @@ local function direction(id: string, order: number, role: string, skillId: strin
 				kind = "choice",
 				nodes = { passive(id, "t2a", 3, "str"), passive(id, "t2b", 3, "dex") },
 			},
-			{ level = 20, need = 4, kind = "skill", nodes = { skillNode(id, skillId) } },
+			{ level = 20, need = 4, kind = "skill", nodes = skillRow },
 		},
 		branches = branches,
+		color = fields and fields.color,
 	}
 end
 
@@ -168,6 +185,44 @@ local bridge = node("tFury", "bridge", "passive", 1, {
 	bridge = { ["for"] = { "tGuard" } },
 })
 
+local duelBridge = node("tDuel", "bridge", "passive", 1, {
+	values = { v = 3 },
+	passive = { pct = { atk = "v" } },
+	bridge = { ["for"] = { "tGuard" } },
+})
+-- one node of each effect kind, for the shared aggregation (passiveTotals, skillMods, auras, luck)
+local effects = {
+	node("tDuel", "hook", "passive", 2, { values = { v = { 2, 4 } }, passive = { hooks = { damagePerEnemy = "v" } } }),
+	node("tDuel", "mod", "modify", 2, {
+		values = { dmg = { 10, 20 } },
+		modify = { skill = "txDuel", bp = { values = { dmg = { ref = "dmg" } } } },
+	}),
+	node("tDuel", "aura", "aura", 2, {
+		values = { atk = { 3, 6 } },
+		aura = { category = "allyAttack", stats = { physAtk = "atk" } },
+	}),
+	node("tDuel", "luck", "luck", 2, { values = { g = { 1, 2 } }, luck = { gold = "g" } }),
+}
+-- a skill node of a skill that is not in the game yet
+local soon = skillNode("tDuel", "txSoon")
+-- the crown: the second node of a polish row (a romb), with keys shared by both branches
+local function crown(branchId: string): any
+	return node("tDuel", `{branchId}Crown`, "passive", 5, {
+		cost = 3,
+		values = { v = { 1, 5 } },
+		passive = { flat = { dex = "v" } },
+		nameKey = "path.tDuel.crown.name",
+		descKey = "path.tDuel.crown.desc",
+	})
+end
+local slayer = branch("tDuel", "slayer", { duelBridge, table.unpack(effects) })
+local arena = branch("tDuel", "arena")
+arena.weaponLabel = "path.tDuel.arena.weapon"
+arena.rows[1].choice = true
+for _, own in { slayer, arena } do
+	table.insert(own.rows[4].nodes, crown(own.id))
+end
+
 local def: PathTypes.TreeDef = {
 	version = 1,
 	layout = {
@@ -183,15 +238,12 @@ local def: PathTypes.TreeDef = {
 			branch("tGuard", "wall", { block }, { disables = { nodes = { "tGuard_t1b" }, skills = { "charge" } } }),
 			branch("tGuard", "ward"),
 			branch("tGuard", "banner"),
-		}),
+		}, { color = "#C8A040" }),
 		direction("tFury", 2, "damage", "txFrenzy", {
 			branch("tFury", "storm", { bridge }),
 			branch("tFury", "butcher"),
 		}),
-		direction("tDuel", 3, "damage", "txDuel", {
-			branch("tDuel", "slayer"),
-			branch("tDuel", "arena"),
-		}),
+		direction("tDuel", 3, "damage", "txDuel", { slayer, arena }, { skillRow = { soon } }),
 	},
 } :: any
 

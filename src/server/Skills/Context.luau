@@ -68,6 +68,8 @@ local Dice = require(script.Parent.Dice)
 local Elements = require(script.Parent.Elements)
 local Faith = require(Shared.Logic.Faith)
 local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterRules = require(Shared.Data.HunterRules)
+local HunterScout = require(Shared.Logic.HunterScout)
 local Hammer = require(Shared.Logic.Hammer)
 local PartyLuck = require(Shared.Logic.PartyLuck)
 local Paths = require(Shared.Logic.Paths)
@@ -1167,6 +1169,17 @@ function Context.new(
 					category = Snare.SLOW_CATEGORY
 				end
 			end
+			-- Hunter A P6d (Logic/HunterScout): Deep Mark and Wounded Trail on the Hunter's Mark (hooks 0 = as before)
+			local jump = if effect.kind == "vulnerability" then behaviour.markJump else nil
+			if kind == "vulnerability" and skill.id == HunterRules.Scout.MARK_SKILL then
+				local mark = HunterScout.mark(
+					{ value = effectValue, duration = duration, jump = jump },
+					services.Combat.Hook(player, "markDeep"),
+					services.Combat.Hook(player, "woundedTrail"),
+					entity.kind == "player"
+				)
+				effectValue, duration, jump = mark.value, mark.duration, mark.jump
+			end
 			local tickAmount: number? = nil
 			if effect.kind == "bleed" or effect.kind == "poison" or effect.kind == "burn" then
 				-- value % of attack spread over the duration, one tick per second; S63: + dotPower (STATY 4); S70: burn
@@ -1227,7 +1240,7 @@ function Context.new(
 				element = if effect.kind == "burn" and skill.holy then "holy" else nil,
 				-- S76: carried to the copies when the bearer dies (CombatService)
 				spread = if effect.kind == "poison" then behaviour.poisonSpread else nil,
-				jump = if effect.kind == "vulnerability" then behaviour.markJump else nil,
+				jump = jump,
 			}
 			-- S76: every poison of a player through CombatService.ApplyPoison (poisonSlow)
 			local applied = if kind == "poison"

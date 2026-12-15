@@ -17199,3 +17199,15 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Ustawienia: `masterVolume`, `uiVolume` (`AccountSchema`, `Types`, `SettingsService`, `GameMenu`, PL/EN).
 - Docs: `docs/DZWIEKI.md` („Fala 1”: lista do wgrania), `tools/audio/wgraj_dzwieki.py` (kolejność nowych prefiksów).
   Testy: `sfx.spec` (P4, nazwy w kodzie, fallbacki, duck, kopyta).
+## 2026-12-15 Łowca A P6d: Przewodnik i Harcownik
+- Nowe: `Data/HunterRules/Scout` (liczby P6d; z `HunterRules/Falcon` przeniesione nieużywane vigilanceMove, warningGuard,
+  cryAttackSpeed, quickMarkCdr, deepMark, commanderCrit), `Logic/HunterScout`, `Logic/SkillCharges`,
+  `Services/HunterScoutService` (Pojedynek, Dowódca, Krok Cienia, Wabik, wada −HP), `Skills/HunterScout` (Okrzyk
+  Nagonki), `tests/hunterscout.spec`.
+- Dopiski we wspólnych: `CombatService` (strefy czerwone czytają też vigilance / warning), `Skills/Context` (Znak:
+  Głęboki Znak, Tropem Rannego), `SkillService` (Szybki Znak, ładunki Odskoku), `StatusEffectService.Apply` (Nękanie;
+  `hookOf` przeniesione nad Apply), `Entities/Monster` (`Monster.Decoy`), `Types/Offense.circleTarget` (wołanie
+  Okrzyku po Nagonce), `HunterRules/init` (HOOKS), `tools/balance_reasons` (moduł Scout).
+- Hooki (wartość = liczba węzła): vigilance 15, warning 15, woundedTrail 20 (m), nagCry 15, markFast 50, markDeep 4,
+  commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
+  (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.
