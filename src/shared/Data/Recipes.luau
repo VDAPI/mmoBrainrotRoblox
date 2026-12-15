@@ -122,93 +122,23 @@ add({
 	time = 3 * 3600,
 	level = 25,
 })
+-- Owner 2026-12-15 (audit R01 teleporty P2): the Everlasting Stone of Travel replaces the Everlasting Map Stone and the
+-- five everlasting dungeon stones (a dungeon's entrance is one of its places), brewed as the cheapest of them was (the
+-- Meadows dungeon's: from the level that dungeon opens), so the gold way never costs more than before.
 add({
 	id = "stone_map_perm",
 	group = "travel",
 	result = { id = "stone_map_perm", n = 1 },
 	ingredients = {
-		{ id = "ore_silver", n = 90 },
-		{ id = "essence_crystal", n = 10 },
-		{ id = "rare_emberheart", n = 3 },
+		{ id = "ore_copper", n = 60 },
+		{ id = "essence_shard", n = 16 },
+		{ id = "rare_heartwood", n = 3 },
 	},
-	gold = 500000,
-	time = 5 * 3600,
-	level = 45,
+	gold = 100000,
+	time = 4 * 3600,
+	level = 20 - Bosses.ENTRY_GAP,
+	short = true, -- "Everlasting Stone of Travel" and "... of Return" read alike in a narrow queue
 })
-add({
-	id = "stone_dungeon_perm",
-	group = "travel",
-	result = { id = "stone_dungeon_perm", n = 1 },
-	ingredients = {
-		{ id = "ore_mithril", n = 90 },
-		{ id = "legend_core", n = 2 },
-		{ id = "rare_starmetal", n = 1 },
-	},
-	gold = 1200000,
-	time = 6 * 3600,
-	level = 70,
-})
-
--- One everlasting stone per boss dungeon (DESIGN §3.2): the region's ore, herb and essence, from the level the
--- dungeon opens (S134c). Owner 2026-12-11 (a premium item): gold 5,000 x the dungeon's level, the region's rare
--- material in place of the herb (`herb` kept for reference).
-type DungeonStone =
-	{ region: string, level: number, ore: string, herb: string, essence: string, n: number, rare: string }
-local DUNGEONS: { DungeonStone } = {
-	{
-		region = "meadows",
-		level = 20,
-		ore = "ore_copper",
-		herb = "herb_meadowsweet",
-		essence = "essence_shard",
-		n = 16,
-		rare = "rare_heartwood",
-	},
-	{
-		region = "duskwood",
-		level = 45,
-		ore = "ore_iron",
-		herb = "herb_nightshade",
-		essence = "essence_shard",
-		n = 30,
-		rare = "rare_moonshard",
-	},
-	{
-		region = "ashen",
-		level = 70,
-		ore = "ore_silver",
-		herb = "herb_firebloom",
-		essence = "essence_crystal",
-		n = 6,
-		rare = "rare_emberheart",
-	},
-	{
-		region = "frostpeak",
-		level = 100,
-		ore = "ore_mithril",
-		herb = "herb_frostleaf",
-		essence = "essence_crystal",
-		n = 12,
-		rare = "rare_frostcore",
-	},
-}
-for _, dungeon in DUNGEONS do
-	local id = `stone_dungeon_{dungeon.region}_perm`
-	add({
-		id = id,
-		group = "travel",
-		result = { id = id, n = 1 },
-		ingredients = {
-			{ id = dungeon.ore, n = 60 },
-			{ id = dungeon.essence, n = dungeon.n },
-			{ id = dungeon.rare, n = 3 },
-		},
-		gold = dungeon.level * 5000,
-		time = 4 * 3600,
-		level = dungeon.level - Bosses.ENTRY_GAP, -- S134c: from the level the dungeon opens
-		short = true, -- the four full names read "Wieczny Kamień Lochu: …" in the queue
-	})
-end
 
 -- Transmutation (DESIGN §10): 10 Dust -> 1 Shard, 8 Shards -> 1 Crystal, 5 min.
 add({
@@ -260,7 +190,6 @@ return table.freeze({
 		return byId[id]
 	end,
 	groups = { "blessing", "travel", "material", "elixir" } :: { Group },
-	dungeons = DUNGEONS,
 	-- Parallel orders (DESIGN §10); VIP adds one.
 	QUEUE_SLOTS = 3,
 	QUEUE_SLOTS_VIP = 4,

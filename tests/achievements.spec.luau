@@ -114,7 +114,7 @@ T.describe("Achievements data (S151)", function()
 					end
 				end
 			end
-			T.expect(n).toBe(3) -- 2026-12-12: the two chat frame rewards are gone (chat frames removed)
+			T.expect(n).toBe(5) -- 2026-12-12: the two chat frame rewards are gone; 2026-12-15: + 2 of the series of days
 			-- and the other way round: an obtain.achievement names the achievement that gives it
 			for _, cosmetic in Cosmetics.list do
 				local achId = cosmetic.obtain and cosmetic.obtain.achievement
@@ -344,6 +344,7 @@ T.describe("Events -> counters (S151)", function()
 			escort = true,
 			use = true,
 			reach = true,
+			encounter = true, -- Q-typy-zadan: quest encounter steps (QuestEncounterService), quests only
 		}
 		local function walk(dir: string, out: { string })
 			for _, name in fs.readDir(dir) do

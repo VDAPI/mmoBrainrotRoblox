@@ -103,6 +103,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	minimapRotate = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-15 (minimap audit P5): the minimap's zoom step (the wheel / rivets; the client clamps to its steps)
+	minimapZoom = function(value)
+		return type(value) == "number" and value == math.floor(value) and value >= 1 and value <= 8
+	end,
 	-- S28: camera shake of skills and heavy hits (0 = off, 1 = full).
 	shake = function(value)
 		return type(value) == "number" and value == value and value >= 0 and value <= 1

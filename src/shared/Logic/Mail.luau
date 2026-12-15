@@ -9,6 +9,7 @@ local ItemEffects = require("./ItemEffects")
 local Items = require("../Data/Items")
 local Market = require("../Data/Market")
 local Rarities = require("../Data/Rarities")
+local StoneRenames = require("./StoneRenames")
 local TitleData = require("../Data/Titles")
 local Types = require("../Types")
 
@@ -79,6 +80,7 @@ function Mail.box(value: any, classOf: ((charId: string?) -> string?)?): Box
 				local classHint = if classOf then classOf(charId) else nil
 				for _, item in parcel.items do
 					if type(item) == "table" and type(item.id) == "string" then
+						StoneRenames.apply(item) -- owner 2026-12-15: old dungeon stones (Logic/StoneRenames)
 						local def = Items.get(item.id)
 						Rarities.upgradeItem(item, def)
 						ItemEffects.migrateItem(item, def, classHint)

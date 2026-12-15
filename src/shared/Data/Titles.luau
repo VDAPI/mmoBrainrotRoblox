@@ -282,6 +282,19 @@ local list: { TitleDef } = {
 	},
 	-- S151 (docs/DESIGN.md §20b): achievement titles (Data/Achievements reward.title); on the wiki since WIKI-3
 	-- (2026-10-21: the owner wants the full information; the wiki's TitleTable names the achievement)
+	-- owner 2026-12-15: the series of days (Data/Achievements streak7 / streak60)
+	{
+		id = "ach_steadfast",
+		nameKey = "title.ach_steadfast",
+		req = { kind = "achievement", id = "streak7" },
+		color = "#E8C25A",
+	},
+	{
+		id = "ach_unbroken",
+		nameKey = "title.ach_unbroken",
+		req = { kind = "achievement", id = "streak60" },
+		color = "#FFB04A",
+	},
 	{
 		id = "ach_butcher",
 		nameKey = "title.ach_butcher",
@@ -305,6 +318,31 @@ local list: { TitleDef } = {
 		nameKey = "title.ach_ancestorbane",
 		req = { kind = "achievement", id = "worldBoss1" },
 		color = "#8FD8FF",
+	},
+	-- audit lochy 2026-12-15: mastery feats of Azgor and Vaelgrath (Logic/BossFeats)
+	{
+		id = "ach_coolhead",
+		nameKey = "title.ach_coolhead",
+		req = { kind = "achievement", id = "feat_az_coolhead" },
+		color = "#FFB347",
+	},
+	{
+		id = "ach_hearthkeeper",
+		nameKey = "title.ach_hearthkeeper",
+		req = { kind = "achievement", id = "feat_vg_warm" },
+		color = "#FFC97A",
+	},
+	{
+		id = "ach_frostbreaker",
+		nameKey = "title.ach_frostbreaker",
+		req = { kind = "achievement", id = "feat_vg_zero" },
+		color = "#8FD8FF",
+	},
+	{
+		id = "ach_dragonsbane",
+		nameKey = "title.ach_dragonsbane",
+		req = { kind = "achievement", id = "feat_vg_swift" },
+		color = "#B8E6FF",
 	},
 	{
 		id = "ach_cartographer",

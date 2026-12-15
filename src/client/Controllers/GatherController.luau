@@ -47,7 +47,6 @@ local currentSession: string? = nil
 local pressSignal: { press: (() -> ())? } = {}
 
 local stoneIndex = scope:Value(nil :: number?)
-local stoneKind = scope:Value("map")
 local stoneSets = scope:Value(false)
 -- owner 2026-12-09 (Logic/StonePlaces): the map whose places the picker shows, and the map of a Map Stone set to a map
 -- before the places came (only its places)
@@ -342,9 +341,9 @@ local function onCancel()
 	Net.Send("CancelFishing")
 end
 
-function GatherController.OpenStonePicker(index: number, kind: string, sets: boolean?, map: string?)
+-- The Stone of Travel's picker (owner 2026-12-15: the only stone that picks; a boss dungeon is a place of its cave).
+function GatherController.OpenStonePicker(index: number, sets: boolean?, map: string?)
 	stoneIndex:set(index)
-	stoneKind:set(kind)
 	stoneSets:set(sets == true)
 	stoneShown:set(nil)
 	stoneMap:set(map)
@@ -380,7 +379,6 @@ function GatherController.Init(registry)
 		build = function(s)
 			return StonePicker(s, {
 				Index = stoneIndex,
-				Kind = stoneKind,
 				Sets = stoneSets,
 				Shown = stoneShown,
 				Map = stoneMap,

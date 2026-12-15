@@ -48,7 +48,7 @@ export type MapDef = {
 	links: { string },
 	-- Caves: the point in front of the boss dungeon entrance (Dungeon Stones, S09 respawn), relative to offset.
 	dungeonEntrance: { x: number, y: number, z: number }?,
-	-- Boss dungeon region served by this cave ("meadows", ...), matches stone_dungeon_<region>.
+	-- Boss dungeon region served by this cave ("meadows", ...), its entrance is a Stone of Travel place (Logic/StonePlaces "dungeon").
 	dungeonRegion: string?,
 	-- Stricter part budget than Config.MaxPartsPerMap (S21; WorldBuilder only warns).
 	maxParts: number?,

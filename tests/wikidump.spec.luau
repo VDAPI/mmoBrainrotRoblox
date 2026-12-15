@@ -534,7 +534,7 @@ T.describe("Wiki export: consistency", function()
 			end
 		end
 		T.expect(consts.azgor.SAFE_START).toBe(50)
-		T.expect(consts.azgor.SHRINK_SECONDS ~= nil).toBe(true)
+		T.expect(consts.azgor.SHRINK_TO ~= nil).toBe(true) -- audit lochy 2026-12-15: the lava follows Azgor's HP
 		T.expect(consts.vaelgrath.WARM_RADIUS ~= nil).toBe(true)
 		T.expect(consts.vaelgrath.FLIGHT_SECONDS ~= nil).toBe(true)
 	end)
@@ -1033,7 +1033,7 @@ T.describe("Wiki export: items and monsters (S68)", function()
 				named += 1
 			end
 		end
-		T.expect(named).toBe(20) -- S149c: + 8 of the world boss
+		T.expect(named).toBe(21) -- S149c: + 8 of the world boss; audit lochy 2026-12-15: + Vaelgrath's bow
 	end)
 
 	T.it("keeps weights, node hooks and cap references out and lists four markers", function()

@@ -55,6 +55,8 @@ local COUNTERS: { [string]: CounterDef } = {
 	mainDone = { scope = "character", mode = "max" },
 	sideDone = { scope = "character", mode = "add" },
 	contracts = { scope = "character", mode = "add" },
+	-- owner 2026-12-15: the longest series of days of the account (account.dayStreak.best, Logic/DayStreak)
+	dayStreak = { scope = "account", mode = "max" },
 	maps = { scope = "character", mode = "set" },
 	caves = { scope = "character", mode = "set" },
 	lairs = { scope = "character", mode = "set" },
@@ -75,6 +77,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	bloodMoon = { scope = "account", mode = "set" }, -- occurrence ids: two characters in one Blood Moon count once
 	invasions = { scope = "account", mode = "add" },
 	fullParty = { scope = "account", mode = "add" },
+	bossFeats = { scope = "account", mode = "set" }, -- audit lochy 2026-12-15: mastery feats (Logic/BossFeats)
 	trades = { scope = "account", mode = "add" },
 	mailSent = { scope = "account", mode = "add" },
 	friends = { scope = "account", mode = "max" },
@@ -163,6 +166,11 @@ ach("worldBoss1", "bosses", "worldBoss", 1, 25, { reward = { title = "ach_ancest
 ach("worldBoss2", "bosses", "worldBoss", 10, 25, { after = "worldBoss1", reward = { shards = 25 } })
 ach("worldBoss3", "bosses", "worldBoss", 50, 50, { after = "worldBoss2", reward = { cosmetic = "aura_ancestorfrost" } })
 ach("fullParty1", "bosses", "fullParty", 10, 25, { reward = { shards = 15 } })
+-- audit lochy 2026-12-15: mastery feats of a won fight (Logic/BossFeats), titles only (no power)
+ach("feat_az_coolhead", "bosses", "bossFeats", 1, 25, { key = "az_coolhead", reward = { title = "ach_coolhead" } })
+ach("feat_vg_warm", "bosses", "bossFeats", 1, 25, { key = "vg_warm", reward = { title = "ach_hearthkeeper" } })
+ach("feat_vg_zero", "bosses", "bossFeats", 1, 25, { key = "vg_zero", reward = { title = "ach_frostbreaker" } })
+ach("feat_vg_swift", "bosses", "bossFeats", 1, 50, { key = "vg_swift", reward = { title = "ach_dragonsbane" } })
 
 -- Exploration ----------------------------------------------------------------------------------------------------------
 ach("maps1", "explore", "maps", 0, 10, { all = "regions" })
@@ -229,6 +237,11 @@ ach("side2", "journey", "sideDone", 100, 25, { after = "side1", reward = { shard
 -- one contract per level 1-99 (Data/Quests/Contracts): 99 is all of them
 ach("contract1", "journey", "contracts", 25, 10)
 ach("contract2", "journey", "contracts", 99, 25, { after = "contract1" })
+-- owner 2026-12-15 (one series for the account, Data/Quests/Daily.STREAK_MILESTONES): cosmetic rewards of the series
+ach("streak7", "journey", "dayStreak", 7, 10, { reward = { title = "ach_steadfast" } })
+ach("streak14", "journey", "dayStreak", 14, 10, { after = "streak7", reward = { cosmetic = "frame_streak" } })
+ach("streak30", "journey", "dayStreak", 30, 25, { after = "streak14", reward = { cosmetic = "levelup_streak" } })
+ach("streak60", "journey", "dayStreak", 60, 50, { after = "streak30", reward = { title = "ach_unbroken" } })
 ach("collector1", "journey", "earnedCosmetics", 5, 10)
 ach("collector2", "journey", "earnedCosmetics", 15, 25, { after = "collector1" })
 

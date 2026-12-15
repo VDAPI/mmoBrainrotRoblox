@@ -16917,6 +16917,13 @@ Zgłoszenia właściciela z gry na żywo.
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
 
+## 2026-12-15 audyt-mapa faza 2 (wątek „Ulepsz mapę świata i minimapę”)
+
+5 gałęzi `zespol/mapa/*` scalonych: minimapa-s (Hud/Minimap, UiPalette.map, minimapZoom), mapa-symbole (MapMarkers,
+MapSymbol, WorldMap/Panels), mapa-okno-s (WorldMap/init, Overlay, Edges, GroundMenu, MapMarks, Logic/MapEdge),
+nawigacja-s (NavController, GuidePointer, StoryGuide, MapRoute.route, CardKit, QuestController), kamienie (Items,
+StonePlaces, StoneRenames, StonePicker, PortalShop, ItemSlot + UI/RestClock). Notatki rzeczy: `art/zespol/mapa/*/WPISY.md`.
+Czeka na S2 otwartego świata: mapa świat→kraina→okolica, malowana mapa w kafelkach, minimapa ciągła, wóz na posterunkach.
 ## Audyt lochy-R01: system lochów (pakiet `system`, 2026-12-15)
 P1 powroty do walki (DungeonService.ReturnsLeft/TakeReturn, DeathService, DeathScreen), P2 licznik wyjścia
 (DungeonController.exitBar, LeaveDungeon), P3/P7 teksty bramy i karty (DungeonWindow, CreatureCards, pl/en) z „Szukaj
@@ -16951,3 +16958,56 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Klient: `ArenaWindow` (Ranga teraz, Nagroda sezonu, herby), `RankingsWindow`, `ArenaOffer`, `ArenaFameController`,
   nowy `ArenaSeasonCardController`, `Components/TierCrest`. Testy: `arena`, `leaderboard`, `tiercrest`, `worldlayout`,
   `paywall`, `wikidump`.
+## Q-fundament (2026-12-15)
+- Paleta: `Data/UiPalette.mark` (story, side, repeat, ready, primary, `markInk` + para kontrastu), `Theme.Mark.*`,
+  `Theme.MarkInk`; `map.quest`/`map.catQuest` i `GuidePointerController.GOLD` z jednego złota.
+- Cel: `Logic/QuestGoal` (`now`, `format`, `key`), `UI/QuestText.goalLine` / `goalText`; `.goal` pl+en dla 70 questów
+  fabuły (koniec plików Localization).
+- Śledzenie: `Logic/QuestFocus` (klucze `main` / `side:<id>` / `contract[:<id>]`, `read`, `setLead`, `setFollow`,
+  `tracker`), `Types` (`quests.focus`), `Net/Definitions` (`QuestLead`, `QuestFollow`), `QuestService` (handlery),
+  `UI/QuestTrack` (`Saved`, `Followed`, `Shown`), `QuestController` (`Track` zapisuje, `Follow`, `IsFollowed`, sync).
+- Błąd: tabliczka nad NPC bez klasy: `QuestController.refreshMarkers` czyta `NpcMarkState.Marks` (z klasą, raz na
+  odświeżenie), `QuestText.marker` przyjmuje klasę.
+- Słownik: UI-ZASADY §3 „Słownik questów”; teksty Minutniki→Odliczanie, Dotychczasowa historia→Kronika, „Strzałka do” /
+  „Pokaż drogę”→Prowadź, grupy Odliczania→Ogłoszenia. Testy: `questfocus.spec`, `questterms.spec`.
+- Do podpięcia przez okna (nie ruszane tu): tracker i dziennik czytają `QuestTrack.Shown` / `QuestController.Follow`
+  i `QuestText.goalLine`; zakładki „Dzienne/Tygodniowe” (dziennik, tablica) → „Dziś/Tydzień”.
+## Q-typy-zadan (2026-12-15)
+- Silnik nowych typów celów questa: `Data/Quests/Types` (`packLeader`, `defend`, `track`, `mechanic`, `miniboss`; pola
+  `name`, `guard`, `guards`), `Logic/QuestLogic` (`trackNext`, zdarzenie `encounter`), `Logic/SideQuests` (`anchorsOpen`:
+  ślady tropu i obiekty mechaniki jako kotwice „użyj”, porażka obrony), `Logic/QuestSpawns` (poziomy, populacja, udział,
+  punkty, wyzwalacze, etykiety, walidacja), `Data/QuestSpawnRules`.
+- Serwer: `QuestEncounterService` (spotkania), `QuestSpawnService` (populacja celów „zabij N w strefie”, budżet 60,
+  stan `questLive`), `CombatService.ResolveQuestCredit` (≥ 10% obrażeń), `QuestService` liczy `info.questCredit`.
+- Klient: `UI/QuestText` (etykiety nowych typów, „· w strefie N”, punkty nowych typów); wiki `WikiData/Quests` (etykiety).
+- Demo: `iceWatch` obj. 2 → obrona Dziedzińca (3 fale, Komtur Szronu), `side_fp_stampede` obj. 2 → Stary Poganiacz
+  z 3 mamutami. Teksty PL/EN, `balance_reasons`, wiki (`quests.json`), budżet questów bez zmian.
+- Narzędzie `tools/audit_quest_kills.luau` (udział zabij-N, LOW/THIN, walidacja spotkań); test `questspawns.spec`.
+- Brak: przeróbki treści Main/Side (inni agenci), zasadzki i eskorty, „obiekt ma HP” w obronie, pomiar obciążenia serwera.
+## Q-powtarzalne (2026-12-15)
+- Audyt R01 `docs/zespol/questy/R01/powtarzalne.md`, makieta `img/powtarzalne.png`; zbudowane na `Logic/DayStreak` (00d873c).
+- Dane: `Data/Quests/Daily` (tier, `TIER_EXP`, `TIER_MARKS`, `tierOf`, `reward(level, template)`, `event` ukryty,
+  `BONUS.marks`, `STREAK_MILESTONES`), `Weekly` (`MARKS`), `Quests/Types` (`tier`), `Npcs` (`noticeBoard`, `boards`),
+  `Achievements` (licznik `dayStreak`, `streak7..60`), `Titles` (`ach_steadfast`, `ach_unbroken`), `Cosmetics`
+  (`frame_streak`, `levelup_streak`), `tools/balance_reasons`.
+- Logika: `DayStreak` (połowa po przerwie, `next`, `shields`, `adopt`, `nextMilestone`), `Dailies.series`, `DayRoute`
+  (nowy), `Prey.allGrounds`, `Contracts.giversOf` (wszystkie tablice), `Achievements` (zdarzenie `streak`, backfill
+  z `account.dayStreak.best`), `WorldLayout.questBoard` (nowy układ tablicy).
+- Serwer: `QuestService` (nagroda wg szablonu, Znaki w `give`, skrzynia dnia na wspólnej serii + `QuestEvents` `streak`),
+  `ContractService.GrantMarks`.
+- UI: `Screens/QuestBoard` od nowa wg makiety (zakładki Dziś/Tydzień/Łowy z licznikami, linia stanu z serią i ochroną,
+  karty z celem w tytule, kropki trudności, jedna linia nagrody, Skrzynia kompletu z progami, Szlak dnia z „Pokaż na
+  mapie”, stopka); `QuestController` (`OpenMap`). Teksty `board.*`, nazwa „Tablica ogłoszeń”, „Łowy na bossa”.
+- Testy: `dayroute.spec` (nowy), `daystreak`, `dailies`, `questcategories`, `achievements`, `titles`, `worldlayout`.
+- Brak: tablice w posterunkach (czekają na posterunki i model tablicy), znaczniki NPC tylko na tablicy miejskiej
+  (`NpcMarks.BOARD`), „Prey najpierw z terenu zlecenia” i przywódca stada co 10. zlecenie (inny wątek), słownik w UI-ZASADY §3.
+
+## 2026-12-15 Łowca A P0: szkielet i wpisy do integracji
+- Nowe: `Data/HunterRules/{init,Focus,Momentum,Snare,Falcon,Trophies}`, `Hud/HunterMeter` (zamontowany nad linią
+  rzucania, nic nie rysuje bez stosów focus/momentum).
+- `Skills/Types` (EffectKind focus, momentum, trophySeal; SkillDef autoAim, needsFalcon; `Build` je przenosi),
+  `Skills/Hunter` (zalążki huntersSnare, falconDive) + `SkillVfx`, `SkillMotions`, `Sfx`, `fixtures/skill_timing`,
+  `SkillModel.R4_UTILITY`; `Types` + `AccountSchema` (`character.hunt`, przez reconcile), `EffectIcons`,
+  `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
+  `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
+  komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.

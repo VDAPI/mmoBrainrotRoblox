@@ -257,37 +257,45 @@ function WorldLayout.statsBook(content: Size, device: Device): StatsBook
 end
 
 -- Quest board -------------------------------------------------------------------------------------------------------
--- The hunting contracts' block as a Section (boardHunt, folded on a phone; its rule and the "next contract from level
--- N" line behind the (i)), the daily / weekly tabs with the set's line (beside the tabs on a phone), the cards (a
--- phone's card 92: the title, the objective and smaller reward slots).
--- The tabs are a plain WindowFrame.tabStrip (2 px under it: the selected tab's frame).
+-- Owner 2026-12-15 (audit R01 powtarzalne, UI/Screens/QuestBoard): the tabs (Today / Week / Hunts), one status panel
+-- (the set, the series, the time; two rows on a phone), then one scrolling body: the cards' grid (2 columns on PC and
+-- a tablet, 1 on a phone) with the side column (the chest, today's route) beside it, or under the cards on a phone, and
+-- the footer line (PC and tablet; a phone shows the marks on the Hunts tab only).
 export type QuestBoard = {
-	hunt: number,
-	card: number,
-	tabsWidth: number,
-	setTop: number,
-	setLine: number,
-	list: List,
+	status: number, -- the status panel's height (under the tabs, 4 px gap)
+	top: number, -- where the body starts
+	footer: number, -- the footer's height (0 = none)
+	columns: number,
+	card: number, -- a card's height
+	side: number, -- the side column's width beside the cards (0 = under them)
+	list: List, -- the body (rows of cards)
 }
 
-WorldLayout.HUNT_CARD = 94 -- the block's card: the counts and the two buttons
-WorldLayout.BOARD_CARD = table.freeze({ height = 110, compact = 92, slot = 38, compactSlot = 32 })
+WorldLayout.BOARD = table.freeze({
+	status = 64,
+	statusPhone = 84,
+	footer = 30,
+	side = 300,
+	card = 156,
+	cardPhone = 128,
+	gap = 12,
+})
 
-function WorldLayout.questBoard(content: Size, device: Device, hunt: boolean, huntOpen: boolean): QuestBoard
+function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
+	local B = WorldLayout.BOARD
 	local phone = device == "phone"
-	local block = if hunt then WorldLayout.section(device, huntOpen, WorldLayout.HUNT_CARD) + 8 else 0
-	local strip = TABS + 2
-	local setTop = if phone then 0 else strip
-	local tabsRow = if phone then strip else strip + 44 + 4
-	local top = block + tabsRow
-	local card = if phone then WorldLayout.BOARD_CARD.compact else WorldLayout.BOARD_CARD.height
+	local status = if phone then B.statusPhone else B.status
+	local top = TABS + 4 + status + B.gap
+	local footer = if phone then 0 else B.footer
+	local card = if phone then B.cardPhone else B.card
 	return {
-		hunt = block,
+		status = status,
+		top = top,
+		footer = footer,
+		columns = if phone then 1 else 2,
 		card = card,
-		tabsWidth = if phone then 240 else 0,
-		setTop = setTop,
-		setLine = 44,
-		list = { top = top, height = content.h - top, row = card, gap = 8 },
+		side = if phone then 0 else B.side,
+		list = { top = top, height = content.h - top - (if footer > 0 then footer + 6 else 0), row = card, gap = B.gap },
 	}
 end
 

@@ -53,6 +53,7 @@ export type Spec = {
 	Reward: Quests.Reward?,
 	Where: string?, -- where to go or whom to see, resolved ("From: <NPC>")
 	OnMap: (() -> ())?, -- "◎ Map": the target on the world map
+	OnGoTo: (() -> ())?, -- audit R01 P2 (2026-12-15): "Idź do", the walk there (before "◎ Map")
 	Actions: { Instance }?, -- the card's own buttons (sized with QuestCard.buttonHeight)
 	Story: string?, -- the long story text, folded under "Story ›"
 	StoryExtra: { Instance }?, -- more inside the fold ("Recall the conversation")
@@ -352,6 +353,23 @@ function QuestCard.new(s: Scope, use: Fusion.Use, spec: Spec): Instance
 		add(line(s, 0, spec.Where, Theme.Fonts.BodyMedium, Theme.TextSize.Small, Theme.Paper.TextMuted, true))
 	end
 	local buttons: { Instance } = {}
+	if spec.OnGoTo then
+		local onGoTo = spec.OnGoTo
+		table.insert(
+			buttons,
+			Button(s, {
+				Name = "GoTo",
+				LayoutOrder = -1,
+				Size = UDim2.fromOffset(120, QuestCard.buttonHeight(use)),
+				Variant = "primary",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.get(use, "nav.goTo"),
+				OnClick = function()
+					onGoTo()
+				end,
+			})
+		)
+	end
 	if spec.OnMap then
 		local onMap = spec.OnMap
 		table.insert(

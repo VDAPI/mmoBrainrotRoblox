@@ -39,6 +39,7 @@ local Analytics = require(script.Parent.Parent.Analytics)
 local Binding = require(Shared.Logic.Binding)
 local Blessings = require(Shared.Data.Blessings)
 local Boss = require(script.Parent.Parent.Entities.Boss)
+local BossFeats = require(Shared.Logic.BossFeats)
 local BossScaling = require(Shared.Logic.BossScaling)
 local Bosses = require(Shared.Data.Bosses)
 local Clock = require(Shared.Util.Clock)
@@ -116,6 +117,8 @@ type Run = {
 	returns: number,
 	failed: boolean,
 	key: string, -- audit lochy-R01 (P3): the run's id on its winners' chests (LootService.MailChests on release)
+	-- audit lochy 2026-12-15: the mastery feats of the won fight (Logic/BossFeats), set at the kill
+	feats: { string }?,
 }
 
 local PlayerStateService: any
@@ -373,7 +376,8 @@ local function reward(run: Run): { [Player]: { any } }
 			local exp = math.floor(Exp.bossExpFor(char.level, def.level, expShares[i]) + 0.5)
 			LevelService.GiveExp(player, exp, "boss")
 			-- S151: `party` = the winners present (achievements: a won fight in a full party)
-			QuestEvents.fire(player, "boss", { bossId = def.id, party = n })
+			-- audit lochy 2026-12-15: `feats` = the mastery feats of the fight (Logic/BossFeats, achievements)
+			QuestEvents.fire(player, "boss", { bossId = def.id, party = n, feats = run.feats })
 			SeasonService.Add(player, "boss") -- S152: a won boss fight (Config.Boss.dailyRuns applies)
 			local gold = math.floor(shares[i] * (1 + StatService.GetValue(player, "goldBonus") / 100) + 0.5)
 			local balance = PlayerStateService.Update(player, { "character", "gold" }, function(current: number)
@@ -508,6 +512,8 @@ local function win(run: Run)
 	run.cleared = true
 	run.releaseAt = os.clock() + Bosses.RELEASE_AFTER
 	if boss then
+		run.feats = BossFeats.of(run.def.id, boss:FeatStats()) -- audit lochy 2026-12-15
+		boss:EndScript() -- audit lochy 2026-12-15: the lava and the runes go with the kill
 		boss:ClearMechanics() -- S134: no mark left on a character (Boss.Step does not run after the kill)
 		for _, summon in boss:Summons() do
 			if summon:IsAlive() then
@@ -620,6 +626,16 @@ local function services(run: Run): Boss.Services
 		-- owner 2026-12-09: the party on the arena map (Data/Bosses.FEW: 1-2 players meet a harder boss)
 		partySize = function(): number
 			return #present(run)
+		end,
+		-- audit lochy 2026-12-15: every fighter has won this boss before (the account's achievement set): the boss's
+		-- story beats play short (Vaelgrath's fall before the Thorn)
+		veterans = function(): boolean
+			for _, member in fighters(run) do
+				if PlayerStateService.Get(member, { "account", "ach", "s", "bosses", run.def.id }) ~= true then
+					return false
+				end
+			end
+			return true
 		end,
 		-- audit 2026-12-11: the HP multiplier counts the party that entered (still in the game), not only those whose
 		-- teleport finished before the boss spawned (TravelService.TeleportToMap streams first, which may take longer
@@ -1363,6 +1379,15 @@ function DungeonService.Start()
 	-- audit lochy-R01: the gate queue (P5) and "Leave now" after a win (P2)
 	Net.Handle("DungeonQueue", queueAnswer)
 	Net.Handle("LeaveDungeon", leaveNow)
+	-- audit lochy 2026-12-15: a fighter drives the Thorn of Vael into the fallen dragon (BossScripts/vaelgrath finisher)
+	Net.On("BossFinisher", function(player: Player)
+		for _, run in runs do
+			local boss = run.boss
+			if boss and not run.cleared and table.find(fighters(run), player) then
+				boss:Finisher(player)
+			end
+		end
+	end)
 	PartyService.Changed:Connect(function(party: any)
 		for _, member in party.members do
 			cancelChecksWith(member)

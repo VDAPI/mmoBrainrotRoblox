@@ -239,18 +239,27 @@ npc({
 	colors = { body = "#2A3A5A", accent = "#4A8FE7" },
 	icon = "⚱",
 })
-npc({
-	id = "questboard",
-	map = "city",
-	nameKey = "npc.questboard.name",
-	greetingKey = "npc.questboard.greeting",
-	services = { "quests" },
-	position = { x = 28, z = -36 },
-	facing = 160,
-	colors = { body = "#6B4A2B", accent = "#EADDBE" },
-	icon = "✏",
-	body = "board", -- S21: the notice board on the market (Town plan, TownGen Props)
-})
+-- Owner 2026-12-15 (audit R01 powtarzalne, SPOJNE §12): a notice board is a kind of NPC, not one place: every board
+-- (the city's and each outpost's, docs/swiat/PLAN.md §2) shows the notices and the hunting contracts and takes them
+-- back (the "quests" service: QuestService claims, Logic/Contracts.giversOf). A new board is one `noticeBoard` line;
+-- `body = "board"` stands over a board model the map already has (TownGen Props in the city).
+local BOARDS: { string } = {}
+local function noticeBoard(id: string, map: string, position: { x: number, z: number }, facing: number)
+	npc({
+		id = id,
+		map = map,
+		nameKey = "npc.questboard.name",
+		greetingKey = "npc.questboard.greeting",
+		services = { "quests" },
+		position = position,
+		facing = facing,
+		colors = { body = "#6B4A2B", accent = "#EADDBE" },
+		icon = "✏",
+		body = "board",
+	})
+	table.insert(BOARDS, id)
+end
+noticeBoard("questboard", "city", { x = 28, z = -36 }, 160) -- S21: the notice board on the market (Town plan)
 -- Main story (S11): the captain of the guard on the plaza and a scout at the entrance of every region.
 npc({
 	id = "captain",
@@ -509,4 +518,5 @@ return table.freeze({
 	-- S102: NPCs of later sessions on region spots (exported for tests/story.spec)
 	regionfolk = regionfolk,
 	WANDERER = WANDERER, -- S159w (wandering merchant)
+	boards = table.freeze(BOARDS), -- owner 2026-12-15: every notice board's id (the city's first)
 })

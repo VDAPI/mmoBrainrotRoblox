@@ -134,8 +134,18 @@ local BY_BOSS: { [string]: BossMotion } = {
 		},
 		patterns = {
 			az_flameWall = { style = "az_flameWall", sound = "skill.flameWave", shake = 0.3 },
-			az_meteor = { style = "az_meteor", windSound = "skill.meteor.cast", sound = "skill.meteor", shake = 0.4 },
-			az_fireballs = { style = "az_fireballs", windSound = "skill.fireball.cast", sound = "skill.pyroblast" },
+			-- audit lochy 2026-12-15 (P5): the boss's own, lower takes of the Mage's meteor and fireballs (Data/Sfx)
+			az_meteor = {
+				style = "az_meteor",
+				windSound = "boss.azgor.meteor.cast",
+				sound = "boss.azgor.meteor",
+				shake = 0.4,
+			},
+			az_fireballs = {
+				style = "az_fireballs",
+				windSound = "boss.azgor.fireballs.cast",
+				sound = "boss.azgor.fireballs",
+			},
 			az_magma = {
 				style = "az_magmaSlam",
 				windSound = "skill.cataclysm.cast",

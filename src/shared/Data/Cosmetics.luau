@@ -579,6 +579,19 @@ add("aura_ancestorfrost", "aura", 0, "❄", "#7FE8D2", {
 	obtain = { achievement = "worldBoss3" },
 	wiki = false,
 })
+-- owner 2026-12-15: the series of days' milestones 14 and 30 (Data/Achievements streak14 / streak30)
+add("frame_streak", "frame", 0, "★", "#6B4A2B", {
+	color2 = "#E8C25A",
+	obtain = { achievement = "streak14" },
+	wiki = false,
+	frame = { stroke = "#6B4A2B", stroke2 = "#E8C25A", thickness = 4, ornament = "★", glow = true },
+})
+add("levelup_streak", "levelup", 0, "★", "#FFC860", {
+	color2 = "#FF8A3A",
+	obtain = { achievement = "streak30" },
+	wiki = false,
+	levelup = { style = "embers", color = "#FFC860", color2 = "#FF8A3A" },
+})
 
 -- S152 (docs/DESIGN.md §21b): the rewards of season pass 1 "Season of Frost" (Data/Seasons), never sold (price 0,
 -- obtain.season, never in the offer of the week), kept for good after the season. Cold blues, silver and navy; looks

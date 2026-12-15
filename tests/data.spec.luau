@@ -403,8 +403,10 @@ T.describe("Data: Items", function()
 		-- S134j: reroll_stone (Stone of Transmutation); S156: transmute_scroll (Scroll of Transformation); S149c: 8
 		-- named items of the world boss (20 uniques); S160k: effect_stone and 7 everlasting teleport stones
 		-- owner 2026-12-11: 14 monster parts and 5 rare materials of the Legendary / Mythic smith recipes
-		-- audit lochy-R01 (P4): 16 named Legendary boss weapons (4 bosses x 4 classes)
-		T.expect(count).toBe(39 * 21 + 30 + 24 + 9 + 20 + 25 + 4 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 7 + 14 + 5 + 16)
+		-- owner 2026-12-15 (audit R01 teleporty P2): the 5 dungeon stones and 5 everlasting ones are gone (4 stones left);
+		-- audit lochy-R01 (P4): 16 named Legendary boss weapons (4 bosses x 4 classes); audit lochy 2026-12-15: + Vaelgrath's
+		-- bow (21 uniques)
+		T.expect(count).toBe(39 * 21 + 30 + 23 + 9 + 21 + 25 + 4 + 3 + 3 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 14 + 5 + 16)
 	end)
 
 	T.it("class weapon types exist as item bases", function()
@@ -450,7 +452,7 @@ T.describe("Data: Items", function()
 
 	T.it("named boss items use known bonuses, are Mythic and belong to a boss table", function()
 		-- S149c: 12 of the dungeon bosses + 8 of the world boss (Data/WorldBoss.reward.named.byClass)
-		T.expect(#Items.uniques).toBe(20)
+		T.expect(#Items.uniques).toBe(21) -- audit lochy 2026-12-15: + Vaelgrath's bow
 		local worldNamed: { [string]: boolean } = {}
 		for _, list in WorldBossData.reward.named.byClass do
 			for _, id in list do

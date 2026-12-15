@@ -656,9 +656,9 @@ local Config = {
 		arriveNpc = 9,
 		deviate = 10,
 		recompute = 2,
-		spacing = 6,
-		ahead = 120,
-		pool = 40,
+		spacing = 4, -- 2026-12-15 (audit R01 P5): lamp dust, 50 grains over 200 studs
+		ahead = 200,
+		pool = 50,
 		pathRange = 400,
 		waypointReach = 3.5,
 		maxMarks = 8,
@@ -691,6 +691,11 @@ local Config = {
 		greyGap = 6,
 		contractBacklog = 3, -- S99: levels of backlog an existing character keeps at the first load after S99
 		trackerContracts = 3, -- S134k: hunting contracts on the HUD tracker (then "+N hunting contracts (J)")
+		-- Q-fundament (SPOJNE §4, Logic/QuestFocus): "Follow" = the story plus at most followMax other quests in the
+		-- tracker (followPhone on a phone), trackerRows lines of quests at most; "Lead" is always exactly one quest
+		followMax = 3,
+		followPhone = 1,
+		trackerRows = 6,
 	},
 	-- Quest dialogue (S101b, DESIGN-15 §3.5): the only items an answer may give (`item` effect of Logic/Dialogue),
 	-- id -> at most this many in one gift, once per character and quest. Small consumables only: no equipment, no

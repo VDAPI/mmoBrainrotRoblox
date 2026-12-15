@@ -81,7 +81,6 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 	local tutorial = State.Value({ "character", "tutorial" })
 	local guild = State.Value({ "guild" })
 	local worldBoss = State.Value({ "worldBoss" })
-	local level = State.Value({ "character", "level" })
 	local pity = State.Value({ "character", "worldBossPity" })
 	local touch = Device.Touch
 	local e2 = Elite2Timer.state(scope)

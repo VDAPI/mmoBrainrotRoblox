@@ -110,8 +110,8 @@ local function TierCrest(scope: Scope, props: Props): Frame
 		children,
 		scope:New("TextLabel")({
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.44, 0),
-			Size = UDim2.new(0.8, 0, 0.5, 0),
+			Position = UDim2.fromScale(0.5, 0.44),
+			Size = UDim2.fromScale(0.8, 0.5),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
 				local tier = use(props.Tier)
