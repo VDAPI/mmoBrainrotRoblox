@@ -325,6 +325,30 @@ T.describe("Guild EXP and weekly goals (S159g)", function()
 		T.expect({ GuildProgress.canClaim(g, MEMBER, 1, week + 1, work) }).toEqual({ false, "guild.error.goalNotDone" })
 	end)
 
+	T.it("audit R01 (guild window): the client's goal states and the claimable goals behind the '!'", function()
+		local week = 2900
+		local goals = {
+			{ id = "a", n = 5, target = 5, done = true },
+			{ id = "b", n = 5, target = 5, done = true },
+			{ id = "c", n = 1, target = 5, done = false },
+		}
+		local view = { week = { w = week, goals = goals, mine = Rules.claimMin - 1 } }
+		T.expect(GuildProgress.goalStatus(nil, 1, nil, nil)).toBe("none")
+		T.expect(GuildProgress.goalStatus(view, 4, nil, nil)).toBe("none")
+		T.expect(GuildProgress.goalStatus(view, 1, nil, nil)).toBe("short")
+		T.expect(GuildProgress.goalStatus(view, 3, nil, nil)).toBe("open")
+		T.expect(GuildProgress.claimable(view, nil, nil)).toEqual({})
+		view.week.mine = Rules.claimMin
+		T.expect(GuildProgress.claimable(view, nil, nil)).toEqual({ 1, 2 })
+		-- taken on this character, or (its group) on another character of the account
+		local work = GuildProgress.markClaimed(nil, week, "a")
+		T.expect(GuildProgress.goalStatus(view, 1, work, nil)).toBe("claimed")
+		T.expect(GuildProgress.claimable(view, work, nil)).toEqual({ 2 })
+		-- last week's record takes nothing
+		T.expect(GuildProgress.claimable(view, GuildProgress.markClaimed(nil, week - 1, "a"), nil)).toEqual({ 1, 2 })
+		T.expect(GuildProgress.claimable(nil, nil, nil)).toEqual({})
+	end)
+
 	T.it("audit 2026-10-21: the shards of a goal group once per account and week", function()
 		local g = sample()
 		local week = 2900

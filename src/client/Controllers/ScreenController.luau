@@ -80,7 +80,14 @@ end
 -- (S151b), MountController (S97), PremiumController (wardrobe, VIP), SeasonController (S152b), LoginRewardController
 -- (S100) and ReturningController ("What's new", S153); the emote wheel is EmoteController's (S123).
 local TILE_DEFS: { [string]: GameMenu.Tile } = {
-	guild = { id = "guild", icon = "🚩", art = UiArt.menu("guild"), labelKey = "menu.tile.guild" },
+	-- audit R01 (guild window P2): "!" while a weekly goal's ◆ waits
+	guild = {
+		id = "guild",
+		icon = "🚩",
+		art = UiArt.menu("guild"),
+		labelKey = "menu.tile.guild",
+		badge = MenuAttention.guild,
+	},
 	party = { id = "party", icon = "👥", art = UiArt.menu("party"), labelKey = "menu.tile.party" },
 	friends = { id = "friends", icon = "☺", art = UiArt.menu("friends"), labelKey = "menu.tile.friends" },
 	-- "!" while parcels wait (the envelope in the corner shows their number)
