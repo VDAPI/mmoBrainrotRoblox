@@ -16,8 +16,15 @@
 -- AchievementDone { bestiary, tier, points }, a complete region grants bestiary_<region> (counter bestiaryRegions), and
 -- the mastered entries give the hook vs_<family> through CombatService.RegisterHookProvider (cached per character).
 -- Owner 2026-12-09: while Config.Achievements.paused the counters and the bestiary keep counting (the statistics book)
--- but nothing is granted (grantAll gives nothing, so no reward, toast or season points), no bestiary tier toast, no
--- family hook, and AchievementTrack only stops following.
+-- but nothing is granted (grantAll gives nothing, so no reward, toast or season points) and AchievementTrack only stops
+-- following.
+-- powroty/bestiariusz 2026-12-15 (owner accepted the audit): the bestiary is knowledge, not an achievement reward, so it
+-- works while the achievements are paused: every crossed tier sends its notice (tier 1 = "new entry"), the mastered
+-- entries give the family hook, a mastered region refreshes the titles (Data/Titles req "bestiary"). The named
+-- variants (Elite, Elite II) count apart (character.ach.bv). The records of the statistics book (Logic/Records,
+-- character.ach.rec): the kill streak since the last death and today's kills, the strongest blow
+-- (CombatService.MonsterDamaged), the quickest won dungeon boss fight (QuestEvents "boss" `seconds`), the deaths by
+-- creature (the last monster that hurt the player, ResourceService.Damaged) and the last death.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +42,7 @@ local Config = require(Shared.Config)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local Records = require(Shared.Logic.Records)
 local Types = require(Shared.Types)
 
 local log = Log.new("AchievementService")
@@ -52,6 +60,7 @@ local AchievementService = {
 		"CosmeticService",
 		"LevelService",
 		"CombatService",
+		"ResourceService",
 	},
 }
 
@@ -61,6 +70,7 @@ local TitleService: any
 local CosmeticService: any
 local LevelService: any
 local CombatService: any
+local ResourceService: any
 local SeasonService: any -- S152: season pass points (registry.Get only, no Deps)
 
 -- Seconds after entering the world before the catch-up toasts (the HUD is up by then).
@@ -197,12 +207,7 @@ end
 -- vs_<family> hooks of the mastered entries per character (rebuilt when the character changes or masters an entry).
 local familyCache: { [Player]: { character: any, hooks: { [string]: number } } } = {}
 
-local NO_HOOKS: { [string]: number } = table.freeze({})
-
 local function familyHooks(player: Player): { [string]: number }
-	if Config.Achievements.paused then
-		return NO_HOOKS
-	end
 	local character = PlayerStateService.GetCharacter(player)
 	local cached = familyCache[player]
 	if cached and cached.character == character then
@@ -243,19 +248,103 @@ local function bestiaryKill(player: Player, id: string, n: number?)
 		return
 	end
 	local entry = BestiaryData.get(id) :: BestiaryData.Entry
-	if not Config.Achievements.paused then
-		for tier = kill.from + 1, kill.to do
-			Net.Fire(player, "AchievementDone", { bestiary = id, tier = tier, points = entry.points[tier] })
-		end
+	for tier = kill.from + 1, kill.to do
+		Net.Fire(player, "AchievementDone", { bestiary = id, tier = tier, points = entry.points[tier] })
 	end
 	if kill.to >= #entry.tiers then
 		familyCache[player] = nil
 		if Bestiary.regionComplete(st.chr, entry.region) then
+			TitleService.Refresh(player)
 			local newly = applyEntries(player, st, Achievements.entriesFor("bestiary", { region = entry.region }))
 			if grantAndTell(player, st, newly) > 0 then
 				SeasonService.Add(player, "achievement", 1)
 			end
 		end
+	end
+end
+
+-- Counts a slain named variant of entry `id` (Elite, Elite II).
+local function bestiaryVariant(player: Player, id: string, variant: any)
+	if variant ~= "elite" and variant ~= "elite2" then
+		return
+	end
+	local st = stateOf(player)
+	if not st then
+		return
+	end
+	local n = Bestiary.addVariant(st.chr, id, variant)
+	if n then
+		PlayerStateService.Set(player, { "character", "ach", "bv", id, variant }, n)
+	end
+end
+
+-- Records ---------------------------------------------------------------------------------------------------------------
+
+-- The last creature that hurt each player (its bestiary id) and when (os.clock), for "killed most often by".
+local lastHurt: { [Player]: { id: string, at: number } } = {}
+-- A death counts the creature that hurt the player within this many seconds.
+local HURT_WINDOW = 15
+
+local function writeRec(player: Player, rec: Records.Rec, fields: { string })
+	for _, field in fields do
+		local value = (rec :: any)[field]
+		PlayerStateService.Set(
+			player,
+			{ "character", "ach", "rec", field },
+			if type(value) == "table" then table.clone(value) else value
+		)
+	end
+end
+
+local function recOf(player: Player): Records.Rec?
+	local st = stateOf(player)
+	return if st then Records.of(st.chr) else nil
+end
+
+local function recordKill(player: Player, variant: any, monsterId: any)
+	local rec = recOf(player)
+	if rec then
+		writeRec(player, rec, Records.kill(rec, os.time(), variant, monsterId))
+	end
+end
+
+local function recordDeath(player: Player, source: any)
+	local rec = recOf(player)
+	local character = PlayerStateService.GetCharacter(player)
+	if not rec or not character then
+		return
+	end
+	local by: string? = nil
+	local hurt = lastHurt[player]
+	if source == "pvp" then
+		by = "pvp"
+	elseif hurt and os.clock() - hurt.at <= HURT_WINDOW then
+		by = hurt.id
+	end
+	lastHurt[player] = nil
+	local map = if type(character.location) == "table" then character.location.map else nil
+	writeRec(player, rec, Records.death(rec, if type(map) == "string" then map else "", os.time(), by))
+end
+
+local function recordHit(player: Player, dealt: number)
+	local rec = recOf(player)
+	local character = PlayerStateService.GetCharacter(player)
+	if not rec or not character then
+		return
+	end
+	local map = if type(character.location) == "table" then character.location.map else nil
+	if Records.hit(rec, dealt, if type(map) == "string" then map else nil) then
+		writeRec(player, rec, { "hit", "hitMap" })
+	end
+end
+
+local function recordBoss(player: Player, bossId: any, seconds: any, party: any)
+	if type(bossId) ~= "string" or type(seconds) ~= "number" then
+		return
+	end
+	local rec = recOf(player)
+	if rec and Records.bossWin(rec, bossId, seconds, if type(party) == "number" then party else 1) then
+		writeRec(player, rec, { "fast", "fastParty" })
 	end
 end
 
@@ -284,6 +373,11 @@ local function bestiaryEvent(player: Player, kind: string, data: { [string]: any
 		if type(id) == "string" then
 			bestiaryKill(player, id, 1)
 		end
+		if kind == "boss" then
+			recordBoss(player, id, d.seconds, d.party)
+		end
+	elseif kind == "death" then
+		recordDeath(player, d.source)
 	elseif kind == "drop" then
 		bestiaryDrops(player, d.monsterId, d.ids)
 	end
@@ -402,9 +496,11 @@ function AchievementService.Reset(player: Player, id: string): number?
 			table.clear(branch.c)
 			table.clear(branch.s)
 		end
-		-- S151c: the bestiary too
+		-- S151c: the bestiary too (powroty/bestiariusz: its variants and the records)
 		st.chr.b = {}
 		st.chr.bd = {}
+		st.chr.bv = {}
+		st.chr.rec = {}
 		familyCache[player] = nil
 		PlayerStateService.Set(player, { "account", "ach" }, st.acc)
 		PlayerStateService.Set(player, { "character", "ach" }, st.chr)
@@ -493,6 +589,7 @@ function AchievementService.Init(registry)
 	CosmeticService = registry.Get("CosmeticService")
 	LevelService = registry.Get("LevelService")
 	CombatService = registry.Get("CombatService")
+	ResourceService = registry.Get("ResourceService")
 end
 
 function AchievementService.Start()
@@ -509,7 +606,27 @@ function AchievementService.Start()
 			handle(player, "kill", data)
 			if bestiary then
 				bestiaryKill(player, info.monsterId, 1)
+				bestiaryVariant(player, info.monsterId, info.variant)
 			end
+			if not info.noLoot then
+				recordKill(player, info.variant, info.monsterId)
+			end
+		end
+	end)
+	-- powroty/bestiariusz: the records (the strongest blow, who hurt the player last)
+	CombatService.MonsterDamaged:Connect(function(_monster: any, player: Player, dealt: number)
+		if type(dealt) == "number" and typeof(player) == "Instance" then
+			recordHit(player, dealt)
+		end
+	end)
+	ResourceService.Damaged:Connect(function(player: Player, _dealt: number, source: string, attacker: any)
+		if source ~= "monster" or type(attacker) ~= "table" then
+			return
+		end
+		local def = attacker.def
+		local id = if type(def) == "table" then def.id else nil
+		if type(id) == "string" and BestiaryData.get(id) then
+			lastHurt[player] = { id = id, at = os.clock() }
 		end
 	end)
 	-- S151c: the bestiary's family bonus (vs_<family>, like an item line)
@@ -528,6 +645,7 @@ function AchievementService.Start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		cache[player] = nil
 		familyCache[player] = nil
+		lastHurt[player] = nil
 	end)
 end
 

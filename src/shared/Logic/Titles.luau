@@ -13,7 +13,12 @@
 -- (ctx.now, default Util/Clock.now(): the server clock with the /time offset on both sides).
 -- S151: achievement titles (req.kind "achievement") are unlocked when the achievement is done: a character achievement
 -- in character.ach.done, an account one in ctx.ach (account.ach.done, Titles.contextOf).
+-- powroty/bestiariusz 2026-12-15: bestiary titles (req.kind "bestiary") are unlocked while every entry of the region
+-- (or, without a region, of every region) is mastered in the character's bestiary (Logic/Bestiary, character.ach.b);
+-- they do not wait for the paused achievements.
 
+local Bestiary = require("./Bestiary")
+local BestiaryData = require("../Data/Bestiary")
 local Clock = require("../Util/Clock")
 local Paths = require("./Paths")
 local TitleData = require("../Data/Titles")
@@ -93,6 +98,12 @@ local function meets(character: any, def: TitleDef, ctx: Context?): boolean
 	elseif req.kind == "arenaSeason" then
 		-- S128: only the character (character.arena.titles[tier]); the account context stays as it is
 		return Titles.arenaSeason(character, req.tier) ~= nil
+	elseif req.kind == "bestiary" then
+		local branch = if type(character) == "table" then character.ach else nil
+		if req.region then
+			return Bestiary.regionComplete(branch, req.region)
+		end
+		return #Bestiary.completeRegions(branch) >= #BestiaryData.REGIONS
 	end
 	return progress(character, req.kind) >= (req :: any).value
 end
