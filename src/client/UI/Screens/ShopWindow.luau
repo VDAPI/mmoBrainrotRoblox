@@ -18,6 +18,11 @@
 -- Owner 2026-12-09 ("the same interface at every trader, the goods grouped by theme"): the Buy tab is drawn by
 -- Components/VendorShop like every NPC that sells items: the same cards (the price under the icon, dimmed when it
 -- cannot be bought now), the same bar (the reason in red, − n + Max, "Buy") and the wallet in place of the gold line.
+-- Shops 2026-12-15 (audit of the class vendors, owner accepted): a class vendor shows by default only the player's tier
+-- and the next one in each group ("All tiers ▼" shows the rest, kept while the client runs); a card has its level in a
+-- corner and ▲ (better than worn) or = (as good); "Buy upgrades" (n pcs · sum beside it) buys the best ▲ per slot of the shown tiers
+-- in one step after one question (remote BuySet); a line with its "i" says better gear comes from loot and the Great
+-- Forge; a price the player cannot pay is red (and "Buy" is off).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -93,6 +98,9 @@ end
 -- What a Buy card reads of the character (the buy list follows them).
 type Buyer = { level: number, classId: string, gold: number, discount: number }
 
+-- 2026-12-15: "All tiers ▼" at a class vendor (off: the player's tier and the next one); kept while the client runs.
+local showAllTiers = false
+
 -- One entry of the Buy tab as a card (Components/VendorShop): the item's slot (its tooltip with the name, the stats
 -- and the price on hover, PC, or on a tap, touch), the unit price under it (ShopPrice.unit -> ItemValue.buyPrice, S31:
 -- the tooltip shows the same price, ShopService charges it); dimmed, with the reason in red on the bar, when the
@@ -104,7 +112,8 @@ local function buyEntry(
 	shop: Shops.ShopDef,
 	entry: Shops.Entry,
 	group: string,
-	buyer: Buyer
+	buyer: Buyer,
+	mark: ShopGroups.Mark?
 ): VendorShop.Entry
 	local def = Items.get(entry.item)
 	local key = entry.key or entry.item
@@ -152,6 +161,10 @@ local function buyEntry(
 			})
 		end,
 		Dim = blocked,
+		Short = afford < 1,
+		Badge = if mark == "up" then "▲" elseif mark == "same" then "=" else nil,
+		BadgeColor = if mark == "up" then Theme.Paper.Success else Theme.Paper.TextMuted,
+		Level = if entry.ilvl then entry.ilvl else nil,
 		Note = note,
 		Max = maxStack,
 		Afford = math.clamp(afford, 1, maxStack),
@@ -277,15 +290,30 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 	local level = State.Value({ "character", "level" })
 	local class = State.Value({ "character", "class" })
 	local discount = State.Value({ "derived", "values", "potionDiscount" })
+	local equipment = State.Value({ "character", "equipment" })
+	local allTiers = scope:Value(showAllTiers)
+	scope:Observer(allTiers):onChange(function()
+		showAllTiers = Fusion.peek(allTiers)
+	end)
 
 	-- The Buy tab's groups and cards (Components/VendorShop): icons in groups by kind (Logic/ShopGroups), no list
 	-- rows; the name and the stats are in the tooltip, the picked card in the buy bar. S95: a class vendor lists every
 	-- tier of its gear (the tiers ascend inside each group), any other vendor what it offers the character's class.
-	local buyShelf = scope:Computed(function(use): { groups: { VendorShop.Group }, entries: { VendorShop.Entry } }
+	-- 2026-12-15: a class vendor's "Buy upgrades": the keys of the set (ShopGroups.upgrades) and their sum.
+	type UpgradeSet = { keys: { string }, total: number }
+	local buyShelf = scope:Computed(function(use): {
+		groups: { VendorShop.Group },
+		entries: { VendorShop.Entry },
+		set: UpgradeSet,
+	}
 		local id = use(npcId)
 		local npc = id and Npcs.get(id)
 		local shop = if npc and npc.shop then Shops.get(npc.shop) else nil
-		local out = { groups = {} :: { VendorShop.Group }, entries = {} :: { VendorShop.Entry } }
+		local out = {
+			groups = {} :: { VendorShop.Group },
+			entries = {} :: { VendorShop.Entry },
+			set = { keys = {}, total = 0 } :: UpgradeSet,
+		}
 		if not id or not shop then
 			return out
 		end
@@ -305,18 +333,83 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				end
 			end
 		end
-		for _, group in ShopGroups.group(entries) do
-			local key, args = ShopGroups.title(group)
-			if args and args.type then
-				args = { type = Text.get(use, args.type) }
+		local groups = ShopGroups.group(entries)
+		-- a class vendor: the player's tier and the next one per group (all with "All levels"), ▲ / = on the cards and
+		-- the upgrade set from the player's tiers
+		local marks: { [string]: ShopGroups.Mark } = {}
+		if shop.class then
+			use(equipment)
+			local char = State.Get({ "character" })
+			local near: { Shops.Entry } = {}
+			for _, group in groups do
+				group.entries = ShopGroups.near(group.entries, buyer.level)
+				for _, entry in group.entries do
+					table.insert(near, entry)
+				end
 			end
-			table.insert(out.groups, { Id = group.id, Title = Text.get(use, key, args) })
+			local upgrades = ShopGroups.upgrades(near, char)
+			marks = upgrades.marks
+			for _, entry in upgrades.set do
+				table.insert(out.set.keys, entry.key or entry.item)
+				out.set.total += ShopPrice.unit(entry, buyer.level, buyer.discount, shop)
+			end
+			if use(allTiers) then
+				groups = ShopGroups.group(entries)
+				marks = ShopGroups.upgrades(entries, char).marks
+			end
+		end
+		for _, group in groups do
+			local key, args = ShopGroups.title(group)
+			if args then
+				local named = table.clone(args)
+				for name, value in args do
+					if name == "type" or name == "element" then
+						named[name] = Text.get(use, value)
+					end
+				end
+				args = named
+			end
+			local info = ShopGroups.info(group)
+			table.insert(out.groups, {
+				Id = group.id,
+				Title = Text.get(use, key, args),
+				Info = if info then Text.get(use, info) else nil,
+			})
 			for _, entry in group.entries do
-				table.insert(out.entries, buyEntry(use, id, shop, entry, group.id, buyer))
+				table.insert(
+					out.entries,
+					buyEntry(use, id, shop, entry, group.id, buyer, marks[entry.key or entry.item])
+				)
 			end
 		end
 		return out
 	end)
+
+	-- 2026-12-15: buys the upgrade set after one question with the sum (all or nothing on the server).
+	local function buyUpgrades()
+		local id = Fusion.peek(npcId)
+		local set = Fusion.peek(buyShelf).set
+		if not id or #set.keys == 0 then
+			return
+		end
+		local keys = table.clone(set.keys)
+		props.ShowModal({
+			Title = Text.now("shop.upgrades.title"),
+			Message = Text.now("shop.upgrades.message", { n = #keys, gold = Format.number(set.total) }),
+			ConfirmText = Text.now("shop.buy"),
+			CancelText = Text.now("common.cancel"),
+			OnConfirm = function(): (boolean, string?)
+				local ok, err = Net.Invoke("BuySet", id, keys)
+				if ok then
+					Sounds.play("click")
+					Toast.push(Text.now("shop.upgrades.bought", { n = #keys }), "success", 2)
+					return true, nil
+				end
+				Sounds.play("error")
+				return false, Text.now(err or "error.internal")
+			end,
+		})
+	end
 
 	local sellTotal = scope:Computed(function(use): number
 		local inv = use(inventory) or {}
@@ -573,7 +666,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 						rows,
 						s:New("TextLabel")({
 							Name = "VendorHeader",
-							LayoutOrder = -3,
+							LayoutOrder = -4,
 							Size = UDim2.new(1, 0, 0, 30),
 							BackgroundTransparency = 1,
 							Text = Text.get(
@@ -587,10 +680,94 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 							TextXAlignment = Enum.TextXAlignment.Left,
 						})
 					)
-					local bar = vendorBar(s, use, shop.id, props.Guide, -2)
+					local bar = vendorBar(s, use, shop.id, props.Guide, -3)
 					if bar then
 						table.insert(rows, bar)
 					end
+					-- 2026-12-15: "Common only · better: loot and the Great Forge" with its "i"
+					table.insert(
+						rows,
+						s:New("Frame")({
+							Name = "VendorCommon",
+							LayoutOrder = -2,
+							Size = UDim2.new(1, 0, 0, 24),
+							BackgroundTransparency = 1,
+							[Children] = {
+								s:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 6),
+								}),
+								s:New("TextLabel")({
+									LayoutOrder = 1,
+									Size = UDim2.new(),
+									AutomaticSize = Enum.AutomaticSize.XY,
+									BackgroundTransparency = 1,
+									Text = Text.get(use, "shop.vendor.common"),
+									FontFace = Theme.Fonts.BodyMedium,
+									TextSize = Theme.TextSize.Small,
+									TextColor3 = Theme.Paper.TextMuted,
+									TextXAlignment = Enum.TextXAlignment.Left,
+									[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+								}),
+								InfoTip.new(s, { Text = Text.get(use, "shop.vendor.common.info"), LayoutOrder = 2 }),
+							},
+						})
+					)
+					-- 2026-12-15: "Buy upgrades" with "n pcs · sum" on the left, "All tiers ▼" on the right
+					local set = use(buyShelf).set
+					local wallet = use(gold) or 0
+					table.insert(
+						rows,
+						s:New("Frame")({
+							Name = "VendorTools",
+							LayoutOrder = -1,
+							Size = UDim2.new(1, 0, 0, 44),
+							BackgroundTransparency = 1,
+							[Children] = {
+								Button(s, {
+									Size = UDim2.fromOffset(220, 42),
+									Variant = "primary",
+									Text = Text.get(use, "shop.upgrades.buy"),
+									TextSize = Theme.TextSize.Small,
+									Disabled = #set.keys == 0 or set.total > wallet,
+									OnClick = buyUpgrades,
+								}),
+								-- the set's sum, red when the gold does not cover it
+								if #set.keys > 0
+									then s:New("TextLabel")({
+										Name = "UpgradeSum",
+										Position = UDim2.fromOffset(230, 0),
+										Size = UDim2.new(0, 200, 1, 0),
+										BackgroundTransparency = 1,
+										Text = Text.get(
+											use,
+											"shop.upgrades.sum",
+											{ n = #set.keys, gold = Format.number(set.total) }
+										),
+										FontFace = Theme.Fonts.BodyBold,
+										TextSize = Theme.TextSize.Small,
+										TextColor3 = if set.total > wallet
+											then Theme.Paper.Danger
+											else Theme.Paper.Heading,
+										TextXAlignment = Enum.TextXAlignment.Left,
+									})
+									else nil :: any,
+								Button(s, {
+									AnchorPoint = Vector2.new(1, 0),
+									Position = UDim2.fromScale(1, 0),
+									Size = UDim2.fromOffset(200, 42),
+									Variant = "secondary",
+									Text = Text.get(use, if use(allTiers) then "shop.tier.near" else "shop.tier.all"),
+									TextSize = Theme.TextSize.Small,
+									OnClick = function()
+										allTiers:set(not Fusion.peek(allTiers))
+									end,
+								}),
+							},
+						})
+					)
 				end
 				local shelf = use(buyShelf)
 				for _, group in VendorShop.shelf(s, use, shelf.groups, shelf.entries, chosen, nil) do
