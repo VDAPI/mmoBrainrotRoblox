@@ -48,6 +48,7 @@ local LongPress = require(script.Parent.Parent.LongPress)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LowHpVignette = require(script.LowHpVignette) -- S134f
 local MailButton = require(script.MailButton) -- owner 2026-10-21
+local PetRing = require(script.PetRing) -- owner 2026-12-15: the pet out and its PD on the portrait
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
@@ -288,7 +289,7 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 	return button
 end
 
-local function portrait(scope: Scope, showModal: ((spec: any) -> ())?): Instance
+local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: () -> ()): Instance
 	local name = State.Value({ "character", "name" })
 	local hp = number(scope, { "character", "hp" })
 	local maxHp = number(scope, { "derived", "values", "maxHp" })
@@ -363,6 +364,11 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?): Instance
 				},
 			}),
 			pvpSwitch(scope, showModal),
+			-- owner 2026-12-15 (pets variant A): the pet's PD ring at the right end of the name row (the name stops at 170)
+			PetRing(scope, {
+				Position = UDim2.fromOffset(PORTRAIT.w - P.pad - 15, P.name.y + P.name.h / 2),
+				Open = openPet,
+			}),
 			-- Name row (S29): the name, then the active blessing's ★ with its countdown.
 			scope:New("Frame")({
 				Name = "NameRow",
@@ -1375,7 +1381,9 @@ local function Hud(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		[Children] = {
 			LowHpVignette(scope), -- S134f: under every other HUD element
-			portrait(scope, props.ShowModal),
+			portrait(scope, props.ShowModal, function()
+				props.OpenWindow("pet")
+			end),
 			-- UI plan phase 2 (one row of effects): PC and tablet show the blessing (★ and its time), the elixirs and the
 			-- returning bonus first in the effects row under the portrait; a phone keeps the elixirs at their own place and
 			-- the blessing by the name

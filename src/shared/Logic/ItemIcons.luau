@@ -88,6 +88,13 @@ local TOOL_ALIASES: { [string]: string } = {
 	rod_leviathan = "tool/fishing_rod",
 }
 
+-- Owner 2026-12-15 (pets variant A): the pet treats borrow material pictures until they get their own.
+local TREAT_ICONS: { [string]: string } = {
+	pet_treat_rusk = "mat/thick_hide",
+	pet_treat_honey = "mat/herb",
+	pet_treat_bone = "mat/cursed_bone",
+}
+
 -- Code-drawn atlas key (Atlas.ICONS) of a definition and whether the accent comes from def.icon.color.
 function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 	local kind = def.type
@@ -102,6 +109,8 @@ function ItemIcons.keyOf(def: ItemDef): (string?, boolean)
 			return `pot/{math.clamp(def.tier or 1, 1, 5)}`, true
 		elseif kind == "elixir" then
 			return "pot/elixir", true
+		elseif kind == "pet_treat" then
+			return TREAT_ICONS[def.id], false
 		elseif kind == "blessing" then
 			local line = string.match(def.id, "^blessing_(%a+)_")
 			return if line then `bless/{line}` else nil, false

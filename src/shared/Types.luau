@@ -563,6 +563,7 @@ export type Settings = {
 	duels: string, -- 2026-12-15 pvp_pojedynek: who may challenge: "all" | "friends" (and guild) | "none"
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)
+	petRing: boolean, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (Hud/PetRing)
 	clickMove: boolean, -- owner 2026-12-09: a left click on the ground walks there (ClickMoveController)
 	cameraMode: string, -- W01: "free" | "top" (CameraController)
 	appearOffline: boolean, -- S150: no presence entry: friends see "offline", no "is in the game" toast
@@ -649,7 +650,21 @@ export type AccountData = {
 		classOutfits: { [string]: string },
 		mountSkins: { [string]: string }, -- owner 2026-12-13: mount id -> worn mountskin id (AccountSchema moves the old slot on load)
 	},
-	pets: { owned: { [string]: boolean }, equipped: string? },
+	-- owner 2026-12-15 (pets variant A): levels = pet id -> { lv, xp }, daily = today's PD counters (Logic/PetProgress)
+	pets: {
+		owned: { [string]: boolean },
+		equipped: string?,
+		levels: { [string]: { lv: number, xp: number } },
+		daily: {
+			day: number,
+			fight: number,
+			feed: number,
+			rusk: number,
+			bought: number,
+			task: number,
+			taskDone: boolean,
+		},
+	},
 	settings: Settings,
 	purchases: { [string]: number },
 	dailyLimits: { day: number, protectScrolls: number }, -- pre-S120, read-only (Logic/Premium.limitsOf)

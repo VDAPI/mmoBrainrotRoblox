@@ -68,6 +68,7 @@ local Mounts = require(ReplicatedStorage.Shared.Logic.Mounts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PetBonuses = require(ReplicatedStorage.Shared.Data.PetBonuses)
+local PetProgress = require(ReplicatedStorage.Shared.Logic.PetProgress)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
@@ -110,6 +111,7 @@ export type Props = {
 	OpenShop: ((tab: string?) -> ())?,
 	OpenLook: (() -> ())?, -- S132: the look window (PremiumController.OpenLook)
 	GuideToSmith: (() -> ())?, -- S154: the weapon looks tab leads to the blacksmith (NpcController.GuideToNpc)
+	OpenPet: (() -> ())?, -- owner 2026-12-15: the pet window (levels, feeding) from the pet tab
 }
 
 -- S121: the preview with room for the saved looks under it, and their tiles (review 2026-11-11: the places of the
@@ -291,10 +293,12 @@ local function obtainText(use: Fusion.Use, def: Cosmetics.Def): string
 end
 
 -- Owner 2026-12-09: a pet's two small bonuses in one short line ("+3% złota · +1% łupu"; "" for none).
+-- Owner 2026-12-15 (pets variant A): at the pet's level on the account (level 1 for a pet not owned yet)
 local function petBonusText(use: Fusion.Use, id: string?): string
 	local parts: { string } = {}
 	local decimal = Text.get(use, "format.decimal")
-	for _, b in PetBonuses.get(id) do
+	local level = if id then PetProgress.entry(use(State.Value({ "account", "pets", "levels" })), id).lv else 1
+	for _, b in PetBonuses.atLevel(id, level) do
 		local v = if b.value == math.floor(b.value)
 			then tostring(b.value)
 			else (string.gsub(string.format("%.1f", b.value), "%.", decimal))
@@ -1437,6 +1441,26 @@ local function Wardrobe(scope: Scope, props: Props?): Fusion.Child
 				end),
 				OnClick = function()
 					local open = props and props.OpenLook
+					if open then
+						open()
+					end
+				end,
+			}),
+			-- owner 2026-12-15 (pets variant A): "My pet" over the preview of the pet tab opens the pet window
+			Button(scope, {
+				Name = "OpenPet",
+				Position = UDim2.fromOffset(10, 10),
+				Size = UDim2.fromOffset(190, 44),
+				Variant = "secondary",
+				TextSize = Theme.TextSize.Small,
+				Visible = scope:Computed(function(use): boolean
+					local acc = use(account)
+					local has = type(acc) == "table" and acc.pets.equipped ~= nil
+					return use(kind) == "pet" and has and props ~= nil and props.OpenPet ~= nil
+				end),
+				Text = Text.T(scope, "pet.open"),
+				OnClick = function()
+					local open = props and props.OpenPet
 					if open then
 						open()
 					end

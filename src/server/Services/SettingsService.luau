@@ -193,6 +193,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	fightCard = function(value)
 		return type(value) == "boolean"
 	end,
+	-- owner 2026-12-15: the pet's PD ring on the HUD portrait
+	petRing = function(value)
+		return type(value) == "boolean"
+	end,
 	-- S151: achievement toasts (off: one line in the system chat)
 	achToasts = function(value)
 		return type(value) == "boolean"

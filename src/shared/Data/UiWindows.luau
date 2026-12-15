@@ -65,6 +65,7 @@ UiWindows.list = table.freeze({
 	vip = win("S136", "paper", { "UI/Screens/VipWindow.luau" }),
 	wardrobe = win("S136", "paper", { "UI/Screens/Wardrobe.luau", "UI/Screens/WardrobeTransmog.luau" }), -- S154: the weapon looks tab
 	look = win("S136", "paper", { "UI/Screens/LookWindow.luau" }),
+	pet = win("S136", "paper", { "UI/Screens/PetWindow.luau" }), -- owner 2026-12-15: pet levels (PetController)
 	fightlog = win("S136", "paper", { "UI/Screens/FightLogWindow.luau" }),
 	friends = win("S136", "paper", { "UI/Screens/FriendsWindow.luau" }),
 	dev = win("S136", "iron", { "UI/Screens/DevWindow" }, "admin overlay on iron at the right edge"),

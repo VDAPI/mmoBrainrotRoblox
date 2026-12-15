@@ -46,6 +46,7 @@ local LookBuild = require(Shared.Util.LookBuild)
 local Lure = require(Shared.Logic.Lure)
 local Net = require(Shared.Net)
 local PetBonuses = require(Shared.Data.PetBonuses)
+local PetProgress = require(Shared.Logic.PetProgress)
 local Premium = require(Shared.Logic.Premium)
 local Quests = require(Shared.Data.Quests)
 local Types = require(Shared.Types)
@@ -105,6 +106,8 @@ local ATTRIBUTES: { [string]: string } = {
 
 local petFolder: Folder
 local pets: { [Player]: Model } = {}
+-- owner 2026-12-15: a ranked match turns the pet's stats off (PetService.SetSuspended)
+local petSuspended: { [Player]: boolean } = {}
 local modelWatch: { [Player]: { RBXScriptConnection } } = {}
 
 -- S132: the model attribute with the look key (mode + catalog ids) of the description the model wears.
@@ -918,6 +921,25 @@ local function buildMannequin()
 	mannequin.Parent = ReplicatedStorage
 end
 
+-- Owner 2026-12-15: the pet model of the player out in the world (nil without one); PetService sets its fight
+-- attributes (PetTarget, PetStrike, PetSkill) for PetController.
+function CosmeticService.PetModel(player: Player): Model?
+	return pets[player]
+end
+
+-- Owner 2026-12-15: a ranked match turns the pet's stats off and back on (PetService.SetSuspended).
+function CosmeticService.SetPetSuspended(player: Player, on: boolean)
+	if (petSuspended[player] == true) == on then
+		return
+	end
+	if on then
+		petSuspended[player] = true
+	else
+		petSuspended[player] = nil
+	end
+	StatService.Invalidate(player)
+end
+
 -- Admin: owns every cosmetic and pet (S123: free ones are owned anyway; bought titles too, so the picker shows them).
 function CosmeticService.GrantAll(player: Player)
 	for _, def in Cosmetics.list do
@@ -941,10 +963,15 @@ function CosmeticService.Init(registry)
 	NpcService = registry.Get("NpcService")
 	StatService = registry.Get("StatService")
 	-- owner 2026-12-09: the two small bonuses of the pet the account has out (Data/PetBonuses)
+	-- owner 2026-12-15 (pets variant A): by the pet's level (Logic/PetProgress, Data/PetLevels.GROWTH); none in a
+	-- ranked match
 	StatService.RegisterModifierSource("pet", function(player: Player): any
 		local data = account(player)
 		local id = data and data.pets.equipped
-		local flat = PetBonuses.flat(id)
+		if not data or not id or petSuspended[player] then
+			return nil
+		end
+		local flat = PetBonuses.flatAt(id, PetProgress.entry(data.pets.levels, id).lv)
 		return if flat then { key = "source.pet", flat = flat } else nil
 	end)
 end
@@ -986,6 +1013,7 @@ function CosmeticService.Start()
 	task.spawn(buildShapes)
 	Players.PlayerRemoving:Connect(function(player)
 		removePet(player)
+		petSuspended[player] = nil
 		local watch = modelWatch[player]
 		modelWatch[player] = nil
 		if watch then

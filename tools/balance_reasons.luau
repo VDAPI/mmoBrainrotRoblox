@@ -92,6 +92,11 @@ return {
 		{ path = "Data/MonsterRelease", pick = { "fwd", "side" } },
 		-- owner 2026-12-09: the two small bonuses of each pet and their limits
 		{ path = "Data/PetBonuses" },
+		-- owner 2026-12-15 (pets variant A): pet levels (PD curve, PD per source, daily limits, growth per level), the
+		-- fighting pet (shares of HPref, mana, skills) and the treats (PD, drop chances, the Trainer's price)
+		{ path = "Data/PetLevels" },
+		{ path = "Data/PetCombat" },
+		{ path = "Data/PetTreats" },
 		-- S96: mount speed and start levels are pace numbers; the look, the riding rules, the rider pose and the real
 		-- model hook are not
 		-- S97: the look scale is geometry too
@@ -10030,6 +10035,60 @@ return {
 			{
 				session = "2026-12-15",
 				why = "owner 2026-12-15 (round lowienie-R01, variant B 'Żywe łowiska'): fishing rods, water finds, shoals",
+			},
+		},
+		["PetLevels:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): pet levels 1-30 (30 + 6n PD, 3480 in all = 23 h at 150 PD/h), PD per kill 1/5/10/30, daily limits 400 fight / 400 feed, growth per category up to gold 15 / loot 6 / EXP 8 / speed 10 (the free pet the best of each), the pet task of the day 150 PD",
+			},
+		},
+		["PetCombat:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the fighting pet: basic 1.4-2.0 % HPref every 2 s, skill 3 % at Lv 10, utility at Lv 20, class multipliers 1 / 1.15 / 1.15 / 0.8, x0.5 on bosses: 8-12 % of the player's DPS at pet level 30",
+			},
+		},
+		["PetTreats:*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): treats 30 / 120 / 400 PD; rusk 1 % from normal monsters, 2 a day from the Trainer at 15 gold x level; honey from Elites 15 %, Elite II 30 %, fishing chests 25 %, herbs 2 %; bone from bosses 40 %, the world boss 100 %",
+			},
+		},
+		["PetBonuses:LIMITS.*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the most a pet gives at level 30: EXP 8, gold 15, loot 6, speed 10 (on foot), potions 12, resistances 10, quest items 25; level 1 stays the old pair",
+			},
+		},
+		["Items/Consumables:[pet_treat_rusk]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Tracker's Rusk: a tradable treat, sells for 5",
+			},
+		},
+		["Items/Consumables:[pet_treat_honey]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Honey Heart: a bound treat, never sold",
+			},
+		},
+		["Items/Consumables:[pet_treat_bone]*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Dragon Bone: a bound treat, never sold",
+			},
+		},
+		["Shops:byId.trainer*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): the Trainer sells Tracker's Rusks, 2 a day per account, 15 gold x level",
+			},
+		},
+		["Stats:byId.questDrop*"] = {
+			{
+				session = "2026-12-15",
+				why = "owner 2026-12-15 (pets variant A, docs/zespol/pety/R02/LICZBY.md): a new stat: a higher chance of quest items from kills (the travel pets, up to +25 %)",
 			},
 		},
 	} :: { [string]: { Reason } },

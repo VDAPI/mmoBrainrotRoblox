@@ -42,7 +42,14 @@ function AccountSchema.accountTemplate(): AccountData
 		-- S132: classOutfits = the worn outfit per class (migration 9 moved equipped.outfit here)
 		-- owner 2026-12-13: mountSkins = the worn look per mount (mount id -> mountskin id; moved from equipped.mountskin on load)
 		cosmetics = { owned = {}, equipped = {}, classOutfits = {}, mountSkins = {} },
-		pets = { owned = {}, equipped = nil },
+		-- owner 2026-12-15 (pets variant A, Logic/PetProgress): levels / PD per owned pet and today's counters (reconcile,
+		-- no migration: a pet without an entry is level 1 with 0 PD)
+		pets = {
+			owned = {},
+			equipped = nil,
+			levels = {},
+			daily = { day = 0, fight = 0, feed = 0, rusk = 0, bought = 0, task = 0, taskDone = false },
+		},
 		settings = {
 			lang = "",
 			volume = 0.8,
@@ -78,6 +85,7 @@ function AccountSchema.accountTemplate(): AccountData
 			duels = "all", -- 2026-12-15 pvp_pojedynek: who may challenge me to a duel (reconcile)
 			lowHpWarn = true, -- S134f: red vignette and heartbeat below 25 % HP (reconcile)
 			fightCard = true, -- S134f: the small after-fight card for Elite II and Invasion (reconcile)
+			petRing = true, -- owner 2026-12-15: the pet's PD ring on the HUD portrait (reconcile)
 			clickMove = true, -- owner 2026-12-09: left click on the ground walks there (reconcile)
 			cameraMode = "free", -- W01: free camera or from above (reconcile)
 			appearOffline = false, -- S150: "Appear offline" (reconcile)

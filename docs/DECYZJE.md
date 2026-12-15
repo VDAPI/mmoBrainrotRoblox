@@ -7114,3 +7114,20 @@
   Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
 - Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
   10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.
+### Pety A: poziomy i walka (właściciel 2026-12-15, `docs/zespol/pety/R02/LICZBY.md`)
+- Poziom 1 = dawna para z `Data/PetBonuses`; wzrost wg `Data/PetLevels.GROWTH` (liniowo do poz. 30, zaokrąglenie 0,1).
+  Stan na koncie `account.pets.levels[id] = { lv, xp }` i `account.pets.daily` (reconcile, bez migracji: stary pet = poz. 1).
+- Walka uproszczona: pet nie jest encją, nie ma prawdziwego HP (liczba tylko w (i)), nie obrywa od ataków obszarowych
+  i nie wycofuje się. Obrażenia `Monster:TakeDamage` ze źródłem = właściciel (zabójstwo, EXP, łup, zagrożenie gracza).
+  Bije tylko potwora z wpisem zagrożenia gracza w promieniu 30 st.; nigdy graczy. Ranked arena (`Arena/Match`):
+  `PetService.SetSuspended` wyłącza bonusy i walkę.
+- Umiejętności: Skok łowcy / Błysk chciwości = jedno trafienie 3%; Przebieg = 1,5% w cel i 1 potwora w 10 st.; Jadowity
+  język = 3 trafienia po 1% w 6 s. Podcięcie (−30% szybkości 4 s, nie bossy), Osłona (tarcza 8% HP, tylko zielona
+  strefa), Aport (poza walką podnosi własne worki z 25 st.), Zew drogi (+15 ruchu 6 s po walce, zielona strefa).
+- Atuty poz. 15 / 30 z R01 nie wdrożone (później).
+- Darmowe drogi: Lisek = osiągnięcie „Skarbnik” (50 Elit II), Żaba = „Bagienny Zapaśnik” (20 wygranych pojedynków)
+  zamiast questu bagiennego (za duży na tę rundę). `AchievementService` daje peta przez `PetLevels.FREE`.
+- Zadanie dnia peta: na zmianę 40 zabić albo 3 Elity, +150 PD w limicie walki. Suchar u Treserki 15 zł × poziom,
+  2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
+- HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
+  „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
