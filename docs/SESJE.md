@@ -17105,3 +17105,15 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Testy: `mounts.spec` (tiery, najsłabszy max = drugi start, Kondycja, owies, pewny drop, migracja, sprzęt ½),
   `balance.spec` „S97 mounts” per tier, `paywall.spec` 7, `wikidump.spec`. Wiki: `mounts.json` (tier, zakres, pewne
   zabicie, poziomy każdego tieru), `MountTable`, strony mechaniki PL/EN; `docs/BALANS.md` sekcja wierzchowców.
+## Q-poboczne (2026-12-15)
+- Dane: `Data/Quests/Side` (pomocniki `packLeader/miniboss/defend/track/mechanic`; zwykłe zabij/zbierz 57/207 kroków = 27,5%,
+  maks. 1 na quest; każdy łuk ma spotkanie; poziomy 1–99 bez luk; 7 nowych questów: `side_lanternTrail`, `side_lastLight`,
+  `side_fp_cairnNight/snareThief/giantThane/watchNight/broodWarden`; oddawanie w krainie u Macieja, Wiesławy, Dragana;
+  `REGIONS`/`REGION_ORDER`), `Data/Titles` + `Logic/Titles` (`sideArc`, `sideRegion`, gałąź odpowiedzi), `Data/Cosmetics`
+  (kropierz za `side_lastLight`), `QuestBudget` TARGET.side 0,08 + regeneracja, wpisy w `balance_reasons`.
+- Teksty PL/EN: `.goal` dla 116 questów, wrogowie spotkań, miejsca obron, wybory 7 nowych questów, długie strony
+  podzielone na części, imiona NPC w EN = PL (Ignacy, Bartosz, Gerwazy, Hanna, Dobiesław, Radosz, Lucjan, Wanda,
+  Maciej, Zbyszko, Kalina, Wiesława).
+- Testy: `sidequests.spec` (cele, udział zabij-N, spotkania, poziomy, regiony, tytuły, flagowiec), `dialogue.spec`,
+  `mounts.spec`, `questbudget.spec`; `tests/Balance` (`objectiveKills`, `LEGACY_SIDE`), `BalanceTables` (ALLOWED 1–20).
+- Brak: `side_rotCure` nadal kończy się w mieście; wiki nieodświeżone (`wikidump` pada na `WikiData/Bosses` z main).

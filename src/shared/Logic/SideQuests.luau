@@ -357,24 +357,31 @@ function SideQuests.usableAnchors(quests: any): { [string]: AnchorTarget }
 	return out
 end
 
+-- Q-poboczne: the objectives whose anchors keep a done look (`fx`): `use`, and the objects of `mechanic` and the traces
+-- of `track` when they name one.
+local function hasFx(objective: Quests.Objective): boolean
+	local t = objective.type
+	return objective.fx ~= nil and (t == "use" or t == "mechanic" or t == "track")
+end
+
 -- The `fx` of the anchors an entry already used.
 local function usedFx(out: { [string]: string }, quest: QuestLike, used: { string })
 	for _, anchor in used do
 		for _, objective in quest.objectives do
-			if objective.type == "use" and objective.fx and QuestLogic.usesAnchor(objective, anchor) then
-				out[anchor] = objective.fx
+			if hasFx(objective) and QuestLogic.usesAnchor(objective, anchor) then
+				out[anchor] = objective.fx :: string
 			end
 		end
 	end
 end
 
--- Every anchor of the `use` objectives of a handed-in quest.
+-- Every anchor of the `use` objectives of a handed-in quest (Q-poboczne: `mechanic` / `track` with an fx too).
 local function allFx(out: { [string]: string }, quest: QuestLike)
 	for _, objective in quest.objectives do
-		if objective.type == "use" and objective.fx then
+		if hasFx(objective) then
 			local anchors: { string } = objective.anchors or { objective.anchor :: string }
 			for _, anchor in anchors do
-				out[anchor] = objective.fx
+				out[anchor] = objective.fx :: string
 			end
 		end
 	end

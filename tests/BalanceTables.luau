@@ -2621,28 +2621,6 @@ export type AllowedDiff = { before: number, after: number, why: string }
 -- S109: new 1-20 baseline (quests S95-S109). Every future difference is an entry here (key, before, after, why)
 -- and a line in DECYZJE.
 BalanceTables.ALLOWED_1_20_DIFFS = {
-	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
-		before = 9.524335693,
-		after = 9.772786176,
-		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
-		before = 9.497986837,
-		after = 9.745748466,
-		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
-	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
-	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
-		before = 129.9929034,
-		after = 64.99645171,
-		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
-	},
-	-- lochy-R01 (owner 2026-12-15, Grimrok P6): a shorter shield solo (4 goblins)
-	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
-		before = 129.9929034,
-		after = 64.99645171,
-		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
-	},
 	["1 na 1 z potworem na poziomie gracza|10|Kapłan HP"] = {
 		before = 0.1156774216,
 		after = 0.1107386386,
@@ -3098,85 +3076,95 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 100,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
-	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
-		before = 0.5047823277,
-		after = 0.5112072797,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
-		before = 9.897692701,
-		after = 10.02367215,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
-		before = 0.8899157903,
-		after = 0.9036608606,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
-		before = 17.44932922,
-		after = 17.7188404,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
-		before = 1.161937798,
-		after = 1.181323806,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
-		before = 22.78309408,
-		after = 23.16321188,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
-		before = 0.07201092668,
-		after = 0.07242575985,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
-		before = 1.411978955,
-		after = 1.420112938,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
-		before = 0.2231985964,
-		after = 0.2250067926,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
-	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
-		before = 4.376443066,
-		after = 4.411897895,
-		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
-	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
 		after = 0.9588741033,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
+		before = 0.5047823277,
+		after = 0.5865552161,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
+		before = 9.897692701,
+		after = 11.50108267,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
 	},
 	["Drop: poziom przedmiotów i rzadkości|15|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.051545271,
 		after = 1.08935482,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
+		before = 0.8899157903,
+		after = 1.064518782,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
+		before = 17.44932922,
+		after = 20.87291729,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
 	["Drop: poziom przedmiotów i rzadkości|18|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.094544849,
 		after = 1.138962458,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
+		before = 1.161937798,
+		after = 1.408101183,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
+		before = 22.78309408,
+		after = 27.60982712,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
 	},
 	["Drop: poziom przedmiotów i rzadkości|1|Heroiczne do klasy/h (Elity)"] = {
 		before = 1.047140357,
 		after = 1.027944446,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|1|Unikatowe do klasy/poziom"] = {
+		before = 0.04994701876,
+		after = 0.05258893876,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|1|zabicia (grind + questy)"] = {
+		before = 0.9793533091,
+		after = 1.031155662,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
 	["Drop: poziom przedmiotów i rzadkości|2|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.7942252261,
 		after = 0.7760073398,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
+		before = 0.07201092668,
+		after = 0.077435427,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
+		before = 1.411978955,
+		after = 1.518341706,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
 	["Drop: poziom przedmiotów i rzadkości|5|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.7815203367,
 		after = 0.7775840452,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
+		before = 0.2231985964,
+		after = 0.2463300172,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
+		before = 4.376443066,
+		after = 4.830000338,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%; quest kills count encounters and drop collects",
 	},
 	["Elita II (drużyna Wojownik + Mag + Łowca, obrażenia na Wojownika)|bandit 12|2 graczy HP"] = {
 		before = 1.352851371,
@@ -8053,6 +8041,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.04880216056,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok bez wsparcia (S91)|3|walka s"] = {
+		before = 209.0035485,
+		after = 242.0002614,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
 	["Grimrok bez wsparcia (S91)|4|limit s"] = {
 		before = 480,
 		after = 384,
@@ -8072,6 +8065,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.04922122212,
 		after = 0.04881018761,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+	},
+	["Grimrok bez wsparcia (S91)|4|walka s"] = {
+		before = 179.3597051,
+		after = 223.418953,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok bez wsparcia (S91)|5|limit s"] = {
 		before = 480,
@@ -8093,6 +8091,16 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.04881703303,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok bez wsparcia (S91)|5|walka s"] = {
+		before = 141.7199113,
+		after = 189.024476,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|fazy tarczy s"] = {
+		before = 129.9929034,
+		after = 64.99645171,
+		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|1 z węzłami|tank obrażenia/s"] = {
 		before = 102.0629113,
 		after = 91.0003321,
@@ -8102,6 +8110,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 22.12014929,
 		after = 29.01831545,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|1|fazy tarczy s"] = {
+		before = 129.9929034,
+		after = 64.99645171,
+		why = "lochy-R01 (owner 2026-12-15): Grimrok's shield waves 4 goblins solo, 8 from two (Data/Bosses Summon.byParty)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|1|tank obrażenia/s"] = {
 		before = 102.0629113,
@@ -8123,6 +8136,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 59.02934708,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|walka min"] = {
+		before = 9.497986837,
+		after = 9.745748466,
+		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|2 z węzłami|wspólny cios Mag"] = {
 		before = 0.9778271246,
 		after = 0.4,
@@ -8137,6 +8155,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 56.11480082,
 		after = 58.98592456,
 		why = "owner 2026-12-09: a boss must be hard solo; a party of 1-2 meets Data/Bosses.FEW (Grimrok x1.4 / x1.15 HP, x1.5 / x1.2 damage); 2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|2|walka min"] = {
+		before = 9.524335693,
+		after = 9.772786176,
+		why = "2026-12-15 dungeon audit: the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|2|wspólny cios Mag"] = {
 		before = 1.007161938,
@@ -8153,6 +8176,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 45.9550116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
+		before = 6.106334606,
+		after = 7.074022874,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|wspólny cios Mag"] = {
 		before = 0.6518847497,
 		after = 0.4,
@@ -8167,6 +8195,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 50.35410154,
 		after = 45.8486116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|3|walka min"] = {
+		before = 6.156153709,
+		after = 7.131731023,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|3|wspólny cios Mag"] = {
 		before = 0.6714412922,
@@ -8183,6 +8216,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 45.9550116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
+		before = 4.969330195,
+		after = 6.19457183,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|wspólny cios Mag"] = {
 		before = 0.4889135623,
 		after = 0.4,
@@ -8198,6 +8236,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 45.8486116,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner); 2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49); lochy-R01 (owner 2026-12-15): Grimrok as the school of bosses (phase 1 only the sweep and the leap) and 4 goblins a wave solo",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|4|walka min"] = {
+		before = 5.062194397,
+		after = 6.31036076,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|4|wspólny cios Mag"] = {
 		before = 0.5035809692,
 		after = 0.4,
@@ -8208,6 +8251,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.8084075013,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
+		before = 4.057716802,
+		after = 5.41665255,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
+	},
 	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|wspólny cios Mag"] = {
 		before = 0.3911308498,
 		after = 0.4,
@@ -8217,6 +8265,11 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		before = 0.7865455138,
 		after = 0.8326597264,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
+		before = 4.11942388,
+		after = 5.499059945,
+		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 	["Grimrok w modelu S83 / S87 (S91)|5|wspólny cios Mag"] = {
 		before = 0.4028647753,
@@ -8873,6 +8926,31 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 0.3874869069,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Kara złota za różnicę poziomów (gracz 20)|10|EXP"] = {
+		before = 35.39125,
+		after = 34.6725,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|14|EXP"] = {
+		before = 177.8795,
+		after = 174.267,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|15|EXP"] = {
+		before = 227.735,
+		after = 223.11,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|18|EXP"] = {
+		before = 283.13,
+		after = 277.38,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
+	["Kara złota za różnicę poziomów (gracz 20)|20|EXP"] = {
+		before = 322.522,
+		after = 315.972,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
 	["Kotwica L20 (S91)|Cleric base|DPS 1 cel 60 s"] = {
 		before = 238.7859663,
 		after = 240.1479918,
@@ -9528,11 +9606,6 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 2052.005736,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|godziny"] = {
-		before = 0.005940498411,
-		after = 0.00590193973,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Tempo (Wojownik): zabicia i czas na poziom|1 wolf|s/zabicie"] = {
 		before = 25.60085914,
 		after = 25.43468868,
@@ -9545,12 +9618,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|EXP/h"] = {
 		before = 5657.545977,
-		after = 5856.64793,
+		after = 5865.644317,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|godziny"] = {
 		before = 0.06929277402,
-		after = 0.06693710456,
+		after = 0.06703489708,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|10 bandit|odpoczynek"] = {
@@ -9570,12 +9643,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|EXP/h"] = {
 		before = 6262.045972,
-		after = 6501.719964,
+		after = 6511.707245,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|godziny"] = {
 		before = 0.07480722665,
-		after = 0.07204959533,
+		after = 0.07215485699,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|11 bandit|odpoczynek"] = {
@@ -9595,12 +9668,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|EXP/h"] = {
 		before = 6279.181592,
-		after = 6536.4624,
+		after = 6547.503722,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|godziny"] = {
 		before = 0.08781484679,
-		after = 0.08435837854,
+		after = 0.0844687113,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|12 bandit|odpoczynek"] = {
@@ -9620,12 +9693,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|EXP/h"] = {
 		before = 6723.827698,
-		after = 7009.812113,
+		after = 7021.653012,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|godziny"] = {
 		before = 0.09530035672,
-		after = 0.09141231858,
+		after = 0.09153187723,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|13 koboldMiner|odpoczynek"] = {
@@ -9645,12 +9718,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|EXP/h"] = {
 		before = 7153.507713,
-		after = 7478.697577,
+		after = 7491.330512,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|godziny"] = {
 		before = 0.1029506977,
-		after = 0.09847417983,
+		after = 0.09860297473,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|14 goblinScout|odpoczynek"] = {
@@ -9670,12 +9743,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|EXP/h"] = {
 		before = 7979.071857,
-		after = 8356.760135,
+		after = 8370.876284,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|godziny"] = {
 		before = 0.1051092028,
-		after = 0.1003587357,
+		after = 0.1004899954,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|15 goblinScout|odpoczynek"] = {
@@ -9695,12 +9768,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|EXP/h"] = {
 		before = 8933.932811,
-		after = 9372.281294,
+		after = 9387.570497,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|godziny"] = {
 		before = 0.1060076999,
-		after = 0.1010496419,
+		after = 0.1011876509,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|16 goblinScout|odpoczynek"] = {
@@ -9720,12 +9793,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|EXP/h"] = {
 		before = 9315.696446,
-		after = 9786.185195,
+		after = 9802.149608,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|godziny"] = {
 		before = 0.1139878476,
-		after = 0.1085076734,
+		after = 0.1086558682,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|17 caveSpider|odpoczynek"] = {
@@ -9743,14 +9816,9 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 3786.90728,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
-	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|EXP/h"] = {
-		before = 2022.549388,
-		after = 2007.03406,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|godziny"] = {
 		before = 0.02293363939,
-		after = 0.02311092732,
+		after = 0.02310104044,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|3 wolf|s/zabicie"] = {
@@ -9765,12 +9833,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|EXP/h"] = {
 		before = 2284.534234,
-		after = 2313.681673,
+		after = 2317.246668,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|godziny"] = {
 		before = 0.04829409666,
-		after = 0.04768569437,
+		after = 0.04775513561,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|5 lynx|s/zabicie"] = {
@@ -9790,7 +9858,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|godziny"] = {
 		before = 0.04521145467,
-		after = 0.0444290827,
+		after = 0.04456233901,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|6 swampToad|odpoczynek"] = {
@@ -9815,7 +9883,7 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|godziny"] = {
 		before = 0.05765011458,
-		after = 0.05630928959,
+		after = 0.05647817825,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|7 boar|odpoczynek"] = {
@@ -9835,12 +9903,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|EXP/h"] = {
 		before = 4030.721649,
-		after = 4141.813703,
+		after = 4148.494048,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|godziny"] = {
 		before = 0.06426896666,
-		after = 0.06254513935,
+		after = 0.06263171233,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|8 boar|odpoczynek"] = {
@@ -9860,12 +9928,12 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|EXP/h"] = {
 		before = 4207.829017,
-		after = 4340.741465,
+		after = 4347.742661,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|godziny"] = {
 		before = 0.0765878946,
-		after = 0.07424279189,
+		after = 0.07434555638,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo (Wojownik): zabicia i czas na poziom|9 carrionCrow|odpoczynek"] = {
@@ -9885,212 +9953,212 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|h"] = {
 		before = 0.1495426638,
-		after = 0.144458828,
+		after = 0.1444377222,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|10|m (średnia h z 5 poziomów)"] = {
 		before = 0.1285062259,
-		after = 0.1250383014,
+		after = 0.1250873014,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|h"] = {
 		before = 0.1613851468,
-		after = 0.1554359791,
+		after = 0.1554133475,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|11|m (średnia h z 5 poziomów)"] = {
 		before = 0.1401307107,
-		after = 0.1358366267,
+		after = 0.135853088,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|h"] = {
 		before = 0.1716426666,
-		after = 0.164886663,
+		after = 0.1648611976,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|12|m (średnia h z 5 poziomów)"] = {
 		before = 0.1510600866,
-		after = 0.1459577267,
+		after = 0.1459357685,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|h"] = {
 		before = 0.1823654441,
-		after = 0.1749192728,
+		after = 0.1748921507,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|13|m (średnia h z 5 poziomów)"] = {
 		before = 0.1615292393,
-		after = 0.1556334157,
+		after = 0.1556099245,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|h"] = {
 		before = 0.192549714,
-		after = 0.184308874,
+		after = 0.1842803409,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|14|m (średnia h z 5 poziomów)"] = {
 		before = 0.1714971271,
-		after = 0.1648019234,
+		after = 0.1647769518,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|h"] = {
 		before = 0.1965525686,
-		after = 0.1878095255,
+		after = 0.1877805944,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|15|m (średnia h z 5 poziomów)"] = {
 		before = 0.180899108,
-		after = 0.1734720629,
+		after = 0.1734455263,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|h"] = {
 		before = 0.2066082346,
-		after = 0.1970980066,
+		after = 0.1970667895,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|16|m (średnia h z 5 poziomów)"] = {
 		before = 0.1899437256,
-		after = 0.1818044684,
+		after = 0.1817762146,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|h"] = {
 		before = 0.2151526808,
-		after = 0.2050696228,
+		after = 0.2050371834,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|17|m (średnia h z 5 poziomów)"] = {
 		before = 0.1986457284,
-		after = 0.1898410604,
+		after = 0.1898114118,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|h"] = {
 		before = 0.2241978376,
-		after = 0.2135168009,
+		after = 0.2134830432,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|18|m (średnia h z 5 poziomów)"] = {
 		before = 0.2070122071,
-		after = 0.197560566,
+		after = 0.1975295903,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|h"] = {
 		before = 0.2313562011,
-		after = 0.220062398,
+		after = 0.220027606,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|19|m (średnia h z 5 poziomów)"] = {
 		before = 0.2147735045,
-		after = 0.2047112708,
+		after = 0.2046790433,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|h"] = {
 		before = 0.04504205797,
-		after = 0.04538210088,
+		after = 0.04534399985,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|3|m (średnia h z 5 poziomów)"] = {
 		before = 0.01501401932,
-		after = 0.01512736696,
+		after = 0.01511466662,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|h / h − 1"] = {
 		before = 1.726292827,
-		after = 1.710104011,
+		after = 1.71131059,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|4|m / m − 1"] = {
 		before = 2.04471962,
-		after = 2.032578008,
+		after = 2.033482942,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|h"] = {
 		before = 0.08659581014,
-		after = 0.08554127325,
+		after = 0.08552962688,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|h / h − 1"] = {
 		before = 1.113689663,
-		after = 1.102220763,
+		after = 1.102219049,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|5|m / m − 1"] = {
 		before = 1.364152011,
-		after = 1.356410275,
+		after = 1.356554203,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|h"] = {
 		before = 0.1032627227,
-		after = 0.1014443526,
-		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
-	},
-	["Tempo: model okna od 1. poziomu (S91)|6|h / h − 1"] = {
-		before = 1.192467886,
-		after = 1.185911184,
+		after = 0.1015844147,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|6|m (średnia h z 5 poziomów)"] = {
 		before = 0.06253127446,
-		after = 0.0619951679,
+		after = 0.06201114171,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h"] = {
 		before = 0.1169957872,
-		after = 0.1142811626,
+		after = 0.1144477951,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|h / h − 1"] = {
 		before = 1.132991501,
-		after = 1.12654041,
+		after = 1.126627499,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|7|m (średnia h z 5 poziomów)"] = {
 		before = 0.0859304319,
-		after = 0.08485140042,
+		after = 0.08490070072,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|h"] = {
 		before = 0.1300196807,
-		after = 0.1265408281,
+		after = 0.1265213706,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
+	},
+	["Tempo: model okna od 1. poziomu (S91)|8|h / h − 1"] = {
+		before = 1.111319337,
+		after = 1.105494173,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m (średnia h z 5 poziomów)"] = {
 		before = 0.1029259564,
-		after = 0.1010831459,
+		after = 0.1011361749,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|8|m / m − 1"] = {
 		before = 1.197782371,
-		after = 1.191296141,
+		after = 1.191228977,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|h"] = {
 		before = 0.1427102751,
-		after = 0.1384663356,
+		after = 0.1384452046,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m (średnia h z 5 poziomów)"] = {
 		before = 0.1159168551,
-		after = 0.1132547904,
+		after = 0.1133056824,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|9|m / m − 1"] = {
 		before = 1.126215963,
-		after = 1.120412206,
+		after = 1.120327939,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z rodzajami Łąk (`kindAt`)|h"] = {
 		before = 2.78995164,
-		after = 2.71135979,
+		after = 2.71124559,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19 z zadaniem Grimroka|h"] = {
 		before = 1.756420319,
-		after = 1.701083308,
+		after = 1.701135432,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Tempo: model okna od 1. poziomu (S91)|suma 1–19|h"] = {
 		before = 2.633735273,
-		after = 2.536830136,
+		after = 2.536750054,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Trzy wilki na poziomie gracza (bez umiejętności)|Cleric 3|HP"] = {
@@ -10618,185 +10686,145 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 54.38755726,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
+	["Zwykły potwór (mnożniki rodzaju 1)|20|EXP"] = {
+		before = 322.522,
+		after = 315.972,
+		why = "Q-poboczne 2026-12-15: side arcs reworked (encounters, levels shifted to fill gaps, new quests); side 8%",
+	},
 	["Złoto 1→20 (Wojownik)|10|ze sprzedaży dropu"] = {
 		before = 82.56756972,
-		after = 122.900579,
+		after = 123.080132,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|11|ze sprzedaży dropu"] = {
 		before = 94.70936832,
-		after = 142.6923618,
+		after = 142.9008298,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|12|ze sprzedaży dropu"] = {
 		before = 117.5924621,
-		after = 179.0342984,
+		after = 179.2684583,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|13|ze sprzedaży dropu"] = {
 		before = 120.7155324,
-		after = 194.5917811,
+		after = 194.8462888,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|14|ze sprzedaży dropu"] = {
 		before = 143.2060133,
-		after = 222.5737416,
+		after = 222.864847,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|15|mikstury"] = {
 		before = 18.27812669,
-		after = 9.969887287,
+		after = 9.982926955,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|15|ze sprzedaży dropu"] = {
 		before = 157.9288793,
-		after = 247.4379409,
+		after = 247.7615662,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|16|mikstury"] = {
 		before = 18.4383317,
-		after = 10.05727184,
+		after = 10.0710076,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|16|ze sprzedaży dropu"] = {
 		before = 167.4624501,
-		after = 264.0300079,
+		after = 264.390608,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|17|mikstury"] = {
 		before = 20.3646957,
-		after = 11.10801584,
+		after = 11.12318666,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|17|ze sprzedaży dropu"] = {
 		before = 201.3197188,
-		after = 315.0429315,
+		after = 315.4732028,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|18|ze sprzedaży dropu"] = {
 		before = 212.3952404,
-		after = 338.7929746,
+		after = 339.2556826,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|19|ze sprzedaży dropu"] = {
 		before = 229.261811,
-		after = 368.0736135,
+		after = 368.5763116,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|1|ze sprzedaży dropu"] = {
 		before = 3.776130176,
-		after = 4.470948611,
+		after = 4.484358344,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|2|ze sprzedaży dropu"] = {
 		before = 5.576021134,
-		after = 7.042133895,
+		after = 7.063255394,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|3|ze sprzedaży dropu"] = {
 		before = 8.957714907,
-		after = 11.66905631,
+		after = 11.66406427,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|4|ze sprzedaży dropu"] = {
 		before = 17.60349483,
-		after = 24.37207337,
+		after = 24.40756466,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|5|mikstury"] = {
 		before = 7.491279674,
-		after = 5.448203399,
+		after = 5.456137225,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|5|ze sprzedaży dropu"] = {
 		before = 26.39774728,
-		after = 36.92559914,
+		after = 36.97937123,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|6|ze sprzedaży dropu"] = {
 		before = 33.88955272,
-		after = 48.80671385,
+		after = 48.9531,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|7|mikstury"] = {
 		before = 7.357827265,
-		after = 2.759185224,
+		after = 2.767460859,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|7|ze sprzedaży dropu"] = {
 		before = 46.45088325,
-		after = 67.55865022,
+		after = 67.76127913,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|8|mikstury"] = {
 		before = 8.046146355,
-		after = 3.017304883,
+		after = 3.02148134,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|8|ze sprzedaży dropu"] = {
 		before = 55.6861365,
-		after = 82.66971659,
+		after = 82.78414536,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|9|ze sprzedaży dropu"] = {
 		before = 78.98005002,
-		after = 119.4866292,
+		after = 119.6520188,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
 	},
 	["Złoto 1→20 (Wojownik)|suma|mikstury"] = {
 		before = 177.8305576,
-		after = 140.2140187,
+		after = 140.4095581,
 		why = "2026-12-11: armour x2.2 + monster physical hits x1.15 (owner)",
 	},
 	["Złoto 1→20 (Wojownik)|suma|ze sprzedaży dropu"] = {
 		before = 1804.476776,
-		after = 2798.171752,
+		after = 2802.167084,
 		why = "owner 2026-12-10: items must be worth something (Data/ItemValue perLevel 8, Rarities.sellMul 1/2.5/6/15/40 used once); the gold profile 1.9 -> 2.3 keeps its 1.5x lead",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5 z węzłami|walka min"] = {
-		before = 4.0577168018,
-		after = 5.4166525502,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|5|walka min"] = {
-		before = 4.11942388,
-		after = 5.4990599455,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3 z węzłami|walka min"] = {
-		before = 6.1063346055,
-		after = 7.0740228735,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4|walka min"] = {
-		before = 5.0621943974,
-		after = 6.3103607597,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|5|walka s"] = {
-		before = 141.7199113162,
-		after = 189.0244760107,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|3|walka s"] = {
-		before = 209.0035485012,
-		after = 242.0002613813,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|3|walka min"] = {
-		before = 6.1561537087,
-		after = 7.1317310231,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok bez wsparcia (S91)|4|walka s"] = {
-		before = 179.3597050916,
-		after = 223.4189529872,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
-	},
-	["Grimrok w modelu S83 / S87 (S91)|4 z węzłami|walka min"] = {
-		before = 4.9693301954,
-		after = 6.1945718297,
-		why = "2026-12-15 dungeon audit: one golden circle rule (Data/Bosses.SPLIT, 0.4 of the own HP) and the party HP rows (Data/Bosses.FEW, Grimrok partyHp 0.49)",
 	},
 } :: { [string]: AllowedDiff }
 
