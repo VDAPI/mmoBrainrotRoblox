@@ -7256,3 +7256,7 @@
 - Okrzyk Nagonki: krąg Nagonki zostaje 6 s jako strefa `PartyAuraService` (drużyna +15% szybkości ataku, allyHaste).
   Pojedynek: cel to gracz i nikt inny żywy w 20 m od żadnego z was. Dowódca: +10 pkt kryt. (critAdd) dla właściciela
   Znaku i jego sojuszników. Szybki Znak skraca odnowienie przy rzucie (okno umiejętności pokazuje bazowe).
+- Łup (audyt-plecak2): worek jest gracza przez Config.Loot.reserved = 60 s, potem wolny dla każdego w pobliżu do
+  LootLifetime; worki personal/first i skrzynia bossa tylko dla właściciela. Zmiana S134d: „Zbierz wszystko” (12 m) i
+  zbieranie przez Łowy są darmowe, przepustka Auto-łup = zbieranie bez naciskania. Filtr „ukryj” zamienia przedmiot w
+  złoto po cenie u kupca. Łup grupy od Heroika: kolejka w obrębie klasy (Logic/PartyLoot.Queue). Jedna linia łupu.

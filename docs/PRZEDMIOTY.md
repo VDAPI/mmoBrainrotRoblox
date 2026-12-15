@@ -1,16 +1,16 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 236f42e2 (`wiki/src/data/meta.json`).
+> Odcisk danych d9ee0184 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
 | Rzadkość | Kolor | Bonusy | Efekty legendarne | Efekty mityczne | Mnożnik statystyk | Mnożnik zakresu linii | Mnożnik wartości |
 |---|---|---|---|---|---|---|---|
 | Zwykły | `#9DA3AB` | 0 | 0 | 0 | ×1 | ×1 | ×1 |
-| Unikatowy | `#F2D33A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
-| Heroiczny | `#3D8BFF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
-| Legendarny | `#FF9F1C` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
+| Unikatowy | `#F7E36A` | 2 | 0 | 0 | ×1,05 | ×1 | ×2,5 |
+| Heroiczny | `#4C95FF` | 3 | 0 | 0 | ×1,12 | ×1 | ×6 |
+| Legendarny | `#FF7F1F` | 3 | 1 | 0 | ×1,17 | ×1,05 | ×15 |
 | Mityczny | `#E5302A` | 3 | 1 | 1 | ×1,22 | ×1,1 | ×40 |
 
 ## Efekty przedmiotów Legendarnych i Mitycznych
@@ -1175,11 +1175,13 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Rozłupywacz Grimroka | Grimrok, Wódz Goblinów | 20 | obr. 72, szybkość 1,05 | +{v}% Ataku fizycznego +6%, +{v} Siły +6, Przeciw ludziom i plemionom +{v}% +12% |
 | Kieł Wodza | Grimrok, Wódz Goblinów | 20 | Atak magiczny % 5,2, Atak fizyczny % 5,2 | +{v}% Szansy na krytyk +4%, +{v}% Wampiryzmu +2%, +{v} Zręczności +6 |
 | Totem Plemienia | Grimrok, Wódz Goblinów | 20 | Pancerz 27,7, hp 83,2, Odporność magiczna 27,7 | +{v} Witalności +6, +{v}% Życia +5%, Odporność na ludzi i plemiona {v}% +8% |
+| Amulet Wiecznej Zimy | — | 100 | hp 856,8 | +{v} Intelektu +26, Przebicie magii {v}% +9%, +{v}% Odporności na lód +16% |
 | Topór Praojca | — | 100 | obr. 535, szybkość 0,8 | +{v}% Ataku fizycznego +12%, +{v} Siły +38, +{v}% Obrażeń krytycznych +44% |
 | Łuk Zamieci | — | 100 | obr. 465, szybkość 0,78 | +{v}% Ataku fizycznego +8%, +{v} Zręczności +29, +{v}% Szansy na krytyk +4% |
 | Pastorał Pierwszego Śniegu | — | 100 | obr. 158, obr. mag. 475, szybkość 0,8 | +{v}% Ataku magicznego +10%, +{v} Intelektu +30, +{v}% mocy leczenia +11% |
 | Korona Szronowego Kurhanu | — | 100 | Pancerz 204,4, hp 257,6 | +{v} Witalności +26, +{v} Pancerza +110, +{v}% Odporności na lód +16% |
 | Płaszcz Białej Grani | — | 100 | Pancerz 242,2, Unik 3,5, hp 357 | +{v} Zręczności +28, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
+| Pierścień Szronowej Cięciwy | — | 100 | Atak magiczny % 9,1, Atak fizyczny % 9,1 | +{v} Zręczności +26, +{v}% Szansy na krytyk +4%, +{v}% Odporności na lód +16% |
 | Szata Lodowego Snu | — | 100 | Pancerz 142,8, hp 214,2, mana 357, Odporność magiczna 198,8 | +{v} Intelektu +28, +{v} Many +200, +{v}% Odporności na lód +16% |
 | Tarcza z Kurhanu | — | 100 | Pancerz 228,2, hp 574 | +{v} Pancerza +185, +{v}% Życia +7%, +{v}% Odporności na lód +16% |
 | Kostur Wiecznej Zimy | — | 100 | obr. 0, obr. mag. 465, szybkość 0,85 | +{v}% Ataku magicznego +10%, +{v} Intelektu +32, Przebicie magii {v}% +11% |
@@ -1280,9 +1282,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Plecak Wędrowca | Plecak | 8 | 45 miejsc | — | 375 |
 | Plecak Łowcy | Plecak | 15 | 60 miejsc | — | 1250 |
 | Wzmocniony Plecak | Plecak | 25 | 80 miejsc | — | 7500 |
-| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1000 |
-| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1500 |
-| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 2000 |
+| Plecak Wędrowca (100) | Plecak | 1 | 100 miejsc | — | 1 |
+| Plecak Kupca Karawan (150) | Plecak | 1 | 150 miejsc | — | 1 |
+| Smoczy Kufer (200) | Plecak | 1 | 200 miejsc | — | 1 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 20 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 80 |
 | Błogosławieństwo Fortuny | Mikstura | 1 | — | — | 180 |
@@ -1323,6 +1325,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Duży Napar Many | Mikstura | 1 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 62 |
 | Wielki Napar Many | Mikstura | 45 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 175 |
 | Potężny Napar Many | Mikstura | 70 | Napar Destylatora z ziół. Przywraca więcej niż zwykła mikstura. | — | 450 |
+| Pieczęć Hrimvalda | Zwój | 1 | Lodowa pieczęć Praojca. Od 100. poziomu użyj jej, a zamieni się w przedmiot Hrimvalda Twojej klasy (najpierw ten, którego brakuje). | — | 1 |
 | Olej Myśliwego | Mikstura | 15 | — | — | 1 |
 | Olej Łowcy Potworów | Mikstura | 25 | — | — | 1 |
 | Smocza Smoła | Mikstura | 70 | — | — | 1 |
