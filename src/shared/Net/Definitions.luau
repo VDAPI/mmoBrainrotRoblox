@@ -220,11 +220,10 @@ local Definitions: { [string]: Definition } = {
 	-- S149b: the world boss reward card ({ boss, exp?, gold?, items? = { { id, r, up?, n? } }, reason?, level? }): the
 	-- winner's loot, or the reason he got none ("level" | "share" | "claimed"); the client checks every field
 	WorldBossReward = { kind = "event", dir = "s2c" },
-	-- S151: an achievement done ({ id, reward = { title?, cosmetic?, shards?, gold? } }) or the catch-up of old progress
-	-- ({ backfill = n }); AchievementController shows the toast (or a system chat line with the setting off)
+	-- Kronika (powroty/kronika): a deed ({ id, rank, glory, reward = { title?, cosmetic? } }), a Glory milestone
+	-- ({ milestone, reward }), the quiet catch-up on entering ({ backfill = n, glory, rewards }) or a bestiary tier
+	-- ({ bestiary, tier, points }); AchievementController shows the toast (or a system chat line with the setting off)
 	AchievementDone = { kind = "event", dir = "s2c" },
-	-- S151b: follow (true) or stop following (false) an achievement in the HUD tracker: (achId, on) -> (ok, errKey?)
-	AchievementTrack = { kind = "function", dir = "c2s", rate = 2, args = { "string", "boolean" } },
 	-- S134f: the party finder board (PartyFinderService): (kind, target, minLevel, maxLevel, { classId }) -> (ok, errKey?)
 	FinderPost = {
 		kind = "function",

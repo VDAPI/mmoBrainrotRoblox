@@ -30,6 +30,7 @@
 --   quest    { kind = "main", index } | { kind = "side", questId } | { kind = "contract", n }
 --            (QuestService / SideQuestService (first hand-in) / ContractService)
 --   dodge    { n }                                        (FightLogService.End: dodged telegraphed blows)
+--   fight    { kind, key, outcome, time, party, … }       (FightLogService.End: Logic/FightStats.deedView, the Kronika feats)
 --   social   { friends } | { guild = true }               (SocialService list writes, Guild/Runtime joining)
 --   cosmetic { id }                                       (CosmeticService.Grant)
 --   death    { source }                                   (DeathService, every death; owner 2026-12-09: the counter
