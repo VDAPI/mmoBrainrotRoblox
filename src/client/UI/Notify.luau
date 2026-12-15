@@ -639,8 +639,12 @@ end
 -- A card's texts and buttons (Notify.card).
 export type Card = {
 	class: NoticeQueue.Class, -- bossReward | legendary | fightResult | betterItem
+<<<<<<< HEAD
 	title: string, -- at most 40; on PC a long one takes a second line
 	short: string?, -- the title on a phone's one line (a boss without its epithet), else `title`
+=======
+	title: string, -- one line (at most 40)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	line: string?, -- one more (at most 40)
 	note: string?, -- a phone's card without a full view: one more line in its sheet (the better item's "instead of")
 	accent: Color3?,
@@ -815,7 +819,11 @@ function Notify.card(card: Card): Handle?
 								Position = UDim2.fromOffset(Theme.Padding.Small, 2),
 								Size = UDim2.new(1, textWidth, if card.line then 0.5 else 1, -2),
 								BackgroundTransparency = 1,
+<<<<<<< HEAD
 								Text = card.short or card.title,
+=======
+								Text = card.title,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 								RichText = true,
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Small,
@@ -876,6 +884,7 @@ function Notify.card(card: Card): Handle?
 					PaddingLeft = UDim.new(0, Theme.Padding.Medium),
 					PaddingRight = UDim.new(0, Theme.Padding.Small),
 				}),
+<<<<<<< HEAD
 				-- owner 2026-12-14: a long boss name goes on in a second line instead of being cut; the line under it
 				-- takes the room that is left
 				s:New("Frame")({
@@ -918,6 +927,34 @@ function Notify.card(card: Card): Handle?
 							[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 						}),
 					},
+=======
+				s:New("TextLabel")({
+					Name = "Title",
+					Size = UDim2.new(1, -Theme.Size.MinTouch, 0, 28),
+					BackgroundTransparency = 1,
+					Text = card.title,
+					RichText = true,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = accent,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				s:New("TextLabel")({
+					Name = "Line",
+					Position = UDim2.fromOffset(0, 32),
+					Size = UDim2.new(1, 0, 1, -(32 + Theme.Size.MinTouch + 6)),
+					BackgroundTransparency = 1,
+					Text = card.line or "",
+					RichText = true,
+					TextWrapped = true,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Iron.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Top,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				}),
 				s:New("Frame")({
 					Name = "Buttons",

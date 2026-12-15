@@ -44,9 +44,13 @@ local Auction = table.freeze({
 
 local Mail = table.freeze({
 	lifetimeDays = 30,
+<<<<<<< HEAD
 	maxParcels = 100, -- per account, counts only for letters from players (2026-12-15)
 	-- 2026-12-15: game, auction and admin parcels always fit up to this hard cap (gold from a sale is never lost)
 	maxParcelsGame = 300,
+=======
+	maxParcels = 100, -- per account
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	maxItemsPerParcel = 10,
 })
 

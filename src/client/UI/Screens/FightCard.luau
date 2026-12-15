@@ -165,11 +165,17 @@ end
 -- Puts the card into UI/Notify's queue for `seconds`: the target and the outcome, 'Szczegóły' (the full view) and ×.
 -- `openLog`: the fight log window.
 function FightCard.push(summary: FightView.Summary, openLog: () -> (), seconds: number): Notify.Handle?
+<<<<<<< HEAD
 	local title = Text.now("fight.card.title", { name = FightView.title(Fusion.peek, summary) })
 	return Notify.card({
 		class = "fightResult",
 		title = title,
 		short = string.match(title, "^[^,]+"), -- a phone's line: the boss without its epithet
+=======
+	return Notify.card({
+		class = "fightResult",
+		title = Text.now("fight.card.title", { name = FightView.title(Fusion.peek, summary) }),
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		line = Text.now(`fight.outcome.{summary.outcome}`),
 		accent = if summary.outcome == "win" then Theme.Iron.Success else Theme.Iron.Danger,
 		seconds = seconds,

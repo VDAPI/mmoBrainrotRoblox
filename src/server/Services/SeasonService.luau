@@ -266,7 +266,11 @@ local function give(player: Player, rewards: { Reward }, def: SeasonDef)
 		elseif reward.kind == "item" and reward.id then
 			local n = reward.n or 1
 			table.insert(counts, { id = reward.id, n = n })
+<<<<<<< HEAD
 			Net.Fire(player, "Toast", "season.toast.item", { item = `#item:{reward.id}:0`, n = n }, "success")
+=======
+			Net.Fire(player, "Toast", "season.toast.item", { item = `@item.{reward.id}.name`, n = n }, "success")
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		elseif reward.kind == "lure" then
 			giveLure(player, reward.seconds or 0)
 		end

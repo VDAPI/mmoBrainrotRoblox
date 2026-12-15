@@ -26,9 +26,12 @@ WindowRules.SERVICES = {
 	shop = true,
 	deposit = true,
 	blacksmith = true,
+<<<<<<< HEAD
 	weaponsmith = true, -- owner 2026-12-15: the Great Forge's crafters
 	armorer = true,
 	jeweler = true,
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	backpacks = true,
 	alchemy = true,
 	unbind = true,
@@ -47,9 +50,12 @@ WindowRules.NPC = table.freeze({
 	shop = true,
 	deposit = true,
 	blacksmith = true,
+<<<<<<< HEAD
 	weaponsmith = true, -- owner 2026-12-15: the Great Forge's crafters
 	armorer = true,
 	jeweler = true,
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	backpacks = true,
 	alchemy = true,
 	unbind = true,

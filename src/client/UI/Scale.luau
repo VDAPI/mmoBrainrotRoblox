@@ -76,12 +76,15 @@ function Scale.SetTopBar(px: number)
 	end
 end
 
+<<<<<<< HEAD
 -- Studio test 2026-12-14: the size of a whole-screen shade on the Screens layer, which starts under Roblox's top bar
 -- (the world showed unshaded above the death screen): with AnchorPoint and Position (0, 1) it covers the bar too.
 Scale.CoverSize = scope:Computed(function(use): UDim2
 	return UDim2.new(1, 0, 1, use(topBar) / use(Scale.Value))
 end)
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 function Scale.get(): number
 	return Fusion.peek(Scale.Value)
 end

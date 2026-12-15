@@ -986,28 +986,41 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	})
 
 	-- S128: the season rewards ------------------------------------------------------------------------------------------
+<<<<<<< HEAD
 	-- The season reward tier the season counts now (the best peak of 1 vs 1 or 3 vs 3; a state from the month before
 	-- counts the start). nil while no mode has Arena.seasonMinPlayed rated matches (no reward yet, ArenaRules.seasonReward;
 	-- audit 2026-12-15: it showed Bronze then). Not the rank of the Arena tab, which is the current rating.
 	local function seasonTierOf(a: any, t: number): string?
+=======
+	-- The tier the season counts now (the best peak of 1 vs 1 or 3 vs 3; a state from the month before counts the start).
+	local function seasonTierOf(a: any, t: number): string
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local current = a.season == ArenaRules.seasonOf(t) or a.season == ""
 		local peak = if current then tonumber(a.peak) or Arena.ELO.floor else Arena.ELO.floor
 		local peak3 = if current then tonumber(a.peak3) or Arena.ELO.floor else Arena.ELO.floor
 		local played = if current then tonumber(a.played) or 0 else 0
 		local played3 = if current then tonumber(a.played3) or 0 else 0
+<<<<<<< HEAD
 		if played < Arena.seasonMinPlayed and played3 < Arena.seasonMinPlayed then
 			return nil
 		end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return ArenaRules.seasonTier(peak, peak3, played, played3)
 	end
 	-- 2026-10-21: the own tier as one short line (built once: its "i" holds where the tier comes from and when the
 	-- reward arrives, and stays open while the tab ticks).
+<<<<<<< HEAD
 	local seasonTierNow = scope:Computed(function(use): string?
+=======
+	local seasonTierNow = scope:Computed(function(use): string
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		return seasonTierOf(use(arena), use(clock))
 	end)
 	local yourTier = InfoLine.new(scope, {
 		LayoutOrder = 1,
 		Text = scope:Computed(function(use): string
+<<<<<<< HEAD
 			local tier = use(seasonTierNow)
 			if tier == nil then
 				return Text.get(use, "arena.season.yourTier.none")
@@ -1021,12 +1034,27 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				use,
 				"arena.season.howTo"
 			)}`
+=======
+			return Text.get(
+				use,
+				"arena.season.yourTier.short",
+				{ tier = Text.get(use, `arena.tier.{use(seasonTierNow)}`) }
+			)
+		end),
+		Info = scope:Computed(function(use): string
+			local tier = Text.get(use, `arena.tier.{use(seasonTierNow)}`)
+			return `{Text.get(use, "arena.season.yourTier", { tier = tier })}\n\n{Text.get(use, "arena.season.howTo")}`
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end),
 		Font = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Body,
 		Color = scope:Computed(function(use): Color3
+<<<<<<< HEAD
 			local tier = use(seasonTierNow)
 			return if tier then tierColor(tier) else Theme.Paper.TextMuted
+=======
+			return tierColor(use(seasonTierNow))
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end),
 	})
 	local seasonBody = scope:Computed(function(use, s: Scope): any
@@ -1034,10 +1062,14 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local t = use(clock)
 		local season = ArenaRules.seasonOf(t)
 		local current = a.season == season or a.season == ""
+<<<<<<< HEAD
 		-- each mode needs its own Arena.seasonMinPlayed (owner 2026-12-11; audit 2026-12-15: the sum showed 5/5 with no reward)
 		local played1 = if current then tonumber(a.played) or 0 else 0
 		local played3 = if current then tonumber(a.played3) or 0 else 0
 		local enough = played1 >= Arena.seasonMinPlayed or played3 >= Arena.seasonMinPlayed
+=======
+		local played = if current then (tonumber(a.played) or 0) + (tonumber(a.played3) or 0) else 0
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local myTier = seasonTierOf(a, t)
 		local items: { any } = {}
 		local order = 1 -- after the own tier's line
@@ -1050,6 +1082,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			label(
 				s,
 				nextOrder(),
+<<<<<<< HEAD
 				Text.get(use, "arena.season.minPlayed", {
 					n = math.min(played1, Arena.seasonMinPlayed),
 					n3 = math.min(played3, Arena.seasonMinPlayed),
@@ -1057,6 +1090,11 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				}),
 				nil,
 				if enough then Theme.Paper.Success else Theme.Paper.Warning
+=======
+				Text.get(use, "arena.season.minPlayed", { n = played, min = Arena.seasonMinPlayed }),
+				nil,
+				if played >= Arena.seasonMinPlayed then Theme.Paper.Success else Theme.Paper.Warning
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			)
 		)
 		local d, h = Time.split(ArenaRules.seasonEndsAt(season) - t)

@@ -262,7 +262,11 @@ local arcanist: Types.PathDef = {
 				values = { acuity = { 1, 3 } },
 				passive = { flat = { critChance = "acuity" } },
 			}),
+<<<<<<< HEAD
 			extra(node(A, "composure", "passive", 3, "◐", {
+=======
+			extra(node(A, "composure", "passive", 3, "☯", {
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				values = { composure = { -10, -30 } },
 				passive = { hooks = { manaShieldCost = "composure" } },
 			})),

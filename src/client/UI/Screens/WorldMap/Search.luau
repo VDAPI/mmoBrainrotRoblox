@@ -37,7 +37,11 @@ local KIND_ICONS: { [string]: string } = {
 	map = "🗺",
 	cave = "⛰",
 	area = "⚔",
+<<<<<<< HEAD
 	monster = "🐺",
+=======
+	monster = "🐾",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	boss = "☠",
 	node = "●",
 	lair = "☠", -- S134i

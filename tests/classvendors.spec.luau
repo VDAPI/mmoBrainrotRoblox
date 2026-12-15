@@ -264,7 +264,11 @@ T.describe("Class vendors (S95)", function()
 		T.expect(ShopPrice.usableBy(plate, nil)).toBe(false)
 	end)
 
+<<<<<<< HEAD
 	T.it("the dealer buys and sells back, points to the vendors; the weaponsmith's shop is gone", function()
+=======
+	T.it("the dealer buys and sells back, points to the vendors; the weaponsmith is gone", function()
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local fence = Shops.get("fence") :: Shops.ShopDef
 		T.expect(fence ~= nil).toBe(true)
 		T.expect(#fence.entries).toBe(0)
@@ -273,9 +277,13 @@ T.describe("Class vendors (S95)", function()
 		T.expect(npc.shop).toBe("fence")
 		T.expect(npc.services).toEqual({ "shop", "vendors" })
 		T.expect((Town.npcSpot("fence") :: any).at).toBe("zbrojownia")
+<<<<<<< HEAD
 		-- owner 2026-12-15: the weaponsmith is back as the Great Forge's crafter, without a shop
 		T.expect((Npcs.get("weaponsmith") :: Npcs.NpcDef).shop).toBeNil()
 		T.expect((Npcs.get("weaponsmith") :: Npcs.NpcDef).services).toEqual({ "weaponsmith" })
+=======
+		T.expect(Npcs.get("weaponsmith")).toBeNil()
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		T.expect(Shops.get("weaponsmith")).toBeNil()
 	end)
 end)

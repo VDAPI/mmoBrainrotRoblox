@@ -6749,6 +6749,7 @@
   ramkę; komórki zostają, oryginały w `Graphics\_oryginaly\2026-12-12_stroje`.
 - Nowe komórki strojów idą do nowego arkusza `ui_shop_04` (od komórki 192): arkusze 01 i 03 inny wątek wgrał tego
   samego dnia. Zmieniony `ui_shop_02` zostawia stare id do uploadu (stare obrazki w tych samych komórkach, nie znaczki).
+<<<<<<< HEAD
 
 ## 2026-12-13: przezroczyste stroje, posągi, garderoba (wątek „Dopasuj stroje do awatarów Roblox”)
 - Warstwy strojów (`Assets.Layered`, 75) i ich sztywne kopie `lr_*` w zestawach (363) mają `DoubleSided = true`
@@ -6816,3 +6817,5 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)

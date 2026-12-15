@@ -273,7 +273,11 @@ commands.maps = function(player)
 		local def = Maps.get(id)
 		-- S127: maps of reserved servers (arena_pit) are marked; /arenanet pit previews them
 		local name = if def and def.serverModes then `{id} (arena)` else id
+<<<<<<< HEAD
 		table.insert(parts, if WorldService.IsBuilt(id) then `{name} ✓` else name)
+=======
+		table.insert(parts, if WorldService.IsBuilt(id) then `{name} ✔` else name)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	reply(player, "admin.maps.list", { list = table.concat(parts, ", ") })
 end

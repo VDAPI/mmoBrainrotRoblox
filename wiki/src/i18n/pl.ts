@@ -93,7 +93,11 @@ export const pl = {
   "home.section.classes": "Klasy",
   "home.section.classes.desc": "{n} klasy i ich umiejętności",
   "home.section.crafting": "Rzemiosło",
+<<<<<<< HEAD
   "home.section.crafting.desc": "Kuźnia, alchemia, zbieractwo, ryby",
+=======
+  "home.section.crafting.desc": "Kowal, alchemia, zbieractwo, ryby",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "home.section.guides": "Poradniki",
   "home.section.guides.desc": "Pierwsze kroki i mechaniki gry",
   "home.monsterWeek": "Potwór tygodnia",
@@ -548,13 +552,21 @@ export const pl = {
   "item.moreSources": "Pokaż pozostałe ({n})",
   "item.monsterNote": "Szansa dotyczy tego konkretnego przedmiotu: potwór losuje slot, bazę i próg (grupy łupu na stronie potwora).",
   "item.craft": "Wytwarzanie i rozbijanie",
+<<<<<<< HEAD
   "item.craft.recipe": "Przepis Wielkiej Kuźni",
+=======
+  "item.craft.recipe": "Przepis kowala",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "item.craft.elements": "Broń maga ma osobny przepis na każdy żywioł (ten sam koszt).",
   "item.craft.dismantle": "Rozbicie ({rarity})",
   "item.craft.refund": "Rozbicie ulepszonego przedmiotu zwraca też połowę esencji z ulepszeń.",
   "item.usedFor": "Używany do",
   "item.usedUpgrade": "Ulepszanie na {levels}",
+<<<<<<< HEAD
   "item.usedCrafting": "{n} przepisów Wielkiej Kuźni",
+=======
+  "item.usedCrafting": "{n} przepisów kowala",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "item.noCraft": "Nie wytwarza się go i nie rozbija.",
   "item.otherTiers": "Inne progi",
   "item.gold": "złota",
@@ -600,8 +612,13 @@ export const pl = {
   "calc.after": "Po ulepszeniu",
   "craft.title": "Rzemiosło",
   "craft.lead": "Kowal, ulepszanie, rozbijanie, alchemia, zbieractwo i rybołówstwo z liczbami z danych gry.",
+<<<<<<< HEAD
   "craft.blacksmith": "Wielka Kuźnia",
   "craft.blacksmith.text": "Wielka Kuźnia: {npc}. Kupcy klas sprzedają zwykły ekwipunek, a tu wykuwa się Unikatowy, Heroiczny, Legendarny i Mityczny (tylko zbroje) z losowymi bonusami za złoto, rudę, części potworów i esencje. Rudy nie kupisz u NPC: wykop ją albo kup od graczy.",
+=======
+  "craft.blacksmith": "Kowal",
+  "craft.blacksmith.text": "{npc} wykuwa ekwipunek Unikatowy i Heroiczny z losowymi bonusami za złoto, rudę, części potworów i esencje. Rudy nie kupisz u NPC: wykop ją albo kup od graczy.",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "craft.blacksmith.elements": "Broń maga (różdżka, kostur, kostur runiczny) ma przepis na każdy żywioł.",
   "craft.onMap": "Pokaż na mapie →",
   "craft.col.level": "Poziom",
@@ -1164,7 +1181,11 @@ export const pl = {
   "rankings.section.week": "Tydzień",
   "rankings.section.guild": "Gildie",
   "rankings.section.hof": "Sala Sław",
+<<<<<<< HEAD
   "rankings.week.note": "Tydzień zaczyna się w poniedziałek o północy UTC. Jeden ranking dla wszystkich poziomów: liczą się poziomy zdobyte w tym tygodniu, a każdy punkt doświadczenia mierzy się względem poziomu, na którym go zdobyto, więc poziom 20 i poziom 90 mają równe szanse.",
+=======
+  "rankings.week.note": "Tydzień zaczyna się w poniedziałek o północy UTC. Liczy się doświadczenie zdobyte w grze w tym tygodniu.",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "rankings.guild.note": "Wynik gildii to suma poziomów jej najwyższych członków.",
   "rankings.hof.note": "Pierwsze postaci każdej klasy, które osiągnęły najwyższy poziom. Wpis zostaje na zawsze.",
   "rankings.bracket": "Poziomy {bracket}",
@@ -1175,7 +1196,11 @@ export const pl = {
   "rankings.col.class": "Klasa",
   "rankings.col.level": "Poziom",
   "rankings.col.guild": "Gildia",
+<<<<<<< HEAD
   "rankings.col.levels": "Zdobyte poziomy",
+=======
+  "rankings.col.exp": "EXP",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   "rankings.col.score": "Wynik",
   "rankings.col.members": "Członkowie",
   "rankings.col.date": "Wpis",

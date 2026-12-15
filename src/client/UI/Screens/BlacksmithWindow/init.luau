@@ -6,9 +6,12 @@
 -- ("Ulepsz" under the anvil, the dismantle buttons, the craft filters, the transmute / effect / look buttons), so on a
 -- phone they never sit under the comparison, the chance and the Scroll of Protection. A tab gives its view and its
 -- footer row (View); the content starts under the scrolling tab strip (Logic/GearLayout.tabsTop(true)).
+<<<<<<< HEAD
 -- Owner 2026-12-15: the forge is four NPCs, one window each built here by `Mode`: "smith" (Dorgan: Upgrading,
 -- Transmute, Effect, Appearance, Dismantling) or a crafter of Data/Crafting.CRAFTERS ("weaponsmith", "armorer",
 -- "jeweler": Crafting of its slots, Dismantling).
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -39,6 +42,7 @@ export type Props = {
 	ShowModal: (spec: any) -> (),
 	-- Tab to open ("upgrade" after dropping an item on the anvil).
 	Tab: Fusion.Value<string>,
+<<<<<<< HEAD
 	-- "smith" or a crafter id (Data/Crafting.CRAFTERS)
 	Mode: string,
 }
@@ -46,10 +50,15 @@ export type Props = {
 local SMITH_TABS: { string } = { "upgrade", "reroll", "effect", "transmog", "dismantle" }
 local CRAFTER_TABS: { string } = { "craft", "dismantle" }
 
+=======
+}
+
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- A tab's view and the row it puts in the window's footer.
 export type View = { View: Instance, Footer: Fusion.Child }
 
 local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
+<<<<<<< HEAD
 	local smith = props.Mode == "smith"
 	local ids: { string } = if smith then SMITH_TABS else CRAFTER_TABS
 	local view = scope:Computed(function(use, s: Scope): View
@@ -57,6 +66,10 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 		if not table.find(ids, tab) then
 			tab = ids[1]
 		end
+=======
+	local view = scope:Computed(function(use, s: Scope): View
+		local tab = use(props.Tab)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if tab == "upgrade" then
 			return Upgrade(s, { Target = props.UpgradeTarget })
 		elseif tab == "reroll" then
@@ -68,18 +81,34 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 		elseif tab == "dismantle" then
 			return Dismantle(s, props.ShowModal)
 		end
+<<<<<<< HEAD
 		return Craft(s, props.Mode)
 	end)
 	local tabs = {}
 	for _, id in ids do
 		table.insert(tabs, { id = id, label = Text.T(scope, `smith.tab.{id}`) })
 	end
+=======
+		return Craft(s)
+	end)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local top = GearLayout.tabsTop(true)
 	local content = {
 		Tabs(scope, {
 			Selected = props.Tab,
 			Scroll = true, -- S154: five tabs, S160k six (a phone scrolls them sideways)
+<<<<<<< HEAD
 			Tabs = tabs,
+=======
+			Tabs = {
+				{ id = "craft", label = Text.T(scope, "smith.tab.craft") },
+				{ id = "upgrade", label = Text.T(scope, "smith.tab.upgrade") },
+				{ id = "reroll", label = Text.T(scope, "smith.tab.reroll") },
+				{ id = "effect", label = Text.T(scope, "smith.tab.effect") },
+				{ id = "transmog", label = Text.T(scope, "smith.tab.transmog") },
+				{ id = "dismantle", label = Text.T(scope, "smith.tab.dismantle") },
+			},
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		}),
 		scope:New("Frame")({
 			Name = "Content",

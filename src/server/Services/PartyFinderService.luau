@@ -22,7 +22,10 @@ local Net = require(Shared.Net)
 local PartyFinder = require(Shared.Logic.PartyFinder)
 local Types = require(Shared.Types)
 local UseBlocks = require(Shared.Logic.UseBlocks)
+<<<<<<< HEAD
 local Ignores = require(script.Parent.Parent.Social.Ignores)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local UseGuards = require(script.Parent.Parent.UseGuards)
 
 local log = Log.new("PartyFinderService")
@@ -241,6 +244,7 @@ local function join(player: Player, id: number): (boolean, string?)
 	if UseGuards.first(leader, UseBlocks.LISTS.finder) then
 		return false, "finder.error.leaderBusy"
 	end
+<<<<<<< HEAD
 	-- 2026-12-15: joining from the board skips the leader's consent, so an ignore between the joiner and anyone in the
 	-- party blocks it here (an invitation checks it in PartyService.invite)
 	local party = PartyService.Get(leader)
@@ -250,6 +254,8 @@ local function join(player: Player, id: number): (boolean, string?)
 			return false, ignored
 		end
 	end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local added, why = PartyService.AddMember(leader, player)
 	if not added then
 		return false, why

@@ -808,7 +808,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	-- S74: a rooted guard cannot leap (like Charge); its self variant goes with it
 	if
 		(skill.type == "blink" or skill.type == "charge" or skill.type == "guard")
+<<<<<<< HEAD
 		and (StatusEffectService.IsRooted(caster) or StatService.IsHeld(player))
+=======
+		and StatusEffectService.IsRooted(caster)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	then
 		return false, "cast.error.disabled"
 	end

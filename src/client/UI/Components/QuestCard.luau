@@ -5,7 +5,11 @@
 --
 --   [CATEGORY]  Title ............................ (i) status
 --   one short line of what to do now (the open step, or "Return to: <NPC>" once done)
+<<<<<<< HEAD
 --   ✓ / ⚔ objective name ................................ 3/8   (a checklist, the count in its own column)
+=======
+--   ✔ / ⚔ objective name ................................ 3/8   (a checklist, the count in its own column)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 --   quest item pictures (QuestItemIcons, only with pictures)
 --   rewards as one compact icon row (QuestRewards)
 --   where: "From: <NPC>" and "◎ Map" (shows the target on the world map), then the card's own buttons
@@ -89,7 +93,11 @@ local function toneColor(tone: Tone?, fallback: Color3): Color3
 	return fallback
 end
 
+<<<<<<< HEAD
 -- The glyph of an objective's kind in the checklist (a finished one shows "✓").
+=======
+-- The glyph of an objective's kind in the checklist (a finished one shows "✔").
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local GLYPHS: { [string]: string } = {
 	kill = "⚔",
 	boss = "⚔",
@@ -155,7 +163,11 @@ function QuestCard.tag(s: Scope, text: string, order: number?): Instance
 	})
 end
 
+<<<<<<< HEAD
 -- One objective of the checklist: its mark (✓ green when done, else the kind's glyph), the name without the count
+=======
+-- One objective of the checklist: its mark (✔ green when done, else the kind's glyph), the name without the count
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- (wrapped, never cut) and the count in a column of its own at the right.
 function QuestCard.objectiveRow(s: Scope, row: QuestRows.Row, order: number, current: boolean?): Instance
 	local color = if row.done then Theme.Paper.Success else Theme.Paper.Text

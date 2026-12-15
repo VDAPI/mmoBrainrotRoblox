@@ -285,6 +285,7 @@ NpcLooks.npcs = table.freeze({
 		"smith",
 		{ add = { g("gauntlets", "metal") }, look = { beard = "beard_full", hair = "hair_shaved" } }
 	),
+<<<<<<< HEAD
 	-- owner 2026-12-15: the Great Forge's crafters
 	weaponsmith = npc("smith", {
 		add = { g("gauntlets", "metal") },
@@ -295,6 +296,8 @@ NpcLooks.npcs = table.freeze({
 		"noble",
 		{ add = { g("spectacles", "metal"), g("amulet", "trim") }, look = { beard = "beard_moustache" } }
 	),
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	vendor_warrior = npc("knight", { look = { beard = "beard_short" } }),
 	vendor_cleric = npc("priest", { female = true, kit = "kit_cleric_templar" }),
 	vendor_hunter = npc("hunter", { add = { g("cape", "second") } }),

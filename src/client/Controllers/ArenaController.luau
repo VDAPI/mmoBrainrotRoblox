@@ -34,7 +34,11 @@ local Toast = require(script.Parent.Parent.UI.Components.Toast)
 
 local ArenaController = {
 	Name = "ArenaController",
+<<<<<<< HEAD
 	Deps = { "WindowManager", "UIController", "SfxController", "CameraController" },
+=======
+	Deps = { "WindowManager", "UIController", "SfxController" },
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 local STATUS_EVERY = 10
@@ -42,7 +46,10 @@ local TOURNEY_EVERY = 30 -- s between two TourneyInfo calls while the tab is ope
 
 local scope = Fusion.scoped(Fusion)
 local WindowManager: any
+<<<<<<< HEAD
 local CameraController: any
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local UIController: any
 local SfxController: any
 
@@ -264,7 +271,10 @@ end
 
 function ArenaController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
+<<<<<<< HEAD
 	CameraController = registry.Get("CameraController")
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	UIController = registry.Get("UIController")
 	SfxController = registry.Get("SfxController")
 	WindowManager.Register({
@@ -336,7 +346,10 @@ function ArenaController.Start()
 	end)
 	-- a new match offer rings (the quest jingle: a short, clear call)
 	local lastOffer: string? = nil
+<<<<<<< HEAD
 	local lastRound: string? = nil
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	scope:Observer(live):onChange(function()
 		local value = Fusion.peek(live)
 		local offer = if type(value) == "table" then value.offer else nil
@@ -345,6 +358,7 @@ function ArenaController.Start()
 			SfxController.Ui("ui.quest")
 		end
 		lastOffer = id
+<<<<<<< HEAD
 		-- Studio test 2026-12-14: a round we fight in begins: the windows (often this one, where the queue was joined)
 		-- no longer cover the sand, and the camera turns to the opponent
 		local match = if type(value) == "table" then value.match else nil
@@ -354,6 +368,8 @@ function ArenaController.Start()
 			CameraController.FaceAfterTeleport()
 		end
 		lastRound = round
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end)
 end
 

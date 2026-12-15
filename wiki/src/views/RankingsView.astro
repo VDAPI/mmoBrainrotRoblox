@@ -1,7 +1,11 @@
 ---
 // Rankings (S125, /pl/rankingi/): the leaderboards of the game from rankings.json. The commit holds the exporter's
 // placeholder (available = false): the page then says where the ranking is (the game window), never empty tables.
+<<<<<<< HEAD
 // With data (tools/rankings_fetch.luau in the workflows): level (all and per class), the weekly ranking (levels gained), guilds and
+=======
+// With data (tools/rankings_fetch.luau in the workflows): level (all and per class), the weekly brackets, guilds and
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 // the Hall of Fame. Static tables (data-label rows on phones like the other tables), anchors, no client script. The
 // article about the mechanics comes with S131.
 import Base from "../layouts/Base.astro";
@@ -39,8 +43,12 @@ const columns: Record<string, Column[]> = {
     { key: "rankings.col.name", value: (r) => r.name, strong: true },
     { key: "rankings.col.class", value: (r) => className(r.class) },
     { key: "rankings.col.level", value: (r) => (r.level !== undefined ? String(r.level) : "") },
+<<<<<<< HEAD
     // owner 2026-12-13: levels gained x 10000 (Data/Leaderboards.WEEK_SCALE), shown with two decimals
     { key: "rankings.col.levels", value: (r) => (Math.floor(r.value / 100) / 100).toLocaleString(lang === "pl" ? "pl-PL" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+=======
+    { key: "rankings.col.exp", value: (r) => formatNumber(r.value, lang) },
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
   ],
   guild: [
     rank,

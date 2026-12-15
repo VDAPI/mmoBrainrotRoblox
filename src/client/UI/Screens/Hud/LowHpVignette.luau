@@ -12,7 +12,10 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
+<<<<<<< HEAD
 local Scale = require(script.Parent.Parent.Parent.Scale)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -99,9 +102,13 @@ local function LowHpVignette(scope: Scope): Instance
 	local alpha = scope:Value(1)
 	local root = scope:New("Frame")({
 		Name = "LowHpVignette",
+<<<<<<< HEAD
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Size = Scale.CoverSize,
+=======
+		Size = UDim2.fromScale(1, 1),
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		BackgroundTransparency = 1,
 		Active = false,
 		ZIndex = 1,

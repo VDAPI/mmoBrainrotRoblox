@@ -154,9 +154,13 @@ local function decision(player: Player, item: ItemInstance): LootFilter.Decision
 end
 
 -- Creates a bag for `owner` at `position` (also used by /legend). Returns the bag id. Items the owner's
+<<<<<<< HEAD
 -- loot filter hides are not dropped at all, except in personal reward bags (dungeon/world boss, world event,
 -- tutorial): the reward card already lists those items, so the filter never deletes them (audit 2026-12-15).
 -- `first` (S155b): the first valuable drop of a new character.
+=======
+-- loot filter hides are not dropped at all. `first` (S155b): the first valuable drop of a new character.
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 function LootService.SpawnBag(
 	owner: Player,
 	position: Vector3,
@@ -166,6 +170,7 @@ function LootService.SpawnBag(
 	luckFrom: string?,
 	first: boolean?
 ): string?
+<<<<<<< HEAD
 	if not personal then
 		local kept = {}
 		for _, item in items do
@@ -175,6 +180,15 @@ function LootService.SpawnBag(
 		end
 		items = kept
 	end
+=======
+	local kept = {}
+	for _, item in items do
+		if decision(owner, item) ~= "hide" then
+			table.insert(kept, item)
+		end
+	end
+	items = kept
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	if #items == 0 then
 		return nil
 	end

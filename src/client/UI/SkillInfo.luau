@@ -421,7 +421,11 @@ function SkillInfo.tooltipParts(
 	add("heal", SkillInfo.healLine(use, skill, shown))
 	for _, bp in SkillInfo.breakpoints(use, skill, rank, choices) do
 		if bp.reached then
+<<<<<<< HEAD
 			add("breakpoint", `✓ {bp.text}`)
+=======
+			add("breakpoint", `✔ {bp.text}`)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 	end
 	local element = Skills.requiredElement(skill)

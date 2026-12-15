@@ -112,7 +112,11 @@ local function bannerPicker(scope: Scope, guild: Fusion.Value<any>, isLeader: Fu
 					if level < def.level then
 						return tostring(def.level)
 					end
+<<<<<<< HEAD
 					return if c == def.id then "✓" else ""
+=======
+					return if c == def.id then "✔" else ""
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				end),
 				TextScaled = true,
 				FontFace = Theme.Fonts.BodyBold,
@@ -193,7 +197,11 @@ local function rightCell(
 			return not use(isLeader)
 		end),
 		Text = scope:Computed(function(use): string
+<<<<<<< HEAD
 			return if use(on) then "✓" else "×"
+=======
+			return if use(on) then "✔" else "×"
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end),
 		OnClick = function()
 			task.spawn(Common.invoke, "GuildSetPerm", rank, action, not Fusion.peek(on))

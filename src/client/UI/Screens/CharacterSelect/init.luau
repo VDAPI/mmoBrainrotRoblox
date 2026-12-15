@@ -224,6 +224,7 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				}),
 			}),
 
+<<<<<<< HEAD
 			-- Studio test 2026-12-14: the layer starts under Roblox's top bar, so without this strip the world shows
 			-- unveiled above the screen; the same darkness as the top of the veil (0.25 under the gradient's 0.1)
 			scope:New("Frame")({
@@ -237,6 +238,8 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				BorderSizePixel = 0,
 			}),
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			-- Header
 			scope:New("TextLabel")({
 				Name = "Title",

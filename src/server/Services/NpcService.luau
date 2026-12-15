@@ -307,8 +307,11 @@ end
 -- Whether the NPC works at the anvil (NpcAnimController hammers for the same rule).
 local function works(def: Npcs.NpcDef): boolean
 	return table.find(def.services, "blacksmith" :: any) ~= nil
+<<<<<<< HEAD
 		or table.find(def.services, "weaponsmith" :: any) ~= nil
 		or table.find(def.services, "armorer" :: any) ~= nil
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 -- The NPC's figure and, for one in an outfit (W31), its look; unparented, without NpcId, plate or placement.

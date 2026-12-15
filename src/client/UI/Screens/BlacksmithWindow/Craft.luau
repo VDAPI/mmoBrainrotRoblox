@@ -15,9 +15,12 @@
 -- rarity (accent bar, tinted gradient, stroke from Legendary up, the name in the rarity's bright colour on the dark
 -- board); material chips size to their text (up to four on a row); an empty list says why (Legendary from level 10,
 -- Mythic only chest armour from level 20).
+<<<<<<< HEAD
 -- Owner 2026-12-15: the forge's crafters each show only their slots (Data/Crafting.CRAFTERS: the weaponsmith weapons
 -- and off-hands, the armourer helmet / chest / gloves / boots, the jeweller necklace / ring / talisman) as the slot
 -- tabs, and only the rarity pills their slots have recipes of (the Mythic pill only at the armourer).
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -52,6 +55,7 @@ local AREA_PC = { w = 816, h = 448 }
 local STRIP = GearLayout.CRAFT.strip
 local PILL_W = 132
 
+<<<<<<< HEAD
 type SlotGroup = { id: string, slots: { [string]: boolean } }
 
 -- the crafter's slot tabs as sets
@@ -85,6 +89,14 @@ local function raritiesOf(groups: { SlotGroup }): { number }
 	end
 	return out
 end
+=======
+local SLOT_GROUPS: { { id: string, slots: { [string]: boolean } } } = {
+	{ id = "weapon", slots = { weapon = true } },
+	{ id = "offhand", slots = { offhand = true } },
+	{ id = "armor", slots = { helmet = true, armor = true, gloves = true, boots = true } },
+	{ id = "jewelry", slots = { necklace = true, ring = true, talisman = true } },
+}
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -96,15 +108,23 @@ local function count(inv: any, itemId: string): number
 	return n
 end
 
+<<<<<<< HEAD
 local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: Fusion.Child }
 	local SLOT_GROUPS = groupsOf(crafter)
 	local RARITIES = raritiesOf(SLOT_GROUPS)
+=======
+local function Craft(scope: Scope): { View: Instance, Footer: Fusion.Child }
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
 	local inventory = State.Value({ "character", "inventory" })
 	local gold = State.Value({ "character", "gold" })
 	local mine = scope:Value(true)
+<<<<<<< HEAD
 	local group = scope:Value(SLOT_GROUPS[1].id)
+=======
+	local group = scope:Value("weapon")
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local tierIndex = scope:Value(1)
 	local rarity = scope:Value(Rarities.UNIQUE)
 
@@ -348,7 +368,11 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 
 	-- the rarity pills (owner 2026-12-11): each in its frame colour, the chosen one filled
 	local pills: { Instance } = {}
+<<<<<<< HEAD
 	for i, r in RARITIES do
+=======
+	for i, r in Crafting.RARITIES do
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local look = Rarities.get(r)
 		local chosen = scope:Computed(function(use): boolean
 			return use(rarity) == r
@@ -388,10 +412,13 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		)
 	end
 
+<<<<<<< HEAD
 	local tabs = {}
 	for _, g in SLOT_GROUPS do
 		table.insert(tabs, { id = g.id, label = Text.T(scope, `slot.{g.id}`) })
 	end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local root = scope:New("Frame")({
 		Name = "Craft",
 		Size = UDim2.fromScale(1, 1),
@@ -400,7 +427,16 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 			view.ruler,
 			Tabs(scope, {
 				Selected = group,
+<<<<<<< HEAD
 				Tabs = tabs,
+=======
+				Tabs = {
+					{ id = "weapon", label = Text.T(scope, "slot.weapon") },
+					{ id = "offhand", label = Text.T(scope, "slot.offhand") },
+					{ id = "armor", label = Text.T(scope, "slot.armor") },
+					{ id = "jewelry", label = Text.T(scope, "slot.necklace") },
+				},
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			}),
 			scope:New("Frame")({
 				Name = "Rarities",
@@ -489,7 +525,11 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 						return Text.get(use, Rarities.get(use(rarity)).nameKey)
 					end),
 					OnClick = function()
+<<<<<<< HEAD
 						local list = RARITIES
+=======
+						local list = Crafting.RARITIES
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 						local i = table.find(list, Fusion.peek(rarity)) or 1
 						rarity:set(list[i % #list + 1])
 					end,

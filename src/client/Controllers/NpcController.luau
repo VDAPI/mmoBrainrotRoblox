@@ -74,6 +74,7 @@ NpcController.RerollTarget = scope:Value(nil :: any)
 NpcController.TransmogTarget = scope:Value(nil :: any)
 -- S160k: target of the forge's Effect tab ("Change effect"), set by dropping an item on its anvil.
 NpcController.EffectTarget = scope:Value(nil :: any)
+<<<<<<< HEAD
 NpcController.SmithTab = scope:Value("upgrade")
 -- Owner 2026-12-15: the Great Forge's crafters, one window each (BlacksmithWindow Mode = the crafter id) with its tab
 local CRAFTERS = { "weaponsmith", "armorer", "jeweler" }
@@ -96,6 +97,11 @@ local function crafterWindow(s: any, crafter: string): any
 	})
 end
 
+=======
+NpcController.SmithTab = scope:Value("craft")
+
+local WindowManager: any
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local CLOSE_DISTANCE = 20
 -- Windows of an NPC; closing them goes through WindowRules, so the companion backpack closes with the last.
 local SERVICE_WINDOWS = {
@@ -104,9 +110,12 @@ local SERVICE_WINDOWS = {
 	"shop",
 	"deposit",
 	"blacksmith",
+<<<<<<< HEAD
 	"weaponsmith",
 	"armorer",
 	"jeweler",
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	"backpacks",
 	"alchemy",
 	"guildfound",
@@ -134,9 +143,12 @@ local SERVICE_TO_WINDOW: { [string]: string } = {
 	shop = "shop",
 	deposit = "deposit",
 	blacksmith = "blacksmith",
+<<<<<<< HEAD
 	weaponsmith = "weaponsmith", -- owner 2026-12-15: the Great Forge's crafters
 	armorer = "armorer",
 	jeweler = "jeweler",
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	backpacks = "backpacks",
 	alchemy = "alchemy",
 	mounts = "mounts", -- S97: the stablemaster (MountController registers the window)
@@ -587,11 +599,15 @@ local function registerWindows()
 				EffectTarget = NpcController.EffectTarget,
 				ShowModal = WindowManager.ShowModal,
 				Tab = NpcController.SmithTab,
+<<<<<<< HEAD
 				Mode = "smith",
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			})
 		end,
 	})
 	WindowManager.Register({
+<<<<<<< HEAD
 		id = "weaponsmith",
 		titleKey = "window.weaponsmith.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
@@ -616,6 +632,8 @@ local function registerWindows()
 		end,
 	})
 	WindowManager.Register({
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		id = "backpacks",
 		titleKey = "window.backpacks.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window

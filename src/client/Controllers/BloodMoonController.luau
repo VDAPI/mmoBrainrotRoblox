@@ -34,8 +34,11 @@ local function tint(): any
 		brightness = SKY.brightness,
 		saturation = SKY.saturation,
 		haze = SKY.haze,
+<<<<<<< HEAD
 		clouds = Color3.fromHex(SKY.clouds),
 		cloudsMix = SKY.cloudsMix,
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		fade = SKY.fade,
 	}
 end

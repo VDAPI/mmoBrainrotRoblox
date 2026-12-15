@@ -8,8 +8,11 @@
 --   fx_*           -> ReplicatedStorage.Assets.Vfx          (the MeshPart itself)
 --   vein_*, bush_* -> ReplicatedStorage.Assets.Gather
 --   loot_*         -> ReplicatedStorage.Assets.Loot         (the loot pouch and chest, 2026-12-09)
+<<<<<<< HEAD
 --   gear_*         -> ReplicatedStorage.Assets.MountGear    (2026-12-13: skinned armour/banners of the mount looks,
 --                     tools/mountgear; named after its mesh `gear_mountskin_<look>`, Util/MountGear fits it)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 --   <folder>_<prop>_NN (common_barrel_01, city_wall_01) -> ReplicatedStorage.Assets.Kit.<folder> (map props; a GLB
 --                     by its `<name>__ref` marker, an FBX by its own name or its mesh's; leaf and petal plants get
 --                     AlphaMode.Transparency)
@@ -34,7 +37,10 @@ local ROUTES: { { prefix: string, folder: string } } = {
 	{ prefix = "vein_", folder = "Gather" },
 	{ prefix = "bush_", folder = "Gather" },
 	{ prefix = "loot_", folder = "Loot" },
+<<<<<<< HEAD
 	{ prefix = "gear_", folder = "MountGear" },
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 }
 
 -- Kit plants whose leaves and petals cut out by the texture's alpha (tools/kit/prepare_plants.py).
@@ -105,10 +111,13 @@ local function fileName(item: Instance): string?
 				if layered(mesh) and d:FindFirstChildWhichIsA("WrapLayer") then
 					return mesh
 				end
+<<<<<<< HEAD
 				-- a mount look's gear (tools/mountgear): one skinned mesh named after the file
 				if string.match(mesh, "^gear_mountskin_[%w_]+$") then
 					return mesh
 				end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 				table.insert(meshes, d)
 			end
 		end
@@ -246,12 +255,15 @@ for _, item in workspace:GetChildren() do
 			table.insert(left, `{item.Name} ({name}: no WrapLayer, import it as layered clothing)`)
 			continue
 		end
+<<<<<<< HEAD
 		-- owner 2026-12-13 ("see-through outfits"): a layer's faces are one-sided, so the inside of a wide sleeve or a
 		-- skirt showed the sky; both sides drawn (only Studio may set DoubleSided, a game script may not)
 		local handle = accessory:FindFirstChild("Handle")
 		if handle and handle:IsA("MeshPart") then
 			handle.DoubleSided = true
 		end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		place(dest, accessory, name)
 		if item ~= accessory then
 			item:Destroy()
@@ -287,12 +299,15 @@ for _, item in workspace:GetChildren() do
 			item.Parent = model
 			item = model
 		end
+<<<<<<< HEAD
 		-- a kit's rigid copies of its layers (`lr_*`, the window previews) are one-sided too (see the layers above)
 		for _, d in item:GetDescendants() do
 			if d:IsA("MeshPart") and string.sub(d.Name, 1, 3) == "lr_" then
 				d.DoubleSided = true
 			end
 		end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		if KIT_ALPHA[name] then
 			for _, d in item:GetDescendants() do
 				if d:IsA("SurfaceAppearance") then

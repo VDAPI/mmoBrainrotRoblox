@@ -353,7 +353,11 @@ local LIST: { Base } = {
 		classes = { CLERIC },
 		bonusGroup = "magicOffhand",
 		trait = "prosperity",
+<<<<<<< HEAD
 		glyph = "❖",
+=======
+		glyph = "✚",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		gender = "f",
 		stats = function(level)
 			return { magAtkPct = round1(RELIC_PCT + 0.03 * level), hpRegen = round1(0.5 + 0.05 * level) }

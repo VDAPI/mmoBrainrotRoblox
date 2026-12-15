@@ -13,7 +13,10 @@
 -- RowHeightTall on PC.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+<<<<<<< HEAD
 local Players = game:GetService("Players")
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local TextChatService = game:GetService("TextChatService")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
@@ -55,6 +58,7 @@ local function setChat(party: boolean): boolean
 		return false
 	end
 	if party then
+<<<<<<< HEAD
 		-- 2026-12-15: only the party channel this player is in (every party has one; the first one found could be
 		-- another party's)
 		local me = Players.LocalPlayer.UserId
@@ -66,6 +70,12 @@ local function setChat(party: boolean): boolean
 						return true
 					end
 				end
+=======
+		for _, channel in TextChatService:GetDescendants() do
+			if channel:IsA("TextChannel") and channel:GetAttribute("VaelthornChannel") == "party" then
+				config.TargetTextChannel = channel
+				return true
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			end
 		end
 		return false

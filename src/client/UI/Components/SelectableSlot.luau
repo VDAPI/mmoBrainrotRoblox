@@ -62,7 +62,11 @@ local function SelectableSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props)
 						Position = UDim2.new(1, -2, 0, 0),
 						Size = UDim2.fromOffset(20, 20),
 						BackgroundTransparency = 1,
+<<<<<<< HEAD
 						Text = "✓",
+=======
+						Text = "✔",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Brass.Bright,

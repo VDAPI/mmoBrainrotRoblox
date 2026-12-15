@@ -80,7 +80,11 @@ local Classes: { [Types.ClassId]: ClassDef } = {
 		offhandTypes = { "shield", "relic" },
 		basicAttack = { kind = "magic", ranged = false, style = "melee" },
 		color = "#E8C25A",
+<<<<<<< HEAD
 		icon = "☀",
+=======
+		icon = "✚",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	},
 }
 

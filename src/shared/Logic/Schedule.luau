@@ -31,6 +31,7 @@ function Schedule.dateKey(t: number): string
 	return string.format("%04d%02d%02d", year, month, day)
 end
 
+<<<<<<< HEAD
 -- The last Sunday of `month` of `year` as a UTC day number (Logic/Time.fromCivil; ISO weekday 7 = Sunday).
 local function lastSunday(year: number, month: number): number
 	local day = Time.fromCivil(year, month, 31)
@@ -63,6 +64,11 @@ end
 function Schedule.clockIn(t: number, tz: ScheduledEvents.Zone): string
 	local s = math.floor(t + Schedule.utcOffset(t, tz) * 3600) % DAY
 	return string.format("%02d:%02d", s // 3600, (s % 3600) // 60)
+=======
+-- The start of `slot` in UTC week `week` (Logic/Time.weekNumber).
+function Schedule.startOf(slot: Slot, week: number): number
+	return Time.weekStart(week) + (slot.weekday - 1) * DAY + slot.hour * 3600 + slot.minute * 60
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 -- The id of the occurrence of `def` starting at `startsAt`: its UTC date.
@@ -79,7 +85,11 @@ local function starts(def: EventDef, fromWeek: number, toWeek: number): { number
 	local out: { number } = {}
 	for week = fromWeek, toWeek do
 		for _, slot in def.slots do
+<<<<<<< HEAD
 			table.insert(out, Schedule.startOf(slot, week, def.tz))
+=======
+			table.insert(out, Schedule.startOf(slot, week))
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 	end
 	return out

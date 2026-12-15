@@ -1,7 +1,11 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
+<<<<<<< HEAD
 > Odcisk danych e2a8aea8 (`wiki/src/data/meta.json`).
+=======
+> Odcisk danych 7ebede3b (`wiki/src/data/meta.json`).
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 ## Rzadkości
 

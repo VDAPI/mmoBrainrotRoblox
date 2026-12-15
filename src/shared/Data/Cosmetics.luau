@@ -8,8 +8,12 @@
 --   trail   : a trail behind the character while moving
 --   weapon  : particles on the weapon in hand
 --   pet     : a small creature that follows its owner
+<<<<<<< HEAD
 --   mountskin: the look of ONE mount (`mount`, Data/Mounts id): its gear model (Assets.MountGear, `gear`) is skinned to
 --              that mount's bones; account-wide, one slot per mount (account.cosmetics.mountSkins; owner 2026-12-13)
+=======
+--   mountskin: the look of every owned mount (account-wide, one slot; S97, DESIGN-15 §2)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- S123 (DESIGN-17 §4):
 --   dye      : recolours the worn outfit (main and second colour); one slot, does nothing without an outfit
 --   frame    : a frame around the portrait (HUD, character window, profile); account-wide, one slot
@@ -50,6 +54,7 @@ export type Kind =
 
 -- S97: a mount skin over the mount's look (Logic/Mounts.lookWith): colour roles (base, accent, detail, eye, cloth,
 -- trim) and material roles (base, accent, detail) win over the mount's, parts are added, glow replaces its glow.
+<<<<<<< HEAD
 -- owner 2026-12-13: `fx` = particles / lights on bones of the gear (Util/MountGear), `tint` = false keeps the coat of a
 -- real model untouched (the gear does the talking).
 export type MountFx =
@@ -58,6 +63,10 @@ export type Skin = {
 	colors: { [string]: string }?,
 	fx: { MountFx }?,
 	tint: boolean?,
+=======
+export type Skin = {
+	colors: { [string]: string }?,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	materials: { [string]: string }?,
 	parts: { string }?,
 	glow: string?,
@@ -112,10 +121,13 @@ export type Def = {
 	look: any?,
 	flies: boolean?,
 	skin: Skin?, -- S97: mountskin
+<<<<<<< HEAD
 	-- owner 2026-12-13: mountskin only. `mount` = the Data/Mounts id the look fits (only that mount wears it), `gear` =
 	-- the model in ReplicatedStorage.Assets.MountGear (default "gear_" .. id; art/mounts/gear, tools/mountgear)
 	mount: string?,
 	gear: string?,
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	obtain: Obtain?, -- S97: a boss drop (Data/Mounts.BOSS_DROPS) or a quest reward (Reward.cosmetic), not for sale
 	wiki: boolean?, -- S105: false = left out of the wiki until published (tools/WikiData/Visibility)
 	-- S123 (DESIGN-17 §4): one field per new kind
@@ -150,7 +162,11 @@ add(
 	"outfit_paladin",
 	"outfit",
 	450,
+<<<<<<< HEAD
 	"🛡",
+=======
+	"✚",
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	"#D8D2C0",
 	{ weekly = true, color2 = "#C9A45C", parts = { "pauldrons", "cape" } }
 )
@@ -1651,6 +1667,7 @@ sheetOutfit("outfit_lc_rose_starry", "kit_lc_rose", 1300, "★", {
 	gilt = "#E2C25A",
 }, ROBE_BODY, GOWN_GEAR)
 
+<<<<<<< HEAD
 -- Owner 2026-12-13 ("the first 5 outfits for sale under Shared are broken: nothing on them, only colours"): the outfits
 -- from before S132 (body colours and a part or two drawn from blocks) wear a sheet model each, in colours of their own
 -- that no sheet outfit on the same model has. Their ids, prices and icons stay.
@@ -1759,6 +1776,8 @@ restyle("outfit_s1_frostwarden", "kit_lc_plate", {
 	gilt = "#DDEEFF",
 }, nil, PLATE_GEAR)
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- S159w (owner 2026-10-20): the caravan dyes of the wandering merchant (Data/WanderingMerchant.dyes), one a visit for gold,
 -- never for shards (price 0, obtain.merchant, never in the offer of the week). Warm trade-road colours of his canvas.
 -- Off the wiki until the merchant's article.
@@ -1809,6 +1828,7 @@ for _, field in ClassLooks.FIELDS do
 	end
 end
 
+<<<<<<< HEAD
 -- owner 2026-12-13 ("skins only change the colour, only the horse has any"): every mount has its own looks, each a
 -- skinned gear model from Blender (armour, caparisons, banners, ornaments; tools/mountgear, Assets.MountGear) worn by
 -- that mount only. The older skins keep their ids (owned stays owned) and get the mount they now fit.
@@ -1898,6 +1918,8 @@ for _, def in LIST do
 	end
 end
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local byId: { [string]: Def } = {}
 for _, def in LIST do
 	byId[def.id] = def
@@ -1942,6 +1964,7 @@ return table.freeze({
 	get = function(id: string): Def?
 		return byId[id]
 	end,
+<<<<<<< HEAD
 	-- owner 2026-12-13: the looks that fit mount `mountId`, in list order
 	mountSkins = function(mountId: string): { Def }
 		local out: { Def } = {}
@@ -1956,4 +1979,6 @@ return table.freeze({
 	gearOf = function(def: Def): string
 		return def.gear or `gear_{def.id}`
 	end,
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 })

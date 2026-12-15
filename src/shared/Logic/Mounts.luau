@@ -287,6 +287,7 @@ end
 
 -- Skins (S97) -------------------------------------------------------------------------------------------------------
 
+<<<<<<< HEAD
 -- owner 2026-12-13: whether the mount look `skinId` may show on mount `mountId`: a mountskin made for that mount
 -- (Data/Cosmetics `mount`) that the account owns (`owned`; a free one counts).
 function Mounts.skinFits(skinId: string?, mountId: string, owned: { [string]: boolean }?): boolean
@@ -297,6 +298,8 @@ function Mounts.skinFits(skinId: string?, mountId: string, owned: { [string]: bo
 	return def.free == true or (owned ~= nil and owned[def.id] == true)
 end
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 -- The look of a mount with a mount skin: a shallow copy with new colour and material tables (the skin's values win),
 -- the mount's parts plus the skin's (no duplicates) and the skin's glow. Never changes the input (Data is frozen). A
 -- nil skin or a cosmetic of another kind gives an unchanged copy.
@@ -356,9 +359,12 @@ Mounts.TINT_FLOOR = 0.97
 -- cosmetic of another kind, no skin) gives nil and the texture stays as it is.
 function Mounts.coatTint(coat: string?, skin: Cosmetics.Def?): string?
 	local over = if skin and skin.kind == "mountskin" then skin.skin else nil
+<<<<<<< HEAD
 	if over and over.tint == false then
 		return nil
 	end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local want = channels(over and over.colors and over.colors.base)
 	local have = channels(coat)
 	if not want or not have then

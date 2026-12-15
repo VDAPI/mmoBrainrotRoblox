@@ -777,6 +777,7 @@ describe("S97 quest skins", function()
 	end)
 end)
 
+<<<<<<< HEAD
 -- owner 2026-12-13: every mount has its own looks (gear models), worn one per mount
 describe("Mounts: looks per mount", function()
 	it("every look names a real mount and every mount has at least four", function()
@@ -823,4 +824,6 @@ describe("Mounts: looks per mount", function()
 	end)
 end)
 
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 return nil

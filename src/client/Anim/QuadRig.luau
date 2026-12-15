@@ -7,7 +7,10 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+<<<<<<< HEAD
 local MountGear = require(ReplicatedStorage.Shared.Util.MountGear)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local QuadMotion = require(ReplicatedStorage.Shared.Logic.QuadMotion)
 local QuadPose = require(ReplicatedStorage.Shared.Logic.QuadPose)
 local QuadRigs = require(ReplicatedStorage.Shared.Data.QuadRigs)
@@ -26,7 +29,10 @@ export type Rig = {
 	muzzleBone: Bone?,
 	muzzleAt: Vector3?, -- the shots' point in the bone's own frame
 	maxTurn: number?, -- the map's `maxTurn` (QuadRig.apply)
+<<<<<<< HEAD
 	mirrors: { { gear: Bone, body: Bone } }, -- owner 2026-12-13: gear bones copy the body bone of their name
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	applied: number?,
 }
 
@@ -48,6 +54,7 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 	if not root then
 		return nil
 	end
+<<<<<<< HEAD
 	-- owner 2026-12-13: the bones of a mount look's gear (Util/MountGear) are left out and follow their body bone
 	local byName: { [string]: Bone } = {}
 	local gearBones: { Bone } = {}
@@ -65,6 +72,12 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 		local body = byName[bone.Name]
 		if body then
 			table.insert(mirrors, { gear = bone, body = body })
+=======
+	local byName: { [string]: Bone } = {}
+	for _, item in look:GetDescendants() do
+		if item:IsA("Bone") and not byName[item.Name] then
+			byName[item.Name] = item
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		end
 	end
 	local map = QuadRigs.find(model, function(name: string): boolean
@@ -96,6 +109,7 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 	if not motion then
 		return nil
 	end
+<<<<<<< HEAD
 	local rig: Rig = {
 		kind = "quad",
 		skel = skel,
@@ -106,6 +120,10 @@ function QuadRig.new(look: Model, styleId: string, seed: number, model: string):
 		look = look,
 		mirrors = mirrors,
 	}
+=======
+	local rig: Rig =
+		{ kind = "quad", skel = skel, motion = motion, bones = byName, mod = QuadMotion, root = root, look = look }
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	rig.maxTurn = map.maxTurn
 	-- the mouth: the point is kept without the monster's root too (AnimLab's look, Vfx/MotionFx's breath read it)
 	local spec = map.muzzle
@@ -172,9 +190,12 @@ function QuadRig.apply(rig: Rig, posed: QuadPose.Posed)
 			bone.Transform = cf
 		end
 	end
+<<<<<<< HEAD
 	for _, pair in rig.mirrors do
 		pair.gear.Transform = pair.body.Transform
 	end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local muzzle, bone, at = rig.muzzle, rig.muzzleBone, rig.muzzleAt
 	if muzzle and bone and at and muzzle.Parent then
 		muzzle.WorldPosition = bone.TransformedWorldCFrame:PointToWorldSpace(at)
@@ -185,9 +206,12 @@ function QuadRig.clear(rig: Rig)
 	for _, bone in rig.bones do
 		bone.Transform = CFrame.identity
 	end
+<<<<<<< HEAD
 	for _, pair in rig.mirrors do
 		pair.gear.Transform = CFrame.identity
 	end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 end
 
 return QuadRig

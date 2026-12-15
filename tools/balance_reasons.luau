@@ -177,7 +177,10 @@ return {
 		["Data/Skills/Build"] = "sklejka",
 		["Data/*/Types"] = "typy",
 		["Data/Terrain/*"] = "wygląd",
+<<<<<<< HEAD
 		["Data/BossGates"] = "wygląd", -- 2026-12-13: the boss gates' themes, effects and arrival scene
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		["Data/Town/*"] = "wygląd",
 		["Data/CaveShapes"] = "wygląd",
 		["Data/CaveMouth"] = "wygląd", -- studio review 2026-10-21: the rock slabs of a cave mouth on a region map
@@ -4592,6 +4595,7 @@ return {
 				session = "S125",
 				why = "weekly ranking (DESIGN-17 §5): brackets 1-19 / 20-44 / 45-69 / 70-100 follow the region bands, so new characters compete with their peers",
 			},
+<<<<<<< HEAD
 			{
 				session = "2026-12-13",
 				why = "owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances",
@@ -4602,16 +4606,21 @@ return {
 				session = "2026-12-13",
 				why = "new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown)",
 			},
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		},
 		["Leaderboards:WEEK_REWARDS*"] = {
 			{
 				session = "S125",
 				why = "top 3 weekly rewards 100/50/25 Dragon Shards = cosmetic currency, about one premium skin per month for a weekly winner, no stats (DESIGN-17 §0.2); the timed title lasts 7 days from the next Monday",
 			},
+<<<<<<< HEAD
 			{
 				session = "2026-12-13",
 				why = "owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700)",
 			},
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		},
 		-- S126 (DESIGN-17 §6): the ranked arena
 		["Arena:ELO*"] = {
@@ -4736,10 +4745,13 @@ return {
 				session = "S130",
 				why = "the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0)",
 			},
+<<<<<<< HEAD
 			{
 				session = "2026-12-15",
 				why = "PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer",
 			},
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		},
 		-- S127 (DESIGN-17 §6): the arena server map; its level range is the arena's brackets (not a hunting ground)
 		["Maps:byId.arena_pit*"] = {
@@ -8997,12 +9009,15 @@ return {
 				why = "owner 2026-12-11: armour x2.2 (Warrior ~37%), monster damage compensated (physical monster hits on players x1.15, PvP keeps x1)",
 			},
 		},
+<<<<<<< HEAD
 		["Market:Mail.maxParcelsGame"] = {
 			{
 				session = "2026-12-15",
 				why = "audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only",
 			},
 		},
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		["Combat:pvp.armor"] = {
 			{
 				session = "2026-12-11",

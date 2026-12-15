@@ -33,7 +33,11 @@ end
 local SKILLS: { SkillDef } = {
 	{ id = "wisdom", icon = "☆", stat = "expBonus", perLevel = 2, costs = costs(1.2) },
 	{ id = "fortune", icon = "💰", stat = "goldBonus", perLevel = 3, costs = costs(1) },
+<<<<<<< HEAD
 	{ id = "healer", icon = "♥", stat = "potionDiscount", perLevel = 4, costs = costs(0.6) },
+=======
+	{ id = "healer", icon = "✚", stat = "potionDiscount", perLevel = 4, costs = costs(0.6) },
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	{ id = "expansion", icon = "🚩", stat = "members", perLevel = 5, costs = costs(0.8), maxLevel = 5 },
 	{ id = "luck", icon = "☘", stat = "dropBonus", perLevel = 1, costs = costs(1.2) },
 } :: any

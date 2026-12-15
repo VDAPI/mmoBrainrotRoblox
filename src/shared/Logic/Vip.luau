@@ -141,7 +141,11 @@ Vip.BENEFITS = table.freeze({
 		},
 	},
 	{ key = "recall", icon = "↩", args = { min = Config.Vip.freeRecallCooldown // 60 } },
+<<<<<<< HEAD
 	{ key = "respawn", icon = "♥", args = { n = Config.Vip.freeRespawnsPerDay } },
+=======
+	{ key = "respawn", icon = "✚", args = { n = Config.Vip.freeRespawnsPerDay } },
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	{ key = "month", icon = "❖" },
 } :: { Benefit })
 

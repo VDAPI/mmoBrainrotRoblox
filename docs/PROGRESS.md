@@ -23,7 +23,11 @@
 - Walka i balans 1–100: wzory w `Logic`, model `tests/Balance.luau`, raport `docs/BALANS.md` (generowany), księga
   powodów `tools/balance_reasons.luau`; bossowie lochów z harmonogramem (`Logic/BossSchedule`), boss świata (S149).
 - Przedmioty: rzadkości do Mitycznych, linie premii, cechy i efekty przedmiotów (S62–S68, S134g), ulepszanie +0..+9,
+<<<<<<< HEAD
   przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło w Wielkiej Kuźni (Mistrz Oręża, Zbrojmistrzyni, Jubiler; Dorgan tylko ulepsza).
+=======
+  przemiana linii (S134j), transmog (S154), łup Elity II (S134h), rzemiosło u kowala.
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 - Treść: fabuła z przerywnikami (S102–S105), questy poboczne regionów (S106–S108), rozmowy i towarzysze (S101b),
   zlecenia łowieckie i sklep Łowczego (S99, S134k), budżet EXP questów (S98, S109), wydarzenia świata i Inwazja (S101),
   Krwawy Księżyc (S129), nagroda za logowanie (S100), osiągnięcia (S151; od 2026-12-09 wstrzymane, okno to księga
@@ -95,8 +99,12 @@
 - **Stroje warstwowe (2026-12-11):** 10 warstw `lc_*` w `Assets.Layered` (zaimportowane, rozłożone 2026-12-12; miejsce
   czeka na Ctrl+S właściciela): mag, kapłan i łowca noszą szaty warstwowe. Nieobejrzane w Studio Play: klatki ciała na
   żywej postaci (porównać `WrapTarget` z `BlockyCharacter`), własne wagi przy chodzeniu, suwaki ciała, części zestawu
+<<<<<<< HEAD
   nad szatą. Podglądy w oknach i posągi pokazują sztywny zestaw. 2026-12-13: warstwy i kopie `lr_*` dwustronne
   (`DoubleSided`, ustawione przez MCP; miejsce czeka na Ctrl+S właściciela).
+=======
+  nad szatą. Podglądy w oknach pokazują sztywny zestaw.
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 - **Stroje z arkusza (2026-12-12):** 40 strojów w garderobie (12 modeli `kit_lc_*`, każda klasa); 12 zestawów w
   `Assets.ClassLooks` i 60 warstw w `Assets.Layered` zaimportowane i rozłożone (komplet sprawdzony przez MCP: 15/15
   wyglądów, klatki warstw w łańcuchu). Nieobejrzane w Studio Play: kołysanie peleryn, pół fraka i tabardów, hełm

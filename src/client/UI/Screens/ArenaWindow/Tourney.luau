@@ -25,7 +25,10 @@ local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local RewardChips = require(script.Parent.RewardChips)
+<<<<<<< HEAD
 local Schedule = require(ReplicatedStorage.Shared.Logic.Schedule)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -182,6 +185,7 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			phase, startAt = t.phase :: Tourney.Phase, tonumber(t.startAt) :: number
 		end
 		local times = Tourney.times(startAt)
+<<<<<<< HEAD
 		add(label(
 			s,
 			0,
@@ -193,6 +197,22 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			Theme.Paper.Heading,
 			Theme.Fonts.BodyBold
 		))
+=======
+		add(
+			label(
+				s,
+				0,
+				`📅 {Text.get(
+					use,
+					"tourney.when",
+					{ utc = ClockText.hhmm(startAt, true), ["local"] = ClockText.hhmm(startAt, false) }
+				)}`,
+				Theme.TextSize.Body,
+				Theme.Paper.Heading,
+				Theme.Fonts.BodyBold
+			)
+		)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		local at = if phase == "idle"
 			then times.open
 			elseif phase == "signup" then times.close
@@ -345,6 +365,7 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 	local rewardsBody = scope:Computed(function(use, s: Scope): any
 		local items: { any } =
 			{ s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }) }
+<<<<<<< HEAD
 		local info = use(props.Info)
 		local players = if type(info) == "table"
 				and type(info.count) == "number"
@@ -352,6 +373,9 @@ local function TourneyTab(scope: Scope, props: Props): Instance
 			then info.count
 			else nil
 		for _, row in RewardChips.tourney(use, s, 1, players) do
+=======
+		for _, row in RewardChips.tourney(use, s, 1) do
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			table.insert(items, row)
 		end
 		local st = use(mine)

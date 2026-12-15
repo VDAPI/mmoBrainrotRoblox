@@ -12,7 +12,10 @@
 -- tinted toward the skin's base colour (Logic/Mounts.coatTint over the mount's look base, through LookBuild.recolor,
 -- the tint of Data/MonsterAssetVariants); a skin lighter than the coat leaves the texture as it is. preview() builds a
 -- still copy for the wardrobe and the mounts window (no tag: the AnimationController leaves it alone).
+<<<<<<< HEAD
 -- Owner 2026-12-13: a look with `mount` = this mount also puts its skinned gear on the real model (Util/MountGear).
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,7 +24,10 @@ local Anatomy = require("../Logic/Anatomy")
 local Cosmetics = require("../Data/Cosmetics")
 local LookBuild = require("./LookBuild")
 local MountData = require("../Data/Mounts")
+<<<<<<< HEAD
 local MountGear = require("./MountGear")
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 local Mounts = require("../Logic/Mounts")
 
 local MountLook = {}
@@ -134,10 +140,13 @@ function MountLook.build(id: string, rootHalf: number, opts: Options?): (Model?,
 	local model, seat = fromAsset(id, rootHalf)
 	if model and skin then
 		paintAsset(model, skin, def.look.colors.base)
+<<<<<<< HEAD
 		-- owner 2026-12-13: a look made for this mount brings its gear (Util/MountGear)
 		if skin.mount == id then
 			MountGear.attach(model, skin)
 		end
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	if not model then
 		-- Data/Mounts.Look is the same shape as Anatomy.Look without the monster-only fields

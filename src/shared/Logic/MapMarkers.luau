@@ -64,9 +64,12 @@ local SERVICE_CATEGORY: { [string]: string } = {
 	expreset = "shop", -- owner 2026-12-08: the Monk of Oblivion (a paid service)
 	expfreeze = "shop", -- owner 2026-12-10: the Monk of Oblivion
 	blacksmith = "smith",
+<<<<<<< HEAD
 	weaponsmith = "smith", -- owner 2026-12-15: the Great Forge's crafters
 	armorer = "smith",
 	jeweler = "smith",
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	deposit = "bank",
 	mail = "bank",
 	auction = "bank",

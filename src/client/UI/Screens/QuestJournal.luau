@@ -595,7 +595,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							s:New("TextLabel")({
 								Size = UDim2.new(1, if button then -(REPLAY_WIDTH + 8) else 0, 1, 0),
 								BackgroundTransparency = 1,
+<<<<<<< HEAD
 								Text = `✓ {Text.get(use, `quest.{finished.id}.title`)}`,
+=======
+								Text = `✔ {Text.get(use, `quest.{finished.id}.title`)}`,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 								TextTruncate = Enum.TextTruncate.AtEnd,
 								FontFace = Theme.Fonts.Body,
 								TextSize = Theme.TextSize.Small,
@@ -699,7 +703,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						label(
 							s,
 							0,
+<<<<<<< HEAD
 							`✓ {Text.get(use, `quest.{quest.id}.title`)}`,
+=======
+							`✔ {Text.get(use, `quest.{quest.id}.title`)}`,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 							Theme.Fonts.BodyMedium,
 							Theme.TextSize.Small,
 							Theme.Paper.Success
@@ -992,7 +1000,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							then Text.get(use, "quest.card.ready")
 							else Text.get(use, "quest.card.level", { level = contract.level }),
 						StatusTone = if done then "success" else "muted",
+<<<<<<< HEAD
 						Summary = if done then `✓ {Text.get(use, "contract.whereTurnIn.short")}` else nil,
+=======
+						Summary = if done then `✔ {Text.get(use, "contract.whereTurnIn.short")}` else nil,
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 						SummaryTone = "success",
 						Rows = QuestText.rows(use, contract.objectives, taken.entry.progress),
 						Reward = contract.reward,

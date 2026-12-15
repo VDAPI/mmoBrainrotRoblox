@@ -357,10 +357,13 @@ local city: Types.City = {
 		teacher = { x = -100, z = -134, facing = 180, at = "swiatynia" },
 		guildmaster = { x = -150, z = -122, facing = 270, at = "gildia" },
 		blacksmith = { x = -160, z = 32, facing = 0, at = "kuznia" },
+<<<<<<< HEAD
 		-- owner 2026-12-15: the Great Forge's crafters beside Dorgan (the city build thread may move them with the forge)
 		weaponsmith = { x = -174, z = 32, facing = 0, at = "kuznia", noSign = true },
 		armorer = { x = -152, z = 24, facing = 0, at = "kuznia", noSign = true },
 		jeweler = { x = -166, z = 23, facing = 0, at = "kuznia", noSign = true },
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 		fence = { x = -126, z = 33, facing = 0, at = "zbrojownia" },
 		alchemist = { x = -200, z = 22, facing = 180, at = "apteka" },
 		guard1 = { x = 270, z = -16, facing = 270 },

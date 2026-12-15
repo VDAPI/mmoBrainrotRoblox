@@ -15,7 +15,10 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
+<<<<<<< HEAD
 local TourneyLogic = require(ReplicatedStorage.Shared.Logic.Tourney)
+=======
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 local Children = Fusion.Children
 
@@ -23,7 +26,11 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 type Use = Fusion.Use
 
 -- What a reward gives (the fields of Data/Arena SeasonReward and TourneyReward the chips show).
+<<<<<<< HEAD
 export type Reward = { title: string?, titleDays: number?, cosmetics: { string }?, shards: number?, upTo: boolean? }
+=======
+export type Reward = { title: string?, titleDays: number?, cosmetics: { string }?, shards: number? }
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 
 export type Chip = {
 	kind: "dragon" | "token" | "title" | "cosmetic" | "text",
@@ -184,11 +191,15 @@ function RewardChips.of(use: Use, reward: Reward, titleName: string?): { Chip }
 		table.insert(chips, { kind = "cosmetic", text = if def then Text.get(use, def.nameKey) else id, cosmetic = id })
 	end
 	if (reward.shards or 0) > 0 then
+<<<<<<< HEAD
 		local n = Format.number(reward.shards or 0)
 		table.insert(
 			chips,
 			{ kind = "dragon", text = if reward.upTo then Text.get(use, "tourney.rewards.upTo", { n = n }) else n }
 		)
+=======
+		table.insert(chips, { kind = "dragon", text = Format.number(reward.shards or 0) })
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	end
 	return chips
 end
@@ -202,6 +213,7 @@ function RewardChips.tourneyArgs(): { [string]: any }
 			days = r.titleDays or 0
 		end
 	end
+<<<<<<< HEAD
 	return {
 		days = days,
 		tokens = Arena.TOURNEY.participantTokens,
@@ -214,6 +226,13 @@ end
 -- The place shards scale with the players at the start (Logic/Tourney.shardShare, owner 2026-12-11): with `players`
 -- known (the count signed in the bracket) the chip shows the share it would pay now, otherwise "up to" the full sum.
 function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?): { Instance }
+=======
+	return { days = days, tokens = Arena.TOURNEY.participantTokens }
+end
+
+-- The tournament's place rows (Data/Arena.TOURNEY.rewards) and the line of every fighter, LayoutOrder from `first`.
+function RewardChips.tourney(use: Use, s: Scope, first: number): { Instance }
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 	local rows: { Instance } = {}
 	for i, r in Arena.TOURNEY.rewards do
 		local title = if r.title then TitleData.get(r.title) else nil
@@ -228,6 +247,7 @@ function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?
 				s,
 				first + i - 1,
 				`{medal} {name}`,
+<<<<<<< HEAD
 				RewardChips.of(use, {
 					title = r.title,
 					titleDays = r.titleDays,
@@ -237,6 +257,13 @@ function RewardChips.tourney(use: Use, s: Scope, first: number, players: number?
 						else r.shards,
 					upTo = players == nil,
 				}, if title then Text.get(use, title.nameKey) else nil)
+=======
+				RewardChips.of(
+					use,
+					{ title = r.title, titleDays = r.titleDays, cosmetics = r.cosmetics, shards = r.shards },
+					if title then Text.get(use, title.nameKey) else nil
+				)
+>>>>>>> 051b789 (Cleanup: remove 29 functions nothing calls (game, tests, tools), docs/STUDIO-PORZADKI.md (unused place folders for the owner), CLAUDE.md points to MAPA-KODU and NetCall)
 			)
 		)
 	end
