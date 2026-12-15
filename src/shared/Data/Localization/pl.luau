@@ -1741,8 +1741,8 @@ return {
 	["gather.picking"] = "Zbieranie…",
 	["gather.got"] = "+{n} {name}",
 	["gather.interrupted"] = "Zbieranie przerwane.",
-	["gather.depleted"] = "Nic tu nie zostało.",
-	["gather.busy"] = "Ktoś inny już tu zbiera.",
+	["gather.depleted"] = "Już to zebrałeś. Wróć później.",
+	["gather.back"] = "Wraca za {t}", -- owner 2026-12-15: over a node this player gathered (P1)
 	["gather.already"] = "Już coś robisz.",
 	["gather.needTool.pickaxe"] = "Potrzebujesz Kilofa w plecaku.",
 	["gather.needTool.fishing_rod"] = "Potrzebujesz wędki w plecaku.",

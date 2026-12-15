@@ -1741,8 +1741,8 @@ return {
 	["gather.picking"] = "Gathering…",
 	["gather.got"] = "+{n} {name}",
 	["gather.interrupted"] = "Gathering interrupted.",
-	["gather.depleted"] = "Nothing left here.",
-	["gather.busy"] = "Someone else is gathering here.",
+	["gather.depleted"] = "You gathered this already. Come back later.",
+	["gather.back"] = "Back in {t}", -- owner 2026-12-15: over a node this player gathered (P1)
 	["gather.already"] = "You are already busy.",
 	["gather.needTool.pickaxe"] = "You need a Pickaxe in your backpack.",
 	["gather.needTool.fishing_rod"] = "You need a fishing rod in your backpack.",

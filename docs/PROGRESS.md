@@ -68,6 +68,9 @@
 
 - **Pety A (2026-12-15):** bez atutów poz. 15 / 30, pet bez prawdziwego HP (nie obrywa, nie wycofuje się), Żaba
   za 20 wygranych pojedynków zamiast questu bagiennego (DECYZJE). Nieobejrzane w Studio Play.
+- **Zbieranie (2026-12-15, audyt R01 P1–P3):** węzły osobiste, błysk i obrys, kilof z części i pozy zbierania
+  nieobejrzane w Studio Play (kąty kilofa, przyklęk, wielkość błysku). Mapa świata nadal pokazuje wyczerpane węzły jak
+  pełne (minimapa już szarzy); P4–P8 audytu czekają.
 - **Przełącznik awatar Roblox / strój z gry (2026-12-11):** nieobejrzany w Studio Play (awatar z własnym ciałem i
   ubraniem, przyciski w garderobie, wyłączone suwaki ciała).
 - **/film (2026-12-10):** kamera do nagrań promocyjnych (`Data/FilmShots`, `FilmController`) nieuruchomiona w Roblox

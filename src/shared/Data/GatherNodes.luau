@@ -1,6 +1,7 @@
 --!strict
 -- Gathering nodes (DESIGN §12): ore veins (pickaxe, 2.5 s, respawn 60 s), herb bushes (no tool, 1.5 s,
--- respawn 45 s) and fishing spots (rod, minigame — see Data/Fish). Respawn is per server.
+-- respawn 45 s) and fishing spots (rod, minigame — see Data/Fish). Respawn is per player (2026-12-15: a gathered
+-- node is spent only for the player who gathered it, Services/GatherService, Logic/GatherSpot).
 
 export type LootEntry = { id: string, min: number, max: number, chance: number }
 
@@ -11,7 +12,7 @@ export type NodeKind = {
 	category: Category,
 	tool: string?, -- item id required in the backpack
 	time: number, -- hold time (s); fishing uses the minigame instead
-	respawn: number, -- seconds hidden after gathering
+	respawn: number, -- seconds a gathered node stays spent for the player who gathered it
 	loot: { LootEntry },
 	level: number, -- region level, for map placement (S08)
 	look: { shape: "rock" | "bush" | "water", color: string, accent: string },

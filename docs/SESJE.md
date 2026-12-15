@@ -17162,3 +17162,13 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - UI: `CharacterWindow/PowerCard` (nowy), `StatPreview` (nowy, wspólny podgląd), `DerivedList`, `StatAllocator`, `init`;
   toast awansu „Punkty rozdane wg kierunku” (`EffectsController`). Teksty PL/EN (`stat.*.effect`, `character.*`).
 - Nie zrobione: P6 (profil z „Porównaj ze mną”), P7 (tytuły do zdobycia), P8 (toast z „Rozdaj”).
+## AUD-zbieranie (2026-12-15)
+- Audyt R01 zbieranie, P1–P3 (polecane opcje). P1 węzły osobiste: `GatherService` (bez znikania dla wszystkich i bez
+  „ktoś już tu zbiera”, `spent` po UserId + stan `gatherSpent`, atrybut `Spot`, `/nodes respawn` czyści wszystkim),
+  `Logic/GatherSpot` (klucz miejsca, wygląd wyczerpany, zegar), `GatherController` (przyciemnienie, zegar nad węzłem,
+  podpowiedź wyłączona). P2: `GatherController` (błysk, obrys najbliższego), `Hud/Minimap` (⛏ / 🌿, szare wyczerpane),
+  `Data/GatherLooks` (`spent`, `glint`, `near`). P3: `Util/PickBuild`, `Logic/GatherPose`,
+  `Controllers/GatherLookController`, `AnimationController.Gesture`, klucze `gather.ore` / `gather.herb` w `Data/Sfx`;
+  zaślepka kilofa usunięta. Teksty `gather.back`, `gather.depleted` (PL/EN), `gather.busy` usunięty. DESIGN §12.
+  Test `tests/gatherspot.spec`.
+- Bez przeglądu w Studio (kąty pozy kilofa i przyklęku, wielkość błysku do oceny na żywo).

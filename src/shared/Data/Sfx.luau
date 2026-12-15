@@ -177,6 +177,9 @@ local defs: { [string]: Def } = {
 	-- Defence: a blocked blow, a miss or a dodge (also an absorbed / immune hit, quieter).
 	["block"] = d("shield block metal clang", 0.55, 60, { ids = { "rbxassetid://12222225" } }),
 	["miss"] = d("whoosh miss air short", 0.4, 60, { ids = { "rbxassetid://15674975792" } }),
+	-- 2026-12-15 (audit R01 zbieranie P3): a pickaxe blow on rock and a plant pulled up (GatherLookController)
+	["gather.ore"] = d("pickaxe hit rock stone mining chip", 0.55, 60),
+	["gather.herb"] = d("plant pull leaves rustle grass", 0.5, 50, { ids = { "rbxassetid://15675037413" } }),
 	-- Skills: the default of each kind (Logic/SfxRules.KIND_DEFAULT) and the own keys of the sample.
 	["skill.default.strike"] = d(
 		"heavy sword slash impact",
@@ -768,6 +771,7 @@ local UPLOADS: { [string]: { string } } = {
 	["hit.armor"] = series("vs_hit_armor", 2),
 	["hit.wood"] = { "vs_hit_wood_1" },
 	["hit.stone"] = series("vs_hit_stone", 2),
+	["gather.ore"] = series("vs_hit_stone", 2),
 	["hit.bone"] = { "vs_hit_bone_1" },
 	["hit.slime"] = { "vs_hit_slime_1" },
 	["hit.crit"] = { "vs_hit_crit_1" },

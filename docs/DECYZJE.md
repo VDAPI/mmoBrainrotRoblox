@@ -7314,3 +7314,6 @@
   Zapomnienia, cena na poziomie) pod (i) sekcji. Auto-rozdawanie wg planu kierunku przy awansie (`character.autoStats`,
   `SetAutoStats`, `StatService.AutoAllocate`): pytanie 2 audytu wg rekomendacji, czyli włączone do 10. poziomu bez wyboru,
   od 10. jedno pytanie „Rozdawać dalej samemu?”, przełącznik zawsze pod ręką, gdy jest włączone.
+- 2026-12-15 (właściciel przyjął audyt R01 zbieranie P1–P3): węzły rud i ziół są osobiste. Zebrany węzeł gaśnie tylko u tego gracza (żyła wybrana do skały, ścięta roślina, zegar „Wraca za 0:42”, szary znaczek na minimapie) na czas odnowienia (60 / 45 s), inni widzą go pełnym i mogą zbierać ten sam węzeł naraz (`Logic/GatherSpot`, stan `gatherSpent`, pamięć serwera po UserId).
+- 2026-12-15 (P2): każda ruda i zioło co chwilę błyska gwiazdką w kolorze surowca, najbliższy węzeł w zasięgu ma ciepły obrys, na minimapie ⛏ / 🌿 (`Data/GatherLooks.glint` / `near`).
+- 2026-12-15 (P3): kopanie to prawdziwy kilof w ręce (`Util/PickBuild`, z części: w repo nie ma modelu kilofa, a kilof potworów to dwa klocki) i 3 uderzenia z odpryskami, iskrami i dźwiękiem kamienia; zioła: przyklęk, szarpnięcie i zerwanie z liśćmi; przy sukcesie kawałek rudy / gałązka leci do gracza. Broń (i wędka) chowa się na czas zbierania (`Logic/GatherPose`, `GatherLookController`).
