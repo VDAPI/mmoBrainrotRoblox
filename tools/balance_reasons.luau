@@ -9391,7 +9391,7 @@ return {
 				why = "owner accepted audit arena_ranking P5: Bronze loses its title (titles from Silver), gets 50 Arena Tokens (one day of matches, outside the week cap); the frame and aura of every tier come from a set that turns each month (SEASON_LOOKS), looks only, no stats",
 			},
 		},
-			-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
+		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["QuestSpawnRules:*"] = {
 			{
 				session = "2026-12-15",
@@ -9709,6 +9709,37 @@ return {
 			{
 				session = "2026-12-15",
 				why = "lochy-R01 (owner 2026-12-15, Morvane P8): the Warrior's named piece of Morvane, Crypt Warden's Plate (heavy armour, 45)",
+			},
+		},
+		-- przedmioty/slot
+		["Rarities:get.f(1).frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:get.f(20).frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[2].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[3].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
+			},
+		},
+		["Rarities:list[4].frame.pips"] = {
+			{
+				session = "2026-12-15",
+				why = "audyt-plecak2: rarity diamonds on the slot (look only, not balance): Unique 1 ... Mythic 4, a second sign besides colour",
 			},
 		},
 	} :: { [string]: { Reason } },

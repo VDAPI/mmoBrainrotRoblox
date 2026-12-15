@@ -50,9 +50,9 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 	local def = Items.get(item.id)
 	local rarity = Rarities.get(item.rarity)
 	local mythic = rarity.id >= Rarities.MYTHIC
-	local accent = rarity.color
-	local accentText = ItemText.rarityName(rarity.id, "paper") -- the rarity's name colour on the card (the dark board)
-	local colors = rarity.frame.gradient or { accent, accent }
+	-- audyt-plecak2 (P4): the rarity's one name / frame colour (Rarities.nightHex: Mythic's red, not a salmon)
+	local accentText = ItemText.rarityName(rarity.id, "paper")
+	local colors = { rarity.nightColor, if rarity.frame.gradient then rarity.frame.gradient[2] else rarity.nightColor }
 	local frameGradient = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, colors[1]),
 		ColorSequenceKeypoint.new(0.5, colors[2]),
@@ -83,13 +83,19 @@ local function LegendReveal(scope: Scope, props: Props): Instance
 	task.spawn(function()
 		task.wait(if mythic then 1.0 else 0.6)
 		glow:set(1)
-		if mythic then
+		-- audyt-plecak2 (P5): the loot's own sounds (Data/Sfx, existing ids only) instead of the everyday level-up: a
+		-- Mythic opens with the item fanfare, the last bonus lands with the rare-item chime
+		if mythic and not Sounds.key("ui.loot.legendary") then
 			Sounds.play("levelUp")
 		end
 		for i = 1, steps do
 			task.wait(if mythic then MYTHIC_STEP else REVEAL_STEP)
 			revealed:set(i)
-			Sounds.play(if i == steps then "levelUp" else "open")
+			if i < steps then
+				Sounds.play("open")
+			elseif not Sounds.key("ui.loot.rare") then
+				Sounds.play("levelUp")
+			end
 		end
 	end)
 
@@ -290,12 +296,12 @@ local function backdrop(item: Types.ItemInstance): { color: Color3, transparency
 end
 
 -- The card's summary (UI/Notify.card): the title ("Legendary item!", a mythic's or the first drop's own), the item's
--- name and the rarity's colour.
+-- name and the rarity's name colour (audyt-plecak2 P4: >= 4.5:1 on the iron card, was the raw frame colour 3.6:1).
 local function summary(item: Types.ItemInstance, titleKey: string?): (string, string, Color3)
 	local rarity = Rarities.get(item.rarity)
 	local mythic = rarity.id >= Rarities.MYTHIC
 	local title = Text.now(titleKey or (if mythic then "reveal.titleMythic" else "reveal.title"))
-	return title, ItemText.name(item.id, item.up, item.el), rarity.color
+	return title, ItemText.name(item.id, item.up, item.el), ItemText.rarityName(rarity.id, "iron")
 end
 
 return { view = LegendReveal, summary = summary, backdrop = backdrop }
