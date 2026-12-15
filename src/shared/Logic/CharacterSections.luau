@@ -22,8 +22,10 @@ function CharacterSections.setsShown(level: number?, buildSlot: number?): boolea
 	return (level or 1) >= CharacterSections.SETS_LEVEL or buildSlot == 2
 end
 
-function CharacterSections.titlesShown(unlocked: number): boolean
-	return unlocked > 0
+-- powroty/tytuly 2026-12-15: `titles` = the titles of the catalog (every title the character can wear, locked ones
+-- too), so the picker shows from the start; it was the unlocked count.
+function CharacterSections.titlesShown(titles: number): boolean
+	return titles > 0
 end
 
 -- The title key of the sets and title section: what it holds right now (nil: the section does not show).

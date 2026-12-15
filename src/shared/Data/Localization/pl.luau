@@ -2856,7 +2856,7 @@ return {
 	["title.pick.preview"] = "Podgląd nad głową",
 	["title.pick.wear"] = "Noś tytuł",
 	["title.pick.takeOff"] = "Zdejmij tytuł",
-	["title.pick.notYet"] = "Jeszcze nie zdobyty",
+	["title.pick.notYet"] = "Nie zdobyty",
 	["title.pick.worn"] = "Nosisz ten tytuł",
 	["title.pick.secret"] = "???",
 	["title.pick.secretSrc"] = "Sekretny tytuł. Odkryjesz go grą.",
