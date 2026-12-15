@@ -84,3 +84,8 @@ Gałąź `powroty/przepustka`. Raport: `docs/zespol/powroty/audyt/przepustka/RAP
 - HUD ❖ dalej pokazuje się tylko z nagrodą do odebrania (decyzja właściciela z 2026-10-31 o mniejszym HUD); postęp
   widać na cienkim pasku pod nim i w kafelku menu.
 - Rekompensata dla kupujących za 800 ◆ (jeśli właściciel chce): poza zakresem.
+
+## Scalenie z main: Pety A (2026-12-15, `merge-powroty`)
+- Pety A wymagają kategorii i wzrostu każdego peta. 5 petów sezonowych przepustki dostało je w `Data/PetLevels` poniżej
+  darmowego najlepszego w kategorii: snowpup skarb (złoto 2→12, mróz 2→6), icewolf droga (ruch 2→8, mróz 3→6), wolfpup
+  droga (ruch 1→7, łup 1→4), nightowl łowy (EXP 1→6, błyskawica 2→6), duskwolf skarb (złoto 2→11, ogień 3→6).

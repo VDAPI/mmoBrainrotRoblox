@@ -174,6 +174,7 @@ local function cell(
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				-- start-R02 (audit "start_wow" P6): the chests (milestone fields 7/14/21/28) are the goals, framed in brass from day 1
 				Color = scope:Computed(function(use): Color3
 					if use(isToday) then
 						return Theme.Brass.Bright

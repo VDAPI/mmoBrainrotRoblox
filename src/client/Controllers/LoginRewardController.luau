@@ -10,12 +10,17 @@
 --                  line of the M zone whose tap opens a sheet with "Odbierz". EntryController decides when (after the
 --                  loading screen, a cutscene and the tutorial; once per UTC day and calendar state in this session).
 --   the window     "login": the 28 fields (UI/Screens/LoginReward), from the card, the ☆ or the menu tile.
+-- start-R02 (audit "start_wow" P6, owner 2026-12-15: "okno nagrody dnia otwiera się samo raz, pierwszego dnia po
+-- samouczku"), merged with the entry card: an account that never claimed a field gets the window itself instead of
+-- the card, once (saved: account.settings.seen "loginAuto", Logic/FirstTime), at the card's moment (after the tutorial);
+-- every later day it is the card.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local DayStreak = require(ReplicatedStorage.Shared.Logic.DayStreak)
 local EntryCard = require(script.Parent.Parent.UI.Screens.Hud.EntryCard)
+local FirstTimeState = require(script.Parent.Parent.UI.FirstTimeState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
 local LoginRewardWindow = require(script.Parent.Parent.UI.Screens.LoginReward)
@@ -149,6 +154,17 @@ function LoginRewardController.ShowCard(): Notify.Handle?
 		return nil
 	end
 	shownKey = keyNow()
+	if
+		LoginReward.sanitize(State.Get({ "account", "login" })).last == 0
+		and type(State.Get({ "account", "settings" })) == "table"
+		and not FirstTimeState.Seen.has("loginAuto")
+	then
+		-- start-R02: the very first reward opens its window once (the goal for tomorrow); EntryController waits for
+		-- it to close before the next greeting
+		FirstTimeState.Seen.set("loginAuto", true)
+		LoginRewardController.Open()
+		return nil
+	end
 	local level = tonumber(State.Get({ "character", "level" })) or 1
 	local class = State.Get({ "character", "class" })
 	local classId = if type(class) == "string" then class else ""

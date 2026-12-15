@@ -183,6 +183,16 @@ deed(
 	{ after = "elite_500", reward = { cosmetic = "frame_elitehunter" } }
 )
 deed("elite2_10", "combat", "bronze", "elite2Kills", 10, { reward = { cosmetic = "dye_onyx" } })
+-- owner 2026-12-15 (pets variant A, merged into the Chronicle): the free way to the fox (Data/PetLevels.FREE; the pet
+-- is granted by AchievementService and stays for sale, so the deed's own reward is a title)
+deed(
+	"pet_treasurer",
+	"combat",
+	"silver",
+	"elite2Kills",
+	50,
+	{ after = "elite2_10", reward = { title = "kr_foxfriend" } }
+)
 deed("elite2_100", "combat", "silver", "elite2Kills", 100, { after = "elite2_10", reward = { title = "kr_elitebane" } })
 deed(
 	"elite2_300",
@@ -199,6 +209,8 @@ deed("pvp_10", "combat", "bronze", "pvpKills", 10, { reward = { cosmetic = "emot
 deed("pvp_100", "combat", "silver", "pvpKills", 100, { after = "pvp_10", reward = { title = "kr_manhunter" } })
 deed("pvp_500", "combat", "gold", "pvpKills", 500, { after = "pvp_100", reward = { title = "kr_roadscourge" } })
 deed("duel_10", "combat", "bronze", "duelsWon", 10, { reward = { cosmetic = "emote_bow" } })
+-- owner 2026-12-15 (pets variant A): the free way to the frog (Data/PetLevels.FREE), as pet_treasurer
+deed("pet_duelist", "combat", "silver", "duelsWon", 20, { after = "duel_10", reward = { title = "kr_marshking" } })
 deed("duel_50", "combat", "silver", "duelsWon", 50, { after = "duel_10", reward = { title = "kr_firstblade" } })
 deed("arena_25", "combat", "silver", "arenaWins", 25, { reward = { title = "kr_crowdfavourite" } })
 deed("arena_200", "combat", "gold", "arenaWins", 200, { after = "arena_25", reward = { title = "kr_sandlord" } })

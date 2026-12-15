@@ -1006,6 +1006,18 @@ local specs: { TitleSpec } = {
 		rarity = "rare",
 	},
 	{
+		id = "kr_foxfriend",
+		nameKey = "title.kr_foxfriend",
+		req = { kind = "achievement", id = "pet_treasurer" },
+		rarity = "rare",
+	},
+	{
+		id = "kr_marshking",
+		nameKey = "title.kr_marshking",
+		req = { kind = "achievement", id = "pet_duelist" },
+		rarity = "rare",
+	},
+	{
 		id = "kr_chronicler",
 		nameKey = "title.kr_chronicler",
 		req = { kind = "achievement", id = "glory_1000" },

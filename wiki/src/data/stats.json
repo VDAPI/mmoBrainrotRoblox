@@ -51,6 +51,7 @@
     {"decimals":0,"format":"pct","group":"other","id":"dropBonus","name":{"en":"Drop bonus","pl":"Bonus do dropu"},"order":35},
     {"decimals":0,"format":"pct","group":"other","id":"goldBonus","name":{"en":"Gold bonus","pl":"Bonus do złota"},"order":36},
     {"cap":50,"decimals":0,"format":"pct","group":"other","id":"potionDiscount","name":{"en":"Potion discount","pl":"Zniżka na mikstury"},"order":37},
-    {"cap":50,"decimals":0,"format":"pct","group":"other","id":"potionHeal","name":{"en":"Potion healing","pl":"Leczenie z mikstur"},"order":38}
+    {"cap":50,"decimals":0,"format":"pct","group":"other","id":"potionHeal","name":{"en":"Potion healing","pl":"Leczenie z mikstur"},"order":38},
+    {"cap":50,"decimals":1,"format":"pct","group":"other","id":"questDrop","name":{"en":"Quest item chance","pl":"Szansa na przedmiot do questu"},"order":39}
   ]
 }

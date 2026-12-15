@@ -17011,6 +17011,17 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `CurrencyIcon` + `UiPalette.currency.trophy`, `CombatService` (modyfikatory strzału i obrażeń przychodzących, Dodged),
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
+
+## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
+- Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
+  `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
+  `NamePools`, `Logic/NameGen`), samouczek (`Logic/TutorialRaid`, `server/TutorialRaid`, kroki i questy 1–6, pierwszy
+  łup w `LootController`), przewodnik (`Logic/StoryGuide`, `UI/StoryGuideState`, `LevelGiftController`, `MountService.Lend`),
+  awans (`UI/LevelUpCard`, `HudIntro`, `FirstTime*`, `Unlocks`, `HudReveal`, `LoginReward`), sceny (`IntroService`,
+  `IntroController`, `Vfx/IntroFx`, `Data/Cutscenes.INTRO`).
+- Przy scaleniu: `tools/WikiData/Bosses` czyta starty bossa świata `{ h, m }` (wikidump padał na main).
+- Brak: przegląd w Studio (ujęcia sceny, miejsca goblinów, karta awansu, kadry kreatora), logo i tło stylu C do wgrania
+  (haki w `src/first/Gate/Data.luau`), dźwięk dzwonu, questy Miry 1–6 bez „zabij X” (audyt godzina P7).
 ## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
 - Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
 - Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
@@ -17033,6 +17044,16 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
   (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
   własne ciosy −30%). Wszystko martwe przy hooku 0.
+
+## Pety A: poziomy i walka 2026-12-15
+Wariant A „Towarzysz z walki” (liczby R02 bez wierzchowców). Dane: `Data/PetLevels`, `Data/PetCombat`,
+`Data/PetTreats`, `Data/PetBonuses` (LIMITS, `atLevel`/`flatAt`), 3 przysmaki w `Items/Consumables`, Treserka
+(`Npcs`, `Town/npcExtra`, `NpcLooks`, `NpcStyles`, `Shops.trainer`), stat `questDrop`, 2 osiągnięcia. Logika:
+`Logic/PetProgress`. Serwer: `PetService` (PD z zabić / bossów / Łowów ×0,5, limity dnia, karmienie `PetFeed`, drop
+przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `ShopService` (limit dzienny),
+`QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
+błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
+`tests/petbonuses.spec.luau`.
 
 ## Powroty (2026-12-15): wdrożenie audytu pętli powrotu
 - Wątek „Ulepsz zadania dzienne i osiągnięcia”. Audyt: `docs/zespol/powroty/audyt/`, runda `audyt-powroty`; właściciel przyjął

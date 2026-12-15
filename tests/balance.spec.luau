@@ -2974,10 +2974,12 @@ T.describe("Login reward (S100)", function()
 		end
 	end)
 
-	T.it("T-LR5: the chest's Heroics are at most 5% of the D5 floor over a week of play", function()
+	-- start-R02 (owner 2026-12-15): the day 7 chest is always Heroic (the week's goal), so the cap is 30% (was 5%)
+	T.it("T-LR5: the chest's Heroics are at most 30% of the D5 floor over a week of play", function()
 		local chest = B.loginChest()
 		T.expect(chest.heroic + chest.unique).toBeNear(1, 1e-9)
-		T.expect(chest.heroicShare <= 0.05).toBe(true)
+		T.expect(chest.heroic >= 1 - 1e-9).toBe(true)
+		T.expect(chest.heroicShare <= 0.3).toBe(true)
 		print(
 			string.format(
 				"login chest: %.2f Heroic (%.1f%% of D5) and %.2f Unique (%.1f%%) a week",

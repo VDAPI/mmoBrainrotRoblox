@@ -14,6 +14,7 @@ local TextChatService = game:GetService("TextChatService")
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
+local LevelUpCard = require(script.Parent.Parent.UI.LevelUpCard)
 local Text = require(script.Parent.Parent.UI.Text)
 local Announcement = require(script.Parent.Parent.UI.Components.Announcement)
 local Notify = require(script.Parent.Parent.UI.Notify)
@@ -98,6 +99,10 @@ function NotificationController.Start()
 	Net.On("Toast", function(key: string, args: any, kind: any)
 		local safeKind: Toast.Kind = if type(kind) == "string" and KINDS[kind] then kind :: Toast.Kind else "info"
 		local resolved = escapeArgs(args)
+		-- start-R02: the level's gift lands on the level-up card (UI/LevelUpCard) instead of its own toast
+		if type(key) == "string" and LevelUpCard.absorb(key, resolved) then
+			return
+		end
 		local info = if type(key) == "string" and Locale.has(key .. ".info")
 			then Text.now(key .. ".info", resolved)
 			else nil

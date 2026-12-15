@@ -71,3 +71,12 @@ modelu), `docs/JAK-DODAC.md` (wpis „Co się zmieniło” + nowy wpis kalendarz
 - Wiki: `npm run data` (zmiana `Data/LoginReward`, `Cosmetics`, `Titles`).
 - Kosmetyki kamieni milowych to istniejące wyglądy ze sklepu; własny „Płaszcz Zmierzchu” i ślad kroków do wymodelowania
   (raport) wejdą do pul bez zmiany kodu.
+
+## Scalenie z main: start-R02 (2026-12-15, `merge-powroty`)
+- start-R02 („okno nagrody dnia otwiera się samo raz, pierwszego dnia po samouczku”, `loginAuto` w `account.settings.seen`)
+  połączone z kartą wejścia: konto, które nigdy nic nie odebrało, w chwili karty (po wczytaniu i samouczku,
+  EntryController) dostaje raz okno kalendarza zamiast karty; każdego kolejnego dnia jest karta z „Odbierz”. Toast
+  „nagroda czeka” z main nie wraca (zastąpiony kartą).
+- Skrzynia dnia 7 zawsze Bohaterska (start-R02) dotyczy skrzyń kalendarza 7/14/21/28 (ta sama `chest.rarity`, nadal 1 na
+  7 dni). Ramka mosiężna od 1. dnia: pola kamieni milowych (nasze). `NoticeQueue`: `welcome` (karta) przed `levelUp`
+  (pasek) i `unlock` z main.

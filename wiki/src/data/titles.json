@@ -126,6 +126,8 @@
     {"color":"#D2A6FF","id":"kr_fortress","name":{"en":"Fortress","pl":"Twierdza"},"req":{"desc":{"en":"Repel an invasion with nobody in the party dying.","pl":"Odeprzyj najazd tak, by nikt z drużyny nie zginął."},"kind":"achievement","name":{"en":"A Fortress without Losses","pl":"Twierdza bez Strat"}}},
     {"color":"#8EC5FF","id":"kr_quickaxe","name":{"en":"Quick Axe","pl":"Szybki Topór"},"req":{"desc":{"en":"Defeat Grimrok within 4 minutes.","pl":"Pokonaj Grimroka w 4 minuty."},"kind":"achievement","name":{"en":"Warchief in Four","pl":"Wódz w cztery minuty"}}},
     {"color":"#8EC5FF","id":"kr_unbowed","name":{"en":"Unbowed Company","pl":"Niezłomna Kompania"},"req":{"desc":{"en":"Defeat Grimrok with 3 or more players and no deaths.","pl":"Pokonaj Grimroka w co najmniej 3 osoby bez żadnej śmierci."},"kind":"achievement","name":{"en":"Nobody Fell","pl":"Nikt nie padł"}}},
+    {"color":"#8EC5FF","id":"kr_foxfriend","name":{"en":"Friend of the Fox","pl":"Przyjaciel Lisa"},"req":{"desc":{"en":"Defeat 50 Elite IIs. Reward: Fox.","pl":"Pokonaj 50 Elit II. Nagroda: Lisek."},"kind":"achievement","name":{"en":"Treasurer","pl":"Skarbnik"}}},
+    {"color":"#8EC5FF","id":"kr_marshking","name":{"en":"King of the Marsh","pl":"Król Mokradeł"},"req":{"desc":{"en":"Win 20 duels. Reward: Frog.","pl":"Wygraj 20 pojedynków. Nagroda: Żaba."},"kind":"achievement","name":{"en":"Swamp Wrestler","pl":"Bagienny Zapaśnik"}}},
     {"color":"#8EC5FF","id":"kr_chronicler","name":{"en":"Chronicler","pl":"Kronikarz"},"req":{"kind":"achievement"}},
     {"color":"#F2C14E","id":"kr_livinglegend","name":{"en":"Living Legend","pl":"Żywa Legenda"},"req":{"kind":"achievement"}}
   ]

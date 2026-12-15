@@ -42,6 +42,7 @@ local Bonuses = require(Shared.Data.Bonuses)
 local Bosses = require(Shared.Data.Bosses)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
+local PetLevels = require(Shared.Data.PetLevels)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Records = require(Shared.Logic.Records)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -134,6 +135,13 @@ local function grant(player: Player, st: State, def: AchDef, quiet: boolean): Pa
 			deed = `@ach.{def.id}.name`,
 			rank = `@ach.rank.{def.rank}`,
 		})
+	end
+	-- owner 2026-12-15 (pets variant A): the free way to a pet that is also sold (Data/PetLevels.FREE); not a
+	-- reward.cosmetic (the deed's own reward is a title), so the pet is granted here, quietly
+	for petId, deedId in PetLevels.FREE do
+		if deedId == def.id then
+			CosmeticService.Grant(player, petId, nil, true)
+		end
 	end
 	return { id = def.id, rank = def.rank, glory = def.points, reward = def.reward }
 end

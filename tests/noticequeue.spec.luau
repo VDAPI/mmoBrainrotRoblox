@@ -69,9 +69,11 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"invite",
 			"bossReward",
 			"legendary",
+			"unlock",
 			"fightResult",
 			"betterItem",
 			"welcome",
+			"levelUp",
 			"banner",
 			"toast",
 			"bark",
@@ -100,6 +102,29 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 					.toEqual({ high, NoticeQueue.ORDER[j], true })
 			end
 		end
+	end)
+
+	T.it("start-R02: the level-up card shows in a fight, the unlock card waits the fight out", function()
+		local q = NoticeQueue.new("pc")
+		local level = NoticeQueue.push(q, 0, { class = "levelUp", text = "Poziom 5" }) :: Entry
+		local unlock = NoticeQueue.push(q, 0, { class = "unlock", text = "Nowe! Poczta" }) :: Entry
+		T.expect(level.kind).toBe("banner")
+		T.expect(unlock.kind).toBe("card")
+		NoticeQueue.update(q, 0, { combat = true })
+		T.expect(level.shown).toBe(true)
+		T.expect(unlock.shown).toBe(false)
+		-- a long fight: the level-up card has gone after its seconds, the unlock card still waits
+		NoticeQueue.update(q, NoticeQueue.SECONDS.levelUp + 0.1, { combat = true })
+		NoticeQueue.update(q, 300, { combat = true })
+		T.expect(NoticeQueue.find(q, level.id)).toBeNil()
+		T.expect(NoticeQueue.find(q, unlock.id) ~= nil).toBe(true)
+		-- the fight ends: it shows for its whole time, and combat never takes it off the screen
+		NoticeQueue.update(q, 301)
+		T.expect(unlock.shown).toBe(true)
+		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock - 1, { combat = true })
+		T.expect(unlock.shown).toBe(true)
+		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock + 0.1)
+		T.expect(NoticeQueue.find(q, unlock.id)).toBeNil()
 	end)
 
 	T.it("shows at most 2 toasts on PC and 1 message on a phone", function()
@@ -470,7 +495,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		-- the item on: the better-item card hears the pickup from LootController, after the card, with its item
 		local loot = fs.readFile("src/client/Controllers/LootController.luau")
 		local picked = string.find(loot, "local function onPicked(", 1, true) :: number
-		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst")', picked, true)
+		local card = string.find(loot, 'openReveal(firstPick, "reveal.titleFirst", false, true)', picked, true)
 		local listeners = string.find(loot, "task.spawn(fn, items, carded)", picked, true)
 		T.expect(card ~= nil and listeners ~= nil and (card :: number) < (listeners :: number)).toBe(true)
 		local comfort = fs.readFile("src/client/Controllers/LootComfortController.luau")

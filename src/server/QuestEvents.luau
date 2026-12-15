@@ -3,7 +3,7 @@
 -- without depending on QuestService (which depends on most of them).
 --   kill     { monsterId, variant, level, mapId }      (CombatService credit, every credited player)
 --   gather   { kind, category, itemId, n }               (GatherService)
---   fish     { fishId }                                  (FishingService)
+--   fish     { fishId, chest }                           (FishingService; chest = a chest came up too)
 --   upgrade  { to }                                      (BlacksmithService, successful upgrades)
 --   boss     { bossId }                                  (DungeonService, every winner)
 --   equip    { rarity }                                  (EquipmentService)

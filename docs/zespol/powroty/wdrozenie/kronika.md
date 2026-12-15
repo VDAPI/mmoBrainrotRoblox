@@ -120,3 +120,10 @@ Scalone na `merge-powroty` (main + tytuły, bestiariusz, logowanie, przepustka).
   (aura_arena_moon ~ aura_s1_starfrost), glyphs (▸ w `bossIntro.skipButton`, ⤒ w `Logic/TelegraphCue`), NoticeQueue /
   TopBand.slots (3), textcaps (`loot.announce*`), uitheme (`Hud/WorldBossPanel` Color3.fromHex), wikidump
   (`WikiData/Bosses` hhmm na nil).
+
+## Scalenie z main: Pety A (2026-12-15, `merge-powroty`)
+- Main dodał 2 osiągnięcia w starym formacie (`pet_treasurer` 50 Elit II → Lisek, `pet_duelist` 20 pojedynków → Żaba,
+  `Data/PetLevels.FREE`). Przeniesione jako czyny Kroniki (te same id, srebrne, seria po `elite2_10` / `duel_10`) z
+  nagrodą-tytułem `kr_foxfriend` „Przyjaciel Lisa” / `kr_marshking` „Król Mokradeł” (rzadkie). Pet nie jest
+  `reward.cosmetic` (zostaje w sklepie, `tests/petbonuses.spec`): `AchievementService.grant` daje go przez `PetLevels.FREE`
+  (także przy cichym nadrabianiu).

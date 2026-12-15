@@ -73,6 +73,7 @@ local PartyLuck = require(Shared.Logic.PartyLuck)
 local Roll = require(Shared.Logic.Roll)
 local Spring = require(Shared.Logic.Spring)
 local SpringRoad = require(script.Parent.Parent.Skills.Spring)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -968,7 +969,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		point = v
 	end
 	local offensive = Skills.offensive(skill) -- S74
-	if offensive and ZoneService.GetPvpZone(player) == "green" then
+	-- start-R02: the goblin raid of a new character's first minutes is fought in the city (server/TutorialRaid)
+	if offensive and ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.active(player) then
 		return false, "cast.error.safeZone"
 	end
 	if skill.target == "enemy" then

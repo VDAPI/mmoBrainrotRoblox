@@ -6,6 +6,9 @@
     "ReplicatedFirst": {
       "Loading": {
         "$path": "src/first/Loading.client.luau"
+      },
+      "Gate": {
+        "$path": "src/first/Gate"
       }
     },
     "ReplicatedStorage": {

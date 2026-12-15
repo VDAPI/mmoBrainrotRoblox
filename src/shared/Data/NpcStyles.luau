@@ -1769,6 +1769,7 @@ local NPCS: { [string]: { [string]: any } } = {
 	innkeeper = { role = "innkeeper" },
 	miller_widow = { role = "elder" },
 	stablemaster = { role = "stablemaster" },
+	trainer = { role = "hunter" }, -- owner 2026-12-15: the Trainer (pets)
 	sergeant = { role = "captain", pace = false },
 	barber = { role = "barber" },
 	arenamaster = { role = "captain", pace = false },

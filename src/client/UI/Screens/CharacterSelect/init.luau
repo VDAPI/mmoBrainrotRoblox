@@ -35,6 +35,8 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
 	ShowModal: (spec: any) -> (),
+	-- start-R02 kreator: plays a skill's own effect on a model (VfxController.Preview; the creator's "Show attack")
+	Preview: ((model: Model, skillId: string) -> ())?,
 }
 
 local function CharacterSelect(scope: Scope, props: Props): Instance
@@ -89,7 +91,8 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 		end
 	end)
 
-	local function play(slot: number)
+	-- `onFail`: run when the server refuses (the creator goes back to the list)
+	local function play(slot: number, onFail: (() -> ())?)
 		if Fusion.peek(busy) then
 			return
 		end
@@ -102,9 +105,35 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 			if not ok then
 				Players.LocalPlayer:SetAttribute("VaelUiReady", true)
 				Toast.push(Text.now(err or "error.internal"), "error")
+				if onFail then
+					onFail()
+				end
 			end
 		end)
 	end
+
+	-- start-R02 kreator (P2): with no character yet the creator opens at once (the first open slot), once per screen
+	local autoOpened = false
+	scope:Observer(loading):onBind(function()
+		if autoOpened or Fusion.peek(loading) or Fusion.peek(creating) then
+			return
+		end
+		local all = Fusion.peek(slots)
+		if type(all) ~= "table" then
+			return
+		end
+		autoOpened = true
+		if next(all) ~= nil then
+			return
+		end
+		local owned = Fusion.peek(passes)
+		for slot = 1, Config.MaxCharacters do
+			if Premium.slotOpen(slot, if type(owned) == "table" then owned else {}) then
+				creating:set(slot)
+				return
+			end
+		end
+	end)
 
 	local function askDelete(slot: number, summary: Types.SlotSummary)
 		props.ShowModal({
@@ -248,6 +277,10 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 					return UDim2.new(1, -320, 0, use(layout).title)
 				end),
 				BackgroundTransparency = 1,
+				-- start-R02 kreator: the creator has its own heading row
+				Visible = scope:Computed(function(use): boolean
+					return use(creating) == nil
+				end),
 				Text = Config.GameName,
 				FontFace = Theme.Fonts.Display,
 				TextSize = scope:Computed(function(use): number
@@ -260,6 +293,9 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 			scope:New("TextLabel")({
 				Name = "Subtitle",
 				AnchorPoint = Vector2.new(0.5, 0),
+				Visible = scope:Computed(function(use): boolean
+					return use(creating) == nil or use(loading)
+				end),
 				Position = scope:Computed(function(use): UDim2
 					return UDim2.new(0.5, 0, 0, use(layout).subtitleTop)
 				end),
@@ -288,10 +324,15 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				TextStrokeColor3 = Theme.Shade,
 				TextStrokeTransparency = 0.4,
 			}),
-			LanguageToggle(scope, {
+			-- start-R02 kreator: on a phone the creator takes the header's room
+			scope:Hydrate(LanguageToggle(scope, {
 				Surface = "iron",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, -Theme.Padding.Large, 0, Theme.Padding.Large),
+			}))({
+				Visible = scope:Computed(function(use): boolean
+					return use(creating) == nil or not use(PhoneLayout.Compact)
+				end),
 			}),
 
 			-- Body: slot list or creator
@@ -307,24 +348,41 @@ local function CharacterSelect(scope: Scope, props: Props): Instance
 				end),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
+					return not use(loading) and use(creating) == nil
+				end),
+				[Children] = slotList,
+			}),
+
+			-- start-R02 kreator (P1-P3): the creator on the whole layer (its rects are from WorldLayout's `creator`)
+			scope:New("Frame")({
+				Name = "CreatorLayer",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
 					return not use(loading)
 				end),
-				[Children] = scope:Computed(function(use, innerScope: Scope): Instance
+				[Children] = scope:Computed(function(use, innerScope: Scope): Instance?
 					local slot = use(creating)
-					if slot then
-						return Creator(innerScope, {
-							Slot = slot,
-							Layout = layout,
-							OnDone = function(name: string?)
-								creating:set(nil)
-								if name then
-									Toast.push(Text.now("charSelect.created", { name = name }), "success")
-								end
-							end,
-						})
+					if not slot then
+						return nil
 					end
-					return slotList
-				end),
+					return Creator(innerScope, {
+						Slot = slot,
+						Layout = layout,
+						ShowModal = props.ShowModal,
+						Preview = props.Preview,
+						OnBack = function()
+							creating:set(nil)
+						end,
+						-- P2: "Create and play": the new character enters the world at once
+						OnCreated = function(name: string)
+							play(slot, function()
+								creating:set(nil)
+								Toast.push(Text.now("charSelect.created", { name = name }), "success")
+							end)
+						end,
+					})
+				end) :: any,
 			}),
 
 			-- Footer: test-mode warning

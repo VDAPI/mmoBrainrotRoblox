@@ -96,6 +96,7 @@ T.describe("CharacterFactory", function()
 			class = "Hunter",
 			level = 12,
 			map = "city",
+			look = character.look,
 		})
 		local summaries = CharacterFactory.summaries({ ["2"] = character })
 		T.expect(summaries["2"].name).toBe("Kira")

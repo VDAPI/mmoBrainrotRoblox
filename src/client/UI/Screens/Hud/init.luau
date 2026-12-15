@@ -43,10 +43,12 @@ local HudMenu = require(ReplicatedStorage.Shared.Logic.HudMenu)
 local IconButton = require(script.Parent.Parent.Components.IconButton)
 local Keybinds = require(script.Parent.Parent.Keybinds)
 local LoginButton = require(script.LoginButton)
+local HudIntro = require(script.Parent.Parent.HudIntro)
 local LongPress = require(script.Parent.Parent.LongPress)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LowHpVignette = require(script.LowHpVignette) -- S134f
 local MailButton = require(script.MailButton) -- owner 2026-10-21
+local PetRing = require(script.PetRing) -- owner 2026-12-15: the pet out and its PD on the portrait
 local LoginReward = require(ReplicatedStorage.Shared.Logic.LoginReward)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
@@ -82,8 +84,10 @@ local SeasonButton = require(script.SeasonButton) -- S152b
 local StackChip = require(script.StackChip) -- UI plan package A
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
+local Toast = require(script.Parent.Parent.Components.Toast)
 local WeeklyClock = require(script.Parent.Parent.WeeklyClock)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
+local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local TargetFrame = require(script.TargetFrame)
@@ -104,7 +108,21 @@ export type MenuEntry = {
 	visible: ((use: Fusion.Use) -> boolean)?, -- S97: the button shows only while this is true (nil: always)
 	art: string?, -- owner 2026-12-07: the picture (Logic/UiArt key; nil: UiArt.menu(id))
 	open: (() -> ())?, -- owner 2026-12-07: what a click does (nil: opens the window `id`)
+	-- start-R02 (Logic/HudReveal.view): the level the view waits for while it stands grey with a padlock (nil: usable)
+	locked: ((use: Fusion.Use) -> number?)?,
 }
+
+-- start-R02: the glyph, picture and name of a view that may stand locked (grey, 🔒, "Arena · poz. 20").
+local LOCK_GLYPH = "🔒"
+local function lockedLevel(scope: Scope, entry: MenuEntry): Fusion.UsedAs<number?>
+	local locked = entry.locked
+	if locked == nil then
+		return nil
+	end
+	return scope:Computed(function(use): number?
+		return locked(use)
+	end)
+end
 
 export type Props = {
 	Menu: { MenuEntry },
@@ -271,7 +289,7 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 	return button
 end
 
-local function portrait(scope: Scope, showModal: ((spec: any) -> ())?): Instance
+local function portrait(scope: Scope, showModal: ((spec: any) -> ())?, openPet: () -> ()): Instance
 	local name = State.Value({ "character", "name" })
 	local hp = number(scope, { "character", "hp" })
 	local maxHp = number(scope, { "derived", "values", "maxHp" })
@@ -346,6 +364,11 @@ local function portrait(scope: Scope, showModal: ((spec: any) -> ())?): Instance
 				},
 			}),
 			pvpSwitch(scope, showModal),
+			-- owner 2026-12-15 (pets variant A): the pet's PD ring at the right end of the name row (the name stops at 170)
+			PetRing(scope, {
+				Position = UDim2.fromOffset(PORTRAIT.w - P.pad - 15, P.name.y + P.name.h / 2),
+				Open = openPet,
+			}),
 			-- Name row (S29): the name, then the active blessing's ★ with its countdown.
 			scope:New("Frame")({
 				Name = "NameRow",
@@ -524,6 +547,13 @@ local function barModel(scope: Scope, props: Props): BarModel
 	end
 	local function activate(entry: MenuEntry)
 		open:set(false)
+		local locked = entry.locked
+		local need = if locked then locked(Fusion.peek :: any) else nil
+		if need then
+			-- start-R02: a locked view only says when it opens
+			Toast.push(Text.now("hud.locked.toast", { name = Text.now(entry.tooltipKey), level = need }), "info", 4)
+			return
+		end
 		local custom = entry.open
 		if custom then
 			custom()
@@ -572,41 +602,55 @@ local function menuButtons(
 	local buttons = {}
 	for _, entry in props.Menu do
 		local action = HudMenu.KEYS[entry.id]
-		table.insert(
-			buttons,
-			IconButton(scope, {
-				Name = entry.id,
-				LayoutOrder = scope:Computed(function(use): number
-					return placeOf(use(model.layout))[entry.id] or 0
-				end),
-				Icon = entry.icon,
-				ArtKey = entry.art or UiArt.menu(entry.id), -- S119
-				Hotkey = if action then Keybinds.Label(scope, action) else nil,
-				Tooltip = Text.T(scope, entry.tooltipKey),
-				-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
-				Active = if entry.id == "inventory"
-					then scope:Computed(function(use): boolean
-						return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
-					end) -- owner 2026-12-09: the gear ("menu") opens the settings window
+		local need = lockedLevel(scope, entry)
+		local button = IconButton(scope, {
+			Name = entry.id,
+			LayoutOrder = scope:Computed(function(use): number
+				return placeOf(use(model.layout))[entry.id] or 0
+			end),
+			Icon = if need
+				then scope:Computed(function(use): string
+					return if use(need) then LOCK_GLYPH else entry.icon
+				end)
+				else entry.icon,
+			ArtKey = if need
+				then scope:Computed(function(use): string?
+					return if use(need) then nil else entry.art or UiArt.menu(entry.id)
+				end)
+				else entry.art or UiArt.menu(entry.id), -- S119
+			Hotkey = if action then Keybinds.Label(scope, action) else nil,
+			Tooltip = if need
+				then scope:Computed(function(use): string
+					local name = Text.get(use, entry.tooltipKey)
+					local level = use(need)
+					return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
+				end)
+				else Text.T(scope, entry.tooltipKey),
+			-- FIX 2026-10-14: B's button stays lit for the backpack window itself (window id "character").
+			Active = if entry.id == "inventory"
+				then scope:Computed(function(use): boolean
+					return use(props.IsOpen("inventory")) or use(props.IsOpen("character"))
+				end) -- owner 2026-12-09: the gear ("menu") opens the settings window
 
-					elseif entry.id == "menu" then props.IsOpen("settings")
-					else props.IsOpen(entry.id),
-				Badge = model.badges[entry.id],
-				Visible = scope:Computed(function(use): boolean
-					return placeOf(use(model.layout))[entry.id] ~= nil
-				end),
-				OnSecondary = function()
-					model.toggle(entry.id)
-				end,
-				SecondaryHold = HudBar.HOLD,
-				OnClick = function()
-					model.activate(entry)
-					if after then
-						after()
-					end
-				end,
-			})
-		)
+				elseif entry.id == "menu" then props.IsOpen("settings")
+				else props.IsOpen(entry.id),
+			Badge = model.badges[entry.id],
+			Visible = scope:Computed(function(use): boolean
+				return placeOf(use(model.layout))[entry.id] ~= nil
+			end),
+			OnSecondary = function()
+				model.toggle(entry.id)
+			end,
+			SecondaryHold = HudBar.HOLD,
+			OnClick = function()
+				model.activate(entry)
+				if after then
+					after()
+				end
+			end,
+		})
+		HudIntro.attach(scope, button, entry.id) -- start-R02: a button that just appeared pulses with one sentence
+		table.insert(buttons, button)
 	end
 	if second then
 		return buttons
@@ -642,6 +686,10 @@ local DROPDOWN = table.freeze({ w = 270, row = 40, pad = 6, hint = 26 })
 
 local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Instance
 	local action = HudMenu.KEYS[entry.id]
+	local need = lockedLevel(scope, entry)
+	local isLocked = scope:Computed(function(use): boolean
+		return need ~= nil and use(need) ~= nil
+	end)
 	local hovered = scope:Value(false)
 	local pinnedNow = scope:Computed(function(use): boolean
 		return table.find(use(model.pinned), entry.id) ~= nil
@@ -677,9 +725,15 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			ArtIcon(scope, {
-				Key = entry.art or UiArt.menu(entry.id),
-				Glyph = entry.icon,
-				GlyphColor = Theme.Iron.Heading,
+				Key = scope:Computed(function(use): string?
+					return if use(isLocked) then nil else entry.art or UiArt.menu(entry.id)
+				end),
+				Glyph = scope:Computed(function(use): string
+					return if use(isLocked) then LOCK_GLYPH else entry.icon
+				end),
+				GlyphColor = scope:Computed(function(use): Color3
+					return if use(isLocked) then Theme.Iron.TextMuted else Theme.Iron.Heading
+				end),
 				ImageScale = 0.8,
 				Position = UDim2.fromOffset(4, 4),
 				Size = UDim2.fromOffset(DROPDOWN.row - 8, DROPDOWN.row - 8),
@@ -690,10 +744,17 @@ local function dropdownRow(scope: Scope, model: BarModel, entry: MenuEntry): Ins
 				BackgroundTransparency = 1,
 				Position = UDim2.fromOffset(DROPDOWN.row + 2, 0),
 				Size = UDim2.new(1, -DROPDOWN.row - 70, 1, 0),
-				Text = Text.T(scope, entry.tooltipKey),
+				Text = scope:Computed(function(use): string
+					local name = Text.get(use, entry.tooltipKey)
+					local level = if need then use(need) else nil
+					return if level then Text.get(use, "hud.locked", { name = name, level = level }) else name
+				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
+					if use(isLocked) then
+						return Theme.Iron.TextMuted
+					end
 					return if use(pinnedNow) then Theme.Brass.Bright else Theme.Iron.Text
 				end),
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -1010,7 +1071,7 @@ local function actionBar(scope: Scope, props: Props): Instance
 	return bar
 end
 
-local function expBar(scope: Scope): Instance
+local function expBar(scope: Scope): { Instance }
 	local level = number(scope, { "character", "level" })
 	local exp = number(scope, { "character", "exp" })
 	local need = scope:Computed(function(use): number
@@ -1020,12 +1081,14 @@ local function expBar(scope: Scope): Instance
 	-- UI plan phase 2 (Studio audit 2026-10-31, too many numbers at rest): the percentage only while the pointer is over
 	-- the bar (the tooltip adds the points); a touch screen shows it in the tooltip of a long press
 	local hovered = scope:Value(false)
+	local barAt = HudSlots.at(scope, "expBar")
+	local barSize = HudSlots.sizeOf(scope, "expBar")
 	local bar = Bar(scope, {
 		Name = "Exp",
 		-- UI plan phase 2: thinner and 2 lower (was 16 tall, 4 up): the chat in the lower left corner ends a few pixels
 		-- above it (Studio 2026-10-31: they touched); package A: the zone map's EXP line (Logic/HudZones.EXP_BAR)
 		Position = HudSlots.at(scope, "expBar"),
-		Size = HudSlots.sizeOf(scope, "expBar"),
+		Size = barSize,
 		Value = exp,
 		Max = need,
 		Color = Theme.Resource.Exp,
@@ -1065,6 +1128,66 @@ local function expBar(scope: Scope): Instance
 			})
 		end)
 	)
+	-- start-R02 (audit "start_wow" P5): a thin line over the bar's right end names the nearest level that brings
+	-- something ("Poz. 5: Poczta"), the full list of that level under its tooltip; not on a touch screen (no room)
+	local nextUp = scope:Computed(function(use): Unlocks.Next?
+		return Unlocks.nextReward(use(level))
+	end)
+	local function nextNames(use: Fusion.Use, n: Unlocks.Next): { string }
+		local names: { string } = {}
+		for _, id in n.ids do
+			local e = Unlocks.get(id)
+			if e then
+				table.insert(names, `{e.icon} {Text.get(use, e.nameKey)}`)
+			end
+		end
+		if n.gift then
+			table.insert(names, `🎁 {Text.get(use, "hud.next.gift")}`)
+		end
+		return names
+	end
+	local nextLine = scope:New("TextLabel")({
+		Name = "NextReward",
+		AnchorPoint = Vector2.new(1, 1),
+		-- over the bar's right end (the bar clips its children, so the line is its sibling)
+		Position = scope:Computed(function(use): UDim2
+			local at: UDim2 = use(barAt)
+			local size: UDim2 = use(barSize)
+			return at + UDim2.new(size.X.Scale, size.X.Offset - 4, 0, -2)
+		end),
+		Size = UDim2.fromOffset(0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Active = true,
+		Text = scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			local names = nextNames(use, n)
+			return Text.get(use, "hud.next", { level = n.level, what = names[1] or "" })
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return use(nextUp) ~= nil and use(Device.Touch) ~= true
+		end),
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Brass.Bright,
+		TextStrokeColor3 = Theme.Shade,
+		TextStrokeTransparency = 0.5,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	Tooltip.attach(
+		scope,
+		nextLine :: GuiObject,
+		scope:Computed(function(use): string
+			local n = use(nextUp)
+			if n == nil then
+				return ""
+			end
+			return `{Text.get(use, "hud.next.info", { level = n.level })}\n{table.concat(nextNames(use, n), "\n")}`
+		end)
+	)
 	-- Owner 2026-12-10: the Monk of Oblivion's EXP freeze shows as an ice cube over the bar's left end, its tooltip says
 	-- where to unfreeze (Logic/ExpFreeze)
 	-- (owner 2026-12-11: until character.expFrozenUntil, the tooltip shows the time left; WeeklyClock ticks every 20 s)
@@ -1099,7 +1222,7 @@ local function expBar(scope: Scope): Instance
 			)}`
 		end)
 	)
-	return bar
+	return { bar, nextLine }
 end
 
 -- W29: the menu on a phone in landscape: a button left of the minimap opens the menu's buttons (and the login reward
@@ -1258,7 +1381,9 @@ local function Hud(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		[Children] = {
 			LowHpVignette(scope), -- S134f: under every other HUD element
-			portrait(scope, props.ShowModal),
+			portrait(scope, props.ShowModal, function()
+				props.OpenWindow("pet")
+			end),
 			-- UI plan phase 2 (one row of effects): PC and tablet show the blessing (★ and its time), the elixirs and the
 			-- returning bonus first in the effects row under the portrait; a phone keeps the elixirs at their own place and
 			-- the blessing by the name
@@ -1346,7 +1471,7 @@ local function Hud(scope: Scope, props: Props): Instance
 					end
 				end
 			),
-			expBar(scope),
+			expBar(scope) :: any,
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),

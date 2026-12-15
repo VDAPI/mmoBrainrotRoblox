@@ -5,14 +5,13 @@
 -- (UI/HudAnchors; the thumbstick zone on a phone) with a pulsing outline over it, re-placed every TICK so a resize or a
 -- rotation moves it with the HUD. Texts name the player's own keys on PC (Tutorial.keyArgs) and buttons on a phone.
 -- It reports only the client steps (Tutorial.clientAllowed): "move" once the player walked Data/Tutorial.MOVE_STUDS
--- steering (Tutorial.walk: the spawn pivot and teleports never count), "backpack" when the backpack window opens; the
--- server counts the rest itself. The hint hides while a modal, a cutscene (the HUD layer is hidden), death or a dialog
--- window (NPC, quest, login reward, "What has changed") is up (powroty 2026-12-15: the entry greetings wait for the
--- end of the tutorial, EntryController, so the hint never waits for them). The "quest" step guides the path
--- to the captain once (NavController.GuideToNpc) while no story quest is taken. W28: while the hint shows, every step
+-- steering (Tutorial.walk: the spawn pivot and teleports never count) and turned the camera; the server counts the
+-- rest itself. The hint hides while a modal, a cutscene (the HUD layer is hidden), death or a dialog window (NPC,
+-- quest, login reward, "What has changed") is up (powroty 2026-12-15: the entry greetings wait for the end of the
+-- tutorial, EntryController, so the hint never waits for them). W28: while the hint shows, every step
 -- with a world target (Logic/Tutorial.guide) drives the golden world guide (GuidePointerController: an arrow over the
--- head, chevrons on the ground, a diamond over the target, an arrow at the screen's edge): the captain, in the city the
--- story quest's way to the Meadows, there the player's target or the nearest monster. The texts saying "follow the
+-- head, chevrons on the ground, a diamond over the target, an arrow at the screen's edge): the captain, the player's target
+-- or the nearest monster (else the story quest's target), the first valuable drop's bag. The texts saying "follow the
 -- golden arrow" mean that guide (the owner saw no arrow before: the only one was the tracker's small glyph). When the
 -- server finishes the tutorial the closing hint stays Data/Tutorial.DONE_SECONDS (a touch closes it), and when the
 -- level reward arrives a toast lists it.
@@ -23,19 +22,27 @@
 -- Final UI review 2026-11-10: on a phone in landscape the tile stands in the left column, off the thumbstick zone, the
 -- buttons round the attack button and the target's band (Logic/TutorialTile, `compact`), and its skip is a "×" in the
 -- caption row (Hud/TutorialHint, Compact).
+-- start-R02 (audit "pierwsza godzina" P1-P9, owner 2026-12-15): the steps are move and camera, the captain, attack,
+-- skill, the first valuable drop's bag ("loot": the golden guide points at the bag, LootController.FirstBag) and
+-- putting it on ("equip"). Step 1 waits for the arrival scene (player attribute VaelIntroDone, at most
+-- Data/Tutorial.INTRO_WAIT s). "move" also wants the camera turned Data/Tutorial.LOOK_DEGREES. The potion hint
+-- (Tutorial.POTION) stands over the step while HP is under Data/Tutorial.POTION_HP until the first drink. One guide
+-- only: the golden world guide (no NavController path besides it, P6); where its arrow leads elsewhere than the step's
+-- own target the text names the place (Tutorial.FOLLOW, P4). The closing card says "✓", plays a fanfare and names the
+-- next goal (P8).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudAnchors = require(script.Parent.Parent.UI.HudAnchors)
 local HudSlots = require(script.Parent.Parent.UI.HudSlots)
 local GuidePointer = require(script.Parent.GuidePointerController)
+local LootController = require(script.Parent.LootController)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
@@ -58,7 +65,8 @@ local TutorialController = {
 	Deps = {
 		"UIController",
 		"WindowManager",
-		"NavController",
+		"LootController",
+		"SfxController",
 		"CutsceneController",
 		"GuidePointerController",
 		"TargetController",
@@ -67,7 +75,7 @@ local TutorialController = {
 
 local UIController: any
 local WindowManager: any
-local NavController: any
+local SfxController: any
 local CutsceneController: any
 local GuidePointerController: any
 local TargetController: any
@@ -79,7 +87,6 @@ local BLOCKING = { "npc", "questnpc", "login", "whatsnew" }
 
 local scope = Fusion.scoped(Fusion)
 local phase = State.Value({ "session", "phase" })
-local zoneMap = State.Value({ "zone", "map" })
 
 local view = scope:Value(nil :: TutorialHint.View?)
 local visible = scope:Value(false)
@@ -102,10 +109,12 @@ local sentAt: { [string]: number } = {} -- client step -> os.clock() of the last
 local lastAt: Vector3? = nil -- the root's position at the last sample
 local lastModel: Model? = nil
 local walked = 0 -- studs the player walked steering (Tutorial.walk)
-local guided = false -- the path went to the captain once this session
 local hunted: Model? = nil -- the monster the world guide points at in the "attack" step (kept while alive and near)
 local HUNT_RANGE = 220 -- studs within which the "attack" step points at a monster
-local travelGuided: string? = nil -- owner 2026-10-20: the travel step this session already guided to the Meadows
+local turned = 0 -- degrees the camera turned (Tutorial.turn)
+local lastYaw: number? = nil
+local playingSince = 0 -- os.clock() of entering the world (the arrival scene's safety, Data/Tutorial.INTRO_WAIT)
+local INTRO_ATTRIBUTE = "VaelIntroDone" -- set by the arrival scene when it ends or is skipped
 
 local function counted(state: Tutorial.State, id: string): boolean
 	local index = Tutorial.indexOf[id]
@@ -133,6 +142,23 @@ local function rewardToast()
 	Toast.push(Text.now("tutorial.reward", { items = table.concat(parts, ", ") }), "success", 8)
 end
 
+-- start-R02 (P8): the closing card's next goal: the level reward while it waits ("At level 5: a title and 10
+-- potions"), else nothing.
+local function goalLine(state: Tutorial.State): string?
+	if state.reward then
+		return nil
+	end
+	local parts: { string } = {}
+	local title = Cosmetics.get(TutorialData.REWARD.title)
+	if title then
+		table.insert(parts, Text.now("tutorial.goalTitle"))
+	end
+	for _, entry in TutorialData.REWARD.items do
+		table.insert(parts, `{entry.n}× {ItemText.name(entry.id)}`)
+	end
+	return Text.now("tutorial.goal", { level = TutorialData.REWARD_LEVEL, reward = table.concat(parts, ", ") })
+end
+
 local function onState()
 	local raw = State.Get({ "character", "tutorial" })
 	local id = State.Get({ "character", "id" })
@@ -147,6 +173,7 @@ local function onState()
 	if before and Fusion.peek(phase) == "playing" then
 		if not before.done and Tutorial.finale(state) then
 			finaleUntil = os.clock() + TutorialData.DONE_SECONDS
+			SfxController.Ui("ui.achievement") -- start-R02 (P8): the closing card's fanfare
 		end
 		if not before.reward and state.reward then
 			rewardToast()
@@ -167,7 +194,7 @@ local function blocked(): boolean
 	return false
 end
 
--- The client steps: walking (only while the player steers, never the spawn pivot), the backpack window.
+-- The client step: walking (only while the player steers, never the spawn pivot) and turning the camera.
 local function watchClientSteps(state: Tutorial.State)
 	if not counted(state, "move") then
 		local model = Players.LocalPlayer.Character
@@ -181,19 +208,40 @@ local function watchClientSteps(state: Tutorial.State)
 				local from = lastAt :: Vector3
 				local steering = humanoid.MoveDirection.Magnitude > 0
 				walked = Tutorial.walk(walked, at.X - from.X, at.Z - from.Z, steering)
-				if Tutorial.moved(walked) then
-					report("move")
-				end
 			end
 			lastAt = at
 		end
+		local camera = Workspace.CurrentCamera
+		if camera then
+			local look = camera.CFrame.LookVector
+			local yaw = math.deg(math.atan2(look.X, look.Z))
+			if lastYaw then
+				turned = Tutorial.turn(turned, yaw - (lastYaw :: number))
+			end
+			lastYaw = yaw
+		end
+		if Tutorial.moved(walked) and Tutorial.looked(turned) then
+			report("move")
+		end
 	end
-	if
-		not counted(state, "backpack")
-		and (Fusion.peek(WindowManager.IsOpen("inventory")) or Fusion.peek(WindowManager.IsOpen("character")))
-	then
-		report("backpack")
+end
+
+-- start-R02: whether step 1 still waits for the arrival scene (VaelIntroDone, at most Data/Tutorial.INTRO_WAIT s).
+local function introWaits(state: Tutorial.State): boolean
+	if state.step ~= 1 or state.done or Players.LocalPlayer:GetAttribute(INTRO_ATTRIBUTE) == true then
+		return false
 	end
+	return os.clock() - playingSince < TutorialData.INTRO_WAIT
+end
+
+-- start-R02 (P2): the character's HP as a share of its maximum (1 when unknown).
+local function hpShare(): number
+	local hp = tonumber(State.Get({ "character", "hp" }))
+	local max = tonumber(State.Get({ "derived", "values", "maxHp" }))
+	if not hp or not max or max <= 0 then
+		return 1
+	end
+	return hp / max
 end
 
 -- Whether a text key exists in the UI's language (a step's `.phone` text is optional).
@@ -220,6 +268,7 @@ local function sameView(a: TutorialHint.View?, b: TutorialHint.View?): boolean
 		and a.key == b.key
 		and a.finale == b.finale
 		and a.veteran == b.veteran
+		and a.goal == b.goal
 end
 
 local function sameRect(a: HudAnchors.Rect?, b: HudAnchors.Rect?): boolean
@@ -287,36 +336,46 @@ local function huntTarget(): Model?
 	return best
 end
 
--- The world guide of a step (Logic/Tutorial.guide) as a GuidePointer spec, nil = none.
-local function guideSpec(step: Tutorial.Step, away: boolean): GuidePointer.Spec?
+-- The world guide of a step (Logic/Tutorial.guide) as a GuidePointer spec, nil = none, and the locale key of the place
+-- it leads to when that is not the step's own target (the text then names it, Tutorial.FOLLOW).
+local function guideSpec(step: Tutorial.Step): (GuidePointer.Spec?, string?)
 	local quests = State.Get({ "character", "quests" })
 	local mainTaken = type(quests) == "table" and quests.main ~= nil
-	local guide = Tutorial.guide(step, away, mainTaken)
+	local guide = Tutorial.guide(step, mainTaken)
 	if not guide then
-		return nil
+		return nil, nil
 	end
 	if guide.kind == "npc" and guide.id then
 		local def = Npcs.get(guide.id)
-		return if def then { map = def.map, npc = def.id } else nil
+		return if def then { map = def.map, npc = def.id } else nil, nil
+	end
+	if guide.kind == "bag" then
+		local bag = LootController.FirstBag()
+		return if bag then { model = bag } else nil, nil
 	end
 	if guide.kind == "monster" then
 		local model = huntTarget()
 		if model then
-			return { model = model }
+			return { model = model }, nil
 		end
 	end
 	local target = Fusion.peek(QuestTrack.Target)
 	if target then
-		return { map = target.map, x = target.x, z = target.z, npc = target.npc }
+		-- a monster step with no monster near follows the story quest: the text says where (P4)
+		local follow = if guide.kind == "monster" then Tutorial.followName(target) else nil
+		return { map = target.map, x = target.x, z = target.z, npc = target.npc }, follow
 	end
-	-- no quest target: the first hunting ground of the Meadows (the travel step's own guide)
-	return if away then { map = "meadows", x = -672, z = 0 } else nil
+	return nil, nil
 end
 
 local function tick()
 	local state = current
 	if not state or Fusion.peek(phase) ~= "playing" or not ServerModeView.isWorld() then
 		hide()
+		return
+	end
+	if introWaits(state) then
+		hide() -- the arrival scene first (start-R02)
 		return
 	end
 	watchClientSteps(state)
@@ -326,16 +385,14 @@ local function tick()
 		step = Tutorial.finale(state)
 		finale = step ~= nil
 	end
+	-- start-R02 (P2): the potion hint over the step (or after the tutorial) while HP is low and nothing was drunk yet
+	local potion = not finale and Tutorial.potionHint(state, hpShare())
+	if potion then
+		step = Tutorial.POTION
+	end
 	if not step or skipSent then
 		hide()
 		return
-	end
-	if step.id == "quest" and not guided then
-		guided = true
-		local quests = State.Get({ "character", "quests" })
-		if type(quests) == "table" and quests.main == nil and (tonumber(quests.mainDone) or 0) == 0 then
-			NavController.GuideToNpc("captain")
-		end
 	end
 	if blocked() then
 		hide()
@@ -344,27 +401,29 @@ local function tick()
 
 	local touch = Fusion.peek(Device.Touch) == true
 	local compact = Fusion.peek(PhoneLayout.Compact) == true
-	local away = step.travel == true and Fusion.peek(zoneMap) == Config.StartingMap
-	-- owner 2026-10-20: the hint says "follow the quest arrow" and there was none without a tracked quest: the travel
-	-- step guides to the first hunting ground of the Meadows itself (once per step). S155b: only without a tracked
-	-- quest target; with one (the healer, the smith, the portal) the golden arrow follows the story quests and a path
-	-- straight to the Meadows would point the other way.
-	if away and travelGuided ~= step.id and Fusion.peek(QuestTrack.Target) == nil then
-		travelGuided = step.id
-		NavController.Guide({ map = "meadows", x = -672, z = 0, labelKey = "area.meadows_rabbitfields" })
+	local spec: GuidePointer.Spec?, followKey: string? = nil, nil
+	if not finale then
+		spec, followKey = guideSpec(step)
 	end
+	local follow = followKey ~= nil
 	local binds = State.Get({ "account", "settings", "keys" })
 	local args = if touch then {} else Tutorial.keyArgs(step, if type(binds) == "table" then binds else nil)
+	if followKey then
+		args = { target = Text.now(followKey) }
+	end
 	local index = Tutorial.indexOf[step.id]
 	local title = Text.now("tutorial.title")
+	local caption = if finale
+		then Text.now("tutorial.captionDone", { title = title, total = Tutorial.ACTIONS })
+		elseif potion then title
+		else Text.now("tutorial.caption", { title = title, n = index, total = Tutorial.ACTIONS })
 	local nextView: TutorialHint.View = {
-		caption = if finale
-			then title
-			else Text.now("tutorial.caption", { title = title, n = index, total = Tutorial.ACTIONS }),
-		text = Text.now(Tutorial.text(step, touch, away, compact, hasText), args),
-		key = if touch or away then nil else plaque(args),
+		caption = caption,
+		text = Text.now(Tutorial.text(step, touch, follow, compact, hasText), args),
+		key = if touch or follow then nil else plaque(args),
 		finale = finale,
 		veteran = Tutorial.veteran(State.Get({ "slots" })),
+		goal = if finale then goalLine(state) else nil,
 	}
 	local fresh = not sameView(Fusion.peek(view), nextView)
 	if fresh then
@@ -383,7 +442,7 @@ local function tick()
 	local bw = Fusion.peek(width)
 	local tall = hint.box.AbsoluteSize.Y / factor
 	local bh = math.max(tall, 120)
-	local rect = if finale then nil else HudAnchors.find(root, Tutorial.anchorOf(step, away), touch, factor)
+	local rect = if finale then nil else HudAnchors.find(root, Tutorial.anchorOf(step, follow), touch, factor)
 	local x, y, pointer = TutorialTile.place(
 		rect,
 		{ w = bw, h = bh, tall = math.max(tall, 1) },
@@ -414,14 +473,14 @@ local function tick()
 	if not sameRect(Fusion.peek(outline), rect) then
 		outline:set(rect)
 	end
-	GuidePointerController.Set("tutorial", if finale then nil else guideSpec(step, away))
+	GuidePointerController.Set("tutorial", spec)
 	visible:set(true)
 end
 
 function TutorialController.Init(registry)
 	UIController = registry.Get("UIController")
 	WindowManager = registry.Get("WindowManager")
-	NavController = registry.Get("NavController")
+	SfxController = registry.Get("SfxController")
 	CutsceneController = registry.Get("CutsceneController")
 	GuidePointerController = registry.Get("GuidePointerController")
 	TargetController = registry.Get("TargetController")
@@ -452,9 +511,11 @@ function TutorialController.Start()
 	scope:Observer(phase):onBind(function()
 		if Fusion.peek(phase) ~= "playing" then
 			finaleUntil = 0
-			guided = false
 			lastAt, lastModel, walked = nil, nil, 0
+			turned, lastYaw = 0, nil
 			table.clear(sentAt)
+		else
+			playingSince = os.clock()
 		end
 	end)
 	local acc = 0

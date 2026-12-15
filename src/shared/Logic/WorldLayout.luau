@@ -534,18 +534,34 @@ end
 -- pinned under a rule keeps the name field, "Wróć" and "Utwórz" in one centred row on the screen, with the field's
 -- name and its status (checking, available, the error) on a line over the row (review 2026-11-11: the name and
 -- "Utwórz" waited at the end of one long list, 4-5 swipes down on a phone, 300 px under the fold on PC).
+-- start-R02 kreator (audit P1/P3): the creator on one screen, nothing of the page scrolls. PC and tablet: the classes
+-- on the left, the large preview in the middle (its "how it plays" strip under it), the look panel on the right, the
+-- footer row (name, roll, back, "Create and play") under all three. Phone (landscape): the creator takes the header's
+-- room too (its language switch hides), the preview pinned on the left at full height, on the right the class icons (with "Back") over the look
+-- panel and the footer row under the panel. Rects are from the creator's own frame (`left`, `top` in the layer).
 export type Creator = {
-	footer: number, -- the pinned footer's height, at the body's bottom
-	scroll: number, -- the scroll's height over it
-	width: number, -- the centred row's width
+	phone: boolean,
+	left: number, -- the creator's frame in the layer
+	top: number,
+	width: number,
+	height: number,
+	classes: Rect, -- PC: the column of class cards; phone: the row of class icons
+	preview: Rect, -- the 3D scene (PC: without its strip)
+	info: number, -- PC: the "how it plays" strip under the preview (0 on a phone: it lives behind the (i))
+	panel: Rect, -- the look picker (scrolls inside)
+	footer: Rect, -- the status line and the row
 	statusTop: number, -- the status line, from the footer's top
 	status: number,
 	rowTop: number, -- the row, from the footer's top
 	row: number,
-	input: number, -- the row's widths: the name field, "Wróć", "Utwórz", `gap` apart
+	input: number, -- the row's widths: the name field, the roll button, "Wróć" (0 on a phone), "Utwórz i graj"
+	dice: number,
 	back: number,
 	submit: number,
 	gap: number,
+	classBack: number, -- phone: "Wróć" at the right end of the class icons' row (0 on PC)
+	headingTop: number, -- PC: the heading row in the layer ("Nowy bohater", the language switch); 0 high on a phone
+	heading: number,
 }
 
 export type CharacterSelect = {
@@ -569,10 +585,31 @@ export type CharacterSelect = {
 
 -- `room`: the top padding of the card's info part, so the emblem's ring is not cut by its clipping (owner 2026-12-09).
 WorldLayout.CHAR_CARD = table.freeze({ width = 300, maxHeight = 440, delete = 100, gap = 8, room = 4 })
--- The creator's footer row: at most `width` wide, `margin` from the layer's sides; its rows are Theme.Size.MinTouch
+-- The creator (start-R02 kreator): the footer row's buttons, the columns and the gaps; its rows are Theme.Size.MinTouch
 -- (44) high on a phone and Theme.Size.ButtonHeight (52, the name field's InputHeight too) elsewhere.
-WorldLayout.CREATOR =
-	table.freeze({ width = 720, back = 140, submit = 180, gap = 10, margin = 12, row = 52, rowPhone = 44 })
+WorldLayout.CREATOR = table.freeze({
+	maxWidth = 1500,
+	heading = 44, -- PC: the heading row over the creator
+	margin = 12,
+	marginPhone = 8,
+	gap = 10,
+	gapPhone = 6,
+	row = 52,
+	rowPhone = 44,
+	classes = 250, -- PC: the class cards' column
+	panel = 430, -- PC: the look panel
+	panelMin = 340,
+	previewMin = 380, -- PC: the preview's least width (the panel gives way first, down to panelMin)
+	info = 118, -- PC: the strip under the preview (a line, three bars)
+	dice = 52,
+	back = 120,
+	submit = 210,
+	submitPhone = 190,
+	classIcon = 44, -- phone: a class icon
+	classBack = 96, -- phone: "Wróć" in the icons' row
+	previewPhone = 0.62, -- phone: the preview's width from its height
+	previewPhoneMax = 0.4, -- of the creator's width
+})
 
 function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: number): CharacterSelect
 	local C = WorldLayout.CHAR_CARD
@@ -593,12 +630,85 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 	local left = (layer.w - width) / 2 + padding
 	local right = left + width - 2 * padding
 	local K = WorldLayout.CREATOR
-	local edge = if compact then 4 else 8
-	local status = if compact then 18 else 20
-	local rowTop = edge + status + (if compact then 2 else 4)
-	local row = if compact then K.rowPhone else K.row
-	local creatorFooter = rowTop + row + edge
-	local rowWidth = math.max(0, math.min(layer.w - 2 * K.margin, K.width))
+	local creator: Creator
+	if compact then
+		-- the phone: the creator takes the header's room (the screen's title and subtitle hide while it is open)
+		local margin, gap, row = K.marginPhone, K.gapPhone, K.rowPhone
+		local top = topBar + 4
+		local cw = math.max(0, layer.w - 2 * margin)
+		local height = math.max(0, layer.h - 4 - top)
+		local status = 18
+		local footerH = status + 2 + row + 4
+		local previewW = math.floor(math.min(height * K.previewPhone, cw * K.previewPhoneMax))
+		local rightLeft = previewW + gap
+		local rightW = math.max(0, cw - rightLeft)
+		creator = {
+			phone = true,
+			left = margin,
+			top = top,
+			width = cw,
+			height = height,
+			classes = { left = rightLeft, top = 0, right = cw, bottom = K.classIcon },
+			preview = { left = 0, top = 0, right = previewW, bottom = height },
+			info = 0,
+			panel = {
+				left = rightLeft,
+				top = K.classIcon + gap,
+				right = cw,
+				bottom = math.max(K.classIcon + gap, height - footerH - gap),
+			},
+			footer = { left = rightLeft, top = height - footerH, right = cw, bottom = height },
+			statusTop = 0,
+			status = status,
+			rowTop = status + 2,
+			row = row,
+			input = math.max(0, rightW - K.rowPhone - K.submitPhone - 2 * gap),
+			dice = K.rowPhone,
+			back = 0,
+			submit = K.submitPhone,
+			gap = gap,
+			classBack = K.classBack,
+			headingTop = top,
+			heading = 0,
+		}
+	else
+		-- the screen's title and subtitle hide while the creator is open: its own heading row ("Nowy bohater" on the
+		-- left, the language switch on the right) stands over it
+		local margin, gap, row = K.margin, K.gap, K.row
+		local top = math.max(12, topBar + 8) + K.heading + gap
+		local cw = math.max(0, math.min(layer.w - 2 * margin, K.maxWidth))
+		local height = math.max(0, layer.h - margin - top)
+		local status = 20
+		local footerH = 8 + status + 4 + row + 8
+		local stage = math.max(0, height - footerH)
+		local panelW = math.clamp(cw - K.classes - 2 * gap - K.previewMin, K.panelMin, K.panel)
+		local previewLeft = K.classes + gap
+		local previewRight = cw - panelW - gap
+		creator = {
+			phone = false,
+			left = (layer.w - cw) / 2,
+			top = top,
+			width = cw,
+			height = height,
+			classes = { left = 0, top = 0, right = K.classes, bottom = stage },
+			preview = { left = previewLeft, top = 0, right = previewRight, bottom = math.max(0, stage - K.info - gap) },
+			info = K.info,
+			panel = { left = previewRight + gap, top = 0, right = cw, bottom = stage },
+			footer = { left = 0, top = stage, right = cw, bottom = height },
+			statusTop = 8,
+			status = status,
+			rowTop = 8 + status + 4,
+			row = row,
+			input = math.max(0, cw - K.dice - K.back - K.submit - 3 * gap),
+			dice = K.dice,
+			back = K.back,
+			submit = K.submit,
+			gap = gap,
+			classBack = 0,
+			headingTop = top - gap - K.heading,
+			heading = K.heading,
+		}
+	end
 	return {
 		header = header,
 		titleTop = titleTop,
@@ -617,19 +727,7 @@ function WorldLayout.characterSelect(layer: Size, compact: boolean, topBar: numb
 		-- the footer row: "Usuń" at its left, "Graj" in the rest, C.gap apart
 		play = { left = left + C.delete + C.gap, top = cardBottom - actions, right = right, bottom = cardBottom },
 		delete = { left = left, top = cardBottom - actions, right = left + C.delete, bottom = cardBottom },
-		creator = {
-			footer = creatorFooter,
-			scroll = math.max(0, body.bottom - body.top - creatorFooter),
-			width = rowWidth,
-			statusTop = edge,
-			status = status,
-			rowTop = rowTop,
-			row = row,
-			input = math.max(0, rowWidth - K.back - K.submit - 2 * K.gap),
-			back = K.back,
-			submit = K.submit,
-			gap = K.gap,
-		},
+		creator = creator,
 	}
 end
 
