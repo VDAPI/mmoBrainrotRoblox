@@ -86,6 +86,8 @@ local FIGURES: { [string]: { robe: string, hood: string, trim: string, crown: st
 	scout = { robe = "#4F6B2E", hood = "#3A4F22", trim = "#C9A45C" },
 	knight = { robe = "#9FB6C9", hood = "#4A4E56", trim = "#2F3A4A" },
 	trapper = { robe = "#6B5A44", hood = "#7A6450", trim = "#C9C2B0" },
+	-- Q-fabula: Mira, the Meadows scout, with the red of the rose of thorns
+	mira = { robe = "#4F6B2E", hood = "#3A4F22", trim = "#B8322A" },
 }
 
 local function line(who: string?, key: string): Line
@@ -297,6 +299,21 @@ local list: { Scene } = {
 		},
 	},
 	{
+		-- Q-fabula: Mira holds her mother's pendant to the stained glass (she walks with the player as a companion)
+		id = "miraSign",
+		kind = "scene",
+		quest = "miraSign",
+		on = "objective",
+		index = 2,
+		shot = { kind = "anchor", anchor = "chapel_window", dist = 9, height = 2.5, lift = 4, orbit = 10 },
+		light = { color = "#E8C25A", range = 12 },
+		lines = {
+			line("scout_meadows", "cutscene.miraSign.l1"),
+			line("scout_meadows", "cutscene.miraSign.l2"),
+			line(nil, "cutscene.miraSign.l3"),
+		},
+	},
+	{
 		-- the cold blue in the Elder Tree's crack goes out, the gold comes back
 		id = "elderHeart",
 		kind = "scene",
@@ -465,6 +482,21 @@ local list: { Scene } = {
 		},
 	},
 	{
+		-- Q-fabula: Mira reads her mother's name on the dry fountain of the burnt town
+		id = "miraFountain",
+		kind = "scene",
+		quest = "miraFountain",
+		on = "objective",
+		index = 1,
+		shot = { kind = "anchor", anchor = "ash_dry_fountain", dist = 10, height = 3, lift = 3, orbit = 12 },
+		light = { color = "#FFB46E", range = 10 },
+		lines = {
+			line("scout_meadows", "cutscene.miraFountain.l1"),
+			line("scout_meadows", "cutscene.miraFountain.l2"),
+			line("scout_meadows", "cutscene.miraFountain.l3"),
+		},
+	},
+	{
 		-- the bell tower seen from the square, the smoke over it thinning
 		id = "ch3_bell",
 		kind = "scene",
@@ -508,6 +540,20 @@ local list: { Scene } = {
 		},
 		clock = 20,
 		lines = { line("scout_ashen", "cutscene.ch3_wyvern.l1"), line("scout_ashen", "cutscene.ch3_wyvern.l2") },
+	},
+	{
+		-- Q-fabula: Kesra's camp after the raid of the Grey Hand: Ilvar's projection in the frost where Mira stood
+		id = "miraTaken",
+		kind = "scene",
+		quest = "miraTaken",
+		on = "complete",
+		shot = { kind = "point", map = "ashen", x = -662, z = -36, yaw = 90, dist = 16, height = 4, lift = 4, orbit = 8 },
+		figures = { figure("ilvar", -662, -36, 90, "frost", true) },
+		lines = {
+			line("ilvar", "cutscene.miraTaken.l1"),
+			line("ilvar", "cutscene.miraTaken.l2"),
+			line(nil, "cutscene.miraTaken.l3"),
+		},
 	},
 	{
 		-- a short card at the Gate of the Deep: the eye in the first hall looking west at the gate and the stone kings
@@ -674,6 +720,32 @@ local list: { Scene } = {
 		lines = { line(nil, "cutscene.frostBloom.l1"), line(nil, "cutscene.frostBloom.l2") },
 	},
 	{
+		-- Q-fabula: the chapel of the Hold after the Ice Jailer falls: Mira freed from the ice
+		id = "miraFreed",
+		kind = "scene",
+		quest = "miraRescue",
+		on = "complete",
+		shot = {
+			kind = "point",
+			map = "frostpeak_hold",
+			x = 130,
+			z = -68,
+			yaw = 180,
+			dist = 14,
+			height = 4,
+			lift = 4,
+			orbit = 8,
+			push = 3,
+		},
+		figures = { figure("mira", 130, -66, 0, "none") },
+		light = { color = "#9FE0FF", range = 14 },
+		lines = {
+			line(nil, "cutscene.miraFreed.l1"),
+			line("scout_meadows", "cutscene.miraFreed.l2"),
+			line("scout_meadows", "cutscene.miraFreed.l3"),
+		},
+	},
+	{
 		-- the crystals of the Frozen Lake flash together (the heart under the glacier)
 		id = "crystalPulse",
 		kind = "scene",
@@ -696,6 +768,20 @@ local list: { Scene } = {
 		lines = {
 			line("ghost_halgrim", "cutscene.halgrimRises.l1"),
 			line("ghost_halgrim", "cutscene.halgrimRises.l2"),
+		},
+	},
+	{
+		-- Q-fabula: Halgrim gives Mira the banner of House Vael before the keep
+		id = "vaelBanner",
+		kind = "scene",
+		quest = "vaelBanner",
+		on = "complete",
+		shot = { kind = "npc", npc = "ghost_halgrim", dist = 13, height = 3, lift = 4.5, orbit = 10 },
+		figures = { figure("mira", 625, 566, 90, "none") },
+		light = { color = "#C8DDF0", range = 12 },
+		lines = {
+			line("ghost_halgrim", "cutscene.vaelBanner.l1"),
+			line("scout_meadows", "cutscene.vaelBanner.l2"),
 		},
 	},
 	{
@@ -840,13 +926,40 @@ local list: { Scene } = {
 		},
 	},
 	{
+		-- Q-fabula: Ilvar in the Rite Circle before the fight (the scene of the same name plays when the rite breaks)
+		id = "ilvarCircle",
+		kind = "scene",
+		quest = "voiceOfWinter",
+		on = "objective",
+		index = 1,
+		shot = {
+			kind = "point",
+			map = "frostpeak",
+			x = 628,
+			z = -574,
+			yaw = 177,
+			dist = 22,
+			height = 5,
+			lift = 4,
+			orbit = 8,
+			push = 4,
+		},
+		figures = { siteFigure("ilvar", "summitRite", 3.4, 0.5, 0, "frost") },
+		light = { color = "#9FE0FF", range = 18 },
+		lines = {
+			line("ilvar", "cutscene.ilvarCircle.l1"),
+			line("ilvar", "cutscene.ilvarCircle.l2"),
+			line("ilvar", "cutscene.ilvarCircle.l3"),
+		},
+	},
+	{
 		-- the Rite Circle: Ilvar by the Heart of Winter; at the end he turns to ice and stays so (the effect `rite` keeps
 		-- his statue there for this player afterwards, Logic/FrostpeakGen/Rite)
 		id = "voiceOfWinter",
 		kind = "scene",
 		quest = "voiceOfWinter",
 		on = "objective",
-		index = 4,
+		index = 3, -- Q-fabula: the rite, after Ilvar falls
 		shot = {
 			kind = "point",
 			map = "frostpeak",

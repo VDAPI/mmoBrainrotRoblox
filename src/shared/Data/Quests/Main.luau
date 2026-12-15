@@ -1592,7 +1592,8 @@ q({
 	giver = "scout_frostpeak",
 	turnIn = "scout_frostpeak",
 	pages = 2,
-	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { area = "frostpeak_buriedcamp" }) },
+	-- the buried camp (the Elite II lair frostpeak_buriedcamp of Areas/frostpeak)
+	objectives = { pack("dragonspawn", "quest.foe.broodPriest", { map = "frostpeak", x = 546, z = 50 }) },
 	weight = 1,
 	reward = { gold = gold(91) },
 })

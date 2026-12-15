@@ -66,6 +66,13 @@ local list: { TitleDef } = {
 		req = { kind = "mainDone", value = Main.indexOf.firstSpring },
 		color = "#B8E07A",
 	},
+	-- Q-fabula (2026-12-15): level 100 after the story (the quest endAndBeginning)
+	{
+		id = "springwarden",
+		nameKey = "title.springwarden",
+		req = { kind = "mainDone", value = Main.indexOf.endAndBeginning },
+		color = "#F49AC2",
+	},
 	{ id = "duelist", nameKey = "title.duelist", req = { kind = "duelsWon", value = 10 }, color = "#E8E25A" },
 	{ id = "gladiator", nameKey = "title.gladiator", req = { kind = "duelsWon", value = 50 }, color = "#FFD36B" },
 	{ id = "bloodied", nameKey = "title.bloodied", req = { kind = "pvpKills", value = 10 }, color = "#E05A4A" },
