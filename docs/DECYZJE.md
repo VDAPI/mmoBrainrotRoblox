@@ -7053,3 +7053,23 @@
   kierunki `marksman`/`trapper`/`scout`, podgałęzie `kingslayer`/`bountyHunter`, `snarer`/`poisoner`, `guide`/`skirmisher`.
 - `CombatService.RegisterShotModifier` / `RegisterIncomingModifier` / `ShotPierce` / sygnał `Dodged`: bez rejestracji
   zachowanie bez zmian. Trofea (`character.hunt`) wiązane, 40/tydz., nigdy w sklepie za Robux (paywall.spec).
+
+### Grimrok i Morvane po audycie lochów (lochy-R01, właściciel 2026-12-15: „zgadzam się na wszystko”)
+
+- Grimrok to szkoła bossów (`Bosses.school`, `farFrom`): faza 1 tylko Zamach i Skok, faza 2 dochodzą Rozłupanie Ziemi,
+  bomby i topory za uciekającym, faza 3 Głaz Wodza i Wir ostrzy. Przy pierwszym użyciu każdego zagrożenia gracz, który
+  jeszcze nie pokonał bossa (zestaw osiągnięć konta `bosses`), widzi krótką wskazówkę pod paskiem bossa (`BossHint`).
+- Tarcza Grimroka: 4 gobliny solo, 8 od dwóch (`Summon.byParty`; 6 dla pary skracało walkę poniżej celu 6–8 min z
+  `Bosses.FEW`); różnice 1–20 w `ALLOWED_1_20_DIFFS`.
+- Morvane: Pole klątwy to pułapka do omijania (cios 11,5 → 6, zamach 1,8 s, 8 s przeklętej ziemi po 0,8 na sekundę,
+  `Attack.linger`). Atak podstawowy bez zmian: trzyma go wiersz tanka S32 (≤ 3,5 HP/min, 3,38), więc T-SK6 Morvane
+  (ok. 7,3) zostaje tylko w raporcie, dla właściciela.
+- Requiem przerwane w fazie 3: Morvane chwieje się 6 s i dostaje +25 % obrażeń (`ChannelSpec.finale`, `Monster.takenMul`);
+  gracz z questem `morvane` ma przycisk „Wypowiedz imię [E]” (`BossSpeakName`), tekst fabuły idzie pod pasek, nie
+  zastępuje komunikatu walki.
+- Faza 2 Morvane: dwóch Strażników Krypty (Szkielet Strażnik w wariancie Elity, własna nazwa) przy dwóch sarkofagach,
+  z łańcuchem; w fazie 3 bez fali.
+- Nazwy: wierzchowiec Morvane to „Upiorny Rumak” (model jest koniem), Grimroka zostaje „Bojowy Warg” (model warga);
+  loch Morvane to Grobowiec Morvane na dnie Krypty Zapomnianych. Nowy nazwany przedmiot: Pancerz Strażnika Krypty
+  (Wojownik, Kapłan).
+- Własne dźwięki i muzyka obu bossów: sloty w `Sfx.UPLOADS` / `Music.BY_BOSS`, lista plików w docs/DZWIEKI.md.

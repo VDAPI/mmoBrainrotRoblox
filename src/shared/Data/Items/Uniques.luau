@@ -153,6 +153,12 @@ unique("unique_morvane_bow", "bow", "morvane", 45, "↗", {
 	{ stat = "poisonChance", v = 5 },
 	-- S144: Hunter's Mark (common) instead of Venom Arrow, now the Crossbow's skill (DESIGN-18 §0.9)
 }, { "huntersMark_spread", "volley_followup" })
+-- lochy-R01 (Morvane P8): the Warrior's piece of the queen's set, the plate of her tomb's wardens
+unique("unique_morvane_warden", "armor_heavy", "morvane", 45, "🥋", {
+	{ stat = "vit", v = 14 },
+	{ stat = "hpPct", v = 5 },
+	{ stat = "res_undead", v = 10 },
+}, { Warrior = { "taunt_muster", "shieldWall_rally" }, Cleric = { "shieldOfFaith_steadfast", "sanctuary_haven" } })
 -- Azgor, Lord of Flames (70)
 unique(
 	"unique_azgor_heart",

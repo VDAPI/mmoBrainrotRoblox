@@ -12,6 +12,8 @@ return table.freeze({
 		azgor = table.freeze({ lava = 2.2 }),
 		-- audit lochy 2026-12-15: the flight's breath runs (a line to step out of) and its landing (BossScripts/vaelgrath)
 		vaelgrath = table.freeze({ freezingStorm = 3.9, flightBreath = 6, landing = 5 }),
+		-- lochy-R01 (Morvane P1): the cursed ground the curse field leaves (Attack.linger), per second in it
+		morvane = table.freeze({ curseField = 0.8 }),
 	}),
 	-- audit lochy 2026-12-15 (Azgor's Chains, BossScripts/azgor, Logic/AzgorFight): three golden runes light up every
 	-- `every` s in phases 2-3 (not behind the shield) for `life` s; all three stood on within `window` s bind Azgor for

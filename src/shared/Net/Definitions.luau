@@ -216,6 +216,11 @@ local Definitions: { [string]: Definition } = {
 	-- audit lochy 2026-12-15: a fighter drives the Thorn of Vael into the fallen Vaelgrath (the prompt on the boss while
 	-- its model attribute FinisherUntil is ahead; Controllers/BossArenaController)
 	BossFinisher = { kind = "event", dir = "c2s", rate = 2, args = {} },
+	-- lochy-R01: the note line under the boss bar (key, args?): a threat's hint (Data/Bosses.school) for a fighter who
+	-- never beat the boss, or a story line (the queen's name)
+	BossHint = { kind = "event", dir = "s2c" },
+	-- lochy-R01 (Morvane "the queen's name"): speak the name while the boss falters -> ok
+	BossSpeakName = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S134f: the ready check at the dungeon gate (the asked member's answer: true = ready) -> (ok, errKey?)
 	DungeonReady = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" }, toggle = true },
 	-- audit lochy-R01 P5: "Notify me" at a taken gate (region, true = join the queue, false = leave it) -> (ok, errKey?)
