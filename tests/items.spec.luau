@@ -909,15 +909,15 @@ T.describe("S81 weapon types per path (STATY 3)", function()
 
 	-- mirror of docs/STATY.md section 3, column "Klasa, ścieżka"
 	local STATY3_PATHS: { [string]: { string } } = {
-		sword1h = { "guardian", "standard" },
-		saber1h = { "guardian", "standard" },
+		sword1h = { "guardian", "champion" },
+		saber1h = { "guardian", "champion" },
 		axe1h = { "guardian" },
 		mace1h = { "guardian", "inquisitor", "fortune" },
-		sword2h = { "berserker" },
+		sword2h = { "berserker", "champion" },
 		axe2h = { "berserker" },
 		hammer2h = { "berserker" },
 		spear2h = { "berserker" },
-		shield = { "guardian", "standard", "healer", "inquisitor" },
+		shield = { "guardian", "champion", "healer", "inquisitor" },
 		shortbow = { "scout" },
 		bow = { "trapper", "scout" },
 		longbow = { "marksman" },

@@ -532,7 +532,8 @@ T.describe("Skill pools: the Warrior's two pools (S143)", function()
 				onPath[skill.id] = skill.path
 			end
 		end
-		T.expect(onPath).toEqual({ lastBastion = "guardian", carnage = "berserker", advanceOrder = "standard" })
+		-- drzewka 2.0: Order to Advance is the Guardian's (Banner branch)
+		T.expect(onPath).toEqual({ lastBastion = "guardian", carnage = "berserker", advanceOrder = "guardian" })
 		-- Shield Bash needs a shield (SkillDef.weapon); no other pool skill has a weapon of its own
 		for _, skill in SkillData.byClass.Warrior do
 			local def: any = skill

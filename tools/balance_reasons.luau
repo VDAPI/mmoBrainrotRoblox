@@ -9063,5 +9063,27 @@ return {
 				why = "audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min",
 			},
 		},
+		-- drzewka 2.0 (owner 2026-12-15): the Warrior tree, variant A (zespol/drzewka/wojownik/A/PROJEKT.md)
+		["Paths/Warrior:*"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: the Warrior file is a TreeDef (Guardian / Berserker / Champion, trunk 5 rows + branches of 9, keystones with drawbacks); every node and reference build rewritten",
+			},
+		},
+		["Skills/Warrior:[lastBastion].unlock"] = {
+			{ session = "2026-12-15", why = "drzewka wojownik A: 60 -> 26, the Guardian trunk's skill row" },
+		},
+		["Skills/Warrior:[carnage].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 26, the Berserker trunk's skill row, any weapon",
+			},
+		},
+		["Skills/Warrior:[advanceOrder].unlock"] = {
+			{
+				session = "2026-12-15",
+				why = "drzewka wojownik A: 60 -> 52, the skill row of the Guardian's Banner branch",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
