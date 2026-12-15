@@ -213,6 +213,7 @@ export type CharacterData = {
 	-- Drzewka 2.0 (KONTRAKT §5): classId -> TreeDef.version the nodes were bought with (nil = none yet)
 	treeVersion: { [string]: number }?,
 	reworkNotice: boolean, -- S56: show "Rozwój postaci się zmienił" once
+	autoSkills: { string }?, -- walka-A: skills Auto Hunt casts by itself (marked "A" on the bar, at most 3)
 	potionBar: PotionBar,
 	equipment: { [string]: ItemInstance }, -- Slot -> item
 	inventory: { [string]: ItemInstance }, -- "1".."N" -> item

@@ -9,6 +9,9 @@
 -- Final UI review 2026-11-10: a phone's effect icons stand in their own place (Logic/PhoneHud `targetEffects`, its
 -- TARGET_ICONS), 4 px over the cast line (they reached 6 px into it); while the dungeon's boss strip stands at M's top
 -- they go into the frame in place of the level line (they lay under the strip).
+-- walka-A (audit walka-cel P5, P6; owner 2026-12-15): the distance is green within attack reach and orange beyond it
+-- (the "too far" toast is gone); a monster's own target shows on the level line's right, "⚔ You" (red: it hits you) or
+-- "⚔ <name>" (a phone: the ⚔ alone); the rank is the ★ before the name only, without the word.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +20,7 @@ local RunService = game:GetService("RunService")
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local EffectIcons = require(script.Parent.EffectIcons)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -61,6 +65,8 @@ type Info = {
 	distance: number,
 	cap: number?, -- S157: the highest level that may fight it (nil = no cap)
 	locked: boolean, -- S157: the local player is over the cap
+	inRange: boolean, -- walka-A: within our basic attack's reach
+	aggro: string?, -- walka-A: who the monster fights ("" = us), nil = nobody
 }
 
 -- S136: the monster plate colours (Data/UiPalette.plate, >= 4.5:1 on the HUD tile)
@@ -76,6 +82,34 @@ local function attr(model: Model, name: string): any
 	return model:GetAttribute(name)
 end
 
+-- walka-A: our basic attack's reach (as TargetController.attackRange) plus the body radius and the server's slack.
+local function reach(model: Model): number
+	local derived = State.Get({ "derived" })
+	local class = Classes.get(State.Get({ "character", "class" }) or "")
+	local ranged = if derived and derived.weapon
+		then derived.weapon.ranged
+		elseif class then class.basicAttack.ranged
+		else false
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local radius = if root and root:IsA("BasePart") then math.max(root.Size.X, root.Size.Z) / 2 else 1
+	return (if ranged then Combat.rangedRange else Combat.meleeRange) + radius + Combat.rangeTolerance
+end
+
+-- walka-A: who a monster fights: "" = the local player, a character name, nil = nobody (or someone gone).
+local function aggroOf(model: Model): string?
+	local id = attr(model, "AggroUserId")
+	if type(id) ~= "number" then
+		return nil
+	end
+	if id == Players.LocalPlayer.UserId then
+		return ""
+	end
+	local other = Players:GetPlayerByUserId(id)
+	local character = other and other.Character
+	local name = if character then character:GetAttribute("CharName") else nil
+	return if type(name) == "string" then name elseif other then other.DisplayName else nil
+end
+
 local function read(model: Model): Info?
 	if model.Parent == nil then
 		return nil
@@ -83,6 +117,13 @@ local function read(model: Model): Info?
 	local me = Players.LocalPlayer.Character
 	local myRoot = me and me:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local distance = if myRoot then (model:GetPivot().Position - myRoot.Position).Magnitude else 0
+	local flatDistance = if myRoot
+		then Vector3.new(
+			model:GetPivot().Position.X - myRoot.Position.X,
+			0,
+			model:GetPivot().Position.Z - myRoot.Position.Z
+		).Magnitude
+		else 0
 	local monsterId = attr(model, "MonsterId")
 	if type(monsterId) == "string" then
 		local def = Monsters.get(monsterId)
@@ -101,6 +142,8 @@ local function read(model: Model): Info?
 			distance = distance,
 			cap = capped,
 			locked = type(myLevel) == "number" and LevelLock.over(myLevel, capped),
+			inRange = flatDistance <= reach(model),
+			aggro = aggroOf(model),
 		}
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -116,6 +159,8 @@ local function read(model: Model): Info?
 		distance = distance,
 		cap = nil,
 		locked = false,
+		inRange = flatDistance <= reach(model),
+		aggro = nil,
 	}
 end
 
@@ -310,8 +355,48 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				FontFace = Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.TextMuted,
+				-- walka-A: green within reach, orange beyond (players and own selections stay muted)
+				TextColor3 = scope:Computed(function(use): Color3
+					local i = use(info)
+					local model = use(props.Target)
+					if not i or model == Players.LocalPlayer.Character then
+						return Theme.Iron.TextMuted
+					end
+					return if i.inRange then Theme.Iron.Success else Theme.Iron.Warning
+				end),
 				TextXAlignment = Enum.TextXAlignment.Right,
+			}),
+			-- walka-A (audit walka-cel P6): who the monster fights
+			scope:New("TextLabel")({
+				Name = "Aggro",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, 0, 0, ICONS.inside.y),
+				Size = UDim2.new(0.5, 0, 0, 20),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					local i = use(info)
+					return i ~= nil and i.aggro ~= nil and not use(strip)
+				end),
+				Text = scope:Computed(function(use): string
+					local i = use(info)
+					local aggro = if i then i.aggro else nil
+					if aggro == nil then
+						return ""
+					end
+					if use(PhoneLayout.Compact) == true then
+						return "⚔"
+					end
+					local who = if aggro == "" then Text.get(use, "target.aggro.you") else aggro
+					return `⚔ {who}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					local i = use(info)
+					return if i and i.aggro == "" then Theme.ZoneText.Red else Theme.Iron.Text
+				end),
+				TextXAlignment = Enum.TextXAlignment.Right,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
 			scope:New("TextLabel")({
 				Name = "Level",
@@ -333,10 +418,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					if i.locked and i.cap then
 						return `{levelText} · {Text.get(use, "combat.overLevel", { max = i.cap })}`
 					end
-					if i.variant ~= "normal" then
-						return `{levelText} · {Text.get(use, `variant.{i.variant}`)}`
-					end
-					return levelText
+					return levelText -- walka-A: the rank is the ★ before the name
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,

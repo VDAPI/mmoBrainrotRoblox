@@ -544,6 +544,10 @@ local Definitions: { [string]: Definition } = {
 	-- walka-E: a potion was drunk (resource "hp" | "mana" | "energy", restored amount, by Auto Potions): the slot's
 	-- flash, the sip sound and the "+N" by the bar (PotionBar / Hud)
 	PotionDrunk = { kind = "event", dir = "s2c" },
+
+	-- walka-A: Auto Hunt casts the skills marked "A" on the bar (skillId, on) -> (ok, errKey?); the end-of-hunt card
+	MarkAutoSkill = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" }, repeatable = true },
+	AutoGrindSummary = { kind = "event", dir = "s2c" }, -- (Logic/AutoGrind.summary table)
 }
 
 return table.freeze(Definitions)

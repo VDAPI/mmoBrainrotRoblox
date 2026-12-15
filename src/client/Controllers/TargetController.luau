@@ -32,11 +32,24 @@
 -- (`OnGroundClick`). While the run goes on, NavTarget.Approach names the enemy for the HUD pill (Hud/WalkPill). When
 -- something collides between the character and the enemy (Util/PathAgent.clear) the run follows a path round it, and a
 -- stalled run gets out of it (Logic/WalkStall: jump, new path, step aside, new path, give up with a short note).
+-- walka-A (audits walka-cel and walka-autoatak, SPOJNE pkt 1-3; owner 2026-12-15):
+--   * the target's outline is bright and shows through trees and rocks (AlwaysOnTop, a faint fill), never red; the
+--     ground ring is TargetRingController's (solid and pulsing while `Engaged`, dashed while only selected);
+--   * Tab / Shift+Tab walk one list (Logic/TargetCycle: those hitting us first, then the nearest; only visible enemies,
+--     players only where we may fight them); `CycleTarget` is the same for the phone's "Target" button. Roblox's player
+--     list is switched off, so Tab no longer folds it;
+--   * auto picks (Tab, auto target after a kill, fighting back, a tapped skill's nearest enemy) take only enemies in
+--     line of sight (one raycast per candidate, remembered VISIBLE_CACHE s); a click picks anything as before;
+--   * the attack comes back by itself RESUME_DELAY s after the player stops moving, on the same living target in reach;
+--     "Attack target" (attack_target) attacks the selected enemy; a click on the ground while fighting keeps the target
+--     (only Q / Esc clear it); a melee character fights back a monster hitting it from afar by walking up to it;
+--   * F1 selects yourself, F2-F5 the party members (healers).
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -55,6 +68,7 @@ local PathAgent = require(script.Parent.Parent.Util.PathAgent)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
 local State = require(script.Parent.Parent.UI.State)
+local TargetCycle = require(ReplicatedStorage.Shared.Logic.TargetCycle)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
@@ -70,6 +84,8 @@ local scope = Fusion.scoped(Fusion)
 TargetController.Target = scope:Value(nil :: Model?)
 -- Enemy under the mouse cursor (PC only), observable by the UI.
 TargetController.Hover = scope:Value(nil :: Model?)
+-- walka-A: whether the character attacks the target (the server auto-attacks it), observable by the ring and the HUD.
+TargetController.Engaged = scope:Value(false)
 
 local PICK_RADIUS = 70 -- pixels around the cursor that still count as clicking an enemy
 local TAB_RANGE = 60
@@ -81,6 +97,10 @@ local HOLD_PICK_RANGE = 30 -- studs from the character for "hold LMB" picks
 local APPROACH_INTERVAL = 0.1
 local FACE_SPEED = 14 -- turn rate toward the target while standing (higher = snappier)
 local MANUAL_GRACE = 1.5 -- seconds after manual movement without auto retarget / facing
+local RESUME_DELAY = 0.3 -- walka-A: seconds standing still before the attack on the same target comes back
+local VISIBLE_CACHE = 0.2 -- walka-A: seconds a line-of-sight answer is reused
+local CYCLE_KEEP = 2 -- walka-A: seconds the Tab list keeps its order between presses
+local PARTY_KEYS = { "target_party1", "target_party2", "target_party3", "target_party4" }
 
 local player = Players.LocalPlayer
 local highlight: Highlight
@@ -89,6 +109,10 @@ local approaching = false
 local attacking = false -- the server is told to auto-attack the target
 local movedAt = -math.huge -- os.clock() of the last manual movement
 local holding = false
+local resumeFor: Model? = nil -- walka-A: the target whose attack stopped because the player moved
+local cycleList: { Model } = {} -- walka-A: the Tab order (Logic/TargetCycle)
+local cycleAt = -math.huge
+local visibleSeen: { [Model]: { at: number, ok: boolean } } = setmetatable({}, { __mode = "k" }) :: any
 local controls: any = nil
 local retaliating = false -- S134d: fighting back in place (no approach), also for the next attacker
 local serverDriven = false -- S134d: Auto Hunt picks the targets on the server
@@ -300,6 +324,13 @@ local function manualTakeover()
 	end
 end
 
+local function setAttacking(on: boolean)
+	attacking = on
+	if Fusion.peek(TargetController.Engaged) ~= on then
+		TargetController.Engaged:set(on)
+	end
+end
+
 -- Selects `model` (highlight), sets the attack flags and, with `send`, tells the server.
 local function apply(model: Model?, engage: boolean, approach: boolean, send: boolean)
 	local changed = Fusion.peek(TargetController.Target) ~= model
@@ -308,15 +339,16 @@ local function apply(model: Model?, engage: boolean, approach: boolean, send: bo
 		highlight.Adornee = model
 		highlight.Enabled = model ~= nil
 		if model then
-			highlight.OutlineColor = if overCap(model)
-				then Theme.Iron.TextMuted -- S157: greyed out
-				elseif isMonster(model) then Theme.Zone.Red
-				else Theme.Brass.Bright
+			-- walka-A: bright and neutral for every target (red on the world is a threat), greyed out over the cap
+			highlight.OutlineColor = if overCap(model) then Theme.Iron.TextMuted else Theme.Brass.Bright
 		end
+	end
+	if changed or engage then
+		resumeFor = nil
 	end
 	local wasApproaching = approaching
 	approaching = engage and approach
-	attacking = engage
+	setAttacking(engage)
 	if approaching ~= wasApproaching or changed then
 		resetApproach()
 	end
@@ -349,12 +381,13 @@ function TargetController.SetTarget(model: Model?, engage: boolean?)
 end
 
 -- S134d: fight back `model` (a monster hitting us) where we stand: attack without walking into range. The server
--- attacks whenever it is in reach (melee 7 / ranged 35), so a melee character hit from afar stays and waits.
+-- attacks whenever it is in reach (melee 7 / ranged 35). walka-A (audit walka-autoatak P3): a melee character walks up
+-- to it (it stood still and read "Too far from the target" every 2 s).
 function TargetController.Retaliate(model: Model)
 	if not isAlive(model) or not isHostile(model) or overCap(model) then
 		return
 	end
-	apply(model, true, false, true)
+	apply(model, true, attackRange() < Combat.rangedRange, true)
 	retaliating = true
 end
 
@@ -385,9 +418,12 @@ function TargetController.ShowServerTarget(model: Model?)
 	apply(model, model ~= nil, false, false)
 end
 
--- Resumes attacking the selected target (a skill was used on it).
+-- Resumes attacking the selected target (a skill was used on it). walka-A (audit walka-autoatak P4): during Auto Hunt a
+-- skill helps the hunt and never ends it (the server keeps attacking its own target).
 function TargetController.Resume()
-	manualTakeover()
+	if serverDriven then
+		return
+	end
 	local model = Fusion.peek(TargetController.Target)
 	if model and isAlive(model) and isHostile(model) and not attacking then
 		TargetController.SetTarget(model, true)
@@ -407,7 +443,7 @@ function TargetController.Stop()
 	local model = Fusion.peek(TargetController.Target)
 	local wasApproaching = approaching
 	approaching = false
-	attacking = false
+	setAttacking(false)
 	retaliating = false
 	resetApproach()
 	if wasApproaching then
@@ -418,6 +454,16 @@ end
 
 function TargetController.Clear()
 	TargetController.SetTarget(nil)
+end
+
+-- walka-A: Stop for the player's own movement; the attack on this target comes back once they stand still in reach.
+local function stopForMovement()
+	local model = Fusion.peek(TargetController.Target)
+	local resume = attacking and model ~= nil and not serverDriven
+	TargetController.Stop()
+	if resume then
+		resumeFor = model
+	end
 end
 
 local function candidates(includePlayers: boolean): { Model }
@@ -454,7 +500,52 @@ local function pickBox(model: Model): (CFrame, Vector3)
 	return MonsterBox.of(model)
 end
 
+-- walka-A (audit walka-cel P3): whether nothing solid stands between our eyes and the model's middle (terrain, walls,
+-- rocks, trunks; characters, monsters, effects and parts that do not collide are seen through). One raycast, the answer
+-- kept VISIBLE_CACHE s. Auto picks only; a click picks anything.
+local sightParams = RaycastParams.new()
+sightParams.FilterType = Enum.RaycastFilterType.Exclude
+sightParams.RespectCanCollide = true
+
+local function sightExclude(): { Instance }
+	local exclude: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(exclude, other.Character)
+		end
+	end
+	for _, name in
+		{ "Monsters", "Vaelthorn_Effects", "Vaelthorn_CombatFx", "Vaelthorn_TownDetail", "Vaelthorn_ClientDecor" }
+	do
+		local folder = Workspace:FindFirstChild(name)
+		if folder then
+			table.insert(exclude, folder)
+		end
+	end
+	return exclude
+end
+
+local function inSight(model: Model): boolean
+	local now = os.clock()
+	local seen = visibleSeen[model]
+	if seen and now - seen.at < VISIBLE_CACHE then
+		return seen.ok
+	end
+	local root = myRoot()
+	if not root then
+		return true
+	end
+	local from = root.Position + Vector3.new(0, 1.5, 0)
+	local to = model:GetPivot().Position + Vector3.new(0, 1, 0)
+	sightParams.FilterDescendantsInstances = sightExclude()
+	local hit = Workspace:Raycast(from, to - from, sightParams)
+	local ok = hit == nil or hit.Instance:IsDescendantOf(model)
+	visibleSeen[model] = { at = now, ok = ok }
+	return ok
+end
+
 -- Nearest living monster (players only when `includePlayers`) within `range`, preferring what the camera faces.
+-- walka-A: only one in line of sight.
 function TargetController.FindNearest(range: number, includePlayers: boolean, inFront: boolean): Model?
 	local root = myRoot()
 	local camera = Workspace.CurrentCamera
@@ -476,7 +567,7 @@ function TargetController.FindNearest(range: number, includePlayers: boolean, in
 					if not isMonster(model) and not isHostile(model) then
 						score += FRIEND_PENALTY -- enemies first, also in a 3v3 with the team in front
 					end
-					if score < bestScore then
+					if score < bestScore and inSight(model) then
 						best = model
 						bestScore = score
 					end
@@ -531,7 +622,7 @@ function TargetController.EnemyOffsets(range: number): { { x: number, z: number 
 	return out
 end
 
--- Nearest monster that is currently fighting us (AggroUserId), for auto target after a kill.
+-- Nearest monster that is currently fighting us (AggroUserId), for auto target after a kill. walka-A: in sight only.
 local function nearestAttacker(range: number): Model?
 	local root = myRoot()
 	if not root then
@@ -542,13 +633,96 @@ local function nearestAttacker(range: number): Model?
 	for _, model in candidates(false) do
 		if model:GetAttribute("AggroUserId") == player.UserId and isHostile(model) and not overCap(model) then
 			local distance = (model:GetPivot().Position - root.Position).Magnitude
-			if distance <= bestDistance then
+			if distance <= bestDistance and inSight(model) then
 				best = model
 				bestDistance = distance
 			end
 		end
 	end
 	return best
+end
+
+-- walka-A (audit walka-cel P2, SPOJNE pkt 2): the shared list of targets: living enemies within TAB_RANGE in line of
+-- sight (players only where we may fight them, never over the level cap), those hitting us first, then the nearest.
+function TargetController.TargetList(): { Model }
+	local root = myRoot()
+	if not root then
+		return {}
+	end
+	local list: { TargetCycle.Candidate } = {}
+	for _, model in candidates(true) do
+		if isHostile(model) and not overCap(model) then
+			local distance = (model:GetPivot().Position - root.Position).Magnitude
+			if distance <= TAB_RANGE and inSight(model) then
+				table.insert(list, {
+					ref = model,
+					distance = distance,
+					attacksMe = model:GetAttribute("AggroUserId") == player.UserId,
+				})
+			end
+		end
+	end
+	return TargetCycle.order(list)
+end
+
+-- walka-A: Tab (Shift+Tab with `backward`) and the phone's "Target" button: the next enemy on the shared list. While the
+-- player keeps pressing (within CYCLE_KEEP s) the order stays, so every enemy comes round; then the list is built
+-- anew. Selects it (and attacks, as a click does); returns it (nil: nobody in sight).
+function TargetController.CycleTarget(backward: boolean?): Model?
+	local fresh = TargetController.TargetList()
+	local now = os.clock()
+	cycleList = if now - cycleAt <= CYCLE_KEEP then TargetCycle.keep(cycleList, fresh) else fresh
+	cycleAt = now
+	local found = TargetCycle.step(cycleList, Fusion.peek(TargetController.Target), backward)
+	if found then
+		manualTakeover()
+		TargetController.SetTarget(found)
+	end
+	return found
+end
+
+-- walka-A (audit walka-cel P8): F1 = yourself, F2-F5 = the party members in the party window's order (not you).
+function TargetController.SelectPartyMember(index: number)
+	if index <= 0 then
+		local character = player.Character
+		if character then
+			-- SetTarget never selects yourself: a healer's "me" is a plain selection (the server keeps no target)
+			manualTakeover()
+			retaliating = false
+			apply(character, false, false, true)
+		end
+		return
+	end
+	local party = State.Get({ "party" })
+	if type(party) ~= "table" or type(party.members) ~= "table" then
+		return
+	end
+	local n = 0
+	for _, member in party.members do
+		if type(member) == "table" and member.id ~= player.UserId then
+			n += 1
+			if n == index then
+				local other = Players:GetPlayerByUserId(member.id)
+				local character = other and other.Character
+				if character and isAlive(character) then
+					manualTakeover()
+					TargetController.SetTarget(character, false)
+				end
+				return
+			end
+		end
+	end
+end
+
+-- walka-A (audit walka-autoatak P1): "Attack target": attack the selected living enemy, else the next on the list.
+function TargetController.AttackTarget()
+	manualTakeover()
+	local current = Fusion.peek(TargetController.Target)
+	if current and isAlive(current) and isHostile(current) then
+		TargetController.SetTarget(current, true)
+	else
+		TargetController.CycleTarget(false)
+	end
 end
 
 -- The living model the ray through a viewport position (GetMouseLocation coordinates, top bar included) hits first.
@@ -670,8 +844,21 @@ local function click(screenPosition: Vector2, touch: boolean?)
 	for _, listener in groundListeners do
 		task.spawn(listener, screenPosition, touch == true)
 	end
-	if Fusion.peek(TargetController.Target) then
-		TargetController.Clear()
+	-- walka-A (audit walka-autoatak P2): while fighting, the ground only moves the character; the target and the attack
+	-- stay (Q / Esc clear it). Outside a fight the click clears it as before.
+	local current = Fusion.peek(TargetController.Target)
+	if current then
+		local fighting = isAlive(current)
+			and isHostile(current)
+			and (attacking or current:GetAttribute("AggroUserId") == player.UserId)
+		if fighting and not serverDriven then
+			if approaching then
+				approaching = false
+				resetApproach() -- the walk there is ClickMoveController's now
+			end
+		else
+			TargetController.Clear()
+		end
 	end
 end
 
@@ -1069,7 +1256,7 @@ local function faceStep(dt: number)
 	if not isHostile(target) or humanoid.MoveDirection.Magnitude > 0.1 or humanoid.Sit then
 		return
 	end
-	if not attacking or os.clock() - movedAt < MANUAL_GRACE then
+	if not attacking or os.clock() - movedAt < RESUME_DELAY then
 		return
 	end
 	if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then
@@ -1108,9 +1295,11 @@ function TargetController.Init(registry)
 	local playerGui = player:WaitForChild("PlayerGui")
 	highlight = Instance.new("Highlight")
 	highlight.Name = "Vaelthorn_TargetHighlight"
-	highlight.FillTransparency = 1
+	-- walka-A: seen through trees and rocks, a faint light fill
+	highlight.FillColor = Color3.new(1, 1, 1)
+	highlight.FillTransparency = 0.9
 	highlight.OutlineTransparency = 0
-	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	highlight.Enabled = false
 	highlight.Parent = playerGui
 
@@ -1134,6 +1323,16 @@ function TargetController.Init(registry)
 end
 
 function TargetController.Start()
+	-- walka-A (audit walka-cel P2, owner's answer 2): Tab is the targeting key, so Roblox's player list (which folds on
+	-- Tab) is off; friends, party and guild have their own windows. Retried: the core GUI may not be ready yet.
+	task.spawn(function()
+		for _ = 1, 10 do
+			if pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.PlayerList, false) then
+				return
+			end
+			task.wait(1)
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			-- `processed` is also set by full-screen HUD layers, so it is not the test: any window, button,
@@ -1164,13 +1363,22 @@ function TargetController.Start()
 			return
 		end
 		if Keybinds.is(input.KeyCode, "target_next") then
-			local found = TargetController.FindNearest(TAB_RANGE, true, true)
-			if found then
-				manualTakeover()
-				TargetController.SetTarget(found)
-			end
+			local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+				or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+			TargetController.CycleTarget(shift)
 		elseif Keybinds.is(input.KeyCode, "target_clear") then
 			TargetController.Clear()
+		elseif Keybinds.is(input.KeyCode, "attack_target") then
+			TargetController.AttackTarget()
+		elseif Keybinds.is(input.KeyCode, "target_self") then
+			TargetController.SelectPartyMember(0)
+		else
+			for i, action in PARTY_KEYS do
+				if Keybinds.is(input.KeyCode, action) then
+					TargetController.SelectPartyMember(i)
+					break
+				end
+			end
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -1187,7 +1395,8 @@ function TargetController.Start()
 	end)
 
 	Net.On("AttackRejected", function(reason: any)
-		if type(reason) == "string" then
+		-- walka-A: "too far" is the target frame's orange distance now, not a toast every 2 s
+		if type(reason) == "string" and reason ~= "combat.reject.tooFar" then
 			Toast.push(Text.now(reason), "info", 2)
 		end
 	end)
@@ -1210,9 +1419,31 @@ function TargetController.Start()
 		if moveInput().Magnitude > 0.1 then
 			movedAt = os.clock()
 			if approaching or attacking then
-				TargetController.Stop() -- halts the run (TargetController.Halt)
+				stopForMovement() -- halts the run (TargetController.Halt)
 			end
-		elseif haltArmed then
+		elseif resumeFor and os.clock() - movedAt >= RESUME_DELAY then
+			-- walka-A: standing still again: the attack on the same living target comes back by itself once it is in
+			-- reach (it waits while the target is out of reach; a new target, its death or an attack forget it)
+			local model = resumeFor :: Model
+			local root = myRoot()
+			if
+				model ~= Fusion.peek(TargetController.Target)
+				or attacking
+				or serverDriven
+				or not isAlive(model)
+				or not isHostile(model)
+				or overCap(model)
+			then
+				resumeFor = nil
+			elseif
+				root
+				and flatOffset(root.Position, model:GetPivot().Position).Magnitude
+					<= attackRange() + radiusOf(model) + Combat.rangeTolerance
+			then
+				apply(model, true, false, true)
+			end
+		end
+		if haltArmed and moveInput().Magnitude <= 0.1 then
 			-- Owner 2026-12-07: the keys are released after a stop: no walking on to the old MoveTo spot
 			haltArmed = false
 			local humanoid = myHumanoid()

@@ -7156,3 +7156,27 @@
   czaru potwora (poza bossami) przerywa go naprawdę: krąg pęka, „Przerwano!”, pełne odnowienie od przerwania.
 - walka-D: alarm i baner śmiertelnego ciosu tylko dla gracza w obszarze (+4 kroki); obrysy i podgląd celowania gracza
   blade z kreską koloru klasy.
+## 2026-12-15 walka-A: cel i podstawowy atak (audyty walka-cel, walka-autoatak, SPOJNE 1-3, 15, 16)
+- walka-A: znacznik celu = jeden jasny pierścień pod każdym celem (`TargetRingController`): złoty, pulsuje, gdy postać
+  bije (`TargetController.Engaged`); przerywany stalowy, gdy cel tylko zaznaczony. Nigdy czerwień. Kolorowe kręgi grup
+  (S19, `GroupRingController`, opcja „Kręgi grup potworów”) usunięte; grupa = „×N” zwykłym kolorem na tabliczce.
+- walka-A: obrys celu jasny dla wszystkich, widoczny przez przeszkody (AlwaysOnTop, wypełnienie 0,9); błysk trafienia
+  (`CombatFxController.flash`) zwalnia swój Highlight po 0,2 s. Elita na tabliczce złota (`UiPalette.plate.elite`
+  `#FFD166`, było czerwone); w ramce celu ranga tylko ★, bez słowa.
+- walka-A: Tab / Shift+Tab i przycisk „Cel” telefonu = `TargetController.CycleTarget(backward?)` po jednej liście
+  (`Logic/TargetCycle`: najpierw bijący nas, potem najbliżsi; kolejność trzymana 2 s między naciśnięciami; tylko
+  widoczni, gracze tylko gdy wolno ich bić). Lista graczy Robloxa wyłączona (Tab jej nie zwija).
+- walka-A: auto-wybory (Tab, auto-cel, odpowiedź w miejscu, najbliższy dla stukniętej umiejętności, cel Samodzielnych
+  Łowów na serwerze) biorą tylko cele w linii wzroku (raycast, klient 0,2 s pamięci); klik ręczny bez zmian.
+- walka-A: atak wraca sam 0,3 s po zatrzymaniu, gdy ten sam cel jest w zasięgu (bez nowego ustawienia: GUST „Funkcje”);
+  klawisz „Atakuj cel” (` domyślnie); klik w ziemię w walce nie kasuje celu (tylko Q / Esc); walczący wręcz podchodzi do
+  potwora, który go bije; komunikat „Za daleko od celu” zastąpiony kolorem odległości w ramce (zielona / pomarańczowa).
+- walka-A: ramka celu pokazuje, kogo bije potwór („⚔ Ty” czerwono / „⚔ imię”; telefon sam ⚔). F1 = ja, F2–F5 =
+  członkowie drużyny (klawisze do zmiany). Tabliczki potworów: skala z odległością (jak gracze), pasek HP tylko ranny /
+  walczący / cel, dalej niż 60 m samo imię, ikona łowiska tylko na celu, strzałka ▼ nad celem.
+- walka-A: Samodzielne Łowy rzucają 1–3 umiejętności oznaczone „A” (Shift + prawy klik na pasku,
+  `character.autoSkills`, `MarkAutoSkill`); leczenie tylko poniżej 60% życia; umiejętność gracza i skok nie przerywają
+  łowów; utknięcie 60 s (było 180); okienko podsumowania na koniec (nie po przejęciu sterowania ani śmierci).
+- walka-A: udział nagrody łowów 70% → 60% (nie 35–40% z audytu): w modelu balansu `FightSim.SKILL_DPS` = ×1,2 (nie
+  ×2,2), a czas na zabicie to walka + odpoczynek + przejście (`tests/Balance.pace`, 4 klasy, poz. 10–40: ×0,86), więc
+  60% trzyma dzisiejsze doświadczenie i złoto na godzinę (S134d).

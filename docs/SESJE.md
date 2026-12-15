@@ -17075,3 +17075,14 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Klient: `Vfx/MonsterCue` (nowy: „!”, „Przerwano!”, „Wymknąłeś się!” ze śladem), `CombatFxController` (rozdział zdarzeń,
   pękający krąg, baner tylko dla zagrożonych), `Vfx/BossCastBar` (⚡ i mosiężna ramka, czerwony „Przerwano”),
   `Vfx/Library.telegraph` i `SkillController` (blade obrysy), `Hud/CastBar` (ikona, sekundy, bursztyn, czerwony błysk).
+### walka-A: cel i podstawowy atak (2026-12-15)
+- Nowe: `Controllers/TargetRingController`, `Logic/TargetCycle` (+ `tests/targetcycle.spec`). Usunięty
+  `Controllers/GroupRingController` (wiersz w `GameMenu`).
+- `TargetController` (obrys, `Engaged`, `CycleTarget`, `TargetList`, `AttackTarget`, `SelectPartyMember`, linia wzroku,
+  powrót ataku, klik w ziemię, podejście przy odpowiedzi wręcz, lista graczy Robloxa), `MonsterPlateController` +
+  `Logic/Nameplate.monster` (+ `nameplate.spec`), `Hud/TargetFrame`, `SkillController` (łowy), `CombatFxController.flash`.
+- Łowy: `Logic/AutoGrind` (+ `autogrind.spec`), `AutoGrindService` (umiejętności, raycast, podsumowanie,
+  `MarkAutoSkill`), `CombatService` (hak `rewarded`), `AutoGrindController` (okienko, bez skoku), `Hud/SkillBar` (znak A),
+  `Hud/AutoGrindButton`. Dane: `Keybinds` (attack_target, target_self, target_party1–4), `Progression` (60%),
+  `Config.AutoGrind` (stuckSeconds 60, autoSkills, healBelowPct), `UiPalette.plate.elite`, `Types`/`AccountSchema`
+  (`autoSkills`), `Net/Definitions`, teksty PL/EN, `balance_reasons`, wiki.

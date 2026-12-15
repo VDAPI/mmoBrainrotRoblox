@@ -524,10 +524,7 @@ local function show(screen: "select" | "hud")
 			SkillColor = SkillController.Color,
 			SkillCost = SkillController.Cost,
 			SelectTarget = function()
-				local found = TargetController.FindNearest(60, true, false)
-				if found then
-					TargetController.SetTarget(found)
-				end
+				TargetController.CycleTarget(false) -- walka-A: the same list as Tab (Logic/TargetCycle)
 			end,
 		}).Parent =
 			layer

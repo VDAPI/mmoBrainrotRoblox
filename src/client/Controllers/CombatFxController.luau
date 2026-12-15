@@ -522,11 +522,19 @@ end
 
 local function flash(model: Model, color: Color3?)
 	local e = flashEntry(model)
-	e.used = os.clock()
+	local stamp = os.clock()
+	e.used = stamp
 	local h = e.highlight
+	h.Adornee = model
 	h.FillColor = color or Color3.new(1, 1, 1)
 	h.FillTransparency = 0.35
 	Clock.tween(h, TweenInfo.new(0.15), { FillTransparency = 1 })
+	-- walka-A: Roblox draws one Highlight per model, so the flash lets go after 0.2 s and the target outline shows again
+	task.delay(0.2, function()
+		if e.used == stamp and h.Adornee == model then
+			(h :: any).Adornee = nil
+		end
+	end)
 end
 
 -- Attack visuals ----------------------------------------------------------------------------------------

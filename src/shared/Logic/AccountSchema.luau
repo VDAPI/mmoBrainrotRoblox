@@ -186,6 +186,7 @@ function AccountSchema.characterTemplate(): CharacterData
 		treeVersion = {},
 		buildSlot = 1,
 		reworkNotice = false,
+		autoSkills = {}, -- walka-A (reconcile adds it to old characters, no migration)
 		potionBar = {},
 		equipment = {},
 		inventory = {},

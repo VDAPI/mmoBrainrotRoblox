@@ -133,10 +133,11 @@ local function AutoGrindButton(scope: Scope, position: Fusion.UsedAs<UDim2>): In
 		scope:Computed(function(use): string
 			local s = use(state)
 			local t = use(now)
+			-- walka-A: how to mark the skills the hunt casts
 			return Text.get(use, "hud.autoGrind.info", {
 				bank = timeText(use, AutoGrind.rollDay(s, t).bank),
 				today = timeText(use, AutoGrind.todayLeft(s, t)),
-			})
+			}) .. "\n" .. Text.get(use, "hud.autoGrind.skills")
 		end)
 	)
 

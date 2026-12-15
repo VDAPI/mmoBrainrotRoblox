@@ -679,7 +679,7 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						lureRow(scope), -- S122 (order 0: only while the account has cloak time)
 						row(scope, 1, "menu.quickCast", toggle(scope, "quickCast", false), "menu.quickCast.info"),
 						row(scope, 2, "menu.autoTarget", toggle(scope, "autoTarget", true), "menu.autoTarget.info"),
-						row(scope, 3, "menu.groupRings", toggle(scope, "groupRings", true)),
+						-- walka-A: "Monster group rings" removed (the neutral target ring replaced the coloured group rings)
 						row(scope, 4, "menu.damageNumbers", damageNumbers(scope)),
 						-- S134f: low health vignette and heartbeat; the after-fight card
 						row(scope, 5, "menu.lowHpWarn", toggle(scope, "lowHpWarn", true), "menu.lowHpWarn.info"),
