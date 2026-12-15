@@ -371,9 +371,9 @@ local arcanist = {
 		row(10, 0, "skill", { skill(A, "arcaneDischarge", 2) }),
 		row(13, 2, "normal", {
 			node(A, "recoup", "passive", "⇄", 2, {
+				-- a Discharge of recoupCharges+ charges gives back recoup % of the mana of the spells since the last one
 				values = { recoup = 15, recoupCharges = 4 },
-				todo = "a Discharge of recoupCharges charges gives back recoup% of the mana spent on them "
-					.. "(chargeReclaim pays per charge of max mana; a new rule)",
+				passive = { hooks = { recoup = "recoup", recoupCharges = "recoupCharges" } },
 			}),
 		}),
 		row(16, 4, "choice", {
@@ -383,28 +383,37 @@ local arcanist = {
 			}),
 			node(A, "overflow", "passive", "⚠", 2, {
 				values = { overflowMax = 6, overflowCost = 4.3 },
-				-- today: the surcharge per charge doubles (chargeCost = + Data/Skills ARCANE_CHARGES.cost)
-				passive = { hooks = { chargeCost = "overflowCost" } },
-				todo = "up to overflowMax Arcane Charges (ARCANE_CHARGES.max per character)",
+				-- up to overflowMax charges (SkillService's cap); the surcharge per charge doubles (chargeCost = +
+				-- Data/Skills ARCANE_CHARGES.cost)
+				passive = { hooks = { chargeCost = "overflowCost", chargeMax = "overflowMax" } },
 			}),
 		}),
 		row(20, 6, "normal", {
 			-- ELEMENT
 			node(A, "brand", "passive", "◈", 3, {
+				-- Discharge marks the target for brand s: fire = your burn on it never ends, ice = castSlow % attack slow,
+				-- lightning = the bolt jumps to `jumps` more enemies at jumpPct % (Skills/Tree/Arcanist)
 				values = { brand = 6 },
+				passive = {
+					hooks = {
+						brand = "brand",
+						brandBurn = "burn",
+						brandCastSlow = "castSlow",
+						brandJumps = "jumps",
+						brandJumpPct = "jumpPct",
+					},
+				},
 				variants = elements(A, "brand", {
-					fire = { brand = 6 },
+					fire = { brand = 6, burn = 1 },
 					ice = { brand = 6, castSlow = 30 },
-					lightning = { brand = 6, jumps = 1 },
+					lightning = { brand = 6, jumps = 1, jumpPct = 50 },
 				}),
-				todo = "Discharge marks the target for brand s: its burn never ends / it casts castSlow% slower / "
-					.. "Discharge jumps to 1 more enemy",
 			}),
 		}),
 		row(24, 9, "choice", {
 			node(A, "arcaneWard", "passive", "🛡", 3, {
 				values = { arcaneWard = 20 },
-				todo = "Mana Shield absorbs one control effect too, once per arcaneWard s",
+				passive = { hooks = { arcaneWard = "arcaneWard" } },
 			}),
 			node(A, "invocation", "modify", "☀", 3, {
 				values = { invocation = 20 },
@@ -413,9 +422,10 @@ local arcanist = {
 		}),
 		row(30, 0, "normal", {
 			bridge(A, "shard", D, "✴", {
-				values = { shardMin = 3, shardRadius = 4 },
-				todo = "an area spell hitting shardMin+ enemies gives 1 Arcane Charge; Discharge of 4 charges explodes "
-					.. "within shardRadius",
+				values = { shardMin = 3, shardRadius = 4, shardPct = 50 },
+				passive = { hooks = { shardMin = "shardMin", shardRadius = "shardRadius", shardPct = "shardPct" } },
+				-- QUESTION (owner): a Destroyer has no Arcane Discharge, so its charges only raise spell cost / damage
+				-- (ARCANE_CHARGES) and the burst never fires; the mechanic works (Skills/Tree/Arcanist)
 			}),
 			bridge(A, "breakRune", R, "⊙", {
 				values = { breakRune = 15 },
@@ -431,37 +441,39 @@ local arcanist = {
 			glyph = "⚔",
 			rows = branchRows(
 				node(A, "mirror", "passive", "◇", 2, {
+					-- PvP: the first spell within mirror s of your Mana Shield goes back to its caster (monster abilities
+					-- are no spells: they never come through Skills/Context)
 					values = { mirror = 1 },
-					todo = "a spell hitting you within mirror s after Mana Shield reflects to its caster",
+					passive = { hooks = { mirror = "mirror" } },
 				}),
 				{
 					node(A, "shadowStep", "passive", "»", 2, {
 						values = { shadowStep = 2 },
-						todo = "Blink has shadowStep charges",
+						passive = { hooks = { shadowStep = "shadowStep" } },
 					}),
 					node(A, "blinkTrail", "passive", "≈", 2, {
 						values = { blinkTrail = 40 },
-						todo = "Blink leaves a trail that slows a chaser by blinkTrail%",
+						passive = { hooks = { blinkTrail = "blinkTrail" } },
 					}),
 				},
 				node(A, "powerWindow", "passive", "◐", 2, {
 					values = { powerWindow = 2 },
-					todo = "for powerWindow s after your control, spells on the target give 2 Arcane Charges",
+					passive = { hooks = { powerWindow = "powerWindow" } },
 				}),
 				skill(A, "counterspell", 2, "⊙"),
 				{
 					node(A, "mageHunter", "passive", "◎", 3, {
 						values = { mageHunter = 25 },
-						todo = "+mageHunter% on a target that casts or wears a shield",
+						passive = { hooks = { mageHunter = "mageHunter" } },
 					}),
 					node(A, "escapist", "passive", "↗", 3, {
 						values = { escapistHp = 35, escapistCd = 30 },
-						todo = "health below escapistHp%: Blink recovers at once (once per escapistCd s)",
+						passive = { hooks = { escapistHp = "escapistHp", escapistCd = "escapistCd" } },
 					}),
 				},
 				node(A, "counterMaster", "passive", "❖", 3, {
 					values = { counterCharges = 2, counterBlink = 3 },
-					todo = "a landed Counterspell gives counterCharges charges and takes counterBlink s off Blink",
+					passive = { hooks = { counterCharges = "counterCharges", counterBlink = "counterBlink" } },
 				}),
 				node(A, "duelOath", "keystone", "⚔", 4, {
 					values = {
@@ -473,17 +485,29 @@ local arcanist = {
 						oathRange = 30,
 						oathMana = 30,
 					},
+					-- Arcane Discharge challenges its target for oathTime s (Skills/Tree/Arcanist)
+					passive = {
+						hooks = {
+							oathTime = "oathTime",
+							oathDmg = "oathDmg",
+							oathGuard = "oathGuard",
+							oathPvpDmg = "oathPvpDmg",
+							oathPvpGuard = "oathPvpGuard",
+							oathRange = "oathRange",
+							oathMana = "oathMana",
+						},
+					},
 					drawbackKey = "path.arcanist.duelOath.drawback",
-					todo = "challenge one enemy for oathTime s (+oathDmg% to it, -oathGuard% from it; PvP halves); "
-						.. "drawback: no Blink while it lasts, the target beyond oathRange takes oathMana% of your mana",
 				}),
 				node(A, "duelEnd", "passive", "👑", 6, {
-					todo = "the challenged dies: the challenge goes to the nearest enemy and you regain mana",
+					-- the challenged dies: the challenge goes to the nearest monster within oathRange, duelEndMana % back
+					values = { duelEnd = 1, duelEndMana = 20 },
+					passive = { hooks = { duelEnd = "duelEnd", duelEndMana = "duelEndMana" } },
 				}),
 				{
 					node(A, "noEscape", "passive", "⛓", 8, {
 						values = { noEscape = 2 },
-						todo = "the challenged hit by Counterspell cannot Blink or dash for noEscape s",
+						passive = { hooks = { noEscape = "noEscape" } },
 					}),
 					node(A, "readMoves", "passive", "👁", 8, {
 						values = { readMoves = 0.5 },
@@ -499,14 +523,14 @@ local arcanist = {
 			glyph = "✴",
 			rows = branchRows(
 				node(A, "manaWell", "modify", "∞", 2, {
-					values = { manaWell = 8 },
+					values = { manaWell = 8, manaWellGuard = 1 },
 					modify = { skill = "evocation", bp = { grantCharges = 4, values = { mana = ref("manaWell") } } },
-					todo = "one blow does not break Evocation",
+					passive = { hooks = { manaWellGuard = "manaWellGuard" } }, -- one blow does not break Evocation
 				}),
 				{
 					node(A, "stacking", "passive", "↑", 2, {
 						values = { stacking = 3, stackingMax = 30 },
-						todo = "each spell on the same target +stacking% (up to stackingMax%); a new target resets",
+						passive = { hooks = { stacking = "stacking", stackingMax = "stackingMax" } },
 					}),
 					node(A, "execution", "modify", "☠", 2, {
 						values = { executionHp = 30, executionMul = 1.5 },
@@ -517,8 +541,10 @@ local arcanist = {
 					}),
 				},
 				node(A, "pierce", "passive", "⇒", 2, {
-					values = { pierce = 10 },
-					todo = "a target with your status and 4 charges has -pierce% magic resistance for the whole party",
+					-- a Discharge of 4+ charges: the target takes pierce % more from everyone for pierceTime s
+					-- (vulnerability; Damage has no magic-resistance break)
+					values = { pierce = 10, pierceTime = 6 },
+					passive = { hooks = { pierce = "pierce", pierceTime = "pierceTime" } },
 				}),
 				skill(A, "arcaneTorrent", 2),
 				{
@@ -528,30 +554,32 @@ local arcanist = {
 					}),
 					node(A, "split", "passive", "⇄", 3, {
 						values = { split = 50 },
-						todo = "the Torrent jumps to a second target at split% strength",
+						passive = { hooks = { split = "split" } },
 					}),
 				},
 				node(A, "fuel", "passive", "♨", 3, {
-					values = { fuel = 40 },
-					todo = "each Torrent second gives a charge; a Discharge right after the Torrent +fuel%",
+					values = { fuel = 40, fuelWindow = 3 },
+					passive = { hooks = { fuel = "fuel", fuelWindow = "fuelWindow" } },
 				}),
 				node(A, "lastDrop", "keystone", "≈", 4, {
+					-- the Torrent runs up to lastDropMax s, until the mana ends (its ticks keep growing); drawback: no
+					-- mana regeneration in combat (ResourceService.SetManaRegenBlock)
+					values = { lastDrop = 1, lastDropMax = 60 },
+					passive = { hooks = { lastDrop = "lastDrop", lastDropMax = "lastDropMax" } },
 					drawbackKey = "path.arcanist.lastDrop.drawback",
-					todo = "the Torrent lasts while you have mana, its ticks grow without a cap; drawback: no mana "
-						.. "regeneration in combat (only Evocation and Recoup)",
 				}),
 				node(A, "torrentEcho", "passive", "↗", 6, {
 					values = { torrentEcho = 4 },
-					todo = "a Torrent you stop starts at half power if recast within torrentEcho s",
+					passive = { hooks = { torrentEcho = "torrentEcho" } },
 				}),
 				{
 					node(A, "decay", "passive", "✴", 8, {
-						values = { decay = 10 },
-						todo = "every decay s of Torrent on one target: a burst of the gathered power",
+						values = { decay = 10, decayShare = 50 },
+						passive = { hooks = { decay = "decay", decayShare = "decayShare" } },
 					}),
 					node(A, "torrentGift", "passive", "♥", 8, {
 						values = { torrentGift = 10 },
-						todo = "torrentGift% of the Torrent's mana goes to the nearest ally",
+						passive = { hooks = { torrentGift = "torrentGift" } },
 					}),
 				}
 			),

@@ -328,6 +328,13 @@ local function onEntered(player: Player, character: Types.CharacterData)
 	publish(player, pool, true)
 end
 
+-- drzewka 2.0 (Arcanist's Last Drop): true = the player's mana does not regenerate in combat
+local manaRegenBlock: ((player: Player) -> boolean)? = nil
+
+function ResourceService.SetManaRegenBlock(block: ((player: Player) -> boolean)?)
+	manaRegenBlock = block
+end
+
 local function regenerate(dt: number)
 	for player, pool in pools do
 		if pool.dead then
@@ -343,7 +350,9 @@ local function regenerate(dt: number)
 		-- S158: the energy base regenerates slower in combat (Data/Stats energyRegenCombatMul); mana keeps its rate
 		local energyRate = if inCombat then v.energyRegenCombat or v.energyRegen else v.energyRegen
 		pool.hp = math.min(v.maxHp, pool.hp + hpRate * dt)
-		pool.mana = math.min(v.maxMana, pool.mana + v.manaRegen * dt)
+		local block = manaRegenBlock
+		local manaRate = if inCombat and block and block(player) then 0 else v.manaRegen
+		pool.mana = math.min(v.maxMana, pool.mana + manaRate * dt)
 		pool.energy = math.min(v.maxEnergy, pool.energy + energyRate * dt)
 		publish(player, pool)
 	end

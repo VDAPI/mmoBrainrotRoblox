@@ -93,6 +93,8 @@ export type Services = {
 	Beam: (ctx: Ctx, target: any, tick: (n: number) -> ()) -> (boolean, string?),
 	-- S145 (Rebuke): breaks the channel, aim or beam of `target` (Logic/Channel event "interrupt"); true when one ended
 	Interrupt: (target: Player) -> boolean,
+	GiveCharges: (player: Player, gain: number) -> (), -- drzewka 2.0 (Arcanist): + Arcane Charges up to the cap
+	Casting: (player: Player) -> string?, -- drzewka 2.0: the skill of the player's running channel / aim / beam
 }
 
 -- S70: options of ctx.applyEffect: value (and resolved stats) x scale, duration x durationMul.

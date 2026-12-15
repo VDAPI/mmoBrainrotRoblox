@@ -954,4 +954,24 @@ return Build.class("Mage", "mana", "magic", {
 		passive = { pct = { magAtk = "magAtk" } },
 		glyph = "✽",
 	},
+	-- drzewka 2.0 (Mage tree A, Arcanist / Duelist row 40): Counterspell. A fast bolt; its hit breaks the channel, aim or
+	-- beam of a player (that skill stays locked counterLock s) or the cast of a monster (its ability too; Elite II: no
+	-- lock; a boss's attacks are not casts). Skills/Tree/Arcanist reads values.counterLock / counterRefund (10B).
+	{
+		id = "counterspell",
+		path = "arcanist",
+		unlock = 40,
+		maxLevel = 10,
+		type = "projectile",
+		delivery = "ranged",
+		cost = 25,
+		cooldown = 14,
+		range = 35,
+		values = { dmg = { 45, 70 }, counterLock = 3 },
+		breakpoints = Build.bp2(
+			{ a = { values = { counterLock = 1 } }, b = { mul = { cooldown = 0.8 } } },
+			{ a = { values = { dmg = 25 } }, b = { values = { counterRefund = 50 } } }
+		),
+		glyph = "⊙",
+	},
 })

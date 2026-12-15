@@ -1455,6 +1455,7 @@
     {"class":"Mage","id":"potionLore","key":"wiedza o miksturach potion lore","level":5,"name":{"en":"Potion Lore","pl":"Wiedza o Miksturach"},"type":"skill"},
     {"class":"Mage","id":"deepWell","key":"gleboka studnia deep well","level":25,"name":{"en":"Deep Well","pl":"Głęboka Studnia"},"type":"skill"},
     {"class":"Mage","id":"arcaneMastery","key":"mistrzostwo arkanow arcane mastery","level":55,"name":{"en":"Arcane Mastery","pl":"Mistrzostwo Arkanów"},"type":"skill"},
+    {"class":"Mage","id":"counterspell","key":"kontrzaklecie counterspell","level":40,"name":{"en":"Counterspell","pl":"Kontrzaklęcie"},"type":"skill"},
     {"class":"Warrior","id":"mightyStrike","key":"potezne uderzenie mighty strike","level":1,"name":{"en":"Mighty Strike","pl":"Potężne Uderzenie"},"type":"skill"},
     {"class":"Warrior","id":"charge","key":"szarza charge","level":4,"name":{"en":"Charge","pl":"Szarża"},"type":"skill"},
     {"class":"Warrior","id":"bladeWhirl","key":"wir ostrzy blade whirl","level":26,"name":{"en":"Blade Whirl","pl":"Wir Ostrzy"},"type":"skill"},

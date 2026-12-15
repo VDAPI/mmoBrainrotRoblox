@@ -906,6 +906,18 @@ local SkillVfx: { [string]: Entry } = {
 		releaseFx = { "sgmArcaneMissiles" },
 		sg = true,
 	}),
+	-- drzewka 2.0 (Arcanist): Counterspell, a small arcane bolt that bursts on the caster it breaks
+	counterspell = e({
+		color = "#8FD3FF",
+		sound = "",
+		projectile = "orb",
+		launch = "weapon",
+		size = 0.55,
+		impact = { "sgmArcaneCore", "sgmMotes" },
+		castFx = { "sgmFireboltCast" },
+		releaseFx = { "sgmArcaneMissiles" },
+		sg = true,
+	}),
 	-- the ray itself comes from the VfxController beam branch (tex.beam); the sg pieces play every tick
 	arcaneTorrent = e({
 		color = "#B07CFF",

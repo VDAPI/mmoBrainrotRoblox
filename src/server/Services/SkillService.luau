@@ -55,6 +55,7 @@ local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
 local TreeHooks = require(script.Parent.Parent.Skills.Tree) -- drzewka 2.0
+local TreeArcanist = require(Shared.Logic.TreeArcanist) -- drzewka 2.0 (Overflow's charge cap)
 local Log = require(Shared.Util.Log)
 local Movement = require(script.Parent.Parent.Skills.Types.Movement)
 local Net = require(Shared.Net)
@@ -407,7 +408,7 @@ end
 local function giveCharges(player: Player, caster: any, stacks: number?)
 	StatusEffectService.Apply(caster, "arcaneCharge", {
 		duration = CHARGES.duration,
-		maxStacks = CHARGES.max,
+		maxStacks = TreeArcanist.chargeMax(SkillService.PassiveHook(player, "chargeMax")), -- drzewka 2.0 Overflow
 		stacks = stacks,
 		source = player,
 		category = "own",
@@ -459,7 +460,8 @@ local function completeChannel(player: Player, ctx: Context.Ctx)
 	local char = character(player)
 	local grant = ctx.bp.grantCharges
 	if grant and grant > 0 and char and chargesEnabled(char) then
-		giveCharges(player, ctx.caster, Skills.chargesAfterGain(chargesOf(player, ctx.caster), grant))
+		local max = TreeArcanist.chargeMax(SkillService.PassiveHook(player, "chargeMax")) -- drzewka 2.0 Overflow
+		giveCharges(player, ctx.caster, TreeArcanist.gain(chargesOf(player, ctx.caster), grant, max))
 	end
 	local empower = ctx.bp.empower
 	if empower and empower.uses > 0 then
@@ -1309,6 +1311,20 @@ function SkillService.Init(registry)
 		end,
 		PassiveHook = SkillService.PassiveHook,
 		ReduceCooldown = SkillService.ReduceCooldown, -- S76: critCdr
+		-- drzewka 2.0 (Arcanist): adds `gain` Arcane Charges (up to the cap); the skill of the caster's running channel,
+		-- aim or beam (nil = none)
+		GiveCharges = function(p: Player, gain: number)
+			local entity = EntityService.GetPlayerEntity(p)
+			local char = character(p)
+			if entity and char and chargesEnabled(char) and gain > 0 then
+				local max = TreeArcanist.chargeMax(SkillService.PassiveHook(p, "chargeMax"))
+				giveCharges(p, entity, TreeArcanist.gain(chargesOf(p, entity), gain, max))
+			end
+		end,
+		Casting = function(p: Player): string?
+			local rt = runtimes[p]
+			return if rt and rt.channel then rt.channel.skillId else nil
+		end,
 		WeaponElement = weaponElement,
 		WeaponSpeed = weaponSpeed,
 	}

@@ -2977,6 +2977,8 @@ motions.firebolt = {
 		variant({ hits = 2, keys = boltKeys(WAND, 2, "snap") }),
 	},
 }
+-- drzewka 2.0 (Arcanist): Counterspell is the bolt's quick flick (its own entry, so it may get its own keys later)
+motions.counterspell = table.clone(motions.firebolt)
 
 -- Ice Shard: both palms swept low and wide at the sides over bent knees (0.1), drawn in and up together before the chest
 -- where the shard grows between them (0.2), then both pushed out at the release (0.26, launch "both") over wide, planted

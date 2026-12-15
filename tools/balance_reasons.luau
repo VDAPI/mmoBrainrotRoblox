@@ -2145,6 +2145,12 @@ return {
 				why = "3 -> 1.05: F3: arcanistBoss boss 180 s x base 1.20-1.45 and 1.15-1.25 Destroyer, T-SK4 2.0-2.4 (ROZWOJ 12.7)",
 			},
 		},
+		["Skills/Mage:[counterspell]*"] = {
+			{
+				session = "2026-12-15",
+				why = "new skill of the Mage tree A (Arcanist / Duelist row 40, zespol/drzewka/mag/WDROZENIE.md): a fast bolt 45-70% (a utility shot, under Arcane Discharge 57-69% with charges), cooldown 14 s, cost 25; its hit breaks a channel / aim / cast and locks it 3 s; 5A +1 s lock / 5B cooldown x0.8, 10A +25 dmg / 10B 50% cooldown back on a landed interrupt. Not on any bar before Data/Paths/Mage switches to MageTree",
+			},
+		},
 		["Skills/Mage:[arcaneTorrent].breakpoints[10].a.values.dmg"] = {
 			{
 				session = "S90",

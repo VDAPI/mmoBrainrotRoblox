@@ -42,6 +42,15 @@ local skills: { [string]: Timing } = {
 		loopTo = false,
 		lock = false,
 	},
+	counterspell = { -- drzewka 2.0: the fire bolt's motion (SkillMotions.counterspell)
+		hitDelay = 0.16,
+		hit = false,
+		release = 0.16,
+		land = false,
+		loopFrom = false,
+		loopTo = false,
+		lock = false,
+	},
 	arcaneTorrent = {
 		hitDelay = 0.25,
 		hit = 0.25,

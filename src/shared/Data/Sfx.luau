@@ -425,6 +425,7 @@ local OWN: { [string]: Own } = {
 	manaShield = { hint = "glass hum magic shield", roll = 80, ids = { SELECT_02 }, pitch = { 0.85, 0.9 } },
 	arcaneDischarge = { hint = "arcane discharge blast", roll = 110, ids = { BASS }, pitch = { 0.94, 1.02 } },
 	arcaneTorrent = { hint = "arcane beam start hum", roll = 100, ids = { SWEEP }, pitch = { 0.85, 0.87 } },
+	counterspell = { hint = "sharp magic snap dispel", roll = 90, ids = { SNAP }, pitch = { 1.08, 1.14 } }, -- drzewka 2.0
 	-- S140 (DESIGN-18 §6.1): the fire pool's new skills; W30: ids from the S111 list at their own pitch
 	-- (the owner may swap them, docs/ASSETS.md). Phoenix Heart plays at its save (VfxController).
 	flameWave = { hint = "fire whoosh wave roar burst", roll = 100, ids = { WHOOSH_03 }, pitch = LOW },

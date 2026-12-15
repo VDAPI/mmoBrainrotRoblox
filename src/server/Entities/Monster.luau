@@ -1542,6 +1542,33 @@ local function stepChase(self: Monster, now: number)
 	end
 end
 
+-- drzewka 2.0 (Arcanist's Counterspell): breaks the ability being cast (state "cast" of its own ability; a boss's
+-- attacks run on the Boss script's timers and never come here) like a stun does, and keeps that ability off for
+-- `lock` s. True when a cast was broken; `ability` = the broken one (the clients drop its telegraph).
+function Monster.InterruptCast(self: Monster, lock: number): (boolean, MonsterAbilities.Ability?)
+	local ability = self.castAbility
+	if self.state ~= "cast" or not ability or self.isBoss then
+		return false, nil
+	end
+	local now = os.clock()
+	self.state = "chase"
+	self.castArea = nil
+	self.castAbility = nil
+	self.windToken += 1
+	cancelDash(self)
+	resetProgress(self, now)
+	if lock > 0 then
+		if ability == self.ability then
+			self.nextAbility = math.max(self.nextAbility, now + lock)
+		elseif self.kit and table.find(self.kit.abilities, ability.id) then
+			self.kitNext[ability.id] = math.max(self.kitNext[ability.id] or 0, now + lock)
+		else
+			self.extraNext[ability.id] = math.max(self.extraNext[ability.id] or 0, now + lock)
+		end
+	end
+	return true, ability
+end
+
 local function stepCast(self: Monster, now: number)
 	if now < self.castEnd then
 		return

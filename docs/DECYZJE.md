@@ -6825,3 +6825,7 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+- drzewka 2.0 Mag / Arkanista (2026-12-15): Przysięgę Pojedynku rzuca Wyładowanie Arkanów (jego trafienie wyzywa cel);
+  Przebicie = `vulnerability` +10% od drużyny (brak łamania odporności magicznej w `Logic/Damage`); Lustrzana Tarcza i
+  Kontrzaklęcie na graczy działają na kanał / celowanie / promień, na potwory na stan „cast” (`Monster.InterruptCast`),
+  bossów nie przerywa. Unlock Wyładowania 10 i Strumienia 40 dopiero przy przełączeniu `Data/Paths/Mage` na MageTree.

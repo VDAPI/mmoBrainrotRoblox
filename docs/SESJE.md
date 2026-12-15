@@ -16916,3 +16916,11 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## 2026-12-15 drzewka 2.0 Mag: mechaniki Arkanisty (gałąź zespol/drzewka/mag-arcanist)
+- `server/Skills/Tree/Arcanist.luau` (moduł TreeHooks): Odzysk, Przeciążenie (cap Ładunków `chargeMax`), Naznaczenie
+  (warianty żywiołu), Tajemna Osłona, Odłamek Arkanów, cała gałąź Pojedynkowicz (bez Czytania Ruchów) i Egzekutor.
+- `shared/Logic/TreeArcanist.luau` + `tests/treearcanist.spec.luau`; nowa umiejętność `counterspell` (Data/Skills/Mage,
+  SkillMotions, SkillVfx, Sfx, SgMage, teksty, `skill_timing`); `MageTree` węzły Arkanisty z `passive.hooks`.
+- Wspólne: `SkillService` (`GiveCharges`, `Casting`, cap z haka), `ResourceService.SetManaRegenBlock`,
+  `Monster.InterruptCast`; `tests/paths.spec` pomija nowe umiejętności MageTree do przełączenia (TREE_ONLY).
