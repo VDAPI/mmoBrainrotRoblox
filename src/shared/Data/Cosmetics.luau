@@ -585,10 +585,10 @@ add("levelup_quarry", "levelup", 0, "↗", "#E8C25A", {
 	obtain = { hunt = "trophy" },
 	levelup = { style = "pillar", color = "#E8C25A", color2 = "#8FD18B" },
 })
-add("frame_bountyseal", "frame", 0, "⌖", "#8A6A3A", {
+add("frame_bountyseal", "frame", 0, "❖", "#8A6A3A", {
 	color2 = "#FFC94D",
 	obtain = { hunt = "trophy" },
-	frame = { stroke = "#8A6A3A", stroke2 = "#FFC94D", thickness = 5, ornament = "⌖", glow = true },
+	frame = { stroke = "#8A6A3A", stroke2 = "#FFC94D", thickness = 5, ornament = "❖", glow = true },
 })
 
 -- S151 (docs/DESIGN.md §20b): achievement rewards, never sold (price 0, obtain.achievement = the achievement id, never in

@@ -87,7 +87,7 @@ local GLYPHS: { [string]: Glyph } = {
 	trophySeal = { glyph = "🏆", good = true },
 	embers = { glyph = "🔥", good = true }, -- Kapłan A (pakiet C): the Slayer's Embers (count in the corner)
 	torment = { glyph = "▼", good = false }, -- Hunter A P4: Dive's Torment, less healing and shields
-	headhunter = { glyph = "⌖", good = true }, -- Hunter A P5: Headhunter, +% per Elite (stacks in the corner)
+	headhunter = { glyph = "❖", good = true }, -- Hunter A P5: Headhunter, +% per Elite (stacks in the corner)
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
 -- S141: chill; Hunter A: focus, momentum, headhunter; Kapłan A: embers
