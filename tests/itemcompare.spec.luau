@@ -368,8 +368,8 @@ T.describe("TooltipModel with the comparison (owner 2026-10-31)", function()
 					end
 				end
 				T.expect({ id, view, #withRole(lines, "lost") }).toEqual({ id, view, 0 })
-				T.expect({ id, view, TooltipModel.build(item, nil, ctx({ copy }, { class = class, view = view })).verdict })
-					.toEqual({ id, view, "same" })
+				local verdict = TooltipModel.build(item, nil, ctx({ copy }, { class = class, view = view })).verdict
+				T.expect({ id, view, verdict }).toEqual({ id, view, "same" })
 				T.expect({ id, view, same >= 2 }).toEqual({ id, view, true })
 			end
 		end

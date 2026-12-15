@@ -38,6 +38,12 @@
 -- statistic with its change; holding the details key (or "More ›") shows TooltipModel's "more" view, the compact lines
 -- with only what they lack in place (each line's range, the DPS's make-up, what the trait and effects do). Its lines
 -- carry no details references, so the S68 details panel no longer opens; an item with nothing more has no hint.
+-- HUD R02 dymki (R01 audit P1, P2, P5, P6; PYTANIA P5, P14): at most 300 wide; the panel's frame, the header's top
+-- strip and the plaques take the rarity colour (RarityFrame.panelStroke; Legendary / Mythic a light on the top edge),
+-- the inside stays navy; the header stands pinned over the scrolling lines; each line's change against the worn item
+-- stands in a fixed column at the right edge (TooltipModel line `delta`); "▲ Lepszy" / "▼ Gorszy" on the top edge is
+-- TooltipModel.verdict (the "Better item" card's ItemScore call). Touch: "Pokaż założone" in the pinned bar turns the
+-- panel to the worn item and back (no room for two panels).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -81,7 +87,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local ItemTooltip = {}
 
-local WIDTH = Theme.Size.TooltipWidth
+-- HUD R02 dymki (owner §5: smaller than the mock-ups, the screen free): at most 300 wide on PC (Theme.Size.TooltipWidth
+-- stays the room Popover / uiframe plan for; WPISY-dymki proposes 300 there too).
+local WIDTH = math.min(Theme.Size.TooltipWidth, 300)
+-- HUD R02 dymki (R01 audit P1): a line's change against the worn item ("▲12", "▼6", "=") stands in a fixed column at
+-- the right edge of its row (TooltipModel line `delta`), so the eye reads the column, not the text; a bonus row's
+-- quality bar stands left of that column.
+local DELTA_W = 50
+local DELTA_GAP = 4
+local QUALITY_W = 36
 local ICON_SIZE = 44 -- S35: item picture next to the name (the atlas cell is 128 px)
 -- Owner 2026-12-08 (POPRAWKI1 #12, his reference tooltip): a dark navy panel with a blue frame (Theme.ItemTip,
 -- Data/UiPalette.itemTip), white text, the numbers of the statistics yellow; the S135 rarity colours (made for iron)
@@ -129,6 +143,10 @@ end
 -- 2026-10-31: the comparison's changes (TooltipModel.DELTA_HEX, parchment roles) in the iron roles of the same name.
 for _, role in { "success", "danger", "textMuted" } do
 	NIGHT_OF[string.upper((UiPalette.paper :: any)[role])] = (UiPalette.iron :: any)[role]
+end
+-- HUD R02 dymki: the comparison roles of the navy tooltip (TooltipModel.DELTA_HEX) are drawn as they are.
+for _, hex in UiPalette.itemTip.delta :: { [string]: string } do
+	NIGHT_OF[string.upper(hex)] = hex
 end
 local function nightHex(hex: string): string
 	return NIGHT_OF[string.upper(hex)] or Theme.readableHex(hex, "iron")
@@ -249,6 +267,38 @@ end
 local LEGENDARY_LINE = Rarities.get(Rarities.LEGENDARY).nightColor
 local MYTHIC_LINE = Rarities.get(Rarities.MYTHIC).nightColor
 
+-- HUD R02 dymki: the change of a line in the right column ("▲12" green, "▼6" red, "=" muted), first line's height.
+local function deltaLabel(s: Scope, delta: TooltipModel.Delta): Instance
+	return s:New("TextLabel")({
+		Name = "Delta",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(DELTA_W, 20),
+		BackgroundTransparency = 1,
+		Text = delta.text,
+		FontFace = if delta.tone == "same" then Theme.Fonts.BodyMedium else Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.ItemTipDelta[if delta.tone == "better"
+			then "Better"
+			elseif delta.tone == "worse" then "Worse"
+			else "Same"],
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+end
+
+-- A plain line with its change: the label left, the change in the right column.
+local function deltaRow(s: Scope, order: number, label: TextLabel, delta: TooltipModel.Delta, icon: boolean): Instance
+	label.Size = UDim2.new(1, -(DELTA_W + DELTA_GAP) - (if icon then ICON + 4 else 0), 0, 0)
+	return s:New("Frame")({
+		Name = "DeltaRow",
+		LayoutOrder = order,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		[Children] = { label :: any, deltaLabel(s, delta) },
+	})
+end
+
 local function bonusRow(
 	s: Scope,
 	order: number,
@@ -256,9 +306,13 @@ local function bonusRow(
 	quality: number,
 	legendary: boolean,
 	mythic: boolean,
-	icon: Instance?
+	icon: Instance?,
+	delta: TooltipModel.Delta?
 ): Instance
 	-- 2026-10-31: a line with the comparison's change may wrap, so the row grows (the bar and "i" stay by line one)
+	-- HUD R02 dymki: text | quality bar | change column (the column at the right edge, as on the other rows)
+	local column = if delta then DELTA_W + DELTA_GAP else 0
+	local right = QUALITY_W + 8 + column
 	return s:New("Frame")({
 		LayoutOrder = order,
 		BackgroundTransparency = 1,
@@ -266,9 +320,10 @@ local function bonusRow(
 		AutomaticSize = Enum.AutomaticSize.Y,
 		[Children] = {
 			icon,
+			if delta then deltaLabel(s, delta) :: any else nil,
 			s:New("TextLabel")({
 				BackgroundTransparency = 1,
-				Size = UDim2.new(1, if icon then -54 - ICON - 4 else -54, 0, 20),
+				Size = UDim2.new(1, if icon then -right - ICON - 4 else -right, 0, 20),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				-- the comparison's change is rich text; owner 2026-12-08: the number yellow
 				Text = TipText.colorValues(nightText(text), VALUE_HEX),
@@ -282,8 +337,8 @@ local function bonusRow(
 			s:New("Frame")({
 				Name = "Quality",
 				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, 0, 0, 10),
-				Size = UDim2.fromOffset(46, 6),
+				Position = UDim2.new(1, -column, 0, 10),
+				Size = UDim2.fromOffset(QUALITY_W, 6),
 				BackgroundColor3 = Theme.ItemTip.Header,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
@@ -362,7 +417,8 @@ end
 -- Opens the details of `ref` next to (PC) or below (touch) its row.
 local function openDetail(ref: TooltipModel.DetailRef, item: ItemInstance, ctx: TooltipModel.Ctx, anchor: GuiObject)
 	local panel = panelOf(anchor)
-	local group = panel and panel.Parent
+	-- the whole group (the ItemTooltip root): Item -> its panel wrapper -> root
+	local group = panel and panel.Parent and panel.Parent.Parent
 	local root = layerRoot
 	local function toLayer(point: Vector2): Vector2
 		return if root then Scale.toLayer(point, root) else Scale.toVirtual(point)
@@ -527,7 +583,8 @@ local function footerRow(s: Scope, order: number, left: Instance?, coinText: str
 end
 
 -- What the header box shows: the name in the rarity colour and the "Type: …" line.
-type Header = { name: string, nameHex: string?, head: string? }
+-- HUD R02 dymki: `verdict` the plaque on the panel's top edge (TooltipModel.verdict), `rarity` the frame's colour.
+type Header = { name: string, nameHex: string?, head: string?, verdict: TooltipModel.Verdict?, rarity: number? }
 
 -- The tooltip's rows, and on touch the view switch ("More ›" / "Less ▼") kept apart, pinned under the rows.
 local function build(
@@ -577,8 +634,9 @@ local function build(
 	end
 	local out: { Instance } = {}
 	local toggle: Instance? = nil
-	local header: Header = { name = "" }
-	local model = TooltipModel.build(item, def, ctx).lines
+	local built = TooltipModel.build(item, def, ctx)
+	local header: Header = { name = "", verdict = built.verdict, rarity = item.rarity }
+	local model = built.lines
 	local skip: { [number]: boolean } = {}
 	local ruled = false
 	for index, entry in model do
@@ -649,14 +707,31 @@ local function build(
 		local icon: Instance? = nil
 		if ref and touch then
 			icon = if bonus
-				then infoIcon(s, Vector2.new(1, 0.5), UDim2.new(1, -52, 0, 10))
-				else infoIcon(s, Vector2.new(1, 0), UDim2.fromScale(1, 0))
+				then infoIcon(
+					s,
+					Vector2.new(1, 0.5),
+					UDim2.new(1, -(QUALITY_W + 6) - (if entry.delta then DELTA_W + DELTA_GAP else 0), 0, 10)
+				)
+				else infoIcon(
+					s,
+					Vector2.new(1, 0),
+					UDim2.new(1, if entry.delta then -(DELTA_W + DELTA_GAP) else 0, 0, 0)
+				)
 		end
 		local row: Instance
 		if bonus then
 			-- S134j: the locked reroll line carries the reroll mark, no new colour
 			local text = if entry.rerolled then `{entry.text} {TooltipModel.REROLL_MARK}` else entry.text
-			row = bonusRow(s, order, text, entry.quality or 0, entry.legendary == true, entry.mythic == true, icon)
+			row = bonusRow(
+				s,
+				order,
+				text,
+				entry.quality or 0,
+				entry.legendary == true,
+				entry.mythic == true,
+				icon,
+				entry.delta
+			)
 		else
 			local color = if entry.hex then night(entry.hex) else TONES[entry.tone] or DARK
 			local size = if entry.size then SIZES[entry.size] else nil
@@ -683,7 +758,7 @@ local function build(
 				})
 				art.Parent = label
 			end
-			row = label
+			row = if entry.delta then deltaRow(s, order, label, entry.delta, icon ~= nil) else label
 		end
 		if ref then
 			local children: { Instance } = { row }
@@ -899,10 +974,12 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 
 	-- Owner 2026-12-08 (POPRAWKI1 #12, his reference): on PC the worn item's own tooltip stands beside the hovered one
 	-- (left of it, "Założone" over it) whenever equipping the hovered item would take it off (Logic/ItemCompare); the
-	-- hovered tooltip keeps its changes after each number. Touch has no room for two: the changes alone.
-	local wornShown = scope:Computed(function(use): ItemInstance?
+	-- hovered tooltip keeps its changes after each number.
+	-- HUD R02 dymki (R01 audit P6): touch has no room for two: "Pokaż założone" in the pinned bar under the lines turns
+	-- the same panel to the worn item ("Założone" on its top edge) and back; every new item starts on itself.
+	local wornOf = scope:Computed(function(use): ItemInstance?
 		local item = use(shown)
-		if not item or use(Device.Touch) then
+		if not item then
 			return nil
 		end
 		use(State.Value({ "character", "equipment" }))
@@ -913,6 +990,16 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 			return nil
 		end
 		return other
+	end)
+	local wornShown = scope:Computed(function(use): ItemInstance?
+		return if use(Device.Touch) then nil else use(wornOf)
+	end)
+	local touchSwap = scope:Value(false)
+	local swapped = scope:Computed(function(use): boolean
+		return use(touchSwap) and use(onTouch) and use(wornOf) ~= nil
+	end)
+	local mainItem = scope:Computed(function(use): ItemInstance?
+		return if use(swapped) then use(wornOf) else use(shown)
 	end)
 	-- Review 2026-11-11: the room the panel has (Popover.awayRoom on touch, under the full-screen window's title bar
 	-- and over its action strip, where Popover.away puts it; the safe area less its margins on PC) and the height its
@@ -928,8 +1015,47 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 	end)
 	type Built = { lines: { Instance }, toggle: Instance?, header: Header? }
 
-	-- One tooltip panel ("Item"): the header box (picture, name in the rarity colour, "Type: …") and the scrolling
-	-- rows under it, on the navy panel with the blue frame. `wornPanel`: the worn item's panel beside the hovered one.
+	-- A plaque on a panel's top edge ("▲ Lepszy", "Założone"): `fill` its face, `edge` its 1-px border, `align` 0 at the
+	-- left (12 in), 1 at the right (12 in).
+	local function edgePlaque(
+		s: Scope,
+		text: Fusion.UsedAs<string>,
+		color: Fusion.UsedAs<Color3>,
+		fill: Fusion.UsedAs<Color3>,
+		edge: Fusion.UsedAs<Color3>,
+		align: number
+	): Instance
+		return s:New("TextLabel")({
+			Name = "Plaque",
+			AnchorPoint = Vector2.new(align, 0.5),
+			Position = UDim2.new(align, if align > 0 then -12 else 12, 0, 0),
+			Size = UDim2.fromOffset(0, 20),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = fill,
+			Text = text,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = color,
+			ZIndex = 205,
+			[Children] = {
+				s:New("UIPadding")({
+					PaddingLeft = UDim.new(0, 8),
+					PaddingRight = UDim.new(0, 8),
+				}),
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = 1,
+					Color = edge,
+				}),
+			},
+		})
+	end
+
+	-- One tooltip panel ("Item"): the header box (picture, name in the rarity colour, "Type: …") pinned over the
+	-- scrolling rows (HUD R02 dymki, audit P5: the name never scrolls away), on the navy panel framed in the rarity
+	-- colour (P5: RarityFrame.panelStroke; Legendary / Mythic add a light on the top edge). `wornPanel`: the worn item's
+	-- panel beside the hovered one.
 	local function makePanel(
 		itemState: Fusion.UsedAs<ItemInstance?>,
 		order: number,
@@ -943,22 +1069,24 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 			local item = use(itemState)
 			return if item then ItemRoll.elementOf(item) else nil
 		end)
+		local rarity = scope:Computed(function(use): number?
+			local item = use(itemState)
+			return if item then Rarities.get(item.rarity).id else nil
+		end)
 		local showIcon = scope:Computed(function(use): boolean
 			return IconState.picture(use, use(def), use(element)) ~= nil
+		end)
+		-- the main panel on touch turned to the worn item (it is drawn as the worn panel: no comparison, no shop)
+		local asWorn = scope:Computed(function(use): boolean
+			return wornPanel or use(swapped)
 		end)
 		local built = scope:Computed(function(use, s: Scope): Built
 			local item = use(itemState)
 			local lang = use(Text.Lang)
+			local worn = use(asWorn)
 			if item then
-				local rows, toggle, header = build(
-					s,
-					item,
-					lang,
-					if wornPanel then nil else use(shownCtx),
-					use(merchantOpen),
-					use(fullView),
-					wornPanel
-				)
+				local rows, toggle, header =
+					build(s, item, lang, if worn then nil else use(shownCtx), use(merchantOpen), use(fullView), worn)
 				return { lines = rows, toggle = if wornPanel then nil else toggle, header = header }
 			end
 			local text = if wornPanel then nil else use(emptyText)
@@ -969,24 +1097,31 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 			if not header or header.name == "" then
 				return nil
 			end
-			local item = use(itemState)
 			local icon = use(showIcon)
 			local textLeft = if icon then ICON_SIZE + 10 else 0
+			local id = use(rarity)
 			return s:New("Frame")({
 				Name = "Header",
-				LayoutOrder = 0,
 				Size = UDim2.new(1, 0, 0, ICON_SIZE + 12),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundColor3 = Theme.ItemTip.Header,
 				ZIndex = 200,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					-- W28: the rarity edge (3 px from Unique, gradient for Legendary / Mythic) on the header box
-					RarityFrame.panelStroke(
-						s,
-						if item then Rarities.get(item.rarity).id else nil,
-						Theme.ItemTip.FrameDim
-					),
+					s:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = 1,
+						Color = Theme.ItemTip.Rule,
+					}),
+					-- HUD R02 dymki (P5): the rarity strip along the header's top edge
+					s:New("Frame")({
+						Name = "RarityStrip",
+						Position = UDim2.fromOffset(-6, -6),
+						Size = UDim2.new(1, 14, 0, 3),
+						BorderSizePixel = 0,
+						BackgroundColor3 = if id then RarityFrame.color(id) else Theme.ItemTip.FrameDim,
+						ZIndex = 201,
+					}),
 					s:New("UIPadding")({
 						PaddingTop = UDim.new(0, 6),
 						PaddingBottom = UDim.new(0, 6),
@@ -1030,10 +1165,61 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 				},
 			})
 		end)
+		local headerSize = scope:Value(Vector2.zero)
+		local headerSlot = scope:New("Frame")({
+			Name = "HeaderSlot",
+			LayoutOrder = 0,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			ZIndex = 200,
+			[Out("AbsoluteSize")] = headerSize,
+			[Children] = { headerBox :: any },
+		})
+		-- Touch: the bar pinned under the lines: "Więcej ›" / "Mniej ▼" on the left, "Pokaż założone" / "Pokaż nowy" on
+		-- the right while equipping the item takes something off (a 44-px target each).
+		local bar = scope:Computed(function(use, s: Scope): Instance?
+			local toggle = use(built).toggle
+			local canSwap = not wornPanel and use(onTouch) and use(wornOf) ~= nil
+			if not canSwap then
+				return toggle
+			end
+			local swap = s:New("TextButton")({
+				Name = "WornToggle",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+				AutomaticSize = Enum.AutomaticSize.X,
+				AutoButtonColor = false,
+				BackgroundTransparency = 1,
+				Text = Text.get(use, if use(swapped) then "tooltip.worn.back" else "tooltip.worn.show"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.ItemTip.Caption,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				ZIndex = 202,
+				[OnEvent("Activated")] = function()
+					closeDetail()
+					touchSwap:set(not Fusion.peek(touchSwap))
+				end,
+			})
+			return s:New("Frame")({
+				Name = "TouchBar",
+				LayoutOrder = TOGGLE_ORDER,
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+				ZIndex = 201,
+				[Children] = { toggle :: any, swap },
+			})
+		end)
 		local contentSize = scope:Value(Vector2.zero)
 		local linesHeight = scope:Computed(function(use): number
-			local fixed = PADDING_Y + (if use(built).toggle then LIST_GAP + Theme.Size.MinTouch else 0)
-			local _, shownHeight = Popover.capped(use(contentSize).Y / use(Scale.Value), fixed, use(room))
+			local scale = use(Scale.Value)
+			local header = use(headerSize).Y / scale
+			local fixed = PADDING_Y
+				+ (if use(bar) then LIST_GAP + Theme.Size.MinTouch else 0)
+				+ (if header > 0 then LIST_GAP + header else 0)
+			local _, shownHeight = Popover.capped(use(contentSize).Y / scale, fixed, use(room))
 			return shownHeight
 		end)
 		local rows = scope:New("ScrollingFrame")({
@@ -1062,18 +1248,30 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 					Padding = UDim.new(0, LIST_GAP),
 					[Out("AbsoluteContentSize")] = contentSize,
 				}),
-				-- the header box: 3 px of room round it for the rarity edge
-				scope:New("UIPadding")({
-					PaddingTop = UDim.new(0, 3),
-					PaddingLeft = UDim.new(0, 3),
-					PaddingRight = UDim.new(0, 3),
-				}),
-				headerBox :: any,
 				scope:Computed(function(use): { Instance }
 					return use(built).lines
 				end) :: any,
 			},
 		}) :: ScrollingFrame
+		-- Legendary / Mythic (P5): a ~12-px light of the rarity colour on the panel's top edge, fading downwards
+		local glow = scope:Computed(function(use, s: Scope): Instance?
+			local id = use(rarity)
+			if not id or id < Rarities.LEGENDARY then
+				return nil
+			end
+			return s:New("Frame")({
+				Name = "RarityGlow",
+				Position = UDim2.fromOffset(-10, -PADDING_Y / 2),
+				Size = UDim2.new(1, 20, 0, 12),
+				BorderSizePixel = 0,
+				BackgroundColor3 = RarityFrame.color(id),
+				ZIndex = 199,
+				[Children] = s:New("UIGradient")({
+					Rotation = 90,
+					Transparency = NumberSequence.new(0.55, 1),
+				}),
+			})
+		end)
 		local body = scope:New("Frame")({
 			Name = "Item",
 			LayoutOrder = 2,
@@ -1083,11 +1281,7 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 			ZIndex = 200,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				scope:New("UIStroke")({
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = 2,
-					Color = if wornPanel then Theme.ItemTip.FrameDim else Theme.ItemTip.Frame,
-				}),
+				RarityFrame.panelStroke(scope, rarity, Theme.ItemTip.Frame),
 				scope:New("UIPadding")({
 					PaddingTop = UDim.new(0, PADDING_Y / 2),
 					PaddingBottom = UDim.new(0, PADDING_Y / 2),
@@ -1098,58 +1292,70 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, LIST_GAP),
 				}),
+				glow :: any,
+				headerSlot,
 				rows,
-				scope:Computed(function(use): Instance?
-					return use(built).toggle
-				end) :: any,
+				bar :: any,
 			},
 		})
-		if not wornPanel then
-			return body, rows
-		end
-		-- the worn panel: "Założone" on its top edge (his reference: "Wyposażony" on the left panel's frame)
+		-- the plaque on the top edge: "Założone" on the worn panel (or the main one turned to it on touch), else the
+		-- verdict "▲ Lepszy" / "▼ Gorszy" (TooltipModel.verdict, the "Better item" card's call; "same" says nothing)
+		local plaque = scope:Computed(function(use, s: Scope): Instance?
+			if use(itemState) == nil then
+				return nil
+			end
+			local id = use(rarity)
+			local frame = if id then RarityFrame.color(id) else Theme.ItemTip.FrameDim
+			if use(asWorn) then
+				local caption = edgePlaque(
+					s,
+					Text.get(use, "tooltip.worn.caption"),
+					Theme.ItemTip.Caption,
+					Theme.ItemTip.Surface,
+					frame,
+					0.5
+				)
+				caption.Name = "Caption"
+				return caption
+			end
+			local header = use(built).header
+			local verdict = if header then header.verdict else nil
+			if verdict == "better" then
+				return edgePlaque(
+					s,
+					Text.get(use, "tooltip.verdict.better"),
+					Theme.Badge.BetterText,
+					Theme.Badge.Better,
+					Theme.Badge.Better,
+					1
+				)
+			elseif verdict == "worse" then
+				return edgePlaque(
+					s,
+					Text.get(use, "tooltip.verdict.worse"),
+					Theme.ItemTipDelta.Worse,
+					Theme.ItemTip.Surface,
+					Theme.ItemTipDelta.Worse,
+					1
+				)
+			end
+			return nil
+		end)
 		return scope:New("Frame")({
-			Name = "Worn",
+			Name = if wornPanel then "Worn" else "Panel",
 			LayoutOrder = order,
 			BackgroundTransparency = 1,
 			Size = UDim2.fromOffset(WIDTH, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			Visible = scope:Computed(function(use): boolean
-				return use(itemState) ~= nil
+				return not wornPanel or use(itemState) ~= nil
 			end),
-			[Children] = {
-				body,
-				scope:New("TextLabel")({
-					Name = "Caption",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0),
-					Size = UDim2.fromOffset(0, 18),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundColor3 = Theme.ItemTip.Surface,
-					Text = Text.T(scope, "tooltip.worn.caption"),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.ItemTip.Caption,
-					ZIndex = 205,
-					[Children] = {
-						scope:New("UIPadding")({
-							PaddingLeft = UDim.new(0, 8),
-							PaddingRight = UDim.new(0, 8),
-						}),
-						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						scope:New("UIStroke")({
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							Thickness = 1,
-							Color = Theme.ItemTip.FrameDim,
-						}),
-					},
-				}),
-			},
+			[Children] = { body, plaque :: any },
 		}),
 			rows
 	end
 
-	local mainPanel, lines = makePanel(shown, 2, false)
+	local mainPanel, lines = makePanel(mainItem, 2, false)
 	local wornPanel, wornLines = makePanel(wornShown, 1, true)
 	local rootSize = scope:Value(Vector2.zero)
 	local root = scope:New("Frame")({
@@ -1196,11 +1402,9 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 				VerticalAlignment = Enum.VerticalAlignment.Top,
 				Padding = UDim.new(0, GAP),
 			}),
-			-- room for the worn panel's caption standing on its top edge
+			-- room for the plaques standing on the panels' top edges ("Założone", the verdict)
 			scope:New("UIPadding")({
-				PaddingTop = scope:Computed(function(use): UDim
-					return UDim.new(0, if use(wornShown) then 10 else 0)
-				end),
+				PaddingTop = UDim.new(0, 10),
 			}),
 			wornPanel,
 			mainPanel,
@@ -1211,6 +1415,7 @@ function ItemTooltip.mount(scope: Scope, parent: Instance)
 	scope:Observer(shown):onChange(function()
 		closeDetail()
 		touchFull:set(false) -- 2026-10-21: every new item opens compact
+		touchSwap:set(false) -- HUD R02 dymki: and on itself, not the worn item
 		lines.CanvasPosition = Vector2.zero
 		wornLines.CanvasPosition = Vector2.zero
 	end)

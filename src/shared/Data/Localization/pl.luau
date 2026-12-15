@@ -11895,4 +11895,9 @@ return {
 	["bossGate.azgor.tag"] = "Za tymi wrotami płonie świat.",
 	["bossGate.vaelgrath.tag"] = "Lodowy oddech czeka w ciemności.",
 	["bossIntro.skip"] = "Kliknij lub naciśnij klawisz, aby pominąć",
+	-- HUD R02 dymki
+	["tooltip.verdict.better"] = "▲ Lepszy", -- the item tooltip's plaque: equipping it is an upgrade (ItemScore)
+	["tooltip.verdict.worse"] = "▼ Gorszy", -- the item tooltip's plaque: the worn item scores clearly more
+	["tooltip.worn.show"] = "Pokaż założone", -- touch: turn the item tooltip to the worn item
+	["tooltip.worn.back"] = "Pokaż nowy", -- touch: turn it back to the item
 }

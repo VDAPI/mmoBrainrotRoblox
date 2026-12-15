@@ -1794,7 +1794,7 @@ end
 -- against the weapon, not the off-hand it also takes off). "better" = that card would show it; "worse" = the worn item
 -- scores more than UPGRADE_MARGIN over it; "same" in between. nil: no comparison (ctx.compare empty, another class,
 -- not equipment, the item itself) or a level the character does not have yet (the card skips those too).
-function TooltipModel.verdict(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Verdict?
+local function verdictOf(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Verdict?
 	local c: Ctx = ctx or {}
 	local d = def or Items.get(item.id)
 	if not d or d.category ~= "equipment" or not d.slot or not c.class then
@@ -1808,7 +1808,8 @@ function TooltipModel.verdict(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Ver
 		return nil
 	end
 	local equipped: ItemInstance? = nil
-	for _, other in c.compare or {} do
+	local compare: { ItemInstance } = c.compare or {}
+	for _, other in compare do
 		local otherDef = Items.get(other.id)
 		if otherDef and otherDef.slot == d.slot then
 			equipped = other
@@ -1824,6 +1825,7 @@ function TooltipModel.verdict(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Ver
 	end
 	return "same"
 end
+TooltipModel.verdict = verdictOf
 
 -- Builds the tooltip lines of `item` (def defaults to Items.get(item.id)): the full view, or with ctx.view "compact"
 -- the short one and with "more" the short one with what it lacks (TooltipModel.compactOf; the client's two views since
@@ -1832,7 +1834,7 @@ function TooltipModel.build(item: ItemInstance, def: ItemDef?, ctx: Ctx?): Model
 	local c: Ctx = ctx or {}
 	local lang = c.lang or Locale.getLanguage()
 	local model = buildFull(item, def, c, lang)
-	local verdict = TooltipModel.verdict(item, def, c)
+	local verdict: Verdict? = verdictOf(item, def, c)
 	if c.view == "compact" or c.view == "more" then
 		return { lines = TooltipModel.compactOf(model.lines, item, c, lang, c.view == "more"), verdict = verdict }
 	end
