@@ -10,9 +10,9 @@
 --   * FIX 2026-10-15 (owner): BossTuning.extra: a shielded boss keeps casting at the fighters from the centre (it
 --     cannot be hurt, but it does not stand idle), and a boss nobody stands next to (kiting) throws a ranged attack.
 --   * S134 (bosses 2.0, Logic/BossMechanics): no scaling with the party (HP and helpers fixed); big blows to dodge
---     (`avoid`: a thicker rim, the same telegraph and hit) and three party mechanics: `split` (the blow is shared by
---     everyone standing in the golden circle at the hit, nobody inside = `missAll` on every fighter), `mark` (a random
---     fighter is branded, the circle follows them and blasts at their position after `seconds`) and `channel` (the boss
+--     (`avoid`: a thicker rim, the same telegraph and hit) and three party mechanics: `split` (the golden circle,
+--     2026-12-15 Data/Bosses.SPLIT: everyone inside at the hit takes ~40 % of its max HP, nobody inside ~120 % on
+--     all), `mark` (a random fighter is branded, the circle follows them and blasts at their position after `seconds`) and `channel` (the boss
 --     stands; `breakPct` of its max HP dealt in time staggers it, otherwise the spell hits every fighter). The server
 --     counts every hit at the blow; the clients only draw.
 --   * S159 (owner 2026-10-21): dodgeable hazards (Data/BossTuning.patterns, HazardService): an attack may deliver its
@@ -108,6 +108,7 @@ export type Boss = typeof(setmetatable(
 		-- owner 2026-12-09: the small-party damage multiplier now (Data/Bosses.FEW), the fury pulses so far and the
 		-- next one, and where each fighter has stood since when (Data/Bosses.STILL)
 		fewDamage: number,
+		channelHp: number, -- 2026-12-15: the HP a channel's breakPct counts from (BossScaling.channelShare)
 		furyPulses: number,
 		nextFury: number,
 		still: { [Player]: { at: Vector3, since: number } },
@@ -163,7 +164,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 	local bossScript: Script = if scriptModule then (require :: any)(scriptModule) else {}
 	-- owner 2026-12-09: a party of 1-2 meets a sturdier boss (Data/Bosses.FEW; never the world boss)
 	local party = if services.partySize then services.partySize() else 3
-	local partyHp = BossScaling.fewMul(def, if services.startSize then services.startSize() else party)
+	local startSize = if services.startSize then services.startSize() else party
+	local partyHp = BossScaling.fewMul(def, startSize)
 	local _, partyDamage = BossScaling.fewMul(def, party)
 	local monster = services.spawnCustom(kindFor(def, partyHp), "boss", def.level, centre)
 	monster.isBoss = true
@@ -193,6 +195,8 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		staggerUntil = 0,
 		nextAmbient = {},
 		fewDamage = partyDamage,
+		-- 2026-12-15: the HP a channel's breakPct counts from (BossScaling.channelShare)
+		channelHp = monster.stats.maxHp * BossScaling.channelShare(def, startSize),
 		furyPulses = 0,
 		nextFury = 0,
 		still = {},
@@ -575,7 +579,7 @@ local function stepMechanics(self: Boss, now: number)
 		if #self.shielded > 0 then
 			-- a shield wave began in the spell: it fizzles
 			self.channel = nil
-		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, monster.stats.maxHp, spec.breakPct) then
+		elseif BossMechanics.channelBroken(channel.startHp, monster.hp, self.channelHp, spec.breakPct) then
 			self.channel = nil
 			self.staggerUntil = now + spec.stagger
 			monster.state = "cast"
@@ -611,7 +615,7 @@ function Boss.ChannelState(self: Boss): { id: string, endsAt: number, need: numb
 		id = channel.attack.id,
 		endsAt = channel.endsAt,
 		need = spec.breakPct,
-		done = BossMechanics.channelDone(channel.startHp, monster.hp, monster.stats.maxHp),
+		done = BossMechanics.channelDone(channel.startHp, monster.hp, self.channelHp),
 	}
 end
 
@@ -715,9 +719,9 @@ local function cast(self: Boss, attack: Bosses.Attack, keepState: boolean?)
 		if not monster:IsAlive() then
 			return
 		end
-		-- S134: a split blow is shared by everyone inside; nobody inside = missAll on every fighter (CombatService)
-		local resolveOpts = if attack.mechanic == "split" and attack.split
-			then { split = true, missAll = attack.split.missAll, fighters = self.services.fighters() }
+		-- 2026-12-15: the golden circle rule (Data/Bosses.SPLIT): a share of each fighter's own max HP (CombatService)
+		local resolveOpts = if attack.mechanic == "split"
+			then { split = true, splitRule = Bosses.SPLIT, fighters = self.services.fighters() }
 			else nil
 		for _, area in areas do
 			self.services.resolve(monster, ability, area, resolveOpts)

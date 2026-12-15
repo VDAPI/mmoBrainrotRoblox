@@ -2035,7 +2035,7 @@ return {
 	["boss.mechanic.channel.failed"] = "Zaklęcie uderza w grupę!",
 	["boss.staggered"] = "oszołomienie",
 	["boss.mechanic.avoid.about"] = "Wielki cios do uniknięcia: wyjdź z obszaru przed uderzeniem, bo zabiera większość zdrowia.",
-	["boss.mechanic.split.about"] = "Wspólny cios: stańcie razem w złotym kręgu, obrażenia dzielą się między wszystkich w środku. Pusty krąg rani całą grupę.",
+	["boss.mechanic.split.about"] = "Wspólny cios: stańcie razem w złotym kręgu, każdy w środku traci mniej niż połowę życia. Pusty krąg zabija całą grupę.",
 	["boss.mechanic.mark.about"] = "Piętno: krąg idzie za naznaczonym graczem i po chwili wybucha wokół niego. Naznaczony odchodzi od grupy; sam dostaje mniej.",
 	["boss.mechanic.channel.about"] = "Zaklęcie do przerwania: boss stoi i splata czar. Zadajcie mu dość obrażeń, a straci równowagę; inaczej czar trafi całą grupę.",
 	["admin.usage.boss"] = "/boss reset | spawn <grimrok|morvane|azgor|vaelgrath>: loch bossa razem z drużyną z tego serwera",

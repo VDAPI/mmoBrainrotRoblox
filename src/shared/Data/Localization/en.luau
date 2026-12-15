@@ -2035,7 +2035,7 @@ return {
 	["boss.mechanic.channel.failed"] = "The spell hits the party!",
 	["boss.staggered"] = "staggered",
 	["boss.mechanic.avoid.about"] = "A big blow to dodge: leave the area before it lands, it takes most of your health.",
-	["boss.mechanic.split.about"] = "A shared blow: stand together in the golden circle and the damage is split between everyone inside. An empty circle hurts the whole party.",
+	["boss.mechanic.split.about"] = "A shared blow: stand together in the golden circle and everyone inside loses less than half their health. An empty circle kills the whole party.",
 	["boss.mechanic.mark.about"] = "A brand: the circle follows the marked player and blasts around them a moment later. The marked one walks away from the party and takes less.",
 	["boss.mechanic.channel.about"] = "A spell to break: the boss stands and weaves it. Deal it enough damage and it staggers; otherwise the spell hits the whole party.",
 	["admin.usage.boss"] = "/boss reset | spawn <grimrok|morvane|azgor|vaelgrath>: the boss dungeon together with the party on this server",

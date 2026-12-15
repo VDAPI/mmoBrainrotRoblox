@@ -288,11 +288,129 @@ return {
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
 			},
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau): 1.15 -> 2.1",
+			},
 		},
 		["Bosses:FEW[2].damage"] = {
 			{
 				session = "2026-12-09",
 				why = 'owner 2026-12-09 (Grimrok solo at 23 in 10 min, "must be hard solo"): a dungeon boss against 1 / 2 players gets more HP and damage (Logic/BossScaling.fewMul); 3+ players and the world boss unchanged',
+			},
+		},
+		["Bosses:FEW[3].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[3].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[4].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].hp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[5].damage"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (owner accepted 2026-12-15, WSPOLNE 7): every party size has its HP row (5+ = [5]); with skills 3 players ~4-5 min (Grimrok ~3-4 via its partyHp), 2 players ~6-8, solo unchanged and still past the fury wall (lune run tools/diag/boss_solo_diag.luau)",
+			},
+		},
+		["Bosses:FEW[1].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[2].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[3].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[4].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:FEW[5].channel"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: a channel's breakPct counts from the boss HP of the 2026-12-09 rows (x1.4 / x1.15 / x1), so the longer party fight does not make the spell harder to break (BossScaling.channelShare)",
+			},
+		},
+		["Bosses:SPLIT.inside"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:SPLIT.empty"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 1, owner accepted): one golden circle rule for every boss and party size, solo too: each fighter inside takes 0.4 of its own max HP whoever else stands there, nobody inside = 1.2 on every fighter (kills); no defence (Logic/BossMechanics.splitPct)",
+			},
+		},
+		["Bosses:byId.grimrok.partyHp"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit (WSPOLNE 7): Grimrok, the first boss, ~3-4 min for 3 players and ~6 for 2 with skills: x0.49 of the FEW party rows",
+			},
+		},
+		["Bosses:byId.grimrok.attacks[boulder].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.azgor.attacks[volcanoHeart].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.vaelgrath.attacks[iceComet].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["Bosses:byId.hrimvald.attacks[shatterStone].split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
+			},
+		},
+		["MonsterAbilities:byId.warlordRally.split.missAll"] = {
+			{
+				session = "2026-12-15",
+				why = "2026-12-15 dungeon audit: the per-attack missAll (and the damage shared by the number inside) replaced by the one golden circle rule Data/Bosses.SPLIT",
 			},
 		},
 		["Bosses:FURY.after"] = {

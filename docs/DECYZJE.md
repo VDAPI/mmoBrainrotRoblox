@@ -6911,3 +6911,13 @@
 - Tablica sezonu (i Galeria Sław) od 5. meczu rankingowego w trybie (`ArenaRules.onBoard`); Rankingi: jedna zakładka
   Arena z przełącznikiem 1 na 1 | 3 na 3, kolumna herbu, (i) z zasadami.
 - Koniec sezonu: karta (`character.arena.card`, `ArenaSeasonCardSeen`) zamiast toastu, raz na sezon.
+
+
+## 2026-12-15 lochy: jeden złoty krąg i długość walki w drużynie (audyt lochów, właściciel zaakceptował)
+- Złoty krąg („razem”, każdy atak typu split: Grimrok, Azgor, Vaelgrath, Hrimvald, Rozkaz dowódcy Inwazji): każdy w kręgu
+  traci 40 % swojego max HP niezależnie od liczby osób (także solo), pusty krąg zadaje każdemu 120 % (zabija); bez
+  obrony i uniku (`Data/Bosses.SPLIT`, `BossMechanics.splitPct`). Zastępuje dzielenie ciosu i `missAll` z S134.
+- HP bossa lochu od liczby graczy na starcie (`Data/Bosses.FEW`): 1 → ×1,4 (bez zmian), 2 → ×2,1, 3 → ×2,4, 4 → ×2,6,
+  5+ → ×2,8; Grimrok ×0,49 tego dla 2+ (`partyHp`). Model z umiejętnościami: 3 graczy 4,0 (Grimrok) / 4,3–4,7 min,
+  2 graczy 6,0–7,5 min, solo bez zmian (za ścianą furii). Przerwanie zaklęcia liczy się od HP sprzed zmiany (`channel`).
+- Fixture 1–20: różnice sekcji Grimroka w `ALLOWED_1_20_DIFFS` (2026-12-15).
