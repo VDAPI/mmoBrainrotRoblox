@@ -491,6 +491,11 @@ local Definitions: { [string]: Definition } = {
 	RespawnChoice = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- ("city" | "here"), S22
 	-- 2026-12-15 pvp_list_gonczy: "Remember" on the "Defeated by a player" card (the last killer, BountyService)
 	PvpRemember = { kind = "function", dir = "c2s", rate = 1, args = {} },
+
+	-- przedmioty/plecak (audit 2026-12-15): the whole latest quick-sale batch back (npcId) -> (ok, err?, count);
+	-- part of a deposit stack into the backpack (deposit index, amount)
+	BuybackBatch = { kind = "function", dir = "c2s", rate = 1, args = { "string" } },
+	WithdrawPart = { kind = "function", dir = "c2s", rate = 4, args = { "integer", "integer" } },
 }
 
 return table.freeze(Definitions)

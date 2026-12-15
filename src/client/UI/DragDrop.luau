@@ -3,6 +3,7 @@
 --   mouse : click selects, drag & drop moves, double-click activates (equip / use / unequip)
 --   touch : tap selects, tap another slot moves there, tap the selected slot again activates,
 --           press and hold (S29) opens the slot's action menu (equip / unequip / sell ...); on PC a right-click does
+--   audit 2026-12-15: Shift + click runs the owner's quick move (`quick`: into the open deposit and out of it)
 -- Slots register with an id ("inv:5", "eq:weapon", "pot:hp"); ItemController sets the drop/activate handlers.
 -- S31: "view:*" slots (shop rows, buyback, crafting, mail, auction, quest rewards ...) are owned here: no drag,
 -- drop or activation. On touch a tap selects the slot (ItemTooltip shows the selected slot's tooltip); a second
@@ -42,6 +43,9 @@ DragDrop.MarkHandler = nil :: ((slotId: string) -> boolean)?
 -- Slot id being dragged and the pointer position for the drag preview, in GUI space (InputObject.Position); the
 -- ghost converts it into its layer with Scale.toLayer (FIX 2026-10-14: the layers ignore the top bar inset).
 DragDrop.Dragging = scope:Value(nil :: string?)
+-- Audit 2026-12-15: the service the backpack works with now ("shop" or "deposit"; ItemController follows the windows):
+-- the backpack's main action, its "Porządki" menu and the quick gestures follow it.
+DragDrop.Service = scope:Value(nil :: string?)
 DragDrop.GhostPosition = scope:Value(Vector2.zero)
 
 export type Handlers = {
@@ -50,8 +54,10 @@ export type Handlers = {
 	drop: (from: string, to: string) -> (),
 	activate: (slotId: string) -> (),
 	hasItem: (slotId: string) -> boolean,
-	-- S29: action menu for a held slot (touch); nil = no menu.
-	menu: ((slotId: string) -> ())?,
+	-- S29: action menu for a held slot (touch) or a right-clicked one (PC); nil = no menu. `at`: the pointer (PC).
+	menu: ((slotId: string, at: Vector2?) -> ())?,
+	-- Audit 2026-12-15: Shift + click on PC; true when it did something (else the click selects as usual).
+	quick: ((slotId: string) -> boolean)?,
 }
 
 local handlerSets: { Handlers } = {}
@@ -208,7 +214,7 @@ function DragDrop.register(ownerScope: Fusion.Scope<any>, object: GuiObject, slo
 				if owner and owner.menu then
 					pressed = nil
 					Sounds.play("click")
-					owner.menu(slotId)
+					owner.menu(slotId, Vector2.new(input.Position.X, input.Position.Y))
 				end
 			elseif input.UserInputType == Enum.UserInputType.Touch then
 				pressDropped[slotId] = nil -- a new press: only its own drop below marks the slot again
@@ -328,6 +334,15 @@ UserInputService.InputEnded:Connect(function(input)
 	if mark(press.slotId) then
 		lastClick = nil
 		return
+	end
+	-- Audit 2026-12-15: Shift + click = the quick move (into the open deposit, out of it)
+	if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+		local owner = ownerOf(press.slotId)
+		if owner and owner.quick and hasItem(press.slotId) and owner.quick(press.slotId) then
+			Sounds.play("click")
+			lastClick = nil
+			return
+		end
 	end
 	local now = os.clock()
 	local last = lastClick

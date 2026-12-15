@@ -150,6 +150,37 @@ local function sort(player: Player): (boolean, string?)
 	return true, nil
 end
 
+-- przedmioty/plecak (audit 2026-12-15, depozyt P1 "Wyjmij część"): `amount` units of a deposit stack into the backpack
+-- (stacking there first); the rest stays in the deposit.
+local function withdrawPart(player: Player, depIndex: number, amount: number): (boolean, string?)
+	local data = account(player)
+	if not data or not PlayerStateService.GetCharacter(player) then
+		return false, "error.wrongPhase"
+	end
+	if not nearBanker(player) then
+		return false, "npc.error.tooFar"
+	end
+	local key = tostring(depIndex)
+	local item = data.deposit.items[key]
+	if not item then
+		return false, "error.stale"
+	end
+	if amount < 1 or amount >= item.n then
+		return withdraw(player, depIndex, nil)
+	end
+	local part = table.clone(item)
+	part.uid = InventoryService.NewUid()
+	part.n = amount
+	local leftover = InventoryService.AddItem(player, part)
+	local moved = amount - leftover
+	if moved <= 0 then
+		return false, "inventory.full"
+	end
+	item.n -= moved
+	syncSlots(player, { depIndex })
+	return true, nil
+end
+
 function DepositService.Init(registry)
 	PlayerStateService = registry.Get("PlayerStateService")
 	DataService = registry.Get("DataService")
@@ -161,6 +192,7 @@ end
 function DepositService.Start()
 	Net.Handle("DepositItem", deposit)
 	Net.Handle("WithdrawItem", withdraw)
+	Net.Handle("WithdrawPart", withdrawPart)
 	Net.Handle("MoveDeposit", move)
 	Net.Handle("SortDeposit", sort)
 end

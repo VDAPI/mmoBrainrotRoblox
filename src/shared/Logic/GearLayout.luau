@@ -16,7 +16,8 @@
 --                                         body above its Footer with `footer` (WindowFrame.body)
 --   GearLayout.tabsTop(scroll?)           where a view starts under its window's own tab strip (WindowFrame.tabStrip)
 --   GearLayout.character(area, touch)     the character window's columns (Logic/CharacterSections.columns)
---   GearLayout.backpack(area, slot?, hinted?, touch?)  the backpack panel: header, hint line, filters, slots, actions
+--   GearLayout.backpack(area, slot?, hinted?, touch?, paged?)  the backpack panel: header, hint line, filters, page
+--                                         tabs, slots, actions
 --   GearLayout.skillPanelArea(area)       the PC skill details panel's inner size in the skills window's content
 --   GearLayout.skillPanel(area, rows)     PC skill details: the lines over the buttons' rows
 --   GearLayout.sheetOverhang(compact)     how far the phone details sheet reaches over the window's bottom padding
@@ -31,6 +32,7 @@
 --                                         buttons
 --   GearLayout.npcShop(tab, drop)         the NPC shop: what its list gives up to the bars, where the buy bar stands
 
+local BackpackPages = require("./BackpackPages")
 local CharacterSections = require("./CharacterSections")
 local WindowFrame = require("./WindowFrame")
 
@@ -106,16 +108,23 @@ function GearLayout.character(area: Size, touch: boolean): Character
 	}
 end
 
--- The backpack panel (UI/Screens/BackpackPanel): the gold and slots header, the overflow / pockets line under it (Small
--- 17, only while `hinted`), the filter tabs, the slot grid (scrolling) and the action bar in the footer.
+-- The backpack panel (UI/Screens/BackpackPanel): the gold and slots header, the hint line under it (Small 17, only while
+-- `hinted`: the overflow / pockets line and the opened purse), the filter tabs, the slot grid and the action bar in the
+-- footer.
 -- On `touch` the sort button and the action buttons are touch targets (44, UI-ZASADY: ButtonHeightSmall only on PC):
 -- the header grows to 44 and the action bar is exactly one button high (its sideways scroll bar, shown only when the
 -- buttons overflow, lies over their lower edge), so a phone under Roblox's 58-px top bar keeps 2 rows of 56-px slots
 -- with the hint line too.
+-- Audit 2026-12-15 (przedmioty-plecak P3, owner: pages like Margonem's bags): with `paged` (more than one page of
+-- Logic/BackpackPages) the stone page tabs stand in a column left of the grid (`pages`, scrolling on a phone) and the
+-- grid keeps 7 columns beside them: 58-px slots on PC (the right padding only 4 there: a page of 6 rows never
+-- scrolls), 56 on touch. The window's left column grew to 400 for the 3D character (CharacterSections.LAYOUT), so the
+-- backpack keeps its 500.
 export type Backpack = {
 	header: Rect,
 	hint: Rect?,
 	tabs: Rect,
+	pages: Rect?,
 	grid: Rect,
 	actions: Rect,
 	columns: number,
@@ -127,14 +136,17 @@ GearLayout.BACKPACK = table.freeze({
 	touchHeader = 44, -- the sort button as a touch target
 	hint = 20, -- one Small (17) line
 	tabs = WindowFrame.TAB_HEIGHT, -- Components/Tabs (Theme.Size.TabHeight)
-	slot = 64,
+	slot = 58,
 	touchSlot = 56, -- the character window's backpack on touch
 	gap = 6,
 	padLeft = 4,
-	padRight = 10, -- the grid's scroll bar
+	padRight = 10, -- the grid's scroll bar (touch: a page scrolls there)
+	pcPadRight = 4, -- PC: a page of 6 rows never scrolls
+	pageTab = 44, -- the page tabs' column (a touch target wide)
+	pageTabH = 56, -- a page tab on PC: the numeral over "18/42"
 })
 
-function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch: boolean?): Backpack
+function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch: boolean?, paged: boolean?): Backpack
 	local B = GearLayout.BACKPACK
 	local size = slot or B.slot
 	local header = rect(0, 0, area.w, if touch then B.touchHeader else B.header)
@@ -147,15 +159,30 @@ function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch:
 	local tabs = rect(0, y + GearLayout.GAP, area.w, y + GearLayout.GAP + B.tabs)
 	local actionsH = if touch then GearLayout.TOUCH else GearLayout.BUTTON_SMALL + GearLayout.GAP
 	local actions = rect(0, area.h - actionsH, area.w, area.h)
-	local grid = rect(0, tabs.bottom + GearLayout.GAP, area.w, actions.top - GearLayout.GAP)
+	local top = tabs.bottom + GearLayout.GAP
+	local bottom = actions.top - GearLayout.GAP
+	local pages: Rect? = nil
+	local left = 0
+	if paged then
+		pages = rect(0, top, B.pageTab, bottom)
+		left = B.pageTab + GearLayout.GAP
+	end
+	local grid = rect(left, top, area.w, bottom)
 	local step = size + B.gap
+	local padRight = if touch then B.padRight else B.pcPadRight
 	return {
 		header = header,
 		hint = hint,
 		tabs = tabs,
+		pages = pages,
 		grid = grid,
 		actions = actions,
-		columns = math.max(0, math.floor((area.w - B.padLeft - B.padRight + B.gap) / step)),
+		-- a row is never longer than a page's row (the grid draws 7 a row; a wider area leaves room on the right)
+		columns = math.clamp(
+			math.floor((grid.right - grid.left - B.padLeft - padRight + B.gap) / step),
+			0,
+			BackpackPages.COLUMNS
+		),
 		rows = math.max(0, math.floor((grid.bottom - grid.top - 4 + B.gap) / step)),
 	}
 end
