@@ -12764,6 +12764,7 @@ return {
 	["quest.tundraStone.done"] = "The meeting place is ours. From here it's half a day's march to the Breach.",
 	["quest.tundraStone.goal"] = "Clear the meeting place by the stone on the tundra.",
 	["place.tundraStone"] = "The map stone on the Mammoth Tundra",
+	["quest.foe.nestMother"] = "Nest Mother",
 	["quest.foe.tuskHunter"] = "Tusk Hunter",
 	["quest.breachWatch.title"] = "The Lookout under the Arch",
 	["quest.breachWatch.p1"] = "Under the tusk arch by the road a giant sits and watches the way to the Breach. If he sees us, the Hold will know.",

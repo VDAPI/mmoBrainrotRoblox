@@ -132,6 +132,12 @@ local GOLD_EXCEPTIONS: { [string]: boolean } = {
 	firstSpring = true, -- S105: gold(100) x 3 (the end of the story)
 }
 
+-- Q-fabula (2026-12-15): Mira's short quests and the bridges of 45-99 pay a quarter of gold(level)
+local BRIDGE_GOLD: { [string]: boolean } = {}
+for _, id in { "miraLetters", "ribcageSpy", "springDefence", "emberWatch", "miraFountain", "wyvernMother", "miraTaken", "miraTrail", "ghashaVision", "azgorGate", "miraNorth", "ribbonCairn", "sigrunSnares", "avalancheWatch", "colossusRoad", "tundraStone", "breachWatch", "miraRescue", "miraBlood", "vaelBanner", "pilgrimCamp", "stairsCamp" } do
+	BRIDGE_GOLD[id] = true
+end
+
 local function has(key: string): boolean
 	return Locale.has(key, "pl") and Locale.has(key, "en")
 end
@@ -455,7 +461,9 @@ describe("Story chain and data (S102 T4)", function()
 			local scale = assert(Main.STORY_SCALE[lo], `scale {lo}`)
 			expect(quest.reward.exp).toBe(math.floor(scale * Exp.expToNext(quest.level) * weight))
 			expect(quest.reward.exp > 0).toBe(true)
-			if not GOLD_EXCEPTIONS[id] then
+			if BRIDGE_GOLD[id] then
+				expect(quest.reward.gold).toBe(math.floor((60 + 45 * quest.level) / 4))
+			elseif not GOLD_EXCEPTIONS[id] then
 				expect(quest.reward.gold).toBe(60 + 45 * quest.level)
 			end
 		end
@@ -799,6 +807,7 @@ local CHAPTER_II = {
 	"lostHunters",
 	"ruins",
 	"houseOfVael",
+	"miraSign", -- Q-fabula: the sign of House Vael
 	"ents",
 	"elderHeart",
 	"cult",
@@ -814,7 +823,7 @@ local CHAPTER_II = {
 local OLD_II = { "toDuskwood", "werewolves", "ruins", "ents", "cult", "swamp", "crypt", "morvane" }
 
 describe("Chapter II: quests (S103)", function()
-	it("has the 17 quests in the order of the plan, levels 20-44, ashen right after", function()
+	it("has the 18 quests in the order of the plan, levels 20-44, ashen right after", function()
 		local first = indexOf.toDuskwood
 		for k, id in CHAPTER_II do
 			local quest = Main.list[first + k - 1]
@@ -1017,8 +1026,8 @@ describe("Chapter II: players in the middle of the story (S103, A6)", function()
 		end
 		expect(active.main.id).toBe("ashen")
 		expect(active.main.progress).toEqual({ 1, 3 })
-		-- S104: chapter III inserted mineDepths and emberCores between orcs and golems
-		expect((QuestLogic.nextMain(last.mainDone, 60))).toBe(Main.get("mineDepths"))
+		-- S104: chapter III inserted mineDepths and emberCores between orcs and golems; Q-fabula: springDefence first
+		expect((QuestLogic.nextMain(last.mainDone, 60))).toBe(Main.get("springDefence"))
 	end)
 
 	it("(e) in chapter I nothing of chapter II counts", function()
@@ -1151,25 +1160,37 @@ end)
 
 -- S104 (docs/FABULA.md §2.4): chapter III "Cold Fire" -------------------------------------------------------------
 
+-- Q-fabula (2026-12-15): Mira's arc and the bridges between the S104 quests (one story quest every 1-2 levels)
 local CHAPTER_III = {
 	"ashen",
+	"miraLetters",
 	"deadOasis",
+	"ribcageSpy",
 	"warcampCages",
 	"orcs",
+	"springDefence",
 	"mineDepths",
 	"emberCores",
+	"emberWatch",
 	"golems",
+	"miraFountain",
 	"burntTemple",
+	"wyvernMother",
 	"wyvernLair",
+	"miraTaken",
 	"ashRoad",
 	"deepforge",
+	"miraTrail",
 	"runesOfBinding",
+	"ghashaVision",
 	"forgeChains",
+	"azgorGate",
 	"azgor",
 	"coldFire",
 }
-local LEVELS_III = { 45, 47, 49, 50, 52, 53, 55, 57, 59, 61, 62, 64, 66, 68, 69 }
-local PAGES_III = { 3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 4 }
+-- stylua: ignore
+local LEVELS_III = { 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69 }
+local PAGES_III = { 3, 2, 3, 2, 3, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 3, 3, 2, 3, 2, 3, 2, 3, 4 }
 local OLD_III = { "ashen", "orcs", "golems", "deepforge", "azgor" }
 
 -- The five old quests as they were before S104 (e5f2074 / S94): giver, turn-in, objectives, gold, items.
@@ -1177,7 +1198,11 @@ local OLD_III_DATA: { [string]: any } = {
 	ashen = {
 		giver = "captain",
 		turnIn = "scout_ashen",
-		objectives = { { type = "reach", n = 1, map = "ashen" }, { type = "kill", n = 15, monster = "salamander" } },
+		-- Q-fabula: kill-N cut (questy R01 zabij.md)
+		objectives = {
+			{ type = "reach", n = 1, map = "ashen" },
+			{ type = "kill", n = 10, monster = "salamander", area = "ashen_flats" },
+		},
 		gold = 60 + 45 * 45,
 		items = { { id = "backpack_100", n = 1 } },
 	},
@@ -1185,7 +1210,7 @@ local OLD_III_DATA: { [string]: any } = {
 		giver = "scout_ashen",
 		turnIn = "scout_ashen",
 		objectives = {
-			{ type = "kill", n = 20, monster = "ashOrc" },
+			{ type = "kill", n = 12, monster = "ashOrc", area = "ashen_warcamp" },
 			{ type = "gather", n = 5, node = "vein_silver" },
 		},
 		gold = 60 + 45 * 50,
@@ -1194,8 +1219,8 @@ local OLD_III_DATA: { [string]: any } = {
 		giver = "scout_ashen",
 		turnIn = "scout_ashen",
 		objectives = {
-			{ type = "kill", n = 15, monster = "fireGolem" },
-			{ type = "kill", n = 10, monster = "desertScorpion" },
+			{ type = "kill", n = 10, monster = "fireGolem", area = "ashen_golemfields" },
+			{ type = "packLeader", n = 1, monster = "desertScorpion", area = "ashen_golemfields" },
 		},
 		gold = 60 + 45 * 55,
 		items = { { id = "elixir_resFire", n = 3 } },
@@ -1205,7 +1230,7 @@ local OLD_III_DATA: { [string]: any } = {
 		turnIn = "scout_ashen",
 		objectives = {
 			{ type = "reach", n = 1, map = "ashen_cave" },
-			{ type = "kill", n = 6, monster = "renegadeDwarf", variant = "elite" },
+			{ type = "packLeader", n = 1, monster = "renegadeDwarf", anchor = "forge_chain_1" },
 		},
 		gold = 60 + 45 * 62,
 		items = { { id = "backpack_130", n = 1 } },
@@ -1229,6 +1254,10 @@ local ANCHOR_MAP: { [string]: string } = {
 	forge_chain_1 = "ashen_cave",
 	forge_chain_2 = "ashen_cave",
 	forge_chain_3 = "ashen_cave",
+	-- Q-fabula: Mira's arc and the bridges
+	ash_dry_fountain = "ashen",
+	ash_wyvern_lookout = "ashen",
+	ash_spring_stones = "ashen",
 }
 
 local NPCS_III = { "runesmith_brokk", "shaman_ghasha", "hermit_kaspar" }
@@ -1242,7 +1271,7 @@ local function fullProgress(quest: Quests.MainQuest): { number }
 end
 
 describe("Main story, chapter III (S104)", function()
-	it("1. has the 15 quests in the order and at the levels of the plan, coldFire right before frostpeak", function()
+	it("1. has the 25 quests in the order and at the levels of the plan, coldFire right before frostpeak", function()
 		local first = indexOf.ashen
 		for k, id in CHAPTER_III do
 			local quest = Main.list[first + k - 1]
@@ -1266,7 +1295,13 @@ describe("Main story, chapter III (S104)", function()
 			local old = OLD_III_DATA[id]
 			expect(quest.giver).toBe(old.giver)
 			expect(quest.turnIn).toBe(old.turnIn)
-			expect(quest.objectives).toEqual(old.objectives)
+			-- Q-fabula: the expected fields of every step (encounters carry more: name, radius...)
+			expect(#quest.objectives).toBe(#old.objectives)
+			for i, want in old.objectives do
+				for field, value in want do
+					expect(`{id}#{i}.{field} {(quest.objectives[i] :: any)[field]}`).toBe(`{id}#{i}.{field} {value}`)
+				end
+			end
 			expect(quest.reward.gold).toBe(old.gold)
 			expect(quest.reward.items).toEqual(old.items)
 			expect(quest.wiki).toBeNil()
@@ -1453,10 +1488,10 @@ describe("Main story, chapter III (S104)", function()
 	end)
 
 	it("9. the rules on the chapter's data (QuestLogic, NpcMarks)", function()
-		local nextQuest, ready = QuestLogic.nextMain(indexOf.ashen, 44)
-		expect(nextQuest).toBe(Main.get("deadOasis"))
+		local nextQuest, ready = QuestLogic.nextMain(indexOf.ashen, 43)
+		expect(nextQuest).toBe(Main.get("miraLetters")) -- Q-fabula: Mira's letters (46) before the oasis
 		expect(ready).toBe(false)
-		expect((select(2, QuestLogic.nextMain(indexOf.ashen, 45)))).toBe(true)
+		expect((select(2, QuestLogic.nextMain(indexOf.ashen, 44)))).toBe(true)
 		local ledger = assert(Main.get("mineDepths")).objectives[3]
 		local orc = { monsterId = "ashOrc", areaId = "ashen_mine" }
 		expect(QuestLogic.amount(ledger, "kill", orc, 0)).toBe(0)
@@ -1486,7 +1521,7 @@ describe("Main story, chapter III (S104)", function()
 		expect(NpcMarks.of("runesmith_brokk", handing, 64)).toBe("turnIn")
 		-- Kesra with a grey story offer and a gold hunting contract shows the higher mark (S98 / S99)
 		local both = state(nil, indexOf.ashen, 59)
-		expect(NpcMarks.isLow(Main.get("deadOasis").level, 60)).toBe(true)
+		expect(NpcMarks.isLow(Main.get("miraLetters").level, 60)).toBe(true)
 		expect(NpcMarks.of("scout_ashen", both, 60)).toBe("available")
 	end)
 
@@ -1503,12 +1538,14 @@ describe("Main story, chapter III (S104)", function()
 		expect(NpcVisibility.visible(ghasha, before)).toBe(false)
 		expect(NpcVisibility.visible(kaspar, before)).toBe(true)
 		expect(NpcVisibility.visible(kaspar, nil)).toBe(true)
-		local oasis = quests({ mainDone = indexOf.ashen, main = { id = "deadOasis", progress = { 0, 0, 0 } } })
+		-- Q-fabula: miraLetters sits between ashen and deadOasis
+		local oasis = quests({ mainDone = indexOf.deadOasis - 1, main = { id = "deadOasis", progress = { 0, 0, 0 } } })
 		expect(NpcVisibility.visible(brokk, oasis)).toBe(true)
 		expect(NpcVisibility.visible(ghasha, oasis)).toBe(false)
 		expect(NpcVisibility.visible(brokk, quests({ mainDone = indexOf.deadOasis }))).toBe(true)
 		expect(NpcVisibility.visible(ghasha, quests({ mainDone = indexOf.deadOasis }))).toBe(false)
-		local cages = quests({ mainDone = indexOf.deadOasis, main = { id = "warcampCages", progress = { 0, 0, 0 } } })
+		local cages =
+			quests({ mainDone = indexOf.warcampCages - 1, main = { id = "warcampCages", progress = { 0, 0, 0 } } })
 		expect(NpcVisibility.visible(ghasha, cages)).toBe(true)
 		expect(NpcVisibility.visible(ghasha, quests({ mainDone = indexOf.vaelgrath }))).toBe(true)
 		expect(NpcVisibility.hiddenIds(before)).toEqual({ runesmith_brokk = true, shaman_ghasha = true })
@@ -1562,20 +1599,20 @@ describe("Main story, chapter III: players in the middle of the story (S104, F3)
 		expect(AccountSchema.CURRENT).toBe(14) -- S132: 9 = class outfits; S134g: 10 = item effects; S134k: 11 = contracts; S137: 12 = skill points
 	end)
 
-	it("1. old mainDone 24 (ashen handed in): deadOasis next", function()
+	it("1. old mainDone 24 (ashen handed in): miraLetters next (Q-fabula; deadOasis after it)", function()
 		for _, q in { migrated({ mainDone = 24 }), applied({ mainLast = StoryProgress.legacyId(24), mainDone = 24 }) } do
 			expect(q.mainDone).toBe(indexOf.ashen)
-			expect((QuestLogic.nextMain(q.mainDone, 47))).toBe(Main.get("deadOasis"))
+			expect((QuestLogic.nextMain(q.mainDone, 47))).toBe(Main.get("miraLetters"))
 		end
 	end)
 
-	it("2. old mainDone 25 (orcs): deadOasis and warcampCages handed in without reward, mineDepths next", function()
+	it("2. old mainDone 25 (orcs): deadOasis and warcampCages handed in without reward, springDefence next", function()
 		local q = migrated({ mainDone = 25 })
 		expect(q.mainDone).toBe(indexOf.orcs)
 		expect(StoryProgress.isDone(q, "deadOasis")).toBe(true)
 		expect(StoryProgress.isDone(q, "warcampCages")).toBe(true)
 		expect(StoryProgress.isDone(q, "mineDepths")).toBe(false)
-		expect((QuestLogic.nextMain(q.mainDone, 52))).toBe(Main.get("mineDepths"))
+		expect((QuestLogic.nextMain(q.mainDone, 52))).toBe(Main.get("springDefence")) -- Q-fabula: before mineDepths
 	end)
 
 	it("3. old mainDone 25 with an active golems keeps it and its progress", function()
@@ -1631,18 +1668,31 @@ end)
 
 -- S105 (docs/FABULA.md §2.5): chapter IV "The Long Winter" and the finale "The First Spring" -------------------------
 
+-- Q-fabula (2026-12-15): Mira's arc, the bridges and the mini-bosses between the S105 quests; level 100 after the story
 local CHAPTER_IV = {
 	"frostpeak",
+	"miraNorth",
+	"ribbonCairn",
 	"trappersCamp",
+	"sigrunSnares",
 	"iceGrotto",
+	"avalancheWatch",
 	"harpyRocks",
+	"colossusRoad",
 	"giants",
+	"tundraStone",
 	"mammothTundra",
+	"breachWatch",
 	"frozenHold",
+	"miraRescue",
 	"frozenLake",
+	"miraBlood",
 	"iceWatch",
+	"vaelBanner",
 	"oathWords",
+	"pilgrimCamp",
 	"glacier",
+	"stairsCamp",
 	"dragonTemple",
 	"wyrmSpire",
 	"eveOfBattle",
@@ -1651,9 +1701,15 @@ local CHAPTER_IV = {
 	"dragonsBrood",
 	"voiceOfWinter",
 	"firstSpring",
+	"endAndBeginning",
 }
-local LEVELS_IV = { 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 99, 100 }
-local PAGES_IV = { 3, 3, 3, 2, 2, 2, 3, 2, 3, 4, 2, 3, 2, 3, 3, 3, 2, 4, 4 }
+-- stylua: ignore
+local LEVELS_IV = {
+	70, 71, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+	99, 99, 100,
+}
+-- stylua: ignore
+local PAGES_IV = { 3, 2, 2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 3, 2, 4, 2, 2, 2, 3, 2, 3, 3, 3, 2, 4, 4, 2 }
 local ANCHOR_MAP_IV: { [string]: string } = {
 	climbers_camp = "frostpeak",
 	hunting_camp = "frostpeak",
@@ -1684,9 +1740,10 @@ local SCENES_IV = {
 }
 
 describe("Story chapter IV and the finale (S105)", function()
-	it("B-T1: 70 quests, the 19 of the chapter in order right after coldFire, firstSpring last", function()
-		expect(#Main.list).toBe(70)
-		expect(Main.list[70].id).toBe("firstSpring")
+	it("B-T1: 94 quests, the 32 of the chapter in order right after coldFire, endAndBeginning last", function()
+		expect(#Main.list).toBe(94)
+		expect(Main.list[94].id).toBe("endAndBeginning")
+		expect(Main.list[93].id).toBe("firstSpring")
 		local first = indexOf.frostpeak
 		expect(Main.list[first - 1].id).toBe("coldFire")
 		for k, id in CHAPTER_IV do
@@ -1794,9 +1851,13 @@ describe("Story chapter IV and the finale (S105)", function()
 				end
 			end
 			expect(escorts).toEqual({ "frozenHold#1", "dragonsBrood#2" })
+			-- Q-fabula: the epilogue right after the finale; level 100 is a quest of its own
 			local spring = assert(Main.get("firstSpring"))
-			expect(spring.objectives[2].type).toBe("level")
-			expect(spring.objectives[2].level).toBe(100)
+			expect(#spring.objectives).toBe(1)
+			expect(spring.level < 100).toBe(true)
+			local hundred = assert(Main.get("endAndBeginning"))
+			expect(hundred.objectives[1].type).toBe("level")
+			expect(hundred.objectives[1].level).toBe(100)
 			local watch = assert(Main.get("iceWatch"))
 			expect(watch.turnIn).toBe("ghost_halgrim")
 			expect(watch.objectives[3].type).toBe("deliver")
@@ -1805,8 +1866,8 @@ describe("Story chapter IV and the finale (S105)", function()
 				expect(objective.type ~= "deliver").toBe(true)
 			end
 			-- the level objective counts at once for a character already at 100 (QuestService.catchUp)
-			expect(QuestLogic.amount(spring.objectives[2], "level", { level = 100 }, 0)).toBe(1)
-			expect(QuestLogic.amount(spring.objectives[2], "level", { level = 99 }, 0)).toBe(0)
+			expect(QuestLogic.amount(hundred.objectives[1], "level", { level = 100 }, 0)).toBe(1)
+			expect(QuestLogic.amount(hundred.objectives[1], "level", { level = 99 }, 0)).toBe(0)
 		end
 	)
 
@@ -1869,16 +1930,18 @@ describe("Story chapter IV and the finale (S105)", function()
 				)
 			end
 		end
-		expect(weighted).toBe(17)
+		expect(weighted).toBe(30) -- Q-fabula: every quest of 70-99 but vaelgrath (and endAndBeginning at 100)
 		local dragon = assert(Main.get("vaelgrath"))
 		expect(Main.STORY_WEIGHT.vaelgrath).toBeNil()
 		expect(dragon.reward.exp).toBe(math.floor(Exp.expToNext(99) * 1.5))
 		expect(dragon.reward.gold).toBe((60 + 100 * 45) * 5)
 		expect(dragon.reward.cosmetic).toBe("mountskin_dragonslayer")
 		local spring = assert(Main.get("firstSpring"))
-		expect(Main.STORY_WEIGHT.firstSpring).toBeNil()
-		expect(spring.reward.exp).toBe(0)
+		expect(Main.STORY_WEIGHT.firstSpring ~= nil).toBe(true) -- Q-fabula: the epilogue at 99 earns EXP
 		expect(spring.reward.gold).toBe((60 + 100 * 45) * 3)
+		local hundred = assert(Main.get("endAndBeginning"))
+		expect(Main.STORY_WEIGHT.endAndBeginning).toBeNil()
+		expect(hundred.reward.exp).toBe(0)
 		expect(Main.get("oathWords").reward.gold).toBe((60 + 90 * 45) * 2)
 		expect(Main.get("voiceOfWinter").reward.gold).toBe((60 + 99 * 45) * 2)
 	end)
@@ -1901,6 +1964,8 @@ describe("Story chapter IV and the finale (S105)", function()
 		expect(skin.wiki).toBeNil() -- S109: published on the wiki
 		local title = assert(TitleData.get("thornbearer"))
 		expect(title.req).toEqual({ kind = "mainDone", value = indexOf.firstSpring })
+		local warden = assert(TitleData.get("springwarden")) -- Q-fabula: level 100 after the story
+		expect(warden.req).toEqual({ kind = "mainDone", value = indexOf.endAndBeginning })
 		expect(title.wiki).toBeNil() -- S109: published on the wiki
 	end)
 
@@ -2001,14 +2066,14 @@ describe("Story chapter IV and the finale: players in the middle of the story (S
 		expect(StoryProgress.isDone(q, "snowInSummer")).toBe(false)
 	end)
 
-	it("2. giants handed in (old 30): the three quests before it count as done, mammothTundra next", function()
+	it("2. giants handed in (old 30): the quests before it count as done, tundraStone next (Q-fabula)", function()
 		local q = migrated({ mainDone = 30 })
 		expect(q.mainDone).toBe(indexOf.giants)
 		for _, id in { "trappersCamp", "iceGrotto", "harpyRocks" } do
 			expect(StoryProgress.isDone(q, id)).toBe(true)
 		end
 		expect(StoryProgress.isDone(q, "mammothTundra")).toBe(false)
-		expect((QuestLogic.nextMain(q.mainDone, 82))).toBe(Main.get("mammothTundra"))
+		expect((QuestLogic.nextMain(q.mainDone, 82))).toBe(Main.get("tundraStone"))
 	end)
 
 	it("3. an active glacier keeps its progress", function()
@@ -2033,7 +2098,7 @@ describe("Story chapter IV and the finale: players in the middle of the story (S
 			expect(q.mainLast).toBe(l)
 		end
 		local frost = applied({ mainLast = "frostpeak" })
-		expect((QuestLogic.nextMain(frost.mainDone, 74))).toBe(Main.get("trappersCamp"))
+		expect((QuestLogic.nextMain(frost.mainDone, 74))).toBe(Main.get("miraNorth")) -- Q-fabula: before trappersCamp
 	end)
 
 	it("the title of the finale, and Dragonbane right at vaelgrath", function()
@@ -2044,5 +2109,115 @@ describe("Story chapter IV and the finale: players in the middle of the story (S
 		expect(Titles.isUnlocked(char(indexOf.vaelgrath), "dragonbane")).toBe(true)
 		expect(Titles.isUnlocked(char(indexOf.firstSpring - 1), "thornbearer")).toBe(false)
 		expect(Titles.isUnlocked(char(indexOf.firstSpring), "thornbearer")).toBe(true)
+	end)
+end)
+
+-- Q-fabula (2026-12-15, docs/zespol/questy/R01 fabula.md / zabij.md / SPOJNE §9): Mira's arc, the pace, kill-N, Ilvar
+describe("Q-fabula: the story 16-100", function()
+	local QuestSpawns = require("../src/shared/Logic/QuestSpawns")
+
+	it("kill-N: at most 30% of the steps of chapters II-IV, at most one per quest", function()
+		local steps, kills = {}, {}
+		for _, quest in Main.list do
+			local chapter = Main.chapterOf(quest.id)
+			if quest.level >= 16 and chapter >= 2 and chapter <= 4 then
+				local inQuest = 0
+				for _, o in quest.objectives do
+					steps[chapter] = (steps[chapter] or 0) + 1
+					local plain = (o.type == "kill" or o.type == "collect")
+						and o.variant ~= "elite"
+						and o.variant ~= "elite2"
+					if plain then
+						kills[chapter] = (kills[chapter] or 0) + 1
+						inQuest += 1
+					end
+				end
+				expect(`{quest.id} {inQuest <= 1}`).toBe(`{quest.id} true`)
+			end
+		end
+		for chapter = 2, 4 do
+			local share = (kills[chapter] or 0) / steps[chapter]
+			expect(`chapter {chapter} {share <= 0.3}`).toBe(`chapter {chapter} true`)
+		end
+	end)
+
+	it("the pace: from 45 a story quest at most 2 levels after the last one", function()
+		for i = indexOf.ashen + 1, #Main.list do
+			local quest, before = Main.list[i], Main.list[i - 1]
+			expect(`{quest.id} {quest.level - before.level <= 2}`).toBe(`{quest.id} true`)
+		end
+	end)
+
+	it("a mini-boss in the middle of chapters II-IV; every encounter's data is valid", function()
+		local mid = { [2] = false, [3] = false, [4] = false }
+		for _, quest in Main.list do
+			for i, o in quest.objectives do
+				if QuestSpawns.isEncounter(o) then
+					expect(`{quest.id}#{i} {QuestSpawns.validate(o)}`).toBe(`{quest.id}#{i} `)
+					expect(o.name == nil or has(o.name)).toBe(true)
+				end
+				if o.type == "miniboss" and not o.phases then
+					mid[Main.chapterOf(quest.id)] = true
+				end
+			end
+		end
+		expect(mid).toEqual({ [2] = true, [3] = true, [4] = true })
+	end)
+
+	it("Ilvar: a fight in three phases (66% / 33% HP, shielded by guards), the rite only after his fall", function()
+		local voice = assert(Main.get("voiceOfWinter"))
+		local ilvar = voice.objectives[2]
+		expect(ilvar.type).toBe("miniboss")
+		expect(ilvar.name).toBe("quest.foe.ilvar")
+		local phases = assert(ilvar.phases)
+		expect(#phases).toBe(2)
+		expect(phases[1].at).toBe(0.66)
+		expect(phases[2].at).toBe(0.33)
+		for _, phase in phases do
+			expect(phase.shield).toBe(true)
+			expect(has(assert(phase.say))).toBe(true)
+		end
+		expect(QuestSpawns.phaseDue(ilvar, 0.9, 0)).toBeNil()
+		expect(QuestSpawns.phaseDue(ilvar, 0.6, 0)).toBe(1)
+		expect(QuestSpawns.phaseDue(ilvar, 0.6, 1)).toBeNil()
+		expect(QuestSpawns.phaseDue(ilvar, 0.2, 1)).toBe(2)
+		expect(QuestSpawns.phaseDue(ilvar, 0.1, 2)).toBeNil()
+		-- phases only on a miniboss, strictly descending
+		local bad = table.clone(ilvar) :: any
+		bad.phases = { { at = 0.3, guard = "frozenKnight", guards = 2 }, { at = 0.6, guard = "frozenKnight", guards = 2 } }
+		expect(QuestSpawns.validate(bad) ~= "").toBe(true)
+		local rite = voice.objectives[3]
+		expect(rite.after).toBe(2)
+		expect(SideQuests.waiting(rite, { 1, 0, 0 }, voice.objectives)).toBe(true)
+		expect(SideQuests.waiting(rite, { 1, 1, 0 }, voice.objectives)).toBe(false)
+		expect(SideQuests.waiting(ilvar, { 1, 0, 0 }, voice.objectives)).toBe(false)
+	end)
+
+	it("Mira's arc: the sign, the kidnapping, the rescue and the banner, in this order", function()
+		local arc = { "miraSign", "miraTaken", "miraRescue", "miraBlood", "vaelBanner" }
+		for k = 2, #arc do
+			expect(indexOf[arc[k]] > indexOf[arc[k - 1]]).toBe(true)
+		end
+		expect(Main.chapterOf("miraSign")).toBe(2)
+		expect(Main.chapterOf("miraTaken")).toBe(3)
+		expect(Main.chapterOf("miraRescue")).toBe(4)
+		for _, id in { "miraSign", "miraTaken", "miraFreed", "vaelBanner", "ilvarCircle" } do
+			expect(CutsceneData.get(id) ~= nil).toBe(true)
+		end
+		for _, id in EXPECTED_INSERTS.Qfabula do
+			for _, key in { "title", "text", "done", "goal" } do
+				expect(`{id}.{key} {has(`quest.{id}.{key}`)}`).toBe(`{id}.{key} true`)
+			end
+		end
+	end)
+
+	it("the Thorn of Vael in three rewards (shaft, head, whole)", function()
+		local Cosmetics = require("../src/shared/Data/Cosmetics")
+		for id, quest in { weapon_thorn_shaft = "queensLegacy", weapon_thorn_head = "coldFire", weapon_thorn_whole = "oathWords" } do
+			expect(Main.get(quest).reward.cosmetic).toBe(id)
+			local c = assert(Cosmetics.get(id), id)
+			expect((c.obtain :: any).quest).toBe(quest)
+			expect(has(c.nameKey)).toBe(true)
+		end
 	end)
 end)

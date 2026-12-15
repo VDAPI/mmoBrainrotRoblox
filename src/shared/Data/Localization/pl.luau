@@ -12762,6 +12762,7 @@ return {
 	["quest.tundraStone.done"] = "Miejsce zbiórki jest nasze. Stąd do Wyłomu jest pół dnia marszu.",
 	["quest.tundraStone.goal"] = "Oczyść miejsce zbiórki przy kamieniu na tundrze.",
 	["place.tundraStone"] = "Kamień mapy na Tundrze Mamutów",
+	["quest.foe.nestMother"] = "Matka Gniazd",
 	["quest.foe.tuskHunter"] = "Łowca Kłów",
 	["quest.breachWatch.title"] = "Czujka pod łukiem",
 	["quest.breachWatch.p1"] = "Pod łukiem z kłów przy trakcie siedzi olbrzym i patrzy na drogę do Wyłomu. Jeśli nas zobaczy, Twierdza będzie wiedzieć.",

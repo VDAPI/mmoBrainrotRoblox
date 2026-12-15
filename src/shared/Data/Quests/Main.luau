@@ -1354,7 +1354,7 @@ q({
 	pages = 2,
 	objectives = {
 		use("climbers_camp", "quest.use.burial", 3, "shroud"),
-		kill(10, "peakHarpy", "frostpeak_harpyrocks"),
+		pack("peakHarpy", "quest.foe.nestMother", { area = "frostpeak_harpyrocks" }),
 		collect(1, "orderSeal", "peakHarpy", 0.3, "frostpeak_harpyrocks"),
 	},
 	weight = 1.6,
