@@ -13,6 +13,7 @@ local Sheets = require("../Data/UiArtSheets")
 export type Cell = Registry.Cell
 export type Single = Registry.Single
 export type Frame = Registry.Frame
+export type Region = Registry.Region
 
 local UiArt = {}
 
@@ -83,6 +84,97 @@ UiArt.MENUS = table.freeze({
 	"menu",
 })
 
+-- HUD R02 (F0c): names of the drawn HUD sheets (tools/icons/build_hud_r02.py, import_ui.py --hud). hudicons = colour
+-- icons in 128 px cells (keys "hudicons/<name>"), hudframes / hudfx = regions (keys "hudframes/<name>", "hudfx/<name>",
+-- some with a 9-slice SliceCenter), loading = 1280x720 loading pictures ("loading/<name>"). Until the files get an id
+-- in Data/UiArtSheets, every caller draws as before (code frames, glyphs).
+UiArt.HUD = table.freeze({
+	icons = table.freeze({
+		"arena",
+		"attack",
+		"auto",
+		"character",
+		"chat",
+		"drawer",
+		"friends",
+		"guild",
+		"inventory",
+		"it_armor",
+		"it_bow",
+		"it_helmet",
+		"it_potion_hp",
+		"it_potion_mp",
+		"it_ring",
+		"it_staff",
+		"it_sword",
+		"jump",
+		"login",
+		"lure",
+		"mail",
+		"map",
+		"menu",
+		"more",
+		"mount",
+		"party",
+		"premium",
+		"pvp",
+		"quests",
+		"rankings",
+		"season",
+		"settings",
+		"sk_arrow",
+		"sk_curse",
+		"sk_fire",
+		"sk_heal",
+		"sk_ice",
+		"sk_lightning",
+		"sk_poison",
+		"sk_shield",
+		"sk_slash",
+		"sk_whirl",
+		"skills",
+		"sprint",
+		"st_info",
+		"st_locked",
+		"st_new",
+		"st_wait",
+		"st_warn",
+		"target",
+	}),
+	frames = table.freeze({
+		"buff",
+		"chevron",
+		"corner",
+		"debuff",
+		"medallion",
+		"plate",
+		"rarity_common",
+		"rarity_heroic",
+		"rarity_legendary",
+		"rarity_mythic",
+		"rarity_unique",
+		"ribbon",
+		"slider_groove",
+		"slider_knob",
+		"wedge",
+		"window",
+	}),
+	fx = table.freeze({
+		"clock_half",
+		"edge_flash",
+		"lantern_dim",
+		"lantern_lit",
+		"lantern_out",
+		"plank",
+		"rays",
+		"vignette",
+	}),
+	loading = table.freeze({ "brama" }),
+})
+
+-- Menu id -> its HUD R02 icon when the names differ (UiArt.menu).
+local MENU_HUD_ICON: { [string]: string } = { mounts = "mount" }
+
 -- Atlas styles: silhouettes (white on transparent) are tinted with the colour of the glyph they replace.
 UiArt.STYLE = table.freeze({
 	skills = table.freeze({ tint = false }),
@@ -91,6 +183,9 @@ UiArt.STYLE = table.freeze({
 	hud = table.freeze({ tint = true }),
 	map = table.freeze({ tint = true }),
 	shop = table.freeze({ tint = false }),
+	hudicons = table.freeze({ tint = false }), -- HUD R02: colour icons, never tinted
+	hudframes = table.freeze({ tint = false }),
+	hudfx = table.freeze({ tint = false }), -- white pieces (clock, flash) take ImageColor3 from their caller
 })
 
 -- Gathering node family of the map sketches -> map icon name.
@@ -135,8 +230,21 @@ function UiArt.title(id: string): string
 	return `tytuly/title_{id}`
 end
 
-function UiArt.menu(id: string): string
-	return `hud/menu_{id}`
+-- HUD R02 keys (UiArt.HUD lists the names).
+function UiArt.hudIcon(name: string): string
+	return `hudicons/{name}`
+end
+
+function UiArt.hudFrame(name: string): string
+	return `hudframes/{name}`
+end
+
+function UiArt.hudFx(name: string): string
+	return `hudfx/{name}`
+end
+
+function UiArt.loading(name: string): string
+	return `loading/{name}`
 end
 
 function UiArt.hud(name: string): string
@@ -215,6 +323,25 @@ function UiArt.single(key: string?): Single?
 	return if key then Registry.SINGLES[key] else nil
 end
 
+-- HUD R02: a piece of the hudframes / hudfx sheets (file, x, y, w, h, slice = SliceCenter x0, y0, x1, y1), nil
+-- for any other key.
+function UiArt.region(key: string?): Region?
+	return if key then Registry.REGIONS[key] else nil
+end
+
+-- HUD R02: the uploaded asset id and the piece of a region key, nil while its sheet has no id (draw in code).
+function UiArt.regionArt(key: string?, ids: { [string]: string }?): (string?, Region?)
+	local region = UiArt.region(key)
+	if not region then
+		return nil, nil
+	end
+	local id = UiArt.idOf(region.file, ids)
+	if not id then
+		return nil, nil
+	end
+	return id, region
+end
+
 -- Painted map square in map-relative studs (from the wiki SVG viewBox), nil without a painted map.
 function UiArt.mapFrame(mapId: string): Frame?
 	return Registry.MAP_FRAMES[mapId]
@@ -252,7 +379,11 @@ function UiArt.fileOf(key: string?): string?
 		return if files then files[cell.s] else nil
 	end
 	local single = UiArt.single(key)
-	return if single then single.file else nil
+	if single then
+		return single.file
+	end
+	local region = UiArt.region(key)
+	return if region then region.file else nil
 end
 
 -- Asset id of a file ("rbxassetid://..."), nil when it is not uploaded yet. `ids` replaces Data/UiArtSheets (tests).
@@ -262,6 +393,16 @@ function UiArt.idOf(file: string?, ids: { [string]: string }?): string?
 	end
 	local id = (ids or Sheets)[file]
 	return if id and id ~= "" then id else nil
+end
+
+-- HUD R02: the colour icon "hudicons/<name>" once its sheet has an id, else the old silhouette "hud/menu_<id>" (so an
+-- empty id draws exactly as before). `ids` replaces Data/UiArtSheets (tests).
+function UiArt.menu(id: string, ids: { [string]: string }?): string
+	local hudKey = UiArt.hudIcon(MENU_HUD_ICON[id] or id)
+	if UiArt.idOf(UiArt.fileOf(hudKey), ids) then
+		return hudKey
+	end
+	return `hud/menu_{id}`
 end
 
 -- Atlas name of a key (nil for singles and unknown keys).
@@ -314,6 +455,6 @@ function UiArt.keysOf(atlas: string): { string }
 	return out
 end
 
-UiArt.ATLAS_NAMES = table.freeze({ "skills", "status", "emblems", "hud", "map", "shop" })
+UiArt.ATLAS_NAMES = table.freeze({ "skills", "status", "emblems", "hud", "map", "shop", "hudicons" })
 
 return table.freeze(UiArt)
