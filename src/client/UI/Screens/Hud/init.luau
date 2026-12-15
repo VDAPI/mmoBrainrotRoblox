@@ -142,7 +142,7 @@ local SLOT_SIZE = 56
 local EFFECT_ICON = 30 -- UI plan phase 2: the effects row's icons (Hud/EffectIcons' default), the elixirs too
 -- package A: a phone's effects row (220 wide after the Auto button) holds the blessing, the elixirs and this many
 -- effect icons before '+N'
-local EFFECTS_PHONE = 3
+local EFFECTS_PHONE = 4 -- walka-C (audit walka-statusy P1): 4 on a phone; a control effect never hides behind +N
 -- UI plan phase 4: the portrait is 340 x 110 (Logic/HudStack.PORTRAIT; it was 400 x 136): the emblem (68) with the
 -- level on its lower edge, the PvP dot and the name in the top row, the three bars (20 tall, 4 apart) under the name.
 local PORTRAIT = HudStack.PORTRAIT
