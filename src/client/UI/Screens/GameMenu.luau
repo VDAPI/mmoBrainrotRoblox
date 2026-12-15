@@ -771,21 +771,23 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							end, { "menu.whispers.all", "menu.whispers.friends" })
 						),
 						row(scope, 2, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
-						-- S150: appear offline and who may join my server (FriendService writes the presence entry by them)
+						-- S150: appear offline and who may join my server; 2026-12-15 (audyt-spolecznosc P8): they live in the
+						-- friends window under ⚙, here a link to it
 						row(
 							scope,
 							3,
-							"menu.appearOffline",
-							toggle(scope, "appearOffline", false),
-							"menu.appearOffline.info"
-						),
-						row(
-							scope,
-							4,
-							"menu.friendJoin",
-							cycle(scope, "friendJoin", "friends", { "friends", "none" }, function(use, value)
-								return Text.get(use, `menu.friendJoin.{value}`)
-							end, { "menu.friendJoin.friends", "menu.friendJoin.none" })
+							"menu.friendSettings",
+							Button(scope, {
+								Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
+								TextSize = Theme.TextSize.Small,
+								Text = Text.T(scope, "menu.friendSettings.open"),
+								OnClick = function()
+									local open = _extra and _extra.OpenWindow
+									if open then
+										open("friends")
+									end
+								end,
+							})
 						),
 						-- S132: the server writes the setting and changes the look
 						row(

@@ -13,6 +13,9 @@
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): its line with ✓, ×
 -- and the bar of the time left. Invitations of different kinds wait in the queue one after another (the old popup
 -- showed only the newest); a newer one of the same kind takes the older one's place.
+-- 2026-12-15 (audyt-spolecznosc): friend requests by name and to players elsewhere (FriendInviteName, FriendInvite),
+-- the answer to a request that waited (FriendRequestRespond, runtime branch `friendRequests`), "Go to" a friend on this
+-- server (the guide, P3), a friend's profile from the friends window and "Report" (a guide to Roblox's report, P5).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,6 +52,7 @@ local FEED_MAX = 5
 
 local scope = Fusion.scoped(Fusion)
 local WindowManager: any
+local Registry: any
 
 type InviteKind = "duel" | "trade" | "guild" | "friend" | "friendParty"
 local invites: { [InviteKind]: Notify.Handle } = {} -- the prompt of each kind's invitation
@@ -162,6 +166,60 @@ function SocialController.AddFriend(userId: number)
 			Toast.push(Text.now("social.friendSent"), "success")
 		end
 	end)
+end
+
+-- P2: a request by character name (this server, another one or offline).
+function SocialController.AddFriendName(name: string)
+	if name == "" then
+		return
+	end
+	task.spawn(function()
+		if invoke("FriendInviteName", name) then
+			Toast.push(Text.now("social.friendSent"), "success")
+		end
+	end)
+end
+
+-- P2: accepts or declines a request that waited in the record.
+function SocialController.RequestRespond(userId: number, accept: boolean)
+	task.spawn(invoke, "FriendRequestRespond", userId, accept)
+end
+
+-- P3: the guide to a friend on this server (any map; it follows them once they are streamed in on the same map).
+function SocialController.Go(userId: number, name: string, map: string, x: number?, z: number?)
+	local nav = Registry.Get("NavController")
+	nav.Guide({ map = map, x = x or 0, z = z or 0, follow = userId, seek = true, label = name })
+	WindowManager.Close("friends")
+end
+
+-- P6: the profile of a friend on this server (PartyController owns the profile window).
+function SocialController.Profile(userId: number)
+	Registry.Get("PartyController").OpenProfile(userId)
+end
+
+-- P5: Roblox takes reports (no API opens its dialog): a short guide and "Ignore now".
+function SocialController.Report(userId: number, name: string)
+	local ignored = (function(): boolean
+		local social = State.Get({ "account", "social" })
+		return type(social) == "table" and type(social.ignored) == "table" and social.ignored[tostring(userId)] ~= nil
+	end)()
+	WindowManager.ShowModal({
+		Title = Text.now("social.report.title"),
+		Message = Text.now("social.report.steps"),
+		ConfirmText = Text.now(if ignored then "social.report.close" else "social.report.ignoreNow"),
+		CancelText = if ignored then nil else Text.now("social.report.close"),
+		Variant = if ignored then "primary" else "danger",
+		OnConfirm = function()
+			if not ignored then
+				task.spawn(function()
+					if invoke("IgnoreAdd", userId) then
+						Toast.push(Text.now("social.ignoredNow", { name = name }), "info")
+					end
+				end)
+			end
+			return true
+		end,
+	})
 end
 
 function SocialController.RemoveFriend(userId: number, name: string)
@@ -411,6 +469,7 @@ local function killFeed(): Instance
 end
 
 function SocialController.Init(registry)
+	Registry = registry
 	WindowManager = registry.Get("WindowManager")
 	UIController = registry.Get("UIController")
 	WindowManager.Register({
@@ -435,6 +494,10 @@ function SocialController.Init(registry)
 					Remove = SocialController.RemoveFriend,
 					Ignore = SocialController.Ignore,
 					AddFriend = SocialController.AddFriend,
+					AddFriendName = SocialController.AddFriendName,
+					RequestRespond = SocialController.RequestRespond,
+					Go = SocialController.Go,
+					Profile = SocialController.Profile,
 					Unignore = SocialController.Unignore,
 					IgnoreName = SocialController.IgnoreByName,
 					Sheet = SocialController.Sheet,

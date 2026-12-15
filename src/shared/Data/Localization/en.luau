@@ -11922,7 +11922,7 @@ return {
 	["social.recent.why.duel"] = "duel",
 	["friends.go"] = "Go to",
 	["friends.add"] = "Add",
-	["friends.add.byName"] = "Add by character name",
+	["friends.add.byName"] = "Character name",
 	["friends.requests.title"] = "Friend requests ({n})",
 	["friends.request.new"] = "{name} sent you a friend request.",
 	["friends.request.accept"] = "Accept",

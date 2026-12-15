@@ -7,6 +7,8 @@
 -- target frame (a click or tap selects the player first) and, on a touch screen, by holding a finger on a player for
 -- Config.Social.holdSeconds without moving it (a camera drag cancels). The first time a character selects another
 -- player a one-time hint explains this (character.playerMenuHint).
+-- 2026-12-15 (audyt-spolecznosc P1, P5): the menu has three zones (Logic/Social.menuLayout); "Report" opens a short
+-- guide to Roblox's own report with "Ignore now" (SocialController.Report).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the invitation is
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
 -- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
@@ -144,7 +146,7 @@ local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 		notPartyLeader = notLeader,
 		duelAllowed = ServerModeView.isWorld(),
 		arenaChallenge = false, -- S126-S127 have no arena invitation by name (docs/DECYZJE.md S133)
-		canReport = false, -- no client API opens the Roblox report dialog (docs/DECYZJE.md S133)
+		canReport = false, -- no client API opens the Roblox report dialog: "Report" is a guide (P5, DECYZJE S133)
 		following = following(target.UserId),
 	}
 end
@@ -198,6 +200,8 @@ local function act(id: string, target: Player)
 		end
 	elseif id == "follow" then
 		follow(target)
+	elseif id == "report" then
+		SocialController.Report(userId, name)
 	end
 end
 

@@ -11920,7 +11920,7 @@ return {
 	["social.recent.why.duel"] = "pojedynek",
 	["friends.go"] = "Idź do",
 	["friends.add"] = "Dodaj",
-	["friends.add.byName"] = "Dodaj po imieniu postaci",
+	["friends.add.byName"] = "Imię postaci",
 	["friends.requests.title"] = "Zaproszenia do znajomych ({n})",
 	["friends.request.new"] = "{name} zaprasza Cię do znajomych.",
 	["friends.request.accept"] = "Przyjmij",
