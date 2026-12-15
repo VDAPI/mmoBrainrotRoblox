@@ -12364,4 +12364,13 @@ return {
 	["title.ach_unbroken"] = "Unbroken",
 	["cosmetic.frame_streak"] = "Faithful Trail Frame",
 	["cosmetic.levelup_streak"] = "Flame of the Series",
+	-- Q-cele (2026-12-15): the tracker "Objectives" (Hud/QuestTracker): the "Now" line, one "Lead", the folding line
+	["tracker.now"] = "NOW",
+	["tracker.metres"] = "{n} m",
+	["tracker.lead"] = "Lead",
+	["tracker.steps.done"] = "Done: {n}",
+	["tracker.extra.hunts"] = "Hunts {n}",
+	["tracker.extra.ach"] = "Achievements {n}",
+	["tracker.hunts.more"] = "Contracts: {n} more",
+	["questTracker.legend"] = "Story: no mark · ◆ side quest · ◈ hunting contract · ! to take · ★ achievement. A quest's name leads to it (arrow and route). The triangle unfolds its steps.",
 }

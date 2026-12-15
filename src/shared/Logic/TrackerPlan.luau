@@ -9,6 +9,7 @@
 -- Pure (Lune): tests/trackerplan.spec.
 
 local Config = require("../Config")
+local QuestRows = require("./QuestRows")
 
 local TrackerPlan = {}
 
@@ -47,7 +48,7 @@ export type Steps = { done: number, rows: { Step } }
 
 -- The steps of an unfolded entry: how many are done (one "✓ Done: n" line) and the open ones, the current one (`focus`
 -- while it is open, else the first open one) as "now", the others "next" (dimmed). `rows` = QuestRows.List.rows.
-function TrackerPlan.steps(rows: { { index: number, done: boolean } }, focus: number?): Steps
+function TrackerPlan.steps(rows: { QuestRows.Row }, focus: number?): Steps
 	local done = 0
 	local current: number? = nil
 	for _, row in rows do

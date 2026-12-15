@@ -1128,7 +1128,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				end
 				if #hunts > shown then
 					line(
-						Text.get(use, "tracker.contracts.more", { n = #hunts - shown }),
+						Text.get(use, "tracker.hunts.more", { n = #hunts - shown }),
 						Theme.Iron.TextMuted,
 						Theme.TextSize.Small,
 						Theme.Fonts.Body,
@@ -1367,13 +1367,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						BackgroundTransparency = 1,
 						[Children] = PanelHeader.new(scope, {
 							Title = Text.T(scope, "tracker.title"),
+							-- Q-cele: the legend of the marks (cele.md §7)
+							Info = Text.T(scope, "questTracker.legend"),
 							Open = scope:Computed(function(use): boolean
 								return not use(shut)
 							end),
 							Color = Theme.Iron.Heading,
 							Height = header,
-							-- Q-cele: the legend of the marks (cele.md §7)
-							Info = Text.T(scope, "tracker.legend"),
 							OnClick = headerClick,
 						}),
 					}),

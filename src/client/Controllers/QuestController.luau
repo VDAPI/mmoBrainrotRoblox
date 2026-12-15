@@ -386,11 +386,16 @@ function QuestController.Init(registry)
 	QuestTracker(scope, {
 		-- S25 / audit R01 P2 (2026-12-15): the tracker's "Idź do" walks to the quest target like "Idź do" on the map.
 		GoTo = walkToQuest,
-		-- owner 2026-12-08: an entry's "→" picks the quest the arrow leads to
+		-- owner 2026-12-08 / Q-cele: a click on an entry's name leads to that quest
 		Track = QuestController.Track,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
 		OpenAchievement = function(id: string)
 			registry.Get("AchievementController").Open(id)
+		end,
+		-- Q-cele: "+N in Quests" opens the journal on the side quests
+		OpenQuests = function()
+			journalTab:set("side")
+			WindowManager.Open("quests")
 		end,
 	}).Parent =
 		hud

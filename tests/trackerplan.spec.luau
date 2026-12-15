@@ -19,25 +19,28 @@ T.describe("TrackerPlan.layout", function()
 		T.expect(TrackerPlan.layout(0, 0, false)).toEqual({ entries = 0, more = 0, extras = false })
 	end)
 
-	T.it("more entries than rows: the followed ones give way to the +N line, never the story and the led one", function()
-		local l = TrackerPlan.layout(6, 1, true)
-		T.expect(l.entries + 1 + 1 <= TrackerPlan.ROWS_MAX).toBe(true)
-		T.expect(l).toEqual({ entries = 4, more = 3, extras = true })
-		-- a full house without extras: 5 entries and "+N"
-		T.expect(TrackerPlan.layout(6, 0, false)).toEqual({ entries = 6, more = 0, extras = false })
-		T.expect(TrackerPlan.layout(7, 0, false)).toEqual({ entries = 5, more = 2, extras = false })
-		for entries = 0, 8 do
-			for others = 0, 4 do
-				for _, extras in { false, true } do
-					local p = TrackerPlan.layout(entries, others, extras)
-					local rows = p.entries + (if p.more > 0 then 1 else 0) + (if p.extras then 1 else 0)
-					T.expect(rows <= TrackerPlan.ROWS_MAX or p.entries <= 2).toBe(true)
-					T.expect(p.entries >= math.min(entries, 2)).toBe(true)
-					T.expect(p.entries + p.more).toBe(entries + others)
+	T.it(
+		"more entries than rows: the followed ones give way to the +N line, never the story and the led one",
+		function()
+			local l = TrackerPlan.layout(6, 1, true)
+			T.expect(l.entries + 1 + 1 <= TrackerPlan.ROWS_MAX).toBe(true)
+			T.expect(l).toEqual({ entries = 4, more = 3, extras = true })
+			-- a full house without extras: 5 entries and "+N"
+			T.expect(TrackerPlan.layout(6, 0, false)).toEqual({ entries = 6, more = 0, extras = false })
+			T.expect(TrackerPlan.layout(7, 0, false)).toEqual({ entries = 5, more = 2, extras = false })
+			for entries = 0, 8 do
+				for others = 0, 4 do
+					for _, extras in { false, true } do
+						local p = TrackerPlan.layout(entries, others, extras)
+						local rows = p.entries + (if p.more > 0 then 1 else 0) + (if p.extras then 1 else 0)
+						T.expect(rows <= TrackerPlan.ROWS_MAX or p.entries <= 2).toBe(true)
+						T.expect(p.entries >= math.min(entries, 2)).toBe(true)
+						T.expect(p.entries + p.more).toBe(entries + others)
+					end
 				end
 			end
 		end
-	end)
+	)
 end)
 
 T.describe("TrackerPlan.steps", function()
@@ -55,7 +58,8 @@ T.describe("TrackerPlan.steps", function()
 	end)
 
 	T.it("the step the player leads with first is now while it is open", function()
-		T.expect(TrackerPlan.steps(rows, 4).rows).toEqual({ { index = 3, state = "next" }, { index = 4, state = "now" } })
+		T.expect(TrackerPlan.steps(rows, 4).rows)
+			.toEqual({ { index = 3, state = "next" }, { index = 4, state = "now" } })
 		-- a finished focus step: back to the first open one
 		T.expect(TrackerPlan.steps(rows, 1).rows[1]).toEqual({ index = 3, state = "now" })
 	end)
@@ -84,7 +88,8 @@ T.describe("TrackerPlan.flashAt", function()
 		T.expect(TrackerPlan.FLASH_TIME >= 0.6 and TrackerPlan.FLASH_TIME <= 1).toBe(true)
 		T.expect(TrackerPlan.flashPhase(nil, 1)).toBeNil()
 		T.expect(TrackerPlan.flashPhase(2, 1)).toBe(0)
-		T.expect(math.abs((TrackerPlan.flashPhase(1, 1 + TrackerPlan.FLASH_TIME / 2) :: number) - 0.5) < 1e-9).toBe(true)
+		T.expect(math.abs((TrackerPlan.flashPhase(1, 1 + TrackerPlan.FLASH_TIME / 2) :: number) - 0.5) < 1e-9)
+			.toBe(true)
 		T.expect(TrackerPlan.flashPhase(1, 1 + TrackerPlan.FLASH_TIME)).toBeNil()
 	end)
 end)
