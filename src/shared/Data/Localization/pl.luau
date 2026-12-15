@@ -11970,4 +11970,26 @@ return {
 	["tooltip.verdict.worse"] = "▼ Gorszy", -- the item tooltip's plaque: the worn item scores clearly more
 	["tooltip.worn.show"] = "Pokaż założone", -- touch: turn the item tooltip to the worn item
 	["tooltip.worn.back"] = "Pokaż nowy", -- touch: turn it back to the item
+	-- HUD R02 smierc
+	["death.fallen"] = "Poległeś",
+	["death.killedBy"] = "Pokonał cię {name}",
+	["death.cause"] = "Przyczyna: {cause}",
+	["death.cause.fall"] = "upadek",
+	["death.cause.poison"] = "trucizna",
+	["death.cause.burn"] = "podpalenie",
+	["death.cause.wounds"] = "głębokie rany",
+	["death.cause.admin"] = "wola bogów",
+	["death.cause.unknown"] = "nieznana",
+	["death.revive"] = "Kapłan może cię wskrzesić",
+	["death.reviveNear"] = "{name} · {n} m",
+	["death.where"] = "Gdzie wstaniesz?",
+	["death.tile.city"] = "Miasto",
+	["death.tile.here"] = "Tutaj",
+	["death.tile.entrance"] = "Wejście do lochu",
+	["death.tile.free"] = "za darmo",
+	["death.tile.gold"] = "◉ {gold} złota",
+	["death.tile.picked"] = "wybrane",
+	["death.riseNow"] = "Wstań teraz",
+	["death.protectionShort"] = "1 HP · 10 s ochrony",
+	["death.owned"] = "Masz ◆ {shards} · ◉ {gold}",
 }

@@ -4,9 +4,14 @@
 -- joining, the world's first assets and the character list, then fades out over the character select.
 -- Three stages fill one bar: connecting (game.Loaded), the world (ContentProvider's queue drains), the characters
 -- (ScreenController sets the player's "VaelUiReady" attribute once the session phase is "select" or "playing").
--- Nothing from ReplicatedStorage exists yet when it starts: colours, fonts and the stage texts are its own (the
--- same hex as Data/UiPalette iron/brass); the tips come from Util/Locale once Shared has replicated.
+-- Nothing from ReplicatedStorage exists yet when it starts: colours, fonts, pictures and the stage texts are its own
+-- (the same hex as Data/UiPalette iron / accent); the tips come from Util/Locale once Shared has replicated.
 -- After TIMEOUT seconds it says the server is slow but stays up; it comes back whenever characters load again.
+-- HUD R02 (hud.smierc P6, family A): a night gate under snow in place of the golden afternoon: the picture
+-- `loading__brama.jpg` (GATE_IMAGE, its own asset id; empty until the owner uploads it: the painted meadow sky tinted
+-- to dusk stands in), a silver title with a warm glow, a lantern that lights up with the progress (the hudfx atlas
+-- lantern once LANTERN_SHEET has an id, else drawn here), the three stages named under the bar (done cream, the
+-- current one amber) and one tip line with a "Tip" plaque.
 
 local ContentProvider = game:GetService("ContentProvider")
 local LocalizationService = game:GetService("LocalizationService")
@@ -21,20 +26,39 @@ local TIMEOUT = 45
 local MIN_SHOWN = 1.5 -- never a flash
 local TIP_COUNT = 10
 local TIP_EVERY = 6
--- Painted sky "laki" (Data/MapLooks.paintedSkies), its front face: the meadows in a golden afternoon.
-local BACKDROP = "rbxassetid://108410197500358"
+-- HUD R02: the night gate (art/zespol/hud/_wgranie/R02, loading__brama.jpg); "" until uploaded.
+local GATE_IMAGE = ""
+-- Stand-in while GATE_IMAGE is empty: the painted sky "laki" (Data/MapLooks.paintedSkies), tinted to dusk.
+local FALLBACK_IMAGE = "rbxassetid://108410197500358"
+local FALLBACK_TINT = Color3.fromHex("#5A6890")
+-- HUD R02: the hudfx sheet (ui_hudfx_01.png, Data/UiArt hudfx/lantern_*); "" until uploaded (the code lantern).
+local LANTERN_SHEET = ""
+local LANTERN_CELLS = { -- x of the 128 px cells at y = 264: lit, dim, out
+	lit = 0,
+	dim = 136,
+	out = 272,
+}
 
 local COLOR = {
-	night = Color3.fromHex("#120D08"),
-	iron = Color3.fromHex("#2A2016"),
-	sunken = Color3.fromHex("#211910"),
-	text = Color3.fromHex("#F3E6C4"),
-	muted = Color3.fromHex("#CDB98F"),
-	frame = Color3.fromHex("#B08A4E"),
-	gold = Color3.fromHex("#E8C25A"),
-	goldDeep = Color3.fromHex("#B8862E"),
+	night = Color3.fromHex("#070A14"),
+	navy = Color3.fromHex("#141B2E"),
+	track = Color3.fromHex("#0B1020"),
+	text = Color3.fromHex("#F4F1EA"), -- cream: the status, finished stages
+	muted = Color3.fromHex("#CDD3E1"),
+	dim = Color3.fromHex("#7E89A6"), -- stages still ahead
+	frame = Color3.fromHex("#B98A4A"), -- brass
+	amber = Color3.fromHex("#E5A54A"),
+	amberDeep = Color3.fromHex("#C9862F"),
+	hot = Color3.fromHex("#FFD08A"),
+	glow = Color3.fromHex("#FFB35C"),
+	silverTop = Color3.fromHex("#F4F1EA"),
+	silverLow = Color3.fromHex("#AEB6CC"),
+	iron = Color3.fromHex("#4A5570"),
+	ironDark = Color3.fromHex("#1A2033"),
 }
 local DISPLAY = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Heavy)
+local DISPLAY_ITALIC =
+	Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular, Enum.FontStyle.Italic)
 local BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
 local BODY_BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
 
@@ -46,15 +70,20 @@ local STAGES = {
 	pl = { "Łączenie ze światem…", "Wczytywanie świata…", "Wczytywanie postaci…", "Gotowe" },
 	en = { "Connecting…", "Loading the world…", "Loading characters…", "Ready" },
 }
+-- the stage names under the bar
+local STAGE_NAMES = {
+	pl = { "POŁĄCZENIE", "ŚWIAT", "POSTACIE" },
+	en = { "CONNECTION", "WORLD", "CHARACTERS" },
+}
 local STALLED = {
 	pl = "Serwer wczytuje się dłużej…",
 	en = "The server is taking longer…",
 }
 local TAGLINE = {
-	pl = "Kraina czeka na Twój powrót",
+	pl = "Kraina czeka na twój powrót",
 	en = "The realm awaits your return",
 }
-local TIP_LABEL = { pl = "Porada", en = "Tip" }
+local TIP_LABEL = { pl = "PORADA", en = "TIP" }
 -- the bar's share reached when a stage ends (stage 1, 2, 3)
 local STAGE_END = { 0.3, 0.7, 1 }
 
@@ -85,25 +114,26 @@ backdrop.AnchorPoint = Vector2.new(0.5, 0.5)
 backdrop.Position = UDim2.fromScale(0.5, 0.5)
 backdrop.Size = UDim2.fromScale(1.08, 1.08)
 backdrop.BackgroundTransparency = 1
-backdrop.Image = BACKDROP
+backdrop.Image = if GATE_IMAGE ~= "" then GATE_IMAGE else FALLBACK_IMAGE
+backdrop.ImageColor3 = if GATE_IMAGE ~= "" then Color3.new(1, 1, 1) else FALLBACK_TINT
 backdrop.ImageTransparency = 1 -- fades in once it has loaded
 backdrop.ScaleType = Enum.ScaleType.Crop
-backdrop.ZIndex = -1 -- under the embers and the halo (0)
+backdrop.ZIndex = -1 -- under the snow and the halo (0)
 backdrop.Parent = root
 
--- darkening: top and bottom bands deep, the middle lighter, so the title and the bar read on any sky
+-- darkening: top and bottom bands deep navy, the middle lighter, so the title and the bar read on any picture
 local shade = Instance.new("Frame")
 shade.Name = "Shade"
 shade.Size = UDim2.fromScale(1, 1)
 shade.BackgroundColor3 = COLOR.night
 shade.BorderSizePixel = 0
-shade.ZIndex = -1 -- under the embers and the halo (0)
+shade.ZIndex = -1
 shade.Parent = root
 local shadeGradient = Instance.new("UIGradient")
 shadeGradient.Rotation = 90
 shadeGradient.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.15),
-	NumberSequenceKeypoint.new(0.35, 0.55),
+	NumberSequenceKeypoint.new(0, 0.2),
+	NumberSequenceKeypoint.new(0.35, 0.6),
 	NumberSequenceKeypoint.new(0.6, 0.5),
 	NumberSequenceKeypoint.new(1, 0.05),
 })
@@ -115,18 +145,18 @@ vignette.Name = "Vignette"
 vignette.Size = UDim2.fromScale(1, 1)
 vignette.BackgroundColor3 = COLOR.night
 vignette.BorderSizePixel = 0
-vignette.ZIndex = -1 -- under the embers and the halo (0)
+vignette.ZIndex = -1
 vignette.Parent = root
 local vignetteGradient = Instance.new("UIGradient")
 vignetteGradient.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.2),
+	NumberSequenceKeypoint.new(0, 0.15),
 	NumberSequenceKeypoint.new(0.25, 1),
 	NumberSequenceKeypoint.new(0.75, 1),
-	NumberSequenceKeypoint.new(1, 0.2),
+	NumberSequenceKeypoint.new(1, 0.15),
 })
 vignetteGradient.Parent = vignette
 
-local function label(name: string, font: Font, color: Color3, maxSize: number): TextLabel
+local function label(name: string, font: Font, color: Color3, maxSize: number, parent: Instance?): TextLabel
 	local t = Instance.new("TextLabel")
 	t.Name = name
 	t.BackgroundTransparency = 1
@@ -136,59 +166,54 @@ local function label(name: string, font: Font, color: Color3, maxSize: number): 
 	t.TextWrapped = true
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MaxTextSize = maxSize
-	cap.MinTextSize = 10
+	cap.MinTextSize = 12 -- owner 2026-12-15: text >= 12 px at 1080p
 	cap.Parent = t
-	t.Parent = root
+	t.Parent = parent or root
 	return t
 end
 
--- Title block
-local title = label("Title", DISPLAY, COLOR.gold, 110)
+-- Title block: silver VAELTHORN with a warm glow behind it
+local title = label("Title", DISPLAY, Color3.new(1, 1, 1), 104)
 title.Text = "VAELTHORN"
 title.AnchorPoint = Vector2.new(0.5, 0.5)
-title.Position = UDim2.fromScale(0.5, 0.36)
-title.Size = UDim2.fromScale(0.8, 0.16)
+title.Position = UDim2.fromScale(0.5, 0.31)
+title.Size = UDim2.fromScale(0.72, 0.15)
 local titleStroke = Instance.new("UIStroke")
 titleStroke.Color = COLOR.night
 titleStroke.Thickness = 3
-titleStroke.Transparency = 0.15
+titleStroke.Transparency = 0.2
 titleStroke.Parent = title
--- a warm halo behind the title (the same text, wide soft stroke)
-local halo = label("TitleHalo", DISPLAY, COLOR.gold, 110)
+local titleGradient = Instance.new("UIGradient")
+titleGradient.Rotation = 90
+titleGradient.Color = ColorSequence.new(COLOR.silverTop, COLOR.silverLow)
+titleGradient.Parent = title
+local halo = label("TitleHalo", DISPLAY, COLOR.glow, 104)
 halo.Text = title.Text
 halo.AnchorPoint = title.AnchorPoint
 halo.Position = title.Position
 halo.Size = title.Size
-halo.TextTransparency = 0.75
+halo.TextTransparency = 0.85
 halo.ZIndex = 0
 local haloStroke = Instance.new("UIStroke")
-haloStroke.Color = Color3.fromHex("#FFB547")
+haloStroke.Color = COLOR.glow
 haloStroke.Thickness = 14
-haloStroke.Transparency = 0.88
+haloStroke.Transparency = 0.9
 haloStroke.Parent = halo
-local titleGradient = Instance.new("UIGradient")
-titleGradient.Rotation = 90
-titleGradient.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromHex("#FFF1C2")),
-	ColorSequenceKeypoint.new(0.55, COLOR.gold),
-	ColorSequenceKeypoint.new(1, COLOR.goldDeep),
-})
-titleGradient.Parent = title
 
 -- ornament under the title: ——— ◆ ———
 local ornament = Instance.new("Frame")
 ornament.Name = "Ornament"
 ornament.AnchorPoint = Vector2.new(0.5, 0.5)
-ornament.Position = UDim2.fromScale(0.5, 0.455)
-ornament.Size = UDim2.new(0.34, 0, 0, 18)
+ornament.Position = UDim2.fromScale(0.5, 0.405)
+ornament.Size = UDim2.new(0.34, 0, 0, 14)
 ornament.BackgroundTransparency = 1
 ornament.Parent = root
 for i, side in { -1, 1 } do
 	local line = Instance.new("Frame")
 	line.Name = `Line{i}`
 	line.AnchorPoint = Vector2.new(if side < 0 then 1 else 0, 0.5)
-	line.Position = UDim2.new(0.5, side * 16, 0.5, 0)
-	line.Size = UDim2.new(0.5, -16, 0, 2)
+	line.Position = UDim2.new(0.5, side * 12, 0.5, 0)
+	line.Size = UDim2.new(0.5, -12, 0, 1)
 	line.BackgroundColor3 = COLOR.frame
 	line.BorderSizePixel = 0
 	line.Parent = ornament
@@ -196,93 +221,188 @@ for i, side in { -1, 1 } do
 	lineFade.Transparency = NumberSequence.new(if side < 0 then 1 else 0, if side < 0 then 0 else 1)
 	lineFade.Parent = line
 end
-local gem = Instance.new("TextLabel")
+local gem = Instance.new("Frame")
 gem.Name = "Gem"
 gem.AnchorPoint = Vector2.new(0.5, 0.5)
 gem.Position = UDim2.fromScale(0.5, 0.5)
-gem.Size = UDim2.fromOffset(24, 24)
-gem.BackgroundTransparency = 1
-gem.FontFace = BODY_BOLD
-gem.Text = "◆"
-gem.TextSize = 18
-gem.TextColor3 = COLOR.gold
+gem.Size = UDim2.fromOffset(8, 8)
+gem.Rotation = 45
+gem.BackgroundColor3 = COLOR.amber
+gem.BorderSizePixel = 0
 gem.Parent = ornament
 
-local tagline = label("Tagline", BODY, COLOR.muted, 26)
+local tagline = label("Tagline", DISPLAY_ITALIC, COLOR.muted, 24)
 tagline.Text = TAGLINE[lang]
 tagline.AnchorPoint = Vector2.new(0.5, 0)
-tagline.Position = UDim2.fromScale(0.5, 0.48)
+tagline.Position = UDim2.fromScale(0.5, 0.425)
 tagline.Size = UDim2.fromScale(0.7, 0.04)
 
--- Bottom block: status + percent, the bar, a tip
-local panel = Instance.new("Frame")
-panel.Name = "Panel"
-panel.AnchorPoint = Vector2.new(0.5, 1)
-panel.Position = UDim2.fromScale(0.5, 0.9)
-panel.Size = UDim2.fromScale(0.56, 0.21)
-panel.BackgroundColor3 = COLOR.iron
-panel.BackgroundTransparency = 0.18
-panel.BorderSizePixel = 0
-panel.Parent = root
-local panelCorner = Instance.new("UICorner")
-panelCorner.CornerRadius = UDim.new(0, 8)
-panelCorner.Parent = panel
-local panelStroke = Instance.new("UIStroke")
-panelStroke.Color = COLOR.frame
-panelStroke.Thickness = 2
-panelStroke.Parent = panel
-local panelPad = Instance.new("UIPadding")
-panelPad.PaddingLeft = UDim.new(0, 22)
-panelPad.PaddingRight = UDim.new(0, 22)
-panelPad.PaddingTop = UDim.new(0, 14)
-panelPad.PaddingBottom = UDim.new(0, 10)
-panelPad.Parent = panel
--- brass corner studs
-for _, corner in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
-	local stud = Instance.new("TextLabel")
-	stud.Name = "Stud"
-	stud.AnchorPoint = Vector2.new(0.5, 0.5)
-	stud.Position = UDim2.new(corner.X, if corner.X == 0 then -22 else 22, corner.Y, if corner.Y == 0 then -14 else 10)
-	stud.Size = UDim2.fromOffset(18, 18)
-	stud.BackgroundTransparency = 1
-	stud.FontFace = BODY_BOLD
-	stud.Text = "◆"
-	stud.TextSize = 16
-	stud.TextColor3 = COLOR.gold
-	stud.Parent = panel
-end
-local panelCap = Instance.new("UISizeConstraint")
-panelCap.MinSize = Vector2.new(280, 0)
-panelCap.MaxSize = Vector2.new(820, math.huge)
-panelCap.Parent = panel
+-- Bottom block: the lantern on the left; status + percent, the bar, the stage names, a tip on the right
+local block = Instance.new("Frame")
+block.Name = "Block"
+block.AnchorPoint = Vector2.new(0.5, 1)
+block.Position = UDim2.fromScale(0.5, 0.93)
+block.Size = UDim2.fromScale(0.62, 0.24)
+block.BackgroundTransparency = 1
+block.Parent = root
+local blockCap = Instance.new("UISizeConstraint")
+blockCap.MinSize = Vector2.new(300, 0)
+blockCap.MaxSize = Vector2.new(860, 220)
+blockCap.Parent = block
 
-local status = label("Status", BODY_BOLD, COLOR.text, 24)
-status.Parent = panel
+-- the lantern: a warm glow behind it grows with the progress
+local lanternBox = Instance.new("Frame")
+lanternBox.Name = "Lantern"
+lanternBox.Size = UDim2.fromScale(0.16, 1)
+lanternBox.BackgroundTransparency = 1
+lanternBox.Parent = block
+local lanternGlow = Instance.new("Frame")
+lanternGlow.Name = "Glow"
+lanternGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+lanternGlow.Position = UDim2.fromScale(0.5, 0.6)
+lanternGlow.Size = UDim2.fromScale(1.6, 1.6)
+lanternGlow.BackgroundColor3 = COLOR.glow
+lanternGlow.BackgroundTransparency = 1
+lanternGlow.BorderSizePixel = 0
+lanternGlow.ZIndex = 0
+lanternGlow.Parent = lanternBox
+local glowAspect = Instance.new("UIAspectRatioConstraint")
+glowAspect.Parent = lanternGlow
+local glowCorner = Instance.new("UICorner")
+glowCorner.CornerRadius = UDim.new(1, 0)
+glowCorner.Parent = lanternGlow
+local glowGradient = Instance.new("UIGradient")
+glowGradient.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.5, 0),
+	NumberSequenceKeypoint.new(1, 1),
+})
+glowGradient.Parent = lanternGlow
+
+-- the lantern itself: the atlas picture, or a code drawing in a 74 x 110 box (pieces in its own units)
+local lanternArt: ImageLabel? = nil
+local codeGlass: Frame? = nil
+local codeFlame: Frame? = nil
+if LANTERN_SHEET ~= "" then
+	local image = Instance.new("ImageLabel")
+	image.Name = "Picture"
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.55)
+	image.Size = UDim2.fromScale(1, 0.9)
+	image.BackgroundTransparency = 1
+	image.Image = LANTERN_SHEET
+	image.ImageRectSize = Vector2.new(128, 128)
+	image.ImageRectOffset = Vector2.new(LANTERN_CELLS.out, 264)
+	image.ZIndex = 1
+	local aspect = Instance.new("UIAspectRatioConstraint")
+	aspect.Parent = image
+	image.Parent = lanternBox
+	lanternArt = image
+else
+	local box = Instance.new("Frame")
+	box.Name = "Drawing"
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromScale(0.5, 0.55)
+	box.Size = UDim2.fromScale(0.62, 0.9)
+	box.BackgroundTransparency = 1
+	box.ZIndex = 1
+	box.Parent = lanternBox
+	local aspect = Instance.new("UIAspectRatioConstraint")
+	aspect.AspectRatio = 74 / 110
+	aspect.Parent = box
+	-- one piece in the box's 74 x 110 units
+	local function piece(name: string, x: number, y: number, w: number, h: number, color: Color3): Frame
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.Position = UDim2.fromScale(x / 74, y / 110)
+		f.Size = UDim2.fromScale(w / 74, h / 110)
+		f.BackgroundColor3 = color
+		f.BorderSizePixel = 0
+		f.ZIndex = 2
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 2)
+		corner.Parent = f
+		f.Parent = box
+		return f
+	end
+	local hook = piece("Hook", 31, 0, 12, 12, COLOR.night)
+	hook.BackgroundTransparency = 1
+	(hook:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(1, 0)
+	local hookStroke = Instance.new("UIStroke")
+	hookStroke.Color = COLOR.iron
+	hookStroke.Thickness = 2.5
+	hookStroke.Parent = hook
+	piece("Cap", 15, 14, 44, 9, COLOR.iron)
+	local glass = piece("Glass", 19, 23, 36, 60, Color3.new(1, 1, 1))
+	glass.BackgroundTransparency = 0.85
+	local glassStroke = Instance.new("UIStroke")
+	glassStroke.Color = COLOR.ironDark
+	glassStroke.Thickness = 2
+	glassStroke.Parent = glass
+	local glassGradient = Instance.new("UIGradient")
+	glassGradient.Rotation = 90
+	glassGradient.Color = ColorSequence.new(COLOR.hot, Color3.fromHex("#7A3A10"))
+	glassGradient.Parent = glass
+	local flame = piece("Flame", 37, 56, 0, 0, Color3.fromHex("#FFF4D6"))
+	flame.AnchorPoint = Vector2.new(0.5, 0.5)
+	flame.ZIndex = 3
+	(flame:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(1, 0)
+	piece("Bar", 36, 23, 2, 60, COLOR.iron).ZIndex = 4
+	piece("Base", 12, 83, 50, 10, COLOR.iron)
+	piece("Foot", 22, 93, 30, 6, COLOR.ironDark)
+	codeGlass = glass
+	codeFlame = flame
+end
+
+-- the lantern's light for a progress 0..1 (lights up as the game loads)
+local function lightLantern(p: number)
+	lanternGlow.BackgroundTransparency = 1 - 0.32 * p
+	if lanternArt then
+		local cell = if p > 0.66 then LANTERN_CELLS.lit elseif p > 0.2 then LANTERN_CELLS.dim else LANTERN_CELLS.out
+		lanternArt.ImageRectOffset = Vector2.new(cell, 264)
+	end
+	if codeGlass then
+		codeGlass.BackgroundTransparency = 0.85 - 0.6 * p
+	end
+	if codeFlame then
+		codeFlame.Size = UDim2.fromScale((6 + 12 * p) / 74, (10 + 20 * p) / 110)
+		codeFlame.BackgroundTransparency = 0.9 - 0.8 * p
+	end
+end
+
+local column = Instance.new("Frame")
+column.Name = "Column"
+column.AnchorPoint = Vector2.new(1, 0)
+column.Position = UDim2.fromScale(1, 0)
+column.Size = UDim2.fromScale(0.82, 1)
+column.BackgroundTransparency = 1
+column.Parent = block
+
+local status = label("Status", BODY_BOLD, COLOR.text, 22, column)
 status.TextXAlignment = Enum.TextXAlignment.Left
-status.Position = UDim2.fromScale(0, 0)
-status.Size = UDim2.fromScale(0.8, 0.2)
+status.Position = UDim2.fromScale(0, 0.2)
+status.Size = UDim2.fromScale(0.8, 0.13)
 status.Text = STAGES[lang][1]
 
-local percent = label("Percent", BODY_BOLD, COLOR.gold, 24)
-percent.Parent = panel
+local percent = label("Percent", DISPLAY, COLOR.amber, 22, column)
 percent.TextXAlignment = Enum.TextXAlignment.Right
-percent.Position = UDim2.fromScale(0.8, 0)
-percent.Size = UDim2.fromScale(0.2, 0.2)
+percent.Position = UDim2.fromScale(0.8, 0.2)
+percent.Size = UDim2.fromScale(0.2, 0.13)
 percent.Text = "0%"
 
 local track = Instance.new("Frame")
 track.Name = "Track"
-track.Position = UDim2.fromScale(0, 0.26)
-track.Size = UDim2.new(1, 0, 0, 14)
-track.BackgroundColor3 = COLOR.sunken
+track.Position = UDim2.fromScale(0, 0.38)
+track.Size = UDim2.new(1, 0, 0, 10)
+track.BackgroundColor3 = COLOR.track
 track.BackgroundTransparency = 0.1
 track.BorderSizePixel = 0
-track.Parent = panel
+track.Parent = column
 local trackCorner = Instance.new("UICorner")
 trackCorner.CornerRadius = UDim.new(1, 0)
 trackCorner.Parent = track
 local trackStroke = Instance.new("UIStroke")
-trackStroke.Color = COLOR.frame
+trackStroke.Color = Color3.fromHex("#2C3A5C")
 trackStroke.Thickness = 1.5
 trackStroke.Parent = track
 
@@ -297,10 +417,9 @@ local fillCorner = Instance.new("UICorner")
 fillCorner.CornerRadius = UDim.new(1, 0)
 fillCorner.Parent = fill
 local fillGradient = Instance.new("UIGradient")
-fillGradient.Rotation = 90
 fillGradient.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromHex("#FFE08A")),
-	ColorSequenceKeypoint.new(1, COLOR.goldDeep),
+	ColorSequenceKeypoint.new(0, Color3.fromHex("#7A4A18")),
+	ColorSequenceKeypoint.new(1, COLOR.amber),
 })
 fillGradient.Parent = fill
 -- a soft glint that runs along the filled part
@@ -313,38 +432,86 @@ glint.Parent = fill
 local glintGradient = Instance.new("UIGradient")
 glintGradient.Transparency = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.5, 0.45),
+	NumberSequenceKeypoint.new(0.5, 0.55),
 	NumberSequenceKeypoint.new(1, 1),
 })
 glintGradient.Parent = glint
 
-local tip = label("Tip", BODY, COLOR.muted, 20)
-tip.Parent = panel
-tip.Position = UDim2.fromScale(0, 0.5)
-tip.Size = UDim2.fromScale(1, 0.4)
-tip.TextYAlignment = Enum.TextYAlignment.Top
+-- the three stage names under the bar: left, middle, right
+local stageLabels: { TextLabel } = {}
+for i = 1, 3 do
+	local t = Instance.new("TextLabel")
+	t.Name = `Stage{i}`
+	t.BackgroundTransparency = 1
+	t.FontFace = BODY_BOLD
+	t.TextSize = 13
+	t.TextColor3 = COLOR.dim
+	t.TextXAlignment = if i == 1
+		then Enum.TextXAlignment.Left
+		elseif i == 2 then Enum.TextXAlignment.Center
+		else Enum.TextXAlignment.Right
+	t.AnchorPoint = Vector2.new((i - 1) / 2, 0)
+	t.Position = UDim2.new((i - 1) / 2, 0, 0.38, 16)
+	t.Size = UDim2.new(0.34, 0, 0, 16)
+	t.Parent = column
+	table.insert(stageLabels, t)
+end
+
+-- the tip: a small brass-rimmed plaque and one line
+local tipPlaque = Instance.new("TextLabel")
+tipPlaque.Name = "TipPlaque"
+tipPlaque.AnchorPoint = Vector2.new(0, 0)
+tipPlaque.Position = UDim2.new(0, 0, 0.38, 44)
+tipPlaque.Size = UDim2.fromOffset(74, 22)
+tipPlaque.BackgroundColor3 = COLOR.navy
+tipPlaque.BackgroundTransparency = 0.2
+tipPlaque.FontFace = DISPLAY
+tipPlaque.TextSize = 12
+tipPlaque.TextColor3 = COLOR.amber
+tipPlaque.Text = TIP_LABEL[lang]
+tipPlaque.Visible = false
+tipPlaque.Parent = column
+local plaqueStroke = Instance.new("UIStroke")
+plaqueStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+plaqueStroke.Color = Color3.fromHex("#4E3416")
+plaqueStroke.Parent = tipPlaque
+local plaqueCorner = Instance.new("UICorner")
+plaqueCorner.CornerRadius = UDim.new(0, 3)
+plaqueCorner.Parent = tipPlaque
+
+local tip = Instance.new("TextLabel")
+tip.Name = "Tip"
+tip.BackgroundTransparency = 1
+tip.FontFace = BODY
+tip.TextSize = 15
+tip.TextColor3 = COLOR.muted
+tip.TextXAlignment = Enum.TextXAlignment.Left
+tip.TextTruncate = Enum.TextTruncate.AtEnd
+tip.Position = UDim2.new(0, 84, 0.38, 44)
+tip.Size = UDim2.new(1, -84, 0, 22)
 tip.Text = ""
 tip.TextTransparency = 1
+tip.Parent = column
 
--- embers drifting up from the bottom (gold sparks, behind the text)
-local EMBERS = 36
-local embers: { { frame: Frame, x: number, speed: number, sway: number, phase: number, born: number, life: number } } =
+-- snow drifting down (behind the text)
+local FLAKES = 60
+local flakes: { { frame: Frame, x: number, speed: number, sway: number, phase: number, born: number, life: number } } =
 	{}
 local function respawn(e: any, now: number)
 	e.x = math.random()
-	e.speed = 0.04 + math.random() * 0.06
+	e.speed = 0.03 + math.random() * 0.05
 	e.sway = 0.004 + math.random() * 0.012
 	e.phase = math.random() * 6.28
 	e.born = now
-	e.life = 6 + math.random() * 8
-	local size = math.random(2, 5)
+	e.life = 10 + math.random() * 14
+	local size = math.random(1, 4)
 	e.frame.Size = UDim2.fromOffset(size, size)
 end
-for i = 1, EMBERS do
+for _ = 1, FLAKES do
 	local f = Instance.new("Frame")
-	f.Name = "Ember"
+	f.Name = "Flake"
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.BackgroundColor3 = if i % 3 == 0 then Color3.fromHex("#FFD27A") else Color3.fromHex("#FF9A3C")
+	f.BackgroundColor3 = Color3.fromHex("#E8EEFA")
 	f.BorderSizePixel = 0
 	f.ZIndex = 0
 	local c = Instance.new("UICorner")
@@ -352,8 +519,8 @@ for i = 1, EMBERS do
 	c.Parent = f
 	f.Parent = root
 	local e = { frame = f, x = 0, speed = 0, sway = 0, phase = 0, born = 0, life = 1 }
-	respawn(e, os.clock() - math.random() * 12)
-	table.insert(embers, e)
+	respawn(e, os.clock() - math.random() * 20)
+	table.insert(flakes, e)
 end
 
 gui.Parent = playerGui
@@ -364,10 +531,29 @@ local started = os.clock()
 local stage = 1
 local shown = 0 -- what the bar draws (eases toward the goal)
 
+-- the stage names: finished cream, the current amber with a diamond, the rest dim
+local function paintStages()
+	for i, t in stageLabels do
+		local name = STAGE_NAMES[lang][i]
+		if i < stage then
+			t.Text = name
+			t.TextColor3 = COLOR.text
+		elseif i == stage then
+			t.Text = `◆ {name}`
+			t.TextColor3 = COLOR.amber
+		else
+			t.Text = name
+			t.TextColor3 = COLOR.dim
+		end
+	end
+end
+paintStages()
+
 local function setStage(n: number)
 	if n > stage then
 		stage = n
 		status.Text = STAGES[lang][math.min(n, 4)]
+		paintStages()
 	end
 end
 
@@ -380,7 +566,9 @@ local function applyLang()
 	end
 	lang = saved :: string
 	tagline.Text = TAGLINE[lang]
+	tipPlaque.Text = TIP_LABEL[lang]
 	status.Text = if stalled then STALLED[lang] else STAGES[lang][math.min(stage, 4)]
+	paintStages()
 	tip.Text = ""
 end
 applyLang()
@@ -413,27 +601,31 @@ RunService.RenderStepped:Connect(function(dt: number)
 	shown += (goal() - shown) * math.min(1, dt * 4)
 	fill.Size = UDim2.fromScale(shown, 1)
 	percent.Text = `{math.floor(shown * 100 + 0.5)}%`
-	-- glint sweep, the backdrop's slow drift
+	lightLantern(shown)
+	-- glint sweep, the backdrop's slow drift, the snow
 	local t = os.clock()
 	glint.Position = UDim2.new((t * 0.45) % 1.4 - 0.2, -45, 0, 0)
 	local drift = math.sin(t * 0.05)
 	backdrop.Size = UDim2.fromScale(1.08 + drift * 0.02, 1.08 + drift * 0.02)
-	gem.Rotation = math.sin(t * 1.3) * 6
-	for _, e in embers do
+	for _, e in flakes do
 		local age = t - e.born
 		if age > e.life then
 			respawn(e, t)
 			age = 0
 		end
 		local k = age / e.life
-		e.frame.Position = UDim2.fromScale(e.x + math.sin(t * 0.9 + e.phase) * e.sway, 1.02 - age * e.speed)
-		e.frame.BackgroundTransparency = 0.25 + 0.75 * math.max(k, 1 - math.min(1, age * 2))
+		e.frame.Position = UDim2.fromScale(e.x + math.sin(t * 0.7 + e.phase) * e.sway, -0.02 + age * e.speed)
+		e.frame.BackgroundTransparency = 0.3 + 0.7 * math.max(k * k, 1 - math.min(1, age * 2))
 	end
 end)
 
--- the backdrop shows only once its image is in (no grey square before)
+-- the backdrop shows only once its image is in (no grey square before); the atlas lantern preloads with it
 task.spawn(function()
-	ContentProvider:PreloadAsync({ backdrop })
+	local assets: { Instance } = { backdrop }
+	if lanternArt then
+		table.insert(assets, lanternArt)
+	end
+	ContentProvider:PreloadAsync(assets)
 	if backdrop.IsLoaded then
 		TweenService:Create(backdrop, TweenInfo.new(1.2), { ImageTransparency = 0.05 }):Play()
 	end
@@ -462,7 +654,8 @@ task.spawn(function()
 		if Locale.has(key, lang) then
 			TweenService:Create(tip, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
 			task.wait(0.3)
-			tip.Text = `{TIP_LABEL[lang]}: {Locale.T(key, nil, lang)}`
+			tip.Text = Locale.T(key, nil, lang)
+			tipPlaque.Visible = true
 			TweenService:Create(tip, TweenInfo.new(0.5), { TextTransparency = 0.05 }):Play()
 		end
 		task.wait(TIP_EVERY)
@@ -525,6 +718,7 @@ player:GetAttributeChangedSignal(READY_ATTRIBUTE):Connect(function()
 	if ready() then
 		status.Text = STAGES[lang][4]
 		stage = 4
+		paintStages()
 		task.wait(0.35)
 		if ready() then
 			fadeTo(false)
@@ -534,6 +728,7 @@ player:GetAttributeChangedSignal(READY_ATTRIBUTE):Connect(function()
 		stageStart = os.clock()
 		shown = STAGE_END[2]
 		status.Text = STAGES[lang][3]
+		paintStages()
 		fadeTo(true)
 	end
 end)

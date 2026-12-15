@@ -11972,4 +11972,26 @@ return {
 	["tooltip.verdict.worse"] = "▼ Worse", -- the item tooltip's plaque: the worn item scores clearly more
 	["tooltip.worn.show"] = "Show equipped", -- touch: turn the item tooltip to the worn item
 	["tooltip.worn.back"] = "Show new", -- touch: turn it back to the item
+	-- HUD R02 smierc
+	["death.fallen"] = "You have fallen",
+	["death.killedBy"] = "Slain by {name}",
+	["death.cause"] = "Cause: {cause}",
+	["death.cause.fall"] = "a fall",
+	["death.cause.poison"] = "poison",
+	["death.cause.burn"] = "burning",
+	["death.cause.wounds"] = "deep wounds",
+	["death.cause.admin"] = "the gods' will",
+	["death.cause.unknown"] = "unknown",
+	["death.revive"] = "A cleric can resurrect you",
+	["death.reviveNear"] = "{name} · {n} m",
+	["death.where"] = "Where will you rise?",
+	["death.tile.city"] = "City",
+	["death.tile.here"] = "Here",
+	["death.tile.entrance"] = "Dungeon entrance",
+	["death.tile.free"] = "free",
+	["death.tile.gold"] = "◉ {gold} gold",
+	["death.tile.picked"] = "picked",
+	["death.riseNow"] = "Rise now",
+	["death.protectionShort"] = "1 HP · 10 s protection",
+	["death.owned"] = "You have ◆ {shards} · ◉ {gold}",
 }

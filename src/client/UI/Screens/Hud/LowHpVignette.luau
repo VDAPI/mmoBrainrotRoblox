@@ -1,9 +1,13 @@
 --!strict
--- Low health warning (S134f, DESIGN §23): a red vignette (four edge bands with a transparency gradient, no image)
--- pulsing with a heartbeat below Config.LowHp.onPct of max HP (Logic/LowHp: hysteresis, stronger at lower HP),
--- and the `ui.lowHp` heartbeat (silent until the owner picks an id). Purely client side: reads `character.hp` and
--- `derived.values.maxHp`, sends nothing. Off with the setting `lowHpWarn`, while dead (death screen), in the arena
--- stands as a spectator and with the HUD (cutscenes hide the whole HUD root). Below windows and toasts (HUD ZIndex 1).
+-- Low health warning (S134f, DESIGN §23): a vignette pulsing with a heartbeat below Config.LowHp.onPct of max HP
+-- (Logic/LowHp: hysteresis, stronger at lower HP), and the `ui.lowHp` heartbeat (silent until the owner picks an id).
+-- Purely client side: reads `character.hp` and `derived.values.maxHp`, sends nothing. Off with the setting `lowHpWarn`,
+-- while dead (death screen), in the arena stands as a spectator and with the HUD (cutscenes hide the whole HUD root).
+-- Below windows and toasts (HUD ZIndex 1).
+-- HUD R02 (hud.smierc P5): ONE oval mask instead of four edge bands (their corners overlapped twice and their red lay
+-- over the minimap and the action bar): deep cherry going into navy at the screen's edges, the middle clear. The
+-- hudfx atlas picture `vignette` once its sheet has an id; until then RINGS nested ovals (rounded frames whose wide
+-- outer strokes stack towards the corners), drawn in code.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -16,6 +20,7 @@ local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -23,7 +28,19 @@ local peek = Fusion.peek
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local CFG = Config.LowHp
-local BAND = 0.22 -- band depth as a share of the screen side
+-- The code oval's rings: the share of the screen each rounded oval spans (smallest first, drawn first) and their
+-- colours, deep cherry inside to navy outside; every ring darkens what lies outside it, so the corners get all of
+-- them with the navy on top, the middle of each edge one or two cherry ones, the centre none.
+local RINGS = { 0.8, 0.92, 1.05, 1.2 }
+local CHERRY = Theme.mix(Theme.Resource.Hp, Theme.Shade, 0.6)
+local NAVY = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.4)
+local RING_COLORS = {
+	CHERRY,
+	Theme.mix(CHERRY, NAVY, 0.35),
+	Theme.mix(CHERRY, NAVY, 0.7),
+	NAVY,
+}
+local OUTER = 4000 -- the stroke reaches past any screen
 
 -- Visible on screen: this frame and every GuiObject / ScreenGui above it is shown.
 local function onScreen(instance: Instance): boolean
@@ -39,33 +56,55 @@ local function onScreen(instance: Instance): boolean
 	return false
 end
 
--- One edge band: solid at the edge, fading towards the centre (`rotation` points the gradient inwards).
-local function band(
-	scope: Scope,
-	alpha: Fusion.Value<number>,
-	size: UDim2,
-	position: UDim2,
-	anchor: Vector2,
-	rotation: number
-): Instance
+-- One oval ring of the code mask: a clear oval `share` of the screen, everything outside it tinted.
+local function ring(scope: Scope, alpha: Fusion.Value<number>, share: number, color: Color3): Instance
 	return scope:New("Frame")({
-		Size = size,
-		Position = position,
-		AnchorPoint = anchor,
-		BackgroundColor3 = Theme.Resource.Hp,
-		BackgroundTransparency = alpha,
-		BorderSizePixel = 0,
+		Name = "Ring",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(share, share),
+		BackgroundTransparency = 1,
 		Active = false,
 		[Children] = {
-			scope:New("UIGradient")({
-				Rotation = rotation,
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0),
-					NumberSequenceKeypoint.new(1, 1),
-				}),
+			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = color,
+				Thickness = OUTER,
+				-- the beat's transparency spread over the rings (four stacked rings reach about its peak)
+				Transparency = scope:Computed(function(use): number
+					local a: number = use(alpha)
+					return 1 - (1 - a) * 0.45
+				end),
 			}),
 		},
 	})
+end
+
+-- The mask: the atlas oval stretched over the screen, or the code rings.
+local function mask(scope: Scope, alpha: Fusion.Value<number>): { Instance }
+	local id, r = UiArt.regionArt(UiArt.hudFx("vignette"))
+	if id and r then
+		return {
+			scope:New("ImageLabel")({
+				Name = "Oval",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Active = false,
+				Image = id,
+				ImageRectOffset = Vector2.new(r.x, r.y),
+				ImageRectSize = Vector2.new(r.w, r.h),
+				ImageColor3 = CHERRY,
+				ImageTransparency = alpha,
+				ScaleType = Enum.ScaleType.Stretch,
+			}),
+		}
+	end
+	local out = {}
+	for i, share in RINGS do
+		table.insert(out, ring(scope, alpha, share, RING_COLORS[i]))
+	end
+	return out
 end
 
 local function LowHpVignette(scope: Scope): Instance
@@ -95,7 +134,7 @@ local function LowHpVignette(scope: Scope): Instance
 		return use(on) and use(enabled) ~= false and use(death) == nil and not use(spectator)
 	end)
 
-	-- Every band shares one transparency driven by the heartbeat tween.
+	-- The mask shares one transparency driven by the heartbeat tween.
 	local alpha = scope:Value(1)
 	local root = scope:New("Frame")({
 		Name = "LowHpVignette",
@@ -106,12 +145,8 @@ local function LowHpVignette(scope: Scope): Instance
 		Active = false,
 		ZIndex = 1,
 		Visible = shown,
-		[Children] = {
-			band(scope, alpha, UDim2.fromScale(1, BAND), UDim2.fromScale(0, 0), Vector2.zero, 90),
-			band(scope, alpha, UDim2.fromScale(1, BAND), UDim2.fromScale(0, 1), Vector2.new(0, 1), 270),
-			band(scope, alpha, UDim2.fromScale(BAND, 1), UDim2.fromScale(0, 0), Vector2.zero, 0),
-			band(scope, alpha, UDim2.fromScale(BAND, 1), UDim2.fromScale(1, 0), Vector2.new(1, 0), 180),
-		},
+		ClipsDescendants = true, -- the code rings' strokes reach far past the screen
+		[Children] = mask(scope, alpha) :: any,
 	})
 	local focused = true
 	table.insert(

@@ -8,6 +8,14 @@
 -- S129: a death on a Blood Moon map during the event (Logic/BloodMoon.paidRespawnBlocked) has no paid (shards) or free
 -- VIP skip and no "Fast Return" shortcut; a Robux respawn bought anyway is still honoured (the receipt never hangs).
 -- BloodMoonService is taken lazily from the registry (S60 pattern; it does not depend on this service).
+-- HUD R02 (hud.smierc, owner 2026-12-15: the choice at once): RespawnChoice during the countdown only PICKS the place
+-- (`death.pick`, `death.picked`; the city until a pick); when the countdown ends (or a paid / VIP skip) the character
+-- rises at the pick (Logic/Respawn.atCountdownEnd), unless a cleric of the group can resurrect it and nothing was picked:
+-- then the choice stays open until `deadline` (the city) or until the cleric can no longer help. After the countdown
+-- RespawnChoice respawns at once as before. The state also says who killed the character (`killer` = a monster's
+-- Locale key, a player's display name or a "death.cause.*" key, `killerKind`, `killerLv`), where (`mapId`) and which
+-- cleric of the group can help (`reviver` = { name, dist } in studs, refreshed every second). PartyService is taken
+-- lazily from the registry like BloodMoonService.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -25,6 +33,7 @@ local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Respawn = require(Shared.Logic.Respawn)
+local Skills = require(Shared.Data.Skills)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
@@ -57,6 +66,7 @@ local MonetizationService: any
 local StatusEffectService: any
 local Registry: any
 local BloodMoonService: any
+local PartyService: any
 
 type Pending = {
 	token: number,
@@ -66,7 +76,13 @@ type Pending = {
 	deadline: number, -- server time the choice defaults to the city
 	busy: boolean, -- a respawn is running
 	bloodMoon: boolean, -- S129: died on a Blood Moon map during the event
+	pick: Respawn.Choice, -- R02: where the character rises when the countdown ends (the city until a pick)
+	picked: boolean, -- R02: the player picked (or paid to rise now): no waiting for a cleric
 }
+
+-- R02: the last attacker of each player (ResourceService.Damaged), named as the killer within KILLER_MEMORY s.
+local KILLER_MEMORY = 15
+local lastHit: { [Player]: { attacker: any, at: number } } = {}
 
 local pending: { [Player]: Pending } = {}
 local tokenCounter = 0
@@ -78,6 +94,15 @@ local function bloodMoonService(): any
 		BloodMoonService = if ok and service then service else false
 	end
 	return BloodMoonService or nil
+end
+
+-- R02: lazily (never in Init), like the Blood Moon.
+local function partyService(): any
+	if PartyService == nil and Registry then
+		local ok, service = pcall(Registry.Get, "PartyService")
+		PartyService = if ok and service then service else false
+	end
+	return PartyService or nil
 end
 
 -- S129: whether a death on `mapId` now falls under the Blood Moon blocks.
@@ -211,6 +236,88 @@ local function respawnCFrame(player: Player, state: Pending, choice: Respawn.Cho
 	return state.mapId, DeathService.SpawnCFrame(state.mapId, state.position), false
 end
 
+-- Killer and cleric (HUD R02) ---------------------------------------------------------------------------------
+
+export type Killer = { killer: string, killerKind: string, killerLv: number? }
+
+-- Who killed the player: the last attacker (a monster: its Locale name key and level; a player: the display name and
+-- level) when it hit within KILLER_MEMORY s, else the cause of `source` (Logic/Respawn.causeKey: fall, poison, ...).
+local function killerOf(player: Player, source: string): Killer
+	local hit = lastHit[player]
+	lastHit[player] = nil
+	if hit and not Respawn.causeOnly(source) and os.clock() - hit.at <= KILLER_MEMORY then
+		local attacker = hit.attacker
+		if typeof(attacker) == "Instance" and attacker:IsA("Player") and attacker ~= player then
+			local character: Types.CharacterData? = PlayerStateService.GetCharacter(attacker)
+			return {
+				killer = attacker.DisplayName,
+				killerKind = "player",
+				killerLv = if character then character.level else nil,
+			}
+		end
+		local model = if type(attacker) == "table" then (attacker :: any).model else nil
+		if typeof(model) == "Instance" then
+			local key = model:GetAttribute("NameKey")
+			local level = model:GetAttribute("Level")
+			if type(key) == "string" then
+				return {
+					killer = key,
+					killerKind = "monster",
+					killerLv = if type(level) == "number" then level else nil,
+				}
+			end
+		end
+	end
+	return { killer = Respawn.causeKey(source), killerKind = "cause" }
+end
+
+-- The resurrection skill on a hotbar (nil without one).
+local function resurrectOn(hotbar: { [string]: string }?): Skills.SkillDef?
+	if not hotbar then
+		return nil
+	end
+	for _, skillId in hotbar do
+		local def = Skills.get(skillId)
+		if def and def.type == "resurrect" then
+			return def
+		end
+	end
+	return nil
+end
+
+-- R02 (hud.smierc P3): the nearest living ally (party / help group) with a ready resurrection on the bar within twice
+-- its range of the death spot (it can still walk up): its display name and distance in studs, nil without one.
+local function reviverOf(player: Player, state: Pending): (string?, number?)
+	local party = partyService()
+	local position = state.position
+	if not party or not position then
+		return nil, nil
+	end
+	local now = Workspace:GetServerTimeNow()
+	local bestName: string?, bestDistance: number? = nil, nil
+	for _, ally in party.Allies(player) do
+		if
+			ally ~= player
+			and party.AreAllies(player, ally)
+			and not pending[ally]
+			and not ResourceService.IsDead(ally)
+		then
+			local character: Types.CharacterData? = PlayerStateService.GetCharacter(ally)
+			local skill = character and resurrectOn(character.hotbar)
+			local readyAt = skill and PlayerStateService.Get(ally, { "skills", "cd", skill.id })
+			local model = ally.Character
+			local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if skill and root and (type(readyAt) ~= "number" or readyAt <= now) then
+				local distance = (root.Position - position).Magnitude
+				if distance <= (skill.range or 30) * 2 and (bestDistance == nil or distance < bestDistance) then
+					bestName, bestDistance = ally.DisplayName, distance
+				end
+			end
+		end
+	end
+	return bestName, bestDistance
+end
+
 -- Respawn ------------------------------------------------------------------------------------------------
 
 local function respawn(player: Player, token: number, choice: Respawn.Choice, price: number?)
@@ -253,6 +360,58 @@ local function respawn(player: Player, token: number, choice: Respawn.Choice, pr
 	DeathService.Respawned:Fire(player)
 end
 
+-- Gold for rising at `choice` (only "here" costs, Logic/Respawn.hereCost).
+local function priceOf(player: Player, state: Pending, choice: Respawn.Choice): number
+	if choice ~= "here" then
+		return 0
+	end
+	local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
+	return Respawn.hereCost(if character then character.level else 1, (Maps.get(state.mapId) or {} :: any).biome)
+end
+
+-- R02: the countdown is over (or skipped): rise at the pick, or keep waiting for a cleric (Logic/Respawn).
+local function onCountdownEnd(player: Player, token: number)
+	local state = pending[player]
+	if not state or state.token ~= token or state.busy then
+		return
+	end
+	local left = state.respawnAt - Workspace:GetServerTimeNow()
+	if left > 0.05 then
+		task.delay(left, onCountdownEnd, player, token)
+		return
+	end
+	local reviver = reviverOf(player, state)
+	if Respawn.atCountdownEnd(state.picked, reviver ~= nil) == "rise" then
+		respawn(player, token, state.pick, priceOf(player, state, state.pick))
+	end
+end
+
+-- R02: while dead, every second: the cleric line (`death.reviver`), and once the countdown is over a rise when the
+-- cleric the player waited for can no longer help.
+local function watchDead(player: Player, token: number)
+	local shown = ""
+	while true do
+		local state = pending[player]
+		if not state or state.token ~= token or state.busy then
+			return
+		end
+		local name, distance = reviverOf(player, state)
+		local key = if name and distance then `{name}|{math.floor(distance + 0.5)}` else ""
+		if key ~= shown and PlayerStateService.HasState(player) and PlayerStateService.Get(player, { "death" }) then
+			shown = key
+			PlayerStateService.Set(
+				player,
+				{ "death", "reviver" },
+				if name and distance then { name = name, dist = math.floor(distance + 0.5) } else nil
+			)
+		end
+		if name == nil and Workspace:GetServerTimeNow() >= state.respawnAt then
+			onCountdownEnd(player, token)
+		end
+		task.wait(1)
+	end
+end
+
 -- No choice in time: the city.
 local function onDeadline(player: Player, token: number)
 	local state = pending[player]
@@ -272,8 +431,11 @@ local function openChoice(player: Player, state: Pending)
 	local now = Workspace:GetServerTimeNow()
 	state.respawnAt = math.min(state.respawnAt, now)
 	state.deadline = now + Config.DeathChoiceTimeout
+	state.picked = true -- R02: paid to rise now: no waiting for a cleric
 	PlayerStateService.Set(player, { "death", "respawnAt" }, state.respawnAt)
 	PlayerStateService.Set(player, { "death", "deadline" }, state.deadline)
+	PlayerStateService.Set(player, { "death", "picked" }, true)
+	task.spawn(onCountdownEnd, player, state.token)
 end
 
 local function onDied(player: Player, source: string)
@@ -304,8 +466,11 @@ local function onDied(player: Player, source: string)
 		deadline = now + delay + Config.DeathChoiceTimeout,
 		busy = false,
 		bloodMoon = blocked,
+		pick = "city",
+		picked = false,
 	}
 	pending[player] = state
+	local killer = killerOf(player, source)
 	PlayerStateService.Set(player, { "death" }, {
 		diedAt = now,
 		respawnAt = state.respawnAt,
@@ -314,13 +479,23 @@ local function onDied(player: Player, source: string)
 		dungeon = (Maps.get(state.mapId) or {} :: any).biome == "dungeon",
 		hereCost = Respawn.hereCost(character.level, (Maps.get(state.mapId) or {} :: any).biome),
 		bloodMoon = if blocked then true else nil,
+		-- R02 (hud.smierc): the pick, who killed and where
+		pick = state.pick,
+		picked = false,
+		killer = killer.killer,
+		killerKind = killer.killerKind,
+		killerLv = killer.killerLv,
+		mapId = mapId,
 	})
-	log:info("%s died (%s), choice in %.1f s", player.Name, source, delay)
+	log:info("%s died (%s), rises in %.1f s", player.Name, source, delay)
 	QuestEvents.fire(player, "death", { source = source }) -- owner 2026-12-09: the statistics book counts deaths
+	task.delay(delay, onCountdownEnd, player, token)
 	task.delay(delay + Config.DeathChoiceTimeout, onDeadline, player, token)
+	task.spawn(watchDead, player, token)
 end
 
--- RespawnChoice(choice): after the countdown (or a paid skip) the player picks "city" or "here".
+-- RespawnChoice(choice): "city" or "here". R02: during the countdown it picks the place to rise at when it ends;
+-- afterwards (waiting for a cleric, or past a refused pick) it respawns there at once.
 local function onChoice(player: Player, choice: string): (boolean, string?)
 	local state = pending[player]
 	if not state then
@@ -329,19 +504,23 @@ local function onChoice(player: Player, choice: string): (boolean, string?)
 	if choice ~= "city" and choice ~= "here" then
 		return false, "error.badRequest"
 	end
-	if Workspace:GetServerTimeNow() < state.respawnAt - 0.25 then
-		return false, "death.error.wait"
-	end
 	if state.busy then
 		return false, "error.wrongPhase"
 	end
-	local price = 0
-	if choice == "here" then
+	local price = priceOf(player, state, choice :: Respawn.Choice)
+	if price > 0 then
 		local character: Types.CharacterData? = PlayerStateService.GetCharacter(player)
-		price = Respawn.hereCost(if character then character.level else 1, (Maps.get(state.mapId) or {} :: any).biome)
-		if price > 0 and (not character or (character.gold or 0) < price) then
+		if not character or (character.gold or 0) < price then
 			return false, "death.error.gold"
 		end
+	end
+	if Workspace:GetServerTimeNow() < state.respawnAt - 0.25 then
+		-- R02: picked ahead; the countdown's end rises here (onCountdownEnd)
+		state.pick = choice :: Respawn.Choice
+		state.picked = true
+		PlayerStateService.Set(player, { "death", "pick" }, state.pick)
+		PlayerStateService.Set(player, { "death", "picked" }, true)
+		return true, nil
 	end
 	task.spawn(respawn, player, state.token, choice :: Respawn.Choice, price)
 	return true, nil
@@ -459,6 +638,12 @@ function DeathService.Start()
 	ResourceService.Died:Connect(onDied)
 	Net.Handle("RespawnNow", respawnNow)
 	Net.Handle("RespawnChoice", onChoice)
+	-- R02: the last attacker, named on the death screen (killerOf)
+	ResourceService.Damaged:Connect(function(player: Player, dealt: number, _source: string, attacker: any)
+		if attacker ~= nil and dealt > 0 then
+			lastHit[player] = { attacker = attacker, at = os.clock() }
+		end
+	end)
 
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		pending[player] = nil
@@ -468,6 +653,7 @@ function DeathService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		pending[player] = nil
+		lastHit[player] = nil
 	end)
 end
 
