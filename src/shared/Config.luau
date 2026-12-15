@@ -442,7 +442,18 @@ local Config = {
 			sizeMax = 4,
 			count = 12,
 			ringSeconds = 0.5,
+			-- walka-B (audit walka-reakcje P1, P5): the puff waits for the body to hit the ground (`delay` s) and stays low
+			-- at its feet (`low` x the size: dust, not a cloud over the fall); an Elite's death rings gold, an Elite II's
+			-- also flashes a light
+			delay = 0.55,
+			low = 0.6,
+			elite = "#FFD27A",
 		},
+		-- walka-B (audit walka-reakcje P1): the body lies `hold` s and fades over `fade` s, looks only (the server
+		-- removes it after CorpseSeconds): `lead` s before that a local copy of its look takes over (as a boss's clone),
+		-- at most maxCopies at once and within `range` studs; otherwise (low quality, far) the look fades over the last
+		-- `fallback` s of CorpseSeconds
+		corpse = { hold = 1.6, fade = 1, lead = 0.15, maxCopies = 4, range = 90, fallback = 0.6 },
 		fullIn = 160,
 		fullOut = 180,
 		fullInLow = 110,

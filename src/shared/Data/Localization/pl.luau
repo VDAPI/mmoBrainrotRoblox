@@ -5184,7 +5184,7 @@ return {
 	["menu.lowHpWarn.info"] = "Czerwona winieta i bicie serca przy niskim zdrowiu.",
 	["menu.fightCard.info"] = "Karta po walce z Elitą II i Inwazją.",
 	["menu.appearOffline.info"] = "Znajomi widzą cię jako poza grą.",
-	["menu.shake.info"] = "Wstrząs kamery i krótkie zatrzymanie przy trafieniach.",
+	["menu.shake.info"] = "Błysk, iskry, krótkie zatrzymanie, wstrząs kamery i ciepłe brzegi ekranu przy trafieniach. 0% wyłącza, ponad 100% wzmacnia.",
 	["menu.quickCast.info"] = "Umiejętności lecą od razu w stronę kursora, a nie w walczącego wroga.",
 	["menu.autoTarget.info"] = "Po zabiciu wybiera następnego potwora, który z tobą walczy. Bez celu oddajesz najbliższemu napastnikowi.",
 	["stat.str.short"] = "Obrażenia wręcz i pancerz",

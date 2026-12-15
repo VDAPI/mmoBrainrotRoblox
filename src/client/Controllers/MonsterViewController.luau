@@ -82,6 +82,9 @@ local bossDeathListeners: { (model: Model, bossId: string) -> () } = {}
 -- boss's death on its bones).
 local bossCloneListeners: { (model: Model, copy: Model) -> () } = {}
 local dying: { [View]: boolean } = {}
+-- walka-B: the corpse copies made or reserved (corpseReserve) and the views that reserved one (false: fades itself)
+local corpseCopies = 0
+local reserved: { [View]: boolean } = setmetatable({} :: any, { __mode = "k" })
 local queue: { View } = {}
 local rigCache: { [string]: Anatomy.Rig } = {}
 local warned: { [string]: boolean } = {}
@@ -400,8 +403,28 @@ local function deathPuff(model: Model)
 	local width = math.max((extent :: Vector3).X, (extent :: Vector3).Z)
 	local size = math.clamp(width / 2, cfg.sizeMin, cfg.sizeMax)
 	local feet = at - Vector3.new(0, (extent :: Vector3).Y / 2 - 0.2, 0)
-	Library.smokePuff(at, size, Color3.fromHex(cfg.smoke))
-	Library.ringWave(feet, size * 1.6, Color3.fromHex(cfg.ring), { seconds = cfg.ringSeconds })
+	-- walka-B: dust low at the feet where the body lands (the fall stays in sight); an Elite's ring is gold
+	local variant = model:GetAttribute("Variant")
+	local elite = variant == "elite" or variant == "elite2"
+	Library.smokePuff(feet + Vector3.new(0, size * cfg.low * 0.5, 0), size * cfg.low, Color3.fromHex(cfg.smoke))
+	Library.ringWave(
+		feet,
+		size * (if elite then 2.2 else 1.6),
+		Color3.fromHex(if elite then cfg.elite else cfg.ring),
+		{ seconds = cfg.ringSeconds }
+	)
+	if variant == "elite2" and Pool.takeLight() then
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromHex(cfg.elite)
+		light.Range = 18
+		light.Brightness = 5
+		light.Parent = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+		Clock.tween(light, TweenInfo.new(0.5), { Brightness = 0 })
+		Clock.after(0.5, function()
+			light:Destroy()
+			Pool.dropLight()
+		end)
+	end
 	Library.sparks(at, Color3.fromHex(cfg.motes), {
 		key = "star",
 		dir = Vector3.yAxis,
@@ -500,7 +523,12 @@ local function track(model: Instance)
 			view.deadAt = os.clock()
 			dying[view] = true
 			if not view.bossId then
-				deathPuff(model)
+				-- walka-B: the dust when the body hits the ground, not a cloud over the fall
+				Clock.after(LOOK.deathPuff.delay, function()
+					if model.Parent then
+						deathPuff(model)
+					end
+				end)
 			end
 			if view.bossId then
 				for _, fn in bossDeathListeners do
@@ -527,6 +555,10 @@ local function untrack(model: Instance)
 	if view then
 		views[model :: Model] = nil
 		dying[view] = nil
+		if reserved[view] then
+			corpseCopies -= 1 -- removed before its copy was made
+		end
+		reserved[view] = nil
 		for _, connection in view.connections do
 			connection:Disconnect()
 		end
@@ -703,6 +735,68 @@ local function bossLight(view: View)
 	end)
 end
 
+-- walka-B (audit walka-reakcje P1): the corpse of an ordinary monster as a local copy of its look, anchored in the pose
+-- it lies in (bossClone's way), held until corpse.hold s after its death and faded over corpse.fade s, after the server
+-- removed the monster. A slot (corpse.maxCopies) is reserved when the fallback fade would start (corpseReserve), the
+-- copy is made corpse.lead s before the removal.
+
+local function corpseReserve(view: View): boolean
+	local cfg = LOOK.corpse
+	if lowQuality() or not view.full or not view.fullShown then
+		return false
+	end
+	if corpseCopies >= cfg.maxCopies or view.distance > cfg.range then
+		return false
+	end
+	corpseCopies += 1
+	reserved[view] = true
+	return true
+end
+
+local function corpseCopy(view: View, since: number)
+	local cfg = LOOK.corpse
+	local full = view.full
+	if not full or not full.Parent then
+		corpseCopies -= 1
+		return
+	end
+	local copy = full:Clone()
+	local from = full:GetDescendants()
+	local into = copy:GetDescendants()
+	local parts: { BasePart } = {}
+	for i, item in into do
+		local source = from[i]
+		if item:IsA("Bone") and source and source:IsA("Bone") then
+			item.Transform = source.Transform
+		elseif item:IsA("BasePart") and source and source:IsA("BasePart") then
+			item.Anchored = true
+			item.CanCollide = false
+			item.CanQuery = false
+			item.CanTouch = false
+			item.CFrame = source.CFrame
+			item.LocalTransparencyModifier = 0
+			table.insert(parts, item)
+		elseif item:IsA("JointInstance") or item:IsA("Constraint") or item:IsA("WeldConstraint") then
+			item:Destroy()
+		elseif item:IsA("ParticleEmitter") or item:IsA("Light") then
+			item:Destroy()
+		end
+	end
+	copy.Name = "Corpse"
+	copy.Parent = Pool.folder()
+	setShown(view.fullParts, false)
+	setShown(view.farParts, false)
+	local wait = math.max(0, cfg.hold - since)
+	local fade = TweenInfo.new(cfg.fade, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, wait)
+	for _, part in parts do
+		Clock.tween(part, fade, { Transparency = 1 })
+	end
+	Clock.after(wait + cfg.fade + 0.05, function()
+		corpseCopies -= 1
+		copy:Destroy()
+	end)
+end
+
 -- Dead monsters fade over CorpseSeconds (the server destroys them right after). S117: a boss holds its death pose
 -- for deathSeconds, then its clone takes over (bossClone).
 local bossDone: { [View]: boolean } = setmetatable({} :: any, { __mode = "k" })
@@ -722,7 +816,27 @@ local function stepDeaths(now: number)
 			end
 			bossLight(view)
 		end
-		local t = math.clamp(since / Config.CorpseSeconds, 0, 1)
+		-- walka-B: an ordinary body lies whole; a copy takes it over just before the server removes it, else it fades
+		-- over the last corpse.fallback s
+		local corpse = LOOK.corpse
+		if not view.bossId then
+			if since < Config.CorpseSeconds - corpse.fallback then
+				continue
+			end
+			if reserved[view] == nil then
+				reserved[view] = corpseReserve(view)
+			end
+			if reserved[view] then
+				if since >= Config.CorpseSeconds - corpse.lead then
+					dying[view] = nil
+					reserved[view] = nil
+					corpseCopy(view, since)
+				end
+				continue
+			end
+		end
+		local start = if view.bossId then 0 else Config.CorpseSeconds - corpse.fallback
+		local t = math.clamp((since - start) / (Config.CorpseSeconds - start), 0, 1)
 		local fade = t * t
 		local parts: { BasePart } = if view.full and view.fullShown then view.fullParts else view.farParts
 		for _, part in parts do

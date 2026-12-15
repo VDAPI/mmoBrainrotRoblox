@@ -27,6 +27,7 @@ local DamageNumbers = require(ReplicatedStorage.Shared.Data.DamageNumbers)
 local DamageText = require(ReplicatedStorage.Shared.Logic.DamageText)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HitFx = require(ReplicatedStorage.Shared.Data.HitFx)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.Keybinds)
@@ -666,7 +667,6 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							end, { "menu.cameraMode.free", "menu.cameraMode.top" })
 						),
 						row(scope, 4, "menu.cameraSens", stepper(scope, "cameraSens", 1, 0.1, 0.2, 3)),
-						row(scope, 5, "menu.shake", stepper(scope, "shake", 1, 0.1, 0, 1), "menu.shake.info"),
 						row(scope, 6, "menu.minimapRotate", toggle(scope, "minimapRotate", false)),
 					},
 				}),
@@ -686,6 +686,15 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						row(scope, 6, "menu.fightCard", toggle(scope, "fightCard", true), "menu.fightCard.info"),
 						-- owner 2026-12-09: walking with a left click on the ground
 						row(scope, 7, "menu.clickMove", toggle(scope, "clickMove", true), "menu.clickMove.info"),
+						-- walka-B (audit walka-trafienia P6): "Hit feel" in Combat, 0-150%: the flash, the sparks, the
+						-- freeze, the jolt and the screen's warm edges
+						row(
+							scope,
+							8,
+							"menu.shake",
+							stepper(scope, "shake", 1, HitFx.feelStep, 0, HitFx.feelMax),
+							"menu.shake.info"
+						),
 					},
 				}),
 				Section.new(scope, {
