@@ -11961,4 +11961,8 @@ return {
 	["ui.help.deposit"] = "Przeciągaj przedmioty między plecakiem a depozytem. Rzeczy w depozycie nie zajmują miejsca w plecaku.",
 	["ui.help.alchemy"] = "Zleć wywar z listy przepisów. Gotowe zamówienia odbierasz w kolumnie Zamówienia.",
 	["ui.help.mail"] = "Listy i ich załączniki czekają tu do odebrania. Zapłaty z aukcji też przychodzą pocztą.",
+	-- HUD R02 kontrolki
+	["ui.number.max"] = "Max",
+	["menu.hudLayout.open"] = "Ustaw",
+	["menu.hudLayout.editInfo"] = "Przesuń, ukryj albo powiększ elementy HUD. Reset przywraca ich miejsca.",
 }

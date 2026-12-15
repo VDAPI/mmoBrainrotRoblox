@@ -11963,4 +11963,8 @@ return {
 	["ui.help.deposit"] = "Drag items between the backpack and the vault. Items in the vault take no room in the backpack.",
 	["ui.help.alchemy"] = "Order a brew from the recipe list. Collect finished orders in the Orders column.",
 	["ui.help.mail"] = "Letters and their attachments wait here to be collected. Auction payments arrive by mail too.",
+	-- HUD R02 kontrolki
+	["ui.number.max"] = "Max",
+	["menu.hudLayout.open"] = "Edit",
+	["menu.hudLayout.editInfo"] = "Move, hide or resize the HUD's elements. Reset puts them back.",
 }

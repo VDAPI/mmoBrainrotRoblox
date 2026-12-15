@@ -908,39 +908,34 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-11 ("Od znajomych…", "Moje i otrzy…" on the settings' cycling buttons): a cycling button with its
-	-- values' keys is as wide as the longest of them in pl and en (GameMenu's cycleWidth), each a button's 18
-	-- characters at most; the two loot rows keep 150 px, so their rarity names fit it.
-	T.it("settings: every cycling button shows its whole value", function()
+	-- Review 2026-11-11 ("Od znajomych…", "Moje i otrzy…" on the settings' cycling buttons): every value is shown whole.
+	-- HUD R02 kontrolki: the cycling buttons became Segmented (2-3 options) and Select (lists); each value stays within
+	-- a button's characters in pl and en, and tests/uifit.spec F8 measures the controls' widths.
+	T.it("settings: every segmented and listed value is shown whole", function()
 		local src = fs.readFile("src/client/UI/Screens/GameMenu.luau")
-		local min = constant("src/client/UI/Screens/GameMenu.luau", "local CYCLE_MIN = (%d+)")
-		local pad = constant("src/client/UI/Screens/GameMenu.luau", "local CYCLE_PAD = (%d+)")
 		local problems: { string } = {}
+		local keys: { string } = {}
 		local lists = 0
-		for keys in string.gmatch(src, "end, (%b{})%)") do
+		for list, prefix in string.gmatch(src, 'segmented%(scope, "%w+", "%w+", {([^}]*)}, "([%w%.]+)"%)') do
 			lists += 1
-			for key in string.gmatch(keys, '"([%w%.]+)"') do
-				for lang, texts in { pl = pl, en = en } do
-					local text = assert(texts[key], key)
-					if utf8.len(text) > TextCaps.SURFACES.button.chars then
-						table.insert(problems, `{lang} {key}: "{text}" over a button's characters`)
-					end
-				end
+			for value in string.gmatch(list, '"(%w+)"') do
+				table.insert(keys, `{prefix}.{value}`)
 			end
 		end
-		-- quality, decor, camera, whispers, who may join
-		T.expect(lists).toBe(5)
-		T.expect(string.find(src, "Size = UDim2.fromOffset(cycleWidth(keys), 44),", 1, true) ~= nil).toBe(true)
-		-- the loot filters (no keys: CYCLE_MIN wide): "Wył.", "Wszystko" and the rarity names
-		local loot = { "menu.off", "menu.all" }
-		for _, id in { Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC } do
-			table.insert(loot, Rarities.get(id).nameKey)
+		-- quality, decor, camera, who may join
+		T.expect(lists).toBe(4)
+		T.expect(string.find(src, "Width = selectWidth(keys),", 1, true) ~= nil).toBe(true)
+		for _, key in { "menu.whispers.all", "menu.whispers.friends", "menu.off", "menu.all" } do
+			table.insert(keys, key)
 		end
-		for _, key in loot do
+		for _, id in { Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC } do
+			table.insert(keys, Rarities.get(id).nameKey)
+		end
+		for _, key in keys do
 			for lang, texts in { pl = pl, en = en } do
-				local width = TextCaps.width(assert(texts[key], key), WorldLayout.BODY) + pad
-				if width > min then
-					table.insert(problems, `{lang} {key}: {width} px of {min}`)
+				local text = assert(texts[key], key)
+				if utf8.len(text) > TextCaps.SURFACES.button.chars then
+					table.insert(problems, `{lang} {key}: "{text}" over a button's characters`)
 				end
 			end
 		end

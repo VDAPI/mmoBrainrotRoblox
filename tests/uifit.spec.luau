@@ -15,6 +15,11 @@
 --   F6 a Button, a tab and a side tab keep their label on one line (no wrapping, no scaled text)
 --   F7 (review 2026-11-10: the tabs had come out 42 px) a tab is as tall as its strip less the scroll bar's room, 44 by
 --      default, a touch screen's ◂ / ▸ is a whole touch target, and the selected tab scrolls clear of them
+--   HUD R02 kontrolki:
+--   F8 the settings' segmented and listed controls (Screens/GameMenu) fit CONTROL_MAX in both languages, with every
+--      option (en "Medium" too) whole in its segment, so a row keeps room for its label in a column of two
+--   F9 Details and FoldRow fold by Components/Chevron (no ▸, which Roblox does not draw), and the settings' sliders send
+--      SetSetting only when let go (DECYZJE W28: 2/s)
 
 local fs = require("@lune/fs")
 
@@ -138,7 +143,8 @@ describe("uifit", function()
 	it("F1 a Button with a literal size holds its literal text on one line", function()
 		local narrow = number("src/client/UI/Components/Button.luau", "local NARROW = (%d+)")
 		local calls = buttons()
-		expect(#calls > 5).toBe(true)
+		-- the scanner still finds buttons (R02 kontrolki: the settings stepper buttons are gone, a Slider now)
+		expect(#calls >= 4).toBe(true)
 		local bad = {}
 		for _, call in calls do
 			local pad = if call.w < narrow then PADDING.Tiny else PADDING.Medium
@@ -329,5 +335,77 @@ describe("uifit", function()
 			expect(WindowFrame.tabReveal(edge, 400 - edge, 400, 120, chevron)).toBe(120)
 			expect(WindowFrame.tabReveal(5, 60, 400, 0, chevron)).toBe(0)
 		end
+	end)
+	it("F8 the settings' segmented and listed controls fit their room in both languages", function()
+		local CONTROL_MAX = 260
+		local path = "src/client/UI/Screens/GameMenu.luau"
+		local source = read(path)
+		local segMin = number(path, "local SEGMENT_MIN = (%d+)")
+		local selMin = number(path, "local SELECT_MIN = (%d+)")
+		local selPad = number(path, "local SELECT_PAD = (%d+)")
+		local segPad = 2 * PADDING.Small
+		local function widest(keys: { string }): number
+			local w = 0
+			for _, key in keys do
+				for _, lang in LANGS do
+					local text = Locale.T(key, nil, lang)
+					expect(text ~= key).toBe(true)
+					w = math.max(w, math.ceil(width(text, TEXT.Small)))
+				end
+			end
+			return w
+		end
+		local count = 0
+		-- segmented(scope, "name", "default", { "a", "b" }, "prefix")
+		for list, prefix in string.gmatch(source, 'segmented%(scope, "%w+", "%w+", {([^}]*)}, "([%w%.]+)"%)') do
+			count += 1
+			local keys: { string } = {}
+			for value in string.gmatch(list, '"(%w+)"') do
+				table.insert(keys, `{prefix}.{value}`)
+			end
+			expect(#keys >= 2 and #keys <= 3).toBe(true)
+			local segment = math.max(segMin, widest(keys) + segPad)
+			-- every label whole in its segment (Segmented gives each the widest label's room)
+			expect(widest(keys) + segPad <= segment).toBe(true)
+			local total = segment * #keys + 2 * (#keys - 1) + 2 * 3
+			if total > CONTROL_MAX then
+				expect(`{prefix}: {total} px`).toBe(`<= {CONTROL_MAX}`)
+			end
+		end
+		expect(count >= 4).toBe(true)
+		-- the lists: damage numbers, whispers and the loot rarities (the longest names of the ladder)
+		local lists = {
+			{ "menu.damageNumbers.all", "menu.damageNumbers.mine", "menu.damageNumbers.off" },
+			{ "menu.whispers.all", "menu.whispers.friends" },
+			{ "menu.off", "menu.all", "rarity.unique", "rarity.heroic", "rarity.legendary", "rarity.mythic" },
+		}
+		for _, keys in lists do
+			local present: { string } = {}
+			for _, key in keys do
+				if pl[key] ~= nil and en[key] ~= nil then
+					table.insert(present, key)
+				end
+			end
+			local total = math.max(selMin, widest(present) + selPad)
+			if total > CONTROL_MAX then
+				expect(`{keys[1]}: {total} px`).toBe(`<= {CONTROL_MAX}`)
+			end
+		end
+	end)
+	it("F9 the fold arrows are one Chevron, and a settings slider sends only when let go", function()
+		for _, name in { "Details", "FoldRow" } do
+			local source = read(`src/client/UI/Components/{name}.luau`)
+			expect(string.find(source, "Chevron(scope, {", 1, true) ~= nil).toBe(true)
+			expect(string.find(source, 'Text = "▲"', 1, true)).toBe(nil)
+		end
+		local menu = read("src/client/UI/Screens/GameMenu.luau")
+		local first, last = string.find(menu, "return Slider%(scope, {")
+		assert(first and last, "GameMenu: the slider")
+		local block = string.sub(menu, last, (string.find(menu, "\n\t}%)", last)))
+		local change = string.match(block, "OnChange = function.-\n\t\tend,")
+		assert(change, "GameMenu: the slider's OnChange")
+		expect(string.find(change, "send(", 1, true)).toBe(nil)
+		expect(string.find(change, "SetSetting", 1, true)).toBe(nil)
+		expect(string.find(block, "OnRelease = function", 1, true) ~= nil).toBe(true)
 	end)
 end)
