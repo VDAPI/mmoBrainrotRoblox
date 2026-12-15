@@ -1,0 +1,122 @@
+{
+ "id": "audyt-powroty",
+ "tytul": "Audyt: zadania dzienne, logowanie, przepustka, osiągnięcia, tytuły, bestiariusz, statystyki, rankingi",
+ "obszar": "powroty",
+ "data": "2026-12-15",
+ "opis": "Faza 1: tylko audyt i propozycje (makiety), nic nie zmienione w grze. Oceń kierunek każdej karty; to, co dostanie „Podoba się”, wdrażamy w fazie 2. Pełne raporty: docs/zespol/powroty/audyt/<system>/RAPORT.md.",
+ "karty": [
+  {
+   "id": "powroty.dzienne",
+   "dzial": "Pętle powrotu",
+   "tytul": "Zlecenia dnia: 3 z 5 i Skrzynia dnia",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Codziennie 5 krótkich zadań do wyboru (5–8 min każde), robisz dowolne 3, nagroda za każde wpada od razu (10% poziomu EXP, złoto 50 + 25 × poziom). Po trzecim jednym kliknięciem, gdziekolwiek jesteś, otwierasz Skrzynię dnia, która rośnie z serią do 7 dni (14–26% poziomu, 2 błogosławieństwa klasy, 2/3/5 ◆, max 27 ◆ tygodniowo); na 100. poziomie EXP zamienia się na złoto. Propozycja: jedna wspólna seria dni z kalendarzem logowania zamiast dwóch osobnych.",
+   "zmiana": "Teraz 4 obowiązkowe zlecenia zajmują 60–90 min, nagrodę odbiera się tylko przy tablicy w mieście (do 9 kliknięć), a po komplecie panel znika i nic nie woła „wróć jutro”. Zlecenia siedzą w „Minutnikach” razem z odliczaniem Elit II, a tygodniowe pojedynki bez zamiany potrafią zablokować komplet.",
+   "gdzie": "HUD: osobna linia „Zlecenia dnia 2/3 · 7:42” (żelazo); okno „Zlecenia dnia” (zakładki Dzień / Tydzień) z HUD, dziennika i tablicy na placu.",
+   "obrazy": [
+    "dzienne/makieta.png",
+    "dzienne/makieta2.png"
+   ]
+  },
+  {
+   "id": "powroty.logowanie",
+   "dzial": "Pętle powrotu",
+   "tytul": "Kalendarz Wędrowca: 28 dni bez kary za przerwę",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Kalendarz 28 pól: każdy dzień z odbiorem to +1 pole, przerwa nic nie zabiera. Skrzynia klasowa w dniach 7, 14, 21 (Unikat 85% / Heroik 15%), na 28. kosmetyk miesiąca; lvl 80 dostaje np. 650–975 zł i 2+2 Wielkie mikstury dziennie, lvl 5 50–75 zł i 5+5 Małych. Odbiór 1 kliknięciem z małej karty z boku po wczytaniu, a seria dni pod rząd daje tylko płomień (+10–20% złota dnia).",
+   "zmiana": "Dziś seria ma tylko 7 dni i zeruje się po 1 dniu przerwy, nagrody na wysokim poziomie są znikome (1 Wielka mikstura), a odbiór to 3 kliknięcia przez dymek, który może zniknąć pod ekranem wczytywania. Przy wejściu nakładają się dymki i okno „Co nowego” z nieaktualnym listem.",
+   "gdzie": "Po wejściu do świata: karta z boku ekranu pod celami; pełne okno z ☆ przy portrecie i z menu gry (kafelek Nagroda dnia).",
+   "obrazy": [
+    "logowanie/makieta.png"
+   ]
+  },
+  {
+   "id": "powroty.przepustka",
+   "dzial": "Pętle powrotu",
+   "tytul": "Przepustka 2.0: bez dziury po sezonie, wyzwania tygodnia, gwiazdki po 50",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Sezon 8 tygodni, 50 stopni po 1000 pkt. Gracz grający 1 h dziennie zbiera ok. 1000 pkt (4 zlecenia dzienne, potwory do 300, pierwsze zwycięstwo dnia 150, 7 wyzwań tygodnia po 300) i kończy w 7.–8. tygodniu; po 50. stopniu co 2000 pkt gwiazdka (tylko wygląd). Darmowa ścieżka ma nagrodę na każdym stopniu (12 kosmetyków ze strojem, petem i aurą), premium 30 kosmetyków za 550 ◆ (= paczka 499 R$), bez Płaszcza Przynęty.",
+   "zmiana": "Jedyny sezon kończy się 28.12 i nie ma sezonu 2, więc przepustka stanie 2 tygodnie po premierze. Limit tygodnia zatrzymuje już przy 1 h gry, a po 40. stopniu nic nie ma. Premium daje 14 h Płaszcza Przynęty (szybsze expienie = miękkie pay2win). Osiągnięcia są wstrzymane, a dalej obiecują punkty. Toast „więcej od poniedziałku” pojawia się nawet po ukończeniu przepustki, a limit potworów kończy się bez żadnej informacji.",
+   "gdzie": "Okno przepustki (klawisz C, menu ☰, ❖ na HUD), karta w Smoczym Sklepie, modal zakupu.",
+   "obrazy": [
+    "przepustka/makieta.png"
+   ]
+  },
+  {
+   "id": "powroty.osiagniecia",
+   "dzial": "Pętle powrotu",
+   "tytul": "Kronika Czynów zamiast 83 liczników",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Ok. 110 czynów wspólnych dla konta w 4 rangach (10/25/50/100 Chwały): ok. 45 progów liczników, 30 wyczynów (bez śmierci, na czas), 15 sekretów. Każdy czyn coś daje (tytuł, ramka, emotka, ślad), a Chwała co 250 punktów odblokowuje nagrody (np. 1500: zakładka magazynu). Okno pokazuje 3 najbliższe czyny, księga statystyk ma pasek do następnego progu, HUD sam podsuwa czyn na 90%.",
+   "zmiana": "Teraz 83 osiągnięcia to same „zrób N razy”, 53 z nich (64%) nie daje nic poza punktami bez użytku, zero wyzwań i sekretów, cele typu 200 000 zabójstw, konto i postać pomieszane, a od 2026-12-09 całość jest wstrzymana (Config.Achievements.paused).",
+   "gdzie": "Okno Księga statystyk (N): nowa zakładka Kronika Czynów; najbliższy czyn w celach na HUD.",
+   "obrazy": [
+    "osiagniecia/makieta.png"
+   ]
+  },
+  {
+   "id": "powroty.tytuly",
+   "dzial": "Pętle powrotu",
+   "tytul": "Tytuły z rzadkością i katalogiem",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "55 tytułów dostaje 4 rzadkości z kolorem z UiPalette (Zwykły, Rzadki, Epicki, Legendarny z ozdobnikiem ◆). Katalog w Plecaku pokazuje wszystkie, także zablokowane, ze źródłem pod (i), licznikiem 14/55 i podglądem tabliczki nad głową. Prestiż tylko z gry: kupione najwyżej Rzadkie, domyślnie brak tytułu zamiast tytułu ścieżki.",
+   "zmiana": "Teraz lista pokazuje tylko odblokowane tytuły, źródło brzmi „Za osiągnięcie” bez nazwy, 55 przypadkowych kolorów hex (3 tytuły z tym samym #FF9F1C), powtórzenia nazw (Strażnik ×5, Pogromca ×5), tytuł „VIP” nad głową, kupione wyglądają jak zdobyte.",
+   "gdzie": "Okno postaci / plecak: wybór tytułu; tabliczka nad głową postaci.",
+   "obrazy": [
+    "osiagniecia/makieta2.png"
+   ]
+  },
+  {
+   "id": "powroty.bestiariusz",
+   "dzial": "Pętle powrotu",
+   "tytul": "Bestiariusz z progami wiedzy",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Potwór odsłania się w 4 progach: 1 zabicie wygląd i poziomy, 10 walka i zdolność Elity II, 50 słabości, 200 łupy z częstością, opowieść i złota ramka (bossowie 1/3/10/25). Pełna księga to ok. 10 000 zabić zamiast 50 000. Każdy próg ma krótki komunikat, kafelek pokazuje pasek do następnego progu, a nagrodą jest tytuł krainy, ramka i mała premia +1% przeciw rodzinie (max 3%), zdobywana tylko grą. Do decyzji: premia +1% zostaje albo zamieniamy ją tylko na wygląd (audyt osiągnięć woli drugie).",
+   "zmiana": "Teraz progi są 10/100/1000 i słabości wychodzą po 1000 zabiciach, gdy potwór jest już za słaby. Przy pauzie osiągnięć odkrycia dzieją się bez komunikatu. Kafelek ma tylko „× N” i ucięte nazwy, a model w panelu kręci się sam wbrew decyzji z 2026-12-09. Zdolności elit i imienne odmiany nie są pokazane.",
+   "gdzie": "Okno Księga statystyk (N), zakładka Bestiariusz: siatka według map i prawy panel (na telefonie arkusz)",
+   "obrazy": [
+    "ksiega/makieta.png"
+   ]
+  },
+  {
+   "id": "powroty.statystyki",
+   "dzial": "Pętle powrotu",
+   "tytul": "Księga statystyk z rekordami",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Każda zakładka zaczyna się paskiem 4 dużych liczb (np. czas w grze, zabite potwory +dziś, najmocniejszy cios, najrzadszy łup). Każda karta ma linię kontekstu („1 na 26 zabić”). Nowa grupa Rekordy (najdłuższa seria bez śmierci, najszybszy loch, najwyższy cios) i „Najczęściej zabija cię” dają graczowi jego własną historię. Tabela klas i pojedynki są zwinięte z podsumowaniem w nagłówku.",
+   "zmiana": "Teraz to siatka równych kart z samymi liczbami i zerami u nowej postaci. Czas gry jest zapisany, ale niepokazany. „Poziom postaci” powtarza HUD, a kosmetyki stoją w „Wspólnych wyprawach”. Tabela klas jest zawsze rozwinięta, a „pełną drużyną” łamie słownik (powinno być „grupą”).",
+   "gdzie": "Okno Księga statystyk (N), zakładki Walka / Odkrywanie / Rzemiosło / Społeczność",
+   "obrazy": [
+    "ksiega/makieta2.png"
+   ]
+  },
+  {
+   "id": "powroty.rankingi",
+   "dzial": "Pętle powrotu",
+   "tytul": "Ranking tygodnia: Punkty Pilności i nagrody dla każdego",
+   "autor": "Projektant systemów",
+   "etap": "Koncepcja",
+   "wersja": "v1",
+   "opis": "Tydzień liczy Punkty Pilności (1 pkt = 1 min typowego expienia na Twoim poziomie, najwyżej 360 pkt dziennie, od 10. poziomu, bez Płaszcza Przynęty). Każdy ma progi 2/5/10 h z nagrodą od razu, top 10% ramkę na 7 dni, miejsca 4–10 po 40 ◆, top 3 300/200/100 ◆ i tytuł. Własna karta „Twój tydzień” i przypięty wiersz „Ty” z miejscem albo procentem są zawsze widoczne.",
+   "zmiana": "Dziś „zdobyte poziomy” faworyzują niskie poziomy (1–20 to ok. 13 poz./h, 70–100 to 0,73 poz./h), więc tydzień wygrywa świeżo założona postać, a Płaszcz Przynęty kupiony za ◆ liczy się do wyniku. Nagrodę dostaje 3 graczy na świat, reszta widzi tylko „Poza pierwszą setką”. Tydzień jest trzecią z 7 zakładek, a zwycięzcy poprzedniego tygodnia są pod setką wierszy.",
+   "gdzie": "Okno Rankingi (R), zakładka Tydzień; plansza przy ratuszu. Kod: Data/Leaderboards, Logic/Leaderboard, LeaderboardService, RankingsWindow.",
+   "obrazy": [
+    "rankingi/makieta.png"
+   ]
+  }
+ ]
+}
