@@ -253,6 +253,12 @@ commands.nodes = function(player, args)
 end
 
 commands.fish = function(player, args)
+	-- owner 2026-12-15: /fish shoal starts a shoal on a random fishing spot of this server
+	if args[1] == "shoal" then
+		local ok = Context.services.ShoalService.Begin(nil)
+		reply(player, if ok then "admin.fish.shoal" else "admin.fish.noShoal")
+		return
+	end
 	if args[1] ~= "auto" then
 		reply(player, "admin.usage.fish")
 		return

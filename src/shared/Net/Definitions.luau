@@ -193,6 +193,9 @@ local Definitions: { [string]: Definition } = {
 	StowRod = { kind = "event", dir = "c2s", rate = 2, args = {} }, -- owner 2026-12-10: the rod back into the backpack (an attack starts)
 	FishingBite = { kind = "event", dir = "s2c" }, -- (sessionId, { zone, speed, hits, timeLimit })
 	FishingResult = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } }, -- (sessionId, hits)
+	-- owner 2026-12-15 (Master Angler, AnglerService): (npcId, rod id) buy a rod / upgrade a rod one level (-> ok, err, plus)
+	AnglerBuy = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
+	AnglerUpgrade = { kind = "function", dir = "c2s", rate = 3, args = { "string", "string" } },
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
 	UseCaveShortcut = { kind = "function", dir = "c2s", rate = 1, args = {} }, -- audit 2026-12-15: the rope back in a cave

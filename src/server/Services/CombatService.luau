@@ -1799,15 +1799,22 @@ function CombatService.DealDamage(
 			local mul = offensiveMultiplier(player, targetEntity) * extra * weakenMul
 			-- S67 (STATY 8): class lines only here, after CanAttack (on top of the 0.6 of computeDamage). Ticks
 			-- take dotBase from before the class lines (S63 keeps them on the bare hit).
-			local dotBase = math.max(1, math.floor((result.dotBase or result.amount) * mul))
-			result.amount = math.max(1, math.floor(result.amount * mul * classLineMul(player, target)))
+			-- 2026-12-15 pvp_balans (audit P5): the hit after every multiplier goes through Damage.pvpKnee (big hits
+			-- on players count less); its ticks take the attacker's PvP level multiplier and the same share
+			local full = result.amount * mul * classLineMul(player, target)
+			local kneed = Damage.pvpKnee(full, defender.maxHp)
+			local share = if full > 0 then kneed / full else 1
+			local level = attacker.level
+			local dotBase =
+				math.max(1, math.floor((result.dotBase or result.amount) * mul * Damage.pvpLevelMul(level) * share))
+			result.amount = math.max(1, math.floor(kneed))
 			result.dotBase = dotBase
 		else
 			result.dotBase = 0
 		end
 		local override = attackerState(player).damageOverride
 		if override and not result.dodged then
-			result.amount = math.floor(override * Combat.pvpModifier)
+			result.amount = math.floor(override * Damage.pvpModifier(attacker.level))
 			result.dotBase = override
 		end
 		if style and selfEntity then

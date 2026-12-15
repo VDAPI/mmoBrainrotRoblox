@@ -18,7 +18,7 @@
 -- `dungeonExit`, LeaveDungeon), the gate window gets "Find a party" (PartyController.OpenFinder with this boss).
 -- Audit lochy R01 (P6, Logic/BossClock): the HP bar carries a mark at each phase threshold (70 %, 35 %; a passed one
 -- dims) and the clock counts to the enrage ("Enrage in 2:10"), then to the fury, then the limit; a phone's strip is
--- TopBand.PHONE_BOSS_H (28) tall.
+-- TopBand.PHONE_BOSS_H (20) tall.
 -- lochy-R01 (Grimrok / Morvane audit): a note line under the bar (UI-ZASADY: one line, an icon and a few words): the
 -- school's hint at a threat's first use (BossHint, Data/Bosses.school), a phase's tip and the story's lines, so a story
 -- line never pushes the fight's message off the alert line; while a boss falters after its broken finale, a fighter on
