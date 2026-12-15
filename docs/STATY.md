@@ -487,25 +487,23 @@ Nowe pole `family` w `Data/Monsters.luau` i `Data/Bosses.luau`, lista i nazwy w 
 - `Logic/ItemValue` bez zmian (cena od poziomu, rzadkości i ulepszenia). `Logic/ItemScore` („Lepszy przedmiot”)
   dostaje wagi dla każdej nowej linii i cechy według klasy i kierunku przewodniego (S138); linie sytuacyjne liczą się w połowie.
 
-## 11. Opis przedmiotu na telefonie
+## 11. Opis przedmiotu (dymek)
 
-- Kolejność (S134g, `TooltipModel.build`): nazwa, linia „Rodzaj · Kategoria (chwyt) · Poziom N · Klasy” (pogrubiona,
-  niespełniona część na czerwono), rzadkość i ulepszenie małym, główna wartość (obrażenia z szybkością i DPS albo
-  pancerz), statystyki małym w stałych grupach `TooltipModel.STAT_GROUPS` (atrybuty, atak, obrona, zasoby i reszta) z
-  cienkim odstępem i paskiem jakości, premia rzadkości, **Cecha** (własny kolor, ikona, nazwa i jedna linia do ok. 30
-  znaków z tabeli niżej, np. „Rana rąbana” i „15%: rana 30% ciosu w 4 s”), efekty („Efekt legendarny: …”, „Efekt
-  mityczny: …”; innej klasy z dopiskiem „działa dla”), opis, „Zastąpi: …”, wiązanie, poziom przedmiotu, cena.
-- Dotknięcie linii (albo ikony ⓘ) w otwartym opisie na telefonie, najechanie myszą na PC, otwiera szczegóły: co robi,
-  limit, czy działa w PvP. Nie przytrzymanie, bo przytrzymanie przedmiotu to już menu akcji (DESIGN, okno Postać).
-  Dziś `ItemTooltip` rysuje statyczne linie, więc okienko szczegółów to nowa część `ItemTooltip` i `TooltipModel`.
-  Szczegóły cechy pokazują też jej działanie w PvP (8) i węzły ścieżki, które ją wzmacniają (3).
-  S68: na PC opis jedzie za kursorem, więc najechanie wymaga przypięcia: przytrzymanie klawisza „Szczegóły opisu
-  przedmiotu” (`item_details`, domyślnie Alt, zmieniany w opcjach) zatrzymuje opis, a wskazanie linii otwiera szczegóły
-  obok. Na telefonie ikona „i” jest rysowana kształtem (koło z literą), nie znakiem ⓘ, a stuknięcie w otwarty opis
-  nigdy nie trafia w slot pod nim (`DragDrop.SetBlocker`).
-- Porównanie z założonym (właściciel 2026-10-31, zastępuje drugi panel z S134g): zmiana każdej liczby zaraz po wartości w
-  opisie wskazanego przedmiotu („(+N)” zielone, „(-N)” czerwone, „(=)” szare), straty jako czerwone wiersze w grupach
-  (`Logic/ItemCompare`, DESIGN §23); bez procentów osi (`ItemScore.percentDelta` zostaje dla admina i modelu).
+- Kolejność (S134g, `TooltipModel.build`): nazwa (z „+N” ulepszenia; tylko tam), linia „Rodzaj · Kategoria (chwyt) ·
+  Poziom N · Klasy”, rzadkość małym, przy porównaniu „Porównanie z: …”, główne wiersze (obrażenia, obrażenia
+  magiczne, DPS; albo pancerz), statystyki w stałych grupach `TooltipModel.STAT_GROUPS` z cienkim odstępem, premia
+  rzadkości, **Cecha** (własny kolor, ikona, nazwa i jedna linia do ok. 30 znaków z tabeli niżej), efekty (w skrócie
+  same nazwy), opis, wiązanie, poziom przedmiotu, jedna cena.
+- Wiersz (właściciel 2026-12-15): nazwa · liczba · zmiana w ściśle stałych kolumnach (UI-ZASADY §2). Jeden wiersz na
+  stat (`StatGroups.readKey`): baza, linie każdej rzadkości i część % tego samego statu łączą się („Życie 112 +1,4%”);
+  pasek jakości to cienka kreska pod liczbą. Alt / „Więcej ›” pisze pod wierszem rozbicie („89 bazowo, +11 z
+  losowania”), zakres każdej linii i co robi linia-hak; szybkość ataku jest w linii DPS.
+- Szczegóły linii (S68, okienko po wskazaniu linii) zniknęły z dymka 2026-12-09; `TooltipModel.details` zostaje dla
+  admina i wiki.
+- Porównanie z założonym (właściciel 2026-10-31, 2026-12-15): każda liczba ma zmianę w kolumnie zmian („(+N)” zielone,
+  „(−N)” czerwone, „(=)” szare, nowy stat „nowe”), strata to przekreślona nazwa, „—” i czerwona zmiana w swojej grupie
+  (`Logic/ItemCompare`, DESIGN §23); pod Alt ramka „Po założeniu” (`TooltipModel.afterRows`, `StatCalc`); bez
+  procentów osi (`ItemScore.percentDelta` zostaje dla admina i modelu).
 - Każda liczba widoczna; żadnych ukrytych premii.
 
 Linia cechy (`trait.<id>.line`, liczby z przedmiotu, tu Zwykły +0; szczegóły Naciągu podają premię dla założonej

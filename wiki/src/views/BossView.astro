@@ -118,7 +118,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
 
           <section>
             <SectionTitle>{t(lang, "worldboss.reward")}</SectionTitle>
-            <p>{t(lang, "worldboss.rewardWho", { level: wb.minLevel, pct: formatNumber(wb.sharePct, lang), n: formatNumber(wb.shareMonsters, lang) })}</p>
+            <p>{t(lang, "worldboss.rewardWho", { level: wb.minLevel, pct: formatNumber(wb.sharePct, lang) })}</p>
             <p>{t(lang, "worldboss.rewardWhat", { exp: wb.reward.expKills, gold: wb.reward.goldKills })}</p>
             <table class="vw-table">
               <caption class="vw-sr">{t(lang, "worldboss.reward")}</caption>

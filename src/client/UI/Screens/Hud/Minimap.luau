@@ -38,6 +38,7 @@
 -- 2026-12-15 pvp_list_gonczy (audit pvp_strefy P3 / P7): players of the state branch `pvpMarks` (BountyService) on this
 -- map: a wanted player's skull on a red plate, a foe remembered from the death card ❖; off the disc an arrow on its edge.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -51,6 +52,8 @@ local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CaveRooms = require(ReplicatedStorage.Shared.Logic.CaveRooms)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Experiment = require(ReplicatedStorage.Shared.Logic.Experiment)
+local Experiments = require(ReplicatedStorage.Shared.Data.Experiments)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
@@ -354,6 +357,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local eventGlyph = glyph(dynamic, "⚔", MAP.event, Vector2.zero, MARKER + 2, 6)
 	eventGlyph.Visible = false
 	onPlate(eventGlyph, Theme.tint(MAP.event))
+	-- owner 2026-12-15: the fishing shoal (ShoalService), under the events filter
+	local shoalGlyph = glyph(dynamic, "≈", MAP.fishing, Vector2.zero, MARKER + 2, 6)
+	shoalGlyph.Visible = false
+	onPlate(shoalGlyph, Theme.tint(MAP.fishing))
 	-- S149b: the live world boss (in the disc) and the arrow towards it (out of the disc)
 	local bossGlyph = glyph(dynamic, ICONS.worldBoss.glyph, ICONS.worldBoss.color, Vector2.zero, 22, 7)
 	bossGlyph.Visible = false
@@ -403,6 +410,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 		star.Visible = false
 		starPool[i] = star
 	end
+	-- alchemia: kociol (2026-12-15): the Tracker's Extract shows herb bushes and ore veins up for gathering nearby,
+	-- brightly, with an arrow on the edge for those past the disc
+	local trackPool: { TextLabel } = {}
+	for i = 1, Experiments.TRACK_MAX do
+		local mark = glyph(dynamic, "•", MAP.vein, Vector2.zero, 14, 5)
+		mark.TextStrokeTransparency = 0.2
+		mark.Visible = false
+		trackPool[i] = mark
+	end
+	local cauldronState = State.Value({ "character", "cauldron" })
 	local dotPool: { Frame } = {}
 	for i = 1, MONSTER_DOTS do
 		local dot = Instance.new("Frame")
@@ -1047,6 +1064,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 					table.insert(liveHints, { p = eventPoint, key = eventDef.nameKey })
 				end
 			end
+			local shoal = State.Get({ "shoal" })
+			local shoalPoint = if not hide.event
+					and type(shoal) == "table"
+					and shoal.map == currentMap
+				then at(shoal.x, shoal.z)
+				else nil
+			shoalGlyph.Visible = shoalPoint ~= nil and (shoalPoint - pixel).Magnitude <= EDGE
+			if shoalPoint then
+				shoalGlyph.Position = UDim2.fromOffset(shoalPoint.X, shoalPoint.Y)
+			end
 			-- S149b: the world boss while it wakes, fights or has just fallen
 			local boss = WorldBoss.markerOf(State.Get({ "worldBoss" }), Clock.now())
 			local bossPoint = if WorldBoss.markerLive(boss) and boss.map == currentMap then at(boss.x, boss.z) else nil
@@ -1093,6 +1120,54 @@ local function Minimap(scope: Scope, props: Props): Instance
 						merchantArrow.Rotation = math.deg(math.atan2(unit.X, -unit.Y))
 					end
 				end
+			end
+			-- alchemia: kociol (2026-12-15): the Tracker's Extract (live gathering nodes, nearest first)
+			local usedTrack = 0
+			local tracking =
+				Experiment.isActive(Experiment.sanitize(Fusion.peek(cauldronState)), "tracker", Clock.now())
+			if tracking then
+				local found: { { distance: number, at: Vector2, herb: boolean } } = {}
+				for _, node in CollectionService:GetTagged("GatherNode") do
+					local kind = node:GetAttribute("Kind")
+					local def = if type(kind) == "string" then GatherNodes.get(kind) else nil
+					if
+						node:IsA("Model")
+						and def
+						and (def.category == "herb" or def.category == "ore")
+						and node:GetAttribute("Available") == true
+					then
+						local pivot = node:GetPivot().Position
+						local distance = (pivot - root.Position).Magnitude
+						if distance <= Experiments.TRACK_RANGE then
+							local local_ = pivot - offset
+							table.insert(
+								found,
+								{ distance = distance, at = at(local_.X, local_.Z), herb = def.category == "herb" }
+							)
+						end
+					end
+				end
+				table.sort(found, function(a, b): boolean
+					return a.distance < b.distance
+				end)
+				for _, entry in found do
+					if usedTrack >= #trackPool then
+						break
+					end
+					usedTrack += 1
+					local mark = trackPool[usedTrack]
+					local direction = entry.at - pixel
+					local inside = direction.Magnitude <= EDGE
+					local p = if inside or direction.Magnitude < 0.01 then entry.at else pixel + direction.Unit * EDGE
+					mark.Position = UDim2.fromOffset(p.X, p.Y)
+					mark.Text = if inside then (if entry.herb then "☘" else "◆") else "▲"
+					mark.Rotation = if inside then 0 else math.deg(math.atan2(direction.Unit.X, -direction.Unit.Y))
+					mark.TextColor3 = Theme.tint(if entry.herb then MAP.bush else MAP.vein)
+					mark.Visible = true
+				end
+			end
+			for i = usedTrack + 1, #trackPool do
+				trackPool[i].Visible = false
 			end
 			-- Monsters nearby. Audit P5 (2026-12-15): as far as the disc shows at this zoom (up to MONSTER_RANGE_MAX), P3:
 			-- normal ones in the colour of their threat; elites audit 2026-12-15: Elites as their gold ★ / purple ★★ (one
@@ -1145,6 +1220,34 @@ local function Minimap(scope: Scope, props: Props): Instance
 								table.insert(seen, { model = model, p = p, distance = distance, variant = variant })
 							end
 						end
+					end
+				end
+			end
+			-- Hunter A P5 (Sighting, TrophyService): Elites, Elite II and bosses a hunter of the party spots, beyond what
+			-- the disc shows, as edge markers in their plate colour (bosses orange)
+			local spotted = State.Get({ "huntSpotted" })
+			if type(spotted) == "table" and spotted.map == currentMap and type(spotted.list) == "table" then
+				for _, spot in spotted.list do
+					if type(spot) ~= "table" or type(spot.x) ~= "number" or type(spot.z) ~= "number" then
+						continue
+					end
+					local dx, dz = spot.x - root.Position.X, spot.z - root.Position.Z
+					local distance = math.sqrt(dx * dx + dz * dz)
+					local spotBoss = spot.kind == "boss"
+					if distance <= range + (if spotBoss then 0 else eliteBonus) then
+						continue -- the monster's own mark (when it is streamed in)
+					end
+					local direction = at(spot.x - offset.X, spot.z - offset.Z) - pixel
+					if direction.Magnitude > 0 then
+						table.insert(pins, {
+							distance = distance,
+							unit = direction.Unit,
+							size = if spotBoss then 19 elseif spot.kind == "elite2" then 17 else 14,
+							color = if spotBoss
+								then Theme.Plate.Boss
+								elseif spot.kind == "elite2" then Theme.Plate.Elite2
+								else Theme.Plate.Elite,
+						})
 					end
 				end
 			end

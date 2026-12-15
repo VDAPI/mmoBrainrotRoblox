@@ -3,7 +3,7 @@
 -- the knockout, potions of the match, spectators off the sand, the result. Services come in `deps` (ArenaService
 -- hands them in), so the module requires no service. The code walks sides and fighters (`for side, list in
 -- spec.sides`), never "a" and "b": S128 3v3 is a new Data/Arena mode with three fighters a side.
---   1. before the first round: the way back of every fighter, blessings suspended, the match potions;
+--   1. before the first round: the way back of every fighter, blessings and the pet suspended, the match potions;
 --   2. a round: revive and restore, effects cleared (the respawn shield too), cooldowns reset, a teleport to the
 --      fighter's spot, "Round n of m", the countdown (nobody can walk: StatService.SetHeld),
 --      then the fight until the round time;
@@ -55,6 +55,7 @@ export type Deps = {
 	Skill: any,
 	Stat: any,
 	Blessing: any,
+	Pet: any, -- owner 2026-12-15: PetService.SetSuspended (the pet gives no stats and does not fight in a match)
 	Travel: any,
 	PlayerState: any,
 	Death: any,
@@ -381,6 +382,7 @@ function Match.new(
 		for _, f in fighters do
 			if not f.released then
 				deps.Blessing.SetSuspended(f.player, false)
+				deps.Pet.SetSuspended(f.player, false)
 			end
 			if active(f) then
 				restore(f.player)
@@ -549,6 +551,7 @@ function Match.new(
 			for _, f in fighters do
 				f.back = backOf(f.player)
 				deps.Blessing.SetSuspended(f.player, true)
+				deps.Pet.SetSuspended(f.player, true)
 			end
 			for n = 1, mode.maxRounds do
 				local ok, goOn = pcall(playRound, n)
@@ -685,6 +688,7 @@ function Match.new(
 		forfeits[f.key] = true
 		deps.Stat.SetHeld(player, false)
 		deps.Blessing.SetSuspended(player, false)
+		deps.Pet.SetSuspended(player, false)
 		checkForfeit()
 	end
 
@@ -726,6 +730,7 @@ function Match.new(
 		f.released = true
 		deps.Stat.SetHeld(player, false)
 		deps.Blessing.SetSuspended(player, false)
+		deps.Pet.SetSuspended(player, false)
 		restore(player)
 		deps.PlayerState.Set(player, { "arenaLive", "match" }, nil)
 		local back = f.back

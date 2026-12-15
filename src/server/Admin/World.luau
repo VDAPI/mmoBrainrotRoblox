@@ -253,6 +253,12 @@ commands.nodes = function(player, args)
 end
 
 commands.fish = function(player, args)
+	-- owner 2026-12-15: /fish shoal starts a shoal on a random fishing spot of this server
+	if args[1] == "shoal" then
+		local ok = Context.services.ShoalService.Begin(nil)
+		reply(player, if ok then "admin.fish.shoal" else "admin.fish.noShoal")
+		return
+	end
 	if args[1] ~= "auto" then
 		reply(player, "admin.usage.fish")
 		return
@@ -561,7 +567,7 @@ commands.daytime = function(player, args)
 	reply(player, "admin.daytime.ok", { hour = hour })
 end
 
--- /film <shot|set> [delay] | list | stop | crew [stop] (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
+-- /film <shot|set> [delay] | list | stop | crew [stop] | actors [n|line|stop] (promo recordings, 2026-12-10; Admin/Film, Data/FilmShots, client
 -- FilmController): the camera plays ready shots by itself. "prep <shot>" and "end" are FilmController's own steps.
 commands.film = function(player, args)
 	local what = args[1]
@@ -573,6 +579,8 @@ commands.film = function(player, args)
 		return
 	elseif what == "crew" then
 		return Film.Crew(player, args[2])
+	elseif what == "actors" then
+		return Film.Actors(player, args[2]) -- PROMO-AKTORZY: server-driven stand-ins for other players
 	elseif what == "prep" then
 		return Film.Prep(player, args[2])
 	elseif what == "end" then

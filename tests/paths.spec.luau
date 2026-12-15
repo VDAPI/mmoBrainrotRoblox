@@ -1253,6 +1253,9 @@ T.describe("Data: Paths (game)", function()
 			classes[path.class] = true
 		end
 		for classId in classes do
+			if GamePaths.treeOf(classId) then
+				continue -- drzewka 2.0: the new model's checks live in tests/tree.spec
+			end
 			local paths = GamePaths.pathsOf(classId)
 			-- drzewka 2.0: a class in the new model has its shape checked by Data/Paths/Tree.expand and its budget by
 			-- tests/tree.spec; the old rules (11 ROWS, whole direction) are not its rules
@@ -1309,6 +1312,9 @@ T.describe("Data: Paths (game)", function()
 	T.it("skill nodes in SKILL_ROWS for every class (S145)", function()
 		local checked = 0
 		for _, classId in Classes.order do
+			if GamePaths.treeOf(classId) then
+				continue -- drzewka 2.0 (KONTRAKT §3.8): SKILL_ROWS does not apply; a skill may still be missing
+			end
 			for _, path in GamePaths.pathsOf(classId) do
 				for r, row in path.rows do
 					local count = 0
@@ -1345,7 +1351,7 @@ T.describe("Data: Paths (game)", function()
 							T.expect({ key, pl[key] ~= nil, en[key] ~= nil }).toEqual({ key, true, true })
 						end
 					end
-					if r == 1 and n.kind == "skill" then
+					if r == 1 and n.kind == "skill" and not path.tree then
 						local skill = SkillData.get(n.skill or "") :: any
 						local today = TODAY_UNLOCK[n.skill or ""]
 						T.expect({ n.id, today ~= nil and today <= 34 }).toEqual({ n.id, true })

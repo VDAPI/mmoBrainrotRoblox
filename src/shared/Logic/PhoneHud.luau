@@ -110,10 +110,15 @@ PhoneHud.NAVBAR_WIDTH = 236
 -- could show nothing but '+N', and picking one from the list brought nothing back.
 PhoneHud.PANEL_WIDTH = PhoneHud.STACK_WIDTH - PhoneHud.CHIP.w - 6
 PhoneHud.TRACKER_WIDTH = PhoneHud.PANEL_WIDTH
-PhoneHud.PARTY_TILES = 3
+-- audyt-spolecznosc 2026-12-15 (druzyna P2, owner: "4 kafelki 2x2"): the whole party (4 others) as 2 x 2 tiles of
+-- PARTY_TILE (a whole touch target), so a Cleric reaches every member; no '+N' tile any more. The box is two tiles tall;
+-- its first row is the stack line it keeps when the column is short.
+PhoneHud.PARTY_TILES = 4
+PhoneHud.PARTY_COLS = 2
+PhoneHud.PARTY_TILE = 44
 PhoneHud.PARTY_GAP = 3
-PhoneHud.PARTY_MORE = 44
-PhoneHud.PARTY_WIDTH = PhoneHud.PARTY_TILES * (PhoneHud.LINE + PhoneHud.PARTY_GAP) + PhoneHud.PARTY_MORE
+PhoneHud.PARTY_WIDTH = PhoneHud.PARTY_COLS * PhoneHud.PARTY_TILE + (PhoneHud.PARTY_COLS - 1) * PhoneHud.PARTY_GAP
+PhoneHud.PARTY_HEIGHT = 2 * PhoneHud.PARTY_TILE + PhoneHud.PARTY_GAP
 -- The Auto popover (Lure, Auto Hunt, Auto Potion): right of the Auto button over the row, an overlay the player opens.
 PhoneHud.AUTO_POPOVER = table.freeze({ w = 3 * 52 + 4 * 8, h = 52 + 2 * 8 })
 

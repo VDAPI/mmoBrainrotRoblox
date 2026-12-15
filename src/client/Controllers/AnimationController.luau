@@ -85,6 +85,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EmoteClip = require(ReplicatedStorage.Shared.Logic.EmoteClip)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
 local Gait = require(ReplicatedStorage.Shared.Logic.Gait)
+local FilmShots = require(ReplicatedStorage.Shared.Data.FilmShots)
 local Locomotion = require(ReplicatedStorage.Shared.Data.Locomotion)
 local SkillMotions = require(ReplicatedStorage.Shared.Data.SkillMotions)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
@@ -2035,6 +2036,12 @@ local function stepCharacters(dt: number)
 		local model = player.Character
 		if model and rigOf(model) then
 			active[model] = true
+		end
+	end
+	-- PROMO-AKTORZY 2026-12-15: the film actors (Admin/FilmActors) live like player characters
+	for _, item in CollectionService:GetTagged(FilmShots.ACTOR_TAG) do
+		if item:IsA("Model") and rigOf(item) then
+			active[item] = true
 		end
 	end
 	-- S96: riders (the mount's parent) and riders who just dismounted

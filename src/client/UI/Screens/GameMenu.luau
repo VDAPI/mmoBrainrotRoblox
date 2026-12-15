@@ -724,6 +724,8 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 						-- S151: achievement toasts
 						row(scope, 4, "menu.achToasts", toggle(scope, "achToasts", true), "menu.achToasts.info"),
 						row(scope, 5, "menu.mapCloseOnWalk", toggle(scope, "mapCloseOnWalk", true)),
+						-- owner 2026-12-15 ("let everyone shape the HUD"): the pet's ring by the portrait
+						row(scope, 6, "menu.petRing", toggle(scope, "petRing", true), "menu.petRing.info"),
 					},
 				}),
 				codeRow(scope),
@@ -745,20 +747,27 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 								rarityLabel
 							)
 						),
-						row(
-							scope,
-							2,
-							"menu.lootAutoFrom",
-							cycle(
+						-- audit przedmioty-lup 2026-12-15: only with the Auto-loot pass (without it the setting did nothing)
+						scope:Hydrate(
+							row(
 								scope,
-								"lootAutoFrom",
-								0,
-								{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
-								function(use, value)
-									return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
-								end
+								2,
+								"menu.lootAutoFrom",
+								cycle(
+									scope,
+									"lootAutoFrom",
+									0,
+									{ 0, Rarities.UNIQUE, Rarities.HEROIC, Rarities.LEGENDARY, Rarities.MYTHIC },
+									function(use, value)
+										return if value == 0 then Text.get(use, "menu.all") else rarityLabel(use, value)
+									end
+								)
 							)
-						),
+						)({
+							Visible = scope:Computed(function(use): boolean
+								return use(State.Value({ "passes", "autoLoot" })) == true
+							end),
+						}),
 						row(scope, 3, "menu.bindConfirm", toggle(scope, "bindConfirm", true)),
 						row(scope, 4, "menu.sellConfirm", toggle(scope, "sellConfirm", true)),
 					},
@@ -789,21 +798,23 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							"menu.duels.info"
 						),
 						row(scope, 3, "menu.friendAlerts", toggle(scope, "friendAlerts", true)),
-						-- S150: appear offline and who may join my server (FriendService writes the presence entry by them)
+						-- S150: appear offline and who may join my server; 2026-12-15 (audyt-spolecznosc P8): they live in the
+						-- friends window under ⚙, here a link to it
 						row(
 							scope,
 							4,
-							"menu.appearOffline",
-							toggle(scope, "appearOffline", false),
-							"menu.appearOffline.info"
-						),
-						row(
-							scope,
-							5,
-							"menu.friendJoin",
-							cycle(scope, "friendJoin", "friends", { "friends", "none" }, function(use, value)
-								return Text.get(use, `menu.friendJoin.{value}`)
-							end, { "menu.friendJoin.friends", "menu.friendJoin.none" })
+							"menu.friendSettings",
+							Button(scope, {
+								Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
+								TextSize = Theme.TextSize.Small,
+								Text = Text.T(scope, "menu.friendSettings.open"),
+								OnClick = function()
+									local open = _extra and _extra.OpenWindow
+									if open then
+										open("friends")
+									end
+								end,
+							})
 						),
 						-- S132: the server writes the setting and changes the look
 						row(
@@ -813,6 +824,21 @@ local function GameMenu(scope: Scope, close: () -> (), _extra: Extra?): Fusion.C
 							toggle(scope, "robloxAvatar", false),
 							"menu.robloxAvatar.hint"
 						),
+						-- audit czat 2026-12-15: speech bubbles (the (i) lists the chat commands), party loot lines, larger text
+						row(scope, 6, "menu.chatBubbles", toggle(scope, "chatBubbles", true), "menu.chat.info"),
+						row(scope, 7, "menu.chatLoot", toggle(scope, "chatLoot", true), "menu.chatLoot.info"),
+						row(scope, 8, "menu.chatBig", toggle(scope, "chatBig", false)),
+						-- audit 2026-12-15 (handel P6): who may invite me to trade (TradeService)
+						row(
+							scope,
+							9,
+							"menu.tradeFrom",
+							cycle(scope, "tradeFrom", "all", { "all", "friends", "none" }, function(use, value)
+								return Text.get(use, `menu.tradeFrom.{value}`)
+							end, { "menu.tradeFrom.all", "menu.tradeFrom.friends", "menu.tradeFrom.none" })
+						),
+						-- 2026-12-15: the chat line of a party finder listing for my level
+						row(scope, 10, "menu.finderChat", toggle(scope, "finderChat", true)),
 					},
 				}),
 				Section.new(scope, {

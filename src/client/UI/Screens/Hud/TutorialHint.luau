@@ -25,7 +25,8 @@ type UsedAs<T> = Fusion.UsedAs<T>
 
 -- What the tile shows (texts already in the viewer's language).
 -- `veteran` (S155b): the account knows the game (Logic/Tutorial.veteran): the skip button says "I know the game, skip".
-export type View = { caption: string, text: string, key: string?, finale: boolean, veteran: boolean? }
+-- `goal` (start-R02, audit P8): the closing card's one line of the next goal, in brass under the text.
+export type View = { caption: string, text: string, key: string?, finale: boolean, veteran: boolean?, goal: string? }
 -- The arrow: a glyph (▼ ▲ ◀ ▶) and its centre in the layer (next to the tile, towards the element).
 export type Arrow = { glyph: string, position: UDim2 }
 
@@ -261,10 +262,35 @@ local function TutorialHint(scope: Scope, props: Props): Api
 						TextYAlignment = Enum.TextYAlignment.Top,
 						ZIndex = 52,
 					}),
+					-- start-R02 (P8): the closing card's next goal
+					scope:New("TextLabel")({
+						Name = "Goal",
+						LayoutOrder = 3,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						BackgroundTransparency = 1,
+						Visible = scope:Computed(function(use): boolean
+							local v = view(use)
+							return v ~= nil and v.goal ~= nil and v.goal ~= ""
+						end),
+						Text = scope:Computed(function(use): string
+							local v = view(use)
+							return if v and v.goal then v.goal else ""
+						end),
+						TextWrapped = true,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = scope:Computed(function(use): number
+							return if use(compact) then Theme.TextSize.Small else Theme.TextSize.Body
+						end),
+						TextColor3 = Theme.Brass.Bright,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+						ZIndex = 52,
+					}),
 					-- skip with a one-click confirmation (not on the closing hint; a phone's is in the caption row)
 					scope:New("Frame")({
 						Name = "Skip",
-						LayoutOrder = 3,
+						LayoutOrder = 4,
 						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 						BackgroundTransparency = 1,
 						Active = false,

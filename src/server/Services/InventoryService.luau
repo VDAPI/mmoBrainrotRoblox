@@ -292,6 +292,10 @@ local function splitStack(player: Player, from: number, amount: number): (boolea
 end
 
 local function sortInventory(player: Player): (boolean, string?)
+	-- audit 2026-12-15: never during a trade (sorting merges stacks, a stack on the table could vanish from it)
+	if tradeLocked[player] then
+		return false, "trade.error.locked"
+	end
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"

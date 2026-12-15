@@ -82,6 +82,7 @@ export type Reward = {
 	minLevel: number?, -- S149b: the reward level (the "level" reason's text)
 	share: number?, -- S149c: the own share of all contribution points, percent
 	factor: number?, -- S149c: the contribution factor of the Legendary, Mythic and named chances
+	failPhase: number?, -- audit lochy R01 P3: the boss left in this phase (the consolation, no item)
 }
 
 export type Props = {
@@ -393,8 +394,23 @@ local function BossReward(scope: Scope, props: Props): Instance
 					Theme.Fonts.BodyBold
 				)
 			)
+			-- audit lochy R01 P3: the boss left: the consolation's line instead of the chances
+			if reward.failPhase then
+				table.insert(
+					worldLines,
+					label(
+						3,
+						Text.T(scope, "worldboss.rewardCard.consolation", {
+							phase = reward.failPhase,
+							pct = math.floor(WorldBoss.failMul(reward.failPhase) * 100 + 0.5),
+						}),
+						Theme.Paper.TextMuted,
+						Theme.TextSize.Small,
+						Theme.Fonts.BodyMedium
+					)
+				)
 			-- S149c: the own contribution and the factor of the chances
-			if reward.share and reward.factor then
+			elseif reward.share and reward.factor then
 				-- "12,5" and "×1,25" in Polish (format.decimal)
 				local function decimal(text: string): Fusion.Computed<string>
 					return scope:Computed(function(use): string
@@ -498,7 +514,10 @@ end
 -- there is none) and the accent colour.
 local function summary(reward: Reward): (string, string, Color3)
 	local boss = if reward.boss then Bosses.get(reward.boss) else nil
-	local title = Text.now("dungeon.reward.title", { boss = if boss then Text.now(boss.nameKey) else "" })
+	local title = Text.now(
+		if reward.failPhase then "worldboss.rewardCard.leftTitle" else "dungeon.reward.title",
+		{ boss = if boss then Text.now(boss.nameKey) else "" }
+	)
 	if reward.world and reward.reason then
 		return title, Text.now("worldboss.rewardCard.none"), Theme.Iron.Danger
 	elseif reward.gotMyth then

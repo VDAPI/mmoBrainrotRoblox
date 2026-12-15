@@ -35,6 +35,9 @@
 -- seconds off the running cooldowns of the pool's other skills; services.Interrupt (Rebuke) ends a player's channel with
 -- Logic/Channel event "interrupt". Prayer's 5B dice need no Roll of the Dice node (prayerDice reads the skill's rank limit
 -- at the level, the Healer has Prayer since S145).
+-- Cleric A (package G1, Logic/HealerTrunk): Steady Hand (hook uninterruptible, Logic/Channel.resists) keeps a channel
+-- through damage and Rebuke; Calm Breath (hook idleRegen) multiplies the mana regeneration while no channel runs and
+-- the last cast is HEALER.idleSeconds old (ResourceService.SetManaRegenFactor; rt.lastCast, server time).
 -- Cooldowns replicate as state branch `skills` = { cd = { [skillId] = readyAt }, gcd = readyAt, channel? }
 -- (server time), so the client draws the cooldown sweep.
 
@@ -47,10 +50,18 @@ local Shared = ReplicatedStorage.Shared
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Banner = require(script.Parent.Parent.Skills.Banner)
+local Bastion = require(script.Parent.Parent.Skills.Bastion)
 local Burn = require(Shared.Logic.Burn)
 local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
+local Dice = require(script.Parent.Parent.Skills.Dice)
 local Faith = require(Shared.Logic.Faith)
+local Falcon = require(Shared.Logic.Falcon)
+local HealerTrunk = require(Shared.Logic.HealerTrunk)
+local HunterMarksman = require(Shared.Logic.HunterMarksman)
+local HunterRules = require(Shared.Data.HunterRules)
+local HunterScout = require(Shared.Logic.HunterScout)
+local Hammer = require(Shared.Logic.Hammer)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(script.Parent.Parent.Skills.Companion)
 local Context = require(script.Parent.Parent.Skills.Context)
@@ -61,6 +72,12 @@ local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
 local Push = require(script.Parent.Parent.Skills.Push)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
+local PartyLuck = require(Shared.Logic.PartyLuck)
+local Roll = require(Shared.Logic.Roll)
+local SkillCharges = require(Shared.Logic.SkillCharges)
+local Spring = require(Shared.Logic.Spring)
+local SpringRoad = require(script.Parent.Parent.Skills.Spring)
+local TutorialRaid = require(script.Parent.Parent.TutorialRaid)
 local Offense = require(script.Parent.Parent.Skills.Types.Offense)
 local SkillData = require(Shared.Data.Skills)
 local SkillMotions = require(Shared.Data.SkillMotions)
@@ -69,6 +86,7 @@ local Support = require(script.Parent.Parent.Skills.Types.Support)
 local Types = require(Shared.Types)
 
 local log = Log.new("SkillService")
+local SCOUT = HunterRules.Scout -- Hunter A P6d: Quick Mark, Retreat / Elusive charges
 
 local SkillService = {
 	Name = "SkillService",
@@ -161,6 +179,11 @@ type Runtime = {
 	extend: { [string]: { seconds: number, max: number, added: number } },
 	-- S80 review: empowered uses taken by casts whose hit has not landed yet (a hit delay longer than the GCD)
 	empowerPending: number,
+	-- Kaplan A I1 (Roll after Roll, behaviour cdCharges): charges per skillId (Logic/Roll), published as
+	-- { "skills", "charges", skillId } = { n, max, at, cd }; `cooldowns` keeps the time the next one is castable
+	charges: { [string]: { state: Roll.Charges, max: number, cd: number } },
+	-- Cleric A G1 (Calm Breath): server time of the last cast or channel end (nil = none yet)
+	lastCast: number?,
 }
 
 local runtimes: { [Player]: Runtime } = {}
@@ -172,6 +195,19 @@ local chargeHolders: { [Player]: boolean } = {}
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
+end
+
+-- Kaplan A I2 (Eternal Wheel): how often the automatic rolls are checked (the hook autoRoll sets their interval)
+local AUTO_ROLL_POLL = 0.5
+
+-- Kaplan A I1: every die face name of the roll skills (SetDiceFace accepts these)
+local DICE_FACES: { [string]: boolean } = {}
+for _, def in SkillData.byId do
+	for _, effect in def.effects or {} do
+		if effect.face then
+			DICE_FACES[effect.face] = true
+		end
+	end
 end
 
 local function runtime(player: Player): Runtime
@@ -188,6 +224,7 @@ local function runtime(player: Player): Runtime
 			reload = 0,
 			extend = {},
 			empowerPending = 0,
+			charges = {},
 		}
 		runtimes[player] = rt
 	end
@@ -328,6 +365,7 @@ function SkillService.SetNoCooldowns(player: Player, enabled: boolean)
 	rt.noCooldowns = enabled
 	if enabled then
 		table.clear(rt.cooldowns)
+		table.clear(rt.charges)
 		rt.gcd = 0
 		PlayerStateService.Set(player, { "skills" }, { cd = {}, gcd = 0, cdr = rt.cdr, reload = rt.reload })
 	end
@@ -359,6 +397,47 @@ local function publishCooldowns(player: Player)
 	local rt = runtime(player)
 	PlayerStateService.Set(player, { "skills", "cd" }, table.clone(rt.cooldowns))
 	PlayerStateService.Set(player, { "skills", "gcd" }, rt.gcd)
+	-- Kaplan A I1: charges (Roll after Roll); the client counts the ones back since from `at` and `cd`
+	local charges: { [string]: { [string]: number } } = {}
+	for id, entry in rt.charges do
+		charges[id] = { n = entry.state.stored, max = entry.max, at = entry.state.readyAt, cd = entry.cd }
+	end
+	PlayerStateService.Set(player, { "skills", "charges" }, charges)
+end
+
+-- Kaplan A I1 (Roll after Roll): the cooldown of a skill with charges follows its charges (castable while one is
+-- ready). A changed cooldown elsewhere (zeal) is honoured by the cast (castCharges).
+local function syncCharges(rt: Runtime, skillId: string, t: number)
+	local entry = rt.charges[skillId]
+	if not entry then
+		return
+	end
+	Roll.chargesNow(entry.state, t, entry.cd, entry.max)
+	local ready = Roll.nextReady(entry.state, t)
+	rt.cooldowns[skillId] = if ready > t then ready else nil
+end
+
+-- Spends a charge of a cast (cooldown just computed). Without cdCharges (> 1) the skill's charges are dropped and the
+-- plain cooldown is set.
+local function castCharges(rt: Runtime, skillId: string, t: number, cooldown: number, max: number?)
+	if not max or max <= 1 then
+		rt.charges[skillId] = nil
+		rt.cooldowns[skillId] = t + cooldown
+		return
+	end
+	local entry = rt.charges[skillId]
+	if not entry then
+		entry = { state = Roll.newCharges(max), max = max, cd = cooldown }
+		rt.charges[skillId] = entry
+	end
+	entry.max = max
+	entry.cd = cooldown
+	if not Roll.chargeCast(entry.state, t, cooldown, max) then
+		-- the cast check passed: another source shortened the cooldown, so the charge is back now
+		entry.state.readyAt = t
+		Roll.chargeCast(entry.state, t, cooldown, max)
+	end
+	syncCharges(rt, skillId, t)
 end
 
 -- Ends one skill's cooldown at once (Carnage kills reset Charge and Blade Whirl, ROZWOJ 10.4). The GCD stays.
@@ -370,6 +449,7 @@ function SkillService.ResetCooldown(player: Player, skillId: string): boolean
 		return false
 	end
 	rt.cooldowns[skillId] = nil
+	rt.charges[skillId] = nil -- Kaplan A I1: full charges
 	publishCooldowns(player)
 	return true
 end
@@ -380,12 +460,39 @@ function SkillService.ReduceCooldown(player: Player, skillId: string, seconds: n
 	if not rt or rt.noCooldowns or seconds <= 0 then
 		return
 	end
+	local entry = rt.charges[skillId]
+	if entry then
+		-- Kaplan A I1: the charge being restored comes back sooner
+		local t = now()
+		Roll.chargeReduce(entry.state, t, seconds)
+		syncCharges(rt, skillId, t)
+		publishCooldowns(player)
+		return
+	end
 	local ready = rt.cooldowns[skillId]
 	if not ready then
 		return
 	end
 	rt.cooldowns[skillId] = math.max(now(), ready - seconds)
 	publishCooldowns(player)
+end
+
+-- Kapłan A (pakiet C, Forge of Wrath): shortens every running cooldown (charges too) by `seconds`. The GCD stays.
+function SkillService.ReduceCooldowns(player: Player, seconds: number)
+	local rt = runtimes[player]
+	if not rt or rt.noCooldowns or seconds <= 0 then
+		return
+	end
+	local ids: { [string]: boolean } = {}
+	for id in rt.cooldowns do
+		ids[id] = true
+	end
+	for id in rt.charges do
+		ids[id] = true
+	end
+	for id in ids do
+		SkillService.ReduceCooldown(player, id, seconds)
+	end
 end
 
 -- Arcane Charges (S80) ---------------------------------------------------------------------------------------
@@ -427,16 +534,36 @@ end
 -- S70 (Prayer 5B, ROZWOJ 9.4): Roll of the Dice as the player would cast it (rank from the level, at least 1, their
 -- breakpoint choices and nodes), one face for half its duration; works without knowing the skill.
 local function prayerDice(ctx: Context.Ctx)
-	local dice = SkillData.get("fortuneDice")
-	if not dice then
-		return
+	local diceCtx = Context.diceFor(ctx.player, ctx.character, ctx.caster, ctx.root)
+	if diceCtx then
+		diceCtx.rollDice({ half = true })
 	end
-	local player = ctx.player
-	local char = ctx.character
-	local rank = math.max(1, Skills.rankAt(dice, char.level))
-	local def, behaviour = Paths.effectiveFor(char, dice.id, Paths.weaponTypesOf(char.equipment), rank)
-	local diceCtx = Context.new(player, def, rank, char, ctx.caster, ctx.root, services, behaviour)
-	diceCtx.rollDice({ half = true })
+end
+
+-- Cleric A, Last Ward (Skills/Bastion.autoShield): the Cleric's Shield of Faith (BASTION.autoSkill) as it would cast
+-- it (its rank, at least 1; its breakpoints and nodes) on `target` alone, free: no second or extra targets, no cost, no
+-- cooldown. True when it was cast.
+local function autoShieldCast(cleric: Player, target: any): boolean
+	local char = character(cleric)
+	local base = SkillData.get(SkillData.BASTION.autoSkill)
+	local caster = EntityService.GetPlayerEntity(cleric)
+	local model = cleric.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not char or not base or base.class ~= char.class or not caster or not root then
+		return false
+	end
+	local rank = Paths.skillRank(char, base.id)
+	if rank <= 0 then
+		rank = math.max(1, Skills.rankAt(base, char.level))
+	end
+	local def, behaviour = Paths.effectiveFor(char, base.id, Paths.weaponTypesOf(char.equipment), rank)
+	local bp = table.clone(behaviour)
+	bp.secondTarget = nil
+	bp.extraTargets = nil
+	local ctx = Context.new(cleric, def, rank, char, caster, root, services, bp)
+	ctx.target = target
+	local handler = Support[def.type]
+	return handler ~= nil and (handler(ctx))
 end
 
 -- Evocation / Prayer after the full channel: mana back (Prayer also to the party), Prayer 5B's dice and (S80,
@@ -486,6 +613,7 @@ local function closeChannel(player: Player, completed: boolean, reason: string?,
 	end
 	rt.channel = nil
 	rt.channelToken += 1
+	rt.lastCast = now() -- G1 Calm Breath: the idle time starts when the channel ends
 	PlayerStateService.Set(player, { "skills", "channel" }, nil)
 	-- S79 Master Mind: only this channel's guard entry (StatusEffectService.Remove by skillId)
 	local guard = channel.guard
@@ -558,6 +686,7 @@ function SkillService.ResetAllCooldowns(player: Player)
 	end
 	interruptChannel(player, nil, false)
 	table.clear(rt.cooldowns)
+	table.clear(rt.charges)
 	rt.gcd = 0
 	publishCooldowns(player)
 end
@@ -812,11 +941,26 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 			skill.radius = grown
 		end
 	end
+	-- Hunter A P6b (King's Arrow, Logic/HunterMarksman.aimTime): the S3 of either pool aims shorter
+	if (skill.castTime or 0) > 0 and skill.role == "S3" and CombatService.Hook(player, "marksKingsArrow") > 0 then
+		skill = table.clone(skill)
+		skill.castTime = HunterMarksman.aimTime(skill.castTime :: number)
+	end
 	local caster = EntityService.GetPlayerEntity(player)
 	local model = player.Character
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not caster or not root or ResourceService.IsDead(player) then
 		return false, "error.wrongPhase"
+	end
+	-- Kapłan A (pakiet C, Logic/Hammer): full Embers make this cast of the ember skill free and its radius larger
+	local embers = Hammer.spendsEmbers(skillId)
+		and Hammer.emberFull(
+			StatusEffectService.StacksFrom(caster, "embers", player, Hammer.EMBER_KEY),
+			SkillService.PassiveHook(player, Hammer.HOOKS.embers)
+		)
+	if embers and skill.radius then
+		skill = table.clone(skill)
+		skill.radius = Hammer.emberRadius(skill.radius :: number)
 	end
 	if StatusEffectService.IsDisabled(caster) then
 		return false, "cast.error.disabled"
@@ -853,7 +997,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		point = v
 	end
 	local offensive = Skills.offensive(skill) -- S74
-	if offensive and ZoneService.GetPvpZone(player) == "green" then
+	-- start-R02: the goblin raid of a new character's first minutes is fought in the city (server/TutorialRaid)
+	if offensive and ZoneService.GetPvpZone(player) == "green" and not TutorialRaid.active(player) then
 		return false, "cast.error.safeZone"
 	end
 	if skill.target == "enemy" then
@@ -862,10 +1007,18 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		local isEnemy = (target.kind == "monster" and target.monster and target.monster:IsAlive())
 			or (target.kind == "player" and target.player and (PvpService.CanAttack(player, target.player)))
-		if not isEnemy then
+		-- Hunter A P4 (Falcon Shield, HunterRules.Falcon): Dive on an ally of the help group shields them
+		local allyDive = not isEnemy
+			and skill.needsFalcon == true
+			and target.kind == "player"
+			and target.player ~= nil
+			and not ResourceService.IsDead(target.player)
+			and PartyService.AreAllies(player, target.player)
+			and CombatService.Hook(player, "diveShield") > 0
+		if not isEnemy and not allyDive then
 			return false, "cast.error.invalidTarget"
 		end
-		if CombatService.OverCap(player, target) then
+		if isEnemy and CombatService.OverCap(player, target) then
 			return false, "cast.error.overLevel" -- S157 (Logic/LevelLock)
 		end
 		-- 2026-12-11: measured to the target's body, not its centre (a huge boss's centre is ~25 studs up)
@@ -890,6 +1043,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 	end
 
+	-- Hunter A P4 (Dive): the caster's falcon; with the permanent falcon's node a Dive out of combat releases it now
+	if skill.needsFalcon and not Companion.ready(player, true) then
+		return false, "cast.error.noFalcon"
+	end
+
 	-- S80 (ROZWOJ 12.5): Arcane Charges now; a weapon change (or the end of combat) takes them off
 	local charges = chargesOf(player, caster)
 	if StatusEffectService.Stacks(caster, "arcaneCharge") > 0 and (charges == 0 or not chargesEnabled(char)) then
@@ -903,6 +1061,9 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		charges = charges, -- S80: Skills.cost counts them for damaging spells only
 	}
 	local cost = Skills.cost(skill, rank, char.level, char.class, costMods)
+	if embers then
+		cost = 0
+	end
 	local resource = skill.resource
 	-- S79 (resonance): the mana share before this cast pays (also with infinite resources)
 	local _, manaBefore = ResourceService.Get(player)
@@ -935,6 +1096,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
+			local entry = rt.charges[skillId]
+			if entry then
+				Roll.chargeRefund(entry.state, entry.max) -- Kaplan A I1
+			end
 			rt.gcd = 0
 			publishCooldowns(player)
 		end
@@ -947,6 +1112,10 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		end
 		if not rt.noCooldowns then
 			rt.cooldowns[skillId] = nil
+			local entry = rt.charges[skillId]
+			if entry then
+				Roll.chargeRefund(entry.state, entry.max) -- Kaplan A I1
+			end
 			publishCooldowns(player)
 		end
 	end
@@ -965,6 +1134,11 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 	ctx.target = target
 	ctx.point = point
 	ctx.manaFraction = manaFraction
+	if embers then
+		-- Kapłan A (pakiet C): the Embers are spent by this cast (it adds none)
+		StatusEffectService.TakeStacks(caster, "embers", player, Hammer.EMBER_KEY)
+		ctx.embersSpent = true
+	end
 	ctx.costMods = costMods
 	-- S80 (ROZWOJ 12.5): a snapshot of the charges and empowered for every hit of this cast (waves, echo, splash,
 	-- the Torrent's ticks)
@@ -991,7 +1165,21 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		rt.gcd = t + SkillData.GCD
 		-- S144 (Logic/Crossbow): Quick Reload on the Crossbow's skills only
 		local cooldown = Skills.cooldown(skill, rank, Crossbow.cdrFor(skill.pool, rt.cdr, rt.reload), behaviour)
-		rt.cooldowns[skillId] = t + cooldown
+		-- Hunter A P6d (Logic/HunterScout): Quick Mark (markFast) on the Hunter's Mark
+		if skillId == SCOUT.MARK_SKILL then
+			cooldown = HunterScout.markCooldown(cooldown, CombatService.Hook(player, "markFast"))
+		end
+		-- Kaplan A I1: Roll after Roll; F: Twin Springs (zoneLimit) gives its fields as charges (Logic/Spring.charges).
+		-- Hunter A P6d (Logic/SkillCharges): Retreat / Elusive add Disengage charges (disengageCharges hook)
+		local chargeHook = SkillCharges.hookFor(SCOUT.CHARGE_HOOKS, skillId)
+		local castMax = if chargeHook
+			then SkillCharges.count(
+				Spring.charges(behaviour),
+				CombatService.Hook(player, chargeHook),
+				SCOUT.maxDisengageCharges
+			)
+			else Spring.charges(behaviour)
+		castCharges(rt, skillId, t, cooldown, castMax)
 		ctx.cooldown = cooldown -- S76: critCdr shortens this
 		publishCooldowns(player)
 	end
@@ -1096,7 +1284,8 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 		finished()
 		return true, nil
 	end
-	local handler = HANDLERS[skill.type]
+	-- Hunter A P4: a falcon skill (Dive) is the falcon's own handler, whatever its target type
+	local handler = if skill.needsFalcon then Support.falconDive else HANDLERS[skill.type]
 	if not handler then
 		refund()
 		return false, "error.internal"
@@ -1194,7 +1383,48 @@ local function cast(player: Player, skillId: string, targetId: string?, aim: any
 end
 
 function SkillService.Cast(player: Player, skillId: string, targetId: string?, aim: Vector3?): (boolean, string?)
-	return cast(player, skillId, targetId, aim)
+	local ok, err = cast(player, skillId, targetId, aim)
+	if ok then
+		runtime(player).lastCast = now() -- G1 Calm Breath
+	end
+	return ok, err
+end
+
+-- Cleric A G1 (Calm Breath): ResourceService's mana regeneration factor of `player`.
+local function manaRegenFactor(player: Player): number
+	local hook = SkillService.PassiveHook(player, HealerTrunk.HOOKS.idleRegen)
+	if hook <= 0 then
+		return 1
+	end
+	local rt = runtimes[player]
+	local last = rt and rt.lastCast
+	return HealerTrunk.manaRegenMul(hook, if last then now() - last else nil, rt ~= nil and rt.channel ~= nil)
+end
+
+-- Cleric A G1 (Steady Hand): the uninterruptible hook keeps `player`'s channel through `event` (Logic/Channel.resists).
+local function steady(player: Player, event: Channel.Event): boolean
+	return Channel.resists(event, SkillService.PassiveHook(player, HealerTrunk.HOOKS.uninterruptible))
+end
+
+-- Hunter A P4 (the Falconer's permanent falcon, Services/HunterFalconService): a Context of `skillId` as the player
+-- would cast it now, also without knowing it (the Crossbow, the Bow's Falcon not bought): the bought rank, else the
+-- rank the character's level allows, at least 1 (Logic/Falcon.rank), with their breakpoint choices and nodes. Nil
+-- without a character of the skill's class, a body or an entity.
+function SkillService.ContextFor(player: Player, skillId: string): Context.Ctx?
+	local char = character(player)
+	local def = SkillData.get(skillId)
+	if not char or not def or def.class ~= char.class then
+		return nil
+	end
+	local caster = EntityService.GetPlayerEntity(player)
+	local model = player.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not caster or not root then
+		return nil
+	end
+	local rank = Falcon.rank(Paths.skillRank(char, skillId), Skills.rankAt(def, char.level))
+	local skill, behaviour = Paths.effectiveFor(char, skillId, Paths.weaponTypesOf(char.equipment), rank)
+	return Context.new(player, skill, rank, char, caster, root, services, behaviour)
 end
 
 -- S140 Phoenix Heart ---------------------------------------------------------------------------------------------
@@ -1298,7 +1528,11 @@ function SkillService.Init(registry)
 		Interrupt = function(target: Player): boolean
 			local rt = runtimes[target]
 			local channel = rt and rt.channel
-			if not channel or not (Channel.stops(channel.kind, "interrupt", channel.def)) then
+			if
+				not channel
+				or steady(target, "interrupt")
+				or not (Channel.stops(channel.kind, "interrupt", channel.def))
+			then
 				return false
 			end
 			closeChannel(target, false, "cast.interrupted", false)
@@ -1309,6 +1543,7 @@ function SkillService.Init(registry)
 		end,
 		PassiveHook = SkillService.PassiveHook,
 		ReduceCooldown = SkillService.ReduceCooldown, -- S76: critCdr
+		ReduceCooldowns = SkillService.ReduceCooldowns, -- Kapłan A (pakiet C): Forge of Wrath
 		WeaponElement = weaponElement,
 		WeaponSpeed = weaponSpeed,
 	}
@@ -1321,6 +1556,7 @@ function SkillService.Init(registry)
 	CombatService.RegisterHookProvider(SkillService.PassiveHook)
 	-- S140: Phoenix Heart before Guardian Angel (an angel then stays for the next lethal blow)
 	ResourceService.SetDamageFilter(phoenixFilter, ResourceService.FilterPriority.phoenixHeart)
+	ResourceService.SetManaRegenFactor(manaRegenFactor) -- Cleric A G1 (Calm Breath)
 end
 
 function SkillService.Start()
@@ -1360,6 +1596,49 @@ function SkillService.Start()
 			end
 		end
 	end)
+	-- Kaplan A I2 (Eternal Wheel, hook autoRoll = seconds): while the Cleric fights, the party within the dice's
+	-- radius gets a face every that many seconds (Roll of the Dice as they would cast it); the Cleric gets none
+	task.spawn(function()
+		while true do
+			task.wait(AUTO_ROLL_POLL)
+			for _, player in Players:GetPlayers() do
+				local interval = SkillService.PassiveHook(player, "autoRoll")
+				local char = if interval > 0 then character(player) else nil
+				local entity = if char then EntityService.GetPlayerEntity(player) else nil
+				local model = player.Character
+				local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if
+					char
+					and entity
+					and root
+					and not ResourceService.IsDead(player)
+					and ResourceService.InCombat(player)
+					and Dice.autoDue(player, interval)
+				then
+					local diceCtx = Context.diceFor(player, char, entity, root)
+					if diceCtx then
+						diceCtx.rollDice({ exclude = player })
+					end
+				end
+			end
+		end
+	end)
+	-- Kaplan A I2 (Shared Chance, dice bp.rollSharedCrit): an ally's crit gives mana to the Cleric whose face they hold
+	CombatService.Crit:Connect(function(player: Player)
+		Dice.onCrit(player, function(ally: Player, caster: Player, skillId: string): boolean
+			local entity = EntityService.GetPlayerEntity(ally)
+			return entity ~= nil and StatusEffectService.HasSkillFrom(entity, caster, skillId)
+		end, function(caster: Player, spec: PartyLuck.SharedCrit, lastAt: number?, t: number): number
+			if ResourceService.IsDead(caster) then
+				return 0
+			end
+			local mana = PartyLuck.sharedMana(StatService.GetValue(caster, "maxMana"), spec, lastAt, t)
+			if mana > 0 then
+				ResourceService.Add(caster, "mana", mana)
+			end
+			return mana
+		end)
+	end)
 	-- S72 Carnage (ROZWOJ 10.4): the killing blow of a player under Carnage ends the cooldowns of its reset skills.
 	-- One boss has no kills, so there only the Fury bonus works; boss helpers are ordinary kills.
 	CombatService.MonsterKilled:Connect(function(info)
@@ -1394,6 +1673,33 @@ function SkillService.Start()
 		end
 		return ok, err
 	end)
+	-- Kaplan A I1 (Die in Hand): an ally rerolls the face of their last roll once
+	Net.Handle("RerollDice", function(player: Player): (boolean, string?)
+		if not character(player) or ResourceService.IsDead(player) then
+			return false, "error.wrongPhase"
+		end
+		return Dice.reroll(player)
+	end)
+	-- Kaplan A I1 (Loaded Dice): the favourite face of the player's dice (a face of a roll skill), "" = none
+	Net.Handle("SetDiceFace", function(player: Player, face: string): (boolean, string?)
+		local char = character(player)
+		if not char then
+			return false, "error.wrongPhase"
+		end
+		if face ~= "" and not DICE_FACES[face] then
+			return false, "error.badRequest"
+		end
+		local value: string? = if face == "" then nil else face
+		if char.diceFace ~= value then
+			PlayerStateService.Set(player, { "character", "diceFace" }, value)
+		end
+		return true, nil
+	end)
+	Dice.SetPublisher(function(player: Player, view: { [string]: any })
+		if PlayerStateService.HasState(player) and PlayerStateService.Get(player, { "skills" }) ~= nil then
+			PlayerStateService.Set(player, { "skills", "dice" }, view)
+		end
+	end)
 	-- S56: the one-time "character progression has changed" notice was seen.
 	Net.On("AckRework", function(player: Player)
 		if character(player) then
@@ -1412,13 +1718,26 @@ function SkillService.Start()
 			-- S70: Logic/Channel decides (Prayer 10B steadfast keeps praying)
 			-- S76: never an aim (Channel.stops "castTime")
 			local channel = runtime(player).channel
-			if channel and (Channel.stops(channel.kind, "damage", channel.def)) then
+			if channel and not steady(player, "damage") and (Channel.stops(channel.kind, "damage", channel.def)) then
 				interruptChannel(player, "cast.interrupted")
 			end
+			-- Cleric A, Last Ward: an allied Cleric's free Shield of Faith below the hook % of max HP
+			Bastion.autoShield(services, player, autoShieldCast)
+		end
+	end)
+	-- Cleric A, Warden: a shield after Guardian Angel's or a Bastion shield's save (Skills/Bastion.warden)
+	StatusEffectService.ShieldSaved:Connect(function(player: Player, caster: Player?)
+		Bastion.warden(services, player, caster)
+	end)
+	-- Cleric A, Dew: a heal over time's tick returns mana to its healer (Skills/Spring.manaTick)
+	StatusEffectService.Ticked:Connect(function(_entity: any, effect: any, amount: number?)
+		if effect.kind == "hot" and amount then
+			SpringRoad.manaTick(services, effect.source, effect.skillId, amount)
 		end
 	end)
 	-- S70: Guardian Angel left the player at 1 HP
 	StatusEffectService.AngelSaved:Connect(function(player: Player, caster: Player?)
+		Bastion.warden(services, player, caster) -- Cleric A, Warden
 		local entity = EntityService.GetPlayerEntity(player)
 		if not entity then
 			return
@@ -1438,10 +1757,12 @@ function SkillService.Start()
 		local rt = runtime(player)
 		table.clear(rt.cooldowns)
 		table.clear(rt.extend)
+		table.clear(rt.charges)
 		rt.gcd = 0
 		rt.cdr = Skills.cooldownReduction(CombatService.Hook(player, "cooldownReduction"))
 		rt.reload = CombatService.Hook(player, "quickReload")
 		PlayerStateService.Set(player, { "skills" }, { cd = {}, gcd = 0, cdr = rt.cdr, reload = rt.reload })
+		Dice.publish(player) -- Kaplan A I1: the Coin's next face survives a respawn
 	end)
 	CharacterService.CharacterLeaving:Connect(function(player: Player)
 		hookCache[player] = nil
@@ -1461,6 +1782,9 @@ function SkillService.Start()
 		settling[player] = nil -- S96
 		poolLock[player] = nil -- S137
 		phoenixReady[player] = nil -- S140
+		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
+		Dice.forget(player) -- Kaplan A I1
+		SpringRoad.forget(player) -- Cleric A F: Dew's window, Twin Springs' fields
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

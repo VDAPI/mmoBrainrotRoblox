@@ -10,6 +10,9 @@
 -- Crew mode (/film crew, AdminClient "film" { crew }): the character fights the nearest boss by itself (stands round
 -- it, steps to another spot now and then, casts Data/FilmShots.crew skills of its class in turn) until "crewStop"; on
 -- the leader's client it waits while the camera plays a shot that is not a boss shot.
+-- Actors (/film actors, PROMO-AKTORZY 2026-12-15, Admin/FilmActors): { actorCast } plays an actor's skill (the motion
+-- and the pieces of VfxController.Preview, on the boss or on an ally for a heal); { actorLine } plays the emote of
+-- every figure of the line (AnimationController.Emote).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,6 +43,8 @@ local FilmController = {
 		"SkillController",
 		"TargetController",
 		"SettingsController",
+		"VfxController",
+		"AnimationController",
 	},
 }
 
@@ -66,6 +71,8 @@ local WindowManager: any
 local SkillController: any
 local TargetController: any
 local SettingsController: any
+local VfxController: any
+local AnimationController: any
 
 local current: Run? = nil
 local overlay: Frame? = nil
@@ -723,6 +730,49 @@ local function startCrew(slot: number, of: number, seconds: number)
 	end)
 end
 
+-- Actors -----------------------------------------------------------------------------------------------------------
+
+-- The monster model of an entity id (Workspace.Monsters, attribute EntityId), or nil.
+local function monsterModel(entityId: any): Model?
+	local folder = Workspace:FindFirstChild("Monsters")
+	if type(entityId) ~= "string" or not folder then
+		return nil
+	end
+	for _, model in folder:GetChildren() do
+		if model:IsA("Model") and model:GetAttribute("EntityId") == entityId then
+			return model
+		end
+	end
+	return nil
+end
+
+local function isModel(v: any): boolean
+	return typeof(v) == "Instance" and v:IsA("Model") and v.Parent ~= nil
+end
+
+-- { m = actor model, s = skill id, t = boss entity id?, a = ally model? }
+local function actorCast(data: any)
+	if type(data) ~= "table" or not isModel(data.m) or type(data.s) ~= "string" then
+		return
+	end
+	local target = monsterModel(data.t)
+	local ally = if isModel(data.a) then data.a else nil
+	VfxController.Preview(data.m, data.s, target, ally)
+end
+
+-- { models = { Model }, emotes = { string } }: one emote per figure.
+local function actorLine(data: any)
+	if type(data) ~= "table" or type(data.models) ~= "table" or type(data.emotes) ~= "table" then
+		return
+	end
+	for i, model in data.models do
+		local emote = data.emotes[i]
+		if isModel(model) and type(emote) == "string" then
+			AnimationController.Emote(model, emote)
+		end
+	end
+end
+
 function FilmController.Init(registry)
 	Registry = registry
 	UIController = registry.Get("UIController")
@@ -731,6 +781,8 @@ function FilmController.Init(registry)
 	SkillController = registry.Get("SkillController")
 	TargetController = registry.Get("TargetController")
 	SettingsController = registry.Get("SettingsController")
+	VfxController = registry.Get("VfxController")
+	AnimationController = registry.Get("AnimationController")
 end
 
 function FilmController.Start()
@@ -748,6 +800,13 @@ function FilmController.Start()
 			if crew then
 				crew.stop = true
 			end
+			return
+		end
+		if type(arg) == "table" and arg.actorCast ~= nil then
+			actorCast(arg.actorCast)
+			return
+		elseif type(arg) == "table" and arg.actorLine ~= nil then
+			actorLine(arg.actorLine)
 			return
 		end
 		if type(arg) == "table" and type(arg.crew) == "table" then

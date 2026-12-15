@@ -16,7 +16,8 @@
 --                                         body above its Footer with `footer` (WindowFrame.body)
 --   GearLayout.tabsTop(scroll?)           where a view starts under its window's own tab strip (WindowFrame.tabStrip)
 --   GearLayout.character(area, touch)     the character window's columns (Logic/CharacterSections.columns)
---   GearLayout.backpack(area, slot?, hinted?, touch?)  the backpack panel: header, hint line, filters, slots, actions
+--   GearLayout.backpack(area, slot?, hinted?, touch?, paged?)  the backpack panel: header, hint line, filters, page
+--                                         tabs, slots, actions
 --   GearLayout.skillPanelArea(area)       the PC skill details panel's inner size in the skills window's content
 --   GearLayout.skillPanel(area, rows)     PC skill details: the lines over the buttons' rows
 --   GearLayout.sheetOverhang(compact)     how far the phone details sheet reaches over the window's bottom padding
@@ -25,12 +26,14 @@
 --   GearLayout.smithCraft(area)           the blacksmith's crafting list under its slot tabs (compact rows when low)
 --   GearLayout.auctionSell(area) / GearLayout.auctionBrowse(area)  ("Wystaw", "Szukaj" and the pager in the footer)
 --   GearLayout.alchemy(area)              the recipes and the brewing queue ("Odbierz wszystko" in the footer)
+--   GearLayout.alchemyRow(width) / GearLayout.alchemyBless(area)  ALCH-1: a recipe row's parts, Ysolde's blessings
 --   GearLayout.look(area)                 the appearance window: preview and picker side by side
 --   GearLayout.wardrobe(area, touch, compact)  the wardrobe: preview, saved looks, hint; tabs, balance and list
 --   GearLayout.vendorBar(width, buttons, amount)  the bar of every NPC item shop (Components/VendorShop): name, amount,
 --                                         buttons
 --   GearLayout.npcShop(tab, drop)         the NPC shop: what its list gives up to the bars, where the buy bar stands
 
+local BackpackPages = require("./BackpackPages")
 local CharacterSections = require("./CharacterSections")
 local WindowFrame = require("./WindowFrame")
 
@@ -106,16 +109,23 @@ function GearLayout.character(area: Size, touch: boolean): Character
 	}
 end
 
--- The backpack panel (UI/Screens/BackpackPanel): the gold and slots header, the overflow / pockets line under it (Small
--- 17, only while `hinted`), the filter tabs, the slot grid (scrolling) and the action bar in the footer.
+-- The backpack panel (UI/Screens/BackpackPanel): the gold and slots header, the hint line under it (Small 17, only while
+-- `hinted`: the overflow / pockets line and the opened purse), the filter tabs, the slot grid and the action bar in the
+-- footer.
 -- On `touch` the sort button and the action buttons are touch targets (44, UI-ZASADY: ButtonHeightSmall only on PC):
 -- the header grows to 44 and the action bar is exactly one button high (its sideways scroll bar, shown only when the
 -- buttons overflow, lies over their lower edge), so a phone under Roblox's 58-px top bar keeps 2 rows of 56-px slots
 -- with the hint line too.
+-- Audit 2026-12-15 (przedmioty-plecak P3, owner: pages like Margonem's bags): with `paged` (more than one page of
+-- Logic/BackpackPages) the stone page tabs stand in a column left of the grid (`pages`, scrolling on a phone) and the
+-- grid keeps 7 columns beside them: 58-px slots on PC (the right padding only 4 there: a page of 6 rows never
+-- scrolls), 56 on touch. The window's left column grew to 400 for the 3D character (CharacterSections.LAYOUT), so the
+-- backpack keeps its 500.
 export type Backpack = {
 	header: Rect,
 	hint: Rect?,
 	tabs: Rect,
+	pages: Rect?,
 	grid: Rect,
 	actions: Rect,
 	columns: number,
@@ -127,14 +137,17 @@ GearLayout.BACKPACK = table.freeze({
 	touchHeader = 44, -- the sort button as a touch target
 	hint = 20, -- one Small (17) line
 	tabs = WindowFrame.TAB_HEIGHT, -- Components/Tabs (Theme.Size.TabHeight)
-	slot = 64,
+	slot = 58,
 	touchSlot = 56, -- the character window's backpack on touch
 	gap = 6,
 	padLeft = 4,
-	padRight = 10, -- the grid's scroll bar
+	padRight = 10, -- the grid's scroll bar (touch: a page scrolls there)
+	pcPadRight = 4, -- PC: a page of 6 rows never scrolls
+	pageTab = 44, -- the page tabs' column (a touch target wide)
+	pageTabH = 56, -- a page tab on PC: the numeral over "18/42"
 })
 
-function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch: boolean?): Backpack
+function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch: boolean?, paged: boolean?): Backpack
 	local B = GearLayout.BACKPACK
 	local size = slot or B.slot
 	local header = rect(0, 0, area.w, if touch then B.touchHeader else B.header)
@@ -147,15 +160,30 @@ function GearLayout.backpack(area: Size, slot: number?, hinted: boolean?, touch:
 	local tabs = rect(0, y + GearLayout.GAP, area.w, y + GearLayout.GAP + B.tabs)
 	local actionsH = if touch then GearLayout.TOUCH else GearLayout.BUTTON_SMALL + GearLayout.GAP
 	local actions = rect(0, area.h - actionsH, area.w, area.h)
-	local grid = rect(0, tabs.bottom + GearLayout.GAP, area.w, actions.top - GearLayout.GAP)
+	local top = tabs.bottom + GearLayout.GAP
+	local bottom = actions.top - GearLayout.GAP
+	local pages: Rect? = nil
+	local left = 0
+	if paged then
+		pages = rect(0, top, B.pageTab, bottom)
+		left = B.pageTab + GearLayout.GAP
+	end
+	local grid = rect(left, top, area.w, bottom)
 	local step = size + B.gap
+	local padRight = if touch then B.padRight else B.pcPadRight
 	return {
 		header = header,
 		hint = hint,
 		tabs = tabs,
+		pages = pages,
 		grid = grid,
 		actions = actions,
-		columns = math.max(0, math.floor((area.w - B.padLeft - B.padRight + B.gap) / step)),
+		-- a row is never longer than a page's row (the grid draws 7 a row; a wider area leaves room on the right)
+		columns = math.clamp(
+			math.floor((grid.right - grid.left - B.padLeft - padRight + B.gap) / step),
+			0,
+			BackpackPages.COLUMNS
+		),
 		rows = math.max(0, math.floor((grid.bottom - grid.top - 4 + B.gap) / step)),
 	}
 end
@@ -356,21 +384,85 @@ end
 -- and every ingredients line in two lines: PC and the 932-px phone), so every name reads apart there ("Eliksir
 -- Odporności na Truciznę" and "... na Błyskawice" need 224 px of text); the narrower phones keep `queue` and leave
 -- the recipes their width, and there the blessings still read apart ("Błogosławieństwo W…", "Błogosławieństwo S…").
-export type Alchemy = { recipes: Rect, title: Rect, queue: Rect, collect: Rect, rows: number }
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the footer also holds the order size (x1 / x3 / x5, `sizes`, from its
+-- left end) and "Tylko gotowe" (`filter`, beside them; hidden at Ysolde, whose blessings are one recipe at a time),
+-- both left of "Odbierz wszystko".
+export type Alchemy = {
+	recipes: Rect,
+	title: Rect,
+	queue: Rect,
+	collect: Rect,
+	rows: number,
+	sizes: Rect,
+	filter: Rect,
+}
 
-GearLayout.ALCHEMY = table.freeze({ queue = 270, wide = 300, recipes = 570, gutter = 16, title = 36, gap = 6 })
+GearLayout.ALCHEMY = table.freeze({
+	queue = 270,
+	wide = 300,
+	recipes = 570,
+	gutter = 16,
+	title = 36,
+	gap = 6,
+	-- ALCH-1: a recipe row (audit P8: the ingredients as chips with their icon, like the forge's GearLayout.CRAFT): the
+	-- item, then the name and the time on its first line and the chips on the second; the gold over "Zleć" on the right
+	row = 78,
+	icon = 56,
+	order = 112, -- "Zleć" and the gold over it, `edge` in from the row's right end
+	orderButton = 44, -- "Zleć": a touch target on every screen
+	edge = 8,
+	inset = 10, -- the list's right padding, clear of its scroll bar
+	time = 92, -- the brewing time at the end of the name's line (Small: "⌛ 6:00:00")
+	chipIcon = 22,
+	chipGap = 8,
+	-- ALCH-1 (audit P1): Ysolde's blessings: the five lines' tiles, the tier pills (I..V), the effect line and the row
+	tile = 56,
+	pill = 36,
+	effect = 28,
+	-- the footer's order size pills and the "Tylko gotowe" switch
+	sizePill = 52,
+	filter = 170,
+})
 
 function GearLayout.alchemy(area: Size): Alchemy
 	local A = GearLayout.ALCHEMY
 	local x = area.w - (if area.w - A.wide - A.gutter >= A.recipes then A.wide else A.queue)
 	local queue = rect(x, A.title + 4, area.w, area.h)
+	local sizes = 3 * A.sizePill + 2 * GearLayout.GAP
 	return {
 		recipes = rect(0, 0, x - A.gutter, area.h),
 		title = rect(x, 0, area.w, A.title),
 		queue = queue,
 		collect = rect(x, 0, area.w, GearLayout.BUTTON),
 		rows = math.max(0, math.floor((queue.bottom - queue.top + A.gap) / (GearLayout.ROW_TALL + A.gap))),
+		sizes = rect(0, 0, sizes, GearLayout.BUTTON),
+		filter = rect(sizes + 2 * GearLayout.GAP, 0, sizes + 2 * GearLayout.GAP + A.filter, GearLayout.BUTTON),
 	}
+end
+
+-- ALCH-1: a recipe row `width` wide (the list's width less its `inset`): where the name and the chips start (`x`), the
+-- chips' room (`chips`) and the name's (`name`, the time after it on the same line).
+export type AlchemyRow = { x: number, chips: number, name: number }
+
+function GearLayout.alchemyRow(width: number): AlchemyRow
+	local A = GearLayout.ALCHEMY
+	local x = (A.row - A.icon) / 2 + A.icon + 10
+	local chips = width - x - (A.order + 2 * A.edge)
+	return { x = x, chips = chips, name = chips - A.time }
+end
+
+-- ALCH-1 (audit P1): Ysolde's view in the recipes' rect `area` (its own coordinates): the lines' tiles, the tier pills,
+-- the effect line with its (i) and the chosen blessing's row, one under the other.
+export type AlchemyBless = { tiles: Rect, pills: Rect, effect: Rect, row: Rect }
+
+function GearLayout.alchemyBless(area: Size): AlchemyBless
+	local A = GearLayout.ALCHEMY
+	local gap = GearLayout.GAP
+	local tiles = rect(0, 0, area.w, A.tile)
+	local pills = rect(0, tiles.bottom + gap, area.w, tiles.bottom + gap + A.pill)
+	local effect = rect(0, pills.bottom + gap, area.w, pills.bottom + gap + A.effect)
+	local row = rect(0, effect.bottom + gap, area.w, effect.bottom + gap + A.row)
+	return { tiles = tiles, pills = pills, effect = effect, row = row }
 end
 
 -- The appearance window: the preview (its 330 x 420 shape, smaller when the area is) next to the 440-wide picker; one

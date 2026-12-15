@@ -7,6 +7,8 @@
 -- target frame (a click or tap selects the player first) and, on a touch screen, by holding a finger on a player for
 -- Config.Social.holdSeconds without moving it (a camera drag cancels). The first time a character selects another
 -- player a one-time hint explains this (character.playerMenuHint).
+-- 2026-12-15 (audyt-spolecznosc P1, P5): the menu has three zones (Logic/Social.menuLayout); "Report" opens a short
+-- guide to Roblox's own report with "Ignore now" (SocialController.Report).
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the invitation is
 -- a prompt (Components/Prompt in UI/Notify's queue, the band under the target; a phone's M zone): "<name> invites you
 -- to a party (N s)" with ✓, × and the bar of the time left, no longer a box over the middle of the screen. A newer
@@ -20,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
+local FinderNav = require(script.Parent.Parent.UI.FinderNav)
 local DuelSpot = require(ReplicatedStorage.Shared.Logic.DuelSpot)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
@@ -169,7 +172,7 @@ local function menuContext(use: Fusion.Use, target: Player): Social.MenuContext
 		duelAllowed = ServerModeView.isWorld(),
 		duelBlocked = duelBlocked(use, target), -- 2026-12-15 pvp_pojedynek
 		arenaChallenge = false, -- S126-S127 have no arena invitation by name (docs/DECYZJE.md S133)
-		canReport = false, -- no client API opens the Roblox report dialog (docs/DECYZJE.md S133)
+		canReport = false, -- no client API opens the Roblox report dialog: "Report" is a guide (P5, DECYZJE S133)
 		following = following(target.UserId),
 	}
 end
@@ -223,6 +226,8 @@ local function act(id: string, target: Player)
 		end
 	elseif id == "follow" then
 		follow(target)
+	elseif id == "report" then
+		SocialController.Report(userId, name)
 	end
 end
 
@@ -270,12 +275,11 @@ function PartyController.OpenProfile(userId: number)
 end
 
 -- Audit lochy-R01 P3 ("Find a party" at a boss gate): the party window on its finder tab with this target picked.
-local finderPreset: { kind: string, id: string }? = nil
+local finderPreset: { kind: string, id: string }? = nil -- kept nil: FinderNav carries the target now
 
 function PartyController.OpenFinder(kind: string, id: string)
-	finderPreset = { kind = kind, id = id }
-	WindowManager.Close("party")
-	WindowManager.Open("party")
+	-- 2026-12-15: one way into the board (UI/FinderNav, party finder audit P1)
+	FinderNav.open(kind, id)
 end
 
 function PartyController.OpenMenu(target: Player, at: Vector2)
@@ -314,6 +318,23 @@ function PartyController.Init(registry)
 					local nav = Registry.Get("NavController")
 					nav.Guide({ map = place.map, x = place.x, z = place.z, labelKey = labelKey })
 				end,
+				-- audyt-spolecznosc 2026-12-15 (druzyna P7; owner: guiding only, the stones stay the teleport): the road
+				-- to a member on any map; NavController follows the member's place from the `party` branch
+				GoTo = function(member: any)
+					local map = Maps.get(if type(member.map) == "string" then member.map else "")
+					if not map then
+						return
+					end
+					Registry.Get("NavController").Guide({
+						map = map.id,
+						x = member.x - map.offset.x,
+						z = member.z - map.offset.z,
+						follow = member.id,
+						label = member.name,
+					})
+					WindowManager.Close("party")
+				end,
+				ShowModal = WindowManager.ShowModal, -- P8: "Kick" and "Hand over the lead" ask first
 			})
 		end,
 	})

@@ -297,7 +297,7 @@ T.describe("Economy data", function()
 				end
 			end
 			T.expect(legendary > 0 and mythic > 0).toBe(true)
-			T.expect(named).toBe(3) -- Morvane's shroud, Hrimvald's mantle and robe
+			T.expect(named).toBe(4) -- Morvane's shroud and Crypt Warden's Plate (lochy-R01), Hrimvald's mantle and robe
 		end
 	)
 

@@ -44,23 +44,16 @@ end
 
 local DAY = 86400
 
-T.describe("Social.menuEntries", function()
-	T.it("lists the actions in the fixed order, guild, arena and report only when they exist", function()
-		T.expect(ids(Social.menuEntries(ctx()))).toEqual({
-			"whisper",
-			"mail",
-			"trade",
-			"duel",
-			"party",
-			"profile",
-			"friend",
-			"ignore",
-			"follow",
-		})
-		local full = Social.menuEntries(ctx({ guildRank = "officer", arenaChallenge = true, canReport = true }))
-		T.expect(ids(full)).toEqual(Social.MENU_ORDER)
-		T.expect(ids(Social.menuEntries(ctx({ guildRank = "member" })))).toEqual(ids(Social.menuEntries(ctx())))
-		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "leader" }))), "guild") ~= nil).toBe(true)
+T.describe("Social.menuLayout (P1: three zones)", function()
+	T.it("icons, More and the bottom zone in their order; guild and arena only when they exist", function()
+		local layout = Social.menuLayout(ctx())
+		T.expect(layout.banner).toBe(nil)
+		T.expect(ids(layout.icons)).toEqual({ "whisper", "party", "trade", "profile" })
+		T.expect(ids(layout.more)).toEqual({ "mail", "duel", "friend", "follow" })
+		T.expect(ids(layout.bottom)).toEqual({ "ignore", "report" })
+		local full = Social.menuLayout(ctx({ guildRank = "officer", arenaChallenge = true }))
+		T.expect(ids(full.more)).toEqual({ "mail", "duel", "arena", "guild", "friend", "follow" })
+		T.expect(ids(Social.menuLayout(ctx({ guildRank = "member" })).more)).toEqual(ids(layout.more))
 		-- 2026-12-15: a Veteran with the invite right (rank defaults / leader's change) sees "Invite to guild"
 		T.expect(
 			table.find(ids(Social.menuEntries(ctx({ guildRank = "veteran", guildCanInvite = true }))), "guild") ~= nil
@@ -68,6 +61,9 @@ T.describe("Social.menuEntries", function()
 			.toBe(true)
 		T.expect(table.find(ids(Social.menuEntries(ctx({ guildRank = "officer", guildCanInvite = false }))), "guild"))
 			.toBe(nil)
+		for _, e in layout.icons do
+			T.expect(Social.MENU_ICONS[e.id] ~= nil).toBe(true)
+		end
 	end)
 
 	T.it("keeps unavailable actions greyed out with a reason", function()
@@ -78,6 +74,7 @@ T.describe("Social.menuEntries", function()
 			guildRank = "leader",
 			targetInGuild = true,
 			friendsFull = true,
+			ignoredFull = true,
 		}))
 		T.expect(find(list, "follow")).toEqual({
 			id = "follow",
@@ -89,8 +86,10 @@ T.describe("Social.menuEntries", function()
 		T.expect(find(list, "party").reasonKey).toBe("social.reason.inMyParty")
 		T.expect(find(list, "guild").reasonKey).toBe("social.reason.hasGuild")
 		T.expect(find(list, "friend").reasonKey).toBe("social.reason.friendsFull")
+		T.expect(find(list, "ignore").reasonKey).toBe("social.reason.ignoredFull")
 		T.expect(find(list, "profile").enabled).toBe(true)
 		T.expect(find(list, "whisper").enabled).toBe(true)
+		T.expect(find(list, "report").enabled).toBe(true)
 		T.expect(find(Social.menuEntries(ctx({ notPartyLeader = true })), "party").reasonKey)
 			.toBe("social.reason.notLeader")
 	end)
@@ -101,26 +100,24 @@ T.describe("Social.menuEntries", function()
 			local list = Social.menuEntries(ctx({ duelBlocked = "duel.error.green" }))
 			T.expect(find(list, "duel").reasonKey).toBe("duel.error.green")
 			T.expect(find(list, "duel").enabled).toBe(false)
-			-- an arena server's reason first, an ignored player's before both
+			-- an arena server's reason first; an ignored player has no duel entry at all (P1 banner)
 			T.expect(
 				find(Social.menuEntries(ctx({ duelAllowed = false, duelBlocked = "duel.error.green" })), "duel").reasonKey
 			)
 				.toBe("social.reason.noDuelHere")
-			T.expect(
-				find(Social.menuEntries(ctx({ isIgnored = true, duelBlocked = "duel.error.green" })), "duel").reasonKey
-			)
-				.toBe("social.reason.youIgnore")
 			T.expect(find(Social.menuEntries(ctx()), "duel").enabled).toBe(true)
 		end
 	)
 
-	T.it("an ignored player: contacts greyed out, the ignore entry turns into unignore", function()
-		local list = Social.menuEntries(ctx({ isIgnored = true }))
-		for _, id in { "whisper", "mail", "trade", "duel", "party", "friend" } do
-			T.expect(find(list, id).reasonKey).toBe("social.reason.youIgnore")
+	T.it("an ignored player: one banner with Stop, the profile and the report; every contact is gone", function()
+		local layout = Social.menuLayout(ctx({ isIgnored = true, guildRank = "leader" }))
+		T.expect(layout.banner).toEqual({ id = "ignore", labelKey = "social.menu.unignore", enabled = true })
+		T.expect(ids(layout.icons)).toEqual({ "profile" })
+		T.expect(#layout.more).toBe(0)
+		T.expect(ids(layout.bottom)).toEqual({ "report" })
+		for _, e in Social.menuEntries(ctx({ isIgnored = true })) do
+			T.expect(e.reasonKey).toBe(nil)
 		end
-		T.expect(find(list, "ignore")).toEqual({ id = "ignore", labelKey = "social.menu.unignore", enabled = true })
-		T.expect(find(list, "profile").enabled).toBe(true)
 	end)
 
 	T.it("friend, follow labels switch with the state", function()
@@ -131,17 +128,20 @@ T.describe("Social.menuEntries", function()
 	end)
 
 	T.it("every label and reason exists in both languages", function()
-		local list = Social.menuEntries(ctx({ guildRank = "leader", arenaChallenge = true, canReport = true }))
 		local keys: { string } = {}
-		for _, e in list do
-			table.insert(keys, e.labelKey)
+		for _, c in
+			{
+				ctx({ guildRank = "leader", arenaChallenge = true }),
+				ctx({ isIgnored = true }),
+				ctx({ isFriend = true, following = true }),
+			}
+		do
+			for _, e in Social.menuEntries(c) do
+				table.insert(keys, e.labelKey)
+			end
 		end
 		for _, key in
 			{
-				"social.menu.unfriend",
-				"social.menu.unignore",
-				"social.menu.followStop",
-				"social.reason.youIgnore",
 				"social.reason.noDuelHere",
 				"social.reason.inMyParty",
 				"social.reason.notLeader",
@@ -149,6 +149,12 @@ T.describe("Social.menuEntries", function()
 				"social.reason.friendsFull",
 				"social.reason.ignoredFull",
 				"social.reason.otherMap",
+				"social.ignoring.banner",
+				"social.ignoring.stop",
+				"social.menu.more",
+				"social.report.title",
+				"social.report.steps",
+				"social.report.ignoreNow",
 			}
 		do
 			table.insert(keys, key)
@@ -157,6 +163,128 @@ T.describe("Social.menuEntries", function()
 			T.expect({ key = key, pl = pl[key] ~= nil, en = en[key] ~= nil })
 				.toEqual({ key = key, pl = true, en = true })
 		end
+	end)
+end)
+
+T.describe("Social: requests by name and across servers (P2, P4)", function()
+	local function req(n: string, t: number): Social.Request
+		return { n = n, c = "Warrior", t = t }
+	end
+
+	T.it("normalizeRecord keeps valid parts and drops garbage", function()
+		local r = Social.normalizeRecord({
+			ignored = { ["5"] = true, ["6"] = "x" },
+			drop = { ["7"] = 10, ["8"] = "y" },
+			req = { ["9"] = { n = "Ala", t = 5 }, ["x"] = { n = "B", t = 1 }, ["10"] = { t = 1 } },
+			add = { ["11"] = { n = "Ola", c = "Mage", t = 3 } },
+			no = { ["12"] = 4, ["13"] = {} },
+		})
+		T.expect(r).toEqual({
+			ignored = { ["5"] = true },
+			drop = { ["7"] = 10 },
+			req = { ["9"] = { n = "Ala", t = 5 } },
+			add = { ["11"] = { n = "Ola", c = "Mage", t = 3 } },
+			no = { ["12"] = 4 },
+		})
+		T.expect(Social.normalizeRecord(nil)).toEqual({ ignored = {}, drop = {}, req = {}, add = {}, no = {} })
+	end)
+
+	T.it("a request waits once; an ignoring target answers 'unavailable'", function()
+		local r = Social.normalizeRecord(nil)
+		T.expect((Social.putRequest(r, "1", req("Ala", 100), 100))).toBe(true)
+		local ok, err = Social.putRequest(r, "1", req("Ala", 101), 101)
+		T.expect(ok).toBe(false)
+		T.expect(err).toBe("social.error.requestPending")
+		r.ignored["2"] = true
+		local ok2, err2 = Social.putRequest(r, "2", req("Bob", 100), 100)
+		T.expect(ok2).toBe(false)
+		T.expect(err2).toBe("social.error.unavailable")
+	end)
+
+	T.it("after a refusal the same sender waits Config.Social.declineWait", function()
+		local r = Social.normalizeRecord(nil)
+		r.no["1"] = 1000
+		local ok, err = Social.putRequest(r, "1", req("Ala", 1001), 1001)
+		T.expect(ok).toBe(false)
+		T.expect(err).toBe("social.error.declinedWait")
+		local later = 1000 + Config.Social.declineWait
+		T.expect((Social.putRequest(r, "1", req("Ala", later), later))).toBe(true)
+		T.expect(r.no["1"]).toBe(nil)
+	end)
+
+	T.it("requests expire after Config.Social.requestDays; a full record drops its oldest", function()
+		local r = Social.normalizeRecord(nil)
+		Social.putRequest(r, "1", req("Old", 0), 0)
+		local later = Config.Social.requestDays * DAY + 1
+		T.expect(Social.pruneRecord(r, later)).toBe(true)
+		T.expect(r.req["1"]).toBe(nil)
+		for i = 1, Config.Social.requestMax do
+			T.expect((Social.putRequest(r, tostring(100 + i), req(`P{i}`, later + i), later + i))).toBe(true)
+		end
+		T.expect((Social.putRequest(r, "999", req("New", later + 500), later + 500))).toBe(true)
+		T.expect(r.req["101"]).toBe(nil)
+		T.expect(r.req["999"] ~= nil).toBe(true)
+		local list = Social.requestList(r.req)
+		T.expect(#list).toBe(Config.Social.requestMax)
+		T.expect(list[1].name).toBe("New")
+	end)
+
+	T.it("rateAllow lets Config.Social.invitesMax through per window", function()
+		local times: { number }? = nil
+		for i = 1, Config.Social.invitesMax do
+			local ok, kept = Social.rateAllow(times, i)
+			T.expect(ok).toBe(true)
+			times = kept
+		end
+		T.expect((Social.rateAllow(times, 100))).toBe(false)
+		T.expect((Social.rateAllow(times, Config.Social.invitesWindow + 1))).toBe(true)
+	end)
+end)
+
+T.describe("Social: recently met and last seen (P6, P7)", function()
+	T.it("one entry per player, newest first, capped; a repeat within the gap changes nothing", function()
+		local list, changed = Social.addRecent(nil, { id = 1, name = "Ala", at = 0, why = "party" }, 100)
+		T.expect(changed).toBe(true)
+		local same, changed2 = Social.addRecent(list, { id = 1, name = "Ala", at = 0, why = "party" }, 150)
+		T.expect(changed2).toBe(false)
+		T.expect(same).toBe(list)
+		local moved = Social.addRecent(list, { id = 2, name = "Bob", at = 0, why = "trade" }, 160)
+		moved = Social.addRecent(moved, { id = 1, name = "Ala", at = 0, why = "duel" }, 170)
+		T.expect(#moved).toBe(2)
+		T.expect(moved[1].id).toBe(1)
+		T.expect(moved[1].why).toBe("duel")
+		local many: { Social.RecentEntry }? = nil
+		for i = 1, Config.Social.recentMax + 5 do
+			many = Social.addRecent(many, { id = i, name = `P{i}`, at = 0, why = "party" }, i)
+		end
+		T.expect(#(many :: any)).toBe(Config.Social.recentMax)
+		T.expect((many :: any)[1].id).toBe(Config.Social.recentMax + 5)
+	end)
+
+	T.it("agoLabel and seenDue", function()
+		T.expect((Social.agoLabel(100, 90))).toBe("social.ago.now")
+		local key, args = Social.agoLabel(10000, 10000 - 125)
+		T.expect(key).toBe("social.ago.min")
+		T.expect(args.n).toBe(2)
+		T.expect((Social.agoLabel(DAY * 3, 0))).toBe("social.ago.days")
+		T.expect((Social.agoLabel(7200, 0))).toBe("social.ago.hours")
+		for _, k in { "social.ago.now", "social.ago.min", "social.ago.hours", "social.ago.days" } do
+			T.expect(`{k}:{pl[k] ~= nil}:{en[k] ~= nil}`).toBe(`{k}:true:true`)
+		end
+		local e: Social.SocialEntry = { name = "Ala", since = 0, lvl = 5, seen = 1000 }
+		T.expect(Social.seenDue(e, 1000 + Config.Social.seenStep - 1, 5)).toBe(false)
+		T.expect(Social.seenDue(e, 1001, 6)).toBe(true)
+		T.expect(Social.seenDue(e, 1000 + Config.Social.seenStep, 5)).toBe(true)
+	end)
+
+	T.it("normalize keeps level, last seen and the recent list", function()
+		local data = Social.normalize({
+			friends = { ["1"] = { name = "Ala", since = 1, lvl = 7, seen = 50 } },
+			ignored = {},
+			recent = { { id = 2, name = "Bob", at = 3, why = "trade" }, { id = "x" } :: any },
+		} :: any)
+		T.expect(data.friends["1"]).toEqual({ name = "Ala", since = 1, lvl = 7, seen = 50 })
+		T.expect(data.recent).toEqual({ { id = 2, name = "Bob", at = 3, why = "trade" } })
 	end)
 end)
 
@@ -262,9 +390,11 @@ T.describe("Social.friendRowEntries", function()
 		T.expect(rowFind(row, "mail").enabled).toBe(true)
 	end)
 
-	T.it("a friend here: whisper and the local invitation, Join greyed (same server)", function()
+	T.it("a friend here: Go to in place of Join, whisper, the local invitation and the profile (P3, P6)", function()
 		local row = Social.friendRowEntries({ view = view({ status = "here" }), now = 100 })
-		T.expect(rowFind(row, "join").reasonKey).toBe("friends.join.sameServer")
+		T.expect(ids(row.primary)).toEqual({ "go", "party", "whisper", "mail" })
+		T.expect(rowFind(row, "go").enabled).toBe(true)
+		T.expect(ids(row.more)).toEqual({ "profile", "remove", "ignore" })
 		T.expect(rowFind(row, "party").enabled).toBe(true)
 		T.expect(rowFind(row, "whisper").enabled).toBe(true)
 		local inParty = Social.friendRowEntries({ view = view({ status = "here" }), now = 100, inMyParty = true })

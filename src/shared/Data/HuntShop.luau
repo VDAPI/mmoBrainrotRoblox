@@ -4,21 +4,27 @@
 -- (the same check on the server and in the window). Owner 2026-10-31 (Data/Binding "currency"): chests and essence
 -- bought here bind on pickup, potions, stones and blessings stay free; merchants pay nothing for any of it (`ns`).
 -- Nothing is above the loot: potions of the character's quality, stones, Fortune blessings up to Heroic, essence with a
--- weekly limit, chests with one Unique or Heroic item for the class (never Legendary or Mythic) and two cosmetics. Marks are never sold (tests/paywall.spec, tests/huntshop.spec). Prices and limits only
--- here; balance numbers (tools/balance_reasons.luau, Balance.targetsS134k).
+-- weekly limit, chests with one Unique or Heroic item for the class (never Legendary or Mythic) and two cosmetics.
+-- Hunter A P5: Trophies (currency "trophy", Logic/Trophies) buy only cosmetics and untradeable dyes. Marks and Trophies
+-- are never sold (tests/paywall.spec, tests/huntshop.spec). Prices and limits only here; balance numbers
+-- (tools/balance_reasons.luau, Balance.targetsS134k).
 
 export type Kind =
 	"item" -- `id` = Data/Items id, `n` items
 	| "potion" -- `id` = "hp" | "resource": `n` potions of the quality Logic/LoginReward.potionQuality gives the level
 	| "chest" -- `id` = the rarity key ("unique" | "heroic"): one item rolled on purchase (Logic/LoginReward.rollItem)
 	| "cosmetic" -- `id` = Data/Cosmetics id (obtain.hunt = "shop")
-export type Group = "consumable" | "essence" | "chest" | "cosmetic"
+export type Group = "consumable" | "essence" | "chest" | "cosmetic" | "dye"
+-- Hunter A P5: what pays: Hunter's Marks (character.quests.contract.marks, the default) or Trophies
+-- (character.hunt.trophies, Logic/Trophies: bound, at most 40 a week from Elites; only cosmetics and dyes)
+export type Currency = "marks" | "trophy"
 export type Entry = {
 	key: string,
 	kind: Kind,
 	id: string,
 	n: number?, -- items / potions per purchase (default 1)
-	price: number, -- Hunter's Marks
+	price: number, -- in `currency`
+	currency: Currency?, -- default "marks"
 	-- potions: the price by the quality the level gets (index = quality 1..4; Logic/HuntShop.priceAt), else `price`
 	qualityPrices: { number }?,
 	group: Group,
@@ -32,7 +38,7 @@ local function entry(e: Entry): Entry
 end
 
 -- The tab order of the window.
-local GROUPS: { Group } = { "consumable", "essence", "chest", "cosmetic" }
+local GROUPS: { Group } = { "consumable", "essence", "chest", "cosmetic", "dye" }
 
 local ENTRIES: { Entry } = {
 	-- potions (5 of the level's quality, the price grows with it: 50 / 300 / 1250 / 3500 gold of the alchemist) and
@@ -122,12 +128,55 @@ local ENTRIES: { Entry } = {
 	-- cosmetics (account-wide, Data/Cosmetics obtain.hunt = "shop")
 	entry({ key = "title_bountyhunter", kind = "cosmetic", id = "title_bountyhunter", price = 200, group = "cosmetic" }),
 	entry({ key = "frame_trophy", kind = "cosmetic", id = "frame_trophy", price = 400, group = "cosmetic" }),
+	-- Hunter A P5 (lowca/A/PROJEKT.md §6): for Trophies only cosmetics and untradeable dyes (Data/Cosmetics obtain.hunt
+	-- = "trophy"), never anything with stats; 40 Trophies a week at most: a dye about a week, the frame three
+	entry({
+		key = "dye_huntgreen",
+		kind = "cosmetic",
+		id = "dye_huntgreen",
+		price = 30,
+		currency = "trophy",
+		group = "dye",
+	}),
+	entry({
+		key = "dye_trophybronze",
+		kind = "cosmetic",
+		id = "dye_trophybronze",
+		price = 30,
+		currency = "trophy",
+		group = "dye",
+	}),
+	entry({
+		key = "dye_falconblue",
+		kind = "cosmetic",
+		id = "dye_falconblue",
+		price = 30,
+		currency = "trophy",
+		group = "dye",
+	}),
+	entry({
+		key = "levelup_quarry",
+		kind = "cosmetic",
+		id = "levelup_quarry",
+		price = 80,
+		currency = "trophy",
+		group = "cosmetic",
+	}),
+	entry({
+		key = "frame_bountyseal",
+		kind = "cosmetic",
+		id = "frame_bountyseal",
+		price = 120,
+		currency = "trophy",
+		group = "cosmetic",
+	}),
 }
 
 local byKey: { [string]: Entry } = {}
 for _, e in ENTRIES do
 	assert(byKey[e.key] == nil, `Data/HuntShop: duplicate key {e.key}`)
 	assert(e.price > 0 and e.price % 1 == 0, `Data/HuntShop: bad price of {e.key}`)
+	assert(e.currency ~= "trophy" or e.kind == "cosmetic", `Data/HuntShop: Trophies buy only cosmetics ({e.key})`)
 	byKey[e.key] = e
 end
 

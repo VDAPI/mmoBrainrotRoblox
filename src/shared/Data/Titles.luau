@@ -186,6 +186,14 @@ local list: { TitleDef } = {
 		req = { kind = "timed" },
 		color = "#F0D27A",
 	},
+	-- 2026-12-15 (audyt-spolecznosc, skarbiec P4): one of the 3 biggest givers of a guild's bank in a week, 7 days
+	-- (mail `timedTitle`, GuildService). Cosmetic only.
+	{
+		id = "guild_patron",
+		nameKey = "title.guild_patron",
+		req = { kind = "timed" },
+		color = "#E8C66A",
+	},
 	-- S129 (DESIGN-17 §7): the top 100 of a Blood Moon region, 7 days from the end of the event (mail `timedTitle`);
 	-- not "bloodied" (10 PvP kills). Published on the wiki with the Blood Moon article (S131).
 	{
@@ -394,6 +402,25 @@ local list: { TitleDef } = {
 		nameKey = "title.firststeps",
 		req = { kind = "cosmetic", id = "title_firststeps" },
 		color = "#C9B48A",
+	},
+	-- alchemia: kociol (2026-12-15): pages of the Book of Alchemy (Data/Achievements cauldron1..3: 5, 15, 30 recipes)
+	{
+		id = "ach_cauldron_apprentice",
+		nameKey = "title.ach_cauldron_apprentice",
+		req = { kind = "achievement", id = "cauldron1" },
+		color = "#9FCB7A",
+	},
+	{
+		id = "ach_mad_alchemist",
+		nameKey = "title.ach_mad_alchemist",
+		req = { kind = "achievement", id = "cauldron2" },
+		color = "#C77BFF",
+	},
+	{
+		id = "ach_cauldron_master",
+		nameKey = "title.ach_cauldron_master",
+		req = { kind = "achievement", id = "cauldron3" },
+		color = "#5AE0A8",
 	},
 }
 

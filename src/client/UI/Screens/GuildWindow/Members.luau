@@ -1,9 +1,12 @@
 --!strict
--- Guild window, "Members" tab: invite by name (with the permission), the member list (online first) with
--- class, level, rank, online here / on another server / offline, contribution, and the actions the own
--- rank allows: promote/demote and hand over leadership (leader), kick (higher rank only). S159g: four ranks (a step up
--- or down, only below the own rank; officers when the leader allows it), the guild EXP of the week per member.
--- Review 2026-11-11 (the actions 38 high on touch): the actions are whole touch targets on touch, 40 on PC.
+-- Guild window, "Members" tab. 2026-12-15 (audyt-spolecznosc guild members P1/P3/P4, window P4): one readable row per
+-- member (class emblem, name and level, rank in its colour, one status: "Here" / "Other server" / "3 days ago", the
+-- mark after Config.GuildRecruit.claimDays) and every action behind a click on the row ("⋯": whisper, party, rank up /
+-- down, hand over leadership with a confirmation, kick); contributions and the week's guild EXP stand in that menu's
+-- title. On top: "Online 7 / 23 · 30 places", a search box, one sort button (rank / level / last seen) and "+ Invite"
+-- (any server, by name). Above the list: the take-over line when the leader is away and this member is the candidate,
+-- and for members with the invite right the recruitment line (mode, minimum level, the board ad) and the requests with
+-- accept / decline.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,7 +14,7 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Common = require(script.Parent.Common)
-local Device = require(script.Parent.Parent.Parent.Device)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
@@ -23,19 +26,38 @@ local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
-local Children = Fusion.Children
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local RANK_COLORS = Common.RANK_COLORS
+-- What the window's controller lends the tab (GuildController): the social actions and the action sheet.
+export type Actions = {
+	Sheet: (title: string, options: { { label: string, variant: string?, run: () -> () } }) -> (),
+	Whisper: (userId: number, name: string) -> (),
+	InviteParty: (userId: number, name: string, here: boolean) -> (),
+}
 
--- S159g: the rank one step up / down (leader excluded: only through "Leader").
+local RANK_COLORS = Common.RANK_COLORS
+local R = Config.GuildRecruit
+
+-- S159g: the rank one step up / down (leader excluded: only through the hand-over).
 local UP: { [string]: string } = { member = "veteran", veteran = "officer" }
 local DOWN: { [string]: string } = { officer = "veteran", veteran = "member" }
+local RANK_ORDER: { [string]: number } = { leader = 4, officer = 3, veteran = 2, member = 1 }
+local SORTS = { "rank", "level", "seen" }
+local MODES = { "open", "ask", "closed" }
 
-local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
+local ROW = 60
+local STATUS_W = 170
+
+local function hex(color: Color3): string
+	return color:ToHex()
+end
+
+local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Actions?): Instance
 	local guild = State.Value({ "guild" })
-	local inviteName = scope:Value("")
+	local search = scope:Value("")
+	local sortBy = scope:Value("rank")
 
 	local canInvite = scope:Computed(function(use): boolean
 		local g = use(guild)
@@ -45,13 +67,13 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 	local function confirm(
 		titleKey: string,
 		messageKey: string,
-		name: string,
+		args: { [string]: any },
 		variant: string,
 		fn: () -> (boolean, string?)
 	)
 		showModal({
 			Title = Text.now(titleKey),
-			Message = Text.now(messageKey, { name = name }),
+			Message = Text.now(messageKey, args),
 			ConfirmText = Text.now("common.confirm"),
 			CancelText = Text.now("common.cancel"),
 			Variant = variant,
@@ -61,21 +83,351 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 		})
 	end
 
-	local function actionButton(
-		s: Scope,
-		height: number,
-		order: number,
-		key: string,
-		variant: string?,
-		onClick: () -> ()
-	): Instance
-		return Button(s, {
+	local function inviteDialog()
+		showModal({
+			Title = Text.now("guild.invite"),
+			Message = Text.now("guild.invite.message"),
+			ConfirmText = Text.now("guild.invite"),
+			CancelText = Text.now("common.cancel"),
+			Variant = "primary",
+			Input = { Placeholder = Text.now("guild.invitePlaceholder"), MaxLength = 20 },
+			OnConfirm = function(name: string): (boolean, string?)
+				if name == "" then
+					return false, nil
+				end
+				local ok, err = Common.modalInvoke("GuildInviteName", name)
+				if ok then
+					Toast.push(Text.now("guild.inviteSent", { name = name }), "success")
+				end
+				return ok, err
+			end,
+		})
+	end
+
+	local function recruitDialog(g: any)
+		local recruit = g.recruit or { mode = "ask", minLevel = 1, ad = "" }
+		-- mode first (one sheet), then the minimum level and the ad line in one dialog: "10 Daily dungeons at 20:00"
+		local function edit(mode: string)
+			showModal({
+				Title = Text.now("guild.recruit.title"),
+				Message = Text.now("guild.recruit.edit", { max = R.adMax }),
+				ConfirmText = Text.now("common.confirm"),
+				CancelText = Text.now("common.cancel"),
+				Variant = "primary",
+				Input = {
+					Placeholder = Text.now("guild.recruit.placeholder"),
+					MaxLength = R.adMax + 4,
+					Initial = `{recruit.minLevel} {recruit.ad}`,
+				},
+				OnConfirm = function(text: string)
+					local level, rest = string.match(text, "^%s*(%d+)%s*(.-)%s*$")
+					local minLevel = math.clamp(tonumber(level) or 1, 1, Config.MaxLevel)
+					local ad = if level then rest or "" else (string.match(text, "^%s*(.-)%s*$") or "")
+					return Common.modalInvoke("GuildSetRecruit", mode, minLevel, ad)
+				end,
+			})
+		end
+		if not actions then
+			edit(recruit.mode)
+			return
+		end
+		local options = {}
+		for _, mode in MODES do
+			table.insert(options, {
+				label = `{if mode == recruit.mode then "✓ " else ""}{Text.now(`guild.recruit.mode.{mode}`)}`,
+				variant = if mode == recruit.mode then "primary" else nil,
+				run = function()
+					if mode == "closed" then
+						task.spawn(Common.invoke, "GuildSetRecruit", mode, recruit.minLevel, recruit.ad)
+					else
+						edit(mode)
+					end
+				end,
+			})
+		end
+		actions.Sheet(Text.now("guild.recruit.title"), options)
+	end
+
+	-- The menu of a member row (window P4: one "⋯" instead of four buttons).
+	local function memberMenu(g: any, member: any)
+		if not actions then
+			return
+		end
+		local options = {}
+		local here = member.server == "here"
+		if member.online then
+			table.insert(options, {
+				label = Text.now("guild.menu.whisper"),
+				run = function()
+					actions.Whisper(member.userId, member.name)
+				end,
+			})
+			table.insert(options, {
+				label = Text.now("guild.menu.party"),
+				run = function()
+					actions.InviteParty(member.userId, member.name, here)
+				end,
+			})
+		end
+		local canRank = Guild.can(g.myRank, "promote", g) and Guild.outranks(g.myRank, member.rank)
+		local up, down = UP[member.rank], DOWN[member.rank]
+		if canRank and up and Guild.outranks(g.myRank, up) then
+			table.insert(options, {
+				label = Text.now("guild.menu.promote", { rank = Text.now(`guild.rank.{up}`) }),
+				run = function()
+					task.spawn(Common.invoke, "GuildSetRank", member.key, up)
+				end,
+			})
+		end
+		if canRank and down then
+			table.insert(options, {
+				label = Text.now("guild.menu.demote", { rank = Text.now(`guild.rank.{down}`) }),
+				run = function()
+					task.spawn(Common.invoke, "GuildSetRank", member.key, down)
+				end,
+			})
+		end
+		if g.myRank == "leader" then
+			table.insert(options, {
+				label = Text.now("guild.menu.transfer"),
+				run = function()
+					confirm(
+						"guild.transfer.title",
+						"guild.transfer.confirm",
+						{ name = member.name },
+						"primary",
+						function()
+							return Common.modalInvoke("GuildTransfer", member.key)
+						end
+					)
+				end,
+			})
+		end
+		if member.rank == "leader" and g.canClaim then
+			table.insert(options, {
+				label = Text.now("guild.claim.button"),
+				variant = "primary",
+				run = function()
+					confirm("guild.claim.title", "guild.claim.confirm", { days = R.claimDays }, "primary", function()
+						return Common.modalInvoke("GuildClaim")
+					end)
+				end,
+			})
+		end
+		if Guild.can(g.myRank, "kick", g) and Guild.outranks(g.myRank, member.rank) then
+			table.insert(options, {
+				label = Text.now("guild.menu.kick"),
+				variant = "danger",
+				run = function()
+					confirm("guild.kick.title", "guild.kick.confirm", { name = member.name }, "danger", function()
+						return Common.modalInvoke("GuildKick", member.key)
+					end)
+				end,
+			})
+		end
+		local title = Text.now("guild.menu.title", {
+			name = member.name,
+			gold = Format.number(member.contributed or 0),
+			week = Format.number(member.week or 0),
+		})
+		if #options == 0 then
+			Toast.push(title, "info", 4)
+			return
+		end
+		actions.Sheet(title, options)
+	end
+
+	local function statusOf(use: Fusion.Use, member: any, now: number): (string, Color3)
+		if member.server == "here" then
+			return `● {Text.get(use, "guild.status.here")}`, Theme.Paper.Success
+		elseif member.online then
+			return `● {Text.get(use, "guild.status.other")}`, Theme.Paper.Link
+		end
+		local key, days, away = Guild.seenText(tonumber(member.lastSeen) or 0, now)
+		local text = Text.get(use, key, { n = days })
+		return if away then `{text} ⚠` else text, if away then Theme.Paper.Warning else Theme.Paper.TextMuted
+	end
+
+	local function memberRow(s: Scope, use: Fusion.Use, g: any, member: any, order: number, now: number): Instance
+		local class = Classes.get(member.class)
+		local isMe = member.key == g.myKey
+		local status, statusColor = statusOf(use, member, now)
+		return s:New("TextButton")({
+			Name = "Member",
 			LayoutOrder = order,
-			Size = UDim2.fromOffset(96, height),
-			TextSize = Theme.TextSize.Small,
-			Variant = variant :: any,
-			Text = Text.T(s, key),
-			OnClick = onClick,
+			Size = UDim2.new(1, 0, 0, ROW),
+			AutoButtonColor = false,
+			Text = "",
+			BackgroundColor3 = Theme.Paper.Raised,
+			BackgroundTransparency = if member.online then 0.2 else 0.6,
+			[OnEvent("Activated")] = function()
+				if not isMe then
+					memberMenu(g, member)
+				end
+			end,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("TextLabel")({
+					Position = UDim2.fromOffset(6, 6),
+					Size = UDim2.fromOffset(48, 48),
+					BackgroundColor3 = Theme.Paper.Surface,
+					-- S119: class emblem once loaded (glyph otherwise).
+					Text = s:Computed(function(use2): string
+						if class and UiArtState.ready(use2, UiArt.classEmblem(class.id)) then
+							return ""
+						end
+						return if class then class.icon else "?"
+					end),
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Paper.Heading,
+					FontFace = Theme.Fonts.BodyBold,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						ArtIcon.Image(s, {
+							Key = if class then UiArt.classEmblem(class.id) else nil,
+							Size = UDim2.fromScale(0.9, 0.9),
+							Position = UDim2.fromScale(0.5, 0.5),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+						}),
+					},
+				}),
+				s:New("TextLabel")({
+					Position = UDim2.fromOffset(64, 6),
+					Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 26),
+					BackgroundTransparency = 1,
+					RichText = true,
+					Text = `{if member.rank == "leader" then "👑 " else ""}<b>{member.name}</b>  ·  {Text.get(
+						use,
+						"hud.level",
+						{ level = member.level }
+					)}{if member.patron then `  ·  ★ {Text.get(use, "guild.members.patron")}` else ""}`,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = if isMe then Theme.Paper.Heading else Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				s:New("TextLabel")({
+					Position = UDim2.fromOffset(64, 32),
+					Size = UDim2.new(1, -(64 + STATUS_W + 40), 0, 22),
+					BackgroundTransparency = 1,
+					Text = Text.get(use, `guild.rank.{member.rank}`),
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = RANK_COLORS[member.rank] or Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				s:New("TextLabel")({
+					Name = "Status",
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -40, 0.5, 0),
+					Size = UDim2.fromOffset(STATUS_W, 26),
+					BackgroundTransparency = 1,
+					Text = status,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = statusColor,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				s:New("TextLabel")({
+					Name = "More",
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -8, 0.5, 0),
+					Size = UDim2.fromOffset(28, 28),
+					BackgroundTransparency = 1,
+					Text = if isMe then "" else "⋯",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Paper.TextMuted,
+				}),
+			},
+		})
+	end
+
+	local function requestRow(s: Scope, use: Fusion.Use, request: any, order: number, now: number): Instance
+		local class = Classes.get(request.class)
+		local key, days = Guild.seenText(tonumber(request.t) or now, now)
+		return s:New("Frame")({
+			Name = "Request",
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 52),
+			BackgroundColor3 = Theme.Paper.Raised,
+			BackgroundTransparency = 0.35,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("TextLabel")({
+					Position = UDim2.fromOffset(10, 4),
+					Size = UDim2.new(1, -230, 0, 24),
+					BackgroundTransparency = 1,
+					RichText = true,
+					Text = `{if class then class.icon .. " " else ""}<b>{request.name}</b>  ·  {Text.get(
+						use,
+						"hud.level",
+						{ level = request.level }
+					)}`,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				s:New("TextLabel")({
+					Position = UDim2.fromOffset(10, 28),
+					Size = UDim2.new(1, -230, 0, 20),
+					BackgroundTransparency = 1,
+					Text = Text.get(use, "guild.requests.asked", { when = Text.get(use, key, { n = days }) }),
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.TextMuted,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				Button(s, {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -64, 0.5, 0),
+					Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
+					Variant = "primary",
+					TextSize = Theme.TextSize.Small,
+					Text = Text.T(s, "guild.requests.accept"),
+					OnClick = function()
+						task.spawn(Common.invoke, "GuildAnswer", request.key, true)
+					end,
+				}),
+				Button(s, {
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -8, 0.5, 0),
+					Size = UDim2.fromOffset(48, Theme.Size.MinTouch),
+					TextSize = Theme.TextSize.Small,
+					Text = "×",
+					OnClick = function()
+						task.spawn(Common.invoke, "GuildAnswer", request.key, false)
+					end,
+				}),
+			},
+		})
+	end
+
+	local function line(s: Scope, order: number, text: string, button: Instance?): Instance
+		return s:New("Frame")({
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 44),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("TextLabel")({
+					Size = UDim2.new(1, if button then -190 else 0, 1, 0),
+					BackgroundTransparency = 1,
+					RichText = true,
+					Text = text,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}),
+				button :: any,
+			},
 		})
 	end
 
@@ -85,216 +437,211 @@ local function Members(scope: Scope, showModal: (spec: any) -> ()): Instance
 		if type(g) ~= "table" then
 			return list
 		end
-		local action = if use(Device.Touch) == true then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
-		local ordered: { any } = table.clone(g.members)
-		local index: { [any]: number } = {}
-		for i, member in g.members do
-			index[member] = i
+		local now = os.time()
+		local order = 0
+		local function nextOrder(): number
+			order += 1
+			return order
 		end
-		table.sort(ordered, function(a, b)
+		-- the leader has been away: the candidate takes over (P4)
+		if g.canClaim then
+			table.insert(
+				list,
+				line(
+					s,
+					nextOrder(),
+					`<font color="#{hex(Theme.Paper.Warning)}">⚠</font> {Text.get(
+						use,
+						"guild.claim.line",
+						{ days = R.claimDays }
+					)}`,
+					Button(s, {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.fromScale(1, 0.5),
+						Size = UDim2.fromOffset(180, Theme.Size.MinTouch),
+						Variant = "primary",
+						TextSize = Theme.TextSize.Small,
+						Text = Text.T(s, "guild.claim.button"),
+						OnClick = function()
+							confirm(
+								"guild.claim.title",
+								"guild.claim.confirm",
+								{ days = R.claimDays },
+								"primary",
+								function()
+									return Common.modalInvoke("GuildClaim")
+								end
+							)
+						end,
+					})
+				)
+			)
+		end
+		-- recruitment and requests (P1), for those who answer them
+		if Guild.can(g.myRank, "invite", g) then
+			local recruit = g.recruit or { mode = "ask", minLevel = 1, ad = "" }
+			local modeColor = if recruit.mode == "open"
+				then Theme.Paper.Success
+				elseif recruit.mode == "ask" then Theme.Paper.Link
+				else Theme.Paper.TextMuted
+			table.insert(
+				list,
+				line(
+					s,
+					nextOrder(),
+					Text.get(use, "guild.recruit.line", {
+						mode = `<font color="#{hex(modeColor)}">{Text.get(use, `guild.recruit.mode.{recruit.mode}`)}</font>`,
+						level = recruit.minLevel,
+					}),
+					Button(s, {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.fromScale(1, 0.5),
+						Size = UDim2.fromOffset(180, Theme.Size.MinTouch),
+						TextSize = Theme.TextSize.Small,
+						Text = Text.T(s, "guild.recruit.change"),
+						OnClick = function()
+							recruitDialog(g)
+						end,
+					})
+				)
+			)
+			local requests = if type(g.requests) == "table" then g.requests else {}
+			if #requests > 0 then
+				table.insert(
+					list,
+					Common.heading(s, nextOrder(), Text.get(use, "guild.requests.title", { n = #requests }))
+				)
+				for _, request in requests do
+					table.insert(list, requestRow(s, use, request, nextOrder(), now))
+				end
+			end
+		end
+		-- members (P3): filter by name, sort by rank / level / last seen (online first)
+		local wanted = string.lower(use(search))
+		local sort = use(sortBy)
+		local members: { any } = {}
+		for _, member in g.members do
+			if wanted == "" or string.find(string.lower(member.name), wanted, 1, true) then
+				table.insert(members, member)
+			end
+		end
+		local function seen(m: any): number
+			return if m.online then math.huge else tonumber(m.lastSeen) or 0
+		end
+		table.sort(members, function(a, b)
+			if sort == "level" and a.level ~= b.level then
+				return a.level > b.level
+			elseif sort == "seen" and seen(a) ~= seen(b) then
+				return seen(a) > seen(b)
+			end
+			if a.rank ~= b.rank then
+				return (RANK_ORDER[a.rank] or 0) > (RANK_ORDER[b.rank] or 0)
+			end
 			if a.online ~= b.online then
 				return a.online
 			end
-			return index[a] < index[b]
+			return a.name < b.name
 		end)
-		for i, member in ordered do
-			local class = Classes.get(member.class)
-			local isMe = member.key == g.myKey
-			local actions = {}
-			if not isMe then
-				local canRank = Guild.can(g.myRank, "promote", g) and Guild.outranks(g.myRank, member.rank)
-				local up, down = UP[member.rank], DOWN[member.rank]
-				if canRank and up and Guild.outranks(g.myRank, up) then
-					table.insert(
-						actions,
-						actionButton(s, action, 1, "guild.promote", nil, function()
-							task.spawn(Common.invoke, "GuildSetRank", member.key, up)
-						end)
-					)
-				end
-				if canRank and down then
-					table.insert(
-						actions,
-						actionButton(s, action, 1, "guild.demote", nil, function()
-							task.spawn(Common.invoke, "GuildSetRank", member.key, down)
-						end)
-					)
-				end
-				if g.myRank == "leader" then
-					table.insert(
-						actions,
-						actionButton(s, action, 2, "guild.transfer", nil, function()
-							confirm("guild.transfer.title", "guild.transfer.confirm", member.name, "primary", function()
-								return Common.modalInvoke("GuildTransfer", member.key)
-							end)
-						end)
-					)
-				end
-				if Guild.can(g.myRank, "kick", g) and Guild.outranks(g.myRank, member.rank) then
-					table.insert(
-						actions,
-						actionButton(s, action, 3, "guild.kick", "danger", function()
-							confirm("guild.kick.title", "guild.kick.confirm", member.name, "danger", function()
-								return Common.modalInvoke("GuildKick", member.key)
-							end)
-						end)
-					)
-				end
-			end
-			local status = if member.server == "here"
-				then Text.get(use, "guild.online.here")
-				elseif member.online then Text.get(use, "guild.online.other", { server = member.server or "?" })
-				else Text.get(use, "guild.offline")
-			table.insert(
-				list,
-				s:New("Frame")({
-					LayoutOrder = i,
-					Size = UDim2.new(1, 0, 0, 64),
-					BackgroundColor3 = Theme.Paper.Raised,
-					BackgroundTransparency = if member.online then 0.2 else 0.6,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(8, 8),
-							Size = UDim2.fromOffset(48, 48),
-							BackgroundColor3 = Theme.Paper.Surface,
-							-- S119: class emblem once loaded (glyph otherwise).
-							Text = s:Computed(function(use2): string
-								if class and UiArtState.ready(use2, UiArt.classEmblem(class.id)) then
-									return ""
-								end
-								return if class then class.icon else "?"
-							end),
-							TextScaled = true,
-							TextColor3 = Theme.Paper.Heading,
-							FontFace = Theme.Fonts.BodyBold,
-							[Children] = {
-								s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-								ArtIcon.Image(s, {
-									Key = if class then UiArt.classEmblem(class.id) else nil,
-									Size = UDim2.fromScale(0.9, 0.9),
-									Position = UDim2.fromScale(0.5, 0.5),
-									AnchorPoint = Vector2.new(0.5, 0.5),
-								}),
-							},
-						}),
-						s:New("Frame")({
-							Name = "Dot",
-							Position = UDim2.fromOffset(46, 46),
-							Size = UDim2.fromOffset(12, 12),
-							BackgroundColor3 = if member.server == "here"
-								then Theme.Paper.Success
-								elseif member.online then Theme.Paper.Link
-								else Theme.Paper.Rule,
-							[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(68, 6),
-							Size = UDim2.new(1, -490, 0, 26),
-							BackgroundTransparency = 1,
-							Text = `{if member.rank == "leader" then "👑 " else ""}{member.name}  ·  {Text.get(
-								use,
-								"hud.level",
-								{ level = member.level }
-							)}`,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = if isMe then Theme.Paper.Heading else Theme.Paper.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
-						s:New("TextLabel")({
-							Position = UDim2.fromOffset(68, 34),
-							Size = UDim2.new(1, -490, 0, 22),
-							BackgroundTransparency = 1,
-							RichText = true,
-							Text = `<font color="#{RANK_COLORS[member.rank]:ToHex()}">{Text.get(
-								use,
-								`guild.rank.{member.rank}`
-							)}</font>  ·  {status}  ·  ◉ {Format.number(member.contributed)}  ·  {Text.get(
-								use,
-								"guild.members.week",
-								{ n = Format.number(member.week or 0) }
-							)}`,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
-						s:New("Frame")({
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -8, 0.5, 0),
-							Size = UDim2.fromOffset(410, action),
-							BackgroundTransparency = 1,
-							[Children] = {
-								s:New("UIListLayout")({
-									FillDirection = Enum.FillDirection.Horizontal,
-									HorizontalAlignment = Enum.HorizontalAlignment.Right,
-									SortOrder = Enum.SortOrder.LayoutOrder,
-									Padding = UDim.new(0, 6),
-								}),
-								actions :: any,
-							},
-						}),
-					},
-				})
-			)
+		for _, member in members do
+			table.insert(list, memberRow(s, use, g, member, nextOrder(), now))
 		end
 		return list
 	end)
 
-	local function invite()
-		local name = Fusion.peek(inviteName)
-		if name == "" then
-			return
+	local summary = scope:Computed(function(use): string
+		local g = use(guild)
+		if type(g) ~= "table" then
+			return ""
 		end
-		task.spawn(function()
-			if Common.invoke("GuildInviteName", name) then
-				Toast.push(Text.now("guild.inviteSent", { name = name }), "success")
-				inviteName:set("")
+		local online = 0
+		for _, member in g.members do
+			if member.online then
+				online += 1
 			end
-		end)
-	end
+		end
+		return Text.get(use, "guild.members.summary", {
+			dot = `<font color="#{hex(Theme.Paper.Success)}">●</font>`,
+			online = online,
+			total = #g.members,
+			limit = g.limit or #g.members,
+		})
+	end)
 
+	local CONTROLS = 200 + 170 + 140 + 16
 	return scope:New("Frame")({
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("Frame")({
-				Name = "Invite",
-				Size = UDim2.new(1, 0, 0, 48),
+				Name = "Top",
+				Size = UDim2.new(1, 0, 0, 44),
 				BackgroundTransparency = 1,
-				Visible = canInvite,
 				[Children] = {
-					TextInput(scope, {
-						Size = UDim2.new(1, -170, 0, 44),
-						Text = inviteName,
-						Placeholder = Text.T(scope, "guild.invitePlaceholder"),
-						OnSubmit = invite,
+					scope:New("TextLabel")({
+						Size = UDim2.new(1, -CONTROLS, 1, 0),
+						BackgroundTransparency = 1,
+						RichText = true,
+						Text = summary,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Text,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
 					}),
-					Button(scope, {
+					scope:New("Frame")({
 						AnchorPoint = Vector2.new(1, 0),
 						Position = UDim2.fromScale(1, 0),
-						Size = UDim2.fromOffset(160, 44),
-						Variant = "primary",
-						Text = Text.T(scope, "guild.invite"),
-						OnClick = invite,
+						Size = UDim2.new(0, CONTROLS, 1, 0),
+						BackgroundTransparency = 1,
+						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								HorizontalAlignment = Enum.HorizontalAlignment.Right,
+								VerticalAlignment = Enum.VerticalAlignment.Center,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 8),
+							}),
+							TextInput(scope, {
+								LayoutOrder = 1,
+								Size = UDim2.fromOffset(200, 44),
+								Text = search,
+								MaxLength = 20,
+								Placeholder = Text.T(scope, "guild.members.search"),
+							}),
+							Button(scope, {
+								LayoutOrder = 2,
+								Size = UDim2.fromOffset(170, 44),
+								TextSize = Theme.TextSize.Small,
+								Text = scope:Computed(function(use): string
+									return Text.get(use, `guild.members.sort.{use(sortBy)}`)
+								end),
+								OnClick = function()
+									local current = table.find(SORTS, Fusion.peek(sortBy)) or 1
+									sortBy:set(SORTS[current % #SORTS + 1])
+								end,
+							}),
+							Button(scope, {
+								LayoutOrder = 3,
+								Size = UDim2.fromOffset(140, 44),
+								Variant = "primary",
+								TextSize = Theme.TextSize.Small,
+								Visible = canInvite,
+								Text = Text.T(scope, "guild.members.invite"),
+								OnClick = inviteDialog,
+							}),
+						},
 					}),
 				},
 			}),
 			scope:New("ScrollingFrame")({
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, if use(canInvite) then 56 else 0)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 1, if use(canInvite) then -56 else 0)
-				end),
+				Position = UDim2.fromOffset(0, 52),
+				Size = UDim2.new(1, 0, 1, -52),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Paper.Rule,
 				[Children] = {
 					Common.list(scope, 6),
 					scope:New("UIPadding")({

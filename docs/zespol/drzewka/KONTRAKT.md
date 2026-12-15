@@ -22,6 +22,7 @@ export type TreeDef = {
 }
 export type DirectionDef = {
   -- pola PathDef bez zmian: id, class, order, role, nameKey, descKey, titleId, weapon (ikona), statPlan, itemWeights, wiki
+  color: string?,           -- kolor kierunku w oknie, "#RRGGBB" (Data bez Color3; UI robi Color3.fromHex)
   trunk: { TreeRow },       -- pień kierunku
   branches: { BranchDef },  -- 2..3 podgałęzie
   reference: { ReferenceBuild }?,  -- buildy wzorcowe kierunku (stary format; nodes = { nodeId, rank })
@@ -38,7 +39,8 @@ export type TreeRow = {
   need: number,             -- punkty wydane w niższych rzędach (pień: w pniu; podgałąź: patrz needScope)
   needScope: ("trunk" | "branch")?,  -- domyślnie: pień "trunk", podgałąź "branch"; pierwszy rząd podgałęzi zwykle "trunk"
   kind: "normal" | "choice" | "skill" | "keystone" | "polish",
-  -- choice  = romb: kup najwyżej JEDEN węzeł z rzędu (zwykle 2 węzły)
+  choice: boolean?,         -- romb w KAŻDYM rodzaju rzędu (≥ 2 węzły); rząd polish z ≥ 2 węzłami jest rombem sam
+  -- choice  = skrót: zwykły rząd-romb, kup najwyżej JEDEN węzeł z rzędu (zwykle 2 węzły)
   -- skill   = węzeł kind "skill" (umiejętność kierunku; działa z każdą bronią i w każdej puli, chyba że node.weapon)
   -- keystone= zwornik: tylko w podgałęzi głównej, najwyżej layout.keystoneMax na postać
   -- polish  = rząd po zworniku: tylko w podgałęzi głównej i tylko gdy zwornik tej podgałęzi kupiony
@@ -57,6 +59,7 @@ export type TreeRow = {
 | `disables` | zwornik: `{ nodes: { string }?, skills: { string }? }`: póki zwornik aktywny, te węzły nie działają, te umiejętności nie dają się rzucić (`cast.error.disabledByKeystone`). |
 | `bridge` | `{ for: { string } }`: węzeł „most” w kierunku X, który mogą kupić TYLKO postacie, których kierunek główny jest na liście `for` (dla nich nie liczy się do limitu dotyku). Dla właścicieli kierunku X zwykły węzeł. |
 | `soon` | `true` = efekt węzła nie ma jeszcze kodu (hak bez odbiorcy): węzeł da się kupić, ale nic nie daje (`activeNodes` go pomija, z wadą i `disables` zwornika), okno: `inactiveKey = "paths.error.soon"` („Wkrótce”). Test odbiorców haków go pomija; lista klasy w `art/zespol/drzewka/<klasa>/BRAKI-HAKOW.md`. |
+| `bridge` | `{ for: { string } }`: węzeł „most” w kierunku X, który mogą kupić TYLKO postacie, których kierunek główny jest na liście `for` (dla nich nie liczy się do limitu dotyku), najwyżej `layout.bridgeMax` mostów na postać. Właściciel kierunku X mostu NIE kupuje (`paths.error.bridgeOnly`). |
 
 ## 2. `Layout` (zasady klasy, wszystko z danych)
 ```lua
@@ -69,6 +72,7 @@ export type Layout = {
   touch: { rows: number, fromRow: number?, maxPoints: number? }?,  -- dotyk: `rows` rzędów pnia JEDNEGO innego kierunku,
                                -- od rzędu `fromRow` (domyślnie 1; Kapłan: fromRow 2 = rzędy 15–20); nil = brak dotyku
   keystoneMax: number,         -- zworniki na postać (wszystkie: 1)
+  bridgeMax: number?,          -- mosty (węzły z `bridge`) na postać; domyślnie 1 (`paths.error.bridgeMax`)
   pointsEvery: number?,        -- punkty drzewka: 1 na tyle poziomów (domyślnie Progression.pathPointsEvery = 2)
   pointsBonus: number?,        -- dodatkowe punkty (do kosztów > 1, np. Łowca/Mag); domyślnie 0
 }
@@ -94,7 +98,8 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
 - Bez zmian: `BuyNode(nodeId)`, `RefundNode`, `ResetPaths`, `SetBreakpoint`. Nowe: `ChooseBranch(directionId, branchId)`
   (tylko `explicit`).
 - Nowe błędy (`paths.error.*`, pl+en dodaje silnik): `otherDirection`, `touchUsed`, `touchRows`, `branchMain`,
-  `sideMax`, `sideRows`, `keystoneOnlyMain`, `polishNeedsKeystone`, `bridgeOnly`, `chooseLevel`.
+  `sideMax`, `sideRows`, `keystoneOnlyMain`, `polishNeedsKeystone`, `bridgeOnly`, `bridgeMax`, `chooseLevel`,
+  `skillSoon` (tylko `inactiveKey`).
 - Stan postaci: `path = { nodes, bp, dir?, branch?, touch? }` (dodatkowe pola w tym samym `PathState`, `cleanSet`
   je czyści / odtwarza z węzłów). `branch` = krótkie id podgałęzi (`"wall"`, nie `"tGuard.wall"`).
 - `ChooseBranch`: `rate = 2`, `args = { "string", "string" }`; tylko gdy podgałąź główna nie ma jeszcze punktów.
@@ -126,6 +131,21 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
 - Testy silnika: `tests/tree.spec.luau` (nie `paths.spec`), budżet na 100. liczony automatycznie dla każdej klasy z
   `Paths.treeOf(classId) ~= nil`.
 
+### 5a2. Prośby klas (wdrożone 2026-12-15, `drzewka/silnik2`)
+- Romb: `TreeRow.choice = true` w każdym `kind` (`choice` zostaje skrótem), rząd `polish` z ≥ 2 węzłami = romb sam;
+  romb ma ≥ 2 węzły (asercja). Budżet na 100. i wszystkie liczenia biorą z rombu jeden (najdroższy) węzeł.
+- Most: właściciel kierunku nie kupuje (`bridgeOnly`); `layout.bridgeMax` (domyślnie 1, ≥ 0) mostów na postać, kolejny
+  → `paths.error.bridgeMax`, nadmiar (admin) wypada przy `cleanSet` (zostaje pierwszy w kolejności drzewka). Punkty
+  w mostach nie wyznaczają kierunku. Budżet na 100. dolicza `bridgeMax` najdroższych mostów otwartych dla kierunku.
+- Węzeł `kind = "skill"`, którego umiejętności nie ma w `Data/Skills`: ładuje się, można go kupić (punkty liczą się do
+  `need`), nigdy nie działa (`activeNodes`); okno: `inactiveKey = "paths.error.skillSoon"` (też przed kupnem);
+  `Paths.skillSoon(node)`. `paths.spec` pomija klasy w nowym modelu w testach starego kształtu i `SKILL_ROWS`.
+- Klucze tekstów (`nameKey`, `descKey`) mogą się powtarzać (np. korona w każdej drodze); unikalne są tylko id węzłów.
+- `DirectionDef.color` = `"#RRGGBB"` (asercja wzoru), w kierunku po `expand` i w `PathView.tree`.
+- Okno: rzędy pnia innego kierunku pokazują `need` dotyku (od rzędu `fromRow` minus jego `need`), jak liczy `canBuy`.
+- Haki, `modify`, aury i szczęście nowych klas idą przez te same funkcje (`passiveTotals`, `skillMods`, `auras`,
+  `luck`); test na fixture (`tDuel_hook/mod/aura/luck`).
+
 ### 5b. API
 - Dane: `Data/Paths.treeOf(classId)` / `.trees` (rozwinięte drzewo: `{ class, version, layout, directions }`), kierunek
   w `list` / `byId` / `byClass` jak `PathDef` z `tree = true`, `rows` = pień + rzędy podgałęzi (każdy rząd: `level`,
@@ -135,6 +155,7 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
 - `Logic/Paths` (dla klas w nowym modelu; dla starych zwracają stare wyniki): `treeOf`, `isTree`, `mainOf` (= dir),
   `branchOf`, `touchOf`, `pointsFor(classId, level)`, `nodeCost`, `rowLevel`, `partPoints(nodes, path, branch?, below?)`,
   `rowsFor(classId, pathId?)` (RowInfo z `branch`, `at`, `scope`), `ranksIn` (punkty wg scope), `canBuy` / `canRefund`,
+  `findNode(nodeId) -> (node, kierunek, rząd)`, `skillSoon(node)`,
   `buy(char, nodeId)` / `refundOne(char, nodeId)` / `withNodes(char, nodes)` (nowy `PathState`), `chooseBranch(char,
   dirId, branchId) -> (ok, err, state)`, `migrateTree(char) -> { path, other?, versions, respec }?`, `variantOf(node,
   weapons)`, `disabledOf(char, weapons) -> { nodes, skills }`, `treeProblem(char)`, `sourceOfTree(classId, treeDef,
@@ -146,12 +167,14 @@ touch = { rows = 2 }, keystoneMax = 1 }`. Łowca: `side = { max = 1 }` (bez limi
 każdy węzeł `{ id, rank, maxRank, cost, can = bool, reasonKey?, active = bool, inactiveKey?, drawbackKey?, kind }`.
 
 Wdrożone: `PathView.tree(character, weapons?)` (weapons domyślnie z `character.equipment`; `nil` dla starej klasy) →
-`{ layout, version, dir, branch, touch, free, spent, directions }`; kierunek `{ id, def, state, reasonKey?, points (pień),
-trunk, branches }`, podgałąź `{ id, def, state, reasonKey?, points, rows }`, rząd `{ index, at, level, need, have,
-kind, choice, nodes }`, węzeł jak wyżej plus `node` (z rozwiązanym wariantem broni), `canRefund`, `refundKey?`.
+`{ layout, version, dir, branch, touch, free, spent, directions }`; kierunek `{ id, def, role, color?, state, reasonKey?,
+points (pień), trunk, branches }`, podgałąź `{ id, def, nameKey, descKey, glyph, weaponLabel?, state, reasonKey?, points,
+rows }`, rząd `{ index, at, level, need, have, kind, choice, nodes }`, węzeł jak wyżej plus `node` (z rozwiązanym
+wariantem broni), `canRefund`, `refundKey?`, `bridge?`, `nameKey`, `descKey` (z wariantu), `glyph`.
 `reasonKey` kierunku: `paths.error.chooseLevel | otherDirection | touchUsed`; podgałęzi: `chooseLevel | need |
 otherDirection | sideMax` (albo `branchMain` przy stanie `open` w trybie `explicit`). `inactiveKey`:
 `paths.error.soon | cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
+`paths.error.skillSoon | cast.error.disabledByKeystone | cast.error.pathWeapon | paths.error.level`.
 
 ## 7. Testy
 - `tests/paths.spec.luau`: stare testy dla klas w starym modelu; nowe dla `TreeDef` (kształt, wyłączność, dotyk, boczna,

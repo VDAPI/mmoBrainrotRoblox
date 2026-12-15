@@ -17024,3 +17024,115 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
 - Pliki: `src/shared/Data/Paths/{Warrior,Types}.luau`, `Logic/{Paths,PathView}.luau`, Localization pl/en,
   `tests/{tree,paths,balance}.spec.luau`, `tests/{Balance,BalanceTables,SkillModel}.luau`, `tests/fixtures/balance_*.json`,
   `tools/balance_reasons.luau`, `docs/zespol/drzewka/KONTRAKT.md`.
+## ALCH-1: alchemia, pakiet 1 „trzej alchemicy” (2026-12-15, gałąź alch/mistrzowie)
+- Dane: `Data/Recipes` (`npc`, `NPC_GROUPS`, `groupsOf`, `ORDER_SIZES`, `orderSize`, `single`; Błog. V, napary, oleje,
+  wymiana, zioła wg poziomu), `Data/Blessings` (`OILS`, `OIL_VALUE`, `OIL_DURATION`), `Data/Items/Consumables`
+  (`herbal_*`, `oil_*`), `Items/Types` (`use.kind = "oil"`), `Data/Npcs` + `NpcLooks` + `NpcStyles` + `Town/city`
+  (Fabian, Orvel przed apteką, `noSign`), `Types` (`character.oil`, `alchemy[].n`), `Logic/Time.Order.n`.
+- Serwer: `AlchemyService` (receptura tylko u swojego NPC, rozmiar zlecenia, toasty per alchemik), nowy `OilService`
+  (użycie oleju, hak `vs_<rodzina>`, wygasanie). Remote `StartRecipe` (+`integer?`).
+- Klient: `AlchemyWindow` przepisane (kafle i pigułki Ysolde, żetony składników, stopka ×n / „Tylko gotowe”),
+  `GearLayout.ALCHEMY` + `alchemyRow` + `alchemyBless`, `Hud/BlessingIcon` (ikona oleju), `TooltipModel` (olej),
+  `ItemIcons` (olej = flakon eliksiru). Teksty pl/en w bloku „alchemia: mistrzowie (2026-12-15)” + poprawki P8.
+- Testy: `alchemy.spec` (Błog. V, zioła wg poziomu, NPC grup, ×n, napary, oleje, wymiana), `gearlayout.spec` (żetony,
+  stopka, kafle), `data.spec` (liczba itemów); `tools/balance_reasons` (ALCH-1), wiki przegenerowana.
+- Nie zrobione: wymiana części Legendarnych w obrębie krainy, ceny wiecznych kamieni (osobna decyzja), budynek apteki.
+
+## ALCH-2 2026-12-15: Kocioł Eksperymentów (Pakiet 2, wariant B)
+- Dane i logika: `Data/Experiments` (30 receptur, liczby efektów, miejsce kotła), `Data/Items/Strange` (30 Dziwnych
+  Mikstur), `Logic/Experiment` (dopasowanie zbioru, koszt, kolor mieszanki, podpowiedzi dnia, efekty, rozmiar);
+  test `experiment.spec`.
+- Serwer: `ExperimentService` (remote `BrewExperiment` / `BrewKnown`, ogłoszenie, efekty wyglądu, Lekka Stopa),
+  `World/Cauldron` (prefab albo `AlchemyCauldron`), haki w `GatherService`, `FishingService`, `StatService.SetWalkBonus`.
+- Klient: `CauldronController` (bulgotanie, dym, błysk odkrycia, dźwięki), `StrangeFxController` (rozmiar, duch, oczy,
+  oddech), `UI/Screens/CauldronWindow` (Warz + Księga), `UI/CauldronState`, minimapa (Ekstrakt Tropiciela).
+- Wspólne: `Types`, `AccountSchema`, `Achievements` (Data, Logic), `Titles`, `Cosmetics`, `CosmeticStyles`,
+  `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
+  Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.
+
+
+## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
+- Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
+  `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
+  `NamePools`, `Logic/NameGen`), samouczek (`Logic/TutorialRaid`, `server/TutorialRaid`, kroki i questy 1–6, pierwszy
+  łup w `LootController`), przewodnik (`Logic/StoryGuide`, `UI/StoryGuideState`, `LevelGiftController`, `MountService.Lend`),
+  awans (`UI/LevelUpCard`, `HudIntro`, `FirstTime*`, `Unlocks`, `HudReveal`, `LoginReward`), sceny (`IntroService`,
+  `IntroController`, `Vfx/IntroFx`, `Data/Cutscenes.INTRO`).
+- Przy scaleniu: `tools/WikiData/Bosses` czyta starty bossa świata `{ h, m }` (wikidump padał na main).
+- Brak: przegląd w Studio (ujęcia sceny, miejsca goblinów, karta awansu, kadry kreatora), logo i tło stylu C do wgrania
+  (haki w `src/first/Gate/Data.luau`), dźwięk dzwonu, questy Miry 1–6 bez „zabij X” (audyt godzina P7).
+## 2026-12-15 Łowienie: żywe łowiska (runda lowienie-R01, wariant B)
+- Projekt: `docs/zespol/lowienie/R01/` (PROJEKT.md, karty.json), plansze `tools/lowienie/plansze.py`.
+- Dane: `Data/Rods` (nowy), `Data/Fish` (łowiska z wodą, znaleziska, legendy, ławice), `Items/Materials` (11 ryb,
+  6 znalezisk), `Items/Consumables` (4 wędki), `Recipes` (zamienniki, przemiany żaru i mrozu), `Crafting` (perły),
+  `GatherNodes`, `Npcs`/`NpcLooks`/`NpcStyles`/`Areas/meadows` (Mistrz Wędkarski), `UiWindows`, `ItemIcons` (aliasy).
+- Logika: `Logic/Angler` (statystyki wędki, rzut, koszty, kupno), `Logic/Ingredients` (zamienniki w przepisach).
+- Serwer: `FishingService` (wędki, rzut z `Angler.roll`, miejsce w plecaku przed rzutem), `ShoalService`, `AnglerService`
+  (remote `AnglerBuy`, `AnglerUpgrade`), `GatherService.FishingNodes`, `/fish shoal`; kuźnia i alchemik liczą zamienniki.
+- Klient: `UI/Screens/AnglerWindow`, `GatherController` (zasięg wędki, znaleziska), okna alchemii i wykuwania.
+- Testy: `angler.spec` (nowy), `alchemy`, `data`, `sidequests`.
+
+
+## 2026-12-15 Łowca A P4: Sokół Towarzysz + Nurkuj
+- Nowe: `Logic/Falcon`, `Services/HunterFalconService` (stały sokół, Oznaczenie i wada Władcy przez
+  `RegisterShotModifier`, Idealny Duet przez sygnał `CombatService.Crit` Kapłana, z dodanym 3. argumentem options), `tests/hunterfalcon.spec`.
+- `Skills/Companion` (sloty cast / perm / second, `touch`: Oznaczenie, Oślepienie, Utrapienie, Gwizd; `autoDive`,
+  `flyDive`), `Types/Support.falconDive`, `SkillService` (needsFalcon, Nurkuj na sojusznika, `ContextFor`),
+  `VfxController` (drugi ptak `b = 2`), `SkillVfx.falconDive.extras`, `HunterRules.Falcon` (scan, linger, czasy).
+- Wpisy we wspólnych: `StatusEffectService.DEBUFFS.torment`, `EffectIcons.torment`, `effect.torment` PL/EN.
+- Hooki: falconCompanion, falconMark (+6%), falconTalons (×2), diveBlind (chybia 20%, 3 s), diveInterrupt, diveShield
+  (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
+  własne ciosy −30%). Wszystko martwe przy hooku 0.
+
+## audyt-plecak2 wdrożenie (2026-12-15)
+- Wątek „Ulepsz plecak i opisy przedmiotów”: 7 gałęzi zespol/przedmioty/* (opisy, slot, plecak, ekwipunek, depozyt,
+  ikony; łup osobno po połączeniu ze skrzynią bossa z lochy-R01). Audyty: /mnt/project-files/zespol/audyt/R01/przedmioty-*/.
+- Nowe: Logic/ItemBadge, NewItems, BackpackPages, Tidy, GearPower, GearSlots, Deposit; UI/SlotMarks,
+  CharacterWindow/GearPreview; tools/icons/enhance.py; testy itembadge, newitems, backpackpages, gearpower, deposit.
+- Dla właściciela: nowe atlasy ikon /mnt/project-files/przedmioty-2026-12-15/do_wgrania/ (+ INSTRUKCJA.txt), prompty
+  na 24 brakujące ikony PROMPTY-IKONY.md.
+
+## Pety A: poziomy i walka 2026-12-15
+Wariant A „Towarzysz z walki” (liczby R02 bez wierzchowców). Dane: `Data/PetLevels`, `Data/PetCombat`,
+`Data/PetTreats`, `Data/PetBonuses` (LIMITS, `atLevel`/`flatAt`), 3 przysmaki w `Items/Consumables`, Treserka
+(`Npcs`, `Town/npcExtra`, `NpcLooks`, `NpcStyles`, `Shops.trainer`), stat `questDrop`, 2 osiągnięcia. Logika:
+`Logic/PetProgress`. Serwer: `PetService` (PD z zabić / bossów / Łowów ×0,5, limity dnia, karmienie `PetFeed`, drop
+przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `ShopService` (limit dzienny),
+`QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
+błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
+`tests/petbonuses.spec.luau`.
+## 2026-12-15 PROMO-AKTORZY: `/film actors [n|line|stop]`
+- Nowe: `Admin/FilmActors` (budowa figur, pętla walki, rząd, sprzątanie), `Logic/FilmActors` (klasy aktorów, miejsce roli
+  wokół bossa, rząd) + `tests/filmactors.spec`.
+- `Data/FilmShots` (`actors`, `ACTOR_*`, `ACTOR_TAG`), `Admin/Film` (`Film.Actors`, `nearestBoss` z `FilmActors`,
+  `/film stop` zdejmuje aktorów), `Admin/World` (`/film actors`), `Data/AdminCommands` (opis), teksty `admin.film.actors*`
+  i `admin.usage.film` PL/EN.
+- Klient: `FilmController` (`actorCast` -> `VfxController.Preview`, `actorLine` -> `AnimationController.Emote`),
+  `VfxController.Preview` (4. argument `ally`: leczenie / buff ląduje na sojuszniku), `NameplateController` (tabliczka
+  dla modelu z tagiem aktora, bez gracza), `AnimationController` (warstwa życia także dla aktorów).
+- Brak: nieuruchomione w grze (ruch po terenie, chwyt broni na figurze, emotki w rzędzie, liczby obrażeń).
+## Wierzchowce: tiery i Kondycja 2026-12-15
+- Dane: `Config.Mount` (`tierStep`, `maxLevel` 5, `fastFromLevel` 3, `gearOnMount`), `Data/Mounts` (`tier`, `UPGRADE[tier]`,
+  `CONDITION`, `OATS`, `BOSS_PITY`, `LEGACY_*` do migracji), powody w `tools/balance_reasons.luau`.
+- Logika: `Logic/Mounts` (`speedMul(id, lvl)`, `tierMul`, `maxMulOf`, sprzęt ×0,5, `condNeed/condOf`, `ride`, `canFeed/feed`,
+  `canUpgrade` z Kondycją, `pityKills` + `rollBossDrop(..., kills)`, `migrateLevel/refundOf/migrateState`),
+  `AccountSchema` (migracja przed reconcile), `Types.MountState`.
+- Serwer: `MountService` (Kondycja z jazdy co 1 s, skoki szybsze niż WalkSpeed się nie liczą; `MountFeed`; licznik
+  pewnego dropu; wypłata zwrotu przy wejściu), `StatService` (dostawca: poziom i id wierzchowca), remote `MountFeed`.
+- UI: `MountWindow` (jedna linia: poziom · ×mnożnik · Kondycja, szczegóły pod (i), „Nakarm”, Kondycja w panelu
+  podkucia), `PremiumShop/Mounts` (zakres szybkości). Teksty PL/EN.
+- Testy: `mounts.spec` (tiery, najsłabszy max = drugi start, Kondycja, owies, pewny drop, migracja, sprzęt ½),
+  `balance.spec` „S97 mounts” per tier, `paywall.spec` 7, `wikidump.spec`. Wiki: `mounts.json` (tier, zakres, pewne
+  zabicie, poziomy każdego tieru), `MountTable`, strony mechaniki PL/EN; `docs/BALANS.md` sekcja wierzchowców.
+## 2026-12-15 Łowca A P6d: Przewodnik i Harcownik
+- Nowe: `Data/HunterRules/Scout` (liczby P6d; z `HunterRules/Falcon` przeniesione nieużywane vigilanceMove, warningGuard,
+  cryAttackSpeed, quickMarkCdr, deepMark, commanderCrit), `Logic/HunterScout`, `Logic/SkillCharges`,
+  `Services/HunterScoutService` (Pojedynek, Dowódca, Krok Cienia, Wabik, wada −HP), `Skills/HunterScout` (Okrzyk
+  Nagonki), `tests/hunterscout.spec`.
+- Dopiski we wspólnych: `CombatService` (strefy czerwone czytają też vigilance / warning), `Skills/Context` (Znak:
+  Głęboki Znak, Tropem Rannego), `SkillService` (Szybki Znak, ładunki Odskoku), `StatusEffectService.Apply` (Nękanie;
+  `hookOf` przeniesione nad Apply), `Entities/Monster` (`Monster.Decoy`), `Types/Offense.circleTarget` (wołanie
+  Okrzyku po Nagonce), `HunterRules/init` (HOOKS), `tools/balance_reasons` (moduł Scout).
+- Hooki (wartość = liczba węzła): vigilance 15, warning 15, woundedTrail 20 (m), nagCry 15, markFast 50, markDeep 4,
+  commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
+  (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.

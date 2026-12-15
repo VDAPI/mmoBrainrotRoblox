@@ -70,7 +70,9 @@ describe("Hunt shop: data (S134k)", function()
 				expect({ where, rarity == Rarities.UNIQUE or rarity == Rarities.HEROIC }).toEqual({ where, true })
 			elseif entry.kind == "cosmetic" then
 				local def = Cosmetics.get(entry.id)
-				expect({ where, def and def.obtain and def.obtain.hunt }).toEqual({ where, "shop" })
+				-- Hunter A P5: Trophy entries sell the Trophy cosmetics, mark entries the marks' ones
+				local want = if entry.currency == "trophy" then "trophy" else "shop"
+				expect({ where, def and def.obtain and def.obtain.hunt }).toEqual({ where, want })
 				expect({ where, def and def.price }).toEqual({ where, 0 })
 			else
 				expect({ where, entry.kind }).toEqual({ where, "potion" })
@@ -130,6 +132,61 @@ describe("Hunt shop: rules (Logic/HuntShop)", function()
 			"huntshop.error.owned",
 		})
 		expect({ HuntShop.canBuy(title, wallet(1000), 50, 5, 1, {}) }).toEqual({ true, nil })
+	end)
+
+	it("Hunter A P5: Trophy entries take Trophies, not marks", function()
+		local dye = Data.byKey.dye_huntgreen
+		expect(HuntShop.currencyOf(dye)).toBe("trophy")
+		expect(HuntShop.currencyOf(Data.byKey.title_bountyhunter)).toBe("marks")
+		local rich = wallet(10000)
+		expect({ HuntShop.canBuy(dye, rich, 10, 5) }).toEqual({ false, "huntshop.error.trophies" })
+		local w = wallet(0)
+		w.trophies = dye.price
+		expect(HuntShop.balance(dye, w)).toBe(dye.price)
+		expect({ HuntShop.canBuy(dye, w, 1, 5) }).toEqual({ true, nil })
+		w.trophies = dye.price - 1
+		expect({ HuntShop.canBuy(dye, w, 1, 5) }).toEqual({ false, "huntshop.error.trophies" })
+		w.trophies = 999
+		expect({ HuntShop.canBuy(dye, w, 1, 5, 1, { dye_huntgreen = true }) }).toEqual({ false, "huntshop.error.owned" })
+		-- marks entries never read Trophies
+		local t = wallet(0)
+		t.trophies = 9999
+		expect({ HuntShop.canBuy(Data.byKey.title_bountyhunter, t, 50, 5) }).toEqual({ false, "huntshop.error.marks" })
+	end)
+
+	it("Hunter A P5: Trophies buy only cosmetics and dyes, account-bound, never for shards", function()
+		local Rules = require("../src/shared/Data/HunterRules/Trophies")
+		local trophyEntries, dyes = 0, 0
+		for _, entry in Data.ENTRIES do
+			if entry.currency ~= "trophy" then
+				continue
+			end
+			trophyEntries += 1
+			local where = `HuntShop.{entry.key}`
+			expect({ where, entry.kind }).toEqual({ where, "cosmetic" })
+			local def = Cosmetics.get(entry.id)
+			assert(def, where)
+			expect({ where, def.price, def.weekly == true, def.obtain and def.obtain.hunt }).toEqual({
+				where,
+				0,
+				false,
+				"trophy",
+			})
+			if def.kind == "dye" then
+				dyes += 1
+				expect({ where, entry.group }).toEqual({ where, "dye" })
+			end
+			-- prestige, but reachable: at most a few weeks of the cap
+			expect({ where, entry.price <= Rules.weeklyCap * 4 }).toEqual({ where, true })
+		end
+		expect(trophyEntries >= 3).toBe(true)
+		expect(dyes >= 1).toBe(true)
+		for _, def in Cosmetics.list do
+			if def.obtain and def.obtain.hunt == "trophy" then
+				local entry = Data.byKey[def.id]
+				expect({ def.id, entry and entry.currency }).toEqual({ def.id, "trophy" })
+			end
+		end
 	end)
 
 	it("the weekly limit counts in its week and starts over in a new one", function()

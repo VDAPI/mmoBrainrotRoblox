@@ -1,7 +1,8 @@
 --!strict
 -- The Huntmaster's shop rules (S134k, Data/HuntShop): whether a character may buy an entry (marks, level, the weekly
--- limit), what an entry gives at a level (potions of the level's quality) and the weekly counter. Pure (Lune): the
--- server (ContractService), the window and tests/huntshop.spec use the same functions.
+-- limit; Hunter A P5: Trophies for the Trophy entries), what an entry gives at a level (potions of the level's
+-- quality) and the weekly counter. Pure (Lune): the server (HuntShopService), the window and tests/huntshop.spec use the
+-- same functions.
 
 local Classes = require("../Data/Classes")
 local Data = require("../Data/HuntShop")
@@ -9,8 +10,9 @@ local LoginReward = require("./LoginReward")
 
 export type Entry = Data.Entry
 export type Week = { week: number, counts: { [string]: number } }
--- The state the rules read: the marks and the weekly counter of character.quests.contract (Logic/Contracts.State).
-export type Wallet = { marks: number, shopWeek: Week }
+-- The state the rules read: the marks and the weekly counter of character.quests.contract (Logic/Contracts.State);
+-- Hunter A P5: the Trophies of character.hunt (Logic/Trophies; nil reads as 0).
+export type Wallet = { marks: number, shopWeek: Week, trophies: number? }
 export type Grant = { id: string, n: number }
 
 local HuntShop = {}
@@ -32,6 +34,16 @@ function HuntShop.priceAt(entry: Entry, charLevel: number): number
 	return entry.price
 end
 
+-- What pays for `entry`: "marks" (Hunter's Marks) or "trophy" (Trophies, Hunter A P5).
+function HuntShop.currencyOf(entry: Entry): Data.Currency
+	return entry.currency or "marks"
+end
+
+-- The wallet's balance in the currency of `entry`.
+function HuntShop.balance(entry: Entry, wallet: Wallet): number
+	return if HuntShop.currencyOf(entry) == "trophy" then wallet.trophies or 0 else wallet.marks
+end
+
 -- Whether a character of `charLevel` sees `entry` (its level range).
 function HuntShop.offered(entry: Entry, charLevel: number): boolean
 	return charLevel <= (entry.maxLevel or math.huge)
@@ -48,7 +60,8 @@ end
 
 -- Whether a character of `charLevel` may buy `amount` (default 1) of `entry` now; the reason otherwise:
 -- "error.badRequest" (no entry, a bad amount) | "huntshop.error.level" | "huntshop.error.weekly" |
--- "huntshop.error.marks" | "huntshop.error.owned" (a cosmetic the account owns; `owned` = account.cosmetics.owned).
+-- "huntshop.error.marks" | "huntshop.error.trophies" (Trophies short) | "huntshop.error.owned" (a cosmetic the
+-- account owns; `owned` = account.cosmetics.owned).
 function HuntShop.canBuy(
 	entry: Entry?,
 	wallet: Wallet,
@@ -74,8 +87,8 @@ function HuntShop.canBuy(
 	if count > HuntShop.left(e, wallet, week) then
 		return false, "huntshop.error.weekly"
 	end
-	if wallet.marks < HuntShop.priceAt(e, charLevel) * count then
-		return false, "huntshop.error.marks"
+	if HuntShop.balance(e, wallet) < HuntShop.priceAt(e, charLevel) * count then
+		return false, if HuntShop.currencyOf(e) == "trophy" then "huntshop.error.trophies" else "huntshop.error.marks"
 	end
 	return true, nil
 end

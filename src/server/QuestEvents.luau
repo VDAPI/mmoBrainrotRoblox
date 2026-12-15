@@ -3,7 +3,7 @@
 -- without depending on QuestService (which depends on most of them).
 --   kill     { monsterId, variant, level, mapId }      (CombatService credit, every credited player)
 --   gather   { kind, category, itemId, n }               (GatherService)
---   fish     { fishId }                                  (FishingService)
+--   fish     { fishId, chest }                           (FishingService; chest = a chest came up too)
 --   upgrade  { to }                                      (BlacksmithService, successful upgrades)
 --   boss     { bossId }                                  (DungeonService, every winner)
 --   equip    { rarity }                                  (EquipmentService)
@@ -11,7 +11,7 @@
 --   stats    {}                                          (StatService allocation)
 --   learn    { skillId }                                 (SkillService: SetHotbar, PutOnBar, auto-put on unlock)
 --   potion   {}                                          (PotionService)
---   duel     { won }                                     (DuelService, both fighters)
+--   duel     { won, with }                               (DuelService, both fighters; with = the opponent's userId)
 --   event    { eventId, kind, success, map }    (WorldEventService, every rewarded participant; S98 template
 --            "event" counts on the kind alone, S101)
 --   escort   { npc, quest }                               (S101b CompanionService: the leading companion arrived

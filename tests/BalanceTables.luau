@@ -3009,6 +3009,56 @@ BalanceTables.ALLOWED_1_20_DIFFS = {
 		after = 100,
 		why = "owner 2026-12-11: NPC shop prices too low (Data/ItemValue buyMul 3 -> 5, teleport stones x4-5)",
 	},
+	["Drop: poziom przedmiotów i rzadkości|10|Unikatowe do klasy/poziom"] = {
+		before = 0.5047823277,
+		after = 0.5112072797,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|10|zabicia (grind + questy)"] = {
+		before = 9.897692701,
+		after = 10.02367215,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|Unikatowe do klasy/poziom"] = {
+		before = 0.8899157903,
+		after = 0.9036608606,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|15|zabicia (grind + questy)"] = {
+		before = 17.44932922,
+		after = 17.7188404,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|Unikatowe do klasy/poziom"] = {
+		before = 1.161937798,
+		after = 1.181323806,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|18|zabicia (grind + questy)"] = {
+		before = 22.78309408,
+		after = 23.16321188,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|Unikatowe do klasy/poziom"] = {
+		before = 0.07201092668,
+		after = 0.07242575985,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|2|zabicia (grind + questy)"] = {
+		before = 1.411978955,
+		after = 1.420112938,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|Unikatowe do klasy/poziom"] = {
+		before = 0.2231985964,
+		after = 0.2250067926,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
+	["Drop: poziom przedmiotów i rzadkości|5|zabicia (grind + questy)"] = {
+		before = 4.376443066,
+		after = 4.411897895,
+		why = "start-R02: the arrival quest's 3 raid goblins (kills 1-20)",
+	},
 	["Drop: poziom przedmiotów i rzadkości|10|Heroiczne do klasy/h (Elity)"] = {
 		before = 0.9382789353,
 		after = 0.9588741033,

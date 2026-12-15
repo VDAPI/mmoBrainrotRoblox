@@ -45,20 +45,24 @@
 -- Line fields: `text` (may hold rich text), `role` (what the line is, for tests and the admin dump), `tone`
 -- (colour role), `hex` (explicit colour, overrides tone), `size`, `font`; bonus rows have `kind = "bonus"`,
 -- `quality` 0..1, `tier` (Data/Bonuses) and `legendary` / `mythic` from it. S62: weapons and off-hands get a "Trait"
--- section (name + line, Data/ItemTraits colour), only for live traits. S134g roles: `head`, `rarity`, `speedDps`,
+-- section (name + line, Data/ItemTraits colour), only for live traits. S134g roles: `head`, `rarity`,
 -- `gap` (a thin space between stat groups), `fxTitle` / `fx` / `fxClass` (skill effects), `replaces`, `compareNote`;
--- 2026-10-31: `lost` (a stat or line of the worn item this one lacks, red, among the statistics).
--- Every bonus, trait and effect row carries a `detail` reference that `TooltipModel.details` turns into the details
--- panel (S68).
+-- 2026-10-31: `lost` (a stat or line of the worn item this one lacks, among the statistics).
+-- Owner 2026-12-15: every number is a `kind = "row"` line (`label`, `value`, `delta`, `deltaTone`; roles `stat`, `bonus`,
+-- `lost`, the weapon's `speed` / `dps`, the more view's `after`), one row per stat; `compareWith` names what the changes
+-- are against. The full view's rows keep a `detail` reference for `TooltipModel.details` (the admin dump and the wiki).
 
 local Binding = require("./Binding")
 local Blessings = require("../Data/Blessings")
+local Experiments = require("../Data/Experiments")
 local Bonuses = require("../Data/Bonuses")
 local Classes = require("../Data/Classes")
 local Combat = require("../Data/Combat")
+local Damage = require("./Damage")
 local Config = require("../Config")
 local Crafting = require("../Data/Crafting")
 local Elements = require("../Data/Elements")
+local Families = require("../Data/Families")
 local Format = require("../Util/Format")
 local GatherNodes = require("../Data/GatherNodes")
 local ItemName = require("./ItemName")
@@ -81,6 +85,7 @@ local Reroll = require("./Reroll")
 local ShopPrice = require("./ShopPrice")
 local Shops = require("../Data/Shops")
 local SkillData = require("../Data/Skills")
+local StatCalc = require("./StatCalc")
 local StatGroups = require("./StatGroups")
 local StonePlaces = require("./StonePlaces")
 local TeleportStone = require("./TeleportStone")
@@ -108,7 +113,7 @@ export type Details = { title: string, tier: Tier | "trait", rows: { DetailRow }
 export type TraitNode = { path: string, node: string, nodeId: string, owned: boolean }
 
 export type Line = {
-	kind: "text" | "bonus",
+	kind: "text" | "bonus" | "row",
 	role: string,
 	text: string,
 	tone: Tone,
@@ -124,6 +129,16 @@ export type Line = {
 	main: boolean?, -- 2026-10-21: the main value (damage, magic damage, armour), not a grouped statistic
 	short: string?, -- owner 2026-11-10: the compact view's text of a line over COMPACT_LINE (the full view keeps `text`)
 	split: string?, -- owner 2026-12-09: a base row joined with rolled lines: its split, shown by the "more" view
+	-- owner 2026-12-15, kind "row": the three columns of a statistic ("Życie" · "112 +1,4%" · "(−15 · −0,9%)")
+	label: string?,
+	value: string?,
+	delta: string?, -- rich text; nil without a comparison
+	deltaTone: DeltaTone?,
+	lost: boolean?, -- only the worn items have it: the name struck through, the value "—"
+	statKey: string?, -- the row's key (StatGroups.readKey)
+	refs: { DetailRef }?, -- the rolled lines summed in the row
+	hooks: { string }?, -- its hook lines (the more view writes what each does)
+	column: "after"?, -- rows measured as their own columns (the "After equipping" box)
 }
 
 export type Ctx = {
@@ -145,6 +160,16 @@ export type Ctx = {
 	detailsKey: string?,
 	view: ("compact" | "more" | "full")?,
 	now: number?, -- owner 2026-11-01: server time (os.time seconds) for the rest of an everlasting stone
+	derived: Derived?, -- owner 2026-12-15: the character's numbers for "After equipping" (the more view)
+}
+
+-- What StatCalc needs to recompute the character (the client's State "derived": the summed modifiers and the weapon,
+-- with the character's level and allocated stats).
+export type Derived = {
+	level: number,
+	stats: Types.Stats,
+	mods: { flat: { [string]: number }?, pct: { [string]: number }? },
+	weapon: StatCalc.Weapon?,
 }
 
 export type Model = { lines: { Line } }
@@ -322,8 +347,8 @@ local function wornOf(item: ItemInstance, d: ItemDef, c: Ctx): ItemCompare.Worn?
 	return ItemCompare.worn(list)
 end
 
--- " (+2)" green, " (-2)" red or " (=)" grey after a value: `value` against `worn`, both written with `places` decimals;
--- `write` writes the size of the change the way the value is written (decimals, "%"). A change too small to show is "=".
+-- " (+2)" green, " (-2)" red or " (=)" grey after a value (the backpack's capacity line); `write` writes the size of the
+-- change the way the value is written (decimals, "%"). A change too small to show is "=".
 local function changeText(value: number, worn: number, places: number, write: (number) -> string): string
 	local change = ItemCompare.change(value, worn, places)
 	local size = write(math.abs(change))
@@ -338,93 +363,111 @@ local function wholeNumber(value: number): string
 	return tostring(math.floor(value + 0.5))
 end
 
--- A line's number the way its text writes it ("5", "2,5", "4%").
-local function lineNumber(id: string, value: number, lang: string): string
-	local def = Bonuses.get(id)
-	local places = if def then def.decimals else 0
-	local text = if places == 0 then wholeNumber(value) else decimal(value, places, lang)
-	return if def and def.percent then text .. "%" else text
+-- Rows in columns (owner 2026-12-15) ---------------------------------------------------------------------------
+-- Every number of an item reads as one row "Name · value · (change)": the name on the left, the value in a column
+-- aligned right, the change in a column of its own (ItemTooltip measures both columns per tooltip). One row per stat:
+-- the base stat, the rolled lines of any tier and the % part of the same stat join ("Życie 112 +1,4%"); a part with a
+-- base number shows without a sign, a part made only of rolled lines with "+". What only the worn items have is a
+-- lost row in its place: the name struck through, "—" for the value, the change red. A stat the worn items lack has
+-- "new" in the change column instead of repeating its value.
+
+TooltipModel.MINUS = "−"
+TooltipModel.LOST_VALUE = "—"
+TooltipModel.ARROW = "→"
+
+export type DeltaTone = "good" | "bad" | "same" | "new" | "mixed"
+
+-- A number written with `places` decimals in the language's style; whole numbers grouped ("1 234").
+local function num(value: number, places: number, lang: string): string
+	local scale = 10 ^ places
+	local rounded = math.floor(value * scale + 0.5) / scale
+	return if places == 0 then Format.number(rounded) else decimal(rounded, places, lang)
 end
 
-local function lineChange(id: string, value: number, worn: number, lang: string): string
-	local def = Bonuses.get(id)
-	return changeText(value, worn, if def then def.decimals else 0, function(n: number): string
-		return lineNumber(id, n, lang)
-	end)
+local function tint(hex: string, text: string): string
+	return `<font color="{hex}">{text}</font>`
 end
 
--- Base statistics are whole or have one decimal (ItemRoll.itemStats), written by formatStat.
-local function statChange(key: string, value: number, worn: number, lang: string): string
-	return changeText(value, worn, 1, function(n: number): string
-		return formatStat(key, n, lang)
-	end)
+-- One part of a change (a row has a flat and a % part): the change and its size as the value writes it.
+type DeltaPart = { change: number, size: string }
+
+local function deltaPart(value: number, worn: number, places: number, suffix: string, lang: string): DeltaPart
+	local change = ItemCompare.change(value, worn, places)
+	return { change = change, size = num(math.abs(change), places, lang) .. suffix }
 end
 
--- A line only the worn item has, written as the loss: "+{v} Siły" -> "-5 Siły", "Przebicie pancerza {v}%" -> "...
--- -3%", a reduction "-{v}% kosztu" -> "+4% kosztu" (losing it costs that much).
-local LOST_MARK = "\1"
-local function lostLineText(lang: string, id: string, value: number): string
-	local def = Bonuses.get(id)
-	local places = if def then def.decimals else 0
-	local v = if places == 0 then wholeNumber(value) else decimal(value, places, lang)
-	local text = Locale.T(`bonus.{id}`, { v = LOST_MARK }, lang)
-	text = (string.gsub(text, "%+" .. LOST_MARK, function(): string
-		return "-" .. v
-	end))
-	text = (string.gsub(text, "%-" .. LOST_MARK, function(): string
-		return "+" .. v
-	end))
-	text = (string.gsub(text, LOST_MARK, function(): string
-		return "-" .. v
-	end))
-	return text
-end
-
--- The weapon's damage parts ("Damage 191 (+12)", "Magic damage 40 (=)"), each with its change; a kind of damage only
--- the worn weapon deals is a lost part ("Damage -30").
-type DamagePart = { text: string, lost: boolean }
-local function damageParts(w: { dmg: number, mdmg: number }, worn: ItemCompare.Worn?, lang: string): { DamagePart }
-	local was = if worn then worn.weapon else nil
-	local parts: { DamagePart } = {}
-	for _, kind in { { key = "dmg", text = "tooltip.damage" }, { key = "mdmg", text = "tooltip.magicDamage" } } do
-		local value: number = (w :: any)[kind.key]
-		local old: number = if was then (was :: any)[kind.key] else 0
-		if value > 0 then
-			local text = Locale.T(kind.text, { [kind.key] = value }, lang)
-			if was then
-				text ..= changeText(value, old, 0, wholeNumber)
-			end
-			table.insert(parts, { text = text, lost = false })
-		elseif old > 0 then
-			table.insert(parts, { text = Locale.T(kind.text, { [kind.key] = -old }, lang), lost = true })
+-- The change column of a row: "(+2)" green, "(−2)" red, "(=)" grey, "(+15 · −0,9%)" with each part in its colour, or
+-- "new" (TooltipModel's text, ItemTooltip draws it as a badge).
+local function deltaOf(parts: { DeltaPart }, new: boolean, lang: string): (string, DeltaTone)
+	if new then
+		return Locale.T("tooltip.delta.new", nil, lang), "new"
+	end
+	local shown: { DeltaPart } = {}
+	local up, down = false, false
+	for _, part in parts do
+		if part.change ~= 0 and string.find(part.size, "[1-9]") ~= nil then
+			table.insert(shown, part)
+			up = up or part.change > 0
+			down = down or part.change < 0
 		end
 	end
-	return parts
+	local hex = TooltipModel.DELTA_HEX
+	if #shown == 0 then
+		return tint(hex.same, "(=)"), "same"
+	end
+	local function signed(part: DeltaPart): string
+		return (if part.change > 0 then "+" else TooltipModel.MINUS) .. part.size
+	end
+	if not (up and down) then
+		local texts: { string } = {}
+		for _, part in shown do
+			table.insert(texts, signed(part))
+		end
+		return tint(if up then hex.good else hex.bad, `({table.concat(texts, " · ")})`), if up then "good" else "bad"
+	end
+	local texts: { string } = {}
+	for _, part in shown do
+		table.insert(texts, tint(if part.change > 0 then hex.good else hex.bad, signed(part)))
+	end
+	return tint(hex.same, "(") .. table.concat(texts, tint(hex.same, " · ")) .. tint(hex.same, ")"), "mixed"
 end
 
--- " (+0,10)" after the attack speed and " (+12,5)" after the DPS, or "" without a worn weapon.
-local function speedChange(w: { speed: number }, worn: ItemCompare.Worn?, lang: string): string
-	local was = if worn then worn.weapon else nil
-	if not was then
-		return ""
+-- The short name of a row (`tipStat.<key>`: a StatCalc stat, a hook or a variant line), else the stat's long name.
+local function rowName(key: string, lang: string): string
+	local short = `tipStat.{key}`
+	if Locale.has(short, lang) then
+		return Locale.T(short, nil, lang)
 	end
-	return changeText(w.speed, was.speed, 2, function(n: number): string
-		return decimal(n, 2, lang)
-	end)
+	return Locale.T(`stat.{key}`, nil, lang)
 end
+TooltipModel.rowName = rowName
 
-local function dpsChange(dps: number, worn: ItemCompare.Worn?, lang: string): string
-	local was = if worn then worn.weapon else nil
-	if not was then
-		return ""
+-- A row line: `text` joins the three cells for tests and the admin dump; ItemTooltip draws `label`, `value`, `delta`.
+local function rowLine(
+	role: string,
+	label: string,
+	value: string,
+	delta: string,
+	tone: string?,
+	extra: { [string]: any }?
+): Line
+	local entry: any = {
+		kind = "row",
+		role = role,
+		text = if delta ~= "" then `{label} {value} {delta}` else `{label} {value}`,
+		tone = "dark",
+		size = "small",
+		label = label,
+		value = value,
+		delta = if delta ~= "" then delta else nil,
+		deltaTone = tone,
+	}
+	if extra then
+		for k, v in extra do
+			entry[k] = v
+		end
 	end
-	-- both rounded to the one decimal the tooltip writes, so the change matches the two numbers on screen
-	local function one(value: number): number
-		return math.floor(value * 10 + 0.5) / 10
-	end
-	return changeText(one(dps), one(was.dps), 1, function(n: number): string
-		return decimal(n, 1, lang)
-	end)
+	return entry :: Line
 end
 
 -- Category ------------------------------------------------------------------------------------------------
@@ -445,7 +488,7 @@ function TooltipModel.categoryKey(def: ItemDef): string
 		return `itemCat.{def.slot or "equipment"}`
 	elseif def.category == "consumable" then
 		local kind = if def.use then def.use.kind else "potion"
-		if kind == "blessing" or kind == "elixir" or kind == "fullElixir" then -- S122: fullElixir
+		if kind == "blessing" or kind == "elixir" or kind == "fullElixir" or kind == "oil" then -- S122, ALCH-1
 			return `itemCat.{kind}`
 		end
 		return "itemCat.potion"
@@ -515,14 +558,11 @@ function TooltipModel.requirements(item: ItemInstance, d: ItemDef, c: Ctx, lang:
 	return classLine, levelLine
 end
 
--- S134g (F1): the rarity in its colour and the upgrade ("Legendarny · +3"); a stack shows the rarity alone.
-function TooltipModel.rarityLine(item: ItemInstance, d: ItemDef, lang: string): string
+-- S134g (F1): the rarity in its colour ("Legendarny"; owner 2026-12-15: the upgrade only in the name).
+function TooltipModel.rarityLine(item: ItemInstance, _d: ItemDef, lang: string): string
 	local rarity = Rarities.get(item.rarity)
-	local text = `<font color="{rarity.textHex}"><b>{Locale.T(rarity.nameKey, nil, lang)}</b></font>`
-	if d.category == "equipment" and (item.up or 0) > 0 then
-		text ..= ` · +{item.up}`
-	end
-	return text
+	-- owner 2026-12-15: the upgrade "+N" stands in the name only (it was here a second time)
+	return `<font color="{rarity.textHex}"><b>{Locale.T(rarity.nameKey, nil, lang)}</b></font>`
 end
 
 -- Weapon damage per second: the higher of physical / magic damage times attacks per second.
@@ -699,96 +739,332 @@ TooltipModel.groupOf = StatGroups.groupOf
 -- The main value of a non-weapon item: its armour; everything else goes to the grouped statistics.
 local MAIN_BASE = "armor"
 
--- Owner 2026-12-09 ("the same stat joined into one, even when one more was rolled"): a rolled line that adds to a base
--- stat of the item (flat armour to the armour, a flat +HP to the HP, a % attack line to the base attack %) is summed
--- into that base row: "Pancerz: 72" instead of "Pancerz: 82" and "-10 Pancerza". The comparison sums the worn items
--- the same way, so the change is the change of the joined number. `merged[key]` = what the lines added (the "more"
--- view writes the split). A key joins when the item or the worn items have it as a base stat.
-type Merged = { [string]: { lines: number, rerolled: boolean } }
+-- What one row sums: the base stat and the rolled lines of one key (StatGroups.readKey: the StatCalc stat, the hook or
+-- the variant line), split into the flat part and the % part (a "pct" line or a "<stat>Pct" base key).
+type Acc = {
+	key: string,
+	flat: number,
+	pct: number,
+	hasFlat: boolean,
+	hasPct: boolean,
+	baseFlat: boolean, -- the flat part has a base number (no "+" before it)
+	basePct: boolean,
+	flatLines: number, -- what the rolled lines add to each part (the more view's split)
+	pctLines: number,
+	flatPlaces: number,
+	pctPlaces: number,
+	flatPercent: boolean, -- the flat part is written with "%" (a chance, a resistance)
+	refs: { DetailRef }, -- the rolled lines in the row (the more view's ranges)
+	qualities: { number },
+	tier: Tier,
+	rerolled: boolean,
+	hooks: { string }, -- the hook lines in the row (the more view writes what they do)
+}
+type Accs = { byKey: { [string]: Acc }, order: { string } }
 
-local function mergeKeyOf(bonusId: string): string?
-	local def = Bonuses.get(bonusId)
-	if not def or def.hook or not def.stat or def.tier ~= "regular" then
-		return nil
-	end
-	local stat = def.stat
-	for alias, target in ALIASES do
-		if target == stat then
-			stat = alias -- the base keys use the short names ("hp"); a line names the StatCalc stat ("maxHp")
-			break
-		end
-	end
-	return if def.mode == "pct" then stat .. "Pct" else stat
+local function accs(): Accs
+	return { byKey = {}, order = {} }
 end
 
-local function mergeStats(
-	item: ItemInstance,
-	stats: ItemRoll.ItemStats,
-	worn: ItemCompare.Worn?
-): (ItemRoll.ItemStats, ItemCompare.Worn?, Merged)
-	local itemDef = Items.get(item.id)
-	local rerolledAt = if itemDef and itemDef.fixedBonuses == nil then Reroll.state(item).line else nil
-	local function joins(key: string): boolean
-		return stats.base[key] ~= nil or (worn ~= nil and worn.base[key] ~= nil)
+local function accOf(set: Accs, key: string): Acc
+	local acc = set.byKey[key]
+	if not acc then
+		acc = {
+			key = key,
+			flat = 0,
+			pct = 0,
+			hasFlat = false,
+			hasPct = false,
+			baseFlat = false,
+			basePct = false,
+			flatLines = 0,
+			pctLines = 0,
+			flatPlaces = 0,
+			pctPlaces = 0,
+			flatPercent = false,
+			refs = {},
+			qualities = {},
+			tier = "regular",
+			rerolled = false,
+			hooks = {},
+		}
+		set.byKey[key] = acc
+		table.insert(set.order, key)
 	end
-	local merged: Merged = {}
-	local base = table.clone(stats.base)
-	local bonuses = {}
-	for _, bonus in stats.bonuses do
-		local key = mergeKeyOf(bonus.id)
-		if key and joins(key) then
-			base[key] = (base[key] or 0) + bonus.v
-			local entry: { lines: number, rerolled: boolean } = merged[key] or { lines = 0, rerolled = false }
-			entry.lines += bonus.v
-			entry.rerolled = entry.rerolled or (rerolledAt ~= nil and bonus.at == rerolledAt)
-			merged[key] = entry
-		else
-			table.insert(bonuses, bonus)
-		end
+	return acc
+end
+
+local function addBase(set: Accs, baseKey: string, value: number)
+	local _, isPct = ItemRoll.baseKey(baseKey)
+	local acc = accOf(set, StatGroups.readKey(baseKey))
+	local places = if value % 1 == 0 then 0 else 1
+	if isPct then
+		acc.pct += value
+		acc.hasPct = true
+		acc.basePct = true
+		acc.pctPlaces = math.max(acc.pctPlaces, places)
+	else
+		local def = Stats.get(acc.key)
+		acc.flat += value
+		acc.hasFlat = true
+		acc.baseFlat = true
+		acc.flatPlaces = math.max(acc.flatPlaces, if def then def.decimals else places)
+		acc.flatPercent = acc.flatPercent or (def ~= nil and def.format == "pct")
 	end
-	local shown = table.clone(stats)
-	shown.base = base
-	shown.bonuses = bonuses
+end
+
+local function addLine(set: Accs, id: string, value: number): Acc
+	local acc = accOf(set, StatGroups.readKey(id))
+	local own = Bonuses.get(id)
+	local def = if own and own.replacedBy then Bonuses.get(own.replacedBy) or own else own
+	if def and def.hook == nil and def.mode == "pct" then
+		acc.pct += value
+		acc.pctLines += value
+		acc.hasPct = true
+		acc.pctPlaces = math.max(acc.pctPlaces, def.decimals)
+	else
+		acc.flat += value
+		acc.flatLines += value
+		acc.hasFlat = true
+		acc.flatPlaces = math.max(acc.flatPlaces, if def then def.decimals else 0)
+		acc.flatPercent = acc.flatPercent or (def ~= nil and def.percent)
+	end
+	if def and def.hook then
+		table.insert(acc.hooks, id)
+	end
+	local tier: Tier = if def then def.tier else "regular"
+	if TooltipModel.TIER_ORDER[tier] > TooltipModel.TIER_ORDER[acc.tier] then
+		acc.tier = tier
+	end
+	return acc
+end
+
+-- The value cell of a row: "112", "+11%", "4,9%", "112 +1,4%".
+local function accValue(acc: Acc, lang: string): string
+	local parts: { string } = {}
+	if acc.hasFlat then
+		local text = num(acc.flat, acc.flatPlaces, lang) .. (if acc.flatPercent then "%" else "")
+		table.insert(parts, if acc.baseFlat then text else "+" .. text)
+	end
+	if acc.hasPct then
+		local text = num(acc.pct, acc.pctPlaces, lang) .. "%"
+		table.insert(parts, if acc.basePct and not acc.hasFlat then text else "+" .. text)
+	end
+	return table.concat(parts, " ")
+end
+
+-- The change of a row against the worn row (nil mine = lost, nil worn = new).
+local function accDelta(mine: Acc?, worn: Acc?, lang: string): (string, DeltaTone)
 	if not worn then
-		return shown, nil, merged
+		return deltaOf({}, true, lang)
 	end
-	local w = table.clone(worn)
-	w.base = table.clone(worn.base)
-	w.lines = {}
-	w.lineOrder = {}
-	for _, id in worn.lineOrder do
-		local key = mergeKeyOf(id)
-		if key and joins(key) then
-			for _, v in worn.lines[id] do
-				w.base[key] = (w.base[key] or 0) + v
-			end
-		else
-			w.lines[id] = worn.lines[id]
-			table.insert(w.lineOrder, id)
+	local parts: { DeltaPart } = {}
+	if (mine and mine.hasFlat) or worn.hasFlat then
+		local places = math.max(if mine then mine.flatPlaces else 0, worn.flatPlaces)
+		local percent = (mine ~= nil and mine.flatPercent) or worn.flatPercent
+		table.insert(
+			parts,
+			deltaPart(if mine then mine.flat else 0, worn.flat, places, if percent then "%" else "", lang)
+		)
+	end
+	if (mine and mine.hasPct) or worn.hasPct then
+		local places = math.max(if mine then mine.pctPlaces else 0, worn.pctPlaces)
+		table.insert(parts, deltaPart(if mine then mine.pct else 0, worn.pct, places, "%", lang))
+	end
+	return deltaOf(parts, false, lang)
+end
+
+-- The more view's split of a row whose part joins a base number and rolled lines ("89 bazowo, +11 z losowania").
+local function accSplit(acc: Acc, lang: string): string?
+	local texts: { string } = {}
+	local function split(total: number, lines: number, places: number, suffix: string)
+		table.insert(
+			texts,
+			Locale.T("tooltip.more.split", {
+				base = num(total - lines, places, lang) .. suffix,
+				lines = (if lines >= 0 then "+" else TooltipModel.MINUS)
+					.. num(math.abs(lines), places, lang)
+					.. suffix,
+			}, lang)
+		)
+	end
+	if acc.baseFlat and acc.flatLines ~= 0 then
+		split(acc.flat, acc.flatLines, acc.flatPlaces, if acc.flatPercent then "%" else "")
+	end
+	if acc.basePct and acc.pctLines ~= 0 then
+		split(acc.pct, acc.pctLines, acc.pctPlaces, "%")
+	end
+	return if #texts > 0 then table.concat(texts, " · ") else nil
+end
+
+-- The item's rows (its base stats and lines) and the worn items' rows, each summed by key.
+local function itemAccs(item: ItemInstance, stats: ItemRoll.ItemStats): Accs
+	local set = accs()
+	local keys: { string } = {}
+	for key in stats.base do
+		table.insert(keys, key)
+	end
+	table.sort(keys)
+	for _, key in keys do
+		addBase(set, key, stats.base[key])
+	end
+	local itemDef = Items.get(item.id)
+	local named = itemDef ~= nil and itemDef.fixedBonuses ~= nil
+	-- S134j: the locked reroll line (rolled items only; named boss items never reroll)
+	local rerolledAt = if itemDef and not named then Reroll.state(item).line else nil
+	for _, bonus in stats.bonuses do
+		local acc = addLine(set, bonus.id, bonus.v)
+		local rerolled = rerolledAt ~= nil and bonus.at == rerolledAt
+		table.insert(
+			acc.refs,
+			{
+				kind = "bonus",
+				id = bonus.id,
+				v = bonus.v,
+				quality = bonus.quality,
+				rerolled = if rerolled then true else nil,
+			} :: DetailRef
+		)
+		acc.rerolled = acc.rerolled or rerolled
+		if not named and Bonuses.get(bonus.id) then
+			local lineMul = ItemRoll.lineMultiplier(item, bonus.id)
+			local q = bonus.quality or ItemRoll.bonusQuality(bonus.id, bonus.v / lineMul, item.ilvl, item.rarity)
+			table.insert(acc.qualities, math.clamp(q, 0, 1))
 		end
 	end
-	return shown, w, merged
+	return set
 end
 
--- The "more" view's split of a joined row ("82 bazowo, -10 z losowania").
-local function splitText(key: string, total: number, part: { lines: number, rerolled: boolean }, lang: string): string
-	local lines = formatStat(key, part.lines, lang)
-	return Locale.T("tooltip.more.split", {
-		base = formatStat(key, total - part.lines, lang),
-		lines = if part.lines >= 0 then `+{lines}` else lines,
-	}, lang)
+local function wornAccs(worn: ItemCompare.Worn): Accs
+	local set = accs()
+	local keys: { string } = {}
+	for key in worn.base do
+		table.insert(keys, key)
+	end
+	table.sort(keys)
+	for _, key in keys do
+		addBase(set, key, worn.base[key])
+	end
+	for _, id in worn.lineOrder do
+		for _, v in worn.lines[id] do
+			addLine(set, id, v)
+		end
+	end
+	return set
 end
 
--- Equipment main block: element, then weapon damage with speed and DPS in one line, or the armour of the base (FIX
--- 2026-10-15: the item level is in the footer; S134g: the grip, level and classes are in the head line).
--- 2026-10-31: with `worn` every number carries its change (a damage kind only the worn weapon deals: a red part).
-local function mainValue(
+-- The row of one key: this item's numbers against the worn ones (`worn` nil = no comparison).
+local function accRow(key: string, mine: Acc?, wornSet: Accs?, lang: string, main: boolean?): Line
+	local worn = if wornSet then wornSet.byKey[key] else nil
+	local label = rowName(key, lang)
+	local delta: string, tone: DeltaTone? = "", nil
+	if wornSet then
+		delta, tone = accDelta(mine, worn, lang)
+	end
+	if not mine then
+		return rowLine("lost", label, TooltipModel.LOST_VALUE, delta, tone, { lost = true, statKey = key })
+	end
+	local quality: number? = nil
+	if #mine.qualities > 0 then
+		local sum = 0
+		for _, q in mine.qualities do
+			sum += q
+		end
+		quality = sum / #mine.qualities
+	end
+	return rowLine(
+		if mine.baseFlat or mine.basePct then "stat" else "bonus",
+		label,
+		accValue(mine, lang),
+		delta,
+		tone,
+		{
+			statKey = key,
+			quality = quality,
+			tier = mine.tier,
+			legendary = mine.tier == "legendary",
+			mythic = mine.tier == "mythic",
+			rerolled = if mine.rerolled then true else nil,
+			refs = if #mine.refs > 0 then mine.refs else nil,
+			detail = mine.refs[1],
+			hooks = if #mine.hooks > 0 then mine.hooks else nil,
+			split = accSplit(mine, lang),
+			main = if main then true else nil,
+			size = if main then "body" else "small",
+			font = if main then "bold" else nil,
+		}
+	)
+end
+
+-- The weapon's rows: damage and magic damage (bold), attacks per second, DPS; each with its change against the worn
+-- weapon; a damage kind only the worn weapon deals is a lost row.
+local function weaponRows(
+	b: Builder,
+	w: { dmg: number, mdmg: number, speed: number },
+	worn: ItemCompare.Worn?,
+	lang: string
+)
+	local was = if worn then worn.weapon else nil
+	local compared = worn ~= nil
+	for _, kind in { { key = "dmg", label = "tipStat.damage" }, { key = "mdmg", label = "tipStat.magicDamage" } } do
+		local value: number = (w :: any)[kind.key]
+		local old: number = if was then (was :: any)[kind.key] else 0
+		local label = Locale.T(kind.label, nil, lang)
+		local delta: string, tone: DeltaTone? = "", nil
+		if compared then
+			delta, tone = deltaOf({ deltaPart(value, old, 0, "", lang) }, false, lang)
+		end
+		if value > 0 then
+			table.insert(
+				b.lines,
+				rowLine("stat", label, Format.number(value), delta, tone, { main = true, size = "body", font = "bold" })
+			)
+		elseif compared and old > 0 then
+			table.insert(
+				b.lines,
+				rowLine("lost", label, TooltipModel.LOST_VALUE, delta, tone, { lost = true, main = true })
+			)
+		end
+	end
+	local function change(value: number, old: number?, places: number, suffix: string): (string, DeltaTone?)
+		if not compared then
+			return "", nil
+		end
+		return deltaOf({ deltaPart(value, old or 0, places, suffix, lang) }, false, lang)
+	end
+	local speedDelta, speedTone = change(w.speed, if was then was.speed else nil, 2, "")
+	table.insert(
+		b.lines,
+		rowLine(
+			"speed",
+			Locale.T("tipStat.weaponSpeed", nil, lang),
+			decimal(w.speed, 2, lang) .. "/s",
+			speedDelta,
+			speedTone,
+			{ main = true }
+		)
+	)
+	-- both rounded to the one decimal the tooltip writes, so the change matches the two numbers on screen
+	local function one(value: number): number
+		return math.floor(value * 10 + 0.5) / 10
+	end
+	local dps = TooltipModel.dps(w)
+	local dpsDelta, dpsTone = change(one(dps), if was then one(was.dps) else nil, 1, "")
+	table.insert(
+		b.lines,
+		rowLine("dps", Locale.T("tipStat.dps", nil, lang), decimal(dps, 1, lang), dpsDelta, dpsTone, { main = true })
+	)
+end
+
+-- Equipment's statistics: the element, the main value (the weapon's rows or the armour, bold), then one row per stat
+-- in the fixed groups (TooltipModel.STAT_GROUPS) with a thin gap between groups, lost rows in their place; the rarity
+-- bonus last.
+local function statBlock(
 	b: Builder,
 	item: ItemInstance,
 	stats: ItemRoll.ItemStats,
 	lang: string,
-	worn: ItemCompare.Worn?,
-	merged: Merged
+	worn: ItemCompare.Worn?
 )
 	local element = ItemRoll.elementOf(item)
 	if element then
@@ -799,173 +1075,31 @@ local function mainValue(
 			{ hex = Elements.COLORS[element] or "#FFFFFF" }
 		)
 	end
-	local w = stats.weapon
-	if w then
-		for _, part in damageParts(w, worn, lang) do
-			b.add("stat", part.text, if part.lost then "bad" else "dark", { size = "body", font = "bold", main = true })
-		end
-		local dpsValue = TooltipModel.dps(w)
-		local speed = Locale.T("tooltip.speed", { speed = decimal(w.speed, 2, lang) }, lang)
-			.. speedChange(w, worn, lang)
-		local dps = Locale.T("tooltip.dps", { dps = decimal(dpsValue, 1, lang) }, lang)
-			.. dpsChange(dpsValue, worn, lang)
-		b.add("speedDps", `{speed} · {dps}`, "dark")
-	elseif stats.base[MAIN_BASE] then
-		local value = stats.base[MAIN_BASE]
-		local text = `{statName(lang, MAIN_BASE)}: <b>{formatStat(MAIN_BASE, value, lang)}</b>`
-		if worn then
-			text ..= statChange(MAIN_BASE, value, worn.base[MAIN_BASE] or 0, lang)
-		end
-		local part = merged[MAIN_BASE]
-		if part and part.rerolled then
-			text ..= ` {TooltipModel.REROLL_MARK}` -- the joined row holds the locked reroll line
-		end
-		b.add("stat", text, "dark", {
-			size = "body",
-			main = true,
-			split = if part then splitText(MAIN_BASE, value, part, lang) else nil,
-		})
+	local mine = itemAccs(item, stats)
+	local theirs = if worn then wornAccs(worn) else nil
+	local used: { [string]: boolean } = {}
+	if stats.weapon then
+		weaponRows(b, stats.weapon, worn, lang)
+	elseif mine.byKey[MAIN_BASE] and mine.byKey[MAIN_BASE].baseFlat then
+		table.insert(b.lines, accRow(MAIN_BASE, mine.byKey[MAIN_BASE], theirs, lang, true))
+		used[MAIN_BASE] = true
 	end
-end
-
-local function tierOf(id: string): Tier
-	local def = Bonuses.get(id)
-	return if def then def.tier else "regular"
-end
-
--- S134g (F1): the statistics in small type, in the fixed groups (TooltipModel.STAT_GROUPS) with a thin gap between
--- groups: the base stats besides the main value, then every line of the item (in a group the list's order, never the
--- roll's; a base stat before a line of the same stat). The quality bar stays on the lines; the rarity bonus last.
--- 2026-10-31: with `worn` each row ends with its change (a line against the worn line of the same id, the n-th against
--- the n-th), and what only the worn items have comes as red `lost` rows in its group after this item's rows.
-local function groupedStats(
-	b: Builder,
-	item: ItemInstance,
-	stats: ItemRoll.ItemStats,
-	lang: string,
-	worn: ItemCompare.Worn?,
-	merged: Merged
-)
-	type Row = { group: number, place: number, base: boolean, index: number, line: Line }
+	type Row = { group: number, place: number, key: string, line: Line }
 	local rows: { Row } = {}
 	local others = #TooltipModel.STAT_GROUPS + 1
-	-- S134j: the locked reroll line (rolled items only; named boss items never reroll)
-	local itemDef = Items.get(item.id)
-	local rerolledAt = if itemDef and itemDef.fixedBonuses == nil then Reroll.state(item).line else nil
-	local keys: { string } = {}
-	for stat in stats.base do
-		if stats.weapon ~= nil or stat ~= MAIN_BASE then
-			table.insert(keys, stat)
+	local function add(key: string, line: Line)
+		local group, place = TooltipModel.groupOf(key)
+		table.insert(rows, { group = group or others, place = place or 0, key = key, line = line })
+	end
+	for _, key in mine.order do
+		if not used[key] then
+			add(key, accRow(key, mine.byKey[key], theirs, lang))
 		end
 	end
-	table.sort(keys)
-	for index, stat in keys do
-		local group, place = TooltipModel.groupOf(stat)
-		local text = `{statName(lang, stat)}: <b>{formatStat(stat, stats.base[stat], lang)}</b>`
-		if worn then
-			text ..= statChange(stat, stats.base[stat], worn.base[stat] or 0, lang)
-		end
-		local part = merged[stat]
-		if part and part.rerolled then
-			text ..= ` {TooltipModel.REROLL_MARK}`
-		end
-		table.insert(rows, {
-			group = group or others,
-			place = place or 0,
-			base = true,
-			index = index,
-			line = {
-				kind = "text",
-				role = "stat",
-				text = text,
-				tone = "dark",
-				size = "small",
-				split = if part then splitText(stat, stats.base[stat], part, lang) else nil,
-			},
-		})
-	end
-	local seen: { [string]: number } = {}
-	for index, bonus in stats.bonuses do
-		local group, place = TooltipModel.groupOf(bonus.id)
-		local tier: Tier = tierOf(bonus.id)
-		local rerolled = rerolledAt ~= nil and bonus.at == rerolledAt
-		local text = bonusText(lang, bonus.id, bonus.v)
-		if worn then
-			local n = (seen[bonus.id] or 0) + 1
-			seen[bonus.id] = n
-			local list = worn.lines[bonus.id]
-			text ..= lineChange(bonus.id, bonus.v, if list then list[n] or 0 else 0, lang)
-		end
-		table.insert(rows, {
-			group = group or others,
-			place = place or 0,
-			base = false,
-			index = index,
-			line = {
-				kind = "bonus",
-				role = "bonus",
-				text = text,
-				tone = "bonus",
-				size = "small",
-				quality = bonus.quality,
-				legendary = tier == "legendary",
-				mythic = tier == "mythic",
-				tier = tier,
-				detail = {
-					kind = "bonus",
-					id = bonus.id,
-					v = bonus.v,
-					quality = bonus.quality,
-					rerolled = if rerolled then true else nil,
-				} :: DetailRef,
-				rerolled = if rerolled then true else nil,
-			},
-		})
-	end
-	if worn then
-		-- what only the worn items have: their base stats (sorted) and lines (in their order), as the loss
-		local lost: { string } = {}
-		for stat in worn.base do
-			if stats.base[stat] == nil then
-				table.insert(lost, stat)
-			end
-		end
-		table.sort(lost)
-		for index, stat in lost do
-			local group, place = TooltipModel.groupOf(stat)
-			table.insert(rows, {
-				group = group or others,
-				place = place or 0,
-				base = true,
-				index = #keys + index,
-				line = {
-					kind = "text",
-					role = "lost",
-					text = `{statName(lang, stat)}: <b>-{formatStat(stat, worn.base[stat], lang)}</b>`,
-					tone = "bad",
-					size = "small",
-				},
-			})
-		end
-		local index = #stats.bonuses
-		for _, id in worn.lineOrder do
-			local list = worn.lines[id]
-			for n = (seen[id] or 0) + 1, #list do
-				local group, place = TooltipModel.groupOf(id)
-				index += 1
-				table.insert(rows, {
-					group = group or others,
-					place = place or 0,
-					base = false,
-					index = index,
-					line = {
-						kind = "text",
-						role = "lost",
-						text = lostLineText(lang, id, list[n]),
-						tone = "bad",
-						size = "small",
-					},
-				})
+	if theirs then
+		for _, key in theirs.order do
+			if not used[key] and not mine.byKey[key] then
+				add(key, accRow(key, nil, theirs, lang))
 			end
 		end
 	end
@@ -974,10 +1108,8 @@ local function groupedStats(
 			return x.group < y.group
 		elseif x.place ~= y.place then
 			return x.place < y.place
-		elseif x.base ~= y.base then
-			return x.base
 		end
-		return x.index < y.index
+		return x.key < y.key
 	end)
 	local last: number? = nil
 	for _, row in rows do
@@ -995,6 +1127,84 @@ local function groupedStats(
 		local pct = math.floor((rarity.baseMul - 1) * 100 + 0.5)
 		b.add("rarityBonus", Locale.T("tooltip.rarityBonus", { pct = pct }, lang), "muted", { size = "small" })
 	end
+end
+
+-- "After equipping" (owner 2026-12-15, the more view): two to four of the character's totals before and after the
+-- swap, computed by StatCalc (the server's StatService) from the character's summed modifiers less what the equip
+-- takes off plus the item, with the item's weapon when it is one. Only totals that change show.
+TooltipModel.AFTER_MAX = 4
+local AFTER_STATS = { "maxHp", "armor", "mres", "maxMana", "maxEnergy", "critChance", "atkSpeed", "dodge", "accuracy" }
+
+function TooltipModel.afterRows(
+	item: ItemInstance,
+	d: ItemDef,
+	worn: ItemCompare.Worn,
+	derived: Derived,
+	lang: string
+): { Line }
+	local out: { Line } = {}
+	if d.category ~= "equipment" or d.slot == "backpack" then
+		return out
+	end
+	local mods = derived.mods
+	local function sources(add: boolean): { StatCalc.Source }
+		local flat: { [string]: number } = table.clone(mods.flat or {})
+		local pct: { [string]: number } = table.clone(mods.pct or {})
+		if add then
+			local function shift(stats: ItemRoll.ItemStats, sign: number)
+				for key, v in stats.flat do
+					flat[key] = (flat[key] or 0) + sign * v
+				end
+				for key, v in stats.pct do
+					pct[key] = (pct[key] or 0) + sign * v
+				end
+			end
+			for _, other in worn.items do
+				shift(ItemRoll.itemStats(other), -1)
+			end
+			shift(ItemRoll.itemStats(item), 1)
+		end
+		return { { key = "source.total", flat = flat, pct = pct } }
+	end
+	local weaponBefore = derived.weapon
+	local weaponAfter = weaponBefore
+	local w = ItemRoll.itemStats(item).weapon
+	if d.slot == "weapon" and w then
+		weaponAfter = { dmg = w.dmg, mdmg = w.mdmg, speed = w.speed, ranged = w.ranged, element = w.element }
+	end
+	local before = StatCalc.compute({
+		level = derived.level,
+		stats = derived.stats,
+		sources = sources(false),
+		weapon = weaponBefore,
+	}).values
+	local after = StatCalc.compute({
+		level = derived.level,
+		stats = derived.stats,
+		sources = sources(true),
+		weapon = weaponAfter,
+	}).values
+	local attack = if weaponAfter and weaponAfter.mdmg > weaponAfter.dmg then "magAtk" else "physAtk"
+	local list = { attack }
+	for _, id in AFTER_STATS do
+		table.insert(list, id)
+	end
+	for _, id in list do
+		local def = Stats.get(id)
+		local places = if def then def.decimals else 0
+		local suffix = if def and def.format == "pct" then "%" else ""
+		local was, now = before[id] or 0, after[id] or 0
+		local part = deltaPart(now, was, places, suffix, lang)
+		if part.change ~= 0 and string.find(part.size, "[1-9]") ~= nil then
+			local delta, tone = deltaOf({ part }, false, lang)
+			local value = `{num(was, places, lang)}{suffix} {TooltipModel.ARROW} {num(now, places, lang)}{suffix}`
+			table.insert(out, rowLine("after", rowName(id, lang), value, delta, tone, { column = "after" }))
+			if #out >= TooltipModel.AFTER_MAX then
+				break
+			end
+		end
+	end
+	return out
 end
 
 -- S62 (STATY 11): the trait section, after the statistics and before the effects.
@@ -1087,6 +1297,22 @@ local function elixirLines(b: Builder, def: ItemDef, lang: string)
 	)
 end
 
+-- ALCH-1: a weapon oil (Data/Blessings.OILS): the bonus against its family and how long it lasts.
+local function oilEffect(lang: string, family: string): string
+	local def = Families.get(family)
+	local name = if def then Locale.T(def.nameKey, nil, lang) else family
+	return Locale.T("tooltip.oil", { pct = Blessings.OIL_VALUE, family = name }, lang)
+end
+
+local function oilLines(b: Builder, def: ItemDef, lang: string)
+	local family = def.use and def.use.target
+	if not family then
+		return
+	end
+	b.add("effect", oilEffect(lang, family), "dark", { font = "bold" })
+	b.add("rules", Locale.T("tooltip.oil.rules", { min = Blessings.OIL_DURATION // 60 }, lang), "muted")
+end
+
 -- Stones and scrolls: what they do (regional dungeon stones use their own description).
 local function useEffectLines(b: Builder, def: ItemDef, lang: string): boolean
 	local use = def.use
@@ -1113,6 +1339,16 @@ local function useEffectLines(b: Builder, def: ItemDef, lang: string): boolean
 		{ short = if Locale.has(shortKey, lang) then Locale.T(shortKey, nil, lang) else nil }
 	)
 	return true
+end
+
+-- alchemia: kociol (2026-12-15): a Strange Potion: its effect (cauldron.fx.<id>) and how long it lasts.
+local function strangeLines(b: Builder, def: ItemDef, lang: string)
+	local recipe = def.use and def.use.target and Experiments.get(def.use.target)
+	if not recipe then
+		return
+	end
+	b.add("effect", Locale.T(`cauldron.fx.{recipe.id}`, nil, lang), "dark", { font = "bold" })
+	b.add("duration", Locale.T("tooltip.blessingDuration", { minutes = recipe.minutes }, lang), "muted")
 end
 
 -- Tools: which gathering they allow (from GatherNodes.tool).
@@ -1197,7 +1433,7 @@ end
 -- S134g (F2, owner 2026-10-15): that an off-hand cannot go next to a two-hander (red) and what the item would replace
 -- ("Replaces: <name>", a two-hander also the off-hand). 2026-10-31: the numbers of the comparison stand next to the
 -- values above (ctx.compare); this line says what they are compared with.
-local function replaceNotes(b: Builder, item: ItemInstance, d: ItemDef, c: Ctx, lang: string)
+local function replaceNotes(b: Builder, item: ItemInstance, d: ItemDef, c: Ctx, lang: string, compared: boolean)
 	local equipped = c.equipped
 	if (equipped and equipped.uid == item.uid) or not classFits(d, c) then
 		return
@@ -1214,9 +1450,25 @@ local function replaceNotes(b: Builder, item: ItemInstance, d: ItemDef, c: Ctx, 
 	if d.slot == "weapon" and offhand and offhand.uid ~= item.uid and isTwoHanded(item) then
 		table.insert(names, ItemName.get(lang, offhand.id, offhand.up, ItemRoll.elementOf(offhand)))
 	end
-	if #names > 0 then
+	-- owner 2026-12-15: with a comparison "Compared with: …" over the statistics says it
+	if #names > 0 and not compared then
 		b.add("replaces", Locale.T("tooltip.replaces", { item = table.concat(names, ", ") }, lang), "muted")
 	end
+end
+
+-- Owner 2026-12-15: what the numbers are compared with, over the statistics in every view (touch too): "Compared
+-- with: <name>", a ring "(the weaker of two)" (ItemCompare compares a ring only when both ring slots are worn), a
+-- two-hander the weapon and the off-hand.
+local function compareWith(b: Builder, d: ItemDef, worn: ItemCompare.Worn, lang: string)
+	local names: { string } = {}
+	for _, other in worn.items do
+		table.insert(names, ItemName.get(lang, other.id, other.up, ItemRoll.elementOf(other)))
+	end
+	local text = table.concat(names, ", ")
+	if d.slot == "ring" then
+		text ..= " " .. Locale.T("tooltip.compare.weaker", nil, lang)
+	end
+	b.add("compareWith", Locale.T("tooltip.compare.with", { item = text }, lang), "muted", { size = "small" })
 end
 
 -- The full tooltip of `item` (def defaults to Items.get(item.id)). S134g (F1, docs/DESIGN.md §23): name, head
@@ -1258,9 +1510,24 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	local use = d.use
 	if d.category == "equipment" then
 		local stats = ItemRoll.itemStats(item)
-		local shown, shownWorn, merged = mergeStats(item, stats, worn)
-		mainValue(b, item, shown, lang, shownWorn, merged)
-		groupedStats(b, item, shown, lang, shownWorn, merged)
+		if worn then
+			compareWith(b, d, worn, lang)
+		end
+		statBlock(b, item, stats, lang, worn)
+		if worn and c.derived then
+			local rows = TooltipModel.afterRows(item, d, worn, c.derived, lang)
+			if #rows > 0 then
+				b.add(
+					"afterTitle",
+					Locale.T("tooltip.after.title", nil, lang),
+					"dark",
+					{ size = "small", font = "bold" }
+				)
+				for _, row in rows do
+					table.insert(b.lines, row)
+				end
+			end
+		end
 		traitLines(b, stats, lang)
 		effectLines(b, item, c, lang)
 	elseif d.category == "backpack" then
@@ -1299,6 +1566,10 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 		blessingLines(b, d, lang)
 	elseif use and use.kind == "elixir" then
 		elixirLines(b, d, lang)
+	elseif use and use.kind == "oil" then
+		oilLines(b, d, lang)
+	elseif use and use.kind == "strange" then
+		strangeLines(b, d, lang)
 	else
 		described = useEffectLines(b, d, lang)
 	end
@@ -1307,7 +1578,7 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	end
 
 	if d.slot and d.slot ~= "backpack" then
-		replaceNotes(b, item, d, c, lang)
+		replaceNotes(b, item, d, c, lang, worn ~= nil)
 	end
 
 	-- Binding (owner 2026-10-31, Logic/Binding): one short line, "bound" or "binds when equipped"; nothing for what
@@ -1347,11 +1618,8 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 	end
 	-- FIX 2026-10-15: the item level is a detail (the requirement above says what matters): footer, small.
 	if d.category == "equipment" then
-		local ilvl = Locale.T("tooltip.ilvl", { ilvl = item.ilvl }, lang)
-		if worn then
-			ilvl ..= changeText(item.ilvl, worn.ilvl, 0, wholeNumber)
-		end
-		b.add("ilvl", ilvl, "muted", { size = "small" })
+		-- owner 2026-12-15: no "(=)" after it (the requirement says what matters)
+		b.add("ilvl", Locale.T("tooltip.ilvl", { ilvl = item.ilvl }, lang), "muted", { size = "small" })
 		-- S134j: how many times the item was rerolled at the smith (the cost of the next one grows with it)
 		local rerolls = Reroll.state(item).n
 		if rerolls > 0 then
@@ -1370,38 +1638,23 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 		end
 	end
 
-	-- Value and context price
+	-- Value and context price. Owner 2026-12-15: one price only: a shop's price or a merchant's offer stands in place
+	-- of the value (the same number twice read as two prices).
 	local value = ItemValue.value(item, d)
 	local valueText = Locale.T("tooltip.value", { price = gold(value) }, lang)
 	if item.n > 1 then
 		valueText ..= " " .. Locale.T("tooltip.valueEach", { price = gold(value // item.n) }, lang)
 	end
-	b.add("value", valueText, "dark", { font = "bold" })
 	if c.shopEntry then
 		local price = ShopPrice.unit(c.shopEntry, c.level or 1, c.potionDiscount, c.shop)
 		b.add("price", Locale.T("tooltip.buyPrice", { price = gold(price) }, lang), "dark", { font = "bold" })
 	elseif not ItemValue.canSell(item, d) then
+		b.add("value", valueText, "dark", { font = "bold" })
 		b.add("noSell", Locale.T("tooltip.noSell", nil, lang), "bad")
 	elseif c.merchantOpen then
 		b.add("sellFor", Locale.T("tooltip.sellFor", { price = gold(ItemValue.sellPrice(item, d)) }, lang), "good")
-	end
-
-	-- S68: how to open the details of a row (only when the caller says which input is used).
-	if c.input then
-		local any = false
-		for _, entry in b.lines do
-			if entry.detail then
-				any = true
-				break
-			end
-		end
-		if any then
-			-- 2026-10-21: on PC the full view shows while the details key is held, so the hint only says to point
-			local text = if c.input == "touch"
-				then Locale.T("tooltip.detailsHint.touch", nil, lang)
-				else Locale.T("tooltip.detailsHint.mouse", nil, lang)
-			b.add("detailsHint", text, "muted", { size = "small" })
-		end
+	else
+		b.add("value", valueText, "dark", { font = "bold" })
 	end
 
 	-- Action hint
@@ -1424,6 +1677,16 @@ local function fraction(value: number, lang: string): string
 	return if lang == "pl" then (string.gsub(text, "%.", ",")) else text
 end
 
+-- 2026-12-15 pvp_balans (audit P5): a PvP multiplier `base` of hits or ticks with the level multiplier of
+-- Combat.pvp, as the range from levelFrom to levelTo ("0,75–0,35").
+local function pvpRange(base: number, lang: string): string
+	local P = Combat.pvp
+	return `{fraction(base * Damage.pvpLevelMul(P.levelFrom), lang)}–{fraction(
+		base * Damage.pvpLevelMul(P.levelTo),
+		lang
+	)}`
+end
+
 -- Compact view (2026-10-21) --------------------------------------------------------------------------------------
 
 -- The most lines of a compact tooltip besides its statistics (tests/tooltip.spec: every item with the hint line; a
@@ -1443,6 +1706,7 @@ local COMPACT_KEEP: { [string]: boolean } = {
 	duration = true,
 	usedFor = true,
 	compareNote = true, -- red: an off-hand next to a two-hander
+	compareWith = true, -- owner 2026-12-15: what the changes are against, in every view
 	price = true, -- shop price
 	sellFor = true, -- a merchant is open
 	stoneAt = true, -- owner 2026-11-01: the place an everlasting stone is set to
@@ -1454,7 +1718,7 @@ local COMPACT_KEEP: { [string]: boolean } = {
 	value = true,
 }
 
--- Roles folded into one compact line (mainShort, traitShort, fxShort) or counted in "+N more".
+-- Roles folded into one compact line (traitShort, fxShort) or counted in "+N more".
 local STAT_ROLES: { [string]: boolean } = { stat = true, bonus = true, gap = true, lost = true }
 -- The skill effect lines of the full view (folded into one compact line of names).
 local STAT_FX: { [string]: boolean } = { fxTitle = true, fx = true, fxPool = true, fxClass = true }
@@ -1470,6 +1734,22 @@ end
 -- material use). Action hints and the stack count stay out: they are not about the item. A tooltip with none of it has
 -- no "Alt: details" hint at all.
 local MORE_SKIP: { [string]: boolean } = { hint = true, stack = true, detailsHint = true }
+
+-- Rows whose short name leaves out what the line does (a hook): the more view writes the line's sentence under them.
+local LINE_INFO: { [string]: boolean } = {
+	resourceOnHit = true,
+	dotPower = true,
+	killHeal = true,
+	thorns = true,
+	manaOnHit = true,
+	executioner = true,
+	lastStand = true,
+	cooldownReduction = true,
+	vs_humanoid = true,
+	vs_elemental = true,
+	res_humanoid = true,
+	res_elemental = true,
+}
 
 -- "5,0–8,0%": the range of a line in the number style of its text (`bonus.<id>` says whether a "%" follows).
 local function rangeOf(lang: string, id: string, low: number, high: number): string
@@ -1511,11 +1791,17 @@ local function dpsLine(
 	lang: string
 ): string
 	local magic = weapon.mdmg > weapon.dmg
+	local was = if worn then worn.weapon else nil
+	local change = ""
+	if was then
+		local delta = deltaOf({ deltaPart(weapon.speed, was.speed, 2, "", lang) }, false, lang)
+		change = " " .. delta
+	end
 	return Locale.T(if magic then "tooltip.more.dpsMagic" else "tooltip.more.dps", {
 		dps = decimal(TooltipModel.dps(weapon), 1, lang),
 		dmg = if magic then weapon.mdmg else weapon.dmg,
 		speed = decimal(weapon.speed, 2, lang),
-		change = speedChange(weapon, worn, lang),
+		change = change,
 	}, lang)
 end
 
@@ -1528,7 +1814,7 @@ local function traitInfo(item: ItemInstance, traitId: string, lang: string): str
 	local roll = ItemRoll.trait(item)
 	local power = if roll and roll.id == traitId then roll.power else ItemRoll.traitPower(item.rarity, item.up)
 	local args: { [string]: any } = TooltipModel.traitArgs(traitId, power, lang)
-	args.dot = fraction(Combat.pvp.dot, lang)
+	args.dot = pvpRange(Combat.pvp.dot, lang)
 	args.frost = fraction(Combat.pvp.frostbite, lang)
 	return Locale.T(key, args, lang)
 end
@@ -1542,7 +1828,6 @@ end
 function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang: string, more: boolean?): { Line }
 	local b = builder()
 	local extra = false -- the more view adds a line
-	local mainDone = false
 	local itemDef = Items.get(item.id)
 	local worn = if itemDef then wornOf(item, itemDef, c) else nil
 	local i = 1
@@ -1570,6 +1855,8 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 		local copy = table.clone(line)
 		copy.detail = nil -- 2026-12-09: no details panels, the more view says it in place
 		copy.split = nil
+		copy.refs = nil
+		copy.hooks = nil
 		return copy
 	end
 	while i <= #full do
@@ -1594,34 +1881,22 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 			if not merged then
 				table.insert(b.lines, line)
 			end
-		elseif line.main or role == "speedDps" then
-			-- weapon: "Damage 191 · DPS 229.2" in one line (2026-10-31: with the changes); armour: its line as it is
-			local weapon = ItemRoll.itemStats(item).weapon
-			if not weapon then
+		elseif line.main then
+			-- owner 2026-12-15: the main rows (damage, armour, DPS) in the same columns as the statistics; the attacks per
+			-- second only in the more view's DPS line
+			if role ~= "speed" then
 				table.insert(b.lines, plainCopy(line))
 				if line.split then
 					moreOnly("split", line.split)
 				end
-			elseif not mainDone then
-				local parts: { string } = {}
-				for _, part in damageParts(weapon, worn, lang) do
-					table.insert(
-						parts,
-						if part.lost then `<font color="{TooltipModel.DELTA_HEX.bad}">{part.text}</font>` else part.text
-					)
+				local weapon = if role == "dps" then ItemRoll.itemStats(item).weapon else nil
+				if weapon then
+					moreOnly("dpsBreak", dpsLine(weapon, worn, lang))
 				end
-				local dps = TooltipModel.dps(weapon)
-				table.insert(
-					parts,
-					Locale.T("tooltip.compact.dps", { dps = decimal(dps, 1, lang) }, lang) .. dpsChange(dps, worn, lang)
-				)
-				b.add("mainShort", table.concat(parts, " · "), "dark", { size = "body", font = "bold" })
-				moreOnly("dpsBreak", dpsLine(weapon, worn, lang))
 			end
-			mainDone = true
 		elseif STAT_ROLES[role] then
 			-- every statistic with its change, in the full order (owner 2026-12-09: "show all the stats"); the more
-			-- view puts each rolled line's range under it
+			-- view puts under each row its split, each rolled line's range and what a hook line does
 			while i <= #full and STAT_ROLES[full[i].role] and not full[i].main do
 				local row = full[i]
 				if row.role ~= "gap" then
@@ -1629,9 +1904,16 @@ function TooltipModel.compactOf(full: { Line }, item: ItemInstance, c: Ctx, lang
 					if row.split then
 						moreOnly("split", row.split)
 					end
-					local range = if row.detail then rangeLine(item, row.detail, lang) else nil
-					if range then
-						moreOnly("range", range)
+					for _, ref in (row.refs or {}) :: { DetailRef } do
+						local range = rangeLine(item, ref, lang)
+						if range then
+							moreOnly("range", range)
+						end
+						local bonus =
+							ref :: { kind: "bonus", id: string, v: number, quality: number?, rerolled: boolean? }
+						if LINE_INFO[row.statKey or ""] and bonus.kind == "bonus" then
+							moreOnly("lineInfo", bonusText(lang, bonus.id, bonus.v))
+						end
 					end
 				end
 				i += 1
@@ -1844,13 +2126,14 @@ local function bonusDetails(item: ItemInstance, id: string, v: number, quality: 
 	local rows: { DetailRow } = {}
 	local cap = bonusCap(def, lang)
 	local mode = def.pvp or "same"
-	local pvpValue = if mode == "ticks"
-		then Combat.pvp.dot
-		elseif mode == "half" then (Combat.pvp :: any)[effectOf(def)] or Combat.pvpModifier
-		else Combat.pvpModifier
+	-- 2026-12-15 pvp_balans: hits and ticks show the range by level (Combat.pvp level multiplier), halves their own
+	local pvpText = if mode == "ticks"
+		then pvpRange(Combat.pvp.dot, lang)
+		elseif mode == "half" then fraction((Combat.pvp :: any)[effectOf(def)] or Combat.pvpModifier, lang)
+		else pvpRange(Combat.pvpModifier, lang)
 	local args: { [string]: any } = {
 		cap = cap or "",
-		pvp = fraction(pvpValue, lang),
+		pvp = pvpText,
 		threshold = math.floor(Combat.lowHpFraction * 100 + 0.5),
 		gap = traitNumber(Combat.resourceOnHitGap, lang),
 	}
@@ -1972,7 +2255,7 @@ local function traitDetails(item: ItemInstance, traitId: string, c: Ctx, lang: s
 	local roll = ItemRoll.trait(item)
 	local power = if roll and roll.id == traitId then roll.power else ItemRoll.traitPower(item.rarity, item.up)
 	local args: { [string]: any } = TooltipModel.traitArgs(traitId, power, lang)
-	args.dot = fraction(Combat.pvp.dot, lang)
+	args.dot = pvpRange(Combat.pvp.dot, lang)
 	args.frost = fraction(Combat.pvp.frostbite, lang)
 	local rows: { DetailRow } = {}
 	table.insert(rows, { role = "does", text = Locale.T(`trait.{traitId}.info`, args, lang), tone = "dark" })
@@ -2003,7 +2286,7 @@ local function traitDetails(item: ItemInstance, traitId: string, c: Ctx, lang: s
 		elseif def.pvp <= 0 then Locale.T("tooltip.detail.pvp.none", nil, lang)
 		elseif def.pvp >= 1 then Locale.T(
 			"tooltip.detail.pvp.same",
-			{ pvp = fraction(Combat.pvpModifier, lang) },
+			{ pvp = pvpRange(Combat.pvpModifier, lang) },
 			lang
 		)
 		else Locale.T("tooltip.detail.pvp.mul", { mul = fraction(def.pvp, lang) }, lang)
@@ -2126,12 +2409,16 @@ function TooltipModel.statLine(item: ItemInstance, def: ItemDef?, lang: string?)
 			return Locale.T(`tooltip.restores.{use.resource}`, { amount = Format.number(use.amount or 0) }, language)
 		elseif use and use.kind == "fullElixir" then
 			return Locale.T("tooltip.fullElixir.effect", nil, language)
+		elseif use and use.kind == "strange" and use.target and Experiments.get(use.target) then
+			return Locale.T(`cauldron.fx.{use.target}`, nil, language)
 		elseif use and use.kind == "elixir" and use.target then
 			return Locale.T(
 				"tooltip.elixir",
 				{ stat = statName(language, use.target), value = Blessings.ELIXIR_VALUE },
 				language
 			)
+		elseif use and use.kind == "oil" and use.target then
+			return oilEffect(language, use.target)
 		end
 		return nil
 	end

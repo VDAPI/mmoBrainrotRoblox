@@ -212,8 +212,9 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Combat:returnTimeout` | 12 | 20 | S162m | 12 -> 20 s: the slower trot home from the hard leash (150 studs, ~16.5 s at 13 x 0.7) still ends on foot instead of in a teleport |
 | `Config:Lure.maxPulled` | 6 | 15 | 2026-12-11 | owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
 | `Config:Lure.radius` | 25 | 40 | 2026-12-11 | owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
-| `Config:Mount.baseMul` | 1,6 | 2 | S156 | owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.maxMul` | 2 | 2,6 | S156 | owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
+| `Config:Mount.baseMul` | 1,6 | 2 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.fastFromLevel` | 5 | 3 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.maxLevel` | 10 | 5 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
 | `Crafting:byId.armor_heavy_1.materials[ore_copper].n` | 3 | 4 | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
 | `Crafting:byId.armor_heavy_10.materials[ore_copper].n` | 3 | 5 | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
 | `Crafting:byId.armor_heavy_100.materials[ore_adamantite].n` | 9 | 14 | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
@@ -1070,6 +1071,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Crafting:byId.wand_90:fire.materials[ore_adamantite].n` | 9 | 13 | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
 | `Crafting:byId.wand_95:fire.materials[ore_adamantite].n` | 9 | 13 | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
 | `GuildSkills:MAX_LEVEL` | 5 | 10 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.healer.perLevel` | 4 | 2 | 2026-12-15 | audyt-spolecznosc: Healer's Grace = +2% potion healing per level (stat potionHeal, max +20%) instead of -4% potion prices |
 | `HuntShop:ENTRIES[stone_map].n` | 2 | 1 | 2026-12-11 | owner 2026-12-11: teleport stones x4-5 in gold, so the marks keep 25 gold per mark: 5 Return Stones 4 -> 20 marks, 1 Map Stone 32 (was 2 for 16) |
 | `HuntShop:ENTRIES[stone_map].price` | 16 | 32 | 2026-12-11 | owner 2026-12-11: teleport stones x4-5 in gold, so the marks keep 25 gold per mark: 5 Return Stones 4 -> 20 marks, 1 Map Stone 32 (was 2 for 16) |
 | `HuntShop:ENTRIES[stone_return].price` | 4 | 20 | 2026-12-11 | owner 2026-12-11: teleport stones x4-5 in gold, so the marks keep 25 gold per mark: 5 Return Stones 4 -> 20 marks, 1 Map Stone 32 (was 2 for 16) |
@@ -1086,6 +1088,9 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Items/Consumables:[stone_dungeon].buyPrice` | 600 | 2400 | 2026-12-11 | owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300 |
 | `Items/Consumables:[stone_map].buyPrice` | 200 | 800 | 2026-12-11 | owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300 |
 | `Items/Consumables:[stone_return].buyPrice` | 20 | 100 | 2026-12-11 | owner 2026-12-11: NPC prices too low: teleport stones x4-5 (Data/PortalShop gold 100 / 800 / 2400), pickaxe and fishing rod 100 -> 300 |
+| `Leaderboards:WEEK_REWARDS.shards[1]` | 100 | 300 | 2026-12-13 | owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700) |
+| `Leaderboards:WEEK_REWARDS.shards[2]` | 50 | 200 | 2026-12-13 | owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700) |
+| `Leaderboards:WEEK_REWARDS.shards[3]` | 25 | 100 | 2026-12-13 | owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700) |
 | `Quests/Daily:PER_DAY` | 3 | 4 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
 | `Quests/Daily:byId.duels.objective.f(1).n` | 3 | 2 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
 | `Quests/Daily:byId.duels.objective.f(100).n` | 3 | 2 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
@@ -1133,6 +1138,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Rarities:list[3].sellMul` | 1,25 | 6 | 2026-12-10 | owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
 | `Rarities:list[4].frame.thickness` | 2,5 | 4 | S156 | looks only (owner 2026-10-20): thicker rarity frames on item slots |
 | `Rarities:list[4].sellMul` | 1,45 | 15 | 2026-12-10 | owner 2026-12-10: items are worth nothing and the market means nothing; equipment value = 8 x ilvl x sellMul (once, not squared): Common 1, Unique 2.5, Heroic 6, Legendary 15, Mythic 40; buyMul 4 -> 3 and craftMul 3 -> 2.25 keep the NPC price and the crafting gold of Common gear exactly |
+| `ScheduledEvents:list[2].slots[1].hour` | 19 | 20 | 2026-12-15 | PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer |
 | `Seasons:POINTS.daily` | 80 | 60 | S159 | 4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day |
 | `Shops:byId.blacksmith.entries[1].price` | 25 | 40 | 2026-12-10 | owner 2026-12-10: no NPC sells ore (mined or bought from players); the smith and the merchant keep the essence dust and their tools |
 | `SkillCurves:knots.brandOfLight.dot[8]` | 237 | 210 | 2026-12-11 | owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band |
@@ -1302,11 +1308,9 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Config:ExpFreeze.options[6h].seconds` | 2,16e+04 | 2026-12-11 | owner 2026-12-11: the EXP freeze is a time bought for gold, not a switch: 1 h / 6 h / 1 day / 1 week for 100 / 450 / 1400 / 7000 x level (min 10x), at most 14 days stacked |
 | `Config:ExpReset.goldMin` | 2000 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: EXP reset 60 -> 200 gold per level (min 2000) |
 | `Config:ExpReset.goldPerLevel` | 200 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: EXP reset 60 -> 200 gold per level (min 2000) |
-| `Config:LevelDown.cooldown` | 7,2e+04 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.goldMin` | 1,2e+04 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.goldPerLevel` | 1200 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.minLevel` | 10 | 2026-12-11 | owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
 | `Config:Lure.cooldown` | 30 | 2026-12-11 | owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
+| `Config:Mount.gearOnMount` | 0,5 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.tierStep` | 0,15 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
 | `Config:Reroll.allGoldMul` | 3 | S160k | new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
 | `Config:Reroll.effectEssence.legendary.n` | 4 | S160k | new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
 | `Config:Reroll.effectEssence.mythic.n` | 6 | S160k | new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
@@ -1317,7 +1321,14 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Config:Transmog.essence.unique.n` | 2 | S154 | new: item looks at the smith outside the pace model (a look, never power): gold ilvl x goldPerIlvl(ilvl) x 1.5 (the upgrade gold curve: 120 / 608 / 1470 / 3000 at L20 / 45 / 70 / 100, half of +1 on the weapon and below one reroll x1.8), essence by the rarity of the item that gets the look: Unique 2 dust, Heroic 1 shard, Legendary and Mythic 1 crystal, Common none (a sink small next to the band's dismantling); taking a look off is free, a boss look costs the same |
 | `Config:Transmog.goldMul` | 1,5 | S154 | new: item looks at the smith outside the pace model (a look, never power): gold ilvl x goldPerIlvl(ilvl) x 1.5 (the upgrade gold curve: 120 / 608 / 1470 / 3000 at L20 / 45 / 70 / 100, half of +1 on the weapon and below one reroll x1.8), essence by the rarity of the item that gets the look: Unique 2 dust, Heroic 1 shard, Legendary and Mythic 1 crystal, Common none (a sink small next to the band's dismantling); taking a look off is free, a boss look costs the same |
 | `Crafting:byId.…` (8424 kluczy) | – | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
+| `GuildProgress:FEAST_BONUS_MIN[11]` | 15 | 2026-12-15 | audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min |
+| `GuildProgress:FEAST_BONUS_MIN[13]` | 15 | 2026-12-15 | audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min |
+| `GuildProgress:FEAST_BONUS_MIN[17]` | 15 | 2026-12-15 | audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min |
+| `GuildProgress:FEAST_BONUS_MIN[19]` | 15 | 2026-12-15 | audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min |
 | `GuildProgress:…` (110 kluczy) | – | S159a | new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds) |
+| `GuildProgress:Rules.feastActiveDays` | 7 | 2026-12-15 | audyt-spolecznosc: the feast cost counts only members seen in the last 7 days |
+| `GuildProgress:Rules.feastMinPaying` | 3 | 2026-12-15 | audyt-spolecznosc: the feast cost counts at least 3 members |
+| `GuildSkills:HIGH_FROM` | 6 | 2026-12-15 | audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:byId.expansion.costs[10]` | 3,2e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.expansion.costs[6]` | 7,2e+05 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.expansion.costs[7]` | 1,12e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
@@ -1329,6 +1340,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `GuildSkills:byId.fortune.costs[7]` | 1,4e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.fortune.costs[8]` | 2e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.fortune.costs[9]` | 2,8e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.fortune.perLevelHigh` | 4 | 2026-12-15 | audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:byId.healer.costs[10]` | 2,4e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[6]` | 5,4e+05 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[7]` | 8,4e+05 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
@@ -1339,11 +1351,13 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `GuildSkills:byId.luck.costs[7]` | 1,68e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[8]` | 2,4e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[9]` | 3,36e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.luck.perLevelHigh` | 2 | 2026-12-15 | audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:byId.wisdom.costs[10]` | 4,8e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[6]` | 1,08e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[7]` | 1,68e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[8]` | 2,4e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[9]` | 3,36e+06 | 2026-12-10 | owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.wisdom.perLevelHigh` | 3 | 2026-12-15 | audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:feasts[fortune].cost` | 4e+04 | 2026-12-10 | owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
 | `GuildSkills:feasts[fortune].guildLevel` | 5 | 2026-12-10 | owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
 | `GuildSkills:feasts[fortune].hours` | 2 | 2026-12-10 | owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
@@ -1549,6 +1563,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Items/Uniques:[unique_hrimvald_staff].weapon.dmg` | 0 | S156 | S149c (owner 2026-10-20): eight named items of the world boss (two per class: the class weapon and an armour piece or shield), Mythic, bound, level 100, base stats x1.40 (1.15 x a rolled Mythic's 1.22; dungeon named 1.26), lines about 1.1 x Vaelgrath's within the S88 cap (2.5 x a rolled Mythic line); ItemScore >= 1.15 x the mean rolled Mythic of the base and above every dungeon named item of the slot (tests/worldboss.spec) |
 | `Items/Uniques:[unique_hrimvald_staff].weapon.mdmg` | 465 | S156 | S149c (owner 2026-10-20): eight named items of the world boss (two per class: the class weapon and an armour piece or shield), Mythic, bound, level 100, base stats x1.40 (1.15 x a rolled Mythic's 1.22; dungeon named 1.26), lines about 1.1 x Vaelgrath's within the S88 cap (2.5 x a rolled Mythic line); ItemScore >= 1.15 x the mean rolled Mythic of the base and above every dungeon named item of the slot (tests/worldboss.spec) |
 | `Items/Uniques:[unique_hrimvald_staff].weapon.speed` | 0,85 | S156 | S149c (owner 2026-10-20): eight named items of the world boss (two per class: the class weapon and an armour piece or shield), Mythic, bound, level 100, base stats x1.40 (1.15 x a rolled Mythic's 1.22; dungeon named 1.26), lines about 1.1 x Vaelgrath's within the S88 cap (2.5 x a rolled Mythic line); ItemScore >= 1.15 x the mean rolled Mythic of the base and above every dungeon named item of the slot (tests/worldboss.spec) |
+| `Leaderboards:WEEK_SCALE` | 1e+04 | 2026-12-13 | new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown) |
 | `LevelCurves:curves.manaFlow[1][1]` | 20 | 2026-12-11 | owner 2026-12-11 (at 100 the Mage's spells cost ~50 of 4000 mana): new curve on every mana cost, the mana regeneration and the per-hit returns, so a cast is again a few % of the pool while T-SK4 keeps its tuning; 1-20 unchanged |
 | `LevelCurves:curves.manaFlow[1][2]` | 1 | 2026-12-11 | owner 2026-12-11 (at 100 the Mage's spells cost ~50 of 4000 mana): new curve on every mana cost, the mana regeneration and the per-hit returns, so a cast is again a few % of the pool while T-SK4 keeps its tuning; 1-20 unchanged |
 | `LevelCurves:curves.manaFlow[2][1]` | 30 | 2026-12-11 | owner 2026-12-11 (at 100 the Mage's spells cost ~50 of 4000 mana): new curve on every mana cost, the mana regeneration and the per-hit returns, so a cast is again a few % of the pool while T-SK4 keeps its tuning; 1-20 unchanged |
@@ -1563,6 +1578,7 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `LevelCurves:curves.manaFlow[6][2]` | 2,3 | 2026-12-11 | owner 2026-12-11 (at 100 the Mage's spells cost ~50 of 4000 mana): new curve on every mana cost, the mana regeneration and the per-hit returns, so a cast is again a few % of the pool while T-SK4 keeps its tuning; 1-20 unchanged |
 | `LootRules:craftOnly.from` | 4 | 2026-12-11 | owner 2026-12-11: Legendary / Mythic chest armour never drops, only the smith crafts it |
 | `LootTables:b…` (105 kluczy) | – | 2026-12-11 | owner 2026-12-11: the new crafting parts (12 % from their kind) and the rare materials (Elite 4 %, Elite II 30 % + Star Metal 2 %, every region boss) of the Legendary / Mythic smith recipes |
+| `Market:Mail.maxParcelsGame` | 300 | 2026-12-15 | audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only |
 | `MonsterAbilities:byId.charge.dash.arc` | 0 | S162m | new (ANIM-WZORCE Q6): the Elite II boar's charge really runs its line the last 0.4 s (up to 20 studs, ~37 studs/s, arc 0) to stand in front of where the target was; damage, line and windup unchanged. It then stands at its target, so its next blow (0.5 x interval after the cast) comes up to ~1 s sooner than walking back in: a little more Elite II boar DPS |
 | `MonsterAbilities:byId.charge.dash.seconds` | 0,4 | S162m | new (ANIM-WZORCE Q6): the Elite II boar's charge really runs its line the last 0.4 s (up to 20 studs, ~37 studs/s, arc 0) to stand in front of where the target was; damage, line and windup unchanged. It then stands at its target, so its next blow (0.5 x interval after the cast) comes up to ~1 s sooner than walking back in: a little more Elite II boar DPS |
 | `MonsterAbilities:byId.leap.dash.arc` | 0,35 | S162m | new (owner 2026-10-25, ANIM-WZORCE Q6): the Elite II wolf's (cat's, hyena's) leap really leaps the last 0.35 s of its windup, a short hop (1-4 studs) to 0.6 x reach in front of its circle; damage, area and windup unchanged, the next blow comes from where it landed (a few studs closer: no measurable DPS change) |
@@ -1597,6 +1613,128 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `MonsterRelease:PLANS.quadruped.side` | 0 | S162m | new module (ANIM-WZORCE §1.3 rule 8): a ranged shot and the Elite II throw start at the mouth, beak or hand (`fwd` x the drawn height ahead, `side` to the right) instead of the root's centre: 0.6-2.9 studs closer to the target, at most ~15 % of a ranged kind's range (wyvern 2.9 of 22): the projectile lands ~0.02-0.07 s sooner, damage unchanged |
 | `MonsterRelease:PLANS.serpent.fwd` | 0,32 | S162m | new module (ANIM-WZORCE §1.3 rule 8): a ranged shot and the Elite II throw start at the mouth, beak or hand (`fwd` x the drawn height ahead, `side` to the right) instead of the root's centre: 0.6-2.9 studs closer to the target, at most ~15 % of a ranged kind's range (wyvern 2.9 of 22): the projectile lands ~0.02-0.07 s sooner, damage unchanged |
 | `MonsterRelease:PLANS.serpent.side` | 0 | S162m | new module (ANIM-WZORCE §1.3 rule 8): a ranged shot and the Elite II throw start at the mouth, beak or hand (`fwd` x the drawn height ahead, `side` to the right) instead of the root's centre: 0.6-2.9 studs closer to the target, at most ~15 % of a ranged kind's range (wyvern 2.9 of 22): the projectile lands ~0.02-0.07 s sooner, damage unchanged |
+| `Mounts:BOSS_PITY` | 2 | 2026-12-15 | mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels) |
+| `Mounts:CONDITION.rideDaily` | 300 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:CONDITION.ridePerStuds` | 100 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:CONDITION.toLevel[2]` | 300 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:CONDITION.toLevel[3]` | 400 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:CONDITION.toLevel[4]` | 500 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:CONDITION.toLevel[5]` | 600 | 2026-12-15 | new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding |
+| `Mounts:LEGACY_MAX_LEVEL` | 10 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_azgor` | 5 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_grimrok` | 3 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_horse` | 1 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_morvane` | 4 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_royal` | 4 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_START.mount_vaelgrath` | 6 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[10].gold` | 3,2e+04 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[10].level` | 90 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[10].materials[frost_scale].n` | 15 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[10].materials[yeti_fur].n` | 20 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[2].gold` | 1500 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[2].level` | 20 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[2].materials[goblin_ear].n` | 15 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[2].materials[thick_hide].n` | 10 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[3].gold` | 2000 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[3].level` | 25 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[3].materials[werewolf_claw].n` | 12 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[4].gold` | 2500 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[4].level` | 30 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[4].materials[ectoplasm].n` | 10 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[4].materials[werewolf_claw].n` | 20 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[5].gold` | 6000 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[5].level` | 40 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[5].materials[ectoplasm].n` | 20 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[6].gold` | 8500 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[6].level` | 50 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[6].materials[salamander_scale].n` | 15 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[7].gold` | 1,25e+04 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[7].level` | 60 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[7].materials[magma_shard].n` | 15 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[7].materials[salamander_scale].n` | 15 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[8].gold` | 2,2e+04 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[8].level` | 70 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[8].materials[magma_shard].n` | 20 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[8].materials[yeti_fur].n` | 10 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[9].gold` | 2,55e+04 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[9].level` | 80 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:LEGACY_UPGRADE[9].materials[yeti_fur].n` | 25 | 2026-12-15 | the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached) |
+| `Mounts:OATS.cond` | 50 | 2026-12-15 | new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item) |
+| `Mounts:OATS.goldPerLevel` | 15 | 2026-12-15 | new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item) |
+| `Mounts:OATS.perDay` | 2 | 2026-12-15 | new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item) |
+| `Mounts:UPGRADE[1][2].gold` | 1500 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][2].level` | 20 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][2].materials[goblin_ear].n` | 15 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][2].materials[thick_hide].n` | 10 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][3].gold` | 2000 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][3].level` | 25 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][3].materials[werewolf_claw].n` | 12 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][4].gold` | 2500 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][4].level` | 30 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][4].materials[ectoplasm].n` | 10 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][4].materials[werewolf_claw].n` | 20 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][5].gold` | 4000 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][5].level` | 35 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[1][5].materials[ectoplasm].n` | 15 | 2026-12-15 | mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps) |
+| `Mounts:UPGRADE[2][2].gold` | 2000 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][2].level` | 25 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][2].materials[werewolf_claw].n` | 12 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][3].gold` | 2500 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][3].level` | 30 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][3].materials[ectoplasm].n` | 10 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][3].materials[werewolf_claw].n` | 20 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][4].gold` | 4000 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][4].level` | 35 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][4].materials[ectoplasm].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][5].gold` | 6000 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][5].level` | 40 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2][5].materials[ectoplasm].n` | 20 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[3][2].gold` | 7000 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][2].level` | 45 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][2].materials[ectoplasm].n` | 20 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][3].gold` | 8500 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][3].level` | 50 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][3].materials[salamander_scale].n` | 15 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][4].gold` | 1,05e+04 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][4].level` | 55 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][4].materials[magma_shard].n` | 10 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][4].materials[salamander_scale].n` | 15 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][5].gold` | 1,25e+04 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][5].level` | 60 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][5].materials[magma_shard].n` | 15 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3][5].materials[salamander_scale].n` | 15 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[4][2].gold` | 2,2e+04 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][2].level` | 70 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][2].materials[magma_shard].n` | 20 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][2].materials[yeti_fur].n` | 10 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][3].gold` | 2,4e+04 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][3].level` | 75 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][3].materials[yeti_fur].n` | 20 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][4].gold` | 2,55e+04 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][4].level` | 80 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][4].materials[yeti_fur].n` | 25 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][5].gold` | 2,8e+04 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][5].level` | 85 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][5].materials[frost_scale].n` | 10 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4][5].materials[yeti_fur].n` | 20 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[5][2].gold` | 3,2e+04 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][2].level` | 100 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][2].materials[frost_scale].n` | 20 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][3].gold` | 3,4e+04 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][3].level` | 100 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][3].materials[frost_scale].n` | 20 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][4].gold` | 3,6e+04 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][4].level` | 100 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][4].materials[frost_scale].n` | 25 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][5].gold` | 4e+04 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][5].level` | 100 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5][5].materials[frost_scale].n` | 30 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:byId.mount_azgor.tier` | 4 | 2026-12-15 | mount tiers: tier 4 (x2.45 -> x2.60), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_grimrok.tier` | 2 | 2026-12-15 | mount tiers: tier 2 (x2.15 -> x2.30), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_horse.tier` | 1 | 2026-12-15 | mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels) |
+| `Mounts:byId.mount_morvane.tier` | 3 | 2026-12-15 | mount tiers: tier 3 (x2.30 -> x2.45), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_royal.tier` | 2 | 2026-12-15 | mount tiers: premium = tier 2 like the first boss's warg (never faster), starts at level 1 |
+| `Mounts:byId.mount_vaelgrath.tier` | 5 | 2026-12-15 | mount tiers: tier 5 (x2.60 -> x2.75), starts at level 1 (startLevel removed) |
 | `PetBonuses:LIMITS.critChance` | 0,5 | 2026-12-09 | owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight |
 | `PetBonuses:LIMITS.dropBonus` | 2 | 2026-12-09 | owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight |
 | `PetBonuses:LIMITS.expBonus` | 2 | 2026-12-09 | owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight |
@@ -1774,6 +1912,8 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Recipes:dungeons[2].n` | 30 | 2026-12-10 | owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold |
 | `Recipes:dungeons[3].n` | 6 | 2026-12-10 | owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold |
 | `Recipes:dungeons[4].n` | 12 | 2026-12-10 | owner 2026-12-10: the alchemist brews the everlasting stones (very expensive: 30-350k gold, 40-60 ore, herbs, shards / crystals / a Legend Core, 2-6 h) instead of the cheap Map and dungeon stones the Portal Master sells for gold |
+| `ScheduledEvents:list[2].tz.dst` | 2 | 2026-12-15 | PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer |
+| `ScheduledEvents:list[2].tz.std` | 1 | 2026-12-15 | PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer |
 | `SkillPools/init:COMMON_LADDER[5].level` | 2 | 2026-12-07 | new rung C5 at level 2: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER) |
 | `SkillPools/init:COMMON_LADDER[6].level` | 5 | 2026-12-07 | new rung C6 at level 5: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER) |
 | `SkillPools/init:COMMON_LADDER[7].level` | 25 | 2026-12-07 | new rung C7 at level 25: the extra common passives (owner 2026-12-07: too many skill points; Data/SkillPools COMMON_LADDER) |
@@ -1902,6 +2042,9 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 | `Stats:Formula.energyRegenCombatMul` | 0,6 | S158 | owner 2026-10-20: slower regen so potions matter: in combat (Config.CombatTimeout) the energy base x0.6 (2.4/s), gear and path energy regen in full; mana keeps its rate (0.5 % of the pool a second is already 2-8x slower than energy, Mage T-SK4 2-3 by design) |
 | `Stats:byId.energyRegenCombat.decimals` | 1 | S158 | new derived stat: energy regeneration in combat (Logic/StatCalc, character window), shown after the energy regen |
 | `Stats:byId.energyRegenCombat.order` | 31 | S158 | new derived stat: energy regeneration in combat (Logic/StatCalc, character window), shown after the energy regen |
+| `Stats:byId.potionHeal.cap` | 50 | 2026-12-15 | audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
+| `Stats:byId.potionHeal.decimals` | 0 | 2026-12-15 | audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
+| `Stats:byId.potionHeal.order` | 38 | 2026-12-15 | audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
 | `Tutorial:FIRST_DROP.rarity` | 3 | S155b | new: the first monster a new character kills drops once a Heroic, bound copy of the weapon it wields (same kind and element, so the skill pool stays) at its level: the first exciting drop of the first minutes and the item the gearUp quest asks to equip; a starting-weapon base at level 1-2, outgrown by ordinary drops within a few levels (no EXP, no gold) |
 | `Tutorial:GIFTS[1].items[potion_hp_1].n` | 5 | 2026-12-10 | owner 2026-12-10 (the first hour): GIFTS, a small gift on levels 2-4 and 6-10: 20 Small / Medium Health Potions, 4 Stones of Return, 1 Map Stone, a Guardian blessing and two blessings of the class's line (rarity 1 and 2, 30 min each); no EXP, gold, Fortune or essence, so the pace and the upgrade economy of 1-20 are unchanged (balance1_20 without new entries): comfort, not power |
 | `Tutorial:GIFTS[1].level` | 2 | 2026-12-10 | owner 2026-12-10 (the first hour): GIFTS, a small gift on levels 2-4 and 6-10: 20 Small / Medium Health Potions, 4 Stones of Return, 1 Map Stone, a Guardian blessing and two blessings of the class's line (rarity 1 and 2, 30 min each); no EXP, gold, Fortune or essence, so the pace and the upgrade economy of 1-20 are unchanged (balance1_20 without new entries): comfort, not power |
@@ -2072,9 +2215,57 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 
 | klucz | wartość | sesja | powód |
 | --- | --: | --: | --: |
+| `Arena:SHOP[chatframe_gladiator].price` | 250 | 2026-12-09 | owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats |
 | `Combat:stuckTime` | 5 | S162e | S162e (owner's tester 2026-10-31: monsters stuck on obstacles were cheesed from behind rocks and ledges; Logic/Pursuit): removed: the S22 stuck rule (5 s without moving or attacking = home, still hittable, and a hit turned it back into the fight) became the evade (pursuit*): a monster that cannot reach a target hitting it heals to full and goes home immune; fights a monster can win are unchanged |
 | `Config:Lure.interval` | 8 | 2026-12-11 | owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
+| `Config:Mount.maxMul` | 2 | 2026-12-15 | owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
 | `Crafting:byId.…` (612 kluczy) | – | 2026-12-10 | owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
+| `Leaderboards:WEEK_BRACKETS[1][1]` | 1 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[1][2]` | 19 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[2][1]` | 20 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[2][2]` | 44 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[3][1]` | 45 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[3][2]` | 69 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[4][1]` | 70 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Leaderboards:WEEK_BRACKETS[4][2]` | 100 | 2026-12-13 | owner 2026-12-13: brackets removed (a character crossed one within a day); one ranking of levels gained, each EXP portion / expToNext of its level, so level 20 and 90 have equal chances |
+| `Mounts:UPGRADE[10].gold` | 3,2e+04 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[10].level` | 90 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[10].materials[frost_scale].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[10].materials[yeti_fur].n` | 20 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[2].gold` | 1500 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2].level` | 20 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2].materials[goblin_ear].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[2].materials[thick_hide].n` | 10 | 2026-12-15 | mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40 |
+| `Mounts:UPGRADE[3].gold` | 2000 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3].level` | 25 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[3].materials[werewolf_claw].n` | 12 | 2026-12-15 | mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60 |
+| `Mounts:UPGRADE[4].gold` | 2500 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4].level` | 30 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4].materials[ectoplasm].n` | 10 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[4].materials[werewolf_claw].n` | 20 | 2026-12-15 | mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85 |
+| `Mounts:UPGRADE[5].gold` | 6000 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5].level` | 40 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[5].materials[ectoplasm].n` | 20 | 2026-12-15 | mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur) |
+| `Mounts:UPGRADE[6].gold` | 8500 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[6].level` | 50 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[6].materials[salamander_scale].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[7].gold` | 1,25e+04 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[7].level` | 60 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[7].materials[magma_shard].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[7].materials[salamander_scale].n` | 15 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[8].gold` | 2,2e+04 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[8].level` | 70 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[8].materials[magma_shard].n` | 20 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[8].materials[yeti_fur].n` | 10 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[9].gold` | 2,55e+04 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[9].level` | 80 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:UPGRADE[9].materials[yeti_fur].n` | 25 | 2026-12-15 | mount tiers (owner, LICZBY §4): 5 levels per mount, the old one-curve steps 6-10 removed (kept as LEGACY_UPGRADE for the save migration's refund) |
+| `Mounts:byId.mount_azgor.startLevel` | 5 | 2026-12-15 | mount tiers: tier 4 (x2.45 -> x2.60), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_grimrok.startLevel` | 3 | 2026-12-15 | mount tiers: tier 2 (x2.15 -> x2.30), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_horse.startLevel` | 1 | 2026-12-15 | mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels) |
+| `Mounts:byId.mount_morvane.startLevel` | 4 | 2026-12-15 | mount tiers: tier 3 (x2.30 -> x2.45), starts at level 1 (startLevel removed) |
+| `Mounts:byId.mount_royal.startLevel` | 4 | 2026-12-15 | mount tiers: premium = tier 2 like the first boss's warg (never faster), starts at level 1 |
+| `Mounts:byId.mount_vaelgrath.startLevel` | 6 | 2026-12-15 | mount tiers: tier 5 (x2.60 -> x2.75), starts at level 1 (startLevel removed) |
 | `Quests/Daily:byId.elites.objective.f(1).region` | 1 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
 | `Quests/Daily:byId.elites.objective.f(100).region` | 4 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
 | `Quests/Daily:byId.elites.objective.f(20).region` | 1 | S159 | owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec) |
@@ -2200,13 +2391,13 @@ Każdy wiersz bez opisu raportu jest asercją `balance.spec` (bloki niżej). Wie
 ### Księga: pominięte funkcje
 
 Funkcje modułów księgi, które dla poziomów 1, 20, 45, 70, 100 nie zwracają liczby ani tabeli (np. `get(id)`):
-AreaProfiles:get, AreaProfiles:ofArea, Areas/Caves:get, Blessings:get, Blessings:of, Bonuses:classLine, Bonuses:familyLine, Bonuses:get, Bonuses:isParam, Bosses:forRegion, Bosses:get, BuffCategories:get, Classes:get, Crafting:get, Crafting:oreFor, Families:defence, Families:get, GuildSkills:get, HazardPatterns:get, ItemEffects:get, ItemTraits:get, Items/init:generate.definition, Items/init:get, LootTables:get, LootTables:slotKey, Maps:get, Market:getCategory, MonsterAbilities:get, MonsterAbilities:kit, MonsterRelease:planOf, Monsters:get, Mounts:get, Paths/init:get, PetBonuses:flat, Quests/Boss:get, Quests/Boss:ofBoss, Quests/Contracts:get, Quests/Daily:bonus, Quests/Daily:dayExp, Quests/Daily:get, Quests/Main:get, Quests/Side:get, Quests/Weekly:get, Recipes:get, ScheduledEvents:get, Seasons:at, Seasons:endsAt, Seasons:get, Seasons:lastEnded, Seasons:trackOf, Shops:get, Shops:vendorOf, SkillPools/init:get, Skills/init:get, Stats:get.
+AreaProfiles:get, AreaProfiles:ofArea, Areas/Caves:get, Blessings:get, Blessings:of, Bonuses:classLine, Bonuses:familyLine, Bonuses:get, Bonuses:isParam, Bosses:forRegion, Bosses:get, BuffCategories:get, Classes:get, Crafting:crafterFor, Crafting:get, Crafting:oreFor, Families:defence, Families:get, GuildSkills:get, HazardPatterns:get, ItemEffects:get, ItemTraits:get, Items/init:generate.definition, Items/init:get, LootTables:get, LootTables:slotKey, Maps:get, Market:getCategory, MonsterAbilities:get, MonsterAbilities:kit, MonsterRelease:planOf, Monsters:get, Mounts:get, Paths/init:get, PetBonuses:flat, Quests/Boss:get, Quests/Boss:ofBoss, Quests/Contracts:get, Quests/Daily:bonus, Quests/Daily:dayExp, Quests/Daily:get, Quests/Main:get, Quests/Side:get, Quests/Weekly:get, Recipes:get, ScheduledEvents:get, Seasons:at, Seasons:endsAt, Seasons:get, Seasons:lastEnded, Seasons:trackOf, Shops:get, Shops:vendorOf, SkillPools/init:get, Skills/init:get, Stats:get.
 
 ## Pełna księga S83–S94 (od migawki przed S83)
 
 Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz: dane gry. Dla każdego klucza: wartość przed S83, po S94 i wszystkie powody z `tools/balance_reasons.luau` (sesja: powód). Rangi (`Rangi:`) to liczby pochodne i ich tu nie ma.
 
-6700 kluczy zmienionych od bazy, 0 bez powodu.
+6706 kluczy zmienionych od bazy, 0 bez powodu.
 
 | klucz | przed S83 | po S94 | sesja | powody (sesja: powód) |
 | --- | --: | --: | --: | --: |
@@ -2641,10 +2832,6 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Config:ExpReset.goldPerLevel` | – | 200 | nowy od 2026-12-08 | 2026-12-08: new: EXP reset within the level = 60 x level gold, at least 600: 1200 / 2700 / 4200 at 20 / 45 / 70 = 53 / 18 / 12.5% of a level's income (Balance.levelIncome 2260 / 14926 / 33468); dearest low, where holding a level is cheapest to abuse; a sink that only takes progress away, outside the pace model; 2026-12-11: owner 2026-12-11: the monk is too cheap: EXP reset 60 -> 200 gold per level (min 2000) |
 | `Config:FullElixir.cooldown` | – | 180 | nowy od S122 | S122: DESIGN-17 §3: own 180 s cooldown, 10 uses per character and UTC day |
 | `Config:FullElixir.dailyLimit` | – | 10 | nowy od S122 | S122: DESIGN-17 §3: own 180 s cooldown, 10 uses per character and UTC day |
-| `Config:LevelDown.cooldown` | – | 7,2e+04 | nowy od 2026-12-10 | 2026-12-10: new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above; 2026-12-11: owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.goldMin` | – | 1,2e+04 | nowy od 2026-12-10 | 2026-12-10: new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above; 2026-12-11: owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.goldPerLevel` | – | 1200 | nowy od 2026-12-10 | 2026-12-10: new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above; 2026-12-11: owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
-| `Config:LevelDown.minLevel` | – | 10 | nowy od 2026-12-10 | 2026-12-10: new: one level down = 250 x level gold, at least 2500 (5000 / 11250 / 17500 at 20 / 45 / 70, about 2 / 0.75 / 0.5 of a level's income), not below 10, once per 20 h, no equipped item above the new level: rare and dear so brackets are not farmed from above; 2026-12-11: owner 2026-12-11: the monk is too cheap: level down 250 -> 1200 gold per level (min 12000), ~4-6 h of farming |
 | `Config:LookChange.goldMin` | – | 300 | nowy od S132 | S132: 300 gold below level 20 (= 15 x 20, the price of level 20): a new character pays no more than at 20; the free first change covers the creator's regrets |
 | `Config:LookChange.goldPerLevel` | – | 15 | nowy od S132 | S132: look change at the barber = 15 x level gold: 300 / 675 / 1050 / 1500 at 20 / 45 / 70 / 100 = 13.3 / 4.5 / 3.1 / 2.4% of a level's income (Balance.levelIncome 2260 / 14926 / 33468 / 61396), inside the 2-15% band of tests/balance.spec S132; a gold sink, the first change is free |
 | `Config:Lure.cooldown` | – | 30 | nowy od S122 | S122: DESIGN-17 §3: every 8 s, radius 25, ±10 levels, at most 6 fighting; pullThreat 1 and tick 1 s technical; 2026-12-11: owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
@@ -2653,14 +2840,15 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Config:Lure.pullThreat` | – | 1 | nowy od S122 | S122: DESIGN-17 §3: every 8 s, radius 25, ±10 levels, at most 6 fighting; pullThreat 1 and tick 1 s technical; 2026-12-11: owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
 | `Config:Lure.radius` | – | 40 | nowy od S122 | S122: DESIGN-17 §3: every 8 s, radius 25, ±10 levels, at most 6 fighting; pullThreat 1 and tick 1 s technical; 2026-12-11: owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
 | `Config:Lure.tick` | – | 1 | nowy od S122 | S122: DESIGN-17 §3: every 8 s, radius 25, ±10 levels, at most 6 fighting; pullThreat 1 and tick 1 s technical; 2026-12-11: owner 2026-12-11: used on a key (V) instead of pulses: one use pulls every ordinary monster within 40 studs, at most 15 fighting, 30 s cooldown |
-| `Config:Mount.baseMul` | – | 2 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.fastFromLevel` | – | 5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.maxLevel` | – | 10 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.maxMul` | – | 2,6 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.minLevel` | – | 20 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.mountTime` | – | 1,5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.mountTimeFast` | – | 1 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
-| `Config:Mount.moveLimit` | – | 2,5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10 |
+| `Config:Mount.baseMul` | – | 2 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.fastFromLevel` | – | 3 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.gearOnMount` | – | 0,5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.maxLevel` | – | 5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.minLevel` | – | 20 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.mountTime` | – | 1,5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.mountTimeFast` | – | 1 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.moveLimit` | – | 2,5 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
+| `Config:Mount.tierStep` | – | 0,15 | nowy od S96 | S96: new table: a mount from level 20, walk speed x1.6 -> x2.0 over mount levels 1-10 (DESIGN-15 §2), mounting 1.5 s (1.0 s from mount level 5), 2.5 studs of movement break it; S156: owner: horses too slow next to the sprint (x1.35): riding speed x1.6 -> x2.0 at mount level 1, x2.0 -> x2.6 at level 10; 2026-12-15: owner 'calmer' tier variant: 5 mount levels, tier t from x2.0 + 0.15 (t - 1) to the next tier's start, best x2.75; mounting 1.0 s from level 3; gear moveSpeed x0.5 in the saddle (max +15%) |
 | `Config:Reroll.allGoldMul` | – | 3 | nowy od S134j | S134j: new: bonus reroll at the smith, essence dust 1 / 1 / 2 / 3 (Unique / Heroic / Legendary / Mythic), gold ilvl x goldPerIlvl x 1.8, +25% an attempt up to x3: 10 attempts 0.8-1.0 h at L20 (Unique) and 1.2-3.4 h at L45-100 (Heroic / Legendary / Mythic), the sink of 10 attempts on every worn item 24-34% of the band's essence, a stone on a capped attempt 6-8% of 2 h (x4 and Mythic 4 dust put it at 10-14%; Balance.targetsS134j); shards or crystals put 10 attempts at 8-60 h; S156: new allGoldMul 3 (owner 2026-10-20): the Scroll of Transformation rerolls every regular line for 3 attempts' gold and counts one attempt (the scroll replaces the essence); S160k: new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
 | `Config:Reroll.effectEssence.legendary.n` | – | 4 | nowy od S134j | S134j: new: bonus reroll at the smith, essence dust 1 / 1 / 2 / 3 (Unique / Heroic / Legendary / Mythic), gold ilvl x goldPerIlvl x 1.8, +25% an attempt up to x3: 10 attempts 0.8-1.0 h at L20 (Unique) and 1.2-3.4 h at L45-100 (Heroic / Legendary / Mythic), the sink of 10 attempts on every worn item 24-34% of the band's essence, a stone on a capped attempt 6-8% of 2 h (x4 and Mythic 4 dust put it at 10-14%; Balance.targetsS134j); shards or crystals put 10 attempts at 8-60 h; S156: new allGoldMul 3 (owner 2026-10-20): the Scroll of Transformation rerolls every regular line for 3 attempts' gold and counts one attempt (the scroll replaces the essence); S160k: new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
 | `Config:Reroll.effectEssence.mythic.n` | – | 6 | nowy od S134j | S134j: new: bonus reroll at the smith, essence dust 1 / 1 / 2 / 3 (Unique / Heroic / Legendary / Mythic), gold ilvl x goldPerIlvl x 1.8, +25% an attempt up to x3: 10 attempts 0.8-1.0 h at L20 (Unique) and 1.2-3.4 h at L45-100 (Heroic / Legendary / Mythic), the sink of 10 attempts on every worn item 24-34% of the band's essence, a stone on a capped attempt 6-8% of 2 h (x4 and Mythic 4 dust put it at 10-14%; Balance.targetsS134j); shards or crystals put 10 attempts at 8-60 h; S156: new allGoldMul 3 (owner 2026-10-20): the Scroll of Transformation rerolls every regular line for 3 attempts' gold and counts one attempt (the scroll replaces the essence); S160k: new effectGoldMul 3 and effectEssence dust 4 / 6 (Legendary / Mythic) (owner 2026-10-21): "Change effect" of one skill effect costs gold, essence and a Stone of Effect Transmutation together, no growth (the stone's 10 a day is the cap); outside the pace model like the bonus reroll |
@@ -2687,6 +2875,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Config:Upgrade.goldHigh` | 40 | 20 | S87 | S87: C3 / G9: 40 -> 20, +1..+3 / income at 100 1.68 -> 0.84; +1..+9 protected 39.8 -> 19.9 levels |
 | `Config:Upgrade.legendCoreFrom` | – | 8 | nowy od S87 | S87: C4: new key, Legend Core from +8 (was +7): protected +7..+9 10.8 -> 8.3 cores |
 | `Families:byId.beast.defences.agile.dodge` | 15 | 10 | S88 | S88: B5: harpy dodge 15 -> 10 %: every class +14 % -> +9 % fight time against GENERIC (at most +10 %) |
+| `GuildSkills:HIGH_FROM` | – | 6 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:MAX_LEVEL` | 5 | 10 | 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.expansion.costs[10]` | – | 3,2e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.expansion.costs[6]` | – | 7,2e+05 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
@@ -2699,21 +2888,25 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `GuildSkills:byId.fortune.costs[7]` | – | 1,4e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.fortune.costs[8]` | – | 2e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.fortune.costs[9]` | – | 2,8e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.fortune.perLevelHigh` | – | 4 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:byId.healer.costs[10]` | – | 2,4e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[6]` | – | 5,4e+05 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[7]` | – | 8,4e+05 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[8]` | – | 1,2e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.healer.costs[9]` | – | 1,68e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.healer.perLevel` | 4 | 2 | 2026-12-15 | 2026-12-15: audyt-spolecznosc: Healer's Grace = +2% potion healing per level (stat potionHeal, max +20%) instead of -4% potion prices |
 | `GuildSkills:byId.luck.costs[10]` | – | 4,8e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[6]` | – | 1,08e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[7]` | – | 1,68e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[8]` | – | 2,4e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.luck.costs[9]` | – | 3,36e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.luck.perLevelHigh` | – | 2 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:byId.wisdom.costs[10]` | – | 4,8e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[6]` | – | 1,08e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[7]` | – | 1,68e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[8]` | – | 2,4e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
 | `GuildSkills:byId.wisdom.costs[9]` | – | 3,36e+06 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10 (a tester: gold should go into the guild, the guild must give good bonuses): guild skills 5 -> 10 levels, levels 6-10 cost 0.9-4 M x the skill's multiplier and wait for guild level 12-20; expansion stops at 5 (45 members) |
+| `GuildSkills:byId.wisdom.perLevelHigh` | – | 3 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: guild skill levels 6-10 step higher (wisdom +3, fortune +4, luck +2 per level), costs unchanged |
 | `GuildSkills:feasts[fortune].cost` | – | 4e+04 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
 | `GuildSkills:feasts[fortune].guildLevel` | – | 5 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
 | `GuildSkills:feasts[fortune].hours` | – | 2 | nowy od 2026-12-10 | 2026-12-10: owner 2026-12-10: guild feasts, 2 h of +15 % gold / +10 % EXP / +5 % drops for every member, paid by the treasury (cost + per member), the repeatable guild gold sink |
@@ -3234,6 +3427,7 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `LootTables:byId.wasteHyena.materials[thick_hide].chance` | – | 0,3 | nowy od S93 | S93: new part thick_hide (J1, SWIAT §2) |
 | `LootTables:byId.wasteHyena.materials[thick_hide].max` | – | 2 | nowy od S93 | S93: new part thick_hide (J1, SWIAT §2) |
 | `LootTables:byId.wasteHyena.materials[thick_hide].min` | – | 1 | nowy od S93 | S93: new part thick_hide (J1, SWIAT §2) |
+| `Market:Mail.maxParcelsGame` | – | 300 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: game/auction parcels always fit (hard cap 300), the 100 limit is for player letters only |
 | `MonsterAbilities:KITS.elite.globalGap` | – | 2,5 | nowy od S134e | S134e: new: the kits: Elite II Crushing Blow + Pounce, 2.5 s after each blow, fleeing = 2.5 s out of reach, the throw at a fleeing target up to 42 studs every attack interval x1.3, x1.25 +30 %/level of the monster's advantage up to 15 levels (a kiting solo 15 below dies even dodging every telegraph: one or two throws between two potions, Balance.elite2Kite); Elite Heavy Blow |
 | `MonsterAbilities:KITS.elite2.globalGap` | – | 2,5 | nowy od S134e | S134e: new: the kits: Elite II Crushing Blow + Pounce, 2.5 s after each blow, fleeing = 2.5 s out of reach, the throw at a fleeing target up to 42 studs every attack interval x1.3, x1.25 +30 %/level of the monster's advantage up to 15 levels (a kiting solo 15 below dies even dodging every telegraph: one or two throws between two potions, Balance.elite2Kite); Elite Heavy Blow |
 | `MonsterAbilities:KITS.elite2.kiteSeconds` | – | 2,5 | nowy od S134e | S134e: new: the kits: Elite II Crushing Blow + Pounce, 2.5 s after each blow, fleeing = 2.5 s out of reach, the throw at a fleeing target up to 42 studs every attack interval x1.3, x1.25 +30 %/level of the monster's advantage up to 15 levels (a kiting solo 15 below dies even dodging every telegraph: one or two throws between two potions, Balance.elite2Kite); Elite Heavy Blow |
@@ -6249,28 +6443,31 @@ Baza: `tools/balance_base.json` (migawka S83, commit 1eef4ee, 2026-10-12); teraz
 | `Stats:byId.goldBonus.order` | 35 | 36 | S158 | S158: display order only: the new energyRegenCombat stat sits after energyRegen |
 | `Stats:byId.moveSpeed.order` | 32 | 33 | S158 | S158: display order only: the new energyRegenCombat stat sits after energyRegen |
 | `Stats:byId.potionDiscount.order` | 36 | 37 | S158 | S158: display order only: the new energyRegenCombat stat sits after energyRegen |
+| `Stats:byId.potionHeal.cap` | – | 50 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
+| `Stats:byId.potionHeal.decimals` | – | 0 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
+| `Stats:byId.potionHeal.order` | – | 38 | nowy od 2026-12-15 | 2026-12-15: audyt-spolecznosc: new derived stat potionHeal (% more from ordinary potions; guild skill Healer's Grace), cap 50 |
 
 ### Moduły dopisane do księgi po S83
 
 | moduł | kluczy | zmiany (sesja: powód) |
 | --- | --: | --: |
-| Arena | 134 | S128: arena blessings of every line by rarity 1-3: 15 / 35 / 70 tokens = 0.4 / 0.8 / 1.7 days of 3 matches; the gold price 20 x rarity^2 (20 / 80 / 180) is not comparable, they are bound; S126: DESIGN-17 §6 level brackets 20-39 / 40-59 / 60-79 / 80-100: matches only within a bracket, no gear levelling; S126: DESIGN-17 §6: Elo start 1000, K 32 (48 for the first 10 rated matches of a season), minimum 0, the usual 400-point scale; S126: DESIGN-17 §6 anti-farming: more than 3 matches a UTC day against the same opponent do not change the rating; the window shows the last 10 matches; S126: DESIGN-17 §6: the ranked arena opens at level 20 (the first bracket); S126: DESIGN-17 §6 1v1 rules: first to 2 of at most 3 rounds, 180 s a round, 3 potions a match, the duel countdown of 3 s; 5 s between rounds is an S126 decision; S128: DESIGN-17 §6 3v3: one round of at most 240 s, teams of 3, the team with fighters left wins; potions (3) and the countdown (3 s) copied from 1v1, no break between rounds (one round); S126: DESIGN-17 §6 rating window ±100 widened by 100 every 15 s; 15 s to accept and 300 s penalty for declining come from §6 S127 and are used locally already; 1 s queue tick technical; S126: DESIGN-17 §6 monthly season with the soft reset 1000 + (rating - 1000) x 0.5; S128: DESIGN-17 §6 season rewards: Diamond 150 and Master 300 Dragon Shards = about 2-4 of the smallest packs (100 SO), once a month for Diamond / Master; free shards for play, never sold; S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S128: DESIGN-17 §6: blessings in the arena shop up to Heroic (rarity 3); S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S126: DESIGN-17 §6 tiers: Bronze below 1100, Silver 1100, Gold 1300, Diamond 1500, Master 1700; S128: DESIGN-17 §6: 1v1 win 10 / loss 4, 3v3 win 12 / loss 5, the first 3 matches of a UTC day x2; 3 matches a day at 50% wins = 3 x 7 x 2 = 42 a day, ok. 294 a week; 10 matches a day = 42 + 7 x 7 = 91 a day (the cap in 6.6 days); S130: new table (DESIGN-17 §8): 32 per bracket, at least 4, signups 18:00-18:50 UTC (open -3600, close -600 s), organizer 18:55 (-300), 120 s to accept, 4 fields on a tournament server; restBetween 30 s and hallWeeks 4 are S130 decisions. Rewards: a weekly reward for 1 of 32 in a bracket; 200 SO (champion) = about the price of an average cosmetic, 100 (finalist) and 50 (each semifinal loser) less, looks and the cosmetic shop's currency only; 30 Arena Tokens to every fighter who showed up = 5% of the 600 week cap (outside it, like the S129 event tokens); a 7-day title, an aura and a frame never sold; 2026-12-11: owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week; S128: 5 rated matches (1v1 + 3v3) in a season before any season reward (S128 decision): without it every character that queued once would get Bronze; S128: DESIGN-17 §6: 600 a week (Monday 00:00 UTC) = 2.04 weeks of the 3-matches-a-day income (294): the cap stops farming (about 15 matches a day for 6 days), not normal play |
+| Arena | 133 | S128: arena blessings of every line by rarity 1-3: 15 / 35 / 70 tokens = 0.4 / 0.8 / 1.7 days of 3 matches; the gold price 20 x rarity^2 (20 / 80 / 180) is not comparable, they are bound; S126: DESIGN-17 §6 level brackets 20-39 / 40-59 / 60-79 / 80-100: matches only within a bracket, no gear levelling; S126: DESIGN-17 §6: Elo start 1000, K 32 (48 for the first 10 rated matches of a season), minimum 0, the usual 400-point scale; S126: DESIGN-17 §6 anti-farming: more than 3 matches a UTC day against the same opponent do not change the rating; the window shows the last 10 matches; S126: DESIGN-17 §6: the ranked arena opens at level 20 (the first bracket); S126: DESIGN-17 §6 1v1 rules: first to 2 of at most 3 rounds, 180 s a round, 3 potions a match, the duel countdown of 3 s; 5 s between rounds is an S126 decision; S128: DESIGN-17 §6 3v3: one round of at most 240 s, teams of 3, the team with fighters left wins; potions (3) and the countdown (3 s) copied from 1v1, no break between rounds (one round); S126: DESIGN-17 §6 rating window ±100 widened by 100 every 15 s; 15 s to accept and 300 s penalty for declining come from §6 S127 and are used locally already; 1 s queue tick technical; S126: DESIGN-17 §6 monthly season with the soft reset 1000 + (rating - 1000) x 0.5; S128: DESIGN-17 §6 season rewards: Diamond 150 and Master 300 Dragon Shards = about 2-4 of the smallest packs (100 SO), once a month for Diamond / Master; free shards for play, never sold; S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S128: DESIGN-17 §6: blessings in the arena shop up to Heroic (rarity 3); S128: arena shop (DESIGN-17 §6) at 42 tokens a day (3 matches, 50%): 5 Return Stones 10 = 0.24 day (100 gold at the merchant); blessings 15 / 35 / 70 = 0.4 / 0.8 / 1.7 days (Heroic <= 2 days); frames 250 = 6 days, titles 400 / 600 = 9.5 / 14.3 days, the Gladiator aura 1200 = 28.6 days (4.1 weeks); everything bought here is bound; 2026-12-09: owner: the arena shop felt useless; new groups. Upgrade (weekly limits, bound): Bonus Transmutation Stone 40 x2/week, Effect Transmutation Stone 60 x1 (the Dragon Shop sells them for 100 shards, 10 a day: the arena gives 3 a week, a side road), essence by the Huntmaster's bands once a week: 10 dust 15, 5 shards 50 (45-69), 1 crystal 80 (70+); at most 235 tokens a week = 39% of the 600 cap, the rest stays for looks. Looks only for tokens: Gladiator's Edge 1500, Gladiator's Barding (mount) 2000, Arena Star 2400 = 2.5 / 3.3 / 4 weeks at the cap, 5-8 weeks of 3 matches a day: the long goal of the arena. No Dragon Shard exchange, no stats; S126: DESIGN-17 §6 tiers: Bronze below 1100, Silver 1100, Gold 1300, Diamond 1500, Master 1700; S128: DESIGN-17 §6: 1v1 win 10 / loss 4, 3v3 win 12 / loss 5, the first 3 matches of a UTC day x2; 3 matches a day at 50% wins = 3 x 7 x 2 = 42 a day, ok. 294 a week; 10 matches a day = 42 + 7 x 7 = 91 a day (the cap in 6.6 days); S130: new table (DESIGN-17 §8): 32 per bracket, at least 4, signups 18:00-18:50 UTC (open -3600, close -600 s), organizer 18:55 (-300), 120 s to accept, 4 fields on a tournament server; restBetween 30 s and hallWeeks 4 are S130 decisions. Rewards: a weekly reward for 1 of 32 in a bracket; 200 SO (champion) = about the price of an average cosmetic, 100 (finalist) and 50 (each semifinal loser) less, looks and the cosmetic shop's currency only; 30 Arena Tokens to every fighter who showed up = 5% of the 600 week cap (outside it, like the S129 event tokens); a 7-day title, an aura and a frame never sold; 2026-12-11: owner 2026-12-11: place shards x clamp(players / fullAt 16, minShare 0.25, 1); 4 friends in an empty bracket shared 400 shards a week; S128: 5 rated matches (1v1 + 3v3) in a season before any season reward (S128 decision): without it every character that queued once would get Bronze; S128: DESIGN-17 §6: 600 a week (Monday 00:00 UTC) = 2.04 weeks of the 3-matches-a-day income (294): the cap stops farming (about 15 matches a day for 6 days), not normal play |
 | BossTuning | 87 | S159: new: studs of the circle bouncing projectiles reflect off (dungeon floor 74 with nothing solid within 50; world boss spot 70); S117: FIX 2026-10-15 (owner): new table, shield-phase casts and anti-kiting ranged attacks outside the S87 schedule; S117: FIX 2026-10-15 (owner): new table, shield-phase casts and anti-kiting ranged attacks outside the S87 schedule; S159: the shield extra is now a 3-arm spiral of soul bolts (mv_spiral), longer than the old single area: every 6 s instead of 4 so the shield phase keeps the same pressure; S117: FIX 2026-10-15 (owner): new keys, kiting = no fighter within 14 studs for 2.5 s; S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S93: 0.7 -> 2.2 (C2): one lava tick 6.5 % -> 20 % of a level 70 Mage after atkMul 0.36 (15-25 %); S87: D3: constants moved from Boss.luau and the scripts without changing their values (new module); S94: C4: 1.4 -> 3.9: one storm tick 38 % of a level 100 Mage's HP after atkMul 0.38 (30-45 %); S159: new: which boss attacks fly as dodgeable patterns (replace: same damage, one hit), extra patterns after area attacks and timed ambient patterns per phase (phase 2+ escalation); damage = x the boss attack per hit, capped by tests/hazards.spec (owner COMBAT 2026-10-21) |
 | Crafting | 9306 | S94: K2: chest pieces, gloves and boots of tiers 75-85 take 2 yeti fur, of 90-100 2 frost scale (first use of the scale); 2026-12-10: owner 2026-12-10: crafting makes Unique and Heroic items (no more Common copies of the vendors' goods) from the tier's ore, the region's monster part of the slot group and Elite essence (Unique: shards, Heroic: 2.5x the ore and parts + crystals); gold = the item's value x craftMul |
-| GuildProgress | 110 | S159a: new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds) |
+| GuildProgress | 116 | 2026-12-15: audyt-spolecznosc: guild levels 11/13/17/19 (only vault slots before) lengthen every feast by 15 min; S159a: new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds); S159a: new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds); 2026-12-15: audyt-spolecznosc: the feast cost counts only members seen in the last 7 days; S159a: new module: guild levels from members' play, weekly guild goals (guild EXP, treasury gold, 5 shards per goal), vault slots and default rank rights (owner: develop guilds); 2026-12-15: audyt-spolecznosc: the feast cost counts at least 3 members |
 | HuntShop | 40 | S134k: new module: the Huntmaster's shop for Hunter's Marks: 5 potions of the level's quality 4 / 6 / 10 / 20 marks (50-175 gold a mark), 5 Return Stones 4, 2 Map Stones 16, Fortune blessings 6 / 14 / 30, essence 10 dust a week (8), 5 shards a week 45-69 (6 each), 1 crystal a week from 70 (15): 1-10% of 14 h of the band's essence; Hunter's Chest (Unique) 60 = 4.6-5.3 h of contracts, Heroic chest 200 once a week (the loot gives 11-13 Heroics a week at 14 h); title 200, frame 400; 2026-12-11: owner 2026-12-11: teleport stones x4-5 in gold, so the marks keep 25 gold per mark: 5 Return Stones 4 -> 20 marks, 1 Map Stone 32 (was 2 for 16) |
 | ItemEffects | 89 | S134g: new module: 36 skill effects (6 legendary + 3 mythic per class) on today's skills of the DESIGN-18 roles and pools; bp numbers fixed (they grow with the skill, never with the item), from the session plan and the skills' own breakpoints (echo 30-40 %, split 3 x 35 %, execute 25 %, splash 25-30 %, lifesteal 15-20 %, pull 8-14 studs, Charge stun +0.7 s); score = ItemScore estimate, legendary 3-5 % of an axis, mythic 6-7 % (like the STATY 14 trait estimates) |
-| Leaderboards | 12 | S125: weekly ranking (DESIGN-17 §5): brackets 1-19 / 20-44 / 45-69 / 70-100 follow the region bands, so new characters compete with their peers; S125: top 3 weekly rewards 100/50/25 Dragon Shards = cosmetic currency, about one premium skin per month for a weekly winner, no stats (DESIGN-17 §0.2); the timed title lasts 7 days from the next Monday |
+| Leaderboards | 5 | S125: top 3 weekly rewards 100/50/25 Dragon Shards = cosmetic currency, about one premium skin per month for a weekly winner, no stats (DESIGN-17 §0.2); the timed title lasts 7 days from the next Monday; 2026-12-13: owner 2026-12-13: one ranking instead of four brackets, 3 winners instead of 12: 300/200/100 (600 shards a week, the old 4 x 175 = 700); 2026-12-13: new: the weekly score (levels gained, a fraction) is stored as a whole number x 10000 (SortedMap sort keys, 2 decimals shown) |
 | LoginReward | 37 | S100: new module: login reward 7-day streak (DESIGN-15 §5); week 0.27-0.47 h of income at 10-99 (0.33-0.39 h at 45, 0.27-0.30 h at 99), dearest day <= 0.11 h; Great potions from 70, shards instead of crystals (a crystal ~3 900 gold), chest Unique 85 / Heroic 15 (T-LR5 <= 5% of D5) |
 | Maps | 44 | S127: the arena server map arena_pit: levels 20-100 = Data/Arena brackets, built only on arena and tournament servers; S134c: the dungeon maps' minLevel = boss level - Bosses.ENTRY_GAP (the entry level shown on the map; before boss level - 5); S94: E1: the Ice Grotto's map from 71 |
 | MonsterRelease | 20 | S162m: new module (ANIM-WZORCE §1.3 rule 8): a ranged shot and the Elite II throw start at the mouth, beak or hand (`fwd` x the drawn height ahead, `side` to the right) instead of the root's centre: 0.6-2.9 studs closer to the target, at most ~15 % of a ranged kind's range (wyvern 2.9 of 22): the projectile lands ~0.02-0.07 s sooner, damage unchanged |
-| Mounts | 44 | S97: new table: flat personal rolls of every winner, no kills-today ladder or luck: mounts 2 / 1.5 / 1.2 / 1% (50 / 67 / 83 / 100 kills, 17-33 days at 3 kills a day), Morvane's and Azgor's skins 3% (33 kills); S97: new table: level 10 (x2.0, the cap of every mount) from 90, gold 32000 = 0.70 of the level-90 income, 20 yeti fur + 15 frost scales (~45 / 34 kills); 1 -> 10 = 112 500 gold, about 5.2 levels of income over levels 20-90; S97: new table: mount level 2 from character level 20 (= Config.Mount.minLevel), gold 1500 = 0.48 of the level-20 income (0.4 rounded up to 500), 15 goblin ears + 10 thick hides (late Meadows / bears, ~34 kills); S97: new table: level 3 from 25, gold 2000 = 0.45 of the level-25 income, 12 werewolf claws (~27 kills); S97: new table: level 4 from 30, gold 2500 = 0.46 of the level-30 income, 20 werewolf claws + 10 ectoplasm (~45 kills); S97: new table: level 5 (mounting 1.0 s) from 40, gold 6000 = 0.59 of the level-40 income (0.55 rounded up), 20 ectoplasm (~45 kills); S97: new table: level 6 from 50, gold 8500 = 0.56 of the level-50 income, 15 salamander scales (~34 kills); S97: new table: level 7 from 60, gold 12500 = 0.57 of the level-60 income, 15 salamander scales + 15 magma shards (~34 kills each); S97: new table: level 8 from 70, gold 22000 = 0.71 of the level-70 income (0.7 rounded up), 20 magma shards + 10 yeti fur (~45 / 23 kills); S97: new table: level 9 from 80, gold 25500 = 0.71 of the level-80 income, 25 yeti fur (~56 kills); S97: new boss mount: starts at mount level 5 (DESIGN-15 §2); S97: new boss mount: starts at mount level 3 (DESIGN-15 §2); S96: new module: the stablemaster's bay horse starts at mount level 1 (x1.6 walk speed, DESIGN-15 §2); S97: new boss mount: starts at mount level 4 (DESIGN-15 §2); S97: new premium mount (Data/Products.mounts, disabled): starts at mount level 4 like Morvane's, below the best boss mount (6), the same speed cap; S97: new boss mount: starts at mount level 6 (DESIGN-15 §2) |
+| Mounts | 128 | S97: new table: flat personal rolls of every winner, no kills-today ladder or luck: mounts 2 / 1.5 / 1.2 / 1% (50 / 67 / 83 / 100 kills, 17-33 days at 3 kills a day), Morvane's and Azgor's skins 3% (33 kills); 2026-12-15: mount tiers: chances unchanged, the mount is sure on kill ceil(BOSS_PITY / chance) (100 / 134 / 167 / 200); S96: new module: the stablemaster's bay horse starts at mount level 1 (x1.6 walk speed, DESIGN-15 §2); 2026-12-15: new: a boss mount is sure on the kill 2 x its average (personal counter per boss); 2026-12-15: mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels); 2026-12-15: new: Condition 300 / 400 / 500 / 600 per level (1800 in all), 1 per 100 studs ridden, 300 a day from riding; 2026-12-15: the S97 curve and start levels kept only for the one-time migration's refund (old shoeing minus the new levels reached); 2026-12-15: new: oats +50 Condition, twice a day, 15 gold x character level (no golden apple: one feed, no new item); 2026-12-15: mount tiers: tier 1 = the bay horse, 4 steps 1500-4000 gold from character level 20-35 (10 000 in all, was 112 500 over 9 steps); S97: new table: mount level 2 from character level 20 (= Config.Mount.minLevel), gold 1500 = 0.48 of the level-20 income (0.4 rounded up to 500), 15 goblin ears + 10 thick hides (late Meadows / bears, ~34 kills); 2026-12-15: mount tiers (owner, LICZBY §4): UPGRADE[tier][level], tier 2 = Grimrok's warg and the royal mount, 4 steps 2000-6000 gold from character level 25-40; S97: new table: level 3 from 25, gold 2000 = 0.45 of the level-25 income, 12 werewolf claws (~27 kills); 2026-12-15: mount tiers: tier 3 = Morvane's stag, 4 steps 7000-12500 gold from character level 45-60; S97: new table: level 4 from 30, gold 2500 = 0.46 of the level-30 income, 20 werewolf claws + 10 ectoplasm (~45 kills); 2026-12-15: mount tiers: tier 4 = Azgor's lion, 4 steps 22000-28000 gold from character level 70-85; S97: new table: level 5 (mounting 1.0 s) from 40, gold 6000 = 0.59 of the level-40 income (0.55 rounded up), 20 ectoplasm (~45 kills); 2026-12-15: mount tiers: tier 5 = Vaelgrath's frosthorn, 4 steps 32000-40000 gold at character level 100 (LICZBY's 20 yeti fur of step 2 -> frost scales: no level 90+ monster drops yeti fur); S97: new boss mount: starts at mount level 5 (DESIGN-15 §2); 2026-12-15: mount tiers: tier 4 (x2.45 -> x2.60), starts at level 1 (startLevel removed); S97: new boss mount: starts at mount level 3 (DESIGN-15 §2); 2026-12-15: mount tiers: tier 2 (x2.15 -> x2.30), starts at level 1 (startLevel removed); S96: new module: the stablemaster's bay horse starts at mount level 1 (x1.6 walk speed, DESIGN-15 §2); 2026-12-15: mount tiers: the horse = tier 1 (x2.0 -> x2.15 over 5 levels); S97: new boss mount: starts at mount level 4 (DESIGN-15 §2); 2026-12-15: mount tiers: tier 3 (x2.30 -> x2.45), starts at level 1 (startLevel removed); S97: new premium mount (Data/Products.mounts, disabled): starts at mount level 4 like Morvane's, below the best boss mount (6), the same speed cap; 2026-12-15: mount tiers: premium = tier 2 like the first boss's warg (never faster), starts at level 1; S97: new boss mount: starts at mount level 6 (DESIGN-15 §2); 2026-12-15: mount tiers: tier 5 (x2.60 -> x2.75), starts at level 1 (startLevel removed) |
 | PetBonuses | 26 | 2026-12-09: owner 2026-12-09: every pet gives two small bonuses (gold/loot/EXP 1-3 %, speed 2 %, crit 0.5 %, a resistance 3 %, potions 3-4 % cheaper), never damage or defence that decides a fight |
 | QuestBudget | 113 | S98: S98: new quest EXP budget; MONSTER_EXP_MUL generated by tools/quest_budget.luau (boss quests 2% of each band); S102: S102: compensation for the chapter I story quests (frostRuins, frostSign, warrenCharms, warCouncil); time per level unchanged (regenerated by tools/quest_budget.luau); S103: regenerated: chapter II story (9 new main quests, story budget 10% of band 20-44); 21-36 up to 1.10-1.24 (the old quests of 21-36 paid 1.1-1.7 levels, now 0.12-0.33), 37-43 0.96-0.99, 44 0.77, no level clamped; S105: regenerated: chapter IV and the finale (15 new main quests, story budget 10% of band 70-99, the old frostpeak, giants and glacier on the rule); 72-98 0.75-0.91 (was 0.84-0.85), 99 0.546 (dragonsBrood and voiceOfWinter both at 99), no new clamp, 1-71 unchanged; S106: regenerated: 27 Duskwood side quests (levels 20-44, 6% of the band's EXP); S107: regenerated: Ashen side arcs (26 quests, 45-68, 6% of the band's EXP); 45-69 0.73-0.92 (was 0.76-0.96), no new clamp, 1-44 and 70-99 unchanged; S108: regenerated: Frost Peaks side arcs (25 quests, 6% of band 70-99); 70-99 0.51-0.87 (was 0.55-0.91), no new clamp, 1-69 unchanged; S109: regenerated (S109 audit): story weights of 20-99 and contracts 1-3 without EXP; 1-19 unchanged but L3 0.500 (clamped) -> 0.875, 20 0.575 -> 1.231, 21-36 1.04-1.15, 37-44 0.90-0.98, 45-71 0.843-0.844, 72-99 0.803-0.804 (L99 0.512 -> 0.804); no level clamped, hours of grinding per level x1.000 |
 | Quests/Boss | 28 | S98: new module: one Slayer quest per boss from the dungeon entry level (15 / 40 / 65 / 95), EXP = 2% of the band's EXP (QuestBudget.bossQuestExp), gold 1.5x the main-quest gold, 2 dungeon stones of the region |
 | Quests/Contracts | 551 | S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S109: S109 audit (D3): contracts 1-3 give gold only; the tutorial pays levels 1-2 in full (no grinding in the S94 base), so their EXP (12 + 25 + 45) only carried into level 3 and clamped monsterExpMul(3) at MUL_MIN (raw 0.14); now 0.875 as in S98; S134k: new: Hunter's Marks per contract base 2 + 1 per 10 levels + 10 on every 10th (2 / 13 / 14 / 6 / 19 / 11 at L1 / 10 / 20 / 45 / 70 / 99, 738 over 1-99): 10-15 marks an hour of contracts of the own level (decade mean), the shop's value of that hour 6-13% of its gold (Balance.targetsS134k value); S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S134k: new: at least 4 kills of the kind (6, the start, made contracts 5 and 8 1.8-4.3 x as long as in S99; 4 keeps every level 4-99 <= 1.2 x); S98: new module: the empty skeleton of the S99 hunting contracts (MAX_LEVEL 99); S99: S99: hunting contracts 1-99 generated from the hunting grounds (Logic/ContractGen), 12% expToNext(L) (QuestBudget.TARGET.contract), gold 20 + 4 L (12 per level broke G9.up3 at 25), kills 10 -> 30 on 1-20 and 30 -> 60 on 20-99, a fortune blessing and stones every 10th; DESIGN-15 §3.3; S134k: new: a kind under 20% of the area's normal monsters is not the target while the area has another (the Bandit of the Crow Field, 8%: 2 kills took 25 kills of the area); S134k: regenerated list: n = the kills of one monster kind (max(minKindKills, round(killsAt x the kind's share of the area))), a contract takes 0.95-1.19 x the S99 time on 4-99 (Balance.targetsS134k time); reward.marks = Logic/Contracts.marksFor(L) (2-11, +10 on every 10th, 738 over 1-99); EXP and gold unchanged; S109: S109 audit (D3): contracts below RULES.expFrom give no EXP (L3 was clamped at MUL_MIN); S134k: regenerated list: n = the kills of one monster kind (max(minKindKills, round(killsAt x the kind's share of the area))), a contract takes 0.95-1.19 x the S99 time on 4-99 (Balance.targetsS134k time); reward.marks = Logic/Contracts.marksFor(L) (2-11, +10 on every 10th, 738 over 1-99); EXP and gold unchanged |
 | Quests/Weekly | 151 | S98: new module: 3 weekly contracts (0.30 of expToNext = 2x the daily, gold 2x, a blessing one rarity above the daily, essences) and the boss contract (2 wins, 0.50 of expToNext, gold 5x the daily, a fortune blessing 3 / 4, essences; no Legend Cores or dungeon stones), outside the quest EXP budget; S159: owner 2026-10-20: a weekly contract 0.25 of expToNext (was 0.30), hunts in the level range, a hand-in template (8); set bonus 0.20 of expToNext, essence, 8 shards once per account and week from level 10, no gold (T-EC3); the boss contract unchanged |
-| ScheduledEvents | 29 | S129: new module (DESIGN-17 §7): the Blood Moon Tuesday and Thursday 19:00 UTC (weekday 2 / 4, hour 19, minute 0), 30 min, warnings 10 min and 1 min before; quietBefore 600 s = no S101 world event in the 10 min before (S129 decision); points: player 10, Elite 1, Elite II 5, 0 for a victim 8+ levels lower, the same victim at most 2 times; rewards: participation from 5 points = 20 Arena Tokens (3.3% of the 600 week cap, outside it) + a Unique blessing (rarity 2), title for the region top 100 for 7 days, frame for the top 10, 100 Dragon Shards for the 1st place (the smallest shop pack); eliteChance 0.15 (S129 decision, odejście from eliteMul 1.5): open regions have no Elites, so a normal group respawning during the event comes back as one Elite with 0.15; a group killed at every respawn (30-45 s) brings about 7 Elites in 30 min, see BALANS.md Blood Moon; 2026-12-11: owner 2026-12-11: Blood Moon regions without the Meadows (levels 1-20): high levels could gank new players twice a week; S130: the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0) |
+| ScheduledEvents | 31 | S129: new module (DESIGN-17 §7): the Blood Moon Tuesday and Thursday 19:00 UTC (weekday 2 / 4, hour 19, minute 0), 30 min, warnings 10 min and 1 min before; quietBefore 600 s = no S101 world event in the 10 min before (S129 decision); points: player 10, Elite 1, Elite II 5, 0 for a victim 8+ levels lower, the same victim at most 2 times; rewards: participation from 5 points = 20 Arena Tokens (3.3% of the 600 week cap, outside it) + a Unique blessing (rarity 2), title for the region top 100 for 7 days, frame for the top 10, 100 Dragon Shards for the 1st place (the smallest shop pack); eliteChance 0.15 (S129 decision, odejście from eliteMul 1.5): open regions have no Elites, so a normal group respawning during the event comes back as one Elite with 0.15; a group killed at every respawn (30-45 s) brings about 7 Elites in 30 min, see BALANS.md Blood Moon; 2026-12-11: owner 2026-12-11: Blood Moon regions without the Meadows (levels 1-20): high levels could gank new players twice a week; S130: the Champion's Tournament slot (DESIGN-17 §8): Saturday 19:00 UTC (weekday 6, hour 19, minute 0), an upper bound of 3 h for a bracket of 32 on 4 fields (usually 45-90 min), no general warnings (the tournament announces its signups itself), no block of S101 world events (quietBefore 0); 2026-12-15: PvP audit 2026-12-15: the owner's time is Saturday 20:00 Polish time (2026-10-13); 19:00 UTC was 21:00 PL in summer. Slot 20:00 local with tz std 1 / dst 2 (EU rule, Logic/Schedule.utcOffset): 19:00 UTC in winter, 18:00 UTC in summer |
 | Seasons | 46 | S152: new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day; S152: new module: the season pass pace. Points: kill 2, elite 10, elite2 40, boss 150, worldBoss 200, quest 60, side 40, contract 40, daily 80, weekly 250, worldEvent 120, bloodMoon 150, arena 20, achievement 50; 1000 a tier (40 tiers); 400 monster points a UTC day; growing cap 6500 x week of the season; catch-up x1.5 below 0.6 x tiers x elapsed share; 14 grace days. Model (Balance.targetsS152): 1 h a day finishes 40 tiers in week 8, 2-4 h a day in week 7 (the cap), 2 h a day from week 5 35-36 tiers, monster points 27 % at 2 h a day; S159: 4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day |
 | SkillCurves | 70 | S91: 232.2 -> 196 (x0.845, R1 / T-SK2 Kingslayer at L20); S91: new, 232.38 pinned (rank 6 before S91); S144: new: Arrow Rain unlocks at 3, rank 5 (19) keeps the old rank 3 (18); S143: new: Bloodlust unlocks at 10, rank 3 (18) and rank 4 (22) keep the old ranks 1 and 2; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 213.3 -> 186, rank 10 kept: R9 of the hammer pool at 45 <= 0.86 x Furia; S145: new: Brand of Light unlocks at 15, rank 4 (27) keeps the old rank 1 (26); S146: new: rank 8 (43) 270 -> 237 with dmg[8]; 2026-12-11: owner 2026-12-11: DoT/HoT deliver every tick (tick = total / Traits.ticks); total trimmed to keep the band; S143: new: Brutal Strike on Mighty Strike's S91 knots (rank 5 187, rank 6 pinned); S142: Chain Lightning unlocks at 3: rank 5 (level 19) 140 (the old rank 3 at 18 was 129: lightning's area at 20), rank 6 (level 23) keeps the old rank 4 (level 22); S91: 160 -> 136 (x0.85, R1 Fury at L20); S91: new, 161 pinned (rank 6 before S91); S145: new: Circle of Light unlocks at 12, rank 3 (20) keeps the old rank 2 (18); S143: Cleave unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 164.4; S143: new: Crushing Blow unlocks at 15, rank 9 (47) keeps the old rank 1 (300); S147: new: rank 8 (level 68) pinned for the rank 10 260 -> 248; S90: - -> 30: C3 / F1: rank 4 pinned at today's 30 so rank 10 can move without changing 1-20; S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S145: new: Divine Wrath unlocks at 20, rank 2 (29) keeps the old rank 1 (30); S146: new, 14.67 pinned (rank 4 at 47 before S146) for the rank 5 20 -> 22; S144: Double Shot unlocks at 15: the S91 knots move from ranks 5 / 6 (19 / 23) to ranks 2 / 3 (19 / 23), the same numbers; S144: new: the Drive unlocks at 60 (row 8), rank 6 (79) keeps the old rank 1 at 80; S143: new: Earthquake unlocks at 26, rank 2 (30) keeps the old rank 1; S140: 173 -> 162: Fireball's ranks <= 20 x0.94 (the fire variants' R1 at 20), rank 6 pinned; S91: new, 207.03 pinned (rank 6 before S91); S140: 174 -> 160: Magic Bolt's ranks <= 20 x0.92 (the fire variants' R1 at 20), rank 6 pinned; S142: 160 -> 115: Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S91: new, 236.92 pinned (rank 6 before S91); S142: 236.9 -> 170.6 (x0.72): Fire Bolt x0.72 at every rank with its new burn stack (S142, Logic/Burn: the fire weapon's adaptive burn became the fire school's burn, a stack pays 30 % of each hit): the fire variants' R1 at 20 2.38 / 2.44, lightning 1.11-1.14 x fire on one target at 20-70; S142: new: Thunderstorm unlocks at 26, rank 6 (level 46) 32 near the old rank 1 at 45 x 1.3; S141: new: Frost Nova unlocks at 6, rank 4 (level 18) keeps the old rank 1 (120), rank 5 (level 22) the old rank 2; S147: new: rank 7 (level 39) pinned for the rank 10 330 -> 360; S92: new, 16.89 pinned (rank 5 at 19 before S92); S92: new 17.9 (G2): rank 6 (L23) near rank 10; T-SK5 0.249 -> 0.269 at 30; S92: new, 9.78 pinned (rank 5 at 19 before S92); S92: new 11.6 (G2): rank 6 (L23) with the heal knot of 25; S144: new: Heartseeker unlocks at 40, rank 6 (60) keeps the old rank 1; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S144: new: Heavy Bolt on Aimed Shot's S91 knots x1.3; S147: x0.93 (level 21): with the rank 10 302.9 -> 281.7, the Crossbow's damage moves to its poison (R9: damage over time >= 25 % from 45; R7 of the heavy crossbow <= 1.35 at 100); S91: new, 226 (x0.88 of 256.7, R1 Inquisitor at L20); S145: 226 -> 190: R1 of the Mace and Flail pool at 20 in the S91 band with Brand of Light from 15 (DESIGN-18 §6.4); S91: new, 273.33 pinned (rank 6 before S91); S145: 273.33 -> 240: no jump at 21 after the lower rank 5 (190); S91: new, 182.72 pinned (rank 5 before S91); S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S142: rank 5 80 -> 130 (Fire Bolt left the ice pool; ice 0.85-0.95 x fire on one target), rank 6 pinned; S147: new: rank 8 (level 68) pinned for the rank 10 300 -> 283.3; S143: new: Intercept unlocks at 10, ranks 5 and 6 (26, 30) keep the old ranks 1 and 2; S145: new: Judgement unlocks at 40, rank 2 (44) keeps the old rank 1 (45); S146: 320 -> 290 with the rank 1 300 -> 270 (R9 of the hammer pool at 45); S145: new: Light Ray on Holy Strike's knots before S145 x0.85; S142: new: Lightning Bolt's ranks <= 20 cut like Fire Bolt's (rank 5 170 at 17 for the S91 band), rank 6 265 near rank 10; S147: new: rank 8 (level 68) pinned for the rank 10 200 -> 280; S140: new: Meteor unlocks at 26, rank 2 (level 30) keeps the old rank 1 (98); S91: 220 -> 187 (x0.85, R1 Fury at L20); S91: new, 220.4 pinned (rank 6 before S91); S146: 220.4 -> 196 (with rank 10 222 -> 200): R1 of Sword and Shield (the Defender) at 45 / 100 <= 1.15 x its R1 at 20 (2.26 / 2.30 -> 2.19 / 2.24, limit 2.26); S144: Piercing Arrow unlocks at 3: the knot moves from rank 3 (18) to rank 5 (19), the same 235.6; S145: new: Radiance unlocks at 3, ranks 5 / 6 (19 / 23) keep the old ranks 4 / 5 (18 / 22); S147: new: rank 8 (level 68) of the x1.15 pair pinned for the rank 10 265 -> 420; S145: new: Shield of Faith unlocks at 10, rank 3 (18) keeps the old rank 1; S147: new: rank 7 (level 39) pinned for the rank 10 400 -> 460; S147: new: rank 2 (level 19) pinned (1-20 frozen) for the rank 10 152 -> 137; S147: new: rank 2 (level 19) pinned for the poison 50 -> 57.5 at rank 10; S144: new: Volley unlocks at 26, rank 2 (30) keeps the old rank 1 |
 | SkillPools/Cleric | 1 | S137: new module (DESIGN-18 §4.2): pool version 1 (light, hammer; transitional); S145: 2 -> 3 (DESIGN-18 §10): both pools on the ladder and the directions' new nodes, a free reset; 2026-12-07: pool version +1 (2026-12-07, new common passives C5-C8): one free skill reset on load (respecFree), the bought ranks stay |
@@ -14497,31 +14694,46 @@ Najtańsza broń, druga ręka, hełm, pancerz, rękawice i buty klasy z jednego 
 | Mag 85 | 17 000 | 15 300 | 33,2 |
 | Mag 95 | 19 000 | 17 100 | 34,2 |
 
-## Wierzchowce (S97)
+## Wierzchowce (S97, tiery 2026-12-15)
 
-Ulepszanie u stajennego (`Data/Mounts.UPGRADE`, ten sam koszt dla każdego wierzchowca): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma 4–8.
+Podkucie u stajennego (`Data/Mounts.UPGRADE[tier]`, osobno dla każdego tieru) i Kondycja (`Data/Mounts.CONDITION`): złoto wobec dochodu poziomu przy wymaganym poziomie postaci (`Balance.levelIncome`, średnia klas, jak G9 z S84), części potworów i zabicia najlepszego rodzaju w paśmie ±10 poziomów (szansa części z `LootTables.PARTS`). Asercje w `balance.spec` („S97 mounts”): każdy stopień 0,3–1,0 dochodu, suma tieru 1,5–4.
 
-| poziom wierzchowca | poziom postaci | złoto | dochód poziomu | udział | części (rodzaj: zabicia) | szybkość | wsiadanie s |
-| --- | --: | --: | --: | --: | --: | --: | --: |
-| 1 → 2 | 20 | 1500 | 2529 | 0,59 | 15 goblin_ear (bandit: 34), 10 thick_hide (brownBear: 23) | ×2,07 | 1,5 |
-| 2 → 3 | 25 | 2000 | 4823 | 0,41 | 12 werewolf_claw (werewolf: 27) | ×2,13 | 1,5 |
-| 3 → 4 | 30 | 2500 | 6304 | 0,40 | 20 werewolf_claw (werewolf: 45), 10 ectoplasm (forestWraith: 23) | ×2,20 | 1,5 |
-| 4 → 5 | 40 | 6000 | 15 634 | 0,38 | 20 ectoplasm (forestWraith: 45) | ×2,27 | 1,0 |
-| 5 → 6 | 50 | 8500 | 18 734 | 0,45 | 15 salamander_scale (salamander: 34) | ×2,33 | 1,0 |
-| 6 → 7 | 60 | 12 500 | 28 356 | 0,44 | 15 salamander_scale (salamander: 34), 15 magma_shard (ashOrc: 34) | ×2,40 | 1,0 |
-| 7 → 8 | 70 | 22 000 | 38 907 | 0,57 | 20 magma_shard (fireGolem: 45), 10 yeti_fur (iceWolf: 23) | ×2,47 | 1,0 |
-| 8 → 9 | 80 | 25 500 | 47 317 | 0,54 | 25 yeti_fur (iceWolf: 56) | ×2,53 | 1,0 |
-| 9 → 10 | 90 | 32 000 | 57 573 | 0,56 | 20 yeti_fur (yeti: 45), 15 frost_scale (iceElemental: 34) | ×2,60 | 1,0 |
-| 1 → 10 |  | 112 500 |  | 4,34 |  |  |  |
+| tier, poziom wierzchowca | poziom postaci | złoto | dochód poziomu | udział | części (rodzaj: zabicia) | Kondycja | szybkość | wsiadanie s |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: |
+| T1 1 → 2 | 20 | 1500 | 2529 | 0,59 | 15 goblin_ear (bandit: 34), 10 thick_hide (brownBear: 23) | 300 | ×2,04 | 1,5 |
+| T1 2 → 3 | 25 | 2000 | 4823 | 0,41 | 12 werewolf_claw (werewolf: 27) | 400 | ×2,08 | 1,0 |
+| T1 3 → 4 | 30 | 2500 | 6304 | 0,40 | 20 werewolf_claw (werewolf: 45), 10 ectoplasm (forestWraith: 23) | 500 | ×2,11 | 1,0 |
+| T1 4 → 5 | 35 | 4000 | 9078 | 0,44 | 15 ectoplasm (forestWraith: 34) | 600 | ×2,15 | 1,0 |
+| T1 1 → 5 |  | 10 000 |  | 1,85 |  |  |  |  |
+| T2 1 → 2 | 25 | 2000 | 4823 | 0,41 | 12 werewolf_claw (werewolf: 27) | 300 | ×2,19 | 1,5 |
+| T2 2 → 3 | 30 | 2500 | 6304 | 0,40 | 20 werewolf_claw (werewolf: 45), 10 ectoplasm (forestWraith: 23) | 400 | ×2,23 | 1,0 |
+| T2 3 → 4 | 35 | 4000 | 9078 | 0,44 | 15 ectoplasm (forestWraith: 34) | 500 | ×2,26 | 1,0 |
+| T2 4 → 5 | 40 | 6000 | 15 634 | 0,38 | 20 ectoplasm (forestWraith: 45) | 600 | ×2,30 | 1,0 |
+| T2 1 → 5 |  | 14 500 |  | 1,64 |  |  |  |  |
+| T3 1 → 2 | 45 | 7000 | 17 324 | 0,40 | 20 ectoplasm (darkCultist: 45) | 300 | ×2,34 | 1,5 |
+| T3 2 → 3 | 50 | 8500 | 18 734 | 0,45 | 15 salamander_scale (salamander: 34) | 400 | ×2,38 | 1,0 |
+| T3 3 → 4 | 55 | 10 500 | 20 561 | 0,51 | 15 salamander_scale (salamander: 34), 10 magma_shard (ashOrc: 23) | 500 | ×2,41 | 1,0 |
+| T3 4 → 5 | 60 | 12 500 | 28 356 | 0,44 | 15 salamander_scale (salamander: 34), 15 magma_shard (ashOrc: 34) | 600 | ×2,45 | 1,0 |
+| T3 1 → 5 |  | 38 500 |  | 1,81 |  |  |  |  |
+| T4 1 → 2 | 70 | 22 000 | 38 907 | 0,57 | 20 magma_shard (fireGolem: 45), 10 yeti_fur (iceWolf: 23) | 300 | ×2,49 | 1,5 |
+| T4 2 → 3 | 75 | 24 000 | 38 818 | 0,62 | 20 yeti_fur (iceWolf: 45) | 400 | ×2,53 | 1,0 |
+| T4 3 → 4 | 80 | 25 500 | 47 317 | 0,54 | 25 yeti_fur (iceWolf: 56) | 500 | ×2,56 | 1,0 |
+| T4 4 → 5 | 85 | 28 000 | 47 501 | 0,59 | 20 yeti_fur (iceWolf: 45), 10 frost_scale (iceElemental: 23) | 600 | ×2,60 | 1,0 |
+| T4 1 → 5 |  | 99 500 |  | 2,31 |  |  |  |  |
+| T5 1 → 2 | 100 | 32 000 | 69 754 | 0,46 | 20 frost_scale (iceElemental: 45) | 300 | ×2,64 | 1,5 |
+| T5 2 → 3 | 100 | 34 000 | 69 754 | 0,49 | 20 frost_scale (iceElemental: 45) | 400 | ×2,68 | 1,0 |
+| T5 3 → 4 | 100 | 36 000 | 69 754 | 0,52 | 25 frost_scale (iceElemental: 56) | 500 | ×2,71 | 1,0 |
+| T5 4 → 5 | 100 | 40 000 | 69 754 | 0,57 | 30 frost_scale (iceElemental: 67) | 600 | ×2,75 | 1,0 |
+| T5 1 → 5 |  | 142 000 |  | 2,04 |  |  |  |  |
 
-Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia.
+Wierzchowce z bossów (`Data/Mounts.BOSS_DROPS`): osobny rzut każdego zwycięzcy, bez drabiny zabić dnia i bez szczęścia; pewny najpóźniej przy zabiciu `BOSS_PITY / szansa` (osobisty licznik).
 
-| boss | wierzchowiec | szansa | zabicia średnio | dni przy limicie |
-| --- | --: | --: | --: | --: |
-| grimrok | mount_grimrok | 2,0% | 50 | 16,7 |
-| morvane | mount_morvane | 1,5% | 67 | 22,2 |
-| azgor | mount_azgor | 1,2% | 83 | 27,8 |
-| vaelgrath | mount_vaelgrath | 1,0% | 100 | 33,3 |
+| boss | wierzchowiec | szansa | zabicia średnio | pewny przy | dni przy limicie |
+| --- | --: | --: | --: | --: | --: |
+| grimrok | mount_grimrok | 2,0% | 50 | 100 | 16,7 |
+| morvane | mount_morvane | 1,5% | 67 | 134 | 22,2 |
+| azgor | mount_azgor | 1,2% | 83 | 167 | 27,8 |
+| vaelgrath | mount_vaelgrath | 1,0% | 100 | 200 | 33,3 |
 
 ## Budżet EXP zadań (S98)
 
@@ -14744,6 +14956,12 @@ Model `Balance.bossFight` z Hrimvaldem (`Data/Bosses`, `world = true`): HP i pom
 | 15 | L99 | 7,7 | 6,8 | 3,2 / 5,5 | 0,51 | wygrywa |
 | 20 | L99 | 5,8 | 5,1 | 2,4 / 5,5 | 0,38 | wygrywa |
 
+
+**Audyt lochy R01 P3 (właściciel 2026-12-15): HP od liczby walczących** (`Data/WorldBoss.crowdHp`, `Logic/WorldBoss.hpScale`:
+5 = 45%, 20 = 100%, linia prosta, min. 30%; zaklęcie przerywa się od tego samego HP). Model po zmianie: 5 graczy L100
+10,3 min (9,1 z węzłami), przerwanie 4,3 s / 5,5, wygrywa przed szałem; 10 graczy L99 7,4 (6,5); 15 graczy 6,3 (5,6);
+20 graczy 5,8 (5,1). Cele: 5 graczy 8–13 min, 10 graczy 6–9 min, 20 graczy 5–7 min, więcej graczy zawsze krócej.
+Pocieszenie, gdy boss odchodzi: 25% / 50% EXP i złota za fazę 2 / 3; EXP i złoto × clamp(f, 0,5, 1); próg 1% punktów.
 
 | klasa | Leg. + Myt. z walki | na godzinę gry | Vaelgrath na godzinę walki | stosunek (cel ≤ 0,5) | dzień 2 h / Vaelgrath ×3 |
 | --- | --: | --: | --: | --: | --: |
@@ -17632,7 +17850,7 @@ Pozycje `unmodelled` (po S86 tylko nieznane klucze; haki bez wpływu na metryki 
 | T-SK6 Cleric inquisitor.solo grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 | T-SK6 Cleric inquisitor.bulwark grimrok | 0,00 | 1,00–2,00 | **poza** | właściciel |
 
-Tabele S85 liczą się 6,3 s (siatka, leczenie, porównania).
+Tabele S85 liczą się 8,3 s (siatka, leczenie, porównania).
 
 ## Klasy i ścieżki (S86)
 
@@ -20687,7 +20905,7 @@ Wiersze celów z liczbą z tabeli ROZWOJ (9.6, 10.6, 11.6, 12.7) dla tego samego
 | mage.tsk4 · arcanist.arcanistOverload · 70 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,09 | 2,75 | **-24%** |
 | mage.tsk4 · arcanist.arcanistOverload · 100 (wariant: Przeciążenie) (koszt z Ładunkami, bierne zwroty, Kaskada z walki z grupą) | 2,06 | 2,79 | **-26%** |
 
-Tabele S86 liczą się 44,3 s.
+Tabele S86 liczą się 64,3 s.
 
 ## Poprawki globalne (S87)
 
@@ -21312,42 +21530,51 @@ Leczenie za zabicie (E5): suma haka `killHeal` i po limicie `Traits.killHeal` (l
 
 ### PvP
 
-Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika). Kontrakty nie dają celu bezwzględnego (lista „Dla właściciela”).
+Pojedynek graczy tego samego poziomu (`Balance.pvpDuel`, konwencja S32: atak podstawowy + umiejętności ×1,2, buildy S86 ze statystykami i węzłami): `pvpModifier` raz na ciosach, tyknięcia ×0,6 raz, połowy bloku, kontry, kradzieży życia i cech warunkowych, kontrola o połowę krótsza. Czas zabicia w sekundach z cechami (bez cech / z liniami klas napastnika).
+
+Od 2026-12-15 (audyt pvp_strefy P5): cios i tyknięcie gracza w gracza ×0,75 do poz. 20, liniowo do ×0,35 na poz. 100 (poziom napastnika, `Damage.pvpModifier`), a część jednego ciosu ponad 5% maks. HP celu liczy się ×0,2 (`Damage.pvpKnee`; w modelu średni cios, tyknięcia z tym samym udziałem). Cel właściciela: 6–15 s na każdym poziomie; `balance.spec` F.ttk pilnuje 5–18 s dla każdej pary. Przed zmianą: 3,4–13,3 s na 45, 1,3–7,5 s na 100.
+
+| napastnik → obrońca, 20 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
+| --- | --: | --: | --: | --: | --: |
+| berserker.fury | 13,4 (14,0 / 12,6) | 15,3 (15,9 / 14,6) | 13,3 (14,0 / 12,5) | 12,7 (13,3 / 11,9) | 14,9 (15,6 / 14,3) |
+| inquisitor.solo | 12,7 (12,7 / 12,1) | 16,7 (16,1 / 13,8) | 13,1 (13,1 / 12,4) | 12,9 (12,9 / 12,3) | 14,9 (14,7 / 13,2) |
+| marksman.kingslayer | 12,4 (12,7 / 11,6) | 14,3 (14,4 / 13,5) | 12,4 (12,7 / 11,5) | 11,7 (12,0 / 10,9) | 14,0 (14,2 / 13,3) |
+| destroyer.destroyerBoss | 12,3 (12,6 / 11,4) | 14,5 (14,6 / 13,6) | 12,5 (12,8 / 11,5) | 12,5 (12,8 / 11,6) | 13,8 (14,1 / 13,0) |
 
 | napastnik → obrońca, 45 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 6,0 (6,2 / 5,0) | 8,6 (8,7 / 7,2) | 5,1 (5,3 / 4,3) | 4,6 (4,8 / 3,9) | 8,7 (8,9 / 7,3) |
-| inquisitor.solo | 8,8 (8,8 / 7,3) | 13,3 (12,9 / 11,0) | 8,1 (8,1 / 6,7) | 8,5 (8,5 / 7,1) | 12,5 (12,3 / 10,4) |
-| marksman.kingslayer | 4,4 (4,6 / 3,6) | 6,3 (6,5 / 5,2) | 3,7 (3,9 / 3,1) | 3,4 (3,6 / 2,8) | 6,4 (6,7 / 5,3) |
-| destroyer.destroyerBoss | 4,0 (4,2 / 3,3) | 5,9 (6,1 / 4,9) | 3,6 (3,9 / 3,0) | 3,8 (4,1 / 3,2) | 5,6 (5,9 / 4,6) |
+| berserker.fury | 11,8 (12,4 / 11,0) | 13,6 (14,1 / 12,9) | 11,3 (11,8 / 10,4) | 10,5 (11,0 / 9,7) | 13,6 (14,2 / 12,8) |
+| inquisitor.solo | 12,0 (12,0 / 11,4) | 13,4 (13,3 / 12,9) | 12,1 (12,1 / 11,4) | 11,9 (11,9 / 11,3) | 13,2 (13,1 / 12,6) |
+| marksman.kingslayer | 9,6 (9,8 / 8,8) | 11,2 (11,3 / 10,4) | 9,0 (9,3 / 8,2) | 8,4 (8,7 / 7,6) | 11,2 (11,3 / 10,4) |
+| destroyer.destroyerBoss | 9,8 (10,1 / 8,9) | 11,9 (12,1 / 11,0) | 9,5 (9,9 / 8,6) | 9,6 (10,0 / 8,7) | 11,5 (11,8 / 10,6) |
 
 | napastnik → obrońca, 70 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 4,5 (4,6 / 3,8) | 6,2 (6,3 / 5,2) | 3,7 (3,7 / 3,1) | 2,8 (2,8 / 2,3) | 6,2 (6,3 / 5,2) |
-| inquisitor.solo | 6,6 (6,6 / 5,5) | 10,0 (9,7 / 8,3) | 6,0 (6,0 / 5,0) | 5,2 (5,2 / 4,4) | 9,2 (9,1 / 7,7) |
-| marksman.kingslayer | 3,0 (3,2 / 2,5) | 4,2 (4,4 / 3,5) | 2,5 (2,6 / 2,1) | 1,8 (2,0 / 1,5) | 4,2 (4,4 / 3,5) |
-| destroyer.destroyerBoss | 2,9 (3,1 / 2,4) | 4,3 (4,5 / 3,6) | 2,6 (2,7 / 2,1) | 2,3 (2,4 / 1,9) | 4,0 (4,2 / 3,3) |
+| berserker.fury | 11,5 (12,0 / 10,7) | 13,2 (13,6 / 12,4) | 11,1 (11,6 / 10,2) | 9,0 (9,4 / 8,1) | 13,0 (13,6 / 12,3) |
+| inquisitor.solo | 11,8 (11,8 / 11,2) | 13,3 (13,2 / 12,7) | 12,6 (12,6 / 11,8) | 11,0 (11,0 / 10,3) | 12,9 (12,9 / 12,4) |
+| marksman.kingslayer | 8,8 (9,0 / 8,0) | 10,2 (10,3 / 9,4) | 8,4 (8,7 / 7,6) | 6,7 (6,9 / 6,0) | 10,1 (10,3 / 9,4) |
+| destroyer.destroyerBoss | 9,3 (9,6 / 8,4) | 11,5 (11,6 / 10,5) | 9,2 (9,6 / 8,2) | 8,2 (8,5 / 7,3) | 10,9 (11,2 / 10,0) |
 
 | napastnik → obrońca, 100 | berserker.fury | inquisitor.solo | marksman.kingslayer | destroyer.destroyerBoss | guardian.loner |
 | --- | --: | --: | --: | --: | --: |
-| berserker.fury | 3,5 (3,5 / 2,9) | 4,7 (4,7 / 3,9) | 3,1 (3,1 / 2,6) | 2,1 (2,1 / 1,7) | 5,0 (5,1 / 4,2) |
-| inquisitor.solo | 5,1 (5,1 / 4,3) | 7,5 (7,3 / 6,3) | 5,0 (5,0 / 4,2) | 4,1 (4,1 / 3,4) | 7,1 (7,0 / 5,9) |
-| marksman.kingslayer | 2,2 (2,3 / 1,8) | 2,9 (3,0 / 2,4) | 1,9 (2,0 / 1,6) | 1,3 (1,4 / 1,1) | 3,1 (3,3 / 2,6) |
-| destroyer.destroyerBoss | 2,1 (2,3 / 1,8) | 3,1 (3,2 / 2,6) | 2,0 (2,2 / 1,7) | 1,7 (1,8 / 1,4) | 2,9 (3,1 / 2,4) |
+| berserker.fury | 11,9 (12,5 / 11,1) | 13,5 (13,9 / 12,7) | 12,2 (12,8 / 11,3) | 9,3 (9,7 / 8,5) | 13,6 (14,2 / 12,9) |
+| inquisitor.solo | 12,2 (12,2 / 11,6) | 13,5 (13,4 / 13,0) | 13,6 (13,6 / 12,8) | 11,4 (11,4 / 10,7) | 13,3 (13,2 / 12,7) |
+| marksman.kingslayer | 8,6 (8,9 / 7,9) | 9,9 (10,0 / 9,1) | 8,8 (9,1 / 7,9) | 6,5 (6,8 / 5,8) | 10,1 (10,2 / 9,4) |
+| destroyer.destroyerBoss | 9,7 (10,0 / 8,7) | 11,7 (11,8 / 10,7) | 10,1 (10,5 / 9,0) | 8,5 (8,8 / 7,6) | 11,3 (11,5 / 10,3) |
 
 Cechy warunkowe i obronne (STATY 8): wartość w PvP / w PvE w pojedynku lustrzanym (≤ 0,55).
 
 | cecha | 45 | 70 | 100 |
 | --- | --: | --: | --: |
-| beheading | 2,6% / 4,8% = 0,53 | 2,6% / 4,8% = 0,53 | 2,5% / 4,8% = 0,53 |
-| easyPrey | 2,8% / 5,5% = 0,52 | 2,8% / 5,5% = 0,52 | 2,9% / 5,5% = 0,51 |
-| runicSeal | 1,9% / 3,9% = 0,50 | 1,9% / 3,9% = 0,50 | 1,9% / 3,9% = 0,50 |
-| fullDraw | 3,3% / 6,5% = 0,50 | 2,9% / 5,7% = 0,50 | 2,7% / 5,3% = 0,50 |
-| bonebreaker | 3,1% / 6,5% = 0,49 | 3,1% / 6,4% = 0,49 | 3,1% / 6,4% = 0,49 |
-| swordplay | 4,1% / 9,4% = 0,44 | 6,5% / 14,7% = 0,44 | 10,0% / 22,8% = 0,44 |
-| parry | 1,4% / 2,9% = 0,48 | 1,4% / 3,0% = 0,47 | 1,4% / 3,0% = 0,47 |
-| savingBlow | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,49 | 1,3% / 2,6% = 0,49 |
-| elementalMight | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 |
+| beheading | 1,0% / 4,8% = 0,22 | 1,1% / 4,8% = 0,22 | 1,0% / 4,8% = 0,21 |
+| easyPrey | 1,3% / 5,5% = 0,24 | 1,5% / 5,5% = 0,26 | 1,4% / 5,5% = 0,25 |
+| runicSeal | 1,2% / 3,9% = 0,31 | 1,3% / 3,9% = 0,33 | 1,3% / 3,9% = 0,33 |
+| fullDraw | 1,6% / 6,5% = 0,25 | 1,6% / 5,7% = 0,28 | 1,4% / 5,3% = 0,27 |
+| bonebreaker | 2,9% / 6,5% = 0,45 | 0,6% / 6,4% = 0,10 | 3,1% / 6,4% = 0,49 |
+| swordplay | 0,8% / 9,4% = 0,09 | 1,4% / 14,7% = 0,09 | 6,8% / 22,8% = 0,30 |
+| parry | 0,3% / 2,9% = 0,12 | 0,4% / 3,0% = 0,13 | 0,4% / 3,0% = 0,12 |
+| savingBlow | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 | 1,3% / 2,6% = 0,50 |
+| elementalMight | 0,7% / 2,6% = 0,25 | 0,7% / 2,6% = 0,28 | 0,7% / 2,6% = 0,27 |
 
 Ogłuszenie Wstrząsem: 1,3% / 1,3% / 1,3% czasu walki (≤ 2%); tyknięcie umiejętności PvP / PvE 0,60.
 
@@ -21742,158 +21969,238 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | E5 · Strażnik: Żniwo M+9 + myth_killHeal + 3× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
 | E5 · Berserker „Rzeźnik”: Krwiopijca 3 + myth_killHeal + 1× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
 | E5 · Berserker „Rzeźnik”: Krwiopijca 3 + myth_killHeal + 3× leg_killHeal · L100 | 15,00 | ≤ 15,00 | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L20 | 13,40 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L20 | 15,26 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L20 | 13,34 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L20 | 12,68 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L20 | 14,94 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L20 | 12,74 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L20 | 16,66 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L20 | 13,06 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L20 | 12,87 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L20 | 14,86 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L20 | 12,43 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L20 | 14,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L20 | 12,37 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L20 | 11,73 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L20 | 13,99 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L20 | 12,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L20 | 14,45 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L20 | 12,46 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L20 | 12,48 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L20 | 13,84 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L45 | 11,83 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L45 | 13,64 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L45 | 11,28 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L45 | 10,54 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L45 | 13,57 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L45 | 12,04 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L45 | 13,43 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L45 | 12,11 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L45 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L45 | 13,16 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L45 | 9,56 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L45 | 11,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L45 | 9,05 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L45 | 8,42 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L45 | 11,16 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L45 | 9,80 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L45 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L45 | 9,52 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 9,63 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L45 | 11,52 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L70 | 11,49 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L70 | 13,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L70 | 11,13 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L70 | 8,99 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L70 | 13,02 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L70 | 11,83 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L70 | 13,27 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L70 | 12,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L70 | 10,98 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L70 | 12,95 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L70 | 8,77 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L70 | 10,19 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L70 | 8,42 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L70 | 6,68 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L70 | 10,12 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L70 | 9,30 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L70 | 11,46 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L70 | 9,23 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 8,17 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L70 | 10,94 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → berserker.fury · L100 | 11,92 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → inquisitor.solo · L100 | 13,47 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → marksman.kingslayer · L100 | 12,25 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → destroyer.destroyerBoss · L100 | 9,34 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · berserker.fury → guardian.loner · L100 | 13,64 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → berserker.fury · L100 | 12,21 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → inquisitor.solo · L100 | 13,50 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → marksman.kingslayer · L100 | 13,63 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → destroyer.destroyerBoss · L100 | 11,39 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · inquisitor.solo → guardian.loner · L100 | 13,25 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → berserker.fury · L100 | 8,61 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → inquisitor.solo · L100 | 9,87 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → marksman.kingslayer · L100 | 8,81 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → destroyer.destroyerBoss · L100 | 6,54 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · marksman.kingslayer → guardian.loner · L100 | 10,08 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → berserker.fury · L100 | 9,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → inquisitor.solo · L100 | 11,65 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → marksman.kingslayer · L100 | 10,07 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 8,49 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ttk · destroyer.destroyerBoss → guardian.loner · L100 | 11,26 | 5,00–18,00 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L45 | 0,2% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L45 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L45 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L45 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L45 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L45 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L45 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L45 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L45 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L45 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L45 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L45 | 53,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L45 | 51,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L45 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L45 | 44,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L45 | 47,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L45 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L45 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L45 | 21,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L45 | 23,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L45 | 31,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L45 | 25,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L45 | 44,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L45 | 9,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L45 | 11,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L45 | 49,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L45 | 25,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L45 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → marksman.kingslayer · L70 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → destroyer.destroyerBoss · L70 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L70 | 0,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L70 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L70 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L70 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L70 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L70 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L70 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L70 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L70 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L70 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L70 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L70 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L70 | 53,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L70 | 51,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L70 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L70 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L70 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L70 | 43,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L70 | 46,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L70 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L70 | 50,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L70 | 22,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L70 | 26,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L70 | 33,3% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L70 | 28,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L70 | 10,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L70 | 9,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L70 | 12,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L70 | 49,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L70 | 27,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L70 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → berserker.fury · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → berserker.fury · L100 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → inquisitor.solo · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → berserker.fury · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → inquisitor.solo · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → marksman.kingslayer · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → marksman.kingslayer · L100 | 0,1% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → destroyer.destroyerBoss · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
-| F.ticks · berserker.fury → destroyer.destroyerBoss · L100 | 0,2% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · berserker.fury → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → marksman.kingslayer · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → destroyer.destroyerBoss · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ticks · berserker.fury → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
+| F.ratio · berserker.fury → guardian.loner · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · berserker.fury → guardian.loner · L100 | 0,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → berserker.fury · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → inquisitor.solo · L100 | 1,03 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → inquisitor.solo · L100 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → marksman.kingslayer · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.ratio · inquisitor.solo → destroyer.destroyerBoss · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · inquisitor.solo → guardian.loner · L100 | 1,01 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · inquisitor.solo → guardian.loner · L100 | 1,00 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · inquisitor.solo → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → berserker.fury · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → berserker.fury · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → inquisitor.solo · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → inquisitor.solo · L100 | 0,99 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → marksman.kingslayer · L100 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → marksman.kingslayer · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · marksman.kingslayer → guardian.loner · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · marksman.kingslayer → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · marksman.kingslayer → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → berserker.fury · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → berserker.fury · L100 | 0,97 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → berserker.fury · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → inquisitor.solo · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → marksman.kingslayer · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,94 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,96 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → destroyer.destroyerBoss · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
-| F.ratio · destroyer.destroyerBoss → guardian.loner · L100 | 0,95 | ≥ 0,90 | w paśmie | S88 (asertowane) |
+| F.ratio · destroyer.destroyerBoss → guardian.loner · L100 | 0,98 | ≥ 0,90 | w paśmie | S88 (asertowane) |
 | F.ticks · destroyer.destroyerBoss → guardian.loner · L100 | 0,0% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | F.tick · tyknięcie umiejętności PvP / PvE · L100 | 0,60 | 0,59–0,61 | w paśmie | S88 (asertowane) |
-| F.half · beheading · L100 | 53,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · easyPrey · L100 | 51,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · runicSeal · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · fullDraw · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · bonebreaker · L100 | 48,6% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · swordplay · L100 | 43,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · parry · L100 | 46,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · savingBlow · L100 | 49,5% | ≤ 55,0% | w paśmie | S88 (asertowane) |
-| F.half · elementalMight · L100 | 50,0% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · beheading · L100 | 21,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · easyPrey · L100 | 24,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · runicSeal · L100 | 33,4% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · fullDraw · L100 | 26,7% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · bonebreaker · L100 | 48,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · swordplay · L100 | 29,8% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · parry · L100 | 12,1% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · savingBlow · L100 | 49,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
+| F.half · elementalMight · L100 | 26,9% | ≤ 55,0% | w paśmie | S88 (asertowane) |
 | F.stun · Wstrząs: ogłuszenie / czas walki · L100 | 1,3% | ≤ 2,0% | w paśmie | S88 (asertowane) |
 | G.cap · K1 + Fortuna: szczęście przed limitem · L45 | 47,94 | ≤ 100,00 | w paśmie | S88 (asertowane) |
 | G.cap · K2 + Fortuna: szczęście przed limitem · L45 | 78,03 | ≤ 100,00 | w paśmie | S88 (asertowane) |
@@ -21937,7 +22244,6 @@ Pomyślność (relikwia Kapłana Fortuny): +8,0% (Zwykła) do +15,0% (Mityczna +
 | `mountskin_gladiator` | 2000 | 47,6 | — |
 | `weapon_arenastar` | 2400 | 57,1 | — |
 | `frame_gladiator` | 250 | 6,0 | — |
-| `chatframe_gladiator` | 250 | 6,0 | — |
 | `title_ironwill` | 400 | 9,5 | — |
 | `title_sandveteran` | 600 | 14,3 | — |
 | `aura_gladiator` | 1200 | 28,6 | — |

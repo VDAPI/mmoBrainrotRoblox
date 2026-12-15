@@ -2,9 +2,13 @@
 -- S07: time helpers, alchemist recipes, blessings, gathering and fishing data.
 
 local Blessings = require("../src/shared/Data/Blessings")
+local Families = require("../src/shared/Data/Families")
 local Fish = require("../src/shared/Data/Fish")
 local GatherNodes = require("../src/shared/Data/GatherNodes")
 local Items = require("../src/shared/Data/Items")
+local LootTables = require("../src/shared/Data/LootTables")
+local Monsters = require("../src/shared/Data/Monsters")
+local Npcs = require("../src/shared/Data/Npcs")
 local Recipes = require("../src/shared/Data/Recipes")
 local Test = require("./Test")
 local Time = require("../src/shared/Logic/Time")
@@ -81,13 +85,166 @@ describe("Recipes", function()
 		end
 	end)
 
-	it("brews blessings of every line up to Epic, but not Legendary", function()
+	it("brews blessings of every line up to Legendary, Legendary from level 85 (ALCH-1, audit P7)", function()
 		for _, line in Blessings.lines do
-			for rarity = 1, 4 do
+			for rarity = 1, 5 do
 				expect(Recipes.get(`blessing_{line}_{rarity}`) ~= nil).toBe(true)
 			end
-			expect(Recipes.get(`blessing_{line}_5`)).toBeNil()
+			local legendary = Recipes.get(`blessing_{line}_5`)
+			assert(legendary, "missing data")
+			expect(legendary.level).toBe(85)
+			expect(legendary.gold).toBe(15000)
+			expect(legendary.time).toBe(30 * 60)
+			expect(legendary.ingredients).toEqual({
+				{ id = "herb_frostleaf", n = 7 },
+				{ id = "rare_frostcore", n = 1 },
+				{ id = "legend_core", n = 1 },
+			})
 		end
+	end)
+
+	it("never asks for a herb before its region opens (ALCH-1, audit P2)", function()
+		local herbLevel: { [string]: number } = {}
+		for _, kind in GatherNodes.list do
+			if kind.category == "herb" then
+				for _, entry in kind.loot do
+					herbLevel[entry.id] = kind.level
+				end
+			end
+		end
+		for _, recipe in Recipes.list do
+			for _, ingredient in recipe.ingredients do
+				local herb = herbLevel[ingredient.id]
+				if herb and herb > recipe.level then
+					error(`{recipe.id} (level {recipe.level}) needs {ingredient.id} (level {herb})`)
+				end
+			end
+		end
+	end)
+
+	it("gives every recipe to one of the three alchemists, by its group (ALCH-1)", function()
+		local npcs = 0
+		for npcId, groups in Recipes.NPC_GROUPS do
+			npcs += 1
+			local def = Npcs.get(npcId)
+			assert(def, `no NPC {npcId}`)
+			expect(table.find(def.services, "alchemy" :: any) ~= nil).toBe(true)
+			expect(Recipes.groupsOf(npcId)).toEqual(groups)
+		end
+		expect(npcs).toBe(3)
+		expect(Recipes.groupsOf("alchemist")).toEqual({ "blessing" })
+		expect(Recipes.groupsOf("merchant")).toEqual({})
+		expect(Recipes.groupsOf(nil)).toEqual({})
+		for _, recipe in Recipes.list do
+			local groups = Recipes.NPC_GROUPS[recipe.npc]
+			assert(groups, `{recipe.id}: unknown alchemist {recipe.npc}`)
+			expect(table.find(groups, recipe.group) ~= nil).toBe(true)
+		end
+		for _, group in Recipes.groups do
+			local owners = 0
+			for _, groups in Recipes.NPC_GROUPS do
+				if table.find(groups, group) then
+					owners += 1
+				end
+			end
+			expect(owners).toBe(1)
+		end
+	end)
+
+	it("orders 1, 3 or 5 at once, the everlasting stones one at a time (ALCH-1, audit P3)", function()
+		local blessing = Recipes.get("blessing_warrior_1")
+		local stone = Recipes.get("stone_map_perm")
+		assert(blessing and stone, "missing data")
+		expect(Recipes.orderSize(blessing, nil)).toBe(1)
+		expect(Recipes.orderSize(blessing, 3)).toBe(3)
+		expect(Recipes.orderSize(blessing, 5)).toBe(5)
+		expect(Recipes.orderSize(blessing, 4)).toBe(1)
+		expect(Recipes.orderSize(blessing, 100)).toBe(1)
+		expect(stone.single).toBe(true)
+		expect(Recipes.orderSize(stone, 5)).toBe(1)
+		for _, recipe in Recipes.list do
+			expect(recipe.single == true).toBe(string.sub(recipe.result.id, -5) == "_perm")
+		end
+	end)
+
+	it("brews herbal potions in batches of 20 for the healer's price, each restoring more (ALCH-1)", function()
+		local n = 0
+		for _, recipe in Recipes.list do
+			if recipe.group == "potion" then
+				n += 1
+				local resource, quality = string.match(recipe.result.id, "^herbal_(%a+)_(%d)$")
+				assert(resource and quality, recipe.id)
+				local plain = Items.get(`potion_{resource}_{quality}`)
+				local herbal = Items.get(recipe.result.id)
+				assert(plain and herbal and plain.use and herbal.use, recipe.id)
+				expect(recipe.result.n).toBe(20)
+				expect(recipe.gold).toBe((plain.buyPrice or 0) * 20)
+				expect(recipe.level).toBe(plain.level)
+				expect(herbal.level).toBe(plain.level)
+				expect(herbal.use.kind).toBe("potion")
+				expect(herbal.use.resource).toBe(plain.use.resource)
+				expect((herbal.use.amount or 0) > (plain.use.amount or 0)).toBe(true)
+				expect(herbal.bind).toBe("pickup")
+				expect(herbal.buyPrice).toBeNil()
+				expect(herbal.price).toBe(plain.price)
+			end
+		end
+		expect(n).toBe(9)
+	end)
+
+	it("brews one bound weapon oil per monster family, with a part of that family (ALCH-1)", function()
+		local families: { [string]: boolean } = {}
+		for _, oil in Blessings.OILS do
+			families[oil.family] = true
+			local recipe = Recipes.get(`oil_{oil.family}`)
+			local item = Items.get(`oil_{oil.family}`)
+			assert(recipe and item and item.use, oil.family)
+			expect(recipe.npc).toBe("alchemist_distiller")
+			expect(recipe.level).toBe(oil.level)
+			expect(item.use.kind).toBe("oil")
+			expect(item.use.target).toBe(oil.family)
+			expect(item.bind).toBe("pickup")
+			expect(item.noSell).toBe(true)
+			-- a monster of the family drops the part
+			local part = recipe.ingredients[2].id
+			local dropped = false
+			for _, monster in Monsters.list do
+				local loot = LootTables.get(monster.lootTable)
+				if monster.family == oil.family and loot then
+					for _, entry in loot.materials do
+						if entry.id == part then
+							dropped = true
+						end
+					end
+				end
+			end
+			if not dropped then
+				error(`oil_{oil.family}: no {oil.family} monster drops {part}`)
+			end
+		end
+		for _, id in Families.ids do
+			expect(families[id]).toBe(true)
+		end
+		expect(Blessings.OIL_VALUE > 0).toBe(true)
+		expect(Blessings.OIL_DURATION).toBe(Blessings.DURATION)
+	end)
+
+	it("exchanges rare materials only downwards, never into the forbidden ones (ALCH-1)", function()
+		local order = { rare_heartwood = 1, rare_moonshard = 2, rare_emberheart = 3, rare_frostcore = 4 }
+		local n = 0
+		for _, recipe in Recipes.list do
+			if recipe.group == "exchange" then
+				n += 1
+				local into = recipe.result.id
+				expect(into ~= "rare_frostcore" and into ~= "rare_starmetal" and into ~= "legend_core").toBe(true)
+				expect(#recipe.ingredients).toBe(1)
+				local from = recipe.ingredients[1]
+				expect(from.n).toBe(3)
+				expect(recipe.result.n).toBe(1)
+				expect((order[from.id] or 0) > (order[into] or 99)).toBe(true)
+			end
+		end
+		expect(n).toBe(6)
 	end)
 
 	it("transmutes essences 10 -> 1 and 8 -> 1", function()
@@ -100,6 +257,7 @@ describe("Recipes", function()
 	end)
 
 	it("takes 2 to 60 minutes (the everlasting stones up to 6 hours, owner 2026-12-10)", function()
+		-- one order of the recipe (ALCH-1: an order of 3 or 5 takes x n)
 		for _, recipe in Recipes.list do
 			local most = if string.sub(recipe.result.id, -5) == "_perm" then 6 * 3600 else 3600
 			expect(recipe.time >= 120 and recipe.time <= most).toBe(true)
@@ -147,14 +305,15 @@ describe("Blessings", function()
 end)
 
 describe("Gathering", function()
-	it("defines 5 ores, 5 herbs and 4 fishing spots", function()
+	-- owner 2026-12-15: + 2 spots of the Misty Coast (coast_bay, coast_deep)
+	it("defines 5 ores, 5 herbs and 6 fishing spots", function()
 		local counts = { ore = 0, herb = 0, fishing = 0 }
 		for _, kind in GatherNodes.list do
 			counts[kind.category] += 1
 		end
 		expect(counts.ore).toBe(5)
 		expect(counts.herb).toBe(5)
-		expect(counts.fishing).toBe(4)
+		expect(counts.fishing).toBe(6)
 	end)
 
 	it("uses the DESIGN §12 timings", function()

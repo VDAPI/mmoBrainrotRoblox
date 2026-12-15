@@ -537,7 +537,7 @@ T.describe("Balance: world boss (S149)", function()
 			"S149.hrimvald.faster20",
 			"S149.hrimvald.faster15@nodes",
 			"S149.hrimvald.faster20@nodes",
-			"S149.hrimvald.five.loses",
+			"S149.hrimvald.five.wins",
 			"S149.hrimvald.split.empty",
 			"S149.hrimvald.loot.Warrior",
 			"S149.hrimvald.loot.Hunter",
@@ -2872,15 +2872,17 @@ end)
 -- S97 (DESIGN-15 §2): mount upgrades priced against the level income of the S84 model, parts that really drop near the
 -- step's level, rare flat boss mounts. Always asserted.
 T.describe("S97 mounts", function()
-	T.it("prices every upgrade at 0.3-1.0 of a level's income and 4-8 levels in all", function()
-		local total = 0
-		local lastGold, lastLevel = 0, Config.Mount.minLevel
+	-- 2026-12-15 (tiers, LICZBY §4): every step of every tier 0.3-1.0 of a level's income, 1.5-4 levels per tier
+	T.it("prices every upgrade at 0.3-1.0 of a level's income and 1.5-4 levels per tier", function()
+		local totals: { [number]: number } = {}
+		local lastGold: { [number]: number } = {}
+		local lastLevel: { [number]: number } = {}
 		for _, row in B.mountUpgrades() do
-			T.expect(row.share).toBeBetween(0.3, 1.0)
-			T.expect(row.gold > lastGold).toBe(true)
-			T.expect(row.level >= lastLevel and row.level <= 95).toBe(true)
-			lastGold, lastLevel = row.gold, row.level
-			total += row.share
+			T.expect({ row.tier, row.to, row.share >= 0.3 and row.share <= 1.0 }).toEqual({ row.tier, row.to, true })
+			T.expect(row.gold > (lastGold[row.tier] or 0)).toBe(true)
+			T.expect(row.level >= (lastLevel[row.tier] or Config.Mount.minLevel) and row.level <= 100).toBe(true)
+			lastGold[row.tier], lastLevel[row.tier] = row.gold, row.level
+			totals[row.tier] = (totals[row.tier] or 0) + row.share
 			for _, m in row.mats do
 				local item = Items.get(m.id)
 				T.expect(item ~= nil and item.category == "material").toBe(true)
@@ -2895,14 +2897,17 @@ T.describe("S97 mounts", function()
 				T.expect(m.kills < math.huge).toBe(true)
 			end
 		end
-		T.expect(total).toBeBetween(4, 8)
+		for tier, total in totals do
+			T.expect({ tier, total >= 1.5 and total <= 4 }).toEqual({ tier, true })
+		end
 	end)
 
-	T.it("drops boss mounts in 30-200 kills, rarer for later bosses", function()
+	T.it("drops boss mounts in 30-200 kills, rarer for later bosses, sure by twice the average", function()
 		local last = 0
 		for _, row in B.mountDrops() do
 			T.expect(row.kills).toBeBetween(30, 200)
 			T.expect(row.kills >= last).toBe(true)
+			T.expect(row.pity).toBe(math.ceil(2 * row.kills - 1e-9))
 			last = row.kills
 		end
 	end)
@@ -2991,10 +2996,12 @@ T.describe("Login reward (S100)", function()
 		end
 	end)
 
-	T.it("T-LR5: the chest's Heroics are at most 5% of the D5 floor over a week of play", function()
+	-- start-R02 (owner 2026-12-15): the day 7 chest is always Heroic (the week's goal), so the cap is 30% (was 5%)
+	T.it("T-LR5: the chest's Heroics are at most 30% of the D5 floor over a week of play", function()
 		local chest = B.loginChest()
 		T.expect(chest.heroic + chest.unique).toBeNear(1, 1e-9)
-		T.expect(chest.heroicShare <= 0.05).toBe(true)
+		T.expect(chest.heroic >= 1 - 1e-9).toBe(true)
+		T.expect(chest.heroicShare <= 0.3).toBe(true)
 		print(
 			string.format(
 				"login chest: %.2f Heroic (%.1f%% of D5) and %.2f Unique (%.1f%%) a week",

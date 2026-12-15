@@ -363,7 +363,7 @@ T.describe("Achievement titles (S151)", function()
 				T.expect({ def.id, pl[def.nameKey] ~= nil, en[def.nameKey] ~= nil }).toEqual({ def.id, true, true })
 			end
 		end
-		T.expect(n).toBe(17) -- S151: 7, S151c: + 4 bestiary regions, audit lochy 2026-12-15: + 4 boss feats, Q-powtarzalne: + 2 of the series of days
+		T.expect(n).toBe(20) -- S151: 7, S151c: + 4 bestiary regions, audit lochy 2026-12-15: + 4 boss feats, Q-powtarzalne: + 2 of the series of days, ALCH-2: + 3 cauldron
 	end)
 
 	T.it("the old level, story, duel and PvP titles keep their requirements", function()

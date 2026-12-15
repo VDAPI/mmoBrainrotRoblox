@@ -184,7 +184,8 @@ S.file(
 			players = arr("int"),
 			pvpSafe = "bool",
 			sharePct = "number", -- share of all points needed for the reward ...
-			shareMonsters = "number", -- ... or this many normal monsters' HP of the boss level, the lower
+			-- ... or this many normal monsters' HP of the boss level, the lower (audit lochy R01 P4: none, the share alone)
+			["shareMonsters?"] = "number",
 			reward = rec("WorldBossReward", {
 				expKills = "int",
 				goldKills = "int",
@@ -313,9 +314,10 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 	local schedule = D.schedule
 	local times, winter, summer = {}, {}, {}
 	for _, t in schedule.times do
-		table.insert(times, hhmm(t[1], t[2]))
-		table.insert(winter, hhmm(t[1] - schedule.tz.std, t[2]))
-		table.insert(summer, hhmm(t[1] - schedule.tz.dst, t[2]))
+		local tag = if t.weekend then " (Sat/Sun)" else ""
+		table.insert(times, hhmm(t.h, t.m) .. tag)
+		table.insert(winter, hhmm(t.h - schedule.tz.std, t.m) .. tag)
+		table.insert(summer, hhmm(t.h - schedule.tz.dst, t.m) .. tag)
 	end
 	local spot = D.spots[1]
 	local rows = {}

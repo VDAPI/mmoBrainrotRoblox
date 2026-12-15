@@ -32,6 +32,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 local Config = require(Shared.Config)
+local Luck = require(Shared.Logic.Luck)
 local Net = require(Shared.Net)
 local PathData = require(Shared.Data.Paths)
 local Paths = require(Shared.Logic.Paths)
@@ -76,6 +77,9 @@ local LevelService: any
 local StatService: any
 
 local lastSwitch: { [Player]: number } = {}
+
+-- Kapłan A (K): CoinService's timed luck (PathService.SetTimedLuck); nil until it registers.
+local timedLuck: ((player: Player) -> { Luck.Timed })? = nil
 
 local function character(player: Player): Types.CharacterData?
 	return PlayerStateService.GetCharacter(player)
@@ -534,6 +538,8 @@ local function switchSet(player: Player, admin: boolean): (boolean, string?)
 	local swap = Paths.swapSets(char)
 	writeSwap(player, swap)
 	lastSwitch[player] = os.clock()
+	-- audit przedmioty-ekwipunek P7: the new set's weapon and off-hand go on again (the old set remembers what was worn)
+	EquipmentService.EquipGear(player, swap.active.gear)
 	syncPool(player, false) -- S137: the new set's bar of the equipped weapon's pool
 	afterChange(player) -- validHotbar of the new active set, RefreshPassives (hooks + StatService), Changed
 	-- Cooldowns stay; HP and resources are only clamped to the new maxima (ResourceService on StatService.Changed).
@@ -563,12 +569,20 @@ end
 
 -- Raw luck fields of the active build set (S60, ROZWOJ 6.3); {} without a character. The one server entry to a
 -- character's luck: CombatService, DungeonService, PartyService and admin /luck read it (lazily, see their Init).
+-- Kapłan A (K): plus the timed luck of the provider (CoinService's Gold Rush Fever, Logic/Luck.withTimed).
 function PathService.GetLuck(player: Player): { [string]: number }
 	local char = character(player)
 	if not char then
 		return {}
 	end
-	return Paths.luck(char, EquipmentService.WeaponTypes(player))
+	local raw = Paths.luck(char, EquipmentService.WeaponTypes(player))
+	local timed = if timedLuck then timedLuck(player) else nil
+	return if timed and #timed > 0 then Luck.withTimed(raw, timed, os.clock()) else raw
+end
+
+-- Kapłan A (K): the one source of timed luck (entries end on os.clock()).
+function PathService.SetTimedLuck(provider: (player: Player) -> { Luck.Timed })
+	timedLuck = provider
 end
 
 -- Sets a node rank without points or requirements (nil = maxRank, 0 removes); only nodes of the class.

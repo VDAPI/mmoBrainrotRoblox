@@ -28,7 +28,7 @@ export type Recipe = {
 	level: number,
 	rarity: number, -- the crafted item's rarity (Unique .. Mythic, owner 2026-12-10 / 2026-12-11)
 	gold: number,
-	materials: { { id: string, n: number } },
+	materials: { Material },
 	classes: { string }?,
 	slot: string,
 	el: string?, -- element of a crafted mage weapon (S18)
@@ -132,19 +132,35 @@ end
 -- the crafters in the order the dialogue and the wiki list them
 local CRAFTER_IDS = { "weaponsmith", "armorer", "jeweler" }
 
+-- Owner 2026-12-15 (round lowienie-R01, Logic/Ingredients): `alt` may stand in for up to `altMax` of `n`; pearls
+-- fished on the coast take the place of up to half the monster parts of jewellery (black pearls in Legendary ones), so
+-- hunting is still needed.
+export type Material = { id: string, n: number, alt: string?, altMax: number? }
+local PEARL = { jewelry = "find_pearl" }
+local BLACK_PEARL = { jewelry = "find_black_pearl" }
+
 local HEROIC_PREFIX = "h:"
 local PREFIX: { [number]: string } = { [3] = "h:", [4] = "l:", [5] = "m:" }
 
 -- The ingredients of one recipe (three, so a phone's recipe row reads them on one line; herbs stay the alchemist's). Dismantling a crafted item never pays back its essence (Rarities.dismantle: a Unique
 -- gives ~3 dust + 0.25 shard for the recipe's 1+ shards, a Heroic ~2 shards + 0.2 crystal for 5 shards or 1+ crystals).
-local function materialsFor(tier: number, slot: string, rarity: number, region: number?): { { id: string, n: number } }
+local function materialsFor(tier: number, slot: string, rarity: number, region: number?): { Material }
 	local band = region or bandFor(tier)
 	local group = SLOT_GROUP[slot] or "weapon"
 	if rarity == Rarities.LEGENDARY then
 		-- four ingredients: ore x5, the region's Legendary part, the region's rare material, Legend Cores
 		return {
 			{ id = oreFor(tier), n = math.ceil((4 + math.floor(tier / 10)) * 5) },
-			{ id = LEGEND_PARTS[group][band], n = math.ceil((2 + math.floor(tier / 20)) * 3) },
+			(function(): Material
+				local n = math.ceil((2 + math.floor(tier / 20)) * 3)
+				local alt = BLACK_PEARL[group]
+				return {
+					id = LEGEND_PARTS[group][band],
+					n = n,
+					alt = alt,
+					altMax = if alt then math.floor(n / 2) else nil,
+				}
+			end)(),
 			{ id = RARE[band], n = 1 + math.floor(tier / 25) },
 			{ id = "legend_core", n = 1 + math.floor(tier / 50) },
 		}
@@ -159,9 +175,13 @@ local function materialsFor(tier: number, slot: string, rarity: number, region: 
 	end
 	local heroic = rarity >= Rarities.HEROIC
 	local mul = if heroic then 2.5 else 1
-	local list = {
+	local list: { Material } = {
 		{ id = oreFor(tier), n = math.ceil((4 + math.floor(tier / 10)) * mul) },
-		{ id = PARTS[group][band], n = math.ceil((2 + math.floor(tier / 20)) * mul) },
+		(function(): Material
+			local n = math.ceil((2 + math.floor(tier / 20)) * mul)
+			local alt = PEARL[group]
+			return { id = PARTS[group][band], n = n, alt = alt, altMax = if alt then math.floor(n / 2) else nil }
+		end)(),
 	}
 	if not heroic then
 		table.insert(list, { id = "essence_shard", n = 1 + math.floor(tier / 30) })
