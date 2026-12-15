@@ -28,12 +28,10 @@ local Workspace = game:GetService("Workspace")
 local Players = game:GetService("Players")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local EffectTip = require(script.Parent.Parent.Parent.EffectTip)
 local EffectOrder = require(ReplicatedStorage.Shared.Logic.EffectOrder)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
-local Locale = require(ReplicatedStorage.Shared.Util.Locale)
-local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -98,12 +96,6 @@ local GLYPHS: { [string]: Glyph } = {
 }
 -- S80 (ROZWOJ 12.5): counters, so the corner shows the count from a single stack
 local ALWAYS_COUNT: { [string]: boolean } = { arcaneCharge = true, empowered = true, chill = true } -- S141: chill
--- walka-C: what each kind combines with (the details' last line)
-local COMBO: { [string]: string } = {
-	freeze = "effect.freeze.combo",
-	burn = "effect.burn.combo",
-	chill = "effect.chill.combo",
-}
 local BLINK = 3 -- a good effect's last seconds blink its frame
 local DIM = 0.45 -- others' effects on the target
 
@@ -153,58 +145,6 @@ local function read(model: Model?, mineOnly: boolean): { Entry }
 		})
 	end
 	return list
-end
-
--- The name of an entry: the kind's, with the skill's for a per-skill icon ("Wzmocnienie: Okrzyk bojowy").
-local function nameOf(use: Fusion.Use, entry: Entry): string
-	local name = Text.get(use, `effect.{entry.kind}`)
-	local skill = if entry.skill then SkillData.get(entry.skill) else nil
-	if skill then
-		return Text.get(use, "effect.fromSkill", { name = name, skill = Text.get(use, skill.nameKey) })
-	end
-	return name
-end
-
-local function seconds(use: Fusion.Use, left: number): string
-	if left >= 10 then
-		return tostring(math.floor(left))
-	end
-	return (string.gsub(string.format("%.1f", left), "%.", Text.get(use, "format.decimal")))
-end
-
--- Tooltip: the name and one sentence; details: strength, time, stacks, who put it on, the combination.
-local function tipOf(use: Fusion.Use, entry: Entry): string
-	local title = nameOf(use, entry)
-	local stacks = entry.stacks
-	if stacks and stacks > 1 then
-		title ..= ` ×{stacks}`
-	end
-	local short = `effect.{entry.kind}.short`
-	if Locale.has(short) then
-		return `{title}\n{Text.get(use, short)}`
-	end
-	return title
-end
-
-local function detailsOf(use: Fusion.Use, entry: Entry, owned: boolean): string
-	local lines = {}
-	if entry.value then
-		table.insert(lines, Text.get(use, "effect.detail.value", { value = entry.value }))
-	end
-	if entry.left > 0 and not entry.count then
-		table.insert(lines, Text.get(use, "effect.detail.left", { s = seconds(use, entry.left) }))
-	end
-	if entry.stacks and entry.stacks > 1 then
-		table.insert(lines, Text.get(use, "effect.detail.stacks", { n = entry.stacks }))
-	end
-	if owned then
-		table.insert(lines, Text.get(use, if entry.mine then "effect.detail.mine" else "effect.detail.others"))
-	end
-	local combo = COMBO[entry.kind]
-	if combo then
-		table.insert(lines, Text.get(use, combo))
-	end
-	return table.concat(lines, "\n")
 end
 
 local function EffectIcons(scope: Scope, props: Props): Instance
@@ -259,7 +199,7 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		scope:Computed(function(use): string
 			local lines = {}
 			for _, entry in use(rest) do
-				table.insert(lines, nameOf(use, entry))
+				table.insert(lines, EffectTip.name(use, entry))
 			end
 			return table.concat(lines, "\n")
 		end)
@@ -297,10 +237,7 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		-- icon shows the skill's picture
 		local artKey = if entry.skill then UiArt.skill(entry.skill) else UiArt.effect(entry.kind)
 		local artShown = ArtIcon.Shown(s, artKey)
-		local frameColor = if full
-			then Theme.Brass.Bright
-			elseif good then Theme.Iron.Success
-			else Theme.Iron.Danger
+		local frameColor = if full then Theme.Brass.Bright elseif good then Theme.Iron.Success else Theme.Iron.Danger
 		local view = s:New("Frame")({
 			Name = entry.kind,
 			LayoutOrder = order,
@@ -354,7 +291,7 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 						if caption then
 							return caption
 						end
-						return if info.lasting then "" else seconds(use, entry.left)
+						return if info.lasting then "" else EffectTip.seconds(use, entry.left)
 					end),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
@@ -368,10 +305,10 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 			s,
 			view :: GuiObject,
 			s:Computed(function(use): string
-				return tipOf(use, entry)
+				return EffectTip.text(use, entry)
 			end),
 			s:Computed(function(use): string
-				return detailsOf(use, entry, mineOnly)
+				return EffectTip.details(use, entry, mineOnly)
 			end)
 		)
 		return view

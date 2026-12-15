@@ -1,7 +1,7 @@
 --!strict
 -- Draws the server's batched "CombatFx" events locally (ARCHITECTURE §7):
 --   dmg    : floating damage number + hit flash. S29: text and style come from Logic/DamageText (our hits big
---            and white, "✦1 234!" crits warm orange with a pop, others' hits smaller and dimmer, hits on us
+--            and white, "✽1 234!" crits warm orange with a pop, others' hits smaller and dimmer, hits on us
 --            red, "Absorbed" / "Immune" / "Dodge", DoT ticks small in their element's colour); numbers of one
 --            target stack upwards instead of overlapping (DamageText.newStack: at most 6, fast hits merge)
 --   heal   : green "+N" (heals and heal-over-time ticks)
@@ -34,7 +34,7 @@
 -- material (Data/HitFx, the material rule of the hit sounds; players are "armor") back towards the attacker, and the
 -- struck character leans away from the blow, a generated monster turns its body away (AnimationController).
 -- walka-C (owner 2026-12-15, audit walka-liczby): the colour says good or bad for me (what saved me light blue, my blow
--- that came to nothing grey, a party member's damage dim red, crits warm orange "✦1 038!", gold only for loot); my skill
+-- that came to nothing grey, a party member's damage dim red, crits warm orange "✽1 038!", gold only for loot); my skill
 -- hits keep white glyphs with an outline in the skill's colour, the skill's name is 21 px in that colour; the numbers
 -- follow the UI scale (a phone keeps at most DamageNumbers.phoneMaxPerTarget over one target); a crowd (at least
 -- DamageNumbers.crowdPlayers other players near, counted once a second) turns "all" into "mine" by itself.

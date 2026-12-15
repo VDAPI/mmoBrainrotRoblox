@@ -34,7 +34,7 @@ local DamageText = {}
 -- Shown before "Absorbed".
 DamageText.SHIELD_ICON = "🛡"
 -- walka-C: marks a thorns number (damage the attacker took back).
-DamageText.THORNS_ICON = "✷"
+DamageText.THORNS_ICON = "※"
 
 -- Damage-over-time effects -> element of their numbers.
 local DOT_ELEMENT: { [string]: string } = {

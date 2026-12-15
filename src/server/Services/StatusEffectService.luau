@@ -200,13 +200,7 @@ local function publish(entity: any)
 	local sources = EffectStack.encodeSources(sourced, t)
 	local owners = if monster then EffectStack.encodeOwners(owned, t) else nil
 	local last = lastEncoded[id]
-	if
-		last
-		and last.model == model
-		and last.text == text
-		and last.sources == sources
-		and last.owners == owners
-	then
+	if last and last.model == model and last.text == text and last.sources == sources and last.owners == owners then
 		return
 	end
 	lastEncoded[id] = { model = model, text = text, sources = sources, owners = owners }

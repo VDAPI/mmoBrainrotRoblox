@@ -9,14 +9,14 @@ local ME = "p1"
 local MOB = "m7"
 
 T.describe("DamageText.format", function()
-	-- walka-C: no word, a sign and an exclamation mark ("✦1 234!"); size, colour and the pop say "crit"
-	T.it("a critical hit says ✦1 234! with the grouped amount", function()
+	-- walka-C: no word, a sign and an exclamation mark ("✽1 234!"); size, colour and the pop say "crit"
+	T.it("a critical hit says ✽1 234! with the grouped amount", function()
 		local pl = DamageText.format({ k = "dmg", e = MOB, s = ME, a = 1234, c = true }, ME, "pl")
-		T.expect(pl.text).toBe("✦1 234!")
+		T.expect(pl.text).toBe("✽1 234!")
 		T.expect(pl.style).toBe("mineCrit")
 		T.expect(pl.crit).toBe(true)
 		local en = DamageText.format({ k = "dmg", e = MOB, s = ME, a = 1234, c = true }, ME, "en")
-		T.expect(en.text).toBe("✦1 234!")
+		T.expect(en.text).toBe("✽1 234!")
 	end)
 
 	T.it("absorbed, immune and dodge use their Locale texts in both languages", function()
@@ -113,7 +113,7 @@ T.describe("DamageText.format", function()
 		-- A crit on me is red and says KRYT! too.
 		local rc = DamageText.format({ k = "dmg", e = ME, s = MOB, a = 80, c = true }, ME, "pl")
 		T.expect(rc.style).toBe("receivedCrit")
-		T.expect(rc.text).toBe("✦80!")
+		T.expect(rc.text).toBe("✽80!")
 		-- The S28 attacker field still counts as the attacker.
 		T.expect(DamageText.format({ k = "dmg", e = MOB, by = ME, a = 5 }, ME, "en").style).toBe("mine")
 	end)
