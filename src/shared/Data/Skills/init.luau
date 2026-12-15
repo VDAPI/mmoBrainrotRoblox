@@ -126,6 +126,22 @@ return table.freeze({
 		brandRadius = 8,
 		brandSkills = table.freeze({ brandOfLight = true } :: { [string]: boolean }),
 	}),
+	-- Cleric A, the Bastion road (package E, Logic/Bastion): the rules around the node values (the hooks wardenSave %,
+	-- autoShield % and fortressShield % and the Shield of Faith breakpoint fields extraTargets / shieldPass come from the
+	-- nodes). `shields` are the skills whose shields the rules follow; shieldPass gives the unspent rest of an expiring
+	-- shield to the most wounded ally within passRadius studs of its bearer (once per cast); Warden's shield lasts
+	-- wardenDuration s (skillId wardenKey); Last Ward casts autoSkill on an ally within autoRadius studs below the hook %
+	-- of max HP, at most once per autoCooldown s per Cleric; Living Fortress shields last fortressFuse s.
+	BASTION = table.freeze({
+		shields = table.freeze({ shieldOfFaith = true } :: { [string]: boolean }),
+		passRadius = 30,
+		wardenKey = "bastionWarden",
+		wardenDuration = 6,
+		autoSkill = "shieldOfFaith",
+		autoRadius = 30,
+		autoCooldown = 60,
+		fortressFuse = 60,
+	}),
 	-- S65 (STATY 3): Frostbite, +% damage from you on targets your ice slowed or froze, with any ice weapon;
 	-- the fixed hook "frostbite" of a wand (6) or staff (10) replaces it when higher.
 	FROSTBITE = 6,

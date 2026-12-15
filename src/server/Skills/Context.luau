@@ -307,6 +307,15 @@ function Context.healFrom(healer: Player, target: Player, amount: number): (numb
 	-- S61: heals on a player in PvP combat are weaker (Combat.pvp.heal).
 	local attempted = amount * factor * services.Pvp.HealScale(target)
 	local healed = services.Resource.Heal(target, attempted, healer)
+	-- Cleric A, Living Fortress (hook fortressShield = cap %): the overheal of a target at full HP grows the healer's
+	-- running Bastion shield on it (StatusEffectService.GrowShield, Logic/Bastion.fortressGrow)
+	local fortress = services.PassiveHook(healer, "fortressShield")
+	if fortress > 0 and attempted > healed and not services.Resource.IsDead(target) then
+		local maxHp = services.Stat.GetValue(target, "maxHp")
+		if services.Resource.Get(target) >= maxHp - 0.5 then
+			services.StatusEffect.GrowShield(Entity.GetPlayerEntity(target), healer, attempted - healed, fortress)
+		end
+	end
 	if healed > 0 then
 		local entity = Entity.GetPlayerEntity(target)
 		if entity then

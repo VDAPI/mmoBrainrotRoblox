@@ -21,9 +21,14 @@
 -- S145 (Guiding Light, Logic/Faith.ward): every heal of healOne (Heal, Miracle, Purify, Circle of Light, their second
 -- and chain targets) leaves a ward of the guidingLight hook % of the HP it restored (one entry per bearer, skillId
 -- FAITH.wardKey, refreshed; not through ctx.shield: the restored HP already carries the heal bonuses).
+-- Cleric A, Bastion (package E, Logic/Bastion, Data/Skills.BASTION): a shield cast also shields bp.extraTargets more
+-- allies without a shield at full strength (Twin Shield); with bp.shieldPass the unspent rest of an expiring shield
+-- moves once to the most wounded ally without a shield near its bearer (Passing Shield); the fortressShield hook makes
+-- the shields of BASTION.shields last BASTION.fortressFuse s (Living Fortress; its overheal: Skills/Context.healFrom).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bastion = require(ReplicatedStorage.Shared.Logic.Bastion)
 local Companion = require(script.Parent.Parent.Companion)
 local Context = require(script.Parent.Parent.Context)
 local Faith = require(ReplicatedStorage.Shared.Logic.Faith)
@@ -308,13 +313,13 @@ end
 -- S71 Shattering Shield (shieldBurst): when the shield breaks or expires, allies within the radius of the bearer (the
 -- bearer too) heal values.shieldBurst % of its starting value through the caster's heal. StatusEffectService calls
 -- it once per shield, never on a refresh, cleanse, clear or the bearer's death; the caster must still be in game.
-local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number) -> ())?
+local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number, rest: number) -> ())?
 	local burst = ctx.bp.shieldBurst
 	if not burst then
 		return nil
 	end
 	local share = ctx.value("shieldBurst")
-	return function(bearer: any, initial: number)
+	return function(bearer: any, initial: number, _rest: number)
 		if ctx.player.Parent == nil or share <= 0 or initial <= 0 then
 			return
 		end
@@ -329,13 +334,79 @@ local function burstOnEnd(ctx: Ctx): ((bearer: any, initial: number) -> ())?
 	end
 end
 
+-- Bastion: living allies within `radius` of `center` (never `except`) with their HP share and whether they carry any
+-- shield (Logic/Bastion.Candidate).
+local function shieldCandidates(
+	ctx: Ctx,
+	center: Vector3,
+	radius: number,
+	except: { [Player]: boolean }
+): ({ Player }, { any }, { Bastion.Candidate })
+	local players: { Player }, entities: { any }, list: { Bastion.Candidate } = {}, {}, {}
+	for _, ally in ctx.alliesInCircle(center, radius) do
+		local entity = if except[ally] then nil else ctx.services.Entity.GetPlayerEntity(ally)
+		if entity then
+			local maxHp = ctx.services.Stat.GetValue(ally, "maxHp")
+			table.insert(players, ally)
+			table.insert(entities, entity)
+			table.insert(list, {
+				fraction = if maxHp > 0 then ctx.services.Resource.Get(ally) / maxHp else 1,
+				shielded = ctx.services.StatusEffect.Has(entity, "shield"),
+			})
+		end
+	end
+	return players, entities, list
+end
+
+-- The end callback of one shield: Shattering Shield, then (bp.shieldPass, not on a passed shield) Passing Shield: the
+-- unspent rest of an expiring shield goes as it is (it already carries the heal bonuses) to the most wounded ally
+-- without a shield within BASTION.passRadius of the bearer, for the cast's duration; once per cast.
+local function shieldEnd(
+	ctx: Ctx,
+	duration: number,
+	passed: boolean
+): ((bearer: any, initial: number, rest: number) -> ())?
+	local burst = burstOnEnd(ctx)
+	if not ctx.bp.shieldPass or passed then
+		return burst
+	end
+	return function(bearer: any, initial: number, rest: number)
+		if burst then
+			burst(bearer, initial, rest)
+		end
+		local amount = Bastion.passRest(rest, passed)
+		local at = ctx.services.Entity.Position(bearer)
+		if amount <= 0 or ctx.player.Parent == nil or not at then
+			return
+		end
+		local except: { [Player]: boolean } = {}
+		if bearer.player then
+			except[bearer.player] = true
+		end
+		local _, entities, list = shieldCandidates(ctx, at, SkillData.BASTION.passRadius, except)
+		local index = Bastion.passTarget(list)
+		local entity = if index then entities[index] else nil
+		if not entity then
+			return
+		end
+		ctx.fx({ t = entity.id, d = duration, n = 2 })
+		ctx.services.StatusEffect.Apply(entity, "shield", {
+			duration = duration,
+			value = amount,
+			source = ctx.player,
+			skillId = ctx.skill.id,
+			onEnd = shieldEnd(ctx, duration, true),
+		})
+	end
+end
+
 -- One shield; Shield of Faith 5B cleanses first (S69). S71: x Context.healFactor (healPower, crit), S73: through
 -- ctx.shield.
 local function shieldOn(ctx: Ctx, entity: any, value: number, duration: number)
 	if ctx.bp.cleanse then
 		ctx.services.StatusEffect.Cleanse(entity)
 	end
-	ctx.shield(entity, value, duration, { onEnd = burstOnEnd(ctx) })
+	ctx.shield(entity, value, duration, { onEnd = shieldEnd(ctx, duration, false) })
 end
 
 Support.shield = function(ctx)
@@ -346,14 +417,27 @@ Support.shield = function(ctx)
 	else
 		player, entity = allyTarget(ctx)
 	end
-	local duration = ctx.scaled(ctx.skill.duration)
+	-- Bastion (Living Fortress): the fuse instead of the skill's duration
+	local duration = Bastion.shieldDuration(ctx.skill.id, ctx.scaled(ctx.skill.duration), ctx.hook("fortressShield"))
 	ctx.fx({ t = entity.id, d = duration })
 	shieldOn(ctx, entity, ctx.healAmount(player, "shield"), duration)
+	local shielded: { [Player]: boolean } = { [player] = true }
 	local other, otherEntity = second(ctx, player)
 	if other and otherEntity then
+		shielded[other] = true
 		ctx.fx({ t = otherEntity.id, d = duration, n = 2 })
 		local value = ctx.healAmount(other, "shield") * (ctx.bp.secondTarget or 0) / 100
 		shieldOn(ctx, otherEntity, value, duration)
+	end
+	-- Bastion (Twin Shield): more allies without a shield, the most wounded first, at full strength
+	local extra = ctx.bp.extraTargets
+	if extra and extra > 0 and ctx.skill.target ~= "self" then
+		local range = (ctx.skill :: any).range or 30
+		local players, entities, list = shieldCandidates(ctx, ctx.root.Position, range + RANGE_TOLERANCE, shielded)
+		for k, index in Bastion.extraTargets(list, extra) do
+			ctx.fx({ t = entities[index].id, d = duration, n = k + 2 })
+			shieldOn(ctx, entities[index], ctx.healAmount(players[index], "shield"), duration)
+		end
 	end
 	-- S140: the caster's own effects of a shield skill (Ember Shield's emberShield)
 	ctx.applyEffects(ctx.caster, "self")
