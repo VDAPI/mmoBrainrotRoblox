@@ -6825,3 +6825,11 @@
   rzemieślniku jego slotu (`Crafting.crafterFor`); rozbijać można u każdego z czterech. Kupcy klas dalej sprzedają zwykłe.
 - Miejsca w `Town/city` przy budynku `kuznia` są tymczasowe (`noSign`: tabliczka stoi przy Dorganie); budowę Wielkiej
   Kuźni i rozstawienie robi wątek budowy miasta.
+- Q-fundament (2026-12-15, SPOJNE §3–§7): jedna paleta questów `UiPalette.mark.story/side/repeat/ready/primary` (+
+  `markInk`); złoto mapy (`map.catQuest`, było #F5C542) i strzałki GuidePointer (było #F5C842) = `mark.story`. Globalny
+  zielony przycisk `primary` (właściciel 2026-12-09) zostaje; bursztyn `mark.primary` tylko w oknach questów.
+- Q-fundament: „Prowadź” = jeden quest (`character.quests.focus.lead`, remote `QuestLead`), „Śledź” = fabuła + do
+  `Config.Quest.followMax` 3 (telefon `followPhone` 1, `focus.follow`, remote `QuestFollow`); logika w
+  `Logic/QuestFocus`, nil = stary domyślny stan (bez migracji). `QuestTrack.Focus` zostaje jako prowadzony quest.
+- Q-fundament: zdanie celu `quest.<id>.goal` (≤60 zn., test `questterms.spec`), linia „Teraz” z `Logic/QuestGoal` /
+  `QuestText.goalLine`; bez `.goal` linia = bieżący krok. Słownik questów w UI-ZASADY §3 (Odliczanie, Kronika, Ogłoszenia).

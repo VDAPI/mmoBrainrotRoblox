@@ -243,12 +243,25 @@ UiPalette.plate = {
 }
 
 -- S136: NPC quest marks (NpcMarkState): plates, minimap and world map.
+-- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §3): the one quest palette. Kind by hue: `story` gold, `side` amber,
+-- `repeat` blue (board, daily / weekly, hunting contracts); `ready` green only for "ready to hand in"; `primary` the
+-- amber fill of a quest window's main button, `primaryText` its ink. The world map's quest category and the guide
+-- arrow take `story` too (one gold, not four).
+local QUEST_GOLD = "#E8C25A"
+local QUEST_AMBER = "#F2A54A"
 UiPalette.mark = {
-	available = "#E8C25A",
+	available = QUEST_GOLD,
 	low = "#B3B6BF", -- S98 grey offer; lighter than the S25 #9A9DA8 (3.8:1 on the HUD tile)
-	turnIn = "#E8C25A",
+	turnIn = QUEST_GOLD,
 	active = "#B3B6BF",
+	story = QUEST_GOLD,
+	side = QUEST_AMBER,
+	["repeat"] = "#8CCBF5", -- lighter than map.party #4A8FE7, so a repeatable mark never reads as a party member
+	ready = "#8FD07A",
+	primary = QUEST_AMBER,
 }
+-- The ink on a `mark.primary` button (a fill, not text on the HUD: tested as its own pair below).
+UiPalette.markInk = "#2A1810"
 
 -- S136: monster group sizes 1-4 (S19, UI/GroupColors): ground rings, the "xN" plate badge, minimap dots.
 UiPalette.group = { "#C9CED6", "#4FD16B", "#FF9F1C", "#FF7A7A" }
@@ -302,7 +315,7 @@ UiPalette.map = {
 	bush = "#6FCF5A",
 	fishing = "#5AA8E8",
 	spawn = "#C9A45C",
-	quest = "#E8C25A",
+	quest = QUEST_GOLD,
 	guide = "#F2E28A",
 	flag = "#E8C25A",
 	event = "#E0564A",
@@ -319,7 +332,7 @@ UiPalette.map = {
 	famDragon = "#5CE6A0",
 	dotOutline = "#140E0A",
 	-- Owner 2026-10-20 "Mapa": world map symbol categories (Logic/MapMarkers): one clear hue each, on a dark plate
-	catQuest = "#F5C542",
+	catQuest = QUEST_GOLD, -- Q-fundament: was #F5C542, one quest gold (mark.story)
 	catShop = "#62D37E",
 	catSmith = "#F08A3C",
 	catBank = "#4FB8E8",
@@ -524,6 +537,7 @@ local function buildPairs(): { Pair }
 	for key, hex in UiPalette.mark :: { [string]: string } do
 		add(hex, hud, UiPalette.MIN_TEXT, `mark.{key} on the HUD tile`)
 	end
+	add(UiPalette.markInk, UiPalette.mark.primary, UiPalette.MIN_TEXT, "markInk on mark.primary")
 	for i, hex in UiPalette.group do
 		add(hex, badge, UiPalette.MIN_TEXT, `group[{i}] on the plate badge`)
 	end

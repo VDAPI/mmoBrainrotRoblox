@@ -55,7 +55,7 @@
   ],
   "levelLockGap": 10,
   "mapCategories": [
-    {"color":"#F5C542","glyph":"!","id":"quest","live":false,"name":{"en":"Quests","pl":"Questy"},"shape":"round"},
+    {"color":"#E8C25A","glyph":"!","id":"quest","live":false,"name":{"en":"Quests","pl":"Questy"},"shape":"round"},
     {"color":"#62D37E","glyph":"⚖","id":"shop","live":false,"name":{"en":"Shops","pl":"Sklepy"},"shape":"round"},
     {"color":"#F08A3C","glyph":"⚒","id":"smith","live":false,"name":{"en":"Blacksmith","pl":"Kowal"},"shape":"round"},
     {"color":"#4FB8E8","glyph":"🏦","id":"bank","live":false,"name":{"en":"Bank and mail","pl":"Bank i poczta"},"shape":"round"},

@@ -22,6 +22,8 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -582,9 +584,30 @@ end
 
 export type Marker = NpcMarks.Mark?
 
--- Marker above an NPC for the character's quests (S25: Logic/NpcMarks, shared with the maps).
-function QuestText.marker(npcId: string, quests: any, level: number): Marker
-	return NpcMarks.of(npcId, quests, level)
+-- Marker above an NPC for the character's quests (S25: Logic/NpcMarks, shared with the maps). Q-fundament: with the
+-- character's class (a "talk to your class's vendor" step marks that vendor, as on the maps; was left out here).
+function QuestText.marker(npcId: string, quests: any, level: number, class: string?): Marker
+	local own = class or State.Get({ "character", "class" })
+	return NpcMarks.of(npcId, quests, level, if type(own) == "string" then own else nil)
+end
+
+-- Q-fundament (SPOJNE §6): the "Now" line of a story or side quest (Logic/QuestGoal): its `.goal` sentence with the
+-- current step's progress, the current step's own text when the quest has no `.goal`, "Return to: <NPC>" when ready.
+-- `quest` = a Data/Quests story or NPC quest (id, objectives, turnIn), `progress` its progress per objective,
+-- `quests` = character.quests (the saved answer may lead with another step first, Dialogue.focusOf).
+function QuestText.goalLine(use: any, quest: any, progress: { number }?, quests: any?): QuestGoal.Line
+	local list = QuestText.rows(use, quest.objectives, progress, quest.turnIn)
+	local key = QuestGoal.key(quest.id)
+	-- read the language through `use` (a Computed redraws on a language change), then ask whether the key exists
+	local lang = use(Text.Lang)
+	local goal = if Locale.has(key, lang) then Text.get(use, key) else nil
+	local focus = if quests ~= nil then Dialogue.focusOf(quest, quests) else nil
+	return QuestGoal.now(list, goal, QuestText.returnTo(use, list), focus)
+end
+
+-- The "Now" line as one string ("Hunt the grey wolves on the fields 3/8").
+function QuestText.goalText(use: any, quest: any, progress: { number }?, quests: any?): string
+	return QuestGoal.format(QuestText.goalLine(use, quest, progress, quests))
 end
 
 return QuestText

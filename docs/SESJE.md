@@ -16916,3 +16916,18 @@ Zgłoszenia właściciela z gry na żywo.
 - HUD (gildia-hud): `Hud/GuildBadge` (herb, odliczanie uczty, rozpiska), uczty w Minutnikach, 3 źródła statystyk,
   Przegląd z ucztami, linia końca uczty (`Logic/GuildBonus`, `UI/GuildText`).
 - Zakładka (gildia-zakladka): `GuildWindow/Skills` + `Cards` + `Road` (przełącznik Umiejętności | Uczty, droga 1–20).
+
+## Q-fundament (2026-12-15)
+- Paleta: `Data/UiPalette.mark` (story, side, repeat, ready, primary, `markInk` + para kontrastu), `Theme.Mark.*`,
+  `Theme.MarkInk`; `map.quest`/`map.catQuest` i `GuidePointerController.GOLD` z jednego złota.
+- Cel: `Logic/QuestGoal` (`now`, `format`, `key`), `UI/QuestText.goalLine` / `goalText`; `.goal` pl+en dla 70 questów
+  fabuły (koniec plików Localization).
+- Śledzenie: `Logic/QuestFocus` (klucze `main` / `side:<id>` / `contract[:<id>]`, `read`, `setLead`, `setFollow`,
+  `tracker`), `Types` (`quests.focus`), `Net/Definitions` (`QuestLead`, `QuestFollow`), `QuestService` (handlery),
+  `UI/QuestTrack` (`Saved`, `Followed`, `Shown`), `QuestController` (`Track` zapisuje, `Follow`, `IsFollowed`, sync).
+- Błąd: tabliczka nad NPC bez klasy: `QuestController.refreshMarkers` czyta `NpcMarkState.Marks` (z klasą, raz na
+  odświeżenie), `QuestText.marker` przyjmuje klasę.
+- Słownik: UI-ZASADY §3 „Słownik questów”; teksty Minutniki→Odliczanie, Dotychczasowa historia→Kronika, „Strzałka do” /
+  „Pokaż drogę”→Prowadź, grupy Odliczania→Ogłoszenia. Testy: `questfocus.spec`, `questterms.spec`.
+- Do podpięcia przez okna (nie ruszane tu): tracker i dziennik czytają `QuestTrack.Shown` / `QuestController.Follow`
+  i `QuestText.goalLine`; zakładki „Dzienne/Tygodniowe” (dziennik, tablica) → „Dziś/Tydzień”.

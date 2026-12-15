@@ -40,7 +40,7 @@ export type Spec = {
 	model: Model?,
 }
 
-local GOLD = Color3.fromHex("#F5C842")
+local GOLD = Theme.Mark.Story -- Q-fundament: the one quest gold (Data/UiPalette.mark.story; was #F5C842)
 local GLOW = Color3.fromHex("#FFE89A")
 local CHEVRONS = 7
 local SPACING = 4 -- studs between two ground chevrons
