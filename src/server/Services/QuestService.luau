@@ -192,7 +192,11 @@ local function relevelSets(player: Player)
 		return
 	end
 	local daily: any = char.quests.daily
-	if type(daily) == "table" and type(daily.list) == "table" and not Dailies.locked(daily.list, Quests.Daily.PER_DAY) then
+	if
+		type(daily) == "table"
+		and type(daily.list) == "table"
+		and not Dailies.locked(daily.list, Quests.Daily.PER_DAY)
+	then
 		local seed = QuestLogic.daySeed(player.UserId, daily.day or 0)
 		for index, entry in QuestLogic.relevel(Quests.Daily.templates, daily.list, seed, char.id, char.level) do
 			PlayerStateService.Set(player, { "character", "quests", "daily", "list", index } :: { any }, entry)
@@ -708,8 +712,7 @@ local function openDailyChest(player: Player): (boolean, string?)
 	end
 	local today = daily.day
 	local day = Dailies.chestDay(touchStreak(player, today), today)
-	local reward =
-		Dailies.payout(Quests.Daily.bonus(char.level, day, char.class), char.level, noExp(char), true)
+	local reward = Dailies.payout(Quests.Daily.bonus(char.level, day, char.class), char.level, noExp(char), true)
 	if not canFit(player, reward.items) then
 		return false, "inventory.full"
 	end

@@ -358,8 +358,7 @@ function QuestController.Init(registry)
 		Open = function()
 			QuestController.OpenDailies()
 		end,
-	}).Parent =
-		hud
+	}).Parent = hud
 	-- owner 2026-12-10: the Elite II timers (and the feasts) in a panel of their own, apart from the quests
 	TimerPanel(scope).Parent = hud
 	WorldBossPanel(scope, {

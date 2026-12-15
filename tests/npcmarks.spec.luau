@@ -67,13 +67,19 @@ describe("NpcMarks", function()
 		local list: { any } = QuestLogic.dailyFor(123, "char-1", 20000, 10)
 		expect(#list > 0).toBe(true)
 		expect(NpcMarks.of(NpcMarks.BOARD, state(nil, 999, list), 10)).toBe("active")
+		-- powroty: a done contract not paid (no room in the backpack) waits: "?"
 		local first = list[1]
 		first.progress = first.objective.n
 		expect(NpcMarks.of(NpcMarks.BOARD, state(nil, 999, list), 10)).toBe("turnIn")
-		for _, entry in list do
-			entry.claimed = true
+		-- 3 of 5 paid: the chest waits ("?"), once taken nothing is left
+		for i = 1, Quests.Daily.PER_DAY do
+			list[i].progress = list[i].objective.n
+			list[i].claimed = true
 		end
-		expect(NpcMarks.of(NpcMarks.BOARD, state(nil, 999, list), 10)).toBeNil()
+		local s = state(nil, 999, list)
+		expect(NpcMarks.of(NpcMarks.BOARD, s, 10)).toBe("turnIn")
+		s.daily.bonus = true
+		expect(NpcMarks.of(NpcMarks.BOARD, s, 10)).toBeNil()
 	end)
 
 	it("marks only NPCs that exist", function()
@@ -163,9 +169,12 @@ describe("NpcMarks", function()
 		expect(NpcMarks.of(NpcMarks.BOARD, sideState(nil, weekly), 30)).toBe("active")
 		list[1].progress = list[1].objective.n
 		expect(NpcMarks.of(NpcMarks.BOARD, sideState(nil, weekly), 30)).toBe("turnIn")
-		for _, entry in list do
-			entry.claimed = true
+		for i = 1, Quests.Weekly.PER_WEEK do
+			list[i].progress = list[i].objective.n
+			list[i].claimed = true
 		end
+		expect(NpcMarks.of(NpcMarks.BOARD, sideState(nil, weekly), 30)).toBe("turnIn") -- the weekly chest
+		weekly.bonus = true
 		expect(NpcMarks.of(NpcMarks.BOARD, sideState(nil, weekly), 30)).toBeNil()
 		weekly.boss = { boss = "morvane", progress = 0, claimed = false }
 		expect(NpcMarks.of(NpcMarks.BOARD, sideState(nil, weekly), 30)).toBe("active")

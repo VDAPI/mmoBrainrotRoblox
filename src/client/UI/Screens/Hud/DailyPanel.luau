@@ -91,14 +91,19 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 		if d.bonus == true then
 			local tomorrow = Dailies.tomorrowDay(use(dayStreak), today)
 			return {
-				title = Text.get(use, "daily.hud.tomorrow", { day = tomorrow }),
+				title = Text.get(use, "dailies.hud.tomorrow", { day = tomorrow }),
 				value = left,
 				ready = false,
 				rows = {},
 			}
 		end
 		if Dailies.bonusDue(d, need) then
-			return { title = Text.get(use, "daily.hud.chest"), value = Text.get(use, "daily.hud.open"), ready = true, rows = {} }
+			return {
+				title = Text.get(use, "dailies.hud.chest"),
+				value = Text.get(use, "dailies.hud.open"),
+				ready = true,
+				rows = {},
+			}
 		end
 		-- the open contracts nearest to done first (a contract waiting for room in the backpack counts as done)
 		local open: { { entry: any, share: number } } = {}
@@ -124,7 +129,7 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 			})
 		end
 		return {
-			title = Text.get(use, "daily.hud.title"),
+			title = Text.get(use, "dailies.hud.title"),
 			value = `{p.claimed}/{need} · {left}`,
 			ready = false,
 			rows = rows,

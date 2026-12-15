@@ -111,10 +111,10 @@ end
 local function rewardText(use: Fusion.Use, reward: Quests.Reward): (string, string)
 	local parts: { string } = {}
 	if (reward.exp or 0) > 0 then
-		table.insert(parts, Text.get(use, "daily.reward.exp", { n = Format.number(reward.exp) }))
+		table.insert(parts, Text.get(use, "dailies.reward.exp", { n = Format.number(reward.exp) }))
 	end
 	if (reward.gold or 0) > 0 then
-		table.insert(parts, Text.get(use, "daily.reward.gold", { n = Format.number(reward.gold) }))
+		table.insert(parts, Text.get(use, "dailies.reward.gold", { n = Format.number(reward.gold) }))
 	end
 	local tips: { string } = table.clone(parts)
 	local items: { { id: string, n: number } } = reward.items or {}
@@ -260,19 +260,23 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 	local reset = scope:Computed(function(use): string
 		local t = use(now)
 		if use(isWeek) then
-			return Text.get(use, "daily.window.newIn", { time = countdown(Time.weekStart(Time.weekNumber(t) + 1) - t) })
+			return Text.get(
+				use,
+				"dailies.window.newIn",
+				{ time = countdown(Time.weekStart(Time.weekNumber(t) + 1) - t) }
+			)
 		end
-		return Text.get(use, "daily.window.newIn", { time = countdown((Time.dayNumber(t) + 1) * 86400 - t) })
+		return Text.get(use, "dailies.window.newIn", { time = countdown((Time.dayNumber(t) + 1) * 86400 - t) })
 	end)
 	local rules = scope:Computed(function(use): string
 		if use(isWeek) then
-			return Text.get(use, "daily.window.rulesWeek", {
+			return Text.get(use, "dailies.window.rulesWeek", {
 				offer = Quests.Weekly.OFFER,
 				need = Quests.Weekly.PER_WEEK,
 				swaps = Quests.Weekly.REROLLS,
 			})
 		end
-		return Text.get(use, "daily.window.rules", {
+		return Text.get(use, "dailies.window.rules", {
 			offer = Quests.Daily.OFFER,
 			need = Quests.Daily.PER_DAY,
 			swaps = Quests.Daily.REROLLS,
@@ -300,8 +304,8 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			local current = i == day
 			local tier = Quests.Daily.tier(i)
 			local under = if current
-				then Text.get(use, "daily.streak.today", { tier = Text.get(use, `daily.tier.short.{tier}`) })
-				elseif i == 1 or i == 5 or i == 7 then Text.get(use, `daily.tier.short.{tier}`)
+				then Text.get(use, "dailies.streak.today", { tier = Text.get(use, `dailies.tier.short.{tier}`) })
+				elseif i == 1 or i == 5 or i == 7 then Text.get(use, `dailies.tier.short.{tier}`)
 				else ""
 			table.insert(
 				seals,
@@ -359,9 +363,9 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 					PaddingRight = UDim.new(0, 8),
 					PaddingTop = UDim.new(0, 6),
 				}),
-				label(s, { text = Text.get(use, "daily.streak.title"), dim = UDim2.fromOffset(130, 18) }),
+				label(s, { text = Text.get(use, "dailies.streak.title"), dim = UDim2.fromOffset(130, 18) }),
 				label(s, {
-					text = Text.get(use, "daily.streak.days", { n = count }),
+					text = Text.get(use, "dailies.streak.days", { n = count }),
 					size = Theme.TextSize.Large,
 					font = Theme.Fonts.BodyBold,
 					color = Theme.Paper.Heading,
@@ -369,7 +373,7 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 					dim = UDim2.fromOffset(130, 26),
 				}),
 				label(s, {
-					text = `🛡 {Text.get(use, "daily.streak.shield", { n = if shield then 1 else 0 })}`,
+					text = `🛡 {Text.get(use, "dailies.streak.shield", { n = if shield then 1 else 0 })}`,
 					size = Theme.TextSize.Caption,
 					color = Theme.Paper.TextMuted,
 					pos = UDim2.fromOffset(0, 44),
@@ -613,11 +617,13 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 				[Children] = {
 					label(s, {
 						rich = true,
-						text = `<b>{Text.get(use, "daily.window.pick", { need = n, offer = #list })}</b>  <font color="{Theme.hex(
+						text = `<b>{Text.get(use, "dailies.window.pick", { need = n, offer = #list })}</b>  <font color="{Theme.hex(
 							Theme.Paper.TextMuted
-						)}">{Text.get(use, if swaps > 0
-							then "daily.window.paysNowSwaps"
-							else "daily.window.paysNow", { n = swaps })}</font>`,
+						)}">{Text.get(
+							use,
+							if swaps > 0 then "dailies.window.paysNowSwaps" else "dailies.window.paysNow",
+							{ n = swaps }
+						)}</font>`,
 						size = Theme.TextSize.Body,
 						color = Theme.Paper.Heading,
 						dim = UDim2.new(1, -80, 1, 0),
@@ -636,9 +642,7 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			})
 		)
 		local prefix = if week then "weekly" else "daily"
-		local base = if week
-			then Quests.Weekly.reward(lvl, use(class))
-			else Quests.Daily.reward(lvl)
+		local base = if week then Quests.Weekly.reward(lvl, use(class)) else Quests.Daily.reward(lvl)
 		local reward = pay(use, base)
 		for i, entry in list do
 			if type(entry) == "table" and type(entry.objective) == "table" then
@@ -663,12 +667,16 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 								(p.ShowOnMap :: any)(target)
 							end
 							else nil,
-						onSwap = if swaps > 0 and not done and not locked
+						onSwap = if swaps > 0
+								and not done
+								and not locked
 							then function()
 								act(if week then "WeeklyReroll" else "DailyReroll", i)
 							end
 							else nil,
-						onClaim = if done and not entry.claimed and prog.claimed < n
+						onClaim = if done
+								and not entry.claimed
+								and prog.claimed < n
 							then function()
 								act(if week then "WeeklyClaim" else "DailyClaim", i)
 							end
@@ -686,7 +694,7 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			table.insert(
 				out,
 				contractRow(s, use, 20, {
-					title = Text.get(use, "daily.window.bossTitle"),
+					title = Text.get(use, "dailies.window.bossTitle"),
 					sub = Text.get(use, "quest.bossContract.text.short", { boss = name, n = bn }),
 					objective = { type = "boss", n = bn, boss = boss.boss },
 					have = boss.progress or 0,
@@ -734,13 +742,13 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 		local tier, title, reward, shardsDue
 		if week then
 			tier = "gold"
-			title = Text.get(use, "daily.chest.week")
+			title = Text.get(use, "dailies.chest.week")
 			reward = pay(use, Quests.Weekly.bonus(lvl), true)
 			shardsDue = Dailies.weekShardsDue(state, if type(per) == "table" then per.week or 0 else 0, lvl)
 		else
 			local day = Dailies.chestDay(use(dayStreak), today)
 			tier = Quests.Daily.tier(day)
-			title = Text.get(use, "daily.chest.day", { tier = Text.get(use, `daily.tier.{tier}`) })
+			title = Text.get(use, "dailies.chest.day", { tier = Text.get(use, `dailies.tier.{tier}`) })
 			reward = pay(use, Quests.Daily.bonus(lvl, day, use(class)), true)
 			shardsDue = Dailies.dayShardsDue(state, today, lvl)
 		end
@@ -758,14 +766,17 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			if shardsDue then
 				table.insert(parts, `◆ {reward.shards}`)
 			elseif lvl < Quests.Daily.SHARD_MIN_LEVEL then
-				table.insert(parts, Text.get(use, "daily.chest.shardsLevel", { level = Quests.Daily.SHARD_MIN_LEVEL }))
+				table.insert(
+					parts,
+					Text.get(use, "dailies.chest.shardsLevel", { level = Quests.Daily.SHARD_MIN_LEVEL })
+				)
 			end
 		end
 		local text = table.concat(parts, "  ·  ")
 		local status = if taken
 			then (if week
-				then Text.get(use, "daily.chest.takenWeek")
-				else Text.get(use, "daily.chest.tomorrow", { day = Dailies.tomorrowDay(use(dayStreak), today) }))
+				then Text.get(use, "dailies.chest.takenWeek")
+				else Text.get(use, "dailies.chest.tomorrow", { day = Dailies.tomorrowDay(use(dayStreak), today) }))
 			else nil
 		local h = use(chestH)
 		local icon = h - 24
@@ -839,8 +850,8 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			Tabs(scope, {
 				Selected = tab,
 				Tabs = {
-					{ id = "day", label = Text.T(scope, "daily.tab.day") },
-					{ id = "week", label = Text.T(scope, "daily.tab.week") },
+					{ id = "day", label = Text.T(scope, "dailies.tab.day") },
+					{ id = "week", label = Text.T(scope, "dailies.tab.week") },
 				},
 				Size = UDim2.fromOffset(280, Theme.Size.TabHeight),
 			}),
@@ -874,9 +885,7 @@ local function DailyWindow(scope: Scope, props: Props?): Instance
 			scope:New("Frame")({
 				Name = "Body",
 				Position = UDim2.fromOffset(0, top),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 1, -top)
-				end),
+				Size = UDim2.new(1, 0, 1, -top),
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("ScrollingFrame")({

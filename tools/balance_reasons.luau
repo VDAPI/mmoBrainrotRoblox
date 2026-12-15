@@ -3824,6 +3824,10 @@ return {
 				session = "S159",
 				why = "owner 2026-10-20: 4 daily contracts by groups (combat, gather first; PvP half weight in the free slots), hunts in the level range (lvMin = L - 5), new templates event / dismantle / handin, 1 free reroll a day; a contract 0.09 of expToNext (was 0.15 for 3), gold 40 + 20 L, 2 dust; set bonus (0.04 + 0.01 x streak days, cap 7) of expToNext, 2 blessings one rarity above, shards 2 (+1 from day 5) once per account and day from level 10. A full day 0.41-0.47 of a level (was 0.45), a full week of sets 4.74 levels (was 4.55), shards <= 29 a week (tests/dailies.spec)",
 			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne (owner accepted the audit '3 z 5 + Skrzynia dnia'): 5 short contracts offered (hunt 12 + L/10, prey 6-12, elites 3, herbs 8, ore 6, fish 4), any 3 pay at once; a contract 0.10 of expToNext, gold 50 + 25 L, essence by band (dust x2 / shard / crystal from 70); the Daily Chest 0.12 + 0.02 x day of the 7-day streak cycle, 2 class-line blessings, shards 2/2/2/2/3/3/5 (27 a week with the weekly 8, was 29); at the level cap gold x3 + a crystal (chest + a Stone of Transmutation). A full day 0.42-0.56 of a level in ~20 min (was 0.41-0.47 in 60-90 min), a week of the cycle 4.95 levels (was 4.74)",
+			},
 		},
 		["Seasons:POINTS.daily"] = {
 			{ session = "S159", why = "4 daily contracts a day (was 3): 60 a contract keeps 240 points a full day" },
@@ -3836,6 +3840,10 @@ return {
 			{
 				session = "S159",
 				why = "owner 2026-10-20: a weekly contract 0.25 of expToNext (was 0.30), hunts in the level range, a hand-in template (8); set bonus 0.20 of expToNext, essence, 8 shards once per account and week from level 10, no gold (T-EC3); the boss contract unchanged",
+			},
+			{
+				session = "2026-12-15",
+				why = "powroty-dzienne: 5 offered, any 3 pay at once (rewards unchanged); hunt 60 + L/2 (was 120 + L), prey 45 + L/2 min 15 (was 90 + L min 30), elites 10 (was 20); duels PvP at half weight (at most one PvP card), hand-in only with something to hand in; blessings of the class line (the boss contract's too, never Fortune)",
 			},
 		},
 		-- S100 (docs/DESIGN-15.md §5): the login reward
