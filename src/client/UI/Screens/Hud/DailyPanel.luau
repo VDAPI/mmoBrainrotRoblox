@@ -144,13 +144,18 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 	local function rowHeight(use: Fusion.Use): number
 		return if use(touch) then ROW_TOUCH else ROW_PC
 	end
-	-- the rows under the line: none on a phone or while the column folds the panel to its line
+	-- the rows under the line: none on a phone
 	local function rowCount(use: Fusion.Use): number
 		local l = use(line)
-		if not l or use(compact) or use(forced) then
+		if not l or use(compact) then
 			return 0
 		end
 		return #l.rows
+	end
+	-- the rows drawn: none either while the column folds the panel to its line (the column's own box never reads that:
+	-- tests/hudslots.spec)
+	local function drawnRows(use: Fusion.Use): number
+		return if use(forced) then 0 else rowCount(use)
 	end
 	local function heightOf(use: Fusion.Use): number
 		local n = rowCount(use)
@@ -182,7 +187,7 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
 		local out: { Instance } = {}
 		local l = use(line)
-		local n = rowCount(use)
+		local n = drawnRows(use)
 		if not l or n == 0 then
 			return out
 		end
@@ -272,7 +277,7 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 						end),
 						KeepValue = true,
 						Open = scope:Computed(function(use): boolean
-							return rowCount(use) > 0
+							return drawnRows(use) > 0
 						end),
 						Color = scope:Computed(function(use): Color3
 							local l = use(line)
@@ -314,7 +319,8 @@ local function DailyPanel(scope: Scope, props: Props): Instance
 		AnchorPoint = Vector2.zero,
 		Position = HudSlots.position(scope, slot),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(widthOf(use), heightOf(use))
+			-- the column folded the panel to its line: the header only
+			return UDim2.fromOffset(widthOf(use), if use(forced) then use(header) else heightOf(use))
 		end),
 		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
 		Content = body,

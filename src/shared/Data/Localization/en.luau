@@ -5186,7 +5186,7 @@ return {
 	["dailies.reward.gold"] = "{n} gold",
 	["quest.set.paid"] = "Daily contract {done}/{need}: {title}",
 	["quest.set.paidWeek"] = "Weekly contract {done}/{need}: {title}",
-	["quest.set.waitsRoom"] = "{title} done. Make room in your backpack and collect it in the Daily contracts window.",
+	["quest.set.waitsRoom"] = "{title} is waiting: make room in your backpack.",
 	["quest.set.full"] = "You have today's contracts done already.",
 	["quest.reroll.atBoard"] = "The second swap is at the Notice Board in town.",
 	["quest.chest.ready"] = "Daily chest ready!",
