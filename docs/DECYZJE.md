@@ -6798,3 +6798,7 @@
 - `SpawnPoint` to niewidoczny znacznik (był żółtym kwadratem neonu pod graczem po każdym przybyciu).
 - Właściciel: w odliczaniu rundy areny nikt nie chodzi (`StatService.SetHeld`: prędkość 0, bez skoków umiejętnościami);
   tytuł karty po walce zawija się do drugiej linii, a na telefonie pokazuje bossa bez przydomka.
+
+- **2026-12-15 styl-R01 (wzorzec stylu):** właściciel wybrał kierunek C „Chłodny zmierzch” jako styl całej gry. Biblia
+  `docs/wyglad/STYL.md`, presety `Data/Maps` `LIGHT.stylC` / `stylCNight` (mapy przechodzą na nie przy przebudowie,
+  najpierw miasto). Teren nigdy płaski: wyżyny, przełęcze, przejścia pod górą, gęste osady, mury za terenem.

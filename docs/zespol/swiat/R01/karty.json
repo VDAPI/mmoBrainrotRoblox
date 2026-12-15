@@ -1,0 +1,29 @@
+{
+ "id": "swiat-R01",
+ "tytul": "Otwarty świat: szkic v2 (więcej dróg)",
+ "obszar": "swiat",
+ "data": "2026-12-15",
+ "opis": "Po Twoich uwagach do v1: 7 przejść między krainami zamiast 3, pętle, boczne drogi i ścieżki w każdej krainie, większe krainy, miejsce na 3 przyszłe krainy. Do tego droga w 3D (szary szkic z Blendera). Mapy otwieraj w pełnym rozmiarze, żeby czytać małe napisy.",
+ "karty": [
+  {"id": "swiat.szkic", "dzial": "Świat", "tytul": "Mapa świata v2", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v2",
+   "opis": "Krainy w tej samej kolejności. Między nimi 7 przejść: 3 główne trakty (Wilczy Wąwóz, Spalony Bród, Popielne Schody) i 4 boczne (Ścieżka Przemytników, Stara Sztolnia, Wiszący Most, Szlak Olbrzymów). Na brzegach miejsce na Wybrzeże Mgieł, Zachodnie Bagniska i Wschodnie Stepy.",
+   "zmiana": "v1 miał jedną drogę między krainami i małe krainy. Teraz krainy są 3–4× większe od dzisiejszych, każda ma pętle i ścieżki.",
+   "gdzie": "Cały świat.", "obrazy": ["../img/v2/swiat_v2.png"]},
+  {"id": "swiat.laki", "dzial": "Świat", "tytul": "Szepczące Łąki: drogi", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Miasto w środku, z 4 bram wychodzą drogi. Trakt na zachód do Wilczego Wąwozu, na wschód Kupiecki Trakt do Obozu Bandytów. Pętla na południe przez Wieś Młyńską, Krucze Pole i Przystań Rybaka. Ścieżki: przez Kryjówkę Przemytników do Boru i Starą Sztolnią do Pustkowi.",
+   "gdzie": "Łąki, lvl 1–20.", "obrazy": ["../img/v2/laki.png"]},
+  {"id": "swiat.bor", "dzial": "Świat", "tytul": "Mroczny Bór: drogi", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Od Wilczego Wąwozu trakt przez Osadę Leśną i Serce Puszczy do Mglistego Rozstaju, stąd do Spalonego Brodu. Pętle na zachód (Nawiedzone Ruiny, Trolle Bagno, Wiedźmie Moczary) i na północ (Krwawe Urwiska, Grobowiec Morvane, Wiszący Most).",
+   "gdzie": "Bór, lvl 20–45.", "obrazy": ["../img/v2/bor.png"]},
+  {"id": "swiat.pustkowia", "dzial": "Świat", "tytul": "Spalone Pustkowia: drogi", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Wulkan w środku, rzeki lawy dzielą krainę. Trakt z Oazy Karawan okrąża wulkan przez Spalone Ruiny i Szlak Popiołu do Popielnych Schodów. Odnogi do Obozu Orków, Pól Golemów, Wydm Skorpionów, Turni Wywern i Grobowców.",
+   "gdzie": "Pustkowia, lvl 45–70.", "obrazy": ["../img/v2/pustkowia.png"]},
+  {"id": "swiat.szczyty", "dzial": "Świat", "tytul": "Lodowe Szczyty: drogi", "autor": "Dyrektor świata", "etap": "Koncepcja", "wersja": "v1",
+   "opis": "Dwa wejścia: Popielne Schody (lvl 70) i Szlak Olbrzymów z Boru (lvl 75). Trakt przez Obóz Traperów i Przełęcz Olbrzymów do Iglicy Wyrmów, pętla na zachód przez jezioro, tundrę i Smoczą Świątynię, na wschód przez Zbocza Yeti i Skały Harpii.",
+   "gdzie": "Szczyty, lvl 70–100.", "obrazy": ["../img/v2/szczyty.png"]},
+  {"id": "swiat.droga", "dzial": "Świat", "tytul": "Droga w 3D (szary szkic)", "autor": "Teren-kompozytor", "etap": "Koncepcja", "wersja": "v2",
+   "opis": "Ten sam pomysł co rysunek z góry, ale jako scena z Blendera: z oczu gracza, z kamery gry, przy expowisku i z góry. Po lewej klify, po prawej gęsty las, obóz 7 goblinów przy drodze, wataha 6 wilków przy legowisku i druga idąca traktem, most, posterunek z wozem, boczna ścieżka na półkę z elitą i skrzynią. To szary szkic układu, nie gotowa grafika.",
+   "zmiana": "v1 był tylko rysunkiem z góry, z którego nie dało się ocenić odczucia. Więcej potworów w grupach.",
+   "gdzie": "Wzór dla każdej krainy.", "obrazy": ["../img/v2/droga-3d/1_oczami_gracza_podpisy.png", "../img/v2/droga-3d/2_kamera_gry_podpisy.png", "../img/v2/droga-3d/3_expowisko_wilkow_podpisy.png", "../img/v2/droga-3d/4_z_lotu_ptaka_podpisy.png"]}
+ ]
+}
