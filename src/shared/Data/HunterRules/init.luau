@@ -1,22 +1,24 @@
 --!strict
 -- Hunter A (docs/zespol/drzewka, lowca/A/PROJEKT.md): the rules of the Hunter's direction mechanics, one module each:
 -- Focus (the Marksman: standing still charges the next shot), Momentum (the Skirmisher: moving charges it), Snare
--- (the Trapper's Hunter's Snare and "your snares"), Falcon (the Falconer's permanent falcon and Dive), Trophies (the
--- bound weekly currency of Elites) and Marksman (the Marksman's node effects). Every rule works only while its hook is
--- above 0 (CombatService.Hook): a character without the nodes plays as before. Numbers only here
--- (tools/balance_reasons.luau "HunterRules/*").
+-- (the Trapper's Hunter's Snare and "your snares"), Trapper (the Trapper's venom: the tip poison's stacks), Falcon (the
+-- Falconer's permanent falcon and Dive), Trophies (the bound weekly currency of Elites) and Marksman (the Marksman's
+-- node effects). Every rule works only while its hook is above 0 (CombatService.Hook): a character without the nodes
+-- plays as before. Numbers only here (tools/balance_reasons.luau "HunterRules/*").
 
 local Falcon = require("@self/Falcon")
 local Focus = require("@self/Focus")
 local Marksman = require("@self/Marksman")
 local Momentum = require("@self/Momentum")
 local Snare = require("@self/Snare")
+local Trapper = require("@self/Trapper")
 local Trophies = require("@self/Trophies")
 
 return table.freeze({
 	Focus = Focus,
 	Momentum = Momentum,
 	Snare = Snare,
+	Trapper = Trapper,
 	Falcon = Falcon,
 	Trophies = Trophies,
 	Marksman = Marksman,
@@ -43,6 +45,23 @@ return table.freeze({
 		snareMobile = "P3", -- Mobile Snares: Disengage leaves a snare where it took off
 		snareFortress = "P3", -- Fortress: the value = % less damage taken within fortressRadius of your snares (20)
 		snareTriple = "P3", -- Dense Snares: the value = snares Hunter's Snare lays (3)
+		-- the Trapper's venom (Trapper; Logic/HunterVenom, Services/HunterVenomService, CombatService's poisons), each
+		-- "on" above 0, the numbers in HunterRules.Trapper:
+		venomTips = "P6c", -- Venom Tips: A1, A2 and your snares add tip poison stacks (a crossbow 2)
+		contagion = "P6c", -- Contagion: a poisoned monster's death passes its stacks to the nearest
+		huntingGround = "P6c", -- Hunting Ground: in your snares' circles (and Toxic Clouds) enemies move slower
+		thrift = "P6c", -- Thrift: an enemy caught in your snare gives energy back
+		toxicologist = "P6c", -- Toxicologist: less damage from enemies carrying your poison (incoming modifier)
+		poisonCap = "P6c", -- Virulent Venom: the tip poison's stack limit 5 -> 8
+		venomBurst = "P6c", -- Venom Burst: the S3 hit spends your poison stacks for more damage
+		paralysis = "P6c", -- Paralysis: 5+ stacks of your poison slow
+		toxicCloud = "P6c", -- Toxic Cloud: A1 and A2 leave a cloud of venom
+		epidemic = "P6c", -- Epidemic: Contagion reaches 3 enemies
+		basilisk = "P6c", -- Basilisk Venom: on a boss your poisons do not run out
+		corrosive = "P6c", -- Corrosive Venom: enemies carrying your poison have less armour
+		reaper = "P6c", -- Reaper: poison ticks x2 under 25% HP
+		forestCure = "P6c", -- Forest Cure: a kill carrying your poison heals 3% max HP
+		plague = "P6c", -- keystone Plague: the tip poison jumps on by itself every 2 s; direct hits -35%
 		falconCompanion = "P4",
 		falconMark = "P4",
 		falconTalons = "P4",

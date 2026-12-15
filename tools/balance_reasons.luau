@@ -60,6 +60,7 @@ return {
 		{ path = "Data/HunterRules/Marksman" },
 		{ path = "Data/HunterRules/Momentum" },
 		{ path = "Data/HunterRules/Snare" },
+		{ path = "Data/HunterRules/Trapper" }, -- Hunter A P6c: the Trapper's venom
 		{ path = "Data/HunterRules/Trophies" },
 		{ path = "Data/ItemTraits", omit = LOOKS },
 		-- S134g: skill effects of Legendary and Mythic items (bp numbers and the ItemScore estimate); byId repeats `list`
@@ -9914,6 +9915,10 @@ return {
 			{
 				session = "2026-12-15",
 				why = "Łowca A P0: new rules of Focus, Momentum, Hunter's Snare, the falcon and Trophies (lowca/A/PROJEKT §1-3, §6); active only with their hooks",
+			},
+			{
+				session = "2026-12-15",
+				why = "Łowca A P6c: the Trapper's venom (Venom Tips, Virulent Venom, Venom Burst, Paralysis, Toxic Cloud, Basilisk, Corrosive, Reaper, Forest Cure, Plague; lowca/A/PROJEKT §2); active only with their hooks",
 			},
 		},
 		["Skills/Hunter:[huntersSnare]*"] = {

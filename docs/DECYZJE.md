@@ -7210,3 +7210,22 @@
   zmieści plecak, reszta przy następnym wejściu): prościej niż wizyta u stajennego i bez przedmiotów w migracji.
 
 - 2026-12-15 audyt wierzchowce P5 (przekazane przez koordynatora, rekomendacja audytu): atak podstawowy z siodła zsiada jak umiejętność (CombatService.tryBasicAttack, gdy cel w zasięgu). Zmienia DESIGN-15 §2 „Walka”. Trafienie od gracza nadal nie zrzuca. P1 (nowy wierzchowiec słabszy od konia) rozwiązują tiery: najsłabszy na max = następny na starcie; P3 (licznik pecha) = pewny drop po ceil(2/szansa) zabiciach.
+
+### Łowca A P6c: Truciciel / Traper, jad (2026-12-15)
+- Liczby w `Data/HunterRules/Trapper`, logika `Logic/HunterVenom` (spec `huntervenom`), zdarzenia
+  `Services/HunterVenomService`; każdy hook to „włączone > 0”, wartość węzła nie jest liczbą efektu. A1/A2/S3 = `role`
+  umiejętności obu pul (arrowRain/volley, piercingArrow/venomSnare; heartseeker/deadlyBolt).
+- Jadowe Groty (`venomTips`): główne trafienie A1/A2 daje stos trucizny grotów (12% ataku/stos, łuk 1, kusza 2, ten sam
+  wpis co Zatrute Groty); twoje sidła (P3: HunterSnares.onSpring) dają stosy złapanym bez odstępu 1 s.
+- Zjadliwy Jad (`poisonCap`) 5 → 8; Zaraza/Epidemia (`contagion`/`epidemic`) dokładają 1/3 cele do starego rozsiewu
+  po śmierci; Leśny Lek (`forestCure`) 3% max HP raz na zabójstwo; Paraliż (`paralysis`) od 5 stosów twoich trucizn
+  spowolnienie 30% na 2 s; Żrący Jad (`corrosive`) `armorBreak` 15% (enemyArmor) na czas trucizny.
+- Łowisko (`huntingGround`): wyzwolone sidło zostawia krąg na 4 s (Trująca Chmura też jest kręgiem), w nim −30% ruchu;
+  Oszczędność (`thrift`): 5 energii za złapanego, max 3; Toksykolog (`toxicologist`): −15% od zatrutego (IncomingModifier).
+- Wybuch Jadu (`venomBurst`): główne trafienie S3 zdejmuje wszystkie twoje trucizny z celu, +12%/stos (max 8 stosów).
+  Trująca Chmura (`toxicCloud`): 1. trafienie rzutu A1/A2 zostawia chmurę 5 m na 4 s, stos co 1 s.
+- Jad Bazyliszka (`basilisk`): na bossie/Elicie II do 60 m twoje trucizny nie wygasają (co 1 s +1 s). Żniwiarz (`reaper`):
+  tik trucizny pod 25% HP potworu drugi raz (własna liczba). ★ Plaga (`plague`): co 2 s każdy nosiciel grotów przekazuje
+  2 stosy najbliższemu niezatrutemu potworowi w 8 m (max 10 nosicieli); wada: bezpośrednie trafienia −35%.
+- Kolory VFX: zieleń jadu (#7ACB3A, jaśniejsza mgła, mech kręgu), bez czerwieni. Dopiski poza pakietem: Context (1 wiersz
+  groty), Movement.fire (zdarzenie sideł), HunterSnares.onSpring, CombatFxController („venom”, „venomJump”).
