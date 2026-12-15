@@ -368,6 +368,12 @@ T.describe("Guild recruitment and absent leader (2026-12-15, audyt-spolecznosc)"
 		T.expect(log[#log].k).toBe("claim")
 	end)
 
+	T.it("last seen reads today, yesterday, days and the absence mark", function()
+		T.expect({ Guild.seenText(1000, 1000 + 3600) }).toEqual({ "guild.seen.today", 0, false })
+		T.expect({ Guild.seenText(0, 86400 + 5) }).toEqual({ "guild.seen.yesterday", 1, false })
+		T.expect({ Guild.seenText(0, 30 * 86400) }).toEqual({ "guild.seen.days", 30, true })
+	end)
+
 	T.it("the hand-over is written in the log", function()
 		local g = sample()
 		assert(Guild.transfer(g, LEADER, OFFICER))

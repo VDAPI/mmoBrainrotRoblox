@@ -5,6 +5,9 @@
 -- Owner 2026-11-10 ("too much text, things covering each other, nothing folds"), UI package C's window parts: the form
 -- scrolls in the window (Window.Parts `Scroll`) and "Found the guild" is its pinned footer, so the button stays in
 -- reach on a short screen.
+-- 2026-12-15 (audyt-spolecznosc guild members P7): the banner is picked here already (the emblems and colours open at
+-- guild level 1, a row each) and the preview shows the tag as it stands over the head, "[emblem TAG] Name" in the
+-- banner's colour.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +15,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
+local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -26,12 +30,16 @@ local Window = require(script.Parent.Parent.Components.Window)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
+
 local Rules = GuildSkills.Rules
 
 local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 	local name = scope:Value("")
 	local tag = scope:Value("")
 	local busy = scope:Value(false)
+	local emblem = scope:Value(GuildBanners.DEFAULT_EMBLEM)
+	local colour = scope:Value(GuildBanners.DEFAULT_COLOUR)
 	local level = State.Value({ "character", "level" })
 	local gold = State.Value({ "character", "gold" })
 
@@ -95,7 +103,13 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		end
 		busy:set(true)
 		task.spawn(function()
-			local ok, err = Net.Invoke("GuildCreate", Fusion.peek(name), string.upper(Fusion.peek(tag)))
+			local ok, err = Net.Invoke(
+				"GuildCreate",
+				Fusion.peek(name),
+				string.upper(Fusion.peek(tag)),
+				Fusion.peek(emblem),
+				Fusion.peek(colour)
+			)
 			busy:set(false)
 			if ok then
 				Sounds.play("levelUp")
@@ -105,6 +119,56 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 				NetCall.fail(err)
 			end
 		end)
+	end
+
+	-- one row of choices (emblems or colours open at guild level 1)
+	local function choices(order: number, list: { any }, selected: Fusion.Value<string>, isColour: boolean): Instance
+		local buttons = {}
+		for i, item in list do
+			if item.level > 1 then
+				continue
+			end
+			table.insert(
+				buttons,
+				scope:New("TextButton")({
+					LayoutOrder = i,
+					Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+					AutoButtonColor = false,
+					BackgroundColor3 = if isColour then Color3.fromHex(item.hex) else Theme.Paper.Raised,
+					Text = if isColour then "" else item.glyph,
+					TextSize = Theme.TextSize.Large,
+					TextColor3 = Theme.Paper.Heading,
+					FontFace = Theme.Fonts.BodyBold,
+					[OnEvent("Activated")] = function()
+						selected:set(item.id)
+					end,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						scope:New("UIStroke")({
+							Thickness = 3,
+							Color = Theme.Paper.Heading,
+							Transparency = scope:Computed(function(use): number
+								return if use(selected) == item.id then 0 else 1
+							end),
+						}),
+					},
+				})
+			)
+		end
+		return scope:New("Frame")({
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch + 6),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 8),
+				}),
+				buttons :: any,
+			},
+		})
 	end
 
 	local content = {
@@ -140,15 +204,32 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			Text = scope:Computed(function(use): string
 				local t = string.upper(use(tag))
 				local n = use(name)
-				return if t ~= "" and n ~= "" then Text.get(use, "guild.found.preview", { tag = t, name = n }) else ""
+				local glyph = GuildBanners.emblem(use(emblem)).glyph
+				return if t ~= "" and n ~= ""
+					then Text.get(use, "guild.found.preview", { tag = `{glyph} {t}`, name = n })
+					else ""
 			end),
 			FontFace = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Large,
-			TextColor3 = Theme.Paper.Heading,
+			TextColor3 = scope:Computed(function(use): Color3
+				return Color3.fromHex(GuildBanners.colour(use(colour)).hex)
+			end),
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}),
-		requirement(5, "guild.found.level", { level = Rules.createLevel }, levelOk),
-		requirement(6, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
+		scope:New("TextLabel")({
+			LayoutOrder = 5,
+			Size = UDim2.new(1, 0, 0, 22),
+			BackgroundTransparency = 1,
+			Text = Text.T(scope, "guild.found.banner"),
+			FontFace = Theme.Fonts.BodyMedium,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		}),
+		choices(6, GuildBanners.EMBLEMS, emblem, false),
+		choices(7, GuildBanners.COLOURS, colour, true),
+		requirement(8, "guild.found.level", { level = Rules.createLevel }, levelOk),
+		requirement(9, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
 	}
 	return {
 		Content = content,

@@ -1146,6 +1146,14 @@ function Guild.claim(guild: GuildData?, key: string, now: number): (boolean, str
 	return true, nil
 end
 
+-- The "last seen" of an offline member for the list: (locale key, whole days ago, away claimDays or longer).
+-- Keys "guild.seen.today" / ".yesterday" / ".days" ({n}).
+function Guild.seenText(lastSeen: number, now: number): (string, number, boolean)
+	local days = math.max(0, math.floor((now - lastSeen) / DAY))
+	local key = if days < 1 then "guild.seen.today" elseif days < 2 then "guild.seen.yesterday" else "guild.seen.days"
+	return key, days, days >= R.claimDays
+end
+
 -- Members sorted for display: rank, then level (desc), then name.
 function Guild.sortedKeys(guild: GuildData): { string }
 	local keys = {}

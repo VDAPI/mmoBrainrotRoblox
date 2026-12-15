@@ -14,6 +14,7 @@ local Goals = require(script.Goals)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Members = require(script.Members)
+local NoGuild = require(script.NoGuild)
 local Overview = require(script.Overview)
 local Settings = require(script.Settings)
 local Skills = require(script.Skills)
@@ -34,6 +35,9 @@ local STRIP = WindowFrame.tabStrip(true).height
 export type Props = {
 	ShowModal: (spec: any) -> (),
 	Tab: Fusion.Value<string>,
+	-- 2026-12-15 (audyt-spolecznosc guild members): the member menu's actions and "Show the way" (GuildController)
+	Actions: Members.Actions?,
+	GuideToGuildmaster: (() -> ())?,
 }
 
 local function GuildWindow(scope: Scope, props: Props): Fusion.Child
@@ -48,7 +52,7 @@ local function GuildWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		local tab = use(props.Tab)
 		if tab == "members" then
-			return Members(s, props.ShowModal)
+			return Members(s, props.ShowModal, props.Actions)
 		elseif tab == "goals" then
 			return Goals(s)
 		elseif tab == "bank" then
@@ -65,14 +69,23 @@ local function GuildWindow(scope: Scope, props: Props): Fusion.Child
 	local loading = scope:Computed(function(use): boolean
 		return use(guildId) ~= nil
 	end)
+	-- 2026-12-15 (audyt-spolecznosc guild members P1/P8, window P3): without a guild the founding card, the invitations
+	-- and the guild board (GuildWindow/NoGuild)
+	local noGuild = scope:Computed(function(use, s: Scope): Instance?
+		if use(hasGuild) or use(loading) then
+			return nil
+		end
+		return NoGuild(s, { ShowModal = props.ShowModal, GuideToGuildmaster = props.GuideToGuildmaster })
+	end)
 	return {
+		noGuild :: any,
 		InfoLine.new(scope, {
 			Name = "NoGuild",
 			Position = UDim2.fromOffset(0, 100), -- the middle of the old 200 px message
 			AnchorPoint = Vector2.new(0, 0.5),
 			Center = true,
 			Visible = scope:Computed(function(use): boolean
-				return not use(hasGuild)
+				return not use(hasGuild) and use(loading)
 			end),
 			Text = scope:Computed(function(use): string
 				return Text.get(use, if use(loading) then "guild.loading" else "guild.noneInfo.short")
