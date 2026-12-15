@@ -191,7 +191,7 @@ local Definitions: { [string]: Definition } = {
 	FishingResult = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } }, -- (sessionId, hits)
 	CancelFishing = { kind = "event", dir = "c2s", rate = 2, args = {} },
 	UsePortal = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string?" } }, -- (portal id, area id?) S22
-	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId) shows the loading screen, (nil) hides it
+	MapTransition = { kind = "event", dir = "s2c" }, -- (mapId, reason?) shows the loading screen, (nil) hides it
 	-- Own map marks (S25): (map, x, z, icon id) map-relative studs / (index); answer (ok, errorKey?)
 	MapMarkAdd = { kind = "function", dir = "c2s", rate = 2, args = { "string", "number", "number", "string" } },
 	MapMarkRemove = { kind = "function", dir = "c2s", rate = 4, args = { "integer" } },

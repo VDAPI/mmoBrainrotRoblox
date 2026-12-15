@@ -1802,6 +1802,20 @@ return {
 	["tip.8"] = "Bossa można pokonać raz dziennie na postać. Reset o północy UTC.",
 	["tip.9"] = "Depozyt jest wspólny dla wszystkich postaci na koncie.",
 	["tip.10"] = "W żółtych strefach walczyć mogą tylko gracze z włączonym PvP.",
+	-- start-R02 wczytywanie: the beginner pool of the loading tips (Gate/Data, up to level 15), touch twins without
+	-- PC keys, the respawn notice (audit P4, P8)
+	["tip.start.1"] = "Questy prowadzą Cię przez pierwsze poziomy.",
+	["tip.start.2"] = "Złoty ! nad głową postaci oznacza nowy quest.",
+	["tip.start.3"] = "Łup z worka podnosisz klawiszem F.",
+	["tip.start.3.touch"] = "Po walce podejdź do worka z łupem i go podnieś.",
+	["tip.start.4"] = "Plecak otwierasz klawiszem B. Sprawdzaj go po walce.",
+	["tip.start.4.touch"] = "Po walce zajrzyj do plecaka: łup bywa lepszy od Twojego.",
+	["tip.start.5"] = "M otwiera mapę świata.",
+	["tip.start.6"] = "Nowe umiejętności otwierają się z kolejnymi poziomami.",
+	["tip.start.7"] = "W strefie bezpiecznej nikt Cię nie zaatakuje.",
+	["tip.start.8"] = "Expowiska mają poziomy. Szukaj tych dla siebie.",
+	["tip.start.9"] = "Mikstury pijesz w walce: Z życie, X manę lub energię.",
+	["loading.respawn"] = "Odradzasz się…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: lista map (✓ = zbudowana)",

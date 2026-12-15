@@ -207,7 +207,9 @@ end
 
 local warnedRig = false
 
-local function spawnModel(player: Player, at: CFrame?, mapId: string?)
+-- `reason` goes with MapTransition (start-R02 wczytywanie): "enter" (the world's entry, under the join screen) or
+-- "respawn" (a death respawn: a short "Respawning..." instead of the map's road sign).
+local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: string?)
 	local rt = runtime(player)
 	rt.spawnToken += 1
 	local token = rt.spawnToken
@@ -220,7 +222,7 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?)
 	local map = mapId or loc.map
 	if not at and WorldService.IsBuilding(map) then
 		-- S45: saved in a region still building in the background: wait for it (the loading screen is up)
-		Net.Fire(player, "MapTransition", map)
+		Net.Fire(player, "MapTransition", map, reason)
 		WorldService.WaitBuilt(map, 45)
 		if rt.spawnToken ~= token or player.Parent ~= Players then
 			return
@@ -246,7 +248,7 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?)
 		PlayerStateService.Set(player, { "character", "location", "map" }, map)
 	end
 
-	Net.Fire(player, "MapTransition", map)
+	Net.Fire(player, "MapTransition", map, reason)
 	pcall(function()
 		player:RequestStreamAroundAsync(cframe.Position, 8)
 	end)
@@ -310,7 +312,7 @@ end
 -- Spawns a fresh model for the active character (death respawn, /tp fallback) at `at` on `mapId`. Yields.
 function CharacterService.Respawn(player: Player, at: CFrame?, mapId: string?)
 	if PlayerStateService.GetPhase(player) == "playing" then
-		spawnModel(player, at, mapId)
+		spawnModel(player, at, mapId, "respawn")
 	end
 end
 
@@ -488,9 +490,9 @@ local function playCharacter(player: Player, slot: number, spawn: { map: string,
 
 	rt.playStartedAt = os.clock()
 	if spawn then
-		task.spawn(spawnModel, player, spawn.at, spawn.map)
+		task.spawn(spawnModel, player, spawn.at, spawn.map, "enter")
 	else
-		task.spawn(spawnModel, player, nil)
+		task.spawn(spawnModel, player, nil, nil, "enter")
 	end
 	CharacterService.CharacterEntered:Fire(player, character)
 	log:info("%s entered the world as '%s'", player.Name, character.name)
