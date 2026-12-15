@@ -1370,20 +1370,29 @@ local function buildFull(item: ItemInstance, def: ItemDef?, c: Ctx, lang: string
 		end
 	end
 
-	-- Value and context price
-	local value = ItemValue.value(item, d)
-	local valueText = Locale.T("tooltip.value", { price = gold(value) }, lang)
-	if item.n > 1 then
-		valueText ..= " " .. Locale.T("tooltip.valueEach", { price = gold(value // item.n) }, lang)
+	-- Value and context price. Shop audit 2026-12-15 (P6): at an open merchant one line, "Sells for" (the same number
+	-- as the value, ItemValue.sellPrice); elsewhere the value.
+	local sells = c.shopEntry == nil and c.merchantOpen == true and ItemValue.canSell(item, d)
+	if not sells then
+		local value = ItemValue.value(item, d)
+		local valueText = Locale.T("tooltip.value", { price = gold(value) }, lang)
+		if item.n > 1 then
+			valueText ..= " " .. Locale.T("tooltip.valueEach", { price = gold(value // item.n) }, lang)
+		end
+		b.add("value", valueText, "dark", { font = "bold" })
 	end
-	b.add("value", valueText, "dark", { font = "bold" })
 	if c.shopEntry then
 		local price = ShopPrice.unit(c.shopEntry, c.level or 1, c.potionDiscount, c.shop)
 		b.add("price", Locale.T("tooltip.buyPrice", { price = gold(price) }, lang), "dark", { font = "bold" })
 	elseif not ItemValue.canSell(item, d) then
 		b.add("noSell", Locale.T("tooltip.noSell", nil, lang), "bad")
 	elseif c.merchantOpen then
-		b.add("sellFor", Locale.T("tooltip.sellFor", { price = gold(ItemValue.sellPrice(item, d)) }, lang), "good")
+		local price = ItemValue.sellPrice(item, d)
+		local sellText = Locale.T("tooltip.sellFor", { price = gold(price) }, lang)
+		if item.n > 1 then
+			sellText ..= " " .. Locale.T("tooltip.valueEach", { price = gold(price // item.n) }, lang)
+		end
+		b.add("sellFor", sellText, "good")
 	end
 
 	-- S68: how to open the details of a row (only when the caller says which input is used).

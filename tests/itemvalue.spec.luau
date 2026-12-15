@@ -154,10 +154,12 @@ T.describe("TooltipModel (S31)", function()
 	T.it("every item gets a value line and no raw keys in both languages", function()
 		for id in Items.byId do
 			for _, lang in { "pl", "en" } do
-				local text = texts(sample(id), { lang = lang, merchantOpen = true })
-				if not string.find(text, if lang == "pl" then "Wartość:" else "Value:", 1, true) then
+				-- shop audit 2026-12-15 (P6): at a merchant "Sells for" stands in for the value of a sellable item
+				local away = texts(sample(id), { lang = lang })
+				if not string.find(away, if lang == "pl" then "Wartość:" else "Value:", 1, true) then
 					error(`{id}: no value line`)
 				end
+				local text = texts(sample(id), { lang = lang, merchantOpen = true })
 				if string.find(text, "tooltip%.") or string.find(text, "itemCat%.") then
 					error(`{id}: raw key in {text}`)
 				end

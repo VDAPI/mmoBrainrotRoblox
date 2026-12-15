@@ -83,8 +83,7 @@ local Definitions: { [string]: Definition } = {
 	SetMounted = { kind = "function", dir = "c2s", rate = 4, args = { "boolean" }, toggle = true }, -- S96: (true = mount, false = dismount) -> (ok, errKey?)
 	MountUpgrade = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id) at the stablemaster, S97
 	MountSetActive = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (mount id), S97
-	-- S20: quick sell (npcId, max rarity 1..2), item lock (backpack index)
-	SellAll = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer" } },
+	-- S20: item lock (backpack index)
 	ToggleLock = { kind = "function", dir = "c2s", rate = 6, args = { "integer" } },
 	AdminClient = { kind = "event", dir = "s2c" }, -- (action, arg?) client-side admin helpers: "mapcache", "perf" (S20), "town" (S21), "portalpick", "anim" (S22), "nav", "navdebug" (S25)
 	AdminRun = { kind = "function", dir = "c2s", rate = 6, args = { "string", "table" } }, -- (command, args) dev panel, admins only (S23)
@@ -134,7 +133,9 @@ local Definitions: { [string]: Definition } = {
 	Buy = { kind = "function", dir = "c2s", rate = 6, args = { "string", "string", "integer" }, repeatable = true }, -- (npcId, itemId, n)
 	BuySet = { kind = "function", dir = "c2s", rate = 1, args = { "string", "table" } }, -- (npcId, { entry key }) class vendor's "Buy upgrades", all or nothing
 	Sell = { kind = "function", dir = "c2s", rate = 8, args = { "string", "table" } }, -- (npcId, { index }); S134f: 4 → 8
-	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "integer" } }, -- (npcId, buyback index)
+	-- shop audit 2026-12-15: (npcId, sold item uid); "Sell junk" sells through Sell (SellAll is gone)
+	Buyback = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } },
+	Refund = { kind = "function", dir = "c2s", rate = 4, args = { "string", "string" } }, -- (npcId, purchase uid), 5 min
 	HealMe = { kind = "function", dir = "c2s", rate = 2, args = { "string" } },
 	ResetLevelExp = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- owner 2026-12-08: (npcId) the Monk of Oblivion
 	BuyExpFreeze = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- owner 2026-12-11: (npcId, option id) the monk's timed EXP freeze

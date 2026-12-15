@@ -15,6 +15,8 @@
 -- touch tooltip of the selected item no longer covers "Załóż" / "Użyj" in either home. The bar stays the panel's own
 -- (not Components/Window's Footer): the character window shows the same panel in a column, and on an 844x390 phone
 -- under the 58-px top bar a window footer would take the second slot row.
+-- Shop audit 2026-12-15 (P4): on touch, while a trader's Sell tab has backpack items marked, the action bar starts with
+-- the sale (the coin and the total, "Sprzedaj (n)"), so a phone sells without switching back to the shop.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +30,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemTooltip = require(script.Parent.Parent.Components.ItemTooltip)
+local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Products = require(ReplicatedStorage.Shared.Data.Products)
@@ -211,6 +214,71 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 		return if item then Items.get(item.id) else nil
 	end)
 
+	-- Shop audit 2026-12-15 (P4): the marked items' count and total (DragDrop.Marked: "inv:N" -> uid)
+	local marked = scope:Computed(function(use): { n: number, gold: number }
+		local inv = use(inventory) or {}
+		local n, total = 0, 0
+		for slotId, uid in use(DragDrop.Marked) do
+			local item = inv[string.sub(slotId, 5)]
+			if item and item.uid == uid then
+				n += 1
+				total += ItemValue.sellPrice(item)
+			end
+		end
+		return { n = n, gold = total }
+	end)
+	local sellText = scope:Computed(function(use): string
+		return Text.get(use, "shop.sellMarked", { n = use(marked).n })
+	end)
+	local sellBar = scope:New("Frame")({
+		Name = "Sell",
+		LayoutOrder = 0,
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(0, use(buttonHeight))
+		end),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(touch) and use(marked).n > 0
+		end),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 6),
+			}),
+			CurrencyIcon(scope, { Currency = "gold", Size = UDim2.fromOffset(20, 20), LayoutOrder = 1 }),
+			scope:New("TextLabel")({
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return Format.number(use(marked).gold)
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Heading,
+			}),
+			Button(scope, {
+				LayoutOrder = 3,
+				Text = sellText,
+				Variant = "primary",
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(buttonWidth, use(buttonHeight))
+				end),
+				TextSize = Theme.TextSize.Small,
+				OnClick = function()
+					local sell = DragDrop.SellMarked
+					if sell then
+						sell()
+					end
+				end,
+			}),
+		},
+	})
+
 	-- Actions for the selected slot
 	-- Scrolls sideways when the panel is narrower than the visible buttons (touch, character window); on touch the
 	-- bar is one button high and its thin scroll bar lies over the buttons' lower edge (GearLayout.backpack).
@@ -235,6 +303,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, Theme.Padding.Small),
 			}),
+			sellBar,
 			actionButton(
 				1,
 				"inventory.action.equip",

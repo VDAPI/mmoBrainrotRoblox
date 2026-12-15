@@ -235,6 +235,8 @@ function AccountSchema.characterTemplate(): CharacterData
 		-- S126: the ranked arena (Data/Arena.ELO.start); no migration, reconcile adds it to older characters
 		arena = ArenaRules.emptyState(),
 		visitedMaps = { [Config.StartingMap] = true },
+		buyback = {}, -- shop audit 2026-12-15 (Logic/ShopSell; reconcile, no migration)
+		bought = {},
 		mapMarks = {},
 		-- S96: no migration; reconcile adds owned = {} and riding = false to older characters
 		mounts = { owned = {}, active = nil, riding = false },

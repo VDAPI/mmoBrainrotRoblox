@@ -23,16 +23,21 @@
 -- corner and ▲ (better than worn) or = (as good); "Buy upgrades" (n pcs · sum beside it) buys the best ▲ per slot of the shown tiers
 -- in one step after one question (remote BuySet); a line with its "i" says better gear comes from loot and the Great
 -- Forge; a price the player cannot pay is red (and "Buy" is off).
+-- Shop audit 2026-12-15 (Logic/ShopSell): two tabs. Sell has "Sell junk ▸" (a preview: Common / Unique gear and
+-- sell-only parts as tiles to untick, upgraded and once-worn gear unticked), the marked tiles and, under them, "Recently
+-- sold ↶ n/20" (buy back with one button; valuable items pinned first) with the purchases of the last 5 minutes that
+-- can be returned ("Return"). Every price is the coin and the number. With the window open a right-click on a backpack
+-- item sells it (DragDrop); on touch the backpack's action bar carries the sale of the marked items (BackpackPanel).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Components.Button)
+local CurrencyIcon = require(script.Parent.Parent.Components.CurrencyIcon)
 local Device = require(script.Parent.Parent.Device)
 local DragDrop = require(script.Parent.Parent.DragDrop)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
-local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemTooltip = require(script.Parent.Parent.Components.ItemTooltip)
@@ -43,10 +48,10 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
-local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local SelectableSlot = require(script.Parent.Parent.Components.SelectableSlot)
 local ShopGroups = require(ReplicatedStorage.Shared.Logic.ShopGroups)
 local ShopPrice = require(ReplicatedStorage.Shared.Logic.ShopPrice)
+local ShopSell = require(ReplicatedStorage.Shared.Logic.ShopSell)
 local Shops = require(ReplicatedStorage.Shared.Data.Shops)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -70,25 +75,125 @@ export type Props = {
 	Guide: (npcId: string) -> (),
 }
 
-local ROW = 76 -- buyback rows
+local TRADE_ROW = 60 -- the rows of "Recently sold" (buy back, return)
+local TRADE_SLOT = 48
+local TICK = 5 -- seconds between checks whether a buyback or a refund ran out
 local SELL_RETRY = 0.3 -- S134f: pause before a rate-limited single sale is retried as one batch (seconds)
 -- FIX 2026-10-14: the buy bar under the Buy list.
 local BUY_BAR = GearLayout.NPC_SHOP.buyBar
-
--- Highest rarity the "sell all" buttons may include (S30: the `quickSell` rarities, Common and Unique).
-local QUICK_SELL_MAX = Rarities.COMMON
-for _, rarity in Rarities.list do
-	if rarity.quickSell then
-		QUICK_SELL_MAX = math.max(QUICK_SELL_MAX, rarity.id)
-	end
-end
 
 -- The (Common, +0) item an entry sells: the same instance the price and the tooltip are computed from.
 local function preview(entry: Shops.Entry): Types.ItemInstance
 	return ItemValue.entryItem(entry)
 end
 
-local invoke = NetCall.invokeExtra
+local invoke = NetCall.invoke
+
+-- Shop audit 2026-12-15 (P6): a price is the coin and the number, whole up to 99 999, then short as on the shelf.
+local function goldText(use: Fusion.Use, n: number): string
+	if n < 100000 then
+		return Format.number(n)
+	end
+	return Format.short(n, Text.get(use, "format.decimal"))
+end
+
+local function goldChip(
+	s: Scope,
+	amount: Fusion.UsedAs<number>,
+	color: Fusion.UsedAs<Color3>?,
+	position: UDim2?,
+	order: number?
+): Instance
+	return s:New("Frame")({
+		Name = "Price",
+		LayoutOrder = order or 0,
+		Position = position,
+		Size = UDim2.fromOffset(0, 24),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		[Children] = {
+			s:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 4),
+			}),
+			CurrencyIcon(s, { Currency = "gold", Size = UDim2.fromOffset(20, 20), LayoutOrder = 1 }),
+			s:New("TextLabel")({
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = s:Computed(function(use): string
+					return goldText(use, use(amount))
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = color or Theme.Paper.Heading,
+			}),
+		},
+	})
+end
+
+-- One row of "Recently sold": the item, its name, the price (red when there is not enough gold) and the button
+-- (Buy back / Return). A pinned (valuable) entry has a brass frame.
+local function tradeRow(
+	s: Scope,
+	use: Fusion.Use,
+	order: number,
+	item: Types.ItemInstance,
+	price: number,
+	buttonKey: string,
+	affordable: boolean,
+	pinned: boolean,
+	run: () -> ()
+): Instance
+	local name = ItemText.get(use, item.id, item.up, item.el)
+	return s:New("Frame")({
+		Name = "Trade",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, TRADE_ROW),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 0.4,
+		[Children] = {
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			(if pinned then s:New("UIStroke")({ Color = Theme.Brass.Frame, Thickness = 1 }) else nil) :: any,
+			ItemSlot(s, {
+				SlotId = `view:trade:{item.uid}`,
+				Item = item,
+				Size = TRADE_SLOT,
+				Position = UDim2.fromOffset(6, (TRADE_ROW - TRADE_SLOT) / 2),
+				TooltipCtx = { hints = false, merchantOpen = false },
+			}),
+			s:New("TextLabel")({
+				Position = UDim2.fromOffset(TRADE_SLOT + 14, 6),
+				Size = UDim2.new(1, -(TRADE_SLOT + 150), 0, 24),
+				BackgroundTransparency = 1,
+				Text = if item.n > 1 then `{name} ×{item.n}` else name,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = ItemText.rarityName(item.rarity, "paper"),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			goldChip(
+				s,
+				price,
+				if affordable then Theme.Paper.Heading else Theme.Paper.Danger,
+				UDim2.fromOffset(TRADE_SLOT + 14, 32)
+			),
+			Button(s, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -6, 0.5, 0),
+				Size = UDim2.fromOffset(124, Theme.Size.MinTouch),
+				Text = Text.get(use, buttonKey),
+				TextSize = Theme.TextSize.Small,
+				Disabled = not affordable,
+				OnClick = run,
+			}),
+		},
+	})
+end
 
 -- S87: the entry's level or the potion's (Great 45, Mighty 70), the same expression as ShopService.buy.
 local function requiredLevelOf(entry: Shops.Entry): number
@@ -273,7 +378,29 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 	local tab = scope:Value(if canBuy then "buy" else "sell")
 	local inventory = State.Value({ "character", "inventory" })
 	local gold = State.Value({ "character", "gold" })
-	local buyback = State.Value({ "buyback" })
+	local buyback = State.Value({ "character", "buyback" })
+	local bought = State.Value({ "character", "bought" })
+	-- the time "Recently sold" was last filtered at: moved on only when an entry ran out (no rebuild every tick)
+	local now = scope:Value(os.time())
+	local function liveCount(at: number): number
+		return #ShopSell.live(Fusion.peek(buyback) or {}, at, Shops.BUYBACK_SECONDS)
+			+ #ShopSell.live(Fusion.peek(bought) or {}, at, Shops.REFUND_SECONDS)
+	end
+	local alive = true
+	table.insert(scope, function()
+		alive = false
+	end)
+	task.spawn(function()
+		while alive do
+			task.wait(TICK)
+			local at = os.time()
+			if alive and liveCount(at) ~= liveCount(Fusion.peek(now)) then
+				now:set(at)
+			end
+		end
+	end)
+	-- the "Sell junk" preview is open (its tiles join the marked ones)
+	local junkOpen = scope:Value(false)
 	-- FIX 2026-10-15: the marks live on the backpack slots ("inv:N" -> uid), shared through DragDrop.
 	local selected = DragDrop.Marked
 	selected:set({})
@@ -417,7 +544,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		for slotId, uid in use(selected) do
 			local item = inv[string.sub(slotId, 5)]
 			if item and item.uid == uid then
-				total += ItemRoll.sellPrice(item)
+				total += ItemValue.sellPrice(item)
 			end
 		end
 		return total
@@ -478,8 +605,8 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			local item = inv[key]
 			if item then
 				table.insert(indices, tonumber(key))
-				total += ItemRoll.sellPrice(item)
-				if Rarities.get(item.rarity).valuable then
+				total += ItemValue.sellPrice(item)
+				if ShopSell.valuable(item) then
 					valuable = true
 				end
 			end
@@ -521,31 +648,6 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		end
 	end
 
-	-- Quick sell (S20, S30): every Common (or Common and Unique) item, after a confirmation.
-	local function quickSell(maxRarity: number)
-		local id = Fusion.peek(npcId)
-		if not id then
-			return
-		end
-		props.ShowModal({
-			Title = Text.now("shop.sellAll.title"),
-			Message = Text.now("shop.sellAll.message"),
-			ConfirmText = Text.now("shop.sell"),
-			CancelText = Text.now("common.cancel"),
-			Variant = "danger",
-			OnConfirm = function(): (boolean, string?)
-				local ok, err, total = Net.Invoke("SellAll", id, maxRarity)
-				if ok then
-					selected:set({})
-					Sounds.play("click")
-					Toast.push(Text.now("shop.sold", { gold = Format.number(total or 0) }), "success")
-					return true, nil
-				end
-				return false, Text.now(err or "error.internal")
-			end,
-		})
-	end
-
 	local function sellSelected()
 		local keys = {}
 		for slotId in Fusion.peek(selected) do
@@ -554,17 +656,8 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		sellKeys(keys)
 	end
 
-	local function unmark(slotId: string)
-		local copy = table.clone(Fusion.peek(selected))
-		copy[slotId] = nil
-		selected:set(copy)
-	end
-
-	-- A click on a backpack slot while the Sell tab is open toggles its mark (locked items say why not).
-	DragDrop.MarkHandler = function(slotId: string): boolean
-		if Fusion.peek(tab) ~= "sell" then
-			return false
-		end
+	-- Toggles the mark of a backpack slot ("inv:N"); locked items say why not. False when the slot is empty.
+	local function toggleMark(slotId: string): boolean
 		local inv = Fusion.peek(inventory) or {}
 		local item = inv[string.sub(slotId, 5)]
 		if not item then
@@ -581,6 +674,30 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		selected:set(copy)
 		return true
+	end
+
+	-- Opens "Sell junk": its default tiles (not bound, not upgraded) are marked; closing keeps the marks.
+	local function toggleJunk()
+		local open = not Fusion.peek(junkOpen)
+		junkOpen:set(open)
+		if not open then
+			return
+		end
+		local copy = table.clone(Fusion.peek(selected))
+		for _, junk in ShopSell.junk(Fusion.peek(inventory) or {}) do
+			if junk.on then
+				copy[`inv:{junk.key}`] = junk.item.uid
+			end
+		end
+		selected:set(copy)
+	end
+
+	-- A click on a backpack slot while the Sell tab is open toggles its mark.
+	DragDrop.MarkHandler = function(slotId: string): boolean
+		if Fusion.peek(tab) ~= "sell" then
+			return false
+		end
+		return toggleMark(slotId)
 	end
 	-- Marks follow the items: a slot whose item changed (sold, moved, sorted) loses its mark; leaving Sell clears them.
 	scope:Observer(inventory):onChange(function()
@@ -602,23 +719,33 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 	scope:Observer(tab):onChange(function()
 		if Fusion.peek(tab) ~= "sell" then
 			selected:set({})
+			junkOpen:set(false)
 		end
 	end)
 
-	-- Dragging (or tapping, after selecting it) a backpack item onto the drop zone sells it.
+	-- Dragging (or tapping, after selecting it) a backpack item onto the drop zone sells it; so does a right-click
+	-- (DragDrop, shop audit 2026-12-15).
 	DragDrop.SellHandler = function(index: number)
+		local item = (Fusion.peek(inventory) or {})[tostring(index)]
+		if item and item.locked then
+			Toast.push(Text.now("shop.error.locked"), "warning")
+			return
+		end
 		sellKeys({ tostring(index) })
 	end
+	-- the phone's sell bar under the backpack (BackpackPanel)
+	DragDrop.SellMarked = sellSelected
 	-- While the window is open, backpack tooltips add "Sells for: X gold" (S31).
 	ItemTooltip.setMerchantOpen(true)
 	table.insert(scope, function()
 		DragDrop.SellHandler = nil
+		DragDrop.SellMarked = nil
 		DragDrop.MarkHandler = nil
 		DragDrop.Marked:set({})
 		ItemTooltip.setMerchantOpen(false)
 	end)
 
-	-- Review 2026-11-11: the drop strip on Buy and Buy back; on touch only while a backpack item is picked (a tap
+	-- Review 2026-11-11: the drop strip on Buy; on touch only while a backpack item is picked (a tap
 	-- in the backpack, then "‹ Sklep" and a tap on the strip sells it), so a phone's Buy list keeps its rows.
 	local dropShown = scope:Computed(function(use): boolean
 		if use(tab) == "sell" then
@@ -775,47 +902,34 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				end
 			end
 			return rows
-		elseif current == "sell" then
+		else
 			-- S95: the dealer (no gear of its own) points to the player's class vendor.
 			local bar = if shop and #shop.entries == 0 then vendorBar(s, use, shop.id, props.Guide, -1) else nil
 			local list = {
-				s:New("TextLabel")({
-					LayoutOrder = 0,
-					Size = UDim2.new(1, 0, 0, 24),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					TextWrapped = true,
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "shop.sellHint"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}),
 				s:New("Frame")({
-					Name = "QuickSell",
+					Name = "SellTop",
 					LayoutOrder = 0,
-					Size = UDim2.new(1, 0, 0, 44),
+					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 					BackgroundTransparency = 1,
 					[Children] = {
-						s:New("UIListLayout")({
-							FillDirection = Enum.FillDirection.Horizontal,
-							Padding = UDim.new(0, 8),
-						}),
 						Button(s, {
-							Text = Text.get(use, "shop.sellAllCommon"),
+							Size = UDim2.fromOffset(220, Theme.Size.MinTouch),
 							TextSize = Theme.TextSize.Small,
-							Size = UDim2.fromOffset(230, 40),
-							OnClick = function()
-								quickSell(Rarities.COMMON)
-							end,
+							Text = s:Computed(function(use2): string
+								return Text.get(use2, if use2(junkOpen) then "shop.junk.close" else "shop.junk.open")
+							end),
+							OnClick = toggleJunk,
 						}),
-						Button(s, {
-							Text = Text.get(use, "shop.sellAllUncommon"),
+						s:New("TextLabel")({
+							Position = UDim2.fromOffset(232, 0),
+							Size = UDim2.new(1, -232, 1, 0),
+							TextWrapped = true,
+							BackgroundTransparency = 1,
+							Text = Text.get(use, if use(Device.Touch) then "shop.sellHint" else "shop.sellHint.pc"),
+							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
-							Size = UDim2.fromOffset(250, 40),
-							OnClick = function()
-								quickSell(QUICK_SELL_MAX)
-							end,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
 						}),
 					},
 				}),
@@ -823,16 +937,29 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			if bar then
 				table.insert(list, bar)
 			end
-			-- What is marked in the backpack (a click here removes the mark). S134f: the tab is built once; only
-			-- this list follows the marks, and through per-slot state values only the marked slots (not the whole
-			-- backpack), so a sale no longer rebuilds the tab.
-			local marked = s:Computed(function(use2): { number }
-				local out = {}
+			-- The marked items and, while "Sell junk" is open, its tiles (a click toggles the mark). S134f: the tab is
+			-- built once; only this list follows the marks, through per-slot state values (not the whole backpack)
+			-- unless the junk preview is open.
+			local junkList = s:Computed(function(use2): { ShopSell.Junk }
+				if not use2(junkOpen) then
+					return {}
+				end
+				return ShopSell.junk(use2(inventory) or {})
+			end)
+			local tiles = s:Computed(function(use2): { number }
+				local out, seen = {}, {}
 				for slotId, uid in use2(selected) do
 					local key = string.sub(slotId, 5)
 					local index = tonumber(key)
 					local item = use2(State.Value({ "character", "inventory", key }))
 					if index and item and item.uid == uid then
+						table.insert(out, index)
+						seen[index] = true
+					end
+				end
+				for _, junk in use2(junkList) do
+					local index = tonumber(junk.key)
+					if index and not seen[index] then
 						table.insert(out, index)
 					end
 				end
@@ -841,8 +968,9 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			end)
 			local grid = s:Computed(function(use2, s2: Scope): { Instance }
 				local cells = {}
-				for _, index in use2(marked) do
+				for _, index in use2(tiles) do
 					local key = tostring(index)
+					local slotId = `inv:{key}`
 					table.insert(
 						cells,
 						SelectableSlot(s2, {
@@ -850,9 +978,11 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 							LayoutOrder = index,
 							TooltipCtx = { merchantOpen = true },
 							Item = State.Value({ "character", "inventory", key }),
-							Selected = true,
+							Selected = s2:Computed(function(use3): boolean
+								return use3(selected)[slotId] ~= nil
+							end),
 							OnToggle = function()
-								unmark(`inv:{key}`)
+								toggleMark(slotId)
 							end,
 						})
 					)
@@ -866,7 +996,10 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 					Size = UDim2.new(1, 0, 0, 24),
 					BackgroundTransparency = 1,
 					Text = s:Computed(function(use2): string
-						local n = #use2(marked)
+						local n = 0
+						for _ in use2(selected) do
+							n += 1
+						end
 						return Text.get(use2, if n == 0 then "shop.markedNone" else "shop.marked", { n = n })
 					end),
 					FontFace = Theme.Fonts.BodyBold,
@@ -892,77 +1025,119 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 					},
 				})
 			)
+			-- P1 P3 P8: "Recently sold ↶ n/20": purchases that can still be returned, then the buyback list (valuable
+			-- items pinned first). The price is red and the button off when the gold does not reach.
+			local recent = s:Computed(
+				function(
+					use2
+				): { sold: { ShopSell.Sold }, refunds: { { entry: ShopSell.Bought, item: Types.ItemInstance } } }
+					local at = use2(now)
+					local inv = use2(inventory) or {}
+					local refunds = {}
+					for _, entry in ShopSell.live(use2(bought) or {}, at, Shops.REFUND_SECONDS) do
+						local key = ShopSell.refundable(entry, inv)
+						local item = key and inv[key]
+						if item then
+							local shown = table.clone(item)
+							shown.uid = entry.uid
+							shown.n = entry.n
+							table.insert(refunds, { entry = entry, item = shown })
+						end
+					end
+					return {
+						sold = ShopSell.ordered(ShopSell.live(use2(buyback) or {}, at, Shops.BUYBACK_SECONDS)),
+						refunds = refunds,
+					}
+				end
+			)
+			table.insert(
+				list,
+				s:New("TextLabel")({
+					LayoutOrder = 3,
+					Size = UDim2.new(1, 0, 0, 30),
+					BackgroundTransparency = 1,
+					Text = s:Computed(function(use2): string
+						return Text.get(use2, "shop.recent", { n = #use2(recent).sold, max = Shops.BUYBACK_SIZE })
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Bottom,
+				})
+			)
+			local rows = s:Computed(function(use2, s2: Scope): { Instance }
+				local data = use2(recent)
+				local wallet = use2(gold) or 0
+				local out = {}
+				for i, refund in data.refunds do
+					table.insert(
+						out,
+						tradeRow(s2, use2, i, refund.item, refund.entry.price, "shop.refund", true, false, function()
+							task.spawn(function()
+								if invoke("Refund", id, refund.entry.uid) then
+									Sounds.play("click")
+								end
+							end)
+						end)
+					)
+				end
+				for i, entry in data.sold do
+					table.insert(
+						out,
+						tradeRow(
+							s2,
+							use2,
+							100 + i,
+							entry.item,
+							entry.price,
+							"shop.buyback",
+							wallet >= entry.price,
+							ShopSell.valuable(entry.item),
+							function()
+								task.spawn(function()
+									if invoke("Buyback", id, entry.item.uid) then
+										Sounds.play("click")
+									end
+								end)
+							end
+						)
+					)
+				end
+				if #out == 0 then
+					table.insert(
+						out,
+						s2:New("TextLabel")({
+							Size = UDim2.new(1, 0, 0, 32),
+							BackgroundTransparency = 1,
+							Text = Text.get(use2, "shop.buybackEmpty"),
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Small,
+							TextColor3 = Theme.Paper.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
+						})
+					)
+				end
+				return out
+			end)
+			table.insert(
+				list,
+				s:New("Frame")({
+					Name = "Recent",
+					LayoutOrder = 4,
+					Size = UDim2.fromScale(1, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1,
+					[Children] = {
+						s:New("UIListLayout")({
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 6),
+						}),
+						rows :: any,
+					},
+				})
+			)
 			return list
-		else
-			local rows = {}
-			local entries = use(buyback) or {}
-			for i, entry in entries do
-				table.insert(
-					rows,
-					s:New("Frame")({
-						LayoutOrder = i,
-						Size = UDim2.new(1, 0, 0, ROW),
-						BackgroundColor3 = Theme.Paper.Raised,
-						BackgroundTransparency = 0.4,
-						[Children] = {
-							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							ItemSlot(s, {
-								SlotId = `view:buyback:{i}`,
-								Item = entry.item,
-								Size = 56,
-								Position = UDim2.fromOffset(7, (ROW - 56) / 2),
-								TooltipCtx = { hints = false, merchantOpen = false },
-							}),
-							s:New("TextLabel")({
-								Position = UDim2.fromOffset(74, 8),
-								Size = UDim2.new(1, -220, 0, 26),
-								BackgroundTransparency = 1,
-								Text = ItemText.get(use, entry.item.id, entry.item.up),
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Body,
-								TextColor3 = ItemText.rarityName(entry.item.rarity, "paper"),
-								TextXAlignment = Enum.TextXAlignment.Left,
-								TextTruncate = Enum.TextTruncate.AtEnd,
-							}),
-							s:New("TextLabel")({
-								Position = UDim2.fromOffset(74, 36),
-								Size = UDim2.new(1, -220, 0, 22),
-								BackgroundTransparency = 1,
-								Text = Text.get(use, "shop.price", { price = Format.number(entry.price) }),
-								FontFace = Theme.Fonts.BodyMedium,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Paper.Heading,
-								TextXAlignment = Enum.TextXAlignment.Left,
-							}),
-							Button(s, {
-								AnchorPoint = Vector2.new(1, 0.5),
-								Position = UDim2.new(1, -8, 0.5, 0),
-								Size = UDim2.fromOffset(130, 48),
-								Text = Text.T(s, "shop.buyback"),
-								OnClick = function()
-									task.spawn(function()
-										invoke("Buyback", id, i)
-									end)
-								end,
-							}),
-						},
-					})
-				)
-			end
-			if #rows == 0 then
-				table.insert(
-					rows,
-					s:New("TextLabel")({
-						Size = UDim2.new(1, 0, 0, 40),
-						BackgroundTransparency = 1,
-						Text = Text.get(use, "shop.buybackEmpty"),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Body,
-						TextColor3 = Theme.Paper.TextMuted,
-					})
-				)
-			end
-			return rows
 		end
 	end)
 
@@ -1031,11 +1206,9 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				then {
 					{ id = "buy", label = Text.T(scope, "shop.tab.buy") },
 					{ id = "sell", label = Text.T(scope, "shop.tab.sell") },
-					{ id = "buyback", label = Text.T(scope, "shop.tab.buyback") },
 				}
 				else {
 					{ id = "sell", label = Text.T(scope, "shop.tab.sell") },
-					{ id = "buyback", label = Text.T(scope, "shop.tab.buyback") },
 				},
 		}),
 		-- owner 2026-12-09: the wallet of every vendor (VendorShop.wallet) in place of the gold line
@@ -1059,16 +1232,28 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				return use(tab) == "sell"
 			end),
 			[Children] = {
-				scope:New("TextLabel")({
+				scope:New("Frame")({
 					Size = UDim2.fromScale(0.5, 1),
 					BackgroundTransparency = 1,
-					Text = scope:Computed(function(use): string
-						return Text.get(use, "shop.total", { gold = Format.number(use(sellTotal)) })
-					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Heading,
-					TextXAlignment = Enum.TextXAlignment.Left,
+					[Children] = {
+						scope:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, 8),
+						}),
+						scope:New("TextLabel")({
+							LayoutOrder = 1,
+							Size = UDim2.fromScale(0, 1),
+							AutomaticSize = Enum.AutomaticSize.X,
+							BackgroundTransparency = 1,
+							Text = Text.T(scope, "shop.total"),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Body,
+							TextColor3 = Theme.Paper.Heading,
+						}),
+						goldChip(scope, sellTotal, nil, nil, 2),
+					},
 				}),
 				Button(scope, {
 					AnchorPoint = Vector2.new(1, 0),

@@ -9432,5 +9432,29 @@ return {
 				why = "audit R01 teleporty P2 (owner 2026-12-15): 14 teleport stones -> 4; the dungeon stones are a place of the Stone of Travel (stone_map), old copies renamed 1:1 (Logic/StoneRenames), rewards give stone_map in the same count",
 			},
 		},
+		["Shops:BUYBACK_SIZE"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback keeps 20 sold items (valuable ones pinned) instead of 10",
+			},
+		},
+		["Shops:BUYBACK_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P1: the buyback is saved in the character for 24 h (relog, character switch, Arena)",
+			},
+		},
+		["Shops:REFUND_SECONDS"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: a purchase is returned for the full price within 5 minutes while unused",
+			},
+		},
+		["Shops:REFUND_KEEP"] = {
+			{
+				session = "2026-12-15",
+				why = "SKLEPY shop audit P8: the last 10 purchases can be returned",
+			},
+		},
 	} :: { [string]: { Reason } },
 }
