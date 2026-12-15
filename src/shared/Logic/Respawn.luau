@@ -74,11 +74,12 @@ function Respawn.atCountdownEnd(picked: boolean, reviverNear: boolean): Countdow
 end
 
 -- HUD R02 (hud.smierc P2): the Locale key of a death with no attacker to name (damage over time, a fall into the
--- void, an admin kill): "death.cause.<cause>"; any other source reads "unknown".
+-- void, an admin kill; a bleed reads "wounds", no blood on screen): "death.cause.<cause>"; any other source reads "unknown".
 local CAUSES: { [string]: string } = {
 	world = "fall",
 	poison = "poison",
 	burn = "burn",
+	bleed = "wounds",
 	admin = "admin",
 }
 

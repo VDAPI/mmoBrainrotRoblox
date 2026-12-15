@@ -273,7 +273,10 @@ end
 
 -- The resurrection skill on a hotbar (nil without one).
 local function resurrectOn(hotbar: { [string]: string }?): Skills.SkillDef?
-	for _, skillId in hotbar or {} do
+	if not hotbar then
+		return nil
+	end
+	for _, skillId in hotbar do
 		local def = Skills.get(skillId)
 		if def and def.type == "resurrect" then
 			return def
@@ -293,7 +296,12 @@ local function reviverOf(player: Player, state: Pending): (string?, number?)
 	local now = Workspace:GetServerTimeNow()
 	local bestName: string?, bestDistance: number? = nil, nil
 	for _, ally in party.Allies(player) do
-		if ally ~= player and party.AreAllies(player, ally) and not pending[ally] and not ResourceService.IsDead(ally) then
+		if
+			ally ~= player
+			and party.AreAllies(player, ally)
+			and not pending[ally]
+			and not ResourceService.IsDead(ally)
+		then
 			local character: Types.CharacterData? = PlayerStateService.GetCharacter(ally)
 			local skill = character and resurrectOn(character.hotbar)
 			local readyAt = skill and PlayerStateService.Get(ally, { "skills", "cd", skill.id })
