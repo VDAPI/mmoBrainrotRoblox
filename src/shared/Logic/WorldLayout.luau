@@ -72,60 +72,57 @@ function WorldLayout.section(device: Device, open: boolean, body: number, summar
 end
 
 -- Rankings ---------------------------------------------------------------------------------------------------------
--- PC: the tab column on the left (`side`, the board 12 px right of it); touch: the tab strip on top (`strip`, the board
--- 8 px under it; both WindowFrame.tabStrip with the bar's room). The board: the title with its (i), the filter strip
--- (on a phone the window's title bar button, Components/Window HeaderAction, steps through the filter, so the strip
--- keeps the screen's width), the column heads, the rows (the podium of the first three is a Section in the list:
--- rankPodium, folded on a phone) and the footer (PC: the week's countdown, my place, the update time; a phone keeps
--- only my place, the countdown goes into the title row, the update time behind the title's (i)).
--- Review 2026-11-10: the weekly board's rewards line (`rewards`, its height at the top of the rows: Small 17 and its
--- padding 6, one line) shows on PC and a tablet only; a phone keeps its rows, the rewards are behind the title's (i).
+-- powroty/rankingi 2026-12-15 (5 tabs): the tab strip on top on every device (`strip`, the board 8 px under it). The
+-- board: the title with its (i) and the end of the week / season, the filter strip (`filter`: the classes, the arena
+-- brackets; the week's "All / Guild" is the window's title bar button), on a phone the one-line "Your week" card
+-- (`cardLine`: the points, the place or top %, the goal bar and the claim button), the column heads, the rows (the
+-- last week's winners and the podium are Sections in the list), the pinned own row "You" (`pinned`, always visible),
+-- and on PC and a tablet the update time (`footer`). PC and a tablet show the week's card on the right (`card` wide).
 export type Rankings = {
-	side: number,
 	strip: number,
 	title: number,
 	filter: number,
+	cardLine: number,
+	card: number,
 	headTop: number,
 	head: number,
+	pinned: number,
 	footer: number,
 	footerLines: number,
 	podium: number,
-	rewards: number,
 	list: List,
 }
 
-WorldLayout.REWARDS_LINE = 23
+WorldLayout.RANK_CARD = 250 -- the week's card on PC and a tablet
+WorldLayout.RANK_CARD_LINE = 52 -- the week's card as one line on a phone
 
-function WorldLayout.rankings(
-	content: Size,
-	device: Device,
-	filter: boolean,
-	info: boolean,
-	rewards: boolean?
-): Rankings
+function WorldLayout.rankings(content: Size, device: Device, filter: boolean, _info: boolean, week: boolean?): Rankings
 	local touch = device ~= "pc"
 	local phone = device == "phone"
-	local strip = if touch then STRIP else 0
-	local board = content.h - (if touch then strip + 8 else 0)
+	local strip = STRIP
+	local board = content.h - (strip + 8)
 	local title = if phone then 30 else 34
-	local filterH = if filter and not phone then STRIP else 0
-	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0)
+	local filterH = if filter then STRIP else 0
+	local cardLine = if week and phone then WorldLayout.RANK_CARD_LINE else 0
+	local headTop = title + 4 + (if filterH > 0 then filterH + 4 else 0) + (if cardLine > 0 then cardLine + 4 else 0)
 	local head = if phone then 26 else 30
-	local footerLines = if phone then 1 elseif info then 3 else 2
-	local footer = footerLines * 22 + (if phone then 0 else 4)
+	local row = if touch then 44 else 40
+	local footerLines = if phone then 0 else 1
+	local footer = footerLines * 22
 	local top = headTop + head + 2
 	return {
-		side = if touch then 0 else 200,
 		strip = strip,
 		title = title,
 		filter = filterH,
+		cardLine = cardLine,
+		card = if week and not phone then WorldLayout.RANK_CARD else 0,
 		headTop = headTop,
 		head = head,
+		pinned = row,
 		footer = footer,
 		footerLines = footerLines,
 		podium = (if touch then 104 else 118) + 8,
-		rewards = if rewards and not phone then WorldLayout.REWARDS_LINE else 0,
-		list = { top = top, height = board - top - footer - 2, row = if touch then 44 else 40, gap = 2 },
+		list = { top = top, height = board - top - row - 4 - footer, row = row, gap = 2 },
 	}
 end
 

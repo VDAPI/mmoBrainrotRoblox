@@ -27,7 +27,6 @@ local Config = require("../src/shared/Config")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
 local Cutscenes = require("../src/shared/Logic/Cutscenes")
 local Folds = require("../src/shared/Data/Folds")
-local Leaderboards = require("../src/shared/Data/Leaderboards")
 local Monsters = require("../src/shared/Data/Monsters")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local Rarities = require("../src/shared/Data/Rarities")
@@ -223,49 +222,44 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(constant("src/client/UI/Theme.luau", "\n%s*RowHeightTall = (%d+)")).toBe(WorldLayout.ROW_TALL)
 	end)
 
-	-- Review 2026-11-10: the rows counted under the podium as Data/Folds/World opens it on the device (open on PC and a
-	-- tablet, folded on a phone) and under the weekly board's rewards line (PC and a tablet; a phone leaves it out).
+	-- powroty/rankingi 2026-12-15: the rows counted under the podium as Data/Folds/World opens it on the device (open on
+	-- PC and a tablet, folded on a phone) and under the folded last week's winners on the week; the pinned own row and
+	-- the update time under the list, the week's card on the right (PC, tablet) or one line over the list (phone).
 	T.it("rankings: the rows show 2 on a phone, 5 on PC, under the podium as it opens by default", function()
 		local problems: { string } = {}
 		for _, screen in screens() do
 			local content = contentOf("rankings", screen)
 			for _, filter in { false, true } do
-				for _, info in { false, true } do
-					for _, week in { false, true } do
-						local r = WorldLayout.rankings(content, screen.device, filter, info, week)
-						negatives(`{screen.name} rankings`, r, problems)
-						local open = SectionFold.default("rankPodium", screen.compact)
-						local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
-						if r.rewards > 0 then
-							skip += r.rewards + r.list.gap
-						end
-						local rows = WorldLayout.rows(r.list, skip)
-						local want = wanted(screen.device, 2, 5)
-						if rows < want then
-							table.insert(
-								problems,
-								`{screen.name} filter {filter} info {info} week {week}: {rows} rows < {want}`
-							)
-						end
-						if week and (r.rewards > 0) == (screen.device == "phone") then
-							table.insert(problems, `{screen.name}: the rewards line {r.rewards} on {screen.device}`)
-						end
-						-- the footer pinned under the list
-						local board = content.h - (if r.strip > 0 then r.strip + 8 else 0)
-						if math.abs(r.list.top + r.list.height + 2 + r.footer - board) > 1e-6 then
-							table.insert(problems, `{screen.name}: footer not at the bottom`)
-						end
-						-- the rewards line is one line on the board (its padding 8 each side, the rows' scroll bar 6)
-						if r.rewards > 0 then
-							local width = content.w - (if r.side > 0 then r.side + 12 else 0) - 16 - 6
-							for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-								local title = t["title." .. Leaderboards.WEEK_REWARDS.title]
-								local text = string.gsub(t["leaderboard.week.rewards.short"], "{title}", title)
-								if TextCaps.width(text, WorldLayout.SMALL) > width then
-									table.insert(problems, `{screen.name} {lang}: the rewards line is cut`)
-								end
-							end
-						end
+				for _, week in { false, true } do
+					local r = WorldLayout.rankings(content, screen.device, filter, false, week)
+					negatives(`{screen.name} rankings`, r, problems)
+					local open = SectionFold.default("rankPodium", screen.compact)
+					local skip = WorldLayout.section(screen.device, open, r.podium) + r.list.gap
+					if week then
+						skip += WorldLayout.section(screen.device, false, 0, true) + r.list.gap
+					end
+					local rows = WorldLayout.rows(r.list, skip)
+					local want = wanted(screen.device, 2, 5)
+					if rows < want then
+						table.insert(problems, `{screen.name} filter {filter} week {week}: {rows} rows < {want}`)
+					end
+					if week and (r.card > 0) == (screen.device == "phone") then
+						table.insert(problems, `{screen.name}: the week's card {r.card} on {screen.device}`)
+					end
+					if week and (r.cardLine > 0) ~= (screen.device == "phone") then
+						table.insert(problems, `{screen.name}: the week's line {r.cardLine} on {screen.device}`)
+					end
+					-- the pinned row and the footer under the list
+					local board = content.h - (r.strip + 8)
+					if math.abs(r.list.top + r.list.height + 4 + r.pinned + r.footer - board) > 1e-6 then
+						table.insert(problems, `{screen.name}: the pinned row is not at the bottom`)
+					end
+					-- the card leaves the list room for its name column
+					if r.card > 0 and content.w - r.card - 12 < 420 then
+						table.insert(
+							problems,
+							`{screen.name}: the list beside the week's card is {content.w - r.card - 12}`
+						)
 					end
 				end
 			end
@@ -273,23 +267,17 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		T.expect(problems).toEqual({})
 	end)
 
-	-- Review 2026-11-10 (UI-ZASADY §1, state and time on top): a phone's footer keeps one line, so when the week or the
-	-- arena season ends goes into the title row (it fits the board with the (i)), and a board of this server only says
-	-- so first in that footer line; the (i) keeps the rule and the update time.
-	T.it("rankings on a phone: the countdown in the title row, the server warning in the footer line", function()
+	-- The board's title with the end of the week or season fits the board with its (i) on a phone.
+	T.it("rankings on a phone: the countdown fits the title row", function()
 		local src = fs.readFile("src/client/UI/Screens/RankingsWindow.luau")
-		T.expect(string.find(src, "local left = if use(layout).footerLines < 2 then use(endsIn)", 1, true) ~= nil)
-			.toBe(true)
-		T.expect(string.find(src, '"leaderboard.local.short"', 1, true) ~= nil).toBe(true)
-		-- UI package C: a phone's class filter is the window's title bar button, not a button over the tab strip
-		T.expect(string.find(src, "return { Content = content, HeaderAction = filterAction }", 1, true) ~= nil)
+		T.expect(string.find(src, "return { Content = content, HeaderAction = headerAction }", 1, true) ~= nil)
 			.toBe(true)
 		local problems: { string } = {}
 		for _, screen in screens() do
 			if screen.device == "phone" then
 				local width = contentOf("rankings", screen).w - 30
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
-					for _, board in { "exp_week", "arena", "arena3" } do
+					for _, board in { "week", "guild_week", "arena", "arena3" } do
 						local time = string.gsub(string.gsub(t["arena.time.dh"], "{d}", "88"), "{h}", "88")
 						local left = string.gsub(t["leaderboard.endsIn"], "{time}", time)
 						local title = `{t["leaderboard.board." .. board]} · {left}`

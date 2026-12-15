@@ -929,7 +929,8 @@ function LeaderboardService.GuildWeek(player: Player): (boolean, any)
 	if not known or os.time() - known.at >= CFG.guildFilterCache then
 		local ok, value = guildWeekStore(week).get(Leaderboard.guildKey(data.id))
 		if ok then
-			local read = { at = os.time(), p = if type(value) == "table" and type(value.p) == "table" then value.p else {} }
+			local read =
+				{ at = os.time(), p = if type(value) == "table" and type(value.p) == "table" then value.p else {} }
 			guildPoints[cacheKey] = read
 			known = read
 		end
@@ -1758,9 +1759,7 @@ function LeaderboardService.Start()
 		if boardId == LAST_WEEK then
 			-- powroty/rankingi: the last paid week's top 3 for the town board
 			local paid = lastPaid
-			local rows = if paid
-				then Leaderboard.winnerRows(paid.winners, #Leaderboards.WEEK_REWARDS.shards)
-				else {}
+			local rows = if paid then Leaderboard.winnerRows(paid.winners, #Leaderboards.WEEK_REWARDS.shards) else {}
 			return {
 				id = LAST_WEEK,
 				kind = "sorted",

@@ -65,7 +65,8 @@ export type Row = {
 -- the free places left.
 -- S125: `s` = own week points (x Data/Leaderboards.WEEK_SCALE) / guild score, `none` = no guild (the guild board).
 -- powroty/rankingi (the week): `pct` = "top N%" outside the rows, `toTop` = points x SCALE missing to the top-share
--- line, `got` / `reach` = goals claimed / reached, `today` = whole points left today, `n` = accounts in the week.
+-- line (`cut` = that line), `got` / `reach` = goals claimed / reached, `today` = whole points left today, `n` =
+-- accounts in the week.
 export type Me = {
 	r: number?,
 	l: number?,
@@ -81,6 +82,7 @@ export type Me = {
 	reach: number?,
 	today: number?,
 	n: number?,
+	cut: number?, -- the lowest points x SCALE inside the top share (the week's distribution)
 }
 export type Snapshot = {
 	id: string,
@@ -1113,6 +1115,7 @@ function Leaderboard.weekMe(
 		reach = WeekPoints.reached(score),
 		today = WeekPoints.leftToday(s, now),
 		n = if d then d.n else nil,
+		cut = cut,
 	}
 	if math.floor(tonumber(level) or 0) < Leaderboards.WEEK_POINTS.minLevel then
 		me.below = Leaderboards.WEEK_POINTS.minLevel
@@ -1260,7 +1263,14 @@ function Leaderboard.fakeGuilds(n: number, now: number): { { key: string, value:
 			key = Leaderboard.guildKey(`fake{i}`),
 			value = {
 				s = Leaderboard.guildWeekScore(p),
-				m = { n = `Guild {i}`, g = `T{i}`, l = math.max(1, Config.MaxLevel - i * 3), m = members, t = now, v = math.clamp(21 - i, 1, 20) },
+				m = {
+					n = `Guild {i}`,
+					g = `T{i}`,
+					l = math.max(1, Config.MaxLevel - i * 3),
+					m = members,
+					t = now,
+					v = math.clamp(21 - i, 1, 20),
+				},
 				p = p,
 			},
 		})
