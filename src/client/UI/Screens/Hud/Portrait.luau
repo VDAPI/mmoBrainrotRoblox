@@ -48,13 +48,13 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local PORTRAIT = HudZones.CONSOLE.portrait
 -- Layout inside it (px). The medallion: a 49-px tile in the ring (ring = tile x 128 / 70, so 90). The Auto button
 -- (HudZones.CONSOLE.autoAt, 36) covers the ring's lower right; the bars start right of it (`content.x`) and end
--- before the wedge's brass arrow mark.
+-- before the wedge's arrow (`wedge.cut`: the px of the atlas wedge kept for the body, before its brass mark).
 local P = table.freeze({
 	medallion = { x = 47, y = 47, tile = 49 },
 	level = { x = 40, y = 85, h = 18, min = 44, pad = 18 },
 	pvp = { x = 0, y = 0, side = 32, w = 24, h = 28 },
-	wedge = { x = 52, h = 82, slice = 1.25 },
-	content = { x = 106, w = 128 },
+	wedge = { x = 52, h = 82, cut = 200, edge = 2, rivet = 13 },
+	content = { x = 106, w = 140 },
 	name = { y = 10, h = 18 },
 	hp = { y = 30, h = 22 },
 	mana = { y = 55, h = 14 },
@@ -176,33 +176,14 @@ local function shieldPoints(scope: Scope, model: Fusion.Value<Model?>): Fusion.V
 	return points
 end
 
--- The forged iron wedge behind the bars (the atlas wedge, 9-slice, its arrow at the right end; a code drawing until
--- the sheet has an id). The piece's body is 40 of its 64 px, so the image stands taller than the body.
+-- The forged iron wedge behind the bars: its body is the atlas wedge's body (9-slice, cut before the piece's brass
+-- arrow mark and its tip, which a 9-slice would stretch tall at this height), its arrow a square turned 45 degrees in
+-- the same iron; all in code until the sheet has an id. The piece's body is 40 of its 64 px (12 transparent rows above
+-- and below), so the image stands taller than the body.
 local function wedge(scope: Scope, warn: Fusion.Computed<boolean>): Instance
 	local w = PORTRAIT.w - P.wedge.x
-	local id, region = UiArt.regionArt(UiArt.hudFrame("wedge"))
-	if id and region and region.slice then
-		local margin = 12 * P.wedge.slice -- the piece's transparent rows above and below its body
-		return scope:New("ImageLabel")({
-			Name = "Wedge",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.fromOffset(P.wedge.x, PORTRAIT.h / 2),
-			Size = UDim2.fromOffset(w, P.wedge.h + 2 * margin),
-			BackgroundTransparency = 1,
-			Image = id,
-			ImageRectOffset = Vector2.new(region.x, region.y),
-			ImageRectSize = Vector2.new(region.w, region.h),
-			ScaleType = Enum.ScaleType.Slice,
-			SliceCenter = Rect.new(region.slice[1], region.slice[2], region.slice[3], region.slice[4]),
-			SliceScale = P.wedge.slice,
-			ImageColor3 = scope:Computed(function(use): Color3
-				return if use(warn) then WARN_TINT else Theme.Plain
-			end),
-		})
-	end
-	-- the stand-in: the iron body with a lit top edge, and its arrow (a square turned 45 degrees)
 	local tipSide = math.floor(P.wedge.h / math.sqrt(2) + 0.5)
-	local tipX = PORTRAIT.w - P.wedge.h / 2
+	local bodyW = w - P.wedge.h / 2 -- the body ends under the arrow's middle
 	local function iron(rotation: number): Instance
 		return scope:New("UIGradient")({
 			Rotation = rotation,
@@ -221,32 +202,80 @@ local function wedge(scope: Scope, warn: Fusion.Computed<boolean>): Instance
 	local edge = scope:Computed(function(use): Color3
 		return if use(warn) then WARN_EDGE else Theme.Brass.Line
 	end)
+	local tip = scope:New("Frame")({
+		Name = "Tip",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0, bodyW, 0.5, 0),
+		Size = UDim2.fromOffset(tipSide, tipSide),
+		Rotation = 45,
+		BackgroundColor3 = Theme.Plain,
+		ZIndex = 0,
+		[Children] = {
+			iron(45),
+			scope:New("UIStroke")({ Thickness = P.wedge.edge, Color = edge }),
+		},
+	})
+	local body: Instance
+	local id, region = UiArt.regionArt(UiArt.hudFrame("wedge"))
+	if id and region and region.slice then
+		local cut = math.min(region.w, P.wedge.cut)
+		body = scope:New("ImageLabel")({
+			Name = "Body",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.fromScale(0, 0.5),
+			Size = UDim2.new(0, bodyW, 1, 24),
+			BackgroundTransparency = 1,
+			Image = id,
+			ImageRectOffset = Vector2.new(region.x, region.y),
+			ImageRectSize = Vector2.new(cut, region.h),
+			ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(
+				region.slice[1],
+				region.slice[2],
+				math.min(region.slice[3], cut - 1),
+				region.slice[4]
+			),
+			ImageColor3 = scope:Computed(function(use): Color3
+				return if use(warn) then WARN_TINT else Theme.Plain
+			end),
+			ZIndex = 1,
+		})
+	else
+		body = scope:New("Frame")({
+			Name = "Body",
+			Size = UDim2.new(0, bodyW, 1, 0),
+			BackgroundColor3 = Theme.Plain,
+			ZIndex = 1,
+			[Children] = {
+				iron(90),
+				scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
+				scope:New("UIStroke")({ Thickness = P.wedge.edge, Color = edge }),
+			},
+		})
+	end
 	return scope:New("Frame")({
 		Name = "Wedge",
 		Position = UDim2.fromOffset(P.wedge.x, (PORTRAIT.h - P.wedge.h) / 2),
 		Size = UDim2.fromOffset(w, P.wedge.h),
 		BackgroundTransparency = 1,
 		[Children] = {
+			tip,
+			body,
+			-- the brass rivet at the arrow's point (kit .pf-tip)
 			scope:New("Frame")({
-				Name = "Tip",
+				Name = "TipRivet",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0, tipX - P.wedge.x, 0.5, 0),
-				Size = UDim2.fromOffset(tipSide, tipSide),
-				Rotation = 45,
-				BackgroundColor3 = Theme.Plain,
+				Position = UDim2.new(1, -P.wedge.rivet, 0.5, 0),
+				Size = UDim2.fromOffset(7, 7),
+				BackgroundColor3 = Theme.Brass.Bright,
+				ZIndex = 2,
 				[Children] = {
-					iron(45),
-					scope:New("UIStroke")({ Thickness = Theme.Stroke.Thin, Color = edge }),
-				},
-			}),
-			scope:New("Frame")({
-				Name = "Body",
-				Size = UDim2.new(1, -P.wedge.h / 2, 1, 0),
-				BackgroundColor3 = Theme.Plain,
-				[Children] = {
-					iron(90),
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-					scope:New("UIStroke")({ Thickness = Theme.Stroke.Thin, Color = edge }),
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIGradient")({
+						Rotation = 45,
+						Color = ColorSequence.new(Theme.Brass.Light, Theme.Brass.Dark),
+					}),
+					scope:New("UIStroke")({ Thickness = 1, Color = Theme.Shade }),
 				},
 			}),
 		},
