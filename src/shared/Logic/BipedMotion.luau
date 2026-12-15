@@ -38,6 +38,14 @@ local MOVE_RATE = 9
 local RUN_RATE = 6
 local COMBAT_RATE = 4
 local LOOK_RATE = 5
+-- walka-B (ANIM-WZORCE §3.7): the stunned humanoid: weight's ease rate, the sway's pace (Hz), yaw and roll (rad), the
+-- spine's and the head's bow forward (rad)
+local STUN_RATE = 7
+local STUN_HZ = 0.8
+local STUN_SWAY_YAW = 0.14
+local STUN_SWAY_ROLL = 0.07
+local STUN_SPINE = 0.12
+local STUN_HEAD = 0.26
 local ACTION_OUT = 0.18
 -- seconds a boss's keyed action fades in (blended in root axes over its stances, a longer fade lets a turn far from
 -- the stance's take the long way round)
@@ -173,6 +181,10 @@ export type Input = {
 	hitAt: number?,
 	hitSide: string?, -- "front" | "back" | "left" | "right"
 	hitPower: number?, -- walka-B: the reaction's strength (the hit recipe's lean: a critical 1.5, the kill 1.6; nil = 1)
+	-- walka-B (audit walka-reakcje P3): the server's Effects text (Logic/EffectStack) at server time `serverNow`: a stun
+	-- dazes the body, a freeze holds its pose (not on a boss)
+	effects: string?,
+	serverNow: number?,
 	look: Vec?, -- root-space direction to the target (nil = none)
 	snap: boolean?, -- AnimLab: weights jump to their targets
 	flying: boolean?, -- a winged biped in the air (the attribute Flying): wingbeats, the legs tucked
@@ -268,6 +280,13 @@ export type Instance = {
 	grip: { number }?, -- the model's own blade direction (Data/MonsterAssets `grip`), else the style's
 	rage: number, -- weights of a boss's enraged and shielded stances
 	shield: number,
+	-- walka-B: the Effects text last read, its stun / freeze ends (server time), the dazed pose's weight and the last pose
+	-- (held while frozen)
+	effects: string?,
+	stunEnds: number,
+	freezeEnds: number,
+	stun: number,
+	posed: BipedPose.Posed?,
 	feet: { [string]: Plant }, -- the planted feet by side ("R", "L")
 	low: LowPlan?, -- a giant's blow reaching down (a clip action's `low`)
 	-- the walk's lift (liftSteps): each foot's swing in the walk clip (worked out once), the last frame's
@@ -345,6 +364,11 @@ function BipedMotion.new(skel: BipedPose.Skeleton, styleId: string, seed: number
 		lookPitch = 0,
 		lastAction = nil,
 		lastPose = { world = nil, shift = { 0, 0, 0 }, upper = 0, legs = 0 },
+		effects = nil,
+		stunEnds = 0,
+		freezeEnds = 0,
+		stun = 0,
+		posed = nil,
 		feet = {
 			R = {
 				held = false,
@@ -1754,14 +1778,44 @@ end
 ---------------------------------------------------------------- evaluation
 
 -- One frame: the bones' Transforms of the biped for `input` (and the weights it keeps between frames).
+-- walka-B: stun and freeze ends (server time) from the Effects text, parsed only when it changed (QuadMotion's rule).
+local function readEffects(inst: Instance, raw: string?)
+	if raw == inst.effects then
+		return
+	end
+	inst.effects = raw
+	inst.stunEnds, inst.freezeEnds = 0, 0
+	if type(raw) ~= "string" then
+		return
+	end
+	for kind, ends in string.gmatch(raw, "(%a+):([%d%.]+)") do
+		local t = tonumber(ends) or 0
+		if kind == "stun" then
+			inst.stunEnds = math.max(inst.stunEnds, t)
+		elseif kind == "freeze" then
+			inst.freezeEnds = math.max(inst.freezeEnds, t)
+		end
+	end
+end
+
 function BipedMotion.step(inst: Instance, input: Input): BipedPose.Posed
 	local skel = inst.skel
 	local style = inst.style
 	local now = input.now
 	local dt = input.dt
+	-- walka-B (ANIM-WZORCE §3.7 on humanoids): frozen, the pose holds; stunned, the dazed pose below
+	local stunned = false
+	if not style.boss then
+		readEffects(inst, input.effects)
+		local serverNow = input.serverNow or 0
+		if serverNow < inst.freezeEnds and inst.posed then
+			return inst.posed :: BipedPose.Posed
+		end
+		stunned = serverNow < inst.stunEnds
+	end
 	-- (the combat weight first: the armed stance's clips ride on it in the locomotion)
 	local boss = style.boss
-	local combatTarget = if input.combat then 1 elseif boss then boss.calm else 0
+	local combatTarget = if input.combat and not stunned then 1 elseif boss then boss.calm else 0
 	inst.combat = if input.snap then combatTarget else approach(inst.combat, combatTarget, COMBAT_RATE, dt)
 	-- 1. locomotion
 	local world, shift = locomotion(inst, input)
@@ -1969,6 +2023,20 @@ function BipedMotion.step(inst: Instance, input: Input): BipedPose.Posed
 			end
 		end
 	end
+	-- walka-B: the server's stun: the head hangs, the body sways in a slow circle (the guard eased out above drops the
+	-- weapon)
+	local stunTarget = if stunned then 1 else 0
+	inst.stun = if input.snap then stunTarget else approach(inst.stun, stunTarget, STUN_RATE, dt)
+	if inst.stun > 0.005 then
+		local k = inst.stun * (1 - 0.6 * actionW)
+		local ts = (now + inst.seed * 2.3) * 2 * math.pi * STUN_HZ
+		BipedPose.turnSubtree(
+			world,
+			"Spine",
+			BipedPose.body(STUN_SWAY_YAW * math.sin(ts) * k, STUN_SPINE * k, STUN_SWAY_ROLL * math.cos(ts) * k)
+		)
+		BipedPose.turnSubtree(world, "Neck", BipedPose.body(0, STUN_HEAD * k, 0))
+	end
 	-- 5. feet on the floor, planted while it stands or turns on the spot (a boss's blows keep its own stance:
 	-- Data/BossStyles)
 	local ground = plantable and not boss and not style.float and not style.procedural and not input.flying
@@ -2015,7 +2083,9 @@ function BipedMotion.step(inst: Instance, input: Input): BipedPose.Posed
 			BipedPose.turnSubtree(world, "Neck", BipedPose.ry(yaw))
 		end
 	end
-	return BipedPose.transforms(skel, world, shift)
+	local posed = BipedPose.transforms(skel, world, shift)
+	inst.posed = posed
+	return posed
 end
 
 ---------------------------------------------------------------- choosing the action
