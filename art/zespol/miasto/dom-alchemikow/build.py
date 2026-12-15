@@ -90,8 +90,11 @@ mat('skala', 'Slate', '#5C6168', 0.9)
 mat('drzwi', 'WoodPlanks', '#2E2017', 0.88)
 mat('okiennice', 'WoodPlanks', '#2F4652', 0.85)
 mat('deski', 'WoodPlanks', '#4A3526', 0.88)
-mat('posadzka', 'Slate', '#55524E', 0.9)
-mat('posadzka_jasna', 'Slate', '#6C6964', 0.88)
+mat('posadzka', 'Slate', '#5B5854', 0.9)          # v2: checker contrast under half of v1
+mat('posadzka_jasna', 'Slate', '#64615C', 0.88)
+mat('posadzka_ciemna', 'Slate', '#3C3936', 0.92)   # cracked / scorched tiles by the cauldron
+mat('zaprawa', 'Slate', '#3E3C3A', 0.95)          # mortar behind the ashlar faces
+mat('mech', 'Grass', '#4A5E34', 0.95)
 mat('fuga', 'SmoothPlastic', '#1A1816', 1.0)
 mat('sadza', 'Slate', '#1E1C1B', 1.0)
 mat('cegla', 'Brick', '#4B3A35', 0.9)
@@ -117,6 +120,10 @@ mat('okna', 'Neon', '#FFB35C', 0.4, 0, '#FFA94A', 5.0)
 mat('zielone', 'Neon', '#5CCB7E', 0.3, 0, '#4CCB72', 4.0)
 mat('fiolet', 'Neon', '#9A78F0', 0.3, 0, '#8A66F0', 4.0)
 mat('turkus', 'Neon', '#44CFC2', 0.3, 0, '#36CFC0', 4.0)
+# v2: exterior stained glass ~25% less saturated and dimmer, so warm #FFB35C stays the brightest thing outside
+mat('szyba_zielona', 'Neon', '#68AD7D', 0.3, 0, '#68AD7D', 1.0)
+mat('szyba_fiolet', 'Neon', '#8F7FC7', 0.3, 0, '#8F7FC7', 1.0)
+mat('szyba_turkus', 'Neon', '#5DB3AB', 0.3, 0, '#5DB3AB', 1.0)
 mat('ogien', 'Neon', '#FF8A3A', 0.5, 0, '#FF7A28', 5.0)
 
 # ------------------------------------------------------------------------------------------------ accumulators
@@ -392,7 +399,7 @@ def op(a0, a1, z0, z1, kind='win', panes=('okna',) * 4, shutters=True, box_=Fals
     return dict(a0=a0, a1=a1, z0=z0, z1=z1, kind=kind, panes=panes, shutters=shutters, box=box_)
 
 
-G, V, T, W_ = 'zielone', 'fiolet', 'turkus', 'okna'
+G, V, T, W_ = 'szyba_zielona', 'szyba_fiolet', 'szyba_turkus', 'okna'
 WALLS = [
     dict(name='front', axis='x', c=-(HY - WTH / 2), out=-1, lo=-IX, hi=IX, ops=[
         op(-2.6, 2.6, F, F + 7.6, 'door'),
@@ -500,6 +507,14 @@ def build_window(W, o):
         wall_box(W, 'mosiadz', a0 - 0.05, a1 + 0.05, half + 0.02, half + 0.08, z1, z1 + 0.12)
     # sill outside
     wall_box(W, 'kamien_jasny', a0 - 0.3, a1 + 0.3, half - 0.1, half + 0.45, z0 - 0.3, z0)
+    # v2: soot / grime streak running down from the sill over the plaster and the plinth (narrows downwards)
+    if z0 > SILL + 1.0:
+        sw = (a1 - a0) * 0.42
+        for (n_, zt, zb, wt, wb) in ((half + 0.015, z0 - 0.3, SILL + 0.4, sw, sw * 0.6), (half + 0.4, SILL, F + 0.1, sw * 0.6, sw * 0.25))[1 if o['box'] else 0:]:
+            qq = [wall_pt(W, am - wb, n_, zb), wall_pt(W, am + wb, n_, zb), wall_pt(W, am + wt * 0.9, n_, zt), wall_pt(W, am - wt, n_, zt)]
+            nrm_ = (Vector(qq[1]) - Vector(qq[0])).cross(Vector(qq[3]) - Vector(qq[0]))
+            outv = Vector(wall_pt(W, am, 1.0, zb)) - Vector(wall_pt(W, am, 0.0, zb))
+            quad('sadza', qq if nrm_.dot(outv) > 0 else qq[::-1])
     if o['shutters']:
         w = (a1 - a0) / 2
         for s, edge in ((-1, a0), (1, a1)):
@@ -572,6 +587,13 @@ section('posadzka')
 bx('fuga', -IX, IX, -IY, IY, F - 0.4, F - 0.02)
 TILE = 2.0
 nx, ny = int(2 * IX / TILE) + 1, int(2 * IY / TILE) + 1
+# v2: tiles just outside the brass ring, on the door side and toward Ysolde: 2 cracked + 2 scorched
+_tc = lambda i, j: (-IX + i * TILE + TILE / 2, -IY + j * TILE + TILE / 2)
+_near = sorted(((i, j) for i in range(nx) for j in range(ny)),
+               key=lambda ij: abs(math.hypot(_tc(*ij)[0] - CAUL.x, _tc(*ij)[1] - CAUL.y) - 3.6))
+_near = [ij for ij in _near if _tc(*ij)[1] < CAUL.y + 2.0][:4]
+CRACKED = {_tc(*ij) for ij in _near[0::2]}
+DARK = {_tc(*ij) for ij in _near[1::2]}
 for i in range(nx):
     for j in range(ny):
         x0 = -IX + i * TILE
@@ -579,9 +601,23 @@ for i in range(nx):
         x1, y1 = min(IX, x0 + TILE), min(IY, y0 + TILE)
         if x1 - x0 < 0.2 or y1 - y0 < 0.2:
             continue
-        m = 'posadzka_jasna' if (i + j) % 2 else 'posadzka'
+        m = 'posadzka_jasna' if ((i + j) % 2) ^ (rng.random() < 0.2) else 'posadzka'   # worn: not a perfect board
         z = F + rng.uniform(-0.03, 0.03)
         g = 0.05
+        tc = ((x0 + x1) / 2, (y0 + y1) / 2)
+        if tc in CRACKED:
+            # scorched tile split by a crack: two darker halves, the crack (mortar) shows between them
+            m2 = 'posadzka_ciemna'
+            k0, k1 = rng.uniform(0.3, 0.45), rng.uniform(0.55, 0.7)
+            if (i + j) % 2:
+                quad(m2, [(x0 + g, y0 + g, z), (x1 - g, y0 + g, z), (x1 - g, y0 + (y1 - y0) * k0 - 0.04, z), (x0 + g, y0 + (y1 - y0) * k1 - 0.04, z)])
+                quad(m, [(x0 + g, y0 + (y1 - y0) * k1 + 0.04, z), (x1 - g, y0 + (y1 - y0) * k0 + 0.04, z), (x1 - g, y1 - g, z), (x0 + g, y1 - g, z)])
+            else:
+                quad(m, [(x0 + g, y0 + g, z), (x0 + (x1 - x0) * k0 - 0.04, y0 + g, z), (x0 + (x1 - x0) * k1 - 0.04, y1 - g, z), (x0 + g, y1 - g, z)])
+                quad(m2, [(x0 + (x1 - x0) * k0 + 0.04, y0 + g, z - 0.03), (x1 - g, y0 + g, z - 0.03), (x1 - g, y1 - g, z - 0.03), (x0 + (x1 - x0) * k1 + 0.04, y1 - g, z - 0.03)])
+            continue
+        if tc in DARK:
+            m = 'posadzka_ciemna'
         quad(m, [(x0 + g, y0 + g, z), (x1 - g, y0 + g, z), (x1 - g, y1 - g, z), (x0 + g, y1 - g, z)])
 # brass ring inlaid around the cauldron and a worn path rug from the door
 flat_ring('mosiadz', CAUL.x, CAUL.y, F + 0.0, 2.55, 2.75, 24)
@@ -964,7 +1000,7 @@ with group('dach'):
             beam('belki', (x, p0[0], p0[1]), (x, p1[0], p1[1]), 0.4, WTH + 0.25, up=(1, 0, 0))
         wy = 2.0 * sx
         bx('belki_ciemne', x - 0.5, x + 0.5, wy - 0.9, wy + 0.9, WT + 1.5, WT + 3.7)
-        bx('okna' if sx < 0 else 'fiolet', x - 0.55, x + 0.55, wy - 0.65, wy + 0.65, WT + 1.75, WT + 3.45)
+        bx('okna' if sx < 0 else 'szyba_fiolet', x - 0.55, x + 0.55, wy - 0.65, wy + 0.65, WT + 1.75, WT + 3.45)
     # cross gable over the door (front), with a round turquoise window and herbs under its eave
     CG = 4.8
     cg_ridge = WT + CG * math.tan(math.radians(52))
@@ -985,7 +1021,7 @@ with group('dach'):
         beam('belki', (p0[0], -HY + WTH / 2, p0[1]), (p1[0], -HY + WTH / 2, p1[1]), 0.42, WTH + 0.3, up=(0, 1, 0))
     rc = (0, -HY - 0.05, WT + 2.4)
     cyl('belki_ciemne', rc, 1.35, WTH + 0.3, 12, rot=(math.pi / 2, 0, 0))
-    cyl('turkus', (0, -HY - 0.12, WT + 2.4), 1.05, WTH + 0.3, 12, rot=(math.pi / 2, 0, 0))
+    cyl('szyba_turkus', (0, -HY - 0.12, WT + 2.4), 1.05, WTH + 0.3, 12, rot=(math.pi / 2, 0, 0))
     for k in range(4):
         aa = k * math.pi / 4
         beam('metal', (1.05 * math.cos(aa), -HY - 0.3, WT + 2.4 + 1.05 * math.sin(aa)),
@@ -1082,7 +1118,16 @@ def tw_band(m, z0, z1, r0, r1, cap0=False, cap1=False):
 
 TS = [(F - 0.8, 3.2), (F + 3.0, 3.1), (F + 6.0, 3.0), (F + 8.8, 2.95)]
 for (z0, r0), (z1, r1) in zip(TS, TS[1:]):
-    tw_band('kamien', z0, z1, r0, r1)
+    # v2: each course face a separate stone in one of 3 shades (mossy / dark at the foot), darker mortar ring between
+    zm, rm = (z0 + z1) / 2, (r0 + r1) / 2
+    for (za, ra, zb, rb) in ((z0, r0, zm, rm), (zm, rm, z1, r1)):
+        A, B = tw_ring(za, ra), tw_ring(zb, rb)
+        for i in range(8):
+            j = (i + 1) % 8
+            rr = rng.random()
+            m = (('mech' if rr < 0.35 else 'kamien_ciemny') if za < F else
+                 ('kamien' if rr < 0.45 else ('kamien_jasny' if rr < 0.75 else 'kamien_ciemny')))
+            quad(m, [A[i], A[j], B[j], B[i]])
     tw_band('fuga', z1 - 0.06, z1 + 0.06, r1 + 0.02, r1 + 0.02)
 tw_band('kamien_jasny', F + 8.8, F + 9.4, 3.3, 3.3, True, True)
 tw_band('tynk_stary', F + 9.4, F + 16.6, 2.85, 2.75)
@@ -1098,7 +1143,7 @@ for i in (1, 4, 6):
     c, d = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.75), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.75)
     cen = tower_c(F + 14.7)
     out = ((a + c) / 2 - Vector((cen.x, cen.y, F + 13.6))).normalized() * 0.08
-    quad(('zielone', 'okna', 'fiolet')[(i // 2) % 3], [a + out, c + out, d + out, b + out])
+    quad(('szyba_zielona', 'okna', 'szyba_fiolet')[(i // 2) % 3], [a + out, c + out, d + out, b + out])
     quad('belki_ciemne', [a + out * 0.5 - (c - a) * 0.15, c + out * 0.5 + (c - a) * 0.15, c + out * 0.5 + (c - a) * 0.15 + Vector((0, 0, -0.25)), a + out * 0.5 - (c - a) * 0.15 + Vector((0, 0, -0.25))])
 for i in (2, 6):
     R0, R1 = tw_ring(F + 3.4, 3.12), tw_ring(F + 5.0, 3.08)
@@ -1106,14 +1151,14 @@ for i in (2, 6):
     c, d = Vector(R0[i]).lerp(Vector(R0[(i + 1) % 8]), 0.6), Vector(R1[i]).lerp(Vector(R1[(i + 1) % 8]), 0.6)
     cen = tower_c(F + 4)
     out = ((a + c) / 2 - Vector((cen.x, cen.y, F + 3.4))).normalized() * 0.05
-    quad('turkus', [a + out, c + out, d + out, b + out])
+    quad('szyba_turkus', [a + out, c + out, d + out, b + out])
 # gallery floor (overhang), the glass orangery lantern, cornice, bent witch-hat cap, finial
 tw_band('deski', F + 16.6, F + 17.2, 3.5, 3.6, True, True)
 R = tw_ring(F + 16.7, 3.4)
 for p in R:
     beam('belki_ciemne', (p[0], p[1], F + 16.7), (tower_c(F + 14.5).x + (p[0] - tower_c(F + 16.7).x) * 0.75,
                                                     tower_c(F + 14.5).y + (p[1] - tower_c(F + 16.7).y) * 0.75, F + 14.6), 0.25)
-GLASS = ('zielone', 'okna', 'turkus', 'okna', 'fiolet', 'okna', 'zielone', 'turkus')
+GLASS = ('szyba_zielona', 'okna', 'szyba_turkus', 'okna', 'szyba_fiolet', 'okna', 'szyba_zielona', 'szyba_turkus')
 R0, R1 = tw_ring(F + 17.2, 2.9), tw_ring(F + 22.6, 2.75)
 for i in range(8):
     j = (i + 1) % 8
@@ -1231,20 +1276,72 @@ def retaining(p0, p1, top, side, cap=True, parapet=0.0, seg=3.4, skip=None):
         m = rng.choice(('kamien', 'kamien', 'kamien_ciemny', 'kamien_jasny'))
         c = c + nrm * rng.uniform(-0.12, 0.12)          # uneven old masonry: each bay a little proud or sunk
         hi_ += rng.uniform(-0.08, 0.1)
-        box(m, (c.x, c.y, (lo_ + hi_) / 2), ((b - a).length + 0.02, 1.2, hi_ - lo_), (0, 0, ang))
-        # coursing grooves and the coping
-        if hi_ - lo_ > 3.0:
-            # damp, darker lower courses (proud by a hand) and a groove: reads as coursed stone from the street
-            zl = lo_ + (hi_ - lo_) * rng.uniform(0.35, 0.5)
-            box('kamien_ciemny' if m != 'kamien_ciemny' else 'skala', (c.x + nrm.x * 0.1, c.y + nrm.y * 0.1, (lo_ + zl) / 2),
-                ((b - a).length - 0.06, 1.25, zl - lo_), (0, 0, ang))
+        box('zaprawa', (c.x, c.y, (lo_ + hi_) / 2), ((b - a).length + 0.02, 1.2, hi_ - lo_), (0, 0, ang))
         if cap:
             box('kamien_jasny', (c.x + nrm.x * 0.08, c.y + nrm.y * 0.08, hi_ + 0.17),
                 ((b - a).length - 0.05, 1.45, 0.34), (0, 0, ang))
-        # moss / soot at the foot of tall walls
-        if hi_ - gz > 3.0 and rng.random() < 0.5:
-            box('trawa_ciemna', (c.x + nrm.x * 0.62, c.y + nrm.y * 0.62, gz + 0.4),
-                ((b - a).length * 0.7, 0.08, 0.9), (0, 0, ang))
+        # v2: the seen face gets coursed ashlar in 3 shades over dark mortar (joints read as lines), moss at the
+        # foot, darker damp courses low down. Fill walls are seen from outside, cut walls from the terrace side.
+        # (nrm points toward the terrace; the outside is -nrm)
+        g_out = ground_z(*(mid - nrm * 1.2))
+        fill = g_out <= top
+        fn = -nrm if fill else nrm
+        z_lo = (g_out if fill else top) - 0.3
+        ashlar(c, t, fn, (b - a).length, z_lo, hi_, ground=(g_out if fill else top))
+
+
+def ashlar(c, t, fn, L, z0, z1, ground, off=0.6, pal=None):
+    """Proud stone quads on a wall face: centre c (2D), along t, facing fn; courses ~0.8-1.0 high, staggered."""
+    if z1 - z0 < 0.3:
+        return
+    t3, n3 = Vector((t.x, t.y, 0)), Vector((fn.x, fn.y, 0))
+    base = Vector((c.x, c.y, 0)) + n3 * off
+    j = 0.06                                      # half joint
+    flip = t3.cross(Vector((0, 0, 1))).dot(n3) > 0   # one-sided quads must face fn
+    z = z0
+    row = 0
+    while z < z1 - 0.15:
+        h = rng.uniform(0.85, 1.15)
+        if z1 - (z + h) < 0.45:
+            h = z1 - z
+        a = -L / 2
+        first = True
+        while a < L / 2 - 0.05:
+            w = rng.uniform(1.4, 2.6) * (0.55 if first and row % 2 else 1.0)
+            first = False
+            if L / 2 - (a + w) < 0.7:
+                w = L / 2 - a
+            low = z - ground < 1.2
+            r = rng.random()
+            if pal:
+                m = pal[int(r * len(pal))]
+            elif low:
+                m = 'kamien_ciemny' if r < 0.55 else ('mech' if r < 0.8 else 'kamien')
+            else:
+                m = 'kamien' if r < 0.45 else ('kamien_jasny' if r < 0.75 else 'kamien_ciemny')
+            d = rng.uniform(0.03, 0.09)
+            p0 = base + t3 * (a + j) + n3 * d
+            p1 = base + t3 * (a + w - j) + n3 * d
+            za, zb = z + j, z + h - j
+            # slightly uneven tops: old masonry is never ruled straight
+            qq = [Vector((p0.x, p0.y, za)), Vector((p1.x, p1.y, za)),
+                  Vector((p1.x, p1.y, zb + rng.uniform(-0.05, 0.03))), Vector((p0.x, p0.y, zb + rng.uniform(-0.05, 0.03)))]
+            quad(m, qq if flip else qq[::-1])
+            a += w
+        z += h
+        row += 1
+    # moss creeping up from the ground in a few lumps
+    for k in range(int(L / 2.2)):
+        if rng.random() < 0.55:
+            u = rng.uniform(-L / 2 + 0.4, L / 2 - 0.6)
+            wd = rng.uniform(0.6, 1.4)
+            hh = rng.uniform(0.4, 1.0)
+            q0 = base + t3 * u + n3 * 0.12
+            q1 = base + t3 * (u + wd) + n3 * 0.12
+            qq = [Vector((q0.x, q0.y, ground - 0.2)), Vector((q1.x, q1.y, ground - 0.2)),
+                  Vector((q1.x - t3.x * wd * 0.3, q1.y - t3.y * wd * 0.3, ground + hh)),
+                  Vector((q0.x + t3.x * wd * 0.2, q0.y + t3.y * wd * 0.2, ground + hh * 0.7))]
+            quad('mech', qq if flip else qq[::-1])
 
 
 stair_gap = lambda mid: abs(mid.x) < STW + 0.6
@@ -1713,39 +1810,7 @@ if RENDERS:
             me.materials.append(m)
             link_ren(bpy.data.objects.new('peak', me))
 
-    # ---- coloured smoke from the chimney pot (the game makes it with particles) and steam over the cauldron
-    def smoke_mat(name, color, alpha, emit=None, es=0.0):
-        sm = flat_mat(name, color, 1.0, emit, es)
-        sm.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = alpha
-        return sm
-
-    smoke_ms = [smoke_mat('sm_g', '#3E6A52', 0.5, '#4CCB72', 0.35), smoke_mat('sm_v', '#54466E', 0.45, '#8A66F0', 0.3),
-                smoke_mat('sm_t', '#3C6466', 0.4, '#36CFC0', 0.25)]
-
-    def puff(loc, r, m):
-        bm = bmesh.new()
-        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
-        sd = rng.random() * 50
-        for v in bm.verts:
-            v.co *= 1 + 0.25 * noise.noise(v.co * (1.1 / r) + Vector((sd, 0, 0)))
-            v.co.z *= 0.8
-        me = bpy.data.meshes.new('puff')
-        bm.to_mesh(me)
-        bm.free()
-        me.materials.append(m)
-        for pf in me.polygons:
-            pf.use_smooth = True
-        ob = link_ren(bpy.data.objects.new('puff', me))
-        ob.location = loc
-        return ob
-
-    sx_, sy_, sz_ = SMOKE_AT
-    for k in range(7):
-        t = k + 0.6
-        puff((sx_ + 1.6 * t ** 1.25, sy_ + 0.8 * t, sz_ + 0.6 + 2.6 * t), 1.0 + 0.75 * t, smoke_ms[min(2, k // 3) if k else 0])
-    steam_m = smoke_mat('steam', '#7FBF94', 0.12, '#4CCB72', 0.4)
-    for k in range(3):
-        puff((CAUL.x + 0.2 * k, CAUL.y, F + 4.0 + 0.8 * k), 0.45 + 0.2 * k, steam_m)
+    # v2: no smoke / steam in the model or the renders: the game emits particles from ChimneyTop and the brew
 
     # ---- lights (render): dusk sun + sky fill, then the 8 game lights (WPISY.md) and small render-only helpers
     def light(kind, loc, energy, color, size=0.5, rot=None):
@@ -1769,21 +1834,15 @@ if RENDERS:
     VIO = (0.62, 0.45, 1.0)
     TURQ = (0.3, 0.95, 0.9)
     ORANGE = (1.0, 0.5, 0.2)
+    # v2: exactly the 8 game PointLights (WPISY.md); door lanterns, flask sign, stair lanterns, sconces: Neon only
     light('POINT', (CAUL.x, CAUL.y, F + 5.0), 700, GREEN, 1.0)              # 1 cauldron brew
-    light('POINT', (CAUL.x, CAUL.y, F + 1.2), 220, ORANGE, 0.6)             #   (hearth: render helper of 1)
     light('POINT', (YS.x + 1.2, YS.y, F + 4.0), 420, WARM, 0.6)             # 2 Ysolde candles
     light('POINT', (FB.x, by0 + 0.2, F + 5.0), 420, WARM, 0.8)              # 3 Fabian bench / shelves
     light('POINT', (AT.x + 0.5, AT.y - 2.2, F + 1.8), 300, ORANGE, 0.6)     # 4 athanor + still fire
     light('POINT', (OR.x - 2.6, OR.y, F + 4.2), 420, VIO, 0.8)              # 5 Orvel crystals
-    light('POINT', (TC.x, TC.y, F + 1.5), 120, TURQ, 0.8)                   #   (circle: render helper of 5)
-    for p in LAMP_AT[:2]:
-        light('POINT', p, 260, WARM, 0.3)                                    # 6 door lanterns
-    for p in LAMP_AT[2:]:
-        light('POINT', p, 220, WARM, 0.3)                                    #   (stair lanterns: Neon only in game)
+    light('POINT', (CAUL.x, CAUL.y, F + 1.2), 260, ORANGE, 0.6)             # 6 cauldron hearth embers
     light('POINT', (TOWER_LIGHT[0], TOWER_LIGHT[1], TOWER_LIGHT[2]), 900, TURQ, 1.0)   # 7 orangery lantern
-    light('POINT', (SX, board_y - 1.2, SZ - 1.5), 120, GREEN, 0.4)          # 8 flask sign
-    for (x, y, z) in SCONCE:
-        light('POINT', (x, y, z), 60, WARM, 0.2)                            #   (sconces: Neon only in game)
+    light('POINT', (TC.x, TC.y, F + 1.5), 120, TURQ, 0.8)                   # 8 transmutation circle
 
     # ---- world: dusk gradient
     world = bpy.data.worlds.new('sky')
