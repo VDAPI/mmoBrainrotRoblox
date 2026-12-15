@@ -299,11 +299,36 @@ def motif_draw(d, motif, x, y, r, k, col, rnd):
         d.ellipse((x - r * .22, y - r * .22, x + r * .22, y + r * .22), fill=c)
     elif motif == "moons":
         moon(d, x, y, r, (k % 8) / 8.0, c)
+    elif motif == "moonstar":
+        # v4: the cuff's embroidery: crescents and eight-point stars in turn
+        if k % 2 == 0:
+            d.polygon(crescent_pts(x, y, r, -30), fill=c)
+        else:
+            d.polygon(star_pts(x, y, r * 0.95, 8, 0.42, 0), fill=c)
+            d.ellipse((x - r * .18, y - r * .18, x + r * .18, y + r * .18), fill=rgb8(hexf("#FFE7B0")))
     elif motif == "dots":
         d.ellipse((x - r * .3, y - r * .3, x + r * .3, y + r * .3), fill=c)
     elif motif == "studs":
         d.ellipse((x - r * .5, y - r * .5, x + r * .5, y + r * .5), fill=c)
         d.ellipse((x - r * .2, y - r * .35, x + r * .05, y - r * .1), fill=rgb8(hexf("#F4E2B0")))
+
+
+def crescent_pts(x, y, r, rot=-30.0, inner=0.78, off=0.42, count=20):
+    """A sharp crescent: the outer circle's arc minus an offset inner circle (pointed horns), as a polygon."""
+    pts = []
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    # horns where the two circles cross: solve |p| = r and |p - (off r, 0)| = inner r
+    cx = (1 + off * off - inner * inner) / (2 * off)
+    cx = max(-0.999, min(0.999, cx))
+    a0 = math.acos(cx)
+    for k in range(count + 1):  # the outer arc, away from the inner circle
+        a = a0 + (2 * math.pi - 2 * a0) * k / count
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    ia = math.atan2(r * math.sin(a0), r * math.cos(a0) - off * r)
+    for k in range(1, count):  # back along the inner circle's far side (through 180 degrees)
+        a = -ia - (2 * math.pi - 2 * ia) * k / count
+        pts.append((off * r + inner * r * math.cos(a), inner * r * math.sin(a)))
+    return [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in pts]
 
 
 def moon(d, x, y, r, phase, col, dark=(40, 34, 52)):
@@ -394,6 +419,34 @@ def leather(cv, col="#3B2A1F", stitch_edges=True, stitch_rows=None):
     edge_light(cv, 0.25, 0.02, edges=stitch_edges)
 
 
+def crystal_painted(cv, foot=0.22, facets=8):
+    """v4: a crystal that reads without emission (Roblox layered clothing has no emissive map): a brass cup at the
+    foot (V < foot), then amber #FFB35C deepening to a warm orange low on each facet and lightening to a pale
+    gold core at the tip; alternate facets lighter / darker, a white glint on two facets (lit from the upper left)."""
+    t = np.clip((cv.V - foot) / max(1e-3, 1 - foot), 0, 1)
+    brass_c, deep, amber, pale, core = (hexf(h) for h in ("#B08A4A", "#C8601C", "#FFB35C", "#FFD596", "#FFEFCC"))
+    stops = [(0.0, deep), (0.45, amber), (0.82, pale), (1.0, core)]
+    col = np.zeros((cv.h, cv.w, 3), np.float32)
+    for (t0, c0), (t1, c1) in zip(stops[:-1], stops[1:]):
+        m = (t >= t0) & (t <= t1)
+        k = ((t - t0) / (t1 - t0))[..., None]
+        col = np.where(m[..., None], c0 * (1 - k) + c1 * k, col)
+    sector = np.floor(cv.U * facets).astype(int)
+    fu = cv.U * facets - sector
+    shade = np.where(sector % 2 == 0, 1.06, 0.88)
+    # the facet edges: a thin light line (a cut edge catching the light)
+    edge = np.exp(-((np.minimum(fu, 1 - fu)) / 0.06) ** 2) * 0.25 * (t > 0)
+    col = col * shade[..., None] * (1 + edge[..., None])
+    glint = np.exp(-(((fu - 0.45) / 0.12) ** 2 + ((t - 0.66) / 0.08) ** 2)) * (sector == 3)
+    col = col * (1 - glint[..., None] * 0.75) + glint[..., None] * 0.75
+    # the brass cup
+    cup = cv.V < foot
+    cv.img = np.where(cup[..., None], brass_c[None, None, :] * (0.9 + 0.25 * np.sin(cv.V / foot * math.pi))[..., None],
+                      col)
+    lip = np.exp(-((cv.V - foot) / 0.03) ** 2)
+    cv.mul(1 - 0.35 * lip)
+
+
 def paint_piece(cv, st, fold=None, row_v=None):
     """Applies a style dict (see astrolog.py STYLES)."""
     kind = st.get("kind", "cloth")
@@ -408,6 +461,8 @@ def paint_piece(cv, st, fold=None, row_v=None):
         t = (1 - r) ** 1.5
         cv.img = c0[None, None, :] * (1 - t[..., None]) + c1[None, None, :] * t[..., None]
         cv.mul(1 + 0.15 * value_noise(cv.h, cv.w, max(3, cv.ppu * 0.05), cv.rng))
+    elif kind == "crystal4":
+        crystal_painted(cv, st.get("foot", 0.22))
     else:
         base(cv, st["col"], weave=st.get("weave", 0.05), mottle=st.get("mottle", 0.07),
              weave_period=st.get("weave_period", 0.035), diag=st.get("diag", False), slub=st.get("slub", 0.0))

@@ -1,0 +1,86 @@
+{
+  "rzecz": "postac.astrolog",
+  "wersja": "v4",
+  "trojkaty_warstwy": {
+    "L1_Tunika": 848,
+    "L2_Szata": 2728,
+    "L3_Wierzch": 3072,
+    "L4_Pas": 1726,
+    "L5_Ozdoby": 2160,
+    "L6_Buty": 1336
+  },
+  "trojkaty_razem": 11870,
+  "limity": {
+    "stroj": 12000,
+    "warstwa": 4000
+  },
+  "w_limicie": true,
+  "tekstury": {
+    "atlas": "1024 (v4_atlas.png)",
+    "normal": "1024 (v4_normal.png)",
+    "mr": "512 (v4_mr.png)",
+    "emisja": "brak (Roblox: tylko kolor, normal, MR)"
+  },
+  "szerokosci_studs": {
+    "v4": {
+      "barki": 2.409,
+      "talia": 2.539,
+      "dol": 2.491
+    },
+    "v3": {
+      "barki": 2.672,
+      "talia": 2.664,
+      "dol": 2.174
+    },
+    "zmiana": "barki -9.8 % (2.672 -> 2.409), dol szaty +14.6 % (2.174 -> 2.491); 'talia' to obrys z rekami (rece wzdluz ciala), nie szata",
+    "metoda": "poza rest, pelna szerokosc obrysu z przodu (2 x max |x|) w pasmach z: barki 1.30-1.75, talia 0.40-0.60, dol < -1.6"
+  },
+  "materialy_na_warstwe": 1,
+  "gestosc_tekseli_px_na_stud": 83.2,
+  "przebicia": {
+    "metoda": "wierzcholki stroju wewnatrz czesci ciala (parzystosc 3 promieni, glebiej niz 0.012 studa), pozy rest i walk (klatka chodu z cialo_b)",
+    "rest": 81,
+    "walk": 80,
+    "elementy": {
+      "rest:sleeve_Right>UpperTorso": 13,
+      "walk:sleeve_Right>UpperTorso": 13,
+      "rest:sleeve_Left>UpperTorso": 12,
+      "walk:sleeve_Left>UpperTorso": 12,
+      "rest:trousers_Left>LowerTorso": 6,
+      "rest:trousers_Right>LowerTorso": 6,
+      "rest:boot_shaft_Left>LeftFoot": 6,
+      "rest:boot_shaft_Right>RightFoot": 6,
+      "walk:trousers_Left>LowerTorso": 6,
+      "walk:trousers_Right>LowerTorso": 6,
+      "walk:boot_shaft_Left>LeftFoot": 6,
+      "walk:boot_shaft_Right>RightFoot": 6,
+      "rest:robe_torso>LeftUpperArm": 5,
+      "rest:robe_torso>RightUpperArm": 5,
+      "walk:robe_torso>LeftUpperArm": 5,
+      "rest:boot_Left>LeftFoot": 4,
+      "rest:boot_Right>RightFoot": 4,
+      "walk:robe_torso>RightUpperArm": 4,
+      "walk:boot_Left>LeftFoot": 4,
+      "walk:boot_Right>RightFoot": 4,
+      "rest:tunic_torso>RightUpperArm": 2,
+      "rest:tunic_torso>LeftUpperArm": 2,
+      "rest:tunic_collar>UpperTorso": 2,
+      "rest:boot_Left>LeftLowerLeg": 2,
+      "rest:boot_Right>RightLowerLeg": 2,
+      "walk:tunic_torso>RightUpperArm": 2,
+      "walk:tunic_torso>LeftUpperArm": 2,
+      "walk:tunic_collar>UpperTorso": 2,
+      "walk:boot_Left>LeftLowerLeg": 2,
+      "walk:boot_Right>RightLowerLeg": 2,
+      "rest:tunic_cuff_Left>LeftHand": 1,
+      "rest:trousers_Left>LeftFoot": 1,
+      "rest:tunic_cuff_Right>RightHand": 1,
+      "rest:trousers_Right>RightFoot": 1,
+      "walk:tunic_cuff_Left>LeftHand": 1,
+      "walk:trousers_Left>LeftFoot": 1,
+      "walk:tunic_cuff_Right>RightHand": 1,
+      "walk:trousers_Right>RightFoot": 1
+    },
+    "uwaga": "Te same zakryte konce co w v3 (gora rekawa pod szata przy barku, pas spodni w miednicy, dol cholewy w bucie, szata pod pacha pod rekawem, mankiet koszuli w dloni). Polpeleryna v4 (do bioder) ma 0 trafien w rest i walk: ponizej barkow jej krawedzie sa przy |x| <= 0.72, poza zamachem rak. W ruchu nie przybywa nowych (rest 81, walk 80)."
+  }
+}
