@@ -145,6 +145,10 @@ local SETTINGS: { [string]: (value: any, player: Player) -> boolean } = {
 	whispers = function(value)
 		return value == "all" or value == "friends"
 	end,
+	-- audit 2026-12-15 (handel P6): trade invitations from everyone, friends and guild mates, or nobody (TradeService)
+	tradeFrom = function(value)
+		return value == "all" or value == "friends" or value == "none"
+	end,
 	friendAlerts = function(value)
 		return type(value) == "boolean"
 	end,

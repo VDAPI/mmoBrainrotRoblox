@@ -307,6 +307,7 @@ export type CharacterData = {
 	playtime: number,
 	-- S20: last items picked up (newest first, max 50) and Elite II respawn timers.
 	lootLog: { LootLogEntry }?,
+	trades: { TradeRecord }?, -- audit 2026-12-15 (handel P5): the last finished trades (Logic/Trade.record)
 	e2timers: { Elite2Timer }?,
 }
 
@@ -421,6 +422,21 @@ export type ArenaLive = {
 export type BossRun = { day: number, n: number, k: number? } -- n = attempts, k = kills
 export type BossPity = { leg: number, myth: number }
 
+-- Audit 2026-12-15 (handel P5, P8): a finished trade in the character's history (newest first, Config.Trade.historyMax):
+-- the trade id (the same in both profiles), os.time, the partner's character name and user id, what went each way
+-- (TradeLine: item id, count, upgrade, rarity and the uid in the giver's backpack) and the gold given / received.
+export type TradeLine = { id: string, n: number, up: number, r: number, uid: string }
+export type TradeRecord = {
+	id: string,
+	at: number,
+	with: string,
+	wid: number,
+	gave: { TradeLine },
+	got: { TradeLine },
+	gg: number,
+	gr: number,
+}
+
 export type LootLogEntry = {
 	id: string,
 	rarity: number,
@@ -468,6 +484,7 @@ export type Settings = {
 	barks: boolean, -- S101b: NPC comments during quests (BarkController)
 	robloxAvatar: boolean, -- S132: the player's Roblox avatar (standard R15 scales) instead of the class look
 	whispers: string, -- S133: "all" | "friends" (friends and guild mates only)
+	tradeFrom: string, -- audit 2026-12-15 (handel P6): "all" | "friends" (friends and guild mates) | "none"
 	friendAlerts: boolean, -- S133: the "<name> is in the game" toast
 	lowHpWarn: boolean, -- S134f: low health vignette and heartbeat (Hud/LowHpVignette)
 	fightCard: boolean, -- S134f: the after-fight card (FightCard; the fight log window stays)

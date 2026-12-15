@@ -279,6 +279,14 @@ local Config = {
 	TradeRange = 20,
 	TradeConfirmDelay = 3,
 	TradeInviteSeconds = 30,
+	-- Audit 2026-12-15 (audyt-spolecznosc, handel; owner: from level 5 like letters, no tax, the last 20 trades).
+	Trade = {
+		minLevel = 5, -- both sides' level (gold farming accounts), as Config.PlayerMail.minLevel
+		changedDelay = 5, -- seconds of the countdown after an offer changed once someone had accepted (else TradeConfirmDelay)
+		declineCooldown = 60, -- seconds before the same player may invite again after a refusal
+		historyMax = 20, -- finished trades kept on the character (Types.TradeRecord)
+		logStore = "Vaelthorn_TradeLog_v1", -- DataStore of the same records for the staff (key = trade id)
+	},
 
 	-- World generation (S08): warn when a generated map exceeds this many parts (a map may set a stricter
 	-- `maxParts`, S21).
