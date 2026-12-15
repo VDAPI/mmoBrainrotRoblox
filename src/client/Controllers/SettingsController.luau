@@ -95,7 +95,6 @@ local function applyVolumes()
 	uiGroup.Volume = master * volume(GROUP_OPTIONS.ui.key)
 end
 
-
 -- Audit R01 P7: the music dips (Config.Sfx.duck) under a level-up fanfare, legendary loot or a boss's warning; a new
 -- dip while one runs only holds it longer.
 function SettingsController.Duck()

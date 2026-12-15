@@ -218,6 +218,7 @@ return {
 	["stat.goldBonus.effect"] = "O {v}% więcej złota.",
 	["stat.potionDiscount.effect"] = "Mikstury u kupców tańsze o {v}%.",
 	["stat.potionHeal.effect"] = "Mikstury leczą o {v}% więcej.",
+	["stat.questDrop.effect"] = "Przedmioty do questów wypadają o {v}% częściej.",
 	["stat.armor.cut"] = "Pancerz −{pct}%",
 	["stat.mres.cut"] = "Magia −{pct}%",
 	["character.power"] = "Moc postaci",

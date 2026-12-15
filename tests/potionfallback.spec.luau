@@ -15,9 +15,15 @@ end
 
 T.describe("Potions.fallback", function()
 	T.it("lists the five qualities of a resource in order", function()
+		-- the alchemist's herbal potions (same resource) sit among them by tier; the shop's five keep their order
 		local ids = {}
+		local lastTier = 0
 		for _, def in Potions.ofResource("hp") do
-			table.insert(ids, def.id)
+			T.expect((def.tier or 0) >= lastTier).toBe(true)
+			lastTier = def.tier or 0
+			if string.sub(def.id, 1, 7) == "potion_" then
+				table.insert(ids, def.id)
+			end
 		end
 		T.expect(ids).toEqual({ "potion_hp_1", "potion_hp_2", "potion_hp_3", "potion_hp_4", "potion_hp_5" })
 	end)

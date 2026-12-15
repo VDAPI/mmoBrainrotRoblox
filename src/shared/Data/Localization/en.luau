@@ -218,6 +218,7 @@ return {
 	["stat.goldBonus.effect"] = "{v}% more gold.",
 	["stat.potionDiscount.effect"] = "Potions at vendors cost {v}% less.",
 	["stat.potionHeal.effect"] = "Potions heal {v}% more.",
+	["stat.questDrop.effect"] = "Quest items drop {v}% more often.",
 	["stat.armor.cut"] = "Armour −{pct}%",
 	["stat.mres.cut"] = "Magic −{pct}%",
 	["character.power"] = "Character power",
