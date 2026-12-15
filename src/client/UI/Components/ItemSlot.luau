@@ -6,6 +6,8 @@
 -- S135: drawn for its `Surface` (default "paper"): raised slot with an iron-brown edge, count and "+N" on a small dark
 -- iron plaque. W28: the rarity frame (full-colour band inside the slot scaled to its size, dark keyline on parchment,
 -- tint, inner glow, corner studs, Legendary shimmer, Mythic pulse) is drawn by Components/RarityFrame.
+-- Owner 2026-12-15 (audit R01 teleporty P3): an item that rests (`cd`, the everlasting teleport stones) shows it on the
+-- slot itself, as the skill bar does: a darkening that shrinks from the top and the minutes left ("12m"), no tooltip.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,8 +20,11 @@ local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local RarityFrame = require(script.Parent.RarityFrame)
+local RestClock = require(script.Parent.Parent.RestClock)
 local SameRef = require(script.Parent.Parent.SameRef)
 local State = require(script.Parent.Parent.State)
+local TeleportStone = require(ReplicatedStorage.Shared.Logic.TeleportStone)
+local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 local Transmog = require(ReplicatedStorage.Shared.Logic.Transmog)
@@ -160,6 +165,14 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		local i = use(item)
 		return i == nil or canUse(i, use(level), use(classId))
 	end)
+	-- owner 2026-12-15: the share of the rest left (0 = ready); reads the clock only while the item rests
+	local rest = scope:Computed(function(use): number
+		local i = use(item)
+		if i == nil or type(i.cd) ~= "number" then
+			return 0
+		end
+		return TeleportStone.restShare(i, use(RestClock.Now))
+	end)
 
 	local frame = scope:New("Frame")({
 		Name = props.Name or props.SlotId,
@@ -213,6 +226,45 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Transparency = scope:Computed(function(use): number
 					return if use(dragging) then 0.7 else 0
 				end),
+			}),
+			-- Rest (owner 2026-12-15): a darkening that shrinks as the rest runs out, and the minutes left in the middle
+			scope:New("Frame")({
+				Name = "Rest",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromScale(1, use(rest))
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(rest) > 0
+				end),
+				BackgroundColor3 = Theme.Shade,
+				BackgroundTransparency = 0.35,
+				ZIndex = 2,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			}),
+			scope:New("TextLabel")({
+				Name = "RestLeft",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(rest) > 0
+				end),
+				Text = scope:Computed(function(use): string
+					local i = use(item)
+					if use(rest) <= 0 or i == nil then
+						return ""
+					end
+					return Text.get(use, "teleport.restSlot", {
+						minutes = TeleportStone.minutesLeft(i, Fusion.peek(RestClock.Now)),
+					})
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Iron.Text,
+				TextStrokeColor3 = Theme.Iron.Surface,
+				TextStrokeTransparency = 0.2,
+				ZIndex = 3,
 			}),
 			-- Stack count (S135: on a dark iron plaque, readable on every icon)
 			plaque(scope, {

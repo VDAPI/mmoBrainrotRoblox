@@ -17,24 +17,14 @@ export type Entry = {
 	perm: number,
 }
 
--- Owner 2026-12-11 ("teleport stones too cheap"): gold x4-5 (return 20 -> 100, map 200 -> 800, dungeon 600 -> 2400,
--- one dungeon 400 -> 1600); the items' buyPrice (Data/Items/Consumables) follows. Owner 2026-12-11 (audit): one
--- region's dungeon stone costs by that region's level (Meadows 500, Duskwood 1100, Ashen 1700, Frostpeak 2300), always
--- below the any-dungeon stone (2400).
+-- Owner 2026-12-11 ("teleport stones too cheap"): gold x4-5 (return 20 -> 100, map 200 -> 800); the items' buyPrice
+-- (Data/Items/Consumables) follows. Owner 2026-12-15 (audit R01 teleporty P2): two stones and their everlasting copies
+-- (the dungeon stones are places of the Stone of Travel now); no new stone dearer than the cheapest old one it replaces:
+-- the Everlasting Stone of Travel 400 shards (the old everlasting stone of one dungeon; the Map Stone's was 500, the
+-- any-dungeon one 700), the Stone of Travel 800 gold / 10 shards as the Map Stone (the audit's price).
 local LIST: { Entry } = {
 	{ itemId = "stone_return", permId = "stone_return_perm", gold = 100, piece = 5, perm = 250 },
-	{ itemId = "stone_map", permId = "stone_map_perm", gold = 800, piece = 10, perm = 500 },
-	{ itemId = "stone_dungeon", permId = "stone_dungeon_perm", gold = 2400, piece = 15, perm = 700 },
-	{ itemId = "stone_dungeon_meadows", permId = "stone_dungeon_meadows_perm", gold = 500, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_duskwood", permId = "stone_dungeon_duskwood_perm", gold = 1100, piece = 10, perm = 400 },
-	{ itemId = "stone_dungeon_ashen", permId = "stone_dungeon_ashen_perm", gold = 1700, piece = 10, perm = 400 },
-	{
-		itemId = "stone_dungeon_frostpeak",
-		permId = "stone_dungeon_frostpeak_perm",
-		gold = 2300,
-		piece = 10,
-		perm = 400,
-	},
+	{ itemId = "stone_map", permId = "stone_map_perm", gold = 800, piece = 10, perm = 400 },
 }
 
 local byItem: { [string]: Entry } = {}

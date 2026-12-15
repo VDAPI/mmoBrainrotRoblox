@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych da789f56 (`wiki/src/data/meta.json`).
+> Odcisk danych 795e4522 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1185,9 +1185,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
 | Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (1 receptur) |
 | Kora Enta | 28 | — | kowal (60 przepisów) |
-| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów), alchemik (3 receptur) |
+| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
 | Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
-| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (15 receptur) |
+| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
 | Karp | 6 | — | — |
 | Węgorz Bagienny | 24 | — | alchemik (1 receptur) |
 | Złotopłetwy | 300 | — | alchemik (1 receptur) |
@@ -1206,19 +1206,19 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Księżycowy Płatek | 120 | zbieractwo | alchemik (4 receptur) |
 | Psianka | 12 | zbieractwo | alchemik (6 receptur) |
 | Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów), alchemik (1 receptur) |
+| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (909 przepisów) |
 | Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
 | Skóra Mamuta | 125 | — | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
 | Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
-| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (3 receptur) |
-| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów), alchemik (2 receptur) |
-| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów), alchemik (2 receptur) |
-| Żarzące Serce | 200 | — | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | — | kowal (338 przepisów), alchemik (1 receptur) |
+| Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
+| Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
+| Ruda Srebra | 35 | zbieractwo | kowal (691 przepisów) |
+| Żarzące Serce | 200 | — | kowal (240 przepisów) |
+| Rdzeń Mrozu | 400 | — | kowal (338 przepisów) |
 | Serce Starodrzewu | 40 | — | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (2 receptur) |
-| Gwiezdny Metal | 600 | — | kowal (54 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | — | kowal (241 przepisów), alchemik (1 receptur) |
+| Gwiezdny Metal | 600 | — | kowal (54 przepisów) |
 | Kryształ Szronu | 120 | — | kowal (35 przepisów) |
 | Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
 | Totem Szamana | 14 | — | kowal (10 przepisów) |
@@ -1302,18 +1302,8 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |
 | Zwój Odnowy Umiejętności | Zwój | 1 | Pełny reset rozwoju: zwraca rangi umiejętności wszystkich pul broni i węzły kierunków aktywnego zestawu. Wybrane przełomy zostają. Zużywa się tylko przy resecie od 20. poziomu, gdy nie masz darmowego. | 400 | 100 |
 | Zwój Rozwiązania | Zwój | 1 | Odwiązuje jeden przedmiot. | — | 500 |
-| Kamień Lochu | Kamień teleportu | 1 | Teleportuje przed wejście do lochu. | — | 150 |
-| Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. | — | 150 |
-| Wieczny Kamień Lochu: Kuźnia Głębin | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Kuźnia Głębin. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. | — | 150 |
-| Wieczny Kamień Lochu: Krypta Zapomnianych | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Krypta Zapomnianych. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. | — | 150 |
-| Wieczny Kamień Lochu: Serce Lodowca | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Serce Lodowca. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. | — | 150 |
-| Wieczny Kamień Lochu: Jaskinia Mchów | Kamień teleportu | 1 | Teleportuje przed wejście do lochu bossa w: Jaskinia Mchów. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Wieczny Kamień Lochu | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz loch bossa. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Mapy | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie. | — | 50 |
-| Wieczny Kamień Mapy | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
-| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. | 100 | 5 |
+| Kamień Podróży | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie, także przed loch bossa. Zużywa się. | — | 50 |
+| Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
+| Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Zwykły kamień, zużywa się. | 100 | 5 |
 | Wieczny Kamień Powrotu | Kamień teleportu | 1 | Teleportuje do stolicy po 5 s kanałowania. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |
 | Zwój Przemiany | Zwój | 1 | Kowal przelosuje nim naraz wszystkie premie jednego przedmiotu (płacisz trzykrotność złota jednej przemiany, bez esencji). Związany z kontem. | — | 1 |

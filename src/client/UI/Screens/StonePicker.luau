@@ -1,5 +1,8 @@
 --!strict
--- Destination picker for the Map Stone (visited maps) and the generic Dungeon Stone (boss dungeons).
+-- Destination picker of the Stone of Travel (the old Map Stone; visited maps). Owner 2026-12-15 (audit R01 teleporty
+-- P2): the dungeon stones are gone, a boss dungeon is the place "Przed lochem" of its cave (Logic/StonePlaces DUNGEON).
+-- Kept a list module of its own (maps -> places, FoldRow) so the future travel window ("Wóz" / "Kamienie" tabs) can
+-- host it as its stones tab.
 -- Owner 2026-11-01 (Logic/TeleportStone): the Map Stone lists the places of TeleportStone.mapPlaces (region maps, caves,
 -- crypts, the capital; never boss dungeons or server-mode maps); an unset Everlasting Map or Dungeon Stone (`Sets`)
 -- asks before the choice sets it for good.
@@ -23,6 +26,7 @@ local AreaProfileText = require(script.Parent.Parent.AreaProfileText)
 local AreaProfiles = require(ReplicatedStorage.Shared.Data.AreaProfiles)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local BossScaling = require(ReplicatedStorage.Shared.Logic.BossScaling)
+local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
 local FoldRow = require(script.Parent.Parent.Components.FoldRow)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -33,7 +37,6 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
-local Recipes = require(ReplicatedStorage.Shared.Data.Recipes)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local StonePlaces = require(ReplicatedStorage.Shared.Logic.StonePlaces)
@@ -47,8 +50,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
 	Index: Fusion.UsedAs<number?>,
-	Kind: Fusion.UsedAs<string>, -- "map" | "dungeon"
-	-- owner 2026-11-01: the Everlasting Map or Dungeon Stone: the choice sets it for good, asked first
+	-- owner 2026-11-01: the Everlasting Stone of Travel: the choice sets it for good, asked first
 	Sets: Fusion.UsedAs<boolean>?,
 	-- owner 2026-12-09: the map whose places are shown (nil = the list of maps); the opener resets it for every stone
 	Shown: Fusion.Value<string?>,
@@ -361,6 +363,16 @@ local function StonePicker(scope: Scope, props: Props): Fusion.Child
 					table.insert(lines, levelsLine(T, cave.minLevel, cave.maxLevel, playerLevel, lockAt))
 				end
 				table.insert(lines, { text = T("teleport.place.caveDetail") })
+			elseif place.kind == "dungeon" then
+				-- the level the dungeon's boss lets in (as the old Dungeon Stone's list said)
+				for _, boss in Bosses.list do
+					if boss.region == place.ref then
+						table.insert(lines, {
+							text = T("tooltip.requiresLevel", { level = BossScaling.requiredLevel(boss.level) }),
+						})
+						break
+					end
+				end
 			elseif place.kind == "npc" then
 				local roleKey = `npc.{place.ref}.role`
 				if Locale.has(roleKey) then
@@ -448,21 +460,7 @@ local function StonePicker(scope: Scope, props: Props): Fusion.Child
 		local shown = fixed or use(props.Shown)
 		local everlasting = props.Sets ~= nil and use(props.Sets) == true
 		local top: Instance? = nil
-		if use(props.Kind) == "dungeon" then
-			for _, dungeon in Recipes.dungeons do
-				local label = T(`dungeon.{dungeon.region}`)
-				table.insert(list, {
-					key = `dungeon:{dungeon.region}`,
-					title = label,
-					lines = {
-						{ text = T("tooltip.requiresLevel", { level = BossScaling.requiredLevel(dungeon.level) }) },
-					},
-					pick = function()
-						choose(dungeon.region, nil, label)
-					end,
-				})
-			end
-		elseif shown == nil then
+		if shown == nil then
 			-- the maps (S127: arena_pit saved by an older build stays off the list, as boss dungeons)
 			local maps: { Row } = {}
 			for _, mapId in TeleportStone.mapPlaces(use(visited)) do

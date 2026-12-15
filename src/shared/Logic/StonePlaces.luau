@@ -5,11 +5,12 @@
 --                players leaving the cave arrive) and the people of the map (NPC_FRONT studs in front of them)
 --   the capital  the fountain square and the buildings with a service (Logic/TownSpots; the server then looks for
 --                a free point, Logic/TownPlaces.resolve)
---   caves        the entrance (the map's spawn)
+--   caves        the entrance (the map's spawn); a boss cave also the place in front of its boss dungeon (owner
+--                2026-12-15, audit R01 teleporty P2: the dungeon stones became this place of the Stone of Travel)
 -- The Everlasting Map Stone may instead keep the very spot its owner stood on when setting it (HERE; TravelService
 -- measures it, the stone keeps it in `sp`). A place in a monster area opens at the area's minimum level, as the areas
 -- of the portals do (S22).
--- Place ids: "area:<area id>", "cave:<cave map id>", "npc:<npc id>", "town:<city place id>", "entry" and HERE.
+-- Place ids: "area:<area id>", "cave:<cave map id>", "npc:<npc id>", "town:<city place id>", "entry", DUNGEON and HERE.
 
 local AreaAdvice = require("./AreaAdvice")
 local Areas = require("../Data/Areas")
@@ -21,6 +22,8 @@ local TownSpots = require("./TownSpots")
 local StonePlaces = {}
 
 StonePlaces.HERE = "here"
+-- The place in front of a boss dungeon's entrance, on its cave (Maps `dungeonEntrance`).
+StonePlaces.DUNGEON = "dungeon"
 -- A place this close (studs, flat) to the player is where the player already is: no trip.
 StonePlaces.NEAR = 30
 -- Studs in front of a person, where the stone puts a player who picked them.
@@ -28,14 +31,15 @@ StonePlaces.NPC_FRONT = 3
 -- A person this close to an own spot names it, as on the own map marks (WorldMap/Cards.markName).
 StonePlaces.NAME_RADIUS = 60
 
-export type Kind = "area" | "cave" | "npc" | "town" | "entry"
+export type Kind = "area" | "cave" | "npc" | "town" | "entry" | "dungeon"
 
 export type Place = {
 	id: string,
 	kind: Kind,
-	ref: string, -- the area, cave map, NPC or city place id ("" for the entry)
+	ref: string, -- the area, cave map, NPC or city place id, the dungeon's region ("" for the entry)
 	x: number, -- map-relative point the trip starts from (the server finds the ground or a free point there)
 	z: number,
+	y: number?, -- the dungeon's entrance only: its floor height (the trip lands there, as the dungeon stones did)
 	lookX: number?, -- map-relative point to face on arrival
 	lookZ: number?,
 	lock: number?, -- the level the place opens at (the monster area it lies in)
@@ -166,7 +170,7 @@ end
 local cache: { [string]: { Place } } = {}
 
 -- Every place of a Map Stone map, in the picker's order (areas by level, cave mouths, people by id; the capital's
--- square and buildings; a cave's entrance). Empty for a map that is no Map Stone place.
+-- square and buildings; a cave's entrance, then its boss dungeon's). Empty for a map that is no Map Stone place.
 function StonePlaces.list(mapId: string): { Place }
 	local cached = cache[mapId]
 	if cached then
@@ -189,6 +193,18 @@ function StonePlaces.list(mapId: string): { Place }
 				z = map.spawn.z,
 				nameKey = "teleport.place.entry",
 			})
+			local door, region = map.dungeonEntrance, map.dungeonRegion
+			if door and region then
+				table.insert(out, {
+					id = StonePlaces.DUNGEON,
+					kind = "dungeon",
+					ref = region,
+					x = door.x,
+					z = door.z,
+					y = door.y,
+					nameKey = `dungeon.{region}`,
+				})
+			end
 		end
 	end
 	table.freeze(out)
@@ -270,7 +286,7 @@ function StonePlaces.spotName(mapId: string, x: number, z: number): Text
 end
 
 -- The name of a place (without its map): an area, "Entrance: <cave>", "Near: <person>", a city place, a cave's
--- entrance, or the own spot `spot` (HERE). Nil for an unknown place.
+-- entrance, "Before the dungeon: <dungeon>", or the own spot `spot` (HERE). Nil for an unknown place.
 function StonePlaces.name(mapId: string, id: string, spot: Spot?): Text?
 	if id == StonePlaces.HERE then
 		return if spot then StonePlaces.spotName(mapId, spot.x, spot.z) else { key = "teleport.place.here" }
@@ -281,6 +297,8 @@ function StonePlaces.name(mapId: string, id: string, spot: Spot?): Text?
 	end
 	if place.kind == "cave" then
 		return { key = "teleport.place.cave", args = { cave = `@{place.nameKey}` } }
+	elseif place.kind == "dungeon" then
+		return { key = "teleport.place.dungeon", args = { dungeon = `@{place.nameKey}` } }
 	elseif place.kind == "npc" then
 		return { key = "worldmap.mark.near", args = { name = `@{place.nameKey}` } }
 	end

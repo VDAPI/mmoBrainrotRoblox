@@ -137,7 +137,7 @@ T.describe("TooltipModel (S31)", function()
 			{ id = "elixir_resFire", role = "duration" },
 			{ id = "essence_dust", role = "usedFor" },
 			{ id = "stone_return", role = "effect" },
-			{ id = "stone_dungeon_meadows", role = "effect" },
+			{ id = "stone_map_perm", role = "effect" },
 			{ id = "scroll_protection", role = "effect" },
 			{ id = "pickaxe", role = "effect" },
 			{ id = "backpack_45", role = "effect" },
