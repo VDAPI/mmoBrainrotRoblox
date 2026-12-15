@@ -9,21 +9,30 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
+local AvatarBuild = require(Shared.Util.AvatarBuild)
 local CharacterFactory = require(Shared.Logic.CharacterFactory)
 local CharacterLook = require(Shared.Logic.CharacterLook)
 local Classes = require(Shared.Data.Classes)
 local Log = require(Shared.Util.Log)
 local MapTerrain = require(Shared.Logic.MapTerrain)
 local Maps = require(Shared.Data.Maps)
+local NameGen = require(Shared.Logic.NameGen)
 local NameRules = require(Shared.Logic.NameRules)
 local Net = require(Shared.Net)
 local Placement = require(script.Parent.Parent.Placement)
 local Premium = require(Shared.Logic.Premium)
+local Rng = require(Shared.Logic.Rng)
 local ServerMode = require(script.Parent.Parent.Arena.ServerMode)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
 
 local log = Log.new("CharacterService")
+
+-- start-R02 kreator (P4): rolled names tried for one "Roll a name" before giving up (each a text filter and a store read)
+local SUGGEST_TRIES = 5
+-- start-R02 kreator (P6): the creator's figures of the players' own Roblox avatars (ReplicatedStorage, named by user
+-- id; the avatar is public anyway), made on request in the select phase and removed on entering the world or leaving
+local AVATAR_FOLDER = "VaelCreatorAvatars"
 
 -- Fall rescue: a character this far under its map's ground (map-relative studs; maps without a height function
 -- measure from y = 0) is put back on the ground instead of falling to its death.
@@ -472,6 +481,7 @@ local function playCharacter(player: Player, slot: number, spawn: { map: string,
 		return false, "error.slotEmpty"
 	end
 
+	dropAvatarFigure(player) -- start-R02 kreator: the creator's avatar figure is no longer shown
 	data.lastCharacter = slot
 	PlayerStateService.Set(player, { "account", "lastCharacter" }, slot)
 	PlayerStateService.Set(player, { "character" }, character)
@@ -494,6 +504,98 @@ local function playCharacter(player: Player, slot: number, spawn: { map: string,
 	end
 	CharacterService.CharacterEntered:Fire(player, character)
 	log:info("%s entered the world as '%s'", player.Name, character.name)
+	return true, nil
+end
+
+-- start-R02 kreator (P4): a rolled name that is free and passes the text filter, or (false, errorKey).
+local suggestRng = Rng.new(os.time() % 2147483647)
+local function suggestName(player: Player): (boolean, string?)
+	if PlayerStateService.GetPhase(player) ~= "select" then
+		return false, "error.wrongPhase"
+	end
+	local err: string? = "charSelect.create.rollFailed"
+	for _ = 1, SUGGEST_TRIES do
+		local name = NameGen.roll(suggestRng)
+		if name then
+			local valid, validErr = NameService.Validate(player, name)
+			if valid then
+				local free, freeErr = NameService.IsAvailable(name, nil)
+				if free then
+					return true, name
+				end
+				err = if freeErr == "error.name.taken" then err else freeErr
+			else
+				err = if validErr == "error.name.filtered" then err else validErr
+			end
+		end
+	end
+	return false, err
+end
+
+-- start-R02 kreator (P6): the figure of the player's own avatar for the creator's preview, as the game would dress it
+-- (AvatarBuild.description in avatar mode: the avatar's body, clothing and accessories, scales clamped).
+local avatarFigures: { [Player]: Model } = {}
+
+local function dropAvatarFigure(player: Player)
+	local figure = avatarFigures[player]
+	avatarFigures[player] = nil
+	if figure then
+		figure:Destroy()
+	end
+end
+
+local function avatarPreview(player: Player): (boolean, string?)
+	if PlayerStateService.GetPhase(player) ~= "select" then
+		return false, "error.wrongPhase"
+	end
+	local existing = avatarFigures[player]
+	if existing and existing.Parent then
+		return true, nil
+	end
+	local fetch = (Players :: any).GetHumanoidDescriptionFromUserIdAsync or (Players :: any).GetHumanoidDescriptionFromUserId
+	local ok, base = pcall(fetch, Players, player.UserId)
+	if not ok or typeof(base) ~= "Instance" or not base:IsA("HumanoidDescription") then
+		log:warn("no avatar description for %s: %s", player.Name, tostring(base))
+		return false, "charSelect.create.avatarFailed"
+	end
+	local spec = CharacterLook.resolve({
+		classId = Classes.order[1],
+		look = nil,
+		outfitId = nil,
+		dye = nil,
+		robloxAvatar = true,
+	})
+	local built, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(AvatarBuild.description(spec, base), Enum.HumanoidRigType.R15)
+	end)
+	if not built or typeof(model) ~= "Instance" or not model:IsA("Model") or not player.Parent then
+		log:warn("avatar figure for %s failed: %s", player.Name, tostring(model))
+		return false, "charSelect.create.avatarFailed"
+	end
+	local figure = model :: Model
+	for _, item in figure:GetDescendants() do
+		if item:IsA("LuaSourceContainer") then
+			item:Destroy()
+		elseif item:IsA("BasePart") then
+			item.Anchored = true
+			item.CanCollide = false
+		end
+	end
+	figure.Name = tostring(player.UserId)
+	figure:PivotTo(CFrame.new())
+	local folder = ReplicatedStorage:FindFirstChild(AVATAR_FOLDER)
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = AVATAR_FOLDER
+		folder.Parent = ReplicatedStorage
+	end
+	dropAvatarFigure(player)
+	if PlayerStateService.GetPhase(player) ~= "select" then
+		figure:Destroy()
+		return false, "error.wrongPhase"
+	end
+	figure.Parent = folder
+	avatarFigures[player] = figure
 	return true, nil
 end
 
@@ -580,6 +682,13 @@ function CharacterService.Start()
 			return createCharacter(player, slot, classId, name, look)
 		end)
 	end)
+	-- start-R02 kreator: the creator's "Roll a name" (P4) and its own-avatar preview (P6)
+	Net.Handle("SuggestName", function(player: Player)
+		return suggestName(player)
+	end)
+	Net.Handle("AvatarPreview", function(player: Player)
+		return avatarPreview(player)
+	end)
 	Net.Handle("DeleteCharacter", function(player: Player, slot: number, confirmName: string)
 		if not ServerMode.isWorld() then
 			return false, "arena.net.error.notHere"
@@ -660,6 +769,7 @@ function CharacterService.Start()
 	end)
 
 	Players.PlayerRemoving:Connect(function(player)
+		dropAvatarFigure(player)
 		-- Deferred: ProfileReleasing (also on PlayerRemoving) still needs the runtime for playtime.
 		task.defer(function()
 			runtimes[player] = nil

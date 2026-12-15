@@ -60,6 +60,10 @@ local Definitions: { [string]: Definition } = {
 	DeleteCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer", "string" } },
 	PlayCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = { "integer" } },
 	SwitchCharacter = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
+	-- start-R02 kreator: a rolled free name for the creator (P4); the creator's "Mój awatar" preview: the server builds
+	-- the player's own Roblox avatar figure (P6, Players:CreateHumanoidModelFromDescription is server-only)
+	SuggestName = { kind = "function", dir = "c2s", rate = 1, burst = 3, args = {} },
+	AvatarPreview = { kind = "function", dir = "c2s", rate = 0.2, burst = 2, args = {} },
 	-- Safe placement (Placement): the server holds the character anchored at a spawn / teleport target until the
 	-- client has the ground under it streamed in. (token, target position) / (token)
 	GroundCheck = { kind = "event", dir = "s2c" },

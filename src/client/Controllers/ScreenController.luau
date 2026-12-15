@@ -374,6 +374,7 @@ local function show(screen: "select" | "hud")
 		selectCamera()
 		CharacterSelect(scope, {
 			ShowModal = WindowManager.ShowModal,
+			Preview = VfxController.Preview, -- start-R02 kreator: the creator's "Show attack" (the skill's own effect)
 		}).Parent = layer
 	else
 		WindowManager.SetHotkeysEnabled(true)
