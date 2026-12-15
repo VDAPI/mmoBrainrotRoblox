@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
+local Damage = require(ReplicatedStorage.Shared.Logic.Damage)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Section = require(script.Parent.Parent.Parent.Components.Section)
 local StatCalc = require(ReplicatedStorage.Shared.Logic.StatCalc)
@@ -41,6 +42,7 @@ local SECTIONS: { [string]: string } = {
 
 local function DerivedList(scope: Scope, props: Props): { Instance }
 	local derived = State.Value({ "derived" })
+	local charLevel = State.Value({ "character", "level" }) -- walka-E: the armour's share at the own level
 	local character = State.Value({ "character" })
 
 	-- Preview of all values with the pending allocation applied (nil when nothing is pending).
@@ -150,6 +152,13 @@ local function DerivedList(scope: Scope, props: Props): { Instance }
 					if def.cap then
 						local cap = CharacterSections.statValue(def, def.cap, mark)
 						table.insert(lines, Text.get(use, "character.cap", { cap = cap }))
+					end
+					if def.id == "armor" then
+						-- walka-E: what the armour means against monsters of the own level
+						local level = use(charLevel)
+						local share = Damage.armorShare(use(value), if type(level) == "number" then level else 1)
+						local pct = string.gsub(string.format("%.0f", share * 100), "%.", mark)
+						table.insert(lines, Text.get(use, "character.armorShare", { pct = pct }))
 					end
 					return table.concat(lines, "\n")
 				end)

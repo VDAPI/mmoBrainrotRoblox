@@ -86,7 +86,11 @@ return table.freeze({
 	goldPerLevel = 3,
 	goldRandomMin = 0.7,
 	goldRandomMax = 1.3,
-	goldVariantMultiplier = table.freeze({ normal = 1, elite = 4, elite2 = 12, boss = 40 }),
+	-- walka-E (owner 2026-12-15): ordinary monsters fall ~3.4x more often per hour (4-6 s fights, a 30 s rest), so
+	-- each pays x0.3 gold, items (Data/Rarities itemDrops.normal) and materials (normalMaterialMul): the hour of
+	-- hunting keeps its gold and loot (was normal = 1)
+	goldVariantMultiplier = table.freeze({ normal = 0.3, elite = 4, elite2 = 12, boss = 40 }),
+	normalMaterialMul = 0.3,
 	-- S32: gold from monsters far below the player drops by this share of the EXP penalty (Logic/Exp).
 	goldPenaltyShare = 0.5,
 	-- S32: EXP and gold of a kind x hpMul ^ kindRewardHpExponent x (atkMul x speed) ^ kindRewardAtkExponent: tougher

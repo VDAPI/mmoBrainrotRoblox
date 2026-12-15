@@ -267,8 +267,10 @@ function Loot.rollMonsterLoot(
 		end
 	end
 
-	rollMaterials(tableDef.materials, rng, result.materials, mods.materialMul)
-	rollMaterials(tableDef.variantMaterials[variant] or {}, rng, result.materials, mods.materialMul)
+	-- walka-E: ordinary monsters drop Combat.normalMaterialMul of their materials (they fall ~3.4x more often)
+	local materialMul = (mods.materialMul or 1) * (if variant == "normal" then Combat.normalMaterialMul else 1)
+	rollMaterials(tableDef.materials, rng, result.materials, materialMul)
+	rollMaterials(tableDef.variantMaterials[variant] or {}, rng, result.materials, materialMul)
 	result.gold = MonsterStats.gold(level, variant, rng:next())
 	return result
 end

@@ -11862,4 +11862,5 @@ return {
 	["hud.combat.fight.more"] = "Health comes back very slowly. Rest starts {seconds} s after the last blow.",
 	["hud.combat.rest"] = "Resting",
 	["hud.combat.rest.more"] = "Health and mana come back {pct}% a second.",
+	["character.armorShare"] = "−{pct}% damage from ordinary monster blows at your level", -- walka-E: the armour row's (i)
 }

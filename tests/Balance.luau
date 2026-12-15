@@ -3068,9 +3068,11 @@ function Balance.targets1_20(): { TargetRow }
 				local id = `S32.duel.{c}.{L}{at}`
 				if L >= 2 then
 					-- Clerics fight slower but take less damage (S18 band); S66: the Mage's level 2 duel ~5.49 s.
-					local slow = if c == "Cleric" then 11 else 10
-					local low = if c == "Cleric" then 0.09 else 0.1
-					local fast = if c == "Mage" and L == 2 then 5.4 else 5.5
+					-- walka-E (owner 2026-12-15): an ordinary monster falls in 4-6 s (test 3.4-6.5, Cleric up to 9),
+					-- so it takes less HP (from 6 %, Cleric 5 %)
+					local slow = if c == "Cleric" then 9 else 6.5
+					local low = if c == "Cleric" then 0.05 else 0.06
+					local fast = 3.4
 					target(rows, `{id}.seconds`, "duel", `{c} {L}{at}: 1 na 1 s`, f.seconds, fast, slow, c, L)
 					target(rows, `{id}.hp`, "duel", `{c} {L}{at}: 1 na 1 HP`, f.hpLost, low, 0.25, c, L)
 				else
@@ -3083,7 +3085,8 @@ function Balance.targets1_20(): { TargetRow }
 					local high = if c == "Mage" then 0.7 else 0.6
 					-- owner 2026-12-11 (armour x Combat.playerArmorMul, monster hits x monsterAtkArmourComp): the
 					-- armoured Warrior and Cleric lose less on purpose (Cleric 0.3 -> 0.27, Warrior 0.35 -> 0.32)
-					local low = if c == "Cleric" then 0.27 elseif c == "Warrior" then 0.32 else 0.35
+					-- walka-E: groups fall ~30 % faster, so they take less (from 20 %, Cleric 15 %)
+					local low = if c == "Cleric" then 0.15 else 0.2
 					target(rows, `{gid}.hp`, "group", `{c} {L}{at}: grupa średnio HP`, g.hpLost, low, high, c, L)
 				end
 				target(rows, `{gid}.size4`, "group", `{c} {L}{at}: grupa 4 HP`, g.bySize[4].hpLost, nil, 1.1, c, L)
@@ -7272,15 +7275,16 @@ function Balance.targetsGlobal(): { TargetRow }
 			-- G1: one monster of the level 6-10 s (test 5.5-10), Cleric up to 12 s; 12-25 % HP (test from 10 %), Cleric from 9 %
 			local duel = Balance.duel(p, generic)
 			table.insert(duelSeconds, duel.seconds)
-			add("G1.s", `{c} {L}: 1 na 1 s`, duel.seconds, 5.5, if c == "Cleric" then 12 else 10, c, L)
-			add("G1.hp", `{c} {L}: 1 na 1 HP`, duel.hpLost, if c == "Cleric" then 0.09 else 0.1, 0.25, c, L)
+			-- walka-E (owner 2026-12-15): 4-6 s (test 3.4-6.5, Cleric up to 9), from 6 % HP (Cleric 5 %)
+			add("G1.s", `{c} {L}: 1 na 1 s`, duel.seconds, 3.4, if c == "Cleric" then 9 else 6.5, c, L)
+			add("G1.hp", `{c} {L}: 1 na 1 HP`, duel.hpLost, if c == "Cleric" then 0.05 else 0.06, 0.25, c, L)
 			-- G2: an average group 35-60 % (Mage up to 70 %, Cleric from 30 %), a group of 4 up to 110 %
 			local g = Balance.expectedGroup(p, Balance.GENERIC, L)
 			add(
 				"G2.avg",
 				`{c} {L}: grupa średnio HP`,
 				g.hpLost,
-				if c == "Cleric" then 0.3 else 0.35,
+				if c == "Cleric" then 0.15 else 0.2, -- walka-E: groups fall faster (was 0.3 / 0.35)
 				if c == "Mage" then 0.7 else 0.6,
 				c,
 				L
@@ -7291,7 +7295,8 @@ function Balance.targetsGlobal(): { TargetRow }
 			Balance.SKILL_DPS = 1
 			local three = Balance.groupFight(p, Balance.group(Balance.GENERIC, L, 3))
 			Balance.SKILL_DPS = skill
-			add("G3", `{c} {L}: trzy potwory bez umiejętności HP`, three.hpLost, 0.4, 0.95, c, L)
+			-- walka-E: from 25 % (was 40 %), ordinary monsters x0.7 HP
+			add("G3", `{c} {L}: trzy potwory bez umiejętności HP`, three.hpLost, 0.25, 0.95, c, L)
 			-- G4: shop gear (up to 9 levels too low): up to 15.5 s (Cleric 20), up to 36 % HP
 			local shop = Balance.duel(shopPlayer(c, L), generic)
 			add("G4.s", `{c} {L}: sprzęt ze sklepu s`, shop.seconds, nil, if c == "Cleric" then 20 else 15.5, c, L)
@@ -9967,6 +9972,8 @@ function Balance.materialsPerKill(kind: string, variant: string, mul: number?): 
 	local def = Monsters.get(kind) :: any
 	local tableDef = LootTables.byId[def.lootTable]
 	local out: { [string]: number } = {}
+	-- walka-E: ordinary monsters drop Combat.normalMaterialMul of their materials (Loot.rollMonsterLoot)
+	mul = (mul or 1) * (if variant == "normal" then Combat.normalMaterialMul else 1)
 	addExpected(tableDef.materials, mul or 1, out)
 	addExpected(tableDef.variantMaterials[variant] or {}, mul or 1, out)
 	return out
