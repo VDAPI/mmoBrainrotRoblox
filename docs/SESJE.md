@@ -13633,6 +13633,7 @@ bossów lochów. Kurhan jako niecka z przedsionkiem bez PvP, czerwone ogłoszeni
 - **Dla właściciela:** domyślne wartości do potwierdzenia: co 3 h / 45 min, miasto 1/3 wizyt, ceny sprzętu (360 / 1080 ×
   poziom złota, Legendarny 400 Znaków), barwnik 12 000 złota, limity 1 na sprzęt. Bez przeglądu w Studio (wóz stoi na
   ziemi pod środkiem, na pochyłości może lekko wisieć).
+
 ### walka-wk: walka Wojownika i Kapłana „wow” (właściciel 2026-10-20)
 - **Efekty:** `src/client/Vfx/WkFx.luau` (21 składników `wk*`: uderzenia w ziemię z kolcami i odłamkami, pęknięcia,
   szarża z pyłem i liniami pędu, tarcza mocy, pierścienie uderzeń, krytyk, wir, okrzyk, nowa, słup światła, aureola
@@ -17055,6 +17056,7 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+
 ## 2026-12-15 walka-E: zasoby i tempo
 - Liczby: `Data/Stats` (odpoczynek), `Data/Items/Consumables` (% puli), `Config` (PotionCooldown 6, Lure.maxPulled 6,
   AutoPotion.dungeonMaxPct/dungeonDelay), `Data/LevelCurves` (expToNext ×4,9, bez potionCooldown), `Data/Combat`
@@ -17075,6 +17077,7 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
 - Klient: `Vfx/MonsterCue` (nowy: „!”, „Przerwano!”, „Wymknąłeś się!” ze śladem), `CombatFxController` (rozdział zdarzeń,
   pękający krąg, baner tylko dla zagrożonych), `Vfx/BossCastBar` (⚡ i mosiężna ramka, czerwony „Przerwano”),
   `Vfx/Library.telegraph` i `SkillController` (blade obrysy), `Hud/CastBar` (ikona, sekundy, bursztyn, czerwony błysk).
+
 ### walka-A: cel i podstawowy atak (2026-12-15)
 - Nowe: `Controllers/TargetRingController`, `Logic/TargetCycle` (+ `tests/targetcycle.spec`). Usunięty
   `Controllers/GroupRingController` (wiersz w `GameMenu`).
@@ -17086,3 +17089,14 @@ błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”),
   `Hud/AutoGrindButton`. Dane: `Keybinds` (attack_target, target_self, target_party1–4), `Progression` (60%),
   `Config.AutoGrind` (stuckSeconds 60, autoSkills, healBelowPct), `UiPalette.plate.elite`, `Types`/`AccountSchema`
   (`autoSkills`), `Net/Definitions`, teksty PL/EN, `balance_reasons`, wiki.
+
+## walka-B (2026-12-15): trafienia i reakcje
+- Przepis trafienia: `Data/HitFx` (tiers, hurt, feel, telefon), `Logic/HitFeel` + `tests/hitfeel.spec`;
+  `CombatFxController.onDamage` (błysk wg stopnia, gwiazda krytu też dla umiejętności, zatrzymanie, brzegi ekranu
+  `hurtEdge`, pula kul `impact`, cudze iskry do 40 studów i połowa, max 2 warstwy dźwięku cudzych trafień).
+- `CombatService`: flaga `kb` w „dmg”. `Logic/CameraShake` + `Vfx/CameraShake`: szarpnięcie kierunkowe.
+- `AnimationController`: `Hitstop` z podłogą klatek, `MonsterHit(model, from, power)`; `Logic/BipedMotion`: `hitPower`,
+  ogłuszenie i zamrożenie humanoidów.
+- `MonsterViewController` (kopia ciała, kurz, elity), `MonsterPlateController` (dogasanie), `LootController` (wylot
+  łupu, E zbiera wszystko), `GameMenu` (suwak w Walce), `SettingsService`, `Config` (Vfx.shake.hz, MonsterLook.corpse,
+  deathPuff, Loot), Localization `menu.shake.info`.

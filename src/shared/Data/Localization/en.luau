@@ -5324,7 +5324,7 @@ return {
 	["menu.lowHpWarn.info"] = "A red vignette and a heartbeat at low health.",
 	["menu.fightCard.info"] = "A card after Elite II and Invasion fights.",
 	["menu.appearOffline.info"] = "Friends see you as offline.",
-	["menu.shake.info"] = "Camera shake and a short hitstop on hits.",
+	["menu.shake.info"] = "Flash, sparks, a short freeze, camera shake and warm screen edges on hits. 0% turns them off, over 100% makes them stronger.",
 	["menu.quickCast.info"] = "Skills fire at the cursor on key press, not at the enemy you fight.",
 	["menu.autoTarget.info"] = "After a kill it picks the next monster fighting you. Without a target you fight back the nearest attacker.",
 	["stat.str.short"] = "Melee damage and armor",

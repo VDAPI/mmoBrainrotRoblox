@@ -453,6 +453,11 @@ local Config = {
 	},
 	LootLifetime = 120, -- seconds a loot bag stays
 	LootPickupRange = 12, -- studs (+ lag tolerance in LootService)
+	-- walka-B (audit walka-reakcje P2, P7): a new drop flies out of the dead monster's body (Loot.flySeconds s, an arc
+	-- Loot.arc studs high) to a spot just past its edge (Loot.gap studs) towards us, several drops of one moment in a fan
+	-- (Loot.fan degrees apart, within Loot.fanWindow s and Loot.fanNear studs); E picks up to Loot.gatherMax drops in
+	-- range at once. Looks only: the server's pickup point and range stay.
+	Loot = { flySeconds = 0.45, arc = 2.5, gap = 1.2, fan = 28, fanWindow = 0.4, fanNear = 3, gatherMax = 6 },
 	DefaultCapacity = 20, -- inventory slots without a backpack item
 
 	-- Live monsters allowed on one server (spawners stop when reached).
@@ -529,7 +534,19 @@ local Config = {
 			sizeMax = 4,
 			count = 12,
 			ringSeconds = 0.5,
+			-- walka-B (audit walka-reakcje P1, P5): the puff waits for the body to hit the ground (`delay` s) and stays low
+			-- at its feet (`low` x the size: dust, not a cloud over the fall); an Elite's death rings gold, an Elite II's
+			-- also flashes a light
+			delay = 0.55,
+			low = 0.6,
+			elite = "#FFD27A",
 		},
+		-- walka-B (audit walka-reakcje P1): the body lies `hold` s and fades over `fade` s, looks only (the server
+		-- removes it after CorpseSeconds): `lead` s before that a local copy of its look takes over (as a boss's clone),
+		-- at most maxCopies at once and within `range` studs; otherwise (low quality, far) the look fades over the last
+		-- `fallback` s of CorpseSeconds
+		-- (`plateLinger`: s the HP plate stays after the death, its bar draining to zero)
+		corpse = { hold = 1.6, fade = 1, lead = 0.15, maxCopies = 4, range = 90, fallback = 0.6, plateLinger = 0.35 },
 		fullIn = 160,
 		fullOut = 180,
 		fullInLow = 110,
@@ -971,6 +988,8 @@ local Config = {
 			maxStrength = 1.5,
 			maxStuds = 1.2,
 			level = { low = 0.6, medium = 0.85, high = 1 } :: { [string]: number },
+			-- walka-B: the springy return of a jolt (Hz): slow enough for 30 frames a second
+			hz = 9,
 		},
 	},
 	-- Sound effects (S111, DESIGN-16 §3, Data/Sfx, SfxController): positional voices at once (a phone is touch without a

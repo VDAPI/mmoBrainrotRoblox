@@ -6573,6 +6573,7 @@
 - Interfejs znika cały (HUD, okna, inne ScreenGui, tabliczki, czat i dymki, pasek Roblox, kursor), muzyka gry wycisza
   się (podkład idzie w montażu); liczby obrażeń zostają. Czarny ekran między ujęciami i 1 s stopklatki na początku
   ujęcia ułatwiają cięcie. Potwory ujęcia znikają przy następnym; zegar wraca na koniec (`/daytime auto`).
+
 ## 2026-12-10 /film: walka z bossem i umiejętności klasy (plan filmu 1 v2)
 - `/film boss` gra trzy przeloty kamery wokół najbliższego bossa tam, gdzie stoi postać (bez teleportu), promień rośnie
   z wysokością bossa (1–4x). `/film skills` wybiera ujęcie klasy postaci: 3 umiejętności na 5 potworach poz. 100.
@@ -7114,6 +7115,7 @@
   Sokół K2 łuku z tym węzłem = drugi ptak na 20 s. ★ Władca Łowów: „Znak +15%” czytany jako Oznaczenie sokoła (6 → 21%).
 - Nurkuj: bije sokołem (skill `falconDive`, Szpony ×2), Sokola Tarcza = Nurkuj na sojusznika z grupy pomocy (tarcza
   10% jego max HP, 6 s); Utrapienie = efekt `torment` (tylko healCut 20%, 5 s, PvP); Gwizd przerywa tylko graczy.
+
 ### Pety A: poziomy i walka (właściciel 2026-12-15, `docs/zespol/pety/R02/LICZBY.md`)
 - Poziom 1 = dawna para z `Data/PetBonuses`; wzrost wg `Data/PetLevels.GROWTH` (liniowo do poz. 30, zaokrąglenie 0,1).
   Stan na koncie `account.pets.levels[id] = { lv, xp }` i `account.pets.daily` (reconcile, bez migracji: stary pet = poz. 1).
@@ -7131,6 +7133,7 @@
   2 na dobę na konto (`account.pets.daily.bought`, `Shops.Entry.perDay`).
 - HUD: pierścień PD peta siedzi w portrecie (przesuwa się z nim); da się go wyłączyć w ustawieniach (Interfejs →
   „Pierścień zwierzaka”, `settings.petRing`). Okno peta małe (440×370), otwierane z pierścienia i z garderoby.
+
 ### walka-E: zasoby i tempo (właściciel 2026-12-15, audyty walka-zasoby, walka-tempo, SPOJNE 9/12/13/15/16)
 - walka-E: odpoczynek życie i mana 3 %/s po 5 s bez walki (narastanie 3 s, `Data/Stats.hpRegenPct/manaRestPct/regenRamp`);
   mikstury leczą % puli (30/40/50/55/60 %, od 1/10/25/45/70), jeden odstęp 6 s na każdym poziomie (zmienia odp. 28 / S54).
@@ -7156,6 +7159,7 @@
   czaru potwora (poza bossami) przerywa go naprawdę: krąg pęka, „Przerwano!”, pełne odnowienie od przerwania.
 - walka-D: alarm i baner śmiertelnego ciosu tylko dla gracza w obszarze (+4 kroki); obrysy i podgląd celowania gracza
   blade z kreską koloru klasy.
+
 ## 2026-12-15 walka-A: cel i podstawowy atak (audyty walka-cel, walka-autoatak, SPOJNE 1-3, 15, 16)
 - walka-A: znacznik celu = jeden jasny pierścień pod każdym celem (`TargetRingController`): złoty, pulsuje, gdy postać
   bije (`TargetController.Engaged`); przerywany stalowy, gdy cel tylko zaznaczony. Nigdy czerwień. Kolorowe kręgi grup
@@ -7180,3 +7184,22 @@
 - walka-A: udział nagrody łowów 70% → 60% (nie 35–40% z audytu): w modelu balansu `FightSim.SKILL_DPS` = ×1,2 (nie
   ×2,2), a czas na zabicie to walka + odpoczynek + przejście (`tests/Balance.pace`, 4 klasy, poz. 10–40: ×0,86), więc
   60% trzyma dzisiejsze doświadczenie i złoto na godzinę (S134d).
+
+## walka-B (2026-12-15): trafienia i reakcje
+- walka-B: jeden „przepis trafienia” w `Data/HitFx.tiers` (zwykłe / mocne = kryt / zabójstwo / cios w gracza) dla
+  ataku i umiejętności; kolumny: zatrzymanie (min. 2 klatki urządzenia, `Logic/HitFeel`), błysk, wstrząs, dźwięk,
+  odchylenie ciała (×1 / ×1,5 / ×1,6). Serwer dokłada `kb = true` do „dmg” ciosu kończącego (`CombatService`).
+- walka-B: zabójstwo przy Samodzielnych Łowach i cudze = połowa (`HitFx.quietKill`); dźwięk finiszu = istniejący
+  `skill.execute`. Cios w gracza od 8% maks. HP: ciepłe pomarańczowe brzegi ekranu od strony potwora, poniżej linii
+  winiety (`Config.LowHp.onPct`) tylko krótki, przycięty błysk; postać gracza błyska ciepło, nie biało.
+- walka-B: wstrząs kamery = jedno szarpnięcie z kierunkiem i sprężysty powrót 9 Hz (`Config.Vfx.shake.hz`) zamiast
+  drgań 13–29 Hz. Suwak „Odczucie trafień” przeniesiony do Menu → Walka, 0–150% co 25% (`HitFx.feelMax/feelStep`,
+  `SettingsService` przyjmuje do 1,5); bez osobnego przełącznika błysków (GUST „Funkcje”).
+- walka-B: ciało zwykłego potwora leży 1,6 s i znika do 2,6 s jako lokalna kopia (jak u bossów; serwer bez zmian,
+  `Config.MonsterLook.corpse`, max 4 kopie naraz, do 90 studów); dym śmierci po 0,55 s nisko przy stopach; elita:
+  złoty pierścień, Elita II także rozbłysk i drgnięcie kamery. Tabliczka HP dogasa 0,35 s.
+- walka-B: łup wylatuje łukiem 0,45 s z piersi potwora na miejsce za krawędzią ciała w stronę gracza, kilka worków
+  wachlarzem (`Config.Loot`); miejsce podnoszenia na serwerze bez zmian; E zbiera do 6 worków w zasięgu.
+- walka-B: humanoidy (BipedMotion) ogłuszone: głowa w dół, kołysanie 0,8 Hz, gardę opuszczają; zamrożone: poza stoi.
+  Pominięte: P8 (sprzątanie SkillJuice, wg pasa), P9 (nowe dźwięki broni: wybór i wgranie CC0 przez właściciela),
+  wspólna tabliczka „3 łupy” (reakcje P7, druga część).
