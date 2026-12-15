@@ -1198,7 +1198,7 @@ function DungeonService.TakeReturn(player: Player): CFrame?
 	end
 	run.returns -= 1
 	announce(run, "dungeon.returned", { name = nameOf(player) })
-	local at = WorldService.GroundCFrame(run.mapId, 0, 55)
+	local at = WorldService.GroundCFrame(run.mapId, 0, 30) -- where the party arrives (start)
 	local centre = WorldService.GroundCFrame(run.mapId, 0, -10).Position
 	return CFrame.lookAt(at.Position, Vector3.new(centre.X, at.Position.Y, centre.Z))
 end
