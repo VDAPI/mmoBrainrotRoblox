@@ -44,9 +44,6 @@ end
 local function good(text: string): string
 	return ` <font color="{GOOD}">({text})</font>`
 end
-local function bad(text: string): string
-	return ` <font color="{BAD}">({text})</font>`
-end
 local SAME_TEXT = ` <font color="{SAME}">(=)</font>`
 
 local function withRole(lines: { TooltipModel.Line }, role: string): { TooltipModel.Line }
