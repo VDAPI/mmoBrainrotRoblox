@@ -1010,7 +1010,7 @@ function Guild.ask(guild: GuildData?, request: Request, now: number): (boolean, 
 		return false, "guild.error.alreadyMember"
 	end
 	Guild.pruneRequests(g, now)
-	local requests = g.requests or {}
+	local requests: { [string]: Request } = g.requests or {}
 	g.requests = requests
 	if requests[key] then
 		return false, "guild.error.asked"

@@ -253,6 +253,10 @@ export type CharacterData = {
 	-- S159g: guild EXP earned on the UTC day `day` (`today`, capped by Data/GuildProgress.Rules.dailyCap) and the weekly
 	-- goal rewards taken in week `week` (goal id -> true). Logic/GuildProgress; no migration, reconcile
 	guildWork: { day: number, today: number, week: number, claimed: { [string]: boolean } },
+	-- 2026-12-15 (audyt-spolecznosc guild members P1): requests to join waiting in guilds (guild id -> os.time asked;
+	-- at most Config.GuildRecruit.askMax) and the one-time "join a guild" hint (true = shown)
+	guildAsks: { [string]: number }?,
+	guildHint: boolean?,
 	-- S132 (DESIGN-17 §9a): face, skin and hair of the creator (Data/ClassLooks ids) and the one free look change
 	look: { face: string, skin: string, hair: string },
 	lookFree: boolean,

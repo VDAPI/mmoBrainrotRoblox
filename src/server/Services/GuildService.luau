@@ -25,6 +25,7 @@ local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
+local Board = require(script.Parent.Parent.Guild.Board)
 local Bus = require(script.Parent.Parent.Guild.Bus)
 local Runtime = require(script.Parent.Parent.Guild.Runtime)
 local Ignores = require(script.Parent.Parent.Social.Ignores) -- S133
@@ -39,6 +40,7 @@ local GuildSkills = require(Shared.Data.GuildSkills)
 local Time = require(Shared.Logic.Time)
 local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
+local Social = require(Shared.Logic.Social)
 local Store = require(script.Parent.Parent.Guild.Store)
 local Types = require(Shared.Types)
 
@@ -56,6 +58,7 @@ local GuildService = {
 		"LevelService",
 		"NpcService",
 		"InventoryService",
+		"NameService",
 	},
 }
 
@@ -70,6 +73,7 @@ local StatService: any
 local LevelService: any
 local NpcService: any
 local InventoryService: any
+local NameService: any
 
 local cache = Runtime.cache
 local guildOf = Runtime.guildOf
@@ -101,16 +105,69 @@ local function submitGuild(data: GuildData?)
 	end
 end
 
+-- 2026-12-15 (audyt-spolecznosc members P1): the guild board for players without a guild (Guild/Board). Every record
+-- this server wrote and, at most every Config.GuildRecruit.boardEvery, the guilds cached here.
+local RECRUIT = Config.GuildRecruit
+local boardAt: { [string]: number } = {}
+
+local function boardSync(data: GuildData)
+	boardAt[data.id] = os.clock()
+	local count = Guild.memberCount(data)
+	local recruit = Guild.recruit(data)
+	if data.disbanded or count == 0 or recruit.mode == "closed" then
+		task.spawn(Board.remove, data.id)
+		return
+	end
+	local entry = cache[data.id]
+	local online: number? = nil
+	if entry then
+		local n = 0
+		for _ in entry.presence do
+			n += 1
+		end
+		online = n
+	end
+	local emblem, colour = Guild.banner(data)
+	task.spawn(Board.write, {
+		id = data.id,
+		n = data.name,
+		g = data.tag,
+		e = emblem,
+		c = colour,
+		lv = Guild.level(data),
+		m = count,
+		x = Guild.memberLimit(data.skills),
+		on = online,
+		r = recruit.mode :: string,
+		ml = recruit.minLevel,
+		ad = recruit.ad,
+	})
+end
+
 -- One UpdateAsync with a Logic/Guild mutation (Runtime.mutate), then the guild board entry (S125).
 local function mutate(guildId: string, fn: (guild: GuildData?) -> (boolean, string?)): (boolean, string?, GuildData?)
 	local ok, err, data = Runtime.mutate(guildId, fn)
 	if ok and data then
 		submitGuild(data)
+		boardSync(data)
 	end
 	return ok, err, data
 end
 
-local invites: { [Player]: { guildId: string, from: Player, expiresAt: number } } = {}
+-- Invitations (2026-12-15, audyt-spolecznosc members P2 and window P3): from this server or another (Bus global
+-- topic), kept Config.GuildRecruit.inviteKeep per guild so the no-guild screen can still accept them after the popup
+-- (Rules.inviteSeconds) is gone. The runtime branch `guildInvites` lists them for the client.
+type Invite = {
+	guildId: string,
+	name: string,
+	tag: string,
+	from: string,
+	fromUser: number,
+	popupUntil: number, -- os.clock
+	keepUntil: number, -- os.clock
+}
+local invites: { [Player]: { [string]: Invite } } = {}
+local sentFar: { [Player]: { number } } = {} -- os.clock of invitations by name to other servers (per minute limit)
 local busy: { [Player]: boolean } = {}
 
 -- Helpers -----------------------------------------------------------------------------------------
@@ -205,7 +262,10 @@ local function myGuild(player: Player): (string?, string?)
 	return guildId, key
 end
 
-local function create(player: Player, name: string, tag: string): (boolean, string?)
+local publishInvites: (player: Player) -> ()
+local clearAsks: (player: Player, char: Types.CharacterData, keep: string?) -> ()
+
+local function create(player: Player, name: string, tag: string, emblem: string?, colour: string?): (boolean, string?)
 	local char = character(player)
 	if not char then
 		return false, "error.wrongPhase"
@@ -224,6 +284,11 @@ local function create(player: Player, name: string, tag: string): (boolean, stri
 	ok, err = Guild.validateTag(tag)
 	if not ok then
 		return false, err
+	end
+	-- 2026-12-15 (audyt-spolecznosc members P7): the banner is picked in the form (level-1 emblems and colours)
+	local banner = if emblem and colour then { e = emblem, c = colour } else nil
+	if banner and not Guild.bannerOpen(banner.e, banner.c, 1) then
+		return false, "error.badRequest"
 	end
 	if char.level < Rules.createLevel then
 		return false, "guild.error.level"
@@ -249,8 +314,14 @@ local function create(player: Player, name: string, tag: string): (boolean, stri
 	PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
 		return gold - Rules.createCost
 	end)
-	local record =
-		Guild.create({ id = id, name = name, tag = tag, founder = memberInfo(player, char), now = os.time() })
+	local record = Guild.create({
+		id = id,
+		name = name,
+		tag = tag,
+		founder = memberInfo(player, char),
+		now = os.time(),
+		banner = banner,
+	})
 	local written, data, writeErr = Store.update(id, function(current: any?)
 		if current ~= nil then
 			return nil, "guild.error.store"
@@ -268,10 +339,16 @@ local function create(player: Player, name: string, tag: string): (boolean, stri
 	DataService.Save(player)
 	attach(player, data)
 	submitGuild(data)
+	boardSync(data)
+	invites[player] = nil
+	publishInvites(player)
+	task.spawn(clearAsks, player, char, id)
 	notify(id, "guild.sys.founded", { name = char.name, guild = name })
 	log:info("%s founded guild '%s' [%s] (%s)", player.Name, name, tag, id)
 	return true, nil
 end
+
+local addInvite: (target: Player, inv: Invite) -> ()
 
 local function findByName(name: string): Player?
 	local wanted = string.lower(name)
@@ -291,7 +368,7 @@ local function invite(player: Player, target: Player?): (boolean, string?)
 	end
 	local entry = cache[guildId]
 	local rank = entry.data.members[key] and entry.data.members[key].rank
-	if not Guild.can(rank, "invite") then
+	if not Guild.can(rank, "invite", entry.data) then
 		return false, "guild.error.permission"
 	end
 	if not target or target == player or PlayerStateService.GetPhase(target) ~= "playing" then
@@ -308,24 +385,119 @@ local function invite(player: Player, target: Player?): (boolean, string?)
 	if Guild.memberCount(entry.data) >= Guild.memberLimit(entry.data.skills) then
 		return false, "guild.error.full"
 	end
-	local pending = invites[target]
-	if pending and pending.expiresAt > os.clock() then
+	local pending = invites[target] and invites[target][guildId]
+	if pending and pending.popupUntil > os.clock() then
 		return false, "party.error.pending"
 	end
-	invites[target] = { guildId = guildId, from = player, expiresAt = os.clock() + Rules.inviteSeconds }
-	Net.Fire(target, "GuildInvited", entry.data.name, entry.data.tag, nameOf(player), Rules.inviteSeconds)
+	addInvite(target, {
+		guildId = guildId,
+		name = entry.data.name,
+		tag = entry.data.tag,
+		from = nameOf(player),
+		fromUser = player.UserId,
+		popupUntil = 0,
+		keepUntil = 0,
+	})
 	return true, nil
 end
 
-local function respond(player: Player, accept: boolean): (boolean, string?)
-	local pending = invites[player]
+publishInvites = function(player: Player)
+	local mine = invites[player]
+	local now = os.clock()
+	local list = {}
+	if mine then
+		for guildId, inv in mine do
+			if inv.keepUntil <= now then
+				mine[guildId] = nil
+			else
+				table.insert(list, { g = guildId, n = inv.name, tag = inv.tag, from = inv.from, at = inv.keepUntil })
+			end
+		end
+		if next(mine) == nil then
+			invites[player] = nil
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.at > b.at
+	end)
+	if PlayerStateService.HasState(player) then
+		PlayerStateService.Set(player, { "guildInvites" }, if #list > 0 then list else nil)
+	end
+end
+
+-- Keeps an invitation and shows the popup (SocialController).
+addInvite = function(target: Player, inv: Invite)
+	local now = os.clock()
+	inv.popupUntil = now + Rules.inviteSeconds
+	inv.keepUntil = now + RECRUIT.inviteKeep
+	local mine = invites[target] or {}
+	invites[target] = mine
+	mine[inv.guildId] = inv
+	Net.Fire(target, "GuildInvited", inv.name, inv.tag, inv.from, Rules.inviteSeconds)
+	publishInvites(target)
+end
+
+-- Takes back the requests a character still has waiting in other guilds once it is in `keep` (a membership a second
+-- guild gave while it was offline is left there, the first one wins). Yields.
+clearAsks = function(player: Player, char: Types.CharacterData, keep: string?)
+	local asks = char.guildAsks
+	if type(asks) ~= "table" or next(asks) == nil then
+		return
+	end
+	if character(player) == char then
+		PlayerStateService.Set(player, { "character", "guildAsks" }, nil)
+	end
+	local key = Guild.memberKey(player.UserId, char.id)
+	for guildId in asks do
+		if guildId ~= keep then
+			mutate(guildId, function(guild)
+				if guild and not guild.disbanded and guild.members[key] and guild.leaderCharId ~= key then
+					return Guild.leave(guild, key)
+				end
+				return Guild.dropRequest(guild, key)
+			end)
+		end
+	end
+end
+
+-- The character is a member of `data` now (invitation, open guild, accepted request): guild id, cache, chat line.
+local function entered(player: Player, char: Types.CharacterData, data: GuildData, announce: boolean)
+	setGuildId(player, data.id)
+	DataService.Save(player)
+	attach(player, data)
+	if announce then
+		notify(data.id, "guild.sys.joined", { name = char.name })
+	end
 	invites[player] = nil
-	if not pending or pending.expiresAt < os.clock() then
+	publishInvites(player)
+	task.spawn(clearAsks, player, char, data.id)
+end
+
+local function respond(player: Player, accept: boolean, guildId: string?): (boolean, string?)
+	local mine = invites[player]
+	local pending: Invite? = nil
+	if mine then
+		if guildId then
+			pending = mine[guildId]
+		else
+			for _, inv in mine do -- the popup answers the newest
+				if not pending or inv.popupUntil > pending.popupUntil then
+					pending = inv
+				end
+			end
+		end
+	end
+	if pending and mine then
+		mine[pending.guildId] = nil
+	end
+	publishInvites(player)
+	if not pending or pending.keepUntil < os.clock() then
 		return false, "party.error.expired"
 	end
 	if not accept then
-		if pending.from.Parent then
-			Net.Fire(pending.from, "Toast", "guild.declined", { name = nameOf(player) }, "info")
+		local from = Players:GetPlayerByUserId(pending.fromUser)
+		if from then
+			Net.Fire(from, "Toast", "guild.declined", { name = nameOf(player) }, "info")
 		end
 		return true, nil
 	end
@@ -343,11 +515,315 @@ local function respond(player: Player, accept: boolean): (boolean, string?)
 	if not ok or not data then
 		return false, err
 	end
-	setGuildId(player, data.id)
-	DataService.Save(player)
-	attach(player, data)
-	notify(data.id, "guild.sys.joined", { name = char.name })
+	entered(player, char, data, true)
 	return true, nil
+end
+
+-- 2026-12-15 (audyt-spolecznosc members P2): an invitation by name reaches a player on any server. On this server it is
+-- the usual one; otherwise NameService finds the character and the global topic carries it (it only shows when that
+-- character is in the world now).
+local function inviteByName(player: Player, name: string): (boolean, string?)
+	local target = findByName(name)
+	if target then
+		return invite(player, target)
+	end
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	local data = cache[guildId].data
+	if not Guild.can(data.members[key] and data.members[key].rank, "invite", data) then
+		return false, "guild.error.permission"
+	end
+	if Guild.memberCount(data) >= Guild.memberLimit(data.skills) then
+		return false, "guild.error.full"
+	end
+	local now = os.clock()
+	local sent = sentFar[player] or {}
+	sentFar[player] = sent
+	while sent[1] and now - sent[1] > 60 do
+		table.remove(sent, 1)
+	end
+	if #sent >= RECRUIT.invitesPerMinute then
+		return false, "guild.error.inviteLimit"
+	end
+	local ok, userId, charId = NameService.Lookup(name)
+	if not ok then
+		return false, "error.internal"
+	end
+	if not userId or not charId then
+		return false, "guild.error.notFound"
+	end
+	if userId == player.UserId then
+		return false, "social.error.self"
+	end
+	if data.members[Guild.memberKey(userId, charId)] then
+		return false, "guild.error.targetInGuild"
+	end
+	table.insert(sent, now)
+	Bus.publishGlobal({
+		op = "inv",
+		to = userId,
+		c = charId,
+		g = guildId,
+		n = data.name,
+		tag = data.tag,
+		from = nameOf(player),
+		fu = player.UserId,
+	})
+	return true, nil
+end
+
+-- Requests and the guild board (2026-12-15, audyt-spolecznosc members P1) ------------------------------------------
+
+local function inWorld(player: Player): boolean
+	return PlayerStateService.HasState(player) and PlayerStateService.GetPhase(player) == "playing"
+end
+
+-- An accepted request: the record holds the character already, it only has to take the guild id. Yields.
+local function adopt(player: Player, guildId: string): boolean
+	local char = character(player)
+	if not char or char.guildId then
+		return false
+	end
+	local ok, data = Store.get(guildId)
+	if not ok or not data or data.disbanded then
+		return false
+	end
+	if character(player) ~= char or char.guildId then
+		return false
+	end
+	if not data.members[Guild.memberKey(player.UserId, char.id)] then
+		return false
+	end
+	entered(player, char, data, false)
+	Net.Fire(player, "Toast", "guild.accepted.toast", { guild = `[{data.tag}] {data.name}` }, "success")
+	return true
+end
+
+-- Entering the world without a guild: the requests answered meanwhile (accepted -> member now, gone -> dropped).
+local function settleAsks(player: Player, char: Types.CharacterData)
+	local asks = char.guildAsks
+	if type(asks) ~= "table" or next(asks) == nil then
+		return
+	end
+	if char.guildId then
+		clearAsks(player, char, char.guildId)
+		return
+	end
+	local key = Guild.memberKey(player.UserId, char.id)
+	local now = os.time()
+	local left: { [string]: number } = {}
+	for guildId, at in asks do
+		local ok, data = Store.get(guildId)
+		if character(player) ~= char then
+			return
+		end
+		if not ok then
+			left[guildId] = at -- store down: ask again next time
+		elseif data and not data.disbanded and data.members[key] then
+			if not char.guildId and adopt(player, guildId) then
+				return -- entered clears the rest
+			end
+		elseif
+			data
+			and not data.disbanded
+			and data.requests
+			and data.requests[key]
+			and now - (tonumber(at) or 0) <= RECRUIT.requestDays * 86400
+		then
+			left[guildId] = at
+		end
+	end
+	if character(player) == char and not char.guildId then
+		PlayerStateService.Set(player, { "character", "guildAsks" }, if next(left) then left else nil)
+	end
+end
+
+local function askCount(asks: { [string]: number }?): number
+	local n = 0
+	if asks then
+		for _ in asks do
+			n += 1
+		end
+	end
+	return n
+end
+
+-- "Join" / "Ask" on the board: an open guild takes the character at once, otherwise a request waits for an officer.
+-- `cancel` takes a request back.
+local function ask(player: Player, guildId: string, cancel: boolean): (boolean, string?)
+	local char = character(player)
+	if not char or not inWorld(player) then
+		return false, "error.wrongPhase"
+	end
+	local key = Guild.memberKey(player.UserId, char.id)
+	local asks = char.guildAsks
+	if cancel then
+		if not (asks and asks[guildId]) then
+			return false, "error.stale"
+		end
+		local left = table.clone(asks)
+		left[guildId] = nil
+		PlayerStateService.Set(player, { "character", "guildAsks" }, if next(left) then left else nil)
+		mutate(guildId, function(guild)
+			return Guild.dropRequest(guild, key)
+		end)
+		return true, nil
+	end
+	if char.guildId then
+		return false, "guild.error.inGuild"
+	end
+	if asks and asks[guildId] then
+		return false, "guild.error.asked"
+	end
+	if askCount(asks) >= RECRUIT.askMax then
+		return false, "guild.error.askMax"
+	end
+	local info = memberInfo(player, char)
+	local now = os.time()
+	local joined = false
+	local ok, err, data = mutate(guildId, function(guild)
+		joined = false
+		local fine, reason = Guild.canEnter(guild, char.level)
+		if not fine then
+			return false, reason
+		end
+		if Guild.recruit(guild).mode == "open" then
+			joined = true
+			return Guild.join(guild, info, now)
+		end
+		return Guild.ask(guild, {
+			userId = player.UserId,
+			charId = char.id,
+			name = char.name,
+			class = char.class,
+			level = char.level,
+			t = now,
+		}, now)
+	end)
+	if not ok or not data then
+		return false, err
+	end
+	if character(player) ~= char then
+		return false, "error.wrongPhase"
+	end
+	if joined then
+		entered(player, char, data, true)
+		return true, nil
+	end
+	local now2 = table.clone(char.guildAsks or {})
+	now2[guildId] = now
+	PlayerStateService.Set(player, { "character", "guildAsks" }, now2)
+	notify(guildId, "guild.sys.request", { name = char.name })
+	return true, nil
+end
+
+-- An officer answers a request (the asking character may be offline or on another server).
+local function answer(player: Player, targetKey: string, accept: boolean): (boolean, string?)
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	local requests = cache[guildId].data.requests
+	local request = if requests then requests[targetKey] else nil
+	local ok, err = mutate(guildId, function(guild)
+		return Guild.answer(guild, key, targetKey, accept, os.time())
+	end)
+	if not ok then
+		return false, err
+	end
+	if request then
+		if accept then
+			notify(guildId, "guild.sys.joined", { name = request.name })
+		end
+		Bus.publishGlobal({
+			op = if accept then "accepted" else "rejected",
+			to = request.userId,
+			c = request.charId,
+			g = guildId,
+		})
+	end
+	return true, nil
+end
+
+-- A message of the global topic (any server, this one too).
+local function onGlobal(message: Bus.Message)
+	local target = Players:GetPlayerByUserId(tonumber(message.to) or 0)
+	local char = target and character(target)
+	if not target or not char or char.id ~= message.c or not inWorld(target) then
+		return
+	end
+	local guildId = message.g
+	if type(guildId) ~= "string" then
+		return
+	end
+	if message.op == "inv" then
+		local social = PlayerStateService.Get(target, { "account", "social" })
+		if char.guildId or Social.isIgnored(social, tonumber(message.fu) or 0) then
+			return
+		end
+		addInvite(target, {
+			guildId = guildId,
+			name = tostring(message.n),
+			tag = tostring(message.tag),
+			from = tostring(message.from),
+			fromUser = tonumber(message.fu) or 0,
+			popupUntil = 0,
+			keepUntil = 0,
+		})
+	elseif message.op == "accepted" then
+		task.spawn(adopt, target, guildId)
+	elseif message.op == "rejected" then
+		local asks = char.guildAsks
+		if asks and asks[guildId] then
+			local left = table.clone(asks)
+			left[guildId] = nil
+			PlayerStateService.Set(target, { "character", "guildAsks" }, if next(left) then left else nil)
+		end
+	end
+end
+
+-- The board for the no-guild screen: (true, entries).
+local function boardGet(player: Player): (boolean, any)
+	if not inWorld(player) then
+		return false, "error.wrongPhase"
+	end
+	return true, Board.read()
+end
+
+local function setRecruit(player: Player, mode: string, minLevel: number, ad: string): (boolean, string?)
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	local length = utf8.len(ad)
+	if not length or length > RECRUIT.adMax then
+		return false, "guild.error.ad"
+	end
+	local filtered = if ad == "" then "" else filter(player, ad)
+	if not filtered then
+		return false, "error.name.filterFailed"
+	end
+	return mutate(guildId, function(guild)
+		return Guild.setRecruit(guild, key, mode, minLevel, filtered)
+	end)
+end
+
+-- 2026-12-15 (audyt-spolecznosc members P4): the leader has been away Config.GuildRecruit.claimDays; the candidate
+-- (Logic/Guild.claimCandidate) takes over.
+local function claim(player: Player): (boolean, string?)
+	local guildId, key = myGuild(player)
+	if not guildId or not key then
+		return false, "guild.error.none"
+	end
+	local ok, err = mutate(guildId, function(guild)
+		return Guild.claim(guild, key, os.time())
+	end)
+	if ok then
+		notify(guildId, "guild.sys.claim", { name = nameOf(player), days = RECRUIT.claimDays })
+	end
+	return ok, err
 end
 
 local function leave(player: Player): (boolean, string?)
@@ -898,6 +1374,7 @@ end
 local function onEntered(player: Player, char: Types.CharacterData)
 	local guildId = char.guildId
 	if not guildId then
+		settleAsks(player, char) -- 2026-12-15 (audyt-spolecznosc members P1)
 		return
 	end
 	local entry = cache[guildId]
@@ -990,6 +1467,7 @@ function GuildService.Init(registry)
 	LevelService = registry.Get("LevelService")
 	NpcService = registry.Get("NpcService")
 	InventoryService = registry.Get("InventoryService")
+	NameService = registry.Get("NameService")
 	Store.init(DataService.HasDataStoreAccess)
 	Runtime.init(PlayerStateService, StatService)
 	Bus.init(Runtime.onMessage)
@@ -1030,9 +1508,20 @@ function GuildService.Start()
 	Net.Handle("GuildInvite", function(player: Player, userId: number)
 		return invite(player, Players:GetPlayerByUserId(userId))
 	end)
-	Net.Handle("GuildInviteName", function(player: Player, name: string)
-		return invite(player, findByName(name))
+	Net.Handle("GuildInviteName", locked(inviteByName))
+	-- 2026-12-15 (audyt-spolecznosc members P1/P2/P4)
+	Net.Handle("GuildBoardGet", boardGet)
+	Net.Handle("GuildAsk", locked(ask))
+	Net.Handle("GuildAnswer", locked(answer))
+	Net.Handle("GuildSetRecruit", locked(setRecruit))
+	Net.Handle("GuildClaim", locked(claim))
+	Net.On("GuildHintSeen", function(player: Player)
+		if character(player) then
+			PlayerStateService.Set(player, { "character", "guildHint" }, true)
+		end
 	end)
+	Board.init()
+	task.spawn(Bus.subscribeGlobal, onGlobal)
 	Net.Handle("GuildRespond", locked(respond))
 	Net.Handle("GuildLeave", locked(leave))
 	Net.Handle("GuildKick", locked(kick))
@@ -1149,6 +1638,7 @@ function GuildService.Start()
 	end)
 	CharacterService.CharacterLeaving:Connect(function(player: Player, char: Types.CharacterData)
 		invites[player] = nil
+		publishInvites(player)
 		detach(player)
 		task.spawn(onLeaving, player, char)
 	end)
@@ -1169,6 +1659,7 @@ function GuildService.Start()
 			task.spawn(flush, guildId) -- the last member here may be leaving: write before the cache goes
 		end
 		invites[player] = nil
+		sentFar[player] = nil
 		detach(player)
 		busy[player] = nil
 		Runtime.setLeaving(player, false)
@@ -1183,6 +1674,14 @@ function GuildService.Start()
 			local reload = sinceReload >= Config.GuildCacheRefresh
 			if reload then
 				sinceReload = 0
+			end
+			for player in table.clone(invites) do
+				publishInvites(player) -- drops the invitations kept too long
+			end
+			for guildId in boardAt do
+				if not cache[guildId] then
+					boardAt[guildId] = nil
+				end
 			end
 			for guildId, entry in table.clone(cache) do
 				local mine = {}
@@ -1205,6 +1704,10 @@ function GuildService.Start()
 				end
 				if cache[guildId] == entry then
 					Runtime.publish(entry)
+					-- 2026-12-15 (audyt-spolecznosc members P1): the board entry stays fresh while members play here
+					if os.clock() - (boardAt[guildId] or -math.huge) >= RECRUIT.boardEvery then
+						boardSync(entry.data)
+					end
 				end
 			end
 		end

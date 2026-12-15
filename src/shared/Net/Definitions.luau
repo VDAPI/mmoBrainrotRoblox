@@ -323,11 +323,11 @@ local Definitions: { [string]: Definition } = {
 	TradeCancel = { kind = "event", dir = "c2s", rate = 2, args = {} },
 
 	-- Guilds (S12). Member keys are "<userId>:<characterId>".
-	GuildCreate = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string" } }, -- (name, tag) at the guild master
+	GuildCreate = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "string", "string?", "string?" } }, -- (name, tag, emblem?, colour?) at the guild master
 	GuildInvite = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (userId)
 	GuildInviteName = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (character name)
 	GuildInvited = { kind = "event", dir = "s2c" }, -- (guildName, tag, fromName, seconds)
-	GuildRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean" } },
+	GuildRespond = { kind = "function", dir = "c2s", rate = 2, args = { "boolean", "string?" } }, -- (accept, guildId? = the newest)
 	GuildLeave = { kind = "function", dir = "c2s", rate = 0.5, args = {} },
 	GuildKick = { kind = "function", dir = "c2s", rate = 1, args = { "string" } }, -- (member key)
 	GuildSetRank = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- (member key, "officer"|"member")
@@ -350,6 +350,13 @@ local Definitions: { [string]: Definition } = {
 	GuildSetLimit = { kind = "function", dir = "c2s", rate = 2, args = { "string", "string", "integer" } }, -- (rank, "gold"|"items", n)
 	GuildSetBanner = { kind = "function", dir = "c2s", rate = 1, args = { "string", "string" } }, -- (emblem id, colour id)
 	GuildClaimGoal = { kind = "function", dir = "c2s", rate = 1, args = { "integer" } }, -- (goal index 1..3)
+	-- 2026-12-15 (audyt-spolecznosc guild members): the guild board, requests, recruitment, taking over from an absent leader
+	GuildBoardGet = { kind = "function", dir = "c2s", rate = 0.5, burst = 3, args = {} }, -- -> (true, board entries)
+	GuildAsk = { kind = "function", dir = "c2s", rate = 1, args = { "string", "boolean" } }, -- (guildId, cancel)
+	GuildAnswer = { kind = "function", dir = "c2s", rate = 2, burst = 5, args = { "string", "boolean" } }, -- (member key, accept)
+	GuildSetRecruit = { kind = "function", dir = "c2s", rate = 0.5, args = { "string", "integer", "string" } }, -- (mode, minLevel, ad)
+	GuildClaim = { kind = "function", dir = "c2s", rate = 0.2, args = {} },
+	GuildHintSeen = { kind = "event", dir = "c2s", rate = 0.2, args = {} }, -- the one-time "join a guild" hint
 
 	-- Mail and auction house (S13)
 	MailClaim = { kind = "function", dir = "c2s", rate = 2, args = { "string" } }, -- (parcel id) at the mailbox
