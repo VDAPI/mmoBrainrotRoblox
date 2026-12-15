@@ -32,7 +32,7 @@ def load_rounds(out: Path) -> list[dict]:
     return []
 
 
-def copy_image(src: Path, dst_dir: Path, stem: str) -> str:
+def copy_image(src: Path, dst_dir: Path, stem: str, max_side: int = MAX_SIDE) -> str:
     dst_dir.mkdir(parents=True, exist_ok=True)
     if Image is None:
         dst = dst_dir / f"{stem}{src.suffix.lower()}"
@@ -41,7 +41,7 @@ def copy_image(src: Path, dst_dir: Path, stem: str) -> str:
     dst = dst_dir / f"{stem}.jpg"
     with Image.open(src) as im:
         im = im.convert("RGB")
-        im.thumbnail((MAX_SIDE, MAX_SIDE))
+        im.thumbnail((max_side, max_side))
         im.save(dst, "JPEG", quality=86)
     return dst.name
 
@@ -50,6 +50,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("round_dir", type=Path)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--max-side", type=int, default=MAX_SIDE, help="longest image side (maps with small text: 2400)")
     args = ap.parse_args()
 
     src = json.loads((args.round_dir / "karty.json").read_text(encoding="utf-8"))
@@ -74,7 +75,7 @@ def main() -> int:
             if not path.is_absolute():
                 path = args.round_dir / path
             safe = card["id"].replace(".", "_")
-            name = copy_image(path, out / "img" / rid, f"{safe}_{j + 1}")
+            name = copy_image(path, out / "img" / rid, f"{safe}_{j + 1}", args.max_side)
             imgs.append(f"img/{rid}/{name}")
         cards.append({**card, "obrazy": imgs})
 
