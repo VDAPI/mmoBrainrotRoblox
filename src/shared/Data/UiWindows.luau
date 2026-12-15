@@ -46,7 +46,9 @@ UiWindows.list = table.freeze({
 	wanderer = win("S136", "paper", { "UI/Screens/WanderingMerchantWindow.luau" }), -- S159w
 	portalshop = win("S136", "paper", { "UI/Screens/PortalShopWindow.luau" }), -- S160k
 	auction = win("S136", "paper", { "UI/Screens/AuctionWindow" }),
-	questboard = win("S136", "paper", { "UI/Screens/QuestBoard.luau" }),
+	questboard = win("S136", "paper", { "UI/Screens/QuestBoard.luau", "UI/Screens/DailyWindow.luau" }),
+	-- powroty 2026-12-15: the "Zlecenia dnia" window (also under the board and in the journal's daily tab)
+	dailies = win("S136", "paper", { "UI/Screens/DailyWindow.luau" }),
 	guild = win("S136", "paper", { "UI/Screens/GuildWindow" }),
 	guildfound = win("S136", "paper", { "UI/Screens/GuildFound.luau" }),
 	map = win("S136", "paper", { "UI/Screens/WorldMap" }),

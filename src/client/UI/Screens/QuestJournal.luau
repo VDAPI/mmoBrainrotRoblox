@@ -10,8 +10,8 @@
 -- done / 99, the backlog, the active or next contract with "Track" and where to hand it in, the next three. S134k: every
 -- active contract grouped by hunting ground ("Track" / "Abandon"), the Hunter's Marks, "Accept all" / "Hand in all" at
 -- a giver (UI/NpcPresence) and the Huntmaster's shop, the contracts to take (folded) and the next three.
--- S159: the daily and weekly tabs show the set's progress and (daily) the streak, "Swap" on an open daily contract while
--- today's free reroll is left, and the set bonus under the contracts.
+-- Powroty 2026-12-15 (audit "3 z 5 + Skrzynia dnia"): the daily tab is the "Zlecenia dnia" window's body (Dzień /
+-- Tydzień, the streak, the chest; UI/Screens/DailyWindow); the weekly tab and the boss contract card left for it.
 -- S102: the story tab names the chapter over the active or next quest (story.chapter.<n>), lets the player read the
 -- offer pages again ("Recall the conversation", variants by earlier answers) and groups the story so far by chapter,
 -- one row per quest with "▶" to watch its cutscenes again (only scenes already watched; props.Replay).
@@ -30,17 +30,15 @@
 -- and the story text (with "Recall the conversation") folded under "Story ›".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Button = require(script.Parent.Parent.Components.Button)
-local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local ContractActions = require(script.Parent.Parent.ContractActions)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Cutscenes = require(ReplicatedStorage.Shared.Logic.Cutscenes)
-local Dailies = require(ReplicatedStorage.Shared.Logic.Dailies)
+local DailyWindow = require(script.Parent.DailyWindow)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
@@ -62,7 +60,6 @@ local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
-local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
@@ -91,6 +88,7 @@ export type Props = {
 	OpenShop: (() -> ())?,
 	-- owner 2026-12-07: a card's "◎ Map" (the world map centred on the quest's target)
 	ShowOnMap: ((target: QuestText.Target) -> ())?,
+	DailyTab: Fusion.Value<string>?, -- powroty: the "Zlecenia dnia" body's Dzień / Tydzień (shared with the window)
 }
 
 -- S102: whether a page key has text in both languages (page variants of `recall`).
@@ -169,7 +167,8 @@ end
 local function tabIds(): { string }
 	local ids = {}
 	for _, category in Quests.CATEGORIES do
-		if category ~= "contract" or #Quests.Contracts.list > 0 then
+		-- powroty: one "Zlecenia dnia" tab (the window's Dzień / Tydzień inside), no separate weekly tab
+		if category ~= "weekly" and (category ~= "contract" or #Quests.Contracts.list > 0) then
 			table.insert(ids, category)
 		end
 	end
@@ -188,66 +187,12 @@ local function npcName(use: Fusion.Use, npcId: string?): string
 	return if npc then Text.get(use, npc.nameKey) else "?"
 end
 
--- The checklist of one counted objective (the daily, weekly and boss contracts).
-local function oneRow(use: Fusion.Use, objective: any, have: number, text: string?): QuestRows.List
-	return QuestRows.build({ objective }, { have }, nil, function(o: any, n: number): string
-		return text or QuestText.objective(use, o, n)
-	end)
-end
-
--- S159: the set bonus under a daily / weekly list: its title, the rewards while not taken (shards only when still due
--- on this account).
-local function setBonusCard(
-	s: Scope,
-	use: Fusion.Use,
-	id: string,
-	reward: Quests.Reward,
-	shardsDue: boolean,
-	taken: boolean
-): Instance
-	local shown = table.clone(reward)
-	if not shardsDue then
-		shown.shards = nil
-	end
-	return QuestCard.new(s, use, {
-		Id = id,
-		Title = Text.get(use, "quest.set.bonus"),
-		Status = if taken then Text.get(use, "quest.claimedButton") else nil,
-		StatusTone = "muted",
-		Muted = taken,
-		Reward = if taken then nil else shown,
-		LayoutOrder = 100,
-	})
-end
-
--- S159: one daily reroll (errors as a toast).
-local function rerollDaily(index: number)
-	task.spawn(function()
-		local ok, err = Net.Invoke("DailyReroll", index)
-		if not ok then
-			Toast.push(Text.now(err or "error.internal"), "error")
-		end
-	end)
-end
-
 local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 	local tab: Fusion.Value<string> = props.Tab or (scope:Value("main") :: any)
 	local availableOpen = scope:Value(false) -- S134k: the hunting contracts to take (folded)
 	local ids = tabIds()
 	local quests = State.Value({ "character", "quests" })
 	local level = State.Value({ "character", "level" })
-	local now = scope:Value(Clock.now())
-	local accumulator = 0
-	table.insert(
-		scope,
-		RunService.Heartbeat:Connect(function(dt)
-			accumulator += dt
-			if accumulator > 1 then
-				accumulator = 0
-				now:set(Clock.now())
-			end
-		end)
-	)
 
 	-- "◎ Map": the target is found on the click (the live state), nil without a map to show
 	local function onMap(find: () -> QuestText.Target?): (() -> ())?
@@ -364,61 +309,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				end)
 				else nil,
 		})
-	end
-
-	-- S98: a daily or weekly contract list, one card each.
-	local function contractCards(
-		s: Scope,
-		use: Fusion.Use,
-		list: { any },
-		prefix: string,
-		reward: Quests.Reward,
-		into: { Instance },
-		reroll: ((index: number) -> ())? -- S159: "Swap" on the daily contracts that may be rerolled
-	)
-		for i, entry in list do
-			local done = entry.progress >= entry.objective.n
-			local actions: { Instance } = {}
-			if reroll and not done then
-				table.insert(
-					actions,
-					Button(s, {
-						Size = UDim2.fromOffset(CARD_BUTTON, small(use)),
-						Variant = "ghost",
-						TextSize = Theme.TextSize.Small,
-						Text = `⇄ {Text.get(use, "quest.reroll")}`,
-						OnClick = function()
-							reroll(i)
-						end,
-					})
-				)
-			end
-			table.insert(
-				into,
-				QuestCard.new(s, use, {
-					Id = `{prefix}{i}`,
-					LayoutOrder = i,
-					Category = prefix,
-					Title = Text.get(use, `{prefix}.{entry.template}.title`),
-					Status = if entry.claimed
-						then Text.get(use, "quest.claimedButton")
-						elseif done then Text.get(use, "quest.card.ready")
-						else nil,
-					StatusTone = if entry.claimed then "muted" else "success",
-					Summary = if done and not entry.claimed then Text.get(use, "quest.tracker.collect") else nil,
-					SummaryTone = "success",
-					Rows = oneRow(use, entry.objective, entry.progress),
-					Reward = if entry.claimed then nil else reward,
-					Muted = entry.claimed,
-					OnMap = if done and not entry.claimed
-						then onMap(function()
-							return npcTarget(Contracts.BOARD)
-						end)
-						else nil,
-					Actions = actions,
-				})
-			)
-		end
 	end
 
 	local content = scope:Computed(function(use, s: Scope): { Instance }
@@ -727,77 +617,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					)
 				end
 			end
-			-- the week's boss contract (none below the first boss's entry level)
-			local weekly = q.weekly
-			local contract = if type(weekly) == "table" then weekly.boss else nil
-			if type(contract) == "table" then
-				local n = Quests.Weekly.bossContract.n
-				local boss = Bosses.get(contract.boss)
-				local bossArgs = { boss = if boss then Text.get(use, boss.nameKey) else "?", n = n }
-				local have = math.min(contract.progress, n)
-				local finished = contract.progress >= n
-				-- owner 2026-10-21: one short line, the captaincy's words behind the "i"
-				add(QuestCard.new(s, use, {
-					Id = "bossContract",
-					Category = "weekly",
-					Title = Text.get(use, "quest.bossContract.title"),
-					Info = Text.get(use, "quest.bossContract.text", bossArgs),
-					Status = if contract.claimed
-						then Text.get(use, "quest.claimedButton")
-						elseif finished then Text.get(use, "quest.card.ready")
-						else nil,
-					StatusTone = if contract.claimed then "muted" else "success",
-					Summary = if finished and not contract.claimed
-						then Text.get(use, "quest.tracker.collect")
-						else Text.get(use, "quest.bossContract.text.short", bossArgs),
-					SummaryTone = if finished then "success" else "text",
-					Rows = oneRow(
-						use,
-						{ type = "boss", n = n, boss = contract.boss },
-						have,
-						Text.get(use, "quest.bossContract.progress", { have = have, n = n })
-					),
-					Reward = if contract.claimed then nil else Quests.Weekly.bossReward(lvl),
-					Muted = contract.claimed == true,
-				}))
-			end
-		elseif use(tab) == "weekly" then
-			local weekly = q.weekly
-			local week = Time.weekNumber(use(now))
-			local days, hours = Time.split(Time.weekStart(week + 1) - use(now))
-			local p = Dailies.progress(if type(weekly) == "table" then weekly.list else nil)
-			add(
-				heading(
-					s,
-					Text.get(use, "quest.set.weekly", { done = p.complete, total = p.total }),
-					Text.get(use, "quest.weeklyReset", { days = days, hours = hours })
-				)
-			)
-			local cards: { Instance } = {}
-			contractCards(
-				s,
-				use,
-				(if type(weekly) == "table" then weekly.list else {}) or {},
-				"weekly",
-				Quests.Weekly.reward(lvl),
-				cards
-			)
-			for _, card in cards do
-				add(card)
-			end
-			if p.total > 0 then
-				local state = Dailies.sanitize(use(State.Value({ "account", "dailies" })))
-				add(
-					setBonusCard(
-						s,
-						use,
-						"weeklyBonus",
-						Quests.Weekly.bonus(lvl),
-						Dailies.weekShardsDue(state, (weekly :: any).week or 0, lvl),
-						(weekly :: any).bonus == true
-					)
-				)
-			end
+			-- powroty: the week's boss contract lives in the "Zlecenia dnia" window (Tydzień), one place for it
 		elseif use(tab) == "contract" then
 			-- S99 / S134k: the hunting contracts: done / 99, the Hunter's Marks, the active and finished counts; at a
 			-- giver "Accept all" / "Hand in all" (and the Huntmaster's shop), elsewhere where to go; the active contracts
@@ -1084,54 +904,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					)
 				)
 			end
-		else
-			local daily = q.daily
-			local today = Time.dayNumber(use(now))
-			local state = Dailies.sanitize(use(State.Value({ "account", "dailies" })))
-			local p = Dailies.progress(if type(daily) == "table" then daily.list else nil)
-			local streak = Dailies.streakNow(state, today)
-			-- owner 2026-10-21: the reroll rule behind the "i" of the status line
-			local status = heading(
-				s,
-				Text.get(use, "quest.set.daily", { done = p.complete, total = p.total }),
-				Text.get(use, "quest.dailyReset", { time = Time.format((today + 1) * 86400 - use(now)) })
-					.. " · "
-					.. (
-						if streak > 0
-							then Text.get(use, "quest.set.streak", { n = streak })
-							else Text.get(use, "quest.set.streakNone")
-					)
-			)
-			add(infoRow(s, status, Text.get(use, "quest.reroll.hint")))
-			local cards: { Instance } = {}
-			contractCards(
-				s,
-				use,
-				(if type(daily) == "table" then daily.list else {}) or {},
-				"daily",
-				Quests.Daily.reward(lvl),
-				cards,
-				if type(daily) == "table" and (daily.swaps or 0) < Quests.Daily.REROLLS
-					then function(index: number)
-						rerollDaily(index)
-					end
-					else nil
-			)
-			for _, card in cards do
-				add(card)
-			end
-			if p.total > 0 then
-				add(
-					setBonusCard(
-						s,
-						use,
-						"dailyBonus",
-						Quests.Daily.bonus(lvl, Dailies.nextStreak(state, today)),
-						Dailies.dayShardsDue(state, today, lvl),
-						(daily :: any).bonus == true
-					)
-				)
-			end
 		end
 		return list
 	end)
@@ -1153,7 +925,21 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			Tabs = tabList,
 			Scroll = true,
 		}),
+		-- powroty 2026-12-15: the daily tab is the "Zlecenia dnia" window's body (UI/Screens/DailyWindow)
+		scope:New("Frame")({
+			Name = "Dailies",
+			Position = UDim2.fromOffset(0, stripBottom),
+			Size = UDim2.new(1, 0, 1, -stripBottom),
+			BackgroundTransparency = 1,
+			Visible = scope:Computed(function(use): boolean
+				return use(tab) == "daily"
+			end),
+			[Children] = DailyWindow(scope, { Tab = props.DailyTab, ShowOnMap = props.ShowOnMap }),
+		}),
 		scope:New("ScrollingFrame")({
+			Visible = scope:Computed(function(use): boolean
+				return use(tab) ~= "daily"
+			end),
 			Position = UDim2.fromOffset(0, stripBottom),
 			Size = UDim2.new(1, 0, 1, -stripBottom),
 			CanvasSize = UDim2.new(),
