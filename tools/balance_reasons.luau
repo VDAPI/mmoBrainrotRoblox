@@ -9160,5 +9160,18 @@ return {
 				why = "audit pvp_strefy P8: 8 -> 10 = Config.PvpProtection.gap; nobody hits a player 10+ levels lower unless provoked, so a victim that pays is one the killer could hunt freely",
 			},
 		},
+		-- 2026-12-15 arena_mecz_wdr
+		["Arena:SURRENDER*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P4 (owner 2026-12-15): surrender from the 30th second of a round, a loss without tokens like leaving",
+			},
+		},
+		["Arena:WAIT*"] = {
+			{
+				session = "2026-12-15",
+				why = "audit arena_mecz P5: the queue's 'usually about N min' (1v1 60 s, 3v3 180 s until this server has 3 offers of the last hour, mean of the last 12); 'searching wider' after 120 s",
+			},
+		},
 	} :: { [string]: { Reason } },
 }

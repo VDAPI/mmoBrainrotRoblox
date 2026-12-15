@@ -187,7 +187,7 @@ local elements: { [string]: Element } = {
 	TargetFrame = { place = "target", file = "TargetFrame" },
 	PlayerMenu = { place = "targetActions", file = "TargetFrame" },
 	ArenaMatch = { place = "arenaPanel", file = "ArenaPanel" },
-	ArenaReturn = { place = "arenaPanel", file = "ArenaPanel" },
+	-- ArenaReturn: gone (audit arena_mecz 2026-12-15: the "Match over" card, Hud/ArenaResult, took its place)
 	Menu = { place = "menuBar", file = "init" },
 	CastBar = { place = "castLine", file = "CastBar" },
 	PoolLabel = { place = "castLine", file = "PoolLabel" },

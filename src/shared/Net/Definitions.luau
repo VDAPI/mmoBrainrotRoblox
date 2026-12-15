@@ -313,6 +313,9 @@ local Definitions: { [string]: Definition } = {
 	ArenaStatus = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- S127: leave the arena server now (after the result); ArenaRespond also answers a global offer (same arguments)
 	ArenaReturnNow = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
+	-- 2026-12-15 arena_mecz_wdr: after the match "Again" (back + the same mode's queue); "Surrender" (from 30 s of a round)
+	ArenaAgain = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
+	ArenaSurrender = { kind = "function", dir = "c2s", rate = 0.5, args = {}, toggle = true },
 	-- S128: the arena shop at the Arena Master (Data/Arena.SHOP key); 3v3 joins with ArenaJoin("3v3")
 	ArenaShopBuy = { kind = "function", dir = "c2s", rate = 2, args = { "string" }, repeatable = true },
 	-- S130: the Champion's Tournament (TourneyService); the state goes through the runtime branch `tourney`

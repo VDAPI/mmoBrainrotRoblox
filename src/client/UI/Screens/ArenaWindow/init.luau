@@ -20,6 +20,10 @@
 -- 2026-12-09 (owner: "what are the arena rewards, what do you actually get?"): an "i" after the tokens says what a
 -- match pays and where the tokens go; the "Rewards" tab shows everything the arena gives in three cards, each a row of
 -- chips (ArenaWindow/RewardChips): every match (tokens), the season's tiers, the Saturday tournament's places.
+-- Audit arena_mecz 2026-12-15 (owner: "akceptuję wszystkie zmiany"): on a touch screen the "Queue" card comes first
+-- and "Your arena" is one line ("◆ 1214 Silver"; the bar, the way to the next tier and the season's end under its
+-- "More"), so the window's main button needs no scrolling (P6); the queue says "usually about N min" (Logic/ArenaWait)
+-- or "searching wider" instead of the rating window it searches (P5).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +31,7 @@ local Workspace = game:GetService("Workspace")
 
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local ArenaRules = require(ReplicatedStorage.Shared.Logic.ArenaRules)
+local ArenaWait = require(ReplicatedStorage.Shared.Logic.ArenaWait)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -153,7 +158,7 @@ end
 -- A titled card; with `info` an "i" after the title holds the card's hints (`info` "" hides it).
 local function card(
 	s: Scope,
-	order: number,
+	order: Fusion.UsedAs<number>,
 	titleKey: string,
 	size: Fusion.UsedAs<UDim2>,
 	body: any,
@@ -285,39 +290,14 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	-- Your arena -----------------------------------------------------------------------------------------------------
-	local mine = scope:Computed(function(use, s: Scope): any
+	-- the bar to the next tier, the points missing and the season's end (audit 2026-12-15: under "More" on touch)
+	local function tierItems(use: Use, s: Scope): { any }
 		local a = use(arena)
-		-- S128: the numbers of the chosen mode (Data/Arena Mode fields)
 		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
 		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
 		local tier = ArenaRules.tierOf(rating)
 		local color = tierColor(tier)
 		local items: { any } = {}
-		table.insert(
-			items,
-			label(
-				s,
-				1,
-				`<font color="#{color:ToHex()}">{TIER_SIGN}</font> {rating}`,
-				Theme.TextSize.Title,
-				Theme.Paper.Text,
-				Theme.Fonts.Display
-			)
-		)
-		table.insert(
-			items,
-			label(
-				s,
-				2,
-				`{Text.get(use, `arena.tier.{tier}`)} · {Text.get(
-					use,
-					if m.id == "3v3" then "arena.stats.rating3" else "arena.stats.rating"
-				)}`,
-				Theme.TextSize.Body,
-				color,
-				Theme.Fonts.BodyBold
-			)
-		)
 		local nextTier, missing = ArenaRules.tierProgress(rating)
 		local share = 1
 		if nextTier then
@@ -370,13 +350,70 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		)
 		return items
+	end
+	local mine = scope:Computed(function(use, s: Scope): any
+		local a = use(arena)
+		-- S128: the numbers of the chosen mode (Data/Arena Mode fields)
+		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
+		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
+		local tier = ArenaRules.tierOf(rating)
+		local color = tierColor(tier)
+		local items: { any } = {}
+		if use(touch) then
+			-- audit 2026-12-15 (P6): one line on touch, "◆ 1214 Silver" (the rest under "More")
+			table.insert(
+				items,
+				label(
+					s,
+					1,
+					`<font color="#{color:ToHex()}">{TIER_SIGN}</font> <b>{rating}</b>  {Text.get(
+						use,
+						`arena.tier.{tier}`
+					)}`,
+					Theme.TextSize.Body,
+					Theme.Paper.Text,
+					Theme.Fonts.BodyBold
+				)
+			)
+			return items
+		end
+		table.insert(
+			items,
+			label(
+				s,
+				1,
+				`<font color="#{color:ToHex()}">{TIER_SIGN}</font> {rating}`,
+				Theme.TextSize.Title,
+				Theme.Paper.Text,
+				Theme.Fonts.Display
+			)
+		)
+		table.insert(
+			items,
+			label(
+				s,
+				2,
+				`{Text.get(use, `arena.tier.{tier}`)} · {Text.get(
+					use,
+					if m.id == "3v3" then "arena.stats.rating3" else "arena.stats.rating"
+				)}`,
+				Theme.TextSize.Body,
+				color,
+				Theme.Fonts.BodyBold
+			)
+		)
+		for _, item in tierItems(use, s) do
+			table.insert(items, item)
+		end
+		return items
 	end)
 	-- 2026-10-21: the bracket, the season, this season's numbers and the last season, folded under "More"
 	local function mineDetails(use: Use, s: Scope): { any }
 		local a = use(arena)
 		local m = Arena.MODES[use(props.Mode)] or Arena.MODES["1v1"]
 		local rating = tonumber(a[m.ratingField]) or Arena.ELO.start
-		local items: { any } = {}
+		-- audit 2026-12-15 (P6): on touch the tier's way and the season's end fold here with the rest
+		local items: { any } = if use(touch) then tierItems(use, s) else {}
 		local bracket = Arena.bracket(ArenaRules.bracketOf(use(myLevel)) or "")
 		table.insert(
 			items,
@@ -561,9 +598,12 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		if bracket and waiting then
 			table.insert(items, label(s, nextOrder(), Text.get(use, "arena.waiting", { n = waiting })))
-		elseif type(q) == "table" and type(q.window) == "number" then
-			-- the global queue does not know who waits elsewhere: the rating window it searches now
-			table.insert(items, label(s, nextOrder(), Text.get(use, "arena.net.window", { n = q.window })))
+		end
+		if type(q) == "table" and q.mode == chosen and tonumber(q.typical) then
+			-- audit 2026-12-15 (P5): how long it usually takes (not the rating window); "searching wider" later
+			local n = ArenaWait.minutes(tonumber(q.typical) or 0)
+			local key = if q.wide == true then "arena.queue.wide" else "arena.queue.typical"
+			table.insert(items, label(s, nextOrder(), Text.get(use, key, { n = n })))
 		end
 		if type(q) == "table" and q.waitingLocal == true then
 			table.insert(
@@ -1228,6 +1268,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		return items
 	end)
 
+	local mineOrder = scope:Computed(function(use): number
+		return if use(touch) then 3 else 1
+	end)
 	local mainPage = page("main", 3, {
 		scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }),
 		scope:New("Frame")({
@@ -1251,7 +1294,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 						return if use(touch) then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
 					end),
 				}),
-				card(scope, 1, "arena.section.mine", cardSize, { mine :: any, mineMore }),
+				-- audit 2026-12-15 (P6): on touch the queue first (its button without scrolling)
+				card(scope, mineOrder, "arena.section.mine", cardSize, { mine :: any, mineMore }),
 				card(scope, 2, "arena.section.queue", cardSize, queueBody :: any, queueInfo),
 			},
 		}),

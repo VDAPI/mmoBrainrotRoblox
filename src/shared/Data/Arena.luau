@@ -178,6 +178,13 @@ local LIMITS = { sameOpponentDaily = 3, history = 10 }
 local TOKENS = { win1v1 = 10, loss1v1 = 4, win3v3 = 12, loss3v3 = 5, firstMatches = 3, firstMul = 2 }
 local tokensWeekCap = 600
 
+-- 2026-12-15 arena_mecz_wdr (audit arena_mecz P4, P5): "Surrender" opens at the `after`-th second of a round's fight
+-- (a loss without tokens, like leaving). The queue says "usually about N min": the mean wait of this server's last
+-- `samples` offers of the mode (none older than `maxAge` s, at least `minSamples` of them), else `typical<mode>` s;
+-- after `wideAfter` s of waiting in the global queue it says "searching wider" instead.
+local SURRENDER = { after = 30 }
+local WAIT = { typical1v1 = 60, typical3v3 = 180, wideAfter = 120, samples = 12, minSamples = 3, maxAge = 3600 }
+
 -- S128: the arena shop (DESIGN-17 §6). Blessings of every line up to Heroic, the Return Stone and the arena
 -- cosmetics; nothing with bonuses. Owner 2026-10-31 (Data/Binding "currency"): the stones and blessings stay free.
 local SHOP_MAX_BLESSING_RARITY = 3 -- Heroic, DESIGN-17 §6
@@ -356,6 +363,9 @@ local Arena = {
 	-- S128
 	TOKENS = TOKENS,
 	tokensWeekCap = tokensWeekCap,
+	-- 2026-12-15 arena_mecz_wdr
+	SURRENDER = SURRENDER,
+	WAIT = WAIT,
 	SHOP_MAX_BLESSING_RARITY = SHOP_MAX_BLESSING_RARITY,
 	BLESSING_PRICE = BLESSING_PRICE,
 	SHOP = SHOP,

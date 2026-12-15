@@ -385,6 +385,9 @@ export type ArenaLive = {
 		window: number?,
 		waitingLocal: boolean?,
 		members: { { name: string, class: string, level: number } }?, -- S128: a party team in the 3v3 queue
+		-- 2026-12-15 arena_mecz_wdr (P5): the usual wait of the mode (s, Logic/ArenaWait), past wideAfter in the global queue
+		typical: number?,
+		wide: boolean?,
 	}?,
 	penaltyUntil: number?,
 	-- S127: scope = where the match is played ("global": an arena server, "local": this server); fallback = a local
@@ -422,6 +425,14 @@ export type ArenaLive = {
 		tokens: number?, -- S128: the Arena Tokens this match gave (the result screen)
 		tokensReason: string?,
 		winner: number?, -- S128: the winning side once the match is decided (0 = none)
+		-- 2026-12-15 arena_mecz_wdr: the round's fight start (the surrender flag), the winner of each round (0 = draw),
+		-- the way back's time, "Again" offered, surrendered, the rating of the result (the "Match over" card)
+		fightAt: number?,
+		roundWins: { number }?,
+		backAt: number?,
+		again: boolean?,
+		quit: boolean?,
+		rating: { before: number, after: number, delta: number, rated: boolean }?,
 	}?,
 	transfer: ("toArena" | "home")?, -- S127: a teleport between servers is on its way (the client's overlay)
 	returnAt: number?, -- S127: on the arena server, the server time the way back starts

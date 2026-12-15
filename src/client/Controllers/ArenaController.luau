@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local ArenaOffer = require(script.Parent.Parent.UI.Screens.ArenaOffer)
 local ArenaPanel = require(script.Parent.Parent.UI.Screens.Hud.ArenaPanel)
+local ArenaResult = require(script.Parent.Parent.UI.Screens.Hud.ArenaResult) -- 2026-12-15 arena_mecz_wdr
 local ArenaTeams = require(script.Parent.Parent.UI.Screens.Hud.ArenaTeams)
 local ArenaWindow = require(script.Parent.Parent.UI.Screens.ArenaWindow)
 local Binding = require(ReplicatedStorage.Shared.Logic.Binding)
@@ -66,6 +67,8 @@ function ArenaController.ErrorText(key: string): string
 	local args: { [string]: any }? = nil
 	if key == "arena.error.level" or key == "arena.bracket.none" or key == "tourney.error.level" then
 		args = { level = Arena.MIN_LEVEL }
+	elseif key == "arena.surrender.early" then
+		args = { s = Arena.SURRENDER.after } -- 2026-12-15 arena_mecz_wdr
 	elseif key == "arena.error.penalty" then
 		local value = Fusion.peek(live)
 		local untilAt = if type(value) == "table" then tonumber(value.penaltyUntil) else nil
@@ -208,9 +211,32 @@ function ArenaController.Spectate()
 	call("ArenaSpectate")
 end
 
--- S127: leave the arena server now (after the result).
+-- S127: leave the arena server now (after the result). Audit 2026-12-15: this server's matches too.
 function ArenaController.ReturnNow()
 	call("ArenaReturnNow")
+end
+
+-- Audit 2026-12-15 (P2): back from the finished match and straight into the queue of the same mode.
+function ArenaController.Again()
+	call("ArenaAgain")
+end
+
+-- Audit 2026-12-15 (P4): gives the match up after a confirmation (a loss without tokens, like leaving).
+function ArenaController.Surrender()
+	WindowManager.ShowModal({
+		Title = Text.now("arena.surrender.title"),
+		Message = Text.now("arena.surrender.body"),
+		ConfirmText = Text.now("arena.surrender.confirm"),
+		CancelText = Text.now("common.cancel"),
+		OnConfirm = function(): (boolean, string?)
+			local ok, err = Net.Invoke("ArenaSurrender")
+			if ok then
+				return true, nil
+			end
+			Sounds.play("error")
+			return false, ArenaController.ErrorText(if type(err) == "string" then err else "error.internal")
+		end,
+	})
 end
 
 function ArenaController.RefreshStatus()
@@ -300,7 +326,10 @@ function ArenaController.Init(registry)
 		Tourney = { Respond = ArenaController.TourneyRespond, Hidden = ArenaController.InviteHidden },
 	})
 
-	ArenaPanel(scope, { Leave = ArenaController.Leave, ReturnNow = ArenaController.ReturnNow }).Parent =
+	ArenaPanel(scope, { Leave = ArenaController.Leave, Surrender = ArenaController.Surrender }).Parent =
+		UIController.GetLayer("Screens")
+	-- audit 2026-12-15 (P1, P2): the "Match over" card with "Again" and "Return now"
+	ArenaResult(scope, { Again = ArenaController.Again, ReturnNow = ArenaController.ReturnNow }).Parent =
 		UIController.GetLayer("Screens")
 	ArenaTeams(scope, {}).Parent = UIController.GetLayer("Screens") -- S128
 end
