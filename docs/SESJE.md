@@ -16909,3 +16909,8 @@ Zgłoszenia właściciela z gry na żywo.
   dłoni broni i zbroi.
 - UI: `BlacksmithWindow` z `Mode` ("smith" albo rzemieślnik), `Craft(scope, crafter)` z zakładkami slotów rzemieślnika
   i tylko jego rzadkościami; `NpcController` rejestruje trzy okna. Teksty PL/EN, wiki (strona Rzemiosło).
+
+## 2026-12-15 walka-F: śmierć i odrodzenie (audyt walka-smierc P1–P6)
+- `Logic/DeathRecap` (+ `tests/deathrecap.spec`), `Config.DeathRecap`; `DeathService` (bufor ciosów, `recap`/`place`/`chosen`/`cleric`/`waiting` w gałęzi `death`, remote `DeathWait`, pełne życie poza płatnym „Tutaj”, atrybut `SpawnProtected`); `CombatService.CurrentBlow` (nazwa zdolności / wzoru w czasie trafień).
+- `CharacterService.PlayDeathFall` i `BreakJointsOnDeath = false`; `Hud/DeathScreen` przebudowany (karta, rada, ostatnie ciosy, Kleryk, miejsca od razu, mały przycisk pomijania, szarość i dzwon); `Data/Sfx` `ui.death`; teksty PL/EN.
+- Nie zrobione: P7 (kapliczki, decyzja), P8 (księga statystyk), znak nad ciałem dla Kleryka i czaszka w ramce drużyny, uniesienie kamery.
