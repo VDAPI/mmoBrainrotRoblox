@@ -171,4 +171,95 @@ function QuestRows.newlyDone(seen: Seen, key: string, list: List): { number }
 	return fresh
 end
 
+-- Q-dziennik (audit docs/zespol/questy/R01/dziennik.md): the journal's tabs, its one sort rule, and where a quest is
+-- from the player (distance and compass direction). The client (UI/Screens/QuestJournal) builds the entries.
+
+-- The journal's tabs, in order: "now" (everything under way, the default), the kinds, then the chronicle.
+QuestRows.TABS = table.freeze({ "now", "main", "side", "notices", "contract", "boss", "chronicle" })
+
+-- The tab of a quest kind (the daily and weekly notices share one tab).
+local TAB_OF: { [string]: string } = {
+	main = "main",
+	side = "side",
+	boss = "boss",
+	contract = "contract",
+	daily = "notices",
+	weekly = "notices",
+}
+function QuestRows.tabOf(kind: string): string?
+	return TAB_OF[kind]
+end
+
+-- One quest of the journal, as far as its order cares.
+export type Entry = {
+	key: string, -- unique in the journal ("main", "side:<id>", "contract:<id>", "daily:<n>", ...)
+	level: number?, -- the quest's (entry) level
+	ready: boolean?, -- every step done: hand it in
+	active: boolean?, -- under way (false: on offer)
+	led: boolean?, -- the quest "Prowadź" leads to
+	followed: boolean?, -- followed in the tracker ("Śledź")
+}
+
+local function rank(entry: Entry, level: number): number
+	if entry.ready then
+		return 1
+	elseif entry.led then
+		return 2
+	elseif entry.followed then
+		return 3
+	elseif entry.active ~= false then
+		return 4
+	elseif (entry.level or 0) <= level then
+		return 5
+	end
+	return 6
+end
+
+-- The journal's one sort rule (audit §7), a sorted copy: ready to hand in, the led quest, the followed ones, the rest
+-- under way, then the offers; within a group the level nearest the player's first: at or under the player's level
+-- from the highest down, above it (not yet available) from the lowest up, so the hardest boss is never on top.
+-- Ties by key.
+function QuestRows.journalSort<T>(list: { T }, level: number): { T }
+	local out = table.clone(list)
+	table.sort(out, function(x: T, y: T): boolean
+		local a, b = (x :: any) :: Entry, (y :: any) :: Entry
+		local ra, rb = rank(a, level), rank(b, level)
+		if ra ~= rb then
+			return ra < rb
+		end
+		local la, lb = a.level or 0, b.level or 0
+		if la ~= lb then
+			local overA, overB = la > level, lb > level
+			if overA ~= overB then
+				return overB
+			end
+			return if overA then la < lb else la > lb
+		end
+		return a.key < b.key
+	end)
+	return out
+end
+
+-- The distance shown in the journal (studs = metres), rounded to 10 m (5 m under 50 m), at least 1.
+function QuestRows.distance(dx: number, dz: number): number
+	local d = math.sqrt(dx * dx + dz * dz)
+	local step = if d < 50 then 5 else 10
+	return math.max(1, math.floor(d / step + 0.5) * step)
+end
+
+QuestRows.DIRECTIONS = table.freeze({ "n", "ne", "e", "se", "s", "sw", "w", "nw" })
+
+-- The compass direction (one of DIRECTIONS) of an offset on the map: north is -Z, east +X (Logic/HorizonGen).
+function QuestRows.bearing(dx: number, dz: number): string
+	local degrees = math.deg(math.atan2(dx, -dz)) % 360
+	local sector = math.floor((degrees + 22.5) / 45) % 8
+	return QuestRows.DIRECTIONS[sector + 1]
+end
+
+-- The chapter as a Roman numeral for the story tab's badge (1-10; plain digits past that).
+local ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
+function QuestRows.roman(n: number): string
+	return ROMAN[n] or tostring(n)
+end
+
 return QuestRows
