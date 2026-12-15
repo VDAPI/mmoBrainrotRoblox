@@ -68,6 +68,7 @@ local Items = require(Shared.Data.Items)
 local LevelLock = require(Shared.Logic.LevelLock)
 local Mark = require(Shared.Logic.Mark)
 local Hammer = require(Shared.Logic.Hammer)
+local HunterVenom = require(Shared.Logic.HunterVenom)
 local Log = require(Shared.Util.Log)
 local HazardPatterns = require(Shared.Data.HazardPatterns)
 local Hazards = require(Shared.Logic.Hazards)
@@ -133,6 +134,9 @@ local CombatService = {
 	-- Kaplan A I2 (Shared Chance): (player, target entity) after a player's hit landed as a crit (damage > 0); Hunter A
 	-- P4 (Perfect Duet) reads the third argument, the hit's options (DealOptions?)
 	Crit = Signal.new(),
+	-- Hunter A P6c (Services/HunterVenomService: Plague, Basilisk Venom): (player, target entity, skillId?) after one of
+	-- the player's poisons landed (CombatService.ApplyPoison)
+	Poisoned = Signal.new(),
 }
 
 export type KillInfo = {
@@ -187,6 +191,13 @@ local PathService: any
 local function pathService(): any
 	PathService = PathService or Registry.Get("PathService")
 	return PathService
+end
+
+-- Lazy: MountService already depends on services that depend on this one. Never call during Init.
+local MountServiceRef: any
+local function mountService(): any
+	MountServiceRef = MountServiceRef or Registry.Get("MountService")
+	return MountServiceRef
 end
 
 type Attacker = {
@@ -492,8 +503,16 @@ end
 -- poison on the target (one entry, skillId CROSSBOW.tipKey) worth `pct` % of `attack` over CROSSBOW.tipDuration s per
 -- stack (+ the poison DotBonus), at most tipStacks stacks and at most once per tipGap s per target (`gapless`: a trap of
 -- the Trapper's keystone Master Trapper, Crossbow.tipFor); through ApplyPoison (poisonSlow). PvP x0.6 comes once in
--- StatusEffectService.Apply.
-function CombatService.ToxicTip(player: Player, entity: any, pct: number, attack: number, gapless: boolean?): boolean
+-- StatusEffectService.Apply. Hunter A P6c (Logic/HunterVenom): `stacks` adds more than one (Venom Tips with a
+-- crossbow, Plague's jump) and Virulent Venom (poisonCap) raises the limit to HunterRules.Trapper.capVirulent.
+function CombatService.ToxicTip(
+	player: Player,
+	entity: any,
+	pct: number,
+	attack: number,
+	gapless: boolean?,
+	stacks: number?
+): boolean
 	if pct <= 0 or not entity then
 		return false
 	end
@@ -507,11 +526,14 @@ function CombatService.ToxicTip(player: Player, entity: any, pct: number, attack
 	state.tips = Crossbow.tipRecord(tips, entity.id, t, rules.tipGap)
 	local tick = math.max(1, attack * pct / 100 / Traits.ticks(rules.tipDuration))
 		* (1 + CombatService.DotBonus(player, "poison") / 100)
+	local cap = HunterVenom.cap(hook(player, "poisonCap"))
+	local current = StatusEffectService.StacksFrom(entity, "poison", player, rules.tipKey)
 	return CombatService.ApplyPoison(player, entity, {
 		duration = rules.tipDuration,
 		value = pct,
 		tickAmount = tick,
-		maxStacks = rules.tipStacks,
+		maxStacks = cap,
+		stacks = HunterVenom.addStacks(current, stacks or 1, cap),
 		skillId = rules.tipKey,
 	})
 end
@@ -708,7 +730,9 @@ local function shieldRetaliate(player: Player, attacker: any)
 end
 
 -- S76: every poison of a player (skill, item trait, spread copy) is applied here. tickAmount already holds DotBonus
--- (dotPower + poisonDamage); this adds poisonSlow (Numbing Venom: slowed while poisoned, enemySlow).
+-- (dotPower + poisonDamage); this adds poisonSlow (Numbing Venom: slowed while poisoned, enemySlow). Hunter A P6c
+-- (Logic/HunterVenom, HunterRules.Trapper): Paralysis (paralysis: a slow from paralysisStacks of your poison) and
+-- Corrosive Venom (corrosive: less armour while poisoned), then the Poisoned signal (Services/HunterVenomService).
 function CombatService.ApplyPoison(player: Player, entity: any, options: any): boolean
 	if overCap(player, entity) then
 		return false
@@ -726,7 +750,32 @@ function CombatService.ApplyPoison(player: Player, entity: any, options: any): b
 			category = "enemySlow",
 		})
 	end
-	return applied
+	if not applied then
+		return false
+	end
+	local venom = HunterVenom.RULES
+	local paralysis = hook(player, "paralysis")
+	if paralysis > 0 and HunterVenom.paralyzed(paralysis, StatusEffectService.StacksBy(entity, "poison", player)) then
+		StatusEffectService.Apply(entity, "slow", {
+			duration = venom.paralysisFor,
+			value = venom.paralysisSlow,
+			source = player,
+			skillId = "venomParalysis",
+			category = "enemySlow",
+		})
+	end
+	if hook(player, "corrosive") > 0 then
+		StatusEffectService.Apply(entity, "armorBreak", {
+			duration = opts.duration,
+			value = venom.corrosiveArmor,
+			source = player,
+			skillId = "corrosiveVenom",
+			category = "enemyArmor",
+			keepLonger = true,
+		})
+	end
+	CombatService.Poisoned:Fire(player, entity, opts.skillId)
+	return true
 end
 
 -- Cleric A (pakiet M, Logic/Mark) -------------------------------------------------------------------------------
@@ -907,6 +956,7 @@ end
 -- jump). `effects` is StatusEffectService.Snapshot of the dead monster, read before it was unregistered; monsters only.
 local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
 	local t = Workspace:GetServerTimeNow()
+	local cured: { [Player]: boolean } = {}
 	local function candidates(radius: number): { SkillGeom.Candidate }
 		local list: { SkillGeom.Candidate } = {}
 		for _, entity in EntityService.QueryMonsters(position, radius) do
@@ -928,7 +978,28 @@ local function spreadOnDeath(dead: any, position: Vector3, effects: { any })
 			continue
 		end
 		if effect.kind == "poison" then
-			local count = hook(source, "poisonSpread") + (effect.spread or 0)
+			-- Hunter A P6c: Forest Cure heals the source once per kill; Contagion / Epidemic pass the stacks on
+			if not cured[source] then
+				cured[source] = true
+				local cure = hook(source, "forestCure")
+				local me = EntityService.GetPlayerEntity(source)
+				if cure > 0 and me and not ResourceService.IsDead(source) then
+					local healed = ResourceService.Heal(
+						source,
+						HunterVenom.forestHeal(cure, StatService.GetValue(source, "maxHp")),
+						source
+					)
+					if healed > 0 then
+						queueFx(
+							EntityService.Position(me),
+							{ k = "heal", e = me.id, s = me.id, a = math.floor(healed) }
+						)
+					end
+				end
+			end
+			local count = hook(source, "poisonSpread")
+				+ (effect.spread or 0)
+				+ HunterVenom.spreadCount(hook(source, "contagion"), hook(source, "epidemic"))
 			if count <= 0 then
 				continue
 			end
@@ -2181,6 +2252,11 @@ local function tryBasicAttack(player: Player, state: Attacker, now: number)
 		return
 	end
 	state.outOfRangeSince = nil
+	-- Audit wierzchowce P5 (2026-12-15): a basic attack dismounts like a skill (no kiting from the saddle).
+	local mounts = mountService()
+	if mounts and mounts.IsRiding(player) then
+		mounts.Dismount(player, "skill")
+	end
 	local speed = math.max(0.2, StatService.GetValue(player, "atkSpeed"))
 	state.nextAttack = now + 1 / speed
 	local params = basicParams(player)
@@ -2486,9 +2562,10 @@ end
 -- S77 (ROZWOJ 11.5, 7.3): Vigilance (vigilanceMove, allyMove) and Warning (vigilanceGuard, allyGuard). A red zone
 -- started by a monster within 30 studs of a Scout gives the Scout's party within 40 studs a short bonus for the
 -- windup + 0.5 s; each kind has its own trigger, at most once per 8 s per Scout. Monsters only (no PvP zones).
+-- Hunter A P6d (HunterRules.Scout): the new nodes' hooks (vigilance, warning) add to the old ones.
 local VIGILANCE = {
-	{ hook = "vigilanceMove", key = "move" },
-	{ hook = "vigilanceGuard", key = "guard" },
+	{ hook = "vigilanceMove", node = "vigilance", key = "move" },
+	{ hook = "vigilanceGuard", node = "warning", key = "guard" },
 }
 
 local function vigilance(monster: any, ability: MonsterAbilities.Ability)
@@ -2512,7 +2589,7 @@ local function vigilance(monster: any, ability: MonsterAbilities.Ability)
 		local state = attackerState(scout)
 		local now = os.clock()
 		for _, kind in VIGILANCE do
-			local value = hook(scout, kind.hook)
+			local value = hook(scout, kind.hook) + hook(scout, kind.node)
 			local times = state.vigilance or {}
 			if value <= 0 or not Vigilance.ready(times[kind.key], now, zone) then
 				continue

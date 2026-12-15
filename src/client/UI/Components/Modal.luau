@@ -54,6 +54,9 @@ export type Spec = {
 	CancelText: UsedAs<string>?, -- nil = no cancel button (info dialog)
 	Variant: ("primary" | "danger")?,
 	Input: InputSpec?,
+	-- Audit 2026-12-15: a control of the caller's own under the message (the split picker's amount), built in the
+	-- dialog's scope
+	Content: ((scope: Fusion.Scope<typeof(Fusion)>) -> Instance)?,
 	-- Returns (ok, errorText?). Errors are already localized by the caller.
 	OnConfirm: ((text: string) -> (boolean, string?))?,
 	OnCancel: (() -> ())?,
@@ -221,6 +224,13 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 						}),
 					},
 				}) :: any
+				else nil,
+			if props.Content
+				then (function(): any
+					local content: any = props.Content(scope)
+					content.LayoutOrder = 4
+					return content
+				end)()
 				else nil,
 			if props.Input
 				then TextInput(scope, {

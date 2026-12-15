@@ -118,8 +118,32 @@ local function freeFraction(from: Vector3, direction: Vector3, distance: number)
 	return math.clamp((hit.Position - origin).Magnitude / distance, 0, 1)
 end
 
+-- Hunter A P6b (Unmoved, Services/HunterMarksmanService): fn(player) -> true keeps that player in place under
+-- knockbacks (pulls still move them).
+local steadyRules: { (player: Player) -> boolean } = {}
+
+function Push.RegisterSteady(fn: (player: Player) -> boolean)
+	table.insert(steadyRules, fn)
+end
+
+local function steady(entity: any): boolean
+	local player = entity.kind == "player" and entity.player
+	if not player then
+		return false
+	end
+	for _, rule in steadyRules do
+		if rule(player) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Pushes `entity` `distance` studs away from `source` (position). Returns true when it moved.
 function Push.knockback(entity: any, source: Vector3, distance: number): boolean
+	if #steadyRules > 0 and steady(entity) then
+		return false
+	end
 	local model, root, kind = modelOf(entity)
 	if not model or not root then
 		return false

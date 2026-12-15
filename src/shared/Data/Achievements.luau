@@ -70,6 +70,7 @@ local COUNTERS: { [string]: CounterDef } = {
 	fish = { scope = "character", mode = "add" },
 	bestiaryRegions = { scope = "character", mode = "set" }, -- S151c: complete bestiary regions (Logic/Bestiary)
 	deaths = { scope = "character", mode = "add" }, -- owner 2026-12-09: every death (the statistics book)
+	discoveries = { scope = "character", mode = "set" }, -- alchemia: kociol (2026-12-15): Book of Alchemy pages found
 	-- account
 	bosses = { scope = "account", mode = "set" },
 	bossKills = { scope = "account", mode = "add" },
@@ -212,6 +213,14 @@ ach("gather2", "craft", "gathered", 1000, 10, { after = "gather1" })
 ach("gather3", "craft", "gathered", 5000, 25, { after = "gather2", reward = { cosmetic = "levelup_gatherer" } })
 ach("fish1", "craft", "fish", 50, 10)
 ach("fish2", "craft", "fish", 500, 25, { after = "fish1", reward = { shards = 10 } })
+-- alchemia: kociol (2026-12-15): pages of the Book of Alchemy (Data/Experiments, 30 in all); the titles in Data/Titles,
+-- the last one also the aura "Cauldron Vapours" (Data/Cosmetics aura_cauldron)
+ach("cauldron1", "craft", "discoveries", 5, 10, { reward = { title = "ach_cauldron_apprentice" } })
+ach("cauldron2", "craft", "discoveries", 15, 25, { after = "cauldron1", reward = { title = "ach_mad_alchemist" } })
+ach("cauldron3", "craft", "discoveries", 30, 50, {
+	after = "cauldron2",
+	reward = { title = "ach_cauldron_master", cosmetic = "aura_cauldron" },
+})
 
 -- Social (no shards: friends, trades and letters are easy to farm with second accounts) --------------------------------
 ach("friends1", "social", "friends", 1, 5)

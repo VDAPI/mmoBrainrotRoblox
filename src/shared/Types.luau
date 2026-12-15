@@ -100,12 +100,30 @@ export type BuildSet = {
 	barPool: string?,
 	respecFree: boolean,
 	poolsVersion: number,
+	-- audit przedmioty-ekwipunek P7: the uids of the weapon and off-hand worn when the set was left (put on again by a
+	-- switch back, EquipmentService.EquipGear); nil = none remembered
+	gear: { weapon: string?, offhand: string? }?,
 }
--- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel).
 -- start-R02: `loan` = a mount lent by the level 10 gift (Data/Tutorial.GIFTS loan), ridden before Config.Mount.minLevel
 -- for `left` more seconds of play (Logic/Mounts.loanView); nil in older saves and once it is given back.
 export type MountLoan = { id: string, left: number }
-export type MountState = { owned: { [string]: { lvl: number } }, active: string?, riding: boolean, loan: MountLoan? }
+-- S96: mounts of a character (Data/Mounts ids; lvl 1..Config.Mount.maxLevel). Owner 2026-12-15 (tiers): `cond` =
+-- Condition toward the next level; `daily` = today's (UTC day) Condition from riding and oats fed; `pity` = boss kills
+-- without that boss's mount; `refund` = what the tier migration still owes (MountService pays it on entering);
+-- `v` = 2 once the levels follow the tiers (Logic/Mounts.migrateState).
+export type MountEntry = { lvl: number, cond: number? }
+export type MountDaily = { day: number, ride: number, oats: number }
+export type MountRefund = { gold: number, materials: { [string]: number } }
+export type MountState = {
+	owned: { [string]: MountEntry },
+	active: string?,
+	riding: boolean,
+	v: number?,
+	daily: MountDaily?,
+	pity: { [string]: number }?,
+	refund: MountRefund?,
+	loan: MountLoan?,
+}
 
 -- S125: the character's weekly EXP (Logic/Leaderboard.addWeekly).
 -- owner 2026-12-13: `lv` = levels gained this week (a fraction; nil in older states), `b` no longer used
@@ -193,7 +211,7 @@ export type TourneyClient = {
 
 -- Shop audit 2026-12-15 (Logic/ShopSell): an item sold to a trader, bought back for `price` within 24 h of `at`
 -- (os.time); and a purchase (`price` for all `n`) returned for the full price within 5 minutes.
-export type SoldEntry = { item: ItemInstance, price: number, at: number }
+export type SoldEntry = { item: ItemInstance, price: number, at: number, batch: boolean? } -- batch: the latest quick sale
 export type BoughtEntry = { uid: string, id: string, n: number, price: number, at: number }
 
 export type CharacterData = {
@@ -227,6 +245,9 @@ export type CharacterData = {
 	mana: number,
 	energy: number,
 	blessing: { id: string, expiresAt: number }?,
+	-- ALCH-1: the weapon oil beside the blessing (Data/Blessings.OILS, OilService): family and Clock expiry; nil = none
+	-- (no migration)
+	oil: { family: string, expiresAt: number }?,
 	-- Kaplan A I1 (Loaded Dice, behaviour rollFavorite): the die face the player chose (a face name; nil = none)
 	diceFace: string?,
 	-- S30: boss kills today (UTC day `day`, `n` kills) and pity counters (kills without a Legendary / Mythic).
@@ -242,7 +263,11 @@ export type CharacterData = {
 	worldBossGot: { string }?,
 	-- S159w: the wandering merchant's purchases of one visit (Logic/WanderingMerchant.Bought; nil = none yet)
 	wanderer: { visit: number, counts: { [string]: number } }?,
-	alchemy: { { recipeId: string, readyAt: number } },
+	-- ALCH-1: `n` = the order's size (Data/Recipes.ORDER_SIZES; nil = 1, older orders), cost, time and result x n
+	alchemy: { { recipeId: string, readyAt: number, n: number? } },
+	-- alchemia: kociol (2026-12-15): the Cauldron of Experiments (Logic/Experiment.State): found pages (recipe id -> UTC
+	-- day), active Strange Potion effects (id -> Clock end), UTC day of the first brew, brews; reconcile + sanitize on load
+	cauldron: { found: { [string]: number }, fx: { [string]: number }, since: number, brews: number },
 	-- S11: main = the accepted story quest, daily = contracts.
 	quests: {
 		-- S102: `used` = anchors already counted by the `use` objectives of the active story quest (nil = none)
@@ -650,7 +675,7 @@ export type AccountData = {
 	characters: { [string]: CharacterData }, -- "1".."5" -> character (S121: slots 4-5 need passes to create)
 	lastCharacter: number?,
 	dragonShards: number,
-	deposit: { size: number, items: { [string]: ItemInstance } },
+	deposit: { size: number, items: { [string]: ItemInstance }, gold: number }, -- audyt-plecak2: gold (reconcile)
 	-- S132: classOutfits = the worn outfit per class (class id -> outfit id; none = the class's default look, migration 9
 	-- moved equipped.outfit here)
 	cosmetics: {

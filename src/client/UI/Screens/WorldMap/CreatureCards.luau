@@ -520,6 +520,8 @@ end
 -- occurrence per account; "already claimed" for this occurrence). Guide leads to the barrow from any map.
 -- Audit lochy R01: P4 his own items for the viewer's class with the luck ("Luck 12/30") under the state, the blows
 -- folded under their title; P1 "Join the fight" while another server gathers more players (WorldBossJoin).
+-- Audit lochy R01 round 2: P7 the five threats besides the blows (icon + three words, the details under the card's
+-- "i"); P5 a character under the items' level reads that the seal comes in their place.
 function CreatureCards.worldBoss(ctx: Context): Spec?
 	local now = Clock.now()
 	local pity = State.Get({ "character", "worldBossPity" })
@@ -562,6 +564,12 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	for _, attack in card.attacks do
 		table.insert(blows, ln(`• {T(attack.nameKey)}: {T(`worldboss.card.kind.{attack.kind}`)}`, Theme.Paper.Text))
 	end
+	-- audit lochy R01 P7: the five threats besides the blows, an icon and three words each (details under the "i")
+	local threatInfo: { string } = {}
+	for _, threat in card.threats do
+		table.insert(blows, ln(`{threat.icon} {T(threat.nameKey)}: {T(threat.shortKey)}`, Theme.Paper.Text))
+		table.insert(threatInfo, `{threat.icon} {T(threat.nameKey)}: {T(threat.infoKey)}`)
+	end
 	local rarityNames: { string } = {}
 	for _, rarity in card.rarities do
 		table.insert(rarityNames, T(Rarities.get(rarity).nameKey))
@@ -587,6 +595,10 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	}
 	if #card.named > 1 then
 		table.insert(namedLines, ln(T("worldboss.card.noDup"), Theme.Paper.TextMuted))
+	end
+	-- audit lochy R01 P5: under the items' level the seal comes in their place
+	if card.sealed then
+		table.insert(namedLines, ln(T("worldboss.card.seal", { level = card.namedLevel }), Theme.Paper.Text))
 	end
 	local loot: { DetailCard.Line } = {
 		ln(T("worldboss.card.item", { rarities = table.concat(rarityNames, ", ") }), Theme.Paper.Text),
@@ -675,7 +687,10 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		preview = { kind = "boss", id = card.boss, glyph = "👑", color = WORLD_BOSS_COLOR },
 		sections = sections,
 		actions = actions,
-		info = T("worldboss.card.every", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) }),
+		info = `{T("worldboss.card.every", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) })}\n\n{table.concat(
+			threatInfo,
+			"\n"
+		)}`,
 	}
 end
 

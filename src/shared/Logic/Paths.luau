@@ -664,13 +664,20 @@ local function buildApi(source: Source)
 		return if def then def.level else math.huge
 	end
 
+	-- Drzewka 2.0: a "skill" node whose skill Data/Skills does not have yet (a class's placeholder): it loads, may be
+	-- bought (its points count for `need`) and never works (activeNodes; PathView: paths.error.skillSoon).
+	local function skillSoon(node: PathNode): boolean
+		return node.kind == "skill" and (node.skill == nil or source.skill(node.skill) == nil)
+	end
+
 	local function isBridgeFor(node: PathNode, dir: string?): boolean
 		local bridge = node.bridge
 		return dir ~= nil and bridge ~= nil and table.find(bridge["for"], dir) ~= nil
 	end
 
 	-- Points (rank x cost) in one part of a tree direction: the trunk (branch nil) or a branch; only rows with index <
-	-- below (nil = all). skipBridgeFor: bridge nodes open to that direction are left out (they are not a touch).
+	-- below (nil = all). skipBridgeFor: bridge nodes open to that direction are left out (they are not a touch); "*"
+	-- leaves out every bridge node.
 	local function partPoints(
 		nodes: { [string]: number },
 		path: PathDef,
@@ -682,7 +689,7 @@ local function buildApi(source: Source)
 		for _, row in path.rows do
 			if row.branch == branch and (below == nil or (row.index or 0) < below) then
 				for _, node in row.nodes do
-					if not isBridgeFor(node, skipBridgeFor) then
+					if not isBridgeFor(node, skipBridgeFor) and not (skipBridgeFor == "*" and node.bridge ~= nil) then
 						total += rankIn(nodes, node.id) * nodeCost(node)
 					end
 				end
@@ -716,18 +723,18 @@ local function buildApi(source: Source)
 	type TreeSt = { dir: string?, branch: string?, touch: string? }
 
 	-- The direction of a node map without a stored one: the one with branch points, else the most trunk points (a tie:
-	-- the lower order); nil without any.
+	-- the lower order); nil without any. Bridge nodes never count (only other directions own them).
 	local function deriveDir(tree: Tree, nodes: { [string]: number }): string?
 		for _, path in tree.directions do
 			for _, branch in (path.branches or {}) :: { PathData.Branch } do
-				if partPoints(nodes, path, branch.id) > 0 then
+				if partPoints(nodes, path, branch.id, nil, "*") > 0 then
 					return path.id
 				end
 			end
 		end
 		local best: string?, bestPoints = nil, 0
 		for _, path in tree.directions do
-			local points = partPoints(nodes, path, nil)
+			local points = partPoints(nodes, path, nil, nil, "*")
 			if points > bestPoints then
 				best, bestPoints = path.id, points
 			end
@@ -830,6 +837,30 @@ local function buildApi(source: Source)
 		return count
 	end
 
+	-- Bridge nodes open to `dir` that are bought, before `stopAt` (tree order; nil = all), `skip` left out.
+	local function bridgesBefore(
+		tree: Tree,
+		nodes: { [string]: number },
+		dir: string,
+		stopAt: string?,
+		skip: string?
+	): number
+		local count = 0
+		for _, path in tree.directions do
+			for _, row in path.rows do
+				for _, node in row.nodes do
+					if node.id == stopAt then
+						return count
+					end
+					if node.id ~= skip and isBridgeFor(node, dir) and rankIn(nodes, node.id) > 0 then
+						count += 1
+					end
+				end
+			end
+		end
+		return count
+	end
+
 	-- The §3 rules of one node of a tree class, without points, maxRank and the choice row. adding = may one more
 	-- rank be bought now (st = the state before); else = may the bought node stay (st = the state as it is).
 	local function treeRule(
@@ -860,14 +891,23 @@ local function buildApi(source: Source)
 		end
 		local need = row.need or 0
 		local have: number
-		if dir ~= path.id and isBridgeFor(node, dir) then
-			-- a bridge: open to the listed directions, its need counted in the buyer's own trunk
+		if node.bridge then
+			-- a bridge: only the listed directions (never its owner), at most layout.bridgeMax of them per character,
+			-- its need counted in the buyer's own trunk
+			if dir == path.id or not isBridgeFor(node, dir) then
+				return "paths.error.bridgeOnly"
+			end
+			local limit = layout.bridgeMax or 1
+			local before = if not adding
+				then bridgesBefore(tree, nodes, dir, node.id, nil)
+				elseif rankIn(nodes, node.id) > 0 then 0
+				else bridgesBefore(tree, nodes, dir, nil, node.id)
+			if before >= limit then
+				return "paths.error.bridgeMax"
+			end
 			local own = source.path(dir)
 			have = if own then partPoints(nodes, own, nil) else 0
 		elseif dir ~= path.id then
-			if node.bridge then
-				return "paths.error.bridgeOnly"
-			end
 			local touch = layout.touch
 			if row.branch ~= nil or touch == nil then
 				return "paths.error.otherDirection"
@@ -1593,7 +1633,11 @@ local function buildApi(source: Source)
 					if character.level >= rowLevel(path, r) then
 						for _, node in row.nodes do
 							local rank = math.min(rankIn(state.nodes, node.id), node.maxRank)
-							if rank > 0 and (node.weapon == nil or weaponOk(node.weapon, weapons)) then
+							if
+								rank > 0
+								and (node.weapon == nil or weaponOk(node.weapon, weapons))
+								and not skillSoon(node)
+							then
 								table.insert(out, {
 									node = variantOf(node, weapons),
 									path = path,
@@ -2148,6 +2192,16 @@ local function buildApi(source: Source)
 		return out
 	end
 
+	-- Audit przedmioty-ekwipunek P7: the remembered weapon and off-hand (item uids), nil when neither is a uid.
+	local function gearOf(value: any): { weapon: string?, offhand: string? }?
+		if type(value) ~= "table" then
+			return nil
+		end
+		local weapon = if type(value.weapon) == "string" then value.weapon else nil
+		local offhand = if type(value.offhand) == "string" then value.offhand else nil
+		return if weapon or offhand then { weapon = weapon, offhand = offhand } else nil
+	end
+
 	-- A deep copy; missing or broken fields are filled as in emptySet (a broken save never stops the server).
 	local function cloneSet(set: any, classId: string, level: number): BuildSet
 		local src: any = if type(set) == "table" then set else {}
@@ -2178,6 +2232,7 @@ local function buildApi(source: Source)
 			respecFree = src.respecFree == true,
 			-- a set without the field counts as current (migration 12 writes it on every saved set)
 			poolsVersion = if type(src.poolsVersion) == "number" then src.poolsVersion else SkillPools.version(classId),
+			gear = gearOf(src.gear),
 		}
 	end
 
@@ -2192,6 +2247,17 @@ local function buildApi(source: Source)
 			barPool = character.barPool,
 			respecFree = character.respecFree,
 			poolsVersion = character.poolsVersion,
+			-- P7: the active set's gear is what is worn now
+			gear = if type(character.equipment) == "table"
+				then {
+					weapon = if type(character.equipment.weapon) == "table"
+						then character.equipment.weapon.uid
+						else nil,
+					offhand = if type(character.equipment.offhand) == "table"
+						then character.equipment.offhand.uid
+						else nil,
+				}
+				else nil,
 		}, character.class, character.level)
 	end
 
@@ -2435,6 +2501,7 @@ local function buildApi(source: Source)
 		classHasPaths = classHasPaths,
 		isPublished = isPublished,
 		findNode = findNode,
+		skillSoon = skillSoon,
 		rowsFor = rowsFor,
 		ranksIn = ranksIn,
 		pointsAt = pointsAt,

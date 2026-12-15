@@ -44,6 +44,37 @@ for _, potion in POTIONS do
 	end
 end
 
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): the distiller's Herbal Potions (Data/Recipes group "potion"), Large,
+-- Great and Mighty of every resource: the same level as the ordinary potion, HERBAL_BONUS % more restored. Brewed in
+-- batches from herbs for the healer's price (the gold still leaves the game); bound from creation (ItemRoll.makeStack
+-- binds `bind = "pickup"` stacks) like every other thing of the alchemists that helps in a fight.
+local HERBAL_BONUS = 15
+local HERBAL_QUALITIES = { 3, 4, 5 }
+for _, potion in POTIONS do
+	for _, quality in HERBAL_QUALITIES do
+		local id = `herbal_{potion.resource}_{quality}`
+		table.insert(LIST, {
+			id = id,
+			category = "consumable",
+			type = `potion_{potion.resource}`,
+			level = LEVELS[quality],
+			tier = quality,
+			stackable = true,
+			maxStack = 999,
+			nameKey = `item.{id}.name`,
+			descKey = "item.herbal.desc",
+			icon = { glyph = "⚗", color = potion.color },
+			price = math.max(1, math.floor(PRICES[quality] / 4)),
+			bind = "pickup",
+			use = {
+				kind = "potion",
+				resource = potion.resource,
+				amount = math.floor(potion.amounts[quality] * (1 + HERBAL_BONUS / 100) + 0.5),
+			},
+		})
+	end
+end
+
 -- S122 (DESIGN-17 §3): Elixir of Wholeness, sold only in the premium shop (Data/Products potion_full_5 / _20).
 -- Account-bound from the moment it is created (ItemRoll.makeStack binds `bind = "pickup"` stacks), never sold,
 -- traded or listed. Rules: Config.FullElixir, Logic/FullElixir, Logic/UseBlocks.
@@ -161,6 +192,15 @@ do
 	scroll.bind = "pickup"
 	scroll.noSell = true
 end
+-- Audit lochy R01 P5 (owner 2026-12-15): Pieczęć Hrimvalda, the world boss's named item for a character under the
+-- items' level (Data/WorldBoss.reward.named.seal): used from that level it turns into one of the class's Hrimvald items
+-- (the missing ones first; WorldBossService). Bound from creation, never sold. Mythic colours (gold and white, no red).
+other("hrimvald_seal", "scroll", "scroll", "❄", "#F2E6B8", 1, nil, { kind = "seal" })
+do
+	local seal = LIST[#LIST] :: any
+	seal.bind = "pickup"
+	seal.noSell = true
+end
 -- Gathering tools (S07)
 other("pickaxe", "tool", "tool", "⛏", "#8E8E93", 25, 300, { kind = "none" }, false)
 -- owner 2026-12-10: using the rod takes it into the hand or puts it away (FishingService); fishing needs it in the hand
@@ -223,6 +263,34 @@ for _, stat in Blessings.ELIXIRS do
 		icon = { glyph = "⚱", color = ELIXIR_COLORS[stat] },
 		price = 60,
 		use = { kind = "elixir", target = stat },
+	})
+end
+
+-- ALCH-1 (alchemia wariant B, owner 2026-12-15): weapon oils (Data/Blessings.OILS), one per monster family; using one
+-- fills the oil slot beside the blessing (OilService). Bound from creation, never sold.
+local OIL_COLORS: { [string]: string } = {
+	animal = "#9C7A4A",
+	beast = "#6B8E3A",
+	humanoid = "#B04A3A",
+	undead = "#C8D0DA",
+	elemental = "#D98A2E",
+	dragon = "#5A2A6E",
+}
+for _, oil in Blessings.OILS do
+	local id = `oil_{oil.family}`
+	table.insert(LIST, {
+		id = id,
+		category = "consumable",
+		type = "oil",
+		level = oil.level,
+		stackable = true,
+		maxStack = 999,
+		nameKey = `item.{id}.name`,
+		icon = { glyph = "💧", color = OIL_COLORS[oil.family] or "#C9A45C" },
+		price = 1,
+		bind = "pickup",
+		noSell = true,
+		use = { kind = "oil", target = oil.family },
 	})
 end
 

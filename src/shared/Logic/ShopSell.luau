@@ -36,14 +36,15 @@ function ShopSell.live<T>(list: { T }, now: number, ttl: number): { T }
 	return out
 end
 
--- Puts `entry` first; over `size` the oldest ordinary entry goes, a valuable one only when nothing else is left.
+-- Puts `entry` first; over `size` the oldest ordinary entry goes, a valuable one or one of the latest quick-sale batch
+-- only when nothing else is left.
 function ShopSell.pushSold(list: { Sold }, entry: Sold, size: number): { Sold }
 	local out = table.clone(list)
 	table.insert(out, 1, entry)
 	while #out > size do
 		local drop = #out
 		for i = #out, 1, -1 do
-			if not ShopSell.valuable(out[i].item) then
+			if not ShopSell.valuable(out[i].item) and not out[i].batch then
 				drop = i
 				break
 			end

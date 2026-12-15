@@ -355,17 +355,12 @@ local function addLight(
 	return light
 end
 
--- The layers of a style on a character (aura and trail: on its root).
-local function buildLayers(model: Model, def: any, kind: string, name: string): ()
+-- The layers of `style` on a character's root, in the colours c1 / c2, every instance named `name`.
+local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3, c2: Color3, name: string): ()
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local style = CosmeticStyles.get(def.id, kind)
-	if not style then
-		return
-	end
-	local c1, c2 = colorsOf(def)
 	for _, l in style.layers do
 		local e = layerEmitter(l, c1, c2, name)
 		local part = placeLayer(e, l, root, name)
@@ -379,6 +374,27 @@ local function buildLayers(model: Model, def: any, kind: string, name: string): 
 		e.Parent = part
 	end
 	addLight(root, style, c1, c2, name)
+end
+
+-- The layers of a style on a character (aura and trail: on its root).
+local function buildLayers(model: Model, def: any, kind: string, name: string): ()
+	local style = CosmeticStyles.get(def.id, kind)
+	if not style then
+		return
+	end
+	local c1, c2 = colorsOf(def)
+	buildStyle(model, style, c1, c2, name)
+end
+
+-- alchemia: kociol (2026-12-15): a Strange Potion's layers (Data/Experiments look.style) on a character, added under
+-- `name` next to what is there (CosmeticLook.clearNamed removes them).
+function CosmeticLook.addStyle(model: Model, style: CosmeticStyles.Style, color: string, color2: string, name: string)
+	buildStyle(model, style, Color3.fromHex(color), Color3.fromHex(color2), name)
+end
+
+-- Removes every descendant of `model` named `name`.
+function CosmeticLook.clearNamed(model: Model, name: string)
+	clear(model, name)
 end
 
 function CosmeticLook.applyAura(model: Model, id: string?)

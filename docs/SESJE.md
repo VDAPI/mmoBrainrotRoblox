@@ -17012,6 +17012,33 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   `balance_reasons` (HunterRules/*, zalążki), `paywall.spec` (Trofea), teksty PL/EN (umiejętności, efekty, waluta,
   komunikaty, ~80 węzłów drzewka). Wiki przegenerowana.
 
+## ALCH-1: alchemia, pakiet 1 „trzej alchemicy” (2026-12-15, gałąź alch/mistrzowie)
+- Dane: `Data/Recipes` (`npc`, `NPC_GROUPS`, `groupsOf`, `ORDER_SIZES`, `orderSize`, `single`; Błog. V, napary, oleje,
+  wymiana, zioła wg poziomu), `Data/Blessings` (`OILS`, `OIL_VALUE`, `OIL_DURATION`), `Data/Items/Consumables`
+  (`herbal_*`, `oil_*`), `Items/Types` (`use.kind = "oil"`), `Data/Npcs` + `NpcLooks` + `NpcStyles` + `Town/city`
+  (Fabian, Orvel przed apteką, `noSign`), `Types` (`character.oil`, `alchemy[].n`), `Logic/Time.Order.n`.
+- Serwer: `AlchemyService` (receptura tylko u swojego NPC, rozmiar zlecenia, toasty per alchemik), nowy `OilService`
+  (użycie oleju, hak `vs_<rodzina>`, wygasanie). Remote `StartRecipe` (+`integer?`).
+- Klient: `AlchemyWindow` przepisane (kafle i pigułki Ysolde, żetony składników, stopka ×n / „Tylko gotowe”),
+  `GearLayout.ALCHEMY` + `alchemyRow` + `alchemyBless`, `Hud/BlessingIcon` (ikona oleju), `TooltipModel` (olej),
+  `ItemIcons` (olej = flakon eliksiru). Teksty pl/en w bloku „alchemia: mistrzowie (2026-12-15)” + poprawki P8.
+- Testy: `alchemy.spec` (Błog. V, zioła wg poziomu, NPC grup, ×n, napary, oleje, wymiana), `gearlayout.spec` (żetony,
+  stopka, kafle), `data.spec` (liczba itemów); `tools/balance_reasons` (ALCH-1), wiki przegenerowana.
+- Nie zrobione: wymiana części Legendarnych w obrębie krainy, ceny wiecznych kamieni (osobna decyzja), budynek apteki.
+
+## ALCH-2 2026-12-15: Kocioł Eksperymentów (Pakiet 2, wariant B)
+- Dane i logika: `Data/Experiments` (30 receptur, liczby efektów, miejsce kotła), `Data/Items/Strange` (30 Dziwnych
+  Mikstur), `Logic/Experiment` (dopasowanie zbioru, koszt, kolor mieszanki, podpowiedzi dnia, efekty, rozmiar);
+  test `experiment.spec`.
+- Serwer: `ExperimentService` (remote `BrewExperiment` / `BrewKnown`, ogłoszenie, efekty wyglądu, Lekka Stopa),
+  `World/Cauldron` (prefab albo `AlchemyCauldron`), haki w `GatherService`, `FishingService`, `StatService.SetWalkBonus`.
+- Klient: `CauldronController` (bulgotanie, dym, błysk odkrycia, dźwięki), `StrangeFxController` (rozmiar, duch, oczy,
+  oddech), `UI/Screens/CauldronWindow` (Warz + Księga), `UI/CauldronState`, minimapa (Ekstrakt Tropiciela).
+- Wspólne: `Types`, `AccountSchema`, `Achievements` (Data, Logic), `Titles`, `Cosmetics`, `CosmeticStyles`,
+  `CosmeticLook`, `Net/Definitions`, `ItemIcons`, `TooltipModel`, `WindowRules`, `UiWindows`, `Items/init`, `Items/Types`,
+  Localization (blok „alchemia: kociol”), `balance_reasons`, dane wiki, `PRZEDMIOTY.md`.
+
+
 ## 2026-12-15 start-R02: pierwsza godzina gracza (6 paczek, notatki w docs/zespol/start/R02/)
 - Audyt `docs/zespol/start/R01/` (6 kart na stronie odbioru, przyjęte przez właściciela), wdrożenie w 6 gałęziach
   `zespol/start/*` scalonych na main: wczytywanie (`src/first/Gate/`), kreator (`ClassScene`, `Data/ClassIntro`,
@@ -17045,6 +17072,13 @@ grupy” (PartyController.OpenFinder → PartyWindow/PartyFinder `Preset`), P4 l
   (10% HP, 6 s), diveHealCut (−20%, 5 s), duetDive (co ≥ 4 s, ×2 ciosu), sovereign (Oznaczenie +15%, nurkuje co 2 s,
   własne ciosy −30%). Wszystko martwe przy hooku 0.
 
+## audyt-plecak2 wdrożenie (2026-12-15)
+- Wątek „Ulepsz plecak i opisy przedmiotów”: 7 gałęzi zespol/przedmioty/* (opisy, slot, plecak, ekwipunek, depozyt,
+  ikony; łup osobno po połączeniu ze skrzynią bossa z lochy-R01). Audyty: /mnt/project-files/zespol/audyt/R01/przedmioty-*/.
+- Nowe: Logic/ItemBadge, NewItems, BackpackPages, Tidy, GearPower, GearSlots, Deposit; UI/SlotMarks,
+  CharacterWindow/GearPreview; tools/icons/enhance.py; testy itembadge, newitems, backpackpages, gearpower, deposit.
+- Dla właściciela: nowe atlasy ikon /mnt/project-files/przedmioty-2026-12-15/do_wgrania/ (+ INSTRUKCJA.txt), prompty
+  na 24 brakujące ikony PROMPTY-IKONY.md.
 
 ## Pety A: poziomy i walka 2026-12-15
 Wariant A „Towarzysz z walki” (liczby R02 bez wierzchowców). Dane: `Data/PetLevels`, `Data/PetCombat`,
@@ -17055,9 +17089,44 @@ przysmaków, walka co 0,25 s), `CosmeticService` (źródło "pet" wg poziomu), `
 `QuestService`/`QuestLogic` (`collectMul`), `Arena/Match` (wyłączenie peta). Klient: `PetController` (okno, doskok,
 błysk), `UI/Screens/PetWindow`, `Hud/PetRing`, garderoba („Mój zwierzak”), ustawienie `petRing`. Test:
 `tests/petbonuses.spec.luau`.
+## 2026-12-15 PROMO-AKTORZY: `/film actors [n|line|stop]`
+- Nowe: `Admin/FilmActors` (budowa figur, pętla walki, rząd, sprzątanie), `Logic/FilmActors` (klasy aktorów, miejsce roli
+  wokół bossa, rząd) + `tests/filmactors.spec`.
+- `Data/FilmShots` (`actors`, `ACTOR_*`, `ACTOR_TAG`), `Admin/Film` (`Film.Actors`, `nearestBoss` z `FilmActors`,
+  `/film stop` zdejmuje aktorów), `Admin/World` (`/film actors`), `Data/AdminCommands` (opis), teksty `admin.film.actors*`
+  i `admin.usage.film` PL/EN.
+- Klient: `FilmController` (`actorCast` -> `VfxController.Preview`, `actorLine` -> `AnimationController.Emote`),
+  `VfxController.Preview` (4. argument `ally`: leczenie / buff ląduje na sojuszniku), `NameplateController` (tabliczka
+  dla modelu z tagiem aktora, bez gracza), `AnimationController` (warstwa życia także dla aktorów).
+- Brak: nieuruchomione w grze (ruch po terenie, chwyt broni na figurze, emotki w rzędzie, liczby obrażeń).
+## Wierzchowce: tiery i Kondycja 2026-12-15
+- Dane: `Config.Mount` (`tierStep`, `maxLevel` 5, `fastFromLevel` 3, `gearOnMount`), `Data/Mounts` (`tier`, `UPGRADE[tier]`,
+  `CONDITION`, `OATS`, `BOSS_PITY`, `LEGACY_*` do migracji), powody w `tools/balance_reasons.luau`.
+- Logika: `Logic/Mounts` (`speedMul(id, lvl)`, `tierMul`, `maxMulOf`, sprzęt ×0,5, `condNeed/condOf`, `ride`, `canFeed/feed`,
+  `canUpgrade` z Kondycją, `pityKills` + `rollBossDrop(..., kills)`, `migrateLevel/refundOf/migrateState`),
+  `AccountSchema` (migracja przed reconcile), `Types.MountState`.
+- Serwer: `MountService` (Kondycja z jazdy co 1 s, skoki szybsze niż WalkSpeed się nie liczą; `MountFeed`; licznik
+  pewnego dropu; wypłata zwrotu przy wejściu), `StatService` (dostawca: poziom i id wierzchowca), remote `MountFeed`.
+- UI: `MountWindow` (jedna linia: poziom · ×mnożnik · Kondycja, szczegóły pod (i), „Nakarm”, Kondycja w panelu
+  podkucia), `PremiumShop/Mounts` (zakres szybkości). Teksty PL/EN.
+- Testy: `mounts.spec` (tiery, najsłabszy max = drugi start, Kondycja, owies, pewny drop, migracja, sprzęt ½),
+  `balance.spec` „S97 mounts” per tier, `paywall.spec` 7, `wikidump.spec`. Wiki: `mounts.json` (tier, zakres, pewne
+  zabicie, poziomy każdego tieru), `MountTable`, strony mechaniki PL/EN; `docs/BALANS.md` sekcja wierzchowców.
+## 2026-12-15 Łowca A P6d: Przewodnik i Harcownik
+- Nowe: `Data/HunterRules/Scout` (liczby P6d; z `HunterRules/Falcon` przeniesione nieużywane vigilanceMove, warningGuard,
+  cryAttackSpeed, quickMarkCdr, deepMark, commanderCrit), `Logic/HunterScout`, `Logic/SkillCharges`,
+  `Services/HunterScoutService` (Pojedynek, Dowódca, Krok Cienia, Wabik, wada −HP), `Skills/HunterScout` (Okrzyk
+  Nagonki), `tests/hunterscout.spec`.
+- Dopiski we wspólnych: `CombatService` (strefy czerwone czytają też vigilance / warning), `Skills/Context` (Znak:
+  Głęboki Znak, Tropem Rannego), `SkillService` (Szybki Znak, ładunki Odskoku), `StatusEffectService.Apply` (Nękanie;
+  `hookOf` przeniesione nad Apply), `Entities/Monster` (`Monster.Decoy`), `Types/Offense.circleTarget` (wołanie
+  Okrzyku po Nagonce), `HunterRules/init` (HOOKS), `tools/balance_reasons` (moduł Scout).
+- Hooki (wartość = liczba węzła): vigilance 15, warning 15, woundedTrail 20 (m), nagCry 15, markFast 50, markDeep 4,
+  commander 10, shadowStep 1, decoy 2 (s), duel 15, harass 50, frailty 25, disengageCharges 1 (Odwrót) / 2
+  (Nieuchwytny), razem max 3 ładunki. Wszystko martwe przy hooku 0.
 ## SKLEPY-2026-12-15: wdrożenie audytu sklepów (5 pakietów)
 - Pliki: Components/VendorShop, Screens/ShopWindow, Logic/ShopGroups, Logic/ShopSell (nowy), Services/ShopService, Data/Shops,
   DragDrop, BackpackPanel; Data+Logic/WanderingMerchant, Hud/TimerPanel; ArenaWindow/Shop (nowy), Data/Arena, LootTables;
   Data/Npcs (offer), Screens/ExpFreezeWindow (nowy), PortalShop*, MapSearch, WindowManager (title(use)); Net: BuySet, Refund,
-  Buyback(uid), bez SellAll. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
+  Buyback(uid); SellAll i BuybackBatch (plecak) działają na trwałym odkupie. Notatki pakietów: /mnt/project-files/zespol/sklepy/*-NOTATKI.md.
 - Dane wiki nie przegenerowane: `wikidump` pada na main (WikiData/Bosses:290, światowy boss, cudza zmiana).

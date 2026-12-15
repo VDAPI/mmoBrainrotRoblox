@@ -54,6 +54,13 @@ local ALLOWED: { [string]: { Allowed } } = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the wardrobe preview" },
 	},
+	["UI/Screens/CharacterWindow/GearPreview.luau"] = {
+		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the character in the equipment column" },
+		{
+			pattern = "LightColor = Color3.fromRGB",
+			why = "3D viewport lighting of the character in the equipment column",
+		},
+	},
 	["UI/Screens/BlacksmithWindow/Transmog.luau"] = {
 		{ pattern = "Ambient = Color3.fromRGB", why = "3D viewport lighting of the transmog look preview (S154)" },
 		{ pattern = "LightColor = Color3.fromRGB", why = "3D viewport lighting of the transmog look preview (S154)" },

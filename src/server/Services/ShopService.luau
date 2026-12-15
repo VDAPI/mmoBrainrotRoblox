@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.Shared
 
 local Analytics = require(script.Parent.Parent.Analytics)
 
+local BackpackPages = require(Shared.Logic.BackpackPages)
 local Inventory = require(Shared.Logic.Inventory)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local ItemValue = require(Shared.Logic.ItemValue)
@@ -28,6 +29,7 @@ local Rng = require(Shared.Logic.Rng)
 local ShopPrice = require(Shared.Logic.ShopPrice)
 local ShopSell = require(Shared.Logic.ShopSell)
 local Shops = require(Shared.Data.Shops)
+local Tidy = require(Shared.Logic.Tidy)
 local Types = require(Shared.Types)
 local Clock = require(Shared.Util.Clock)
 
@@ -228,7 +230,8 @@ local function buySet(player: Player, npcId: string, keys: { any }): (boolean, s
 	return true, nil, total
 end
 
-local function sell(player: Player, npcId: string, indices: { any }): (boolean, string?, number?)
+-- `batch` (the backpack's quick sale): the sold items become the latest batch (the backpack's "buy the batch back").
+local function sell(player: Player, npcId: string, indices: { any }, batch: boolean?): (boolean, string?, number?)
 	if InventoryService.IsTradeLocked(player) then
 		return false, "trade.error.locked"
 	end
@@ -244,6 +247,11 @@ local function sell(player: Player, npcId: string, indices: { any }): (boolean, 
 	local sold = 0
 	local now = os.time()
 	local list = liveBuyback(char)
+	if batch then
+		for i, old in list do
+			list[i] = { item = old.item, price = old.price, at = old.at }
+		end
+	end
 	local cleared: { [number]: false } = {} -- S134f: one inventory sync for the whole sale
 	for i, raw in indices do
 		if i > 200 then
@@ -258,7 +266,11 @@ local function sell(player: Player, npcId: string, indices: { any }): (boolean, 
 				cleared[index] = false
 				total += price
 				sold += 1
-				list = ShopSell.pushSold(list, { item = item, price = price, at = now }, Shops.BUYBACK_SIZE)
+				list = ShopSell.pushSold(
+					list,
+					{ item = item, price = price, at = now, batch = if batch then true else nil },
+					Shops.BUYBACK_SIZE
+				)
 			end
 		end
 	end
@@ -270,6 +282,58 @@ local function sell(player: Player, npcId: string, indices: { any }): (boolean, 
 	addGold(player, total)
 	log:info("%s sold %d items for %d gold", player.Name, sold, total)
 	return true, nil, total
+end
+
+-- Quick sell (S20, DESIGN §5.9; the backpack's "Porządki" menu): every unprotected equipment item up to `maxRarity`
+-- (Logic/Tidy.sellPlan: locked, bound and named items stay); it lands in the buyback as one batch.
+local function sellAll(player: Player, npcId: string, maxRarity: number): (boolean, string?, number?)
+	local char = character(player)
+	if not char then
+		return false, "error.badRequest"
+	end
+	local plan = Tidy.sellPlan(char.inventory, tonumber(maxRarity) or Rarities.COMMON)
+	if plan.count == 0 then
+		return false, "shop.error.nothing"
+	end
+	return sell(player, npcId, plan.indices, true)
+end
+
+-- Buys the whole latest quick-sale batch back at once (only when all of it fits and is paid).
+local function buyBackBatch(player: Player, npcId: string): (boolean, string?, number?)
+	local char = character(player)
+	if not char or not shopOf(npcId) then
+		return false, "error.badRequest"
+	end
+	if not NpcService.Near(player, npcId) then
+		return false, "npc.error.tooFar"
+	end
+	local list = liveBuyback(char)
+	local items: { ItemInstance } = {}
+	local keep: { ShopSell.Sold } = {}
+	local total = 0
+	for _, entry in list do
+		if entry.batch then
+			table.insert(items, entry.item)
+			total += entry.price
+		else
+			table.insert(keep, entry)
+		end
+	end
+	if #items == 0 then
+		return false, "shop.error.nothing"
+	end
+	if char.gold < total then
+		return false, "shop.error.gold"
+	end
+	if not InventoryService.CanFit(player, items) then
+		return false, "inventory.full"
+	end
+	PlayerStateService.Set(player, { "character", "buyback" }, keep)
+	addGold(player, -total)
+	for _, item in items do
+		InventoryService.AddItem(player, item)
+	end
+	return true, nil, #items
 end
 
 -- `uid` names the sold item (the list's order changes as it is pinned and pruned).
@@ -381,8 +445,14 @@ local function buyBackpack(player: Player, npcId: string, itemId: string): (bool
 	if char.gold < price then
 		return false, "shop.error.gold"
 	end
-	local capacity = InventoryService.CapacityFor(player, itemId) -- S121: with Merchant's Pockets
 	local old = char.equipment.backpack
+	-- audit 2026-12-15 (P4): only a bigger backpack than the worn one is sold (Logic/BackpackPages.offer)
+	local oldDef = if old then Items.get(old.id) else nil
+	local worn = if oldDef and oldDef.capacity then oldDef.capacity else Inventory.capacityOf(nil, false)
+	if BackpackPages.offer(def, if old then old.id else nil, worn).state ~= "bigger" then
+		return false, "backpacks.error.smaller"
+	end
+	local capacity = InventoryService.CapacityFor(player, itemId) -- S121: with Merchant's Pockets
 	local needed = Inventory.used(char.inventory) + (if old then 1 else 0)
 	if needed > capacity then
 		return false, "equip.error.backpackFit"
@@ -390,11 +460,14 @@ local function buyBackpack(player: Player, npcId: string, itemId: string): (bool
 	addGold(player, -price)
 	-- owner 2026-10-31: a backpack bought for gold is worn at once and never binds (Logic/Binding)
 	local backpack = ItemRoll.makeStack(itemId, 1, InventoryService.NewUid())
-	Inventory.compact(char.inventory, capacity)
+	-- audit 2026-12-15 (P4): the items keep their places; only overflow (items above the new capacity) is packed
+	if Inventory.lastIndex(char.inventory) > capacity then
+		Inventory.compact(char.inventory, capacity)
+	end
 	PlayerStateService.Set(player, { "character", "equipment", "backpack" }, backpack)
 	InventoryService.SyncAll(player)
 	if old then
-		InventoryService.AddItem(player, old)
+		InventoryService.AddItem(player, old) -- the first free slot
 	end
 	return true, nil
 end
@@ -411,9 +484,15 @@ end
 function ShopService.Start()
 	Net.Handle("Buy", buy)
 	Net.Handle("BuySet", buySet)
-	Net.Handle("Sell", sell)
+	Net.Handle("Sell", function(player: Player, npcId: string, indices: { any })
+		return sell(player, npcId, indices)
+	end)
 	Net.Handle("Buyback", buyBack)
 	Net.Handle("Refund", refund)
+	Net.Handle("SellAll", function(player: Player, npcId: string, maxRarity: number)
+		return sellAll(player, npcId, maxRarity)
+	end)
+	Net.Handle("BuybackBatch", buyBackBatch)
 	Net.Handle("HealMe", healMe)
 	Net.Handle("BuyBackpack", buyBackpack)
 end

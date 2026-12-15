@@ -26,7 +26,7 @@ atlas_index.write(os.path.join(OUT, "ItemIconAtlas.luau"), atlas_index.render_te
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 found = import_png.scan(os.path.join(ROOT, "art", "icons", "src"), svg)
 if found:
-    png, png_images, _, _ = import_png.pack(found, {}, n, None)
+    png, png_images, _, _ = import_png.pack(found, {}, n, None, import_png.enhance.item_types(ROOT))
     for p, img in png_images.items():
         import_png.save_png(img, os.path.join(OUT, f"items_{p}.png"))
     last = max(png_images) if png_images else n

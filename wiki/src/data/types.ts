@@ -1339,28 +1339,40 @@ export interface Mount {
   desc?: Name;
   id: string;
   kills?: number;
+  maxMul: number;
+  minMul: number;
   name: Name;
+  pity?: number;
   source: string;
-  startLevel: number;
+  tier: number;
 }
 
 export interface MountConfig {
   baseMul: number;
   fastFromLevel: number;
+  gearOnMount: number;
   maxLevel: number;
   maxMul: number;
   minLevel: number;
   mountTime: number;
   mountTimeFast: number;
+  oatsCond: number;
+  oatsGoldPerLevel: number;
+  oatsPerDay: number;
+  rideDaily: number;
+  ridePerStuds: number;
+  tierStep: number;
 }
 
 export interface MountLevel {
   charLevel?: number;
+  cond?: number;
   gold?: number;
   level: number;
   materials?: MountMaterial[];
   mountTime: number;
   speedMul: number;
+  tier: number;
 }
 
 export interface MountMaterial {
@@ -2293,7 +2305,7 @@ export interface WorldBoss {
   reward: WorldBossReward;
   schedule: WorldBossSchedule;
   scriptConsts: Record<string, number>;
-  shareMonsters: number;
+  shareMonsters?: number;
   sharePct: number;
   size: number;
   stats: WorldBossStats;

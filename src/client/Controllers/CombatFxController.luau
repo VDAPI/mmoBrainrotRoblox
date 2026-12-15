@@ -2127,6 +2127,10 @@ end
 -- S65: flashes of item traits: "arc" (Elemental Spark jump) and "runThrough" (Run Through streak), s -> t.
 local RUN_THROUGH_COLOR = Color3.fromHex("#E8E4D8")
 local STUN_SPREAD_COLOR = Color3.fromHex("#F2E85A") -- Kapłan A (pakiet C): Wave, the stun colour of skill bursts
+-- Hunter A P6c: the Trapper's venom (the poison element's green, a lighter haze, a moss ring; no red)
+local VENOM_COLOR = Color3.fromHex("#7ACB3A")
+local VENOM_LIGHT = Color3.fromHex("#B5E36A")
+local VENOM_MOSS = Color3.fromHex("#5E8C3A")
 
 local function modelCentre(model: Model): Vector3?
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -2149,6 +2153,59 @@ local function traitFx(event: { [string]: any })
 	elseif event.v == "stunSpread" then
 		-- Kapłan A (pakiet C, Wave): the stun jumps to the enemies around the stunned one
 		Library.lightning(a, b, STUN_SPREAD_COLOR, 0.3, simple)
+	elseif event.v == "venomJump" then
+		-- Hunter A P6c (Plague): the tip poison jumps on by itself, a green thread
+		Library.lineBeam(a, b, VENOM_COLOR, simple)
+	end
+end
+
+-- Hunter A P6c (Services/HunterVenomService): the Trapper's venom. "cloud" = a green haze on the ground (p, r, d s),
+-- "ground" = the moss ring of Hunting Ground (p, r, d s), "burst" = Venom Burst's green puff on the target (e).
+local function flatDisc(name: string, at: Vector3, radius: number, color: Color3, transparency: number): Part
+	local disc = effectPart(name, Vector3.new(0.2, radius * 2, radius * 2), color, Enum.PartType.Cylinder)
+	disc.CFrame = CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	disc.Transparency = transparency
+	return disc
+end
+
+local function venomFx(event: { [string]: any })
+	local radius = tonumber(event.r) or 0
+	local life = math.clamp(tonumber(event.d) or 1, 0.2, 10)
+	local at = if typeof(event.p) == "Vector3" then event.p else nil
+	if event.v == "cloud" and at and radius > 0 then
+		local disc = flatDisc("VenomCloud", at, radius, VENOM_COLOR, 0.55)
+		TweenService:Create(disc, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Transparency = 1,
+		}):Play()
+		destroyLater(disc, life + 0.1)
+		if not lowQuality() then
+			local haze = effectPart("VenomHaze", Vector3.one * radius, VENOM_LIGHT, Enum.PartType.Ball)
+			haze.CFrame = CFrame.new(at + Vector3.new(0, radius * 0.25, 0))
+			haze.Transparency = 0.8
+			TweenService:Create(haze, TweenInfo.new(life, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+				Size = Vector3.new(radius * 2, radius * 0.9, radius * 2),
+				Transparency = 1,
+			}):Play()
+			destroyLater(haze, life + 0.1)
+		end
+	elseif event.v == "ground" and at and radius > 0 then
+		local ring = flatDisc("HuntingGround", at, radius, VENOM_MOSS, 0.7)
+		TweenService:Create(ring, TweenInfo.new(life, Enum.EasingStyle.Linear), { Transparency = 1 }):Play()
+		destroyLater(ring, life + 0.1)
+	elseif event.v == "burst" then
+		local model = findModel(if type(event.e) == "string" then event.e else nil)
+		if not model then
+			return
+		end
+		local ball = effectPart("VenomBurst", Vector3.one * 0.6, VENOM_LIGHT, Enum.PartType.Ball)
+		ball.CFrame = CFrame.new(centre(model))
+		ball.Transparency = 0.3
+		local size = math.clamp(2 + (tonumber(event.n) or 1) * 0.5, 2, 6)
+		TweenService:Create(ball, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.one * size,
+			Transparency = 1,
+		}):Play()
+		destroyLater(ball, 0.35)
 	end
 end
 
@@ -2266,6 +2323,8 @@ local function handle(event: { [string]: any })
 		end
 	elseif kind == "trait" then
 		traitFx(event)
+	elseif kind == "venom" then
+		venomFx(event) -- Hunter A P6c
 	elseif kind == "tele" then
 		-- S117: the telegraph and the caster's gather start in this frame with the same windup (pose by the id `a`)
 		local caster = findModel(event.e)
