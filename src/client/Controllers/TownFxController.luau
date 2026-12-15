@@ -22,7 +22,8 @@
 --     2.4 s: the part's colour and its lights);
 --   * window / lamp: at night (Logic/DayCycle) ~60% of the windows glow warm (chosen by position) and lamps turn
 --     to Neon with their PointLights on; by day both go back to their own colour and material and lamp lights
---     are off. Switching runs over several frames.
+--     are off. Switching runs over several frames. 2026-12-15 owner reference scene: a map whose look sets
+--     MapLooks `lampsLit` (the Meadows' fixed 17:00) keeps lamps and windows lit like at night.
 -- Parts are anchored: all motion is a local CFrame from the remembered base, nothing is replicated.
 -- W29: lamp lights go through Util/LightBudget (the nearest few on, RegionLightController); flags, flickering lights
 -- and water shimmer move only within the graphics level's `fxRadius` of the camera.
@@ -823,11 +824,21 @@ local function animate(now: number)
 	end
 end
 
--- Day/night switch: queue every window and lamp, then apply a few per frame.
+-- 2026-12-15 owner reference scene: the current map's look wants its lamps and windows lit at any hour.
+local function mapLampsLit(): boolean
+	local mapId = State.Get({ "character", "location", "map" })
+	return type(mapId) == "string" and MapLooks.of(mapId).lampsLit == true
+end
+
+-- Day/night switch: queue every window and lamp, then apply a few per frame. The "night" state is really "lit":
+-- night on the cycle, underground, or a map with MapLooks `lampsLit`; checked every 0.5 s, so a map change
+-- re-evaluates it.
 local function updateNight()
 	local night = false
 	if underground() then
 		-- S48: underground the lamps always glow (their lights belong to RegionLightController's LOD there)
+		night = true
+	elseif mapLampsLit() then
 		night = true
 	elseif WorldController.HasDayNight() then
 		local clock = WorldController.TimeOfDay()

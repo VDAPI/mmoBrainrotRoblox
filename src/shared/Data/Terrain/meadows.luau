@@ -319,6 +319,10 @@ return table.freeze({
 		{ rect = { 470, 90, 800, 800 }, theme = "ravine" },
 	} :: { Theme },
 	themeJitter = 52,
+	-- 2026-12-15 (owner's reference scene: a cobbled road leading the eye to the gate): road `road` of Data/Areas/meadows
+	-- is Cobblestone over its first `length` studs (from the city portal through the canyon and the timber gate to
+	-- about 120 studs past it), the end ragged over `ragged` studs either way; the rest of the roads stay Ground
+	cobble = { road = 1, length = 262, ragged = 6 },
 	-- Ground patches painted over the theme (first match wins).
 	patches = {
 		{ x = sites.wallow.x, z = sites.wallow.z, r = 18, material = "Mud" }, -- boar wallow

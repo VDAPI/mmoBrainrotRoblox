@@ -44,6 +44,10 @@ export type Look = {
 	materials: { [string]: string }?,
 	-- Terrain colours of this map over TERRAIN_COLORS (material name -> hex), set by the client on entering the map.
 	terrainColors: { [string]: string }?,
+	-- 2026-12-15 owner reference scene (warm lamps and lit windows against a cool scene): lamps and windows glow on
+	-- this map as they do at night (Controllers/TownFxController: Neon lamps with their PointLights wanted, a share of
+	-- the windows lit, MapLooks.windows.share), whatever the hour. nil / false = only at night on the cycle.
+	lampsLit: boolean?,
 }
 
 -- Terrain material colours of every map (Terrain:SetMaterialColor; the server sets them, maps override some through
@@ -139,6 +143,8 @@ local BY_MAP: { [string]: Look } = {
 		-- audit 2026-10-21: the strip beside the roads (Logic/MeadowsTerrain.VERGE) in the colour of the Grass next to it
 		terrainColors = { Limestone = TERRAIN_COLORS.Grass },
 		painted = "laki",
+		-- 2026-12-15 owner reference scene: the fixed 17:00 never reaches night, so light the lamps and windows here
+		lampsLit = true,
 	}),
 	-- Overcast day under a grey sky, shafts through the crowns (the sun high enough to reach between the trees).
 	duskwood = with(OUTDOOR, {

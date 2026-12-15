@@ -159,4 +159,31 @@ describe("Map terrain colours", function()
 		expect(meadows.LeafyGrass).toBe(MapLooks.TERRAIN_COLORS.LeafyGrass)
 		expect(meadows.Grass).toBe(MapLooks.TERRAIN_COLORS.Grass)
 	end)
+
+	-- 2026-12-15 owner reference scene: warm lamps and windows lit on the Meadows' fixed hour, the far distance blue.
+	it("lights lamps and windows only on maps with a fixed hour (the Meadows), never on the city's cycle", function()
+		expect(MapLooks.of("meadows").lampsLit).toBe(true)
+		expect(MapLooks.of("city").lampsLit == true).toBe(false)
+		for id in Maps.byId do
+			local look = MapLooks.of(id)
+			if look.lampsLit then
+				expect(`{id} {look.clock ~= nil}`).toBe(`{id} true`)
+			end
+		end
+	end)
+
+	it("fades the Meadows' far distance to a cool blue haze", function()
+		local air = (Maps.get("meadows") :: Maps.MapDef).lighting.atmosphere
+		local function rgb(h: string): (number, number, number)
+			return tonumber(h:sub(2, 3), 16) :: number,
+				tonumber(h:sub(4, 5), 16) :: number,
+				tonumber(h:sub(6, 7), 16) :: number
+		end
+		local r, _, b = rgb(air.color)
+		local dr, _, db = rgb(air.decay)
+		expect(b > r).toBe(true)
+		expect(db > dr).toBe(true)
+		expect(air.density >= 0.34 and air.density <= 0.38).toBe(true)
+		expect(air.glare <= 0.5).toBe(true)
+	end)
 end)

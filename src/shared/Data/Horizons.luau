@@ -12,12 +12,13 @@ export type Range = { number } -- { min, max }
 export type Arc = {
 	from: number,
 	to: number,
-	kind: "hills" | "pines" | "rocks" | "peaks" | "walls",
+	kind: "hills" | "pines" | "rocks" | "peaks" | "walls" | "massif",
 	dist: Range,
 	height: Range,
 	color: string,
 	color2: string, -- a second tone mixed in (lit tops, snow, darker rock)
 	step: number, -- degrees between two silhouettes (smaller = denser)
+	snow: number?, -- "massif": the snow line as a share of the arc's top height (default 0.5)
 }
 
 export type Landmark = {
@@ -47,6 +48,29 @@ local Horizons: { [string]: Horizon } = {
 		ground = { 440, 1000 },
 		groundColor = "#6E8743",
 		arcs = {
+			-- 2026-12-15: far snowy massifs behind the four neighbours' silhouettes (tallest in the south, Frostpeak)
+			{
+				from = 100,
+				to = 280,
+				kind = "massif",
+				dist = { 1250, 1450 },
+				height = { 380, 600 },
+				color = "#6C737C",
+				color2 = "#F2F5F8",
+				step = 17,
+				snow = 0.5,
+			},
+			{
+				from = 280,
+				to = 460,
+				kind = "massif",
+				dist = { 1300, 1500 },
+				height = { 260, 420 },
+				color = "#6E757E",
+				color2 = "#EEF2F6",
+				step = 22,
+				snow = 0.62,
+			},
 			{
 				from = 40,
 				to = 140,
@@ -102,6 +126,30 @@ local Horizons: { [string]: Horizon } = {
 		ground = { 1080, 1760 },
 		groundColor = "#7C8F45",
 		arcs = {
+			-- 2026-12-15 (owner's reference: snowy mountains closing the whole horizon, pale blue in the haze): a ring of
+			-- great massifs behind everything, lower in the west so Vaelthorn's walls and castle stand against them
+			{
+				from = 290,
+				to = 560,
+				kind = "massif",
+				dist = { 1800, 2040 },
+				height = { 460, 720 },
+				color = "#6C737C",
+				color2 = "#F2F5F8",
+				step = 15,
+				snow = 0.52,
+			},
+			{
+				from = 200,
+				to = 290,
+				kind = "massif",
+				dist = { 1900, 2080 },
+				height = { 300, 460 },
+				color = "#6E757E",
+				color2 = "#EEF2F6",
+				step = 20,
+				snow = 0.6,
+			},
 			{
 				from = 300,
 				to = 395,

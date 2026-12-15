@@ -53,6 +53,7 @@ MeadowsTerrain.MATERIALS = {
 	"Grass",
 	"LeafyGrass",
 	"Ground",
+	"Cobblestone",
 	"Mud",
 	"Rock",
 	"Slate",
@@ -67,6 +68,9 @@ MeadowsTerrain.MATERIALS = {
 -- Meadows' own darker forest floor and patches, so the strip is a material nothing else here uses, tinted like the
 -- Grass on this map (Data/MapLooks meadows `terrainColors`): no dark stripes along the roads.
 MeadowsTerrain.VERGE = "Limestone"
+-- 2026-12-15 (owner's reference scene: tall grass right up to the road edge): the Meadows keep only this narrow strip
+-- beside their roads and ramps free of decoration grass (other maps keep TerrainLayers.PATH_CLEAR)
+MeadowsTerrain.PATH_CLEAR = 2.5
 -- W31: the portals, gates and cave mouths of the Meadows, kept free of decoration grass (TerrainLayers.clearPortals)
 local PORTAL_SPOTS: { { number } } = {}
 for _, p in Portals.onMap("meadows") do
@@ -388,6 +392,17 @@ local function roadAt(x: number, z: number): (number, number, number)
 		return math.huge, 0, 0
 	end
 	return d, ROADS[li].width / 2, profileAt(roadProfiles[li], arcAt(roadLines[li], si, t))
+end
+
+-- 2026-12-15: surface of the road nearest a point: Cobblestone over the cobbled first stretch (Data/Terrain/meadows
+-- `cobble`: the merchant road from the city portal through the canyon and the gate), its end ragged by `n`, else Ground.
+local COBBLE = Shape.cobble
+local function roadMaterial(x: number, z: number, n: number): string
+	local _, li, si, t = nearestIn(roadGrid, x, z)
+	if li == COBBLE.road and arcAt(roadLines[li], si, t) < COBBLE.length + COBBLE.ragged * (n - 0.5) * 2 then
+		return "Cobblestone"
+	end
+	return "Ground"
 end
 
 -- How much a road owns a point: 1 on it, falling to 0 at the end of its shoulder.
@@ -913,7 +928,7 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 		return "Ground"
 	end
 	if info.road < -0.6 + 1.6 * (n - 0.5) then
-		return "Ground"
+		return roadMaterial(x, z, n)
 	end
 	-- 2026-12-08: the pond's dry shore, a ring of sand (not up the walls)
 	if info.pond > 0.05 and slope < ROCKY then
@@ -958,9 +973,15 @@ function MeadowsTerrain.materialAt(x: number, z: number, h: number, slope: numbe
 	end
 	local theme = MeadowsTerrain.themeAt(x, z)
 	local pick = THEME_GROUND[theme] or THEME_GROUND.meadow
-	-- no decoration grass beside the roads and ramps (TerrainLayers.PATH_CLEAR) nor round the portals (PORTAL_CLEAR)
-	local ground =
-		TerrainLayers.clearPaths(pick(fbm(x, z, 31, SEED + 21, 3)), info.road, info.rampD, MeadowsTerrain.VERGE)
+	-- no decoration grass right beside the roads and ramps (MeadowsTerrain.PATH_CLEAR) nor round the portals
+	-- (PORTAL_CLEAR)
+	local ground = TerrainLayers.clearPaths(
+		pick(fbm(x, z, 31, SEED + 21, 3)),
+		info.road,
+		info.rampD,
+		MeadowsTerrain.VERGE,
+		MeadowsTerrain.PATH_CLEAR
+	)
 	return TerrainLayers.clearPortals(ground, x, z, PORTAL_SPOTS, MeadowsTerrain.VERGE)
 end
 

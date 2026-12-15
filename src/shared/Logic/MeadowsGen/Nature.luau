@@ -675,6 +675,9 @@ local function treeGround(x: number, z: number): boolean
 	return MeadowsTerrain.slope(x, z, 3) < 0.75
 end
 
+-- (2026-12-15: the hand-placed groves ask it too, Homes "EntranceGrove")
+Nature.treeGround = treeGround
+
 local function pick(rng: Rng.Rng, weights: { [string]: number }): string
 	return rng:weighted(weights)
 end

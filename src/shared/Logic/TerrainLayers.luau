@@ -52,13 +52,20 @@ function TerrainLayers.clearPortals(
 end
 
 -- `material` with Grass swapped for `verge` (default NO_DECOR_GRASS) when the column lies within PATH_CLEAR studs
--- past the edge of a road (`roadD`) or ramp (`rampD`), both measured from the edge (negative on the road).
-function TerrainLayers.clearPaths(material: string, roadD: number, rampD: number?, verge: string?): string
+-- past the edge of a road (`roadD`) or ramp (`rampD`), both measured from the edge (negative on the road). A map may
+-- keep a narrower strip (`clear`, e.g. the Meadows' grass right up to the road, MeadowsTerrain.PATH_CLEAR).
+function TerrainLayers.clearPaths(
+	material: string,
+	roadD: number,
+	rampD: number?,
+	verge: string?,
+	clear: number?
+): string
 	if material ~= "Grass" then
 		return material
 	end
-	local clear = TerrainLayers.PATH_CLEAR
-	if roadD < clear or (rampD or math.huge) < clear then
+	local limit = clear or TerrainLayers.PATH_CLEAR
+	if roadD < limit or (rampD or math.huge) < limit then
 		return verge or TerrainLayers.NO_DECOR_GRASS
 	end
 	return material

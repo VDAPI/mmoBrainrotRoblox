@@ -161,8 +161,9 @@ local MAPS: { [string]: Budget } = {
 	},
 	["meadows"] = {
 		-- 2026-12-08: the road lanterns are MeadowsGen's now (31 Blender lanterns on 3 fallback pieces each; the old
-		-- Prefabs post and cube of the layout were never counted here) (+100)
-		shell = 2550,
+		-- Prefabs post and cube of the layout were never counted here) (+100); 2026-12-15: the city portal's entrance
+		-- (owner's reference scene: ~70 dark pines framing the cobbled road, 12 lamp posts along it) (+150)
+		shell = 2700,
 		cellShell = 100,
 		cellClient = 580,
 		cellLights = 10,

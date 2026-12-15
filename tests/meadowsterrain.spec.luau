@@ -223,8 +223,10 @@ describe("Meadows terrain", function()
 		end
 	end)
 
-	it("keeps decoration grass PATH_CLEAR studs off every road", function()
-		local clear = TerrainLayers.PATH_CLEAR
+	it("keeps decoration grass MeadowsTerrain.PATH_CLEAR studs off every road", function()
+		-- 2026-12-15: the Meadows keep a narrower strip than the other maps (grass right up to the road edge)
+		local clear = MeadowsTerrain.PATH_CLEAR
+		expect(clear < TerrainLayers.PATH_CLEAR).toBe(true)
 		local checked, grass = 0, 0
 		for _, road in DATA.roads do
 			local pts = road.points
@@ -299,8 +301,8 @@ describe("Meadows terrain", function()
 				if MeadowsTerrain.material(x, z) == verge then
 					local _, info = MeadowsTerrain.sample(x, z)
 					if
-						info.road < TerrainLayers.PATH_CLEAR
-						or (info.rampD or math.huge) < TerrainLayers.PATH_CLEAR
+						info.road < MeadowsTerrain.PATH_CLEAR
+						or (info.rampD or math.huge) < MeadowsTerrain.PATH_CLEAR
 						or nearPortal(x, z)
 					then
 						strips += 1

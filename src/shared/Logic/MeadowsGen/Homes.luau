@@ -9,12 +9,17 @@ local Areas = require("../../Data/Areas/meadows")
 local AreaTypes = require("../../Data/Areas/Types")
 local Houses = require("../TownGen/Houses")
 local Kit = require("./Kit")
+local KitSeat = require("../KitSeat")
 local MeadowsTerrain = require("../MeadowsTerrain")
 local Nature = require("./Nature")
 local Outside = require("../TownGen/Outside")
 local Palette = require("../TownGen/Palette")
 local Parts = require("../TownGen/Parts")
 local Props = require("../TownGen/Props")
+local Rng = require("../Rng")
+local Shape = require("../../Data/Terrain/meadows")
+local SignSpots = require("../SignSpots")
+local TerrainLayers = require("../TerrainLayers")
 
 local o = Kit.o
 local sites = assert(Areas.sites, "meadows sites")
@@ -89,26 +94,193 @@ local function gate(out: { Build })
 		end
 	end
 	table.insert(out, b)
-	-- the first view from the portal: trees framing the road (the old oak on its knoll stays in sight), bushes
-	local g = Kit.build("EntranceGrove", "trees", -700, 0, 0)
-	local trees: { { any } } = {
-		{ "birch", -712, -21, 1 },
-		{ "birch", -706, 23, 1.1 },
-		{ "birch", -722, 30, 0.95 },
-		{ "oak", -668, 48, 1.15 },
-		{ "oak", -650, 64, 1.05 },
-		{ "oak", -680, 72, 1.25 },
-		{ "oak", -728, -52, 1.1 },
-		{ "birch", -718, -88, 1 },
-		{ "oak", -640, -118, 1.2 },
-	}
-	for _, t in trees do
-		local lx, lz = (t[2] :: number) - g.at.x, (t[3] :: number) - g.at.z
-		Nature.tree(g.bp, t[1] :: any, lx, Kit.gy(g, lx, lz), lz, t[4] :: number, false)
+end
+
+-- 2026-12-15 (owner's reference scene: a cobbled road leading the eye to a gate, warm lamp posts along it, dark pines
+-- framing both sides): the first view from the city portal. The cobbled stretch of the merchant road (Data/Terrain/
+-- meadows `cobble`, MeadowsTerrain) gets a lantern post every LAMP_STEP studs on alternating sides, LAMP_OFF studs
+-- past its edge with the lamp over the road; dense clumps of dark pines stand on the canyon's shoulders and on both
+-- sides of the road past the gate, the road and PINE_SHOULDER studs of its shoulder left free; a few oaks and a birch
+-- for variety, bushes.
+local LAMP_STEP = 20
+local LAMP_OFF = 2
+local LAMP_HEIGHT = 7
+local PINE_SHOULDER = 6
+local PINE_STEP = 7 -- jittered grid the pine candidates come from
+local PINE_GAP = 6 -- least distance between two pines of the grove
+local PINE_KEEP = 0.72 -- share of the free candidates in a clump that grow (gaps in the clumps, the part budget)
+-- the clumps: { x, z, r } (a candidate stands in one when it is inside its circle, the edge ragged by the draws)
+local PINE_CLUMPS: { { number } } = {
+	-- on the canyon's rims, dark against the sky over the walls
+	{ -880, -52, 14 },
+	{ -848, -56, 16 },
+	{ -818, -50, 12 },
+	{ -878, 54, 14 },
+	{ -846, 58, 16 },
+	{ -816, 50, 12 },
+	-- the canyon's mouth before the gate
+	{ -792, -30, 13 },
+	{ -768, -30, 12 },
+	{ -750, -44, 13 },
+	{ -792, 30, 13 },
+	{ -768, 30, 12 },
+	{ -752, 46, 13 },
+	-- past the gate, both sides of the road
+	{ -720, -28, 10 },
+	{ -702, -42, 12 },
+	{ -684, -24, 9 },
+	{ -662, -32, 11 },
+	{ -638, -22, 9 },
+	{ -618, -40, 11 },
+	{ -722, 26, 10 },
+	{ -680, 24, 9 },
+	{ -660, 42, 12 },
+	{ -638, 24, 9 },
+	{ -616, 38, 11 },
+	-- a darker row behind for depth
+	{ -700, -70, 14 },
+	{ -664, 74, 14 },
+}
+-- places the grove keeps off: { x, z, r } (the respawn flat, the rest by the gate, the old oak's knoll, the warrens)
+local GROVE_KEEP: { { number } } = {
+	{ -700, 30, 14 },
+	{ -678, -54, 12 },
+	{ -604, -70, 30 },
+	{ -640, -40, 8 },
+	{ -720, -110, 8 },
+}
+
+local function entrance(out: { Build })
+	local portal = Shape.cityPortal
+	local gateSite = sites.gate
+	local line = MeadowsTerrain.roadLine(Shape.cobble.road)
+	local half = Areas.roads[Shape.cobble.road].width / 2
+	local signs = SignSpots.forMap("meadows", function(x: number, z: number): boolean
+		return MeadowsTerrain.isWater(x, z) or MeadowsTerrain.streamDistance(x, z) < 5
+	end)
+	-- the first milestone (Landmarks.milestones: 120 studs along the merchant road, 10 studs to its right)
+	local mx, mz, mdx, mdz = TerrainLayers.pointAt(line, 120)
+	local milestone = { mx - mdz * 10, mz + mdx * 10 }
+	local function nearSign(x: number, z: number, r: number): boolean
+		for _, sign in signs do
+			if SignSpots.distance(sign, x, z) < r then
+				return true
+			end
+		end
+		return (x - milestone[1]) ^ 2 + (z - milestone[2]) ^ 2 < r * r
 	end
-	for _, p in { { -716, 12 }, { -694, 13 }, { -684, -12 }, { -660, 30 }, { -672, 58 }, { -718, -34 } } do
-		local lx, lz = p[1] - g.at.x, p[2] - g.at.z
-		Nature.undergrowth(g.bp, "bush", lx, Kit.gy(g, lx, lz), lz)
+	local function nearGate(x: number, z: number, r: number): boolean
+		-- the posts, their lanterns and the fence rails running 28 studs off the road either side
+		local lx, lz = x - gateSite.x, z - gateSite.z
+		return math.abs(lx) < r and math.abs(lz) < 28 + r
+	end
+	local function nearPortal(x: number, z: number, r: number): boolean
+		return (x - portal[1]) ^ 2 + (z - portal[2]) ^ 2 < r * r
+	end
+
+	-- lamp posts on the cobbled stretch, alternating sides (staggered); a spot by a sign, the milestone, the gate or the
+	-- portal's arch moves along the road by up to 4 studs, else that post is left out
+	local n = 0
+	local side = 1
+	local at = LAMP_STEP
+	while at < Shape.cobble.length - 4 do
+		for _, shift in { 0, 4, -4 } do
+			local x, z, dx, dz = TerrainLayers.pointAt(line, at + shift)
+			local off = half + LAMP_OFF
+			local px, pz = x - dz * off * side, z + dx * off * side
+			if
+				not nearPortal(px, pz, 20)
+				and not nearGate(px, pz, 8)
+				and not nearSign(px, pz, 4)
+				and not MeadowsTerrain.isWater(px, pz)
+				and MeadowsTerrain.slope(px, pz, 2) < 0.6
+			then
+				n += 1
+				-- Kit.toWorld: local +X goes to (cos rot, -sin rot); the road lies at (dz, -dx) * side
+				local b =
+					Kit.build(`EntranceLantern_{n}`, "lantern", px, pz, math.deg(math.atan2(dx * side, dz * side)))
+				Kit.lantern(b.bp, 0, 0, 0, nil, LAMP_HEIGHT, "shell")
+				table.insert(Kit.keepClear, { x = px, z = pz, r = 2.5 })
+				table.insert(out, b)
+				break
+			end
+		end
+		side = -side
+		at += LAMP_STEP
+	end
+	-- the road lanterns of the dressing (Dressing.lanternSpots) keep off this stretch: it has its own
+	for s = 0, Shape.cobble.length + 20, 10 do
+		local x, z = TerrainLayers.pointAt(line, s)
+		table.insert(Kit.keepClear, { x = x, z = z, r = half + 5 })
+	end
+
+	-- the grove
+	local g = Kit.build("EntranceGrove", "trees", -760, 0, 0)
+	local rng = Rng.new(Kit.seed("EntranceGrove", -760, 0))
+	local placed: { { number } } = {}
+	local function free(x: number, z: number, gap: number): boolean
+		if nearPortal(x, z, 26) or nearGate(x, z, 6) or nearSign(x, z, 5) then
+			return false
+		end
+		for _, k in GROVE_KEEP do
+			if (x - k[1]) ^ 2 + (z - k[2]) ^ 2 < k[3] * k[3] then
+				return false
+			end
+		end
+		for _, p in placed do
+			if (x - p[1]) ^ 2 + (z - p[2]) ^ 2 < gap * gap then
+				return false
+			end
+		end
+		return true
+	end
+	local function plant(kind: Nature.TreeKind, x: number, z: number, scale: number)
+		local lx, lz = x - g.at.x, z - g.at.z
+		Nature.tree(g.bp, kind, lx, Kit.gy(g, lx, lz), lz, scale, false)
+		table.insert(placed, { x, z })
+		table.insert(Kit.keepClear, { x = x, z = z, r = 3 })
+	end
+	-- a few broadleaves for variety (kept from the old grove)
+	for _, t in
+		{ { "oak", -668, 50, 1.15 }, { "oak", -680, 72, 1.25 }, { "oak", -728, -60, 1.1 }, { "birch", -718, -88, 1 } }
+	do
+		plant(t[1] :: any, t[2] :: number, t[3] :: number, t[4] :: number)
+	end
+	for cx = -905, -600, PINE_STEP do
+		for cz = -80, 80, PINE_STEP do
+			local x = cx + rng:float(-0.45, 0.45) * PINE_STEP
+			local z = cz + rng:float(-0.45, 0.45) * PINE_STEP
+			local edge = rng:float(0.7, 1.15)
+			local scale = rng:float(1, 1.6)
+			local keep = rng:next() < PINE_KEEP
+			local inClump = false
+			for _, c in PINE_CLUMPS do
+				if (x - c[1]) ^ 2 + (z - c[2]) ^ 2 < (c[3] * edge) ^ 2 then
+					inClump = true
+					break
+				end
+			end
+			-- on the ground trees may stand on (Nature.treeGround), or on the canyon's rims past the land's edge
+			local ground = Nature.treeGround(x, z)
+				or (x < -786 and MeadowsTerrain.slope(x, z, 3) < 0.6 and not MeadowsTerrain.isWater(x, z))
+			if
+				inClump
+				and keep
+				and ground
+				and MeadowsTerrain.roadDistance(x, z) > PINE_SHOULDER + scale * 1.5
+				and free(x, z, PINE_GAP)
+				-- (no wall in its crown: KitSeat.prune would leave it out)
+				and not KitSeat.cliff(MeadowsTerrain.height, "tree:pine", scale, x, MeadowsTerrain.height(x, z), z)
+			then
+				plant("pine", x, z, scale)
+			end
+		end
+	end
+	for _, p in { { -694, 14 }, { -684, -13 }, { -660, 30 }, { -672, 58 }, { -718, -34 } } do
+		if free(p[1], p[2], 3) and MeadowsTerrain.roadDistance(p[1], p[2]) > PINE_SHOULDER then
+			local lx, lz = p[1] - g.at.x, p[2] - g.at.z
+			Nature.undergrowth(g.bp, "bush", lx, Kit.gy(g, lx, lz), lz)
+		end
 	end
 	table.insert(out, g)
 end
@@ -502,6 +674,7 @@ end
 
 function Homes.all(out: { Build })
 	gate(out)
+	entrance(out)
 	shrine(out)
 	farm(out)
 	fisher(out)

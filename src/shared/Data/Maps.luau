@@ -97,7 +97,10 @@ local LIGHT = {
 		ambient = "#6A6A70",
 		outdoorAmbient = "#8A8A90",
 		fogEnd = 1200,
-		atmosphere = { density = 0.3, haze = 1.2, glare = 0.3, color = "#DCD8D0", decay = "#7A8696" },
+		-- 2026-12-15 owner reference scene (far distance fades to pale blue), milder than the Meadows so the warm
+		-- stone keeps its look: a touch denser (0.3 -> 0.32) with more haze (1.2 -> 1.5), the haze colour from warm grey
+		-- to a pale blue-grey and the decay a deeper blue; glare 0.3 -> 0.25 so the sun side stays readable
+		atmosphere = { density = 0.32, haze = 1.5, glare = 0.25, color = "#D4D9DE", decay = "#6C82A0" },
 		tint = "#FFF4E4",
 		saturation = 0.1,
 	}),
@@ -115,14 +118,19 @@ local LIGHT = {
 		tint = "#DCE4FF",
 		saturation = -0.08,
 	}),
-	-- W01 (Studio): the golden late afternoon of Data/MapLooks: warm ambient and haze towards the sun, cool far away
+	-- W01 (Studio): the golden late afternoon of Data/MapLooks: warm ambient and light, cool blue far away
 	meadows = lighting({
 		clockTime = 13,
 		brightness = 2.6,
 		ambient = "#6A6050",
 		outdoorAmbient = "#A89880",
 		fogColor = "#E6D2AE",
-		atmosphere = { density = 0.3, haze = 1, glare = 0.6, color = "#EAD8BA", decay = "#B8C4CE" },
+		-- 2026-12-15 owner reference scene: near things keep the golden light (sun colour, tint, ambient), the far
+		-- distance fades to pale blue: density 0.3 -> 0.36 and haze 1 -> 1.8 build the aerial perspective so the snowy
+		-- peaks 1800-2100 studs out read as pale blue silhouettes with white tops (not gone); the haze colour from warm
+		-- cream #EAD8BA to a light cool blue-grey, the decay (the air away from the sun) from #B8C4CE to a deeper blue;
+		-- glare 0.6 -> 0.35 so the sun side does not wash out in the thicker air
+		atmosphere = { density = 0.36, haze = 1.8, glare = 0.35, color = "#C8D6E4", decay = "#7C9CC0" },
 		tint = "#FFF2DE",
 		saturation = 0.18,
 	}),

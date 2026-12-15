@@ -41,7 +41,8 @@ describe("Horizon (W12)", function()
 			local half = math.max(map.size.x, map.size.z) / 2
 			local room = nearest(mapId) - half
 			local pieces = HorizonGen.pieces(mapId)
-			expect(#pieces <= 600).toBe(true)
+			-- 2026-12-15: 700 with the snowy massifs (anchored, no collision, no queries, no shadows)
+			expect(#pieces <= 700).toBe(true)
 			for _, p in pieces do
 				local r = math.sqrt(p.x * p.x + p.z * p.z)
 				-- a piece's reach toward the centre and away from it

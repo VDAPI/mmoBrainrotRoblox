@@ -40,7 +40,10 @@ local function part(piece: HorizonGen.Piece, origin: Vector3): BasePart
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Locked = true
-	p.Material = Enum.Material.SmoothPlastic
+	p.Material = if piece.material == "Rock"
+		then Enum.Material.Rock
+		elseif piece.material == "Snow" then Enum.Material.Snow
+		else Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Color = Color3.fromHex(piece.color)
