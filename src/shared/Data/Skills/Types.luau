@@ -152,6 +152,10 @@ export type SkillEffect = {
 --                                take values.stunSplash % of the skill's damage (Final Verdict)
 --   shieldBurst = { radius }      S71: when the shield breaks or expires, allies within radius of its bearer heal
 --                                values.shieldBurst % of its starting value, once per shield (Shattering Shield)
+--   extraTargets = n              Cleric A Bastion (Twin Shield): a shield also lands on n more allies in range without a
+--                                shield, the most wounded first, at full strength (Logic/Bastion.extraTargets)
+--   shieldPass = true             Cleric A Bastion (Passing Shield): the unspent rest of an expiring shield moves once to
+--                                the most wounded ally without a shield within BASTION.passRadius of its bearer
 --   tauntNear = { radius, duration }       guard (S74): enemies near the protected ally are taunted onto the caster
 --   shieldPerHit = { hpPct, max, duration } circleSelf: an absorb shield on the caster, hpPct % of its max HP per taunted
 --                                           monster (at most `max` monsters), through ctx.shield
@@ -218,6 +222,8 @@ export type Breakpoint = {
 	burst: { radius: number, pct: number }?,
 	stunSplash: { radius: number }?,
 	shieldBurst: { radius: number }?,
+	extraTargets: number?, -- Cleric A Bastion (Twin Shield)
+	shieldPass: boolean?, -- Cleric A Bastion (Passing Shield)
 	tauntNear: { radius: number, duration: number }?,
 	shieldPerHit: { hpPct: ValueRef, max: number, duration: number }?,
 	extendOnKill: { seconds: number, max: ValueRef }?,

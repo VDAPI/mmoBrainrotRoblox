@@ -47,6 +47,7 @@ local Shared = ReplicatedStorage.Shared
 local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Banner = require(script.Parent.Parent.Skills.Banner)
+local Bastion = require(script.Parent.Parent.Skills.Bastion)
 local Burn = require(Shared.Logic.Burn)
 local Channel = require(Shared.Logic.Channel)
 local Crossbow = require(Shared.Logic.Crossbow)
@@ -437,6 +438,32 @@ local function prayerDice(ctx: Context.Ctx)
 	local def, behaviour = Paths.effectiveFor(char, dice.id, Paths.weaponTypesOf(char.equipment), rank)
 	local diceCtx = Context.new(player, def, rank, char, ctx.caster, ctx.root, services, behaviour)
 	diceCtx.rollDice({ half = true })
+end
+
+-- Cleric A, Last Ward (Skills/Bastion.autoShield): the Cleric's Shield of Faith (BASTION.autoSkill) as it would cast
+-- it (its rank, at least 1; its breakpoints and nodes) on `target` alone, free: no second or extra targets, no cost, no
+-- cooldown. True when it was cast.
+local function autoShieldCast(cleric: Player, target: any): boolean
+	local char = character(cleric)
+	local base = SkillData.get(SkillData.BASTION.autoSkill)
+	local caster = EntityService.GetPlayerEntity(cleric)
+	local model = cleric.Character
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not char or not base or base.class ~= char.class or not caster or not root then
+		return false
+	end
+	local rank = Paths.skillRank(char, base.id)
+	if rank <= 0 then
+		rank = math.max(1, Skills.rankAt(base, char.level))
+	end
+	local def, behaviour = Paths.effectiveFor(char, base.id, Paths.weaponTypesOf(char.equipment), rank)
+	local bp = table.clone(behaviour)
+	bp.secondTarget = nil
+	bp.extraTargets = nil
+	local ctx = Context.new(cleric, def, rank, char, caster, root, services, bp)
+	ctx.target = target
+	local handler = Support[def.type]
+	return handler ~= nil and (handler(ctx))
 end
 
 -- Evocation / Prayer after the full channel: mana back (Prayer also to the party), Prayer 5B's dice and (S80,
@@ -1397,10 +1424,17 @@ function SkillService.Start()
 			if channel and (Channel.stops(channel.kind, "damage", channel.def)) then
 				interruptChannel(player, "cast.interrupted")
 			end
+			-- Cleric A, Last Ward: an allied Cleric's free Shield of Faith below the hook % of max HP
+			Bastion.autoShield(services, player, autoShieldCast)
 		end
+	end)
+	-- Cleric A, Warden: a shield after Guardian Angel's or a Bastion shield's save (Skills/Bastion.warden)
+	StatusEffectService.ShieldSaved:Connect(function(player: Player, caster: Player?)
+		Bastion.warden(services, player, caster)
 	end)
 	-- S70: Guardian Angel left the player at 1 HP
 	StatusEffectService.AngelSaved:Connect(function(player: Player, caster: Player?)
+		Bastion.warden(services, player, caster) -- Cleric A, Warden
 		local entity = EntityService.GetPlayerEntity(player)
 		if not entity then
 			return
@@ -1443,6 +1477,7 @@ function SkillService.Start()
 		settling[player] = nil -- S96
 		poolLock[player] = nil -- S137
 		phoenixReady[player] = nil -- S140
+		Bastion.forget(player) -- Cleric A, Last Ward's cooldown
 		task.defer(function()
 			runtimes[player] = nil
 			hookCache[player] = nil

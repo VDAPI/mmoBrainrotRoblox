@@ -7205,6 +7205,12 @@ return {
 				why = "new (Logic/Faith): Guiding Light's ward 6 s, at most 20 % of the target's max HP; the Wandering Brand's jump radius 8 studs",
 			},
 		},
+		["Skills/init:BASTION*"] = {
+			{
+				session = "2026-12-15",
+				why = "new (Logic/Bastion, Cleric A Bastion road): Passing Shield 30 studs, Warden's shield 6 s, Last Ward 30 studs and 60 s cooldown, Living Fortress fuse 60 s",
+			},
+		},
 		["SkillCurves:knots.lightRay*"] = {
 			{ session = "S145", why = "new: Light Ray on Holy Strike's knots before S145 x0.85" },
 		},

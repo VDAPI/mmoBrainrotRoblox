@@ -20,6 +20,9 @@
 -- S71: ApplyOptions.onEnd runs once when the effect expires or a shield breaks (tickEntity), with the bearer and the
 -- starting value; never on a refresh, Remove, Cleanse, Clear or the bearer's death (Shattering Shield). The function
 -- lives only in this server table (the client sees the "Effects" text).
+-- Cleric A, Bastion (package E, Logic/Bastion): onEnd also gets the unspent rest (a shield's value at its end, 0 when it
+-- broke; Passing Shield); a shield of Data/Skills.BASTION.shields that took a blow lethal without it fires ShieldSaved
+-- once per application (Warden); GrowShield adds Living Fortress's overheal to the healer's running shield.
 -- S72: Fury of the Berserker (Logic/Fury) is a per-player stack count kept beside the effect list (it has no end time),
 -- published as the model attributes "Fury" / "FuryMax" and feeding the stat source "fury"; combat hooks come through
 -- SetHookReader (CombatService). The "carnage" effect (own) freezes Fury's decay and raises its gain. The intercept
@@ -43,6 +46,8 @@ local EffectStack = require(Shared.Logic.EffectStack)
 local Fury = require(Shared.Logic.Fury)
 local Intercept = require(Shared.Logic.Intercept)
 local Paths = require(Shared.Data.Paths)
+local Bastion = require(Shared.Logic.Bastion)
+local SkillData = require(Shared.Data.Skills)
 local Skills = require(Shared.Logic.Skills)
 local Traits = require(Shared.Logic.Traits)
 
@@ -64,6 +69,9 @@ local StatusEffectService = {
 	Intercepted = Signal.new(),
 	-- S70: (player, caster: Player?) after Guardian Angel left the player at 1 HP.
 	AngelSaved = Signal.new(),
+	-- Cleric A, Bastion: (player, caster: Player?) after a shield of BASTION.shields took a blow that would have killed
+	-- the player without it (once per application).
+	ShieldSaved = Signal.new(),
 }
 
 export type Effect = {
@@ -85,7 +93,9 @@ export type Effect = {
 	healCut: number?, -- S63: % less healing and shields on this player (Rending Gash, PvP)
 	element: string?, -- S70: element of the tick numbers (nil = by kind, DamageText.dotElement)
 	initial: number?, -- S71: value at the last (re)application (unit), passed to onEnd
-	onEnd: ((entity: any, initial: number) -> ())?, -- S71: once at expiry / break (see the header)
+	-- S71: once at expiry / break (see the header); `rest` = the value left (a shield's unspent absorb, 0 when broken)
+	onEnd: ((entity: any, initial: number, rest: number) -> ())?,
+	saved: boolean?, -- Bastion: this application already fired ShieldSaved
 	-- S76 (ROZWOJ 11.4): a poison's breakpoint spread (Contagion count) and a vulnerability's jump (studs), carried to
 	-- the copies CombatService makes when the bearer dies
 	spread: number?,
@@ -241,9 +251,9 @@ export type ApplyOptions = {
 	notBoss: boolean?, -- S63: bosses and Elite II ignore it; SkillEffect.notBoss (S70) maps here
 	accumulate: boolean?, -- S65: a refresh adds the unpaid rest of the running DoT (EffectStack.accumulate)
 	element: string?, -- S70: element of the tick numbers (a holy skill's burn shows in light)
-	-- S71: called once when this application expires or (a shield) breaks: (bearer entity, starting value). A refresh
-	-- replaces it without a call.
-	onEnd: ((entity: any, initial: number) -> ())?,
+	-- S71: called once when this application expires or (a shield) breaks: (bearer entity, starting value, value left:
+	-- a shield's unspent rest, 0 when it broke). A refresh replaces it without a call.
+	onEnd: ((entity: any, initial: number, rest: number) -> ())?,
 	-- S76: starting stacks of a moved poison (the larger of these and the running ones, the later end; EffectStack)
 	stacks: number?,
 	spread: number?, -- S76: kept on the effect (Effect.spread)
@@ -259,7 +269,7 @@ local function fireEnd(entity: any, effect: Effect)
 	local onEnd = effect.onEnd
 	effect.onEnd = nil
 	if onEnd then
-		task.spawn(onEnd, entity, effect.initial or 0)
+		task.spawn(onEnd, entity, effect.initial or 0, math.max(0, effect.value))
 	end
 end
 
@@ -381,6 +391,7 @@ function StatusEffectService.Apply(entity: any, kind: string, options: ApplyOpti
 	end
 	e.onEnd = options.onEnd
 	e.initial = unit
+	e.saved = nil
 	-- S65: the running schedule before restack, for accumulate.
 	local schedule: EffectStack.Running? = if running
 			and e.tickAmount
@@ -512,6 +523,27 @@ end
 
 function StatusEffectService.Has(entity: any, kind: string): boolean
 	return #active(entity, kind) > 0
+end
+
+-- Cleric A, Living Fortress (Logic/Bastion.fortressGrow): adds up to `amount` to the running shield of BASTION.shields
+-- that `source` put on `entity`, never above `capPct` % of the bearer's max HP. Returns the amount added.
+function StatusEffectService.GrowShield(entity: any, source: Player, amount: number, capPct: number): number
+	if not entity or entity.kind ~= "player" or not entity.player then
+		return 0
+	end
+	local maxHp = StatService.GetValue(entity.player, "maxHp")
+	for _, effect in active(entity, "shield") do
+		local skillId = effect.skillId
+		if effect.source == source and skillId ~= nil and SkillData.BASTION.shields[skillId] then
+			local added = Bastion.fortressGrow(effect.value, amount, maxHp, capPct)
+			if added > 0 then
+				effect.value += added
+				changed(entity, "shield")
+			end
+			return added
+		end
+	end
+	return 0
 end
 
 -- S77: the active effect of `kind` on `entity` that `player` applied (the longest one when there are several).
@@ -1041,6 +1073,8 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 		amount *= 1 - reduction / 100
 	end
 	-- Absorb shields soak damage first.
+	local unshielded = amount
+	local saver: Effect? = nil -- Bastion (Warden): the first shield of BASTION.shields that took part of this blow
 	for _, shield in active(entity, "shield") do
 		if amount <= 0 then
 			break
@@ -1050,10 +1084,18 @@ local function damageFilter(player: Player, amount: number, source: string, atta
 		amount -= absorbed
 		if absorbed > 0 then
 			ResourceService.ShieldAbsorbed(player, absorbed, shield.source)
+			local skillId = shield.skillId
+			if saver == nil and skillId ~= nil and SkillData.BASTION.shields[skillId] then
+				saver = shield
+			end
 		end
 		if shield.value <= 0 then
 			shield.expiresAt = 0
 		end
+	end
+	if saver and not saver.saved and Bastion.lethalSaved(ResourceService.Get(player), unshielded, amount) then
+		saver.saved = true
+		StatusEffectService.ShieldSaved:Fire(player, saver.source)
 	end
 	-- Mana shield: part of the damage drains mana instead. S79 Composure (manaShieldCost, plus = more mana per point
 	-- absorbed): Logic/Skills.manaShieldSplit; with the hook 0 both numbers are min(mana, amount x share / 100).

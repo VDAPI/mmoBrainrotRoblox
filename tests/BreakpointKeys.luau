@@ -35,6 +35,8 @@ for _, key in
 		"burst",
 		"stunSplash", -- S71
 		"shieldBurst",
+		"extraTargets", -- Cleric A Bastion (package E)
+		"shieldPass",
 		"tauntNear", -- S73
 		"shieldPerHit",
 		"extendOnKill",
